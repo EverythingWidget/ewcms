@@ -31,6 +31,7 @@
   import Field from './Field.svelte';
   import ColorThemePicker from './ColorThemePicker.svelte';
   import Collapsible from './Collapsible.svelte';
+  import ColorSlot from './ColorSlot.svelte';
   import Popover from './Popover.svelte';
   import { ui } from './ui.svelte.js';
   import { THEME } from '../../render/files.js';
@@ -394,35 +395,19 @@
   <Collapsible key="theme-color:palette" title="Palette" unsaved={live.changed(THEME, '/palette')}>
     <div class="fields">
       {#each SLOTS as slot, i (slot)}
-        <div
-          class="hexf"
-          style:--swatch={palette[i]}
-          onfocusout={(e) => {
-            if (e.target.classList?.contains('tf__input')) e.target.value = palette[i];
+        <ColorSlot
+          edit="{THEME}#/palette/{i}"
+          name="Slot {slot}{slot === 1 ? ' · background end' : ''}"
+          hex={palette[i]}
+          unsaved={live.changed(THEME, `/palette/${i}`)}
+          onpick={(hex) => setSlot(i, hex)}
+          reset={{
+            on: isCustomSlot(theme(), i),
+            label: `Slot ${slot}: use the default`,
+            title: `Use the default (${defaults[i]})`,
+            run: () => setSlot(i, undefined),
           }}
-        >
-          <Field
-            edit="{THEME}#/palette/{i}"
-            label="Slot {slot}{slot === 1 ? ' · background end' : ''}"
-            value={palette[i]}
-            unsaved={live.changed(THEME, `/palette/${i}`)}
-            reset={{
-              on: isCustomSlot(theme(), i),
-              label: `Slot ${slot}: use the default`,
-              title: `Use the default (${defaults[i]})`,
-              run: () => setSlot(i, undefined),
-            }}
-            onvalue={(v) => isHexColor(v) && setSlot(i, v)}
-          />
-          <label class="hexf__swatch" title="Pick a color">
-            <input
-              type="color"
-              value={palette[i]}
-              aria-label="Slot {slot}: pick"
-              oninput={(e) => setSlot(i, e.currentTarget.value)}
-            />
-          </label>
-        </div>
+        />
       {/each}
     </div>
   </Collapsible>

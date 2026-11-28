@@ -1,0 +1,122 @@
+// The palette slots' color picker: its maths (color-math.js), the slot card and the picker's
+// markup (ColorSlot.svelte, ColorPicker.svelte), and that no native color input is left on them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  channelsOf,
+  exactChannels,
+  hexToRgb,
+  hsbFromChannels,
+  hsbToHsl,
+  hsbToRgb,
+  hslToHsb,
+  parseHex,
+  rgbToHex,
+  rgbToHsb,
+} from '../src/editor/lib/color-math.js';
+
+const read = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
+
+test('parseHex: #rgb, rgb, #rrggbb in any case → #rrggbb; anything else null', () => {
+  assert.equal(parseHex('#2A241E'), '#2a241e');
+  assert.equal(parseHex('abc'), '#aabbcc');
+  assert.equal(parseHex(' #FFF '), '#ffffff');
+  for (const bad of [
+    '',
+    '#12',
+    '#12345',
+    '#1234567',
+    'red',
+    'hsl(0 0% 0%)',
+    '#ggg',
+    null,
+    undefined,
+  ])
+    assert.equal(parseHex(bad), null, String(bad));
+});
+
+test('hex ↔ RGB ↔ HSB ↔ HSL: the known values, and every colour comes back', () => {
+  assert.deepEqual(hexToRgb('#2a241e'), [42, 36, 30]);
+  assert.equal(rgbToHex([42, 36, 30]), '#2a241e');
+  assert.deepEqual(channelsOf('rgb', rgbToHsb([42, 36, 30])), [42, 36, 30]);
+  assert.deepEqual(channelsOf('hsb', rgbToHsb([42, 36, 30])), [30, 29, 16]);
+  assert.deepEqual(channelsOf('hsl', rgbToHsb([42, 36, 30])), [30, 17, 14]);
+  assert.deepEqual(channelsOf('hsl', rgbToHsb([255, 0, 0])), [0, 100, 50]);
+  assert.deepEqual(channelsOf('hsl', rgbToHsb([255, 255, 255])), [0, 0, 100]);
+  assert.deepEqual(channelsOf('hsb', rgbToHsb([0, 0, 0])), [0, 0, 0]);
+  // all of RGB's corners and a spread of steps round-trip through HSB and HSL
+  for (let r = 0; r < 256; r += 17)
+    for (let g = 0; g < 256; g += 17)
+      for (let b = 0; b < 256; b += 17) {
+        const hsb = rgbToHsb([r, g, b]);
+        assert.equal(rgbToHex(hsbToRgb(hsb)), rgbToHex([r, g, b]));
+        assert.equal(rgbToHex(hsbToRgb(hslToHsb(hsbToHsl(hsb)))), rgbToHex([r, g, b]));
+      }
+});
+
+test('editing one channel keeps the others exact, clamps, and a grey keeps its hue', () => {
+  const hsb = rgbToHsb([42, 36, 30]);
+  const hsl = exactChannels('hsl', hsb);
+  const lighter = hsbFromChannels('hsl', [hsl[0], hsl[1], 50]);
+  assert.deepEqual(channelsOf('hsl', lighter).slice(0, 2), [30, 17]);
+  assert.equal(channelsOf('hsl', lighter)[2], 50);
+  assert.deepEqual(channelsOf('rgb', hsbFromChannels('rgb', [300, -5, 12.4])), [255, 0, 12]);
+  assert.equal(hsbFromChannels('hsb', [500, 120, -1]).join(), '360,100,0');
+  // no saturation: the hue it was dragged to stays
+  assert.equal(hsbFromChannels('hsb', [200, 0, 80])[0], 200);
+});
+
+test('a slot is a card: swatch, name, hex or "Site colour", droplet, reset; the popover is 288px', () => {
+  const s = read('ColorSlot.svelte');
+  assert.match(s, /class="slot__thumb"[\s\S]*?aria-haspopup="dialog"/);
+  assert.match(s, /icon="droplet"/);
+  assert.match(s, /\{follows \? 'Site colour' : hex\}/);
+  // the reset arrow's and the dot's room are always kept
+  assert.match(
+    s,
+    /\.slot__reset \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
+  );
+  assert.match(s, /\.slot__dot \{\s*@include unsaved-dot;\s*visibility: hidden;/);
+  assert.match(
+    s,
+    /<Popover\s+\{open\}\s+anchor=\{thumb\}\s+ignore=\{\[droplet\]\}\s+width=\{288\}/,
+  );
+  assert.match(s, /<ColorPicker value=\{hex\} onchange=\{onpick\} \/>/);
+  // a photo card's sizes and surface
+  assert.match(s, /\.slot \{[^}]*height: 64px;[^}]*background: var\(--field-bg\);/);
+  assert.match(s, /\.slot__thumb \{[^}]*width: 64px;[^}]*height: 64px;/);
+});
+
+test('the picker: square, hue, four tabs, one 32px values row, no opacity, the last tab kept', () => {
+  const p = read('ColorPicker.svelte');
+  for (const t of ["['hex', 'Hex']", "['rgb', 'RGB']", "['hsl', 'HSL']", "['hsb', 'HSB']"])
+    assert.ok(p.includes(t), t);
+  assert.match(p, /onvalue=\{\(v\) => \(ui\.colorFormat = v\)\}/);
+  assert.match(read('ui.svelte.js'), /colorFormat: 'hex'/);
+  assert.match(
+    p,
+    /\.pk__vals \{\s*display: grid;\s*grid-template-columns: 32px minmax\(0, 1fr\);[^}]*height: var\(--size-control\);/,
+  );
+  // the eyedropper only where the browser has one; its 32px stay
+  assert.match(p, /'EyeDropper' in window/);
+  assert.match(p, /<span class="pk__eye" inert=\{!dropper\}/);
+  assert.match(p, /\.pk__eye \{\s*display: block;\s*&\[inert\] \{\s*visibility: hidden;/);
+  // slots are opaque #rrggbb: no opacity control, no hsl() written
+  assert.doesNotMatch(p, /aria-label="Opacity"|alpha|\bhsb\[3\]/);
+  assert.doesNotMatch(p, /onchange\([^)]*hsl/);
+  assert.match(p, /const h = rgbToHex\(hsbToRgb\(next\)\);/);
+});
+
+test('no native color input is left on the palette slots; the other one is listed', () => {
+  assert.doesNotMatch(read('PageStylePanel.svelte'), /type="color"/);
+  const color = read('ColorPart.svelte');
+  const palette = color.slice(
+    color.indexOf('key="theme-color:palette"'),
+    color.indexOf('</Collapsible>', color.indexOf('key="theme-color:palette"')),
+  );
+  assert.doesNotMatch(palette, /type="color"/);
+  assert.match(palette, /<ColorSlot/);
+  // the one that stays: a role's custom colour (a popover inside a popover: Eeliya's call)
+  assert.equal((color.match(/type="color"/g) || []).length, 1);
+});

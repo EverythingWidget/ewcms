@@ -215,6 +215,18 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A color picker for palette slots.** The native `<input type="color">` is gone from the
+  palette slots (Theme › Color's Palette and a page's Style tab). A slot is a card like a photo's:
+  a big swatch, its name in bold, under it the hex or, for a page slot that follows the site, a
+  dimmed "Site colour", a droplet button and the reset arrow (its room kept), the unsaved dot after
+  the name. The swatch or the droplet opens the picker in a popover under it, 288px wide: a
+  saturation / brightness square, a hue slider and the tabs **Hex / RGB / HSL / HSB** over one row of
+  an eyedropper (only where the browser has `EyeDropper`; its room is kept) and the values. Switching
+  tabs moves nothing, and the picker reopens on the last tab used (the editor's state, not saved).
+  Colors stay opaque `#rrggbb` (no opacity, no `hsl()` in files); a drag or a typed value is one
+  undo step by its key. No library (`src/editor/lib/color-math.js`, `ColorPicker.svelte`,
+  `ColorSlot.svelte`). A role's custom color (Theme › Color) keeps its native input for now.
+
 - **The selected section's toolbar: its name, and the widget toolbar's +.** With a section
   selected, the Sections tab's toolbar shows the section's name on the left in its own casing
   (the typed name, else "Section N"; a widget's type, PHOTO, stays uppercase), then the same 32px

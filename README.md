@@ -1910,7 +1910,14 @@ Rows; with Aspect its ratio as buttons: 1:1 … 21:9 or Custom "w:h"), the layer
 and link of the section's widgets (they show their desktop layout halved again).
 **Theme** is `content/theme.json`: **Color** (Brand color: a hex field, `#rrggbb`, with a swatch
 that opens the color picker; empty: the theme's `--brand`, shown greyed), **Typography** and
-**Layout**; the preview follows every value as you type. **Theme › Typography** sets the text styles' sizes (fitted text keeps their proportions): min and
+**Layout**; the preview follows every value as you type. A **palette slot** (Theme › Color's
+Palette, a page's Style tab) is a card like a photo's: its swatch, "Slot N", its hex (a page slot that
+follows the site: a dimmed "Site colour"), a droplet and the reset arrow. The swatch or the droplet
+opens the **color picker** under it (`ColorPicker.svelte` in `ColorSlot.svelte`, no library): a
+saturation / brightness square, a hue slider, the tabs Hex / RGB / HSL / HSB (it reopens on the last
+one used; the editor's state only) and an eyedropper where the browser has one (`EyeDropper`). A
+color is always an opaque `#rrggbb` in the files (never `hsl()`; opacity belongs to the roles).
+**Theme › Typography** sets the text styles' sizes (fitted text keeps their proportions): min and
 max in px and the line height, saved in `content/theme.json` `typography`; the preview follows as
 you type.
 

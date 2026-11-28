@@ -203,7 +203,9 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
   assert.match(c, /\['page-motion', 'Page motion'\],\s*\['style', 'Style'\],\s*\['seo', 'SEO'\],/);
   assert.match(c, /shownTab === 'style'\}\s*<PageStylePanel \{live\} \{file\} \/>/);
   const s = read('editor/svelte/PageStylePanel.svelte');
-  assert.match(s, /class=\{\['hexf', !slots\[i\]\.own && 'is-following'\]\}/);
+  // each slot is a card (ColorSlot.svelte): follows the site = dimmed "Site colour"
+  assert.match(s, /<ColorSlot\s+edit="\{file\}#\/palette\/\{i\}"/);
+  assert.match(s, /follows=\{!slots\[i\]\.own\}/);
   assert.match(s, /reset=\{\{\s*on: slots\[i\]\.own,/);
   assert.match(s, /unsaved=\{unsaved\(i\)\}/);
   // the unsaved dot: null and left out are both the site's (no dot on a slot that follows)
@@ -211,9 +213,11 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
     s,
     /\(live\.get\(file, ptr\(i\)\) \?\? null\) !== \(live\.store\.getBase\(file, ptr\(i\)\) \?\? null\)/,
   );
+  const slot = read('editor/svelte/ColorSlot.svelte');
+  assert.match(slot, /follows \? 'Site colour' : hex/);
   assert.match(
-    s,
-    /\.hexf\.is-following :global\(\.tf__input\),\s*\.hexf\.is-following \.hexf__swatch \{\s*opacity: var\(--o-disabled\);/,
+    slot,
+    /\.slot\.is-following \{\s*\.slot__thumb,\s*\.slot__info,\s*:global\(\.btn\) \{\s*opacity: var\(--o-disabled\);/,
   );
   // no Element / Page switch, no reserved row: the panel is the hint and the five rows
   assert.doesNotMatch(s, /seg|switch/i);

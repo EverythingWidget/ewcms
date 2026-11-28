@@ -8,6 +8,8 @@
   trigger, and on Esc; follows its trigger on scroll and resize.
   width: px (190 by default) or 'anchor' (a select's: its trigger's width, at least
   min: 190 by default, more when its content needs it).
+  ignore: other elements that count as its trigger (a second button that opens it): a press on
+  one is not a click outside, so its own toggle works.
   tip: opt in to a tip (about 8 x 4.5px, the popover's surface and ring, no seam) pointing at
   the trigger's centre; the body then sits just under the trigger's icon (its <i>, else the
   trigger), or just over it when it opens above. Off by default: the other popovers are as
@@ -20,6 +22,7 @@
     width = 190,
     min = 190,
     onclose,
+    ignore = [],
     label = '',
     class: cls = '',
     tip = false,
@@ -77,7 +80,8 @@
     if (!open) return;
     place();
     const away = (e) => {
-      if (!el?.contains(e.target) && !anchor?.contains(e.target)) onclose?.();
+      const inside = [el, anchor, ...ignore].some((n) => n?.contains(e.target));
+      if (!inside) onclose?.();
     };
     const esc = (e) => {
       if (e.key !== 'Escape') return;
