@@ -215,6 +215,11 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A collapsed collapsible card opens from a click anywhere on it.** The header bar already
+  toggled; the card's padding around it (below the bar) did not. Closed, the whole card is a
+  pointer target; open, only the bar toggles, as before. The title stays the keyboard's.
+  Section cards that don't collapse are unchanged.
+
 - **Palette slots are named by position.** The five slots show as **Background end**, **Near
   background**, **Middle**, **Near text** and **Text end** (no "Slot N"), on the page Style tab and
   in Theme › Color's Palette, and in their tooltips. The file is still 5 × `#rrggbb`.

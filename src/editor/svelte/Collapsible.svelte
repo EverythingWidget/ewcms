@@ -108,6 +108,14 @@
     toggle();
   }
 
+  // closed: a click on the card itself (its leftover bottom padding around the bar) opens it;
+  // open, only the bar toggles. A click on the bar is the bar's (don't toggle twice).
+  function cardClick(e) {
+    if (isOpen || e.target.closest?.('.collapsible__bar') || e.target.closest?.(BAR_CONTROLS))
+      return;
+    toggle();
+  }
+
   // a card (onenter): a click selects it, a double click goes in; not on its controls
   const CONTROLS =
     'a, button, input, select, textarea, label, [contenteditable], [data-row], [role="group"], [role="alertdialog"]';
@@ -133,12 +141,13 @@
     unsaved && 'is-unsaved',
     stack && 'collapsible--stack',
     danger ? 'is-danger' : selected && 'is-selected',
+    !onenter && !isOpen && 'is-toggle',
     cls,
   ]}
   data-section={id}
   aria-labelledby="{uid}-head"
   data-card={onenter ? '' : undefined}
-  onclick={onenter && pick}
+  onclick={onenter ? pick : cardClick}
   ondblclick={onenter && enter}
   onmousedown={onenter && noSelect}
 >
@@ -244,6 +253,11 @@
     &.is-toggle {
       cursor: pointer;
     }
+  }
+
+  // closed: the whole card (the padding below the bar too)
+  .collapsible.is-toggle {
+    cursor: pointer;
   }
 
   // a panel's own sections (not nested ones): the bar stays on top of the scroll area while

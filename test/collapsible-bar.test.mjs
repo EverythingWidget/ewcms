@@ -1,8 +1,10 @@
 // A Collapsible's whole header opens and closes it: a click on the bar's padding (and on the
 // card's top edge, now the bar's) toggles it, not only one on the title or the caret; the bar's
 // own controls (a switch, a reset button, a count's link) act alone; a section card (onenter)
-// doesn't toggle. The title button keeps the keyboard and aria. Nothing moves on screen: the
-// card's top padding is the bar's now (the sticky bar's offsets follow).
+// doesn't toggle. Closed, a click on the card's leftover padding (below the bar) opens it too,
+// the whole card a pointer target; open, only the bar toggles. The title button keeps the
+// keyboard and aria. Nothing moves on screen: the card's top padding is the bar's now (the
+// sticky bar's offsets follow); the bottom padding stays the card's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -72,5 +74,54 @@ test("the card's top padding is the bar's: the whole header a target, nothing mo
   assert.match(
     s,
     /top: -16px;[^}]*margin-bottom: -8px;\s*padding: var\(--space-3\) var\(--space-2\) var\(--space-2\);/,
+  );
+});
+
+/** The component's card click handler, run as is on a stand-in card. */
+function cardHandler({ isOpen = false } = {}) {
+  const code = s.match(/const BAR_CONTROLS =[\s\S]*?function cardClick\(e\) \{[\s\S]*?\n {2}\}/)[0];
+  const log = [];
+  const make = new Function('onenter', 'toggle', 'isOpen', `${code}; return cardClick;`);
+  return { cardClick: make(null, () => log.push('toggle'), isOpen), log };
+}
+
+const card = parseHTML(`<section class="collapsible">
+  <div class="collapsible__bar is-toggle">
+    <button class="collapsible__toggle"><span class="collapsible__title">Lightest</span></button>
+    <input type="checkbox" class="switch" role="switch">
+    <button class="collapsible__caret"><i></i></button>
+  </div>
+</section>`).document;
+const $card = (sel) => card.querySelector(sel);
+
+test("closed: a click on the card's padding (around the bar) opens it", () => {
+  const { cardClick, log } = cardHandler();
+  cardClick({ target: $card('.collapsible') });
+  assert.deepEqual(log, ['toggle']);
+});
+
+test("open: only the bar toggles; a click on the card itself does not", () => {
+  const { cardClick, log } = cardHandler({ isOpen: true });
+  cardClick({ target: $card('.collapsible') });
+  assert.deepEqual(log, []);
+  assert.match(s, /onclick=\{onenter \? pick : cardClick\}/);
+  assert.match(s, /!onenter && !isOpen && 'is-toggle'/);
+});
+
+test("a click on the bar is the bar's: the card handler doesn't toggle twice", () => {
+  const { cardClick, log } = cardHandler();
+  cardClick({ target: $card('.collapsible__bar') });
+  cardClick({ target: $card('.collapsible__title') });
+  cardClick({ target: $card('.switch') });
+  assert.deepEqual(log, []);
+});
+
+test("closed: the whole card is a pointer target; padding and layout stay", () => {
+  assert.match(s, /\.collapsible\.is-toggle \{\s*cursor: pointer;/);
+  // nothing moved: the card still holds the bottom padding, the bar the top
+  assert.match(s, /\n {2}\.collapsible \{[^}]*?padding: 0 0 var\(--space-3\);/);
+  assert.match(
+    s,
+    /\.collapsible__bar \{\s*display: flex;\s*padding: var\(--space-3\) var\(--space-2\) 0;/,
   );
 });
