@@ -101,7 +101,7 @@ test('number fields pass their limits; the motion numbers beside sliders are lef
   const header = read('src/editor/svelte/HeaderPart.svelte');
   assert.equal(
     (header.match(/type="number"\s+min=\{1\}\s+max=\{MAX_HEADER_ROWS\}/g) || []).length,
-    2,
+    1,
   );
   const theme = read('src/editor/svelte/ThemePanel.svelte');
   assert.match(theme, /type="number"\s+min=\{CONTAINED_MIN\}\s+max=\{COLS\}/);

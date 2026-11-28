@@ -215,6 +215,11 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The Header's Style tab has one Rows field.** It edits `rows` in the desktop view and
+  `rowsPhone` in the phone view, switching with the editor's view as Layout's size fields do.
+  The phone field still follows desktop when empty, with its reset; desktop empty is still the
+  theme's height. No format change.
+
 - **The color theme picker's follow choice reads "The site's".** It used to say "Follow site".
   The label is `The ${follow}'s` (today `follow` is only `"site"`, a section's or the header's
   picker), so it matches "Use the site's" and the other "the site's" labels.
@@ -272,10 +277,11 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   rows (the hex field with its swatch), a slot that follows the site shown dimmed (bright on hover
   or focus), one of its own bright with a reset arrow back to the site's, and the yellow unsaved
   dot. The preview takes it as you type (no reload).
-- **The Header's Style tab: Menu | Elements | Style.** **Height (rows)** and **Height (phone)**
-  (empty: the theme's height and desktop's rows, a reset arrow on a value of its own), with the
-  height in px at a 1440 window and a 390 phone. The preview takes it at once: a rows edit no
-  longer reloads it (other header edits still do).
+- **The Header's Style tab: Menu | Elements | Style.** One **Rows** field (desktop: `rows`,
+  phone: `rowsPhone`, switching with the editor's view), empty: the theme's height and, on
+  phone, desktop's rows, a reset arrow on a value of its own, with the height in px at a 1440
+  window and a 390 phone. The preview takes it at once: a rows edit no longer reloads it (other
+  header edits still do).
 - **Opacity on a color theme's fill roles.** Theme › Color gives each fill (Background, Button,
   Line, Header, Curtain; a template's Background, Button and Line) an opacity in its label row: a
   compact percent with − and +, empty 100 (a template's: the section's, dimmed), its reset arrow

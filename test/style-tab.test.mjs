@@ -225,19 +225,22 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
   assert.doesNotMatch(read('render/colors.js'), /key: 'error'/);
 });
 
-test("the Header's Style tab: Height and Height (phone), the phone following desktop", () => {
+test("the Header's Style tab: one Rows field, desktop and phone by the editor's view", () => {
   const c = read('editor/svelte/ContentPanel.svelte');
   assert.match(c, /\['elements', 'Elements'\],\s*\['style', 'Style'\],/);
   const h = read('editor/svelte/HeaderPart.svelte');
   assert.match(h, /\{:else if tab === 'style'\}/);
-  assert.match(h, /edit="\{HEADER\}#\/rows"[\s\S]*?placeholder="Theme's"/);
-  assert.match(
-    h,
-    /edit="\{HEADER\}#\/rowsPhone"[\s\S]*?placeholder=\{rows \? String\(rows\) : "Theme's"\}/,
-  );
-  assert.match(h, /on: rowsPhone !== null,\s*label: 'Height \(phone\): follow desktop',/);
-  // fixed rows, nothing shifts: the help is the same text whatever the value
-  assert.match(h, /help="Rows of the grid\. Empty: the theme's height\."/);
-  assert.match(h, /help="On phones\. Empty: the same rows as desktop\."/);
+  assert.match(h, /const phoneView = \$derived\(ui\.viewport === 'phone'\)/);
+  assert.match(h, /const rowsKey = \$derived\(phoneView \? 'rowsPhone' : 'rows'\)/);
+  assert.match(h, /edit="\{HEADER\}#\/\{rowsKey\}"/);
+  assert.match(h, /label="Rows"/);
+  assert.equal((h.match(/label="Rows"/g) || []).length, 1);
+  assert.doesNotMatch(h, /label="Height \(rows\)"|label="Height \(phone\)"/);
+  // phone: empty follows desktop, the reset stays; desktop empty is the theme's
+  assert.match(h, /placeholder=\{phoneView && rows \? String\(rows\) : "Theme's"\}/);
+  assert.match(h, /on: rowsPhone !== null,\s*label: 'Rows: follow desktop',/);
+  assert.match(h, /title: "Use the theme's height"/);
+  assert.match(h, /help=\{phoneView[\s\S]*?On phones\. Empty: the same rows as desktop\./);
+  assert.match(h, /Rows of the grid\. Empty: the theme's height\./);
   assert.match(h, /<ul class="heights"/);
 });

@@ -3,8 +3,9 @@
   clicking the header in the preview): three tabs (Tabs.svelte, the open one in
   ui.sections.headertab; unknown: Menu). Menu is the nav of content/header.json
   (src/render/shell/header.js: the nav pill and the phone menu); each item is a border-only
-  card (ListField cards). Style is the header's height in grid rows, desktop and phone
-  (header.json rows and rowsPhone: src/render/header-rows.js; site-wide, the preview takes them
+  card (ListField cards). Style is the header's height in grid rows, one **Rows** field
+  (desktop: header.json rows, phone: rowsPhone, switching with the editor's view as Layout's
+  size fields do: src/render/header-rows.js; site-wide, the preview takes them
   at once, no reload: ../theme-vars.js applyHeaderRows). Elements holds the title (site.json name, the header's logo text),
   the logo and CTA button (header.json "logo" and "cta": show, label, a link), and the labels
   (strings.json "header": the menu and close buttons, the clock). (The footer is page-like:
@@ -75,9 +76,12 @@
     });
   }
 
-  // ---- Style: the header's height in grid rows (empty: the theme's; phone empty: desktop's)
+  // ---- Style: the header's height in grid rows (empty: the theme's; phone empty: desktop's).
+  // one Rows field, the phone preview edits rowsPhone (as Layout's size fields: ui.viewport)
   const rows = $derived(headerRows(live.get(HEADER, '/rows')));
   const rowsPhone = $derived(headerRows(live.get(HEADER, '/rowsPhone')));
+  const phoneView = $derived(ui.viewport === 'phone');
+  const rowsKey = $derived(phoneView ? 'rowsPhone' : 'rows');
   const contained = $derived(containedOf(live.get(THEME, '') || {}));
   /** A row count as px at a common window (1440 desktop, 390 a phone): the heights list. */
   const px = (n, phone) => Math.round(n * gridRowPx(phone ? 390 : 1440, contained, phone));
@@ -221,11 +225,11 @@
 {#snippet logoTip()}<b>Logo</b>: an optional image in the header. When set, it replaces the title
   text.{/snippet}
 
-{#snippet rowsTip()}<b>Height</b>: the header's height as a number of grid rows (a contained
-  section's square cells), so it grows with the window as the sections do. Empty: the theme's own
-  height. The first section of every page starts under it.{/snippet}
-{#snippet rowsPhoneTip()}<b>Height (phone)</b>: the same below 760px, in the phone grid's rows.
-  Empty: the same number of rows as desktop.{/snippet}
+{#snippet rowsTip()}<b>Rows</b>: the header's height as a number of grid rows (a contained section's
+  square cells), so it grows with the window as the sections do. Empty: the theme's own height. The
+  first section of every page starts under it.{/snippet}
+{#snippet rowsPhoneTip()}<b>Rows</b>: the same below 760px, in the phone grid's rows. Empty: the
+  same number of rows as desktop.{/snippet}
 
 {#if tab === 'menu'}
   <p class="hint">The nav at the top and the phone menu. An item can open a dropdown.</p>
@@ -246,46 +250,33 @@
   <p class="hint">The header on every page. Its height is rows of the grid.</p>
   <div class="fields">
     <Field
-      edit="{HEADER}#/rows"
-      label="Height (rows)"
+      edit="{HEADER}#/{rowsKey}"
+      label="Rows"
       type="number"
       min={1}
       max={MAX_HEADER_ROWS}
-      half
       empty
-      placeholder="Theme's"
-      value={rows ?? undefined}
-      help="Rows of the grid. Empty: the theme's height."
-      tip={rowsTip}
-      unsaved={live.changed(HEADER, '/rows')}
-      reset={{
-        on: rows !== null,
-        label: "Height: use the theme's",
-        title: "Use the theme's height",
-        run: () => setRows('rows', undefined),
-      }}
-      onvalue={(v) => setRows('rows', v)}
-    />
-    <Field
-      edit="{HEADER}#/rowsPhone"
-      label="Height (phone)"
-      type="number"
-      min={1}
-      max={MAX_HEADER_ROWS}
-      half
-      empty
-      placeholder={rows ? String(rows) : "Theme's"}
-      value={rowsPhone ?? undefined}
-      help="On phones. Empty: the same rows as desktop."
-      tip={rowsPhoneTip}
-      unsaved={live.changed(HEADER, '/rowsPhone')}
-      reset={{
-        on: rowsPhone !== null,
-        label: 'Height (phone): follow desktop',
-        title: rows ? `Follow desktop (${rows} rows)` : 'Follow desktop',
-        run: () => setRows('rowsPhone', undefined),
-      }}
-      onvalue={(v) => setRows('rowsPhone', v)}
+      placeholder={phoneView && rows ? String(rows) : "Theme's"}
+      value={(phoneView ? rowsPhone : rows) ?? undefined}
+      help={phoneView
+        ? 'On phones. Empty: the same rows as desktop.'
+        : "Rows of the grid. Empty: the theme's height."}
+      tip={phoneView ? rowsPhoneTip : rowsTip}
+      unsaved={live.changed(HEADER, `/${rowsKey}`)}
+      reset={phoneView
+        ? {
+            on: rowsPhone !== null,
+            label: 'Rows: follow desktop',
+            title: rows ? `Follow desktop (${rows} rows)` : 'Follow desktop',
+            run: () => setRows('rowsPhone', undefined),
+          }
+        : {
+            on: rows !== null,
+            label: "Rows: use the theme's",
+            title: "Use the theme's height",
+            run: () => setRows('rows', undefined),
+          }}
+      onvalue={(v) => setRows(rowsKey, v)}
     />
   </div>
   <ul class="heights" aria-label="The header's height at common window sizes">
