@@ -36,7 +36,11 @@ body {
   font-weight: var(--body-weight, 400);
   letter-spacing: var(--body-tracking, normal);
   background: transparent;
-  overflow-x: hidden;
+  // clip, not hidden: hidden makes overflow-y auto too, so the body became a scroller of its
+  // own, and anything poking out below its last row (a list item's text) gave it a scrollbar
+  // inside the page: 15px narrower, every cell and height changed, the scrollbar went away,
+  // and so on, the whole page shaking (test/body-overflow.test.mjs). The html clips the sides.
+  overflow-x: clip;
 }
 
 h1,
