@@ -102,6 +102,18 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **Fixed: the page no longer shakes when the window is resized to some widths.** Two loops, both
+  with a classic scrollbar (not the overlay one of a trackpad). (1) The body had
+  `overflow-x: hidden`, which made it a scroller of its own: where something poked out below its
+  last row (a list item's text, seen at 320-360px wide on the home page) it got a scrollbar
+  inside the page, 15px narrower, every cell and height changed, the overflow went and the
+  scrollbar with it, and so on every frame. The body now clips with `overflow-x: clip` (the html
+  already did), so it is never a scroller. (2) A page about as tall as the window did the same
+  with the window's own scrollbar (its height follows its width). When the page's width flips
+  with no resize in between, the html now keeps the scrollbar's room (`scrollbar-gutter: stable`,
+  set from `modules/gutter.js`) until the window has moved on by two scrollbars; a page that
+  doesn't loop never has it, so a short page keeps its full width. Nothing else changes.
+
 - **A removed or retired key is a warning, not an error.** Old content loads again in the dev
   server and the editor (`assertContent` no longer throws for it; the editor's error overlay
   stayed up on a leftover `style.background`), and `ewcms check` lists it under warnings; the

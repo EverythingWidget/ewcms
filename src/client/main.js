@@ -25,6 +25,7 @@ import { anchors } from './modules/anchors.js';
 import { backdrop } from './modules/backdrop.js';
 import { fitText } from './modules/fit.js';
 import { watchNavHeight } from './modules/navbar.js';
+import { watchGutter } from './modules/gutter.js';
 // the built-in List widget's client module (its widget module's client.js)
 import listClient from '../widgets/list/client.js';
 // the site's own widgets (ewcms.config.mjs widgets): their styles and client modules
@@ -255,6 +256,7 @@ function connectEditor() {
 async function start() {
   if (import.meta.env.DEV) connectEditor();
   watchNavHeight();
+  watchGutter();
   initMenu();
   initClock();
   initRouter({ mount, unmount, prepare: movePortals });
