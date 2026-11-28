@@ -69,11 +69,16 @@ test('editing one channel keeps the others exact, clamps, and a grey keeps its h
   assert.equal(hsbFromChannels('hsb', [200, 0, 80])[0], 200);
 });
 
-test('a slot is a card: swatch, name, hex or "Site colour", droplet, reset; the popover is 288px', () => {
+test('a slot is a card: swatch, name, hex or "Site colour · #hex" / "Custom · #hex", droplet, reset; the popover is 288px', () => {
   const s = read('ColorSlot.svelte');
   assert.match(s, /class="slot__thumb"[\s\S]*?aria-haspopup="dialog"/);
   assert.match(s, /icon="droplet"/);
-  assert.match(s, /\{follows \? 'Site colour' : hex\}/);
+  assert.match(
+    s,
+    /follows === true \? `Site colour · \$\{hex\}` : follows === false \? `Custom · \$\{hex\}` : hex/,
+  );
+  assert.doesNotMatch(s, /is-following|o-disabled/);
+
   // the reset arrow's and the dot's room are always kept
   assert.match(
     s,

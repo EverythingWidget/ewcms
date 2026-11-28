@@ -2,10 +2,10 @@
   A page's Style tab (ContentPanel.svelte, ui.pageTab 'style'): the page's own palette, its page
   file's "palette" (src/render/colors.js pagePaletteOf: 5 slots, each its own colour or null, the
   site's; left out: all the site's). Five full-width cards (ColorSlot.svelte, as a photo's): the
-  swatch, its name (Background end, Near background, Middle, Near text, Text end), its hex or a
-  dimmed "Site colour", a droplet and the reset arrow; the swatch or
-  the droplet opens the colour picker. A slot that follows the site is dimmed (bright on hover or
-  focus); one of its own is bright, with the reset arrow (back to the site's). The preview takes
+  swatch, its name (Background end, Near background, Middle, Near text, Text end), "Site
+  colour · #hex" while it follows the site or "Custom · #hex" for a page's own (the swatch
+  always at full colour), a droplet and the reset arrow; the swatch or the droplet opens the
+  colour picker. A slot of its own has the reset arrow (back to the site's). The preview takes
   it at once (../theme-vars.js applyPagePalette, no reload); the time the picker is open is one
   undo step (ColorSlot holds the store key until it closes).
     live  reactive store; file  the page file

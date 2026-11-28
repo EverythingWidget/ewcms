@@ -1,13 +1,15 @@
 <!--
   A palette slot as a card, like a photo's (Field type "photo"): its colour as a 64px swatch, the
-  slot's name in bold (the unsaved dot after it, its room always kept) and under it the hex, or a
-  dimmed "Site colour" while it follows the site's; a droplet button (where a photo has Media)
-  and the reset arrow (its 32px kept when there is none). The swatch and the droplet open the colour
-  picker (ColorPicker.svelte) in a popover under the swatch, 288px wide. A slot that follows the
-  site is dimmed, bright on hover, focus or while its picker is open. The time it is open is one
-  undo step (live.store.hold of color:<edit> until it closes; typing or a pause would otherwise
-  seal).
-    name, hex (#rrggbb shown), follows (the site's colour), unsaved, onpick(hex)
+  slot's name in bold (the unsaved dot after it, its room always kept) and under it the hex.
+  The page Style tab names where the colour comes from: "Site colour · #hex" (the site's value)
+  while it follows the site, "Custom · #hex" for a page's own. Theme › Color's palette shows
+  just the hex. Swatches are always at full colour (never dimmed). A droplet button (where a
+  photo has Media) and the reset arrow (its 32px kept when there is none). The swatch and the
+  droplet open the colour picker (ColorPicker.svelte) in a popover under the swatch, 288px wide.
+  The time it is open is one undo step (live.store.hold of color:<edit> until it closes; typing
+  or a pause would otherwise seal).
+    name, hex (#rrggbb shown), follows (the page Style tab: true the site's, false the page's;
+    omitted on Theme › Color's palette), unsaved, onpick(hex)
     reset { on, label, title, run }   edit  its data-edit pointer   live  the editor store
 -->
 <script>
@@ -15,7 +17,7 @@
   import ColorPicker from './ColorPicker.svelte';
   import Popover from './Popover.svelte';
 
-  let { name, hex, follows = false, unsaved = false, onpick, reset, edit, live } = $props();
+  let { name, hex, follows, unsaved = false, onpick, reset, edit, live } = $props();
 
   let open = $state(false);
   let thumb = $state();
@@ -28,9 +30,13 @@
     else live.store.release();
   }
   const toggle = () => show(!open);
+  // the page Style tab: where the colour comes from, always with the hex; Theme › Color: just the hex
+  const meta = $derived(
+    follows === true ? `Site colour · ${hex}` : follows === false ? `Custom · ${hex}` : hex,
+  );
 </script>
 
-<div class={['slot', follows && 'is-following', open && 'is-open']} data-edit={edit}>
+<div class={['slot', open && 'is-open']} data-edit={edit}>
   <button
     type="button"
     bind:this={thumb}
@@ -44,7 +50,7 @@
   ></button>
   <span class="slot__info">
     <span class="slot__name">{name}<span class={['slot__dot', unsaved && 'is-on']}></span></span>
-    <span class="slot__meta">{follows ? 'Site colour' : hex}</span>
+    <span class="slot__meta">{meta}</span>
   </span>
   <span class="slot__drop" bind:this={droplet}>
     <Button
@@ -92,25 +98,6 @@
     overflow: hidden;
     background: var(--field-bg);
     box-shadow: inset 0 0 0 1px var(--c-line);
-  }
-
-  .slot.is-following {
-    .slot__thumb,
-    .slot__info,
-    :global(.btn) {
-      opacity: var(--o-disabled);
-      transition: opacity 0.2s;
-    }
-
-    &:hover,
-    &:focus-within,
-    &.is-open {
-      .slot__thumb,
-      .slot__info,
-      :global(.btn) {
-        opacity: 1;
-      }
-    }
   }
 
   .slot__thumb {

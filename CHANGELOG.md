@@ -215,6 +215,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Palette slot cards show their colour and where it comes from.** The swatch is always at
+  full colour (no dimming). On the page Style tab the second line is **Site colour · #hex**
+  (the site's value) while a slot follows the site, and **Custom · #hex** for a page's own.
+  Theme › Color's palette still shows just the hex. The reset arrow and unsaved dot are
+  unchanged.
+
 - **The shared popover has a tip by default.** An 8×4.5 tip points at the trigger's centre
   (the same surface and ring, no seam), the body just under the trigger (or its one Font
   Awesome icon), or just over it when the popover opens above. `tip={false}` opts out (the
@@ -243,7 +249,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **A color picker for palette slots.** The native `<input type="color">` is gone from the
   palette slots (Theme › Color's Palette and a page's Style tab). A slot is a card like a photo's:
   a big swatch, its name in bold, under it the hex or, for a page slot that follows the site, a
-  dimmed "Site colour", a droplet button and the reset arrow (its room kept), the unsaved dot after
+  "Site colour · #hex", a droplet button and the reset arrow (its room kept), the unsaved dot after
   the name. The swatch or the droplet opens the picker in a popover under it, 288px wide: a
   saturation / brightness square, a hue slider and the tabs **Hex / RGB / HSL / HSB** over one row of
   an eyedropper (only where the browser has `EyeDropper`; its room is kept) and the values. Switching
@@ -281,9 +287,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   pickers will use it too.
 
 - **A page's Style tab: Sections | Page motion | Style | SEO.** Its own palette: five full-width
-  rows (the hex field with its swatch), a slot that follows the site shown dimmed (bright on hover
-  or focus), one of its own bright with a reset arrow back to the site's, and the yellow unsaved
-  dot. The preview takes it as you type (no reload).
+  rows (slot cards): **Site colour · #hex** while a slot follows the site, **Custom · #hex** for
+  a page's own, the swatch always at full colour, a reset arrow back to the site's on a value of
+  its own, and the yellow unsaved dot. The preview takes it as you type (no reload).
 - **The Header's Style tab: Menu | Elements | Style.** One **Rows** field (desktop: `rows`,
   phone: `rowsPhone`, switching with the editor's view), empty: the theme's height and, on
   phone, desktop's rows, a reset arrow on a value of its own, with the height in px at a 1440
