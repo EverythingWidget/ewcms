@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createStore } from '../src/editor/store.js';
 import {
   channelsOf,
   exactChannels,
@@ -119,4 +120,49 @@ test('no native color input is left on the palette slots; the other one is liste
   assert.match(palette, /<ColorSlot/);
   // the one that stays: a role's custom colour (a popover inside a popover: Eeliya's call)
   assert.equal((color.match(/type="color"/g) || []).length, 1);
+});
+
+test('a colour picker session is one undo step: open, drags and typed values, close', () => {
+  const store = createStore();
+  const file = 'pages/x/index.json';
+  store.load({ [file]: { palette: [null, '#2a241e', null, null, null] } });
+  const key = `color:${file}#/palette/1`;
+  const set = (hex) => store.set(file, '/palette/1', hex, { key, source: 'panel' });
+
+  store.hold(key);
+  set('#111111');
+  store.seal(); // focus into a field, as main.js does on focusout
+  set('#222222');
+  const now = Date.now();
+  const real = Date.now;
+  Date.now = () => now + 2500; // a pause that would start a new step without hold
+  try {
+    set('#c0ffee');
+  } finally {
+    Date.now = real;
+  }
+  store.release();
+  assert.equal(store.get(file, '/palette/1'), '#c0ffee');
+  assert.equal(store.undo(), true);
+  assert.equal(store.get(file, '/palette/1'), '#2a241e');
+  assert.equal(store.canUndo(), false);
+
+  // a second session is its own step
+  assert.equal(store.redo(), true);
+  store.hold(key);
+  set('#abcdef');
+  store.release();
+  assert.equal(store.undo(), true);
+  assert.equal(store.get(file, '/palette/1'), '#c0ffee');
+  assert.equal(store.undo(), true);
+  assert.equal(store.get(file, '/palette/1'), '#2a241e');
+
+  // ColorSlot holds color:<edit> while the popover is open, and releases when it closes
+  const slot = read('ColorSlot.svelte');
+  assert.match(slot, /const key = \(\) => \(edit \? `color:\$\{edit\}` : ''\)/);
+  assert.match(slot, /live\.store\.hold\(key\(\)\)/);
+  assert.match(slot, /live\.store\.release\(\)/);
+  assert.match(slot, /onclose=\{\(\) => show\(false\)\}/);
+  assert.match(read('PageStylePanel.svelte'), /<ColorSlot\s+\{live\}/);
+  assert.match(read('ColorPart.svelte'), /<ColorSlot\s+\{live\}/);
 });

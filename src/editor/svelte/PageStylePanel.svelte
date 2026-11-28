@@ -5,8 +5,8 @@
   swatch, "Slot N", its hex or a dimmed "Site colour", a droplet and the reset arrow; the swatch or
   the droplet opens the colour picker. A slot that follows the site is dimmed (bright on hover or
   focus); one of its own is bright, with the reset arrow (back to the site's). The preview takes
-  it at once (../theme-vars.js applyPagePalette, no reload); a typed hex is one undo step, a
-  picker drag too (its key).
+  it at once (../theme-vars.js applyPagePalette, no reload); the time the picker is open is one
+  undo step (ColorSlot holds the store key until it closes).
     live  reactive store; file  the page file
 -->
 <script>
@@ -42,6 +42,7 @@
   <div class="fields">
     {#each SLOTS as slot, i (slot)}
       <ColorSlot
+        {live}
         edit="{file}#/palette/{i}"
         name="Slot {slot}{slot === 1 ? ' · background end' : ''}"
         hex={slots[i].hex}

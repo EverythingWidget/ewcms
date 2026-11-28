@@ -396,6 +396,7 @@
     <div class="fields">
       {#each SLOTS as slot, i (slot)}
         <ColorSlot
+          {live}
           edit="{THEME}#/palette/{i}"
           name="Slot {slot}{slot === 1 ? ' · background end' : ''}"
           hex={palette[i]}

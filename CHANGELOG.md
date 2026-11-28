@@ -223,9 +223,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   saturation / brightness square, a hue slider and the tabs **Hex / RGB / HSL / HSB** over one row of
   an eyedropper (only where the browser has `EyeDropper`; its room is kept) and the values. Switching
   tabs moves nothing, and the picker reopens on the last tab used (the editor's state, not saved).
-  Colors stay opaque `#rrggbb` (no opacity, no `hsl()` in files); a drag or a typed value is one
-  undo step by its key. No library (`src/editor/lib/color-math.js`, `ColorPicker.svelte`,
-  `ColorSlot.svelte`). A role's custom color (Theme › Color) keeps its native input for now.
+  Colors stay opaque `#rrggbb` (no opacity, no `hsl()` in files). The time the picker is open is
+  one undo step (drags and typed values together; a pause or leaving a field no longer starts a
+  new one). No library (`src/editor/lib/color-math.js`, `ColorPicker.svelte`, `ColorSlot.svelte`).
+  A role's custom color (Theme › Color) keeps its native input for now.
 
 - **The selected section's toolbar: its name, and the widget toolbar's +.** With a section
   selected, the Sections tab's toolbar shows the section's name on the left in its own casing

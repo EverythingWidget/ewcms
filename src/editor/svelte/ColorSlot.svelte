@@ -4,21 +4,30 @@
   dimmed "Site colour" while it follows the site's; a droplet button (where a photo has Media)
   and the reset arrow (its 32px kept when there is none). The swatch and the droplet open the colour
   picker (ColorPicker.svelte) in a popover under the swatch, 288px wide. A slot that follows the
-  site is dimmed, bright on hover, focus or while its picker is open.
+  site is dimmed, bright on hover, focus or while its picker is open. The time it is open is one
+  undo step (live.store.hold of color:<edit> until it closes; typing or a pause would otherwise
+  seal).
     name, hex (#rrggbb shown), follows (the site's colour), unsaved, onpick(hex)
-    reset { on, label, title, run }   edit  its data-edit pointer
+    reset { on, label, title, run }   edit  its data-edit pointer   live  the editor store
 -->
 <script>
   import Button from './Button.svelte';
   import ColorPicker from './ColorPicker.svelte';
   import Popover from './Popover.svelte';
 
-  let { name, hex, follows = false, unsaved = false, onpick, reset, edit } = $props();
+  let { name, hex, follows = false, unsaved = false, onpick, reset, edit, live } = $props();
 
   let open = $state(false);
   let thumb = $state();
   let droplet = $state();
-  const toggle = () => (open = !open);
+  const key = () => (edit ? `color:${edit}` : '');
+  function show(on) {
+    open = on;
+    if (!live?.store || !key()) return;
+    if (on) live.store.hold(key());
+    else live.store.release();
+  }
+  const toggle = () => show(!open);
 </script>
 
 <div class={['slot', follows && 'is-following', open && 'is-open']} data-edit={edit}>
@@ -66,7 +75,7 @@
   ignore={[droplet]}
   width={288}
   label="{name}: color picker"
-  onclose={() => (open = false)}
+  onclose={() => show(false)}
 >
   <ColorPicker value={hex} onchange={onpick} />
 </Popover>

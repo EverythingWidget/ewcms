@@ -2,8 +2,9 @@
   The editor's colour picker, the body of a popover (ColorSlot.svelte): a saturation / brightness
   square, a hue slider, then the tabs Hex / RGB / HSL / HSB (the last one used, ui.colorFormat,
   is the one it reopens on) over one row of the eyedropper and the values. The square, the slider and the
-  values are one colour; a drag or a typed value is onchange(#rrggbb) at once (the caller's one
-  undo step: its key). No opacity: a colour is #rrggbb, nothing else is ever written. The values
+  values are one colour; a drag or a typed value is onchange(#rrggbb) at once. The time the
+  picker is open is one undo step (ColorSlot holds the store key until it closes). No opacity: a
+  colour is #rrggbb, nothing else is ever written. The values
   row is the same height on every tab, and the eyedropper's room is kept where the browser has
   none (window.EyeDropper), so switching tabs or browsers moves nothing.
     value  #rrggbb       onchange(hex)

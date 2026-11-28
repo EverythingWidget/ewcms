@@ -204,7 +204,7 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
   assert.match(c, /shownTab === 'style'\}\s*<PageStylePanel \{live\} \{file\} \/>/);
   const s = read('editor/svelte/PageStylePanel.svelte');
   // each slot is a card (ColorSlot.svelte): follows the site = dimmed "Site colour"
-  assert.match(s, /<ColorSlot\s+edit="\{file\}#\/palette\/\{i\}"/);
+  assert.match(s, /<ColorSlot\s+\{live\}\s+edit="\{file\}#\/palette\/\{i\}"/);
   assert.match(s, /follows=\{!slots\[i\]\.own\}/);
   assert.match(s, /reset=\{\{\s*on: slots\[i\]\.own,/);
   assert.match(s, /unsaved=\{unsaved\(i\)\}/);

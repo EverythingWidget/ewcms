@@ -6,7 +6,8 @@
  *
  * Every change is { file, ptr, before, after } (after === undefined removes the value).
  * Rapid changes with the same `key` (typing in one field) coalesce into one undo step, until a
- * pause of a second or seal() (the field lost focus, Enter).
+ * pause of a second or seal() (the field lost focus, Enter). hold(key) keeps that key coalescing
+ * past both, until release() (a colour picker session: open to close is one step).
  * A change marked `structure` (a section or list item added or removed) has the sections it
  * touched rendered again (in place, main.js syncSections): listeners get { structure: true }
  * for it, and for its undo and redo. (Whether the preview loads again is the files' rule:
@@ -26,6 +27,7 @@ export function createStore() {
   let history = [];
   let future = [];
   let batchEntry = null;
+  let heldKey = null;
 
   // a file as Save writes it (defaults left out): what "changed" compares, so a value equal to
   // its default is the same as none (a widget moved back to col 1). Cached until a change to
@@ -77,7 +79,7 @@ export function createStore() {
       last &&
       last.key === entry.key &&
       !last.sealed &&
-      Date.now() - last.t < 1000 &&
+      (entry.key === heldKey || Date.now() - last.t < 1000) &&
       last.changes.length === 1 &&
       entry.changes.length === 1
     ) {
@@ -175,9 +177,22 @@ export function createStore() {
      * End the edit session: the next change starts a new undo step even with the same key
      * (main.js calls it when a field loses focus or gets Enter).
      */
+    /**
+     * Keep `key`'s changes one undo step past a pause and seal() (a colour picker while it is
+     * open). release() ends it and seals.
+     */
+    hold(key) {
+      heldKey = key || null;
+    },
+    release() {
+      const key = heldKey;
+      heldKey = null;
+      const last = history.at(-1);
+      if (last && last.key === key) last.sealed = true;
+    },
     seal() {
       const last = history.at(-1);
-      if (last) last.sealed = true;
+      if (last && last.key !== heldKey) last.sealed = true;
     },
     /** The last undo step (an object kept as it is), for "undo this one" (undoToast). */
     lastStep: () => history.at(-1) || null,
