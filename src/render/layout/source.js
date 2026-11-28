@@ -110,7 +110,7 @@ export function mainProblem(content, id) {
   // still gets them to edit on, unbuilt)
   const at = mainAt(page);
   if (isOff(main, page.sections?.[at?.at]))
-    return say('off', 'the main widget is off (or its section is): switch it on');
+    return say('off', 'the main widget is hidden (or its section is): show it');
   const s = sourceOf(main);
   if (s?.mode !== 'url') return say('mode', 'the main widget isn’t From URL');
   if (!Array.isArray(content?.sources?.[s.from]))

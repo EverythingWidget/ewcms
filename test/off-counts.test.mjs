@@ -95,7 +95,7 @@ test('a [param] page whose main widget is off (or its section) builds no item pa
     assert.deepEqual(people(c), []);
     const { warnings } = buildRoutes(c);
     assert.ok(
-      warnings.some((w) => /No pages are built: the main widget is off/.test(w)),
+      warnings.some((w) => /No pages are built: the main widget is hidden \(or its section is\): show it/.test(w)),
       warnings.join('\n'),
     );
     // the editor still gets its pages to edit on, unbuilt (noindex), as today

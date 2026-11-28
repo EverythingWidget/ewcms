@@ -117,8 +117,8 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **Off counts nowhere in the published output.** A widget that is off (`config.enabled: false`),
   or one in a section that is off, no longer names its page (`<title>`, the curtain), and a
   [param] page whose main widget is off (or sits in a section that is off) builds no item pages:
-  `ewcms check` says "No pages are built: the main widget is off (or its section is): switch it
-  on". The editor still gets those pages to edit on (unbuilt, noindex), as before.
+  `ewcms check` says "No pages are built: the main widget is hidden (or its section is): show
+  it". The editor still gets those pages to edit on (unbuilt, noindex), as before.
 
 - **A widget that is off is left out of the published page.** `config.enabled: false` on a page's
   or footer's widget now drops it from the built HTML, as a section that is off (it used to be
