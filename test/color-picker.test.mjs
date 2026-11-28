@@ -115,17 +115,29 @@ test('the picker: square, hue, four tabs, one 32px values row, no opacity, the l
   assert.match(p, /const h = rgbToHex\(hsbToRgb\(next\)\);/);
 });
 
-test('no native color input is left on the palette slots; the other one is listed', () => {
+test("no native color input is left; a role's custom colour uses ColorPicker in the same popover", () => {
   assert.doesNotMatch(read('PageStylePanel.svelte'), /type="color"/);
   const color = read('ColorPart.svelte');
-  const palette = color.slice(
-    color.indexOf('key="theme-color:palette"'),
-    color.indexOf('</Collapsible>', color.indexOf('key="theme-color:palette"')),
+  assert.doesNotMatch(color, /type="color"/);
+  assert.match(color, /import ColorPicker from '\.\/ColorPicker\.svelte';/);
+  assert.match(color, /<Popover\s+open={!!custom}\s+anchor=\{custom\?\.anchor\}\s+width=\{288\}/);
+  assert.match(color, /label=\{customRow\?\.label \|\| 'Custom color'\}/);
+  assert.match(color, /<Button[\s\S]*?label="Back"[\s\S]*?onclick=\{closeCustom\}/);
+  assert.match(color, /<span class="cpick__name">\{customRow\.label\}<\/span>/);
+  assert.match(
+    color,
+    /<ColorPicker\s+value=\{customHex \|\| customSwatch \|\| '#000000'\}\s+onchange=\{\(v\) => pick\(custom\.spec, v\)\}/,
   );
-  assert.doesNotMatch(palette, /type="color"/);
-  assert.match(palette, /<ColorSlot/);
-  // the one that stays: a role's custom colour (a popover inside a popover: Eeliya's call)
-  assert.equal((color.match(/type="color"/g) || []).length, 1);
+  assert.doesNotMatch(color, /<Popover[\s\S]*<Popover/); // no nested popover
+  // the custom hex on the label row, its #rrggbb room kept
+  assert.match(
+    color,
+    /class=\{\['crole__hex', hex && 'is-on'\]\}>\{hex \? longHex\(row\.shown\) : ''\}<\/span>/,
+  );
+  assert.match(color, /\.crole__hex \{[^}]*min-width: 7\.5ch;[^}]*visibility: hidden;/);
+  // a picker session is one undo step
+  assert.match(color, /live\?\.store\?\.hold\(`color:\$\{THEME\}#\$\{rolePointer\(spec\)\}`\)/);
+  assert.match(color, /live\?\.store\?\.release\(\)/);
 });
 
 test('a colour picker session is one undo step: open, drags and typed values, close', () => {

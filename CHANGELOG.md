@@ -227,6 +227,14 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Theme › Color's custom role colour uses the ColorPicker.** Clicking Custom opens the
+  288px picker in the same popover (it used to be a 190px hex field with a native colour
+  input), re-placed and centred on the swatch, flipping above if needed, with a back arrow
+  and the role name at the top that return to the choices. No nested popover. The picker
+  starts at the role's current colour; Custom stays solid `#rrggbb`; a fill's opacity stays
+  on the row; the time the picker is open is one undo step. The custom hex shows on the
+  label row, its room always kept.
+
 - **Palette slot cards show their colour and where it comes from.** The swatch is always at
   full colour (no dimming). On the page Style tab the second line is **Site colour · #hex**
   (the site's value) while a slot follows the site, and **Custom · #hex** for a page's own.
@@ -371,7 +379,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   **color theme** (Lightest … Darkest, a fixed-size preview chip on its bar; open: its 11 roles,
   each a row of field-style swatches on a 7-column grid, every box the same size (a row without
   Transparent leaves the 7th empty): the 5 palette slots, Transparent on fills and a
-  custom colour in the 190px popover, kept inside the panel; the picked one has a 2px inner
+  custom colour in the 288px ColorPicker popover, centred on the swatch; the picked one has a 2px inner
   ring), its read-only **Smart colors** and the **Site color theme** select. Button is Color /
   Glass / Transparent on a row of its own, its swatches under it, greyed out and disabled for Glass and
   Transparent (the row keeps its height). The 7 text styles are rows of their own right

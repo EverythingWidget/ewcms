@@ -14,7 +14,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(panel, /ROLES/);
   assert.doesNotMatch(panel, /'Background'|'Button text'/); // labels: ROLES'
   assert.match(panel, /live\.store\.set\(THEME/);
-  assert.match(panel, /<Popover/); // the custom colour: the shared 190px popover
+  assert.match(panel, /<Popover/); // the custom colour: the shared 288px ColorPicker popover
   assert.match(panel, /<Collapsible/); // the themes: the editor's cards
   assert.match(panel, /class="seg crole__mode"/); // the Button's Color / Glass / Transparent: the editor's .seg
   // theme.json is IN_PLACE: an edit rewrites #color-themes and theme-vars, no reload, no render job
@@ -22,7 +22,10 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(read('src/editor/main.js'), /if \(files\.every\(\(f\) => f === THEME\)\) return;/);
   // the text styles: one flat list right after Text, in a theme and a template entry (no fold
   // under Heading or Text); Templates folded by default (ui.sections, unset: closed)
-  assert.equal(panel.match(/\{#if (r\.key|key) === 'text'\}\s*\{#each TEXT_STYLE_ROWS as textStyle/g).length, 2);
+  assert.equal(
+    panel.match(/\{#if (r\.key|key) === 'text'\}\s*\{#each TEXT_STYLE_ROWS as textStyle/g).length,
+    2,
+  );
   assert.doesNotMatch(panel, /Text styles \(|textStylesUnder|HEADING_TEXT/);
   assert.match(panel, /style:--fg=\{p\.title /); // the chip's Aa: Title
   // nothing moves: fixed-size chip,
@@ -37,10 +40,19 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(panel, /inert=\{!swatches \|\| undefined\}/);
   // field-style swatches on a 7-column grid, every box the same size (a row of 6 leaves the 7th
   // empty, never stretches); the picked one: a 2px inner ring
-  assert.match(panel, /\.swatches \{\s*display: grid;\s*grid-template-columns: repeat\(7, minmax\(0, 1fr\)\);/);
+  assert.match(
+    panel,
+    /\.swatches \{\s*display: grid;\s*grid-template-columns: repeat\(7, minmax\(0, 1fr\)\);/,
+  );
   assert.doesNotMatch(panel, /flex: 1 1 0/);
-  assert.match(panel, /\['color', 'Color'\],\s*\['glass', 'Glass'\],\s*\['transparent', 'Transparent'\]/);
-  assert.match(panel, /\.swatch \{[^}]*border-radius: var\(--radius-md\);[^}]*background: var\(--swatch, var\(--field-bg\)\);/);
+  assert.match(
+    panel,
+    /\['color', 'Color'\],\s*\['glass', 'Glass'\],\s*\['transparent', 'Transparent'\]/,
+  );
+  assert.match(
+    panel,
+    /\.swatch \{[^}]*border-radius: var\(--radius-md\);[^}]*background: var\(--swatch, var\(--field-bg\)\);/,
+  );
   assert.match(panel, /inset 0 0 0 2px var\(--focus-line\)/);
   assert.doesNotMatch(panel, /class="dot|\.dots \{/);
   // a colour of its own: its reset arrow, no dot; not saved yet: the yellow dot after its label;
@@ -51,7 +63,10 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   );
   // (a fill's reset: its colour or its opacity of its own, role-opacity.test.mjs)
   assert.match(panel, /\{@const resettable = row\.custom \|\| op\?\.own !== undefined\}/);
-  assert.match(panel, /\{#snippet reset\(spec, row, on\)\}\s*\{#if on\}\s*<button\s+type="button"\s+class="crole__reset"/);
+  assert.match(
+    panel,
+    /\{#snippet reset\(spec, row, on\)\}\s*\{#if on\}\s*<button\s+type="button"\s+class="crole__reset"/,
+  );
   assert.match(panel, /<span class="ctheme__reset">\s*\{#if customCount\(theme\(\), name\) > 0\}/);
   assert.match(panel, /unsaved=\{live\.changed\(THEME, `\/colorThemes\/\$\{name\}`\)\}/);
   assert.match(read('src/editor/styles/editor.scss'), /\.crole\.is-unsaved > \.tf__label::after/);

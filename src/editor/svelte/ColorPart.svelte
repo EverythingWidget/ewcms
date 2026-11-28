@@ -5,8 +5,9 @@
                    end), each a ColorSlot; reset: back to the engine's (or color.brand's Near text)
     Color themes   a card each (Lightest … Darkest), closed, its bar a fixed-size preview chip; open:
                    its 11 roles (labels: ROLES), each a row of field-style swatches on a 7-column
-                   grid (all the same size): the 5 palette slots, Transparent on fills and a custom colour (the shared 190px
-                   popover, kept inside the panel: the hex field); the picked one a 2px inner ring.
+                   grid (all the same size): the 5 palette slots, Transparent on fills and a custom colour (the shared
+                   288px ColorPicker popover, centred on the swatch, a back arrow and the role name at the top); the
+                   picked one a 2px inner ring. The custom hex shows on the label row (its room always kept).
                    Button: Color / Glass / Transparent (.seg) on a row of its own, its swatches under it,
                    greyed out and disabled for Glass and Transparent (kept: the row's height never changes).
                    The 7 text styles, a row each right after Text (TEXT_STYLE_ROWS: no group), in
@@ -32,6 +33,8 @@
   import ColorThemePicker from './ColorThemePicker.svelte';
   import Collapsible from './Collapsible.svelte';
   import ColorSlot from './ColorSlot.svelte';
+  import ColorPicker from './ColorPicker.svelte';
+  import Button from './Button.svelte';
   import Popover from './Popover.svelte';
   import { ui } from './ui.svelte.js';
   import { THEME } from '../../render/files.js';
@@ -136,9 +139,19 @@
   const customRow = $derived(custom ? roleRow(theme(), custom.spec) : null);
   const customHex = $derived(customRow && isHexColor(customRow.shown) ? longHex(customRow.shown) : '');
   const customSwatch = $derived(customRow ? swatchOf(theme(), customRow.shown) : '');
+  function closeCustom() {
+    custom = null;
+    live?.store?.release();
+  }
   function openCustom(spec, e) {
     const anchor = e.currentTarget;
-    custom = custom?.anchor === anchor ? null : { spec, anchor };
+    if (custom?.anchor === anchor) {
+      closeCustom();
+      return;
+    }
+    if (custom) live?.store?.release();
+    custom = { spec, anchor };
+    live?.store?.hold(`color:${THEME}#${rolePointer(spec)}`);
   }
 
   // ---- the Templates fold: remembered in ui.sections
@@ -231,6 +244,7 @@
   >
     <span class={['tf__label', op && 'has-opacity']}>
       <span class="crole__name">{row.label}</span>
+      <span class={['crole__hex', hex && 'is-on']}>{hex ? longHex(row.shown) : ''}</span>
       {#if row.follows}<span class="crole__follows">{following ? `follows ${row.follows}` : ''}</span>{/if}
       {#if op}{@render opacity(spec, row, op)}{/if}
       <!-- a fill's reset: a 16px slot, kept while empty (the opacity never moves) -->
@@ -497,33 +511,26 @@
 <Popover
   open={!!custom}
   anchor={custom?.anchor}
-  label="Custom color"
-  onclose={() => (custom = null)}
+  width={288}
+  label={customRow?.label || 'Custom color'}
+  onclose={closeCustom}
 >
-  <p class="pov__head">Custom color</p>
   {#if custom}
-    <div
-      class="hexf"
-      style:--swatch={customSwatch || 'transparent'}
-      onfocusout={(e) => {
-        if (e.target.classList?.contains('tf__input')) e.target.value = customHex;
-      }}
-    >
-      <Field
-        edit="{THEME}#{rolePointer(custom.spec)}"
-        label="Hex"
-        placeholder="#rrggbb"
-        value={customHex}
-        onvalue={(v) => isHexColor(v) && pick(custom.spec, v)}
-      />
-      <label class="hexf__swatch" title="Pick a color">
-        <input
-          type="color"
-          value={customHex || customSwatch || '#000000'}
-          aria-label="Custom color: pick"
-          oninput={(e) => pick(custom.spec, e.currentTarget.value)}
+    <div class="cpick">
+      <div class="cpick__bar">
+        <Button
+          icon="arrow-left"
+          iconOnly
+          size="small"
+          label="Back"
+          onclick={closeCustom}
         />
-      </label>
+        <span class="cpick__name">{customRow.label}</span>
+      </div>
+      <ColorPicker
+        value={customHex || customSwatch || '#000000'}
+        onchange={(v) => pick(custom.spec, v)}
+      />
     </div>
   {/if}
 </Popover>
@@ -539,36 +546,39 @@
     margin-bottom: 0;
   }
 
-  // a colour field: the swatch sits in the hex field, at its start (the native picker under it),
-  // as Theme › Color's Brand color did
-  .hexf {
-    position: relative;
-    min-width: 0;
+  // the custom hex on the label row (after the name and the unsaved dot): its #rrggbb room is
+  // always kept, so opacity and the reset never move
+  .crole__hex {
+    flex: none;
+    min-width: 7.5ch;
+    color: var(--c-text-faint);
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+    letter-spacing: 0;
+    visibility: hidden;
 
-    :global(.tf__input) {
-      padding-left: calc(var(--space-2) + 20px + var(--space-2));
-      font-variant-numeric: tabular-nums;
+    &.is-on {
+      visibility: visible;
     }
   }
 
-  .hexf__swatch {
-    position: absolute;
-    top: calc(24px + var(--space-2) + (var(--size-control) - 20px) / 2);
-    left: calc((var(--size-control) - 20px) / 2);
-    width: 20px;
-    height: 20px;
-    border-radius: var(--radius-sm);
-    background: var(--swatch);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
-    cursor: pointer;
-    overflow: hidden;
+  // the ColorPicker popover: back + the role name, then the picker
+  .cpick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
 
-    input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
+  .cpick__bar {
+    @include row(var(--space-2));
+    min-height: var(--size-control);
+  }
+
+  .cpick__name {
+    @include ellipsis;
+    min-width: 0;
+    color: var(--c-text-strong);
+    font-weight: 500;
   }
 
   // a theme's preview chip: fixed size in the card's bar (20px tall, as the bar's controls)
@@ -870,7 +880,7 @@
       color: var(--c-text);
     }
 
-    // a colour: the swatch edge (.hexf__swatch's), so a slot the card's colour still shows
+    // a colour: a faint inner edge, so a slot the card's colour still shows
     &[style*='--swatch'] {
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
     }
