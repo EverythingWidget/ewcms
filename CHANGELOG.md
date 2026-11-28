@@ -215,6 +215,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The color theme picker's follow choice reads "The site's".** It used to say "Follow site".
+  The label is `The ${follow}'s` (today `follow` is only `"site"`, a section's or the header's
+  picker), so it matches "Use the site's" and the other "the site's" labels.
+
 - **A collapsed collapsible card opens from a click anywhere on it.** The header bar already
   toggled; the card's padding around it (below the bar) did not. Closed, the whole card is a
   pointer target; open, only the bar toggles, as before. The title stays the keyboard's.
@@ -255,10 +259,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   `inTemplate.fields` still works.
 
 - **The color theme picker can follow the site.** Given `follow` (a section's or the header's
-  picker, once they exist; never the site's own), it offers **Follow site** first and stores
-  nothing for it; left out, the inherited theme shows dimmed ("Darkest (the site's)"). Any theme
-  picked is stored, the site's own theme too, so it stays when the site's changes; the reset reads
-  "Use the site's". The site's picker is unchanged.
+  picker, once they exist; never the site's own), it offers **The site's** first (`The ${follow}'s`)
+  and stores nothing for it; left out, the inherited theme shows dimmed ("Darkest (the site's)").
+  Any theme picked is stored, the site's own theme too, so it stays when the site's changes; the
+  reset reads "Use the site's". The site's picker is unchanged.
 
 - **One color theme picker (`ColorThemePicker.svelte`).** Theme › Color's Site color theme is
   drawn by it (the same select, unsaved dot and Use Darkest reset); a section's and the header's

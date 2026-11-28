@@ -9,10 +9,11 @@
     fallback  the theme it shows when it picks none (the site's own: Darkest; a section's: the
               site's theme)
     follow    what it follows ('site': a section's, the header's), or '' (the site's own picker:
-              nothing to follow). Following: a Follow site choice first, stored as nothing (left
-              out); left out, the inherited theme shows dimmed (the Select's placeholder); every
-              theme pick is stored, the site's own theme too (its own, it stays when the site's
-              changes); the reset reads "Use the site's". Not following (the site's): picking the
+              nothing to follow). Following: a "The site's" choice first (`The ${follow}'s`, so
+              another follow value would read "The page's"), stored as nothing (left out); left
+              out, the inherited theme shows dimmed (the Select's placeholder); every theme pick
+              is stored, the site's own theme too (its own, it stays when the site's changes);
+              the reset reads "Use the site's". Not following (the site's): picking the
               fallback stores nothing, as its reset (Use Darkest) does
     label, help  the Field's
   One undo step a pick (keyed as Theme › Color's edits: color:<file>#<ptr>). The values it may
@@ -42,7 +43,7 @@
       : { value: themeShown(stored, fallback), own: themeShown(stored, fallback) !== fallback },
   );
   const options = $derived(
-    follow ? [[FOLLOW, `Follow ${follow}`], ...THEME_OPTIONS] : THEME_OPTIONS,
+    follow ? [[FOLLOW, `The ${follow}'s`], ...THEME_OPTIONS] : THEME_OPTIONS,
   );
   const resetText = $derived(follow ? `Use the ${follow}'s` : `Use ${themeLabel(fallback)}`);
   const write = (v) =>

@@ -56,7 +56,7 @@ test('one check, one class helper, one picker: no copies left', () => {
   assert.doesNotMatch(part, /edit="\{THEME\}#\/colorTheme"/);
 });
 
-test('a picker that follows the site: Follow site stores nothing, an explicit pick is stored', () => {
+test("a picker that follows the site: The site's stores nothing, an explicit pick is stored", () => {
   // a section on a Darkest site: picking Darkest itself is its own (it stays if the site's changes)
   assert.equal(followEdit('darkest'), 'darkest');
   assert.equal(followEdit('light'), 'light');
@@ -79,11 +79,11 @@ test('a picker that follows the site: Follow site stores nothing, an explicit pi
   assert.equal(themeEdit('darkest', 'darkest'), undefined);
 });
 
-test("ColorThemePicker: Follow <what> only when it follows, dimmed inherited value, Use the site's", () => {
+test("ColorThemePicker: The <what>'s only when it follows, dimmed inherited value, Use the site's", () => {
   const p = read('src/editor/svelte/ColorThemePicker.svelte');
   assert.match(
     p,
-    /follow \? \[\[FOLLOW, `Follow \$\{follow\}`\], \.\.\.THEME_OPTIONS\] : THEME_OPTIONS/,
+    /follow \? \[\[FOLLOW, `The \$\{follow\}'s`\], \.\.\.THEME_OPTIONS\] : THEME_OPTIONS/,
   );
   assert.match(p, /follow \? `Use the \$\{follow\}'s` : `Use \$\{themeLabel\(fallback\)\}`/);
   assert.match(
