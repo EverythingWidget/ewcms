@@ -14,7 +14,8 @@
  *     "colorTheme": "darkest"
  *   }
  *
- *   palette       5 × #rrggbb; slot 1 is the calm, background end (--palette-1 … --palette-5)
+ *   palette       5 × #rrggbb (--palette-1 … --palette-5): Background end, Near background,
+ *                 Middle, Near text, Text end
  *   colorThemes   per theme (THEME_NAMES), only what differs from COLOR_THEME_DEFAULTS. A role's
  *                 value: a palette slot 1-5, a custom colour (#rgb or #rrggbb: it doesn't follow
  *                 the palette) or "transparent" (fill roles only: no fill). Button also
@@ -37,6 +38,15 @@ import { isTemplateRef } from './files.js';
 import { TEXT_STYLES } from './layout/text-styles.js';
 
 export const PALETTE_SIZE = 5;
+
+/** The 5 palette slots' names, slot 1 first: the background end to the text end. */
+export const PALETTE_SLOT_NAMES = Object.freeze([
+  'Background end',
+  'Near background',
+  'Middle',
+  'Near text',
+  'Text end',
+]);
 
 /** The engine's palette (today's default-site look), when theme.json sets none. */
 export const DEFAULT_PALETTE = Object.freeze(['#050505', '#101010', '#212121', '#cfc8b8', '#f2efe9']);

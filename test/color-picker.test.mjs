@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
+import { PALETTE_SLOT_NAMES } from '../src/render/colors.js';
 import {
   channelsOf,
   exactChannels,
@@ -165,4 +166,22 @@ test('a colour picker session is one undo step: open, drags and typed values, cl
   assert.match(slot, /onclose=\{\(\) => show\(false\)\}/);
   assert.match(read('PageStylePanel.svelte'), /<ColorSlot\s+\{live\}/);
   assert.match(read('ColorPart.svelte'), /<ColorSlot\s+\{live\}/);
+});
+
+test('palette slots are named by position, not Slot N', () => {
+  assert.deepEqual(
+    [...PALETTE_SLOT_NAMES],
+    ['Background end', 'Near background', 'Middle', 'Near text', 'Text end'],
+  );
+  assert.equal(PALETTE_SLOT_NAMES.length, 5);
+  const page = read('PageStylePanel.svelte');
+  const color = read('ColorPart.svelte');
+  for (const src of [page, color]) {
+    assert.match(src, /name=\{PALETTE_SLOT_NAMES\[i\]\}/);
+    assert.doesNotMatch(src, /name="Slot |Slot \{slot\}/);
+  }
+  assert.match(color, /aria-label=\{PALETTE_SLOT_NAMES\[slot - 1\]\}/);
+  assert.match(color, /title="\{PALETTE_SLOT_NAMES\[slot - 1\]\} · \{palette\[slot - 1\]\}"/);
+  assert.doesNotMatch(PALETTE_SLOT_NAMES.join(' '), /accent|foreground/i);
+  assert.doesNotMatch(page, /accent|foreground/i);
 });

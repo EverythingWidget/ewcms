@@ -1,8 +1,8 @@
 <!--
   Theme › Color (ThemePanel.svelte's Color part): content/theme.json's palette, its 5 color themes
   and the site color theme (src/render/colors.js; the data and edits: ../lib/color-themes.js).
-    Palette        a card of 5 slots, each the hex field with its swatch (the native picker);
-                   reset: back to the engine's (or color.brand's slot 4)
+    Palette        a card of 5 slots (Background end, Near background, Middle, Near text, Text
+                   end), each a ColorSlot; reset: back to the engine's (or color.brand's Near text)
     Color themes   a card each (Lightest … Darkest), closed, its bar a fixed-size preview chip; open:
                    its 11 roles (labels: ROLES), each a row of field-style swatches on a 7-column
                    grid (all the same size): the 5 palette slots, Transparent on fills and a custom colour (the shared 190px
@@ -38,6 +38,7 @@
   import {
     DEFAULT_COLOR_THEME,
     PALETTE_SIZE,
+    PALETTE_SLOT_NAMES,
     ROLES,
     SMART,
     TEMPLATE_ROLES,
@@ -265,8 +266,8 @@
           class="swatch"
           aria-checked={swatches && row.shown === slot}
           style:--swatch={palette[slot - 1]}
-          title="Slot {slot} · {palette[slot - 1]}"
-          aria-label="Slot {slot}"
+          title="{PALETTE_SLOT_NAMES[slot - 1]} · {palette[slot - 1]}"
+          aria-label={PALETTE_SLOT_NAMES[slot - 1]}
           onclick={() => pick(spec, slot)}
         ></button>
       {/each}
@@ -398,13 +399,13 @@
         <ColorSlot
           {live}
           edit="{THEME}#/palette/{i}"
-          name="Slot {slot}{slot === 1 ? ' · background end' : ''}"
+          name={PALETTE_SLOT_NAMES[i]}
           hex={palette[i]}
           unsaved={live.changed(THEME, `/palette/${i}`)}
           onpick={(hex) => setSlot(i, hex)}
           reset={{
             on: isCustomSlot(theme(), i),
-            label: `Slot ${slot}: use the default`,
+            label: `${PALETTE_SLOT_NAMES[i]}: use the default`,
             title: `Use the default (${defaults[i]})`,
             run: () => setSlot(i, undefined),
           }}

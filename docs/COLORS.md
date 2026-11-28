@@ -22,8 +22,9 @@ fonts, radius, easing, `--error`, the shades `--shade-*` and the text over a pho
 
 ## The palette: `--palette-1` … `--palette-5`
 
-Slot 1 is the calm, background end, slot 5 the other end. Read a slot only for something that must
-stay the same colour in every color theme.
+The five slots, from the background end to the text end, are **Background end**, **Near
+background**, **Middle**, **Near text** and **Text end** (`--palette-1` … `--palette-5`). Read a
+slot only for something that must stay the same colour in every color theme.
 
 A page can have its own palette (its **Style** tab; the page file's `"palette"`): 5 entries, slot 1
 first, each a colour `"#rrggbb"` or `null` (that slot follows the site's). Left out, the page uses

@@ -215,6 +215,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Palette slots are named by position.** The five slots show as **Background end**, **Near
+  background**, **Middle**, **Near text** and **Text end** (no "Slot N"), on the page Style tab and
+  in Theme › Color's Palette, and in their tooltips. The file is still 5 × `#rrggbb`.
+
 - **A color picker for palette slots.** The native `<input type="color">` is gone from the
   palette slots (Theme › Color's Palette and a page's Style tab). A slot is a card like a photo's:
   a big swatch, its name in bold, under it the hex or, for a page slot that follows the site, a

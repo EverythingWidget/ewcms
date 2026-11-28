@@ -1911,7 +1911,8 @@ and link of the section's widgets (they show their desktop layout halved again).
 **Theme** is `content/theme.json`: **Color** (Brand color: a hex field, `#rrggbb`, with a swatch
 that opens the color picker; empty: the theme's `--brand`, shown greyed), **Typography** and
 **Layout**; the preview follows every value as you type. A **palette slot** (Theme › Color's
-Palette, a page's Style tab) is a card like a photo's: its swatch, "Slot N", its hex (a page slot that
+Palette, a page's Style tab) is a card like a photo's: its swatch, its name (Background end, Near
+background, Middle, Near text, Text end), its hex (a page slot that
 follows the site: a dimmed "Site colour"), a droplet and the reset arrow. The swatch or the droplet
 opens the **color picker** under it (`ColorPicker.svelte` in `ColorSlot.svelte`, no library): a
 saturation / brightness square, a hue slider, the tabs Hex / RGB / HSL / HSB (it reopens on the last

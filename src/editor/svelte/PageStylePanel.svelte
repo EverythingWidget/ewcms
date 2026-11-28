@@ -2,7 +2,8 @@
   A page's Style tab (ContentPanel.svelte, ui.pageTab 'style'): the page's own palette, its page
   file's "palette" (src/render/colors.js pagePaletteOf: 5 slots, each its own colour or null, the
   site's; left out: all the site's). Five full-width cards (ColorSlot.svelte, as a photo's): the
-  swatch, "Slot N", its hex or a dimmed "Site colour", a droplet and the reset arrow; the swatch or
+  swatch, its name (Background end, Near background, Middle, Near text, Text end), its hex or a
+  dimmed "Site colour", a droplet and the reset arrow; the swatch or
   the droplet opens the colour picker. A slot that follows the site is dimmed (bright on hover or
   focus); one of its own is bright, with the reset arrow (back to the site's). The preview takes
   it at once (../theme-vars.js applyPagePalette, no reload); the time the picker is open is one
@@ -11,7 +12,7 @@
 -->
 <script>
   import ColorSlot from './ColorSlot.svelte';
-  import { PALETTE_SIZE } from '../../render/colors.js';
+  import { PALETTE_SIZE, PALETTE_SLOT_NAMES } from '../../render/colors.js';
   import { THEME } from '../../render/files.js';
   import { pagePaletteEdit, pagePaletteShown, paletteShown } from '../lib/color-themes.js';
 
@@ -44,14 +45,14 @@
       <ColorSlot
         {live}
         edit="{file}#/palette/{i}"
-        name="Slot {slot}{slot === 1 ? ' · background end' : ''}"
+        name={PALETTE_SLOT_NAMES[i]}
         hex={slots[i].hex}
         follows={!slots[i].own}
         unsaved={unsaved(i)}
         onpick={(hex) => setSlot(i, hex)}
         reset={{
           on: slots[i].own,
-          label: `Slot ${slot}: follow the site palette`,
+          label: `${PALETTE_SLOT_NAMES[i]}: follow the site palette`,
           title: `Follow the site palette (${site[i]})`,
           run: () => setSlot(i, undefined),
         }}
