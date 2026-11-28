@@ -215,6 +215,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The shared popover has a tip by default.** An 8×4.5 tip points at the trigger's centre
+  (the same surface and ring, no seam), the body just under the trigger (or its one Font
+  Awesome icon), or just over it when the popover opens above. `tip={false}` opts out (the
+  old 4px gap, no tip). If it cannot sit fully below or above the trigger, the tip is left
+  off so it does not point at the wrong place. It used to be opt-in, only on the widget
+  motion info popover.
+
 - **The Header's Style tab has one Rows field.** It edits `rows` in the desktop view and
   `rowsPhone` in the phone view, switching with the editor's view as Layout's size fields do.
   The phone field still follows desktop when empty, with its reset; desktop empty is still the
@@ -329,9 +336,8 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   reset arrow rule: an own value is bright with its reset arrow, an inherited one dimmed but
   editable. In the Sections tab the preview's clicks always arrange (a click picks the widget,
   not an animated element); a Replay or the Scroll field plays the page's animations until the
-  motion closes, a text edit starts or the clicks change. The shared Popover gets an opt-in
-  `tip` (an 8×4.5 tip on the trigger's centre, the same surface and ring, no seam); the other
-  popovers are unchanged. No content change.
+  motion closes, a text edit starts or the clicks change. The shared Popover has a `tip` (an 8×4.5 tip on the trigger's centre, the same surface and
+  ring, no seam), on by default; `tip={false}` opts out. No content change.
 
 - **The dots: yellow means unsaved, the reset arrow means a value of its own.** Every field's
   unsaved dot is the top bar's yellow and sits right after its label (and its (i)); a section

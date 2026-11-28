@@ -10,10 +10,12 @@
   min: 190 by default, more when its content needs it).
   ignore: other elements that count as its trigger (a second button that opens it): a press on
   one is not a click outside, so its own toggle works.
-  tip: opt in to a tip (about 8 x 4.5px, the popover's surface and ring, no seam) pointing at
-  the trigger's centre; the body then sits just under the trigger's icon (its <i>, else the
-  trigger), or just over it when it opens above. Off by default: the other popovers are as
-  they were.
+  tip: a tip (about 8 x 4.5px, the popover's surface and ring, no seam) pointing at the
+  trigger's centre; the body then sits just under the trigger's icon (a single Font Awesome
+  <i>, else the trigger itself: a swatch has none, a Position button's decorative dots are
+  not its one icon), or just over it when it opens above. On by default; tip={false} opts
+  out (the old 4px gap, no tip). If it cannot sit fully below or above the trigger, the tip is
+  left off so it does not point at the wrong place.
 -->
 <script>
   let {
@@ -25,7 +27,7 @@
     ignore = [],
     label = '',
     class: cls = '',
-    tip = false,
+    tip = true,
     children,
   } = $props();
 
@@ -33,7 +35,7 @@
   const EDGE = 8;
   const TIP = 4; // the tip's height over the body's edge (a 6px square turned 45°: ~4.5px)
   let el = $state();
-  let pos = $state({ left: 0, top: 0, w: 0, arr: 0, above: false });
+  let pos = $state({ left: 0, top: 0, w: 0, arr: 0, above: false, tip: false });
 
   // to the top level: no ancestor's overflow or transform reaches it
   function portal(node) {
@@ -60,20 +62,37 @@
     let left = a.left + a.width / 2 - w / 2;
     left = Math.min(left, box.right - EDGE - w);
     left = Math.max(left, box.left + EDGE);
-    // with a tip: just under (over) the trigger's icon, the tip between them
-    const r = tip ? (anchor.querySelector('i') ?? anchor).getBoundingClientRect() : a;
+    // with a tip: just under (over) the trigger's icon when it has one of its own
+    // (a single Font Awesome <i>); else the trigger (a swatch has none; a Position
+    // button's 3×3 dots and caret are not its one icon). The tip still centres on
+    // the trigger.
+    const icons = tip ? [...anchor.querySelectorAll('i')] : [];
+    const fa = icons.filter((n) => /(?:^|\s)fa-/.test(n.className));
+    const r = tip && icons.length === 1 && fa.length === 1 ? fa[0].getBoundingClientRect() : a;
     const gap = tip ? 1 + TIP : GAP;
     let top = r.bottom + gap;
     let above = false;
+    let showTip = !!tip;
     const h = el.offsetHeight;
     if (top + h > box.bottom - EDGE) {
       above = r.top - gap - h >= box.top + EDGE;
       if (above) top = r.top - gap - h;
-      else top = Math.max(box.top + EDGE, box.bottom - EDGE - h);
+      else {
+        // neither side fits: as far up as it sits from below; no tip (it would miss the trigger)
+        top = Math.max(box.top + EDGE, box.bottom - EDGE - h);
+        showTip = false;
+      }
     }
     // the tip's left edge: centred on the trigger (the tip is 6px wide), kept off the corners
     const arr = Math.min(Math.max(a.left + a.width / 2 - left - 3, 6), w - 12);
-    pos = { left: Math.round(left), top: Math.round(top), w, arr: Math.round(arr), above };
+    pos = {
+      left: Math.round(left),
+      top: Math.round(top),
+      w,
+      arr: Math.round(arr),
+      above,
+      tip: showTip,
+    };
   }
 
   $effect(() => {
@@ -108,13 +127,13 @@
   <div
     use:portal
     bind:this={el}
-    class={['pov', tip && 'has-tip', tip && pos.above && 'is-above', cls]}
+    class={['pov', pos.tip && 'has-tip', pos.tip && pos.above && 'is-above', cls]}
     role="dialog"
     aria-label={label || undefined}
     style:left="{pos.left}px"
     style:top="{pos.top}px"
     style:width="{pos.w}px"
-    style:--arr={tip ? `${pos.arr}px` : null}
+    style:--arr={pos.tip ? `${pos.arr}px` : null}
   >
     {@render children?.()}
   </div>

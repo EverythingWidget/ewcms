@@ -1,41 +1,54 @@
 // The page's Sections tab holds its motion too (the Element motion tab merged into it): one tree
 // of section cards and widget rows, each row with its animation and Replay, the selected widget's
 // motion in its own card (the slim panel: WidgetMotion.svelte), its animated elements under it,
-// the ones outside the widgets after Add section. The info button's popover has a tip (an opt-in
-// of the shared Popover.svelte; the others stay as they were).
+// the ones outside the widgets after Add section. The shared Popover.svelte has a tip on by
+// default (`tip={false}` opts out).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
 
-test('Popover: the tip is opt-in; the 190px popovers stay as they were', () => {
+test('Popover: the tip is on by default; tip={false} opts out', () => {
   const pop = src('Popover.svelte');
   assert.match(pop, /width = 190,\s*min = 190,/);
-  assert.match(pop, /tip = false,/);
+  assert.match(pop, /tip = true,/);
   // the tip's classes and its place only with tip
-  assert.match(pop, /class=\{\['pov', tip && 'has-tip', tip && pos\.above && 'is-above', cls\]\}/);
-  assert.match(pop, /style:--arr=\{tip \? `\$\{pos\.arr\}px` : null\}/);
-  // without it: the old 4px gap under the trigger
-  assert.match(pop, /const gap = tip \? 1 \+ TIP : GAP;/);
   assert.match(
     pop,
-    /const r = tip \? \(anchor\.querySelector\('i'\) \?\? anchor\)\.getBoundingClientRect\(\) : a;/,
+    /class=\{\['pov', pos\.tip && 'has-tip', pos\.tip && pos\.above && 'is-above', cls\]\}/,
   );
-  // centred on the trigger, kept off the corners; the body 8px inside the panel
+  assert.match(pop, /style:--arr=\{pos\.tip \? `\$\{pos\.arr\}px` : null\}/);
+  // without it: the old 4px gap under the trigger
+  assert.match(pop, /const gap = tip \? 1 \+ TIP : GAP;/);
+  // a single Font Awesome <i> is the trigger's icon; a swatch (none) or decorative <i>s use the trigger
+  assert.match(pop, /querySelectorAll\('i'\)/);
+  assert.match(pop, /icons\.length === 1 && fa\.length === 1/);
+  // the tip centres on the trigger, kept off the corners; the body 8px inside the panel
   assert.match(
     pop,
     /const arr = Math\.min\(Math\.max\(a\.left \+ a\.width \/ 2 - left - 3, 6\), w - 12\);/,
   );
   assert.match(pop, /const EDGE = 8;/);
+  // neither side fits: no tip (it would miss the trigger)
+  assert.match(pop, /showTip = false;/);
+  assert.match(pop, /tip: showTip/);
   // one shape with the body: its surface and ring, the seam covered
   assert.match(
     pop,
     /\.pov\.has-tip::before \{[^}]*background: inherit;[^}]*box-shadow: -1px -1px 0 0 var\(--c-popover-ring\);[^}]*transform: rotate\(45deg\);/,
   );
   assert.match(pop, /\.pov\.has-tip::after \{[^}]*background: var\(--surface\);/);
-  // the other popovers don't ask for it
-  for (const f of ['EasePicker.svelte', 'Select.svelte'])
+  // no caller needs to pass tip (on by default); tip={false} is the opt-out
+  for (const f of [
+    'EasePicker.svelte',
+    'Select.svelte',
+    'ColorSlot.svelte',
+    'Position.svelte',
+    'WidgetLayout.svelte',
+    'ColorPart.svelte',
+    'WidgetMotion.svelte',
+  ])
     if (existsSync(new URL(`../src/editor/svelte/${f}`, import.meta.url)))
       assert.doesNotMatch(src(f), /<Popover[^>]*\btip\b/, f);
 });
@@ -52,7 +65,7 @@ test("the widget's motion: Animation and its info popover, no From/To, Target or
   // its popover: 320px with the tip; the animation's name, then Property / Start / End
   assert.match(
     wm,
-    /<Popover\s+open=\{propsOpen && known\}\s+anchor=\{propsAt\}\s+width=\{320\}\s+tip/,
+    /<Popover\s+open=\{propsOpen && known\}\s+anchor=\{propsAt\}\s+width=\{320\}\s+label=/,
   );
   assert.match(wm, /<span class="props-head">\{m\.animationName\}<\/span>/);
   assert.match(wm, /<th>Property<\/th>\s*<th>Start<\/th>\s*<th>End<\/th>/);

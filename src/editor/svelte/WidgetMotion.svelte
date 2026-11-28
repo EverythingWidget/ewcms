@@ -181,7 +181,6 @@
     open={propsOpen && known}
     anchor={propsAt}
     width={320}
-    tip
     label="Start and end properties"
     class="props-pop"
     onclose={() => (propsOpen = false)}
