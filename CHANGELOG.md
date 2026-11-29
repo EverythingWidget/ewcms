@@ -227,6 +227,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One help note: InfoHelp uses Popover.** The (i) note is a `Popover` with `tone="info"` (the
+  help-note fill and ring tokens; the tip follows them). Its own `place()` and `.ih__note` shell
+  are gone. The note is padded 8px all round (it was 8×12), uses the Popover's shadow
+  (`0 12px 32px`), sits 5px from the icon (it was 6px), and its tip is 6px (it was 8px). The (i)
+  button is as it was.
+
 - **A section card's header is as high as a widget's row, and a widget row has no empty gap.** The
   title bar of a section card (Sections tab, and the template editor's card) is 48px with the
   title centred, like a widget row; the widgets and everything below move down 16px per card. A
