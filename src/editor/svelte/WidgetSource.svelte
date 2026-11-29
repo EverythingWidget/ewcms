@@ -31,6 +31,7 @@
   import { defaultProperty, hasProperty, ruleOf, SLUG } from '../../render/query.js';
   import { MATCH_TYPES } from '../../render/property-types.js';
   import SegmentedControl from './SegmentedControl.svelte';
+  import Switch from './Switch.svelte';
 
   // g: the widget's group; base: its pointer; list: a list widget (All instead of Item); shown:
   // what it shows on the page in the preview (widgetItems)
@@ -383,13 +384,11 @@
         <span class="bs__main"><i class="fa-solid fa-star" aria-hidden="true"></i>Main widget</span>
       {/snippet}
       {#snippet actions()}
-        <input
-          type="checkbox"
-          class="switch"
-          role="switch"
+        <Switch
+          label="Main widget"
           title="The main widget decides which pages this page builds"
           checked={isMain}
-          onchange={(e) => setMain(e.currentTarget.checked)}
+          onchange={setMain}
         />
       {/snippet}
     </Field>

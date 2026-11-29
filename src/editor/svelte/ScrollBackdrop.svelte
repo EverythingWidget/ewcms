@@ -22,6 +22,7 @@
     TRANSITIONS,
   } from '../../render/backdrop.js';
   import { isObject } from '../../render/is.js';
+  import Switch from './Switch.svelte';
 
   let { live, file } = $props();
 
@@ -102,14 +103,12 @@
 <h3 class={['pane__head', live.changed(file, '/backdrop') && 'is-unsaved']} id="backdrop">
   Backdrop
   {#if name}<span class="pane__name">{name}</span>{/if}
-  <input
-    type="checkbox"
-    class="switch"
-    aria-label="Show the backdrop"
+  <Switch
+    label="Show the backdrop"
     title={!has ? 'Add a photo first' : on ? 'Shown behind the sections' : 'Hidden'}
     disabled={!has}
     checked={has && on}
-    onchange={(e) => set('enabled', e.currentTarget.checked)}
+    onchange={(v) => set('enabled', v)}
   />
 </h3>
 <div class={['fields', has && !on && 'bd--off']}>

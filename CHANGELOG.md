@@ -238,6 +238,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   same group in its `buttons` mode: each an action of its own, nothing picked. A test
   (`segmented-unify`) keeps hand-written groups out.
 
+- **One switch: every on/off switch is a `Switch`.** The seven hand-written ones (a Field's
+  Boolean, the header's CTA, Shrink to fit, Own page, a value's Custom, the Backdrop, Main widget) are
+  the one `Switch` now: a checkbox with `role="switch"`, its look (`.switch`, and its place at the
+  end of a label row, a heading or a value's top row) in that one file. Looks the same, pixel for
+  pixel. Three had no accessible name and have one now: a Boolean field (its label), the Backdrop's
+  (Show the backdrop) and the Main widget's. A test (`switch-unify`) keeps hand-written ones out.
+
 - **One field system: every label + control is a Field.** The hand-written `.tf` / `.tf__label`
   copies (about 20 components: the modals, Site settings, Redirects, SEO, the Header, the Curtain
   and Fade, the Scroll backdrop, colour roles, the widget popup's Source, Layout and List rows, …)

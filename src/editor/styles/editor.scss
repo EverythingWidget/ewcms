@@ -243,10 +243,6 @@ kbd {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-
-  .switch {
-    margin-left: auto;
-  }
 }
 
 .pane__name {
@@ -330,9 +326,8 @@ kbd {
   opacity: var(--o-disabled);
 }
 
-// a timing value's Custom switch, at the end of the top row; off: a faint "inherit" before it
+// a timing value's Custom switch (Switch.svelte), at the end of the top row; off: a faint "inherit" before it
 .f__inherit,
-.f__top > .switch,
 .f__top > .btn--icon {
   margin-left: auto;
 }
@@ -345,10 +340,6 @@ kbd {
   color: var(--c-text-faint);
   font-size: var(--fs-sm);
   line-height: 20px;
-
-  + .switch {
-    margin-left: 0;
-  }
 }
 
 .f__row {
@@ -610,41 +601,7 @@ kbd {
   }
 }
 
-// On/off switch (Settings, a field's Source and Custom, SEO, the Backdrop): a checkbox drawn as a track, its knob a
-// radial gradient that slides right when checked. Off: dark track, grey knob. On: whitish
-// track, black knob.
-.switch {
-  flex: none;
-  appearance: none;
-  margin: 0;
-  width: 32px;
-  height: 20px;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  background: radial-gradient(circle, var(--c-text-muted) 6px, transparent 7px) 0 0 / 20px 20px
-    no-repeat var(--c-switch);
-  box-shadow: inset 0 0 0 1px var(--c-switch-line);
-  transition:
-    background-position 0.2s,
-    background-color 0.2s;
-
-  &:checked {
-    background-image: radial-gradient(circle, var(--c-bg) 6px, transparent 7px);
-    background-position: 12px 0;
-    background-color: var(--c-text);
-    box-shadow: none;
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow:
-      0 0 0 2px var(--c-bg),
-      0 0 0 3px var(--focus-line);
-  }
-}
-
-// a switch or button (a value's source file) in a field label sits at the end of the row
-.tf__label > .switch,
+// a button (a value's source file) in a field label sits at the end of the row (a switch: Switch.svelte)
 .tf__label > .btn {
   margin-left: auto;
 }

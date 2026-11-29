@@ -22,6 +22,7 @@
   import Field from './Field.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
+  import Switch from './Switch.svelte';
   import {
     boxLabels,
     choiceValue,
@@ -290,14 +291,11 @@
            double click on the preview behind the pop-up switched it on: F57) -->
       <Field label="Shrink to fit" labelId="{uid}-scale">
         {#snippet actions()}
-          <input
-            type="checkbox"
-            class="switch"
-            role="switch"
-            aria-labelledby="{uid}-scale"
+          <Switch
+            labelledby="{uid}-scale"
             title="Shrink the whole text to fit the widget"
             checked={isScaled}
-            onchange={(e) => set(scalePatch(e.currentTarget.checked))}
+            onchange={(on) => set(scalePatch(on))}
           />
         {/snippet}
         <span class="hint small wl__scale-hint">{scaleHint(isScaled)}</span>

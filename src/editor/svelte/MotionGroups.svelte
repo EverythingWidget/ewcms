@@ -32,6 +32,7 @@
   } from './motion.js';
   import { compile } from '../lib/pointer.js';
   import { ANIMATIONS } from '../../render/files.js';
+  import Switch from './Switch.svelte';
 
   // live: reactive store (live.svelte.js); gsap: the preview's (for the ease curves)
   let { live, gsap, m, scope, ptr, file = ANIMATIONS, key = 'motion' } = $props();
@@ -147,14 +148,11 @@
         >
           {#snippet actions()}
             {#if !custom}<span class="f__inherit">inherit</span>{/if}
-            <input
-              type="checkbox"
-              role="switch"
-              class="switch"
-              aria-label="Custom {def.label}"
+            <Switch
+              label="Custom {def.label}"
               title={custom ? 'Own value (off: inherit)' : 'Inherited (on: own value)'}
               checked={custom}
-              onchange={(e) => setCustom(def, e.currentTarget.checked)}
+              onchange={(on) => setCustom(def, on)}
             />
           {/snippet}
         </MotionField>

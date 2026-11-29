@@ -22,6 +22,7 @@
   import { HEADER, SITE, STRINGS, THEME } from '../../render/files.js';
   import { MAX_HEADER_ROWS, headerRows } from '../../render/header-rows.js';
   import { containedOf, gridRowPx } from '../../render/layout/contain.js';
+  import Switch from './Switch.svelte';
 
   // live: reactive store (live.svelte.js); tab: 'menu' | 'elements' | 'style' (ContentPanel)
   let { live, tab = 'menu' } = $props();
@@ -308,14 +309,11 @@
   </Collapsible>
   <Collapsible key="header:cta" title="CTA button">
     {#snippet bar()}
-      <input
-        type="checkbox"
-        class="switch"
-        role="switch"
-        aria-label="Show the CTA button"
+      <Switch
+        label="Show the CTA button"
         title="Shown at the end of the menu"
         checked={!!cta.show}
-        onchange={(e) => setCtaShow(e.currentTarget.checked)}
+        onchange={setCtaShow}
       />
     {/snippet}
     <div class="fields">

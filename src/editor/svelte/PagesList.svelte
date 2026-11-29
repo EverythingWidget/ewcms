@@ -66,6 +66,7 @@
   import { templatesOp } from '../source.js';
   import { usesOf } from '../../widgets/list/template-uses.js';
   import { SITE_PARTS } from '../lib/site-parts.js';
+  import Switch from './Switch.svelte';
 
   // live: reactive store (live.svelte.js); actions: pickTarget, pagesOp, setPanel (main.js);
   // area: 'pages' (the pages, Header and Footer) or 'templates' (the item templates).
@@ -471,14 +472,7 @@
           ? `${L.path} opens its first sub page (302). On: this page`
           : `${L.path} is this page. Off: it opens its first sub page`}
       >
-        <input
-          type="checkbox"
-          class="switch"
-          role="switch"
-          aria-label="Own page"
-          checked={!r.off}
-          onchange={(e) => setOwn(e.currentTarget.checked)}
-        />
+        <Switch label="Own page" checked={!r.off} onchange={setOwn} />
       </label>
     {:else if r.itemTemplate}
       {@const users = usersOf(r)}

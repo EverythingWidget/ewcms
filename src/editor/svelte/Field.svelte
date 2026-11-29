@@ -50,6 +50,7 @@
   import Position from './Position.svelte';
   import { baseName } from '../../render/files.js';
   import { fallback, openMedia, photoInfo, photoLine, thumbUrl } from './media.svelte.js';
+  import Switch from './Switch.svelte';
 
   // edit: the field's data-edit ("file#/pointer"), also on the label so others can find it.
   // type: 'text' | 'words' | 'number' | 'date' | 'multiline' | 'photo' | 'boolean' | 'select' |
@@ -257,14 +258,7 @@
         >
       {/if}
       {#if type === 'boolean'}
-        <input
-          type="checkbox"
-          class="switch"
-          checked={!!value}
-          {disabled}
-          {onfocus}
-          onchange={(e) => onvalue(e.currentTarget.checked)}
-        />
+        <Switch {label} checked={!!value} {disabled} {onfocus} onchange={onvalue} />
       {/if}
       {#if binds}
         <span class={['tf__pick', parts && 'is-bound']}>

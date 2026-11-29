@@ -35,7 +35,7 @@ test('HeaderPart: Menu is card list items; Elements is four collapsible cards', 
   assert.match(src, /title="CTA button"/);
   assert.match(src, /title="Labels"/);
   assert.match(src, /\{#snippet bar\(\)\}/);
-  assert.match(src, /aria-label="Show the CTA button"/);
+  assert.match(src, /<Switch\s+label="Show the CTA button"/);
   assert.match(src, /live\.store\.set\(SITE, '\/name'/);
   assert.match(src, /live\.store\.set\(HEADER, '\/logo'/);
   assert.match(src, /live\.store\.set\(HEADER, '\/cta\/show'/);
