@@ -300,7 +300,7 @@ function originHere() {
     popup: ui.popup,
     widgetTab: widgetTabOf(ui.sections),
     panelY: document.querySelector('.ed-panel .ed-body')?.scrollTop || 0,
-    popupY: document.querySelector('.wpop .wpop__body')?.scrollTop || 0,
+    popupY: document.querySelector('.spop .spop__body')?.scrollTop || 0,
     path: bridge.path() || ui.path,
   };
 }
@@ -356,7 +356,7 @@ async function restoreOrigin() {
   openPopup();
   await tick();
   await new Promise((r) => requestAnimationFrame(() => r()));
-  const body = document.querySelector('.wpop .wpop__body');
+  const body = document.querySelector('.spop .spop__body');
   if (body) body.scrollTop = o.popupY;
 }
 

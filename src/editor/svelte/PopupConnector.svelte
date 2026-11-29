@@ -1,6 +1,6 @@
 <!--
   The line from the open widget row or section card to its settings pop-up
-  (WidgetPopup / SectionPopup): one fixed SVG over the window (portalled to
+  (SettingsPopup.svelte, which draws it): one fixed SVG over the window (portalled to
   document.body, pointer-events none, above the pop-up). Geometry is in
   lib/popup-connector.js. It follows a drag, a panel scroll, a resize and a
   row change (rAF-throttled, ResizeObserver); it hides when the source is
@@ -46,9 +46,9 @@
 
   function draw() {
     const el = sourceEl();
-    const pop = document.querySelector('.wpop');
+    const pop = document.querySelector('.spop');
     const panel = document.querySelector('.ed-panel');
-    const head = pop?.querySelector('.wpop__head, .spop__head');
+    const head = pop?.querySelector('.spop__head');
     if (!el || !pop || !head) {
       d = '';
       return false;
@@ -96,7 +96,7 @@
     const observe = () => {
       ro.disconnect();
       const el = sourceEl();
-      const pop = document.querySelector('.wpop');
+      const pop = document.querySelector('.spop');
       const panel = document.querySelector('.ed-panel');
       if (el) ro.observe(el);
       if (el) ro.observe(headEl(el));

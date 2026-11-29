@@ -44,8 +44,8 @@ test("PopupConnector: a widget row's line starts at the middle of its head, not 
   const row = at(add(panel, 'brow', { 'data-widget-row': 'w-1' }), rect(612, 200, 376, 136));
   at(add(row, 'brow__head'), rect(612, 200, 376, 48));
   at(add(row, 'brow__body'), rect(612, 248, 376, 88));
-  const pop = at(add(document.body, 'wpop'), rect(200, 100, 380, 500));
-  at(add(pop, 'wpop__head'), rect(200, 100, 380, 56));
+  const pop = at(add(document.body, 'spop'), rect(200, 100, 380, 500));
+  at(add(pop, 'spop__head'), rect(200, 100, 380, 56));
   const app = mount(Component, { target: document.body, props: { kind: 'widget', id: 'w-1' } });
   flushSync();
   const d = document.querySelector('svg.pcon path').getAttribute('d');

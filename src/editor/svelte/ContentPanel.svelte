@@ -61,7 +61,6 @@
   import PageStylePanel from './PageStylePanel.svelte';
   import Tabs from './Tabs.svelte';
   import WidgetPopup from './WidgetPopup.svelte';
-  import PopupConnector from './PopupConnector.svelte';
   import { createPopup } from '../widget-popup.js';
   import SectionPopup from './SectionPopup.svelte';
   import SectionsList from './SectionsList.svelte';
@@ -256,7 +255,7 @@
     }
     await tick();
     document
-      .querySelector(`.wpop [data-edit="${CSS.escape(edit)}"]`)
+      .querySelector(`.spop [data-edit="${CSS.escape(edit)}"]`)
       ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
@@ -371,7 +370,6 @@
 
 {#if popSection && file && !browsing && previewClicks() === 'arrange'}
   <SectionPopup {live} {bridge} {file} id={popSection} {popup} onclose={closeSectionPopup} />
-  <PopupConnector kind="section" id={popSection} />
 {/if}
 
 {#if popG && !browsing}
@@ -384,7 +382,6 @@
     {popup}
     onclose={dismissWidgetPopup}
   />
-  <PopupConnector kind="widget" id={ui.widget} />
 {/if}
 
 <style lang="scss">

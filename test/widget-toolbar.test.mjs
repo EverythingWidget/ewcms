@@ -153,17 +153,13 @@ test('the widget pop-up: a 2px accent ring in front of a deep drop shadow (its o
     'utf8',
   );
   const pop = readFileSync(
-    new URL('../src/editor/svelte/WidgetPopup.svelte', import.meta.url),
-    'utf8',
-  );
-  const sec = readFileSync(
-    new URL('../src/editor/svelte/SectionPopup.svelte', import.meta.url),
+    new URL('../src/editor/svelte/SettingsPopup.svelte', import.meta.url),
     'utf8',
   );
   assert.match(
     tokens.replace(/\s+/g, ' '),
     /--shadow-pop-widget: 0 0 0 2px var\(--c-widget-accent\), 0 2px 4px var\(--black-a50\), 0 16px 40px var\(--black-a65\), 0 40px 96px var\(--black-a80\);/,
   );
-  assert.match(pop, /\.wpop \{[^}]*box-shadow: var\(--shadow-pop-widget\);/);
-  assert.match(sec, /box-shadow: var\(--shadow-pop-section\);/);
+  assert.match(pop, /\.spop--widget \{[\s\S]*?box-shadow: var\(--shadow-pop-widget\);/);
+  assert.match(pop, /\.spop--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
 });

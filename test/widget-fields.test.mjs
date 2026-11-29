@@ -17,7 +17,7 @@ test('the photo field in the pop-up: its fill, a 12% thumb, 35% text and icons, 
   const f = read('Field.svelte');
   assert.match(f, /\.photo \{[^}]*background: var\(--field-bg\);/);
   assert.match(f, /background: var\(--field-tile\);/);
-  const p = read('WidgetPopup.svelte');
+  const p = read('SettingsPopup.svelte');
   assert.match(p, /@include surface\(/);
   // card / photo buttons use Button.svelte: field-bg fill, field-hover on hover
   const b = read('Button.svelte');

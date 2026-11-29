@@ -55,6 +55,6 @@ test('reveal: the bridge and the overlay scroll through it; Locate lives beside 
   assert.match(o, /reveal\(S\.doc && widgetEl\(id\), \{ when: 'part' \}\);/);
   assert.doesNotMatch(o, /scrollIntoView/);
   assert.match(src('main.js'), /hooks\.reveal = \(id\) => overlay\.reveal\(id\);/);
-  for (const f of ['ViewTop', 'SectionToolbar', 'ContentPanel', 'WidgetPopup', 'SectionPopup'])
+  for (const f of ['ViewTop', 'SectionToolbar', 'ContentPanel', 'SettingsPopup'])
     assert.match(src(`svelte/${f}.svelte`), /import \{ locate \} from '\.\.\/reveal\.js';/, f);
 });

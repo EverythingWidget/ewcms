@@ -85,11 +85,11 @@ test('surfaces: one mixin derives the role colours, solid, from --surface', () =
   assert.match(s, /\$quiet: 35%/);
   assert.match(read('src/editor/svelte/Popover.svelte'), /\$quiet: 38%/);
   assert.match(s, /--focus-ring: inset 0 0 0 1px var\(--focus-line\);/);
-  for (const f of ['WidgetPopup', 'SectionPopup', 'Popover'])
+  for (const f of ['SettingsPopup', 'Popover'])
     assert.match(read(`src/editor/svelte/${f}.svelte`), /@include surface\(/, f);
   // the per-pop-up colour overrides and their tokens are gone
   assert.doesNotMatch(tokens, /--on-card-|--c-pop-|--c-sec-pop-|--c-popover-(fill|dim)/);
-  const src = ['WidgetPopup', 'SectionPopup', 'Popover', 'Position', 'AboutModal']
+  const src = ['SettingsPopup', 'Popover', 'Position', 'AboutModal']
     .map((f) => read(`src/editor/svelte/${f}.svelte`))
     .join('\n');
   assert.doesNotMatch(src, /on-card-|c-pop-|c-sec-pop-|c-popover-(fill|dim)|c-focus-ring/);

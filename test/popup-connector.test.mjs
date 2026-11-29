@@ -156,7 +156,10 @@ test('widget and section cards use the same geometry; only the attach box and co
   assert.match(a.d, /C/);
   // the module has no kind switch: colour and the attach element live in the component
   const mod = read('src/editor/lib/popup-connector.js');
-  assert.doesNotMatch(mod, /\bkind\b|--c-section-ring|--c-widget-accent|collapsible__bar|data-widget-row/);
+  assert.doesNotMatch(
+    mod,
+    /\bkind\b|--c-section-ring|--c-widget-accent|collapsible__bar|data-widget-row/,
+  );
   const srcs = read('src/editor/svelte/PopupConnector.svelte');
   assert.match(
     srcs,
@@ -205,10 +208,9 @@ test('the open card and the pop-up share a 2px ring in the same colour (shadows,
     css,
     /\.collapsible\[data-section\^='s-'\]\.is-selected:not\(\.is-danger\) \{\s*border-color: transparent;\s*&::after \{\s*inset: 0;\s*border-width: 2px;\s*border-color: var\(--c-section-ring\);/,
   );
-  const pop = read('src/editor/svelte/WidgetPopup.svelte');
-  const sec = read('src/editor/svelte/SectionPopup.svelte');
-  assert.match(pop, /\.wpop \{[^}]*box-shadow: var\(--shadow-pop-widget\);/);
-  assert.match(sec, /box-shadow: var\(--shadow-pop-section\);/);
+  const pop = read('src/editor/svelte/SettingsPopup.svelte');
+  assert.match(pop, /\.spop--widget \{[\s\S]*?box-shadow: var\(--shadow-pop-widget\);/);
+  assert.match(pop, /\.spop--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
 });
 
 test('PopupConnector is one fixed SVG above the pop-up, pointer-events none, rAF and ResizeObserver', () => {
@@ -222,11 +224,14 @@ test('PopupConnector is one fixed SVG above the pop-up, pointer-events none, rAF
   assert.match(src, /requestAnimationFrame/);
   assert.match(src, /rectsOverlap/);
   assert.match(src, /\.collapsible__bar/);
-  assert.match(src, /querySelector\('\.wpop__head, \.spop__head'\)/);
+  assert.match(src, /querySelector\('\.spop__head'\)/);
   assert.doesNotMatch(src, /opacity/, 'no real opacity on the line');
-  const panel = read('src/editor/svelte/ContentPanel.svelte');
-  assert.match(panel, /<PopupConnector kind="section" id=\{popSection\} \/>/);
-  assert.match(panel, /<PopupConnector kind="widget" id=\{ui\.widget\} \/>/);
+  // the pop-up draws it (one place), for both tones; the panel does not
+  assert.match(
+    read('src/editor/svelte/SettingsPopup.svelte'),
+    /<PopupConnector kind=\{tone\} \{id\} \/>/,
+  );
+  assert.doesNotMatch(read('src/editor/svelte/ContentPanel.svelte'), /PopupConnector/);
   // the template editor uses the same widget pop-up path; its section card opens no section pop-up
   const tpl = read('src/editor/svelte/TemplatePanel.svelte');
   assert.match(tpl, /onopen=\{\(wid\) => \(selectWidgets\(\[wid\]\), openPopup\(\)\)\}/);

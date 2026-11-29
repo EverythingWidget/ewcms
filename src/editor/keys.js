@@ -80,7 +80,7 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
     if (e.defaultPrevented || previewClicks() !== 'arrange' || e.altKey || e.ctrlKey || e.metaKey)
       return;
     if (
-      e.target.closest?.('input, textarea, select, [contenteditable], dialog, .wpop, [role="menu"]')
+      e.target.closest?.('input, textarea, select, [contenteditable], dialog, .spop, [role="menu"]')
     )
       return;
     if (ARROWS[e.key] && selectedIds(ui).length) {
@@ -144,8 +144,8 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
         break;
       }
     } else if (e.key === 'Escape') {
-      // in the widget pop-up: its own (an open menu first, then the pop-up; WidgetPopup.svelte)
-      if (e.target instanceof Element && e.target.closest('.wpop')) return;
+      // in the widget pop-up: its own (an open menu first, then the pop-up; SettingsPopup.svelte)
+      if (e.target instanceof Element && e.target.closest('.spop')) return;
       // A modal closes itself on Esc (the one in front); this also covers Esc pressed in the
       // preview. arrange clicks: then the selected link, else the selected widget (the panel
       // shows the sections again, the grid hides); not while typing in a field of the panel.

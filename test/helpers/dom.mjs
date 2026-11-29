@@ -62,6 +62,7 @@ async function boot() {
   for (const k of ['HTMLMediaElement', 'HTMLInputElement', 'HTMLSelectElement'])
     globalThis[k] ??= window[k] ?? class {};
   globalThis.requestAnimationFrame ??= (f) => setTimeout(f, 0);
+  globalThis.cancelAnimationFrame ??= (id) => clearTimeout(id);
   dir = await mkdtemp(join('node_modules', '.dom-test-'));
   // the client build (a plain import of 'svelte' is the server's under Node)
   svelte = await import(
@@ -69,21 +70,35 @@ async function boot() {
   );
 }
 
-/** Compile src/editor/svelte/<name> (markup and script only: the scoped styles need Sass) and return its component, mount, unmount, flushSync and createRawSnippet. */
-export async function load(name) {
-  await boot();
+const built = new Map();
+
+/** Compile src/editor/svelte/<name> (and the components it imports) to a module file. */
+async function build(name) {
+  if (built.has(name)) return built.get(name);
   const source = (await readFile(`src/editor/svelte/${name}`, 'utf8')).replace(
     /<style[\s\S]*<\/style>/,
     '',
   );
   const { js } = compile(source, { filename: name, generate: 'client', runes: true });
   const file = join(dir, `${name}.mjs`);
-  // a relative import (a lib/ module) is resolved against the component's own folder
-  const code = js.code.replace(
+  built.set(name, file);
+  // a relative import is resolved against the component's own folder (a lib/ module); a
+  // sibling component is compiled the same way
+  let code = js.code.replace(
     /(from\s+)'(\.\.?\/[^']+\.js)'/g,
     (_, f, rel) => `${f}'${pathToFileURL(resolve('src/editor/svelte', rel)).href}'`,
   );
+  for (const [, f, rel] of [...code.matchAll(/(from\s+)'\.\/([\w-]+\.svelte)'/g)]) {
+    code = code.replace(`${f}'./${rel}'`, `${f}'${pathToFileURL(await build(rel)).href}'`);
+  }
   await writeFile(file, code);
+  return file;
+}
+
+/** Compile src/editor/svelte/<name> (markup and script only: the scoped styles need Sass) and return its component, mount, unmount, flushSync and createRawSnippet. */
+export async function load(name) {
+  await boot();
+  const file = await build(name);
   const { mount, unmount, flushSync } = svelte;
   const { createRawSnippet } = svelte;
   return {
@@ -100,4 +115,5 @@ export async function cleanup() {
   if (dir) await rm(dir, { recursive: true, force: true });
   dir = undefined;
   svelte = undefined;
+  built.clear();
 }
