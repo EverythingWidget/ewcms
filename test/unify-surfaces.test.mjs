@@ -23,7 +23,7 @@ test('the page, the panel, the cards and the dialogs are surfaces', () => {
     read('svelte/WidgetInspector.svelte'),
     /\.card:not\(\.card--bare\) \{\s*@include surface\(var\(--c-card\), \$quiet: 45%\);/,
   );
-  for (const f of ['Toasts', 'SectionToolbar', 'WidgetToolbar'])
+  for (const f of ['Toasts', 'WidgetToolbar'])
     assert.match(read(`svelte/${f}.svelte`), /@include surface\(var\(--c-card\)\);/, f);
   for (const f of ['Collapsible', 'EntranceCurtain', 'PagesList'])
     assert.match(

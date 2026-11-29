@@ -227,6 +227,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One ⋯ menu: the section toolbar uses Popover.** The section toolbar's more menu is a
+  `Popover` with a tip, `align="end"`, and `width={200}` (`role="menu"`; Hide section and
+  Duplicate stay local). Its own `placeMenu()` and `.more` shell are gone. The menu is the
+  Popover's fill `#101010` and ring `#262626` (it was `#212121` with an inset line), sits 5px
+  from the button (it was 4px), has a 6px tip, and is padded 8px (it was 4px). When there is
+  no room below, it flips above the button.
+
 - **One help note: InfoHelp uses Popover.** The (i) note is a `Popover` with `tone="info"` (the
   help-note fill and ring tokens; the tip follows them). Its own `place()` and `.ih__note` shell
   are gone. The note is padded 8px all round (it was 8×12), uses the Popover's shadow

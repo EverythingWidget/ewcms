@@ -29,6 +29,7 @@
 -->
 <script>
   import Button from './Button.svelte';
+  import Popover from './Popover.svelte';
   import { undoToast } from './toasts.svelte.js';
   import { ui, selectWidgets, selectSection, openPopup } from './ui.svelte.js';
   import { locate } from '../reveal.js';
@@ -56,21 +57,11 @@
   const title = $derived((s && typeof s.name === 'string' && s.name.trim()) || `Section ${at + 1}`);
   const on = $derived(s?.enabled !== false);
 
-  // ---- the ⋯ menu (a popover): under ⋯, its right edge on it
-  const uid = $props.id();
-  const menuId = `${uid}-more`;
-  let menu = $state();
+  // ---- the ⋯ menu: a Popover (tip, align=end, 200px; flips up when there is no room below)
+  let moreBtn = $state();
   let menuOpen = $state(false);
-  function placeMenu(e) {
-    menuOpen = e.newState === 'open';
-    if (!menuOpen) return;
-    const r = document.getElementById(`${menuId}-btn`)?.getBoundingClientRect();
-    if (!r) return;
-    menu.style.top = `${Math.round(r.bottom + 4)}px`;
-    menu.style.left = `${Math.round(r.right - 200)}px`;
-  }
   function pick(act) {
-    menu?.hidePopover();
+    menuOpen = false;
     act();
   }
   const move = (to) => moveSection(live.store, file, at, to);
@@ -245,52 +236,55 @@
       label="Delete {title}"
       onclick={() => removeSelected([s.id])}
     />
-    <Button
-      size="small"
-      icon="ellipsis"
-      iconOnly
-      label="More for {title}"
-      id="{menuId}-btn"
-      popovertarget={menuId}
-      aria-haspopup="menu"
-      aria-expanded={menuOpen}
-      data-open={menuOpen || undefined}
-    />
+    <span class="stb__more" bind:this={moreBtn}>
+      <Button
+        size="small"
+        icon="ellipsis"
+        iconOnly
+        label="More for {title}"
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        data-open={menuOpen || undefined}
+        onclick={() => (menuOpen = !menuOpen)}
+      />
+    </span>
   {:else}
     <p class="stb__hint">Select a section…</p>
   {/if}
 </div>
 
 <!-- in the top layer (not cut by the panel); a click outside or Esc closes it -->
-<div
-  class={['more', menuOpen && 'is-open']}
-  id={menuId}
-  popover="auto"
+<Popover
+  open={menuOpen}
+  onclose={() => (menuOpen = false)}
+  anchor={moreBtn}
+  tip
+  align="end"
+  width={200}
   role="menu"
-  aria-label={title}
-  bind:this={menu}
-  onbeforetoggle={placeMenu}
-  ontoggle={(e) => (menuOpen = e.newState === 'open')}
+  label={title}
 >
   {#if s}
-    <button
-      type="button"
-      role="menuitem"
-      class="more__opt"
-      onclick={() => pick(() => toggleSection(live.store, file, at))}
-      ><i class="fa-solid fa-{on ? 'eye-slash' : 'eye'}" aria-hidden="true"></i><span
-        >{on ? 'Hide section' : 'Show section'}</span
-      ></button
-    >
-    <button
-      type="button"
-      role="menuitem"
-      class="more__opt"
-      onclick={() => pick(() => duplicateSection(live.store, file, at))}
-      ><i class="fa-solid fa-copy" aria-hidden="true"></i><span>Duplicate</span></button
-    >
+    <div class="more__list">
+      <button
+        type="button"
+        role="menuitem"
+        class="more__opt"
+        onclick={() => pick(() => toggleSection(live.store, file, at))}
+        ><i class="fa-solid fa-{on ? 'eye-slash' : 'eye'}" aria-hidden="true"></i><span
+          >{on ? 'Hide section' : 'Show section'}</span
+        ></button
+      >
+      <button
+        type="button"
+        role="menuitem"
+        class="more__opt"
+        onclick={() => pick(() => duplicateSection(live.store, file, at))}
+        ><i class="fa-solid fa-copy" aria-hidden="true"></i><span>Duplicate</span></button
+      >
+    </div>
   {/if}
-</div>
+</Popover>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
@@ -369,26 +363,15 @@
     }
   }
 
-  // ---- the ⋯ menu: the toolbar's list menu (WidgetToolbar.svelte's .btb__pop.is-list), 200px
-  .more {
-    @include stack(0);
-    position: fixed;
-    inset: auto;
-    width: 200px;
-    margin: 0;
-    padding: var(--space-1);
-    border: 0;
-    border-radius: var(--radius-md);
-    @include surface(var(--c-card));
-    background: var(--c-card);
-    color: var(--c-text);
-    box-shadow:
-      inset 0 0 0 1px var(--c-line),
-      0 8px 24px var(--black-a40);
+  // the ⋯ trigger: wraps the button so Popover can anchor to an element
+  .stb__more {
+    display: inline-flex;
+    flex: none;
   }
 
-  .more:not(.is-open) {
-    display: none;
+  // the ⋯ items: the shell is a Popover (tip, 200px, align=end); these rows stay here
+  .more__list {
+    @include stack(0);
   }
 
   .more__opt {
