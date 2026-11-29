@@ -8,6 +8,7 @@
 <script>
   import { showValue } from '../lib/show-value.js';
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import EntranceCurtainTimeline from './EntranceCurtainTimeline.svelte';
   import EasePicker from './EasePicker.svelte';
   import { ui } from './ui.svelte.js';
@@ -87,27 +88,28 @@
 </p>
 
 <div class="entrance__box">
-  <!-- drawn at the right of the row after it, like a grid's Source edit button -->
-  <Button
-    size="small"
-    icon="rotate-right"
-    iconOnly
-    label="Replay"
-    title="Replay: play the curtain over this page with these values (no navigation)"
-    onclick={() => bridge.api?.replayCurtain?.(undefined, edit.get(edit.base) ?? true)}
-  />
-  <label class={['tf', changed('/total') && 'is-unsaved']}>
-    <span class="tf__label">Total duration (s)</span>
+  <Field label="Total duration (s)" unsaved={changed('/total')} wrap>
+    <!-- at the end of the first row, like a grid's Source edit button -->
+    {#snippet actions()}
+      <Button
+        size="small"
+        icon="rotate-right"
+        iconOnly
+        label="Replay"
+        title="Replay: play the curtain over this page with these values (no navigation)"
+        onclick={() => bridge.api?.replayCurtain?.(undefined, edit.get(edit.base) ?? true)}
+      />
+    {/snippet}
     {@render number('/total', 'tf__input')}
     <span class="hint small tf__hint">
       Fixed length of the timeline. The curtain-out bar is pinned to the end. Dragging bars will not
       grow this.
     </span>
-  </label>
+  </Field>
 
   <EntranceCurtainTimeline {plan} {edit} />
 
-  <div class={['tf entrance__ease', individual && 'is-individual']}>
+  <Field label="Ease" bare class={individual && 'is-individual'}>
     <EasePicker
       {gsap}
       value={shared}
@@ -120,7 +122,7 @@
         ? 'Per-step eases in Advanced. Pick an ease here to use one for all.'
         : 'One ease for every step. Set a step ease in Advanced to use separate eases.'}
     </p>
-  </div>
+  </Field>
 
   <div class="entrance__advanced">
     <button
@@ -137,14 +139,11 @@
       {#each CURTAIN_ROWS as row (row.label)}
         {#if row.pair}
           {@const ease = row.pair + '/ease'}
-          <div
-            class={[
-              'tf',
-              (changed(row.pair + '/duration') || changed(ease)) && 'is-unsaved',
-              !individual && 'is-ease-inactive',
-            ]}
+          <Field
+            label={row.label}
+            unsaved={changed(row.pair + '/duration') || changed(ease)}
+            class={!individual && 'is-ease-inactive'}
           >
-            <span class="tf__label">{row.label}</span>
             <div class="f__pair">
               {@render number(row.pair + '/duration', 'f__num', row.label)}
               <EasePicker
@@ -157,13 +156,12 @@
                 onpick={(v) => edit.setStepEase(ease, v)}
               />
             </div>
-          </div>
+          </Field>
         {:else}
-          <label class={['tf', changed(row.rel) && 'is-unsaved']}>
-            <span class="tf__label">{row.label}</span>
+          <Field label={row.label} unsaved={changed(row.rel)} wrap>
             {@render number(row.rel, 'tf__input')}
             {#if row.hint}<span class="hint small tf__hint">{row.hint}</span>{/if}
-          </label>
+          </Field>
         {/if}
       {/each}
     </div>
@@ -190,25 +188,9 @@
     background: var(--c-card);
     @include stack(var(--space-3));
 
-    > :global(:not(.entrance__advanced, .btn)) {
+    > :global(:not(.entrance__advanced)) {
       padding-inline: var(--space-2);
     }
-
-    // the first row ("On this page", or "Total duration") leaves room for Replay
-    > :nth-child(2) > .tf__label {
-      min-height: 24px;
-      padding-right: 28px;
-    }
-  }
-
-  .entrance__box > :global(.btn) {
-    position: absolute;
-    top: 12px;
-    right: 8px;
-  }
-
-  .entrance__ease {
-    margin: 0;
   }
 
   /* Advanced sits on the bottom edge of the curtain box (same border). */

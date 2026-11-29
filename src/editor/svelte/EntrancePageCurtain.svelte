@@ -8,7 +8,6 @@
     live  reactive store; onsettings  open Animations at its Page entrance section
 -->
 <script>
-  import InfoHelp from './InfoHelp.svelte';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import { ui } from './ui.svelte.js';
@@ -47,14 +46,13 @@
 {#if page}
   <h3 class="pane__head">Curtain</h3>
   <div class="fields">
-    <div class={['tf', live.changed(page.file, page.ptr) && 'is-unsaved']}>
-      <span class="tf__label"
-        >{route.template ? 'On every item page' : 'On this page'}<InfoHelp label="About Curtain"
-          ><b>Curtain</b>: a panel that covers the screen while a visitor goes from one page to the
-          next. <b>Site default</b> uses the site's curtain (Animations > Page entrance),
-          <b>Off</b> skips it on this page: a page fade instead.</InfoHelp
-        ></span
-      >
+    <Field
+      label={route.template ? 'On every item page' : 'On this page'}
+      unsaved={live.changed(page.file, page.ptr)}
+    >
+      {#snippet tip()}<b>Curtain</b>: a panel that covers the screen while a visitor goes from one
+        page to the next. <b>Site default</b> uses the site's curtain (Animations > Page entrance),
+        <b>Off</b> skips it on this page: a page fade instead.{/snippet}
       <div class="seg" role="radiogroup" aria-label="Curtain on this page">
         {#each CURTAIN_MODES as m (m)}
           <button
@@ -66,7 +64,7 @@
           >
         {/each}
       </div>
-    </div>
+    </Field>
     <!-- one line for both choices, so switching moves nothing -->
     <p class="hint small page-curtain__note">
       {#if mode === 'off'}
@@ -78,15 +76,14 @@
     </p>
     <!-- unset: the page's title (the placeholder); "" (No label): none. One row for both. -->
     {#if stored === ''}
-      <div class={['tf', textChanged && 'is-unsaved']}>
-        <span class="tf__label">{textLabel}</span>
+      <Field label={textLabel} unsaved={textChanged}>
         <div class="page-curtain__row">
           <span class="page-curtain__none">No label</span>
           <Button size="small" icon="rotate-left" onclick={() => setText(undefined)}>
             Use the title
           </Button>
         </div>
-      </div>
+      </Field>
     {:else}
       <div class="page-curtain__field">
         <Field

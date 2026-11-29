@@ -11,8 +11,7 @@
   import { closeOnBackdrop } from '../lib/modal.js';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Button from './Button.svelte';
-  import Select from './Select.svelte';
-  import InfoHelp from './InfoHelp.svelte';
+  import Field from './Field.svelte';
   import {
     HEADER,
     isParamName,
@@ -32,7 +31,6 @@
   // live: reactive store (live.svelte.js); actions: pagesOp (main.js)
   let { live, actions } = $props();
 
-  const uid = $props.id();
   let dialog = $state();
   let level = $state('');
   let kind = $state('page'); // 'page' | 'template'
@@ -211,18 +209,14 @@
     <!-- both kinds: the same height (three rows), so switching moves nothing -->
     <div class="add-page-modal__fields">
       {#if kind === 'page'}
-        <label class="tf">
-          <span class="tf__label">Title</span>
+        <Field label="Title" wrap>
           <input class="tf__input" bind:value={title} placeholder="My page" />
-        </label>
-        <label class="tf">
-          <span class="tf__label"
-            >Name in the URL<InfoHelp label="About the name in the URL"
-              >The last part of its address, in {shownPath(level || 'home')}. A page inside another
-              (/behandelingen/uitstraling/) is added one level at a time: add the parent page first,
-              then double-click it in the pages list and use its <b>+</b>.</InfoHelp
-            ></span
-          >
+        </Field>
+        <Field label="Name in the URL" wrap>
+          {#snippet tip()}The last part of its address, in {shownPath(level || 'home')}. A page
+            inside another (/behandelingen/uitstraling/) is added one level at a time: add the
+            parent page first, then double-click it in the pages list and use its
+            <b>+</b>.{/snippet}
           <input
             class={['tf__input', error && 'is-invalid']}
             spellcheck="false"
@@ -230,34 +224,27 @@
             oninput={() => (nameTyped = name !== '')}
             placeholder="my-page"
           />
-        </label>
+        </Field>
         <p class={['hint small add-page-modal__note', error && 'is-error']}>
           {error || (slug ? pathOfId(childId(level, slug)) : ' ')}
         </p>
-        <label class="tf add-page-modal__menu">
-          <span class="tf__label">
-            In the menu
-            <input type="checkbox" class="switch" role="switch" bind:checked={linked} />
-          </span>
-        </label>
+        <Field label="In the menu" type="boolean" value={linked} onvalue={(v) => (linked = v)} />
       {:else}
-        <div class="tf">
-          <label class="tf__label" for="{uid}-source">Source</label>
-          <Select
-            id="{uid}-source"
-            bind:value={source}
-            options={sources.map((s) => ({ value: s, label: s, hint: `sources/${s}.json` }))}
-          />
-        </div>
-        <label class="tf">
-          <span class="tf__label">Param name</span>
+        <Field
+          label="Source"
+          type="select"
+          options={sources.map((s) => ({ value: s, label: s, hint: `sources/${s}.json` }))}
+          value={source}
+          onvalue={(v) => (source = v)}
+        />
+        <Field label="Param name" wrap>
           <input
             class={['tf__input', paramError && 'is-invalid']}
             spellcheck="false"
             bind:value={param}
             placeholder="slug"
           />
-        </label>
+        </Field>
         <p class={['hint small add-page-modal__note', paramError && 'is-error']}>
           {paramError || `A page per item of ${source || 'the source'}: ${templatePath}`}
         </p>
@@ -300,10 +287,6 @@
     @include stack(var(--space-3));
     align-content: start;
     min-height: 216px;
-
-    .tf {
-      margin: 0;
-    }
   }
 
   .add-page-modal__note {

@@ -145,7 +145,10 @@ test('F39: the editor: one Show only row under Source, with an (i), never named 
     new URL('../src/editor/svelte/ListLead.svelte', import.meta.url),
     'utf8',
   );
-  assert.match(lead, /Show only items where<InfoHelp label="About Show only"/);
+  assert.match(
+    lead,
+    /<Field label="Show only items where" type="none">\s*\{#snippet tip\(\)\}<b>Show only<\/b>/,
+  );
   assert.match(lead, /aria-label="Show only: field"/);
   assert.match(lead, /aria-label="Show only: value"/);
   assert.match(

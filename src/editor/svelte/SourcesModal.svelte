@@ -312,8 +312,7 @@
         <div class="fields">
           {#if slugField}
             <!-- the slug is the page URL: once saved, a new one redirects the old (on Save) -->
-            <label class="tf">
-              <span class="tf__label">{slugField.label}</span>
+            <Field label={slugField.label} help={slugField.help} wrap>
               <input
                 class={['tf__input', slugBad && 'is-invalid']}
                 spellcheck="false"
@@ -324,8 +323,7 @@
                   slugBad = false;
                 }}
               />
-              {#if slugField.help}<span class="tf__help">{slugField.help}</span>{/if}
-            </label>
+            </Field>
           {/if}
 
           {#each fields as f (f.edit)}

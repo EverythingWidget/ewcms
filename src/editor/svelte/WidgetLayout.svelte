@@ -277,8 +277,7 @@
         >
       </p>
     {:else if part === 'box'}
-      <div class="tf is-half">
-        <span class="tf__label">Content box</span>
+      <Field label="Content box" half>
         <div class="seg" role="radiogroup" aria-label="Content box">
           {#each boxLabels(placement) as [v, text, title] (v)}
             {@const on = (fill ? 'fill' : 'fit') === v}
@@ -292,17 +291,13 @@
             >
           {/each}
         </div>
-      </div>
+      </Field>
     {:else if part === 'placement'}
-      <div class={['tf', placement.box && 'is-half']}>
-        <span class="tf__label"
-          >Placement<InfoHelp label="About Placement and moving widgets"
-            ><b>Placement</b>: where the content sits inside the widget's box. To move the widget
-            itself, drag it in the preview; drag a side handle to make it wider or narrower (it
-            snaps to the grid's 120 columns); arrow keys nudge it (Shift: 5). Side by side: narrow
-            each one, then drag them next to each other.</InfoHelp
-          ></span
-        >
+      <Field label="Placement" half={placement.box}>
+        {#snippet tip()}<b>Placement</b>: where the content sits inside the widget's box. To move
+          the widget itself, drag it in the preview; drag a side handle to make it wider or narrower
+          (it snaps to the grid's 120 columns); arrow keys nudge it (Shift: 5). Side by side: narrow
+          each one, then drag them next to each other.{/snippet}
         <Position
           label="Placement"
           options={placesOf(placement)}
@@ -311,13 +306,12 @@
           disabled={fill && !placement.media}
           onchange={(place) => set({ place })}
         />
-      </div>
+      </Field>
     {:else if part === 'scale'}
       <!-- only the switch flips it, not a click anywhere on the row (a stray click from a
            double click on the preview behind the pop-up switched it on: F57) -->
-      <div class="tf wl__scale">
-        <span class="tf__label">
-          <span class="wl__scale-label" id="{uid}-scale">Shrink to fit</span>
+      <Field label="Shrink to fit" labelId="{uid}-scale">
+        {#snippet actions()}
           <input
             type="checkbox"
             class="switch"
@@ -327,9 +321,9 @@
             checked={isScaled}
             onchange={(e) => set(scalePatch(e.currentTarget.checked))}
           />
-        </span>
+        {/snippet}
         <span class="hint small wl__scale-hint">{scaleHint(isScaled)}</span>
-      </div>
+      </Field>
     {/if}
   {/each}
 </div>
@@ -384,16 +378,6 @@
 
   .wl__line {
     @include row(var(--space-2));
-  }
-
-  // Shrink to fit: the whole row, its name as a field's value (as Main widget), the switch at the end
-  .wl__scale {
-    grid-column: 1 / -1;
-  }
-
-  .wl__scale-label {
-    flex: 1;
-    color: var(--c-text);
   }
 
   // two lines' room (the longer hint), so the switch never moves what is under it

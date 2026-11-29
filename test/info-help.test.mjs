@@ -39,14 +39,15 @@ test("the help note: a slate-blue surface, a 1px ring (also on the arrow), the p
 
 test('placed on Source, Height / Width and the Curtain', () => {
   const ws = src('WidgetSource.svelte');
-  assert.match(ws, /<InfoHelp label="About Source"/);
+  // Field's tip snippet: its InfoHelp reads "About Source"
+  assert.match(ws, /<Field label="Source">\s*\{#snippet tip\(\)\}/);
   // a single-item widget's options: From URL, Item, None (All and Custom are the List's)
   assert.match(ws, /<b>Item<\/b>: one entry you pick/);
   assert.doesNotMatch(ws, /<b>All<\/b>|<b>Custom<\/b>/);
   // Layer's (v0.1.50): gone, its buttons' tooltips say it; the link line has one
   assert.doesNotMatch(src('WidgetLayout.svelte'), /label="About Layer"/);
   const ss = src('SectionSettings.svelte');
-  assert.match(ss, /<InfoHelp label="About \{title\}"/);
+  assert.match(ss, /label=\{title\}[\s\S]*\{#snippet tip\(\)\}/);
   assert.match(ss, /<b>Width<\/b>/);
   assert.match(
     src('EntrancePageCurtain.svelte'),

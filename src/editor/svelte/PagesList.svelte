@@ -37,7 +37,7 @@
   import BackHead from './BackHead.svelte';
   import AreaHead from './AreaHead.svelte';
   import AreaCard from './AreaCard.svelte';
-  import Select from './Select.svelte';
+  import Field from './Field.svelte';
   import { openAddPage } from './modals.svelte.js';
   import { ui, setMode } from './ui.svelte.js';
   import { toast } from './toasts.svelte.js';
@@ -546,15 +546,13 @@
                 .join(' · ')}</span
             >
           </div>
-          <div class="tf">
-            <span class="tf__label">Visitors and links to it go to</span>
-            <Select
-              aria-label="Redirect to"
-              value={redirectTo}
-              options={redirectOptions(r)}
-              onchange={(v) => (redirectTo = v)}
-            />
-          </div>
+          <Field
+            label="Visitors and links to it go to"
+            type="select"
+            options={redirectOptions(r)}
+            value={redirectTo}
+            onvalue={(v) => (redirectTo = v)}
+          />
           <p class="hint small">
             {redirectTo === GONE
               ? r.template
@@ -1102,10 +1100,6 @@
     box-shadow:
       inset 0 0 0 1px var(--c-danger),
       0 16px 40px -12px var(--c-scrim);
-
-    :global(.tf) {
-      margin: 0;
-    }
 
     .hint {
       margin: 0;

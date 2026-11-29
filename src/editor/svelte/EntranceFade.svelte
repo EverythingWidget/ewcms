@@ -7,6 +7,7 @@
 <script>
   import { showValue } from '../lib/show-value.js';
   import EasePicker from './EasePicker.svelte';
+  import Field from './Field.svelte';
   import { fmtS } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../render/files.js';
 
@@ -58,8 +59,7 @@
   behind the curtain otherwise. Duration and ease.
 </p>
 {#each ROWS as [step, label] (step)}
-  <div class={['tf', changed(step) && 'is-unsaved']}>
-    <span class="tf__label">{label}</span>
+  <Field {label} unsaved={changed(step)}>
     <div class="f__pair">
       <input
         class={['f__num', invalid[step] && 'is-invalid']}
@@ -75,5 +75,5 @@
       />
       <EasePicker {gsap} value={get(step, 'ease')} compact onpick={(v) => set(step, 'ease', v)} />
     </div>
-  </div>
+  </Field>
 {/each}

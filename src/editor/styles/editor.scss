@@ -240,7 +240,7 @@ kbd {
   order: 2;
 }
 
-.tf__label > :is(.ih, .tf__name, .crole__name, .crole__follows, .bs__main, .wl__scale-label),
+.tf__label > :is(.ih, .tf__name, .tf__lead),
 .pane__head > .ih {
   order: 0;
 }
@@ -248,15 +248,13 @@ kbd {
 .tf.is-unsaved > .tf__label::after,
 .tf.is-unsaved .sc__label::after,
 .tf.is-unsaved .photo__label::after,
-.crole.is-unsaved > .tf__label::after,
 .pane__head.is-unsaved::after {
   visibility: visible;
 }
 
 .tf.is-unsaved > .tf__label,
 .tf.is-unsaved .sc__label,
-.tf.is-unsaved .photo__label,
-.crole.is-unsaved > .tf__label {
+.tf.is-unsaved .photo__label {
   color: var(--c-text);
 }
 
@@ -628,6 +626,12 @@ kbd {
   color: var(--text-quiet);
   line-height: 16px;
   transition: color 0.2s;
+}
+
+// the label's own content (Field's labelContent): before the dot, its parts a gap apart
+.tf__lead {
+  @include row(var(--space-2));
+  min-width: 0;
 }
 
 // a field being typed in: its label whitish (the input has the focus ring)

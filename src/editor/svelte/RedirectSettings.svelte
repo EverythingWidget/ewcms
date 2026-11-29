@@ -10,7 +10,6 @@
   import Field from './Field.svelte';
   import ListField from './ListField.svelte';
   import Collapsible from './Collapsible.svelte';
-  import Select from './Select.svelte';
   import { REDIRECTS } from '../../render/files.js';
   import { isExternal } from '../../render/helpers.js';
   import { buildRedirects, redirectsOf, sitePaths } from '../../render/redirects.js';
@@ -18,7 +17,6 @@
   // live: reactive store (live.svelte.js)
   let { live } = $props();
 
-  const uid = $props.id();
   const EXTERNAL = '(external)';
   const STATUS = [
     { value: 301, label: 'Moved for good (301)' },
@@ -77,15 +75,14 @@
         unsaved={live.changed(REDIRECTS, `/redirects/${i}/from`)}
         onvalue={(v) => setKey(i, 'from', v.trim())}
       />
-      <div class={['tf', live.changed(REDIRECTS, `/redirects/${i}/to`) && 'is-unsaved']}>
-        <label class="tf__label" for="{uid}-to-{i}">To</label>
-        <Select
-          id="{uid}-to-{i}"
-          value={toOf(r)}
-          options={toOptions(r)}
-          onchange={(v) => setTo(i, v)}
-        />
-      </div>
+      <Field
+        label="To"
+        type="select"
+        options={toOptions(r)}
+        value={toOf(r)}
+        unsaved={live.changed(REDIRECTS, `/redirects/${i}/to`)}
+        onvalue={(v) => setTo(i, v)}
+      />
       {#if isExternal(r.to)}
         <Field
           edit="{REDIRECTS}#/redirects/{i}/to"
@@ -95,15 +92,14 @@
           onvalue={(v) => setKey(i, 'to', v.trim())}
         />
       {/if}
-      <div class={['tf', live.changed(REDIRECTS, `/redirects/${i}/status`) && 'is-unsaved']}>
-        <label class="tf__label" for="{uid}-status-{i}">Status</label>
-        <Select
-          id="{uid}-status-{i}"
-          value={r.status ?? 301}
-          options={STATUS}
-          onchange={(v) => setKey(i, 'status', v === 301 ? undefined : v)}
-        />
-      </div>
+      <Field
+        label="Status"
+        type="select"
+        options={STATUS}
+        value={r.status ?? 301}
+        unsaved={live.changed(REDIRECTS, `/redirects/${i}/status`)}
+        onvalue={(v) => setKey(i, 'status', v === 301 ? undefined : v)}
+      />
     {/snippet}
   </ListField>
   {#each warnings as w (w)}

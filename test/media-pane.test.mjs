@@ -17,6 +17,6 @@ test('Media: one summary after several uploads, file names on tiles, a prompt fo
   const m = src('MediaModal.svelte');
   assert.match(m, /toast\(`Uploaded \$\{done\} of \$\{total\} photos`/);
   assert.match(m, /<span class="mtile__name" aria-hidden="true">\{photoInfo\(k\)\.name\}<\/span>/);
-  assert.match(m, /class="media-alt-missing">None yet: please add one/);
+  assert.match(m, /class="media-alt-missing"\s*>None yet: please add one/);
   assert.match(m, /toast\('This photo has no alt text yet'/);
 });

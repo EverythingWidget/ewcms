@@ -227,6 +227,25 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One field system: every label + control is a Field.** The hand-written `.tf` / `.tf__label`
+  copies (about 20 components: the modals, Site settings, Redirects, SEO, the Header, the Curtain
+  and Fade, the Scroll backdrop, colour roles, the widget popup's Source, Layout and List rows, …)
+  are Field now, so the label row, its `--gap-label`, the changed dot, the focus colour, the tip
+  and the reset arrow come from one place. Field gained the slots the copies needed: `children` (a
+  control of your own), `actions` (the end of the label row: a switch, a button, a hex),
+  `labelContent` (before the dot), `labelId` / `labelFor`, `wrap` (a click on the row reaches the
+  control), `class`, and `type="none"`; the select type also takes `{ value, label }` options.
+  The per-place label CSS is gone (`.hreset`, `.crole.is-unsaved`, `.wl__scale*`, `.media-uses`,
+  `.entrance__ease`, the Curtain's absolute Replay, the Backdrop pair's label override). Looks the
+  same, except: a List's or photo list's title is 8px (`--gap-label`) above its rows, not 16px
+  (Redirects, the Header's dropdown links, Scroll backdrop photos, the Content tab's lists); the
+  List's **Show only items where** row is 8px under its label like the fields around it; the
+  Curtain's **Total duration** label row holds Replay (32px, like any label row with a button), so
+  the card is 8px taller; the Scroll backdrop's Parallax and Scrub switches sit in the standard
+  24px label row (4px higher); **Shrink to fit** and **Main widget** use the quiet label colour;
+  a section's phone-height reset is Field's reset arrow (at the row end, only when the phone has
+  its own height). Tip buttons read "About <label>". A test (`field-unify`) keeps it that way.
+
 - **A line from the open widget or section card to its settings pop-up.** While the pop-up is
   open, a 2px solid line (the widget's teal, or a solid `#bcbcbc` on a section — the selected
   card's ring, peek white over the card, no opacity) runs from the middle of the card's left or

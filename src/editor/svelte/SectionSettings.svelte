@@ -8,7 +8,6 @@
     live, file, at (its index), sections (the page's, a fresh copy after every edit)
 -->
 <script>
-  import InfoHelp from './InfoHelp.svelte';
   import Field from './Field.svelte';
   import SectionIcon from './SectionIcon.svelte';
   import { ui } from './ui.svelte.js';
@@ -105,34 +104,27 @@
   <SectionIcon kind="width" arg={band} />
 {/snippet}
 
-<!-- Height or Width: a field (.tf: the same label row as a Field) of quiet icon buttons, one
-     picked. options: [value, label, its icon's argument] -->
+<!-- Height or Width: a Field of quiet icon buttons, one picked. options: [value, label, its icon's
+     argument] -->
 {#snippet choices(at, key, title, options, now, icon, reset = null)}
   {@const id = `${sections[at].id}-${key}`}
   {@const ptr = key === 'phoneHeight' ? 'phone/height' : key}
-  <div
-    class={['tf', changed(at, ptr) && 'is-unsaved']}
-    data-edit="{file}#/sections/{at}/{ptr}"
+  <Field
+    edit="{file}#/sections/{at}/{ptr}"
+    label={title}
+    labelId={id}
+    unsaved={changed(at, ptr)}
+    reset={reset && {
+      on: reset.on,
+      run: reset.run,
+      title: 'Reset phone height (follow the desktop)',
+      label: 'Reset phone height',
+    }}
   >
-    <span class="tf__label" {id}
-      >{title}<InfoHelp label="About {title}"
-        >{#if key === 'width'}<b>Width</b>: <b>contained</b> keeps the section inside the page
-          margins, <b>full width</b> runs it from edge to edge.{:else}<b>Height</b>: how tall the
-          section is: a number of rows, as tall as its content, or a third, half or all of the
-          screen. Content is always centred.{/if}</InfoHelp
-      >
-      {#if reset}
-        <!-- its own phone height: back to the desktop's -->
-        <button
-          type="button"
-          class="hreset"
-          title="Reset phone height (follow the desktop)"
-          aria-label="Reset phone height"
-          disabled={!reset.on}
-          onclick={reset.run}><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
-        >
-      {/if}</span
-    >
+    {#snippet tip()}{#if key === 'width'}<b>Width</b>: <b>contained</b> keeps the section inside the
+        page margins, <b>full width</b> runs it from edge to edge.{:else}<b>Height</b>: how tall the
+        section is: a number of rows, as tall as its content, or a third, half or all of the screen.
+        Content is always centred.{/if}{/snippet}
     <div class="hset" role="radiogroup" aria-labelledby={id}>
       {#each options as [value, label, arg] (value)}
         <button
@@ -148,7 +140,7 @@
         </button>
       {/each}
     </div>
-  </div>
+  </Field>
 {/snippet}
 
 {#snippet heightIcon(share)}
@@ -241,34 +233,6 @@
     overflow: hidden;
     background: var(--field-bg); // filled, as .seg (borderless: no ring)
     justify-self: start;
-  }
-
-  // the phone height's reset: a quiet icon in its label row
-  .hreset {
-    display: inline-grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    margin-left: var(--space-1);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--c-text-muted);
-    font-size: var(--fs-xs);
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      color: var(--c-text);
-    }
-
-    &:disabled {
-      opacity: var(--o-disabled);
-      cursor: default;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 
   .hset__btn {

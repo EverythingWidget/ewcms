@@ -94,18 +94,13 @@
       </Button>
     </div>
   {/if}
-  <label class={['tf', changed('noindex') && 'is-unsaved']}>
-    <span class="tf__label"
-      >{template ? 'Hide every item page from search' : 'Hide from search'}
-      <input
-        type="checkbox"
-        class="switch"
-        aria-label={template ? 'Hide every item page from search' : 'Hide from search'}
-        checked={!!get('noindex')}
-        onchange={(e) => set('noindex', e.currentTarget.checked)}
-      />
-    </span>
-  </label>
+  <Field
+    label={template ? 'Hide every item page from search' : 'Hide from search'}
+    type="boolean"
+    value={!!get('noindex')}
+    unsaved={changed('noindex')}
+    onvalue={(v) => set('noindex', v)}
+  />
   <p class="hint small">Noindex: search engines skip it and it leaves sitemap.xml.</p>
   {#if !template}
     <Field

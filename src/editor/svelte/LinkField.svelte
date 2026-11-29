@@ -101,9 +101,9 @@
   }
 </script>
 
-<div class={['tf', unsaved && 'is-unsaved']} data-edit={edit}>
+<!-- inline: under its photo (a photo list's row): no label above; the dropdown names it -->
+<Field {edit} {label} {unsaved} bare={inline} labelFor={uid}>
   {#if inline}
-    <!-- under its photo (a photo list's row): no label above; the dropdown names it -->
     <Select
       id={uid}
       value={key}
@@ -114,10 +114,9 @@
       onchange={pick}
     />
   {:else}
-    <label class="tf__label" for={uid}>{label}</label>
     <Select id={uid} value={key} {options} placeholder="Pick…" search={SEARCH} onchange={pick} />
   {/if}
-</div>
+</Field>
 {#if kind === 'href'}
   <Field
     label="URL (https://…, mailto:… or #anchor)"

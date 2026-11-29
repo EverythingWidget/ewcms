@@ -59,8 +59,7 @@
         onvalue={(value) => set(key, value)}
       />
     {/each}
-    <div class={['tf', live.changed(SITE, '/lang') && 'is-unsaved']}>
-      <label class="tf__label" for="{uid}-lang">Language</label>
+    <Field label="Language" labelFor="{uid}-lang" unsaved={live.changed(SITE, '/lang')}>
       <Select
         id="{uid}-lang"
         value={live.get(SITE, '/lang') || 'en'}
@@ -69,7 +68,7 @@
       />
       <!-- its lines kept free: the hint moves nothing -->
       <p class="hint small lang-note">{langHint(live.get(SITE, '/lang') || 'en')}</p>
-    </div>
+    </Field>
   </Collapsible>
 
   <Collapsible key="site-settings:seo" title="SEO">
@@ -89,18 +88,17 @@
         onvalue={(value) => set(key, value)}
       />
     {/each}
-    <div class={['tf', live.changed(SITE, '/robots') && 'is-unsaved']}>
-      <label class="tf__label" for="{uid}-robots">Search engines</label>
-      <Select
-        id="{uid}-robots"
-        value={live.get(SITE, '/robots') || 'index'}
-        options={[
-          { value: 'index', label: 'Index the site' },
-          { value: 'noindex', label: 'Keep the whole site out (noindex)' },
-        ]}
-        onchange={(value) => set('robots', value)}
-      />
-    </div>
+    <Field
+      label="Search engines"
+      type="select"
+      options={[
+        { value: 'index', label: 'Index the site' },
+        { value: 'noindex', label: 'Keep the whole site out (noindex)' },
+      ]}
+      value={live.get(SITE, '/robots') || 'index'}
+      unsaved={live.changed(SITE, '/robots')}
+      onvalue={(value) => set('robots', value)}
+    />
   </Collapsible>
 
   <Collapsible key="site-settings:forms" title="Forms">
@@ -109,15 +107,14 @@
       through Resend with the keys set in the Cloudflare Pages project, never here (see the README,
       "Contact form"). In npm run dev it only logs the message.
     </p>
-    <div class={['tf', live.changed(SITE, '/forms/target') && 'is-unsaved']}>
-      <label class="tf__label" for="{uid}-forms">Forms send to</label>
-      <Select
-        id="{uid}-forms"
-        value={live.get(SITE, '/forms/target') || 'function'}
-        options={TARGETS.map(([value, label]) => ({ value, label }))}
-        onchange={(value) => set('forms/target', value)}
-      />
-    </div>
+    <Field
+      label="Forms send to"
+      type="select"
+      options={TARGETS.map(([value, label]) => ({ value, label }))}
+      value={live.get(SITE, '/forms/target') || 'function'}
+      unsaved={live.changed(SITE, '/forms/target')}
+      onvalue={(value) => set('forms/target', value)}
+    />
     <Field
       edit="{SITE}#/forms/endpoint"
       label="External endpoint (https://…, e.g. Formspree)"

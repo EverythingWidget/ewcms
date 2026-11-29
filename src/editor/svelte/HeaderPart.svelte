@@ -18,7 +18,6 @@
   import Field from './Field.svelte';
   import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
-  import Select from './Select.svelte';
   import { ui } from './ui.svelte.js';
   import { HEADER, SITE, STRINGS, THEME } from '../../render/files.js';
   import { MAX_HEADER_ROWS, headerRows } from '../../render/header-rows.js';
@@ -27,7 +26,6 @@
   // live: reactive store (live.svelte.js); tab: 'menu' | 'elements' | 'style' (ContentPanel)
   let { live, tab = 'menu' } = $props();
 
-  const uid = $props.id();
 
   // the sources a dropdown can list
   const sources = $derived(live.sources);
@@ -143,17 +141,8 @@
   }
 </script>
 
-<!-- a Select with its label, an unsaved dot after it -->
-{#snippet select(id, label, value, options, unsaved, onchange)}
-  <div class={['tf', unsaved && 'is-unsaved']}>
-    <label class="tf__label" for={id}>{label}</label>
-    <Select {id} {value} {options} placeholder="Pick…" {onchange} />
-  </div>
-{/snippet}
-
 <!-- one menu item's fields (entry); path: [i] or [i, j]; header items get a dropdown (top level only links) -->
 {#snippet fields(entry, path)}
-  {@const id = `${uid}-${path.join('-')}`}
   {@const ptr = (key) => ptrOf(path, key)}
   <Field
     edit="{HEADER}#{ptr('label')}"
@@ -170,14 +159,17 @@
     onvalue={(link) => setLink(path, link)}
   />
   {#if !entry.children?.length}
-    {@render select(
-      `${id}-items`,
-      path.length === 1 ? 'Dropdown: the items of' : 'Lists the items of',
-      entry.items ?? '',
-      [{ value: '', label: 'None' }, ...sources.map((s) => ({ value: s, label: `${s}.json` }))],
-      live.changed(HEADER, ptr('items')),
-      (v) => setItems(path, v),
-    )}
+    <Field
+      label={path.length === 1 ? 'Dropdown: the items of' : 'Lists the items of'}
+      type="select"
+      options={[
+        { value: '', label: 'None' },
+        ...sources.map((s) => ({ value: s, label: `${s}.json` })),
+      ]}
+      value={entry.items ?? ''}
+      unsaved={live.changed(HEADER, ptr('items'))}
+      onvalue={(v) => setItems(path, v)}
+    />
   {/if}
   {#if path.length === 1 && (entry.items || entry.children?.length)}
     <Field

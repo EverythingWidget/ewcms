@@ -19,6 +19,7 @@
 -->
 <script>
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import { schemaFor } from './source-items.js';
   import { sourceFile } from '../../render/files.js';
   import { fallback, thumbUrl } from './media.svelte.js';
@@ -74,7 +75,7 @@
     openItemModal({ mode, value, none, sourceIds, itemsOf, nameOf, onpick, onsource, label });
 </script>
 
-<div class={['tf', unsaved && 'is-unsaved']}>
+<Field {label} {unsaved} bare>
   <!-- a click anywhere on the card opens the item modal; the keyboard has its main button -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class={['sc', !card && 'is-empty']} onclick={() => open()}>
@@ -118,14 +119,10 @@
       />
     {/if}
   </div>
-</div>
+</Field>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  .tf {
-    min-width: 0;
-  }
 
   // the card: [ tile | label / name / meta | Change (right-left) | ✕ ], styled as an input (its
   // background, line and 8px corners); empty or filled the same height (the 48px tile, the

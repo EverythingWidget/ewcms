@@ -7,6 +7,7 @@
 -->
 <script>
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import {
     isParamName,
     isReserved,
@@ -65,49 +66,46 @@
   }
 </script>
 
-<form class="tf addr" onsubmit={rename}>
-  <label class="tf__label" for="{uid}-name">{template ? 'Address · param name' : 'Address'}</label>
-  <div class="addr__row">
-    <span class="addr__base" title={folder}>{fixed ? pathOfId(id) : folder}</span>
-    {#if !fixed}
-      <input
-        id="{uid}-name"
-        class={['tf__input', error && 'is-invalid']}
-        spellcheck="false"
-        {value}
-        oninput={(e) => (draft = e.currentTarget.value)}
-      />
-      <Button
-        type="submit"
-        size="small"
-        icon="pen"
-        disabled={value === name || !!error || busy}
-        title={value === name ? 'Type a new name in the field first' : undefined}
-        label="Rename">Rename</Button
-      >
-    {/if}
-  </div>
-  <!-- one line, always: typing moves nothing -->
-  <p class={['hint small addr__note', error && 'is-error']}>
-    {fixed
-      ? 'Fixed: this page’s address can’t change.'
-      : error ||
-        (value !== name
-          ? template
-            ? `${last} → ${paramFolder(value)}: the URLs stay the same.`
-            : `${pathOfId(id)} → ${pathOfId(childId(parentId(id), value))}: links follow, a redirect is added.`
-          : template
-            ? 'The param’s name: each item’s URL part goes here. Renaming keeps the URLs.'
-            : 'Renames its folder and every page in it. Links follow.')}
-  </p>
+<form onsubmit={rename}>
+  <Field label={template ? 'Address · param name' : 'Address'} labelFor="{uid}-name">
+    <div class="addr__row">
+      <span class="addr__base" title={folder}>{fixed ? pathOfId(id) : folder}</span>
+      {#if !fixed}
+        <input
+          id="{uid}-name"
+          class={['tf__input', error && 'is-invalid']}
+          spellcheck="false"
+          {value}
+          oninput={(e) => (draft = e.currentTarget.value)}
+        />
+        <Button
+          type="submit"
+          size="small"
+          icon="pen"
+          disabled={value === name || !!error || busy}
+          title={value === name ? 'Type a new name in the field first' : undefined}
+          label="Rename">Rename</Button
+        >
+      {/if}
+    </div>
+    <!-- one line, always: typing moves nothing -->
+    <p class={['hint small addr__note', error && 'is-error']}>
+      {fixed
+        ? 'Fixed: this page’s address can’t change.'
+        : error ||
+          (value !== name
+            ? template
+              ? `${last} → ${paramFolder(value)}: the URLs stay the same.`
+              : `${pathOfId(id)} → ${pathOfId(childId(parentId(id), value))}: links follow, a redirect is added.`
+            : template
+              ? 'The param’s name: each item’s URL part goes here. Renaming keeps the URLs.'
+              : 'Renames its folder and every page in it. Links follow.')}
+    </p>
+  </Field>
 </form>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  .addr {
-    margin: 0;
-  }
 
   // [ /photography/ | people______ | Rename ], 32px
   .addr__row {

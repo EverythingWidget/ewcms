@@ -17,7 +17,7 @@ test('the label gap is one token: a label row → its control, the same everywhe
   assert.match(editor, /\.tf__label \{[^}]*margin-bottom: var\(--gap-label\);/);
   assert.match(editor, /\.f__top \{[^}]*margin-bottom: var\(--gap-label\);/);
   // no component sets its own: .tf__label / .f__top margin-bottom is the token's, or 0 where the
-  // label row is made as tall as the control row (Scroll backdrop's pair)
+  // label row is made as tall as the control row
   for (const [f, s] of sources) {
     for (const m of s.matchAll(/(?:\.tf__label|\.f__top)\)?\s*\{([^}]*)\}/g)) {
       const margin = m[1].match(/margin-bottom:\s*([^;]+);/);
@@ -28,10 +28,8 @@ test('the label gap is one token: a label row → its control, the same everywhe
         );
     }
   }
-  assert.match(
-    read(DIR + 'ScrollBackdrop.svelte'),
-    /min-height: calc\(24px \+ var\(--gap-label\)\);/,
-  );
+  // the Scroll backdrop's switches are label-row actions of a Field: no taller row of their own
+  assert.doesNotMatch(read(DIR + 'ScrollBackdrop.svelte'), /min-height: calc\(24px/);
   assert.doesNotMatch(read(DIR + 'ColorPart.svelte'), /\.tf__label \{/);
 });
 
@@ -50,9 +48,9 @@ test("the List's Source label is its field's own: one label-to-buttons gap", () 
   const ws = read(DIR + 'WidgetSource.svelte');
   const lead = read(DIR + 'ListLead.svelte');
   // the label inside the .tf, before the buttons, whatever the caller (the List passes its tip)
-  assert.match(ws, /<div class="tf">\s*<span class="tf__label"\s*>Source/);
-  assert.ok(ws.indexOf('tf__label') < ws.indexOf('class="seg"'));
-  assert.match(ws, /\{@render tip\(\)\}/);
+  assert.match(ws, /<Field label="Source">\s*\{#snippet tip\(\)\}/);
+  assert.ok(ws.indexOf('<Field label="Source">') < ws.indexOf('class="seg"'));
+  assert.match(ws, /\{@render tip_\(\)\}/);
   assert.doesNotMatch(ws, /is-seg-only/);
   // not a separate row above it (the stack's gap came on top of the label's)
   assert.doesNotMatch(lead, /ll__source-head/);

@@ -233,7 +233,8 @@ test('Add page: a "/" in the name says to add the parent first (F36)', () => {
     'utf8',
   );
   assert.match(src, /slug\.includes\('\/'\)\s*\?\s*nestedHint\(slug\)/);
-  assert.match(src, /<InfoHelp label="About the name in the URL"/);
+  // Field's tip snippet: its InfoHelp reads "About Name in the URL"
+  assert.match(src, /label="Name in the URL"[\s\S]*\{#snippet tip\(\)\}/);
 });
 
 test('Sources waits for the content, not for a source file: a site without one still opens it and every modal after it (G1)', () => {

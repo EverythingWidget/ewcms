@@ -59,7 +59,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   // a theme with any own colour: a reset arrow on its card's bar, in a slot kept while empty
   assert.match(
     panel,
-    /'crole',\s*\(live\.changed\(THEME, ptr\) \|\| \(op && live\.changed\(THEME, opPtr\)\)\) && 'is-unsaved'/,
+    /<Field\s+label=\{row\.label\}\s+unsaved=\{live\.changed\(THEME, ptr\) \|\| \(op && live\.changed\(THEME, opPtr\)\)\}\s+type="none"/,
   );
   // (a fill's reset: its colour or its opacity of its own, role-opacity.test.mjs)
   assert.match(panel, /\{@const resettable = row\.custom \|\| op\?\.own !== undefined\}/);
@@ -69,7 +69,8 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   );
   assert.match(panel, /<span class="ctheme__reset">\s*\{#if customCount\(theme\(\), name\) > 0\}/);
   assert.match(panel, /unsaved=\{live\.changed\(THEME, `\/colorThemes\/\$\{name\}`\)\}/);
-  assert.match(read('src/editor/styles/editor.scss'), /\.crole\.is-unsaved > \.tf__label::after/);
+  // the dot is Field's: no colour-role copy of it
+  assert.doesNotMatch(read('src/editor/styles/editor.scss'), /\.crole\.is-unsaved/);
   const themePanel = read('src/editor/svelte/ThemePanel.svelte');
   assert.match(themePanel, /sub: 'Palette and color themes'/);
   assert.doesNotMatch(themePanel, /label="Brand color"|label="Color scheme"/);

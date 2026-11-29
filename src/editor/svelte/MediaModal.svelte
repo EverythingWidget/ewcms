@@ -13,6 +13,7 @@
 <script>
   import { plural } from '../lib/format.js';
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import ExplorerRow from './ExplorerRow.svelte';
@@ -464,22 +465,19 @@
       <img class="media-preview" src={photoUrl(key)} alt="" {@attach fallback(key)} />
       <p class="hint small">{photoLine(key)} · {key}</p>
 
-      <label class="tf" for="{uid}-alt">
-        <span class="tf__label"
-          >Alt text (what the photo shows, for screen readers){#if !media.photos[key]?.alt}<b
-              class="media-alt-missing">None yet: please add one</b
-            >{/if}</span
-        >
+      <Field label="Alt text (what the photo shows, for screen readers)" wrap>
+        {#snippet actions()}{#if !media.photos[key]?.alt}<b class="media-alt-missing"
+              >None yet: please add one</b
+            >{/if}{/snippet}
         <textarea
           id="{uid}-alt"
           class="tf__input"
           placeholder="e.g. A woman in a white shirt on a balcony"
           bind:value={alt}
           onchange={saveAlt}></textarea>
-      </label>
+      </Field>
       <div class="media-credit">
-        <label class="tf" for="{uid}-credit">
-          <span class="tf__label">Credit (photographer)</span>
+        <Field label="Credit (photographer)" wrap>
           <input
             id="{uid}-credit"
             class="tf__input"
@@ -487,9 +485,8 @@
             bind:value={credit.name}
             onchange={saveCredit}
           />
-        </label>
-        <label class="tf" for="{uid}-credit-src">
-          <span class="tf__label">Credit link</span>
+        </Field>
+        <Field label="Credit link" wrap>
           <input
             id="{uid}-credit-src"
             class="tf__input"
@@ -497,13 +494,10 @@
             bind:value={credit.source}
             onchange={saveCredit}
           />
-        </label>
+        </Field>
       </div>
 
-      <div class="media-uses">
-        <span class="tf__label"
-          >{uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}</span
-        >
+      <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>
         <ul class="list">
           {#each uses as u (`${u.file}#${u.ptr}`)}
             {@const w = where(u)}
@@ -518,7 +512,7 @@
             </li>
           {/each}
         </ul>
-      </div>
+      </Field>
 
       {#if !uses.length}
         {#if confirming}
@@ -821,10 +815,6 @@
     object-fit: contain;
     border-radius: var(--radius-md);
     background: var(--c-surface);
-  }
-
-  .media-uses {
-    display: grid;
   }
 
   .confirm {

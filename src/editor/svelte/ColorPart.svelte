@@ -234,23 +234,29 @@
     ? null
     : contrastText(contrasts[spec.template ? `${spec.theme}:${spec.template}` : spec.theme]?.get(spec.key))}
   <div
-    class={[
-      'crole',
-      (live.changed(THEME, ptr) || (op && live.changed(THEME, opPtr))) && 'is-unsaved',
-      following && 'is-following',
-    ]}
+    class={['crole', following && 'is-following']}
     data-edit="{THEME}#{ptr}"
     title={row.custom ? (row.follows ? 'Its own color' : 'Its own color (not the default)') : undefined}
   >
-    <span class={['tf__label', op && 'has-opacity']}>
-      <span class="crole__name">{row.label}</span>
-      <span class={['crole__hex', hex && 'is-on']}>{hex ? longHex(row.shown) : ''}</span>
-      {#if row.follows}<span class="crole__follows">{following ? `follows ${row.follows}` : ''}</span>{/if}
-      {#if op}{@render opacity(spec, row, op)}{/if}
-      <!-- a fill's reset: a 16px slot, kept while empty (the opacity never moves) -->
-      {#if op}<span class="crole__end">{@render reset(spec, row, resettable)}</span>
-      {:else}{@render reset(spec, row, resettable)}{/if}
-    </span>
+    <Field
+      label={row.label}
+      unsaved={live.changed(THEME, ptr) || (op && live.changed(THEME, opPtr))}
+      type="none"
+    >
+      {#snippet labelContent()}
+        <span class="crole__name">{row.label}</span>
+        {#if row.follows}<span class="crole__follows"
+            >{following ? `follows ${row.follows}` : ''}</span
+          >{/if}
+      {/snippet}
+      {#snippet actions()}
+        <span class={['crole__hex', hex && 'is-on']}>{hex ? longHex(row.shown) : ''}</span>
+        {#if op}{@render opacity(spec, row, op)}{/if}
+        <!-- a fill's reset: a 16px slot, kept while empty (the opacity never moves) -->
+        {#if op}<span class="crole__end">{@render reset(spec, row, resettable)}</span>
+        {:else}{@render reset(spec, row, resettable)}{/if}
+      {/snippet}
+    </Field>
     {#if row.glass}
       <div class="crole__ctl">
         <div class="seg crole__mode" role="radiogroup" aria-label="{row.label}: fill">
@@ -483,16 +489,17 @@
         {/snippet}
         {@render fold(name, 'templates', 'Templates', templates)}
         <div class="csmart" aria-label="Smart colors (worked out, read only)">
-          <span class="tf__label">Smart colors</span>
-          <div class="csmart__row">
-            {#each SMART as s, i (s.name)}
-              <span
-                class="csmart__dot"
-                style:--swatch={smart[name]?.[i] || 'transparent'}
-                title="{s.name}: {s.rule}"
-              ></span>
-            {/each}
-          </div>
+          <Field label="Smart colors">
+            <div class="csmart__row">
+              {#each SMART as s, i (s.name)}
+                <span
+                  class="csmart__dot"
+                  style:--swatch={smart[name]?.[i] || 'transparent'}
+                  title="{s.name}: {s.rule}"
+                ></span>
+              {/each}
+            </div>
+          </Field>
         </div>
       </div>
     </Collapsible>

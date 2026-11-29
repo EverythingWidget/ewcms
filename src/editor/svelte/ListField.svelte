@@ -19,6 +19,7 @@
 <script>
   import { tick } from 'svelte';
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
 
   let {
@@ -61,39 +62,40 @@
 </script>
 
 <div class={['lf', cards && 'lf--cards']} role="group" aria-label={ariaLabel || label || undefined}>
-  {#if label}<span class="tf__label">{label}</span>{/if}
-  <div class="lf__list" bind:this={list}>
-    {#each items as it, i (i)}
-      <!-- the item takes Alt+↑/↓ (keys from its focused fields and buttons); its grip the drag -->
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div
-        class={['lf__item', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
-        style:translate={drag?.j === i && drag.moving ? `0 ${drag.dy}px` : null}
-        data-lrow={i}
-        onkeydown={(e) => nudge(e, i)}
-      >
-        <div class="lf__bar">
-          <button
-            type="button"
-            class="lf__grip"
-            aria-label="Move: {name(it, i)} (drag, or Alt+↑/↓)"
-            title="Drag to move (or Alt+↑/↓)"
-            onpointerdown={(e) => grab(e, i)}
-            ><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
-          >
-          <span class="lf__name">{name(it, i)}</span>
-          <Button
-            size="small"
-            icon="xmark"
-            iconOnly
-            label="Remove: {name(it, i)}"
-            onclick={() => onremove(i)}
-          />
+  <Field {label} bare={!label}>
+    <div class="lf__list" bind:this={list}>
+      {#each items as it, i (i)}
+        <!-- the item takes Alt+↑/↓ (keys from its focused fields and buttons); its grip the drag -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div
+          class={['lf__item', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
+          style:translate={drag?.j === i && drag.moving ? `0 ${drag.dy}px` : null}
+          data-lrow={i}
+          onkeydown={(e) => nudge(e, i)}
+        >
+          <div class="lf__bar">
+            <button
+              type="button"
+              class="lf__grip"
+              aria-label="Move: {name(it, i)} (drag, or Alt+↑/↓)"
+              title="Drag to move (or Alt+↑/↓)"
+              onpointerdown={(e) => grab(e, i)}
+              ><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
+            >
+            <span class="lf__name">{name(it, i)}</span>
+            <Button
+              size="small"
+              icon="xmark"
+              iconOnly
+              label="Remove: {name(it, i)}"
+              onclick={() => onremove(i)}
+            />
+          </div>
+          {@render item(it, i)}
         </div>
-        {@render item(it, i)}
-      </div>
-    {/each}
-  </div>
+      {/each}
+    </div>
+  </Field>
   {#if !hideAdd}
     <Button size="small" icon="plus" onclick={onadd}>{addLabel}</Button>
   {/if}

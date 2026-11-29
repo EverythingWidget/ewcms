@@ -18,7 +18,7 @@
   renders the widget again. ui.focusParam (the page head's warning) focuses a param's row.
 -->
 <script>
-  import InfoHelp from './InfoHelp.svelte';
+  import Field from './Field.svelte';
   import { tick } from 'svelte';
   import SourceField from './SourceField.svelte';
   import Select from './Select.svelte';
@@ -43,7 +43,7 @@
     onsource,
     custom = false,
     oncustom = null,
-    tip = null,
+    tip: tip_ = null,
   } = $props();
 
   const NO_PARAMS = 'This page’s address has no params to match';
@@ -276,17 +276,13 @@
 </script>
 
 <div class="bs" bind:this={el}>
-  <div class="tf">
-    <span class="tf__label"
-      >Source<InfoHelp label="About Source"
-        >{#if tip}{@render tip()}{:else}<b>Source</b>: where this widget can take values from
-          instead of you typing them, e.g. a name from a list in Sources, shown where its text has
-          <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
-          <b>Item</b>: one entry you pick from a list in Sources.
-          <b>From URL</b>: the entry the page's address names (only on a [param] page, such as
-          /team/[person]/).{/if}</InfoHelp
-      ></span
-    >
+  <Field label="Source">
+    {#snippet tip()}{#if tip_}{@render tip_()}{:else}<b>Source</b>: where this widget can take
+        values from instead of you typing them, e.g. a name from a list in Sources, shown where its
+        text has <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
+        <b>Item</b>: one entry you pick from a list in Sources.
+        <b>From URL</b>: the entry the page's address names (only on a [param] page, such as
+        /team/[person]/).{/if}{/snippet}
     <div class="seg" role="radiogroup" aria-label="Source">
       {#each MODES as [m, label] (m)}
         {@const noParams = m === 'url' && !params.length}
@@ -303,7 +299,7 @@
         >
       {/each}
     </div>
-  </div>
+  </Field>
 
   {#if !custom && mode === 'item'}
     <SourceField
@@ -382,9 +378,11 @@
 
   {#if params.length}
     <hr class="bs__line" />
-    <label class="tf">
-      <span class="tf__label">
+    <Field label="Main widget" type="none" wrap>
+      {#snippet labelContent()}
         <span class="bs__main"><i class="fa-solid fa-star" aria-hidden="true"></i>Main widget</span>
+      {/snippet}
+      {#snippet actions()}
         <input
           type="checkbox"
           class="switch"
@@ -393,8 +391,8 @@
           checked={isMain}
           onchange={(e) => setMain(e.currentTarget.checked)}
         />
-      </span>
-    </label>
+      {/snippet}
+    </Field>
     <p class={['hint small bs__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</p>
   {/if}
 </div>
@@ -531,7 +529,6 @@
 
   .bs__main {
     @include row(var(--space-2));
-    color: var(--c-text);
 
     i {
       color: var(--c-widget-accent);

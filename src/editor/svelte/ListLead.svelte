@@ -19,7 +19,6 @@
   import WidgetSource from './WidgetSource.svelte';
   import ListField from './ListField.svelte';
   import Field from './Field.svelte';
-  import InfoHelp from './InfoHelp.svelte';
   import { moveAt } from '../lib/reorder.js';
   import LinkField from './LinkField.svelte';
   import SourceField from './SourceField.svelte';
@@ -265,38 +264,36 @@
 
   {#if showOnlyOn}
     <div class="ll__show-only" data-show-only>
-      <span class="tf__label"
-        >Show only items where<InfoHelp label="About Show only"
-          ><b>Show only</b>: of the source's items, only those whose field has the value you pick
-          (one field, one value). <b>All items</b> shows every item. Changing the items in Sources changes
-          what the List shows.</InfoHelp
-        ></span
-      >
-      <!-- one row, always laid out: picking a field fills the value next to it (no shift) -->
-      <div class="ll__show-only-row">
-        <Select
-          aria-label="Show only: field"
-          value={showOnly.field}
-          options={[
-            { value: '', label: 'All items' },
-            ...soFields.map((f) => ({ value: f.key, label: f.label })),
-          ]}
-          onchange={pickShowOnlyField}
-        />
-        <span class="ll__is">is</span>
-        <Select
-          aria-label="Show only: value"
-          value={String(showOnly.value)}
-          placeholder={showOnly.field ? 'Pick a value' : '—'}
-          disabled={!showOnly.field}
-          options={soValues.map((v) => ({
-            value: v,
-            label: v,
-            hint: `${count(showOnly.field, v)}`,
-          }))}
-          onchange={pickShowOnlyValue}
-        />
-      </div>
+      <Field label="Show only items where" type="none">
+        {#snippet tip()}<b>Show only</b>: of the source's items, only those whose field has the value
+          you pick (one field, one value). <b>All items</b> shows every item. Changing the items in
+          Sources changes what the List shows.{/snippet}
+        <!-- one row, always laid out: picking a field fills the value next to it (no shift) -->
+        <div class="ll__show-only-row">
+          <Select
+            aria-label="Show only: field"
+            value={showOnly.field}
+            options={[
+              { value: '', label: 'All items' },
+              ...soFields.map((f) => ({ value: f.key, label: f.label })),
+            ]}
+            onchange={pickShowOnlyField}
+          />
+          <span class="ll__is">is</span>
+          <Select
+            aria-label="Show only: value"
+            value={String(showOnly.value)}
+            placeholder={showOnly.field ? 'Pick a value' : '—'}
+            disabled={!showOnly.field}
+            options={soValues.map((v) => ({
+              value: v,
+              label: v,
+              hint: `${count(showOnly.field, v)}`,
+            }))}
+            onchange={pickShowOnlyValue}
+          />
+        </div>
+      </Field>
     </div>
   {/if}
 

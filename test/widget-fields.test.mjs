@@ -85,8 +85,9 @@ test('Shrink to fit flips on its switch only, not a click on its row (F57)', () 
     new URL('../src/editor/svelte/WidgetLayout.svelte', import.meta.url),
     'utf8',
   );
-  assert.match(src, /<div class="tf wl__scale">/);
-  assert.doesNotMatch(src, /<label class="tf wl__scale">/);
+  // a Field without `wrap` is a div: the switch is in its label row, the row is no <label>
+  assert.match(src, /<Field label="Shrink to fit" labelId="\{uid\}-scale">/);
+  assert.doesNotMatch(src, /<Field label="Shrink to fit"[^>]*\bwrap\b/);
 });
 
 test("a stray drag of an Auto widget's edge keeps Auto height; a real one says so, with Undo (F58)", () => {

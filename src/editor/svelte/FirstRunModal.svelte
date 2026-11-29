@@ -8,6 +8,7 @@
 <script>
   import { closeModal, modal } from './modals.svelte.js';
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import Select from './Select.svelte';
   import { SITE } from '../../render/files.js';
   import { languageOptions, langHint } from '../lib/languages.js';
@@ -48,16 +49,14 @@
     <p class="hint small first-run__lead">
       A name and a language to start with. Both can be changed later in Site settings; the brand colour lives in the theme.
     </p>
-    <label class="tf">
-      <span class="tf__label">Site name</span>
+    <Field label="Site name" wrap>
       <input class="tf__input" bind:value={name} placeholder="My site" />
-    </label>
-    <div class="tf">
-      <label class="tf__label" for="{uid}-lang">Language</label>
+    </Field>
+    <Field label="Language" labelFor="{uid}-lang">
       <Select id="{uid}-lang" bind:value={lang} options={languageOptions()} />
       <!-- two lines kept free: the hint moves nothing -->
       <p class="hint small first-run__note">{hint}</p>
-    </div>
+    </Field>
     <footer class="modal__actions">
       <Button onclick={() => closeModal('firstRun')}>Later</Button>
       <Button
@@ -80,10 +79,6 @@
 
   .first-run form {
     @include stack(var(--space-3));
-
-    .tf {
-      margin: 0;
-    }
   }
 
   .first-run .modal__title,

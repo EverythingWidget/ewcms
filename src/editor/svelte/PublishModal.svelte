@@ -10,6 +10,7 @@
   import { closeOnBackdrop } from '../lib/modal.js';
   import { contentPath } from '../../render/files.js';
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import { tick } from 'svelte';
   import PubFiles from './PubFiles.svelte';
   import { ui } from './ui.svelte.js';
@@ -173,14 +174,13 @@
         </ul>
       {/if}
       {#if toCommit}
-        <label class="tf">
-          <span class="tf__label">Commit message</span>
+        <Field label="Commit message" wrap>
           <textarea
             class="tf__input"
             bind:this={textarea}
             bind:value={message}
             oninput={() => (touched = true)}></textarea>
-        </label>
+        </Field>
       {/if}
     {/if}
 

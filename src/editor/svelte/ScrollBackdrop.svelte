@@ -88,20 +88,15 @@
 
 <!-- a value picker (not tabs): a group of buttons, the picked one filled -->
 {#snippet choice(key, title, options, now)}
-  <div class={['tf', changed(key) && 'is-unsaved']}>
-    <span class="tf__label">{title}</span>
-    <div class="seg" role="radiogroup" aria-label={title}>
-      {#each options as [value, label] (value)}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={now === value}
-          class={['seg__btn', now === value && 'is-active']}
-          onclick={() => set(key, value)}>{label}</button
-        >
-      {/each}
-    </div>
-  </div>
+  <Field
+    edit="{file}#/backdrop/{key}"
+    label={title}
+    type="seg"
+    {options}
+    value={now}
+    unsaved={changed(key)}
+    onvalue={(v) => set(key, v)}
+  />
 {/snippet}
 
 <h3 class={['pane__head', live.changed(file, '/backdrop') && 'is-unsaved']} id="backdrop">
@@ -148,8 +143,7 @@
     <hr class="scroll-backdrop__line" />
     {@render choice('transition', 'Transition', options(TRANSITIONS), transition)}
     <!-- the dim over the photos, for both transitions; the value has a fixed width -->
-    <div class={['tf', changed('shade') && 'is-unsaved']}>
-      <span class="tf__label">Shade</span>
+    <Field label="Shade" unsaved={changed('shade')}>
       <div class="scroll-backdrop__shade">
         <input
           type="range"
@@ -163,7 +157,7 @@
         />
         <span class="scroll-backdrop__val">{shade}%</span>
       </div>
-    </div>
+    </Field>
     <!-- the transition's options: one slot of a fixed height (a choice, then a 40px row) -->
     <div class="scroll-backdrop__slot">
       {#if transition === 'fade'}
@@ -253,12 +247,5 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
-
-    :global(.tf__label) {
-      justify-content: space-between;
-      // the label row as tall as the control row below (24px + the label gap), no margin
-      min-height: calc(24px + var(--gap-label));
-      margin-bottom: 0;
-    }
   }
 </style>
