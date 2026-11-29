@@ -15,10 +15,8 @@ test('EasePicker: the grid in Popover, anchored to its toggle at its width', () 
   assert.match(s, /min=\{GRID_W\}/);
   assert.match(s, /const GRID_W = 4 \* 62 \+ 3 \* 4 \+ 2 \* 8;/);
   assert.match(s, /<Popover[\s\S]*class="ease__grid"[\s\S]*<\/Popover>/);
-  assert.match(
-    read('svelte/Popover.svelte'),
-    /width === 'anchor' \? Math\.max\(a\.width, min\) : width/,
-  );
+  assert.match(read('lib/popover-side.js'), /width === 'anchor'/);
+  assert.match(read('lib/popover-side.js'), /Math\.max\(triggerW, min\)/);
 });
 
 test('ease options: role colours, a neutral selected look, no accent', () => {

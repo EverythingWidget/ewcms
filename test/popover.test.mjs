@@ -16,17 +16,23 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /position: fixed/);
   assert.match(pov, /const GAP = 4;/);
   assert.match(pov, /const EDGE = 8;/);
-  assert.match(pov, /a\.left \+ a\.width \/ 2 - w \/ 2/);
+  assert.match(read('src/editor/lib/popover-side.js'), /triggerLeft \+ triggerW \/ 2 - w \/ 2/);
   // inside the editor panel (all sides, 8px in) when its trigger is in it, not only the window
   assert.match(pov, /anchor\.closest\('\.ed-panel'\)\?\.getBoundingClientRect\(\)/);
-  assert.match(pov, /left = Math\.min\(left, box\.right - EDGE - w\);/);
+  const side = read('src/editor/lib/popover-side.js');
+  assert.match(side, /left = Math\.min\(left, box\.right - edge - w\)/);
+  assert.match(side, /left = Math\.max\(left, box\.left \+ edge\)/);
   assert.match(pov, /const roomBelow = box\.bottom - EDGE - below;/);
   assert.match(pov, /const roomAbove = r\.top - gap - \(box\.top \+ EDGE\);/);
   assert.match(pov, /width = 190/);
-  assert.match(pov, /width === 'anchor'/);
+  assert.match(side, /width === 'anchor'/);
+  assert.match(pov, /width === 'fit'/);
+  assert.match(pov, /align = 'center'/);
+  assert.match(pov, /tone = 'default'/);
   assert.match(pov, /@include surface\(var\(--c-surface\), \$quiet: 38%\)/);
   assert.match(pov, /background: var\(--surface\)/);
-  assert.match(pov, /0 0 0 1px var\(--c-popover-ring\)/);
+  assert.match(pov, /--pov-ring: var\(--c-popover-ring\)/);
+  assert.match(pov, /0 0 0 1px var\(--pov-ring\)/);
   assert.match(pov, /0 12px 32px var\(--c-popover-shadow\)/);
   assert.match(pov, /padding: var\(--space-2\)/);
   assert.match(pov, /border-radius: var\(--radius-md\)/);

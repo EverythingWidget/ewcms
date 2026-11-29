@@ -9,8 +9,12 @@
   has, at least 160px: on a screen too small for it, it then runs past the window's edge rather
   than over the trigger). Closes (onclose) on a click outside it and its
   trigger, and on Esc; follows its trigger on scroll and resize.
-  width: px (190 by default) or 'anchor' (a select's: its trigger's width, at least
-  min: 190 by default, more when its content needs it).
+  width: px (190 by default), 'anchor' (the trigger's width, at least min: 190 by default),
+  or 'fit' (at least the trigger, as wide as the content, at most the pane minus 16px).
+  align: 'start' | 'center' (default) | 'end' — then clamped 8px inside the pane
+  (the panel, the dialog it is in, or the window).
+  tone: 'default' (the usual surface) or 'info' (InfoHelp's slate: --c-help-note fill,
+  --c-help-note-ring, the tip follows those tokens).
   ignore: other elements that count as its trigger (a second button that opens it): a press on
   one is not a click outside, so its own toggle works.
   tip: a tip (about 8 x 4.5px, the popover's surface and ring, no seam) pointing at the
@@ -21,13 +25,15 @@
   below the trigger, so it always points at it.
 -->
 <script>
-  import { popoverSide } from '../lib/popover-side.js';
+  import { popoverSide, popoverWidth, popoverMaxWidth, popoverLeft } from '../lib/popover-side.js';
 
   let {
     open = false,
     anchor,
     width = 190,
     min = 190,
+    align = 'center',
+    tone = 'default',
     onclose,
     ignore = [],
     label = '',
@@ -52,7 +58,6 @@
   function place() {
     if (!anchor || !el || !inner) return;
     const a = anchor.getBoundingClientRect();
-    const w = width === 'anchor' ? Math.max(a.width, min) : width;
     // the bounds: the window, the panel (all sides), the popup it is in (left and right)
     const box = { left: 0, right: innerWidth, top: 0, bottom: innerHeight };
     const panel = anchor.closest('.ed-panel')?.getBoundingClientRect();
@@ -65,9 +70,24 @@
       box.top = Math.max(box.top, panel.top);
       box.bottom = Math.min(box.bottom, panel.bottom);
     }
-    let left = a.left + a.width / 2 - w / 2;
-    left = Math.min(left, box.right - EDGE - w);
-    left = Math.max(left, box.left + EDGE);
+    box.width = box.right - box.left;
+    const maxW = popoverMaxWidth(box, EDGE);
+    let contentW = 0;
+    if (width === 'fit') {
+      el.style.width = 'max-content';
+      el.style.minWidth = `${a.width}px`;
+      el.style.maxWidth = `${maxW}px`;
+      contentW = Math.ceil(el.scrollWidth);
+    }
+    const w = popoverWidth({ width, min, triggerW: a.width, contentW, maxW });
+    const left = popoverLeft({
+      align,
+      triggerLeft: a.left,
+      triggerW: a.width,
+      w,
+      box,
+      edge: EDGE,
+    });
     // with a tip: just under (over) the trigger's icon when it has one of its own
     // (a single Font Awesome <i>); else the trigger (a swatch has none; a Position
     // button's 3×3 dots and caret are not its one icon). The tip still centres on
@@ -103,6 +123,7 @@
   $effect(() => {
     if (!open) return;
     place();
+    const redo = requestAnimationFrame(() => place());
     const away = (e) => {
       const inside = [el, anchor, ...ignore].some((n) => n?.contains(e.target));
       if (!inside) onclose?.();
@@ -120,6 +141,7 @@
     addEventListener('scroll', follow, true);
     addEventListener('resize', follow);
     return () => {
+      cancelAnimationFrame(redo);
       document.removeEventListener('pointerdown', away, true);
       document.removeEventListener('keydown', esc, true);
       removeEventListener('scroll', follow, true);
@@ -132,7 +154,7 @@
   <div
     use:portal
     bind:this={el}
-    class={['pov', pos.tip && 'has-tip', pos.tip && pos.above && 'is-above', cls]}
+    class={['pov', tone === 'info' && 'tone-info', pos.tip && 'has-tip', pos.tip && pos.above && 'is-above', cls]}
     role="dialog"
     aria-label={label || undefined}
     style:left="{pos.left}px"
@@ -160,11 +182,19 @@
     box-sizing: border-box;
     padding: var(--space-2);
     border-radius: var(--radius-md);
+    --pov-ring: var(--c-popover-ring);
     background: var(--surface);
     box-shadow:
-      0 0 0 1px var(--c-popover-ring),
+      0 0 0 1px var(--pov-ring),
       0 12px 32px var(--c-popover-shadow);
     color: var(--c-text);
+
+    // InfoHelp's slate: the fill and ring tokens, the tip follows --pov-ring / --surface
+    &.tone-info {
+      @include surface(var(--c-help-note), $quiet: 38%);
+      --pov-ring: var(--c-help-note-ring);
+      background: var(--surface);
+    }
   }
 
   // its content: a column with gaps; scrolls inside the popover (not the popover itself: that
@@ -193,7 +223,7 @@
     height: 6px;
     border-radius: var(--radius-xs) 0 0;
     background: inherit;
-    box-shadow: -1px -1px 0 0 var(--c-popover-ring);
+    box-shadow: -1px -1px 0 0 var(--pov-ring);
     transform: rotate(45deg);
     pointer-events: none;
   }
@@ -213,7 +243,7 @@
   .pov.has-tip.is-above::before {
     top: auto;
     bottom: -3px;
-    box-shadow: 1px 1px 0 0 var(--c-popover-ring);
+    box-shadow: 1px 1px 0 0 var(--pov-ring);
     border-radius: 0 0 var(--radius-xs);
   }
 

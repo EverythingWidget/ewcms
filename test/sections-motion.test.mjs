@@ -16,7 +16,7 @@ test('Popover: the tip is on by default; tip={false} opts out', () => {
   // the tip's classes and its place only with tip
   assert.match(
     pop,
-    /class=\{\['pov', pos\.tip && 'has-tip', pos\.tip && pos\.above && 'is-above', cls\]\}/,
+    /class=\{\['pov', tone === 'info' && 'tone-info', pos\.tip && 'has-tip', pos\.tip && pos\.above && 'is-above', cls\]\}/,
   );
   assert.match(pop, /style:--arr=\{pos\.tip \? `\$\{pos\.arr\}px` : null\}/);
   // without it: the old 4px gap under the trigger
@@ -37,7 +37,7 @@ test('Popover: the tip is on by default; tip={false} opts out', () => {
   // one shape with the body: its surface and ring, the seam covered
   assert.match(
     pop,
-    /\.pov\.has-tip::before \{[^}]*background: inherit;[^}]*box-shadow: -1px -1px 0 0 var\(--c-popover-ring\);[^}]*transform: rotate\(45deg\);/,
+    /\.pov\.has-tip::before \{[^}]*background: inherit;[^}]*box-shadow: -1px -1px 0 0 var\(--pov-ring\);[^}]*transform: rotate\(45deg\);/,
   );
   assert.match(pop, /\.pov\.has-tip::after \{[^}]*background: var\(--surface\);/);
   // no caller needs to pass tip (on by default); tip={false} is the opt-out
