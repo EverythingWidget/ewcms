@@ -225,9 +225,11 @@
   }
 
   // ---- the card (Collapsible.svelte, data-card): 12px inside on the sides (its bar and foot), the
-  // widgets 8px under the title row; the title on one line
+  // title row 48px (like a widget's), the widgets 8px under it; the title on one line
   :global(.collapsible[data-card] > .collapsible__bar) {
-    padding-inline: var(--space-3);
+    align-items: center;
+    min-height: 48px; // as high as a widget's row (WidgetRow's .brow__head), the title centred
+    padding: 0 var(--space-3);
   }
 
   :global(.collapsible[data-card] .collapsible__foot) {

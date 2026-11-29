@@ -71,9 +71,11 @@ test("the card's top padding is the bar's: the whole header a target, nothing mo
     /\.collapsible__bar \{\s*display: flex;\s*padding: var\(--space-3\) var\(--space-2\) 0;/,
   );
   // the sticky bar (a panel's top level): its title still 4px under the scroll area's top
+  // (a section card's bar, data-card, is its own 48px: SectionCard.svelte, cards-header.test.mjs)
+  assert.match(s, /top: -16px;[^}]*z-index: 1;\s*\}/);
   assert.match(
     s,
-    /top: -16px;[^}]*margin-bottom: -8px;\s*padding: var\(--space-3\) var\(--space-2\) var\(--space-2\);/,
+    /\.collapsible:not\(\[data-card\]\) > \.collapsible__bar \{\s*margin-bottom: -8px;\s*padding: var\(--space-3\) var\(--space-2\) var\(--space-2\);/,
   );
 });
 
@@ -100,7 +102,7 @@ test("closed: a click on the card's padding (around the bar) opens it", () => {
   assert.deepEqual(log, ['toggle']);
 });
 
-test("open: only the bar toggles; a click on the card itself does not", () => {
+test('open: only the bar toggles; a click on the card itself does not', () => {
   const { cardClick, log } = cardHandler({ isOpen: true });
   cardClick({ target: $card('.collapsible') });
   assert.deepEqual(log, []);
@@ -116,7 +118,7 @@ test("a click on the bar is the bar's: the card handler doesn't toggle twice", (
   assert.deepEqual(log, []);
 });
 
-test("closed: the whole card is a pointer target; padding and layout stay", () => {
+test('closed: the whole card is a pointer target; padding and layout stay', () => {
   assert.match(s, /\.collapsible\.is-toggle \{\s*cursor: pointer;/);
   // nothing moved: the card still holds the bottom padding, the bar the top
   assert.match(s, /\n {2}\.collapsible \{[^}]*?padding: 0 0 var\(--space-3\);/);

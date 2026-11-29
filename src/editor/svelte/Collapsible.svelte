@@ -266,6 +266,10 @@
     position: sticky;
     top: -16px; // its title 4px under the scroll area's top edge, over its padding (as before)
     z-index: 1;
+  }
+
+  // (not a card's: its bar is its own, 48px, SectionCard.svelte)
+  :global(.ed-body) > .collapsible:not([data-card]) > .collapsible__bar {
     margin-bottom: -8px;
     padding: var(--space-3) var(--space-2) var(--space-2);
   }

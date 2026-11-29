@@ -227,6 +227,14 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A section card's header is as high as a widget's row, and a widget row has no empty gap.** The
+  title bar of a section card (Sections tab, and the template editor's card) is 48px with the
+  title centred, like a widget row; the widgets and everything below move down 16px per card. A
+  widget row without animated elements no longer reserves the chevron's 16px column: its title
+  starts 20px further left (52px to 32px from the row's edge), the same place as in the template
+  editor; rows with animated elements are as they were. In the template editor the card's title
+  is now 12px in like its rows (it was 8px).
+
 - **Fixed: a deselected section kept its pop-up, and a widget's line went to the middle of the whole
   card.** A click on the Sections list's empty space deselected the section but left its settings
   pop-up open; the pop-up now goes with its selection. The line from a widget card to its pop-up
