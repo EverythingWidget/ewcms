@@ -101,6 +101,10 @@
   --c-popover-shadow: var(--black-a60);
   // a dropdown's selected row: 12% accent on the surface (#3cf on #101010)
   --c-dropdown-on: #14272d;
+  // a ListItemRow (modal): hover is #ffffff0d over --c-card (#212121); selected is
+  // accent 20% over the same. Solid pre-mixes: no real opacity on the row.
+  --c-lirow-hover: #2c2c2c;
+  --c-lirow-sel: #24434d;
   --c-surface-2: var(--gray-14); // a nested panel
   --c-surface-3: var(--gray-1c);
   --c-card: var(--gray-21); // toasts, menus

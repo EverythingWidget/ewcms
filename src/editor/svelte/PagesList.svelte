@@ -11,7 +11,7 @@
                 when it has a normal sub page; off: quieter, its first sub page "As /"), then
                 its pages, its [param] page pinned last (a lock)
     Site parts  after the menu list: the Header and Footer, the area list's half-width cards
-                (AreaCard.svelte: an icon, the name, a short line; a click opens it)
+                (ListItemRow.svelte: an icon, the name, a short line; a click opens it)
     Not linked  every page not in the menu (All), or the ones under this folder (This folder;
                 no filter at the top: every page is under /), in the site's order
   The Templates area (area 'templates', TemplatesPanel.svelte) is the item templates (open,
@@ -36,7 +36,7 @@
   import Button from './Button.svelte';
   import BackHead from './BackHead.svelte';
   import AreaHead from './AreaHead.svelte';
-  import AreaCard from './AreaCard.svelte';
+  import ListItemRow from './ListItemRow.svelte';
   import Field from './Field.svelte';
   import { openAddPage } from './modals.svelte.js';
   import { ui, setMode } from './ui.svelte.js';
@@ -684,17 +684,17 @@
     </ul>
     {#if level && !L.sub.length}<Hint>No sub pages yet: + adds one.</Hint>{/if}
 
-    <!-- the site parts, after the pages: the area list's half-width cards (AreaCard.svelte) -->
+    <!-- the site parts, after the pages: the area list's half-width cards (ListItemRow.svelte) -->
     {#if !level}
       {@render head('Site parts')}
       <ul class="pl-parts">
         {#each SITE_PARTS as p (p.id)}
           {@const r = { ...p, part: true }}
           <li>
-            <AreaCard
+            <ListItemRow
               icon={p.icon}
               name={p.title}
-              sub={p.card}
+              meta={p.card}
               active={isActive(r)}
               selected={sel === r.id}
               data-part={p.id}

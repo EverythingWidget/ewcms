@@ -227,6 +227,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One click-to-open row: ListItemRow.** `ExplorerRow`, `AreaCard` and the Sources items'
+  hand-built `.srow` are the one `ListItemRow` now (`tone` `area` or `modal`). The grip, the
+  main click, edit and remove sit inside the same box as sibling buttons; the › is last, and
+  only when the row opens a panel or jumps to a place. Keyboard focus rings the whole box. A
+  grip's Alt+↑/↓ moves the row (Sources items gain it from the same component; rows without a
+  grip are not reorderable). Drag by the grip is as it was.
+
 - **One field system: motion fields use Field.** `MotionField` is a thin caller of `Field` (number,
   text, a segmented row, an ease, or a duration + ease pair). The `.f` chrome is gone. Every motion
   number is a Field number (with − / + and a unit); the range sliders on motion numbers, Scroll and

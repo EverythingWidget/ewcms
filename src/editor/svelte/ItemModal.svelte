@@ -10,9 +10,8 @@
 <script>
   import { closeOnBackdrop } from '../lib/modal.js';
   import { tick } from 'svelte';
-  import Button from './Button.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
-  import ExplorerRow from './ExplorerRow.svelte';
+  import ListItemRow from './ListItemRow.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
 
@@ -46,7 +45,7 @@
     const row = id && dialog.querySelector(`[data-pick="${CSS.escape(id)}"]`);
     (
       row ||
-      dialog.querySelector('.xrow.is-selected') ||
+      dialog.querySelector('.lirow.is-sel .lirow__main') ||
       dialog.querySelector('.item-search')
     )?.focus();
   }
@@ -72,12 +71,7 @@
 </script>
 
 {#snippet row(props, editLabel, onedit)}
-  <div class="item-row">
-    <ExplorerRow {...props} />
-    {#if onsource}
-      <Button size="small" icon="pen-to-square" iconOnly label={editLabel} onclick={onedit} />
-    {/if}
-  </div>
+  <ListItemRow tone="modal" {...props} {editLabel} onedit={onsource ? onedit : undefined} />
 {/snippet}
 
 <dialog
@@ -110,8 +104,9 @@
     <div class="item-list">
       {#if !source}
         {#if none !== null}
-          <ExplorerRow
-            icon="fa-ban"
+          <ListItemRow
+            tone="modal"
+            icon="ban"
             name={none}
             meta={items_ ? 'No item: the widget settings show their own text' : 'No source'}
             selected={!current}
@@ -121,11 +116,11 @@
         {#each sources as id (id)}
           {@render row(
             {
-              icon: 'fa-database',
+              icon: 'database',
               name: `${id}.json`,
               meta: `${itemsOf(id).length} items`,
               selected: current === id,
-              enter: items_,
+              go: items_,
               'data-pick': id,
               onclick: () => (items_ ? enter(id) : pick(id)),
             },
@@ -186,15 +181,5 @@
   .item-list {
     @include stack(var(--space-1));
     overflow: auto;
-  }
-
-  // a row and its edit button
-  .item-row {
-    @include row(var(--space-1));
-
-    > :global(.xrow) {
-      flex: 1;
-      min-width: 0;
-    }
   }
 </style>

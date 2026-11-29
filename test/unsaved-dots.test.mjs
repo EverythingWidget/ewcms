@@ -11,7 +11,7 @@ const scss = read('src/editor/styles/editor.scss');
 test('the dot is unsaved: yellow (the top bar\'s), the prop and class named unsaved', () => {
   assert.match(read('src/editor/styles/_mixins.scss'), /@mixin unsaved-dot \{[^}]*background: var\(--c-warning\);/);
   assert.match(svelte('App'), /\.ed-pending__dot \{\s*background: var\(--c-warning\)/);
-  for (const n of ['Field', 'Collapsible', 'LinkField', 'SourceField', 'ExplorerRow', 'SectionCard'])
+  for (const n of ['Field', 'Collapsible', 'LinkField', 'SourceField', 'ListItemRow', 'SectionCard'])
     assert.match(svelte(n), /^\s+unsaved = (false|undefined),$/m, n);
   const dir = new URL('../src/editor/svelte/', import.meta.url);
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.svelte'))) {

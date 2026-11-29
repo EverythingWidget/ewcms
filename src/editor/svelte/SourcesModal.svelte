@@ -22,7 +22,7 @@
   import { tick } from 'svelte';
   import Field from './Field.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
-  import ExplorerRow from './ExplorerRow.svelte';
+  import ListItemRow from './ListItemRow.svelte';
   import { ui } from './ui.svelte.js';
   import InfoHelp from './InfoHelp.svelte';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
@@ -102,10 +102,10 @@
     live.store.set(file, '/items', rest, { source: 'panel' });
   }
 
-  // ---- the order: a row's grip drags it (list-drag.svelte.js), Alt+↑/↓ on the grip moves it
+  // ---- the order: a row's grip drags it (list-drag.svelte.js); Alt+↑/↓ is ListItemRow's
   let itemsEl = $state();
   const ld = listDrag({
-    lists: () => [rowsOf(itemsEl, '[data-srow]')],
+    lists: () => [rowsOf(itemsEl, '.lirow')],
     shape: () => `${file}|${list?.length}`,
     ondrop: (d) => move(d.j, d.over.to),
     scroller: () => itemsEl,
@@ -123,17 +123,6 @@
     const sel = movedIndex(index, from, Math.max(0, Math.min(to, now.length - 1)));
     live.store.set(file, '/items', next, { source: 'panel' });
     ui.sources.index = sel;
-  }
-
-  async function nudge(e, i) {
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const to = i + (e.key === 'ArrowUp' ? -1 : 1);
-    if (to < 0 || to >= list.length) return;
-    move(i, to);
-    await tick();
-    itemsEl.querySelector(`:scope > [data-srow="${to}"] .srow__grip`)?.focus();
   }
 
   async function askDelete() {
@@ -161,7 +150,7 @@
     select(0);
     await tick();
     const back = from && dialog.querySelector(`[data-file="${CSS.escape(from)}"]`);
-    (back || dialog.querySelector('.xrow'))?.focus();
+    (back || dialog.querySelector('.lirow__main'))?.focus();
   }
 
   /**
@@ -179,7 +168,7 @@
     await tick();
     const at = fields.find((f) => f.key === ui.sources.property);
     const field = at && dialog.querySelector(`[data-edit="${CSS.escape(at.edit)}"]`);
-    if (!field) return void (file || dialog.querySelector('.xrow')?.focus());
+    if (!field) return void (file || dialog.querySelector('.lirow__main')?.focus());
     field.querySelector('.tf__input, button')?.focus({ preventScroll: true });
     field.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
@@ -226,8 +215,9 @@
         {#each files as f (f)}
           {@const items = live.current(f)?.items}
           <li>
-            <ExplorerRow
-              icon="fa-file-lines"
+            <ListItemRow
+              tone="modal"
+              icon="file-lines"
               name={baseName(f)}
               meta={Array.isArray(items) ? `${items.length} items` : 'not a list'}
               unsaved={fileChanged(f)}
@@ -256,35 +246,30 @@
           >
           <Button size="small" icon="plus" onclick={add}>Add</Button>
         </header>
-        <ul class="list sources-list__items" bind:this={itemsEl}>
+        <div class="list sources-list__items" role="list" bind:this={itemsEl}>
           {#each list as it, i (i)}
             {@const lifted = drag?.moving && drag.j === i}
-            <li
-              class={['srow', lifted && 'is-lifted', ld.dropAt(i)]}
-              style:translate={lifted ? `0 ${drag.dy}px` : null}
-              data-srow={i}
-            >
-              <button
-                type="button"
-                class="srow__grip"
-                aria-label="Move: {itemName(it, schema)} (drag, or Alt+↑/↓)"
-                title="Drag to reorder (or Alt+↑/↓)"
-                onpointerdown={(e) => ld.grab(e, { j: i })}
-                onkeydown={(e) => nudge(e, i)}
-                ><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
-              >
-              <ExplorerRow
-                lead={pad(i)}
-                name={itemName(it, schema)}
-                meta={itemMeta(it, schema)}
-                selected={i === index}
-                unsaved={isChanged(it)}
-                aria-current={i === index}
-                onclick={() => select(i)}
-              />
-            </li>
+            <ListItemRow
+              tone="modal"
+              role="listitem"
+              grip
+              lead={pad(i)}
+              name={itemName(it, schema)}
+              meta={itemMeta(it, schema)}
+              selected={i === index}
+              unsaved={isChanged(it)}
+              index={i}
+              length={list.length}
+              {lifted}
+              drop={ld.dropAt(i)}
+              dragY={lifted ? drag.dy : null}
+              ongrab={(e) => ld.grab(e, { j: i })}
+              onmove={move}
+              aria-current={i === index}
+              onclick={() => select(i)}
+            />
           {/each}
-        </ul>
+        </div>
         {#if list.length !== base.length}
           <Hint class="sources-list__note">
             Added and deleted items show in the preview after Save.
@@ -407,69 +392,6 @@
   .sources-list__items {
     gap: var(--space-1);
   }
-
-  // a row: [grip | the item]; lifted while dragged (no size change), a line where it lands
-  .srow {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    border-radius: var(--radius-lg);
-
-    > :global(.xrow) {
-      flex: 1;
-      min-width: 0;
-    }
-
-    &.is-lifted {
-      z-index: 2;
-      background: var(--c-card);
-      box-shadow:
-        0 0 0 1px var(--c-accent),
-        0 12px 28px -12px var(--c-scrim);
-    }
-
-    &.is-drop-before::before,
-    &.is-drop-after::after {
-      content: '';
-      position: absolute;
-      inset-inline: 0;
-      border-top: 2px solid var(--c-accent);
-    }
-
-    &.is-drop-before::before {
-      top: calc(var(--space-1) / -2);
-    }
-
-    &.is-drop-after::after {
-      bottom: calc(var(--space-1) / -2);
-    }
-  }
-
-  // the grip: ListField's, a quiet 24px column at the row's left
-  .srow__grip {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--c-text-faint);
-    cursor: grab;
-    touch-action: none;
-
-    &:hover,
-    &:focus-visible {
-      color: var(--c-text);
-      outline: none;
-    }
-
-    &:focus-visible {
-      box-shadow: inset 0 0 0 1px var(--c-accent);
-    }
-  }
-
   :global(.sources-list__note) {
     margin: var(--space-3) var(--space-2) 0;
   }

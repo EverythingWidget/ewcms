@@ -16,7 +16,7 @@
   import Field from './Field.svelte';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
-  import ExplorerRow from './ExplorerRow.svelte';
+  import ListItemRow from './ListItemRow.svelte';
   import Tabs from './Tabs.svelte';
   import { ui, selectText } from './ui.svelte.js';
   import { closeModal, modal, openModal } from './modals.svelte.js';
@@ -503,9 +503,10 @@
           {#each uses as u (`${u.file}#${u.ptr}`)}
             {@const w = where(u)}
             <li>
-              <ExplorerRow
-                icon="fa-file-lines"
-                enter
+              <ListItemRow
+                tone="modal"
+                icon="file-lines"
+                go
                 name={w.name}
                 meta={w.meta}
                 onclick={() => go(u)}

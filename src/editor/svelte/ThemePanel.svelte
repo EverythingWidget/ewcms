@@ -16,7 +16,7 @@
   import { tick, untrack } from 'svelte';
   import Field from './Field.svelte';
   import Button from './Button.svelte';
-  import AreaCard from './AreaCard.svelte';
+  import ListItemRow from './ListItemRow.svelte';
   import AreaHead from './AreaHead.svelte';
   import BackHead from './BackHead.svelte';
   import ColorPart from './ColorPart.svelte';
@@ -221,10 +221,10 @@
     <ul class="areas">
       {#each THEME_PARTS as s (s.id)}
         <li>
-          <AreaCard
+          <ListItemRow
             icon={s.icon}
             name={s.name}
-            sub={s.sub}
+            meta={s.sub}
             go
             data-theme-part={s.id}
             onclick={() => showPart(s.id)}

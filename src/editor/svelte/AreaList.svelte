@@ -4,11 +4,11 @@
   the record says (opens): its panel (actions.setPanel: its head's ← comes back here) or its
   window over the editor (the list stays). The areas that open a window are half-width cards
   under the list, two a row, without the ›. An area not built yet (status 'soon') is disabled and
-  says "Coming soon" where the › is (SoonTag.svelte). The card: AreaCard.svelte (the pages
-  list's site parts are the same card).
+  says "Coming soon" where the › is (SoonTag.svelte). The card: ListItemRow.svelte (the pages
+  list's site parts are the same row).
 -->
 <script>
-  import AreaCard from './AreaCard.svelte';
+  import ListItemRow from './ListItemRow.svelte';
   import { AREAS, opensIn } from '../areas.js';
   import { ui } from './ui.svelte.js';
   import { media, isR2 } from './media.svelte.js';
@@ -62,10 +62,10 @@
 
 {#snippet card(area)}
   {@const win = opensIn(area) === 'window'}
-  <AreaCard
+  <ListItemRow
     icon={area.icon}
     name={area.label}
-    sub={area.subtitle(counts)}
+    meta={area.subtitle(counts)}
     go={!win}
     soon={area.status === 'soon'}
     update={!!area.highlight?.(counts)}

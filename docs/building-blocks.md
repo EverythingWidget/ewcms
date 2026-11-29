@@ -34,7 +34,7 @@ the markup again.
 - **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic.
 - **A message after an action**: `toasts.svelte.js`. `toast('Can't move it there', { kind: 'error' })`; `undoToast(store, text)` for an undoable one.
 - **A list you add to, remove from and reorder**: `ListField.svelte` (values), `PhotoList.svelte` (photos), `listDrag` in `list-drag.svelte.js` (the drag). `<ListField label="Dropdown links" items={…} name={nameOf} onmove={…} onremove={…} onadd={…}>{#snippet item(it, i)}…{/snippet}</ListField>`. A new draggable row calls `listDrag({ lists, ondrop })`; it does not write a drag.
-- **A row of an explorer list / a card of the areas**: `ExplorerRow.svelte` / `AreaCard.svelte`. `ExplorerRow` in a window (Sources, Media), `AreaCard` in the panel's areas and site parts. Heads: `BackHead.svelte`, `AreaHead.svelte`.
+- **A click-to-open row**: `ListItemRow.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `modal` (a window: Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Heads stay `BackHead.svelte`, `AreaHead.svelte`.
 - **A link, a source or an item picked**: `LinkField.svelte`, `SourceField.svelte`. `<LinkField {live} edit="{HEADER}#/page" value={entry} onvalue={setLink} />`
 - **A colour from the palette or a theme**: `ColorSlot.svelte` (a palette card), `ColorPicker.svelte` (inside a Popover), `ColorThemePicker.svelte` (the theme's name, a Field select). One undo step for a picker session: `live.store.hold` / `release`.
 
@@ -48,8 +48,9 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
 - **Sliders and numbers.** `Field` `type="number"` is the number, including Shade, Scroll, and
   every motion number (no `type="range"`). The curtain timeline and the colour picker keep their
   own sliders. A new slider: wait for the shared one, or ask.
-- **List rows.** `SourcesModal`'s `.srow` re-does `ListField`'s grip row; `ExplorerRow` and
-  `AreaCard` are one card in two components. A new row: `ListField` or `ExplorerRow`.
+- ~~**List rows.**~~ A click-to-open row is `ListItemRow` (`tone` area or modal); `ExplorerRow`,
+  `AreaCard` and Sources' `.srow` are gone. A new value list is still `ListField`. ListField
+  can use the same chrome later (not this change).
 - **Colour wells.** `ColorSlot` (a 64px card) and `ColorPart`'s role swatches (compact) both open
   `ColorPicker`; one well with two sizes is coming. Keep compact compact.
 - **Tokens.** Durations and z-indexes are not tokens yet (match today's numbers); hex only in

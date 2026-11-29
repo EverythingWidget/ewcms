@@ -15,7 +15,7 @@
   import { closeOnBackdrop } from '../lib/modal.js';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
-  import ExplorerRow from './ExplorerRow.svelte';
+  import ListItemRow from './ListItemRow.svelte';
   import { plural } from '../lib/format.js';
   import { isParam, paramsOf } from '../../render/files.js';
   import { mainProblem } from '../../render/layout/source.js';
@@ -72,7 +72,7 @@
 
   async function focus() {
     await tick();
-    (dialog.querySelector('.xrow.is-selected') || dialog.querySelector('.preview-search'))?.focus();
+    (dialog.querySelector('.lirow.is-sel .lirow__main') || dialog.querySelector('.preview-search'))?.focus();
   }
   /** Shown: on its first step. */
   function onopen() {
@@ -136,14 +136,15 @@
       {/if}
       <div class="preview-list">
         {#each rows as r, i (r.path)}
-          <ExplorerRow
+          <ListItemRow
+            tone="modal"
             lead={String(i + 1).padStart(2, '0')}
             name={r.params[param]}
             meta={last
               ? `${r.name} · ${plural(r.count ?? 0, 'item')}${r.unbuilt ? ' · not built' : ''}`
               : plural(r.count ?? 0, 'item')}
             selected={isShown(r)}
-            enter={!last}
+            go={!last}
             onclick={() => pick(r)}
           />
         {:else}

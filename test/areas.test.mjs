@@ -148,9 +148,9 @@ test('AreaList: a card per area (20px icon in a 36px column), Coming soon disabl
     list,
     /\{#each rows as area \(area\.id\)\}<li>\{@render card\(area\)\}<\/li>\{\/each\}/,
   );
-  // the card (AreaCard.svelte, shared with the pages list's site parts)
+  // the card (ListItemRow.svelte, shared with the pages list's site parts)
   assert.match(list, /soon=\{area\.status === 'soon'\}/);
-  const card = src('svelte/AreaCard.svelte');
+  const card = src('svelte/ListItemRow.svelte');
   assert.match(card, /disabled=\{soon\}/);
   assert.match(card, /\{#if soon\}\s*<SoonTag \/>/);
   assert.match(card, /width: 36px;/);
@@ -190,8 +190,8 @@ test('the windows (a record that opens one): half-width cards under the list, tw
   assert.match(list, /const windows = AREAS\.filter\(\(a\) => opensIn\(a\) === 'window'\);/);
   assert.match(list, /<ul class="areas-win">\s*\{#each windows as area \(area\.id\)\}/);
   // the same card as a row (its icon column, label, subtitle), without the ›
-  assert.match(list, /<AreaCard[\s\S]*?go=\{!win\}/);
-  assert.match(src('svelte/AreaCard.svelte'), /\{:else if go\}\s*<span class="arow__go">/);
+  assert.match(list, /<ListItemRow[\s\S]*?go=\{!win\}/);
+  assert.match(src('svelte/ListItemRow.svelte'), /\{:else if go\}\s*<span class="lirow__go"/);
   // 2 a row, 8px apart, 12px under the list
   assert.match(
     list,
@@ -218,10 +218,10 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
   // the card: its record's highlight, the old pill's teal; same fill and size
   const list = src('svelte/AreaList.svelte');
   assert.match(list, /update=\{!!area\.highlight\?\.\(counts\)\}/);
-  assert.match(src('svelte/AreaCard.svelte'), /update && 'is-update'/);
+  assert.match(src('svelte/ListItemRow.svelte'), /update && 'is-update'/);
   assert.match(list, /update: \{ \.\.\.upd\.info, highlighted: highlighted\(\) \}/);
   assert.match(
-    src('svelte/AreaCard.svelte'),
+    src('svelte/ListItemRow.svelte'),
     /&\.is-update \{\s*box-shadow: inset 0 0 0 1px var\(--c-widget-line-hover\);\s*&:hover \{\s*box-shadow: inset 0 0 0 1px var\(--c-widget-accent\);/,
   );
   // highlighted: an offer not put off with Later, an update running or failed
@@ -267,7 +267,7 @@ test('Coming soon: one pattern, from the status; the words in one place', () => 
   assert.match(src('svelte/SoonTag.svelte'), /<span class="soon">\{COMING_SOON\}<\/span>/);
   // the rows' look: the soon-row mixin, in the list
   assert.match(src('styles/_mixins.scss'), /@mixin soon-row\(\$faint\)/);
-  assert.match(src('svelte/AreaCard.svelte'), /@include soon-row\('\.arow__lead, \.arow__name'\);/);
+  assert.match(src('svelte/ListItemRow.svelte'), /@include soon-row\('\.lirow__lead, \.lirow__name'\);/);
   // no copy of the words or of the style elsewhere in the editor's markup
   for (const f of readdirSync(new URL('../src/editor/svelte/', import.meta.url))) {
     if (!f.endsWith('.svelte')) continue;
@@ -360,25 +360,25 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
   assert.match(src('svelte/MotionSettings.svelte'), /key="animations:motion"/);
 });
 
-test("Pages: the site parts are the area list's half-width cards (AreaCard), not page rows", () => {
+test("Pages: the site parts are the area list's half-width cards (ListItemRow), not page rows", () => {
   const list = src('svelte/PagesList.svelte');
   const parts = list.slice(list.indexOf("head('Site parts')"), list.indexOf("head('Not linked'"));
   // only at the top, the same card as the areas' windows, two a row, 8px apart
   assert.match(list, /\{#if !level\}\s*\{@render head\('Site parts'\)\}/);
   assert.match(parts, /<ul class="pl-parts">/);
-  assert.match(parts, /<AreaCard\s/);
+  assert.match(parts, /<ListItemRow\s/);
   assert.doesNotMatch(parts, /@render row\(/);
   assert.match(
     list,
     /\.pl-parts \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: var\(--space-2\);/,
   );
-  assert.match(src('svelte/AreaList.svelte'), /<AreaCard\s/);
+  assert.match(src('svelte/AreaList.svelte'), /<ListItemRow\s/);
   // the behaviour of a page row: its click (opens it), double click, the ring and the fill
   assert.match(parts, /active=\{isActive\(r\)\}/);
   assert.match(parts, /selected=\{sel === r\.id\}/);
   assert.match(parts, /onclick=\{\(e\) => onclick\(e, r\)\}/);
   assert.match(parts, /ondblclick=\{\(\) => into\(r\)\}/);
-  const card = src('svelte/AreaCard.svelte');
+  const card = src('svelte/ListItemRow.svelte');
   assert.match(card, /active && 'is-active'/);
   assert.match(card, /selected && 'is-sel'/);
   // icons and short lines (the page head keeps the long ones)
