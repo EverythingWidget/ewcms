@@ -227,6 +227,14 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A popover's tip is never dropped.** The shared popover (the colour picker, the Ease grid, the
+  props table, Position, Aspect ratio) used to leave its tip off when it could not sit fully
+  above or below its trigger, and sat over the trigger instead. It now always sits fully on one
+  side: below when it fits, else above, else the side with more room, and its content scrolls
+  inside it (the tip stays on the outside) when that side has less room than it needs. On a
+  screen too small for it (under 160px of room on both sides) it runs past the panel's edge
+  rather than over the trigger. Nothing else moves; `tip={false}` is unchanged.
+
 - **Theme › Color's custom role colour uses the ColorPicker.** Clicking Custom opens the
   288px picker in the same popover (it used to be a 190px hex field with a native colour
   input), re-placed and centred on the swatch, flipping above if needed, with a back arrow

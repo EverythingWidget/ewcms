@@ -30,9 +30,10 @@ test('Popover: the tip is on by default; tip={false} opts out', () => {
     /const arr = Math\.min\(Math\.max\(a\.left \+ a\.width \/ 2 - left - 3, 6\), w - 12\);/,
   );
   assert.match(pop, /const EDGE = 8;/);
-  // neither side fits: no tip (it would miss the trigger)
-  assert.match(pop, /showTip = false;/);
-  assert.match(pop, /tip: showTip/);
+  // neither side fits: it still sits fully on one side, so the tip is never dropped
+  assert.doesNotMatch(pop, /showTip/);
+  assert.match(pop, /tip: !!tip,/);
+  assert.match(pop, /popoverSide\(\{ full, roomBelow, roomAbove \}\)/);
   // one shape with the body: its surface and ring, the seam covered
   assert.match(
     pop,

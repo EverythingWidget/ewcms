@@ -20,7 +20,8 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   // inside the editor panel (all sides, 8px in) when its trigger is in it, not only the window
   assert.match(pov, /anchor\.closest\('\.ed-panel'\)\?\.getBoundingClientRect\(\)/);
   assert.match(pov, /left = Math\.min\(left, box\.right - EDGE - w\);/);
-  assert.match(pov, /if \(top \+ h > box\.bottom - EDGE\)/);
+  assert.match(pov, /const roomBelow = box\.bottom - EDGE - below;/);
+  assert.match(pov, /const roomAbove = r\.top - gap - \(box\.top \+ EDGE\);/);
   assert.match(pov, /width = 190/);
   assert.match(pov, /width === 'anchor'/);
   assert.match(pov, /@include surface\(var\(--c-surface\), \$quiet: 38%\)/);
@@ -94,4 +95,53 @@ test('focus: one whitish 1px inset ring, no accent glow; the label whitish while
   const ed = read('src/editor/styles/editor.scss');
   assert.match(ed, /\.tf:focus-within > \.tf__label \{\s*color: var\(--text-strong\);/);
   assert.doesNotMatch(ed, /0 0 0 4px color-mix\(in srgb, var\(--c-accent\)/);
+});
+
+test('popover side: below if it fits, else above, else the side with more room, never over the trigger', async () => {
+  const { popoverSide, MIN_H } = await import('../src/editor/lib/popover-side.js');
+  // fits below: below, as tall as it is
+  assert.deepEqual(popoverSide({ full: 200, roomBelow: 300, roomAbove: 500 }), {
+    above: false,
+    h: 200,
+  });
+  // not below, fits above
+  assert.deepEqual(popoverSide({ full: 400, roomBelow: 300, roomAbove: 500 }), {
+    above: true,
+    h: 400,
+  });
+  // neither fits (the 288px picker at 400x844): the side with more room, as tall as that side has,
+  // the content scrolls inside it; the tip stays (it is fully on a side)
+  assert.deepEqual(popoverSide({ full: 600, roomBelow: 300, roomAbove: 420 }), {
+    above: true,
+    h: 420,
+  });
+  assert.deepEqual(popoverSide({ full: 600, roomBelow: 430, roomAbove: 420 }), {
+    above: false,
+    h: 430,
+  });
+  // a tie: below
+  assert.equal(popoverSide({ full: 600, roomBelow: 400, roomAbove: 400 }).above, false);
+  // a side with almost no room: at least MIN_H (it runs past the window's edge, not over the trigger)
+  assert.equal(MIN_H, 160);
+  assert.deepEqual(popoverSide({ full: 600, roomBelow: 40, roomAbove: 90 }), {
+    above: true,
+    h: MIN_H,
+  });
+  assert.deepEqual(popoverSide({ full: 100, roomBelow: -20, roomAbove: -50 }), {
+    above: false,
+    h: 100,
+  });
+});
+
+test('popover: the tip is never dropped; the content scrolls in its own body, the tip outside it', () => {
+  assert.doesNotMatch(pov, /showTip|no tip \(it would/);
+  assert.match(pov, /<div class="pov__body" bind:this=\{inner\}/);
+  assert.match(pov, /style:max-height=\{pos\.max \? `\$\{pos\.max\}px` : null\}/);
+  assert.match(pov, /\.pov__body \{[^}]*overflow-y: auto;/);
+  // not on .pov itself: overflow would clip the tip (outside its box)
+  assert.doesNotMatch(pov.match(/\n {2}\.pov \{[^}]*\}/)[0], /overflow/);
+  assert.match(
+    pov,
+    /top = above \? r\.top - gap - h : below|const top = above \? r\.top - gap - h : below;/,
+  );
 });

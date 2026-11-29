@@ -3,8 +3,11 @@
   page's top level (document.body), position fixed, so a popup's overflow never clips it.
   Centred on its trigger (anchor) 4px below it, kept 8px inside the editor panel (.ed-panel) when
   its trigger is in it, on every side, and inside the popup (the anchor's [role="dialog"]) left
-  and right (it may hang below the popup); always inside the window. Above the trigger when it
-  would leave the bottom; neither fits: as far up as it fits from below. Closes (onclose) on a click outside it and its
+  and right (it may hang below the popup); always inside the window left and right. Below the
+  trigger when it fits there, else above; neither fits: on the side with more room, fully on
+  that side (it never covers its trigger), its content scrolling inside it (up to what the side
+  has, at least 160px: on a screen too small for it, it then runs past the window's edge rather
+  than over the trigger). Closes (onclose) on a click outside it and its
   trigger, and on Esc; follows its trigger on scroll and resize.
   width: px (190 by default) or 'anchor' (a select's: its trigger's width, at least
   min: 190 by default, more when its content needs it).
@@ -14,10 +17,12 @@
   trigger's centre; the body then sits just under the trigger's icon (a single Font Awesome
   <i>, else the trigger itself: a swatch has none, a Position button's decorative dots are
   not its one icon), or just over it when it opens above. On by default; tip={false} opts
-  out (the old 4px gap, no tip). If it cannot sit fully below or above the trigger, the tip is
-  left off so it does not point at the wrong place.
+  out (the old 4px gap, no tip). The tip is never dropped: the popover always sits fully above or
+  below the trigger, so it always points at it.
 -->
 <script>
+  import { popoverSide } from '../lib/popover-side.js';
+
   let {
     open = false,
     anchor,
@@ -35,7 +40,8 @@
   const EDGE = 8;
   const TIP = 4; // the tip's height over the body's edge (a 6px square turned 45°: ~4.5px)
   let el = $state();
-  let pos = $state({ left: 0, top: 0, w: 0, arr: 0, above: false, tip: false });
+  let inner = $state();
+  let pos = $state({ left: 0, top: 0, w: 0, arr: 0, above: false, tip: false, max: null });
 
   // to the top level: no ancestor's overflow or transform reaches it
   function portal(node) {
@@ -44,7 +50,7 @@
   }
 
   function place() {
-    if (!anchor || !el) return;
+    if (!anchor || !el || !inner) return;
     const a = anchor.getBoundingClientRect();
     const w = width === 'anchor' ? Math.max(a.width, min) : width;
     // the bounds: the window, the panel (all sides), the popup it is in (left and right)
@@ -70,19 +76,17 @@
     const fa = icons.filter((n) => /(?:^|\s)fa-/.test(n.className));
     const r = tip && icons.length === 1 && fa.length === 1 ? fa[0].getBoundingClientRect() : a;
     const gap = tip ? 1 + TIP : GAP;
-    let top = r.bottom + gap;
-    let above = false;
-    let showTip = !!tip;
-    const h = el.offsetHeight;
-    if (top + h > box.bottom - EDGE) {
-      above = r.top - gap - h >= box.top + EDGE;
-      if (above) top = r.top - gap - h;
-      else {
-        // neither side fits: as far up as it sits from below; no tip (it would miss the trigger)
-        top = Math.max(box.top + EDGE, box.bottom - EDGE - h);
-        showTip = false;
-      }
-    }
+    // the side: below when it fits there, else above when it fits, else the one with more room;
+    // fully on that side whatever it then does to the window's edge (never over the trigger, so
+    // the tip always points at it). The body is the content's height, or less when its side has
+    // less room: the content then scrolls inside it (.pov__body; the tip sits outside that).
+    const chrome = el.offsetHeight - inner.offsetHeight; // its padding
+    const full = inner.scrollHeight + chrome;
+    const below = r.bottom + gap;
+    const roomBelow = box.bottom - EDGE - below;
+    const roomAbove = r.top - gap - (box.top + EDGE);
+    const { above, h } = popoverSide({ full, roomBelow, roomAbove });
+    const top = above ? r.top - gap - h : below;
     // the tip's left edge: centred on the trigger (the tip is 6px wide), kept off the corners
     const arr = Math.min(Math.max(a.left + a.width / 2 - left - 3, 6), w - 12);
     pos = {
@@ -91,7 +95,8 @@
       w,
       arr: Math.round(arr),
       above,
-      tip: showTip,
+      tip: !!tip,
+      max: h < full ? Math.floor(h - chrome) : null,
     };
   }
 
@@ -135,7 +140,9 @@
     style:width="{pos.w}px"
     style:--arr={pos.tip ? `${pos.arr}px` : null}
   >
-    {@render children?.()}
+    <div class="pov__body" bind:this={inner} style:max-height={pos.max ? `${pos.max}px` : null}>
+      {@render children?.()}
+    </div>
   </div>
 {/if}
 
@@ -150,7 +157,6 @@
     position: fixed;
     z-index: 2147483000;
     flex-direction: column;
-    gap: var(--space-2);
     box-sizing: border-box;
     padding: var(--space-2);
     border-radius: var(--radius-md);
@@ -159,6 +165,17 @@
       0 0 0 1px var(--c-popover-ring),
       0 12px 32px var(--c-popover-shadow);
     color: var(--c-text);
+  }
+
+  // its content: a column with gaps; scrolls inside the popover (not the popover itself: that
+  // would clip the tip) when its side of the trigger has less room than it needs
+  .pov__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   // the tip (tip): a 6px square turned 45° on the top edge (the bottom one when above), on the
