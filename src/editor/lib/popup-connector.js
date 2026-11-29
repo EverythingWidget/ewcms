@@ -5,8 +5,8 @@
  * the two ends share a y (the Bézier would collapse); any other vertical offset is a
  * curve with horizontal tangents.
  *
- * Attach: the middle of the source's left or right edge (a section's title bar, not the
- * whole card) to the middle of the pop-up header's left or right edge — never top or
+ * Attach: the middle of the source's left or right edge (a section's title bar or a
+ * widget row's head, never the whole card, which is taller when it is expanded) to the middle of the pop-up header's left or right edge — never top or
  * bottom. The row's ring is inset, so the line starts on the row's edge; the pop-up's
  * ring is outside, so the line ends RING px beyond the header's edge.
  */

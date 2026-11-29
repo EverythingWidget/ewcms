@@ -1,7 +1,7 @@
 // Mounts one real Svelte component (compiled, no hand-made copy of its logic) in linkedom, for the
 // behaviour tests of the editor's small controls (SegmentedControl, Switch).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { compile } from 'svelte/compiler';
@@ -78,7 +78,12 @@ export async function load(name) {
   );
   const { js } = compile(source, { filename: name, generate: 'client', runes: true });
   const file = join(dir, `${name}.mjs`);
-  await writeFile(file, js.code);
+  // a relative import (a lib/ module) is resolved against the component's own folder
+  const code = js.code.replace(
+    /(from\s+)'(\.\.?\/[^']+\.js)'/g,
+    (_, f, rel) => `${f}'${pathToFileURL(resolve('src/editor/svelte', rel)).href}'`,
+  );
+  await writeFile(file, code);
   const { mount, unmount, flushSync } = svelte;
   const { createRawSnippet } = svelte;
   return {

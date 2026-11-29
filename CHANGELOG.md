@@ -227,6 +227,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Fixed: a deselected section kept its pop-up, and a widget's line went to the middle of the whole
+  card.** A click on the Sections list's empty space deselected the section but left its settings
+  pop-up open; the pop-up now goes with its selection. The line from a widget card to its pop-up
+  ends at the middle of the card's head row (the 48px row), not of the whole card with its
+  Animation body, and follows it as the panel scrolls or the card opens and closes.
+
 - **One hint, with warn and error looks.** Every line of explanation, empty state and warning in the
   editor (about 75 places) is the one `Hint` now; the `.hint` / `.hint.small` class and its
   per-panel copies are gone. A plain hint is muted text, 11px on 16px lines, so the ones that were

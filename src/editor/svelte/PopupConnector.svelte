@@ -34,13 +34,14 @@
     return document.querySelector(`.brow[data-widget-row="${CSS.escape(id)}"]`);
   }
 
+  // the line attaches to the card's head, never the whole card: a section's title bar, a widget
+  // row's 48px head (its body, when expanded, is under it)
+  function headEl(el) {
+    return el?.querySelector(kind === 'section' ? '.collapsible__bar' : '.brow__head') || el;
+  }
+
   function sourceBox(el) {
-    if (!el) return null;
-    if (kind === 'section') {
-      const bar = el.querySelector('.collapsible__bar');
-      return (bar || el).getBoundingClientRect();
-    }
-    return el.getBoundingClientRect();
+    return el ? headEl(el).getBoundingClientRect() : null;
   }
 
   function draw() {
@@ -98,10 +99,7 @@
       const pop = document.querySelector('.wpop');
       const panel = document.querySelector('.ed-panel');
       if (el) ro.observe(el);
-      if (kind === 'section') {
-        const bar = el?.querySelector('.collapsible__bar');
-        if (bar) ro.observe(bar);
-      }
+      if (el) ro.observe(headEl(el));
       if (pop) ro.observe(pop);
       if (panel) ro.observe(panel);
     };
