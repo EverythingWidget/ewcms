@@ -19,6 +19,7 @@
   import { languageOptions, langHint } from '../lib/languages.js';
   import { TARGETS } from '../../widgets/form/index.js';
   import { SITE } from '../../render/files.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); actions: setPanel (main.js)
   let { live, actions } = $props();
@@ -44,10 +45,10 @@
   <AreaHead id="site-settings" {actions} />
 
   <Collapsible key="site-settings:site" title="Name & Details">
-    <p class="hint">
+    <Hint>
       Used on every page: the clock and search engines' details about you. The preview shows them
       after Save.
-    </p>
+    </Hint>
     {#each SITE_SETTINGS as [key, label, type] (key)}
       <Field
         edit="{SITE}#/{key}"
@@ -67,15 +68,15 @@
         onchange={(value) => set('lang', value)}
       />
       <!-- its lines kept free: the hint moves nothing -->
-      <p class="hint small lang-note">{langHint(live.get(SITE, '/lang') || 'en')}</p>
+      <Hint class="lang-note">{langHint(live.get(SITE, '/lang') || 'en')}</Hint>
     </Field>
   </Collapsible>
 
   <Collapsible key="site-settings:seo" title="SEO">
-    <p class="hint">
+    <Hint>
       What search engines and share cards show. Pages can set their own in their SEO tab; these are
       the defaults.
-    </p>
+    </Hint>
     {#each SEO_SETTINGS as [key, label, type] (key)}
       <Field
         edit="{SITE}#/{key}"
@@ -102,11 +103,11 @@
   </Collapsible>
 
   <Collapsible key="site-settings:forms" title="Forms">
-    <p class="hint">
+    <Hint>
       Where contact forms send (a form can pick its own in Content). The Cloudflare function emails
       through Resend with the keys set in the Cloudflare Pages project, never here (see the README,
       "Contact form"). In npm run dev it only logs the message.
-    </p>
+    </Hint>
     <Field
       label="Forms send to"
       type="select"
@@ -130,20 +131,20 @@
       unsaved={live.changed(SITE, '/forms/turnstileSiteKey')}
       onvalue={(value) => set('forms/turnstileSiteKey', value.trim() || undefined)}
     />
-    <p class="hint small">
+    <Hint>
       Email link: the visitor's mail app, to the site email ({live.get(SITE, '/email') ||
         'not set'}).
-    </p>
+    </Hint>
   </Collapsible>
 
   <RedirectSettings {live} />
 
   <Collapsible key="site-settings:media" title="Photos">
-    <p class="hint">
+    <Hint>
       Photos you upload in the editor go to Cloudflare R2 (keys in .env.local, see the README). The
       content stores their key (photos/…); the site shows them from this address. Photos in media/
       keep working.
-    </p>
+    </Hint>
     <Field
       edit="{SITE}#/mediaUrl"
       label="Photo address (R2 public URL)"
@@ -156,7 +157,7 @@
 </section>
 
 <style lang="scss">
-  .lang-note {
+  :global(.lang-note) {
     min-height: 48px;
     margin: var(--space-1) 0 0;
   }

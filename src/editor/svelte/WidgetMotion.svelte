@@ -34,6 +34,7 @@
     widgetModel,
   } from './motion.js';
   import { compile } from '../lib/pointer.js';
+  import Hint from './Hint.svelte';
 
   let { live, bridge, gsap, cfg, file, at, j, el = null, onlibrary } = $props();
 
@@ -213,10 +214,10 @@
   </Popover>
 
   {#if motion?.animation && !known}
-    <p class="hint small">
+    <Hint>
       There is no animation “{motion.animation}” in the library: pick another one, or Save will
       refuse it.
-    </p>
+    </Hint>
   {:else if known && defs.length}
     <button
       type="button"

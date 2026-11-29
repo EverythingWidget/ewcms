@@ -52,7 +52,7 @@ async function load(name) {
 function render(name, mod, into, props = {}) {
   if (mod?.default) mount(mod.default, { target: into, props });
   else if (mod?.html) into.innerHTML = mod.html;
-  else into.innerHTML = `<p class="hint">No mock "${name}".</p>`;
+  else into.innerHTML = `<p>No mock "${name}".</p>`;
 }
 
 /** The viewer's bar over a mock page: back to the list, the mock's name (not in screenshots). */

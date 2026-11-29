@@ -17,6 +17,7 @@
   import { GENERIC_TYPES, animModel, keepFor, layerPtr } from './motion.js';
   import { ANIMATIONS } from '../../render/files.js';
   import SegmentedControl from './SegmentedControl.svelte';
+  import Hint from './Hint.svelte';
 
   // cfg: animations.json as edited; items: the page's animated elements; gsap: the preview's;
   // onlibrary(name): open the Animations library (Animations > Motion) at that animation;
@@ -122,7 +123,7 @@
       {#if o.value === 'target'}<span class="scope__id">“{sel.id}”</span>{/if}
     {/snippet}
   </SegmentedControl>
-  <p class="hint">Edits apply to: {scopes.find((s) => s[0] === scope)[2]}.</p>
+  <Hint flush>Edits apply to: {scopes.find((s) => s[0] === scope)[2]}.</Hint>
 </div>
 
 <div class="f">
@@ -221,11 +222,6 @@
 
     :global(.seg) {
       margin-bottom: var(--space-2);
-    }
-
-    .hint {
-      font-size: var(--fs-sm);
-      margin: 0;
     }
   }
 </style>

@@ -9,7 +9,7 @@ test("a Text's Content tab says its words are typed in the preview (F06, F15)", 
   // the Text type's hint (its declaration), shown first in the Content tab
   assert.match(
     src('WidgetInspector.svelte'),
-    /\{#if type\.hint\}\s*<p class="hint" data-text-hint>\{type\.hint\}<\/p>/,
+    /\{#if type\.hint\}\s*<Hint data-text-hint>\{type\.hint\}<\/Hint>/,
   );
   const textType = readFileSync(new URL('../src/widgets/text/index.js', import.meta.url), 'utf8');
   assert.match(

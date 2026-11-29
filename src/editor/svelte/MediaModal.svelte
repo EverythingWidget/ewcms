@@ -38,6 +38,7 @@
   import { toast } from './toasts.svelte.js';
   import { SITE, pageIdOf, sourceIdOf } from '../../render/files.js';
   import { pathOfId } from '../../render/routes.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview; actions: setPanel, pickTarget
   let { live, bridge, actions } = $props();
@@ -441,7 +442,7 @@
       {/each}
     </ul>
     {#if !keys.length && !pending.length && !setUpR2}
-      <p class="hint small">No photos here yet: upload some, or drop them on this window.</p>
+      <Hint>No photos here yet: upload some, or drop them on this window.</Hint>
     {/if}
   </nav>
 
@@ -463,7 +464,7 @@
         {/if}
       </header>
       <img class="media-preview" src={photoUrl(key)} alt="" {@attach fallback(key)} />
-      <p class="hint small">{photoLine(key)} · {key}</p>
+      <Hint flush>{photoLine(key)} · {key}</Hint>
 
       <Field label="Alt text (what the photo shows, for screen readers)" wrap>
         {#snippet actions()}{#if !media.photos[key]?.alt}<b class="media-alt-missing"
@@ -532,9 +533,9 @@
         {/if}
       {/if}
     {:else if key}
-      <p class="hint">{key} is not in media/ or R2 any more.</p>
+      <Hint flush>{key} is not in media/ or R2 any more.</Hint>
     {:else}
-      <p class="hint">
+      <Hint flush>
         {multi
           ? 'Pick the photos to add, in order: each one you click gets its number. Click it again to leave it out.'
           : pick
@@ -542,14 +543,14 @@
             : media.r2
               ? 'Every photo the site can use: uploaded to R2, or in media/. Pick one to see where it is used and to edit its alt text. Drop photos on this window to upload them.'
               : HINTS[ui.media.filter] || HINTS.all}
-      </p>
+      </Hint>
     {/if}
   </section>
 
   {#if multi}
     <!-- a fixed height: the count left, the buttons right -->
     <footer class="media-foot">
-      <span class="hint small">{n ? `${n} picked` : 'None picked'}</span>
+      <Hint flush class="media-foot__count">{n ? `${n} picked` : 'None picked'}</Hint>
       <Button size="small" onclick={close}>Cancel</Button>
       <Button variant="primary" size="small" icon="plus" disabled={!n} onclick={addPicked}>
         {n ? `Add ${plural(n, 'photo')}` : 'Add photos'}
@@ -737,10 +738,10 @@
     height: 56px;
     padding: 0 var(--space-4);
     border-top: 1px solid var(--c-line);
+  }
 
-    .hint {
-      margin: 0 auto 0 0;
-    }
+  :global(.media-foot__count) {
+    margin-right: auto;
   }
 
   // an upload: the file itself, dimmed, with how far it is
@@ -774,11 +775,6 @@
 
     > :global(*) {
       min-width: 0;
-    }
-
-    .hint {
-      margin: 0;
-      overflow-wrap: anywhere;
     }
   }
 

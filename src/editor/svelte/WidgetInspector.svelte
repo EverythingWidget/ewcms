@@ -29,6 +29,7 @@
   import WidgetLayout from './WidgetLayout.svelte';
   import { WIDGET_TABS, WIDGET_TAB_KEY, widgetTabOf } from '../widget-layout.js';
   import TemplateWidgetFields from './TemplateWidgetFields.svelte';
+  import Hint from './Hint.svelte';
 
   // bare: in the pop-up (WidgetPopup.svelte, its header has the type and name): no Back row,
   // no card, no title line
@@ -150,7 +151,7 @@
         <!-- what its type says first (a Text: its words aren't a field here, they're typed in
           the preview; always shown: no shift) -->
         {#if type.hint}
-          <p class="hint" data-text-hint>{type.hint}</p>
+          <Hint data-text-hint>{type.hint}</Hint>
         {/if}
         <!-- its source first (a widget whose type shows items), then its settings and fields -->
         {#snippet lead()}

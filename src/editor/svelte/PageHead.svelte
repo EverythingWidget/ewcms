@@ -31,6 +31,7 @@
   import { isParam, pageFile, paramsOf, templateFile } from '../../render/files.js';
   import { mainProblem } from '../../render/layout/source.js';
   import { backLabelOf, listUses, originCrumbs, usesLabel } from '../lib/template-origin.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store; actions: pickTarget, setPanel, setPageTab, returnToOrigin (main.js)
   let { live, actions } = $props();
@@ -148,16 +149,13 @@
   {/if}
   <!-- only in that state: the head grows by this line then (nothing is reserved for it) -->
   {#if problem}
-    <p class="ph__warn" role="status">
+    <Hint flush tone="warn" class="ph__problem">
       <button
         type="button"
         title={problem.kind === 'none' ? 'Show the sections' : 'Open the main widget'}
-        onclick={toMain}
-        ><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span
-          >{problem.message}</span
-        ></button
+        onclick={toMain}>{problem.message}</button
       >
-    </p>
+    </Hint>
   {/if}
 </div>
 
@@ -288,40 +286,8 @@
     }
   }
 
-  // the main widget's error: one 20px line in the warning colour; a click opens the widget
-  .ph__warn {
+  // the main widget's error (a Hint, warn): 4px under the head's lines
+  :global(.ph__problem) {
     margin: var(--space-1) 0 0;
-
-    button {
-      @include row(var(--space-2));
-      max-width: 100%;
-      padding: 0;
-      border: 0;
-      border-radius: var(--radius-sm);
-      background: none;
-      color: var(--c-notice);
-      font: inherit;
-      font-size: var(--fs-sm);
-      line-height: 20px;
-      text-align: left;
-      cursor: pointer;
-
-      &:hover span {
-        text-decoration: underline;
-      }
-
-      &:focus-visible {
-        @include focus-ring;
-      }
-    }
-
-    i {
-      flex: none;
-      font-size: var(--fs-2xs);
-    }
-
-    span {
-      @include ellipsis;
-    }
   }
 </style>

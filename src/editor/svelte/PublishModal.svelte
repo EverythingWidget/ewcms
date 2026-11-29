@@ -19,6 +19,7 @@
   import { dataLayer } from '../data/index.js';
   import { plural } from '../lib/format.js';
   import { defaultMessage, groupOfName } from '../lib/publish-list.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); actions: save({ quiet }), refreshStatus()
   let { live, actions } = $props();
@@ -140,20 +141,20 @@
 >
   <h3 class="modal__title">Publish to GitHub</h3>
   {#if pub}
-    <p class="hint">
+    <Hint>
       Commits the saved changes in the site folder in <b>one commit</b>, brings in new commits from
       GitHub, and runs <code>git push origin {branch}</code>. Files in
       <code>.gitignore</code> are left out.
-    </p>
+    </Hint>
     {#if blocked.length && !published}
-      <div class="pub-hint pub-blocked">
+      <Hint tone="error" class="pub-files">
         <p>
           Not published: {blocked.length === 1 ? 'this file' : 'these files'} must not go to GitHub.
         </p>
         <ul class="list">
           {#each blocked as b (b.path)}<li><code>{b.path}</code> {b.reason}</li>{/each}
         </ul>
-      </div>
+      </Hint>
     {/if}
 
     {#if !published}
@@ -165,10 +166,10 @@
       {/if}
       {#if toCommit}<PubFiles files={listed} />{/if}
       {#if pub.ahead}
-        <p class="hint">
+        <Hint>
           Also pushes {plural(pub.ahead, 'earlier commit')} not on {pub.upstream ||
             `origin/${branch}`} yet:
-        </p>
+        </Hint>
         <ul class="list commits">
           {#each pub.unpushed || [] as c (c.hash)}<li><code>{c.hash}</code> {c.subject}</li>{/each}
         </ul>
@@ -194,34 +195,34 @@
         </a>
         to origin/{res.branch}
       </p>
-      <p class="hint">
+      <Hint>
         <a href={res.url} target="_blank" rel="noopener" class="pub-url">{res.url}</a>
-      </p>
-      <p class="hint">
+      </Hint>
+      <Hint>
         {res.files?.length
           ? `Committed: ${res.files.join(', ')}`
           : 'Pushed the earlier commits; there were no new changes.'}
         {#if res.pulled}Brought in the new commits from GitHub first.{/if}
-      </p>
+      </Hint>
     {:else if result?.error}
       {@const err = result.error}
-      <p class="error">
+      <Hint flush tone="error" class="pub-note">
         {err.kept ? `Commit ${err.short} is on your machine but not pushed.` : err.message}
-      </p>
+      </Hint>
       {#if err.kept}
-        <p class="hint">
+        <Hint>
           {sentence(err.error)}
           {err.conflicts?.length
             ? ''
             : 'The commit stays on your machine; Publish again to retry the push.'}
-        </p>
+        </Hint>
       {/if}
       {#if err.conflicts?.length}
         <ul class="list commits">
           {#each err.conflicts as c (c)}<li><code>{c}</code></li>{/each}
         </ul>
       {/if}
-      {#if err.hint}<p class="pub-hint">{err.hint}</p>{/if}
+      {#if err.hint}<Hint flush tone="error" class="pub-note">{err.hint}</Hint>{/if}
       {#if err.output}<pre class="pub-out">{err.output}</pre>{/if}
     {/if}
   {/if}
@@ -244,11 +245,6 @@
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  .error {
-    color: var(--c-error);
-    margin: var(--space-2) 0 0;
-  }
 
   .pub-save {
     @include row(var(--space-3));
@@ -293,20 +289,16 @@
     word-break: break-all;
   }
 
-  .pub-hint {
-    margin: var(--space-2) 0;
-    padding: var(--space-3);
-    border-radius: var(--radius-lg);
-    background: var(--red-300-a08);
-    box-shadow: inset 0 0 0 1px var(--red-300-a25);
+  // the notes of a failed publish: 8px under what is above them
+  :global(.pub-note) {
+    margin-top: var(--space-2);
   }
 
-  .pub-blocked {
+  :global(.pub-files) {
     margin: 0 0 var(--space-4);
 
     p {
       margin: 0 0 var(--space-2);
-      color: var(--c-error);
     }
 
     code {

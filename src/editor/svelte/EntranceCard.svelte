@@ -11,6 +11,7 @@
   import { ui } from './ui.svelte.js';
   import { splitEdit } from '../../render/helpers.js';
   import { curtainMode } from '../../client/anim/curtain.js';
+  import Hint from './Hint.svelte';
 
   let { live, onsettings } = $props();
 
@@ -26,6 +27,6 @@
   title="Page entrance"
   name={curtain === 'off' ? 'Off (page fade)' : 'Site default'}
 >
-  <p class="hint">How visitors arrive at this page.</p>
+  <Hint>How visitors arrive at this page.</Hint>
   <EntrancePageCurtain {live} {onsettings} />
 </Collapsible>

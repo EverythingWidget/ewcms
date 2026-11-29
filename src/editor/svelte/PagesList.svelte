@@ -67,6 +67,7 @@
   import { usesOf } from '../../widgets/list/template-uses.js';
   import { SITE_PARTS } from '../lib/site-parts.js';
   import Switch from './Switch.svelte';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); actions: pickTarget, pagesOp, setPanel (main.js);
   // area: 'pages' (the pages, Header and Footer) or 'templates' (the item templates).
@@ -547,7 +548,7 @@
             value={redirectTo}
             onvalue={(v) => (redirectTo = v)}
           />
-          <p class="hint small">
+          <Hint flush>
             {redirectTo === GONE
               ? r.template
                 ? 'No redirect: its addresses show the 404 page; links to them stay.'
@@ -555,7 +556,7 @@
               : r.nested
                 ? `Each ${r.title} page goes to its own ${r.nested} page; links follow.`
                 : `A redirect (Site settings › Redirects) sends ${shownPath(r.id)} there; links to it are updated.`}
-          </p>
+          </Hint>
           <span class="ask-btns">
             <Button
               size="small"
@@ -667,7 +668,7 @@
       {#each templates as p (p.id)}{@render row(p)}{/each}
     </ul>
     {#if !templates.length}
-      <p class="hint small">No templates yet: a List’s Duplicate makes one.</p>
+      <Hint>No templates yet: a List’s Duplicate makes one.</Hint>
     {/if}
   {:else}
     <ul class="pl-rows" bind:this={subList}>
@@ -681,7 +682,7 @@
         {/if}
       {/each}
     </ul>
-    {#if level && !L.sub.length}<p class="hint small">No sub pages yet: + adds one.</p>{/if}
+    {#if level && !L.sub.length}<Hint>No sub pages yet: + adds one.</Hint>{/if}
 
     <!-- the site parts, after the pages: the area list's half-width cards (AreaCard.svelte) -->
     {#if !level}
@@ -716,9 +717,9 @@
         {#each slotsAt(1, null) as p, i (i)}{@render slot(p)}{/each}
       </ul>
       {#if !L.notLinked.length && !slotsAt(1, null).length}
-        <p class="hint small">
+        <Hint>
           {filter === 'here' && level ? `None under ${L.path}` : 'Every page is in the menu'}
-        </p>
+        </Hint>
       {/if}
     </div>
   {/if}
@@ -1094,10 +1095,6 @@
     box-shadow:
       inset 0 0 0 1px var(--c-danger),
       0 16px 40px -12px var(--c-scrim);
-
-    .hint {
-      margin: 0;
-    }
 
     .ask-btns {
       justify-self: start;

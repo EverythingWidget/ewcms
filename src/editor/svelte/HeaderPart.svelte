@@ -23,6 +23,7 @@
   import { MAX_HEADER_ROWS, headerRows } from '../../render/header-rows.js';
   import { containedOf, gridRowPx } from '../../render/layout/contain.js';
   import Switch from './Switch.svelte';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); tab: 'menu' | 'elements' | 'style' (ContentPanel)
   let { live, tab = 'menu' } = $props();
@@ -225,7 +226,7 @@
   same number of rows as desktop.{/snippet}
 
 {#if tab === 'menu'}
-  <p class="hint">The nav at the top and the phone menu. An item can open a dropdown.</p>
+  <Hint>The nav at the top and the phone menu. An item can open a dropdown.</Hint>
   <div class="fields">
     <ListField
       items={listOf()}
@@ -240,7 +241,7 @@
     </ListField>
   </div>
 {:else if tab === 'style'}
-  <p class="hint">The header on every page. Its height is rows of the grid.</p>
+  <Hint>The header on every page. Its height is rows of the grid.</Hint>
   <div class="fields">
     <Field
       edit="{HEADER}#/{rowsKey}"
@@ -281,7 +282,7 @@
     </li>
   </ul>
 {:else}
-  <p class="hint">The site name, logo and a button in the menu.</p>
+  <Hint>The site name, logo and a button in the menu.</Hint>
   <Collapsible key="header:title" title="Title">
     <div class="fields">
       <Field

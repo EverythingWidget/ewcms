@@ -21,6 +21,7 @@
   import { mainProblem } from '../../render/layout/source.js';
   import { ui } from './ui.svelte.js';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import Hint from './Hint.svelte';
 
   let { live } = $props();
 
@@ -128,10 +129,10 @@
         bind:value={query}
       />
       {#if step}
-        <p class="hint small preview-hint">
+        <Hint flush class="preview-hint">
           <i class="fa-solid fa-filter" aria-hidden="true"></i>
           Only under [{params[step - 1]}] {picks[step - 1]} · {found} of {total}
-        </p>
+        </Hint>
       {/if}
       <div class="preview-list">
         {#each rows as r, i (r.path)}
@@ -184,9 +185,8 @@
   }
 
   // filtered by the step before: the param colour
-  .preview-hint {
+  :global(.preview-hint) {
     @include row(var(--space-1));
-    margin: 0;
     color: var(--c-widget-accent);
 
     i {

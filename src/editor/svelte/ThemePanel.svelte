@@ -46,6 +46,7 @@
     clampSpaceRows,
     spaceRows,
   } from '../../render/layout/space.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js);
   // actions: showSpecimen, setPanel (main.js)
@@ -247,11 +248,11 @@
       <ColorPart {live} {bridge} />
     {:else if part === 'typography'}
       <div class="part">
-        <p class="hint">
+        <Hint flush>
           The usual size of each text style, in pixels: it grows with the window between Min and Max.
           When they are the same, the size is fixed. Empty: the theme's (shown greyed). Font: empty
           uses the Display or Body font (the theme's, shown greyed).
-        </p>
+        </Hint>
         <div class="preview">
           <Button
             size="small"
@@ -335,11 +336,11 @@
       </div>
     {:else if part === 'layout'}
       <div class="part">
-        <p class="hint">
+        <Hint flush>
           How wide a contained section is: columns of the {COLS}-column grid ({CONTAINED_MIN}–{COLS};
           {CONTAINED} by default), centred and never nearer the edges than the side margins. Its widgets keep
           their columns: they scale with it. Phones: the full width inside the margins.
-        </p>
+        </Hint>
         <div class="fields">
           <Field
             edit="{THEME}#/layout/containedCols"
@@ -424,10 +425,6 @@
     @include stack(var(--space-3));
   }
 
-  // the section's gap is the space under the hint (its usual 12px margin would double it)
-  .part > .hint {
-    margin-bottom: 0;
-  }
 
   .preview :global(.btn) {
     width: 100%;

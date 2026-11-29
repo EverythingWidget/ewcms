@@ -39,6 +39,7 @@
     addAt,
     templateProperties,
   } from '../lib/item-template.js';
+  import Hint from './Hint.svelte';
 
   // live: the reactive store (live.svelte.js)
   let { live, bridge = null } = $props();
@@ -153,12 +154,12 @@
 {/if}
 <section class="ed-body tp" data-template-panel={id}>
   {#if !tpl}
-    <p class="hint">No template {id} (content/templates/{id}.json)</p>
+    <Hint>No template {id} (content/templates/{id}.json)</Hint>
   {:else if tab === 'widgets'}
     {#if outer}
-      <p class="hint small">
+      <Hint>
         This template is shown inside another List: a list here would be a third level
-      </p>
+      </Hint>
     {/if}
     <SectionCard
       {live}
@@ -193,11 +194,11 @@
       unsaved={live.changed(file, '/clickable')}
       onvalue={(v) => set('/clickable', v)}
     />
-    <p class="hint small tp__sample">
+    <Hint>
       {from
         ? `Preview: the first item of ${schema?.label || from}`
         : 'Preview: a sample item (no source)'}
-    </p>
+    </Hint>
   {/if}
 </section>
 

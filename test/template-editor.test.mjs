@@ -319,7 +319,7 @@ test('text under 11 px: a warning line under the widget in the template editor (
   assert.deepEqual(textSizes(null), {});
   const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
   assert.ok(fields.includes('data-text-size') && fields.includes('twf__size--warn'));
-  assert.match(fields, /\.twf__size \{[^}]*height: 16px/); // one line always: no shift
+  assert.match(fields, /:global\(\.twf__size\) \{[^}]*height: 16px/); // one line always: no shift
 });
 
 test('the template panel hides what a template section does not have', () => {

@@ -77,6 +77,7 @@
   import { addWidget } from '../layout-ops.js';
   import { shownRows as shownRowsIn } from '../shown-rows.js';
   import { swapView } from '../lib/slide.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js);
   // actions: main.js
@@ -331,7 +332,7 @@
       onclick={shownTab === 'sections' ? deselect : undefined}
     >
       {#if waiting}
-        <p class="hint">Waiting for the preview…</p>
+        <Hint>Waiting for the preview…</Hint>
       {:else if file && shownTab === 'sections'}
         <div class="list">
           <SectionsList
@@ -355,7 +356,7 @@
         {:else if ui.target.id === 'header'}
           <HeaderPart {live} tab={headerTab} />
         {:else}
-          <p class="hint">No editable content here.</p>
+          <Hint>No editable content here.</Hint>
         {/if}
       {/if}
     </section>

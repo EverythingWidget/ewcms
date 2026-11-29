@@ -16,6 +16,7 @@
   import { photoSrcset, photoUrl, media } from './media.svelte.js';
   import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../render/seo.js';
   import { SITE, contentFromFiles, isTemplate, pageIdOf } from '../../render/files.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); file: the page file of the preview
   // actions: pagesOp (main.js: the Address renames the page on disk)
@@ -50,11 +51,11 @@
 </script>
 
 <div class="seo fields">
-  <p class="hint">
+  <Hint>
     {template
       ? 'Defaults for every item page. Each item page is titled with its name and uses its own summary and cover first.'
       : 'Search engines and share cards. Empty fields use the site defaults (Site settings > SEO).'}
-  </p>
+  </Hint>
   {#snippet tip()}<b>Title</b>: the browser tab and search result. The site name is added
     automatically ({added ? `“${added}”` : 'Site settings › Name'}), so leave it out; typed anyway,
     it is not added twice.{/snippet}
@@ -101,7 +102,7 @@
     unsaved={changed('noindex')}
     onvalue={(v) => set('noindex', v)}
   />
-  <p class="hint small">Noindex: search engines skip it and it leaves sitemap.xml.</p>
+  <Hint>Noindex: search engines skip it and it leaves sitemap.xml.</Hint>
   {#if !template}
     <Field
       edit="{file}#/meta/canonical"
@@ -120,7 +121,7 @@
       <span class="seo__title">{seo.title}</span>
       <span class="seo__desc">{seo.description || 'No description'}</span>
     </div>
-    <p class="hint small">
+    <Hint>
       Title <span class={[seo.title.length > TITLE_MAX && 'seo__over']}
         >{seo.title.length} / {TITLE_MAX}</span
       >
@@ -129,7 +130,7 @@
         >{seo.description.length} / {DESCRIPTION_MAX}</span
       >
       {#if seo.noindex}· <span class="seo__over">noindex: not in search</span>{/if}
-    </p>
+    </Hint>
     <h4 class="seo__head" id="{uid}-card">Share card</h4>
     <div class="seo__card" aria-labelledby="{uid}-card">
       {#if seo.src}

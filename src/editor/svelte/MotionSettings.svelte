@@ -16,6 +16,7 @@
   import { targetFile } from '../layout-sync.js';
   import { ANIMATIONS } from '../../render/files.js';
   import { DEFAULT_TIMING } from '../../render/layout/motion.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js); gsap: the preview's
   let { live, bridge, gsap } = $props();
@@ -61,7 +62,7 @@
 
 <!-- closed until opened (long: it pushed Name & Details off screen); remembered once toggled -->
 <Collapsible key="animations:motion" title="Motion" open={false}>
-  <p class="hint">Used on every page: the default timing and the animations every widget can use</p>
+  <Hint>Used on every page: the default timing and the animations every widget can use</Hint>
   {#each FIELDS as [key, label, placeholder] (key)}
     <Field
       edit="{ANIMATIONS}#/defaults/{key}"

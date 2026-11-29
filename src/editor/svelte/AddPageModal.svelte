@@ -28,6 +28,7 @@
   import { slugify } from '../../render/helpers.js';
   import { childId, linkPage, shownPath } from '../lib/page-tree.js';
   import SegmentedControl from './SegmentedControl.svelte';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); actions: pagesOp (main.js)
   let { live, actions } = $props();
@@ -184,7 +185,7 @@
 >
   <form onsubmit={add}>
     <h3 class="modal__title">Add page</h3>
-    <p class="hint small add-page-modal__where">In {shownPath(level || 'home')}</p>
+    <Hint class="add-page-modal__where">In {shownPath(level || 'home')}</Hint>
 
     <SegmentedControl
       label="Kind"
@@ -225,9 +226,9 @@
             placeholder="my-page"
           />
         </Field>
-        <p class={['hint small add-page-modal__note', error && 'is-error']}>
+        <Hint class={['add-page-modal__note', error && 'is-error']}>
           {error || (slug ? pathOfId(childId(level, slug)) : ' ')}
-        </p>
+        </Hint>
         <Field label="In the menu" type="boolean" value={linked} onvalue={(v) => (linked = v)} />
       {:else}
         <Field
@@ -245,9 +246,9 @@
             placeholder="slug"
           />
         </Field>
-        <p class={['hint small add-page-modal__note', paramError && 'is-error']}>
+        <Hint class={['add-page-modal__note', paramError && 'is-error']}>
           {paramError || `A page per item of ${source || 'the source'}: ${templatePath}`}
-        </p>
+        </Hint>
       {/if}
     </div>
 
@@ -279,7 +280,7 @@
     margin: 0;
   }
 
-  .add-page-modal__where {
+  :global(.add-page-modal__where) {
     margin: calc(-1 * var(--space-2)) 0 0;
   }
 
@@ -289,13 +290,13 @@
     min-height: 216px;
   }
 
-  .add-page-modal__note {
+  :global(.add-page-modal__note) {
     min-height: 16px;
     margin: calc(-1 * var(--space-2)) 0 0;
+  }
 
-    &.is-error {
-      color: var(--c-danger);
-    }
+  :global(.add-page-modal__note.is-error) {
+    color: var(--c-danger);
   }
 
   .add-page-modal .modal__actions {

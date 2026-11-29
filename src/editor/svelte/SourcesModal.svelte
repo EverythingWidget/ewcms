@@ -40,6 +40,7 @@
     newItem,
     valueAt,
   } from './source-items.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js)
   let { live, bridge } = $props();
@@ -212,7 +213,7 @@
 
   {#if !file}
     <div class="sources-files-wrap">
-      <p class="hint small sources-files__about">
+      <Hint flush class="sources-files__about">
         Your lists, one file each<InfoHelp label="About source files"
           >Each is <code>content/en/sources/&lt;name&gt;.json</code>:
           <code>{'{ "version": 1, "items": [ … ] }'}</code>, not a bare array. Every item has an
@@ -220,7 +221,7 @@
           given once and never changed; <b>Add</b> makes one. What an item has:
           <code>&lt;name&gt;.schema.json</code> next to it.</InfoHelp
         >
-      </p>
+      </Hint>
       <ul class="list sources-files" aria-label="Source files">
         {#each files as f (f)}
           {@const items = live.current(f)?.items}
@@ -235,8 +236,10 @@
             />
           </li>
         {:else}
-          <li class="hint small sources-files__none">
-            No source files yet: add one as <code>content/en/sources/&lt;name&gt;.json</code>.
+          <li>
+            <Hint>
+              No source files yet: add one as <code>content/en/sources/&lt;name&gt;.json</code>.
+            </Hint>
           </li>
         {/each}
       </ul>
@@ -283,18 +286,18 @@
           {/each}
         </ul>
         {#if list.length !== base.length}
-          <p class="hint small sources-list__note">
+          <Hint class="sources-list__note">
             Added and deleted items show in the preview after Save.
-          </p>
+          </Hint>
         {/if}
       {/if}
     </nav>
 
     <section class="sources-detail">
       {#if !isList}
-        <p class="hint">{baseName(file)} is not a list.</p>
+        <Hint>{baseName(file)} is not a list.</Hint>
       {:else if !item}
-        <p class="hint">No items yet. Add one on the left.</p>
+        <Hint>No items yet. Add one on the left.</Hint>
       {:else}
         <header class="sources-detail__head">
           <h4 class="sources-item__title">{itemName(item, schema)}</h4>
@@ -374,8 +377,7 @@
     min-height: 0;
   }
 
-  .sources-files__about {
-    margin: 0;
+  :global(.sources-files__about) {
     padding: var(--space-4) var(--space-3) 0;
   }
 
@@ -468,7 +470,7 @@
     }
   }
 
-  .sources-list__note {
+  :global(.sources-list__note) {
     margin: var(--space-3) var(--space-2) 0;
   }
 

@@ -13,6 +13,7 @@
   import { REDIRECTS } from '../../render/files.js';
   import { isExternal } from '../../render/helpers.js';
   import { buildRedirects, redirectsOf, sitePaths } from '../../render/redirects.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js)
   let { live } = $props();
@@ -53,11 +54,11 @@
 </script>
 
 <Collapsible key="site-settings:redirects" title="Redirects" open={false}>
-  <p class="hint">
+  <Hint>
     Old addresses that send visitors on (dist/_redirects, for Cloudflare Pages). Renaming or
     deleting a page and changing an item's slug add them by themselves. /old/:slug/ stands for every
     item page in a folder.
-  </p>
+  </Hint>
   <ListField
     label="Redirects"
     items={list}
@@ -103,12 +104,6 @@
     {/snippet}
   </ListField>
   {#each warnings as w (w)}
-    <p class="hint small redir__warn">{w}</p>
+    <Hint tone="warn">{w}</Hint>
   {/each}
 </Collapsible>
-
-<style lang="scss">
-  .redir__warn {
-    color: var(--c-notice);
-  }
-</style>

@@ -9,6 +9,7 @@
   import ScrollBackdrop from './ScrollBackdrop.svelte';
   import Collapsible from './Collapsible.svelte';
   import { isObject } from '../../render/is.js';
+  import Hint from './Hint.svelte';
 
   let { live, file } = $props();
 
@@ -22,6 +23,6 @@
 </script>
 
 <Collapsible key="page:backdrop" id="scroll-backdrop" title="Scroll backdrop" name={backdrop}>
-  <p class="hint">The images behind the page's sections that change as the visitor scrolls.</p>
+  <Hint>The images behind the page's sections that change as the visitor scrolls.</Hint>
   <ScrollBackdrop {live} {file} />
 </Collapsible>

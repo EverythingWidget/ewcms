@@ -10,6 +10,7 @@
   import Field from './Field.svelte';
   import { fmtS } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../render/files.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); gsap: the preview's, for the ease curves.
   let { live, gsap } = $props();
@@ -54,10 +55,10 @@
 </script>
 
 <h3 class="pane__head">Page fade</h3>
-<p class="hint">
+<Hint>
   The old page fades out, the new one fades in: the whole page change when a page's curtain is Off,
   behind the curtain otherwise. Duration and ease.
-</p>
+</Hint>
 {#each ROWS as [step, label] (step)}
   <Field {label} unsaved={changed(step)}>
     <div class="f__pair">

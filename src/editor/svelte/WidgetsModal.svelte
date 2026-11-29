@@ -22,6 +22,7 @@
   import ExplorerHead from './ExplorerHead.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import { widgetType } from '../../widgets/index.js';
+  import Hint from './Hint.svelte';
 
   let dialog = $state();
   let query = $state('');
@@ -140,11 +141,11 @@
         {/each}
       </ul>
     {:else}
-      <p class="hint">No widget matches “{query}”.</p>
+      <Hint>No widget matches “{query}”.</Hint>
     {/if}
   </div>
   <footer class="widgets-foot">
-    <span class="hint small">Click or Enter adds it to Section {at + 1} · arrows pick</span>
+    <Hint flush>Click or Enter adds it to Section {at + 1} · arrows pick</Hint>
     <Button size="small" onclick={() => closeModal('widgets')}>Cancel</Button>
   </footer>
 </dialog>
@@ -182,10 +183,6 @@
     height: 56px;
     padding: 0 var(--space-4);
     border-top: 1px solid var(--c-line);
-
-    .hint {
-      margin: 0;
-    }
   }
 
   .widgets-tiles {

@@ -15,6 +15,7 @@
   import { PALETTE_SIZE, PALETTE_SLOT_NAMES } from '../../render/colors.js';
   import { THEME } from '../../render/files.js';
   import { pagePaletteEdit, pagePaletteShown, paletteShown } from '../lib/color-themes.js';
+  import Hint from './Hint.svelte';
 
   let { live, file } = $props();
 
@@ -36,10 +37,10 @@
 </script>
 
 <div class="part">
-  <p class="hint">
+  <Hint flush>
     This page's 5 colors. They follow the site palette until you set them. A reset arrow marks a
     slot with its own color.
-  </p>
+  </Hint>
   <div class="fields">
     {#each SLOTS as slot, i (slot)}
       <ColorSlot
@@ -68,7 +69,4 @@
     @include stack(var(--space-3));
   }
 
-  .part > .hint {
-    margin-bottom: 0;
-  }
 </style>

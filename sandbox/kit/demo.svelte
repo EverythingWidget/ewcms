@@ -1,6 +1,7 @@
 <!-- mock: the kit itself: the panel with real section cards, the card's states, a delete confirm, and a modal -->
 <script>
   import { Compare, Variant, Panel, SectionCard, Modal, sampleLive } from './index.js';
+  import Hint from '../../src/editor/svelte/Hint.svelte';
   const live = sampleLive('full');
 </script>
 
@@ -30,8 +31,8 @@
       width="384px"
       height="240px"
     >
-      <p class="hint">The body.</p>
-      {#snippet foot()}<span class="hint small">A hint</span>{/snippet}
+      <Hint>The body.</Hint>
+      {#snippet foot()}<Hint flush>A hint</Hint>{/snippet}
     </Modal>
   </Variant>
 </Compare>

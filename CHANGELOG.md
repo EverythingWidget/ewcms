@@ -227,6 +227,16 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One hint, with warn and error looks.** Every line of explanation, empty state and warning in the
+  editor (about 75 places) is the one `Hint` now; the `.hint` / `.hint.small` class and its
+  per-panel copies are gone. A plain hint is muted text, 11px on 16px lines, so the ones that were
+  12px on 18px lines are a little smaller and 2px shorter per line. `tone="warn"` (amber) and
+  `tone="error"` (red) draw the same box with a triangle in the same place: the redirect
+  warning, the page head's "no pages are built" line, the widget source's missing-property note
+  and Publish's blocked and error notes use them (Publish's red ring is gone). The box fill is
+  worked out per surface, so it reads the same on a panel and on the widget pop-up. Warnings
+  announce themselves (`status`, errors `alert`); a button inside works as before.
+
 - **One segmented control, with arrow keys.** Every joined group of buttons (Source, Size, Content
   box, the aspect ratios, Kind in Add page, the colour roles' Button fill, Curtain on this page,
   the Motion segments and the animation scope, the Desktop | Phone toggle, a section's Height and

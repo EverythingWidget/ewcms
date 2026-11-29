@@ -26,6 +26,7 @@ the markup again.
 - **A floating panel from a button (a picker, a grid, a ratio list)**: `Popover.svelte`. Anchored, kept on screen, closes on outside click / Esc. `<Popover open={open} anchor={btn} label="Aspect ratio" onclose={() => (open = false)}>…</Popover>`. Pickers built on it: `Position.svelte`, `EasePicker.svelte`, `ColorSlot.svelte` + `ColorPicker.svelte`.
 - **A tab bar**: `Tabs.svelte`. A row that switches a panel or a view (not a value: that is a SegmentedControl). `<Tabs tabs={TABS} value={tab} onpick={pickTab} label="Page" id={tabsId} panel="{tabsId}-panel" />`
 - **A short explanation of a setting**: `InfoHelp.svelte`, or `Field`'s `tip`. The (i) note. `<InfoHelp label="About source files">…</InfoHelp>`; in a Field, `tip={snippet}`. A line of help under a field is `Field`'s `help`.
+- **A line of explanation, an empty state, a warning or an error**: `Hint.svelte`. One size (11px on 16px lines), no `small`. `tone` default (muted text: no box, no icon), `warn` (amber) or `error` (red): a box with a triangle, `role` status / alert; `flush` for margin 0. A button inside is a whole-line link. `<Hint>Edits apply to: {scope}.</Hint>`; `<Hint tone="warn">{w}</Hint>`. Next to a field use `Field`'s `help` / `tip` instead. Never `class="hint"`.
 - **An action button**: `Button.svelte`. `variant` primary / danger / file, `size`, `icon`, `iconOnly`, `square`. `<Button size="small" icon="copy" iconOnly label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip).
 - **A collapsible section / a titled card**: `Collapsible.svelte`. A panel block with a title bar, `key` to remember open / closed, `bar` snippet for its controls. `<Collapsible key="header:cta" title="CTA button">{#snippet bar()}<Switch … />{/snippet}…</Collapsible>`. A page's section is `SectionCard.svelte` (not collapsible).
 - **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic.
@@ -39,10 +40,6 @@ the markup again.
 
 Use the one named; a new third copy makes the cleanup bigger. (From the duplicate-systems audit; strike a line here in the commit that finishes it.)
 
-- **Hints, warnings and errors.** The grey `.hint` (`.hint small`) is the stand-alone text and the
-  empty state; `Field`'s `help` / `tip` sit next to a field. The one-off warning looks (`.pub-hint`,
-  `.ph__warn`, `.redir__warn`, `.bs__note`, `.stb__hint`, `.tf__hint`) are being folded into one
-  tone modifier on `.hint`. New text: `.hint`, never a new class.
 - **Floating layers.** `Popover` is the one for an anchored layer, but `Select`, `InfoHelp` and the
   section toolbar's ⋯ menu still have their own `place()`. A new layer: `Popover`; do not write
   another placement.

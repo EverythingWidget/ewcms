@@ -14,6 +14,7 @@
   import { ui } from './ui.svelte.js';
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits, fmtS } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../render/files.js';
+  import Hint from './Hint.svelte';
 
   // gsap: the preview's, for the ease curves
   let { live, bridge, gsap } = $props();
@@ -82,10 +83,10 @@
 {/snippet}
 
 <h3 class="pane__head">Curtain</h3>
-<p class="hint">
+<Hint>
   The curtain every page uses, unless a page turns it off (a page's Page motion tab: Page entrance).
   Drag the bar ends or type the values. Changes apply to the next page change in the preview.
-</p>
+</Hint>
 
 <div class="entrance__box">
   <Field label="Total duration (s)" unsaved={changed('/total')} wrap>
@@ -101,10 +102,10 @@
       />
     {/snippet}
     {@render number('/total', 'tf__input')}
-    <span class="hint small tf__hint">
+    <Hint class="entrance__note">
       Fixed length of the timeline. The curtain-out bar is pinned to the end. Dragging bars will not
       grow this.
-    </span>
+    </Hint>
   </Field>
 
   <EntranceCurtainTimeline {plan} {edit} />
@@ -117,11 +118,11 @@
       empty={individual ? 'Individual' : null}
       onpick={edit.setSharedEase}
     />
-    <p class="hint small tf__hint">
+    <Hint class="entrance__note">
       {individual
         ? 'Per-step eases in Advanced. Pick an ease here to use one for all.'
         : 'One ease for every step. Set a step ease in Advanced to use separate eases.'}
-    </p>
+    </Hint>
   </Field>
 
   <div class="entrance__advanced">
@@ -160,7 +161,7 @@
         {:else}
           <Field label={row.label} unsaved={changed(row.rel)} wrap>
             {@render number(row.rel, 'tf__input')}
-            {#if row.hint}<span class="hint small tf__hint">{row.hint}</span>{/if}
+            {#if row.hint}<Hint class="entrance__note">{row.hint}</Hint>{/if}
           </Field>
         {/if}
       {/each}
@@ -172,8 +173,7 @@
   @use '../styles/mixins' as *;
 
   /* Transition: timeline (EntranceCurtain.svelte) */
-  .tf__hint {
-    display: block;
+  :global(.entrance__note) {
     margin: var(--space-2) 0 0;
   }
 
@@ -242,7 +242,7 @@
 
   .entrance__advanced-body {
     @include stack(var(--space-2));
-    // Same 6px rhythm as .tf__label → control and .tf__hint (title / field / help).
+    // Same 6px rhythm as .tf__label → control and .entrance__note (title / field / help).
     padding: 0 var(--space-3) var(--space-3);
   }
 </style>

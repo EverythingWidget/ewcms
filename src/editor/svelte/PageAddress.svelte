@@ -20,6 +20,7 @@
   } from '../../render/files.js';
   import { parentId, pathOfId } from '../../render/routes.js';
   import { FIXED, childId, pageIds, shownPath } from '../lib/page-tree.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store; file: the page's file; actions: pagesOp (main.js)
   let { live, file, actions } = $props();
@@ -89,7 +90,7 @@
       {/if}
     </div>
     <!-- one line, always: typing moves nothing -->
-    <p class={['hint small addr__note', error && 'is-error']}>
+    <Hint flush class={['addr__note', error && 'is-error']}>
       {fixed
         ? 'Fixed: this page’s address can’t change.'
         : error ||
@@ -100,7 +101,7 @@
             : template
               ? 'The param’s name: each item’s URL part goes here. Renaming keeps the URLs.'
               : 'Renames its folder and every page in it. Links follow.')}
-    </p>
+    </Hint>
   </Field>
 </form>
 
@@ -128,12 +129,11 @@
     font-size: var(--fs-base);
   }
 
-  .addr__note {
+  :global(.addr__note) {
     @include ellipsis;
-    margin: 0;
+  }
 
-    &.is-error {
-      color: var(--c-danger);
-    }
+  :global(.addr__note.is-error) {
+    color: var(--c-danger);
   }
 </style>

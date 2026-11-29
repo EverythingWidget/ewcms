@@ -7,6 +7,7 @@
    */
   import Button from './Button.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import Hint from './Hint.svelte';
 
   const args = $derived(argsOf('unsavedEdits'));
   const when = (t) => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -28,9 +29,9 @@
       Edits from {when(args.t)}{args.page ? ` (on ${args.page})` : ''} were never saved:
       {#each args.files || [] as f, i (f)}{i ? ', ' : ''}<code>content/{f}</code>{/each}
     </p>
-    <p class="hint small">
+    <Hint>
       Restore puts them back as unsaved edits (Ctrl+S saves them); Discard throws them away.
-    </p>
+    </Hint>
     <footer class="modal__actions">
       <Button variant="danger" onclick={() => pick(args.ondiscard)}>Discard</Button>
       <Button variant="primary" onclick={() => pick(args.onrestore)}>Restore</Button>

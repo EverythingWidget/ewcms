@@ -23,6 +23,7 @@
   } from '../../render/backdrop.js';
   import { isObject } from '../../render/is.js';
   import Switch from './Switch.svelte';
+  import Hint from './Hint.svelte';
 
   let { live, file } = $props();
 
@@ -113,10 +114,10 @@
 </h3>
 <div class={['fields', has && !on && 'bd--off']}>
   {#if !has}
-    <p class="hint small scroll-backdrop__hint">
+    <Hint flush>
       Photos behind the sections, one after another: the first at the top, the last until the end.
       Section backgrounds sit on top.
-    </p>
+    </Hint>
   {/if}
   <PhotoList
     label="Photos"
@@ -186,9 +187,9 @@
           options(DIRECTIONS),
           valueOf('direction', DIRECTIONS),
         )}
-        <p class="hint small scroll-backdrop__note">
+        <Hint flush class="scroll-backdrop__note">
           The photos scroll by with the page; the last is fully in view at its end.
-        </p>
+        </Hint>
       {/if}
     </div>
   {/if}
@@ -200,11 +201,6 @@
   // switched off: the labels and values go quiet (colour only: nothing moves)
   .bd--off :global(:is(.tf__label, .photo__label, .scroll-backdrop__val, .seg__btn)) {
     color: var(--c-text-faint);
-  }
-
-  .scroll-backdrop__hint,
-  .scroll-backdrop__note {
-    margin: 0;
   }
 
   .scroll-backdrop__line {
@@ -221,7 +217,7 @@
     gap: var(--space-3);
   }
 
-  .scroll-backdrop__note {
+  :global(.scroll-backdrop__note) {
     align-self: center;
   }
 

@@ -33,6 +33,7 @@
     shownRows as rowsShown,
     sizePatch,
   } from '../widget-layout.js';
+  import Hint from './Hint.svelte';
 
   let { live, bridge, file, at, j, id, widget } = $props();
   const uid = $props.id();
@@ -253,7 +254,7 @@
     {:else if part === 'layer'}
       {#if !parts.includes('size')}<div class="wl__row">{@render layerSet()}</div>{/if}
     {:else if part === 'link'}
-      <p class="hint small wl__link">
+      <Hint>
         {#if link}Follows {leader}, gap {link.gap}{:else}Free (not linked){/if}<InfoHelp
           label="About links"
           ><b>Linked</b>: a widget that follows another sits under it, a gap of rows apart, and
@@ -261,7 +262,7 @@
           onto the empty circle under another. To unlink, drop it anywhere else, or click the line
           and press Delete. Desktop and Phone have their own links.</InfoHelp
         >
-      </p>
+      </Hint>
     {:else if part === 'box'}
       <Field label="Content box" half>
         <SegmentedControl
@@ -298,7 +299,7 @@
             onchange={(on) => set(scalePatch(on))}
           />
         {/snippet}
-        <span class="hint small wl__scale-hint">{scaleHint(isScaled)}</span>
+        <Hint flush class="wl__scale-hint">{scaleHint(isScaled)}</Hint>
       </Field>
     {/if}
   {/each}
@@ -336,11 +337,8 @@
   }
 
   // two lines' room (the longer hint), so the switch never moves what is under it
-  .wl__scale-hint {
-    display: block;
+  :global(.wl__scale-hint) {
     min-height: 32px;
-    margin: 0;
-    line-height: 16px;
   }
 
   .wl__hint {

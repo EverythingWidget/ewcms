@@ -248,7 +248,7 @@ test('Sources waits for the content, not for a source file: a site without one s
   // the empty list says so (the window is not blank)
   assert.match(
     src,
-    /\{:else\}\s*<li class="hint small sources-files__none">\s*No source files yet/,
+    /\{:else\}\s*<li>\s*<Hint>\s*No source files yet/,
   );
   // Media waits for the same thing
   assert.match(read('MediaModal.svelte'), /const ready = \(\) => live\.loaded;/);

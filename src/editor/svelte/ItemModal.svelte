@@ -14,6 +14,7 @@
   import ExplorerHead from './ExplorerHead.svelte';
   import ExplorerRow from './ExplorerRow.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import Hint from './Hint.svelte';
 
   const args = $derived(argsOf('itemModal') || {});
   const items_ = $derived((args.mode ?? 'item') === 'item');
@@ -146,7 +147,7 @@
             () => edit(source, r.i),
           )}
         {:else}
-          <p class="hint small">Nothing found.</p>
+          <Hint>Nothing found.</Hint>
         {/each}
       {/if}
     </div>

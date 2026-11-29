@@ -32,6 +32,7 @@
   import { MATCH_TYPES } from '../../render/property-types.js';
   import SegmentedControl from './SegmentedControl.svelte';
   import Switch from './Switch.svelte';
+  import Hint from './Hint.svelte';
 
   // g: the widget's group; base: its pointer; list: a list widget (All instead of Item); shown:
   // what it shows on the page in the preview (widgetItems)
@@ -355,15 +356,12 @@
       {/each}
     </div>
     {#if missing}
-      <p class="bs__note" role="alert">
-        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-        <span
-          >[{missing.param}] matches “{missing.property}”, which this source doesn’t have. Pick a
-          property, or another source. It saves as it is; {isMain
-            ? 'no pages are built'
-            : 'no item matches'} until then.</span
-        >
-      </p>
+      <Hint flush tone="error">
+        [{missing.param}] matches “{missing.property}”, which this source doesn’t have. Pick a
+        property, or another source. It saves as it is; {isMain
+          ? 'no pages are built'
+          : 'no item matches'} until then.
+      </Hint>
     {/if}
   {/if}
 
@@ -392,7 +390,7 @@
         />
       {/snippet}
     </Field>
-    <p class={['hint small bs__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</p>
+    <Hint class={['bs__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</Hint>
   {/if}
 </div>
 
@@ -472,25 +470,6 @@
     }
   }
 
-  // the error under the rows
-  .bs__note {
-    @include row(var(--space-2));
-    align-items: flex-start;
-    margin: 0;
-    padding: var(--space-2);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--c-error) 10%, transparent);
-    color: var(--c-error);
-    font-size: var(--fs-sm);
-    line-height: 16px;
-
-    i {
-      flex: none;
-      line-height: 16px;
-      font-size: var(--fs-2xs);
-    }
-  }
-
   // what it shows: one muted line; nothing: the notice colour
   .bs__shows {
     @include row(var(--space-2));
@@ -529,11 +508,11 @@
     }
   }
 
-  .bs__hint {
+  :global(.bs__hint) {
     margin: calc(-1 * var(--space-2)) 0 0;
+  }
 
-    &.is-warn {
-      color: var(--c-notice);
-    }
+  :global(.bs__hint.is-warn) {
+    color: var(--c-notice);
   }
 </style>

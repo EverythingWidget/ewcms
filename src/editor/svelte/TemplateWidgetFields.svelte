@@ -20,6 +20,7 @@
   import { templateFields, widgetType } from '../../widgets/index.js';
   import { innerChoice, innerTemplates } from '../../widgets/list/nested.js';
   import { MIN_TEXT_PX, sizeLine, textSizes } from '../lib/small-text.js';
+  import Hint from './Hint.svelte';
   import {
     ITEMS_FROM,
     innerSourceFor,
@@ -175,13 +176,13 @@
 </script>
 
 <div class="twf">
-  <p
-    class="hint small twf__size"
-    class:twf__size--warn={sizes[w.id] < MIN_TEXT_PX}
+  <Hint
+    flush
+    class={['twf__size', sizes[w.id] < MIN_TEXT_PX && 'twf__size--warn']}
     data-text-size={w.id}
   >
     {sizeLine(sizes[w.id]) || 'No text in the preview'}
-  </p>
+  </Hint>
   <Field
     edit={`${file}#${b}/role`}
     label="Role"
@@ -311,16 +312,14 @@
     color: var(--c-text-muted);
   }
 
-  .twf__size {
+  :global(.twf__size) {
     overflow: hidden;
     height: 16px;
-    margin: 0;
-    line-height: 16px;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .twf__size--warn {
+  :global(.twf__size--warn) {
     color: var(--c-warning);
   }
 

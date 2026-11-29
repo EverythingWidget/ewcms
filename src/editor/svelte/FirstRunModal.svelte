@@ -12,6 +12,7 @@
   import Select from './Select.svelte';
   import { SITE } from '../../render/files.js';
   import { languageOptions, langHint } from '../lib/languages.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); actions: save (main.js)
   let { live, actions } = $props();
@@ -46,16 +47,16 @@
 >
   <form onsubmit={start}>
     <h3 class="modal__title" id="{uid}-title">Your new site</h3>
-    <p class="hint small first-run__lead">
+    <Hint flush>
       A name and a language to start with. Both can be changed later in Site settings; the brand colour lives in the theme.
-    </p>
+    </Hint>
     <Field label="Site name" wrap>
       <input class="tf__input" bind:value={name} placeholder="My site" />
     </Field>
     <Field label="Language" labelFor="{uid}-lang">
       <Select id="{uid}-lang" bind:value={lang} options={languageOptions()} />
       <!-- two lines kept free: the hint moves nothing -->
-      <p class="hint small first-run__note">{hint}</p>
+      <Hint class="first-run__note">{hint}</Hint>
     </Field>
     <footer class="modal__actions">
       <Button onclick={() => closeModal('firstRun')}>Later</Button>
@@ -81,8 +82,7 @@
     @include stack(var(--space-3));
   }
 
-  .first-run .modal__title,
-  .first-run__lead {
+  .first-run .modal__title {
     margin: 0;
   }
 
@@ -90,7 +90,7 @@
     margin-top: 0;
   }
 
-  .first-run__note {
+  :global(.first-run__note) {
     min-height: 32px;
     margin: var(--space-1) 0 0;
   }

@@ -14,6 +14,7 @@
   import MotionGroups from './MotionGroups.svelte';
   import { ui } from './ui.svelte.js';
   import { animationOf, layerPtr, animationModel } from './motion.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js);
   // cfg: animations.json as edited; items: the page's animated elements; sections: the page's
@@ -81,11 +82,11 @@
     </ul>
   {:else}
     <div class="lib__info">
-      <p class="hint">
+      <Hint flush class="lib__text">
         Type {m.type}. Used by {count(uses.length, 'widget or element', 'widgets or elements')} on this
         page and by {targets(name).join(', ') || 'no data-anim name'} on the site. Widgets, elements and
         names can set their own timing only.
-      </p>
+      </Hint>
       <Button
         size="small"
         icon="play"
@@ -179,9 +180,8 @@
     gap: var(--space-4);
     margin-bottom: var(--space-2);
 
-    .hint {
+    :global(.lib__text) {
       flex: 1;
-      margin: 0;
     }
   }
 </style>

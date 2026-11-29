@@ -15,6 +15,7 @@
   import { splitEdit } from '../../render/helpers.js';
   import { CURTAIN_MODES, curtainMode } from '../../client/anim/curtain.js';
   import SegmentedControl from './SegmentedControl.svelte';
+  import Hint from './Hint.svelte';
 
   let { live, onsettings } = $props();
 
@@ -62,14 +63,14 @@
       />
     </Field>
     <!-- one line for both choices, so switching moves nothing -->
-    <p class="hint small page-curtain__note">
+    <Hint flush class="page-curtain__note">
       {#if mode === 'off'}
         No curtain when you navigate here: a page fade.
       {:else}
         The site's curtain; its timing is one setting for every page.
       {/if}
       <button type="button" class="link" onclick={onsettings}>Page entrance settings</button>
-    </p>
+    </Hint>
     <!-- unset: the page's title (the placeholder); "" (No label): none. One row for both. -->
     {#if stored === ''}
       <Field label={textLabel} unsaved={textChanged}>
@@ -124,8 +125,7 @@
     color: var(--c-text-muted);
   }
 
-  .page-curtain__note {
+  :global(.page-curtain__note) {
     min-height: 32px;
-    margin: 0;
   }
 </style>

@@ -9,6 +9,7 @@
 -->
 <script>
   import { hold } from './ready.js';
+  import Hint from '../../src/editor/svelte/Hint.svelte';
   import { editorState, siteFiles } from './state.js';
 
   let { children, files = null, ...opts } = $props();
@@ -22,5 +23,5 @@
 {#await loading then live}
   {@render children?.(live)}
 {:catch err}
-  <p class="hint">{String(err?.message || err)}</p>
+  <Hint>{String(err?.message || err)}</Hint>
 {/await}

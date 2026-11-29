@@ -75,6 +75,7 @@
     TEXT_STYLE_ROWS,
     themeLabel,
   } from '../lib/color-themes.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js)
   let { live, bridge } = $props();
@@ -404,11 +405,11 @@
 {/snippet}
 
 <div class="part">
-  <p class="hint">
+  <Hint flush>
     The site's 5 colors and the 5 color themes that give them jobs. A section, the header and the
     footer use one; the rest of the page uses the site's. A reset arrow marks a color of its own
     (not the default).
-  </p>
+  </Hint>
 
   <Collapsible key="theme-color:palette" title="Palette" unsaved={live.changed(THEME, '/palette')}>
     <div class="fields">
@@ -546,9 +547,6 @@
     @include stack(var(--space-3));
   }
 
-  .part > .hint {
-    margin-bottom: 0;
-  }
 
   // the custom hex on the label row (after the name and the unsaved dot): its #rrggbb room is
   // always kept, so opacity and the reset never move

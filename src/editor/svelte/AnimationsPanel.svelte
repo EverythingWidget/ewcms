@@ -12,6 +12,7 @@
   import EntranceFade from './EntranceFade.svelte';
   import MotionSettings from './MotionSettings.svelte';
   import { ui } from './ui.svelte.js';
+  import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js);
   // actions: setPanel (main.js)
@@ -39,6 +40,6 @@
       <EntranceFade {live} {gsap} />
     </Collapsible>
   {:else}
-    <p class="hint">Waiting for the preview…</p>
+    <Hint>Waiting for the preview…</Hint>
   {/if}
 </section>

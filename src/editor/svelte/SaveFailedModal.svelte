@@ -6,6 +6,7 @@
    */
   import Button from './Button.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import Hint from './Hint.svelte';
 
   const args = $derived(argsOf('saveFailed'));
 </script>
@@ -21,11 +22,11 @@
       <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Not saved
     </h3>
     <p class="save-alert__msg">{args.message}</p>
-    <p class="hint small">
+    <Hint>
       Your edits are still here, unsaved{args.files?.length ? ':' : '.'}
       {#each args.files || [] as f, i (f)}{i ? ', ' : ''}<code>content/{f}</code>{/each}
-    </p>
-    <p class="hint small">Fix what it says, then save again (Ctrl+S).</p>
+    </Hint>
+    <Hint>Fix what it says, then save again (Ctrl+S).</Hint>
     <footer class="modal__actions">
       <Button variant="primary" onclick={() => closeModal('saveFailed')}>OK</Button>
     </footer>
