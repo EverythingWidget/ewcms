@@ -1,7 +1,9 @@
 /**
  * The line from an open widget row or section card to its settings pop-up
  * (PopupConnector.svelte). Side-pair scoring, stubs and the cubic follow the approved
- * mock; a short or nearly level span is a straight line so it never makes an S.
+ * mock; the same path for both kinds of card. It is a plain horizontal line only when
+ * the two ends share a y (the Bézier would collapse); any other vertical offset is a
+ * curve with horizontal tangents.
  *
  * Attach: the middle of the source's left or right edge (a section's title bar, not the
  * whole card) to the middle of the pop-up header's left or right edge — never top or
@@ -11,10 +13,8 @@
 
 export const STUB = 2;
 export const RING = 2;
-/** Vertical offset between stub ends at or below this (px): a straight line, not a curve. */
-export const LEVEL_DY = 16;
-/** Euclidean stub-to-stub length at or below this (px): a straight line, even if not level. */
-export const SHORT = 48;
+/** |dy| below this (px): the ends share a height; a plain horizontal line, no curve. */
+export const LEVEL_EPS = 0.5;
 export const HANDLE_MIN = 32;
 export const HANDLE_MAX = 140;
 export const SAME_SIDE_EXTRA = 48;
@@ -35,9 +35,9 @@ function out(side) {
 /**
  * The best left/right pair for a source box `row` and a header box `head`.
  * `pop` is the whole pop-up (hidden-end tests); `bounds` is the window (same-side bulge).
- * Facing opposite sides (a plain S, or a straight line when short) win; same-side
- * (a C) is +120, plus +1000 if 0.75 of its handle would leave the window; non-facing
- * opposite sides +400; an end hidden under the other box +1e4. Lowest score wins.
+ * Facing opposite sides (a plain S, or a horizontal line when the ends share a y) win;
+ * same-side (a C) is +120, plus +1000 if 0.75 of its handle would leave the window;
+ * non-facing opposite sides +400; an end hidden under the other box +1e4. Lowest score wins.
  */
 export function connect(row, head, pop, bounds) {
   if (!row || !head || !pop || !bounds) return null;
@@ -76,13 +76,11 @@ export function handleLength(p1x, p2x, sameSide) {
 }
 
 /**
- * A straight line when the stub ends are nearly level (|dy| <= LEVEL_DY) or close
- * together (hypot <= SHORT). Otherwise a cubic with horizontal tangents.
+ * A plain horizontal line only when the stub ends share a y (|dy| < LEVEL_EPS).
+ * Any other vertical offset, however small, is a cubic with horizontal tangents.
  */
 export function isStraight(p1x, p1y, p2x, p2y) {
-  const dx = p2x - p1x;
-  const dy = p2y - p1y;
-  return Math.abs(dy) <= LEVEL_DY || Math.hypot(dx, dy) <= SHORT;
+  return Math.abs(p2y - p1y) < LEVEL_EPS;
 }
 
 /** True when two axis-aligned boxes overlap (used to hide the line if the source is off-panel). */
@@ -92,10 +90,10 @@ export function rectsOverlap(a, b) {
 }
 
 /**
- * The SVG path: a 2px stub at each end, then either a straight segment between the
- * stub ends (horizontal when they share a y) or a cubic Bézier with horizontal
- * handles of length `handleLength`. `ring` is added outward from the header, because
- * the pop-up's ring sits outside the box.
+ * The SVG path: a 2px stub at each end, then a cubic Bézier with horizontal handles
+ * of length `handleLength` — or, when the ends share a y, a plain horizontal line
+ * (the cubic would collapse). `ring` is added outward from the header, because the
+ * pop-up's ring sits outside the box. Widget and section cards use this same path.
  */
 export function pathFromPair({ a, b, rs, hs }, { stub = STUB, ring = RING } = {}) {
   const da = rs === 'left' ? -1 : 1;
@@ -106,7 +104,7 @@ export function pathFromPair({ a, b, rs, hs }, { stub = STUB, ring = RING } = {}
   const straight = isStraight(p1, a.y, p2, e.y);
   let d;
   if (straight) {
-    d = `M${a.x} ${a.y} H${p1} L${p2} ${e.y} H${e.x}`;
+    d = `M${a.x} ${a.y} H${e.x}`;
   } else {
     const k = handleLength(p1, p2, rs === hs);
     d = `M${a.x} ${a.y} H${p1} C${p1 + da * k} ${a.y} ${p2 + db * k} ${e.y} ${p2} ${e.y} H${e.x}`;

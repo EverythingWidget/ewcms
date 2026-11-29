@@ -4,8 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  LEVEL_DY,
-  SHORT,
+  LEVEL_EPS,
   STUB,
   RING,
   HANDLE_MIN,
@@ -42,7 +41,7 @@ test('inside is true only when the point is within the box (1px inset on x)', ()
   assert.equal(inside({ x: 50, y: 50 }, r), false, 'bottom edge is not inside');
 });
 
-test('a widget-like pair: facing sides (row left, header right), a short level line is straight', () => {
+test('a widget-like pair: facing sides (row left, header right); dy = 0 is a plain horizontal line', () => {
   // pop-up 12px left of the panel; row and header share a mid y
   const row = box(512, 200, 280, 48);
   const head = box(120, 200, 380, 48);
@@ -56,8 +55,8 @@ test('a widget-like pair: facing sides (row left, header right), a short level l
   assert.equal(path.p1, 512 - STUB);
   assert.equal(path.e.x, 500 + RING);
   assert.equal(path.p2, 500 + RING + STUB);
-  assert.equal(path.d, 'M512 224 H510 L504 224 H502');
-  assert.doesNotMatch(path.d, /C/, 'a short level connector is never a curve (no S)');
+  assert.equal(path.d, 'M512 224 H502');
+  assert.doesNotMatch(path.d, /C/, 'shared height: a plain horizontal line, no curve');
 });
 
 test('a tall vertical offset uses a cubic with horizontal tangents (an S, not a straight line)', () => {
@@ -107,24 +106,33 @@ test('handle length is clamp(|dx|/2, 32, 140), plus 48 for same-side before the 
   assert.equal(handleLength(0, 20, true), 10 + SAME_SIDE_EXTRA);
 });
 
-test('straight when |dy| <= 16 or the stub-to-stub distance is at most 48; otherwise a curve', () => {
-  assert.equal(LEVEL_DY, 16);
-  assert.equal(SHORT, 48);
-  assert.equal(isStraight(0, 0, 400, 16), true, 'level, long span');
-  assert.equal(isStraight(0, 0, 400, -16), true);
-  assert.equal(isStraight(0, 0, 400, 17), false, 'just over the level cap, long span: a curve');
-  assert.equal(isStraight(0, 0, 20, 17), true, 'short span is straight even when not level');
-  assert.equal(isStraight(0, 0, 0, 48), true);
-  assert.equal(isStraight(0, 0, 0, 49), false);
+test('straight only when dy is 0 (within 0.5px); a small non-zero dy is still a curve', () => {
+  assert.equal(LEVEL_EPS, 0.5);
+  assert.equal(isStraight(0, 0, 400, 0), true, 'exact same height');
+  assert.equal(isStraight(0, 100, 20, 100), true);
+  assert.equal(isStraight(0, 0, 400, 0.49), true, 'sub-pixel, still level');
+  assert.equal(isStraight(0, 0, 400, -0.49), true);
+  assert.equal(isStraight(0, 0, 400, 0.5), false);
+  assert.equal(isStraight(0, 0, 400, 1), false, '1px of dy is already a curve');
+  assert.equal(isStraight(0, 0, 20, 8), false, 'a short span with dy is still a curve');
+  assert.equal(isStraight(0, 0, 0, 16), false);
   const level = pathFromPair({
     a: { x: 200, y: 100 },
-    b: { x: 80, y: 116 },
+    b: { x: 80, y: 100 },
     rs: 'left',
     hs: 'right',
   });
   assert.equal(level.straight, true);
-  assert.doesNotMatch(level.d, /C/, 'a nearly level connector is a straight segment, never an S');
-  assert.match(level.d, /L/);
+  assert.doesNotMatch(level.d, /C/);
+  assert.equal(level.d, 'M200 100 H82');
+  const slight = pathFromPair({
+    a: { x: 200, y: 100 },
+    b: { x: 80, y: 108 },
+    rs: 'left',
+    hs: 'right',
+  });
+  assert.equal(slight.straight, false, '8px of dy: a gentle curve, not a slanted segment');
+  assert.match(slight.d, /C/);
   const curved = pathFromPair({
     a: { x: 200, y: 100 },
     b: { x: 80, y: 200 },
@@ -133,6 +141,29 @@ test('straight when |dy| <= 16 or the stub-to-stub distance is at most 48; other
   });
   assert.equal(curved.straight, false);
   assert.match(curved.d, /C/);
+});
+
+test('widget and section cards use the same geometry; only the attach box and colour differ', () => {
+  // the same two boxes (a title bar or a widget row: both are just a rect) yield the same path
+  const src = box(512, 200, 280, 48);
+  const head = box(120, 216, 380, 48); // 16px of dy: a curve, not a short slant
+  const pop = box(120, 216, 380, 400);
+  const bounds = box(0, 0, 1000, 800);
+  const a = connectorPath(src, head, pop, bounds);
+  const b = connectorPath({ ...src }, { ...head }, { ...pop }, bounds);
+  assert.deepEqual(a, b);
+  assert.equal(a.straight, false);
+  assert.match(a.d, /C/);
+  // the module has no kind switch: colour and the attach element live in the component
+  const mod = read('src/editor/lib/popup-connector.js');
+  assert.doesNotMatch(mod, /\bkind\b|--c-section-ring|--c-widget-accent|collapsible__bar|data-widget-row/);
+  const srcs = read('src/editor/svelte/PopupConnector.svelte');
+  assert.match(
+    srcs,
+    /kind === 'section' \? 'var\(--c-section-ring\)' : 'var\(--c-widget-accent\)'/,
+  );
+  assert.match(srcs, /\.collapsible__bar/);
+  assert.match(srcs, /connectorPath\(attach, head\.getBoundingClientRect\(\), popBox/);
 });
 
 test('rectsOverlap is true only when the boxes share area', () => {
@@ -191,7 +222,7 @@ test('PopupConnector is one fixed SVG above the pop-up, pointer-events none, rAF
   assert.match(src, /requestAnimationFrame/);
   assert.match(src, /rectsOverlap/);
   assert.match(src, /\.collapsible__bar/);
-  assert.match(src, /kind === 'section' \? '\.spop__head' : '\.wpop__head'/);
+  assert.match(src, /querySelector\('\.wpop__head, \.spop__head'\)/);
   assert.doesNotMatch(src, /opacity/, 'no real opacity on the line');
   const panel = read('src/editor/svelte/ContentPanel.svelte');
   assert.match(panel, /<PopupConnector kind="section" id=\{popSection\} \/>/);

@@ -47,7 +47,7 @@
     const el = sourceEl();
     const pop = document.querySelector('.wpop');
     const panel = document.querySelector('.ed-panel');
-    const head = pop?.querySelector(kind === 'section' ? '.spop__head' : '.wpop__head');
+    const head = pop?.querySelector('.wpop__head, .spop__head');
     if (!el || !pop || !head) {
       d = '';
       return false;
