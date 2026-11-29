@@ -15,7 +15,7 @@ test('link dropdown: grouped, pinned, searchable', () => {
   assert.equal((lf.match(/search=\{SEARCH\}/g) || []).length, 2);
   assert.match(sel, /search = ''/);
   assert.match(sel, /class="sel__input"/);
-  assert.match(sel, /sel__scroll/);
+  assert.match(readFileSync('src/editor/svelte/Dropdown.svelte', 'utf8'), /dd__scroll/);
   assert.match(sel, /sel__mark/);
   assert.match(
     sel,

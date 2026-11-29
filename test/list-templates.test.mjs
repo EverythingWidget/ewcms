@@ -381,9 +381,10 @@ test("the Template picker groups Built-in presets and the site's templates", () 
   const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   assert.match(read('src/editor/svelte/ListLead.svelte'), /templatePickerGroups\(own\)/);
   assert.match(read('src/editor/svelte/TemplateWidgetFields.svelte'), /templatePickerGroups\(/);
-  const sel = read('src/editor/svelte/Select.svelte');
-  assert.match(sel, /class="sel__rule"/);
-  assert.match(sel, /g\.rule && list\.slice\(0, gi\)/);
+  const dd = read('src/editor/svelte/Dropdown.svelte');
+  assert.match(dd, /class="dd__rule"/);
+  assert.match(dd, /g\.rule && gi > 0/);
+  assert.match(read('src/editor/svelte/Select.svelte'), /groups=\{rest\}/);
   const field = read('src/editor/svelte/Field.svelte');
   assert.match(field, /options\.some\(\(o\) => o\?\.options\)/);
 });

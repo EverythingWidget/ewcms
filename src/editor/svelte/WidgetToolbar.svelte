@@ -25,6 +25,7 @@
 <script>
   import { BIND_TYPES } from '../../render/property-types.js';
   import InfoHelp from './InfoHelp.svelte';
+  import Dropdown from './Dropdown.svelte';
   import { ui, previewClicks } from './ui.svelte.js';
   import { targetFile } from '../layout-sync.js';
   import { WIDGET_TYPES } from '../../widgets/index.js';
@@ -204,6 +205,7 @@
 
   // ---- menus: one open at a time; a click elsewhere (here or in the preview) closes it
   let open = $state(null);
+  let styleBtn = $state();
   // The Style list's previews in the site's fonts (F95): read from the preview each time it
   // opens, its faces added to the editor's document (renamed: ../lib/site-fonts.js). An exception
   // to "the editor's chrome never uses the site's theme": the list shows the styles as they look.
@@ -220,6 +222,8 @@
     if (el.textContent !== f.css) el.textContent = f.css;
     styFonts = `--sty-display: ${f.display || 'inherit'}; --sty-body: ${f.body || 'inherit'}`;
   });
+  const styleOptions = LINE_STYLES.map(([value, label, tag]) => ({ value, label, tag }));
+
   // under its own button: the button's left edge in the toolbar
   let anchor = $state(0);
   // its menu over the bar when there's more room there than under it (a caret low in the
@@ -247,7 +251,7 @@
     open = open === name ? null : name;
   };
   $effect(() => {
-    if (!open) return;
+    if (!open || open === 'style') return;
     const close = (e) => {
       if (e.target?.closest?.('.btb')) return;
       // the link box held the edit open: a click elsewhere cancels it and lets go
@@ -418,27 +422,6 @@
   }
 </script>
 
-{#snippet styleMenu()}
-  <div class="btb__menu" role="listbox" aria-label="Style of this line" style={styFonts}>
-    <span class="btb__grp"
-      >{editing ? 'This line' : 'Its first line'} · Theme › Typography</span
-    >
-    {#each LINE_STYLES as [s, label, tag] (s)}
-      <button
-        type="button"
-        role="option"
-        aria-selected={s === style}
-        class={['btb__opt', s === style && 'is-on']}
-        onclick={() => pickStyle(s)}
-        ><span class="sty sty--{s}">{label}</span><span class="btb__hint"
-          >{s === 'label' ? 'CAPS · P' : tag.toUpperCase()}</span
-        ><i class={['fa-solid fa-check btb__check', s !== style && 'is-off']} aria-hidden="true"
-        ></i></button
-      >
-    {/each}
-  </div>
-{/snippet}
-
 {#snippet marks()}
   <button
     type="button"
@@ -523,6 +506,9 @@
           class={['btb__btn btb__style', open === 'style' && 'is-open']}
           title="Style of this line: Title, Heading, Paragraph, Label… (the whole line)"
           aria-label="Style: {styleLabel(style)}"
+          aria-haspopup="listbox"
+          aria-expanded={open === 'style'}
+          bind:this={styleBtn}
           onclick={(e) => toggle('style', e)}
           ><i class="fa-solid fa-heading btb__style-icon" aria-hidden="true"></i><span
             >{styleLabel(style)}</span
@@ -590,19 +576,34 @@
       >
     </div>
 
-    {#if open}
+    {#if open === 'style' && styleBtn}
+      <Dropdown
+        open
+        anchor={styleBtn}
+        options={styleOptions}
+        value={style}
+        label="Style of this line"
+        onpick={pickStyle}
+        onclose={() => (open = null)}
+        style={styFonts}
+      >
+        {#snippet header()}
+          <span class="btb__grp"
+            >{editing ? 'This line' : 'Its first line'} · Theme › Typography</span
+          >
+        {/snippet}
+        {#snippet option(o)}
+          <span class={['sty', `sty--${o.value}`]}>{o.label}</span>
+          <span class="dd__hint">{o.value === 'label' ? 'CAPS · P' : o.tag.toUpperCase()}</span>
+        {/snippet}
+      </Dropdown>
+    {:else if open}
       <div
         bind:this={popEl}
-        class={[
-          'btb__pop',
-          (open === 'style' || open === 'property') && 'is-list',
-          popUp && 'is-up',
-        ]}
+        class={['btb__pop', open === 'property' && 'is-list', popUp && 'is-up']}
         style="left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
-        {#if open === 'style'}
-          {@render styleMenu()}
-        {:else if open === 'link'}
+        {#if open === 'link'}
           <form class="btb__row" onsubmit={saveLink}>
             <input
               class="tf__input btb__input btb__url"
@@ -893,17 +894,6 @@
 
     > span:first-of-type {
       flex: 1;
-    }
-  }
-
-  // every row keeps the check's room: the hints line up
-  .btb__check {
-    width: 12px;
-    color: var(--c-widget-accent);
-    font-size: var(--fs-xs);
-
-    &.is-off {
-      visibility: hidden;
     }
   }
 

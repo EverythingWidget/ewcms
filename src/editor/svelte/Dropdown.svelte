@@ -21,6 +21,7 @@
   import Popover from './Popover.svelte';
   import { firstOption, lastOption, nextOption } from '../lib/dropdown-nav.js';
 
+  const uid = $props.id();
   let {
     open = false,
     anchor,
@@ -31,12 +32,15 @@
     active = $bindable(-1),
     align = 'start',
     label = '',
-    listId = $props.id(),
+    listId = uid,
     onpick,
     onclose,
     ignore = [],
     option,
     header,
+    empty,
+    two,
+    mono = false,
     style = '',
     class: cls = '',
   } = $props();
@@ -122,6 +126,13 @@
   function holdFocus(e) {
     if (!e.target.closest?.('input, textarea')) e.preventDefault();
   }
+
+  function onhover(e) {
+    const el = e.target.closest?.('[role="option"]');
+    if (!el || el.getAttribute('aria-disabled') === 'true') return;
+    const i = all.findIndex((_, k) => optionId(k) === el.id);
+    if (i >= 0) active = i;
+  }
 </script>
 
 <svelte:window onkeydown={onkey} />
@@ -141,8 +152,11 @@
     <div
       class="dd"
       class:is-split={split}
+      class:is-mono={mono}
       {style}
+      onpointermove={onhover}
       role="listbox"
+      tabindex="-1"
       id={listId}
       aria-label={label || undefined}
       aria-activedescendant={active >= 0 ? optionId(active) : undefined}
@@ -172,6 +186,7 @@
             {@render row(o, pinned.length + i)}
           {/each}
         {/if}
+        {#if empty}{@render empty()}{/if}
       </div>
     </div>
   </Popover>
@@ -179,9 +194,10 @@
 
 {#snippet row(o, i)}
   {@const on = o.value === value}
+  <!-- svelte-ignore a11y_interactive_supports_focus, a11y_click_events_have_key_events -->
   <div
     id={optionId(i)}
-    class={['dd__opt', on && 'is-on', i === active && 'is-active', o.disabled && 'is-off', o.path && 'is-two']}
+    class={['dd__opt', on && 'is-on', i === active && 'is-active', o.disabled && 'is-off', (o.path || two?.(o)) && 'is-two']}
     role="option"
     aria-selected={on}
     aria-disabled={o.disabled || undefined}
@@ -206,6 +222,13 @@
 
   .dd {
     min-width: 0;
+
+    &.is-mono {
+      font-family: var(--f-mono);
+      font-size: var(--fs-base);
+      font-weight: 400;
+      line-height: 16px;
+    }
 
     &.is-split {
       display: flex;
