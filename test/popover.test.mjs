@@ -29,6 +29,8 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /width === 'fit'/);
   assert.match(pov, /align = 'center'/);
   assert.match(pov, /tone = 'default'/);
+  assert.match(pov, /role = 'dialog'/);
+  assert.match(pov, /\{role\}/);
   assert.match(pov, /@include surface\(var\(--c-surface\), \$quiet: 38%\)/);
   assert.match(pov, /background: var\(--surface\)/);
   assert.match(pov, /--pov-ring: var\(--c-popover-ring\)/);

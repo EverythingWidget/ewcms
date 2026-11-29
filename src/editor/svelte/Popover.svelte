@@ -13,6 +13,7 @@
   or 'fit' (at least the trigger, as wide as the content, at most the pane minus 16px).
   align: 'start' | 'center' (default) | 'end' — then clamped 8px inside the pane
   (the panel, the dialog it is in, or the window).
+  role: 'dialog' (the default) or 'menu' (the section toolbar's ⋯).
   tone: 'default' (the usual surface) or 'info' (InfoHelp's slate: --c-help-note fill,
   --c-help-note-ring, the tip follows those tokens).
   ignore: other elements that count as its trigger (a second button that opens it): a press on
@@ -37,6 +38,7 @@
     onclose,
     ignore = [],
     label = '',
+    role = 'dialog',
     class: cls = '',
     tip = true,
     children,
@@ -155,7 +157,7 @@
     use:portal
     bind:this={el}
     class={['pov', tone === 'info' && 'tone-info', pos.tip && 'has-tip', pos.tip && pos.above && 'is-above', cls]}
-    role="dialog"
+    {role}
     aria-label={label || undefined}
     style:left="{pos.left}px"
     style:top="{pos.top}px"
