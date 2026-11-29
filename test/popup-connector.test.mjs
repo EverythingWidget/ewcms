@@ -1,0 +1,204 @@
+// The line from an open widget row or section card to its settings pop-up
+// (lib/popup-connector.js, PopupConnector.svelte): side choice, stubs, straight vs curve, tokens.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  LEVEL_DY,
+  SHORT,
+  STUB,
+  RING,
+  HANDLE_MIN,
+  HANDLE_MAX,
+  SAME_SIDE_EXTRA,
+  mid,
+  inside,
+  connect,
+  handleLength,
+  isStraight,
+  rectsOverlap,
+  pathFromPair,
+  connectorPath,
+} from '../src/editor/lib/popup-connector.js';
+
+const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+function box(left, top, w, h) {
+  return { left, top, right: left + w, bottom: top + h, width: w, height: h };
+}
+
+test('mid is the middle of a left or right edge, never top or bottom', () => {
+  const r = box(100, 40, 200, 50);
+  assert.deepEqual(mid(r, 'left'), { x: 100, y: 65 });
+  assert.deepEqual(mid(r, 'right'), { x: 300, y: 65 });
+});
+
+test('inside is true only when the point is within the box (1px inset on x)', () => {
+  const r = box(10, 10, 100, 40);
+  assert.equal(inside({ x: 50, y: 20 }, r), true);
+  assert.equal(inside({ x: 11, y: 20 }, r), false, 'left edge + 1 is not inside');
+  assert.equal(inside({ x: 109, y: 20 }, r), false, 'right edge - 1 is not inside');
+  assert.equal(inside({ x: 50, y: 10 }, r), false, 'top edge is not inside');
+  assert.equal(inside({ x: 50, y: 50 }, r), false, 'bottom edge is not inside');
+});
+
+test('a widget-like pair: facing sides (row left, header right), a short level line is straight', () => {
+  // pop-up 12px left of the panel; row and header share a mid y
+  const row = box(512, 200, 280, 48);
+  const head = box(120, 200, 380, 48);
+  const pop = box(120, 200, 380, 400);
+  const bounds = box(0, 0, 1000, 800);
+  const pair = connect(row, head, pop, bounds);
+  assert.equal(pair.rs, 'left');
+  assert.equal(pair.hs, 'right');
+  const path = pathFromPair(pair);
+  assert.equal(path.straight, true);
+  assert.equal(path.p1, 512 - STUB);
+  assert.equal(path.e.x, 500 + RING);
+  assert.equal(path.p2, 500 + RING + STUB);
+  assert.equal(path.d, 'M512 224 H510 L504 224 H502');
+  assert.doesNotMatch(path.d, /C/, 'a short level connector is never a curve (no S)');
+});
+
+test('a tall vertical offset uses a cubic with horizontal tangents (an S, not a straight line)', () => {
+  const row = box(512, 200, 280, 56);
+  const head = box(120, 400, 380, 48);
+  const pop = box(120, 400, 380, 400);
+  const path = connectorPath(row, head, pop, box(0, 0, 1000, 800));
+  assert.equal(path.rs, 'left');
+  assert.equal(path.hs, 'right');
+  assert.equal(path.straight, false);
+  const k = handleLength(path.p1, path.p2, false);
+  assert.equal(k, HANDLE_MIN);
+  assert.equal(path.d, `M512 228 H510 C${510 - k} 228 ${504 + k} 424 504 424 H502`);
+  assert.match(path.d, /C/);
+});
+
+test('overlapping horizontally prefers a same-side pair (a C), unless it would bulge off the window', () => {
+  const row = box(500, 200, 280, 48);
+  const head = box(520, 400, 380, 48);
+  const pop = box(520, 400, 380, 400);
+  const roomy = connect(row, head, pop, box(0, 0, 1200, 800));
+  assert.equal(roomy.rs, 'left');
+  assert.equal(roomy.hs, 'left');
+  const tight = connect(row, head, pop, box(490, 0, 30, 800));
+  assert.notEqual(
+    tight.rs + '-' + tight.hs,
+    'left-left',
+    'a left bulge off a tight window is dropped',
+  );
+});
+
+test('an end hidden under the other box is not chosen when a visible pair exists', () => {
+  // header's right mid sits inside the row; row-left / header-right would be hidden
+  const row = box(200, 100, 200, 80);
+  const head = box(50, 110, 180, 40);
+  const pop = box(50, 110, 180, 200);
+  const pair = connect(row, head, pop, box(0, 0, 1000, 800));
+  assert.ok(pair.score < 1e4, 'a visible pair wins over a hidden end');
+  assert.equal(inside(mid(head, 'right'), row), true);
+  assert.notEqual(pair.hs, 'right');
+});
+
+test('handle length is clamp(|dx|/2, 32, 140), plus 48 for same-side before the clamp', () => {
+  assert.equal(handleLength(0, 20, false), HANDLE_MIN);
+  assert.equal(handleLength(0, 200, false), 100);
+  assert.equal(handleLength(0, 400, false), HANDLE_MAX);
+  assert.equal(handleLength(0, 20, true), 10 + SAME_SIDE_EXTRA);
+});
+
+test('straight when |dy| <= 16 or the stub-to-stub distance is at most 48; otherwise a curve', () => {
+  assert.equal(LEVEL_DY, 16);
+  assert.equal(SHORT, 48);
+  assert.equal(isStraight(0, 0, 400, 16), true, 'level, long span');
+  assert.equal(isStraight(0, 0, 400, -16), true);
+  assert.equal(isStraight(0, 0, 400, 17), false, 'just over the level cap, long span: a curve');
+  assert.equal(isStraight(0, 0, 20, 17), true, 'short span is straight even when not level');
+  assert.equal(isStraight(0, 0, 0, 48), true);
+  assert.equal(isStraight(0, 0, 0, 49), false);
+  const level = pathFromPair({
+    a: { x: 200, y: 100 },
+    b: { x: 80, y: 116 },
+    rs: 'left',
+    hs: 'right',
+  });
+  assert.equal(level.straight, true);
+  assert.doesNotMatch(level.d, /C/, 'a nearly level connector is a straight segment, never an S');
+  assert.match(level.d, /L/);
+  const curved = pathFromPair({
+    a: { x: 200, y: 100 },
+    b: { x: 80, y: 200 },
+    rs: 'left',
+    hs: 'right',
+  });
+  assert.equal(curved.straight, false);
+  assert.match(curved.d, /C/);
+});
+
+test('rectsOverlap is true only when the boxes share area', () => {
+  const a = box(0, 0, 100, 50);
+  assert.equal(rectsOverlap(a, box(90, 40, 20, 20)), true);
+  assert.equal(rectsOverlap(a, box(100, 0, 20, 20)), false, 'sharing an edge is not an overlap');
+  assert.equal(rectsOverlap(a, box(0, 60, 20, 20)), false);
+  assert.equal(rectsOverlap(a, null), false);
+});
+
+test('the section ring is a solid #bcbcbc, peek white over the card, no opacity', () => {
+  const tokens = read('src/editor/styles/_tokens.scss');
+  assert.match(tokens, /--c-section-ring: #bcbcbc;/);
+  assert.match(tokens, /--c-widget-accent: var\(--teal-400\);/);
+  assert.match(tokens, /--teal-400: #54beac;/);
+  assert.match(tokens, /--c-card: var\(--gray-21\);/);
+  assert.match(tokens, /--gray-21: #212121;/);
+  assert.match(tokens, /--c-line-peek: var\(--white-a70\);/);
+  assert.match(tokens, /--white-a70: rgb\(255 255 255 \/ 0\.7\);/);
+  // --c-line-peek over --c-card: 0.7 * 255 + 0.3 * 0x21 = 188.4 → 188 = #bcbcbc
+  const mix = Math.round(0.7 * 255 + 0.3 * 0x21);
+  assert.equal(mix, 0xbc);
+  assert.match(
+    tokens.replace(/\s+/g, ' '),
+    /--shadow-pop-widget: 0 0 0 2px var\(--c-widget-accent\), 0 2px 4px var\(--black-a50\), 0 16px 40px var\(--black-a65\), 0 40px 96px var\(--black-a80\);/,
+  );
+  assert.match(
+    tokens.replace(/\s+/g, ' '),
+    /--shadow-pop-section: 0 0 0 2px var\(--c-section-ring\), 0 1px 2px var\(--black-a30\), 0 4px 8px var\(--black-a30\), 0 12px 24px var\(--black-a35\), 0 24px 48px var\(--black-a45\);/,
+  );
+});
+
+test('the open card and the pop-up share a 2px ring in the same colour (shadows, no layout shift)', () => {
+  const row = read('src/editor/svelte/WidgetRow.svelte');
+  assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 2px var\(--c-widget-accent\);/);
+  assert.match(row, /box-shadow: inset 0 0 0 1px var\(--c-widget-line-hover\);/);
+  const css = read('src/editor/styles/editor.scss');
+  assert.match(
+    css,
+    /\.collapsible\[data-section\^='s-'\]\.is-selected:not\(\.is-danger\) \{\s*border-color: transparent;\s*&::after \{\s*inset: 0;\s*border-width: 2px;\s*border-color: var\(--c-section-ring\);/,
+  );
+  const pop = read('src/editor/svelte/WidgetPopup.svelte');
+  const sec = read('src/editor/svelte/SectionPopup.svelte');
+  assert.match(pop, /\.wpop \{[^}]*box-shadow: var\(--shadow-pop-widget\);/);
+  assert.match(sec, /box-shadow: var\(--shadow-pop-section\);/);
+});
+
+test('PopupConnector is one fixed SVG above the pop-up, pointer-events none, rAF and ResizeObserver', () => {
+  const src = read('src/editor/svelte/PopupConnector.svelte');
+  assert.match(src, /document\.body\.appendChild/);
+  assert.match(src, /z-index: 41;/);
+  assert.match(src, /pointer-events: none;/);
+  assert.match(src, /stroke-width: 2;/);
+  assert.match(src, /stroke-linecap: butt;/);
+  assert.match(src, /new ResizeObserver/);
+  assert.match(src, /requestAnimationFrame/);
+  assert.match(src, /rectsOverlap/);
+  assert.match(src, /\.collapsible__bar/);
+  assert.match(src, /kind === 'section' \? '\.spop__head' : '\.wpop__head'/);
+  assert.doesNotMatch(src, /opacity/, 'no real opacity on the line');
+  const panel = read('src/editor/svelte/ContentPanel.svelte');
+  assert.match(panel, /<PopupConnector kind="section" id=\{popSection\} \/>/);
+  assert.match(panel, /<PopupConnector kind="widget" id=\{ui\.widget\} \/>/);
+  // the template editor uses the same widget pop-up path; its section card opens no section pop-up
+  const tpl = read('src/editor/svelte/TemplatePanel.svelte');
+  assert.match(tpl, /onopen=\{\(wid\) => \(selectWidgets\(\[wid\]\), openPopup\(\)\)\}/);
+  assert.match(tpl, /onsection=\{\(\) => \{\}\}/);
+  assert.doesNotMatch(tpl, /PopupConnector|SectionPopup/);
+});

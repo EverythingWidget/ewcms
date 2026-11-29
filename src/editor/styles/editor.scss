@@ -993,12 +993,18 @@ dialog.modal__box {
 
 // a page section's card (SectionsList.svelte), its own 1px border (no size change), white, not
 // the accent (that is a widget's selection): hovered, or its section hovered in the preview
-// (.is-peek), 40%; selected (.is-selected) 70%; a delete confirm's red (.is-danger) wins
+// (.is-peek), 40%; selected (.is-selected): a 2px inset solid ring (--c-section-ring, the peek
+// white over the card); a delete confirm's red (.is-danger) wins
 .collapsible[data-section^='s-']:not(.is-danger, .is-selected):hover,
 .collapsible[data-section].is-peek {
   border-color: var(--c-line-hover);
 }
 
-.collapsible[data-section^='s-'].is-selected {
-  border-color: var(--c-line-peek);
+.collapsible[data-section^='s-'].is-selected:not(.is-danger) {
+  border-color: transparent;
+  &::after {
+    inset: 0;
+    border-width: 2px;
+    border-color: var(--c-section-ring);
+  }
 }

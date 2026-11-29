@@ -137,7 +137,7 @@ test('a widget row: its animation tag, the 16px chevron room, Replay; its motion
     /<div class="brow__head">[\s\S]*<\/div>\s*\{#if body\}\s*<div class="brow__body" transition:grow>\{@render body\(\)\}<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if after\}\s*<div class="brow__after" transition:grow>\{@render after\(\)\}<\/div>\s*\{\/if\}/,
   );
   assert.match(row, /\.brow__head \{[^}]*min-height: 48px;/);
-  assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 1px var\(--c-widget-accent\);/);
+  assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 2px var\(--c-widget-accent\);/);
   // still a drag row (list-drag: [data-row]); the pop-up finds its row (.brow[data-widget-row])
   assert.match(row, /<li\s+class=\{\['witem'[\s\S]*?data-row/);
   assert.match(row, /class=\{\[\s*'brow',[\s\S]*?\]\}\s*data-widget-row=\{widget\?\.id\}/);

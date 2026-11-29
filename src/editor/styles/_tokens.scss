@@ -113,10 +113,14 @@
   --shadow-pop:
     0 1px 2px var(--black-a30), 0 4px 8px var(--black-a30), 0 12px 24px var(--black-a35),
     0 24px 48px var(--black-a45);
-  // the widget pop-up over the preview: a soft 1px white ring (any page colour), then a deeper drop
+  // the widget pop-up over the preview: a 2px accent ring, then a deeper drop
   --shadow-pop-widget:
-    0 0 0 1px var(--white-a50), 0 2px 4px var(--black-a50), 0 16px 40px var(--black-a65),
+    0 0 0 2px var(--c-widget-accent), 0 2px 4px var(--black-a50), 0 16px 40px var(--black-a65),
     0 40px 96px var(--black-a80);
+  // the section pop-up: the same 2px ring in the selected card's solid colour, then the shared pop shadow
+  --shadow-pop-section:
+    0 0 0 2px var(--c-section-ring), 0 1px 2px var(--black-a30), 0 4px 8px var(--black-a30),
+    0 12px 24px var(--black-a35), 0 24px 48px var(--black-a45);
   --c-card-peek: var(--gray-2f);
   // the help note (InfoHelp.svelte): a slate-blue surface, a 1px ring a step lighter
   --c-help-note: #16202e;
@@ -142,6 +146,8 @@
     0 24px 60px -20px var(--black-a70), 0 8px 24px var(--black-a35), 0 2px 6px var(--black-a30);
   // the selected section card's border, and the hovered or selected section's line in the preview
   --c-line-peek: var(--white-a70);
+  // a selected section card's ring, solid: --c-line-peek (white 70%) over --c-card (#212121)
+  --c-section-ring: #bcbcbc;
   --c-line-hover: var(--white-a40); // a hovered section card's border (softer)
   --c-brand: var(--sand-300); // a warm accent
   --c-accent: var(--cyan-400); // focus and selection, everywhere (and the preview's outlines)

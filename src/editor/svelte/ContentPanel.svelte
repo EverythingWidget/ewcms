@@ -61,6 +61,7 @@
   import PageStylePanel from './PageStylePanel.svelte';
   import Tabs from './Tabs.svelte';
   import WidgetPopup from './WidgetPopup.svelte';
+  import PopupConnector from './PopupConnector.svelte';
   import { createPopup } from '../widget-popup.js';
   import SectionPopup from './SectionPopup.svelte';
   import SectionsList from './SectionsList.svelte';
@@ -363,6 +364,7 @@
 
 {#if popSection && file && !browsing && previewClicks() === 'arrange'}
   <SectionPopup {live} {bridge} {file} id={popSection} {popup} onclose={closeSectionPopup} />
+  <PopupConnector kind="section" id={popSection} />
 {/if}
 
 {#if popG && !browsing}
@@ -375,6 +377,7 @@
     {popup}
     onclose={dismissWidgetPopup}
   />
+  <PopupConnector kind="widget" id={ui.widget} />
 {/if}
 
 <style lang="scss">

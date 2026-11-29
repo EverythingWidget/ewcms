@@ -145,7 +145,7 @@
     max-height: min(600px, calc(100vh - 24px));
     border-radius: var(--radius-lg);
     background: var(--surface);
-    box-shadow: var(--shadow-pop);
+    box-shadow: var(--shadow-pop-section);
     overflow: hidden;
 
     &:focus {

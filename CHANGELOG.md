@@ -227,6 +227,16 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A line from the open widget or section card to its settings pop-up.** While the pop-up is
+  open, a 2px solid line (the widget's teal, or a solid `#bcbcbc` on a section — the selected
+  card's ring, peek white over the card, no opacity) runs from the middle of the card's left or
+  right edge (a section's title bar) to the pop-up header, with a short stub at each end. A short
+  or nearly level span is a straight line (`|dy|` at most 16px, or the stub ends at most 48px
+  apart); a longer vertical offset is a cubic curve with horizontal tangents. The open card and
+  the pop-up share a 2px ring in the same colour (inset and outside shadows, no layout shift). The
+  line hides when the card is scrolled out of the panel or the pop-up closes, and it follows a
+  drag, a scroll, a resize, and a row change.
+
 - **Fixed: yellow changed-dots in the wrong place; one gap between a field's label and its control.**
   (1) A List's Layout fields (e.g. Columns) showed their yellow dot over the Content tab (above the
   Source buttons): the two tabs share one grid cell and the hidden one was only

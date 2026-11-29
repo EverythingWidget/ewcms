@@ -5,7 +5,7 @@
   the widgets' accent (--c-widget-accent); its actions are on the panel's toolbar while it is
   selected (SectionToolbar.svelte). A click on the row selects it (its section, onselect); a double click or Enter opens its
   settings in the pop-up (onopen, WidgetPopup.svelte); while open, the row is highlighted (open: a
-  full accent ring). Hidden (config.enabled false): its name and title faint.
+  2px inset accent ring). Hidden (config.enabled false): its name and title faint.
   Hovered: a 1px inset ring (--c-widget-line-hover); keyboard focus: the cyan focus ring.
     widget      { id, type, title?, config? }
     onopen     () => open its settings (a double click, Enter)
@@ -166,7 +166,7 @@
 
     // its settings open in the pop-up: a full accent ring (stays while the pop-up is open)
     &.is-open {
-      box-shadow: inset 0 0 0 1px var(--c-widget-accent);
+      box-shadow: inset 0 0 0 2px var(--c-widget-accent);
     }
 
     // Ctrl/Cmd held, another section's widgets selected: not clickable (nothing moves)
