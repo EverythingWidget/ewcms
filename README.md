@@ -130,6 +130,8 @@ npm run mock:serve      # the mock sandbox's dev server (MOCK_SITE=<a site's fol
 Requires Node `^20.19.0 || >=22.12.0` (Vite 8's engines). `npm run mock` passes
 `--experimental-websocket`, which only Node 20 needs.
 
+**Building the editor UI:** read [docs/building-blocks.md](docs/building-blocks.md) first: for each job (a label + control, a switch, a choice, a dropdown, a window, a list) it names the one component to use, and the places that are still two systems. A second copy of a pattern is extracted into its component, with a guard test, before it is committed.
+
 The sections below call the engine's files by their path in this repo and the site's files by
 theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
 

@@ -1,0 +1,60 @@
+# Editor building blocks
+
+For each UI job in the editor (`src/editor/svelte`) there is **one** component. Use it; do not write
+the markup again.
+
+**The rules**
+
+1. **Before writing markup for a job, look here.** A label + control, a switch, a choice of 2–5
+   options, a dropdown, a note, a window: it is already a component.
+2. **A second copy of a pattern means extracting it into the component first**, in the same
+   change, then using it. Never add a "just this once" copy.
+3. **Every cleanup ships a guard test** (`test/field-unify.test.mjs`, `segmented-unify.test.mjs`,
+   `switch-unify.test.mjs`): no other file makes that markup or styles that look.
+4. **Nothing moves.** A migration keeps the look pixel for pixel; screenshot before and after
+   (`npm run mock -- <name>`, `sandbox/README.md`) and say what changed if anything must.
+5. This list can't go stale: `test/building-blocks.test.mjs` fails when a component that three or
+   more editor files import is not named here, or this file names one that is gone.
+
+## One system: use it
+
+- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.tf` / `.tf__label`. `type` is `text` (default), `multiline`, `number`, `date`, `select`, `seg`, `boolean`, `photo`, `spot`, `none`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />`
+- **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `help` (a line under), `tip` (an (i) after the label), `reset`, `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
+- **An on/off**: `Switch.svelte` (a Field of `type="boolean"` renders it). In a Field row use the Field; in a bar or heading use it alone. Needs `label` or `labelledby`. `<Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />`
+- **A choice of 2–5 options**: `SegmentedControl.svelte` (a Field of `type="seg"` renders it). Default `mode="radio"`: one always picked, arrow keys. `mode="buttons"`: the same joined look, each button an action (no picked one). `variant` `icon` / `hset` / `compact`. `<Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />`; actions: `<SegmentedControl mode="buttons" variant="hset" label="Layer" options={[{ value: 'forward', text: 'Bring forward', onclick: () => layer(1) }, …]} />`
+- **A long list of options**: `Select.svelte`. Never a native `<select>`. Groups, hints, `search`, `compact` for a label row. `<Select value={lang} options={languageOptions(lang)} onchange={(v) => set('lang', v)} />`; as a field, `<Field type="select" options={…} />` (`ColorThemePicker`)
+- **A floating panel from a button (a picker, a grid, a ratio list)**: `Popover.svelte`. Anchored, kept on screen, closes on outside click / Esc. `<Popover open={open} anchor={btn} label="Aspect ratio" onclose={() => (open = false)}>…</Popover>`. Pickers built on it: `Position.svelte`, `EasePicker.svelte`, `ColorSlot.svelte` + `ColorPicker.svelte`.
+- **A tab bar**: `Tabs.svelte`. A row that switches a panel or a view (not a value: that is a SegmentedControl). `<Tabs tabs={TABS} value={tab} onpick={pickTab} label="Page" id={tabsId} panel="{tabsId}-panel" />`
+- **A short explanation of a setting**: `InfoHelp.svelte`, or `Field`'s `tip`. The (i) note. `<InfoHelp label="About source files">…</InfoHelp>`; in a Field, `tip={snippet}`. A line of help under a field is `Field`'s `help`.
+- **An action button**: `Button.svelte`. `variant` primary / danger / file, `size`, `icon`, `iconOnly`, `square`. `<Button size="small" icon="copy" iconOnly label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip).
+- **A collapsible section / a titled card**: `Collapsible.svelte`. A panel block with a title bar, `key` to remember open / closed, `bar` snippet for its controls. `<Collapsible key="header:cta" title="CTA button">{#snippet bar()}<Switch … />{/snippet}…</Collapsible>`. A page's section is `SectionCard.svelte` (not collapsible).
+- **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic.
+- **A message after an action**: `toasts.svelte.js`. `toast('Can't move it there', { kind: 'error' })`; `undoToast(store, text)` for an undoable one.
+- **A list you add to, remove from and reorder**: `ListField.svelte` (values), `PhotoList.svelte` (photos), `listDrag` in `list-drag.svelte.js` (the drag). `<ListField label="Dropdown links" items={…} name={nameOf} onmove={…} onremove={…} onadd={…}>{#snippet item(it, i)}…{/snippet}</ListField>`. A new draggable row calls `listDrag({ lists, ondrop })`; it does not write a drag.
+- **A row of an explorer list / a card of the areas**: `ExplorerRow.svelte` / `AreaCard.svelte`. `ExplorerRow` in a window (Sources, Media), `AreaCard` in the panel's areas and site parts. Heads: `BackHead.svelte`, `AreaHead.svelte`.
+- **A link, a source or an item picked**: `LinkField.svelte`, `SourceField.svelte`. `<LinkField {live} edit="{HEADER}#/page" value={entry} onvalue={setLink} />`
+- **A colour from the palette or a theme**: `ColorSlot.svelte` (a palette card), `ColorPicker.svelte` (inside a Popover), `ColorThemePicker.svelte` (the theme's name, a Field select). One undo step for a picker session: `live.store.hold` / `release`.
+
+## In progress: two systems still; do not add a new copy
+
+Use the one named; a new third copy makes the cleanup bigger. (From the duplicate-systems audit; strike a line here in the commit that finishes it.)
+
+- **Hints, warnings and errors.** The grey `.hint` (`.hint small`) is the stand-alone text and the
+  empty state; `Field`'s `help` / `tip` sit next to a field. The one-off warning looks (`.pub-hint`,
+  `.ph__warn`, `.redir__warn`, `.bs__note`, `.stb__hint`, `.tf__hint`) are being folded into one
+  tone modifier on `.hint`. New text: `.hint`, never a new class.
+- **Floating layers.** `Popover` is the one for an anchored layer, but `Select`, `InfoHelp` and the
+  section toolbar's ⋯ menu still have their own `place()`. A new layer: `Popover`; do not write
+  another placement.
+- **The settings pop-up.** `WidgetPopup.svelte` and `SectionPopup.svelte` are twins ("a copy of the
+  widget's"). They become one component; do not make a third pop-up, change both together.
+- **Motion fields.** `MotionField`, `WidgetMotion`, `AnimEditor` still draw `.f` / `.f__top`, a
+  second label row. They move onto `Field`; a new Motion control is a Field type, not `.f`.
+- **Sliders and numbers.** `Field` `type="number"` is the number; the four `type="range"` (Shade,
+  Scroll, Motion) are local. A new slider: wait for the shared one, or ask.
+- **List rows.** `SourcesModal`'s `.srow` re-does `ListField`'s grip row; `ExplorerRow` and
+  `AreaCard` are one card in two components. A new row: `ListField` or `ExplorerRow`.
+- **Colour wells.** `ColorSlot` (a 64px card) and `ColorPart`'s role swatches (compact) both open
+  `ColorPicker`; one well with two sizes is coming. Keep compact compact.
+- **Tokens.** Durations and z-indexes are not tokens yet (match today's numbers); hex only in
+  `_tokens.scss`.
