@@ -29,17 +29,20 @@ test('the photo field in the pop-up: its fill, a 12% thumb, 35% text and icons, 
 });
 
 test('Height / Width: joined, no padding or gaps, 40px buttons, a hover wash', () => {
-  const s = read('SectionSettings.svelte');
-  const hset = s.match(/\n {2}\.hset \{[^}]*\}/)[0];
+  const s = read('SegmentedControl.svelte');
+  const hset = s.match(/\n {2}:global\(\.hset\) \{[^}]*\}/)[0];
   assert.doesNotMatch(hset, /gap|padding/);
   assert.match(hset, /overflow: hidden/);
-  const btn = s.match(/\n {2}\.hset__btn \{[\s\S]*?\n {2}\}/)[0];
+  const btn = s.match(/\n {2}:global\(\.hset__btn\) \{[\s\S]*?\n {2}\}/)[0];
   assert.match(btn, /width: 40px/);
   assert.match(btn, /border-radius: 0/);
   assert.match(
-    btn,
-    /&:hover \{\s*color: var\(--text-strong\);\s*background: var\(--field-hover\);/,
+    s,
+    /:global\(\.hset__btn:hover\) \{\s*color: var\(--text-strong\);\s*background: var\(--field-hover\);/,
   );
+  // SectionSettings and WidgetLayout (the Layer) use it as it is: no group look of their own
+  assert.doesNotMatch(read('SectionSettings.svelte'), /\.hset/);
+  assert.doesNotMatch(read('WidgetLayout.svelte'), /\.hset/);
 });
 
 test('no layout number fields on a widget (placed and sized in the preview)', () => {

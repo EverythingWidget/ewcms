@@ -30,6 +30,7 @@
   import { isPropertyPart, isParts, partText } from '../../render/layout/parts.js';
   import { defaultProperty, hasProperty, ruleOf, SLUG } from '../../render/query.js';
   import { MATCH_TYPES } from '../../render/property-types.js';
+  import SegmentedControl from './SegmentedControl.svelte';
 
   // g: the widget's group; base: its pointer; list: a list widget (All instead of Item); shown:
   // what it shows on the page in the preview (widgetItems)
@@ -283,22 +284,21 @@
         <b>Item</b>: one entry you pick from a list in Sources.
         <b>From URL</b>: the entry the page's address names (only on a [param] page, such as
         /team/[person]/).{/if}{/snippet}
-    <div class="seg" role="radiogroup" aria-label="Source">
-      {#each MODES as [m, label] (m)}
-        {@const noParams = m === 'url' && !params.length}
-        {@const noSources = (m === 'all' || m === 'item') && !sourceIds.length}
-        {@const off = noParams || noSources}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={mode === m}
-          aria-disabled={off || undefined}
-          title={noParams ? NO_PARAMS : noSources ? NO_SOURCES : undefined}
-          class={['seg__btn', mode === m && 'is-active', off && 'is-off']}
-          onclick={() => !off && pickMode(m)}>{label}</button
-        >
-      {/each}
-    </div>
+    <SegmentedControl
+      label="Source"
+      options={MODES.map(([m, text]) => {
+        const noParams = m === 'url' && !params.length;
+        const noSources = (m === 'all' || m === 'item') && !sourceIds.length;
+        return {
+          value: m,
+          text,
+          off: noParams || noSources,
+          title: noParams ? NO_PARAMS : noSources ? NO_SOURCES : undefined,
+        };
+      })}
+      value={mode}
+      onchange={pickMode}
+    />
   </Field>
 
   {#if !custom && mode === 'item'}
@@ -404,12 +404,6 @@
   .bs {
     @include stack(var(--space-3));
     grid-column: 1 / -1;
-  }
-
-  // a mode that can't be used on this page
-  .seg__btn.is-off {
-    opacity: var(--o-disabled);
-    cursor: not-allowed;
   }
 
   .bs__title {

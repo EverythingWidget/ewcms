@@ -49,7 +49,7 @@ test("the List's Source label is its field's own: one label-to-buttons gap", () 
   const lead = read(DIR + 'ListLead.svelte');
   // the label inside the .tf, before the buttons, whatever the caller (the List passes its tip)
   assert.match(ws, /<Field label="Source">\s*\{#snippet tip\(\)\}/);
-  assert.ok(ws.indexOf('<Field label="Source">') < ws.indexOf('class="seg"'));
+  assert.ok(ws.indexOf('<Field label="Source">') < ws.indexOf('<SegmentedControl'));
   assert.match(ws, /\{@render tip_\(\)\}/);
   assert.doesNotMatch(ws, /is-seg-only/);
   // not a separate row above it (the stack's gap came on top of the label's)

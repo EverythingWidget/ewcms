@@ -12,6 +12,7 @@
   import SectionIcon from './SectionIcon.svelte';
   import { ui } from './ui.svelte.js';
   import { setPhoneHeight, setSection, setSectionRows } from '../layout-ops.js';
+  import SegmentedControl from './SegmentedControl.svelte';
   import {
     anchorOf,
     heightOf,
@@ -125,21 +126,15 @@
         page margins, <b>full width</b> runs it from edge to edge.{:else}<b>Height</b>: how tall the
         section is: a number of rows, as tall as its content, or a third, half or all of the screen.
         Content is always centred.{/if}{/snippet}
-    <div class="hset" role="radiogroup" aria-labelledby={id}>
-      {#each options as [value, label, arg] (value)}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={now === value}
-          aria-label={label}
-          title={label}
-          class={['hset__btn', now === value && 'is-active']}
-          onclick={() => pick(at, key, value, now)}
-        >
-          {@render icon(arg)}
-        </button>
-      {/each}
-    </div>
+    <SegmentedControl
+      variant="hset"
+      labelledby={id}
+      options={options.map(([value, text, arg]) => ({ value, text, arg }))}
+      value={now}
+      onchange={(value) => pick(at, key, value, now)}
+    >
+      {#snippet content(o)}{@render icon(o.arg)}{/snippet}
+    </SegmentedControl>
   </Field>
 {/snippet}
 
@@ -221,48 +216,5 @@
     grid-template-columns: max-content max-content;
     gap: var(--gap-fields);
     justify-content: start;
-  }
-
-  // a joined button group (v2): no padding or gaps, its buttons edge to edge (40px each,
-  // the old 36 + its gap, on the 4px grid: the group 4px narrower), 32px tall like the inputs; the picked one in the accent on a
-  // faint ground, a hovered one white on a 17% wash
-  .hset {
-    display: flex;
-    height: var(--size-control);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--field-bg); // filled, as .seg (borderless: no ring)
-    justify-self: start;
-  }
-
-  .hset__btn {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    height: 100%;
-    width: 40px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    color: var(--text-quiet);
-    cursor: pointer;
-    transition:
-      color 0.2s,
-      background 0.2s;
-
-    &:hover {
-      color: var(--text-strong);
-      background: var(--field-hover);
-    }
-
-    &.is-active {
-      background: var(--selected-bg);
-      color: var(--selected-fg);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 </style>

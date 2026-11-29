@@ -50,6 +50,7 @@
   } from '../../render/colors.js';
   import { templatePickerGroups, PRESETS } from '../../widgets/list/presets.js';
   import { atLimit, stepNumber } from '../lib/number-step.js';
+  import SegmentedControl from './SegmentedControl.svelte';
   import {
     buttonModeValue,
     contrastIndex,
@@ -259,17 +260,13 @@
     </Field>
     {#if row.glass}
       <div class="crole__ctl">
-        <div class="seg crole__mode" role="radiogroup" aria-label="{row.label}: fill">
-          {#each BUTTON_CHOICES as [mode, text] (mode)}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={row.mode === mode}
-              class={['seg__btn', row.mode === mode && 'is-active']}
-              onclick={() => pick(spec, buttonModeValue(theme(), spec, mode))}>{text}</button
-            >
-          {/each}
-        </div>
+        <SegmentedControl
+          class="crole__mode"
+          label="{row.label}: fill"
+          options={BUTTON_CHOICES.map(([value, text]) => ({ value, text }))}
+          value={row.mode}
+          onchange={(mode) => pick(spec, buttonModeValue(theme(), spec, mode))}
+        />
       </div>
     {/if}
     <div
@@ -845,7 +842,7 @@
     margin-bottom: var(--space-1);
   }
 
-  .crole__mode {
+  .crole__ctl > :global(.crole__mode) {
     flex: 1;
   }
 

@@ -16,6 +16,7 @@
   import { ui, clearAnim } from './ui.svelte.js';
   import { GENERIC_TYPES, animModel, keepFor, layerPtr } from './motion.js';
   import { ANIMATIONS } from '../../render/files.js';
+  import SegmentedControl from './SegmentedControl.svelte';
 
   // cfg: animations.json as edited; items: the page's animated elements; gsap: the preview's;
   // onlibrary(name): open the Animations library (Animations > Motion) at that animation;
@@ -110,18 +111,17 @@
 </div>
 
 <div class="scope">
-  <div class="seg">
-    {#each scopes as [s, label, title] (s)}
-      <button
-        type="button"
-        class={['seg__btn', s === scope && 'is-active']}
-        {title}
-        onclick={() => (sel.scope = s)}
-        >{label}
-        {#if s === 'target'}<span class="scope__id">“{sel.id}”</span>{/if}</button
-      >
-    {/each}
-  </div>
+  <SegmentedControl
+    label="Edits apply to"
+    options={scopes.map(([value, text, title]) => ({ value, text, title }))}
+    value={scope}
+    onchange={(s) => (sel.scope = s)}
+  >
+    {#snippet content(o)}
+      {o.text}
+      {#if o.value === 'target'}<span class="scope__id">“{sel.id}”</span>{/if}
+    {/snippet}
+  </SegmentedControl>
   <p class="hint">Edits apply to: {scopes.find((s) => s[0] === scope)[2]}.</p>
 </div>
 
@@ -219,7 +219,7 @@
       text-transform: none;
     }
 
-    .seg {
+    :global(.seg) {
       margin-bottom: var(--space-2);
     }
 

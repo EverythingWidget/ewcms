@@ -227,6 +227,17 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One segmented control, with arrow keys.** Every joined group of buttons (Source, Size, Content
+  box, the aspect ratios, Kind in Add page, the colour roles' Button fill, Curtain on this page,
+  the Motion segments and the animation scope, the Desktop | Phone toggle, a section's Height and
+  Width, the widget's Layer, and every Field of type `seg`) is the one `SegmentedControl` now; its
+  look lives there only (`.seg`, `.hset`), and the per-place copies are gone. Looks the same,
+  pixel for pixel. A group of choices is a radio group: one tab stop (the picked one) and the arrow
+  keys move and pick (Left / Up before, Right / Down after, wrapping; Home / End jump); the Motion
+  and animation-scope groups had no roles at all, they have them now. The Layer buttons are the
+  same group in its `buttons` mode: each an action of its own, nothing picked. A test
+  (`segmented-unify`) keeps hand-written groups out.
+
 - **One field system: every label + control is a Field.** The hand-written `.tf` / `.tf__label`
   copies (about 20 components: the modals, Site settings, Redirects, SEO, the Header, the Curtain
   and Fade, the Scroll backdrop, colour roles, the widget popup's Source, Layout and List rows, …)

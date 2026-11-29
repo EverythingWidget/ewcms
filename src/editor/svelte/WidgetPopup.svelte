@@ -215,8 +215,8 @@
   }
 
   // inside it: the controls read the role colours (surface() above); left here, what is the
-  // pop-up's own shape: the tabs stay put (48px) while the body scrolls, the layer buttons one
-  // joined group (40px each); card buttons use Button.svelte's filled look
+  // pop-up's own shape: the tabs stay put (48px) while the body scrolls; card
+  // buttons use Button.svelte's filled look
   .wpop .wpop__body {
     :global(.card__tabs) {
       position: sticky;
@@ -227,18 +227,6 @@
 
     :global(.tabs__btn) {
       height: 48px;
-    }
-
-    :global(.hset) {
-      gap: 0;
-      padding: 0;
-      overflow: hidden;
-    }
-
-    :global(.hset__btn) {
-      width: 40px;
-      height: 100%;
-      border-radius: 0;
     }
 
     // card / photo buttons keep Button.svelte's filled look (field-bg, 8px corners)

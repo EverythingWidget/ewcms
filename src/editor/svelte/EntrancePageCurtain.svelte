@@ -14,6 +14,7 @@
   import { setCurtainMode } from './entrance-curtain.js';
   import { splitEdit } from '../../render/helpers.js';
   import { CURTAIN_MODES, curtainMode } from '../../client/anim/curtain.js';
+  import SegmentedControl from './SegmentedControl.svelte';
 
   let { live, onsettings } = $props();
 
@@ -53,17 +54,12 @@
       {#snippet tip()}<b>Curtain</b>: a panel that covers the screen while a visitor goes from one
         page to the next. <b>Site default</b> uses the site's curtain (Animations > Page entrance),
         <b>Off</b> skips it on this page: a page fade instead.{/snippet}
-      <div class="seg" role="radiogroup" aria-label="Curtain on this page">
-        {#each CURTAIN_MODES as m (m)}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={mode === m}
-            class={['seg__btn', mode === m && 'is-active']}
-            onclick={() => setCurtainMode(live.store, page, m)}>{LABELS[m]}</button
-          >
-        {/each}
-      </div>
+      <SegmentedControl
+        label="Curtain on this page"
+        options={CURTAIN_MODES.map((m) => ({ value: m, text: LABELS[m] }))}
+        value={mode}
+        onchange={(m) => setCurtainMode(live.store, page, m)}
+      />
     </Field>
     <!-- one line for both choices, so switching moves nothing -->
     <p class="hint small page-curtain__note">

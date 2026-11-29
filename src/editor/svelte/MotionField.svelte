@@ -22,6 +22,7 @@
   import { showValue } from '../lib/show-value.js';
   import EasePicker from './EasePicker.svelte';
   import { formatValue } from './motion.js';
+  import SegmentedControl from './SegmentedControl.svelte';
 
   let { def, value, gsap, view = 'edit', onvalue, actions } = $props();
 
@@ -108,18 +109,12 @@
           </datalist>
         {/if}
       {:else if def.kind === 'segment'}
-        <div class="seg">
-          {#each def.options as [v, text] (text)}
-            <button
-              type="button"
-              class={[
-                'seg__btn',
-                JSON.stringify(v) === JSON.stringify(value ?? def.options[0][0]) && 'is-active',
-              ]}
-              onclick={() => onvalue(def.path, v)}>{text}</button
-            >
-          {/each}
-        </div>
+        <SegmentedControl
+          label={def.label}
+          options={def.options.map(([v, text]) => ({ value: JSON.stringify(v), text }))}
+          value={JSON.stringify(value ?? def.options[0][0])}
+          onchange={(v) => onvalue(def.path, JSON.parse(v))}
+        />
       {:else if def.kind === 'ease'}
         <EasePicker {gsap} value={value ?? 'none'} onpick={(v) => onvalue(def.path, v)} />
       {/if}

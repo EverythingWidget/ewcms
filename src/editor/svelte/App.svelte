@@ -40,6 +40,7 @@
   import { writeUrl } from './persist.js';
   import { MOD, plural } from '../lib/format.js';
   import { swapView } from '../lib/slide.js';
+  import SegmentedControl from './SegmentedControl.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js);
   // actions: setPanel, setPageTab, setMode, pickTarget, save, refreshStatus, pagesOp
@@ -244,21 +245,13 @@
         and a section's height, change only the view you are in; Auto height, Rows and Aspect are shared.
         Phone is 60 columns wide; a widget not yet placed there stacks full width in page order.</InfoHelp
       >
-      <div class="seg ed-vp" role="radiogroup" aria-label="Preview size">
-        {#each VIEWPORTS as [value, label, icon] (value)}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={ui.viewport === value}
-            class={['seg__btn', ui.viewport === value && 'is-active']}
-            title={label}
-            aria-label={label}
-            onclick={() => (ui.viewport = value)}
-          >
-            <i class="fa-solid fa-{icon}" aria-hidden="true"></i>
-          </button>
-        {/each}
-      </div>
+      <SegmentedControl
+        variant="icon"
+        label="Preview size"
+        options={VIEWPORTS.map(([value, text, icon]) => ({ value, text, icon }))}
+        value={ui.viewport}
+        onchange={(v) => (ui.viewport = v)}
+      />
       <span class="ed-foot__gap"></span>
       {#if editing}
         <Button
@@ -438,19 +431,6 @@
   .ed-foot__gap {
     flex: 1 !important;
     min-width: 0;
-  }
-
-  // Desktop | Phone: the editor's .seg, icon-only 32×32 cells, as tall as the buttons
-  .ed-vp .seg__btn {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: var(--size-control);
-    height: var(--size-control);
-    padding: 0;
-    font-size: var(--fs-lg);
-    line-height: 1;
   }
 
   .ed-pending {

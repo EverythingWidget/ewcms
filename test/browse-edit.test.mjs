@@ -93,11 +93,12 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
   const foot = app.slice(app.indexOf('<footer class="ed-foot">'), app.indexOf('</footer>'));
   assert.match(app, /\['desktop', 'Desktop', 'desktop'\]/);
   assert.match(app, /\['phone', 'Phone', 'mobile-screen-button'\]/);
-  assert.match(foot, /class="seg ed-vp" role="radiogroup"/);
-  assert.match(foot, /aria-checked=\{ui\.viewport === value\}/);
+  // the one SegmentedControl, icon cells (its 32×32 look is its own: SegmentedControl.svelte)
+  assert.match(foot, /<SegmentedControl\s+variant="icon"\s+label="Preview size"/);
+  assert.match(foot, /value=\{ui\.viewport\}/);
   const order = [
     'label="About Desktop and Phone"',
-    'ed-vp',
+    'label="Preview size"',
     'ed-foot__gap',
     '{#if editing}',
     'icon="rotate-left"',
@@ -109,8 +110,8 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
     at.join(' '),
   );
   assert.match(
-    app,
-    /\.ed-vp \.seg__btn \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
+    src('svelte/SegmentedControl.svelte'),
+    /\.seg--icon \.seg__btn\)? \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
   );
   // Sources and Media open from the areas' list only (AreaList.svelte), not from here
   assert.doesNotMatch(foot, /label="Sources"|label="Media"|openSources|openMedia/);

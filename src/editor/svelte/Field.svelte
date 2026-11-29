@@ -45,6 +45,7 @@
   import Button from './Button.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import Select from './Select.svelte';
+  import SegmentedControl from './SegmentedControl.svelte';
   import { countGroups } from '../property-groups.js';
   import Position from './Position.svelte';
   import { baseName } from '../../render/files.js';
@@ -370,21 +371,13 @@
       {/if}
     </div>
   {:else if type === 'seg'}
-    <div class="seg" role="radiogroup" aria-label={label}>
-      {#each options as [v, text] (v)}
-        {@const on = (value || unset) === v}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={on}
-          class={['seg__btn', on && 'is-active']}
-          onclick={() => {
-            onfocus?.();
-            onvalue(v);
-          }}>{text}</button
-        >
-      {/each}
-    </div>
+    <SegmentedControl
+      {label}
+      options={options.map(([v, text]) => ({ value: v, text }))}
+      value={value || unset}
+      {onfocus}
+      onchange={onvalue}
+    />
   {:else if type === 'spot'}
     <Position {options} {value} {unset} {label} id={uid} {onfocus} onchange={onvalue} />
   {:else if type === 'select'}

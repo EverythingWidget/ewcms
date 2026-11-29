@@ -51,7 +51,9 @@ test('Height and Width sit side by side without overlapping in the 380px pop-up'
   const tokens = src('styles/_tokens.scss');
   const space3 = Number(tokens.match(/--space-3: (\d+)px/)[1]);
   const gap = Number(tokens.match(/--gap-fields: (\d+)px/)[1]);
-  const buttons = ss.match(/\.hset__btn \{[\s\S]*?width: (\d+)px;/)[1];
+  const buttons = src('svelte/SegmentedControl.svelte').match(
+    /:global\(\.hset__btn\) \{[\s\S]*?width: (\d+)px;/,
+  )[1];
   assert.equal(Number(buttons), 40);
   const row = 5 * 40 + gap + 2 * 40;
   const body = 380 - 2 * space3;

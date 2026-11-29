@@ -27,6 +27,7 @@
   import { pageTitle, parentId, pathOfId, titleCase } from '../../render/routes.js';
   import { slugify } from '../../render/helpers.js';
   import { childId, linkPage, shownPath } from '../lib/page-tree.js';
+  import SegmentedControl from './SegmentedControl.svelte';
 
   // live: reactive store (live.svelte.js); actions: pagesOp (main.js)
   let { live, actions } = $props();
@@ -185,26 +186,25 @@
     <h3 class="modal__title">Add page</h3>
     <p class="hint small add-page-modal__where">In {shownPath(level || 'home')}</p>
 
-    <div class="seg" role="radiogroup" aria-label="Kind">
-      <button
-        type="button"
-        role="radio"
-        aria-checked={kind === 'page'}
-        class={['seg__btn', kind === 'page' && 'is-active']}
-        disabled={!!noPage}
-        title={noPage || 'A page with its own URL'}
-        onclick={() => (kind = 'page')}>Page</button
-      >
-      <button
-        type="button"
-        role="radio"
-        aria-checked={kind === 'template'}
-        class={['seg__btn', kind === 'template' && 'is-active']}
-        disabled={!!noTemplate}
-        title={noTemplate || 'One page per item of a source'}
-        onclick={() => (kind = 'template')}>[param] page</button
-      >
-    </div>
+    <SegmentedControl
+      label="Kind"
+      value={kind}
+      options={[
+        {
+          value: 'page',
+          text: 'Page',
+          disabled: !!noPage,
+          title: noPage || 'A page with its own URL',
+        },
+        {
+          value: 'template',
+          text: '[param] page',
+          disabled: !!noTemplate,
+          title: noTemplate || 'One page per item of a source',
+        },
+      ]}
+      onchange={(v) => (kind = v)}
+    />
 
     <!-- both kinds: the same height (three rows), so switching moves nothing -->
     <div class="add-page-modal__fields">

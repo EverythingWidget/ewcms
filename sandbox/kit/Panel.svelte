@@ -15,6 +15,7 @@
 <script>
   import Button from '../../src/editor/svelte/Button.svelte';
   import Tabs from '../../src/editor/svelte/Tabs.svelte';
+  import SegmentedControl from '../../src/editor/svelte/SegmentedControl.svelte';
   import { APP } from './styles.js';
 
   let {
@@ -86,20 +87,12 @@
     {/if}
     <section class="ed-body">{@render children?.()}</section>
     <footer class="ed-foot">
-      <div class="seg ed-vp" role="radiogroup" aria-label="Preview size">
-        {#each VIEWPORTS as [on, label, icon] (label)}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={phone === on}
-            class={['seg__btn', phone === on && 'is-active']}
-            title={label}
-            aria-label={label}
-          >
-            <i class="fa-solid fa-{icon}" aria-hidden="true"></i>
-          </button>
-        {/each}
-      </div>
+      <SegmentedControl
+        variant="icon"
+        label="Preview size"
+        options={VIEWPORTS.map(([value, text, icon]) => ({ value, text, icon }))}
+        value={phone}
+      />
       <span class="ed-foot__gap"></span>
       {#if editing}
         <Button icon="rotate-left" iconOnly label="Undo" disabled={!changes} />

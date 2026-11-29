@@ -21,6 +21,7 @@
   import { scaledToFit } from '../../render/layout/type.js';
   import Field from './Field.svelte';
   import InfoHelp from './InfoHelp.svelte';
+  import SegmentedControl from './SegmentedControl.svelte';
   import {
     boxLabels,
     choiceValue,
@@ -64,7 +65,7 @@
 
   // the ratios: a Popover under Aspect, open until a click outside or Esc
   let open = $state(false);
-  let aspectBtn = $state();
+  let sizeSeg = $state();
   // its content box (../../render/layout/place.js): Fit | Fill (types with the switch) and its
   // place; under Fill the place dims where it is (a photo's still crops: it stays)
   const placement = $derived(placementOf(widget.type));
@@ -150,22 +151,18 @@
 {/snippet}
 
 {#snippet layerSet()}
-  <div class="hset" role="group" aria-label="Layer" title="Layer">
-    <button
-      type="button"
-      class="hset__btn"
-      title="Bring forward (])"
-      aria-label="Bring forward"
-      onclick={() => layer(1)}>{@render layerIcon(true)}</button
-    >
-    <button
-      type="button"
-      class="hset__btn"
-      title="Send backward ([)"
-      aria-label="Send backward"
-      onclick={() => layer(-1)}>{@render layerIcon(false)}</button
-    >
-  </div>
+  <SegmentedControl
+    mode="buttons"
+    variant="hset"
+    label="Layer"
+    title="Layer"
+    options={[
+      { value: 'forward', text: 'Bring forward', title: 'Bring forward (])', onclick: () => layer(1) },
+      { value: 'backward', text: 'Send backward', title: 'Send backward ([)', onclick: () => layer(-1) },
+    ]}
+  >
+    {#snippet content(o)}{@render layerIcon(o.value === 'forward')}{/snippet}
+  </SegmentedControl>
 {/snippet}
 
 <div class="fields wl">
@@ -193,61 +190,49 @@
     {:else if part === 'size'}
       <div class="wl__row">
         <div class="wl__size">
-          <div class="seg" role="radiogroup" aria-label="Size">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={size === 'auto'}
-              title="Auto height: as tall as its content"
-              class={['seg__btn', size === 'auto' && 'is-active']}
-              onclick={() => setSize('auto')}
-            >
-              <i class="fa-solid fa-up-down wl__ic" aria-hidden="true"></i>
-              Auto height
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={size === 'rows'}
-              title="Size: a fixed number of rows"
-              class={['seg__btn', size === 'rows' && 'is-active']}
-              onclick={() => setSize('rows')}
-            >
-              <i class="fa-solid fa-grip-lines wl__ic" aria-hidden="true"></i>
-              Rows
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={size === 'aspect'}
-              title="Size: its width × a ratio"
-              bind:this={aspectBtn}
-              class={['seg__btn wl__aspect', size === 'aspect' && 'is-active']}
-              onclick={() => setSize('aspect')}
-            >
-              <i class="fa-solid fa-crop-simple wl__ic" aria-hidden="true"></i>
-              {size === 'aspect' ? `Aspect ${ratio}` : 'Aspect none'}
-            </button>
-          </div>
+          <SegmentedControl
+            bind:this={sizeSeg}
+            variant="compact"
+            label="Size"
+            options={[
+              {
+                value: 'auto',
+                text: 'Auto height',
+                icon: 'up-down',
+                title: 'Auto height: as tall as its content',
+              },
+              {
+                value: 'rows',
+                text: 'Rows',
+                icon: 'grip-lines',
+                title: 'Size: a fixed number of rows',
+              },
+              {
+                value: 'aspect',
+                text: size === 'aspect' ? `Aspect ${ratio}` : 'Aspect none',
+                icon: 'crop-simple',
+                title: 'Size: its width × a ratio',
+                style: 'width: 40%',
+              },
+            ]}
+            value={size}
+            onchange={setSize}
+          />
           <Popover
             open={open && size === 'aspect'}
-            anchor={aspectBtn}
+            anchor={sizeSeg?.buttonOf('aspect')}
             label="Aspect ratio"
             class="wl__pop"
             onclose={() => (open = false)}
           >
             <span class="pov__head">Ratio (width:height)</span>
-            <div class="seg wl__ratios" role="radiogroup" aria-label="Aspect ratio">
-              {#each ASPECTS as r (r)}
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={ratio === r}
-                  class={['seg__btn', ratio === r && 'is-active']}
-                  onclick={() => set({ aspect: r })}>{r}</button
-                >
-              {/each}
-            </div>
+            <SegmentedControl
+              class="wl__ratios"
+              label="Aspect ratio"
+              options={ASPECTS.map((r) => ({ value: r, text: r }))}
+              value={ratio}
+              onchange={(r) => set({ aspect: r })}
+            />
             <label class="wl__line">
               <span class="wl__hint">Custom</span>
               <input
@@ -278,19 +263,12 @@
       </p>
     {:else if part === 'box'}
       <Field label="Content box" half>
-        <div class="seg" role="radiogroup" aria-label="Content box">
-          {#each boxLabels(placement) as [v, text, title] (v)}
-            {@const on = (fill ? 'fill' : 'fit') === v}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={on}
-              {title}
-              class={['seg__btn', on && 'is-active']}
-              onclick={() => setBox(v)}>{text}</button
-            >
-          {/each}
-        </div>
+        <SegmentedControl
+          label="Content box"
+          options={boxLabels(placement).map(([value, text, title]) => ({ value, text, title }))}
+          value={fill ? 'fill' : 'fit'}
+          onchange={setBox}
+        />
       </Field>
     {:else if part === 'placement'}
       <Field label="Placement" half={placement.box}>
@@ -349,29 +327,8 @@
     min-width: 0;
   }
 
-  // its options: small text, an icon before each; fixed shares, so a pick never moves them
-  .wl__size :global(.seg__btn) {
-    display: flex;
-    flex: 1 1 auto;
-    gap: var(--space-1);
-    align-items: center;
-    justify-content: center;
-    padding-inline: var(--space-1);
-    font-size: var(--fs-xs);
-    white-space: nowrap;
-  }
-
-  .wl__size :global(.wl__aspect) {
-    width: 40%;
-  }
-
-  .wl__ic {
-    font-size: var(--fs-xs);
-    opacity: 0.8;
-  }
-
   // in the popover (Popover.svelte): three a row
-  :global(.wl__pop) .wl__ratios {
+  :global(.wl__pop .wl__ratios) {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }
@@ -398,52 +355,5 @@
     flex: 1;
     min-width: 0;
     height: 32px;
-  }
-
-  // SectionSettings.svelte's .hset
-  .hset {
-    display: flex;
-    flex: none;
-    gap: var(--space-1);
-    height: var(--size-control);
-    padding: var(--space-1);
-    border-radius: var(--radius-md);
-    background: var(--field-bg); // filled, as .seg (borderless: no ring)
-    justify-self: start;
-  }
-
-  .hset__btn {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    width: 36px;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--text-quiet);
-    cursor: pointer;
-    transition:
-      color 0.2s,
-      background 0.2s;
-
-    svg {
-      display: block;
-    }
-
-    &:hover:not(:disabled) {
-      background: var(--field-hover);
-      color: var(--text-strong);
-    }
-
-    &:disabled {
-      opacity: var(--o-disabled);
-      cursor: default;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 </style>
