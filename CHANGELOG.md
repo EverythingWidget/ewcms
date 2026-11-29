@@ -227,6 +227,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One settings pop-up.** A widget's and a section's settings windows are the one `SettingsPopup`
+  now; the copy (`SectionPopup` as `WidgetPopup`'s twin: its own drag, placement, header, Locate,
+  ×, Esc and class names) is gone, and the line to the card is drawn by it. The widget's keeps
+  its card colour and accent, the section's its grey; both are 380px wide (the section's already
+  was, only a comment said 360) and look exactly as before. The CSS classes are `.spop` /
+  `.spop--widget` / `.spop--section` now (one `.wpop` / `.spop` pair before).
+
 - **One dropdown: Select and the Style list use Dropdown.** The option list is a `Dropdown` on the `Popover` shell (no tip, 4px gap, `width="fit"`: at least the trigger, as wide as the content, at most the pane minus 16px). Select keeps its combobox, type-ahead, search and groups; a compact Select's list is `align="end"`. The widget toolbar's Style list shows typography specimens in the `option` snippet; the tick is on the right edge of every row (it was after the tag). Select's `place()` / `.sel__list` shell and the Style list's `.btb__pop.is-list` shell are gone. The list has the Popover's fill `#101010`, ring `#262626` and shadow, a `#3CF` tick, and the selected tint `#14272D`. Inside a modal it measures against the dialog, not the window.
 
 - **One ⋯ menu: the section toolbar uses Popover.** The section toolbar's more menu is a

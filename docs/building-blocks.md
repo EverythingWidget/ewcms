@@ -30,6 +30,7 @@ the markup again.
 - **A line of explanation, an empty state, a warning or an error**: `Hint.svelte`. One size (11px on 16px lines), no `small`. `tone` default (muted text: no box, no icon), `warn` (amber) or `error` (red): a box with a triangle, `role` status / alert; `flush` for margin 0. A button inside is a whole-line link. `<Hint>Edits apply to: {scope}.</Hint>`; `<Hint tone="warn">{w}</Hint>`. Next to a field use `Field`'s `help` / `tip` instead. Never `class="hint"`.
 - **An action button**: `Button.svelte`. `variant` primary / danger / file, `size`, `icon`, `iconOnly`, `square`. `<Button size="small" icon="copy" iconOnly label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip).
 - **A collapsible section / a titled card**: `Collapsible.svelte`. A panel block with a title bar, `key` to remember open / closed, `bar` snippet for its controls. `<Collapsible key="header:cta" title="CTA button">{#snippet bar()}<Switch … />{/snippet}…</Collapsible>`. A page's section is `SectionCard.svelte` (not collapsible).
+- **A settings window over the preview (a widget's, a section's)**: `SettingsPopup.svelte`. It owns the place (12px left of the panel, `widget-popup.js`), the drag by the header, the header (icon, name, Locate, ×), Esc, the line to the card (`PopupConnector`), 380px and the tone (`widget`: the widgets' card colour with the accent; `section`: the cards' grey). A new one is a new caller that supplies the content, not a new window. `<SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}><SectionSettings … /></SettingsPopup>` (`SectionPopup`, `WidgetPopup`)
 - **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic.
 - **A message after an action**: `toasts.svelte.js`. `toast('Can't move it there', { kind: 'error' })`; `undoToast(store, text)` for an undoable one.
 - **A list you add to, remove from and reorder**: `ListField.svelte` (values), `PhotoList.svelte` (photos), `listDrag` in `list-drag.svelte.js` (the drag). `<ListField label="Dropdown links" items={…} name={nameOf} onmove={…} onremove={…} onadd={…}>{#snippet item(it, i)}…{/snippet}</ListField>`. A new draggable row calls `listDrag({ lists, ondrop })`; it does not write a drag.
@@ -41,8 +42,6 @@ the markup again.
 
 Use the one named; a new third copy makes the cleanup bigger. (From the duplicate-systems audit; strike a line here in the commit that finishes it.)
 
-- **The settings pop-up.** `WidgetPopup.svelte` and `SectionPopup.svelte` are twins ("a copy of the
-  widget's"). They become one component; do not make a third pop-up, change both together.
 - **Motion fields.** `MotionField`, `WidgetMotion`, `AnimEditor` still draw `.f` / `.f__top`, a
   second label row. They move onto `Field`; a new Motion control is a Field type, not `.f`.
 - **Sliders and numbers.** `Field` `type="number"` is the number; the four `type="range"` (Shade,
