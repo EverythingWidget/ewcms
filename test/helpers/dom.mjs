@@ -69,7 +69,7 @@ async function boot() {
   );
 }
 
-/** Compile src/editor/svelte/<name> (markup and script only: the scoped styles need Sass) and return its component, mount, unmount and flushSync. */
+/** Compile src/editor/svelte/<name> (markup and script only: the scoped styles need Sass) and return its component, mount, unmount, flushSync and createRawSnippet. */
 export async function load(name) {
   await boot();
   const source = (await readFile(`src/editor/svelte/${name}`, 'utf8')).replace(
@@ -80,7 +80,14 @@ export async function load(name) {
   const file = join(dir, `${name}.mjs`);
   await writeFile(file, js.code);
   const { mount, unmount, flushSync } = svelte;
-  return { Component: (await import(pathToFileURL(file).href)).default, mount, unmount, flushSync };
+  const { createRawSnippet } = svelte;
+  return {
+    Component: (await import(pathToFileURL(file).href)).default,
+    mount,
+    unmount,
+    flushSync,
+    createRawSnippet,
+  };
 }
 
 /** Remove the compiled copies. */
