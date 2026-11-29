@@ -330,7 +330,7 @@ kbd {
 .f__top {
   @include row(var(--space-2));
   min-height: 20px; // like the switch, badge and reset in it
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--gap-label);
 }
 
 .f__label {
@@ -622,7 +622,7 @@ kbd {
 
 .tf__label {
   @include row(var(--space-2));
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--gap-label);
   min-height: 24px;
   @include muted;
   color: var(--text-quiet);

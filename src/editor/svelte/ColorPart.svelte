@@ -637,10 +637,6 @@
   .crole {
     position: relative;
     padding-left: var(--space-3);
-
-    .tf__label {
-      margin-bottom: var(--space-1);
-    }
   }
 
   .crole__name {

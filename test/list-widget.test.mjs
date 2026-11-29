@@ -671,7 +671,10 @@ test('ListLead: Source Custom is config.custom, no Items switch', () => {
   assert.match(lead, /WidgetSource/);
   assert.match(lead, /oncustom/);
   assert.match(lead, /<TemplateActions/);
-  assert.match(lead, /ll__source-head/);
+  // its Source label is WidgetSource's own (inside the field, one gap to the buttons); the tip is the List's
+  assert.doesNotMatch(lead, /ll__source-head/);
+  assert.match(lead, /\{tip\}/);
+  assert.match(lead, /<b>All<\/b>: every item of a list in Sources/);
   // ListField has no second title; Add sits on its own row under the items
   assert.match(lead, /label=""/);
   assert.match(lead, /ariaLabel="Items"/);

@@ -167,6 +167,14 @@
   }
 </script>
 
+{#snippet tip()}
+  <b>Source</b>: where the List gets its items, one copy of the template each.
+  <b>From URL</b>: the items that match the page's address (only on a [param] page).
+  <b>All</b>: every item of a list in Sources. <b>None</b>: no items. <b>Custom</b>: items you add
+  here by hand. <b>Order</b>: the source's; drag its items in Sources to change it (Custom: drag
+  them here).
+{/snippet}
+
 {#snippet itemFields(fields)}
   {@const halves = pairedHalves(fields)}
   <div class="fields">
@@ -242,17 +250,6 @@
     />
   </div>
 
-  <div class="ll__source-head">
-    <span class="tf__label"
-      >Source<InfoHelp label="About Source"
-        ><b>Source</b>: where the List gets its items, one copy of the template each.
-        <b>From URL</b>: the items that match the page's address (only on a [param] page).
-        <b>All</b>: every item of a list in Sources. <b>None</b>: no items. <b>Custom</b>: items you
-        add here by hand. <b>Order</b>: the source's; drag its items in Sources to change it
-        (Custom: drag them here).</InfoHelp
-      ></span
-    >
-  </div>
   <WidgetSource
     {g}
     {live}
@@ -263,6 +260,7 @@
     {onsource}
     {custom}
     oncustom={() => setListCustom(live.store, g.file, base)}
+    {tip}
   />
 
   {#if showOnlyOn}
@@ -346,10 +344,5 @@
 
   .ll__is {
     color: var(--c-text-muted);
-  }
-
-  .ll__source-head {
-    @include row(var(--space-2));
-    justify-content: space-between;
   }
 </style>

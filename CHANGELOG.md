@@ -227,6 +227,16 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Fixed: yellow changed-dots in the wrong place; one gap between a field's label and its control.**
+  (1) A List's Layout fields (e.g. Columns) showed their yellow dot over the Content tab (above the
+  Source buttons): the two tabs share one grid cell and the hidden one was only
+  `visibility: hidden`, which a dot's own `visibility: visible` beats. The hidden tab is now
+  `opacity: 0` too, so nothing in it shows. (2) The List's **Source** title sat outside its field
+  (a 12px stack gap on top of the label's own 8px): its label is now the field's own, with the
+  List's help text passed in, so it is the same gap as every field. (3) The label-to-control gap is
+  one token, `--gap-label` (8px, `--space-2`), used by `.tf__label` and `.f__top`; the colour
+  roles' own 4px override is gone (each role is 4px taller), and the Scroll backdrop pair's
+  label row is `24px + --gap-label`. Nothing else moves.
 - **A popover's tip is never dropped.** The shared popover (the colour picker, the Ease grid, the
   props table, Position, Aspect ratio) used to leave its tip off when it could not sit fully
   above or below its trigger, and sat over the trigger instead. It now always sits fully on one

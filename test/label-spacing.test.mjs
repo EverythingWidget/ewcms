@@ -1,0 +1,60 @@
+// A field's label: one gap to its control (--gap-label), its unsaved dot only by its own label,
+// the List's Source label inside its field
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const read = (f) => readFileSync(f, 'utf8');
+const DIR = 'src/editor/svelte/';
+const sources = readdirSync(DIR)
+  .filter((f) => f.endsWith('.svelte'))
+  .map((f) => [f, read(DIR + f)]);
+const tokens = read('src/editor/styles/_tokens.scss');
+const editor = read('src/editor/styles/editor.scss');
+
+test('the label gap is one token: a label row → its control, the same everywhere', () => {
+  assert.match(tokens, /--gap-label: var\(--space-2\);/);
+  assert.match(editor, /\.tf__label \{[^}]*margin-bottom: var\(--gap-label\);/);
+  assert.match(editor, /\.f__top \{[^}]*margin-bottom: var\(--gap-label\);/);
+  // no component sets its own: .tf__label / .f__top margin-bottom is the token's, or 0 where the
+  // label row is made as tall as the control row (Scroll backdrop's pair)
+  for (const [f, s] of sources) {
+    for (const m of s.matchAll(/(?:\.tf__label|\.f__top)\)?\s*\{([^}]*)\}/g)) {
+      const margin = m[1].match(/margin-bottom:\s*([^;]+);/);
+      if (margin)
+        assert.ok(
+          margin[1] === 'var(--gap-label)' || margin[1] === '0',
+          `${f}: .tf__label margin-bottom ${margin[1]}`,
+        );
+    }
+  }
+  assert.match(
+    read(DIR + 'ScrollBackdrop.svelte'),
+    /min-height: calc\(24px \+ var\(--gap-label\)\);/,
+  );
+  assert.doesNotMatch(read(DIR + 'ColorPart.svelte'), /\.tf__label \{/);
+});
+
+test("a hidden pane that stays laid out hides all of it: an unsaved dot's visible can't show through", () => {
+  // .tf.is-unsaved > .tf__label::after sets visibility: visible, which beats a parent's hidden
+  // (the Layout tab's dots appeared over the Content tab)
+  const insp = read(DIR + 'WidgetInspector.svelte');
+  const rule = insp.match(/\.card__pane\.is-hidden \{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /visibility: hidden;/);
+  assert.match(rule, /opacity: 0;/);
+  assert.match(insp, /inert=\{tab !== 'layout'\}/);
+  assert.match(insp, /inert=\{tab !== 'content'\}/);
+});
+
+test("the List's Source label is its field's own: one label-to-buttons gap", () => {
+  const ws = read(DIR + 'WidgetSource.svelte');
+  const lead = read(DIR + 'ListLead.svelte');
+  // the label inside the .tf, before the buttons, whatever the caller (the List passes its tip)
+  assert.match(ws, /<div class="tf">\s*<span class="tf__label"\s*>Source/);
+  assert.ok(ws.indexOf('tf__label') < ws.indexOf('class="seg"'));
+  assert.match(ws, /\{@render tip\(\)\}/);
+  assert.doesNotMatch(ws, /is-seg-only/);
+  // not a separate row above it (the stack's gap came on top of the label's)
+  assert.doesNotMatch(lead, /ll__source-head/);
+  assert.doesNotMatch(lead, /<span class="tf__label"\s*>Source</);
+});

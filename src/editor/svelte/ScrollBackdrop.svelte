@@ -256,7 +256,8 @@
 
     :global(.tf__label) {
       justify-content: space-between;
-      min-height: 32px;
+      // the label row as tall as the control row below (24px + the label gap), no margin
+      min-height: calc(24px + var(--gap-label));
       margin-bottom: 0;
     }
   }

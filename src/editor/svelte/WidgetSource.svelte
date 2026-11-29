@@ -2,7 +2,7 @@
   A widget's source, first in its Content tab (WidgetInspector.svelte; src/render/layout/source.js):
     Source       Item / All (a list widget) · From URL · None · Custom (a List: config.custom),
                  one segmented row; From URL only on a [param] page (greyed elsewhere, its
-                 tooltip says why). The Source label sits in the parent when provided (ListLead).
+                 tooltip says why). Its label is a field's own (the List's tip: `tip`).
     the item     Item: the item selector (SourceField.svelte, an item); All and From URL: its
                  source (the same selector, a list)
     Match the address
@@ -43,6 +43,7 @@
     onsource,
     custom = false,
     oncustom = null,
+    tip = null,
   } = $props();
 
   const NO_PARAMS = 'This page’s address has no params to match';
@@ -275,18 +276,17 @@
 </script>
 
 <div class="bs" bind:this={el}>
-  <div class={['tf', oncustom && 'is-seg-only']}>
-    {#if !oncustom}
-      <span class="tf__label"
-        >Source<InfoHelp label="About Source"
-          ><b>Source</b>: where this widget can take values from instead of you typing them, e.g. a
-          name from a list in Sources, shown where its text has <b>{'{name}'}</b>. <b>None</b>: only
-          what you type (most widgets). <b>Item</b>: one entry you pick from a list in Sources.
+  <div class="tf">
+    <span class="tf__label"
+      >Source<InfoHelp label="About Source"
+        >{#if tip}{@render tip()}{:else}<b>Source</b>: where this widget can take values from
+          instead of you typing them, e.g. a name from a list in Sources, shown where its text has
+          <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
+          <b>Item</b>: one entry you pick from a list in Sources.
           <b>From URL</b>: the entry the page's address names (only on a [param] page, such as
-          /team/[person]/).</InfoHelp
-        ></span
-      >
-    {/if}
+          /team/[person]/).{/if}</InfoHelp
+      ></span
+    >
     <div class="seg" role="radiogroup" aria-label="Source">
       {#each MODES as [m, label] (m)}
         {@const noParams = m === 'url' && !params.length}
@@ -406,14 +406,6 @@
   .bs {
     @include stack(var(--space-3));
     grid-column: 1 / -1;
-
-    .tf__label {
-      margin-bottom: var(--space-2);
-    }
-
-    .tf.is-seg-only .tf__label {
-      margin-bottom: 0;
-    }
   }
 
   // a mode that can't be used on this page

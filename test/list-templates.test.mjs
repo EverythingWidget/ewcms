@@ -343,7 +343,7 @@ test('the panel: a Template picker and Duplicate preset, in both modes, no shift
   assert.match(actions, /'ta__note', !note && 'is-hidden'/);
   assert.match(actions, /templatesOp\(\{ op: 'add'/);
   // the template picker is above Source / Custom, shared by both modes
-  assert.ok(lead.indexOf('data-template-picker') < lead.indexOf('ll__source-head'));
+  assert.ok(lead.indexOf('data-template-picker') < lead.indexOf('<WidgetSource'));
   // the generic settings leave it to ListLead
   assert.equal(WIDGET_TYPES.list.config.find((c) => c.key === 'template').lead, true);
   assert.match(read('src/editor/svelte/GroupFields.svelte'), /!c\.lead &&/);

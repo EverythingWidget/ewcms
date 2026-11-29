@@ -255,7 +255,10 @@
     min-width: 0;
   }
 
+  // opacity too: a child that sets visibility: visible (a field's unsaved dot, a reset arrow) would
+  // otherwise show through the hidden pane, over the one in view
   .card__pane.is-hidden {
     visibility: hidden;
+    opacity: 0;
   }
 </style>
