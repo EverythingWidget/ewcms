@@ -121,11 +121,13 @@ test('timing: its own values and Customize timing; the reset arrow, dimmed inher
   assert.match(scroll, /bridge\.scrubTo\(el, progress \/ 100\)/);
 });
 
-test('a widget row: its animation tag, the 16px chevron room, Replay; its motion in its card', () => {
+test('a widget row: its animation tag, the chevron column only with elements, Replay; its motion in its card', () => {
   const row = src('WidgetRow.svelte');
   assert.match(row, /<span class="brow__anim">\{motion\.animation \|\| 'none'\}<\/span>/);
-  // the chevron's room on every row, the chevron only with animated elements
-  assert.match(row, /<span class="brow__disclosure">\s*\{#if motion\.elements\}/);
+  // the chevron's 16px column only on a row with animated elements: an empty one is a fake gap
+  assert.match(row, /\{#if motion\?\.elements\}\s*<span class="brow__disclosure">\s*<button/);
+  assert.doesNotMatch(row, /\{#if motion\}\s*<span class="brow__disclosure">/);
+  assert.equal((row.match(/brow__disclosure">/g) || []).length, 1);
   assert.match(row, /\.brow__disclosure \{[^}]*width: 16px;/);
   // Replay: 32px, its room kept, disabled without an animation
   assert.match(row, /disabled=\{!motion\.animation\}\s*onclick=\{motion\.onreplay\}/);

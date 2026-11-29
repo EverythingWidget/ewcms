@@ -19,9 +19,9 @@
     motion      optional (a page's Sections tab): { animation, elements, expanded, ontoggle,
                 onreplay }. The row then shows, after its name, its animation as a quiet tag
                 ("none" without one) and Replay, a 32px play button (its room always kept,
-                disabled without an animation); before its name a chevron's 16px room, always
-                kept, the chevron drawn when it has animated elements (data-anim: elements),
-                expanded: open (ontoggle)
+                disabled without an animation); before its name, only when it has animated
+                elements (data-anim: elements), a chevron in a 16px column (no elements: no
+                column, no gap), expanded: open (ontoggle)
     body        optional snippet: the card's body under its 48px row (the widget's motion while
                 it is selected, WidgetMotion.svelte); the ring goes round the whole card
     after       optional snippet: under the card (its animated elements, MotionElements.svelte)
@@ -78,22 +78,20 @@
       <span class="brow__grip" title="Drag to reorder" aria-hidden="true" onpointerdown={ongrab}
         ><i class="fa-solid fa-grip-vertical"></i></span
       >
-      {#if motion}
+      {#if motion?.elements}
         <span class="brow__disclosure">
-          {#if motion.elements}
-            <button
-              type="button"
-              class="brow__toggle"
-              aria-expanded={motion.expanded}
-              aria-label="Animated elements of {label}"
-              title={motion.expanded ? 'Hide its animated elements' : 'Show its animated elements'}
-              onclick={motion.ontoggle}
-              ><i
-                class={['fa-solid fa-chevron-right brow__caret', motion.expanded && 'is-open']}
-                aria-hidden="true"
-              ></i></button
-            >
-          {/if}
+          <button
+            type="button"
+            class="brow__toggle"
+            aria-expanded={motion.expanded}
+            aria-label="Animated elements of {label}"
+            title={motion.expanded ? 'Hide its animated elements' : 'Show its animated elements'}
+            onclick={motion.ontoggle}
+            ><i
+              class={['fa-solid fa-chevron-right brow__caret', motion.expanded && 'is-open']}
+              aria-hidden="true"
+            ></i></button
+          >
         </span>
       {/if}
       <button
@@ -249,7 +247,7 @@
     }
   }
 
-  // the chevron's room: 16px, kept on every row (rows with and without elements stay aligned)
+  // the chevron's 16px column: only on a row with animated elements (an empty one would be a gap)
   .brow__disclosure {
     display: grid;
     flex: none;
