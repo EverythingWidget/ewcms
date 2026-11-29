@@ -11,6 +11,17 @@
   grab: a pointerdown on the photo (a list's drag handle, PhotoList.svelte); the thumbnail or Change opens the Media window on it (MediaModal.svelte), which
   stores the photo picked there in this field: one undo step. No text input.
   Used by the Pages panel, the Sources modal and Settings.
+  The one label + control group of the editor (nothing else makes a .tf): a control of its own goes in
+  `children` (it replaces the typed one; the label row, the unsaved dot, the focus colour, the hint
+  and --gap-label stay the Field's):
+    type 'none'   no control at all (the label row's `actions` are the field)
+    children      snippet: the control(s) under the label row (a Select, an input with .tf__input, ...)
+    actions       snippet: more at the end of the label row, after the dot (a switch, a button, a number)
+    labelContent  snippet: the label's own content before the dot, instead of the text (a role's name and
+                  what it follows; a star and "Main widget"); `label` stays its aria text
+    labelId, labelFor   the label's id (aria-labelledby); the control it labels (a <label for>)
+    wrap          the whole field is a <label> (an input in it: a click on the text focuses it)
+    class         extra class on the field
   Bindings (a widget's setting: parts, src/render/layout/parts.js):
     binds     the item's properties this one can show, [{ value, label, hint }] (null: it can't
               bind). A picker at the end of the label row: Custom (its own text: what it showed
@@ -81,16 +92,28 @@
     min = undefined,
     max = undefined,
     step = 1,
+    children,
+    actions,
+    labelContent,
+    labelId,
+    labelFor,
+    wrap = false,
+    class: cls = '',
   } = $props();
 
   const uid = $props.id();
   let invalid = $state(false);
   const photo = $derived(type === 'photo');
   // a label element around an input, a switch; photos and Selects label their own buttons
+  const custom = $derived(!!children || type === 'none');
   const tag = $derived(
-    photo || type === 'select' || type === 'seg' || type === 'spot' || bound || chips
-      ? 'div'
-      : 'label',
+    custom
+      ? wrap
+        ? 'label'
+        : 'div'
+      : photo || type === 'select' || type === 'seg' || type === 'spot' || bound || chips
+        ? 'div'
+        : 'label',
   );
   // a photo's label goes inside its card, unless the label row has more (a picker, a file)
   const inner = $derived(photo && !bound && !binds && !source);
@@ -203,9 +226,10 @@
 <!-- a photo has no input to label: a div, its buttons say what they do -->
 <svelte:element
   this={tag}
-  for={tag === 'label' && type !== 'boolean' ? uid : undefined}
+  for={tag === 'label' && type !== 'boolean' && !custom ? uid : undefined}
   class={[
     'tf',
+    cls,
     unsaved && 'is-unsaved',
     selected && 'is-selected',
     half && 'is-half',
@@ -213,10 +237,15 @@
   ]}
   data-edit={edit}
 >
-  {#if !bare && !inner}<span class="tf__label">
-      {#if binds}<span class="tf__name">{label}</span>{:else}{label}{/if}{#if tip}<InfoHelp
-          label="About {label}">{@render tip()}</InfoHelp
-        >{/if}
+  {#if !bare && !inner}<svelte:element
+      this={labelFor ? 'label' : 'span'}
+      class="tf__label"
+      id={labelId}
+      for={labelFor}
+    >
+      {#if labelContent}<span class="tf__lead">{@render labelContent()}</span>{:else if binds}<span
+          class="tf__name">{label}</span
+        >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}">{@render tip()}</InfoHelp>{/if}
       {#if reset?.on}
         <button
           type="button"
@@ -257,8 +286,13 @@
           {baseName(source)}
         </Button>
       {/if}
-    </span>{/if}
-  {#if bound}
+      {@render actions?.()}
+    </svelte:element>{/if}
+  {#if children}
+    {@render children()}
+  {:else if type === 'none'}
+    <!-- no control: the label row says it all (a switch in `actions`) -->
+  {:else if bound}
     <!-- the item's value: dimmed, not typed in (Custom to write one) -->
     <div
       class="tf__bound"
@@ -362,7 +396,7 @@
       {disabled}
       options={options.some((o) => o?.options)
         ? options
-        : options.map(([v, text, more]) => ({ value: v, label: text, ...more }))}
+        : options.map((o) => (Array.isArray(o) ? { value: o[0], label: o[1], ...o[2] } : o))}
       onchange={(v) => onvalue(v)}
     />
   {:else if type === 'boolean'}
