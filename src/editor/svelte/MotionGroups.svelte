@@ -123,7 +123,7 @@
   <Collapsible key="{key}:{title}" {title}>
     {#each defs as def (def.label)}
       {#if library}
-        <MotionField {def} {gsap} value={each(def, (p) => dig(m.spec, p))} onvalue={setValue}>
+        <MotionField {def} {gsap} value={each(def, (p) => dig(m.spec, p))} unsaved={pathsOf(def).some((p) => live.changed(file, ptr + compile(p)))} onvalue={setValue}>
           {#snippet actions()}
             {#if props}
               <Button
@@ -144,10 +144,11 @@
           {gsap}
           view={custom ? 'edit' : 'inherit'}
           value={custom ? customValue(def) : inheritedValue(def)}
+          unsaved={pathsOf(def).some((p) => live.changed(file, ptr + compile(p)))}
           onvalue={setValue}
         >
           {#snippet actions()}
-            {#if !custom}<span class="f__inherit">inherit</span>{/if}
+            <span class={['tf__inherit', custom && 'is-off']}>inherit</span>
             <Switch
               label="Custom {def.label}"
               title={custom ? 'Own value (off: inherit)' : 'Inherited (on: own value)'}

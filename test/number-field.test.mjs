@@ -97,7 +97,7 @@ test('the number field CSS: line over the hover fill, ring around it all, no spi
   assert.doesNotMatch(nf, /border-left|divider/);
 });
 
-test('number fields pass their limits; the motion numbers beside sliders are left as they are', () => {
+test('number fields pass their limits; motion numbers are Field numbers too', () => {
   const header = read('src/editor/svelte/HeaderPart.svelte');
   assert.equal(
     (header.match(/type="number"\s+min=\{1\}\s+max=\{MAX_HEADER_ROWS\}/g) || []).length,
@@ -114,6 +114,7 @@ test('number fields pass their limits; the motion numbers beside sliders are lef
   const wl = read('src/editor/svelte/WidgetLayout.svelte');
   assert.match(wl, /min=\{c\.min\}\s+max=\{c\.max\}\s+step=\{c\.step \?\? 1\}/);
   const motion = read('src/editor/svelte/MotionField.svelte');
-  assert.match(motion, /class="f__num"/);
-  assert.doesNotMatch(motion, /nf__/);
+  assert.match(motion, /type="number"/);
+  assert.match(motion, /unit=\{def.unit\}/);
+  assert.doesNotMatch(motion, /f__num|type="range"/);
 });

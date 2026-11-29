@@ -18,8 +18,8 @@ the markup again.
 
 ## One system: use it
 
-- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.tf` / `.tf__label`. `type` is `text` (default), `multiline`, `number`, `date`, `select`, `seg`, `boolean`, `photo`, `spot`, `none`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />`
-- **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `help` (a line under), `tip` (an (i) after the label), `reset`, `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
+- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.tf` / `.tf__label`. `type` is `text` (default), `multiline`, `number`, `date`, `select`, `seg`, `boolean`, `photo`, `spot`, `none`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />`
+- **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `help` (a line under), `tip` (an (i) after the label), `reset` (when passed, its 16px is always reserved, hidden when off), `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
 - **An on/off**: `Switch.svelte` (a Field of `type="boolean"` renders it). In a Field row use the Field; in a bar or heading use it alone. Needs `label` or `labelledby`. `<Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />`
 - **A choice of 2–5 options**: `SegmentedControl.svelte` (a Field of `type="seg"` renders it). Default `mode="radio"`: one always picked, arrow keys. `mode="buttons"`: the same joined look, each button an action (no picked one). `variant` `icon` / `hset` / `compact`. `<Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />`; actions: `<SegmentedControl mode="buttons" variant="hset" label="Layer" options={[{ value: 'forward', text: 'Bring forward', onclick: () => layer(1) }, …]} />`
 - **A long list of options**: `Select.svelte`. Never a native `<select>`. The button is a combobox (type-ahead, `search`, groups, `compact` for a label row); its list is a `Dropdown`. `<Select value={lang} options={languageOptions(lang)} onchange={(v) => set('lang', v)} />`; as a field, `<Field type="select" options={…} />` (`ColorThemePicker`)
@@ -42,10 +42,12 @@ the markup again.
 
 Use the one named; a new third copy makes the cleanup bigger. (From the duplicate-systems audit; strike a line here in the commit that finishes it.)
 
-- **Motion fields.** `MotionField`, `WidgetMotion`, `AnimEditor` still draw `.f` / `.f__top`, a
-  second label row. They move onto `Field`; a new Motion control is a Field type, not `.f`.
-- **Sliders and numbers.** `Field` `type="number"` is the number; the four `type="range"` (Shade,
-  Scroll, Motion) are local. A new slider: wait for the shared one, or ask.
+- ~~**Motion fields.**~~ Done: `MotionField` is a Field (kinds map onto Field types, or Field's
+  `children` for a segmented row, an ease, or a duration + ease pair). The `.f` chrome is gone.
+  A new motion control is a Field.
+- **Sliders and numbers.** `Field` `type="number"` is the number, including Shade, Scroll, and
+  every motion number (no `type="range"`). The curtain timeline and the colour picker keep their
+  own sliders. A new slider: wait for the shared one, or ask.
 - **List rows.** `SourcesModal`'s `.srow` re-does `ListField`'s grip row; `ExplorerRow` and
   `AreaCard` are one card in two components. A new row: `ListField` or `ExplorerRow`.
 - **Colour wells.** `ColorSlot` (a 64px card) and `ColorPart`'s role swatches (compact) both open

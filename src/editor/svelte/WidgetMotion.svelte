@@ -17,6 +17,7 @@
 -->
 <script>
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import MotionField from './MotionField.svelte';
   import Popover from './Popover.svelte';
   import Select from './Select.svelte';
@@ -145,9 +146,8 @@
 </script>
 
 <div class="wmotion">
-  <div class="f">
-    <div class="f__top">
-      <span class="f__label">Animation</span>
+  <Field class="mf" label="Animation">
+    {#snippet actions()}
       {#if known}
         <Button
           size="small"
@@ -157,7 +157,7 @@
           onclick={() => onlibrary(m.animationName)}
         />
       {/if}
-    </div>
+    {/snippet}
     <div class="anim-row">
       <Select
         aria-label="Animation"
@@ -177,7 +177,7 @@
         />
       </span>
     </div>
-  </div>
+  </Field>
   <Popover
     open={propsOpen && known}
     anchor={propsAt}
@@ -235,51 +235,36 @@
       <div class="timing">
         {#each shown as def (def.label)}
           {@const mine = own(def)}
-          <div class={['mf', unsavedOf(def) && 'is-unsaved']}>
-            <MotionField
-              {def}
-              {gsap}
-              view={mine ? 'edit' : 'dim'}
-              value={valueOf(def)}
-              onvalue={setValue}
-            >
-              {#snippet actions()}
-                <button
-                  type="button"
-                  class={['mf__reset', mine && 'is-on']}
-                  title={mine ? 'Use the animation’s value' : undefined}
-                  aria-label={mine ? `${def.label}: use the animation’s value` : undefined}
-                  aria-hidden={mine ? undefined : 'true'}
-                  tabindex={mine ? 0 : -1}
-                  onclick={() => mine && reset(def)}
-                  ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
-                >
-              {/snippet}
-            </MotionField>
-          </div>
+          <MotionField
+            {def}
+            {gsap}
+            view={mine ? 'edit' : 'dim'}
+            value={valueOf(def)}
+            unsaved={unsavedOf(def)}
+            onvalue={setValue}
+            reset={{
+              on: mine,
+              title: 'Use the animation’s value',
+              label: `${def.label}: use the animation’s value`,
+              run: () => reset(def),
+            }}
+          />
         {/each}
         {#if scrolls}
-          <div class="f scroll-field">
-            <div class="f__top">
-              <span class="f__label">Scroll</span>
-            </div>
-            <label
-              class="scrub"
-              title="Scroll the page through this widget (0% = entering at the bottom, 100% = leaving at the top)"
-            >
-              <input
-                type="range"
-                min="0"
-                max="100"
-                step="0.5"
-                class="scrub__range"
-                aria-label="Scroll"
-                bind:value={progress}
-                oninput={() => bridge.scrubTo(el, progress / 100)}
-              />
-              <span class="scrub__val">{Math.round(progress)}%</span>
-            </label>
-          </div>
+          <Field
+            class="mf"
+            label="Scroll"
+            type="number"
+            unit="%"
+            min={0}
+            max={100}
+            step={0.5}
+            value={progress}
+            onvalue={(v) => {
+              progress = v;
+              bridge.scrubTo(el, v / 100);
+            }}
+          />
         {/if}
       </div>
     {/if}
@@ -381,76 +366,5 @@
 
   .timing {
     min-width: 0;
-  }
-
-  // its top row 24px (the reset arrow in it), the unsaved dot after the label in its own room,
-  // always kept (as a field's .tf__label)
-  .mf :global(.f__top) {
-    min-height: 24px;
-  }
-
-  .mf :global(.f__label) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .mf :global(.f__label)::after {
-    @include unsaved-dot;
-    content: '';
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .mf.is-unsaved :global(.f__label)::after {
-    visibility: visible;
-  }
-
-  // a value of its own: the reset arrow at the row's end (its 16px always kept)
-  .mf__reset {
-    display: inline-grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    margin-left: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--c-text-muted);
-    font-size: var(--fs-xs);
-    visibility: hidden;
-    pointer-events: none;
-
-    &.is-on {
-      visibility: visible;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    &:hover {
-      color: var(--c-text);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  // Scroll: the page through the widget, bright (no reset, no dot)
-  .scrub {
-    @include row(var(--space-2));
-    color: var(--c-text-muted);
-  }
-
-  .scrub__range {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .scrub__val {
-    flex: none;
-    width: 36px;
-    text-align: right;
-    color: var(--c-text);
   }
 </style>

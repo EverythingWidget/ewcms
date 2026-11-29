@@ -5,10 +5,8 @@
   panel, the new one comes in as the panel lifts). Same fields as the curtain's Advanced.
 -->
 <script>
-  import { showValue } from '../lib/show-value.js';
   import EasePicker from './EasePicker.svelte';
   import Field from './Field.svelte';
-  import { fmtS } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../render/files.js';
   import Hint from './Hint.svelte';
 
@@ -30,28 +28,6 @@
     });
   const changed = (step) =>
     live.changed(ANIMATIONS, ptr(step, 'duration')) || live.changed(ANIMATIONS, ptr(step, 'ease'));
-
-  // Rows with input that is not a valid duration (red outline).
-  let invalid = $state({});
-
-  /** Allowed while typing a number: "", ".", "0." */
-  const partial = (raw) => /^\d*\.?$/.test(raw) && !/\d$/.test(raw);
-
-  /** Show the value, except while the user is typing in the field. */
-  const show = (v) => showValue(v == null ? '' : fmtS(v));
-
-  function oninput(step, e) {
-    const raw = e.currentTarget.value.trim();
-    if (partial(raw)) return (invalid[step] = false);
-    const n = Number(raw);
-    invalid[step] = !(Number.isFinite(n) && n >= 0 && n <= MAX);
-    if (!invalid[step]) set(step, 'duration', n);
-  }
-
-  function onblur(step, e) {
-    e.currentTarget.value = fmtS(get(step, 'duration') ?? 0);
-    invalid[step] = false;
-  }
 </script>
 
 <h3 class="pane__head">Page fade</h3>
@@ -61,18 +37,16 @@
 </Hint>
 {#each ROWS as [step, label] (step)}
   <Field {label} unsaved={changed(step)}>
-    <div class="f__pair">
-      <input
-        class={['f__num', invalid[step] && 'is-invalid']}
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        spellcheck="false"
-        aria-label="{label}: duration"
-        data-ptr={ptr(step, 'duration')}
-        {@attach show(get(step, 'duration'))}
-        oninput={(e) => oninput(step, e)}
-        onblur={(e) => onblur(step, e)}
+    <div class="tf__pair">
+      <Field
+        bare
+        type="number"
+        label="{label}: duration"
+        min={0}
+        max={MAX}
+        step={0.05}
+        value={get(step, 'duration')}
+        onvalue={(v) => set(step, 'duration', v)}
       />
       <EasePicker {gsap} value={get(step, 'ease')} compact onpick={(v) => set(step, 'ease', v)} />
     </div>

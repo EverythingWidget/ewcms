@@ -1,15 +1,21 @@
-// A field's revert control (Field.svelte): only when it has a stored value, at the end of the
-// 24px label row (no height shift). The unsaved-change dot is separate.
+// A field's revert control (Field.svelte): when the reset slot is used, its 16px is always
+// reserved at the end of the 24px label row (hidden when off, so nothing shifts). The unsaved
+// change dot is separate.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
-test("a field's revert is only shown when it has a value, at the end of the label row", () => {
+test("a field's revert keeps its 16px when the slot is used, hidden when off", () => {
   const field = read('src/editor/svelte/Field.svelte');
-  assert.match(field, /\{#if reset\?\.on\}/);
-  assert.doesNotMatch(field, /disabled=\{!reset\.on\}/);
+  assert.match(field, /\{#if reset\}/);
+  assert.match(field, /class=\{\['tf__reset', reset\.on && 'is-on'\]\}/);
+  assert.match(field, /tabindex=\{reset\.on \? 0 : -1\}/);
+  assert.match(field, /visibility: hidden;/);
+  assert.match(field, /&\.is-on \{[^}]*visibility: visible;/);
+  assert.match(field, /\.tf__reset \{[^}]*width: 16px;/);
   assert.match(field, /\.tf__reset \{[^}]*margin-left: auto/);
-  assert.doesNotMatch(field, /always reserved \(16px\)|always there \(disabled/);
+  // not only rendered when on (that would shift the row)
+  assert.doesNotMatch(field, /\{#if reset\?\.on\}/);
 });

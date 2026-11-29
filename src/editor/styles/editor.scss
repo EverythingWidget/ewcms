@@ -117,9 +117,7 @@ kbd {
 
 // ------------------------------------------------------------ controls
 // inputs, buttons; a segmented selector (.seg): SegmentedControl.svelte; tabs: Tabs.svelte
-.f__text,
-.tf__input,
-.f__num {
+.tf__input {
   background: var(--field-bg);
   border: 0;
   border-radius: var(--radius-md);
@@ -261,130 +259,57 @@ kbd {
 }
 
 .grp__title {
+  @include row(var(--space-2));
   margin: 0 0 var(--space-3);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-text-dim);
+  min-height: 24px;
+  color: var(--text-quiet);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 16px;
 }
 
-.f {
+
+// a motion field (MotionField, and the Animation / Scroll fields beside it): 12px under it,
+// as the old .f stack
+.mf {
   margin-bottom: var(--space-3);
 }
 
-.f__top {
-  @include row(var(--space-2));
-  min-height: 20px; // like the switch, badge and reset in it
-  margin-bottom: var(--gap-label);
-}
-
-.f__label {
-  color: var(--c-text);
-}
-
-.f__src {
-  font-size: var(--fs-xs);
-  line-height: 12px; // 20px tall
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-pill);
-  color: var(--c-text-faint);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-
-  &[data-src='element'] {
-    color: var(--c-on-light);
-    background: var(--c-link);
-    box-shadow: none;
-  }
-
-  &[data-src='target'] {
-    color: var(--c-link);
-    box-shadow: inset 0 0 0 1px var(--blue-300-a40);
-  }
-}
-
-// a value as text (MotionField): read-only, at the end of the top row
-.f__value {
+// view=read: the value as text at the end of the label row
+.tf__value {
   margin: 0 0 0 auto;
   color: var(--c-text);
   text-align: right;
 }
 
-// an inherited timing value: the field's control, dimmed and inert (no clicks, no focus)
-.f__ctrl.is-inherited {
+// inherit / dim: only the control is dimmed (the label and actions stay bright)
+.tf.is-inherit > .tf__ctrl,
+.tf.is-dim > .tf__ctrl {
   opacity: var(--o-disabled);
 }
 
-// a timing value's Custom switch (Switch.svelte), at the end of the top row; off: a faint "inherit" before it
-.f__inherit,
-.f__top > .btn--icon {
+// a timing value's Custom switch (Switch.svelte), at the end of the label row; off: a faint
+// "inherit" before it, its room always kept (hidden when Custom is on, so nothing shifts)
+.tf__inherit {
   margin-left: auto;
-}
-
-.f__top > .btn--icon + .btn--icon {
-  margin-left: 0;
-}
-
-.f__inherit {
   color: var(--c-text-faint);
   font-size: var(--fs-sm);
   line-height: 20px;
 }
-
-.f__row {
-  @include row(var(--space-3));
+.tf__inherit.is-off {
+  visibility: hidden;
 }
 
-.f__text {
-  width: 100%;
-}
-
-.f__num {
-  width: 76px;
-  padding: var(--space-2);
-  text-align: right;
-}
-
-.f__unit {
+// a number field's unit, inside the control, after the value, before − / +
+.nf__unit {
+  flex: none;
+  align-self: center;
+  padding-right: var(--space-2);
   color: var(--c-text-faint);
-  width: 24px;
   font-size: var(--fs-sm);
+  line-height: 16px;
 }
 
-.f__range,
-.scrub__range {
-  flex: 1;
-  appearance: none;
-  margin: 0;
-  height: 4px;
-  background: var(--white-a18);
-  border-radius: var(--radius-sm);
-  outline: none;
-  cursor: pointer;
-
-  &::-webkit-slider-thumb {
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    border-radius: var(--radius-round);
-    background: var(--c-text);
-    box-shadow: 0 0 0 4px var(--c-fill-active);
-  }
-
-  &::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
-    border: 0;
-    border-radius: var(--radius-round);
-    background: var(--c-text);
-  }
-
-  &:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 1px var(--focus-line);
-  }
-}
 
 // ease picker
 .ease__toggle {
@@ -392,7 +317,7 @@ kbd {
   width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   cursor: pointer;
   text-align: left;
   background: var(--field-bg);
@@ -805,8 +730,7 @@ dialog.modal__box {
 
 /* Page entrance ease toggles match the duration number input height (32px). */
 .entrance {
-  .tf__input,
-  .f__num {
+  .tf__input {
     box-sizing: border-box;
     height: var(--size-control);
     line-height: 1.25;
@@ -845,9 +769,6 @@ dialog.modal__box {
     }
   }
 
-  .f__pair {
-    align-items: center;
-  }
 }
 
 .ease.is-empty .ease__name {
@@ -872,10 +793,10 @@ dialog.modal__box {
   box-shadow: inset 0 0 0 1px var(--white-a12);
 }
 
-/* Duration + ease on one row */
-.f__pair {
+/* Duration + ease on one row: about 1/3 + 2/3, 8px gap, Field number with − / + */
+.tf__pair {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr 2fr;
   align-items: center;
   gap: var(--space-2);
 

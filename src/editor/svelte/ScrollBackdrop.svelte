@@ -143,21 +143,17 @@
     <hr class="scroll-backdrop__line" />
     {@render choice('transition', 'Transition', options(TRANSITIONS), transition)}
     <!-- the dim over the photos, for both transitions; the value has a fixed width -->
-    <Field label="Shade" unsaved={changed('shade')}>
-      <div class="scroll-backdrop__shade">
-        <input
-          type="range"
-          class="f__range"
-          min="0"
-          max={Math.round(SHADE_MAX * 100)}
-          step="5"
-          aria-label="Shade"
-          value={shade}
-          oninput={(e) => set('shade', Math.round(+e.currentTarget.value) / 100)}
-        />
-        <span class="scroll-backdrop__val">{shade}%</span>
-      </div>
-    </Field>
+    <Field
+      label="Shade"
+      type="number"
+      unit="%"
+      min={0}
+      max={Math.round(SHADE_MAX * 100)}
+      step={5}
+      value={shade}
+      unsaved={changed('shade')}
+      onvalue={(v) => set('shade', Math.round(v) / 100)}
+    />
     <!-- the transition's options: one slot of a fixed height (a choice, then a 40px row) -->
     <div class="scroll-backdrop__slot">
       {#if transition === 'fade'}
@@ -196,10 +192,8 @@
 </div>
 
 <style lang="scss">
-  @use '../styles/mixins' as *;
-
   // switched off: the labels and values go quiet (colour only: nothing moves)
-  .bd--off :global(:is(.tf__label, .photo__label, .scroll-backdrop__val, .seg__btn)) {
+  .bd--off :global(:is(.tf__label, .photo__label, .seg__btn)) {
     color: var(--c-text-faint);
   }
 
@@ -219,23 +213,6 @@
 
   :global(.scroll-backdrop__note) {
     align-self: center;
-  }
-
-  .scroll-backdrop__shade {
-    @include row(var(--space-3));
-    height: 32px;
-
-    .f__range {
-      flex: 1;
-    }
-  }
-
-  // a fixed width ("80%" fits), so dragging never moves the slider
-  .scroll-backdrop__val {
-    width: 40px;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: var(--c-text);
   }
 
   .scroll-backdrop__pair {

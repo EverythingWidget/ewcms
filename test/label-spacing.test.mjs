@@ -15,11 +15,11 @@ const editor = read('src/editor/styles/editor.scss');
 test('the label gap is one token: a label row → its control, the same everywhere', () => {
   assert.match(tokens, /--gap-label: var\(--space-2\);/);
   assert.match(editor, /\.tf__label \{[^}]*margin-bottom: var\(--gap-label\);/);
-  assert.match(editor, /\.f__top \{[^}]*margin-bottom: var\(--gap-label\);/);
-  // no component sets its own: .tf__label / .f__top margin-bottom is the token's, or 0 where the
+  assert.doesNotMatch(editor, /\.f__top \{/);
+  // no component sets its own: .tf__label margin-bottom is the token's, or 0 where the
   // label row is made as tall as the control row
   for (const [f, s] of sources) {
-    for (const m of s.matchAll(/(?:\.tf__label|\.f__top)\)?\s*\{([^}]*)\}/g)) {
+    for (const m of s.matchAll(/\.tf__label\)?\s*\{([^}]*)\}/g)) {
       const margin = m[1].match(/margin-bottom:\s*([^;]+);/);
       if (margin)
         assert.ok(

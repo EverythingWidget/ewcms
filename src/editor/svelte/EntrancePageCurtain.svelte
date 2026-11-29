@@ -46,7 +46,7 @@
 </script>
 
 {#if page}
-  <h3 class="pane__head">Curtain</h3>
+  <h3 class="grp__title">Curtain</h3>
   <div class="fields">
     <Field
       label={route.template ? 'On every item page' : 'On this page'}

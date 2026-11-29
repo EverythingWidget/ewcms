@@ -9,7 +9,7 @@
                wrap the switch in a <label>)
     title      its tooltip        disabled      dimmed, no clicks
     onfocus    () => …            class         a place for it in its parent
-  Always role="switch" on a checkbox. At the end of a label row (a Field's, .f__top, .pane__head)
+  Always role="switch" on a checkbox. At the end of a label row (a Field's, .pane__head)
   it sits at the row's end.
 -->
 <script>
@@ -71,15 +71,14 @@
       0 0 0 3px var(--focus-line);
   }
 
-  // at the end of a row: a heading (.pane__head), a label row (.tf__label), a value's top row
-  // (.f__top: Custom, after its faint "inherit" note)
+  // at the end of a row: a heading (.pane__head), a Field label row (.tf__label); after the
+  // faint "inherit" note the switch stays at the end (its room is kept when Custom is on)
   :global(.pane__head .switch),
-  :global(.f__top > .switch),
   :global(.tf__label > .switch) {
     margin-left: auto;
   }
 
-  :global(.f__inherit + .switch) {
+  :global(.tf__inherit + .switch) {
     margin-left: 0;
   }
 </style>

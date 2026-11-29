@@ -99,15 +99,14 @@ test('timing: its own values and Customize timing; the reset arrow, dimmed inher
   );
   // own: bright with the reset arrow; inherited: dimmed, still editable; the yellow dot: unsaved
   assert.match(wm, /view=\{mine \? 'edit' : 'dim'\}/);
-  assert.match(wm, /class=\{\['mf__reset', mine && 'is-on'\]\}/);
-  assert.match(wm, /<div class=\{\['mf', unsavedOf\(def\) && 'is-unsaved'\]\}>/);
+  assert.match(wm, /reset=\{\{[\s\S]*?on: mine[\s\S]*?run: \(\) => reset\(def\)/);
+  assert.match(wm, /unsaved=\{unsavedOf\(def\)\}/);
   assert.doesNotMatch(wm, /cyan|--c-accent-2/);
-  const mf = src('MotionField.svelte');
-  assert.match(mf, /inert=\{view === 'inherit'\}/);
-  assert.match(
-    mf,
-    /\(view === 'inherit' \|\| view === 'dim'\) && 'is-inherited'|view !== 'edit' && 'is-inherited'/,
-  );
+  const field = src('Field.svelte');
+  assert.match(field, /inert=\{view === 'inherit'\}/);
+  assert.match(field, /view === 'inherit' && 'is-inherit'/);
+  assert.match(field, /view === 'dim' && 'is-dim'/);
+  assert.match(src('MotionField.svelte'), /view=\{mine \? 'edit' : 'dim'\}|view=\{custom \? 'edit' : 'inherit'\}|\{view\}/);
   // the Scroll field: after Scroll start and Scrub, only with them; always bright, no reset or dot
   assert.match(
     wm,
@@ -117,8 +116,8 @@ test('timing: its own values and Customize timing; the reset arrow, dimmed inher
     wm.indexOf('{#if scrolls}'),
     wm.indexOf('{/if}', wm.indexOf('{#if scrolls}')),
   );
-  assert.doesNotMatch(scroll, /mf__reset|is-unsaved|is-inherited/);
-  assert.match(scroll, /bridge\.scrubTo\(el, progress \/ 100\)/);
+  assert.doesNotMatch(scroll, /reset=|unsaved=|view=/);
+  assert.match(scroll, /bridge\.scrubTo\(el, v \/ 100\)/);
 });
 
 test('a widget row: its animation tag, the chevron column only with elements, Replay; its motion in its card', () => {

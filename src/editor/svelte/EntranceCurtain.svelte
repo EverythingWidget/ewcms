@@ -6,13 +6,12 @@
   (animations.json); a page only turns it off (Pages > a page > Page motion > Page entrance, EntrancePageCurtain.svelte).
 -->
 <script>
-  import { showValue } from '../lib/show-value.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import EntranceCurtainTimeline from './EntranceCurtainTimeline.svelte';
   import EasePicker from './EasePicker.svelte';
   import { ui } from './ui.svelte.js';
-  import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits, fmtS } from './entrance-curtain.js';
+  import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../render/files.js';
   import Hint from './Hint.svelte';
 
@@ -37,59 +36,16 @@
   // Advanced open/closed: kept while switching tabs and across a refresh, like the sections.
   const advanced = $derived(ui.sections['curtain:advanced'] ?? false);
   const advancedId = $props.id();
-
-  // Fields with input that is not a number (red outline), by rel.
-  let invalid = $state({});
-
-  /** Allowed while typing a number: "", "-", ".", "-.", "3." */
-  const partial = (raw) => /^-?\d*\.?$/.test(raw.trim()) && !/\d$/.test(raw.trim());
-
-  /** Show the value, except while the user is typing in the field. */
-  const show = (v) => showValue(v == null ? '' : fmtS(v));
-
-  function oninput(rel, e) {
-    const raw = e.currentTarget.value.trim();
-    if (partial(raw)) return (invalid[rel] = false);
-    const n = Number(raw);
-    invalid[rel] = !(Number.isFinite(n) && n >= 0 && n <= TOTAL_MAX);
-    if (!invalid[rel]) edit.setField(rel.slice(1), n);
-  }
-
-  function onblur(rel, e) {
-    const raw = e.currentTarget.value.trim();
-    const n = Number(raw);
-    if (!partial(raw) && !Number.isFinite(n)) return (invalid[rel] = true);
-    if (!partial(raw)) edit.setField(rel.slice(1), n);
-    // Show what was stored (it may be clamped).
-    e.currentTarget.value = fmtS(value(rel) ?? 0);
-    invalid[rel] = false;
-  }
 </script>
 
-{#snippet number(rel, cls, title)}
-  <input
-    class={[cls, invalid[rel] && 'is-invalid']}
-    type="text"
-    inputmode="decimal"
-    autocomplete="off"
-    spellcheck="false"
-    data-ptr={edit.base + rel}
-    {title}
-    placeholder={fmtS(value(rel) ?? 0)}
-    {@attach show(value(rel))}
-    oninput={(e) => oninput(rel, e)}
-    onblur={(e) => onblur(rel, e)}
-  />
-{/snippet}
-
-<h3 class="pane__head">Curtain</h3>
+<h3 class="grp__title">Curtain</h3>
 <Hint>
   The curtain every page uses, unless a page turns it off (a page's Page motion tab: Page entrance).
   Drag the bar ends or type the values. Changes apply to the next page change in the preview.
 </Hint>
 
 <div class="entrance__box">
-  <Field label="Total duration (s)" unsaved={changed('/total')} wrap>
+  <Field label="Total duration (s)" unsaved={changed('/total')}>
     <!-- at the end of the first row, like a grid's Source edit button -->
     {#snippet actions()}
       <Button
@@ -101,7 +57,16 @@
         onclick={() => bridge.api?.replayCurtain?.(undefined, edit.get(edit.base) ?? true)}
       />
     {/snippet}
-    {@render number('/total', 'tf__input')}
+    <Field
+      bare
+      type="number"
+      label="Total duration (s)"
+      min={0}
+      max={TOTAL_MAX}
+      step={0.05}
+      value={value('/total')}
+      onvalue={(v) => edit.setField('total', v)}
+    />
     <Hint class="entrance__note">
       Fixed length of the timeline. The curtain-out bar is pinned to the end. Dragging bars will not
       grow this.
@@ -145,8 +110,17 @@
             unsaved={changed(row.pair + '/duration') || changed(ease)}
             class={!individual && 'is-ease-inactive'}
           >
-            <div class="f__pair">
-              {@render number(row.pair + '/duration', 'f__num', row.label)}
+            <div class="tf__pair">
+              <Field
+                bare
+                type="number"
+                label="{row.label}: duration"
+                min={0}
+                max={TOTAL_MAX}
+                step={0.05}
+                value={value(row.pair + '/duration')}
+                onvalue={(v) => edit.setField(row.pair.slice(1) + '/duration', v)}
+              />
               <EasePicker
                 {gsap}
                 value={individual ? edit.get(edit.base + ease) || shared : shared}
@@ -159,8 +133,17 @@
             </div>
           </Field>
         {:else}
-          <Field label={row.label} unsaved={changed(row.rel)} wrap>
-            {@render number(row.rel, 'tf__input')}
+          <Field label={row.label} unsaved={changed(row.rel)}>
+            <Field
+              bare
+              type="number"
+              label={row.label}
+              min={0}
+              max={TOTAL_MAX}
+              step={0.05}
+              value={value(row.rel)}
+              onvalue={(v) => edit.setField(row.rel.slice(1), v)}
+            />
             {#if row.hint}<Hint class="entrance__note">{row.hint}</Hint>{/if}
           </Field>
         {/if}

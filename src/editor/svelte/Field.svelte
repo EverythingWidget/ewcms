@@ -4,7 +4,7 @@
   textarea for longer text, a switch (boolean) or a Select (select, options [[value, label]] or
   Select groups [{ group, options, rule? }]).
   bare: no label row (label is the input's aria-label; say it in the placeholder); help: a hint under it; tip: a snippet, an (i) after
-  the label that explains it (InfoHelp.svelte: in the label row, nothing shifts); reset: a quiet undo at the end of the label row, only when reset.on (a value of its own, not the default: the reset arrow is the own-value marker; the 24px row does not shift); half: it shares a row with the next field (the parent's grid).
+  the label that explains it (InfoHelp.svelte: in the label row, nothing shifts); reset: a quiet undo at the end of the label row (a value of its own, not the default: the reset arrow is the own-value marker). When `reset` is passed, its 16px is always reserved (hidden when off, so the row does not shift); half: it shares a row with the next field (the parent's grid).
   empty: a number field can be cleared (onvalue(undefined): the default, say it in the placeholder).
   type 'photo': a photo (its media/ path or R2 key) as a 64px card: the photo, its label
   (inside), file name and sizes, Media and ✕ (clears it; remove: the parent's, a list item's);
@@ -22,6 +22,13 @@
     labelId, labelFor   the label's id (aria-labelledby); the control it labels (a <label for>)
     wrap          the whole field is a <label> (an input in it: a click on the text focuses it)
     class         extra class on the field
+    view          'edit' (the default) | 'read' (control hidden, the value as text at the end of
+                  the label row) | 'inherit' (control dimmed and inert; the label and actions stay
+                  bright) | 'dim' (control dimmed, still editable). Not `disabled` (that dims the
+                  whole field).
+    unit          a number field: the unit inside the control, after the value, before − / +
+    suggestions   a text field: a datalist of offered values
+    readValue     view=read: the text shown (else `value`)
   Bindings (a widget's setting: parts, src/render/layout/parts.js):
     binds     the item's properties this one can show, [{ value, label, hint }] (null: it can't
               bind). A picker at the end of the label row: Custom (its own text: what it showed
@@ -101,6 +108,10 @@
     labelFor,
     wrap = false,
     class: cls = '',
+    view = 'edit',
+    unit = '',
+    suggestions = [],
+    readValue,
   } = $props();
 
   const uid = $props.id();
@@ -236,6 +247,9 @@
     selected && 'is-selected',
     half && 'is-half',
     disabled && 'is-disabled',
+    view === 'inherit' && 'is-inherit',
+    view === 'dim' && 'is-dim',
+    view === 'read' && 'is-read',
   ]}
   data-edit={edit}
 >
@@ -248,14 +262,20 @@
       {#if labelContent}<span class="tf__lead">{@render labelContent()}</span>{:else if binds}<span
           class="tf__name">{label}</span
         >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}">{@render tip()}</InfoHelp>{/if}
-      {#if reset?.on}
+      {#if reset}
         <button
           type="button"
-          class="tf__reset"
-          title={reset.title}
-          aria-label={reset.label}
-          onclick={reset.run}><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
+          class={['tf__reset', reset.on && 'is-on']}
+          title={reset.on ? reset.title : undefined}
+          aria-label={reset.on ? reset.label : undefined}
+          aria-hidden={reset.on ? undefined : 'true'}
+          tabindex={reset.on ? 0 : -1}
+          onclick={() => reset.on && reset.run()}
+          ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
         >
+      {/if}
+      {#if view === 'read'}
+        <span class="tf__value">{readValue ?? value}</span>
       {/if}
       {#if type === 'boolean'}
         <Switch {label} checked={!!value} {disabled} {onfocus} onchange={onvalue} />
@@ -283,6 +303,8 @@
       {/if}
       {@render actions?.()}
     </svelte:element>{/if}
+  {#if view !== 'read'}
+  <div class="tf__ctrl" inert={view === 'inherit'}>
   {#if children}
     {@render children()}
   {:else if type === 'none'}
@@ -416,6 +438,7 @@
         {onfocus}
         {oninput}
       />
+      {#if unit}<span class="nf__unit">{unit}</span>{/if}
       <span class="nf__steps" role="group" aria-label="Change {label}">
         <!-- not in the tab order (the arrow keys step the input); a click keeps the focus where it is -->
         <button
@@ -446,11 +469,19 @@
       type={type === 'date' ? type : 'text'}
       aria-label={bare ? label : undefined}
       spellcheck={true}
+      list={suggestions.length ? `${uid}-list` : undefined}
       {placeholder}
       {@attach show(value)}
       {onfocus}
       {oninput}
     />
+    {#if suggestions.length}
+      <datalist id="{uid}-list">
+        {#each suggestions as s (s)}<option value={s}></option>{/each}
+      </datalist>
+    {/if}
+  {/if}
+  </div>
   {/if}
   {#if help}<span class="tf__help">{help}</span>{/if}
 </svelte:element>
@@ -621,7 +652,8 @@
     color: var(--text-quiet);
   }
 
-  // a quiet reset at the end of the 24px label row, only when the field has a value
+  // a quiet reset at the end of the 24px label row: its 16px is always kept when the
+  // slot is used, hidden when off (nothing shifts)
   .tf__reset {
     display: inline-grid;
     place-items: center;
@@ -633,7 +665,14 @@
     background: none;
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
-    cursor: pointer;
+    visibility: hidden;
+    pointer-events: none;
+
+    &.is-on {
+      visibility: visible;
+      pointer-events: auto;
+      cursor: pointer;
+    }
 
     &:hover {
       color: var(--c-text);

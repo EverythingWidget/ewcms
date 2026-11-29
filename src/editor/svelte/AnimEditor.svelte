@@ -11,6 +11,7 @@
 -->
 <script>
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import MotionGroups from './MotionGroups.svelte';
   import Select from './Select.svelte';
   import { ui, clearAnim } from './ui.svelte.js';
@@ -93,22 +94,20 @@
 
 <div class="msel__actions">
   <Button size="small" icon="play" onclick={() => bridge.replay(sel.el)}>Replay</Button>
-  <label
-    class="scrub"
-    title="Scroll the page through this element (0% = entering at the bottom, 100% = leaving at the top)"
-  >
-    <span class="scrub__label">Scroll</span>
-    <input
-      type="range"
-      min="0"
-      max="100"
-      step="0.5"
-      class="scrub__range"
-      bind:value={progress}
-      oninput={() => bridge.scrubTo(sel.el, progress / 100)}
-    />
-    <span class="scrub__val">{Math.round(progress)}%</span>
-  </label>
+  <Field
+    class="msel__scroll"
+    label="Scroll"
+    type="number"
+    unit="%"
+    min={0}
+    max={100}
+    step={0.5}
+    value={progress}
+    onvalue={(v) => {
+      progress = v;
+      bridge.scrubTo(sel.el, v / 100);
+    }}
+  />
 </div>
 
 <div class="scope">
@@ -126,10 +125,9 @@
   <Hint flush>Edits apply to: {scopes.find((s) => s[0] === scope)[2]}.</Hint>
 </div>
 
-<div class="f">
-  <div class="f__top">
-    <span class="f__label">Animation</span>
-    <span class="f__src" data-src={m.own.animation ? 'element' : 'target'}
+<Field class="mf" label="Animation">
+  {#snippet actions()}
+    <span class="anim__src" data-src={m.own.animation ? 'element' : 'target'}
       >{m.own.animation ? 'widget' : 'all'}</span
     >
     {#if scope === 'element' && m.own.animation}
@@ -149,14 +147,14 @@
       label="Edit {m.animationName} in Animations"
       onclick={() => onlibrary(m.animationName)}
     />
-  </div>
+  {/snippet}
   <Select
     aria-label="Animation"
     value={m.animationName}
     options={animations.map(([name, p]) => ({ value: name, label: name, hint: p.type }))}
     onchange={setAnimation}
   />
-</div>
+</Field>
 <MotionGroups {live} {gsap} {m} {scope} file={fileOf()} ptr={ptr()} />
 {#if hasOverrides}
   <Button
@@ -191,25 +189,37 @@
 
   .msel__actions {
     @include row(var(--space-3));
+    align-items: end;
     margin-bottom: var(--space-4);
   }
 
-  .scrub {
+  :global(.msel__scroll) {
     flex: 1;
-    @include row(var(--space-2));
-    color: var(--c-text-muted);
+    min-width: 0;
+    margin-bottom: 0;
   }
 
-  .scrub__label {
+  // where the animation is set: this widget's, or all with that name
+  .anim__src {
     font-size: var(--fs-xs);
+    line-height: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-  }
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    color: var(--c-text-faint);
+    box-shadow: inset 0 0 0 1px var(--c-line);
 
-  .scrub__val {
-    width: 36px;
-    text-align: right;
-    color: var(--c-text);
+    &[data-src='element'] {
+      color: var(--c-on-light);
+      background: var(--c-link);
+      box-shadow: none;
+    }
+
+    &[data-src='target'] {
+      color: var(--c-link);
+      box-shadow: inset 0 0 0 1px var(--blue-300-a40);
+    }
   }
 
   .scope {

@@ -227,6 +227,18 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One field system: motion fields use Field.** `MotionField` is a thin caller of `Field` (number,
+  text, a segmented row, an ease, or a duration + ease pair). The `.f` chrome is gone. Every motion
+  number is a Field number (with − / + and a unit); the range sliders on motion numbers, Scroll and
+  Shade are gone (the curtain timeline and the colour picker keep their sliders). The duration +
+  ease pair is a grid (`1fr 2fr`, 8px gap) of a Field number and a compact `EasePicker`. The ease
+  picker's corners use the same radius as a Field input (`--radius-md`). A Field gains `view`
+  (`edit`, `read`, `inherit`, `dim`), `unit`, `suggestions`, and a `reset` slot that always keeps
+  its 16px (hidden when off, so nothing shifts). Motion labels are Field's 11px muted 24px row
+  (the Animation editor grows 4px per field). The “Curtain” headings on the Page entrance
+  panels are the same 11px as the field labels, medium weight, muted, title case (no uppercase
+  or letter-spacing), on a 24px row; “Page fade” and “Backdrop” stay as they were.
+
 - **One settings pop-up.** A widget's and a section's settings windows are the one `SettingsPopup`
   now; the copy (`SectionPopup` as `WidgetPopup`'s twin: its own drag, placement, header, Locate,
   ×, Esc and class names) is gone, and the line to the card is drawn by it. The widget's keeps

@@ -1,7 +1,7 @@
 // One field system: Field.svelte is the only place a label + control (+ hint / tip) group is made.
 // No component writes its own .tf / .tf__label markup, or a label row of its own look (a label
 // margin, a dot, a reset beside a label): they use Field's slots (children, actions, labelContent,
-// tip, reset). The Motion chrome (.f__top / .f__label) is another job and is not checked here.
+// tip, reset). Motion fields use Field too (motion-field-unify.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

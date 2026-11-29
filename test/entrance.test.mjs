@@ -43,13 +43,14 @@ test('Page entrance: one Animations section (curtain, page fade); the page card 
   // no longer in Site settings
   assert.doesNotMatch(esrc('svelte/SiteSettingsPanel.svelte'), /EntranceCurtain|EntranceFade/);
   assert.match(sp, /<EntranceCurtain[^>]*\/>\s*<EntranceFade[^>]*\/>\s*<\/Collapsible>/);
-  for (const [f, head] of [
-    ['EntranceCurtain', 'Curtain'],
-    ['EntranceFade', 'Page fade'],
+  for (const [f, cls, head] of [
+    ['EntranceCurtain', 'grp__title', 'Curtain'],
+    ['EntranceFade', 'pane__head', 'Page fade'],
+    ['EntrancePageCurtain', 'grp__title', 'Curtain'],
   ]) {
     const s = esrc(`svelte/${f}.svelte`);
     assert.doesNotMatch(s, /<Collapsible|title="Transition: /);
-    assert.match(s, new RegExp(`<h3 class="pane__head">${head}</h3>`));
+    assert.match(s, new RegExp(`<h3 class="${cls}">${head}</h3>`));
   }
   const pc = esrc('svelte/EntrancePageCurtain.svelte');
   assert.match(pc, /global: 'Site default', off: 'Off'/);
