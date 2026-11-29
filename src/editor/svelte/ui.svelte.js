@@ -309,8 +309,12 @@ export function closeSectionPopup() {
   ui.section = null;
 }
 
-/** No section card selected (a click on the list's empty space); widgets as they are. */
+/**
+ * No section card selected (a click on the list's empty space); widgets as they are. A section's
+ * settings pop-up goes with its section: ui.section is only ever the selected one.
+ */
 export function deselectSections() {
+  ui.section = null;
   ui.selSection = null;
   ui.selSections = [];
 }

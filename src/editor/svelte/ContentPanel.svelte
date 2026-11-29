@@ -110,12 +110,18 @@
     (file && ui.popup && groups.find((g) => g.widget && g.id === ui.widget)) || null,
   );
   const popup = createPopup();
-  // the section whose settings are in the pop-up (gone, e.g. deleted or undone: none)
+  // the section whose settings are in the pop-up: only the selected one (deselected: none), and
+  // not one that is gone (e.g. deleted or undone)
   const popSection = $derived(
-    !ui.widget && ui.section && sections.some((s) => s?.id === ui.section) ? ui.section : null,
+    !ui.widget &&
+      ui.section &&
+      ui.section === ui.selSection &&
+      sections.some((s) => s?.id === ui.section)
+      ? ui.section
+      : null,
   );
   $effect(() => {
-    // its section deleted: the pop-up closes for good (not back when undone)
+    // its section deleted or deselected: the pop-up closes for good (not back when undone)
     if (ui.section && !popSection && !ui.widget && file) untrack(closeSectionPopup);
   });
   // the files in content/en/sources/, for a list item's source
