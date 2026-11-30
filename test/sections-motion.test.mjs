@@ -6,6 +6,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { register } from 'node:module';
+
+// grow.js reads T from ui-tokens.js (styles/_tokens.scss?raw)
+register(
+  'data:text/javascript,' +
+    encodeURIComponent(`
+    import { readFile } from 'node:fs/promises';
+    import { fileURLToPath } from 'node:url';
+    export async function load(url, context, next) {
+      if (url.endsWith('?raw')) {
+        const text = await readFile(fileURLToPath(url.slice(0, -4)), 'utf8');
+        return { format: 'module', source: 'export default ' + JSON.stringify(text), shortCircuit: true };
+      }
+      return next(url, context);
+    }`),
+  import.meta.url,
+);
 
 const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
 
@@ -190,7 +207,8 @@ test("a widget card's motion: 4px under its row, 12px at the sides and below", (
 
 test("opening and closing a widget card and its element list: the Collapsible's speed and ease", async () => {
   const g = src('../lib/grow.js');
-  assert.match(g, /export const OPEN = \{ duration: 0\.25, ease: 'power2\.out' \};/);
+  assert.match(g, /export const OPEN = \{ duration: parseFloat\(T\.durBase\), ease: 'power2\.out' \};/);
+  assert.match(g, /import \{ T \} from '\.\.\/ui-tokens\.js';/);
   assert.match(g, /import \{ cubicOut \} from 'svelte\/easing';/); // power2.out's curve
   assert.match(src('Collapsible.svelte'), /gsap\.fromTo\([\s\S]{0,200}\.\.\.OPEN,/);
   assert.doesNotMatch(src('Collapsible.svelte'), /duration: 0\.25/);

@@ -189,7 +189,7 @@
       height: 100%;
       border-radius: inherit;
       background: var(--c-widget-accent);
-      transition: width 0.6s ease;
+      transition: width var(--dur-slow) var(--ease-out);
     }
   }
 

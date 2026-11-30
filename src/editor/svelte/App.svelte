@@ -327,8 +327,8 @@
       0 0 0 1px var(--c-fill-active),
       0 30px 80px -30px var(--c-scrim);
     transition:
-      width 0.5s var(--ease-out),
-      height 0.5s var(--ease-out);
+      width var(--dur-slow) var(--ease-out),
+      height var(--dur-slow) var(--ease-out);
     background: var(--c-bg-site);
     &.is-edit {
       border-color: var(--white);

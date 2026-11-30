@@ -176,7 +176,7 @@
 
   .pos__caret {
     font-size: var(--fs-2xs);
-    transition: rotate 0.2s;
+    transition: rotate var(--dur-fast);
   }
 
   // the grid: joined 32px cells, centred in the popover; a dot in each, the picked cell light

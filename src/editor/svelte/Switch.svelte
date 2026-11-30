@@ -53,8 +53,8 @@
       no-repeat var(--c-switch);
     box-shadow: inset 0 0 0 1px var(--c-switch-line);
     transition:
-      background-position 0.2s,
-      background-color 0.2s;
+      background-position var(--dur-fast),
+      background-color var(--dur-fast);
   }
 
   :global(.switch:checked) {

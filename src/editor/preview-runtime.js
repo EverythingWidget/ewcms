@@ -52,7 +52,7 @@ html.__ed-arrange [data-footer]:not(:has([data-sec])) { min-height: 96px; }
 /* a link saved as the editor's own preview address (F50): marked, a click asks for it again (F107) */
 html.__ed-arrange a:is([href*="?draft="], [href*="&draft="], [data-ts-link*="draft="]) { text-decoration: underline wavy ${T.error} !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px; }
 html.__ed-arrange:not(.__ed-alt) [data-widget] :is(a, button, [role="button"], summary, label):not([data-anim], :has([data-anim], [contenteditable]), [contenteditable] *) { pointer-events: none; }
-.__ed-box { position: fixed; z-index: ${T.zOverlayBox}; pointer-events: none; border-radius: ${T.radiusSm}; opacity: 0; transition: opacity .15s; left: 0; top: 0; }
+.__ed-box { position: fixed; z-index: ${T.zOverlayBox}; pointer-events: none; border-radius: ${T.radiusSm}; opacity: 0; transition: opacity ${T.durFast}; left: 0; top: 0; }
 .__ed-box.is-on { opacity: 1; }
 .__ed-box--hover { border: 1px dashed rgb(255 255 255 / .6); }
 .__ed-box--sel { border: 1.5px solid ${T.accent}; box-shadow: 0 0 0 4px color-mix(in srgb, ${T.accent} 14%, transparent), inset 0 0 0 9999px color-mix(in srgb, ${T.accent} 4%, transparent); }

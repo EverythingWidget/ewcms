@@ -588,7 +588,7 @@
     color: var(--text-quiet);
     background: var(--field-tile);
     font-size: var(--fs-lg);
-    transition: background 0.2s;
+    transition: background var(--dur-fast);
 
     &.is-grab {
       cursor: grab;

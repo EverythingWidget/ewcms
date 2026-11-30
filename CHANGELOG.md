@@ -227,6 +227,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Three editor durations: `--dur-fast` 0.2s, `--dur-base` 0.3s, `--dur-slow` 0.5s.** Hovers,
+  focus, chevron/caret rotations, timeline bars and the Position arrow use `--dur-fast`; card
+  and widget-card open/close (`grow`, Collapsible), fades and the selected slide use
+  `--dur-base`; the App preview resize and the AboutModal bar use `--dur-slow` (the bar's ease
+  is `--ease-out`). GSAP reads `--dur-base` in seconds through `T`. Timeline nudge steps, the
+  Select type-ahead window, and reduced-motion handling are unchanged.
+
 - **One ordered list of editor-wide layers: `--z-*` in `_tokens.scss`.** WidgetToolbar, SettingsPopup,
   PopupConnector, Popover, and the preview overlay (and its box) use today's values as tokens
   (`--z-toolbar` 20, `--z-popup` 40, `--z-connector` 41, `--z-popover`, `--z-overlay`,

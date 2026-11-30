@@ -77,7 +77,7 @@
     margin: 0;
     padding: var(--space-3) 36px var(--space-3) var(--space-4);
     border-radius: var(--radius-lg);
-    animation: fade 0.3s;
+    animation: fade var(--dur-base);
     // solid like the dialogs: no see-through, no blur
     @include surface(var(--c-card));
     background: var(--c-card);

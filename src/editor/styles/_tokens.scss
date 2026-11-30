@@ -240,4 +240,12 @@
   --z-popover: 2147483000;
   --z-overlay: 2147483645;
   --z-overlay-box: 2147483646;
+
+  // ---- semantic: motion (editor chrome)
+  // --dur-fast  hovers, focus, chevron/caret rotations, timeline bars, Position arrow
+  // --dur-base  card / widget-card open/close (grow, Collapsible), fades, the selected slide
+  // --dur-slow  App preview resize, AboutModal bar
+  --dur-fast: 0.2s;
+  --dur-base: 0.3s;
+  --dur-slow: 0.5s;
 }

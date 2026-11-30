@@ -643,7 +643,7 @@
 
   .crole.is-following .swatches {
     opacity: var(--o-disabled);
-    transition: opacity 0.2s;
+    transition: opacity var(--dur-fast);
   }
 
   .crole.is-following:hover .swatches,
@@ -858,7 +858,7 @@
     box-shadow: inset 0 0 0 1px var(--c-line);
     color: var(--c-text-muted);
     font-size: var(--fs-sm);
-    transition: box-shadow 0.2s;
+    transition: box-shadow var(--dur-fast);
     cursor: pointer;
 
     &:hover {
@@ -925,7 +925,7 @@
     margin-right: var(--space-1);
     color: var(--c-text-faint);
     font-size: 0.95em;
-    transition: rotate 0.15s;
+    transition: rotate var(--dur-fast);
 
     [aria-expanded='true'] > & {
       rotate: 90deg;

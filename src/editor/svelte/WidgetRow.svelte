@@ -25,7 +25,7 @@
     body        optional snippet: the card's body under its 48px row (the widget's motion while
                 it is selected, WidgetMotion.svelte); the ring goes round the whole card
     after       optional snippet: under the card (its animated elements, MotionElements.svelte)
-                Both open and close as the cards do (lib/grow.js: their height, 0.25s power2.out;
+                Both open and close as the cards do (lib/grow.js: their height, --dur-base, power2.out;
                 reduced motion: at once)
 -->
 <script>
@@ -280,7 +280,7 @@
   }
 
   .brow__caret {
-    transition: rotate 0.15s;
+    transition: rotate var(--dur-fast);
 
     &.is-open {
       rotate: 90deg;

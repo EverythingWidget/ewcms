@@ -99,8 +99,8 @@
     text-transform: uppercase;
     white-space: nowrap;
     transition:
-      color 0.2s,
-      box-shadow 0.2s;
+      color var(--dur-fast),
+      box-shadow var(--dur-fast);
 
     &:hover {
       color: var(--text-strong);

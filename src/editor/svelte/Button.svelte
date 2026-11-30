@@ -81,9 +81,9 @@
     white-space: nowrap;
     text-decoration: none;
     transition:
-      background 0.2s,
-      color 0.2s,
-      box-shadow 0.2s;
+      background var(--dur-fast),
+      color var(--dur-fast),
+      box-shadow var(--dur-fast);
 
     &:hover:not(:disabled, [aria-disabled]) {
       background: var(--field-hover);

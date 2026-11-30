@@ -240,8 +240,8 @@
     color: var(--text-quiet);
     cursor: pointer;
     transition:
-      color 0.2s,
-      background 0.2s;
+      color var(--dur-fast),
+      background var(--dur-fast);
 
     &:hover {
       background: var(--field-hover);

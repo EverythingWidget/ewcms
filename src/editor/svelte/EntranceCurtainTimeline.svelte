@@ -450,8 +450,8 @@
       box-shadow: 0 0 0 1px var(--black-a70);
       opacity: 1;
       transition:
-        background 0.15s,
-        box-shadow 0.15s;
+        background var(--dur-fast),
+        box-shadow var(--dur-fast);
     }
 
     .curtain-timeline:hover &::before {

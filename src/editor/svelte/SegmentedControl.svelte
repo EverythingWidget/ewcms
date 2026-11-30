@@ -161,8 +161,8 @@
     text-transform: uppercase;
     @include ellipsis;
     transition:
-      background 0.3s,
-      color 0.3s;
+      background var(--dur-base),
+      color var(--dur-base);
     line-height: 16px;
   }
 
@@ -238,8 +238,8 @@
     color: var(--text-quiet);
     cursor: pointer;
     transition:
-      color 0.2s,
-      background 0.2s;
+      color var(--dur-fast),
+      background var(--dur-fast);
   }
 
   :global(.hset__btn:hover) {

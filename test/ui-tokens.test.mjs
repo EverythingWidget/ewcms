@@ -27,6 +27,9 @@ test('ui tokens: the values the injected CSS gets from the token files', () => {
     radiusSm: '4px',
     zOverlay: '2147483645',
     zOverlayBox: '2147483646',
+    durFast: '0.2s',
+    durBase: '0.3s',
+    durSlow: '0.5s',
   });
 });
 

@@ -124,7 +124,7 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--c-line);
   padding: var(--space-2);
   outline: none;
-  transition: box-shadow 0.2s;
+  transition: box-shadow var(--dur-fast);
   line-height: 16px;
 
   &:focus {
@@ -480,7 +480,7 @@ kbd {
   @include muted;
   color: var(--text-quiet);
   line-height: 16px;
-  transition: color 0.2s;
+  transition: color var(--dur-fast);
 }
 
 // the label's own content (Field's labelContent): before the dot, its parts a gap apart
@@ -587,7 +587,7 @@ textarea.tf__input {
     box-shadow: inset 0 0 0 1px var(--c-line);
     pointer-events: none;
     z-index: 1;
-    transition: box-shadow 0.2s;
+    transition: box-shadow var(--dur-fast);
   }
 
   &:focus-within::after {
@@ -640,8 +640,8 @@ textarea.tf__input {
   font-size: var(--fs-xs);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--dur-fast),
+    color var(--dur-fast);
 
   &:last-child {
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
@@ -676,7 +676,7 @@ dialog.modal__box {
   color: var(--c-text);
 
   &[open] {
-    animation: fade 0.25s;
+    animation: fade var(--dur-base);
   }
 
   &::backdrop {

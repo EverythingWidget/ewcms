@@ -216,7 +216,7 @@
     margin-right: var(--space-1);
     color: var(--c-text-faint);
     font-size: 0.95em;
-    transition: rotate 0.15s;
+    transition: rotate var(--dur-fast);
 
     [aria-expanded='true'] > & {
       rotate: 90deg;

@@ -272,7 +272,7 @@
     background: var(--field-bg);
     box-shadow: inset 0 0 0 1px var(--c-line);
     outline: none;
-    transition: box-shadow 0.2s;
+    transition: box-shadow var(--dur-fast);
 
     &:focus-visible {
       box-shadow: var(--focus-ring);

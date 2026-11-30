@@ -34,7 +34,7 @@
     selected  its border white 70% (the selected card); hovered 40% (editor.scss)
               Neither a click nor a double click on its controls (buttons, switches, fields,
               links, a widget's row, a confirm) or while `danger`
-  Opening and closing animate the body's grid row, 0fr to 1fr (GSAP, 0.25s power2.out): closed
+  Opening and closing animate the body's grid row, 0fr to 1fr (GSAP, --dur-base, power2.out): closed
   it is clipped away, still rendered but inert; none with prefers-reduced-motion.
 -->
 <script>
@@ -330,7 +330,7 @@
     cursor: pointer;
 
     > i {
-      transition: rotate 0.15s;
+      transition: rotate var(--dur-fast);
     }
 
     &.is-open > i {

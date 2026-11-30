@@ -663,7 +663,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: filter 0.2s;
+      transition: filter var(--dur-fast);
     }
 
     &:hover img {
