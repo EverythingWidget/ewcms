@@ -7,7 +7,7 @@
   always at full colour), a droplet and the reset arrow; the swatch or the droplet opens the
   colour picker. A slot of its own has the reset arrow (back to the site's). The preview takes
   it at once (../theme-vars.js applyPagePalette, no reload); the time the picker is open is one
-  undo step (ColorSlot holds the store key until it closes).
+  undo step (ColorPickerPopover holds the store key until it closes).
     live  reactive store; file  the page file
 -->
 <script>

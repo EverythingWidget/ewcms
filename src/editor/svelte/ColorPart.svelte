@@ -6,7 +6,7 @@
     Color themes   a card each (Lightest … Darkest), closed, its bar a fixed-size preview chip; open:
                    its 11 roles (labels: ROLES), each a row of field-style swatches on a 7-column
                    grid (all the same size): the 5 palette slots, Transparent on fills and a custom colour (the shared
-                   288px ColorPicker popover, centred on the swatch, a back arrow and the role name at the top); the
+                   288px ColorPickerPopover, centred on the swatch, a back arrow and the role name at the top); the
                    picked one a 2px inner ring. The custom hex shows on the label row (its room always kept).
                    Button: Color / Glass / Transparent (.seg) on a row of its own, its swatches under it,
                    greyed out and disabled for Glass and Transparent (kept: the row's height never changes).
@@ -33,9 +33,8 @@
   import ColorThemePicker from './ColorThemePicker.svelte';
   import Collapsible from './Collapsible.svelte';
   import ColorSlot from './ColorSlot.svelte';
-  import ColorPicker from './ColorPicker.svelte';
   import Button from './Button.svelte';
-  import Popover from './Popover.svelte';
+  import ColorPickerPopover from './ColorPickerPopover.svelte';
   import { ui } from './ui.svelte.js';
   import { THEME } from '../../render/files.js';
   import {
@@ -143,7 +142,6 @@
   const customSwatch = $derived(customRow ? swatchOf(theme(), customRow.shown) : '');
   function closeCustom() {
     custom = null;
-    live?.store?.release();
   }
   function openCustom(spec, e) {
     const anchor = e.currentTarget;
@@ -151,9 +149,7 @@
       closeCustom();
       return;
     }
-    if (custom) live?.store?.release();
     custom = { spec, anchor };
-    live?.store?.hold(`color:${THEME}#${rolePointer(spec)}`);
   }
 
   // ---- the Templates fold: remembered in ui.sections
@@ -513,32 +509,29 @@
   />
 </div>
 
-<Popover
+<ColorPickerPopover
   open={!!custom}
   anchor={custom?.anchor}
-  width={288}
   label={customRow?.label || 'Custom color'}
+  value={customHex || customSwatch || '#000000'}
+  onchange={(v) => pick(custom.spec, v)}
   onclose={closeCustom}
+  {live}
+  holdKey={custom ? `color:${THEME}#${rolePointer(custom.spec)}` : ''}
 >
-  {#if custom}
-    <div class="cpick">
-      <div class="cpick__bar">
-        <Button
-          icon="arrow-left"
-          iconOnly
-          size="small"
-          label="Back"
-          onclick={closeCustom}
-        />
-        <span class="cpick__name">{customRow.label}</span>
-      </div>
-      <ColorPicker
-        value={customHex || customSwatch || '#000000'}
-        onchange={(v) => pick(custom.spec, v)}
+  {#snippet head()}
+    <div class="cpick__bar">
+      <Button
+        icon="arrow-left"
+        iconOnly
+        size="small"
+        label="Back"
+        onclick={closeCustom}
       />
+      <span class="cpick__name">{customRow.label}</span>
     </div>
-  {/if}
-</Popover>
+  {/snippet}
+</ColorPickerPopover>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
@@ -564,13 +557,7 @@
     }
   }
 
-  // the ColorPicker popover: back + the role name, then the picker
-  .cpick {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
+  // the ColorPickerPopover head: back + the role name
   .cpick__bar {
     @include row(var(--space-2));
     min-height: var(--size-control);

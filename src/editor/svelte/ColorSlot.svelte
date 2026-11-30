@@ -5,8 +5,8 @@
   while it follows the site, "Custom · #hex" for a page's own. Theme › Color's palette shows
   just the hex. Swatches are always at full colour (never dimmed). A droplet button (where a
   photo has Media) and the reset arrow (its 32px kept when there is none). The swatch and the
-  droplet open the colour picker (ColorPicker.svelte) in a popover under the swatch, 288px wide.
-  The time it is open is one undo step (live.store.hold of color:<edit> until it closes; typing
+  droplet open the colour picker (ColorPickerPopover.svelte) under the swatch, 288px wide.
+  The time it is open is one undo step (holdKey color:<edit> until it closes; typing
   or a pause would otherwise seal).
     name, hex (#rrggbb shown), follows (the page Style tab: true the site's, false the page's;
     omitted on Theme › Color's palette), unsaved, onpick(hex)
@@ -14,22 +14,14 @@
 -->
 <script>
   import Button from './Button.svelte';
-  import ColorPicker from './ColorPicker.svelte';
-  import Popover from './Popover.svelte';
+  import ColorPickerPopover from './ColorPickerPopover.svelte';
 
   let { name, hex, follows, unsaved = false, onpick, reset, edit, live } = $props();
 
   let open = $state(false);
   let thumb = $state();
   let droplet = $state();
-  const key = () => (edit ? `color:${edit}` : '');
-  function show(on) {
-    open = on;
-    if (!live?.store || !key()) return;
-    if (on) live.store.hold(key());
-    else live.store.release();
-  }
-  const toggle = () => show(!open);
+  const toggle = () => (open = !open);
   // the page Style tab: where the colour comes from, always with the hex; Theme › Color: just the hex
   const meta = $derived(
     follows === true ? `Site colour · ${hex}` : follows === false ? `Custom · ${hex}` : hex,
@@ -75,16 +67,17 @@
   </span>
 </div>
 
-<Popover
+<ColorPickerPopover
   {open}
   anchor={thumb}
   ignore={[droplet]}
-  width={288}
   label="{name}: color picker"
-  onclose={() => show(false)}
->
-  <ColorPicker value={hex} onchange={onpick} />
-</Popover>
+  value={hex}
+  onchange={onpick}
+  onclose={() => (open = false)}
+  {live}
+  holdKey={edit && `color:${edit}`}
+/>
 
 <style lang="scss">
   @use '../styles/mixins' as *;

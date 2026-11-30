@@ -45,6 +45,7 @@ test('Popover: the tip is on by default; tip={false} opts out', () => {
     'EasePicker.svelte',
     'Select.svelte',
     'ColorSlot.svelte',
+    'ColorPickerPopover.svelte',
     'Position.svelte',
     'WidgetLayout.svelte',
     'ColorPart.svelte',

@@ -227,6 +227,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One colour-picker popover: ColorPickerPopover.** ColorSlot and Theme › Color's Custom
+  (ColorPart) open `ColorPicker` only through this 288px `Popover`. While it is open it holds
+  one undo step (`holdKey`); closing, unmounting, or switching the key (another role's Custom)
+  releases and, if still open, holds the new key. ColorPart's back bar (arrow and the role
+  name) is its `head` snippet. The pickers look as they did.
+
 - **One click-to-open row: ListItemRow.** `ExplorerRow`, `AreaCard` and the Sources items'
   hand-built `.srow` are the one `ListItemRow` now (`tone` `area` or `modal`). The grip, the
   main click, edit and remove sit inside the same box as sibling buttons; the › is last, and

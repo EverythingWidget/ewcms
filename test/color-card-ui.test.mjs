@@ -14,7 +14,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(panel, /ROLES/);
   assert.doesNotMatch(panel, /'Background'|'Button text'/); // labels: ROLES'
   assert.match(panel, /live\.store\.set\(THEME/);
-  assert.match(panel, /<Popover/); // the custom colour: the shared 288px ColorPicker popover
+  assert.match(panel, /<ColorPickerPopover/); // the custom colour: the shared 288px ColorPicker popover
   assert.match(panel, /<Collapsible/); // the themes: the editor's cards
   assert.match(panel, /<SegmentedControl\s+class="crole__mode"/); // the Button's Color / Glass / Transparent: the editor's .seg
   // theme.json is IN_PLACE: an edit rewrites #color-themes and theme-vars, no reload, no render job

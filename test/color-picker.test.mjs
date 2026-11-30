@@ -85,11 +85,10 @@ test('a slot is a card: swatch, name, hex or "Site colour · #hex" / "Custom · 
     /\.slot__reset \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
   );
   assert.match(s, /\.slot__dot \{\s*@include unsaved-dot;\s*visibility: hidden;/);
-  assert.match(
-    s,
-    /<Popover\s+\{open\}\s+anchor=\{thumb\}\s+ignore=\{\[droplet\]\}\s+width=\{288\}/,
-  );
-  assert.match(s, /<ColorPicker value=\{hex\} onchange=\{onpick\} \/>/);
+  assert.match(s, /<ColorPickerPopover[\s\S]*?ignore=\{\[droplet\]\}/);
+  assert.match(s, /holdKey=\{edit && `color:\$\{edit\}`\}/);
+  assert.match(s, /value=\{hex\}[\s\S]*?onchange=\{onpick\}/);
+  assert.doesNotMatch(s, /import ColorPicker from|import Popover from/);
   // a photo card's sizes and surface
   assert.match(s, /\.slot \{[^}]*height: 64px;[^}]*background: var\(--field-bg\);/);
   assert.match(s, /\.slot__thumb \{[^}]*width: 64px;[^}]*height: 64px;/);
@@ -115,29 +114,27 @@ test('the picker: square, hue, four tabs, one 32px values row, no opacity, the l
   assert.match(p, /const h = rgbToHex\(hsbToRgb\(next\)\);/);
 });
 
-test("no native color input is left; a role's custom colour uses ColorPicker in the same popover", () => {
+test("no native color input is left; a role's custom colour uses ColorPickerPopover", () => {
   assert.doesNotMatch(read('PageStylePanel.svelte'), /type="color"/);
   const color = read('ColorPart.svelte');
   assert.doesNotMatch(color, /type="color"/);
-  assert.match(color, /import ColorPicker from '\.\/ColorPicker\.svelte';/);
-  assert.match(color, /<Popover\s+open={!!custom}\s+anchor=\{custom\?\.anchor\}\s+width=\{288\}/);
+  assert.match(color, /import ColorPickerPopover from '\.\/ColorPickerPopover\.svelte';/);
+  assert.doesNotMatch(color, /import ColorPicker from |import Popover from /);
+  assert.match(color, /<ColorPickerPopover[\s\S]*?open=\{!!custom\}/);
   assert.match(color, /label=\{customRow\?\.label \|\| 'Custom color'\}/);
+  assert.match(color, /value=\{customHex \|\| customSwatch \|\| '#000000'\}/);
+  assert.match(color, /onchange=\{\(v\) => pick\(custom\.spec, v\)\}/);
+  assert.match(color, /holdKey=\{custom \? `color:\$\{THEME\}#\$\{rolePointer\(custom\.spec\)\}` : ''\}/);
   assert.match(color, /<Button[\s\S]*?label="Back"[\s\S]*?onclick=\{closeCustom\}/);
   assert.match(color, /<span class="cpick__name">\{customRow\.label\}<\/span>/);
-  assert.match(
-    color,
-    /<ColorPicker\s+value=\{customHex \|\| customSwatch \|\| '#000000'\}\s+onchange=\{\(v\) => pick\(custom\.spec, v\)\}/,
-  );
-  assert.doesNotMatch(color, /<Popover[\s\S]*<Popover/); // no nested popover
   // the custom hex on the label row, its #rrggbb room kept
   assert.match(
     color,
     /class=\{\['crole__hex', hex && 'is-on'\]\}>\{hex \? longHex\(row\.shown\) : ''\}<\/span>/,
   );
   assert.match(color, /\.crole__hex \{[^}]*min-width: 7\.5ch;[^}]*visibility: hidden;/);
-  // a picker session is one undo step
-  assert.match(color, /live\?\.store\?\.hold\(`color:\$\{THEME\}#\$\{rolePointer\(spec\)\}`\)/);
-  assert.match(color, /live\?\.store\?\.release\(\)/);
+  // hold / release live in ColorPickerPopover, not here
+  assert.doesNotMatch(color, /store\?\.hold|store\?\.release|store\.hold|store\.release/);
 });
 
 test('a colour picker session is one undo step: open, drags and typed values, close', () => {
@@ -175,12 +172,11 @@ test('a colour picker session is one undo step: open, drags and typed values, cl
   assert.equal(store.undo(), true);
   assert.equal(store.get(file, '/palette/1'), '#2a241e');
 
-  // ColorSlot holds color:<edit> while the popover is open, and releases when it closes
+  // ColorSlot opens ColorPickerPopover with holdKey color:<edit>
   const slot = read('ColorSlot.svelte');
-  assert.match(slot, /const key = \(\) => \(edit \? `color:\$\{edit\}` : ''\)/);
-  assert.match(slot, /live\.store\.hold\(key\(\)\)/);
-  assert.match(slot, /live\.store\.release\(\)/);
-  assert.match(slot, /onclose=\{\(\) => show\(false\)\}/);
+  assert.match(slot, /holdKey=\{edit && `color:\$\{edit\}`\}/);
+  assert.doesNotMatch(slot, /live\.store\.hold|live\.store\.release|function show/);
+  assert.match(slot, /onclose=\{\(\) => \(open = false\)\}/);
   assert.match(read('PageStylePanel.svelte'), /<ColorSlot\s+\{live\}/);
   assert.match(read('ColorPart.svelte'), /<ColorSlot\s+\{live\}/);
 });
