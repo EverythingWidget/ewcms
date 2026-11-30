@@ -150,7 +150,7 @@
   // _mixins.scss surface()), a soft ring and a deep shadow, over the preview
   .spop {
     position: fixed;
-    z-index: 40;
+    z-index: var(--z-popup);
     display: flex;
     flex-direction: column;
     width: 380px;

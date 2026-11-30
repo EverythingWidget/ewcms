@@ -149,7 +149,7 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
-    z-index: 41;
+    z-index: var(--z-connector);
     pointer-events: none;
     overflow: visible;
   }

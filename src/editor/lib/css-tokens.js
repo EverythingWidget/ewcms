@@ -46,5 +46,7 @@ export function uiTokens(...sources) {
     fsXs: v('--fs-xs'),
     radiusXs: v('--radius-xs'),
     radiusSm: v('--radius-sm'),
+    zOverlay: v('--z-overlay'),
+    zOverlayBox: v('--z-overlay-box'),
   };
 }

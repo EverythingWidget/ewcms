@@ -179,7 +179,7 @@
     @include surface(var(--c-surface), $quiet: 38%);
     display: flex;
     position: fixed;
-    z-index: 2147483000;
+    z-index: var(--z-popover);
     flex-direction: column;
     box-sizing: border-box;
     padding: var(--space-2);

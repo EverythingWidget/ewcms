@@ -227,6 +227,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One ordered list of editor-wide layers: `--z-*` in `_tokens.scss`.** WidgetToolbar, SettingsPopup,
+  PopupConnector, Popover, and the preview overlay (and its box) use today's values as tokens
+  (`--z-toolbar` 20, `--z-popup` 40, `--z-connector` 41, `--z-popover`, `--z-overlay`,
+  `--z-overlay-box`). The overlay's injected CSS reads them through `T`, the same way it reads
+  colours. Local 1–3 stacking inside a component is unchanged. The layers look as they did.
+
 - **One colour-picker popover: ColorPickerPopover.** ColorSlot and Theme › Color's Custom
   (ColorPart) open `ColorPicker` only through this 288px `Popover`. While it is open it holds
   one undo step (`holdKey`); closing, unmounting, or switching the key (another role's Custom)

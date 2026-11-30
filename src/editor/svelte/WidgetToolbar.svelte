@@ -674,7 +674,7 @@
 
   .btb {
     position: absolute;
-    z-index: 20;
+    z-index: var(--z-toolbar);
     display: flex;
     flex-direction: column;
     align-items: flex-start;

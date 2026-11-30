@@ -46,13 +46,13 @@ html.__ed-arrange [data-widget], html.__ed-arrange [data-widget] *:not([contente
 html.__ed-arrange .hero__title { z-index: 5; }
 html.__ed-arrange :is([data-header], [data-footer]):not([data-ed-open]) *, html.__ed-arrange:has([data-ed-open]) [data-router-view] * { pointer-events: none !important; }
 html.__ed-arrange :is([data-header], [data-footer]):not([data-ed-open]) { pointer-events: none; }
-html.__ed-arrange :is([data-header], [data-footer])[data-ed-open]::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2147483645; box-shadow: inset 0 0 0 1px ${T.black}, inset 0 0 0 3px ${T.white}; }
+html.__ed-arrange :is([data-header], [data-footer])[data-ed-open]::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: ${T.zOverlay}; box-shadow: inset 0 0 0 1px ${T.black}, inset 0 0 0 3px ${T.white}; }
 html.__ed-arrange [data-footer]:not(:has([data-sec])) { min-height: 96px; }
 /* a press on a widget's link or button only picks the widget: the press misses it (no :active, :hover or focus look), the widget gets it; Alt+click still clicks through (__ed-alt); a clickable template item's widgets: overlay.js finds them by position */
 /* a link saved as the editor's own preview address (F50): marked, a click asks for it again (F107) */
 html.__ed-arrange a:is([href*="?draft="], [href*="&draft="], [data-ts-link*="draft="]) { text-decoration: underline wavy ${T.error} !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px; }
 html.__ed-arrange:not(.__ed-alt) [data-widget] :is(a, button, [role="button"], summary, label):not([data-anim], :has([data-anim], [contenteditable]), [contenteditable] *) { pointer-events: none; }
-.__ed-box { position: fixed; z-index: 2147483646; pointer-events: none; border-radius: ${T.radiusSm}; opacity: 0; transition: opacity .15s; left: 0; top: 0; }
+.__ed-box { position: fixed; z-index: ${T.zOverlayBox}; pointer-events: none; border-radius: ${T.radiusSm}; opacity: 0; transition: opacity .15s; left: 0; top: 0; }
 .__ed-box.is-on { opacity: 1; }
 .__ed-box--hover { border: 1px dashed rgb(255 255 255 / .6); }
 .__ed-box--sel { border: 1.5px solid ${T.accent}; box-shadow: 0 0 0 4px color-mix(in srgb, ${T.accent} 14%, transparent), inset 0 0 0 9999px color-mix(in srgb, ${T.accent} 4%, transparent); }

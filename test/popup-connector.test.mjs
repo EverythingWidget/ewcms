@@ -216,7 +216,7 @@ test('the open card and the pop-up share a 2px ring in the same colour (shadows,
 test('PopupConnector is one fixed SVG above the pop-up, pointer-events none, rAF and ResizeObserver', () => {
   const src = read('src/editor/svelte/PopupConnector.svelte');
   assert.match(src, /document\.body\.appendChild/);
-  assert.match(src, /z-index: 41;/);
+  assert.match(src, /z-index: var\(--z-connector\);/);
   assert.match(src, /pointer-events: none;/);
   assert.match(src, /stroke-width: 2;/);
   assert.match(src, /stroke-linecap: butt;/);

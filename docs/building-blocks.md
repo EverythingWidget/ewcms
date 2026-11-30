@@ -31,6 +31,7 @@ the markup again.
 - **An action button**: `Button.svelte`. `variant` primary / danger / file, `size`, `icon`, `iconOnly`, `square`. `<Button size="small" icon="copy" iconOnly label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip).
 - **A collapsible section / a titled card**: `Collapsible.svelte`. A panel block with a title bar, `key` to remember open / closed, `bar` snippet for its controls. `<Collapsible key="header:cta" title="CTA button">{#snippet bar()}<Switch … />{/snippet}…</Collapsible>`. A page's section is `SectionCard.svelte` (not collapsible).
 - **A settings window over the preview (a widget's, a section's)**: `SettingsPopup.svelte`. It owns the place (12px left of the panel, `widget-popup.js`), the drag by the header, the header (icon, name, Locate, ×), Esc, the line to the card (`PopupConnector`), 380px and the tone (`widget`: the widgets' card colour with the accent; `section`: the cards' grey). A new one is a new caller that supplies the content, not a new window. `<SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}><SectionSettings … /></SettingsPopup>` (`SectionPopup`, `WidgetPopup`)
+- **Editor-wide stacking**: the `--z-*` tokens in `styles/_tokens.scss`, low to high: `--z-toolbar` (WidgetToolbar), `--z-popup` (SettingsPopup), `--z-connector` (PopupConnector), `--z-popover` (Popover), `--z-overlay` and `--z-overlay-box` (the preview overlay in `overlay.js` and `preview-runtime.js`, read through `T`). Local 1–3 stacking inside a component stays as-is. A new editor-wide layer is a token, not a raw number.
 - **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic.
 - **A message after an action**: `toasts.svelte.js`. `toast('Can't move it there', { kind: 'error' })`; `undoToast(store, text)` for an undoable one.
 - **A list you add to, remove from and reorder**: `ListField.svelte` (values), `PhotoList.svelte` (photos), `listDrag` in `list-drag.svelte.js` (the drag). `<ListField label="Dropdown links" items={…} name={nameOf} onmove={…} onremove={…} onadd={…}>{#snippet item(it, i)}…{/snippet}</ListField>`. A new draggable row calls `listDrag({ lists, ondrop })`; it does not write a drag.
@@ -53,5 +54,6 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
   can use the same chrome later (not this change).
 - **Colour wells.** `ColorSlot` (a 64px card) and `ColorPart`'s role swatches (compact) both open
   `ColorPicker`; one well with two sizes is coming. Keep compact compact.
-- **Tokens.** Durations and z-indexes are not tokens yet (match today's numbers); hex only in
+- **Tokens.** ~~Z-indexes~~ are the `--z-*` tokens in `_tokens.scss` (toolbar, popup, connector,
+  popover, overlay). Durations are not tokens yet (match today's numbers); hex only in
   `_tokens.scss`.

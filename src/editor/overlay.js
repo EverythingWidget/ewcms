@@ -339,7 +339,7 @@ export function createOverlay({
     // circle must not grow the preview's scroll height (that jumped the page when the
     // overlay hid at the bottom of a short footer)
     host.style.cssText =
-      'position:absolute;left:0;top:0;width:100%;height:0;overflow:hidden;pointer-events:none;z-index:2147483645;';
+      `position:absolute;left:0;top:0;width:100%;height:0;overflow:hidden;pointer-events:none;z-index:${T.zOverlay};`;
     const shadow = host.attachShadow({ mode: 'open' });
     const dots = '<i class="dot" data-dot="top"></i><i class="dot" data-dot="bottom"></i>';
     resetLinks();

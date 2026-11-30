@@ -1,4 +1,4 @@
-// The editor's design tokens: the one place its colours, sizes, radii and type sizes are set.
+// The editor's design tokens: the one place its colours, sizes, radii, type sizes and layers are set.
 // Two layers:
 //   primitives  raw values (--gray-*, --cyan-*, …, alpha steps --white-a08 …): only used here
 //               and, for one-off tints, in components
@@ -231,4 +231,13 @@
   --focus-ring: inset 0 0 0 1px var(--focus-line);
   --o-disabled: 0.35; // a control that can't be used now (disabled, or inherited and inert)
   --o-dim: 0.55; // something that is off or inactive but still readable
+
+  // ---- semantic: layers (editor-wide stacking, low to high)
+  // WidgetToolbar, SettingsPopup, PopupConnector, Popover, preview overlay, overlay box
+  --z-toolbar: 20;
+  --z-popup: 40;
+  --z-connector: 41;
+  --z-popover: 2147483000;
+  --z-overlay: 2147483645;
+  --z-overlay-box: 2147483646;
 }
