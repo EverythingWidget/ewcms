@@ -1,7 +1,7 @@
 <!--
   A palette slot as a card, like a photo's (Field type "photo"): its colour as a 64px swatch, the
   slot's name in bold (the unsaved dot after it, its room always kept) and under it the hex.
-  The page Style tab names where the colour comes from: "Site colour · #hex" (the site's value)
+  The page Style tab names where the colour comes from: "Site color · #hex" (the site's value)
   while it follows the site, "Custom · #hex" for a page's own. Theme › Color's palette shows
   just the hex. Swatches are always at full colour (never dimmed). A droplet button (where a
   photo has Media) and the reset arrow (its 32px kept when there is none). The swatch and the
@@ -24,7 +24,7 @@
   const toggle = () => (open = !open);
   // the page Style tab: where the colour comes from, always with the hex; Theme › Color: just the hex
   const meta = $derived(
-    follows === true ? `Site colour · ${hex}` : follows === false ? `Custom · ${hex}` : hex,
+    follows === true ? `Site color · ${hex}` : follows === false ? `Custom · ${hex}` : hex,
   );
 </script>
 

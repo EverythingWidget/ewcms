@@ -1,5 +1,5 @@
 // Glass surfaces (the header's pills, dropdowns, the phone menu, buttons, the carousel's arrows):
-// engine UI. The fill is the color theme's Background a step toward Text, see-through, tinted by its
+// engine UI. The fill is the Role colors' Background a step toward Text, see-through, tinted by its
 // Accent (src/render/colors.js), worked out on each glass element, so glass follows a section's,
 // the header's or a template's theme; the album's --accent tints only the background glow. The blur lives on ::before so a glass element never becomes a
 // "backdrop root": glass inside glass (nav pill > dropdown) still blurs the page.
@@ -48,8 +48,8 @@
 }
 
 // A button (the Button widget, the Form's Send, the header's CTA: .btn.glass). Its colours are the
-// color theme's Button role: here its default, glass (the glass pill); a colour or Transparent: the
-// color-themes style (src/render/colors.js buttonRules) sets its fill. Its text is Button text,
+// Role colors' Button role: here its default, glass (the glass pill); a colour or Transparent: the
+// role-colors style (src/render/colors.js buttonRules) sets its fill. Its text is Button text,
 // hover and pressed the smart colours; shape, type and blur are tokens (--btn-*, a theme's
 // tokens.scss; --btn-backdrop: none, no blur).
 .btn {

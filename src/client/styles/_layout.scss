@@ -94,9 +94,9 @@
   }
 }
 
-// a section that picks a color theme (class ct-<name>, src/render/colors.js): its background
+// a section that picks a role colors (class rc-<name>, src/render/colors.js): its background
 // edge to edge (contained or not: the section box is the full width) and its text colour
-.sec[class*=' ct-'] {
+.sec[class*=' rc-'] {
   background-color: var(--color-background);
   color: var(--color-text);
 }

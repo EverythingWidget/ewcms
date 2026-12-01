@@ -24,7 +24,7 @@ function barHandler() {
 const { document } = parseHTML(`<div class="card__bar">
   <button class="card__head"><span class="card__title">CTA button</span></button>
   <input type="checkbox" class="switch" role="switch">
-  <span class="ctheme__reset"><button class="crole__reset"><i></i></button></span>
+  <span class="rcolors__reset"><button class="crole__reset"><i></i></button></span>
   <span class="count">3</span>
   <button class="collapsible__caret"><i></i></button>
 </div>`);

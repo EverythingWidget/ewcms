@@ -24,7 +24,7 @@ import { renderRoute } from '../src/render/render.js';
 import { applyPalette } from '../src/client/palette.js';
 import { applyHeaderRows, applyPagePalette } from '../src/editor/theme-vars.js';
 import { headerKey, needsReload } from '../src/editor/lib/needs-reload.js';
-import { pagePaletteEdit, pagePaletteShown } from '../src/editor/lib/color-themes.js';
+import { pagePaletteEdit, pagePaletteShown } from '../src/editor/lib/role-colors.js';
 import { HEADER } from '../src/render/files.js';
 
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
@@ -203,7 +203,7 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
   assert.match(c, /\['page-motion', 'Page motion'\],\s*\['style', 'Style'\],\s*\['seo', 'SEO'\],/);
   assert.match(c, /shownTab === 'style'\}\s*<PageStylePanel \{live\} \{file\} \/>/);
   const s = read('editor/svelte/PageStylePanel.svelte');
-  // each slot is a card (ColorSlot.svelte): follows the site = "Site colour · #hex", else "Custom · #hex"
+  // each slot is a card (ColorSlot.svelte): follows the site = "Site color · #hex", else "Custom · #hex"
   assert.match(s, /<ColorSlot\s+\{live\}\s+edit="\{file\}#\/palette\/\{i\}"/);
   assert.match(s, /follows=\{!slots\[i\]\.own\}/);
   assert.match(s, /reset=\{\{\s*on: slots\[i\]\.own,/);
@@ -216,7 +216,7 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
   const slot = read('editor/svelte/ColorSlot.svelte');
   assert.match(
     slot,
-    /follows === true \? `Site colour · \$\{hex\}` : follows === false \? `Custom · \$\{hex\}` : hex/,
+    /follows === true \? `Site color · \$\{hex\}` : follows === false \? `Custom · \$\{hex\}` : hex/,
   );
   assert.doesNotMatch(slot, /is-following|o-disabled/);
   // no Element / Page switch, no reserved row: the panel is the hint and the five rows

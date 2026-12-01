@@ -3,8 +3,8 @@
   (src/render/theme.js). Its head (Back to areas) and three cards (Color, Typography, Layout);
   a click opens that part on its own screen (← back to Theme, ui.themePart), sliding in as the
   pages list's levels do (lib/slide.js). Color: the palette,
-  the color themes and the site color theme (ColorPart.svelte; theme.json palette, colorThemes,
-  colorTheme: src/render/colors.js).
+  the role colors and the site role colors (ColorPart.svelte; theme.json palette, roleColors,
+  roleColorsName: src/render/colors.js).
   Typography: the text styles' sizes and fonts (theme.json typography, px and family,
   src/render/layout/type.js; its Preview, full width at the top, shows every style: the type
   specimen, render/layout/type-specimen.js, until Close preview, Back to Theme, or another area
@@ -54,7 +54,7 @@
 
   // the part open: '' the card list, else Color, Typography or Layout (ui.themePart, kept)
   const THEME_PARTS = [
-    { id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and color themes' },
+    { id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors' },
     { id: 'typography', icon: 'font', name: 'Typography', sub: 'Fonts and text styles' },
     { id: 'layout', icon: 'table-columns', name: 'Layout', sub: 'Contained width and section space' },
   ];

@@ -9,8 +9,8 @@
  * go with them (store.remove drops empty parents).
  */
 import {
-  COLOR_THEME_DEFAULTS,
-  DEFAULT_COLOR_THEME,
+  ROLE_COLORS_DEFAULTS,
+  DEFAULT_ROLE_COLORS,
   OPACITY_ROLES,
   PALETTE_SIZE,
   ROLES,
@@ -18,8 +18,8 @@ import {
   TEMPLATE_ROLES,
   TEXT_STYLE_NAMES,
   TEXT_STYLE_PARENT,
-  THEMES,
-  THEME_NAMES,
+  ROLE_COLORS,
+  ROLE_COLORS_NAMES,
   buttonModeOf,
   contrastResults,
   isOpacity,
@@ -29,7 +29,7 @@ import {
   pagePaletteOf,
   paletteOf,
   rolesOf,
-  siteColorThemeOf,
+  siteRoleColorsOf,
   templateRolesOf,
   textStyleRolesOf,
 } from '../../render/colors.js';
@@ -46,9 +46,9 @@ export const longHex = (v) => {
   return s.length === 4 ? `#${[...s.slice(1)].map((c) => c + c).join('')}` : s;
 };
 
-const label = (name) => THEMES.find(([n]) => n === name)?.[1] || name;
-/** A color theme's label (Lightest … Darkest). */
-export const themeLabel = label;
+const label = (name) => ROLE_COLORS.find(([n]) => n === name)?.[1] || name;
+/** A Role colors' label (Lightest … Darkest). */
+export const roleColorsLabel = label;
 const roleOf = (key) => ROLES.find((r) => r.key === key);
 /** A text style's label (Title, Paragraph, …: layout/text-styles.js). */
 export const textStyleLabel = (textStyle) => TEXT_STYLES[textStyle]?.label || textStyle;
@@ -104,7 +104,7 @@ export function pagePaletteEdit(page, i, hex) {
 /* ---------- roles ---------- */
 
 const own = (theme, name) => {
-  const t = isObject(theme?.colorThemes) ? theme.colorThemes[name] : undefined;
+  const t = isObject(theme?.roleColors) ? theme.roleColors[name] : undefined;
   return isObject(t) ? t : {};
 };
 const norm = (v) => (typeof v === 'string' ? (isHexColor(v) ? longHex(v) : v.toLowerCase()) : v);
@@ -115,7 +115,7 @@ const norm = (v) => (typeof v === 'string' ? (isHexColor(v) ? longHex(v) : v.toL
  * or textStyle).
  */
 export function rolePointer({ theme: name, key, textStyle, template }) {
-  const at = `/colorThemes/${name}${template ? `/templates/${template}` : ''}`;
+  const at = `/roleColors/${name}${template ? `/templates/${template}` : ''}`;
   return textStyle ? `${at}/textStyles/${textStyle}` : `${at}/${key}`;
 }
 
@@ -174,7 +174,7 @@ export function roleRow(theme, spec) {
   const sub = !!(textStyle || template);
   const custom = sub
     ? ownValue !== undefined
-    : ownValue !== undefined && ownValue !== COLOR_THEME_DEFAULTS[name][key];
+    : ownValue !== undefined && ownValue !== ROLE_COLORS_DEFAULTS[name][key];
   return {
     label: r.label,
     own: ownValue,
@@ -194,14 +194,14 @@ export function roleRow(theme, spec) {
  */
 export function roleEdit(theme, spec, value) {
   const { theme: name, key, textStyle, template } = spec;
-  if (!THEME_NAMES.includes(name)) return null;
+  if (!ROLE_COLORS_NAMES.includes(name)) return null;
   const r = textStyle ? { transparent: false, glass: false } : roleOf(key);
   if (!r || (template && !textStyle && !TEMPLATE_ROLES.includes(key))) return null;
   const ptr = rolePointer(spec);
   if (value === undefined) return { ptr, value: undefined };
   const v = norm(value);
   if (!isRoleValue(v, r.transparent, r.glass)) return null;
-  if (!textStyle && !template && v === COLOR_THEME_DEFAULTS[name][key]) return { ptr, value: undefined };
+  if (!textStyle && !template && v === ROLE_COLORS_DEFAULTS[name][key]) return { ptr, value: undefined };
   return { ptr, value: v };
 }
 
@@ -247,17 +247,17 @@ export function customCount(theme, name) {
   return n;
 }
 
-/* ---------- the site color theme ---------- */
+/* ---------- the site role colors ---------- */
 
 /**
- * A "colorTheme" pick's value to store, for every kind (ColorThemePicker.svelte): the name, or
+ * A "roleColorsName" pick's value to store, for every kind (RoleColorsPicker.svelte): the name, or
  * undefined (left out) for an unknown name or the one it falls back to when it picks none.
  */
-export const themeEdit = (name, fallback) =>
-  THEME_NAMES.includes(name) && name !== fallback ? name : undefined;
+export const roleColorsEdit = (name, fallback) =>
+  ROLE_COLORS_NAMES.includes(name) && name !== fallback ? name : undefined;
 
-/** What a stored "colorTheme" shows: its name, else the one it falls back to. */
-export const themeShown = (value, fallback) => (THEME_NAMES.includes(value) ? value : fallback);
+/** What a stored "roleColorsName" shows: its name, else the one it falls back to. */
+export const roleColorsShown = (value, fallback) => (ROLE_COLORS_NAMES.includes(value) ? value : fallback);
 
 /** The picker's Follow choice (a section's, the header's: the site's theme), never stored. */
 export const FOLLOW = 'follow';
@@ -267,7 +267,7 @@ export const FOLLOW = 'follow';
  * Follow: undefined (left out: it follows); a theme: that theme, even the one it follows (an
  * explicit pick of the same theme is its own and stays when the site's changes); else undefined.
  */
-export const followEdit = (picked) => (THEME_NAMES.includes(picked) ? picked : undefined);
+export const followEdit = (picked) => (ROLE_COLORS_NAMES.includes(picked) ? picked : undefined);
 
 /**
  * What a following picker shows for a stored value: { value, own, inherited }. own: a theme of
@@ -275,13 +275,13 @@ export const followEdit = (picked) => (THEME_NAMES.includes(picked) ? picked : u
  * placeholder) and inherited the theme it follows.
  */
 export const followShown = (stored, fallback) =>
-  THEME_NAMES.includes(stored)
+  ROLE_COLORS_NAMES.includes(stored)
     ? { value: stored, own: true, inherited: fallback }
     : { value: '', own: false, inherited: fallback };
 
-/** The site color theme's value for /colorTheme (undefined: the default, left out). */
-export const siteThemeEdit = (name) => themeEdit(name, DEFAULT_COLOR_THEME);
-export { siteColorThemeOf };
+/** The site Role colors' value for /roleColorsName (undefined: the default, left out). */
+export const siteRoleColorsEdit = (name) => roleColorsEdit(name, DEFAULT_ROLE_COLORS);
+export { siteRoleColorsOf };
 
 /**
  * The text style rows, right after Text in a theme and a template entry: the 7 text styles in the
@@ -293,9 +293,9 @@ export const TEXT_STYLE_ROWS = Object.freeze(
 
 /* ---------- a fill role's opacity ---------- */
 
-/** Where a fill role's opacity lives: /colorThemes/<name>[/templates/<id>]/opacity/<key>. */
+/** Where a fill role's opacity lives: /roleColors/<name>[/templates/<id>]/opacity/<key>. */
 export const opacityPointer = ({ theme: name, key, template }) =>
-  `/colorThemes/${name}${template ? `/templates/${template}` : ''}/opacity/${key}`;
+  `/roleColors/${name}${template ? `/templates/${template}` : ''}/opacity/${key}`;
 
 /** Can this row have an opacity: a fill role (never a text role or a text style). */
 export const hasOpacity = ({ key, textStyle, template }) =>
@@ -334,7 +334,7 @@ export function opacityRow(theme, spec) {
  * see-through one). null when it isn't a whole percent 0-100 or the row has no opacity.
  */
 export function opacityEdit(theme, spec, pct) {
-  if (!THEME_NAMES.includes(spec.theme) || !hasOpacity(spec)) return null;
+  if (!ROLE_COLORS_NAMES.includes(spec.theme) || !hasOpacity(spec)) return null;
   const ptr = opacityPointer(spec);
   if (pct === undefined) return { ptr, value: undefined };
   if (!isOpacity(pct)) return null;
@@ -348,7 +348,7 @@ export function opacityEdit(theme, spec, pct) {
  */
 export function roleResetEdit(theme, spec) {
   const { theme: name, key, template } = spec;
-  const ptr = `/colorThemes/${name}${template ? `/templates/${template}` : ''}`;
+  const ptr = `/roleColors/${name}${template ? `/templates/${template}` : ''}`;
   const base = own(theme, name);
   const cur = template ? (isObject(base.templates) ? base.templates[template] : undefined) : base;
   const next = isObject(cur) ? structuredClone(cur) : {};

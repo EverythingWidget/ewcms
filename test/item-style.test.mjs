@@ -177,7 +177,7 @@ test('ewcms check: a leftover style.background or hoverBackground warns where th
   };
   const bg = msg({ border: 'bottom', background: 'transparent' });
   assert.match(bg, /"style\.background" is gone: an item's fill \(on hover too\) is its template's Background in content\/theme\.json/);
-  assert.match(bg, /"colorThemes\.<theme>\.templates\.t-prow\.background"/);
+  assert.match(bg, /"roleColors\.<theme>\.templates\.t-prow\.background"/);
   assert.match(bg, /Remove "style\.background" \(it was "transparent"\)/);
   assert.equal(contentWarnings().length, 1);
   assert.match(msg({ hoverBackground: 'surface' }), /"style\.hoverBackground" is gone: .*\(it was "surface"\)/);

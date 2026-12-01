@@ -15,8 +15,8 @@
  *     "layout": { "containedCols": 96, "sectionSpace": 0, "sectionSpacePhone": 0 }
  *   }
  *
- *   palette, colorThemes, colorTheme   the palette and its color themes (./colors.js): the
- *                     palette is --palette-1 … 5 here, the themes a static block (colorThemeCss)
+ *   palette, roleColors, roleColorsName   the palette and its role colors (./colors.js): the
+ *                     palette is --palette-1 … 5 here, the themes a static block (roleColorsCss)
  *   color.brand       --brand: links, the menu, the glass, focus rings (#rrggbb); with no
  *                     palette it is the palette's slot 4 too (colors.js paletteOf)
  *   color.themeColor  the browser's <meta name="theme-color"> (#rrggbb; left out: none)
@@ -94,7 +94,7 @@ export const themeVars = (theme, fonts) =>
 /** Every variable theme.json can set (the editor's preview clears the ones no longer set). */
 export const THEME_VARS = ['--brand', ...PALETTE_VARS, ...TYPE_VARS, ...LAYOUT_VARS];
 
-const THEME_KEYS = ['palette', 'colorThemes', 'colorTheme', 'color', 'typography', 'layout'];
+const THEME_KEYS = ['palette', 'roleColors', 'roleColorsName', 'color', 'typography', 'layout'];
 
 const COLOR_SHAPE = COLOR_KEYS.map(([key]) => key).join(', ');
 
@@ -102,7 +102,7 @@ const COLOR_SHAPE = COLOR_KEYS.map(([key]) => key).join(', ');
 export function checkTheme(d) {
   const out = [];
   for (const k of Object.keys(d)) {
-    if (THEME_KEYS.includes(k)) continue;
+    if (THEME_KEYS.includes(k) || k === 'colorThemes' || k === 'colorTheme') continue;
     out.push(
       k === 'type'
         ? '"type" is "typography" now (the text styles\' sizes)'

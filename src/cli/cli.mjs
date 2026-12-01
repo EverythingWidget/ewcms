@@ -336,14 +336,14 @@ export function themeWarning(site) {
       `[check] ${rel}/meta.json "colorScheme" is not used: the color-scheme is content/theme.json ` +
         `"color": { "scheme" }. Move it there.`,
     );
-  // colour tokens: the engine reads the color themes' roles (content/theme.json), not these
+  // colour tokens: the engine reads the role colors' roles (content/theme.json), not these
   const noComments = (scss) => scss.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
   const colours = tokensSet(noComments(read('tokens.scss') + '\n' + read('overrides.scss'))).filter(isOldColorToken);
   if (colours.length)
     out.push(
       `[check] ${rel}/tokens.scss sets ${colours.length} colour token(s) (${colours.join(', ')}): ` +
-        `they no longer colour the engine's chrome and widgets, which read the color theme roles. ` +
-        `Put the colours in content/theme.json "palette" and "colorThemes" (Theme › Color) and drop ` +
+        `they no longer colour the engine's chrome and widgets, which read the role colors roles. ` +
+        `Put the colours in content/theme.json "palette" and "roleColors" (Theme › Color) and drop ` +
         `them (an alias set there still changes the site's own CSS that reads it).`,
     );
   // typography fonts: the theme lists the families Theme › Typography can pick

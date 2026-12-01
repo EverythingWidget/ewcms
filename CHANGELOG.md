@@ -8,6 +8,16 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: "color theme" is Role colors.** The mappings in `content/theme.json` are
+  `roleColors` (were `colorThemes`); the site, a section, the header and the footer pick one
+  with `roleColorsName` (was `colorTheme`). The class is `rc-<name>` (was `ct-<name>`); the
+  page's stylesheet is `<style id="role-colors">`. Theme.json `color` (`brand`, `themeColor`,
+  `scheme`) is unchanged. The editor labels are **Role colors** and **Site role colors**
+  (Theme › Color). `ewcms check` reports a leftover `colorThemes` / `colorTheme` as a problem
+  and names the new keys. No migration of those keys: rename them before bumping the pin.
+  The engine's defaults still apply when `roleColors` / `roleColorsName` are left out
+  (eeliyarasta and the default site do not store them today).
+
 - **Breaking: a section's own space above it is gone (Space above this section).** A section's
   `sectionSpace` / `sectionSpacePhone` and the section popup's **Space above this section** field
   are removed: the space between sections is the site's, the same for every section (Theme ›

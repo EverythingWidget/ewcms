@@ -1,4 +1,4 @@
-// Theme › Color (step 5): the card (ColorPart.svelte) reads colors.js and lib/color-themes.js,
+// Theme › Color (step 5): the card (ColorPart.svelte) reads colors.js and lib/role-colors.js,
 // writes through the store, and keeps its sizes fixed (nothing moves).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,14 +10,14 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
 test('the card: Theme › Color reads its labels from colors.js and writes through the store (no render job)', () => {
   const panel = read('src/editor/svelte/ColorPart.svelte');
-  assert.match(panel, /from '\.\.\/lib\/color-themes\.js'/);
+  assert.match(panel, /from '\.\.\/lib\/role-colors\.js'/);
   assert.match(panel, /ROLES/);
   assert.doesNotMatch(panel, /'Background'|'Button text'/); // labels: ROLES'
   assert.match(panel, /live\.store\.set\(THEME/);
   assert.match(panel, /<ColorPickerPopover/); // the custom colour: the shared 288px ColorPicker popover
   assert.match(panel, /<Collapsible/); // the themes: the editor's cards
   assert.match(panel, /<SegmentedControl\s+class="crole__mode"/); // the Button's Color / Glass / Transparent: the editor's .seg
-  // theme.json is IN_PLACE: an edit rewrites #color-themes and theme-vars, no reload, no render job
+  // theme.json is IN_PLACE: an edit rewrites #role-colors and theme-vars, no reload, no render job
   assert.equal(needsReload([THEME_FILE], { routes: false, site: false }), false);
   assert.match(read('src/editor/main.js'), /if \(files\.every\(\(f\) => f === THEME\)\) return;/);
   // the text styles: one flat list right after Text, in a theme and a template entry (no fold
@@ -67,11 +67,11 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
     panel,
     /\{#snippet reset\(spec, row, on\)\}\s*\{#if on\}\s*<button\s+type="button"\s+class="crole__reset"/,
   );
-  assert.match(panel, /<span class="ctheme__reset">\s*\{#if customCount\(theme\(\), name\) > 0\}/);
-  assert.match(panel, /unsaved=\{live\.changed\(THEME, `\/colorThemes\/\$\{name\}`\)\}/);
+  assert.match(panel, /<span class="rcolors__reset">\s*\{#if customCount\(theme\(\), name\) > 0\}/);
+  assert.match(panel, /unsaved=\{live\.changed\(THEME, `\/roleColors\/\$\{name\}`\)\}/);
   // the dot is Field's: no colour-role copy of it
   assert.doesNotMatch(read('src/editor/styles/editor.scss'), /\.crole\.is-unsaved/);
   const themePanel = read('src/editor/svelte/ThemePanel.svelte');
-  assert.match(themePanel, /sub: 'Palette and color themes'/);
+  assert.match(themePanel, /sub: 'Palette and role colors'/);
   assert.doesNotMatch(themePanel, /label="Brand color"|label="Color scheme"/);
 });

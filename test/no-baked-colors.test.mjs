@@ -1,4 +1,4 @@
-// No baked colour (colour plan step 3): the chrome and widgets read the color theme's roles and
+// No baked colour (colour plan step 3): the chrome and widgets read the Role colors' roles and
 // smart colours only (src/render/colors.js), so a palette or theme change reaches everything.
 // A fixed colour is allowed only by design, named here: shades and scrims (black at n%), the
 // error colour, text over a photo, the engine's default palette and an album's glow. Hex, rgb(),

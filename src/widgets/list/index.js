@@ -488,7 +488,7 @@ export const list = {
     // a site template's style without the keys the grid took over (gone: ewcms check warns, the
     // render ignores them; a fill key is no style key at all)
     const look = styleMarkup(own ? gridStyle(own.style) : presetStyle(preset.id));
-    // tpl-<id>: its colours, the color theme's sub-roles of this template (src/render/colors.js)
+    // tpl-<id>: its colours, the Role colors' sub-roles of this template (src/render/colors.js)
     const tplClass = templateClass(own ? c.template : preset.id);
     const liClass = ['li', `li--${shape}`, tplClass, ...look.cls].join(' ');
     const liStyle = look.vars ? ` style="${esc(look.vars)}"` : '';

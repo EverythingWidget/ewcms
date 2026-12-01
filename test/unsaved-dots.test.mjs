@@ -64,8 +64,8 @@ test('a value of its own is the reset arrow: Motion\'s elements and Theme › Co
   // its slot at the row's end is always kept
   assert.match(motion, /&\.has-reset \{\s*padding-right: calc\(var\(--space-3\) \+ 16px \+ var\(--space-2\)\);/);
   const color = svelte('ColorPart');
-  assert.match(color, /\.ctheme__reset \{[^}]*width: 16px;/);
-  assert.match(color, /live\.store\.set\(THEME, `\/colorThemes\/\$\{name\}`, undefined/);
+  assert.match(color, /\.rcolors__reset \{[^}]*width: 16px;/);
+  assert.match(color, /live\.store\.set\(THEME, `\/roleColors\/\$\{name\}`, undefined/);
 });
 
 test('small fixes: palette slots are full rows, section cards have no second line, the backdrop card says On/Off', () => {

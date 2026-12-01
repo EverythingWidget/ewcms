@@ -48,7 +48,7 @@
   <form onsubmit={start}>
     <h3 class="modal__title" id="{uid}-title">Your new site</h3>
     <Hint flush>
-      A name and a language to start with. Both can be changed later in Site settings; the brand colour lives in the theme.
+      A name and a language to start with. Both can be changed later in Site settings; the brand color lives in the theme.
     </Hint>
     <Field label="Site name" wrap>
       <input class="tf__input" bind:value={name} placeholder="My site" />

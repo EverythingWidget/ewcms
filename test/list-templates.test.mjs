@@ -216,7 +216,7 @@ test('a List with config.template "t-…" renders the template, from a source an
   assert.ok(items[0].querySelector('.li__photo img'));
   // its look is its own style alone: "basedOn" is only a note (a Row basedOn changes nothing)
   assert.ok(items[0].classList.contains('li--template'));
-  // its colours: the color themes' sub-roles of this template (src/render/colors.js)
+  // its colours: the role colors' sub-roles of this template (src/render/colors.js)
   assert.ok(items[0].classList.contains('tpl-t-ab12'));
   const row = list({ template: 't-ab12' }, {}, withTemplate(card({ basedOn: 'preset:row' }))).el;
   assert.ok(!row.querySelector('.li--beside'));
@@ -263,7 +263,7 @@ test('no config.template: the preset as now; a missing "t-…" warns and shows C
   assert.deepEqual(checkContent('pages/x/index.json', page), []);
 });
 
-test("templatesOp writes the template only: its color theme copy is the editor's (theme.json untouched)", () => {
+test("templatesOp writes the template only: its role colors copy is the editor's (theme.json untouched)", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-tpl-'));
   try {
     fs.cpSync(SITE_A, root, {
@@ -271,7 +271,7 @@ test("templatesOp writes the template only: its color theme copy is the editor's
       filter: (p) => !/[\\/](dist|\.generated)([\\/]|$)/.test(p),
     });
     const themeFile = path.join(root, 'content', 'theme.json');
-    const theme = { version: 1, colorThemes: { dark: { templates: { 'preset:card': { background: 3 } } } } };
+    const theme = { version: 1, roleColors: { dark: { templates: { 'preset:card': { background: 3 } } } } };
     fs.writeFileSync(themeFile, JSON.stringify(theme));
     const { version: _v, ...data } = cloneTemplate(base, 'people', 'preset:card'); // eslint-disable-line no-unused-vars
     const res = templatesOp(root, { op: 'add', data }).body;

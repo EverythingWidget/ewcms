@@ -1,5 +1,5 @@
 // Theme › Color (step 5): the card's data and the theme.json edits its picks make
-// (src/editor/lib/color-themes.js), through the editor's store (one undo step per pick).
+// (src/editor/lib/role-colors.js), through the editor's store (one undo step per pick).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -14,11 +14,11 @@ import {
   roleEdit,
   roleRow,
   rolePointer,
-  siteThemeEdit,
+  siteRoleColorsEdit,
   swatchOf,
   TEXT_STYLE_ROWS,
-} from '../src/editor/lib/color-themes.js';
-import { DEFAULT_PALETTE, ROLES, TEXT_STYLE_PARENT, colorThemeCss } from '../src/render/colors.js';
+} from '../src/editor/lib/role-colors.js';
+import { DEFAULT_PALETTE, ROLES, TEXT_STYLE_PARENT, roleColorsCss } from '../src/render/colors.js';
 
 const THEME = 'theme.json';
 const storeWith = (theme) => {
@@ -58,9 +58,9 @@ test('roles: a row shows what applies; custom is a base role not the engine\'s d
   );
   assert.equal(roleRow({}, { theme: 'dark', key: 'background' }).transparent, true);
   // the default's value stored is not custom; another is
-  assert.equal(roleRow({ colorThemes: { dark: { text: 5 } } }, { theme: 'dark', key: 'text' }).custom, false);
-  assert.equal(roleRow({ colorThemes: { dark: { text: '#ABC' } } }, { theme: 'dark', key: 'text' }).shown, '#abc');
-  assert.equal(roleRow({ colorThemes: { dark: { text: 3 } } }, { theme: 'dark', key: 'text' }).custom, true);
+  assert.equal(roleRow({ roleColors: { dark: { text: 5 } } }, { theme: 'dark', key: 'text' }).custom, false);
+  assert.equal(roleRow({ roleColors: { dark: { text: '#ABC' } } }, { theme: 'dark', key: 'text' }).shown, '#abc');
+  assert.equal(roleRow({ roleColors: { dark: { text: 3 } } }, { theme: 'dark', key: 'text' }).custom, true);
   // labels come from ROLES
   for (const r of ROLES) assert.equal(roleRow({}, { theme: 'light', key: r.key }).label, r.label);
 });
@@ -69,9 +69,9 @@ test('roles: a pick stores only what differs; None only on fills; one undo step 
   const s = storeWith({ version: 1 });
   const theme = () => s.get(THEME, '');
   apply(s, roleEdit(theme(), { theme: 'dark', key: 'link' }, 2), 'a');
-  assert.deepEqual(s.get(THEME, '/colorThemes'), { dark: { link: 2 } });
+  assert.deepEqual(s.get(THEME, '/roleColors'), { dark: { link: 2 } });
   apply(s, roleEdit(theme(), { theme: 'dark', key: 'line' }, 'transparent'), 'b');
-  assert.equal(s.get(THEME, '/colorThemes/dark/line'), 'transparent');
+  assert.equal(s.get(THEME, '/roleColors/dark/line'), 'transparent');
   assert.equal(roleEdit(theme(), { theme: 'dark', key: 'text' }, 'transparent'), null);
   assert.equal(roleEdit(theme(), { theme: 'dark', key: 'line' }, 'none'), null); // renamed
   assert.equal(roleEdit(theme(), { theme: 'dark', key: 'text' }, 'glass'), null);
@@ -79,28 +79,28 @@ test('roles: a pick stores only what differs; None only on fills; one undo step 
   assert.equal(roleEdit(theme(), { theme: 'nope', key: 'text' }, 1), null);
   // a custom hex, lowercase long form
   apply(s, roleEdit(theme(), { theme: 'dark', key: 'accent' }, '#C9A27A'), 'c');
-  assert.equal(s.get(THEME, '/colorThemes/dark/accent'), '#c9a27a');
-  // back to the default: left out, the empty theme and colorThemes too
+  assert.equal(s.get(THEME, '/roleColors/dark/accent'), '#c9a27a');
+  // back to the default: left out, the empty theme and roleColors too
   s.undo();
   s.undo();
   apply(s, roleEdit(theme(), { theme: 'dark', key: 'link' }, 4), 'd'); // dark's default Link: 4
-  assert.equal(s.get(THEME, '/colorThemes'), undefined);
+  assert.equal(s.get(THEME, '/roleColors'), undefined);
   s.undo();
-  assert.deepEqual(s.get(THEME, '/colorThemes'), { dark: { link: 2 } });
+  assert.deepEqual(s.get(THEME, '/roleColors'), { dark: { link: 2 } });
 });
 
 test('Button: Glass / Color / None; Color keeps a colour, else starts from Accent', () => {
   const spec = { theme: 'dark', key: 'button' };
   assert.equal(roleRow({}, spec).mode, 'glass');
   assert.equal(buttonModeValue({}, spec, 'color'), 4); // dark's Accent
-  assert.equal(buttonModeValue({ colorThemes: { dark: { button: '#123456' } } }, spec, 'color'), '#123456');
+  assert.equal(buttonModeValue({ roleColors: { dark: { button: '#123456' } } }, spec, 'color'), '#123456');
   assert.equal(buttonModeValue({}, spec, 'transparent'), 'transparent');
-  assert.equal(roleRow({ colorThemes: { dark: { button: 2 } } }, spec).mode, 'color');
-  assert.equal(roleRow({ colorThemes: { dark: { button: 'transparent' } } }, spec).mode, 'transparent');
+  assert.equal(roleRow({ roleColors: { dark: { button: 2 } } }, spec).mode, 'color');
+  assert.equal(roleRow({ roleColors: { dark: { button: 'transparent' } } }, spec).mode, 'transparent');
   // glass is the default: picking it again leaves the key out
-  assert.deepEqual(roleEdit({ colorThemes: { dark: { button: 2 } } }, spec, 'glass'), { ptr: '/colorThemes/dark/button', value: undefined });
+  assert.deepEqual(roleEdit({ roleColors: { dark: { button: 2 } } }, spec, 'glass'), { ptr: '/roleColors/dark/button', value: undefined });
   assert.equal(roleRow({}, spec).custom, false);
-  assert.equal(roleRow({ colorThemes: { dark: { button: 'transparent' } } }, spec).custom, true);
+  assert.equal(roleRow({ roleColors: { dark: { button: 'transparent' } } }, spec).custom, true);
 });
 
 test('sub-roles: empty follows the parent and says so; set, it is custom; cleared, it follows again', () => {
@@ -113,27 +113,27 @@ test('sub-roles: empty follows the parent and says so; set, it is custom; cleare
   assert.equal(followsOf({ theme: 'light', textStyle: 'label' }), 'Text');
   assert.equal(followsOf({ theme: 'light', key: 'background', template: 'preset:card' }), "the section's Background");
   assert.equal(followsOf({ theme: 'light', textStyle: 'small', template: 'preset:card' }), "the template's Text");
-  const t = { colorThemes: { light: { text: 3 } } };
+  const t = { roleColors: { light: { text: 3 } } };
   assert.deepEqual([roleRow(t, title).own, roleRow(t, title).shown, roleRow(t, title).custom], [undefined, 3, false]);
-  assert.equal(rolePointer(title), '/colorThemes/light/textStyles/title');
+  assert.equal(rolePointer(title), '/roleColors/light/textStyles/title');
   const s = storeWith({ version: 1 });
   apply(s, roleEdit({}, title, 2), 'a');
-  assert.deepEqual(s.get(THEME, '/colorThemes'), { light: { textStyles: { title: 2 } } });
+  assert.deepEqual(s.get(THEME, '/roleColors'), { light: { textStyles: { title: 2 } } });
   assert.equal(roleRow(s.get(THEME, ''), title).custom, true);
   apply(s, roleEdit(s.get(THEME, ''), title, undefined), 'b');
-  assert.equal(s.get(THEME, '/colorThemes'), undefined);
+  assert.equal(s.get(THEME, '/roleColors'), undefined);
   // a template's: its roles follow the section's, its text styles its own Text
   const card = { theme: 'dark', key: 'background', template: 'preset:card' };
-  assert.equal(rolePointer(card), '/colorThemes/dark/templates/preset:card/background');
+  assert.equal(rolePointer(card), '/roleColors/dark/templates/preset:card/background');
   assert.equal(roleRow({}, card).shown, 2);
-  const tt = { colorThemes: { dark: { templates: { 'preset:card': { text: 1 } } } } };
+  const tt = { roleColors: { dark: { templates: { 'preset:card': { text: 1 } } } } };
   const cardTitle = { theme: 'dark', textStyle: 'title', template: 'preset:card' };
   assert.equal(roleRow(tt, cardTitle).shown, 1);
   assert.equal(roleRow(tt, cardTitle).follows, "the template's Text");
   // its Text wins over the section's Title, as colors.js writes it; without one, the section's Title
-  const both = { colorThemes: { dark: { textStyles: { title: 3 }, templates: { 'preset:card': { text: 1 } } } } };
+  const both = { roleColors: { dark: { textStyles: { title: 3 }, templates: { 'preset:card': { text: 1 } } } } };
   assert.equal(roleRow(both, cardTitle).shown, 1);
-  const sectionOnly = { colorThemes: { dark: { textStyles: { title: 3 } } } };
+  const sectionOnly = { roleColors: { dark: { textStyles: { title: 3 } } } };
   assert.equal(roleRow(sectionOnly, cardTitle).shown, 3);
   assert.equal(roleRow(sectionOnly, cardTitle).follows, "the section's Title");
   assert.equal(roleRow({}, cardTitle).follows, "the section's Text");
@@ -141,20 +141,20 @@ test('sub-roles: empty follows the parent and says so; set, it is custom; cleare
   // a template's value equal to the section's is still its own (it is its own thing)
   assert.deepEqual(roleEdit({}, card, 2), { ptr: card && rolePointer(card), value: 2 });
   // what it writes is what colors.js reads
-  assert.match(colorThemeCss({ colorThemes: { dark: { templates: { 'preset:card': { background: 2 } } } } }), /\.ct-dark \.tpl-preset-card \{ --color-background: var\(--palette-2\)/);
+  assert.match(roleColorsCss({ roleColors: { dark: { templates: { 'preset:card': { background: 2 } } } } }), /\.rc-dark \.tpl-preset-card \{ --color-background: var\(--palette-2\)/);
 });
 
-test('chips, dots and counts; the site color theme', () => {
+test('chips, dots and counts; the site role colors', () => {
   assert.equal(swatchOf({}, 1), DEFAULT_PALETTE[0]);
   assert.equal(swatchOf({}, '#abc'), '#aabbcc');
   assert.equal(swatchOf({}, 'transparent'), '');
   assert.equal(swatchOf({}, 'glass'), '');
   assert.deepEqual(previewOf({}, 'lightest'), { background: DEFAULT_PALETTE[4], text: DEFAULT_PALETTE[0], title: DEFAULT_PALETTE[0], accent: DEFAULT_PALETTE[2] });
   // the chip's Aa is the Title text style (it follows Text)
-  assert.equal(previewOf({ colorThemes: { lightest: { textStyles: { title: 4 } } } }, 'lightest').title, DEFAULT_PALETTE[3]);
+  assert.equal(previewOf({ roleColors: { lightest: { textStyles: { title: 4 } } } }, 'lightest').title, DEFAULT_PALETTE[3]);
   assert.equal(customCount({}, 'dark'), 0);
-  assert.equal(customCount({ colorThemes: { dark: { text: 5, link: 1, textStyles: { title: 2 }, templates: { 'preset:card': { background: 3, textStyles: { small: 1 } } } } } }, 'dark'), 4);
-  assert.equal(siteThemeEdit('light'), 'light');
-  assert.equal(siteThemeEdit('darkest'), undefined);
-  assert.equal(siteThemeEdit('nope'), undefined);
+  assert.equal(customCount({ roleColors: { dark: { text: 5, link: 1, textStyles: { title: 2 }, templates: { 'preset:card': { background: 3, textStyles: { small: 1 } } } } } }, 'dark'), 4);
+  assert.equal(siteRoleColorsEdit('light'), 'light');
+  assert.equal(siteRoleColorsEdit('darkest'), undefined);
+  assert.equal(siteRoleColorsEdit('nope'), undefined);
 });

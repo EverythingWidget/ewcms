@@ -1227,7 +1227,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 
   A border is an inset box-shadow ring (`--item-border`, listed with `--item-shadow`), so it
   never shifts the layout. An item's fill is not a style key: it is the Background its template
-  sets in `content/theme.json` (`colorThemes.<theme>.templates.<id>.background`; left out: no
+  sets in `content/theme.json` (`roleColors.<theme>.templates.<id>.background`; left out: no
   fill), the same on hover. The old `style.background` / `style.hoverBackground` are gone
   (`ewcms check` names a leftover). The presets are style values only (`PRESET_STYLES` in
   `src/widgets/list/item-style.js`): Card `photoRatio 4/5, photoPlacement above,
@@ -1933,7 +1933,7 @@ that opens the color picker; empty: the theme's `--brand`, shown greyed), **Typo
 **Layout**; the preview follows every value as you type. A **palette slot** (Theme › Color's
 Palette, a page's Style tab) is a card like a photo's: its swatch, its name (Background end, Near
 background, Middle, Near text, Text end), its hex (a page slot that
-follows the site: a dimmed "Site colour"), a droplet and the reset arrow. The swatch or the droplet
+follows the site: a dimmed "Site color"), a droplet and the reset arrow. The swatch or the droplet
 opens the **color picker** under it (`ColorPicker.svelte` in `ColorSlot.svelte`, no library): a
 saturation / brightness square, a hue slider, the tabs Hex / RGB / HSL / HSB (it reopens on the last
 one used; the editor's state only) and an eyedropper where the browser has one (`EyeDropper`). A

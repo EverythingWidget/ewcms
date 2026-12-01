@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { parseHTML } from 'linkedom';
-import { applyColorScheme, applyColorThemes, applyThemeVars } from '../src/editor/theme-vars.js';
+import { applyColorScheme, applyRoleColors, applyThemeVars } from '../src/editor/theme-vars.js';
 import { checkContent, contentWarnings } from '../src/render/validate.js';
 import { head } from '../src/render/shell/layout.js';
 import { brandOf, checkTheme, schemeOf, themeColorOf, themeVarList, themeVars, THEME_VARS } from '../src/render/theme.js';
@@ -29,7 +29,7 @@ test('colours are the palette (content/theme.json), not tokens; theme.js tweens 
   assert.match(chrome, /&\.is-active \{\s*color: var\(--color-accent\);/); // the phone menu's current page: Accent
 });
 
-test('glass follows the color theme (Accent tint) on each glass element; the album --accent tints only the glow (F91)', () => {
+test('glass follows the role colors (Accent tint) on each glass element; the album --accent tints only the glow (F91)', () => {
   const glass = read('src/client/styles/_glass.scss').replace(/\/\/.*$/gm, '');
   assert.match(
     glass,
@@ -156,8 +156,8 @@ test('the page head: theme.json brand, typography and layout in :root:root (beat
     { page: 'home' },
     '',
   );
-  // (the color themes' static style always comes: src/render/colors.js)
-  assert.doesNotMatch(none.replace(/<style id="color-themes">[\s\S]*?<\/style>/, ''), /theme-vars|--brand|--type-|--contain/);
+  // (the role colors' static style always comes: src/render/colors.js)
+  assert.doesNotMatch(none.replace(/<style id="role-colors">[\s\S]*?<\/style>/, ''), /theme-vars|--brand|--type-|--contain/);
   // the theme's stylesheet comes after this head in dev and build: :root:root wins over its :root
   assert.match(read('src/render/shell/layout.js'), /:root:root \{/);
 });
@@ -167,14 +167,14 @@ test('the page head sets --accent only for an album colour, never --site-accent 
   const album = head(ctx, { page: 'home' }, '#c9a27a');
   assert.match(album, /--accent: #c9a27a/);
   assert.doesNotMatch(album, /--site-accent/);
-  const plain = head(ctx, { page: 'home' }, '').replace(/<style id="color-themes">[\s\S]*?<\/style>/, '');
+  const plain = head(ctx, { page: 'home' }, '').replace(/<style id="role-colors">[\s\S]*?<\/style>/, '');
   assert.doesNotMatch(plain, /--accent:/);
   assert.doesNotMatch(plain, /--site-accent/);
 });
 
 test('Theme › Color: the palette replaces the Brand color field; color.brand still reads as slot 4 until a palette', () => {
   const panel = read('src/editor/svelte/ThemePanel.svelte');
-  assert.match(panel, /id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and color themes'/);
+  assert.match(panel, /id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors'/);
   assert.match(panel, /\{#if part === 'color'\}\s*<ColorPart \{live\} \{bridge\} \/>/);
   assert.doesNotMatch(panel, /color\/brand|label="Brand color"/);
   // a site with color.brand and no palette: the preview gets it with no reload (theme-vars.js via main.js)
@@ -242,29 +242,29 @@ test('color.scheme: no field any more (step 5), still put on the preview in plac
   assert.equal(document.querySelector('meta[name="color-scheme"]'), null);
 });
 
-test('M4: the editor puts theme.json\'s color themes on the preview in place (the #color-themes style)', async () => {
+test('M4: the editor puts theme.json\'s role colors on the preview in place (the #role-colors style)', async () => {
   const { parseHTML } = await import('linkedom');
-  const { colorThemeCss } = await import('../src/render/colors.js');
-  const theme = { colorThemes: { dark: { link: '#c9a27a' } } };
+  const { roleColorsCss } = await import('../src/render/colors.js');
+  const theme = { roleColors: { dark: { link: '#c9a27a' } } };
   // the style the head rendered: the same text, nothing written
   const { document } = parseHTML(
-    `<!doctype html><html><head><style id="color-themes">\n      ${colorThemeCss({})}\n    </style></head><body></body></html>`,
+    `<!doctype html><html><head><style id="role-colors">\n      ${roleColorsCss({})}\n    </style></head><body></body></html>`,
   );
-  const el = document.getElementById('color-themes');
+  const el = document.getElementById('role-colors');
   const before = el.textContent;
-  applyColorThemes(document, {});
+  applyRoleColors(document, {});
   assert.equal(el.textContent, before);
   // an edit (theme.json changes in place in the editor: not the cached CSS)
-  applyColorThemes(document, theme);
-  assert.match(el.textContent, /\.ct-dark \{[^}]*--color-link: #c9a27a/);
-  theme.colorThemes.dark.link = '#333333';
-  applyColorThemes(document, theme);
-  assert.match(el.textContent, /\.ct-dark \{[^}]*--color-link: #333333/);
-  assert.equal(document.querySelectorAll('#color-themes').length, 1);
+  applyRoleColors(document, theme);
+  assert.match(el.textContent, /\.rc-dark \{[^}]*--color-link: #c9a27a/);
+  theme.roleColors.dark.link = '#333333';
+  applyRoleColors(document, theme);
+  assert.match(el.textContent, /\.rc-dark \{[^}]*--color-link: #333333/);
+  assert.equal(document.querySelectorAll('#role-colors').length, 1);
   // no style yet: one is made
   const bare = parseHTML('<!doctype html><html><head></head><body></body></html>').document;
-  applyColorThemes(bare, theme);
-  assert.match(bare.getElementById('color-themes').textContent, /--palette-1/);
+  applyRoleColors(bare, theme);
+  assert.match(bare.getElementById('role-colors').textContent, /--palette-1/);
   // main.js applies the whole theme on a theme.json change
-  assert.match(read('src/editor/theme-vars.js'), /export function applyTheme\(doc, theme, fonts\) \{\s*applyColorThemes\(doc, theme\);/);
+  assert.match(read('src/editor/theme-vars.js'), /export function applyTheme\(doc, theme, fonts\) \{\s*applyRoleColors\(doc, theme\);/);
 });

@@ -1,22 +1,22 @@
 /**
- * The site's colours: one palette of 5 colours and 5 color themes that give them jobs (roles).
+ * The site's colours: one palette of 5 colours and 5 role colors that give them jobs (roles).
  * content/theme.json:
  *
  *   {
  *     "palette": ["#050505", "#101010", "#212121", "#cfc8b8", "#f2efe9"],
- *     "colorThemes": {
+ *     "roleColors": {
  *       "dark": {
  *         "background": 2, "text": 5, "link": "#c9a27a", "button": "transparent",
  *         "textStyles": { "label": 4 },
  *         "templates": { "preset:card": { "background": 3 }, "t-pmor": { "text": 4 } }
  *       }
  *     },
- *     "colorTheme": "darkest"
+ *     "roleColorsName": "darkest"
  *   }
  *
  *   palette       5 × #rrggbb (--palette-1 … --palette-5): Background end, Near background,
  *                 Middle, Near text, Text end
- *   colorThemes   per theme (THEME_NAMES), only what differs from COLOR_THEME_DEFAULTS. A role's
+ *   roleColors   per theme (ROLE_COLORS_NAMES), only what differs from ROLE_COLORS_DEFAULTS. A role's
  *                 value: a palette slot 1-5, a custom colour (#rgb or #rrggbb: it doesn't follow
  *                 the palette) or "transparent" (fill roles only: no fill). Button also
  *                 takes "glass" (the engine's glass pill, its default): see BUTTON_MODES
@@ -25,11 +25,11 @@
  *                 "t-…"): TEMPLATE_ROLES and textStyles; left out, the section's roles. A template
  *                 is its own thing: one made from another gets a copy of its sub-roles once
  *                 (templateRoleCopies, when it is added), basedOn is only a note
- *   colorTheme    the site color theme: the page, the chrome and every section that picks none
+ *   roleColorsName    the site role colors: the page, the chrome and every section that picks none
  *
- * Sections (page and footer) and header.json pick a theme with "colorTheme" (class ct-<name>).
+ * Sections (page and footer) and header.json pick a theme with "roleColorsName" (class rc-<name>).
  * Everything else (hover, pressed, faded, focus, …) is a smart colour (SMART), worked out from the
- * roles in CSS, never picked. All of it is one static <style id="color-themes"> in the head
+ * roles in CSS, never picked. All of it is one static <style id="role-colors"> in the head
  * (shell/layout.js); theme.json's palette is on :root:root (theme.js themeVarList), so a palette
  * edit swaps 5 values and everything follows.
  */
@@ -51,18 +51,18 @@ export const PALETTE_SLOT_NAMES = Object.freeze([
 /** The engine's palette (today's default-site look), when theme.json sets none. */
 export const DEFAULT_PALETTE = Object.freeze(['#050505', '#101010', '#212121', '#cfc8b8', '#f2efe9']);
 
-/** The color themes, lightest first: [name, label]. */
-export const THEMES = Object.freeze([
+/** The role colors, lightest first: [name, label]. */
+export const ROLE_COLORS = Object.freeze([
   ['lightest', 'Lightest'],
   ['light', 'Light'],
   ['accent', 'Accent'],
   ['dark', 'Dark'],
   ['darkest', 'Darkest'],
 ]);
-export const THEME_NAMES = Object.freeze(THEMES.map(([name]) => name));
+export const ROLE_COLORS_NAMES = Object.freeze(ROLE_COLORS.map(([name]) => name));
 
-/** The site color theme when theme.json picks none. */
-export const DEFAULT_COLOR_THEME = 'darkest';
+/** The site role colors when theme.json picks none. */
+export const DEFAULT_ROLE_COLORS = 'darkest';
 
 /** camelCase → kebab-case (buttonText → button-text). */
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -106,10 +106,10 @@ export const TEXT_STYLE_NAMES = Object.freeze(Object.keys(TEXT_STYLE_PARENT));
 export const textStyleVar = (textStyle) => `--color-type-${textStyle}`;
 
 /**
- * The engine's color themes: each role's palette slot (a theme.json theme overrides any). Button:
+ * The engine's role colors: each role's palette slot (a theme.json theme overrides any). Button:
  * glass, today's pill; its text the theme's Text, as the glass pill's was.
  */
-export const COLOR_THEME_DEFAULTS = Object.freeze({
+export const ROLE_COLORS_DEFAULTS = Object.freeze({
   lightest: { background: 5, text: 1, link: 3, accent: 3, button: 'glass', buttonText: 1, line: 4, header: 5, headerText: 1, curtain: 4, curtainText: 1 },
   light: { background: 4, text: 1, link: 2, accent: 2, button: 'glass', buttonText: 1, line: 5, header: 4, headerText: 1, curtain: 5, curtainText: 1 },
   accent: { background: 3, text: 5, link: 4, accent: 4, button: 'glass', buttonText: 5, line: 2, header: 3, headerText: 5, curtain: 1, curtainText: 5 },
@@ -185,7 +185,7 @@ export const isRoleValue = (v, transparent = false, glass = false) =>
   isSlot(v) || isHex(v) || (transparent && v === 'transparent') || (glass && v === 'glass');
 
 /*
- * Opacity on a fill role (a color theme's or a template entry's "opacity": { "<role>": 0-100 },
+ * Opacity on a fill role (a Role colors' or a template entry's "opacity": { "<role>": 0-100 },
  * a whole percent; left out: 100, solid). Only the fills (Background, Button, Line, Header,
  * Curtain), never a text role; the palette stays solid #rrggbb. It applies to a colour (a slot or
  * a hex): a Transparent fill and a Glass button have none. The CSS writes the colour see-through
@@ -273,35 +273,50 @@ export function checkPagePalette(v) {
     : [`"palette" must be ${PALETTE_SIZE} entries, slot 1 first, each a color "#rrggbb" or null (the site's)`];
 }
 
-/** The site color theme's name (theme.json colorTheme, else DEFAULT_COLOR_THEME). */
-export const siteColorThemeOf = (theme) =>
-  THEME_NAMES.includes(theme?.colorTheme) ? theme.colorTheme : DEFAULT_COLOR_THEME;
+/** The site Role colors' name (theme.json roleColorsName, else DEFAULT_ROLE_COLORS). */
+export const siteRoleColorsOf = (theme) =>
+  ROLE_COLORS_NAMES.includes(theme?.roleColorsName) ? theme.roleColorsName : DEFAULT_ROLE_COLORS;
 
-/** A color theme's class (ct-<name>), '' for an unknown name or none. */
-export const colorThemeClass = (name) => (THEME_NAMES.includes(name) ? `ct-${name}` : '');
+/** A Role colors' class (rc-<name>), '' for an unknown name or none. */
+export const roleColorsClass = (name) => (ROLE_COLORS_NAMES.includes(name) ? `rc-${name}` : '');
 
 /**
- * An element's classes with its color theme added (`base ct-<name>`; `base` alone when it picks
+ * An element's classes with its role colors added (`base rc-<name>`; `base` alone when it picks
  * none: it shows its parent's). The one way a render adds it: a section, the header and its
  * phone menu.
  */
-export const withColorTheme = (base, name) =>
-  colorThemeClass(name) ? `${base} ${colorThemeClass(name)}` : base;
+export const withRoleColors = (base, name) =>
+  roleColorsClass(name) ? `${base} ${roleColorsClass(name)}` : base;
 
 /**
- * A "colorTheme" value's problems, one check for every kind that picks one (theme.json's site
+ * A "roleColorsName" value's problems, one check for every kind that picks one (theme.json's site
  * theme, a section, header.json); left out is fine. Without a prefix: the caller names where.
  */
-export const colorThemeProblems = (name) =>
-  name === undefined || THEME_NAMES.includes(name)
+export const roleColorsProblems = (name) =>
+  name === undefined || ROLE_COLORS_NAMES.includes(name)
     ? []
-    : [`"colorTheme" must be a color theme: ${THEME_NAMES.map((n) => JSON.stringify(n)).join(', ')}, not ${JSON.stringify(name)}`];
+    : [`"roleColorsName" must be a role colors: ${ROLE_COLORS_NAMES.map((n) => JSON.stringify(n)).join(', ')}, not ${JSON.stringify(name)}`];
+
+/** Leftover pre-rename keys: problems (ewcms check fails) that name the new keys. */
+export const leftoverRoleColorsProblems = (d, where = '') => {
+  const at = where ? `${where}: ` : '';
+  const out = [];
+  if (d.colorThemes !== undefined)
+    out.push(
+      `${at}"colorThemes" is gone: it is "roleColors" now (the Role colors mappings in Theme › Color). Rename "colorThemes" to "roleColors".`,
+    );
+  if (d.colorTheme !== undefined)
+    out.push(
+      `${at}"colorTheme" is gone: it is "roleColorsName" now (which Role colors the site, a section or the header uses, in Theme › Color). Rename "colorTheme" to "roleColorsName".`,
+    );
+  return out;
+};
 
 /** An item template's class: tpl-<id>, ":" and anything else not a class character as "-". */
 export const templateClass = (id) => `tpl-${String(id).replace(/[^\w-]/g, '-')}`;
 
 const own = (theme, name) => {
-  const t = isObject(theme?.colorThemes) ? theme.colorThemes[name] : undefined;
+  const t = isObject(theme?.roleColors) ? theme.roleColors[name] : undefined;
   return isObject(t) ? t : {};
 };
 
@@ -311,7 +326,7 @@ export function rolesOf(theme, name) {
   const out = {};
   for (const r of ROLES) {
     const v = set[r.key];
-    out[r.key] = isRoleValue(v, r.transparent, r.glass) ? normal(v) : COLOR_THEME_DEFAULTS[name][r.key];
+    out[r.key] = isRoleValue(v, r.transparent, r.glass) ? normal(v) : ROLE_COLORS_DEFAULTS[name][r.key];
   }
   return out;
 }
@@ -341,18 +356,18 @@ export function templateRolesOf(theme, name, id) {
 
 /**
  * A template made from another (a preset or a site template: its basedOn): the edits that copy
- * the parent's sub-roles into the new one's own entry, in each color theme that has them:
+ * the parent's sub-roles into the new one's own entry, in each role colors that has them:
  * [[JSON pointer in theme.json, value]] ([] when there is nothing to copy). The editor applies
  * them to its theme.json (unsaved edits too) as one undo step, when it adds the template; then
  * each is its own.
  */
 export function templateRoleCopies(theme, from, to) {
-  if (!isObject(theme?.colorThemes) || !from || !to || from === to) return [];
+  if (!isObject(theme?.roleColors) || !from || !to || from === to) return [];
   const ptr = (...parts) => `/${parts.map((p) => String(p).replace(/~/g, '~0').replace(/\//g, '~1')).join('/')}`;
-  return Object.entries(theme.colorThemes).flatMap(([name, t]) => {
+  return Object.entries(theme.roleColors).flatMap(([name, t]) => {
     const tpl = isObject(t) && isObject(t.templates) ? t.templates : null;
     return tpl && isObject(tpl[from]) && tpl[to] === undefined
-      ? [[ptr('colorThemes', name, 'templates', to), structuredClone(tpl[from])]]
+      ? [[ptr('roleColors', name, 'templates', to), structuredClone(tpl[from])]]
       : [];
   });
 }
@@ -364,7 +379,7 @@ export const valueCss = (v) =>
 /** The template ids any theme sets sub-roles for. */
 function templateIds(theme) {
   const ids = new Set();
-  for (const name of THEME_NAMES) {
+  for (const name of ROLE_COLORS_NAMES) {
     const t = own(theme, name).templates;
     if (isObject(t)) for (const id of Object.keys(t)) ids.add(id);
   }
@@ -418,7 +433,7 @@ const buttonRules = (scopes, v) => {
 
 /**
  * Old token names (a site's own CSS, tokens.scss) as aliases of the roles and smart colours,
- * set wherever a color theme is: a site's tokens.scss value still wins on :root. [[name, css]]
+ * set wherever a role colors is: a site's tokens.scss value still wins on :root. [[name, css]]
  */
 const faded = (n) => `color-mix(in oklab, var(--color-text) ${n}%, var(--color-background))`;
 const toward = (n) => `color-mix(in oklab, var(--color-background), var(--color-text) ${n}%)`;
@@ -477,27 +492,27 @@ export const isOldColorToken = (name) =>
 export const CHROME_ROLES = Object.freeze([['.header, .mmenu', [['background', 'header'], ['text', 'headerText']]]]);
 
 let builds = 0;
-/** How many times colorThemeCss built its CSS (a test guards it is once per theme). */
+/** How many times roleColorsCss built its CSS (a test guards it is once per theme). */
 export const colorCssBuilds = () => builds;
 const cache = new WeakMap();
 const NO_THEME = {};
 
 /**
- * The color themes as one static stylesheet ('' never: the engine's always apply), as the page
- * head writes it in <style id="color-themes"> ("<" escaped: it can't end the element). Not cached:
- * the editor's theme.json changes in place (colorThemeCss caches it per object).
+ * The role colors as one static stylesheet ('' never: the engine's always apply), as the page
+ * head writes it in <style id="role-colors"> ("<" escaped: it can't end the element). Not cached:
+ * the editor's theme.json changes in place (roleColorsCss caches it per object).
  */
-export const colorThemeStyle = (theme) => buildCss(theme).replace(/</g, '\\3c ');
+export const roleColorsStyle = (theme) => buildCss(theme).replace(/</g, '\\3c ');
 
 /**
- * The color themes as one static stylesheet ('' never: the engine's always apply):
+ * The role colors as one static stylesheet ('' never: the engine's always apply):
  *   :root { --palette-n }                  the engine's palette (theme.json's is :root:root)
- *   :root, .ct-<site> / .ct-<name> { … }   each theme's roles (and its set sub-roles)
+ *   :root, .ct-<site> / .rc-<name> { … }   each theme's roles (and its set sub-roles)
  *   …, .tpl-<id> { --smart-…; aliases }    the smart colours, worked out on each element
- *   .ct-<name> .tpl-<id> { … }            a template's sub-roles inside a theme
+ *   .rc-<name> .tpl-<id> { … }            a template's sub-roles inside a theme
  * Built once per theme.json object.
  */
-export function colorThemeCss(theme) {
+export function roleColorsCss(theme) {
   const key = theme || NO_THEME;
   if (cache.has(key)) return cache.get(key);
   builds++;
@@ -507,12 +522,12 @@ export function colorThemeCss(theme) {
 }
 
 function buildCss(theme) {
-  const site = siteColorThemeOf(theme);
-  const sel = (name) => (name === site ? `:root, .ct-${name}` : `.ct-${name}`);
+  const site = siteRoleColorsOf(theme);
+  const sel = (name) => (name === site ? `:root, .rc-${name}` : `.rc-${name}`);
   const ids = templateIds(theme);
   // a text style set in any theme or template: the others reset it, so it follows its parent
   const textStyleSet = new Set();
-  for (const name of THEME_NAMES) {
+  for (const name of ROLE_COLORS_NAMES) {
     Object.keys(textStyleRolesOf(own(theme, name))).forEach((textStyle) => textStyleSet.add(textStyle));
     for (const id of ids)
       Object.keys(templateRolesOf(theme, name, id).textStyles).forEach((textStyle) =>
@@ -524,12 +539,12 @@ function buildCss(theme) {
     // the album glow (--accent: client/theme.js tweens it; a theme's tokens.scss may set it) is
     // the site theme's Accent until an album sets its own
     `:root { ${decls([...DEFAULT_PALETTE.map((c, i) => [`--palette-${i + 1}`, c]), ['--accent', 'var(--color-accent)']])} }`,
-    `${[':root', ...THEME_NAMES.map((n) => `.ct-${n}`), ...chrome, ...ids.map((id) => `.${templateClass(id)}`)].join(', ')} { ${decls([
+    `${[':root', ...ROLE_COLORS_NAMES.map((n) => `.rc-${n}`), ...chrome, ...ids.map((id) => `.${templateClass(id)}`)].join(', ')} { ${decls([
       ...SMART.map((s) => [s.var, s.css]),
       ...TOKEN_ALIASES,
     ])} }`,
   ];
-  for (const name of THEME_NAMES) {
+  for (const name of ROLE_COLORS_NAMES) {
     const roles = rolesOf(theme, name);
     const textStyles = textStyleRolesOf(own(theme, name));
     const opacity = opacityOf(own(theme, name));
@@ -552,23 +567,23 @@ function buildCss(theme) {
     `${chrome
       .join(', ')
       .split(', ')
-      .map((c) => `${c}:not([class*=' ct-'])`)
+      .map((c) => `${c}:not([class*=' rc-'])`)
       .join(', ')} { ${decls(modeSmart(rolesOf(theme, site)))} }`,
   );
   // buttons: the engine's .btn is the glass pill; another mode anywhere: each theme says its own
   const anyButton =
-    THEME_NAMES.some((n) => buttonModeOf(rolesOf(theme, n).button) !== 'glass') ||
-    ids.some((id) => THEME_NAMES.some((n) => buttonModeOf(templateRolesOf(theme, n, id).roles.button ?? 'glass') !== 'glass'));
+    ROLE_COLORS_NAMES.some((n) => buttonModeOf(rolesOf(theme, n).button) !== 'glass') ||
+    ids.some((id) => ROLE_COLORS_NAMES.some((n) => buttonModeOf(templateRolesOf(theme, n, id).roles.button ?? 'glass') !== 'glass'));
   if (anyButton)
-    for (const name of [site, ...THEME_NAMES.filter((n) => n !== site)])
-      out.push(...buttonRules(name === site ? [':root', `.ct-${name}`] : [`.ct-${name}`], rolesOf(theme, name).button));
+    for (const name of [site, ...ROLE_COLORS_NAMES.filter((n) => n !== site)])
+      out.push(...buttonRules(name === site ? [':root', `.rc-${name}`] : [`.rc-${name}`], rolesOf(theme, name).button));
   // templates: after the themes; the site theme's first (it matches everywhere, as :root),
   // so a section's theme wins inside it. A role a template leaves out in a theme: inherit.
-  const order = [site, ...THEME_NAMES.filter((n) => n !== site)];
+  const order = [site, ...ROLE_COLORS_NAMES.filter((n) => n !== site)];
   // the templates that set a Background (or its opacity) in some theme
   const setsFill = (t, k) => t.roles[k] !== undefined || t.opacity[k] !== undefined;
   const paints = new Set(
-    ids.filter((id) => THEME_NAMES.some((n) => setsFill(templateRolesOf(theme, n, id), 'background'))),
+    ids.filter((id) => ROLE_COLORS_NAMES.some((n) => setsFill(templateRolesOf(theme, n, id), 'background'))),
   );
   for (const name of order)
     for (const id of ids) {
@@ -580,7 +595,7 @@ function buildCss(theme) {
       const section = rolesOf(theme, name);
       const sectionOpacity = opacityOf(own(theme, name));
       const selector =
-        name === site ? `:root .${cls}, .ct-${name} .${cls}` : `.ct-${name} .${cls}`;
+        name === site ? `:root .${cls}, .rc-${name} .${cls}` : `.rc-${name} .${cls}`;
       const all = { ...rolesOf(theme, name), ...roles };
       // its item paints a Background it sets (its one fill; "transparent": see-through); a theme
       // where it sets none: none (over the site theme's rule, which matches everywhere). Hover:
@@ -612,7 +627,7 @@ function buildCss(theme) {
         ])} }`,
       );
       if (anyButton && roles.button !== undefined)
-        out.push(...buttonRules(name === site ? [`:root .${cls}`, `.ct-${name} .${cls}`] : [`.ct-${name} .${cls}`], roles.button));
+        out.push(...buttonRules(name === site ? [`:root .${cls}`, `.rc-${name} .${cls}`] : [`.rc-${name} .${cls}`], roles.button));
     }
   return out.join('\n');
 }
@@ -687,20 +702,20 @@ function checkRoles(where, t, keys, extra) {
   });
 }
 
-/** Problems of theme.json's palette, colorThemes and colorTheme (validate.js, ewcms check). */
+/** Problems of theme.json's palette, roleColors and roleColorsName (validate.js, ewcms check). */
 export function checkColors(d) {
-  const out = [];
+  const out = leftoverRoleColorsProblems(d);
   if (d.palette !== undefined && !ownPaletteOf(d))
     out.push(`"palette" must be ${PALETTE_SIZE} colors "#rrggbb", slot 1 first`);
-  out.push(...colorThemeProblems(d.colorTheme));
-  if (d.colorThemes === undefined) return out;
-  if (!isObject(d.colorThemes))
-    return [...out, `"colorThemes" must be an object { ${THEME_NAMES.join(', ')} }`];
-  for (const [name, t] of Object.entries(d.colorThemes))
+  out.push(...roleColorsProblems(d.roleColorsName));
+  if (d.roleColors === undefined) return out;
+  if (!isObject(d.roleColors))
+    return [...out, `"roleColors" must be an object { ${ROLE_COLORS_NAMES.join(', ')} }`];
+  for (const [name, t] of Object.entries(d.roleColors))
     out.push(
-      ...(THEME_NAMES.includes(name)
-        ? checkRoles(`colorThemes.${name}`, t, ROLE_KEYS, ['textStyles', 'templates'])
-        : [`"colorThemes.${name}" is not a color theme (${THEME_NAMES.join(', ')})`]),
+      ...(ROLE_COLORS_NAMES.includes(name)
+        ? checkRoles(`roleColors.${name}`, t, ROLE_KEYS, ['textStyles', 'templates'])
+        : [`"roleColors.${name}" is not a role colors (${ROLE_COLORS_NAMES.join(', ')})`]),
     );
   return out;
 }
@@ -744,7 +759,7 @@ export function blendOver(hex, pct, behind) {
 /**
  * The fills as they render, see-through ones blended over what is behind them: { background,
  * button, line, header, curtain } as "#rrggbb", null when it can't be known. raw: the role values,
- * opacity: their percents, behind: what is under the Background (null for the site color theme:
+ * opacity: their percents, behind: what is under the Background (null for the site role colors:
  * the page behind it, the browser's canvas or a page's backdrop photo, isn't known), site: the
  * site's Background as it renders (under the header and the curtain).
  */
@@ -768,7 +783,7 @@ function fillsOf(raw, opacity, palette, behind, site) {
 export const LINE_CONTRAST = Object.freeze({ key: 'line', on: 'background', min: 3 });
 
 /**
- * A color theme's contrast results, or a template's inside it (`template`): one per text role
+ * A Role colors' contrast results, or a template's inside it (`template`): one per text role
  * read against a fill (ROLES' on, min) and Line against Background, each { key, on, fg, bg,
  * ratio, min, pass, seeThrough }. fg, bg as they render ("#rrggbb"): a see-through fill blended
  * over what is behind it first; ratio null (not checked) when either can't be known (a
@@ -778,7 +793,7 @@ export const LINE_CONTRAST = Object.freeze({ key: 'line', on: 'background', min:
  */
 export function contrastResults(theme, name, { template = null } = {}) {
   const palette = paletteOf(theme);
-  const site = siteColorThemeOf(theme);
+  const site = siteRoleColorsOf(theme);
   const siteRoles = rolesOf(theme, site);
   const siteOpacity = opacityOf(own(theme, site));
   // the site's own Background (null when it is see-through or Transparent: what is behind the
@@ -828,12 +843,12 @@ export function contrastResults(theme, name, { template = null } = {}) {
  * Contrast warnings (ewcms check): per theme, each text colour against the fill that renders
  * under it (a template's, the section's, the site theme's: "transparent" is see-through; a fill
  * with an opacity is blended over what is behind it first). WCAG 4.5:1, 3:1 for the heading text
- * styles. Only once a site has its own palette or color themes. A template is checked for what
+ * styles. Only once a site has its own palette or role colors. A template is checked for what
  * it sets (all its text when it sets a Background: its items' one fill), not for what it leaves
  * to the section.
  */
 export function contrastWarnings(theme) {
-  if (!ownPaletteOf(theme) && !isObject(theme?.colorThemes)) return [];
+  if (!ownPaletteOf(theme) && !isObject(theme?.roleColors)) return [];
   const out = [];
   const label = (k) => roleOf(k)?.label || k;
   const say = (where, list) => {
@@ -846,8 +861,8 @@ export function contrastWarnings(theme) {
       );
     }
   };
-  for (const name of THEME_NAMES) {
-    const where = `colorThemes.${name}`;
+  for (const name of ROLE_COLORS_NAMES) {
+    const where = `roleColors.${name}`;
     say(where, contrastResults(theme, name));
     for (const id of templateIds(theme)) {
       const t = templateRolesOf(theme, name, id);

@@ -21,8 +21,8 @@
  *   titleSize        "s" | "m" | "l"           the title's size (Text over photo sizes its own)
  *   textBody         "lines" | "prose"         the body text as lines, or a readable paragraph
  *   align            "start" | "center" | "end"   the text
- * An item's fill is not a style key: it is the Background its template sets in the color theme
- * (theme.json colorThemes.<theme>.templates.<id>.background; "transparent": see-through; left
+ * An item's fill is not a style key: it is the Background its template sets in the role colors
+ * (theme.json roleColors.<theme>.templates.<id>.background; "transparent": see-through; left
  * out: none), the same on hover (src/render/colors.js). The old "background" and
  * "hoverBackground" keys are gone (ewcms check names a leftover: src/render/validate.js).
  */
@@ -120,8 +120,8 @@ export const cleanStyle = (style) =>
     ? Object.fromEntries(Object.entries(style).filter(([k, v]) => STYLE_KEYS[k]?.includes(v)))
     : {};
 
-// the item's ring: the color theme's roles (src/render/colors.js). Its fill is not here: the
-// Background its template sets in the color theme (--item-bg, src/render/colors.js)
+// the item's ring: the Role colors' roles (src/render/colors.js). Its fill is not here: the
+// Background its template sets in the role colors (--item-bg, src/render/colors.js)
 const RING = {
   none: 'inset 0 0 0 0 transparent',
   line: 'inset 0 0 0 1px var(--color-line)',

@@ -60,7 +60,7 @@ import { bindTypeOf } from './layout/bindings.js';
 import { isPropertyPart, isParts, isWhole, NAME } from './layout/parts.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
-import { checkPagePalette, colorThemeProblems } from './colors.js';
+import { checkPagePalette, leftoverRoleColorsProblems, roleColorsProblems } from './colors.js';
 import { checkHeaderRows } from './header-rows.js';
 import { styleProblems } from '../widgets/list/item-style.js';
 import { innerSourceProblems } from '../widgets/list/nested.js';
@@ -181,15 +181,16 @@ function checkCustomCode(cc, keys) {
 
 
 /**
- * header.json: { header: [items], logo?, cta?, colorTheme?, rows?, rowsPhone? }, item { label, page | item | href, all?, items?,
+ * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone? }, item { label, page | item | href, all?, items?,
  * children? }. Items can have one level of children. Whether a page exists needs the routes: the
  * templates warn about that (header.js linkOf). "logo" is a photo path; "cta" is
  * { show?, label?, page | item | href } — a button at the end of the menu.
  */
 function checkHeader(d) {
   const out = optional(d, { header: 'array', logo: 'string', cta: 'object' });
-  // its color theme (left out: the site's); the header's background options come later
-  out.push(...colorThemeProblems(d.colorTheme));
+  // its role colors (left out: the site's); the header's background options come later
+  out.push(...leftoverRoleColorsProblems(d));
+  out.push(...roleColorsProblems(d.roleColorsName));
   // its height in grid rows (the Header's Style tab: header-rows.js); left out, the theme's
   out.push(...checkHeaderRows(d));
   if (isObject(d.cta)) {
@@ -440,7 +441,8 @@ function checkSection(s, at) {
       bad('phone.rows.min', `a whole number of rows from 1 to ${MAX_MIN_ROWS}`);
   }
   if (s.width !== undefined && !WIDTHS.includes(s.width)) bad('width', WIDTHS.join(' or '));
-  out.push(...colorThemeProblems(s.colorTheme).map((p) => `${where}: ${p}`));
+  out.push(...leftoverRoleColorsProblems(s, where));
+  out.push(...roleColorsProblems(s.roleColorsName).map((p) => `${where}: ${p}`));
   if (s.enabled !== undefined && typeof s.enabled !== 'boolean') bad('enabled', 'true or false');
   // a section's own space above it is gone: the space between sections is the site's
   // (theme.json layout.sectionSpace, layout/space.js); more above one: empty rows
@@ -766,12 +768,12 @@ export function checkItemTemplate(d, id = '<template id>') {
   if (isObject(d.style)) {
     for (const [k, msg] of Object.entries(RETIRED_STYLE_KEYS))
       if (d.style[k] !== undefined) gone(`"style.${k}" is gone: ${msg}`);
-    // the item's fill: the color theme's (one fill), its value named for the move
+    // the item's fill: the Role colors' (one fill), its value named for the move
     for (const k of FILL_STYLE_KEYS)
       if (d.style[k] !== undefined)
         gone(
           `"style.${k}" is gone: an item's fill (on hover too) is its template's Background in` +
-            ` content/theme.json, "colorThemes.<theme>.templates.${id}.background" (left out or` +
+            ` content/theme.json, "roleColors.<theme>.templates.${id}.background" (left out or` +
             ` "transparent": no fill, the section shows through). Remove "style.${k}"` +
             ` (it was ${JSON.stringify(d.style[k])})`,
         );
@@ -906,7 +908,7 @@ const RETIRED_TEMPLATE_KEYS = {
     'a "details" widget (Summary and details) on the template: its "config.template" holds the details, "config.several" is "opens.several"',
   photoFirst: 'the photo\'s place is its own "layout" on the template\'s grid',
 };
-/** An item template's old fill keys: its color theme's Background is its one fill now. */
+/** An item template's old fill keys: its Role colors' Background is its one fill now. */
 const FILL_STYLE_KEYS = ['background', 'hoverBackground'];
 /** Item style keys the template grid took over. */
 const RETIRED_STYLE_KEYS = {

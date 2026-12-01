@@ -118,7 +118,7 @@ const HEAD_ROW = 17;
 /**
  * POST /templates { op: 'add', data }: write `data` (an item template, src/render/validate.js
  * checkItemTemplate) as a new content/templates/t-<id>.json under a fresh id. The only way a
- * template file is made (Save never creates files); its color theme sub-roles the editor copies
+ * template file is made (Save never creates files); its role colors sub-roles the editor copies
  * into its theme.json (TemplateActions.svelte, templateRoleCopies). Returns { status, body }: body
  * { ok, id, file, data, created: [file] }.
  */

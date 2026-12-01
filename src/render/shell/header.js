@@ -39,10 +39,10 @@ import {
 import { schemaOf } from '../schemas.js';
 import { HEADER, STRINGS, contentPath } from '../files.js';
 import { t } from '../strings.js';
-import { withColorTheme } from '../colors.js';
+import { withRoleColors } from '../colors.js';
 
-/** A class list with header.json's color theme added (none picked: the site's). */
-const themed = (ctx, base) => withColorTheme(base, ctx.header?.colorTheme);
+/** A class list with header.json's role colors added (none picked: the site's). */
+const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);
 
 const caret =
   '<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';

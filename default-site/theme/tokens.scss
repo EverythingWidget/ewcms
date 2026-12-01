@@ -4,7 +4,7 @@
 // The engine's chrome and widgets read them (the engine's grid, breakpoints and text styles:
 // site-core/_tokens.scss). The site owns this copy: change any value.
 
-// Colours are not here: they are content/theme.json's palette and color themes (Theme › Color;
+// Colours are not here: they are content/theme.json's palette and role colors (Theme › Color;
 // ewcms src/render/colors.js), the roles --color-* and smart colours --smart-* the engine
 // reads. The old names (--fg, --bg, --muted, --brand, …) still work as aliases of those roles in
 // a site's own CSS; don't set them here: they colour nothing of the engine (ewcms check warns).
@@ -22,7 +22,7 @@
   --shade-78: rgb(0 0 0 / 0.78);
   --shade-80: rgb(0 0 0 / 0.8);
   --shade-90: rgb(0 0 0 / 0.9);
-  // the hero's text over its photo (.hero--behind): over a photo, not a color theme
+  // the hero's text over its photo (.hero--behind): over a photo, not a role colors
   --hero-fg: #fff;
   --hero-muted: rgb(255 255 255 / 0.72);
 
@@ -40,7 +40,7 @@
   // presets use them (ewcms src/widgets/list/style.scss):
   // every item takes --item-radius, -border, -shadow, -pad, -gap and its photo's -photo-ratio
   // and -photo-fit; the --item-pad-s/-m/-l steps space its text. Its fill is its template's
-  // (Surface, or the Background its color theme sets: Theme › Color), not a token here.
+  // (Surface, or the Background its role colors sets: Theme › Color), not a token here.
   // --item-border is an inset box-shadow ring (no layout shift) and --item-shadow a shadow:
   // both box-shadow values, never "none" (they are listed together). A template's item style
   // (ewcms src/widgets/list/item-style.js) overrides them per item.
@@ -100,7 +100,7 @@
   // --type-heading-phone: 10vw;
 
   // the text styles' weight and tracking (src/client/styles/_text.scss .ts--<style>; their colour:
-  // content/theme.json colorThemes textStyles, Theme › Color)
+  // content/theme.json roleColors textStyles, Theme › Color)
   // --type-title-weight: 400;
   // --type-title-tracking: -0.02em;
   // --type-heading-weight: 400;
@@ -132,12 +132,12 @@
   // --nav-tracking: 0.06em;
   // --nav-case: uppercase;
   // the nav items' corners (their hover fill's shape) and the current page's item's (its colours:
-  // the color theme's Text and Background; the phone menu's current page: Accent)
+  // the Role colors' Text and Background; the phone menu's current page: Accent)
   // --nav-radius: 0;
   // --nav-active-radius: var(--nav-radius, 0);
 
   // the button (the Button widget, the Form's Send; src/client/styles/_glass.scss .btn): today a
-  // glass pill in the color theme's colours. Its blur (none: no blur), its type and padding
+  // glass pill in the Role colors' colours. Its blur (none: no blur), its type and padding
   // --btn-backdrop: blur(22px) saturate(180%);
   // --btn-font: inherit;
   // --btn-size: 12px;

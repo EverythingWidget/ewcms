@@ -50,7 +50,7 @@
       const { version: _v, ...body } = data; // eslint-disable-line no-unused-vars
       const res = await templatesOp({ op: 'add', data: body });
       live.store.files({ [res.file]: res.data });
-      // its color theme sub-roles: a copy of its parent's in the editor's theme.json (unsaved edits
+      // its role colors sub-roles: a copy of its parent's in the editor's theme.json (unsaved edits
       // too), one undo step; saved with theme.json
       const copies = templateRoleCopies(live.store.current[THEME], templateId, res.id);
       if (copies.length) live.store.batch(() => copies.forEach(([ptr, v]) => live.store.set(THEME, ptr, v)));

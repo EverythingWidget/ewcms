@@ -26,7 +26,7 @@ const prow = (style) =>
   });
 const OLD = { border: 'bottom', background: 'transparent' };
 const WARNING =
-  /"style\.background" is gone: an item's fill \(on hover too\) is its template's Background in content\/theme\.json, "colorThemes\.<theme>\.templates\.t-prow\.background" \(left out or "transparent": no fill, the section shows through\)\. Remove "style\.background" \(it was "transparent"\)/;
+  /"style\.background" is gone: an item's fill \(on hover too\) is its template's Background in content\/theme\.json, "roleColors\.<theme>\.templates\.t-prow\.background" \(left out or "transparent": no fill, the section shows through\)\. Remove "style\.background" \(it was "transparent"\)/;
 
 test('assertContent: a template with style.background loads (a warning, no throw)', () => {
   assert.doesNotThrow(() => assertContent('templates/t-prow.json', prow(OLD)));

@@ -1,9 +1,9 @@
 <!--
-  Theme › Color (ThemePanel.svelte's Color part): content/theme.json's palette, its 5 color themes
-  and the site color theme (src/render/colors.js; the data and edits: ../lib/color-themes.js).
+  Theme › Color (ThemePanel.svelte's Color part): content/theme.json's palette, its 5 role colors
+  and the site role colors (src/render/colors.js; the data and edits: ../lib/role-colors.js).
     Palette        a card of 5 slots (Background end, Near background, Middle, Near text, Text
                    end), each a ColorSlot; reset: back to the engine's (or color.brand's Near text)
-    Color themes   a card each (Lightest … Darkest), closed, its bar a fixed-size preview chip; open:
+    Role colors   a card each (Lightest … Darkest), closed, its bar a fixed-size preview chip; open:
                    its 11 roles (labels: ROLES), each a row of field-style swatches on a 7-column
                    grid (all the same size): the 5 palette slots, Transparent on fills and a custom colour (the shared
                    288px ColorPickerPopover, centred on the swatch, a back arrow and the role name at the top); the
@@ -22,15 +22,15 @@
                    text role and Line: its contrast, as the check works it out (a see-through
                    fill blended over what is behind it), its room always kept. Its smart colours, read only, at
                    the bottom (worked out by the preview, the rule on hover)
-    Site color theme  the select (empty: Darkest): ColorThemePicker.svelte, every kind's
+    Site role colors  the select (empty: Darkest): RoleColorsPicker.svelte, every kind's
   Every pick is one undo step (a typed or dragged colour coalesces); theme.json is IN_PLACE, so
-  the preview's #color-themes and theme-vars are rewritten as it changes (../theme-vars.js), no
+  the preview's #role-colors and theme-vars are rewritten as it changes (../theme-vars.js), no
   reload and no render job.
 -->
 <script>
   import { untrack } from 'svelte';
   import Field from './Field.svelte';
-  import ColorThemePicker from './ColorThemePicker.svelte';
+  import RoleColorsPicker from './RoleColorsPicker.svelte';
   import Collapsible from './Collapsible.svelte';
   import ColorSlot from './ColorSlot.svelte';
   import Button from './Button.svelte';
@@ -38,14 +38,14 @@
   import { ui } from './ui.svelte.js';
   import { THEME } from '../../render/files.js';
   import {
-    DEFAULT_COLOR_THEME,
+    DEFAULT_ROLE_COLORS,
     PALETTE_SIZE,
     PALETTE_SLOT_NAMES,
     ROLES,
     SMART,
     TEMPLATE_ROLES,
-    THEMES,
-    colorThemeClass,
+    ROLE_COLORS,
+    roleColorsClass,
   } from '../../render/colors.js';
   import { templatePickerGroups, PRESETS } from '../../widgets/list/presets.js';
   import { atLimit, stepNumber } from '../lib/number-step.js';
@@ -69,11 +69,11 @@
     roleResetEdit,
     roleRow,
     rolePointer,
-    siteColorThemeOf,
+    siteRoleColorsOf,
     swatchOf,
     TEXT_STYLE_ROWS,
-    themeLabel,
-  } from '../lib/color-themes.js';
+    roleColorsLabel,
+  } from '../lib/role-colors.js';
   import Hint from './Hint.svelte';
 
   // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js)
@@ -171,7 +171,7 @@
   const contrasts = $derived.by(() => {
     const t = theme();
     const out = {};
-    for (const [name] of THEMES) {
+    for (const [name] of ROLE_COLORS) {
       out[name] = contrastIndex(t, name, null);
       if (isOpen(name, 'templates')) {
         const id = templateFor(name);
@@ -181,12 +181,12 @@
     return out;
   });
 
-  // ---- the site color theme
-  const site = $derived(siteColorThemeOf(theme()));
+  // ---- the site role colors
+  const site = $derived(siteRoleColorsOf(theme()));
 
-  // ---- smart colours: worked out by the preview (its color-themes style), per theme
+  // ---- smart colours: worked out by the preview (its role-colors style), per theme
   let smart = $state({});
-  const themeKey = $derived(JSON.stringify([theme().palette, theme().colorThemes, theme().colorTheme]));
+  const themeKey = $derived(JSON.stringify([theme().palette, theme().roleColors, theme().roleColorsName]));
   $effect(() => {
     themeKey;
     ui.previewVersion;
@@ -196,9 +196,9 @@
       const box = doc.createElement('div');
       box.setAttribute('aria-hidden', 'true');
       box.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;inset:0 auto auto 0';
-      for (const [name] of THEMES) {
+      for (const [name] of ROLE_COLORS) {
         const el = doc.createElement('div');
-        el.className = colorThemeClass(name);
+        el.className = roleColorsClass(name);
         for (const s of SMART) {
           const dot = doc.createElement('i');
           dot.style.background = `var(${s.var})`;
@@ -210,7 +210,7 @@
       const win = doc.defaultView;
       const out = {};
       [...box.children].forEach((el, t) => {
-        out[THEMES[t][0]] = [...el.children].map((dot) => win.getComputedStyle(dot).backgroundColor);
+        out[ROLE_COLORS[t][0]] = [...el.children].map((dot) => win.getComputedStyle(dot).backgroundColor);
       });
       box.remove();
       smart = out;
@@ -385,7 +385,7 @@
   </div>
 {/snippet}
 
-<!-- a color theme's preview: its Background, "Aa" in Title, a Text line and an Accent dot -->
+<!-- a Role colors' preview: its Background, "Aa" in Title, a Text line and an Accent dot -->
 {#snippet chip(name)}
   {@const p = previewOf(theme(), name)}
   <span
@@ -402,7 +402,7 @@
 
 <div class="part">
   <Hint flush>
-    The site's 5 colors and the 5 color themes that give them jobs. A section, the header and the
+    The site's 5 colors and the 5 role colors that give them jobs. A section, the header and the
     footer use one; the rest of the page uses the site's. A reset arrow marks a color of its own
     (not the default).
   </Hint>
@@ -428,32 +428,32 @@
     </div>
   </Collapsible>
 
-  {#each THEMES as [name, label] (name)}
+  {#each ROLE_COLORS as [name, label] (name)}
     <Collapsible
       key="theme-color:{name}"
       title={label}
-      name={name === site ? 'Site color theme' : ''}
+      name={name === site ? 'Site role colors' : ''}
       open={false}
-      unsaved={live.changed(THEME, `/colorThemes/${name}`)}
-      class="ctheme"
+      unsaved={live.changed(THEME, `/roleColors/${name}`)}
+      class="rcolors"
     >
       {#snippet bar()}
         <!-- its own colours: the reset arrow (all back to the defaults), its room always kept -->
-        <span class="ctheme__reset">
+        <span class="rcolors__reset">
           {#if customCount(theme(), name) > 0}
             <button
               type="button"
               class="crole__reset"
               title="Use the default colors"
               aria-label="{label}: use the default colors"
-              onclick={() => live.store.set(THEME, `/colorThemes/${name}`, undefined, opts(`/colorThemes/${name}`))}
+              onclick={() => live.store.set(THEME, `/roleColors/${name}`, undefined, opts(`/roleColors/${name}`))}
               ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
             >
           {/if}
         </span>
         {@render chip(name)}
       {/snippet}
-      <div class="croles" data-color-theme={name}>
+      <div class="croles" data-role-colors={name}>
         {#each ROLES as r (r.key)}
           {@render roleRowView({ theme: name, key: r.key })}
           {#if r.key === 'text'}
@@ -465,7 +465,7 @@
         {#snippet templates()}
           {@const id = templateFor(name)}
           <Field
-            edit="{THEME}#/colorThemes/{name}/templates"
+            edit="{THEME}#/roleColors/{name}/templates"
             label="Template"
             type="select"
             options={templateOptions}
@@ -499,13 +499,13 @@
     </Collapsible>
   {/each}
 
-  <ColorThemePicker
+  <RoleColorsPicker
     {live}
     file={THEME}
-    ptr="/colorTheme"
-    fallback={DEFAULT_COLOR_THEME}
-    label="Site color theme"
-    help="The page, the header and every section that picks none. {themeLabel(DEFAULT_COLOR_THEME)} by default."
+    ptr="/roleColorsName"
+    fallback={DEFAULT_ROLE_COLORS}
+    label="Site role colors"
+    help={`The page, the header and every section that picks none. ${roleColorsLabel(DEFAULT_ROLE_COLORS)} by default.`}
   />
 </div>
 
@@ -808,7 +808,7 @@
   }
 
   // a theme card's reset: a 16px slot on its bar, before the chip, kept while empty
-  .ctheme__reset {
+  .rcolors__reset {
     display: grid;
     place-items: center;
     flex: none;

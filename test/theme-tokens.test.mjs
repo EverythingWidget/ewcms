@@ -129,7 +129,7 @@ test('F89: the body text and the nav read their size, weight, tracking (and case
   }
 });
 
-test('F88: the button reads its blur, type, padding and radius; its colours are the color theme\'s', () => {
+test('F88: the button reads its blur, type, padding and radius; its colours are the role colors\'s', () => {
   const btn = rule('src/client/styles/_glass.scss', '\n.btn {');
   for (const t of ['--btn-pad-y', '--btn-pad-x', '--btn-radius', '--btn-size', '--btn-weight'])
     assert.ok(btn.includes(`var(${t},`), t);
@@ -138,7 +138,7 @@ test('F88: the button reads its blur, type, padding and radius; its colours are 
     assert.ok(glass.includes(`var(${t},`), t);
 });
 
-test("F96: the current page's nav item reads its shape; its colours are the color theme's", () => {
+test("F96: the current page's nav item reads its shape; its colours are the Role colors'", () => {
   const active = rule('src/client/styles/_chrome.scss', '&.is-active {');
   assert.ok(active.includes('var(--nav-active-radius'));
   assert.ok(active.includes('background: var(--color-text)'));
@@ -147,7 +147,7 @@ test("F96: the current page's nav item reads its shape; its colours are the colo
   assert.ok(chrome.includes('color: var(--color-accent)'));
 });
 
-test('F93: selected text and the skip link: the color theme\'s colours', () => {
+test('F93: selected text and the skip link: the role colors\'s colours', () => {
   const base = fs.readFileSync(path.join(root, 'src/client/styles/_base.scss'), 'utf8');
   for (const t of ['background: var(--smart-selection)', 'background: var(--color-text)', 'color: var(--color-background)'])
     assert.ok(base.includes(t), t);
@@ -235,7 +235,7 @@ test('M1: check warns about colour tokens a site still sets (they colour nothing
     );
     const w = themeWarning(loadSiteConfig(root));
     assert.match(w, /theme\/tokens\.scss sets 3 colour token\(s\) \(--bg, --btn-bg, --type-label-color\)/);
-    assert.match(w, /content\/theme\.json "palette" and "colorThemes"/);
+    assert.match(w, /content\/theme\.json "palette" and "roleColors"/);
     // fixed by design (text over a photo, the error colour, shades), or commented out: nothing to say
     tokens('  --hero-fg: #fff;\n  --error: #e5776b;\n  // --bg: #000;');
     assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /colour token/);

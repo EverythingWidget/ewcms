@@ -6,11 +6,11 @@ import fs from 'node:fs';
 import {
   BUTTON_BLUR,
   BUTTON_MODES,
-  COLOR_THEME_DEFAULTS,
-  THEME_NAMES,
+  ROLE_COLORS_DEFAULTS,
+  ROLE_COLORS_NAMES,
   buttonModeOf,
   checkColors,
-  colorThemeCss,
+  roleColorsCss,
   contrastWarnings,
   rolesOf,
 } from '../src/render/colors.js';
@@ -26,22 +26,22 @@ test('modes: a slot or hex is a colour; glass is the default everywhere; only Bu
   assert.equal(buttonModeOf('glass'), 'glass');
   assert.equal(buttonModeOf('transparent'), 'transparent');
   assert.equal(buttonModeOf('none'), 'color'); // renamed: not a mode (ewcms check says so)
-  for (const n of THEME_NAMES) assert.equal(rolesOf({}, n).button, 'glass');
-  assert.equal(rolesOf({ colorThemes: { dark: { button: 'glass' } } }, 'dark').button, 'glass');
-  assert.equal(rolesOf({ colorThemes: { dark: { background: 'glass' } } }, 'dark').background, COLOR_THEME_DEFAULTS.dark.background);
-  assert.deepEqual(checkColors({ colorThemes: { dark: { button: 'glass', templates: { 'preset:card': { button: 'transparent' } } }, light: { button: '#123456' } } }), []);
-  assert.deepEqual(checkColors({ colorThemes: { dark: { line: 'glass', button: 'blue' } } }), [
-    `"colorThemes.dark.line" can't be "glass": only Button can`,
-    `"colorThemes.dark.button" must be a palette slot 1-5 or a color "#rrggbb", "glass", "transparent", not "blue"`,
+  for (const n of ROLE_COLORS_NAMES) assert.equal(rolesOf({}, n).button, 'glass');
+  assert.equal(rolesOf({ roleColors: { dark: { button: 'glass' } } }, 'dark').button, 'glass');
+  assert.equal(rolesOf({ roleColors: { dark: { background: 'glass' } } }, 'dark').background, ROLE_COLORS_DEFAULTS.dark.background);
+  assert.deepEqual(checkColors({ roleColors: { dark: { button: 'glass', templates: { 'preset:card': { button: 'transparent' } } }, light: { button: '#123456' } } }), []);
+  assert.deepEqual(checkColors({ roleColors: { dark: { line: 'glass', button: 'blue' } } }), [
+    `"roleColors.dark.line" can't be "glass": only Button can`,
+    `"roleColors.dark.button" must be a palette slot 1-5 or a color "#rrggbb", "glass", "transparent", not "blue"`,
   ]);
 });
 
 test('all glass (the engine default): no button rules, the .btn is the stylesheet\'s glass pill', () => {
-  const css = colorThemeCss({});
+  const css = roleColorsCss({});
   assert.doesNotMatch(css, /\.btn/);
-  assert.match(rule(css, ':root, .ct-darkest'), /--color-button: transparent;/);
+  assert.match(rule(css, ':root, .rc-darkest'), /--color-button: transparent;/);
   // the chrome works out its smart colours with the site theme's modes
-  assert.match(css, /\.header:not\(\[class\*=' ct-'\]\), \.mmenu:not\(\[class\*=' ct-'\]\) \{ --smart-button-hover: color-mix\(in oklab, var\(--color-accent\) 12%/);
+  assert.match(css, /\.header:not\(\[class\*=' rc-'\]\), \.mmenu:not\(\[class\*=' rc-'\]\) \{ --smart-button-hover: color-mix\(in oklab, var\(--color-accent\) 12%/);
   // the .btn: Button text, hover and pressed the smart colours, at rest the glass fill
   const glass = read('src/client/styles/_glass.scss').replace(/\/\/.*$/gm, '');
   assert.match(glass, /\.btn \{[\s\S]*?color: var\(--color-button-text\);/);
@@ -57,25 +57,25 @@ test('all glass (the engine default): no button rules, the .btn is the styleshee
 });
 
 test('a colour or none somewhere: every theme writes its button, the site theme first', () => {
-  const css = colorThemeCss({ colorTheme: 'dark', colorThemes: { light: { button: 2 }, accent: { button: 'transparent' }, lightest: { button: '#c9a27a' } } });
+  const css = roleColorsCss({ roleColorsName: 'dark', roleColors: { light: { button: 2 }, accent: { button: 'transparent' }, lightest: { button: '#c9a27a' } } });
   const lines = css.split('\n').filter((l) => l.includes('.btn'));
   assert.equal(lines.length, 15); // 5 themes × rest, hover, pressed
-  assert.match(lines[0], /^:root \.btn::before, \.ct-dark \.btn::before \{ background: var\(--glass-fill\); -webkit-backdrop-filter: var\(--btn-backdrop, blur\(22px\) saturate\(180%\)\);/);
-  assert.match(css, /\.ct-light \.btn::before \{ background: var\(--color-button\); -webkit-backdrop-filter: none; backdrop-filter: none \}/);
-  assert.match(css, /\.ct-accent \.btn::before \{ background: var\(--color-button\);/); // transparent
-  assert.match(css, /\.ct-light \.btn:hover::before \{ background: var\(--smart-button-hover\) \}/);
-  assert.match(css, /\.ct-light \.btn:active::before \{ background: var\(--smart-button-pressed\) \}/);
-  assert.match(rule(css, '.ct-lightest'), /--color-button: #c9a27a;/);
+  assert.match(lines[0], /^:root \.btn::before, \.rc-dark \.btn::before \{ background: var\(--glass-fill\); -webkit-backdrop-filter: var\(--btn-backdrop, blur\(22px\) saturate\(180%\)\);/);
+  assert.match(css, /\.rc-light \.btn::before \{ background: var\(--color-button\); -webkit-backdrop-filter: none; backdrop-filter: none \}/);
+  assert.match(css, /\.rc-accent \.btn::before \{ background: var\(--color-button\);/); // transparent
+  assert.match(css, /\.rc-light \.btn:hover::before \{ background: var\(--smart-button-hover\) \}/);
+  assert.match(css, /\.rc-light \.btn:active::before \{ background: var\(--smart-button-pressed\) \}/);
+  assert.match(rule(css, '.rc-lightest'), /--color-button: #c9a27a;/);
   // hover stays visible: a colour's is Button toward Button text; none's Text over Background
-  assert.doesNotMatch(rule(css, '.ct-light'), /--smart-button-hover/);
-  assert.match(rule(css, '.ct-accent'), /--smart-button-hover: color-mix\(in oklab, var\(--color-text\) 10%, var\(--color-background\)\)/);
+  assert.doesNotMatch(rule(css, '.rc-light'), /--smart-button-hover/);
+  assert.match(rule(css, '.rc-accent'), /--smart-button-hover: color-mix\(in oklab, var\(--color-text\) 10%, var\(--color-background\)\)/);
   // a template's button: its own rules inside its items
-  const tpl = colorThemeCss({ colorThemes: { dark: { templates: { 'preset:card': { button: 3 } } } } });
-  assert.match(tpl, /\.ct-dark \.tpl-preset-card \.btn::before \{ background: var\(--color-button\); -webkit-backdrop-filter: none;/);
+  const tpl = roleColorsCss({ roleColors: { dark: { templates: { 'preset:card': { button: 3 } } } } });
+  assert.match(tpl, /\.rc-dark \.tpl-preset-card \.btn::before \{ background: var\(--color-button\); -webkit-backdrop-filter: none;/);
 });
 
 test('contrast: Button text on the button colour; glass and none against the section Background', () => {
-  const warn = (t) => contrastWarnings({ palette: PALETTE, colorThemes: { dark: t } }).filter((w) => /dark: Button text/.test(w));
+  const warn = (t) => contrastWarnings({ palette: PALETTE, roleColors: { dark: t } }).filter((w) => /dark: Button text/.test(w));
   assert.deepEqual(warn({ button: 5, buttonText: 1 }), []);
   assert.equal(warn({ button: 5, buttonText: 5 }).length, 1);
   // dark: Background slot 2 (#111111)
@@ -86,10 +86,10 @@ test('contrast: Button text on the button colour; glass and none against the sec
 });
 
 test('a template that sets Text: its glass button\'s text follows it, unless Button text is set', () => {
-  const css = colorThemeCss({ colorThemes: { dark: { templates: { 'preset:card': { background: 5, text: 1 } } } } });
-  assert.match(rule(css, '.ct-dark .tpl-preset-card'), /--color-button-text: var\(--color-text\);/);
-  const own = colorThemeCss({ colorThemes: { dark: { buttonText: 4, templates: { 'preset:card': { text: 1 } } } } });
-  assert.match(rule(own, '.ct-dark .tpl-preset-card'), /--color-button-text: inherit;/);
-  const solid = colorThemeCss({ colorThemes: { dark: { button: 4, templates: { 'preset:card': { text: 1 } } } } });
-  assert.match(rule(solid, '.ct-dark .tpl-preset-card'), /--color-button-text: inherit;/);
+  const css = roleColorsCss({ roleColors: { dark: { templates: { 'preset:card': { background: 5, text: 1 } } } } });
+  assert.match(rule(css, '.rc-dark .tpl-preset-card'), /--color-button-text: var\(--color-text\);/);
+  const own = roleColorsCss({ roleColors: { dark: { buttonText: 4, templates: { 'preset:card': { text: 1 } } } } });
+  assert.match(rule(own, '.rc-dark .tpl-preset-card'), /--color-button-text: inherit;/);
+  const solid = roleColorsCss({ roleColors: { dark: { button: 4, templates: { 'preset:card': { text: 1 } } } } });
+  assert.match(rule(solid, '.rc-dark .tpl-preset-card'), /--color-button-text: inherit;/);
 });

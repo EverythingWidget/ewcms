@@ -1,7 +1,7 @@
-// Opacity on a color theme's fill roles (theme.json colorThemes.<name>.opacity and a template
+// Opacity on a Role colors' fill roles (theme.json roleColors.<name>.opacity and a template
 // entry's opacity: { role: 0-100 }): the CSS writes the colour see-through, the check validates
 // it, and contrast blends a see-through fill over what is behind it first (src/render/colors.js;
-// the editor: lib/color-themes.js, ColorPart.svelte).
+// the editor: lib/role-colors.js, ColorPart.svelte).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import {
   TEMPLATE_OPACITY_ROLES,
   blendOver,
   checkColors,
-  colorThemeCss,
+  roleColorsCss,
   contrastResults,
   contrastWarnings,
   opacityOf,
@@ -25,7 +25,7 @@ import {
   opacityEdit,
   opacityRow,
   roleResetEdit,
-} from '../src/editor/lib/color-themes.js';
+} from '../src/editor/lib/role-colors.js';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const PALETTE = ['#000000', '#101010', '#808080', '#cfc8b8', '#ffffff'];
@@ -50,8 +50,8 @@ test('only the fills take an opacity; a whole percent, 100 (or left out) solid',
 });
 
 test('the CSS: a theme role and a template sub-role see-through; a template inherits the other half', () => {
-  const css = colorThemeCss({
-    colorThemes: {
+  const css = roleColorsCss({
+    roleColors: {
       darkest: {
         line: 5,
         opacity: { line: 20 },
@@ -65,14 +65,14 @@ test('the CSS: a theme role and a template sub-role see-through; a template inhe
   });
   assert.match(
     css,
-    /:root, \.ct-darkest \{[^}]*--color-line: color-mix\(in srgb, var\(--palette-5\) 20%, transparent\)/,
+    /:root, \.rc-darkest \{[^}]*--color-line: color-mix\(in srgb, var\(--palette-5\) 20%, transparent\)/,
   );
   assert.match(
     css,
-    /\.ct-dark \{[^}]*--color-background: color-mix\(in srgb, var\(--palette-2\) 90%, transparent\)/,
+    /\.rc-dark \{[^}]*--color-background: color-mix\(in srgb, var\(--palette-2\) 90%, transparent\)/,
   );
   // not on text (ignored, the check names it)
-  assert.match(css, /\.ct-dark \{[^}]*--color-text: var\(--palette-5\);/);
+  assert.match(css, /\.rc-dark \{[^}]*--color-text: var\(--palette-5\);/);
   const card = css.split('\n').find((l) => l.startsWith(':root .tpl-preset-card'));
   assert.match(
     card,
@@ -85,19 +85,19 @@ test('the CSS: a theme role and a template sub-role see-through; a template inhe
   assert.match(own, /--color-background: inherit/);
   // no opacity anywhere: the CSS is as it was (no color-mix in srgb)
   assert.doesNotMatch(
-    colorThemeCss({ colorThemes: { dark: { line: 4 } } }),
+    roleColorsCss({ roleColors: { dark: { line: 4 } } }),
     /in srgb, var\(--palette/,
   );
 });
 
 test('ewcms check: opacity is an object of fills, each a whole percent 0-100', () => {
   assert.deepEqual(
-    checkColors({ colorThemes: { dark: { opacity: { line: 20, background: 0, curtain: 100 } } } }),
+    checkColors({ roleColors: { dark: { opacity: { line: 20, background: 0, curtain: 100 } } } }),
     [],
   );
   assert.deepEqual(
     checkColors({
-      colorThemes: {
+      roleColors: {
         dark: {
           opacity: { text: 50, line: 120, glow: 3, header: 12.5 },
           templates: {
@@ -109,13 +109,13 @@ test('ewcms check: opacity is an object of fills, each a whole percent 0-100', (
       },
     }),
     [
-      '"colorThemes.dark.opacity.text": only a fill can have an opacity (background, button, line, header, curtain), not Text',
-      '"colorThemes.dark.opacity.line" must be a whole percent 0-100, not 120',
-      '"colorThemes.dark.opacity.glow" is not a role with an opacity (background, button, line, header, curtain)',
-      '"colorThemes.dark.opacity.header" must be a whole percent 0-100, not 12.5',
-      '"colorThemes.dark.templates.preset:card.opacity.header": only a fill can have an opacity (background, button, line), not Header',
-      '"colorThemes.dark.templates.t-aa11.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line)',
-      '"colorThemes.light.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line, header, curtain)',
+      '"roleColors.dark.opacity.text": only a fill can have an opacity (background, button, line, header, curtain), not Text',
+      '"roleColors.dark.opacity.line" must be a whole percent 0-100, not 120',
+      '"roleColors.dark.opacity.glow" is not a role with an opacity (background, button, line, header, curtain)',
+      '"roleColors.dark.opacity.header" must be a whole percent 0-100, not 12.5',
+      '"roleColors.dark.templates.preset:card.opacity.header": only a fill can have an opacity (background, button, line), not Header',
+      '"roleColors.dark.templates.t-aa11.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line)',
+      '"roleColors.light.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line, header, curtain)',
     ],
   );
 });
@@ -132,15 +132,15 @@ test('blendOver: opacity × colour + (1 − opacity) × behind, in sRGB; unknown
 test('contrast: a see-through fill is blended over what is behind it before the ratio', () => {
   const theme = {
     palette: PALETTE,
-    colorThemes: { dark: { background: 5, text: 1, opacity: { background: 30 } } },
+    roleColors: { dark: { background: 5, text: 1, opacity: { background: 30 } } },
   };
   // solid white under black text: 21:1; at 30% over the site's black (#000): #4d4d4d, a fail
-  const textWarn = (t) => contrastWarnings(t).filter((m) => /^colorThemes\.dark: Text /.test(m));
-  assert.deepEqual(textWarn({ ...theme, colorThemes: { dark: { background: 5, text: 1 } } }), []);
+  const textWarn = (t) => contrastWarnings(t).filter((m) => /^roleColors\.dark: Text /.test(m));
+  assert.deepEqual(textWarn({ ...theme, roleColors: { dark: { background: 5, text: 1 } } }), []);
   const w = contrastWarnings(theme);
   assert.ok(
     w.some((m) =>
-      /^colorThemes\.dark: Text on Background has contrast 2\.\d:1 \(needs 4\.5:1\)/.test(m),
+      /^roleColors\.dark: Text on Background has contrast 2\.\d:1 \(needs 4\.5:1\)/.test(m),
     ),
     w.join('\n'),
   );
@@ -149,7 +149,7 @@ test('contrast: a see-through fill is blended over what is behind it before the 
   assert.equal(text.seeThrough, true);
   // Line at 20% over Darkest (the mock's): blended, then 3:1
   const line = contrastResults(
-    { colorThemes: { darkest: { line: 5, opacity: { line: 20 } } } },
+    { roleColors: { darkest: { line: 5, opacity: { line: 20 } } } },
     'darkest',
   ).find((c) => c.key === 'line');
   assert.equal(line.fg, '#343433');
@@ -157,7 +157,7 @@ test('contrast: a see-through fill is blended over what is behind it before the 
   assert.equal(line.pass, false);
   // Line never warns in the check (rules are decorative there); the editor shows it
   assert.ok(
-    !contrastWarnings({ palette: PALETTE, colorThemes: { darkest: { line: 1 } } }).some((m) =>
+    !contrastWarnings({ palette: PALETTE, roleColors: { darkest: { line: 1 } } }).some((m) =>
       /Line/.test(m),
     ),
   );
@@ -166,7 +166,7 @@ test('contrast: a see-through fill is blended over what is behind it before the 
 test("contrast: a template's see-through Background over its section's; a see-through site Background isn't checked", () => {
   const card = {
     palette: PALETTE,
-    colorThemes: {
+    roleColors: {
       darkest: {
         templates: { 'preset:card': { background: 5, opacity: { background: 80 }, text: 1 } },
       },
@@ -179,7 +179,7 @@ test("contrast: a template's see-through Background over its section's; a see-th
   assert.equal(text.pass, true);
   // its Background Transparent (its one fill, theme.json): the section's
   const clear = structuredClone(card);
-  clear.colorThemes.darkest.templates['preset:card'] = { background: 'transparent', text: 1 };
+  clear.roleColors.darkest.templates['preset:card'] = { background: 'transparent', text: 1 };
   const through = contrastResults(clear, 'darkest', { template: 'preset:card' }).find(
     (c) => c.key === 'text',
   );
@@ -188,14 +188,14 @@ test("contrast: a template's see-through Background over its section's; a see-th
   // photo) isn't known, so its text (and a section see-through over it) is not checked
   const site = {
     palette: PALETTE,
-    colorThemes: {
+    roleColors: {
       darkest: { text: 2, opacity: { background: 50 } },
       dark: { background: 5, opacity: { background: 50 } },
     },
   };
   assert.deepEqual(
     contrastWarnings(site).filter((m) =>
-      /^colorThemes\.darkest: |^colorThemes\.dark: Text /.test(m),
+      /^roleColors\.darkest: |^roleColors\.dark: Text /.test(m),
     ),
     [],
   );
@@ -204,20 +204,20 @@ test("contrast: a template's see-through Background over its section's; a see-th
   // a template that only sets its Background's opacity is checked against it
   const only = {
     palette: PALETTE,
-    colorThemes: {
+    roleColors: {
       dark: { background: 5, text: 3, templates: { 't-aa11': { opacity: { background: 10 } } } },
     },
   };
   assert.ok(
     contrastWarnings(only).some((m) =>
-      /^colorThemes\.dark\.templates\.t-aa11: Text on Background/.test(m),
+      /^roleColors\.dark\.templates\.t-aa11: Text on Background/.test(m),
     ),
   );
 });
 
 test('the editor: a fill row has an opacity (empty: 100, a template the section’s); text rows none', () => {
   const theme = {
-    colorThemes: {
+    roleColors: {
       darkest: {
         line: 5,
         opacity: { line: 20 },
@@ -244,13 +244,13 @@ test('the editor: a fill row has an opacity (empty: 100, a template the section�
   assert.equal(opacityRow(theme, { theme: 'darkest', key: 'text' }), null);
   // edits: a theme's 100 is left out, a template's kept; out of range: null
   assert.deepEqual(opacityEdit(theme, { theme: 'darkest', key: 'line' }, 100), {
-    ptr: '/colorThemes/darkest/opacity/line',
+    ptr: '/roleColors/darkest/opacity/line',
     value: undefined,
   });
   assert.deepEqual(
     opacityEdit(theme, { theme: 'darkest', key: 'line', template: 'preset:card' }, 100),
     {
-      ptr: '/colorThemes/darkest/templates/preset:card/opacity/line',
+      ptr: '/roleColors/darkest/templates/preset:card/opacity/line',
       value: 100,
     },
   );
@@ -258,13 +258,13 @@ test('the editor: a fill row has an opacity (empty: 100, a template the section�
   assert.equal(opacityEdit(theme, { theme: 'darkest', key: 'text' }, 50), null);
   // the reset: colour and opacity in one edit, empty objects left out
   assert.deepEqual(roleResetEdit(theme, { theme: 'darkest', key: 'line' }), {
-    ptr: '/colorThemes/darkest',
+    ptr: '/roleColors/darkest',
     value: { templates: { 'preset:card': { opacity: { background: 80 } } } },
   });
   assert.deepEqual(
     roleResetEdit(theme, { theme: 'darkest', key: 'background', template: 'preset:card' }),
     {
-      ptr: '/colorThemes/darkest/templates/preset:card',
+      ptr: '/roleColors/darkest/templates/preset:card',
       value: undefined,
     },
   );
@@ -300,14 +300,14 @@ test('docs and changelog describe opacity on roles', () => {
   const docs = read('docs/COLORS.md');
   assert.match(docs, /## Opacity on a fill/);
   assert.match(docs, /"opacity": \{ "line": 20 \}/);
-  assert.match(read('CHANGELOG.md'), /Opacity on a color theme's fill roles/);
+  assert.match(read('CHANGELOG.md'), /Opacity on a \S+ \S+'s fill roles/);
 });
 
 test("the site theme's see-through Header and Curtain are read over its own Background", () => {
   // the repro: Darkest (the site's) + Header 50% was "Not checked", Dark + Header 50% 17.7:1
   for (const name of ['darkest', 'dark']) {
     const all = contrastResults(
-      { colorThemes: { [name]: { opacity: { header: 50, curtain: 50 } } } },
+      { roleColors: { [name]: { opacity: { header: 50, curtain: 50 } } } },
       name,
     );
     for (const key of ['headerText', 'curtainText']) {
@@ -318,13 +318,13 @@ test("the site theme's see-through Header and Curtain are read over its own Back
   }
   // Darkest: Header slot 2 (#101010) at 50% over its Background slot 1 (#050505)
   const h = contrastResults(
-    { colorThemes: { darkest: { opacity: { header: 50 } } } },
+    { roleColors: { darkest: { opacity: { header: 50 } } } },
     'darkest',
   ).find((r) => r.key === 'headerText');
   assert.equal(h.bg, '#0b0b0b');
   // its own Background see-through: what is behind the page isn't known, so still not checked
   const unknown = contrastResults(
-    { colorThemes: { darkest: { opacity: { background: 50, header: 50 } } } },
+    { roleColors: { darkest: { opacity: { background: 50, header: 50 } } } },
     'darkest',
   ).find((r) => r.key === 'headerText');
   assert.equal(unknown.ratio, null);
@@ -336,7 +336,7 @@ test("the site theme's see-through Header and Curtain are read over its own Back
 });
 
 test('contrast is a hint: text roles Pass / Fail, Line its ratio only; worked out once per theme', () => {
-  const theme = { palette: PALETTE, colorThemes: { dark: { background: 5, text: 3, line: 5 } } };
+  const theme = { palette: PALETTE, roleColors: { dark: { background: 5, text: 3, line: 5 } } };
   const index = contrastIndex(theme, 'dark');
   assert.ok(index instanceof Map);
   assert.equal(contrastText(index.get('text')).verdict, 'Fail');

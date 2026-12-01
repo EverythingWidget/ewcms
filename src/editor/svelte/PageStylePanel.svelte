@@ -14,7 +14,7 @@
   import ColorSlot from './ColorSlot.svelte';
   import { PALETTE_SIZE, PALETTE_SLOT_NAMES } from '../../render/colors.js';
   import { THEME } from '../../render/files.js';
-  import { pagePaletteEdit, pagePaletteShown, paletteShown } from '../lib/color-themes.js';
+  import { pagePaletteEdit, pagePaletteShown, paletteShown } from '../lib/role-colors.js';
   import Hint from './Hint.svelte';
 
   let { live, file } = $props();

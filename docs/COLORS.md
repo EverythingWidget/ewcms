@@ -1,9 +1,9 @@
 # Colours in a site's CSS
 
-A site's colours are `content/theme.json`: one **palette** of 5 colours and 5 **color themes**
+A site's colours are `content/theme.json`: one **palette** of 5 colours and 5 **role colors**
 (Lightest, Light, Accent, Dark, Darkest) that give them jobs, the **roles**. A section, the footer
-and the header pick a color theme (class `ct-<name>`); the rest of the page is the site's
-(`colorTheme`). The engine writes it all into one `<style id="color-themes">`
+and the header pick a role colors (class `rc-<name>`); the rest of the page is the site's
+(`roleColorsName`). The engine writes it all into one `<style id="role-colors">`
 (`src/render/colors.js`, the one source of every name below).
 
 A site's own CSS (`theme/*.scss`, a widget's style) may read three kinds of variables.
@@ -11,20 +11,20 @@ A site's own CSS (`theme/*.scss`, a widget's style) may read three kinds of vari
 ## Prefer roles
 
 Use a **role** (`--color-*`) or a **smart colour** (`--smart-*`), not a palette slot. A role
-changes with the color theme it sits in, so the same CSS works in a dark section and a light one.
+changes with the role colors it sits in, so the same CSS works in a dark section and a light one.
 A palette slot (`--palette-3`) is the same colour in every section, so it breaks the moment a
-section picks another color theme.
+section picks another role colors.
 
 Overriding colours is the exception: don't set a `--color-*`, `--smart-*` or `--palette-*`
 yourself, and keep colour literals out of `theme/tokens.scss` (it holds what is fixed by design:
 fonts, radius, easing, `--error`, the shades `--shade-*` and the text over a photo `--hero-fg`,
-`--hero-muted`). To change a colour, change the palette or a color theme in `content/theme.json`.
+`--hero-muted`). To change a colour, change the palette or a role colors in `content/theme.json`.
 
 ## The palette: `--palette-1` … `--palette-5`
 
 The five slots, from the background end to the text end, are **Background end**, **Near
 background**, **Middle**, **Near text** and **Text end** (`--palette-1` … `--palette-5`). Read a
-slot only for something that must stay the same colour in every color theme.
+slot only for something that must stay the same colour in every role colors.
 
 A page can have its own palette (its **Style** tab; the page file's `"palette"`): 5 entries, slot 1
 first, each a colour `"#rrggbb"` or `null` (that slot follows the site's). Left out, the page uses
@@ -44,7 +44,7 @@ so every role and smart colour on the page follows them.
 
 ## The roles: `--color-*`
 
-Each color theme sets all 11; a value is a palette slot 1-5, a custom `#rrggbb` (it doesn't follow
+Each role colors sets all 11; a value is a palette slot 1-5, a custom `#rrggbb` (it doesn't follow
 the palette), or `"transparent"` (no fill) on a fill.
 
 | Variable | Role | Kind | Notes |
@@ -64,15 +64,15 @@ the palette), or `"transparent"` (no fill) on a fill.
 Inside the header (`.header`, `.mmenu`) Background and Text are the Header and Header text, so
 CSS there reads `--color-background` / `--color-text` like anywhere else.
 
-The colour value `"none"` was renamed `"transparent"` (in color themes and template entries);
+The colour value `"none"` was renamed `"transparent"` (in role colors and template entries);
 `ewcms check` names a leftover `"none"`.
 
-An item's fill is its template's Background, one fill: `colorThemes.<theme>.templates.<id>.background`
+An item's fill is its template's Background, one fill: `roleColors.<theme>.templates.<id>.background`
 (left out or `"transparent"`: no fill of its own, the section shows through), the same on
 hover. An item template's old `style.background` /
 `style.hoverBackground` are gone: `ewcms check` names a leftover and where the fill went.
 
-A color theme can also colour each text style (sub-roles, its `textStyles` in
+A role colors can also colour each text style (sub-roles, its `textStyles` in
 `content/theme.json`): `--color-type-title`, `--color-type-heading`, `--color-type-subheading`,
 `--color-type-statement`, `--color-type-paragraph`, `--color-type-label` and `--color-type-small`.
 Left out, a text style follows Text (Heading is a text style, not a role). They are only set when
@@ -82,20 +82,20 @@ In CSS, `type` (and `ts` in class names) is the short form of "text style": `--c
 `--type-label-min` and `.ts--label` all belong to the Label text style.
 
 An item template (a List's `config.template`) can set its own Background, Text, Link, Button,
-Button text, Line and text styles per color theme (a text style it leaves out follows its Text, when it
+Button text, Line and text styles per role colors (a text style it leaves out follows its Text, when it
 sets one); inside its items (class `tpl-<id>`) the same
 variables carry them, so nothing changes in the CSS.
 
 ## Opacity on a fill
 
-A color theme can make a fill see-through: its `"opacity"` gives a fill role a whole percent, 0-100.
+A role colors can make a fill see-through: its `"opacity"` gives a fill role a whole percent, 0-100.
 Left out (or 100), the fill is solid, so existing sites don't change. Only the fills take one
 (Background, Button, Line, Header, Curtain; in a template entry Background, Button and Line), never
 a text role: text stays solid so it stays readable. The palette stays solid `"#rrggbb"`; the
 opacity belongs to the role, so the same slot can be solid in one theme and see-through in another.
 
 ```json
-"colorThemes": {
+"roleColors": {
   "darkest": {
     "line": 5,
     "opacity": { "line": 20 },
@@ -116,8 +116,8 @@ section's colour that see-through inside its items.
 0-100. Its contrast warnings blend a see-through fill over what is behind it first (opacity × colour +
 (1 − opacity) × behind, as the browser does): a template's Background over its section's, a
 section's over the site's, Button and Line over their Background, Header and Curtain over the
-site's Background (the site color theme's own Header and Curtain too). What is behind the site
-color theme's own Background (the browser's canvas or a page's backdrop photo) isn't known, so text
+site's Background (the site Role colors' own Header and Curtain too). What is behind the site
+Role colors' own Background (the browser's canvas or a page's backdrop photo) isn't known, so text
 on a see-through site Background isn't checked. Theme › Color shows each text role's and Line's
 contrast under its swatches the same way, as a hint, never a gate: a text role Pass or Fail, Line
 (decorative) only its ratio (3:1 shows well; the check doesn't warn about lines).
@@ -125,7 +125,7 @@ contrast under its swatches the same way, as a hint, never a gate: a text role P
 ## Smart colours: `--smart-*`
 
 Worked out from the roles (`color-mix`), never picked: read them for states instead of mixing
-your own, so they follow every color theme.
+your own, so they follow every role colors.
 
 | Variable | Worked out as |
 | --- | --- |
@@ -143,7 +143,7 @@ your own, so they follow every color theme.
 ## Button modes
 
 The Button role decides what `.btn` looks like (the Button widget, the Form's Send, the header's
-CTA), per color theme and per item template. There is no per-button setting.
+CTA), per role colors and per item template. There is no per-button setting.
 
 | Value | Mode | Looks like |
 | --- | --- | --- |

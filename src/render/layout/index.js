@@ -72,7 +72,7 @@ import { linkOf } from './links.js';
 import { scaledToFit } from './type.js';
 import { placeClass, placeVars } from './place.js';
 import { contentPath, FOOTER } from '../files.js';
-import { withColorTheme } from '../colors.js';
+import { withRoleColors } from '../colors.js';
 
 export {
   COLS,
@@ -207,13 +207,13 @@ export function sectionClass(s) {
   // a phone height of its own: sec--mh-* (phones only)
   const own = HEIGHTS.includes(s?.phone?.height);
   const m = phoneHeightOf(s) === 'custom' && !phoneMinRowsOf(s) ? 'fit' : phoneHeightOf(s);
-  // its color theme (src/render/colors.js): its roles, and its background edge to edge
-  return withColorTheme(
+  // its role colors (src/render/colors.js): its roles, and its background edge to edge
+  return withRoleColors(
     'sec' +
       (h !== 'fit' ? ` sec--h-${h}` : '') +
       (own ? ` sec--mh-${m}` : '') +
       (s?.width === 'full' ? ' sec--full' : ''),
-    s?.colorTheme,
+    s?.roleColorsName,
   );
 }
 
