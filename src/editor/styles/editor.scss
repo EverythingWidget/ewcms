@@ -799,12 +799,12 @@ dialog.modal__box {
 // the accent (that is a widget's selection): hovered, or its section hovered in the preview
 // (.is-peek), 40%; selected (.is-selected): a 2px inset solid ring (--c-section-ring, the peek
 // white over the card); a delete confirm's red (.is-danger) wins
-.collapsible[data-section^='s-']:not(.is-danger, .is-selected):hover,
-.collapsible[data-section].is-peek {
+.card[data-section^='s-']:not(.is-danger, .is-selected):hover,
+.card[data-section].is-peek {
   border-color: var(--c-line-hover);
 }
 
-.collapsible[data-section^='s-'].is-selected:not(.is-danger) {
+.card[data-section^='s-'].is-selected:not(.is-danger) {
   border-color: transparent;
   &::after {
     inset: 0;

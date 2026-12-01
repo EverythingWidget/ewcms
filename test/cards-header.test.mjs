@@ -30,7 +30,7 @@ test('a widget row has the chevron column only when it has animated elements', (
 
 test("a section card's header bar is 48px like a widget's row, the title centred", () => {
   const card = css(src('SectionCard.svelte'));
-  const bar = rule(card, ':global(.collapsible[data-card] > .collapsible__bar) {');
+  const bar = rule(card, ':global(.card[data-card] > .card__bar) {');
   assert.match(bar, /min-height: 48px;/);
   assert.match(bar, /align-items: center;/);
   assert.match(bar, /padding: 0 var\(--space-3\);/);
@@ -39,20 +39,15 @@ test("a section card's header bar is 48px like a widget's row, the title centred
 });
 
 test("the 48px is the section card's alone: the default bar and the panels' sticky bars stay", () => {
-  const col = css(src('Collapsible.svelte'));
-  assert.doesNotMatch(rule(col, '.collapsible__bar {'), /min-height/);
+  const chrome = css(src('Card.svelte'));
+  assert.doesNotMatch(rule(chrome, '.card__bar {'), /min-height/);
   // the sticky bar of a panel's own section (Settings, Content) keeps its padding; a card's is its own
-  const sticky = rule(
-    col,
-    ':global(.ed-body) > .collapsible:not([data-card]) > .collapsible__bar {',
-  );
+  const col = css(src('Collapsible.svelte'));
+  const sticky = rule(col, ':global(.ed-body > .collapsible > .card__bar) {');
   assert.match(sticky, /padding: var\(--space-3\) var\(--space-2\) var\(--space-2\);/);
   assert.match(sticky, /margin-bottom: -8px;/);
-  assert.match(
-    rule(col, ':global(.ed-body) > .collapsible > .collapsible__bar {'),
-    /position: sticky;/,
-  );
+  assert.match(sticky, /position: sticky;/);
   // no other file sizes a card's bar
   for (const f of ['TemplatePanel.svelte', 'SectionsList.svelte', 'ContentPanel.svelte'])
-    assert.doesNotMatch(src(f), /collapsible__bar/, f);
+    assert.doesNotMatch(src(f), /card__bar|collapsible__bar/, f);
 });

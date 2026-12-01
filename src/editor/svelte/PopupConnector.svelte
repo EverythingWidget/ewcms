@@ -29,7 +29,7 @@
   function sourceEl() {
     if (!id) return null;
     if (kind === 'section') {
-      return document.querySelector(`.collapsible[data-section="${CSS.escape(id)}"]`);
+      return document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
     }
     return document.querySelector(`.brow[data-widget-row="${CSS.escape(id)}"]`);
   }
@@ -37,7 +37,7 @@
   // the line attaches to the card's head, never the whole card: a section's title bar, a widget
   // row's 48px head (its body, when expanded, is under it)
   function headEl(el) {
-    return el?.querySelector(kind === 'section' ? '.collapsible__bar' : '.brow__head') || el;
+    return el?.querySelector(kind === 'section' ? '.card__bar' : '.brow__head') || el;
   }
 
   function sourceBox(el) {

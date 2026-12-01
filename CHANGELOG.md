@@ -227,6 +227,8 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Card and Collapsible are separate jobs.** `Card.svelte` is a titled box that never closes (title bar, optional `bar` snippet, body, optional `foot`; selected, off, unsaved, click to select, double-click to enter). `Collapsible.svelte` is a Card that opens and closes (caret, `ui.sections` key, GSAP grow). `SectionCard.svelte` is built on Card, not on Collapsible's old always-open `onenter` mode, which is gone.
+
 - **One shared Button for editor actions.** WidgetToolbar, the About update buttons, SettingsPopup
   Locate / Close, ViewTop Back, SectionsList “Add section”, an empty section’s “Add widget”,
   SectionToolbar’s template “Add widget” and its ⋯ menu items, and the inline text links

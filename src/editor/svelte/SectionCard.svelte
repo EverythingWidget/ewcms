@@ -1,5 +1,5 @@
 <!--
-  One page section's card in the Sections tab's list (SectionsList.svelte), not collapsible:
+  One page section's card in the Sections tab's list (SectionsList.svelte), a Card that never closes:
     title row  its title (its name, else "Section N", in its own casing; one line, cut with …), the unsaved dot after it;
                a click selects it, a double click opens its settings (onsection)
     its widgets always shown under the title (not collapsible): WidgetRow.svelte each, in their
@@ -28,7 +28,7 @@
   import Button from './Button.svelte';
   import { ui, selectWidgets, reveal, setAnchor, hotWidget } from './ui.svelte.js';
   import { range, selectedIds, toggle } from '../multi-select.js';
-  import Collapsible from './Collapsible.svelte';
+  import Card from './Card.svelte';
   import WidgetRow from './WidgetRow.svelte';
   import WidgetMotion from './WidgetMotion.svelte';
   import MotionElements from './MotionElements.svelte';
@@ -121,7 +121,7 @@
   }
 </script>
 
-<Collapsible
+<Card
   id={s.id}
   {title}
   off={!on}
@@ -132,7 +132,7 @@
   {selected}
   {onselect}
   onenter={onsection}
-></Collapsible>
+></Card>
 
 {#snippet empty()}
   <Button
@@ -209,37 +209,37 @@
     margin-bottom: var(--space-3);
   }
 
-  // ---- the card (Collapsible.svelte, data-card): 12px inside on the sides (its bar and foot), the
+  // ---- the card (Card.svelte, data-card): 12px inside on the sides (its bar and foot), the
   // title row 48px (like a widget's), the widgets 8px under it; the title on one line
-  :global(.collapsible[data-card] > .collapsible__bar) {
+  :global(.card[data-card] > .card__bar) {
     align-items: center;
     min-height: 48px; // as high as a widget's row (WidgetRow's .brow__head), the title centred
     padding: 0 var(--space-3);
   }
 
-  :global(.collapsible[data-card] .collapsible__foot) {
+  :global(.card[data-card] .card__foot) {
     gap: 0;
     margin-top: 0;
     padding: var(--space-2) var(--space-3) 0;
   }
 
-  :global(.collapsible[data-card] .collapsible__toggle--card > span) {
+  :global(.card[data-card] .card__title) {
     @include ellipsis;
   }
 
   // a section card's title in its own casing ("Section 2", "Intro"), not uppercased; its size,
   // colour and tracking stay the bar's
-  :global(.collapsible[data-section^='s-'] > .collapsible__bar) {
+  :global(.card[data-section^='s-'] > .card__bar) {
     text-transform: none;
   }
 
   // hidden: the title muted (Section's), its widgets dimmed; the buttons follow their own rule
-  :global(.collapsible[data-card].is-off) .widgets {
+  :global(.card[data-card].is-off) .widgets {
     opacity: var(--o-dim);
   }
 
   // a lifted row is drawn over the card's edge (its clip would cut it otherwise)
-  :global(.collapsible__clip:has(.is-lifted)) {
+  :global(.card__clip:has(.is-lifted)) {
     overflow: visible;
   }
 

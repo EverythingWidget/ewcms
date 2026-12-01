@@ -93,6 +93,6 @@ test('ContentPanel renders the section pop-up for the selected section only, and
     'deselected or gone: no pop-up',
   );
   const con = read('src/editor/svelte/PopupConnector.svelte');
-  assert.match(con, /kind === 'section' \? '\.collapsible__bar' : '\.brow__head'/);
+  assert.match(con, /kind === 'section' \? '\.card__bar' : '\.brow__head'/);
   assert.doesNotMatch(con, /el\.getBoundingClientRect\(\)/, 'never the whole card');
 });

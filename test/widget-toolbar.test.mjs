@@ -83,12 +83,12 @@ test("a section card's title in its own casing; its bar's size, colour and track
   const card = src('svelte/SectionCard.svelte');
   assert.match(
     card,
-    /:global\(\.collapsible\[data-section\^='s-'\] > \.collapsible__bar\) \{\s*text-transform: none;\s*\}/,
+    /:global\(\.card\[data-section\^='s-'\] > \.card__bar\) \{\s*text-transform: none;\s*\}/,
   );
-  const col = src('svelte/Collapsible.svelte');
+  const col = src('svelte/Card.svelte');
   const bar = col.slice(
-    col.indexOf('.collapsible__bar {'),
-    col.indexOf('> :global(*)', col.indexOf('.collapsible__bar {')),
+    col.indexOf('.card__bar {'),
+    col.indexOf('> :global(*)', col.indexOf('.card__bar {')),
   );
   for (const d of [
     'font-size: var(--fs-base);',

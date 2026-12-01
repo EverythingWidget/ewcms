@@ -27,10 +27,10 @@ test('a field\'s dot: after its label and (i), its room always kept, the row\'s 
   assert.match(scss, /\.tf__label > :is\(\.ih, \.tf__name, [^)]*\)[^{]*\{\s*order: 0;/);
   assert.match(scss, /\.tf\.is-unsaved > \.tf__label::after,[^{]*\{\s*visibility: visible;/);
   // a card's: after its title, kept too
-  const col = svelte('Collapsible');
-  assert.match(col, /<span class="collapsible__title">\{title\}<\/span>/);
-  assert.match(col, /\.collapsible__title::after \{[^}]*visibility: hidden;/);
-  assert.match(col, /\.collapsible\.is-unsaved > \.collapsible__bar \.collapsible__title::after \{\s*visibility: visible;/);
+  const card = svelte('Card');
+  assert.match(card, /<span class="card__title">\{title\}<\/span>/);
+  assert.match(card, /\.card__title::after \{[^}]*visibility: hidden;/);
+  assert.match(card, /\.card\.is-unsaved > \.card__bar \.card__title::after \{\s*visibility: visible;/);
 });
 
 test('a value of its own is the reset arrow: Motion\'s elements and Theme › Color\'s cards get one, no dot', () => {

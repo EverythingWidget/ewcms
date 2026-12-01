@@ -24,7 +24,7 @@
     return (typeof n === 'string' && n.trim()) || `Section ${at + 1}`;
   });
 
-  const card = () => document.querySelector(`.collapsible[data-section="${CSS.escape(id)}"]`);
+  const card = () => document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
 </script>
 
 {#if at >= 0}

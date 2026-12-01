@@ -25,7 +25,7 @@ test('the page, the panel, the cards and the dialogs are surfaces', () => {
   );
   for (const f of ['Toasts', 'WidgetToolbar'])
     assert.match(read(`svelte/${f}.svelte`), /@include surface\(var\(--c-card\)\);/, f);
-  for (const f of ['Collapsible', 'EntranceCurtain', 'PagesList'])
+  for (const f of ['Card', 'EntranceCurtain', 'PagesList'])
     assert.match(
       read(`svelte/${f}.svelte`),
       /@include surface\(var\(--c-card\), \$quiet: 45%\);/,
@@ -52,20 +52,20 @@ test('no role fallbacks, no panel-only input tokens', () => {
 });
 
 test("a section card's bar sits inside the ring and the rounded corners", () => {
-  const s = read('svelte/Collapsible.svelte');
+  const s = read('svelte/Card.svelte');
   // the bar's fill stays inside the card's top radius (same token as the card)
   assert.match(
     s,
-    /\.collapsible__bar \{[^}]*border-start-start-radius: var\(--radius-lg\);[^}]*border-start-end-radius: var\(--radius-lg\);/s,
+    /\.card__bar \{[^}]*border-start-start-radius: var\(--radius-lg\);[^}]*border-start-end-radius: var\(--radius-lg\);/s,
   );
   // the ring is redrawn on top of the sticky bar; clicks pass through
   assert.match(
     s,
-    /\.collapsible \{[\s\S]*?&::after \{[^}]*border-color: inherit;[^}]*border-radius: inherit;/,
+    /\.card \{[\s\S]*?&::after \{[^}]*border-color: inherit;[^}]*border-radius: inherit;/,
   );
   assert.match(s, /&::after \{[^}]*pointer-events: none;/);
   // overflow:hidden on the card would clip focus rings and break the sticky bar
-  const secBlock = s.match(/ {2}\.collapsible \{[\s\S]*?\n {2}\}\n\n {2}\/\/ the toggle/)[0];
+  const secBlock = s.match(/ {2}\.card \{[\s\S]*?\n {2}\}\n\n {2}\/\/ the title/)[0];
   const props = secBlock.replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(props, /^\s*overflow:/m);
 });
