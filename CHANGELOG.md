@@ -102,9 +102,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
-- **Custom code.** Site-wide and per-page HTML/JS snippets (`customCode` on `site.json`:
-  `{ head, bodyStart, bodyEnd }`; on a page's `index.json`: `{ head, bodyEnd }`, a
-  sibling of `meta`). Inserted raw, site then page, omitted in the `?edit` preview. Site
+- **Custom code.** Site-wide and per-page HTML/JS snippets (`customCode` on `site.json`
+  and a page's `index.json`: `{ head, bodyEnd }`, a sibling of `meta`). Inserted raw,
+  site then page, omitted in the `?edit` preview. Site
   code lives outside `<main>` and runs once per full load. Per-page code marks `<main
   data-custom-code>` and the router does a full load when the current or destination
   page has any. Empty keys are omitted; `ewcms check` validates the known string keys.

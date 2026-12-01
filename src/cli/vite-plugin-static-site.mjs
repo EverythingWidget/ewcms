@@ -9,7 +9,7 @@
  *          (content/redirects.json, src/render/redirects.js).
  *
  * index.html is the shell; it contains markers: <!--ssr-head-->, <!--ssr-body-->,
- * <!--custom-body-start--> and <!--custom-body-end--> (custom code is inserted raw).
+ * and <!--custom-body-end--> (custom code is inserted raw).
  *
  * Visual editor (src/editor/index.html → src/editor) is DEV ONLY:
  *  dev   → any page with ?edit (/?edit, /about/?edit&tab=site-settings: src/editor/lib/editor-url.js)
@@ -108,7 +108,6 @@ const fill = (shell, { head, body, lang, themeColor, scheme, customCode }, theme
   setThemeMeta(setLang(shell, lang), themeMeta, themeColor, scheme)
     .replace('<!--ssr-head-->', head)
     .replace('<!--ssr-body-->', body)
-    .replace('<!--custom-body-start-->', customCode?.bodyStart ?? '')
     .replace('<!--custom-body-end-->', customCode?.bodyEnd ?? '');
 
 /** The editor's settings, for its browser code: `import editorConfig from 'virtual:editor-config'`. */

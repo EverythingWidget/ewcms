@@ -65,6 +65,7 @@ import { checkHeaderRows } from './header-rows.js';
 import { styleProblems } from '../widgets/list/item-style.js';
 import { innerSourceProblems } from '../widgets/list/nested.js';
 import { gapProblem } from '../widgets/list/index.js';
+import { SITE_SLOTS, PAGE_SLOTS } from './custom-code.js';
 
 const typeOf = (v) =>
   v === null
@@ -146,7 +147,7 @@ function checkSite(d) {
       customCode: 'object',
     }),
     ...checkForms(d.forms),
-    ...checkCustomCode(d.customCode, ['head', 'bodyStart', 'bodyEnd']),
+    ...checkCustomCode(d.customCode, SITE_SLOTS),
     ...(d.robots === undefined || ['index', 'noindex'].includes(d.robots)
       ? []
       : ['"robots" must be "index" or "noindex"']),
@@ -289,7 +290,7 @@ function checkDoc(file, d) {
   out.push(
     ...optional(d, { meta: 'object', customCode: 'object' }),
     ...checkMeta(d.meta),
-    ...checkCustomCode(d.customCode, ['head', 'bodyEnd']),
+    ...checkCustomCode(d.customCode, PAGE_SLOTS),
     ...checkBackdrop(d.backdrop),
   );
   // its own palette (the page's Style tab: colors.js pagePaletteOf); left out, the site's

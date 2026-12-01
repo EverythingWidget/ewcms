@@ -36,7 +36,6 @@ const shellOf = ({ head, body, customCode }) =>
   read('index.html')
     .replace('<!--ssr-head-->', head)
     .replace('<!--ssr-body-->', body)
-    .replace('<!--custom-body-start-->', customCode?.bodyStart ?? '')
     .replace('<!--custom-body-end-->', customCode?.bodyEnd ?? '');
 
 const GA4 = `<!-- Google tag (gtag.js) -->
@@ -53,7 +52,6 @@ test('slotValue concatenates site then page, skips empties, and omits when edita
   const p = { customCode: { head: '<page></page>', bodyEnd: '' } };
   assert.equal(slotValue(s, p, 'head'), '<site></site><page></page>');
   assert.equal(slotValue(s, p, 'bodyEnd'), '<s-end></s-end>');
-  assert.equal(slotValue(s, p, 'bodyStart'), '');
   assert.equal(slotValue(s, p, 'head', { editable: true }), '');
 });
 
@@ -62,7 +60,7 @@ test('hasPageCustomCode is true only for a non-empty page head or bodyEnd', () =
   assert.equal(hasPageCustomCode({}), false);
   assert.equal(hasPageCustomCode({ customCode: { head: '' } }), false);
   assert.equal(hasPageCustomCode({ customCode: { head: '<x></x>' } }), true);
-  assert.equal(hasPageCustomCode({ customCode: { bodyStart: '<x></x>' } }), false);
+  assert.equal(hasPageCustomCode({ customCode: { foo: '<x></x>' } }), false);
 });
 
 test('mustFullLoad is true if the current or incoming view has data-custom-code', () => {
@@ -90,18 +88,15 @@ test('customCodeMeta is always one line: Empty, or a label and a line count', ()
   assert.equal(customCodeMeta('<div></div>\n<span></span>'), 'HTML · 2 lines');
 });
 
-test('a site head / bodyStart / bodyEnd string appears unescaped in the right slot, only there', () => {
+test('a site head / bodyEnd string appears unescaped in the right slot, only there', () => {
   const raw = '<script>if (a < b) {}</script>';
-  const c = content({ customCode: { head: raw, bodyStart: '<ns>start</ns>', bodyEnd: '<e>end</e>' } });
+  const c = content({ customCode: { head: raw, bodyEnd: '<e>end</e>' } });
   const out = renderRoute(routeOf(c, '/about/'), c);
   const html = shellOf(out);
   assert.match(out.head, /<script>if \(a < b\) \{\}<\/script>/);
   assert.doesNotMatch(out.head, /&lt;script&gt;/);
-  assert.equal(out.customCode.bodyStart, '<ns>start</ns>');
   assert.equal(out.customCode.bodyEnd, '<e>end</e>');
-  assert.match(html, /<body>\s*<ns>start<\/ns>\s*/);
   assert.match(html, /<e>end<\/e>\s*<\/body>/);
-  assert.doesNotMatch(out.body, /<ns>start<\/ns>/, 'bodyStart is not inside ssr-body');
   assert.doesNotMatch(out.body, /<e>end<\/e>/, 'bodyEnd is not inside ssr-body');
   assert.doesNotMatch(out.body, /data-custom-code/, 'site-only code does not flag the page');
 });
@@ -125,26 +120,23 @@ test('missing or empty keys emit nothing (no empty comments or wrappers)', () =>
   const c = content();
   const out = renderRoute(routeOf(c, '/'), c);
   const html = shellOf(out);
-  assert.equal(out.customCode.bodyStart, '');
   assert.equal(out.customCode.bodyEnd, '');
-  assert.doesNotMatch(html, /<!--custom-body-start-->/);
   assert.doesNotMatch(html, /<!--custom-body-end-->/);
   assert.doesNotMatch(out.body, /data-custom-code/);
 });
 
 test('editable: true omits every custom-code slot and the data-custom-code flag', () => {
   const c = content(
-    { customCode: { head: '<s></s>', bodyStart: '<b></b>', bodyEnd: '<e></e>' } },
+    { customCode: { head: '<s></s>', bodyEnd: '<e></e>' } },
     { about: { customCode: { head: '<p></p>', bodyEnd: '<pe></pe>' } } },
   );
   const out = renderRoute(routeOf(c, '/about/'), c, { editable: true });
   assert.doesNotMatch(out.head, /<s><\/s>|<p><\/p>/);
-  assert.equal(out.customCode.bodyStart, '');
   assert.equal(out.customCode.bodyEnd, '');
   assert.doesNotMatch(out.body, /data-custom-code/);
 });
 
-test('checkContent accepts known customCode keys and rejects empty, wrong, or page bodyStart', () => {
+test('checkContent accepts known customCode keys and rejects empty, wrong, or dropped keys', () => {
   const siteOk = (more) =>
     checkContent('site.json', { version: 1, name: 'S', url: 'https://x.com', ...more });
   assert.deepEqual(siteOk({}), []);
@@ -162,6 +154,9 @@ test('checkContent accepts known customCode keys and rejects empty, wrong, or pa
   assert.ok(
     pageOk({ customCode: { bodyStart: '<x></x>' } }).some((m) => /not a custom-code slot/.test(m)),
   );
+  assert.ok(
+    siteOk({ customCode: { bodyStart: '<x></x>' } }).some((m) => /not a custom-code slot/.test(m)),
+  );
 });
 
 test('the router uses mustFullLoad; index.html and the plugin fill the raw markers', () => {
@@ -169,9 +164,8 @@ test('the router uses mustFullLoad; index.html and the plugin fill the raw marke
   assert.match(router, /import \{ mustFullLoad \} from '\.\.\/render\/custom-code\.js'/);
   assert.match(router, /mustFullLoad\(oldView, page\.incoming\)/);
   const shell = read('index.html');
-  assert.match(shell, /<body>\s*<!--custom-body-start-->\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
+  assert.match(shell, /<body>\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
   const plugin = read('src/cli/vite-plugin-static-site.mjs');
-  assert.match(plugin, /replace\('<!--custom-body-start-->', customCode\?\.bodyStart \?\? ''\)/);
   assert.match(plugin, /replace\('<!--custom-body-end-->', customCode\?\.bodyEnd \?\? ''\)/);
 });
 
@@ -187,9 +181,11 @@ test('editor: slots are ListItemRows; the pop-up is a SettingsPopup; CodeEditor 
   assert.doesNotMatch(slots, /<textarea\b/);
   assert.match(read('src/editor/svelte/SiteSettingsPanel.svelte'), /<CustomCodeSlots[\s\S]*slots=\{SITE_SLOTS\}/);
   assert.match(read('src/editor/svelte/SeoSection.svelte'), /<CustomCodeSlots[\s\S]*slots=\{PAGE_SLOTS\}/);
-  assert.equal(SITE_SLOTS.join(','), 'head,bodyStart,bodyEnd');
+  assert.equal(SITE_SLOTS.join(','), 'head,bodyEnd');
   assert.equal(PAGE_SLOTS.join(','), 'head,bodyEnd');
   assert.equal(SLOT_LABELS.head, 'End of <head>');
+  assert.equal(SLOT_LABELS.bodyEnd, 'End of <body>');
+  assert.equal('bodyStart' in SLOT_LABELS, false);
 
   const editorDir = `${root}/src/editor`;
   const walk = (dir, out = []) => {
@@ -213,4 +209,26 @@ test('editor: slots are ListItemRows; the pop-up is a SettingsPopup; CodeEditor 
   const conn = read('src/editor/svelte/PopupConnector.svelte');
   assert.match(conn, /data-custom-code-slot/);
   assert.match(conn, /el\?\.matches\?\.\('\.lirow'\)/);
+});
+
+test('bodyStart is gone: no Start of <body> slot in src, the plugin, the shell, or the docs', () => {
+  const skipDir = new Set(['node_modules', '.generated', '.git', 'dist', 'coverage', 'sandbox']);
+  const hits = [];
+  const needle = /bodyStart|custom-body-start|Start of <body>|Start of &lt;body&gt;/;
+  const consider = (rel, s) => {
+    if (needle.test(s)) hits.push(rel);
+  };
+  const walk = (dir, rel) => {
+    for (const n of readdirSync(dir, { withFileTypes: true })) {
+      if (skipDir.has(n.name)) continue;
+      const p = `${dir}/${n.name}`;
+      const r = rel ? `${rel}/${n.name}` : n.name;
+      if (n.isDirectory()) walk(p, r);
+      else if (/\.(js|mjs|svelte|scss|html|md|json)$/.test(n.name)) consider(r, readFileSync(p, 'utf8'));
+    }
+  };
+  walk(`${root}/src`, 'src');
+  for (const f of ['index.html', 'README.md', 'CHANGELOG.md']) consider(f, read(f));
+  walk(`${root}/docs`, 'docs');
+  assert.deepEqual(hits, [], hits.join(', '));
 });
