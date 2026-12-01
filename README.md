@@ -1560,7 +1560,7 @@ Only source items can be placeholders.
 Three Add widget types on one shared frame (`src/widgets/embed/`): **Map** (an address or a
 Google Maps link), **Video** (a YouTube or Vimeo link; YouTube is always embedded from
 `youtube-nocookie.com`), and **Embed** (pasted HTML, typically an `<iframe>`, or a page URL).
-The Content tab is the link or code field, plus a reserved error Hint; the ratio lives on the
+The Content tab is the link or code field, plus an ErrorRow if the value is invalid; the ratio lives on the
 Layout tab's Size (Auto / Rows / Aspect). A new Video or Map starts on Aspect 16:9; Embed starts
 on Auto. They load in the preview and on the published site regardless of the cookie banner.
 Empty or invalid widgets are left out of the published page. A bare `<script>` in an Embed is

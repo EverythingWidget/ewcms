@@ -56,7 +56,7 @@ test('the old one-off warning looks are gone', () => {
   const tone = (f) => [...read(DIR + f).matchAll(/<Hint[^>]*\btone="(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(tone('RedirectSettings.svelte'), ['warn']);
   assert.deepEqual(tone('PageHead.svelte'), ['warn']);
-  assert.deepEqual(tone('WidgetSource.svelte'), ['error']);
+  assert.deepEqual(tone('WidgetSource.svelte'), []); // its field error is ErrorRow
   assert.deepEqual(tone('PublishModal.svelte'), ['error', 'error', 'error']);
 });
 

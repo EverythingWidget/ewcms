@@ -69,9 +69,10 @@ test("F107: a link saved as the editor's preview address is marked, and one clic
   );
   const tb = read('editor/svelte/WidgetToolbar.svelte');
   // (its box empties a preview address: link-paste.test.mjs F50)
+  assert.match(tb, /<ErrorRow message=\{linkError\} \/>/);
   assert.match(
     tb,
-    /\{:else if linkDraft && !linkText\.trim\(\)\}<p class="btb__err" role="status">\s*\{DRAFT_HREF\}/,
+    /\{#if !linkError && linkDraft && !linkText\.trim\(\)\}\s*<Hint flush>\{DRAFT_HREF\}<\/Hint>/,
   );
 });
 

@@ -3,7 +3,7 @@
   its file, e.g. people.json, that opens it in Sources) with an input, or a
   textarea for longer text, a switch (boolean) or a Select (select, options [[value, label]] or
   Select groups [{ group, options, rule? }]).
-  bare: no label row (label is the input's aria-label; say it in the placeholder); help: a hint under it; tip: a snippet, an (i) after
+  bare: no label row (label is the input's aria-label; say it in the placeholder); help: a hint under it; error: a validation message under it (ErrorRow.svelte: grows in, nothing reserved when empty); tip: a snippet, an (i) after
   the label that explains it (InfoHelp.svelte: in the label row, nothing shifts); reset: a quiet undo at the end of the label row (a value of its own, not the default: the reset arrow is the own-value marker). When `reset` is passed, its 16px is always reserved (hidden when off, so the row does not shift); half: it shares a row with the next field (the parent's grid).
   empty: a number field can be cleared (onvalue(undefined): the default, say it in the placeholder).
   type 'photo': a photo (its media/ path or R2 key) as a 64px card: the photo, its label
@@ -58,6 +58,7 @@
   import { baseName } from '../../render/files.js';
   import { fallback, openMedia, photoInfo, photoLine, thumbUrl } from './media.svelte.js';
   import Switch from './Switch.svelte';
+  import ErrorRow from './ErrorRow.svelte';
 
   // edit: the field's data-edit ("file#/pointer"), also on the label so others can find it.
   // type: 'text' | 'words' | 'number' | 'date' | 'multiline' | 'photo' | 'boolean' | 'select' |
@@ -77,6 +78,7 @@
     onsource,
     placeholder = '',
     help = '',
+    error = '',
     tip = null,
     half = false,
     options = [],
@@ -484,6 +486,7 @@
   </div>
   {/if}
   {#if help}<span class="tf__help">{help}</span>{/if}
+  <ErrorRow message={error} />
 </svelte:element>
 
 <style lang="scss">

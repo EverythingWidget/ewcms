@@ -1,0 +1,48 @@
+// One field-validation error: ErrorRow.svelte (a Hint that grows in). No reserved slot, no
+// hand-written error line under a field. Behaviour: error-row.test.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const read = (f) => readFileSync(f, 'utf8');
+const DIR = 'src/editor/svelte/';
+const files = readdirSync(DIR).filter((f) => f.endsWith('.svelte'));
+const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+
+const CALLERS = ['Field.svelte', 'WidgetSource.svelte', 'WidgetToolbar.svelte'];
+
+test('ErrorRow is the one field-error row: callers import it, and it is the Hint + grow', () => {
+  const row = read(DIR + 'ErrorRow.svelte');
+  assert.match(row, /import Hint from '\.\/Hint\.svelte'/);
+  assert.match(row, /import \{ grow \} from '\.\.\/lib\/grow\.js'/);
+  assert.match(row, /transition:grow/);
+  assert.match(row, /<Hint tone="error" flush>/);
+  assert.match(row, /display: flow-root/);
+  assert.match(row, /prefers-reduced-motion|grow\.js/);
+  assert.match(row, /\{#if text\}/);
+  for (const f of CALLERS) {
+    const s = read(DIR + f);
+    assert.match(s, /import ErrorRow from '\.\/ErrorRow\.svelte'/, f);
+    assert.match(s, /<ErrorRow\b/, f);
+  }
+});
+
+test('no reserved error slot, no hand-written field-error line', () => {
+  for (const f of files) {
+    const s = read(DIR + f);
+    const m = code(s);
+    assert.doesNotMatch(m, /error-slot/, `${f}: error-slot`);
+    assert.doesNotMatch(m, /class="[^"]*btb__err/, `${f}: btb__err`);
+    assert.doesNotMatch(s, /\.error-slot\b/, `${f}: .error-slot rule`);
+    assert.doesNotMatch(s, /\.btb__err\b/, `${f}: .btb__err rule`);
+  }
+  assert.doesNotMatch(read(DIR + 'GroupFields.svelte'), /min-height:\s*32px/);
+});
+
+test('every field errorHint is Field’s error prop (ErrorRow), not a sibling Hint', () => {
+  const groups = read(DIR + 'GroupFields.svelte');
+  assert.match(groups, /error=\{f\.errorHint \? f\.errorHint\(/);
+  assert.doesNotMatch(code(groups), /<Hint\b/);
+  assert.match(read(DIR + 'Field.svelte'), /error = ''/);
+  assert.match(read(DIR + 'Field.svelte'), /<ErrorRow message=\{error\} \/>/);
+});

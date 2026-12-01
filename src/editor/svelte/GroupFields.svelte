@@ -18,7 +18,6 @@
 -->
 <script>
   import Field from './Field.svelte';
-  import Hint from './Hint.svelte';
   import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
   import MissingField from './MissingField.svelte';
@@ -196,14 +195,9 @@
       lists={bindings?.lists ?? []}
       listItems={bindings?.listItems ?? null}
       names={bindings?.names ?? null}
+      error={f.errorHint ? f.errorHint(live.get(f.file, f.ptr)) : ''}
       {...extra}
     />
-    {#if f.errorHint}
-      {@const msg = f.errorHint(live.get(f.file, f.ptr))}
-      <div class="error-slot">
-        {#if msg}<Hint tone="error" flush>{msg}</Hint>{/if}
-      </div>
-    {/if}
   {/if}
 {/snippet}
 
@@ -324,8 +318,4 @@
     border-top: 1px solid var(--c-line);
   }
 
-  // a setting's error Hint: always 32px tall, so the popup does not grow when it appears
-  .error-slot {
-    min-height: 32px;
-  }
 </style>

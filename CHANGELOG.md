@@ -115,7 +115,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **Map, Video and Embed.** Three widget types on one shared frame (`src/widgets/embed/`): Map
   (an address or a Google Maps link), Video (YouTube or Vimeo; YouTube via
   `youtube-nocookie.com`), Embed (an iframe or a page URL; a bare `<script>` is rejected).
-  Content is the link or code field plus a reserved error Hint; the ratio is Layout Size
+  Content is the link or code field plus an ErrorRow if the value is invalid; the ratio is Layout Size
   (Video and Map default to Aspect 16:9, Embed to Auto). They load regardless of the cookie
   banner. Empty or invalid widgets are left out of the published page.
 
@@ -260,6 +260,8 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
+
+- **Field errors grow in.** A validation error under a field is `ErrorRow` (a Hint that opens from height 0 with the shared `grow` transition, nothing reserved when there is no error). `Field` takes `error={message}`; GroupFields, the widget source “property missing” note, and the preview toolbar’s unsafe-link note use it.
 
 - **Add widget has no search field.** With the built-ins there are only a handful of types;
   arrow keys still move between tiles.

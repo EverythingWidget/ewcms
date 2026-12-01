@@ -33,6 +33,7 @@
   import SegmentedControl from './SegmentedControl.svelte';
   import Switch from './Switch.svelte';
   import Hint from './Hint.svelte';
+  import ErrorRow from './ErrorRow.svelte';
 
   // g: the widget's group; base: its pointer; list: a list widget (All instead of Item); shown:
   // what it shows on the page in the preview (widgetItems)
@@ -355,14 +356,11 @@
         </div>
       {/each}
     </div>
-    {#if missing}
-      <Hint flush tone="error">
-        [{missing.param}] matches “{missing.property}”, which this source doesn’t have. Pick a
-        property, or another source. It saves as it is; {isMain
-          ? 'no pages are built'
-          : 'no item matches'} until then.
-      </Hint>
-    {/if}
+    <ErrorRow
+      message={missing
+        ? `[${missing.param}] matches “${missing.property}”, which this source doesn’t have. Pick a property, or another source. It saves as it is; ${isMain ? 'no pages are built' : 'no item matches'} until then.`
+        : ''}
+    />
   {/if}
 
   {#if showsLine}

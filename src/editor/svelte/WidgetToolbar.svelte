@@ -24,6 +24,8 @@
 -->
 <script>
   import { BIND_TYPES } from '../../render/property-types.js';
+  import ErrorRow from './ErrorRow.svelte';
+  import Hint from './Hint.svelte';
   import Button from './Button.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import Dropdown from './Dropdown.svelte';
@@ -617,24 +619,26 @@
         style="left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
         {#if open === 'link'}
-          <form class="btb__row" onsubmit={saveLink}>
-            <input
-              class="tf__input btb__input btb__url"
-              placeholder="https://… or /about/ (empty: no link)"
-              aria-label="Link address"
-              class:is-invalid={!!linkError}
-              aria-invalid={!!linkError}
-              bind:value={linkText}
-              bind:this={linkInput}
-              {@attach (el) => el.focus()}
-              onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), cancelLink())}
-            />
-            <Button variant="toolbar" type="submit" disabled={!!linkError}>Link</Button>
-          </form>
-          {#if linkError}<p class="btb__err" role="alert">{linkError}</p>
-          {:else if linkDraft && !linkText.trim()}<p class="btb__err" role="status">
-              {DRAFT_HREF}
-            </p>{/if}
+          <div class="btb__link">
+            <form class="btb__row" onsubmit={saveLink}>
+              <input
+                class="tf__input btb__input btb__url"
+                placeholder="https://… or /about/ (empty: no link)"
+                aria-label="Link address"
+                class:is-invalid={!!linkError}
+                aria-invalid={!!linkError}
+                bind:value={linkText}
+                bind:this={linkInput}
+                {@attach (el) => el.focus()}
+                onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), cancelLink())}
+              />
+              <Button variant="toolbar" type="submit" disabled={!!linkError}>Link</Button>
+            </form>
+            <ErrorRow message={linkError} />
+            {#if !linkError && linkDraft && !linkText.trim()}
+              <Hint flush>{DRAFT_HREF}</Hint>
+            {/if}
+          </div>
         {:else if open === 'property'}
           <span class="btb__grp"
             >{from
@@ -676,14 +680,6 @@
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  .btb__err {
-    max-width: 320px;
-    margin: 0;
-    padding: 0 var(--space-2) var(--space-2);
-    color: var(--c-danger);
-    font-size: var(--fs-xs);
-  }
 
   .btb {
     position: absolute;
@@ -841,6 +837,10 @@
   .btb__info {
     padding-inline: var(--space-1);
     font-variant-numeric: tabular-nums;
+  }
+
+  .btb__link {
+    min-width: 0;
   }
 
   .btb__row {
