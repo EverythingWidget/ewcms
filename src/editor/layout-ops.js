@@ -125,7 +125,8 @@ function copyOf(item, kind, taken) {
 /**
  * A widget added from the editor (Add widget, a new section's, the preview's): Rows, NEW_ROWS
  * tall and NEW_SPAN columns wide (the grid's columns when fewer), at `pos` (col 1, row 1 default).
- * A type's own `added` ({ span?: n | 'all', rows? }) overrides them (the hero: all, a screen).
+ * A type's own `added` ({ span?: n | 'all', rows?, size?, aspect? }) overrides them (the hero:
+ * all, a screen; a Video: Aspect 16:9).
  */
 export const NEW_ROWS = 6;
 export const NEW_SPAN = 40;
@@ -133,11 +134,17 @@ function addedWidget(type, taken, pos = {}) {
   const widget = newWidget(type, taken, pos);
   const own = WIDGET_TYPES[type]?.added || {};
   const span = own.span === 'all' ? COLS : Math.min(own.span || NEW_SPAN, COLS);
-  // content-sized types (text, button, form, lists): Auto (the default, left out), their rows
-  // measured on the page; the others Rows (first: an area keeps its rows only on Rows / Aspect)
+  // content-sized types (text, button, form, lists, Embed): Auto (the default, left out), their
+  // rows measured on the page; Aspect (a Video or Map): its ratio; the others Rows (first: an
+  // area keeps its rows only on Rows / Aspect)
   if (own.size === 'auto') {
     delete widget.size;
+    delete widget.aspect;
     setBase(widget, { span, ...pos });
+  } else if (own.size === 'aspect') {
+    widget.size = 'aspect';
+    if (own.aspect) widget.aspect = own.aspect;
+    setBase(widget, { span, rows: own.rows || NEW_ROWS, ...pos });
   } else {
     widget.size = 'rows';
     setBase(widget, { span, rows: own.rows || NEW_ROWS, ...pos });

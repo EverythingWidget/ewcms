@@ -112,6 +112,23 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **Map, Video and Embed.** Three widget types on one shared frame (`src/widgets/embed/`): Map
+  (an address or a Google Maps link), Video (YouTube or Vimeo; YouTube via
+  `youtube-nocookie.com`), Embed (an iframe or a page URL; a bare `<script>` is rejected).
+  Content is the link or code field plus a reserved error Hint; the ratio is Layout Size
+  (Video and Map default to Aspect 16:9, Embed to Auto). They load regardless of the cookie
+  banner. Empty or invalid widgets are left out of the published page.
+
+- **Cookie banner.** Site setting `cookieBanner` (optional `cookieBannerText`), off by default.
+  Accept / Decline only; the choice is `localStorage['ewcms:consent']`. Role colors, hidden in
+  the `?edit` preview. Does not gate Map, Video or Embed.
+
+- **Custom code Needs consent.** A slot may be `{ html, needsConsent: true }` instead of a
+  string. Gated snippets are stored in a JSON blob and injected after Accept (and on later
+  visits with `accept`); they never run when the banner is off. The row meta appends
+  ` · Needs consent`. Ordinary snippets still prerender as before. A leftover string still
+  validates and runs.
+
 - **Custom code.** Site-wide and per-page HTML/JS snippets (`customCode` on `site.json`
   and a page's `index.json`: `{ head, bodyEnd }`, a sibling of `meta`). Inserted raw,
   site then page, omitted in the `?edit` preview. Site
@@ -243,6 +260,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
+
+- **Add widget has no search field.** With the built-ins there are only a handful of types;
+  arrow keys still move between tiles.
 
 - **The page's SEO tab is Settings.** The tab id is `page-settings` (never `settings`: that is the Site settings area). A saved `pageTab` or `pagetab:*` value `seo` opens Settings. Inside: two Collapsible cards, SEO (the fields, search result and share card) and Custom code (the page's slots), keys `page-settings:<file>:seo` and `page-settings:<file>:custom-code`.
 

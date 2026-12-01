@@ -74,9 +74,16 @@ test('registry: every widget type has a label, an icon and renders its defaults'
     assert.ok(t.label && t.icon, type);
     const route = t.item ? item : page;
     const ids = new Set();
-    const list = [newSection(ids, [newWidget(type, ids)])];
+    const widget = newWidget(type, ids);
+    const list = [newSection(ids, [widget])];
     const out = renderSections(ctxOf(route), route, F, list);
-    assert.match(out, new RegExp(`<div class="wgt wgt--${type} wgt--auto"`), type); // auto: the default
+    // an empty Map / Video / Embed is left out of the published page (skipPublic)
+    if (typeof t.skipPublic === 'function' && t.skipPublic(widget)) {
+      assert.doesNotMatch(out, new RegExp(`wgt--${type}`), type);
+    } else {
+      const size = widget.size === 'aspect' ? 'aspect' : widget.size === 'rows' ? 'rows' : 'auto';
+      assert.match(out, new RegExp(`<div class="wgt wgt--${type} wgt--${size}"`), type);
+    }
     assert.deepEqual(
       checkContent(F, { version: 1, kind: 'page', id: 'pg-t006', sections: list }),
       [],

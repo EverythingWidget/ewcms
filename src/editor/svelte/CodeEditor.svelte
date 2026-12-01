@@ -16,12 +16,19 @@
   let editor;
 
   onMount(() => {
+    let opened = false;
+    const initial = value ?? '';
     editor = createEditor(root, {
       language: 'html',
-      value: value ?? '',
+      value: initial,
       lineNumbers: false,
       wordWrap: true,
       onUpdate(v) {
+        // prism may call onUpdate as it opens; don't write the same text back
+        if (!opened) {
+          opened = true;
+          if (v === initial) return;
+        }
         onvalue?.(v);
       },
     });

@@ -349,6 +349,8 @@ function renderWidget(ctx, route, file, at, j, widget, siblings) {
   };
   // the widget with the item's properties in its bound settings (as it is when nothing is bound)
   const data = resolveWidget(widget, t, { ...scope, placeholders: editable });
+  // a type may leave an empty or invalid widget out of the published page (Map / Video / Embed)
+  if (!editable && typeof t.skipPublic === 'function' && t.skipPublic(data)) return '';
   const marker = editable ? ` data-widget="${esc(widget.id)}"` : '';
   // the public page has no data-widget: a widget others follow (their data-link / data-mlink)
   // still names itself, so rows.js can resolve the links

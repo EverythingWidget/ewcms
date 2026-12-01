@@ -26,6 +26,7 @@ import { backdrop } from './modules/backdrop.js';
 import { fitText } from './modules/fit.js';
 import { watchNavHeight } from './modules/navbar.js';
 import { watchGutter } from './modules/gutter.js';
+import { initConsent } from './consent.js';
 // the built-in List widget's client module (its widget module's client.js)
 import listClient from '../widgets/list/client.js';
 // the site's own widgets (ewcms.config.mjs widgets): their styles and client modules
@@ -259,6 +260,7 @@ async function start() {
   watchGutter();
   initMenu();
   initClock();
+  initConsent();
   initRouter({ mount, unmount, prepare: movePortals });
   // Wait for web fonts so text splitting measures the real glyphs (max 1.5s).
   await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);

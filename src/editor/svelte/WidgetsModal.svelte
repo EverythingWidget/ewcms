@@ -1,7 +1,7 @@
 <!--
   Add widget: a modal of the widget types, a tile each (a sketch of the widget, its icon, name and
-  one line, all from the registry). A search filters them; the pointer or the arrow keys pick
-  one (a 2px accent ring: nothing moves), Enter or a click adds it, Esc or the backdrop closes.
+  one line, all from the registry). The pointer or the arrow keys pick one (a 2px accent ring:
+  nothing moves), Enter or a click adds it, Esc or the backdrop closes.
   Mounted once in App.svelte; a section's dashed Add widget button (SectionsList.svelte, the
   template editor's) opens it with openWidgets({ at, types, onpick }) (modals.svelte.js), which
   appends the widget to that section and opens it.
@@ -25,29 +25,20 @@
   import Hint from './Hint.svelte';
 
   let dialog = $state();
-  let query = $state('');
   let active = $state(0);
   const args = $derived(argsOf('widgets'));
   const at = $derived(args?.at ?? 0); // the section the widget goes to
   const types = $derived(args?.types || []);
 
-  const shown = $derived.by(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return types;
-    return types.filter((t) => `${t.label} ${t.line || ''}`.toLowerCase().includes(q));
-  });
-
-  /** Shown (openWidgets): the search empty, on the first tile. */
+  /** Shown (openWidgets): on the first tile. */
   async function onopen() {
-    query = '';
     active = 0;
     await tick();
-    dialog.querySelector('.widgets-search')?.focus();
+    dialog.querySelectorAll('.widgets-tile')[0]?.focus();
   }
 
   function pick(t) {
     const { onpick } = args;
-    dialog.querySelector('.widgets-search')?.blur();
     closeModal('widgets');
     onpick(t.value, at);
   }
@@ -58,24 +49,15 @@
   }
 
   function onkeydown(e) {
-    const n = shown.length;
+    const n = types.length;
     if (!n) return;
-    const inSearch = e.target.classList?.contains('widgets-search');
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLS, ArrowUp: -COLS }[e.key];
     if (step) {
-      if (inSearch && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return; // the caret
       e.preventDefault();
-      if (inSearch && e.key === 'ArrowUp') return;
-      const next = inSearch ? active : active + step;
-      if (next < 0 || next >= n) {
-        if (e.key === 'ArrowUp') dialog.querySelector('.widgets-search')?.focus();
-        return;
-      }
+      const next = active + step;
+      if (next < 0 || next >= n) return;
       active = next;
       focusTile();
-    } else if (e.key === 'Enter' && inSearch) {
-      e.preventDefault();
-      pick(shown[Math.min(active, n - 1)]);
     }
   }
 </script>
@@ -109,40 +91,28 @@
     onclose={() => closeModal('widgets')}
   />
   <div class="widgets-body">
-    <input
-      class="tf__input widgets-search"
-      type="search"
-      placeholder="Search widgets"
-      aria-label="Search widgets"
-      bind:value={query}
-      oninput={() => (active = 0)}
-    />
-    {#if shown.length}
-      <ul class="widgets-tiles" role="listbox" aria-label="Widget types">
-        {#each shown as t, i (t.value)}
-          <li role="presentation">
-            <button
-              type="button"
-              role="option"
-              aria-selected={i === active}
-              class={['widgets-tile', i === active && 'is-active']}
-              tabindex={i === active ? 0 : -1}
-              onpointerenter={() => (active = i)}
-              onfocus={() => (active = i)}
-              onclick={() => pick(t)}
+    <ul class="widgets-tiles" role="listbox" aria-label="Widget types">
+      {#each types as t, i (t.value)}
+        <li role="presentation">
+          <button
+            type="button"
+            role="option"
+            aria-selected={i === active}
+            class={['widgets-tile', i === active && 'is-active']}
+            tabindex={i === active ? 0 : -1}
+            onpointerenter={() => (active = i)}
+            onfocus={() => (active = i)}
+            onclick={() => pick(t)}
+          >
+            {@render sketch(t.sketch)}
+            <span class="widgets-tile__name"
+              ><i class="fa-solid fa-{t.icon}" aria-hidden="true"></i>{t.label}</span
             >
-              {@render sketch(t.sketch)}
-              <span class="widgets-tile__name"
-                ><i class="fa-solid fa-{t.icon}" aria-hidden="true"></i>{t.label}</span
-              >
-              <span class="widgets-tile__line">{t.line || ''}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <Hint>No widget matches “{query}”.</Hint>
-    {/if}
+            <span class="widgets-tile__line">{t.line || ''}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
   </div>
   <footer class="widgets-foot">
     <Hint flush>Click or Enter adds it to Section {at + 1} · arrows pick</Hint>
@@ -155,7 +125,7 @@
 
   dialog.widgets-modal {
     width: min(1000px, 92vw);
-    height: min(760px, calc(100vh - 48px));
+    height: min(540px, calc(100vh - 48px));
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     padding: 0;
@@ -173,9 +143,6 @@
     overflow: auto;
   }
 
-  .widgets-search {
-    height: 32px;
-  }
 
   .widgets-foot {
     @include row(var(--space-3));

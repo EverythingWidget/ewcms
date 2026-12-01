@@ -28,7 +28,7 @@ const nameCheck = new RegExp(
 );
 
 test('the places that checked a widget name ask its declaration instead', () => {
-  assert.deepEqual(NAMES, ['text', 'photo', 'button', 'form', 'hero', 'list', 'details']);
+  assert.deepEqual(NAMES, ['text', 'photo', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'details']);
   // no widget name compared at all
   for (const f of [
     'src/editor/svelte/WidgetInspector.svelte',
@@ -105,7 +105,9 @@ test("the Hero's photos: stored defaults and the phone check, declared on the se
 
 test('the editor: a hint, the item-template rows and a drawing, each declared', () => {
   assert.match(widgetType('text').hint, /^Type the text in the preview/);
-  for (const t of NAMES.filter((n) => n !== 'text')) assert.equal(widgetType(t).hint, undefined, t);
+  for (const t of ['map', 'video', 'embed']) assert.equal(typeof widgetType(t).hint, 'string', t);
+  for (const t of NAMES.filter((n) => !['text', 'map', 'video', 'embed'].includes(n)))
+    assert.equal(widgetType(t).hint, undefined, t);
   const offers = Object.fromEntries(
     NAMES.map((n) => {
       const it = widgetType(n).inTemplate;
@@ -126,6 +128,9 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
   assert.deepEqual(offers, {
     text: { missing: true, join: true, fields: [] },
     photo: { missing: true, join: false, fields: ['src'] },
+    map: null,
+    video: null,
+    embed: null,
     button: { missing: true, join: false, fields: ['label', 'itemLink', 'config/link'] },
     form: null,
     hero: null,

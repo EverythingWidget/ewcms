@@ -1,0 +1,49 @@
+// The shared Map / Video / Embed frame (./index.js and the map / video presets).
+// Bundled into the site's stylesheet (src/client/styles/main.scss).
+
+.wgt--embed,
+.wgt--map,
+.wgt--video {
+  .embed {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--color-header, var(--color-background));
+
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  }
+
+  // Rows / Aspect: fill the widget's box (its ratio or rows already size it)
+  &:not(.wgt--auto) .embed {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .embed--empty {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    aspect-ratio: 16 / 9;
+    padding: var(--space-4, 16px);
+    box-shadow: inset 0 0 0 1px var(--color-line, currentColor);
+  }
+
+  &:not(.wgt--auto) .embed--empty {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .embed__empty {
+    margin: 0;
+    color: color-mix(in oklab, var(--color-text) 70%, var(--color-background));
+    font-size: var(--fs-sm, 14px);
+    line-height: 1.4;
+    text-align: center;
+  }
+}

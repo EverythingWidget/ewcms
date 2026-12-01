@@ -22,6 +22,7 @@
   import Hint from './Hint.svelte';
   import CustomCodeSlots from './CustomCodeSlots.svelte';
   import { SITE_SLOTS } from '../../render/custom-code.js';
+  import { DEFAULT_BANNER_TEXT } from '../../render/consent.js';
 
   // live: reactive store (live.svelte.js); actions: setPanel (main.js)
   let { live, actions } = $props();
@@ -155,6 +156,38 @@
       unsaved={live.changed(SITE, '/mediaUrl')}
       onvalue={(value) => set('mediaUrl', value.trim())}
     />
+  </Collapsible>
+
+  <Collapsible
+    key="site-settings:cookies"
+    title="Cookie banner"
+    unsaved={live.changed(SITE, '/cookieBanner') || live.changed(SITE, '/cookieBannerText')}
+  >
+    <Hint>
+      A bar on the published site with Accept and Decline. Off by default. Map, Video and Embed load
+      either way; Custom code marked Needs consent runs only after Accept.
+    </Hint>
+    <Field
+      label="Cookie banner"
+      type="boolean"
+      value={live.get(SITE, '/cookieBanner') === true}
+      unsaved={live.changed(SITE, '/cookieBanner')}
+      onvalue={(on) => set('cookieBanner', on ? true : undefined)}
+    />
+    {#if live.get(SITE, '/cookieBanner') === true}
+      <Field
+        edit="{SITE}#/cookieBannerText"
+        label="Banner text"
+        type="multiline"
+        placeholder={DEFAULT_BANNER_TEXT}
+        value={live.get(SITE, '/cookieBannerText') || ''}
+        unsaved={live.changed(SITE, '/cookieBannerText')}
+        onvalue={(value) => {
+          const t = typeof value === 'string' ? value.trim() : '';
+          set('cookieBannerText', !t || t === DEFAULT_BANNER_TEXT ? undefined : value);
+        }}
+      />
+    {/if}
   </Collapsible>
 
   <Collapsible

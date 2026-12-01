@@ -125,6 +125,9 @@
  */
 import text from './text/index.js';
 import photo from './photo/index.js';
+import map from './map/index.js';
+import video from './video/index.js';
+import embed from './embed/index.js';
 import button from './button/index.js';
 import form from './form/index.js';
 import hero from './hero/index.js';
@@ -135,6 +138,9 @@ import { details } from './list/details.js';
 export const BUILTIN_WIDGETS = Object.freeze([
   text,
   photo,
+  map,
+  video,
+  embed,
   button,
   form,
   hero,

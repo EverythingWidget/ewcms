@@ -18,4 +18,6 @@
 @use '../../widgets/hero/style' as hero-widget;
 @use '../../widgets/photo/style' as photo-widget;
 @use '../../widgets/form/style' as form-widget;
+@use '../../widgets/embed/style' as embed-widget;
+@use 'consent';
 @use 'site-layer/overrides' as site-overrides;

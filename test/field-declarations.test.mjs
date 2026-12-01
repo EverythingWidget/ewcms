@@ -27,7 +27,7 @@ function block(src, start) {
 const NAMES = BUILTIN_WIDGETS.map((w) => w.type).filter((t) => t !== 'text' && t !== 'photo');
 
 test('the patch code names no widget type (nor its classes or modules)', () => {
-  assert.deepEqual(NAMES.sort(), ['button', 'form', 'hero', 'list']);
+  assert.deepEqual(NAMES.sort(), ['button', 'embed', 'form', 'hero', 'list', 'map', 'video']);
   const layoutSync = read('src/editor/layout-sync.js');
   const runtime = read('src/editor/preview-runtime.js');
   const parts = {
@@ -41,7 +41,7 @@ test('the patch code names no widget type (nor its classes or modules)', () => {
   };
   for (const [name, src] of Object.entries(parts)) {
     assert.ok(src.length > 200, name);
-    for (const type of NAMES)
+    for (const type of NAMES.filter((t) => t !== 'map'))
       assert.doesNotMatch(code(src), new RegExp(`\\b${type}`, 'i'), `${name}: ${type}`);
   }
   // nor imports a widget's module

@@ -65,7 +65,8 @@ test('save waits for edits on their way first; Add widget is one (F103)', () => 
 
 test('G17: Add widget closes the picker and focuses the preview, so Enter edits the new widget', () => {
   const modal = read('svelte/WidgetsModal.svelte');
-  assert.match(modal, /dialog\.querySelector\('\.widgets-search'\)\?\.blur\(\)/);
+  assert.match(modal, /closeModal\('widgets'\)/);
+  assert.doesNotMatch(modal, /widgets-search/);
   const panel = read('svelte/ContentPanel.svelte');
   assert.match(panel, /bridge\?\.doc\?\.defaultView\?\.focus\(\)/);
 });

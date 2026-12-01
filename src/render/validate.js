@@ -145,12 +145,15 @@ function checkSite(d) {
       social: 'array',
       forms: 'object',
       customCode: 'object',
+      cookieBanner: 'boolean',
+      cookieBannerText: 'string',
     }),
     ...checkForms(d.forms),
     ...checkCustomCode(d.customCode, SITE_SLOTS),
     ...(d.robots === undefined || ['index', 'noindex'].includes(d.robots)
       ? []
       : ['"robots" must be "index" or "noindex"']),
+    ...(d.cookieBannerText === '' ? ['"cookieBannerText" must be left out when empty'] : []),
   ];
 }
 
@@ -165,16 +168,35 @@ function checkForms(f) {
   return out.map((p) => `forms: ${p}`);
 }
 
-/** customCode: an object of known string keys; empty strings must be omitted. */
+/** customCode: known slots, each a non-empty string or `{ html, needsConsent?: true }`. */
 function checkCustomCode(cc, keys) {
   if (cc === undefined) return [];
   if (!isObject(cc)) return ['"customCode" must be an object'];
   const out = [];
   const list = keys.join(', ');
   for (const k of Object.keys(cc)) {
-    if (!keys.includes(k)) out.push(`customCode.${k} is not a custom-code slot (${list})`);
-    else if (typeof cc[k] !== 'string') out.push(`customCode.${k} must be a string`);
-    else if (cc[k] === '') out.push(`customCode.${k} must be left out when empty`);
+    if (!keys.includes(k)) {
+      out.push(`customCode.${k} is not a custom-code slot (${list})`);
+      continue;
+    }
+    out.push(...checkCustomCodeSlot(cc[k], `customCode.${k}`));
+  }
+  return out;
+}
+
+function checkCustomCodeSlot(v, at) {
+  if (typeof v === 'string') {
+    return v === '' ? [`${at} must be left out when empty`] : [];
+  }
+  if (!isObject(v)) return [`${at} must be a string or { html, needsConsent: true }`];
+  const out = [];
+  if (typeof v.html !== 'string') out.push(`${at}.html must be a string`);
+  else if (v.html === '') out.push(`${at} must be left out when empty`);
+  if (v.needsConsent !== undefined && v.needsConsent !== true) {
+    out.push(`${at}.needsConsent must be true, or left out`);
+  }
+  for (const key of Object.keys(v)) {
+    if (key !== 'html' && key !== 'needsConsent') out.push(`${at}.${key} is not a custom-code field`);
   }
   return out;
 }

@@ -119,7 +119,11 @@ function registryFields(file, base, s, t) {
     };
   };
   return (t.settings || []).map((f) => {
-    if (!f.list) return field([f.key], f, f.label, true);
+    if (!f.list) {
+      const row = field([f.key], f, f.label, true);
+      if (typeof f.errorHint === 'function') row.errorHint = f.errorHint;
+      return row;
+    }
     const items = Array.isArray(s[f.key]) ? s[f.key] : [];
     const subs = typeof f.list === 'string' ? null : Object.entries(f.list);
     const ptr = pointer([...base, f.key]);
