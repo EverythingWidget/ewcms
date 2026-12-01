@@ -10,8 +10,8 @@ const shell = src('svelte/SettingsPopup.svelte');
 
 test('the pop-up: rows icon, name, Locate, ×; the section settings; 380px, grey', () => {
   assert.match(pop, /icon="grip-lines"/);
-  assert.match(src('svelte/SettingsPopup.svelte'), /fa-location-crosshairs/);
-  assert.match(src('svelte/SettingsPopup.svelte'), /fa-xmark/);
+  assert.match(src('svelte/SettingsPopup.svelte'), /icon="location-crosshairs"/);
+  assert.match(src('svelte/SettingsPopup.svelte'), /icon="xmark"/);
   assert.match(pop, /<SectionSettings \{live\} \{bridge\} \{file\} \{at\} \{sections\} \/>/);
   assert.match(shell, /width: 380px;/);
   // a surface on the cards' grey, its head 9% lighter; fields and quiet text from it (12%: #3c3c3c,

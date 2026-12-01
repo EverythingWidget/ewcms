@@ -24,6 +24,7 @@
 -->
 <script>
   import { BIND_TYPES } from '../../render/property-types.js';
+  import Button from './Button.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import Dropdown from './Dropdown.svelte';
   import { ui, previewClicks } from './ui.svelte.js';
@@ -423,58 +424,64 @@
 </script>
 
 {#snippet marks()}
-  <button
-    type="button"
-    class={['btb__btn btb__icon', rich?.list === 'bullet' && 'is-on']}
+  <Button
+    variant="toolbar"
+    icon="list-ul"
+    iconOnly
     disabled={!rich}
-    aria-label="Bulleted list"
+    label="Bulleted list"
     aria-pressed={rich?.list === 'bullet'}
     title="Bulleted list: the lines selected (or typed - at a line's start)"
-    onclick={() => list('bullet')}><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button
-  >
-  <button
-    type="button"
-    class={['btb__btn btb__icon', rich?.list === 'number' && 'is-on']}
+    onclick={() => list('bullet')}
+  />
+  <Button
+    variant="toolbar"
+    icon="list-ol"
+    iconOnly
     disabled={!rich}
-    aria-label="Numbered list"
+    label="Numbered list"
     aria-pressed={rich?.list === 'number'}
     title="Numbered list: the lines selected (or typed 1. at a line's start)"
-    onclick={() => list('number')}><i class="fa-solid fa-list-ol" aria-hidden="true"></i></button
-  >
-  <button
-    type="button"
-    class={['btb__btn btb__icon', rich?.bold && 'is-on']}
+    onclick={() => list('number')}
+  />
+  <Button
+    variant="toolbar"
+    icon="bold"
+    iconOnly
     disabled={!rich?.selected}
-    aria-label="Bold"
+    label="Bold"
     aria-pressed={!!rich?.bold}
     title="Bold ({MOD}+B): the selected text"
-    onclick={() => mark('b')}><i class="fa-solid fa-bold" aria-hidden="true"></i></button
-  >
-  <button
-    type="button"
-    class={['btb__btn btb__icon', rich?.italic && 'is-on']}
+    onclick={() => mark('b')}
+  />
+  <Button
+    variant="toolbar"
+    icon="italic"
+    iconOnly
     disabled={!rich?.selected}
-    aria-label="Italic"
+    label="Italic"
     aria-pressed={!!rich?.italic}
     title="Italic ({MOD}+I): the selected text"
-    onclick={() => mark('i')}><i class="fa-solid fa-italic" aria-hidden="true"></i></button
-  >
-  <button
-    type="button"
-    class={['btb__btn btb__icon', rich?.link && 'is-on']}
-    disabled={!rich?.selected && !rich?.link}
-    aria-label="Link"
-    bind:this={linkBtn}
-    title="Link ({MOD}+K): the selected text, or the link the caret is in"
-    onclick={openLink}><i class="fa-solid fa-link" aria-hidden="true"></i></button
-  >
-  <button
-    type="button"
-    class={['btb__btn btb__property', open === 'property' && 'is-open']}
+    onclick={() => mark('i')}
+  />
+  <span class="btb__anchor" bind:this={linkBtn}>
+    <Button
+      variant="toolbar"
+      icon="link"
+      iconOnly
+      disabled={!rich?.selected && !rich?.link}
+      label="Link"
+      title="Link ({MOD}+K): the selected text, or the link the caret is in"
+      onclick={openLink}
+    />
+  </span>
+  <Button
+    variant="toolbar"
+    icon="plus"
+    class={['btb__property', open === 'property' && 'is-open']}
     disabled={!editing}
     title="A property of the item it shows, or how many a source has, at the caret: or type {name}"
-    onclick={(e) => toggle('property', e)}
-    ><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Property</span></button
+    onclick={(e) => toggle('property', e)}><span>Property</span></Button
   >
 {/snippet}
 
@@ -492,64 +499,68 @@
   {#if where && widget}
     <div class="btb__bar" bind:this={barEl} role="toolbar" aria-label="Widget">
       {#if hasText && !editing}
-        <button
-          type="button"
-          class="btb__btn"
+        <Button
+          variant="toolbar"
+          icon="pen"
           title="Edit its text (or just type, or double-click it); Esc or a click outside ends"
-          onclick={() => bridge.editWidget(where.id)}
-          ><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Edit text</span></button
+          onclick={() => bridge.editWidget(where.id)}><span>Edit text</span></Button
         >
       {/if}
       {#if editing}
-        <button
-          type="button"
-          class={['btb__btn btb__style', open === 'style' && 'is-open']}
-          title="Style of this line: Title, Heading, Paragraph, Label… (the whole line)"
-          aria-label="Style: {styleLabel(style)}"
-          aria-haspopup="listbox"
-          aria-expanded={open === 'style'}
-          bind:this={styleBtn}
-          onclick={(e) => toggle('style', e)}
-          ><i class="fa-solid fa-heading btb__style-icon" aria-hidden="true"></i><span
-            >{styleLabel(style)}</span
-          ><i class="fa-solid fa-chevron-down btb__caret" aria-hidden="true"></i></button
-        >
+        <span class="btb__anchor" bind:this={styleBtn}>
+          <Button
+            variant="toolbar"
+            class={['btb__style', open === 'style' && 'is-open']}
+            title="Style of this line: Title, Heading, Paragraph, Label… (the whole line)"
+            aria-label="Style: {styleLabel(style)}"
+            aria-haspopup="listbox"
+            aria-expanded={open === 'style'}
+            onclick={(e) => toggle('style', e)}
+            ><i class="fa-solid fa-heading btb__style-icon" aria-hidden="true"></i><span
+              >{styleLabel(style)}</span
+            ><i class="fa-solid fa-chevron-down btb__caret" aria-hidden="true"></i></Button
+          >
+        </span>
         {#if canFit}
-          <button
-            type="button"
-            class={['btb__btn btb__icon btb__fit', isFit && 'is-on']}
-            aria-label="Full-width line"
+          <Button
+            variant="toolbar"
+            icon="arrows-left-right-to-line"
+            iconOnly
+            class={['btb__fit', isFit && 'is-on']}
+            label="Full-width line"
             aria-pressed={isFit}
             title={isFit
               ? "Full-width line on: this line's text is sized to fill the widget's width. Click: its style's size"
               : "Full-width line: size this line's text to fill the widget's width (the whole text: Shrink to fit)"}
             onclick={fitLine}
-            ><i class="fa-solid fa-arrows-left-right-to-line" aria-hidden="true"></i></button
-          >
+          />
         {/if}
         {#if level === 0}{@render marks()}{/if}
       {/if}
       {#if level > 0}
-        <button
-          type="button"
-          class={['btb__btn btb__icon', open === 'more' && 'is-open']}
-          aria-label="More"
+        <Button
+          variant="toolbar"
+          icon="ellipsis"
+          iconOnly
+          class={open === 'more' && 'is-open'}
+          label="More"
           title="More: bold, italic, link, property"
           onclick={(e) => toggle('more', e)}
-          ><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button
-        >
+        />
       {/if}
       {#if hasText}<span class="btb__div" aria-hidden="true"></span>{/if}
-      <button
-        type="button"
-        class={['btb__btn btb__icon btb__auto', auto && 'is-on']}
-        aria-label="Auto height"
+      <Button
+        variant="toolbar"
+        icon="up-down"
+        iconOnly
+        class={['btb__auto', auto && 'is-on']}
+        label="Auto height"
         aria-pressed={auto}
         title={auto
           ? 'Auto height: as tall as its content (click: fixed rows)'
           : 'Auto height: off (click: as tall as its content)'}
-        onclick={toggleAuto}><i class="fa-solid fa-up-down" aria-hidden="true"></i></button
-      >
+        onclick={toggleAuto}
+      />
       <InfoHelp label="About Size"
         ><b>Auto height</b> (this switch): as tall as its content; it grows with its text. Off, its
         height is a fixed number of rows (Layout tab: <b>Rows</b>, or <b>Aspect</b>: its width × a
@@ -557,14 +568,16 @@
         covers the ones under it unless they are linked to it.</InfoHelp
       >
       {#if canScaleFit}
-        <button
-          type="button"
-          class={['btb__btn btb__icon btb__scale', isScaled && 'is-on']}
-          aria-label="Shrink to fit"
+        <Button
+          variant="toolbar"
+          icon="compress"
+          iconOnly
+          class={['btb__scale', isScaled && 'is-on']}
+          label="Shrink to fit"
           aria-pressed={isScaled}
           title={`Shrink to fit. ${scaleHint(isScaled)} (Click: ${isScaled ? 'off' : 'on'})`}
-          onclick={toggleScale}><i class="fa-solid fa-compress" aria-hidden="true"></i></button
-        >
+          onclick={toggleScale}
+        />
       {/if}
       <span class="btb__size">{sizeText}</span>
       <InfoHelp label="About the grid"
@@ -616,7 +629,7 @@
               {@attach (el) => el.focus()}
               onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), cancelLink())}
             />
-            <button type="submit" class="btb__btn" disabled={!!linkError}>Link</button>
+            <Button variant="toolbar" type="submit" disabled={!!linkError}>Link</Button>
           </form>
           {#if linkError}<p class="btb__err" role="alert">{linkError}</p>
           {:else if linkDraft && !linkText.trim()}<p class="btb__err" role="status">
@@ -631,25 +644,25 @@
                 : 'No source, so no properties'}</span
           >
           {#each properties as f (f.key)}
-            <button type="button" class="btb__opt" onclick={() => insert({ property: f.key })}
+            <Button variant="option" onclick={() => insert({ property: f.key })}
               ><span class="btb__chip">{`{${f.key}}`}</span><span class="btb__hint"
                 >{f.label || f.type}</span
-              ></button
+              ></Button
             >
           {/each}
           {#each tplExtras as f (f.value)}
-            <button type="button" class="btb__opt" onclick={() => insert({ property: f.value })}
+            <Button variant="option" onclick={() => insert({ property: f.value })}
               ><span class="btb__chip">{f.label}</span><span class="btb__hint">{f.hint}</span
-              ></button
+              ></Button
             >
           {/each}
           <!-- Count of this List (a List only) and Count of a source: ../property-groups.js -->
           {#each countGroups({ lists: sources, listItems: type.list ? true : null }) as g (g.group)}
             <span class="btb__grp">{g.group}</span>
             {#each g.options as o (o.value)}
-              <button type="button" class="btb__opt" onclick={() => insert({ property: o.value })}
+              <Button variant="option" onclick={() => insert({ property: o.value })}
                 ><span class="btb__chip">{o.label}</span><span class="btb__hint">{o.hint}</span
-                ></button
+                ></Button
               >
             {/each}
           {/each}
@@ -718,56 +731,16 @@
     box-shadow: none;
   }
 
-  .btb__btn {
-    display: flex;
+  // a bind:this wrapper around a toolbar Button (Dropdown anchors to an element)
+  .btb__anchor {
+    display: inline-flex;
     flex: none;
-    align-items: center;
-    gap: var(--space-2);
-    height: 32px;
-    padding: 0 var(--space-2);
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: var(--fs-base);
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      background: var(--c-control-hover);
-    }
-
-    &:disabled {
-      color: var(--c-text-faint);
-      cursor: default;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    &.is-on,
-    &.is-open {
-      background: var(--c-control-hover);
-    }
-
-    &.is-on {
-      color: var(--c-text-strong);
-      box-shadow: inset 0 0 0 1px var(--c-line);
-    }
   }
 
   // Full-width line on: a light fill, dark icon (the line it is on fills the widget)
-  .btb__btn.btb__fit.is-on {
+  :global(.btn.btn--toolbar.btb__fit.is-on) {
     background: var(--c-text);
     color: var(--c-on-light);
-  }
-
-  .btb__icon {
-    justify-content: center;
-    width: 32px;
-    padding: 0;
   }
 
   // the layout part: a 1×18 divider (4px gap + 2px each side: 6px), Auto, its size and place
@@ -782,7 +755,7 @@
     background: var(--gray-38);
   }
 
-  .btb__auto.is-on {
+  :global(.btn.btn--toolbar.btb__auto.is-on) {
     background: var(--gray-21);
     box-shadow: inset 0 0 0 1px var(--gray-38);
     color: var(--c-accent);
@@ -803,11 +776,11 @@
     justify-content: flex-start;
     gap: var(--space-2);
     width: 136px;
+  }
 
-    > span {
-      flex: 1;
-      text-align: left;
-    }
+  :global(.btb__style > span) {
+    flex: 1;
+    text-align: left;
   }
 
   .btb__style-icon {
@@ -858,43 +831,6 @@
     font-size: var(--fs-2xs);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-  }
-
-  .btb__opt {
-    @include row(var(--space-2));
-    width: 100%;
-    min-height: 32px;
-    padding: 0 var(--space-2);
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--c-text);
-    font: inherit;
-    font-size: var(--fs-base);
-    text-align: left;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      background: var(--c-control-hover);
-    }
-
-    // the current choice: a light teal tint (a step stronger hovered), a teal check
-    &.is-on {
-      background: color-mix(in srgb, var(--c-widget-accent) 12%, transparent);
-    }
-
-    &.is-on:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--c-widget-accent) 20%, transparent);
-    }
-
-    &:disabled {
-      color: var(--c-text-faint);
-      cursor: default;
-    }
-
-    > span:first-of-type {
-      flex: 1;
-    }
   }
 
   .btb__hint {

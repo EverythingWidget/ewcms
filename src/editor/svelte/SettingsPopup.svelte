@@ -25,6 +25,7 @@
 -->
 <script>
   import { tick } from 'svelte';
+  import Button from './Button.svelte';
   import PopupConnector from './PopupConnector.svelte';
   import { locate } from '../reveal.js';
   import { clampPos } from '../widget-popup.js';
@@ -126,16 +127,15 @@
   >
     <i class="fa-solid fa-{icon} spop__icon" title={iconTitle} aria-hidden="true"></i>
     <span class="spop__name">{title}</span>
-    <button
-      type="button"
-      class="spop__btn"
-      aria-label="Show it in the preview"
+    <Button
+      variant="ghost"
+      icon="location-crosshairs"
+      iconOnly
+      label="Show it in the preview"
       title="Show in preview"
-      onclick={() => locate(bridge, id)}><i class="fa-solid fa-location-crosshairs"></i></button
-    >
-    <button type="button" class="spop__btn" aria-label="Close" title="Close (Esc)" onclick={close}
-      ><i class="fa-solid fa-xmark"></i></button
-    >
+      onclick={() => locate(bridge, id)}
+    />
+    <Button variant="ghost" icon="xmark" iconOnly label="Close" title="Close (Esc)" onclick={close} />
   </header>
   <div class="spop__body">
     {@render children?.()}
@@ -225,32 +225,6 @@
     @include ellipsis;
     flex: 1;
     min-width: 0;
-  }
-
-  .spop__btn {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: none;
-    color: var(--text-quiet);
-    cursor: pointer;
-    transition:
-      color var(--dur-fast),
-      background var(--dur-fast);
-
-    &:hover {
-      background: var(--field-hover);
-      color: var(--text-strong);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 
   // vertical only: same as .ed-body: a vertical scrollbar must not open a horizontal one

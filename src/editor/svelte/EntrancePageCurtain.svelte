@@ -69,7 +69,7 @@
       {:else}
         The site's curtain; its timing is one setting for every page.
       {/if}
-      <button type="button" class="link" onclick={onsettings}>Page entrance settings</button>
+      <Button variant="link" onclick={onsettings}>Page entrance settings</Button>
     </Hint>
     <!-- unset: the page's title (the placeholder); "" (No label): none. One row for both. -->
     {#if stored === ''}

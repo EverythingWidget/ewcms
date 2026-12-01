@@ -140,23 +140,6 @@ kbd {
 
 // buttons: Button.svelte
 
-// a text link inside a sentence (hints)
-.link {
-  border: 0;
-  background: none;
-  padding: 0;
-  line-height: 16px;
-  cursor: pointer;
-  color: var(--c-text-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--c-text-faint);
-
-  &:hover {
-    color: var(--c-text);
-  }
-}
-
 .ed-body {
   flex: 1;
   overflow: hidden auto;

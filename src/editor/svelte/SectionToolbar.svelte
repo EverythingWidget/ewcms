@@ -171,15 +171,14 @@
     {/if}
     <Button size="small" icon="trash" iconOnly label="Delete {them}" onclick={removeGroup} />
   {:else if addOnly}
-    <button
-      type="button"
-      class="stb__add"
+    <Button
+      variant="text"
+      size="tiny"
+      icon="plus"
       aria-haspopup="dialog"
       aria-label="Add widget"
-      onclick={() => onadd(0)}
+      onclick={() => onadd(0)}>Add widget</Button
     >
-      <i class="fa-solid fa-plus" aria-hidden="true"></i>Add widget
-    </button>
   {:else if many.length > 1 && !group}
     <p class="stb__count">{many.length} sections</p>
     <span class="stb__gap"></span>
@@ -266,21 +265,18 @@
 >
   {#if s}
     <div class="more__list">
-      <button
-        type="button"
+      <Button
+        variant="option"
         role="menuitem"
-        class="more__opt"
+        icon={on ? 'eye-slash' : 'eye'}
         onclick={() => pick(() => toggleSection(live.store, file, at))}
-        ><i class="fa-solid fa-{on ? 'eye-slash' : 'eye'}" aria-hidden="true"></i><span
-          >{on ? 'Hide section' : 'Show section'}</span
-        ></button
+        >{on ? 'Hide section' : 'Show section'}</Button
       >
-      <button
-        type="button"
+      <Button
+        variant="option"
         role="menuitem"
-        class="more__opt"
-        onclick={() => pick(() => duplicateSection(live.store, file, at))}
-        ><i class="fa-solid fa-copy" aria-hidden="true"></i><span>Duplicate</span></button
+        icon="copy"
+        onclick={() => pick(() => duplicateSection(live.store, file, at))}>Duplicate</Button
       >
     </div>
   {/if}
@@ -332,37 +328,6 @@
     text-transform: uppercase;
   }
 
-  // a template's + Add widget (text only, no side padding: on the 12px edge)
-  .stb__add {
-    @include row(var(--space-2));
-    @include muted;
-    flex: none;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    font: inherit;
-    font-size: var(--fs-sm);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      color: var(--c-text-strong);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    &:disabled {
-      opacity: var(--o-disabled);
-      cursor: default;
-    }
-  }
-
   // the ⋯ trigger: wraps the button so Popover can anchor to an element
   .stb__more {
     display: inline-flex;
@@ -374,31 +339,4 @@
     @include stack(0);
   }
 
-  .more__opt {
-    @include row(var(--space-2));
-    width: 100%;
-    min-height: 32px;
-    padding: 0 var(--space-2);
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--c-text);
-    font: inherit;
-    font-size: var(--fs-base);
-    text-align: left;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-      background: var(--c-control-hover);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    > span {
-      flex: 1;
-    }
-  }
 </style>

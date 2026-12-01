@@ -15,6 +15,7 @@
 -->
 <script>
   import { tick } from 'svelte';
+  import Button from './Button.svelte';
   import SectionCard from './SectionCard.svelte';
   import Collapsible from './Collapsible.svelte';
   import MotionElements from './MotionElements.svelte';
@@ -122,9 +123,7 @@
   />
 {/each}
 
-<button type="button" class="add" onclick={add}>
-  <i class="fa-solid fa-plus" aria-hidden="true"></i>Add section
-</button>
+<Button variant="dashed" icon="plus" onclick={add}>Add section</Button>
 
 {#if mctx && outside.length}
   <Collapsible key="motion:elements" title="Outside the widgets" name="Fixed elements">
@@ -149,31 +148,5 @@
   // Fixed elements: how many, quiet in its bar
   .count {
     @include muted;
-  }
-
-  // Add section: a dashed card the section cards' width, + and its name centred
-  .add {
-    @include row(var(--space-2));
-    flex: none;
-    justify-content: center;
-    width: 100%;
-    height: 40px;
-    border: 1px dashed var(--c-line);
-    border-radius: var(--radius-lg);
-    background: none;
-    color: var(--c-text);
-    font: inherit;
-    font-size: var(--fs-base);
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-      border-color: var(--c-accent);
-      color: var(--c-text-strong);
-      outline: none;
-    }
   }
 </style>

@@ -109,7 +109,7 @@ test('every widget gets the toolbar: divider (text only), Auto, its size', () =>
   const s = src('svelte/WidgetToolbar.svelte');
   assert.match(s, /const shown = \$derived\(!!\(where && widget && pos\)\)/);
   assert.match(s, /\{#if hasText\}<span class="btb__div"/);
-  assert.match(s, /fa-solid fa-up-down/);
+  assert.match(s, /icon="up-down"/);
   assert.match(s, /class="btb__size"/);
   assert.match(s, /width: 16ch;/);
 });

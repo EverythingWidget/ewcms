@@ -227,6 +227,16 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One shared Button for editor actions.** WidgetToolbar, the About update buttons, SettingsPopup
+  Locate / Close, ViewTop Back, SectionsList “Add section”, an empty section’s “Add widget”,
+  SectionToolbar’s template “Add widget” and its ⋯ menu items, and the inline text links
+  (Page entrance settings, Customize timing) all use `Button.svelte`. New looks on Button:
+  `variant` toolbar, option, ghost, text, dashed, subtle, link, and `size="tiny"` (with
+  `text`). A raw `<button>` is only for the inside of another control; `test/button-unify.test.mjs`
+  holds the allowlist. Dead one-off button styles (and the global `.link` rule) are gone.
+  The controls look as they did, except About’s Later / Update (and Done / Copy log / Retry),
+  which take the stock small Button (radius, inset ring, letter-spacing, default colour).
+
 - **Three editor durations: `--dur-fast` 0.2s, `--dur-base` 0.3s, `--dur-slow` 0.5s.** Hovers,
   focus, chevron/caret rotations, timeline bars and the Position arrow use `--dur-fast`; card
   and widget-card open/close (`grow`, Collapsible), fades and the selected slide use

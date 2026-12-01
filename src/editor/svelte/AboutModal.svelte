@@ -7,6 +7,7 @@
    * it), done or the error. Else Up to date, no buttons. Under it what ewcms is, its site and
    * the engine this site pins (package.json). openAbout() (modals.svelte.js).
    */
+  import Button from './Button.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import { closeModal, modal } from './modals.svelte.js';
   import { finishUpdate, later, startUpdate, upd, updating } from './update.svelte.js';
@@ -86,19 +87,19 @@
 
       {#if offer}
         <div class="upd__btns">
-          <button type="button" onclick={later}>Later</button>
-          <button type="button" class="is-primary" onclick={startUpdate}>Update</button>
+          <Button size="small" onclick={later}>Later</Button>
+          <Button size="small" variant="primary" onclick={startUpdate}>Update</Button>
         </div>
       {:else if phase === 'done'}
         <div class="upd__btns">
-          <button type="button" class="is-primary" onclick={finishUpdate}>Done</button>
+          <Button size="small" variant="primary" onclick={finishUpdate}>Done</Button>
         </div>
       {:else if phase === 'error'}
         <div class="upd__btns">
-          <button type="button" onclick={() => navigator.clipboard?.writeText(job.log)}
-            >Copy log</button
+          <Button size="small" onclick={() => navigator.clipboard?.writeText(job.log)}
+            >Copy log</Button
           >
-          <button type="button" class="is-primary" onclick={startUpdate}>Retry</button>
+          <Button size="small" variant="primary" onclick={startUpdate}>Retry</Button>
         </div>
       {/if}
     </section>
@@ -233,35 +234,8 @@
     gap: var(--space-1);
     margin-top: var(--space-3);
 
-    button {
+    :global(.btn) {
       flex: 1;
-      height: 32px;
-      border: 0;
-      border-radius: var(--radius-sm);
-      background: var(--field-bg);
-      color: var(--text-quiet);
-      font: inherit;
-      font-size: var(--fs-sm);
-      text-transform: uppercase;
-      cursor: pointer;
-
-      &:hover {
-        background: var(--field-hover);
-        color: var(--c-text-strong);
-      }
-
-      &.is-primary {
-        background: var(--c-text);
-        color: var(--black);
-
-        &:hover {
-          background: var(--c-text-strong);
-        }
-      }
-
-      &:focus-visible {
-        @include focus-ring;
-      }
     }
   }
 

@@ -25,6 +25,7 @@
                (MotionElements.svelte)
 -->
 <script>
+  import Button from './Button.svelte';
   import { ui, selectWidgets, reveal, setAnchor, hotWidget } from './ui.svelte.js';
   import { range, selectedIds, toggle } from '../multi-select.js';
   import Collapsible from './Collapsible.svelte';
@@ -134,13 +135,14 @@
 ></Collapsible>
 
 {#snippet empty()}
-  <button
-    type="button"
+  <Button
+    variant="subtle"
+    icon="plus"
     class="empty-add"
     onclick={(e) => {
       e.stopPropagation();
       onadd();
-    }}><i class="fa-solid fa-plus" aria-hidden="true"></i>Add widget</button
+    }}>Add widget</Button
   >
 {/snippet}
 
@@ -202,26 +204,9 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // an empty section: how to fill it, the widget types (a small filled button)
-  .empty-add {
-    @include row(var(--space-2));
-    justify-content: center;
-    width: 100%;
-    height: 32px;
+  // an empty section's Add widget: the look is Button variant=subtle; only its place stays here
+  :global(.empty-add) {
     margin-bottom: var(--space-3);
-    border: 0;
-    border-radius: var(--radius-md);
-    background: var(--c-fill-hover);
-    color: var(--c-text);
-    font: inherit;
-    font-size: var(--fs-sm);
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-      background: var(--c-fill-active);
-      color: var(--c-text-strong);
-    }
   }
 
   // ---- the card (Collapsible.svelte, data-card): 12px inside on the sides (its bar and foot), the

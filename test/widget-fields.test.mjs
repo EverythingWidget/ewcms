@@ -74,7 +74,8 @@ test('half fields shrink inside the pop-up: .fields items and inputs have min-wi
 test('Button square: 32×32, keeps the default fill and ring; iconOnly stays bare', () => {
   const b = read('Button.svelte');
   assert.match(b, /square = false/);
-  assert.match(b, /iconOnly && !square && 'btn--icon'/);
+  assert.match(b, /bareIcon && 'btn--icon'/);
+  assert.match(b, /iconOnly && !square && !\[/);
   assert.match(b, /square && 'btn--square'/);
   assert.match(b, /iconOnly \|\| square \? label/);
   assert.match(b, /\.btn--square \{[^}]*width: 32px;[^}]*height: var\(--size-control\);/);

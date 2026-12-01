@@ -219,9 +219,9 @@
       refuse it.
     </Hint>
   {:else if known && defs.length}
-    <button
-      type="button"
-      class="link timing-link"
+    <Button
+      variant="link"
+      class="timing-link"
       aria-expanded={timingOpen}
       onclick={() => (ui.sections['motion:timing'] = !timingOpen)}
     >
@@ -230,7 +230,7 @@
         class="fa-solid fa-chevron-{timingOpen ? 'down' : 'right'} timing-link__caret"
         aria-hidden="true"
       ></i>
-    </button>
+    </Button>
     {#if shown.length}
       <div class="timing">
         {#each shown as def (def.label)}
@@ -349,7 +349,7 @@
     }
   }
 
-  .timing-link {
+  :global(.timing-link) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);

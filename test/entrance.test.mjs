@@ -54,7 +54,7 @@ test('Page entrance: one Animations section (curtain, page fade); the page card 
   }
   const pc = esrc('svelte/EntrancePageCurtain.svelte');
   assert.match(pc, /global: 'Site default', off: 'Off'/);
-  assert.match(pc, /onclick=\{onsettings\}>Page entrance settings<\/button>/);
+  assert.match(pc, /onclick=\{onsettings\}>Page entrance settings<\/Button>/);
   assert.match(
     esrc('svelte/EntranceCard.svelte'),
     /title="Page entrance"\s*name=\{curtain === 'off' \? 'Off \(page fade\)' : 'Site default'\}/,

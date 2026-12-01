@@ -178,7 +178,7 @@ test('a button in the header is not a drag handle', async () => {
   const head = p.head();
   head.setPointerCapture = () => {};
   const before = p.root().style.left;
-  const btn = p.root().querySelector('.spop__btn');
+  const btn = p.root().querySelector('[aria-label="Show it in the preview"]');
   pointer(btn, 'pointerdown', 10, 10);
   p.flush();
   pointer(head, 'pointermove', 400, 400);
@@ -189,7 +189,7 @@ test('a button in the header is not a drag handle', async () => {
 
 test('close: × and Esc call onclose and give the focus back to the card; an open menu inside takes Esc first', async () => {
   const p = await open('widget');
-  p.root().querySelector('.spop__btn[aria-label="Close"]').click();
+  p.root().querySelector('[aria-label="Close"]').click();
   assert.deepEqual([p.calls.close, p.calls.focus], [1, 1]);
   const esc = () => {
     const e = new window.Event('keydown', { bubbles: true, cancelable: true });
@@ -209,7 +209,7 @@ test('close: × and Esc call onclose and give the focus back to the card; an ope
 
 test('Locate asks the bridge for the section or widget by its id', async () => {
   const p = await open('section');
-  p.root().querySelector('.spop__btn[aria-label="Show it in the preview"]').click();
+  p.root().querySelector('[aria-label="Show it in the preview"]').click();
   assert.equal(p.calls.located.length, 1);
   assert.match(p.calls.located[0], /\[data-sec="x-1"\]/);
   assert.match(p.calls.located[0], /\[data-widget="x-1"\]/);

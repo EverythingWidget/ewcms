@@ -12,9 +12,7 @@
 </script>
 
 <div class="top">
-  <button type="button" class="top__back" title="Back to the sections" onclick={onback}>
-    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Back
-  </button>
+  <Button variant="text" icon="arrow-left" title="Back to the sections" onclick={onback}>Back</Button>
   <Button
     size="small"
     icon="location-crosshairs"
@@ -35,29 +33,5 @@
     flex: none;
     justify-content: space-between;
     height: var(--size-control);
-  }
-
-  .top__back {
-    @include row(var(--space-2));
-    height: var(--size-control);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: none;
-    color: var(--c-text);
-    font: inherit;
-    font-size: var(--fs-base);
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--c-text-strong);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 </style>

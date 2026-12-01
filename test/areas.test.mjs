@@ -257,7 +257,7 @@ test('the About window: the update (offer, installing, restarting, done, error) 
   // Later / Update only on an offer; Up to date has no buttons
   assert.match(
     m,
-    /\{#if offer\}\s*<div class="upd__btns">\s*<button type="button" onclick=\{later\}>Later<\/button>\s*<button type="button" class="is-primary" onclick=\{startUpdate\}>Update<\/button>/,
+    /\{#if offer\}\s*<div class="upd__btns">\s*<Button size="small" onclick=\{later\}>Later<\/Button>\s*<Button size="small" variant="primary" onclick=\{startUpdate\}>Update<\/Button>/,
   );
   assert.equal(m.match(/class="upd__btns"/g).length, 3); // offer, done, error
 });
