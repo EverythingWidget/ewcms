@@ -8,7 +8,8 @@
  *          dist/<route>/index.html, plus 404.html, sitemap.xml, robots.txt and _redirects
  *          (content/redirects.json, src/render/redirects.js).
  *
- * index.html is the shell; it contains two markers: <!--ssr-head--> and <!--ssr-body-->.
+ * index.html is the shell; it contains markers: <!--ssr-head-->, <!--ssr-body-->,
+ * <!--custom-body-start--> and <!--custom-body-end--> (custom code is inserted raw).
  *
  * Visual editor (src/editor/index.html → src/editor) is DEV ONLY:
  *  dev   → any page with ?edit (/?edit, /about/?edit&tab=site-settings: src/editor/lib/editor-url.js)
@@ -103,10 +104,12 @@ export const editorShell = (shell, site = {}) =>
     `<title>${site.name ? `Editor · ${attr(site.name)}` : 'Editor'}</title>`,
   );
 
-const fill = (shell, { head, body, lang, themeColor, scheme }, themeMeta) =>
+const fill = (shell, { head, body, lang, themeColor, scheme, customCode }, themeMeta) =>
   setThemeMeta(setLang(shell, lang), themeMeta, themeColor, scheme)
     .replace('<!--ssr-head-->', head)
-    .replace('<!--ssr-body-->', body);
+    .replace('<!--ssr-body-->', body)
+    .replace('<!--custom-body-start-->', customCode?.bodyStart ?? '')
+    .replace('<!--custom-body-end-->', customCode?.bodyEnd ?? '');
 
 /** The editor's settings, for its browser code: `import editorConfig from 'virtual:editor-config'`. */
 export const EDITOR_CONFIG = 'virtual:editor-config';

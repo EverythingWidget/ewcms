@@ -6,6 +6,7 @@ import { colorThemeCss, pagePaletteAttr, pagePaletteVarList } from '../colors.js
 import { headerRowsCss } from '../header-rows.js';
 import { footer } from './footer.js';
 import { t } from '../strings.js';
+import { slotValue, hasPageCustomCode } from '../custom-code.js';
 
 /** <head> contents injected into index.html at <!--ssr-head--> (meta: src/render/seo.js); page: its page file */
 export function head(ctx, route, accent, page) {
@@ -106,7 +107,7 @@ export function head(ctx, route, accent, page) {
     </style>`
         : ''
     }
-    ${ld}`;
+    ${ld}` + slotValue(ctx.site, page, 'head', { editable });
 }
 
 /**
@@ -142,7 +143,9 @@ export function body(ctx, route, accent, view, file, pageDoc) {
       data-router-view
       data-page="${esc(route.page)}"
       data-accent="${esc(accent)}"
-      data-curtain="${esc(curtain)}"${palette ? ` data-palette="${esc(palette)}"` : ''}
+      data-curtain="${esc(curtain)}"${palette ? ` data-palette="${esc(palette)}"` : ''}${
+        !editable && hasPageCustomCode(pageDoc) ? ' data-custom-code' : ''
+      }
       ${curtainEdit}
     >
       ${view}

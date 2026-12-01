@@ -20,6 +20,8 @@
   import { TARGETS } from '../../widgets/form/index.js';
   import { SITE } from '../../render/files.js';
   import Hint from './Hint.svelte';
+  import CustomCodeSlots from './CustomCodeSlots.svelte';
+  import { SITE_SLOTS } from '../../render/custom-code.js';
 
   // live: reactive store (live.svelte.js); actions: setPanel (main.js)
   let { live, actions } = $props();
@@ -154,6 +156,20 @@
       onvalue={(value) => set('mediaUrl', value.trim())}
     />
   </Collapsible>
+
+  <Collapsible
+    key="site-settings:custom-code"
+    title="Custom code"
+    unsaved={SITE_SLOTS.some((s) => live.changed(SITE, `/customCode/${s}`))}
+  >
+    <CustomCodeSlots
+      {live}
+      file={SITE}
+      slots={SITE_SLOTS}
+      hint="Runs on the published site, not in the editor preview. Once per visit, not when the visitor opens another page."
+    />
+  </Collapsible>
+
 </section>
 
 <style lang="scss">

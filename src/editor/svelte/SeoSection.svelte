@@ -17,6 +17,8 @@
   import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../render/seo.js';
   import { SITE, contentFromFiles, isTemplate, pageIdOf } from '../../render/files.js';
   import Hint from './Hint.svelte';
+  import CustomCodeSlots from './CustomCodeSlots.svelte';
+  import { PAGE_SLOTS } from '../../render/custom-code.js';
 
   // live: reactive store (live.svelte.js); file: the page file of the preview
   // actions: pagesOp (main.js: the Address renames the page on disk)
@@ -147,6 +149,19 @@
       <span class="seo__desc">{seo.description}</span>
     </div>
   {/if}
+
+  <h4
+    class="pane__head"
+    class:is-unsaved={PAGE_SLOTS.some((s) => live.changed(file, `/customCode/${s}`))}
+  >
+    Custom code
+  </h4>
+  <CustomCodeSlots
+    {live}
+    {file}
+    slots={PAGE_SLOTS}
+    hint="Only this page. Runs on the published site, not in the editor preview. Opening or leaving this page does a full load, so the code starts clean."
+  />
 </div>
 
 <style lang="scss">

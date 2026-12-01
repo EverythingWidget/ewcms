@@ -10,12 +10,12 @@ import { POP_W } from '../src/editor/widget-popup.js';
 const dir = new URL('../src/editor/svelte/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, dir), 'utf8');
 const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'));
-const CALLERS = ['WidgetPopup.svelte', 'SectionPopup.svelte'];
+const CALLERS = ['WidgetPopup.svelte', 'SectionPopup.svelte', 'CustomCodeSlots.svelte'];
 const shell = read('SettingsPopup.svelte');
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '');
 const style = (s) => s.slice(s.indexOf('<style')).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
 
-test('both pop-ups are SettingsPopup, one tone each', () => {
+test('all settings pop-ups are SettingsPopup, one tone each', () => {
   assert.match(code(read('WidgetPopup.svelte')), /<SettingsPopup\s+tone="widget"/);
   assert.match(code(read('SectionPopup.svelte')), /<SettingsPopup\s+tone="section"/);
   assert.equal(

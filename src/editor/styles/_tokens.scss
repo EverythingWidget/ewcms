@@ -105,6 +105,8 @@
   // accent 20% over the same. Solid pre-mixes: no real opacity on the row.
   --c-lirow-hover: #2c2c2c;
   --c-lirow-sel: #24434d;
+  // Custom code slot rows (ListItemRow) on a card: a modest lift over --c-card
+  --c-code-row: var(--gray-2a);
   --c-surface-2: var(--gray-14); // a nested panel
   --c-surface-3: var(--gray-1c);
   --c-card: var(--gray-21); // toasts, menus

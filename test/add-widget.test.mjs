@@ -90,8 +90,8 @@ test('a new List starts on None (its empty state); a default source only when th
 
 test('the widget pop-up stays closed after the user closes it (F14, F30)', () => {
   const ui = readFileSync(new URL('../src/editor/svelte/ui.svelte.js', import.meta.url), 'utf8');
-  assert.match(ui, /export function autoPopup\(\) \{\s*if \(!ui\.popupShut\) ui\.popup = true;/);
-  assert.match(ui, /export function openPopup\(\) \{\s*ui\.popup = true;\s*ui\.popupShut = false;/);
+  assert.match(ui, /export function autoPopup\(\) \{[\s\S]*?if \(!ui\.popupShut\)[\s\S]*?ui\.popup = true;/);
+  assert.match(ui, /export function openPopup\(\) \{[\s\S]*?ui\.popup = true;\s*ui\.popupShut = false;/);
   assert.match(
     ui,
     /export function dismissWidgetPopup\(\) \{\s*closeWidgetPopup\(\);\s*ui\.popupShut = true;/,

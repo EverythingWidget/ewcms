@@ -21,6 +21,7 @@ const CALLERS = [
   'MediaModal.svelte',
   'ItemModal.svelte',
   'PreviewModal.svelte',
+  'CustomCodeSlots.svelte',
 ];
 
 test('ExplorerRow and AreaCard are gone; the one row is ListItemRow', () => {
@@ -78,7 +79,7 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
   assert.doesNotMatch(code(read('PagesList.svelte')).split('Site parts')[0], /<ListItemRow/);
 });
 
-test('the nine call sites use ListItemRow; Sources items have its grip', () => {
+test('the ListItemRow call sites use it; Sources items have its grip', () => {
   for (const f of CALLERS) assert.match(code(read(f)), /<ListItemRow\b/, f);
   const users = files.filter((f) => f !== 'ListItemRow.svelte' && /<ListItemRow[\s>]/.test(code(read(f))));
   assert.deepEqual(users.sort(), CALLERS.slice().sort());

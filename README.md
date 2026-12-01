@@ -362,11 +362,11 @@ site settings can live side by side):
 | `content/header.json`                | the **menus**: the header (nav pill, dropdowns, phone menu; see "Menu")                                                                                                                                                                                                                                           |
 | `content/footer.json`                | the **footer**: `{ version, kind: "part", sections }`, sections and widgets exactly like a page's, under every page (see "Footer")                                                                                                                                                                                |
 | `content/en/strings.json`            | UI text of the templates: the menu button and clock labels (`header.menu`, `header.close`, `header.clock`)                                                                                                                                                                                                        |
-| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogPhoto`, `url`, `robots`, `lang`; see "SEO"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
+| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogPhoto`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ head, bodyStart, bodyEnd }`, see "Custom code"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
 | `content/theme.json`                 | the **theme's values** (Theme area): `color` (`brand`: `--brand`, `themeColor`: the theme-color meta; `#rrggbb`, `scheme`: the color-scheme meta; `dark`, `light`, …), `typography` (the text styles' sizes, see "Type scale"), `layout` (contained width, space between sections). Optional: left out, the theme's `tokens.scss` defaults |
 | `content/animations.json`            | **every animation** (see below)                                                                                                                                                                                                                                                                                   |
 | `content/en/pages/index.json`        | home: its `sections` of widgets (the hero first: the big name, its text and the **scattered hero photos**, position `x/y/w` in %, `phone` over them (`{ x?, y?, w? }`, `null`: hidden on phones), `depth`, `layer` back/front), curtain text                                                                      |
-| `content/en/pages/<page>/index.json` | the other pages: their `sections` of widgets (see "Layout"), curtain text, `meta`: its title, description, share photo, `noindex`, canonical (see "SEO")                                                                                                                                                          |
+| `content/en/pages/<page>/index.json` | the other pages: their `sections` of widgets (see "Layout"), curtain text, `meta`: its title, description, share photo, `noindex`, canonical (see "SEO"), optional `customCode` (`{ head, bodyEnd }`, see "Custom code")                                                                                                                                                          |
 | `content/en/sources/people.json`     | models: `id`, `slug`, `title`, role, `body`, location, `accent`, `cover` (the path of one of its photos), `photos[]` (photo paths)                                                                                                                                                                                |
 | `content/en/sources/places.json`     | places, same shape                                                                                                                                                                                                                                                                                                |
 | `content/en/sources/projects.json`   | projects: title, type, year, body, url, photo; `linkOut: true` makes the menus link straight to its `url`                                                                                                                                                                                                         |
@@ -1554,6 +1554,26 @@ descriptions over ~160. `checkContent` validates `meta` and the defaults.
 
 Pages are never placeholders: About is a normal page, indexed unless its `meta.noindex` is set.
 Only source items can be placeholders.
+
+### Custom code
+
+Site-wide and per-page HTML/JS (tracking, a booking widget), pasted as written and inserted
+raw into the prerendered page. Edited in the editor: Site settings > Custom code, and a
+page's SEO tab (the page's own, after the share card). It does not run in the `?edit`
+preview.
+
+**Site** (`content/site.json` `customCode`, all keys optional; omit empty strings, and omit
+the object when nothing is set): `head` (end of `<head>`, after SEO and theme, before the
+client module), `bodyStart` (start of `<body>`, for GTM's noscript iframe), `bodyEnd` (end
+of `<body>`). Site code runs once per full load and is not re-run when the visitor opens
+another page (it lives outside `<main>`, which is all the client router swaps).
+
+**A page** (`customCode` in its `index.json`, a sibling of `meta`, not inside it): `head`
+and `bodyEnd` only. In each slot the site's code comes first, then the page's. Because a
+swap would neither run the incoming page's code nor remove the previous page's, the router
+does a full page load when the current page or the destination has any per-page custom
+code (`data-custom-code` on `<main>`).
+
 
 ### Photos
 

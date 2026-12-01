@@ -113,6 +113,8 @@ export const ui = $state({
   widget: null,
   /** The selected widget's pop-up shown (a double click opens it; a single click only selects). */
   popup: false,
+  /** The open Custom code slot ({ file, slot }), or null. One settings pop-up at a time. */
+  customCode: null,
   /**
    * The pop-up closed by its × (or Esc): it stays closed when a widget is selected or added (a
    * text clicked, a new widget) until a double click or the gear opens it again (F14).
@@ -262,6 +264,7 @@ export function pickElement(el, kind = 'text', { quiet = false } = {}) {
 
 /** The selected widget's pop-up shown (a double click, the toolbar's gear). */
 export function openPopup() {
+  closeCustomCode();
   ui.popup = true;
   ui.popupShut = false;
 }
@@ -269,7 +272,10 @@ export function openPopup() {
 /** The pop-up opened for a selection the user didn't ask it for (a text clicked, a widget
  *  added): not after they closed it (ui.popupShut). */
 export function autoPopup() {
-  if (!ui.popupShut) ui.popup = true;
+  if (!ui.popupShut) {
+    closeCustomCode();
+    ui.popup = true;
+  }
 }
 
 /** The widget pop-up hidden; the widget stays selected. */
@@ -294,12 +300,14 @@ export function dismissWidgetPopup() {
  * (the page head's warning: the main widget).
  */
 export function showWidget(id, popup = !!id) {
+  if (popup) closeCustomCode();
   ui.widget = id;
   ui.popup = popup;
 }
 
 /** Section `id`'s settings pop-up opened: the section selected alone (a card's double click). */
 export function openSectionPopup(id) {
+  closeCustomCode();
   selectSection(id);
   ui.section = id;
 }
@@ -307,6 +315,18 @@ export function openSectionPopup(id) {
 /** The section settings pop-up closed; the section stays selected. */
 export function closeSectionPopup() {
   ui.section = null;
+}
+
+/** Custom code slot `slot` of `file` opened in a settings pop-up (closes the widget/section one). */
+export function openCustomCode(file, slot) {
+  closeSectionPopup();
+  closePopup();
+  ui.customCode = { file, slot };
+}
+
+/** The Custom code pop-up closed. */
+export function closeCustomCode() {
+  ui.customCode = null;
 }
 
 /**

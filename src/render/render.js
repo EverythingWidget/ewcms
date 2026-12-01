@@ -1,5 +1,5 @@
 /**
- * Render a route to { head, body } HTML strings.
+ * Render a route to { head, body, customCode } HTML strings.
  * Used by the Vite plugin (dev middleware + build-time prerender).
  * Every page is its file's list of sections of widgets (layout/index.js); a [param] page's are
  * in its template file, rendered for the route's item.
@@ -7,6 +7,7 @@
 import { accentOf, setEditable, warnOnce } from './helpers.js';
 import { schemeOf, themeColorOf } from './theme.js';
 import { head, body } from './shell/layout.js';
+import { slotValue } from './custom-code.js';
 import { renderSections, renderSection, sectionAnchor } from './layout/index.js';
 import { docKindOf, docOf, pageFile } from './files.js';
 import { bindingProblems } from './layout/bindings.js';
@@ -69,6 +70,10 @@ export function renderRoute(route, content, { editable = false, unbuilt = false 
     lang: site.lang || 'en',
     themeColor: themeColorOf(shown.theme),
     scheme: schemeOf(shown.theme),
+    customCode: {
+      bodyStart: slotValue(site, page, 'bodyStart', { editable }),
+      bodyEnd: slotValue(site, page, 'bodyEnd', { editable }),
+    },
   };
 }
 

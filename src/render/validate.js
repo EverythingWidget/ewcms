@@ -143,8 +143,10 @@ function checkSite(d) {
       timezone: 'string',
       social: 'array',
       forms: 'object',
+      customCode: 'object',
     }),
     ...checkForms(d.forms),
+    ...checkCustomCode(d.customCode, ['head', 'bodyStart', 'bodyEnd']),
     ...(d.robots === undefined || ['index', 'noindex'].includes(d.robots)
       ? []
       : ['"robots" must be "index" or "noindex"']),
@@ -161,6 +163,21 @@ function checkForms(f) {
     out.push('"endpoint" must be an https:// URL');
   return out.map((p) => `forms: ${p}`);
 }
+
+/** customCode: an object of known string keys; empty strings must be omitted. */
+function checkCustomCode(cc, keys) {
+  if (cc === undefined) return [];
+  if (!isObject(cc)) return ['"customCode" must be an object'];
+  const out = [];
+  const list = keys.join(', ');
+  for (const k of Object.keys(cc)) {
+    if (!keys.includes(k)) out.push(`customCode.${k} is not a custom-code slot (${list})`);
+    else if (typeof cc[k] !== 'string') out.push(`customCode.${k} must be a string`);
+    else if (cc[k] === '') out.push(`customCode.${k} must be left out when empty`);
+  }
+  return out;
+}
+
 
 /**
  * header.json: { header: [items], logo?, cta?, colorTheme?, rows?, rowsPhone? }, item { label, page | item | href, all?, items?,
@@ -269,7 +286,12 @@ function checkDoc(file, d) {
         out.push(`"${k}" must be left out: a part has only "sections"`);
     return [...out, ...checkSections(d.sections)];
   }
-  out.push(...optional(d, { meta: 'object' }), ...checkMeta(d.meta), ...checkBackdrop(d.backdrop));
+  out.push(
+    ...optional(d, { meta: 'object', customCode: 'object' }),
+    ...checkMeta(d.meta),
+    ...checkCustomCode(d.customCode, ['head', 'bodyEnd']),
+    ...checkBackdrop(d.backdrop),
+  );
   // its own palette (the page's Style tab: colors.js pagePaletteOf); left out, the site's
   out.push(...checkPagePalette(d.palette));
   // its stable id: what links point at (its folder, the URL, can change)

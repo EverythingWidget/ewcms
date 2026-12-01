@@ -21,6 +21,7 @@
     onclose   () => close it
     card      () => the card's element (placement level with it; the focus returns to it)
     focus     optional () => the element to take the focus back (default: the card)
+    showLocate  false: no Locate (Custom code is not a preview element); default true
     children  the content
 -->
 <script>
@@ -42,6 +43,7 @@
     onclose,
     card,
     focus = undefined,
+    showLocate = true,
     children,
   } = $props();
 
@@ -127,14 +129,16 @@
   >
     <i class="fa-solid fa-{icon} spop__icon" title={iconTitle} aria-hidden="true"></i>
     <span class="spop__name">{title}</span>
-    <Button
-      variant="ghost"
-      icon="location-crosshairs"
-      iconOnly
-      label="Show it in the preview"
-      title="Show in preview"
-      onclick={() => locate(bridge, id)}
-    />
+    {#if showLocate}
+      <Button
+        variant="ghost"
+        icon="location-crosshairs"
+        iconOnly
+        label="Show it in the preview"
+        title="Show in preview"
+        onclick={() => locate(bridge, id)}
+      />
+    {/if}
     <Button variant="ghost" icon="xmark" iconOnly label="Close" title="Close (Esc)" onclick={close} />
   </header>
   <div class="spop__body">

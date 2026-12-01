@@ -102,6 +102,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **Custom code.** Site-wide and per-page HTML/JS snippets (`customCode` on `site.json`:
+  `{ head, bodyStart, bodyEnd }`; on a page's `index.json`: `{ head, bodyEnd }`, a
+  sibling of `meta`). Inserted raw, site then page, omitted in the `?edit` preview. Site
+  code lives outside `<main>` and runs once per full load. Per-page code marks `<main
+  data-custom-code>` and the router does a full load when the current or destination
+  page has any. Empty keys are omitted; `ewcms check` validates the known string keys.
+
 - **Fixed: the page no longer shakes when the window is resized to some widths.** Two loops, both
   with a classic scrollbar (not the overlay one of a trackpad). (1) The body had
   `overflow-x: hidden`, which made it a scroller of its own: where something poked out below its
@@ -226,6 +233,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
+
+- **Custom code in Site settings and the page SEO tab.** Each slot is a `ListItemRow`
+  (always a meta line: `Empty` or `GA4 · 8 lines`); a click opens a `SettingsPopup`
+  (section tone, no Locate) with a `prism-code-editor` (HTML and embedded script),
+  connected by the existing `PopupConnector` line. The open row uses `--c-lirow-sel`;
+  the rest fill is `--c-code-row` (`--gray-2a`). The unsaved dot sits after the slot
+  name in reserved room (and on ListItemRow icon rows with no grip generally).
 
 - **Card and Collapsible are separate jobs.** `Card.svelte` is a titled box that never closes (title bar, optional `bar` snippet, body, optional `foot`; selected, off, unsaved, click to select, double-click to enter). `Collapsible.svelte` is a Card that opens and closes (caret, `ui.sections` key, GSAP grow). `SectionCard.svelte` is built on Card, not on Collapsible's old always-open `onenter` mode, which is gone.
 

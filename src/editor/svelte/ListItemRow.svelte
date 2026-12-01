@@ -152,7 +152,7 @@
       <span class="lirow__lead">{lead}</span>
     {/if}
     <span class="lirow__text">
-      <span class="lirow__name">{name}</span>
+      <span class="lirow__name">{#if !grip}<span class="lirow__label">{name}</span><span class="lirow__mark" aria-hidden="true"></span>{:else}{name}{/if}</span>
       {#if meta}<span class="lirow__meta">{meta}</span>{/if}
     </span>
   </button>
@@ -387,8 +387,10 @@
     flex: none;
   }
 
-  // Unsaved: yellow 6px dot in the row's left padding (a real element, so drop
-  // markers can keep ::before / ::after).
+  // Unsaved: yellow 6px dot. With a grip: in the left padding (a real element, so
+  // drop markers can keep ::before / ::after). Without a grip: after the name, in
+  // room that is always reserved (Field / card-title pattern), so the icon is clear
+  // and the title does not jump.
   .lirow__dot {
     @include unsaved-dot;
     position: absolute;
@@ -396,6 +398,32 @@
     left: calc((var(--space-3) - var(--size-unsaved)) / 2);
     pointer-events: none;
     z-index: 2;
+  }
+
+  .lirow:not(:has(.lirow__grip)) > .lirow__dot {
+    display: none;
+  }
+
+  .lirow:not(:has(.lirow__grip)) .lirow__name {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--size-unsaved);
+    column-gap: var(--space-2);
+    align-items: center;
+  }
+
+  .lirow__label {
+    @include ellipsis;
+    min-width: 0;
+  }
+
+  .lirow__mark {
+    @include unsaved-dot;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .lirow.is-unsaved .lirow__mark {
+    visibility: visible;
   }
 
   // With a grip, keep the dot at the start of the main click (as today's Sources item).

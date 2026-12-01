@@ -6,7 +6,7 @@
   row change (rAF-throttled, ResizeObserver); it hides when the source is
   scrolled out of the panel, or the pop-up closes.
     kind  'widget' | 'section'
-    id    the widget's or the section's id
+    id    the widget's or the section's id, or a Custom code slot id (`custom-code:…`)
 -->
 <script>
   import { tick } from 'svelte';
@@ -28,6 +28,9 @@
 
   function sourceEl() {
     if (!id) return null;
+    // a Custom code ListItemRow (data-custom-code-slot on the <li> or the row)
+    const custom = document.querySelector(`[data-custom-code-slot="${CSS.escape(id)}"]`);
+    if (custom) return custom.matches('.lirow') ? custom : custom.querySelector('.lirow') || custom;
     if (kind === 'section') {
       return document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
     }
@@ -37,6 +40,8 @@
   // the line attaches to the card's head, never the whole card: a section's title bar, a widget
   // row's 48px head (its body, when expanded, is under it)
   function headEl(el) {
+    // a custom-code row has no separate head: the 48px row is the attach point
+    if (el?.matches?.('.lirow')) return el;
     return el?.querySelector(kind === 'section' ? '.card__bar' : '.brow__head') || el;
   }
 
