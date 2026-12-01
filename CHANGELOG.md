@@ -244,7 +244,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
-- **Custom code in Site settings and the page SEO tab.** Each slot is a `ListItemRow`
+- **The page's SEO tab is Settings.** The tab id is `page-settings` (never `settings`: that is the Site settings area). A saved `pageTab` or `pagetab:*` value `seo` opens Settings. Inside: two Collapsible cards, SEO (the fields, search result and share card) and Custom code (the page's slots), keys `page-settings:<file>:seo` and `page-settings:<file>:custom-code`.
+
+- **Custom code in Site settings and the page Settings tab.** Each slot is a `ListItemRow`
   (always a meta line: `Empty` or `GA4 · 8 lines`); a click opens a `SettingsPopup`
   (section tone, no Locate) with a `prism-code-editor` (HTML and embedded script),
   connected by the existing `PopupConnector` line. The open row uses `--c-lirow-sel`;

@@ -40,7 +40,14 @@ const KEY = 'editor:ui';
 // the modals open again after a refresh (the others are opened with callbacks: modals.svelte.js)
 const KEPT = ['sources', 'media'];
 // the URL's tab is ui.panel (ui.svelte.js): one of PANELS (../areas.js)
-const PAGE_TABS = ['sections', 'page-motion', 'style', 'seo'];
+const PAGE_TABS = ['sections', 'page-motion', 'style', 'page-settings'];
+// a saved Element motion tab is Sections; a saved SEO tab is Settings
+// (never the id 'settings': that is the Site settings area, PANEL_ALIASES)
+function pageTabOf(tab) {
+  if (tab === 'element-motion') return 'sections';
+  if (tab === 'seo') return 'page-settings';
+  return tab;
+}
 const VIEWS = { header: 'Header', footer: 'Footer' };
 
 let bridge, live; // the preview (../preview-runtime.js) and the content (live.svelte.js)
@@ -110,16 +117,18 @@ export function restoreUi(preview, content) {
   live = content;
   saved = readState();
   if (PANELS.includes(saved.panel)) ui.panel = saved.panel;
-  // (the old Element motion tab is in Sections now)
-  if (saved.pageTab === 'element-motion') ui.pageTab = 'sections';
-  else if (PAGE_TABS.includes(saved.pageTab)) ui.pageTab = saved.pageTab;
+  // (the old Element motion tab is in Sections now; a saved SEO tab is Settings)
+  if (PAGE_TABS.includes(pageTabOf(saved.pageTab))) ui.pageTab = pageTabOf(saved.pageTab);
   // browse or edit (ui.mode: only Pages edits)
   if (['browse', 'edit'].includes(saved.mode) && ui.panel === 'pages') ui.mode = saved.mode;
   // Header or Footer open (pages: the URL's path; browse: the page in the preview)
   if (saved.part && ui.mode === 'edit') ui.target = saved.part;
   // open/closed sections (keys from before a rename: sectionKeyOf, ../areas.js)
   ui.sections = Object.fromEntries(
-    Object.entries(saved.sections || {}).map(([k, v]) => [sectionKeyOf(k), v]),
+    Object.entries(saved.sections || {}).map(([k, v]) => {
+      const key = sectionKeyOf(k);
+      return [key, key.startsWith('pagetab:') ? pageTabOf(v) : v];
+    }),
   );
   // Animations > Motion's library, on an animation
   if (typeof saved.library?.name === 'string') ui.library = { name: saved.library.name };

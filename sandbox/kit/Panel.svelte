@@ -47,10 +47,13 @@
   const PAGE_TABS = [
     ['sections', 'Sections'],
     ['page-motion', 'Page motion'],
-    ['seo', 'SEO'],
+    ['style', 'Style'],
+    ['page-settings', 'Settings'],
   ];
-  // the old Element motion tab is in Sections now (as the editor: persist.js)
-  const pageTab = $derived(tab === 'element-motion' ? 'sections' : tab);
+  // the old Element motion tab is in Sections now; a saved SEO tab is Settings (as the editor: persist.js)
+  const pageTab = $derived(
+    tab === 'element-motion' ? 'sections' : tab === 'seo' ? 'page-settings' : tab,
+  );
 </script>
 
 <div class={APP}>

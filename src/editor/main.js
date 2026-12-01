@@ -424,7 +424,7 @@ function pickTarget(item, path) {
 }
 
 /**
- * The pages list, Add page and the SEO tab's Address: add, rename, move or delete pages on
+ * The pages list, Add page and the Settings tab's Address: add, rename, move or delete pages on
  * disk (source.pagesOp), then take the new and removed files into the store, update the page
  * entries and show the page. Moving or deleting a page with unsaved edits needs a Save or
  * Discard first. One op at a time: one asked while another runs waits for it (each reads the
@@ -586,7 +586,7 @@ function showSpecimen(on) {
   }
 }
 
-/** The open page's tab: 'sections' | 'page-motion' | 'style' | 'seo', or null (no page open). */
+/** The open page's tab: 'sections' | 'page-motion' | 'style' | 'page-settings', or null (no page open). */
 function setPageTab(tab) {
   const before = previewClicks();
   ui.pageTab = tab;

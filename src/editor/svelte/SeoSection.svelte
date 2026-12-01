@@ -1,12 +1,13 @@
 <!--
-  A page's SEO tab (Pages, the page open), plain fields: its address (PageAddress.svelte:
-  renames it), then what search engines and share cards say about the page in the preview, from
-  its file's "meta" (src/render/seo.js). A page: title, description, share photo, noindex and
-  canonical. A [param] page: its template's defaults for every item page (an item's own name,
-  summary and cover come first). Below, a search result and a share card as the build makes
-  them, with the character counts search engines show. Empty fields fall back to the site's
-  defaults (Site settings > SEO). Every change is one undo step; the preview's page itself does not
-  change.
+  A page's Settings tab (Pages, the page open, ui.pageTab 'page-settings'): two Collapsible
+  cards. SEO holds the address (PageAddress.svelte: renames it) and what search engines and
+  share cards say about the page in the preview, from its file's "meta" (src/render/seo.js).
+  A page: title, description, share photo, noindex and canonical. A [param] page: its template's
+  defaults for every item page (an item's own name, summary and cover come first). Then a search
+  result and a share card as the build makes them, with the character counts search engines show.
+  Empty fields fall back to the site's defaults (Site settings > SEO). Custom code holds the
+  page's two slots (head, bodyEnd). Every change is one undo step; the preview's page itself does
+  not change.
 -->
 <script>
   import Button from './Button.svelte';
@@ -17,6 +18,7 @@
   import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../render/seo.js';
   import { SITE, contentFromFiles, isTemplate, pageIdOf } from '../../render/files.js';
   import Hint from './Hint.svelte';
+  import Collapsible from './Collapsible.svelte';
   import CustomCodeSlots from './CustomCodeSlots.svelte';
   import { PAGE_SLOTS } from '../../render/custom-code.js';
 
@@ -52,8 +54,8 @@
     });
 </script>
 
-<div class="seo fields">
-  <Hint>
+<Collapsible key={`page-settings:${file}:seo`} title="SEO">
+  <Hint flush>
     {template
       ? 'Defaults for every item page. Each item page is titled with its name and uses its own summary and cover first.'
       : 'Search engines and share cards. Empty fields use the site defaults (Site settings > SEO).'}
@@ -104,7 +106,7 @@
     unsaved={changed('noindex')}
     onvalue={(v) => set('noindex', v)}
   />
-  <Hint>Noindex: search engines skip it and it leaves sitemap.xml.</Hint>
+  <Hint flush>Noindex: search engines skip it and it leaves sitemap.xml.</Hint>
   {#if !template}
     <Field
       edit="{file}#/meta/canonical"
@@ -123,7 +125,7 @@
       <span class="seo__title">{seo.title}</span>
       <span class="seo__desc">{seo.description || 'No description'}</span>
     </div>
-    <Hint>
+    <Hint flush>
       Title <span class={[seo.title.length > TITLE_MAX && 'seo__over']}
         >{seo.title.length} / {TITLE_MAX}</span
       >
@@ -150,19 +152,20 @@
     </div>
   {/if}
 
-  <h4
-    class="pane__head"
-    class:is-unsaved={PAGE_SLOTS.some((s) => live.changed(file, `/customCode/${s}`))}
-  >
-    Custom code
-  </h4>
+</Collapsible>
+
+<Collapsible
+  key={`page-settings:${file}:custom-code`}
+  title="Custom code"
+  unsaved={PAGE_SLOTS.some((s) => live.changed(file, `/customCode/${s}`))}
+>
   <CustomCodeSlots
     {live}
     {file}
     slots={PAGE_SLOTS}
     hint="Only this page. Runs on the published site, not in the editor preview. Opening or leaving this page does a full load, so the code starts clean."
   />
-</div>
+</Collapsible>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
@@ -170,11 +173,11 @@
   .seo__row {
     display: flex;
     justify-content: flex-end;
-    margin: -4px 0 var(--space-3);
+    margin-block-start: -4px;
   }
 
   .seo__head {
-    margin: var(--space-4) 0 var(--space-2);
+    margin: 0;
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
     font-weight: 400;
@@ -188,7 +191,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    margin-bottom: var(--space-2);
     padding: var(--space-3);
     border-radius: var(--radius-md);
     @include surface(var(--c-surface-2), $quiet: 45%);

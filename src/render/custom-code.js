@@ -11,7 +11,7 @@
 /** Site and page slots, in document order. */
 export const SITE_SLOTS = ['head', 'bodyEnd'];
 
-/** Same slots as the site (Site settings and the page SEO tab show the same two rows). */
+/** Same slots as the site (Site settings and the page Settings tab show the same two rows). */
 export const PAGE_SLOTS = SITE_SLOTS;
 
 /** The row title for a slot, as shown in the editor. */

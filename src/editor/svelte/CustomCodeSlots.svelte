@@ -1,6 +1,6 @@
 <!--
   Custom code slots: a Hint, a list of ListItemRows, and the settings pop-up with the
-  code editor. Site settings and a page's SEO tab both have two slots (head, bodyEnd).
+  code editor. Site settings and a page's Settings tab both have two slots (head, bodyEnd).
   Clicking a row opens SettingsPopup (section tone, no
   Locate) with a PopupConnector line from the row.
     live, file  the site or page file (store path)

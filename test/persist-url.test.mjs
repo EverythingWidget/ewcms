@@ -182,3 +182,43 @@ test('Theme: the open part comes back from the session (the card list if none)',
   restoreUi(bridge, live);
   assert.equal(ui.themePart, '');
 });
+
+test("a saved page tab 'seo' (and each pagetab:* 'seo') opens Settings", async () => {
+  browser('/x/?edit&tab=pages');
+  sessionStorage.setItem(
+    'editor:ui',
+    JSON.stringify({
+      panel: 'pages',
+      pageTab: 'seo',
+      sections: {
+        'pagetab:content/en/pages/index/index.json': 'seo',
+        'pagetab:content/en/pages/about/index.json': 'sections',
+        'site-settings:seo': true,
+      },
+    }),
+  );
+  const { restoreUi } = await import('../src/editor/svelte/persist.js');
+  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
+  restoreUi(bridge, live);
+  assert.equal(ui.pageTab, 'page-settings');
+  assert.equal(ui.sections['pagetab:content/en/pages/index/index.json'], 'page-settings');
+  assert.equal(ui.sections['pagetab:content/en/pages/about/index.json'], 'sections');
+  assert.equal(ui.sections['site-settings:seo'], true, "the Site settings SEO card key is left alone");
+});
+
+test("a saved page tab 'element-motion' still opens Sections", async () => {
+  browser('/x/?edit&tab=pages');
+  sessionStorage.setItem(
+    'editor:ui',
+    JSON.stringify({
+      panel: 'pages',
+      pageTab: 'element-motion',
+      sections: { 'pagetab:content/en/pages/index/index.json': 'element-motion' },
+    }),
+  );
+  const { restoreUi } = await import('../src/editor/svelte/persist.js');
+  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
+  restoreUi(bridge, live);
+  assert.equal(ui.pageTab, 'sections');
+  assert.equal(ui.sections['pagetab:content/en/pages/index/index.json'], 'sections');
+});

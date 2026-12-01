@@ -1487,11 +1487,11 @@ in the site must point at pages, not at redirects.
 
 The editor keeps them up to date by itself (`src/render/redirects.js`):
 
-- **Rename a page** (its SEO tab, Address): every path of its folder redirects to the new one, its
+- **Rename a page** (its Settings tab, Address): every path of its folder redirects to the new one, its
   item pages with one pattern per level (`/people/:person/` -> `/models/:person/`,
   `/people/:person/:year/` -> `/models/:person/:year/`). Links by id need
   nothing; an `href` that is such a path is updated; the toast says how many.
-- **Rename a param** (a `[param]` page's SEO tab, Address · param name: `[person]` -> `[model]`):
+- **Rename a param** (a `[param]` page's Settings tab, Address · param name: `[person]` -> `[model]`):
   the URLs stay, so no redirect. The folder moves with the levels in it (their widgets' rules
   follow the new name, matching the same property), and redirects that name it in a pattern under it follow
   (`/p/:person/` -> `/people/:person/` becomes `:model`). Not a name already in its URL, above
@@ -1517,8 +1517,8 @@ remove, every change one undo step.
 ### SEO
 
 What `<head>` says about a page: `src/render/seo.js` (`seoOf`), from the site's defaults and the
-page's own `meta`. Edited in the editor: Site settings > SEO (the defaults) and a page's SEO tab (Pages, the
-page open; collapsed, below its sections, with a search-result and a share-card
+page's own `meta`. Edited in the editor: Site settings > SEO (the defaults) and a page's Settings tab (Pages, the
+page open; the SEO card, with a search-result and a share-card
 preview and the 60/160 character counts).
 
 **Site defaults** (`content/site.json`):
@@ -1559,7 +1559,7 @@ Only source items can be placeholders.
 
 Site-wide and per-page HTML/JS (tracking, a booking widget), pasted as written and inserted
 raw into the prerendered page. Edited in the editor: Site settings > Custom code, and a
-page's SEO tab (the page's own, after the share card). It does not run in the `?edit`
+page's Settings tab (the Custom code card). It does not run in the `?edit`
 preview.
 
 **Site** (`content/site.json` `customCode`) and **a page** (`customCode` in its `index.json`,
@@ -1845,7 +1845,7 @@ Rows show only their own segment under the folder (`people/`; elsewhere the full
 titles and paths as written. A click selects a row and shows it in the preview; a double click
 (or Enter) goes into the page's level (any page: a plain one shows its root row and "No sub
 pages yet"), and on a level's root row, Home, 404, Header or Footer opens it (its Sections,
-Page motion, Style, SEO tabs; Header and Footer have their own). Every row also has a quiet **edit** button (a pen, 30% until hovered or
+Page motion, Style, Settings tabs; Header and Footer have their own). Every row also has a quiet **edit** button (a pen, 30% until hovered or
 focused, like the trash) that opens that page's Sections the same way in one click (no select,
 no drag; Header and Footer open theirs; a `[param]` page that builds no pages too, to fix its main widget). A row's end is fixed 24px slots, `copy | trash | ›` (copy: Duplicate; `›`: a click goes inside)
 (an empty slot where a row has no trash, as Home, 404, Header and Footer), so the buttons line up; the
@@ -1858,7 +1858,7 @@ the top; in a `[param]` folder only this kind): a new folder with its `index.jso
 **Delete** asks over the row: one line (the trash, then Cancel) when nothing links to it; a page in
 the menu or linked to gets a panel over the rows below (nothing moves) asking where visitors and
 links should go (its parent page by default, another page, or no redirect: its menu items go
-too, on disk with the folder: header.json never points at a page that is gone). The address is renamed in the page's SEO tab (**Address**: the whole folder moves). These
+too, on disk with the folder: header.json never points at a page that is gone). The address is renamed in the page's Settings tab (**Address**: the whole folder moves). These
 keep links and redirects up to date (see "Redirects") and say so in a toast. Names are slugs (a-z,
 0-9, dashes); home and 404 can't be renamed or deleted. Adding, renaming, moving and deleting write to disk
 right away through the dev server (`POST /__editor/pages`), one at a time (one asked while

@@ -245,5 +245,5 @@ test('the old Element motion click mode is gone: arrange and visitor clicks only
   const kit = readFileSync(new URL('../sandbox/kit/Panel.svelte', import.meta.url), 'utf8');
   assert.doesNotMatch(kit, /\['element-motion'/);
   assert.match(kit, /\['sections', 'Sections'\],\s*\['page-motion', 'Page motion'\],/);
-  assert.match(kit, /tab === 'element-motion' \? 'sections' : tab/);
+  assert.match(kit, /tab === 'element-motion' \? 'sections' : tab === 'seo' \? 'page-settings' : tab/);
 });

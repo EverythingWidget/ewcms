@@ -1,4 +1,4 @@
-// A page's address (PageAddress.svelte, the SEO tab).
+// A page's address (PageAddress.svelte, the Settings tab).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

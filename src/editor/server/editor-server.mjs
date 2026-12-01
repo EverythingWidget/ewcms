@@ -176,7 +176,7 @@ function deleteTemplate(root, id, onWrite) {
 const PROTECTED = new Set(['home', '404']); // no rename, move or delete
 
 /**
- * The pages list (src/editor/svelte/PagesList.svelte, AddPageModal, the SEO tab's Address): the pages in content/en/pages/. Every
+ * The pages list (src/editor/svelte/PagesList.svelte, AddPageModal, the Settings tab's Address): the pages in content/en/pages/. Every
  * page is a folder, its URL, with its own file index.json inside; pages/index.json is home,
  * whose folder is content/en/pages/ itself. Ids as in src/render/files.js: "home", "people",
  * "people/whatever", "people/[person]". `parent` is the id of the page whose folder it is

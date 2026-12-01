@@ -6,7 +6,7 @@
   a page or a template opened comes in from the right, the list comes back from the left. A page is a list of sections
   holding widgets (src/render/layout/), and nothing else. A page's panel has four tabs (Tabs.svelte,
   the open one kept per page in ui.sections["pagetab:<file>"]; unknown, or the old Element
-  motion: Sections):
+  motion: Sections; a saved SEO tab: Settings):
     Sections     SectionsList.svelte: the section cards and the dashed Add section card. One
                  Settings are not in the panel: a section's open in a floating pop-up
                  (SectionPopup.svelte, ui.section; a card's double click or the toolbar's
@@ -21,7 +21,8 @@
                  then Page entrance (its curtain). The preview's clicks arrange, as on
                  Sections (no widget list here). The top tab stays Pages.
     Style        PageStylePanel.svelte: the page's own palette (5 slots, each the site's until set)
-    SEO          SeoSection.svelte
+    Settings     SeoSection.svelte: two cards, SEO (the fields, search result and share
+                 card) and Custom code (the page's slots). A saved SEO tab opens this one.
   The Header has three tabs (the open one in ui.sections.headertab; unknown: Menu):
     Menu         HeaderPart.svelte: the nav links (border-only cards)
     Elements     Title, Logo, CTA button and Labels, each a collapsible card
@@ -131,7 +132,7 @@
     ['sections', 'Sections'],
     ['page-motion', 'Page motion'],
     ['style', 'Style'],
-    ['seo', 'SEO'],
+    ['page-settings', 'Settings'],
   ];
   const isPage = $derived(!!file && ui.target.kind === 'page');
   const isHeader = $derived(ui.target?.id === 'header');
@@ -356,7 +357,7 @@
           <PageMotionPanel {live} {actions} {file} />
         {:else if isPage && shownTab === 'style'}
           <PageStylePanel {live} {file} />
-        {:else if isPage && shownTab === 'seo'}
+        {:else if isPage && shownTab === 'page-settings'}
           <SeoSection {live} {file} {actions} />
         {:else if ui.target.id === 'header'}
           <HeaderPart {live} tab={headerTab} />

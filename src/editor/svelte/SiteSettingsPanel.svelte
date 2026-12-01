@@ -2,10 +2,10 @@
   Site settings (ui.panel 'site-settings', an area: ../areas.js): what is the same on every page.
   Under its head (AreaHead.svelte: Back to areas) the site's name and details (site.json), its
   search and share defaults (SEO: titles, description, share photo, address, robots, language;
-  a page's own are in its SEO tab), where contact forms send (Forms), where uploaded photos are
+  a page's own are in its Settings tab), where contact forms send (Forms), where uploaded photos are
   served from (site.json mediaUrl). Typography and Layout are in Theme (ThemePanel.svelte).
   Per-page things stay on the page (sections; Motion: its animations, scroll backdrop and
-  curtain; SEO); the header's menu and labels are the Header site part in Pages
+  curtain; Settings); the header's menu and labels are the Header site part in Pages
   (HeaderPart.svelte). redirects.json is in Redirects (RedirectSettings.svelte). The default
   timing, the Animations library and the Page entrance are in Animations (AnimationsPanel.svelte).
 -->
@@ -41,7 +41,7 @@
   search engines. It also fills <b>{'{site}'}</b> in the other pages' titles, and is Home's title
   while <b>Home page title</b> (SEO) is empty.{/snippet}
 {#snippet titleTip()}<b>Home page title</b>: the browser tab and search result of your Home page,
-  used as written. Empty: the <b>Site name</b>. Home's own Title (its SEO tab) wins over both.{/snippet}
+  used as written. Empty: the <b>Site name</b>. Home's own Title (its Settings tab) wins over both.{/snippet}
 
 <section class="ed-body" aria-label="Site settings">
   <AreaHead id="site-settings" {actions} />
@@ -76,7 +76,7 @@
 
   <Collapsible key="site-settings:seo" title="SEO">
     <Hint>
-      What search engines and share cards show. Pages can set their own in their SEO tab; these are
+      What search engines and share cards show. Pages can set their own in their Settings tab; these are
       the defaults.
     </Hint>
     {#each SEO_SETTINGS as [key, label, type] (key)}
