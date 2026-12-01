@@ -152,7 +152,7 @@
       <span class="lirow__lead">{lead}</span>
     {/if}
     <span class="lirow__text">
-      <span class="lirow__name">{#if !grip}<span class="lirow__label">{name}</span><span class="lirow__mark" aria-hidden="true"></span>{:else}{name}{/if}</span>
+      <span class="lirow__name">{#if !grip}<span class="lirow__label">{name}</span>{:else}{name}{/if}</span>
       {#if meta}<span class="lirow__meta">{meta}</span>{/if}
     </span>
   </button>
@@ -388,9 +388,10 @@
   }
 
   // Unsaved: yellow 6px dot. With a grip: in the left padding (a real element, so
-  // drop markers can keep ::before / ::after). Without a grip: after the name, in
-  // room that is always reserved (Field / card-title pattern), so the icon is clear
-  // and the title does not jump.
+  // drop markers can keep ::before / ::after). Without a grip: the shared Field /
+  // pane / card-title reserved slot — ::after on the name in editor.scss, the name
+  // a row only as wide as the title (fit-content), so the dot sits after the words,
+  // not at the far right before the chevron, and the title does not jump.
   .lirow__dot {
     @include unsaved-dot;
     position: absolute;
@@ -405,25 +406,14 @@
   }
 
   .lirow:not(:has(.lirow__grip)) .lirow__name {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--size-unsaved);
-    column-gap: var(--space-2);
-    align-items: center;
+    @include row(var(--space-2));
+    width: fit-content;
+    max-width: 100%;
   }
 
   .lirow__label {
     @include ellipsis;
     min-width: 0;
-  }
-
-  .lirow__mark {
-    @include unsaved-dot;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .lirow.is-unsaved .lirow__mark {
-    visibility: visible;
   }
 
   // With a grip, keep the dot at the start of the main click (as today's Sources item).

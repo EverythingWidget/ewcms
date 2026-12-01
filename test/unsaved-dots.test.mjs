@@ -33,6 +33,26 @@ test('a field\'s dot: after its label and (i), its room always kept, the row\'s 
   assert.match(card, /\.card\.is-unsaved > \.card__bar \.card__title::after \{\s*visibility: visible;/);
 });
 
+
+test('a ListItemRow without a grip: the same reserved ::after after the name, not a far-right copy', () => {
+  // share Field / pane's ::after in editor.scss; the name is only as wide as the title
+  assert.match(scss, /\.tf__label::after,[^{]*\.lirow:not\(:has\(\.lirow__grip\)\) \.lirow__name::after [^{]*\{\s*@include unsaved-dot;/);
+  assert.match(
+    scss,
+    /\.pane__head\.is-unsaved::after,\s*\.lirow\.is-unsaved:not\(:has\(\.lirow__grip\)\) \.lirow__name::after \{\s*visibility: visible;/,
+  );
+  const row = svelte('ListItemRow');
+  assert.doesNotMatch(row, /lirow__mark/);
+  assert.match(
+    row,
+    /\.lirow:not\(:has\(\.lirow__grip\)\) \.lirow__name \{\s*@include row\(var\(--space-2\)\);\s*width: fit-content;\s*max-width: 100%;/,
+  );
+  assert.doesNotMatch(row, /grid-template-columns:[^;]*1fr\) var\(--size-unsaved\)/);
+  assert.match(row, /\.lirow:not\(:has\(\.lirow__grip\)\) > \.lirow__dot \{\s*display: none;/);
+  assert.match(row, /class="lirow__dot"/);
+  assert.match(row, /<span class="lirow__label">\{name\}<\/span>/);
+});
+
 test('a value of its own is the reset arrow: Motion\'s elements and Theme › Color\'s cards get one, no dot', () => {
   const motion = svelte('MotionElements');
   // an unsaved change to an element's own values: the yellow dot after its id, its room kept

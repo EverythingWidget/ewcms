@@ -154,12 +154,15 @@ kbd {
 // Unsaved changes: the 6px yellow dot (mixins unsaved-dot), right after a field's label and its
 // (i), in its own room that is always kept (hidden while saved), so it never pushes anything; the
 // label row's end items (a reset arrow, a switch, a button, a picker) come after it. A section
-// card or a pane heading: after its title, the same way. Explorer rows: centered in their left
-// padding, absolute. A value of its own is the reset arrow (shown only then), not a dot.
+// card or a pane heading: after its title, the same way. A ListItemRow without a grip: after the
+// name, the same reserved ::after (the name is only as wide as the title). Rows with a grip:
+// centered in their left padding, absolute. A value of its own is the reset arrow (shown only
+// then), not a dot.
 .tf__label::after,
 .sc__label::after,
 .photo__label::after,
-.pane__head::after {
+.pane__head::after,
+.lirow:not(:has(.lirow__grip)) .lirow__name::after {
   @include unsaved-dot;
   content: '';
   order: 1;
@@ -181,7 +184,8 @@ kbd {
 .tf.is-unsaved > .tf__label::after,
 .tf.is-unsaved .sc__label::after,
 .tf.is-unsaved .photo__label::after,
-.pane__head.is-unsaved::after {
+.pane__head.is-unsaved::after,
+.lirow.is-unsaved:not(:has(.lirow__grip)) .lirow__name::after {
   visibility: visible;
 }
 
