@@ -62,4 +62,4 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
 
 ## Glossary
 
-Theme: the site's whole look. Palette: its 5 colors. Roles: the 11 jobs a color does. Role colors: one mapping of the 11 roles to colors; the site and each section or header pick one.
+Theme: the site's whole look. Palette: its 5 colors. Roles: the 11 jobs a color does. Role colors: one mapping of the 11 roles to colors; the site and each section or header pick one. Embed frame: the one lazy iframe that Map, Video and Embed share.

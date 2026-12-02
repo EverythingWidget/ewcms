@@ -6,8 +6,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 
-import { parseEmbed, parseVideo, parseMap, parseHtmlOrUrl, isEmbedEmpty } from '../src/widgets/embed/parse.js';
+import { parseEmbed, parseVideo, parseMap, parseHtmlOrUrl, isEmbedEmpty, EMBED_KEYS, ratioOf } from '../src/widgets/embed/parse.js';
 import { cssRatio, renderEmbed } from '../src/widgets/embed/render.js';
+import { commitDelay } from '../src/editor/lib/commit-delay.js';
 import { setEditable } from '../src/render/helpers.js';
 import { BUILTIN_WIDGETS, widgetType } from '../src/widgets/index.js';
 import { createStore } from '../src/editor/store.js';
@@ -46,12 +47,12 @@ test('Video parses every YouTube form to youtube-nocookie, and Vimeo to player.v
   assert.equal(player.url, 'https://player.vimeo.com/video/123456789');
 });
 
-test('Video rejects a raw iframe, a random URL, and an empty src is empty not invalid', () => {
+test('Video rejects a random URL, and an empty value is empty not invalid', () => {
   assert.equal(parseVideo('').empty, true);
   assert.equal(parseVideo('  ').empty, true);
   assert.equal(parseVideo('https://example.com/watch?v=nope').ok, false);
-  assert.equal(parseVideo('<iframe src="https://www.youtube.com/embed/jNQXAC9IVRw"></iframe>').ok, false);
   assert.equal(parseVideo('https://vimeo.com/channels/staffpicks').ok, false);
+  assert.equal(parseVideo('https://vimeo.com/channels/staffpicks').code, 'channel');
 });
 
 test('Map: a Maps link or an address becomes maps?q=…&output=embed; empty is empty', () => {
@@ -95,20 +96,20 @@ test('Embed: an iframe paste, a page URL, a script rejected, unknown tags invali
 
 test('a valid Video / Map / Embed render is one lazy iframe at the right URL and ratio', () => {
   setEditable(false);
-  const video = renderEmbed('video', '', { src: 'https://youtu.be/jNQXAC9IVRw', aspect: '16:9' });
+  const video = renderEmbed('video', '', { url: 'https://youtu.be/jNQXAC9IVRw', aspect: '16:9' });
   const iframe = iframeOf(video);
   assert.ok(iframe);
   assert.equal(iframe.getAttribute('src'), 'https://www.youtube-nocookie.com/embed/jNQXAC9IVRw');
   assert.equal(iframe.getAttribute('loading'), 'lazy');
   assert.equal(iframe.getAttribute('referrerpolicy'), 'strict-origin-when-cross-origin');
   assert.match(video, /aspect-ratio: 16 \/ 9/);
-  const map = renderEmbed('map', '', { src: 'Dam Square' });
+  const map = renderEmbed('map', '', { address: 'Dam Square' });
   assert.equal(
     iframeOf(map).getAttribute('src'),
     'https://www.google.com/maps?q=Dam%20Square&output=embed',
   );
   const embed = renderEmbed('embed', '', {
-    src: '<iframe src="https://example.com/book" title="Book"></iframe>',
+    code: '<iframe src="https://example.com/book" title="Book"></iframe>',
   });
   assert.equal(iframeOf(embed).getAttribute('src'), 'https://example.com/book');
   assert.equal(iframeOf(embed).getAttribute('title'), 'Book');
@@ -118,10 +119,10 @@ test('a valid Video / Map / Embed render is one lazy iframe at the right URL and
 
 test('an invalid or empty widget writes no iframe; the editor shows an empty state, the published page omits the box', () => {
   setEditable(false);
-  assert.equal(renderEmbed('video', 'No preview', { src: 'https://example.com/x' }), '');
-  assert.equal(renderEmbed('video', 'No preview', { src: '' }), '');
+  assert.equal(renderEmbed('video', 'No preview', { url: 'https://example.com/x' }), '');
+  assert.equal(renderEmbed('video', 'No preview', { url: '' }), '');
   setEditable(true);
-  const empty = renderEmbed('video', 'No preview until the link is a YouTube or Vimeo URL.', { src: '' });
+  const empty = renderEmbed('video', 'No preview until the link is a YouTube or Vimeo URL.', { url: '' });
   assert.equal(iframeOf(empty), null);
   assert.match(empty, /No preview until the link is a YouTube or Vimeo URL/);
   setEditable(false);
@@ -134,7 +135,7 @@ test('an invalid or empty widget writes no iframe; the editor shows an empty sta
   });
   const ctx = { site: { name: 'T', url: 'https://t.example' }, pages: {}, sources: {}, theme: {} };
   const route = { id: 'home', path: '/', page: 'page' };
-  const invalid = page({ id: 'w-aaaa', type: 'video', src: 'https://example.com/x', aspect: '16:9' });
+  const invalid = page({ id: 'w-aaaa', type: 'video', url: 'https://example.com/x', aspect: '16:9' });
   const published = renderSections(ctx, route, 'pages/index.json', invalid.sections);
   assert.doesNotMatch(published, /iframe/);
   assert.doesNotMatch(published, /data-widget/);
@@ -164,12 +165,10 @@ test('Map, Video and Embed are registered after Photo and share one iframe rende
   assert.deepEqual(others, [], `iframe markup leaked outside embed/render.js: ${others}`);
   for (const type of ['map', 'video', 'embed']) {
     const def = widgetType(type);
-    assert.equal(def.render, widgetType('embed').render ? def.render : def.render);
+    assert.equal(typeof def.render, 'function');
     assert.equal(typeof def.skipPublic, 'function');
-    assert.deepEqual(
-      def.settings.map((f) => f.key),
-      ['src'],
-    );
+    assert.equal(def.settings[0].key, EMBED_KEYS[type]);
+    assert.equal(def.settings[0].debounce, 600);
     assert.equal(
       def.settings.some((f) => /aspect/i.test(f.key) || /aspect/i.test(f.label)),
       false,
@@ -193,11 +192,11 @@ test('a new Video or Map starts on Aspect 16:9; Embed starts on Auto; aspect is 
   assert.equal(by.embed.size, undefined);
   assert.equal(by.embed.aspect, undefined);
   assert.deepEqual(checkContent(F, store.current[F]), []);
-  by.video.src = 'https://youtu.be/jNQXAC9IVRw';
-  by.map.src = 'Museumplein 1, Amsterdam';
-  by.embed.src = 'https://example.com/book';
+  by.video.url = 'https://youtu.be/jNQXAC9IVRw';
+  by.map.address = 'Museumplein 1, Amsterdam';
+  by.embed.code = 'https://example.com/book';
   assert.deepEqual(checkContent(F, store.current[F]), []);
-  by.video.src = 'https://example.com/nope';
+  by.video.url = 'https://example.com/nope';
   const problems = checkContent(F, store.current[F]);
   assert.ok(problems.some((m) => /must be a YouTube or Vimeo link/.test(m)), problems.join('\n'));
 });
@@ -225,4 +224,105 @@ test('isEmbedEmpty and parseEmbed dispatch by type', () => {
   assert.equal(isEmbedEmpty('video', 'https://example.com'), true);
   assert.equal(parseEmbed('map', 'Dam').ok, true);
   assert.equal(parseEmbed('embed', '<script></script>').ok, false);
+});
+
+
+test('Map: a pasted Google Maps embed iframe uses its src; other HTML is an error', () => {
+  const paste = '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!3m3!1d2436" width="600" height="450"></iframe>';
+  const r = parseMap(paste);
+  assert.equal(r.ok, true);
+  assert.equal(r.url, 'https://www.google.com/maps/embed?pb=!1m18!1m12!3m3!1d2436');
+  const other = parseMap('<iframe src="https://example.com/not-a-map"></iframe>');
+  assert.equal(other.ok, false);
+  assert.match(other.error, /address or a Google Maps link/);
+  assert.equal(parseMap('<div>Museumplein</div>').ok, false);
+});
+
+test('Video keeps #t= start times, a Vimeo privacy hash, and list= when v= is present', () => {
+  const id = 'jNQXAC9IVRw';
+  const hashT = parseVideo(`https://youtu.be/${id}#t=45`);
+  assert.equal(hashT.ok, true);
+  assert.equal(hashT.url, `https://www.youtube-nocookie.com/embed/${id}?start=45`);
+  const hashMs = parseVideo(`https://www.youtube.com/watch?v=${id}#t=1m30s`);
+  assert.equal(hashMs.url, `https://www.youtube-nocookie.com/embed/${id}?start=90`);
+  const unlisted = parseVideo('https://vimeo.com/76979871/abcdef1234');
+  assert.equal(unlisted.ok, true);
+  assert.equal(unlisted.url, 'https://player.vimeo.com/video/76979871?h=abcdef1234');
+  const playerHash = parseVideo('https://player.vimeo.com/video/76979871?h=abcdef1234');
+  assert.equal(playerHash.url, 'https://player.vimeo.com/video/76979871?h=abcdef1234');
+  const withList = parseVideo(`https://www.youtube.com/watch?v=${id}&list=PLtestlist`);
+  assert.equal(withList.ok, true);
+  assert.equal(
+    withList.url,
+    `https://www.youtube-nocookie.com/embed/${id}?list=PLtestlist`,
+  );
+});
+
+test('Video: specific errors for a playlist or channel; a channel video id, a bare host, and a pasted iframe are accepted', () => {
+  const playlist = parseVideo('https://www.youtube.com/playlist?list=PLtestlist');
+  assert.equal(playlist.ok, false);
+  assert.equal(playlist.code, 'playlist');
+  assert.match(playlist.error, /Playlists aren't supported/);
+  const handle = parseVideo('https://www.youtube.com/@veritasium');
+  assert.equal(handle.ok, false);
+  assert.equal(handle.code, 'channel');
+  const channel = parseVideo('https://www.youtube.com/channel/UCabcdef12345');
+  assert.equal(channel.ok, false);
+  assert.equal(channel.code, 'channel');
+  const vimeoChannel = parseVideo('https://vimeo.com/channels/staffpicks/76979871');
+  assert.equal(vimeoChannel.ok, true);
+  assert.equal(vimeoChannel.url, 'https://player.vimeo.com/video/76979871');
+  const bare = parseVideo('www.youtube.com/watch?v=jNQXAC9IVRw');
+  assert.equal(bare.ok, true);
+  assert.equal(bare.url, 'https://www.youtube-nocookie.com/embed/jNQXAC9IVRw');
+  const iframe = parseVideo('<iframe src="https://www.youtube.com/embed/jNQXAC9IVRw"></iframe>');
+  assert.equal(iframe.ok, true);
+  assert.equal(iframe.url, 'https://www.youtube-nocookie.com/embed/jNQXAC9IVRw');
+});
+
+test('Embed rejects an http: link and clamps an extreme width-to-height ratio', () => {
+  const http = parseHtmlOrUrl('http://example.com/book');
+  assert.equal(http.ok, false);
+  assert.equal(http.code, 'http');
+  const iframeHttp = parseHtmlOrUrl('<iframe src="http://example.com/book"></iframe>');
+  assert.equal(iframeHttp.ok, false);
+  assert.equal(iframeHttp.code, 'http');
+  const tall = parseHtmlOrUrl('<iframe src="https://example.com/book" width="1" height="100000"></iframe>');
+  assert.equal(tall.ok, true);
+  assert.equal(tall.ratio, '1:8');
+  assert.equal(cssRatio('1:100000'), '1 / 8');
+  assert.equal(cssRatio('100000:1'), '8 / 1');
+  assert.equal(ratioOf(1, 100000), '1:8');
+  assert.equal(cssRatio('16:9'), '16 / 9');
+  const script = parseHtmlOrUrl('<script src="https://example.com/x.js"></script>');
+  assert.equal(script.code, 'script');
+  assert.match(script.error, /runs on every page/);
+  const check = widgetType('embed').settings[0].check('<script></script>');
+  assert.ok(check.some((m) => /must not be a script/.test(m) && /every page/.test(m)));
+  assert.ok(!check.some((m) => /Scripts belong/.test(m)), 'check branches on code, not the hint text');
+});
+
+test('commitDelay flushes the last value after the delay, and immediately on flush (blur)', async () => {
+  const seen = [];
+  const d = commitDelay(30, (v) => seen.push(v));
+  d.push('M');
+  d.push('Mu');
+  d.push('Mus');
+  assert.deepEqual(seen, []);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.deepEqual(seen, ['Mus']);
+  d.push('Muse');
+  d.flush();
+  assert.deepEqual(seen, ['Mus', 'Muse']);
+  d.flush();
+  assert.deepEqual(seen, ['Mus', 'Muse']);
+});
+
+test('iframe titles use the engine strings, Dutch when the site is nl', () => {
+  const en = renderEmbed('map', '', { address: 'Dam' }, { site: { lang: 'en' } });
+  assert.equal(iframeOf(en).getAttribute('title'), 'Map');
+  const nl = renderEmbed('map', '', { address: 'Dam' }, { site: { lang: 'nl' } });
+  assert.equal(iframeOf(nl).getAttribute('title'), 'Kaart');
+  const yt = renderEmbed('video', '', { url: 'https://youtu.be/jNQXAC9IVRw' }, { site: { lang: 'nl' } });
+  assert.equal(iframeOf(yt).getAttribute('title'), 'YouTube');
 });

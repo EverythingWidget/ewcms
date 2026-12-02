@@ -197,8 +197,6 @@
   >
     <CustomCodeSlots
       {live}
-      file={SITE}
-      slots={SITE_SLOTS}
       hint="Runs on the published site, not in the editor preview. Once per visit, not when the visitor opens another page."
     />
   </Collapsible>

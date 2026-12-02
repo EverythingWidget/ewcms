@@ -6,6 +6,9 @@
   bare: no label row (label is the input's aria-label; say it in the placeholder); help: a hint under it; error: a validation message under it (ErrorRow.svelte: grows in, nothing reserved when empty); tip: a snippet, an (i) after
   the label that explains it (InfoHelp.svelte: in the label row, nothing shifts); reset: a quiet undo at the end of the label row (a value of its own, not the default: the reset arrow is the own-value marker). When `reset` is passed, its 16px is always reserved (hidden when off, so the row does not shift); half: it shares a row with the next field (the parent's grid).
   empty: a number field can be cleared (onvalue(undefined): the default, say it in the placeholder).
+  debounce: milliseconds to wait after typing before onvalue (Map / Video / Embed: 600, so the
+  preview does not reload a third-party iframe on every keystroke). 0 or left out: every input.
+  A blur, or Enter in a single-line field, commits at once.
   type 'photo': a photo (its media/ path or R2 key) as a 64px card: the photo, its label
   (inside), file name and sizes, Media and ✕ (clears it; remove: the parent's, a list item's);
   grab: a pointerdown on the photo (a list's drag handle, PhotoList.svelte); the thumbnail or Change opens the Media window on it (MediaModal.svelte), which
@@ -49,6 +52,7 @@
   import { partOfName } from '../lib/parts-input.js';
   import { showValue } from '../lib/show-value.js';
   import { atLimit, stepNumber } from '../lib/number-step.js';
+  import { commitDelay } from '../lib/commit-delay.js';
   import Button from './Button.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import Select from './Select.svelte';
@@ -114,9 +118,21 @@
     unit = '',
     suggestions = [],
     readValue,
+    debounce = 0,
   } = $props();
 
   const uid = $props.id();
+
+  const delayed = commitDelay(() => Number(debounce) || 0, (v) => onvalue(v));
+  function commitTyped(next) {
+    delayed.push(next);
+  }
+  function flushTyped() {
+    delayed.flush();
+  }
+  function onkeydown(e) {
+    if (e.key === 'Enter' && type !== 'multiline') flushTyped();
+  }
   let invalid = $state(false);
   const photo = $derived(type === 'photo');
   // a label element around an input, a switch; photos and Selects label their own buttons
@@ -145,7 +161,7 @@
     }
     const next = parseValue(type, e.currentTarget.value);
     invalid = next === undefined;
-    if (!invalid) onvalue(next);
+    if (!invalid) commitTyped(next);
   }
 
   // ---- a number's − / + (lib/number-step.js): from the value shown (an inherited placeholder
@@ -419,6 +435,7 @@
       {placeholder}
       {@attach show(value)}
       {onfocus}
+      onblur={flushTyped}
       {oninput}></textarea>
   {:else if type === 'number'}
     <!-- the value, then − and + (32 x 32 each, flush right); one line around it all (::after,
@@ -475,6 +492,8 @@
       {placeholder}
       {@attach show(value)}
       {onfocus}
+      onblur={flushTyped}
+      {onkeydown}
       {oninput}
     />
     {#if suggestions.length}

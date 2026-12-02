@@ -3,39 +3,25 @@
  * Map and Video are presets on the same frame (../map, ../video).
  */
 import { parseHtmlOrUrl } from './parse.js';
-import { renderEmbed, skipPublicEmbed } from './render.js';
+import { embedPreset } from './preset.js';
 
-const EMPTY = 'No preview until this is an iframe, some pasted HTML, or a page URL.';
-
-export const embed = {
+export const embed = embedPreset({
   type: 'embed',
   label: 'Embed',
   icon: 'code',
   line: 'Pasted code or a URL',
   sketch: 'embed',
   drawing: ['w90 h4', 'w70 h4', 'w50 h4'],
-  hint: 'Pasted HTML (an iframe) or a page URL. Scripts belong in Custom code, not here.',
-  settings: [
-    {
-      key: 'src',
-      label: 'Code or URL',
-      type: 'multiline',
-      errorHint: (value) => parseHtmlOrUrl(value).error || '',
-      check: (value) => {
-        const r = parseHtmlOrUrl(value);
-        if (r.ok) return [];
-        if (/Scripts belong/.test(r.error)) return ['"src" must not be a script: put scripts in Custom code'];
-        return ['"src" must be an iframe, pasted HTML, or a page URL'];
-      },
-    },
-  ],
-  defaults: { src: '' },
-  added: { size: 'auto' },
-  skipPublic: (data) => skipPublicEmbed('embed', data),
-  render: (data, ctx, widget) => renderEmbed('embed', EMPTY, data, ctx, widget),
-};
+  hint: 'Pasted HTML (an iframe) or a page URL. Scripts belong in Custom code (it runs on every page), not here.',
+  parse: parseHtmlOrUrl,
+  key: 'code',
+  fieldLabel: 'Code or URL',
+  fieldType: 'multiline',
+  empty: 'No preview until this is an iframe, some pasted HTML, or a page URL.',
+});
 
-export { isEmbedEmpty, parseEmbed, parseHtmlOrUrl, parseMap, parseVideo } from './parse.js';
+export { isEmbedEmpty, parseEmbed, parseHtmlOrUrl, parseMap, parseVideo, ratioOf } from './parse.js';
 export { cssRatio, renderEmbed, skipPublicEmbed } from './render.js';
+export { EMBED_KEYS, embedPreset, embedValue, checkEmbed } from './preset.js';
 
 export default embed;

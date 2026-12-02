@@ -155,5 +155,5 @@ export function body(ctx, route, accent, view, file, pageDoc) {
       <div class="curtain__panel"></div>
       <span class="curtain__label"></span>
     </div>`;
-  return page + pageCurtains(ctx.curtains) + consentMarkup(ctx.site, { editable });
+  return page + pageCurtains(ctx.curtains) + consentMarkup(ctx, { editable });
 }

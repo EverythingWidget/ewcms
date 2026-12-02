@@ -74,3 +74,14 @@ test("the editor's page: its title names the site, its lang the site's", () => {
     "a $ in the site name is left as written",
   );
 });
+
+test('t uses the built-in Dutch pack when the site lang is nl, and a site string still wins', () => {
+  assert.equal(t({ site: { lang: 'nl' } }, 'consent.accept'), 'Accepteren');
+  assert.equal(t({ site: { lang: 'nl-BE' } }, 'consent.settings'), 'Cookie-instellingen');
+  assert.equal(t({ site: { lang: 'nl' } }, 'embed.map'), 'Kaart');
+  assert.equal(t({ site: { lang: 'en' } }, 'consent.accept'), 'Accept');
+  assert.equal(
+    t({ site: { lang: 'nl' }, strings: { consent: { accept: 'OK' } } }, 'consent.accept'),
+    'OK',
+  );
+});

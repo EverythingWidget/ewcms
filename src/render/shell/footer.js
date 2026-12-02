@@ -1,6 +1,7 @@
 import { esc, editable } from '../helpers.js';
 import { cookieBannerOn } from '../consent.js';
 import { FOOTER } from '../files.js';
+import { t } from '../strings.js';
 import { renderSections } from '../layout/index.js';
 
 /**
@@ -15,7 +16,7 @@ export function footer(ctx, route) {
   // visitor has already chosen). Clicking it reopens the banner (client/consent.js).
   const cookies =
     !editable && cookieBannerOn(ctx.site)
-      ? `<p class="site-footer__consent"><button type="button" class="site-footer__cookies" data-consent-settings>Cookie settings</button></p>`
+      ? `<p class="site-footer__consent"><button type="button" class="site-footer__cookies" data-consent-settings>${esc(t(ctx, 'consent.settings'))}</button></p>`
       : '';
   return `<footer class="site-footer" data-footer${file}>${renderSections(ctx, route, FOOTER, sections)}${cookies}</footer>`;
 }

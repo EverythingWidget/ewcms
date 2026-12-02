@@ -45,12 +45,14 @@ function siteOk(site) {
 }
 
 test('customCodeMeta appends · Needs consent for a gated slot', () => {
-  assert.equal(customCodeMeta(GA4), 'GA4 · 8 lines');
+  assert.equal(customCodeMeta(slotStored(GA4)), 'GA4 · 8 lines');
   assert.equal(customCodeMeta({ html: GA4, needsConsent: true }), 'GA4 · 8 lines · Needs consent');
   assert.equal(customCodeMeta({ html: GA4 }), 'GA4 · 8 lines');
   assert.equal(customCodeMeta(''), 'Empty');
-  assert.equal(slotRecord(GA4).needsConsent, false);
   assert.equal(slotRecord({ html: GA4, needsConsent: true }).needsConsent, true);
+  // a leftover string is not treated as HTML
+  assert.equal(slotRecord(GA4).html, '');
+  assert.equal(customCodeMeta(GA4), 'Empty');
 });
 
 test('check accepts { html, needsConsent } on headEnd / bodyEnd; rejects strings, empties and extra fields', () => {
@@ -232,4 +234,19 @@ test('Decline after Accept reloads; a first Decline does not', () => {
   doc.querySelector('[data-consent="decline"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
   assert.equal(store2.getItem(CONSENT_KEY), 'decline');
   assert.equal(reloads, 1);
+});
+
+test('a Dutch site uses Dutch banner labels and Cookie settings; cookieBannerText still overrides', () => {
+  const nl = { site: { cookieBanner: true, lang: 'nl' } };
+  const html = consentMarkup(nl, { editable: false });
+  assert.match(html, />Accepteren</);
+  assert.match(html, />Weigeren</);
+  assert.match(html, /We gebruiken cookies voor optionele tools/);
+  assert.doesNotMatch(html, />Accept</);
+  const override = consentMarkup(
+    { site: { cookieBanner: true, lang: 'nl', cookieBannerText: 'Kies zelf.' } },
+    { editable: false },
+  );
+  assert.match(override, />Kies zelf\.</);
+  assert.match(override, />Accepteren</);
 });

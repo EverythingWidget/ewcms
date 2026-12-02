@@ -78,14 +78,16 @@ test('slotValue is the site snippet for that slot, skipped when empty or editabl
 test('customCodeMeta is always one line: Empty, or a label and a line count', () => {
   assert.equal(customCodeMeta(''), 'Empty');
   assert.equal(customCodeMeta('  \n  '), 'Empty');
-  assert.equal(customCodeMeta(GA4), 'GA4 · 8 lines');
+  assert.equal(customCodeMeta(slotStored(GA4)), 'GA4 · 8 lines');
   assert.equal(customCodeMeta(slotStored(GA4, true)), 'GA4 · 8 lines · Needs consent');
   assert.equal(
-    customCodeMeta('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXX"></iframe></noscript>'),
+    customCodeMeta({ html: '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXX"></iframe></noscript>', needsConsent: false }),
     'GTM · 1 line',
   );
-  assert.equal(customCodeMeta("fbq('init', '123');\nfbq('track', 'PageView');"), 'Meta pixel · 2 lines');
-  assert.equal(customCodeMeta('<div></div>\n<span></span>'), 'HTML · 2 lines');
+  assert.equal(customCodeMeta({ html: "fbq('init', '123');\nfbq('track', 'PageView');", needsConsent: false }), 'Meta pixel · 2 lines');
+  assert.equal(customCodeMeta({ html: '<div></div>\n<span></span>', needsConsent: false }), 'HTML · 2 lines');
+  // a leftover plain string is not read as HTML
+  assert.equal(customCodeMeta(GA4), 'Empty');
 });
 
 test('a site headEnd / bodyEnd appears unescaped in the right slot, only there', () => {

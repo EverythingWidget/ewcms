@@ -97,3 +97,12 @@ test('Cookie settings is in the published footer only when the cookie banner is 
   assert.match(foot, />Cookie settings</);
   assert.doesNotMatch(edit, /data-consent-settings/, 'omitted in the editor preview');
 });
+
+test('a Dutch site labels the footer link Cookie-instellingen', () => {
+  const [home] = render.getRoutes(content);
+  const on = { ...content, site: { ...content.site, cookieBanner: true, lang: 'nl' } };
+  const pub = render.renderRoute(home, on).body;
+  const foot = pub.slice(pub.indexOf('<footer class="site-footer"'));
+  assert.match(foot, />Cookie-instellingen</);
+  assert.doesNotMatch(foot, />Cookie settings</);
+});

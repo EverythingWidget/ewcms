@@ -113,7 +113,7 @@ export const ui = $state({
   widget: null,
   /** The selected widget's pop-up shown (a double click opens it; a single click only selects). */
   popup: false,
-  /** The open Custom code slot ({ file, slot }), or null. One settings pop-up at a time. */
+  /** The open Custom code slot ({ slot }), or null. One settings pop-up at a time. */
   customCode: null,
   /**
    * The pop-up closed by its × (or Esc): it stays closed when a widget is selected or added (a
@@ -317,11 +317,11 @@ export function closeSectionPopup() {
   ui.section = null;
 }
 
-/** Custom code slot `slot` of `file` opened in a settings pop-up (closes the widget/section one). */
-export function openCustomCode(file, slot) {
+/** Custom code slot `slot` opened in a settings pop-up (closes the widget/section one). */
+export function openCustomCode(slot) {
   closeSectionPopup();
   closePopup();
-  ui.customCode = { file, slot };
+  ui.customCode = { slot };
 }
 
 /** The Custom code pop-up closed. */

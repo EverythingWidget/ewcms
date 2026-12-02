@@ -5,8 +5,7 @@
   Each slot has a Needs consent checkbox: on, the slot is stored as `{ html, needsConsent: true }`
   and runs only after the cookie banner's Accept (off, or banner off: it never runs).
   A filled slot is always `{ html, needsConsent }` (never a plain string).
-    live, file  the site file (store path)
-    slots       SITE_SLOTS
+    live        the reactive store
     hint        the Hint copy
 -->
 <script>
@@ -20,21 +19,21 @@
   import { SITE_SLOTS, SLOT_LABELS, customCodeMeta, slotRecord, slotStored } from '../../render/custom-code.js';
   import { SITE } from '../../render/files.js';
 
-  let { live, file, slots = SITE_SLOTS, hint } = $props();
+  let { live, hint } = $props();
 
   const popup = createPopup();
   const open = $derived(
-    ui.customCode && ui.customCode.file === file ? ui.customCode.slot : null,
+    ui.customCode ? ui.customCode.slot : null,
   );
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
 
   function record(slot) {
-    return slotRecord(live.get(file, `/customCode/${slot}`));
+    return slotRecord(live.get(SITE, `/customCode/${slot}`));
   }
 
   function write(slot, html, needsConsent) {
-    live.store.set(file, `/customCode/${slot}`, slotStored(html, needsConsent), {
-      key: `text:${file}#/customCode/${slot}`,
+    live.store.set(SITE, `/customCode/${slot}`, slotStored(html, needsConsent), {
+      key: `text:${SITE}#/customCode/${slot}`,
       source: 'panel',
     });
   }
@@ -50,7 +49,7 @@
     // before CodeEditor mounts: its onUpdate can fire as it opens, and setHtml would
     // otherwise write with needsDraft still false, dropping needsConsent
     needsDraft = record(slot).needsConsent;
-    openCustomCode(file, slot);
+    openCustomCode(slot);
   }
 
   function setHtml(value) {
@@ -63,7 +62,7 @@
   }
 
   function slotId(slot) {
-    return `custom-code:${file}:${slot}`;
+    return `custom-code:${SITE}:${slot}`;
   }
 
   function card() {
@@ -77,14 +76,14 @@
 
 <Hint>{hint}</Hint>
 <ul class="slots">
-  {#each slots as slot (slot)}
+  {#each SITE_SLOTS as slot (slot)}
     <li data-custom-code-slot={slotId(slot)}>
       <ListItemRow
         icon="code"
         name={SLOT_LABELS[slot]}
-        meta={customCodeMeta(live.get(file, `/customCode/${slot}`))}
+        meta={customCodeMeta(live.get(SITE, `/customCode/${slot}`))}
         go
-        unsaved={live.changed(file, `/customCode/${slot}`)}
+        unsaved={live.changed(SITE, `/customCode/${slot}`)}
         selected={open === slot}
         onclick={() => openSlot(slot)}
       />
@@ -113,7 +112,7 @@
       label="Needs consent"
       type="boolean"
       value={needsDraft}
-      unsaved={live.changed(file, `/customCode/${open}`)}
+      unsaved={live.changed(SITE, `/customCode/${open}`)}
       onvalue={setNeeds}
     />
     {#if needsDraft && bannerOn}

@@ -19,11 +19,10 @@ export const SLOT_LABELS = {
 };
 
 /**
- * A slot as `{ html, needsConsent }`. A leftover string is `{ html, needsConsent: false }`.
- * Empty or unknown: `{ html: '', needsConsent: false }`.
+ * A slot as `{ html, needsConsent }`. A leftover string or unknown value is empty
+ * (check rejects a leftover string; this does not treat it as HTML).
  */
 export function slotRecord(value) {
-  if (typeof value === 'string') return { html: value, needsConsent: false };
   if (value && typeof value === 'object' && !Array.isArray(value) && typeof value.html === 'string') {
     return { html: value.html, needsConsent: value.needsConsent === true };
   }
