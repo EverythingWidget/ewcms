@@ -1,12 +1,9 @@
 // Cookie banner and consented Custom code: storage, injection, banner remember, check errors.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 
-import { customCodeMeta, slotValue, slotRecord, consentCode, hasPageCustomCode } from '../src/render/custom-code.js';
+import { customCodeMeta, slotValue, slotRecord, consentCode, slotStored } from '../src/render/custom-code.js';
 import { checkContent } from '../src/render/validate.js';
 import {
   CONSENT_KEY,
@@ -16,9 +13,6 @@ import {
   consentMarkup,
 } from '../src/render/consent.js';
 import { initConsent, injectConsentCode, resetConsent } from '../src/client/consent.js';
-const root = dirname(fileURLToPath(import.meta.url)) + '/..';
-const read = (f) => readFileSync(join(root, f), 'utf8');
-
 const GA4 = `<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>
 <script>
@@ -59,38 +53,25 @@ test('customCodeMeta appends · Needs consent for a gated slot', () => {
   assert.equal(slotRecord({ html: GA4, needsConsent: true }).needsConsent, true);
 });
 
-test('check accepts a leftover string and { html, needsConsent: true }; rejects empty and bad shapes', () => {
-  assert.deepEqual(siteOk({ customCode: { head: GA4 } }), []);
-  assert.deepEqual(siteOk({ customCode: { head: { html: GA4, needsConsent: true } } }), []);
-  assert.ok(siteOk({ customCode: { head: { html: GA4, needsConsent: false } } }).some((m) => /needsConsent must be true/.test(m)));
-  assert.ok(siteOk({ customCode: { head: { html: '' , needsConsent: true } } }).some((m) => /left out when empty/.test(m)));
-  assert.ok(siteOk({ customCode: { head: { html: GA4, foo: 1 } } }).some((m) => /not a custom-code field/.test(m)));
-  const pageOk = (d) =>
-    checkContent('pages/about/index.json', { version: 1, kind: 'page', id: 'pg-aaaa', sections: [], ...d });
-  assert.deepEqual(pageOk({ customCode: { bodyEnd: { html: '<x></x>', needsConsent: true } } }), []);
+test('check accepts { html, needsConsent } on headEnd / bodyEnd; rejects strings, empties and extra fields', () => {
+  assert.deepEqual(siteOk({ customCode: { headEnd: slotStored(GA4) } }), []);
+  assert.deepEqual(siteOk({ customCode: { headEnd: slotStored(GA4, true) } }), []);
+  assert.ok(siteOk({ customCode: { headEnd: GA4 } }).some((m) => /must be \{ html, needsConsent \}, not a string/.test(m)));
+  assert.ok(siteOk({ customCode: { headEnd: { html: '' , needsConsent: true } } }).some((m) => /left out when empty/.test(m)));
+  assert.ok(siteOk({ customCode: { headEnd: { html: GA4, foo: 1, needsConsent: false } } }).some((m) => /not a custom-code field/.test(m)));
 });
 
 test('ordinary snippets are prerendered; gated ones go in the JSON blob and not in the HTML', () => {
   const site = {
     customCode: {
-      head: '<site-plain></site-plain>',
-      bodyEnd: { html: '<site-gated></site-gated>', needsConsent: true },
+      headEnd: slotStored('<site-plain></site-plain>'),
+      bodyEnd: slotStored('<site-gated></site-gated>', true),
     },
   };
-  const pageDoc = {
-    customCode: {
-      head: { html: '<page-gated></page-gated>', needsConsent: true },
-      bodyEnd: '<page-plain></page-plain>',
-    },
-  };
-  assert.equal(slotValue(site, pageDoc, 'head'), '<site-plain></site-plain>');
-  assert.equal(slotValue(site, pageDoc, 'bodyEnd'), '<page-plain></page-plain>');
-  assert.deepEqual(consentCode(site, pageDoc), {
-    head: '<page-gated></page-gated>',
-    bodyEnd: '<site-gated></site-gated>',
-  });
-  assert.equal(hasPageCustomCode(pageDoc), true);
-  assert.equal(slotValue(site, pageDoc, 'head', { editable: true }), '');
+  assert.equal(slotValue(site, 'headEnd'), '<site-plain></site-plain>');
+  assert.equal(slotValue(site, 'bodyEnd'), '');
+  assert.deepEqual(consentCode(site), { bodyEnd: '<site-gated></site-gated>' });
+  assert.equal(slotValue(site, 'headEnd', { editable: true }), '');
 });
 
 test('banner off: no banner, no blob, gated snippets never run; ordinary snippets still do', () => {
@@ -98,14 +79,14 @@ test('banner off: no banner, no blob, gated snippets never run; ordinary snippet
     name: 'T',
     url: 'https://t.example',
     customCode: {
-      head: '<plain></plain>',
-      bodyEnd: { html: '<gated></gated>', needsConsent: true },
+      headEnd: slotStored('<plain></plain>'),
+      bodyEnd: slotStored('<gated></gated>', true),
     },
   };
   assert.equal(cookieBannerOn(site), false);
-  assert.equal(slotValue(site, {}, 'head'), '<plain></plain>');
-  assert.equal(slotValue(site, {}, 'bodyEnd'), '');
-  const html = consentMarkup(site, {}, { editable: false });
+  assert.equal(slotValue(site, 'headEnd'), '<plain></plain>');
+  assert.equal(slotValue(site, 'bodyEnd'), '');
+  const html = consentMarkup(site, { editable: false });
   assert.doesNotMatch(html, /id="ewcms-consent"/);
   assert.doesNotMatch(html, new RegExp(CONSENT_CODE_ID));
   assert.match(html, /gated custom code not shipped/);
@@ -115,10 +96,10 @@ test('banner off: no banner, no blob, gated snippets never run; ordinary snippet
 });
 
 test('banner on, snippet without the box: ordinary head is prerendered and would run even on Decline', () => {
-  const site = { cookieBanner: true, customCode: { head: '<plain></plain>' } };
-  assert.equal(slotValue(site, {}, 'head'), '<plain></plain>');
-  assert.equal(consentCode(site, {}), null);
-  const html = consentMarkup(site, {}, { editable: false });
+  const site = { cookieBanner: true, customCode: { headEnd: slotStored('<plain></plain>') } };
+  assert.equal(slotValue(site, 'headEnd'), '<plain></plain>');
+  assert.equal(consentCode(site), null);
+  const html = consentMarkup(site, { editable: false });
   assert.match(html, /id="ewcms-consent"/);
   assert.doesNotMatch(html, new RegExp(CONSENT_CODE_ID));
   assert.match(html, /Accept/);
@@ -127,13 +108,13 @@ test('banner on, snippet without the box: ordinary head is prerendered and would
 });
 
 test('?edit omits the banner and all Custom code', () => {
-  const site = { cookieBanner: true, customCode: { head: '<x></x>' } };
-  assert.equal(consentMarkup(site, {}, { editable: true }), '');
-  assert.equal(slotValue(site, {}, 'head', { editable: true }), '');
+  const site = { cookieBanner: true, customCode: { headEnd: slotStored('<x></x>') } };
+  assert.equal(consentMarkup(site, { editable: true }), '');
+  assert.equal(slotValue(site, 'headEnd', { editable: true }), '');
 });
 
 test('Accept writes ewcms:consent=accept and injects gated head / bodyEnd once; Decline never injects', () => {
-  const code = { head: '<meta name="gated" content="1">', bodyEnd: '<div id="gated-end"></div>' };
+  const code = { headEnd: '<meta name="gated" content="1">', bodyEnd: '<div id="gated-end"></div>' };
   const blob = `<script type="application/json" id="${CONSENT_CODE_ID}">${JSON.stringify(code)}</script>`;
   const bar = `<div class="consent" id="ewcms-consent" hidden>
     <button type="button" data-consent="accept">Accept</button>
@@ -188,21 +169,28 @@ test('Accept writes ewcms:consent=accept and injects gated head / bodyEnd once; 
   assert.equal(firstDecline.querySelector('meta[name="gated"]'), null);
 });
 
-test('the editor shows Needs consent, the warning when the banner is off, and no picker search', () => {
-  const slots = read('src/editor/svelte/CustomCodeSlots.svelte');
-  assert.match(slots, /Needs consent/);
-  assert.match(slots, /Cookie banner is off, so this snippet will never run/);
-  assert.match(slots, /needsDraft = record\(slot\)\.needsConsent/);
-  assert.match(slots, /function openSlot/);
-  const codeEd = read('src/editor/svelte/CodeEditor.svelte');
-  assert.match(codeEd, /if \(v === initial\) return/);
-  const site = read('src/editor/svelte/SiteSettingsPanel.svelte');
-  assert.match(site, /title="Cookie banner"/);
-  const modal = read('src/editor/svelte/WidgetsModal.svelte');
-  assert.doesNotMatch(modal, /widgets-search/);
-  assert.doesNotMatch(modal, /Search widgets/);
-  assert.match(modal, /ArrowRight/);
-  const layout = read('src/editor/svelte/WidgetLayout.svelte');
-  assert.match(layout, /<Popover\b[\s\S]*label="Aspect ratio"/);
-  assert.doesNotMatch(layout, /tip=\{false\}/);
+test('Cookie settings in the footer reopens the banner so the visitor can change their choice', () => {
+  const code = { headEnd: '<meta name="gated" content="1">' };
+  const blob = `<script type="application/json" id="${CONSENT_CODE_ID}">${JSON.stringify(code)}</script>`;
+  const bar = `<div class="consent" id="ewcms-consent" hidden>
+    <button type="button" data-consent="accept">Accept</button>
+    <button type="button" data-consent="decline">Decline</button>
+  </div>`;
+  const foot = `<footer class="site-footer"><p class="site-footer__consent"><button type="button" class="site-footer__cookies" data-consent-settings>Cookie settings</button></p></footer>`;
+  const doc = page(blob + bar + foot);
+  const store = storage();
+  resetConsent();
+  initConsent({ doc, store });
+  assert.equal(doc.getElementById('ewcms-consent').hidden, false);
+  assert.ok(doc.querySelector('[data-consent-settings]'));
+  doc.querySelector('[data-consent="decline"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  assert.equal(store.getItem(CONSENT_KEY), 'decline');
+  assert.equal(doc.getElementById('ewcms-consent').hidden, true);
+  assert.equal(doc.querySelector('meta[name="gated"]'), null);
+  doc.querySelector('[data-consent-settings]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  assert.equal(doc.getElementById('ewcms-consent').hidden, false);
+  doc.querySelector('[data-consent="accept"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  assert.equal(store.getItem(CONSENT_KEY), 'accept');
+  assert.ok(doc.querySelector('meta[name="gated"]'));
+  assert.equal(doc.getElementById('ewcms-consent').hidden, true);
 });

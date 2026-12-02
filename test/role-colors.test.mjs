@@ -103,3 +103,29 @@ test('a leftover colorTheme is not read: the class comes only from roleColorsNam
   assert.equal(sectionClass({ colorTheme: 'light' }), 'sec');
   assert.equal(sectionClass({ roleColorsName: 'light' }), 'sec rc-light');
 });
+
+const COLOUR = /\bcolours?\b/i;
+const COLOUR_SCAN = new Set([
+  'docs/COLORS.md',
+  'docs/building-blocks.md',
+]);
+
+test('no leftover "colour" in src comments and the color docs, and no "color theme" outside leftover-key errors', () => {
+  const hits = [];
+  for (const file of walk(ROOT)) {
+    const rel = relative(ROOT, file);
+    if (rel === 'CHANGELOG.md' || rel === 'test/role-colors.test.mjs') continue;
+    let text;
+    try {
+      text = readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    const scanColour = rel.startsWith('src/') || COLOUR_SCAN.has(rel);
+    for (const [i, line] of text.split(/\n/).entries()) {
+      if (allowed(line)) continue;
+      if (scanColour && COLOUR.test(line)) hits.push(`${rel}:${i + 1}: ${line.trim()}`);
+    }
+  }
+  assert.deepEqual(hits, []);
+});

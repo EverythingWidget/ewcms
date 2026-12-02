@@ -218,7 +218,7 @@ test('F98: the Heading has a phone size capped at its max, as the Title', () => 
   }
 });
 
-test('M1: check warns about colour tokens a site still sets (they colour nothing of the engine)', () => {
+test('M1: check warns about color tokens a site still sets (they color nothing of the engine)', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
   try {
     fs.mkdirSync(path.join(root, 'theme'));
@@ -234,11 +234,11 @@ test('M1: check warns about colour tokens a site still sets (they colour nothing
       ].join('\n'),
     );
     const w = themeWarning(loadSiteConfig(root));
-    assert.match(w, /theme\/tokens\.scss sets 3 colour token\(s\) \(--bg, --btn-bg, --type-label-color\)/);
+    assert.match(w, /theme\/tokens\.scss sets 3 color token\(s\) \(--bg, --btn-bg, --type-label-color\)/);
     assert.match(w, /content\/theme\.json "palette" and "roleColors"/);
     // fixed by design (text over a photo, the error colour, shades), or commented out: nothing to say
     tokens('  --hero-fg: #fff;\n  --error: #e5776b;\n  // --bg: #000;');
-    assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /colour token/);
+    assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /color token/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

@@ -5,7 +5,7 @@
  *                           ──►  .generated/media.json                    (manifest)
  *
  * The manifest stores, per source photo: intrinsic width/height, the generated
- * srcset, a tiny blurred placeholder (LQIP) and the dominant colour, which the
+ * srcset, a tiny blurred placeholder (LQIP) and the dominant color, which the
  * templates use for album accents when an album has no explicit `accent` (else the theme --accent).
  *
  * If `sharp` isn't installed, originals are copied as-is and the site still works

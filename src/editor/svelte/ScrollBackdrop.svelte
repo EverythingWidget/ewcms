@@ -192,7 +192,7 @@
 </div>
 
 <style lang="scss">
-  // switched off: the labels and values go quiet (colour only: nothing moves)
+  // switched off: the labels and values go quiet (color only: nothing moves)
   .bd--off :global(:is(.tf__label, .photo__label, .seg__btn)) {
     color: var(--c-text-faint);
   }

@@ -3,7 +3,7 @@
  * -> public/media/) and uploads to Cloudflare R2 (src/cli/r2.mjs), so both get the same
  * treatment: auto-rotated from EXIF, metadata stripped (sharp writes none unless asked: no
  * GPS, no camera data), WebP at WIDTHS (never wider than the original), the size, a tiny
- * blurred placeholder (LQIP) and the most vivid colour (album accents).
+ * blurred placeholder (LQIP) and the most vivid color (album accents).
  */
 export const WIDTHS = [480, 960, 1600];
 const QUALITY = 78;
@@ -42,8 +42,8 @@ const hex = ({ r, g, b }) =>
   '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
 
 /**
- * Most "vivid" colour of a photo: bucket pixels by hue, weight by saturation ×
- * mid-lightness, return the average colour of the strongest bucket. Greyscale
+ * Most "vivid" color of a photo: bucket pixels by hue, weight by saturation ×
+ * mid-lightness, return the average color of the strongest bucket. Greyscale
  * photos return a grey (templates then leave --accent to the theme).
  */
 async function vividColor(sharp, input) {

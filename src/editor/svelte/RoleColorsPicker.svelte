@@ -6,13 +6,13 @@
     live      the reactive store (live.svelte.js)
     file      the content file it edits (theme.json, a page, header.json)
     ptr       its pointer there ('/roleColorsName', '/sections/2/roleColorsName')
-    fallback  the theme it shows when it picks none (the site's own: Darkest; a section's: the
-              site's theme)
+    fallback  the role colors it shows when it picks none (the site's own: Darkest; a section's: the
+              site's role colors)
     follow    what it follows ('site': a section's, the header's), or '' (the site's own picker:
               nothing to follow). Following: a "The site's" choice first (`The ${follow}'s`, so
               another follow value would read "The page's"), stored as nothing (left out); left
-              out, the inherited theme shows dimmed (the Select's placeholder); every theme pick
-              is stored, the site's own theme too (its own, it stays when the site's changes);
+              out, the inherited role colors show dimmed (the Select's placeholder); every role-colors pick
+              is stored, the site's own role colors too (its own, it stays when the site's changes);
               the reset reads "Use the site's". Not following (the site's): picking the
               fallback stores nothing, as its reset (Use Darkest) does
     label, help  the Field's

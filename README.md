@@ -362,11 +362,11 @@ site settings can live side by side):
 | `content/header.json`                | the **menus**: the header (nav pill, dropdowns, phone menu; see "Menu")                                                                                                                                                                                                                                           |
 | `content/footer.json`                | the **footer**: `{ version, kind: "part", sections }`, sections and widgets exactly like a page's, under every page (see "Footer")                                                                                                                                                                                |
 | `content/en/strings.json`            | UI text of the templates: the menu button and clock labels (`header.menu`, `header.close`, `header.clock`)                                                                                                                                                                                                        |
-| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogPhoto`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ head, bodyEnd }`, see "Custom code"), optional **cookie banner** (`cookieBanner`, `cookieBannerText`, see "Cookie banner"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
+| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogPhoto`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ headEnd, bodyEnd }`, each `{ html, needsConsent }`, see "Custom code"), optional **cookie banner** (`cookieBanner`, `cookieBannerText`, see "Cookie banner"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
 | `content/theme.json`                 | the **theme's values** (Theme area): `color` (`brand`: `--brand`, `themeColor`: the theme-color meta; `#rrggbb`, `scheme`: the color-scheme meta; `dark`, `light`, …), `typography` (the text styles' sizes, see "Type scale"), `layout` (contained width, space between sections). Optional: left out, the theme's `tokens.scss` defaults |
 | `content/animations.json`            | **every animation** (see below)                                                                                                                                                                                                                                                                                   |
 | `content/en/pages/index.json`        | home: its `sections` of widgets (the hero first: the big name, its text and the **scattered hero photos**, position `x/y/w` in %, `phone` over them (`{ x?, y?, w? }`, `null`: hidden on phones), `depth`, `layer` back/front), curtain text                                                                      |
-| `content/en/pages/<page>/index.json` | the other pages: their `sections` of widgets (see "Layout"), curtain text, `meta`: its title, description, share photo, `noindex`, canonical (see "SEO"), optional `customCode` (`{ head, bodyEnd }`, a slot may be `{ html, needsConsent: true }`, see "Custom code")                                                                                                                                                          |
+| `content/en/pages/<page>/index.json` | the other pages: their `sections` of widgets (see "Layout"), curtain text, `meta`: its title, description, share photo, `noindex`, canonical (see "SEO"), no per-page `customCode` (Custom code is site-wide, see "Custom code")                                                                                                                                                          |
 | `content/en/sources/people.json`     | models: `id`, `slug`, `title`, role, `body`, location, `accent`, `cover` (the path of one of its photos), `photos[]` (photo paths)                                                                                                                                                                                |
 | `content/en/sources/places.json`     | places, same shape                                                                                                                                                                                                                                                                                                |
 | `content/en/sources/projects.json`   | projects: title, type, year, body, url, photo; `linkOut: true` makes the menus link straight to its `url`                                                                                                                                                                                                         |
@@ -1571,28 +1571,28 @@ rejected: scripts go in Custom code.
 A site setting (`content/site.json` `cookieBanner`, optional `cookieBannerText`), off by
 default (the key is omitted). The published site shows a bar with **Accept** and **Decline**
 only, using the site's Role colors. The choice is stored at `localStorage['ewcms:consent']`
-(`accept` or `decline`) on that origin. The bar is omitted in the `?edit` preview. Map, Video
-and Embed are not gated by it.
+(`accept` or `decline`) on that origin. When the banner is on, a **Cookie settings** link in
+the site footer reopens it so the visitor can change their choice (always in the flow, so
+nothing jumps after they have chosen). The bar and the link are omitted in the `?edit`
+preview. Map, Video and Embed are not gated by it.
 
 ### Custom code
 
-Site-wide and per-page HTML/JS (tracking, a booking widget), pasted as written and inserted
-raw into the prerendered page. Edited in the editor: Site settings > Custom code, and a
-page's Settings tab (the Custom code card). It does not run in the `?edit`
-preview.
+Site-wide HTML/JS (tracking, a booking widget), pasted as written and inserted raw into
+the prerendered page. Edited in the editor: Site settings > Custom code. It does not run
+in the `?edit` preview. Custom code is not per page: `ewcms check` rejects a `customCode`
+key on a page.
 
-**Site** (`content/site.json` `customCode`) and **a page** (`customCode` in its `index.json`,
-a sibling of `meta`, not inside it) use the same keys, all optional; omit empty strings,
-and omit the object when nothing is set: `head` (end of `<head>`, after SEO and theme,
-before the client module) and `bodyEnd` (end of `<body>`). A slot is a string, or
-`{ "html": "…", "needsConsent": true }` when **Needs consent** is on: that snippet is not
-written into the HTML, and runs only after the visitor accepts the cookie banner (it never
-runs when the banner is off). The row meta appends ` · Needs consent`. Site code runs once per full
-load and is not re-run when the visitor opens another page (it lives outside `<main>`,
-which is all the client router swaps). In each slot the site's code comes first, then the
-page's. Because a swap would neither run the incoming page's code nor remove the previous
-page's, the router does a full page load when the current page or the destination has any
-per-page custom code (`data-custom-code` on `<main>`).
+**Site** (`content/site.json` `customCode`), optional; omit empty slots, and omit the
+object when nothing is set. The keys are `headEnd` (end of `<head>`, after SEO and theme,
+before the client module) and `bodyEnd` (end of `<body>`). Each slot is
+`{ "html": "…", "needsConsent": true or false }`. When **Needs consent** is on, that snippet
+is not written into the HTML, and runs only after the visitor accepts the cookie banner
+(it never runs when the banner is off). The row meta appends ` · Needs consent`. Site code
+runs once per visit and is not re-run when the visitor opens another page (it lives
+outside `<main>`, which is all the client router swaps). A leftover `head` key is a
+check error (rename it to `headEnd`). A leftover plain string is a check error (store
+`{ html, needsConsent }` instead).
 
 
 ### Photos

@@ -228,7 +228,7 @@ $hero-em-per-char: 0.6;
 }
 
 // the first photo full-bleed under a dark gradient, the name bottom-left: its text in the
-// fixed colours over a photo (--hero-fg, --hero-muted: the theme's), not the Role colors'
+// fixed colors over a photo (--hero-fg, --hero-muted: the theme's), not the Role colors'
 .hero--behind {
   --color-text: var(--hero-fg);
   --smart-faded: var(--hero-muted);

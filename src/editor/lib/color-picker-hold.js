@@ -1,5 +1,5 @@
 /**
- * One undo step for a colour-picker session: hold while the popover is open, release
+ * One undo step for a color-picker session: hold while the popover is open, release
  * when it closes, unmounts, or the key changes (ColorPickerPopover's $effect cleanup).
  */
 export function bindColorHold(store, open, holdKey) {

@@ -30,7 +30,7 @@ import { TYPE_VARS, checkType, typeVarList } from './layout/type.js';
 import { LAYOUT_VARS, checkLayout, layoutVarList } from './layout/contain.js';
 import { PALETTE_VARS, checkColors, paletteVarList } from './colors.js';
 
-/** A colour in theme.json: #rrggbb only. */
+/** A color in theme.json: #rrggbb only. */
 export const isThemeColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** color.scheme values the color-scheme meta accepts. */
@@ -62,7 +62,7 @@ const colorOf = (theme, key) => {
   return isThemeColor(v) ? v.toLowerCase() : '';
 };
 
-/** The brand colour theme.json sets, or '' (the theme's --brand). */
+/** The brand color that theme.json sets, or '' (the theme's --brand). */
 export const brandOf = (theme) => colorOf(theme, 'brand');
 
 /** The theme-color meta theme.json sets, or '' (none). */

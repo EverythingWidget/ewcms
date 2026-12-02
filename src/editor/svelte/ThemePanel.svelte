@@ -436,7 +436,7 @@
     margin-top: var(--space-3); // plus the part's 12px gap: 24px above the first style
   }
 
-  // a style's name: 14px, medium, the regular text colour; 24px row, 4px grid
+  // a style's name: 14px, medium, the regular text color; 24px row, 4px grid
   .style-name {
     @include row(var(--space-2));
     margin: 0 0 var(--space-2);

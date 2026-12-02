@@ -21,7 +21,7 @@ export function tokensOf(...sources) {
   return value;
 }
 
-/** A hex colour's rgb channels ("#3cf" -> "51 204 255"), for rgb(… / alpha) tints. */
+/** A hex color's rgb channels ("#3cf" -> "51 204 255"), for rgb(… / alpha) tints. */
 export function rgbOf(hex) {
   const h = String(hex).replace('#', '');
   const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h;

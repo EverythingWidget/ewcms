@@ -38,7 +38,7 @@ import { LINE_STYLES } from '../../render/text.js';
 import { isObject } from '../../render/is.js';
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
-/** A custom colour as typed: #rgb or #rrggbb (any case). */
+/** A custom color as typed: #rgb or #rrggbb (any case). */
 export const isHexColor = (v) => typeof v === 'string' && HEX.test(v.trim());
 /** #rgb → #rrggbb, lowercase (the native picker and the dots need the long form). */
 export const longHex = (v) => {
@@ -66,7 +66,7 @@ export const isCustomSlot = (theme, i) => paletteOf(theme)[i] !== defaultPalette
 
 /**
  * Slot i set to `hex` (undefined: back to the default's): the value for /palette, the whole
- * array (undefined when it is the default's again); null when `hex` isn't a colour.
+ * array (undefined when it is the default's again); null when `hex` isn't a color.
  */
 export function paletteEdit(theme, i, hex) {
   if (!(i >= 0 && i < PALETTE_SIZE)) return null;
@@ -80,7 +80,7 @@ export function paletteEdit(theme, i, hex) {
 /* ---------- a page's own palette (the page's Style tab, PageStylePanel.svelte) ---------- */
 
 /**
- * A page's 5 slots as its Style tab shows them: [{ hex, own }], hex its own colour or the site's
+ * A page's 5 slots as its Style tab shows them: [{ hex, own }], hex its own color or the site's
  * (theme.json's palette, else the engine's), own whether the page sets it.
  */
 export function pagePaletteShown(theme, page) {
@@ -91,7 +91,7 @@ export function pagePaletteShown(theme, page) {
 /**
  * Slot i of a page set to `hex` (undefined: the site's again): the value for the page's
  * /palette, 5 × (#rrggbb | null), undefined when every slot is the site's (left out); null when
- * `hex` isn't a colour.
+ * `hex` isn't a color.
  */
 export function pagePaletteEdit(page, i, hex) {
   if (!(i >= 0 && i < PALETTE_SIZE)) return null;
@@ -110,11 +110,11 @@ const own = (theme, name) => {
 const norm = (v) => (typeof v === 'string' ? (isHexColor(v) ? longHex(v) : v.toLowerCase()) : v);
 
 /**
- * Where a role or sub-role lives in theme.json: { theme, key } a theme's role; with textStyle a
+ * Where a role or sub-role lives in theme.json: { roleColors, key } a role colors' role; with textStyle a
  * text style's sub-role (key unused); with template its template's (key a TEMPLATE_ROLES one,
  * or textStyle).
  */
-export function rolePointer({ theme: name, key, textStyle, template }) {
+export function rolePointer({ roleColors: name, key, textStyle, template }) {
   const at = `/roleColors/${name}${template ? `/templates/${template}` : ''}`;
   return textStyle ? `${at}/textStyles/${textStyle}` : `${at}/${key}`;
 }
@@ -139,7 +139,7 @@ export function followsOf({ key, textStyle, template }) {
  * default; a sub-role set at all), follows ('' for a base role), transparent, glass, mode (Button) }.
  */
 export function roleRow(theme, spec) {
-  const { theme: name, key, textStyle, template } = spec;
+  const { roleColors: name, key, textStyle, template } = spec;
   const roles = rolesOf(theme, name);
   let ownValue;
   let shown;
@@ -193,7 +193,7 @@ export function roleRow(theme, spec) {
  * again. null when the value isn't one the role takes.
  */
 export function roleEdit(theme, spec, value) {
-  const { theme: name, key, textStyle, template } = spec;
+  const { roleColors: name, key, textStyle, template } = spec;
   if (!ROLE_COLORS_NAMES.includes(name)) return null;
   const r = textStyle ? { transparent: false, glass: false } : roleOf(key);
   if (!r || (template && !textStyle && !TEMPLATE_ROLES.includes(key))) return null;
@@ -206,37 +206,37 @@ export function roleEdit(theme, spec, value) {
 }
 
 /**
- * The Button row's Glass / Color / Transparent: the value a mode stores. Color keeps the colour already
- * there, else takes the theme's Accent (a colour to start from; the dots change it).
+ * The Button row's Glass / Color / Transparent: the value a mode stores. Color keeps the color already
+ * there, else takes the theme's Accent (a color to start from; the dots change it).
  */
 export function buttonModeValue(theme, spec, mode) {
   if (mode === 'glass' || mode === 'transparent') return mode;
   const now = roleRow(theme, spec).shown;
   if (buttonModeOf(now) === 'color') return now;
-  return rolesOf(theme, spec.theme).accent;
+  return rolesOf(theme, spec.roleColors).accent;
 }
 
-/** A role value as a colour for a dot or a chip: '#rrggbb', or '' for transparent / glass. */
+/** A role value as a color for a dot or a chip: '#rrggbb', or '' for transparent / glass. */
 export function swatchOf(theme, v) {
   if (Number.isInteger(v)) return paletteOf(theme)[v - 1] || '';
   return isHexColor(v) ? longHex(v) : '';
 }
 
-/** A theme's preview chip: { background, text, title (the Title text style), accent } as colours ('' for transparent). */
+/** A role colors' preview chip: { background, text, title (the Title text style), accent } as colors ('' for transparent). */
 export function previewOf(theme, name) {
   const r = rolesOf(theme, name);
   return {
     background: swatchOf(theme, r.background),
     text: swatchOf(theme, r.text),
-    title: swatchOf(theme, roleRow(theme, { theme: name, textStyle: 'title' }).shown),
+    title: swatchOf(theme, roleRow(theme, { roleColors: name, textStyle: 'title' }).shown),
     accent: swatchOf(theme, r.accent),
   };
 }
 
-/** How many of a theme's roles and sub-roles theme.json sets (its card's "custom" count). */
+/** How many of a role colors' roles and sub-roles theme.json sets (its card's "custom" count). */
 export function customCount(theme, name) {
   const set = own(theme, name);
-  let n = ROLES.filter((r) => roleRow(theme, { theme: name, key: r.key }).custom).length;
+  let n = ROLES.filter((r) => roleRow(theme, { roleColors: name, key: r.key }).custom).length;
   n += Object.keys(textStyleRolesOf(set)).length + Object.keys(opacityOf(set)).length;
   for (const t of Object.values(isObject(set.templates) ? set.templates : {}))
     if (isObject(t))
@@ -264,15 +264,15 @@ export const FOLLOW = 'follow';
 
 /**
  * A picker that follows something (follow: true; not the site's own): what to store for a pick.
- * Follow: undefined (left out: it follows); a theme: that theme, even the one it follows (an
- * explicit pick of the same theme is its own and stays when the site's changes); else undefined.
+ * Follow: undefined (left out: it follows); one of the role colors: that name, even the one it follows (an
+ * explicit pick of the same role colors is its own and stays when the site's changes); else undefined.
  */
 export const followEdit = (picked) => (ROLE_COLORS_NAMES.includes(picked) ? picked : undefined);
 
 /**
- * What a following picker shows for a stored value: { value, own, inherited }. own: a theme of
- * its own (stored); else value '' (no option: the Select shows the inherited theme dimmed, its
- * placeholder) and inherited the theme it follows.
+ * What a following picker shows for a stored value: { value, own, inherited }. own: one of the role colors
+ * of its own (stored); else value '' (no option: the Select shows the inherited role colors dimmed, its
+ * placeholder) and inherited the role colors it follows.
  */
 export const followShown = (stored, fallback) =>
   ROLE_COLORS_NAMES.includes(stored)
@@ -284,7 +284,7 @@ export const siteRoleColorsEdit = (name) => roleColorsEdit(name, DEFAULT_ROLE_CO
 export { siteRoleColorsOf };
 
 /**
- * The text style rows, right after Text in a theme and a template entry: the 7 text styles in the
+ * The text style rows, right after Text in a role colors and a template entry: the 7 text styles in the
  * editor's picker order (Title, Heading, Subheading, Statement, Paragraph, Label, Small).
  */
 export const TEXT_STYLE_ROWS = Object.freeze(
@@ -294,7 +294,7 @@ export const TEXT_STYLE_ROWS = Object.freeze(
 /* ---------- a fill role's opacity ---------- */
 
 /** Where a fill role's opacity lives: /roleColors/<name>[/templates/<id>]/opacity/<key>. */
-export const opacityPointer = ({ theme: name, key, template }) =>
+export const opacityPointer = ({ roleColors: name, key, template }) =>
   `/roleColors/${name}${template ? `/templates/${template}` : ''}/opacity/${key}`;
 
 /** Can this row have an opacity: a fill role (never a text role or a text style). */
@@ -303,12 +303,12 @@ export const hasOpacity = ({ key, textStyle, template }) =>
 
 /**
  * A fill row's opacity: { own (its percent in theme.json, else undefined), inherited (what it is
- * when empty: 100, a template's the section's), shown, off (no colour to make see-through: a
+ * when empty: 100, a template's the section's), shown, off (no color to make see-through: a
  * Transparent fill, a Glass or Transparent button) }; null for a row that has none.
  */
 export function opacityRow(theme, spec) {
   if (!hasOpacity(spec)) return null;
-  const { theme: name, key, template } = spec;
+  const { roleColors: name, key, template } = spec;
   const section = opacityOf(own(theme, name))[key];
   let ownValue;
   let inherited = 100;
@@ -334,7 +334,7 @@ export function opacityRow(theme, spec) {
  * see-through one). null when it isn't a whole percent 0-100 or the row has no opacity.
  */
 export function opacityEdit(theme, spec, pct) {
-  if (!ROLE_COLORS_NAMES.includes(spec.theme) || !hasOpacity(spec)) return null;
+  if (!ROLE_COLORS_NAMES.includes(spec.roleColors) || !hasOpacity(spec)) return null;
   const ptr = opacityPointer(spec);
   if (pct === undefined) return { ptr, value: undefined };
   if (!isOpacity(pct)) return null;
@@ -342,12 +342,12 @@ export function opacityEdit(theme, spec, pct) {
 }
 
 /**
- * A fill row's reset: its colour and its opacity back to the default (a template's: following the
+ * A fill row's reset: its color and its opacity back to the default (a template's: following the
  * section's) as one edit, { ptr, value } on the theme's (or template entry's) object; empty
  * objects left out.
  */
 export function roleResetEdit(theme, spec) {
-  const { theme: name, key, template } = spec;
+  const { roleColors: name, key, template } = spec;
   const ptr = `/roleColors/${name}${template ? `/templates/${template}` : ''}`;
   const base = own(theme, name);
   const cur = template ? (isObject(base.templates) ? base.templates[template] : undefined) : base;
@@ -367,12 +367,12 @@ export function roleResetEdit(theme, spec) {
  */
 export function contrastRow(theme, spec) {
   if (spec.textStyle) return null;
-  return contrastIndex(theme, spec.theme, spec.template).get(spec.key) || null;
+  return contrastIndex(theme, spec.roleColors, spec.template).get(spec.key) || null;
 }
 
 /**
- * A theme's (or one template's in it) contrast results by role key, worked out once: the panel
- * builds one per theme card and one for the template its Templates fold shows, then each row
+ * A role colors' (or one template's in it) contrast results by role key, worked out once: the panel
+ * builds one per role-colors card and one for the template its Templates fold shows, then each row
  * looks its own up (not a check per row).
  */
 export function contrastIndex(theme, name, template = null) {

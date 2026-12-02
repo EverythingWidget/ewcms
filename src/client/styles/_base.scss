@@ -6,8 +6,8 @@
   box-sizing: border-box;
 }
 
-// colours: the Role colors' roles and smart colours only (src/render/colors.js), never a
-// fixed colour (test/no-baked-colors.test.mjs); a section, the header or a template re-sets them
+// colors: the Role colors' roles and smart colors only (src/render/colors.js), never a
+// fixed color (test/no-baked-colors.test.mjs); a section, the header or a template re-sets them
 html {
   background: var(--color-background);
   color: var(--color-text);
@@ -88,7 +88,7 @@ sup {
   vertical-align: top;
   letter-spacing: 0;
 }
-// selected text and the skip link's colours: tokens (a theme's tokens.scss), these defaults
+// selected text and the skip link's colors: tokens (a theme's tokens.scss), these defaults
 ::selection {
   background: var(--smart-selection);
   color: var(--color-text);

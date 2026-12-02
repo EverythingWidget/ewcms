@@ -468,7 +468,7 @@
     }
   }
 
-  // what it shows: one muted line; nothing: the notice colour
+  // what it shows: one muted line; nothing: the notice color
   .bs__shows {
     @include row(var(--space-2));
     @include muted;

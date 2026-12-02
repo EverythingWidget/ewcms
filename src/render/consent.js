@@ -28,9 +28,9 @@ export function bannerText(site) {
  * when the banner is off (gated snippets are not shipped, so they never run).
  * `editable`: same rule as Custom code.
  */
-export function consentMarkup(site, page, { editable = false } = {}) {
+export function consentMarkup(site, { editable = false } = {}) {
   if (editable) return '';
-  const gated = consentCode(site, page);
+  const gated = consentCode(site);
   if (!cookieBannerOn(site)) {
     return gated
       ? '<!-- ewcms: gated custom code not shipped: cookie banner is off -->'

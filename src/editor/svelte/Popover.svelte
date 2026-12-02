@@ -173,7 +173,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // a surface (its controls' role colours: _mixins.scss surface(); quiet text at 38%) on
+  // a surface (its controls' role colors: _mixins.scss surface(); quiet text at 38%) on
   // --c-surface: a #262626 ring, a deep shadow
   .pov {
     @include surface(var(--c-surface), $quiet: 38%);

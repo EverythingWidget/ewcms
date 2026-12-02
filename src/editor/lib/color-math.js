@@ -1,6 +1,6 @@
 /**
- * The colour picker's maths (ColorPicker.svelte): #rrggbb ↔ RGB, HSL and HSB (HSV), whole
- * numbers for what the fields show. No Svelte, no DOM. A colour is stored as #rrggbb only
+ * The color picker's maths (ColorPicker.svelte): #rrggbb ↔ RGB, HSL and HSB (HSV), whole
+ * numbers for what the fields show. No Svelte, no DOM. A color is stored as #rrggbb only
  * (files never hold hsl()); the other forms are how the picker shows and edits it.
  *   rgb  [r, g, b] 0–255   hsl  [h 0–360, s 0–100, l 0–100]   hsb  [h 0–360, s 0–100, b 0–100]
  */
@@ -48,7 +48,7 @@ export function hsbToRgb([h, s, v]) {
   return [f(5), f(3), f(1)];
 }
 
-/** HSB ↔ HSL (the same colour). */
+/** HSB ↔ HSL (the same color). */
 export function hsbToHsl([h, s, v]) {
   const sat = s / 100;
   const val = v / 100;
@@ -63,19 +63,19 @@ export function hslToHsb([h, s, l]) {
   return [h, v === 0 ? 0 : 2 * (1 - light / v) * 100, v * 100];
 }
 
-/** The numbers each tab has for a colour (unrounded: what an edit keeps of the others). */
+/** The numbers each tab has for a color (unrounded: what an edit keeps of the others). */
 export function exactChannels(format, hsb) {
   if (format === 'rgb') return hsbToRgb(hsb);
   return format === 'hsl' ? hsbToHsl(hsb) : hsb;
 }
 
-/** The numbers each tab shows for a colour (whole numbers). */
+/** The numbers each tab shows for a color (whole numbers). */
 export const channelsOf = (format, hsb) => exactChannels(format, hsb).map(Math.round);
 
 /** The most each channel of a tab takes. */
 export const CHANNEL_MAX = { rgb: [255, 255, 255], hsl: [360, 100, 100], hsb: [360, 100, 100] };
 
-/** The HSB a tab's edited channels make (the old HSB kept when the colour is the same). */
+/** The HSB a tab's edited channels make (the old HSB kept when the color is the same). */
 export function hsbFromChannels(format, values) {
   const max = CHANNEL_MAX[format];
   const v = values.map((n, i) => clamp(Math.round(n), 0, max[i]));

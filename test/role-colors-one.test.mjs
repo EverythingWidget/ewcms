@@ -20,7 +20,7 @@ test('roleColorsProblems: left out or a theme name is fine, anything else names 
   for (const n of ['lightest', 'light', 'accent', 'dark', 'darkest'])
     assert.deepEqual(roleColorsProblems(n), []);
   assert.deepEqual(roleColorsProblems('Dark'), [
-    '"roleColorsName" must be a role colors: "lightest", "light", "accent", "dark", "darkest", not "Dark"',
+    '"roleColorsName" must be one of the role colors: "lightest", "light", "accent", "dark", "darkest", not "Dark"',
   ]);
   assert.equal(roleColorsProblems(3).length, 1);
 });

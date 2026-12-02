@@ -1,12 +1,12 @@
 <!--
   Custom code slots: a Hint, a list of ListItemRows, and the settings pop-up with the
-  code editor. Site settings and a page's Settings tab both have two slots (head, bodyEnd).
-  Clicking a row opens SettingsPopup (section tone, no
-  Locate) with a PopupConnector line from the row.
+  code editor. Site settings has two slots (headEnd, bodyEnd). Clicking a row opens
+  SettingsPopup (section tone, no Locate) with a PopupConnector line from the row.
   Each slot has a Needs consent checkbox: on, the slot is stored as `{ html, needsConsent: true }`
   and runs only after the cookie banner's Accept (off, or banner off: it never runs).
-    live, file  the site or page file (store path)
-    slots       SITE_SLOTS or PAGE_SLOTS
+  A filled slot is always `{ html, needsConsent }` (never a plain string).
+    live, file  the site file (store path)
+    slots       SITE_SLOTS
     hint        the Hint copy
 -->
 <script>
@@ -17,10 +17,10 @@
   import CodeEditor from './CodeEditor.svelte';
   import { createPopup } from '../widget-popup.js';
   import { ui, openCustomCode, closeCustomCode } from './ui.svelte.js';
-  import { SLOT_LABELS, customCodeMeta, slotRecord } from '../../render/custom-code.js';
+  import { SITE_SLOTS, SLOT_LABELS, customCodeMeta, slotRecord, slotStored } from '../../render/custom-code.js';
   import { SITE } from '../../render/files.js';
 
-  let { live, file, slots, hint } = $props();
+  let { live, file, slots = SITE_SLOTS, hint } = $props();
 
   const popup = createPopup();
   const open = $derived(
@@ -33,9 +33,7 @@
   }
 
   function write(slot, html, needsConsent) {
-    const text = typeof html === 'string' && html.trim() ? html : undefined;
-    const value = !text ? undefined : needsConsent ? { html: text, needsConsent: true } : text;
-    live.store.set(file, `/customCode/${slot}`, value, {
+    live.store.set(file, `/customCode/${slot}`, slotStored(html, needsConsent), {
       key: `text:${file}#/customCode/${slot}`,
       source: 'panel',
     });

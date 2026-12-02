@@ -1,25 +1,20 @@
 /**
- * Custom code: site-wide and per-page HTML/JS (GA4, GTM, a pixel, a booking widget), pasted
- * as written. Site (`content/site.json`) and page (`index.json`) use the same slots:
- * `customCode` { head, bodyEnd }. A slot is a string, or `{ html, needsConsent: true }`
- * when it should wait for the cookie banner Accept (src/render/consent.js). Values are
- * inserted raw (not through esc() or the html tagged template). Ordinary (ungated) snippets
- * are written into the HTML; gated ones go in a JSON blob and run only after Accept.
- * Empty or missing keys emit nothing. In each slot the site's code comes first, then the
- * page's. Omitted entirely when the editor preview is rendered (`editable`). Per-page code
- * marks `<main data-custom-code>` so the client router can do a full load instead of a swap
- * (src/client/router.js).
+ * Custom code: site-wide HTML/JS (GA4, GTM, a pixel, a booking widget), pasted as written.
+ * Site (`content/site.json`) uses `customCode` { headEnd, bodyEnd }. Each slot is
+ * `{ html, needsConsent }` (`needsConsent: true` waits for the cookie banner Accept;
+ * src/render/consent.js). Values are inserted raw (not through esc() or the html tagged
+ * template). Ordinary (ungated) snippets are written into the HTML; gated ones go in a
+ * JSON blob and run only after Accept. Empty or missing keys emit nothing. Omitted
+ * entirely when the editor preview is rendered (`editable`). Custom code is site-wide
+ * only: a page has no customCode key.
  */
 
-/** Site and page slots, in document order. */
-export const SITE_SLOTS = ['head', 'bodyEnd'];
-
-/** Same slots as the site (Site settings and the page Settings tab show the same two rows). */
-export const PAGE_SLOTS = SITE_SLOTS;
+/** Site slots, in document order. */
+export const SITE_SLOTS = ['headEnd', 'bodyEnd'];
 
 /** The row title for a slot, as shown in the editor. */
 export const SLOT_LABELS = {
-  head: 'End of <head>',
+  headEnd: 'End of <head>',
   bodyEnd: 'End of <body>',
 };
 
@@ -35,53 +30,36 @@ export function slotRecord(value) {
   return { html: '', needsConsent: false };
 }
 
+/**
+ * The value the editor stores for a slot. Empty HTML is omitted (the key is left out).
+ * A filled slot is always `{ html, needsConsent }` (never a plain string).
+ */
+export function slotStored(html, needsConsent = false) {
+  const text = typeof html === 'string' && html.trim() ? html : '';
+  if (!text) return undefined;
+  return { html: text, needsConsent: needsConsent === true };
+}
+
 /** The HTML to prerender for one stored slot: ordinary snippets only; gated ones are empty. */
 export function slotHtml(value) {
   const r = slotRecord(value);
   return r.needsConsent ? '' : r.html;
 }
 
-/** Non-empty ordinary (ungated) snippets of `site` then `page` for one slot. Empty when `editable`. */
-export function slotValue(site, page, slot, { editable = false } = {}) {
+/** The ordinary (ungated) snippet of `site` for one slot. Empty when `editable`. */
+export function slotValue(site, slot, { editable = false } = {}) {
   if (editable) return '';
-  const parts = [site?.customCode?.[slot], page?.customCode?.[slot]].map(slotHtml);
-  return parts.filter(Boolean).join('');
+  return slotHtml(site?.customCode?.[slot]);
 }
 
-/** Gated snippets of `site` then `page`, only the slots that have some, or null when none. */
-export function consentCode(site, page) {
+/** Gated snippets, only the slots that have some, or null when none. */
+export function consentCode(site) {
   const out = {};
   for (const slot of SITE_SLOTS) {
-    const parts = [site?.customCode?.[slot], page?.customCode?.[slot]]
-      .map(slotRecord)
-      .filter((r) => r.needsConsent && r.html)
-      .map((r) => r.html);
-    if (parts.length) out[slot] = parts.join('');
+    const r = slotRecord(site?.customCode?.[slot]);
+    if (r.needsConsent && r.html) out[slot] = r.html;
   }
   return Object.keys(out).length ? out : null;
-}
-
-/** True when this page's customCode has any non-empty slot, string or `{ html }` (the flag). */
-export function hasPageCustomCode(page) {
-  const cc = page?.customCode;
-  if (!cc || typeof cc !== 'object') return false;
-  return PAGE_SLOTS.some((k) => slotRecord(cc[k]).html);
-}
-
-/**
- * The router does a full page load when the current view or the incoming one has per-page
- * custom code (a swap would neither run the incoming page's code nor remove the previous
- * page's). `current` and `incoming` are `<main>` elements, or booleans.
- */
-export function mustFullLoad(current, incoming) {
-  return hasFlag(current) || hasFlag(incoming);
-}
-
-function hasFlag(v) {
-  if (!v) return false;
-  if (typeof v === 'boolean') return v;
-  if (typeof v.hasAttribute === 'function') return v.hasAttribute('data-custom-code');
-  return false;
 }
 
 /**

@@ -4,10 +4,10 @@
     tone      'default' (muted text: no box, no icon, no padding, no room kept for an icon),
               'warn' (amber) or 'error' (red): a box (8px padding, 8px radius) with a triangle at
               its start, always in the same place, so nothing shifts. The fill is the tone's
-              colour mixed 10% into the surface the hint sits on (--surface, _mixins.scss
-              surface()): a solid colour on the panel, the widget pop-up and a window alike.
+              color mixed 10% into the surface the hint sits on (--surface, _mixins.scss
+              surface()): a solid color on the panel, the widget pop-up and a window alike.
     flush     margin 0 (default: 0 0 12px, under it); another margin is the parent's, a class here
-    class     a place for it in its parent (margin, min-height, a colour)
+    class     a place for it in its parent (margin, min-height, a color)
   Roles: warn = status, error = alert, default none. Content is the children: text, <b>, a link
   or a <button> (a click on the note, which gets an underline). Anything else (data-*, id) goes
   on the <p>.
@@ -30,7 +30,7 @@
 </div>
 
 <style lang="scss">
-  // the look a parent may change with its own class (a margin, a colour): no specificity
+  // the look a parent may change with its own class (a margin, a color): no specificity
   :global(:where(.hint)) {
     margin: 0 0 var(--space-3);
     color: var(--c-text-muted);

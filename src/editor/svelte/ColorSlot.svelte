@@ -1,11 +1,11 @@
 <!--
-  A palette slot as a card, like a photo's (Field type "photo"): its colour as a 64px swatch, the
+  A palette slot as a card, like a photo's (Field type "photo"): its color as a 64px swatch, the
   slot's name in bold (the unsaved dot after it, its room always kept) and under it the hex.
-  The page Style tab names where the colour comes from: "Site color · #hex" (the site's value)
+  The page Style tab names where the color comes from: "Site color · #hex" (the site's value)
   while it follows the site, "Custom · #hex" for a page's own. Theme › Color's palette shows
-  just the hex. Swatches are always at full colour (never dimmed). A droplet button (where a
+  just the hex. Swatches are always at full color (never dimmed). A droplet button (where a
   photo has Media) and the reset arrow (its 32px kept when there is none). The swatch and the
-  droplet open the colour picker (ColorPickerPopover.svelte) under the swatch, 288px wide.
+  droplet open the color picker (ColorPickerPopover.svelte) under the swatch, 288px wide.
   The time it is open is one undo step (holdKey color:<edit> until it closes; typing
   or a pause would otherwise seal).
     name, hex (#rrggbb shown), follows (the page Style tab: true the site's, false the page's;
@@ -22,7 +22,7 @@
   let thumb = $state();
   let droplet = $state();
   const toggle = () => (open = !open);
-  // the page Style tab: where the colour comes from, always with the hex; Theme › Color: just the hex
+  // the page Style tab: where the color comes from, always with the hex; Theme › Color: just the hex
   const meta = $derived(
     follows === true ? `Site color · ${hex}` : follows === false ? `Custom · ${hex}` : hex,
   );

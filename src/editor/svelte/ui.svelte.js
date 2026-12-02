@@ -188,7 +188,7 @@ export const ui = $state({
    * Layout cards. Kept across a refresh (persist.js).
    */
   themePart: '',
-  /** The colour picker's last tab (hex | rgb | hsl | hsb): it reopens on it (ColorPicker.svelte). */
+  /** The color picker's last tab (hex | rgb | hsl | hsb): it reopens on it (ColorPicker.svelte). */
   colorFormat: 'hex',
 });
 

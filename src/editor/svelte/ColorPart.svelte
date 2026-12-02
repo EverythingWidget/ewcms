@@ -5,7 +5,7 @@
                    end), each a ColorSlot; reset: back to the engine's (or color.brand's Near text)
     Role colors   a card each (Lightest … Darkest), closed, its bar a fixed-size preview chip; open:
                    its 11 roles (labels: ROLES), each a row of field-style swatches on a 7-column
-                   grid (all the same size): the 5 palette slots, Transparent on fills and a custom colour (the shared
+                   grid (all the same size): the 5 palette slots, Transparent on fills and a custom color (the shared
                    288px ColorPickerPopover, centred on the swatch, a back arrow and the role name at the top); the
                    picked one a 2px inner ring. The custom hex shows on the label row (its room always kept).
                    Button: Color / Glass / Transparent (.seg) on a row of its own, its swatches under it,
@@ -14,16 +14,16 @@
                    a theme and in a template's sub-roles (a template picked under Templates), greyed
                    while they follow ("follows Text"). A role that isn't the engine's default, or a sub-role set:
                    its reset arrow (the own-value marker); a theme with any: a reset arrow on its
-                   card's bar (all its colours back to the defaults), its room always kept. Not
+                   card's bar (all its colors back to the defaults), its room always kept. Not
                    saved yet: the yellow dot after the label or title. A fill (Background,
                    Button, Line, Header, Curtain; a template's Background, Button, Line): its
                    opacity in its label row (a compact − / + percent; empty: 100, a template's the
-                   section's, dimmed; off without a colour), its reset clearing both. Under each
+                   section's, dimmed; off without a color), its reset clearing both. Under each
                    text role and Line: its contrast, as the check works it out (a see-through
-                   fill blended over what is behind it), its room always kept. Its smart colours, read only, at
+                   fill blended over what is behind it), its room always kept. Its smart colors, read only, at
                    the bottom (worked out by the preview, the rule on hover)
     Site role colors  the select (empty: Darkest): RoleColorsPicker.svelte, every kind's
-  Every pick is one undo step (a typed or dragged colour coalesces); theme.json is IN_PLACE, so
+  Every pick is one undo step (a typed or dragged color coalesces); theme.json is IN_PLACE, so
   the preview's #role-colors and theme-vars are rewritten as it changes (../theme-vars.js), no
   reload and no render job.
 -->
@@ -95,7 +95,7 @@
     const edit = roleEdit(theme(), spec, value);
     if (edit) live.store.set(THEME, edit.ptr, edit.value, opts(edit.ptr));
   }
-  // a fill's reset: its colour and opacity back as one undo step
+  // a fill's reset: its color and opacity back as one undo step
   function resetRole(spec) {
     if (!opacityRow(theme(), spec)) return pick(spec, undefined);
     const edit = roleResetEdit(theme(), spec);
@@ -135,7 +135,7 @@
     ['transparent', 'Transparent'],
   ];
 
-  // the custom colour popover: the row it is open for ({ spec, anchor })
+  // the custom color popover: the row it is open for ({ spec, anchor })
   let custom = $state(null);
   const customRow = $derived(custom ? roleRow(theme(), custom.spec) : null);
   const customHex = $derived(customRow && isHexColor(customRow.shown) ? longHex(customRow.shown) : '');
@@ -184,7 +184,7 @@
   // ---- the site role colors
   const site = $derived(siteRoleColorsOf(theme()));
 
-  // ---- smart colours: worked out by the preview (its role-colors style), per theme
+  // ---- smart colors: worked out by the preview (its role-colors style), per theme
   let smart = $state({});
   const themeKey = $derived(JSON.stringify([theme().palette, theme().roleColors, theme().roleColorsName]));
   $effect(() => {
@@ -230,7 +230,7 @@
   {@const resettable = row.custom || op?.own !== undefined}
   {@const contrast = spec.textStyle
     ? null
-    : contrastText(contrasts[spec.template ? `${spec.theme}:${spec.template}` : spec.theme]?.get(spec.key))}
+    : contrastText(contrasts[spec.template ? `${spec.roleColors}:${spec.template}` : spec.roleColors]?.get(spec.key))}
   <div
     class={['crole', following && 'is-following']}
     data-edit="{THEME}#{ptr}"
@@ -331,7 +331,7 @@
 {/snippet}
 
 <!-- a fill's opacity: a compact number field (the value, "%", then − and +), 20px tall in the
-     label row; empty: what it is (100, or the section's) dimmed; off while it has no colour -->
+     label row; empty: what it is (100, or the section's) dimmed; off while it has no color -->
 {#snippet opacity(spec, row, op)}
   {@const off = op.off}
   <span
@@ -438,7 +438,7 @@
       class="rcolors"
     >
       {#snippet bar()}
-        <!-- its own colours: the reset arrow (all back to the defaults), its room always kept -->
+        <!-- its own colors: the reset arrow (all back to the defaults), its room always kept -->
         <span class="rcolors__reset">
           {#if customCount(theme(), name) > 0}
             <button
@@ -455,10 +455,10 @@
       {/snippet}
       <div class="croles" data-role-colors={name}>
         {#each ROLES as r (r.key)}
-          {@render roleRowView({ theme: name, key: r.key })}
+          {@render roleRowView({ roleColors: name, key: r.key })}
           {#if r.key === 'text'}
             {#each TEXT_STYLE_ROWS as textStyle (textStyle)}
-              {@render roleRowView({ theme: name, textStyle })}
+              {@render roleRowView({ roleColors: name, textStyle })}
             {/each}
           {/if}
         {/each}
@@ -473,10 +473,10 @@
             onvalue={(v) => (templateOf = { ...templateOf, [name]: v })}
           />
           {#each TEMPLATE_ROLES as key (key)}
-            {@render roleRowView({ theme: name, key, template: id })}
+            {@render roleRowView({ roleColors: name, key, template: id })}
             {#if key === 'text'}
               {#each TEXT_STYLE_ROWS as textStyle (textStyle)}
-                {@render roleRowView({ theme: name, textStyle, template: id })}
+                {@render roleRowView({ roleColors: name, textStyle, template: id })}
               {/each}
             {/if}
           {/each}
@@ -865,12 +865,12 @@
       color: var(--c-text);
     }
 
-    // a colour: a faint inner edge, so a slot the card's colour still shows
+    // a color: a faint inner edge, so a slot the card's color still shows
     &[style*='--swatch'] {
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
     }
 
-    // the picked one: the field focus colour as a 2px inner ring, a 1px gap inside it (nothing moves)
+    // the picked one: the field focus color as a 2px inner ring, a 1px gap inside it (nothing moves)
     &[aria-checked='true'],
     &.swatch--custom.is-set {
       box-shadow:
@@ -884,7 +884,7 @@
     }
   }
 
-  // the custom one picked: its colour, the eyedropper on a small plate
+  // the custom one picked: its color, the eyedropper on a small plate
   .swatch--custom.is-set i {
     display: grid;
     place-items: center;
@@ -937,7 +937,7 @@
     padding: 0 0 var(--space-2) var(--space-3);
   }
 
-  // the smart colours: small dashed swatches, read only (the rule on hover)
+  // the smart colors: small dashed swatches, read only (the rule on hover)
   .csmart {
     padding: var(--space-2) 0 0 var(--space-3);
   }

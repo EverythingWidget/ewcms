@@ -1,6 +1,6 @@
 <!--
   The Custom code editor: the only place that talks to prism-code-editor. HTML with
-  embedded <script>, caret and wrap already handled. Colours are existing editor tokens
+  embedded <script>, caret and wrap already handled. Colors are existing editor tokens
   (no new hex). Used inside SettingsPopup by CustomCodeSlots.svelte.
 -->
 <script>

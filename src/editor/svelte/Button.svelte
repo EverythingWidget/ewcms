@@ -7,7 +7,7 @@
               | 'option' (a menu row: full width, min 32px, no fill, hover --c-control-hover;
                 pass role="menuitem" when it is one)
               | 'ghost' (a 32×32 bare icon with a hover fill: SettingsPopup Locate / Close)
-              | 'text' (a label with an icon, no fill, uppercase, hover colour only: Back;
+              | 'text' (a label with an icon, no fill, uppercase, hover color only: Back;
                 size="tiny" is the 24px muted "+ Add widget" on a template toolbar)
               | 'dashed' (a full-width dashed add: SectionsList "Add section")
               | 'subtle' (a full-width 32px filled add: an empty section's "Add widget")
@@ -16,7 +16,7 @@
               | 'tiny' (24px, with variant="text")
     icon      Font Awesome name without the prefix, e.g. 'trash'
     iconOnly  just the icon, a utility (Grid, the phone view, undo / redo, close): no fill or
-              shadow at rest, quiet colour; with aria-pressed it is a toggle, --c-accent while
+              shadow at rest, quiet color; with aria-pressed it is a toggle, --c-accent while
               on, still no fill. label is its aria-label and title. toolbar / ghost keep their
               own look (a toolbar icon has a hover fill; ghost too)
     square    a 32×32 icon-only square that keeps the default button's fill and inset ring
@@ -24,7 +24,7 @@
               aria-label and title, like iconOnly. iconOnly itself stays bare
     label     the text when there are no children
   Also disabled, type ('button'), title, onclick; anything else (aria-*, data-*, class,
-  attachments) goes on the element. Hover / press change colour and fill; nothing moves.
+  attachments) goes on the element. Hover / press change color and fill; nothing moves.
   Hover is on the button itself, so a button in a group still lights up.
 -->
 <script>
@@ -364,7 +364,7 @@
     }
   }
 
-  // a label with an icon, no fill, uppercase, hover colour only (Back)
+  // a label with an icon, no fill, uppercase, hover color only (Back)
   .btn--text {
     height: var(--size-control);
     padding: 0;

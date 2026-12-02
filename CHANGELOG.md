@@ -8,16 +8,6 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
-- **Breaking: "color theme" is Role colors.** The mappings in `content/theme.json` are
-  `roleColors` (were `colorThemes`); the site, a section, the header and the footer pick one
-  with `roleColorsName` (was `colorTheme`). The class is `rc-<name>` (was `ct-<name>`); the
-  page's stylesheet is `<style id="role-colors">`. Theme.json `color` (`brand`, `themeColor`,
-  `scheme`) is unchanged. The editor labels are **Role colors** and **Site role colors**
-  (Theme › Color). `ewcms check` reports a leftover `colorThemes` / `colorTheme` as a problem
-  and names the new keys. No migration of those keys: rename them before bumping the pin.
-  The engine's defaults still apply when `roleColors` / `roleColorsName` are left out
-  (eeliyarasta and the default site do not store them today).
-
 - **Breaking: a section's own space above it is gone (Space above this section).** A section's
   `sectionSpace` / `sectionSpacePhone` and the section popup's **Space above this section** field
   are removed: the space between sections is the site's, the same for every section (Theme ›
@@ -31,18 +21,18 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 8)`. Migration: remove the keys (to keep the space, add that many empty rows above the
   section's widgets, or set the site's).
 - **Breaking: an item template's `style.background` and `style.hoverBackground` are gone: one
-  fill, the color theme's.** An item's fill (on hover too) is the Background its template sets in
-  `content/theme.json` (`colorThemes.<theme>.templates.<id>.background`; left out or
+  fill, the role colors'.** An item's fill (on hover too) is the Background its template sets in
+  `content/theme.json` (`roleColors.<name>.templates.<id>.background`; left out or
   `"transparent"`: no fill, the section shows through). The presets lost theirs too (Plain and
   Photo were `transparent`, which is now simply the default). `ewcms check` warns about a leftover
   (a warning: the content still loads and the render ignores the key):
   `"style.background" is gone: … Remove "style.background" (it was "transparent")`. Migration: drop
-  the key from each `content/templates/t-*.json`; where a color theme gives that template a
+  the key from each `content/templates/t-*.json`; where a role colors gives that template a
   Background and the item should stay see-through, set it to `"transparent"` there. The editor
   never showed these keys (the dead `item-style-rows.js` is removed), and contrast reads
   `theme.json` only (no "see-through templates" list). eeliyarasta: `content/templates/t-prow.json`
   `"style": { "border": "bottom", "background": "transparent" }` becomes
-  `"style": { "border": "bottom" }` (its `theme.json` has no `colorThemes`, so nothing to add there).
+  `"style": { "border": "bottom" }` (its `theme.json` has no `roleColors`, so nothing to add there).
 
 - **Breaking: `theme/meta.json` `colorScheme` moves to `content/theme.json` `color.scheme`.** The
   color-scheme meta is written from `color.scheme` (`dark`, `light`, `light dark`, and the other
@@ -51,7 +41,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   commit that bumps the pin, move it into `content/theme.json` and drop it from `theme/meta.json`.
 
 - **Breaking: the engine's chrome and widgets read the palette's roles, not the theme's colour
-  tokens.** Colours come from `content/theme.json` `palette` and `colorThemes` (the engine's
+  tokens.** Colours come from `content/theme.json` `palette` and `roleColors` (the engine's
   defaults are today's default-site look). A theme's `tokens.scss` colour tokens (`--bg`,
   `--fg`, `--muted`, `--brand`, `--line`, `--header-fill`, …) no longer colour the engine: they
   are aliases of the roles for a site's own CSS only. Until a site sets a palette, its
@@ -63,7 +53,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **Breaking: the colour tokens that could override a role are gone:** `--btn-bg`, `--btn-fg`,
   `--btn-hover-bg`, `--btn-hover-fg`, `--nav-active-bg`, `--nav-active-fg`, `--menu-active-fg`,
   `--selection-bg`, `--selection-fg`, `--skip-link-bg`, `--skip-link-fg` and
-  `--tag-border-color`. Each colour has one source, the color theme (the button: its Button role,
+  `--tag-border-color`. Each colour has one source, the role colors (the button: its Button role,
   glass by default; the current nav item: Text and Background; the phone menu's: Accent; selection: the
   smart Selection; the skip link: Text and Background; a tag's border: the smart Disabled). The
   button's shape, type and blur tokens (`--btn-radius`, `--btn-backdrop`, …) stay. In the commit
@@ -71,36 +61,36 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 - **Breaking: a list item's fill is no token any more: `--item-bg` and `--item-bg-hover` in
   `theme/tokens.scss` are not read.** Each item sets its own fill (its style's Surface or Transparent,
-  else the Background its own template sets in the color theme, else transparent), so an item inside
+  else the Background its own template sets in the role colors, else transparent), so an item inside
   another never takes the outer one's; hover keeps its own fill unless its style sets one.
   `ewcms check` names them. In the commit that bumps the pin: drop them from `theme/tokens.scss`.
 
 - **Breaking: the text styles' colour tokens `--type-<style>-color` are gone.** A text style's
-  colour is its sub-role in `content/theme.json` `colorThemes.<name>.textStyles.<text style>`.
+  colour is its sub-role in `content/theme.json` `roleColors.<name>.textStyles.<text style>`.
   Paragraph, Label and Small now follow Text instead of the faded colour, and a List's facts
   and count follow Label. In the commit that bumps the pin: move any `--type-<style>-color`
   from `theme/tokens.scss` into the site theme's `textStyles` (a palette slot or `#hex`).
 
-- **Breaking: a color theme's text-style colours are `textStyles`, not `typography`.** In
-  `content/theme.json` `colorThemes.<name>` and in each template entry
-  (`colorThemes.<name>.templates.<id>`), the per-text-style colour sub-roles moved from
+- **Breaking: a role colors' text-style colours are `textStyles`, not `typography`.** In
+  `content/theme.json` `roleColors.<name>` and in each template entry
+  (`roleColors.<name>.templates.<id>`), the per-text-style colour sub-roles moved from
   `"typography": { "label": 4 }` to `"textStyles": { "label": 4 }`, so they no longer share a name
   with theme.json's `typography` (sizes and `typography.fonts`, unchanged). The CSS variables stay
   `--color-type-<text style>`. `ewcms check` names a leftover `typography` there as not a role. No
-  migration: no site has color themes saved yet; one that does renames the key.
+  migration: no site has role colors saved yet; one that does renames the key.
 
-- **Breaking: Heading is a text style, not a color theme role.** The roles are 11: `heading` is
-  gone from `colorThemes.<name>` and from template entries (`colorThemes.<name>.templates.<id>`),
+- **Breaking: Heading is a text style, not a role colors role.** The roles are 11: `heading` is
+  gone from `roleColors.<name>` and from template entries (`roleColors.<name>.templates.<id>`),
   and `--color-heading` is no longer set. Every text style left out follows Text, Title, Heading,
   Subheading and Statement too (the engine's Heading was Text's slot in every theme, so nothing
   looks different); a template's text style it leaves out follows its own Text when it sets one,
   over the section's text style. `ewcms check` names a leftover `heading` key and where it goes
   (`textStyles.heading`, `title`, `subheading`, `statement`). In a site's CSS, read
   `var(--color-type-<text style>, var(--color-text))` instead of `--color-heading`. No migration: no
-  site has color themes saved yet.
+  site has role colors saved yet.
 
 - **Breaking: the colour value `"none"` is `"transparent"`.** A fill with no colour of its own is
-  `"transparent"` everywhere: a color theme's roles and template entries in `content/theme.json`
+  `"transparent"` everywhere: a role colors' roles and template entries in `content/theme.json`
   (Background, Button, Line, Header; Button's mode is Glass / Color / Transparent) and an item
   template's `style.background` / `style.hoverBackground` (`content/templates/t-….json`; the
   presets Plain and Photo say it too). `"none"` is no longer read: a role falls back to the
@@ -112,6 +102,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **Role colors (new).** The mappings in `content/theme.json` are `roleColors`; the site, a
+  section, the header and the footer pick one with `roleColorsName`. The class is `rc-<name>`;
+  the page's stylesheet is `<style id="role-colors">`. Theme.json `color` (`brand`,
+  `themeColor`, `scheme`) is unchanged. The editor labels are **Role colors** and **Site role
+  colors** (Theme › Color). Left out, the engine's defaults apply. `ewcms check` reports a
+  leftover `colorThemes` / `colorTheme` and names the new keys.
+
 - **Fixed: `$` in Custom code is left as written.** Filling the page shell no longer treats `$'`, `$&` or `$$` in a snippet (or in the rendered head and body) as `String.replace` commands.
 
 - **Map, Video and Embed.** Three widget types on one shared frame (`src/widgets/embed/`): Map
@@ -122,21 +119,21 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   banner. Empty or invalid widgets are left out of the published page.
 
 - **Cookie banner.** Site setting `cookieBanner` (optional `cookieBannerText`), off by default.
-  Accept / Decline only; the choice is `localStorage['ewcms:consent']`. Role colors, hidden in
-  the `?edit` preview. Does not gate Map, Video or Embed.
+  Accept / Decline only; the choice is `localStorage['ewcms:consent']`. When the banner is on,
+  a Cookie settings link in the site footer reopens it (always in the flow, so nothing jumps
+  after a choice). Role colors, hidden in the `?edit` preview. Does not gate Map, Video or Embed.
 
-- **Custom code Needs consent.** A slot may be `{ html, needsConsent: true }` instead of a
-  string. Gated snippets are stored in a JSON blob and injected after Accept (and on later
-  visits with `accept`); they never run when the banner is off. The row meta appends
-  ` · Needs consent`. Ordinary snippets still prerender as before. A leftover string still
-  validates and runs.
+- **Custom code Needs consent.** Each slot is stored as `{ html, needsConsent }` (`true` or
+  `false`; never a plain string). Gated snippets are stored in a JSON blob and injected after
+  Accept (and on later visits with `accept`); they never run when the banner is off. The row
+  meta appends ` · Needs consent`. Ordinary snippets still prerender as before. `ewcms check`
+  rejects a leftover string and names `{ html, needsConsent }`.
 
-- **Custom code.** Site-wide and per-page HTML/JS snippets (`customCode` on `site.json`
-  and a page's `index.json`: `{ head, bodyEnd }`, a sibling of `meta`). Inserted raw,
-  site then page, omitted in the `?edit` preview. Site
-  code lives outside `<main>` and runs once per full load. Per-page code marks `<main
-  data-custom-code>` and the router does a full load when the current or destination
-  page has any. Empty keys are omitted; `ewcms check` validates the known string keys.
+- **Custom code.** Site-wide HTML/JS snippets (`customCode` on `site.json`: `{ headEnd, bodyEnd }`,
+  each `{ html, needsConsent }`). Inserted raw, omitted in the `?edit` preview. Site
+  code lives outside `<main>` and runs once per visit. Custom code is not per page:
+  `ewcms check` rejects a `customCode` key on a page. Empty keys are omitted; a leftover
+  `head` key is a check error (rename it to `headEnd`).
 
 - **Fixed: the page no longer shakes when the window is resized to some widths.** Two loops, both
   with a classic scrollbar (not the overlay one of a trackpad). (1) The body had
@@ -173,10 +170,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   there with `hidden`). A template's widgets were already left out. The editor's preview still
   renders it hidden, so it can be switched on live. The key stays `config.enabled`.
 
-- **One color theme check and one class helper for every kind.** `theme.json` `colorTheme`, a
-  section's and `header.json`'s are checked by one function (`colorThemeProblems`, colors.js) and
-  get their `ct-<name>` class from one (`withColorTheme`). The message is now the same everywhere:
-  `"colorTheme" must be a color theme: "lightest", "light", "accent", "dark", "darkest", not "blue"`
+- **One role colors check and one class helper for every kind.** `theme.json` `roleColorsName`, a
+  section's and `header.json`'s are checked by one function (`roleColorsProblems`, colors.js) and
+  get their `rc-<name>` class from one (`withRoleColors`). The message is now the same everywhere:
+  `"roleColorsName" must be one of the role colors: "lightest", "light", "accent", "dark", "darkest", not "blue"`
   (a section's still starts with its name).
 
 - **One grid check for every widget (`gridProblems`).** A template's widgets and the Summary and details widget
@@ -196,19 +193,19 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   Its slots go on `:root` for that page (the head, then the view's `data-palette` on `<html>` on
   each page change, instantly for now). Nothing is rendered for a page without one.
 
-- **Palette and color themes (step 1 of the colour plan, no UI yet).** `content/theme.json` can set
-  `palette` (5 × `#rrggbb`, slot 1 the calm, background end), `colorThemes` (Lightest, Light,
+- **Palette and role colors (step 1 of the color plan, no UI yet).** `content/theme.json` can set
+  `palette` (5 × `#rrggbb`, slot 1 the calm, background end), `roleColors` (Lightest, Light,
   Accent, Dark, Darkest: each of the 11 roles a palette slot 1-5, a custom `#rgb`/`#rrggbb`, or
-  `"transparent"` on fills: Background, Button, Line, Header) and `colorTheme` (the site color theme,
+  `"transparent"` on fills: Background, Button, Line, Header) and `roleColorsName` (the site role colors,
   default `darkest`). Left out, the engine's defaults apply. The page head gets one static
-  `<style id="color-themes">`: `--palette-1…5`, each theme's `--color-*` roles on `.ct-<name>`
-  (the site theme on `:root` too) and the smart colours (`--smart-*`, worked out with
+  `<style id="role-colors">`: `--palette-1…5`, each role colors' `--color-*` roles on `.rc-<name>`
+  (the site role colors on `:root` too) and the smart colors (`--smart-*`, worked out with
   `color-mix`). A palette set in theme.json is on `:root:root`; until a site has one,
   `color.brand` stands in for slot 4. `ewcms check` validates the shape and warns about text
   under WCAG contrast against its nearest real background. Nothing reads the roles yet.
-- **Sections, the header and the phone menu pick a color theme (step 2).** A section (page or
-  footer) and `content/header.json` take `"colorTheme": "<name>"`, rendered as class
-  `ct-<name>`; left out, they follow the site color theme. A section that picks one paints its
+- **Sections, the header and the phone menu pick a role colors (step 2).** A section (page or
+  footer) and `content/header.json` take `"roleColorsName": "<name>"`, rendered as class
+  `rc-<name>`; left out, they follow the site role colors. A section that picks one paints its
   background edge to edge (contained or not) and sets its text colour. `ewcms check` flags an
   unknown name.
 - **Chrome and widgets read roles and smart colours only (step 3).** Text, backgrounds, lines,
@@ -219,10 +216,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   colour literals and its `theme.json` gets the palette that draws the same look. A guard test
   allows no hex, `rgb()` or `hsl()` in the client, the widgets or the default theme but the
   named shades, scrims, the error colour and text over a photo.
-- **Sub-roles: text styles and templates (step 4).** A color theme can set each text style's
-  colour (`colorThemes.<name>.textStyles.<text style>`, `--color-type-<text style>`); unset, every
+- **Sub-roles: text styles and templates (step 4).** A role colors can set each text style's
+  colour (`roleColors.<name>.textStyles.<text style>`, `--color-type-<text style>`); unset, every
   text style follows Text (Paragraph, Label and Small: not a faded colour any more). It can set a template's roles too
-  (`colorThemes.<name>.templates."<template id>"`, e.g. `"preset:card"` or `"t-ab12"`:
+  (`roleColors.<name>.templates."<template id>"`, e.g. `"preset:card"` or `"t-ab12"`:
   Background, Text, Link, Button, Button text, Line and its text styles), for its items
   only (class `tpl-<id>`). A template is its own thing: one made from a preset or another
   template (Duplicate) gets a copy of its parent's sub-roles in `content/theme.json`, once (the
@@ -232,15 +229,15 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   is left empty; Transparent is always see-through, Surface a surface of it. `ewcms check` reads a
   template's text against what renders under it: with fill Transparent (Plain, Photo, a site template
   whose style says Transparent) the section's background, not the template's Background. `ewcms check` checks a template's text against its own Background.
-- **The editor's preview follows theme.json's color themes in place:** a palette, role or
+- **The editor's preview follows theme.json's role colors in place:** a palette, role or
   sub-role edit rewrites the page's `<style id="color-themes">` (no reload), as it already does
   the theme's CSS variables.
 - **`ewcms check` names colour tokens a site's `tokens.scss` still sets** (the old aliases
   `--bg`, `--fg`, `--muted`, `--brand`, …, the retired `--btn-bg`, `--nav-active-bg`, … and
   `--type-<style>-color`): they colour nothing of the engine, so it says to put the colours in
-  `content/theme.json` `palette` / `colorThemes` and drop them.
+  `content/theme.json` `palette` / `roleColors` and drop them.
 
-- **Buttons take a mode from the color theme's Button role: a colour, glass or transparent.** Button (a
+- **Buttons take a mode from the role colors' Button role: a colour, glass or transparent.** Button (a
   theme's or a template's) is a palette slot or `#hex` (a solid fill), `"glass"` (the glass pill,
   the default in every theme, so a site that sets nothing looks as before) or `"transparent"` (text
   only). The Button widget, the Form's Send and the header's CTA read it; Button text applies in
@@ -252,13 +249,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   follows its Text. Only once some Button is not glass does the color-themes style write the
   `.btn` fill per theme. `ewcms check` takes `"glass"` on Button only; the contrast check reads
   Button text on the button colour, or on the section's Background for glass and transparent. The
-  chrome (a header with no color theme of its own) works its smart colours out with the site
+  chrome (a header with no role colors of its own) works its smart colours out with the site
   theme's modes. No per-button setting and no editor field yet (the Color card is step 5).
 
-- **docs/COLORS.md: the colours a site's CSS may use.** The palette (`--palette-1…5`), the 12
-  roles (`--color-*`) and the text-style sub-roles, the smart colours (`--smart-*`) and the Button
+- **docs/COLORS.md: the colors a site's CSS may use.** The palette (`--palette-1…5`), the 11
+  roles (`--color-*`) and the text-style sub-roles, the smart colors (`--smart-*`) and the Button
   modes (glass, transparent, slot, hex), with the code's names (a test keeps them in step). Prefer roles
-  over palette slots, so a section's color theme keeps working; overriding a colour is the
+  over palette slots, so a section's role colors keeps working; overriding a color is the
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
@@ -268,9 +265,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **Add widget has no search field.** With the built-ins there are only a handful of types;
   arrow keys still move between tiles.
 
-- **The page's SEO tab is Settings.** The tab id is `page-settings` (never `settings`: that is the Site settings area). A saved `pageTab` or `pagetab:*` value `seo` opens Settings. Inside: two Collapsible cards, SEO (the fields, search result and share card) and Custom code (the page's slots), keys `page-settings:<file>:seo` and `page-settings:<file>:custom-code`.
+- **The page's SEO tab is Settings.** The tab id is `page-settings` (never `settings`: that is the Site settings area). A saved `pageTab` or `pagetab:*` value `seo` opens Settings. Inside: a Collapsible card, SEO (the fields, search result and share card), key `page-settings:<file>:seo`. Custom code is site-wide (Site settings), not on the page.
 
-- **Custom code in Site settings and the page Settings tab.** Each slot is a `ListItemRow`
+- **Custom code in Site settings.** Each slot is a `ListItemRow`
   (always a meta line: `Empty` or `GA4 · 8 lines`); a click opens a `SettingsPopup`
   (section tone, no Locate) with a `prism-code-editor` (HTML and embedded script),
   connected by the existing `PopupConnector` line. The open row uses `--c-lirow-sel`;
@@ -464,7 +461,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   The phone field still follows desktop when empty, with its reset; desktop empty is still the
   theme's height. No format change.
 
-- **The color theme picker's follow choice reads "The site's".** It used to say "Follow site".
+- **The role colors picker's follow choice reads "The site's".** It used to say "Follow site".
   The label is `The ${follow}'s` (today `follow` is only `"site"`, a section's or the header's
   picker), so it matches "Use the site's" and the other "the site's" labels.
 
@@ -507,13 +504,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   and a template's widget. Nothing looks or works differently. A custom widget's
   `inTemplate.fields` still works.
 
-- **The color theme picker can follow the site.** Given `follow` (a section's or the header's
+- **The role colors picker can follow the site.** Given `follow` (a section's or the header's
   picker, once they exist; never the site's own), it offers **The site's** first (`The ${follow}'s`)
   and stores nothing for it; left out, the inherited theme shows dimmed ("Darkest (the site's)").
   Any theme picked is stored, the site's own theme too, so it stays when the site's changes; the
   reset reads "Use the site's". The site's picker is unchanged.
 
-- **One color theme picker (`ColorThemePicker.svelte`).** Theme › Color's Site color theme is
+- **One role colors picker (`RoleColorsPicker.svelte`).** Theme › Color's Site role colors is
   drawn by it (the same select, unsaved dot and Use Darkest reset); a section's and the header's
   pickers will use it too.
 
@@ -526,11 +523,11 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   phone, desktop's rows, a reset arrow on a value of its own, with the height in px at a 1440
   window and a 390 phone. The preview takes it at once: a rows edit no longer reloads it (other
   header edits still do).
-- **Opacity on a color theme's fill roles.** Theme › Color gives each fill (Background, Button,
+- **Opacity on a role colors' fill roles.** Theme › Color gives each fill (Background, Button,
   Line, Header, Curtain; a template's Background, Button and Line) an opacity in its label row: a
   compact percent with − and +, empty 100 (a template's: the section's, dimmed), its reset arrow
   putting the colour and the opacity back, the yellow dot while unsaved. Text roles have none.
-  Stored as `"opacity": { "<role>": 0-100 }` in a color theme or template entry (left out: solid,
+  Stored as `"opacity": { "<role>": 0-100 }` in a role colors or template entry (left out: solid,
   so nothing changes for existing sites); the role's variable is the colour see-through
   (`color-mix(in srgb, … N%, transparent)`). `ewcms check` validates it, and its contrast warnings
   blend a see-through fill over what is behind it first (text on a see-through site Background
@@ -547,7 +544,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   The card's motion and an animated widget's element list grow and shrink with the panel
   sections' own speed and ease (0.25s, one shared setting), only their own height moving, and
   appear at once with reduced motion. The card's motion sits 4px under its row, 12px at the
-  sides and below. A collapsible header (the panel sections, Theme's colour themes, Header's CTA
+  sides and below. A collapsible header (the panel sections, Theme's Role colors, Header's CTA
   button, the motion editor's groups) opens and closes from a click anywhere on it, its padding
   and the card's top edge too, not only on its title or chevron; the controls in it (a switch, a
   reset button) still act alone, and the title stays the keyboard's toggle. Nothing moves on
@@ -581,17 +578,17 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   card's or a pane heading's after its title. Its room is always kept, so nothing moves when it
   shows. A value of its own (not the default) is shown only by the reset arrow, never a cyan dot:
   Motion's elements with their own values in a widget get a reset arrow (drop them: the
-  animation of all), and a color theme card with any own colour gets one on its bar (all back to
+  animation of all), and a role colors card with any own colour gets one on its bar (all back to
   the defaults), in a slot kept while empty. Theme › Color's roles, palette slots and site color
   theme show the unsaved dot too. Components take `unsaved` (was `changed`).
 
-- **Theme › Color is the palette and the color themes (step 5).** The card ("Palette and color
+- **Theme › Color is the palette and the role colors (step 5).** The card ("Palette and color
   themes") holds the **Palette** (5 slots, each a hex field with its swatch picker), a card per
-  **color theme** (Lightest … Darkest, a fixed-size preview chip on its bar; open: its 11 roles,
+  **role colors** (Lightest … Darkest, a fixed-size preview chip on its bar; open: its 11 roles,
   each a row of field-style swatches on a 7-column grid, every box the same size (a row without
   Transparent leaves the 7th empty): the 5 palette slots, Transparent on fills and a
   custom colour in the 288px ColorPicker popover, centred on the swatch; the picked one has a 2px inner
-  ring), its read-only **Smart colors** and the **Site color theme** select. Button is Color /
+  ring), its read-only **Smart colors** and the **Site role colors** select. Button is Color /
   Glass / Transparent on a row of its own, its swatches under it, greyed out and disabled for Glass and
   Transparent (the row keeps its height). The 7 text styles are rows of their own right
   after Text (Title, Heading, Subheading, Statement, Paragraph, Label, Small: no group), in a theme

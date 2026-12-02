@@ -108,7 +108,7 @@
     min-height: 80px;
   }
 
-  // a property's chip: a ring in the widget accent; an unknown name's in the warning colour
+  // a property's chip: a ring in the widget accent; an unknown name's in the warning color
   .pin :global(.pin__chip) {
     padding: 0 var(--space-1);
     border-radius: var(--radius-xs);

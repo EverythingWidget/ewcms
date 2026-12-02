@@ -246,7 +246,7 @@ export const ratio = (ctx, src) => {
   return m && m.width ? m.width / m.height : 0.8;
 };
 
-/* ---------- colour helpers for album accents ---------- */
+/* ---------- color helpers for album accents ---------- */
 
 const hexToRgb = (hex) => {
   const h = hex.replace('#', '');
@@ -278,7 +278,7 @@ const rgbToHsl = ([r, g, b]) => {
   }
   return [h * 360, s, l];
 };
-/** HSL → #rrggbb (hex keeps GSAP colour tweening of --accent simple). */
+/** HSL → #rrggbb (hex keeps GSAP color tweening of --accent simple). */
 const hsl = (h, s, l) => {
   const k = (n) => (n + h / 30) % 12;
   const a = s * Math.min(l, 1 - l);
@@ -296,9 +296,9 @@ const hsl = (h, s, l) => {
 };
 
 /**
- * Accent colour for an album: explicit `accent` wins, otherwise the dominant
- * colour of the cover photo (from the photo pipeline), normalised so it works
- * as a soft tint on black. Greyscale covers (or no colour) leave --accent to
+ * Accent color for an album: explicit `accent` wins, otherwise the dominant
+ * color of the cover photo (from the photo pipeline), normalised so it works
+ * as a soft tint on black. Greyscale covers (or no color) leave --accent to
  * the theme (theme/tokens.scss).
  */
 export function accentOf(ctx, album) {

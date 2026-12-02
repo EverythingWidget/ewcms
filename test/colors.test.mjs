@@ -1,4 +1,4 @@
-// The palette and its role colors (src/render/colors.js): a palette of 5, 12 roles per theme,
+// The palette and its role colors (src/render/colors.js): a palette of 5, 11 roles per role colors,
 // "none" on fills only, smart colours worked out in CSS, the check and its contrast warnings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -137,14 +137,14 @@ test('check: palette, role colors, roles, slots; "none" only on fills', () => {
   assert.equal(rolesOf({ roleColors: { dark: { button: 'none' } } }, 'dark').button, 'glass');
   assert.deepEqual(bad, [
     '"palette" must be 5 colors "#rrggbb", slot 1 first',
-    '"roleColorsName" must be a role colors: "lightest", "light", "accent", "dark", "darkest", not "blue"',
+    '"roleColorsName" must be one of the role colors: "lightest", "light", "accent", "dark", "darkest", not "blue"',
     `"roleColors.dark.text" can't be "transparent": only a fill can (Background, Button, Line, Header)`,
     `"roleColors.dark.curtain" can't be "transparent": only a fill can (Background, Button, Line, Header)`,
     '"roleColors.dark.link" must be a palette slot 1-5 or a color "#rrggbb", not 6',
     '"roleColors.dark.glow" is not a role (background, text, link, accent, button, buttonText, line, header, headerText, curtain, curtainText, textStyles, templates, opacity)',
     `"roleColors.dark.textStyles.label" can't be "transparent": only a fill can (Background, Button, Line, Header)`,
     '"roleColors.dark.textStyles.note" is not a text style (title, heading, paragraph, label, subheading, statement, small)',
-    '"roleColors.blue" is not a role colors (lightest, light, accent, dark, darkest)',
+    '"roleColors.blue" is not one of the role colors (lightest, light, accent, dark, darkest)',
   ]);
   // through theme.json's check (validate.js)
   assert.deepEqual(checkContent('theme.json', { version: 1, palette: PALETTE, roleColors: { dark: { text: 4 } }, roleColorsName: 'dark' }), []);

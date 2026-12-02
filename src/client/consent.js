@@ -3,7 +3,8 @@
  * the page has no banner (cookieBanner off, or the editor preview). Accept
  * writes localStorage `ewcms:consent=accept` and injects gated snippets once;
  * Decline writes `decline` and never injects. A later visit with accept injects
- * immediately, with no banner.
+ * immediately, with no banner. "Cookie settings" in the footer (when the banner
+ * is on) reopens it so the visitor can change their choice.
  *
  * insertAdjacentHTML does not run <script> tags, so injection rebuilds them.
  */
@@ -27,7 +28,7 @@ export function consentCodeFrom(doc = document) {
 export function injectConsentCode(code, doc = document) {
   if (injected || !code) return false;
   injected = true;
-  if (code.head) injectHtml(doc.head, code.head, doc);
+  if (code.headEnd) injectHtml(doc.head, code.headEnd, doc);
   if (code.bodyEnd) injectHtml(doc.body, code.bodyEnd, doc);
   return true;
 }
@@ -88,15 +89,18 @@ export function initConsent({ doc = document, store = localStorage } = {}) {
   if (choice === 'accept') {
     hide();
     injectConsentCode(code, doc);
-    return { choice, injected: true };
-  }
-  if (choice === 'decline') {
+  } else if (choice === 'decline') {
     hide();
-    return { choice, injected: false };
+  } else {
+    show();
   }
 
-  show();
-  bar.addEventListener('click', (e) => {
+  // document: the footer Cookie settings button sits outside the banner
+  doc.addEventListener('click', (e) => {
+    if (e.target.closest?.('[data-consent-settings]')) {
+      show();
+      return;
+    }
     const btn = e.target.closest?.('[data-consent]');
     const next = btn?.getAttribute('data-consent');
     if (next !== 'accept' && next !== 'decline') return;
@@ -104,5 +108,5 @@ export function initConsent({ doc = document, store = localStorage } = {}) {
     hide();
     if (next === 'accept') injectConsentCode(code, doc);
   });
-  return { choice: '', injected: false };
+  return { choice, injected: choice === 'accept' };
 }

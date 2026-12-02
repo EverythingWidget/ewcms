@@ -62,8 +62,8 @@
   box-shadow: var(--focus-ring);
 }
 
-// A surface (a card, a pop-up, a popover): it sets its colour, and from it, on itself, the role
-// colours its controls read (solid colours, mixed over it; var() resolves where declared, so
+// A surface (a card, a pop-up, a popover): it sets its color, and from it, on itself, the role
+// colors its controls read (solid colors, mixed over it; var() resolves where declared, so
 // each surface declares them, a nested one again):
 //   --field-bg     inputs, selects, segmented controls, button groups, cards as inputs: 12% white
 //   --field-tile   a tile on a field (a photo's, a source card's): 12% (same mix as --field-bg for now)
@@ -73,7 +73,7 @@
 //   --text-strong  hovered text and icons, names
 //   --selected-bg / --selected-fg  the picked option: light, black text
 //   --focus-line / --focus-ring  the focus line (60% white), as a 1px inset ring
-// $head: its header's colour (--surface-head), when it has one; $quiet: its quiet text's share.
+// $head: its header's color (--surface-head), when it has one; $quiet: its quiet text's share.
 // Every control is on one: the page (.ed), the panel, a card, a dialog, a pop-up, a popover.
 @mixin surface($bg, $head: null, $quiet: 35%) {
   --surface: #{$bg};

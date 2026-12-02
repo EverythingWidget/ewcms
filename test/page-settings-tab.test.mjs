@@ -1,5 +1,5 @@
 // The page Settings tab: id 'page-settings' (never 'settings' or the old 'seo', except the
-// session migration), two Collapsible cards, and the old stacked pane margins gone.
+// session migration), the SEO Collapsible card, and the old stacked pane margins gone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -37,10 +37,10 @@ test("the page tab id is 'page-settings', not 'seo' (except the session migratio
   assert.doesNotMatch(ui, /\| 'settings'/);
 
   assert.match(seo, /key=\{`page-settings:\$\{file\}:seo`\}/);
-  assert.match(seo, /key=\{`page-settings:\$\{file\}:custom-code`\}/);
   assert.match(seo, /title="SEO"/);
-  assert.match(seo, /title="Custom code"/);
-  assert.match(seo, /<Collapsible[\s\S]*<Collapsible/);
+  assert.doesNotMatch(seo, /title="Custom code"/);
+  assert.doesNotMatch(seo, /CustomCodeSlots/);
+  assert.doesNotMatch(seo, /custom-code/);
   assert.match(seo, /<Hint flush>/);
   assert.doesNotMatch(seo, /pane__head/);
   assert.doesNotMatch(seo, /class="seo fields"/);

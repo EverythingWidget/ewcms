@@ -53,7 +53,7 @@
   const HINTS = {
     all: 'Every photo the site can use, in media/. Pick one to see where it is used and to edit its alt text. Drop photos on this window to upload them.',
     local:
-      "Local photos are saved in your site's media/ folder and resized to WebP (480, 960, 1600 px) with their size and colour. Pick one to see where it is used and to edit its alt text.",
+      "Local photos are saved in your site's media/ folder and resized to WebP (480, 960, 1600 px) with their size and color. Pick one to see where it is used and to edit its alt text.",
     r2: 'Photos uploaded to Cloudflare R2 show here once it is set up. Photos in media/ are under Local.',
   };
   const R2_HELP = 'https://github.com/EverythingWidget/ewcms#photos-on-cloudflare-r2';

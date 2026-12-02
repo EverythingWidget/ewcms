@@ -65,7 +65,7 @@ import { checkHeaderRows } from './header-rows.js';
 import { styleProblems } from '../widgets/list/item-style.js';
 import { innerSourceProblems } from '../widgets/list/nested.js';
 import { gapProblem } from '../widgets/list/index.js';
-import { SITE_SLOTS, PAGE_SLOTS } from './custom-code.js';
+import { SITE_SLOTS } from './custom-code.js';
 
 const typeOf = (v) =>
   v === null
@@ -168,13 +168,19 @@ function checkForms(f) {
   return out.map((p) => `forms: ${p}`);
 }
 
-/** customCode: known slots, each a non-empty string or `{ html, needsConsent?: true }`. */
+/** customCode: known slots, each a non-empty `{ html, needsConsent }`. */
 function checkCustomCode(cc, keys) {
   if (cc === undefined) return [];
   if (!isObject(cc)) return ['"customCode" must be an object'];
   const out = [];
   const list = keys.join(', ');
   for (const k of Object.keys(cc)) {
+    if (k === 'head') {
+      out.push(
+        'customCode.head is gone: it is "headEnd" now (End of <head> in Site settings). Rename "head" to "headEnd".',
+      );
+      continue;
+    }
     if (!keys.includes(k)) {
       out.push(`customCode.${k} is not a custom-code slot (${list})`);
       continue;
@@ -186,14 +192,14 @@ function checkCustomCode(cc, keys) {
 
 function checkCustomCodeSlot(v, at) {
   if (typeof v === 'string') {
-    return v === '' ? [`${at} must be left out when empty`] : [];
+    return [`${at} must be { html, needsConsent }, not a string`];
   }
-  if (!isObject(v)) return [`${at} must be a string or { html, needsConsent: true }`];
+  if (!isObject(v)) return [`${at} must be { html, needsConsent }`];
   const out = [];
   if (typeof v.html !== 'string') out.push(`${at}.html must be a string`);
   else if (v.html === '') out.push(`${at} must be left out when empty`);
-  if (v.needsConsent !== undefined && v.needsConsent !== true) {
-    out.push(`${at}.needsConsent must be true, or left out`);
+  if (typeof v.needsConsent !== 'boolean') {
+    out.push(`${at}.needsConsent must be true or false`);
   }
   for (const key of Object.keys(v)) {
     if (key !== 'html' && key !== 'needsConsent') out.push(`${at}.${key} is not a custom-code field`);
@@ -311,11 +317,14 @@ function checkDoc(file, d) {
     return [...out, ...checkSections(d.sections)];
   }
   out.push(
-    ...optional(d, { meta: 'object', customCode: 'object' }),
+    ...optional(d, { meta: 'object' }),
     ...checkMeta(d.meta),
-    ...checkCustomCode(d.customCode, PAGE_SLOTS),
     ...checkBackdrop(d.backdrop),
   );
+  if (d.customCode !== undefined)
+    out.push(
+      '"customCode" must be left out: Custom code is site-wide (Site settings, content/site.json), not per page. Remove "customCode".',
+    );
   // its own palette (the page's Style tab: colors.js pagePaletteOf); left out, the site's
   out.push(...checkPagePalette(d.palette));
   // its stable id: what links point at (its folder, the URL, can change)

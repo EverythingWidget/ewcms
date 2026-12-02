@@ -1,11 +1,11 @@
-// The editor's design tokens: the one place its colours, sizes, radii, type sizes and layers are set.
+// The editor's design tokens: the one place its colors, sizes, radii, type sizes and layers are set.
 // Two layers:
 //   primitives  raw values (--gray-*, --cyan-*, …, alpha steps --white-a08 …): only used here
 //               and, for one-off tints, in components
-//   semantic    what components use: --c-* colours, --space-*, --radius-*, --fs-*, --size-*
+//   semantic    what components use: --c-* colors, --space-*, --radius-*, --fs-*, --size-*
 // The editor's own: it does not read the site's tokens or theme (the site's look can change;
 // the editor's stays). Its fonts: styles/_fonts.scss (DM Mono, and Momo Trust Display for titles).
-// Raw hex colours and px font sizes are only allowed in token files (stylelint
+// Raw hex colors and px font sizes are only allowed in token files (stylelint
 // local/no-raw-tokens). The preview's injected CSS (overlay.js, preview-runtime.js) reads its values
 // from this file (../ui-tokens.js, lib/css-tokens.js): keep them plain declarations.
 :root {
@@ -91,7 +91,7 @@
   --sand-200-a35: rgb(230 220 196 / 0.35);
   --brand-a06: rgb(207 200 184 / 0.06); // --sand-300
 
-  // ---- semantic: colours
+  // ---- semantic: colors
   --c-bg: var(--gray-03); // the editor's page
   --c-bg-site: var(--gray-05); // the site's dark background, behind the preview
   --c-surface: var(--gray-10); // inputs, lists
@@ -110,14 +110,14 @@
   --c-surface-2: var(--gray-14); // a nested panel
   --c-surface-3: var(--gray-1c);
   --c-card: var(--gray-21); // toasts, menus
-  // a card type: its fill and its accent text (paths, badges), the type told by its colour
+  // a card type: its fill and its accent text (paths, badges), the type told by its color
   --c-page-card: var(--sand-900); // the pages list's (navigation) rows: 1.2:1 on the panel
   --c-page-accent: var(--sand-400); // paths, path crumbs (list, page head), "As /", drop slot: 7:1
   --c-widget-card: var(--teal-950); // widget rows: 1.14:1 under the section card
   --c-widget-accent: var(--teal-400); // a widget row's title line (its accent text): 8.15:1
   // a hovered widget row's ring (1px inset, no fill change): its accent at 50%
   --c-widget-line-hover: color-mix(in srgb, var(--c-widget-accent) 50%, transparent);
-  // the pop-ups' and popovers' controls: role colours from their surface (_mixins.scss surface())
+  // the pop-ups' and popovers' controls: role colors from their surface (_mixins.scss surface())
   --shadow-pop:
     0 1px 2px var(--black-a30), 0 4px 8px var(--black-a30), 0 12px 24px var(--black-a35),
     0 24px 48px var(--black-a45);
@@ -125,7 +125,7 @@
   --shadow-pop-widget:
     0 0 0 2px var(--c-widget-accent), 0 2px 4px var(--black-a50), 0 16px 40px var(--black-a65),
     0 40px 96px var(--black-a80);
-  // the section pop-up: the same 2px ring in the selected card's solid colour, then the shared pop shadow
+  // the section pop-up: the same 2px ring in the selected card's solid color, then the shared pop shadow
   --shadow-pop-section:
     0 0 0 2px var(--c-section-ring), 0 1px 2px var(--black-a30), 0 4px 8px var(--black-a30),
     0 12px 24px var(--black-a35), 0 24px 48px var(--black-a45);
@@ -228,7 +228,7 @@
 
   // ---- semantic: states
   // a focused control (keyboard) or a selected field: one whitish 1px inset line, 60% white
-  // over the page (a surface redeclares it from its own colour: _mixins.scss surface())
+  // over the page (a surface redeclares it from its own color: _mixins.scss surface())
   --focus-line: color-mix(in srgb, var(--white) 60%, var(--c-bg));
   --focus-ring: inset 0 0 0 1px var(--focus-line);
   --o-disabled: 0.35; // a control that can't be used now (disabled, or inherited and inert)

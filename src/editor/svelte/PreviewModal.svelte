@@ -185,7 +185,7 @@
     height: var(--size-control);
   }
 
-  // filtered by the step before: the param colour
+  // filtered by the step before: the param color
   :global(.preview-hint) {
     @include row(var(--space-1));
     color: var(--c-widget-accent);

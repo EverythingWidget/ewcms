@@ -7,7 +7,7 @@
  * Every change is { file, ptr, before, after } (after === undefined removes the value).
  * Rapid changes with the same `key` (typing in one field) coalesce into one undo step, until a
  * pause of a second or seal() (the field lost focus, Enter). hold(key) keeps that key coalescing
- * past both, until release() (a colour picker session: open to close is one step).
+ * past both, until release() (a color picker session: open to close is one step).
  * A change marked `structure` (a section or list item added or removed) has the sections it
  * touched rendered again (in place, main.js syncSections): listeners get { structure: true }
  * for it, and for its undo and redo. (Whether the preview loads again is the files' rule:
@@ -178,7 +178,7 @@ export function createStore() {
      * (main.js calls it when a field loses focus or gets Enter).
      */
     /**
-     * Keep `key`'s changes one undo step past a pause and seal() (a colour picker while it is
+     * Keep `key`'s changes one undo step past a pause and seal() (a color picker while it is
      * open). release() ends it and seals.
      */
     hold(key) {

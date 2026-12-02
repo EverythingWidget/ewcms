@@ -7,14 +7,14 @@ import { headerRowsCss } from '../header-rows.js';
 import { footer } from './footer.js';
 import { t } from '../strings.js';
 import { consentMarkup } from '../consent.js';
-import { slotValue, hasPageCustomCode } from '../custom-code.js';
+import { slotValue } from '../custom-code.js';
 
 /** <head> contents injected into index.html at <!--ssr-head--> (meta: src/render/seo.js); page: its page file */
 export function head(ctx, route, accent, page) {
   const { site } = ctx;
   const seo = seoOf(ctx, route);
   const photo = seo.photo;
-  // content/theme.json (../theme.js): the brand colour, the text styles' sizes and fonts
+  // content/theme.json (../theme.js): the brand color, the text styles' sizes and fonts
   // (layout/type.js; fonts: the theme's meta.json list, ctx.fonts) and the layout
   // (layout/contain.js), only what it sets; :root:root, so it beats the theme's own defaults
   // (tokens.scss :root) whichever stylesheet comes later: in dev and build the theme's CSS
@@ -108,7 +108,7 @@ export function head(ctx, route, accent, page) {
     </style>`
         : ''
     }
-    ${ld}` + slotValue(ctx.site, page, 'head', { editable });
+    ${ld}` + slotValue(ctx.site, 'headEnd', { editable });
 }
 
 /**
@@ -144,9 +144,7 @@ export function body(ctx, route, accent, view, file, pageDoc) {
       data-router-view
       data-page="${esc(route.page)}"
       data-accent="${esc(accent)}"
-      data-curtain="${esc(curtain)}"${palette ? ` data-palette="${esc(palette)}"` : ''}${
-        !editable && hasPageCustomCode(pageDoc) ? ' data-custom-code' : ''
-      }
+      data-curtain="${esc(curtain)}"${palette ? ` data-palette="${esc(palette)}"` : ''}
       ${curtainEdit}
     >
       ${view}
@@ -157,5 +155,5 @@ export function body(ctx, route, accent, view, file, pageDoc) {
       <div class="curtain__panel"></div>
       <span class="curtain__label"></span>
     </div>`;
-  return page + pageCurtains(ctx.curtains) + consentMarkup(ctx.site, pageDoc, { editable });
+  return page + pageCurtains(ctx.curtains) + consentMarkup(ctx.site, { editable });
 }

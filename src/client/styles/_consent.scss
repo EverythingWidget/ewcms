@@ -54,3 +54,27 @@
 .consent__decline:hover {
   color: var(--color-accent);
 }
+
+// always in the footer's flow when the banner is on (no jump after a choice)
+.site-footer__consent {
+  margin: 0;
+  padding: 16px 24px 24px;
+  text-align: center;
+}
+
+.site-footer__cookies {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-sm, 14px);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer__cookies:hover {
+  color: var(--color-accent);
+}

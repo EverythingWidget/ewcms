@@ -132,7 +132,7 @@
   }
 
   // List widget Custom items: a 1px card outline, no fill (the reserved 1px border changes
-  // colour only, so nothing shifts)
+  // color only, so nothing shifts)
   .lf--cards .lf__item {
     background: transparent;
     border-color: var(--c-line-hover);

@@ -2,7 +2,7 @@
 // the site's own or empty: src/cli/vite-plugin-static-site.mjs writeThemeLayers), the core
 // (this folder: tokens, base, backdrop, layout, text), the engine's UI (glass, chrome: header,
 // phone menu, curtain, footer), the built-in widgets' looks (each widget module's style.scss),
-// then the site's overrides.scss. The look itself (colours, fonts) is the site's tokens: a new
+// then the site's overrides.scss. The look itself (colors, fonts) is the site's tokens: a new
 // site gets a copy of ewcms default-site/theme/.
 @use 'site-layer/fonts' as site-fonts;
 @use 'tokens';

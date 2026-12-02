@@ -7,12 +7,12 @@
     · the 48px header: [ icon  name …  Locate  × ] (Locate shows it in the preview, × or Esc
       closes it, an open menu inside closing first; the focus goes back to the card),
     · the line to its card (PopupConnector.svelte, drawn from the card's head row),
-    · 380px wide (POP_W), scrolling vertically when tall, in the tone's colours.
+    · 380px wide (POP_W), scrolling vertically when tall, in the tone's colors.
   It is mounted only while its card is selected: the callers draw it for the one open pop-up
   (ContentPanel.svelte: a widget, ui.widget with ui.popup; a section, ui.section being the
   selected one, ui.selSection), so a deselected card's pop-up and line go with it.
-    tone      'widget': the widgets' card colour with the accent ring and name; 'section': the
-              section cards' grey (surface() in _mixins.scss gives the controls their colours)
+    tone      'widget': the widgets' card color with the accent ring and name; 'section': the
+              section cards' grey (surface() in _mixins.scss gives the controls their colors)
     id        the card's id (the widget's or the section's): the connector, Locate and placement
     title     the name in the header; label: its dialog name ("<name> settings")
     icon      the Font Awesome icon name in the header; iconTitle: its tooltip
@@ -150,7 +150,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // borderless: a surface (its header a touch lighter; its controls' role colours:
+  // borderless: a surface (its header a touch lighter; its controls' role colors:
   // _mixins.scss surface()), a soft ring and a deep shadow, over the preview
   .spop {
     position: fixed;
@@ -168,7 +168,7 @@
     }
   }
 
-  // the widgets' card colour, its header a touch of the accent, quiet text at 45% (as the panel
+  // the widgets' card color, its header a touch of the accent, quiet text at 45% (as the panel
   // and the section card); the name in the accent
   .spop--widget {
     @include surface(

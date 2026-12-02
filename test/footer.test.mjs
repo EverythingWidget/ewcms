@@ -85,3 +85,15 @@ test('footer: its sections render on every page, and the editor renders them on 
   );
   assert.equal(bad.status, 400);
 });
+
+test('Cookie settings is in the published footer only when the cookie banner is on', () => {
+  const [home] = render.getRoutes(content);
+  assert.doesNotMatch(render.renderRoute(home, content).body, /data-consent-settings/, 'banner off');
+  const on = { ...content, site: { ...content.site, cookieBanner: true } };
+  const pub = render.renderRoute(home, on).body;
+  const edit = render.renderRoute(home, on, { editable: true }).body;
+  const foot = pub.slice(pub.indexOf('<footer class="site-footer"'));
+  assert.match(foot, /data-consent-settings/);
+  assert.match(foot, />Cookie settings</);
+  assert.doesNotMatch(edit, /data-consent-settings/, 'omitted in the editor preview');
+});

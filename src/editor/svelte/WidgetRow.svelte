@@ -1,7 +1,7 @@
 <!--
   One widget in a section card's list (SectionCard.svelte), in its section's order (the DOM
   order: which paints over which at the same layer; widgets are placed in the preview by their
-  grid areas, which a reorder leaves be), on the widgets' card colour (--c-widget-card): its type with its title under it in
+  grid areas, which a reorder leaves be), on the widgets' card color (--c-widget-card): its type with its title under it in
   the widgets' accent (--c-widget-accent); its actions are on the panel's toolbar while it is
   selected (SectionToolbar.svelte). A click on the row selects it (its section, onselect); a double click or Enter opens its
   settings in the pop-up (onopen, WidgetPopup.svelte); while open, the row is highlighted (open: a
@@ -337,7 +337,7 @@
     bottom: calc(var(--gap-rows) / -2);
   }
 
-  // the widgets' accent (their card colour's pair: a card's colour says its type)
+  // the widgets' accent (their card color's pair: a card's color says its type)
   .brow__name {
     color: var(--c-widget-accent);
 

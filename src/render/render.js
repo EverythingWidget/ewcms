@@ -71,7 +71,7 @@ export function renderRoute(route, content, { editable = false, unbuilt = false 
     themeColor: themeColorOf(shown.theme),
     scheme: schemeOf(shown.theme),
     customCode: {
-      bodyEnd: slotValue(site, page, 'bodyEnd', { editable }),
+      bodyEnd: slotValue(site, 'bodyEnd', { editable }),
     },
   };
 }

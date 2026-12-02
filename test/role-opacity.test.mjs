@@ -225,44 +225,44 @@ test('the editor: a fill row has an opacity (empty: 100, a template the sectionâ
       },
     },
   };
-  assert.equal(hasOpacity({ theme: 'darkest', key: 'text' }), false);
-  assert.equal(hasOpacity({ theme: 'darkest', textStyle: 'title' }), false);
-  assert.equal(hasOpacity({ theme: 'darkest', key: 'header', template: 'preset:card' }), false);
-  assert.deepEqual(opacityRow(theme, { theme: 'darkest', key: 'line' }), {
+  assert.equal(hasOpacity({ roleColors: 'darkest', key: 'text' }), false);
+  assert.equal(hasOpacity({ roleColors: 'darkest', textStyle: 'title' }), false);
+  assert.equal(hasOpacity({ roleColors: 'darkest', key: 'header', template: 'preset:card' }), false);
+  assert.deepEqual(opacityRow(theme, { roleColors: 'darkest', key: 'line' }), {
     own: 20,
     inherited: 100,
     shown: 20,
     off: false,
   });
-  assert.deepEqual(opacityRow(theme, { theme: 'darkest', key: 'line', template: 'preset:card' }), {
+  assert.deepEqual(opacityRow(theme, { roleColors: 'darkest', key: 'line', template: 'preset:card' }), {
     own: undefined,
     inherited: 20,
     shown: 20,
     off: false,
   });
-  assert.equal(opacityRow(theme, { theme: 'darkest', key: 'button' }).off, true); // glass
-  assert.equal(opacityRow(theme, { theme: 'darkest', key: 'text' }), null);
+  assert.equal(opacityRow(theme, { roleColors: 'darkest', key: 'button' }).off, true); // glass
+  assert.equal(opacityRow(theme, { roleColors: 'darkest', key: 'text' }), null);
   // edits: a theme's 100 is left out, a template's kept; out of range: null
-  assert.deepEqual(opacityEdit(theme, { theme: 'darkest', key: 'line' }, 100), {
+  assert.deepEqual(opacityEdit(theme, { roleColors: 'darkest', key: 'line' }, 100), {
     ptr: '/roleColors/darkest/opacity/line',
     value: undefined,
   });
   assert.deepEqual(
-    opacityEdit(theme, { theme: 'darkest', key: 'line', template: 'preset:card' }, 100),
+    opacityEdit(theme, { roleColors: 'darkest', key: 'line', template: 'preset:card' }, 100),
     {
       ptr: '/roleColors/darkest/templates/preset:card/opacity/line',
       value: 100,
     },
   );
-  assert.equal(opacityEdit(theme, { theme: 'darkest', key: 'line' }, 101), null);
-  assert.equal(opacityEdit(theme, { theme: 'darkest', key: 'text' }, 50), null);
+  assert.equal(opacityEdit(theme, { roleColors: 'darkest', key: 'line' }, 101), null);
+  assert.equal(opacityEdit(theme, { roleColors: 'darkest', key: 'text' }, 50), null);
   // the reset: colour and opacity in one edit, empty objects left out
-  assert.deepEqual(roleResetEdit(theme, { theme: 'darkest', key: 'line' }), {
+  assert.deepEqual(roleResetEdit(theme, { roleColors: 'darkest', key: 'line' }), {
     ptr: '/roleColors/darkest',
     value: { templates: { 'preset:card': { opacity: { background: 80 } } } },
   });
   assert.deepEqual(
-    roleResetEdit(theme, { theme: 'darkest', key: 'background', template: 'preset:card' }),
+    roleResetEdit(theme, { roleColors: 'darkest', key: 'background', template: 'preset:card' }),
     {
       ptr: '/roleColors/darkest/templates/preset:card',
       value: undefined,
@@ -271,15 +271,15 @@ test('the editor: a fill row has an opacity (empty: 100, a template the sectionâ
   // the card's count: line, its opacity and the template's opacity
   assert.equal(customCount(theme, 'darkest'), 3);
   // contrast in words
-  const c = contrastText(contrastRow(theme, { theme: 'darkest', key: 'line' }));
+  const c = contrastText(contrastRow(theme, { roleColors: 'darkest', key: 'line' }));
   // Line is decorative: its ratio as a hint, never a Fail
   assert.deepEqual(c, {
     ratio: '1.6:1',
     verdict: '',
     need: 'on Background (blended) Â· a hint: 3:1 shows well',
   });
-  assert.equal(contrastRow(theme, { theme: 'darkest', textStyle: 'title' }), null);
-  assert.equal(contrastRow(theme, { theme: 'darkest', key: 'background' }), null);
+  assert.equal(contrastRow(theme, { roleColors: 'darkest', textStyle: 'title' }), null);
+  assert.equal(contrastRow(theme, { roleColors: 'darkest', key: 'background' }), null);
 });
 
 test('ColorPart: the opacity in a fill rowâ€™s label row, its reset slot kept, a contrast line always there', () => {
@@ -300,7 +300,7 @@ test('docs and changelog describe opacity on roles', () => {
   const docs = read('docs/COLORS.md');
   assert.match(docs, /## Opacity on a fill/);
   assert.match(docs, /"opacity": \{ "line": 20 \}/);
-  assert.match(read('CHANGELOG.md'), /Opacity on a \S+ \S+'s fill roles/);
+  assert.match(read('CHANGELOG.md'), /Opacity on a role colors' fill roles/);
 });
 
 test("the site theme's see-through Header and Curtain are read over its own Background", () => {
@@ -344,7 +344,7 @@ test('contrast is a hint: text roles Pass / Fail, Line its ratio only; worked ou
   assert.equal(line.verdict, '');
   assert.match(line.ratio, /^1\.0:1$/);
   assert.equal(index.get('line').hint, true);
-  assert.deepEqual(contrastRow(theme, { theme: 'dark', key: 'text' }), index.get('text'));
+  assert.deepEqual(contrastRow(theme, { roleColors: 'dark', key: 'text' }), index.get('text'));
   // the panel: one index per theme (and per template a fold shows), each row a lookup
   const part = read('src/editor/svelte/ColorPart.svelte');
   assert.match(part, /const contrasts = \$derived\.by\(\(\) => \{/);

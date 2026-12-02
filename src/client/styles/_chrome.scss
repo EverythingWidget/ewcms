@@ -1,5 +1,5 @@
 // The site's chrome, engine UI around every page: the header, the phone menu, the page
-// entrance curtain and the footer. Colours are the Role colors' roles and smart colours
+// entrance curtain and the footer. Colors are the Role colors' roles and smart colors
 // (src/render/colors.js): in the header and the phone menu, Background and Text are its Header
 // and Header text (the role-colors style re-sets them there); fonts come from the theme tokens.
 @use 'tokens' as *;
@@ -128,7 +128,7 @@
       }
     }
 
-    // the current page's item: its fill, text colour and shape are tokens (a pill: 999px)
+    // the current page's item: its fill, text color and shape are tokens (a pill: 999px)
     &.is-active {
       border-radius: var(--nav-active-radius, var(--nav-radius, 0));
       background: var(--color-text);

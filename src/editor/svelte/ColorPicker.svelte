@@ -1,10 +1,10 @@
 <!--
-  The editor's colour picker, the body of a popover (ColorSlot.svelte): a saturation / brightness
+  The editor's color picker, the body of a popover (ColorSlot.svelte): a saturation / brightness
   square, a hue slider, then the tabs Hex / RGB / HSL / HSB (the last one used, ui.colorFormat,
   is the one it reopens on) over one row of the eyedropper and the values. The square, the slider and the
-  values are one colour; a drag or a typed value is onchange(#rrggbb) at once. The time the
+  values are one color; a drag or a typed value is onchange(#rrggbb) at once. The time the
   picker is open is one undo step (ColorSlot holds the store key until it closes). No opacity: a
-  colour is #rrggbb, nothing else is ever written. The values
+  color is #rrggbb, nothing else is ever written. The values
   row is the same height on every tab, and the eyedropper's room is kept where the browser has
   none (window.EyeDropper), so switching tabs or browsers moves nothing.
     value  #rrggbb       onchange(hex)
@@ -41,7 +41,7 @@
   };
   const EDGE = 8; // the rings' half: a handle at 0 or 100% stays inside its track
 
-  // the colour as hue / saturation / brightness (a grey keeps its hue while it is dragged)
+  // the color as hue / saturation / brightness (a grey keeps its hue while it is dragged)
   let hsb = $state(rgbToHsb(hexToRgb(untrack(() => value))));
   const hex = $derived(rgbToHex(hsbToRgb(hsb)));
   // changed from outside (a reset, an undo): follow it
@@ -252,7 +252,7 @@
     background: linear-gradient(to bottom, red, yellow, lime, cyan, blue, magenta, red);
   }
 
-  // the handle: a white ring on the colour it holds
+  // the handle: a white ring on the color it holds
   .pk__ring {
     position: absolute;
     z-index: 1;

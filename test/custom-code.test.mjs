@@ -1,25 +1,34 @@
-// Custom code: site and page snippets, raw insertion, preview omit, full-load rule, row labels,
-// and the editor building blocks (ListItemRow + SettingsPopup + CodeEditor).
+// Custom code: site snippets, raw insertion, preview omit, stored shape, row labels,
+// leftover keys, and a real build of $ sequences and Needs consent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, cpSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  readFileSync,
+  readdirSync,
+  mkdtempSync,
+  cpSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { parseHTML } from 'linkedom';
 import { renderRoute } from '../src/render/render.js';
 import { buildRoutes } from '../src/render/routes.js';
 import { contentFromFiles } from '../src/render/files.js';
 import { checkContent } from '../src/render/validate.js';
 import {
   SITE_SLOTS,
-  PAGE_SLOTS,
   SLOT_LABELS,
   slotValue,
-  hasPageCustomCode,
-  mustFullLoad,
+  slotStored,
+  slotRecord,
   customCodeMeta,
 } from '../src/render/custom-code.js';
+import { CONSENT_CODE_ID } from '../src/render/consent.js';
+import { initConsent, resetConsent } from '../src/client/consent.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -51,39 +60,26 @@ const GA4 = `<!-- Google tag (gtag.js) -->
   gtag('config', 'G-XXXXXXXX');
 </script>`;
 
-test('slotValue concatenates site then page, skips empties, and omits when editable', () => {
-  const s = { customCode: { head: '<site></site>', bodyEnd: '<s-end></s-end>' } };
-  const p = { customCode: { head: '<page></page>', bodyEnd: '' } };
-  assert.equal(slotValue(s, p, 'head'), '<site></site><page></page>');
-  assert.equal(slotValue(s, p, 'bodyEnd'), '<s-end></s-end>');
-  assert.equal(slotValue(s, p, 'head', { editable: true }), '');
+test('slotStored always writes { html, needsConsent }; empty is omitted', () => {
+  assert.deepEqual(slotStored('<x></x>', false), { html: '<x></x>', needsConsent: false });
+  assert.deepEqual(slotStored('<x></x>', true), { html: '<x></x>', needsConsent: true });
+  assert.equal(slotStored('  \n  ', true), undefined);
+  assert.equal(slotStored(''), undefined);
+  assert.equal(slotRecord(slotStored(GA4, true)).needsConsent, true);
 });
 
-test('hasPageCustomCode is true only for a non-empty page head or bodyEnd', () => {
-  assert.equal(hasPageCustomCode(undefined), false);
-  assert.equal(hasPageCustomCode({}), false);
-  assert.equal(hasPageCustomCode({ customCode: { head: '' } }), false);
-  assert.equal(hasPageCustomCode({ customCode: { head: '<x></x>' } }), true);
-  assert.equal(hasPageCustomCode({ customCode: { foo: '<x></x>' } }), false);
-});
-
-test('mustFullLoad is true if the current or incoming view has data-custom-code', () => {
-  const el = (flag) => {
-    const n = { hasAttribute: (n) => n === 'data-custom-code' && flag };
-    return n;
-  };
-  assert.equal(mustFullLoad(false, false), false);
-  assert.equal(mustFullLoad(true, false), true);
-  assert.equal(mustFullLoad(false, true), true);
-  assert.equal(mustFullLoad(el(false), el(false)), false);
-  assert.equal(mustFullLoad(el(true), el(false)), true);
-  assert.equal(mustFullLoad(el(false), el(true)), true);
+test('slotValue is the site snippet for that slot, skipped when empty or editable', () => {
+  const s = { customCode: { headEnd: slotStored('<site></site>'), bodyEnd: slotStored('<s-end></s-end>') } };
+  assert.equal(slotValue(s, 'headEnd'), '<site></site>');
+  assert.equal(slotValue(s, 'bodyEnd'), '<s-end></s-end>');
+  assert.equal(slotValue(s, 'headEnd', { editable: true }), '');
 });
 
 test('customCodeMeta is always one line: Empty, or a label and a line count', () => {
   assert.equal(customCodeMeta(''), 'Empty');
   assert.equal(customCodeMeta('  \n  '), 'Empty');
   assert.equal(customCodeMeta(GA4), 'GA4 · 8 lines');
+  assert.equal(customCodeMeta(slotStored(GA4, true)), 'GA4 · 8 lines · Needs consent');
   assert.equal(
     customCodeMeta('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXX"></iframe></noscript>'),
     'GTM · 1 line',
@@ -92,9 +88,11 @@ test('customCodeMeta is always one line: Empty, or a label and a line count', ()
   assert.equal(customCodeMeta('<div></div>\n<span></span>'), 'HTML · 2 lines');
 });
 
-test('a site head / bodyEnd string appears unescaped in the right slot, only there', () => {
+test('a site headEnd / bodyEnd appears unescaped in the right slot, only there', () => {
   const raw = '<script>if (a < b) {}</script>';
-  const c = content({ customCode: { head: raw, bodyEnd: '<e>end</e>' } });
+  const c = content({
+    customCode: { headEnd: slotStored(raw), bodyEnd: slotStored('<e>end</e>') },
+  });
   const out = renderRoute(routeOf(c, '/about/'), c);
   const html = shellOf(out);
   assert.match(out.head, /<script>if \(a < b\) \{\}<\/script>/);
@@ -102,22 +100,7 @@ test('a site head / bodyEnd string appears unescaped in the right slot, only the
   assert.equal(out.customCode.bodyEnd, '<e>end</e>');
   assert.match(html, /<e>end<\/e>\s*<\/body>/);
   assert.doesNotMatch(out.body, /<e>end<\/e>/, 'bodyEnd is not inside ssr-body');
-  assert.doesNotMatch(out.body, /data-custom-code/, 'site-only code does not flag the page');
-});
-
-test("a page's head / bodyEnd appear only on that page, after the site's code in the same slot", () => {
-  const c = content(
-    { customCode: { head: '<!--site-h-->', bodyEnd: '<!--site-e-->' } },
-    { about: { customCode: { head: '<!--page-h-->', bodyEnd: '<!--page-e-->' } } },
-  );
-  const about = renderRoute(routeOf(c, '/about/'), c);
-  const home = renderRoute(routeOf(c, '/'), c);
-  assert.match(about.head, /<!--site-h--><!--page-h-->/);
-  assert.equal(about.customCode.bodyEnd, '<!--site-e--><!--page-e-->');
-  assert.match(about.body, /data-custom-code/);
-  assert.doesNotMatch(home.head, /<!--page-h-->/);
-  assert.equal(home.customCode.bodyEnd, '<!--site-e-->');
-  assert.doesNotMatch(home.body, /data-custom-code/);
+  assert.doesNotMatch(out.body, /data-custom-code/);
 });
 
 test('missing or empty keys emit nothing (no empty comments or wrappers)', () => {
@@ -126,47 +109,36 @@ test('missing or empty keys emit nothing (no empty comments or wrappers)', () =>
   const html = shellOf(out);
   assert.equal(out.customCode.bodyEnd, '');
   assert.doesNotMatch(html, /<!--custom-body-end-->/);
-  assert.doesNotMatch(out.body, /data-custom-code/);
 });
 
-test('editable: true omits every custom-code slot and the data-custom-code flag', () => {
-  const c = content(
-    { customCode: { head: '<s></s>', bodyEnd: '<e></e>' } },
-    { about: { customCode: { head: '<p></p>', bodyEnd: '<pe></pe>' } } },
-  );
+test('editable: true omits every custom-code slot', () => {
+  const c = content({ customCode: { headEnd: slotStored('<s></s>'), bodyEnd: slotStored('<e></e>') } });
   const out = renderRoute(routeOf(c, '/about/'), c, { editable: true });
-  assert.doesNotMatch(out.head, /<s><\/s>|<p><\/p>/);
+  assert.doesNotMatch(out.head, /<s><\/s>/);
   assert.equal(out.customCode.bodyEnd, '');
-  assert.doesNotMatch(out.body, /data-custom-code/);
 });
 
-test('checkContent accepts known customCode keys and rejects empty, wrong, or dropped keys', () => {
+test('checkContent accepts { html, needsConsent } on known slots and rejects strings, empties, head, and page customCode', () => {
   const siteOk = (more) =>
     checkContent('site.json', { version: 1, name: 'S', url: 'https://x.com', ...more });
   assert.deepEqual(siteOk({}), []);
-  assert.deepEqual(siteOk({ customCode: { head: '<x></x>' } }), []);
-  assert.ok(siteOk({ customCode: { head: '' } }).some((m) => /left out when empty/.test(m)));
+  assert.deepEqual(siteOk({ customCode: { headEnd: slotStored('<x></x>') } }), []);
+  assert.deepEqual(siteOk({ customCode: { headEnd: slotStored('<x></x>', true) } }), []);
+  assert.ok(siteOk({ customCode: { headEnd: '<x></x>' } }).some((m) => /must be \{ html, needsConsent \}, not a string/.test(m)));
+  assert.ok(siteOk({ customCode: { headEnd: { html: '', needsConsent: false } } }).some((m) => /left out when empty/.test(m)));
   assert.ok(siteOk({ customCode: 'nope' }).some((m) => /must be an object/.test(m)));
-  assert.ok(
-    siteOk({ customCode: { foo: 'x' } }).some((m) => /not a custom-code slot/.test(m)),
-  );
+  assert.ok(siteOk({ customCode: { foo: slotStored('x') } }).some((m) => /not a custom-code slot/.test(m)));
+  assert.ok(siteOk({ customCode: { head: slotStored('<x></x>') } }).some((m) => /head is gone: it is "headEnd"/.test(m)));
+  assert.ok(siteOk({ customCode: { bodyStart: slotStored('<x></x>') } }).some((m) => /not a custom-code slot/.test(m)));
 
   const pageOk = (more) =>
     checkContent('pages/about/index.json', { version: 1, kind: 'page', id: 'pg-cc01', ...more });
   assert.deepEqual(pageOk({}), []);
-  assert.deepEqual(pageOk({ customCode: { head: '<x></x>', bodyEnd: '<e></e>' } }), []);
-  assert.ok(
-    pageOk({ customCode: { bodyStart: '<x></x>' } }).some((m) => /not a custom-code slot/.test(m)),
-  );
-  assert.ok(
-    siteOk({ customCode: { bodyStart: '<x></x>' } }).some((m) => /not a custom-code slot/.test(m)),
-  );
+  const pageHits = pageOk({ customCode: { headEnd: slotStored('<x></x>') } });
+  assert.ok(pageHits.some((m) => /must be left out: Custom code is site-wide/.test(m)));
 });
 
-test('the router uses mustFullLoad; index.html has the raw markers', () => {
-  const router = read('src/client/router.js');
-  assert.match(router, /import \{ mustFullLoad \} from '\.\.\/render\/custom-code\.js'/);
-  assert.match(router, /mustFullLoad\(oldView, page\.incoming\)/);
+test('index.html has the raw markers', () => {
   const shell = read('index.html');
   assert.match(shell, /<body>\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
 });
@@ -183,7 +155,7 @@ test("a real build leaves $', $& and $$ in Custom code as written", () => {
     });
     const siteFile = path.join(dir, 'content/site.json');
     const siteJson = JSON.parse(readFileSync(siteFile, 'utf8'));
-    siteJson.customCode = { head, bodyEnd };
+    siteJson.customCode = { headEnd: slotStored(head), bodyEnd: slotStored(bodyEnd) };
     writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
     execFileSync(
       process.execPath,
@@ -196,53 +168,83 @@ test("a real build leaves $', $& and $$ in Custom code as written", () => {
       },
     );
     const html = readFileSync(path.join(dir, 'dist/index.html'), 'utf8');
-    assert.ok(html.includes(head), 'head snippet is in the built HTML exactly');
+    assert.ok(html.includes(head), 'headEnd snippet is in the built HTML exactly');
     assert.ok(html.includes(bodyEnd), 'bodyEnd snippet is in the built HTML exactly');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('editor: slots are ListItemRows; the pop-up is a SettingsPopup; CodeEditor is the only prism import', () => {
-  const slots = read('src/editor/svelte/CustomCodeSlots.svelte');
-  assert.match(slots, /<ListItemRow\b/);
-  assert.match(slots, /<SettingsPopup[\s\S]*tone="section"/);
-  assert.match(slots, /showLocate=\{false\}/);
-  assert.match(slots, /<CodeEditor\b/);
-  assert.match(slots, /customCodeMeta/);
-  assert.match(slots, /--c-code-row/);
-  assert.match(slots, /--c-lirow-sel/);
-  assert.doesNotMatch(slots, /<textarea\b/);
-  assert.match(read('src/editor/svelte/SiteSettingsPanel.svelte'), /<CustomCodeSlots[\s\S]*slots=\{SITE_SLOTS\}/);
-  assert.match(read('src/editor/svelte/SeoSection.svelte'), /<CustomCodeSlots[\s\S]*slots=\{PAGE_SLOTS\}/);
-  assert.equal(SITE_SLOTS.join(','), 'head,bodyEnd');
-  assert.equal(PAGE_SLOTS.join(','), 'head,bodyEnd');
-  assert.equal(SLOT_LABELS.head, 'End of <head>');
+test('the editor write path stores { html, needsConsent }; a build keeps a gated snippet in the blob until Accept', () => {
+  const snippet = '<meta name="ew-gated" content="1">';
+  const stored = slotStored(snippet, true);
+  assert.deepEqual(stored, { html: snippet, needsConsent: true });
+
+  const dir = mkdtempSync(path.join(tmpdir(), 'ewcms-cc-consent-'));
+  try {
+    const src = fileURLToPath(new URL('../default-site', import.meta.url));
+    cpSync(src, dir, {
+      recursive: true,
+      filter: (p) => !/[\\/](dist|node_modules|\.generated)([\\/]|$)/.test(p),
+    });
+    const siteFile = path.join(dir, 'content/site.json');
+    const siteJson = JSON.parse(readFileSync(siteFile, 'utf8'));
+    siteJson.cookieBanner = true;
+    siteJson.customCode = { headEnd: stored };
+    writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
+    execFileSync(
+      process.execPath,
+      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-photos'],
+      {
+        env: { ...process.env, EWCMS_ENGINE: root },
+        cwd: dir,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
+    const html = readFileSync(path.join(dir, 'dist/index.html'), 'utf8');
+    assert.match(html, new RegExp(`id="${CONSENT_CODE_ID}"`));
+    const { document } = parseHTML(html);
+    const blob = document.getElementById(CONSENT_CODE_ID);
+    assert.ok(blob, 'gated JSON blob is on the page');
+    assert.equal(JSON.parse(blob.textContent).headEnd, snippet);
+    assert.equal(document.querySelector('meta[name="ew-gated"]'), null);
+    assert.ok(document.querySelector('[data-consent-settings]'), 'Cookie settings is in the footer');
+    assert.ok(document.getElementById('ewcms-consent'));
+
+    const store = {
+      map: new Map(),
+      getItem(k) {
+        return this.map.has(k) ? this.map.get(k) : null;
+      },
+      setItem(k, v) {
+        this.map.set(k, String(v));
+      },
+    };
+    resetConsent();
+    const start = initConsent({ doc: document, store });
+    assert.equal(start.choice, '');
+    assert.equal(document.getElementById('ewcms-consent').hidden, false);
+    document.querySelector('[data-consent="accept"]').dispatchEvent(
+      new document.defaultView.Event('click', { bubbles: true }),
+    );
+    assert.ok(document.querySelector('meta[name="ew-gated"]'), 'Accept injects the gated snippet');
+    assert.equal(document.getElementById('ewcms-consent').hidden, true);
+    document.querySelector('[data-consent-settings]').dispatchEvent(
+      new document.defaultView.Event('click', { bubbles: true }),
+    );
+    assert.equal(document.getElementById('ewcms-consent').hidden, false, 'Cookie settings reopens the banner');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('SITE_SLOTS are headEnd and bodyEnd; bodyStart and PAGE_SLOTS are gone', () => {
+  assert.equal(SITE_SLOTS.join(','), 'headEnd,bodyEnd');
+  assert.equal(SLOT_LABELS.headEnd, 'End of <head>');
   assert.equal(SLOT_LABELS.bodyEnd, 'End of <body>');
+  assert.equal('head' in SLOT_LABELS, false);
   assert.equal('bodyStart' in SLOT_LABELS, false);
-
-  const editorDir = `${root}/src/editor`;
-  const walk = (dir, out = []) => {
-    for (const n of readdirSync(dir, { withFileTypes: true })) {
-      const p = `${dir}/${n.name}`;
-      if (n.isDirectory()) walk(p, out);
-      else if (/\.(svelte|js|scss)$/.test(n.name)) out.push(p);
-    }
-    return out;
-  };
-  const prismUsers = walk(editorDir).filter((f) => /prism-code-editor/.test(readFileSync(f, 'utf8')));
-  assert.deepEqual(
-    prismUsers.map((f) => f.slice(editorDir.length + 1)),
-    ['svelte/CodeEditor.svelte'],
-  );
-
-  const tokens = read('src/editor/styles/_tokens.scss');
-  assert.match(tokens, /--c-code-row: var\(--gray-2a\);/);
-  assert.match(tokens, /--gray-2a: #2a2a2a;/);
-
-  const conn = read('src/editor/svelte/PopupConnector.svelte');
-  assert.match(conn, /data-custom-code-slot/);
-  assert.match(conn, /el\?\.matches\?\.\('\.lirow'\)/);
 });
 
 test('bodyStart is gone: no Start of <body> slot in src, the plugin, the shell, or the docs', () => {

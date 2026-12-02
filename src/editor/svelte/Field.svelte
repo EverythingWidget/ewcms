@@ -12,7 +12,7 @@
   stores the photo picked there in this field: one undo step. No text input.
   Used by the Pages panel, the Sources modal and Settings.
   The one label + control group of the editor (nothing else makes a .tf): a control of its own goes in
-  `children` (it replaces the typed one; the label row, the unsaved dot, the focus colour, the hint
+  `children` (it replaces the typed one; the label row, the unsaved dot, the focus color, the hint
   and --gap-label stay the Field's):
     type 'none'   no control at all (the label row's `actions` are the field)
     children      snippet: the control(s) under the label row (a Select, an input with .tf__input, ...)

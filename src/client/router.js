@@ -2,9 +2,7 @@
  * Tiny SPA router on top of prerendered pages.
  * Internal link clicks fetch the target's static HTML, swap <main data-router-view>
  * with a GSAP page transition, update title/meta/history and re-mount animations.
- * Without JS (or on any error) links are plain links to real HTML files. If the current
- * or incoming page has per-page custom code (`data-custom-code` on <main>), the router
- * does a full load instead of a swap, so that code runs once on a real document.
+ * Without JS (or on any error) links are plain links to real HTML files.
  */
 import { gsap, reducedMotion } from './lib/env.js';
 import { transitions } from './anim/engine.js';
@@ -13,7 +11,6 @@ import { closeMenus } from './ui/menu.js';
 import { scrollToTop } from './scroll.js';
 import { finalUrl } from './lib/final-url.js';
 import { nextNav, queueNav } from './lib/nav-queue.js';
-import { mustFullLoad } from '../render/custom-code.js';
 
 const cache = new Map();
 let busy = false;
@@ -277,11 +274,6 @@ export async function navigate(href, { push = true } = {}) {
       const to = finalUrl(url, res);
       if (!to) throw new Error(`redirected off the site: ${res.url}`);
       const page = { ...parsePage(res), url: to };
-      if (mustFullLoad(oldView, page.incoming)) {
-        const err = new Error('custom-code');
-        err.url = to.href;
-        throw err;
-      }
       return page;
     });
     if (cc) {

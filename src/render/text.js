@@ -612,7 +612,7 @@ export function ownLink(n) {
  * Pasted HTML (a parsed DOM tree: any node with nodeType, tagName, childNodes, getAttribute,
  * style) as lines: every block (a paragraph, a heading, a list item, …) its own Paragraph
  * line, <br> a line break in it; only bold, italic and safe links kept (no styles, fonts,
- * colours or sizes). `safe(href)`: is the link allowed (hrefs.js isSafeHref).
+ * colors or sizes). `safe(href)`: is the link allowed (hrefs.js isSafeHref).
  * A link copied from the editor (data-ts-link) is read as itself.
  */
 export function htmlLines(root, safe) {
