@@ -121,7 +121,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **Cookie banner.** Site setting `cookieBanner` (optional `cookieBannerText`), off by default.
   Accept / Decline only; the choice is `localStorage['ewcms:consent']`. When the banner is on,
   a Cookie settings link in the site footer reopens it (always in the flow, so nothing jumps
-  after a choice). Role colors, hidden in the `?edit` preview. Does not gate Map, Video or Embed.
+  after a choice). Declining after an earlier Accept reloads the page so already-injected
+  snippets stop; a first Decline does not (and nothing reloads in `?edit`). Role colors, hidden
+  in the `?edit` preview. Does not gate Map, Video or Embed.
 
 - **Custom code Needs consent.** Each slot is stored as `{ html, needsConsent }` (`true` or
   `false`; never a plain string). Gated snippets are stored in a JSON blob and injected after

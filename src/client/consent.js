@@ -4,7 +4,9 @@
  * writes localStorage `ewcms:consent=accept` and injects gated snippets once;
  * Decline writes `decline` and never injects. A later visit with accept injects
  * immediately, with no banner. "Cookie settings" in the footer (when the banner
- * is on) reopens it so the visitor can change their choice.
+ * is on) reopens it so the visitor can change their choice. Declining after an
+ * earlier Accept reloads the page so already-injected snippets stop; a first
+ * Decline does not. Nothing reloads in `?edit`.
  *
  * insertAdjacentHTML does not run <script> tags, so injection rebuilds them.
  */
@@ -12,7 +14,7 @@ import { CONSENT_KEY, CONSENT_CODE_ID } from '../render/consent.js';
 
 let injected = false;
 
-/** Read the gated snippets blob ({ head, bodyEnd }), or null. */
+/** Read the gated snippets blob ({ headEnd, bodyEnd }), or null. */
 export function consentCodeFrom(doc = document) {
   const el = doc.getElementById(CONSENT_CODE_ID);
   if (!el) return null;
@@ -68,16 +70,32 @@ function writeChoice(value, store = localStorage) {
   }
 }
 
+/** The editor is any page with ?edit; never reload that view. */
+function inEdit(doc) {
+  try {
+    const href = doc.defaultView?.location?.href ?? (typeof location !== 'undefined' ? location.href : '');
+    return new URL(href, 'http://ewcms.local').searchParams.has('edit');
+  } catch {
+    return false;
+  }
+}
+
+function defaultReload(doc) {
+  const loc = doc?.defaultView?.location ?? (typeof location !== 'undefined' ? location : null);
+  if (typeof loc?.reload === 'function') loc.reload();
+}
+
 /**
  * Show or hide the banner and inject gated code when the visitor has already
- * accepted. Call once on load. `store` is overridable in tests.
+ * accepted. Call once on load. `store` and `reload` are overridable in tests.
  */
-export function initConsent({ doc = document, store = localStorage } = {}) {
+export function initConsent({ doc = document, store = localStorage, reload } = {}) {
   const bar = doc.getElementById('ewcms-consent');
   if (!bar) return { choice: choiceOf(store), injected: false };
 
   const choice = choiceOf(store);
   const code = consentCodeFrom(doc);
+  const go = () => (reload ?? defaultReload)(doc);
 
   const hide = () => {
     bar.hidden = true;
@@ -104,9 +122,11 @@ export function initConsent({ doc = document, store = localStorage } = {}) {
     const btn = e.target.closest?.('[data-consent]');
     const next = btn?.getAttribute('data-consent');
     if (next !== 'accept' && next !== 'decline') return;
+    const prev = choiceOf(store);
     writeChoice(next, store);
     hide();
     if (next === 'accept') injectConsentCode(code, doc);
+    else if (next === 'decline' && prev === 'accept' && !inEdit(doc)) go();
   });
   return { choice, injected: choice === 'accept' };
 }

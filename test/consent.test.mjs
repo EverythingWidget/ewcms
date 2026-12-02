@@ -194,3 +194,42 @@ test('Cookie settings in the footer reopens the banner so the visitor can change
   assert.ok(doc.querySelector('meta[name="gated"]'));
   assert.equal(doc.getElementById('ewcms-consent').hidden, true);
 });
+
+test('Decline after Accept reloads; a first Decline does not', () => {
+  const code = { headEnd: '<meta name="gated" content="1">' };
+  const blob = `<script type="application/json" id="${CONSENT_CODE_ID}">${JSON.stringify(code)}</script>`;
+  const bar = `<div class="consent" id="ewcms-consent" hidden>
+    <button type="button" data-consent="accept">Accept</button>
+    <button type="button" data-consent="decline">Decline</button>
+  </div>`;
+  const foot = `<footer class="site-footer"><p class="site-footer__consent"><button type="button" class="site-footer__cookies" data-consent-settings>Cookie settings</button></p></footer>`;
+
+  const first = page(blob + bar + foot);
+  const store = storage();
+  let reloads = 0;
+  const reload = () => {
+    reloads += 1;
+  };
+  resetConsent();
+  initConsent({ doc: first, store, reload });
+  first.querySelector('[data-consent="decline"]').dispatchEvent(
+    new first.defaultView.Event('click', { bubbles: true }),
+  );
+  assert.equal(store.getItem(CONSENT_KEY), 'decline');
+  assert.equal(reloads, 0);
+  assert.equal(first.querySelector('meta[name="gated"]'), null);
+
+  const doc = page(blob + bar + foot);
+  const store2 = storage();
+  reloads = 0;
+  resetConsent();
+  initConsent({ doc, store: store2, reload });
+  doc.querySelector('[data-consent="accept"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  assert.equal(store2.getItem(CONSENT_KEY), 'accept');
+  assert.ok(doc.querySelector('meta[name="gated"]'));
+  assert.equal(reloads, 0);
+  doc.querySelector('[data-consent-settings]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc.querySelector('[data-consent="decline"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  assert.equal(store2.getItem(CONSENT_KEY), 'decline');
+  assert.equal(reloads, 1);
+});
