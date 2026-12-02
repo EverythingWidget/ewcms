@@ -314,7 +314,7 @@
 
   // the preview iframe. The edit ring is a 2px white border with a 1px black ring
   // outside it. Both widths are always reserved (transparent border + 1px shadow
-  // in browse, coloured in edit) so the frame does not change size. The phone
+  // in browse, colored in edit) so the frame does not change size. The phone
   // frame keeps its corners.
   .ed-frame {
     display: block;

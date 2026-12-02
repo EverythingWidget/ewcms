@@ -27,7 +27,7 @@ names a family the list doesn't include.
 
 ## Unreleased: the look's values are `content/theme.json`
 
-The brand colour, the theme-color, the text sizes and the layout are `content/theme.json` (the
+The brand color, the theme-color, the text sizes and the layout are `content/theme.json` (the
 Theme area: Color, Typography, Layout), not `site.json` or the theme folder. No migration: in the
 commit that bumps the pin, create it and delete the old keys:
 
@@ -64,7 +64,7 @@ The body and UI font token is `--f-body` (it was `--f-mono`, whatever the font).
 it in `theme/tokens.scss`, and every `var(--f-mono)` in `theme/overrides.scss`, in the commit
 that bumps the pin. `npx ewcms check` says `--f-mono is now --f-body` until it's done. The
 optional tokens after the default site's `// @optional` line (the type styles' weight, tracking and
-colour, the body text, the nav, the button, …) need nothing: unset, a site looks as before.
+color, the body text, the nav, the button, …) need nothing: unset, a site looks as before.
 
 ## 0.8.0: the engine has no theme of its own
 
@@ -81,7 +81,7 @@ tokens, exactly as before. Nothing is layered over an engine theme anymore: a si
 `theme/tokens.scss`, `fonts.scss` and `theme.json` are the whole look.
 
 **Before you bump a site's ewcms pin to it**, give the site its own copy of the look, or its
-colours, fonts and head meta go missing:
+colors, fonts and head meta go missing:
 
 1. `theme/tokens.scss`: copy `default-site/theme/tokens.scss` from this release (it is the old
    `theme-default/styles/_tokens.scss`), then put the site's own values back over it (a site
@@ -94,7 +94,7 @@ colours, fonts and head meta go missing:
    `tokens.scss` / `overrides.scss` misses, the type scale `--type-<style>-min`, `-max`, `-lh`
    on its own line: those have the engine's defaults, and what `site.json` `type` sets counts),
    then compare every page, desktop and phone, before and after (screenshots). The tokens after
-   the default site's `// @optional` line (each text style's weight, tracking and colour, the body
+   the default site's `// @optional` line (each text style's weight, tracking and color, the body
    text, the nav, the button, …) are comments with the engine's defaults: not asked for.
 
 An old full-copy theme (`theme/styles/_look.scss`, below) is no longer special: its `styles/`
@@ -112,7 +112,7 @@ optional:
 
 | File                   | What it does                                                                                                                                                                                                           |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme/tokens.scss`    | `:root` tokens after the engine's (`theme-default/styles/_tokens.scss`): colours, fonts, radius, … Every colour of the engine's look is a token there. `@use 'site-core/tokens' as *;` for the breakpoints (`$bp-sm`). |
+| `theme/tokens.scss`    | `:root` tokens after the engine's (`theme-default/styles/_tokens.scss`): colors, fonts, radius, … Every color of the engine's look is a token there. `@use 'site-core/tokens' as *;` for the breakpoints (`$bp-sm`). |
 | `theme/fonts.scss`     | `@font-face` rules after the engine's (files in `public/fonts`).                                                                                                                                                       |
 | `theme/overrides.scss` | rules after the engine's look (`.btn`, `.hero__title`, …). Keep it short.                                                                                                                                              |
 | `theme/theme.json`     | merged over the engine's key by key (`name`, `themeColor`, `colorScheme`, `preloads`: a key replaces the engine's whole value).                                                                                        |
@@ -121,7 +121,7 @@ optional:
 
 1. Diff your copy against the engine's: `diff -r theme/styles node_modules/ewcms/theme-default/styles`.
 2. Token values that differ from the engine's `_tokens.scss` go in `theme/tokens.scss`
-   (`:root { … }`), with any tokens of your own (brand colours, glass, …).
+   (`:root { … }`), with any tokens of your own (brand colors, glass, …).
 3. Your `@font-face` rules go in `theme/fonts.scss` (the engine's DM Mono and Momo Trust Display
    stay declared; unused fonts are never downloaded).
 4. Rule changes in `_chrome`, `_home`, `_pages`, `_album`, `_glass` go in `theme/overrides.scss`.
@@ -132,12 +132,12 @@ optional:
 
 ## 0.1.41: `--brand` and the hero's height
 
-- **`--brand`**: the site's fixed colour. It defaults to `site.json`'s `accent` (the page head
+- **`--brand`**: the site's fixed color. It defaults to `site.json`'s `accent` (the page head
   sets `--site-accent`; the engine's token is `--brand: var(--site-accent, #cfc8b8)`), and
   `src/client/theme.js` never tweens it: only `--accent` follows the open album. The engine's
   links (the nav's hover, the menu's active item), focus rings and the header's clock dot use
   `--brand`; the glass tints, the background glow, `::selection` and the album and project names'
-  hover keep `--accent`. A site with its own brand colour sets `--brand` in `theme/tokens.scss`
+  hover keep `--accent`. A site with its own brand color sets `--brand` in `theme/tokens.scss`
   (it wins over the engine's). Use `var(--brand)` for buttons and links that must stay on-brand.
 - **The hero takes its widget's height.** `.hero` no longer sets `calc(100svh - var(--nav-h))`
   (and no `min-height`): a hero sized **Rows** or **Aspect** is as tall as its rows, in every

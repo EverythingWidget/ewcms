@@ -148,7 +148,7 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
   of 4px (0, 1px and 999px pills are fine; font sizes, line heights, borders and %/em/vw are not
   checked). `local/no-alpha-text-color`: no transparent text colors (`rgb(… / .5)`, `#rrggbbaa`);
   it can't see `opacity` on text or colors behind variables. `local/no-raw-tokens`: no raw hex
-  colours or px font sizes outside the token files.
+  colors or px font sizes outside the token files.
 - Prettier owns formatting; neither linter checks style.
 - Disable a rule only inline, for one line, with the reason:
   `// eslint-disable-next-line no-console -- why` or `/* stylelint-disable-next-line local/grid-4px -- why */`.
@@ -184,10 +184,10 @@ resolves them; the build, the dev server, the editor endpoints, `src/cli/photos.
 `@site-content` alias; the editor's browser code gets its settings from `virtual:editor-config`.
 
 **Theme:** the look is the site's own `theme/` (`ewcms.config.mjs` `themeDir`), each file
-optional: `tokens.scss` (`:root` tokens: the colours, fonts (`--f-display`, `--f-body`), radius, easing, the header's height,
-the List's `--item-*` and the type scale `--type-<style>-min`, `-max`, `-lh`; every colour of the
+optional: `tokens.scss` (`:root` tokens: the colors, fonts (`--f-display`, `--f-body`), radius, easing, the header's height,
+the List's `--item-*` and the type scale `--type-<style>-min`, `-max`, `-lh`; every color of the
 look is a token; after its `// @optional` line, as comments with the engine's defaults, the finer
-ones: each text style's weight, tracking and colour, the body text, the logo, the nav and its
+ones: each text style's weight, tracking and color, the body text, the logo, the nav and its
 current item, the button, selected text and the skip link), `fonts.scss` (`@font-face`),
 `overrides.scss` (rules after the engine's styles) and `meta.json` (`preloads`,
 put in every page's head at `<!--theme-preloads-->` in `index.html`, with the theme-color and
@@ -263,7 +263,7 @@ src/
   render/           ← isomorphic templates (no Node APIs, run at build time AND in a browser)
     routes.js       ← list of pages, from the files in content/en/pages/
     render.js       ← renderRoute(route, content) → { head, body }
-    helpers.js      ← html``, esc(), img() with srcset/LQIP, accent colours
+    helpers.js      ← html``, esc(), img() with srcset/LQIP, accent colors
     is.js           ← isObject, isExternal (a leaf module: anything can import it)
     files.js        ← the content files by kind, VERSION, contentFromFiles
     validate.js     ← checkContent: what the build and Save refuse
@@ -279,7 +279,7 @@ src/
   client/           ← browser code
     main.js         ← boot: menu, router, per-page mount
     router.js       ← SPA navigation over the prerendered HTML
-    theme.js        ← the accent colour
+    theme.js        ← the accent color
     scroll.js       ← native scroll and ScrollTrigger
     anim/engine.js  ← reads content/animations.json, wires every [data-anim]
     anim/types.js   ← animation types (reveal, split, parallax, scatter, …)
@@ -890,7 +890,7 @@ values of a **source item** instead of its own, as **parts** (`src/render/layout
   **+ Property**). A whole bound value that isn't text is dimmed and read only (a lock). None turns
   bound settings into their own texts. The preview shows the values of the item it shows; what
   can't be filled shows as `{name}` there (only there), an unknown name's chip in the warning
-  colour. Editing a source renders the sections that
+  color. Editing a source renders the sections that
   show it again. Add widget fits a new widget's source to the page (From URL on a `[param]`
   page; elsewhere All for a list, the source's first item for one); removing the main widget
   leaves the page without one (the page head says so). Under the widget's card, on all its tabs, is its section's
@@ -1599,7 +1599,7 @@ check error (rename it to `headEnd`). A leftover plain string is a check error (
 
 `src/cli/photos.mjs` (runs before `dev` and `build`) converts every file in `media/` into
 480/960/1600 px WebP files in `public/media/` and writes `.generated/media.json` with sizes,
-a tiny blurred placeholder (LQIP) and the photo's most vivid colour. Templates use it for
+a tiny blurred placeholder (LQIP) and the photo's most vivid color. Templates use it for
 `srcset`, `width/height` (no layout shift) and lazy loading. Unchanged photos are skipped.
 Photos load lazily, except the first ones at the top of a page (`firstPhotos(i)` in
 `src/render/helpers.js`, by template position): the first hero photo, people/places card and
@@ -1628,7 +1628,7 @@ the largest size is the fallback `src`, and the key the content stores (e.g.
 `photos/noor-01-3f9a0c1b2d-1600.webp`). Each tile shows "Uploading N%" then "Resizing…".
 
 Each upload adds an entry to **`content/photos.json`**: size, the keys of its widths,
-the blurred placeholder and the accent colour. The build renders `srcset`, `width/height` and
+the blurred placeholder and the accent color. The build renders `srcset`, `width/height` and
 the placeholder from it, exactly like for `media/` photos, without downloading anything from R2.
 Publish commits it with the content (Save never writes it: uploads, alt text and deletes in the
 Media window write it right away). A key missing from it renders as a plain `<img>` and the
@@ -1664,12 +1664,12 @@ Setup, once:
 
 No CORS rule is needed: the dev server uploads, and pages only show the photos.
 
-### Album accent colours
+### Album accent colors
 
 Each person/place can set `"accent": "#hex"`. Without one, the accent is derived from the
-cover's vivid colour (greyscale covers fall back to the site accent). When you open an album,
+cover's vivid color (greyscale covers fall back to the site accent). When you open an album,
 GSAP tweens the CSS variable `--accent`, which tints the glass UI and the background glow.
-`--brand` is the site's fixed colour (`content/theme.json` `color.brand`, Theme › Color; left out,
+`--brand` is the site's fixed color (`content/theme.json` `color.brand`, Theme › Color; left out,
 the theme's own in `theme/tokens.scss`), never tweened: links, the menu's active item, focus
 rings, the header's dot and the glass stay on it; the album `--accent` tints only the background
 glow (docs/THEME-MIGRATION.md).
@@ -1828,8 +1828,8 @@ the Animations library and the **Page entrance**; Site settings the rest (name, 
 redirects, photos). **Edit** opens the page in the preview in Pages from any area.
 
 **Pages list** (the Pages area, ← on the page head; `PagesList.svelte`, `src/editor/lib/page-tree.js`):
-the site's pages one folder at a time, flat, on the navigation cards' colour (`--c-page-card`,
-warm sand; their paths and badges in `--c-page-accent`: a card's colour says its type, as the
+the site's pages one folder at a time, flat, on the navigation cards' color (`--c-page-card`,
+warm sand; their paths and badges in `--c-page-accent`: a card's color says its type, as the
 widget rows in a section card are teal: `--c-widget-card`, their title line `--c-widget-accent`, a hovered row a 1px ring of it at 50%: `--c-widget-line-hover`). Its header:
 at the top the area's (← **Back to areas**, **Pages**) and **+** (Add page); in a folder ← (or
 Esc) up one level, the folder's path, "Back to /parent/" and the same **+**. Going into a level
@@ -1900,7 +1900,7 @@ empty space; picking it starts from the section's rows), fit
 content, 1/3, 1/2 or the full screen, each icon the screen with that share filled (the content
 is always centred), and **Width**, two such buttons: contained (a centred band in the screen)
 or full width (a band edge to edge)) and its **widgets**, in order, each with ↑ / ↓, Duplicate,
-Delete and on/off (the rows on the widgets' card colour, teal `--c-widget-card`, the widget's
+Delete and on/off (the rows on the widgets' card color, teal `--c-widget-card`, the widget's
 title in `--c-widget-accent`); **Add widget** adds one below the others, **Add section** at the end a
 section (empty, or with a widget). Clicking a widget (or a text of it in the preview) opens the
 **widget inspector**: **Content** (its widget settings, from the registry), **Layout**

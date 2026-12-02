@@ -104,27 +104,31 @@ test('a leftover colorTheme is not read: the class comes only from roleColorsNam
   assert.equal(sectionClass({ roleColorsName: 'light' }), 'sec rc-light');
 });
 
-const COLOUR = /\bcolours?\b/i;
-const COLOUR_SCAN = new Set([
+const COLOUR = /\bcolours?\b|\bcoloured\b/i;
+const COLOUR_SCAN = [
+  'README.md',
   'docs/COLORS.md',
   'docs/building-blocks.md',
-]);
+  'docs/THEME-MIGRATION.md',
+  'CHANGELOG.md',
+];
 
-test('no leftover "colour" in src comments and the color docs, and no "color theme" outside leftover-key errors', () => {
+test('no leftover "colour" in src, README, color docs, CHANGELOG, or THEME-MIGRATION', () => {
   const hits = [];
-  for (const file of walk(ROOT)) {
+  const files = [
+    ...walk(ROOT).filter((f) => relative(ROOT, f).startsWith('src/')),
+    ...COLOUR_SCAN.map((rel) => join(ROOT, rel)),
+  ];
+  for (const file of files) {
     const rel = relative(ROOT, file);
-    if (rel === 'CHANGELOG.md' || rel === 'test/role-colors.test.mjs') continue;
     let text;
     try {
       text = readFileSync(file, 'utf8');
     } catch {
       continue;
     }
-    const scanColour = rel.startsWith('src/') || COLOUR_SCAN.has(rel);
     for (const [i, line] of text.split(/\n/).entries()) {
-      if (allowed(line)) continue;
-      if (scanColour && COLOUR.test(line)) hits.push(`${rel}:${i + 1}: ${line.trim()}`);
+      if (COLOUR.test(line)) hits.push(`${rel}:${i + 1}: ${line.trim()}`);
     }
   }
   assert.deepEqual(hits, []);

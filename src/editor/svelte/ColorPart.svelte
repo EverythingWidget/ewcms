@@ -157,7 +157,7 @@
   const isOpen = (name, what) => !!ui.sections[foldKey(name, what)];
   const toggle = (name, what) => (ui.sections[foldKey(name, what)] = !isOpen(name, what));
 
-  // the template a theme's Templates fold shows (per theme; the first preset at first)
+  // the template a role colors' Templates fold shows (per theme; the first preset at first)
   let templateOf = $state({});
   const templateOptions = $derived.by(() => {
     const own = Object.entries(live.content?.templates || {})
@@ -570,7 +570,7 @@
     font-weight: 500;
   }
 
-  // a theme's preview chip: fixed size in the card's bar (20px tall, as the bar's controls)
+  // a role colors' preview chip: fixed size in the card's bar (20px tall, as the bar's controls)
   .cchip {
     position: relative;
     display: inline-flex;

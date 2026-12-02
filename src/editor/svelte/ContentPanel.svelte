@@ -21,8 +21,8 @@
                  then Page entrance (its curtain). The preview's clicks arrange, as on
                  Sections (no widget list here). The top tab stays Pages.
     Style        PageStylePanel.svelte: the page's own palette (5 slots, each the site's until set)
-    Settings     SeoSection.svelte: two cards, SEO (the fields, search result and share
-                 card) and Custom code (the page's slots). A saved SEO tab opens this one.
+    Settings     SeoSection.svelte: the SEO Collapsible card (the fields, search result and
+                 share card). A saved SEO tab opens this one.
   The Header has three tabs (the open one in ui.sections.headertab; unknown: Menu):
     Menu         HeaderPart.svelte: the nav links (border-only cards)
     Elements     Title, Logo, CTA button and Labels, each a collapsible card
