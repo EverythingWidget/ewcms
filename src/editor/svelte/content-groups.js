@@ -122,6 +122,7 @@ function registryFields(file, base, s, t) {
     if (!f.list) {
       const row = field([f.key], f, f.label, true);
       if (typeof f.errorHint === 'function') row.errorHint = f.errorHint;
+      if (typeof f.debounce === 'number') row.debounce = f.debounce;
       return row;
     }
     const items = Array.isArray(s[f.key]) ? s[f.key] : [];

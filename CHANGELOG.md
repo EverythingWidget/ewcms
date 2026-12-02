@@ -108,8 +108,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   keeps `#t=` start times, a Vimeo privacy hash, and `list=` when `v=` is present; it accepts a
   bare host, a pasted iframe, and `vimeo.com/channels/…/ID`; a playlist or channel/handle gets a
   specific error. Embed rejects `http:` links, clamps extreme aspect ratios to 1:8…8:1, and
-  says scripts belong in Custom code (it runs on every page). Typing in these fields commits
-  after 600 ms, or on blur / Enter, so the preview does not reload the iframe on every keystroke.
+  says scripts belong in Custom code (it runs on every page). The Video field is labelled a
+  YouTube or Vimeo URL. Typing in these fields commits after 600 ms, or on blur / Enter / when
+  the popup closes, so the preview does not reload the iframe on every keystroke.
 
 - **Cookie banner.** Site setting `cookieBanner` (optional `cookieBannerText`), off by default.
   Accept / Decline only; the choice is `localStorage['ewcms:consent']`. When the banner is on,

@@ -12,6 +12,7 @@ import { commitDelay } from '../src/editor/lib/commit-delay.js';
 import { setEditable } from '../src/render/helpers.js';
 import { BUILTIN_WIDGETS, widgetType } from '../src/widgets/index.js';
 import { createStore } from '../src/editor/store.js';
+import { contentGroups } from '../src/editor/svelte/content-groups.js';
 import { addSection, addWidget } from '../src/editor/layout-ops.js';
 import { checkContent } from '../src/render/validate.js';
 import { renderSections } from '../src/render/layout/index.js';
@@ -122,9 +123,9 @@ test('an invalid or empty widget writes no iframe; the editor shows an empty sta
   assert.equal(renderEmbed('video', 'No preview', { url: 'https://example.com/x' }), '');
   assert.equal(renderEmbed('video', 'No preview', { url: '' }), '');
   setEditable(true);
-  const empty = renderEmbed('video', 'No preview until the link is a YouTube or Vimeo URL.', { url: '' });
+  const empty = renderEmbed('video', 'No preview until this is a YouTube or Vimeo URL.', { url: '' });
   assert.equal(iframeOf(empty), null);
-  assert.match(empty, /No preview until the link is a YouTube or Vimeo URL/);
+  assert.match(empty, /No preview until this is a YouTube or Vimeo URL/);
   setEditable(false);
 
   const page = (widget) => ({
@@ -168,7 +169,6 @@ test('Map, Video and Embed are registered after Photo and share one iframe rende
     assert.equal(typeof def.render, 'function');
     assert.equal(typeof def.skipPublic, 'function');
     assert.equal(def.settings[0].key, EMBED_KEYS[type]);
-    assert.equal(def.settings[0].debounce, 600);
     assert.equal(
       def.settings.some((f) => /aspect/i.test(f.key) || /aspect/i.test(f.label)),
       false,
@@ -198,7 +198,7 @@ test('a new Video or Map starts on Aspect 16:9; Embed starts on Auto; aspect is 
   assert.deepEqual(checkContent(F, store.current[F]), []);
   by.video.url = 'https://example.com/nope';
   const problems = checkContent(F, store.current[F]);
-  assert.ok(problems.some((m) => /must be a YouTube or Vimeo link/.test(m)), problems.join('\n'));
+  assert.ok(problems.some((m) => /must be a YouTube or Vimeo URL/.test(m)), problems.join('\n'));
 });
 
 test('Content for Map / Video / Embed has no Aspect control; a field error is an ErrorRow, not a reserved slot', () => {
@@ -302,7 +302,25 @@ test('Embed rejects an http: link and clamps an extreme width-to-height ratio', 
   assert.ok(!check.some((m) => /Scripts belong/.test(m)), 'check branches on code, not the hint text');
 });
 
-test('commitDelay flushes the last value after the delay, and immediately on flush (blur)', async () => {
+test('the Pages field row for Map, Video and Embed carries debounce 600', () => {
+  const F = 'pages/index.json';
+  const store = createStore();
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-emb-d', sections: [] } });
+  addSection(store, F);
+  addWidget(store, F, 0, 'map');
+  addWidget(store, F, 0, 'video');
+  addWidget(store, F, 0, 'embed');
+  const groups = contentGroups(store, { editFields: () => [] }, { kind: 'page', file: F });
+  for (const type of ['map', 'video', 'embed']) {
+    const g = groups.find((x) => x.type === type);
+    const f = g?.fields.find((row) => row.ptr.endsWith(`/${EMBED_KEYS[type]}`));
+    assert.equal(f?.debounce, 600, `${type} field row should carry debounce`);
+  }
+  const video = groups.find((x) => x.type === 'video')?.fields[0];
+  assert.equal(video?.label, 'YouTube or Vimeo URL');
+});
+
+test('commitDelay flushes the last value after the delay, and immediately on flush (blur or unmount)', async () => {
   const seen = [];
   const d = commitDelay(30, (v) => seen.push(v));
   d.push('M');

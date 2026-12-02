@@ -1558,7 +1558,7 @@ Only source items can be placeholders.
 ### Map, Video and Embed
 
 Three Add widget types on one shared frame (`src/widgets/embed/`): **Map** (an address or a
-Google Maps link), **Video** (a YouTube or Vimeo link; YouTube is always embedded from
+Google Maps link), **Video** (a YouTube or Vimeo URL; YouTube is always embedded from
 `youtube-nocookie.com`), and **Embed** (pasted HTML, typically an `<iframe>`, or a page URL).
 The Content tab is the link or code field, plus an ErrorRow if the value is invalid; the ratio lives on the
 Layout tab's Size (Auto / Rows / Aspect). A new Video or Map starts on Aspect 16:9; Embed starts

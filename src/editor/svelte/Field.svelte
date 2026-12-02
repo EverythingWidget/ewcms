@@ -8,7 +8,7 @@
   empty: a number field can be cleared (onvalue(undefined): the default, say it in the placeholder).
   debounce: milliseconds to wait after typing before onvalue (Map / Video / Embed: 600, so the
   preview does not reload a third-party iframe on every keystroke). 0 or left out: every input.
-  A blur, or Enter in a single-line field, commits at once.
+  A blur, Enter in a single-line field, or unmount (the settings popup closing) commits at once.
   type 'photo': a photo (its media/ path or R2 key) as a 64px card: the photo, its label
   (inside), file name and sizes, Media and ✕ (clears it; remove: the parent's, a list item's);
   grab: a pointerdown on the photo (a list's drag handle, PhotoList.svelte); the thumbnail or Change opens the Media window on it (MediaModal.svelte), which
@@ -46,6 +46,7 @@
     A whole value of another type (a photo, a number) is the item's, dimmed and read only.
 -->
 <script>
+  import { onDestroy } from 'svelte';
   import { parseInput as parseValue } from '../../render/property-types.js';
   import { isParts, isWhole } from '../../render/layout/parts.js';
   import PartsInput from './PartsInput.svelte';
@@ -130,6 +131,7 @@
   function flushTyped() {
     delayed.flush();
   }
+  onDestroy(flushTyped);
   function onkeydown(e) {
     if (e.key === 'Enter' && type !== 'multiline') flushTyped();
   }

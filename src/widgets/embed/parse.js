@@ -55,18 +55,18 @@ export function parseVideo(src) {
   try {
     u = new URL(href);
   } catch {
-    return fail('invalid', 'Paste a link like youtube.com/watch?v=… or vimeo.com/123456');
+    return fail('invalid', 'Paste a URL like youtube.com/watch?v=… or vimeo.com/123456');
   }
   if (!/^https?:$/.test(u.protocol)) {
-    return fail('invalid', 'Paste a link like youtube.com/watch?v=… or vimeo.com/123456');
+    return fail('invalid', 'Paste a URL like youtube.com/watch?v=… or vimeo.com/123456');
   }
   const host = u.hostname.toLowerCase();
   const kind = youtubeKind(host, u);
   if (kind === 'playlist') {
-    return fail('playlist', "Playlists aren't supported, paste one video's link");
+    return fail('playlist', "Playlists aren't supported, paste one video's URL");
   }
   if (kind === 'channel') {
-    return fail('channel', 'Paste a link like youtube.com/watch?v=… or vimeo.com/123456');
+    return fail('channel', 'Paste a URL like youtube.com/watch?v=… or vimeo.com/123456');
   }
   if (kind && kind.id) {
     const start = startTime(u);
@@ -84,9 +84,9 @@ export function parseVideo(src) {
     return { ok: true, url, titleKey: 'embed.vimeo', ratio: '16:9' };
   }
   if (vimeo?.kind === 'channel') {
-    return fail('channel', 'Paste a link like youtube.com/watch?v=… or vimeo.com/123456');
+    return fail('channel', 'Paste a URL like youtube.com/watch?v=… or vimeo.com/123456');
   }
-  return fail('invalid', 'Paste a link like youtube.com/watch?v=… or vimeo.com/123456');
+  return fail('invalid', 'Paste a URL like youtube.com/watch?v=… or vimeo.com/123456');
 }
 
 export function parseMap(src) {
@@ -119,11 +119,11 @@ export function parseHtmlOrUrl(src) {
 
 function parseVideoPaste(s) {
   if (/<script\b/i.test(s)) {
-    return fail('invalid', 'Paste a link like youtube.com/watch?v=… or vimeo.com/123456');
+    return fail('invalid', 'Paste a URL like youtube.com/watch?v=… or vimeo.com/123456');
   }
   const iframe = firstTag(s, 'iframe');
   const href = iframe?.attrs.src;
-  if (!href) return fail('invalid', 'Paste a link like youtube.com/watch?v=… or vimeo.com/123456');
+  if (!href) return fail('invalid', 'Paste a URL like youtube.com/watch?v=… or vimeo.com/123456');
   return parseVideo(href);
 }
 

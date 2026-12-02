@@ -59,9 +59,9 @@ export function checkEmbed(type, key, r) {
     return [`"${key}" must not be a script: put scripts in Custom code (it runs on every page)`];
   }
   if (r.code === 'http') return [`"${key}" must be an https:// link`];
-  if (r.code === 'playlist') return [`"${key}" must be one video's link, not a playlist`];
-  if (r.code === 'channel') return [`"${key}" must be a YouTube or Vimeo link, not a channel`];
-  if (type === 'video') return [`"${key}" must be a YouTube or Vimeo link`];
+  if (r.code === 'playlist') return [`"${key}" must be one video's URL, not a playlist`];
+  if (r.code === 'channel') return [`"${key}" must be a YouTube or Vimeo URL, not a channel`];
+  if (type === 'video') return [`"${key}" must be a YouTube or Vimeo URL`];
   if (type === 'map') return [`"${key}" must be an address or a Google Maps link`];
   return [`"${key}" must be an iframe, pasted HTML, or a page URL`];
 }
