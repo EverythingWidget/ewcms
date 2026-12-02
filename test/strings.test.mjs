@@ -69,4 +69,8 @@ test("the editor's page: its title names the site, its lang the site's", () => {
     '<html lang="nl" class="editor-html"><head><title>Editor · A &#38; B</title></head></html>',
   );
   assert.match(editorShell(shell, {}), /<title>Editor<\/title>/);
+  assert.ok(
+    editorShell(shell, { name: "US$$ $' $&" }).includes("Editor · US$$ $' $&"),
+    "a $ in the site name is left as written",
+  );
 });

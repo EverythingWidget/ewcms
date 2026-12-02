@@ -112,6 +112,8 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **Fixed: `$` in Custom code is left as written.** Filling the page shell no longer treats `$'`, `$&` or `$$` in a snippet (or in the rendered head and body) as `String.replace` commands.
+
 - **Map, Video and Embed.** Three widget types on one shared frame (`src/widgets/embed/`): Map
   (an address or a Google Maps link), Video (YouTube or Vimeo; YouTube via
   `youtube-nocookie.com`), Embed (an iframe or a page URL; a bare `<script>` is rejected).

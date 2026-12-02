@@ -2,8 +2,11 @@
 // and the editor building blocks (ListItemRow + SettingsPopup + CodeEditor).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, cpSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { renderRoute } from '../src/render/render.js';
 import { buildRoutes } from '../src/render/routes.js';
 import { contentFromFiles } from '../src/render/files.js';
@@ -32,11 +35,12 @@ const content = (siteMore = {}, pages = {}) =>
 
 const routeOf = (c, path) => buildRoutes(c).routes.find((r) => r.path === path);
 
+// function replacer: a string replacement would treat $', $&, $$ in the snippet as commands
 const shellOf = ({ head, body, customCode }) =>
   read('index.html')
-    .replace('<!--ssr-head-->', head)
-    .replace('<!--ssr-body-->', body)
-    .replace('<!--custom-body-end-->', customCode?.bodyEnd ?? '');
+    .replace('<!--ssr-head-->', () => head)
+    .replace('<!--ssr-body-->', () => body)
+    .replace('<!--custom-body-end-->', () => customCode?.bodyEnd ?? '');
 
 const GA4 = `<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXX"></script>
@@ -159,14 +163,44 @@ test('checkContent accepts known customCode keys and rejects empty, wrong, or dr
   );
 });
 
-test('the router uses mustFullLoad; index.html and the plugin fill the raw markers', () => {
+test('the router uses mustFullLoad; index.html has the raw markers', () => {
   const router = read('src/client/router.js');
   assert.match(router, /import \{ mustFullLoad \} from '\.\.\/render\/custom-code\.js'/);
   assert.match(router, /mustFullLoad\(oldView, page\.incoming\)/);
   const shell = read('index.html');
   assert.match(shell, /<body>\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
-  const plugin = read('src/cli/vite-plugin-static-site.mjs');
-  assert.match(plugin, /replace\('<!--custom-body-end-->', customCode\?\.bodyEnd \?\? ''\)/);
+});
+
+test("a real build leaves $', $& and $$ in Custom code as written", () => {
+  const head = "<script>window.price='$'+1; window.ref='$&';</script>";
+  const bodyEnd = '<script>var cur="US$$";</script>';
+  const dir = mkdtempSync(path.join(tmpdir(), 'ewcms-cc-dollar-'));
+  try {
+    const src = fileURLToPath(new URL('../default-site', import.meta.url));
+    cpSync(src, dir, {
+      recursive: true,
+      filter: (p) => !/[\\/](dist|node_modules|\.generated)([\\/]|$)/.test(p),
+    });
+    const siteFile = path.join(dir, 'content/site.json');
+    const siteJson = JSON.parse(readFileSync(siteFile, 'utf8'));
+    siteJson.customCode = { head, bodyEnd };
+    writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
+    execFileSync(
+      process.execPath,
+      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-photos'],
+      {
+        env: { ...process.env, EWCMS_ENGINE: root },
+        cwd: dir,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
+    const html = readFileSync(path.join(dir, 'dist/index.html'), 'utf8');
+    assert.ok(html.includes(head), 'head snippet is in the built HTML exactly');
+    assert.ok(html.includes(bodyEnd), 'bodyEnd snippet is in the built HTML exactly');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('editor: slots are ListItemRows; the pop-up is a SettingsPopup; CodeEditor is the only prism import', () => {

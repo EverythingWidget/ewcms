@@ -56,10 +56,12 @@ export const shellFile = (root) =>
 const readShell = (file) => withEngineUrls(fs.readFileSync(file, 'utf8'));
 
 const attr = (s) => String(s).replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Put `text` in place of `marker` as written. A string replacement would treat `$`, `$'`, `$&` and `$$` in the text as commands. */
+const insert = (html, marker, text) => html.replace(marker, () => text ?? '');
 const setLang = (shell, lang) =>
   shell.replace(
     /<html lang="[^"]*"/,
-    `<html lang="${String(lang || 'en').replace(/[^\w-]/g, '')}"`,
+    () => `<html lang="${String(lang || 'en').replace(/[^\w-]/g, '')}"`,
   );
 /**
  * Dev: the site's stylesheet as a <link> in the page's <head>, so it shows styled from the
@@ -69,7 +71,7 @@ const setLang = (shell, lang) =>
  */
 export const DEV_CSS_ID = 'ew-dev-css';
 const DEV_CSS = `<link rel="stylesheet" id="${DEV_CSS_ID}" href="${fsUrl(enginePath('src/client/styles/main.scss'))}?direct" />`;
-export const withDevCss = (html) => html.replace('</head>', `${DEV_CSS}\n</head>`);
+export const withDevCss = (html) => insert(html, '</head>', `${DEV_CSS}\n</head>`);
 
 /** The core's stylesheets (src/client/styles): the theme's styles use them as site-core. */
 const CORE_STYLES = enginePath('src/client/styles');
@@ -94,21 +96,22 @@ export function themeMetaHead(themeMeta = {}, themeColor = '', scheme = '') {
 }
 const setThemeMeta = (shell, themeMeta, themeColor, scheme) => {
   const t = themeMetaHead(themeMeta, themeColor, scheme);
-  return shell.replace('<!--theme-meta-->', t.meta).replace('<!--theme-preloads-->', t.preloads);
+  return insert(insert(shell, '<!--theme-meta-->', t.meta), '<!--theme-preloads-->', t.preloads);
 };
 
 /** The editor's page: its title names the site (site.json name), lang from site.json. */
 export const editorShell = (shell, site = {}) =>
   setLang(shell, site.lang).replace(
     /<title>[^<]*<\/title>/,
-    `<title>${site.name ? `Editor · ${attr(site.name)}` : 'Editor'}</title>`,
+    () => `<title>${site.name ? `Editor · ${attr(site.name)}` : 'Editor'}</title>`,
   );
 
-const fill = (shell, { head, body, lang, themeColor, scheme, customCode }, themeMeta) =>
-  setThemeMeta(setLang(shell, lang), themeMeta, themeColor, scheme)
-    .replace('<!--ssr-head-->', head)
-    .replace('<!--ssr-body-->', body)
-    .replace('<!--custom-body-end-->', customCode?.bodyEnd ?? '');
+const fill = (shell, { head, body, lang, themeColor, scheme, customCode }, themeMeta) => {
+  let html = setThemeMeta(setLang(shell, lang), themeMeta, themeColor, scheme);
+  html = insert(html, '<!--ssr-head-->', head);
+  html = insert(html, '<!--ssr-body-->', body);
+  return insert(html, '<!--custom-body-end-->', customCode?.bodyEnd ?? '');
+};
 
 /** The editor's settings, for its browser code: `import editorConfig from 'virtual:editor-config'`. */
 export const EDITOR_CONFIG = 'virtual:editor-config';
