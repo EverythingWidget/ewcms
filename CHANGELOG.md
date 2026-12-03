@@ -149,6 +149,24 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   `"background": "none"` / `"hoverBackground": "none"` in `content/templates/*.json` (and any
   color role set to `"none"` in `content/theme.json`) to `"transparent"`.
 
+- **A source's `link` property stores a link object, not a text (#5).** In
+  `content/*/sources/<id>.json` a `link` property is `{ "href": "/about/" }` (or `{ "page" }` /
+  `{ "item" }`, as every other link; `""` for no link), and the Sources editor edits it with the
+  same Page / Phone / Email / URL field as a Button. A Button bound to it (`[{ "property": "url" }]`),
+  a header menu's `linkOut` and a text element showing it read the object; a text still works (it
+  reads as `{ "href": text }`), so nothing breaks before the migration. `ewcms check` checks the
+  value as a link (`tel:`, `mailto:`, `#anchor` and paths pass; `javascript:` fails) and warns about
+  each text left: `content/en/sources/projects.json: item 1 (Grok Observatory): "Url" is a text, a link
+  is an object: write {"href":"https://…"}`. Migration, in the commit that bumps the pin: run
+  `node node_modules/ewcms/scripts/wrap-source-links.mjs` (it lists what it would wrap), then
+  again with `--write`: it wraps the text values of every `link` property in `{ "href": … }` in
+  each language folder and leaves `""` and objects as they are. A page link `{ "page": "pag-…" }`
+  works in a source too, once the site's ids are `pag-` / `itm-` ids.
+
+- **An unknown widget type in an item template only warns.** As on a page and in the footer, the
+  template's widget of a type nobody registered is skipped when rendered, and `ewcms check` says so
+  (`"carousel" is not a widget type, so it is not shown (…)`) instead of failing. No migration.
+
 ### Engine
 
 - **The header clock is gone.** The header's right side is only the phone Menu button. The

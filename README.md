@@ -419,7 +419,8 @@ shaped like the widget registry's settings (`src/render/schemas.js`):
 - `title`: the property that names an item (the editor's lists, page titles, `<name> | People`);
   `slug`: the property with its URL slug (`/photography/people/<slug>/`; empty: the title, slugified).
 - `type`: `text`, `multiline` (lines), `number`, `image` (a `media/` path or R2 key), `images`
-  (a list of image paths), `link` (`https://…`, `/path/` or `mailto:`), `choice`
+  (a list of image paths), `link` (a link object like every other link: `{ "href": "/path/" }`, `{ "page" }` or
+  `{ "item" }`; `""` for none), `choice`
   (one of `options: ["a", "b"]`), `boolean`, `date` (`YYYY-MM-DD`). The same names as a
   widget's setting types: one list, `src/render/property-types.js`.
 - `width: "half"`: two half properties next to each other share a row in the editor (one column

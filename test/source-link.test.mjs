@@ -2,6 +2,10 @@
 // { href }); an old text reads as its href, `ewcms check` warns about it, '' is no link.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { checkItems, newItemOf, sourceWarnings } from '../src/render/schemas.js';
 import { asLink, hrefOf } from '../src/render/hrefs.js';
 import { contentFromFiles } from '../src/render/files.js';
@@ -121,4 +125,29 @@ test('editor: a link property is a link field of its own row; a new item has non
     [{ page: 'pag-k3x9' }, { item: { source: 'p', id: 'itm-k3x9' } }].map(linkText),
     ['pag-k3x9', 'itm-k3x9'],
   );
+});
+
+test('migration: wrap-source-links wraps the texts of link properties, only with --write', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'wrap-links-'));
+  const dir = path.join(root, 'content/en/sources');
+  mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'things.json');
+  const items = [item('/a/', 1), item('', 2), item({ href: '/c/' }, 3), item('tel:+31', 4)];
+  const json = (v) => JSON.stringify(v, null, 2) + '\n';
+  writeFileSync(file, json({ version: 1, items }));
+  writeFileSync(path.join(dir, 'things.schema.json'), json(SCHEMA));
+  const run = (...args) =>
+    execFileSync(process.execPath, ['scripts/wrap-source-links.mjs', '--root', root, ...args], {
+      encoding: 'utf8',
+    });
+  try {
+    assert.match(run(), /2 values to wrap \(a dry run/);
+    assert.equal(readFileSync(file, 'utf8'), json({ version: 1, items })); // nothing written
+    assert.match(run('--write'), /2 values wrapped/);
+    const out = JSON.parse(readFileSync(file, 'utf8')).items.map((it) => it.url);
+    assert.deepEqual(out, [{ href: '/a/' }, '', { href: '/c/' }, { href: 'tel:+31' }]);
+    assert.match(run(), /0 values to wrap/); // again: nothing left
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
