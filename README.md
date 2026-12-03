@@ -773,6 +773,7 @@ export default {
     { key: 'quote', label: 'Quote', type: 'multiline' },
     { key: 'author', label: 'Author', width: 'half' },
   ],
+  renderOnChange: ['quote', 'author', 'config.size'],
   config: [
     {
       key: 'size',
@@ -798,7 +799,13 @@ export default {
 That's all: the registry (`registerWidgets` in `src/widgets/index.js`) adds it next to the
 built-ins for the prerender, content validation (its `settings` types and `check`), and, through
 `virtual:site-widgets`, the editor: the Add widget modal, the inspector (from `settings`/`config`),
-Motion and the widget/layout toolbars need no code of their own. `widget.ed(key)` marks the element
+Motion and the widget/layout toolbars need no code of their own. Every type must declare
+`renderOnChange` (the keys whose change needs a server render: a setting's key, or `config.<key>`).
+An empty list `[]` is valid: nothing re-renders (the editor writes texts and in-place values
+itself). A type with no list is not registered: it is not in Add widget, and the console warns
+(`ewcms.config.mjs widgets: widget "quote" has no renderOnChange: it is not registered. Add
+renderOnChange: [] if nothing needs a re-render, or list the keys that do.`). An instance already
+on a page is skipped when the site is built, like an unknown type. `widget.ed(key)` marks the element
 that shows a field: the editor's preview shows it as it is typed in the widget's settings, and a
 double click there opens that field (only a Text widget's body is edited in place:
 `widget.ed('body', 'rich', { inline: true })`, `data-edit-inline`); `widget.top` is true in the page's first section (load its
@@ -2007,7 +2014,8 @@ itself. A widget type lists the keys whose change needs new HTML in `renderOnCha
 key, or `config.<key>`; the widget format in `src/widgets/index.js`: Image `src` and `caption`,
 the Text `body` when its edit ends, Embed, Video and Map their address, the Hero `style` and
 `images`, the Form's texts, fields and `config.target`, the List's items, template, arrangement,
-columns and Carousel settings; a site's own widget lists its own), a section its background
+columns and Carousel settings; a site's own widget must list its own, or `[]` if nothing
+re-renders: a type with no list is not registered), a section its background
 image and fit; the type, the source and `config.missing` of any widget, and a value bound to an
 item's property, always do. A change to a listed key (or a widget or section added or copied)
 has the dev server render just the sections it touched from the editor's copy of the page (`POST

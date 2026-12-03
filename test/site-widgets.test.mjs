@@ -50,7 +50,13 @@ test('registered next to the built-ins, which stay as they were', () => {
 
 test('bad definitions are refused, built-in types cannot be replaced', () => {
   assert.ok(widgetProblems({ type: 'Bad Type' }).length);
-  assert.throws(() => registerWidgets([{ type: 'x-1' }], 'x'), /x-1/);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    assert.throws(() => registerWidgets([{ type: 'x-1' }], 'x'), /x-1/);
+  } finally {
+    console.warn = warn;
+  }
   assert.throws(() => registerWidgets([{ ...WIDGET_TYPES.quote, type: 'text' }], 'x'), /text/);
 });
 

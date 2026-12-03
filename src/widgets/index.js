@@ -60,14 +60,17 @@
  *             A text, multi-line, words or number setting typed is written into its elements
  *             in place (src/editor/layout-sync.js patchTexts); anything else renders the
  *             widget again.
- *   renderOnChange  optional [key]: the keys whose change needs the server to render the widget
+ *   renderOnChange  required [key]: the keys whose change needs the server to render the widget
  *             again (its HTML changes in a way the editor can't write into the preview): a
- *             setting's key ("src", "fields") or a config entry's ("config.template"). Left out,
- *             nothing re-renders on a change: a text the editor writes in place (a setting with
- *             blank: 'keep'), a config value with `inPlace` and a link (`inPlace.href`)
- *             update the preview themselves. A change to a listed key whose value the editor
- *             can't write in place (src/editor/layout-sync.js) renders the widget's section
- *             again (POST /__editor/render); the type, source and config.missing always do
+ *             setting's key ("src", "fields") or a config entry's ("config.template"). An empty
+ *             list is valid: nothing re-renders on a change (a text the editor writes in place,
+ *             a setting with blank: 'keep', a config value with `inPlace` and a link
+ *             (`inPlace.href`) update the preview themselves). Left out, the type is not
+ *             registered (not in Add widget; the console warns with its name so the developer
+ *             can add the list; an instance already on a page is skipped like an unknown type).
+ *             A change to a listed key whose value the editor can't write in place
+ *             (src/editor/layout-sync.js) renders the widget's section again
+ *             (POST /__editor/render); the type, source and config.missing always do
  *             (ALWAYS_RENDER_ON_CHANGE). A site's own widget lists its keys the same way.
  *   config    how it works (its look, on/off): [{ key, label, type, options?, empty?, inPlace?, default?, writeConfig? }]
  *               type: 'source' (a content/en/sources file) | 'select' (options [[value, label]])
@@ -209,9 +212,11 @@ export const RETIRED_TEMPLATE_WIDGETS = Object.freeze({
 
 /**
  * Every widget type: the built-ins, then the site's own (registerWidgets, from ewcms.config.mjs
- * `widgets`), by type. One object for the whole app: registering adds to it.
+ * `widgets`), by type. One object for the whole app: registering adds to it. Built-ins are
+ * put in below, through the same registerType as a site's own (a type with no renderOnChange
+ * is left out).
  */
-export const WIDGET_TYPES = Object.fromEntries(BUILTIN_WIDGETS.map((t) => [t.type, t]));
+export const WIDGET_TYPES = {};
 
 /**
  * Template-only widget types: they sit on an item template, never on a page (the List
@@ -277,19 +282,38 @@ export function widgetProblems(def) {
 }
 
 /**
+ * Put a widget type in the registry. The one place a type is accepted: a definition with no
+ * `renderOnChange` is left out and the console warns, so the developer can add the list (an
+ * empty list is valid: nothing re-renders). Other problems still throw. A reload of a site
+ * widget that dropped the list takes it out of the registry.
+ */
+function registerType(def, from, { builtin = false } = {}) {
+  const name = def?.type || '?';
+  if (def?.renderOnChange === undefined) {
+    console.warn(
+      `${from}: widget "${name}" has no renderOnChange: it is not registered. Add renderOnChange: [] if nothing needs a re-render, or list the keys that do.`,
+    );
+    if (name !== '?' && !BUILTIN.has(name)) delete WIDGET_TYPES[name];
+    const problems = widgetProblems(def);
+    if (!problems.length) return;
+    throw new Error(`${from}: widget "${name}": ${problems.join('; ')}`);
+  }
+  const problems = widgetProblems(def);
+  if (problems.length) throw new Error(`${from}: widget "${name}": ${problems.join('; ')}`);
+  if (!builtin && BUILTIN.has(def.type))
+    throw new Error(`${from}: widget "${def.type}" is a built-in widget's type: use another`);
+  WIDGET_TYPES[def.type] = def;
+}
+
+for (const def of BUILTIN_WIDGETS) registerType(def, 'built-in widgets', { builtin: true });
+
+/**
  * Add a site's own widgets (definitions) to WIDGET_TYPES, after the built-ins. A bad
  * definition or a built-in's type throws; the same type again replaces it (a reload).
  * `from`: where they come from, for the messages.
  */
 export function registerWidgets(defs, from = 'ewcms.config.mjs widgets') {
-  for (const def of defs) {
-    const problems = widgetProblems(def);
-    const name = def?.type || '?';
-    if (problems.length) throw new Error(`${from}: widget "${name}": ${problems.join('; ')}`);
-    if (BUILTIN.has(def.type))
-      throw new Error(`${from}: widget "${def.type}" is a built-in widget's type: use another`);
-    WIDGET_TYPES[def.type] = def;
-  }
+  for (const def of defs) registerType(def, from);
   return WIDGET_TYPES;
 }
 

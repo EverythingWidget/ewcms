@@ -40,6 +40,8 @@ export const button = {
   // its content box (the button): Fit hugs its label, Fill fills the widget; placed in it
   placement: { axes: 'both', box: true, place: 'left top' },
   // (an emptied label keeps its element: the editor writes it in place)
+  // nothing it stores needs a server render: its label and link are written in place
+  renderOnChange: [],
   settings: [{ key: 'label', label: 'Label', blank: 'keep', inTemplate: { binds: true } }],
   config: [
     {

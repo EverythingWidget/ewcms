@@ -47,6 +47,14 @@ export const details = {
   // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there
   drawing: ['w70 h8', 'pill'],
   templateOnly: true,
+  // opening, its icon and the details' template change the item's HTML
+  renderOnChange: [
+    'config.template',
+    'config.several',
+    'config.icon',
+    'config.screenReaderName',
+    'config.open',
+  ],
   // one per item template; not offered in a template that already sits inside another List
   onePerTemplate: true,
   noNesting: true,

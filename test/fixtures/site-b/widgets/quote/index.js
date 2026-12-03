@@ -14,6 +14,8 @@ export default {
     { key: 'author', label: 'Author', width: 'half' },
     { key: 'role', label: 'Role', width: 'half' },
   ],
+  // quote and author are written in place; a role appearing, and Size, change the HTML
+  renderOnChange: ['quote', 'author', 'role', 'config.size'],
   config: [
     {
       key: 'size',

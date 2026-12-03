@@ -18,10 +18,18 @@ import { hrefOf } from '../src/render/hrefs.js';
 import {
   ALWAYS_RENDER_ON_CHANGE,
   BUILTIN_WIDGETS,
+  TEMPLATE_WIDGETS,
+  WIDGET_TYPES,
+  registerWidgets,
   renderKeyOf,
   widgetProblems,
   widgetType,
 } from '../src/widgets/index.js';
+import { checkContent } from '../src/render/validate.js';
+import { renderSections } from '../src/render/layout/index.js';
+import { loadContent } from '../src/cli/content.mjs';
+import { buildRoutes } from '../src/render/routes.js';
+import { warnings, lay } from '../scripts/test-layout.mjs';
 import { SECTION_RENDER_ON_CHANGE, sectionRenderKey } from '../src/render/layout/background.js';
 import { markRendered, patchTexts, syncLayout } from '../src/editor/layout-sync.js';
 import { applySiteName } from '../src/editor/shell-sync.js';
@@ -109,9 +117,9 @@ const widgetHtml = (html, id) =>
 test('every built-in field is listed in renderOnChange, written in place (inPlace) or kept (blank: keep)', () => {
   const sayings = [];
   for (const w of BUILTIN_WIDGETS) {
-    const listed = new Set([...ALWAYS_RENDER_ON_CHANGE, ...(w.renderOnChange || [])]);
+    const listed = new Set([...ALWAYS_RENDER_ON_CHANGE, ...w.renderOnChange]);
     // a listed key is a field the type has (or one every widget has)
-    for (const key of w.renderOnChange || []) {
+    for (const key of w.renderOnChange) {
       const own = key.startsWith('config.')
         ? (w.config || []).some((c) => `config.${c.key}` === key)
         : (w.settings || []).some((s) => s.key === key);
@@ -129,7 +137,7 @@ test('every built-in field is listed in renderOnChange, written in place (inPlac
 });
 
 test('what each built-in lists in renderOnChange (what truly needs the server)', () => {
-  const lists = Object.fromEntries(BUILTIN_WIDGETS.map((w) => [w.type, w.renderOnChange || []]));
+  const lists = Object.fromEntries(BUILTIN_WIDGETS.map((w) => [w.type, w.renderOnChange]));
   assert.deepEqual(lists, {
     text: ['body'],
     image: ['src', 'caption'],
@@ -171,12 +179,80 @@ test('what each built-in lists in renderOnChange (what truly needs the server)',
   assert.deepEqual(SECTION_RENDER_ON_CHANGE, ['background.image', 'background.fit']);
 });
 
+test('every built-in and template-only type declares renderOnChange (an empty list is valid)', () => {
+  for (const w of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS])
+    assert.ok(Array.isArray(w.renderOnChange), w.type);
+  assert.deepEqual(widgetType('button').renderOnChange, []);
+});
+
 test('a widget definition with a bad renderOnChange is refused', () => {
   const ok = { type: 'quote', label: 'Quote', render: () => '' };
   assert.deepEqual(widgetProblems(ok), []);
   assert.deepEqual(widgetProblems({ ...ok, renderOnChange: ['text', 'config.tone'] }), []);
+  assert.deepEqual(widgetProblems({ ...ok, renderOnChange: [] }), []);
   assert.match(widgetProblems({ ...ok, renderOnChange: 'text' })[0], /renderOnChange/);
   assert.match(widgetProblems({ ...ok, renderOnChange: [1] })[0], /renderOnChange/);
+});
+
+const WARN_NOLIST =
+  'ewcms.config.mjs widgets: widget "x-nolist" has no renderOnChange: it is not registered. Add renderOnChange: [] if nothing needs a re-render, or list the keys that do.';
+
+test('a type with no renderOnChange is not in the add-widget picker and logs the warning', () => {
+  const listed = {
+    type: 'x-listed',
+    label: 'Listed',
+    render: () => '<p>listed</p>',
+    renderOnChange: [],
+  };
+  const missing = { type: 'x-nolist', label: 'No list', render: () => '<p>should not show</p>' };
+  const [, seen] = warnings(() => registerWidgets([listed, missing], 'ewcms.config.mjs widgets'));
+  try {
+    const picker = Object.values(WIDGET_TYPES).map((w) => w.type);
+    assert.ok(picker.includes('x-listed'));
+    assert.ok(!picker.includes('x-nolist'));
+    assert.equal(WIDGET_TYPES['x-nolist'], undefined);
+    assert.deepEqual(seen, [WARN_NOLIST]);
+  } finally {
+    delete WIDGET_TYPES['x-listed'];
+    delete WIDGET_TYPES['x-nolist'];
+  }
+});
+
+test('an instance of a type with no renderOnChange is skipped on the published site, like an unknown type', () => {
+  const missing = { type: 'x-nolist', label: 'No list', render: () => '<p>should not show</p>' };
+  try {
+    warnings(() => registerWidgets([missing], 'ewcms.config.mjs widgets'));
+    const content = loadContent(SITE_A);
+    const { routes } = buildRoutes(content);
+    const page = routes.find((r) => r.path === '/about/');
+    const ctx = { ...content, route: page, routes, curtains: {} };
+    const body = (t) => [{ style: 'paragraph', text: [{ t }] }];
+    const sections = [
+      {
+        id: 'sec-tnol',
+        widgets: [
+          lay({ id: 'wdg-tnol', type: 'x-nolist' }),
+          lay({ id: 'wdg-tokx', type: 'text', body: body('kept') }),
+        ],
+      },
+    ];
+    const [out, seen] = warnings(() => renderSections(ctx, page, F, sections));
+    assert.doesNotMatch(out, /should not show/);
+    assert.match(out, /<p class="ts ts--paragraph" data-line="paragraph">kept<\/p>/);
+    assert.match(seen.join('\n'), /unknown widget type "x-nolist"/);
+    assert.deepEqual(
+      checkContent(F, { version: 1, kind: 'page', id: 'pag-tnol', sections }),
+      [],
+    );
+    // a reload that drops the list takes a previously registered type out
+    const ok = { ...missing, renderOnChange: [] };
+    registerWidgets([ok], 'ewcms.config.mjs widgets');
+    assert.equal(WIDGET_TYPES['x-nolist'], ok);
+    warnings(() => registerWidgets([missing], 'ewcms.config.mjs widgets'));
+    assert.equal(WIDGET_TYPES['x-nolist'], undefined);
+  } finally {
+    delete WIDGET_TYPES['x-nolist'];
+  }
 });
 
 test('renderKeyOf: only what is listed, or bound to an item, changes it', () => {
@@ -455,5 +531,5 @@ test('re-render decisions live in renderOnChange only: no editor file renders a 
   // a field is never named in a render call anywhere in the editor
   for (const f of editor)
     assert.doesNotMatch(read(f), /renderSections\([^)]*(label|src|href|url|caption|title)\b/, f);
-  assert.equal(widgetType('button').renderOnChange, undefined, 'a Button needs no render at all');
+  assert.deepEqual(widgetType('button').renderOnChange, [], 'a Button lists none');
 });

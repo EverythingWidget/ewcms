@@ -28,6 +28,7 @@ const quote = {
   type: 'x-quote',
   label: 'Quote',
   render: () => '<div></div>',
+  renderOnChange: [],
   settings: [{ key: 'cite', label: 'Cite' }],
   goneIfEmpty: ['cite'],
   inTemplate: {

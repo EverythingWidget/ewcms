@@ -8,6 +8,16 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: a widget type must declare `renderOnChange` (#15).** Every widget type, built-in
+  or a site's own, lists the keys whose change needs a server render (`renderOnChange`: `"src"`,
+  `"config.template"`). An empty list `[]` is valid: nothing re-renders for that type (a Button,
+  or a widget whose values the editor writes in place). A type that leaves the list out is not
+  registered: it is not in Add widget, the console warns (`ewcms.config.mjs widgets: widget
+  "quote" has no renderOnChange: it is not registered. Add renderOnChange: [] if nothing needs a
+  re-render, or list the keys that do.`), and an instance already on a page is skipped when the
+  site is built, like an unknown type. Migration: add `renderOnChange` to each of the site's
+  widgets (`widgets/*/index.js`); use `[]` when nothing needs a render.
+
 - **Breaking: the header no longer shows a clock.** The local-time clock at the right of the
   header (`header__clock`, `src/client/ui/clock.js`) is removed, and so are its Clock label
   (strings.json `header.clock`) and the Time zone field (site.json `timezone`). A leftover
@@ -349,11 +359,18 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A widget type with no `renderOnChange` is not registered (#15).** The registry
+  (`registerType` in `src/widgets/index.js`, used by the built-ins and by `registerWidgets`)
+  is the one place that requires the list. An empty list is valid. A Button now declares
+  `renderOnChange: []`. The Quote example widget and the README say so.
+  `test/render-on-change.test.mjs` guards it: a type with no list is not in Add widget and the
+  console warns.
+
 - **The preview renders on the server only when a widget says so (#15, phase 1).** Typing a
   Button's URL (or anything else that only changes a link, text or CSS value) no longer calls
   `/__editor/render` and no longer rebuilds the page's animations. A widget type lists the keys
   that do need new HTML in `renderOnChange` (`"src"`, `"config.template"`; a site's own widget
-  declares its own: left out, nothing re-renders for it), a section its background image and
+  must declare its own, or `[]` if nothing re-renders), a section its background image and
   fit; the type, source and `config.missing` of every widget, and a value bound to an item's
   property, always do (`renderKeyOf`, `src/widgets/index.js`). A Button's link is set on its
   element in place (`inPlace: { on, href: true }`, a span becomes a link and back), a deleted
