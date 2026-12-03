@@ -14,10 +14,10 @@ test('multi-pick: photos appended in pick order, as items or keys; one undo step
   const store = createStore();
   const F = 'pages/x/index.json';
   store.load({
-    [F]: { version: 1, kind: 'page', id: 'pg-t200', backdrop: { transition: 'fade' } },
+    [F]: { version: 1, kind: 'page', id: 'pg-t200', backdrop: { effect: 'fade' } },
   });
   store.set(F, '/backdrop/photos', appendPhotos(store.get(F, '/backdrop/photos'), ['p1', 'p2']));
-  assert.deepEqual(store.get(F, '/backdrop'), { transition: 'fade', photos: ['p1', 'p2'] });
+  assert.deepEqual(store.get(F, '/backdrop'), { effect: 'fade', photos: ['p1', 'p2'] });
   store.undo();
-  assert.deepEqual(store.get(F, '/backdrop'), { transition: 'fade' });
+  assert.deepEqual(store.get(F, '/backdrop'), { effect: 'fade' });
 });

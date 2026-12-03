@@ -8,7 +8,7 @@
 -->
 <script>
   import { tick, untrack } from 'svelte';
-  import { closeOnBackdrop } from '../lib/modal.js';
+  import { closeOnOutsideClick } from '../lib/modal.js';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -179,7 +179,7 @@
   class="modal__box add-page-modal"
   aria-label="Add page"
   bind:this={dialog}
-  {@attach closeOnBackdrop}
+  {@attach closeOnOutsideClick}
   {@attach modal('addPage', { onopen })}
   onclose={reset}
 >

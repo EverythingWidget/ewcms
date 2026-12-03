@@ -16,7 +16,7 @@
 </script>
 
 <script>
-  import { closeOnBackdrop } from '../lib/modal.js';
+  import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
   import Button from './Button.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
@@ -80,7 +80,7 @@
   class="modal__box widgets-modal"
   aria-label="Add widget to section {at + 1}"
   bind:this={dialog}
-  {@attach closeOnBackdrop}
+  {@attach closeOnOutsideClick}
   {@attach modal('widgets', { onopen })}
   {onkeydown}
 >

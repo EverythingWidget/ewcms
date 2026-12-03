@@ -8,6 +8,13 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: the scroll backdrop's `transition` is `effect` (#19).** A page's `backdrop` stores
+  `"effect": "scroll" | "fade"` (default `scroll`, left out on save); rename a stored
+  `"transition"` there, or `ewcms check` refuses it (`"transition" is not a backdrop setting`).
+  The Scroll backdrop card's choice reads **Effect**. A page's own `"transition"` (`{ "curtain":
+  "off" }`) and `animations.json` `transitions` are the page change and stay. In the editor, the
+  dialogs' `closeOnBackdrop` is `closeOnOutsideClick` (code only).
+
 - **Breaking: the footer has no "kind" (#19).** `content/footer.json` is `{ "version": 1,
   "sections": [...] }`: remove its `"kind": "part"` line, or `ewcms check` refuses it (`"kind" must
   be left out: the footer has only "sections"`). "Part" now only means the site shell (the Header

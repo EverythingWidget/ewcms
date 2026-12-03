@@ -8,7 +8,7 @@
   window; closing it brings this window back as it was.
 -->
 <script>
-  import { closeOnBackdrop } from '../lib/modal.js';
+  import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import ListItemRow from './ListItemRow.svelte';
@@ -78,7 +78,7 @@
   class="modal__box item-modal"
   aria-label={label}
   bind:this={dialog}
-  {@attach closeOnBackdrop}
+  {@attach closeOnOutsideClick}
   {@attach modal('itemModal', { onopen })}
 >
   <ExplorerHead

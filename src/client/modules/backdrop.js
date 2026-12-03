@@ -39,9 +39,9 @@ export function backdrop(el) {
 
   const whole = { trigger: document.documentElement, start: 0, end: 'max' };
   const ctx = gsap.context(() => {
-    if (n < 2 && !(opts.transition === 'fade' && opts.parallax)) return;
+    if (n < 2 && !(opts.effect === 'fade' && opts.parallax)) return;
     const still = reducedMotion();
-    if (opts.transition === 'scroll' && !still) {
+    if (opts.effect === 'scroll' && !still) {
       const axis = opts.direction === 'horizontal' ? 'xPercent' : 'yPercent';
       gsap.fromTo(
         track,
@@ -51,7 +51,7 @@ export function backdrop(el) {
       return;
     }
     // fade (and scroll with reduced motion: a photo per share, changed at once)
-    const black = opts.transition === 'fade' && opts.through === 'black';
+    const black = opts.effect === 'fade' && opts.through === 'black';
     gsap.set(photos, { autoAlpha: (i) => (i === 0 ? 1 : 0) });
     if (opts.parallax && !still)
       gsap.fromTo(
@@ -60,7 +60,7 @@ export function backdrop(el) {
         { scale: 1, yPercent: -3, ease: 'none', scrollTrigger: { ...whole, scrub: true } },
       );
     if (n < 2) return;
-    if (opts.scrub && !still && opts.transition === 'fade') {
+    if (opts.scrub && !still && opts.effect === 'fade') {
       // one timeline over the page: 1 per share; fade k at the end of share k-1
       const tl = gsap.timeline({ scrollTrigger: { ...whole, scrub: true } });
       tl.set({}, {}, n); // its length: n shares

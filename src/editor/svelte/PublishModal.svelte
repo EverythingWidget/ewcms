@@ -7,7 +7,7 @@
   call openPublish() (modals.svelte.js).
 -->
 <script>
-  import { closeOnBackdrop } from '../lib/modal.js';
+  import { closeOnOutsideClick } from '../lib/modal.js';
   import { contentPath } from '../../render/files.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -136,7 +136,7 @@
   class="modal__box publish-modal"
   aria-label="Publish to GitHub"
   bind:this={dialog}
-  {@attach closeOnBackdrop}
+  {@attach closeOnOutsideClick}
   {@attach modal('publish', { onopen })}
 >
   <h3 class="modal__title">Publish to GitHub</h3>

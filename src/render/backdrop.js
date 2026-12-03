@@ -3,7 +3,7 @@
  *
  *   "backdrop": {
  *     "photos": ["places/kasteel-de-haar/02.jpg", ...],   media/ paths or R2 keys, in order
- *     "transition": "scroll" | "fade",                    default "scroll"
+ *     "effect": "scroll" | "fade",                        default "scroll"
  *     "direction": "vertical" | "horizontal",             scroll only, default "vertical"
  *     "through": "none" | "black",                        fade only, default "black"
  *     "parallax": true, "scrub": true,                    fade only, default false
@@ -19,16 +19,16 @@
  * sections have no background of their own, so they show it.
  *
  * Defaults are left out on save (BACKDROP_DEFAULTS, src/render/defaults.js), and so are the
- * other transition's options and a backdrop without photos (tidyBackdrop).
+ * other effect's options and a backdrop without photos (tidyBackdrop).
  */
 import { esc, html, img } from './helpers.js';
 import { isObject } from './is.js';
 
-export const TRANSITIONS = ['scroll', 'fade'];
+export const EFFECTS = ['scroll', 'fade'];
 export const DIRECTIONS = ['vertical', 'horizontal'];
 export const THROUGH = ['none', 'black'];
 export const BACKDROP_DEFAULTS = {
-  transition: 'scroll',
+  effect: 'scroll',
   direction: 'vertical',
   through: 'black',
   parallax: false,
@@ -40,7 +40,7 @@ export const BACKDROP_DEFAULTS = {
 export const BACKDROP = '__backdrop';
 
 export const SHADE_MAX = 0.8;
-// a transition's own options: the other's are left out
+// an effect's own options: the other's are left out
 const OWN = { scroll: ['direction'], fade: ['through', 'parallax', 'scrub'] };
 const KEYS = ['photos', ...Object.keys(BACKDROP_DEFAULTS)];
 
@@ -52,16 +52,15 @@ export function backdropOf(b) {
   return v.enabled === false || !photos.length ? null : v;
 }
 
-/** Problems of a page's "backdrop": ['backdrop: "transition" must be scroll or fade']. */
+/** Problems of a page's "backdrop": ['backdrop: "effect" must be scroll or fade']. */
 export function checkBackdrop(b) {
   if (b === undefined) return [];
-  if (!isObject(b)) return ['"backdrop" must be an object { photos, transition, ... }'];
+  if (!isObject(b)) return ['"backdrop" must be an object { photos, effect, ... }'];
   const out = [];
   const bad = (key, want) => out.push(`backdrop: "${key}" must be ${want}`);
   if (!Array.isArray(b.photos) || b.photos.some((p) => typeof p !== 'string' || !p.trim()))
     bad('photos', 'a list of photos (media/ paths or R2 keys)');
-  if (b.transition !== undefined && !TRANSITIONS.includes(b.transition))
-    bad('transition', TRANSITIONS.join(' or '));
+  if (b.effect !== undefined && !EFFECTS.includes(b.effect)) bad('effect', EFFECTS.join(' or '));
   if (b.direction !== undefined && !DIRECTIONS.includes(b.direction))
     bad('direction', DIRECTIONS.join(' or '));
   if (b.through !== undefined && !THROUGH.includes(b.through)) bad('through', THROUGH.join(' or '));
@@ -72,18 +71,18 @@ export function checkBackdrop(b) {
     bad('shade', `a number from 0 to ${SHADE_MAX}`);
   for (const k of ['parallax', 'scrub', 'enabled'])
     if (b[k] !== undefined && typeof b[k] !== 'boolean') bad(k, 'true or false');
-  const t = TRANSITIONS.includes(b.transition) ? b.transition : 'scroll';
+  const t = EFFECTS.includes(b.effect) ? b.effect : 'scroll';
   for (const [other, keys] of Object.entries(OWN))
     if (other !== t)
       for (const k of keys)
-        if (b[k] !== undefined) out.push(`backdrop: "${k}" is only for the ${other} transition`);
+        if (b[k] !== undefined) out.push(`backdrop: "${k}" is only for the ${other} effect`);
   for (const k of Object.keys(b))
     if (!KEYS.includes(k)) out.push(`backdrop: "${k}" is not a backdrop setting`);
   return out;
 }
 
 /**
- * A backdrop tidied for saving, in place on `page`: its defaults and the other transition's
+ * A backdrop tidied for saving, in place on `page`: its defaults and the other effect's
  * options left out; none at all without photos. found(message) for each default left out.
  */
 export function tidyBackdrop(page, found = () => {}) {
@@ -94,7 +93,7 @@ export function tidyBackdrop(page, found = () => {}) {
     delete page.backdrop;
     return;
   }
-  const t = TRANSITIONS.includes(b.transition) ? b.transition : 'scroll';
+  const t = EFFECTS.includes(b.effect) ? b.effect : 'scroll';
   for (const [other, keys] of Object.entries(OWN))
     if (other !== t) for (const k of keys) delete b[k];
   for (const [k, v] of Object.entries(BACKDROP_DEFAULTS))
@@ -114,15 +113,15 @@ export function renderBackdrop(ctx, b) {
   const v = backdropOf(b);
   if (!v) return '';
   const opts = {
-    transition: v.transition,
-    ...(v.transition === 'scroll'
+    effect: v.effect,
+    ...(v.effect === 'scroll'
       ? { direction: v.direction }
       : { through: v.through, parallax: v.parallax, scrub: v.scrub }),
   };
-  const dir = v.transition === 'scroll' ? ` backdrop--${v.direction}` : '';
-  const black = v.transition === 'fade' && v.through === 'black' ? ' backdrop--black' : '';
+  const dir = v.effect === 'scroll' ? ` backdrop--${v.direction}` : '';
+  const black = v.effect === 'fade' && v.through === 'black' ? ' backdrop--black' : '';
   return html`<div
-    class="backdrop backdrop--${v.transition}${dir}${black}"
+    class="backdrop backdrop--${v.effect}${dir}${black}"
     data-backdrop="${esc(JSON.stringify(opts))}"
     style="--n:${v.photos.length}"
     aria-hidden="true"

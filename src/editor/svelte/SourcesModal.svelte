@@ -16,7 +16,7 @@
 -->
 <script>
   import { plural } from '../lib/format.js';
-  import { closeOnBackdrop } from '../lib/modal.js';
+  import { closeOnOutsideClick } from '../lib/modal.js';
   import { showValue } from '../lib/show-value.js';
   import Button from './Button.svelte';
   import { tick } from 'svelte';
@@ -181,7 +181,7 @@
   class="modal__box sources-modal"
   aria-label="Sources"
   bind:this={dialog}
-  {@attach closeOnBackdrop}
+  {@attach closeOnOutsideClick}
   {@attach modal('sources', { onopen, ready })}
 >
   <ExplorerHead

@@ -1,7 +1,7 @@
 <!--
   The page's backdrop (src/render/backdrop.js): photos behind its sections as it scrolls, in the
   page's Page motion tab (the Scroll backdrop card, ScrollBackdropCard.svelte), plain fields under a "Backdrop" heading. Its photos (PhotoList.svelte: drag a photo to move
-  it, Media to change, ✕ to remove, Add photo opens Media), then its transition: Scroll (a
+  it, Media to change, ✕ to remove, Add photo opens Media), then its effect: Scroll (a
   direction) or Fade (direct or through black, Parallax, Scrub). The options sit in one slot of
   a fixed height, so switching Scroll and Fade moves nothing under it. The heading's switch turns
   it off (enabled: false) without losing its photos. Every change is one undo step; a value
@@ -19,7 +19,7 @@
     DIRECTIONS,
     SHADE_MAX,
     THROUGH,
-    TRANSITIONS,
+    EFFECTS,
   } from '../../render/backdrop.js';
   import { isObject } from '../../render/is.js';
   import Switch from './Switch.svelte';
@@ -45,7 +45,7 @@
     horizontal: 'Horizontal',
   };
   const options = (list) => list.map((v) => [v, LABELS[v]]);
-  const transition = $derived(valueOf('transition', TRANSITIONS));
+  const effect = $derived(valueOf('effect', EFFECTS));
   const on = $derived(b.enabled !== false);
   const shade = $derived(
     Math.round((typeof b.shade === 'number' ? b.shade : BACKDROP_DEFAULTS.shade) * 100),
@@ -85,7 +85,7 @@
     openMedia({ multi: { list: `${file}#/backdrop/photos`, item: '', photo: '' } });
   }
 
-  const name = $derived(has ? `${plural(photos.length, 'photo')} · ${LABELS[transition]}` : '');
+  const name = $derived(has ? `${plural(photos.length, 'photo')} · ${LABELS[effect]}` : '');
 </script>
 
 <!-- a value picker (not tabs): a group of buttons, the picked one filled -->
@@ -141,8 +141,8 @@
   </PhotoList>
   {#if has}
     <hr class="scroll-backdrop__line" />
-    {@render choice('transition', 'Transition', options(TRANSITIONS), transition)}
-    <!-- the dim over the photos, for both transitions; the value has a fixed width -->
+    {@render choice('effect', 'Effect', options(EFFECTS), effect)}
+    <!-- the dim over the photos, for both effects; the value has a fixed width -->
     <Field
       label="Shade"
       type="number"
@@ -154,9 +154,9 @@
       unsaved={changed('shade')}
       onvalue={(v) => set('shade', Math.round(v) / 100)}
     />
-    <!-- the transition's options: one slot of a fixed height (a choice, then a 40px row) -->
+    <!-- the effect's options: one slot of a fixed height (a choice, then a 40px row) -->
     <div class="scroll-backdrop__slot">
-      {#if transition === 'fade'}
+      {#if effect === 'fade'}
         {@render choice('through', 'Fade', options(THROUGH), valueOf('through', THROUGH))}
         <div class="scroll-backdrop__pair">
           <Field

@@ -12,7 +12,7 @@
   The path the preview shows (ui.path) has its row selected.
 -->
 <script>
-  import { closeOnBackdrop } from '../lib/modal.js';
+  import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import ListItemRow from './ListItemRow.svelte';
@@ -101,7 +101,7 @@
   class="modal__box preview-modal"
   aria-label="Preview item"
   bind:this={dialog}
-  {@attach closeOnBackdrop}
+  {@attach closeOnOutsideClick}
   {@attach modal('previewModal', { onopen })}
 >
   {#if id}
