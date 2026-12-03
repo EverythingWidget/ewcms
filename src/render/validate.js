@@ -539,6 +539,11 @@ export const contentWarnings = () => [...warnings];
  * problems.
  */
 const gone = (message) => warnings.push(message);
+/** A widget of a type nobody registered: skipped when rendered, so only a warning. */
+const unknownType = (at, type) =>
+  warnings.push(
+    `${at}: "${type}" is not a widget type, so it is not shown (${[...Object.keys(WIDGET_TYPES), ...TEMPLATE_WIDGETS.map((d) => d.type)].join(', ')})`,
+  );
 
 /**
  * A widget's place on the grid and its content box, one check for every widget (a page's or a
@@ -577,7 +582,10 @@ function checkWidget(widget, where) {
     if (f?.check) out.push(...f.check(widget[f.key]).map((p) => `${name}: ${p}`));
   if (widget.motion !== undefined)
     out.push(...checkMotion(widget.motion).map((p) => `${name}: ${p}`));
-  if (!t) return out; // an unknown type only warns (render)
+  if (!t) {
+    unknownType(name, widget.type); // an unknown type only warns (render skips it)
+    return out;
+  }
   if (widget.item !== undefined) bad('item', 'left out: its "source" says which item');
   if (widget.source !== undefined)
     out.push(...sourceProblems(widget.source, t).map((p) => `${name}: ${p}`));
@@ -1018,10 +1026,11 @@ function checkTemplateWidget(w, at) {
     return out;
   }
   if (RETIRED_WIDGETS[w.type]) return [`${at}: ${RETIRED_WIDGETS[w.type]}`];
-  if (!def)
-    return [
-      `${at}: "${w.type}" is not a widget type (${[...Object.keys(WIDGET_TYPES), ...TEMPLATE_WIDGETS.map((d) => d.type)].join(', ')})`,
-    ];
+  if (!def) {
+    // only a warning, as on a page and in the footer: the render skips it
+    unknownType(at, w.type);
+    return out;
+  }
   if (w.source !== undefined && !def.inTemplate?.source)
     out.push(`${at}: no "source" in a template: the List gives each copy its item`);
   out.push(...(def.inTemplate?.check?.(w, at, { gone }) || []));

@@ -117,11 +117,11 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   assert.match(msg(card({ preview: { size: 1 } })), /"preview\.size" is not a preview key/);
   assert.match(msg(card({ clickable: 'yes' })), /"clickable" must be true or false/);
   assert.match(msg(card({ extra: 1 })), /"extra" is not a template key/);
-  // only the registry's widgets
-  assert.match(
-    msg(card({ widgets: onGrid([{ type: 'carousel' }]) })),
-    /"carousel" is not a widget type/,
-  );
+  // a type nobody registered is not an error, only a warning (as on a page): it is skipped
+  assert.deepEqual(checkContent(T, card({ widgets: onGrid([{ type: 'carousel' }]) })), []);
+  assert.match(contentWarnings().join(), /"carousel" is not a widget type, so it is not shown/);
+  checkContent(T, card());
+  assert.deepEqual(contentWarnings(), []); // emptied at each check
   assert.match(
     msg(card({ widgets: onGrid([{ type: 'panels' }]) })),
     /Image panels \("panels"\) is gone/,
