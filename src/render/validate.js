@@ -56,6 +56,7 @@ import { isId } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
 import { checkMotion, defaultsProblems } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
+import { backgroundProblems } from './layout/background.js';
 import { bindTypeOf } from './layout/bindings.js';
 import { isPropertyPart, isParts, isWhole, NAME } from './layout/parts.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
@@ -474,6 +475,7 @@ function checkSection(s, at) {
   if (s.width !== undefined && !WIDTHS.includes(s.width)) bad('width', WIDTHS.join(' or '));
   out.push(...leftoverRoleColorsProblems(s, where));
   out.push(...roleColorsProblems(s.roleColorsName).map((p) => `${where}: ${p}`));
+  out.push(...backgroundProblems(s.background).map((p) => `${where}: ${p}`));
   if (s.enabled !== undefined && typeof s.enabled !== 'boolean') bad('enabled', 'true or false');
   // a section's own space above it is gone: the space between sections is the site's
   // (theme.json layout.sectionSpace, layout/space.js); more above one: empty rows

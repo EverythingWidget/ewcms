@@ -29,7 +29,8 @@
                   the label row) | 'inherit' (control dimmed and inert; the label and actions stay
                   bright) | 'dim' (control dimmed, still editable). Not `disabled` (that dims the
                   whole field).
-    unit          a number field: the unit inside the control, after the value, before − / +
+    unit          a number field: the unit inside the control, after the value, before − / +;
+                  a slider: after its box, outside it
     suggestions   a text field: a datalist of offered values
     readValue     view=read: the text shown (else `value`)
   Bindings (a widget's setting: parts, src/render/layout/parts.js):
@@ -60,6 +61,7 @@
   import SegmentedControl from './SegmentedControl.svelte';
   import { countGroups } from '../property-groups.js';
   import Position from './Position.svelte';
+  import Slider from './Slider.svelte';
   import { baseName } from '../../render/files.js';
   import { fallback, openMedia, photoInfo, photoLine, thumbUrl } from './media.svelte.js';
   import Switch from './Switch.svelte';
@@ -69,6 +71,7 @@
   // type: 'text' | 'words' | 'number' | 'date' | 'multiline' | 'photo' | 'boolean' | 'select' |
   // 'seg' (options as a button group, like Source; unset: the option shown when unset) |
   // 'spot' (nine options, row by row: a Position.svelte, its 3 x 3 grid in a popover; a photo's position).
+  // 'slider' (a number on a range: Slider.svelte, a track and a 4-character box, unit after it; a full row).
   // onvalue(value) gets every valid input.
   // A number has − / + buttons at its end (min / max: their limits, either may be missing;
   // step: a click's change, 1 by default; lib/number-step.js).
@@ -144,7 +147,7 @@
       ? wrap
         ? 'label'
         : 'div'
-      : photo || type === 'select' || type === 'seg' || type === 'spot' || bound || chips
+      : photo || type === 'select' || type === 'seg' || type === 'spot' || type === 'slider' || bound || chips
         ? 'div'
         : 'label',
   );
@@ -266,7 +269,8 @@
     unsaved && 'is-unsaved',
     selected && 'is-selected',
     half && 'is-half',
-    disabled && 'is-disabled',
+    // (a slider quiets itself: no opacity)
+    type !== 'slider' && disabled && 'is-disabled',
     view === 'inherit' && 'is-inherit',
     view === 'dim' && 'is-dim',
     view === 'read' && 'is-read',
@@ -416,6 +420,8 @@
     />
   {:else if type === 'spot'}
     <Position {options} {value} {unset} {label} id={uid} {onfocus} onchange={onvalue} />
+  {:else if type === 'slider'}
+    <Slider {value} {min} {max} {step} {unit} {label} id={uid} {disabled} {onfocus} {onvalue} />
   {:else if type === 'select'}
     <Select
       id={uid}

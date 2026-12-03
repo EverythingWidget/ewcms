@@ -4,10 +4,12 @@
  * (data-sec) and every widget element its id (data-widget): src/render/layout/index.js.
  *
  * On each change of the file, syncLayout applies what the preview can show by itself: the
- * sections' name (their id), height, width, rows, space and on/off (their classes and CSS variables) and the
+ * sections' name (their id), height, width, rows, space, on/off and background shade, place and
+ * tile (their classes and CSS variables) and the
  * widgets' places, sizes, links, text scale, phone areas, layers, on/off and motion (data-motion,
  * src/render/layout/motion.js: those widgets' animations play again). What needs the site's templates (a section added or
- * copied, a widget's content or config changed after a structure edit, a section whose index
+ * copied, a widget's content or config changed after a structure edit, a section's background
+ * image or fit changed (a structure edit too), a section whose index
  * moved, so its editor markers point elsewhere) it reports: the editor fetches those
  * sections' HTML from the dev server (POST /__editor/render) and swaps them in (swapSections).
  */
@@ -20,6 +22,7 @@ import {
   sectionVars,
 } from '../render/layout/index.js';
 import { kindOf } from '../widgets/index.js';
+import { backgroundOf } from '../render/layout/background.js';
 import { templateFile } from '../render/files.js';
 import { set } from './lib/pointer.js';
 import { configStep, settingOf } from './widget-fields.js';
@@ -81,10 +84,18 @@ export function setPartOpen(doc, id) {
 /** The elements whose sections follow a file: the page's view and the footer. */
 export const syncRoots = (doc) => [pageView(doc), footerOf(doc)].filter(Boolean);
 
-// What each section element was rendered from: its index and its widgets' content (kindOf).
+// What each section element was rendered from: its index, its widgets' content (kindOf) and its
+// background image and fit (their markup: src/render/layout/background.js; its shade, place and
+// tile are CSS variables, applyLayout)
 const rendered = new WeakMap();
-const keyOf = (s, at) =>
-  JSON.stringify([at, (s?.widgets || []).map((widget) => [widget?.id, kindOf(widget)])]);
+const keyOf = (s, at) => {
+  const bg = backgroundOf(s);
+  return JSON.stringify([
+    at,
+    (s?.widgets || []).map((widget) => [widget?.id, kindOf(widget)]),
+    bg ? [bg.image, bg.fit] : null,
+  ]);
+};
 
 /** The view's section elements by id. */
 const sectionsIn = (view) =>

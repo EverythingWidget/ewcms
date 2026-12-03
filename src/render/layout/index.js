@@ -71,6 +71,7 @@ import { COLS, baseOf, phoneAreaOf, placeOf, setBase } from './grid.js';
 import { linkOf } from './links.js';
 import { scaledToFit } from './type.js';
 import { placeClass, placeVars } from './place.js';
+import { backgroundClass, backgroundVars, renderBackground } from './background.js';
 import { contentPath, FOOTER } from '../files.js';
 import { withRoleColors } from '../colors.js';
 
@@ -204,7 +205,9 @@ export function sectionVars(s) {
   return (
     `--rows:${Math.max(rowsOf(s), min)};--mrows:${Math.max(phoneRowsOf(s), m)}` +
     (min ? `;--minrows:${min}` : '') +
-    (m ? `;--mminrows:${m}` : '')
+    (m ? `;--mminrows:${m}` : '') +
+    // its background image's shade, place and tile (./background.js)
+    backgroundVars(s)
   );
 }
 
@@ -219,7 +222,8 @@ export function sectionClass(s) {
     'sec' +
       (h !== 'fit' ? ` sec--h-${h}` : '') +
       (own ? ` sec--mh-${m}` : '') +
-      (s?.width === 'full' ? ' sec--full' : ''),
+      (s?.width === 'full' ? ' sec--full' : '') +
+      backgroundClass(s),
     s?.roleColorsName,
   );
 }
@@ -385,7 +389,9 @@ export function renderSection(ctx, route, file, section, at) {
   const marker = editable ? ` data-sec="${esc(section?.id ?? '')}"` : '';
   const anchor = sectionAnchor(section);
   const hidden = section?.enabled === false ? ' hidden' : '';
-  return `<section${anchor ? ` id="${anchor}"` : ''} class="${sectionClass(section)}"${marker} style="${sectionVars(section)}"${hidden}>${widgets}</section>`;
+  // its background image under its widgets (./background.js), the page's first one loaded first
+  const bg = renderBackground(ctx, section, { top: at === 0 && file !== FOOTER });
+  return `<section${anchor ? ` id="${anchor}"` : ''} class="${sectionClass(section)}"${marker} style="${sectionVars(section)}"${hidden}>${bg}${widgets}</section>`;
 }
 
 /** The sections of a page file, rendered in order. route: the page's route (route.album on [param] pages). */

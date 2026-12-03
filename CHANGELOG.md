@@ -84,6 +84,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **A section's background image (new).** A section can have `background` `{ image, fit, shade,
+  place, tile }`: an image under its widgets, `fit` `cover` (default), `contain` or `repeat`
+  (tiles `tile`% of the section's width, 5–100, default 25), a `shade` veil of the role
+  Background over it (0–100, default 50; `color-mix`, not opacity) and a `place` (default
+  `center`). Defaults are left out on save; `ewcms check` checks it. Sections without one are
+  unchanged.
+
 - **Role colors (new).** The mappings in `content/theme.json` are `roleColors`; the site, a
   section, the header and the footer pick one with `roleColorsName`. The class is `rc-<name>`;
   the page's stylesheet is `<style id="role-colors">`. Theme.json `color` (`brand`,
@@ -257,6 +264,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
+
+- **The section pop-up has Layout and Style tabs; a shared Slider field.** Style holds Role
+  colors and Background image, then, once an image is set, Fit (Cover / Contain / Repeat; Repeat
+  adds Tile), Shade and Place. The last tab is kept, as in the widget pop-up. `Field
+  type="slider"` (`Slider.svelte`) is the editor's one range control: a full row, a 4-character
+  number box with the unit outside; a test keeps hand-written range inputs out.
 
 - **Widgets left flush under another follow it automatically (gap 0).** Drop or resize a widget
   so its top sits on another widget's bottom (their columns overlapping) and the editor writes

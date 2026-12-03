@@ -6,6 +6,7 @@
  * follows by itself, through the elements' classes and CSS variables.
  */
 import { DEFAULTS } from '../render/defaults.js';
+import { tidyBackground } from '../render/layout/background.js';
 import {
   MAX_MIN_ROWS,
   COLS,
@@ -240,6 +241,29 @@ export function setSection(store, file, at, patch, key) {
   for (const k of Object.keys(patch))
     if (patch[k] === undefined || patch[k] === DEFAULTS.section[k]) delete next[k];
   return writeSection(store, file, at, tidyPhone(next), key);
+}
+
+/**
+ * A section's background image changed (the section pop-up's Style tab): `patch` merged into
+ * section.background ({ image, fit, shade, place, tile }: src/render/layout/background.js), a
+ * value equal to its default (or undefined) left out, a tile only while the fit is repeat, no
+ * background without an image (an image removed: the whole background goes). A new image or fit
+ * renders the section again (structure: its markup changes, layout-sync.js keyOf); a shade,
+ * place or tile is a CSS variable the preview applies by itself. key: one undo step per drag of
+ * the Shade or Tile slider (store.js coalescing).
+ */
+export function setSectionBackground(store, file, at, patch, key) {
+  const was = store.get(file, `/sections/${at}/background`);
+  const next = { ...(was && typeof was === 'object' ? was : {}), ...patch };
+  for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+  const s = { background: next };
+  tidyBackground(s);
+  const markup = (b) => JSON.stringify([b?.image ?? null, b?.fit ?? null]);
+  return store.set(file, `/sections/${at}/background`, s.background, {
+    source: 'panel',
+    key,
+    structure: markup(was) !== markup(s.background),
+  });
 }
 
 /**

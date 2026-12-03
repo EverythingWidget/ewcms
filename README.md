@@ -530,6 +530,16 @@ every section is a grid of **widgets** (`src/render/layout/`):
   so it scales with the width like everything else (the side margins, `--pad`, stay). An old
   section's `sectionSpace` / `sectionSpacePhone` is a gone key: `ewcms check` warns, the render
   ignores it.
+- **A section's background image** (`"background": { "image": "places/x/01.jpg", "fit":
+  "contain", "shade": 30, "place": "left top" }`, the section pop-up's Style tab;
+  `src/render/layout/background.js`): an image under its widgets, edge to edge. `fit` is `cover`
+  (default: it fills the section, cropped), `contain` (all of it; the role colors' Background fills
+  the rest) or `repeat` (tiles, each `tile` % of the section's width, 5–100, default 25; only with
+  `repeat`). `shade` (0–100, default 50) is a veil of the section's role Background over it,
+  `color-mix` rather than opacity, so the widgets keep their full strength; `place` (one of the
+  nine places, default `center`) is the part kept in view (cover), where it sits (contain) or
+  where the tiles start (repeat). Defaults are left out on save, and so is a background without an
+  image; a section without one is as before.
 - **Space between sections** (`content/theme.json` `"layout": { "sectionSpace": 8,
   "sectionSpacePhone": 4 }`, Theme › Layout, 0–999 grid rows): padding above every section, that
   many of its cells, except the first visible one of a page (it already starts under the header);

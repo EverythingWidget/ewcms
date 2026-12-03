@@ -101,6 +101,52 @@
   color: var(--color-text);
 }
 
+// a section's background image (section.background, src/render/layout/background.js): a layer
+// under its widgets, edge to edge (the section box is the full width). Cover crops it to the
+// section, contain shows all of it (the role Background fills the bands), repeat tiles it
+// (--bg-tile: a tile's width, a share of the section's). The veil is the role Background mixed
+// with nothing (color-mix: a color, not opacity, so the widgets above stay at full strength).
+.sec--bg {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-background);
+}
+.sec__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sec__img,
+.sec__tiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sec__img {
+  object-fit: cover;
+  object-position: var(--bg-place, center);
+  // the blurred placeholder (helpers.js img) under the image, as large as it
+  background-size: cover;
+  background-position: var(--bg-place, center);
+}
+.sec--bg-contain .sec__img {
+  object-fit: contain;
+  background: none;
+}
+.sec__tiles {
+  background-repeat: repeat;
+  background-size: var(--bg-tile, 25%) auto;
+  background-position: var(--bg-place, center);
+}
+.sec__veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-background) var(--bg-shade, 50%), transparent);
+}
+
 // a page's first section: its grid below the navbar (see the top)
 :root {
   --nav-h: var(--header-h, 0px);

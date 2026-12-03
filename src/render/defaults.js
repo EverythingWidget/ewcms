@@ -8,6 +8,9 @@
  *            itemDefaults (src/widgets/index.js; the Hero's photos[].layer: "back")
  *   backdrop the page's (src/render/backdrop.js BACKDROP_DEFAULTS); and the other transition's
  *            options, and a backdrop without photos, are left out too
+ *   section background  fit "cover", shade 50, place "center", tile 25
+ *            (src/render/layout/background.js); a tile unless repeat, and a background without
+ *            an image, are left out too
  *
  * omitDefaults also tidies (not a validation error): no empty "config" or "meta", and a widget's
  * area without col 1, row 1 or a span to the last column (no "layout": full width at row 1).
@@ -18,6 +21,7 @@
 import { THEME, docKindOf } from './files.js';
 import { COLS } from './layout/grid.js';
 import { tidyBackdrop } from './backdrop.js';
+import { tidyBackground } from './layout/background.js';
 import { isObject } from './is.js';
 import { eachWidget } from './layout/ids.js';
 import { widgetType } from '../widgets/index.js';
@@ -54,6 +58,8 @@ const isEmpty = (v) => isObject(v) && !Object.keys(v).length;
 /** Strip the DEFAULTS values from a page's `data` in place, calling found(where, message) for each. */
 function strip(data, found) {
   tidyBackdrop(data, (message) => found('backdrop', message));
+  for (const [at, s] of (Array.isArray(data?.sections) ? data.sections : []).entries())
+    if (isObject(s)) tidyBackground(s, (message) => found(`section ${at + 1}`, message));
   for (const [obj, defs, where] of places(data))
     for (const [k, v] of Object.entries(defs))
       if (obj[k] === v) {
