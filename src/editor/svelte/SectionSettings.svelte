@@ -29,7 +29,7 @@
   // [value, label (its tooltip and aria-label), the share of the screen its icon fills]
   const HEIGHTS = [
     ['custom', 'Custom: a number of rows (space below the widgets)', 'rows'],
-    ['fit', 'Fit content: as tall as its widgets', 0],
+    ['auto', 'Auto: as tall as its widgets', 0],
     ['third', 'At least 1/3 of the screen', 1 / 3],
     ['half', 'At least 1/2 of the screen', 1 / 2],
     ['full', 'At least the full screen', 1],
@@ -98,7 +98,7 @@
 </script>
 
 <!-- a height's icon: the screen (a frame) and the share of it the section is at least (filled,
-     from the top); fit: a bar hugged by two lines (as tall as its content) -->
+     from the top); auto: a bar hugged by two lines (as tall as its content) -->
 <!-- a width's icon: the screen (a frame) and a band across its middle, narrower and centred
      (contained: inside the page margins) or from edge to edge (full width) -->
 {#snippet widthIcon(band)}

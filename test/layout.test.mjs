@@ -295,13 +295,13 @@ test('validation: the layout, then each widget against its type', () => {
     'section 1: "id" must be a section id like "s-k3x9"',
   ]);
   assert.deepEqual(problems([ok({ height: 'tall', width: 'wide' })]), [
-    'section 1: "height" must be one of custom, fit, third, half, full',
+    'section 1: "height" must be one of custom, auto, third, half, full',
     'section 1: "width" must be contained or full',
   ]);
   for (const height of ['third', 'half', 'full'])
     assert.deepEqual(problems([ok({ height })]), [], height);
   assert.deepEqual(problems([ok({ height: 'screen', enabled: 'yes' })]), [
-    'section 1: "height" must be one of custom, fit, third, half, full',
+    'section 1: "height" must be one of custom, auto, third, half, full',
     'section 1: "enabled" must be true or false',
   ]);
   const one = (widget) => problems([section([{ id: 'w-aaaa', ...widget }])]);

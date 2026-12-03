@@ -516,7 +516,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
   line on its bottom edge drags its rows (the phone's in the phone preview, never below its
   content), and a widget dragged or resized past its bottom makes its rows its content's
   (they only grow that way: moving the widget back up leaves empty rows). Or `height` is a **minimum** with the rows
-  centred: `fit` (default: its content, i.e. its rows),
+  centred: `auto` (default: its content, i.e. its rows),
   `third`, `half` or `full` (at least 1/3, 1/2 or all of the screen's height: `min-height`
   33.333svh / 50svh / 100svh; a custom one `.sec--h-custom`, its `--rows` at least
   `--minrows`, `--mminrows` on phones, kept so by `rows.js`). Its rows are always down to its lowest widget (uniform square
@@ -984,7 +984,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 
   A template is **one section**, exactly (`sections` holds one): its widgets at
   `/sections/0/widgets`, as a page section's, so every editor path a page uses works for it.
-  That section has only `id`, `height` (`"fit"`, the default: its content; or `"custom"` with
+  That section has only `id`, `height` (`"auto"`, the default: its content; or `"custom"` with
   `rows.min`: every item at least that many rows, on a phone half as many) and `widgets`; a
   page section's screen heights (`third`, `half`, `full`), `width`, `enabled` and phone height
   are refused (the List places and sizes the item). Top level: `name` (its name in the Template
@@ -1730,7 +1730,7 @@ Markup only says **what** an element is: `data-anim="hero.title"`. All the **how
 ```
 
 **No defaults, no comments.** A value equal to its default is left out
-(`src/render/defaults.js`): a section's `enabled: true`, `width: "contained"`, `height: "fit"`; a
+(`src/render/defaults.js`): a section's `enabled: true`, `width: "contained"`, `height: "auto"`; a
 widget's `size: "auto"` and `config.enabled: true`; a hero photo's `layer: "back"`. Validation
 reports a stored default, and the editor's save strips them. Keys starting with `_` (comments)
 are refused anywhere in content: this README documents the shape. The animation library is the

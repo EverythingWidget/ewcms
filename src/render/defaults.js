@@ -3,7 +3,7 @@
  * DEFAULTS lists them; omitDefaults(file, data) strips them (the editor's save does this before
  * writing), storedDefaults(file, data) lists the ones still there (validation reports them).
  *
- *   section  enabled: true, width: "contained", height: "fit"
+ *   section  enabled: true, width: "contained", height: "auto"
  *   widget    size: "auto", config.enabled: true; its list settings' items: the setting's
  *            itemDefaults (src/widgets/index.js; the Hero's photos[].layer: "back")
  *   backdrop the page's (src/render/backdrop.js BACKDROP_DEFAULTS); and the other transition's
@@ -27,7 +27,7 @@ import { eachWidget } from './layout/ids.js';
 import { widgetType } from '../widgets/index.js';
 
 export const DEFAULTS = {
-  section: { enabled: true, width: 'contained', height: 'fit' },
+  section: { enabled: true, width: 'contained', height: 'auto' },
   widget: { size: 'auto' },
   config: { enabled: true },
 };

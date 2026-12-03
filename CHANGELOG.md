@@ -8,6 +8,14 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: a section's content height is `"auto"`, not `"fit"` (#19).** `height` and
+  `phone.height` are `custom | auto | third | half | full`; `auto` is the default and is left
+  out on save, so it is rarely stored. A stored `"height": "fit"` is refused by `ewcms check`:
+  write `"auto"` or leave it out. The Height choice reads **Auto: as tall as its widgets**; the
+  phone class is `sec--mh-auto`. A text line's `"fit"` and a content box's `box: "fit" | "fill"`
+  are other settings and stay. Image placement words: the section background's `fit` is
+  `cover | contain | repeat`, the only stored image placement.
+
 - **Breaking: the scroll backdrop's `transition` is `effect` (#19).** A page's `backdrop` stores
   `"effect": "scroll" | "fade"` (default `scroll`, left out on save); rename a stored
   `"transition"` there, or `ewcms check` refuses it (`"transition" is not a backdrop setting`).

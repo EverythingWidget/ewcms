@@ -96,10 +96,10 @@ test('phone grid: 60 columns; a widget without a phone area stacks full width', 
 });
 
 test('sections: a minimum height (fit, 1/3, 1/2, full screen), content always centred', () => {
-  assert.deepEqual(HEIGHTS, ['custom', 'fit', 'third', 'half', 'full']);
+  assert.deepEqual(HEIGHTS, ['custom', 'auto', 'third', 'half', 'full']);
   const cls = (more) => sectionClass(sec([], more));
   assert.equal(cls({}), 'sec'); // fit (the default): its rows
-  assert.equal(cls({ height: 'fit' }), 'sec');
+  assert.equal(cls({ height: 'auto' }), 'sec');
   assert.equal(cls({ height: 'third' }), 'sec sec--h-third');
   assert.equal(cls({ height: 'half', width: 'full' }), 'sec sec--h-half sec--full');
   assert.equal(cls({ height: 'full' }), 'sec sec--h-full');
@@ -114,7 +114,7 @@ test('sections: a minimum height (fit, 1/3, 1/2, full screen), content always ce
     '--rows:60;--mrows:30;--minrows:41;--mminrows:21',
   );
   assert.equal(cls({ height: 'custom' }), 'sec'); // no rows: as fit
-  assert.equal(sectionVars(sec([], { height: 'fit', rows: { min: 9 } })), '--rows:1;--mrows:1');
+  assert.equal(sectionVars(sec([], { height: 'auto', rows: { min: 9 } })), '--rows:1;--mrows:1');
   const of = (more) =>
     checkContent(F, { version: 1, kind: 'page', id: 'pg-t018', sections: [sec([], more)] });
   assert.deepEqual(of({ height: 'custom', rows: { min: 30 } }), []);
@@ -190,7 +190,7 @@ test('validation: size, aspect, phone', () => {
   assert.match(one({ phone: { col: 1 } })[0], /"layout.phone.span" must be a whole number/);
   assert.deepEqual(of({ height: 'full' }), []);
   assert.deepEqual(of({ height: 'aspect', phone: { spacing: { top: 3 } } }), [
-    'section 1: "height" must be one of custom, fit, third, half, full',
+    'section 1: "height" must be one of custom, auto, third, half, full',
     `section 1: "phone" must be an object { height, rows: { min } } (the phone's height and rows)`,
   ]);
 });
@@ -232,7 +232,7 @@ test('ops: widget settings, a phone area of its own, reset; one undo each', () =
   store.undo();
   assert.equal(store.current[F].sections[0].height, 'third');
   assert.ok(!('rows' in store.current[F].sections[0]));
-  setSection(store, F, 0, { height: 'fit', name: undefined });
+  setSection(store, F, 0, { height: 'auto', name: undefined });
   assert.ok(!('name' in store.current[F].sections[0]));
   assert.ok(!('height' in store.current[F].sections[0])); // fit: the default, left out
   assert.deepEqual(checkContent(F, store.current[F]), []);
@@ -304,7 +304,7 @@ test('custom rows: widget moves only grow them; the bottom edge sets them; phone
   // no phone rows of its own: half, rounded up
   setSection(store, F, 0, { phone: undefined });
   assert.match(sectionVars(s()), /--mminrows:36$/);
-  setSection(store, F, 0, { height: 'fit', rows: undefined });
+  setSection(store, F, 0, { height: 'auto', rows: undefined });
   assert.equal(setSectionRows(store, F, 0, 40), false); // not custom
   assert.equal(setSectionRows(store, F, 0, 40, { phone: true }), false);
   // fit / other heights never grow
@@ -323,7 +323,7 @@ test('phone height: validation', () => {
     'section 1: "phone.rows" must be left out unless the phone height is custom',
   ]);
   assert.deepEqual(
-    of({ height: 'custom', rows: { min: 30 }, phone: { height: 'fit', rows: { min: 4 } } }),
+    of({ height: 'custom', rows: { min: 30 }, phone: { height: 'auto', rows: { min: 4 } } }),
     ['section 1: "phone.rows" must be left out unless the phone height is custom'],
   );
   assert.deepEqual(of({ phone: { height: 'custom' } }), [
@@ -333,7 +333,7 @@ test('phone height: validation', () => {
     'section 1: "phone.rows.min" must be a whole number of rows from 1 to 999',
   ]);
   assert.deepEqual(of({ phone: { height: 'tall' } }), [
-    'section 1: "phone.height" must be one of custom, fit, third, half, full',
+    'section 1: "phone.height" must be one of custom, auto, third, half, full',
   ]);
   assert.equal(of({ height: 'custom', rows: { min: 30 }, phone: { spacing: {} } }).length, 1);
 });
@@ -381,7 +381,7 @@ test('phone height: its own, the desktop untouched; reset; rows, line and growth
   assert.equal(s().rows.min, 40);
   assert.deepEqual(checkContent(F, store.current[F]), []);
   // the desktop fit: the phone keeps its own custom height and rows
-  setSection(store, F, 0, { height: 'fit', rows: undefined });
+  setSection(store, F, 0, { height: 'auto', rows: undefined });
   assert.deepEqual(s().phone, { height: 'custom', rows: { min: 64 } });
   assert.equal(sectionClass(s()), 'sec sec--mh-custom');
   assert.match(sectionVars(s()), /^--rows:10;--mrows:64;--mminrows:64$/);

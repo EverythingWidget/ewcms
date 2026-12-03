@@ -292,7 +292,7 @@
     padding-top: var(--nav-h);
   }
   // a phone height of its own (section.phone.height): instead of the desktop's
-  .sec--mh-fit,
+  .sec--mh-auto,
   .sec--mh-custom {
     min-height: 0;
   }

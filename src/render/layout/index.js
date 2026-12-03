@@ -24,7 +24,7 @@
  *   height   'custom': exactly `rows.min` rows of square cells, its widgets at their rows from
  *            the top (not centred), the rows below the last widget empty space, more only when
  *            its content needs more; on phones half as many, rounded up, as a widget's desktop
- *            area is halved there | or a minimum, its rows centred: 'fit' (its
+ *            area is halved there | or a minimum, its rows centred: 'auto' (its
  *            content: its rows) | 'third' | 'half' | 'full' (a third, half or all of the
  *            screen's height, svh). Its rows are always down to its lowest widget
  *            (uniform square cells); a taller section centres them vertically, and content
@@ -100,7 +100,7 @@ export {
   sharedColumns,
 } from './auto-follow.js';
 /** A section's minimum height: its content, or a third, a half or all of the screen's. */
-export const HEIGHTS = ['custom', 'fit', 'third', 'half', 'full'];
+export const HEIGHTS = ['custom', 'auto', 'third', 'half', 'full'];
 /** The most rows a custom height can ask for. */
 export const MAX_MIN_ROWS = 999;
 /** A custom section's minimum rows (desktop), or 0. */
@@ -116,7 +116,7 @@ export const phoneHeightOf = (s) =>
   HEIGHTS.includes(s?.phone?.height) ? s.phone.height : heightOf(s);
 /**
  * A section's phone rows when its phone height is custom: its own (phone.rows.min), or its
- * desktop rows halved, rounded up; 0 otherwise (also custom without rows: as fit).
+ * desktop rows halved, rounded up; 0 otherwise (also custom without rows: as auto).
  */
 export const phoneMinRowsOf = (s) => {
   if (phoneHeightOf(s) !== 'custom') return 0;
@@ -128,8 +128,8 @@ export const WIDTHS = ['contained', 'full'];
 /** Ids the page's own templates use: no section is named one of them. */
 const RESERVED_IDS = ['main', 'portal', 'page-curtains', 'theme-vars', 'phone-menu'];
 
-/** A section's height preset ('fit' when unset or unknown). */
-export const heightOf = (s) => (HEIGHTS.includes(s?.height) ? s.height : 'fit');
+/** A section's height preset ('auto' when unset or unknown). */
+export const heightOf = (s) => (HEIGHTS.includes(s?.height) ? s.height : 'auto');
 
 /** A section name's anchor: "Our People" -> "our-people" ('' when it has no letters or digits). */
 export const anchorOf = (name) => slugify(typeof name === 'string' ? name : '');
@@ -213,14 +213,14 @@ export function sectionVars(s) {
 
 /** The classes of a section's element: its minimum height (sec--h-third …) and width. */
 export function sectionClass(s) {
-  const h = heightOf(s) === 'custom' && !minRowsOf(s) ? 'fit' : heightOf(s);
+  const h = heightOf(s) === 'custom' && !minRowsOf(s) ? 'auto' : heightOf(s);
   // a phone height of its own: sec--mh-* (phones only)
   const own = HEIGHTS.includes(s?.phone?.height);
-  const m = phoneHeightOf(s) === 'custom' && !phoneMinRowsOf(s) ? 'fit' : phoneHeightOf(s);
+  const m = phoneHeightOf(s) === 'custom' && !phoneMinRowsOf(s) ? 'auto' : phoneHeightOf(s);
   // its role colors (src/render/colors.js): its roles, and its background edge to edge
   return withRoleColors(
     'sec' +
-      (h !== 'fit' ? ` sec--h-${h}` : '') +
+      (h !== 'auto' ? ` sec--h-${h}` : '') +
       (own ? ` sec--mh-${m}` : '') +
       (s?.width === 'full' ? ' sec--full' : '') +
       backgroundClass(s),

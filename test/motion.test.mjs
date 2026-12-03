@@ -156,7 +156,7 @@ test('widget elements: shape, attributes; defaults and comments are refused', as
     kind: 'page',
     id: 'pg-aaaa',
 
-    sections: [{ id: 's-aaaa', enabled: true, height: 'fit', widgets: [] }],
+    sections: [{ id: 's-aaaa', enabled: true, height: 'auto', widgets: [] }],
   };
   assert.equal(storedDefaults(F, page).length, 2);
   assert.deepEqual(omitDefaults(F, page).sections[0], { id: 's-aaaa', widgets: [] });

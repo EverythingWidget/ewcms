@@ -11,7 +11,7 @@
  * template designed at 120 columns scales linearly with its item (a List of 4: each item the
  * same design at 30 columns' width); an Auto widget grows with its content and the widgets
  * linked below it move down. Items in one line of the List take the tallest one's height.
- * Its section's height is "fit" (its content) or "custom" (at least `rows.min` rows; on a
+ * Its section's height is "auto" (its content) or "custom" (at least `rows.min` rows; on a
  * phone half as many, rounded up). On a phone: a widget's own phone area, else its desktop
  * area halved (the desktop layout scaled down; not the page's default stack). Hide (When a
  * value is missing) does what it does on a page: the widget is left out, its rows stay where

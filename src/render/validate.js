@@ -777,7 +777,7 @@ const ROLE = /^[a-z][a-z0-9-]*$/;
  * page (left out: true); preview: the template editor's sample item (from: the source it
  * comes from) and the columns of the List it is previewed in (1–6); style: the item style
  * (widgets/list/item-style.js). Exactly one section (widgets/list/item-grid.js): its widgets
- * on the page grid, as a page section's, their values {property} elements; its height "fit" (left
+ * on the page grid, as a page section's, their values {property} elements; its height "auto" (left
  * out) or "custom" with rows.min. No "source" on a widget but an inner List's (the List gives
  * each copy its item).
  */
@@ -874,7 +874,7 @@ function previewProblems(p) {
 }
 
 /**
- * A template's one section: an id, its height "fit" (left out) or "custom" with rows.min (an
+ * A template's one section: an id, its height "auto" (left out) or "custom" with rows.min (an
  * item at least that tall); none of a page section's screen heights, width, on/off or phone
  * height (the List places and sizes the item).
  */
@@ -885,10 +885,10 @@ function itemSectionProblems(s) {
   for (const k of Object.keys(s))
     if (!['id', 'height', 'rows', 'widgets'].includes(k))
       out.push(
-        `${at}.${k}: a template's section has only id, height ("fit" or "custom"), rows and widgets (the List places and sizes the item)`,
+        `${at}.${k}: a template's section has only id, height ("auto" or "custom"), rows and widgets (the List places and sizes the item)`,
       );
-  if (s.height !== undefined && s.height !== 'fit' && s.height !== 'custom')
-    out.push(`${at}.height must be "fit" or "custom" (an item has no screen height)`);
+  if (s.height !== undefined && s.height !== 'auto' && s.height !== 'custom')
+    out.push(`${at}.height must be "auto" or "custom" (an item has no screen height)`);
   const min = s.rows?.min;
   if (s.rows !== undefined && (!isObject(s.rows) || Object.keys(s.rows).some((k) => k !== 'min')))
     out.push(`${at}.rows must be an object { min } (a custom height's rows)`);
