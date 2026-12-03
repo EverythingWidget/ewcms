@@ -15,8 +15,11 @@ say what a site must do before it bumps its pin.
   scroll backdrop's `photos` → `images`); `preset:photo` → `preset:image`; a list style's
   `photoRatio`, `photoFit`, `photoPlacement` → `imageRatio`, `imageFit`, `imagePlacement`;
   `settings/site.json` `ogPhoto` → `ogImage`; the animation `photo-reveal` → `image-reveal` and
-  the target `place.card.photo` → `place.card.image`. Nothing reads the old names (a leftover
-  `"photo"` widget only warns when it renders). The CLI is `ewcms images` and `--no-images` (was `photos` / `--no-photos`); the engine
+  the target `place.card.photo` → `place.card.image`. Nothing reads the old names. `ewcms check`
+  refuses a leftover `"photo"` widget (`Photo ("photo") is gone: it is the image widget
+  ("image") now. Rename "type" to "image".`) and a Hero's leftover `"photos"` key (`"photos" is
+  gone: it is "images" now. Rename "photos" to "images".`). The CLI is `ewcms images` and
+  `--no-images` (was `photos` / `--no-photos`); the engine
   exports `buildImages` (was `buildPhotos`). The editor says Image / Images. Kept: R2 object
   keys stay `photos/<name>-<hash>-<width>.webp` (objects already in buckets, and content points
   at them), and a site's own words (alt texts, its schema labels, "photography" pages).

@@ -171,6 +171,7 @@ export const BUILTIN_WIDGETS = Object.freeze([
  * rejected (src/render/validate.js); nothing converts it.
  */
 export const RETIRED_WIDGETS = Object.freeze({
+  photo: 'Photo ("photo") is gone: it is the image widget ("image") now. Rename "type" to "image".',
   panels:
     'Image panels ("panels") is gone: use a List ("list") with "config": { "custom": true, "template": "preset:panel", "columns": "2", "items": [{ "title", "source", "unit" }] }',
   grid: 'Image grid ("grid") is gone: use a List ("list") with a template (Album card: "tpl-acrp" / "tpl-acrl", or a preset)',

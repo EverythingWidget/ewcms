@@ -116,6 +116,12 @@ export const hero = {
   // of 12px at 1440px wide, the viewport's 900px less the header), not the usual 40 × 6
   added: { span: 'all', rows: 68 },
   defaults: { style: 'scattered', title: 'Your name', eyebrow: '', body: '', images: [] },
+  // leftover widget.photos (renamed "images"): the renderer only reads "images", so this is
+  // a problem, not a warning (ewcms check refuses it; nothing converts it)
+  check: (widget) =>
+    widget.photos !== undefined
+      ? ['"photos" is gone: it is "images" now. Rename "photos" to "images".']
+      : [],
   render: (s, ctx, widget) => {
     const look = styleOf(s);
     return html` <div class="hero hero--${look}" data-hero>
