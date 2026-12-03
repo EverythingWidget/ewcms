@@ -30,6 +30,7 @@ export function createOverlayDrag(ctx) {
     widgetsIn,
     flowOf,
     linkOfEl,
+    boundedRows,
     minOf,
     noSelect,
     onplace,
@@ -92,6 +93,8 @@ export function createOverlayDrag(ctx) {
       rows: rows || Number(sec.style.getPropertyValue(phone ? '--mrows' : '--rows')) || 1,
       // a Custom section keeps its rows (never fewer: its widgets move inside them)
       min: minOf(sec, phone),
+      // the header's grid has the rows the header holds: its menu stays inside them
+      maxRows: boundedRows?.(sec) ? linesOf(sec, S.win).rows.starts.length : 0,
     };
     S.els.sel.classList.add('is-dragging');
     if (!h) S.els.sel.classList.add('is-moving');
@@ -177,6 +180,10 @@ export function createOverlayDrag(ctx) {
       n = aspectRows(width, ratio, step);
       if (h.includes('n')) r = Math.max(1, from.row + from.rows - n);
     }
+    if (S.drag.maxRows) {
+      r = Math.min(r, S.drag.maxRows);
+      n = Math.min(n, S.drag.maxRows - r + 1);
+    }
     S.drag.pos = { col, span, row: r, rows: n };
     show(S.drag.pos);
   }
@@ -194,6 +201,8 @@ export function createOverlayDrag(ctx) {
     s.setProperty(phone ? '--mrs' : '--rs', p.rows);
     s.setProperty('--fr', p.row);
     s.setProperty('--frs', p.rows);
+    // (the row after its last: a grid area that ends at a line, the header menu's)
+    s.setProperty('--re', p.row + p.rows);
   }
 
   /**

@@ -132,6 +132,21 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **A Navigation font role, `typography.fonts.nav` (#21).** Next to `display` and `body`; left
+  out it is **Same as Label** (the Label style's font, else Body). It becomes `--f-nav`, and the
+  desktop nav, the phone Menu button and the phone menu's large links use it (the `--nav-size`,
+  `-weight`, `-tracking` and `-case` tokens stay). Visible change for a site that never sets it:
+  the phone menu's large links were the Display font and now follow Label (set `fonts.nav` to
+  the Display font to keep them). The Typography panel shows it after Display and Body.
+
+- **Where the header's menu sits, `header.json` `menu` (#21).** `"menu": { "col": 21, "span": 60,
+  "row": 2, "rows": 4 }` is the nav's area on the header's own grid (120 columns, as many rows
+  as the header has; `src/render/header-menu.js`). Every key is optional and a default is left
+  out: col 1, span 120, row 1, and no `rows` (down to the header's bottom edge). The items sit
+  in the middle of it, across and down. Without `menu` the published header is the markup it
+  always was; with one the nav is inside `<div class="header__grid">`. Desktop only. `ewcms
+  check` refuses anything but whole numbers inside the grid.
+
 - **Each widget type declares its own checks (#19).** `validate.js`, `layout/bindings.js`,
   `layout/missing.js` and the editor's `template-origin.js` no longer name a widget type; they
   ask its definition: `inTemplate.check`, `inTemplate.source`, `inTemplate.keys` with
@@ -320,6 +335,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
+
+- **The header's menu is selected, moved and resized in the preview like a widget (#21).** With
+  the Header open, a click on the menu picks it: the widgets' handles, size tag (`60×4 · 2×21`,
+  no Auto toggle) and grid, a drag, the arrow keys and Undo, one step each. It is written to
+  `header.json` `menu` (defaults left out; the whole header again removes it), applied in the
+  preview at once, no reload. It never opens a pop-up. The overlay's scope for it is `hdrOpen`
+  (`overlay.js`), its module `src/editor/header-menu.js`.
 
 - **The section pop-up has Layout and Style tabs; a shared Slider field.** Style holds Role
   colors and Background image, then, once an image is set, Fit (Cover / Contain / Repeat; Repeat

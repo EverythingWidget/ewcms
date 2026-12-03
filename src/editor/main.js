@@ -77,7 +77,9 @@ import {
   schemaIdOf,
   sourceIdOf,
 } from '../render/files.js';
-import { applyHeaderRows, applyPagePalette, applyTheme } from './theme-vars.js';
+import { COLS } from '../render/layout/grid.js';
+import { MENU_ID, headerRowsOf, placeMenu } from './header-menu.js';
+import { applyHeaderMenu, applyHeaderRows, applyPagePalette, applyTheme } from './theme-vars.js';
 import {
   itemMoves,
   moveLinks,
@@ -159,7 +161,7 @@ const overlay = createOverlay({
   },
   onopen(id) {
     selectWidgets([id]);
-    openPopup();
+    if (id !== MENU_ID) openPopup(); // (the header's menu has no pop-up)
   },
   // several widgets (Ctrl/Cmd+click, a selection box): selectWidgets; never the pop-up (a box
   // touching its first widget selects it, nothing opens)
@@ -169,10 +171,13 @@ const overlay = createOverlay({
   },
   // the selected widgets dragged (or nudged) by whole cells: one undo step
   ongroupmove(ids, dc, dr, { phone = false, flow = {}, rows = 0 } = {}) {
+    if (ids[0] === MENU_ID) return nudgeMenu(dc, dr, flow[MENU_ID]);
     const found = widgetAt(ids[0]);
     if (found) moveWidgets(store, found.file, found.at, ids, dc, dr, { phone, flow, rows });
   },
   onplace(id, pos, { phone = false, flow = {}, rows = 0, size } = {}) {
+    // the header's menu: header.json "menu" (header-menu.js), the desktop's only
+    if (id === MENU_ID) return void (!phone && placeMenu(store, pos, headerRowsOf(bridge.doc)));
     const found = widgetAt(id);
     if (!found) return;
     if (phone) placePhone(store, found.file, found.at, found.j, pos, { flow, rows });
@@ -221,6 +226,14 @@ const overlay = createOverlay({
     return (typeof name === 'string' && name.trim()) || `Section ${at + 1}`;
   },
 });
+/** The header's menu moved by whole cells (the arrows), kept inside the grid and the header's rows. */
+function nudgeMenu(dc, dr, from) {
+  const bottom = headerRowsOf(bridge.doc);
+  if (!from || !bottom) return;
+  const col = Math.min(Math.max(1, from.col + dc), COLS - from.span + 1);
+  const row = Math.min(Math.max(1, from.row + dr), bottom - from.rows + 1);
+  placeMenu(store, { ...from, col, row }, bottom);
+}
 // the preview's clicks, double clicks and presses, to the editing and the overlay (in that order)
 const pointer = createPointer({
   bridge,
@@ -838,13 +851,14 @@ function pushDraft({ reload = false, templates = [], sources = [] } = {}) {
 }
 
 /**
- * The page's own palette and the header's rows, unsaved, on the preview (theme-vars.js): a page
+ * The page's own palette, the header's rows and its menu's place, unsaved, on the preview (theme-vars.js): a page
  * the preview loads renders the saved or drafted ones.
  */
 function applyLook() {
   const page = previewFile(bridge.doc);
   if (page) applyPagePalette(bridge.doc, store.current[page]);
   applyHeaderRows(bridge.doc, store.current[HEADER]);
+  applyHeaderMenu(bridge.doc, store.current[HEADER]);
 }
 
 /** Whether header.json changed beyond its rows (lib/needs-reload.js headerKey) since last looked at. */

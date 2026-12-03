@@ -10,7 +10,9 @@
   the logo and CTA button (header.json "logo" and "cta": show, label, a link), and the labels
   (strings.json "header": the menu and close buttons, the clock). (The footer is page-like:
   footer.json.) An item: its label, its link (a page of the site, or an external URL), and a
-  dropdown: links one level deep, or the items of a source. Every change is one undo step;
+  dropdown: links one level deep, or the items of a source. The menu's place is arranged in the
+  preview, as a widget is (header.json "menu": src/render/header-menu.js, ../header-menu.js, the
+  overlay). Every change is one undo step;
   the preview renders the menu again.
 -->
 <script>
@@ -226,7 +228,10 @@
   same number of rows as desktop.{/snippet}
 
 {#if tab === 'menu'}
-  <Hint>The nav at the top and the phone menu. An item can open a dropdown.</Hint>
+  <Hint
+    >The nav at the top and the phone menu. An item can open a dropdown. Click the menu in the preview
+    to move or resize it (it fills the header until you do).</Hint
+  >
   <div class="fields">
     <ListField
       items={listOf()}

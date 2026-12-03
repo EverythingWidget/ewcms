@@ -81,6 +81,7 @@ import { reveal } from './reveal.js';
 import { T } from './ui-tokens.js';
 import { hotWidget, peekSection, selectLink, setAnchor } from './svelte/ui.svelte.js';
 import { shownPlace, tagHtml } from './widget-tag.js';
+import { MENU_ID, headerOpen, layerOf, menuElOf, menuWidget } from './header-menu.js';
 
 const PHONE_W = PHONE_MAX;
 const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
@@ -102,6 +103,8 @@ const STYLE = `
 .sel { border: 2px solid ${T.accent}; }
 .sel.is-dragging { background: ${T.accent}; background: rgb(${T.accentRgb} / .08); }
 .label { display: none; position: absolute; right: 0; bottom: 100%; margin-bottom: 8px; padding: 4px 8px; border-radius: ${T.radiusSm}; background: ${T.accent}; color: ${T.black}; font: 500 12px/1 ${T.font}; white-space: nowrap; }
+/* the header's menu has no widget toolbar: its tag shows here, below the box (the header is the page's top) */
+.sel.is-bare .label { display: block; bottom: auto; top: 100%; margin: 8px 0 0; }
 .label .auto { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 16px; margin: -4px 4px -4px -4px; vertical-align: middle; border-radius: ${T.radiusXs}; color: color-mix(in srgb, ${T.black} 45%, ${T.accent}); pointer-events: auto; cursor: pointer; }
 .label .auto svg { position: static; width: 8px; height: 12px; fill: currentColor; }
 .label .auto:hover { background: rgb(0 0 0 / .14); color: ${T.black}; }
@@ -136,7 +139,7 @@ const STYLE = `
 .dot[data-dot='top'] { top: -${DOT}px; background: ${T.accent}; cursor: grab; }
 .dot[data-dot='top']:hover { box-shadow: 0 0 0 4px rgb(${T.accentRgb} / .35); }
 .dot[data-dot='bottom'] { top: calc(100% + ${DOT}px); cursor: default; pointer-events: none; }
-.sel.is-dragging .dot, .is-linking .box .dot { display: none; }
+.sel.is-dragging .dot, .is-linking .box .dot, .sel.is-bare .dot { display: none; }
 .target { position: absolute; width: 12px; height: 12px; translate: -50% -50%; box-sizing: border-box; border: 2px solid rgb(255 255 255 / .7); border-radius: 50%; background: ${T.black}; }
 .target.is-near { width: 16px; height: 16px; border-color: ${T.accent}; background: ${T.accent}; box-shadow: 0 0 0 4px rgb(${T.accentRgb} / .35); }
 .tframe { position: absolute; box-sizing: border-box; border: 1px solid rgb(255 255 255 / .25); border-radius: ${T.radiusXs}; }
@@ -188,7 +191,7 @@ export function createOverlay({
   onsectionpick = () => {},
   ongroupmove = () => {},
   onsize = () => {},
-  widgetOf,
+  widgetOf: pageWidgetOf,
   secNameOf = () => '',
   draw = () => false,
   boxed = () => false,
@@ -221,6 +224,8 @@ export function createOverlay({
     frames: 0, // frames drawn (the tests count them)
     due: false, // the overlay's own drawing runs this frame (kick(), or something moves)
   };
+  // the header's menu is no stored widget of a page: its stand-in (header-menu.js)
+  const widgetOf = (id) => (hdrOpen() ? (id === MENU_ID ? menuWidget() : null) : pageWidgetOf(id));
   const IDLE = 500;
   const now = () => performance.now();
   /** The next frame asked for (once). */
@@ -289,17 +294,34 @@ export function createOverlay({
    * widgets are arranged in the template's own editor only.
    */
   const tplOpen = () => ui.target?.kind === 'item-template';
+  /**
+   * The Header open: its menu is arranged like a widget, on the header's own grid layer
+   * ([data-header-grid]: the section, the nav [data-header-menu] its one widget, MENU_ID; the
+   * writes go to header.json "menu": main.js, header-menu.js). The page's sections are locked.
+   */
+  const hdrOpen = () => headerOpen(ui);
+  const hdrSec = () => (S.doc && hdrOpen() ? layerOf(S.doc) : null);
+  /** A section whose grid has the rows it shows and no more (the header's: its menu stays inside). */
+  const boundedRows = (sec) => !!sec && sec === hdrSec();
+  /** What a widget element is, by the scope: the header's menu, a template's, a page's. */
+  const WIDGET = () => (hdrOpen() ? '[data-header-menu]' : tplOpen() ? '[data-tw]' : '[data-widget]');
   /** The template's item in the preview (an inner List's items are inside it), else null. */
   const tplSec = () => (S.doc && tplOpen() ? S.doc.querySelector('.sec--item') : null);
   /** A widget element's id: its data-widget (a page's), its data-tw (a template's). */
-  const idOf = (el) => (el ? (tplOpen() ? el.dataset.tw : el.dataset.widget) : undefined);
+  const idOf = (el) =>
+    el ? (hdrOpen() ? MENU_ID : tplOpen() ? el.dataset.tw : el.dataset.widget) : undefined;
   const widgetEl = (id) => {
     if (!id || !S.doc) return null;
+    if (hdrOpen()) return id === MENU_ID ? menuElOf(S.doc) : null;
     if (!tplOpen()) return S.doc.querySelector(`[data-widget="${CSS.escape(id)}"]`);
     return tplSec()?.querySelector(`:scope > [data-tw="${CSS.escape(id)}"]`) || null;
   };
   /** The widget under `t` (an element): a page's, or the open template's own (not an inner List item's). */
   const widgetAt = (t) => {
+    if (hdrOpen()) {
+      const nav = t?.closest?.('[data-header-menu]');
+      return nav && nav === menuElOf(S.doc) ? nav : null;
+    }
     if (!tplOpen()) return t?.closest?.('[data-widget]') || null;
     const sec = tplSec();
     let n = t?.closest?.('[data-tw]');
@@ -314,31 +336,36 @@ export function createOverlay({
   };
 
   const secOf = (el) => {
+    if (hdrOpen()) return el && hdrSec()?.contains(el) ? hdrSec() : null;
     if (!tplOpen()) return el?.closest('[data-sec]');
     const sec = tplSec();
     return el && sec?.contains(el) ? sec : null;
   };
   /** A section's id (a template's item: its one section, 'item'). */
-  const secKey = (sec) => (tplOpen() ? 'item' : sec?.dataset.sec);
+  const secKey = (sec) => (hdrOpen() ? 'header' : tplOpen() ? 'item' : sec?.dataset.sec);
   /** Is a section editable now: the footer's while it is open, the page's while no site part is. */
   const live = (sec) =>
     tplOpen() ||
+    (hdrOpen() && sec === hdrSec()) ||
     (!S.doc.querySelector('[data-header][data-ed-open]') &&
       !!sec.closest('[data-footer]') === !!S.doc.querySelector('[data-footer][data-ed-open]'));
   const secById = (id) =>
-    tplOpen() ? null : S.doc.querySelector(`[data-sec="${CSS.escape(id)}"]:not([hidden])`);
+    tplOpen() || hdrOpen() ? null : S.doc.querySelector(`[data-sec="${CSS.escape(id)}"]:not([hidden])`);
   /** The section under the pointer in the preview: its row in the Sections tab shows it. */
-  const peekAt = (sec) => peekSection(tplOpen() ? null : sec?.dataset.sec, 'preview');
+  const peekAt = (sec) => peekSection(tplOpen() || hdrOpen() ? null : sec?.dataset.sec, 'preview');
   const unpeek = () => peekAt(null);
   /** The widget under the pointer in the preview: its row in the Sections tab lights. */
   const hotAt = (id) => hotWidget(id, 'preview');
   /** The widget elements of a section (not a nested section's). */
   const widgetsIn = (sec) =>
-    tplOpen()
-      ? [...sec.children].filter((n) => n.matches('[data-tw]'))
+    hdrOpen() || tplOpen()
+      ? [...sec.children].filter((n) => n.matches(WIDGET()))
       : [...sec.querySelectorAll('[data-widget]')].filter((n) => secOf(n) === sec);
   /** Where a section's widgets are now (geometry.js flowAreas, with the template's own). */
-  const flowOf = (sec, phone) => flowAreas(sec, phone, widgetOf, widgetsIn(sec), idOf);
+  const flowOf = (sec, phone) =>
+    hdrOpen()
+      ? Object.fromEntries(widgetsIn(sec).map((el) => [idOf(el), shownPlace(el, S.win)]))
+      : flowAreas(sec, phone, widgetOf, widgetsIn(sec), idOf);
   /** The link a widget element follows on the grid shown: { to, gap } or null. */
   const linkOfEl = (el) => linkAttr(el, isPhone());
 
@@ -441,6 +468,7 @@ export function createOverlay({
     widgetOf,
     flowOf,
     linkOfEl,
+    boundedRows,
     place,
     noSelect,
     kick,
@@ -576,12 +604,15 @@ export function createOverlay({
         sizeOf(widget) === 'auto' &&
         !(dragging && /[ns]/.test(S.drag.h) && S.drag.pos.rows !== S.drag.from.rows);
       S.els.sel.classList.toggle('is-auto', auto);
+      // the header's menu: no link circles, no Auto toggle in its tag (it has its rows)
+      S.els.sel.classList.toggle('is-bare', hdrOpen());
       // its text edited: no handles or edges over its words and links (F109)
       S.els.sel.classList.toggle('is-editing', !!sel.querySelector('[contenteditable]'));
       const label = tagHtml(
         dragging ? S.drag.pos : shownPlace(sel, S.win),
         dragging ? S.drag.from : null,
         auto,
+        !hdrOpen(),
       );
       if (label !== tagShown) S.els.label.innerHTML = tagShown = label;
     }
@@ -698,6 +729,8 @@ export function createOverlay({
     if (mod || !ui.widget || ui.multi.length > 1) return null;
     const el = widgetEl(ui.widget);
     if (!el?.isConnected || el.hidden) return null;
+    // (the header's menu spans the whole header: only its items are its body, the logo under it is not)
+    if (hdrOpen() && !el.contains(hitOf(e))) return null;
     const r = el.getBoundingClientRect();
     const inside =
       e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
@@ -756,7 +789,7 @@ export function createOverlay({
   }
   const swallow = (e) => {
     if (!arranging() || e.altKey || editing(e.target)) return;
-    if (hitOf(e).closest?.(tplOpen() ? '[data-tw]' : '[data-widget]')) {
+    if (hitOf(e).closest?.(WIDGET())) {
       e.preventDefault();
       e.stopPropagation();
     }

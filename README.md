@@ -1345,6 +1345,13 @@ sections' rows do. An unset `rowsPhone` is the same number of rows as `rows`. Th
 `tokens.scss`). Without them the theme's `tokens.scss` `--header-h` is the height, as before; once
 `rows` is set, a site can drop its `--header-h` from `tokens.scss`.
 
+Where the menu sits (`"menu": { "col": 21, "span": 60, "row": 2, "rows": 4 }`;
+`src/render/header-menu.js`): its area on the header's own grid, 120 columns of `--grid-row` and as
+many rows as the header has, the items centred in it across and down. In the editor the Header's
+menu is selected, moved and resized in the preview like a widget. Every key is optional and a
+default is left out (col 1, span 120, row 1, no `rows`: down to the header's bottom edge), so a
+site without `menu` renders as it always did. Desktop only: a phone has the Menu button.
+
 ### Footer
 
 `content/footer.json` is the footer: `{ "version": 1, "sections": [] }`, nothing else (no `"kind"`).

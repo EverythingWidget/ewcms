@@ -26,15 +26,20 @@ export function tagParts(p, from = null, auto = false) {
   };
 }
 
-/** The tag's HTML: the Auto toggle (.auto, on: .is-on), the parts, a changed one in its own span (.ch). */
-export function tagHtml(p, from = null, auto = false) {
+/**
+ * The tag's HTML: the Auto toggle (.auto, on: .is-on; `toggle` false: none, the header's menu has
+ * no Auto), the parts, a changed one in its own span (.ch).
+ */
+export function tagHtml(p, from = null, auto = false, toggle = true) {
   const t = tagParts(p, from, auto);
   const part = (v, ch) => (ch ? `<b class="ch">${v}</b>` : v);
   const title = auto
     ? 'Auto height: as tall as its content (click: fixed rows)'
     : 'Auto height: off (click: as tall as its content)';
-  const toggle = `<i class="auto${auto ? ' is-on' : ''}" data-auto title="${title}">${UP_DOWN}</i>`;
-  return `${toggle}${part(t.size, t.sizeCh)} · ${part(t.pos, t.posCh)}`;
+  const button = toggle
+    ? `<i class="auto${auto ? ' is-on' : ''}" data-auto title="${title}">${UP_DOWN}</i>`
+    : '';
+  return `${button}${part(t.size, t.sizeCh)} · ${part(t.pos, t.posCh)}`;
 }
 
 /**
@@ -44,13 +49,18 @@ export function tagHtml(p, from = null, auto = false) {
 export function shownPlace(el, win) {
   const cs = win.getComputedStyle(el);
   const n = (v) => parseInt(v, 10);
-  const spanOf = (start, end) => {
+  // a line counted from the end (-1: the grid's last line, the header menu's default bottom edge)
+  // is the grid's tracks + 2 + it
+  const tracks = (v) => (v && v !== 'none' ? v.split(' ').length : 0);
+  const spanOf = (start, end, count = 0) => {
     const m = /span\s+(\d+)/.exec(end);
-    return m ? n(m[1]) : n(end) - n(start);
+    if (m) return n(m[1]);
+    return (n(end) < 0 ? count + 2 + n(end) : n(end)) - n(start);
   };
+  const grid = el.parentElement ? win.getComputedStyle(el.parentElement) : null;
   const col = n(cs.gridColumnStart);
-  const span = spanOf(cs.gridColumnStart, cs.gridColumnEnd);
+  const span = spanOf(cs.gridColumnStart, cs.gridColumnEnd, tracks(grid?.gridTemplateColumns));
   const row = n(el.style.getPropertyValue('--fr')) || n(cs.gridRowStart);
-  const rows = n(el.style.getPropertyValue('--frs')) || spanOf(cs.gridRowStart, cs.gridRowEnd);
+  const rows = n(el.style.getPropertyValue('--frs')) || spanOf(cs.gridRowStart, cs.gridRowEnd, tracks(grid?.gridTemplateRows));
   return { col, span, row, rows };
 }
