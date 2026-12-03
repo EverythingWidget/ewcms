@@ -152,7 +152,7 @@ test('the layer is the contained grid over the header; the nav takes its area, i
   assert.match(layer, /grid-template-columns: repeat\(var\(--cols\), var\(--grid-row\)\)/);
   assert.match(layer, /grid-template-rows: repeat\(auto-fill, var\(--grid-row\)\)/);
   assert.match(layer, /place-content: center/);
-  assert.match(layer, /pointer-events: none/); // the logo and the clock stay clickable under it
+  assert.match(layer, /pointer-events: none/); // the logo and the right side stay clickable under it
   const nav = ruleOf('.header__grid > .nav');
   assert.match(nav, /grid-column: var\(--c, 1\) ?\/ ?span var\(--s, var\(--cols\)\)/);
   assert.match(nav, /grid-row: var\(--r, 1\) ?\/ ?var\(--re, -1\)/);

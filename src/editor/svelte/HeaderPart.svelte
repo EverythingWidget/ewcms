@@ -8,7 +8,7 @@
   size fields do: src/render/header-rows.js; site-wide, the preview takes them
   at once, no reload: ../theme-vars.js applyHeaderRows). Elements holds the title (site.json name, the header's logo text),
   the logo and CTA button (header.json "logo" and "cta": show, label, a link), and the labels
-  (strings.json "header": the menu and close buttons, the clock). (The footer is page-like:
+  (strings.json "header": the menu and close buttons). (The footer is page-like:
   footer.json.) An item: its label, its link (a page of the site, or an external URL), and a
   dropdown: links one level deep, or the items of a source. The menu's place is arranged in the
   preview, as a widget is (header.json "menu": src/render/header-menu.js, ../header-menu.js, the
@@ -345,7 +345,6 @@
     <div class="fields">
       {@render label('menu', 'Menu button (phones)', 'Menu')}
       {@render label('close', 'Close button (phones)', 'Close')}
-      {@render label('clock', 'Clock label', '')}
     </div>
   </Collapsible>
 {/if}

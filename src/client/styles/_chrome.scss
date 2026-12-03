@@ -82,34 +82,6 @@
   &__grid ~ &__right {
     grid-column: 3;
   }
-
-  &__clock {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--smart-faded);
-  }
-
-  &__clock-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 60%, transparent);
-    animation: pulse 2.4s infinite;
-  }
-}
-
-@keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
 }
 
 .nav {
@@ -348,12 +320,6 @@
   }
   .menu-toggle {
     display: inline-flex;
-  }
-}
-
-@media (width <= 600px) {
-  .header__clock {
-    display: none;
   }
 }
 

@@ -27,10 +27,8 @@ import { T } from './ui-tokens.js';
 import { reveal } from './reveal.js';
 import { createEdit } from './preview-edit.js';
 
-// the preview's styles. The header clock's endless pulse is paused (the editor's motion is
-// still too): it repainted the preview every frame, idle or not (F65, F66, F83)
+// the preview's styles
 const INJECTED_CSS = `
-html .header__clock-dot { animation-play-state: paused; }
 /* a short page and a long one keep the same width when the bar appears (editor only) */
 html { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent; scrollbar-gutter: stable; }
 html::-webkit-scrollbar { width: 8px; height: 8px; }

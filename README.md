@@ -221,7 +221,7 @@ content/            ← all text, albums, projects, animation config (JSON)
   pages/            ← one folder per page (its URL) with index.json in it (see "Pages and URLs")
   sources/          ← lists that grids pull from (people, places, projects): { version, items: [...] },
                       plus <id>.schema.json: the properties of its items (see "Sources & schemas")
-  strings.json      ← UI text of the templates: the menu's Menu / Close / clock label (header.*)
+  strings.json      ← UI text of the templates: the menu's Menu / Close labels (header.*)
 media/              ← source images (jpg), committed
 theme/              ← the site's look: tokens.scss, fonts.scss, overrides.scss, meta.json (ewcms dev copies ewcms's default-site/theme/ into a new site)
 ewcms.config.mjs     ← the site's folders
@@ -284,7 +284,7 @@ src/
     anim/engine.js  ← reads content/animations.json, wires every [data-anim]
     anim/types.js   ← animation types (reveal, split, parallax, scatter, …)
     modules/        ← real rows, card hover, misc
-    ui/             ← menu (click-only), clock
+    ui/             ← menu (click-only)
     styles/         ← SCSS: the core (tokens, base, backdrop, layout, text) and the chrome (glass, header, menus, curtain, footer); main.scss bundles them with the widgets' style.scss and the site's theme
   editor/           ← the visual editor app (any page + ?edit), dev server only, never built or shipped
     store.js        ← in-memory content copies, dirty state, undo/redo, rebase
@@ -364,8 +364,8 @@ site settings can live side by side):
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `content/header.json`                | the **menus**: the header (nav pill, dropdowns, phone menu; see "Menu")                                                                                                                                                                                                                                           |
 | `content/footer.json`                | the **footer**: `{ version, sections }`, sections and widgets exactly like a page's, under every page (see "Footer")                                                                                                                                                                                              |
-| `content/en/strings.json`            | UI text of the templates: the menu button and clock labels (`header.menu`, `header.close`, `header.clock`)                                                                                                                                                                                                        |
-| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogImage`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ headEnd, bodyEnd }`, each `{ html, needsConsent }`, see "Custom code"), optional **cookie banner** (`cookieBanner`, `cookieBannerText`, see "Cookie banner"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
+| `content/en/strings.json`            | UI text of the templates: the menu button labels (`header.menu`, `header.close`)                                                                                                                                                                                                        |
+| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogImage`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ headEnd, bodyEnd }`, each `{ html, needsConsent }`, see "Custom code"), optional **cookie banner** (`cookieBanner`, `cookieBannerText`, see "Cookie banner"), `forms` (where contact forms send, see "Contact form"), socials, email, `jobTitle` / `country` (structured data on home)                                            |
 | `content/theme.json`                 | the **theme's values** (Theme area): `color` (`brand`: `--brand`, `themeColor`: the theme-color meta; `#rrggbb`, `scheme`: the color-scheme meta; `dark`, `light`, …), `typography` (the text styles' sizes, see "Type scale"), `layout` (contained width, space between sections). Optional: left out, the theme's `tokens.scss` defaults |
 | `content/animations.json`            | **every animation** (see below)                                                                                                                                                                                                                                                                                   |
 | `content/en/pages/index.json`        | home: its `sections` of widgets (the hero first: the big name, its text and the **scattered hero images**, position `x/y/w` in %, `phone` over them (`{ x?, y?, w? }`, `null`: hidden on phones), `depth`, `layer` back/front), curtain text                                                                      |
@@ -1386,7 +1386,7 @@ A header item with `children` (one level deep) or `items` opens a dropdown on cl
 labels the link to the item's own page at its end. `items` names a source
 (`content/en/sources/<id>.json`) and lists its items: with their image and image count when the
 source has item pages (a `[param]/index.json` shows it), else by title and type, linking to their spot
-on the item's page (`/projects/#<slug>`) or, with `linkOut`, to their own site. The menu button and clock labels are in `strings.json` (`header`).
+on the item's page (`/projects/#<slug>`) or, with `linkOut`, to their own site. The menu button labels are in `strings.json` (`header`).
 `src/render/shell/header.js` renders it; `checkContent` validates its shape.
 
 ### Pages and URLs
@@ -2014,7 +2014,7 @@ animations and redirects never. Other pages render from the unsaved edits too: t
 
 **Pages › Header** (a site part: **Site parts** at the top of the pages list, or click the header
 in the preview) edits `header.json` and the header's labels (`strings.json` `header`: the menu and close
-buttons, the clock) in three tabs: **Menu**, **Elements** (title, logo, CTA button, labels) and
+buttons) in three tabs: **Menu**, **Elements** (title, logo, CTA button, labels) and
 **Style** (the header's height: **Height (rows)** and **Height (phone)**, empty: the theme's and
 desktop's, a reset arrow on a value of its own; the preview takes them at once, no reload). The menu with its items: label,
 link (a page from the page tree, or External URL with its URL), ↑ / ↓ / Remove, **Add link**,

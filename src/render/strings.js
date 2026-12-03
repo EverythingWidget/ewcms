@@ -15,7 +15,6 @@ export const CORE_STRINGS = Object.freeze({
   header: {
     menu: 'Menu',
     close: 'Close',
-    clock: '',
     home: '{name}, home',
     main: 'Main',
     phone: 'Phone',

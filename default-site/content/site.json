@@ -7,6 +7,5 @@
   "titleTemplate": "{page} | {site}",
   "description": "A new site built with ewcms.",
   "robots": "index",
-  "timezone": "Europe/Amsterdam",
   "social": []
 }

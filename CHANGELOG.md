@@ -8,6 +8,15 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: the header no longer shows a clock.** The local-time clock at the right of the
+  header (`header__clock`, `src/client/ui/clock.js`) is removed, and so are its Clock label
+  (strings.json `header.clock`) and the Time zone field (site.json `timezone`). A leftover
+  is a gone key: the content still loads, the renderer ignores it, and `ewcms check` warns:
+  `"timezone" is gone: the header no longer shows a clock. Remove "timezone" from site.json.`
+  and `"header.clock" is gone: the header no longer shows a clock. Remove "clock" from
+  strings.json "header".` Migration: remove `timezone` from `content/site.json` and `clock`
+  from `content/*/strings.json` `header`.
+
 - **Breaking: "image", not "photo" (#19).** Rename in a site's content: the widget type
   `"photo"` → `"image"` (its class `photowidget` → `imagewidget`); `content/photos.json` →
   `content/images.json`, its `"photos"` key → `"images"`; source property types and keys
@@ -131,6 +140,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   color role set to `"none"` in `content/theme.json`) to `"transparent"`.
 
 ### Engine
+
+- **The header clock is gone.** The header's right side is only the phone Menu button. The
+  client no longer ticks `[data-clock]`; `src/client/ui/clock.js` and the clock styles
+  (including the pulse) are removed.
 
 - **A Navigation font role, `typography.fonts.nav` (#21).** Next to `display` and `body`; left
   out it is **Same as Label** (the Label style's font, else Body). It becomes `--f-nav`, and the
@@ -335,6 +348,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
+
+- **The header has no Clock label, and Site settings has no Time zone field.** The Labels
+  card keeps the phone Menu and Close texts. The preview no longer pauses a clock pulse
+  (there is none).
 
 - **The header's menu is selected, moved and resized in the preview like a widget (#21).** With
   the Header open, a click on the menu picks it: the widgets' handles, size tag (`60×4 · 2×21`,

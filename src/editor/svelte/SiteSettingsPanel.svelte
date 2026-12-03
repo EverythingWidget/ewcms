@@ -49,7 +49,7 @@
 
   <Collapsible key="site-settings:site" title="Name & Details">
     <Hint>
-      Used on every page: the clock and search engines' details about you. The preview shows them
+      Used on every page: search engines' details about you. The preview shows them
       after Save.
     </Hint>
     {#each SITE_SETTINGS as [key, label, type] (key)}

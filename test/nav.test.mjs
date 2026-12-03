@@ -179,3 +179,38 @@ test('render: a logo replaces the site name; a CTA is at the end of the nav and 
   const noLink = ctxWith({ ...base.header, cta: { show: true, label: 'Hi' } });
   assert.match(header(noLink), /<a class="btn glass nav__cta" href="#"><span>Hi<\/span><\/a>/);
 });
+
+test('the header renders no clock, even with leftover timezone and header.clock', () => {
+  const ctx = {
+    ...ctxWith(base.header),
+    site: { ...base.site, timezone: 'Europe/Amsterdam' },
+    strings: { ...base.strings, header: { ...base.strings.header, clock: 'NL' } },
+  };
+  const h = header(ctx);
+  assert.doesNotMatch(h, /header__clock|data-clock|--:--/);
+  assert.doesNotMatch(h, />NL</);
+  assert.match(h, /class="header__right"/);
+  assert.match(h, /data-menu-toggle/);
+});
+
+test('ewcms check: leftover timezone and header.clock are warnings, not problems', () => {
+  assert.deepEqual(
+    checkContent('site.json', {
+      version: 1,
+      name: 'S',
+      url: 'https://x.com',
+      timezone: 'Europe/Amsterdam',
+    }),
+    [],
+  );
+  assert.match(
+    contentWarnings().join(),
+    /"timezone" is gone: the header no longer shows a clock/,
+  );
+  assert.deepEqual(checkContent('strings.json', { version: 1, header: { clock: 'NL' } }), []);
+  assert.match(
+    contentWarnings().join(),
+    /"header.clock" is gone: the header no longer shows a clock/,
+  );
+});
+

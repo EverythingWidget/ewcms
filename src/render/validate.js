@@ -136,6 +136,10 @@ function checkSite(d) {
   // leftovers: the look is content/theme.json's (ignored here, only a warning)
   for (const [key, warning] of Object.entries(MOVED_TO_THEME))
     if (d[key] !== undefined) warnings.push(warning);
+  if (d.timezone !== undefined)
+    gone(
+      '"timezone" is gone: the header no longer shows a clock. Remove "timezone" from site.json.',
+    );
   return [
     ...required(d, ['name', 'url'], 'string'),
     ...optional(d, {
@@ -145,7 +149,6 @@ function checkSite(d) {
       ogImage: 'string',
       lang: 'string',
       entityType: 'string',
-      timezone: 'string',
       social: 'array',
       forms: 'object',
       customCode: 'object',
@@ -760,6 +763,10 @@ export function checkContent(file, data) {
   if (file === STRINGS) {
     if (d.footer !== undefined)
       gone('"footer" is gone: the footer is footer.json, sections like a page');
+    if (isObject(d.header) && d.header.clock !== undefined)
+      gone(
+        '"header.clock" is gone: the header no longer shows a clock. Remove "clock" from strings.json "header".',
+      );
     // the groups of UI text (src/render/strings.js CORE_STRINGS): objects of strings
     return optional(d, Object.fromEntries(Object.keys(CORE_STRINGS).map((g) => [g, 'object'])));
   }

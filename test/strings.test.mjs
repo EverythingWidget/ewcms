@@ -17,9 +17,9 @@ test('t: the site string, else the core default; placeholders filled', () => {
   assert.equal(t(ctx, 'carousel.show', { n: 3 }), 'Show slide 3');
   assert.equal(t({}, 'carousel.of', { n: 1, total: 9 }), '1 of 9');
   assert.equal(t({}, 'nope.key'), 'nope.key');
-  assert.deepEqual(stringsOf({ header: { clock: 'NL' } }).header, {
+  assert.deepEqual(stringsOf({ header: { menu: 'Menú' } }).header, {
     ...CORE_STRINGS.header,
-    clock: 'NL',
+    menu: 'Menú',
   });
 });
 
@@ -31,7 +31,6 @@ test('a site with its own strings renders them; without, the English defaults', 
   assert.match(en, />Scroll</);
   assert.match(en, />Menu</);
   assert.match(en, /data-open-label="Close"/);
-  assert.match(en, />NL</);
   const nl = {
     ...base,
     strings: { ...base.strings, page: { skip: 'Naar de inhoud' }, hero: { scroll: 'Scrol' } },

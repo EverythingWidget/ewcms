@@ -1,6 +1,6 @@
 /**
- * The header (logo, nav pill with click-to-open dropdowns, optional CTA, local time, menu
- * toggle) and the phone menu, from content/header.json:
+ * The header (logo, nav pill with click-to-open dropdowns, optional CTA, menu toggle) and
+ * the phone menu, from content/header.json:
  *   "header": a list of items
  *
  *   { "label": "About", "page": "/about/" }                  a page, by its URL
@@ -17,7 +17,7 @@
  *   "logo": an image path; when set it replaces the site name as the header's logo
  *   "cta": { "show", "label", "page" | "item" | "href" } — a button at the end of the nav pill
  *     and the phone menu, when show is on and it has a label
- * The menu, close and clock labels are in strings.json "header". The title text (no logo) is
+ * The menu and close labels are in strings.json "header". The title text (no logo) is
  * site.json "name".
  */
 import { hrefOf } from '../hrefs.js';
@@ -195,9 +195,8 @@ function ctaMark(ctx, cls) {
   return html`<a class="${cls}" ${hrefAttrs(cta.href)}${own}>${label(['cta', 'label'], cta.label)}</a>`;
 }
 
-/** Persistent header: logo, glass nav pill with click-to-open dropdowns, optional CTA, local time, phone menu toggle. */
+/** Persistent header: logo, glass nav pill with click-to-open dropdowns, optional CTA, phone menu toggle. */
 export function header(ctx) {
-  const { site } = ctx;
   const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
   // header.json "menu" (header-menu.js): the nav is an item of the header's own grid layer; the
   // editor always has the layer (the menu is arranged on it), the published page only with a
@@ -216,7 +215,6 @@ export function header(ctx) {
     ${menu || editable ? `<div class="header__grid" data-header-grid>\n    ${nav}\n    </div>` : nav}
 
     <div class="header__right">
-      <span class="header__clock"><span class="header__clock-dot"></span><span${ed(STRINGS, ['header', 'clock'])}>${esc(t(ctx, 'header.clock'))}</span> <time data-clock="${esc(site.timezone)}">--:--</time></span>
       <button class="menu-toggle glass" type="button" aria-expanded="false" aria-controls="phone-menu" data-menu-toggle>
         <span class="menu-toggle__label" data-open-label="${esc(t(ctx, 'header.close'))}"><span${ed(STRINGS, ['header', 'menu'])}>${esc(t(ctx, 'header.menu'))}</span></span>
         <span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span>
