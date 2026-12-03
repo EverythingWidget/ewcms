@@ -1,5 +1,5 @@
 /**
- * Theme › Color's data (ThemePanel.svelte's Color part, ColorPart.svelte): what each palette
+ * Theme › Color's data (ThemePanel.svelte's Color element, ColorElement.svelte): what each palette
  * slot, role and sub-role shows, and the theme.json edit a pick makes. No Svelte, no DOM: the
  * panel calls these with theme.json (live.get(THEME, '')) and stores what they return with
  * live.store.set (one undo step per pick; a typed hex coalesces by its key).

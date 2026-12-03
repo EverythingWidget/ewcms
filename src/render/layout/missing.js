@@ -1,7 +1,7 @@
 /**
- * The hide rule (./parts.js) for one widget, in one place: the page grid's widgets
+ * The hide rule (./elements.js) for one widget, in one place: the page grid's widgets
  * (./index.js renderWidget) and a List's item widgets (../widgets/list/index.js) both use it.
- * When every property part of a widget is empty it is left out of the published page (`skip`)
+ * When every property element of a widget is empty it is left out of the published page (`skip`)
  * when Hide; Show empty keeps it. The editor keeps it either way, dimmed, with a hint naming
  * the empty properties and a tag (Hidden / Empty on the page): strings.js `widget.*`.
  *
@@ -16,8 +16,8 @@
  */
 import { esc, editable } from '../helpers.js';
 import { t } from '../strings.js';
-import { propertyPartsOf } from './bindings.js';
-import { isPropertyPart, partEmpty, propertyValue, scopeFor } from './parts.js';
+import { propertyElementsOf } from './bindings.js';
+import { isPropertyElement, elementEmpty, propertyValue, scopeFor } from './elements.js';
 import { isObject } from '../is.js';
 
 /** True when a missing value is left out (Hide); false for Show empty. Default Hide. */
@@ -28,16 +28,16 @@ export const hideMissing = (config) => config?.missing !== 'show';
  * on the page, empty. `edit` defaults to the editor's preview (helpers.js editable).
  */
 /** Empty for hiding: missing, null, '' or false. */
-const emptyPart = (part, scope) =>
-  partEmpty(part, scope) || propertyValue(part.property, scopeFor(part, scope)) === false;
+const emptyElement = (element, scope) =>
+  elementEmpty(element, scope) || propertyValue(element.property, scopeFor(element, scope)) === false;
 
-/** A button's value at `v` (its label or link) comes out empty: '' or parts that are all empty. */
+/** A button's value at `v` (its label or link) comes out empty: '' or elements that are all empty. */
 const comesOutEmpty = (v, scope) =>
   typeof v === 'string'
     ? !v.trim()
     : Array.isArray(v) &&
       v.length > 0 &&
-      v.every((p) => (isPropertyPart(p) ? emptyPart(p, scope) : !String(p?.t ?? '').trim()));
+      v.every((p) => (isPropertyElement(p) ? emptyElement(p, scope) : !String(p?.t ?? '').trim()));
 
 /** The widget's config.needs: its property names (still honoured if present in content). */
 export const needsOf = (widget) =>
@@ -45,22 +45,22 @@ export const needsOf = (widget) =>
     ? widget.config.needs.filter((k) => typeof k === 'string' && k)
     : [];
 
-/** Is the widget gone for this scope: { parts, all, missing, needs }. */
+/** Is the widget gone for this scope: { elements, all, missing, needs }. */
 export function goneOf(widget, def, scope) {
-  const uses = propertyPartsOf(widget, def);
+  const uses = propertyElementsOf(widget, def);
   const missing = [
-    ...new Set(uses.filter((u) => emptyPart(u.part, scope)).map((u) => u.part.property)),
+    ...new Set(uses.filter((u) => emptyElement(u.element, scope)).map((u) => u.element.property)),
   ];
-  let all = uses.length > 0 && uses.every((u) => emptyPart(u.part, scope));
+  let all = uses.length > 0 && uses.every((u) => emptyElement(u.element, scope));
   // a button: an empty link or label is enough
   if (widget?.type === 'button') {
     const link = isObject(widget.config) ? widget.config.link : undefined;
     if (Array.isArray(link) && comesOutEmpty(link, scope)) all = true;
     if (Array.isArray(widget.label) && comesOutEmpty(widget.label, scope)) all = true;
   }
-  const needs = needsOf(widget).filter((k) => emptyPart({ property: k }, scope));
+  const needs = needsOf(widget).filter((k) => emptyElement({ property: k }, scope));
   return {
-    parts: uses.length,
+    elements: uses.length,
     all: all || needs.length > 0,
     missing: [...missing, ...needs],
     needs,

@@ -1,5 +1,5 @@
 <!--
-  Theme › Color (ThemePanel.svelte's Color part): content/theme.json's palette, its 5 role colors
+  Theme › Color (ThemePanel.svelte's Color element): content/theme.json's palette, its 5 role colors
   and the site role colors (src/render/colors.js; the data and edits: ../lib/role-colors.js).
     Palette        a card of 5 slots (Background end, Near background, Middle, Near text, Text
                    end), each a ColorSlot; reset: back to the engine's (or color.brand's Near text)
@@ -400,7 +400,7 @@
   </span>
 {/snippet}
 
-<div class="part">
+<div class="element">
   <Hint flush>
     The site's 5 colors and the 5 role colors that give them jobs. A section, the header and the
     footer use one; the rest of the page uses the site's. A reset arrow marks a color of its own
@@ -536,7 +536,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .part {
+  .element {
     @include stack(var(--space-3));
   }
 

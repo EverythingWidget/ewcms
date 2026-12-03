@@ -18,7 +18,7 @@ import {
   splitLine,
   tidyBody,
 } from '../src/render/text.js';
-import { partText } from '../src/render/layout/parts.js';
+import { elementText } from '../src/render/layout/elements.js';
 
 const at = (line, a) => ({ line, at: a });
 const body = [
@@ -65,7 +65,7 @@ test('text: plain text, a page title, a body from text', () => {
 });
 
 test('text: rendered safe; chips show values, or their names while editing', () => {
-  const value = (r) => partText(r, { item: { name: 'Ann<' } });
+  const value = (r) => elementText(r, { item: { name: 'Ann<' } });
   const out = renderBody(body, { value });
   assert.match(
     out,
@@ -107,7 +107,7 @@ test('text: rendered safe; chips show values, or their names while editing', () 
   const sources = { projects: Array(7).fill({}) };
   assert.match(
     renderBody([{ style: 'title', text: [{ t: 'Projects ' }, { property: 'projects' }] }], {
-      value: (r) => partText(r, { sources }),
+      value: (r) => elementText(r, { sources }),
     }),
     /Projects <span class="ts__chip" data-property="projects">7<\/span>/,
   );

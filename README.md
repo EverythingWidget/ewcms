@@ -360,7 +360,7 @@ site settings can live side by side):
 | file                                 | what                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `content/header.json`                | the **menus**: the header (nav pill, dropdowns, phone menu; see "Menu")                                                                                                                                                                                                                                           |
-| `content/footer.json`                | the **footer**: `{ version, kind: "part", sections }`, sections and widgets exactly like a page's, under every page (see "Footer")                                                                                                                                                                                |
+| `content/footer.json`                | the **footer**: `{ version, sections }`, sections and widgets exactly like a page's, under every page (see "Footer")                                                                                                                                                                                              |
 | `content/en/strings.json`            | UI text of the templates: the menu button and clock labels (`header.menu`, `header.close`, `header.clock`)                                                                                                                                                                                                        |
 | `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogPhoto`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ headEnd, bodyEnd }`, each `{ html, needsConsent }`, see "Custom code"), optional **cookie banner** (`cookieBanner`, `cookieBannerText`, see "Cookie banner"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
 | `content/theme.json`                 | the **theme's values** (Theme area): `color` (`brand`: `--brand`, `themeColor`: the theme-color meta; `#rrggbb`, `scheme`: the color-scheme meta; `dark`, `light`, …), `typography` (the text styles' sizes, see "Type scale"), `layout` (contained width, space between sections). Optional: left out, the theme's `tokens.scss` defaults |
@@ -840,7 +840,7 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`), one 
 ### Bindings
 
 Any text, long text, photo or link setting of a widget (and a link in its config, `link`) can show
-values of a **source item** instead of its own, as **parts** (`src/render/layout/parts.js`,
+values of a **source item** instead of its own, as **elements** (`src/render/layout/elements.js`,
 `src/render/layout/bindings.js`):
 
 ```json
@@ -853,7 +853,7 @@ values of a **source item** instead of its own, as **parts** (`src/render/layout
 ```
 
 - **Custom:** a plain string, as before.
-- **Parts:** a list of `{ "t": "<text>" }` and `{ "property": "<name>", "format"?: "… {value} …" }`
+- **Elements:** a list of `{ "t": "<text>" }` and `{ "property": "<name>", "format"?: "… {value} …" }`
   with at least one property. A Text widget's lines hold the same `{ property }` runs.
 - **One property alone** (`[{ "property": "<name>" }]`) is the item's whole value. Its type must fit
   the setting's (a text setting takes `text`, `choice`, `number`, `date`, `link`; a multi-line text
@@ -865,12 +865,12 @@ values of a **source item** instead of its own, as **parts** (`src/render/layout
   A name that is neither is an error, with or without a source. On a List widget (and the
   widgets inside its items) `{items}` is the List's own items (`{items}`: "4"); an item property
   called `items` wins over it, then a source called `items` comes after.
-- **`{value}`** is only the placeholder of a `format` (`"format": "({value})"`); a part or a
+- **`{value}`** is only the placeholder of a `format` (`"format": "({value})"`); an element or a
   typed `{value}` is a property called `value`.
 - **Typed:** `{name}` is a property, `{{` a literal `{` and `}}` a literal `}` (the editor's
-  text and its inputs; the `+ Property` menu and the picker save the same parts).
+  text and its inputs; the `+ Property` menu and the picker save the same elements).
 - **Empty:** a property the item doesn't have or has empty (`null`, `""`; `0` and `[]` are
-  values) leaves its part empty; the rest shows. When every property part of a widget is empty,
+  values) leaves its element empty; the rest shows. When every property element of a widget is empty,
   **Hide** (default, `config.missing`) leaves it out of the site; **Show empty** keeps it.
   The editor shows it dimmed with a tag (Hidden / Empty on the page) and "No value for {name}"
   (no layout change).
@@ -944,7 +944,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 - **Item templates** (`content/templates/t-<id>.json`, step 7): site-wide (every language
   folder uses them, so they sit next to `content/en/`), each the registry's widgets placed on
   the template's own 120-column grid (as a page's section: see **The template grid** below),
-  their values `{property}` parts:
+  their values `{property}` elements:
 
   ```json
   {
@@ -1343,9 +1343,10 @@ sections' rows do. An unset `rowsPhone` is the same number of rows as `rows`. Th
 
 ### Footer
 
-`content/footer.json` is the footer: `{ "version": 1, "kind": "part", "sections": [] }`.
-Pages and the footer are one document type (`src/render/files.js` `docKindOf`, `docOf`): `"kind"` is
-`"page"` in a page file and `"part"` (a site part: only `sections`) here, and must match the file.
+`content/footer.json` is the footer: `{ "version": 1, "sections": [] }`, nothing else (no `"kind"`).
+Pages and the footer hold sections the same way (`src/render/files.js` `docKindOf`, `docOf`): a
+page file has `"kind": "page"`; the footer is part of the site shell (with the Header), not a kind
+of page, so it has only `sections`.
 Its sections are widgets exactly like a page's (the same grid, widgets, phone layout and motion; validated and tidied
 like a page's), rendered under every page by `src/render/shell/footer.js`. It starts empty
 (nothing shows). It sits outside the page's view, right after `<main>`, so page transitions swap
@@ -2250,7 +2251,7 @@ widget source (it was a warning without one); a property in the source's schema 
 source of the same name, even when the item leaves it empty; a widget whose bound properties
 are all empty (missing, `null` or `""`; `0` and `[]` are values) isn't rendered; typed text
 reads `}}` as a literal `}` (as `{{` is a `{`); `isBinding` / `bindingsOf` / `formatted`
-(bindings.js) and `countText` / `fieldText` (text.js) are gone (`parts.js`: `isParts`,
+(bindings.js) and `countText` / `fieldText` (text.js) are gone (`parts.js`, now `elements.js`: `isParts`,
 `isWhole`, `partText`, `parseTyped`); `src/render/field-types.js` is `property-types.js`
 (`PROPERTY_TYPES`, `SOURCE_PROPERTY_TYPES`, `SETTING_TYPES`). In the editor: **+ Property**,
 **Text with properties**.

@@ -4,13 +4,13 @@
  */
 import { html, editable } from '../../render/helpers.js';
 import { PLACEHOLDER, checkBody, lineText, renderBody } from '../../render/text.js';
-import { knownName, partLabel, partText } from '../../render/layout/parts.js';
+import { knownName, elementLabel, elementText } from '../../render/layout/elements.js';
 import { keysOf } from '../../render/layout/bindings.js';
 import { hrefOf } from '../../render/hrefs.js';
 
 /**
  * Text: lines in the site's text styles (a label, a title, paragraphs, ...), with bold,
- * italic, links and an item's properties in them (property parts: ../../layout/parts.js; a source's
+ * italic, links and an item's properties in them (property elements: ../../layout/elements.js; a source's
  * name shows how many items it has) (../text.js has the body's shape).
  * Edited in the preview only (src/editor/rich.js). A title line animates as page.title, the lines after it (when the
  * widget has no motion of its own) as page.intro.
@@ -58,14 +58,14 @@ export const text = {
       sources: ctx.sources,
       keys: keysOf(ctx, widget.source),
       items: widget.scopeItems, // {items}: a list widget's own items (a List's item: its List's)
-      parent: widget.parent, // an inner List's item: the outer item ({ of: "parent" } parts)
+      parent: widget.parent, // an inner List's item: the outer item ({ of: "parent" } elements)
     };
     const known = editable ? (name) => knownName(name, scope) : null;
     const names = editable
       ? ` data-names="${[...new Set([...(scope.keys || []), ...Object.keys(widget.item || {}), ...(widget.scopeItems ? ['items'] : []), ...Object.keys(ctx.sources || {})])].join(' ')}"`
       : '';
     // an empty property: nothing on the site, its {name} (dimmed) in the editor
-    const value = (r) => partText(r, scope) || (editable ? partLabel(r) : '');
+    const value = (r) => elementText(r, scope) || (editable ? elementLabel(r) : '');
     const firstTitle = body.findIndex((l) => l?.style === 'title');
     const own = typeof s.motion?.animation === 'string';
     const attrs = (i, style) =>

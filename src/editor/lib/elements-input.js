@@ -1,9 +1,9 @@
 /**
- * The DOM side of PartsInput.svelte (a text field with property chips: src/render/layout/parts.js):
+ * The DOM side of ElementsInput.svelte (a text field with property chips: src/render/layout/elements.js):
  * render a value as text and chips, read it back, turn a typed {name} into a chip.
  */
 import { esc } from '../../render/helpers.js';
-import { isPropertyPart, isParts, partLabel } from '../../render/layout/parts.js';
+import { isPropertyElement, isElements, elementLabel } from '../../render/layout/elements.js';
 
 const unknown = (names, name) => !!names && !names.has(name);
 
@@ -12,34 +12,34 @@ export const chipHtml = (p, names) => {
   // an outer item's property ({ of: "parent" }, a nested List's): {parent: title}, never a warning
   const parent = p.of === 'parent';
   const bad = !parent && unknown(names, p.property);
-  return `<span class="pin__chip${bad ? ' is-unknown' : ''}" data-property="${esc(p.property)}"${p.format ? ` data-format="${esc(p.format)}"` : ''}${parent ? ' data-of="parent"' : ''} contenteditable="false"${bad ? ` title="No property or source “${esc(p.property)}”"` : ''}>${esc(partLabel(p))}</span>`;
+  return `<span class="pin__chip${bad ? ' is-unknown' : ''}" data-property="${esc(p.property)}"${p.format ? ` data-format="${esc(p.format)}"` : ''}${parent ? ' data-of="parent"' : ''} contenteditable="false"${bad ? ` title="No property or source “${esc(p.property)}”"` : ''}>${esc(elementLabel(p))}</span>`;
 };
 
 /** A chip's name as the + Property menu and typing give it: "title", or "parent:title". */
-export const partOfName = (name) =>
+export const elementOfName = (name) =>
   /^parent:\s*/.test(name)
     ? { property: name.replace(/^parent:\s*/, ''), of: 'parent' }
     : { property: name };
 
-// parts, a text line's runs with no property ([{ t: "Placeholder" }]) or a string
-const partsOf = (v) =>
-  isParts(v)
+// elements, a text line's runs with no property ([{ t: "Placeholder" }]) or a string
+const elementsOf = (v) =>
+  isElements(v)
     ? v
     : Array.isArray(v)
-      ? v.filter((p) => isPropertyPart(p) || typeof p?.t === 'string')
+      ? v.filter((p) => isPropertyElement(p) || typeof p?.t === 'string')
       : typeof v === 'string' && v
         ? [{ t: v }]
         : [];
 
-/** A value (a string or parts) rendered into `el`. */
-export function renderParts(el, v, names) {
-  el.innerHTML = partsOf(v)
-    .map((p) => (isPropertyPart(p) ? chipHtml(p, names) : esc(p.t).replace(/\n/g, '<br>')))
+/** A value (a string or elements) rendered into `el`. */
+export function renderElements(el, v, names) {
+  el.innerHTML = elementsOf(v)
+    .map((p) => (isPropertyElement(p) ? chipHtml(p, names) : esc(p.t).replace(/\n/g, '<br>')))
     .join('');
 }
 
-/** `el` read back: parts, or a string when it holds no property. */
-export function readParts(el) {
+/** `el` read back: elements, or a string when it holds no property. */
+export function readElements(el) {
   const out = [];
   const text = (t) => {
     const z = out.at(-1);
@@ -60,12 +60,12 @@ export function readParts(el) {
     n.childNodes.forEach(walk);
   };
   el.childNodes.forEach(walk);
-  return out.some(isPropertyPart) ? out : out.map((p) => p.t).join('');
+  return out.some(isPropertyElement) ? out : out.map((p) => p.t).join('');
 }
 
 const chipNode = (doc, name, names) => {
   const tmp = doc.createElement('span');
-  tmp.innerHTML = chipHtml(partOfName(name), names);
+  tmp.innerHTML = chipHtml(elementOfName(name), names);
   return tmp.firstChild;
 };
 

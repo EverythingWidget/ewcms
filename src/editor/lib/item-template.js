@@ -1,11 +1,11 @@
 /**
  * The template editor's (TemplatePanel.svelte) edits of an item template
  * (content/templates/t-….json, src/widgets/list/presets.js): its stack of widgets and
- * the {property} parts in them. Pure: each returns a new value.
+ * the {property} elements in them. Pure: each returns a new value.
  */
 import { isObject } from '../../render/is.js';
 import { widgetType } from '../../widgets/index.js';
-import { isPropertyPart } from '../../render/layout/parts.js';
+import { isPropertyElement } from '../../render/layout/elements.js';
 import { newId } from '../../render/layout/ids.js';
 import { STACK_ROWS_GAP } from '../../widgets/list/item-grid.js';
 
@@ -43,13 +43,13 @@ export const stackName = (w) => [typeLabel(w?.type), w?.role].filter(Boolean).jo
 const walk = (v, fn) =>
   Array.isArray(v)
     ? v.map((x) => walk(x, fn))
-    : isPropertyPart(v)
+    : isPropertyElement(v)
       ? fn(v)
       : isObject(v)
         ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, fn)]))
         : v;
 
-/** The properties the template's widgets bind ({name} parts), first use first. */
+/** The properties the template's widgets bind ({name} elements), first use first. */
 export function templateProperties(widgets) {
   const out = [];
   walk(widgets, (p) => {
@@ -58,7 +58,7 @@ export function templateProperties(widgets) {
   });
   return out;
 }
-/** A text field's value (PartsInput: a string or parts) as a text line's runs. */
+/** A text field's value (ElementsInput: a string or elements) as a text line's runs. */
 export const runsOf = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v ? [{ t: v }] : []);
 
 /** The widgets with the one at `from` moved to `to`. */
@@ -77,7 +77,7 @@ const attrsOf = (run) => {
 };
 const tokensOf = (runs) =>
   runs.flatMap((r) =>
-    isPropertyPart(r)
+    isPropertyElement(r)
       ? [{ key: `\u0000${r.property}\u0000${r.format ?? ''}`, run: r, attrs: attrsOf(r) }]
       : [...String(r.t ?? '')].map((c) => ({ key: c, c, attrs: attrsOf(r) })),
   );

@@ -798,7 +798,7 @@ export function renderOp(render, root, drafts, { path: at, file, data, ids, sess
   const content = loadContent(root, { ...draftsFor(drafts, session), [file]: data });
   const route = render.getRoutes(content, { unbuilt: true }).find((r) => r.path === at);
   // the footer's sections render on any page (under it)
-  if (!route || (docKindOf(file) !== 'part' && pageFile(route.id) !== file))
+  if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id) !== file))
     return { status: 400, body: { error: `${at} is not a page of ${file}` } };
   const html = render.renderRouteSections(route, content, ids, file);
   return { status: 200, body: { ok: true, html } };

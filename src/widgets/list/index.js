@@ -33,8 +33,8 @@
  * When a value is missing (every widget's Content tab, config.missing: hide | show): item
  * widgets inherit this List's choice unless they set their own (../../layout/missing.js).
  *
- * {items} in any part of its items is the List's own items: a list, so a part shows how many
- * (the A1 rule: an item's own "items" property wins; ../../layout/parts.js).
+ * {items} in any element of its items is the List's own items: a list, so an element shows how many
+ * (the A1 rule: an item's own "items" property wins; ../../layout/elements.js).
  * No items: the List's empty state, never nothing.
  */
 import { templateClass } from '../../render/colors.js';
@@ -54,7 +54,7 @@ import { isObject } from '../../render/is.js';
 import { t } from '../../render/strings.js';
 import { keysOf, resolveWidget } from '../../render/layout/bindings.js';
 import { hideMissing, missingState } from '../../render/layout/missing.js';
-import { isParts, partEmpty } from '../../render/layout/parts.js';
+import { isElements, elementEmpty } from '../../render/layout/elements.js';
 import { WIDGET_TYPES } from '../index.js';
 import { sourcePage } from '../data.js';
 import {
@@ -132,7 +132,7 @@ function itemEd(file, j, widget) {
     const keys = [path].flat();
     const value = keys.reduce((v, k) => v?.[k], widget);
     const parts = ['sections', 0, 'widgets', j, ...keys];
-    if (!isParts(value)) return ed(file, parts, type, opts);
+    if (!isElements(value)) return ed(file, parts, type, opts);
     if (!editable) return '';
     return ` data-bound="${esc(editRef(file, parts))}"`;
   };
@@ -197,7 +197,7 @@ function forItem(w, scope, link, sep, { custom = false, href = '' } = {}) {
   if (w.facts)
     return {
       ...w,
-      body: [{ ...w.body[0], text: factsRuns(w.facts, (p) => partEmpty(p, scope), sep) }],
+      body: [{ ...w.body[0], text: factsRuns(w.facts, (p) => elementEmpty(p, scope), sep) }],
     };
   // a template's joined line ("join": " · "): its properties with a value and the text typed
   // between them (none typed: the join); an empty one takes no separator with it
@@ -206,7 +206,7 @@ function forItem(w, scope, link, sep, { custom = false, href = '' } = {}) {
     return {
       ...rest,
       body: [
-        { ...w.body[0], text: joinedRuns(w.body[0].text, (p) => partEmpty(p, scope), join) },
+        { ...w.body[0], text: joinedRuns(w.body[0].text, (p) => elementEmpty(p, scope), join) },
         ...w.body.slice(1),
       ],
     };

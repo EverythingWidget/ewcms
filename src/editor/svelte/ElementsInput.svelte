@@ -1,14 +1,14 @@
 <!--
-  A text field that can hold an item's properties (parts, src/render/layout/parts.js): typed text
+  A text field that can hold an item's properties (elements, src/render/layout/elements.js): typed text
   with chips in it, one line (multiline: Enter a line break). Typing `{name}` turns it into the
   chip {name}, the same as picking it (Field.svelte's picker, its + Property); `{{` is a literal
   `{`, `}}` a literal `}`. A chip whose name isn't in `names` (the item's properties and the
   sources) is a warning chip.
-    value    a string (only text) or parts; onvalue(next) gets the same shapes
+    value    a string (only text) or elements; onvalue(next) gets the same shapes
     ref      { insert }: ref.insert(name) puts a property's chip at the caret (else at the end)
 -->
 <script>
-  import { insertChip, readParts, renderParts, typedChip } from '../lib/parts-input.js';
+  import { insertChip, readElements, renderElements, typedChip } from '../lib/elements-input.js';
 
   let {
     id,
@@ -29,12 +29,12 @@
   $effect(() => {
     const v = value ?? '';
     if (!el || JSON.stringify(v) === JSON.stringify(last)) return;
-    renderParts(el, v, names);
+    renderElements(el, v, names);
     last = v;
   });
 
   const send = () => {
-    last = readParts(el);
+    last = readElements(el);
     onvalue(last);
   };
 

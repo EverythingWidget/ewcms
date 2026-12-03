@@ -18,7 +18,7 @@ import {
   resolve,
   resolveWidget,
 } from '../src/render/layout/bindings.js';
-import { isParts, isWhole, parseTyped, typedText } from '../src/render/layout/parts.js';
+import { isElements, isWhole, parseTyped, typedText } from '../src/render/layout/elements.js';
 import { createStore } from '../src/editor/store.js';
 import { widgetItems } from '../src/render/layout/source.js';
 import { SITE_A } from './fixtures/index.mjs';
@@ -125,7 +125,7 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
   assert.equal(bindTypeOf(WIDGET_TYPES.form.settings.find((f) => f.key === 'fields')), null);
   assert.equal(bindTypeOf({ key: 'link', type: 'link' }, { config: true }), 'link');
   assert.ok(
-    isParts([{ property: 'a' }]) && !isParts('{a}') && !isParts([{ t: 'a' }]) && !isParts([]),
+    isElements([{ property: 'a' }]) && !isElements('{a}') && !isElements([{ t: 'a' }]) && !isElements([]),
   );
   assert.ok(isWhole([{ property: 'a' }]) && !isWhole([{ property: 'a', format: '{value}!' }]));
 });
@@ -307,7 +307,7 @@ test('validation: the shape of bindings and items', () => {
   assert.match(one({ label: [{ property: '' }] }), /"label.0" must be \{ "t"/);
   assert.match(one({ label: [{ property: 'a', x: 1 }] }), /"label.0" must be \{ "t"/);
   // the old shape: a clear error, no silent fallback
-  assert.match(one({ label: { bind: 'a' } }), /must be parts now: \[\{ "property"/);
+  assert.match(one({ label: { bind: 'a' } }), /must be elements now: \[\{ "property"/);
   assert.match(one({ item: 'people' }), /"item" must be/);
   assert.match(one({ item: { source: 'People!', id: 'p-aaaa' } }), /"item" must be/);
   assert.match(

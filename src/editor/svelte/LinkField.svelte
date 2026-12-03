@@ -6,7 +6,7 @@
   Used by widget settings and list fields (GroupFields.svelte) and the header's menu (HeaderPart).
 -->
 <script>
-  import { isWhole } from '../../render/layout/parts.js';
+  import { isWhole } from '../../render/layout/elements.js';
   import Field from './Field.svelte';
   import Select from './Select.svelte';
   import { ui } from './ui.svelte.js';

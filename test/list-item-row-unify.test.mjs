@@ -63,7 +63,7 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
     'WidgetRow.svelte',
     'PagesList.svelte',
     'Collapsible.svelte',
-    'ColorPart.svelte',
+    'ColorElement.svelte',
     'EntranceCurtain.svelte',
   ]);
   for (const f of files) {

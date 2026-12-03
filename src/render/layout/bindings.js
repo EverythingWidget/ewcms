@@ -1,6 +1,6 @@
 /**
  * Bindings: a widget's setting can show an item's properties instead of its own value, as
- * parts (./parts.js has the format):
+ * elements (./elements.js has the format):
  *
  *   "title": "Models"                              custom: the widget's own value
  *   "title": [{ "property": "name" }]              the item's whole value (any property type:
@@ -13,7 +13,7 @@
  * ones From URL matches). A name that is no property of the item's schema but a source's id is
  * that source's list (its length as text). A name that is neither is an 'error'
  * (bindingProblems: Save refuses it, the build stops). A property the item has empty (missing,
- * null, '') leaves its part empty; every property part of a widget empty: the widget isn't on
+ * null, '') leaves its element empty; every property element of a widget empty: the widget isn't on
  * the published page (./index.js). Values are escaped by the widgets as before: the resolver
  * only swaps values (resolveWidget, applied to every widget before it renders).
  *
@@ -34,15 +34,15 @@ import { flatWidgets, holdsCarousel, nestingProblems } from '../../widgets/list/
 import { detailsOf, detailsWarnings } from '../../widgets/list/details.js';
 import {
   ITEMS,
-  isPropertyPart,
-  isParts,
-  isTextParts,
+  isPropertyElement,
+  isElements,
+  isTextElements,
   isWhole,
-  partEmpty,
-  partLabel,
-  partText,
+  elementEmpty,
+  elementLabel,
+  elementText,
   scopeFor,
-} from './parts.js';
+} from './elements.js';
 
 /**
  * The bind type of a setting's definition: its type, 'link' for a config link,
@@ -65,24 +65,24 @@ const empty = (def) => (def?.list ? [] : def?.type === 'number' ? undefined : ''
 
 /**
  * `value` of a setting (def: its registry definition) with the item's properties in it (scope:
- * { item, keys, sources }). placeholders (the editor's preview): an empty part of a text shows
+ * { item, keys, sources }). placeholders (the editor's preview): an empty element of a text shows
  * {name}.
  */
 export function resolve(value, { def, placeholders = false, ...scope } = {}) {
   const text = TEXT_TYPES.includes(def?.type || 'text') && !def?.list;
   // typed text only (no property): a text setting's value is that text (was "[object Object]")
-  if (text && isTextParts(value)) return value.map((p) => p.t).join('');
-  if (isParts(value)) {
+  if (text && isTextElements(value)) return value.map((p) => p.t).join('');
+  if (isElements(value)) {
     if (isWhole(value) && !text) {
       const name = value[0].property;
-      const v = partEmpty(value[0], scope) ? empty(def) : scopeFor(value[0], scope).item?.[name];
+      const v = elementEmpty(value[0], scope) ? empty(def) : scopeFor(value[0], scope).item?.[name];
       if (v === undefined) return empty(def);
       // an item's photo paths in a list of { src } (e.g. the hero's placed photos)
       return Array.isArray(v) && isObject(def?.list) ? v.map((src) => ({ src })) : v;
     }
     return value
       .map((p) =>
-        isPropertyPart(p) ? partText(p, scope) || (placeholders && text ? partLabel(p) : '') : p.t,
+        isPropertyElement(p) ? elementText(p, scope) || (placeholders && text ? elementLabel(p) : '') : p.t,
       )
       .join('');
   }
@@ -102,18 +102,18 @@ export function resolve(value, { def, placeholders = false, ...scope } = {}) {
 }
 
 /**
- * Every property part of a widget: [{ path, part, type, whole }], path from the widget (['title'],
+ * Every property element of a widget: [{ path, element, type, whole }], path from the widget (['title'],
  * ['config', 'link'], ['meta', 0, 'value'], ['body', 1, 'text', 2] for a Text line's run),
- * type: the bind type of a whole value (bindTypeOf), 'text' for a part of a text.
+ * type: the bind type of a whole value (bindTypeOf), 'text' for a element of a text.
  */
-export function propertyPartsOf(widget, t) {
+export function propertyElementsOf(widget, t) {
   const out = [];
   const add = (path, v, type) => {
-    if (!isParts(v)) return;
+    if (!isElements(v)) return;
     const whole = isWhole(v);
-    v.forEach((part, k) => {
-      if (isPropertyPart(part))
-        out.push({ path: whole ? path : [...path, k], part, type: whole ? type : 'text', whole });
+    v.forEach((element, k) => {
+      if (isPropertyElement(element))
+        out.push({ path: whole ? path : [...path, k], element, type: whole ? type : 'text', whole });
     });
   };
   for (const f of t?.settings || []) {
@@ -122,7 +122,7 @@ export function propertyPartsOf(widget, t) {
     if (f.type === 'rich' && Array.isArray(v)) {
       v.forEach((line, i) =>
         (Array.isArray(line?.text) ? line.text : []).forEach((r, k) => {
-          if (isPropertyPart(r)) out.push({ path: [f.key, i, 'text', k], part: r, type: 'text' });
+          if (isPropertyElement(r)) out.push({ path: [f.key, i, 'text', k], element: r, type: 'text' });
         }),
       );
       continue;
@@ -142,25 +142,25 @@ export function propertyPartsOf(widget, t) {
 }
 
 /**
- * The names of a widget's property parts that are empty (missing, null, '': ./parts.js isEmpty;
- * scope: { item, keys, sources }): { parts, all, missing } (how many property parts it has,
+ * The names of a widget's property elements that are empty (missing, null, '': ./elements.js isEmpty;
+ * scope: { item, keys, sources }): { elements, all, missing } (how many property elements it has,
  * whether all are empty, the empty names in order, each once). All empty: the widget isn't on
  * the published page; the editor dims it.
  */
 export function missingOf(widget, t, scope) {
-  const uses = propertyPartsOf(widget, t);
+  const uses = propertyElementsOf(widget, t);
   const missing = [
-    ...new Set(uses.filter((u) => partEmpty(u.part, scope)).map((u) => u.part.property)),
+    ...new Set(uses.filter((u) => elementEmpty(u.element, scope)).map((u) => u.element.property)),
   ];
   return {
-    parts: uses.length,
-    all: uses.length > 0 && uses.every((u) => partEmpty(u.part, scope)),
+    elements: uses.length,
+    all: uses.length > 0 && uses.every((u) => elementEmpty(u.element, scope)),
     missing,
   };
 }
 
 /**
- * A widget with its settings' and config links' parts resolved (scope: { item, keys, sources }; the
+ * A widget with its settings' and config links' elements resolved (scope: { item, keys, sources }; the
  * widget as it is when nothing is bound, so widgets without bindings render exactly as before).
  */
 export function resolveWidget(widget, t, { placeholders = false, ...scope }) {
@@ -170,9 +170,9 @@ export function resolveWidget(widget, t, { placeholders = false, ...scope }) {
   ];
   const has = values.some(
     (v) =>
-      isParts(v) ||
-      isTextParts(v) ||
-      (Array.isArray(v) && v.some((e) => isObject(e) && Object.values(e).some(isParts))),
+      isElements(v) ||
+      isTextElements(v) ||
+      (Array.isArray(v) && v.some((e) => isObject(e) && Object.values(e).some(isElements))),
   );
   if (!has) return widget;
   const out = { ...widget };
@@ -191,7 +191,7 @@ export function resolveWidget(widget, t, { placeholders = false, ...scope }) {
 /**
  * Schema-aware checks of every page's widgets' sources and bindings (content:
  * contentFromFiles()): [{ level, message }]. 'error' (Save refuses, the build stops): a widget's
- * source that isn't a source, a property part whose name is neither a property of its source
+ * source that isn't a source, a property element whose name is neither a property of its source
  * nor a source (with or without a source), a whole value of a type that doesn't fit. 'warn': a
  * widget's item that isn't in its source. files: only pages of these files (all: null).
  */
@@ -226,14 +226,14 @@ export function bindingProblems(content, { types, files = null }) {
           problem('warn', `source: "${s.id}" is not in ${s.from}: its bound settings are empty`);
       }
       if (widget.type === 'list') carouselChecks(content, widget, problem, deep);
-      const uses = propertyPartsOf(widget, t);
+      const uses = propertyElementsOf(widget, t);
       const props = s ? schemaOf(content, s.from)?.properties || [] : [];
       for (const u of uses) {
         const name = u.path.join('.');
-        const key = u.part.property;
+        const key = u.element.property;
         const f = props.find((x) => x.key === key);
         // not a property of its item: a source's list (its length: text only), else unknown
-        // {items}: a list widget's own items (./parts.js), a list: text only
+        // {items}: a list widget's own items (./elements.js), a list: text only
         if (!f && key === ITEMS && t.list) {
           if (u.type !== 'text' && !TEXT_TYPES.includes(u.type))
             problem('error', `${name}: {items} (a list) only fits a text setting`);

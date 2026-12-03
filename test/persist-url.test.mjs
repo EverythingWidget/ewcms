@@ -169,18 +169,18 @@ test("a session from before the rename: panel 'settings' and its sections open a
 
 test('Theme: the open part comes back from the session (the card list if none)', async () => {
   browser('/x/?edit&tab=theme');
-  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themePart: 'typography' }));
+  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themeElement: 'typography' }));
   const { restoreUi } = await import('../src/editor/svelte/persist.js');
   const { ui } = await import('../src/editor/svelte/ui.svelte.js');
   restoreUi(bridge, live);
   assert.equal(ui.panel, 'theme');
-  assert.equal(ui.themePart, 'typography');
-  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themePart: '' }));
+  assert.equal(ui.themeElement, 'typography');
+  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themeElement: '' }));
   restoreUi(bridge, live);
-  assert.equal(ui.themePart, '');
-  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themePart: 'nope' }));
+  assert.equal(ui.themeElement, '');
+  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themeElement: 'nope' }));
   restoreUi(bridge, live);
-  assert.equal(ui.themePart, '');
+  assert.equal(ui.themeElement, '');
 });
 
 test("a saved page tab 'seo' (and each pagetab:* 'seo') opens Settings", async () => {

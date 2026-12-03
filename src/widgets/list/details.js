@@ -12,7 +12,7 @@
  * config.several           false (default): opening one item closes the open one; true: each
  *                          on its own
  * config.icon              "plus" (default): the +/× at the widget's place; "none": no icon
- * config.screenReaderName  what a screen reader calls the summary (parts; default: what it shows)
+ * config.screenReaderName  what a screen reader calls the summary (elements; default: what it shows)
  * config.open              "none" (default): items start closed; "first": the first starts open
  *
  * The summary is the item's button (role="button", tabindex 0, aria-expanded, aria-controls):
@@ -113,10 +113,10 @@ export const toggleHtml = (w) =>
     : `<div class="li__w li__toggle" aria-hidden="true"><i></i><i></i></div>`;
 
 /** A screen reader name's text from the item ("" when none). */
-export function nameOf(parts, item) {
-  if (typeof parts === 'string') return parts;
-  if (!Array.isArray(parts)) return '';
-  return parts
+export function nameOf(elements, item) {
+  if (typeof elements === 'string') return elements;
+  if (!Array.isArray(elements)) return '';
+  return elements
     .map((p) =>
       typeof p === 'string'
         ? p
@@ -143,7 +143,7 @@ export function opensHtml(id, summary, details, open, name = '') {
   );
 }
 
-const isParts = (v) => Array.isArray(v) && v.every((p) => typeof p === 'string' || isObject(p));
+const isElements = (v) => Array.isArray(v) && v.every((p) => typeof p === 'string' || isObject(p));
 
 /** A "details" widget's own problems (its config), at `at`. */
 export function detailsWidgetProblems(w, at) {
@@ -166,9 +166,9 @@ export function detailsWidgetProblems(w, at) {
   if (
     c.screenReaderName !== undefined &&
     typeof c.screenReaderName !== 'string' &&
-    !isParts(c.screenReaderName)
+    !isElements(c.screenReaderName)
   )
-    out.push(`${at}.config.screenReaderName must be a text or parts ([{ "property": "title" }])`);
+    out.push(`${at}.config.screenReaderName must be a text or elements ([{ "property": "title" }])`);
   if (c.label !== undefined) out.push(`${at}.config.label is "screenReaderName"`);
   return out;
 }
@@ -193,11 +193,11 @@ export function detailsProblems(d) {
   return out;
 }
 
-const hasParts = (v) =>
+const hasElements = (v) =>
   Array.isArray(v)
-    ? v.some((x) => (x && typeof x === 'object' && typeof x.property === 'string') || hasParts(x))
+    ? v.some((x) => (x && typeof x === 'object' && typeof x.property === 'string') || hasElements(x))
     : isObject(v)
-      ? Object.values(v).some(hasParts)
+      ? Object.values(v).some(hasElements)
       : false;
 
 /** Can Hide leave this summary widget out (it binds a property, or needs one)? */
@@ -205,7 +205,7 @@ const canHide = (w) =>
   !(w?.type === 'details' && w.config?.icon !== 'none') &&
   w?.config?.missing !== 'show' &&
   (w?.type === 'details' ||
-    hasParts(w) ||
+    hasElements(w) ||
     (Array.isArray(w?.config?.needs) && w.config.needs.length > 0));
 
 /**

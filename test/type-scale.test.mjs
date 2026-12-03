@@ -293,7 +293,7 @@ test('needsReload: theme.json never reloads; site.json does when it changed (sit
 test('Theme › Typography: a row per style with its tag, Preview / Close preview, theme.json', () => {
   const panel = read('src/editor/svelte/ThemePanel.svelte');
   assert.match(panel, /id: 'typography', icon: 'font', name: 'Typography'/);
-  assert.match(panel, /part === 'typography'/);
+  assert.match(panel, /element === 'typography'/);
   assert.doesNotMatch(panel, /<Collapsible|key="theme:typography"/);
   assert.doesNotMatch(panel, /title="Type"|\bSITE\b|Size \(cells\)|Tracking/);
   assert.match(panel, /edit="\{THEME\}#\/typography\/\{k\}\/\{key\}"/);
@@ -344,7 +344,7 @@ test('Theme › Typography: a row per style with its tag, Preview / Close previe
   );
   // another area closes the specimen, back to the page it replaced
   assert.match(main, /if \(panel !== 'theme'\) showSpecimen\(false\);/);
-  assert.match(panel, /if \(part === 'typography'\) actions.showSpecimen\(false\)/);
+  assert.match(panel, /if \(element === 'typography'\) actions.showSpecimen\(false\)/);
   assert.match(
     main,
     /ui\.specimenFrom = bridge\.path\(\) \|\| ui\.path;\s*bridge\.navigate\(TYPE_SPECIMEN\)/,

@@ -1,7 +1,7 @@
 // Opacity on a Role colors' fill roles (theme.json roleColors.<name>.opacity and a template
 // entry's opacity: { role: 0-100 }): the CSS writes the colour see-through, the check validates
 // it, and contrast blends a see-through fill over what is behind it first (src/render/colors.js;
-// the editor: lib/role-colors.js, ColorPart.svelte).
+// the editor: lib/role-colors.js, ColorElement.svelte).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -282,8 +282,8 @@ test('the editor: a fill row has an opacity (empty: 100, a template the section�
   assert.equal(contrastRow(theme, { roleColors: 'darkest', key: 'background' }), null);
 });
 
-test('ColorPart: the opacity in a fill row’s label row, its reset slot kept, a contrast line always there', () => {
-  const part = read('src/editor/svelte/ColorPart.svelte');
+test('ColorElement: the opacity in a fill row’s label row, its reset slot kept, a contrast line always there', () => {
+  const part = read('src/editor/svelte/ColorElement.svelte');
   assert.match(part, /\{@const op = opacityRow\(theme\(\), spec\)\}/);
   assert.match(part, /\{#if op\}\{@render opacity\(spec, row, op\)\}\{\/if\}/);
   assert.match(part, /<span class="crole__end">\{@render reset\(spec, row, resettable\)\}<\/span>/);
@@ -346,7 +346,7 @@ test('contrast is a hint: text roles Pass / Fail, Line its ratio only; worked ou
   assert.equal(index.get('line').hint, true);
   assert.deepEqual(contrastRow(theme, { roleColors: 'dark', key: 'text' }), index.get('text'));
   // the panel: one index per theme (and per template a fold shows), each row a lookup
-  const part = read('src/editor/svelte/ColorPart.svelte');
+  const part = read('src/editor/svelte/ColorElement.svelte');
   assert.match(part, /const contrasts = \$derived\.by\(\(\) => \{/);
   assert.match(part, /out\[name\] = contrastIndex\(t, name, null\);/);
   assert.match(part, /if \(isOpen\(name, 'templates'\)\) \{/);

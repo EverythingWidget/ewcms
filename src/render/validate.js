@@ -26,7 +26,6 @@ import {
   isParamName,
   isSlug,
   pageIdOf,
-  DOC_KINDS,
   docKindOf,
   schemaIdOf,
   sourceIdOf,
@@ -58,7 +57,7 @@ import { checkMotion, defaultsProblems } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
 import { backgroundProblems } from './layout/background.js';
 import { bindTypeOf } from './layout/bindings.js';
-import { isPropertyPart, isParts, isWhole, NAME } from './layout/parts.js';
+import { isPropertyElement, isElements, isWhole, NAME } from './layout/elements.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
 import { checkPagePalette, leftoverRoleColorsProblems, roleColorsProblems } from './colors.js';
@@ -303,20 +302,18 @@ function checkAnimations(d) {
 }
 
 /**
- * A document (src/render/files.js DOC_KINDS): "kind" as its file says, its sections, and what its
- * kind has: a page its id, meta, backdrop, transition and template; a part only sections.
+ * A document (src/render/files.js docKindOf): its sections, and what its file has: a page its
+ * "kind": "page", id, meta, backdrop, transition and main; the footer only sections (no "kind").
  */
 function checkDoc(file, d) {
   const kind = docKindOf(file);
   const out = optional(d, { sections: 'array' });
-  if (d.kind !== kind)
-    out.push(`"kind" must be "${kind}" (${DOC_KINDS.join(' or ')}: this file's)`);
-  if (kind === 'part') {
+  if (kind === 'footer') {
     for (const k of Object.keys(d))
-      if (k !== 'kind' && k !== 'sections')
-        out.push(`"${k}" must be left out: a part has only "sections"`);
+      if (k !== 'sections') out.push(`"${k}" must be left out: the footer has only "sections"`);
     return [...out, ...checkSections(d.sections)];
   }
+  if (d.kind !== 'page') out.push('"kind" must be "page" (a page file)');
   out.push(
     ...optional(d, { meta: 'object' }),
     ...checkMeta(d.meta),
@@ -579,13 +576,13 @@ function checkWidget(widget, where) {
   if (widget.item !== undefined) bad('item', 'left out: its "source" says which item');
   if (widget.source !== undefined)
     out.push(...sourceProblems(widget.source, t).map((p) => `${name}: ${p}`));
-  // a value can show the item's properties, as parts (../layout/parts.js): [{ t } | { property, format? }]
-  const partsShape = (key, v, type) => {
+  // a value can show the item's properties, as elements (../layout/elements.js): [{ t } | { property, format? }]
+  const elementsShape = (key, v, type) => {
     v.forEach((p, k) => {
       const extra = Object.keys(p).filter((x) =>
-        isPropertyPart(p) ? x !== 'property' && x !== 'format' : x !== 't',
+        isPropertyElement(p) ? x !== 'property' && x !== 'format' : x !== 't',
       );
-      if (extra.length || (isPropertyPart(p) && !NAME.test(p.property)))
+      if (extra.length || (isPropertyElement(p) && !NAME.test(p.property)))
         bad(
           `${key}.${k}`,
           '{ "t": "<text>" } or { "property": "<name>", "format"?: "… {value} …" }',
@@ -603,20 +600,20 @@ function checkWidget(widget, where) {
         'one property ([{ "property": "<name>" }]): only a text can mix text and properties',
       );
   };
-  // the old { "bind": "<name>", "format" } (before parts) and parts' old { "field" }: the
+  // the old { "bind": "<name>", "format" } (before elements) and elements' old { "field" }: the
   // new shape instead
   const oldBind = (v, key) => {
     if (isObject(v) && typeof v.bind === 'string') {
       bad(
         key,
-        `parts now: [{ "property": "${v.bind}"${v.format ? `, "format": ${JSON.stringify(v.format)}` : ''} }] (not { "bind" })`,
+        `elements now: [{ "property": "${v.bind}"${v.format ? `, "format": ${JSON.stringify(v.format)}` : ''} }] (not { "bind" })`,
       );
       return true;
     }
-    const oldPart =
+    const oldElement =
       Array.isArray(v) && v.find((p) => isObject(p) && typeof p.field === 'string' && !('t' in p));
-    if (oldPart) {
-      bad(key, `[{ "property": "${oldPart.field}" }] now (not { "field" })`);
+    if (oldElement) {
+      bad(key, `[{ "property": "${oldElement.field}" }] now (not { "field" })`);
       return true;
     }
     if (Array.isArray(v))
@@ -634,13 +631,13 @@ function checkWidget(widget, where) {
   ]);
   for (const c of t.config || []) {
     const v = widget.config?.[c.key];
-    if (isParts(v)) partsShape(`config.${c.key}`, v, bindTypeOf(c, { config: true }));
+    if (isElements(v)) elementsShape(`config.${c.key}`, v, bindTypeOf(c, { config: true }));
   }
   for (const f of t.settings || []) {
     const v = widget[f.key];
     if (v === undefined || old.has(f.key)) continue;
-    if (isParts(v)) {
-      partsShape(f.key, v, bindTypeOf(f));
+    if (isElements(v)) {
+      elementsShape(f.key, v, bindTypeOf(f));
       continue;
     }
     if (Array.isArray(v) && isObject(f.list))
@@ -648,8 +645,8 @@ function checkWidget(widget, where) {
         Object.entries(isObject(e) ? e : {}).forEach(([k, sv]) => {
           const sub = f.list[k];
           const type = (isObject(sub) ? sub.type : sub) || 'text';
-          if (isParts(sv))
-            partsShape(`${f.key}.${i}.${k}`, sv, FORMAT_TYPES.includes(type) ? type : null);
+          if (isElements(sv))
+            elementsShape(`${f.key}.${i}.${k}`, sv, FORMAT_TYPES.includes(type) ? type : null);
           else if (type === 'link' && sv !== undefined && linkProblem(sv))
             bad(`${f.key}.${i}.${k}`, linkProblem(sv));
         }),
@@ -681,7 +678,7 @@ function checkWidget(widget, where) {
     const v = widget.config[c.key];
     // list.check already names the replacement for arrangement "rows"
     if (c.key === 'arrangement' && v === 'rows') continue;
-    if (v === undefined || (c.empty && v === '') || isParts(v) || old.has(`config.${c.key}`))
+    if (v === undefined || (c.empty && v === '') || isElements(v) || old.has(`config.${c.key}`))
       continue;
     // a list in config (List custom items): shape is the type's check(), not a string
     if (c.list) continue;
@@ -781,7 +778,7 @@ const ROLE = /^[a-z][a-z0-9-]*$/;
  * page (left out: true); preview: the template editor's sample item (from: the source it
  * comes from) and the columns of the List it is previewed in (1–6); style: the item style
  * (widgets/list/item-style.js). Exactly one section (widgets/list/item-grid.js): its widgets
- * on the page grid, as a page section's, their values {property} parts; its height "fit" (left
+ * on the page grid, as a page section's, their values {property} elements; its height "fit" (left
  * out) or "custom" with rows.min. No "source" on a widget but an inner List's (the List gives
  * each copy its item).
  */
@@ -923,11 +920,11 @@ function missingProblems(w, at) {
   return out;
 }
 
-/** A template button's link: bound parts, or a fixed link; a property inside "href" is refused. */
+/** A template button's link: bound elements, or a fixed link; a property inside "href" is refused. */
 function templateLinkProblems(w, at) {
   const link = isObject(w.config) ? w.config.link : undefined;
-  if (w.type !== 'button' || link === undefined || isParts(link)) return [];
-  if (isObject(link) && (isParts(link.href) || isObject(link.href)))
+  if (w.type !== 'button' || link === undefined || isElements(link)) return [];
+  if (isObject(link) && (isElements(link.href) || isObject(link.href)))
     return [
       `${at}.config.link: a property goes in the link itself: write "link": [{ "property": "url" }], not { "href": … }`,
     ];

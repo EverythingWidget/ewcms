@@ -30,22 +30,22 @@ test('no file other than ColorPickerPopover opens ColorPicker in a Popover or re
     assert.ok(!(hasPicker && hasPopover), `${f} imports ColorPicker and Popover`);
   }
   assert.match(code(read('ColorSlot.svelte')), /<ColorPickerPopover\b/);
-  assert.match(code(read('ColorPart.svelte')), /<ColorPickerPopover\b/);
+  assert.match(code(read('ColorElement.svelte')), /<ColorPickerPopover\b/);
   const callers = files.filter(
     (f) => f !== 'ColorPickerPopover.svelte' && /<ColorPickerPopover[\s>]/.test(code(read(f))),
   );
-  assert.deepEqual(callers.sort(), ['ColorPart.svelte', 'ColorSlot.svelte']);
+  assert.deepEqual(callers.sort(), ['ColorElement.svelte', 'ColorSlot.svelte']);
 });
 
-test('ColorSlot and ColorPart do not hold or release colour keys themselves', () => {
-  for (const f of ['ColorSlot.svelte', 'ColorPart.svelte']) {
+test('ColorSlot and ColorElement do not hold or release colour keys themselves', () => {
+  for (const f of ['ColorSlot.svelte', 'ColorElement.svelte']) {
     const s = code(read(f));
     assert.doesNotMatch(s, /store\?\.hold|store\.hold\(/, f);
     assert.doesNotMatch(s, /store\?\.release|store\.release\(/, f);
   }
   assert.match(code(read('ColorSlot.svelte')), /holdKey=\{edit && `color:\$\{edit\}`\}/);
   assert.match(
-    code(read('ColorPart.svelte')),
+    code(read('ColorElement.svelte')),
     /holdKey=\{custom \? `color:\$\{THEME\}#\$\{rolePointer\(custom\.spec\)\}` : ''\}/,
   );
 });

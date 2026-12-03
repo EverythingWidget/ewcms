@@ -1,7 +1,7 @@
 /**
  * The List widget's presets (./index.js): ready-made item templates, in code. A preset is a
- * column of ordinary widgets (Photo, Text, Button) whose values are parts
- * (../../layout/parts.js), so each copy fills from its own item. Each role shows the source's
+ * column of ordinary widgets (Photo, Text, Button) whose values are elements
+ * (../../layout/elements.js), so each copy fills from its own item. Each role shows the source's
  * property of the role's own name, when it has a type the role takes (a source naming it
  * otherwise, "cover" for a photo, gets a copy of the template that says {cover}: Duplicate):
  *
@@ -10,7 +10,7 @@
  *   photo   "photo" (a photo)
  *   body    "body" (multi-line)
  *   facts   the properties it shows under an item's title in its lists (`list: true`)
- *   count   a plain bound count: {photos} (a list, so a part shows its length)
+ *   count   a plain bound count: {photos} (a list, so an element shows its length)
  *
  * Nothing is guessed (no "first photo property"): a role with neither is left out.
  * `role` names each widget's place in the preset's look (style.scss: .li__<role>).
@@ -224,7 +224,7 @@ export function presetWidgets(id, ctx, source, { open = 'View', custom = false }
 
 /**
  * A preset (or a site template) copied into a new item template (content/templates/t-….json):
- * its widgets as plain widgets with {property} parts, for the List's source as it shows now
+ * its widgets as plain widgets with {property} elements, for the List's source as it shows now
  * (facts joined with `sep`, a custom Panel's count as {count} {unit}). `basedOn`
  * keeps where it came from; clickable is the preset's link. A template's own section is
  * copied as they are.

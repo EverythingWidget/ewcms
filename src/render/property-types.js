@@ -7,7 +7,7 @@
  *   setting  a widget's setting can use it (its definition's `settings`)
  *   value    what it stores: 'string' | 'number' | 'boolean' | 'list' (of photo paths)
  *   control  the editor's input for it (Field.svelte `type`)
- *   format   it can mix text and properties (parts, ../layout/parts.js: [{ t }, { property, format? }])
+ *   format   it can mix text and properties (elements, ../layout/elements.js: [{ t }, { property, format? }])
  *   binds    the property types whose whole value it can show ([{ "property": "<name>" }])
  *   blank    a new source item's value
  *   match    a URL param can be compared with it (a page's From URL rules)

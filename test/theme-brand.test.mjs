@@ -175,7 +175,7 @@ test('the page head sets --accent only for an album colour, never --site-accent 
 test('Theme › Color: the palette replaces the Brand color field; color.brand still reads as slot 4 until a palette', () => {
   const panel = read('src/editor/svelte/ThemePanel.svelte');
   assert.match(panel, /id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors'/);
-  assert.match(panel, /\{#if part === 'color'\}\s*<ColorPart \{live\} \{bridge\} \/>/);
+  assert.match(panel, /\{#if element === 'color'\}\s*<ColorElement \{live\} \{bridge\} \/>/);
   assert.doesNotMatch(panel, /color\/brand|label="Brand color"/);
   // a site with color.brand and no palette: the preview gets it with no reload (theme-vars.js via main.js)
   const t = themeVarList({ color: { brand: '#CC2020' } });

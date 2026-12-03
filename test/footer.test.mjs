@@ -10,26 +10,21 @@ import { SITE_A } from './fixtures/index.mjs';
 
 const content = loadContent(SITE_A);
 
-test("footer.json: a part, its sections checked like a page's; the kind is the file's", () => {
-  assert.deepEqual(checkContent(FOOTER, { version: 1, kind: 'part', sections: [] }), []);
-  assert.deepEqual(checkContent(FOOTER, { version: 1, kind: 'part' }), []);
-  assert.match(
-    checkContent(FOOTER, { version: 1, kind: 'part', sections: [], meta: {} })[0],
-    /only "sections"/,
-  );
-  assert.ok(
-    checkContent(FOOTER, { version: 1, kind: 'part', sections: [{ id: 'x', widgets: [] }] }).length,
-  );
+test("footer.json: only sections (no kind), checked like a page's; a page keeps kind page", () => {
+  assert.deepEqual(checkContent(FOOTER, { version: 1, sections: [] }), []);
+  assert.deepEqual(checkContent(FOOTER, { version: 1 }), []);
+  assert.match(checkContent(FOOTER, { version: 1, sections: [], meta: {} })[0], /only "sections"/);
+  assert.ok(checkContent(FOOTER, { version: 1, sections: [{ id: 'x', widgets: [] }] }).length);
   const taken = new Set();
   const s = newSection(taken, [newWidget('text', taken)]);
-  const twice = checkContent(FOOTER, { version: 1, kind: 'part', sections: [s, { ...s }] });
+  const twice = checkContent(FOOTER, { version: 1, sections: [s, { ...s }] });
   assert.ok(twice.includes(`the id "${s.id}" is used twice`));
-  // one document type: the file decides the kind
-  assert.match(checkContent(FOOTER, { version: 1, sections: [] })[0], /"kind" must be "part"/);
-  assert.match(
-    checkContent(FOOTER, { version: 1, kind: 'page', sections: [] })[0],
-    /"kind" must be "part"/,
-  );
+  // the footer is the site shell, not a kind of document: a "kind" is left out (old "part" too)
+  for (const kind of ['part', 'page', 'footer'])
+    assert.match(
+      checkContent(FOOTER, { version: 1, kind, sections: [] }).join(),
+      /"kind" must be left out: the footer has only "sections"/,
+    );
   const page = { version: 1, kind: 'part', id: 'pg-t300', sections: [] };
   assert.match(checkContent('pages/x/index.json', page).join(), /"kind" must be "page"/);
   // the old footer texts and menu are gone
@@ -37,7 +32,7 @@ test("footer.json: a part, its sections checked like a page's; the kind is the f
   assert.deepEqual(checkContent(STRINGS, { version: 1, footer: {} }), []);
   assert.match(contentWarnings().join(), /"footer" is gone/);
   // no footer file: an empty footer
-  assert.deepEqual(contentFromFiles({}).footer, { kind: 'part', sections: [] });
+  assert.deepEqual(contentFromFiles({}).footer, { sections: [] });
 });
 
 test('footer: shipped empty, rendered under every page, outside the view', () => {
@@ -60,7 +55,7 @@ test('footer: its sections render on every page, and the editor renders them on 
   const widget = newWidget('text', taken);
   widget.body = [{ style: 'title', text: [{ t: 'Say hello' }] }];
   const s = newSection(taken, [widget]);
-  const data = { version: 1, kind: 'part', sections: [s] };
+  const data = { version: 1, sections: [s] };
   const withFooter = { ...content, footer: data };
   const routes = render.getRoutes(withFooter);
   for (const route of [routes[0], routes.at(-1)]) {

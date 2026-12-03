@@ -36,7 +36,7 @@
   }
 </script>
 
-<div class="part">
+<div class="element">
   <Hint flush>
     This page's 5 colors. They follow the site palette until you set them. A reset arrow marks a
     slot with its own color.
@@ -65,7 +65,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .part {
+  .element {
     @include stack(var(--space-3));
   }
 

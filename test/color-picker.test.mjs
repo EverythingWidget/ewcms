@@ -116,7 +116,7 @@ test('the picker: square, hue, four tabs, one 32px values row, no opacity, the l
 
 test("no native color input is left; a role's custom colour uses ColorPickerPopover", () => {
   assert.doesNotMatch(read('PageStylePanel.svelte'), /type="color"/);
-  const color = read('ColorPart.svelte');
+  const color = read('ColorElement.svelte');
   assert.doesNotMatch(color, /type="color"/);
   assert.match(color, /import ColorPickerPopover from '\.\/ColorPickerPopover\.svelte';/);
   assert.doesNotMatch(color, /import ColorPicker from |import Popover from /);
@@ -178,7 +178,7 @@ test('a colour picker session is one undo step: open, drags and typed values, cl
   assert.doesNotMatch(slot, /live\.store\.hold|live\.store\.release|function show/);
   assert.match(slot, /onclose=\{\(\) => \(open = false\)\}/);
   assert.match(read('PageStylePanel.svelte'), /<ColorSlot\s+\{live\}/);
-  assert.match(read('ColorPart.svelte'), /<ColorSlot\s+\{live\}/);
+  assert.match(read('ColorElement.svelte'), /<ColorSlot\s+\{live\}/);
 });
 
 test('palette slots are named by position, not Slot N', () => {
@@ -188,7 +188,7 @@ test('palette slots are named by position, not Slot N', () => {
   );
   assert.equal(PALETTE_SLOT_NAMES.length, 5);
   const page = read('PageStylePanel.svelte');
-  const color = read('ColorPart.svelte');
+  const color = read('ColorElement.svelte');
   for (const src of [page, color]) {
     assert.match(src, /name=\{PALETTE_SLOT_NAMES\[i\]\}/);
     assert.doesNotMatch(src, /name="Slot |Slot \{slot\}/);

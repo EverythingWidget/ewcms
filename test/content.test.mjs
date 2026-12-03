@@ -59,14 +59,15 @@ test('shapes: the build stops on a wrong shape and names the file', () => {
 test('root files: the shared files load from the content root; a leftover en/settings/ is refused', () => {
   const root = tree({
     'header.json': { version: 1, header: [{ label: 'Me', href: 'https://example.com' }] },
-    'footer.json': { version: 1, kind: 'part', sections: [] },
+    'footer.json': { version: 1, sections: [] },
   });
   assert.ok(fs.existsSync(path.join(root, 'content/site.json')));
   assert.ok(!fs.existsSync(path.join(root, 'content/en/site.json')));
   const content = loadContent(root);
   assert.equal(content.site.name, 'Site');
   assert.equal(content.header.header[0].label, 'Me');
-  assert.equal(content.footer.kind, 'part');
+  assert.deepEqual(content.footer.sections, []);
+  assert.equal('kind' in content.footer, false);
   assert.ok(readContentFiles(root)['header.json'], 'the editor reads it under its name');
   // the old place: a clear error, not a silently empty site
   fs.mkdirSync(path.join(root, 'content/en/settings'));

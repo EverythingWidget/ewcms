@@ -14,7 +14,7 @@ import { popupStays } from '../multi-select.js';
  *                   'areas'       the areas' list (AreaList.svelte), where each one opens
  *                   'pages'       Pages: the pages list (browse), or the page open (edit)
  *                   'theme'       Theme: Color, Typography and Layout cards (content/theme.json;
- *                                ui.themePart is the part open, or '' the list)
+ *                                ui.themeElement is the element open, or '' the list)
  *                   'templates'   Templates: the item templates
  *                   'animations'  Animations: the default timing, the library, the page entrance
  *                   'site-settings'  Site settings: what is the same on every page
@@ -184,10 +184,10 @@ export const ui = $state({
   /** Animations > Motion, the Animations library: the animation open ('' = the list). */
   library: { name: '' },
   /**
-   * Theme: the part open ('color' | 'typography' | 'layout'), or '' the Color, Typography and
+   * Theme: the element open ('color' | 'typography' | 'layout'), or '' the Color, Typography and
    * Layout cards. Kept across a refresh (persist.js).
    */
-  themePart: '',
+  themeElement: '',
   /** The color picker's last tab (hex | rgb | hsl | hsb): it reopens on it (ColorPicker.svelte). */
   colorFormat: 'hex',
 });

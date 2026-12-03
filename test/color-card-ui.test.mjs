@@ -1,4 +1,4 @@
-// Theme › Color (step 5): the card (ColorPart.svelte) reads colors.js and lib/role-colors.js,
+// Theme › Color (step 5): the card (ColorElement.svelte) reads colors.js and lib/role-colors.js,
 // writes through the store, and keeps its sizes fixed (nothing moves).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { THEME as THEME_FILE } from '../src/render/files.js';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('the card: Theme › Color reads its labels from colors.js and writes through the store (no render job)', () => {
-  const panel = read('src/editor/svelte/ColorPart.svelte');
+  const panel = read('src/editor/svelte/ColorElement.svelte');
   assert.match(panel, /from '\.\.\/lib\/role-colors\.js'/);
   assert.match(panel, /ROLES/);
   assert.doesNotMatch(panel, /'Background'|'Button text'/); // labels: ROLES'

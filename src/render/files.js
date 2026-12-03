@@ -11,7 +11,7 @@
  *   content/en/sources/<id>.schema.json  the properties of that list's items (src/render/schemas.js)
  *   content/<id>.json              shared by every language, next to the language folders (like
  *                               templates/): site.json, header.json (the menus), footer.json
- *                               (the footer, a document like a page's: kind "part"),
+ *                               (the footer: sections like a page's, no "kind"),
  *                               animations.json, redirects.json (a list) and photos.json:
  *                               every photo's alt text (media/ paths and R2 keys) plus the
  *                               sizes of photos uploaded to R2; written by the editor's Media
@@ -107,16 +107,15 @@ export const sourceFile = (id) => `sources/${id}.json`;
 export const schemaFile = (id) => `sources/${id}.schema.json`;
 
 /**
- * Documents: the files of sections and widgets, one shape ({ version, kind, sections, ... }).
- * "kind" says which: "page" (a page file; its id, meta, backdrop, template, ...) or "part" (a
- * site part shown on every page: the footer; only sections). The file decides the kind.
+ * Documents: the files of sections and widgets. The file decides which: "page" (a page file,
+ * { version, kind: "page", id, sections, meta, backdrop, ... }) or "footer" (content/footer.json,
+ * the site shell's footer under every page: { version, sections } and nothing else, no "kind").
  */
-export const DOC_KINDS = ['page', 'part'];
-export const docKindOf = (file) => (pageIdOf(file) ? 'page' : file === FOOTER ? 'part' : null);
+export const docKindOf = (file) => (pageIdOf(file) ? 'page' : file === FOOTER ? 'footer' : null);
 
-/** The document a file holds in the render content (a page's, or a part's), else undefined. */
+/** The document a file holds in the render content (a page's, or the footer), else undefined. */
 export const docOf = (content, file) =>
-  docKindOf(file) === 'part' ? content.footer : content.pages?.[pageIdOf(file)];
+  docKindOf(file) === 'footer' ? content.footer : content.pages?.[pageIdOf(file)];
 
 /**
  * A page file's id (pageFile backwards): "pages/index.json" -> "home",
@@ -243,7 +242,7 @@ export function contentFromFiles(files) {
     // { path or key: { alt, and for R2 photos width, height, srcset, color, lqip } }
     photos: files[PHOTOS]?.photos || {},
     redirects: Array.isArray(files[REDIRECTS]?.redirects) ? files[REDIRECTS].redirects : [],
-    footer: files[FOOTER] || { kind: 'part', sections: [] },
+    footer: files[FOOTER] || { sections: [] },
     // UI text of the templates (the menu): { nav: {...} }
     strings: files[STRINGS] || {},
   };

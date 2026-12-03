@@ -14,7 +14,7 @@ const empty = (site) => ({
   animations: {},
   photos: {},
   redirects: [],
-  footer: { kind: 'part', sections: [] },
+  footer: { sections: [] },
   strings: {},
   media: {},
 });

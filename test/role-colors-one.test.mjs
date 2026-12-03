@@ -51,7 +51,7 @@ test('one check, one class helper, one picker: no copies left', () => {
   assert.match(read('src/render/shell/header.js'), /withRoleColors\(/);
   for (const f of ['src/render/layout/index.js', 'src/render/shell/header.js'])
     assert.doesNotMatch(read(f), /roleColorsClass\(/, f);
-  const part = read('src/editor/svelte/ColorPart.svelte');
+  const part = read('src/editor/svelte/ColorElement.svelte');
   assert.match(part, /<RoleColorsPicker[\s\S]*?ptr="\/roleColorsName"[\s\S]*?label="Site role colors"/);
   assert.doesNotMatch(part, /edit="\{THEME\}#\/roleColorsName"/);
 });
@@ -97,7 +97,7 @@ test("RoleColorsPicker: The <what>'s only when it follows, dimmed inherited valu
     /&\.is-placeholder \{\s*color: var\(--c-text-muted\);/,
   );
   // the site's own picker follows nothing: no follow prop there
-  const part = read('src/editor/svelte/ColorPart.svelte');
+  const part = read('src/editor/svelte/ColorElement.svelte');
   assert.doesNotMatch(
     part.slice(
       part.indexOf('<RoleColorsPicker'),

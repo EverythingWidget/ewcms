@@ -65,7 +65,7 @@ test('Popover: the tip is on by default; tip={false} opts out', () => {
     'ColorPickerPopover.svelte',
     'Position.svelte',
     'WidgetLayout.svelte',
-    'ColorPart.svelte',
+    'ColorElement.svelte',
     'WidgetMotion.svelte',
   ])
     if (existsSync(new URL(`../src/editor/svelte/${f}`, import.meta.url)))

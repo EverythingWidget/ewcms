@@ -22,7 +22,7 @@ const ALLOW = {
   'ListItemRow.svelte': 'the row main button and its grip',
   'ListField.svelte': 'the row grip',
   'InfoHelp.svelte': 'the help trigger that opens the note, inner control',
-  'ColorPart.svelte':
+  'ColorElement.svelte':
     'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
   'ColorSlot.svelte': 'the colour well / picker thumb',
   'Field.svelte': 'reset, photo thumb, and number steppers — inner Field chrome',

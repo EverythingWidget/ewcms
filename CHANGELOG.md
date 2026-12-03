@@ -8,6 +8,14 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: the footer has no "kind" (#19).** `content/footer.json` is `{ "version": 1,
+  "sections": [...] }`: remove its `"kind": "part"` line, or `ewcms check` refuses it (`"kind" must
+  be left out: the footer has only "sections"`). "Part" now only means the site shell (the Header
+  and Footer). In code, an item's properties in a value are **elements**
+  (`src/render/layout/elements.js`: `isElements`, `elementText`, ...; was `parts.js`), and so are
+  the Theme area's Color, Typography and Layout screens (`ColorElement.svelte`, `ui.themeElement`).
+  An error message for an old bound value now reads "must be elements now".
+
 - **Breaking: a section's own space above it is gone (Space above this section).** A section's
   `sectionSpace` / `sectionSpacePhone` and the section popup's **Space above this section** field
   are removed: the space between sections is the site's, the same for every section (Theme ›

@@ -1,5 +1,5 @@
 /**
- * Parts: one way to put an item's properties into any widget value (a Button's label, a
+ * Elements: one way to put an item's properties into any widget value (a Button's label, a
  * Photo's caption, a link, the Text widget's lines: ../text.js).
  *
  *   "label": "Models"                                   its own text (Custom)
@@ -8,9 +8,9 @@
  *   "label": [{ "property": "count" }, { "t": " photos in " }, { "property": "city" }]
  *                                                       text with properties
  *   { "property": "count", "format": "{value} photos" } a property with a text around it (an
- *                                                       empty value leaves the part empty)
+ *                                                       empty value leaves the element empty)
  *
- * A value is parts when it is a list of { t } and { property } with at least one property (a
+ * A value is elements when it is a list of { t } and { property } with at least one property (a
  * value of only text is a plain string). Typed, `{name}` is a property, `{{` a literal `{`
  * and `}}` a literal `}` (parseTyped, typedText).
  *
@@ -24,37 +24,37 @@
  * property (or one its schema names) wins, then the widget's items, then a source called
  * "items". Order: item property > schema property (missing) > {items} > a source.
  *
- * Empty: missing, null or '' (0, false and an empty list are values). An empty property's part
- * is empty, the rest shows; when every property part of a widget is empty the widget isn't on
+ * Empty: missing, null or '' (0, false and an empty list are values). An empty property's element
+ * is empty, the rest shows; when every property element of a widget is empty the widget isn't on
  * the published page (./index.js; the editor shows it dimmed: "No value for …").
  */
 import { isObject } from '../is.js';
 
-const isTextPart = (p) => isObject(p) && typeof p.t === 'string';
-/** Parts with no property: typed text only ([{ "t": "← People" }]); their value is that text. */
-export const isTextParts = (v) => Array.isArray(v) && v.length > 0 && v.every(isTextPart);
-export const isPropertyPart = (p) => isObject(p) && typeof p.property === 'string';
-/** A list of parts with a property in it. */
-export const isParts = (v) =>
+const isTextElement = (p) => isObject(p) && typeof p.t === 'string';
+/** Elements with no property: typed text only ([{ "t": "← People" }]); their value is that text. */
+export const isTextElements = (v) => Array.isArray(v) && v.length > 0 && v.every(isTextElement);
+export const isPropertyElement = (p) => isObject(p) && typeof p.property === 'string';
+/** A list of elements with a property in it. */
+export const isElements = (v) =>
   Array.isArray(v) &&
   v.length > 0 &&
-  v.every((p) => isTextPart(p) || isPropertyPart(p)) &&
-  v.some(isPropertyPart);
+  v.every((p) => isTextElement(p) || isPropertyElement(p)) &&
+  v.some(isPropertyElement);
 /** A single property, no format: the item's value as a whole (any type). */
-export const isWhole = (v) => isParts(v) && v.length === 1 && v[0].format === undefined;
+export const isWhole = (v) => isElements(v) && v.length === 1 && v[0].format === undefined;
 
 export const NAME = /^[\w-]+$/;
 
 /** The reserved name of a widget's own items ({items}: how many it shows). */
 export const ITEMS = 'items';
 
-/** Typed text as parts ({name}: a property, {{ a literal {, }} a literal }); only text: a string. */
+/** Typed text as elements ({name}: a property, {{ a literal {, }} a literal }); only text: a string. */
 export function parseTyped(s) {
   const str = String(s ?? '');
   const out = [];
   const text = (t) => {
     const z = out.at(-1);
-    if (isTextPart(z)) z.t += t;
+    if (isTextElement(z)) z.t += t;
     else if (t) out.push({ t });
   };
   const re = /\{\{|\}\}|\{([\w-]+)\}/g;
@@ -67,16 +67,16 @@ export function parseTyped(s) {
     at = m.index + m[0].length;
   }
   text(str.slice(at));
-  return out.some(isPropertyPart) ? out : out.map((p) => p.t).join('');
+  return out.some(isPropertyElement) ? out : out.map((p) => p.t).join('');
 }
 
 const escText = (t) => String(t ?? '').replace(/[{}]/g, (c) => c + c);
-/** Parts (or a string) as typed text: the inverse of parseTyped. */
+/** Elements (or a string) as typed text: the inverse of parseTyped. */
 export const typedText = (v) =>
   typeof v === 'string'
     ? escText(v)
     : (Array.isArray(v) ? v : [])
-        .map((p) => (isPropertyPart(p) ? `{${p.property}}` : escText(p.t)))
+        .map((p) => (isPropertyElement(p) ? `{${p.property}}` : escText(p.t)))
         .join('');
 
 /** Is a name known: a property of the item (keys: its schema's) or a source? */
@@ -107,23 +107,23 @@ export const asText = (v) =>
   Array.isArray(v) ? String(v.length) : isEmpty(v) || typeof v === 'object' ? '' : String(v);
 
 /**
- * The scope a part reads: its own, or the outer item's for { "of": "parent" } (an inner List's
+ * The scope a element reads: its own, or the outer item's for { "of": "parent" } (an inner List's
  * widget reaching the item its List sits in: widgets/list/nested.js).
  */
-export const scopeFor = (part, scope = {}) =>
-  part?.of === 'parent' ? { item: scope.parent ?? null, sources: scope.sources } : scope;
+export const scopeFor = (element, scope = {}) =>
+  element?.of === 'parent' ? { item: scope.parent ?? null, sources: scope.sources } : scope;
 
-/** A part's label: {title}, an outer item's {parent: title}. */
-export const partLabel = (p) =>
+/** A element's label: {title}, an outer item's {parent: title}. */
+export const elementLabel = (p) =>
   p?.of === 'parent' ? `{parent: ${p.property}}` : `{${p.property}}`;
 
-/** A property part's text ('' when empty), in its format. */
-export function partText(part, scope) {
-  const v = asText(propertyValue(part.property, scopeFor(part, scope)));
+/** A property element's text ('' when empty), in its format. */
+export function elementText(element, scope) {
+  const v = asText(propertyValue(element.property, scopeFor(element, scope)));
   if (v === '') return '';
-  return typeof part.format === 'string' ? part.format.replaceAll('{value}', v) : v;
+  return typeof element.format === 'string' ? element.format.replaceAll('{value}', v) : v;
 }
 
-/** Is a property part empty (missing, null or '')? */
-export const partEmpty = (part, scope) =>
-  isEmpty(propertyValue(part.property, scopeFor(part, scope)));
+/** Is a property element empty (missing, null or '')? */
+export const elementEmpty = (element, scope) =>
+  isEmpty(propertyValue(element.property, scopeFor(element, scope)));

@@ -1,9 +1,9 @@
 <!--
   Theme (ui.panel 'theme', an area: ../areas.js): the theme's values, content/theme.json
   (src/render/theme.js). Its head (Back to areas) and three cards (Color, Typography, Layout);
-  a click opens that part on its own screen (← back to Theme, ui.themePart), sliding in as the
+  a click opens that element on its own screen (← back to Theme, ui.themeElement), sliding in as the
   pages list's levels do (lib/slide.js). Color: the palette,
-  the role colors and the site role colors (ColorPart.svelte; theme.json palette, roleColors,
+  the role colors and the site role colors (ColorElement.svelte; theme.json palette, roleColors,
   roleColorsName: src/render/colors.js).
   Typography: the text styles' sizes and fonts (theme.json typography, px and family,
   src/render/layout/type.js; its Preview, full width at the top, shows every style: the type
@@ -19,7 +19,7 @@
   import ListItemRow from './ListItemRow.svelte';
   import AreaHead from './AreaHead.svelte';
   import BackHead from './BackHead.svelte';
-  import ColorPart from './ColorPart.svelte';
+  import ColorElement from './ColorElement.svelte';
   import { ui } from './ui.svelte.js';
   import { THEME } from '../../render/files.js';
   import { COLS } from '../../render/layout/grid.js';
@@ -52,36 +52,36 @@
   // actions: showSpecimen, setPanel (main.js)
   let { live, bridge, actions } = $props();
 
-  // the part open: '' the card list, else Color, Typography or Layout (ui.themePart, kept)
-  const THEME_PARTS = [
+  // the element open: '' the card list, else Color, Typography or Layout (ui.themeElement, kept)
+  const THEME_ELEMENTS = [
     { id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors' },
     { id: 'typography', icon: 'font', name: 'Typography', sub: 'Fonts and text styles' },
     { id: 'layout', icon: 'table-columns', name: 'Layout', sub: 'Contained width and section space' },
   ];
-  const part = $derived(THEME_PARTS.some((p) => p.id === ui.themePart) ? ui.themePart : '');
-  const partInfo = $derived(THEME_PARTS.find((p) => p.id === part));
-  // a part slides in from the right, Back to Theme brings the cards from the left (lib/slide.js,
+  const element = $derived(THEME_ELEMENTS.some((p) => p.id === ui.themeElement) ? ui.themeElement : '');
+  const elementInfo = $derived(THEME_ELEMENTS.find((p) => p.id === element));
+  // a element slides in from the right, Back to Theme brings the cards from the left (lib/slide.js,
   // as the pages list's levels): a still copy of the body before (.ed-body, padding and all)
   // slides out, clipped to the panel's edge
   let body = $state();
-  let shownPart = untrack(() => part);
+  let shownElement = untrack(() => element);
   $effect.pre(() => {
-    const next = part;
+    const next = element;
     untrack(() => {
-      if (next === shownPart || !body) return void (shownPart = next);
+      if (next === shownElement || !body) return void (shownElement = next);
       const dir = next ? 1 : -1;
-      shownPart = next;
+      shownElement = next;
       const play = swapView(body.parentElement, body);
       tick().then(() => play(dir));
     });
   });
-  function showPart(id) {
-    ui.themePart = id;
+  function showElement(id) {
+    ui.themeElement = id;
     queueMicrotask(() => document.querySelector('.ed-body')?.scrollTo(0, 0));
   }
   function backToTheme() {
-    if (part === 'typography') actions.showSpecimen(false);
-    ui.themePart = '';
+    if (element === 'typography') actions.showSpecimen(false);
+    ui.themeElement = '';
     queueMicrotask(() => document.querySelector('.ed-body')?.scrollTo(0, 0));
   }
 
@@ -216,18 +216,18 @@
   value is set.{/snippet}
 
 <section class="ed-body" aria-label="Theme" bind:this={body}>
-  {#if !part}
+  {#if !element}
     <AreaHead id="theme" {actions} />
     <ul class="areas">
-      {#each THEME_PARTS as s (s.id)}
+      {#each THEME_ELEMENTS as s (s.id)}
         <li>
           <ListItemRow
             icon={s.icon}
             name={s.name}
             meta={s.sub}
             go
-            data-theme-part={s.id}
-            onclick={() => showPart(s.id)}
+            data-theme-element={s.id}
+            onclick={() => showElement(s.id)}
           />
         </li>
       {/each}
@@ -237,17 +237,17 @@
       <BackHead
         backLabel="Back to Theme"
         backTitle="Back to Theme"
-        title={partInfo.name}
+        title={elementInfo.name}
         onback={backToTheme}
       >
         <span class="ah__to">Theme</span>
       </BackHead>
     </div>
 
-    {#if part === 'color'}
-      <ColorPart {live} {bridge} />
-    {:else if part === 'typography'}
-      <div class="part">
+    {#if element === 'color'}
+      <ColorElement {live} {bridge} />
+    {:else if element === 'typography'}
+      <div class="element">
         <Hint flush>
           The usual size of each text style, in pixels: it grows with the window between Min and Max.
           When they are the same, the size is fixed. Empty: the theme's (shown greyed). Font: empty
@@ -334,8 +334,8 @@
           {/each}
         </div>
       </div>
-    {:else if part === 'layout'}
-      <div class="part">
+    {:else if element === 'layout'}
+      <div class="element">
         <Hint flush>
           How wide a contained section is: columns of the {COLS}-column grid ({CONTAINED_MIN}–{COLS};
           {CONTAINED} by default), centred and never nearer the edges than the side margins. Its widgets keep
@@ -404,7 +404,7 @@
     list-style: none;
   }
 
-  // as AreaHead: 4px under the back-arrow title; sticky so it stays while the part scrolls
+  // as AreaHead: 4px under the back-arrow title; sticky so it stays while the element scrolls
   .ah {
     position: sticky;
     top: -12px;
@@ -421,7 +421,7 @@
     color: var(--c-text-muted);
   }
 
-  .part {
+  .element {
     @include stack(var(--space-3));
   }
 
@@ -433,7 +433,7 @@
   // a style's name with its Min, Max and Line; more space between styles than under the name
   .styles {
     @include stack(var(--space-5));
-    margin-top: var(--space-3); // plus the part's 12px gap: 24px above the first style
+    margin-top: var(--space-3); // plus the element's 12px gap: 24px above the first style
   }
 
   // a style's name: 14px, medium, the regular text color; 24px row, 4px grid

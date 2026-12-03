@@ -27,7 +27,7 @@
   import { plural } from '../lib/format.js';
   import { isTemplate, pageIdOf, paramsOf, sourceFile } from '../../render/files.js';
   import { mainProblem, sourceOf, urlSource } from '../../render/layout/source.js';
-  import { isPropertyPart, isParts, partText } from '../../render/layout/parts.js';
+  import { isPropertyElement, isElements, elementText } from '../../render/layout/elements.js';
   import { defaultProperty, hasProperty, ruleOf, SLUG } from '../../render/query.js';
   import { MATCH_TYPES } from '../../render/property-types.js';
   import SegmentedControl from './SegmentedControl.svelte';
@@ -143,16 +143,16 @@
     const sources = live.content?.sources || {};
     const keys = new Set((schema?.properties || []).map((f) => f.key));
     const scope = { item: shown?.item, keys, sources };
-    // a property part: what it showed, as text; a source's name ({people}) needs no item: kept
+    // a property element: what it showed, as text; a source's name ({people}) needs no item: kept
     const own = (v, key) => {
-      if (isParts(v)) {
+      if (isElements(v)) {
         const parts = v.map((p) =>
-          isPropertyPart(p) && !Array.isArray(sources[p.property])
-            ? { ...(p.marks ? { marks: p.marks } : {}), t: partText(p, scope) }
+          isPropertyElement(p) && !Array.isArray(sources[p.property])
+            ? { ...(p.marks ? { marks: p.marks } : {}), t: elementText(p, scope) }
             : p,
         );
         if (key === 'text') return parts.filter((p) => !('t' in p) || p.t);
-        return parts.some(isPropertyPart) ? parts : parts.map((p) => p.t).join('');
+        return parts.some(isPropertyElement) ? parts : parts.map((p) => p.t).join('');
       }
       if (Array.isArray(v)) return v.map((x) => own(x));
       if (v && typeof v === 'object')

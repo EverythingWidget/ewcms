@@ -14,7 +14,7 @@
  * A run is one of:
  *   { t, marks?, link? }   text ("\n" a line break), marks: 'b' bold, 'i' italic, a link (a
  *                          page, an item or a URL: ./hrefs.js)
- *   { property, format? }  a property part (./layout/parts.js): a property of the item the widget
+ *   { property, format? }  a property element (./layout/elements.js): a property of the item the widget
  *                          shows (its source: ./layout/source.js) or a source's list (its
  *                          length: "people"), filled in when the page is built; format
  *                          "{value} photos"

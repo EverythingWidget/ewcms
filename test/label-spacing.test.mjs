@@ -30,7 +30,7 @@ test('the label gap is one token: a label row → its control, the same everywhe
   }
   // the Scroll backdrop's switches are label-row actions of a Field: no taller row of their own
   assert.doesNotMatch(read(DIR + 'ScrollBackdrop.svelte'), /min-height: calc\(24px/);
-  assert.doesNotMatch(read(DIR + 'ColorPart.svelte'), /\.tf__label \{/);
+  assert.doesNotMatch(read(DIR + 'ColorElement.svelte'), /\.tf__label \{/);
 });
 
 test("a hidden pane that stays laid out hides all of it: an unsaved dot's visible can't show through", () => {

@@ -29,7 +29,7 @@
   import { pairedHalves } from './source-items.js';
   import SourceField from './SourceField.svelte';
   import { sourceFile } from '../../render/files.js';
-  import { isParts } from '../../render/layout/parts.js';
+  import { isElements } from '../../render/layout/elements.js';
   import { presetOf } from '../../widgets/list/presets.js';
   import { MISSING_OPTIONS } from '../widget-layout.js';
 
@@ -80,7 +80,7 @@
   }
 
   // a switch or a choice can change what the widget shows: rendered again
-  // a value with properties (parts) shows the item's: rendered again too
+  // a value with properties (elements) shows the item's: rendered again too
   // a photo too: its <img> (srcset, size) is the render's; there may be none yet (F75)
   function setValue(f, value) {
     const structure =
@@ -89,8 +89,8 @@
       f.type === 'select' ||
       f.type === 'seg' ||
       f.type === 'spot' ||
-      isParts(value) ||
-      isParts(live.get(f.file, f.ptr));
+      isElements(value) ||
+      isElements(live.get(f.file, f.ptr));
     const typed =
       !['boolean', 'select', 'seg', 'spot', 'photo'].includes(f.type) && typeof value !== 'object';
     live.store.set(f.file, f.ptr, value, {

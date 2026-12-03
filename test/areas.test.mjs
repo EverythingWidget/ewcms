@@ -338,8 +338,8 @@ test("Theme: Typography and Layout of theme.json, no Fonts and styles row; a tem
   assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2], at.join(' '));
   assert.doesNotMatch(theme, /title="Type"/);
   assert.doesNotMatch(theme, /<Collapsible|key="theme:color"|key="theme:typography"|key="theme:layout"/);
-  assert.match(theme, /data-theme-part=\{s.id\}/);
-  assert.match(theme, /ui.themePart/);
+  assert.match(theme, /data-theme-element=\{s.id\}/);
+  assert.match(theme, /ui.themeElement/);
   assert.match(theme, /backLabel="Back to Theme"/);
   assert.match(theme, /<span class="ah__to">Theme<\/span>/);
   assert.match(theme, /edit="\{THEME\}#\/layout\/containedCols"/);

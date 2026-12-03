@@ -58,7 +58,7 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
 - ~~**List rows.**~~ A click-to-open row is `ListItemRow` (`tone` area or modal); `ExplorerRow`,
   `AreaCard` and Sources' `.srow` are gone. A new value list is still `ListField`. ListField
   can use the same chrome later (not this change).
-- **Color wells.** `ColorSlot` (a 64px card) and `ColorPart`'s role swatches (compact) both open
+- **Color wells.** `ColorSlot` (a 64px card) and `ColorElement`'s role swatches (compact) both open
   `ColorPicker`; one well with two sizes is coming. Keep compact compact.
 - ~~**Tokens.**~~ Z-indexes are the `--z-*` tokens; durations are `--dur-fast` (0.2s),
   `--dur-base` (0.3s) and `--dur-slow` (0.5s) in `_tokens.scss`. Hex only in `_tokens.scss`.

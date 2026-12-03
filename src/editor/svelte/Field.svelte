@@ -33,13 +33,13 @@
                   a slider: after its box, outside it
     suggestions   a text field: a datalist of offered values
     readValue     view=read: the text shown (else `value`)
-  Bindings (a widget's setting: parts, src/render/layout/parts.js):
+  Bindings (a widget's setting: elements, src/render/layout/elements.js):
     binds     the item's properties this one can show, [{ value, label, hint }] (null: it can't
               bind). A picker at the end of the label row: Custom (its own text: what it showed
               becomes it), one of them (stores [{ "property": "<name>" }]) or, a text field,
               Text with properties (typed words and chips, a + Property menu); `from` names the
               item in the picker's group
-    formats   a text field: its input holds chips (PartsInput.svelte): typing {name} is the
+    formats   a text field: its input holds chips (ElementsInput.svelte): typing {name} is the
               same as picking it; `lists` (the sources: {people} shows how many) are offered
               too, `names` (properties and sources) are the names that aren't a warning chip;
               `listItems` (a List's: how many items it shows, else null) offers {items} under
@@ -49,9 +49,9 @@
 <script>
   import { onDestroy } from 'svelte';
   import { parseInput as parseValue } from '../../render/property-types.js';
-  import { isParts, isWhole } from '../../render/layout/parts.js';
-  import PartsInput from './PartsInput.svelte';
-  import { partOfName } from '../lib/parts-input.js';
+  import { isElements, isWhole } from '../../render/layout/elements.js';
+  import ElementsInput from './ElementsInput.svelte';
+  import { elementOfName } from '../lib/elements-input.js';
   import { showValue } from '../lib/show-value.js';
   import { atLimit, stepNumber } from '../lib/number-step.js';
   import { commitDelay } from '../lib/commit-delay.js';
@@ -183,15 +183,15 @@
     onvalue(next);
   }
 
-  // ---- bindings: a value with properties (parts)
-  const parts = $derived(isParts(value));
+  // ---- bindings: a value with properties (elements)
+  const withElements = $derived(isElements(value));
   // an outer item's ({ of: "parent" }): "parent:title", as its option's value
   const whole = $derived(
     isWhole(value) ? (value[0].of === 'parent' ? 'parent:' : '') + value[0].property : null,
   );
-  // a text field holds chips (PartsInput); any other type's field shows the item's, read only
+  // a text field holds chips (ElementsInput); any other type's field shows the item's, read only
   const chips = $derived(!!binds && formats);
-  const bound = $derived(parts && !chips);
+  const bound = $derived(withElements && !chips);
   const bindOptions = $derived.by(() => {
     const list = binds || [];
     return whole &&
@@ -205,7 +205,7 @@
   const MIXED = '\u0000mixed'; // Text with properties
   let mixed = $state(false); // Text with properties picked, no property in it yet
   const pickValue = $derived(
-    parts && !whole ? MIXED : whole ? `p:${whole}` : mixed && chips ? MIXED : CUSTOM,
+    withElements && !whole ? MIXED : whole ? `p:${whole}` : mixed && chips ? MIXED : CUSTOM,
   );
   const pickOptions = $derived([
     { group: '', options: [{ value: CUSTOM, label: 'Custom', hint: 'your own text' }] },
@@ -237,10 +237,10 @@
     mixed = v === MIXED;
     if (v === MIXED) return;
     if (v === CUSTOM)
-      return onvalue(typeof resolved === 'string' && parts ? resolved : parts ? '' : (value ?? ''));
-    onvalue([partOfName(v.slice(2))]);
+      return onvalue(typeof resolved === 'string' && withElements ? resolved : withElements ? '' : (value ?? ''));
+    onvalue([elementOfName(v.slice(2))]);
   }
-  const add = { insert: null }; // PartsInput's: a chip at its caret
+  const add = { insert: null }; // ElementsInput's: a chip at its caret
   const addOptions = $derived([
     ...(bindOptions.length
       ? [
@@ -305,7 +305,7 @@
         <Switch {label} checked={!!value} {disabled} {onfocus} onchange={onvalue} />
       {/if}
       {#if binds}
-        <span class={['tf__pick', parts && 'is-bound']}>
+        <span class={['tf__pick', withElements && 'is-bound']}>
           <Select
             compact
             aria-label="{label}: its value"
@@ -350,7 +350,7 @@
       <i class="fa-solid fa-lock" aria-hidden="true"></i>
     </div>
   {:else if chips}
-    <PartsInput
+    <ElementsInput
       id={uid}
       {value}
       {names}

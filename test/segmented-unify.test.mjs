@@ -51,7 +51,7 @@ test('every segmented group is a SegmentedControl', () => {
     'AddPageModal.svelte': 1,
     'AnimEditor.svelte': 1,
     'App.svelte': 1,
-    'ColorPart.svelte': 1,
+    'ColorElement.svelte': 1,
     'EntrancePageCurtain.svelte': 1,
     'MotionField.svelte': 1,
     'SectionSettings.svelte': 1,

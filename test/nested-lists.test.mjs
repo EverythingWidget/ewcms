@@ -20,8 +20,8 @@ import {
 } from '../src/widgets/list/nested.js';
 import { presetOf, cloneTemplate } from '../src/widgets/list/presets.js';
 import { PRESET_STYLES, styleProblems } from '../src/widgets/list/item-style.js';
-import { partLabel, partText } from '../src/render/layout/parts.js';
-import { chipHtml, partOfName } from '../src/editor/lib/parts-input.js';
+import { elementLabel, elementText } from '../src/render/layout/elements.js';
+import { chipHtml, elementOfName } from '../src/editor/lib/elements-input.js';
 import { innerSourceFor, newStackWidget } from '../src/editor/lib/item-template.js';
 import { SITE_A, withPhoto } from './fixtures/index.mjs';
 
@@ -285,10 +285,10 @@ test('a third level never renders: it warns', () => {
 
 test('{parent: title}: the outer item, its chip and label, read back in the editor', () => {
   const part = { property: 'title', of: 'parent' };
-  assert.equal(partLabel(part), '{parent: title}');
-  assert.equal(partText(part, { item: { title: 'x' }, parent: { title: 'Noor' } }), 'Noor');
-  assert.deepEqual(partOfName('parent:title'), part);
-  assert.deepEqual(partOfName('title'), { property: 'title' });
+  assert.equal(elementLabel(part), '{parent: title}');
+  assert.equal(elementText(part, { item: { title: 'x' }, parent: { title: 'Noor' } }), 'Noor');
+  assert.deepEqual(elementOfName('parent:title'), part);
+  assert.deepEqual(elementOfName('title'), { property: 'title' });
   const chip = chipHtml(part, new Set());
   assert.match(chip, /data-of="parent"/);
   assert.match(chip, /\{parent: title\}/);
