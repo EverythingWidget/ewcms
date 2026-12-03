@@ -103,7 +103,7 @@ test('the widget pop-up stays closed after the user closes it (F14, F30)', () =>
   assert.match(cp, /onclose=\{dismissWidgetPopup\}/);
 });
 
-test('a duplicate goes below the section as shown, not over a tall auto text (F23)', () => {
+test('a duplicate is offset from the original as shown, not stacked below the section (F45)', () => {
   const store = fresh();
   addSection(store, F, 'photo');
   const sec = () => store.current[F].sections[0];
@@ -111,10 +111,14 @@ test('a duplicate goes below the section as shown, not over a tall auto text (F2
   sec().widgets[0].layout.base = { col: 1, span: 64, row: 12 };
   const id = sec().widgets[0].id;
   const [copy] = duplicateWidgets(store, F, 0, [id], { shown: { [id]: { row: 12, rows: 28 } } });
-  assert.equal(baseOf(sec().widgets.find((w) => w.id === copy)).row, 40);
-  // no preview: as stored (an auto widget counts as a guess)
+  const placed = baseOf(sec().widgets.find((w) => w.id === copy));
+  assert.equal(placed.col, 3);
+  assert.equal(placed.row, 14); // shown row 12 + 2, not below its 28-row height
+  // no preview: offset from the stored row
   const [again] = duplicateWidgets(store, F, 0, [id]);
-  assert.ok(baseOf(sec().widgets.find((w) => w.id === again)).row > 12);
+  const next = baseOf(sec().widgets.find((w) => w.id === again));
+  assert.equal(next.col, 3);
+  assert.equal(next.row, 14);
 });
 
 test('a Contact form or Button added on a Dutch site has Dutch texts (F62)', () => {
@@ -157,7 +161,7 @@ test('a new List is all columns wide, its tiles a useful size (F81)', () => {
   assert.equal(list.size, undefined); // Auto
 });
 
-test("a duplicate with a phone area of its own goes below the phone's widgets too, not on its original (G5)", () => {
+test("a duplicate with a phone area of its own is offset on the phone grid too (G5)", () => {
   const store = fresh();
   addSection(store, F, 'photo');
   const sec = () => store.current[F].sections[0];
@@ -165,11 +169,12 @@ test("a duplicate with a phone area of its own goes below the phone's widgets to
   sec().widgets[0].layout.phone = { col: 1, span: 60, row: 12, rows: 20 };
   const [copy] = duplicateWidgets(store, F, 0, [id]);
   const phone = (w) => sec().widgets.find((x) => x.id === w).layout.phone;
-  assert.equal(phone(copy).row, 32);
+  assert.equal(phone(copy).col, 1); // full width: no room to shift sideways
+  assert.equal(phone(copy).row, 14);
   assert.equal(phone(copy).span, 60);
-  // as the phone preview shows them
+  // as the phone preview shows them: offset from the shown row
   const [again] = duplicateWidgets(store, F, 0, [id], {
-    shownPhone: { [id]: { row: 12, rows: 20 }, [copy]: { row: 32, rows: 30 } },
+    shownPhone: { [id]: { row: 12, rows: 20 }, [copy]: { row: 14, rows: 30 } },
   });
-  assert.equal(phone(again).row, 62);
+  assert.equal(phone(again).row, 14);
 });

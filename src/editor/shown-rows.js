@@ -2,9 +2,10 @@ import { PHONE_MQ } from '../render/layout/grid.js';
 
 /**
  * Where widgets `ids` are in the preview `doc` now: { id: { row, rows } } (rows.js's --fr /
- * --frs: an auto widget's real height, a follower's row), so a new or duplicated widget goes
- * below all of them (layout-ops.js below). None on the phone grid (its rows are not these);
- * `phone`: the phone grid's instead (none unless the preview shows the phone).
+ * --frs: an auto widget's real height, a follower's row), so a new widget goes below all of
+ * them (layout-ops.js below) and a duplicate is offset from where its original sits. None on
+ * the phone grid (its rows are not these); `phone`: the phone grid's instead (none unless the
+ * preview shows the phone).
  */
 export function shownRows(doc, ids, { phone = false } = {}) {
   const out = {};

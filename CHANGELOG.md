@@ -258,6 +258,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A duplicated widget lands slightly offset from the original (F45).** The copy is two cells
+  right and two down (two left when it would pass the section's right edge), so it is a
+  visible separate copy you can pick up and move. Other widgets stay where they are: no
+  automatic re-layout. The same for a group, which keeps its shape. The copy is selected
+  afterwards.
+
 - **A template Button's Link picker (and every template field's "its value" picker) opens again (F17).**
   Its option list had two groups with no name (Custom, Text with properties), which the list used as
   the same key and refused to draw. Groups are keyed by position when they have no name.

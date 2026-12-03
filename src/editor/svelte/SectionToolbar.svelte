@@ -98,10 +98,9 @@
   const them = $derived(one ? 'it' : 'them');
   function duplicateGroup() {
     if (!group) return;
-    // below the section's widgets as the preview shows them (an auto text's real height, F23)
+    // the originals' rows as the preview shows them (an auto text's real height, a follower's row)
     const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
     const shown = shownRows(bridge?.doc, ids);
-    // and on the phone grid, for copies with a phone area of their own (G5)
     const shownPhone = shownRows(bridge?.doc, ids, { phone: true });
     const copies = run(duplicateWidgets, { shown, shownPhone });
     if (copies?.length) selectWidgets(copies);

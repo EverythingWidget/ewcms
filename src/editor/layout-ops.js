@@ -44,6 +44,32 @@ const listOf = (store, file) => {
 };
 const write = (store, file, list, structure = true) =>
   store.set(file, '/sections', list, { source: 'panel', structure });
+
+/**
+ * Cells a duplicate is shifted from its original: right and down, or left when it would pass
+ * the section's last column (Squarespace-style: a visible copy you can pick up; no re-layout).
+ */
+export const DUP_SHIFT = 2;
+
+/**
+ * The shared column shift for `areas` ({ col, span }) so each stays inside `cols`: `DUP_SHIFT`
+ * right when every one fits, that many left when not, then clamped so none pass column 1.
+ */
+export function shiftCol(areas, cols, shift = DUP_SHIFT) {
+  const list = Array.isArray(areas) && areas.length ? areas : [{ col: 1, span: 1 }];
+  const overflow = list.some((a) => a.col + shift + a.span - 1 > cols);
+  let dx = overflow ? -shift : shift;
+  const left = Math.min(...list.map((a) => a.col));
+  if (left + dx < 1) dx = 1 - left;
+  return dx;
+}
+
+/** The row of an area as the preview shows it (`shown[id]`), else as stored. */
+function shownRow(id, stored, shown) {
+  const s = shown?.[id];
+  return Number.isInteger(s?.row) && s.row >= 1 ? s.row : stored;
+}
+
 /**
  * A section's stored rows made to agree with its links (src/render/layout/links.js): a linked
  * widget's stored row is its leader's stored bottom + 1 + its gap (desktop; on the phone grid
@@ -306,27 +332,6 @@ const below = (section, shown = {}) =>
     }),
   ) + 1;
 
-/** The first phone row below the section's widgets (`shown`: as the phone preview shows them,
- *  { id: { row, rows } }; else those with a phone area, as stored); 0 when none. */
-const belowPhone = (section, shown = {}) => {
-  // as shown: every widget (a stacked one too); as stored: those with a phone area
-  const own = (section.widgets || []).filter(
-    (widget) => shown[widget.id] || hasPhoneArea(phoneOf(widget)),
-  );
-  if (!own.length) return 0;
-  return (
-    Math.max(
-      ...own.map((widget) => {
-        const s = shown[widget.id];
-        if (Number.isInteger(s?.row) && Number.isInteger(s?.rows) && s.rows > 0)
-          return s.row + s.rows - 1;
-        const p = placeOf(phoneOf(widget), MCOLS);
-        return p.row + (phoneOf(widget).rows ?? GUESS) - 1;
-      }),
-    ) + 1
-  );
-};
-
 /** A new widget of `type` in section `at` (addedWidget's size), below its other widgets (free: no link). */
 export function addWidget(store, file, at, type, { shown } = {}) {
   const list = listOf(store, file);
@@ -359,17 +364,12 @@ export function addWidget(store, file, at, type, { shown } = {}) {
   return widget;
 }
 
-/** A copy of widget `j` of section `at` (new id), right after it in order and below the others. */
+/** A copy of widget `j` of section `at` (new id), right after it in order, offset from it. */
 export function duplicateWidget(store, file, at, j) {
-  const list = listOf(store, file);
-  const section = list[at];
-  const copy = copyOf(section.widgets[j], 'w', idsOf(list));
-  // a copy is free (its links were the original's place)
-  setBase(copy, { row: below(section), link: undefined });
-  if (phoneOf(copy)) setPhone(copy, { link: undefined });
-  section.widgets.splice(j + 1, 0, copy);
-  write(store, file, list);
-  return copy;
+  const id = listOf(store, file)[at]?.widgets?.[j]?.id;
+  if (!id) return;
+  const [copyId] = duplicateWidgets(store, file, at, [id]);
+  return listOf(store, file)[at].widgets.find((widget) => widget.id === copyId);
 }
 
 /** Widget `from` of section `at` moved to index `to` in its order (its paint order among widgets of the same layer). */
@@ -653,8 +653,11 @@ export function removeWidgets(store, file, at, ids) {
 }
 
 /**
- * Copies of widgets `ids` of section `at` (new ids, free, below the others as `shown`, see
- * below; a phone area below the phone's as `shownPhone`): the copies' ids.
+ * Copies of widgets `ids` of section `at` (new ids, free, offset from the originals by
+ * DUP_SHIFT cells right and down, or left when a copy would pass the last column; `shown` /
+ * `shownPhone`: each original's row as the preview shows it, an auto widget's or a
+ * follower's). The group keeps its shape. No re-layout: other widgets stay where they are.
+ * The copies' ids, in the same order as `ids` that were found.
  */
 export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {}) {
   const list = listOf(store, file);
@@ -662,21 +665,38 @@ export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {
   const js = indexesOf(section, ids);
   if (!js.length) return [];
   const taken = idsOf(list);
-  const row = below(section, shown);
-  const top = Math.min(...js.map((j) => placeOf(baseOf(section.widgets[j])).row));
-  // their phone areas too: below the phone's placed widgets, not on top of the originals (G5)
-  const phoneRow = belowPhone(section, shownPhone);
-  const phoneRowOf = (widget) => placeOf(phoneOf(widget), MCOLS).row;
-  const placed = js.map((j) => section.widgets[j]).filter((w) => hasPhoneArea(phoneOf(w)));
-  const phoneTop = placed.length ? Math.min(...placed.map(phoneRowOf)) : 0;
+  const areaOf = (widget, phone = false) => {
+    const pos = phone ? phoneOf(widget) : baseOf(widget);
+    const p = placeOf(pos, phone ? MCOLS : COLS);
+    return {
+      col: p.col,
+      span: p.span,
+      row: shownRow(widget.id, p.row, phone ? shownPhone : shown),
+    };
+  };
+  const originals = js.map((j) => section.widgets[j]);
+  const dx = shiftCol(
+    originals.map((widget) => areaOf(widget)),
+    COLS,
+  );
+  const phoneOnes = originals.filter((widget) => hasPhoneArea(phoneOf(widget)));
+  const phoneDx = phoneOnes.length
+    ? shiftCol(
+        phoneOnes.map((widget) => areaOf(widget, true)),
+        MCOLS,
+      )
+    : 0;
   const copies = [];
   for (const j of js.reverse()) {
-    const copy = copyOf(section.widgets[j], 'w', taken);
-    // the group keeps its shape, below the section's widgets
-    setBase(copy, { row: row + placeOf(baseOf(section.widgets[j])).row - top, link: undefined });
-    if (hasPhoneArea(phoneOf(copy)))
-      setPhone(copy, { row: phoneRow + phoneRowOf(copy) - phoneTop, link: undefined });
-    else if (phoneOf(copy)) setPhone(copy, { link: undefined });
+    const src = section.widgets[j];
+    const copy = copyOf(src, 'w', taken);
+    const a = areaOf(src);
+    // a copy is free (its links were the original's place) and sits offset from it
+    setBase(copy, { col: a.col + dx, row: a.row + DUP_SHIFT, link: undefined });
+    if (hasPhoneArea(phoneOf(copy))) {
+      const m = areaOf(src, true);
+      setPhone(copy, { col: m.col + phoneDx, row: m.row + DUP_SHIFT, link: undefined });
+    } else if (phoneOf(copy)) setPhone(copy, { link: undefined });
     section.widgets.splice(j + 1, 0, copy);
     copies.unshift(copy.id);
   }

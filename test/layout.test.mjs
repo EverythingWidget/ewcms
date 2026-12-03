@@ -390,7 +390,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   assert.ok(isId(w.id, 'w'));
   duplicateWidget(store, F, 0, 1);
   assert.deepEqual(types()[0], 'photo+button+button');
-  assert.equal(flat(sections()[0].widgets[2]).pos.row, 15); // below the Auto one's guessed 8 rows
+  assert.deepEqual(flat(sections()[0].widgets[2]).pos, { col: 3, span: 40, row: 9 }); // 2 right, 2 down
   moveWidget(store, F, 0, 2, 0);
   assert.deepEqual(types()[0], 'button+photo+button');
   // to another section: free, below its widgets; one undo step
