@@ -11,18 +11,18 @@ const w = (id, base, extra = {}) => ({ id, type: 'text', layout: { base }, ...ex
 const page = () => ({
   version: 1,
   kind: 'page',
-  id: 'pg-home',
+  id: 'pag-home',
   meta: { title: 'Home', description: 'x' },
   sections: [
     {
-      id: 's-aaaa',
+      id: 'sec-aaaa',
       widgets: [
-        w('w-aaaa', { col: 1, span: 24, row: 1 }),
-        w('w-bbbb', { col: 1, span: 24, row: 8 }),
-        w('w-cccc', { col: 30, span: 24, row: 1, rows: 6 }, { size: 'rows' }),
+        w('wdg-aaaa', { col: 1, span: 24, row: 1 }),
+        w('wdg-bbbb', { col: 1, span: 24, row: 8 }),
+        w('wdg-cccc', { col: 30, span: 24, row: 1, rows: 6 }, { size: 'rows' }),
       ],
     },
-    { id: 's-bbbb', widgets: [] },
+    { id: 'sec-bbbb', widgets: [] },
   ],
 });
 
@@ -31,15 +31,15 @@ test('a duplicated section: its links follow its own copies (else the page fails
   const page = {
     sections: [
       {
-        id: 's-aaaa',
+        id: 'sec-aaaa',
         widgets: [
-          { id: 'w-aaaa', type: 'text', layout: { base: { col: 1, span: 10, row: 1, rows: 2 } } },
+          { id: 'wdg-aaaa', type: 'text', layout: { base: { col: 1, span: 10, row: 1, rows: 2 } } },
           {
-            id: 'w-bbbb',
+            id: 'wdg-bbbb',
             type: 'text',
             layout: {
-              base: { col: 1, span: 10, row: 4, rows: 2, link: { to: 'w-aaaa', gap: 1 } },
-              phone: { link: { to: 'w-aaaa', gap: 1 } },
+              base: { col: 1, span: 10, row: 4, rows: 2, link: { to: 'wdg-aaaa', gap: 1 } },
+              phone: { link: { to: 'wdg-aaaa', gap: 1 } },
             },
           },
         ],
@@ -54,18 +54,18 @@ test('a duplicated section: its links follow its own copies (else the page fails
   assert.ok(ids.every((id) => !a.widgets.some((w) => w.id === id)));
   assert.equal(b.widgets[1].layout.base.link.to, ids[0], 'desktop link: its own copy');
   assert.equal(b.widgets[1].layout.phone.link.to, ids[0], 'phone link: its own copy');
-  assert.equal(a.widgets[1].layout.base.link.to, 'w-aaaa', 'the original untouched');
+  assert.equal(a.widgets[1].layout.base.link.to, 'wdg-aaaa', 'the original untouched');
 });
 
 test('sections deleted at once, several in one undo step', () => {
   const F = P;
   const store = createStore();
   store.load({ [F]: page() });
-  assert.equal(removeSections(store, F, ['s-aaaa', 's-bbbb']), true);
+  assert.equal(removeSections(store, F, ['sec-aaaa', 'sec-bbbb']), true);
   assert.deepEqual(store.current[F].sections, []);
   store.undo();
   assert.deepEqual(store.current[F], page());
-  assert.equal(removeSections(store, F, ['s-zzzz']), false);
+  assert.equal(removeSections(store, F, ['sec-zzzz']), false);
   const card = src('svelte/SectionCard.svelte');
   assert.doesNotMatch(card, /alertdialog|deleting/);
   const tb = src('svelte/SectionToolbar.svelte');

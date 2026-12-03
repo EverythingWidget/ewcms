@@ -36,7 +36,7 @@ so every role and smart color on the page follows them.
 {
   "version": 1,
   "kind": "page",
-  "id": "pg-k3x9",
+  "id": "pag-k3x9",
   "palette": [null, "#2a241e", null, null, null],
   "sections": []
 }

@@ -132,7 +132,7 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
 
 test("item resolution: Item picks one, From URL the page's matches, None nothing", () => {
   const daan = content.sources.people.find((p) => p.slug === 'daan-okafor');
-  const item = { source: { mode: 'item', from: 'people', id: 'p-3pdk' } };
+  const item = { source: { mode: 'item', from: 'people', id: 'itm-3pdk' } };
   assert.equal(widgetItems(content, {}, item).item, daan);
   assert.equal(widgetItems(content, {}, item).source, 'people');
   const url = {
@@ -144,7 +144,7 @@ test("item resolution: Item picks one, From URL the page's matches, None nothing
   };
   assert.equal(widgetItems(content, { params: { person: 'noor-vermeer' } }, url).item, noor);
   assert.equal(widgetItems(content, { params: { person: 'nobody' } }, url).item, null);
-  const missing = { source: { mode: 'item', from: 'people', id: 'p-zzzz' } };
+  const missing = { source: { mode: 'item', from: 'people', id: 'itm-zzzz' } };
   assert.equal(widgetItems(content, {}, missing).item, null);
   assert.equal(widgetItems(content, {}, {}).item, null);
   assert.equal(widgetItems(content, {}, {}).source, null);
@@ -183,7 +183,7 @@ test('a normal page: a widget with an item; without one its bound fields are emp
       { style: 'title', text: [{ property: 'title', format: '{value}, model' }] },
       { style: 'paragraph', text: [{ property: 'body' }] },
     ],
-    source: { mode: 'item', from: 'people', id: 'p-qw7b' },
+    source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
   };
   const page = [newSection(ids, [heading])];
   const html = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
@@ -195,7 +195,7 @@ test('a normal page: a widget with an item; without one its bound fields are emp
   // every field part missing: the widget isn't on the site (its own text "Featured" too)
   assert.doesNotMatch(empty, /Featured|wgt--text/);
   // one of two missing: the rest shows, the missing part is empty
-  heading.source = { mode: 'item', from: 'people', id: 'p-qw7b' };
+  heading.source = { mode: 'item', from: 'people', id: 'itm-qw7b' };
   heading.body[2].text = [{ t: 'Agent: ' }, { property: 'zz' }, { t: '.' }];
   const some = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
   assert.match(some, /Noor Vermeer, model/);
@@ -242,25 +242,25 @@ test('bindingProblems: schema-aware errors and warnings', () => {
           newSection(ids, [
             widget({
               title: [{ property: 'title' }],
-              source: { mode: 'item', from: 'people', id: 'p-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
             }),
             widget({
               title: [{ property: 'nope' }],
-              source: { mode: 'item', from: 'people', id: 'p-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
             }),
             widget({
               title: [{ property: 'photos' }],
-              source: { mode: 'item', from: 'people', id: 'p-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
             }),
             widget({
               title: [{ property: 'title', format: '{value}!' }],
-              source: { mode: 'item', from: 'people', id: 'p-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
             }),
             widget({ title: [{ property: 'title' }] }),
-            widget({ title: 'x', source: { mode: 'item', from: 'nope', id: 'p-aaaa' } }),
+            widget({ title: 'x', source: { mode: 'item', from: 'nope', id: 'itm-aaaa' } }),
             widget({
               title: [{ property: 'title' }],
-              source: { mode: 'item', from: 'people', id: 'p-zzzz' },
+              source: { mode: 'item', from: 'people', id: 'itm-zzzz' },
             }),
           ]),
         ],
@@ -289,7 +289,7 @@ test('validation: the shape of bindings and items', () => {
   const page = (patch, type = 'button') => ({
     version: 1,
     kind: 'page',
-    id: 'pg-t004',
+    id: 'pag-t004',
 
     sections: [newSection(ids, [{ ...newWidget(type, ids), ...patch }])],
   });
@@ -300,7 +300,7 @@ test('validation: the shape of bindings and items', () => {
   );
   assert.deepEqual(checkContent(F, page({ config: { link: [{ property: 'slug' }] } })), []);
   assert.deepEqual(
-    checkContent(F, page({ source: { mode: 'item', from: 'people', id: 'p-aaaa' } })),
+    checkContent(F, page({ source: { mode: 'item', from: 'people', id: 'itm-aaaa' } })),
     [],
   );
   const one = (p, type) => checkContent(F, page(p, type)).join('; ');
@@ -309,7 +309,7 @@ test('validation: the shape of bindings and items', () => {
   // the old shape: a clear error, no silent fallback
   assert.match(one({ label: { bind: 'a' } }), /must be elements now: \[\{ "property"/);
   assert.match(one({ item: 'people' }), /"item" must be/);
-  assert.match(one({ item: { source: 'People!', id: 'p-aaaa' } }), /"item" must be/);
+  assert.match(one({ item: { source: 'People!', id: 'itm-aaaa' } }), /"item" must be/);
   assert.match(
     one({ fields: [{ property: 'body' }] }, 'form'),
     /"fields" must be a list of its own/,
@@ -344,20 +344,20 @@ test('Save refuses bindings that do not fit the schema', () => {
   fs.mkdirSync(path.join(root, 'content/en/pages/x'), { recursive: true });
   fs.writeFileSync(
     path.join(root, 'content/en', F),
-    '{ "version": 1, "kind": "page", "id": "pg-xxxx" }',
+    '{ "version": 1, "kind": "page", "id": "pag-xxxx" }',
   );
   const ids = new Set();
   const page = (title) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-t005',
+    id: 'pag-t005',
 
     sections: [
       newSection(ids, [
         {
           ...newWidget('button', ids),
           label: title,
-          source: { mode: 'item', from: 'people', id: 'p-qw7b' },
+          source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
         },
       ]),
     ],

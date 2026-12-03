@@ -17,17 +17,17 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const people = {
   target: { kind: 'page', path: '/photography/people/', title: 'People' },
   title: 'People',
-  widget: 'w-list',
+  widget: 'wdg-list',
   widgetTab: 'content',
   panelY: 120,
   popupY: 40,
   path: '/photography/people/',
 };
 const album = {
-  target: { kind: 'item-template', id: 't-acrp', title: 'Album card (portrait)' },
+  target: { kind: 'item-template', id: 'tpl-acrp', title: 'Album card (portrait)' },
   title: 'Album card (portrait)',
-  widget: 'w-inner',
-  path: '/__template/t-acrp/',
+  widget: 'wdg-inner',
+  path: '/__template/tpl-acrp/',
 };
 
 test('push and pop: one level, then nested, popped one level at a time', () => {
@@ -62,7 +62,7 @@ test('the path back: the origins only (never the template open), a template by i
     originCrumbs([people]).map((c) => c.label),
     ['People'],
   );
-  const names = { 't-acrp': 'Album card' };
+  const names = { 'tpl-acrp': 'Album card' };
   assert.deepEqual(
     originCrumbs([people, album], (id) => names[id]).map((c) => c.label),
     ['People', 'Album card'],
@@ -77,21 +77,21 @@ test('the path back: the origins only (never the template open), a template by i
 test('Used in N lists: Lists on pages, the header, the footer and in templates; not other widgets', () => {
   const list = (template) => ({ type: 'list', config: { template } });
   const files = {
-    'pages/index.json': { sections: [{ widgets: [list('t-acrp'), list('preset:card')] }] },
-    'pages/photography/people/index.json': { sections: [{ widgets: [list('t-acrp')] }] },
-    'footer.json': { sections: [{ widgets: [list('t-acrp')] }] },
+    'pages/index.json': { sections: [{ widgets: [list('tpl-acrp'), list('preset:card')] }] },
+    'pages/photography/people/index.json': { sections: [{ widgets: [list('tpl-acrp')] }] },
+    'footer.json': { sections: [{ widgets: [list('tpl-acrp')] }] },
     'header.json': { sections: [] },
-    'templates/t-prow.json': {
+    'templates/tpl-prow.json': {
       sections: [
-        { widgets: [list('t-acrp'), { type: 'details', config: { template: 't-acrp' } }] },
+        { widgets: [list('tpl-acrp'), { type: 'details', config: { template: 'tpl-acrp' } }] },
       ],
     },
-    'templates/t-acrp.json': { sections: [{ widgets: [{ type: 'text' }] }] },
+    'templates/tpl-acrp.json': { sections: [{ widgets: [{ type: 'text' }] }] },
     // not a document: a source never counts
-    'sources/people.json': { items: [{ type: 'list', config: { template: 't-acrp' } }] },
+    'sources/people.json': { items: [{ type: 'list', config: { template: 'tpl-acrp' } }] },
   };
-  assert.equal(listUses(files, 't-acrp'), 4);
-  assert.equal(listUses(files, 't-none'), 0);
+  assert.equal(listUses(files, 'tpl-acrp'), 4);
+  assert.equal(listUses(files, 'tpl-none'), 0);
   assert.equal(listUses(files, ''), 0);
   assert.equal(usesLabel(0), 'Used in 0 lists');
   assert.equal(usesLabel(1), 'Used in 1 list');
@@ -152,7 +152,7 @@ test('a List inside a template gets Edit template; Back returns to that template
   );
   // the subtitle is only the parent path (never the template open)
   assert.deepEqual(
-    originCrumbs([people, album], (id) => ({ 't-acrp': 'Album card' })[id]).map((c) => c.label),
+    originCrumbs([people, album], (id) => ({ 'tpl-acrp': 'Album card' })[id]).map((c) => c.label),
     ['People', 'Album card'],
   );
   assert.equal(backLabelOf([people, album]), 'Back to Album card (portrait)');

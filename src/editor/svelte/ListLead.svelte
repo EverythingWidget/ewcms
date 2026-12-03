@@ -7,12 +7,12 @@
   ListField on config.items (each item a border-only card; Add under the items). Only the active pane is in the flow (the other is unmounted)
   so the pop-up is content-height.
   Template (config.template, both modes): the presets, then the site's templates
-  (content/templates/t-….json); Duplicate template / Edit template sit on their own row
+  (content/templates/tpl-….json); Duplicate template / Edit template sit on their own row
   under the full-width selector. Edit template opens it in the template editor; its Back
   returns here (the List selected, this pop-up on the same tab: ui.originStack). Duplicate copies the one picked into a new template file
   (POST /__editor/templates, kept in the store at once) and points the List at it. That
   switch is saved at once when the page had no other unsaved edits; otherwise it stays an
-  unsaved edit and the note under the row says "Saved as template t-…". The note line is
+  unsaved edit and the note under the row says "Saved as template tpl-…". The note line is
   always laid out: no shift.
 -->
 <script>

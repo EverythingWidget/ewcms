@@ -35,10 +35,10 @@ test('titles: the site template around the page title; home in full', () => {
     'pages/about/index.json': {
       sections: [
         {
-          id: 's-aaaa',
+          id: 'sec-aaaa',
           widgets: [
             {
-              id: 'w-aaaa',
+              id: 'wdg-aaaa',
               type: 'text',
               body: [{ style: 'title', text: [{ t: 'About me' }] }],
             },
@@ -194,7 +194,7 @@ test('validation: page meta and site defaults', () => {
     checkContent('pages/a/index.json', {
       version: 1,
       kind: 'page',
-      id: 'pg-t009',
+      id: 'pag-t009',
 
       meta: { noindex: true, title: 'A' },
     }),
@@ -204,7 +204,7 @@ test('validation: page meta and site defaults', () => {
     checkContent('pages/a/index.json', {
       version: 1,
       kind: 'page',
-      id: 'pg-t010',
+      id: 'pag-t010',
 
       meta: { noindex: 'yes' },
     }),

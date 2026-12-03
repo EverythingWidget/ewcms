@@ -42,7 +42,7 @@ test('[param] template: a page per item, slug property or slugified name', () =>
     'sources/people.json': {
       version: 1,
       kind: 'page',
-      id: 'pg-t029',
+      id: 'pag-t029',
 
       items: [{ slug: 'noor', name: 'Noor' }, { name: 'Daan Ökafor' }],
     },
@@ -71,7 +71,7 @@ test('a fixed page beats the template for the same slug', () => {
     'sources/people.json': {
       version: 1,
       kind: 'page',
-      id: 'pg-t030',
+      id: 'pag-t030',
 
       items: [
         { slug: 'noor', name: 'Noor' },
@@ -97,7 +97,7 @@ test('missing, invalid and duplicate slugs warn and get no page', () => {
     'sources/people.json': {
       version: 1,
       kind: 'page',
-      id: 'pg-t031',
+      id: 'pag-t031',
 
       items: [{ slug: 'a' }, { slug: 'a' }, {}, { slug: 'Not Valid' }],
     },
@@ -137,7 +137,7 @@ test('placeholder items: noindex, so not in the sitemap', () => {
     'sources/people.json': {
       version: 1,
       kind: 'page',
-      id: 'pg-t032',
+      id: 'pag-t032',
 
       items: [{ name: 'Real' }, { name: 'Stock', placeholder: true }],
     },
@@ -173,17 +173,17 @@ const nested = (extra = {}) =>
     'sources/people.json': {
       version: 1,
       items: [
-        { id: 'p-noor', slug: 'noor', name: 'Noor' },
-        { id: 'p-daan', slug: 'daan', name: 'Daan' },
+        { id: 'itm-noor', slug: 'noor', name: 'Noor' },
+        { id: 'itm-daan', slug: 'daan', name: 'Daan' },
       ],
     },
     'sources/shoots.json': {
       version: 1,
       items: [
-        { id: 's-1', name: 'Dunes', person: 'noor', year: '2024' },
-        { id: 's-2', name: 'Forest', person: 'noor', year: '2024' },
-        { id: 's-3', name: 'City', person: 'p-daan', year: '2025' },
-        { id: 's-4', name: 'Odd', person: 'no-match', year: '2023' },
+        { id: 'sec-1', name: 'Dunes', person: 'noor', year: '2024' },
+        { id: 'sec-2', name: 'Forest', person: 'noor', year: '2024' },
+        { id: 'sec-3', name: 'City', person: 'itm-daan', year: '2025' },
+        { id: 'sec-4', name: 'Odd', person: 'no-match', year: '2023' },
       ],
     },
     'sources/shoots.schema.json': {
@@ -213,7 +213,7 @@ test('nested [param] folders: a page per outer page and matching item, named par
   );
   const year = routes.find((r) => r.path === '/people/noor/2024/');
   assert.deepEqual(year.params, { person: 'noor', year: '2024' });
-  assert.equal(year.album.id, 's-1');
+  assert.equal(year.album.id, 'sec-1');
   assert.equal(year.parent, '/people/noor/');
   assert.equal(year.section, 'Noor'); // its outer page's name
   assert.equal(year.template, 'pages/people/[person]/[year]/index.json');
@@ -266,8 +266,8 @@ test('nested [param] folders: Any or a missing property on the main widget build
   assert.deepEqual(
     shown.map((x) => [x.path, x.album?.id]),
     [
-      ['/people/noor/:year/', 's-1'],
-      ['/people/daan/:year/', 's-3'],
+      ['/people/noor/:year/', 'sec-1'],
+      ['/people/daan/:year/', 'sec-3'],
     ],
   );
   // without a main widget: one route at its pattern, no item

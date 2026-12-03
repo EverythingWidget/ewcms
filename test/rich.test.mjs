@@ -28,7 +28,7 @@ const body = [
       { t: 'By ' },
       { property: 'name', format: '{value}!' },
       { t: ' a\nb ' },
-      { t: 'link', link: { page: 'pg-abcd' } },
+      { t: 'link', link: { page: 'pag-abcd' } },
       { property: 'people' },
     ],
   },
@@ -47,14 +47,14 @@ test('rich: rendered for editing and read back: the same body', () => {
   assert.match(root.innerHTML, /contenteditable="false">\{people\}</);
   assert.match(
     root.innerHTML,
-    /<a href="#" data-ts-link="\{&quot;page&quot;:&quot;pg-abcd&quot;\}">link<\/a>/,
+    /<a href="#" data-ts-link="\{&quot;page&quot;:&quot;pag-abcd&quot;\}">link<\/a>/,
   );
 });
 
 test('rich: the site HTML has the URL only, no link data', () => {
   const html = renderBody(body, { href: () => '/x/' });
   assert.match(html, /<a href="\/x\/">link<\/a>/);
-  assert.doesNotMatch(html, /data-ts-link|data-link|pg-abcd/);
+  assert.doesNotMatch(html, /data-ts-link|data-link|pag-abcd/);
 });
 
 test('rich: what the browser types is read clean', () => {

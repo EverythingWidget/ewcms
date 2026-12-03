@@ -21,7 +21,7 @@ function titles(content, config, more = {}) {
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
-  const widget = { ...w, id: 'w-lo001', ...more, config: { ...w.config, ...config } };
+  const widget = { ...w, id: 'wdg-lo001', ...more, config: { ...w.config, ...config } };
   const ctx = { ...content, route: page, routes, curtains: {} };
   const html = renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]);
   const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);

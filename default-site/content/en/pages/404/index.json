@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "page",
-  "id": "pg-078h",
+  "id": "pag-078h",
   "curtainText": "Not found",
   "meta": {
     "title": "Not found",
@@ -9,11 +9,11 @@
   },
   "sections": [
     {
-      "id": "s-yzyj",
+      "id": "sec-yzyj",
       "height": "full",
       "widgets": [
         {
-          "id": "w-89og",
+          "id": "wdg-89og",
           "type": "text",
           "body": [
             {
@@ -43,18 +43,18 @@
           ]
         },
         {
-          "id": "w-56q5",
+          "id": "wdg-56q5",
           "type": "button",
           "label": "Back home",
           "config": {
             "link": {
-              "page": "pg-home"
+              "page": "pag-home"
             }
           },
           "layout": {
             "base": {
               "link": {
-                "to": "w-89og",
+                "to": "wdg-89og",
                 "gap": 2
               }
             }

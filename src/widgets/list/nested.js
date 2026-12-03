@@ -96,7 +96,7 @@ export function innerSourceProblems(src, at) {
   return ok ? [] : [shape];
 }
 
-/** The templates a template's inner Lists use (their config.template "t-…"). */
+/** The templates a template's inner Lists use (their config.template "tpl-…"). */
 export const innerTemplates = (tpl) =>
   flatWidgets(tpl)
     .filter((w) => w?.type === 'list' && isTemplateId(w.config?.template))
@@ -157,7 +157,7 @@ export function innerChoice(templates, id, inner) {
       ...templates,
       [id]: {
         ...templates?.[id],
-        sections: [{ id: 's-tryy', widgets: [{ type: 'list', config: { template: inner } }] }],
+        sections: [{ id: 'sec-tryy', widgets: [{ type: 'list', config: { template: inner } }] }],
       },
     }).some(
       (p) => p.message.startsWith(`templates/${id}.json:`) && /already contains it/.test(p.message),

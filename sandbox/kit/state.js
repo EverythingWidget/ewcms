@@ -48,7 +48,7 @@ export function withPages(files, n = 12) {
       MADE_UP[i % MADE_UP.length] +
       (i >= MADE_UP.length ? ` ${1 + Math.floor(i / MADE_UP.length)}` : '');
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const id = `pg-mk${String(i).padStart(2, '0')}`;
+    const id = `pag-mk${String(i).padStart(2, '0')}`;
     out[`pages/${slug}/index.json`] = {
       version: 1,
       kind: 'page',

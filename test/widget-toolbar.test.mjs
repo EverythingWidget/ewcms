@@ -83,7 +83,7 @@ test("a section card's title in its own casing; its bar's size, colour and track
   const card = src('svelte/SectionCard.svelte');
   assert.match(
     card,
-    /:global\(\.card\[data-section\^='s-'\] > \.card__bar\) \{\s*text-transform: none;\s*\}/,
+    /:global\(\.card\[data-section\^='sec-'\] > \.card__bar\) \{\s*text-transform: none;\s*\}/,
   );
   const col = src('svelte/Card.svelte');
   const bar = col.slice(

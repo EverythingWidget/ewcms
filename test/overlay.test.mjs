@@ -76,7 +76,7 @@ test("every handle shows on a selected widget; an Auto one's height dragged: Row
   assert.match(o, /\.sel\.is-free\.is-phone \.handle:not/); // hidden on the phone only
   assert.doesNotMatch(o, /\.sel\.is-free \.handle:not/);
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t145', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t145', sections: [] } });
   addSection(store, F, 'photo');
   const widget = () => store.current[F].sections[0].widgets[0];
   store.current[F].sections[0].widgets[0].size = undefined;

@@ -40,25 +40,25 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/index.json'));
 
 const widgets = () => [
-  { id: 'w-hero', type: 'hero', title: 'Noor', eyebrow: 'Photographer', body: 'One\nTwo' },
-  { id: 'w-bttn', type: 'button', label: 'Go', config: { link: { href: '/about/' } } },
+  { id: 'wdg-hero', type: 'hero', title: 'Noor', eyebrow: 'Photographer', body: 'One\nTwo' },
+  { id: 'wdg-bttn', type: 'button', label: 'Go', config: { link: { href: '/about/' } } },
   {
-    id: 'w-form',
+    id: 'wdg-form',
     type: 'form',
     title: 'Write',
     body: 'Hi',
     submit: 'Send it',
     fields: [{ name: 'email', label: 'Email', type: 'email' }],
   },
-  { id: 'w-list', type: 'list', source: { mode: 'all', from: 'people' }, config: { gap: 2 } },
+  { id: 'wdg-list', type: 'list', source: { mode: 'all', from: 'people' }, config: { gap: 2 } },
 ];
-const page = (w = widgets()) => ({ ...base, sections: [{ id: 's-tst1', widgets: w }] });
+const page = (w = widgets()) => ({ ...base, sections: [{ id: 'sec-tst1', widgets: w }] });
 
 /** The section rendered from `data` as the dev server sends it. */
 function rendered(data) {
-  const r = renderOp(render, SITE_A, {}, { path: '/', file: F, data, ids: ['s-tst1'] });
+  const r = renderOp(render, SITE_A, {}, { path: '/', file: F, data, ids: ['sec-tst1'] });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  return r.body.html['s-tst1'];
+  return r.body.html['sec-tst1'];
 }
 
 /** A preview of the page as rendered, its store, and set(ptr, value): the edit's patch result. */
@@ -137,14 +137,14 @@ test("what the render shows differently when emptied still renders: a Form's tex
     assert.equal(p.set(`2/${key}`, 'Typed'), true, key);
     // emptied: a Form leaves it out or shows a default (its field's name, "Send")
     assert.equal(p.set(`2/${key}`, ''), false, `${key} emptied`);
-    assert.deepEqual(p.stale(), ['s-tst1']);
+    assert.deepEqual(p.stale(), ['sec-tst1']);
   }
   // and the render does differ from the element emptied
   const html = rendered(
     page(widgets().map((w) => (w.type === 'form' ? { ...w, title: '', submit: '' } : w))),
   );
   assert.doesNotMatch(html, /formwidget__title/);
-  assert.match(widgetHtml(html, 'w-form'), /cform__text[^>]*>[^<]+</);
+  assert.match(widgetHtml(html, 'wdg-form'), /cform__text[^>]*>[^<]+</);
 });
 
 test('typing in main.js: the patch first (a CSS variable: the rows again), no full text scan', () => {

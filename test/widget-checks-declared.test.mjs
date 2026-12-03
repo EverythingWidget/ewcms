@@ -19,7 +19,7 @@ import {
 } from '../src/widgets/index.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const TPL = 'templates/t-card.json';
+const TPL = 'templates/tpl-card.json';
 const tpl = (widgets) => template({ name: 'Card', widgets: onGrid(widgets) });
 const problems = (widgets) => checkContent(TPL, tpl(widgets));
 
@@ -48,19 +48,19 @@ test("a site's widget: its declared template check, source, join and template us
   assert.doesNotMatch(out, /\.join: only/);
   const files = {
     'pages/index.json': {
-      sections: [{ widgets: [{ type: 'x-quote', config: { uses: 't-card' } }] }],
+      sections: [{ widgets: [{ type: 'x-quote', config: { uses: 'tpl-card' } }] }],
     },
   };
-  assert.equal(listUses(files, 't-card'), 1);
+  assert.equal(listUses(files, 'tpl-card'), 1);
 });
 
 test("a site's widget: gone when a goneIfEmpty value comes out empty; its binding check runs", () => {
-  const w = { id: 'w-q001', type: 'x-quote', cite: [{ property: 'by' }] };
+  const w = { id: 'wdg-q001', type: 'x-quote', cite: [{ property: 'by' }] };
   assert.equal(goneOf(w, quote, { item: { by: '' } }).all, true);
   assert.equal(goneOf(w, quote, { item: { by: 'Noor' } }).all, false);
-  const content = { pages: { home: { sections: [{ id: 's-q001', widgets: [w] }] } } };
+  const content = { pages: { home: { sections: [{ id: 'sec-q001', widgets: [w] }] } } };
   const out = bindingProblems(content, { types: WIDGET_TYPES });
-  assert.ok(out.some((p) => p.level === 'warn' && /quote w-q001 checked/.test(p.message)));
+  assert.ok(out.some((p) => p.level === 'warn' && /quote wdg-q001 checked/.test(p.message)));
 });
 
 test('the built-ins keep their checks, now declared on them', () => {
@@ -96,7 +96,7 @@ test('the built-ins keep their checks, now declared on them', () => {
   assert.deepEqual(Object.keys(RETIRED_TEMPLATE_WIDGETS), ['sideBySide', 'toggle']);
   // a Button: an empty bound label or link is enough to leave it out
   const button = {
-    id: 'w-b001',
+    id: 'wdg-b001',
     type: 'button',
     label: 'Go',
     config: { link: [{ property: 'url' }] },
@@ -106,10 +106,10 @@ test('the built-ins keep their checks, now declared on them', () => {
   // a List: the template it uses counts
   const files = {
     'pages/index.json': {
-      sections: [{ widgets: [{ type: 'list', config: { template: 't-card' } }] }],
+      sections: [{ widgets: [{ type: 'list', config: { template: 'tpl-card' } }] }],
     },
   };
-  assert.equal(listUses(files, 't-card'), 1);
+  assert.equal(listUses(files, 'tpl-card'), 1);
 });
 
 test('guard: the shared checks never branch on a widget type', () => {

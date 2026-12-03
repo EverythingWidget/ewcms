@@ -41,7 +41,7 @@ const personTpl = (inner = {}) =>
     // carousel beside it (41–120), both following the button
     widgets: [
       {
-        id: 'w-back',
+        id: 'wdg-back',
         type: 'button',
         role: 'back',
         label: [{ t: '← People' }],
@@ -49,19 +49,19 @@ const personTpl = (inner = {}) =>
         layout: { base: { col: 1, span: 40, row: 1 } },
       },
       {
-        id: 'w-titl',
+        id: 'wdg-titl',
         type: 'text',
         role: 'title',
         body: [{ style: 'heading', text: [{ property: 'title' }] }],
-        layout: { base: { col: 1, span: 36, row: 1, link: { to: 'w-back', gap: 4 } } },
+        layout: { base: { col: 1, span: 36, row: 1, link: { to: 'wdg-back', gap: 4 } } },
       },
       {
-        id: 'w-phot',
+        id: 'wdg-phot',
         type: 'list',
         role: 'photos',
         source: { mode: 'property', property: 'photos' },
         config: { template: 'preset:photo', arrangement: 'carousel', ...inner },
-        layout: { base: { col: 41, span: 80, row: 1, link: { to: 'w-back', gap: 4 } } },
+        layout: { base: { col: 41, span: 80, row: 1, link: { to: 'wdg-back', gap: 4 } } },
       },
     ],
   });
@@ -72,12 +72,12 @@ function render({
   tpl = null,
   source = { mode: 'item', from: 'people', id: noor.id },
 } = {}) {
-  const ctx0 = { ...base, templates: { ...base.templates, ...(tpl ? { 't-pers': tpl } : {}) } };
+  const ctx0 = { ...base, templates: { ...base.templates, ...(tpl ? { 'tpl-pers': tpl } : {}) } };
   const { routes } = buildRoutes(ctx0);
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
-  const widget = { ...w, id: `w-ca${String(++n).padStart(3, '0')}`, source };
+  const widget = { ...w, id: `wdg-ca${String(++n).padStart(3, '0')}`, source };
   widget.config = { ...w.config, columns: '1', ...config };
   const ctx = { ...ctx0, route: page, routes, curtains: {} };
   const [html, seen] = warnings(() =>
@@ -206,7 +206,7 @@ test('deep link: #3 opens slide 3; moving writes the hash; one deep-linked List 
   });
   const content = {
     ...base,
-    pages: { x: { sections: [{ id: 's-aaaa', widgets: [list('w-aaaa'), list('w-bbbb')] }] } },
+    pages: { x: { sections: [{ id: 'sec-aaaa', widgets: [list('wdg-aaaa'), list('wdg-bbbb')] }] } },
   };
   const out = bindingProblems(content, { types: WIDGET_TYPES });
   assert.ok(out.some((p) => /one List per page opens a slide/.test(p.message)));
@@ -236,16 +236,16 @@ test('credits: a photo item gets {credit} and {creditUrl} from photos.json; empt
 
 test('the person template: {back}, a carousel of the photos beside the title on the grid', () => {
   const t = personTpl({ alsoGrid: true });
-  assert.deepEqual(checkContent('templates/t-pers.json', t), []);
-  const { el, seen } = render({ config: { template: 't-pers' }, tpl: t });
+  assert.deepEqual(checkContent('templates/tpl-pers.json', t), []);
+  const { el, seen } = render({ config: { template: 'tpl-pers' }, tpl: t });
   assert.deepEqual(seen, []);
   const back = el.querySelector('.li__back a');
   assert.ok(back, 'a back button');
   assert.equal(back.getAttribute('href'), sourcePage(base, 'people'));
   assert.ok(back.getAttribute('href'));
-  const car = el.querySelector('.sec--item > .wgt[data-tw="w-phot"] [data-carousel]');
+  const car = el.querySelector('.sec--item > .wgt[data-tw="wdg-phot"] [data-carousel]');
   assert.ok(car, 'the carousel on the item grid');
-  assert.equal(el.querySelector('[data-tw="w-phot"]').getAttribute('data-link'), 'w-back 4');
+  assert.equal(el.querySelector('[data-tw="wdg-phot"]').getAttribute('data-link'), 'wdg-back 4');
   assert.equal(car.querySelectorAll('.car__slide').length, noor.photos.length);
   assert.equal(car.querySelectorAll('.car__thumb img').length, noor.photos.length);
   assert.ok(car.querySelector('[data-car-grid] .list__items'));
@@ -255,16 +255,16 @@ test("an item's own back wins over {back}", () => {
   const t = personTpl();
   const people = base.sources.people.map((p, i) => (i ? p : { ...p, back: '/elsewhere/' }));
   const content = { ...base, sources: { ...base.sources, people } };
-  const ctx0 = { ...content, templates: { ...content.templates, 't-pers': t } };
+  const ctx0 = { ...content, templates: { ...content.templates, 'tpl-pers': t } };
   const { routes } = buildRoutes(ctx0);
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
   const widget = {
     ...w,
-    id: 'w-cab1',
+    id: 'wdg-cab1',
     source: { mode: 'item', from: 'people', id: noor.id },
-    config: { ...w.config, template: 't-pers' },
+    config: { ...w.config, template: 'tpl-pers' },
   };
   const [html] = warnings(() =>
     renderSections({ ...ctx0, route: page, routes, curtains: {} }, page, 'pages/t/index.json', [
@@ -293,23 +293,23 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
   });
   // an inner List takes them too
   assert.match(
-    checkContent('templates/t-pers.json', personTpl({ slideRatio: '1/1' })).join(),
+    checkContent('templates/tpl-pers.json', personTpl({ slideRatio: '1/1' })).join(),
     /slideRatio must be/,
   );
   const list = (template, extra = {}) => ({
-    id: 'w-aaaa',
+    id: 'wdg-aaaa',
     type: 'list',
     source: { mode: 'all', from: 'people' },
     config: { template, arrangement: 'carousel', ...extra },
   });
   const probs = (templates, w) =>
     bindingProblems(
-      { ...base, templates, pages: { x: { sections: [{ id: 's-aaaa', widgets: [w] }] } } },
+      { ...base, templates, pages: { x: { sections: [{ id: 'sec-aaaa', widgets: [w] }] } } },
       { types: WIDGET_TYPES },
     ).map((p) => p.message);
   // a carousel inside a carousel
   assert.ok(
-    probs({ 't-pers': personTpl() }, list('t-pers')).some((m) =>
+    probs({ 'tpl-pers': personTpl() }, list('tpl-pers')).some((m) =>
       /no carousel inside a carousel/.test(m),
     ),
   );
@@ -317,10 +317,10 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
   const opens = template({
     name: 'Opens',
     clickable: false,
-    widgets: [{ id: 'w-dets', type: 'details', config: { template: 't-pers' } }],
+    widgets: [{ id: 'wdg-dets', type: 'details', config: { template: 'tpl-pers' } }],
   });
   assert.ok(
-    probs({ 't-open': opens }, list('t-open')).some((m) => /can't use items that open/.test(m)),
+    probs({ 'tpl-open': opens }, list('tpl-open')).some((m) => /can't use items that open/.test(m)),
   );
   // thumbnails photos without a photo: a warning
   const noPhoto = template({
@@ -330,8 +330,8 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
   const out = bindingProblems(
     {
       ...base,
-      templates: { 't-noph': noPhoto },
-      pages: { x: { sections: [{ id: 's-aaaa', widgets: [list('t-noph')] }] } },
+      templates: { 'tpl-noph': noPhoto },
+      pages: { x: { sections: [{ id: 'sec-aaaa', widgets: [list('tpl-noph')] }] } },
     },
     { types: WIDGET_TYPES },
   );
@@ -366,7 +366,7 @@ test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only 
 });
 
 test('a button label of typed text only ([{ t }]) shows that text, not "[object Object]"', async () => {
-  const { el } = render({ tpl: personTpl(), config: { template: 't-pers' } });
+  const { el } = render({ tpl: personTpl(), config: { template: 'tpl-pers' } });
   const btn = el.querySelector('.li__back .btn, .btn');
   assert.ok(btn, 'the back button');
   assert.match(btn.textContent, /← People/);

@@ -51,14 +51,14 @@ function project() {
   write('content/en/pages/index.json', {
     version: 1,
     kind: 'page',
-    id: 'pg-t027',
+    id: 'pag-t027',
 
     hero: { photos: [{ src: 'a/used.jpg' }] },
   });
   write('content/en/sources/people.json', {
     version: 1,
     kind: 'page',
-    id: 'pg-t028',
+    id: 'pag-t028',
 
     items: [{ name: 'N', photos: ['photos/used-1600.webp'] }],
   });

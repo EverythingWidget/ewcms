@@ -54,7 +54,7 @@ test('ewcms check: a page palette and the header rows', () => {
     [null, '#abc', null, null, null],
   ])
     assert.match(checkPagePalette(bad).join(''), /"palette" must be 5 entries/);
-  const page = { version: 1, kind: 'page', id: 'pg-abcd', sections: [] };
+  const page = { version: 1, kind: 'page', id: 'pag-abcd', sections: [] };
   assert.deepEqual(checkContent('pages/index.json', { ...page, palette: OWN }), []);
   assert.match(
     checkContent('pages/index.json', { ...page, palette: ['#fff'] }).join(''),

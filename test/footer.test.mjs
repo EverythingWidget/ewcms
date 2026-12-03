@@ -25,7 +25,7 @@ test("footer.json: only sections (no kind), checked like a page's; a page keeps 
       checkContent(FOOTER, { version: 1, kind, sections: [] }).join(),
       /"kind" must be left out: the footer has only "sections"/,
     );
-  const page = { version: 1, kind: 'part', id: 'pg-t300', sections: [] };
+  const page = { version: 1, kind: 'part', id: 'pag-t300', sections: [] };
   assert.match(checkContent('pages/x/index.json', page).join(), /"kind" must be "page"/);
   // the old footer texts and menu are gone
   // a warning (old content still loads), not a problem

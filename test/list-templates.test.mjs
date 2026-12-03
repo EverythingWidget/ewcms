@@ -1,4 +1,4 @@
-// List step 7: site-wide item templates (content/templates/t-….json, config.template "t-…").
+// List step 7: site-wide item templates (content/templates/tpl-….json, config.template "tpl-…").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
@@ -28,7 +28,7 @@ function list(config = {}, more = {}, content = base) {
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
-  const widget = { ...w, id: `w-lt${String(++n).padStart(3, '0')}`, ...more };
+  const widget = { ...w, id: `wdg-lt${String(++n).padStart(3, '0')}`, ...more };
   widget.config = { ...w.config, ...config };
   const ctx = { ...content, route: page, routes, curtains: {} };
   const [html, seen] = warnings(() => renderSections(ctx, page, F, [newSection(ids, [widget])]));
@@ -36,7 +36,7 @@ function list(config = {}, more = {}, content = base) {
   return { el: document.querySelector('.wgt--list'), seen };
 }
 const texts = (root, sel) => [...root.querySelectorAll(sel)].map((e) => e.textContent.trim());
-const T = 'templates/t-ab12.json';
+const T = 'templates/tpl-ab12.json';
 const card = (more = {}) =>
   template({
     name: 'People card',
@@ -49,18 +49,18 @@ const card = (more = {}) =>
     ]),
     ...more,
   });
-const withTemplate = (tpl, id = 't-ab12') => ({
+const withTemplate = (tpl, id = 'tpl-ab12') => ({
   ...base,
   templates: { ...base.templates, [id]: tpl },
 });
 
 test('template files: "templates/t-<id>.json", a content file, its path next to the language folder', () => {
-  assert.equal(templateFile('t-ab12'), T);
-  assert.equal(templateIdOf(T), 't-ab12');
+  assert.equal(templateFile('tpl-ab12'), T);
+  assert.equal(templateIdOf(T), 'tpl-ab12');
   assert.equal(templateIdOf('templates/card.json'), null); // no t- prefix
-  assert.equal(templateIdOf('pages/t-ab12.json'), null);
+  assert.equal(templateIdOf('pages/tpl-ab12.json'), null);
   assert.ok(isContentFile(T));
-  assert.match(contentPath(T), /^content\/templates\/t-ab12\.json$/);
+  assert.match(contentPath(T), /^content\/templates\/tpl-ab12\.json$/);
 });
 
 test('a valid template passes; an invalid one is rejected with a clear message', () => {
@@ -77,7 +77,7 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   const one = card();
   assert.match(msg({ ...one, sections: [] }), /exactly one section/);
   assert.match(
-    msg({ ...one, sections: [...one.sections, { ...one.sections[0], id: 's-twoo' }] }),
+    msg({ ...one, sections: [...one.sections, { ...one.sections[0], id: 'sec-twoo' }] }),
     /exactly one section/,
   );
   assert.match(msg({ ...one, widgets: [] }), /"widgets" is not a template key/);
@@ -138,16 +138,16 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   // on the grid, as a page widget: an id, a layout; its layer is "layer" (as a page widget's)
   assert.match(msg(card({ widgets: [{ type: 'text' }] })), /widgets\.0: "id" must be a widget id/);
   // "z": a warning (old content still loads), not a problem
-  assert.doesNotMatch(msg(card({ widgets: [{ type: 'text', id: 'w-aaaa', z: 2 }] })), /"z"/);
+  assert.doesNotMatch(msg(card({ widgets: [{ type: 'text', id: 'wdg-aaaa', z: 2 }] })), /"z"/);
   assert.match(contentWarnings().join(), /"z" is "layer" now/);
   assert.deepEqual(
-    checkContent(T, card({ widgets: [{ type: 'text', id: 'w-aaaa', layer: 2 }] })),
+    checkContent(T, card({ widgets: [{ type: 'text', id: 'wdg-aaaa', layer: 2 }] })),
     [],
   );
   assert.match(
     msg(
       card({
-        widgets: [{ type: 'text', id: 'w-aaaa', layout: { base: { col: 1, span: 200, row: 0 } } }],
+        widgets: [{ type: 'text', id: 'wdg-aaaa', layout: { base: { col: 1, span: 200, row: 0 } } }],
       }),
     ),
     /layout\.base/,
@@ -158,13 +158,13 @@ test('a valid template passes; an invalid one is rejected with a clear message',
         widgets: [
           {
             type: 'text',
-            id: 'w-aaaa',
-            layout: { base: { col: 1, row: 1, link: { to: 'w-zzzz', gap: 2 } } },
+            id: 'wdg-aaaa',
+            layout: { base: { col: 1, row: 1, link: { to: 'wdg-zzzz', gap: 2 } } },
           },
         ],
       }),
     ),
-    /w-zzzz/,
+    /wdg-zzzz/,
   );
   assert.doesNotMatch(msg(card({ photoFirst: true })), /photoFirst/);
   assert.match(contentWarnings().join(), /"photoFirst" is gone: the photo's place is its own "layout"/);
@@ -191,8 +191,8 @@ test('Duplicate preset: the clone is the preset as it shows now, and keeps "base
   assert.deepEqual(tpl.sections[0].widgets[0].src, [{ property: 'photo' }]);
   assert.ok(tpl.sections[0].widgets.every((w) => !('facts' in w) && !('customCount' in w)));
   // a clone of a template keeps that template's id as its from
-  const again = cloneTemplate(withTemplate(card()), 'people', 't-ab12');
-  assert.equal(again.basedOn, 't-ab12');
+  const again = cloneTemplate(withTemplate(card()), 'people', 'tpl-ab12');
+  assert.equal(again.basedOn, 'tpl-ab12');
   assert.deepEqual(again.sections[0].widgets, card().sections[0].widgets);
   assert.notEqual(again.sections[0].id, card().sections[0].id, 'its section: an id of its own');
   // a custom Panel's count is its {count} {unit}
@@ -204,9 +204,9 @@ test('Duplicate preset: the clone is the preset as it shows now, and keeps "base
   ]);
 });
 
-test('a List with config.template "t-…" renders the template, from a source and custom', () => {
+test('a List with config.template "tpl-…" renders the template, from a source and custom', () => {
   const ctx = withTemplate(card());
-  const { el, seen } = list({ template: 't-ab12' }, {}, ctx);
+  const { el, seen } = list({ template: 'tpl-ab12' }, {}, ctx);
   const items = el.querySelectorAll('[data-list-item]');
   assert.equal(items.length, people.length);
   assert.deepEqual(
@@ -217,8 +217,8 @@ test('a List with config.template "t-…" renders the template, from a source an
   // its look is its own style alone: "basedOn" is only a note (a Row basedOn changes nothing)
   assert.ok(items[0].classList.contains('li--template'));
   // its colours: the role colors' sub-roles of this template (src/render/colors.js)
-  assert.ok(items[0].classList.contains('tpl-t-ab12'));
-  const row = list({ template: 't-ab12' }, {}, withTemplate(card({ basedOn: 'preset:row' }))).el;
+  assert.ok(items[0].classList.contains('tpl-ab12'));
+  const row = list({ template: 'tpl-ab12' }, {}, withTemplate(card({ basedOn: 'preset:row' }))).el;
   assert.ok(!row.querySelector('.li--beside'));
   assert.equal(row.querySelector('.li').getAttribute('style'), null);
   assert.ok(!seen.some((w) => /missing/.test(w)), seen.join());
@@ -226,7 +226,7 @@ test('a List with config.template "t-…" renders the template, from a source an
   const hand = list(
     {
       custom: true,
-      template: 't-ab12',
+      template: 'tpl-ab12',
       items: [{ title: 'People', photo: people[0].cover, source: 'people', unit: 'models' }],
     },
     { source: undefined },
@@ -235,30 +235,30 @@ test('a List with config.template "t-…" renders the template, from a source an
   assert.deepEqual(texts(hand, '[data-list-item] .li__title'), ['People']);
 });
 
-test('no config.template: the preset as now; a missing "t-…" warns and shows Card', () => {
+test('no config.template: the preset as now; a missing "tpl-…" warns and shows Card', () => {
   const none = list({ template: undefined }).el;
   assert.ok(none.querySelector('[data-list-item]').classList.contains('li--card'));
   assert.ok(none.querySelector('[data-list-item]').classList.contains('tpl-preset-card'));
-  const { el, seen } = list({ template: 't-zzzz' });
+  const { el, seen } = list({ template: 'tpl-zzzz' });
   assert.ok(el.querySelector('[data-list-item]').classList.contains('li--card'));
   assert.ok(el.querySelector('[data-list-item]').classList.contains('tpl-preset-card'));
   assert.ok(
-    seen.some((w) => /template "t-zzzz" is missing/.test(w)),
+    seen.some((w) => /template "tpl-zzzz" is missing/.test(w)),
     seen.join(),
   );
   // config.template shape: a preset or a t- id
-  const w = { ...newWidget('list', new Set()), id: 'w-tpl1' };
-  assert.deepEqual(WIDGET_TYPES.list.check({ ...w, config: { template: 't-ab12' } }), []);
+  const w = { ...newWidget('list', new Set()), id: 'wdg-tpl1' };
+  assert.deepEqual(WIDGET_TYPES.list.check({ ...w, config: { template: 'tpl-ab12' } }), []);
   assert.match(
     WIDGET_TYPES.list.check({ ...w, config: { template: 'cards' } }).join(),
     /config\.template must be a preset/,
   );
-  // a page with a List on a site template is valid content (the setting takes "t-…" too)
+  // a page with a List on a site template is valid content (the setting takes "tpl-…" too)
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-tpl1',
-    sections: [newSection(new Set(), [{ ...w, config: { ...w.config, template: 't-ab12' } }])],
+    id: 'pag-tpl1',
+    sections: [newSection(new Set(), [{ ...w, config: { ...w.config, template: 'tpl-ab12' } }])],
   };
   assert.deepEqual(checkContent('pages/x/index.json', page), []);
 });
@@ -301,7 +301,7 @@ test('templatesOp: a new t- file next to the language folder, loaded again on re
     );
     assert.equal(res.status, 200, JSON.stringify(res.body));
     const { id, file } = res.body;
-    assert.match(id, /^t-[a-z0-9]{4}$/);
+    assert.match(id, /^tpl-[a-z0-9]{4}$/);
     assert.ok(fs.existsSync(path.join(root, 'content', 'templates', `${id}.json`)));
     // a rebuild reads it: the loader, the editor's files, the List
     assert.ok(file in readContentDir(root));
@@ -313,7 +313,7 @@ test('templatesOp: a new t- file next to the language folder, loaded again on re
     // a bad one is not written
     const bad = templatesOp(root, {
       op: 'add',
-      data: { ...data, sections: [{ id: 's-badd', widgets: [{ type: 'list' }] }] },
+      data: { ...data, sections: [{ id: 'sec-badd', widgets: [{ type: 'list' }] }] },
     });
     assert.equal(bad.status, 400);
     assert.match(bad.body.error, /Not added/);
@@ -363,7 +363,7 @@ test("the Template picker groups Built-in presets and the site's templates", () 
   // no site templates: only Built-in, no divider
   assert.deepEqual(templatePickerGroups(), [builtIn]);
   assert.deepEqual(templatePickerGroups([]), [builtIn]);
-  const album = { value: 't-acrl', label: 'Album card (landscape)' };
+  const album = { value: 'tpl-acrl', label: 'Album card (landscape)' };
   const groups = templatePickerGroups([album]);
   assert.equal(groups.length, 2);
   assert.deepEqual(groups[0], builtIn);
@@ -372,7 +372,7 @@ test("the Template picker groups Built-in presets and the site's templates", () 
   assert.deepEqual(groups[1].options, [album]);
   // a disabled inner-template option is kept
   const off = {
-    value: 't-deep',
+    value: 'tpl-deep',
     label: 'Deep',
     disabled: true,
     hint: 'It holds a list: a third level',
@@ -400,7 +400,7 @@ test('a copied facts line drops the separator of an empty fact at render', () =>
     ...ctx,
     sources: { ...ctx.sources, people: people.map((p, i) => (i ? p : { ...p, role: '' })) },
   };
-  const { el } = list({ template: 't-ab12' }, {}, gone);
+  const { el } = list({ template: 'tpl-ab12' }, {}, gone);
   const lines = texts(el, '[data-list-item] .li__facts');
   assert.equal(lines[0], people[0].location);
   assert.equal(lines[1], `${people[1].role} · ${people[1].location}`);

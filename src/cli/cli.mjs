@@ -134,7 +134,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
       problems.push(err.message);
     }
   }
-  // the site-wide item templates (content/templates/t-*.json)
+  // the site-wide item templates (content/templates/tpl-*.json)
   for (const name of walkJson(site.templatesDir)) {
     const file = `templates/${name}`;
     try {

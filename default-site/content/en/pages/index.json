@@ -1,17 +1,17 @@
 {
   "version": 1,
   "kind": "page",
-  "id": "pg-home",
+  "id": "pag-home",
   "curtainText": "Your new site",
   "meta": {
     "description": "A new site built with ewcms."
   },
   "sections": [
     {
-      "id": "s-st01",
+      "id": "sec-st01",
       "widgets": [
         {
-          "id": "w-st02",
+          "id": "wdg-st02",
           "type": "text",
           "body": [
             {
@@ -55,10 +55,10 @@
       ]
     },
     {
-      "id": "s-st03",
+      "id": "sec-st03",
       "widgets": [
         {
-          "id": "w-st04",
+          "id": "wdg-st04",
           "type": "text",
           "body": [
             {
@@ -120,10 +120,10 @@
       ]
     },
     {
-      "id": "s-st05",
+      "id": "sec-st05",
       "widgets": [
         {
-          "id": "w-st06",
+          "id": "wdg-st06",
           "type": "text",
           "body": [
             {
@@ -159,10 +159,10 @@
       ]
     },
     {
-      "id": "s-st07",
+      "id": "sec-st07",
       "widgets": [
         {
-          "id": "w-st08",
+          "id": "wdg-st08",
           "type": "text",
           "body": [
             {
@@ -253,10 +253,10 @@
       ]
     },
     {
-      "id": "s-st09",
+      "id": "sec-st09",
       "widgets": [
         {
-          "id": "w-st10",
+          "id": "wdg-st10",
           "type": "text",
           "body": [
             {
@@ -361,10 +361,10 @@
       ]
     },
     {
-      "id": "s-st11",
+      "id": "sec-st11",
       "widgets": [
         {
-          "id": "w-st12",
+          "id": "wdg-st12",
           "type": "text",
           "body": [
             {
@@ -440,10 +440,10 @@
       ]
     },
     {
-      "id": "s-st13",
+      "id": "sec-st13",
       "widgets": [
         {
-          "id": "w-st14",
+          "id": "wdg-st14",
           "type": "text",
           "body": [
             {

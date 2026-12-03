@@ -18,7 +18,7 @@ import { COLS, MCOLS, baseOf, phoneOf } from '../src/render/layout/index.js';
 const F = 'pages/index.json';
 const fresh = () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t045', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t045', sections: [] } });
   addSection(store, F);
   return store;
 };

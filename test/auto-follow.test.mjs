@@ -21,8 +21,8 @@ function page(widgets) {
     [F]: {
       version: 1,
       kind: 'page',
-      id: 'pg-t040',
-      sections: [{ id: 's-aaaa', widgets }],
+      id: 'pag-t040',
+      sections: [{ id: 'sec-aaaa', widgets }],
     },
   };
 }
@@ -47,37 +47,37 @@ test('flush: top on the bottom, overlapping columns; a gap or a miss is not flus
 
 test('pickFlushLeader: most shared columns, then higher layer, then later in the section', () => {
   const b = { col: 20, span: 20, row: 11, rows: 4 };
-  const a = { id: 'w-aaaa', col: 1, span: 24, row: 1, rows: 10, layer: 0 };
-  const c = { id: 'w-cccc', col: 16, span: 40, row: 1, rows: 10, layer: 0 };
-  const widgets = [at('w-aaaa', pos(1, 10, 1, 24)), at('w-bbbb', pos(11, 4, 20, 20)), at('w-cccc', pos(1, 10, 16, 40))];
-  assert.equal(pickFlushLeader('w-bbbb', b, [a, c], widgets), 'w-cccc');
+  const a = { id: 'wdg-aaaa', col: 1, span: 24, row: 1, rows: 10, layer: 0 };
+  const c = { id: 'wdg-cccc', col: 16, span: 40, row: 1, rows: 10, layer: 0 };
+  const widgets = [at('wdg-aaaa', pos(1, 10, 1, 24)), at('wdg-bbbb', pos(11, 4, 20, 20)), at('wdg-cccc', pos(1, 10, 16, 40))];
+  assert.equal(pickFlushLeader('wdg-bbbb', b, [a, c], widgets), 'wdg-cccc');
   const a2 = { ...a, col: 16, span: 24 };
   const c2 = { ...c, col: 16, span: 24, layer: 1 };
-  assert.equal(pickFlushLeader('w-bbbb', { ...b, col: 16, span: 24 }, [a2, c2], widgets), 'w-cccc');
+  assert.equal(pickFlushLeader('wdg-bbbb', { ...b, col: 16, span: 24 }, [a2, c2], widgets), 'wdg-cccc');
   const c3 = { ...c2, layer: 0 };
   const areas = [a2, c3];
-  assert.equal(pickFlushLeader('w-bbbb', { ...b, col: 16, span: 24 }, areas, widgets), 'w-cccc');
+  assert.equal(pickFlushLeader('wdg-bbbb', { ...b, col: 16, span: 24 }, areas, widgets), 'wdg-cccc');
 });
 
 test('autoFollowLink: flush writes gap 0; a gapped follow stays; a gap-0 follow off the edge unlinks', () => {
-  const a = { id: 'w-aaaa', col: 1, span: 120, row: 1, rows: 10 };
-  const areas = [a, { id: 'w-bbbb', col: 1, span: 120, row: 11, rows: 4 }];
-  const widgets = [at('w-aaaa', pos(1, 10)), at('w-bbbb', pos(11, 4))];
+  const a = { id: 'wdg-aaaa', col: 1, span: 120, row: 1, rows: 10 };
+  const areas = [a, { id: 'wdg-bbbb', col: 1, span: 120, row: 11, rows: 4 }];
+  const widgets = [at('wdg-aaaa', pos(1, 10)), at('wdg-bbbb', pos(11, 4))];
   const flush = { col: 1, span: 120, row: 11, rows: 4 };
-  assert.deepEqual(autoFollowLink(null, 'w-bbbb', flush, areas, widgets), to('w-aaaa', 0));
+  assert.deepEqual(autoFollowLink(null, 'wdg-bbbb', flush, areas, widgets), to('wdg-aaaa', 0));
   const away = { col: 1, span: 120, row: 20, rows: 4 };
-  const areasAway = [a, { id: 'w-bbbb', ...away }];
-  assert.equal(autoFollowLink(to('w-aaaa', 0), 'w-bbbb', away, areasAway, widgets), null);
-  assert.deepEqual(autoFollowLink(to('w-aaaa', 2), 'w-bbbb', away, areasAway, widgets), to('w-aaaa', 9));
-  assert.deepEqual(autoFollowLink(to('w-aaaa', 2), 'w-bbbb', flush, areas, widgets), to('w-aaaa', 0));
+  const areasAway = [a, { id: 'wdg-bbbb', ...away }];
+  assert.equal(autoFollowLink(to('wdg-aaaa', 0), 'wdg-bbbb', away, areasAway, widgets), null);
+  assert.deepEqual(autoFollowLink(to('wdg-aaaa', 2), 'wdg-bbbb', away, areasAway, widgets), to('wdg-aaaa', 9));
+  assert.deepEqual(autoFollowLink(to('wdg-aaaa', 2), 'wdg-bbbb', flush, areas, widgets), to('wdg-aaaa', 0));
 });
 
 test('placeWidget: a flush drop writes gap 0; a one-row gap stays free', () => {
-  const store = load([at('w-aaaa', pos(1, 10)), at('w-bbbb', pos(20, 4))]);
+  const store = load([at('wdg-aaaa', pos(1, 10)), at('wdg-bbbb', pos(20, 4))]);
   placeWidget(store, F, 0, 1, pos(11, 4));
-  assert.deepEqual(linkOfW(store, 1), to('w-aaaa', 0));
+  assert.deepEqual(linkOfW(store, 1), to('wdg-aaaa', 0));
   assert.equal(flat(widgetsOf(store)[1]).pos.row, 11);
-  const store2 = load([at('w-aaaa', pos(1, 10)), at('w-bbbb', pos(20, 4))]);
+  const store2 = load([at('wdg-aaaa', pos(1, 10)), at('wdg-bbbb', pos(20, 4))]);
   placeWidget(store2, F, 0, 1, pos(12, 4));
   assert.equal(linkOfW(store2, 1), undefined);
   assert.equal(flat(widgetsOf(store2)[1]).pos.row, 12);
@@ -85,8 +85,8 @@ test('placeWidget: a flush drop writes gap 0; a one-row gap stays free', () => {
 
 test('placeWidget: moving a gap-0 follow off the edge unlinks and keeps its row', () => {
   const store = load([
-    at('w-aaaa', pos(1, 10)),
-    at('w-bbbb', pos(11, 4), { link: to('w-aaaa', 0) }),
+    at('wdg-aaaa', pos(1, 10)),
+    at('wdg-bbbb', pos(11, 4), { link: to('wdg-aaaa', 0) }),
   ]);
   placeWidget(store, F, 0, 1, pos(20, 4));
   assert.equal(linkOfW(store, 1), undefined);
@@ -95,57 +95,57 @@ test('placeWidget: moving a gap-0 follow off the edge unlinks and keeps its row'
 
 test('placeWidget: a gapped follow keeps following (the gap updates); parked flush it becomes gap 0', () => {
   const store = load([
-    at('w-aaaa', pos(1, 10)),
-    at('w-bbbb', pos(14, 4), { link: to('w-aaaa', 3) }),
+    at('wdg-aaaa', pos(1, 10)),
+    at('wdg-bbbb', pos(14, 4), { link: to('wdg-aaaa', 3) }),
   ]);
   placeWidget(store, F, 0, 1, pos(18, 4));
-  assert.deepEqual(linkOfW(store, 1), to('w-aaaa', 7));
+  assert.deepEqual(linkOfW(store, 1), to('wdg-aaaa', 7));
   placeWidget(store, F, 0, 1, pos(11, 4));
-  assert.deepEqual(linkOfW(store, 1), to('w-aaaa', 0));
+  assert.deepEqual(linkOfW(store, 1), to('wdg-aaaa', 0));
 });
 
 test('placeWidget: resizing A down to meet a free B links B; a sideways-only resize does not', () => {
-  const store = load([at('w-aaaa', pos(1, 8, 1, 40)), at('w-bbbb', pos(11, 4, 1, 40))]);
+  const store = load([at('wdg-aaaa', pos(1, 8, 1, 40)), at('wdg-bbbb', pos(11, 4, 1, 40))]);
   placeWidget(store, F, 0, 0, pos(1, 10, 1, 40));
-  assert.deepEqual(linkOfW(store, 1), to('w-aaaa', 0));
-  const store2 = load([at('w-aaaa', pos(1, 10, 1, 40)), at('w-bbbb', pos(11, 4, 1, 40))]);
+  assert.deepEqual(linkOfW(store, 1), to('wdg-aaaa', 0));
+  const store2 = load([at('wdg-aaaa', pos(1, 10, 1, 40)), at('wdg-bbbb', pos(11, 4, 1, 40))]);
   placeWidget(store2, F, 0, 0, pos(1, 10, 1, 80));
   assert.equal(linkOfW(store2, 1), undefined, 'bottom unchanged: existing flush content stays free');
 });
 
 test('placeWidget: no auto-link when the leader would loop', () => {
   const store = load([
-    at('w-aaaa', pos(11, 4), { link: to('w-bbbb', 0) }),
-    at('w-bbbb', pos(20, 4)),
+    at('wdg-aaaa', pos(11, 4), { link: to('wdg-bbbb', 0) }),
+    at('wdg-bbbb', pos(20, 4)),
   ]);
   placeWidget(store, F, 0, 1, pos(1, 10));
   // B is now above A; A still follows B (gapped/gap-0). B must not follow A.
   assert.equal(linkOfW(store, 1), undefined);
-  assert.deepEqual(linkOfW(store, 0), to('w-bbbb', 0));
+  assert.deepEqual(linkOfW(store, 0), to('wdg-bbbb', 0));
 });
 
 test('placePhone: a flush drop writes the phone link, not the desktop one', () => {
   const store = load([
-    at('w-aaaa', pos(1, 10), { phone: pos(1, 5, 1, 60) }),
-    at('w-bbbb', pos(20, 4), { phone: pos(20, 2, 1, 60) }),
+    at('wdg-aaaa', pos(1, 10), { phone: pos(1, 5, 1, 60) }),
+    at('wdg-bbbb', pos(20, 4), { phone: pos(20, 2, 1, 60) }),
   ]);
   placePhone(store, F, 0, 1, pos(6, 2, 1, 60));
   const b = flat(widgetsOf(store)[1]);
-  assert.deepEqual(b.phone.link, to('w-aaaa', 0));
+  assert.deepEqual(b.phone.link, to('wdg-aaaa', 0));
   assert.equal(b.link, undefined);
 });
 
 test('moveWidgets: a nudge off a gap-0 follow unlinks; a group of already-flush free widgets stays free', () => {
   const store = load([
-    at('w-aaaa', pos(1, 10)),
-    at('w-bbbb', pos(11, 4), { link: to('w-aaaa', 0) }),
+    at('wdg-aaaa', pos(1, 10)),
+    at('wdg-bbbb', pos(11, 4), { link: to('wdg-aaaa', 0) }),
   ]);
-  moveWidgets(store, F, 0, ['w-bbbb'], 0, 2);
+  moveWidgets(store, F, 0, ['wdg-bbbb'], 0, 2);
   assert.equal(linkOfW(store, 1), undefined);
   assert.equal(flat(widgetsOf(store)[1]).pos.row, 13);
 
-  const g = load([at('w-aaaa', pos(1, 10)), at('w-bbbb', pos(11, 4))]);
-  moveWidgets(g, F, 0, ['w-aaaa', 'w-bbbb'], 0, 5);
+  const g = load([at('wdg-aaaa', pos(1, 10)), at('wdg-bbbb', pos(11, 4))]);
+  moveWidgets(g, F, 0, ['wdg-aaaa', 'wdg-bbbb'], 0, 5);
   assert.equal(linkOfW(g, 1), undefined, 'no in-group auto-link on a group move');
   assert.equal(flat(widgetsOf(g)[0]).pos.row, 6);
   assert.equal(flat(widgetsOf(g)[1]).pos.row, 16);
@@ -153,8 +153,8 @@ test('moveWidgets: a nudge off a gap-0 follow unlinks; a group of already-flush 
 
 test('linkWidget Detach: unlinked, it stays on the shown row', () => {
   const store = load([
-    at('w-aaaa', pos(1, 10)),
-    at('w-bbbb', pos(11, 4), { link: to('w-aaaa', 0) }),
+    at('wdg-aaaa', pos(1, 10)),
+    at('wdg-bbbb', pos(11, 4), { link: to('wdg-aaaa', 0) }),
   ]);
   linkWidget(store, F, 0, 1, null, 0, { row: 11 });
   assert.equal(linkOfW(store, 1), undefined);

@@ -18,17 +18,17 @@ function site() {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(data));
   };
-  put('pages/index.json', { version: 1, kind: 'page', id: 'pg-t035' });
-  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pg-t036' });
-  put('pages/about/index.json', { version: 1, kind: 'page', id: 'pg-t037', title: 'About' });
-  put('pages/people/index.json', { version: 1, kind: 'page', id: 'pg-t038', title: 'People' });
+  put('pages/index.json', { version: 1, kind: 'page', id: 'pag-t035' });
+  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pag-t036' });
+  put('pages/about/index.json', { version: 1, kind: 'page', id: 'pag-t037', title: 'About' });
+  put('pages/people/index.json', { version: 1, kind: 'page', id: 'pag-t038', title: 'People' });
   put('pages/people/[person]/index.json', {
     version: 1,
     kind: 'page',
-    id: 'pg-t039',
+    id: 'pag-t039',
     ...paramPage('people/[person]', 'people'),
   });
-  put('pages/people/team/index.json', { version: 1, kind: 'page', id: 'pg-t040', title: 'Team' });
+  put('pages/people/team/index.json', { version: 1, kind: 'page', id: 'pag-t040', title: 'Team' });
   put('sources/people.json', { version: 1, items: [{ slug: 'noor' }] });
   return root;
 }
@@ -41,7 +41,7 @@ test('add: a folder with its index.json, valid slugs only, no overwrites', () =>
     JSON.parse(
       fs.readFileSync(path.join(root, 'content/en/pages/people/new-one/index.json'), 'utf8'),
     ).id,
-    /^pg-[a-z0-9]{4}$/,
+    /^pag-[a-z0-9]{4}$/,
   );
   assert.equal(r.status, 200);
   assert.equal(r.body.id, 'people/new-one');
@@ -58,7 +58,7 @@ test('add: a folder with its index.json, valid slugs only, no overwrites', () =>
       },
     ],
   );
-  assert.match(heading.id, /^s-/);
+  assert.match(heading.id, /^sec-/);
   // below the header: the rows above it empty (sections have no space above)
   assert.equal(heading.spacing, undefined);
   assert.equal(rowsOf(heading), 17); // down to its widget: no rows stored
@@ -201,14 +201,14 @@ test('move: a page into another folder, its name kept; links follow, no redirect
   put('pages/about/index.json', {
     version: 1,
     kind: 'page',
-    id: 'pg-t037',
+    id: 'pag-t037',
     title: 'About',
     sections: [
       {
-        id: 's-aaaa',
+        id: 'sec-aaaa',
         widgets: [
           {
-            id: 'w-aaaa',
+            id: 'wdg-aaaa',
             type: 'text',
             body: [{ style: 'paragraph', text: [{ t: 'x', link: { href: '/people/team/#top' } }] }],
           },
@@ -254,8 +254,8 @@ function withNav(root) {
   const nav = {
     version: 1,
     header: [
-      { label: 'About', page: 'pg-t037' },
-      { label: 'People', page: 'pg-t038', children: [{ label: 'Team', page: 'pg-t040' }] },
+      { label: 'About', page: 'pag-t037' },
+      { label: 'People', page: 'pag-t038', children: [{ label: 'Team', page: 'pag-t040' }] },
     ],
   };
   const file = path.join(root, 'content/header.json');
@@ -283,7 +283,7 @@ test('move with link: moved and in the menu at that place, in one op on disk', (
     op: 'move',
     id: 'about/press',
     parent: 'people',
-    link: { parentPid: 'pg-t038', place: { before: 'pg-t040' } },
+    link: { parentPid: 'pag-t038', place: { before: 'pag-t040' } },
   });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.ok(r.body.changed.includes('header.json'));
@@ -291,7 +291,7 @@ test('move with link: moved and in the menu at that place, in one op on disk', (
     read(root, 'header.json').header[1].children.map((c) => [c.label, c.page]),
     [
       ['Press', pid],
-      ['Team', 'pg-t040'],
+      ['Team', 'pag-t040'],
     ],
   );
   // a place it can't go (a dropdown into a dropdown): refused before anything moves
@@ -300,7 +300,7 @@ test('move with link: moved and in the menu at that place, in one op on disk', (
     op: 'move',
     id: 'about/blog',
     parent: 'people',
-    link: { parentPid: 'pg-t038', place: { before: 'pg-nope' } },
+    link: { parentPid: 'pag-t038', place: { before: 'pag-nope' } },
   });
   assert.equal(bad.status, 400);
   assert.ok(fs.existsSync(path.join(root, 'content/en/pages/about/blog/index.json')));
@@ -322,7 +322,7 @@ test('delete without a redirect: its menu items go too (dropdown moves up); with
   const r2 = pagesOp(root2, { op: 'delete', id: 'people/team', redirect: '/about/' });
   assert.equal(r2.status, 200, JSON.stringify(r2.body));
   assert.deepEqual(read(root2, 'header.json').header[1].children, [
-    { label: 'Team', page: 'pg-t037' },
+    { label: 'Team', page: 'pag-t037' },
   ]);
 });
 
@@ -333,8 +333,8 @@ test('duplicate: a copy next to it, a new id, "-copy" and " copy", not its sub p
   assert.equal(r.body.id, 'people-copy');
   assert.deepEqual(r.body.created, ['pages/people-copy/index.json']);
   const copy = read(root, 'pages/people-copy/index.json');
-  assert.match(copy.id, /^pg-[a-z0-9]{4}$/);
-  assert.notEqual(copy.id, 'pg-t038');
+  assert.match(copy.id, /^pag-[a-z0-9]{4}$/);
+  assert.notEqual(copy.id, 'pag-t038');
   assert.equal(copy.meta.title, 'People copy');
   assert.ok(!pages(root).some((f) => f.startsWith('pages/people-copy/team')));
   // again: the next free name; a sub page next to itself

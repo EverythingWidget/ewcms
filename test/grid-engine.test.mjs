@@ -13,7 +13,7 @@ import { flowAreas } from '../src/render/layout/geometry.js';
 import { checkContent } from '../src/render/validate.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const T = 'templates/t-ab12.json';
+const T = 'templates/tpl-ab12.json';
 const tpl = (section = {}) =>
   template({
     name: 'Card',
@@ -54,14 +54,14 @@ test("the overlay arranges an open template's item: its own [data-tw] widgets, n
 
 test('flowAreas: an item template item passes its own widget elements and ids', () => {
   const { document } = parseHTML(
-    '<div class="sec sec--item"><div data-tw="w-a" style="--fr:3;--frs:4"></div>' +
-      '<div data-tw="w-b"></div><div class="sec sec--item"><div data-tw="w-x"></div></div></div>',
+    '<div class="sec sec--item"><div data-tw="wdg-a" style="--fr:3;--frs:4"></div>' +
+      '<div data-tw="wdg-b"></div><div class="sec sec--item"><div data-tw="wdg-x"></div></div></div>',
   );
   const sec = document.querySelector('.sec--item');
   const els = [...sec.children].filter((n) => n.matches('[data-tw]'));
   const model = {
-    'w-a': { layout: { base: { col: 1, span: 60, row: 1 } } },
-    'w-b': { layout: { base: { col: 61, span: 60, row: 2, rows: 5 } }, size: 'rows' },
+    'wdg-a': { layout: { base: { col: 1, span: 60, row: 1 } } },
+    'wdg-b': { layout: { base: { col: 61, span: 60, row: 2, rows: 5 } }, size: 'rows' },
   };
   const flow = flowAreas(
     sec,
@@ -70,9 +70,9 @@ test('flowAreas: an item template item passes its own widget elements and ids', 
     els,
     (el) => el.dataset.tw,
   );
-  assert.deepEqual(Object.keys(flow), ['w-a', 'w-b']);
-  assert.deepEqual(flow['w-a'], { col: 1, span: 60, row: 3, rows: 4 });
-  assert.equal(flow['w-b'].col, 61);
+  assert.deepEqual(Object.keys(flow), ['wdg-a', 'wdg-b']);
+  assert.deepEqual(flow['wdg-a'], { col: 1, span: 60, row: 3, rows: 4 });
+  assert.equal(flow['wdg-b'].col, 61);
 });
 
 test('a template widget placed on the desktop grid: its file, one section, nothing more', () => {
@@ -82,8 +82,8 @@ test('a template widget placed on the desktop grid: its file, one section, nothi
   assert.deepEqual({ col: w.layout.base.col, span: w.layout.base.span }, { col: 61, span: 60 });
   assert.deepEqual(checkContent(T, store.current[T]), []);
   // a link drawn: it follows (the gap the rows between them)
-  linkWidget(store, T, 0, 2, 'w-g001', 4);
-  assert.deepEqual(widgets(store)[2].layout.base.link, { to: 'w-g001', gap: 4 });
+  linkWidget(store, T, 0, 2, 'wdg-g001', 4);
+  assert.deepEqual(widgets(store)[2].layout.base.link, { to: 'wdg-g001', gap: 4 });
   assert.deepEqual(checkContent(T, store.current[T]), []);
 });
 
@@ -98,7 +98,7 @@ test("a template's phone edit: its widgets keep their desktop area halved, no ph
     span: Math.ceil((b.col + b.span - 1) / 2) - Math.floor((b.col - 1) / 2),
   });
   assert.deepEqual({ col: ws[0].layout.phone.col, span: ws[0].layout.phone.span }, half(before[0]));
-  assert.equal(ws[2].layout.phone.link.to, 'w-g002');
+  assert.equal(ws[2].layout.phone.link.to, 'wdg-g002');
   assert.equal(ws[1].layout.phone.span, 30);
   // the section: no phone key (a template's has none); a taller phone content grows its desktop rows
   const s = store.current[T].sections[0];
@@ -115,15 +115,15 @@ test("a template's phone edit: its widgets keep their desktop area halved, no ph
 test('Add widget: on the grid, following the lowest widget the preview shows', () => {
   const ws = tpl().sections[0].widgets;
   // nothing measured: the last one
-  assert.equal(addAt(ws, { type: 'text', body: [] }).at(-1).layout.base.link.to, 'w-g003');
+  assert.equal(addAt(ws, { type: 'text', body: [] }).at(-1).layout.base.link.to, 'wdg-g003');
   // the photo shows lowest: under it
   const shown = {
-    'w-g001': { row: 1, rows: 90 },
-    'w-g002': { row: 4, rows: 6 },
-    'w-g003': { row: 12, rows: 3 },
+    'wdg-g001': { row: 1, rows: 90 },
+    'wdg-g002': { row: 4, rows: 6 },
+    'wdg-g003': { row: 12, rows: 3 },
   };
   const next = addAt(ws, { type: 'text', body: [] }, shown);
-  assert.equal(next.at(-1).layout.base.link.to, 'w-g001');
+  assert.equal(next.at(-1).layout.base.link.to, 'wdg-g001');
   assert.equal(next.at(-1).layout.base.span, 120);
 });
 
@@ -169,9 +169,9 @@ test('a reload of the preview: the loop starts again, the text sizes skip a docu
 test("a clickable template item's widgets are found by the pointer's position", async () => {
   const { templateHit } = await import('../src/editor/lib/template-hit.js');
   const { document } = parseHTML(
-    '<div data-widget="w-tplp"><div class="list__items"><a class="li li--template" href="/x/">' +
-      '<div class="sec sec--item"><div data-tw="w-pho"></div><div data-tw="w-nam"></div>' +
-      '<div data-tw="w-met" style="--z:2"></div><div data-tw="w-gone" hidden></div></div></a></div></div>' +
+    '<div data-widget="wdg-tplp"><div class="list__items"><a class="li li--template" href="/x/">' +
+      '<div class="sec sec--item"><div data-tw="wdg-pho"></div><div data-tw="wdg-nam"></div>' +
+      '<div data-tw="wdg-met" style="--z:2"></div><div data-tw="wdg-gone" hidden></div></div></a></div></div>' +
       '<header id="hdr"></header>',
   );
   const box = (left, top, width, height) => () => ({
@@ -185,22 +185,22 @@ test("a clickable template item's widgets are found by the pointer's position", 
   const $ = (s) => document.querySelector(s);
   const sec = $('.sec--item');
   sec.getBoundingClientRect = box(100, 0, 300, 600);
-  $('[data-tw="w-pho"]').getBoundingClientRect = box(100, 0, 300, 400);
-  $('[data-tw="w-nam"]').getBoundingClientRect = box(100, 380, 300, 120); // over the photo's foot
-  $('[data-tw="w-met"]').getBoundingClientRect = box(100, 480, 300, 40); // a higher layer
-  $('[data-tw="w-gone"]').getBoundingClientRect = box(100, 0, 300, 600);
+  $('[data-tw="wdg-pho"]').getBoundingClientRect = box(100, 0, 300, 400);
+  $('[data-tw="wdg-nam"]').getBoundingClientRect = box(100, 380, 300, 120); // over the photo's foot
+  $('[data-tw="wdg-met"]').getBoundingClientRect = box(100, 480, 300, 40); // a higher layer
+  $('[data-tw="wdg-gone"]').getBoundingClientRect = box(100, 0, 300, 600);
   const ws = [...sec.children];
   const list = $('.list__items');
   const id = (el) => el?.dataset?.tw ?? el?.className;
   // landed on the List around the item: the widget on top under the pointer
-  assert.equal(id(templateHit(list, sec, 200, 100, ws)), 'w-pho');
-  assert.equal(id(templateHit(list, sec, 200, 390, ws)), 'w-nam'); // the later one
-  assert.equal(id(templateHit(list, sec, 200, 490, ws)), 'w-met'); // its layer, over the later
+  assert.equal(id(templateHit(list, sec, 200, 100, ws)), 'wdg-pho');
+  assert.equal(id(templateHit(list, sec, 200, 390, ws)), 'wdg-nam'); // the later one
+  assert.equal(id(templateHit(list, sec, 200, 490, ws)), 'wdg-met'); // its layer, over the later
   // the item's empty grid: the item (a selection box starts there); outside it: the List
   assert.equal(templateHit(list, sec, 200, 560, ws), sec);
   assert.equal(templateHit(list, sec, 50, 100, ws), list);
   // an event inside the item, or on something not around it (a header over it): untouched
-  const pho = $('[data-tw="w-pho"]');
+  const pho = $('[data-tw="wdg-pho"]');
   assert.equal(templateHit(pho, sec, 200, 450, ws), pho);
   assert.equal(templateHit($('#hdr'), sec, 200, 100, ws), $('#hdr'));
   // no template open: the target

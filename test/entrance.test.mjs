@@ -20,13 +20,13 @@ test('page entrance: the site curtain or none; its timing is the site curtain al
 test('page entrance: validation and the editor modes', () => {
   const F = 'pages/x/index.json';
   const of = (transition) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-xxxx', transition });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-xxxx', transition });
   assert.deepEqual(of({ curtain: 'off' }), []);
   assert.equal(of({ curtain: 'global', overrides: { total: 2 } }).length, 1); // no per-page timing
   assert.equal(of({ mode: 'custom' }).length, 1);
   assert.equal(of({ curtain: 'off', overrides: {} }).length, 1);
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-xxxx' } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-xxxx' } });
   const page = { file: F, ptr: '/transition' };
   setCurtainMode(store, page, 'off');
   assert.deepEqual(store.current[F].transition, { curtain: 'off' });

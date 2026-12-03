@@ -26,18 +26,18 @@ const prow = (style) =>
   });
 const OLD = { border: 'bottom', background: 'transparent' };
 const WARNING =
-  /"style\.background" is gone: an item's fill \(on hover too\) is its template's Background in content\/theme\.json, "roleColors\.<theme>\.templates\.t-prow\.background" \(left out or "transparent": no fill, the section shows through\)\. Remove "style\.background" \(it was "transparent"\)/;
+  /"style\.background" is gone: an item's fill \(on hover too\) is its template's Background in content\/theme\.json, "roleColors\.<theme>\.templates\.tpl-prow\.background" \(left out or "transparent": no fill, the section shows through\)\. Remove "style\.background" \(it was "transparent"\)/;
 
 test('assertContent: a template with style.background loads (a warning, no throw)', () => {
-  assert.doesNotThrow(() => assertContent('templates/t-prow.json', prow(OLD)));
+  assert.doesNotThrow(() => assertContent('templates/tpl-prow.json', prow(OLD)));
   assert.doesNotThrow(() =>
-    assertContent('templates/t-prow.json', prow({ hoverBackground: 'surface', padding: 8 })),
+    assertContent('templates/tpl-prow.json', prow({ hoverBackground: 'surface', padding: 8 })),
   );
-  assert.deepEqual(checkContent('templates/t-prow.json', prow(OLD)), []);
+  assert.deepEqual(checkContent('templates/tpl-prow.json', prow(OLD)), []);
   assert.match(contentWarnings().join('\n'), WARNING);
   // a real problem still throws
   assert.throws(
-    () => assertContent('templates/t-prow.json', prow({ border: 'thick' })),
+    () => assertContent('templates/tpl-prow.json', prow({ border: 'thick' })),
     /style\.border must be one of/,
   );
 });
@@ -47,7 +47,7 @@ const siteWithOldTemplate = () => {
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
   fs.mkdirSync(path.join(root, 'content', 'templates'), { recursive: true });
   fs.writeFileSync(
-    path.join(root, 'content', 'templates', 't-prow.json'),
+    path.join(root, 'content', 'templates', 'tpl-prow.json'),
     JSON.stringify(prow(OLD), null, 2),
   );
   return root;
@@ -57,11 +57,11 @@ test('the dev server and the editor: content with style.background loads; check 
   const root = siteWithOldTemplate();
   // loadContent is what the dev server and the editor read content with (assertContent)
   const content = loadContent(root);
-  assert.ok(content.templates['t-prow']);
+  assert.ok(content.templates['tpl-prow']);
   const found = [];
   assert.deepEqual(await checkContentOf(root, { warnings: found }), []);
   assert.ok(
-    found.some((w) => /^content\/templates\/t-prow\.json: /.test(w) && WARNING.test(w)),
+    found.some((w) => /^content\/templates\/tpl-prow\.json: /.test(w) && WARNING.test(w)),
     found.join('\n'),
   );
 });
@@ -69,12 +69,12 @@ test('the dev server and the editor: content with style.background loads; check 
 test('the renderer ignores the gone keys: no inline fill, no grid style keys on a site template', () => {
   const content = loadContent(SITE_A);
   const tpl = prow({ ...OLD, hoverBackground: 'surface-2', padding: 24 });
-  const c = { ...content, templates: { ...content.templates, 't-prow': tpl } };
+  const c = { ...content, templates: { ...content.templates, 'tpl-prow': tpl } };
   const { routes } = buildRoutes(c);
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
-  w.config = { ...w.config, template: 't-prow' };
+  w.config = { ...w.config, template: 'tpl-prow' };
   const [html] = warnings(() =>
     renderSections({ ...c, route: page, routes, curtains: {} }, page, 'pages/x/index.json', [
       newSection(ids, [w]),

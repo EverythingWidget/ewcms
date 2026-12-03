@@ -9,23 +9,23 @@ import { template } from '../scripts/grid-helper.mjs';
 
 const at = { layout: { base: { col: 1, span: 60, row: 1 } } };
 const text = (more = {}) => ({
-  id: 'w-txt1',
+  id: 'wdg-txt1',
   type: 'text',
   body: [{ style: 'paragraph', text: [{ t: 'Hi' }] }],
   ...at,
   ...more,
 });
-const photo = (more = {}) => ({ id: 'w-pho1', type: 'photo', src: 'a.jpg', ...at, ...more });
+const photo = (more = {}) => ({ id: 'wdg-pho1', type: 'photo', src: 'a.jpg', ...at, ...more });
 const page = (w) => ({
   version: 1,
   kind: 'page',
-  id: 'pg-abcd',
-  sections: [{ id: 's-abcd', widgets: [w] }],
+  id: 'pag-abcd',
+  sections: [{ id: 'sec-abcd', widgets: [w] }],
 });
 const tpl = (w) => template({ name: 'T', clickable: false, widgets: [w] });
 const onPage = (w) => checkContent('pages/index.json', page(w)).map((p) => p.replace(/^.*?: /, ''));
 const inTemplate = (w) =>
-  checkContent('templates/t-test.json', tpl(w)).map((p) => p.replace(/^.*?: /, ''));
+  checkContent('templates/tpl-test.json', tpl(w)).map((p) => p.replace(/^.*?: /, ''));
 
 const BAD = [
   [photo({ box: 'stretch' }), '"box" must be fit or fill'],
@@ -56,9 +56,9 @@ test('a page widget and a template widget get the same place problems', () => {
 
 test('the details widget uses the same check', () => {
   const dw = (more) => ({
-    id: 'w-dets',
+    id: 'wdg-dets',
     type: 'details',
-    config: { template: 't-pmor' },
+    config: { template: 'tpl-pmor' },
     ...at,
     ...more,
   });

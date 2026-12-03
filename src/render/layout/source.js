@@ -2,7 +2,7 @@
  * A widget's source: the items it shows (its bound settings the first one, a list widget all of
  * them). Stored on the widget as "source", one of:
  *
- *   { "mode": "item", "from": "people", "id": "p-qw7b" }   one item, picked
+ *   { "mode": "item", "from": "people", "id": "itm-qw7b" }   one item, picked
  *   { "mode": "all",  "from": "people" }                   every item (list widgets only)
  *   { "mode": "url",  "from": "shoots", "where": { "op": "and", "rules": [...] } }
  *                                                          the items matching the page's
@@ -73,7 +73,7 @@ export function widgetItems(ctx, route, widget, type) {
   return { source: s.from, items, item, index: item ? indexOf(item) : -1, indexOf };
 }
 
-/** The ids of a page's param items ({ person: "p-qw7b" }): what a reference property can hold. */
+/** The ids of a page's param items ({ person: "itm-qw7b" }): what a reference property can hold. */
 export const refsOf = (route) =>
   Object.fromEntries(Object.entries(route?.items || {}).map(([p, it]) => [p, it?.id]));
 

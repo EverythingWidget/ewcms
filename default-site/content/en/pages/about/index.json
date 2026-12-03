@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "page",
-  "id": "pg-about",
+  "id": "pag-about",
   "curtainText": "About",
   "meta": {
     "title": "About",
@@ -9,10 +9,10 @@
   },
   "sections": [
     {
-      "id": "s-st15",
+      "id": "sec-st15",
       "widgets": [
         {
-          "id": "w-st16",
+          "id": "wdg-st16",
           "type": "text",
           "body": [
             {
@@ -56,10 +56,10 @@
       ]
     },
     {
-      "id": "s-st17",
+      "id": "sec-st17",
       "widgets": [
         {
-          "id": "w-st18",
+          "id": "wdg-st18",
           "type": "text",
           "body": [
             {
@@ -95,10 +95,10 @@
       ]
     },
     {
-      "id": "s-st19",
+      "id": "sec-st19",
       "widgets": [
         {
-          "id": "w-st20",
+          "id": "wdg-st20",
           "type": "text",
           "body": [
             {
@@ -180,10 +180,10 @@
       ]
     },
     {
-      "id": "s-st21",
+      "id": "sec-st21",
       "widgets": [
         {
-          "id": "w-st22",
+          "id": "wdg-st22",
           "type": "text",
           "body": [
             {

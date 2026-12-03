@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 
 const FILE = 'pages/index.json';
-const page = () => ({ version: 1, kind: 'page', id: 'pg-a', title: 'A', sections: [] });
+const page = () => ({ version: 1, kind: 'page', id: 'pag-a', title: 'A', sections: [] });
 
 test('an edit made while a Save runs stays unsaved', () => {
   const store = createStore();
@@ -53,11 +53,11 @@ test('store.batch inside a batch joins it: one undo step, no error (F20: Custom 
 test('deleting one section marks no other section changed (F10: the changed dot)', () => {
   const store = createStore();
   const sec = (id) => ({ id, widgets: [] });
-  store.load({ [FILE]: { ...page(), sections: [sec('s-a'), sec('s-b'), sec('s-c')] } });
+  store.load({ [FILE]: { ...page(), sections: [sec('sec-a'), sec('sec-b'), sec('sec-c')] } });
   store.remove(FILE, '/sections/0');
-  assert.equal(store.changedItem(FILE, '/sections', 's-b'), false);
-  assert.equal(store.changedItem(FILE, '/sections', 's-c'), false);
+  assert.equal(store.changedItem(FILE, '/sections', 'sec-b'), false);
+  assert.equal(store.changedItem(FILE, '/sections', 'sec-c'), false);
   assert.equal(store.changedAt(FILE, '/sections/0'), true); // by index it would be
   store.set(FILE, '/sections/0/name', 'B');
-  assert.equal(store.changedItem(FILE, '/sections', 's-b'), true);
+  assert.equal(store.changedItem(FILE, '/sections', 'sec-b'), true);
 });

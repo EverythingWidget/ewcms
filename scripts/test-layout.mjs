@@ -89,13 +89,13 @@ export function paramPage(id, from, properties = {}, extra = {}) {
     .filter(Boolean);
   const rules = params.map((param) => ({ param, property: properties[param] ?? 'slug' }));
   return {
-    main: 'w-main',
+    main: 'wdg-main',
     sections: [
       {
-        id: 's-main',
+        id: 'sec-main',
         widgets: [
           {
-            id: 'w-main',
+            id: 'wdg-main',
             type: 'list',
             source: { mode: 'url', from, where: { op: 'and', rules } },
             config: { template: 'preset:plain', columns: '1' },

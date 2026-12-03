@@ -34,7 +34,7 @@ const title = {
   role: 'title',
   body: [{ style: 'heading', text: [{ property: 'title' }] }],
 };
-const inner = (source, template = 't-ph00', more = {}) => ({
+const inner = (source, template = 'tpl-ph00', more = {}) => ({
   type: 'list',
   role: 'photos',
   source,
@@ -55,7 +55,7 @@ const photoTpl = tpl('Photo', [
   },
 ]);
 let n = 0;
-function render(templates, config = { template: 't-card' }, content = base) {
+function render(templates, config = { template: 'tpl-card' }, content = base) {
   const ctx0 = { ...content, templates: { ...content.templates, ...templates } };
   const { routes } = buildRoutes(ctx0);
   const page = routes.find((r) => r.path === '/about/');
@@ -63,7 +63,7 @@ function render(templates, config = { template: 't-card' }, content = base) {
   const w = newWidget('list', ids);
   const widget = {
     ...w,
-    id: `w-nl${String(++n).padStart(3, '0')}`,
+    id: `wdg-nl${String(++n).padStart(3, '0')}`,
     source: { mode: 'all', from: 'people' },
   };
   widget.config = { ...w.config, ...config };
@@ -77,7 +77,7 @@ function render(templates, config = { template: 't-card' }, content = base) {
 
 test("the plan's test: each person's card shows its own photos as an inner grid", () => {
   const { el, seen } = render({
-    't-card': tpl('Person', [
+    'tpl-card': tpl('Person', [
       title,
       inner({ mode: 'property', property: 'photos' }, 'preset:photo'),
     ]),
@@ -97,8 +97,8 @@ test("the plan's test: each person's card shows its own photos as an inner grid"
 
 test('an inner template reads the outer item: {parent: title} and {number}', () => {
   const { el, seen } = render({
-    't-card': tpl('Person', [title, inner({ mode: 'property', property: 'photos' })]),
-    't-ph00': photoTpl,
+    'tpl-card': tpl('Person', [title, inner({ mode: 'property', property: 'photos' })]),
+    'tpl-ph00': photoTpl,
   });
   const outer = [...el.querySelector('.list__items').children];
   assert.equal(outer.length, people.length);
@@ -128,8 +128,8 @@ test('preset:photo: a photo only, its style spelled out, and Duplicate copies it
   );
   assert.deepEqual(styleProblems(copy.style), []);
   assert.deepEqual(
-    checkContent({ ...base, templates: { 't-copy': copy } }).filter((p) =>
-      /t-copy/.test(p.file || p.message || ''),
+    checkContent({ ...base, templates: { 'tpl-copy': copy } }).filter((p) =>
+      /tpl-copy/.test(p.file || p.message || ''),
     ),
     [],
   );
@@ -167,7 +167,7 @@ test('the three source forms: a property, a source, a source matched to this ite
 });
 
 test('the validator: inner sources only in templates; the shapes; a page keeps its own modes', () => {
-  const T = 'templates/t-card.json';
+  const T = 'templates/tpl-card.json';
   const ok = (src) =>
     assert.deepEqual(
       checkContent(T, tpl('P', [inner(src, 'preset:card')])),
@@ -176,7 +176,7 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
     );
   ok({ mode: 'property', property: 'photos' });
   ok({ mode: 'all', from: 'places' });
-  ok({ mode: 'item', from: 'places', id: 'p-an0r' });
+  ok({ mode: 'item', from: 'places', id: 'itm-an0r' });
   ok({
     mode: 'match',
     from: 'people',
@@ -211,13 +211,13 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-abcd',
+    id: 'pag-abcd',
     sections: [
       {
-        id: 's-abcd',
+        id: 'sec-abcd',
         widgets: [
           {
-            id: 'w-abcd',
+            id: 'wdg-abcd',
             type: 'list',
             source: { mode: 'property', property: 'photos' },
             config: {},
@@ -231,23 +231,23 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
 
 test('two levels at most and no loops: check, Save and the editor', () => {
   const templates = {
-    't-aaaa': tpl('Cards', [title, inner({ mode: 'all', from: 'people' }, 't-bbbb')]),
-    't-bbbb': tpl('Rows', [title, inner({ mode: 'all', from: 'people' }, 't-aaaa')]),
-    't-cccc': tpl('Deep', [title, inner({ mode: 'all', from: 'people' }, 't-aaaa')]),
-    't-self': tpl('Self', [title, inner({ mode: 'all', from: 'people' }, 't-self')]),
+    'tpl-aaaa': tpl('Cards', [title, inner({ mode: 'all', from: 'people' }, 'tpl-bbbb')]),
+    'tpl-bbbb': tpl('Rows', [title, inner({ mode: 'all', from: 'people' }, 'tpl-aaaa')]),
+    'tpl-cccc': tpl('Deep', [title, inner({ mode: 'all', from: 'people' }, 'tpl-aaaa')]),
+    'tpl-self': tpl('Self', [title, inner({ mode: 'all', from: 'people' }, 'tpl-self')]),
   };
   const msgs = nestingProblems(templates).map((p) => p.message);
   assert.ok(
     msgs.includes(
-      "templates/t-aaaa.json: This list can't use Rows, because Rows already contains it.",
+      "templates/tpl-aaaa.json: This list can't use Rows, because Rows already contains it.",
     ),
   );
   assert.ok(
     msgs.includes(
-      "templates/t-self.json: This list can't use Self, because Self already contains it.",
+      "templates/tpl-self.json: This list can't use Self, because Self already contains it.",
     ),
   );
-  assert.ok(msgs.some((m) => /t-cccc.*two levels at most/.test(m)));
+  assert.ok(msgs.some((m) => /tpl-cccc.*two levels at most/.test(m)));
   // check and Save run it (bindingProblems: the 'error' level)
   const content = { ...base, templates };
   assert.ok(
@@ -257,24 +257,24 @@ test('two levels at most and no loops: check, Save and the editor', () => {
   );
   assert.equal(
     nestingProblems({
-      't-card': tpl('P', [inner({ mode: 'all', from: 'people' }, 't-ph00')]),
-      't-ph00': photoTpl,
+      'tpl-card': tpl('P', [inner({ mode: 'all', from: 'people' }, 'tpl-ph00')]),
+      'tpl-ph00': photoTpl,
     }).length,
     0,
   );
   // the editor: a loop not offered, a third level disabled
-  assert.equal(innerChoice(templates, 't-aaaa', 't-bbbb'), 'loop');
+  assert.equal(innerChoice(templates, 'tpl-aaaa', 'tpl-bbbb'), 'loop');
   assert.equal(
-    innerChoice({ ...templates, 't-new0': tpl('New', [title]) }, 't-new0', 't-cccc'),
+    innerChoice({ ...templates, 'tpl-new0': tpl('New', [title]) }, 'tpl-new0', 'tpl-cccc'),
     'deep',
   );
-  assert.equal(innerChoice({ 't-ph00': photoTpl }, 't-new0', 't-ph00'), '');
+  assert.equal(innerChoice({ 'tpl-ph00': photoTpl }, 'tpl-new0', 'tpl-ph00'), '');
 });
 
 test('a third level never renders: it warns', () => {
   const { el, seen } = render({
-    't-card': tpl('Person', [title, inner({ mode: 'property', property: 'photos' }, 't-deep')]),
-    't-deep': tpl('Deep', [title, inner({ mode: 'all', from: 'places' }, 'preset:card')]),
+    'tpl-card': tpl('Person', [title, inner({ mode: 'property', property: 'photos' }, 'tpl-deep')]),
+    'tpl-deep': tpl('Deep', [title, inner({ mode: 'all', from: 'places' }, 'preset:card')]),
   });
   assert.equal(el.querySelectorAll('.li__inner .li__inner').length, 0);
   assert.ok(
@@ -300,7 +300,7 @@ test('{parent: title}: the outer item, its chip and label, read back in the edit
 test('the template editor: Add list, the inner List rows always there, the labels', () => {
   const w = newStackWidget('list', 'title', 'View', 'photos');
   assert.deepEqual(w.source, { mode: 'property', property: 'photos' });
-  assert.deepEqual(checkContent('templates/t-card.json', tpl('P', [w])), []);
+  assert.deepEqual(checkContent('templates/tpl-card.json', tpl('P', [w])), []);
   assert.deepEqual(innerSourceFor('all', {}, { source: 'places' }), {
     mode: 'all',
     from: 'places',

@@ -229,7 +229,7 @@
 
   // a section card's title in its own casing ("Section 2", "Intro"), not uppercased; its size,
   // color and tracking stay the bar's
-  :global(.card[data-section^='s-'] > .card__bar) {
+  :global(.card[data-section^='sec-'] > .card__bar) {
     text-transform: none;
   }
 

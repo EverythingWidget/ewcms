@@ -23,28 +23,28 @@ test('header.json: the shipped menus are valid', () => {
 
 test('header.json validation: links, nesting depth; no footer menu', () => {
   const problems = (nav) => checkContent(NAV, { version: 1, ...nav });
-  assert.deepEqual(problems({ header: [{ label: 'A', page: 'pg-aaaa' }] }), []);
+  assert.deepEqual(problems({ header: [{ label: 'A', page: 'pag-aaaa' }] }), []);
   assert.deepEqual(
-    problems({ header: [{ label: 'A', item: { source: 'people', id: 'p-aaaa' } }] }),
+    problems({ header: [{ label: 'A', item: { source: 'people', id: 'itm-aaaa' } }] }),
     [],
   );
   assert.match(problems({ header: {} })[0], /"header" must be an array/);
   assert.match(problems({ header: [{ label: 'A' }] })[0], /one of "page".*"item".*"href"/);
-  assert.match(problems({ header: [{ label: 'A', page: 'pg-aaaa', href: 'x' }] })[0], /one of/);
+  assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', href: 'x' }] })[0], /one of/);
   assert.match(problems({ header: [{ label: 'A', page: '/about/' }] })[0], /a page id/);
   assert.match(problems({ header: [{ label: 'A', item: { source: 'people' } }] })[0], /"item"/);
-  assert.match(problems({ header: [{ label: 'A', page: 'pg-aaaa', x: 1 }] })[0], /no "x"/);
-  assert.match(problems({ header: [{ page: 'pg-aaaa' }] })[0], /needs a "label"/);
+  assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', x: 1 }] })[0], /no "x"/);
+  assert.match(problems({ header: [{ page: 'pag-aaaa' }] })[0], /needs a "label"/);
   const deep = {
     label: 'A',
-    page: 'pg-aaaa',
-    children: [{ label: 'B', page: 'pg-bbbb', children: [] }],
+    page: 'pag-aaaa',
+    children: [{ label: 'B', page: 'pag-bbbb', children: [] }],
   };
   assert.match(problems({ header: [deep] })[0], /one level deep/);
-  const both = { label: 'A', page: 'pg-aaaa', children: [], items: 'people' };
+  const both = { label: 'A', page: 'pag-aaaa', children: [], items: 'people' };
   assert.match(problems({ header: [both] })[0], /not both/);
   // a warning (old content still loads), not a problem
-  assert.deepEqual(problems({ footer: [{ label: 'A', page: 'pg-aaaa' }] }), []);
+  assert.deepEqual(problems({ footer: [{ label: 'A', page: 'pag-aaaa' }] }), []);
   assert.match(contentWarnings().join(), /"footer" is gone: the footer is footer\.json/);
 });
 
@@ -53,13 +53,13 @@ test('render: the header and phone menu follow header.json', () => {
     header: [
       {
         label: 'Work',
-        page: 'pg-evsk',
-        children: [{ label: 'Faces', page: 'pg-yzuw', items: 'people' }],
+        page: 'pag-evsk',
+        children: [{ label: 'Faces', page: 'pag-yzuw', items: 'people' }],
       },
-      { label: 'Builds', page: 'pg-cwyg', all: 'Every build', items: 'projects' },
+      { label: 'Builds', page: 'pag-cwyg', all: 'Every build', items: 'projects' },
       { label: 'Shop', href: 'https://shop.example.com' },
-      { label: 'Me', page: 'pg-lyos' },
-      { label: 'Noor', item: { source: 'people', id: 'p-qw7b' } },
+      { label: 'Me', page: 'pag-lyos' },
+      { label: 'Noor', item: { source: 'people', id: 'itm-qw7b' } },
     ],
   };
   const ctx = ctxWith(nav);
@@ -99,10 +99,10 @@ test('render: the header and phone menu follow header.json', () => {
 });
 
 test('render: a link to no page warns; labels are marked for the editor', () => {
-  const ctx = ctxWith({ header: [{ label: 'Gone', page: 'pg-gone' }] });
+  const ctx = ctxWith({ header: [{ label: 'Gone', page: 'pag-gone' }] });
   const [h, seen] = warnings(() => header(ctx));
   assert.match(h, /href="#"/);
-  assert.match(seen.join('\n'), /"Gone" points at page "pg-gone", which is no page/);
+  assert.match(seen.join('\n'), /"Gone" points at page "pag-gone", which is no page/);
   setEditable(true);
   try {
     assert.match(header(ctx), /data-edit="header\.json#\/header\/0\/label"/);
@@ -114,29 +114,29 @@ test('render: a link to no page warns; labels are marked for the editor', () => 
 test('links: a page by id, an item by id, an href; made into URLs at build time', async () => {
   const { hrefOf, linkProblem } = await import('../src/render/hrefs.js');
   const ctx = ctxWith(base.header);
-  assert.equal(hrefOf(ctx, { page: 'pg-lyos' }), '/about/');
+  assert.equal(hrefOf(ctx, { page: 'pag-lyos' }), '/about/');
   assert.equal(
-    hrefOf(ctx, { item: { source: 'people', id: 'p-qw7b' } }),
+    hrefOf(ctx, { item: { source: 'people', id: 'itm-qw7b' } }),
     '/photography/people/noor-vermeer/',
   );
   assert.equal(hrefOf(ctx, { href: 'mailto:a@b.c' }), 'mailto:a@b.c');
   assert.equal(hrefOf(ctx, 'https://bound.example'), 'https://bound.example'); // a bound value
   assert.equal(hrefOf(ctx, undefined), '');
-  const [miss, seen] = warnings(() => hrefOf(ctx, { item: { source: 'people', id: 'p-none' } }));
+  const [miss, seen] = warnings(() => hrefOf(ctx, { item: { source: 'people', id: 'itm-none' } }));
   assert.equal(miss, '#');
-  assert.match(seen.join('\n'), /item "p-none" of "people", which isn't there/);
-  assert.equal(linkProblem({ page: 'pg-aaaa' }), null);
-  assert.match(linkProblem({ href: '/x/', page: 'pg-aaaa' }), /one of/);
+  assert.match(seen.join('\n'), /item "itm-none" of "people", which isn't there/);
+  assert.equal(linkProblem({ page: 'pag-aaaa' }), null);
+  assert.match(linkProblem({ href: '/x/', page: 'pag-aaaa' }), /one of/);
   assert.match(linkProblem('/about/'), /a link/);
 });
 
 test('header.json validation: optional logo and CTA', () => {
   const problems = (nav) => checkContent(NAV, { version: 1, ...nav });
-  assert.deepEqual(problems({ header: [{ label: 'A', page: 'pg-aaaa' }], logo: 'about/x100v.jpg' }), []);
+  assert.deepEqual(problems({ header: [{ label: 'A', page: 'pag-aaaa' }], logo: 'about/x100v.jpg' }), []);
   assert.deepEqual(
     problems({
-      header: [{ label: 'A', page: 'pg-aaaa' }],
-      cta: { show: true, label: 'Contact', page: 'pg-lyos' },
+      header: [{ label: 'A', page: 'pag-aaaa' }],
+      cta: { show: true, label: 'Contact', page: 'pag-lyos' },
     }),
     [],
   );
@@ -145,7 +145,7 @@ test('header.json validation: optional logo and CTA', () => {
   assert.match(problems({ logo: 1 })[0], /"logo" must be a string/);
   assert.match(problems({ cta: 'x' })[0], /"cta" must be an object/);
   assert.match(problems({ cta: { show: 'yes' } })[0], /cta: "show" must be a boolean/);
-  assert.match(problems({ cta: { page: 'pg-aaaa', href: '/' } })[0], /cta: one of/);
+  assert.match(problems({ cta: { page: 'pag-aaaa', href: '/' } })[0], /cta: one of/);
 });
 
 test('render: a logo replaces the site name; a CTA is at the end of the nav and the phone menu', () => {
@@ -160,13 +160,13 @@ test('render: a logo replaces the site name; a CTA is at the end of the nav and 
   assert.match(logoHtml, /src="\/media\/about\/x100v-1600\.webp"/);
   assert.doesNotMatch(logoHtml, /header__logo"[^>]*>Eeliya Rasta/);
 
-  const off = ctxWith({ ...base.header, cta: { show: false, label: 'Contact', page: 'pg-lyos' } });
+  const off = ctxWith({ ...base.header, cta: { show: false, label: 'Contact', page: 'pag-lyos' } });
   assert.doesNotMatch(header(off), /nav__cta/);
 
-  const noLabel = ctxWith({ ...base.header, cta: { show: true, page: 'pg-lyos' } });
+  const noLabel = ctxWith({ ...base.header, cta: { show: true, page: 'pag-lyos' } });
   assert.doesNotMatch(header(noLabel), /nav__cta/);
 
-  const on = ctxWith({ ...base.header, cta: { show: true, label: 'Contact', page: 'pg-lyos' } });
+  const on = ctxWith({ ...base.header, cta: { show: true, label: 'Contact', page: 'pag-lyos' } });
   assert.match(
     header(on),
     /<a class="btn glass nav__cta" href="\/about\/" data-nav="\/about\/"><span>Contact<\/span><\/a>/,

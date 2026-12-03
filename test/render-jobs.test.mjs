@@ -29,7 +29,7 @@ test('ten changes in a row: the render running, then one with the last of them',
   const h = harness();
   for (let i = 0; i < 10; i++) {
     h.edit();
-    h.renderSections(['s-a']);
+    h.renderSections(['sec-a']);
   }
   await h.idle();
   // the first started at once (its request read the data when it ran: all ten made by then)
@@ -37,30 +37,30 @@ test('ten changes in a row: the render running, then one with the last of them',
   assert.equal(h.posts[0].data, 10);
   // changes while a render runs: one more after it, with their sections and the last data
   h.edit();
-  h.renderSections(['s-a']);
+  h.renderSections(['sec-a']);
   await Promise.resolve();
   for (let i = 0; i < 5; i++) {
     h.edit();
-    h.renderSections(i % 2 ? ['s-b'] : ['s-a']);
+    h.renderSections(i % 2 ? ['sec-b'] : ['sec-a']);
   }
   await h.idle();
   assert.equal(h.posts.length, 3);
-  assert.deepEqual(h.posts[2].ids.sort(), ['s-a', 's-b']);
+  assert.deepEqual(h.posts[2].ids.sort(), ['sec-a', 'sec-b']);
   assert.equal(h.posts[2].data, 16);
 });
 
 test("one widget swapped alone only when every joined change was that widget's", async () => {
   const h = harness();
-  h.renderSections(['s-a'], 'w-1');
-  h.renderSections(['s-a'], 'w-1');
+  h.renderSections(['sec-a'], 'wdg-1');
+  h.renderSections(['sec-a'], 'wdg-1');
   await h.idle();
-  assert.equal(h.posts.at(-1).only, 'w-1');
-  h.renderSections(['s-a'], 'w-1');
-  h.renderSections(['s-a'], 'w-2');
+  assert.equal(h.posts.at(-1).only, 'wdg-1');
+  h.renderSections(['sec-a'], 'wdg-1');
+  h.renderSections(['sec-a'], 'wdg-2');
   await h.idle();
   assert.equal(h.posts.at(-1).only, null);
-  h.renderSections(['s-a'], null);
-  h.renderSections(['s-a'], 'w-1');
+  h.renderSections(['sec-a'], null);
+  h.renderSections(['sec-a'], 'wdg-1');
   await h.idle();
   assert.equal(h.posts.at(-1).only, null);
 });
@@ -68,13 +68,13 @@ test("one widget swapped alone only when every joined change was that widget's",
 test("each root (the page's view, the footer) has its own waiting render", async () => {
   const h = harness();
   const footer = {};
-  h.renderSections(['s-a']);
-  h.renderSections(['s-f'], null, footer);
-  h.renderSections(['s-b']);
+  h.renderSections(['sec-a']);
+  h.renderSections(['sec-f'], null, footer);
+  h.renderSections(['sec-b']);
   await h.idle();
   assert.deepEqual(
     h.posts.map((p) => p.ids),
-    [['s-a', 's-b'], ['s-f']],
+    [['sec-a', 'sec-b'], ['sec-f']],
   );
 });
 

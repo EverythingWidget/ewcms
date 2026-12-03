@@ -3,8 +3,8 @@
  * each where it was placed on the grid, overlapping when they meet. A widget can follow
  * another: its top at the other one's bottom plus a gap in cells (negative: they overlap),
  *
- *   "link": { "to": "w-7qpa", "gap": 2 }            (desktop)
- *   "phone": { ..., "link": { "to": "w-7qpa", "gap": -1 } }   (the phone grid's)
+ *   "link": { "to": "wdg-7qpa", "gap": 2 }            (desktop)
+ *   "phone": { ..., "link": { "to": "wdg-7qpa", "gap": -1 } }   (the phone grid's)
  *
  * so it moves when the widget it follows grows or shrinks (its content at another width).
  * Gap 0 (edges touching) is the same link: the editor writes it when a widget is placed or

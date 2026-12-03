@@ -41,7 +41,7 @@ test('a new Text widget stores no text, and is a valid page', () => {
   const w = added();
   assert.ok(isBlankBody(w.body));
   assert.doesNotMatch(JSON.stringify(w), /Some text/);
-  const doc = { version: 1, kind: 'page', id: 'pg-t036', sections: [newSection(ids, [w])] };
+  const doc = { version: 1, kind: 'page', id: 'pag-t036', sections: [newSection(ids, [w])] };
   assert.deepEqual(checkContent('pages/x/index.json', doc), []);
 });
 
@@ -97,7 +97,7 @@ test('a widget made before (the default stored as text): editing it selects it a
 
   // pick it and type (the preview's key path: editWidget): its text ends up selected
   const { document } = parseHTML(
-    '<!doctype html><html><body><div data-widget="w-1"><div id="r" data-edit="p#/sections/0/widgets/0/body" data-edit-inline data-edit-type="rich"></div></div></body></html>',
+    '<!doctype html><html><body><div data-widget="wdg-1"><div id="r" data-edit="p#/sections/0/widgets/0/body" data-edit-inline data-edit-type="rich"></div></div></body></html>',
   );
   globalThis.CSS ??= { escape: (s) => String(s) };
   const root = document.getElementById('r');
@@ -111,7 +111,7 @@ test('a widget made before (the default stored as text): editing it selects it a
     markApplied: () => {},
   });
   edit.connect({ querySelector: (q) => document.querySelector(q) }, { getSelection: () => sel });
-  assert.ok(edit.editWidget('w-1'));
+  assert.ok(edit.editWidget('wdg-1'));
   const [an, ao, fn, fo] = picked.at(-1);
   assert.equal(an.textContent, 'Some text.');
   assert.equal(ao, 0);

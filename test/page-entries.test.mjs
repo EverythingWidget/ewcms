@@ -7,13 +7,13 @@ import { pageEntries, pageMenu, templateEntries } from '../src/editor/lib/page-e
 const page = (id, title) => ({ version: 1, kind: 'page', id, meta: { title }, sections: [] });
 const FILES = {
   'site.json': { version: 1, name: 'Site', title: 'Site' },
-  'header.json': { version: 1, header: [{ label: 'About', page: 'pg-ab' }] },
+  'header.json': { version: 1, header: [{ label: 'About', page: 'pag-ab' }] },
   'footer.json': { version: 1 },
-  'pages/index.json': page('pg-ho', 'Home'),
-  'pages/about/index.json': page('pg-ab', 'About'),
-  'pages/about/team/index.json': page('pg-tm', 'Team'),
-  'templates/t-bbbb.json': { name: 'Card B' },
-  'templates/t-aaaa.json': { name: 'Card A' },
+  'pages/index.json': page('pag-ho', 'Home'),
+  'pages/about/index.json': page('pag-ab', 'About'),
+  'pages/about/team/index.json': page('pag-tm', 'Team'),
+  'templates/tpl-bbbb.json': { name: 'Card B' },
+  'templates/tpl-aaaa.json': { name: 'Card A' },
 };
 const routes = getRoutes(contentFromFiles(FILES), { unbuilt: true });
 
@@ -22,15 +22,15 @@ test('pageEntries: every page, grouped by its folder', () => {
   assert.equal(byPath['/'].group, 'Pages');
   assert.equal(byPath['/about/'].group, '/about/');
   assert.equal(byPath['/about/team/'].group, '/about/');
-  assert.equal(byPath['/about/'].pid, 'pg-ab');
+  assert.equal(byPath['/about/'].pid, 'pag-ab');
 });
 
 test('templateEntries: the item templates, sorted by id', () => {
   assert.deepEqual(
     templateEntries(FILES).map((t) => [t.kind, t.id, t.title]),
     [
-      ['item-template', 't-aaaa', 'Card A'],
-      ['item-template', 't-bbbb', 'Card B'],
+      ['item-template', 'tpl-aaaa', 'Card A'],
+      ['item-template', 'tpl-bbbb', 'Card B'],
     ],
   );
 });
@@ -39,7 +39,7 @@ test('pageMenu: Header and Footer, then the templates, then the pages', () => {
   const menu = pageMenu(FILES, routes);
   assert.deepEqual(
     menu.slice(0, 4).map((e) => e.id || e.path),
-    ['header', 'footer', 't-aaaa', 't-bbbb'],
+    ['header', 'footer', 'tpl-aaaa', 'tpl-bbbb'],
   );
   assert.equal(menu.filter((e) => e.kind === 'page').length, pageEntries(FILES, routes).length);
 });

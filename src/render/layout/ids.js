@@ -1,13 +1,16 @@
 /**
- * Stable ids of sections ("s-k3x9") and widgets ("w-7qpa"): given once, when a section or
+ * Stable ids of sections ("sec-k3x9") and widgets ("wdg-7qpa"): given once, when a section or
  * widget is made, and kept when it moves or its content changes. The editor finds a section
  * or widget in the preview by its id; later, bindings and animations will point at them too.
  */
 
-/** Is `id` a section (kind 's'), widget ('w') or source item ('p') id? */
+/**
+ * Is `id` an id of `kind`: a section ('sec'), widget ('wdg'), source item ('itm') or page ('pag');
+ * item templates are 'tpl' (src/render/files.js TEMPLATE_ID). Every prefix is three letters.
+ */
 export const isId = (id, kind) => new RegExp(`^${kind}-[a-z0-9]{4,12}$`).test(String(id ?? ''));
 
-/** A new id of `kind` ('s', 'w' or 'p') not in `taken` (a Set of ids), then added to it. */
+/** A new id of `kind` ('sec', 'wdg', 'itm' or 'pag') not in `taken` (a Set of ids), then added to it. */
 export function newId(kind, taken = new Set()) {
   for (;;) {
     const id = `${kind}-${Math.random().toString(36).slice(2, 6).padEnd(4, '0')}`;

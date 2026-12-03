@@ -77,7 +77,7 @@
 
   const GONE = '(gone)';
   const FULL = 'Only one [param] page per folder: it has one';
-  // the item templates (content/templates/t-….json, main.js templateEntries): site parts too
+  // the item templates (content/templates/tpl-….json, main.js templateEntries): site parts too
   const templates = $derived(
     ui.pages
       .filter((p) => p.kind === 'item-template')

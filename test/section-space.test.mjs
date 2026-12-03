@@ -10,8 +10,8 @@ import * as layout from '../src/render/layout/index.js';
 
 const { clampSpaceRows, sectionVars, siteSectionSpaceOf, siteSectionSpacePhoneOf } = layout;
 const F = 'pages/test/index.json';
-const page = (sections) => ({ version: 1, kind: 'page', id: 'pg-t090', sections });
-const sec = (more = {}) => ({ id: 's-aaaa', widgets: [], ...more });
+const page = (sections) => ({ version: 1, kind: 'page', id: 'pag-t090', sections });
+const sec = (more = {}) => ({ id: 'sec-aaaa', widgets: [], ...more });
 
 test('unset is 0: a site without sectionSpace adds no space', () => {
   assert.equal(siteSectionSpaceOf({}), 0);
@@ -55,7 +55,7 @@ test("a section's own sectionSpace / sectionSpacePhone is gone: a warning, never
     'section 1: "sectionSpace" is gone: the space between sections is the site\'s, Space between sections in Theme › Layout ("layout.sectionSpace" in content/theme.json); for more above one section, leave empty rows above its widgets. Remove "sectionSpace" (it was 8)',
   ]);
   // any value, even one that was never valid: still only a warning (the key is ignored)
-  assert.deepEqual(checkContent(F, page([sec(), sec({ id: 's-bbbb', sectionSpace: -1, sectionSpacePhone: 0 })])), []);
+  assert.deepEqual(checkContent(F, page([sec(), sec({ id: 'sec-bbbb', sectionSpace: -1, sectionSpacePhone: 0 })])), []);
   assert.deepEqual(
     contentWarnings().map((w) => w.split(' is gone')[0]),
     ['section 2: "sectionSpace"', 'section 2: "sectionSpacePhone"'],

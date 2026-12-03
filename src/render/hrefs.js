@@ -1,8 +1,8 @@
 /**
  * Links in the content point at what they mean, not at a URL: the URL is made at build time.
  *
- *   { "page": "pg-k3x9" }                              a page, by its id (its file's "id")
- *   { "item": { "source": "people", "id": "p-k3x9" } } a source item's page, by the item's id
+ *   { "page": "pag-k3x9" }                              a page, by its id (its file's "id")
+ *   { "item": { "source": "people", "id": "itm-k3x9" } } a source item's page, by the item's id
  *   { "href": "https://…" }                            anything else: a full URL, mailto:, #anchor
  *
  * So renaming or moving a page, or changing an item's slug, never breaks a link (redirects, the
@@ -61,8 +61,8 @@ export function linkProblem(v, extra = []) {
   if (kinds.length !== 1) return 'one of "page" (a page id), "item" ({ source, id }) or "href"';
   const others = Object.keys(v).filter((k) => !KINDS.includes(k) && !extra.includes(k));
   if (others.length) return `a link has no "${others[0]}"`;
-  if (kinds[0] === 'page' && !isId(v.page, 'pg')) return `"page" must be a page id ("pg-k3x9")`;
-  if (kinds[0] === 'item' && !(isObject(v.item) && isSlug(v.item.source) && isId(v.item.id, 'p')))
+  if (kinds[0] === 'page' && !isId(v.page, 'pag')) return `"page" must be a page id ("pag-k3x9")`;
+  if (kinds[0] === 'item' && !(isObject(v.item) && isSlug(v.item.source) && isId(v.item.id, 'itm')))
     return '"item" must be { "source": "<source>", "id": "<item id>" }';
   if (kinds[0] === 'href' && typeof v.href !== 'string') return '"href" must be a text';
   if (kinds[0] === 'href' && !isSafeHref(v.href)) return UNSAFE_HREF;

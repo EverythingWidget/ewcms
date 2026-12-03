@@ -45,7 +45,7 @@ test('section rows: its lowest widget now, plus the empty rows it had below', ()
 
 test('sections count every widget by its stored rows (aspect and auto too)', () => {
   const wgt = (size, row, rows) => ({
-    id: 'w-aaaa',
+    id: 'wdg-aaaa',
     type: 'text',
     size,
     layout: { base: { col: 1, span: 24, row, rows } },
@@ -62,12 +62,12 @@ test("a drag stores where the section's widgets are now (their real rows), one u
   const page = {
     sections: [
       {
-        id: 's-aaaa',
+        id: 'sec-aaaa',
         widgets: [
-          lay({ id: 'w-aaaa', type: 'text', pos: pos(1, 4) }),
-          lay({ id: 'w-bbbb', type: 'text', size: 'rows', pos: pos(6, 4) }),
+          lay({ id: 'wdg-aaaa', type: 'text', pos: pos(1, 4) }),
+          lay({ id: 'wdg-bbbb', type: 'text', size: 'rows', pos: pos(6, 4) }),
           lay({
-            id: 'w-cccc',
+            id: 'wdg-cccc',
             type: 'text',
             pos: pos(12, 2),
             phone: { col: 1, span: 12, row: 3, rows: 2 },
@@ -79,7 +79,7 @@ test("a drag stores where the section's widgets are now (their real rows), one u
   const store = createStore();
   store.load({ [F]: structuredClone(page) });
   // where rows.js showed them (a needs 10 rows now); c is dragged to row 30
-  const flow = { 'w-aaaa': pos(1, 10), 'w-bbbb': pos(12, 4), 'w-cccc': pos(18, 2) };
+  const flow = { 'wdg-aaaa': pos(1, 10), 'wdg-bbbb': pos(12, 4), 'wdg-cccc': pos(18, 2) };
   placeWidget(store, F, 0, 2, pos(30, 2), undefined, { flow });
   const s = store.current[F].sections[0];
   assert.deepEqual(
@@ -103,8 +103,8 @@ test("a drag stores where the section's widgets are now (their real rows), one u
     { col: 1, span: 12, row: 1, rows: 3 },
     {
       flow: {
-        'w-aaaa': { col: 1, span: 12, row: 1, rows: 9 },
-        'w-cccc': { col: 1, span: 12, row: 7, rows: 3 },
+        'wdg-aaaa': { col: 1, span: 12, row: 1, rows: 9 },
+        'wdg-cccc': { col: 1, span: 12, row: 7, rows: 3 },
       },
     },
   );

@@ -3,11 +3,11 @@
   "header": [
     {
       "label": "Home",
-      "page": "pg-home"
+      "page": "pag-home"
     },
     {
       "label": "About",
-      "page": "pg-about"
+      "page": "pag-about"
     }
   ]
 }

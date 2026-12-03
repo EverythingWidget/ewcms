@@ -7,7 +7,7 @@
  * are the folders here, always on; a site adds its own in ewcms.config.mjs `widgets`
  * (src/cli/site-widgets.mjs loads them; the browser gets them from virtual:site-widgets). Widgets sit in the sections of a page (src/render/layout/index.js places them):
  *
- *   { "id": "w-k3x9", "type": "list", "label": "People", "heading": "Models",
+ *   { "id": "wdg-k3x9", "type": "list", "label": "People", "heading": "Models",
  *     "source": { "mode": "all", "from": "people" }, "config": { "template": "preset:card" },
  *     "layout": { "base": { "col": 1, "span": 120, "row": 1 } } }
  *
@@ -173,13 +173,13 @@ export const BUILTIN_WIDGETS = Object.freeze([
 export const RETIRED_WIDGETS = Object.freeze({
   panels:
     'Photo panels ("panels") is gone: use a List ("list") with "config": { "custom": true, "template": "preset:panel", "columns": "2", "items": [{ "title", "source", "unit" }] }',
-  grid: 'Photo grid ("grid") is gone: use a List ("list") with a template (Album card: "t-acrp" / "t-acrl", or a preset)',
+  grid: 'Photo grid ("grid") is gone: use a List ("list") with a template (Album card: "tpl-acrp" / "tpl-acrl", or a preset)',
   projects:
-    'Project list ("projects") is gone: use a List ("list") with "config": { "template": "t-prow", "columns": "1" } (or a row preset)',
+    'Project list ("projects") is gone: use a List ("list") with "config": { "template": "tpl-prow", "columns": "1" } (or a row preset)',
   albums:
-    'Album cards ("albums") is gone: use a List ("list") with a Card template ("preset:card", or "t-acrp" / "t-acrl")',
+    'Album cards ("albums") is gone: use a List ("list") with a Card template ("preset:card", or "tpl-acrp" / "tpl-acrl")',
   album:
-    'Album (the item) ("album") is gone: use a List ("list") with a From URL source and a template ("preset:plain", or a site template such as "t-albp" / "t-albl")',
+    'Album (the item) ("album") is gone: use a List ("list") with a From URL source and a template ("preset:plain", or a site template such as "tpl-albp" / "tpl-albl")',
 });
 
 /**

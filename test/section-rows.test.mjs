@@ -10,14 +10,14 @@ const P = 'pages/index.json';
 const page = () => ({
   version: 1,
   kind: 'page',
-  id: 'pg-home',
+  id: 'pag-home',
   meta: { title: 'H', description: 'x' },
   sections: [
     {
-      id: 's-a',
+      id: 'sec-a',
       height: 'custom',
       rows: { min: 57 },
-      widgets: [{ id: 'w-a', type: 'text', layout: { base: { col: 1, span: 60 } } }],
+      widgets: [{ id: 'wdg-a', type: 'text', layout: { base: { col: 1, span: 60 } } }],
     },
   ],
 });

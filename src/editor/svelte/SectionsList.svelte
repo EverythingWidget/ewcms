@@ -90,7 +90,7 @@
   // hovered in the preview shows its card here (.is-peek)
   $effect(() => {
     const over = (e) => {
-      const n = e.target.closest?.('[data-section^="s-"], [data-peek-section]');
+      const n = e.target.closest?.('[data-section^="sec-"], [data-peek-section]');
       const id = n?.dataset.section || n?.dataset.peekSection || '';
       peekSection(id, 'panel');
     };

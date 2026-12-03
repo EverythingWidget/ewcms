@@ -36,7 +36,7 @@ function list(config = {}, more = {}, content = shown, extraCtx = {}) {
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
-  const widget = { ...w, id: `w-ls${String(++n).padStart(3, '0')}`, ...more };
+  const widget = { ...w, id: `wdg-ls${String(++n).padStart(3, '0')}`, ...more };
   widget.config = { ...w.config, ...config };
   const ctx = { ...content, route: page, routes, curtains: {}, ...extraCtx };
   const [html, seen] = warnings(() => renderSections(ctx, page, F, [newSection(ids, [widget])]));
@@ -139,7 +139,7 @@ test('a missing value: Hide leaves its widget out and warns; Show empty keeps it
   assert.ok(second.querySelector('.li__facts'));
   assert.ok(
     hide.seen.some((w) =>
-      /List w-ls\d+: 1 of \d+ items have no \{role\}: its widget is hidden there/.test(w),
+      /List wdg-ls\d+: 1 of \d+ items have no \{role\}: its widget is hidden there/.test(w),
     ),
     hide.seen.join('\n'),
   );
@@ -169,8 +169,8 @@ test('{items}: the List’s own items, how many, in its item template; not a But
       },
     ]),
   });
-  const content = { ...shown, templates: { ...shown.templates, 't-cnt1': tpl } };
-  const { el } = list({ template: 't-cnt1' }, {}, content);
+  const content = { ...shown, templates: { ...shown.templates, 'tpl-cnt1': tpl } };
+  const { el } = list({ template: 'tpl-cnt1' }, {}, content);
   const all = texts(el, '[data-list-item]');
   assert.equal(all.length, people.length);
   assert.ok(
@@ -179,7 +179,7 @@ test('{items}: the List’s own items, how many, in its item template; not a But
   );
   // filtered: the items it shows, not the whole source
   const one = list(
-    { template: 't-cnt1' },
+    { template: 'tpl-cnt1' },
     { source: { mode: 'item', from: 'people', id: people[0].id } },
     content,
   );
@@ -187,10 +187,10 @@ test('{items}: the List’s own items, how many, in its item template; not a But
   assert.deepEqual(new Set(texts(one.el, '[data-list-item]')), new Set([`People ${n}`]));
   // known to the checks on a list widget only: a Button's label has no {items}
   const page = (widget) => ({
-    pages: { 'pg-li01': { id: 'pg-li01', sections: [{ widgets: [widget] }] } },
+    pages: { 'pag-li01': { id: 'pag-li01', sections: [{ widgets: [widget] }] } },
   });
   const btn = {
-    id: 'w-li02',
+    id: 'wdg-li02',
     type: 'button',
     label: [{ t: 'People ' }, { property: 'items' }],
     source: { mode: 'all', from: 'people' },
@@ -211,7 +211,7 @@ test('Grid; columns and gap; Row preset defaults to 1 column', () => {
   assert.ok(![...grid.el.querySelector('.list').classList].some((c) => c.startsWith('list--gap')));
   const flush = list({ columns: '4' }).el.querySelector('.list__items');
   assert.doesNotMatch(flush.getAttribute('style'), /--list-gap/); // 0, the default: side by side
-  const gw = { ...newWidget('list', new Set()), id: 'w-gap1' };
+  const gw = { ...newWidget('list', new Set()), id: 'wdg-gap1' };
   const check = (gap) => WIDGET_TYPES.list.check({ ...gw, config: { ...gw.config, gap } }).join();
   assert.equal(check(0), '');
   assert.equal(check(6), '');
@@ -242,7 +242,7 @@ test('Grid; columns and gap; Row preset defaults to 1 column', () => {
   // its defaults are valid content
   const ids = new Set();
   const w = newWidget('list', ids);
-  const page = { version: 1, kind: 'page', id: 'pg-li02', sections: [newSection(ids, [w])] };
+  const page = { version: 1, kind: 'page', id: 'pag-li02', sections: [newSection(ids, [w])] };
   assert.deepEqual(checkContent('pages/x/index.json', page), []);
   assert.match(
     checkContent('pages/x/index.json', {
@@ -330,13 +330,13 @@ test('one hide rule: the page grid and a List item share it; its hint is strings
     const ids = new Set();
     const btn = {
       ...newWidget('button', ids),
-      id: 'w-lsb01',
+      id: 'wdg-lsb01',
       label: [{ property: 'role' }],
       source: { mode: 'item', from: 'people', id: people[0].id },
     };
     const ctx = { ...content, route: page, routes, curtains: {}, strings };
     const html = renderSections(ctx, page, F, [newSection(ids, [btn])]);
-    assert.match(html, /data-widget="w-lsb01"[^>]*data-no-value="Geen waarde: \{role\}"/);
+    assert.match(html, /data-widget="wdg-lsb01"[^>]*data-no-value="Geen waarde: \{role\}"/);
     // the default English text
     const en = list({ missing: 'hide' }, {}, content);
     assert.equal(
@@ -416,7 +416,7 @@ test('{items} is offered under Count of this List, only on a List', () => {
 test('Arrangement Rows is rejected: write columns 1', () => {
   const ids = new Set();
   const w = newWidget('list', ids);
-  const page = { version: 1, kind: 'page', id: 'pg-li03', sections: [newSection(ids, [w])] };
+  const page = { version: 1, kind: 'page', id: 'pag-li03', sections: [newSection(ids, [w])] };
   const msg = checkContent('pages/x/index.json', {
     ...page,
     sections: [newSection(ids, [{ ...w, config: { ...w.config, arrangement: 'rows' } }])],
@@ -453,7 +453,7 @@ test('widget-level missing option: a page widget Hide / Show empty; tags in the 
   const ids = new Set();
   const btn = (missing) => ({
     ...newWidget('button', ids),
-    id: `w-ms${missing || 'def'}`,
+    id: `wdg-ms${missing || 'def'}`,
     label: [{ property: 'role' }],
     source: { mode: 'item', from: 'people', id: people[0].id },
     config: { ...(missing ? { missing } : {}) },
@@ -623,7 +623,7 @@ test('custom validation; mode switch keeps unused data (shape allows both)', () 
   const ids = new Set();
   const w = {
     ...newWidget('list', ids),
-    id: 'w-hand1',
+    id: 'wdg-hand1',
     source: { mode: 'all', from: 'people' },
     config: {
       ...newWidget('list', new Set()).config,
@@ -634,7 +634,7 @@ test('custom validation; mode switch keeps unused data (shape allows both)', () 
       ],
     },
   };
-  const page = { version: 1, kind: 'page', id: 'pg-hand', sections: [newSection(ids, [w])] };
+  const page = { version: 1, kind: 'page', id: 'pag-hand', sections: [newSection(ids, [w])] };
   assert.deepEqual(checkContent('pages/x/index.json', page), []);
   // both source and items present (switching back would use them)
   assert.equal(w.source.from, 'people');
@@ -646,7 +646,7 @@ test('custom validation; mode switch keeps unused data (shape allows both)', () 
       newSection(ids, [
         {
           ...w,
-          id: 'w-hand2',
+          id: 'wdg-hand2',
           config: { ...w.config, items: [{ title: 1 }] },
         },
       ]),
@@ -755,8 +755,8 @@ test('Photo grid, Project list, Album cards and Album (the item) are gone: rejec
   const page = (type) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-old',
-    sections: [{ id: 's-old', widgets: [{ id: 'w-old', type }] }],
+    id: 'pag-old',
+    sections: [{ id: 'sec-old', widgets: [{ id: 'wdg-old', type }] }],
   });
   assert.match(
     checkContent('pages/x/index.json', page('grid')).join('; '),
@@ -781,8 +781,8 @@ test('Photo panels is gone: a "panels" widget is rejected, pointing to List', ()
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-oldp',
-    sections: [{ id: 's-oldp', widgets: [{ id: 'w-oldp', type: 'panels', panels: [] }] }],
+    id: 'pag-oldp',
+    sections: [{ id: 'sec-oldp', widgets: [{ id: 'wdg-oldp', type: 'panels', panels: [] }] }],
   };
   const out = checkContent('pages/x/index.json', page).join('; ');
   assert.match(out, /Photo panels \("panels"\) is gone: use a List \("list"\)/);
@@ -798,7 +798,7 @@ const shotsOf = (props) => ({
     ...base.sources,
     shots: [
       {
-        id: 's-1',
+        id: 'sec-1',
         title: 'Dune',
         name: 'n1',
         cover: 'people/noor/1.jpg',
@@ -806,7 +806,7 @@ const shotsOf = (props) => ({
         photos: ['a', 'b'],
       },
       {
-        id: 's-2',
+        id: 'sec-2',
         title: 'Pier',
         name: 'n2',
         cover: 'people/daan/1.jpg',
@@ -858,7 +858,7 @@ test('no property mapping: no hook, a leftover config.properties is ignored and 
   // ewcms check: a warning, not a problem
   const leftover = {
     ...newWidget('list', new Set()),
-    id: 'w-map1',
+    id: 'wdg-map1',
     config: { properties: { photo: 'still' } },
   };
   assert.deepEqual(WIDGET_TYPES.list.check(leftover), []);
@@ -867,10 +867,10 @@ test('no property mapping: no hook, a leftover config.properties is ignored and 
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-map1',
+    id: 'pag-map1',
     title: 'X',
     sections: [
-      { id: 's-map1', widgets: [{ ...leftover, source: { mode: 'all', from: 'people' } }] },
+      { id: 'sec-map1', widgets: [{ ...leftover, source: { mode: 'all', from: 'people' } }] },
     ],
   };
   assert.deepEqual(checkContent('pages/x/index.json', page), []);
@@ -891,7 +891,7 @@ test('an inner List leftover config.properties is also only warned', () => {
       },
     ]),
   });
-  assert.deepEqual(checkContent('templates/t-map1.json', t), []);
+  assert.deepEqual(checkContent('templates/tpl-map1.json', t), []);
   assert.match(
     contentWarnings().join(),
     /sections\.0\.widgets\.0 \(List\): config\.properties is no longer used/,
@@ -913,7 +913,7 @@ test('no heading, no See all: a leftover heading or config.seeAll renders nothin
   assert.equal(fresh.heading, undefined);
   assert.equal(fresh.config.seeAll, undefined);
   // ewcms check: warnings, not problems (on a page)
-  const leftover = { ...fresh, id: 'w-hd01', heading: 'Models', config: { seeAll: true } };
+  const leftover = { ...fresh, id: 'wdg-hd01', heading: 'Models', config: { seeAll: true } };
   assert.deepEqual(WIDGET_TYPES.list.check(leftover), []);
   const warned = WIDGET_TYPES.list.warn(leftover).join('; ');
   assert.match(warned, /"heading" is no longer used/);
@@ -923,10 +923,10 @@ test('no heading, no See all: a leftover heading or config.seeAll renders nothin
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-hd01',
+    id: 'pag-hd01',
     title: 'X',
     sections: [
-      { id: 's-hd01', widgets: [{ ...leftover, source: { mode: 'all', from: 'people' } }] },
+      { id: 'sec-hd01', widgets: [{ ...leftover, source: { mode: 'all', from: 'people' } }] },
     ],
   };
   assert.deepEqual(checkContent('pages/x/index.json', page), []);
@@ -945,7 +945,7 @@ test('no heading, no See all: a leftover heading or config.seeAll renders nothin
       },
     ]),
   });
-  assert.deepEqual(checkContent('templates/t-hd01.json', t), []);
+  assert.deepEqual(checkContent('templates/tpl-hd01.json', t), []);
   assert.match(
     contentWarnings().join(),
     /sections\.0\.widgets\.0 \(List\): "heading" is no longer used/,
@@ -1025,13 +1025,13 @@ test('a template widget that is off (config.enabled false): not on the public pa
       },
     ]),
   });
-  const content = { ...shown, templates: { ...shown.templates, 't-off1': tpl } };
-  const pub = list({ template: 't-off1' }, {}, content);
+  const content = { ...shown, templates: { ...shown.templates, 'tpl-off1': tpl } };
+  const pub = list({ template: 'tpl-off1' }, {}, content);
   assert.match(pub.html, /Shown/);
   assert.doesNotMatch(pub.html, /Switched off/);
   setEditable(true);
   try {
-    const ed = list({ template: 't-off1' }, {}, content);
+    const ed = list({ template: 'tpl-off1' }, {}, content);
     const off = [...ed.el.querySelectorAll('[hidden]')].filter((e) =>
       e.textContent.includes('Switched off'),
     );

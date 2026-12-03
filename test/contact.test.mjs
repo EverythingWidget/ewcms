@@ -181,16 +181,16 @@ test('the widget: where it sends, its form, its validation', () => {
   assert.equal(formTarget({ ...site, forms: { target: 'endpoint' } }, s).mode, 'email');
   assert.equal(formTarget(site, { config: { target: 'email' } }).action, 'mailto:hi@example.com');
 
-  const widget = { id: 'w-2', ed: () => '' };
+  const widget = { id: 'wdg-2', ed: () => '' };
   const html = form.render(s, { site, route: { path: '/about/' } }, widget);
-  assert.match(html, /<form class="cform" id="contact-w-2" method="post" action="\/api\/contact"/);
+  assert.match(html, /<form class="cform" id="contact-wdg-2" method="post" action="\/api\/contact"/);
   assert.match(
     html,
-    /<input type="email" id="contact-w-2-email" name="email" class="cform__input" required/,
+    /<input type="email" id="contact-wdg-2-email" name="email" class="cform__input" required/,
   );
   assert.match(html, /autocomplete="email"/);
-  assert.match(html, /<textarea id="contact-w-2-message"[^>]*required/);
-  assert.match(html, /<label class="cform__label" for="contact-w-2-name">/);
+  assert.match(html, /<textarea id="contact-wdg-2-message"[^>]*required/);
+  assert.match(html, /<label class="cform__label" for="contact-wdg-2-name">/);
   assert.match(html, /name="website" tabindex="-1"/);
   assert.match(html, /name="_page" value="\/about\/"/);
   assert.match(html, /role="status" aria-live="polite"/);
@@ -206,9 +206,9 @@ test('the widget: where it sends, its form, its validation', () => {
   const page = (fields) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-t034',
+    id: 'pag-t034',
 
-    sections: [{ id: 's-aaaa', widgets: [{ id: 'w-aaaa', type: 'form', fields, layout }] }],
+    sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'form', fields, layout }] }],
   });
   assert.deepEqual(checkContent('pages/contact/index.json', page(s.fields)), []);
   assert.deepEqual(

@@ -18,7 +18,7 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const F = 'pages/galerij/index.json';
 const H = 'header.json';
 const files = () => ({
-  [F]: { version: 1, kind: 'page', id: 'pg-t080', sections: [] },
+  [F]: { version: 1, kind: 'page', id: 'pag-t080', sections: [] },
   [H]: { version: 1, header: [] },
 });
 const memory = () => {
@@ -39,7 +39,7 @@ test('F80: unsaved edits copied per site and file; nothing unsaved: no copy', ()
   const s = memory();
   assert.deepEqual(writeDraft(store, s, KEY), []);
   assert.equal(s.m.size, 0);
-  store.set(F, '/sections', [{ id: 's-aaaa', widgets: [{ id: 'w-aaaa', type: 'list' }] }]);
+  store.set(F, '/sections', [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'list' }] }]);
   assert.deepEqual(writeDraft(store, s, KEY, { now: 5, page: '/galerij/' }), [F]);
   const d = readDraft(s, KEY);
   assert.equal(d.t, 5);
@@ -56,8 +56,8 @@ test('F80: a reload offers the copy back; Restore puts it back unsaved, one undo
   const s = memory();
   const before = createStore();
   before.load(files());
-  before.set(F, '/sections', [{ id: 's-aaaa', widgets: [{ id: 'w-aaaa', type: 'list' }] }]);
-  before.set(H, '/header', [{ label: 'Galerij', page: 'pg-t080' }]);
+  before.set(F, '/sections', [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'list' }] }]);
+  before.set(H, '/header', [{ label: 'Galerij', page: 'pag-t080' }]);
   writeDraft(before, s, KEY);
   // the reload: the files from disk, the edits gone from memory
   const store = createStore();
@@ -76,7 +76,7 @@ test('F80: a file changed on disk since is not put back; Discard clears the copy
   const before = createStore();
   before.load(files());
   before.set(F, '/meta', { title: 'Galerij' });
-  before.set(H, '/header', [{ label: 'X', page: 'pg-t080' }]);
+  before.set(H, '/header', [{ label: 'X', page: 'pag-t080' }]);
   writeDraft(before, s, KEY);
   const store = createStore();
   store.load({ ...files(), [F]: { ...files()[F], curtainText: 'changed on disk' } });

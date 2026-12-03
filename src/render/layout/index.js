@@ -3,8 +3,8 @@
  * holding widgets
  * ("sections" in its file, content/en/pages/<page>/index.json or a template's [param]/index.json):
  *
- *   { "id": "s-k3x9", "name": "Our people",
- *     "widgets": [{ "id": "w-7qpa", "type": "heading", "title": "People",
+ *   { "id": "sec-k3x9", "name": "Our people",
+ *     "widgets": [{ "id": "wdg-7qpa", "type": "heading", "title": "People",
  *                  "layout": { "base": { "col": 13, "row": 4 } } }] }
  *
  * Every page is on the one grid of COLS (120) columns (not stored). An area's defaults are left
@@ -155,14 +155,14 @@ export const sizeOf = (widget) => (SIZES.includes(widget?.size) ? widget.size : 
  */
 export function newWidget(type, taken, pos = {}) {
   const { config = {}, ...rest } = structuredClone(WIDGET_TYPES[type].defaults || {});
-  const widget = { id: newId('w', taken), type, ...rest, config };
+  const widget = { id: newId('wdg', taken), type, ...rest, config };
   setBase(widget, { col: 1, span: COLS, row: 1, rows: 8, ...pos });
   return widget;
 }
 
 /** A new section holding `widgets`: its content's height (fit), contained, no name. */
 export function newSection(taken, widgets = []) {
-  return { id: newId('s', taken), widgets };
+  return { id: newId('sec', taken), widgets };
 }
 
 /** The rows a section has: down to its lowest widget (1 when it has none). */

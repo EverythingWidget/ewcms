@@ -43,7 +43,7 @@ test("a template's text style it leaves out: its own Text when it sets one, over
     roleColors: {
       dark: {
         textStyles: { title: 3 },
-        templates: { 'preset:card': { text: 4 }, 'preset:row': { background: 2 }, 't-ab12': { textStyles: { title: 1 } } },
+        templates: { 'preset:card': { text: 4 }, 'preset:row': { background: 2 }, 'tpl-ab12': { textStyles: { title: 1 } } },
       },
     },
   };
@@ -53,7 +53,7 @@ test("a template's text style it leaves out: its own Text when it sets one, over
   // no Text of its own: the section's Title
   assert.match(rule(css, '.rc-dark .tpl-preset-row'), /--color-type-title: inherit;/);
   // its own Title wins
-  assert.match(rule(css, '.rc-dark .tpl-t-ab12'), /--color-type-title: var\(--palette-1\);/);
+  assert.match(rule(css, '.rc-dark .tpl-ab12'), /--color-type-title: var\(--palette-1\);/);
 });
 
 test("a template's sub-roles apply only inside its items, in that theme", () => {
@@ -97,7 +97,7 @@ test("a template's sub-roles apply only inside its items, in that theme", () => 
   // the smart colours are worked out on the item too
   assert.match(css, /, \.tpl-preset-card \{ --smart-/);
   assert.equal(templateClass('preset:card'), 'tpl-preset-card');
-  assert.equal(templateClass('t-ab12'), 'tpl-t-ab12');
+  assert.equal(templateClass('tpl-ab12'), 'tpl-ab12');
 });
 
 test("a template is its own: basedOn isn't followed; its parent's are copied once, when it is added", () => {
@@ -108,35 +108,35 @@ test("a template is its own: basedOn isn't followed; its parent's are copied onc
     },
   };
   // a template with no entry of its own: the section's roles (no rules), whatever its basedOn
-  assert.deepEqual(templateRolesOf(theme, 'dark', 't-aa11'), { roles: {}, textStyles: {}, opacity: {} });
-  assert.doesNotMatch(roleColorsCss(theme), /tpl-t-aa11/);
+  assert.deepEqual(templateRolesOf(theme, 'dark', 'tpl-aa11'), { roles: {}, textStyles: {}, opacity: {} });
+  assert.doesNotMatch(roleColorsCss(theme), /tpl-aa11/);
   // copied: its own entry, in each theme that had the parent's, as edits to theme.json
-  const copies = templateRoleCopies(theme, 'preset:card', 't-aa11');
-  assert.deepEqual(copies, [['/roleColors/dark/templates/t-aa11', { background: 3, textStyles: { title: 5 } }]]);
-  assert.equal(theme.roleColors.dark.templates['t-aa11'], undefined, 'theme.json given is not changed');
+  const copies = templateRoleCopies(theme, 'preset:card', 'tpl-aa11');
+  assert.deepEqual(copies, [['/roleColors/dark/templates/tpl-aa11', { background: 3, textStyles: { title: 5 } }]]);
+  assert.equal(theme.roleColors.dark.templates['tpl-aa11'], undefined, 'theme.json given is not changed');
   // the editor applies them to its theme.json, unsaved edits too, as one undo step
   const store = createStore();
   store.load({ 'theme.json': theme });
   store.set('theme.json', '/roleColors/light/link', 3); // an unsaved edit, before
   store.batch(() => copies.forEach(([ptr, v]) => store.set('theme.json', ptr, v)));
   const edited = store.current['theme.json'];
-  assert.deepEqual(edited.roleColors.dark.templates['t-aa11'], { background: 3, textStyles: { title: 5 } });
-  assert.match(rule(roleColorsCss(structuredClone(edited)), '.rc-dark .tpl-t-aa11'), /--color-background: var\(--palette-3\)/);
+  assert.deepEqual(edited.roleColors.dark.templates['tpl-aa11'], { background: 3, textStyles: { title: 5 } });
+  assert.match(rule(roleColorsCss(structuredClone(edited)), '.rc-dark .tpl-aa11'), /--color-background: var\(--palette-3\)/);
   // then each is its own: the parent's later edit doesn't reach it
   store.set('theme.json', '/roleColors/dark/templates/preset:card/background', 4);
-  assert.equal(edited.roleColors.dark.templates['t-aa11'].background, 3);
+  assert.equal(edited.roleColors.dark.templates['tpl-aa11'].background, 3);
   // undo: the parent's edit, then the copy (one step), and the edit before stays undoable
   assert.ok(store.undo() && store.undo());
-  assert.equal(store.current['theme.json'].roleColors.dark.templates['t-aa11'], undefined);
+  assert.equal(store.current['theme.json'].roleColors.dark.templates['tpl-aa11'], undefined);
   assert.equal(store.current['theme.json'].roleColors.light.link, 3);
   assert.ok(store.undo());
   assert.equal(store.current['theme.json'].roleColors.light.link, 2);
   // nothing to copy, or an entry of its own already: none
   const copied = structuredClone(theme);
-  copied.roleColors.dark.templates['t-aa11'] = {};
-  assert.deepEqual(templateRoleCopies(theme, 'preset:row', 't-bb22'), []);
-  assert.deepEqual(templateRoleCopies({}, 'preset:card', 't-bb22'), []);
-  assert.deepEqual(templateRoleCopies(copied, 'preset:card', 't-aa11'), []);
+  copied.roleColors.dark.templates['tpl-aa11'] = {};
+  assert.deepEqual(templateRoleCopies(theme, 'preset:row', 'tpl-bb22'), []);
+  assert.deepEqual(templateRoleCopies({}, 'preset:card', 'tpl-bb22'), []);
+  assert.deepEqual(templateRoleCopies(copied, 'preset:card', 'tpl-aa11'), []);
   // Duplicate does it in the editor (the server writes only the template file)
   const actions = fs.readFileSync(new URL('../src/editor/svelte/TemplateActions.svelte', import.meta.url), 'utf8');
   assert.match(actions, /templateRoleCopies\(live\.store\.current\[THEME\], templateId, res\.id\)/);
@@ -163,14 +163,14 @@ test("contrast: a template's text against its own Background", () => {
   );
 });
 
-test('one source: the text styles are layout/text-styles.js\'s, a template id a preset or "t-…" (files.js)', async () => {
+test('one source: the text styles are layout/text-styles.js\'s, a template id a preset or "tpl-…" (files.js)', async () => {
   const { checkColors, TEXT_STYLE_PARENT } = await import('../src/render/colors.js');
   const { TEXT_STYLES } = await import('../src/render/layout/text-styles.js');
   const { PRESET_FROM } = await import('../src/render/files.js');
   assert.deepEqual(Object.keys(TEXT_STYLE_PARENT), Object.keys(TEXT_STYLES));
   const tpl = (id) => checkColors({ roleColors: { dark: { templates: { [id]: { text: 2 } } } } });
-  for (const id of [...PRESET_FROM, 't-ab12']) assert.deepEqual(tpl(id), [], id);
-  for (const id of ['preset:nope', 't-X', 'card'])
+  for (const id of [...PRESET_FROM, 'tpl-ab12']) assert.deepEqual(tpl(id), [], id);
+  for (const id of ['preset:nope', 'tpl-X', 'card'])
     assert.ok(tpl(id).some((p) => /is not a template id/.test(p)), id);
 });
 
@@ -178,9 +178,9 @@ test('contrast: a template whose Background is Transparent is read against the s
   const palette = ['#000000', '#111111', '#777777', '#cccccc', '#ffffff'];
   // dark text on a light template Background: fine where it shows; Transparent (its one fill:
   // theme.json, no item style fill any more): over the dark section, a warning
-  const theme = { palette, roleColors: { dark: { templates: { 'preset:plain': { background: 'transparent', text: 1 }, 't-ab12': { background: 5, text: 1, heading: 1, link: 1 } } } } };
+  const theme = { palette, roleColors: { dark: { templates: { 'preset:plain': { background: 'transparent', text: 1 }, 'tpl-ab12': { background: 5, text: 1, heading: 1, link: 1 } } } } };
   const out = contrastWarnings(theme);
-  assert.ok(!out.some((w) => /templates\.t-ab12: Text/.test(w)), out.join('\n'));
+  assert.ok(!out.some((w) => /templates\.tpl-ab12: Text/.test(w)), out.join('\n'));
   assert.ok(out.some((w) => /templates\.preset:plain: Text on Background/.test(w)), out.join('\n'));
   // its Heading it leaves to the section: nothing new to say about it
   assert.ok(!out.some((w) => /templates\.preset:plain: Heading/.test(w)), out.join('\n'));
@@ -197,13 +197,13 @@ test("an item in another's takes its own template's Background, never the outer 
   // its own Background where it sets one; never inherit
   const css = roleColorsCss({
     roleColors: {
-      dark: { templates: { 't-out1': { background: 4 } } },
-      light: { templates: { 't-in22': { background: 2 } } },
+      dark: { templates: { 'tpl-out1': { background: 4 } } },
+      light: { templates: { 'tpl-in22': { background: 2 } } },
     },
   });
-  assert.match(rule(css, '.rc-dark .tpl-t-out1'), /--item-bg: var\(--color-background\)/);
-  assert.match(rule(css, '.rc-dark .tpl-t-in22'), /--item-bg: transparent/);
-  assert.match(rule(css, '.rc-light .tpl-t-in22'), /--item-bg: var\(--color-background\)/);
+  assert.match(rule(css, '.rc-dark .tpl-out1'), /--item-bg: var\(--color-background\)/);
+  assert.match(rule(css, '.rc-dark .tpl-in22'), /--item-bg: transparent/);
+  assert.match(rule(css, '.rc-light .tpl-in22'), /--item-bg: var\(--color-background\)/);
   assert.doesNotMatch(css, /--item-bg: inherit/);
   // a site still setting the old item fill tokens: check names them (they colour nothing now)
   assert.ok(isOldColorToken('--item-bg') && isOldColorToken('--item-bg-hover'));

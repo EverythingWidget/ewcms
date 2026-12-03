@@ -14,7 +14,7 @@ import {
 } from '../src/render/layout/place.js';
 
 const w = (type, extra = {}) => ({
-  id: 'w-1',
+  id: 'wdg-1',
   type,
   layout: { base: { col: 1, span: 10, row: 1 } },
   ...extra,
@@ -153,7 +153,7 @@ test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as 
   const page = (v) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-bt01',
+    id: 'pag-bt01',
     sections: [newSection(ids, [{ ...w, config: { ...w.config, textOverflow: v } }])],
   });
   for (const v of ['wrap', 'clip'])

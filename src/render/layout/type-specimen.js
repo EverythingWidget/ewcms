@@ -16,17 +16,17 @@ export const SPECIMEN_PAGE = '__type';
 /** The specimen page: { sections } with one Text widget per style. */
 export function specimenPage() {
   const widgets = LINE_STYLES.map(([style, label, tag], i) => ({
-    id: `w-${style}`,
+    id: `wdg-${style}`,
     type: 'text',
     body: [{ style, text: [{ t: `${label} · ${tag.toUpperCase()}` }] }],
     layout: {
       base:
         i === 0
           ? { col: 1, span: 120, row: 1 }
-          : { col: 1, span: 120, link: { to: `w-${LINE_STYLES[i - 1][0]}`, gap: 4 } },
+          : { col: 1, span: 120, link: { to: `wdg-${LINE_STYLES[i - 1][0]}`, gap: 4 } },
     },
   }));
-  return { id: 'pg-type', sections: [{ id: 's-type', width: 'full', widgets }] };
+  return { id: 'pag-type', sections: [{ id: 'sec-type', width: 'full', widgets }] };
 }
 
 /** { route, content } for the specimen (content: a copy with the synthetic page added). */
@@ -34,7 +34,7 @@ export function typeSpecimen(content) {
   const route = {
     path: TYPE_SPECIMEN,
     id: SPECIMEN_PAGE,
-    pid: 'pg-type',
+    pid: 'pag-type',
     page: SPECIMEN_PAGE,
     title: 'Typography',
     description: '',

@@ -10,18 +10,18 @@ const w = (id, base, extra = {}) => ({ id, type: 'text', layout: { base }, ...ex
 const page = () => ({
   version: 1,
   kind: 'page',
-  id: 'pg-home',
+  id: 'pag-home',
   meta: { title: 'Home', description: 'x' },
   sections: [
     {
-      id: 's-aaaa',
+      id: 'sec-aaaa',
       widgets: [
-        w('w-aaaa', { col: 1, span: 24, row: 1 }),
-        w('w-bbbb', { col: 1, span: 24, row: 8 }),
-        w('w-cccc', { col: 30, span: 24, row: 1, rows: 6 }, { size: 'rows' }),
+        w('wdg-aaaa', { col: 1, span: 24, row: 1 }),
+        w('wdg-bbbb', { col: 1, span: 24, row: 8 }),
+        w('wdg-cccc', { col: 30, span: 24, row: 1, rows: 6 }, { size: 'rows' }),
       ],
     },
-    { id: 's-bbbb', widgets: [] },
+    { id: 'sec-bbbb', widgets: [] },
   ],
 });
 const edit = (fn) => {
@@ -52,7 +52,7 @@ test('a drag (column, row, width and height at once) is 1; the rows the editor s
   assert.equal(
     edit((p) => {
       W(p, 0).layout.phone = { col: 1, span: 60, row: 1 };
-      W(p, 1).layout.phone = { col: 1, span: 60, row: 7, link: { to: 'w-aaaa', gap: 4 } };
+      W(p, 1).layout.phone = { col: 1, span: 60, row: 7, link: { to: 'wdg-aaaa', gap: 4 } };
       W(p, 2).layout.phone = { col: 1, span: 60, row: 20 };
     }),
     1,
@@ -69,7 +69,7 @@ test('a drag (column, row, width and height at once) is 1; the rows the editor s
 
 test('widgets and sections added, removed, restyled; page settings; settings files', () => {
   assert.equal(
-    edit((p) => p.sections[0].widgets.push(w('w-dddd', { col: 1, span: 9, row: 30 }))),
+    edit((p) => p.sections[0].widgets.push(w('wdg-dddd', { col: 1, span: 9, row: 30 }))),
     1,
   );
   assert.equal(
@@ -81,7 +81,7 @@ test('widgets and sections added, removed, restyled; page settings; settings fil
     2,
   );
   assert.equal(
-    edit((p) => p.sections.push({ id: 's-cccc', widgets: [] })),
+    edit((p) => p.sections.push({ id: 'sec-cccc', widgets: [] })),
     1,
   );
   assert.equal(

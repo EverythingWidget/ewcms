@@ -5,7 +5,7 @@
  * `layout.base { col, span, row, rows?, link? }`, size auto / aspect / rows, its `layer`, and a
  * phone area of its own in `layout.phone` (60 columns). Each item is a section of its own:
  *
- *   <div class="sec sec--item" style="--rows;--mrows">  <div class="wgt …" data-tw="w-…">…
+ *   <div class="sec sec--item" style="--rows;--mrows">  <div class="wgt …" data-tw="wdg-…">…
  *
  * so src/client/modules/rows.js flows it like a page's: --cell is the item's width / 120, so a
  * template designed at 120 columns scales linearly with its item (a List of 4: each item the

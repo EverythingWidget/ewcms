@@ -21,15 +21,15 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 const P = (k) => [{ property: k }];
 const items = [
   {
-    id: 'p-aaaa',
+    id: 'itm-aaaa',
     slug: 'a',
     title: 'Both',
     url: 'https://x.y/',
     linkLabel: 'x.y',
     placeholder: true,
   },
-  { id: 'p-bbbb', slug: 'b', title: 'Url only', url: 'https://z.y/', placeholder: false },
-  { id: 'p-cccc', slug: 'c', title: 'Neither' },
+  { id: 'itm-bbbb', slug: 'b', title: 'Url only', url: 'https://z.y/', placeholder: false },
+  { id: 'itm-cccc', slug: 'c', title: 'Neither' },
 ];
 const visit = { type: 'button', role: 'visit', label: P('linkLabel'), config: { link: P('url') } };
 const tag = {
@@ -51,7 +51,7 @@ function render(t, listConfig = {}) {
   const ctx0 = {
     ...base,
     sources: { ...base.sources, projects: items },
-    templates: { 't-need': t },
+    templates: { 'tpl-need': t },
   };
   const { routes } = buildRoutes(ctx0);
   const page = routes.find((r) => r.path === '/about/');
@@ -59,9 +59,9 @@ function render(t, listConfig = {}) {
   const w = newWidget('list', ids);
   const widget = {
     ...w,
-    id: 'w-need',
+    id: 'wdg-need',
     source: { mode: 'all', from: 'projects' },
-    config: { ...w.config, template: 't-need', columns: '1', ...listConfig },
+    config: { ...w.config, template: 'tpl-need', columns: '1', ...listConfig },
   };
   const [html, seen] = warnings(() =>
     renderSections({ ...ctx0, route: page, routes, curtains: {} }, page, 'pages/t/index.json', [
@@ -75,7 +75,7 @@ const shown = (lis, role) => lis.map((li) => !!li.querySelector(`.li__${role}`))
 
 test('the Visit button: shown only with both {url} and {linkLabel}', () => {
   const t = tpl([title, visit]);
-  assert.deepEqual(checkContent('templates/t-need.json', t), []);
+  assert.deepEqual(checkContent('templates/tpl-need.json', t), []);
   const { items: lis, seen } = render(t);
   assert.deepEqual(shown(lis, 'visit'), [true, false, false]);
   assert.equal(lis[0].querySelector('.li__visit a').getAttribute('href'), 'https://x.y/');
@@ -87,7 +87,7 @@ test('the Visit button: shown only with both {url} and {linkLabel}', () => {
 
 test('config.needs: the Placeholder tag on placeholder items only (false is empty for hiding)', () => {
   const t = tpl([title, tag]);
-  assert.deepEqual(checkContent('templates/t-need.json', t), []);
+  assert.deepEqual(checkContent('templates/tpl-need.json', t), []);
   const { items: lis } = render(t);
   assert.deepEqual(shown(lis, 'tag'), [true, false, false]);
   // Show empty keeps it
@@ -127,7 +127,7 @@ test('pages: config.needs on a page widget', () => {
   assert.equal(missingState(ctx, w, WIDGET_TYPES.text, { item: {} }, { edit: false }).skip, true);
 });
 
-const tplProblems = (w) => checkContent('templates/t-need.json', tpl([title, w])).join(' | ');
+const tplProblems = (w) => checkContent('templates/tpl-need.json', tpl([title, w])).join(' | ');
 
 test('validator: config.missing is "hide" or "show"', () => {
   assert.match(
@@ -145,11 +145,11 @@ test('validator: config.needs is a list of property names (template and page wid
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-need',
+    id: 'pag-need',
     sections: [
       {
-        id: 's-need',
-        widgets: [{ id: 'w-nedd', type: 'text', body: [], config: { needs: [1] } }],
+        id: 'sec-need',
+        widgets: [{ id: 'wdg-nedd', type: 'text', body: [], config: { needs: [1] } }],
       },
     ],
   };
@@ -171,10 +171,10 @@ test("validator: Side by side is gone, pointing to the template's grid", () => {
 });
 
 test('warning: a summary that can be empty', () => {
-  const dw = (icon) => ({ type: 'details', config: { template: 't-more', icon } });
+  const dw = (icon) => ({ type: 'details', config: { template: 'tpl-more', icon } });
   const opens = (summary) => ({ ...tpl(summary), clickable: false });
   const warn = (t) =>
-    bindingProblems({ ...base, templates: { 't-need': t } }, { types: WIDGET_TYPES }).filter((x) =>
+    bindingProblems({ ...base, templates: { 'tpl-need': t } }, { types: WIDGET_TYPES }).filter((x) =>
       /summary can be empty/.test(x.message),
     );
   assert.equal(warn(opens([title, dw('none')])).length, 1);

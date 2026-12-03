@@ -1,5 +1,5 @@
 /**
- * The template editor's preview (dev only): an item template (content/templates/t-….json)
+ * The template editor's preview (dev only): an item template (content/templates/tpl-….json)
  * rendered as one List of one sample item on a page of its own, at /__template/<id>/.
  * The sample: the first item of the template's "preview.from" source, else a custom
  * sample item. The List has the template's "preview.columns" (1–6; left out: 1), so the item
@@ -56,7 +56,7 @@ export function templatePreview(content, id) {
   const from = sampleSource(content, tpl);
   const first = from && content.sources[from].find((it) => typeof it?.id === 'string');
   const list = {
-    id: 'w-tplp',
+    id: 'wdg-tplp',
     type: 'list',
     ...(from ? { source: { mode: 'item', from, id: first.id } } : {}),
     config: {
@@ -66,14 +66,14 @@ export function templatePreview(content, id) {
     },
   };
   const page = {
-    id: 'pg-tplp',
+    id: 'pag-tplp',
     title: tpl.name || id,
-    sections: [{ id: 's-tplp', widgets: [list] }],
+    sections: [{ id: 'sec-tplp', widgets: [list] }],
   };
   const route = {
     path: templatePreviewPath(id),
     id: PREVIEW_PAGE,
-    pid: 'pg-tplp',
+    pid: 'pag-tplp',
     page: PREVIEW_PAGE,
     title: tpl.name || id,
     description: '',

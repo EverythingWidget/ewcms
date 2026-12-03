@@ -29,7 +29,7 @@ const page = (id) => ({
   kind: 'page',
   id,
   title: id,
-  sections: [{ id: `s-${id}`, widgets: [{ id: `w-${id}`, type: 'text', col: 2 }] }],
+  sections: [{ id: `sec-${id}`, widgets: [{ id: `wdg-${id}`, type: 'text', col: 2 }] }],
 });
 const FILES = Array.from({ length: 40 }, (_, i) => `pages/p${i}.json`);
 const loaded = () => {

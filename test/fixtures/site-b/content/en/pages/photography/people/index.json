@@ -1,15 +1,15 @@
 {
   "version": 1,
   "kind": "page",
-  "id": "pg-yzuw",
+  "id": "pag-yzuw",
   "curtainText": "People",
   "meta": { "description": "Models photographed by Eeliya Rasta." },
   "sections": [
     {
-      "id": "s-8gt2",
+      "id": "sec-8gt2",
       "widgets": [
         {
-          "id": "w-j6je",
+          "id": "wdg-j6je",
           "type": "text",
           "body": [
             {
@@ -33,10 +33,10 @@
       ]
     },
     {
-      "id": "s-m9y2",
+      "id": "sec-m9y2",
       "widgets": [
         {
-          "id": "w-grz4",
+          "id": "wdg-grz4",
           "type": "list",
           "source": { "mode": "all", "from": "people" },
           "config": { "template": "preset:card", "columns": "3" },

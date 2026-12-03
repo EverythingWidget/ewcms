@@ -51,7 +51,7 @@ with the editor's own `src/editor/lib/page-entries.js`, so nothing is copied:
   const actions = { pickTarget() {}, setPanel() {}, pagesOp: async () => ({}) };
 </script>
 
-<EditorState path="/about/" pages="many" update="available" widget="w-ab7l">
+<EditorState path="/about/" pages="many" update="available" widget="wdg-ab7l">
   {#snippet children(live)}<PagesList {live} {actions} />{/snippet}
 </EditorState>
 ```

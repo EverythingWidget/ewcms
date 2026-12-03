@@ -41,12 +41,12 @@ test("PopupConnector: a widget row's line starts at the middle of its head, not 
   window.innerHeight = 800;
   // the panel, a row expanded (head 48px, body 88px under it), and the pop-up to its left
   const panel = at(add(document.body, 'ed-panel'), rect(600, 0, 400, 800));
-  const row = at(add(panel, 'brow', { 'data-widget-row': 'w-1' }), rect(612, 200, 376, 136));
+  const row = at(add(panel, 'brow', { 'data-widget-row': 'wdg-1' }), rect(612, 200, 376, 136));
   at(add(row, 'brow__head'), rect(612, 200, 376, 48));
   at(add(row, 'brow__body'), rect(612, 248, 376, 88));
   const pop = at(add(document.body, 'spop'), rect(200, 100, 380, 500));
   at(add(pop, 'spop__head'), rect(200, 100, 380, 56));
-  const app = mount(Component, { target: document.body, props: { kind: 'widget', id: 'w-1' } });
+  const app = mount(Component, { target: document.body, props: { kind: 'widget', id: 'wdg-1' } });
   flushSync();
   const d = document.querySelector('svg.pcon path').getAttribute('d');
   const [, x, y] = d.match(/^M([\d.]+) ([\d.]+)/);
@@ -59,8 +59,8 @@ test("PopupConnector: a widget row's line starts at the middle of its head, not 
 test("a section's pop-up goes when the section is deselected (a click on the list's empty space)", async () => {
   const u = await loadUi();
   const { ui } = u;
-  u.openSectionPopup('s-2');
-  assert.deepEqual([ui.section, ui.selSection], ['s-2', 's-2']);
+  u.openSectionPopup('sec-2');
+  assert.deepEqual([ui.section, ui.selSection], ['sec-2', 'sec-2']);
   u.deselectSections();
   assert.deepEqual([ui.section, ui.selSection, ui.selSections], [null, null, []]);
 });
@@ -68,13 +68,13 @@ test("a section's pop-up goes when the section is deselected (a click on the lis
 test('every way of deselecting, switching or removing a section ends its pop-up', async () => {
   const u = await loadUi();
   const { ui } = u;
-  const open = () => u.openSectionPopup('s-1');
+  const open = () => u.openSectionPopup('sec-1');
   for (const [name, act] of [
     ['click on the empty preview / Esc', () => u.deselect()],
     ["a click on the list's empty space", () => u.deselectSections()],
-    ['another section picked', () => u.selectSection('s-2')],
-    ['several sections picked', () => u.selectSections(['s-1', 's-2'])],
-    ['a widget picked', () => u.selectWidgets(['w-1'])],
+    ['another section picked', () => u.selectSection('sec-2')],
+    ['several sections picked', () => u.selectSections(['sec-1', 'sec-2'])],
+    ['a widget picked', () => u.selectWidgets(['wdg-1'])],
     ["the toolbar's delete (selectSection(null))", () => u.selectSection(null)],
     ['the page or site part changes (clearSelection)', () => u.clearSelection()],
     ['the gear again', () => u.closeSectionPopup()],

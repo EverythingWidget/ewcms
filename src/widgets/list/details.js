@@ -3,11 +3,11 @@
  * its summary (always shown); the "details" widget sits on it where its +/× goes, and names the
  * template of the details shown below once opened.
  *
- *   { "id": "w-open", "type": "details", "layout": { "base": { "col": 116, "span": 5, "row": 1 } },
- *     "config": { "template": "t-pmor", "several": false, "icon": "plus",
+ *   { "id": "wdg-open", "type": "details", "layout": { "base": { "col": 116, "span": 5, "row": 1 } },
+ *     "config": { "template": "tpl-pmor", "several": false, "icon": "plus",
  *                 "screenReaderName": [{ "property": "title" }], "open": "none" } }
  *
- * config.template          the details' template ("t-…"): its widgets on a grid of their own,
+ * config.template          the details' template ("tpl-…"): its widgets on a grid of their own,
  *                          filled from the same item
  * config.several           false (default): opening one item closes the open one; true: each
  *                          on its own
@@ -152,14 +152,14 @@ const isElements = (v) => Array.isArray(v) && v.every((p) => typeof p === 'strin
 export function detailsWidgetProblems(w, at) {
   const out = [];
   const c = w.config;
-  if (!isObject(c)) return [`${at}.config must be an object: { "template": "t-…" }`];
+  if (!isObject(c)) return [`${at}.config must be an object: { "template": "tpl-…" }`];
   for (const k of Object.keys(c))
     if (!DETAILS_KEYS.includes(k))
       out.push(
         `${at}.config.${k} is not a Summary and details setting (${DETAILS_KEYS.join(', ')})`,
       );
   if (!isTemplateId(c.template))
-    out.push(`${at}.config.template must be the details' template id ("t-…")`);
+    out.push(`${at}.config.template must be the details' template id ("tpl-…")`);
   if (c.several !== undefined && typeof c.several !== 'boolean')
     out.push(`${at}.config.several must be true or false`);
   if (c.icon !== undefined && !ICONS.includes(c.icon))

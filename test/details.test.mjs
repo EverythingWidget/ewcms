@@ -32,15 +32,15 @@ const txt = (property, style = 'label', more = {}) => ({
 // line (the summary); the details a template of their own: photo and text
 const at = (id, col, span, more = {}) => ({ id, layout: { base: { col, span, row: 1 } }, ...more });
 const dw = (config = {}) => ({
-  ...at('w-dets', 116, 5),
+  ...at('wdg-dets', 116, 5),
   type: 'details',
-  config: { template: 't-pmor', ...config },
+  config: { template: 'tpl-pmor', ...config },
 });
 const summary = [
-  { ...txt('number'), ...at('w-num0', 1, 8) },
-  { ...txt('title', 'heading'), ...at('w-tit0', 13, 60) },
-  { ...txt('type'), ...at('w-typ0', 80, 20) },
-  { ...txt('year'), ...at('w-yea0', 104, 10) },
+  { ...txt('number'), ...at('wdg-num0', 1, 8) },
+  { ...txt('title', 'heading'), ...at('wdg-tit0', 13, 60) },
+  { ...txt('type'), ...at('wdg-typ0', 80, 20) },
+  { ...txt('year'), ...at('wdg-yea0', 104, 10) },
 ];
 const tpl = (more = {}, widgets = [...summary, dw(more.config)]) => {
   const { config: _c, ...rest } = more; // eslint-disable-line no-unused-vars
@@ -56,25 +56,25 @@ const more = template({
   name: 'Project details',
   preview: { from: 'projects' },
   widgets: [
-    { type: 'photo', role: 'photo', src: [{ property: 'photo' }], ...at('w-pho0', 13, 50) },
-    { ...txt('body', 'paragraph'), ...at('w-bod0', 68, 52) },
+    { type: 'photo', role: 'photo', src: [{ property: 'photo' }], ...at('wdg-pho0', 13, 50) },
+    { ...txt('body', 'paragraph'), ...at('wdg-bod0', 68, 52) },
   ],
 });
-const problems = (t) => checkContent('templates/t-prow.json', t);
+const problems = (t) => checkContent('templates/tpl-prow.json', t);
 
 let n = 0;
 function render(t) {
-  const ctx0 = { ...base, templates: { ...base.templates, 't-prow': t, 't-pmor': more } };
+  const ctx0 = { ...base, templates: { ...base.templates, 'tpl-prow': t, 'tpl-pmor': more } };
   const { routes } = buildRoutes(ctx0);
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
   const widget = {
     ...w,
-    id: `w-op${String(++n).padStart(3, '0')}`,
+    id: `wdg-op${String(++n).padStart(3, '0')}`,
     source: { mode: 'all', from: 'projects' },
   };
-  widget.config = { ...w.config, template: 't-prow', columns: '1' };
+  widget.config = { ...w.config, template: 'tpl-prow', columns: '1' };
   const ctx = { ...ctx0, route: page, routes, curtains: {} };
   const [html] = warnings(() =>
     renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]),
@@ -107,10 +107,10 @@ test('markup: the summary is a button with aria-expanded / aria-controls, the de
     // the summary is the item's grid with the +/× at its place; the details the details'
     // template's grid: photo and body, from the same item
     assert.ok(
-      s.querySelector('.sec--item > .wgt[data-tw="w-dets"] .li__toggle[aria-hidden="true"]'),
+      s.querySelector('.sec--item > .wgt[data-tw="wdg-dets"] .li__toggle[aria-hidden="true"]'),
     );
     assert.equal(s.querySelector('.li__number').textContent.trim(), String(i + 1).padStart(2, '0'));
-    assert.ok(d.querySelector('.sec--item > .wgt[data-tw="w-pho0"] img'));
+    assert.ok(d.querySelector('.sec--item > .wgt[data-tw="wdg-pho0"] img'));
     assert.ok(!s.querySelector('.li__photo'));
   });
 });
@@ -211,12 +211,12 @@ test('the validator: its settings, one per template, not a link, no button in th
   assert.match(p(tpl({ config: { open: 'all' } })), /config.open must be none or first/);
   assert.match(p(tpl({ config: { label: 'x' } })), /config.label is "screenReaderName"/);
   assert.match(p(tpl({ config: { template: 'nope' } })), /details' template id/);
-  assert.match(p(tpl({}, [...summary, dw(), { ...dw(), id: 'w-det2' }])), /One "details" widget/);
+  assert.match(p(tpl({}, [...summary, dw(), { ...dw(), id: 'wdg-det2' }])), /One "details" widget/);
   assert.match(
     p(
       tpl({}, [
         ...summary,
-        { ...at('w-btn0', 1, 10), type: 'button', label: 'Go', itemLink: true, config: {} },
+        { ...at('wdg-btn0', 1, 10), type: 'button', label: 'Go', itemLink: true, config: {} },
         dw(),
       ]),
     ),
@@ -240,8 +240,8 @@ test('the validator: its settings, one per template, not a link, no button in th
     bindingProblems({ ...base, templates }, { types: WIDGET_TYPES })
       .map((x) => x.message)
       .join('\n');
-  assert.match(msgs({ 't-prow': tpl() }), /details' template "t-pmor" is missing/);
-  assert.match(msgs({ 't-prow': tpl(), 't-pmor': tpl() }), /has Summary and details of its own/);
+  assert.match(msgs({ 'tpl-prow': tpl() }), /details' template "tpl-pmor" is missing/);
+  assert.match(msgs({ 'tpl-prow': tpl(), 'tpl-pmor': tpl() }), /has Summary and details of its own/);
 });
 
 test('not in an inner List: check and the editor', () => {
@@ -253,11 +253,11 @@ test('not in an inner List: check and the editor', () => {
         type: 'list',
         role: 'rows',
         source: { mode: 'all', from: 'projects' },
-        config: { template: 't-prow' },
+        config: { template: 'tpl-prow' },
       },
     ],
   });
-  const templates = { 't-prow': tpl(), 't-pmor': more, 't-outr': outer };
+  const templates = { 'tpl-prow': tpl(), 'tpl-pmor': more, 'tpl-outr': outer };
   const msgs = bindingProblems({ ...base, templates }, { types: WIDGET_TYPES }).map(
     (x) => x.message,
   );
@@ -265,7 +265,7 @@ test('not in an inner List: check and the editor', () => {
     msgs.some((m) => /can't use items that open/.test(m)),
     msgs.join('\n'),
   );
-  assert.equal(innerChoice(templates, 't-outr', 't-prow'), 'opens');
+  assert.equal(innerChoice(templates, 'tpl-outr', 'tpl-prow'), 'opens');
 });
 
 test('the editor: Add Summary and details, its rows; no shift', () => {
@@ -306,7 +306,7 @@ test('the editor shows Summary and details, not Unknown type', () => {
   assert.match(read('src/editor/svelte/content-groups.js'), /widgetType\(/);
   assert.match(read('src/editor/svelte/TemplatePanel.svelte'), /widgetType\(/);
 
-  const file = templateFile('t-prow');
+  const file = templateFile('tpl-prow');
   const store = createStore();
   store.load({
     [file]: {
@@ -315,8 +315,8 @@ test('the editor shows Summary and details, not Unknown type', () => {
       name: 'Project row',
       sections: [
         {
-          id: 's-prow',
-          widgets: [{ id: 'w-popn', type: 'details', config: { template: 't-pmor' } }],
+          id: 'sec-prow',
+          widgets: [{ id: 'wdg-popn', type: 'details', config: { template: 'tpl-pmor' } }],
         },
       ],
     },
@@ -324,9 +324,9 @@ test('the editor shows Summary and details, not Unknown type', () => {
   const groups = contentGroups(
     store,
     { editFields: () => [] },
-    { kind: 'item-template', id: 't-prow' },
+    { kind: 'item-template', id: 'tpl-prow' },
   );
-  const g = groups.find((x) => x.id === 'w-popn');
+  const g = groups.find((x) => x.id === 'wdg-popn');
   assert.equal(g?.title, 'Summary and details');
   assert.equal(g?.icon, 'plus-minus');
 });

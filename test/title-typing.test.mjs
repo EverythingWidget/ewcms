@@ -57,8 +57,8 @@ test('F56: a new page has its own name (meta.title): typing its heading does not
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(data));
   };
-  put('pages/index.json', { version: 1, kind: 'page', id: 'pg-t035' });
-  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pg-t036' });
+  put('pages/index.json', { version: 1, kind: 'page', id: 'pag-t035' });
+  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pag-t036' });
   assert.equal(pagesOp(root, { op: 'add', name: 'contact', title: 'Contact' }).status, 200);
   const file = path.join(root, 'content/en/pages/contact/index.json');
   const page = JSON.parse(fs.readFileSync(file, 'utf8'));

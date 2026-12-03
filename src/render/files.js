@@ -34,21 +34,21 @@ export const setContentDir = (dir) => {
   if (dir) CONTENT_DIR = String(dir).replace(/\/+$/, '');
 };
 /**
- * Item templates (the List's config.template "t-…"): site-wide, for every language, so they sit
+ * Item templates (the List's config.template "tpl-…"): site-wide, for every language, so they sit
  * next to the language folders: content/templates/t-<id>.json. Their file name in the content
  * files is "templates/t-<id>.json"; on disk it is one folder up from the content folder
  * (templatesDir in src/cli/site-config.mjs).
  */
 export const TEMPLATES = 'templates';
-export const TEMPLATE_ID = /^t-[a-z0-9]{4,12}$/;
+export const TEMPLATE_ID = /^tpl-[a-z0-9]{4,12}$/;
 export const isTemplateId = (id) => typeof id === 'string' && TEMPLATE_ID.test(id);
 /** Presets a template can come from (src/widgets/list/presets.js PRESETS ids). */
 export const PRESET_FROM = Object.freeze(['preset:card', 'preset:plain', 'preset:panel', 'preset:row', 'preset:photo']);
-/** A List's or a template's template: a preset (PRESET_FROM) or a site template id ("t-…"). */
+/** A List's or a template's template: a preset (PRESET_FROM) or a site template id ("tpl-…"). */
 export const isTemplateRef = (id) => PRESET_FROM.includes(id) || isTemplateId(id);
 export const templateFile = (id) => `${TEMPLATES}/${id}.json`;
-const TEMPLATE_FILE = /^templates\/(t-[a-z0-9]{4,12})\.json$/;
-/** "templates/t-ab12.json" -> "t-ab12" (null for anything else). */
+const TEMPLATE_FILE = /^templates\/(tpl-[a-z0-9]{4,12})\.json$/;
+/** "templates/tpl-ab12.json" -> "tpl-ab12" (null for anything else). */
 export const templateIdOf = (file) => TEMPLATE_FILE.exec(file || '')?.[1] ?? null;
 /**
  * The content root from the site's root ("content"): the language folder's parent, where the
@@ -236,7 +236,7 @@ export function contentFromFiles(files) {
     pages: byId(pageIdOf),
     sources,
     schemas: byId(schemaIdOf),
-    // the site's item templates by id (content/templates/t-*.json): the List's config.template
+    // the site's item templates by id (content/templates/tpl-*.json): the List's config.template
     templates: byId(templateIdOf),
     animations: files[ANIMATIONS] || {},
     // { path or key: { alt, and for R2 photos width, height, srcset, color, lqip } }

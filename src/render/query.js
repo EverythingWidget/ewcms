@@ -11,7 +11,7 @@
  *
  * A property's value is compared as a URL part: "slug" is the item's slug (itemSlug: its schema's
  * slug property, else its name slugified), any other property its value slugified ("2018", "Noor
- * Vermeer" -> "noor-vermeer"). refs: { person: "p-qw7b" } also lets a property that holds the id
+ * Vermeer" -> "noor-vermeer"). refs: { person: "itm-qw7b" } also lets a property that holds the id
  * of the param's item match (a reference to another source's item).
  */
 import { itemSlug, slugify } from './helpers.js';

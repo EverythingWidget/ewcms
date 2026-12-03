@@ -31,38 +31,38 @@ function site(redirects = []) {
   put('header.json', {
     version: 1,
     header: [
-      { label: 'People', page: 'pg-peop', children: [{ label: 'Team', page: 'pg-team' }] },
-      { label: 'About', page: 'pg-abou' },
-      { label: 'Noor', item: { source: 'people', id: 'p-noor' } },
+      { label: 'People', page: 'pag-peop', children: [{ label: 'Team', page: 'pag-team' }] },
+      { label: 'About', page: 'pag-abou' },
+      { label: 'Noor', item: { source: 'people', id: 'itm-noor' } },
     ],
   });
   put('redirects.json', { version: 1, redirects });
   put(
     'pages/index.json',
-    page('pg-home', {
+    page('pag-home', {
       type: 'button',
       label: 'Team',
       config: { link: { href: '/people/team/#join' } },
     }),
   );
-  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pg-t404' });
+  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pag-t404' });
   put(
     'pages/about/index.json',
-    page('pg-abou', { type: 'button', label: 'x', config: { link: { href: '/peoples/' } } }),
+    page('pag-abou', { type: 'button', label: 'x', config: { link: { href: '/peoples/' } } }),
   );
-  put('pages/people/index.json', { version: 1, kind: 'page', id: 'pg-peop' });
+  put('pages/people/index.json', { version: 1, kind: 'page', id: 'pag-peop' });
   put('pages/people/[person]/index.json', {
     version: 1,
     kind: 'page',
-    id: 'pg-pslg',
+    id: 'pag-pslg',
     ...paramPage('people/[person]', 'people'),
   });
-  put('pages/people/team/index.json', { version: 1, kind: 'page', id: 'pg-team' });
+  put('pages/people/team/index.json', { version: 1, kind: 'page', id: 'pag-team' });
   put('sources/people.json', {
     version: 1,
     items: [
-      { id: 'p-noor', slug: 'noor', name: 'Noor' },
-      { id: 'p-daan', name: 'Daan' },
+      { id: 'itm-noor', slug: 'noor', name: 'Noor' },
+      { id: 'itm-daan', name: 'Daan' },
     ],
   });
   return root;
@@ -75,7 +75,7 @@ function page(id, widget) {
     kind: 'page',
     id,
 
-    sections: [{ id: 's-aaaa', widgets: [{ id: 'w-aaaa', layout, ...widget }] }],
+    sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', layout, ...widget }] }],
   };
 }
 
@@ -89,7 +89,7 @@ test('rename: every path of the folder redirects (items by pattern), links follo
   ]);
   // links by id (the menus) need nothing; an href path follows
   const nav = read(root, 'header.json');
-  assert.equal(nav.header[0].page, 'pg-peop');
+  assert.equal(nav.header[0].page, 'pag-peop');
   assert.equal(
     read(root, 'pages/index.json').sections[0].widgets[0].config.link.href,
     '/models/team/#join',
@@ -137,7 +137,7 @@ test('delete: to the parent (default), to a chosen page, or gone', () => {
   ]);
   // links to it go to the target (a page link: the target's id), without the #hash
   assert.equal(read(root, 'pages/index.json').sections[0].widgets[0].config.link.href, '/people/');
-  assert.equal(read(root, 'header.json').header[0].children[0].page, 'pg-peop');
+  assert.equal(read(root, 'header.json').header[0].children[0].page, 'pag-peop');
 
   root = site();
   r = pagesOp(root, { op: 'delete', id: 'people/[person]', redirect: '/about/' });
@@ -148,7 +148,7 @@ test('delete: to the parent (default), to a chosen page, or gone', () => {
   // an item link of a deleted [param] page: broken (the build warns), not rewritten
   assert.deepEqual(read(root, 'header.json').header[2].item, {
     source: 'people',
-    id: 'p-noor',
+    id: 'itm-noor',
   });
   assert.equal(r.body.broken, 1);
   assert.equal(
@@ -162,7 +162,7 @@ test('delete: to the parent (default), to a chosen page, or gone', () => {
   assert.deepEqual(read(root, 'redirects.json').redirects, []); // gone: no redirect to it either
   // links to it stay (the build's link check finds them); its menu items went (header.json)
   assert.equal(r.body.broken, 2);
-  assert.equal(JSON.stringify(read(root, 'header.json')).includes('pg-peop'), false);
+  assert.equal(JSON.stringify(read(root, 'header.json')).includes('pag-peop'), false);
   assert.equal(r.body.links, 0);
 });
 
@@ -247,13 +247,13 @@ test('validation: redirects.json', () => {
 test("a source's page ({back}) is the page that shows the source, wherever it is", async () => {
   const { sourcePage } = await import('../src/widgets/data.js');
   const pages = {
-    home: page('pg-home', {
+    home: page('pag-home', {
       type: 'list',
       source: { mode: 'all', from: 'people' },
       config: { template: 'preset:card', columns: '3' },
     }),
     'models/[person]': paramPage('models/[person]', 'people'),
-    work: page('pg-work', {
+    work: page('pag-work', {
       type: 'list',
       source: { mode: 'all', from: 'projects' },
       config: { template: 'preset:row', columns: '1' },
@@ -275,14 +275,14 @@ function nestedSite(redirects) {
   put('pages/people/[person]/[year]/index.json', {
     version: 1,
     kind: 'page',
-    id: 'pg-pyea',
+    id: 'pag-pyea',
     ...paramPage('people/[person]/[year]', 'shoots', { person: 'person', year: 'year' }),
   });
   put('sources/shoots.json', {
     version: 1,
     items: [
-      { id: 's-1', name: 'Dunes', person: 'noor', year: '2024' },
-      { id: 's-2', name: 'City', person: 'p-daan', year: '2025' },
+      { id: 'sec-1', name: 'Dunes', person: 'noor', year: '2024' },
+      { id: 'sec-2', name: 'City', person: 'itm-daan', year: '2025' },
     ],
   });
   put('sources/shoots.schema.json', {
@@ -318,7 +318,7 @@ test('nested [param] pages: delete one level, to the same outer item by default'
   fs.writeFileSync(
     file,
     JSON.stringify(
-      page('pg-abou', {
+      page('pag-abou', {
         type: 'button',
         label: 'x',
         config: { link: { href: '/people/noor/2024/' } },
@@ -389,7 +389,7 @@ test('rename a param: the URLs stay, the levels in it keep matching, redirects f
     'pages/people/[model]/[year]/index.json',
     'pages/people/[model]/index.json',
   ]);
-  assert.equal(read(root, 'pages/people/[model]/index.json').id, 'pg-pslg'); // links by id stay
+  assert.equal(read(root, 'pages/people/[model]/index.json').id, 'pag-pslg'); // links by id stay
   // the [year] level still matches its items' "person" field to the outer value: its rule
   // follows the param
   const rules = (id) =>

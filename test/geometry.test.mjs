@@ -131,7 +131,7 @@ test('phone grid: 60 columns, desktop areas halved to the cells they cover, link
 test("rows.js: a widget element's stored area and link on each grid", () => {
   const e = el({
     vars: { '--c': 3, '--s': 10, '--r': 5, '--rs': 20, '--mc': 2, '--ms': 5, '--mr': 3 },
-    dataset: { link: 'w-aaaa 2', mlink: 'w-bbbb -1' },
+    dataset: { link: 'wdg-aaaa 2', mlink: 'wdg-bbbb -1' },
   });
   assert.deepEqual(areaOf(e, false), { col: 3, span: 10, row: 5, rows: 20 });
   assert.deepEqual(areaOf(e, true), { col: 2, span: 5, row: 3, rows: 1 });
@@ -143,9 +143,9 @@ test("rows.js: a widget element's stored area and link on each grid", () => {
     row: 1,
     rows: 1,
   });
-  assert.deepEqual(linkOfEl(e, false), { to: 'w-aaaa', gap: 2 });
-  assert.deepEqual(linkOfEl(e, true), { to: 'w-bbbb', gap: -1 });
-  for (const v of [undefined, '', 'w-aaaa', 'w-aaaa 1.5', 'a b 2'])
+  assert.deepEqual(linkOfEl(e, false), { to: 'wdg-aaaa', gap: 2 });
+  assert.deepEqual(linkOfEl(e, true), { to: 'wdg-bbbb', gap: -1 });
+  for (const v of [undefined, '', 'wdg-aaaa', 'wdg-aaaa 1.5', 'a b 2'])
     assert.equal(linkOfEl(el({ dataset: { link: v } }), false), null, String(v));
 });
 
@@ -256,9 +256,9 @@ test('overlay: where widgets are now, the real rows over the stored area (own se
 });
 
 test('geometry: one link parse; grid helpers re-exported as they are', () => {
-  assert.deepEqual(parseLink('w-1 -3'), { to: 'w-1', gap: -3 });
-  assert.deepEqual(parseLink('w-1   4'), { to: 'w-1', gap: 4 });
-  for (const v of ['', undefined, 'w-1', 'w-1 x', 'w-1 1.5', ' w-1 2'])
+  assert.deepEqual(parseLink('wdg-1 -3'), { to: 'wdg-1', gap: -3 });
+  assert.deepEqual(parseLink('wdg-1   4'), { to: 'wdg-1', gap: 4 });
+  for (const v of ['', undefined, 'wdg-1', 'w-1 x', 'wdg-1 1.5', ' wdg-1 2'])
     assert.equal(parseLink(v), null);
   assert.equal(halfAreaG, halfArea);
   assert.equal(phoneAreaOfG, phoneAreaOf);

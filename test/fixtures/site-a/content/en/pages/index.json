@@ -1,16 +1,16 @@
 {
   "version": 1,
   "kind": "page",
-  "id": "pg-boha",
+  "id": "pag-boha",
   "curtainText": "Eeliya Rasta",
   "sections": [
     {
-      "id": "s-hjhf",
+      "id": "sec-hjhf",
       "height": "full",
       "width": "full",
       "widgets": [
         {
-          "id": "w-plp2",
+          "id": "wdg-plp2",
           "type": "hero",
           "title": "Eeliya Rasta",
           "eyebrow": "Portrait & editorial photography",
@@ -21,7 +21,7 @@
               "link": {
                 "item": {
                   "source": "people",
-                  "id": "p-qw7b"
+                  "id": "itm-qw7b"
                 }
               },
               "label": "Noor Vermeer",
@@ -40,7 +40,7 @@
               "link": {
                 "item": {
                   "source": "people",
-                  "id": "p-3pdk"
+                  "id": "itm-3pdk"
                 }
               },
               "label": "Daan Okafor",
@@ -59,7 +59,7 @@
               "link": {
                 "item": {
                   "source": "places",
-                  "id": "p-an0r"
+                  "id": "itm-an0r"
                 }
               },
               "label": "Kasteel de Haar",
@@ -74,7 +74,7 @@
               "link": {
                 "item": {
                   "source": "people",
-                  "id": "p-qw7b"
+                  "id": "itm-qw7b"
                 }
               },
               "label": "Noor Vermeer",
@@ -89,7 +89,7 @@
               "link": {
                 "item": {
                   "source": "people",
-                  "id": "p-3pdk"
+                  "id": "itm-3pdk"
                 }
               },
               "label": "Daan Okafor",
@@ -108,7 +108,7 @@
               "link": {
                 "item": {
                   "source": "people",
-                  "id": "p-qw7b"
+                  "id": "itm-qw7b"
                 }
               },
               "label": "Noor Vermeer",
@@ -128,7 +128,7 @@
               "link": {
                 "item": {
                   "source": "places",
-                  "id": "p-lyke"
+                  "id": "itm-lyke"
                 }
               },
               "label": "Concrete Studies",
@@ -143,7 +143,7 @@
               "link": {
                 "item": {
                   "source": "people",
-                  "id": "p-3pdk"
+                  "id": "itm-3pdk"
                 }
               },
               "label": "Daan Okafor",
@@ -163,7 +163,7 @@
               "link": {
                 "item": {
                   "source": "people",
-                  "id": "p-qw7b"
+                  "id": "itm-qw7b"
                 }
               },
               "label": "Noor Vermeer",
@@ -185,10 +185,10 @@
       ]
     },
     {
-      "id": "s-rzxb",
+      "id": "sec-rzxb",
       "widgets": [
         {
-          "id": "w-9phu",
+          "id": "wdg-9phu",
           "type": "text",
           "body": [
             {
@@ -208,17 +208,17 @@
       "height": "half"
     },
     {
-      "id": "s-rpvk",
+      "id": "sec-rpvk",
       "widgets": [
         {
-          "id": "w-xh7b",
+          "id": "wdg-xh7b",
           "type": "list",
           "source": {
             "mode": "all",
             "from": "people"
           },
           "config": {
-            "template": "t-acrp",
+            "template": "tpl-acrp",
             "columns": "3",
             "gap": 2,
             "phoneColumns": "1"
@@ -230,17 +230,17 @@
       ]
     },
     {
-      "id": "s-fww5",
+      "id": "sec-fww5",
       "widgets": [
         {
-          "id": "w-vnrc",
+          "id": "wdg-vnrc",
           "type": "list",
           "source": {
             "mode": "all",
             "from": "places"
           },
           "config": {
-            "template": "t-acrl",
+            "template": "tpl-acrl",
             "columns": "2",
             "gap": 2,
             "phoneColumns": "1"
@@ -253,17 +253,17 @@
       ]
     },
     {
-      "id": "s-y7qx",
+      "id": "sec-y7qx",
       "widgets": [
         {
-          "id": "w-57ry",
+          "id": "wdg-57ry",
           "type": "list",
           "source": {
             "mode": "all",
             "from": "projects"
           },
           "config": {
-            "template": "t-prow",
+            "template": "tpl-prow",
             "columns": "1"
           },
           "motion": {

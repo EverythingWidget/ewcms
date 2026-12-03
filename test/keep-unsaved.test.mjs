@@ -10,7 +10,7 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const F = 'pages/index.json';
 const fresh = () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t145', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t145', sections: [] } });
   return store;
 };
 const memory = () => {

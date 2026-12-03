@@ -30,7 +30,7 @@ export function readContentFile(root, file, { check = true } = {}) {
 
 /**
  * A content file's path on disk: under the language folder (content/en), the shared files
- * ("site.json", ROOT_FILES) and the templates ("templates/t-….json") at the content root
+ * ("site.json", ROOT_FILES) and the templates ("templates/tpl-….json") at the content root
  * next to it (content/site.json, content/templates/).
  */
 export function contentFilePath(root, file) {
@@ -54,7 +54,7 @@ export function assertNoSettingsFolder(root) {
     );
 }
 
-/** The template files on disk ("templates/t-ab12.json"), sorted. */
+/** The template files on disk ("templates/tpl-ab12.json"), sorted. */
 export const templateFiles = (root) =>
   walkJson(loadSiteConfig(root).templatesDir)
     .map((n) => `${TEMPLATES}/${n}`)

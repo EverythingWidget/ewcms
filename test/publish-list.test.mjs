@@ -15,7 +15,7 @@ test('publish list: files grouped in status order, empty groups left out', () =>
     { path: 'media/a.jpg', group: 'media' },
     { path: 'functions/api.js', group: 'other' },
     // an unsaved-only file from the editor: grouped by its name
-    { path: 'content/templates/t-x.json', name: 'templates/t-x.json' },
+    { path: 'content/templates/tpl-x.json', name: 'templates/tpl-x.json' },
   ];
   assert.deepEqual(
     groupFiles(files).map((g) => `${g.label} ${g.files.length}`),

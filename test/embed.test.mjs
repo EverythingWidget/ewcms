@@ -131,12 +131,12 @@ test('an invalid or empty widget writes no iframe; the editor shows an empty sta
   const page = (widget) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-aaaa',
-    sections: [{ id: 's-aaaa', widgets: [widget] }],
+    id: 'pag-aaaa',
+    sections: [{ id: 'sec-aaaa', widgets: [widget] }],
   });
   const ctx = { site: { name: 'T', url: 'https://t.example' }, pages: {}, sources: {}, theme: {} };
   const route = { id: 'home', path: '/', page: 'page' };
-  const invalid = page({ id: 'w-aaaa', type: 'video', url: 'https://example.com/x', aspect: '16:9' });
+  const invalid = page({ id: 'wdg-aaaa', type: 'video', url: 'https://example.com/x', aspect: '16:9' });
   const published = renderSections(ctx, route, 'pages/index.json', invalid.sections);
   assert.doesNotMatch(published, /iframe/);
   assert.doesNotMatch(published, /data-widget/);
@@ -179,7 +179,7 @@ test('Map, Video and Embed are registered after Photo and share one iframe rende
 test('a new Video or Map starts on Aspect 16:9; Embed starts on Auto; aspect is the Layout key', () => {
   const F = 'pages/index.json';
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-emb1', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-emb1', sections: [] } });
   addSection(store, F);
   addWidget(store, F, 0, 'video');
   addWidget(store, F, 0, 'map');
@@ -305,7 +305,7 @@ test('Embed rejects an http: link and clamps an extreme width-to-height ratio', 
 test('the Pages field row for Map, Video and Embed carries debounce 600', () => {
   const F = 'pages/index.json';
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-emb-d', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-emb-d', sections: [] } });
   addSection(store, F);
   addWidget(store, F, 0, 'map');
   addWidget(store, F, 0, 'video');

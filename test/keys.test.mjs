@@ -97,7 +97,7 @@ test('keys: Delete removes the selected link (here or in the preview), then noth
     save: () => calls.push(['save']),
     widgetAt: () => ({ file: 'f', at: 0, j: 0 }),
   });
-  Object.assign(ui, { link: 'w-2', widget: 'w-1', multi: ['w-1', 'w-3'] });
+  Object.assign(ui, { link: 'wdg-2', widget: 'wdg-1', multi: ['wdg-1', 'wdg-3'] });
   const e = key('Delete');
   onKey(e);
   assert.equal(deleted, 1);
@@ -121,7 +121,7 @@ test('keys: Esc closes the modal in front, else drops the selection; a Header st
   onKey(key('Escape'));
   assert.deepEqual(calls.splice(0), [['closeModal']]);
   state.modal = null;
-  Object.assign(ui, { widget: 'w-1', picked: { el: {} } });
+  Object.assign(ui, { widget: 'wdg-1', picked: { el: {} } });
   onKey(key('Escape'));
   assert.deepEqual(calls.splice(0), [['pick', null], ['deselect']]);
   // browse clicks: the pick only
@@ -146,13 +146,13 @@ test('keys: Ctrl+S saves, Ctrl+Z undoes, Ctrl+Shift+Z / Ctrl+Y redo; Enter types
   onKey(key('Z', { ctrlKey: true, shiftKey: true }));
   onKey(key('y', { ctrlKey: true }));
   assert.deepEqual(calls.splice(0), [['save'], ['undo'], ['redo'], ['redo']]);
-  ui.widget = 'w-9';
+  ui.widget = 'wdg-9';
   const e = key('Enter');
   onKey(e);
   onKey(key('q'));
   assert.deepEqual(typed, [
-    ['w-9', ''],
-    ['w-9', 'q'],
+    ['wdg-9', ''],
+    ['wdg-9', 'q'],
   ]);
   assert.ok(e.defaultPrevented);
 });

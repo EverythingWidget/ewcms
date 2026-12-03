@@ -223,7 +223,7 @@ export function presetWidgets(id, ctx, source, { open = 'View', custom = false }
 }
 
 /**
- * A preset (or a site template) copied into a new item template (content/templates/t-….json):
+ * A preset (or a site template) copied into a new item template (content/templates/tpl-….json):
  * its widgets as plain widgets with {property} elements, for the List's source as it shows now
  * (facts joined with `sep`, a custom Panel's count as {count} {unit}). `basedOn`
  * keeps where it came from; clickable is the preset's link. A template's own section is
@@ -252,7 +252,7 @@ export function cloneTemplate(
       ...(isObject(own.style) && Object.keys(own.style).length
         ? { style: structuredClone(own.style) }
         : {}),
-      sections: [{ ...structuredClone(itemSection(own) || {}), id: newId('s') }],
+      sections: [{ ...structuredClone(itemSection(own) || {}), id: newId('sec') }],
     };
   }
   const preset = presetOf(id);
@@ -284,13 +284,13 @@ export function cloneTemplate(
     // the preset's stack on the template grid (./item-grid.js): its one section
     sections: [
       {
-        id: newId('s', taken),
-        widgets: stackToGrid(widgets, presetStyle(preset.id), () => newId('w', taken)),
+        id: newId('sec', taken),
+        widgets: stackToGrid(widgets, presetStyle(preset.id), () => newId('wdg', taken)),
       },
     ],
   };
 }
 
-/** A site template by id (config.template "t-…"), null when it isn't one or is missing. */
+/** A site template by id (config.template "tpl-…"), null when it isn't one or is missing. */
 export const templateOf = (ctx, id) =>
-  (typeof id === 'string' && id.startsWith('t-') && ctx?.templates?.[id]) || null;
+  (typeof id === 'string' && id.startsWith('tpl-') && ctx?.templates?.[id]) || null;

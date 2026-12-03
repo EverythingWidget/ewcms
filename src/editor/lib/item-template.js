@@ -1,6 +1,6 @@
 /**
  * The template editor's (TemplatePanel.svelte) edits of an item template
- * (content/templates/t-….json, src/widgets/list/presets.js): its stack of widgets and
+ * (content/templates/tpl-….json, src/widgets/list/presets.js): its stack of widgets and
  * the {property} elements in them. Pure: each returns a new value.
  */
 import { isObject } from '../../render/is.js';
@@ -159,7 +159,7 @@ export function addAt(widgets, w, shown = {}) {
     widgets[at - 1],
   )?.id;
   const placed = {
-    id: newId('w', taken),
+    id: newId('wdg', taken),
     ...w,
     layout:
       w.type === 'details'

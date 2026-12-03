@@ -30,8 +30,8 @@ const page = (id, title, more = {}) => ({
   id,
   sections: [
     {
-      id: 's-aaaa',
-      widgets: [{ id: 'w-aaaa', type: 'text', body: [{ style: 'title', text: [{ t: title }] }] }],
+      id: 'sec-aaaa',
+      widgets: [{ id: 'wdg-aaaa', type: 'text', body: [{ style: 'title', text: [{ t: title }] }] }],
     },
   ],
   ...more,
@@ -39,34 +39,34 @@ const page = (id, title, more = {}) => ({
 const NAV = {
   version: 1,
   header: [
-    { label: 'Home', page: 'pg-home' },
+    { label: 'Home', page: 'pag-home' },
     {
       label: 'Photography',
-      page: 'pg-phot',
+      page: 'pag-phot',
       children: [
-        { label: 'Places', page: 'pg-plac' },
-        { label: 'People', page: 'pg-peop' },
+        { label: 'Places', page: 'pag-plac' },
+        { label: 'People', page: 'pag-peop' },
       ],
     },
-    { label: 'About', page: 'pg-abou' },
+    { label: 'About', page: 'pag-abou' },
   ],
 };
 const files = (more = {}) => ({
   'site.json': { name: 'Site', title: 'Site home' },
   'header.json': NAV,
-  'pages/index.json': page('pg-home', 'Home'),
-  'pages/404/index.json': page('pg-nf00', 'Not found'),
-  'pages/about/index.json': page('pg-abou', 'About'),
-  'pages/old/index.json': page('pg-old0', 'Old portfolio'),
-  'pages/photography/index.json': page('pg-phot', 'Photography'),
-  'pages/photography/people/index.json': page('pg-peop', 'People'),
+  'pages/index.json': page('pag-home', 'Home'),
+  'pages/404/index.json': page('pag-nf00', 'Not found'),
+  'pages/about/index.json': page('pag-abou', 'About'),
+  'pages/old/index.json': page('pag-old0', 'Old portfolio'),
+  'pages/photography/index.json': page('pag-phot', 'Photography'),
+  'pages/photography/people/index.json': page('pag-peop', 'People'),
   'pages/photography/people/[person]/index.json': {
-    ...page('pg-pslg', 'x'),
+    ...page('pag-pslg', 'x'),
     ...paramPage('photography/people/[person]', 'people'),
   },
-  'pages/photography/places/index.json': page('pg-plac', 'Places'),
-  'pages/photography/archive/index.json': page('pg-arch', 'Archive'),
-  'sources/people.json': { version: 1, items: [{ id: 'p-aaaa', name: 'Noor' }] },
+  'pages/photography/places/index.json': page('pag-plac', 'Places'),
+  'pages/photography/archive/index.json': page('pag-arch', 'Archive'),
+  'sources/people.json': { version: 1, items: [{ id: 'itm-aaaa', name: 'Noor' }] },
   ...more,
 });
 
@@ -115,7 +115,7 @@ test('a folder: own segments, menu order, [param] last, Not linked filtered', ()
 
 test('own page off: the root row stays (off), the first sub item opens at the folder URL', () => {
   const f = files({
-    'pages/photography/index.json': page('pg-phot', 'Photography', { ownPage: false }),
+    'pages/photography/index.json': page('pag-phot', 'Photography', { ownPage: false }),
   });
   const l = levelOf(f, 'photography');
   assert.deepEqual(
@@ -134,7 +134,7 @@ test('own page off: the root row stays (off), the first sub item opens at the fo
   const r = routes.find((x) => x.path === '/photography/');
   assert.equal(r.redirect, '/photography/places/');
   assert.equal(r.noindex, true);
-  assert.equal(hrefOf({ ...content, routes }, { page: 'pg-phot' }), '/photography/places/');
+  assert.equal(hrefOf({ ...content, routes }, { page: 'pag-phot' }), '/photography/places/');
   assert.deepEqual(ownPageRedirects(routes), [
     { from: '/photography/', to: '/photography/places/', status: 302 },
   ]);
@@ -143,44 +143,44 @@ test('own page off: the root row stays (off), the first sub item opens at the fo
     [],
   );
   assert.notDeepEqual(
-    checkContent('pages/index.json', { ...page('pg-home', 'H'), ownPage: false }),
+    checkContent('pages/index.json', { ...page('pag-home', 'H'), ownPage: false }),
     [],
   );
   assert.notDeepEqual(
-    checkContent('pages/about/index.json', { ...page('pg-abou', 'A'), ownPage: true }),
+    checkContent('pages/about/index.json', { ...page('pag-abou', 'A'), ownPage: true }),
     [],
   );
 });
 
 test('the menu: link into a dropdown or the top, unlink promotes, move', () => {
-  const a = linkPage(NAV, 'pg-arch', 'Archive', 'pg-phot');
+  const a = linkPage(NAV, 'pag-arch', 'Archive', 'pag-phot');
   assert.deepEqual(
     a.header[1].children.map((c) => c.page),
-    ['pg-plac', 'pg-peop', 'pg-arch'],
+    ['pag-plac', 'pag-peop', 'pag-arch'],
   );
-  assert.equal(linkPage(NAV, 'pg-old0', 'Old', null).header.at(-1).page, 'pg-old0');
-  const u = unlinkPage(NAV, 'pg-phot');
+  assert.equal(linkPage(NAV, 'pag-old0', 'Old', null).header.at(-1).page, 'pag-old0');
+  const u = unlinkPage(NAV, 'pag-phot');
   assert.deepEqual(
     u.header.map((c) => c.page),
-    ['pg-home', 'pg-plac', 'pg-peop', 'pg-abou'],
+    ['pag-home', 'pag-plac', 'pag-peop', 'pag-abou'],
   );
   assert.deepEqual(
-    unlinkPage(NAV, 'pg-peop').header[1].children.map((c) => c.page),
-    ['pg-plac'],
+    unlinkPage(NAV, 'pag-peop').header[1].children.map((c) => c.page),
+    ['pag-plac'],
   );
-  const m = movePage(NAV, 'pg-peop', { before: 'pg-plac' });
+  const m = movePage(NAV, 'pag-peop', { before: 'pag-plac' });
   assert.deepEqual(
     m.header[1].children.map((c) => c.page),
-    ['pg-peop', 'pg-plac'],
+    ['pag-peop', 'pag-plac'],
   );
   assert.deepEqual(
-    movePage(NAV, 'pg-home', { after: 'pg-abou' }).header.map((c) => c.page),
-    ['pg-phot', 'pg-abou', 'pg-home'],
+    movePage(NAV, 'pag-home', { after: 'pag-abou' }).header.map((c) => c.page),
+    ['pag-phot', 'pag-abou', 'pag-home'],
   );
   // a dropdown into a dropdown: no
-  assert.equal(movePage(NAV, 'pg-phot', { before: 'pg-peop' }), null);
-  assert.equal(NAV.header[1].children[0].page, 'pg-plac'); // unchanged
-  assert.equal(linksTo(files(), 'pg-phot', 'pages/photography/index.json'), 1);
+  assert.equal(movePage(NAV, 'pag-phot', { before: 'pag-peop' }), null);
+  assert.equal(NAV.header[1].children[0].page, 'pag-plac'); // unchanged
+  assert.equal(linksTo(files(), 'pag-phot', 'pages/photography/index.json'), 1);
 });
 
 test('a [param] folder in a [param] folder: its own level, "per" the outer one', () => {
@@ -221,7 +221,7 @@ test('the Own page switch: only in a folder with a normal sub page', () => {
   // a [param] folder with its [param] page: + has nothing to add
   const nested = files({
     'pages/photography/people/[person]/[year]/index.json': {
-      ...page('pg-year', 'x'),
+      ...page('pag-year', 'x'),
       ...paramPage('photography/people/[person]/[year]', 'people'),
     },
   });
@@ -241,7 +241,7 @@ test('404 has no grip, [param] pages neither; home moves (in the menu or Not lin
     [['[person]', false]],
   );
   // home out of the menu: first in Not linked, still movable
-  const nav = unlinkPage(NAV, 'pg-home');
+  const nav = unlinkPage(NAV, 'pag-home');
   const out = levelOf(files({ 'header.json': nav }), '');
   assert.deepEqual(
     out.notLinked.map((r) => [r.title, r.movable]),
@@ -254,7 +254,7 @@ test('404 has no grip, [param] pages neither; home moves (in the menu or Not lin
   );
   assert.deepEqual(dropOf(files(), out, out.notLinked[0], 1), {
     kind: 'link',
-    place: { before: 'pg-abou' },
+    place: { before: 'pag-abou' },
   });
   // home into a folder: it stays at /
   assert.equal(
@@ -269,30 +269,30 @@ test('drag link / unlink: into the menu at the drop place, out of it; Not linked
   const archive = ph.notLinked.find((r) => r.id === 'photography/archive');
   // dropped between Places and People: linked into Photography's dropdown there
   const plan = dropOf(f, ph, archive, 1);
-  assert.deepEqual(plan, { kind: 'link', place: { before: 'pg-peop' } });
-  const linked = linkAt(NAV, archive.pid, archive.title, 'pg-phot', plan.place);
+  assert.deepEqual(plan, { kind: 'link', place: { before: 'pag-peop' } });
+  const linked = linkAt(NAV, archive.pid, archive.title, 'pag-phot', plan.place);
   assert.deepEqual(
     linked.header[1].children.map((c) => c.page),
-    ['pg-plac', 'pg-arch', 'pg-peop'],
+    ['pag-plac', 'pag-arch', 'pag-peop'],
   );
   // last: after the last one; an empty list: where linkPage puts it
-  assert.deepEqual(dropOf(f, ph, archive, 9).place, { after: 'pg-peop' });
+  assert.deepEqual(dropOf(f, ph, archive, 9).place, { after: 'pag-peop' });
   assert.equal(dropOf(f, levelOf(f, 'about'), { ...archive, id: 'about/x' }, 0).place, null);
   // out of the menu: unlinkPage; Not linked has no order: the line is its sorted place
-  const after = levelOf(files({ 'header.json': unlinkPage(NAV, 'pg-abou') }), '');
+  const after = levelOf(files({ 'header.json': unlinkPage(NAV, 'pag-abou') }), '');
   assert.ok(after.notLinked.some((r) => r.id === 'about'));
   assert.equal(sortedAt(levelOf(f, '').notLinked, 'about'), 1); // after 404, before old
   assert.equal(sortedAt(levelOf(f, '').notLinked, 'home'), 0);
 });
 
 test('a page of another folder dropped on the menu list moves here, unless its name is taken', () => {
-  const f = files({ 'pages/about/archive/index.json': page('pg-arc2', 'Old archive') });
+  const f = files({ 'pages/about/archive/index.json': page('pag-arc2', 'Old archive') });
   const top = levelOf(f, '');
   const old = top.notLinked.find((r) => r.id === 'old');
   const ph = levelOf(f, 'photography');
   assert.deepEqual(dropOf(f, ph, old, 0), {
     kind: 'move',
-    place: { before: 'pg-plac' },
+    place: { before: 'pag-plac' },
     to: 'photography/old',
   });
   // /photography/archive/ exists: about/archive can't come in
@@ -327,7 +327,7 @@ test('a double click goes into any page level; a root row, home and 404 open', (
 
 test("the count tag: a [param] row 'per item · N' or 'per [person] · N' (0 warns); root rows 'root'", () => {
   const year = {
-    ...page('pg-year', 'Year'),
+    ...page('pag-year', 'Year'),
     ...paramPage('photography/people/[person]/[year]', 'people'),
   };
   const f = files({ 'pages/photography/people/[person]/[year]/index.json': year });
@@ -377,7 +377,7 @@ test("a row's Edit opens its page: the page at its path, a [param] page's entry,
 });
 
 test('a drop that would move a page to a reserved top name is refused (placeholder: red)', () => {
-  const f = files({ 'pages/about/media/index.json': page('pg-medi', 'Media') });
+  const f = files({ 'pages/about/media/index.json': page('pag-medi', 'Media') });
   const top = levelOf(f, '');
   const row = top.notLinked.find((r) => r.id === 'about/media');
   const plan = dropOf(f, top, row, 0);
@@ -395,7 +395,7 @@ test("a [param] page counts the pages it builds: none without items, or when its
   // its param matches a field the source doesn't have: no pages (the editor's unbuilt ones don't count)
   const broken = files({
     'pages/photography/people/[person]/index.json': {
-      ...page('pg-pslg', 'x'),
+      ...page('pag-pslg', 'x'),
       ...paramPage('photography/people/[person]', 'people', { person: 'nope' }),
     },
   });
@@ -405,24 +405,24 @@ test("a [param] page counts the pages it builds: none without items, or when its
 test("linkPage: a dropdown made for a new page takes its folder's unlinked pages too (F100)", () => {
   const nav = {
     header: [
-      { label: 'Behandelingen', page: 'pg-b' },
-      { label: 'Over', page: 'pg-o' },
+      { label: 'Behandelingen', page: 'pag-b' },
+      { label: 'Over', page: 'pag-o' },
     ],
   };
   const siblings = [
-    { pid: 'pg-u', label: 'Uitstraling' },
-    { pid: 'pg-o', label: 'Over' }, // in the menu already: stays where it is
-    { pid: 'pg-n', label: 'New' }, // the new page itself: once
+    { pid: 'pag-u', label: 'Uitstraling' },
+    { pid: 'pag-o', label: 'Over' }, // in the menu already: stays where it is
+    { pid: 'pag-n', label: 'New' }, // the new page itself: once
   ];
-  const next = linkPage(nav, 'pg-n', 'New', 'pg-b', siblings);
+  const next = linkPage(nav, 'pag-n', 'New', 'pag-b', siblings);
   assert.deepEqual(next.header[0].children, [
-    { label: 'Uitstraling', page: 'pg-u' },
-    { label: 'New', page: 'pg-n' },
+    { label: 'Uitstraling', page: 'pag-u' },
+    { label: 'New', page: 'pag-n' },
   ]);
   // a dropdown that exists: only the new page goes in
-  const again = linkPage(next, 'pg-m', 'More', 'pg-b', [{ pid: 'pg-x', label: 'X' }]);
+  const again = linkPage(next, 'pag-m', 'More', 'pag-b', [{ pid: 'pag-x', label: 'X' }]);
   assert.deepEqual(
     again.header[0].children.map((c) => c.page),
-    ['pg-u', 'pg-n', 'pg-m'],
+    ['pag-u', 'pag-n', 'pag-m'],
   );
 });

@@ -151,7 +151,7 @@ test('entryShows: the page entry the preview shows (a page, an item page, a temp
   assert.equal(entryShows(people, '/people/noor/'), true);
   assert.equal(entryShows(people, '/people/'), false);
   assert.equal(
-    entryShows({ kind: 'item-template', path: '/__template/t-x/' }, '/__template/t-x/'),
+    entryShows({ kind: 'item-template', path: '/__template/tpl-x/' }, '/__template/tpl-x/'),
     true,
   );
   assert.equal(entryShows({ kind: 'part', id: 'header', path: '---' }, '---'), false);

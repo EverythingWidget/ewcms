@@ -9,21 +9,21 @@ test('save tidies a page: no empty config or meta, an area without its defaults'
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-t100',
+    id: 'pag-t100',
     meta: {},
     sections: [
       {
-        id: 's-t100',
+        id: 'sec-t100',
         widgets: [
           {
-            id: 'w-t101',
+            id: 'wdg-t101',
             type: 'heading',
             config: {},
             layout: { base: { col: 1, span: 120, row: 1 } },
           },
-          { id: 'w-t102', type: 'heading', layout: { base: { col: 13, span: 108, row: 4 } } },
+          { id: 'wdg-t102', type: 'heading', layout: { base: { col: 13, span: 108, row: 4 } } },
           {
-            id: 'w-t103',
+            id: 'wdg-t103',
             type: 'heading',
             layout: { base: { col: 1, span: 60, row: 1 }, phone: null },
           },
@@ -34,7 +34,7 @@ test('save tidies a page: no empty config or meta, an area without its defaults'
   const out = omitDefaults(F, page);
   assert.equal(out.meta, undefined);
   const [a, b, c] = out.sections[0].widgets;
-  assert.deepEqual(a, { id: 'w-t101', type: 'heading' });
+  assert.deepEqual(a, { id: 'wdg-t101', type: 'heading' });
   assert.deepEqual(b.layout, { base: { col: 13, row: 4 } });
   assert.deepEqual(c.layout, { base: { span: 60 }, phone: null });
   // tidied is valid, and the whole areas the editor keeps are too (not errors)
@@ -44,8 +44,8 @@ test('save tidies a page: no empty config or meta, an area without its defaults'
 
 test('a [param] page: its main widget decides its pages; "template" and "grid" are gone', () => {
   const T = 'pages/people/[person]/index.json';
-  const base = { version: 1, kind: 'page', id: 'pg-t110', sections: [] };
-  const ok = { ...base, main: 'w-t111' };
+  const base = { version: 1, kind: 'page', id: 'pag-t110', sections: [] };
+  const ok = { ...base, main: 'wdg-t111' };
   assert.deepEqual(checkContent(T, ok), []);
   assert.deepEqual(checkContent(T, { ...ok, grid: 120 }), [
     '"grid" must be left out: the page grid is always 120',
@@ -55,7 +55,7 @@ test('a [param] page: its main widget decides its pages; "template" and "grid" a
   assert.deepEqual(contentWarnings(), [
     '"template" is gone: a [param] page\'s main widget decides its pages ("main")',
   ]);
-  assert.deepEqual(checkContent('pages/people/index.json', { ...ok, id: 'pg-t112' }), [
+  assert.deepEqual(checkContent('pages/people/index.json', { ...ok, id: 'pag-t112' }), [
     '"main" is only for [param] pages',
   ]);
 });
@@ -68,8 +68,8 @@ test('changes: a layout value at its default is no change (a widget moved back)'
     [F2]: {
       version: 1,
       kind: 'page',
-      id: 'pg-t120',
-      sections: [{ id: 's-t120', widgets: [{ id: 'w-t121', type: 'heading' }] }],
+      id: 'pag-t120',
+      sections: [{ id: 'sec-t120', widgets: [{ id: 'wdg-t121', type: 'heading' }] }],
     },
   });
   const ptr = '/sections/0/widgets/0/layout';

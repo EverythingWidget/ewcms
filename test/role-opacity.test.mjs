@@ -57,7 +57,7 @@ test('the CSS: a theme role and a template sub-role see-through; a template inhe
         opacity: { line: 20 },
         templates: {
           'preset:card': { background: 3, opacity: { background: 80 } },
-          't-aa11': { opacity: { line: 50 } },
+          'tpl-aa11': { opacity: { line: 50 } },
         },
       },
       dark: { opacity: { background: 90, text: 10 } },
@@ -80,7 +80,7 @@ test('the CSS: a theme role and a template sub-role see-through; a template inhe
   );
   assert.match(card, /--item-bg: var\(--color-background\)/);
   // only an opacity: the section's colour at its own opacity
-  const own = css.split('\n').find((l) => l.startsWith(':root .tpl-t-aa11'));
+  const own = css.split('\n').find((l) => l.startsWith(':root .tpl-aa11'));
   assert.match(own, /--color-line: color-mix\(in srgb, var\(--palette-5\) 50%, transparent\)/);
   assert.match(own, /--color-background: inherit/);
   // no opacity anywhere: the CSS is as it was (no color-mix in srgb)
@@ -102,7 +102,7 @@ test('ewcms check: opacity is an object of fills, each a whole percent 0-100', (
           opacity: { text: 50, line: 120, glow: 3, header: 12.5 },
           templates: {
             'preset:card': { opacity: { header: 5, background: 50 } },
-            't-aa11': { opacity: 3 },
+            'tpl-aa11': { opacity: 3 },
           },
         },
         light: { opacity: [] },
@@ -114,7 +114,7 @@ test('ewcms check: opacity is an object of fills, each a whole percent 0-100', (
       '"roleColors.dark.opacity.glow" is not a role with an opacity (background, button, line, header, curtain)',
       '"roleColors.dark.opacity.header" must be a whole percent 0-100, not 12.5',
       '"roleColors.dark.templates.preset:card.opacity.header": only a fill can have an opacity (background, button, line), not Header',
-      '"roleColors.dark.templates.t-aa11.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line)',
+      '"roleColors.dark.templates.tpl-aa11.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line)',
       '"roleColors.light.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line, header, curtain)',
     ],
   );
@@ -205,12 +205,12 @@ test("contrast: a template's see-through Background over its section's; a see-th
   const only = {
     palette: PALETTE,
     roleColors: {
-      dark: { background: 5, text: 3, templates: { 't-aa11': { opacity: { background: 10 } } } },
+      dark: { background: 5, text: 3, templates: { 'tpl-aa11': { opacity: { background: 10 } } } },
     },
   };
   assert.ok(
     contrastWarnings(only).some((m) =>
-      /^roleColors\.dark\.templates\.t-aa11: Text on Background/.test(m),
+      /^roleColors\.dark\.templates\.tpl-aa11: Text on Background/.test(m),
     ),
   );
 });

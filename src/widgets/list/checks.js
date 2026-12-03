@@ -15,7 +15,7 @@ export function innerListProblems(w, at, gapProblem) {
   out.push(...innerSourceProblems(w.source, at));
   const tp = w.config?.template;
   if (tp !== undefined && !isTemplateRef(tp))
-    out.push(`${at}.config.template must be a preset or a template id ("t-…")`);
+    out.push(`${at}.config.template must be a preset or a template id ("tpl-…")`);
   const allowed = [
     'template',
     'columns',

@@ -10,7 +10,7 @@ import { checkContent } from '../src/render/validate.js';
 const F = 'pages/index.json';
 const fresh = () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t145', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t145', sections: [] } });
   return store;
 };
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -18,7 +18,7 @@ const FT = 'content/pages/t.json';
 
 test('an added Hero: all columns, 68 rows (Rows); other widgets still 40 × 6', () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t143', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t143', sections: [] } });
   addSection(store, F);
   const hero = addWidget(store, F, 0, 'hero');
   assert.deepEqual(hero.layout.base, { col: 1, span: COLS, row: 1, rows: 68 });
@@ -52,7 +52,7 @@ test('added widgets: col 1, below the lowest one as shown, never on top of each 
 
 test('added text, button, form, lists: Auto (no rows); photo and hero as before', () => {
   const store = createStore();
-  store.load({ [FT]: { version: 1, kind: 'page', id: 'pg-t047', sections: [] } });
+  store.load({ [FT]: { version: 1, kind: 'page', id: 'pag-t047', sections: [] } });
   addSection(store, FT, 'text');
   for (const t of ['button', 'form', 'list', 'photo', 'hero']) addWidget(store, FT, 0, t);
   const ws = store.current[FT].sections[0].widgets;
@@ -126,8 +126,8 @@ test('a Contact form or Button added on a Dutch site has Dutch texts (F62)', () 
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-t048',
-    sections: [{ id: 's-aaaa', widgets: [] }],
+    id: 'pag-t048',
+    sections: [{ id: 'sec-aaaa', widgets: [] }],
   };
   store.load({ [FT]: page, 'site.json': { version: 1, name: 'X', lang: 'nl' } });
   const form = addWidget(store, FT, 0, 'form');
@@ -146,7 +146,7 @@ test('a Contact form or Button added on a Dutch site has Dutch texts (F62)', () 
 
 test('a new Text is two thirds wide, not a third (F47)', () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t144', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t144', sections: [] } });
   addSection(store, F);
   assert.equal(addWidget(store, F, 0, 'text').layout.base.span, 80);
   assert.equal(addWidget(store, F, 0, 'photo').layout.base.span, 40);
@@ -154,7 +154,7 @@ test('a new Text is two thirds wide, not a third (F47)', () => {
 
 test('a new List is all columns wide, its tiles a useful size (F81)', () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t144', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t144', sections: [] } });
   addSection(store, F);
   const list = addWidget(store, F, 0, 'list');
   assert.equal(list.layout.base.span, COLS);

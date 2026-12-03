@@ -8,6 +8,15 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: every id prefix is three letters (#19).** Sections are `sec-…` (was `s-`),
+  widgets `wdg-…` (was `w-`), item templates `tpl-…` (was `t-`; files
+  `content/templates/tpl-….json`), source items `itm-…` (was `p-`) and pages `pag-…` (was `pg-`).
+  Rename every stored id and every reference to it (widget links `"to"`, `config.template`,
+  `main`, `{ "page": … }` and `{ "item": { "id": … } }` links, `roleColors.<theme>.templates.<id>`)
+  or `ewcms check` refuses them (`"id" must be a widget id like "wdg-7qpa"`). A template's color
+  class stays `tpl-<id>` (one prefix). Not ids, so unchanged: the header dropdown's `dd-` DOM ids,
+  the `rc-` role-color classes and the `x-` site widget types.
+
 - **Breaking: a section's content height is `"auto"`, not `"fit"` (#19).** `height` and
   `phone.height` are `custom | auto | third | half | full`; `auto` is the default and is left
   out on save, so it is rarely stored. A stored `"height": "fit"` is refused by `ewcms check`:

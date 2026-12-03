@@ -8,7 +8,7 @@
  *       "dark": {
  *         "background": 2, "text": 5, "link": "#c9a27a", "button": "transparent",
  *         "textStyles": { "label": 4 },
- *         "templates": { "preset:card": { "background": 3 }, "t-pmor": { "text": 4 } }
+ *         "templates": { "preset:card": { "background": 3 }, "tpl-pmor": { "text": 4 } }
  *       }
  *     },
  *     "roleColorsName": "darkest"
@@ -22,7 +22,7 @@
  *                 takes "glass" (the engine's glass pill, its default): see BUTTON_MODES
  *     textStyles  sub-roles: one text style's color (Title, Heading, …; left out, it follows Text)
  *     templates   sub-roles of an item template (its id, as a List's config.template: "preset:card",
- *                 "t-…"): TEMPLATE_ROLES and textStyles; left out, the section's roles. A template
+ *                 "tpl-…"): TEMPLATE_ROLES and textStyles; left out, the section's roles. A template
  *                 is its own thing: one made from another gets a copy of its sub-roles once
  *                 (templateRoleCopies, when it is added), basedOn is only a note
  *   roleColorsName    the site role colors: the page, the chrome and every section that picks none
@@ -313,7 +313,10 @@ export const leftoverRoleColorsProblems = (d, where = '') => {
 };
 
 /** An item template's class: tpl-<id>, ":" and anything else not a class character as "-". */
-export const templateClass = (id) => `tpl-${String(id).replace(/[^\w-]/g, '-')}`;
+export const templateClass = (id) =>
+  `tpl-${String(id)
+    .replace(/^tpl-/, '')
+    .replace(/[^\w-]/g, '-')}`;
 
 const own = (theme, name) => {
   const t = isObject(theme?.roleColors) ? theme.roleColors[name] : undefined;
@@ -690,7 +693,7 @@ function checkRoles(where, t, keys, extra) {
       return Object.entries(v).flatMap(([id, s]) =>
         isTemplateRef(id)
           ? checkRoles(`${where}.templates.${id}`, s, TEMPLATE_ROLES, ['textStyles'])
-          : [`"${where}.templates.${id}" is not a template id ("preset:card", "t-…")`],
+          : [`"${where}.templates.${id}" is not a template id ("preset:card", "tpl-…")`],
       );
     }
     if (k === 'heading')

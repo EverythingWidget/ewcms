@@ -7,7 +7,7 @@ import { widgetVars } from '../src/render/layout/index.js';
 import { PLACES } from '../src/render/layout/place.js';
 
 const vars = (w) =>
-  widgetVars({ id: 'w-1', type: 'photo', layout: { base: { col: 1, span: 10, row: 1 } }, ...w });
+  widgetVars({ id: 'wdg-1', type: 'photo', layout: { base: { col: 1, span: 10, row: 1 } }, ...w });
 
 test('photo: no Fit / Position fields of its own; nine places row by row', () => {
   assert.ok(!photo.settings.some((f) => ['photoFit', 'photoPos'].includes(f.key)));

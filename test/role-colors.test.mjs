@@ -87,8 +87,8 @@ test('ewcms check errors on leftover colorThemes / colorTheme and names the new 
   const page = (section) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-rcl1',
-    sections: [{ id: 's-rcl1', widgets: [], ...section }],
+    id: 'pag-rcl1',
+    sections: [{ id: 'sec-rcl1', widgets: [], ...section }],
   });
   assert.deepEqual(checkContent('pages/x/index.json', page({ colorTheme: 'light' })), [
     `section 1: ${GONE_NAME}`,

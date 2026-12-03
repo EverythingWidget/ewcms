@@ -189,7 +189,7 @@ export function checkItems(list, schema, { photoExists } = {}) {
     const title = itemTitle(item, schema);
     const name = `item ${i + 1}${title ? ` (${title})` : ''}`;
     // its stable id: what pages and links point at (the slug is only its URL)
-    if (!isId(item.id, 'p')) out.push(`${name}: "id" must be an item id ("p-k3x9")`);
+    if (!isId(item.id, 'itm')) out.push(`${name}: "id" must be an item id ("itm-k3x9")`);
     else if (ids.has(item.id)) out.push(`${name}: another item has the id "${item.id}"`);
     ids.add(item.id);
     for (const f of schema.properties || []) {
@@ -231,7 +231,7 @@ export function checkSources(content) {
 
 /** A new item for a source: a new id, every schema property empty (text '', number 0 (a year: this year), false, []), a unique slug and title. */
 export function newItemOf(schema, list = []) {
-  const id = newId('p', new Set(list.map((it) => it?.id)));
+  const id = newId('itm', new Set(list.map((it) => it?.id)));
   const slugs = new Set(list.map((it) => it?.[schema.slug]));
   let n = list.length + 1;
   while (slugs.has(`new-item-${n}`)) n++;

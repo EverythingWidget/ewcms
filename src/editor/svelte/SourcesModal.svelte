@@ -206,7 +206,7 @@
         Your lists, one file each<InfoHelp label="About source files"
           >Each is <code>content/en/sources/&lt;name&gt;.json</code>:
           <code>{'{ "version": 1, "items": [ … ] }'}</code>, not a bare array. Every item has an
-          <b>id</b> like <code>p-k3x9</code> (<code>p-</code> and 4–12 lowercase letters or digits),
+          <b>id</b> like <code>itm-k3x9</code> (<code>p-</code> and 4–12 lowercase letters or digits),
           given once and never changed; <b>Add</b> makes one. What an item has:
           <code>&lt;name&gt;.schema.json</code> next to it.</InfoHelp
         >

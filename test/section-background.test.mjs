@@ -28,7 +28,7 @@ import {
 const read = (f) => readFileSync(f, 'utf8');
 const F = 'pages/test/index.json';
 const ctx = { media: {}, photos: {}, site: {}, curtains: {} };
-const sec = (background, more = {}) => ({ id: 's-t001', widgets: [], background, ...more });
+const sec = (background, more = {}) => ({ id: 'sec-t001', widgets: [], background, ...more });
 
 test('a section without a background is as before', () => {
   for (const s of [sec(undefined), sec({}), sec({ image: '' }), sec({ fit: 'repeat' })]) {
@@ -37,7 +37,7 @@ test('a section without a background is as before', () => {
     assert.equal(backgroundVars(s), '');
     assert.equal(renderBackground(ctx, s), '');
   }
-  const old = { id: 's-t001', widgets: [] };
+  const old = { id: 'sec-t001', widgets: [] };
   assert.doesNotMatch(sectionClass(old), /sec--bg/);
   assert.doesNotMatch(sectionVars(old), /--bg-/);
   assert.doesNotMatch(renderSections(ctx, {}, F, [old]), /sec__bg/);
@@ -69,7 +69,7 @@ test('published: an image under the widgets, the veil, classes and variables', (
   assert.match(out, /<div class="sec__veil"><\/div><\/div><\/section>$/);
   // the page's first section loads its image first; later ones lazily
   assert.match(out, /fetchpriority="high"/);
-  const later = renderSections(ctx, {}, F, [sec(undefined, { id: 's-t002' }), s]);
+  const later = renderSections(ctx, {}, F, [sec(undefined, { id: 'sec-t002' }), s]);
   assert.match(later, /loading="lazy"/);
   assert.doesNotMatch(later, /fetchpriority/);
   // contain: the same image, the class says how it fits
@@ -137,11 +137,11 @@ test('defaults are left out on save, and reported when stored', () => {
   const data = {
     version: 1,
     kind: 'page',
-    id: 'pg-t001',
+    id: 'pag-t001',
     sections: [
       sec({ image: 'a.jpg', fit: 'cover', shade: 50, place: 'center', tile: 25 }),
-      sec({ image: '' }, { id: 's-t002' }),
-      sec({ image: 'b.jpg', fit: 'repeat', shade: 20, tile: 25 }, { id: 's-t003' }),
+      sec({ image: '' }, { id: 'sec-t002' }),
+      sec({ image: 'b.jpg', fit: 'repeat', shade: 20, tile: 25 }, { id: 'sec-t003' }),
     ],
   };
   const saved = omitDefaults(F, data);
@@ -158,7 +158,7 @@ test('defaults are left out on save, and reported when stored', () => {
 
 test('the Style tab: a new image or fit renders the section, a slider or place does not', () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t001', sections: [sec(undefined)] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t001', sections: [sec(undefined)] } });
   const seen = [];
   store.on((e) => seen.push(!!e.structure));
   const bg = () => store.current[F].sections[0].background;

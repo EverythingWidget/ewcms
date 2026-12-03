@@ -65,7 +65,7 @@ function preview() {
 }
 
 test("the preview's arrows nudge the picked widgets, as the editor's do", () => {
-  Object.assign(ui, { mode: 'edit', pageTab: 'sections', widget: 'w-1', multi: [], link: null });
+  Object.assign(ui, { mode: 'edit', pageTab: 'sections', widget: 'wdg-1', multi: [], link: null });
   const { did, press } = preview();
   const e = press('ArrowRight');
   assert.deepEqual(did.nudge, [[1, 0]]);
@@ -73,7 +73,7 @@ test("the preview's arrows nudge the picked widgets, as the editor's do", () => 
   press('ArrowDown', undefined, { shiftKey: true });
   assert.equal(did.nudge.length, 2);
   // several picked: all of them
-  Object.assign(ui, { widget: null, multi: ['w-1', 'w-2'] });
+  Object.assign(ui, { widget: null, multi: ['wdg-1', 'wdg-2'] });
   press('ArrowLeft');
   assert.deepEqual(did.nudge.at(-1), [-1, 0]);
   // nothing picked: nothing moves
@@ -83,13 +83,13 @@ test("the preview's arrows nudge the picked widgets, as the editor's do", () => 
 });
 
 test('Enter or a letter in the preview edits a picked Text (G14), as in the editor', () => {
-  Object.assign(ui, { mode: 'edit', pageTab: 'sections', widget: 'w-9', multi: [], link: null });
+  Object.assign(ui, { mode: 'edit', pageTab: 'sections', widget: 'wdg-9', multi: [], link: null });
   const { did, press } = preview();
   assert.ok(press('Enter').defaultPrevented);
   press('q');
   assert.deepEqual(did.edit, [
-    ['w-9', ''],
-    ['w-9', 'q'],
+    ['wdg-9', ''],
+    ['wdg-9', 'q'],
   ]);
   // Ctrl+Z: the store's undo, the iframe's own prevented (G14)
   const z = press('z', undefined, { ctrlKey: true });
@@ -98,7 +98,7 @@ test('Enter or a letter in the preview edits a picked Text (G14), as in the edit
 });
 
 test('a text edited in place keeps its arrows (the caret), its Enter and its letters', () => {
-  Object.assign(ui, { mode: 'edit', pageTab: 'sections', widget: 'w-9', multi: [], link: null });
+  Object.assign(ui, { mode: 'edit', pageTab: 'sections', widget: 'wdg-9', multi: [], link: null });
   const { did, press } = preview();
   const text = {
     dataset: { editType: 'multiline' },
@@ -117,5 +117,5 @@ test('a text edited in place keeps its arrows (the caret), its Enter and its let
   // none of them nudges, starts another edit or drops the pick
   assert.deepEqual(did.nudge, []);
   assert.deepEqual(did.edit, []);
-  assert.equal(ui.widget, 'w-9');
+  assert.equal(ui.widget, 'wdg-9');
 });

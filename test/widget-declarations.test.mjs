@@ -53,16 +53,16 @@ test('the places that checked a widget name ask its declaration instead', () => 
 });
 
 test("a page's title: its first widget whose type gives one (a Text's first title line)", () => {
-  const title = (text) => ({ id: 'w-aaaa', type: 'text', body: [{ style: 'title', text }] });
+  const title = (text) => ({ id: 'wdg-aaaa', type: 'text', body: [{ style: 'title', text }] });
   assert.equal(typeof widgetType('text').pageTitle, 'function');
-  const page = (...widgets) => ({ sections: [{ id: 's-aaaa', widgets }] });
+  const page = (...widgets) => ({ sections: [{ id: 'sec-aaaa', widgets }] });
   assert.equal(pageTitle(page(title([{ t: 'About' }]))), 'About');
   assert.equal(
-    pageTitle(page({ id: 'w-bbbb', type: 'hero', title: 'X' }, title([{ t: 'Second' }]))),
+    pageTitle(page({ id: 'wdg-bbbb', type: 'hero', title: 'X' }, title([{ t: 'Second' }]))),
     'Second',
   );
   // a Text without a title line: the next one's
-  const plain = { id: 'w-cccc', type: 'text', body: [{ style: 'paragraph', text: [{ t: 'p' }] }] };
+  const plain = { id: 'wdg-cccc', type: 'text', body: [{ style: 'paragraph', text: [{ t: 'p' }] }] };
   assert.equal(pageTitle(page(plain, title([{ t: 'Next' }]))), 'Next');
   assert.equal(pageTitle(page(plain)), undefined);
 });
@@ -74,8 +74,8 @@ test("the Hero's photos: stored defaults and the phone check, declared on the se
   const data = (ps) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-aaaa',
-    sections: [{ id: 's-aaaa', widgets: [{ id: 'w-aaaa', type: 'hero', title: 'x', photos: ps }] }],
+    id: 'pag-aaaa',
+    sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'hero', title: 'x', photos: ps }] }],
   });
   const F = 'pages/index.json';
   assert.deepEqual(storedDefaults(F, data([{ src: 'a.jpg', layer: 'back' }])), [

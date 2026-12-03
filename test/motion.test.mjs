@@ -23,9 +23,9 @@ const animations = content.animations.animations;
 const pageWith = (motion) => ({
   version: 1,
   kind: 'page',
-  id: 'pg-t011',
+  id: 'pag-t011',
 
-  sections: [{ id: 's-aaaa', widgets: [{ id: 'w-aaaa', type: 'text', text: 'x', motion }] }],
+  sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'text', text: 'x', motion }] }],
 });
 const problems = (motion) =>
   motionProblems({ animations: content.animations, pages: { t: pageWith(motion) } });
@@ -154,12 +154,12 @@ test('widget elements: shape, attributes; defaults and comments are refused', as
   const page = {
     version: 1,
     kind: 'page',
-    id: 'pg-aaaa',
+    id: 'pag-aaaa',
 
-    sections: [{ id: 's-aaaa', enabled: true, height: 'auto', widgets: [] }],
+    sections: [{ id: 'sec-aaaa', enabled: true, height: 'auto', widgets: [] }],
   };
   assert.equal(storedDefaults(F, page).length, 2);
-  assert.deepEqual(omitDefaults(F, page).sections[0], { id: 's-aaaa', widgets: [] });
+  assert.deepEqual(omitDefaults(F, page).sections[0], { id: 'sec-aaaa', widgets: [] });
   assert.deepEqual(checkContent(F, { ...omitDefaults(F, page), _comment: 'x' }), [
     '"_comment": no comments in content (the README documents the shape)',
   ]);

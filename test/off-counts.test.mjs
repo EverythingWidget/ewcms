@@ -28,21 +28,21 @@ test("pageTitle: an off widget, or one in an off section, doesn't name the page"
   const page = (...sections) => ({ sections });
   assert.equal(
     pageTitle(
-      page({ id: 's-aaaa', widgets: [title('w-aaaa', 'Hidden', off), title('w-bbbb', 'Shown')] }),
+      page({ id: 'sec-aaaa', widgets: [title('wdg-aaaa', 'Hidden', off), title('wdg-bbbb', 'Shown')] }),
     ),
     'Shown',
   );
   assert.equal(
     pageTitle(
       page(
-        { id: 's-aaaa', enabled: false, widgets: [title('w-aaaa', 'Hidden')] },
-        { id: 's-bbbb', widgets: [title('w-bbbb', 'Shown')] },
+        { id: 'sec-aaaa', enabled: false, widgets: [title('wdg-aaaa', 'Hidden')] },
+        { id: 'sec-bbbb', widgets: [title('wdg-bbbb', 'Shown')] },
       ),
     ),
     'Shown',
   );
   assert.equal(
-    pageTitle(page({ id: 's-aaaa', widgets: [title('w-aaaa', 'Hidden', off)] })),
+    pageTitle(page({ id: 'sec-aaaa', widgets: [title('wdg-aaaa', 'Hidden', off)] })),
     undefined,
   );
 });
@@ -53,8 +53,8 @@ test('the built route: <title> and the curtain skip an off Text', () => {
     'pages/about/index.json': {
       sections: [
         {
-          id: 's-aaaa',
-          widgets: [title('w-aaaa', 'Draft name', off), title('w-bbbb', 'About us')],
+          id: 'sec-aaaa',
+          widgets: [title('wdg-aaaa', 'Draft name', off), title('wdg-bbbb', 'About us')],
         },
       ],
     },
@@ -75,8 +75,8 @@ const site = (mutate) => {
     'sources/people.json': {
       version: 1,
       items: [
-        { id: 'p-noor', slug: 'noor', name: 'Noor' },
-        { id: 'p-daan', slug: 'daan', name: 'Daan' },
+        { id: 'itm-noor', slug: 'noor', name: 'Noor' },
+        { id: 'itm-daan', slug: 'daan', name: 'Daan' },
       ],
     },
   });

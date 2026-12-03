@@ -33,7 +33,7 @@ const watch = (store, read) => watchWith(store, read, flush);
 const FILE = 'en/pages/index.json';
 const BASE = '/sections/0/widgets/0';
 const page = () => ({
-  sections: [{ id: 's-1', widgets: [{ id: 'w-1', type: 'list', config: { columns: '3' } }] }],
+  sections: [{ id: 'sec-1', widgets: [{ id: 'wdg-1', type: 'list', config: { columns: '3' } }] }],
 });
 const storeWith = () => {
   const store = createStore();

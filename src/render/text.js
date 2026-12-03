@@ -7,7 +7,7 @@
  *     { "style": "title", "text": [{ "t": "People " }, { "property": "people" }] },
  *     { "style": "paragraph", "text": [
  *       { "t": "Portraits, " }, { "t": "mostly", "marks": ["i"] },
- *       { "t": " natural light. " }, { "t": "Contact", "link": { "page": "pg-k2x9" } },
+ *       { "t": " natural light. " }, { "t": "Contact", "link": { "page": "pag-k2x9" } },
  *       { "property": "name", "format": "by {value}" } ] }
  *   ]
  *

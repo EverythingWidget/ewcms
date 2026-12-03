@@ -7,7 +7,7 @@ import { createStore } from '../src/editor/store.js';
 import { moveWidgets, removeWidgets } from '../src/editor/layout-ops.js';
 import { placeOf, baseOf } from '../src/render/layout/index.js';
 
-const secOf = (id) => (id.startsWith('a') ? 's-a' : 's-b');
+const secOf = (id) => (id.startsWith('a') ? 'sec-a' : 'sec-b');
 
 test('Ctrl/Cmd+click toggles a widget in and out; no primary', () => {
   let ids = toggle([], 'a1', secOf);
@@ -56,7 +56,7 @@ test('group move: clamped by the group bounding box, inside the grid', () => {
 const page = () => ({
   sections: [
     {
-      id: 's-a',
+      id: 'sec-a',
       widgets: [
         { id: 'a1', type: 'text', layout: { base: { col: 1, span: 10, row: 1, rows: 2 } } },
         { id: 'a2', type: 'text', layout: { base: { col: 20, span: 10, row: 4, rows: 2 } } },

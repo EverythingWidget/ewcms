@@ -133,7 +133,7 @@ export function templatesOp(
   const have = new Set(templateFiles(root));
   let id;
   for (let i = 0; i < 50 && (!id || have.has(templateFile(id))); i++)
-    id = `t-${Array.from({ length: 4 }, () => '0123456789abcdefghjkmnpqrstvwxyz'[Math.floor(random() * 32)]).join('')}`;
+    id = `tpl-${Array.from({ length: 4 }, () => '0123456789abcdefghjkmnpqrstvwxyz'[Math.floor(random() * 32)]).join('')}`;
   if (have.has(templateFile(id))) return { status: 500, body: { error: 'No free template id' } };
   const file = templateFile(id);
   const clean = { version: VERSION, ...(data && typeof data === 'object' ? data : {}) };
@@ -323,7 +323,7 @@ export function pagesOp(
   /** A page id no page has (the content on disk): links point at pages by it. */
   const newPageId = () =>
     newId(
-      'pg',
+      'pag',
       new Set(
         Object.values(readContentDir(root))
           .map((d) => d?.id)

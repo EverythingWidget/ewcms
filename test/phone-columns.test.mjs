@@ -20,7 +20,7 @@ function list(config) {
   const page = routes.find((r) => r.path === '/about/');
   const ids = new Set();
   const w = newWidget('list', ids);
-  const widget = { ...w, id: 'w-phc1', source: { mode: 'all', from: 'people' } };
+  const widget = { ...w, id: 'wdg-phc1', source: { mode: 'all', from: 'people' } };
   widget.config = { ...w.config, columns: '3', ...config };
   const ctx = { ...base, route: page, routes, curtains: {} };
   const [html] = warnings(() =>
@@ -31,8 +31,8 @@ function list(config) {
 const page = (widget) => ({
   version: 1,
   kind: 'page',
-  id: 'pg-phcl',
-  sections: [{ id: 's-phcl', widgets: [widget] }],
+  id: 'pag-phcl',
+  sections: [{ id: 'sec-phcl', widgets: [widget] }],
 });
 
 test('rendered: --list-mcols only when set; left out, a phone shows one column as before', () => {

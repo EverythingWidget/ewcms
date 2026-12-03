@@ -19,7 +19,7 @@ const ctxWith = (more) => {
   const content = { ...base, ...more };
   return { ...content, routes: buildRoutes(content).routes, curtains: {} };
 };
-const page = (section) => ({ version: 1, kind: 'page', id: 'pg-ctpk', sections: [{ id: 's-ctpk', widgets: [], ...section }] });
+const page = (section) => ({ version: 1, kind: 'page', id: 'pag-ctpk', sections: [{ id: 'sec-ctpk', widgets: [], ...section }] });
 
 test('a section\'s roleColorsName is its class rc-<name>; none or an unknown one: no class', () => {
   for (const name of ROLE_COLORS_NAMES) assert.equal(sectionClass({ roleColorsName: name }), `sec rc-${name}`);
@@ -29,7 +29,7 @@ test('a section\'s roleColorsName is its class rc-<name>; none or an unknown one
   const ctx = ctxWith({});
   const route = ctx.routes[0];
   const [html] = warnings(() =>
-    renderSections(ctx, route, 'pages/x/index.json', [{ id: 's-ctp1', roleColorsName: 'light', widgets: [] }]),
+    renderSections(ctx, route, 'pages/x/index.json', [{ id: 'sec-ctp1', roleColorsName: 'light', widgets: [] }]),
   );
   assert.match(html, /<section class="sec rc-light"/);
 });
@@ -40,7 +40,7 @@ test('validated: a section (page or footer) and header.json name a known role co
     'section 1: "roleColorsName" must be one of the role colors: "lightest", "light", "accent", "dark", "darkest", not "blue"',
   ]);
   assert.match(
-    checkContent('footer.json', { version: 1, kind: 'footer', sections: [{ id: 's-ctf1', roleColorsName: 'x', widgets: [] }] }).join('\n'),
+    checkContent('footer.json', { version: 1, kind: 'footer', sections: [{ id: 'sec-ctf1', roleColorsName: 'x', widgets: [] }] }).join('\n'),
     /"roleColorsName" must be one of the role colors/,
   );
   assert.deepEqual(checkContent('header.json', { ...base.header, roleColorsName: 'darkest' }), []);
@@ -59,7 +59,7 @@ test('the header and the phone menu carry header.json\'s role colors; left out, 
 });
 
 test('footer sections pick one like page sections', () => {
-  const ctx = ctxWith({ footer: { version: 1, kind: 'footer', sections: [{ id: 's-ctf2', roleColorsName: 'lightest', widgets: [] }] } });
+  const ctx = ctxWith({ footer: { version: 1, kind: 'footer', sections: [{ id: 'sec-ctf2', roleColorsName: 'lightest', widgets: [] }] } });
   const [html] = warnings(() => footer(ctx, ctx.routes[0]));
   assert.match(html, /<section class="sec rc-lightest"/);
 });

@@ -325,7 +325,7 @@ function checkDoc(file, d) {
   // its own palette (the page's Style tab: colors.js pagePaletteOf); left out, the site's
   out.push(...checkPagePalette(d.palette));
   // its stable id: what links point at (its folder, the URL, can change)
-  if (!isId(d.id, 'pg')) out.push('"id" must be a page id like "pg-k3x9"');
+  if (!isId(d.id, 'pag')) out.push('"id" must be a page id like "pag-k3x9"');
   // the grid is always COLS (120) columns: not stored
   if (d.grid !== undefined) out.push(`"grid" must be left out: the page grid is always ${COLS}`);
   // its page transition: none (the site's curtain) or { curtain: "off" } (no curtain)
@@ -337,8 +337,8 @@ function checkDoc(file, d) {
   if (d.template !== undefined)
     gone('"template" is gone: a [param] page\'s main widget decides its pages ("main")');
   if (d.main !== undefined && !template) out.push('"main" is only for [param] pages');
-  else if (d.main !== undefined && !isId(d.main, 'w'))
-    out.push('"main" must be the id of one of its widgets ("w-7qpa")');
+  else if (d.main !== undefined && !isId(d.main, 'wdg'))
+    out.push('"main" must be the id of one of its widgets ("wdg-7qpa")');
   // its folder's URL opens its first sub page instead (routes.js)
   if (d.ownPage !== undefined && d.ownPage !== false)
     out.push('"ownPage" must be false (the folder opens its first sub page) or left out');
@@ -435,7 +435,7 @@ function checkSection(s, at) {
   if (!isObject(s)) return [`${where} must be an object`];
   const out = [];
   const bad = (key, want) => out.push(`${where}: "${key}" must be ${want}`);
-  if (!isId(s.id, 's')) bad('id', 'a section id like "s-k3x9"');
+  if (!isId(s.id, 'sec')) bad('id', 'a section id like "sec-k3x9"');
   if (s.height !== undefined && !HEIGHTS.includes(s.height))
     bad('height', `one of ${HEIGHTS.join(', ')}`);
   // custom: its minimum rows (only there)
@@ -498,8 +498,8 @@ function sourceProblems(src, t) {
   if (src.mode === 'all' && !t.list)
     return ['"source": "all" is for list widgets (Item: one item)'];
   if (src.mode === 'item' && t.list) return ['"source": "item" is for one item (a list: "all")'];
-  if (src.mode === 'item' && !isId(src.id, 'p'))
-    return ['"source.id" must be an item id ("p-k3x9")'];
+  if (src.mode === 'item' && !isId(src.id, 'itm'))
+    return ['"source.id" must be an item id ("itm-k3x9")'];
   if (src.mode !== 'url') return [];
   const w = src.where;
   const oldRule = Array.isArray(w?.rules) && w.rules.find((r) => isObject(r) && 'field' in r);
@@ -564,7 +564,7 @@ function checkWidget(widget, where) {
   const name = t ? `${where} (${t.label})` : where;
   const out = [];
   const bad = (key, want) => out.push(`${name}: "${key}" must be ${want}`);
-  if (!isId(widget.id, 'w')) bad('id', 'a widget id like "w-7qpa"');
+  if (!isId(widget.id, 'wdg')) bad('id', 'a widget id like "wdg-7qpa"');
   out.push(...gridProblems(widget).map((p) => `${name}: ${p}`));
   // a setting's own check of its value (its declaration's check(value); the Hero's photos)
   for (const f of t?.settings || [])
@@ -688,7 +688,7 @@ function checkWidget(widget, where) {
     }
     if (typeof v !== (CONFIG_TYPES[c.type] || 'string'))
       bad(`config.${c.key}`, `a ${CONFIG_TYPES[c.type] || 'string'}`);
-    // `also`: values a setting takes besides its options (a List's site templates, "t-…")
+    // `also`: values a setting takes besides its options (a List's site templates, "tpl-…")
     else if (c.options && !c.options.some(([o]) => o === v) && !c.also?.(v))
       bad(`config.${c.key}`, `one of ${c.options.map(([o]) => o).join(', ')}`);
   }
@@ -770,7 +770,7 @@ export function checkContent(file, data) {
 const ROLE = /^[a-z][a-z0-9-]*$/;
 
 /**
- * An item template (content/templates/t-….json):
+ * An item template (content/templates/tpl-….json):
  *   { kind: "template", name, basedOn?, clickable?, preview?: { from?, columns? }, style?,
  *     sections: [ { id, height?, rows?, widgets: [...] } ] }
  * name: its name in a List's Template picker; clickable: false, the item is no link to its
@@ -787,7 +787,7 @@ export function checkItemTemplate(d, id = '<template id>') {
   if (typeof d.name !== 'string' || !d.name.trim())
     out.push('"name" must be a text (its name in the List\'s Template picker)');
   if (d.basedOn !== undefined && !isTemplateRef(d.basedOn))
-    out.push(`"basedOn" must be a preset (${PRESET_FROM.join(', ')}) or a template id ("t-…")`);
+    out.push(`"basedOn" must be a preset (${PRESET_FROM.join(', ')}) or a template id ("tpl-…")`);
   if (d.clickable !== undefined && typeof d.clickable !== 'boolean')
     out.push('"clickable" must be true or false');
   out.push(...previewProblems(d.preview));
@@ -881,7 +881,7 @@ function previewProblems(p) {
 function itemSectionProblems(s) {
   const out = [];
   const at = 'sections.0';
-  if (!isId(s.id, 's')) out.push(`${at}.id must be a section id like "s-k3x9"`);
+  if (!isId(s.id, 'sec')) out.push(`${at}.id must be a section id like "sec-k3x9"`);
   for (const k of Object.keys(s))
     if (!['id', 'height', 'rows', 'widgets'].includes(k))
       out.push(
@@ -996,7 +996,7 @@ function checkTemplateWidget(w, at) {
   const def = widgetType(w.type);
   if (def?.templateOnly) {
     out.push(...(def.check?.(w, at) || []));
-    if (!isId(w.id, 'w')) out.push(`${at}: "id" must be a widget id like "w-7qpa"`);
+    if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be a widget id like "wdg-7qpa"`);
     // its place has a height as any widget's (Rows: an item at least that tall): the one check
     out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
     const keys = def.inTemplate?.keys || [];
@@ -1017,7 +1017,7 @@ function checkTemplateWidget(w, at) {
   out.push(...(def.inTemplate?.check?.(w, at, { gone }) || []));
   // on the grid, as a page's widget: the one grid check (layout, size, aspect, layer, box,
   // place, scale, config.enabled)
-  if (!isId(w.id, 'w')) out.push(`${at}: "id" must be a widget id like "w-7qpa"`);
+  if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be a widget id like "wdg-7qpa"`);
   out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
   if (w.role !== undefined && (typeof w.role !== 'string' || !ROLE.test(w.role)))
     out.push(`${at}.role must be a name in lowercase letters, digits and "-"`);

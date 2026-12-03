@@ -12,7 +12,7 @@ test('a page customCode key is a check error', () => {
   const hits = checkContent('pages/about/index.json', {
     version: 1,
     kind: 'page',
-    id: 'pg-ccgn',
+    id: 'pag-ccgn',
     customCode: { headEnd: { html: '<x></x>', needsConsent: false } },
   });
   assert.ok(

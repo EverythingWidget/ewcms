@@ -10,7 +10,7 @@ import { WIDGET_TYPES } from '../src/widgets/index.js';
 
 const F = 'pages/index.json';
 const list = (extra) => ({
-  id: 'w-l001',
+  id: 'wdg-l001',
   type: 'list',
   source: { mode: 'all', from: 'people' },
   ...extra,
@@ -18,8 +18,8 @@ const list = (extra) => ({
 const page = (widget) => ({
   version: 1,
   kind: 'page',
-  id: 'pg-t079',
-  sections: [{ id: 's-t079', widgets: [widget] }],
+  id: 'pag-t079',
+  sections: [{ id: 'sec-t079', widgets: [widget] }],
 });
 const errors = (content) =>
   bindingProblems(content, { types: WIDGET_TYPES }).filter((p) => p.level === 'error');
@@ -35,9 +35,9 @@ test('F79: switching a List to Custom clears its source, one undo step', () => {
   assert.deepEqual(store.get(F, `${base}/source`), { mode: 'all', from: 'people' });
   assert.equal(store.get(F, `${base}/config/custom`), undefined);
   // no source to clear: just Custom
-  store.load({ [F]: page({ id: 'w-l002', type: 'list' }) });
+  store.load({ [F]: page({ id: 'wdg-l002', type: 'list' }) });
   setListCustom(store, F, base);
-  assert.deepEqual(store.get(F, base), { id: 'w-l002', type: 'list', config: { custom: true } });
+  assert.deepEqual(store.get(F, base), { id: 'wdg-l002', type: 'list', config: { custom: true } });
 });
 
 test('F79: a stale source on a Custom List never fails the save; on a source List it still does', () => {

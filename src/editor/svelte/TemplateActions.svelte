@@ -5,7 +5,7 @@
   ui.originStack). Duplicate copies the one picked into a new template file
   (POST /__editor/templates, kept in the store at once) and points the List at it. That
   switch is saved at once when the file had no other unsaved edits; otherwise it stays an
-  unsaved edit and the note under the row says "Saved as template t-…". The note line is
+  unsaved edit and the note under the row says "Saved as template tpl-…". The note line is
   always laid out: no shift.
 -->
 <script>
@@ -31,7 +31,7 @@
     note = $bindable(''),
   } = $props();
 
-  const isOwnTemplate = $derived(typeof templateId === 'string' && templateId.startsWith('t-'));
+  const isOwnTemplate = $derived(typeof templateId === 'string' && templateId.startsWith('tpl-'));
   const canDuplicate = $derived(!!templateId);
   let duplicating = $state(false);
 

@@ -34,8 +34,8 @@ import {
 
 const F = 'pages/test/index.json';
 const pos = { col: 3, span: 10, row: 5, rows: 20 };
-const wgt = (more = {}) => lay({ id: 'w-aaaa', type: 'text', pos, ...more });
-const sec = (widgets, more = {}) => ({ id: 's-aaaa', widgets, ...more });
+const wgt = (more = {}) => lay({ id: 'wdg-aaaa', type: 'text', pos, ...more });
+const sec = (widgets, more = {}) => ({ id: 'sec-aaaa', widgets, ...more });
 
 test('ratios: "w:h" with positive numbers', () => {
   assert.deepEqual(ratioOf('16:9'), [16, 9]);
@@ -63,8 +63,8 @@ test('sizes: auto by default; every widget spans its stored rows (rows.js works 
 test('phone grid: 60 columns; a widget without a phone area stacks full width', () => {
   const placed = wgt({ size: 'rows', phone: { col: 55, span: 9, row: 3, rows: 4 } }); // span cut at column 60
   assert.equal(widgetVars(placed), '--c:3;--s:10;--r:5;--rs:20;--mc:55;--ms:6;--mr:3;--mrs:4');
-  const s = sec([placed, { ...wgt({ size: 'rows' }), id: 'w-bbbb' }]);
-  // w-bbbb stacked: full width, its desktop shape kept (20 rows over 10 columns: 120 over 60),
+  const s = sec([placed, { ...wgt({ size: 'rows' }), id: 'wdg-bbbb' }]);
+  // wdg-bbbb stacked: full width, its desktop shape kept (20 rows over 10 columns: 120 over 60),
   // from its desktop top halved (row 3): rows 3-122
   assert.equal(phoneRowsOf(s), 122);
   assert.match(sectionVars(s), /;--mrows:122$/);
@@ -116,7 +116,7 @@ test('sections: a minimum height (fit, 1/3, 1/2, full screen), content always ce
   assert.equal(cls({ height: 'custom' }), 'sec'); // no rows: as fit
   assert.equal(sectionVars(sec([], { height: 'auto', rows: { min: 9 } })), '--rows:1;--mrows:1');
   const of = (more) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t018', sections: [sec([], more)] });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t018', sections: [sec([], more)] });
   assert.deepEqual(of({ height: 'custom', rows: { min: 30 } }), []);
   assert.deepEqual(of({ height: 'custom' }), [
     'section 1: "rows.min" must be a whole number of rows from 1 (a custom height)',
@@ -143,10 +143,10 @@ test('section names: an anchor (id) from the name, unique on the page, a letter 
   assert.equal(sectionAnchor(sec([], {})), '');
   assert.equal(sectionAnchor(sec([], { name: '2026' })), ''); // a number: an album photo's hash
   assert.equal(sectionAnchor(sec([], { name: 'Main' })), ''); // the page's own id
-  const named = (...names) => names.map((name, i) => sec([], { id: `s-n${i}00`, name }));
+  const named = (...names) => names.map((name, i) => sec([], { id: `sec-n${i}00`, name }));
   assert.deepEqual(nameProblems(named('Our people', '', undefined, 'Work')), ['', '', '', '']);
   const of = (...names) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t019', sections: named(...names) });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t019', sections: named(...names) });
   assert.deepEqual(of('Our people', 'Work'), []);
   assert.deepEqual(of('Our People', 'our  people!'), [
     'section 2: "name" #our-people is already section 1\'s anchor',
@@ -159,16 +159,16 @@ test('section names: an anchor (id) from the name, unique on the page, a letter 
   ]);
   assert.deepEqual(of('portal'), ['section 1: "name" #portal is taken by the page itself']);
   assert.deepEqual(
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t020', sections: [sec([], { name: 4 })] }),
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t020', sections: [sec([], { name: 4 })] }),
     ['section 1: "name" must be text'],
   );
 });
 
 test('validation: size, aspect, phone', () => {
   const one = (widget) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t021', sections: [sec([wgt(widget)])] });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t021', sections: [sec([wgt(widget)])] });
   const of = (s) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t022', sections: [sec([], s)] });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t022', sections: [sec([], s)] });
   assert.deepEqual(
     one({
       size: 'aspect',
@@ -197,9 +197,9 @@ test('validation: size, aspect, phone', () => {
 
 test('ops: widget settings, a phone area of its own, reset; one undo each', () => {
   const store = createStore();
-  const a = { id: 'w-aaaa', type: 'text', layout: { base: { col: 1, span: 24, row: 1 } } };
-  const widget = { id: 'w-bbbb', type: 'text', layout: { base: { col: 1, span: 24, row: 11 } } };
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t023', sections: [sec([a, widget])] } });
+  const a = { id: 'wdg-aaaa', type: 'text', layout: { base: { col: 1, span: 24, row: 1 } } };
+  const widget = { id: 'wdg-bbbb', type: 'text', layout: { base: { col: 1, span: 24, row: 11 } } };
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t023', sections: [sec([a, widget])] } });
   const widgets = () => store.current[F].sections[0].widgets;
 
   setWidget(store, F, 0, 0, { size: 'aspect', aspect: '3:2' });
@@ -214,7 +214,7 @@ test('ops: widget settings, a phone area of its own, reset; one undo each', () =
     col: 49,
     span: 12,
     row: 1,
-    link: { to: 'w-aaaa', gap: -1 },
+    link: { to: 'wdg-aaaa', gap: -1 },
   });
   assert.deepEqual(widgets()[0].layout.phone, { col: 1, span: 60, row: 1 });
   placePhone(store, F, 0, 0, { col: 1, span: 30, row: 2, rows: 5 });
@@ -241,7 +241,7 @@ test('ops: widget settings, a phone area of its own, reset; one undo each', () =
 test('custom rows: widget moves only grow them; the bottom edge sets them; phone rows own', () => {
   const store = createStore();
   const a = {
-    id: 'w-aaaa',
+    id: 'wdg-aaaa',
     type: 'text',
     size: 'rows',
     layout: { base: { col: 1, span: 24, row: 1, rows: 10 } },
@@ -250,7 +250,7 @@ test('custom rows: widget moves only grow them; the bottom edge sets them; phone
     [F]: {
       version: 1,
       kind: 'page',
-      id: 'pg-t024',
+      id: 'pag-t024',
 
       sections: [sec([a], { height: 'custom', rows: { min: 50 } })],
     },
@@ -259,7 +259,7 @@ test('custom rows: widget moves only grow them; the bottom edge sets them; phone
   const vars = /^--rows:50;--mrows:\d+;--minrows:50;--mminrows:25$/;
   // moved inside its rows (desktop, phone): still 50 rows, not its content's
   placeWidget(store, F, 0, 0, { col: 5, span: 24, row: 3, rows: 10 }, undefined, {
-    flow: { 'w-aaaa': a.layout.base },
+    flow: { 'wdg-aaaa': a.layout.base },
     rows: 12,
   });
   assert.match(sectionVars(s()), vars);
@@ -314,7 +314,7 @@ test('custom rows: widget moves only grow them; the bottom edge sets them; phone
 
 test('phone height: validation', () => {
   const of = (more) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t025', sections: [sec([], more)] });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t025', sections: [sec([], more)] });
   assert.deepEqual(of({ height: 'custom', rows: { min: 30 }, phone: { rows: { min: 12 } } }), []);
   assert.deepEqual(of({ phone: { height: 'half' } }), []);
   assert.deepEqual(of({ phone: { height: 'custom', rows: { min: 9 } } }), []);
@@ -341,7 +341,7 @@ test('phone height: validation', () => {
 test('phone height: its own, the desktop untouched; reset; rows, line and growth follow it', () => {
   const store = createStore();
   const a = {
-    id: 'w-aaaa',
+    id: 'wdg-aaaa',
     type: 'text',
     size: 'rows',
     layout: { base: { col: 1, span: 24, row: 1, rows: 10 } },
@@ -350,7 +350,7 @@ test('phone height: its own, the desktop untouched; reset; rows, line and growth
     [F]: {
       version: 1,
       kind: 'page',
-      id: 'pg-t026',
+      id: 'pag-t026',
 
       sections: [sec([a], { height: 'custom', rows: { min: 40 } })],
     },
@@ -407,11 +407,11 @@ test('layout: phone null hides a widget on phones; no stored grid; auto widgets 
   const hidden = wgt({ phone: null });
   assert.match(widgetClass(hidden), / wgt--m-hidden$/);
   const page = (more, widgets = [wgt()]) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t030', sections: [sec(widgets)], ...more });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t030', sections: [sec(widgets)], ...more });
   assert.deepEqual(page({}, [hidden]), []);
   assert.deepEqual(page({ grid: 120 }), ['"grid" must be left out: the page grid is always 120']);
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t031', sections: [sec([wgt()])] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t031', sections: [sec([wgt()])] } });
   setWidget(store, F, 0, 0, { size: 'rows', rows: 7 });
   assert.equal(store.current[F].sections[0].widgets[0].layout.base.rows, 7);
   setWidget(store, F, 0, 0, { size: undefined });
@@ -424,13 +424,13 @@ test('layout: phone null hides a widget on phones; no stored grid; auto widgets 
 // a Text pick (Wrap) never showed
 test('auto to Rows: a phone area of its own gets its rows; the page passes its check', () => {
   const button = (more = {}) => ({
-    id: 'w-ab4e',
+    id: 'wdg-ab4e',
     type: 'button',
     label: 'Email me',
     layout: { base: { col: 60, span: 12, row: 1 }, phone: { col: 1, span: 20, row: 1 } },
     ...more,
   });
-  const page = (widget) => ({ version: 1, kind: 'page', id: 'pg-t090', sections: [sec([widget])] });
+  const page = (widget) => ({ version: 1, kind: 'page', id: 'pag-t090', sections: [sec([widget])] });
   const load = (widget) => {
     const store = createStore();
     store.load({ [F]: page(widget) });
@@ -457,14 +457,14 @@ test('auto to Rows: a phone area of its own gets its rows; the page passes its c
   assert.deepEqual(checkContent(F, s.store.current[F]), []);
   // a link-only phone layout stays link-only (no area: it has nothing to size)
   const store = createStore();
-  const lead = { id: 'w-lead', type: 'text', layout: { base: { col: 1, span: 12, row: 1 } } };
+  const lead = { id: 'wdg-lead', type: 'text', layout: { base: { col: 1, span: 12, row: 1 } } };
   const linked = button({
-    layout: { base: { col: 1, span: 12, row: 9 }, phone: { link: { to: 'w-lead', gap: 2 } } },
+    layout: { base: { col: 1, span: 12, row: 9 }, phone: { link: { to: 'wdg-lead', gap: 2 } } },
   });
   store.load({ [F]: { ...page(lead), sections: [sec([lead, linked])] } });
   setWidget(store, F, 0, 1, { size: 'rows', rows: 3 });
   assert.deepEqual(store.current[F].sections[0].widgets[1].layout.phone, {
-    link: { to: 'w-lead', gap: 2 },
+    link: { to: 'wdg-lead', gap: 2 },
   });
   assert.deepEqual(checkContent(F, store.current[F]), []);
   // back to Auto: no rows anywhere
@@ -482,7 +482,7 @@ test('auto to Rows: a phone area of its own gets its rows; the page passes its c
 });
 
 test('fitRows: rows that are not whole numbers from 1 are made whole; Auto keeps none', () => {
-  const w = (size, base, phone) => ({ id: 'w-aaaa', type: 'text', size, layout: { base, phone } });
+  const w = (size, base, phone) => ({ id: 'wdg-aaaa', type: 'text', size, layout: { base, phone } });
   const at = { col: 1, span: 30, row: 1 };
   const m = { col: 1, span: 60, row: 1 };
   for (const bad of [0, -2, 2.5, NaN, null, undefined, '3']) {
@@ -498,13 +498,13 @@ test('fitRows: rows that are not whole numbers from 1 are made whole; Auto keeps
 
 test('a phone area that leaves its rows out: derived (renders), still checked when given', () => {
   const widget = (phone) => ({
-    id: 'w-aaaa',
+    id: 'wdg-aaaa',
     type: 'text',
     size: 'rows',
     layout: { base: { col: 1, span: 30, row: 1, rows: 6 }, phone },
   });
   const one = (phone) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t091', sections: [sec([widget(phone)])] });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t091', sections: [sec([widget(phone)])] });
   // saved before the fix: left out is fine, its rows are its desktop box at its phone width
   assert.deepEqual(one({ col: 1, span: 30, row: 1 }), []);
   assert.deepEqual(phoneAreaOf(widget({ col: 1, span: 30, row: 2 })), {
@@ -523,7 +523,7 @@ test('a phone area that leaves its rows out: derived (renders), still checked wh
     checkContent(F, {
       version: 1,
       kind: 'page',
-      id: 'pg-t092',
+      id: 'pag-t092',
       sections: [sec([{ ...widget(), layout: { base: { col: 1, span: 30, row: 1 } } }])],
     }),
     ['section 1, widget 1 (Text): "layout.base.rows" must be a whole number from 1'],

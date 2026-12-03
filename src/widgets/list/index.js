@@ -14,7 +14,7 @@
  *       ] } }
  *
  * template     a preset (./presets.js): preset:card | preset:plain | preset:panel | preset:row | preset:photo,
- *              or a site template "t-…" (content/templates/t-….json: Duplicate preset makes one)
+ *              or a site template "tpl-…" (content/templates/tpl-….json: Duplicate preset makes one)
  * custom       true: items come from config.items (Custom); omit/false: from the source
  * items        custom entries [{ title, photo?, link?, source?, unit? }]; kept when switching
  *              back to From a source (and source is kept when switching to Custom)
@@ -317,7 +317,7 @@ export const list = {
       type: 'select',
       // the Content tab's template picker (ListLead.svelte): presets, then the site's templates
       lead: true,
-      // besides the presets: a site template (content/templates/t-….json)
+      // besides the presets: a site template (content/templates/tpl-….json)
       also: isTemplateId,
       options: PRESETS.map((p) => [p.id, p.label]),
       // an inner List's Template in an item template: the templates it may hold, with
@@ -420,7 +420,7 @@ export const list = {
     const tpl = widget.config?.template;
     if (tpl !== undefined && !PRESET_IDS.includes(tpl) && !isTemplateId(tpl))
       out.push(
-        `config.template must be a preset (${PRESET_IDS.join(', ')}) or a site template ("t-" and 4–12 letters or digits, content/templates)`,
+        `config.template must be a preset (${PRESET_IDS.join(', ')}) or a site template ("tpl-" and 4–12 letters or digits, content/templates)`,
       );
     const items = widget.config?.items;
     if (items !== undefined) {
@@ -438,7 +438,7 @@ export const list = {
     const c = s.config || {};
     const custom = isCustom(s);
     const source = custom ? '' : widget.source || ''; // None / custom: no source list
-    // config.template: a preset ("preset:card"), or a site template ("t-…", content/templates)
+    // config.template: a preset ("preset:card"), or a site template ("tpl-…", content/templates)
     const own = templateOf(ctx, c.template);
     if (isTemplateId(c.template) && !own)
       warnOnce(

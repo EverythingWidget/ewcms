@@ -13,7 +13,7 @@ export const GROUP_LABELS = {
   other: 'Other files',
 };
 
-/** A content file name's group: "templates/t-x.json" templates, "sources/…" sources, else content. */
+/** A content file name's group: "templates/tpl-x.json" templates, "sources/…" sources, else content. */
 export const groupOfName = (name) =>
   name.startsWith('templates/') ? 'templates' : name.startsWith('sources/') ? 'sources' : 'content';
 

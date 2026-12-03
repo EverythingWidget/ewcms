@@ -10,11 +10,11 @@ const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 
 
 test('pop-up: a single click only selects; one selected swaps it, none or several close it', async () => {
   const { ui, selectWidgets } = await loadUi();
-  selectWidgets(['w-1']);
+  selectWidgets(['wdg-1']);
   ui.popup = true;
-  selectWidgets(['w-2']);
+  selectWidgets(['wdg-2']);
   assert.equal(ui.popup, true, 'one selected: the pop-up swaps to it');
-  selectWidgets(['w-1', 'w-2']);
+  selectWidgets(['wdg-1', 'wdg-2']);
   assert.equal(ui.popup, false, 'several: it closes');
   ui.popup = true;
   selectWidgets([]);
@@ -47,19 +47,19 @@ test('list click selects in the preview, scrolled to only when out of view', () 
 
 test('selecting a section clears any widget selection and closes the pop-up; and back', async () => {
   const { ui, selectWidgets, selectSection } = await loadUi();
-  selectWidgets(['w-1']);
+  selectWidgets(['wdg-1']);
   ui.popup = true;
-  selectSection('s-2');
-  assert.equal(ui.selSection, 's-2');
+  selectSection('sec-2');
+  assert.equal(ui.selSection, 'sec-2');
   assert.equal(ui.widget, null);
   assert.deepEqual([...ui.multi], []);
   assert.equal(ui.popup, false);
-  selectWidgets(['w-1', 'w-2']);
-  selectSection('s-1');
+  selectWidgets(['wdg-1', 'wdg-2']);
+  selectSection('sec-1');
   assert.deepEqual([...ui.multi], []);
-  selectWidgets(['w-3']);
+  selectWidgets(['wdg-3']);
   assert.equal(ui.selSection, null);
-  assert.equal(ui.widget, 'w-3');
+  assert.equal(ui.widget, 'wdg-3');
 });
 
 test('the panel card and the preview both select a section through selectSection', () => {
@@ -76,16 +76,16 @@ test('the panel card and the preview both select a section through selectSection
 
 test('sections or widgets: selecting one kind clears the other', async () => {
   const { ui, selectSections, selectWidgets } = await loadUi();
-  selectWidgets(['w-1', 'w-2']);
-  selectSections(['s-1', 's-2'], 's-1');
+  selectWidgets(['wdg-1', 'wdg-2']);
+  selectSections(['sec-1', 'sec-2'], 'sec-1');
   assert.deepEqual(
     [ui.multi, ui.widget, ui.selSections, ui.selSection],
-    [[], null, ['s-1', 's-2'], 's-1'],
+    [[], null, ['sec-1', 'sec-2'], 'sec-1'],
   );
-  selectWidgets(['w-1']);
-  assert.deepEqual([ui.selSections, ui.selSection, ui.widget], [[], null, 'w-1']);
-  selectSections(['s-3']);
-  assert.deepEqual([ui.selSections, ui.selSection, ui.widget], [[], 's-3', null]);
+  selectWidgets(['wdg-1']);
+  assert.deepEqual([ui.selSections, ui.selSection, ui.widget], [[], null, 'wdg-1']);
+  selectSections(['sec-3']);
+  assert.deepEqual([ui.selSections, ui.selSection, ui.widget], [[], 'sec-3', null]);
 });
 
 test("a save's reload restores the selection quietly: no pop-up opens", async () => {
@@ -127,15 +127,15 @@ test('Esc and the panels select through the ui helpers', async () => {
   for (const f of ['keys.js', 'svelte/App.svelte'])
     assert.doesNotMatch(src(f), /ui\.(selection|widget|section|selSection) = null/);
   const { ui, deselect, selectText } = await loadUi();
-  Object.assign(ui, { widget: 'w-1', multi: ['w-1', 'w-2'], section: 's-1', selSection: 's-1' });
-  Object.assign(ui, { selSections: ['s-1', 's-2'], link: 'w-2', anchor: 'w-1' });
+  Object.assign(ui, { widget: 'wdg-1', multi: ['wdg-1', 'wdg-2'], section: 'sec-1', selSection: 'sec-1' });
+  Object.assign(ui, { selSections: ['sec-1', 'sec-2'], link: 'wdg-2', anchor: 'wdg-1' });
   selectText('pages/index.json#/title');
   deselect();
   assert.deepEqual(
     [ui.selection, ui.widget, ui.multi, ui.section, ui.selSection, ui.selSections, ui.link],
     [null, null, [], null, null, [], null],
   );
-  assert.equal(ui.anchor, 'w-1', 'the Shift-click anchor stays');
+  assert.equal(ui.anchor, 'wdg-1', 'the Shift-click anchor stays');
   assert.match(src('svelte/SectionsList.svelte'), /peekSection\(id, 'panel'\)/);
   const card = src('svelte/SectionCard.svelte');
   assert.doesNotMatch(card, /ui\.(anchor|hot) =/);
@@ -151,27 +151,27 @@ test('Esc and the panels select through the ui helpers', async () => {
 test('the pop-up and section helpers: open, close, show, deselect sections, clear anim', async () => {
   const u = await loadUi();
   const { ui } = u;
-  u.selectWidgets(['w-1']);
+  u.selectWidgets(['wdg-1']);
   u.openPopup();
   assert.equal(ui.popup, true);
   u.selectText('pages/index.json#/title');
   u.closeWidgetPopup();
-  assert.deepEqual([ui.popup, ui.selection, ui.widget], [false, null, 'w-1'], 'the widget stays');
+  assert.deepEqual([ui.popup, ui.selection, ui.widget], [false, null, 'wdg-1'], 'the widget stays');
   u.openPopup();
   u.closePopup();
-  assert.deepEqual([ui.popup, ui.widget], [false, 'w-1']);
-  u.openSectionPopup('s-2');
-  assert.deepEqual([ui.section, ui.selSection, ui.widget, ui.popup], ['s-2', 's-2', null, false]);
+  assert.deepEqual([ui.popup, ui.widget], [false, 'wdg-1']);
+  u.openSectionPopup('sec-2');
+  assert.deepEqual([ui.section, ui.selSection, ui.widget, ui.popup], ['sec-2', 'sec-2', null, false]);
   u.closeSectionPopup();
-  assert.deepEqual([ui.section, ui.selSection], [null, 's-2'], 'the section stays selected');
-  u.selectSections(['s-1', 's-2']);
+  assert.deepEqual([ui.section, ui.selSection], [null, 'sec-2'], 'the section stays selected');
+  u.selectSections(['sec-1', 'sec-2']);
   u.deselectSections();
   assert.deepEqual([ui.selSection, ui.selSections], [null, []]);
-  u.selectWidgets(['w-1', 'w-2']);
-  u.showWidget('w-3', true);
+  u.selectWidgets(['wdg-1', 'wdg-2']);
+  u.showWidget('wdg-3', true);
   assert.deepEqual(
     [ui.widget, ui.popup, ui.multi],
-    ['w-3', true, ['w-1', 'w-2']],
+    ['wdg-3', true, ['wdg-1', 'wdg-2']],
     'only those two',
   );
   u.showWidget(null, false);
@@ -194,18 +194,18 @@ test('pick, hover and peek: the preview and panel sides kept apart', async () =>
   u.pickElement(el, 'text');
   u.clearPick();
   assert.deepEqual([ui.picked, ui.hoverEl, ui.selection], [null, null, null]);
-  u.peekSection('s-1', 'panel');
+  u.peekSection('sec-1', 'panel');
   u.peekSection(null, 'preview');
-  assert.deepEqual(ui.peek, { id: 's-1', from: 'panel' }, "the other side's leave keeps it");
+  assert.deepEqual(ui.peek, { id: 'sec-1', from: 'panel' }, "the other side's leave keeps it");
   u.peekSection(null, 'panel');
   assert.equal(ui.peek, null);
-  u.hotWidget('w-1', 'preview');
+  u.hotWidget('wdg-1', 'preview');
   u.hotWidget(null, 'panel');
-  assert.deepEqual(ui.hot, { id: 'w-1', from: 'preview' });
+  assert.deepEqual(ui.hot, { id: 'wdg-1', from: 'preview' });
   u.hotWidget(null, 'preview');
   assert.equal(ui.hot, null);
-  u.selectWidgets(['w-1']);
-  u.selectLink('w-1');
+  u.selectWidgets(['wdg-1']);
+  u.selectLink('wdg-1');
   u.pickElement(el, 'text');
   u.clearSelection();
   assert.deepEqual([ui.widget, ui.link, ui.selection, ui.picked], [null, null, null, null]);
@@ -216,17 +216,17 @@ test('openElement (a row in the Sections tree) opens its motion editor, the widg
   ui.panel = 'pages';
   ui.mode = 'edit';
   ui.pageTab = 'sections';
-  selectWidgets(['w-2']);
+  selectWidgets(['wdg-2']);
   // an element (not a plain object: $state keeps it as it is, as a DOM node)
   const el = new (class {
     dataset = { anim: 'a1', animKey: 'k1' };
-    closest = () => ({ dataset: { widget: 'w-1' } });
+    closest = () => ({ dataset: { widget: 'wdg-1' } });
   })();
   openElement(el);
   assert.equal(ui.anim.el, el);
   assert.equal(ui.anim.id, 'a1');
   assert.equal(ui.anim.key, 'k1');
-  assert.equal(ui.widget, 'w-2', 'the widget selection stays');
+  assert.equal(ui.widget, 'wdg-2', 'the widget selection stays');
   openElement(el); // its row again: closed
   assert.equal(ui.anim, null);
   openElement(el);

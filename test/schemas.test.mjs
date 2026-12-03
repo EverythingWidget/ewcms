@@ -109,7 +109,7 @@ test('checkItems: required, types, choices, links, dates, photos, slugs', () => 
   const photoExists = (k) => k === 'ok.jpg';
   const items = [
     {
-      id: 'p-t001',
+      id: 'itm-t001',
       slug: 'ann',
       name: 'Ann',
       year: '2024',
@@ -120,9 +120,9 @@ test('checkItems: required, types, choices, links, dates, photos, slugs', () => 
       photos: ['ok.jpg', 'gone.jpg'],
       placeholder: 'yes',
     },
-    { id: 'p-t002', slug: 'ann', name: '' },
+    { id: 'itm-t002', slug: 'ann', name: '' },
     {
-      id: 'p-t003',
+      id: 'itm-t003',
       slug: 'Bad Slug',
       name: 'C',
       url: 'https://x.y/',
@@ -143,18 +143,18 @@ test('checkItems: required, types, choices, links, dates, photos, slugs', () => 
     'item 3 (C): slug "Bad Slug" must be lowercase words with dashes',
   ]);
   // an id each, unique; a cover is one of its own photos
-  const a = { id: 'p-aaaa', slug: 'a', name: 'A', photos: ['a.jpg'], cover: 'b.jpg' };
+  const a = { id: 'itm-aaaa', slug: 'a', name: 'A', photos: ['a.jpg'], cover: 'b.jpg' };
   assert.deepEqual(
     checkItems([a, { ...a, slug: 'b', cover: 'a.jpg' }, { slug: 'c', name: 'C' }], PEOPLE),
     [
       'item 1 (A): "cover" must be one of its photos ("b.jpg" isn\'t)',
-      'item 2 (A): another item has the id "p-aaaa"',
-      'item 3 (C): "id" must be an item id ("p-k3x9")',
+      'item 2 (A): another item has the id "itm-aaaa"',
+      'item 3 (C): "id" must be an item id ("itm-k3x9")',
     ],
   );
   // without photoExists, photos are not looked up
   assert.deepEqual(
-    checkItems([{ id: 'p-t004', slug: 'a', name: 'A', photo: 'x.jpg' }], PEOPLE),
+    checkItems([{ id: 'itm-t004', slug: 'a', name: 'A', photo: 'x.jpg' }], PEOPLE),
     [],
   );
 });
@@ -164,12 +164,12 @@ test('checkSources: every source, with its schema or inferred; photos from media
     ...contentFromFiles({
       'sources/people.json': {
         version: 1,
-        items: [{ id: 'p-t005', slug: 'a', name: 'A', photo: 'people/a.jpg' }],
+        items: [{ id: 'itm-t005', slug: 'a', name: 'A', photo: 'people/a.jpg' }],
       },
       'sources/people.schema.json': PEOPLE,
       'sources/places.json': {
         version: 1,
-        items: [{ id: 'p-pppp', name: 'P', photos: ['places/p.jpg'], cover: 'places/p.jpg' }],
+        items: [{ id: 'itm-pppp', name: 'P', photos: ['places/p.jpg'], cover: 'places/p.jpg' }],
       },
       'photos.json': { version: 1, photos: { 'places/p.jpg': { srcset: [] } } },
     }),
@@ -197,7 +197,7 @@ test('routes: slug and title from the schema', () => {
     'sources/bands.json': {
       version: 1,
       kind: 'page',
-      id: 'pg-t033',
+      id: 'pag-t033',
 
       items: [
         { handle: 'the-xx', label: 'The xx', slug: 'ignored' },
@@ -217,7 +217,7 @@ test('routes: slug and title from the schema', () => {
   assert.equal(r[0].title, 'The xx | Bands | Site');
   // no schema file: inferred (slug, name)
   assert.equal(
-    schemaOf({ sources: { x: [{ id: 'p-t006', slug: 's', name: 'N' }] } }, 'x').title,
+    schemaOf({ sources: { x: [{ id: 'itm-t006', slug: 's', name: 'N' }] } }, 'x').title,
     'name',
   );
 });
@@ -225,7 +225,7 @@ test('routes: slug and title from the schema', () => {
 test('newItemOf: a new id, every property empty, a unique slug and title', () => {
   const item = newItemOf(PEOPLE, [{ slug: 'new-item-2' }]);
   assert.equal(item.slug, 'new-item-3');
-  assert.match(item.id, /^p-[a-z0-9]{4}$/);
+  assert.match(item.id, /^itm-[a-z0-9]{4}$/);
   assert.equal(Object.keys(item)[0], 'id');
   assert.equal(item.name, 'New item 3');
   assert.equal(item.year, new Date().getFullYear());
@@ -245,7 +245,7 @@ test('save: a source that breaks its schema is not written', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schemas-'));
   const dir = path.join(root, 'content/en', 'sources');
   fs.mkdirSync(dir, { recursive: true });
-  const people = [{ id: 'p-t007', slug: 'a', name: 'A', year: 2024 }];
+  const people = [{ id: 'itm-t007', slug: 'a', name: 'A', year: 2024 }];
   fs.writeFileSync(path.join(dir, 'people.json'), JSON.stringify({ version: 1, items: people }));
   fs.writeFileSync(path.join(dir, 'people.schema.json'), JSON.stringify(PEOPLE));
   const before = fs.readFileSync(path.join(dir, 'people.json'), 'utf8');
@@ -253,7 +253,7 @@ test('save: a source that breaks its schema is not written', () => {
   let r = save(root, {
     'sources/people.json': {
       version: 1,
-      items: [{ id: 'p-t008', slug: 'a', name: '', year: 2024 }],
+      items: [{ id: 'itm-t008', slug: 'a', name: '', year: 2024 }],
     },
   });
   assert.equal(r.status, 400);
@@ -261,7 +261,7 @@ test('save: a source that breaks its schema is not written', () => {
   r = save(root, {
     'sources/people.json': {
       version: 1,
-      items: [{ id: 'p-t009', slug: 'a', name: 'A', photo: 'nope.jpg' }],
+      items: [{ id: 'itm-t009', slug: 'a', name: 'A', photo: 'nope.jpg' }],
     },
   });
   assert.match(r.body.error, /"nope\.jpg" is not a photo/);
@@ -278,7 +278,7 @@ test('save: a source that breaks its schema is not written', () => {
   r = save(root, {
     'sources/people.json': {
       version: 1,
-      items: [{ id: 'p-t010', slug: 'a', name: 'Ann', year: 2025 }],
+      items: [{ id: 'itm-t010', slug: 'a', name: 'Ann', year: 2025 }],
     },
   });
   assert.equal(r.status, 200);

@@ -32,7 +32,7 @@ const content = {
 };
 const from = { mode: 'all', from: 'behandelingen' };
 const listWidget = (config = {}, source = from) => ({
-  id: 'w-so01',
+  id: 'wdg-so01',
   type: 'list',
   source,
   config: { template: 'preset:plain', ...config },
@@ -101,7 +101,7 @@ test('F39: fields from the schema (pickable kinds), else from the items; values 
     showOnlyFields(schema, items).map((f) => f.key),
     ['name', 'duration', 'price', 'category'], // not the long Note
   );
-  assert.deepEqual(showOnlyFields(null, [{ id: 'p-a', kind: 'x', n: 2, photo: { src: 'a' } }]), [
+  assert.deepEqual(showOnlyFields(null, [{ id: 'itm-a', kind: 'x', n: 2, photo: { src: 'a' } }]), [
     { key: 'kind', label: 'kind' },
     { key: 'n', label: 'n' },
   ]);
@@ -127,8 +127,8 @@ test('F39: config.showOnly checked: one field and one value', () => {
   const page = (config) => ({
     version: 1,
     kind: 'page',
-    id: 'pg-t039',
-    sections: [{ id: 's-t039', widgets: [listWidget(config)] }],
+    id: 'pag-t039',
+    sections: [{ id: 'sec-t039', widgets: [listWidget(config)] }],
   });
   assert.deepEqual(
     checkContent('pages/x/index.json', page({ showOnly: { field: 'category', value: 'x' } })),

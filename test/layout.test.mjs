@@ -49,20 +49,20 @@ const F = 'pages/test/index.json';
 /** A section of widgets (given as [type, fields] or widgets), with fixed ids. */
 let n = 0;
 const id = (kind) => `${kind}-t${String(++n).padStart(3, '0')}`;
-const widget = (type, more = {}) => lay({ id: id('w'), type, ...more });
+const widget = (type, more = {}) => lay({ id: id('wdg'), type, ...more });
 // a Text widget's body: one paragraph line
 const lines = (t) => [{ style: 'paragraph', text: [{ t }] }];
-const section = (widgets, more = {}) => ({ id: id('s'), widgets, ...more });
+const section = (widgets, more = {}) => ({ id: id('sec'), widgets, ...more });
 
 /** Console warnings while fn runs. */
 
 test('ids: s-/b- with 4+ letters or digits, new ones never taken', () => {
-  assert.ok(isId('s-k3x9', 's'));
-  assert.ok(isId('w-7qpa', 'w'));
-  assert.ok(!isId('s-k3x9', 'w'));
-  assert.ok(!isId('s-K3', 's'));
+  assert.ok(isId('sec-k3x9', 'sec'));
+  assert.ok(isId('wdg-7qpa', 'wdg'));
+  assert.ok(!isId('sec-k3x9', 'wdg'));
+  assert.ok(!isId('sec-K3', 'sec'));
   const taken = new Set();
-  for (let i = 0; i < 300; i++) assert.ok(isId(newId('w', taken), 'w'));
+  for (let i = 0; i < 300; i++) assert.ok(isId(newId('wdg', taken), 'wdg'));
   assert.equal(taken.size, 300);
   const list = [section([widget('text'), widget('photo')])];
   assert.equal(idsOf(list).size, 3);
@@ -85,7 +85,7 @@ test('registry: every widget type has a label, an icon and renders its defaults'
       assert.match(out, new RegExp(`<div class="wgt wgt--${type} wgt--${size}"`), type);
     }
     assert.deepEqual(
-      checkContent(F, { version: 1, kind: 'page', id: 'pg-t006', sections: list }),
+      checkContent(F, { version: 1, kind: 'page', id: 'pag-t006', sections: list }),
       [],
       type,
     );
@@ -103,7 +103,7 @@ test("a widget whose source or item is cleared (the editor's ✕) still renders,
     const list = [newSection(ids, [widget])];
     assert.doesNotThrow(() => renderSections(ctxOf(route), route, F, list), type);
     assert.deepEqual(
-      checkContent(F, { version: 1, kind: 'page', id: 'pg-t007', sections: list }),
+      checkContent(F, { version: 1, kind: 'page', id: 'pag-t007', sections: list }),
       [],
       type,
     );
@@ -122,20 +122,20 @@ test('a list widget without a source: no link, no items (not a default list)', (
 
 test("the public page: a leader names itself (data-lead), so its followers' links resolve", () => {
   const ids = new Set();
-  const text = { ...newWidget('text', ids), id: 'w-ld01' };
+  const text = { ...newWidget('text', ids), id: 'wdg-ld01' };
   const button = {
     ...newWidget('button', ids),
-    id: 'w-ld02',
-    layout: { base: { col: 1, span: 12, link: { to: 'w-ld01', gap: 2 } } },
+    id: 'wdg-ld02',
+    layout: { base: { col: 1, span: 12, link: { to: 'wdg-ld01', gap: 2 } } },
   };
-  const free = { ...newWidget('button', ids), id: 'w-ld03' };
+  const free = { ...newWidget('button', ids), id: 'wdg-ld03' };
   const out = renderSections(ctxOf(page), page, F, [newSection(ids, [text, button, free])]);
-  assert.match(out, /class="wgt wgt--text[^"]*" data-lead="w-ld01"/);
-  assert.match(out, /data-link="w-ld01 2"/);
+  assert.match(out, /class="wgt wgt--text[^"]*" data-lead="wdg-ld01"/);
+  assert.match(out, /data-link="wdg-ld01 2"/);
   // every widget another follows (data-link, or data-mlink: the phone's default stack) names
   // itself, and only those
-  const followed = new Set([...out.matchAll(/data-m?link="(w-\w+) /g)].map((m) => m[1]));
-  const named = new Set([...out.matchAll(/data-lead="(w-\w+)"/g)].map((m) => m[1]));
+  const followed = new Set([...out.matchAll(/data-m?link="(wdg-\w+) /g)].map((m) => m[1]));
+  const named = new Set([...out.matchAll(/data-lead="(wdg-\w+)"/g)].map((m) => m[1]));
   assert.deepEqual([...named].sort(), [...followed].sort());
   const rows = fs.readFileSync(new URL('../src/client/modules/rows.js', import.meta.url), 'utf8');
   assert.match(rows, /el\.dataset\.widget \|\| el\.dataset\.tw \|\| el\.dataset\.lead/);
@@ -144,7 +144,7 @@ test("the public page: a leader names itself (data-lead), so its followers' link
   try {
     const ed = renderSections(ctxOf(page), page, F, [newSection(ids, [text, button])]);
     assert.doesNotMatch(ed, /data-lead=/);
-    assert.match(ed, /data-widget="w-ld01"/);
+    assert.match(ed, /data-widget="wdg-ld01"/);
   } finally {
     setEditable(false);
   }
@@ -198,10 +198,10 @@ test('render: sections are grids, widgets carry their area; off is left out (the
   // links and fit text on the element
   const linked = [
     section([
-      widget('text', { id: 'w-lead' }),
+      widget('text', { id: 'wdg-lead' }),
       widget('text', {
-        id: 'w-foll',
-        link: { to: 'w-lead', gap: -3 },
+        id: 'wdg-foll',
+        link: { to: 'wdg-lead', gap: -3 },
         scale: true,
       }),
     ]),
@@ -209,7 +209,7 @@ test('render: sections are grids, widgets carry their area; off is left out (the
   const lo = renderSections(ctxOf(page), page, F, linked);
   assert.match(
     lo,
-    /class="wgt wgt--text wgt--auto wgt--scale"[^>]*" data-link="w-lead -3" data-mlink="w-lead -2"/,
+    /class="wgt wgt--text wgt--auto wgt--scale"[^>]*" data-link="wdg-lead -3" data-mlink="wdg-lead -2"/,
   );
   // a widget can't run past column 120
   const wide = [
@@ -286,13 +286,13 @@ test('render: an unknown type warns and is skipped; a From URL List still render
 
 test('validation: the layout, then each widget against its type', () => {
   const problems = (sections) =>
-    checkContent(F, { version: 1, kind: 'page', id: 'pg-t007', sections });
+    checkContent(F, { version: 1, kind: 'page', id: 'pag-t007', sections });
   const ok = (more) => section([widget('text')], more);
   assert.deepEqual(problems([ok()]), []);
   assert.deepEqual(problems([3]), ['section 1 must be an object']);
-  assert.deepEqual(problems([{ id: 's-aaaa' }]), ['section 1: "widgets" must be a list']);
+  assert.deepEqual(problems([{ id: 'sec-aaaa' }]), ['section 1: "widgets" must be a list']);
   assert.deepEqual(problems([{ id: 'x', widgets: [] }]), [
-    'section 1: "id" must be a section id like "s-k3x9"',
+    'section 1: "id" must be a section id like "sec-k3x9"',
   ]);
   assert.deepEqual(problems([ok({ height: 'tall', width: 'wide' })]), [
     'section 1: "height" must be one of custom, auto, third, half, full',
@@ -304,7 +304,7 @@ test('validation: the layout, then each widget against its type', () => {
     'section 1: "height" must be one of custom, auto, third, half, full',
     'section 1: "enabled" must be true or false',
   ]);
-  const one = (widget) => problems([section([{ id: 'w-aaaa', ...widget }])]);
+  const one = (widget) => problems([section([{ id: 'wdg-aaaa', ...widget }])]);
   assert.deepEqual(one({ title: 'x' }), ['section 1, widget 1 needs a "type"']);
   assert.deepEqual(one({ type: 'unknown-type', anything: 1 }), []);
   assert.deepEqual(one({ type: 'text', layout: { base: { col: 116, span: 10, row: 1 } } }), [
@@ -335,10 +335,10 @@ test('anchors: a named section renders its id; a clash with another id on the pa
   const projects = routes.find((r) => r.path === '/projects/');
   const data = structuredClone(content);
   const list = data.pages[projects.id].sections;
-  list[0].name = 'Contact w-cfrm'; // slug "contact-w-cfrm": the form's id below
+  list[0].name = 'Contact wdg-cfrm'; // slug "contact-wdg-cfrm": the form's id below
   list[1].name = 'All work';
   list[0].widgets.push({
-    id: 'w-cfrm',
+    id: 'wdg-cfrm',
     type: 'form',
     title: 'Hi',
     fields: [
@@ -347,19 +347,19 @@ test('anchors: a named section renders its id; a clash with another id on the pa
     ],
   });
   const [{ body }, seen] = warnings(() => render.renderRoute(projects, data));
-  assert.match(body, /<section id="contact-w-cfrm" class="sec"/);
+  assert.match(body, /<section id="contact-wdg-cfrm" class="sec"/);
   assert.match(body, /<section id="all-work" class="sec"/);
-  assert.match(body, /<form class="cform" id="contact-w-cfrm"/);
+  assert.match(body, /<form class="cform" id="contact-wdg-cfrm"/);
   assert.match(
     seen.join('\n'),
-    /\[anchors\] \/projects\/: section "Contact w-cfrm" \(#contact-w-cfrm\) shares its id/,
+    /\[anchors\] \/projects\/: section "Contact wdg-cfrm" \(#contact-wdg-cfrm\) shares its id/,
   );
   assert.doesNotMatch(seen.join('\n'), /all-work/);
 });
 
 test('ops: sections and widgets added, copied, moved, removed; one undo step each', () => {
   const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pg-t008', sections: [] } });
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t008', sections: [] } });
   const sections = () => store.current[F].sections;
   const types = () => sections().map((s) => s.widgets.map((widget) => widget.type).join('+'));
   addSection(store, F, 'photo');
@@ -367,7 +367,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   addSection(store, F); // empty
   assert.deepEqual(types(), ['text', 'photo', '']);
   assert.ok(
-    sections().every((s) => isId(s.id, 's') && s.widgets.every((widget) => isId(widget.id, 'w'))),
+    sections().every((s) => isId(s.id, 'sec') && s.widgets.every((widget) => isId(widget.id, 'wdg'))),
   );
   duplicateSection(store, F, 0);
   assert.deepEqual(types(), ['text', 'text', 'photo', '']);
@@ -387,7 +387,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   assert.equal(sections()[0].widgets[1].size, undefined); // Auto: the default
   assert.equal(rowsOf(sections()[0]), 7); // an Auto widget: its row (its rows measured on the page)
   assert.equal(sections()[0].rows, undefined); // its rows: down to its lowest widget, not stored
-  assert.ok(isId(w.id, 'w'));
+  assert.ok(isId(w.id, 'wdg'));
   duplicateWidget(store, F, 0, 1);
   assert.deepEqual(types()[0], 'photo+button+button');
   assert.deepEqual(flat(sections()[0].widgets[2]).pos, { col: 3, span: 40, row: 9 }); // 2 right, 2 down
@@ -448,7 +448,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   fs.mkdirSync(path.join(root, 'content/en/pages/test'));
   fs.writeFileSync(
     path.join(root, 'content/en', F),
-    '{ "version": 1, "kind": "page", "id": "pg-xxxx" }',
+    '{ "version": 1, "kind": "page", "id": "pag-xxxx" }',
   );
   assert.equal(save(root, { [F]: store.current[F] }).status, 200);
   const saved = JSON.parse(fs.readFileSync(path.join(root, 'content/en', F), 'utf8'));
@@ -509,18 +509,18 @@ test('add widget: a List and a Text start with no source; removing the main widg
   const store = createStore();
   const P = 'pages/people/[person]/index.json';
   const A = 'pages/about/index.json';
-  const people = { version: 1, items: [{ id: 'p-noor', slug: 'noor', title: 'Noor' }] };
+  const people = { version: 1, items: [{ id: 'itm-noor', slug: 'noor', title: 'Noor' }] };
   const page = (id) => ({
     version: 1,
     kind: 'page',
     id,
-    sections: [{ id: `s-${id.slice(3)}`, widgets: [] }],
+    sections: [{ id: `sec-${id.slice(3)}`, widgets: [] }],
   });
   store.load({
     'sources/people.json': people,
     'sources/people.schema.json': { version: 1, title: 'title', slug: 'slug', properties: [] },
-    [P]: page('pg-t300'),
-    [A]: page('pg-t301'),
+    [P]: page('pag-t300'),
+    [A]: page('pag-t301'),
   });
   const widget = (file, type) => addWidget(store, file, 0, type);
   // a List starts on None, even on a [param] page (F20); a Text has no default source

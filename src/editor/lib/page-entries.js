@@ -58,7 +58,7 @@ export function pageEntries(files, routes) {
   return entries;
 }
 
-/** The item templates (content/templates/t-….json): { kind: 'item-template', id, title, path }. */
+/** The item templates (content/templates/tpl-….json): { kind: 'item-template', id, title, path }. */
 export function templateEntries(files) {
   return Object.keys(files)
     .map((f) => templateIdOf(f))

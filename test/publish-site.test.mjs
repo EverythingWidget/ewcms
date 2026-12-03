@@ -54,7 +54,7 @@ test('status lists every changed site file, grouped; ignored files never show', 
   write(root, 'content/en/pages/about/index.json', '{ "title": "About us" }\n');
   write(root, 'content/en/pages/work/[slug]/index.json', '{ "title": "One" }\n');
   write(root, 'content/en/sources/people.json', '[]\n');
-  write(root, 'content/templates/t-card.json', '{ "name": "Card" }\n');
+  write(root, 'content/templates/tpl-card.json', '{ "name": "Card" }\n');
   write(root, 'theme/tokens.scss', '$accent: blue;\n$gap: 8px;\n');
   write(root, 'media/my photo.jpg', Buffer.from([0xff, 0xd8, 0, 9, 9, 9]));
   fs.rmSync(path.join(root, 'media/old.jpg'));
@@ -71,7 +71,7 @@ test('status lists every changed site file, grouped; ignored files never show', 
       'content modified content/en/pages/about/index.json',
       'content new content/en/pages/work/[slug]/index.json',
       'sources new content/en/sources/people.json',
-      'templates new content/templates/t-card.json',
+      'templates new content/templates/tpl-card.json',
       'theme modified theme/tokens.scss',
       'media new media/my photo.jpg',
       'media deleted media/old.jpg',

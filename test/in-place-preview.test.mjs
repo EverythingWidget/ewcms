@@ -42,7 +42,7 @@ const people = sourceFile('people');
 
 test('needsReload: the file decides; a source, schema or page only when the routes changed', () => {
   // in place, always
-  for (const f of [templateFile('t-ab12'), FOOTER, ANIMATIONS, REDIRECTS])
+  for (const f of [templateFile('tpl-ab12'), FOOTER, ANIMATIONS, REDIRECTS])
     assert.equal(needsReload([f], { routes: true }), false, f);
   // the menu and what every page shows around its sections: always
   for (const f of [HEADER, SITE, PHOTOS, STRINGS]) assert.equal(needsReload([f]), true, f);
@@ -55,7 +55,7 @@ test('needsReload: the file decides; a source, schema or page only when the rout
   // a file the rule doesn't know: a reload is always right
   assert.equal(needsReload(['settings/something-new.json']), true);
   // one of several is enough
-  assert.equal(needsReload([templateFile('t-ab12'), HEADER]), true);
+  assert.equal(needsReload([templateFile('tpl-ab12'), HEADER]), true);
   assert.equal(needsReload([]), false);
 });
 
@@ -78,7 +78,7 @@ test("routesKey: items added, removed or moved, slugs and the menu's names chang
   );
   // an item added or removed, a slug, the order
   assert.notEqual(
-    edit((f) => items(f).push({ ...items(f)[0], id: 'p-new1', slug: 'new-one', title: 'New' })),
+    edit((f) => items(f).push({ ...items(f)[0], id: 'itm-new1', slug: 'new-one', title: 'New' })),
     key,
   );
   assert.notEqual(
@@ -127,51 +127,51 @@ const list = (id, config, source) => ({ id, type: 'list', config, ...(source ? {
 
 test('sectionsUsing: the sections whose Lists use a template (through another template too) or a source', () => {
   const templates = {
-    't-ab12': card(),
-    // a template with an inner List of t-ab12
-    't-cd34': template({ name: 'Group', widgets: [list('w-in', { template: 't-ab12' })] }),
+    'tpl-ab12': card(),
+    // a template with an inner List of tpl-ab12
+    'tpl-cd34': template({ name: 'Group', widgets: [list('wdg-in', { template: 'tpl-ab12' })] }),
   };
   const doc = {
     sections: [
       {
-        id: 's-one',
-        widgets: [list('w-a', { template: 't-ab12' }, { mode: 'all', from: 'people' })],
+        id: 'sec-one',
+        widgets: [list('wdg-a', { template: 'tpl-ab12' }, { mode: 'all', from: 'people' })],
       },
       {
-        id: 's-two',
-        widgets: [list('w-b', { template: 't-cd34' }, { mode: 'all', from: 'places' })],
+        id: 'sec-two',
+        widgets: [list('wdg-b', { template: 'tpl-cd34' }, { mode: 'all', from: 'places' })],
       },
-      { id: 's-three', widgets: [{ id: 'w-t', type: 'text', body: [] }] },
+      { id: 'sec-three', widgets: [{ id: 'wdg-t', type: 'text', body: [] }] },
       {
-        id: 's-four',
-        widgets: [list('w-c', { template: 'preset:card' }, { mode: 'all', from: 'projects' })],
+        id: 'sec-four',
+        widgets: [list('wdg-c', { template: 'preset:card' }, { mode: 'all', from: 'projects' })],
       },
     ],
   };
-  assert.deepEqual(sectionsUsing(doc, { templates: ['t-ab12'] }, templates), ['s-one', 's-two']);
-  assert.deepEqual(sectionsUsing(doc, { templates: ['t-cd34'] }, templates), ['s-two']);
-  assert.deepEqual(sectionsUsing(doc, { sources: ['projects'] }, templates), ['s-four']);
-  assert.deepEqual(sectionsUsing(doc, { sources: ['places'] }, templates), ['s-two']);
+  assert.deepEqual(sectionsUsing(doc, { templates: ['tpl-ab12'] }, templates), ['sec-one', 'sec-two']);
+  assert.deepEqual(sectionsUsing(doc, { templates: ['tpl-cd34'] }, templates), ['sec-two']);
+  assert.deepEqual(sectionsUsing(doc, { sources: ['projects'] }, templates), ['sec-four']);
+  assert.deepEqual(sectionsUsing(doc, { sources: ['places'] }, templates), ['sec-two']);
   assert.deepEqual(sectionsUsing(doc, {}, templates), []);
-  assert.deepEqual(sectionsUsing(null, { templates: ['t-ab12'] }), []);
+  assert.deepEqual(sectionsUsing(null, { templates: ['tpl-ab12'] }), []);
   const uses = usesOf(doc.sections[1].widgets, templates);
-  assert.deepEqual([...uses.templates].sort(), ['t-ab12', 't-cd34']);
+  assert.deepEqual([...uses.templates].sort(), ['tpl-ab12', 'tpl-cd34']);
 });
 
 test("the template editor's preview: its one List rendered again from the drafts (renderOp)", () => {
-  const T = templateFile('t-ab12');
+  const T = templateFile('tpl-ab12');
   const session = 'tab-1';
   const drafts = { [session]: { [T]: card() } };
-  const path = templatePreviewPath('t-ab12');
+  const path = templatePreviewPath('tpl-ab12');
   const file = pageFile(PREVIEW_PAGE);
-  const r = renderOp(render, SITE_A, drafts, { path, file, ids: ['s-tplp'], session });
+  const r = renderOp(render, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.match(r.body.html['s-tplp'], /data-sec="s-tplp"/);
-  assert.match(r.body.html['s-tplp'], /sec--item/);
+  assert.match(r.body.html['sec-tplp'], /data-sec="sec-tplp"/);
+  assert.match(r.body.html['sec-tplp'], /sec--item/);
   // the template edited: the render shows the edit
   drafts[session][T] = card({ clickable: false });
-  const again = renderOp(render, SITE_A, drafts, { path, file, ids: ['s-tplp'], session });
-  assert.doesNotMatch(again.body.html['s-tplp'], /<a class="li/);
+  const again = renderOp(render, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
+  assert.doesNotMatch(again.body.html['sec-tplp'], /<a class="li/);
   // another page's file, a template that doesn't exist: refused
   assert.equal(
     renderOp(render, SITE_A, drafts, { path, file: pageFile('about'), ids: [], session }).status,
@@ -179,7 +179,7 @@ test("the template editor's preview: its one List rendered again from the drafts
   );
   assert.equal(
     renderOp(render, SITE_A, drafts, {
-      path: templatePreviewPath('t-zz99'),
+      path: templatePreviewPath('tpl-zz99'),
       file,
       ids: [],
       session,
@@ -190,52 +190,52 @@ test("the template editor's preview: its one List rendered again from the drafts
   // templateOfPath (a stale SSR graph after 951af75 left it missing: changing
   // preview.columns then toasted "Preview: must be an object, not a undefined")
   const stale = { renderRouteSections: render.renderRouteSections };
-  const viaStale = renderOp(stale, SITE_A, drafts, { path, file, ids: ['s-tplp'], session });
+  const viaStale = renderOp(stale, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
   assert.equal(viaStale.status, 200, JSON.stringify(viaStale.body));
-  assert.match(viaStale.body.html['s-tplp'], /data-cols="3"/);
+  assert.match(viaStale.body.html['sec-tplp'], /data-cols="3"/);
   drafts[session][T] = card({ preview: { from: 'people', columns: 4 } });
-  const cols = renderOp(stale, SITE_A, drafts, { path, file, ids: ['s-tplp'], session });
+  const cols = renderOp(stale, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
   assert.equal(cols.status, 200, JSON.stringify(cols.body));
-  assert.match(cols.body.html['s-tplp'], /data-cols="4"/);
+  assert.match(cols.body.html['sec-tplp'], /data-cols="4"/);
 });
 
 test('swapSections: a page that is no file (the template preview) swaps each section in place', () => {
   const { document } = parseHTML(
-    '<div data-router-view data-page-file="pages/__template/index.json"><section data-sec="s-tplp">old</section><section data-sec="s-x">x</section></div>',
+    '<div data-router-view data-page-file="pages/__template/index.json"><section data-sec="sec-tplp">old</section><section data-sec="sec-x">x</section></div>',
   );
   const view = document.querySelector('[data-router-view]');
   swapSections(
     document,
     { current: {} },
-    { 's-tplp': '<section data-sec="s-tplp">new</section>' },
+    { 'sec-tplp': '<section data-sec="sec-tplp">new</section>' },
     view,
   );
-  assert.equal(view.querySelector('[data-sec="s-tplp"]').textContent, 'new');
+  assert.equal(view.querySelector('[data-sec="sec-tplp"]').textContent, 'new');
   assert.equal(view.children.length, 2);
-  assert.equal(view.firstElementChild.dataset.sec, 's-tplp');
+  assert.equal(view.firstElementChild.dataset.sec, 'sec-tplp');
 });
 
 test('swapWidget: a Text edit ended swaps only its widget, its section and the others stay (G3)', () => {
   const { document } = parseHTML(
-    '<div data-router-view data-page-file="pages/index.json"><section data-sec="s-a"><div data-widget="w-t" style="--fr: 3; --frs: 9">old</div><div data-widget="w-p"><img></div></section></div>',
+    '<div data-router-view data-page-file="pages/index.json"><section data-sec="sec-a"><div data-widget="wdg-t" style="--fr: 3; --frs: 9">old</div><div data-widget="wdg-p"><img></div></section></div>',
   );
   globalThis.CSS ??= { escape: (v) => v };
   const view = document.querySelector('[data-router-view]');
   const sec = view.querySelector('[data-sec]');
   const img = view.querySelector('img');
-  const store = { current: { 'pages/index.json': { sections: [{ id: 's-a', widgets: [] }] } } };
+  const store = { current: { 'pages/index.json': { sections: [{ id: 'sec-a', widgets: [] }] } } };
   const html = {
-    's-a':
-      '<section data-sec="s-a"><div data-widget="w-t">new</div><div data-widget="w-p"><img></div></section>',
+    'sec-a':
+      '<section data-sec="sec-a"><div data-widget="wdg-t">new</div><div data-widget="wdg-p"><img></div></section>',
   };
-  assert.equal(swapWidget(document, store, html, view, 'w-t'), true);
-  assert.equal(view.querySelector('[data-widget="w-t"]').textContent, 'new');
-  assert.equal(view.querySelector('[data-widget="w-t"]').style.getPropertyValue('--frs'), '9');
+  assert.equal(swapWidget(document, store, html, view, 'wdg-t'), true);
+  assert.equal(view.querySelector('[data-widget="wdg-t"]').textContent, 'new');
+  assert.equal(view.querySelector('[data-widget="wdg-t"]').style.getPropertyValue('--frs'), '9');
   assert.equal(view.querySelector('[data-sec]'), sec);
   assert.equal(view.querySelector('img'), img);
   // more than its section, or a widget it doesn't have: no (the sections are swapped instead)
-  assert.equal(swapWidget(document, store, { ...html, 's-b': '' }, view, 'w-t'), false);
-  assert.equal(swapWidget(document, store, html, view, 'w-zz'), false);
+  assert.equal(swapWidget(document, store, { ...html, 'sec-b': '' }, view, 'wdg-t'), false);
+  assert.equal(swapWidget(document, store, html, view, 'wdg-zz'), false);
 });
 
 test('the editor: in place by default, a reload only by the rule, on Save too', () => {
@@ -280,9 +280,9 @@ test('G13: a content change re-renders the section in place, unless its text was
 function patchPage() {
   const F = 'pages/index.json';
   const { document } = parseHTML(
-    `<div data-router-view data-page-file="${F}"><section data-sec="s-a">` +
-      `<div data-widget="w-b"><a class="btn"><span data-edit="${F}#/sections/0/widgets/0/label">Go</span></a></div>` +
-      `<div data-widget="w-h"><span data-edit="${F}#/sections/0/widgets/1/title" data-edit-type="words"><span>Noor</span></span>` +
+    `<div data-router-view data-page-file="${F}"><section data-sec="sec-a">` +
+      `<div data-widget="wdg-b"><a class="btn"><span data-edit="${F}#/sections/0/widgets/0/label">Go</span></a></div>` +
+      `<div data-widget="wdg-h"><span data-edit="${F}#/sections/0/widgets/1/title" data-edit-type="words"><span>Noor</span></span>` +
       `<span data-edit="${F}#/sections/0/widgets/1/eyebrow">Hi</span></div>` +
       `</section></div>`,
   );
@@ -291,10 +291,10 @@ function patchPage() {
     [F]: {
       sections: [
         {
-          id: 's-a',
+          id: 'sec-a',
           widgets: [
-            { id: 'w-b', type: 'button', label: 'Go', config: { link: { href: '/x' } } },
-            { id: 'w-h', type: 'hero', title: 'Noor', eyebrow: 'Hi' },
+            { id: 'wdg-b', type: 'button', label: 'Go', config: { link: { href: '/x' } } },
+            { id: 'wdg-h', type: 'hero', title: 'Noor', eyebrow: 'Hi' },
           ],
         },
       ],
@@ -321,11 +321,11 @@ test('a label typed in its popup is patched into its element: no section render'
     [['/sections/0/widgets/0/label', 'Go', 'Go on']],
   );
   assert.equal(patchTexts(view, store, edits, write), true);
-  assert.equal(view.querySelector('[data-widget="w-b"] span').textContent, 'Go on');
+  assert.equal(view.querySelector('[data-widget="wdg-b"] span').textContent, 'Go on');
   assert.deepEqual(stale(), []); // nothing for renderOp
   // a keystroke more (the same undo step): patched again
   assert.equal(patchTexts(view, store, set('0/label', 'Go on!'), write), true);
-  assert.equal(view.querySelector('[data-widget="w-b"] span').textContent, 'Go on!');
+  assert.equal(view.querySelector('[data-widget="wdg-b"] span').textContent, 'Go on!');
   assert.deepEqual(stale(), []);
   // a plain text of another widget too (the hero's eyebrow)
   assert.equal(patchTexts(view, store, set('1/eyebrow', 'Hello'), write), true);
@@ -336,16 +336,16 @@ test('what the patch cannot show renders the section as before (G13)', () => {
   // a link: markup changes (href, a or span)
   let p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('0/config/link', { href: '/y' }), p.write), false);
-  assert.deepEqual(p.stale(), ['s-a']);
+  assert.deepEqual(p.stale(), ['sec-a']);
   // ...and a label typed while that render is pending: still rendered (the section is stale)
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', 'Go on'), p.write), false);
-  assert.deepEqual(p.stale(), ['s-a']);
+  assert.deepEqual(p.stale(), ['sec-a']);
   // an emptied label: a button keeps its element (patched); a removed one (a default): rendered
   // (an emptied Form text, left out or a default: test/typing-patch.test.mjs)
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', ''), p.write), true);
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', undefined), p.write), false);
-  assert.deepEqual(p.stale(), ['s-a']);
+  assert.deepEqual(p.stale(), ['sec-a']);
   // the hero's name (words) is patched (its words and --hero-word: test/typing-patch.test.mjs)
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('1/title', 'Noor V'), p.write), true);

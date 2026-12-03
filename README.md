@@ -320,7 +320,7 @@ whose data is a list or a map keeps it under one key next to it: a source's `"it
 redirects.json's `"redirects"`, photos.json's `"photos"`. A change of shape bumps the version and
 converts the content in the same commit.
 
-**Item ids.** Every source item has a stable `id` (`"p-k3x9"`: `p-` and 4–12 lowercase letters or
+**Item ids.** Every source item has a stable `id` (`"itm-k3x9"`: `itm-` and 4–12 lowercase letters or
 digits, unique in its source; given once, never changed; the editor's Add makes one): widgets
 and links point at items by it; its `slug` is only its URL and can change. A `cover` is the path
 of one of the item's own photos (empty: the first).
@@ -382,14 +382,14 @@ Routes, menu, dropdowns, grids and sitemap update automatically.
 ### Sources & schemas
 
 A source is `content/en/sources/<id>.json`, an object (not a bare array): its items under
-`"items"`, each with its own `id` (`p-` and 4–12 lowercase letters or digits, see "Item ids"):
+`"items"`, each with its own `id` (`itm-` and 4–12 lowercase letters or digits, see "Item ids"):
 
 ```json
 {
   "version": 1,
   "items": [
-    { "id": "p-k3x9", "slug": "noor", "name": "Noor", "role": "Model" },
-    { "id": "p-7m2q", "slug": "sam", "name": "Sam" }
+    { "id": "itm-k3x9", "slug": "noor", "name": "Noor", "role": "Model" },
+    { "id": "itm-7m2q", "slug": "sam", "name": "Sam" }
   ]
 }
 ```
@@ -454,12 +454,12 @@ every section is a grid of **widgets** (`src/render/layout/`):
 
 ```json
 {
-  "id": "s-k3x9",
+  "id": "sec-k3x9",
   "name": "Our people",
   "height": "half",
   "widgets": [
     {
-      "id": "w-7qpa",
+      "id": "wdg-7qpa",
       "type": "text",
       "body": [
         { "style": "label", "text": [{ "t": "Photography / People" }] },
@@ -468,7 +468,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
       "layout": { "base": { "col": 1, "span": 120, "row": 1 } }
     },
     {
-      "id": "w-2fq0",
+      "id": "wdg-2fq0",
       "type": "photo",
       "src": "people/noor/01.jpg",
       "size": "aspect",
@@ -477,11 +477,11 @@ every section is a grid of **widgets** (`src/render/layout/`):
       "layer": 1
     },
     {
-      "id": "w-c4pt",
+      "id": "wdg-c4pt",
       "type": "text",
       "body": [{ "style": "title", "fit": true, "text": [{ "t": "Noor, Amsterdam 2026" }] }],
       "layout": {
-        "base": { "col": 61, "span": 40, "row": 26, "link": { "to": "w-2fq0", "gap": 1 } },
+        "base": { "col": 61, "span": 40, "row": 26, "link": { "to": "wdg-2fq0", "gap": 1 } },
         "phone": null
       },
       "scale": true
@@ -599,7 +599,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
 - **Free widgets and links** (`src/render/layout/links.js`): widgets are **free**: each stays at
   the row it was placed on whatever the widgets above it do, and widgets may overlap (`layer` orders
   them). A widget can **follow** another widget of its section instead,
-  `layout.base.link`, `{ "to": "w-2fq0", "gap": 1 }`: its top is that widget's bottom plus `gap` cells
+  `layout.base.link`, `{ "to": "wdg-2fq0", "gap": 1 }`: its top is that widget's bottom plus `gap` cells
   (negative: they overlap, e.g. a caption over a photo's bottom edge), so when the leader grows
   or shrinks (text wrapping at another width, an aspect photo) its followers move with it, and
   theirs with them. One leader per widget, any number of followers per leader, chains; no loops
@@ -676,11 +676,11 @@ every section is a grid of **widgets** (`src/render/layout/`):
   own shows its **desktop area halved** (columns and rows, rounded to the cells it covers:
   `grid.js` `halfArea`), so a phone starts as the desktop layout scaled down, and its desktop
   link comes along with the gap halved. A widget's `layout.phone` changes that:
-  `{ "col": 1, "span": 60, "row": 1, "rows": 20, "link": { "to": "b-…", "gap": 2 } }`: its own
+  `{ "col": 1, "span": 60, "row": 1, "rows": 20, "link": { "to": "wdg-…", "gap": 2 } }`: its own
   phone area and its own phone link (desktop and phone links are separate once it has a phone
   area). Why 60: half of 120, so halving is exact; 120 columns on a 390px screen
   would be 3px cells.
-- **Ids:** every section and widget has a stable id (`s-…`, `b-…`), given once when it is made
+- **Ids:** every section and widget has a stable id (`sec-…`, `wdg-…`), given once when it is made
   (`src/render/layout/ids.js`) and kept when it moves or changes. The editor finds them in the
   preview by it (`data-sec`, `data-widget`, dev only).
 - **CSS:** positions are CSS variables on the elements (`--rows --mrows` on a section, its
@@ -713,7 +713,7 @@ public page as a section that is off, the editor's preview keeps it hidden; look
 | `button` | a button: `label`; config `link` (see Links), `textOverflow` (`clip`, the default: one line, cut at the widget's edge / `wrap`: more lines); `box` (`fit`: hugs its label / `fill`: the whole widget) and `place` (nine) |
 | `form`   | a contact form (see "Contact form")                                                                                                                                                                                      |
 | `hero`   | the home hero: `title` (one word per line), `eyebrow`, `body`, scattered `photos`; as tall as its widget (Rows / Aspect), Auto: its section's preset height under the navbar                                             |
-| `list`   | **list**: its source's items, each with a template (`config.template`: a preset such as `preset:card` or `preset:plain`, or a site template `t-…`); `columns`, `gap`, `phoneColumns`                                     |
+| `list`   | **list**: its source's items, each with a template (`config.template`: a preset such as `preset:card` or `preset:plain`, or a site template `tpl-…`); `columns`, `gap`, `phoneColumns`                                     |
 
 - **Text widget** (`src/render/text.js`): `body` is a list of lines `{ style, list?, text: [runs] }`; a
   style (title, heading, subheading, statement, paragraph, label, small: the site's type scale)
@@ -808,7 +808,7 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`), one 
 `source` is **None** (the widget's own texts):
 
 ```json
-{ "mode": "item", "from": "people", "id": "p-qw7b" }
+{ "mode": "item", "from": "people", "id": "itm-qw7b" }
 { "mode": "all", "from": "people" }
 { "mode": "url", "from": "shoots", "where": { "op": "and", "rules": [{ "param": "person", "property": "person" }] } }
 ```
@@ -848,7 +848,7 @@ values of a **source item** instead of its own, as **elements** (`src/render/lay
   "type": "button",
   "label": [{ "property": "role" }, { "t": " in Amsterdam" }],
   "config": { "link": [{ "property": "slug" }] },
-  "source": { "mode": "item", "from": "people", "id": "p-qw7b" }
+  "source": { "mode": "item", "from": "people", "id": "itm-qw7b" }
 }
 ```
 
@@ -885,7 +885,7 @@ values of a **source item** instead of its own, as **elements** (`src/render/lay
   that isn't one is an error (Save refuses, the build stops; a changed schema that breaks a
   page's property too). An item that isn't in its source is a build warning.
 - **The `[param]` pages** are built this way: a From URL List is the main widget, with a template
-  (`preset:plain` on a new page, or a site template such as `t-albp` / `t-albl`) whose texts and
+  (`preset:plain` on a new page, or a site template such as `tpl-albp` / `tpl-albl`) whose texts and
   photo are bindings to the matching item (`[{ "property": "title" }]`, `[{ "property": "body" }]`, …).
 - **In the editor:** bound values aren't typed in the preview; a click selects them and opens
   their widget on the setting. The widget's Content tab starts with its **Source**
@@ -956,10 +956,10 @@ A List is a simple list: only its items, no heading and no See all link. A headi
     "preview": { "from": "people", "columns": 3 },
     "sections": [
       {
-        "id": "s-card",
+        "id": "sec-card",
         "widgets": [
           {
-            "id": "w-phot",
+            "id": "wdg-phot",
             "type": "photo",
             "role": "photo",
             "src": [{ "property": "cover" }],
@@ -968,12 +968,12 @@ A List is a simple list: only its items, no heading and no See all link. A headi
             "layout": { "base": { "col": 1, "span": 120, "row": 1, "rows": 150 } }
           },
           {
-            "id": "w-titl",
+            "id": "wdg-titl",
             "type": "text",
             "role": "title",
             "body": [{ "style": "heading", "text": [{ "property": "title" }] }],
             "layout": {
-              "base": { "col": 1, "span": 120, "row": 1, "link": { "to": "w-phot", "gap": 2 } }
+              "base": { "col": 1, "span": 120, "row": 1, "link": { "to": "wdg-phot", "gap": 2 } }
             }
           }
         ]
@@ -999,9 +999,9 @@ A List is a simple list: only its items, no heading and no See all link. A headi
   tab lists the presets, then the site's templates); without `config.template` it shows its
   preset (Card) as before. From a source and Custom Lists use the same templates.
   **Duplicate** (next to the picker; **Duplicate template** when a template is picked) copies the picked preset, as it shows now (facts joined, a custom Panel's count as `{count} {unit}`), or the
-  picked template, into a new `t-` file (the dev server's `POST /__editor/templates`: Save
+  picked template, into a new `tpl-` file (the dev server's `POST /__editor/templates`: Save
   never creates files) and points the List at it, saving that switch at once (unless the page has
-  other unsaved edits: then it stays unsaved and a note says "Saved as template t-…"). A copied
+  other unsaved edits: then it stays unsaved and a note says "Saved as template tpl-…"). A copied
   facts line keeps `"join": " · "`: the separator goes only between facts with a value; `basedOn` notes the preset or template it was copied from (only a note). `role` names a widget's place in the
   item (`.li__<role>`); a button's `"itemLink": true` opens the item's page; `clickable` makes the
   whole item a link. A template's optional
@@ -1012,7 +1012,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
   Card.
 
 - **The template editor** (local editor): **Theme > Templates** lists every
-  `content/templates/t-*.json`; opening one works like opening a page (its ← and Done come
+  `content/templates/tpl-*.json`; opening one works like opening a page (its ← and Done come
   back to Theme),
   and **Edit template** (next to the List's Template picker, shown only while a template is
   picked, its place always kept) jumps to it. The preview (the dev server's
@@ -1142,11 +1142,11 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 
   ```json
   {
-    "id": "w-popn",
+    "id": "wdg-popn",
     "type": "details",
     "layout": { "base": { "col": 116, "span": 5, "row": 1 } },
     "config": {
-      "template": "t-pmor",
+      "template": "tpl-pmor",
       "several": false,
       "icon": "plus",
       "screenReaderName": [{ "property": "title" }],
@@ -1157,7 +1157,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 
   | key                       | values (default first)                   | row                                                             |
   | ------------------------- | ---------------------------------------- | --------------------------------------------------------------- |
-  | `config.template`         | a template id (`t-…`)                    | **Details template**                                            |
+  | `config.template`         | a template id (`tpl-…`)                    | **Details template**                                            |
   | `config.several`          | `false` \| `true`                        | **Several open at once** (off: opening one closes the open one) |
   | `config.icon`             | `"plus"` \| `"none"`                     | **Icon**: + / × (it turns into × when open), or none            |
   | `config.screenReaderName` | parts (left out: what the summary shows) | **Screen reader name**                                          |
@@ -1324,12 +1324,12 @@ label: to a page by its id (`page`), to an item's page (`item`), or anywhere els
 opens in a new tab). A page or item that isn't there gives a `[links]` build warning and `#`:
 
 ```json
-{ "label": "About", "page": "pg-lyos" }
-{ "label": "Noor", "item": { "source": "people", "id": "p-qw7b" } }
+{ "label": "About", "page": "pag-lyos" }
+{ "label": "Noor", "item": { "source": "people", "id": "itm-qw7b" } }
 { "label": "Shop", "href": "https://shop.example.com" }
-{ "label": "Photography", "page": "pg-evsk", "all": "All photography",
-  "children": [{ "label": "People", "page": "pg-yzuw", "items": "people" }, …] }
-{ "label": "Projects", "page": "pg-cwyg", "all": "All projects", "items": "projects" }
+{ "label": "Photography", "page": "pag-evsk", "all": "All photography",
+  "children": [{ "label": "People", "page": "pag-yzuw", "items": "people" }, …] }
+{ "label": "Projects", "page": "pag-cwyg", "all": "All projects", "items": "projects" }
 ```
 
 The header's height is a number of grid rows (the Header's **Style** tab; `src/render/header-rows.js`):
@@ -1364,8 +1364,8 @@ locks it again. An empty footer shows a 96px placeholder in the editor to click.
 
 A link in the content says what it points at; its URL is made at build time
 (`src/render/hrefs.js`, `hrefOf()`), so renaming or moving a page or changing an item's slug
-never breaks one: `{ "page": "pg-k3x9" }` (a page by its id, the `"id"` in its file),
-`{ "item": { "source": "people", "id": "p-k3x9" } }` (an item's page) or
+never breaks one: `{ "page": "pag-k3x9" }` (a page by its id, the `"id"` in its file),
+`{ "item": { "source": "people", "id": "itm-k3x9" } }` (an item's page) or
 `{ "href": "https://…" }` (a full URL, `mailto:`, `#anchor`). Widget settings (a button's,
 a heading's `link`), hero photos and the menus use them; the editor picks them from one list
 (pages, items, the widget's item properties, External URL). Redirects stay paths: they are for
@@ -1381,7 +1381,7 @@ on the item's page (`/projects/#<slug>`) or, with `linkOut`, to their own site. 
 ### Pages and URLs
 
 Every page is a folder in `content/en/pages/`, and the folders are the URLs. Each page file is a
-document of `"kind": "page"` (see "Footer") with a stable `"id"` (`"pg-k3x9"`, given when the page is made): links point at it, so the folder can
+document of `"kind": "page"` (see "Footer") with a stable `"id"` (`"pag-k3x9"`, given when the page is made): links point at it, so the folder can
 move. A page's own file is
 `index.json` in its folder; home's folder is `content/en/pages/` itself:
 
@@ -1400,7 +1400,7 @@ move. A page's own file is
   page file: `pages/about.json` or `pages/people/x.json` are ignored.
 - **Templates:** a `[param]` folder (a named param: `[person]`, `[place]`, `[year]`; a-z first,
   then a-z, 0-9, dashes) is a template. Its `index.json` names its **main widget** (`"main":
-"b-…"`), whose source decides which pages exist (see "Widget sources"); its pages are sections
+"wdg-…"`), whose source decides which pages exist (see "Widget sources"); its pages are sections
   and widgets like any page (the album's back link names the folder's page, its heading's title).
   Its id is `people/[person]`, its pattern (redirects, `pathOfId`) `/people/:person/`; each route
   has `params` (`{ person: "noor" }`) and `count` (how many items match). An item's slug is its
@@ -1764,7 +1764,7 @@ while it crosses the screen), `fade-scrub` (fades in from `top 95%` to `top 55%`
 **Widget motion.** A widget (Layout, above) picks its animation in its own content:
 
 ```json
-{ "id": "w-2fq0", "type": "photo", "motion": { "animation": "parallax-y", "end": "bottom 20%" } }
+{ "id": "wdg-2fq0", "type": "photo", "motion": { "animation": "parallax-y", "end": "bottom 20%" } }
 ```
 
 `animation` is an animation id; every other key is a timing override (`TIMING_KEYS` in

@@ -135,14 +135,14 @@ const writeSection = (store, file, at, section, key) => {
   return store.set(file, `/sections/${at}`, section, { source: 'panel', key });
 };
 
-/** A copy of a section ('s') or widget ('w') with new ids (taken: the page's ids, the new ones added). */
+/** A copy of a section ('sec') or widget ('wdg') with new ids (taken: the page's ids, the new ones added). */
 function copyOf(item, kind, taken) {
   const copy = structuredClone(item);
   copy.id = newId(kind, taken);
   // a section's widgets get new ids, and their links follow the copies (a link to the original
   // widget would follow another section's: the page fails its check and the preview keeps the old)
   const ids = {};
-  for (const widget of copy.widgets || []) widget.id = ids[widget.id] = newId('w', taken);
+  for (const widget of copy.widgets || []) widget.id = ids[widget.id] = newId('wdg', taken);
   for (const widget of copy.widgets || [])
     for (const k of ['base', 'phone']) {
       const link = widget.layout?.[k]?.link;
@@ -193,7 +193,7 @@ export function addSection(store, file, type, at) {
 /** A copy of section `at` (new ids), right after it. */
 export function duplicateSection(store, file, at) {
   const list = listOf(store, file);
-  list.splice(at + 1, 0, copyOf(list[at], 's', idsOf(list)));
+  list.splice(at + 1, 0, copyOf(list[at], 'sec', idsOf(list)));
   return write(store, file, list);
 }
 
@@ -768,7 +768,7 @@ export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {
   // new ids first, so a follower processed before its leader can still point at the copy
   const made = js.map((j) => {
     const src = section.widgets[j];
-    return { j, src, copy: copyOf(src, 'w', taken) };
+    return { j, src, copy: copyOf(src, 'wdg', taken) };
   });
   const idMap = new Map(made.map(({ src, copy }) => [src.id, copy.id]));
   const remapLink = (link) => {

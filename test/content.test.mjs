@@ -18,7 +18,7 @@ function tree(files = {}) {
   const all = {
     'site.json': site,
     'animations.json': animations,
-    'pages/index.json': { version: 1, kind: 'page', id: 'pg-t041' },
+    'pages/index.json': { version: 1, kind: 'page', id: 'pag-t041' },
     'sources/people.json': { version: 1, items: [{ name: 'Noor' }] },
     ...files,
   };
@@ -126,14 +126,14 @@ test('checkContent per kind', () => {
     checkContent('pages/about/index.json', {
       version: 1,
       kind: 'page',
-      id: 'pg-t042',
+      id: 'pag-t042',
       sections: {},
     }),
     ['"sections" must be an array, not an object'],
   );
   // no main widget: it builds no pages (a warning, routes.js), it still saves
   assert.equal(
-    checkContent('pages/people/[person]/index.json', { version: 1, kind: 'page', id: 'pg-t043' })
+    checkContent('pages/people/[person]/index.json', { version: 1, kind: 'page', id: 'pag-t043' })
       .length,
     0,
   );
@@ -141,8 +141,8 @@ test('checkContent per kind', () => {
     checkContent('pages/people/[person]/index.json', {
       version: 1,
       kind: 'page',
-      id: 'pg-t044',
-      main: 'w-main',
+      id: 'pag-t044',
+      main: 'wdg-main',
     }),
     [],
   );
@@ -150,8 +150,8 @@ test('checkContent per kind', () => {
     checkContent('pages/about/index.json', {
       version: 1,
       kind: 'page',
-      id: 'pg-t045',
-      main: 'w-main',
+      id: 'pag-t045',
+      main: 'wdg-main',
     }).length,
     1,
   );
@@ -161,7 +161,7 @@ test('save: rejects bad shapes and writes nothing', () => {
   const root = tree();
   const before = read(root, 'pages/index.json');
   const r = save(root, {
-    'pages/index.json': { version: 1, kind: 'page', id: 'pg-t046', title: 'New' },
+    'pages/index.json': { version: 1, kind: 'page', id: 'pag-t046', title: 'New' },
     'animations.json': [],
   });
   assert.equal(r.status, 400);
@@ -178,7 +178,7 @@ test('save: writes every file, formatted, with no temporary files left', () => {
   let writes = 0;
   const r = save(
     root,
-    { 'pages/index.json': { version: 1, kind: 'page', id: 'pg-t047', title: 'New' } },
+    { 'pages/index.json': { version: 1, kind: 'page', id: 'pag-t047', title: 'New' } },
     () => writes++,
   );
   assert.equal(r.status, 200);
@@ -186,7 +186,7 @@ test('save: writes every file, formatted, with no temporary files left', () => {
   assert.equal(writes, 1);
   assert.equal(
     read(root, 'pages/index.json'),
-    '{ "version": 1, "kind": "page", "id": "pg-t047", "title": "New" }\n',
+    '{ "version": 1, "kind": "page", "id": "pag-t047", "title": "New" }\n',
   );
   assert.deepEqual(fs.readdirSync(path.join(root, 'content/en', 'pages')), ['index.json']);
 });
@@ -234,10 +234,10 @@ test('site.json with only name and url builds every page', async () => {
   const { buildRoutes } = await import('../src/render/routes.js');
   const { renderRoute } = await import('../src/render/render.js');
   const files = {
-    'pages/index.json': { version: 1, kind: 'page', id: 'pg-t048' },
-    'pages/about/index.json': { version: 1, kind: 'page', id: 'pg-t049' },
-    'pages/photography/index.json': { version: 1, kind: 'page', id: 'pg-t050' },
-    'pages/404/index.json': { version: 1, kind: 'page', id: 'pg-t051' },
+    'pages/index.json': { version: 1, kind: 'page', id: 'pag-t048' },
+    'pages/about/index.json': { version: 1, kind: 'page', id: 'pag-t049' },
+    'pages/photography/index.json': { version: 1, kind: 'page', id: 'pag-t050' },
+    'pages/404/index.json': { version: 1, kind: 'page', id: 'pag-t051' },
   };
   const content = loadContent(tree(files));
   for (const route of buildRoutes(content).routes) {
@@ -306,8 +306,8 @@ test('editor markers: only when rendering for the editor (dev), never in the bui
   assert.match(built.body, /data-anim="/); // animations keep their hooks
   const dev = renderRoute(home, content, { editable: true });
   assert.match(dev.body, /data-edit="pages\/index\.json#\/sections\/0\/widgets\/0\/title"/);
-  assert.match(dev.body, /data-sec="s-[a-z0-9]+"/);
-  assert.match(dev.body, /data-widget="w-[a-z0-9]+"/);
+  assert.match(dev.body, /data-sec="sec-[a-z0-9]+"/);
+  assert.match(dev.body, /data-widget="wdg-[a-z0-9]+"/);
   assert.match(dev.body, /data-curtain-edit="/);
 });
 
@@ -390,14 +390,14 @@ test('draft: pages render the unsaved edits; only existing, valid files; {} clea
       'pages/index.json': {
         version: 1,
         kind: 'page',
-        id: 'pg-t052',
+        id: 'pag-t052',
 
         sections: [
           {
-            id: 's-aaaa',
+            id: 'sec-aaaa',
             widgets: [
               {
-                id: 'w-aaaa',
+                id: 'wdg-aaaa',
                 type: 'text',
                 text: 'Draft',
                 layout: { base: { col: 1, span: 24, row: 1 } },
@@ -417,7 +417,7 @@ test('draft: pages render the unsaved edits; only existing, valid files; {} clea
   const home = (session) => loadContent(root, draftsFor(drafts, session)).pages.home;
   assert.equal(home('tab-a').sections[0].widgets[0].text, 'Draft');
   // only that session's preview: no marker, another tab or an unknown one get the saved file
-  const saved = { version: 1, kind: 'page', id: 'pg-t041' };
+  const saved = { version: 1, kind: 'page', id: 'pag-t041' };
   for (const s of [null, undefined, 'tab-b', '__proto__', 'constructor'])
     assert.deepEqual(home(s), saved);
   // another tab's drafts leave tab-a's alone

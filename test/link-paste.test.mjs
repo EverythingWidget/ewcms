@@ -45,7 +45,7 @@ test('F50: a copied editor link pastes as the link it is, not as the preview add
     );
   }
   // a page link too (it has no URL at all while edited)
-  const page = { page: 'pg-abcd' };
+  const page = { page: 'pag-abcd' };
   const { document } = parseHTML(
     `<html><body><p><a href="${DRAFT}" data-ts-link="${esc(JSON.stringify(page))}">About</a></p></body></html>`,
   );

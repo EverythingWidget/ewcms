@@ -258,10 +258,10 @@ test('the type specimen renders: the full page (dev middleware) and its section 
   for (const [s] of LINE_STYLES) assert.match(body, new RegExp(`class="ts ts--${s}"`), s);
   assert.match(body, /Statement · P/);
   const file = pageFile(SPECIMEN_PAGE);
-  const r = renderOp(render, SITE_A, {}, { path: TYPE_SPECIMEN, file, ids: ['s-type'] });
+  const r = renderOp(render, SITE_A, {}, { path: TYPE_SPECIMEN, file, ids: ['sec-type'] });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.match(r.body.html['s-type'], /data-sec="s-type"/);
-  assert.match(r.body.html['s-type'], /Subheading · H3/);
+  assert.match(r.body.html['sec-type'], /data-sec="sec-type"/);
+  assert.match(r.body.html['sec-type'], /Subheading · H3/);
   assert.equal(
     renderOp(render, SITE_A, {}, { path: TYPE_SPECIMEN, file: pageFile('about'), ids: [] }).status,
     400,

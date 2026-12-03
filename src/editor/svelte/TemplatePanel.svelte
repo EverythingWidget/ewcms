@@ -117,7 +117,7 @@
   };
   const locksClickable = $derived(widgets.some((w) => ofType(w)?.clearsClickable));
   const card = $derived({
-    id: section?.id || 's-tpl',
+    id: section?.id || 'sec-tpl',
     name: (typeof tpl?.name === 'string' && tpl.name.trim()) || '',
     // title from role so WidgetRow shows Type / role (nameOf reads title, not role)
     widgets: widgets.map((w) => (w?.role && !w.title ? { ...w, title: w.role } : w)),

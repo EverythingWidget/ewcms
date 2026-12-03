@@ -90,7 +90,7 @@ optional (only when asked to redo or clear mocks).
 
 Editor state (the preview's page with its row's active fill, a selected widget, an update
 available or not, many pages): `<EditorState path="/about/" pages="many" update="available"
-widget="w-1">{#snippet children(live)}…{/snippet}</EditorState>` (`kit/README.md`, Editor state).
+widget="wdg-1">{#snippet children(live)}…{/snippet}</EditorState>` (`kit/README.md`, Editor state).
 
 Import everything from `'../kit/index.js'` (from a mock). Real editor components, if you need
 one the kit lacks: `'../../src/editor/svelte/<Name>.svelte'` (Button, Section, Field, Select,
@@ -185,7 +185,7 @@ link colour, eye, Duplicate, Delete; no grip, no order). Put it in a `<ul>`.
   `hero`, `intro` ("Statement"), `button`, `list`, …
   (`src/widgets/index.js`).
 
-Own data: `sampleLive([{ id: 's-1', name: 'Work', enabled: false, widgets: [widget('b-1', 'grid', 'People')] }])`.
+Own data: `sampleLive([{ id: 'sec-1', name: 'Work', enabled: false, widgets: [widget('wdg-1', 'grid', 'People')] }])`.
 
 ## 6. Design rules
 

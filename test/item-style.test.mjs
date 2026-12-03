@@ -19,7 +19,7 @@ import { WIDGET_TYPES } from '../src/widgets/index.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
-const T = 'templates/t-ab12.json';
+const T = 'templates/tpl-ab12.json';
 const tpl = (style) =>
   template({
     name: 'People card',
@@ -139,9 +139,9 @@ test('presets are style values; Duplicate writes them out; a template copy keeps
   for (const k of GRID_STYLE_KEYS) assert.equal(card.style[k], undefined, k);
   assert.deepEqual(checkContent(T, card), []);
   const again = cloneTemplate(
-    { ...base, templates: { 't-ab12': tpl({ radius: 8 }) } },
+    { ...base, templates: { 'tpl-ab12': tpl({ radius: 8 }) } },
     '',
-    't-ab12',
+    'tpl-ab12',
   );
   assert.deepEqual(again.style, { radius: 8 });
 });
@@ -172,17 +172,17 @@ test('one fill: no item style background; the Style tab rows are retired', () =>
 test('ewcms check: a leftover style.background or hoverBackground warns where the fill went', () => {
   // a warning, not a problem: the template still loads (assertContent doesn't throw)
   const msg = (s) => {
-    assert.deepEqual(checkContent('templates/t-prow.json', tpl(s)), []);
+    assert.deepEqual(checkContent('templates/tpl-prow.json', tpl(s)), []);
     return contentWarnings().join('\n');
   };
   const bg = msg({ border: 'bottom', background: 'transparent' });
   assert.match(bg, /"style\.background" is gone: an item's fill \(on hover too\) is its template's Background in content\/theme\.json/);
-  assert.match(bg, /"roleColors\.<theme>\.templates\.t-prow\.background"/);
+  assert.match(bg, /"roleColors\.<theme>\.templates\.tpl-prow\.background"/);
   assert.match(bg, /Remove "style\.background" \(it was "transparent"\)/);
   assert.equal(contentWarnings().length, 1);
   assert.match(msg({ hoverBackground: 'surface' }), /"style\.hoverBackground" is gone: .*\(it was "surface"\)/);
   // without it: fine, no warning
-  assert.deepEqual(checkContent('templates/t-prow.json', tpl({ border: 'bottom' })), []);
+  assert.deepEqual(checkContent('templates/tpl-prow.json', tpl({ border: 'bottom' })), []);
   assert.deepEqual(contentWarnings(), []);
 });
 

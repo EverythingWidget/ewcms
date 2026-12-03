@@ -13,8 +13,8 @@ const F = 'pages/index.json';
 const page = (s) => ({
   version: 1,
   kind: 'page',
-  id: 'pg-t001',
-  sections: [{ id: 's-t001', widgets: [], ...s }],
+  id: 'pag-t001',
+  sections: [{ id: 'sec-t001', widgets: [], ...s }],
 });
 
 test('a section height is auto by default; "fit" is no height', () => {
