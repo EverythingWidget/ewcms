@@ -1,15 +1,31 @@
 // Mounts one real Svelte component (compiled, no hand-made copy of its logic) in linkedom, for the
 // behaviour tests of the editor's small controls (SegmentedControl, Switch).
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { registerHooks } from 'node:module';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
-import { compile } from 'svelte/compiler';
+import { compile, compileModule } from 'svelte/compiler';
 
 export const { window, document } = parseHTML('<!doctype html><html><body></body></html>');
 
 let dir;
 let svelte;
+const clientUrl = new URL('src/index-client.js', import.meta.resolve('svelte/package.json')).href;
+
+// a stylesheet imported as text (`./x.scss?raw`, as Vite does): its source
+registerHooks({
+  load(url, context, next) {
+    if (!/\.scss\?raw$/.test(url)) return next(url, context);
+    const file = fileURLToPath(url.replace(/\?raw$/, ''));
+    return {
+      format: 'module',
+      source: `export default ${JSON.stringify(readFileSync(file, 'utf8'))};`,
+      shortCircuit: true,
+    };
+  },
+});
 
 /** Set the DOM globals up (once) and the client build of Svelte. */
 async function boot() {
@@ -65,9 +81,7 @@ async function boot() {
   globalThis.cancelAnimationFrame ??= (id) => clearTimeout(id);
   dir = await mkdtemp(join('node_modules', '.dom-test-'));
   // the client build (a plain import of 'svelte' is the server's under Node)
-  svelte = await import(
-    new URL('src/index-client.js', import.meta.resolve('svelte/package.json')).href
-  );
+  svelte = await import(clientUrl);
 }
 
 const built = new Map();
@@ -83,15 +97,37 @@ async function build(name) {
   const file = join(dir, `${name}.mjs`);
   built.set(name, file);
   // a relative import is resolved against the component's own folder (a lib/ module); a
-  // sibling component is compiled the same way
-  let code = js.code.replace(
-    /(from\s+)'(\.\.?\/[^']+\.js)'/g,
-    (_, f, rel) => `${f}'${pathToFileURL(resolve('src/editor/svelte', rel)).href}'`,
-  );
-  for (const [, f, rel] of [...code.matchAll(/(from\s+)'\.\/([\w-]+\.svelte)'/g)]) {
-    code = code.replace(`${f}'./${rel}'`, `${f}'${pathToFileURL(await build(rel)).href}'`);
+  // sibling component is compiled the same way, and so is a .svelte.js module (runes in a
+  // module: ui.svelte.js, modals.svelte.js)
+  await writeFile(file, await relink(js.code, resolve('src/editor/svelte')));
+  return file;
+}
+
+/** Point a compiled file's relative imports at the real files (a rune module and a component: their compiled copies). */
+async function relink(code, from) {
+  // the client build for `import … from 'svelte'` (onDestroy, tick, …) too
+  code = code.replace(/(from\s+)'svelte'/g, `$1'${clientUrl}'`);
+  const out = [];
+  let last = 0;
+  for (const m of code.matchAll(/(from\s+)'(\.\.?\/[^']+)'/g)) {
+    const [whole, kw, rel] = m;
+    const abs = resolve(from, rel);
+    let target = pathToFileURL(abs).href;
+    if (abs.endsWith('.svelte')) target = pathToFileURL(await build(abs.split('/').pop())).href;
+    else if (abs.endsWith('.svelte.js')) target = pathToFileURL(await buildModule(abs)).href;
+    out.push(code.slice(last, m.index), `${kw}'${target}'`);
+    last = m.index + whole.length;
   }
-  await writeFile(file, code);
+  return out.join('') + code.slice(last);
+}
+
+/** Compile a .svelte.js module (its runes) to a module file. */
+async function buildModule(abs) {
+  if (built.has(abs)) return built.get(abs);
+  const file = join(dir, `${abs.split('/').pop()}-${built.size}.mjs`);
+  built.set(abs, file);
+  const { js } = compileModule(await readFile(abs, 'utf8'), { filename: abs, generate: 'client' });
+  await writeFile(file, await relink(js.code, resolve(abs, '..')));
   return file;
 }
 
@@ -108,6 +144,12 @@ export async function load(name) {
     flushSync,
     createRawSnippet,
   };
+}
+
+/** The compiled .svelte.js module src/editor/svelte/<name> (its runes run): the same instance a loaded component imports. */
+export async function loadModule(name) {
+  await boot();
+  return import(pathToFileURL(await buildModule(resolve('src/editor/svelte', name))).href);
 }
 
 /** Remove the compiled copies. */
