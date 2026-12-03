@@ -19,7 +19,7 @@
   (nothing shows). A preview too narrow for the whole bar puts the text marks into a "…" menu (the widget's
   own width doesn't matter). Its end: the layout part, the Auto height toggle (and Shrink to fit, a type with
   `scaleToFit`: shortcuts to the pop-up's Layout tab, ../widget-layout.js) and its size and place
-  (`60×34 · 30:17`, `64×auto · 16:9`), on every widget (one without text: that part alone). The edit itself is preview-edit.js's
+  (`64×22 · 4×1`, `64×auto`), on every widget (one without text: that part alone). The edit itself is preview-edit.js's
   (rich.js).
 -->
 <script>
@@ -164,7 +164,7 @@
   const sizeText = $derived.by(() => {
     if (!place) return '';
     const t = tagParts(place, null, auto);
-    return t.ratio ? `${t.size} · ${t.ratio}` : t.size;
+    return `${t.size} · ${t.pos}`;
   });
   // Auto height: the Layout tab's Size Auto ↔ Rows at the rows it shows now (one code path)
   const toggleAuto = () => {
@@ -587,7 +587,7 @@
         tall as they are wide. It shows while a widget is selected. Drag the widget to move it, its
         handles to resize it: it snaps to the cells. Arrow keys nudge it (Shift: 5).
         <b>Shift+Arrow</b> also pushes the linked widgets below: that is how you make room between
-        sections. Esc deselects. Here: width × height · row:column.</InfoHelp
+        sections. Esc deselects. Here: width × height · row × column.</InfoHelp
       >
     </div>
 

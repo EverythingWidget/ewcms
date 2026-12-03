@@ -10,16 +10,15 @@ const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 
 
 test('tag: size and place only, a changed part highlighted while dragged', () => {
   const p = { col: 88, span: 13, row: 154, rows: 7 };
-  assert.equal(parts(p), '13×7 · 154:88');
+  assert.equal(parts(p), '13×7 · 154×88');
   assert.deepEqual(tagParts(p, { ...p }), {
     size: '13×7',
-    pos: '154:88',
-    ratio: '13:7',
+    pos: '154×88',
     sizeCh: false,
     posCh: false,
   });
-  assert.equal(parts(p, { ...p, col: 80 }), '13×7 · <b class="ch">154:88</b>');
-  assert.equal(parts(p, { ...p, rows: 6 }), '<b class="ch">13×7</b> · 154:88');
+  assert.equal(parts(p, { ...p, col: 80 }), '13×7 · <b class="ch">154×88</b>');
+  assert.equal(parts(p, { ...p, rows: 6 }), '<b class="ch">13×7</b> · 154×88');
   const el = { style: { getPropertyValue: (k) => ({ '--fr': '154', '--frs': '' })[k] ?? '' } };
   const win = {
     getComputedStyle: () => ({
@@ -41,12 +40,12 @@ test('the preview tag starts with the Auto toggle: off, on (`64×auto`), a fixed
   const p = { col: 1, span: 64, row: 4, rows: 29 };
   const off = tagHtml(p);
   assert.match(off, /^<i class="auto" data-auto [^>]*><svg viewBox="0 0 320 512"/);
-  assert.match(off, /<\/i>64×29 · 4:1$/);
+  assert.match(off, /<\/i>64×29 · 4×1$/);
   const on = tagHtml(p, null, true);
   assert.match(on, /^<i class="auto is-on" data-auto /);
-  assert.match(on, /<\/i>64×auto · 4:1$/);
+  assert.match(on, /<\/i>64×auto · 4×1$/);
   // auto: a drag changing only its rows doesn't mark its size changed
-  assert.match(tagHtml(p, { ...p, rows: 3 }, true), /<\/i>64×auto · 4:1$/);
+  assert.match(tagHtml(p, { ...p, rows: 3 }, true), /<\/i>64×auto · 4×1$/);
   const css = src('overlay.js');
   assert.match(css, /\.label \.auto \{[^}]*width: 20px; height: 16px;/);
   assert.match(css, /\.label \.auto svg \{ position: static;/);
@@ -66,21 +65,15 @@ test('the size text', () => {
   assert.equal(tagParts(p, null, true).size, '64×auto');
 });
 
-test("the toolbar size badge shows the widget's reduced cell ratio, not its row:col place", () => {
-  // 60×34 cells at row 39, col 1 used to read "60×34 · 39:1" (the place, which looks like a ratio)
+test("the toolbar size badge shows the widget's place after its size, as row×col", () => {
   const video = tagParts({ col: 1, span: 60, row: 39, rows: 34 });
   assert.equal(video.size, '60×34');
-  assert.equal(video.ratio, '30:17');
-  assert.equal(video.pos, '39:1');
-  assert.notEqual(video.ratio, video.pos);
+  assert.equal(video.pos, '39×1');
+  assert.equal(`${video.size} · ${video.pos}`, '60×34 · 39×1');
   const map = tagParts({ col: 1, span: 60, row: 1, rows: 34 });
-  assert.equal(map.ratio, '30:17');
-  assert.notEqual(map.ratio, '1:1', "1:1 was the map's place (row 1, col 1), not its ratio");
-  assert.equal(tagParts({ col: 5, span: 16, row: 2, rows: 9 }).ratio, '16:9');
-  assert.equal(tagParts({ col: 1, span: 8, row: 1, rows: 8 }).ratio, '1:1');
-  assert.equal(tagParts({ col: 1, span: 21, row: 1, rows: 9 }).ratio, '7:3');
+  assert.equal(`${map.size} · ${map.pos}`, '60×34 · 1×1');
   const bar = src('svelte/WidgetToolbar.svelte');
-  assert.match(bar, /t\.ratio \? `\$\{t\.size\} · \$\{t\.ratio\}` : t\.size/);
+  assert.match(bar, /`\${t\.size} · \${t\.pos}`/);
 });
 
 test('the on-widget tag is hidden', () => {

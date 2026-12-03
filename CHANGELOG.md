@@ -258,10 +258,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
-- **Fixed: the widget toolbar size badge shows the widget's cell ratio.** The readout is
-  `60×34 · 30:17` (span×rows, then the reduced ratio of those cells). It used to repeat the
-  widget's place (`row:col`), which looked like a ratio: a 60×34 video at row 39, column 1
-  read `60×34 · 39:1`, and a map at row 1, column 1 read `60×34 · 1:1`.
+- **The widget toolbar size badge uses × for the place too.** The readout is still the
+  size and the place (`60×34 · 39×1`: span×rows, then row×column). The colon between
+  row and column is gone, so both parts use the same ×.
 
 - **Fixed: the line from a widget or section row to its settings pop-up stays on the row's
   left and is drawn under the pop-up.** On a narrow editor the pages panel sits under the
