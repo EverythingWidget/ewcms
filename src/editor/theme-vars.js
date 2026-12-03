@@ -13,11 +13,13 @@
  * (its page file's "palette", the page's Style tab: applyPagePalette, the view's data-palette and
  * <html>'s --palette-n, as the client does on a page change) and the header's height in grid rows
  * (header.json rows and rowsPhone, the Header's Style tab: applyHeaderRows, the head's
- * <style id="header-rows">; lib/needs-reload.js headerKey leaves them out).
+ * <style id="header-rows">; lib/needs-reload.js headerKey leaves them out) and where the header's menu
+ * sits (header.json menu, dragged in the Header: applyHeaderMenu, the nav's style).
  */
 import { schemeOf, themeVars } from '../render/theme.js';
 import { roleColorsStyle, pagePaletteAttr } from '../render/colors.js';
 import { headerRowsCss } from '../render/header-rows.js';
+import { menuOf, menuStyle } from '../render/header-menu.js';
 import { applyPalette } from '../client/palette.js';
 
 const ROOT_BLOCK = /\s*:root:root\s*\{[^}]*\}/g;
@@ -104,4 +106,15 @@ export function applyHeaderRows(doc, header) {
     doc.head.append(el);
   }
   if (el.textContent.trim() !== css) el.textContent = css;
+}
+
+/**
+ * Put header.json's menu area on the preview's document `doc`: the nav's own style (the area's
+ * variables, header-menu.js; none: the whole header). It replaces what a drag left on the nav.
+ */
+export function applyHeaderMenu(doc, header) {
+  const nav = doc?.querySelector?.('[data-header-menu]');
+  if (!nav) return;
+  const style = menuStyle(menuOf(header));
+  if (nav.style.cssText !== style) nav.style.cssText = style;
 }

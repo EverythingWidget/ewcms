@@ -67,6 +67,7 @@ import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
 import { checkPagePalette, leftoverRoleColorsProblems, roleColorsProblems } from './colors.js';
 import { checkHeaderRows } from './header-rows.js';
+import { checkMenu } from './header-menu.js';
 import { styleProblems } from '../widgets/list/item-style.js';
 import { SITE_SLOTS } from './custom-code.js';
 
@@ -212,7 +213,7 @@ function checkCustomCodeSlot(v, at) {
 }
 
 /**
- * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone? }, item { label, page | item | href, all?, items?,
+ * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, all?, items?,
  * children? }. Items can have one level of children. Whether a page exists needs the routes: the
  * templates warn about that (header.js linkOf). "logo" is an image path; "cta" is
  * { show?, label?, page | item | href } — a button at the end of the menu.
@@ -224,6 +225,8 @@ function checkHeader(d) {
   out.push(...roleColorsProblems(d.roleColorsName));
   // its height in grid rows (the Header's Style tab: header-rows.js); left out, the theme's
   out.push(...checkHeaderRows(d));
+  // where its menu sits in it (moved in the editor like a widget: header-menu.js)
+  out.push(...checkMenu(d));
   if (isObject(d.cta)) {
     out.push(...optional(d.cta, { show: 'boolean', label: 'string' }).map((p) => `cta: ${p}`));
     if (['page', 'item', 'href'].some((k) => d.cta[k] !== undefined)) {

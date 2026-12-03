@@ -29,6 +29,7 @@ import {
   extAttrs,
   isExternal,
   ed,
+  editable,
   coverOf,
   imagesOf,
   itemHref,
@@ -40,6 +41,7 @@ import { schemaOf } from '../schemas.js';
 import { HEADER, STRINGS, contentPath } from '../files.js';
 import { t } from '../strings.js';
 import { withRoleColors } from '../colors.js';
+import { menuOf, menuStyle } from '../header-menu.js';
 
 /** A class list with header.json's role colors added (none picked: the site's). */
 const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);
@@ -197,15 +199,21 @@ function ctaMark(ctx, cls) {
 export function header(ctx) {
   const { site } = ctx;
   const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
+  // header.json "menu" (header-menu.js): the nav is an item of the header's own grid layer; the
+  // editor always has the layer (the menu is arranged on it), the published page only with a
+  // menu (without one: the nav in the header's grid, as it always was)
+  const menu = menuOf(ctx.header);
+  const style = menuStyle(menu);
+  const nav = html`<nav class="nav"${menu || editable ? ` data-header-menu${style ? ` style="${style}"` : ''}` : ''} aria-label="${esc(t(ctx, 'header.main'))}">
+      <div class="nav__pill">
+        ${items.map((item, i) => navItem(ctx, item, i)).join('\n        ')}${ctaOf(ctx) ? `\n        ${ctaMark(ctx, 'btn glass nav__cta')}` : ''}
+      </div>
+    </nav>`;
   return html`
   <header class="${themed(ctx, 'header')}" data-header>
     ${logoMark(ctx)}
 
-    <nav class="nav" aria-label="${esc(t(ctx, 'header.main'))}">
-      <div class="nav__pill">
-        ${items.map((item, i) => navItem(ctx, item, i)).join('\n        ')}${ctaOf(ctx) ? `\n        ${ctaMark(ctx, 'btn glass nav__cta')}` : ''}
-      </div>
-    </nav>
+    ${menu || editable ? `<div class="header__grid" data-header-grid>\n    ${nav}\n    </div>` : nav}
 
     <div class="header__right">
       <span class="header__clock"><span class="header__clock-dot"></span><span${ed(STRINGS, ['header', 'clock'])}>${esc(t(ctx, 'header.clock'))}</span> <time data-clock="${esc(site.timezone)}">--:--</time></span>

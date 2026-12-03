@@ -33,6 +33,10 @@ import {
 import { getRoutes } from '../../render/routes.js';
 import { isObject } from '../../render/is.js';
 import { HEADER_ROW_KEYS } from '../../render/header-rows.js';
+import { MENU_KEY } from '../../render/header-menu.js';
+
+/** header.json's keys the editor puts on the preview as typed (its rows, where its menu sits). */
+export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, MENU_KEY];
 
 /** Files that never reload the preview: rendered in place, or never shown. */
 export const IN_PLACE = [FOOTER, ANIMATIONS, REDIRECTS, THEME];
@@ -80,14 +84,15 @@ export function siteKey(files) {
 }
 
 /**
- * header.json as one string, without its rows (the header's height: ../theme-vars.js puts them
- * on the preview as typed): equal before and after, only the rows changed (or nothing).
+ * header.json as one string, without its rows (the header's height) and its menu's area (where
+ * the menu sits): ../theme-vars.js puts them on the preview as typed. Equal before and after,
+ * only those changed (or nothing).
  */
 export function headerKey(files) {
   const header = files?.[HEADER];
   if (!isObject(header)) return JSON.stringify(header ?? null);
   const rest = Object.fromEntries(
-    Object.entries(header).filter(([k]) => !HEADER_ROW_KEYS.includes(k)),
+    Object.entries(header).filter(([k]) => !HEADER_LIVE_KEYS.includes(k)),
   );
   return JSON.stringify(rest);
 }
