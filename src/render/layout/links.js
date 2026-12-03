@@ -7,6 +7,8 @@
  *   "phone": { ..., "link": { "to": "w-7qpa", "gap": -1 } }   (the phone grid's)
  *
  * so it moves when the widget it follows grows or shrinks (its content at another width).
+ * Gap 0 (edges touching) is the same link: the editor writes it when a widget is placed or
+ * resized flush under another (./auto-follow.js), never when a page is loaded.
  * One widget it follows (its leader), any number following one widget, chains; never a loop,
  * never a widget of another section. On the phone a widget without a phone layout of its own
  * follows the one before it in its section's default stack (grid.js phoneStack); one with a

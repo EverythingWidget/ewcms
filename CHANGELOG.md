@@ -258,6 +258,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Widgets left flush under another follow it automatically (gap 0).** Drop or resize a widget
+  so its top sits on another widget's bottom (their columns overlapping) and the editor writes
+  the usual link `{ to, gap: 0 }` on the layout being edited (desktop or phone). A solid accent
+  bar marks the joined edge; **Detach** there and in the Layout tab unlinks and leaves the
+  widget where it is. Existing pages are not rewritten on load. A follow with a gap (the
+  circles) still works as before; moving a gap-0 follow off the edge unlinks it.
+
 - **A duplicated widget lands slightly offset from the original (F45).** The copy is two cells
   right and two down (two left when it would pass the section's right edge), so it is a
   visible separate copy you can pick up and move. Other widgets stay where they are: no

@@ -10,7 +10,7 @@
   toolbar.
 -->
 <script>
-  import { NEW_ROWS, layerWidget, setWidget } from '../layout-ops.js';
+  import { NEW_ROWS, layerWidget, linkWidget, setWidget } from '../layout-ops.js';
   import { ASPECTS, linkOf, ratioOf, sizeOf } from '../../render/layout/index.js';
   import { widgetType } from '../../widgets/index.js';
   import { nameOf } from './content-groups.js';
@@ -19,6 +19,7 @@
   import Position from './Position.svelte';
   import { fillOf, placeOfBox, placementOf, placesOf } from '../../render/layout/place.js';
   import { scaledToFit } from '../../render/layout/type.js';
+  import Button from './Button.svelte';
   import Field from './Field.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
@@ -55,6 +56,14 @@
   });
 
   const phoneView = $derived(ui.viewport === 'phone');
+  // Detach: unlink and keep the row the preview shows (no jump)
+  function shownStart() {
+    const el = bridge.doc?.querySelector?.(`[data-id="${CSS.escape(id)}"]`);
+    const n = parseInt(el?.style.getPropertyValue('--fr') ?? '', 10);
+    return Number.isInteger(n) && n > 0 ? n : undefined;
+  }
+  const detach = () =>
+    linkWidget(live.store, file, at, j, null, 0, { phone: phoneView, row: shownStart() });
 
   // the rows it shows now (the preview's), so a size it is given keeps its height
   const shownRows = () => rowsShown(bridge.doc, id, widget, phoneView, NEW_ROWS);
@@ -254,13 +263,22 @@
     {:else if part === 'layer'}
       {#if !parts.includes('size')}<div class="wl__row">{@render layerSet()}</div>{/if}
     {:else if part === 'link'}
+      {#if link}
+        <Field type="none" label="Follows">
+          {#snippet actions()}
+            <Button variant="text" size="tiny" onclick={detach}>Detach</Button>
+          {/snippet}
+        </Field>
+      {/if}
       <Hint>
-        {#if link}Follows {leader}, gap {link.gap}{:else}Free (not linked){/if}<InfoHelp
+        {#if link}{leader}, gap {link.gap}{#if link.gap === 0} · edges touching{/if}{:else}Free (not linked){/if}<InfoHelp
           label="About links"
-          ><b>Linked</b>: a widget that follows another sits under it, a gap of rows apart, and
-          moves when it grows or moves. To link, drag the filled circle above the selected widget
-          onto the empty circle under another. To unlink, drop it anywhere else, or click the line
-          and press Delete. Desktop and Phone have their own links.</InfoHelp
+          ><b>Linked</b>: a widget that follows another sits under it, a gap of rows apart (gap 0:
+          their edges touch), and moves when it grows or moves. Leave one immediately under another
+          and it is linked automatically. To link with a gap, drag the filled circle above the
+          selected widget onto the empty circle under another. To unlink, use Detach on the joined
+          edge or here (it stays where it is), drop the filled circle anywhere else, or click the
+          line and press Delete. Desktop and Phone have their own links.</InfoHelp
         >
       </Hint>
     {:else if part === 'box'}

@@ -30,7 +30,8 @@
  *             bottom circle (in its section; widgets that would make a loop show none) links
  *             it: it follows that widget, keeping where it is (the gap: the rows between them
  *             now, negative when they overlap); dropped anywhere else, a linked widget is free
- *             again (onlink). A line joins every leader's bottom to its followers' tops; a
+ *             again (onlink). A line joins every leader's bottom to its followers' tops (a solid
+ *             joined-edge bar when the gap is 0, with Detach); a
  *             click on one selects that link, Delete or Backspace removes it. The phone
  *             preview shows and edits the phone links. No page text is selected
  *             while a circle is dragged (user-select off on the page until it ends).
@@ -152,6 +153,15 @@ svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: no
 .link.is-temp { stroke-dasharray: 4 4; }
 .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
 .gap { fill: ${T.accent}; font: 500 ${T.fsXs} ${T.font}; paint-order: stroke; stroke: ${T.black}; stroke-width: 3px; }
+.joins { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.join { position: absolute; height: 12px; pointer-events: auto; cursor: pointer; }
+.join__bar { position: absolute; left: 0; right: 0; top: 50%; height: 4px; translate: 0 -50%; background: ${T.accent}; pointer-events: none; }
+.join__cap { position: absolute; top: 50%; width: 8px; height: 12px; translate: 0 -50%; background: ${T.accent}; pointer-events: none; }
+.join__cap--l { left: 0; }
+.join__cap--r { right: 0; }
+.detach { display: none; position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: 24px; padding: 0 12px; border: 0; border-radius: ${T.radiusSm}; background: ${T.black}; color: ${T.accent}; font: 500 ${T.fsXs}/1 ${T.font}; pointer-events: auto; cursor: pointer; }
+.join.is-near .detach { display: block; }
+.detach:hover, .detach:focus-visible { background: ${T.accent}; color: ${T.black}; }
 `;
 
 /**
@@ -343,10 +353,11 @@ export function createOverlay({
     const shadow = host.attachShadow({ mode: 'open' });
     const dots = '<i class="dot" data-dot="top"></i><i class="dot" data-dot="bottom"></i>';
     resetLinks();
-    shadow.innerHTML = `<style>${STYLE}</style><div class="layer"><div class="grids"></div><svg class="links" xmlns="${SVG}"></svg><div class="box peek" hidden><span class="tag"></span></div><div class="secrow" hidden><span class="count"></span></div><div class="box hover" hidden></div><div class="box sel" hidden><span class="label"></span><i class="edge" data-h="w"></i><i class="edge" data-h="e"></i><i class="edge" data-h="n"></i><i class="edge" data-h="s"></i>${HANDLES.map((h) => `<i class="handle" data-h="${h}"></i>`).join('')}${dots}</div><div class="targets"></div><div class="multi"></div><div class="marquee" hidden></div><div class="blocks"></div></div>`;
+    shadow.innerHTML = `<style>${STYLE}</style><div class="layer"><div class="grids"></div><svg class="links" xmlns="${SVG}"></svg><div class="joins"></div><div class="box peek" hidden><span class="tag"></span></div><div class="secrow" hidden><span class="count"></span></div><div class="box hover" hidden></div><div class="box sel" hidden><span class="label"></span><i class="edge" data-h="w"></i><i class="edge" data-h="e"></i><i class="edge" data-h="n"></i><i class="edge" data-h="s"></i>${HANDLES.map((h) => `<i class="handle" data-h="${h}"></i>`).join('')}${dots}</div><div class="targets"></div><div class="multi"></div><div class="marquee" hidden></div><div class="blocks"></div></div>`;
     S.root = shadow.querySelector('.layer');
     S.els.grids = S.root.querySelector('.grids');
     S.els.links = S.root.querySelector('.links');
+    S.els.joins = S.root.querySelector('.joins');
     S.els.hover = S.root.querySelector('.hover');
     S.els.peek = S.root.querySelector('.peek');
     S.els.tag = S.root.querySelector('.tag');

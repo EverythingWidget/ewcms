@@ -91,6 +91,13 @@ export {
 } from './grid.js';
 export { clampSpaceRows, siteSectionSpaceOf, siteSectionSpacePhoneOf, spaceRows } from './space.js';
 export { linkOf, linkProblems, makesLoop } from './links.js';
+export {
+  autoFollowLink,
+  autoFollowUnder,
+  isFlushUnder,
+  pickFlushLeader,
+  sharedColumns,
+} from './auto-follow.js';
 /** A section's minimum height: its content, or a third, a half or all of the screen's. */
 export const HEIGHTS = ['custom', 'fit', 'third', 'half', 'full'];
 /** The most rows a custom height can ask for. */

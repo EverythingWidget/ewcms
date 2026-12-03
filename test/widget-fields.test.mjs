@@ -55,7 +55,8 @@ test('no layout number fields on a widget (placed and sized in the preview)', ()
     'label="Rows"',
   ])
     assert.ok(!l.includes(label), label);
-  assert.match(l, /Follows \{leader\}, gap \{link\.gap\}/);
+  assert.match(l, /label="Follows"/);
+  assert.match(l, /\{leader\}, gap \{link\.gap\}/);
   const ops = readRoot('src/editor/layout-ops.js');
   assert.ok(!/export function (setColumns|setGap)\b/.test(ops));
 });

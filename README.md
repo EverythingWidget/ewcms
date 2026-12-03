@@ -594,7 +594,9 @@ every section is a grid of **widgets** (`src/render/layout/`):
   or shrinks (text wrapping at another width, an aspect photo) its followers move with it, and
   theirs with them. One leader per widget, any number of followers per leader, chains; no loops
   and no links to another section (validation rejects both, and a link to a widget that isn't
-  there). New widgets start free; the editor links them (Visual editor).
+  there). New widgets start free; the editor links them (Visual editor). Gap 0 means the edges
+  touch: the editor writes that link when a widget is placed or resized flush under another
+  (overlapping columns), never when a page is loaded (`src/render/layout/auto-follow.js`).
 - **Real rows** (`src/render/layout/flow.js`, applied by `src/client/modules/rows.js`): on the
   page, every auto or aspect widget is measured (its content, or its width × ratio) and spans the
   whole rows that needs (a fixed-rows widget keeps its rows). Then the links are resolved in their
@@ -1026,12 +1028,14 @@ A List is a simple list: only its items, no heading and no See all link. A headi
       before it). Every value takes `{property}` chips: type `{name}` or pick one from the
       source's properties.
     - **Layout** (`WidgetLayout.svelte`, as a page widget's): its height (**Auto height | Rows |
-      Aspect**) and **Layer**, what it **Follows** (its link and gap), its content box,
+      Aspect**) and **Layer**, what it **Follows** (its link and gap, and **Detach**),
+      its content box,
       placement and Shrink to fit; an inner List's **Arrangement**, **Columns** and **Space
       between items**. In the phone preview it shows the phone's.
     - **The Grid Engine**: the template's widgets are placed and sized on the preview grid
       exactly as a page's (`overlay.js`): drag one to move it, drag its handles to resize it,
-      drag its top circle onto another widget's bottom circle to make it follow that one,
+      drag its top circle onto another widget's bottom circle to make it follow that one, or leave
+      it flush under another to follow at gap 0,
       Ctrl/Cmd+click or a box on the empty grid to select several and move them together, the
       arrow keys to nudge; the tag's Auto toggle; a Custom height item's bottom edge sets its
       rows. Each is one undo step. In the phone preview a drag edits the phone areas (the
@@ -1929,12 +1933,15 @@ Links, buttons and forms in the preview don't act on clicks (Alt+click follows a
 below their bottom edge. Drag a widget's **top circle onto another widget's bottom circle** (the
 widgets it may follow show theirs while you drag: its section's, none that would make a loop)
 to link it: it follows that widget from then on, staying where it is (the gap is the rows
-between them now, negative when they overlap). Drop the circle anywhere else to unlink it (it
-stays on the row it shows). A
-line joins each leader's bottom to its followers' tops (with the gap next to the selected
-widget's); click a line to select that link and press **Delete** (or Backspace) to remove it.
-Dragging a linked widget up or down keeps the link and changes its gap (its label shows it), and
-the widgets that follow it move along live. A filled top circle marks a widget that follows one.
+between them now, negative when they overlap). Leave a widget immediately under another (their
+columns overlapping) and it is linked automatically with gap 0: a solid bar on the joined edge,
+with **Detach** (it stays where it is). The same Detach is in the Layout tab. Existing pages are
+not rewritten when they load. Drop the circle anywhere else to unlink it (it stays on the row it
+shows). A line joins each leader's bottom to its followers' tops (with the gap next to the
+selected widget's; a gap-0 follow shows the bar instead); click a line to select that link and
+press **Delete** (or Backspace) to remove it. Dragging a gapped follow up or down keeps the link
+and changes its gap (its label shows it); moving a gap-0 follow off the edge unlinks it. The
+widgets that follow a leader move along live. A filled top circle marks a widget that follows one.
 **The grid** shows by itself, only while a widget is selected (or dragged or resized), and only
 for that widget's section: its square cells as faint white lines (6%, every 5th 12%; the accent
 is for the selection, the circles and the link lines). Nothing selected: no grid. The canvas lives in the preview's own layer (`src/editor/overlay.js`,

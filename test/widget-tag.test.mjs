@@ -32,7 +32,8 @@ test('tag: size and place only, a changed part highlighted while dragged', () =>
 });
 
 test('the tag shows the place; the pop-up links to the leader', () => {
-  assert.match(src('svelte/WidgetLayout.svelte'), /Follows \{leader\}/);
+  assert.match(src('svelte/WidgetLayout.svelte'), /label="Follows"/);
+  assert.match(src('svelte/WidgetLayout.svelte'), /\{leader\}, gap \{link\.gap\}/);
   assert.match(src('overlay.js'), /tagHtml\(\s*dragging \? S\.drag\.pos : shownPlace\(sel, S\.win\)/);
 });
 

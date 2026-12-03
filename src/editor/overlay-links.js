@@ -1,7 +1,8 @@
 /**
  * The layout overlay's links (overlay.js): the lines that join every leader's bottom to its
  * followers' tops, with the gap shown on the selected widget's (drawLinks(), in the overlay's one
- * draw loop: layout()), and the drag of a widget's top circle onto another widget's bottom circle
+ * draw loop: layout(); a solid joined-edge bar and Detach when the gap is 0), and the drag of a
+ * widget's top circle onto another widget's bottom circle
  * (in its section, no loop) that links it, keeping where it is; dropped anywhere else, a linked
  * widget is free again (onlink). Delete with a link selected removes it (keys.js: deleteLink).
  */
@@ -59,6 +60,39 @@ export function createOverlayLinks(ctx) {
   const attr = (n, k, v) => {
     if (n.getAttribute(k) !== v) n.setAttribute(k, v);
   };
+  /** The solid bar on a gap-0 join (the shared edge of the two boxes), with Detach when near. */
+  function joinEl(id) {
+    const n = S.doc.createElement('div');
+    n.className = 'join';
+    n.dataset.link = id;
+    n.innerHTML =
+      '<i class="join__bar"></i><i class="join__cap join__cap--l"></i><i class="join__cap join__cap--r"></i><button type="button" class="detach" data-detach="">Detach</button>';
+    n.querySelector('.detach').dataset.detach = id;
+    n.querySelector('.detach').addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const el = widgetEl(id);
+      selectLink(null);
+      if (el && linkOfEl(el)) onlink(id, null, 0, { phone: isPhone(), row: shownRow(el) });
+    });
+    return n;
+  }
+  function placeJoin(n, lead, el, flush, near) {
+    if (!flush) {
+      n.hidden = true;
+      return;
+    }
+    const a = boxOf(lead, S.win);
+    const b = boxOf(el, S.win);
+    const left = Math.max(a.x, b.x);
+    const right = Math.min(a.x + a.w, b.x + b.w);
+    n.hidden = false;
+    n.classList.toggle('is-near', near);
+    n.style.left = `${R(left - 2)}px`;
+    n.style.top = `${R(b.y - 6)}px`;
+    n.style.width = `${R(Math.max(8, right - left + 4))}px`;
+  }
   /** A new layer (the overlay's build()): no line kept from the one before. */
   function resetLinks() {
     linkEls.clear();
@@ -132,31 +166,39 @@ export function createOverlayLinks(ctx) {
               line: svgEl('path', 'link'),
               hit: svgEl('path', 'hit'),
               gap: svgEl('text', 'gap'),
+              join: joinEl(id),
             };
             e.hit.dataset.link = id;
             e.gap.setAttribute('text-anchor', 'end');
             S.els.links.append(e.line, e.hit, e.gap);
+            S.els.joins.append(e.join);
             linkEls.set(id, e);
           }
-          const d = curve(x1, y1, x2, y2);
+          const gap = gapOf(id, l);
+          const flush = gap === 0;
+          const near = [ui.widget, ui.link].includes(id) || ui.widget === l.to;
+          const d = flush ? '' : curve(x1, y1, x2, y2);
           attr(e.line, 'd', d);
           attr(e.hit, 'd', d);
           attr(e.line, 'class', ui.link === id ? 'link is-sel' : 'link');
-          const near = [ui.widget, ui.link].includes(id) || ui.widget === l.to;
-          e.gap.style.display = near ? '' : 'none';
-          if (near) {
-            const text = `gap ${gapOf(id, l)}`;
+          e.line.style.display = flush ? 'none' : '';
+          e.hit.style.display = flush ? 'none' : '';
+          e.gap.style.display = flush || !near ? 'none' : '';
+          if (near && !flush) {
+            const text = `gap ${gap}`;
             if (e.gap.textContent !== text) e.gap.textContent = text;
             const [gx, gy] = gapAt((x1 + x2) / 2, (y1 + y2) / 2, text, tag);
             attr(e.gap, 'x', `${gx}`);
             attr(e.gap, 'y', `${gy}`);
           }
+          placeJoin(e.join, lead, el, flush, near);
         }
     for (const [id, e] of linkEls)
       if (!seen.has(id)) {
         e.line.remove();
         e.hit.remove();
         e.gap.remove();
+        e.join?.remove();
         linkEls.delete(id);
       }
     if (S.linking?.to) {

@@ -19,6 +19,8 @@ import {
   rowsOf,
   halfArea,
   hasPhoneArea,
+  autoFollowLink,
+  autoFollowUnder,
   linkOf,
   makesLoop,
   newWidget,
@@ -445,6 +447,64 @@ function writeDropMain(store, file, list, gone) {
  * section's other widgets are now (their row and rows; `phone`: their phone areas). Widgets that grew or shrank (content, an aspect at this width) and the
  * widgets they pushed are stored as they are seen.
  */
+
+/** The section's widgets as they sit now (`flow` and optional `override` for a just-placed one). */
+function areasOf(section, flow = {}, phone = false, override = {}) {
+  return (section.widgets || []).map((widget) => {
+    const a =
+      override[widget.id] ||
+      flow[widget.id] ||
+      (phone ? phoneAreaOf(widget, section.widgets) : placeOf(baseOf(widget)));
+    const p = placeOf(a, phone ? MCOLS : COLS);
+    return {
+      id: widget.id,
+      ...p,
+      layer: Number.isInteger(widget.layer) ? widget.layer : 0,
+      link: linkOf(widget, phone, section.widgets),
+    };
+  });
+}
+
+function setWidgetLink(widget, phone, next) {
+  if (phone) setPhone(widget, { link: next || undefined });
+  else setBase(widget, { link: next || undefined });
+}
+
+/**
+ * After a place, phone place or move: write a gap-0 follow when this widget sits flush under
+ * another, keep a gapped follow (update its gap), or drop a gap-0 follow that is no longer
+ * flush. When its bottom row changed, a free widget now flush under it is linked too.
+ * `movedIds` (a group move): do not auto-link within the group; in-group links only have their
+ * gap updated, as before.
+ */
+function applyAutoFollow(section, widget, pos, { phone = false, flow = {}, prevLink, prevBottom, movedIds = [] } = {}) {
+  const group = new Set(movedIds);
+  const areas = areasOf(section, flow, phone, { [widget.id]: pos });
+  const inGroup = prevLink && group.has(prevLink.to);
+  let next;
+  if (inGroup) {
+    const lead = areas.find((a) => a.id === prevLink.to);
+    next = lead ? { to: prevLink.to, gap: pos.row - (lead.row + lead.rows) } : null;
+  } else {
+    const outside = group.size ? areas.filter((a) => a.id === widget.id || !group.has(a.id)) : areas;
+    next = autoFollowLink(prevLink, widget.id, pos, outside, section.widgets, phone);
+  }
+  setWidgetLink(widget, phone, next);
+  const after = areasOf(section, flow, phone, { [widget.id]: { ...pos, link: next } });
+  for (const { id, link } of autoFollowUnder(
+    widget.id,
+    pos,
+    prevBottom,
+    after,
+    section.widgets,
+    phone,
+    movedIds,
+  )) {
+    const w = section.widgets.find((x) => x.id === id);
+    if (w) setWidgetLink(w, phone, link);
+  }
+}
+
 function storeFlow(section, j, flow = {}, phone = false) {
   section.widgets.forEach((widget, k) => {
     const a = k !== j && flow[widget.id];
@@ -457,17 +517,6 @@ function storeFlow(section, j, flow = {}, phone = false) {
 }
 
 /**
- * The gap a linked widget has when its first row is `row`, its leader where `flow` says it is
- * now (or its stored area): rows between the leader's bottom and it (negative: overlapping).
- */
-function gapAt(section, link, row, flow = {}, phone = false) {
-  const lead = section.widgets.find((widget) => widget.id === link.to);
-  if (!lead) return link.gap;
-  const a = flow[lead.id] || (phone ? phoneAreaOf(lead, section.widgets) : placeOf(baseOf(lead)));
-  return row - (a.row + a.rows);
-}
-
-/**
  * Widget `j` of section `at` placed at `pos` (the section grows to fit it): one undo step (a
  * drag); key: typing in a number field coalesces (see writeSection). flow: where the other
  * widgets are now (storeFlow).
@@ -476,13 +525,14 @@ export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size
   const section = listOf(store, file)[at];
   storeFlow(section, j, flow);
   const widget = section.widgets[j];
+  const prevLink = linkOf(widget);
+  const from = flow?.[widget.id] || placeOf(baseOf(widget));
+  const prevBottom = from.row + from.rows;
   // its height dragged: a Rows widget (first: an area keeps its rows only on Rows / Aspect)
   if (size === 'rows') widget.size = 'rows';
   const p = placeOf(pos);
   setBase(widget, p);
-  // a linked widget moved: its gap changes, it keeps following its leader
-  const l = linkOf(widget);
-  if (l) setBase(widget, { link: { to: l.to, gap: gapAt(section, l, p.row, flow) } });
+  applyAutoFollow(section, widget, p, { flow, prevLink, prevBottom });
   grow(section, Math.max(rows, rowsOf(section)));
   return writeSection(store, file, at, section, key);
 }
@@ -566,12 +616,12 @@ export function placePhone(store, file, at, j, area, { key, flow, rows = 0 } = {
   ownPhoneLayout(section, file);
   storeFlow(section, j, flow, true);
   const widget = section.widgets[j];
-  setPhone(widget, placeOf(area, MCOLS));
-  const l = linkOf(widget, true);
-  if (l)
-    setPhone(widget, {
-      link: { to: l.to, gap: gapAt(section, l, phoneOf(widget).row, flow, true) },
-    });
+  const prevLink = linkOf(widget, true, section.widgets);
+  const from = flow?.[widget.id] || phoneAreaOf(widget, section.widgets);
+  const prevBottom = from.row + from.rows;
+  const p = placeOf(area, MCOLS);
+  setPhone(widget, p);
+  applyAutoFollow(section, widget, p, { phone: true, flow, prevLink, prevBottom });
   grow(section, Math.max(rows, phoneRowsOf(section)), true, file);
   return writeSection(store, file, at, section, key);
 }
@@ -625,14 +675,17 @@ export function moveWidgets(
     const widget = section.widgets[j];
     const from = flow[widget.id] || (phone ? phoneAreaOf(widget) : placeOf(baseOf(widget)));
     const p = { col: from.col + dc, span: from.span, row: from.row + dr, rows: from.rows };
+    const prevLink = linkOf(widget, phone, section.widgets);
+    const prevBottom = from.row + from.rows;
     if (phone) setPhone(widget, placeOf(p, MCOLS));
     else setBase(widget, placeOf(p));
-    const l = linkOf(widget, phone);
-    if (l && !ids.includes(l.to)) {
-      const gap = gapAt(section, l, p.row, flow, phone);
-      if (phone) setPhone(widget, { link: { to: l.to, gap } });
-      else setBase(widget, { link: { to: l.to, gap } });
-    }
+    applyAutoFollow(section, widget, placeOf(p, phone ? MCOLS : COLS), {
+      phone,
+      flow,
+      prevLink,
+      prevBottom,
+      movedIds: ids,
+    });
   }
   if (phone) grow(section, Math.max(rows, phoneRowsOf(section)), true, file);
   else grow(section, Math.max(rows, rowsOf(section)));
