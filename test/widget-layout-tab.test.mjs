@@ -37,7 +37,7 @@ test('each type: what its Layout tab shows (its definition)', () => {
   const want = {
     text: ['size', 'layer', 'link', 'placement', 'scale'],
     button: ['size', 'layer', 'link', 'options', 'box', 'placement'],
-    photo: ['size', 'layer', 'link', 'box', 'placement'],
+    image: ['size', 'layer', 'link', 'box', 'placement'],
     hero: ['size', 'layer', 'link'],
     form: ['size', 'layer', 'link'],
     map: ['size', 'layer', 'link'],
@@ -57,12 +57,12 @@ test('each type: what its Layout tab shows (its definition)', () => {
   assert.equal(hasFitWidth({ fitWidth: true }), true);
   assert.equal(hasFitWidth('text'), true);
   assert.equal(hasFitWidth('button'), false);
-  assert.equal(hasScaleToFit('photo'), false);
+  assert.equal(hasScaleToFit('image'), false);
 });
 
 test('Content box labels; one patch for each home of a setting', () => {
   assert.deepEqual(
-    boxLabels(placementOf('photo')).map(([v, l]) => [v, l]),
+    boxLabels(placementOf('image')).map(([v, l]) => [v, l]),
     [
       ['fit', 'Contain'],
       ['fill', 'Cover'],
@@ -79,7 +79,7 @@ test('Content box labels; one patch for each home of a setting', () => {
   assert.deepEqual(autoPatch(false, 9), { size: 'rows', aspect: undefined, rows: 9 });
   assert.deepEqual(scalePatch(true), { scale: true });
   assert.deepEqual(scalePatch(false), { scale: undefined });
-  assert.doesNotMatch(scaleHint(true) + scaleHint(false), /photo/);
+  assert.doesNotMatch(scaleHint(true) + scaleHint(false), /image/);
   // the toolbar's shortcuts write through the same functions
   const tb = readFileSync('src/editor/svelte/WidgetToolbar.svelte', 'utf8');
   assert.match(tb, /autoPatch\(!auto, rows\)/);

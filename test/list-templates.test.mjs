@@ -16,7 +16,7 @@ import { WIDGET_TYPES } from '../src/widgets/index.js';
 import { checkContent, contentWarnings } from '../src/render/validate.js';
 import { cloneTemplate, presetWidgets, templatePickerGroups } from '../src/widgets/list/presets.js';
 import { contentPath, isContentFile, templateFile, templateIdOf } from '../src/render/files.js';
-import { SITE_A, withPhoto } from './fixtures/index.mjs';
+import { SITE_A, withImage } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
 const people = base.sources.people;
@@ -43,7 +43,7 @@ const card = (more = {}) =>
     basedOn: 'preset:card',
     clickable: true,
     widgets: onGrid([
-      { type: 'photo', role: 'photo', src: [{ property: 'cover' }] },
+      { type: 'image', role: 'image', src: [{ property: 'cover' }] },
       { type: 'text', role: 'title', body: [{ style: 'heading', text: [{ property: 'title' }] }] },
       { type: 'text', body: [{ style: 'label', text: [{ property: 'location' }] }] },
     ]),
@@ -124,7 +124,7 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   );
   assert.match(
     msg(card({ widgets: onGrid([{ type: 'panels' }]) })),
-    /Photo panels \("panels"\) is gone/,
+    /Image panels \("panels"\) is gone/,
   );
   // no source (the List gives each copy its item), no nested List yet, no page place
   assert.match(
@@ -166,8 +166,8 @@ test('a valid template passes; an invalid one is rejected with a clear message',
     ),
     /wdg-zzzz/,
   );
-  assert.doesNotMatch(msg(card({ photoFirst: true })), /photoFirst/);
-  assert.match(contentWarnings().join(), /"photoFirst" is gone: the photo's place is its own "layout"/);
+  assert.doesNotMatch(msg(card({ imageFirst: true })), /imageFirst/);
+  assert.match(contentWarnings().join(), /"imageFirst" is gone: the image's place is its own "layout"/);
   assert.match(
     msg(card({ widgets: [{ type: 'text', itemLink: true }] })),
     /itemLink: only a button/,
@@ -175,7 +175,7 @@ test('a valid template passes; an invalid one is rejected with a clear message',
 });
 
 test('Duplicate preset: the clone is the preset as it shows now, and keeps "basedOn"', () => {
-  const tpl = cloneTemplate(withPhoto(base), 'people', 'preset:card');
+  const tpl = cloneTemplate(withImage(base), 'people', 'preset:card');
   assert.equal(tpl.basedOn, 'preset:card');
   assert.equal(tpl.kind, 'template');
   assert.equal(tpl.name, 'Card copy');
@@ -183,12 +183,12 @@ test('Duplicate preset: the clone is the preset as it shows now, and keeps "base
   assert.deepEqual(tpl.preview, { from: 'people' });
   assert.deepEqual(checkContent(T, tpl), []);
   // the same widgets as the preset, markers resolved into plain {property} parts
-  const preset = presetWidgets('preset:card', withPhoto(base), 'people');
+  const preset = presetWidgets('preset:card', withImage(base), 'people');
   assert.deepEqual(
     tpl.sections[0].widgets.map((w) => w.type),
     preset.map((w) => w.type),
   );
-  assert.deepEqual(tpl.sections[0].widgets[0].src, [{ property: 'photo' }]);
+  assert.deepEqual(tpl.sections[0].widgets[0].src, [{ property: 'image' }]);
   assert.ok(tpl.sections[0].widgets.every((w) => !('facts' in w) && !('customCount' in w)));
   // a clone of a template keeps that template's id as its from
   const again = cloneTemplate(withTemplate(card()), 'people', 'tpl-ab12');
@@ -213,7 +213,7 @@ test('a List with config.template "tpl-…" renders the template, from a source 
     texts(el, '[data-list-item] .li__title'),
     people.map((p) => p.title),
   );
-  assert.ok(items[0].querySelector('.li__photo img'));
+  assert.ok(items[0].querySelector('.li__image img'));
   // its look is its own style alone: "basedOn" is only a note (a Row basedOn changes nothing)
   assert.ok(items[0].classList.contains('li--template'));
   // its colours: the role colors' sub-roles of this template (src/render/colors.js)
@@ -227,7 +227,7 @@ test('a List with config.template "tpl-…" renders the template, from a source 
     {
       custom: true,
       template: 'tpl-ab12',
-      items: [{ title: 'People', photo: people[0].cover, source: 'people', unit: 'models' }],
+      items: [{ title: 'People', image: people[0].cover, source: 'people', unit: 'models' }],
     },
     { source: undefined },
     ctx,
@@ -357,7 +357,7 @@ test("the Template picker groups Built-in presets and the site's templates", () 
       { value: 'preset:plain', label: 'Plain' },
       { value: 'preset:panel', label: 'Panel' },
       { value: 'preset:row', label: 'Row' },
-      { value: 'preset:photo', label: 'Photo' },
+      { value: 'preset:image', label: 'Image' },
     ],
   };
   // no site templates: only Built-in, no divider
@@ -390,7 +390,7 @@ test("the Template picker groups Built-in presets and the site's templates", () 
 });
 
 test('a copied facts line drops the separator of an empty fact at render', () => {
-  const tpl = cloneTemplate(withPhoto(base), 'people', 'preset:card');
+  const tpl = cloneTemplate(withImage(base), 'people', 'preset:card');
   const facts = tpl.sections[0].widgets.find((w) => w.role === 'facts');
   assert.equal(facts.join, ' · ');
   assert.deepEqual(checkContent(T, tpl), []);
@@ -407,7 +407,7 @@ test('a copied facts line drops the separator of an empty fact at render', () =>
   assert.match(
     checkContent(T, {
       ...tpl,
-      sections: [{ ...tpl.sections[0], widgets: [{ type: 'photo', join: ' · ' }] }],
+      sections: [{ ...tpl.sections[0], widgets: [{ type: 'image', join: ' · ' }] }],
     }).join(),
     /join: only a text/,
   );

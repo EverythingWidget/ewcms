@@ -103,12 +103,12 @@
     margin: 0;
   }
 
-  .photowidget__figure {
+  .imagewidget__figure {
     margin: 0;
   }
 }
 
-.li__photo {
+.li__image {
   overflow: hidden;
   border-radius: var(--item-radius);
 
@@ -116,8 +116,8 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: var(--item-photo-fit);
-    aspect-ratio: var(--item-photo-ratio);
+    object-fit: var(--item-image-fit);
+    aspect-ratio: var(--item-image-ratio);
     transition: transform 1.4s var(--ease-out);
   }
 }
@@ -144,7 +144,7 @@ a.li:not(.li--hover-none):hover .li__title .ts {
   color: var(--accent);
 }
 
-.li--hover-zoom:hover .li__photo img {
+.li--hover-zoom:hover .li__image img {
   transform: scale(1.06);
 }
 
@@ -180,7 +180,7 @@ a.li:not(.li--hover-none):hover .li__title .ts {
   border-radius: 0;
 }
 
-// ---- textOverPhoto bottom: a big photo, the text over its foot on a shade
+// ---- textOverImage bottom: a big image, the text over its foot on a shade
 .li--over-bottom {
   overflow: hidden;
   container-type: inline-size;
@@ -231,7 +231,7 @@ a.li:not(.li--hover-none):hover .li__title .ts {
   }
 }
 
-// ---- photoPlacement beside: a small photo left, the text right
+// ---- imagePlacement beside: a small image left, the text right
 .li--beside {
   grid-template-columns: minmax(64px, 120px) minmax(0, 1fr);
   align-items: center;
@@ -252,7 +252,7 @@ a.li:not(.li--hover-none):hover .li__title .ts {
 
 // ---- an inner List (nested.js): the outer item's hover doesn't reach its items
 .li__inner {
-  .li:not(:hover) .li__photo img,
+  .li:not(:hover) .li__image img,
   .li:not(:hover) .li__title .ts {
     transform: none;
   }
@@ -402,15 +402,15 @@ a.li:not(.li--hover-none):hover .li__title .ts {
     transition: opacity 0.6s var(--ease-out, ease);
   }
 
-  // a slide's item fills the box; its photo fits in it
+  // a slide's item fills the box; its image fits in it
   > .li {
     height: 100%;
     min-height: 0;
   }
 
-  .li__photo,
-  .li__photo .photo,
-  .li__photo figure {
+  .li__image,
+  .li__image .image,
+  .li__image figure {
     height: 100%;
   }
 
@@ -615,13 +615,13 @@ a.li:not(.li--hover-none):hover .li__title .ts {
     min-width: 0;
   }
 
-  // a widget's content fills its area (an Aspect or Rows photo: the whole box)
+  // a widget's content fills its area (an Aspect or Rows image: the whole box)
   .wgt > .li__w {
     height: 100%;
   }
 
-  .wgt--aspect .li__photo img,
-  .wgt:not(.wgt--auto) .li__photo img {
+  .wgt--aspect .li__image img,
+  .wgt:not(.wgt--auto) .li__image img {
     aspect-ratio: auto;
   }
 }

@@ -4,9 +4,9 @@
  *   export default {
  *     contentDir: 'content/en',        // pages/, sources/, strings.json (its parent, the content
  *                                      // root: templates/, site.json, header.json, ...)
- *     mediaDir: 'media',               // original photos (src/cli/photos.mjs reads them)
+ *     mediaDir: 'media',               // original images (src/cli/images.mjs reads them)
  *     publicDir: 'public',             // Vite's public folder
- *     publicMediaDir: 'public/media',  // the photos' generated sizes (served as /media/...)
+ *     publicMediaDir: 'public/media',  // the images' generated sizes (served as /media/...)
  *     generatedDir: '.generated',      // the media manifest (media.json)
  *     outDir: 'dist',                  // the build
  *     themeDir: 'theme',               // the site's look: tokens.scss, fonts.scss,

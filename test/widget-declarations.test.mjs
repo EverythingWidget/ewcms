@@ -28,7 +28,7 @@ const nameCheck = new RegExp(
 );
 
 test('the places that checked a widget name ask its declaration instead', () => {
-  assert.deepEqual(NAMES, ['text', 'photo', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'details']);
+  assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'details']);
   // no widget name compared at all
   for (const f of [
     'src/editor/svelte/WidgetInspector.svelte',
@@ -40,7 +40,7 @@ test('the places that checked a widget name ask its declaration instead', () => 
     'src/editor/svelte/WidgetLayout.svelte',
   ])
     assert.doesNotMatch(code(read(f)), nameCheck, f);
-  // the Template editor's rows, the Hero photos' phone check in validate.js
+  // the Template editor's rows, the Hero images' phone check in validate.js
   const twf = code(read('src/editor/svelte/TemplateWidgetFields.svelte'));
   assert.doesNotMatch(twf, nameCheck, 'TemplateWidgetFields.svelte');
   assert.match(twf, /widgetType\(w\.type\)\?\.inTemplate\?\.missing/);
@@ -67,22 +67,22 @@ test("a page's title: its first widget whose type gives one (a Text's first titl
   assert.equal(pageTitle(page(plain)), undefined);
 });
 
-test("the Hero's photos: stored defaults and the phone check, declared on the setting", () => {
-  const photos = widgetType('hero').settings.find((f) => f.key === 'photos');
-  assert.deepEqual(photos.itemDefaults, { name: 'photo', values: { layer: 'back' } });
-  assert.equal(typeof photos.check, 'function');
+test("the Hero's images: stored defaults and the phone check, declared on the setting", () => {
+  const images = widgetType('hero').settings.find((f) => f.key === 'images');
+  assert.deepEqual(images.itemDefaults, { name: 'image', values: { layer: 'back' } });
+  assert.equal(typeof images.check, 'function');
   const data = (ps) => ({
     version: 1,
     kind: 'page',
     id: 'pag-aaaa',
-    sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'hero', title: 'x', photos: ps }] }],
+    sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'hero', title: 'x', images: ps }] }],
   });
   const F = 'pages/index.json';
   assert.deepEqual(storedDefaults(F, data([{ src: 'a.jpg', layer: 'back' }])), [
-    'section 1, widget 1 photo 1: "layer" is the default ("back"): leave it out',
+    'section 1, widget 1 image 1: "layer" is the default ("back"): leave it out',
   ]);
   assert.deepEqual(
-    omitDefaults(F, data([{ src: 'a.jpg', layer: 'back' }])).sections[0].widgets[0].photos,
+    omitDefaults(F, data([{ src: 'a.jpg', layer: 'back' }])).sections[0].widgets[0].images,
     [{ src: 'a.jpg' }],
   );
   const problems = checkContent(
@@ -93,12 +93,12 @@ test("the Hero's photos: stored defaults and the phone check, declared on the se
     ]),
   );
   assert.ok(
-    problems.includes('section 1, widget 1 (Hero): "photos.0.phone.x" must be a number'),
+    problems.includes('section 1, widget 1 (Hero): "images.0.phone.x" must be a number'),
     problems.join('\n'),
   );
   assert.ok(
     problems.includes(
-      'section 1, widget 1 (Hero): "photos.1.phone" must be null (hidden on phones) or { x?, y?, w? }',
+      'section 1, widget 1 (Hero): "images.1.phone" must be null (hidden on phones) or { x?, y?, w? }',
     ),
   );
 });
@@ -127,7 +127,7 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
   );
   assert.deepEqual(offers, {
     text: { missing: true, join: true, fields: [] },
-    photo: { missing: true, join: false, fields: ['src'] },
+    image: { missing: true, join: false, fields: ['src'] },
     map: null,
     video: null,
     embed: null,
@@ -156,7 +156,7 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
     templateFields(widgetType(type)).find((f) =>
       key === 'match' ? f.type === 'match' : f.key === key,
     );
-  assert.equal(field('photo', 'src').label, 'Photo');
+  assert.equal(field('image', 'src').label, 'Image');
   assert.equal(field('button', 'itemLink').value({ itemLink: true }), true);
   assert.equal(field('button', 'itemLink').write(false), undefined);
   assert.deepEqual(field('button', 'config/link').write('url'), [{ t: 'url' }]);
@@ -235,13 +235,13 @@ test('a field a page and a template both have is declared once (its inTemplate),
     ];
     for (const k of own(n)) assert.ok(!page.includes(k), `${n}: ${k} is declared twice`);
   }
-  assert.deepEqual(own('photo'), []);
+  assert.deepEqual(own('image'), []);
   assert.deepEqual(own('button'), ['itemLink']);
   // the page declaration gives the template row its key and label, its own type
   const row = (n, key) => templateFields(widgetType(n)).find((f) => f.key === key);
-  assert.equal(widgetType('photo').settings.find((s) => s.key === 'src').type, 'photo');
-  assert.equal(row('photo', 'src').type, undefined);
-  assert.equal(row('photo', 'src').binds, true);
+  assert.equal(widgetType('image').settings.find((s) => s.key === 'src').type, 'image');
+  assert.equal(row('image', 'src').type, undefined);
+  assert.equal(row('image', 'src').binds, true);
   assert.equal(row('button', 'label').label, 'Label');
   assert.equal(row('button', 'config/link').label, 'Link');
   assert.equal(row('button', 'config/link').disabled({ itemLink: true }), true);

@@ -43,8 +43,8 @@ test('links: a follower sits its gap below its leader; it moves when the leader 
 });
 
 test('links: negative gaps overlap; a follower never goes above row 1', () => {
-  const { at } = resolveRows([it('photo', 1, 20, 20), it('cap', 30, 3, 3, to('photo', -4))]);
-  assert.deepEqual(at.cap, { row: 17, rows: 3 }); // its top 4 rows into the photo
+  const { at } = resolveRows([it('image', 1, 20, 20), it('cap', 30, 3, 3, to('image', -4))]);
+  assert.deepEqual(at.cap, { row: 17, rows: 3 }); // its top 4 rows into the image
   assert.equal(resolveRows([it('a', 1, 2, 2), it('b', 9, 1, 1, to('a', -10))]).at.b.row, 1);
 });
 
@@ -188,7 +188,7 @@ test('editor: link, drag a follower (its gap changes), unlink; new widgets are f
   // a copy is free; a new widget is free
   const copy = duplicateWidget(store, F, 0, 2);
   assert.ok(!('link' in flat(copy)));
-  const added = addWidget(store, F, 0, 'photo');
+  const added = addWidget(store, F, 0, 'image');
   assert.ok(!('link' in flat(added)) && !('link' in flat(newWidget('text', new Set()))));
   assert.deepEqual(checkContent(F, store.current[F]), []);
 });
@@ -258,8 +258,8 @@ test('fit text: per widget, one boolean', () => {
   assert.doesNotMatch(widgetClass(t({ scale: false })), /scale/);
   assert.doesNotMatch(widgetVars(t({ scale: true })), /--tk/);
   // only text widgets scale
-  assert.doesNotMatch(widgetClass({ ...t({ scale: true }), type: 'photo' }), /scale/);
-  assert.deepEqual(checkScale({ type: 'photo', scale: true }), [
+  assert.doesNotMatch(widgetClass({ ...t({ scale: true }), type: 'image' }), /scale/);
+  assert.deepEqual(checkScale({ type: 'image', scale: true }), [
     '"scale" is for text widgets (text)',
   ]);
   assert.deepEqual(checkScale({ type: 'text', scale: 'yes' }), [

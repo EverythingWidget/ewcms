@@ -18,7 +18,7 @@ import { initMenu, updateActiveNav } from './ui/menu.js';
 import { initClock, updateClocks } from './ui/clock.js';
 import { applyAccent } from './theme.js';
 import { applyPalette } from './palette.js';
-import { photoFade } from './modules/misc.js';
+import { imageFade } from './modules/misc.js';
 import { contactForms } from './modules/form.js';
 import { watchRows } from './modules/rows.js';
 import { anchors } from './modules/anchors.js';
@@ -45,10 +45,10 @@ const widgetModule =
   };
 const siteModules = [{ type: 'list', init: listClient }, ...siteWidgets].map(widgetModule);
 
-const pageModules = [photoFade, contactForms, anchors, fitText, ...siteModules];
+const pageModules = [imageFade, contactForms, anchors, fitText, ...siteModules];
 // the footer's widgets: the modules of widgets it can have (no anchors:
 // those are the page's, once)
-const footerModules = [photoFade, contactForms, fitText, ...siteModules];
+const footerModules = [imageFade, contactForms, fitText, ...siteModules];
 // Editor hooks (see connectEditor below); always empty on the public site.
 const hooks = { beforeMount: new Set(), afterMount: new Set() };
 let current = null;

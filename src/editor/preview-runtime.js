@@ -10,7 +10,7 @@
  *  - Arrange clicks ('arrange'; ui.svelte.js previewClicks): a double click turns a
  *    [data-edit-inline] element (a Text widget's body, the only one) into an inline editor
  *    until it loses focus (a single click picks its widget: overlay.js); any other double-clicked
- *    text, photo (data-edit-type="photo") or bound value opens its field in the panel. Links,
+ *    text, image (data-edit-type="image") or bound value opens its field in the panel. Links,
  *    buttons and forms don't act on clicks (Alt+click does),
  *  - visitor clicks ('visitor'): links work, nothing is picked; an animated element whose row
  *    is hovered in the Sections tab's tree is outlined (ui.hoverEl),
@@ -22,7 +22,7 @@ import { EDIT_PARAM } from './lib/editor-url.js';
 import { splitEdit, words } from '../render/helpers.js';
 import { ANIMATIONS } from '../render/files.js';
 import { settingAt } from './widget-fields.js';
-import { photoSrcset, photoUrl } from './svelte/media.svelte.js';
+import { imageSrcset, imageUrl } from './svelte/media.svelte.js';
 import { T } from './ui-tokens.js';
 import { reveal } from './reveal.js';
 import { createEdit } from './preview-edit.js';
@@ -341,7 +341,7 @@ export function createBridge({
 
     /**
      * One [data-edit] element shows `value` now (the targeted patch: layout-sync.js patchTexts).
-     * Its words and lines as the render writes them (text, multiline, words; a photo's URL).
+     * Its words and lines as the render writes them (text, multiline, words; an image's URL).
      */
     patchText(el, value) {
       writeText(el, value);
@@ -434,11 +434,11 @@ export function createBridge({
   /** Write `value` into the [data-edit] element `el`, as its type is rendered. */
   function writeText(el, value) {
     applied.set(el, value);
-    if (el.dataset.editType === 'photo') {
-      // a new photo: its URL and, for an R2 photo, its sizes (the sizes attribute stays)
-      const url = photoUrl(value);
+    if (el.dataset.editType === 'image') {
+      // a new image: its URL and, for an R2 image, its sizes (the sizes attribute stays)
+      const url = imageUrl(value);
       if (el.getAttribute('src') !== url) {
-        const srcset = photoSrcset(value);
+        const srcset = imageSrcset(value);
         if (srcset) el.srcset = srcset;
         else el.removeAttribute('srcset');
         el.src = url;

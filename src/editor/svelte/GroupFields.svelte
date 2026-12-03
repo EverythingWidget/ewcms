@@ -21,7 +21,7 @@
   import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
   import MissingField from './MissingField.svelte';
-  import PhotoList from './PhotoList.svelte';
+  import ImageList from './ImageList.svelte';
   import { ui } from './ui.svelte.js';
   import { runsOf, isSource } from './content-groups.js';
   import { parse } from '../lib/pointer.js';
@@ -61,16 +61,16 @@
     setList(f, list);
   }
 
-  /** A new item at the end; a photo list opens the Media window to pick its photos instead. */
+  /** A new item at the end; an image list opens the Media window to pick its images instead. */
   function addItem(f) {
-    if (f.photo !== null)
-      return openMedia({ multi: { list: f.edit, item: f.item, photo: f.photo || '' } });
+    if (f.image !== null)
+      return openMedia({ multi: { list: f.edit, item: f.item, image: f.image || '' } });
     setList(f, [...listOf(f), structuredClone(f.item)]);
   }
 
-  /** A list whose items have a photo (the Hero's): PhotoList.svelte, the photo first. */
-  const photoList = (f) => f.photo !== null && f.items.every((fs) => fs.some(isPhoto));
-  const isPhoto = (sub) => sub.type === 'photo';
+  /** A list whose items have an image (the Hero's): ImageList.svelte, the image first. */
+  const imageList = (f) => f.image !== null && f.items.every((fs) => fs.some(isImage));
+  const isImage = (sub) => sub.type === 'image';
 
   /** A list item's name in its bar: its label or title, else "<list> <n>". */
   function itemName(f, fields, i) {
@@ -81,10 +81,10 @@
 
   // a switch or a choice can change what the widget shows: rendered again
   // a value with properties (elements) shows the item's: rendered again too
-  // a photo too: its <img> (srcset, size) is the render's; there may be none yet (F75)
+  // an image too: its <img> (srcset, size) is the render's; there may be none yet (F75)
   function setValue(f, value) {
     const structure =
-      f.type === 'photo' ||
+      f.type === 'image' ||
       f.type === 'boolean' ||
       f.type === 'select' ||
       f.type === 'seg' ||
@@ -92,7 +92,7 @@
       isElements(value) ||
       isElements(live.get(f.file, f.ptr));
     const typed =
-      !['boolean', 'select', 'seg', 'spot', 'photo'].includes(f.type) && typeof value !== 'object';
+      !['boolean', 'select', 'seg', 'spot', 'image'].includes(f.type) && typeof value !== 'object';
     live.store.set(f.file, f.ptr, value, {
       source: 'panel',
       structure,
@@ -147,7 +147,7 @@
     });
 </script>
 
-<!-- one field: a Field (text, photo, switch, choice), or a source field (a list item's
+<!-- one field: a Field (text, image, switch, choice), or a source field (a list item's
      source, SourceField.svelte) -->
 {#snippet field(f, half, extra = {})}
   {#if f.type === 'source'}
@@ -267,29 +267,29 @@
       {#each run.fields as f (f.edit)}{@render field(f, false)}{/each}
     {:else}
       {@const f = run.list}
-      {#if photoList(f)}
-        <PhotoList
+      {#if imageList(f)}
+        <ImageList
           label={f.label}
           items={f.items}
-          addLabel="Add photo"
+          addLabel="Add image"
           onmove={(from, to) => moveItem(f, from, to)}
           onremove={(i) => removeItem(f, i)}
           onadd={() => addItem(f)}
         >
           {#snippet row(fields, i, ctl)}
-            {@render field(fields.find(isPhoto), false, { ...ctl, label: `${f.label} ${i + 1}` })}
-            {#if fields.some((sub) => !isPhoto(sub))}{@render rows(
-                fields.filter((sub) => !isPhoto(sub)),
+            {@render field(fields.find(isImage), false, { ...ctl, label: `${f.label} ${i + 1}` })}
+            {#if fields.some((sub) => !isImage(sub))}{@render rows(
+                fields.filter((sub) => !isImage(sub)),
                 { inline: true },
               )}{/if}
           {/snippet}
-        </PhotoList>
+        </ImageList>
       {:else}
         <ListField
           label={f.label}
           items={f.items}
           name={(fields, i) => itemName(f, fields, i)}
-          addLabel={f.photo === null ? 'Add' : 'Add photo'}
+          addLabel={f.image === null ? 'Add' : 'Add image'}
           onmove={(from, to) => moveItem(f, from, to)}
           onremove={(i) => removeItem(f, i)}
           onadd={() => addItem(f)}

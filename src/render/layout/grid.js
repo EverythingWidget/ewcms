@@ -9,7 +9,7 @@ export const COLS = 120;
  * A widget without a phone layout of its own stacks there full width (phoneStack).
  */
 export const MCOLS = 60;
-/** The widest phone (px): at or below it the phone grid and photo sizes. */
+/** The widest phone (px): at or below it the phone grid and image sizes. */
 export const PHONE_MAX = 760;
 /** PHONE_MAX as a media query, for matchMedia and an <img> sizes. */
 export const PHONE_MQ = `(max-width: ${PHONE_MAX}px)`;
@@ -62,7 +62,7 @@ const ownPhone = (widget) => {
  * The default phone layout of a section's widgets (`widgets`): the ones without a phone layout
  * of their own (not hidden there or switched off) stack full width in reading order (their
  * desktop top, then left), each following the one before with STACK_GAP rows between them (its
- * desktop gap halved when it follows that one on the desktop too: a caption over a photo), so an
+ * desktop gap halved when it follows that one on the desktop too: a caption over an image), so an
  * Auto one that grows pushes the rest down (src/client/modules/rows.js); the first keeps its
  * desktop top halved (rounded up: a gap above it stays one). A Rows widget keeps its desktop shape (its rows over its width). Map
  * id -> { area, link } (link null: the first).

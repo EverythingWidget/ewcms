@@ -13,8 +13,8 @@
  *     animation    Animations > Motion's Animations library, open on that animation (&animation=fade-up)
  *     pages   the pages list (the Pages area, browse), open on that folder (&pages=/people/; / is
  *             the root); tab=pages without it: the page in the preview open (edit)
- *     media   + pick: the Media window, on that photo (&media=photos/x-1600.webp; / for none),
- *             picking for that field (&pick=sources/people.json#/0/photos/0/src)
+ *     media   + pick: the Media window, on that image (&media=photos/x-1600.webp; / for none),
+ *             picking for that field (&pick=sources/people.json#/0/images/0/src)
  *   sessionStorage (this browser tab only, survives a refresh): the finer things. Open/closed
  *     sections and each page's tab, the selected field or Motion element, the open modals (Media
  *     and Sources, in their order), the panel and preview scroll.
@@ -138,7 +138,7 @@ export function restoreUi(preview, content) {
   if ('themeElement' in saved)
     ui.themeElement = ['color', 'typography', 'layout'].includes(saved.themeElement) ? saved.themeElement : '';
   if (saved.media) {
-    ui.media = { ...ui.media, ...saved.media }; // MediaModal's photo, filter, field
+    ui.media = { ...ui.media, ...saved.media }; // MediaModal's image, filter, field
     delete ui.media.open; // (a session from before the modal stack)
   }
   // Media opens at once (MediaModal waits for the content), Sources once the preview shows the

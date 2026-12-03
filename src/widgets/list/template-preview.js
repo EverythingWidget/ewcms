@@ -44,7 +44,7 @@ export function sampleSource(content, tpl) {
 }
 
 /** The custom sample item (no source to take one from). */
-export const SAMPLE_ITEM = Object.freeze({ title: 'Sample item', photo: '', source: '', unit: '' });
+export const SAMPLE_ITEM = Object.freeze({ title: 'Sample item', image: '', source: '', unit: '' });
 
 /**
  * { route, content } for template `id`'s preview (content: a copy with the synthetic page

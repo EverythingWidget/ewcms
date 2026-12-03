@@ -1,4 +1,4 @@
-// F97 (also F42, F48): a scroll reveal (photo-reveal, grid-reveal, fade-in) starts clipped or at
+// F97 (also F42, F48): a scroll reveal (image-reveal, grid-reveal, fade-in) starts clipped or at
 // opacity 0 and plays when its start is reached. clamp() keeps every start where the page can
 // scroll (a widget near the page end, a short page), so each one plays: on screen at load at
 // once (start 0, never passed: F48), at the end of the page when scrolled there, and in the

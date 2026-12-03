@@ -2,7 +2,7 @@
  * Test fixtures: small sites the tests read instead of the live site's content.
  *
  *   SITE_A  test/fixtures/site-a: content/ with site.json, header.json, footer.json,
- *           animations.json, photos.json and redirects.json at the root, en/ (pages,
+ *           animations.json, images.json and redirects.json at the root, en/ (pages,
  *           sources, strings.json), and .generated/media.json (the media manifest),
  *           a frozen copy of a real site. Tests that change files copy it to a temp
  *           folder first; it is never written to.
@@ -14,20 +14,20 @@ import { fileURLToPath } from 'node:url';
 export const SITE_A = fileURLToPath(new URL('./site-a', import.meta.url));
 
 /**
- * Content (a loadContent result) whose people have a "photo" too (the fixtures name it
+ * Content (a loadContent result) whose people have a "image" too (the fixtures name it
  * "cover"): a List's presets show the property of each role's own name, no mapping.
  */
-export const withPhoto = (content) => ({
+export const withImage = (content) => ({
   ...content,
   sources: {
     ...content.sources,
-    people: content.sources.people.map((p) => ({ ...p, photo: p.cover })),
+    people: content.sources.people.map((p) => ({ ...p, image: p.cover })),
   },
   schemas: {
     ...content.schemas,
     people: {
       ...content.schemas.people,
-      properties: [...content.schemas.people.properties, { key: 'photo', type: 'photo' }],
+      properties: [...content.schemas.people.properties, { key: 'image', type: 'image' }],
     },
   },
 });

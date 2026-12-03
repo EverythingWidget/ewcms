@@ -66,7 +66,7 @@
 // colors its controls read (solid colors, mixed over it; var() resolves where declared, so
 // each surface declares them, a nested one again):
 //   --field-bg     inputs, selects, segmented controls, button groups, cards as inputs: 12% white
-//   --field-tile   a tile on a field (a photo's, a source card's): 12% (same mix as --field-bg for now)
+//   --field-tile   a tile on a field (an image's, a source card's): 12% (same mix as --field-bg for now)
 //   --field-bg-dim the old 7% fill: disabled fields keep this so they still read as dimmed
 //   --field-hover  a hovered button's wash: 23% (a 17% white wash over a field)
 //   --text-quiet   labels, placeholders, icons at rest: 35%

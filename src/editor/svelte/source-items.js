@@ -55,15 +55,15 @@ function fieldOf(file, i, path, f, label = f.label) {
 
 /**
  * The editable fields of one item, one per property of the schema, except the slug (its own
- * input): every photo of a photos property is one field ("Photo 2").
+ * input): every image of an images property is one field ("Image 2").
  */
 export function itemFields(file, item, i, schema) {
   return (schema.properties || []).flatMap((f) => {
     if (f.key === schema.slug) return [];
-    if (f.type !== 'photos') return [fieldOf(file, i, [f.key], f)];
+    if (f.type !== 'images') return [fieldOf(file, i, [f.key], f)];
     const list = Array.isArray(item?.[f.key]) ? item[f.key] : [];
     return list.map((_, j) =>
-      fieldOf(file, i, [f.key, j], { ...f, type: 'photo' }, `Photo ${j + 1}`),
+      fieldOf(file, i, [f.key, j], { ...f, type: 'image' }, `Image ${j + 1}`),
     );
   });
 }

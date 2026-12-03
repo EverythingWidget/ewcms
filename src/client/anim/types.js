@@ -50,7 +50,7 @@ export const scrollVars = (spec, trigger) => {
   }
   const start = reach(spec.start, trigger);
   // clamp() puts the start of a widget already on screen at load at 0, where scrolling never
-  // passes it: it played only once scrolled (a Photo at the top of a phone page stayed
+  // passes it: it played only once scrolled (a Image at the top of a phone page stayed
   // hidden: F48). At the top of the page with it reached: play.
   const onRefresh = (self) => {
     if (self.start <= 0 && self.scroll() <= 0 && !self.animation?.progress())
@@ -191,7 +191,7 @@ function scrubWords(el, spec, ctx) {
   }
 }
 
-/** Scroll-scrubbed vertical parallax of a photo inside an overflow:hidden box. */
+/** Scroll-scrubbed vertical parallax of an image inside an overflow:hidden box. */
 function parallax(el, spec, ctx) {
   if (ctx.reduce) return;
   const speed = Number(spec.speedPct) || 10;
@@ -215,7 +215,7 @@ function parallax(el, spec, ctx) {
 }
 
 /**
- * Home hero: photos burst out from the centre, then drift forever and fly off
+ * Home hero: images burst out from the centre, then drift forever and fly off
  * at different speeds (by depth) while scrolling. They never follow the pointer.
  * Markup: .scatter[data-depth] > .scatter__drift > .scatter__frame > img
  */
@@ -292,7 +292,7 @@ function heroTitle(el, spec, { reduce, onCleanup }) {
 }
 
 /**
- * Photo preview for a project list. It does not follow the pointer: it sits at a
+ * Image preview for a project list. It does not follow the pointer: it sits at a
  * fixed horizontal position over the list (`xPct`, % of the list width) and glides
  * vertically to the row being hovered (`glideSec` seconds).
  */

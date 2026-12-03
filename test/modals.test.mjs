@@ -90,14 +90,14 @@ test('openModal and closeModal: the top one closes first, one of each, parameter
   assert.throws(() => m.openModal('publishDialog'), /Unknown modal/);
 });
 
-test('openMedia over Sources (a photo field in a source item) keeps Sources under it', async () => {
+test('openMedia over Sources (an image field in a source item) keeps Sources under it', async () => {
   const { openMedia } = await import('../src/editor/svelte/media.svelte.js');
   ui.modals = [];
   m.openSources({ file: 'sources/people.json', index: 0 });
-  openMedia({ key: 'photos/a.webp', pick: 'sources/people.json#/0/photo' });
+  openMedia({ key: 'photos/a.webp', pick: 'sources/people.json#/0/image' });
   assert.deepEqual(ui.modals, ['sources', 'media']);
   assert.equal(ui.media.key, 'photos/a.webp');
-  assert.equal(ui.media.pick, 'sources/people.json#/0/photo');
+  assert.equal(ui.media.pick, 'sources/people.json#/0/image');
   assert.equal('open' in ui.media, false); // the stack says what is open
   m.closeModal('media');
   assert.deepEqual(ui.modals, ['sources']);

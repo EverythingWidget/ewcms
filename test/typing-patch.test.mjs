@@ -113,7 +113,7 @@ test("the hero's name (words) is patched: its words and its longest word (--hero
 });
 
 test('an emptied text is patched where the widget keeps its element (hero, button)', () => {
-  typing(0, 'eyebrow', ['Photo', '', 'P', 'Photos']);
+  typing(0, 'eyebrow', ['Image', '', 'P', 'Images']);
   typing(0, 'body', ['One', '', 'A\nB']);
   typing(0, 'title', ['', 'Eve']);
   typing(1, 'label', ['', 'G', 'Go on']);

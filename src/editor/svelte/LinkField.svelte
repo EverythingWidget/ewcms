@@ -101,7 +101,7 @@
   }
 </script>
 
-<!-- inline: under its photo (a photo list's row): no label above; the dropdown names it -->
+<!-- inline: under its image (an image list's row): no label above; the dropdown names it -->
 <Field {edit} {label} {unsaved} bare={inline} labelFor={uid}>
   {#if inline}
     <Select

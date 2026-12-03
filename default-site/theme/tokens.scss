@@ -22,7 +22,7 @@
   --shade-78: rgb(0 0 0 / 0.78);
   --shade-80: rgb(0 0 0 / 0.8);
   --shade-90: rgb(0 0 0 / 0.9);
-  // the hero's text over its photo (.hero--behind): over a photo, not a role colors
+  // the hero's text over its image (.hero--behind): over an image, not a role colors
   --hero-fg: #fff;
   --hero-muted: rgb(255 255 255 / 0.72);
 
@@ -35,11 +35,11 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   // items: one entry of a source as a list shows it (a card, a tile, a row). Defaults are
-  // today's cards (the places' cards): no box, a 4px photo radius, 16px between
-  // the photo and the text. Change them here to restyle every List. The List widget's
+  // today's cards (the places' cards): no box, a 4px image radius, 16px between
+  // the image and the text. Change them here to restyle every List. The List widget's
   // presets use them (ewcms src/widgets/list/style.scss):
-  // every item takes --item-radius, -border, -shadow, -pad, -gap and its photo's -photo-ratio
-  // and -photo-fit; the --item-pad-s/-m/-l steps space its text. Its fill is its template's
+  // every item takes --item-radius, -border, -shadow, -pad, -gap and its image's -image-ratio
+  // and -image-fit; the --item-pad-s/-m/-l steps space its text. Its fill is its template's
   // (Surface, or the Background its role colors sets: Theme › Color), not a token here.
   // --item-border is an inset box-shadow ring (no layout shift) and --item-shadow a shadow:
   // both box-shadow values, never "none" (they are listed together). A template's item style
@@ -55,8 +55,8 @@
   --item-pad-m: 16px;
   --item-pad-l: 24px;
   --item-gap: 16px;
-  --item-photo-ratio: 4 / 5;
-  --item-photo-fit: cover;
+  --item-image-ratio: 4 / 5;
+  --item-image-fit: cover;
 
   // the type scale: each text style's font size, between min and max as the window grows (px;
   // equal: a fixed size) and its line height (× the size). These are the engine's defaults

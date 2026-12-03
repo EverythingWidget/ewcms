@@ -1,7 +1,7 @@
 <!--
   A page's Style tab (ContentPanel.svelte, ui.pageTab 'style'): the page's own palette, its page
   file's "palette" (src/render/colors.js pagePaletteOf: 5 slots, each its own color or null, the
-  site's; left out: all the site's). Five full-width cards (ColorSlot.svelte, as a photo's): the
+  site's; left out: all the site's). Five full-width cards (ColorSlot.svelte, as an image's): the
   swatch, its name (Background end, Near background, Middle, Near text, Text end), "Site
   color · #hex" while it follows the site or "Custom · #hex" for a page's own (the swatch
   always at full color), a droplet and the reset arrow; the swatch or the droplet opens the

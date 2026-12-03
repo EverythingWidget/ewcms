@@ -47,7 +47,7 @@ export function renderEmbed(type, emptyLine, data, ctx, _widget) {
   </div>`;
 }
 
-/** Leave an empty or invalid embed out of the published page (like an empty Photo's box). */
+/** Leave an empty or invalid embed out of the published page (like an empty Image's box). */
 export function skipPublicEmbed(type, data) {
   return isEmptyOrInvalid(type, embedValue(type, data));
 }

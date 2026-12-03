@@ -1,5 +1,5 @@
 <!--
-  Animated elements (data-anim: the hero's photos, a heading's title, ...) in the Sections tab: a
+  Animated elements (data-anim: the hero's images, a heading's title, ...) in the Sections tab: a
   widget's, under its card when its chevron is open (SectionCard.svelte), or the ones outside the
   widgets (the curtain, the header: SectionsList.svelte's Outside the widgets card). Each row: its
   data-anim name and the animation it uses; a click opens its motion editor under it

@@ -1,4 +1,4 @@
-// A widget's fields in the pop-up: one a row, the photo field, Height / Width, no layout numbers.
+// A widget's fields in the pop-up: one a row, the image field, Height / Width, no layout numbers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,14 +12,14 @@ test("a widget's own fields: one a row (only list items pair halves)", () => {
   assert.match(g, /pairedHalves\(fields\)/); // a list item's rows
 });
 
-test('the photo field in the pop-up: its fill, a 12% thumb, 35% text and icons, a hover wash', () => {
-  // the photo reads the role colours; the pop-up (a surface) sets them
+test('the image field in the pop-up: its fill, a 12% thumb, 35% text and icons, a hover wash', () => {
+  // the image reads the role colours; the pop-up (a surface) sets them
   const f = read('Field.svelte');
-  assert.match(f, /\.photo \{[^}]*background: var\(--field-bg\);/);
+  assert.match(f, /\.image \{[^}]*background: var\(--field-bg\);/);
   assert.match(f, /background: var\(--field-tile\);/);
   const p = read('SettingsPopup.svelte');
   assert.match(p, /@include surface\(/);
-  // card / photo buttons use Button.svelte: field-bg fill, field-hover on hover
+  // card / image buttons use Button.svelte: field-bg fill, field-hover on hover
   const b = read('Button.svelte');
   assert.match(b, /background: var\(--field-bg\);/);
   assert.match(

@@ -71,7 +71,7 @@ if (!(await up())) {
   // node + the engine's CLI (no npx, no shell): the same on Windows. The site: engine.mjs mockSite
   const site = mockSite();
   const cli = enginePath('bin', 'ewcms.mjs');
-  spawn(process.execPath, [cli, 'dev', '--port', String(port), '--no-photos'], {
+  spawn(process.execPath, [cli, 'dev', '--port', String(port), '--no-images'], {
     cwd: site,
     detached: true,
     stdio: ['ignore', log, log],

@@ -23,7 +23,7 @@ import { PRESET_STYLES, styleProblems } from '../src/widgets/list/item-style.js'
 import { elementLabel, elementText } from '../src/render/layout/elements.js';
 import { chipHtml, elementOfName } from '../src/editor/lib/elements-input.js';
 import { innerSourceFor, newStackWidget } from '../src/editor/lib/item-template.js';
-import { SITE_A, withPhoto } from './fixtures/index.mjs';
+import { SITE_A, withImage } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
 const people = base.sources.people;
@@ -36,13 +36,13 @@ const title = {
 };
 const inner = (source, template = 'tpl-ph00', more = {}) => ({
   type: 'list',
-  role: 'photos',
+  role: 'images',
   source,
   config: { template, columns: '4', gap: 1 },
   ...more,
 });
-const photoTpl = tpl('Photo', [
-  { type: 'photo', role: 'photo', src: [{ property: 'photo' }] },
+const imageTpl = tpl('Image', [
+  { type: 'image', role: 'image', src: [{ property: 'image' }] },
   {
     type: 'text',
     role: 'facts',
@@ -75,11 +75,11 @@ function render(templates, config = { template: 'tpl-card' }, content = base) {
   return { el: document.querySelector('.wgt--list'), seen };
 }
 
-test("the plan's test: each person's card shows its own photos as an inner grid", () => {
+test("the plan's test: each person's card shows its own images as an inner grid", () => {
   const { el, seen } = render({
     'tpl-card': tpl('Person', [
       title,
-      inner({ mode: 'property', property: 'photos' }, 'preset:photo'),
+      inner({ mode: 'property', property: 'images' }, 'preset:image'),
     ]),
   });
   const outer = [...el.querySelector('.list__items').children];
@@ -87,9 +87,9 @@ test("the plan's test: each person's card shows its own photos as an inner grid"
   outer.forEach((li, i) => {
     const grid = li.querySelector('.li__inner .list__items');
     assert.equal(grid.getAttribute('data-cols'), '4');
-    const imgs = grid.querySelectorAll('.li .li__photo img');
-    assert.equal(imgs.length, people[i].photos.length, people[i].title);
-    // the Photo preset: a photo only, no text
+    const imgs = grid.querySelectorAll('.li .li__image img');
+    assert.equal(imgs.length, people[i].images.length, people[i].title);
+    // the Image preset: an image only, no text
     assert.equal(grid.querySelectorAll('.li .ts').length, 0);
   });
   assert.ok(!seen.some((w) => /two levels/.test(w)), seen.join());
@@ -97,34 +97,34 @@ test("the plan's test: each person's card shows its own photos as an inner grid"
 
 test('an inner template reads the outer item: {parent: title} and {number}', () => {
   const { el, seen } = render({
-    'tpl-card': tpl('Person', [title, inner({ mode: 'property', property: 'photos' })]),
-    'tpl-ph00': photoTpl,
+    'tpl-card': tpl('Person', [title, inner({ mode: 'property', property: 'images' })]),
+    'tpl-ph00': imageTpl,
   });
   const outer = [...el.querySelector('.list__items').children];
   assert.equal(outer.length, people.length);
   outer.forEach((li, i) => {
     const grid = li.querySelector('.li__inner .list__items');
     assert.equal(grid.getAttribute('data-cols'), '4');
-    const imgs = grid.querySelectorAll('.li .li__photo img');
-    assert.equal(imgs.length, people[i].photos.length, people[i].title);
-    // {parent: title} is the outer item's, {number} the photo's number
+    const imgs = grid.querySelectorAll('.li .li__image img');
+    assert.equal(imgs.length, people[i].images.length, people[i].title);
+    // {parent: title} is the outer item's, {number} the image's number
     assert.equal(grid.querySelector('.li__facts').textContent.trim(), `${people[i].title} 01`);
   });
   assert.ok(!seen.some((w) => /two levels/.test(w)), seen.join());
 });
 
-test('preset:photo: a photo only, its style spelled out, and Duplicate copies it', () => {
-  assert.deepEqual(presetOf('preset:photo').roles, ['photo']);
-  const copy = cloneTemplate(withPhoto(base), 'people', 'preset:photo');
-  assert.equal(copy.name, 'Photo copy');
-  assert.equal(copy.basedOn, 'preset:photo');
-  // its style without the keys the template grid took over; the photo's ratio is its size
-  assert.deepEqual(copy.style, gridStyle(PRESET_STYLES['preset:photo']));
+test('preset:image: an image only, its style spelled out, and Duplicate copies it', () => {
+  assert.deepEqual(presetOf('preset:image').roles, ['image']);
+  const copy = cloneTemplate(withImage(base), 'people', 'preset:image');
+  assert.equal(copy.name, 'Image copy');
+  assert.equal(copy.basedOn, 'preset:image');
+  // its style without the keys the template grid took over; the image's ratio is its size
+  assert.deepEqual(copy.style, gridStyle(PRESET_STYLES['preset:image']));
   assert.equal(copy.sections[0].widgets[0].size, 'aspect');
   assert.equal(copy.sections[0].widgets[0].aspect, '4:5');
   assert.deepEqual(
     copy.sections[0].widgets.map((w) => w.type),
-    ['photo'],
+    ['image'],
   );
   assert.deepEqual(styleProblems(copy.style), []);
   assert.deepEqual(
@@ -137,8 +137,8 @@ test('preset:photo: a photo only, its style spelled out, and Duplicate copies it
 
 test('the three source forms: a property, a source, a source matched to this item', () => {
   const noor = people[0];
-  assert.deepEqual(innerItems(base, { mode: 'property', property: 'photos' }, noor).items[0], {
-    photo: noor.photos[0],
+  assert.deepEqual(innerItems(base, { mode: 'property', property: 'images' }, noor).items[0], {
+    image: noor.images[0],
   });
   assert.deepEqual(
     innerItems(base, { mode: 'property', property: 'role' }, { role: ['a', 'b'] }).items,
@@ -174,7 +174,7 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
       [],
       JSON.stringify(src),
     );
-  ok({ mode: 'property', property: 'photos' });
+  ok({ mode: 'property', property: 'images' });
   ok({ mode: 'all', from: 'places' });
   ok({ mode: 'item', from: 'places', id: 'itm-an0r' });
   ok({
@@ -219,7 +219,7 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
           {
             id: 'wdg-abcd',
             type: 'list',
-            source: { mode: 'property', property: 'photos' },
+            source: { mode: 'property', property: 'images' },
             config: {},
           },
         ],
@@ -258,7 +258,7 @@ test('two levels at most and no loops: check, Save and the editor', () => {
   assert.equal(
     nestingProblems({
       'tpl-card': tpl('P', [inner({ mode: 'all', from: 'people' }, 'tpl-ph00')]),
-      'tpl-ph00': photoTpl,
+      'tpl-ph00': imageTpl,
     }).length,
     0,
   );
@@ -268,12 +268,12 @@ test('two levels at most and no loops: check, Save and the editor', () => {
     innerChoice({ ...templates, 'tpl-new0': tpl('New', [title]) }, 'tpl-new0', 'tpl-cccc'),
     'deep',
   );
-  assert.equal(innerChoice({ 'tpl-ph00': photoTpl }, 'tpl-new0', 'tpl-ph00'), '');
+  assert.equal(innerChoice({ 'tpl-ph00': imageTpl }, 'tpl-new0', 'tpl-ph00'), '');
 });
 
 test('a third level never renders: it warns', () => {
   const { el, seen } = render({
-    'tpl-card': tpl('Person', [title, inner({ mode: 'property', property: 'photos' }, 'tpl-deep')]),
+    'tpl-card': tpl('Person', [title, inner({ mode: 'property', property: 'images' }, 'tpl-deep')]),
     'tpl-deep': tpl('Deep', [title, inner({ mode: 'all', from: 'places' }, 'preset:card')]),
   });
   assert.equal(el.querySelectorAll('.li__inner .li__inner').length, 0);
@@ -298,8 +298,8 @@ test('{parent: title}: the outer item, its chip and label, read back in the edit
 });
 
 test('the template editor: Add list, the inner List rows always there, the labels', () => {
-  const w = newStackWidget('list', 'title', 'View', 'photos');
-  assert.deepEqual(w.source, { mode: 'property', property: 'photos' });
+  const w = newStackWidget('list', 'title', 'View', 'images');
+  assert.deepEqual(w.source, { mode: 'property', property: 'images' });
   assert.deepEqual(checkContent('templates/tpl-card.json', tpl('P', [w])), []);
   assert.deepEqual(innerSourceFor('all', {}, { source: 'places' }), {
     mode: 'all',

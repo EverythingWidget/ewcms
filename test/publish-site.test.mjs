@@ -25,7 +25,7 @@ const write = (root, file, text = '{}\n') => {
 };
 
 /**
- * A site (in `sub` of the repo when given) with a page, a theme file, a photo and a
+ * A site (in `sub` of the repo when given) with a page, a theme file, an image and a
  * .gitignore, committed and pushed to a bare origin. Answers { repo, root, origin }.
  */
 function siteRepo({ sub = '' } = {}) {
@@ -56,7 +56,7 @@ test('status lists every changed site file, grouped; ignored files never show', 
   write(root, 'content/en/sources/people.json', '[]\n');
   write(root, 'content/templates/tpl-card.json', '{ "name": "Card" }\n');
   write(root, 'theme/tokens.scss', '$accent: blue;\n$gap: 8px;\n');
-  write(root, 'media/my photo.jpg', Buffer.from([0xff, 0xd8, 0, 9, 9, 9]));
+  write(root, 'media/my image.jpg', Buffer.from([0xff, 0xd8, 0, 9, 9, 9]));
   fs.rmSync(path.join(root, 'media/old.jpg'));
   write(root, 'functions/api.js', 'export default 1;\n');
   // ignored: never listed
@@ -73,7 +73,7 @@ test('status lists every changed site file, grouped; ignored files never show', 
       'sources new content/en/sources/people.json',
       'templates new content/templates/tpl-card.json',
       'theme modified theme/tokens.scss',
-      'media new media/my photo.jpg',
+      'media new media/my image.jpg',
       'media deleted media/old.jpg',
       'other new functions/api.js',
     ],
@@ -84,8 +84,8 @@ test('status lists every changed site file, grouped; ignored files never show', 
   assert.equal(by['content/en/pages/work/[slug]/index.json'].name, 'pages/work/[slug]/index.json');
   assert.equal(by['theme/tokens.scss'].name, undefined);
   assert.deepEqual([by['theme/tokens.scss'].added, by['theme/tokens.scss'].removed], [2, 1]);
-  assert.equal(by['media/my photo.jpg'].bytes, 6);
-  assert.equal(by['media/my photo.jpg'].added, undefined);
+  assert.equal(by['media/my image.jpg'].bytes, 6);
+  assert.equal(by['media/my image.jpg'].added, undefined);
   assert.equal(by['functions/api.js'].added, 1);
   assert.deepEqual(s.blocked, []);
 });
@@ -172,7 +172,7 @@ test('publish commits every changed site file in one commit; ignored files stay 
   const { repo, root, origin } = siteRepo();
   write(root, 'content/en/pages/work/[slug]/index.json', '{ "title": "One" }\n');
   write(root, 'theme/tokens.scss', '$accent: blue;\n');
-  write(root, 'media/my photo.jpg', Buffer.from([0xff, 0xd8, 0, 7]));
+  write(root, 'media/my image.jpg', Buffer.from([0xff, 0xd8, 0, 7]));
   fs.rmSync(path.join(root, 'media/old.jpg'));
   write(root, 'functions/api.js', 'export default 1;\n');
   write(root, 'public/media/x.jpg', 'generated');
@@ -185,12 +185,12 @@ test('publish commits every changed site file in one commit; ignored files stay 
   assert.deepEqual(r.body.files.sort(), [
     'content/en/pages/work/[slug]/index.json',
     'functions/api.js',
-    'media/my photo.jpg',
+    'media/my image.jpg',
     'media/old.jpg',
     'theme/tokens.scss',
   ]);
   const files = tree(origin);
-  assert.ok(files.includes('media/my photo.jpg') && !files.includes('media/old.jpg'));
+  assert.ok(files.includes('media/my image.jpg') && !files.includes('media/old.jpg'));
   assert.ok(files.includes('content/en/pages/work/[slug]/index.json'));
   assert.ok(!files.includes('.env') && !files.includes('public/media/x.jpg'));
   assert.equal(count(repo), 2);

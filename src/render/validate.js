@@ -6,8 +6,8 @@
  *   parseContent(text, file)   JSON.parse, with "content/<file>: invalid JSON … (line L, column C)"
  *   checkContent(file, data)   a list of problems ([] when fine), e.g. "footer must be an object"
  *
- * A source's items against its schema (required properties, types, photos) are checked by
- * checkItems (src/render/schemas.js): that needs the schema and the photos, not one file.
+ * A source's items against its schema (required properties, types, images) are checked by
+ * checkItems (src/render/schemas.js): that needs the schema and the images, not one file.
  */
 import { detailsProblems } from '../widgets/list/details.js';
 import { AREA_KEYS, storesRows } from './layout/grid.js';
@@ -15,7 +15,7 @@ import { storedDefaults } from './defaults.js';
 import {
   ANIMATIONS,
   HEADER,
-  PHOTOS,
+  IMAGES,
   REDIRECTS,
   SITE,
   STRINGS,
@@ -141,7 +141,7 @@ function checkSite(d) {
       title: 'string',
       titleTemplate: 'string',
       description: 'string',
-      ogPhoto: 'string',
+      ogImage: 'string',
       lang: 'string',
       entityType: 'string',
       timezone: 'string',
@@ -214,7 +214,7 @@ function checkCustomCodeSlot(v, at) {
 /**
  * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone? }, item { label, page | item | href, all?, items?,
  * children? }. Items can have one level of children. Whether a page exists needs the routes: the
- * templates warn about that (header.js linkOf). "logo" is a photo path; "cta" is
+ * templates warn about that (header.js linkOf). "logo" is an image path; "cta" is
  * { show?, label?, page | item | href } — a button at the end of the menu.
  */
 function checkHeader(d) {
@@ -282,7 +282,7 @@ function checkMeta(meta) {
   return optional(meta, {
     title: 'string',
     description: 'string',
-    photo: 'string',
+    image: 'string',
     canonical: 'string',
     noindex: 'boolean',
   }).map((p) => `meta: ${p}`);
@@ -566,7 +566,7 @@ function checkWidget(widget, where) {
   const bad = (key, want) => out.push(`${name}: "${key}" must be ${want}`);
   if (!isId(widget.id, 'wdg')) bad('id', 'a widget id like "wdg-7qpa"');
   out.push(...gridProblems(widget).map((p) => `${name}: ${p}`));
-  // a setting's own check of its value (its declaration's check(value); the Hero's photos)
+  // a setting's own check of its value (its declaration's check(value); the Hero's images)
   for (const f of t?.settings || [])
     if (f?.check) out.push(...f.check(widget[f.key]).map((p) => `${name}: ${p}`));
   if (widget.motion !== undefined)
@@ -696,14 +696,14 @@ function checkWidget(widget, where) {
 }
 
 /**
- * photos.json, the one photo library: { alt?, credit?: { name, url?, source?, license? },
- * focal?: { x, y } (0–100, where to keep in view when cropped), and for R2 photos
- * srcset: [{ key, w }], width, height, ... } per photo. Content refers to photos by path only.
+ * images.json, the one image library: { alt?, credit?: { name, url?, source?, license? },
+ * focal?: { x, y } (0–100, where to keep in view when cropped), and for R2 images
+ * srcset: [{ key, w }], width, height, ... } per image. Content refers to images by path only.
  */
-function checkPhotos(d) {
+function checkImages(d) {
   return Object.entries(d).flatMap(([k, v]) => {
-    if (!isObject(v)) return [`photo "${k}" must be an object`];
-    const out = optional(v, { alt: 'string', srcset: 'array' }).map((p) => `photo "${k}": ${p}`);
+    if (!isObject(v)) return [`image "${k}" must be an object`];
+    const out = optional(v, { alt: 'string', srcset: 'array' }).map((p) => `image "${k}": ${p}`);
     if (
       v.credit !== undefined &&
       !(
@@ -715,12 +715,12 @@ function checkPhotos(d) {
         )
       )
     )
-      out.push(`photo "${k}": "credit" must be { "name", "url"?, "source"?, "license"? } (texts)`);
+      out.push(`image "${k}": "credit" must be { "name", "url"?, "source"?, "license"? } (texts)`);
     const pct = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
     if (v.focal !== undefined && !(isObject(v.focal) && pct(v.focal.x) && pct(v.focal.y)))
-      out.push(`photo "${k}": "focal" must be { "x", "y" } (0 to 100)`);
+      out.push(`image "${k}": "focal" must be { "x", "y" } (0 to 100)`);
     if (Array.isArray(v.srcset) && !v.srcset.every((s) => isObject(s) && typeof s.key === 'string'))
-      out.push(`photo "${k}": every size in "srcset" needs a "key"`);
+      out.push(`image "${k}": every size in "srcset" needs a "key"`);
     return out;
   });
 }
@@ -728,7 +728,7 @@ function checkPhotos(d) {
 /**
  * Problems with one content file's data, [] when it's fine. file: "site.json", …
  * Every file is an object with "version": 1 (VERSION, src/render/files.js) first; a source's
- * list is its "items", redirects.json's "redirects", photos.json's map "photos".
+ * list is its "items", redirects.json's "redirects", images.json's map "images".
  */
 export function checkContent(file, data) {
   warnings.length = 0;
@@ -760,8 +760,8 @@ export function checkContent(file, data) {
     // the groups of UI text (src/render/strings.js CORE_STRINGS): objects of strings
     return optional(d, Object.fromEntries(Object.keys(CORE_STRINGS).map((g) => [g, 'object'])));
   }
-  if (file === PHOTOS)
-    return isObject(d.photos) ? checkPhotos(d.photos) : ['"photos" must be an object'];
+  if (file === IMAGES)
+    return isObject(d.images) ? checkImages(d.images) : ['"images" must be an object'];
   if (docKindOf(file)) return checkDoc(file, d);
   if (templateIdOf(file)) return checkItemTemplate(d, templateIdOf(file));
   return [];
@@ -963,7 +963,7 @@ const TEMPLATE_ONLY_KEYS = {
 const RETIRED_TEMPLATE_KEYS = {
   opens:
     'a "details" widget (Summary and details) on the template: its "config.template" holds the details, "config.several" is "opens.several"',
-  photoFirst: 'the photo\'s place is its own "layout" on the template\'s grid',
+  imageFirst: 'the image\'s place is its own "layout" on the template\'s grid',
 };
 /** An item template's old fill keys: its Role colors' Background is its one fill now. */
 const FILL_STYLE_KEYS = ['background', 'hoverBackground'];
@@ -971,10 +971,10 @@ const FILL_STYLE_KEYS = ['background', 'hoverBackground'];
 const RETIRED_STYLE_KEYS = {
   padding: "the space inside an item is the template's grid: place the widgets where they go",
   spacing: 'the space between widgets is their rows on the template\'s grid (or a link\'s "gap")',
-  photoRatio: 'the photo widget\'s own size: "size": "aspect" with "aspect": "4:5"',
-  photoFit: 'the photo widget\'s own fit ("box")',
-  photoPlacement: 'the photo widget\'s "layout" (above, beside: where you place it)',
-  textOverPhoto: 'place the text over the photo on the grid (a higher "layer")',
+  imageRatio: 'the image widget\'s own size: "size": "aspect" with "aspect": "4:5"',
+  imageFit: 'the image widget\'s own fit ("box")',
+  imagePlacement: 'the image widget\'s "layout" (above, beside: where you place it)',
+  textOverImage: 'place the text over the image on the grid (a higher "layer")',
   align: "each text widget's own alignment",
   titleSize: "the title text widget's own style",
 };

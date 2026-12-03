@@ -10,7 +10,7 @@ A **site** is only its own things; ewcms is everything else:
 
 | The site's repo (e.g. `Eeliya/eeliyarasta-website`)                                                                                                            | ewcms (this repo, package `ewcms`)                                                                                                                                                                                                                                                                                                                                                                                           |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `content/` (JSON), `media/` (photos), `theme/` (`tokens.scss`, `fonts.scss`, `meta.json`), `public/` (fonts, favicon), `ewcms.config.mjs`, optional `widgets/` | `src/render` (shell, render, validation), `src/client` (the public site's JS + core styles), `src/editor` (the editor app and its Node `server/`), `src/cli` (the command, Vite plugin, build, photos, R2), `src/functions` (the contact form's Pages Function), `default-site/` (what `ewcms dev` copies into a folder with no site, its theme too), `index.html` (the page shell), `sandbox/` (mock kit), tests + fixtures |
+| `content/` (JSON), `media/` (images), `theme/` (`tokens.scss`, `fonts.scss`, `meta.json`), `public/` (fonts, favicon), `ewcms.config.mjs`, optional `widgets/` | `src/render` (shell, render, validation), `src/client` (the public site's JS + core styles), `src/editor` (the editor app and its Node `server/`), `src/cli` (the command, Vite plugin, build, images, R2), `src/functions` (the contact form's Pages Function), `default-site/` (what `ewcms dev` copies into a folder with no site, its theme too), `index.html` (the page shell), `sandbox/` (mock kit), tests + fixtures |
 | `functions/api/contact.js`: one line, `export { onRequestPost } from 'ewcms/functions/contact';`                                                               | `bin/ewcms.mjs` (the `ewcms` command), `vite.js` (the Vite preset), `index.js`                                                                                                                                                                                                                                                                                                                                               |
 | `package.json`: `"ewcms": "github:EverythingWidget/ewcms#v0.1.1"`, scripts call `ewcms`                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
@@ -45,13 +45,13 @@ flowchart LR
 ## A site's commands
 
 ```bash
-ewcms dev [--port N] [--host] [--no-photos]   # photo sizes, then http://localhost:5173 (pages on the fly, hot reload; editor: ?edit)
+ewcms dev [--port N] [--host] [--no-images]   # image sizes, then http://localhost:5173 (pages on the fly, hot reload; editor: ?edit)
                                               # in a folder with no site: first the default site (only what is missing), then the editor asks for the name, language and look
-ewcms build [--no-photos]                     # photo sizes, then dist/ (one index.html per route + 404.html, sitemap.xml, _redirects)
+ewcms build [--no-images]                     # image sizes, then dist/ (one index.html per route + 404.html, sitemap.xml, _redirects)
 ewcms preview [--port N]                      # serve dist/ on http://localhost:4173
 ewcms check [--links] [--no-lint]             # content (every file, sources, bindings, motion) + the site's JS/SCSS; --links: dist/'s links
-ewcms photos                                  # media/ → public/media/*.webp sizes + .generated/media.json
-ewcms publish-media                           # media/ photos → Cloudflare R2 (.env.local R2_* keys), like the editor's uploads
+ewcms images                                  # media/ → public/media/*.webp sizes + .generated/media.json
+ewcms publish-media                           # media/ images → Cloudflare R2 (.env.local R2_* keys), like the editor's uploads
 ```
 
 A site's `package.json` maps them (`npm run dev`, `npm run build`, `npm run check`). It needs no
@@ -179,7 +179,7 @@ items; a **property** is one value of an item (`{ "property": "title" }`).
 `mediaDir` (`media`), `publicDir` and `publicMediaDir` (`public/media`), `generatedDir`
 (`.generated`, the media manifest), `outDir` (`dist`), and `repo` (GitHub links when the git
 remote is not on GitHub). Every key is optional. `src/cli/site-config.mjs` (`loadSiteConfig`)
-resolves them; the build, the dev server, the editor endpoints, `src/cli/photos.mjs` and
+resolves them; the build, the dev server, the editor endpoints, `src/cli/images.mjs` and
 `check:links` all read their paths from it. Client code imports content through the
 `@site-content` alias; the editor's browser code gets its settings from `virtual:editor-config`.
 
@@ -203,7 +203,7 @@ breakpoints as `site-core/tokens`. The engine's styles read the tokens: the core
 (`src/client/styles`: the grid, breakpoints, text styles, base, backdrop, layout), the engine's UI
 there too (`_glass.scss`, `_chrome.scss`: the header, the phone menu, the curtain, the footer) and
 each built-in widget's look next to it (`src/widgets/<type>/style.scss`: hero,
-photo, form, list). The editor has its own tokens and fonts
+image, form, list). The editor has its own tokens and fonts
 (`src/editor/styles/_tokens.scss`, `_fonts.scss`, `src/editor/fonts`): it never reads the site's
 theme, so a theme can change and the editor stays.
 
@@ -212,9 +212,9 @@ theme, so a theme can change and the editor stays.
 content/            ← all text, albums, projects, animation config (JSON)
  site.json          ← shared by every language, next to the language folders: the site's settings,
  header.json          the menus (the Header), footer.json: the footer's sections (see "Footer"),
- footer.json          animations.json, photos.json, redirects.json
+ footer.json          animations.json, images.json, redirects.json
  animations.json
- photos.json
+ images.json
  redirects.json
  templates/         ← the List's item templates (t-<id>.json), shared by every language too
  en/                ← one folder per language (only en so far; the site's lang is site.json "lang")
@@ -222,7 +222,7 @@ content/            ← all text, albums, projects, animation config (JSON)
   sources/          ← lists that grids pull from (people, places, projects): { version, items: [...] },
                       plus <id>.schema.json: the properties of its items (see "Sources & schemas")
   strings.json      ← UI text of the templates: the menu's Menu / Close / clock label (header.*)
-media/              ← source photos (jpg), committed
+media/              ← source images (jpg), committed
 theme/              ← the site's look: tokens.scss, fonts.scss, overrides.scss, meta.json (ewcms dev copies ewcms's default-site/theme/ into a new site)
 ewcms.config.mjs     ← the site's folders
 functions/api/contact.js ← one line: export { onRequestPost } from 'ewcms/functions/contact'
@@ -231,8 +231,8 @@ functions/api/contact.js ← one line: export { onRequestPost } from 'ewcms/func
 bin/ewcms.mjs       ← the ewcms command (src/cli/cli.mjs: dev, build, check, …)
 vite.js             ← the Vite preset (ewcms/vite)
 default-site/            ← what ewcms dev copies into a folder with no site (only what is missing): the same layout as the site (content/, theme/, public/, functions/, ewcms.config.mjs, package.json, empty media/ and widgets/)
-default-site/content/    ← the default site site's content: Home (a short guide), About, 404; empty templates/ and sources/ folders, no photos
-src/cli/            ← the command, its build pipeline and photos (Node)
+default-site/content/    ← the default site site's content: Home (a short guide), About, 404; empty templates/ and sources/ folders, no images
+src/cli/            ← the command, its build pipeline and images (Node)
   cli.mjs           ← the commands
   engine.mjs        ← where the engine is; %EWCMS% / /@fs/ paths to its files
   locate.mjs        ← which ewcms runs a site's commands (EWCMS_ENGINE, the workspace's, its own)
@@ -241,9 +241,9 @@ src/cli/            ← the command, its build pipeline and photos (Node)
   site-config.mjs   ← ewcms.config.mjs and its defaults (loadSiteConfig)
   site-widgets.mjs  ← a site's own widget types (ewcms.config.mjs widgets)
   content.mjs       ← loads content/en/<folder>/*.json and strings.json + media manifest (Node)
-  photos.mjs        ← media/ → public/media/*.webp sizes + .generated/media.json
-  photo-variants.mjs ← the webp sizes (sharp), for photos.mjs and r2.mjs
-  r2.mjs            ← editor uploads: resized, stored in Cloudflare R2, listed in photos.json
+  images.mjs        ← media/ → public/media/*.webp sizes + .generated/media.json
+  image-variants.mjs ← the webp sizes (sharp), for images.mjs and r2.mjs
+  r2.mjs            ← editor uploads: resized, stored in Cloudflare R2, listed in images.json
   vite-plugin-static-site.mjs  ← the "static site builder" (dev render + build prerender)
   check-links.mjs   ← ewcms check --links: every internal link in dist/ points at a file
 src/functions/      ← Cloudflare Pages Functions
@@ -272,7 +272,7 @@ src/
     seo.js          ← titles, descriptions, canonical, Open Graph
     redirects.js    ← redirects.json → _redirects, moved items
     hrefs.js        ← links to pages, items and anchors
-    backdrop.js     ← a page's photo backdrop
+    backdrop.js     ← a page's image backdrop
     layout/         ← sections and widgets on the square 120-column grid, real rows, ids (see "Layout")
     widgets/         ← the widget registry: every widget type (see "Layout")
     shell/          ← the page shell: layout, header/menu, footer (its sections), partials
@@ -317,13 +317,13 @@ index.html          ← HTML shell (a site may keep its own) with <!--ssr-head--
 **Content shape.** Every content file is a JSON object whose first key is `"version": 1`, the
 shape version (`VERSION` in `src/render/files.js`; the build and Save refuse anything else). A file
 whose data is a list or a map keeps it under one key next to it: a source's `"items"`,
-redirects.json's `"redirects"`, photos.json's `"photos"`. A change of shape bumps the version and
+redirects.json's `"redirects"`, images.json's `"images"`. A change of shape bumps the version and
 converts the content in the same commit.
 
 **Item ids.** Every source item has a stable `id` (`"itm-k3x9"`: `itm-` and 4–12 lowercase letters or
 digits, unique in its source; given once, never changed; the editor's Add makes one): widgets
 and links point at items by it; its `slug` is only its URL and can change. A `cover` is the path
-of one of the item's own photos (empty: the first).
+of one of the item's own images (empty: the first).
 
 ### Build / prerender ("SSR but static")
 
@@ -362,20 +362,20 @@ site settings can live side by side):
 | `content/header.json`                | the **menus**: the header (nav pill, dropdowns, phone menu; see "Menu")                                                                                                                                                                                                                                           |
 | `content/footer.json`                | the **footer**: `{ version, sections }`, sections and widgets exactly like a page's, under every page (see "Footer")                                                                                                                                                                                              |
 | `content/en/strings.json`            | UI text of the templates: the menu button and clock labels (`header.menu`, `header.close`, `header.clock`)                                                                                                                                                                                                        |
-| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogPhoto`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ headEnd, bodyEnd }`, each `{ html, needsConsent }`, see "Custom code"), optional **cookie banner** (`cookieBanner`, `cookieBannerText`, see "Cookie banner"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
+| `content/site.json`                  | name, the **SEO defaults** (`title`, `titleTemplate`, `description`, `ogImage`, `url`, `robots`, `lang`; see "SEO"), **custom code** (`customCode`: `{ headEnd, bodyEnd }`, each `{ html, needsConsent }`, see "Custom code"), optional **cookie banner** (`cookieBanner`, `cookieBannerText`, see "Cookie banner"), `forms` (where contact forms send, see "Contact form"), socials, email, `timezone` of the clock, `jobTitle` / `country` (structured data on home)                                            |
 | `content/theme.json`                 | the **theme's values** (Theme area): `color` (`brand`: `--brand`, `themeColor`: the theme-color meta; `#rrggbb`, `scheme`: the color-scheme meta; `dark`, `light`, …), `typography` (the text styles' sizes, see "Type scale"), `layout` (contained width, space between sections). Optional: left out, the theme's `tokens.scss` defaults |
 | `content/animations.json`            | **every animation** (see below)                                                                                                                                                                                                                                                                                   |
-| `content/en/pages/index.json`        | home: its `sections` of widgets (the hero first: the big name, its text and the **scattered hero photos**, position `x/y/w` in %, `phone` over them (`{ x?, y?, w? }`, `null`: hidden on phones), `depth`, `layer` back/front), curtain text                                                                      |
-| `content/en/pages/<page>/index.json` | the other pages: their `sections` of widgets (see "Layout"), curtain text, `meta`: its title, description, share photo, `noindex`, canonical (see "SEO"), no per-page `customCode` (Custom code is site-wide, see "Custom code")                                                                                                                                                          |
-| `content/en/sources/people.json`     | models: `id`, `slug`, `title`, role, `body`, location, `accent`, `cover` (the path of one of its photos), `photos[]` (photo paths)                                                                                                                                                                                |
+| `content/en/pages/index.json`        | home: its `sections` of widgets (the hero first: the big name, its text and the **scattered hero images**, position `x/y/w` in %, `phone` over them (`{ x?, y?, w? }`, `null`: hidden on phones), `depth`, `layer` back/front), curtain text                                                                      |
+| `content/en/pages/<page>/index.json` | the other pages: their `sections` of widgets (see "Layout"), curtain text, `meta`: its title, description, share image, `noindex`, canonical (see "SEO"), no per-page `customCode` (Custom code is site-wide, see "Custom code")                                                                                                                                                          |
+| `content/en/sources/people.json`     | models: `id`, `slug`, `title`, role, `body`, location, `accent`, `cover` (the path of one of its images), `images[]` (image paths)                                                                                                                                                                                |
 | `content/en/sources/places.json`     | places, same shape                                                                                                                                                                                                                                                                                                |
-| `content/en/sources/projects.json`   | projects: title, type, year, body, url, photo; `linkOut: true` makes the menus link straight to its `url`                                                                                                                                                                                                         |
+| `content/en/sources/projects.json`   | projects: title, type, year, body, url, image; `linkOut: true` makes the menus link straight to its `url`                                                                                                                                                                                                         |
 | `content/redirects.json`             | **redirects** from old addresses: `[{ "from", "to", "status"? }]` (see "Redirects")                                                                                                                                                                                                                               |
-| `content/photos.json`                | the **photo library**: every photo's `alt`, `credit` (`{ name, url?, source?, license? }`) and optional `focal` (`{ x, y }`, 0–100), keyed by media/ path or R2 key (`{ "people/noor-vermeer/01.jpg": { "alt": "…" } }`) and the sizes of photos uploaded to R2; written by the editor's Media window and uploads |
+| `content/images.json`                | the **image library**: every image's `alt`, `credit` (`{ name, url?, source?, license? }`) and optional `focal` (`{ x, y }`, 0–100), keyed by media/ path or R2 key (`{ "people/noor-vermeer/01.jpg": { "alt": "…" } }`) and the sizes of images uploaded to R2; written by the editor's Media window and uploads |
 
 | `content/en/pages/photography/people/[person]/index.json` | the people pages: `main` (the id of its main widget, whose source decides which pages exist), then sections and widgets like any page; see "Pages and URLs" and "Widget sources" |
 
-Add a person: drop photos into `media/people/<slug>/`, add an entry to `sources/people.json`, done.
+Add a person: drop images into `media/people/<slug>/`, add an entry to `sources/people.json`, done.
 
 Routes, menu, dropdowns, grids and sitemap update automatically.
 
@@ -408,15 +408,15 @@ shaped like the widget registry's settings (`src/render/schemas.js`):
     { "key": "name", "label": "Name", "type": "text", "required": true },
     { "key": "role", "label": "Role", "type": "text", "width": "half", "list": true },
     { "key": "year", "label": "Year", "type": "number", "width": "half" },
-    { "key": "photos", "label": "Photos", "type": "photos" }
+    { "key": "images", "label": "Images", "type": "images" }
   ]
 }
 ```
 
 - `title`: the property that names an item (the editor's lists, page titles, `<name> | People`);
   `slug`: the property with its URL slug (`/photography/people/<slug>/`; empty: the title, slugified).
-- `type`: `text`, `multiline` (lines), `number`, `photo` (a `media/` path or R2 key), `photos`
-  (a list of photo paths), `link` (`https://…`, `/path/` or `mailto:`), `choice`
+- `type`: `text`, `multiline` (lines), `number`, `image` (a `media/` path or R2 key), `images`
+  (a list of image paths), `link` (`https://…`, `/path/` or `mailto:`), `choice`
   (one of `options: ["a", "b"]`), `boolean`, `date` (`YYYY-MM-DD`). The same names as a
   widget's setting types: one list, `src/render/property-types.js`.
 - `width: "half"`: two half properties next to each other share a row in the editor (one column
@@ -425,12 +425,12 @@ shaped like the widget registry's settings (`src/render/schemas.js`):
 - Keys a schema doesn't name are kept as they are, not edited or checked (`transition`).
 
 **Checks.** Save and `npm run build` check every source against its schema: required values,
-types, choice options, links, dates, valid unique slugs, and photos that exist (in `media/` or
-`content/photos.json`). Save writes nothing and shows the problems
+types, choice options, links, dates, valid unique slugs, and images that exist (in `media/` or
+`content/images.json`). Save writes nothing and shows the problems
 (`content/en/sources/people.json: item 1: "Name" is required`); the build stops with the list.
 
 **No schema?** A source without one still works: its schema is inferred from its items, one
-type per property across all of them (numbers, true/false, lists of photos, media paths, text with
+type per property across all of them (numbers, true/false, lists of images, media paths, text with
 line breaks or over ~80 characters as `multiline`, text under ~24 characters as half width;
 objects and mixed values are left out). The title is `name`, else `title`, else the first text
 property; the slug is `slug`. Write a schema file to give properties labels, order, help and checks.
@@ -441,8 +441,8 @@ tab's labels and widgets for source properties. Schema files are not sources: pi
 
 > ⚠️ **Placeholder content.** The two people (_Noor Vermeer_, _Daan Okafor_), the two places and
 > the two DIY projects are placeholders (`"placeholder": true`, shown with a "Placeholder" tag).
-> Their photos are free Unsplash photos (Unsplash License); photographer and source URL are
-> each photo's `credit` in `content/photos.json` and shown as a credit in the album view. Replace them with
+> Their images are free Unsplash images (Unsplash License); photographer and source URL are
+> each image's `credit` in `content/images.json` and shown as a credit in the album view. Replace them with
 > real shoots. The email `hello@eeliyarasta.com` is a placeholder too.
 > Pages of items with `"placeholder": true` get `noindex` and are left out of `sitemap.xml`;
 > remove the flag (or set it to `false`) when the item is real.
@@ -469,7 +469,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
     },
     {
       "id": "wdg-2fq0",
-      "type": "photo",
+      "type": "image",
       "src": "people/noor/01.jpg",
       "size": "aspect",
       "aspect": "4:5",
@@ -562,8 +562,8 @@ every section is a grid of **widgets** (`src/render/layout/`):
   the fixed header (`scroll-margin-top: var(--header-h)`), with native scrolling, on a link on
   the same page (the router's `router:hash`: a smooth scroll, a jump with reduced motion) and
   when the page opens with the hash: `src/client/modules/anchors.js` keeps the section in place
-  for a moment while `rows.js`, fonts and photos settle the layout above it (until you scroll).
-  Validation: the name's slug must start with a letter (a number is an album photo's hash), not
+  for a moment while `rows.js`, fonts and images settle the layout above it (until you scroll).
+  Validation: the name's slug must start with a letter (a number is an album image's hash), not
   be one of the page's own ids (`main`, `portal`, `page-curtains`, `theme-vars`,
   `phone-menu`), and be unique on the page; a clash with another id on the rendered page (a
   project row's slug, say) is a build warning (`[anchors]`). Without a name: no id.
@@ -574,7 +574,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
   (`{ "animation": "fade-scrub", "start": "top 70%" }`: an animation from the library plus its own
   timing, see Animations).
 - **Size** (`size`): `auto` (**default**: as tall as its content), `aspect` (its width, from its
-  columns, × `aspect`: `1:1 4:5 3:4 2:3 3:2 16:9 21:9` or any `"w:h"`; photos fill it, cropped
+  columns, × `aspect`: `1:1 4:5 3:4 2:3 3:2 16:9 21:9` or any `"w:h"`; images fill it, cropped
   (`object-fit: cover`)) or `rows` (exactly its `layout.base.rows`, fixed). An aspect or auto
   widget spans the rows its height needs at the page's width. Only `aspect` and `rows` widgets
   store `rows`; an auto widget's rows are never stored: the page's script measures them (before
@@ -587,7 +587,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
   Aspect widget's phone area may leave its `rows` out (it got the area while it was Auto): they
   are its desktop box at its phone width (Rows) or its desktop rows halved (Aspect); the editor
   writes them whenever it writes the section.
-  The same rule as hero photos (`x/y/w` plus `phone`).
+  The same rule as hero images (`x/y/w` plus `phone`).
 - **The navbar** (v0.1.19): a page's first section starts at the very top of the page (its
   background and preset height run behind the fixed header), but its grid starts below it: row 1
   begins at the navbar's bottom edge (its `padding-top: var(--nav-h)`), so no widget sits under
@@ -600,8 +600,8 @@ every section is a grid of **widgets** (`src/render/layout/`):
   the row it was placed on whatever the widgets above it do, and widgets may overlap (`layer` orders
   them). A widget can **follow** another widget of its section instead,
   `layout.base.link`, `{ "to": "wdg-2fq0", "gap": 1 }`: its top is that widget's bottom plus `gap` cells
-  (negative: they overlap, e.g. a caption over a photo's bottom edge), so when the leader grows
-  or shrinks (text wrapping at another width, an aspect photo) its followers move with it, and
+  (negative: they overlap, e.g. a caption over an image's bottom edge), so when the leader grows
+  or shrinks (text wrapping at another width, an aspect image) its followers move with it, and
   theirs with them. One leader per widget, any number of followers per leader, chains; no loops
   and no links to another section (validation rejects both, and a link to a widget that isn't
   there). New widgets start free; the editor links them (Visual editor). Gap 0 means the edges
@@ -614,7 +614,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
   - its gap (at least row 1); free widgets stay at their stored row. The section has the rows its
     lowest widget reaches now. This runs in the
     same measure pass as `--cell`: when the page mounts, at once on a window resize (and again on
-    the next frame), when a widget's content changes size (ResizeObserver: photos, fonts) and when
+    the next frame), when a widget's content changes size (ResizeObserver: images, fonts) and when
     the editor changes a layout; it sets `--fr` / `--frs` on the widgets and `--frows` on the
     section, over the stored `--r` / `--rs` / `--rows` (the phone grid's likewise). Links reach the
     page as `data-link="<id> <gap>"` and `data-mlink` (the phone's) on the widget. In a section
@@ -667,7 +667,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
   settings, texts) and **Layout** (what its type's definition supports, in order: Size Auto /
   Rows / Aspect, Layer, what it follows, the **Content box**, Placement, Shrink to fit;
   `src/editor/widget-layout.js` `layoutParts`). The last tab picked is kept for every widget
-  (browser-side, with the page tabs). The Content box is **Contain / Cover** on a photo and
+  (browser-side, with the page tabs). The Content box is **Contain / Cover** on an image and
   **Fit / Fill** on a button (saved as `box`: `fit` / `fill` either way). Auto height and Shrink
   to fit have a toolbar shortcut that writes the same key through the same code.
 
@@ -709,10 +709,10 @@ public page as a section that is off, the editor's preview keeps it hidden; look
 | type     | what                                                                                                                                                                                                                     |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `text`   | rich text: `body` lines (see "Text widget"); `place` top to bottom (`top` / `center` / `bottom`)                                                                                                                         |
-| `photo`  | one photo (`src`) with an optional `caption`; in an Aspect or Rows widget its `box` (`fill`: cover / `fit`: contain) and `place` (one of nine, `left top` … `right bottom`)                                              |
+| `image`  | one image (`src`) with an optional `caption`; in an Aspect or Rows widget its `box` (`fill`: cover / `fit`: contain) and `place` (one of nine, `left top` … `right bottom`)                                              |
 | `button` | a button: `label`; config `link` (see Links), `textOverflow` (`clip`, the default: one line, cut at the widget's edge / `wrap`: more lines); `box` (`fit`: hugs its label / `fill`: the whole widget) and `place` (nine) |
 | `form`   | a contact form (see "Contact form")                                                                                                                                                                                      |
-| `hero`   | the home hero: `title` (one word per line), `eyebrow`, `body`, scattered `photos`; as tall as its widget (Rows / Aspect), Auto: its section's preset height under the navbar                                             |
+| `hero`   | the home hero: `title` (one word per line), `eyebrow`, `body`, scattered `images`; as tall as its widget (Rows / Aspect), Auto: its section's preset height under the navbar                                             |
 | `list`   | **list**: its source's items, each with a template (`config.template`: a preset such as `preset:card` or `preset:plain`, or a site template `tpl-…`); `columns`, `gap`, `phoneColumns`                                     |
 
 - **Text widget** (`src/render/text.js`): `body` is a list of lines `{ style, list?, text: [runs] }`; a
@@ -733,7 +733,7 @@ public page as a section that is off, the editor's preview keeps it hidden; look
   URL shows the items matching that page's address (a List with a template is the usual main
   widget: its items, title and body come from that match).
 - **Animations:** a widget's `motion` picks its animation (a new widget gets its type's default
-  from the registry, e.g. text `lines-up`, photo `photo-reveal`, grid `grid-reveal`). Composite
+  from the registry, e.g. text `lines-up`, image `image-reveal`, grid `grid-reveal`). Composite
   widgets (hero) keep `data-anim` **elements** inside them
   for their own pieces (see Animations).
 - **A new type:** add it to a file in `src/widgets/` and to `WIDGET_TYPES` in `index.js`
@@ -798,7 +798,7 @@ Motion and the widget/layout toolbars need no code of their own. `widget.ed(key)
 that shows a field: the editor's preview shows it as it is typed in the widget's settings, and a
 double click there opens that field (only a Text widget's body is edited in place:
 `widget.ed('body', 'rich', { inline: true })`, `data-edit-inline`); `widget.top` is true in the page's first section (load its
-photos at once: `img(ctx, src, { priority: widget.top })`). A bad definition or a built-in's type stops the build/dev
+images at once: `img(ctx, src, { priority: widget.top })`). A bad definition or a built-in's type stops the build/dev
 server with a message. Example and tests: `test/fixtures/site-b`, `test/site-widgets.test.mjs`.
 After editing a widget's `index.js`, restart `npm run dev` (the editor's server endpoints load it once).
 
@@ -813,7 +813,7 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`), one 
 { "mode": "url", "from": "shoots", "where": { "op": "and", "rules": [{ "param": "person", "property": "person" }] } }
 ```
 
-- **Item** (one-item widgets: text, photo, …): one item, picked. **All** (list widgets:
+- **Item** (one-item widgets: text, image, …): one item, picked. **All** (list widgets:
   List): every item, in order.
 - **From URL** (any widget, on a `[param]` page): the items that match the page's address. Every
   param of the address (`/people/[person]/[year]/`) has a row: the source property it matches
@@ -839,7 +839,7 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`), one 
 
 ### Bindings
 
-Any text, long text, photo or link setting of a widget (and a link in its config, `link`) can show
+Any text, long text, image or link setting of a widget (and a link in its config, `link`) can show
 values of a **source item** instead of its own, as **elements** (`src/render/layout/elements.js`,
 `src/render/layout/bindings.js`):
 
@@ -857,7 +857,7 @@ values of a **source item** instead of its own, as **elements** (`src/render/lay
   with at least one property. A Text widget's lines hold the same `{ property }` runs.
 - **One property alone** (`[{ "property": "<name>" }]`) is the item's whole value. Its type must fit
   the setting's (a text setting takes `text`, `choice`, `number`, `date`, `link`; a multi-line text
-  also `multiline`; a photo `photo`; a link `link`; a list of photos (`[{ src }]`) `photos`;
+  also `multiline`; an image `image`; a link `link`; a list of images (`[{ src }]`) `images`;
   see `BIND_TYPES` in `src/render/property-types.js`). Only text settings mix text and properties.
 - **A name** is a property of the item (when the source's schema has it, it is never a source,
   even when the item leaves it empty); a name that isn't one but is a source's id is that source's
@@ -886,7 +886,7 @@ values of a **source item** instead of its own, as **elements** (`src/render/lay
   page's property too). An item that isn't in its source is a build warning.
 - **The `[param]` pages** are built this way: a From URL List is the main widget, with a template
   (`preset:plain` on a new page, or a site template such as `tpl-albp` / `tpl-albl`) whose texts and
-  photo are bindings to the matching item (`[{ "property": "title" }]`, `[{ "property": "body" }]`, …).
+  image are bindings to the matching item (`[{ "property": "title" }]`, `[{ "property": "body" }]`, …).
 - **In the editor:** bound values aren't typed in the preview; a click selects them and opens
   their widget on the setting. The widget's Content tab starts with its **Source**
   (`WidgetSource.svelte`): From URL, Item / All, None (From URL greyed on a page without
@@ -912,7 +912,7 @@ values of a **source item** instead of its own, as **elements** (`src/render/lay
 
 A **List** (`src/widgets/list/`) shows items as the same **column of widgets**, the
 **preset**: either every item of its source (**From a source**: All or From URL), or items you
-add by hand (**Custom**: `config.custom` and `config.items`). Each item widget is a real widget (Photo, Text, Button), rendered by the same code as on a page, so bindings, formats and the hide
+add by hand (**Custom**: `config.custom` and `config.items`). Each item widget is a real widget (Image, Text, Button), rendered by the same code as on a page, so bindings, formats and the hide
 rule work as anywhere.
 
 ```json
@@ -934,13 +934,13 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 `heading` or `config.seeAll` renders nothing; `ewcms check` warns about it (the List type's
 `warn`, on a page and in an item template).
 
-- **Presets** (`config.template`, `presets.js`): **Card** (photo, title, facts: Album cards),
-  **Plain** (photo, title, long text, a View button), **Panel** (a big photo with its title and
-  photo count over it: the Photography panels, a custom List; the old Photo panels widget
-  (`panels`) is gone and content that still has one is rejected with a pointer to List), **Row** (a small photo, the title, the facts on the right:
-  project rows), **Photo** (`preset:photo`, a photo only: no text, no box, no link; four
-  columns: a photo grid, an inner List of an item's photos). Each preset is a column of widgets; its facts are the source's `list`
-  properties (`·` between them) and Panel's count is the plain `{photos}` (how many).
+- **Presets** (`config.template`, `presets.js`): **Card** (image, title, facts: Album cards),
+  **Plain** (image, title, long text, a View button), **Panel** (a big image with its title and
+  image count over it: the Photography panels, a custom List; the old Image panels widget
+  (`panels`) is gone and content that still has one is rejected with a pointer to List), **Row** (a small image, the title, the facts on the right:
+  project rows), **Image** (`preset:image`, an image only: no text, no box, no link; four
+  columns: an image grid, an inner List of an item's images). Each preset is a column of widgets; its facts are the source's `list`
+  properties (`·` between them) and Panel's count is the plain `{images}` (how many).
 - **Item templates** (`content/templates/t-<id>.json`, step 7): site-wide (every language
   folder uses them, so they sit next to `content/en/`), each the registry's widgets placed on
   the template's own 120-column grid (as a page's section: see **The template grid** below),
@@ -960,8 +960,8 @@ A List is a simple list: only its items, no heading and no See all link. A headi
         "widgets": [
           {
             "id": "wdg-phot",
-            "type": "photo",
-            "role": "photo",
+            "type": "image",
+            "role": "image",
             "src": [{ "property": "cover" }],
             "size": "aspect",
             "aspect": "4:5",
@@ -1023,7 +1023,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
     collapsible; no section gear, height/width, move, delete, hide/duplicate, locator or
     curtain). Drag a row's grip to reorder (a widget that followed a removed one follows what
     it followed). **Add widget** (`SectionToolbar`, add only) opens the widget picker for the
-    types a template can hold (text, photo, button, list, summary and details; a new one is
+    types a template can hold (text, image, button, list, summary and details; a new one is
     full width, following the lowest widget the preview shows). Click a row to select that
     widget in the preview, and click it in the preview to select the row. While a widget is
     selected, the card is followed by its two tabs, as a page widget's (the last one picked
@@ -1032,7 +1032,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
       warning: "under 11 px, hard to read"; text has no minimum size, `src/editor/lib/small-text.js`;
       switch the preview to a phone to check the phone size), then its **Role** (`.li__<role>`);
       a Text its one line (**Style** and **Text**; a second line is a Text of its own, placed
-      on the grid), a Photo its photo, a Button its label and **Opens the item's page**
+      on the grid), a Image its image, a Button its label and **Opens the item's page**
       (`itemLink`), an inner List its source and template, and **Remove widget**. A line's
       bold, italic and links stay through an edit (typed text takes the marks of the text
       before it). Every value takes `{property}` chips: type `{name}` or pick one from the
@@ -1072,8 +1072,8 @@ A List is a simple list: only its items, no heading and no See all link. A headi
   the page of all of its source (as the Album's back link). An item's own `back` wins. In the
   template editor: **Back (the page around it)**; bind a button's link to it
   (`"config": { "link": [{ "property": "back" }] }`, label "← People").
-- **{credit}, {creditUrl}**: an item showing a photo (its template's first photo's property)
-  gets that photo's credit from `photos.json` ("Photo: Name / Unsplash") and its `source` link.
+- **{credit}, {creditUrl}**: an item showing an image (its template's first image's property)
+  gets that image's credit from `images.json` ("Image: Name / Unsplash") and its `source` link.
   An item's own wins.
 - **Arrangement Carousel** (`config.arrangement`: `"grid"` default | `"carousel"`,
   `src/widgets/list/carousel.js`, `carousel-client.js`): the items one at a time in a fixed
@@ -1083,10 +1083,10 @@ A List is a simple list: only its items, no heading and no See all link. A headi
   | key          | values (default first)                     | row                                                                          |
   | ------------ | ------------------------------------------ | ---------------------------------------------------------------------------- |
   | `counter`    | `true` \| `false`                          | **Counter** "01 / 08"                                                        |
-  | `thumbnails` | `"photos"` \| `"numbers"` \| `"none"`      | **Thumbnails**                                                               |
+  | `thumbnails` | `"images"` \| `"numbers"` \| `"none"`      | **Thumbnails**                                                               |
   | `arrows`     | `true` \| `false`                          | **Arrows**                                                                   |
   | `credit`     | `true` \| `false`                          | **Credit** (the slide's {credit}; empty: hidden)                             |
-  | `slideRatio` | `"auto"` \| `"4/5"` \| `"3/2"` \| `"16/9"` | **Slide ratio** (auto: the tallest photo's, so the box never changes)        |
+  | `slideRatio` | `"auto"` \| `"4/5"` \| `"3/2"` \| `"16/9"` | **Slide ratio** (auto: the tallest image's, so the box never changes)        |
   | `alsoGrid`   | `false` \| `true`                          | **Also as a grid**: a Carousel / Grid switch (the grid uses columns and gap) |
   | `deepLink`   | `false` \| `true`                          | **Open slide from #n**: `#3` opens slide 3; moving writes it                 |
 
@@ -1098,7 +1098,7 @@ A List is a simple list: only its items, no heading and no See all link. A headi
   No shift: the slide box is fixed, the bar's rows are reserved, both views are rendered.
   Checks: the values above; carousel keys with Grid are refused; one deep-linked List per page;
   no carousel inside a carousel; a template whose items open can't be a carousel;
-  `thumbnails: "photos"` with no photo in the template warns (numbers show). The Album widget
+  `thumbnails: "images"` with no image in the template warns (numbers show). The Album widget
   stays for now.
 
 - **The template grid** (`src/widgets/list/item-grid.js`, `item-grid-render.js`): each
@@ -1120,18 +1120,18 @@ A List is a simple list: only its items, no heading and no See all link. A headi
     the page's first paint (checked with a layout-shift observer: no shift inside an item, none
     when an item opens).
   - The presets (Card, Row, Panel …) keep their stack until step 12; **Duplicate** places a
-    preset's widgets on the grid, each full width below the one before (a photo with a ratio as
+    preset's widgets on the grid, each full width below the one before (an image with a ratio as
     `size: "aspect"`), its style without the keys the grid took over.
   - **Gone, and what replaced it** (`ewcms check` and Save name the replacement):
 
     | gone                                                                       | now                                                                    |
     | -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
     | `sideBySide` (Side by side)                                                | its widgets next to each other on the grid, each with its own `layout` |
-    | a widget's `grow` (Fill the space), a photo's `config.width` (Photo width) | the columns it spans (`layout`)                                        |
-    | `photoFirst`                                                               | the photo's own `layout`                                               |
+    | a widget's `grow` (Fill the space), an image's `config.width` (Image width) | the columns it spans (`layout`)                                        |
+    | `imageFirst`                                                               | the image's own `layout`                                               |
     | `style.padding`, `style.spacing`                                           | the widgets' places and rows (a link's `gap`)                          |
-    | `style.photoRatio`, `style.photoFit`, `style.photoPlacement`               | the photo's `size: "aspect"` + `aspect`, its fit, its `layout`         |
-    | `style.textOverPhoto`                                                      | the text over the photo on the grid, a higher `layer`                  |
+    | `style.imageRatio`, `style.imageFit`, `style.imagePlacement`               | the image's `size: "aspect"` + `aspect`, its fit, its `layout`         |
+    | `style.textOverImage`                                                      | the text over the image on the grid, a higher `layer`                  |
     | `style.align`, `style.titleSize`                                           | each text's own alignment and style                                    |
     | `opens`, `{ "type": "toggle" }`, `"details": true`                         | a `details` widget (Summary and details, below)                        |
 
@@ -1185,16 +1185,16 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 
   | `source`                                                                                                                 | Items from                     | Items                                                                                                               |
   | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-  | `{ "mode": "property", "property": "photos" }`                                                                           | A property of this item        | each entry of a list property of the outer item: a photo `{ photo }`, a text `{ title }` (each with its `{number}`) |
+  | `{ "mode": "property", "property": "images" }`                                                                           | A property of this item        | each entry of a list property of the outer item: an image `{ image }`, a text `{ title }` (each with its `{number}`) |
   | `{ "mode": "match", "from": "shoots", "where": { "op": "and", "rules": [{ "property": "person", "parent": "slug" }] } }` | A source, matched to this item | that source's items whose `person` is the outer item's `slug` (`"op": "or"`: any rule)                              |
   | `{ "mode": "all", "from": "places" }` / `{ "mode": "item", … }`                                                          | A source                       | a fixed source, as on a page                                                                                        |
 
   ```json
   {
     "type": "list",
-    "role": "photos",
-    "source": { "mode": "property", "property": "photos" },
-    "config": { "template": "preset:photo", "columns": "4", "gap": 1 }
+    "role": "images",
+    "source": { "mode": "property", "property": "images" },
+    "config": { "template": "preset:image", "columns": "4", "gap": 1 }
   }
   ```
 
@@ -1216,22 +1216,22 @@ A List is a simple list: only its items, no heading and no See all link. A headi
 
   | Key               | Label                 | Values                                                                                                                                                   |
   | ----------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `photoRatio`      | Photo ratio           | `"1/1"`, `"4/5"`, `"4/3"`, `"3/2"`, `"16/9"`, `"auto"` (Natural)                                                                                         |
-  | `photoFit`        | Photo fit             | `"fill"` (Fill: cropped to the ratio), `"fit"` (Fit: all of it)                                                                                          |
+  | `imageRatio`      | Image ratio           | `"1/1"`, `"4/5"`, `"4/3"`, `"3/2"`, `"16/9"`, `"auto"` (Natural)                                                                                         |
+  | `imageFit`        | Image fit             | `"fill"` (Fill: cropped to the ratio), `"fit"` (Fit: all of it)                                                                                          |
   | `radius`          | Corner radius         | 0, 4, 8, 12, 16, 24                                                                                                                                      |
   | `border`          | Border                | `"none"`, `"line"`, `"strong"`, `"bottom"` (a divider: square, 16px more above and below)                                                                |
   | `shadow`          | Shadow                | `"none"`, `"s"`, `"m"`, `"l"`                                                                                                                            |
   | `padding`         | Padding               | 0, 8, 12, 16, 24, 32                                                                                                                                     |
   | `spacing`         | Space between widgets | 0, 4, 8, 12, 16, 24                                                                                                                                      |
-  | `textOverPhoto`   | Text over photo       | `"none"`, `"bottom"` (on a shade at the photo's foot)                                                                                                    |
-  | `hoverEffect`     | Hover effect          | `"none"`, `"accent"` (Accent title), `"zoom"` (Zoom photo), `"shift"` (Slide title), `"lift"` (Lift); all but none turn a linked item's title the accent |
+  | `textOverImage`   | Text over image       | `"none"`, `"bottom"` (on a shade at the image's foot)                                                                                                    |
+  | `hoverEffect`     | Hover effect          | `"none"`, `"accent"` (Accent title), `"zoom"` (Zoom image), `"shift"` (Slide title), `"lift"` (Lift); all but none turn a linked item's title the accent |
   | `align`           | Align                 | `"start"`, `"center"`, `"end"`                                                                                                                           |
 
   ```json
   {
     "style": {
-      "photoRatio": "3/2",
-      "photoFit": "fit",
+      "imageRatio": "3/2",
+      "imageFit": "fit",
       "radius": 8,
       "border": "line",
       "padding": 16
@@ -1244,13 +1244,13 @@ A List is a simple list: only its items, no heading and no See all link. A headi
   sets in `content/theme.json` (`roleColors.<theme>.templates.<id>.background`; left out: no
   fill), the same on hover. The old `style.background` / `style.hoverBackground` are gone
   (`ewcms check` names a leftover). The presets are style values only (`PRESET_STYLES` in
-  `src/widgets/list/item-style.js`): Card `photoRatio 4/5, photoPlacement above,
-hoverEffect accent, titleSize m, textBody lines`; Plain `photoRatio 4/3, photoPlacement above,
+  `src/widgets/list/item-style.js`): Card `imageRatio 4/5, imagePlacement above,
+hoverEffect accent, titleSize m, textBody lines`; Plain `imageRatio 4/3, imagePlacement above,
 padding 0, border none, shadow none, hoverEffect accent, titleSize s,
-textBody prose`; Panel `photoRatio 4/5, photoPlacement above, padding 0, textOverPhoto bottom,
-hoverEffect zoom, titleSize m, textBody lines`; Row `photoRatio 4/3, photoPlacement beside,
-border bottom, hoverEffect shift, titleSize l, textBody lines`; Photo `photoRatio 4/5, photoFit
-fill, photoPlacement above, padding 0, spacing 0, border none, shadow none, textOverPhoto none,
+textBody prose`; Panel `imageRatio 4/5, imagePlacement above, padding 0, textOverImage bottom,
+hoverEffect zoom, titleSize m, textBody lines`; Row `imageRatio 4/3, imagePlacement beside,
+border bottom, hoverEffect shift, titleSize l, textBody lines`; Image `imageRatio 4/5, imageFit
+fill, imagePlacement above, padding 0, spacing 0, border none, shadow none, textOverImage none,
 hoverEffect none, titleSize s, textBody lines` (its
   radius the theme's). Duplicate writes the preset's
   style into the new template (a template copy keeps its own). A template looks as its own
@@ -1260,10 +1260,10 @@ hoverEffect none, titleSize s, textBody lines` (its
 
 - **Which properties a preset shows**: each role the property of its own name, when its type
   fits: **Title** the schema's declared title property (`title` when it names none; text,
-  words, multi-line, number), **Photo** `photo` (a photo), **Text** `body` (multi-line); the
-  facts are the schema's `list: true` properties, Panel's count `{photos}`. Nothing is guessed
-  (no "first photo property") and there is no mapping: a role the source has nothing for is
-  left out (a source whose photo is `cover` shows Card without a photo). To show other names,
+  words, multi-line, number), **Image** `image` (an image), **Text** `body` (multi-line); the
+  facts are the schema's `list: true` properties, Panel's count `{images}`. Nothing is guessed
+  (no "first image property") and there is no mapping: a role the source has nothing for is
+  left out (a source whose image is `cover` shows Card without an image). To show other names,
   **Duplicate** the template and point its parts at them (`{cover}`): a List is a simple list,
   and its template names the properties it shows. A leftover `config.properties` (the old
   mapping) is ignored; `ewcms check` warns about it.
@@ -1297,15 +1297,15 @@ hoverEffect none, titleSize s, textBody lines` (its
     or one to "/"): label `{linkLabel}`, link `[{ "property": "url" }]` shows only when both are
     set. A property goes in the link itself: `{ "href": [{ "property": "url" }] }` is refused.
   - For hiding, `false` is empty too (a boolean property that is off).
-  - In an item template each text, photo and button has **When a value is missing**, offering
+  - In an item template each text, image and button has **When a value is missing**, offering
     **Inherit** (the key left out), Hide, Show empty. Not on Summary and details.
   - Hidden widgets stay in the editor's preview, dimmed and as big as they are (no shift).
   - `ewcms check` warns when every summary widget of an item that opens can be hidden ("Its
     summary can be empty"); the +/× icon, or a widget set to Show empty, keeps it.
 - **From a source / Custom** (`config.custom`): Content tab. From a source is today's source
-  picker; Custom edits `config.items` (`[{ title, photo, link, source, unit }]`). A pointed
+  picker; Custom edits `config.items` (`[{ title, image, link, source, unit }]`). A pointed
   `source` fills the link (that source's page) when it is empty, and Panel's count is how many
-  items it has (two digits, `04`) plus `unit`. The photo is the item's own `photo` (nothing is
+  items it has (two digits, `04`) plus `unit`. The image is the item's own `image` (nothing is
   taken from the source's items). Switching modes keeps unused source and items.
   No items: "Nothing here yet.".
 - **Look:** items use the theme's `--item-*` tokens (the site's `theme/tokens.scss`), so a theme
@@ -1314,7 +1314,7 @@ hoverEffect none, titleSize s, textBody lines` (its
   (`layoutOptions()` in `src/editor/widget-layout.js`), the rest in Content. The pickers and
   - Property offer `{items}` under **Count of this List** on a List
     (`src/editor/property-groups.js`).
-- Album (the item), Album cards, Photo grid and Project list are gone (use a List with a template).
+- Album (the item), Album cards, Image grid and Project list are gone (use a List with a template).
 
 ### Menu
 
@@ -1367,13 +1367,13 @@ A link in the content says what it points at; its URL is made at build time
 never breaks one: `{ "page": "pag-k3x9" }` (a page by its id, the `"id"` in its file),
 `{ "item": { "source": "people", "id": "itm-k3x9" } }` (an item's page) or
 `{ "href": "https://…" }` (a full URL, `mailto:`, `#anchor`). Widget settings (a button's,
-a heading's `link`), hero photos and the menus use them; the editor picks them from one list
+a heading's `link`), hero images and the menus use them; the editor picks them from one list
 (pages, items, the widget's item properties, External URL). Redirects stay paths: they are for
 URLs from outside.
 
 A header item with `children` (one level deep) or `items` opens a dropdown on click; `all`
 labels the link to the item's own page at its end. `items` names a source
-(`content/en/sources/<id>.json`) and lists its items: with their photo and photo count when the
+(`content/en/sources/<id>.json`) and lists its items: with their image and image count when the
 source has item pages (a `[param]/index.json` shows it), else by title and type, linking to their spot
 on the item's page (`/projects/#<slug>`) or, with `linkOut`, to their own site. The menu button and clock labels are in `strings.json` (`header`).
 `src/render/shell/header.js` renders it; `checkContent` validates its shape.
@@ -1419,7 +1419,7 @@ move. A page's own file is
   `<html>`, for styles and scripts) is its `view` key, else its own name for the built-in
   pages (`home`, `photography`, `people`, `places`, `projects`, `about`, `404`), else `page`.
   A template's is `album`. New pages start with a section holding a Text widget (its title line, the H1).
-- **Head:** title, description, share photo and robots come from the page's `meta` and the
+- **Head:** title, description, share image and robots come from the page's `meta` and the
   site's defaults; see "SEO".
 - Links to an item (menu dropdowns, grids, next) come from the routes, and an item's `{back}`
   goes to the page that shows its source (the folder of its top-level `[param]` page, else the first page
@@ -1543,26 +1543,26 @@ preview and the 60/160 character counts).
 | `title`         | home's title, in full                                                                              |
 | `titleTemplate` | every other page's title: `{page}` is its own title, `{site}` the site `name` (`{page} \| {site}`) |
 | `description`   | the description of pages without their own                                                         |
-| `ogPhoto`       | the share photo of pages without their own (a media/ path or R2 key)                               |
+| `ogImage`       | the share image of pages without their own (a media/ path or R2 key)                               |
 | `url`           | the site's address: canonical links, `og:url`, `og:image`, `sitemap.xml`                           |
 | `robots`        | `index` (default) or `noindex`: keeps the whole site out of search engines                         |
 | `lang`          | `<html lang>` (default `en`)                                                                       |
 
 **A page's own** (`"meta"` in its `index.json`), every key optional: `title` (else its first
-heading's title, else its folder name), `description`, `photo` (share photo), `noindex: true`
+heading's title, else its folder name), `description`, `image` (share image), `noindex: true`
 (not in search, not in `sitemap.xml`), `canonical` (a path or URL, when the page copies
 another; else its own URL).
 
 **Item pages** (`[param]/index.json`), least magic: the title is `<item name> | <section>` in the
 template; the description is the item's `body`, else the template's `meta.description`, else
-the site's; the share photo is the item's cover, else the template's `meta.photo`, else the
+the site's; the share image is the item's cover, else the template's `meta.image`, else the
 site's. The template's `meta.noindex` hides every item page; an item with `"placeholder": true`
 gets `noindex` too. 404 is always `noindex`.
 
 **Output:** `<title>`, `description`, `canonical`, `og:title` / `description` / `url` / `type`,
 `og:image` (absolute: the R2 address or the site URL + the local path, the 960px size, with its
-`width` / `height` from the photo's sizes and `og:image:alt` from its alt text), `twitter:card`
-(`summary_large_image` with a share photo, else `summary`), `robots` when noindex, and the JSON-LD on
+`width` / `height` from the image's sizes and `og:image:alt` from its alt text), `twitter:card`
+(`summary_large_image` with a share image, else `summary`), `robots` when noindex, and the JSON-LD on
 home (a Person: `name`, `url`, `jobTitle`, `country`). `npm run build` prints `[seo]` warnings
 for indexable pages without a description (and no site default), titles over ~60 characters and
 descriptions over ~160. `checkContent` validates `meta` and the defaults.
@@ -1610,50 +1610,50 @@ check error (rename it to `headEnd`). A leftover plain string is a check error (
 `{ html, needsConsent }` instead).
 
 
-### Photos
+### Images
 
-`src/cli/photos.mjs` (runs before `dev` and `build`) converts every file in `media/` into
+`src/cli/images.mjs` (runs before `dev` and `build`) converts every file in `media/` into
 480/960/1600 px WebP files in `public/media/` and writes `.generated/media.json` with sizes,
-a tiny blurred placeholder (LQIP) and the photo's most vivid color. Templates use it for
-`srcset`, `width/height` (no layout shift) and lazy loading. Unchanged photos are skipped.
-Photos load lazily, except the first ones at the top of a page (`firstPhotos(i)` in
-`src/render/helpers.js`, by template position): the first hero photo, people/places card and
+a tiny blurred placeholder (LQIP) and the image's most vivid color. Templates use it for
+`srcset`, `width/height` (no layout shift) and lazy loading. Unchanged images are skipped.
+Images load lazily, except the first ones at the top of a page (`firstImages(i)` in
+`src/render/helpers.js`, by template position): the first hero image, people/places card and
 photography panel gets `loading="eager" fetchpriority="high"`, the next two `loading="eager"`.
-Album pages load their first two slides eagerly, and About its photo.
+Album pages load their first two slides eagerly, and About its image.
 If `sharp` is missing, originals are copied and the site still works. Both output folders are
-generated, so they're git-ignored. Sizes, format and quality are in `src/cli/photo-variants.mjs`,
-shared with photos uploaded to R2 (below).
+generated, so they're git-ignored. Sizes, format and quality are in `src/cli/image-variants.mjs`,
+shared with images uploaded to R2 (below).
 
-**Alt text and credits belong to the photo**, not to the page using it: one entry per photo in
-`content/photos.json` (`alt`, `credit`, `focal`), keyed by its `media/` path or R2
-key, edited in the editor's Media window. Everything else refers to a photo by its path only
-(a source's `photos` is a list of paths, `cover` and `photo` are paths). Every `<img>` takes it from there (`altOf()` / `img()` in
-`src/render/helpers.js`); thumbnails and repeats are `decorative` (`alt=""`). A photo without
+**Alt text and credits belong to the image**, not to the page using it: one entry per image in
+`content/images.json` (`alt`, `credit`, `focal`), keyed by its `media/` path or R2
+key, edited in the editor's Media window. Everything else refers to an image by its path only
+(a source's `images` is a list of paths, `cover` and `image` are paths). Every `<img>` takes it from there (`altOf()` / `img()` in
+`src/render/helpers.js`); thumbnails and repeats are `decorative` (`alt=""`). An image without
 alt text renders `alt=""` and the build warns.
 
-### Photos on Cloudflare R2
+### Images on Cloudflare R2
 
-The editor's **Media window** uploads photos (its Upload button, or drop files anywhere on it,
-several at a time; JPEG, PNG, WebP, AVIF, GIF or TIFF, up to 60 MB). The dev server treats each like a photo in
+The editor's **Media window** uploads images (its Upload button, or drop files anywhere on it,
+several at a time; JPEG, PNG, WebP, AVIF, GIF or TIFF, up to 60 MB). The dev server treats each like an image in
 `media/`: auto-rotated from EXIF, metadata stripped (no GPS or camera data), WebP at 480, 960
 and 1600 px (never wider than the original). Each size goes to the R2 bucket as
-`photos/<name>-<hash>-<width>.webp` (the hash of the original bytes: the same photo gets the
+`photos/<name>-<hash>-<width>.webp` (the hash of the original bytes: the same image gets the
 same keys, uploads nothing the second time, and is cached forever). The original is not kept:
 the largest size is the fallback `src`, and the key the content stores (e.g.
 `photos/noor-01-3f9a0c1b2d-1600.webp`). Each tile shows "Uploading N%" then "Resizing…".
 
-Each upload adds an entry to **`content/photos.json`**: size, the keys of its widths,
+Each upload adds an entry to **`content/images.json`**: size, the keys of its widths,
 the blurred placeholder and the accent color. The build renders `srcset`, `width/height` and
-the placeholder from it, exactly like for `media/` photos, without downloading anything from R2.
+the placeholder from it, exactly like for `media/` images, without downloading anything from R2.
 Publish commits it with the content (Save never writes it: uploads, alt text and deletes in the
 Media window write it right away). A key missing from it renders as a plain `<img>` and the
-build warns. **Delete** in the Media window (only for photos nothing uses) removes every size
-from R2 (`deletePhoto`, a SigV4 `DELETE` per key) and the entry.
+build warns. **Delete** in the Media window (only for images nothing uses) removes every size
+from R2 (`deleteImage`, a SigV4 `DELETE` per key) and the entry.
 
-The content stores keys, not URLs: `mediaUrl()` / `photoOf()` (`src/render/helpers.js`) turn a
+The content stores keys, not URLs: `mediaUrl()` / `imageOf()` (`src/render/helpers.js`) turn a
 value into URLs when the page is rendered. A path that is in `media/` stays local, a full
 `https://` URL is used as is, anything else is `site.json` `mediaUrl` + `/` + key (Site settings >
-Photos). So the photo domain can change in one place, and existing photos keep working.
+Images). So the image domain can change in one place, and existing images keep working.
 
 The keys live in `.env.local` (git-ignored; template: `.env.example`). Only the dev server reads
 them (`loadEnv` in `src/cli/vite-plugin-static-site.mjs`, R2_* only); nothing reaches the
@@ -1663,10 +1663,10 @@ against a mock S3 by `npm test`). Without keys they say "R2 not configured: add 
 
 Setup, once:
 
-1. Cloudflare dashboard > **R2** > **Create bucket**, e.g. `eeliyarasta-photos` (location:
+1. Cloudflare dashboard > **R2** > **Create bucket**, e.g. `eeliyarasta-images` (location:
    automatic).
 2. The bucket > **Settings** > **Public access** > **Custom Domains** > **Connect Domain**, e.g.
-   `photos.eeliyarasta.com` (the domain's DNS must be on Cloudflare; it adds the record). Leave
+   `images.eeliyarasta.com` (the domain's DNS must be on Cloudflare; it adds the record). Leave
    the r2.dev URL off: it is rate-limited and meant for testing.
 3. **R2** overview > **Manage API tokens** > **Create API token**: permission **Object Read &
    Write**, **Apply to specific buckets only**: the bucket above. Copy the **Access Key ID** and
@@ -1674,10 +1674,10 @@ Setup, once:
 4. Copy `.env.example` to `.env.local` and fill in `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
    `R2_SECRET_ACCESS_KEY` and `R2_BUCKET`.
 5. Restart `npm run dev`.
-6. Editor > Site settings > **Photos**: set the photo address to `https://photos.eeliyarasta.com`,
+6. Editor > Site settings > **Images**: set the image address to `https://photos.eeliyarasta.com`,
    Save.
 
-No CORS rule is needed: the dev server uploads, and pages only show the photos.
+No CORS rule is needed: the dev server uploads, and pages only show the images.
 
 ### Album accent colors
 
@@ -1731,7 +1731,7 @@ Markup only says **what** an element is: `data-anim="hero.title"`. All the **how
 
 **No defaults, no comments.** A value equal to its default is left out
 (`src/render/defaults.js`): a section's `enabled: true`, `width: "contained"`, `height: "auto"`; a
-widget's `size: "auto"` and `config.enabled: true`; a hero photo's `layer: "back"`. Validation
+widget's `size: "auto"` and `config.enabled: true`; a hero image's `layer: "back"`. Validation
 reports a stored default, and the editor's save strips them. Keys starting with `_` (comments)
 are refused anywhere in content: this README documents the shape. The animation library is the
 exception: each animation carries every value it uses (there is no global layer below it).
@@ -1753,7 +1753,7 @@ are a widget's `motion.elements` (`{ "<target>": { … } }`), written by the vis
 `end` when `"scrub"` is `true` or a number (seconds of smoothing).
 Types (`src/client/anim/types.js`): `reveal`, `split` (SplitText chars/words/lines, masked),
 `scroll` (from → to tied to the scrollbar between `start` and `end`, always scrubbed, linear by
-default), `scrub-words`, `parallax`, `scatter` (hero photo burst + endless drift + scroll depth),
+default), `scrub-words`, `parallax`, `scatter` (hero image burst + endless drift + scroll depth),
 `hero-title`, `hover-preview`. New effect = new type function + animation. Entrance animations
 (reveal/split, played once on load or when scrolled to) and scroll-linked ones (scroll,
 scrub-words, parallax, or any reveal with `scrub`) are all just animations: the library has e.g.
@@ -1764,7 +1764,7 @@ while it crosses the screen), `fade-scrub` (fades in from `top 95%` to `top 55%`
 **Widget motion.** A widget (Layout, above) picks its animation in its own content:
 
 ```json
-{ "id": "wdg-2fq0", "type": "photo", "motion": { "animation": "parallax-y", "end": "bottom 20%" } }
+{ "id": "wdg-2fq0", "type": "image", "motion": { "animation": "parallax-y", "end": "bottom 20%" } }
 ```
 
 `animation` is an animation id; every other key is a timing override (`TIMING_KEYS` in
@@ -1779,8 +1779,8 @@ scroll, scrub-words, parallax); `scatter`, `hero-title` and `hover-preview` stay
 `data-anim` elements.
 
 `data-anim` is still used for what is not a widget (curtain, header, menu) and for the
-**elements** of composite widgets (hero photos/title/meta). The old per-element hooks widgets
-replace (text, photo, form title, intro, grids, album grids/panels, projects list, the Album
+**elements** of composite widgets (hero images/title/meta). The old per-element hooks widgets
+replace (text, image, form title, intro, grids, album grids/panels, projects list, the Album
 widget) are gone: their targets were removed from `animations.json`.
 
 **Validation.** A widget's `motion` must have that shape (`checkMotion`); an animation id that
@@ -1840,7 +1840,7 @@ its update (see **Updates**), what ewcms is and the engine the site pins. An are
 **Coming soon**. Theme holds **Type**, **Layout**, and **Fonts and styles** (Coming soon);
 Templates the item templates; Animations the default timing,
 the Animations library and the **Page entrance**; Site settings the rest (name, SEO, forms,
-redirects, photos). **Edit** opens the page in the preview in Pages from any area.
+redirects, images). **Edit** opens the page in the preview in Pages from any area.
 
 **Pages list** (the Pages area, ← on the page head; `PagesList.svelte`, `src/editor/lib/page-tree.js`):
 the site's pages one folder at a time, flat, on the navigation cards' color (`--c-page-card`,
@@ -1920,9 +1920,9 @@ title in `--c-widget-accent`); **Add widget** adds one below the others, **Add s
 section (empty, or with a widget). Clicking a widget (or a text of it in the preview) opens the
 **widget inspector**: **Content** (its widget settings, from the registry), **Layout**
 (see below) and **Motion** (the widget's animation and timing, the same view as in the Motion
-tab). Its head row is the quiet ← (back to the sections) and the widget's name. A list field (hero photos,
+tab). Its head row is the quiet ← (back to the sections) and the widget's name. A list field (hero images,
 photography panels) has its items in boxes with ↑ / ↓ / Remove and an
-**Add** button (a new photo opens the Media window). Each of these is one undo step. Typing in
+**Add** button (a new image opens the Media window). Each of these is one undo step. Typing in
 a field (a number in Layout too) is one undo step until you leave it, press Enter or pause for a
 second. A field's **Source** switch binds it to an item (see "Bindings").
 
@@ -1938,7 +1938,7 @@ whole left or right edge is a grip, not only its middle handle). A widget added 
 is Rows, 40 columns × 6 rows; a Text Auto, 80 columns wide; a List Auto, all 120; a Hero the section's full width × 68 rows (about a screen under
 the header at 1440 × 900; a type's `added: { span, rows }`; `added.lang.<lang>`: its texts on a site in that language, e.g. a Contact form's in Dutch). A
 **double click** on a text edits it in place (until you click elsewhere, press Esc or Enter in
-a one-line text); a double click on a photo or a bound value opens its field in the panel.
+a one-line text); a double click on an image or a bound value opens its field in the panel.
 Links, buttons and forms in the preview don't act on clicks (Alt+click follows a link).
 **Links:** the selected and the hovered widget show a small circle above their top edge and one
 below their bottom edge. Drag a widget's **top circle onto another widget's bottom circle** (the
@@ -1971,7 +1971,7 @@ and link of the section's widgets (they show their desktop layout halved again).
 **Theme** is `content/theme.json`: **Color** (Brand color: a hex field, `#rrggbb`, with a swatch
 that opens the color picker; empty: the theme's `--brand`, shown greyed), **Typography** and
 **Layout**; the preview follows every value as you type. A **palette slot** (Theme › Color's
-Palette, a page's Style tab) is a card like a photo's: its swatch, its name (Background end, Near
+Palette, a page's Style tab) is a card like an image's: its swatch, its name (Background end, Near
 background, Middle, Near text, Text end), its hex (a page slot that
 follows the site: a dimmed "Site color"), a droplet and the reset arrow. The swatch or the droplet
 opens the **color picker** under it (`ColorPicker.svelte` in `ColorSlot.svelte`, no library): a
@@ -1997,7 +1997,7 @@ An item template or a source edited: the sections whose Lists use it (or show it
 rendered again the same way (`src/widgets/list/template-uses.js`), the template editor's
 preview too. The preview loads again only for an edit that changes the routes or the menu
 (`src/editor/lib/needs-reload.js`, by file: an item or page added, removed or moved, a slug, a
-name the menu lists; the menu, the site settings, photos and UI strings); templates, the footer,
+name the menu lists; the menu, the site settings, images and UI strings); templates, the footer,
 animations and redirects never. Other pages render from the unsaved edits too: the editor sends them to the dev server (`POST
 /__editor/draft`, cleared on Save), which renders dev pages from them.
 
@@ -2029,13 +2029,13 @@ section you are scrolling through stays on top of the panel. The footer sums up 
 one line (`Unsaved changes`, `2 changes to publish`, `All published`); its tooltip has the
 details (files, commits not pushed, the last save).
 
-**Photo fields** show the photo (64 px), its file name and sizes (`1600×2000 · 3 sizes · R2`,
+**Image fields** show the image (64 px), its file name and sizes (`1600×2000 · 3 sizes · R2`,
 `1280×1600 · local`); no text input. The thumbnail or **Change** opens the **Media window**
-(also the photos button in the toolbar): every photo, R2 and local, filtered All / R2 / Local,
-with Upload (see [Photos on Cloudflare R2](#photos-on-cloudflare-r2)). The selected photo shows
+(also the images button in the toolbar): every image, R2 and local, filtered All / R2 / Local,
+with Upload (see [Images on Cloudflare R2](#images-on-cloudflare-r2)). The selected image shows
 its sizes, where the content uses it (click to go there) and its alt text. Opened from a field,
-**Use this photo** puts it in the field (one undo step). **Delete** is offered only for photos
-nothing uses: an R2 photo loses all its sizes, a local one its file in `media/` (the next
+**Use this image** puts it in the field (one undo step). **Delete** is offered only for images
+nothing uses: an R2 image loses all its sizes, a local one its file in `media/` (the next
 Publish commits that removal). `&media=<key>` (and `&pick=<field>`)
 in the URL reopens it.
 
@@ -2137,7 +2137,7 @@ These editor markers (`data-edit`, `data-edit-type`, `data-edit-inline`, `data-s
   reloads, and the editor takes the files on disk with your unsaved edits on top (a "Changed
   on disk" note; undo history starts over for that change).
 - **Publish** commits **every saved change in the site folder in one commit** (content, theme,
-  photos in `media/`, other files) and pushes it, so you can batch many edits into one publish.
+  images in `media/`, other files) and pushes it, so you can batch many edits into one publish.
   Files in the site's `.gitignore` (`.env*`, `node_modules`, `dist`, `public/media`, …) are
   never committed. The dialog lists the changed files grouped (content, sources, templates,
   theme, media, other) with the number of changes, `+/-` lines or the size, and any earlier
@@ -2175,7 +2175,7 @@ then `gh auth setup-git`).
 All JSON is written by the same formatter (`src/editor/lib/json-format.js`), so saves only
 change the lines that changed.
 
-**Later:** adding, removing and reordering album photos isn't in the editor yet (replacing one is:
+**Later:** adding, removing and reordering album images isn't in the editor yet (replacing one is:
 Change in its field, see the Media window above). Edit
 `content/en/sources/*.json` by hand for that.
 
@@ -2187,7 +2187,7 @@ Change in its field, see the Media window above). Edit
   tinted by the album accent, no gradient), a thin inner highlight border and a soft shadow. The blur lives on `::before`, so glass nested in glass (nav pill →
   dropdown) still blurs the page behind it.
 - The normal system cursor everywhere (no custom cursor), and nothing follows the mouse: the hero
-  photos only drift and react to scrolling, and the project list preview sits next to the hovered row.
+  images only drift and react to scrolling, and the project list preview sits next to the hovered row.
 - Navigation opens on **click only** (never hover): Photography (People, Places with names),
   Projects, About, Home. Small screens get a full-screen glass menu.
 - Inspiration: Gregor Collienne and Hannah Miles (home hero), Faint Film (album slider/grid),
@@ -2208,7 +2208,7 @@ git mv en/settings/site.json site.json
 git mv en/settings/nav.json header.json
 git mv en/settings/footer.json footer.json
 git mv en/settings/animations.json animations.json
-git mv en/settings/photos.json photos.json
+git mv en/settings/images.json images.json
 git mv en/settings/redirects.json redirects.json
 ```
 

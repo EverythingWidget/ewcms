@@ -19,16 +19,16 @@ test('a backdrop stores "effect"; the old "transition" key is not a backdrop set
   assert.deepEqual(EFFECTS, ['scroll', 'fade']);
   assert.equal(BACKDROP_DEFAULTS.effect, 'scroll');
   assert.equal('transition' in BACKDROP_DEFAULTS, false);
-  assert.deepEqual(checkBackdrop({ photos: P, effect: 'fade', scrub: true }), []);
-  assert.deepEqual(checkBackdrop({ photos: P, transition: 'fade' }), [
+  assert.deepEqual(checkBackdrop({ images: P, effect: 'fade', scrub: true }), []);
+  assert.deepEqual(checkBackdrop({ images: P, transition: 'fade' }), [
     'backdrop: "transition" is not a backdrop setting',
   ]);
   assert.match(
-    checkBackdrop({ photos: P, effect: 'slide' }).join(),
+    checkBackdrop({ images: P, effect: 'slide' }).join(),
     /"effect" must be scroll or fade/,
   );
   // the page script gets the effect
-  const out = renderBackdrop({ media: {}, photos: {} }, { photos: P, effect: 'fade' });
+  const out = renderBackdrop({ media: {}, images: {} }, { images: P, effect: 'fade' });
   const opts = JSON.parse(out.match(/data-backdrop="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   assert.equal(opts.effect, 'fade');
   assert.doesNotMatch(read('src/client/modules/backdrop.js'), /opts\.transition/);

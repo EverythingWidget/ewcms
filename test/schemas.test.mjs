@@ -29,8 +29,8 @@ const PEOPLE = {
     { key: 'kind', label: 'Kind', type: 'choice', options: ['model', 'band'] },
     { key: 'url', label: 'Link', type: 'link' },
     { key: 'shot', label: 'Shot on', type: 'date' },
-    { key: 'photo', label: 'Photo', type: 'photo' },
-    { key: 'photos', label: 'Photos', type: 'photos' },
+    { key: 'image', label: 'Image', type: 'image' },
+    { key: 'images', label: 'Images', type: 'images' },
     { key: 'placeholder', label: 'Placeholder', type: 'boolean' },
   ],
 };
@@ -51,7 +51,7 @@ test('schema files: their own name, not a source; checked as a schema', () => {
     checkContent('sources/people.schema.json', { version: 1, title: 'x', properties: [{}] }),
     [
       'property 1: needs a "key"',
-      'property 1: "type" must be one of text, multiline, number, photo, photos, link, choice, boolean, date',
+      'property 1: "type" must be one of text, multiline, number, image, images, link, choice, boolean, date',
       '"title" must be the key of one of its properties',
     ],
   );
@@ -81,7 +81,7 @@ test('inferSchema: one type per property from all items, title and slug', () => 
       bio: 'Two\nlines',
       cover: '',
       on: false,
-      photos: ['people/b/01.jpg'],
+      images: ['people/b/01.jpg'],
       credit: { name: 'x' },
       mixed: 1,
     },
@@ -96,17 +96,17 @@ test('inferSchema: one type per property from all items, title and slug', () => 
     name: ['text', undefined], // one of them is longer than 24 characters
     year: ['number', 'half'],
     bio: ['multiline', undefined], // a line break somewhere
-    cover: ['photo', undefined],
+    cover: ['image', undefined],
     on: ['boolean', undefined],
-    photos: ['photos', undefined],
+    images: ['images', undefined],
   }); // credit (an object) and mixed (number and text) are left out
   assert.equal(inferSchema('projects', [{ title: 'T' }]).title, 'title');
   assert.equal(inferSchema('x', [{ label: 'L' }]).title, 'label');
   assert.equal(inferSchema('x', [{ label: 'L' }]).slug, '');
 });
 
-test('checkItems: required, types, choices, links, dates, photos, slugs', () => {
-  const photoExists = (k) => k === 'ok.jpg';
+test('checkItems: required, types, choices, links, dates, images, slugs', () => {
+  const imageExists = (k) => k === 'ok.jpg';
   const items = [
     {
       id: 'itm-t001',
@@ -116,8 +116,8 @@ test('checkItems: required, types, choices, links, dates, photos, slugs', () => 
       kind: 'other',
       url: 'example.com',
       shot: '1/2/2024',
-      photo: 'missing.jpg',
-      photos: ['ok.jpg', 'gone.jpg'],
+      image: 'missing.jpg',
+      images: ['ok.jpg', 'gone.jpg'],
       placeholder: 'yes',
     },
     { id: 'itm-t002', slug: 'ann', name: '' },
@@ -126,57 +126,57 @@ test('checkItems: required, types, choices, links, dates, photos, slugs', () => 
       slug: 'Bad Slug',
       name: 'C',
       url: 'https://x.y/',
-      photo: 'https://cdn/x.jpg',
+      image: 'https://cdn/x.jpg',
       shot: '2024-02-01',
     },
   ];
-  assert.deepEqual(checkItems(items, PEOPLE, { photoExists }), [
+  assert.deepEqual(checkItems(items, PEOPLE, { imageExists }), [
     'item 1 (Ann): "Year" must be a number',
     'item 1 (Ann): "Kind" must be one of model, band',
     'item 1 (Ann): "Link" must be a link (https://…, /path/ or mailto:…)',
     'item 1 (Ann): "Shot on" must be a date (YYYY-MM-DD)',
-    'item 1 (Ann): "Photo" "missing.jpg" is not a photo in media/ or content/photos.json',
-    'item 1 (Ann): "Photos" photo 2 "gone.jpg" is not a photo in media/ or content/photos.json',
+    'item 1 (Ann): "Image" "missing.jpg" is not an image in media/ or content/images.json',
+    'item 1 (Ann): "Images" image 2 "gone.jpg" is not an image in media/ or content/images.json',
     'item 1 (Ann): "Placeholder" must be true or false',
     'item 2: "Name" is required',
     'item 2: another item has the slug "ann"',
     'item 3 (C): slug "Bad Slug" must be lowercase words with dashes',
   ]);
-  // an id each, unique; a cover is one of its own photos
-  const a = { id: 'itm-aaaa', slug: 'a', name: 'A', photos: ['a.jpg'], cover: 'b.jpg' };
+  // an id each, unique; a cover is one of its own images
+  const a = { id: 'itm-aaaa', slug: 'a', name: 'A', images: ['a.jpg'], cover: 'b.jpg' };
   assert.deepEqual(
     checkItems([a, { ...a, slug: 'b', cover: 'a.jpg' }, { slug: 'c', name: 'C' }], PEOPLE),
     [
-      'item 1 (A): "cover" must be one of its photos ("b.jpg" isn\'t)',
+      'item 1 (A): "cover" must be one of its images ("b.jpg" isn\'t)',
       'item 2 (A): another item has the id "itm-aaaa"',
       'item 3 (C): "id" must be an item id ("itm-k3x9")',
     ],
   );
-  // without photoExists, photos are not looked up
+  // without imageExists, images are not looked up
   assert.deepEqual(
-    checkItems([{ id: 'itm-t004', slug: 'a', name: 'A', photo: 'x.jpg' }], PEOPLE),
+    checkItems([{ id: 'itm-t004', slug: 'a', name: 'A', image: 'x.jpg' }], PEOPLE),
     [],
   );
 });
 
-test('checkSources: every source, with its schema or inferred; photos from media and photos.json', () => {
+test('checkSources: every source, with its schema or inferred; images from media and images.json', () => {
   const content = {
     ...contentFromFiles({
       'sources/people.json': {
         version: 1,
-        items: [{ id: 'itm-t005', slug: 'a', name: 'A', photo: 'people/a.jpg' }],
+        items: [{ id: 'itm-t005', slug: 'a', name: 'A', image: 'people/a.jpg' }],
       },
       'sources/people.schema.json': PEOPLE,
       'sources/places.json': {
         version: 1,
-        items: [{ id: 'itm-pppp', name: 'P', photos: ['places/p.jpg'], cover: 'places/p.jpg' }],
+        items: [{ id: 'itm-pppp', name: 'P', images: ['places/p.jpg'], cover: 'places/p.jpg' }],
       },
-      'photos.json': { version: 1, photos: { 'places/p.jpg': { srcset: [] } } },
+      'images.json': { version: 1, images: { 'places/p.jpg': { srcset: [] } } },
     }),
     media: {},
   };
   assert.deepEqual(checkSources(content), [
-    'content/en/sources/people.json: item 1 (A): "Photo" "people/a.jpg" is not a photo in media/ or content/photos.json',
+    'content/en/sources/people.json: item 1 (A): "Image" "people/a.jpg" is not an image in media/ or content/images.json',
   ]);
   content.media = { 'people/a.jpg': {} };
   assert.deepEqual(checkSources(content), []);
@@ -229,7 +229,7 @@ test('newItemOf: a new id, every property empty, a unique slug and title', () =>
   assert.equal(Object.keys(item)[0], 'id');
   assert.equal(item.name, 'New item 3');
   assert.equal(item.year, new Date().getFullYear());
-  assert.deepEqual(item.photos, []);
+  assert.deepEqual(item.images, []);
   assert.equal(item.placeholder, false);
   assert.equal(item.kind, ''); // not required: no choice made
   assert.equal(
@@ -261,10 +261,10 @@ test('save: a source that breaks its schema is not written', () => {
   r = save(root, {
     'sources/people.json': {
       version: 1,
-      items: [{ id: 'itm-t009', slug: 'a', name: 'A', photo: 'nope.jpg' }],
+      items: [{ id: 'itm-t009', slug: 'a', name: 'A', image: 'nope.jpg' }],
     },
   });
-  assert.match(r.body.error, /"nope\.jpg" is not a photo/);
+  assert.match(r.body.error, /"nope\.jpg" is not an image/);
   // a new schema is checked against the saved items too
   const strict = {
     ...PEOPLE,
@@ -296,8 +296,8 @@ test('editor: half fields pair with the next half; a lone half takes the row', a
     f('f', true),
   ]);
   assert.deepEqual([...set], ['a', 'b', 'e', 'f']);
-  // fields from the schema: no slug (its own input), a photo per photos item
-  const fields = itemFields('sources/people.json', { photos: ['x.jpg'] }, 0, PEOPLE);
+  // fields from the schema: no slug (its own input), an image per images item
+  const fields = itemFields('sources/people.json', { images: ['x.jpg'] }, 0, PEOPLE);
   assert.deepEqual(
     fields.map((x) => [x.key, x.label, x.type, x.half]),
     [
@@ -306,10 +306,10 @@ test('editor: half fields pair with the next half; a lone half takes the row', a
       ['kind', 'Kind', 'select', false],
       ['url', 'Link', 'text', false],
       ['shot', 'Shot on', 'date', false],
-      ['photo', 'Photo', 'photo', false],
-      ['photos.0', 'Photo 1', 'photo', false],
+      ['image', 'Image', 'image', false],
+      ['images.0', 'Image 1', 'image', false],
       ['placeholder', 'Placeholder', 'boolean', false],
     ],
   );
-  assert.equal(fields[6].edit, 'sources/people.json#/items/0/photos/0');
+  assert.equal(fields[6].edit, 'sources/people.json#/items/0/images/0');
 });

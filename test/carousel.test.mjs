@@ -25,13 +25,13 @@ import {
 } from '../src/widgets/list/carousel-client.js';
 import { creditText } from '../src/render/helpers.js';
 import { sourcePage } from '../src/widgets/data.js';
-import { SITE_A, withPhoto } from './fixtures/index.mjs';
+import { SITE_A, withImage } from './fixtures/index.mjs';
 import { template } from '../scripts/grid-helper.mjs';
 
-const base = withPhoto(loadContent(SITE_A)); // people with a "photo" (presets: no mapping)
+const base = withImage(loadContent(SITE_A)); // people with a "image" (presets: no mapping)
 const noor = base.sources.people[0];
 
-// a person-page template: {back}, the title, the photos as a carousel beside the body
+// a person-page template: {back}, the title, the images as a carousel beside the body
 const personTpl = (inner = {}) =>
   template({
     name: 'Person',
@@ -58,9 +58,9 @@ const personTpl = (inner = {}) =>
       {
         id: 'wdg-phot',
         type: 'list',
-        role: 'photos',
-        source: { mode: 'property', property: 'photos' },
-        config: { template: 'preset:photo', arrangement: 'carousel', ...inner },
+        role: 'images',
+        source: { mode: 'property', property: 'images' },
+        config: { template: 'preset:image', arrangement: 'carousel', ...inner },
         layout: { base: { col: 41, span: 80, row: 1, link: { to: 'wdg-back', gap: 4 } } },
       },
     ],
@@ -86,10 +86,10 @@ function render({
   const { document, window } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
   return { el: document.querySelector('.wgt--list'), seen, document, window };
 }
-const photosCarousel = (config = {}) =>
+const imagesCarousel = (config = {}) =>
   render({
     config: {
-      template: 'preset:photo',
+      template: 'preset:image',
       arrangement: 'carousel',
       ...config,
     },
@@ -97,7 +97,7 @@ const photosCarousel = (config = {}) =>
   });
 
 test('accessibility: a labelled carousel region, "n of total" slides, others inert, buttons', () => {
-  const { el } = photosCarousel({ thumbnails: 'numbers' });
+  const { el } = imagesCarousel({ thumbnails: 'numbers' });
   const car = el.querySelector('[data-carousel]');
   assert.equal(car.getAttribute('role'), 'region');
   assert.equal(car.getAttribute('aria-roledescription'), 'Carousel');
@@ -120,7 +120,7 @@ test('accessibility: a labelled carousel region, "n of total" slides, others ine
 });
 
 test('settings: counter, arrows, thumbnails none, the fixed slide ratio', () => {
-  const { el } = photosCarousel({
+  const { el } = imagesCarousel({
     counter: false,
     arrows: false,
     thumbnails: 'none',
@@ -130,13 +130,13 @@ test('settings: counter, arrows, thumbnails none, the fixed slide ratio', () => 
   assert.equal(el.querySelector('.car__arrow'), null);
   assert.equal(el.querySelector('.car__thumbs'), null);
   assert.match(el.querySelector('.car__stage').getAttribute('style'), /--car-ratio:3 \/ 2/);
-  // auto: the tallest photo's ratio (the smallest width / height), so the box never moves
+  // auto: the tallest image's ratio (the smallest width / height), so the box never moves
   const ctx = base;
-  const items = noor.photos.map((photo) => ({ photo }));
+  const items = noor.images.map((image) => ({ image }));
   assert.match(slideRatioOf(ctx, 'auto', items), /^\d\.\d{4}$/);
   assert.deepEqual(carouselOf({}), {
     counter: true,
-    thumbnails: 'photos',
+    thumbnails: 'images',
     arrows: true,
     credit: true,
     slideRatio: 'auto',
@@ -153,7 +153,7 @@ test('keys only when the carousel has focus: ← → Home End, G with alsoGrid',
   assert.equal(carouselKey('g', 0, 4), null);
   assert.equal(carouselKey('g', 0, 4, { alsoGrid: true }), 'grid');
   assert.equal(carouselKey('ArrowRight', 0, 4, { mode: 'grid' }), null);
-  const { el, document, window } = photosCarousel({ alsoGrid: true });
+  const { el, document, window } = imagesCarousel({ alsoGrid: true });
   globalThis.location = { hash: '', pathname: '/about/', search: '' };
   globalThis.history = { state: null, replaceState() {} };
   const car = el.querySelector('[data-carousel]');
@@ -184,7 +184,7 @@ test('deep link: #3 opens slide 3; moving writes the hash; one deep-linked List 
   assert.equal(slideFromHash('#3', 4), 2);
   assert.equal(slideFromHash('#9', 4), null);
   assert.equal(slideFromHash('#noor', 4), null);
-  const { el, window } = photosCarousel({ deepLink: true });
+  const { el, window } = imagesCarousel({ deepLink: true });
   const car = el.querySelector('[data-carousel]');
   assert.ok(car.hasAttribute('data-deep-link'));
   const written = [];
@@ -202,7 +202,7 @@ test('deep link: #3 opens slide 3; moving writes the hash; one deep-linked List 
     id,
     type: 'list',
     source: { mode: 'all', from: 'people' },
-    config: { template: 'preset:photo', arrangement: 'carousel', deepLink: true },
+    config: { template: 'preset:image', arrangement: 'carousel', deepLink: true },
   });
   const content = {
     ...base,
@@ -212,12 +212,12 @@ test('deep link: #3 opens slide 3; moving writes the hash; one deep-linked List 
   assert.ok(out.some((p) => /one List per page opens a slide/.test(p.message)));
 });
 
-test('credits: a photo item gets {credit} and {creditUrl} from photos.json; empty hides it', () => {
-  const { el } = photosCarousel();
+test('credits: an image item gets {credit} and {creditUrl} from images.json; empty hides it', () => {
+  const { el } = imagesCarousel();
   const car = el.querySelector('[data-carousel]');
   const first = base.sources.people[0];
-  const cr = base.photos[first.cover]?.credit;
-  assert.ok(cr, 'the fixture photo has a credit');
+  const cr = base.images[first.cover]?.credit;
+  assert.ok(cr, 'the fixture image has a credit');
   const slide = car.querySelector('.car__slide');
   const credit = car.querySelector('[data-car-credit]');
   assert.equal(credit.textContent, slide.dataset.credit);
@@ -230,11 +230,11 @@ test('credits: a photo item gets {credit} and {creditUrl} from photos.json; empt
   showSlide(car, 0);
   assert.equal(credit.textContent, '');
   assert.equal(credit.getAttribute('tabindex'), '-1');
-  const { el: off } = photosCarousel({ credit: false });
+  const { el: off } = imagesCarousel({ credit: false });
   assert.equal(off.querySelector('[data-car-credit]'), null);
 });
 
-test('the person template: {back}, a carousel of the photos beside the title on the grid', () => {
+test('the person template: {back}, a carousel of the images beside the title on the grid', () => {
   const t = personTpl({ alsoGrid: true });
   assert.deepEqual(checkContent('templates/tpl-pers.json', t), []);
   const { el, seen } = render({ config: { template: 'tpl-pers' }, tpl: t });
@@ -246,8 +246,8 @@ test('the person template: {back}, a carousel of the photos beside the title on 
   const car = el.querySelector('.sec--item > .wgt[data-tw="wdg-phot"] [data-carousel]');
   assert.ok(car, 'the carousel on the item grid');
   assert.equal(el.querySelector('[data-tw="wdg-phot"]').getAttribute('data-link'), 'wdg-back 4');
-  assert.equal(car.querySelectorAll('.car__slide').length, noor.photos.length);
-  assert.equal(car.querySelectorAll('.car__thumb img').length, noor.photos.length);
+  assert.equal(car.querySelectorAll('.car__slide').length, noor.images.length);
+  assert.equal(car.querySelectorAll('.car__thumb img').length, noor.images.length);
   assert.ok(car.querySelector('[data-car-grid] .list__items'));
 });
 
@@ -322,20 +322,20 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
   assert.ok(
     probs({ 'tpl-open': opens }, list('tpl-open')).some((m) => /can't use items that open/.test(m)),
   );
-  // thumbnails photos without a photo: a warning
-  const noPhoto = template({
-    name: 'No photo',
+  // thumbnails images without an image: a warning
+  const noImage = template({
+    name: 'No image',
     widgets: [{ type: 'text', body: [{ style: 'label', text: [{ property: 'title' }] }] }],
   });
   const out = bindingProblems(
     {
       ...base,
-      templates: { 'tpl-noph': noPhoto },
+      templates: { 'tpl-noph': noImage },
       pages: { x: { sections: [{ id: 'sec-aaaa', widgets: [list('tpl-noph')] }] } },
     },
     { types: WIDGET_TYPES },
   );
-  assert.ok(out.some((p) => p.level === 'warn' && /thumbnails: "photos"/.test(p.message)));
+  assert.ok(out.some((p) => p.level === 'warn' && /thumbnails: "images"/.test(p.message)));
 });
 
 test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only with Carousel', () => {

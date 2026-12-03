@@ -5,7 +5,7 @@
  * (editor-server.mjs) call it; the browser side is src/editor/data/local-data-layer.js, the
  * same interface:
  *
- *   load()           { mode, files: { [name]: data }, media, photos, r2 }
+ *   load()           { mode, files: { [name]: data }, media, images, r2 }
  *   save(files)      { status, body: { ok, written } | { error, problems } }
  *   status()         the git status of the site (site-git.mjs)
  *   publish(message) { status, body } (site-git.mjs)
@@ -18,7 +18,7 @@ import { formatJSON } from '../lib/json-format.js';
 import { loadSiteConfig } from '../../cli/site-config.mjs';
 import {
   ANIMATIONS,
-  PHOTOS,
+  IMAGES,
   isContentFile,
   LANG_FILES,
   ROOT_FILES,
@@ -31,7 +31,7 @@ import {
   FOLDERS,
   VERSION,
 } from '../../render/files.js';
-import { checkItems, photoChecker, schemaOf } from '../../render/schemas.js';
+import { checkItems, imageChecker, schemaOf } from '../../render/schemas.js';
 import { r2Config } from '../../cli/r2.mjs';
 import {
   loadContent,
@@ -73,16 +73,16 @@ export function editableFiles(root) {
   for (const folder of FOLDERS) {
     for (const name of walkJson(path.join(contentDirOf(root), folder))) {
       const file = `${folder}/${name}`;
-      // photos.json belongs to the upload, not to the editor's edits
-      if (isContentFile(file) && file !== PHOTOS) files.push(file);
+      // images.json belongs to the upload, not to the editor's edits
+      if (isContentFile(file) && file !== IMAGES) files.push(file);
     }
   }
   for (const file of LANG_FILES)
     if (fs.existsSync(path.join(contentDirOf(root), file))) files.push(file);
-  // photos.json belongs to the upload, not to the editor's edits; theme.json is editable even
+  // images.json belongs to the upload, not to the editor's edits; theme.json is editable even
   // when there is none yet (CREATABLE: Save makes it)
   for (const file of ROOT_FILES)
-    if (file !== PHOTOS && (CREATABLE.includes(file) || fs.existsSync(contentFilePath(root, file))))
+    if (file !== IMAGES && (CREATABLE.includes(file) || fs.existsSync(contentFilePath(root, file))))
       files.push(file);
   files.push(...templateFiles(root));
   return new Set(files);
@@ -107,7 +107,7 @@ export const readMediaManifest = (root) =>
   fs.existsSync(mediaFile(root)) ? JSON.parse(fs.readFileSync(mediaFile(root), 'utf8')) : {};
 
 /**
- * Local photos (.generated/media.json, src/cli/photos.mjs): { src, thumb, width, height,
+ * Local images (.generated/media.json, src/cli/images.mjs): { src, thumb, width, height,
  * sizes } per media/ file.
  */
 export function readMedia(root) {
@@ -125,15 +125,15 @@ export function readMedia(root) {
   );
 }
 
-export const readPhotos = (root) =>
-  fs.existsSync(contentFilePath(root, PHOTOS)) ? readContentFile(root, PHOTOS).photos || {} : {};
+export const readImages = (root) =>
+  fs.existsSync(contentFilePath(root, IMAGES)) ? readContentFile(root, IMAGES).images || {} : {};
 
 // ---------------------------------------------------------------- save
 
 /**
  * Problems of the sources among `files` (or whose schema is among them) against their
- * schema (src/render/schemas.js): the schema in `files`, else on disk, else inferred. Photos
- * must be in the media manifest or photos.json.
+ * schema (src/render/schemas.js): the schema in `files`, else on disk, else inferred. Images
+ * must be in the media manifest or images.json.
  */
 function sourceProblems(root, files) {
   const names = Object.keys(files);
@@ -144,15 +144,15 @@ function sourceProblems(root, files) {
       : fs.existsSync(contentFilePath(root, file))
         ? readContentFile(root, file, { check: false })
         : undefined;
-  const photos = read(PHOTOS)?.photos || {};
-  const photoExists = photoChecker(readMediaManifest(root), photos);
+  const images = read(IMAGES)?.images || {};
+  const imageExists = imageChecker(readMediaManifest(root), images);
   return [...ids].flatMap((id) => {
     const list = itemsOf(read(sourceFile(id)));
     const schema = schemaOf(
       { sources: { [id]: list }, schemas: { [id]: read(schemaFile(id)) } },
       id,
     );
-    return checkItems(list, schema, { photoExists }).map(
+    return checkItems(list, schema, { imageExists }).map(
       (p) => `${contentRel(root)}/${sourceFile(id)}: ${p}`,
     );
   });
@@ -224,7 +224,7 @@ export function createLocalDataLayer(root, { env = {}, onWrite = () => {} } = {}
       mode: 'dev',
       files: readContentFiles(root),
       media: readMedia(root),
-      photos: readPhotos(root),
+      images: readImages(root),
       r2: !r2Config(env).missing,
     }),
     save: (files) => save(root, files, onWrite),

@@ -11,7 +11,7 @@
  *     "source": { "mode": "all", "from": "people" }, "config": { "template": "preset:card" },
  *     "layout": { "base": { "col": 1, "span": 120, "row": 1 } } }
  *
- * The widget's own content (texts, photos) sits next to its type, the items it shows under
+ * The widget's own content (texts, images) sits next to its type, the items it shows under
  * "source" (../layout/source.js); how it works (its look, on/off) is under "config"; where it sits is the layout's (id, layout, layer,
  * size: layout keys, never a setting's key). A type:
  *
@@ -31,7 +31,7 @@
  *   size      optional false: no Size (Auto / Rows / Aspect); every built-in has it
  *   settings  its content settings for the editor (each one field there; an item's properties
  *             can fill them, ../layout/bindings.js): [{ key, label, type?, width?, list?, item?, blank?, inPlace? }]
- *               type: 'text' (default) | 'multiline' (multi-line) | 'words' | 'number' | 'photo'
+ *               type: 'text' (default) | 'multiline' (multi-line) | 'words' | 'number' | 'image'
  *                     (the types: ../property-types.js)
  *               width: 'half' shares a row with a half setting next to it (short texts)
  *               list: the setting is a list: a type for a list of values ('multiline'), or
@@ -41,12 +41,12 @@
  *                     [[value, label]])
  *               item: a new item of the list (default: '' or the subkeys empty)
  *               check(value): optional, problems with the setting's value beyond its type
- *                     ('"photos.0.phone" must be …', src/render/validate.js; the Hero's
- *                     photos: each one's phone place)
+ *                     ('"images.0.phone" must be …', src/render/validate.js; the Hero's
+ *                     images: each one's phone place)
  *               itemDefaults: { name, values }: an item's values never stored (each left out
  *                     when it equals its default, src/render/defaults.js; e.g. the Hero's
- *                     photos: { name: 'photo', values: { layer: 'back' } }); name: an item
- *                     in its messages ("section 1, widget 2 photo 3")
+ *                     images: { name: 'image', values: { layer: 'back' } }); name: an item
+ *                     in its messages ("section 1, widget 2 image 3")
  *               blank: 'keep': emptied, its element stays (render shows '' in it), so the
  *                     editor writes an emptied value in place too; without it an emptied
  *                     text renders the widget again (it may leave the element out or show a
@@ -76,8 +76,8 @@
  *             (config.missing, ../layout/missing.js); join, Between facts (its join);
  *             fields, its template-only Content rows (a Button's Opens the item's page, an
  *             inner List's Items from, Summary and details' rows). A row that is also a page
- *             setting or config entry is declared there, once, with `inTemplate` (a Photo's
- *             photo, a Button's label and link, a List's Template; templateFields() lists
+ *             setting or config entry is declared there, once, with `inTemplate` (a Image's
+ *             image, a Button's label and link, a List's Template; templateFields() lists
  *             them all, in order). A row: [{ key, label, type?,
  *             binds?, options?, help?, disabled?, value?, write?, structure?, replace?, empty?,
  *             editTemplate? }]
@@ -143,7 +143,7 @@
  *             of its settings, and what its source shows (widgetItems, ../layout/source.js)
  */
 import text from './text/index.js';
-import photo from './photo/index.js';
+import image from './image/index.js';
 import map from './map/index.js';
 import video from './video/index.js';
 import embed from './embed/index.js';
@@ -156,7 +156,7 @@ import { details } from './list/details.js';
 /** The built-in widgets, always on, in the order the editor offers them. */
 export const BUILTIN_WIDGETS = Object.freeze([
   text,
-  photo,
+  image,
   map,
   video,
   embed,
@@ -172,8 +172,8 @@ export const BUILTIN_WIDGETS = Object.freeze([
  */
 export const RETIRED_WIDGETS = Object.freeze({
   panels:
-    'Photo panels ("panels") is gone: use a List ("list") with "config": { "custom": true, "template": "preset:panel", "columns": "2", "items": [{ "title", "source", "unit" }] }',
-  grid: 'Photo grid ("grid") is gone: use a List ("list") with a template (Album card: "tpl-acrp" / "tpl-acrl", or a preset)',
+    'Image panels ("panels") is gone: use a List ("list") with "config": { "custom": true, "template": "preset:panel", "columns": "2", "items": [{ "title", "source", "unit" }] }',
+  grid: 'Image grid ("grid") is gone: use a List ("list") with a template (Album card: "tpl-acrp" / "tpl-acrl", or a preset)',
   projects:
     'Project list ("projects") is gone: use a List ("list") with "config": { "template": "tpl-prow", "columns": "1" } (or a row preset)',
   albums:
@@ -220,7 +220,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
  * (a config entry's key under config/: 'config/link'); the type's template-only rows
  * (inTemplate.fields: a Button's Opens the item's page, an inner List's Items from) sit between
  * them: settings, template-only, config. A row's type is its own ('text' unless it says): a
- * Photo's photo is a parts field in a template, a photo card on a page.
+ * Image's image is a parts field in a template, an image card on a page.
  */
 export function templateFields(def) {
   const rows = (list, at) =>

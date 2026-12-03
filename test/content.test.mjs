@@ -108,8 +108,8 @@ test('checkContent per kind', () => {
   assert.deepEqual(checkContent('animations.json', { version: 1, ...animations, animations: [] }), [
     '"animations" must be an object',
   ]);
-  assert.deepEqual(checkContent('photos.json', { version: 1, photos: { a: 1 } }), [
-    'photo "a" must be an object',
+  assert.deepEqual(checkContent('images.json', { version: 1, images: { a: 1 } }), [
+    'image "a" must be an object',
   ]);
   assert.deepEqual(checkContent('sources/people.json', { version: 1 }), [
     '"items" is missing (a list, a JSON array)',
@@ -311,34 +311,34 @@ test('editor markers: only when rendering for the editor (dev), never in the bui
   assert.match(dev.body, /data-curtain-edit="/);
 });
 
-test('photos.json: alt per photo, sizes for R2 photos', () => {
-  const PH = 'photos.json';
+test('images.json: alt per image, sizes for R2 images', () => {
+  const PH = 'images.json';
   assert.deepEqual(
     checkContent(PH, {
       version: 1,
-      photos: {
+      images: {
         'a/b.jpg': { alt: 'A' },
         'photos/x-1600.webp': { srcset: [{ key: 'k', w: 480 }] },
       },
     }),
     [],
   );
-  assert.deepEqual(checkContent(PH, { version: 1, photos: { 'a/b.jpg': 'A' } }), [
-    'photo "a/b.jpg" must be an object',
+  assert.deepEqual(checkContent(PH, { version: 1, images: { 'a/b.jpg': 'A' } }), [
+    'image "a/b.jpg" must be an object',
   ]);
   assert.match(
-    checkContent(PH, { version: 1, photos: { 'a/b.jpg': { alt: 3 } } })[0],
-    /photo "a\/b\.jpg": "alt" must be a string/,
+    checkContent(PH, { version: 1, images: { 'a/b.jpg': { alt: 3 } } })[0],
+    /image "a\/b\.jpg": "alt" must be a string/,
   );
   assert.match(
-    checkContent(PH, { version: 1, photos: { k: { srcset: [{ w: 1 }] } } })[0],
+    checkContent(PH, { version: 1, images: { k: { srcset: [{ w: 1 }] } } })[0],
     /needs a "key"/,
   );
 });
 
-test('alt text comes from photos.json; decorative photos and missing alts are empty', async () => {
+test('alt text comes from images.json; decorative images and missing alts are empty', async () => {
   const { img, altOf } = await import('../src/render/helpers.js');
-  const ctx = { photos: { 'a.jpg': { alt: 'A "cat"' } }, media: {}, site: {} };
+  const ctx = { images: { 'a.jpg': { alt: 'A "cat"' } }, media: {}, site: {} };
   assert.match(img(ctx, 'a.jpg'), /alt="A &quot;cat&quot;"/);
   assert.match(img(ctx, 'a.jpg', { decorative: true }), /alt=""/);
   const warn = console.warn;
@@ -352,18 +352,18 @@ test('alt text comes from photos.json; decorative photos and missing alts are em
   assert.match(warned.join('\n'), /"missing\.jpg" has no alt text/);
 });
 
-test('photo library: no alt or credit in pages or sources, every photo they use has alt in photos.json', () => {
+test('image library: no alt or credit in pages or sources, every image they use has alt in images.json', () => {
   const content = loadContent(SITE_A);
-  const photos = content.photos;
+  const images = content.images;
   const used = [];
   const walk = (v, where) => {
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${where}/${i}`));
     else if (v && typeof v === 'object')
       for (const [k, x] of Object.entries(v)) {
-        assert.ok(k !== 'alt', `${where}/${k}: alt belongs in photos.json`);
-        assert.ok(k !== 'credit', `${where}/${k}: credits belong in photos.json`);
-        if (['src', 'photo', 'cover'].includes(k) && typeof x === 'string' && x) used.push(x);
-        if (k === 'photos' && Array.isArray(x))
+        assert.ok(k !== 'alt', `${where}/${k}: alt belongs in images.json`);
+        assert.ok(k !== 'credit', `${where}/${k}: credits belong in images.json`);
+        if (['src', 'image', 'cover'].includes(k) && typeof x === 'string' && x) used.push(x);
+        if (k === 'images' && Array.isArray(x))
           used.push(...x.filter((p) => typeof p === 'string' && p));
         walk(x, `${where}/${k}`);
       }
@@ -376,7 +376,7 @@ test('photo library: no alt or credit in pages or sources, every photo they use 
           `${dir}/${f}`,
         );
   assert.ok(used.length > 20);
-  for (const src of used) assert.ok(photos[src]?.alt, `${src} has no alt in photos.json`);
+  for (const src of used) assert.ok(images[src]?.alt, `${src} has no alt in images.json`);
 });
 
 test('draft: pages render the unsaved edits; only existing, valid files; {} clears', async () => {

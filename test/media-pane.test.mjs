@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
 
-test('the Media pane: one column, its head (Use this photo) sticky', () => {
+test('the Media pane: one column, its head (Use this image) sticky', () => {
   const m = readFileSync(
     new URL('../src/editor/svelte/MediaModal.svelte', import.meta.url),
     'utf8',
@@ -15,8 +15,8 @@ test('the Media pane: one column, its head (Use this photo) sticky', () => {
 
 test('Media: one summary after several uploads, file names on tiles, a prompt for alt text (F72, F74)', () => {
   const m = src('MediaModal.svelte');
-  assert.match(m, /toast\(`Uploaded \$\{done\} of \$\{total\} photos`/);
-  assert.match(m, /<span class="mtile__name" aria-hidden="true">\{photoInfo\(k\)\.name\}<\/span>/);
+  assert.match(m, /toast\(`Uploaded \$\{done\} of \$\{total\} images`/);
+  assert.match(m, /<span class="mtile__name" aria-hidden="true">\{imageInfo\(k\)\.name\}<\/span>/);
   assert.match(m, /class="media-alt-missing"\s*>None yet: please add one/);
-  assert.match(m, /toast\('This photo has no alt text yet'/);
+  assert.match(m, /toast\('This image has no alt text yet'/);
 });

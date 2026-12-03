@@ -7,7 +7,7 @@
  *   label     the card's name and the area head's title
  *   icon      the card's Font Awesome icon (fa-solid fa-<icon>)
  *   subtitle  (counts) => the card's quiet second line, from what the site has ({ pages,
- *             photos, sources, items, templates, update }: AreaList counts them; update:
+ *             images, sources, items, templates, update }: AreaList counts them; update:
  *             svelte/update.svelte.js's info and highlighted)
  *   status    'ready' | 'soon' (not built yet: disabled, COMING_SOON where the › is)
  *   opens     what a click opens, one of:
@@ -41,7 +41,7 @@ export const AREAS = [
     id: 'media',
     label: 'Media',
     icon: 'images',
-    subtitle: (n) => plural(n.photos ?? 0, 'photo'),
+    subtitle: (n) => plural(n.images ?? 0, 'image'),
     status: 'ready',
     opens: {
       window: async () => {

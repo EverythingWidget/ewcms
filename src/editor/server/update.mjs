@@ -50,7 +50,7 @@ export function engineDep(pkg) {
   return m ? { spec, owner: m[1], repo: m[2], tag: m[3] } : null;
 }
 
-/** A commit message as a changelog line: "v0.1.36: Photo fit; …" → { ref: v0.1.36, text }. */
+/** A commit message as a changelog line: "v0.1.36: Image fit; …" → { ref: v0.1.36, text }. */
 export function changeLine(sha, message) {
   const subject = String(message || '').split('\n')[0];
   const m = /^(v\d+\.\d+\.\d+):\s*(.*)$/.exec(subject);

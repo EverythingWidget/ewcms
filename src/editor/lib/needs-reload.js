@@ -9,7 +9,7 @@
  *                                      or a page added or removed, moved, a slug, or the name or
  *                                      cover of an item the menu lists
  *   the site's settings                when they changed (siteKey)
- *   the menu (header.json: not its rows, headerKey), the photos' and the UI strings
+ *   the menu (header.json: not its rows, headerKey), the images' and the UI strings
  *   any other file the rule doesn't know (a reload is always right)
  *
  * Never: item templates, the footer, animations, redirects (none of them is a route), and
@@ -19,7 +19,7 @@ import {
   ANIMATIONS,
   FOOTER,
   HEADER,
-  PHOTOS,
+  IMAGES,
   REDIRECTS,
   SITE,
   STRINGS,
@@ -37,7 +37,7 @@ import { HEADER_ROW_KEYS } from '../../render/header-rows.js';
 /** Files that never reload the preview: rendered in place, or never shown. */
 export const IN_PLACE = [FOOTER, ANIMATIONS, REDIRECTS, THEME];
 /** Files that always do: the menu and what every page shows around its sections. */
-export const RELOADS = [HEADER, SITE, PHOTOS, STRINGS];
+export const RELOADS = [HEADER, SITE, IMAGES, STRINGS];
 
 /** A file whose edits change the routes only sometimes (routesKey tells). */
 export const routesFile = (file) => !!(sourceIdOf(file) || schemaIdOf(file) || pageIdOf(file));
@@ -65,7 +65,7 @@ export function routesKey(files) {
     getRoutes(content, { unbuilt: true }).map((r) => [
       r.path,
       r.redirect || '',
-      r.source && listed.has(r.source) ? [r.name, r.photo || ''] : '',
+      r.source && listed.has(r.source) ? [r.name, r.image || ''] : '',
     ]),
   );
 }

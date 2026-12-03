@@ -169,14 +169,14 @@ export const ui = $state({
   modals: [],
   /**
    * Sources (SourcesModal.svelte): its file ('' = the list of files), item index and
-   * the highlighted property (its key in source-items.js itemFields, e.g. "name", "photos.1");
+   * the highlighted property (its key in source-items.js itemFields, e.g. "name", "images.1");
    * edit: the field (its data-edit) to focus when it opens.
    */
   sources: { file: '', index: 0, property: '', edit: null },
   /**
-   * The Media window (MediaModal.svelte): the selected photo (media/ path or R2 key), the list
+   * The Media window (MediaModal.svelte): the selected image (media/ path or R2 key), the list
    * filter ('all' | 'r2' | 'local') and the field it picks for (its data-edit, '' = just
-   * managing; multi: a photo list's Add photo, see openMedia).
+   * managing; multi: an image list's Add image, see openMedia).
    */
   media: { key: '', filter: 'all', pick: '', multi: null },
   /** The pages list (the Pages area, browse): the folder it shows ('' = content/en/pages/ itself). */

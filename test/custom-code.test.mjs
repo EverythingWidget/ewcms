@@ -161,7 +161,7 @@ test("a real build leaves $', $& and $$ in Custom code as written", () => {
     writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
     execFileSync(
       process.execPath,
-      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-photos'],
+      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-images'],
       {
         env: { ...process.env, EWCMS_ENGINE: root },
         cwd: dir,
@@ -196,7 +196,7 @@ test('the editor write path stores { html, needsConsent }; a build keeps a gated
     writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
     execFileSync(
       process.execPath,
-      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-photos'],
+      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-images'],
       {
         env: { ...process.env, EWCMS_ENGINE: root },
         cwd: dir,

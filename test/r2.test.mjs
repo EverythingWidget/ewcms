@@ -1,7 +1,7 @@
 /**
  * R2 upload (src/cli/r2.mjs) against a local mock S3 endpoint: `npm test`.
  * The mock checks the requests R2 would get, including their SigV4 signature (computed here
- * independently of aws4fetch); photos.json goes to a temp folder.
+ * independently of aws4fetch); images.json goes to a temp folder.
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { NOT_CONFIGURED, deletePhoto, photoBase, r2Config, uploadPhoto } from '../src/cli/r2.mjs';
+import { NOT_CONFIGURED, deleteImage, imageBase, r2Config, uploadImage } from '../src/cli/r2.mjs';
 
 const SECRET = 'test-secret-key';
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
@@ -50,7 +50,7 @@ let endpoint;
 let puts = []; // the requests the mock got
 let reply = null; // force an answer: { status, body }
 let dir;
-let photosFile;
+let imagesFile;
 
 before(async () => {
   server = http.createServer((req, res) => {
@@ -71,7 +71,7 @@ before(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   endpoint = `http://127.0.0.1:${server.address().port}`;
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r2-test-'));
-  photosFile = path.join(dir, 'photos.json');
+  imagesFile = path.join(dir, 'images.json');
 });
 after(() => {
   server.close();
@@ -82,10 +82,10 @@ const env = () => ({
   R2_ENDPOINT: endpoint,
   R2_ACCESS_KEY_ID: 'test-key-id',
   R2_SECRET_ACCESS_KEY: SECRET,
-  R2_BUCKET: 'photos-bucket',
+  R2_BUCKET: 'images-bucket',
 });
-const opts = () => ({ photosFile });
-const photos = () => JSON.parse(fs.readFileSync(photosFile, 'utf8')).photos;
+const opts = () => ({ imagesFile });
+const images = () => JSON.parse(fs.readFileSync(imagesFile, 'utf8')).images;
 
 /** A width x height JPEG; orientation 6 = shot in portrait (stored sideways), with GPS-like EXIF. */
 const jpeg = (width, height, orientation = 1) =>
@@ -110,27 +110,27 @@ test('config: names what is missing; the R2 endpoint comes from the account', ()
 
 test('key base: photos/<slug>-<hash of the bytes>', () => {
   const a = Buffer.from('a');
-  assert.match(photoBase('Noor Vermeer 01.JPG', a), /^photos\/noor-vermeer-01-[0-9a-f]{10}$/);
-  assert.equal(photoBase('x.jpg', a).slice(-10), photoBase('y.png', a).slice(-10));
-  assert.notEqual(photoBase('x.jpg', a), photoBase('x.jpg', Buffer.from('b')));
-  assert.match(photoBase('', a), /^photos\/photo-[0-9a-f]{10}$/);
+  assert.match(imageBase('Noor Vermeer 01.JPG', a), /^images\/noor-vermeer-01-[0-9a-f]{10}$/);
+  assert.equal(imageBase('x.jpg', a).slice(-10), imageBase('y.png', a).slice(-10));
+  assert.notEqual(imageBase('x.jpg', a), imageBase('x.jpg', Buffer.from('b')));
+  assert.match(imageBase('', a), /^images\/image-[0-9a-f]{10}$/);
 });
 
-test('upload: rotated, metadata stripped, WebP sizes up to the original, photos.json entry', async () => {
+test('upload: rotated, metadata stripped, WebP sizes up to the original, images.json entry', async () => {
   puts = [];
   const body = await jpeg(2000, 1200, 6); // upright: 1200 x 2000
-  const r = await uploadPhoto(
+  const r = await uploadImage(
     env(),
     { name: 'Kasteel de Haar.jpg', type: 'image/jpeg', body },
     opts(),
   );
   assert.equal(r.status, 200);
-  const base = photoBase('Kasteel de Haar.jpg', body);
-  // 1600 is wider than the photo: 480 and 960; the content gets the largest
+  const base = imageBase('Kasteel de Haar.jpg', body);
+  // 1600 is wider than the image: 480 and 960; the content gets the largest
   assert.equal(r.body.key, `${base}-960.webp`);
   assert.deepEqual(puts.map((p) => p.url).sort(), [
-    `/photos-bucket/${base}-480.webp`,
-    `/photos-bucket/${base}-960.webp`,
+    `/images-bucket/${base}-480.webp`,
+    `/images-bucket/${base}-960.webp`,
   ]);
   for (const p of puts) {
     assert.equal(p.method, 'PUT');
@@ -139,13 +139,13 @@ test('upload: rotated, metadata stripped, WebP sizes up to the original, photos.
     assert.ok(p.valid, 'SigV4 signature checks out');
     const meta = await sharp(p.body).metadata();
     assert.equal(meta.format, 'webp');
-    assert.equal(meta.exif, undefined, 'no EXIF (GPS, camera) in the stored photo');
+    assert.equal(meta.exif, undefined, 'no EXIF (GPS, camera) in the stored image');
     assert.equal(meta.orientation, undefined);
     const w = Number(/-(\d+)\.webp$/.exec(p.url)[1]);
     assert.deepEqual([meta.width, meta.height], [w, Math.round((w * 2000) / 1200)], 'upright');
   }
-  const entry = photos()[r.body.key];
-  assert.deepEqual(entry, r.body.photo);
+  const entry = images()[r.body.key];
+  assert.deepEqual(entry, r.body.image);
   assert.equal(entry.width, 1200);
   assert.equal(entry.height, 2000);
   assert.deepEqual(entry.srcset, [
@@ -156,19 +156,19 @@ test('upload: rotated, metadata stripped, WebP sizes up to the original, photos.
   assert.match(entry.color, /^#[0-9a-f]{6}$/);
 });
 
-test('upload: a big photo gets 480, 960 and 1600; a small one only its own width', async () => {
+test('upload: a big image gets 480, 960 and 1600; a small one only its own width', async () => {
   puts = [];
-  const big = await uploadPhoto(
+  const big = await uploadImage(
     env(),
     { name: 'big.jpg', type: 'image/jpeg', body: await jpeg(4000, 3000) },
     opts(),
   );
   assert.deepEqual(
-    big.body.photo.srcset.map((s) => s.w),
+    big.body.image.srcset.map((s) => s.w),
     [480, 960, 1600],
   );
   assert.match(big.body.key, /-1600\.webp$/);
-  const small = await uploadPhoto(
+  const small = await uploadImage(
     env(),
     {
       name: 'small.png',
@@ -180,18 +180,18 @@ test('upload: a big photo gets 480, 960 and 1600; a small one only its own width
     opts(),
   );
   assert.deepEqual(
-    small.body.photo.srcset.map((s) => s.w),
+    small.body.image.srcset.map((s) => s.w),
     [300],
   );
   assert.equal(puts.length, 4);
-  assert.equal(Object.keys(photos()).length, 3);
+  assert.equal(Object.keys(images()).length, 3);
 });
 
-test('upload: the same photo again uploads nothing and adds no entry', async () => {
+test('upload: the same image again uploads nothing and adds no entry', async () => {
   const body = await jpeg(2000, 1200, 6);
-  const before = photos();
+  const before = images();
   puts = [];
-  const r = await uploadPhoto(
+  const r = await uploadImage(
     env(),
     { name: 'Kasteel de Haar.jpg', type: 'image/jpeg', body },
     opts(),
@@ -199,14 +199,14 @@ test('upload: the same photo again uploads nothing and adds no entry', async () 
   assert.equal(r.status, 200);
   assert.equal(r.body.existing, true);
   assert.equal(puts.length, 0);
-  assert.deepEqual(photos(), before);
+  assert.deepEqual(images(), before);
 });
 
-test('upload: a wrong secret is rejected by the endpoint, photos.json untouched', async () => {
-  const before = photos();
+test('upload: a wrong secret is rejected by the endpoint, images.json untouched', async () => {
+  const before = images();
   reply = { status: 403, body: '<Error><Code>SignatureDoesNotMatch</Code></Error>' };
   await assert.rejects(
-    uploadPhoto(
+    uploadImage(
       { ...env(), R2_SECRET_ACCESS_KEY: 'nope' },
       { name: 'new.jpg', type: 'image/jpeg', body: await jpeg(800, 600) },
       opts(),
@@ -214,25 +214,25 @@ test('upload: a wrong secret is rejected by the endpoint, photos.json untouched'
     /R2 upload failed: 403 SignatureDoesNotMatch/,
   );
   reply = null;
-  assert.deepEqual(photos(), before);
+  assert.deepEqual(images(), before);
 });
 
 test('upload: no keys, not an image, empty or broken file', async () => {
   puts = [];
   const body = await jpeg(100, 100);
-  const none = await uploadPhoto({}, { name: 'a.jpg', type: 'image/jpeg', body }, opts());
+  const none = await uploadImage({}, { name: 'a.jpg', type: 'image/jpeg', body }, opts());
   assert.equal(none.status, 503);
   assert.equal(none.body.error, NOT_CONFIGURED);
   assert.equal(
-    (await uploadPhoto(env(), { name: 'a.svg', type: 'image/svg+xml', body }, opts())).status,
+    (await uploadImage(env(), { name: 'a.svg', type: 'image/svg+xml', body }, opts())).status,
     415,
   );
   assert.equal(
-    (await uploadPhoto(env(), { name: 'a.jpg', type: 'image/jpeg', body: Buffer.alloc(0) }, opts()))
+    (await uploadImage(env(), { name: 'a.jpg', type: 'image/jpeg', body: Buffer.alloc(0) }, opts()))
       .status,
     400,
   );
-  const broken = await uploadPhoto(
+  const broken = await uploadImage(
     env(),
     { name: 'a.jpg', type: 'image/jpeg', body: Buffer.from('not a jpeg') },
     opts(),
@@ -242,44 +242,44 @@ test('upload: no keys, not an image, empty or broken file', async () => {
   assert.equal(puts.length, 0, 'nothing was sent');
 });
 
-test('delete: every size of the photo, signed, then its photos.json entry', async () => {
-  const up = await uploadPhoto(
+test('delete: every size of the image, signed, then its images.json entry', async () => {
+  const up = await uploadImage(
     env(),
     { name: 'gone.jpg', type: 'image/jpeg', body: await jpeg(1200, 900) },
     opts(),
   );
-  const sizes = up.body.photo.srcset.map((s) => s.key);
+  const sizes = up.body.image.srcset.map((s) => s.key);
   // the alt text set in the Media window goes with it
   fs.writeFileSync(
-    photosFile,
+    imagesFile,
     JSON.stringify({
       version: 1,
-      photos: { ...photos(), [up.body.key]: { ...up.body.photo, alt: 'Gone' } },
+      images: { ...images(), [up.body.key]: { ...up.body.image, alt: 'Gone' } },
     }),
   );
-  const others = Object.keys(photos()).filter((k) => k !== up.body.key);
+  const others = Object.keys(images()).filter((k) => k !== up.body.key);
   puts = [];
-  const r = await deletePhoto(env(), up.body.key, opts());
+  const r = await deleteImage(env(), up.body.key, opts());
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.deleted, sizes);
   assert.deepEqual(
     puts.map((p) => `${p.method} ${p.url}`).sort(),
-    sizes.map((k) => `DELETE /photos-bucket/${k}`).sort(),
+    sizes.map((k) => `DELETE /images-bucket/${k}`).sort(),
   );
   assert.ok(puts.every((p) => p.valid, 'SigV4 signature checks out'));
-  assert.equal(photos()[up.body.key], undefined);
-  assert.deepEqual(Object.keys(photos()), others, 'the other photos stay');
+  assert.equal(images()[up.body.key], undefined);
+  assert.deepEqual(Object.keys(images()), others, 'the other images stay');
 });
 
-test('delete: an unknown key, no keys, or a failing R2 keeps photos.json', async () => {
-  const before = photos();
+test('delete: an unknown key, no keys, or a failing R2 keeps images.json', async () => {
+  const before = images();
   const key = Object.keys(before)[0];
   puts = [];
-  assert.equal((await deletePhoto(env(), 'photos/nope-1600.webp', opts())).status, 404);
-  assert.equal((await deletePhoto({}, key, opts())).status, 503);
+  assert.equal((await deleteImage(env(), 'photos/nope-1600.webp', opts())).status, 404);
+  assert.equal((await deleteImage({}, key, opts())).status, 503);
   assert.equal(puts.length, 0);
   reply = { status: 403, body: '<Error><Code>AccessDenied</Code></Error>' };
-  await assert.rejects(deletePhoto(env(), key, opts()), /R2 delete failed: 403 AccessDenied/);
+  await assert.rejects(deleteImage(env(), key, opts()), /R2 delete failed: 403 AccessDenied/);
   reply = null;
-  assert.deepEqual(photos(), before);
+  assert.deepEqual(images(), before);
 });

@@ -300,7 +300,7 @@
       <Field
         edit="{HEADER}#/logo"
         label="Logo"
-        type="photo"
+        type="image"
         tip={logoTip}
         value={live.get(HEADER, '/logo')}
         unsaved={live.changed(HEADER, '/logo')}

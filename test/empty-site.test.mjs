@@ -12,7 +12,7 @@ const empty = (site) => ({
   schemas: {},
   templates: {},
   animations: {},
-  photos: {},
+  images: {},
   redirects: [],
   footer: { sections: [] },
   strings: {},

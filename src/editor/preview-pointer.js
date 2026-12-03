@@ -4,10 +4,10 @@
  * picking, dragging and resizing widgets, its own handles), in that order.
  *
  *   arrange clicks  a click in a widget picks it and a press drags it (overlay.js); a click on a
- *                   link in a Text edits it there and opens its link box (F108); a text, photo
+ *                   link in a Text edits it there and opens its link box (F108); a text, image
  *                   or bound value outside the widgets opens its field in the panel; links,
  *                   buttons and forms don't act (Alt+click clicks through); a double click on a
- *                   Text widget edits it in place, on any other text, photo or bound value
+ *                   Text widget edits it in place, on any other text, image or bound value
  *                   opens its field, then the widget's pop-up (overlay.js)
  *   visitor clicks  the site's own (links work), nothing picked
  * A locked Header or Footer takes no click (CSS); while one is open a click outside it does
@@ -43,7 +43,7 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
     return body && id && !moved ? { a, body } : null;
   }
 
-  /** A text's (or photo's, bound value's) field opens in the panel. */
+  /** A text's (or image's, bound value's) field opens in the panel. */
   const pickField = (hit) => {
     emit('pick', hit, 'text');
     emit('textPick', hit.dataset.edit ?? hit.dataset.bound);
@@ -138,7 +138,7 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
     // a clickable template item's widgets get no pointerover: the pointer's move finds them
     doc.addEventListener('pointermove', ov.move, { capture: true, passive: true });
     // Arrange clicks: a double click edits a Text widget's text in place ([data-edit-inline]);
-    // any other text, a photo or a bound value opens its field in the panel.
+    // any other text, an image or a bound value opens its field in the panel.
     doc.addEventListener(
       'dblclick',
       (e) => {
@@ -152,7 +152,7 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
   /**
    * A double click with arrange clicks: a Text widget's text edited in place (anywhere on the
    * widget: its own edit mode, as its toolbar's Edit; a template widget is [data-tw], inside
-   * the preview List's [data-widget]); any other text, a photo or a bound value: its field.
+   * the preview List's [data-widget]); any other text, an image or a bound value: its field.
    */
   function textDblclick(e) {
     if (clicks() !== 'arrange' || e.altKey) return;

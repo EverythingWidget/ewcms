@@ -38,7 +38,7 @@ test('publish list: sizes and the default commit message', () => {
   const others = [{ group: 'media' }, { group: 'media' }, { group: 'theme' }];
   assert.equal(
     defaultMessage(['a.json', 'b.json', 'c.json'], others),
-    'Update 3 content files, 2 photos, 1 theme file (visual editor)',
+    'Update 3 content files, 2 images, 1 theme file (visual editor)',
   );
   assert.equal(defaultMessage([], [{ group: 'other' }]), 'Update 1 other file (visual editor)');
 });

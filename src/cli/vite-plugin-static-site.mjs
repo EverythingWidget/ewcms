@@ -14,7 +14,7 @@
  * Visual editor (src/editor/index.html → src/editor) is DEV ONLY:
  *  dev   → any page with ?edit (/?edit, /about/?edit&tab=site-settings: src/editor/lib/editor-url.js)
  *          gets the editor app instead (its preview iframe, ?draft=…, always gets the site), and /__editor/*
- *          (src/editor/server/editor-server.mjs, localhost only) loads, saves and publishes the content JSON files and uploads photos to
+ *          (src/editor/server/editor-server.mjs, localhost only) loads, saves and publishes the content JSON files and uploads images to
  *          Cloudflare R2 with the R2_* keys from .env.local (read here, never sent to a page).
  *
  * Dev reloads: a change in content/, .generated/ or src/render/ sends the custom HMR event
@@ -424,7 +424,7 @@ export default function staticSite() {
       const { registerWidgets } = await import(pathToFileURL(WIDGETS_FILE).href);
       await registerSiteWidgets(root, { register: registerWidgets });
       const content = loadContent(root);
-      // every source against its schema (required fields, types, photos): stop on a mistake
+      // every source against its schema (required fields, types, images): stop on a mistake
       const problems = checkSources(content);
       if (problems.length) throw new Error(`Content problems:\n  ${problems.join('\n  ')}`);
       // bindings against the sources' schemas: a wrong one stops, an empty one warns

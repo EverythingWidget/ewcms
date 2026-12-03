@@ -2,14 +2,14 @@
  * The ewcms command (bin/ewcms.mjs), one function per command; each takes the site's root.
  * Plain Node and Vite's JavaScript API: no shell, the same in PowerShell, cmd, WSL and macOS.
  *
- *   dev            photo sizes, then the dev server (pages, the editor at ?edit, /sandbox/); in a
+ *   dev            image sizes, then the dev server (pages, the editor at ?edit, /sandbox/); in a
  *                  folder with no site yet, first the default site (scaffold.mjs: only what is missing)
- *   build          photo sizes, then the static build (outDir, dist/)
+ *   build          image sizes, then the static build (outDir, dist/)
  *   preview        serve the build
  *   check          content (every file, sources, bindings, motion), then lint (the theme's SCSS,
  *                  the site's own JS) when ESLint / Stylelint are installed; --links: the build's links
- *   photos         media/ → public/media sizes + .generated/media.json
- *   publish-media  upload media/ photos to Cloudflare R2 (.env.local R2_* keys), like the editor
+ *   images         media/ → public/media sizes + .generated/media.json
+ *   publish-media  upload media/ images to Cloudflare R2 (.env.local R2_* keys), like the editor
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ import { ENGINE, enginePath, posixPath, ENGINE_VERSION } from './engine.mjs';
 import { loadSiteConfig, CONFIG_FILE, DEFAULT_SITE_THEME, THEME_META } from './site-config.mjs';
 import { typeFontWarnings } from '../render/layout/type.js';
 import { contrastWarnings, isOldColorToken } from '../render/colors.js';
-import { buildPhotos } from './photos.mjs';
+import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
 import { isSiteFolder, scaffoldSite, enginePin, installSite } from './scaffold.mjs';
@@ -35,9 +35,9 @@ async function viteConfig(root, extra = {}) {
   return { configFile: false, ...siteConfig({ root }), ...extra };
 }
 
-const photos = async (root, opts) => {
-  if (opts.photos === false) return;
-  await buildPhotos(root);
+const images = async (root, opts) => {
+  if (opts.images === false) return;
+  await buildImages(root);
 };
 
 function warnLang(root) {
@@ -60,7 +60,7 @@ export async function dev(root, opts = {}) {
     if (made.includes('package.json')) installSite(root);
   }
   warnLang(root);
-  await photos(root, opts);
+  await images(root, opts);
   const { createServer } = await import('vite');
   const server = await createServer(
     await viteConfig(root, {
@@ -78,7 +78,7 @@ export async function dev(root, opts = {}) {
 
 export async function build(root, opts = {}) {
   warnLang(root);
-  await photos(root, opts);
+  await images(root, opts);
   const { build: viteBuild } = await import('vite');
   await viteBuild(await viteConfig(root));
 }
@@ -440,12 +440,12 @@ export async function check(root, opts = {}) {
 
 export async function publishMedia(root) {
   const { loadEnv } = await import('vite');
-  const { r2Config, uploadPhoto, NOT_CONFIGURED } = await import('./r2.mjs');
-  const { PHOTOS } = await import(pathToFileURL(enginePath('src/render/files.js')).href);
+  const { r2Config, uploadImage, NOT_CONFIGURED } = await import('./r2.mjs');
+  const { IMAGES } = await import(pathToFileURL(enginePath('src/render/files.js')).href);
   const env = loadEnv('production', root, 'R2_');
   if (r2Config(env).missing) throw new Error(NOT_CONFIGURED);
   const site = loadSiteConfig(root);
-  const photosFile = path.join(site.contentRootDir, PHOTOS);
+  const imagesFile = path.join(site.contentRootDir, IMAGES);
   const TYPES = {
     jpg: 'jpeg',
     jpeg: 'jpeg',
@@ -468,10 +468,10 @@ export async function publishMedia(root) {
   for (const file of walk(site.mediaDir)) {
     const rel = posixPath(path.relative(root, file));
     const type = `image/${TYPES[path.extname(file).slice(1).toLowerCase()]}`;
-    const r = await uploadPhoto(
+    const r = await uploadImage(
       env,
       { name: path.basename(file), type, body: fs.readFileSync(file) },
-      { photosFile },
+      { imagesFile },
     );
     if (r.status !== 200) {
       failed++;
@@ -482,7 +482,7 @@ export async function publishMedia(root) {
     }
   }
   console.log(
-    `[publish-media] ${sent} new photo(s) in R2, ${failed} failed; their sizes: ${posixPath(path.relative(root, photosFile))}`,
+    `[publish-media] ${sent} new image(s) in R2, ${failed} failed; their sizes: ${posixPath(path.relative(root, imagesFile))}`,
   );
-  if (failed) throw new Error(`${failed} photo(s) not uploaded`);
+  if (failed) throw new Error(`${failed} image(s) not uploaded`);
 }

@@ -13,7 +13,7 @@ import { slotValue } from '../custom-code.js';
 export function head(ctx, route, accent, page) {
   const { site } = ctx;
   const seo = seoOf(ctx, route);
-  const photo = seo.photo;
+  const image = seo.image;
   // content/theme.json (../theme.js): the brand color, the text styles' sizes and fonts
   // (layout/type.js; fonts: the theme's meta.json list, ctx.fonts) and the layout
   // (layout/contain.js), only what it sets; :root:root, so it beats the theme's own defaults
@@ -53,22 +53,22 @@ export function head(ctx, route, accent, page) {
     <meta property="og:description" content="${esc(seo.description)}" />
     <meta property="og:url" content="${esc(seo.url)}" />
     ${
-      photo
-        ? html`<meta property="og:image" content="${esc(photo.url)}" />${
-            photo.width
+      image
+        ? html`<meta property="og:image" content="${esc(image.url)}" />${
+            image.width
               ? html`
-    <meta property="og:image:width" content="${photo.width}" />
-    <meta property="og:image:height" content="${photo.height}" />`
+    <meta property="og:image:width" content="${image.width}" />
+    <meta property="og:image:height" content="${image.height}" />`
               : ''
           }${
-            photo.alt
+            image.alt
               ? html`
-    <meta property="og:image:alt" content="${esc(photo.alt)}" />`
+    <meta property="og:image:alt" content="${esc(image.alt)}" />`
               : ''
           }`
         : ''
     }
-    <meta name="twitter:card" content="${photo ? 'summary_large_image' : 'summary'}" />
+    <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />
     <style id="role-colors">
       ${roleColorsCss(ctx.theme)}
     </style>

@@ -185,7 +185,7 @@ test("contrast: a template's see-through Background over its section's; a see-th
   );
   assert.equal(through.bg, '#000000');
   // the site's own Background see-through: what is behind the page (the canvas, a backdrop
-  // photo) isn't known, so its text (and a section see-through over it) is not checked
+  // image) isn't known, so its text (and a section see-through over it) is not checked
   const site = {
     palette: PALETTE,
     roleColors: {

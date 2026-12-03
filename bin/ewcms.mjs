@@ -2,11 +2,11 @@
 /**
  * ewcms: the site's commands (src/cli/cli.mjs). Run in the site's folder (npm scripts do):
  *
- *   ewcms dev [--port N] [--host] [--no-photos]   (in an empty folder: a new site first)
- *   ewcms build [--no-photos]
+ *   ewcms dev [--port N] [--host] [--no-images]   (in an empty folder: a new site first)
+ *   ewcms build [--no-images]
  *   ewcms preview [--port N]
  *   ewcms check [--links] [--no-lint]
- *   ewcms photos
+ *   ewcms images
  *   ewcms publish-media
  *
  * --root <dir> runs it for another site's folder. In a workspace with ewcms checked out, the
@@ -47,14 +47,14 @@ async function main() {
   const { ENGINE_VERSION } = await import('../src/cli/engine.mjs');
 
   const [command, ...rest] = process.argv.slice(2);
-  const opts = { photos: true, lint: true, links: false };
+  const opts = { images: true, lint: true, links: false };
   const args = [];
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === '--port') opts.port = Number(rest[++i]);
     else if (a === '--root') opts.root = rest[++i];
     else if (a === '--host') opts.host = true;
-    else if (a === '--no-photos') opts.photos = false;
+    else if (a === '--no-images') opts.images = false;
     else if (a === '--no-lint') opts.lint = false;
     else if (a === '--links') opts.links = true;
     else args.push(a);
@@ -62,7 +62,7 @@ async function main() {
   const root = path.resolve(opts.root || process.cwd());
 
   const USAGE = `ewcms ${ENGINE_VERSION}
-usage: ewcms <dev | build | preview | check | photos | publish-media> [options]`;
+usage: ewcms <dev | build | preview | check | images | publish-media> [options]`;
 
   try {
     switch (command) {
@@ -78,9 +78,9 @@ usage: ewcms <dev | build | preview | check | photos | publish-media> [options]`
       case 'check':
         if (!(await cli.check(root, opts))) process.exitCode = 1;
         break;
-      case 'photos': {
-        const { buildPhotos } = await import('../src/cli/photos.mjs');
-        await buildPhotos(root);
+      case 'images': {
+        const { buildImages } = await import('../src/cli/images.mjs');
+        await buildImages(root);
         break;
       }
       case 'publish-media':

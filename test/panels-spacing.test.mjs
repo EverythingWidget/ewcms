@@ -1,11 +1,11 @@
-// The panels a step apart; a photo row link without a label above.
+// The panels a step apart; an image row link without a label above.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('the panels a step apart; a photo row link without a label above', () => {
+test('the panels a step apart; an image row link without a label above', () => {
   const tokens = read('src/editor/styles/_tokens.scss');
   for (const [k, v] of [
     ['fields', 16],

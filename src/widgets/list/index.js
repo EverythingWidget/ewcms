@@ -13,10 +13,10 @@
  *         { "title": "Places", "source": "places", "unit": "places" }
  *       ] } }
  *
- * template     a preset (./presets.js): preset:card | preset:plain | preset:panel | preset:row | preset:photo,
+ * template     a preset (./presets.js): preset:card | preset:plain | preset:panel | preset:row | preset:image,
  *              or a site template "tpl-…" (content/templates/tpl-….json: Duplicate preset makes one)
  * custom       true: items come from config.items (Custom); omit/false: from the source
- * items        custom entries [{ title, photo?, link?, source?, unit? }]; kept when switching
+ * items        custom entries [{ title, image?, link?, source?, unit? }]; kept when switching
  *              back to From a source (and source is kept when switching to Custom)
  * arrangement  Grid | Carousel (Layout tab: a button group).
  * columns      "1"–"6" (two on a tablet, one on a phone). Row preset defaults to "1", others "3".
@@ -93,7 +93,7 @@ const CAROUSEL_ROWS = [
     label: 'Thumbnails',
     type: 'select',
     options: [
-      ['photos', 'Photos'],
+      ['images', 'Images'],
       ['numbers', 'Numbers'],
       ['none', 'None'],
     ],
@@ -104,7 +104,7 @@ const CAROUSEL_ROWS = [
     key: 'slideRatio',
     label: 'Slide ratio',
     type: 'select',
-    options: CAROUSEL.slideRatio.map((r) => [r, r === 'auto' ? 'Auto (tallest photo)' : r]),
+    options: CAROUSEL.slideRatio.map((r) => [r, r === 'auto' ? 'Auto (tallest image)' : r]),
   },
   { key: 'alsoGrid', label: 'Also as a grid', type: 'boolean' },
   { key: 'deepLink', label: 'Open slide from #n', type: 'boolean' },
@@ -305,7 +305,7 @@ export const list = {
       list: {
         title: { type: 'text', label: 'Title', width: 'half' },
         unit: { type: 'text', label: 'Unit (after the count)', width: 'half' },
-        photo: { type: 'photo', label: 'Photo' },
+        image: { type: 'image', label: 'Image' },
         link: { type: 'link', label: 'Link' },
         source: { type: 'source', label: 'Source' },
       },
@@ -459,7 +459,7 @@ export const list = {
     // "number" property wins)
     const keys = new Set([
       ...(custom
-        ? ['title', 'photo', 'unit', 'count', 'source']
+        ? ['title', 'image', 'unit', 'count', 'source']
         : widget.keys || keysOf(ctx, source) || []),
       'number',
       'back',
@@ -471,19 +471,19 @@ export const list = {
     const shape = own ? 'template' : preset.id.slice('preset:'.length);
     const sep = t(ctx, 'list.sep');
     // the template, once per List: its widgets (a site template's: its one section's), and
-    // whether its photo sits apart from the text
+    // whether its image sits apart from the text
     const template = own
       ? structuredClone(itemWidgets(own))
       : presetWidgets(preset.id, ctx, source, {
           open: t(ctx, 'list.open'),
-          // an inner List on a property ({ photo, title, index } items): named as custom
+          // an inner List on a property ({ image, title, index } items): named as custom
           custom: custom || !!widget.keys,
         });
-    // the photo an item shows: its template's first photo's property (its {credit} is that one's)
-    const photoKey = template.find((w) => w?.type === 'photo')?.src?.[0]?.property || 'photo';
-    const photoOfItem = (o) => (typeof o?.[photoKey] === 'string' ? o[photoKey] : undefined);
+    // the image an item shows: its template's first image's property (its {credit} is that one's)
+    const imageKey = template.find((w) => w?.type === 'image')?.src?.[0]?.property || 'image';
+    const imageOfItem = (o) => (typeof o?.[imageKey] === 'string' ? o[imageKey] : undefined);
     const creditsOf = (o) => {
-      const p = photoOfItem(o);
+      const p = imageOfItem(o);
       if (!p) return {};
       const cr = creditOf(ctx, p);
       return { credit: creditText(cr), creditUrl: cr?.source || '' };
@@ -504,7 +504,7 @@ export const list = {
     const tplClass = templateClass(own ? c.template : preset.id);
     const liClass = ['li', `li--${shape}`, tplClass, ...look.cls].join(' ');
     const liStyle = look.vars ? ` style="${esc(look.vars)}"` : '';
-    const photoFirst = !opens && !own && preset.photoFirst && template[0]?.type === 'photo';
+    const imageFirst = !opens && !own && preset.imageFirst && template[0]?.type === 'image';
     const siteTemplate = !!own; // (`own` below is each item's own properties)
     // its one section (./item-grid.js): an item's height (fit, or custom: at least its rows)
     const itemSec = own ? itemSection(own) : null;
@@ -516,7 +516,7 @@ export const list = {
       const customHref = custom ? item.href || '' : '';
       // parent: an inner List's outer item ({ of: "parent" } parts, ./nested.js)
       const own = isObject(item) ? item : {};
-      // {number}, {back}, a photo's {credit} / {creditUrl}: an item's own property wins
+      // {number}, {back}, an image's {credit} / {creditUrl}: an item's own property wins
       const numbered = { number: pad(i + 1), back: back || '', ...creditsOf(own), ...own };
       const scope = { item: numbered, keys, sources: ctx.sources, items, parent: widget.parent };
       const api = {
@@ -566,7 +566,7 @@ export const list = {
           )
         : siteTemplate
           ? itemGridHtml(template, parts, itemSec)
-          : photoFirst
+          : imageFirst
             ? `${first}<div class="li__text">${rest.join('')}</div>`
             : `<div class="li__text">${parts.join('')}</div>`;
       const url = custom ? customHref : itemHrefLink ? itemHref(ctx, source, item) : '';
@@ -601,7 +601,7 @@ export const list = {
             items: items.map((it) => {
               const o = isObject(it) ? it : {};
               const own = { ...creditsOf(o), ...o };
-              return { photo: photoOfItem(o), credit: own.credit, creditUrl: own.creditUrl };
+              return { image: imageOfItem(o), credit: own.credit, creditUrl: own.creditUrl };
             }),
             grid: set.alsoGrid ? gridHtml : '',
             set,

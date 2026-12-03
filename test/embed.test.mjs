@@ -143,10 +143,10 @@ test('an invalid or empty widget writes no iframe; the editor shows an empty sta
   assert.doesNotMatch(published, /wgt--video/);
 });
 
-test('Map, Video and Embed are registered after Photo and share one iframe renderer', () => {
+test('Map, Video and Embed are registered after Image and share one iframe renderer', () => {
   assert.deepEqual(
     BUILTIN_WIDGETS.map((t) => t.type),
-    ['text', 'photo', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list'],
+    ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list'],
   );
   const renderSrc = read('src/widgets/embed/render.js');
   assert.match(renderSrc, /loading="lazy"/);

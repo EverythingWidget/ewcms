@@ -1,5 +1,5 @@
 /**
- * Photo uploads to Cloudflare R2 (S3-compatible API), for the editor's upload endpoint
+ * Image uploads to Cloudflare R2 (S3-compatible API), for the editor's upload endpoint
  * (POST /__editor/upload, src/editor/server/editor-server.mjs). Node only, dev server only.
  *
  * The keys come from .env.local (git-ignored, see .env.example), read on the Node side by
@@ -9,23 +9,23 @@
  *   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET   required
  *   R2_ENDPOINT   optional: another S3 endpoint (tests use a local mock)
  *
- * An upload is resized like the photos in media/ (src/cli/photo-variants.mjs: auto-rotated,
+ * An upload is resized like the images in media/ (src/cli/image-variants.mjs: auto-rotated,
  * metadata stripped, WebP at 480/960/1600 px, never wider than the original) and each size is
  * stored as photos/<name>-<hash>-<width>.webp. The hash is of the original bytes: the same
- * photo always gets the same keys, and the objects can be cached forever. The original itself
+ * image always gets the same keys, and the objects can be cached forever. The original itself
  * is not kept: the largest size is the fallback src, and it is the key the content stores.
  *
- * deletePhoto removes every size of an uploaded photo from R2 and its photos.json entry (the
- * Media window's Delete, only for photos nothing uses).
+ * deleteImage removes every size of an uploaded image from R2 and its images.json entry (the
+ * Media window's Delete, only for images nothing uses).
  *
- * Sizes, placeholder and color go into content/photos.json (PHOTOS, files.js), keyed by
+ * Sizes, placeholder and color go into content/images.json (IMAGES, files.js), keyed by
  * that key, so the build renders srcset, width/height and the blurred placeholder without
  * downloading anything from R2. Publish commits it with the content.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { AwsClient } from 'aws4fetch';
-import { FORMAT, loadSharp, makeVariants, uprightSize, widthsFor } from './photo-variants.mjs';
+import { FORMAT, loadSharp, makeVariants, uprightSize, widthsFor } from './image-variants.mjs';
 import { formatJSON } from '../editor/lib/json-format.js';
 import { writeFileAtomic } from './content.mjs';
 import { VERSION } from '../render/files.js';
@@ -60,13 +60,13 @@ export function r2Config(env) {
   };
 }
 
-// a photo key's name part: the site's slug, at most 60 characters
-const slug = (s) => slugify(s).slice(0, 60) || 'photo';
+// an image key's name part: the site's slug, at most 60 characters
+const slug = (s) => slugify(s).slice(0, 60) || 'image';
 
 /** "Noor Vermeer 01.JPG" + bytes -> "photos/noor-vermeer-01-3f9a0c1b2d" (sizes add "-<width>.webp") */
-export function photoBase(name, body) {
+export function imageBase(name, body) {
   const hash = sha256(body).slice(0, 10);
-  return `photos/${slug(String(name || '').replace(/\.[a-z0-9]+$/i, ''))}-${hash}`;
+  return `images/${slug(String(name || '').replace(/\.[a-z0-9]+$/i, ''))}-${hash}`;
 }
 
 const sizeKey = (base, w) => `${base}-${w}.${FORMAT.ext}`;
@@ -117,35 +117,35 @@ async function deleteObject(cfg, key) {
   await check(res, 'delete');
 }
 
-/** photos.json's photos ({ key: entry }); {} when there is no file. */
-const readPhotoMap = (file) => readJSON(file)?.photos || {};
+/** images.json's images ({ key: entry }); {} when there is no file. */
+const readImageMap = (file) => readJSON(file)?.images || {};
 
-/** Write photos.json ({ version, photos }) sorted by key (formatted like Save), right after onWrite(). */
-export function writePhotos(photosFile, photos, onWrite = () => {}) {
+/** Write images.json ({ version, images }) sorted by key (formatted like Save), right after onWrite(). */
+export function writeImages(imagesFile, images, onWrite = () => {}) {
   onWrite();
   writeFileAtomic(
-    photosFile,
+    imagesFile,
     formatJSON({
       version: VERSION,
-      photos: Object.fromEntries(
-        Object.keys(photos)
+      images: Object.fromEntries(
+        Object.keys(images)
           .sort()
-          .map((k) => [k, photos[k]]),
+          .map((k) => [k, images[k]]),
       ),
     }),
   );
 }
 
 /**
- * Check, resize and store one uploaded photo: { status, body } for the endpoint; body.key is
- * the value for the content, body.photo its photos.json entry.
+ * Check, resize and store one uploaded image: { status, body } for the endpoint; body.key is
+ * the value for the content, body.image its images.json entry.
  *   env           the R2_* variables
  *   name, type    the original file name and Content-Type; body: its bytes
- *   photosFile    the photos.json to add the entry to
- *   onWrite       called right before photos.json is written
- * The same photo again (same bytes, same name) uploads nothing: it is already in photos.json.
+ *   imagesFile    the images.json to add the entry to
+ *   onWrite       called right before images.json is written
+ * The same image again (same bytes, same name) uploads nothing: it is already in images.json.
  */
-export async function uploadPhoto(env, { name, type, body }, { photosFile, onWrite = () => {} }) {
+export async function uploadImage(env, { name, type, body }, { imagesFile, onWrite = () => {} }) {
   const cfg = r2Config(env);
   if (cfg.missing) return { status: 503, body: { error: NOT_CONFIGURED, missing: cfg.missing } };
   if (!IMAGE_TYPES.has(type))
@@ -165,11 +165,11 @@ export async function uploadPhoto(env, { name, type, body }, { photosFile, onWri
   } catch {
     return { status: 415, body: { error: `Could not read ${name || 'the file'} as an image` } };
   }
-  const base = photoBase(name, body);
+  const base = imageBase(name, body);
   const key = sizeKey(base, widthsFor(width).at(-1));
-  const photos = readPhotoMap(photosFile);
-  if (photos[key])
-    return { status: 200, body: { ok: true, key, photo: photos[key], existing: true } };
+  const images = readImageMap(imagesFile);
+  if (images[key])
+    return { status: 200, body: { ok: true, key, image: images[key], existing: true } };
 
   const v = await makeVariants(sharp, body);
   const srcset = v.sizes.map(({ w }) => ({ key: sizeKey(base, w), w }));
@@ -178,26 +178,26 @@ export async function uploadPhoto(env, { name, type, body }, { photosFile, onWri
       putObject(cfg, { key: sizeKey(base, w), body: buffer, type: FORMAT.type }),
     ),
   );
-  const photo = { width: v.width, height: v.height, srcset, color: v.color, lqip: v.lqip };
+  const image = { width: v.width, height: v.height, srcset, color: v.color, lqip: v.lqip };
   // re-read: another upload may have finished meanwhile
-  writePhotos(photosFile, { ...readPhotoMap(photosFile), [key]: photo }, onWrite);
+  writeImages(imagesFile, { ...readImageMap(imagesFile), [key]: image }, onWrite);
   const bytes = v.sizes.reduce((n, s) => n + s.buffer.length, 0);
-  return { status: 200, body: { ok: true, key, photo, size: body.length, stored: bytes } };
+  return { status: 200, body: { ok: true, key, image, size: body.length, stored: bytes } };
 }
 
 /**
- * Delete an uploaded photo: every size in R2, then its photos.json entry (alt included).
- * { status, body } like uploadPhoto. The caller checks that nothing uses it.
+ * Delete an uploaded image: every size in R2, then its images.json entry (alt included).
+ * { status, body } like uploadImage. The caller checks that nothing uses it.
  */
-export async function deletePhoto(env, key, { photosFile, onWrite = () => {} }) {
+export async function deleteImage(env, key, { imagesFile, onWrite = () => {} }) {
   const cfg = r2Config(env);
   if (cfg.missing) return { status: 503, body: { error: NOT_CONFIGURED, missing: cfg.missing } };
-  const photo = readPhotoMap(photosFile)[key];
-  if (!Array.isArray(photo?.srcset))
-    return { status: 404, body: { error: `No R2 photo "${key}"` } };
-  await Promise.all(photo.srcset.map((s) => deleteObject(cfg, s.key)));
-  const now = readPhotoMap(photosFile); // re-read, like the upload
+  const image = readImageMap(imagesFile)[key];
+  if (!Array.isArray(image?.srcset))
+    return { status: 404, body: { error: `No R2 image "${key}"` } };
+  await Promise.all(image.srcset.map((s) => deleteObject(cfg, s.key)));
+  const now = readImageMap(imagesFile); // re-read, like the upload
   delete now[key];
-  writePhotos(photosFile, now, onWrite);
-  return { status: 200, body: { ok: true, key, deleted: photo.srcset.map((s) => s.key) } };
+  writeImages(imagesFile, now, onWrite);
+  return { status: 200, body: { ok: true, key, deleted: image.srcset.map((s) => s.key) } };
 }

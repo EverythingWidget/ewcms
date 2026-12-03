@@ -11,7 +11,7 @@
  */
 import { isObject } from '../../render/is.js';
 
-// the property types a value can be picked from (not photos, long texts or links)
+// the property types a value can be picked from (not images, long texts or links)
 const PICKABLE = ['text', 'number', 'choice', 'boolean', 'reference', 'date'];
 
 /** A List's show only { field, value }, or null (none, or not filled in). */

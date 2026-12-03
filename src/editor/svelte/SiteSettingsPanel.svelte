@@ -1,8 +1,8 @@
 <!--
   Site settings (ui.panel 'site-settings', an area: ../areas.js): what is the same on every page.
   Under its head (AreaHead.svelte: Back to areas) the site's name and details (site.json), its
-  search and share defaults (SEO: titles, description, share photo, address, robots, language;
-  a page's own are in its Settings tab), where contact forms send (Forms), where uploaded photos are
+  search and share defaults (SEO: titles, description, share image, address, robots, language;
+  a page's own are in its Settings tab), where contact forms send (Forms), where uploaded images are
   served from (site.json mediaUrl). Typography and Layout are in Theme (ThemePanel.svelte).
   Per-page things stay on the page (sections; Motion: its animations, scroll backdrop and
   curtain; Settings); the header's menu and labels are the Header site part in Pages
@@ -142,15 +142,15 @@
 
   <RedirectSettings {live} />
 
-  <Collapsible key="site-settings:media" title="Photos">
+  <Collapsible key="site-settings:media" title="Images">
     <Hint>
-      Photos you upload in the editor go to Cloudflare R2 (keys in .env.local, see the README). The
-      content stores their key (photos/…); the site shows them from this address. Photos in media/
+      Images you upload in the editor go to Cloudflare R2 (keys in .env.local, see the README). The
+      content stores their key (photos/…); the site shows them from this address. Images in media/
       keep working.
     </Hint>
     <Field
       edit="{SITE}#/mediaUrl"
-      label="Photo address (R2 public URL)"
+      label="Image address (R2 public URL)"
       placeholder="https://photos.eeliyarasta.com"
       value={live.get(SITE, '/mediaUrl')}
       unsaved={live.changed(SITE, '/mediaUrl')}

@@ -18,7 +18,7 @@
  *   about          AboutModal.svelte       openAbout()      (ewcms, its update: update.svelte.js)
  *
  * The stack is the open modals, bottom first. The top one is in front; closing it shows the one
- * below again, as it was (Media opened from a photo field in Sources, Sources opened from a
+ * below again, as it was (Media opened from an image field in Sources, Sources opened from a
  * row of the item modal). At most one of each: opening one that is open already closes the
  * ones above it, closing one closes the ones above it too. Esc and the backdrop close the top
  * one only (the browser sends them to the dialog in front).

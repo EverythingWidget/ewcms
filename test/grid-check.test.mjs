@@ -15,7 +15,7 @@ const text = (more = {}) => ({
   ...at,
   ...more,
 });
-const photo = (more = {}) => ({ id: 'wdg-pho1', type: 'photo', src: 'a.jpg', ...at, ...more });
+const image = (more = {}) => ({ id: 'wdg-pho1', type: 'image', src: 'a.jpg', ...at, ...more });
 const page = (w) => ({
   version: 1,
   kind: 'page',
@@ -28,10 +28,10 @@ const inTemplate = (w) =>
   checkContent('templates/tpl-test.json', tpl(w)).map((p) => p.replace(/^.*?: /, ''));
 
 const BAD = [
-  [photo({ box: 'stretch' }), '"box" must be fit or fill'],
+  [image({ box: 'stretch' }), '"box" must be fit or fill'],
   [text({ box: 'fill' }), '"box": this widget has no Fit / Fill'],
-  [photo({ place: 'nowhere' }), /^"place" must be one of /],
-  [photo({ scale: true }), /^"scale" is for text widgets/],
+  [image({ place: 'nowhere' }), /^"place" must be one of /],
+  [image({ scale: true }), /^"scale" is for text widgets/],
   [text({ scale: 'yes' }), '"scale" must be true (or left out: off)'],
   [text({ size: 'tall' }), /^"size" must be /],
   [text({ size: 'aspect' }), '"aspect" must be a ratio like "4:5"'],
@@ -48,7 +48,7 @@ test('a page widget and a template widget get the same place problems', () => {
     assert.ok(has(t), `template ${JSON.stringify(w)}: ${t.join(' | ')}`);
   }
   // the good ones pass in both
-  for (const w of [photo({ box: 'fill', place: 'center' }), text({ scale: true, layer: 2 })]) {
+  for (const w of [image({ box: 'fill', place: 'center' }), text({ scale: true, layer: 2 })]) {
     assert.deepEqual(onPage(w), []);
     assert.deepEqual(inTemplate(w), []);
   }

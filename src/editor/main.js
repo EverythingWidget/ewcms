@@ -131,7 +131,7 @@ const startPath = () => location.pathname;
 
 const store = createStore();
 const live = createLive(store);
-connectMedia(live); // photo URLs read site.json's mediaUrl from it
+connectMedia(live); // image URLs read site.json's mediaUrl from it
 // the bridge reports picks and hovers ('pick', 'hover' below); ui holds them, the bridge draws them
 const bridge = createBridge({
   store,
@@ -511,11 +511,11 @@ function movedToast({ links = 0, added = [], broken = 0, pruned = [] }) {
     );
 }
 
-/** The site's files from the data layer; takes its media and photo lists. */
+/** The site's files from the data layer; takes its media and image lists. */
 async function loadSite() {
   const loaded = await dataLayer.load();
   media.manifest = loaded.media || {};
-  media.photos = loaded.photos || {};
+  media.images = loaded.images || {};
   media.r2 = !!loaded.r2;
   return loaded;
 }
@@ -781,7 +781,7 @@ bridge.on('textPick', selectText);
 bridge.on('rich', (state) => (ui.rich = state));
 bridge.on('richDone', (edit) => {
   // only its widget swapped in when its section is all that changed (G3: not the section, its
-  // photos and animations, rendered and played again)
+  // images and animations, rendered and played again)
   const [, file, ptr] = /^(.*?)#(\/sections\/\d+\/widgets\/\d+)\//.exec(String(edit || '')) || [];
   const only = file ? store.get(file, ptr)?.id : null;
   for (const root of syncRoots(bridge.doc)) syncSections({ structure: true, only }, root);
@@ -946,7 +946,7 @@ store.on(({ files, source: src, structure: _structure, edits }) => {
     pushCurtains();
     const fromPreview = src && src.nodeType === 1;
     // every [data-edit] of the page looked at again: an undo, a redo, a rebase or anything the
-    // targeted patch didn't cover (a header label, a source's item, a photo)
+    // targeted patch didn't cover (a header label, a source's item, an image)
     if (patched) bridge.applyCurtain();
     else
       bridge.applyTexts({

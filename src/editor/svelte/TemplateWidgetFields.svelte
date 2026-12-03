@@ -82,7 +82,7 @@
     (schema?.properties || [])
       .filter(
         (p) =>
-          p.type === 'photos' || (from && Array.isArray(live.content.sources[from]?.[0]?.[p.key])),
+          p.type === 'images' || (from && Array.isArray(live.content.sources[from]?.[0]?.[p.key])),
       )
       .map((p) => [p.key, p.label || p.key]),
   );
@@ -126,7 +126,7 @@
     set(
       `${ptr}/source`,
       innerSourceFor(mode, prev, {
-        listProperty: listProps[0]?.[0] || 'photos',
+        listProperty: listProps[0]?.[0] || 'images',
         source: from || sourceIds[0] || '',
         own: schema?.slug || 'slug',
       }),

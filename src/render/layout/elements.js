@@ -1,13 +1,13 @@
 /**
  * Elements: one way to put an item's properties into any widget value (a Button's label, a
- * Photo's caption, a link, the Text widget's lines: ../text.js).
+ * Image's caption, a link, the Text widget's lines: ../text.js).
  *
  *   "label": "Models"                                   its own text (Custom)
- *   "label": [{ "property": "name" }]                   the item's name (any type: a photo, a
- *                                                       link, a list of photos, when it fits)
- *   "label": [{ "property": "count" }, { "t": " photos in " }, { "property": "city" }]
+ *   "label": [{ "property": "name" }]                   the item's name (any type: an image, a
+ *                                                       link, a list of images, when it fits)
+ *   "label": [{ "property": "count" }, { "t": " images in " }, { "property": "city" }]
  *                                                       text with properties
- *   { "property": "count", "format": "{value} photos" } a property with a text around it (an
+ *   { "property": "count", "format": "{value} images" } a property with a text around it (an
  *                                                       empty value leaves the element empty)
  *
  * A value is elements when it is a list of { t } and { property } with at least one property (a

@@ -4,16 +4,16 @@
  * production build has no editor and no endpoints.
  *
  *   GET  /__editor/content  → all editable content files, the media manifest's URLs and the
- *                             R2 photos (photos.json)
+ *                             R2 images (images.json)
  *   POST /__editor/save     → write content files to disk ({ files: { name: json } }): a draft
  *   POST /__editor/draft    → this tab's unsaved edits ({ files, session }), which its preview's
  *                             pages (?draft=<session>) render from (draftOp); cleared on Save
  *   POST /__editor/render   → sections of a page rendered from those edits (renderOp)
  *   GET  /__editor/status   → saved-but-unpublished files in the site folder (git status vs
  *                             HEAD), grouped, the ones Publish refuses, and commits not pushed
- *   POST /__editor/upload   → one photo (the raw bytes, its Content-Type, X-Filename): resized,
- *                             stored in Cloudflare R2 and added to photos.json
- *                             (src/cli/r2.mjs), answers { key, photo }; without the R2 keys
+ *   POST /__editor/upload   → one image (the raw bytes, its Content-Type, X-Filename): resized,
+ *                             stored in Cloudflare R2 and added to images.json
+ *                             (src/cli/r2.mjs), answers { key, image }; without the R2 keys
  *                             it is saved in media/ and resized there (src/editor/server/local-upload.mjs),
  *                             answers { key, local: true, media }
  *   POST /__editor/publish  → { message }: commit every changed file in the site folder in
@@ -22,8 +22,8 @@
  *   POST /__editor/pages    → { op, ... }: add, rename or delete pages (pagesOp)
  *   POST /__editor/templates → { op: 'add', data }: a new item template (content/templates/
  *                             t-<id>.json, Duplicate preset): answers { id, file, data }
- *   POST /__editor/media    → { op, key, alt? }: a photo's alt text, or delete an unused photo
- *                             (mediaOp), answers the photos and media lists afresh
+ *   POST /__editor/media    → { op, key, alt? }: an image's alt text, or delete an unused image
+ *                             (mediaOp), answers the images and media lists afresh
  *
  * Content, save, status and publish go through the local data layer (local-data-layer.mjs): the
  * site's files and git repo. The routes here check the request and keep one publish at a time.
@@ -42,7 +42,7 @@ import { formatJSON } from '../lib/json-format.js';
 import { loadSiteConfig } from '../../cli/site-config.mjs';
 import {
   HEADER,
-  PHOTOS,
+  IMAGES,
   REDIRECTS,
   isContentFile,
   isParam,
@@ -68,9 +68,9 @@ import { templateOfPath, templatePreview } from '../../widgets/list/template-pre
 import { isTypeSpecimen, typeSpecimen } from '../../render/layout/type-specimen.js';
 import { schemaOf } from '../../render/schemas.js';
 import { NAMED_VIEWS, getRoutes, pathOfId, titleCase } from '../../render/routes.js';
-import { MAX_UPLOAD, deletePhoto, r2Config, uploadPhoto, writePhotos } from '../../cli/r2.mjs';
+import { MAX_UPLOAD, deleteImage, r2Config, uploadImage, writeImages } from '../../cli/r2.mjs';
 import { uploadLocal } from './local-upload.mjs';
-import { photoUses } from '../lib/photo-uses.js';
+import { imageUses } from '../lib/image-uses.js';
 import {
   loadContent,
   readContentDir,
@@ -108,7 +108,7 @@ import {
   readContentFiles,
   readMedia,
   readMediaManifest,
-  readPhotos,
+  readImages,
 } from './local-data-layer.mjs';
 
 /** A new page's heading row: below the header (16 empty rows, ~180px at 1440 wide). */
@@ -564,7 +564,7 @@ export function pagesOp(
 
 /**
  * A new [param] page's main widget: a From URL List with the Plain preset (the item's
- * photo, title and body). Each param of the address matches its default property
+ * image, title and body). Each param of the address matches its default property
  * (key: the new param's).
  */
 function itemListWidget(root, source, ids, params, key) {
@@ -606,40 +606,40 @@ function isLocalRequest(req) {
 }
 
 /**
- * The Media window (src/editor/svelte/MediaModal.svelte): a photo's alt text, or delete it.
- * `key` is a media/ path (a local photo, in .generated/media.json) or an R2 key (in photos.json
- * with its sizes). Both write straight to disk, like the upload; Publish commits photos.json.
+ * The Media window (src/editor/svelte/MediaModal.svelte): an image's alt text, or delete it.
+ * `key` is a media/ path (a local image, in .generated/media.json) or an R2 key (in images.json
+ * with its sizes). Both write straight to disk, like the upload; Publish commits images.json.
  *
- *   alt     { key, alt }  the alt text in photos.json ('' removes it)
- *   delete  { key }       only when no content file on disk uses it: an R2 photo loses every
- *                         size in R2 and its photos.json entry (deletePhoto, src/cli/r2.mjs); a
+ *   alt     { key, alt }  the alt text in images.json ('' removes it)
+ *   delete  { key }       only when no content file on disk uses it: an R2 image loses every
+ *                         size in R2 and its images.json entry (deleteImage, src/cli/r2.mjs); a
  *                         local one its file in media/, its sizes in public/media/, its manifest
  *                         entry and alt
  *
- * Returns { status, body }; body has the photos and media lists afresh.
+ * Returns { status, body }; body has the images and media lists afresh.
  */
 export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite = () => {}) {
-  const photosFile = contentFilePath(root, PHOTOS);
-  const photos = readPhotos(root);
+  const imagesFile = contentFilePath(root, IMAGES);
+  const images = readImages(root);
   const manifest = readMediaManifest(root);
-  const isR2 = typeof key === 'string' && Array.isArray(photos[key]?.srcset);
+  const isR2 = typeof key === 'string' && Array.isArray(images[key]?.srcset);
   const isLocal = typeof key === 'string' && Object.hasOwn(manifest, key);
   const fail = (status, error, extra) => ({ status, body: { error, ...extra } });
   const done = (extra) => ({
     status: 200,
-    body: { ok: true, ...extra, photos: readPhotos(root), media: readMedia(root) },
+    body: { ok: true, ...extra, images: readImages(root), media: readMedia(root) },
   });
 
   if (!['alt', 'credit', 'delete'].includes(op)) return fail(400, `Unknown media op "${op ?? ''}"`);
-  if (!isR2 && !isLocal) return fail(404, `No photo "${key ?? ''}"`);
+  if (!isR2 && !isLocal) return fail(404, `No image "${key ?? ''}"`);
 
-  // alt text and credit belong to the photo: photos.json, the one photo library
+  // alt text and credit belong to the image: images.json, the one image library
   if (op === 'alt' || op === 'credit') {
     const clean = (v) =>
       String(v ?? '')
         .replace(/\s+/g, ' ')
         .trim();
-    const entry = { ...photos[key] };
+    const entry = { ...images[key] };
     if (op === 'alt') entry.alt = clean(alt);
     else
       entry.credit = Object.fromEntries(
@@ -649,19 +649,19 @@ export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite 
       );
     if (!entry.alt) delete entry.alt;
     if (entry.credit && !entry.credit.name) delete entry.credit;
-    if (Object.keys(entry).length) photos[key] = entry;
-    else delete photos[key];
-    writePhotos(photosFile, photos, onWrite);
+    if (Object.keys(entry).length) images[key] = entry;
+    else delete images[key];
+    writeImages(imagesFile, images, onWrite);
     return done({ key });
   }
 
-  const uses = photoUses(readContentFiles(root), key);
+  const uses = imageUses(readContentFiles(root), key);
   if (uses.length)
     return fail(409, `${key} is used in ${uses.map((u) => `${u.file}#${u.ptr}`).join(', ')}`, {
       uses,
     });
   if (isR2) {
-    const r = await deletePhoto(env, key, { photosFile, onWrite });
+    const r = await deleteImage(env, key, { imagesFile, onWrite });
     return r.body.ok ? done(r.body) : r;
   }
   // local: the original in media/ and its generated sizes in public/ (URLs /media/...)
@@ -676,14 +676,14 @@ export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite 
     [loadSiteConfig(root).mediaDir, loadSiteConfig(root).publicMediaDir].some((d) =>
       path.resolve(f).startsWith(d + path.sep),
     );
-  if (!files.every(inside)) return fail(400, `Not a media/ photo: "${key}"`);
+  if (!files.every(inside)) return fail(400, `Not a media/ image: "${key}"`);
   onWrite();
   for (const f of new Set(files)) fs.rmSync(f, { force: true });
   delete manifest[key];
   writeFileAtomic(mediaFile(root), `${JSON.stringify(manifest, null, 2)}\n`);
-  if (photos[key]) {
-    delete photos[key];
-    writePhotos(photosFile, photos);
+  if (images[key]) {
+    delete images[key];
+    writeImages(imagesFile, images);
   }
   return done({
     key,
@@ -861,7 +861,7 @@ export function editorMiddleware({
           .trim();
         const name = decodeURIComponent(String(req.headers['x-filename'] || ''));
         const body = await readRaw(req, MAX_UPLOAD);
-        // no R2 keys: the photo goes to media/, resized at once (src/editor/server/local-upload.mjs)
+        // no R2 keys: the image goes to media/, resized at once (src/editor/server/local-upload.mjs)
         if (r2Config(env).missing) {
           const { status, body: out } = await uploadLocal(root, { name, type, body });
           if (out.ok) {
@@ -870,16 +870,16 @@ export function editorMiddleware({
           }
           return sendJSON(res, status, out);
         }
-        const { status, body: out } = await uploadPhoto(
+        const { status, body: out } = await uploadImage(
           env,
           { name, type, body },
-          { photosFile: contentFilePath(root, PHOTOS), onWrite },
+          { imagesFile: contentFilePath(root, IMAGES), onWrite },
         );
         if (out.ok)
           log(
             out.existing
               ? `editor upload: ${out.key} is already in R2`
-              : `editor uploaded ${out.photo.srcset.length} sizes of ${name} to R2 (${out.key})`,
+              : `editor uploaded ${out.image.srcset.length} sizes of ${name} to R2 (${out.key})`,
           );
         return sendJSON(res, status, out);
       }

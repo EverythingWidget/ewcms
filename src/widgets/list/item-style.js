@@ -5,20 +5,20 @@
  * Sizes are px on the 4px grid. The presets are style values too (PRESET_STYLES): a List on
  * a preset shows that preset's style, Duplicate writes it into the new template.
  *
- *   photoRatio       "1/1" | "4/5" | "4/3" | "3/2" | "16/9" | "auto"   the photo's shape
- *   photoFit         "fill" | "fit"            fill the shape (cropped) or fit in it
- *   photoPlacement   "above" | "beside"        the photo above the text, or a small one left
- *   radius           0 | 4 | 8 | 12 | 16 | 24  the item's and its photo's corners
+ *   imageRatio       "1/1" | "4/5" | "4/3" | "3/2" | "16/9" | "auto"   the image's shape
+ *   imageFit         "fill" | "fit"            fill the shape (cropped) or fit in it
+ *   imagePlacement   "above" | "beside"        the image above the text, or a small one left
+ *   radius           0 | 4 | 8 | 12 | 16 | 24  the item's and its image's corners
  *   border           "none" | "line" | "strong" | "bottom"   an inset ring (no layout shift);
  *                    bottom: a divider line under the item (square corners, 16px more above
  *                    and below)
  *   shadow           "none" | "s" | "m" | "l"
  *   padding          0 | 8 | 12 | 16 | 24 | 32
  *   spacing          0 | 4 | 8 | 12 | 16 | 24  between the item's widgets
- *   textOverPhoto    "none" | "bottom"         the text over the photo's foot, a shade under it
+ *   textOverImage    "none" | "bottom"         the text over the image's foot, a shade under it
  *   hoverEffect      "none" | "accent" | "zoom" | "shift" | "lift"   on hover: the title in the
- *                    accent (a linked item), plus zoom the photo, slide the title or lift the item
- *   titleSize        "s" | "m" | "l"           the title's size (Text over photo sizes its own)
+ *                    accent (a linked item), plus zoom the image, slide the title or lift the item
+ *   titleSize        "s" | "m" | "l"           the title's size (Text over image sizes its own)
  *   textBody         "lines" | "prose"         the body text as lines, or a readable paragraph
  *   align            "start" | "center" | "end"   the text
  * An item's fill is not a style key: it is the Background its template sets in the role colors
@@ -30,15 +30,15 @@ import { isObject } from '../../render/is.js';
 
 const PX = (...n) => n;
 export const STYLE_KEYS = {
-  photoRatio: ['1/1', '4/5', '4/3', '3/2', '16/9', 'auto'],
-  photoFit: ['fill', 'fit'],
-  photoPlacement: ['above', 'beside'],
+  imageRatio: ['1/1', '4/5', '4/3', '3/2', '16/9', 'auto'],
+  imageFit: ['fill', 'fit'],
+  imagePlacement: ['above', 'beside'],
   radius: PX(0, 4, 8, 12, 16, 24),
   border: ['none', 'line', 'strong', 'bottom'],
   shadow: ['none', 's', 'm', 'l'],
   padding: PX(0, 8, 12, 16, 24, 32),
   spacing: PX(0, 4, 8, 12, 16, 24),
-  textOverPhoto: ['none', 'bottom'],
+  textOverImage: ['none', 'bottom'],
   hoverEffect: ['none', 'accent', 'zoom', 'shift', 'lift'],
   titleSize: ['s', 'm', 'l'],
   textBody: ['lines', 'prose'],
@@ -48,15 +48,15 @@ export const STYLE_KEYS = {
 /** The presets as style values (their look, the same pixels as before step 9). */
 export const PRESET_STYLES = {
   'preset:card': {
-    photoRatio: '4/5',
-    photoPlacement: 'above',
+    imageRatio: '4/5',
+    imagePlacement: 'above',
     hoverEffect: 'accent',
     titleSize: 'm',
     textBody: 'lines',
   },
   'preset:plain': {
-    photoRatio: '4/3',
-    photoPlacement: 'above',
+    imageRatio: '4/3',
+    imagePlacement: 'above',
     padding: 0,
     border: 'none',
     shadow: 'none',
@@ -65,31 +65,31 @@ export const PRESET_STYLES = {
     textBody: 'prose',
   },
   'preset:panel': {
-    photoRatio: '4/5',
-    photoPlacement: 'above',
+    imageRatio: '4/5',
+    imagePlacement: 'above',
     padding: 0,
-    textOverPhoto: 'bottom',
+    textOverImage: 'bottom',
     hoverEffect: 'zoom',
     titleSize: 'm',
     textBody: 'lines',
   },
   'preset:row': {
-    photoRatio: '4/3',
-    photoPlacement: 'beside',
+    imageRatio: '4/3',
+    imagePlacement: 'beside',
     border: 'bottom',
     hoverEffect: 'shift',
     titleSize: 'l',
     textBody: 'lines',
   },
-  'preset:photo': {
-    photoRatio: '4/5',
-    photoFit: 'fill',
-    photoPlacement: 'above',
+  'preset:image': {
+    imageRatio: '4/5',
+    imageFit: 'fill',
+    imagePlacement: 'above',
     padding: 0,
     spacing: 0,
     border: 'none',
     shadow: 'none',
-    textOverPhoto: 'none',
+    textOverImage: 'none',
     hoverEffect: 'none',
     titleSize: 's',
     textBody: 'lines',
@@ -148,8 +148,8 @@ export function styleMarkup(style) {
   const s = cleanStyle(style);
   const v = [];
   const put = (name, value) => value !== undefined && v.push(`${name}:${value}`);
-  put('--item-photo-ratio', s.photoRatio && s.photoRatio.replace('/', ' / '));
-  put('--item-photo-fit', s.photoFit && (s.photoFit === 'fit' ? 'contain' : 'cover'));
+  put('--item-image-ratio', s.imageRatio && s.imageRatio.replace('/', ' / '));
+  put('--item-image-fit', s.imageFit && (s.imageFit === 'fit' ? 'contain' : 'cover'));
   put('--item-radius', s.radius !== undefined ? `${s.radius}px` : undefined);
   put('--item-border', s.border && RING[s.border]);
   put('--item-shadow', s.shadow && SHADOW[s.shadow]);
@@ -158,10 +158,10 @@ export function styleMarkup(style) {
   put('--li-title-size', s.titleSize && TITLE[s.titleSize]);
   const cls = [
     s.border === 'bottom' && 'li--border-bottom',
-    s.textOverPhoto === 'bottom' && 'li--over-bottom',
+    s.textOverImage === 'bottom' && 'li--over-bottom',
     s.hoverEffect && `li--hover-${s.hoverEffect}`,
     s.align && s.align !== 'start' && `li--align-${s.align}`,
-    s.photoPlacement === 'beside' && 'li--beside',
+    s.imagePlacement === 'beside' && 'li--beside',
     s.textBody === 'prose' && 'li--prose',
   ].filter(Boolean);
   return { cls, vars: v.join(';') };

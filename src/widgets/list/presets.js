@@ -1,25 +1,25 @@
 /**
  * The List widget's presets (./index.js): ready-made item templates, in code. A preset is a
- * column of ordinary widgets (Photo, Text, Button) whose values are elements
+ * column of ordinary widgets (Image, Text, Button) whose values are elements
  * (../../layout/elements.js), so each copy fills from its own item. Each role shows the source's
  * property of the role's own name, when it has a type the role takes (a source naming it
- * otherwise, "cover" for a photo, gets a copy of the template that says {cover}: Duplicate):
+ * otherwise, "cover" for an image, gets a copy of the template that says {cover}: Duplicate):
  *
  *   title   the schema's declared title property ("title" when it names none; text, words,
  *           multi-line or number)
- *   photo   "photo" (a photo)
+ *   image   "image" (an image)
  *   body    "body" (multi-line)
  *   facts   the properties it shows under an item's title in its lists (`list: true`)
- *   count   a plain bound count: {photos} (a list, so an element shows its length)
+ *   count   a plain bound count: {images} (a list, so an element shows its length)
  *
- * Nothing is guessed (no "first photo property"): a role with neither is left out.
+ * Nothing is guessed (no "first image property"): a role with neither is left out.
  * `role` names each widget's place in the preset's look (style.scss: .li__<role>).
  *
- *   Card   photo on top, title, facts (the old Album cards, the places' cards)
- *   Plain  photo, title, body, a button to the item's page; no box
- *   Panel  a big photo, title and count over it (photo tiles, Photo panels)
- *   Row    a small photo left, title and facts right (project rows)
- *   Photo  a photo only: no text, no box (a photo grid, an inner List of an item's photos)
+ *   Card   image on top, title, facts (the old Album cards, the places' cards)
+ *   Plain  image, title, body, a button to the item's page; no box
+ *   Panel  a big image, title and count over it (image tiles, Image panels)
+ *   Row    a small image left, title and facts right (project rows)
+ *   Image  an image only: no text, no box (an image grid, an inner List of an item's images)
  */
 import { gridStyle, itemSection, stackToGrid } from './item-grid.js';
 import { newId } from '../../render/layout/ids.js';
@@ -31,52 +31,52 @@ import { presetStyle } from './item-style.js';
  * The presets, in the picker's order. Each is data the List reads (no preset names in its
  * render): `roles` its widgets as a column (top to bottom) (one the source has nothing for is left out),
  * `link` whether the whole item is a link to the item's page (Plain has its own button
- * instead), `photoFirst` whether its photo sits apart from the text after it (.li__text).
+ * instead), `imageFirst` whether its image sits apart from the text after it (.li__text).
  */
 export const PRESETS = [
   {
     id: 'preset:card',
     label: 'Card',
-    hint: 'Photo on top, title and facts',
-    roles: ['photo', 'title', 'facts'],
+    hint: 'Image on top, title and facts',
+    roles: ['image', 'title', 'facts'],
     link: true,
-    photoFirst: true,
+    imageFirst: true,
     columns: '3',
   },
   {
     id: 'preset:plain',
     label: 'Plain',
-    hint: 'Photo, title, text and a button; no box',
-    roles: ['photo', 'title', 'body', 'button'],
+    hint: 'Image, title, text and a button; no box',
+    roles: ['image', 'title', 'body', 'button'],
     link: false,
-    photoFirst: true,
+    imageFirst: true,
     columns: '3',
   },
   {
     id: 'preset:panel',
     label: 'Panel',
-    hint: 'A big photo, title and count over it',
-    roles: ['photo', 'title', 'count'],
+    hint: 'A big image, title and count over it',
+    roles: ['image', 'title', 'count'],
     link: true,
-    photoFirst: true,
+    imageFirst: true,
     columns: '3',
   },
   {
     id: 'preset:row',
     label: 'Row',
-    hint: 'A small photo left, text right',
-    roles: ['photo', 'title', 'facts'],
+    hint: 'A small image left, text right',
+    roles: ['image', 'title', 'facts'],
     link: true,
-    photoFirst: true,
+    imageFirst: true,
     columns: '1',
   },
   {
-    id: 'preset:photo',
-    label: 'Photo',
-    hint: 'A photo only; no text, no box',
-    roles: ['photo'],
+    id: 'preset:image',
+    label: 'Image',
+    hint: 'An image only; no text, no box',
+    roles: ['image'],
     link: false,
-    photoFirst: true,
+    imageFirst: true,
     columns: '4',
   },
 ];
@@ -102,22 +102,22 @@ export function templatePickerGroups(site = []) {
   return groups;
 }
 
-/** Custom List items (no List-level source): title, photo, and Panel's count. */
+/** Custom List items (no List-level source): title, image, and Panel's count. */
 export const CUSTOM_NAMES = Object.freeze({
   title: 'title',
-  photo: 'photo',
+  image: 'image',
   facts: [],
   count: 'count',
   body: null,
 });
 
-/** The plain bound count a source's Panel shows: {photos}. */
-export const COUNT_PROPERTY = 'photos';
+/** The plain bound count a source's Panel shows: {images}. */
+export const COUNT_PROPERTY = 'images';
 
 /** The property types each named role takes (facts and the count are their own). */
 const ROLE_TYPES = Object.freeze({
   title: ['text', 'words', 'multiline', 'number'],
-  photo: ['photo'],
+  image: ['image'],
   body: ['multiline'],
 });
 
@@ -203,12 +203,12 @@ export function joinedRuns(runs, isEmpty = () => false, join = ' · ') {
 export function presetWidgets(id, ctx, source, { open = 'View', custom = false } = {}) {
   const n = namesOf(ctx, source, { custom });
   const make = {
-    photo: () => n.photo && { type: 'photo', role: 'photo', src: [prop(n.photo)] },
+    image: () => n.image && { type: 'image', role: 'image', src: [prop(n.image)] },
     title: () => textW('title', line('heading', [prop(n.title)])),
     facts: () =>
       n.facts.length && { ...textW('facts', line('label', factsRuns(n.facts))), facts: n.facts },
     // custom: per-item count from the pointed source + unit (forItem in ./index.js); marker
-    // a plain bound count ({photos}); custom: the item's count + unit (forItem, ./index.js)
+    // a plain bound count ({images}); custom: the item's count + unit (forItem, ./index.js)
     count: () =>
       n.count &&
       (custom

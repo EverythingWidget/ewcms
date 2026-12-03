@@ -20,8 +20,8 @@ test('property types: one list; schemas and widget settings use its names', () =
     'words',
     'multiline',
     'number',
-    'photo',
-    'photos',
+    'image',
+    'images',
     'link',
     'choice',
     'boolean',
@@ -31,17 +31,17 @@ test('property types: one list; schemas and widget settings use its names', () =
     'text',
     'multiline',
     'number',
-    'photo',
-    'photos',
+    'image',
+    'images',
     'link',
     'choice',
     'boolean',
     'date',
   ]);
-  assert.deepEqual(SETTING_TYPES, ['text', 'words', 'multiline', 'number', 'photo']);
+  assert.deepEqual(SETTING_TYPES, ['text', 'words', 'multiline', 'number', 'image']);
   assert.deepEqual(FORMAT_TYPES, ['text', 'words', 'multiline', 'link']);
   // the old names are gone
-  for (const old of ['longtext', 'image', 'images'])
+  for (const old of ['longtext', 'photo', 'photos'])
     assert.match(checkSchema({ title: 'a', properties: [{ key: 'a', type: old }] })[0], /"type"/);
   // every bind lists source types only
   for (const list of Object.values(BIND_TYPES))
@@ -59,15 +59,15 @@ test('property types: stored value, editor input, blank, parse', () => {
   assert.equal(storedAs('seg'), 'string');
   assert.equal(controlOf('choice'), 'select');
   assert.equal(controlOf('link'), 'text');
-  assert.equal(controlOf('photos'), 'photo');
-  assert.deepEqual(['text', 'number', 'boolean', 'photos', 'x'].map(blankOf), [
+  assert.equal(controlOf('images'), 'image');
+  assert.deepEqual(['text', 'number', 'boolean', 'images', 'x'].map(blankOf), [
     '',
     0,
     false,
     [],
     '',
   ]);
-  assert.notEqual(blankOf('photos'), blankOf('photos'), 'a new list each time');
+  assert.notEqual(blankOf('images'), blankOf('images'), 'a new list each time');
   assert.equal(parseInput('multiline', 'a\nb'), 'a\nb');
   assert.equal(parseInput('text', 'a\n b'), 'a b');
   assert.equal(parseInput('words', '  '), undefined);
@@ -77,9 +77,9 @@ test('property types: stored value, editor input, blank, parse', () => {
     properties: [
       { key: 'name', type: 'text' },
       { key: 'body', type: 'multiline' },
-      { key: 'photos', type: 'photos' },
+      { key: 'images', type: 'images' },
       { key: 'kind', type: 'choice', required: true, options: ['a', 'b'] },
     ],
   });
-  assert.deepEqual([item.body, item.photos, item.kind], ['', [], 'a']);
+  assert.deepEqual([item.body, item.images, item.kind], ['', [], 'a']);
 });

@@ -25,7 +25,7 @@
     const sources = Object.keys(files).filter((f) => sourceIdOf(f));
     return {
       pages: pageIds(files).length,
-      photos: Object.keys(media.photos).filter(isR2).length + Object.keys(media.manifest).length,
+      images: Object.keys(media.images).filter(isR2).length + Object.keys(media.manifest).length,
       sources: sources.length,
       items: sources.reduce(
         (n, f) => n + (Array.isArray(files[f]?.items) ? files[f].items.length : 0),

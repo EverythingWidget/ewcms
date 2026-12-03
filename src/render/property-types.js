@@ -5,7 +5,7 @@
  *
  *   source   a source schema can use it ("type" in content/en/sources/<id>.schema.json)
  *   setting  a widget's setting can use it (its definition's `settings`)
- *   value    what it stores: 'string' | 'number' | 'boolean' | 'list' (of photo paths)
+ *   value    what it stores: 'string' | 'number' | 'boolean' | 'list' (of image paths)
  *   control  the editor's input for it (Field.svelte `type`)
  *   format   it can mix text and properties (elements, ../layout/elements.js: [{ t }, { property, format? }])
  *   binds    the property types whose whole value it can show ([{ "property": "<name>" }])
@@ -52,15 +52,15 @@ export const PROPERTY_TYPES = Object.freeze({
     binds: ['number'],
     blank: 0,
   },
-  photo: {
+  image: {
     source: true,
     setting: true,
     value: 'string',
-    control: 'photo',
-    binds: ['photo'],
+    control: 'image',
+    binds: ['image'],
     blank: '',
   },
-  photos: { source: true, value: 'list', control: 'photo', binds: ['photos'], blank: [] },
+  images: { source: true, value: 'list', control: 'image', binds: ['images'], blank: [] },
   link: {
     source: true,
     value: 'string',

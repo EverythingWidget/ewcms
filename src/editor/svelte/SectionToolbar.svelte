@@ -303,7 +303,7 @@
   }
 
   // the selected section's name: .stb__count's type, in its own casing (not uppercased: a
-  // widget's type stays PHOTO); a long one cut with …
+  // widget's type stays IMAGE); a long one cut with …
   .stb__name {
     @include ellipsis;
     min-width: 0;

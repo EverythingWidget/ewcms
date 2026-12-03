@@ -47,13 +47,13 @@
             "items": [
               {
                 "title": "People",
-                "photo": "people/noor-vermeer/01.jpg",
+                "image": "people/noor-vermeer/01.jpg",
                 "source": "people",
                 "unit": "models"
               },
               {
                 "title": "Places",
-                "photo": "places/kasteel-de-haar/02.jpg",
+                "image": "places/kasteel-de-haar/02.jpg",
                 "source": "places",
                 "unit": "places"
               }

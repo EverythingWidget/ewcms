@@ -8,7 +8,7 @@
     "build": "ewcms build",
     "preview": "ewcms preview",
     "check": "ewcms check",
-    "photos": "ewcms photos"
+    "images": "ewcms images"
   },
   "dependencies": {
     "ewcms": "github:EverythingWidget/ewcms"

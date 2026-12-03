@@ -39,7 +39,7 @@ test('HeaderPart: Menu is card list items; Elements is four collapsible cards', 
   assert.match(src, /live\.store\.set\(SITE, '\/name'/);
   assert.match(src, /live\.store\.set\(HEADER, '\/logo'/);
   assert.match(src, /live\.store\.set\(HEADER, '\/cta\/show'/);
-  assert.match(src, /type="photo"/);
+  assert.match(src, /type="image"/);
   assert.match(src, /empty="None"/);
 });
 

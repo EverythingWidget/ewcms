@@ -1,6 +1,6 @@
 <!--
   A section's Style tab (SectionPopup.svelte): its role colors (RoleColorsPicker, following the
-  site's), its background image (a photo Field: the Media window), then, only once an image is
+  site's), its background image (an image Field: the Media window), then, only once an image is
   set: Fit (Cover | Contain | Repeat; Repeat adds Tile, each copy's width), Shade (the role
   Background over the image) and Place (where it sits: the Position popover). One per row; the
   sliders a row each (Field type="slider"). The format: src/render/layout/background.js; the
@@ -40,7 +40,7 @@
   <Field
     edit="{file}#{ptr('image')}"
     label="Background image"
-    type="photo"
+    type="image"
     value={bg.image}
     help={bg.image ? '' : "Without one, the role colors' Background shows"}
     unsaved={changed('image')}

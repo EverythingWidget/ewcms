@@ -70,12 +70,12 @@ export function layoutParts(type) {
   ];
 }
 
-/** The content box's labels: a photo's Contain / Cover (media), else Fit / Fill (saved: fit | fill). */
+/** The content box's labels: an image's Contain / Cover (media), else Fit / Fill (saved: fit | fill). */
 export function boxLabels(placement) {
   return placement?.media
     ? [
-        ['fit', 'Contain', 'Contain: the whole photo shows in the widget'],
-        ['fill', 'Cover', 'Cover: the photo covers the whole widget (its edges cropped)'],
+        ['fit', 'Contain', 'Contain: the whole image shows in the widget'],
+        ['fill', 'Cover', 'Cover: the image covers the whole widget (its edges cropped)'],
       ]
     : [
         ['fit', 'Fit', 'Fit: as big as its content'],

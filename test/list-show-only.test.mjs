@@ -101,7 +101,7 @@ test('F39: fields from the schema (pickable kinds), else from the items; values 
     showOnlyFields(schema, items).map((f) => f.key),
     ['name', 'duration', 'price', 'category'], // not the long Note
   );
-  assert.deepEqual(showOnlyFields(null, [{ id: 'itm-a', kind: 'x', n: 2, photo: { src: 'a' } }]), [
+  assert.deepEqual(showOnlyFields(null, [{ id: 'itm-a', kind: 'x', n: 2, image: { src: 'a' } }]), [
     { key: 'kind', label: 'kind' },
     { key: 'n', label: 'n' },
   ]);

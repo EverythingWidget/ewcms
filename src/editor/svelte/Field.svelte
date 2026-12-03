@@ -9,10 +9,10 @@
   debounce: milliseconds to wait after typing before onvalue (Map / Video / Embed: 600, so the
   preview does not reload a third-party iframe on every keystroke). 0 or left out: every input.
   A blur, Enter in a single-line field, or unmount (the settings popup closing) commits at once.
-  type 'photo': a photo (its media/ path or R2 key) as a 64px card: the photo, its label
+  type 'image': an image (its media/ path or R2 key) as a 64px card: the image, its label
   (inside), file name and sizes, Media and ✕ (clears it; remove: the parent's, a list item's);
-  grab: a pointerdown on the photo (a list's drag handle, PhotoList.svelte); the thumbnail or Change opens the Media window on it (MediaModal.svelte), which
-  stores the photo picked there in this field: one undo step. No text input.
+  grab: a pointerdown on the image (a list's drag handle, ImageList.svelte); the thumbnail or Change opens the Media window on it (MediaModal.svelte), which
+  stores the image picked there in this field: one undo step. No text input.
   Used by the Pages panel, the Sources modal and Settings.
   The one label + control group of the editor (nothing else makes a .tf): a control of its own goes in
   `children` (it replaces the typed one; the label row, the unsaved dot, the focus color, the hint
@@ -44,7 +44,7 @@
               too, `names` (properties and sources) are the names that aren't a warning chip;
               `listItems` (a List's: how many items it shows, else null) offers {items} under
               Count of this List (../property-groups.js)
-    A whole value of another type (a photo, a number) is the item's, dimmed and read only.
+    A whole value of another type (an image, a number) is the item's, dimmed and read only.
 -->
 <script>
   import { onDestroy } from 'svelte';
@@ -63,14 +63,14 @@
   import Position from './Position.svelte';
   import Slider from './Slider.svelte';
   import { baseName } from '../../render/files.js';
-  import { fallback, openMedia, photoInfo, photoLine, thumbUrl } from './media.svelte.js';
+  import { fallback, openMedia, imageInfo, imageLine, thumbUrl } from './media.svelte.js';
   import Switch from './Switch.svelte';
   import ErrorRow from './ErrorRow.svelte';
 
   // edit: the field's data-edit ("file#/pointer"), also on the label so others can find it.
-  // type: 'text' | 'words' | 'number' | 'date' | 'multiline' | 'photo' | 'boolean' | 'select' |
+  // type: 'text' | 'words' | 'number' | 'date' | 'multiline' | 'image' | 'boolean' | 'select' |
   // 'seg' (options as a button group, like Source; unset: the option shown when unset) |
-  // 'spot' (nine options, row by row: a Position.svelte, its 3 x 3 grid in a popover; a photo's position).
+  // 'spot' (nine options, row by row: a Position.svelte, its 3 x 3 grid in a popover; an image's position).
   // 'slider' (a number on a range: Slider.svelte, a track and a 4-character box, unit after it; a full row).
   // onvalue(value) gets every valid input.
   // A number has − / + buttons at its end (min / max: their limits, either may be missing;
@@ -139,20 +139,20 @@
     if (e.key === 'Enter' && type !== 'multiline') flushTyped();
   }
   let invalid = $state(false);
-  const photo = $derived(type === 'photo');
-  // a label element around an input, a switch; photos and Selects label their own buttons
+  const image = $derived(type === 'image');
+  // a label element around an input, a switch; images and Selects label their own buttons
   const custom = $derived(!!children || type === 'none');
   const tag = $derived(
     custom
       ? wrap
         ? 'label'
         : 'div'
-      : photo || type === 'select' || type === 'seg' || type === 'spot' || type === 'slider' || bound || chips
+      : image || type === 'select' || type === 'seg' || type === 'spot' || type === 'slider' || bound || chips
         ? 'div'
         : 'label',
   );
-  // a photo's label goes inside its card, unless the label row has more (a picker, a file)
-  const inner = $derived(photo && !bound && !binds && !source);
+  // an image's label goes inside its card, unless the label row has more (a picker, a file)
+  const inner = $derived(image && !bound && !binds && !source);
 
   /** Show the stored value, except while the user is typing in the field. */
   const show = (value) => showValue(String(value ?? ''));
@@ -259,7 +259,7 @@
   }
 </script>
 
-<!-- a photo has no input to label: a div, its buttons say what they do -->
+<!-- an image has no input to label: a div, its buttons say what they do -->
 <svelte:element
   this={tag}
   for={tag === 'label' && type !== 'boolean' && !custom ? uid : undefined}
@@ -341,7 +341,7 @@
       aria-readonly="true"
       title="From the item’s {whole} (read only): Custom to write your own"
     >
-      {#if photo && resolved}<img
+      {#if image && resolved}<img
           src={thumbUrl(resolved)}
           alt=""
           {@attach fallback(resolved)}
@@ -373,12 +373,12 @@
         />
       </span>
     {/if}
-  {:else if photo}
-    <div class={['photo', !value && 'is-empty']}>
+  {:else if image}
+    <div class={['image', !value && 'is-empty']}>
       <button
         type="button"
-        class={['photo__thumb', grab && 'is-grab']}
-        aria-label={value ? `Change ${label}: ${photoInfo(value).name}` : `Choose ${label}`}
+        class={['image__thumb', grab && 'is-grab']}
+        aria-label={value ? `Change ${label}: ${imageInfo(value).name}` : `Choose ${label}`}
         title={grab ? 'Drag to move (Alt+↑/↓), click to change' : undefined}
         aria-keyshortcuts={grab ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
         onpointerdown={grab}
@@ -390,10 +390,10 @@
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
         {/if}
       </button>
-      <span class="photo__info">
-        {#if inner && !bare}<span class="photo__label">{label}</span>{/if}
-        <span class="photo__name" title={value}>{value ? photoInfo(value).name : 'No photo'}</span>
-        {#if value}<span class="photo__meta">{photoLine(value)}</span>{/if}
+      <span class="image__info">
+        {#if inner && !bare}<span class="image__label">{label}</span>{/if}
+        <span class="image__name" title={value}>{value ? imageInfo(value).name : 'No image'}</span>
+        {#if value}<span class="image__meta">{imageLine(value)}</span>{/if}
       </span>
       <Button
         icon="images"
@@ -591,10 +591,10 @@
     margin-top: var(--space-2);
   }
 
-  // a photo: a card as an input (its background, line, 8px corners), 64px in every state:
-  // the photo its full height on the left (a + tile when empty; a list's drag handle), its
+  // an image: a card as an input (its background, line, 8px corners), 64px in every state:
+  // the image its full height on the left (a + tile when empty; a list's drag handle), its
   // label, file name and sizes, then Media (change) and ✕ (remove), icon-only
-  .photo {
+  .image {
     @include row(var(--space-3));
     height: 64px;
     padding-right: var(--space-2);
@@ -604,7 +604,7 @@
     box-shadow: inset 0 0 0 1px var(--c-line);
   }
 
-  .photo__thumb {
+  .image__thumb {
     flex: none;
     display: grid;
     place-items: center;
@@ -646,7 +646,7 @@
     }
   }
 
-  .photo__info {
+  .image__info {
     flex: 1;
     min-width: 0;
     display: grid;
@@ -655,19 +655,19 @@
   }
 
   // (unsaved: the dot after it, editor.scss)
-  .photo__label {
+  .image__label {
     @include row(var(--space-2));
     @include muted;
     color: var(--text-quiet);
   }
 
-  .photo__label,
-  .photo__name,
-  .photo__meta {
+  .image__label,
+  .image__name,
+  .image__meta {
     @include ellipsis;
   }
 
-  .photo__name {
+  .image__name {
     color: var(--c-text-strong);
     font-weight: 500;
 
@@ -677,7 +677,7 @@
     }
   }
 
-  .photo__meta {
+  .image__meta {
     @include muted;
     color: var(--text-quiet);
   }

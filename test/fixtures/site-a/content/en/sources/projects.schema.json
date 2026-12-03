@@ -36,9 +36,9 @@
       "type": "multiline"
     },
     {
-      "key": "photo",
+      "key": "image",
       "label": "Photo",
-      "type": "photo"
+      "type": "image"
     },
     {
       "key": "url",

@@ -7,17 +7,17 @@
  *   titleTemplate  every other page's title: "{page}" is the page's own title, "{site}" the
  *                  site name ("{page} | {site}", the default)
  *   description    the description of pages without their own
- *   ogPhoto        the share photo of pages without their own
+ *   ogImage        the share image of pages without their own
  *   url            the site's address: canonical links, og:url, sitemap.xml
  *   robots         "index" (default) or "noindex": keeps the whole site out of search engines
  *   lang           <html lang> (also the editor's page)
  *   entityType     the home page's JSON-LD @type ("Person", the default; "Organization", ...)
  *   name           the site's name: og:site_name, JSON-LD, the editor's title
  * A page's own, in its file's "meta" (src/render/routes.js reads them into its route):
- *   title, description, photo (a photo: media/ path or R2 key), noindex, canonical
+ *   title, description, image (an image: media/ path or R2 key), noindex, canonical
  * [param] pages: see routes.js (the item's name, summary and cover, then the template's meta).
  */
-import { altOf, isExternal, mediaUrl, photoOf } from './helpers.js';
+import { altOf, isExternal, mediaUrl, imageOf } from './helpers.js';
 
 /** Search engines show about this much of a title / description. */
 export const TITLE_MAX = 60;
@@ -49,24 +49,24 @@ export function fillTitle(site, page) {
 }
 
 /**
- * A share photo: { url (absolute), width, height, alt } of photo `src` (media/ path, R2 key or
- * URL), the size of the file the URL points at (from the photo's sizes); null without one.
+ * A share image: { url (absolute), width, height, alt } of image `src` (media/ path, R2 key or
+ * URL), the size of the file the URL points at (from the image's sizes); null without one.
  */
-export function sharePhoto(ctx, src) {
+export function shareImage(ctx, src) {
   if (!src) return null;
   const url = absolute(ctx.site, mediaUrl(ctx, src));
-  const photo = photoOf(ctx, src);
-  const size = photo?.srcset?.find((s) => absolute(ctx.site, s.url) === url);
-  const width = size?.w || photo?.width;
+  const image = imageOf(ctx, src);
+  const size = image?.srcset?.find((s) => absolute(ctx.site, s.url) === url);
+  const width = size?.w || image?.width;
   return {
     url,
     width,
-    height: width && photo?.width ? Math.round((width * photo.height) / photo.width) : undefined,
+    height: width && image?.width ? Math.round((width * image.height) / image.width) : undefined,
     alt: altOf(ctx, src),
   };
 }
 
-/** Everything <head> says about `route`: { title, description, url, photo, noindex }. */
+/** Everything <head> says about `route`: { title, description, url, image, noindex }. */
 export function seoOf(ctx, route) {
   const { site } = ctx;
   const path = route.out === '404.html' ? '/404' : route.path;
@@ -74,7 +74,7 @@ export function seoOf(ctx, route) {
     title: route.title,
     description: route.description || '',
     url: absolute(site, route.canonical || path),
-    photo: sharePhoto(ctx, route.photo || site.ogPhoto),
+    image: shareImage(ctx, route.image || site.ogImage),
     noindex: !!route.noindex,
   };
 }

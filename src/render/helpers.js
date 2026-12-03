@@ -9,7 +9,7 @@
 import { itemTitle, schemaOf } from './schemas.js';
 import { PHONE_MQ } from './layout/grid.js';
 import { isExternal } from './is.js';
-import { PHOTOS, contentPath } from './files.js';
+import { IMAGES, contentPath } from './files.js';
 
 export const esc = (value = '') =>
   String(value ?? '').replace(
@@ -128,15 +128,15 @@ export { isExternal };
 export const extAttrs = (url) => (isExternal(url) ? ' target="_blank" rel="noopener"' : '');
 
 /**
- * URL of a photo in the content. `src` is one of:
- *   "people/x/01.jpg"               a file in media/, resized by src/cli/photos.mjs: /media/...
+ * URL of an image in the content. `src` is one of:
+ *   "people/x/01.jpg"               a file in media/, resized by src/cli/images.mjs: /media/...
  *   "photos/x-3f9a0c1b2d-1600.webp" an object in Cloudflare R2 (uploaded and resized in the
  *                                   editor, src/cli/r2.mjs): site.mediaUrl (site.json)
- *                                   + "/" + key; its other sizes are in ctx.photos
+ *                                   + "/" + key; its other sizes are in ctx.images
  *   "https://..."                a full URL, as is
- * Files in the media manifest are local; anything else is read from site.mediaUrl, so a photo
+ * Files in the media manifest are local; anything else is read from site.mediaUrl, so an image
  * moved from media/ to R2 under the same key needs no content change. The content keeps keys,
- * not URLs: the photo domain can change in one place.
+ * not URLs: the image domain can change in one place.
  */
 export function mediaUrl(ctx, src = '') {
   if (isExternal(src)) return src;
@@ -148,30 +148,30 @@ export function mediaUrl(ctx, src = '') {
 
 const warned = new Set();
 /** Warn once per message (templates render every page, and again on every dev request). */
-export function warnOnce(msg, tag = 'photos') {
+export function warnOnce(msg, tag = 'images') {
   if (warned.has(msg)) return;
   warned.add(msg);
   console.warn(`[${tag}] ${msg}`);
 }
 
 /**
- * Sizes of a photo, the same shape for both kinds: { src, srcset: [{ url, w }], width, height,
- * color, lqip }, or null when there are none (a full URL, or a key missing from photos.json).
- *   media/ photos: the generated manifest (.generated/media.json, src/cli/photos.mjs)
- *   R2 photos:     content/photos.json (written by the upload), keys made URLs here
+ * Sizes of an image, the same shape for both kinds: { src, srcset: [{ url, w }], width, height,
+ * color, lqip }, or null when there are none (a full URL, or a key missing from images.json).
+ *   media/ images: the generated manifest (.generated/media.json, src/cli/images.mjs)
+ *   R2 images:     content/images.json (written by the upload), keys made URLs here
  */
-export function photoOf(ctx, src) {
+export function imageOf(ctx, src) {
   if (!src || isExternal(src)) return null;
   const local = ctx.media?.[src];
   if (local) return local;
-  const r2 = ctx.photos?.[src];
+  const r2 = ctx.images?.[src];
   if (!r2?.srcset) {
-    warnOnce(`"${src}" is not in media/ or ${contentPath(PHOTOS)}: plain <img>, no sizes`);
+    warnOnce(`"${src}" is not in media/ or ${contentPath(IMAGES)}: plain <img>, no sizes`);
     return null;
   }
   if (!ctx.site?.mediaUrl)
     warnOnce(
-      `"${src}" is in R2, but no Photos address is set (Site settings > Photos, site.json mediaUrl)`,
+      `"${src}" is in R2, but no Images address is set (Site settings > Images, site.json mediaUrl)`,
     );
   return {
     ...r2,
@@ -181,32 +181,32 @@ export function photoOf(ctx, src) {
 }
 
 /**
- * Loading of the i-th photo at the top of a page (the hero, the first cards of a grid, the
+ * Loading of the i-th image at the top of a page (the hero, the first cards of a grid, the
  * photography panels): the first is the likely LCP (eager + fetchpriority="high"), the next
  * two are eager too (the rest of the first row), everything after that is lazy.
- * img(ctx, src, { ...firstPhotos(i) }). Album slides and the About photo set their own.
+ * img(ctx, src, { ...firstImages(i) }). Album slides and the About image set their own.
  */
-export const firstPhotos = (i) => ({ priority: i === 0, loading: i < 3 ? 'eager' : 'lazy' });
+export const firstImages = (i) => ({ priority: i === 0, loading: i < 3 ? 'eager' : 'lazy' });
 
 /**
- * A photo's alt text: it belongs to the photo, in content/photos.json ({ alt } per
+ * An image's alt text: it belongs to the image, in content/images.json ({ alt } per
  * media/ path or R2 key), not to the page using it. Missing: '' and a build warning.
  */
 export function altOf(ctx, src) {
-  const alt = ctx.photos?.[src]?.alt;
+  const alt = ctx.images?.[src]?.alt;
   if (typeof alt === 'string' && alt.trim()) return alt;
   if (src && !isExternal(src))
     warnOnce(
-      `"${src}" has no alt text (Media window in the editor, ${contentPath(PHOTOS)})`,
+      `"${src}" has no alt text (Media window in the editor, ${contentPath(IMAGES)})`,
       'alt',
     );
   return '';
 }
 
 /**
- * Responsive <img> for a photo (`src`: see mediaUrl): srcset, intrinsic size and blurred
- * placeholder from photoOf(), for media/ and R2 photos alike. The alt text is the photo's own
- * (altOf); `decorative` photos (thumbnails next to their text, repeats) get alt="".
+ * Responsive <img> for an image (`src`: see mediaUrl): srcset, intrinsic size and blurred
+ * placeholder from imageOf(), for media/ and R2 images alike. The alt text is the image's own
+ * (altOf); `decorative` images (thumbnails next to their text, repeats) get alt="".
  */
 /** An <img> sizes: its width on phones (PHONE_MQ), else on wider screens. */
 export const sizes = (phone, wider) => `${PHONE_MQ} ${phone}, ${wider}`;
@@ -224,7 +224,7 @@ export function img(
   } = {},
 ) {
   const alt = decorative ? '' : altOf(ctx, src);
-  const m = photoOf(ctx, src);
+  const m = imageOf(ctx, src);
   const url = m?.src || mediaUrl(ctx, src);
   const srcset = m && m.srcset.length > 1 ? m.srcset.map((s) => `${s.url} ${s.w}w`).join(', ') : '';
   const dims = m && m.width ? ` width="${m.width}" height="${m.height}"` : '';
@@ -240,9 +240,9 @@ export function img(
   />`;
 }
 
-/** Aspect ratio of a photo (w/h), fallback 4/5. */
+/** Aspect ratio of an image (w/h), fallback 4/5. */
 export const ratio = (ctx, src) => {
-  const m = photoOf(ctx, src);
+  const m = imageOf(ctx, src);
   return m && m.width ? m.width / m.height : 0.8;
 };
 
@@ -297,14 +297,14 @@ const hsl = (h, s, l) => {
 
 /**
  * Accent color for an album: explicit `accent` wins, otherwise the dominant
- * color of the cover photo (from the photo pipeline), normalised so it works
+ * color of the cover image (from the image pipeline), normalised so it works
  * as a soft tint on black. Greyscale covers (or no color) leave --accent to
  * the theme (theme/tokens.scss).
  */
 export function accentOf(ctx, album) {
   if (album?.accent) return album.accent;
   const cover = coverOf(album);
-  const color = cover && photoOf(ctx, cover)?.color;
+  const color = cover && imageOf(ctx, cover)?.color;
   if (!color) return '';
   const [h, s] = rgbToHsl(hexToRgb(color));
   if (s < 0.12) return '';
@@ -312,19 +312,19 @@ export function accentOf(ctx, album) {
 }
 
 /**
- * Photos of an album: their paths ([] when it has none yet, e.g. a person just added in the
- * editor). Alt text and credits belong to the photo (content/photos.json).
+ * Images of an album: their paths ([] when it has none yet, e.g. a person just added in the
+ * editor). Alt text and credits belong to the image (content/images.json).
  */
-export const photosOf = (album) =>
-  Array.isArray(album?.photos) ? album.photos.filter((p) => typeof p === 'string' && p) : [];
+export const imagesOf = (album) =>
+  Array.isArray(album?.images) ? album.images.filter((p) => typeof p === 'string' && p) : [];
 
-/** Cover photo of an album, its path (undefined when it has no photos). */
+/** Cover image of an album, its path (undefined when it has no images). */
 export const coverOf = (album) =>
-  photosOf(album).find((p) => album?.cover && p === album.cover) || photosOf(album)[0];
+  imagesOf(album).find((p) => album?.cover && p === album.cover) || imagesOf(album)[0];
 
-/** A photo's credit ({ name, url, source, license }), from photos.json; undefined: none. */
-export const creditOf = (ctx, src) => ctx.photos?.[src]?.credit;
+/** An image's credit ({ name, url, source, license }), from images.json; undefined: none. */
+export const creditOf = (ctx, src) => ctx.images?.[src]?.credit;
 
-/** "Photo: Name / Unsplash" credit line (placeholder photos). */
+/** "Image: Name / Unsplash" credit line (placeholder images). */
 export const creditText = (credit) =>
-  credit ? `Photo: ${credit.name}${credit.license ? ' / Unsplash' : ''}` : '';
+  credit ? `Image: ${credit.name}${credit.license ? ' / Unsplash' : ''}` : '';

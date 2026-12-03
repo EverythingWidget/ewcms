@@ -52,7 +52,7 @@
       "delay": 0,
       "start": "top 85%"
     },
-    "photo-reveal": {
+    "image-reveal": {
       "type": "reveal",
       "from": {
         "clipPath": "inset(100% 0% 0% 0%)",
@@ -255,7 +255,7 @@
     }
   },
   "targets": {
-    "hero.photos": {
+    "hero.images": {
       "animation": "scatter-drift"
     },
     "hero.title": {
@@ -274,7 +274,7 @@
     "section.title": {
       "animation": "split-lines"
     },
-    "place.card.photo": {
+    "place.card.image": {
       "animation": "parallax"
     },
     "projects.preview": {

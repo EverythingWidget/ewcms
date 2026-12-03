@@ -33,31 +33,31 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 
 test('the keys and their values: sizes on the 4px grid, Fill / Fit, Border as a ring', () => {
   assert.deepEqual(Object.keys(STYLE_KEYS), [
-    'photoRatio',
-    'photoFit',
-    'photoPlacement',
+    'imageRatio',
+    'imageFit',
+    'imagePlacement',
     'radius',
     'border',
     'shadow',
     'padding',
     'spacing',
-    'textOverPhoto',
+    'textOverImage',
     'hoverEffect',
     'titleSize',
     'textBody',
     'align',
   ]);
   assert.deepEqual(STYLE_KEYS.titleSize, ['s', 'm', 'l']);
-  assert.deepEqual(STYLE_KEYS.photoPlacement, ['above', 'beside']);
+  assert.deepEqual(STYLE_KEYS.imagePlacement, ['above', 'beside']);
   assert.deepEqual(STYLE_KEYS.textBody, ['lines', 'prose']);
   for (const k of ['radius', 'padding', 'spacing'])
     assert.ok(
       STYLE_KEYS[k].every((n) => n % 4 === 0),
       k,
     );
-  assert.deepEqual(STYLE_KEYS.photoFit, ['fill', 'fit']);
+  assert.deepEqual(STYLE_KEYS.imageFit, ['fill', 'fit']);
   assert.deepEqual(STYLE_KEYS.border, ['none', 'line', 'strong', 'bottom']);
-  assert.deepEqual(STYLE_KEYS.textOverPhoto, ['none', 'bottom']);
+  assert.deepEqual(STYLE_KEYS.textOverImage, ['none', 'bottom']);
 });
 
 test('the validator: a valid style passes, a wrong key or value is named, "theme" is never a value', () => {
@@ -72,8 +72,8 @@ test('the validator: a valid style passes, a wrong key or value is named, "theme
   // the keys the template grid took over (a preset keeps them): each names what replaced it,
   // a warning (old content still loads), not a problem; the render ignores them
   const warned = (s) => (checkContent(T, tpl(s)), contentWarnings().join('; '));
-  assert.equal(msg({ photoFit: 'cover' }), '');
-  assert.match(warned({ photoFit: 'cover' }), /"style\.photoFit" is gone: the photo widget's own fit/);
+  assert.equal(msg({ imageFit: 'cover' }), '');
+  assert.match(warned({ imageFit: 'cover' }), /"style\.imageFit" is gone: the image widget's own fit/);
   for (const k of GRID_STYLE_KEYS) {
     assert.equal(msg({ [k]: 0 }), '', k);
     assert.match(warned({ [k]: 0 }), new RegExp(`"style\\.${k}" is gone: `));
@@ -85,20 +85,20 @@ test('the validator: a valid style passes, a wrong key or value is named, "theme
 
 test('markup: overrides as --item-* on the item, the rest as li--<style> classes', () => {
   const m = styleMarkup({
-    photoRatio: '3/2',
-    photoFit: 'fit',
+    imageRatio: '3/2',
+    imageFit: 'fit',
     radius: 8,
     border: 'bottom',
     shadow: 'm',
     padding: 16,
     spacing: 4,
-    textOverPhoto: 'bottom',
+    textOverImage: 'bottom',
     hoverEffect: 'lift',
     align: 'center',
   });
   assert.equal(
     m.vars,
-    '--item-photo-ratio:3 / 2;--item-photo-fit:contain;--item-radius:8px;--item-border:inset 0 -1px 0 var(--color-line);--item-shadow:var(--item-shadow-m);--item-pad:16px;--item-gap:4px',
+    '--item-image-ratio:3 / 2;--item-image-fit:contain;--item-radius:8px;--item-border:inset 0 -1px 0 var(--color-line);--item-shadow:var(--item-shadow-m);--item-pad:16px;--item-gap:4px',
   );
   assert.deepEqual(m.cls, [
     'li--border-bottom',
@@ -119,21 +119,21 @@ test('presets are style values; Duplicate writes them out; a template copy keeps
     'preset:plain',
     'preset:panel',
     'preset:row',
-    'preset:photo',
+    'preset:image',
   ]);
   for (const [id, s] of Object.entries(PRESET_STYLES)) assert.deepEqual(styleProblems(s), [], id);
   assert.equal(PRESET_STYLES['preset:row'].border, 'bottom'); // Row's divider
-  // every preset sets its title size, photo placement and text body: nothing beyond style
+  // every preset sets its title size, image placement and text body: nothing beyond style
   for (const s of Object.values(PRESET_STYLES))
-    assert.ok(s.titleSize && s.photoPlacement && s.textBody);
-  assert.equal(PRESET_STYLES['preset:row'].photoPlacement, 'beside');
+    assert.ok(s.titleSize && s.imagePlacement && s.textBody);
+  assert.equal(PRESET_STYLES['preset:row'].imagePlacement, 'beside');
   assert.equal(PRESET_STYLES['preset:plain'].textBody, 'prose');
-  const m = styleMarkup({ titleSize: 'l', photoPlacement: 'beside', textBody: 'prose' });
+  const m = styleMarkup({ titleSize: 'l', imagePlacement: 'beside', textBody: 'prose' });
   assert.deepEqual(m.cls, ['li--beside', 'li--prose']);
   assert.equal(m.vars, '--li-title-size:clamp(34px, 4.4vw, 76px)');
   // the look data is gone: presets are style values only
   assert.doesNotMatch(read('src/widgets/list/presets.js'), /\blook:|shapeOf/);
-  assert.equal(PRESET_STYLES['preset:panel'].textOverPhoto, 'bottom');
+  assert.equal(PRESET_STYLES['preset:panel'].textOverImage, 'bottom');
   const card = cloneTemplate(base, 'people', 'preset:card');
   assert.deepEqual(card.style, gridStyle(presetStyle('preset:card')));
   for (const k of GRID_STYLE_KEYS) assert.equal(card.style[k], undefined, k);

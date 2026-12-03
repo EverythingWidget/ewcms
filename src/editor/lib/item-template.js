@@ -12,15 +12,15 @@ import { STACK_ROWS_GAP } from '../../widgets/list/item-grid.js';
 /** The widget types a template stacks (no List inside one: nested Lists come later). */
 export const STACK_TYPES = [
   ['text', 'Text'],
-  ['photo', 'Photo'],
+  ['image', 'Image'],
   ['button', 'Button'],
   ['list', 'List'],
   ['details', 'Summary and details'],
 ];
 export const typeLabel = (type) => widgetType(type)?.label || STACK_TYPES.find(([t]) => t === type)?.[1] || type;
 
-/** A new widget for the stack (Add): its first line, photo or button bound to `property`. */
-export function newStackWidget(type, property = 'title', open = 'View', listProperty = 'photos') {
+/** A new widget for the stack (Add): its first line, image or button bound to `property`. */
+export function newStackWidget(type, property = 'title', open = 'View', listProperty = 'images') {
   // an inner List (two levels: src/widgets/list/nested.js): the item's list property
   if (type === 'list')
     return {
@@ -32,7 +32,7 @@ export function newStackWidget(type, property = 'title', open = 'View', listProp
   // Summary and details (src/widgets/list/details.js): its +/×; the details' template is
   // picked next
   if (type === 'details') return { type: 'details', config: { several: false, icon: 'plus' } };
-  if (type === 'photo') return { type: 'photo', src: [{ property }] };
+  if (type === 'image') return { type: 'image', src: [{ property }] };
   if (type === 'button') return { type: 'button', label: open, itemLink: true, config: {} };
   return { type: 'text', body: [{ style: 'paragraph', text: [{ property }] }] };
 }
@@ -126,7 +126,7 @@ export const ITEMS_FROM = [
 export function innerSourceFor(
   mode,
   prev = {},
-  { listProperty = 'photos', source = '', own = 'slug', theirs = '' } = {},
+  { listProperty = 'images', source = '', own = 'slug', theirs = '' } = {},
 ) {
   const from = prev.from || source;
   if (mode === 'property') return { mode, property: prev.property || listProperty };

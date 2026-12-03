@@ -1,8 +1,8 @@
 /**
  * Nested Lists (step 10): a List inside an item template, two levels at most. The inner
  * List's "source" takes one of three forms (only inside a template):
- *   { "mode": "property", "property": "photos" }   each entry of a list property of the
- *                     outer item: a photo path → { photo }, a text → { title }, an object as
+ *   { "mode": "property", "property": "images" }   each entry of a list property of the
+ *                     outer item: an image path → { image }, a text → { title }, an object as
  *                     it is (each with the List's {number})
  *   { "mode": "match", "from": "shoots", "where": { "op": "and", "rules":
  *       [{ "property": "person", "parent": "slug" }] } }
@@ -29,7 +29,7 @@ export function innerItems(ctx, source, item) {
       isObject(e)
         ? e
         : typeof e === 'string' && /\.(jpe?g|png|webp|avif|gif)$/i.test(e)
-          ? { photo: e }
+          ? { image: e }
           : { title: String(e ?? '') },
     );
     return { source: '', items };
@@ -64,7 +64,7 @@ export function innerItems(ctx, source, item) {
 
 /** The keys an inner List's items have (for its binds): the property form's, else null. */
 export const innerKeys = (source) =>
-  source?.mode === 'property' ? new Set(['photo', 'title']) : null;
+  source?.mode === 'property' ? new Set(['image', 'title']) : null;
 
 /** Problems with an inner List's source ([] when fine). */
 export function innerSourceProblems(src, at) {

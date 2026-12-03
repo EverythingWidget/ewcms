@@ -14,7 +14,7 @@ import {
   ANIMATIONS,
   FOOTER,
   HEADER,
-  PHOTOS,
+  IMAGES,
   REDIRECTS,
   SITE,
   STRINGS,
@@ -45,7 +45,7 @@ test('needsReload: the file decides; a source, schema or page only when the rout
   for (const f of [templateFile('tpl-ab12'), FOOTER, ANIMATIONS, REDIRECTS])
     assert.equal(needsReload([f], { routes: true }), false, f);
   // the menu and what every page shows around its sections: always
-  for (const f of [HEADER, SITE, PHOTOS, STRINGS]) assert.equal(needsReload([f]), true, f);
+  for (const f of [HEADER, SITE, IMAGES, STRINGS]) assert.equal(needsReload([f]), true, f);
   // routes files: as the routes say
   for (const f of [people, schemaFile('people'), pageFile('about'), pageFile('home')]) {
     assert.ok(routesFile(f), f);
@@ -118,7 +118,7 @@ const card = (more = {}) =>
     name: 'Card',
     preview: { from: 'people', columns: 3 },
     widgets: onGrid([
-      { type: 'photo', role: 'photo', src: [{ property: 'cover' }] },
+      { type: 'image', role: 'image', src: [{ property: 'cover' }] },
       { type: 'text', role: 'title', body: [{ style: 'heading', text: [{ property: 'title' }] }] },
     ]),
     ...more,
@@ -372,6 +372,6 @@ test('inline editing is data-edit-inline (a Text body); a double click on any ot
   );
   for (const sel of ['[data-edit][contenteditable]', "closest?.('[data-edit]')"])
     assert.ok(!bridge.includes(sel), sel);
-  // the photo's double click still opens its field (pickField), as a bound value's
+  // the image's double click still opens its field (pickField), as a bound value's
   assert.match(bridge, /\[data-edit-inline\]\[contenteditable\] \{ outline: 1\.5px solid/);
 });

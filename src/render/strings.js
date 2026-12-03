@@ -1,7 +1,7 @@
 /**
  * UI text of the public site: the core's English defaults, under the site's own
  * strings.json (content folder). A site sets only what it changes; a missing key falls back
- * to these. Placeholders in braces ("Show photo {n}") are filled by t().
+ * to these. Placeholders in braces ("Show image {n}") are filled by t().
  *
  *   t(ctx, 'carousel.prev')            "Previous slide"
  *   t(ctx, 'carousel.show', { n: 3 })  "Show slide 3"

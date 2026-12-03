@@ -42,7 +42,7 @@ test('F79: switching a List to Custom clears its source, one undo step', () => {
 
 test('F79: a stale source on a Custom List never fails the save; on a source List it still does', () => {
   const custom = list({
-    config: { custom: true, items: [{ title: 'A', photo: '', source: '', unit: '' }] },
+    config: { custom: true, items: [{ title: 'A', image: '', source: '', unit: '' }] },
   });
   assert.deepEqual(errors({ pages: { home: page(custom) }, sources: {} }), []);
   // even a broken source shape is ignored on a Custom List

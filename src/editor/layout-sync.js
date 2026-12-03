@@ -127,7 +127,7 @@ const NOT_TEXT = new Set([
 ]);
 // the [data-edit] types a value is written into as the render writes it (preview-runtime.js
 // patchText: 'words' split into its words; a setting's inPlace.after then). Not 'rich' (a Text
-// widget's body: the dev server renders it) or 'photo' (its srcset, size and alt are the render's)
+// widget's body: the dev server renders it) or 'image' (its srcset, size and alt are the render's)
 const PATCHED = new Set(['text', 'multiline', 'number', 'words']);
 const isText = (v) => typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
 const blank = (v) => typeof v === 'string' && v.trim() === '';
@@ -142,7 +142,7 @@ const blank = (v) => typeof v === 'string' && v.trim() === '';
  * src/widgets/index.js); no widget is named here. Only when all of them can: each element gets
  * its value (write(el, value); a config value: then layout()) and the section counts as
  * rendered from the file as it is now (syncLayout won't render it). Anything else (a link,
- * other config, a value with properties, layout, a Text's body, a photo, an element not found,
+ * other config, a value with properties, layout, a Text's body, an image, an element not found,
  * a section already waiting for its render) changes nothing here: false, the section renders
  * as before (G13).
  */
@@ -314,7 +314,7 @@ export function holdScroll(doc) {
 /**
  * Only widget `id` of its rendered section (html: { sectionId: markup }) put in place of the one
  * shown, the rest of the section left as it is: a Text edit's end (Esc, a click away) shows the
- * text as the site renders it without the section, its photos and animations, being swapped and
+ * text as the site renders it without the section, its images and animations, being swapped and
  * played again (G3). False (nothing done) unless exactly its section was rendered and both have
  * the widget.
  */

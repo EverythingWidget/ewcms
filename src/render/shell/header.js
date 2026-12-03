@@ -11,10 +11,10 @@
  *
  * An item with "children" (one level) or "items" (the items of a content/en/sources list) opens a
  * dropdown; "all" labels its link to the item's own page. Items of a source with pages of their
- * own (a [param] page shows it) are listed with a photo and their photo count; other items (e.g.
+ * own (a [param] page shows it) are listed with an image and their image count; other items (e.g.
  * projects) by title and kind, linking to their spot on the item's page, or to their own site
  * when "linkOut" is on.
- *   "logo": a photo path; when set it replaces the site name as the header's logo
+ *   "logo": an image path; when set it replaces the site name as the header's logo
  *   "cta": { "show", "label", "page" | "item" | "href" } — a button at the end of the nav pill
  *     and the phone menu, when show is on and it has a label
  * The menu, close and clock labels are in strings.json "header". The title text (no logo) is
@@ -30,7 +30,7 @@ import {
   isExternal,
   ed,
   coverOf,
-  photosOf,
+  imagesOf,
   itemHref,
   itemSlug,
   slugify,
@@ -81,7 +81,7 @@ function itemsOf(ctx, item) {
 const spotHref = (items, p) =>
   p.linkOut && p.url ? p.url : `${items.page}#${itemSlug(p, items.schema)}`;
 
-/** Dropdown rows: photo, title and photo count (items with pages), or title and type. */
+/** Dropdown rows: image, title and image count (items with pages), or title and type. */
 const ddLinks = (ctx, items) =>
   items.pages
     ? items.list.map(
@@ -92,7 +92,7 @@ const ddLinks = (ctx, items) =>
             >${coverOf(a) ? img(ctx, coverOf(a), { decorative: true, sizes: '48px' }) : ''}</span
           >
           <span class="dd-link__name">${esc(a.title)}</span>
-          <span class="dd-link__count">${pad(photosOf(a).length)}</span>
+          <span class="dd-link__count">${pad(imagesOf(a).length)}</span>
         </a>
       </li>`,
       )

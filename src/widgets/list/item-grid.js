@@ -37,10 +37,10 @@ export const ITEM_WIDGETS = '/sections/0/widgets';
 export const GRID_STYLE_KEYS = [
   'padding',
   'spacing',
-  'photoRatio',
-  'photoFit',
-  'photoPlacement',
-  'textOverPhoto',
+  'imageRatio',
+  'imageFit',
+  'imagePlacement',
+  'textOverImage',
   'align',
   'titleSize',
 ];
@@ -51,12 +51,12 @@ export const STACK_ROWS_GAP = 2;
 /**
  * A preset's stack as grid widgets (Duplicate: a site template from a preset): each full
  * width, the first at row 1, each following the one before (a link, so an Auto one pushes
- * the rest down), its photo the preset's photo ratio. `newId` makes the widget ids.
+ * the rest down), its image the preset's image ratio. `newId` makes the widget ids.
  */
 export function stackToGrid(widgets, style, newId) {
   const ratio =
-    typeof style?.photoRatio === 'string' && style.photoRatio !== 'auto'
-      ? style.photoRatio.replace('/', ':')
+    typeof style?.imageRatio === 'string' && style.imageRatio !== 'auto'
+      ? style.imageRatio.replace('/', ':')
       : '';
   let prev = null;
   return (widgets || []).map((w) => {
@@ -68,7 +68,7 @@ export function stackToGrid(widgets, style, newId) {
       ...(prev ? { link: { to: prev, gap: STACK_ROWS_GAP } } : {}),
     };
     prev = id;
-    const sized = w.type === 'photo' && ratio ? { size: 'aspect', aspect: ratio } : {};
+    const sized = w.type === 'image' && ratio ? { size: 'aspect', aspect: ratio } : {};
     // an Aspect widget stores its rows: its 120 columns × the ratio
     if (sized.size) {
       const [rw, rh] = ratio.split(':').map(Number);

@@ -12,9 +12,9 @@
  *   content/<id>.json              shared by every language, next to the language folders (like
  *                               templates/): site.json, header.json (the menus), footer.json
  *                               (the footer: sections like a page's, no "kind"),
- *                               animations.json, redirects.json (a list) and photos.json:
- *                               every photo's alt text (media/ paths and R2 keys) plus the
- *                               sizes of photos uploaded to R2; written by the editor's Media
+ *                               animations.json, redirects.json (a list) and images.json:
+ *                               every image's alt text (media/ paths and R2 keys) plus the
+ *                               sizes of images uploaded to R2; written by the editor's Media
  *                               window and the upload (not by Save), committed by Publish
  *   content/en/strings.json        UI text of that language
  *
@@ -43,7 +43,7 @@ export const TEMPLATES = 'templates';
 export const TEMPLATE_ID = /^tpl-[a-z0-9]{4,12}$/;
 export const isTemplateId = (id) => typeof id === 'string' && TEMPLATE_ID.test(id);
 /** Presets a template can come from (src/widgets/list/presets.js PRESETS ids). */
-export const PRESET_FROM = Object.freeze(['preset:card', 'preset:plain', 'preset:panel', 'preset:row', 'preset:photo']);
+export const PRESET_FROM = Object.freeze(['preset:card', 'preset:plain', 'preset:panel', 'preset:row', 'preset:image']);
 /** A List's or a template's template: a preset (PRESET_FROM) or a site template id ("tpl-…"). */
 export const isTemplateRef = (id) => PRESET_FROM.includes(id) || isTemplateId(id);
 export const templateFile = (id) => `${TEMPLATES}/${id}.json`;
@@ -63,7 +63,7 @@ export const contentPath = (file) =>
 /**
  * The shape version of every content file: its first key, "version": 1. A file whose top level
  * is a list or a map keeps it under one key next to it: a source's "items", redirects.json
- * "redirects", photos.json "photos".
+ * "redirects", images.json "images".
  */
 export const VERSION = 1;
 
@@ -80,7 +80,7 @@ export const SITE = rootFile('site');
 /** The Header part: the menus (shell/header.js). */
 export const HEADER = rootFile('header');
 export const ANIMATIONS = rootFile('animations');
-export const PHOTOS = rootFile('photos');
+export const IMAGES = rootFile('images');
 export const REDIRECTS = rootFile('redirects');
 /**
  * The footer: a site part, rendered under every page, outside the view (shell/footer.js).
@@ -94,7 +94,7 @@ export const THEME = rootFile('theme');
 export const STRINGS = 'strings.json';
 
 /** The shared files at the content root (content/site.json, ...), next to templates/. */
-export const ROOT_FILES = [SITE, THEME, HEADER, FOOTER, ANIMATIONS, PHOTOS, REDIRECTS];
+export const ROOT_FILES = [SITE, THEME, HEADER, FOOTER, ANIMATIONS, IMAGES, REDIRECTS];
 /** Is `file` one of them? */
 export const isRootFile = (file) => ROOT_FILES.includes(file);
 
@@ -134,7 +134,7 @@ export const isSlug = (s) => SLUG.test(String(s ?? ''));
 
 /**
  * Top-level names that are not pages (pages/<name>/ can't be one): home and 404 (their files
- * are pages/index.json and pages/404/), the editor, Vite's assets, the photos, the sandbox.
+ * are pages/index.json and pages/404/), the editor, Vite's assets, the images, the sandbox.
  */
 export const RESERVED = ['home', '404', 'edit', 'assets', 'media', 'sandbox'];
 /** Is `name` a name no page can have in folder `parent` ('' the top)? */
@@ -239,8 +239,8 @@ export function contentFromFiles(files) {
     // the site's item templates by id (content/templates/tpl-*.json): the List's config.template
     templates: byId(templateIdOf),
     animations: files[ANIMATIONS] || {},
-    // { path or key: { alt, and for R2 photos width, height, srcset, color, lqip } }
-    photos: files[PHOTOS]?.photos || {},
+    // { path or key: { alt, and for R2 images width, height, srcset, color, lqip } }
+    images: files[IMAGES]?.images || {},
     redirects: Array.isArray(files[REDIRECTS]?.redirects) ? files[REDIRECTS].redirects : [],
     footer: files[FOOTER] || { sections: [] },
     // UI text of the templates (the menu): { nav: {...} }

@@ -116,7 +116,7 @@ test('buttons sit in the box, the › is last, focus rings the whole box', () =>
 });
 
 test('Alt+↑/↓ nudges only when the grip has focus, then keeps focus on the moved grip', () => {
-  // the ListField / PhotoList shape: preventDefault, stopPropagation, onmove, tick, focus the grip
+  // the ListField / ImageList shape: preventDefault, stopPropagation, onmove, tick, focus the grip
   assert.match(row, /e\.preventDefault\(\);/);
   assert.match(row, /e\.stopPropagation\(\);/);
   assert.match(row, /onmove\(index, to\)/);

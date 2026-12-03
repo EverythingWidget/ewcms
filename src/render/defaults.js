@@ -5,9 +5,9 @@
  *
  *   section  enabled: true, width: "contained", height: "auto"
  *   widget    size: "auto", config.enabled: true; its list settings' items: the setting's
- *            itemDefaults (src/widgets/index.js; the Hero's photos[].layer: "back")
+ *            itemDefaults (src/widgets/index.js; the Hero's images[].layer: "back")
  *   backdrop the page's (src/render/backdrop.js BACKDROP_DEFAULTS); and the other transition's
- *            options, and a backdrop without photos, are left out too
+ *            options, and a backdrop without images, are left out too
  *   section background  fit "cover", shade 50, place "center", tile 25
  *            (src/render/layout/background.js); a tile unless repeat, and a background without
  *            an image, are left out too

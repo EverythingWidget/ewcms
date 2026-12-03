@@ -67,7 +67,7 @@ test('the built-ins keep their checks, now declared on them', () => {
   // a Text: one line on a template; only it stores "join", only a Button "itemLink"
   const line = (t) => ({ style: 'paragraph', text: [{ t }] });
   assert.match(problems([{ type: 'text', body: [line('a'), line('b')] }]).join(), /has one line/);
-  assert.match(problems([{ type: 'photo', src: '', join: ', ' }]).join(), /\.join: only a text's/);
+  assert.match(problems([{ type: 'image', src: '', join: ', ' }]).join(), /\.join: only a text's/);
   assert.match(
     problems([{ type: 'text', body: [line('a')], itemLink: true }]).join(),
     /itemLink: only a button's/,
@@ -79,7 +79,7 @@ test('the built-ins keep their checks, now declared on them', () => {
   // only an inner List takes a source
   const src = { mode: 'item', from: 'people' };
   assert.match(
-    problems([{ type: 'photo', src: '', source: src }]).join(),
+    problems([{ type: 'image', src: '', source: src }]).join(),
     /no "source" in a template/,
   );
   assert.match(
@@ -120,7 +120,7 @@ test('guard: the shared checks never branch on a widget type', () => {
   ];
   const any = names.join('|');
   // a widget (widget, w, value, its def) compared by its type with a name, or a list of names
-  // (a setting's own type, 'text' or 'photo', is not a widget's: u.type, f.type, def.list)
+  // (a setting's own type, 'text' or 'image', is not a widget's: u.type, f.type, def.list)
   const nameCheck = new RegExp(
     `\\b(widget|w|value|def|t)\\??\\.type\\s*(===|!==)\\s*'(${any})'|'(${any})'\\s*(===|!==)\\s*(widget|w|value)\\??\\.type|case '(${any})'|\\['(${any})'\\s*,[^\\]]*\\]\\s*\\.includes`,
   );

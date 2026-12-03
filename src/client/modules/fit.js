@@ -7,7 +7,7 @@
  *               Never by its height; the other lines keep their style's size.
  *   Shrink to fit  a widget with "scale": true (.wgt--scale): its text laid out at its normal
  *               sizes at the widget's width (kept, --tkw: or its widest word's), scaled down as one, like a
- *               photo (--tks: the text body's zoom, never above 1), until it fits the widget's
+ *               image (--tks: the text body's zoom, never above 1), until it fits the widget's
  *               width (a word wider than it) and, a widget with a fixed height (Rows, Aspect),
  *               its height too. Same line breaks, same proportions. A fit line still fills the
  *               width (its size ÷ --tks).

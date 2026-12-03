@@ -1,10 +1,10 @@
 <!--
-  A palette slot as a card, like a photo's (Field type "photo"): its color as a 64px swatch, the
+  A palette slot as a card, like an image's (Field type "image"): its color as a 64px swatch, the
   slot's name in bold (the unsaved dot after it, its room always kept) and under it the hex.
   The page Style tab names where the color comes from: "Site color · #hex" (the site's value)
   while it follows the site, "Custom · #hex" for a page's own. Theme › Color's palette shows
   just the hex. Swatches are always at full color (never dimmed). A droplet button (where a
-  photo has Media) and the reset arrow (its 32px kept when there is none). The swatch and the
+  image has Media) and the reset arrow (its 32px kept when there is none). The swatch and the
   droplet open the color picker (ColorPickerPopover.svelte) under the swatch, 288px wide.
   The time it is open is one undo step (holdKey color:<edit> until it closes; typing
   or a pause would otherwise seal).
@@ -82,7 +82,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // as Field's photo card: 64px, the swatch its full height at the left, name and meta, buttons
+  // as Field's image card: 64px, the swatch its full height at the left, name and meta, buttons
   .slot {
     @include row(var(--space-3));
     height: 64px;

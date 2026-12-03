@@ -23,8 +23,8 @@ function block(src, start) {
   throw new Error(`unbalanced: ${start}`);
 }
 
-// the built-ins whose names aren't also a field's or [data-edit]'s type ('text', 'photo')
-const NAMES = BUILTIN_WIDGETS.map((w) => w.type).filter((t) => t !== 'text' && t !== 'photo');
+// the built-ins whose names aren't also a field's or [data-edit]'s type ('text', 'image')
+const NAMES = BUILTIN_WIDGETS.map((w) => w.type).filter((t) => t !== 'text' && t !== 'image');
 
 test('the patch code names no widget type (nor its classes or modules)', () => {
   assert.deepEqual(NAMES.sort(), ['button', 'embed', 'form', 'hero', 'list', 'map', 'video']);

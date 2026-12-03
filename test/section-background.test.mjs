@@ -27,7 +27,7 @@ import {
 
 const read = (f) => readFileSync(f, 'utf8');
 const F = 'pages/test/index.json';
-const ctx = { media: {}, photos: {}, site: {}, curtains: {} };
+const ctx = { media: {}, images: {}, site: {}, curtains: {} };
 const sec = (background, more = {}) => ({ id: 'sec-t001', widgets: [], background, ...more });
 
 test('a section without a background is as before', () => {

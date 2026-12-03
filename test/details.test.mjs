@@ -29,7 +29,7 @@ const txt = (property, style = 'label', more = {}) => ({
   ...more,
 });
 // the old project row on the template grid: number, title, type, year and the +/× on one
-// line (the summary); the details a template of their own: photo and text
+// line (the summary); the details a template of their own: image and text
 const at = (id, col, span, more = {}) => ({ id, layout: { base: { col, span, row: 1 } }, ...more });
 const dw = (config = {}) => ({
   ...at('wdg-dets', 116, 5),
@@ -56,7 +56,7 @@ const more = template({
   name: 'Project details',
   preview: { from: 'projects' },
   widgets: [
-    { type: 'photo', role: 'photo', src: [{ property: 'photo' }], ...at('wdg-pho0', 13, 50) },
+    { type: 'image', role: 'image', src: [{ property: 'image' }], ...at('wdg-pho0', 13, 50) },
     { ...txt('body', 'paragraph'), ...at('wdg-bod0', 68, 52) },
   ],
 });
@@ -105,13 +105,13 @@ test('markup: the summary is a button with aria-expanded / aria-controls, the de
     assert.equal(d.getAttribute('aria-labelledby'), s.id);
     assert.ok(d.hasAttribute('inert'));
     // the summary is the item's grid with the +/× at its place; the details the details'
-    // template's grid: photo and body, from the same item
+    // template's grid: image and body, from the same item
     assert.ok(
       s.querySelector('.sec--item > .wgt[data-tw="wdg-dets"] .li__toggle[aria-hidden="true"]'),
     );
     assert.equal(s.querySelector('.li__number').textContent.trim(), String(i + 1).padStart(2, '0'));
     assert.ok(d.querySelector('.sec--item > .wgt[data-tw="wdg-pho0"] img'));
-    assert.ok(!s.querySelector('.li__photo'));
+    assert.ok(!s.querySelector('.li__image'));
   });
 });
 

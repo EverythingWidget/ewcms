@@ -89,7 +89,7 @@ test('a slot is a card: swatch, name, hex or "Site color · #hex" / "Custom · #
   assert.match(s, /holdKey=\{edit && `color:\$\{edit\}`\}/);
   assert.match(s, /value=\{hex\}[\s\S]*?onchange=\{onpick\}/);
   assert.doesNotMatch(s, /import ColorPicker from|import Popover from/);
-  // a photo card's sizes and surface
+  // an image card's sizes and surface
   assert.match(s, /\.slot \{[^}]*height: 64px;[^}]*background: var\(--field-bg\);/);
   assert.match(s, /\.slot__thumb \{[^}]*width: 64px;[^}]*height: 64px;/);
 });

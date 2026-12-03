@@ -60,9 +60,9 @@ export function carouselChecks(content, widget, problem, deep = null) {
       'error',
       `config.template: no carousel inside a carousel (${tpl.name || c.template} holds one)`,
     );
-  if ((c.thumbnails ?? 'photos') === 'photos' && !flatWidgets(tpl).some((w) => w?.type === 'photo'))
+  if ((c.thumbnails ?? 'images') === 'images' && !flatWidgets(tpl).some((w) => w?.type === 'image'))
     problem(
       'warn',
-      `thumbnails: "photos" but ${tpl.name || c.template} has no photo: its thumbnails show numbers`,
+      `thumbnails: "images" but ${tpl.name || c.template} has no image: its thumbnails show numbers`,
     );
 }

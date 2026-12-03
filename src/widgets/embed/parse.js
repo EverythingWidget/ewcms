@@ -19,7 +19,7 @@ const YT_HOSTS = new Set([
   'www.youtube-nocookie.com',
 ]);
 
-/** The stored JSON key for each preset's value (Photo keeps `src`). Video is `url`, not
+/** The stored JSON key for each preset's value (Image keeps `src`). Video is `url`, not
  * `link`: a widget's top-level `link` is reserved for layout (layout.base.link). */
 export const EMBED_KEYS = Object.freeze({ map: 'address', video: 'url', embed: 'code' });
 

@@ -1,11 +1,11 @@
-// The Hero widget's look (./index.js): the name with its scattered drifting photos, and the
-// photo beside / behind styles. Bundled into the site's stylesheet (src/client/styles/main.scss).
+// The Hero widget's look (./index.js): the name with its scattered drifting images, and the
+// image beside / behind styles. Bundled into the site's stylesheet (src/client/styles/main.scss).
 @use '../../client/styles/tokens' as *;
 
 // the display font's widest average glyph, in em: sizes the longest word of the name to fit
 $hero-em-per-char: 0.6;
 
-/* ---------------- Hero: name + scattered drifting photos ---------------- */
+/* ---------------- Hero: name + scattered drifting images ---------------- */
 // An Auto hero has no content height of its own (all of it is positioned): it fills what its
 // section's preset height leaves below the navbar (--sec-h, _layout.scss; the screen without one)
 .wgt--auto > .hero {
@@ -20,7 +20,7 @@ $hero-em-per-char: 0.6;
   height: 100%;
   overflow-x: clip;
 
-  &__photos {
+  &__images {
     position: absolute;
     inset: 8px var(--pad) 70px;
   }
@@ -105,7 +105,7 @@ $hero-em-per-char: 0.6;
   }
 
   @media (max-width: $bp-sm) {
-    &__photos {
+    &__images {
       inset: 0 0 90px;
     }
     &__title {
@@ -178,8 +178,8 @@ $hero-em-per-char: 0.6;
   }
 }
 
-/* ---------------- Hero styles: photo beside / behind (style; scattered is the above) ---------------- */
-// the name's size beside or over one photo: smaller than scattered, capped by its longest word
+/* ---------------- Hero styles: image beside / behind (style; scattered is the above) ---------------- */
+// the name's size beside or over one image: smaller than scattered, capped by its longest word
 // (--hero-word) so it fits the width it has (--hero-room)
 @mixin hero-name-size($max) {
   font-size: min(#{$max}, calc(var(--hero-room) / (var(--hero-word, 1) * #{$hero-em-per-char})));
@@ -187,7 +187,7 @@ $hero-em-per-char: 0.6;
 
 .hero--beside,
 .hero--behind {
-  .hero__photo {
+  .hero__image {
     position: absolute;
     overflow: hidden;
     img {
@@ -212,9 +212,9 @@ $hero-em-per-char: 0.6;
   }
 }
 
-// text left, the first photo fills the right half (4px corners)
+// text left, the first image fills the right half (4px corners)
 .hero--beside {
-  .hero__photo {
+  .hero__image {
     top: 8px;
     right: var(--pad);
     bottom: 70px;
@@ -227,14 +227,14 @@ $hero-em-per-char: 0.6;
   }
 }
 
-// the first photo full-bleed under a dark gradient, the name bottom-left: its text in the
-// fixed colors over a photo (--hero-fg, --hero-muted: the theme's), not the Role colors'
+// the first image full-bleed under a dark gradient, the name bottom-left: its text in the
+// fixed colors over an image (--hero-fg, --hero-muted: the theme's), not the Role colors'
 .hero--behind {
   --color-text: var(--hero-fg);
   --smart-faded: var(--hero-muted);
 
   color: var(--hero-fg);
-  .hero__photo {
+  .hero__image {
     inset: 0;
     z-index: 0;
     &::after {
@@ -256,9 +256,9 @@ $hero-em-per-char: 0.6;
 }
 
 @media (max-width: $bp-sm) {
-  // phones: the photo on top, the name under it
+  // phones: the image on top, the name under it
   .hero--beside {
-    .hero__photo {
+    .hero__image {
       left: var(--pad);
       width: auto;
       bottom: 42%;

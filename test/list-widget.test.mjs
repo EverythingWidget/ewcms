@@ -22,11 +22,11 @@ import { countGroups, THIS_LIST } from '../src/editor/property-groups.js';
 import { layoutOptions, layoutParts, MISSING_OPTIONS } from '../src/editor/widget-layout.js';
 import { hideMissing } from '../src/render/layout/missing.js';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
-import { SITE_A, withPhoto } from './fixtures/index.mjs';
+import { SITE_A, withImage } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
-// the fixtures' people name their photo "cover": the List tests use them with a "photo" too
-const shown = withPhoto(base);
+// the fixtures' people name their image "cover": the List tests use them with a "image" too
+const shown = withImage(base);
 const F = 'pages/test/index.json';
 let n = 0;
 
@@ -74,27 +74,27 @@ test('each preset renders its own shape', () => {
       ['preset:plain', 'Plain'],
       ['preset:panel', 'Panel'],
       ['preset:row', 'Row'],
-      ['preset:photo', 'Photo'],
+      ['preset:image', 'Image'],
     ],
   );
-  // Photo: a photo only, no link, no text
-  const photo = shape('preset:photo').first;
-  assert.equal(photo.tagName, 'DIV');
-  assert.ok(photo.querySelector('.li__photo img'));
-  assert.equal(photo.querySelectorAll('.ts').length, 0);
-  // Card: a link, photo on top, then title and facts (the source's list properties)
+  // Image: an image only, no link, no text
+  const image = shape('preset:image').first;
+  assert.equal(image.tagName, 'DIV');
+  assert.ok(image.querySelector('.li__image img'));
+  assert.equal(image.querySelectorAll('.ts').length, 0);
+  // Card: a link, image on top, then title and facts (the source's list properties)
   const card = shape('preset:card').first;
   assert.equal(card.tagName, 'A');
   assert.ok(card.classList.contains('li--card'));
-  assert.equal(card.firstElementChild.className, 'li__w li__photo');
+  assert.equal(card.firstElementChild.className, 'li__w li__image');
   assert.deepEqual(
     [...card.querySelector('.li__text').children].map((c) => c.className),
     ['li__w li__title', 'li__w li__facts'],
   );
-  assert.ok(card.querySelector('.li__photo img'));
+  assert.ok(card.querySelector('.li__image img'));
   const p0 = people[0];
   assert.equal(card.querySelector('.li__facts').textContent.trim(), `${p0.role} · ${p0.location}`);
-  // Plain: no link around it; photo, title, body, and a button to the item's page
+  // Plain: no link around it; image, title, body, and a button to the item's page
   const plain = shape('preset:plain').first;
   assert.equal(plain.tagName, 'DIV');
   assert.deepEqual(
@@ -106,14 +106,14 @@ test('each preset renders its own shape', () => {
     card.getAttribute('href'),
   );
   assert.equal(plain.querySelector('.li__body').textContent.trim(), p0.body);
-  // Panel: photo, title and its photo count over it
+  // Panel: image, title and its image count over it
   const panel = shape('preset:panel').first;
   assert.ok(panel.classList.contains('li--panel'));
-  assert.equal(panel.querySelector('.li__count').textContent.trim(), String(p0.photos.length));
-  // Row: photo, title and facts (the photo left: style.scss)
+  assert.equal(panel.querySelector('.li__count').textContent.trim(), String(p0.images.length));
+  // Row: image, title and facts (the image left: style.scss)
   const row = shape('preset:row').first;
   assert.ok(row.classList.contains('li--row'));
-  assert.ok(row.querySelector('.li__photo img') && row.querySelector('.li__facts'));
+  assert.ok(row.querySelector('.li__image img') && row.querySelector('.li__facts'));
 });
 
 test('an empty source: the List’s empty state, not nothing', () => {
@@ -348,24 +348,24 @@ test('one hide rule: the page grid and a List item share it; its hint is strings
   }
 });
 
-test('presets are data: link and photoFirst on the entry decide the item', () => {
+test('presets are data: link and imageFirst on the entry decide the item', () => {
   const plain = PRESETS.find((p) => p.id === 'preset:plain');
   const card = PRESETS.find((p) => p.id === 'preset:card');
   assert.equal(plain.link, false);
-  assert.equal(card.photoFirst, true);
+  assert.equal(card.imageFirst, true);
   try {
     plain.link = true; // Plain as a link: the entry decides, not its name
     assert.equal(
       list({ template: 'preset:plain' }).el.querySelector('[data-list-item]').tagName,
       'A',
     );
-    card.photoFirst = false; // the photo inside the text stack
+    card.imageFirst = false; // the image inside the text stack
     const first = list({ template: 'preset:card' }).el.querySelector('[data-list-item]');
     assert.equal(first.firstElementChild.className, 'li__text');
-    assert.ok(first.querySelector('.li__text > .li__photo'));
+    assert.ok(first.querySelector('.li__text > .li__image'));
   } finally {
     plain.link = false;
-    card.photoFirst = true;
+    card.imageFirst = true;
   }
   assert.equal(
     list({ template: 'preset:plain' }).el.querySelector('[data-list-item]').tagName,
@@ -532,8 +532,8 @@ test('custom Panel like Photography: titles, counts, units, source covers, sourc
       template: 'preset:panel',
       columns: '2',
       items: [
-        { title: 'People', photo: people[0].cover, source: 'people', unit: 'models' },
-        { title: 'Places', photo: base.sources.places[0].cover, source: 'places', unit: 'places' },
+        { title: 'People', image: people[0].cover, source: 'people', unit: 'models' },
+        { title: 'Places', image: base.sources.places[0].cover, source: 'places', unit: 'places' },
       ],
     },
     { source: undefined },
@@ -541,7 +541,7 @@ test('custom Panel like Photography: titles, counts, units, source covers, sourc
   const items = [...el.querySelectorAll('[data-list-item]')];
   assert.equal(items.length, 2);
   assert.deepEqual(texts(el, '[data-list-item] .li__title'), ['People', 'Places']);
-  // counts from source lengths (two digits, as Photo panels showed them) + units
+  // counts from source lengths (two digits, as Image panels showed them) + units
   const counts = texts(el, '[data-list-item] .li__count');
   const two = (n) => String(n).padStart(2, '0');
   assert.equal(counts[0], `${two(people.length)} models`);
@@ -549,12 +549,12 @@ test('custom Panel like Photography: titles, counts, units, source covers, sourc
   // links to those source pages
   assert.ok(items[0].getAttribute('href')?.includes('people'));
   assert.ok(items[1].getAttribute('href')?.includes('places'));
-  // photos: each item's own (no cover taken from the source's items)
-  assert.ok(items[0].querySelector('.li__photo img, .li__photo picture, img'));
-  assert.ok(items[1].querySelector('.li__photo img, .li__photo picture, img'));
+  // images: each item's own (no cover taken from the source's items)
+  assert.ok(items[0].querySelector('.li__image img, .li__image picture, img'));
+  assert.ok(items[1].querySelector('.li__image img, .li__image picture, img'));
 });
 
-test('custom: own photo and link win over the pointed source', () => {
+test('custom: own image and link win over the pointed source', () => {
   const { el } = list(
     {
       custom: true,
@@ -564,7 +564,7 @@ test('custom: own photo and link win over the pointed source', () => {
           title: 'Custom',
           source: 'people',
           unit: 'models',
-          photo: 'people/noor-vermeer/01.jpg',
+          image: 'people/noor-vermeer/01.jpg',
           link: { href: 'https://example.com/x' },
         },
       ],
@@ -681,13 +681,13 @@ test('ListLead: Source Custom is config.custom, no Items switch', () => {
   assert.doesNotMatch(lead, /hideAdd/);
   assert.match(lead, /\bcards\b/);
   assert.match(lead, /addLabel="Add"/);
-  // field order: Title, Unit, Photo, Link, Source last
+  // field order: Title, Unit, Image, Link, Source last
   const list = readFileSync(new URL('../src/widgets/list/index.js', import.meta.url), 'utf8');
   const chunk = list.slice(list.indexOf("key: 'items'"));
-  const keys = [...chunk.matchAll(/\n\s+(title|unit|photo|link|source): \{ type:/g)].map(
+  const keys = [...chunk.matchAll(/\n\s+(title|unit|image|link|source): \{ type:/g)].map(
     (m) => m[1],
   );
-  assert.deepEqual(keys.slice(0, 5), ['title', 'unit', 'photo', 'link', 'source']);
+  assert.deepEqual(keys.slice(0, 5), ['title', 'unit', 'image', 'link', 'source']);
   const lf = readFileSync(new URL('../src/editor/svelte/ListField.svelte', import.meta.url), 'utf8');
   assert.match(lf, /lf--cards/);
   assert.match(lf, /border-color: var\(--c-line-hover\)/);
@@ -732,7 +732,7 @@ test('ListLead: Source Custom is config.custom, no Items switch', () => {
 
 test('resolveCustomItem: every key always present, empty when missing', () => {
   const ctx = { sources: { people: [{ id: 'a' }, { id: 'b' }] } };
-  const keys = ['count', 'href', 'link', 'photo', 'source', 'title', 'unit'];
+  const keys = ['count', 'href', 'image', 'link', 'source', 'title', 'unit'];
   const empty = resolveCustomItem(ctx, {});
   assert.deepEqual(Object.keys(empty).sort(), keys);
   for (const k of keys) assert.equal(empty[k], '', k);
@@ -747,7 +747,7 @@ test('resolveCustomItem: every key always present, empty when missing', () => {
   assert.deepEqual(Object.keys(shown.items[0]).sort(), keys);
 });
 
-test('Photo grid, Project list, Album cards and Album (the item) are gone: rejected, pointing to List', () => {
+test('Image grid, Project list, Album cards and Album (the item) are gone: rejected, pointing to List', () => {
   assert.equal(WIDGET_TYPES.grid, undefined);
   assert.equal(WIDGET_TYPES.projects, undefined);
   assert.equal(WIDGET_TYPES.albums, undefined);
@@ -760,7 +760,7 @@ test('Photo grid, Project list, Album cards and Album (the item) are gone: rejec
   });
   assert.match(
     checkContent('pages/x/index.json', page('grid')).join('; '),
-    /Photo grid \("grid"\) is gone: use a List/,
+    /Image grid \("grid"\) is gone: use a List/,
   );
   assert.match(
     checkContent('pages/x/index.json', page('projects')).join('; '),
@@ -776,7 +776,7 @@ test('Photo grid, Project list, Album cards and Album (the item) are gone: rejec
   );
 });
 
-test('Photo panels is gone: a "panels" widget is rejected, pointing to List', () => {
+test('Image panels is gone: a "panels" widget is rejected, pointing to List', () => {
   assert.equal(WIDGET_TYPES.panels, undefined);
   const page = {
     version: 1,
@@ -785,12 +785,12 @@ test('Photo panels is gone: a "panels" widget is rejected, pointing to List', ()
     sections: [{ id: 'sec-oldp', widgets: [{ id: 'wdg-oldp', type: 'panels', panels: [] }] }],
   };
   const out = checkContent('pages/x/index.json', page).join('; ');
-  assert.match(out, /Photo panels \("panels"\) is gone: use a List \("list"\)/);
+  assert.match(out, /Image panels \("panels"\) is gone: use a List \("list"\)/);
   assert.match(out, /"custom": true/);
 });
 
 // ---- which properties a preset shows: each role the property of its own name (no mapping)
-/** base with a "shots" source: title "name", photos "cover" and "still" (no "photo"). */
+/** base with a "shots" source: title "name", images "cover" and "still" (no "image"). */
 const shotsSchema = (props) => ({ title: 'name', label: 'Shots', properties: props });
 const shotsOf = (props) => ({
   ...base,
@@ -803,7 +803,7 @@ const shotsOf = (props) => ({
         name: 'n1',
         cover: 'people/noor/1.jpg',
         still: 'people/noor/2.jpg',
-        photos: ['a', 'b'],
+        images: ['a', 'b'],
       },
       {
         id: 'sec-2',
@@ -811,7 +811,7 @@ const shotsOf = (props) => ({
         name: 'n2',
         cover: 'people/daan/1.jpg',
         still: 'people/daan/2.jpg',
-        photos: ['c'],
+        images: ['c'],
       },
     ],
   },
@@ -820,28 +820,28 @@ const shotsOf = (props) => ({
 const coverOnly = shotsOf([
   { key: 'title', type: 'text' },
   { key: 'name', type: 'text' },
-  { key: 'cover', type: 'photo', label: 'Cover' },
-  { key: 'still', type: 'photo' },
-  { key: 'photos', type: 'photos' },
+  { key: 'cover', type: 'image', label: 'Cover' },
+  { key: 'still', type: 'image' },
+  { key: 'images', type: 'images' },
 ]);
 const shots = (config = {}) => ({ source: { mode: 'all', from: 'shots' }, config });
 const srcs = (el) =>
-  [...el.querySelectorAll('[data-list-item] .li__photo img')].map((i) => i.getAttribute('src'));
+  [...el.querySelectorAll('[data-list-item] .li__image img')].map((i) => i.getAttribute('src'));
 
 test('presets: each role the property of its own name, nothing guessed', () => {
   const { el } = list({ template: 'preset:card' }, shots(), coverOnly);
   // Title: the schema's declared title property ("name")
   assert.deepEqual(texts(el, '[data-list-item] .li__title'), ['n1', 'n2']);
-  // the count is the plain {photos}
+  // the count is the plain {images}
   const panel = list({ template: 'preset:panel' }, shots(), coverOnly).el;
   assert.deepEqual(texts(panel, '[data-list-item] .li__count'), ['2', '1']);
 });
 
-test('a source whose photo is "cover": Card without a photo, its items still whole', () => {
+test('a source whose image is "cover": Card without an image, its items still whole', () => {
   const { el, seen } = list({ template: 'preset:card' }, shots(), coverOnly);
   const items = el.querySelectorAll('[data-list-item]');
   assert.equal(items.length, 2);
-  // no "photo" property: no photo widget at all (cover / still are not guessed), no empty <img>
+  // no "image" property: no image widget at all (cover / still are not guessed), no empty <img>
   assert.deepEqual(srcs(el), []);
   assert.equal(el.querySelectorAll('[data-list-item] img').length, 0);
   // each item still links to its page and shows its title
@@ -852,14 +852,14 @@ test('a source whose photo is "cover": Card without a photo, its items still who
 test('no property mapping: no hook, a leftover config.properties is ignored and only warned', () => {
   assert.equal(WIDGET_TYPES.list.mapping, undefined);
   const plain = list({ template: 'preset:card' }, shots(), coverOnly).html;
-  const old = list({ template: 'preset:card', properties: { photo: 'still' } }, shots(), coverOnly);
+  const old = list({ template: 'preset:card', properties: { image: 'still' } }, shots(), coverOnly);
   assert.deepEqual(srcs(old.el), []); // not mapped
   assert.equal(old.html.replace(/w-ls\d+/g, ''), plain.replace(/w-ls\d+/g, ''));
   // ewcms check: a warning, not a problem
   const leftover = {
     ...newWidget('list', new Set()),
     id: 'wdg-map1',
-    config: { properties: { photo: 'still' } },
+    config: { properties: { image: 'still' } },
   };
   assert.deepEqual(WIDGET_TYPES.list.check(leftover), []);
   assert.match(WIDGET_TYPES.list.warn(leftover).join(), /config\.properties is no longer used/);
@@ -885,9 +885,9 @@ test('an inner List leftover config.properties is also only warned', () => {
     widgets: onGrid([
       {
         type: 'list',
-        role: 'photos',
+        role: 'images',
         source: { mode: 'all', from: 'people' },
-        config: { template: 'preset:card', columns: '4', properties: { photo: 'still' } },
+        config: { template: 'preset:card', columns: '4', properties: { image: 'still' } },
       },
     ]),
   });
@@ -938,8 +938,8 @@ test('no heading, no See all: a leftover heading or config.seeAll renders nothin
     widgets: onGrid([
       {
         type: 'list',
-        role: 'photos',
-        heading: 'Photos',
+        role: 'images',
+        heading: 'Images',
         source: { mode: 'all', from: 'people' },
         config: { template: 'preset:card', columns: '4' },
       },
@@ -954,19 +954,19 @@ test('no heading, no See all: a leftover heading or config.seeAll renders nothin
   assert.equal(CORE_STRINGS.list.seeAll, undefined);
 });
 
-test('no "first cover of a list" fallback: a custom item shows only its own photo', () => {
+test('no "first cover of a list" fallback: a custom item shows only its own image', () => {
   const custom = readFileSync(
     new URL('../src/widgets/list/custom.js', import.meta.url),
     'utf8',
   );
   assert.doesNotMatch(custom, /sourceCover|coverOf/);
   const it = resolveCustomItem(base, { title: 'P', source: 'people' });
-  assert.equal(it.photo, '');
+  assert.equal(it.image, '');
   const presets = readFileSync(
     new URL('../src/widgets/list/presets.js', import.meta.url),
     'utf8',
   );
-  assert.doesNotMatch(presets, /first\('photo'\)|first\('photos'\)/);
+  assert.doesNotMatch(presets, /first\('image'\)|first\('images'\)/);
 });
 
 test('Title: the declared title property only when its type fits', () => {
@@ -977,7 +977,7 @@ test('Title: the declared title property only when its type fits', () => {
     ]);
   const title = (ctx) => namesOf(ctx, 'shots').title;
   assert.equal(title(withName('text')), 'name');
-  assert.equal(title(withName('photo')), null); // declared, but not a text: none
+  assert.equal(title(withName('image')), null); // declared, but not a text: none
   const bare = withName('text');
   bare.schemas.shots = { ...bare.schemas.shots, title: undefined };
   assert.equal(title(bare), 'title'); // none declared: "title"

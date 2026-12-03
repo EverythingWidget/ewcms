@@ -32,8 +32,8 @@ test('the theme defines every item token', () => {
     'pad-m',
     'pad-l',
     'gap',
-    'photo-ratio',
-    'photo-fit',
+    'image-ratio',
+    'image-fit',
   ])
     assert.ok(root[`--item-${k}`], `--item-${k}`);
 });
@@ -45,8 +45,8 @@ test("the defaults are today's cards: no box, 4px radius, 16px gap; paddings on 
     [root['--item-border'], root['--item-shadow'], root['--item-pad']],
     ['inset 0 0 0 0 transparent', '0 0 0 0 transparent', '0px'],
   );
-  // border and shadow are box-shadow values listed together (never "none"); the photo 4:5, filled
-  assert.deepEqual([root['--item-photo-ratio'], root['--item-photo-fit']], ['4 / 5', 'cover']);
+  // border and shadow are box-shadow values listed together (never "none"); the image 4:5, filled
+  assert.deepEqual([root['--item-image-ratio'], root['--item-image-fit']], ['4 / 5', 'cover']);
   // the fill is no token: each item sets its own (an item in another's, test/color-templates)
   assert.equal(root['--item-bg'], undefined);
   for (const k of ['pad-s', 'pad-m', 'pad-l'])

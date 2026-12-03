@@ -63,7 +63,7 @@
     (schema?.properties || [])
       .filter(
         (p) =>
-          p.type === 'photos' || (from && Array.isArray(live.content.sources[from]?.[0]?.[p.key])),
+          p.type === 'images' || (from && Array.isArray(live.content.sources[from]?.[0]?.[p.key])),
       )
       .map((p) => [p.key, p.label || p.key]),
   );
@@ -83,7 +83,7 @@
       type,
       used[0] || schema?.title || 'title',
       'View',
-      listProps[0]?.[0] || 'photos',
+      listProps[0]?.[0] || 'images',
     );
   // where the item's widgets show now (the preview's rows.js: --fr / --frs), so a new widget
   // goes below the lowest one as it is seen (an Auto one's real height counts)

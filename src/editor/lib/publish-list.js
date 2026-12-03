@@ -39,7 +39,7 @@ const n = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /**
  * The default commit message. Content files only: "Content: update about, index (visual
- * editor)". With other files too, counted: "Update 3 content files, 2 photos, 1 theme file
+ * editor)". With other files too, counted: "Update 3 content files, 2 images, 1 theme file
  * (visual editor)". names: the content files' names; others: the other files ({ group }).
  */
 export function defaultMessage(names, others = []) {
@@ -50,7 +50,7 @@ export function defaultMessage(names, others = []) {
   const count = (group) => others.filter((f) => f.group === group).length;
   const parts = [
     names.length && n(names.length, 'content file'),
-    count('media') && n(count('media'), 'photo'),
+    count('media') && n(count('media'), 'image'),
     count('theme') && n(count('theme'), 'theme file'),
     count('other') && n(count('other'), 'other file'),
   ].filter(Boolean);

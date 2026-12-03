@@ -37,7 +37,7 @@ const card = (more = {}) =>
     basedOn: 'preset:card',
     clickable: true,
     widgets: onGrid([
-      { type: 'photo', role: 'photo', src: [{ property: 'cover' }] },
+      { type: 'image', role: 'image', src: [{ property: 'cover' }] },
       { type: 'text', role: 'title', body: [{ style: 'heading', text: [{ property: 'title' }] }] },
       {
         type: 'text',
@@ -137,9 +137,9 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
   const w = card().sections[0].widgets;
   assert.deepEqual(
     moveStack(w, 0, 2).map((x) => x.role),
-    ['title', 'facts', 'photo'],
+    ['title', 'facts', 'image'],
   );
-  for (const type of ['text', 'photo', 'button']) {
+  for (const type of ['text', 'image', 'button']) {
     // Add: on the grid, its own id, full width, following the last widget
     const next = card({ widgets: addAt(w, newStackWidget(type, 'title')) });
     assert.deepEqual(checkContent(T, next), [], type);
@@ -156,7 +156,7 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
   const gone = removeWidget(w, 1);
   assert.deepEqual(gone[1].layout.base.link, { to: w[0].id, gap: 2 });
   assert.deepEqual(checkContent(T, card({ widgets: gone })), []);
-  assert.deepEqual(newStackWidget('photo', 'cover').src, [{ property: 'cover' }]);
+  assert.deepEqual(newStackWidget('image', 'cover').src, [{ property: 'cover' }]);
   assert.equal(newStackWidget('button').itemLink, true);
   assert.equal(stackName(w[1]), 'Text · title');
   assert.equal(stackName({ type: 'button' }), 'Button');
@@ -215,7 +215,7 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.match(panel, /The whole item opens the item’s page/);
   assert.match(panel, /Its name in a List’s Template picker/);
   assert.match(panel, /Preview: the first item of /);
-  assert.doesNotMatch(panel, /Photo first|photoFirst/);
+  assert.doesNotMatch(panel, /Image first|imageFirst/);
   assert.match(panel, /set\('\/clickable', v\)/);
   assert.match(panel, /set\('\/name', v\)/);
   assert.doesNotMatch(panel, /label="Columns"\s+type="seg"/);

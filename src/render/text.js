@@ -17,7 +17,7 @@
  *   { property, format? }  a property element (./layout/elements.js): a property of the item the widget
  *                          shows (its source: ./layout/source.js) or a source's list (its
  *                          length: "people"), filled in when the page is built; format
- *                          "{value} photos"
+ *                          "{value} images"
  * A line can be a list item: "list": "bullet" | "number" (its style stays). On the site the lines
  * of one run of the same list are one <ul> / <ol> of <li>s (each with its style's class); while
  * edited every line stays one element (rich.js maps the caret by them), [data-list] on it, its

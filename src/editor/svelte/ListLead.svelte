@@ -84,7 +84,7 @@
       list: {
         title: { type: 'text', label: 'Title', width: 'half' },
         unit: { type: 'text', label: 'Unit (after the count)', width: 'half' },
-        photo: { type: 'photo', label: 'Photo' },
+        image: { type: 'image', label: 'Image' },
         link: { type: 'link', label: 'Link' },
         source: { type: 'source', label: 'Source' },
       },
@@ -117,7 +117,7 @@
       ptr: itemsPtr,
       label: listDef.label || 'Items',
       item: listDef.item ?? { ...CUSTOM_ITEM },
-      photo: null, // ListField (not PhotoList); photo is a sub-field of each item
+      image: null, // ListField (not ImageList); image is a sub-field of each item
       items: items.map((_, j) =>
         subs.map(([sub, type]) => field([...basePath, j, sub], type, sub, true)),
       ),
@@ -234,7 +234,7 @@
       {#snippet tip()}A <b>List</b> shows one copy of its template per item: the items of a list in
         Sources (Source: All, From URL) or the ones you add here (Custom); none: “Nothing here yet.”
         <b>Template</b>: how each item looks. A preset fills each element from the source's property of
-        the same name: <b>photo</b>, <b>body</b>, and the source's title property for <b>title</b>.
+        the same name: <b>image</b>, <b>body</b>, and the source's title property for <b>title</b>.
         A part the source has no property for is left out. To show other properties,
         <b>Duplicate</b> it and pick them in the template.{/snippet}
     </Field>

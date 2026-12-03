@@ -386,7 +386,7 @@
   const properties = $derived.by(() => {
     return from
       ? (live.schema(sourceFile(from))?.properties || []).filter((f) =>
-          [...BIND_TYPES.multiline, 'photos'].includes(f.type),
+          [...BIND_TYPES.multiline, 'images'].includes(f.type),
         )
       : [];
   });

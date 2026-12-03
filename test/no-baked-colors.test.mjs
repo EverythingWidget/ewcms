@@ -1,7 +1,7 @@
 // No baked colour (colour plan step 3): the chrome and widgets read the Role colors' roles and
 // smart colours only (src/render/colors.js), so a palette or theme change reaches everything.
 // A fixed colour is allowed only by design, named here: shades and scrims (black at n%), the
-// error colour, text over a photo, the engine's default palette and an album's glow. Hex, rgb(),
+// error colour, text over an image, the engine's default palette and an album's glow. Hex, rgb(),
 // hsl() and named colours (white, black, …: in a CSS value, not a word in code) count.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,11 +27,11 @@ const COLOR = new RegExp(
 const ALLOWED = [
   ['src/client/styles/_backdrop.scss', '#', 2, 'the backdrop fades through black (a scrim)'],
   ['src/client/ui/menu.js', 'rgba(', 2, "the phone menu's scrim (black at 0 and 35%)"],
-  ['src/widgets/list/style.scss', 'rgb(', 1, 'a text shadow over a photo (black at 80%)'],
-  ['default-site/theme/tokens.scss', 'rgb(', 9, 'the shades (black at n%) and the hero text over its photo'],
-  ['default-site/theme/tokens.scss', '#', 2, 'the error colour and the hero text over its photo'],
+  ['src/widgets/list/style.scss', 'rgb(', 1, 'a text shadow over an image (black at 80%)'],
+  ['default-site/theme/tokens.scss', 'rgb(', 9, 'the shades (black at n%) and the hero text over its image'],
+  ['default-site/theme/tokens.scss', '#', 2, 'the error colour and the hero text over its image'],
   ['src/render/colors.js', '#', 5, "the engine's default palette (today's default-site look)"],
-  ['src/render/helpers.js', 'hsl(', 1, "an album's glow, from its cover photo's colour (left as is)"],
+  ['src/render/helpers.js', 'hsl(', 1, "an album's glow, from its cover image's colour (left as is)"],
 ];
 
 const files = (dir) =>

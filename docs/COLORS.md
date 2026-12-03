@@ -17,7 +17,7 @@ section picks another role colors.
 
 Overriding colors is the exception: don't set a `--color-*`, `--smart-*` or `--palette-*`
 yourself, and keep color literals out of `theme/tokens.scss` (it holds what is fixed by design:
-fonts, radius, easing, `--error`, the shades `--shade-*` and the text over a photo `--hero-fg`,
+fonts, radius, easing, `--error`, the shades `--shade-*` and the text over an image `--hero-fg`,
 `--hero-muted`). To change a color, change the palette or one of the role colors in `content/theme.json`.
 
 ## The palette: `--palette-1` … `--palette-5`
@@ -117,7 +117,7 @@ section's color that see-through inside its items.
 (1 − opacity) × behind, as the browser does): a template's Background over its section's, a
 section's over the site's, Button and Line over their Background, Header and Curtain over the
 site's Background (the site Role colors' own Header and Curtain too). What is behind the site
-Role colors' own Background (the browser's canvas or a page's backdrop photo) isn't known, so text
+Role colors' own Background (the browser's canvas or a page's backdrop image) isn't known, so text
 on a see-through site Background isn't checked. Theme › Color shows each text role's and Line's
 contrast under its swatches the same way, as a hint, never a gate: a text role Pass or Fail, Line
 (decorative) only its ratio (3:1 shows well; the check doesn't warn about lines).

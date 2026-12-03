@@ -94,16 +94,16 @@ test('a record is the whole area: id, label, icon, subtitle, status, what it ope
 });
 
 test("each area's second line says what it holds, counted", () => {
-  const n = { pages: 5, photos: 35, sources: 3, items: 10, templates: 7 };
+  const n = { pages: 5, images: 35, sources: 3, items: 10, templates: 7 };
   const s = (id) => areaOf(id).subtitle(n);
   assert.equal(s('pages'), 'Site parts and 5 pages');
-  assert.equal(s('media'), '35 photos');
+  assert.equal(s('media'), '35 images');
   assert.equal(s('sources'), '3 sources, 10 items');
   assert.equal(s('theme'), 'Color, typography and layout');
   assert.equal(s('site-settings'), 'Name, SEO, forms and redirects');
   assert.equal(s('templates'), '7 templates');
   assert.equal(areaOf('templates').subtitle({ templates: 1 }), '1 template');
-  assert.equal(areaOf('media').subtitle({}), '0 photos');
+  assert.equal(areaOf('media').subtitle({}), '0 images');
   for (const a of AREAS) assert.ok(a.subtitle(n), a.id);
 });
 
@@ -352,7 +352,7 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
   const anim = src('svelte/AnimationsPanel.svelte');
   assert.ok(anim.indexOf('<MotionSettings') < anim.indexOf('title="Page entrance"'));
   const settings = src('svelte/SiteSettingsPanel.svelte');
-  for (const title of ['Name & Details', 'SEO', 'Forms', 'Photos'])
+  for (const title of ['Name & Details', 'SEO', 'Forms', 'Images'])
     assert.match(settings, new RegExp(`title="${title}"`), title);
   assert.match(settings, /<RedirectSettings \{live\} \/>/);
   assert.doesNotMatch(settings, /MotionSettings|Page entrance"|EntranceCurtain/);

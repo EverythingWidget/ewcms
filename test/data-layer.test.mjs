@@ -31,7 +31,7 @@ test('data layer contract: load, save, status and publish, the same names in bot
   assert.equal(loaded.mode, 'dev');
   assert.equal(loaded.files['site.json'].name, 'S');
   assert.equal(loaded.files['pages/index.json'].title, 'Home');
-  assert.ok('media' in loaded && 'photos' in loaded && typeof loaded.r2 === 'boolean');
+  assert.ok('media' in loaded && 'images' in loaded && typeof loaded.r2 === 'boolean');
 });
 
 test('the editor loads, saves, checks the status and publishes only through the data layer', () => {

@@ -72,7 +72,7 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
     st,
     /const title = \$derived\(\(s && typeof s\.name === 'string' && s\.name\.trim\(\)\) \|\| `Section \$\{at \+ 1\}`\);/,
   );
-  // .stb__name keeps its casing; .stb__count (a widget's PHOTO) stays uppercase
+  // .stb__name keeps its casing; .stb__count (a widget's IMAGE) stays uppercase
   const css = (cls) => st.slice(st.indexOf(`.${cls} {`), st.indexOf('}', st.indexOf(`.${cls} {`)));
   assert.doesNotMatch(css('stb__name'), /text-transform/);
   assert.match(css('stb__name'), /color: var\(--c-widget-accent\);/);

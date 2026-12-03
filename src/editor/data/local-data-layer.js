@@ -4,7 +4,7 @@
  * same data layer on the server (src/editor/server/local-data-layer.mjs). There is no editor in
  * production builds.
  *
- *   load()           → { mode, files: { [name]: data }, media, photos, r2, from }
+ *   load()           → { mode, files: { [name]: data }, media, images, r2, from }
  *   save(files)      → { ok, written: [name] }                     (files: { name: data })
  *   status()         → { branch, upstream, ahead, unpushed, files: [...] }
  *   publish(message) → { ok, hash, short, url, branch, files, ... }

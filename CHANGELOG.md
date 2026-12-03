@@ -8,6 +8,19 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: "image", not "photo" (#19).** Rename in a site's content: the widget type
+  `"photo"` → `"image"` (its class `photowidget` → `imagewidget`); `content/photos.json` →
+  `content/images.json`, its `"photos"` key → `"images"`; source property types and keys
+  `photo` / `photos` → `image` / `images` (schemas, items, `{ "bind": … }`, the Hero's and the
+  scroll backdrop's `photos` → `images`); `preset:photo` → `preset:image`; a list style's
+  `photoRatio`, `photoFit`, `photoPlacement` → `imageRatio`, `imageFit`, `imagePlacement`;
+  `settings/site.json` `ogPhoto` → `ogImage`; the animation `photo-reveal` → `image-reveal` and
+  the target `place.card.photo` → `place.card.image`. Nothing reads the old names (a leftover
+  `"photo"` widget only warns when it renders). The CLI is `ewcms images` and `--no-images` (was `photos` / `--no-photos`); the engine
+  exports `buildImages` (was `buildPhotos`). The editor says Image / Images. Kept: R2 object
+  keys stay `photos/<name>-<hash>-<width>.webp` (objects already in buckets, and content points
+  at them), and a site's own words (alt texts, its schema labels, "photography" pages).
+
 - **Breaking: every id prefix is three letters (#19).** Sections are `sec-…` (was `s-`),
   widgets `wdg-…` (was `w-`), item templates `tpl-…` (was `t-`; files
   `content/templates/tpl-….json`), source items `itm-…` (was `p-`) and pages `pag-…` (was `pg-`).

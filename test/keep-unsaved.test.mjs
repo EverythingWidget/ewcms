@@ -24,7 +24,7 @@ const memory = () => {
 
 test('unsaved edits kept over a dev-server reload, put back as one undo step', () => {
   const store = fresh();
-  addSection(store, F, 'photo');
+  addSection(store, F, 'image');
   store.markSaved([F]);
   store.set(F, '/meta', { title: 'Typed, not saved' });
   const s = memory();

@@ -23,46 +23,46 @@ test('an added Hero: all columns, 68 rows (Rows); other widgets still 40 × 6', 
   const hero = addWidget(store, F, 0, 'hero');
   assert.deepEqual(hero.layout.base, { col: 1, span: COLS, row: 1, rows: 68 });
   assert.equal(hero.size, 'rows');
-  const text = addWidget(store, F, 0, 'photo');
+  const text = addWidget(store, F, 0, 'image');
   assert.equal(text.layout.base.span, 40);
   assert.equal(text.layout.base.rows, 6);
   addSection(store, F, 'hero');
   assert.equal(store.current[F].sections[1].widgets[0].layout.base.span, COLS);
-  // an empty Hero (no photo, no name) is valid content and renders
+  // an empty Hero (no image, no name) is valid content and renders
   assert.deepEqual(checkContent(F, store.current[F]), []);
 });
 
 test('added widgets: col 1, below the lowest one as shown, never on top of each other', () => {
   const store = fresh();
-  addSection(store, F, 'photo');
+  addSection(store, F, 'image');
   const sec = () => store.current[F].sections[0];
   // the first one is an auto text at row 12 whose content takes 28 rows in the preview
   sec().widgets[0].size = undefined;
   sec().widgets[0].layout.base = { col: 1, span: 64, row: 12 };
-  const a = addWidget(store, F, 0, 'photo', {
+  const a = addWidget(store, F, 0, 'image', {
     shown: { [sec().widgets[0].id]: { row: 12, rows: 28 } },
   });
   assert.deepEqual([baseOf(a).col, baseOf(a).row], [1, 40]);
-  const widget = addWidget(store, F, 0, 'photo');
+  const widget = addWidget(store, F, 0, 'image');
   assert.equal(baseOf(widget).row, 46); // below a (6 rows); no preview: as stored
-  const c = addWidget(store, F, 0, 'photo', { shown: { bogus: { row: 1, rows: 'x' } } });
+  const c = addWidget(store, F, 0, 'image', { shown: { bogus: { row: 1, rows: 'x' } } });
   assert.equal(baseOf(c).row, 52);
   assert.deepEqual(checkContent(F, store.current[F]), []);
 });
 
-test('added text, button, form, lists: Auto (no rows); photo and hero as before', () => {
+test('added text, button, form, lists: Auto (no rows); image and hero as before', () => {
   const store = createStore();
   store.load({ [FT]: { version: 1, kind: 'page', id: 'pag-t047', sections: [] } });
   addSection(store, FT, 'text');
-  for (const t of ['button', 'form', 'list', 'photo', 'hero']) addWidget(store, FT, 0, t);
+  for (const t of ['button', 'form', 'list', 'image', 'hero']) addWidget(store, FT, 0, t);
   const ws = store.current[FT].sections[0].widgets;
   const by = Object.fromEntries(ws.map((w) => [w.type, w]));
   for (const t of ['text', 'button', 'form', 'list']) {
     assert.equal(by[t].size, undefined, t);
     assert.equal(by[t].layout.base.rows, undefined, t);
   }
-  assert.equal(by.photo.size, 'rows');
-  assert.equal(by.photo.layout.base.rows, 6);
+  assert.equal(by.image.size, 'rows');
+  assert.equal(by.image.layout.base.rows, 6);
   assert.equal(by.hero.layout.base.rows, 68);
   // stacked, never on one row
   const rows = ws.map((w) => w.layout.base.row ?? 1);
@@ -105,7 +105,7 @@ test('the widget pop-up stays closed after the user closes it (F14, F30)', () =>
 
 test('a duplicate is offset from the original as shown, not stacked below the section (F45)', () => {
   const store = fresh();
-  addSection(store, F, 'photo');
+  addSection(store, F, 'image');
   const sec = () => store.current[F].sections[0];
   sec().widgets[0].size = undefined; // an auto text at row 12, 28 rows tall in the preview
   sec().widgets[0].layout.base = { col: 1, span: 64, row: 12 };
@@ -149,7 +149,7 @@ test('a new Text is two thirds wide, not a third (F47)', () => {
   store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t144', sections: [] } });
   addSection(store, F);
   assert.equal(addWidget(store, F, 0, 'text').layout.base.span, 80);
-  assert.equal(addWidget(store, F, 0, 'photo').layout.base.span, 40);
+  assert.equal(addWidget(store, F, 0, 'image').layout.base.span, 40);
 });
 
 test('a new List is all columns wide, its tiles a useful size (F81)', () => {
@@ -163,7 +163,7 @@ test('a new List is all columns wide, its tiles a useful size (F81)', () => {
 
 test("a duplicate with a phone area of its own is offset on the phone grid too (G5)", () => {
   const store = fresh();
-  addSection(store, F, 'photo');
+  addSection(store, F, 'image');
   const sec = () => store.current[F].sections[0];
   const id = sec().widgets[0].id;
   sec().widgets[0].layout.phone = { col: 1, span: 60, row: 12, rows: 20 };

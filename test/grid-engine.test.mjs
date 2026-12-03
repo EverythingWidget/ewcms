@@ -19,7 +19,7 @@ const tpl = (section = {}) =>
     name: 'Card',
     section,
     widgets: onGrid([
-      { type: 'photo', role: 'photo', src: [{ property: 'cover' }] },
+      { type: 'image', role: 'image', src: [{ property: 'cover' }] },
       { type: 'text', role: 'title', body: [{ style: 'heading', text: [{ property: 'title' }] }] },
       { type: 'text', role: 'facts', body: [{ style: 'label', text: [{ property: 'place' }] }] },
     ]),
@@ -116,7 +116,7 @@ test('Add widget: on the grid, following the lowest widget the preview shows', (
   const ws = tpl().sections[0].widgets;
   // nothing measured: the last one
   assert.equal(addAt(ws, { type: 'text', body: [] }).at(-1).layout.base.link.to, 'wdg-g003');
-  // the photo shows lowest: under it
+  // the image shows lowest: under it
   const shown = {
     'wdg-g001': { row: 1, rows: 90 },
     'wdg-g002': { row: 4, rows: 6 },
@@ -186,7 +186,7 @@ test("a clickable template item's widgets are found by the pointer's position", 
   const sec = $('.sec--item');
   sec.getBoundingClientRect = box(100, 0, 300, 600);
   $('[data-tw="wdg-pho"]').getBoundingClientRect = box(100, 0, 300, 400);
-  $('[data-tw="wdg-nam"]').getBoundingClientRect = box(100, 380, 300, 120); // over the photo's foot
+  $('[data-tw="wdg-nam"]').getBoundingClientRect = box(100, 380, 300, 120); // over the image's foot
   $('[data-tw="wdg-met"]').getBoundingClientRect = box(100, 480, 300, 40); // a higher layer
   $('[data-tw="wdg-gone"]').getBoundingClientRect = box(100, 0, 300, 600);
   const ws = [...sec.children];

@@ -1,10 +1,10 @@
 <!--
-  The page's backdrop (src/render/backdrop.js): photos behind its sections as it scrolls, in the
-  page's Page motion tab (the Scroll backdrop card, ScrollBackdropCard.svelte), plain fields under a "Backdrop" heading. Its photos (PhotoList.svelte: drag a photo to move
-  it, Media to change, ✕ to remove, Add photo opens Media), then its effect: Scroll (a
+  The page's backdrop (src/render/backdrop.js): images behind its sections as it scrolls, in the
+  page's Page motion tab (the Scroll backdrop card, ScrollBackdropCard.svelte), plain fields under a "Backdrop" heading. Its images (ImageList.svelte: drag an image to move
+  it, Media to change, ✕ to remove, Add image opens Media), then its effect: Scroll (a
   direction) or Fade (direct or through black, Parallax, Scrub). The options sit in one slot of
   a fixed height, so switching Scroll and Fade moves nothing under it. The heading's switch turns
-  it off (enabled: false) without losing its photos. Every change is one undo step; a value
+  it off (enabled: false) without losing its images. Every change is one undo step; a value
   set back to its default is left out (BACKDROP_DEFAULTS), and so is an empty backdrop on
   save. The preview shows it at once (main.js syncBackdrop).
     live  reactive store; file  the page file
@@ -12,7 +12,7 @@
 <script>
   import { plural } from '../lib/format.js';
   import Field from './Field.svelte';
-  import PhotoList from './PhotoList.svelte';
+  import ImageList from './ImageList.svelte';
   import { openMedia } from './media.svelte.js';
   import {
     BACKDROP_DEFAULTS,
@@ -32,8 +32,8 @@
     // a copy: the store changes its objects in place, and a derived of the same object stays put
     return isObject(v) ? { ...v } : {};
   });
-  const photos = $derived(Array.isArray(b.photos) ? [...b.photos] : []);
-  const has = $derived(photos.some(Boolean));
+  const images = $derived(Array.isArray(b.images) ? [...b.images] : []);
+  const has = $derived(images.some(Boolean));
   // a stored value, or its default when it isn't one of the choices
   const valueOf = (key, list) => (list.includes(b[key]) ? b[key] : BACKDROP_DEFAULTS[key]);
   const LABELS = {
@@ -51,13 +51,13 @@
     Math.round((typeof b.shade === 'number' ? b.shade : BACKDROP_DEFAULTS.shade) * 100),
   );
   const items = $derived(
-    photos.map((_, i) => [
+    images.map((_, i) => [
       {
-        edit: `${file}#/backdrop/photos/${i}`,
+        edit: `${file}#/backdrop/images/${i}`,
         file,
-        ptr: `/backdrop/photos/${i}`,
-        type: 'photo',
-        label: `Photo ${i + 1}`,
+        ptr: `/backdrop/images/${i}`,
+        type: 'image',
+        label: `Image ${i + 1}`,
       },
     ]),
   );
@@ -69,23 +69,23 @@
     if (value === BACKDROP_DEFAULTS[key]) live.store.remove(file, ptr, { source: 'panel' });
     else live.store.set(file, ptr, value, { source: 'panel', key: `backdrop:${file}${ptr}` });
   }
-  const setPhotos = (list) => live.store.set(file, '/backdrop/photos', list, { source: 'panel' });
+  const setImages = (list) => live.store.set(file, '/backdrop/images', list, { source: 'panel' });
   function move(from, to) {
-    const list = [...photos];
+    const list = [...images];
     list.splice(to, 0, ...list.splice(from, 1));
-    setPhotos(list);
+    setImages(list);
   }
   function removeAt(i) {
-    const list = [...photos];
+    const list = [...images];
     list.splice(i, 1);
-    setPhotos(list);
+    setImages(list);
   }
-  /** Media opens to pick photos (they land at the end of the list, in the order picked). */
+  /** Media opens to pick images (they land at the end of the list, in the order picked). */
   function add() {
-    openMedia({ multi: { list: `${file}#/backdrop/photos`, item: '', photo: '' } });
+    openMedia({ multi: { list: `${file}#/backdrop/images`, item: '', image: '' } });
   }
 
-  const name = $derived(has ? `${plural(photos.length, 'photo')} · ${LABELS[effect]}` : '');
+  const name = $derived(has ? `${plural(images.length, 'image')} · ${LABELS[effect]}` : '');
 </script>
 
 <!-- a value picker (not tabs): a group of buttons, the picked one filled -->
@@ -106,7 +106,7 @@
   {#if name}<span class="pane__name">{name}</span>{/if}
   <Switch
     label="Show the backdrop"
-    title={!has ? 'Add a photo first' : on ? 'Shown behind the sections' : 'Hidden'}
+    title={!has ? 'Add an image first' : on ? 'Shown behind the sections' : 'Hidden'}
     disabled={!has}
     checked={has && on}
     onchange={(v) => set('enabled', v)}
@@ -115,14 +115,14 @@
 <div class={['fields', has && !on && 'bd--off']}>
   {#if !has}
     <Hint flush>
-      Photos behind the sections, one after another: the first at the top, the last until the end.
+      Images behind the sections, one after another: the first at the top, the last until the end.
       Section backgrounds sit on top.
     </Hint>
   {/if}
-  <PhotoList
-    label="Photos"
+  <ImageList
+    label="Images"
     {items}
-    addLabel="Add photo"
+    addLabel="Add image"
     onmove={move}
     onremove={removeAt}
     onadd={add}
@@ -131,18 +131,18 @@
       {@const f = fields[0]}
       <Field
         {...f}
-        value={photos[i]}
+        value={images[i]}
         unsaved={live.changed(file, f.ptr)}
         grab={ctl.grab}
         remove={ctl.remove}
         onvalue={(v) => (v ? live.store.set(file, f.ptr, v, { source: 'panel' }) : removeAt(i))}
       />
     {/snippet}
-  </PhotoList>
+  </ImageList>
   {#if has}
     <hr class="scroll-backdrop__line" />
     {@render choice('effect', 'Effect', options(EFFECTS), effect)}
-    <!-- the dim over the photos, for both effects; the value has a fixed width -->
+    <!-- the dim over the images, for both effects; the value has a fixed width -->
     <Field
       label="Shade"
       type="number"
@@ -184,7 +184,7 @@
           valueOf('direction', DIRECTIONS),
         )}
         <Hint flush class="scroll-backdrop__note">
-          The photos scroll by with the page; the last is fully in view at its end.
+          The images scroll by with the page; the last is fully in view at its end.
         </Hint>
       {/if}
     </div>
@@ -193,7 +193,7 @@
 
 <style lang="scss">
   // switched off: the labels and values go quiet (color only: nothing moves)
-  .bd--off :global(:is(.tf__label, .photo__label, .seg__btn)) {
+  .bd--off :global(:is(.tf__label, .image__label, .seg__btn)) {
     color: var(--c-text-faint);
   }
 

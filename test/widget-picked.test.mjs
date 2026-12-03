@@ -1,4 +1,4 @@
-// A widget picked in the preview: what its tab says, typing into a Text, Add widget, a photo
+// A widget picked in the preview: what its tab says, typing into a Text, Add widget, an image
 // shown at once.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,10 +40,10 @@ test('a picked widget has Add widget (to its section) next to its actions (F59)'
   );
 });
 
-test('a photo picked renders its widget again: its <img> shows at once (F75)', () => {
+test('an image picked renders its widget again: its <img> shows at once (F75)', () => {
   assert.match(
     src('MediaModal.svelte'),
     /live\.store\.set\(pick\.file, pick\.ptr, key, \{ source: 'panel', structure: true \}\);/,
   );
-  assert.match(src('GroupFields.svelte'), /const structure =\s+f\.type === 'photo' \|\|/);
+  assert.match(src('GroupFields.svelte'), /const structure =\s+f\.type === 'image' \|\|/);
 });

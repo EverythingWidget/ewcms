@@ -11,7 +11,7 @@
     picked), sourceIds, itemsOf(id) a source's items, nameOf(id, item) an item's name,
     onpick(value | undefined); onclear(): back to empty (the ✕ beside Change, when picked);
     store: the editor's store (the sources' schemas: a list's name, an
-    item's photo); label: its own label (a setting's, "Count of"), else by what it picks
+    item's image); label: its own label (a setting's, "Count of"), else by what it picks
     onsource(file, index): open Sources (SourcesModal.svelte); the item modal's edit
               buttons open it on top of that modal, which is there again when it closes.
               This field itself only changes the pick (the right-left button); editing a
@@ -46,16 +46,16 @@
   const current = $derived(items_ ? value?.source || '' : value || '');
   const uid = $props.id();
 
-  // the card: a list's name and count, or an item's name and photo (its first photo property)
+  // the card: a list's name and count, or an item's name and image (its first image property)
   const schema = $derived(current && store ? schemaFor(store, sourceFile(current)) : null);
   const picked = $derived(
     items_ && current ? (itemsOf(current).find((i) => i?.id === value?.id) ?? null) : null,
   );
-  const photo = $derived.by(() => {
+  const image = $derived.by(() => {
     const fs = schema?.properties || [];
-    for (const f of fs.filter((f) => f.type === 'photo'))
+    for (const f of fs.filter((f) => f.type === 'image'))
       if (typeof picked?.[f.key] === 'string' && picked[f.key]) return picked[f.key];
-    for (const f of fs.filter((f) => f.type === 'photos'))
+    for (const f of fs.filter((f) => f.type === 'images'))
       if (Array.isArray(picked?.[f.key]) && picked[f.key][0]) return picked[f.key][0];
     return '';
   });
@@ -87,8 +87,8 @@
       title={items_ ? 'Pick the item this widget shows' : 'Pick the source list'}
       onclick={(e) => (e.stopPropagation(), open())}
     >
-      {#if photo}
-        <img class="sc__tile" src={thumbUrl(photo)} alt="" {@attach fallback(photo)} />
+      {#if image}
+        <img class="sc__tile" src={thumbUrl(image)} alt="" {@attach fallback(image)} />
       {:else}
         <span class="sc__tile" aria-hidden="true">
           <i class="fa-solid fa-{!card ? 'plus' : items_ ? 'database' : 'table-cells'}"></i>
@@ -109,7 +109,7 @@
       onclick={(e) => (e.stopPropagation(), open())}
     />
     {#if card && onclear}
-      <!-- like the photo card's ✕: back to none -->
+      <!-- like the image card's ✕: back to none -->
       <Button
         size="small"
         icon="xmark"

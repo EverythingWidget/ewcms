@@ -11,7 +11,7 @@ import { save } from '../src/editor/server/local-data-layer.mjs';
 import { buildRoutes } from '../src/render/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { moveAt, movedIndex } from '../src/editor/lib/reorder.js';
-import { SITE_A, withPhoto } from './fixtures/index.mjs';
+import { SITE_A, withImage } from './fixtures/index.mjs';
 
 const src = (f) => fs.readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
 
@@ -57,7 +57,7 @@ test('source reorder: Save writes the new order to sources/<id>.json; every List
   const written = JSON.parse(fs.readFileSync(file, 'utf8')).items.map((it) => it.id);
   assert.deepEqual(written, [before.at(-1), ...before.slice(0, -1)]);
   // a List of the source (All) shows them in that order, as does every other
-  const content = withPhoto(loadContent(root));
+  const content = withImage(loadContent(root));
   const want = content.sources.people.map((p) => p.title);
   assert.equal(want[0], items[0].title);
   assert.deepEqual(titles(content, {}, { source: { mode: 'all', from: 'people' } }), want);
@@ -68,7 +68,7 @@ test('source reorder: Save writes the new order to sources/<id>.json; every List
 });
 
 test('Custom items reorder: the List shows them in their new order', () => {
-  const content = withPhoto(loadContent(SITE_A));
+  const content = withImage(loadContent(SITE_A));
   const items = [{ title: 'One' }, { title: 'Two' }, { title: 'Three' }];
   const custom = (list) => titles(content, { custom: true, template: 'preset:panel', items: list });
   assert.deepEqual(custom(items), ['One', 'Two', 'Three']);

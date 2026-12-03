@@ -1,8 +1,8 @@
-// The Photo widget's look (./index.js). Bundled into the site's stylesheet
+// The Image widget's look (./index.js). Bundled into the site's stylesheet
 // (src/client/styles/main.scss).
 
-/* ---------------- Photo widget (any page) ---------------- */
-.photowidget {
+/* ---------------- Image widget (any page) ---------------- */
+.imagewidget {
   &__figure {
     display: grid;
     gap: 12px;

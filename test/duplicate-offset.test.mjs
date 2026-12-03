@@ -69,7 +69,7 @@ test('shiftCol: right when it fits, left at the right edge, no shift when both o
 
 test('a duplicate lands two cells right and two down from the original', () => {
   const store = fresh();
-  const original = addWidget(store, F, 0, 'photo');
+  const original = addWidget(store, F, 0, 'image');
   place(store, original.id, { col: 10, span: 40, row: 8, rows: 6 });
   const before = snap(store, original.id);
   const [copyId] = duplicateWidgets(store, F, 0, [original.id]);
@@ -80,7 +80,7 @@ test('a duplicate lands two cells right and two down from the original', () => {
 
 test('a duplicate at the right edge offsets left instead, and stays inside the columns', () => {
   const store = fresh();
-  const original = addWidget(store, F, 0, 'photo');
+  const original = addWidget(store, F, 0, 'image');
   place(store, original.id, { col: 81, span: 40, row: 4, rows: 6 }); // 83 + 40 - 1 would be 122
   const [copyId] = duplicateWidgets(store, F, 0, [original.id]);
   const copy = baseOf(byId(store, copyId));
@@ -94,7 +94,7 @@ test('a full-width duplicate only moves down, and a neighbour stays put', () => 
   const store = fresh();
   const wide = addWidget(store, F, 0, 'list');
   place(store, wide.id, { col: 1, span: COLS, row: 1 });
-  const other = addWidget(store, F, 0, 'photo');
+  const other = addWidget(store, F, 0, 'image');
   place(store, other.id, { col: 70, span: 20, row: 20, rows: 6 });
   const beforeOther = snap(store, other.id);
   const [copyId] = duplicateWidgets(store, F, 0, [wide.id]);
@@ -108,7 +108,7 @@ test('a full-width duplicate only moves down, and a neighbour stays put', () => 
 test('a group keeps its shape, offset together, and the other widgets do not move', () => {
   const store = fresh();
   const a = addWidget(store, F, 0, 'text');
-  const b = addWidget(store, F, 0, 'photo');
+  const b = addWidget(store, F, 0, 'image');
   const c = addWidget(store, F, 0, 'button');
   place(store, a.id, { col: 8, span: 30, row: 5 });
   place(store, b.id, { col: 42, span: 24, row: 11, rows: 6 });
@@ -129,7 +129,7 @@ test('a group keeps its shape, offset together, and the other widgets do not mov
 
 test("a copy uses the original's shown row, and its phone area is offset on the phone grid", () => {
   const store = fresh();
-  const original = addWidget(store, F, 0, 'photo');
+  const original = addWidget(store, F, 0, 'image');
   place(store, original.id, { col: 4, span: 40, row: 12, rows: 6 }, { col: 2, span: 20, row: 12, rows: 20 });
   const [copyId] = duplicateWidgets(store, F, 0, [original.id], {
     shown: { [original.id]: { row: 20, rows: 28 } },
@@ -152,7 +152,7 @@ test("a copy uses the original's shown row, and its phone area is offset on the 
 test('duplicateWidget is the same path as duplicateWidgets, and the copy is free', () => {
   const store = fresh();
   const leader = addWidget(store, F, 0, 'text');
-  const follower = addWidget(store, F, 0, 'photo');
+  const follower = addWidget(store, F, 0, 'image');
   place(store, leader.id, { col: 5, span: 40, row: 3 });
   place(store, follower.id, { col: 5, span: 40, row: 12, rows: 6, link: { to: leader.id, gap: 2 } });
   const j = sec(store).widgets.findIndex((w) => w.id === follower.id);
@@ -180,8 +180,8 @@ test('the toolbar selects the copies after duplicating', () => {
 
 test('a duplicated group keeps follows between its members; a follow of someone outside is dropped', () => {
   const store = fresh();
-  const a = addWidget(store, F, 0, 'photo');
-  const b = addWidget(store, F, 0, 'photo');
+  const a = addWidget(store, F, 0, 'image');
+  const b = addWidget(store, F, 0, 'image');
   const outside = addWidget(store, F, 0, 'text');
   const c = addWidget(store, F, 0, 'button');
   place(store, a.id, { col: 8, span: 30, row: 5, rows: 6 });
@@ -201,8 +201,8 @@ test('a duplicated group keeps follows between its members; a follow of someone 
 
 test("resizing a duplicated leader moves its copy's follower (B' follows A')", () => {
   const store = fresh();
-  const a = addWidget(store, F, 0, 'photo');
-  const b = addWidget(store, F, 0, 'photo');
+  const a = addWidget(store, F, 0, 'image');
+  const b = addWidget(store, F, 0, 'image');
   place(store, a.id, { col: 8, span: 30, row: 5, rows: 6 });
   place(store, b.id, { col: 8, span: 30, row: 11, rows: 4, link: { to: a.id, gap: 0 } });
   const [a2, b2] = duplicateWidgets(store, F, 0, [a.id, b.id]);
@@ -224,8 +224,8 @@ test("resizing a duplicated leader moves its copy's follower (B' follows A')", (
 
 test("a group's phone follows are remapped the same way", () => {
   const store = fresh();
-  const a = addWidget(store, F, 0, 'photo');
-  const b = addWidget(store, F, 0, 'photo');
+  const a = addWidget(store, F, 0, 'image');
+  const b = addWidget(store, F, 0, 'image');
   place(
     store,
     a.id,

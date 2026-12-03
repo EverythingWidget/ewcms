@@ -31,11 +31,11 @@ test('resolve: custom values stay, [{ field }] takes the whole value, a format w
   const o = { item: noor };
   assert.equal(resolve('Plain text', { ...o, def: { type: 'text' } }), 'Plain text');
   assert.equal(resolve([{ property: 'title' }], { ...o, def: { type: 'text' } }), 'Noor Vermeer');
-  assert.equal(resolve([{ property: 'photos' }], { ...o, def: { list: 'photo' } }), noor.photos);
-  // a list of { src } (the hero's placed photos) gets the paths as { src }
+  assert.equal(resolve([{ property: 'images' }], { ...o, def: { list: 'image' } }), noor.images);
+  // a list of { src } (the hero's placed images) gets the paths as { src }
   assert.deepEqual(
-    resolve([{ property: 'photos' }], { ...o, def: { list: { src: 'photo' } } }),
-    noor.photos.map((src) => ({ src })),
+    resolve([{ property: 'images' }], { ...o, def: { list: { src: 'image' } } }),
+    noor.images.map((src) => ({ src })),
   );
   assert.equal(
     resolve([{ property: 'year', format: '({value}) {value}' }], { ...o, def: { type: 'text' } }),
@@ -59,13 +59,13 @@ test('resolve: a missing field is empty ({name} in the editor preview); a source
   assert.equal(resolve([{ property: 'title' }], { ...o, item: null }), '');
   // an empty value stays empty: no format around nothing
   assert.equal(resolve([{ property: 'nope', format: 'x {value}' }], o), '');
-  assert.deepEqual(resolve([{ property: 'photos' }], { ...o, item: null, def: { list: {} } }), []);
+  assert.deepEqual(resolve([{ property: 'images' }], { ...o, item: null, def: { list: {} } }), []);
   assert.equal(resolve([{ property: 'role' }], { item: {}, def: {} }), '');
   // the editor's preview shows what can't be filled, only in text
   const p = { ...o, placeholders: true };
   assert.equal(resolve([{ property: 'title' }], { ...p, item: null }), '{title}');
   assert.equal(resolve([{ t: 'By ' }, { property: 'x' }], { ...p, item: null }), 'By {x}');
-  assert.equal(resolve([{ property: 'x' }], { ...p, item: null, def: { type: 'photo' } }), '');
+  assert.equal(resolve([{ property: 'x' }], { ...p, item: null, def: { type: 'image' } }), '');
   // several fields in one text; a list is its length, an empty list 0
   const sources = { people: Array(12).fill({}), none: [] };
   assert.equal(
@@ -77,8 +77,8 @@ test('resolve: a missing field is empty ({name} in the editor preview); a source
     '12 people, 0 places',
   );
   assert.equal(
-    resolve([{ property: 'photos' }, { t: ' photos' }], o),
-    `${noor.photos.length} photos`,
+    resolve([{ property: 'images' }, { t: ' images' }], o),
+    `${noor.images.length} images`,
   );
   // the item's field wins over a source of the same name
   assert.equal(resolve([{ property: 'people' }], { ...o, item: { people: 'x' }, sources }), 'x');
@@ -121,7 +121,7 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
   assert.equal(out.config.link, noor.slug);
   assert.deepEqual(bound.title, [{ property: 'title' }]); // not changed in place
   assert.equal(bindTypeOf(t.settings[0]), 'text');
-  assert.equal(bindTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'photos')), 'photos');
+  assert.equal(bindTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')), 'images');
   assert.equal(bindTypeOf(WIDGET_TYPES.form.settings.find((f) => f.key === 'fields')), null);
   assert.equal(bindTypeOf({ key: 'link', type: 'link' }, { config: true }), 'link');
   assert.ok(
@@ -249,7 +249,7 @@ test('bindingProblems: schema-aware errors and warnings', () => {
               source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
             }),
             widget({
-              title: [{ property: 'photos' }],
+              title: [{ property: 'images' }],
               source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
             }),
             widget({
@@ -315,7 +315,7 @@ test('validation: the shape of bindings and items', () => {
     /"fields" must be a list of its own/,
   );
   assert.match(
-    one({ src: [{ property: 'cover', format: '{value}.jpg' }] }, 'photo'),
+    one({ src: [{ property: 'cover', format: '{value}.jpg' }] }, 'image'),
     /"src" must be one property/,
   );
   assert.match(
@@ -366,7 +366,7 @@ test('Save refuses bindings that do not fit the schema', () => {
   const bad = save(root, { [F]: page([{ property: 'nope' }]) });
   assert.equal(bad.status, 400);
   assert.match(bad.body.error, /people has no property "nope"/);
-  assert.equal(save(root, { [F]: page([{ property: 'photos' }]) }).status, 400);
+  assert.equal(save(root, { [F]: page([{ property: 'images' }]) }).status, 400);
   // a schema change that breaks a saved page's binding is refused too
   const schema = JSON.parse(
     fs.readFileSync(path.join(root, 'content/en/sources/people.schema.json')),
@@ -389,10 +389,10 @@ test('undo: typing in one field is one step until it is left (seal) or a pause',
   assert.equal(store.canUndo(), false);
 });
 
-test('a Photo in the first section loads at once; further down it loads lazily (F48)', () => {
+test('a Image in the first section loads at once; further down it loads lazily (F48)', () => {
   const ids = new Set();
-  const photo = (src) => ({ ...newWidget('photo', ids), src });
-  const page = [newSection(ids, [photo('media/a.jpg')]), newSection(ids, [photo('media/b.jpg')])];
+  const image = (src) => ({ ...newWidget('image', ids), src });
+  const page = [newSection(ids, [image('media/a.jpg')]), newSection(ids, [image('media/b.jpg')])];
   const html = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
   const tags = html.match(/<img[^>]*>/g);
   assert.equal(tags.length, 2);

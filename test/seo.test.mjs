@@ -4,7 +4,7 @@ import { paramPage } from '../scripts/test-layout.mjs';
 import { buildRoutes, sitemapXml } from '../src/render/routes.js';
 import { renderRoute } from '../src/render/render.js';
 import { contentFromFiles } from '../src/render/files.js';
-import { seoOf, seoWarnings, sharePhoto } from '../src/render/seo.js';
+import { seoOf, seoWarnings, shareImage } from '../src/render/seo.js';
 import { checkContent } from '../src/render/validate.js';
 
 const site = {
@@ -12,7 +12,7 @@ const site = {
   url: 'https://example.com',
   title: 'Site home',
   description: 'The site.',
-  ogPhoto: 'a/share.jpg',
+  ogImage: 'a/share.jpg',
 };
 const media = {
   'a/share.jpg': {
@@ -25,7 +25,7 @@ const media = {
 const content = (files, more = {}) => ({
   ...contentFromFiles({ 'site.json': { ...site, ...more }, ...files }),
   media,
-  photos: { 'a/share.jpg': { alt: 'A share' } },
+  images: { 'a/share.jpg': { alt: 'A share' } },
 });
 const routeOf = (c, path) => buildRoutes(c).routes.find((r) => r.path === path);
 
@@ -73,13 +73,13 @@ test('a page: its meta, else the site defaults; canonical override', () => {
   const c = content({
     'pages/a/index.json': {},
     'pages/b/index.json': {
-      meta: { description: 'B.', photo: 'b.jpg', canonical: '/a/', noindex: true },
+      meta: { description: 'B.', image: 'b.jpg', canonical: '/a/', noindex: true },
     },
   });
   const a = seoOf(c, routeOf(c, '/a/'));
   assert.equal(a.description, 'The site.');
   assert.equal(a.url, 'https://example.com/a/');
-  assert.deepEqual(a.photo, {
+  assert.deepEqual(a.image, {
     url: 'https://example.com/media/a/share-960.webp',
     width: 960,
     height: 480,
@@ -89,7 +89,7 @@ test('a page: its meta, else the site defaults; canonical override', () => {
   const b = seoOf(c, routeOf(c, '/b/'));
   assert.equal(b.description, 'B.');
   assert.equal(b.url, 'https://example.com/a/');
-  assert.equal(b.photo.url, 'https://example.com/media/b.jpg');
+  assert.equal(b.image.url, 'https://example.com/media/b.jpg');
   assert.equal(b.noindex, true);
   assert.doesNotMatch(sitemapXml(buildRoutes(c).routes, site.url), /\/b\//);
 });
@@ -100,20 +100,20 @@ test('[param] pages: the item title, body and cover, then the template meta', ()
     'pages/people/[person]/index.json': {
       ...paramPage('people/[person]', 'people'),
       section: 'People',
-      meta: { description: 'A person.', photo: 'p.jpg' },
+      meta: { description: 'A person.', image: 'p.jpg' },
     },
     'sources/people.json': {
       version: 1,
-      items: [{ title: 'Noor', body: 'Noor.', photos: ['n.jpg'] }, { title: 'Daan' }],
+      items: [{ title: 'Noor', body: 'Noor.', images: ['n.jpg'] }, { title: 'Daan' }],
     },
   });
   const noor = routeOf(c, '/people/noor/');
   assert.equal(noor.title, 'Noor | People | Site');
   assert.equal(noor.description, 'Noor.');
-  assert.equal(noor.photo, 'n.jpg');
+  assert.equal(noor.image, 'n.jpg');
   const daan = routeOf(c, '/people/daan/');
   assert.equal(daan.description, 'A person.');
-  assert.equal(daan.photo, 'p.jpg');
+  assert.equal(daan.image, 'p.jpg');
   const off = content({
     'pages/people/[person]/index.json': paramPage(
       'people/[person]',
@@ -133,7 +133,7 @@ test('site robots "noindex": every page noindex, an empty sitemap', () => {
   assert.doesNotMatch(sitemapXml(routes, site.url), /<url>/);
 });
 
-test('head: description, canonical, og, twitter card, robots, share photo size; <html lang>', () => {
+test('head: description, canonical, og, twitter card, robots, share image size; <html lang>', () => {
   const c = content(
     { 'pages/index.json': {}, 'pages/b/index.json': { meta: { noindex: true } } },
     { lang: 'nl' },
@@ -150,26 +150,26 @@ test('head: description, canonical, og, twitter card, robots, share photo size; 
   assert.match(out.head, /og:image:width" content="960"[\s\S]*og:image:height" content="480"/);
   assert.match(out.head, /twitter:card" content="summary_large_image"/);
   assert.equal(out.lang, 'nl');
-  const bare = content({ 'pages/index.json': {} }, { ogPhoto: undefined });
+  const bare = content({ 'pages/index.json': {} }, { ogImage: undefined });
   const home = renderRoute(buildRoutes(bare).routes[0], bare);
   assert.doesNotMatch(home.head, /og:image/);
   assert.match(home.head, /twitter:card" content="summary"/);
 });
 
-test('share photo: R2 keys and full URLs', () => {
+test('share image: R2 keys and full URLs', () => {
   const ctx = {
     site: { ...site, mediaUrl: 'https://photos.example.com/' },
     media: {},
-    photos: {
+    images: {
       'photos/x': { srcset: [{ key: 'photos/x-960.webp', w: 960 }], width: 960, height: 640 },
     },
   };
-  assert.equal(sharePhoto(ctx, 'photos/x').url, 'https://photos.example.com/photos/x');
+  assert.equal(shareImage(ctx, 'photos/x').url, 'https://photos.example.com/photos/x');
   assert.equal(
-    sharePhoto(ctx, 'https://cdn.example.com/y.jpg').url,
+    shareImage(ctx, 'https://cdn.example.com/y.jpg').url,
     'https://cdn.example.com/y.jpg',
   );
-  assert.equal(sharePhoto(ctx, ''), null);
+  assert.equal(shareImage(ctx, ''), null);
 });
 
 test('warnings: indexable pages without a description, long titles and descriptions', () => {

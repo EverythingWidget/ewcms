@@ -4,9 +4,9 @@
  *
  *   "title": "Models"                              custom: the widget's own value
  *   "title": [{ "property": "name" }]              the item's whole value (any property type:
- *                                                  a photo, a link, a list of photos), when
+ *                                                  an image, a link, a list of images), when
  *                                                  the types fit
- *   "title": [{ "property": "count" }, { "t": " photos" }]
+ *   "title": [{ "property": "count" }, { "t": " images" }]
  *                                                  text with properties (text settings only)
  *
  * The item: the first of the widget's source (./source.js: an item, the items of a list, the
@@ -18,7 +18,7 @@
  * only swaps values (resolveWidget, applied to every widget before it renders).
  *
  * Which settings can bind: every setting of a widget type (src/widgets/index.js
- * `settings`) and its config's links; a list of { src } binds to a photos property as a whole;
+ * `settings`) and its config's links; a list of { src } binds to an images property as a whole;
  * in a list of objects, each text subkey can be bound; the Text widget's lines hold property
  * runs (../text.js). BIND_TYPES (../property-types.js) says which property types fit each
  * setting type.
@@ -45,15 +45,15 @@ import {
 
 /**
  * The bind type of a setting's definition: its type, 'link' for a config link,
- * 'photos' for a list of { src } objects; null when it can't bind as a whole (other lists).
+ * 'images' for a list of { src } objects; null when it can't bind as a whole (other lists).
  */
 export function bindTypeOf(def, { config = false } = {}) {
   if (!def) return null;
   if (config) return def.type === 'link' ? 'link' : null;
   if (def.type === 'seg' || def.type === 'spot') return null; // a choice of looks: nothing to bind
   if (!def.list) return def.type || 'text';
-  if (def.list === 'photo') return 'photos';
-  return def.list.src === 'photo' ? 'photos' : null;
+  if (def.list === 'image') return 'images';
+  return def.list.src === 'image' ? 'images' : null;
 }
 
 /** The property keys of a source (its schema), null without a source. */
@@ -76,7 +76,7 @@ export function resolve(value, { def, placeholders = false, ...scope } = {}) {
       const name = value[0].property;
       const v = elementEmpty(value[0], scope) ? empty(def) : scopeFor(value[0], scope).item?.[name];
       if (v === undefined) return empty(def);
-      // an item's photo paths in a list of { src } (e.g. the hero's placed photos)
+      // an item's image paths in a list of { src } (e.g. the hero's placed images)
       return Array.isArray(v) && isObject(def?.list) ? v.map((src) => ({ src })) : v;
     }
     return value

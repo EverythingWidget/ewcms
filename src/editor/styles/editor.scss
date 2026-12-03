@@ -160,7 +160,7 @@ kbd {
 // then), not a dot.
 .tf__label::after,
 .sc__label::after,
-.photo__label::after,
+.image__label::after,
 .pane__head::after,
 .lirow:not(:has(.lirow__grip)) .lirow__name::after {
   @include unsaved-dot;
@@ -183,7 +183,7 @@ kbd {
 
 .tf.is-unsaved > .tf__label::after,
 .tf.is-unsaved .sc__label::after,
-.tf.is-unsaved .photo__label::after,
+.tf.is-unsaved .image__label::after,
 .pane__head.is-unsaved::after,
 .lirow.is-unsaved:not(:has(.lirow__grip)) .lirow__name::after {
   visibility: visible;
@@ -191,7 +191,7 @@ kbd {
 
 .tf.is-unsaved > .tf__label,
 .tf.is-unsaved .sc__label,
-.tf.is-unsaved .photo__label {
+.tf.is-unsaved .image__label {
   color: var(--c-text);
 }
 

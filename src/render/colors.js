@@ -747,7 +747,7 @@ const hexOf = (v, palette) => (v === 'transparent' || v === 'glass' ? null : isS
 /**
  * A color at `pct` percent over what is behind it, as the browser composites it (in sRGB):
  * pct × color + (1 − pct) × behind, as "#rrggbb". Solid (undefined or 100): the color itself;
- * see-through over nothing known (null: a photo, the page behind the site's Background): null.
+ * see-through over nothing known (null: an image, the page behind the site's Background): null.
  */
 export function blendOver(hex, pct, behind) {
   if (!hex) return null;
@@ -763,7 +763,7 @@ export function blendOver(hex, pct, behind) {
  * The fills as they render, see-through ones blended over what is behind them: { background,
  * button, line, header, curtain } as "#rrggbb", null when it can't be known. raw: the role values,
  * opacity: their percents, behind: what is under the Background (null for the site role colors:
- * the page behind it, the browser's canvas or a page's backdrop photo, isn't known), site: the
+ * the page behind it, the browser's canvas or a page's backdrop image, isn't known), site: the
  * site's Background as it renders (under the header and the curtain).
  */
 function fillsOf(raw, opacity, palette, behind, site) {
@@ -790,7 +790,7 @@ export const LINE_CONTRAST = Object.freeze({ key: 'line', on: 'background', min:
  * read against a fill (ROLES' on, min) and Line against Background, each { key, on, fg, bg,
  * ratio, min, pass, seeThrough }. fg, bg as they render ("#rrggbb"): a see-through fill blended
  * over what is behind it first; ratio null (not checked) when either can't be known (a
- * Transparent Line; a see-through Background over a photo). A template's Background, when it
+ * Transparent Line; a see-through Background over an image). A template's Background, when it
  * sets one, is its items' one fill ("transparent": its text is read against the section's).
  * textStyles: the text styles set, each { textStyle, … } against Background.
  */

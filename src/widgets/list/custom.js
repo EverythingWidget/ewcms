@@ -1,7 +1,7 @@
 /**
  * Custom List items (./index.js): config.custom + config.items. Each item is
- * { title, photo, link, source?, unit }; a pointed source fills the link when it is empty and
- * supplies the Panel count (how many items + unit). The photo is the item's own.
+ * { title, image, link, source?, unit }; a pointed source fills the link when it is empty and
+ * supplies the Panel count (how many items + unit). The image is the item's own.
  */
 import { pad } from '../../render/helpers.js';
 import { hrefOf, linkProblem } from '../../render/hrefs.js';
@@ -14,13 +14,13 @@ export const isCustom = (widget) => widget?.config?.custom === true;
 /** A new custom item (Add): empty texts; source left for the editor to pick. */
 export const CUSTOM_ITEM = Object.freeze({
   title: '',
-  photo: '',
+  image: '',
   source: '',
   unit: '',
 });
 
 /**
- * One custom config item as a List item for presets: title, photo (its own),
+ * One custom config item as a List item for presets: title, image (its own),
  * unit, source id, link (as written), href (own link or the pointed source's page) and count
  * (the pointed source's items, two digits as the Panel shows it: "04"; '' without one). Every key is always there, '' when empty. No
  * source-item id.
@@ -29,8 +29,8 @@ export function resolveCustomItem(ctx, raw = {}) {
   const title = typeof raw.title === 'string' ? raw.title : '';
   const unit = typeof raw.unit === 'string' ? raw.unit : '';
   const source = typeof raw.source === 'string' ? raw.source : '';
-  // its own photo only: nothing is taken from the pointed source's items
-  const photo = typeof raw.photo === 'string' ? raw.photo : '';
+  // its own image only: nothing is taken from the pointed source's items
+  const image = typeof raw.image === 'string' ? raw.image : '';
   let href = '';
   if (raw.link !== undefined && raw.link !== null)
     href = hrefOf(ctx, raw.link, 'a List item') || '';
@@ -40,7 +40,7 @@ export function resolveCustomItem(ctx, raw = {}) {
   const link = isObject(raw.link) || typeof raw.link === 'string' ? raw.link : '';
   const count =
     source && Array.isArray(ctx?.sources?.[source]) ? pad(ctx.sources[source].length) : '';
-  return { title, photo, link, href, unit, source, count };
+  return { title, image, link, href, unit, source, count };
 }
 
 /** config.items resolved for render and {items}. */
@@ -55,14 +55,14 @@ export const customItemsOf = (ctx, widget) =>
  */
 export function customItemProblem(it, where = 'item') {
   if (!isObject(it)) return `${where} must be an object`;
-  for (const k of ['title', 'photo', 'unit', 'source'])
+  for (const k of ['title', 'image', 'unit', 'source'])
     if (it[k] !== undefined && typeof it[k] !== 'string') return `${where}.${k} must be a text`;
   if (it.link !== undefined && it.link !== null) {
     const p = linkProblem(it.link);
     if (p) return `${where}.link: ${p}`;
   }
   const unknown = Object.keys(it).filter(
-    (k) => !['title', 'photo', 'link', 'source', 'unit'].includes(k),
+    (k) => !['title', 'image', 'link', 'source', 'unit'].includes(k),
   );
   if (unknown.length) return `${where} has no "${unknown[0]}"`;
   return null;

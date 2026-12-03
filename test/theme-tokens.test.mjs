@@ -236,7 +236,7 @@ test('M1: check warns about color tokens a site still sets (they color nothing o
     const w = themeWarning(loadSiteConfig(root));
     assert.match(w, /theme\/tokens\.scss sets 3 color token\(s\) \(--bg, --btn-bg, --type-label-color\)/);
     assert.match(w, /content\/theme\.json "palette" and "roleColors"/);
-    // fixed by design (text over a photo, the error colour, shades), or commented out: nothing to say
+    // fixed by design (text over an image, the error colour, shades), or commented out: nothing to say
     tokens('  --hero-fg: #fff;\n  --error: #e5776b;\n  // --bg: #000;');
     assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /color token/);
   } finally {

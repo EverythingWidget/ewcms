@@ -3,7 +3,7 @@
   (layoutParts, ../widget-layout.js), in order: its widget settings marked `tab: 'layout'` (a
   List's Arrangement, Columns, Gap: choices, as the Content tab's); one row of its size (Auto | Rows | Aspect,
   Aspect showing its ratio and opening the ratios under the group; it stays open after a pick)
-  and its layer (forward / backward) at the end; what it follows; its content box (a photo's
+  and its layer (forward / backward) at the end; what it follows; its content box (an image's
   Contain | Cover, else Fit | Fill); its placement; Shrink to fit (type.js "scale": its whole
   text scales down to fit). Auto height and Shrink to fit have a toolbar shortcut too
   (WidgetToolbar.svelte): both write through ../widget-layout.js. A line's Full-width line (the toolbar's): the
@@ -78,7 +78,7 @@
   let open = $state(false);
   let sizeSeg = $state();
   // its content box (../../render/layout/place.js): Fit | Fill (types with the switch) and its
-  // place; under Fill the place dims where it is (a photo's still crops: it stays)
+  // place; under Fill the place dims where it is (an image's still crops: it stays)
   const placement = $derived(placementOf(widget.type));
   const fill = $derived(fillOf(widget));
   const setBox = (box) => box !== (fill ? 'fill' : 'fit') && set({ box });

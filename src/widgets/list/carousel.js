@@ -2,16 +2,16 @@
  * The List's Carousel arrangement (step 11): config.arrangement "carousel" shows its items one
  * at a time in a fixed slide box, with a counter, thumbnails, arrows and the slide's credit.
  *
- *   "config": { "arrangement": "carousel", "counter": true, "thumbnails": "photos",
+ *   "config": { "arrangement": "carousel", "counter": true, "thumbnails": "images",
  *               "arrows": true, "credit": true, "slideRatio": "auto", "alsoGrid": true,
  *               "deepLink": true }
  *
  * counter     true (default) | false   "01 / 08", announced (aria-live polite)
- * thumbnails  "photos" (default) | "numbers" | "none"   a strip of buttons to each slide
+ * thumbnails  "images" (default) | "numbers" | "none"   a strip of buttons to each slide
  * arrows      true (default) | false   previous / next buttons on the slide box
  * credit      true (default) | false   the slide's {credit} under the box ({creditUrl} its link)
- * slideRatio  "auto" (default: the tallest slide's photo, so the box never changes height) |
- *             "4/5" | "3/2" | "16/9"; each photo fits in it
+ * slideRatio  "auto" (default: the tallest slide's image, so the box never changes height) |
+ *             "4/5" | "3/2" | "16/9"; each image fits in it
  * alsoGrid    false (default) | true   a Carousel / Grid switch (the grid: columns, gap)
  * deepLink    false (default) | true   "#3" in the page URL opens slide 3; moving updates it
  *
@@ -24,7 +24,7 @@ import { isObject } from '../../render/is.js';
 
 export const CAROUSEL = {
   counter: [true, false],
-  thumbnails: ['photos', 'numbers', 'none'],
+  thumbnails: ['images', 'numbers', 'none'],
   arrows: [true, false],
   credit: [true, false],
   slideRatio: ['auto', '4/5', '3/2', '16/9'],
@@ -62,18 +62,18 @@ export function carouselProblems(config, at = 'config') {
   return out;
 }
 
-/** The slide box's ratio: a fixed one, or the tallest of the items' photos (width / height). */
+/** The slide box's ratio: a fixed one, or the tallest of the items' images (width / height). */
 export function slideRatioOf(ctx, setting, items) {
   if (setting !== 'auto') return setting.replace('/', ' / ');
   const rs = items
-    .map((it) => (typeof it?.photo === 'string' ? ratio(ctx, it.photo) : 0))
+    .map((it) => (typeof it?.image === 'string' ? ratio(ctx, it.image) : 0))
     .filter((r) => r > 0);
   return rs.length ? Math.min(...rs).toFixed(4) : '4 / 5';
 }
 
 /**
  * The carousel's markup: `slides` each item's rendered markup, `items` the items (their
- * {photo}, {credit}, {creditUrl}), `grid` the same items as the grid ('' without alsoGrid).
+ * {image}, {credit}, {creditUrl}), `grid` the same items as the grid ('' without alsoGrid).
  */
 export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
   const n = slides.length;
@@ -98,8 +98,8 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
       : `<ol class="car__thumbs car__thumbs--${set.thumbnails}" data-car-thumbs>${items
           .map((it, i) => {
             const im =
-              set.thumbnails === 'photos' && typeof it?.photo === 'string'
-                ? img(ctx, it.photo, { decorative: true, sizes: '64px' })
+              set.thumbnails === 'images' && typeof it?.image === 'string'
+                ? img(ctx, it.image, { decorative: true, sizes: '64px' })
                 : '';
             return `<li><button class="car__thumb${i ? '' : ' is-active'}" type="button" data-goto="${i}" aria-controls="${id}-s${i + 1}" aria-label="${esc(t('carousel.show', { n: i + 1 }))}"${i ? '' : ' aria-current="true"'}><span class="car__num">${pad(i + 1)}</span>${im}</button></li>`;
           })

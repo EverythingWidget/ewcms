@@ -25,7 +25,7 @@ const ALLOW = {
   'ColorElement.svelte':
     'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
   'ColorSlot.svelte': 'the colour well / picker thumb',
-  'Field.svelte': 'reset, photo thumb, and number steppers — inner Field chrome',
+  'Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
   'Position.svelte': 'the position picker toggle and its grid cells',
   'EasePicker.svelte': 'the ease picker toggle and its option cells',
   'MediaModal.svelte': 'media picker tiles',
