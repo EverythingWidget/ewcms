@@ -6,7 +6,7 @@
 
 /**
  * Is `id` an id of `kind`: a section ('sec'), widget ('wdg'), source item ('itm') or page ('pag');
- * item templates are 'tpl' (src/render/files.js TEMPLATE_ID). Every prefix is three letters.
+ * item templates are 'tpl' (src/render/files.js TEMPLATE_ID). Every stored id has a three-letter prefix.
  */
 export const isId = (id, kind) => new RegExp(`^${kind}-[a-z0-9]{4,12}$`).test(String(id ?? ''));
 

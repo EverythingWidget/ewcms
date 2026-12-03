@@ -1,5 +1,6 @@
-// #19: every id prefix is three letters: sec- (section), wdg- (widget), tpl- (item template),
-// itm- (source item), pag- (page). The old one- and two-letter prefixes are refused.
+// #19: every stored id has a three-letter prefix: sec- (section), wdg- (widget), tpl- (item
+// template), itm- (source item), pag- (page). The old one- and two-letter prefixes are refused.
+// dd-, rc- and x- aren't stored ids, so they stay as they are.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';

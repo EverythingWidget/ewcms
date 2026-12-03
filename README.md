@@ -320,10 +320,13 @@ whose data is a list or a map keeps it under one key next to it: a source's `"it
 redirects.json's `"redirects"`, images.json's `"images"`. A change of shape bumps the version and
 converts the content in the same commit.
 
-**Item ids.** Every source item has a stable `id` (`"itm-k3x9"`: `itm-` and 4–12 lowercase letters or
+**Item ids.** Every stored id has a three-letter prefix (`sec-`, `wdg-`, `tpl-`, `itm-`, `pag-`).
+Every source item has a stable `id` (`"itm-k3x9"`: `itm-` and 4–12 lowercase letters or
 digits, unique in its source; given once, never changed; the editor's Add makes one): widgets
 and links point at items by it; its `slug` is only its URL and can change. A `cover` is the path
-of one of the item's own images (empty: the first).
+of one of the item's own images (empty: the first). Prefixes that aren't stored ids (the header
+dropdown's `dd-` DOM ids, the `rc-` role-color classes, the `x-` site widget types) stay as they
+are.
 
 ### Build / prerender ("SSR but static")
 
@@ -680,9 +683,10 @@ every section is a grid of **widgets** (`src/render/layout/`):
   phone area and its own phone link (desktop and phone links are separate once it has a phone
   area). Why 60: half of 120, so halving is exact; 120 columns on a 390px screen
   would be 3px cells.
-- **Ids:** every section and widget has a stable id (`sec-…`, `wdg-…`), given once when it is made
-  (`src/render/layout/ids.js`) and kept when it moves or changes. The editor finds them in the
-  preview by it (`data-sec`, `data-widget`, dev only).
+- **Ids:** every stored id has a three-letter prefix. Every section and widget has a stable id
+  (`sec-…`, `wdg-…`), given once when it is made (`src/render/layout/ids.js`) and kept when it
+  moves or changes. The editor finds them in the preview by it (`data-sec`, `data-widget`, dev
+  only). `dd-`, `rc-` and `x-` aren't stored ids, so they stay as they are.
 - **CSS:** positions are CSS variables on the elements (`--rows --mrows` on a section, its
   height preset a class: `.sec--h-third`, `.sec--h-half`, `.sec--h-full`,
   `--c --s --r --rs --z --ar --tk` and

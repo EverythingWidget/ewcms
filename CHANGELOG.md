@@ -24,7 +24,7 @@ say what a site must do before it bumps its pin.
   keys stay `photos/<name>-<hash>-<width>.webp` (objects already in buckets, and content points
   at them), and a site's own words (alt texts, its schema labels, "photography" pages).
 
-- **Breaking: every id prefix is three letters (#19).** Sections are `sec-…` (was `s-`),
+- **Breaking: every stored id has a three-letter prefix (#19).** Sections are `sec-…` (was `s-`),
   widgets `wdg-…` (was `w-`), item templates `tpl-…` (was `t-`; files
   `content/templates/tpl-….json`), source items `itm-…` (was `p-`) and pages `pag-…` (was `pg-`).
   Rename every stored id and every reference to it (widget links `"to"`, `config.template`,
