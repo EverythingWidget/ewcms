@@ -16,9 +16,8 @@ test('the panels a step apart; an image row link without a label above', () => {
     assert.match(tokens, new RegExp(`--gap-${k}: ${v}px;`));
   assert.match(read('src/editor/styles/editor.scss'), /gap: var\(--gap-fields\);/);
   const link = read('src/editor/svelte/LinkField.svelte');
-  assert.match(
-    link,
-    /<Field \{edit\} \{label\} \{unsaved\} bare=\{inline\} labelFor=\{uid\}>\s*\{#if inline\}\s*<Select\s[^>]*placeholder=\{label\}\s+aria-label=\{label\}/,
-  );
+  // (an image row's link: no label above, the list names itself)
+  assert.match(link, /<Field[^>]*bare=\{inline \|\| !!apply\}/);
+  assert.match(link, /<Select[^>]*placeholder=\{inline \? label : 'Pick…'\}\s+aria-label=\{label\}/);
   assert.match(read('src/editor/svelte/GroupFields.svelte'), /\{ inline: true \}/);
 });
