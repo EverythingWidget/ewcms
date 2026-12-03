@@ -23,7 +23,14 @@ export const photo = {
   drawing: ['img', 'w40 h4'],
   // in an item template (the Template editor): When a value is missing, and its photo (its
   // setting's inTemplate: a parts field there)
-  inTemplate: { missing: true },
+  inTemplate: {
+    missing: true,
+    check: (w, at, { gone }) => {
+      if (w.config?.width !== undefined)
+        gone(`${at}.config.width is gone (Photo width): give the photo its columns (its "layout")`);
+      return [];
+    },
+  },
   placement: { media: true, fill: true, place: 'center' },
   settings: [
     { key: 'src', label: 'Photo', type: 'photo', inTemplate: { binds: true } },

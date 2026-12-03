@@ -29,9 +29,10 @@ export const hideMissing = (config) => config?.missing !== 'show';
  */
 /** Empty for hiding: missing, null, '' or false. */
 const emptyElement = (element, scope) =>
-  elementEmpty(element, scope) || propertyValue(element.property, scopeFor(element, scope)) === false;
+  elementEmpty(element, scope) ||
+  propertyValue(element.property, scopeFor(element, scope)) === false;
 
-/** A button's value at `v` (its label or link) comes out empty: '' or elements that are all empty. */
+/** A goneIfEmpty value `v` (a Button's label or link) comes out empty: '' or elements that are all empty. */
 const comesOutEmpty = (v, scope) =>
   typeof v === 'string'
     ? !v.trim()
@@ -52,11 +53,10 @@ export function goneOf(widget, def, scope) {
     ...new Set(uses.filter((u) => emptyElement(u.element, scope)).map((u) => u.element.property)),
   ];
   let all = uses.length > 0 && uses.every((u) => emptyElement(u.element, scope));
-  // a button: an empty link or label is enough
-  if (widget?.type === 'button') {
-    const link = isObject(widget.config) ? widget.config.link : undefined;
-    if (Array.isArray(link) && comesOutEmpty(link, scope)) all = true;
-    if (Array.isArray(widget.label) && comesOutEmpty(widget.label, scope)) all = true;
+  // its type's goneIfEmpty (a Button's label and link): one of them empty is enough
+  for (const path of def?.goneIfEmpty || []) {
+    const v = path.split('.').reduce((o, k) => (isObject(o) ? o[k] : undefined), widget);
+    if (Array.isArray(v) && comesOutEmpty(v, scope)) all = true;
   }
   const needs = needsOf(widget).filter((k) => emptyElement({ property: k }, scope));
   return {

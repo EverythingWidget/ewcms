@@ -9,8 +9,7 @@
  * A source's items against its schema (required properties, types, photos) are checked by
  * checkItems (src/render/schemas.js): that needs the schema and the photos, not one file.
  */
-import { detailsProblems, detailsWidgetProblems } from '../widgets/list/details.js';
-import { CAROUSEL_KEYS, carouselProblems } from '../widgets/list/carousel.js';
+import { detailsProblems } from '../widgets/list/details.js';
 import { AREA_KEYS, storesRows } from './layout/grid.js';
 import { storedDefaults } from './defaults.js';
 import {
@@ -37,7 +36,13 @@ import {
 import { CORE_STRINGS } from './strings.js';
 import { checkTheme } from './theme.js';
 import { checkSchema } from './schemas.js';
-import { RETIRED_WIDGETS, WIDGET_TYPES } from '../widgets/index.js';
+import {
+  RETIRED_TEMPLATE_WIDGETS,
+  RETIRED_WIDGETS,
+  TEMPLATE_WIDGETS,
+  WIDGET_TYPES,
+  widgetType,
+} from '../widgets/index.js';
 import {
   COLS,
   HEIGHTS,
@@ -63,8 +68,6 @@ import { isObject } from './is.js';
 import { checkPagePalette, leftoverRoleColorsProblems, roleColorsProblems } from './colors.js';
 import { checkHeaderRows } from './header-rows.js';
 import { styleProblems } from '../widgets/list/item-style.js';
-import { innerSourceProblems } from '../widgets/list/nested.js';
-import { gapProblem } from '../widgets/list/index.js';
 import { SITE_SLOTS } from './custom-code.js';
 
 const typeOf = (v) =>
@@ -202,11 +205,11 @@ function checkCustomCodeSlot(v, at) {
     out.push(`${at}.needsConsent must be true or false`);
   }
   for (const key of Object.keys(v)) {
-    if (key !== 'html' && key !== 'needsConsent') out.push(`${at}.${key} is not a custom-code field`);
+    if (key !== 'html' && key !== 'needsConsent')
+      out.push(`${at}.${key} is not a custom-code field`);
   }
   return out;
 }
-
 
 /**
  * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone? }, item { label, page | item | href, all?, items?,
@@ -314,11 +317,7 @@ function checkDoc(file, d) {
     return [...out, ...checkSections(d.sections)];
   }
   if (d.kind !== 'page') out.push('"kind" must be "page" (a page file)');
-  out.push(
-    ...optional(d, { meta: 'object' }),
-    ...checkMeta(d.meta),
-    ...checkBackdrop(d.backdrop),
-  );
+  out.push(...optional(d, { meta: 'object' }), ...checkMeta(d.meta), ...checkBackdrop(d.backdrop));
   if (d.customCode !== undefined)
     out.push(
       '"customCode" must be left out: Custom code is site-wide (Site settings, content/site.json), not per page. Remove "customCode".',
@@ -920,17 +919,45 @@ function missingProblems(w, at) {
   return out;
 }
 
-/** A template button's link: bound elements, or a fixed link; a property inside "href" is refused. */
-function templateLinkProblems(w, at) {
-  const link = isObject(w.config) ? w.config.link : undefined;
-  if (w.type !== 'button' || link === undefined || isElements(link)) return [];
-  if (isObject(link) && (isElements(link.href) || isObject(link.href)))
-    return [
-      `${at}.config.link: a property goes in the link itself: write "link": [{ "property": "url" }], not { "href": … }`,
-    ];
-  const p = linkProblem(link);
-  return p ? [`${at}.config.link must be ${p}`] : [];
+/**
+ * A template widget's links (its type's config entries of type 'link', a Button's): bound
+ * elements, or a fixed link; a property inside "href" is refused.
+ */
+function templateLinkProblems(w, def, at) {
+  const out = [];
+  for (const c of def.config || []) {
+    if (c.type !== 'link') continue;
+    const link = isObject(w.config) ? w.config[c.key] : undefined;
+    if (link === undefined || isElements(link)) continue;
+    const key = `${at}.config.${c.key}`;
+    if (isObject(link) && (isElements(link.href) || isObject(link.href)))
+      out.push(
+        `${key}: a property goes in the link itself: write "${c.key}": [{ "property": "url" }], not { "href": … }`,
+      );
+    else {
+      const p = linkProblem(link);
+      if (p) out.push(`${key} must be ${p}`);
+    }
+  }
+  return out;
 }
+
+/**
+ * Keys only some types have on an item template, each declared there: a Text's "join"
+ * (inTemplate.join), a Button's "itemLink" (an inTemplate.fields row). Another type's is a problem.
+ */
+const TEMPLATE_ONLY_KEYS = {
+  join: {
+    takes: (def) => def.inTemplate?.join === true,
+    valid: (v) => typeof v === 'string',
+    only: "only a text's, a text (its first line's properties joined by it)",
+  },
+  itemLink: {
+    takes: (def) => (def.inTemplate?.fields || []).some((f) => f.key === 'itemLink'),
+    valid: (v) => v === true,
+    only: "only a button's, true (it opens the item's page)",
+  },
+};
 
 /** Template keys retired by the template grid (step I), and what replaced each. */
 const RETIRED_TEMPLATE_KEYS = {
@@ -952,92 +979,57 @@ const RETIRED_STYLE_KEYS = {
   titleSize: "the title text widget's own style",
 };
 
-/** One widget of an item template at `at`: its problems. */
+/**
+ * One widget of an item template at `at`: its problems. What a type adds is declared on it
+ * (src/widgets/index.js): a template-only type's own check and keys (Summary and details), its
+ * inTemplate.check (an inner List's source and settings, a Text's one line), whether it takes a
+ * source there (inTemplate.source) and its template-only keys (TEMPLATE_ONLY_KEYS).
+ */
 function checkTemplateWidget(w, at) {
   const out = [];
   if (!isObject(w)) return [`${at} must be an object`];
-  if (w.type === 'sideBySide')
-    return [
-      `${at}: Side by side is gone: place its widgets next to each other on the template's grid (each its own "layout")`,
-    ];
-  if (w.type === 'toggle')
-    return [
-      `${at}: the toggle is gone: a "details" widget (Summary and details) shows the +/× where it sits`,
-    ];
+  if (RETIRED_TEMPLATE_WIDGETS[w.type]) return [`${at}: ${RETIRED_TEMPLATE_WIDGETS[w.type]}`];
   if (w.details !== undefined)
     gone(
       `${at}.details is gone: the details are a template of their own, named by a "details" widget's "config.template"`,
     );
-  if (w.type === 'details') {
-    out.push(...detailsWidgetProblems(w, at));
+  const def = widgetType(w.type);
+  if (def?.templateOnly) {
+    out.push(...(def.check?.(w, at) || []));
     if (!isId(w.id, 'w')) out.push(`${at}: "id" must be a widget id like "w-7qpa"`);
     // its place has a height as any widget's (Rows: an item at least that tall): the one check
     out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
-    const extra = Object.keys(w).filter(
-      (k) => !['id', 'type', 'role', 'layout', 'layer', 'size', 'aspect', 'config'].includes(k),
-    );
+    const keys = def.inTemplate?.keys || [];
+    const extra = Object.keys(w).filter((k) => !keys.includes(k));
     if (extra.length)
       out.push(
-        `${at}: Summary and details has only id, type, role, layout, layer, size, aspect and config (not ${extra.join(', ')})`,
+        `${at}: ${def.label} has only ${keys.slice(0, -1).join(', ')} and ${keys.at(-1)} (not ${extra.join(', ')})`,
       );
     return out;
   }
   if (RETIRED_WIDGETS[w.type]) return [`${at}: ${RETIRED_WIDGETS[w.type]}`];
-  if (!WIDGET_TYPES[w.type])
+  if (!def)
     return [
-      `${at}: "${w.type}" is not a widget type (${Object.keys(WIDGET_TYPES)
-        .filter((t) => t !== 'list')
-        .join(', ')}, details)`,
+      `${at}: "${w.type}" is not a widget type (${[...Object.keys(WIDGET_TYPES), ...TEMPLATE_WIDGETS.map((d) => d.type)].join(', ')})`,
     ];
-  if (w.type === 'list') {
-    // an inner List (two levels: widgets/list/nested.js; loops and depth: bindingProblems)
-    out.push(...innerSourceProblems(w.source, at));
-    const tp = w.config?.template;
-    if (tp !== undefined && !isTemplateRef(tp))
-      out.push(`${at}.config.template must be a preset or a template id ("t-…")`);
-    const allowed = [
-      'template',
-      'columns',
-      'phoneColumns',
-      'gap',
-      'properties',
-      'arrangement',
-      ...CAROUSEL_KEYS,
-    ];
-    for (const k of Object.keys(w.config || {}))
-      if (!allowed.includes(k))
-        out.push(
-          `${at}.config.${k} is not an inner List setting (template, columns, gap, arrangement and the carousel's)`,
-        );
-    out.push(...carouselProblems(w.config, `${at}.config`));
-    const gp = gapProblem(w.config?.gap);
-    if (gp) out.push(`${at}.${gp}`);
-  } else if (w.source !== undefined)
+  if (w.source !== undefined && !def.inTemplate?.source)
     out.push(`${at}: no "source" in a template: the List gives each copy its item`);
-  // a template's Text is one line: another line is a Text of its own, placed on the grid
-  if (w.type === 'text' && Array.isArray(w.body) && w.body.length > 1)
-    out.push(
-      `${at}: a template's Text has one line (this one has ${w.body.length}): place each line as a Text of its own on the template's grid`,
-    );
+  out.push(...(def.inTemplate?.check?.(w, at, { gone }) || []));
   // on the grid, as a page's widget: the one grid check (layout, size, aspect, layer, box,
   // place, scale, config.enabled)
   if (!isId(w.id, 'w')) out.push(`${at}: "id" must be a widget id like "w-7qpa"`);
   out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
   if (w.role !== undefined && (typeof w.role !== 'string' || !ROLE.test(w.role)))
     out.push(`${at}.role must be a name in lowercase letters, digits and "-"`);
-  if (w.join !== undefined && (w.type !== 'text' || typeof w.join !== 'string'))
-    out.push(`${at}.join: only a text's, a text (its first line's properties joined by it)`);
-  if (w.itemLink !== undefined && (w.type !== 'button' || w.itemLink !== true))
-    out.push(`${at}.itemLink: only a button's, true (it opens the item's page)`);
-  out.push(...missingProblems(w, at), ...templateLinkProblems(w, at));
+  for (const [k, rule] of Object.entries(TEMPLATE_ONLY_KEYS))
+    if (w[k] !== undefined && (!rule.takes(def) || !rule.valid(w[k])))
+      out.push(`${at}.${k}: ${rule.only}`);
+  out.push(...missingProblems(w, at), ...templateLinkProblems(w, def, at));
   if (w.grow !== undefined)
     gone(
       `${at}.grow is gone (Fill the space): give the widget the columns it fills (its "layout")`,
     );
-  if (w.type === 'photo' && w.config?.width !== undefined)
-    gone(`${at}.config.width is gone (Photo width): give the photo its columns (its "layout")`);
-  const t = WIDGET_TYPES[w.type];
-  if (t.warn) warnings.push(...t.warn(w).map((p) => `${at} (${t.label}): ${p}`));
+  if (def.warn) warnings.push(...def.warn(w).map((p) => `${at} (${def.label}): ${p}`));
   return out;
 }
 

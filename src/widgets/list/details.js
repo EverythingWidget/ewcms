@@ -53,7 +53,10 @@ export const details = {
   // adding it turns off Whole item clickable (the item is the summary, not a link)
   clearsClickable: true,
   // in an item template (the Template editor): the details' template and how they open
+  // ewcms check on a template (src/render/validate.js): its own check, and only these keys
+  check: (w, at) => detailsWidgetProblems(w, at),
   inTemplate: {
+    keys: ['id', 'type', 'role', 'layout', 'layer', 'size', 'aspect', 'config'],
     fields: [
       {
         key: 'config/template',
@@ -168,7 +171,9 @@ export function detailsWidgetProblems(w, at) {
     typeof c.screenReaderName !== 'string' &&
     !isElements(c.screenReaderName)
   )
-    out.push(`${at}.config.screenReaderName must be a text or elements ([{ "property": "title" }])`);
+    out.push(
+      `${at}.config.screenReaderName must be a text or elements ([{ "property": "title" }])`,
+    );
   if (c.label !== undefined) out.push(`${at}.config.label is "screenReaderName"`);
   return out;
 }
@@ -195,7 +200,9 @@ export function detailsProblems(d) {
 
 const hasElements = (v) =>
   Array.isArray(v)
-    ? v.some((x) => (x && typeof x === 'object' && typeof x.property === 'string') || hasElements(x))
+    ? v.some(
+        (x) => (x && typeof x === 'object' && typeof x.property === 'string') || hasElements(x),
+      )
     : isObject(v)
       ? Object.values(v).some(hasElements)
       : false;

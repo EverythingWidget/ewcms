@@ -92,6 +92,14 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **Each widget type declares its own checks (#19).** `validate.js`, `layout/bindings.js`,
+  `layout/missing.js` and the editor's `template-origin.js` no longer name a widget type; they
+  ask its definition: `inTemplate.check`, `inTemplate.source`, `inTemplate.keys` with
+  `templateOnly`, `ownItems`, `checkBindings`, `goneIfEmpty` and `templateOf` (the format: the
+  top of `src/widgets/index.js`). A site's own widget can declare the same. The retired template
+  widgets (`sideBySide`, `toggle`) are `RETIRED_TEMPLATE_WIDGETS`. The list of types in "is not a
+  widget type" now names every type a template takes (the List too).
+
 - **A section's background image (new).** A section can have `background` `{ image, fit, shade,
   place, tile }`: an image under its widgets, `fit` `cover` (default), `contain` or `repeat`
   (tiles `tile`% of the section's width, 5–100, default 25), a `shade` veil of the role

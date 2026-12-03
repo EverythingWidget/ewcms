@@ -23,6 +23,8 @@ export const button = {
   // in an item template (the Template editor): When a value is missing, its label (its
   // setting's inTemplate), whether it opens the item's page (a template's only), and its link
   // (its config entry's inTemplate)
+  // an empty label or link (bound, coming out empty) leaves it out (../../render/layout/missing.js)
+  goneIfEmpty: ['label', 'config.link'],
   inTemplate: {
     missing: true,
     fields: [

@@ -33,7 +33,17 @@ export const text = {
   scaleToFit: true,
   settings: [{ key: 'body', label: 'Text', type: 'rich' }],
   // in an item template (the Template editor): When a value is missing, and Between facts
-  inTemplate: { missing: true, join: true },
+  inTemplate: {
+    missing: true,
+    join: true,
+    // a template's Text is one line: another line is a Text of its own, placed on the grid
+    check: (w, at) =>
+      Array.isArray(w.body) && w.body.length > 1
+        ? [
+            `${at}: a template's Text has one line (this one has ${w.body.length}): place each line as a Text of its own on the template's grid`,
+          ]
+        : [],
+  },
   // its words aren't a field in the editor's Content tab: where they are typed
   hint:
     'Type the text in the preview: with the widget picked, just type (or press Enter, or ' +
@@ -75,13 +85,15 @@ export const text = {
           ? ' data-anim="page.intro"'
           : '';
     return html`<div class="text">
-      <div class="text__body" ${widget.ed('body', 'rich', { inline: true })}${names}>${renderBody(body, {
-        value,
-        known,
-        href: (link) => hrefOf(ctx, link, 'a text link') || '#',
-        attrs,
-        placeholder: editable ? PLACEHOLDER : '',
-      })}</div>
+      <div class="text__body" ${widget.ed('body', 'rich', { inline: true })}${names}>
+        ${renderBody(body, {
+          value,
+          known,
+          href: (link) => hrefOf(ctx, link, 'a text link') || '#',
+          attrs,
+          placeholder: editable ? PLACEHOLDER : '',
+        })}
+      </div>
     </div>`;
   },
 };

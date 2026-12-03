@@ -13,6 +13,7 @@
  * and its title row says how many Lists use the template (listUses, usesLabel).
  */
 import { FOOTER, HEADER, pageIdOf, templateIdOf } from '../../render/files.js';
+import { widgetType } from '../../widgets/index.js';
 
 export const MAX_ORIGINS = 2;
 
@@ -46,11 +47,11 @@ export const backLabelOf = (stack, nameOf) => {
   return top ? `Back to ${top.label}` : 'Back to templates';
 };
 
-/** The Lists in `value` (any depth) whose config.template is `id`. */
+/** The widgets in `value` (any depth) whose type's templateOf (a List's config.template) is `id`. */
 function countLists(value, id) {
   if (Array.isArray(value)) return value.reduce((n, v) => n + countLists(v, id), 0);
   if (!value || typeof value !== 'object') return 0;
-  let n = value.type === 'list' && value.config?.template === id ? 1 : 0;
+  let n = widgetType(value.type)?.templateOf?.(value) === id ? 1 : 0;
   for (const v of Object.values(value)) n += countLists(v, id);
   return n;
 }

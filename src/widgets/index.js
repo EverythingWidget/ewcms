@@ -101,6 +101,25 @@
  *               editTemplate: true: Duplicate template / Edit template under the picker, as
  *                     a page List has (an inner List's Template, Summary and details' Details
  *                     template). Edit template's Back returns to this template.
+ *             More in inTemplate, for `ewcms check` on an item template (src/render/validate.js
+ *             checkTemplateWidget; nothing there names a type):
+ *               check(widget, at, { gone }): its problems there beyond the grid's (an inner
+ *                     List's source and settings, a Text's one line); gone(message) warns
+ *               source: true: it can have a "source" there (an inner List); others can't
+ *               keys: a templateOnly type's only keys (Summary and details)
+ *               join: true also lets it store "join"; a fields row with key 'itemLink' lets
+ *                     it store "itemLink" (a Button's)
+ *   templateOnly  optional true: only on an item template (TEMPLATE_WIDGETS); its check(widget,
+ *             at) and inTemplate.keys are all validate.js checks there
+ *   ownItems(widget)  optional: true when it shows its own items, not a source's (a Custom
+ *             List): a source left on it is unused, never a problem (../layout/bindings.js)
+ *   checkBindings(content, widget, problem, deep)  optional: its problems that need the whole
+ *             content (a List's carousel against its template), on a page and in a template;
+ *             problem(level, message), deep: the page's count of deep-linked carousels
+ *   goneIfEmpty  optional: its values ('label', 'config.link') any one of which, bound and
+ *             coming out empty, leaves it out (a Button: ../layout/missing.js)
+ *   templateOf(widget)  optional: the item template it shows its items with (a List's
+ *             config.template; the editor's template uses, src/editor/lib/template-origin.js)
  *   hint      optional: a line the editor shows first in its Content tab (a Text: where its
  *             words are typed)
  *   defaults  a new widget of this type (Add widget)
@@ -161,6 +180,17 @@ export const RETIRED_WIDGETS = Object.freeze({
     'Album cards ("albums") is gone: use a List ("list") with a Card template ("preset:card", or "t-acrp" / "t-acrl")',
   album:
     'Album (the item) ("album") is gone: use a List ("list") with a From URL source and a template ("preset:plain", or a site template such as "t-albp" / "t-albl")',
+});
+
+/**
+ * Template-only widget types that are gone (an item template's), each with what to do instead:
+ * a template that still has one is rejected (src/render/validate.js).
+ */
+export const RETIRED_TEMPLATE_WIDGETS = Object.freeze({
+  sideBySide:
+    'Side by side is gone: place its widgets next to each other on the template\'s grid (each its own "layout")',
+  toggle:
+    'the toggle is gone: a "details" widget (Summary and details) shows the +/× where it sits',
 });
 
 /**

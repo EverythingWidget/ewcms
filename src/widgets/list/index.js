@@ -75,6 +75,7 @@ import { gridStyle, itemSection, itemWidgets } from './item-grid.js';
 import { templateOfPath } from './template-preview.js';
 import { detailsOf, nameOf, opensHtml, toggleHtml } from './details.js';
 import { innerItems, innerKeys } from './nested.js';
+import { carouselChecks, innerListProblems } from './checks.js';
 import {
   CAROUSEL,
   carouselHtml,
@@ -283,7 +284,18 @@ export const list = {
   drawing: [{ grid: 3 }, 'w40 h4'],
   // in an item template (the Template editor): Items from, its source, and its inner template
   // (Arrangement, Columns, Space between items and the Carousel's: the Layout tab)
-  inTemplate: { fields: TEMPLATE_FIELDS },
+  // on an item template, an inner List: its own source, template and settings (ewcms check)
+  inTemplate: {
+    fields: TEMPLATE_FIELDS,
+    source: true,
+    check: (w, at) => innerListProblems(w, at, gapProblem),
+  },
+  // a Custom List shows its own items: a source left on it is unused (../../render/layout/bindings.js)
+  ownItems: isCustom,
+  // a carousel against its template (../../render/layout/bindings.js)
+  checkBindings: carouselChecks,
+  // the item template it uses (the editor's template uses: src/editor/lib/template-origin.js)
+  templateOf: (w) => w?.config?.template,
   config: [
     // custom + items: Content tab via ListLead (not the generic settings loop)
     { key: 'custom', type: 'boolean' },
