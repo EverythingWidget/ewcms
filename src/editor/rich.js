@@ -12,7 +12,7 @@
  * ([data-property]: atomic, contenteditable=false). Anything else the browser
  * makes (a pasted <div>, a <span style>) is read as its text, so the model stays clean.
  */
-import { MARKS, lineLength, ownLink, renderBody, tidyBody } from '../render/text.js';
+import { MARKS, PLACEHOLDER, lineLength, ownLink, renderBody, tidyBody } from '../render/text.js';
 import { isDraftHref, isSafeHref } from '../render/hrefs.js';
 
 const LINE = '[data-line]';
@@ -222,7 +222,11 @@ export function select(root, win, { from, to }) {
  */
 export function renderEditing(root, body) {
   const names = root.dataset.names === undefined ? null : new Set(root.dataset.names.split(' '));
-  root.innerHTML = renderBody(body, { editing: true, known: names && ((n) => names.has(n)) });
+  root.innerHTML = renderBody(body, {
+    editing: true,
+    known: names && ((n) => names.has(n)),
+    placeholder: PLACEHOLDER,
+  });
 }
 
 /** Is a selection collapsed (a caret)? */

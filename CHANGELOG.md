@@ -258,6 +258,11 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A new Text widget no longer keeps "Some text." in front of what you type (F36).** It stores no
+  text now: "Some text." is a grey placeholder the editor draws while the line is empty (never saved,
+  never on the published page). A Text widget made before, still holding exactly "Some text.", has
+  all of it selected when you start editing, so typing replaces it.
+
 - **The widget toolbar size badge uses × for the place too.** The readout is still the
   size and the place (`60×34 · 39×1`: span×rows, then row×column). The colon between
   row and column is gone, so both parts use the same ×.

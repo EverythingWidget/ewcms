@@ -18,6 +18,7 @@ test('ui tokens: the values the injected CSS gets from the token files', () => {
     warningRgb: '255 207 122',
     onAccent: '#000',
     error: '#ff8a7a',
+    placeholder: '#aaa',
     peekLine: 'rgb(255 255 255 / 0.7)',
     white: '#fff',
     black: '#000',

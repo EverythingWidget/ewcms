@@ -35,6 +35,7 @@ import {
   hasMark,
   htmlLines,
   insertLines,
+  isStoredPlaceholder,
   lineLength,
   linkIn,
   linkRangeAt,
@@ -278,7 +279,12 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
     renderLines(body);
     el.focus({ preventScroll: true });
     const end = { line: body.length - 1, at: lineLength(body.at(-1)) };
-    richSel = at ? { from: at, to: at } : { from: end, to: end };
+    // an old default ("Some text.", stored as text): all of it selected, so typing replaces it
+    richSel = isStoredPlaceholder(body)
+      ? { from: { line: 0, at: 0 }, to: end }
+      : at
+        ? { from: at, to: at }
+        : { from: end, to: end };
     selectAt(el, win, richSel);
     emit('pick', el, 'text');
     emit('rich', richState());

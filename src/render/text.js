@@ -152,18 +152,52 @@ const sameLook = (a, b) =>
   JSON.stringify([...(a.marks || [])].sort()) === JSON.stringify([...(b.marks || [])].sort()) &&
   JSON.stringify(a.link ?? null) === JSON.stringify(b.link ?? null);
 
+/** What a new Text widget shows, in the editor only, until it has text (never stored). */
+export const PLACEHOLDER = 'Some text.';
+
+/** A body with no text at all: no line has a run with text or a property. */
+export const isBlankBody = (body) =>
+  !(Array.isArray(body) ? body : []).some((l) =>
+    (Array.isArray(l?.text) ? l.text : []).some((r) => isProperty(r) || (isText(r) && r.t !== '')),
+  );
+
+/**
+ * A body that is still the old default, stored as real text: one paragraph, "Some text.". New
+ * Text widgets store no text (PLACEHOLDER is drawn, not saved), but those made before still do:
+ * starting to edit one selects it, so typing replaces it.
+ */
+export const isStoredPlaceholder = (body) =>
+  Array.isArray(body) &&
+  body.length === 1 &&
+  body[0]?.style === 'paragraph' &&
+  Array.isArray(body[0].text) &&
+  body[0].text.length === 1 &&
+  isText(body[0].text[0]) &&
+  body[0].text[0].t === PLACEHOLDER &&
+  !body[0].text[0].marks?.length &&
+  !body[0].text[0].link;
+
 /**
  * Render a body. opts:
  *   value(run)  a property run's value (text, '' when it has none)
  *   href(link)  a link's URL
  *   editing     chips show what they are ({name}) and can't be typed into
  *   attrs(i)    extra attributes of line i's element (data-anim)
+ *   placeholder  the editor's hint for a body with no text (data-placeholder on its first line,
+ *               drawn by the preview's CSS while the line is empty; never given on the site)
  *   known(name) is a property run's name a property or a source (the editor: an unknown one's chip
  *               is marked, data-unknown)
  */
 export function renderBody(
   body,
-  { value = () => '', href = () => '#', editing = false, attrs = () => '', known = null } = {},
+  {
+    value = () => '',
+    href = () => '#',
+    editing = false,
+    attrs = () => '',
+    known = null,
+    placeholder = '',
+  } = {},
 ) {
   const lines = Array.isArray(body) && body.length ? body : [{ style: 'paragraph', text: [] }];
   let out = '';
@@ -174,7 +208,9 @@ export function renderBody(
     const runs = (line?.text || [])
       .map((r) => renderRun(r, { value, href, editing, known }))
       .join('');
-    const data = (list ? ` data-list="${list}"` : '') + (fitOf(line) ? ' data-fit' : '');
+    const hint =
+      i === 0 && placeholder && isBlankBody(body) ? ` data-placeholder="${esc(placeholder)}"` : '';
+    const data = (list ? ` data-list="${list}"` : '') + (fitOf(line) ? ' data-fit' : '') + hint;
     // an empty line keeps its height (and a caret) with a <br>
     const inner = `class="ts ts--${style}" data-line="${style}"${data}${attrs(i, style)}>${runs || '<br>'}`;
     if (editing || !list) {

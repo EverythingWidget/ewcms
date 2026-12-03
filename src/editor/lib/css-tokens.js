@@ -39,6 +39,8 @@ export function uiTokens(...sources) {
     warningRgb: rgbOf(v('--c-warning')),
     onAccent: v('--c-on-accent'),
     error: v('--c-error'),
+    // a Text widget's placeholder (preview-runtime.js): a solid grey, readable on a light or dark page
+    placeholder: v('--c-text-dim'),
     peekLine: v('--c-line-peek'),
     white: v('--white'),
     black: v('--black'),

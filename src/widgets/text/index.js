@@ -3,7 +3,7 @@
  * the format), its default export the definition.
  */
 import { html, editable } from '../../render/helpers.js';
-import { checkBody, lineText, renderBody } from '../../render/text.js';
+import { PLACEHOLDER, checkBody, lineText, renderBody } from '../../render/text.js';
 import { knownName, partLabel, partText } from '../../render/layout/parts.js';
 import { keysOf } from '../../render/layout/bindings.js';
 import { hrefOf } from '../../render/hrefs.js';
@@ -39,7 +39,9 @@ export const text = {
     'Type the text in the preview: with the widget picked, just type (or press Enter, or ' +
     'double-click it). Styles, bold, links and Full-width line are in its toolbar.',
   config: [],
-  defaults: { body: [{ style: 'paragraph', text: [{ t: 'Some text.' }] }], config: {} },
+  // no text stored: "Some text." is the editor's placeholder (render, below), so typing never
+  // lands behind it and the site never shows it
+  defaults: { body: [{ style: 'paragraph', text: [] }], config: {} },
   check: (widget) => (widget.body === undefined ? [] : checkBody(widget.body)),
   // the page's title (src/render/routes.js pageTitle): its first title line, when it has one (a
   // title with a property in it names the item, not the page: none)
@@ -78,6 +80,7 @@ export const text = {
         known,
         href: (link) => hrefOf(ctx, link, 'a text link') || '#',
         attrs,
+        placeholder: editable ? PLACEHOLDER : '',
       })}</div>
     </div>`;
   },
