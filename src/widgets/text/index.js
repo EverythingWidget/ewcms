@@ -48,6 +48,8 @@ export const text = {
   hint:
     'Type the text in the preview: with the widget picked, just type (or press Enter, or ' +
     'double-click it). Styles, bold, links and Full-width line are in its toolbar.',
+  // its HTML comes from the renderer: rendered again when an edit ends (src/editor/rich.js)
+  renderOnChange: ['body'],
   config: [],
   // no text stored: "Some text." is the editor's placeholder (render, below), so typing never
   // lands behind it and the site never shows it

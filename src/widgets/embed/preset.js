@@ -45,6 +45,8 @@ export function embedPreset(spec) {
     drawing: spec.drawing,
     hint: spec.hint,
     settings,
+    // the frame (an iframe, its address) is the render's
+    renderOnChange: [key],
     defaults: { [key]: '', ...(aspect ? size : {}) },
     added: aspect ? size : { size: 'auto' },
     skipPublic: (data) => skipPublicEmbed(type, data),

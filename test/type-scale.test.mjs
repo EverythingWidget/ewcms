@@ -280,7 +280,9 @@ test('needsReload: theme.json never reloads; site.json does when it changed (sit
   const a = { [SITE]: site() };
   const b = { [SITE]: site({ name: 'y' }) };
   assert.equal(siteKey(a), siteKey({ [SITE]: site() }));
-  assert.notEqual(siteKey(a), siteKey(b));
+  // the name is typed into the preview (shell-sync.js): no reload for it
+  assert.equal(siteKey(a), siteKey(b));
+  assert.notEqual(siteKey(a), siteKey({ [SITE]: site({ email: 'z@example.com' }) }));
   assert.equal(siteKey({}), 'null');
   assert.equal(needsReload([SITE], { site: false }), false);
   assert.equal(needsReload([SITE], { site: true }), true);

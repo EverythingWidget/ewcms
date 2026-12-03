@@ -47,6 +47,9 @@
  *                     when it equals its default, src/render/defaults.js; e.g. the Hero's
  *                     images: { name: 'image', values: { layer: 'back' } }); name: an item
  *                     in its messages ("section 1, widget 2 image 3")
+ *               fallback: 'site.name': what the render shows while the setting is left out (the
+ *                     Hero's name); the editor writes the site's name into its element
+ *                     as that is typed (src/editor/shell-sync.js)
  *               blank: 'keep': emptied, its element stays (render shows '' in it), so the
  *                     editor writes an emptied value in place too; without it an emptied
  *                     text renders the widget again (it may leave the element out or show a
@@ -57,6 +60,15 @@
  *             A text, multi-line, words or number setting typed is written into its elements
  *             in place (src/editor/layout-sync.js patchTexts); anything else renders the
  *             widget again.
+ *   renderOnChange  optional [key]: the keys whose change needs the server to render the widget
+ *             again (its HTML changes in a way the editor can't write into the preview): a
+ *             setting's key ("src", "fields") or a config entry's ("config.template"). Left out,
+ *             nothing re-renders on a change: a text the editor writes in place (a setting with
+ *             blank: 'keep'), a config value with `inPlace` and a link (`inPlace.href`)
+ *             update the preview themselves. A change to a listed key whose value the editor
+ *             can't write in place (src/editor/layout-sync.js) renders the widget's section
+ *             again (POST /__editor/render); the type, source and config.missing always do
+ *             (ALWAYS_RENDER_ON_CHANGE). A site's own widget lists its keys the same way.
  *   config    how it works (its look, on/off): [{ key, label, type, options?, empty?, inPlace?, default?, writeConfig? }]
  *               type: 'source' (a content/en/sources file) | 'select' (options [[value, label]])
  *                     | 'text' | 'boolean'; every widget also has config.enabled (on/off; off: left out of the public page)
@@ -152,6 +164,7 @@ import form from './form/index.js';
 import hero from './hero/index.js';
 import list from './list/index.js';
 import { details } from './list/details.js';
+import { isElements } from '../render/layout/elements.js';
 
 /** The built-in widgets, always on, in the order the editor offers them. */
 export const BUILTIN_WIDGETS = Object.freeze([
@@ -251,6 +264,11 @@ export function widgetProblems(def) {
     out.push('"fields" is "settings" now: write `settings: [{ key, label, type? }]`');
   if (def.settings !== undefined && !Array.isArray(def.settings))
     out.push('"settings" must be a list');
+  if (
+    def.renderOnChange !== undefined &&
+    !(Array.isArray(def.renderOnChange) && def.renderOnChange.every((k) => typeof k === 'string'))
+  )
+    out.push('"renderOnChange" must be a list of keys ("src", "config.template")');
   if (def.config !== undefined && !Array.isArray(def.config)) out.push('"config" must be a list');
   if (def.defaults !== undefined && !isObj(def.defaults)) out.push('"defaults" must be an object');
   for (const k of ['icon', 'line', 'sketch'])
@@ -279,13 +297,44 @@ export function registerWidgets(defs, from = 'ewcms.config.mjs widgets') {
 export const isCustomWidget = (type) => !!WIDGET_TYPES[type] && !BUILTIN.has(type);
 
 /**
- * What the preview can't show without rendering the widget again: its type, content and
- * config, but not on/off, where it sits, its size, link, text scale or motion (the
- * editor applies those).
+ * The keys every widget type needs a render for when they change, besides its own
+ * `renderOnChange`: its type, the source it shows items from, and what to do with a missing
+ * value (config.missing).
  */
-export function kindOf(widget) {
-  // eslint-disable-next-line no-unused-vars
-  const { layout, layer, size, aspect, motion, scale, config, ...rest } = widget || {};
-  const { enabled, ...settings } = config || {}; // eslint-disable-line no-unused-vars
-  return JSON.stringify([rest, settings]);
+export const ALWAYS_RENDER_ON_CHANGE = Object.freeze(['type', 'source', 'config.missing']);
+
+/** A widget's value at a renderOnChange key: "title", or "config.template" (its config's). */
+const valueAt = (widget, key) =>
+  key.startsWith('config.') ? widget?.config?.[key.slice(7)] : widget?.[key];
+
+/**
+ * The keys of a widget whose change needs the server to render it again: the ones every
+ * widget has (ALWAYS_RENDER_ON_CHANGE) and its type's `renderOnChange`.
+ */
+export const renderKeysOf = (widget) => [
+  ...ALWAYS_RENDER_ON_CHANGE,
+  ...(widgetType(widget?.type)?.renderOnChange ?? []),
+];
+
+/**
+ * What the preview can't show without rendering the widget again: the values at its renderOnChange
+ * keys (its type's list), and any value bound to an item's property ([{ property }]: the render
+ * fills it from the item, the editor can't), and whether a setting with a `fallback` is left out
+ * (the site's name stands in). Nothing else: a text, link or CSS value the editor
+ * puts into the preview itself, on/off, where it sits, its size, text scale or motion never
+ * render. Equal before and after an edit: no render. The one place that decides it.
+ */
+export function renderKeyOf(widget) {
+  const listed = renderKeysOf(widget);
+  const bound = [
+    ...Object.entries(widget || {}),
+    ...Object.entries(widget?.config || {}).map(([k, v]) => [`config.${k}`, v]),
+  ]
+    .filter(([k, v]) => !listed.includes(k) && isElements(v))
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  // a setting that shows the site's name while left out: taken out or put back renders
+  const standIn = (widgetType(widget?.type)?.settings || [])
+    .filter((f) => f.fallback)
+    .map((f) => [f.key, widget?.[f.key] === undefined || widget?.[f.key] === null]);
+  return JSON.stringify([listed.map((key) => valueAt(widget, key) ?? null), bound, standIn]);
 }

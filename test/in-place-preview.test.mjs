@@ -34,6 +34,7 @@ import {
   syncLayout,
 } from '../src/editor/layout-sync.js';
 import { createStore } from '../src/editor/store.js';
+import { hrefOf } from '../src/render/hrefs.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -281,7 +282,7 @@ function patchPage() {
   const F = 'pages/index.json';
   const { document } = parseHTML(
     `<div data-router-view data-page-file="${F}"><section data-sec="sec-a">` +
-      `<div data-widget="wdg-b"><a class="btn"><span data-edit="${F}#/sections/0/widgets/0/label">Go</span></a></div>` +
+      `<div data-widget="wdg-b"><div class="buttonwidget"><a class="btn glass" href="/x"><span data-edit="${F}#/sections/0/widgets/0/label">Go</span></a></div></div>` +
       `<div data-widget="wdg-h"><span data-edit="${F}#/sections/0/widgets/1/title" data-edit-type="words"><span>Noor</span></span>` +
       `<span data-edit="${F}#/sections/0/widgets/1/eyebrow">Hi</span></div>` +
       `</section></div>`,
@@ -333,18 +334,29 @@ test('a label typed in its popup is patched into its element: no section render'
 });
 
 test('what the patch cannot show renders the section as before (G13)', () => {
-  // a link: markup changes (href, a or span)
+  // a link is not one: its href is set on its element (renderOnChange lists none of a Button's)
   let p = patchPage();
-  assert.equal(patchTexts(p.view, p.store, p.set('0/config/link', { href: '/y' }), p.write), false);
+  const href = (link) => hrefOf({ routes: [] }, link);
+  const link = (v) => patchTexts(p.view, p.store, p.set('0/config/link', v), p.write, { href });
+  assert.equal(link({ href: '/y' }), true);
+  assert.equal(p.view.querySelector('a.btn').getAttribute('href'), '/y');
+  assert.deepEqual(p.stale(), []);
+  // a label typed after it: patched too
+  assert.equal(patchTexts(p.view, p.store, p.set('0/label', 'Go on'), p.write), true);
+  assert.deepEqual(p.stale(), []);
+  // a hero's images are markup: they render
+  p = patchPage();
+  assert.equal(patchTexts(p.view, p.store, p.set('1/images', [{ src: 'a.jpg' }]), p.write), false);
   assert.deepEqual(p.stale(), ['sec-a']);
-  // ...and a label typed while that render is pending: still rendered (the section is stale)
-  assert.equal(patchTexts(p.view, p.store, p.set('0/label', 'Go on'), p.write), false);
-  assert.deepEqual(p.stale(), ['sec-a']);
-  // an emptied label: a button keeps its element (patched); a removed one (a default): rendered
+  // an emptied label: a button keeps its element (patched), a label taken out of the file too
   // (an emptied Form text, left out or a default: test/typing-patch.test.mjs)
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', ''), p.write), true);
-  assert.equal(patchTexts(p.view, p.store, p.set('0/label', undefined), p.write), false);
+  assert.equal(patchTexts(p.view, p.store, p.set('0/label', undefined), p.write), true);
+  assert.deepEqual(p.stale(), []);
+  // the hero's name taken out shows the site's name: rendered (renderKeyOf, `fallback`)
+  p = patchPage();
+  assert.equal(patchTexts(p.view, p.store, p.set('1/title', undefined), p.write), false);
   assert.deepEqual(p.stale(), ['sec-a']);
   // the hero's name (words) is patched (its words and --hero-word: test/typing-patch.test.mjs)
   p = patchPage();

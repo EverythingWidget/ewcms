@@ -78,6 +78,7 @@ import { innerItems, innerKeys } from './nested.js';
 import { carouselChecks, innerListProblems } from './checks.js';
 import {
   CAROUSEL,
+  CAROUSEL_KEYS,
   carouselHtml,
   carouselOf,
   carouselProblems,
@@ -294,6 +295,18 @@ export const list = {
   ownItems: isCustom,
   // a carousel against its template (../../render/layout/bindings.js)
   checkBindings: carouselChecks,
+  // the items, their template and how they are arranged are the render's (the gap is a CSS
+  // variable, written in place)
+  renderOnChange: [
+    'config.custom',
+    'config.items',
+    'config.template',
+    'config.arrangement',
+    'config.columns',
+    'config.phoneColumns',
+    'config.showOnly',
+    ...CAROUSEL_KEYS.map((k) => `config.${k}`),
+  ],
   // the item template it uses (the editor's template uses: src/editor/lib/template-origin.js)
   templateOf: (w) => w?.config?.template,
   config: [

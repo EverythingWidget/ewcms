@@ -36,6 +36,8 @@ export const image = {
     { key: 'src', label: 'Image', type: 'image', inTemplate: { binds: true } },
     { key: 'caption', label: 'Caption (empty: none)' },
   ],
+  // the image's markup (srcset, size) and the caption's element, which comes and goes, are the render's
+  renderOnChange: ['src', 'caption'],
   defaults: { src: '', caption: '', motion: { animation: 'image-reveal' } },
   render: (s, ctx, widget) =>
     html` <div class="imagewidget">

@@ -94,6 +94,8 @@ export const hero = {
       key: 'title',
       label: 'Name',
       type: 'words',
+      // left out: the site's name (render below; the editor writes it in place as it is typed)
+      fallback: 'site.name',
       width: 'half',
       blank: 'keep',
       inPlace: { after: (el, value) => heroWord(el, value) },
@@ -112,6 +114,8 @@ export const hero = {
       check: imageProblems,
     },
   ],
+  // the name, eyebrow and subline are written in place; the look and the images are markup
+  renderOnChange: ['style', 'images'],
   // added from the editor: the section's whole width and about a screen under the menu (68 rows
   // of 12px at 1440px wide, the viewport's 900px less the header), not the usual 40 × 6
   added: { span: 'all', rows: 68 },

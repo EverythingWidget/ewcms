@@ -46,6 +46,8 @@ export const button = {
       key: 'link',
       label: 'Link',
       type: 'link',
+      // the editor sets the link on its element as render() does (a span becomes a link and back)
+      inPlace: { on: '.buttonwidget .btn', href: true },
       // in a template: a parts field (a property: {url}), off when it opens the item's page
       inTemplate: {
         binds: true,

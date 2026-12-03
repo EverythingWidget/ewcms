@@ -102,6 +102,8 @@ import {
   targetFile,
 } from './layout-sync.js';
 import { createRenderJobs } from './render-jobs.js';
+import { applySiteName } from './shell-sync.js';
+import { hrefOf } from '../render/hrefs.js';
 import {
   linkWidget,
   moveWidgets,
@@ -631,6 +633,7 @@ bridge.on('connect', () => {
   applyTheme(bridge.doc, store.current[THEME], editorConfig.fonts);
   applyLook();
   headerSeen = headerKey(store.current); // the preview shows this header (a rows edit: no reload)
+  siteSeen = siteKey(store.current); // ...and this site (its name typed: no reload)
   ui.previewVersion++;
 });
 
@@ -644,7 +647,7 @@ function syncSections(
   { structure = false, only = null } = {},
   root = bridge.doc?.querySelector('[data-router-view]'),
 ) {
-  const stale = syncLayout(bridge.doc, store, { structure, root });
+  const stale = syncLayout(bridge.doc, store, { structure, root, href: linkHref });
   if (stale.remount && !stale.length) bridge.api?.remountView();
   // a widget's motion changed: its animation plays again (the whole page's when it lost it)
   else if (!stale.length) for (const el of stale.motion) bridge.replayOne(el);
@@ -709,6 +712,13 @@ function renderUses({ templates = [], sources = [] }) {
     renderSections([...ids], root);
   }
 }
+
+/**
+ * The URL a link (a Button's config.link: a page, an item or an address) has on the preview, as
+ * the render writes it (src/render/hrefs.js hrefOf, with the editor's routes and sources): a link
+ * edited is set on its element in place, no render (widget-fields.js configStep).
+ */
+const linkHref = (link) => hrefOf({ ...live.content, routes: live.routes }, link, 'a link');
 
 /** A config value patched in as a CSS variable (patchTexts): the rows and scroll positions again. */
 function relayout() {
@@ -923,6 +933,8 @@ store.on(({ files, source: src, structure: _structure, edits }) => {
   if (files.includes(THEME)) applyTheme(bridge.doc, store.current[THEME], editorConfig.fonts);
   // a page's own palette, the header's rows: the same, in place (theme-vars.js)
   if (files.includes(page) || files.includes(HEADER)) applyLook();
+  // the site's name (site.json): the logo and what falls back to it, in place (shell-sync.js)
+  if (files.includes(SITE)) applySiteName(bridge.doc, store, live.content, bridge.patchText);
   if (src === 'saved' || src === 'rebase') pushDraft();
   else if (files.some((f) => f !== ANIMATIONS))
     pushDraft({
@@ -947,7 +959,9 @@ store.on(({ files, source: src, structure: _structure, edits }) => {
   const patched =
     !typed &&
     !!edits?.length &&
-    roots.some((root) => patchTexts(root, store, edits, bridge.patchText, { layout: relayout }));
+    roots.some((root) =>
+      patchTexts(root, store, edits, bridge.patchText, { layout: relayout, href: linkHref }),
+    );
   // patched: the sections show the file already (the layout is the same), nothing to look at
   if (!patched)
     for (const root of roots)

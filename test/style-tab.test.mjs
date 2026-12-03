@@ -162,7 +162,10 @@ test("the editor's preview: a page's palette and the header's rows in place, no 
     headerKey(a),
     headerKey({ [HEADER]: { header: [{ label: 'A' }], rows: 8, rowsPhone: 9 } }),
   );
-  assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'B' }] } }));
+  // a label's text is typed into the preview ([data-edit]); a label that comes or goes reloads
+  assert.equal(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'B' }] } }));
+  assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: '' }] } }));
+  assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'A', page: '/x/' }] } }));
   assert.equal(needsReload([HEADER], { header: false }), false);
   assert.equal(needsReload([HEADER]), true);
   const main = read('editor/main.js');

@@ -349,6 +349,18 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The preview renders on the server only when a widget says so (#15, phase 1).** Typing a
+  Button's URL (or anything else that only changes a link, text or CSS value) no longer calls
+  `/__editor/render` and no longer rebuilds the page's animations. A widget type lists the keys
+  that do need new HTML in `renderOnChange` (`"src"`, `"config.template"`; a site's own widget
+  declares its own: left out, nothing re-renders for it), a section its background image and
+  fit; the type, source and `config.missing` of every widget, and a value bound to an item's
+  property, always do (`renderKeyOf`, `src/widgets/index.js`). A Button's link is set on its
+  element in place (`inPlace: { on, href: true }`, a span becomes a link and back), a deleted
+  widget's element is removed and the editor markers of the others follow their new index, the
+  header's labels (nav, "all" links, CTA) and the site name are written in place and no longer
+  reload the preview. `test/render-on-change.test.mjs` guards it.
+
 - **The header has no Clock label, and Site settings has no Time zone field.** The Labels
   card keeps the phone Menu and Close texts. The preview no longer pauses a clock pulse
   (there is none).

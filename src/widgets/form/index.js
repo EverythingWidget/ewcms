@@ -135,6 +135,20 @@ export const form = {
     { key: 'required', label: 'Message: a required field is empty' },
     { key: 'invalid', label: 'Message: an email address is not valid' },
   ],
+  // markup the editor can't write in place: a title, intro or send label that comes or goes (an
+  // emptied one shows its default), the inputs, the messages the form carries as data, where it sends
+  renderOnChange: [
+    'title',
+    'body',
+    'fields',
+    'submit',
+    'sending',
+    'success',
+    'error',
+    'required',
+    'invalid',
+    'config.target',
+  ],
   config: [
     {
       key: 'target',

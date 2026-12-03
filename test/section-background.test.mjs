@@ -236,7 +236,11 @@ test('the pop-up: Layout | Style tabs, the last one kept for every section', () 
   assert.doesNotMatch(pop.split('<style')[1], /opacity/);
 });
 
-test('the preview: a new image or fit renders the section again (layout-sync keyOf)', () => {
-  const sync = read('src/editor/layout-sync.js');
-  assert.match(sync, /bg \? \[bg\.image, bg\.fit\] : null/);
+test('the preview: a new image or fit renders the section again (layout-sync renderKeyOf)', () => {
+  const bg = read('src/render/layout/background.js');
+  assert.match(
+    bg,
+    /SECTION_RENDER_ON_CHANGE = Object\.freeze\(\['background\.image', 'background\.fit'\]\)/,
+  );
+  assert.match(read('src/editor/layout-sync.js'), /section: sectionRenderKey\(s\)/);
 });

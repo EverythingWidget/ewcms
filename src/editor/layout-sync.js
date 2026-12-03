@@ -7,11 +7,13 @@
  * sections' name (their id), height, width, rows, space, on/off and background shade, place and
  * tile (their classes and CSS variables) and the
  * widgets' places, sizes, links, text scale, phone areas, layers, on/off and motion (data-motion,
- * src/render/layout/motion.js: those widgets' animations play again). What needs the site's templates (a section added or
- * copied, a widget's content or config changed after a structure edit, a section's background
- * image or fit changed (a structure edit too), a section whose index
- * moved, so its editor markers point elsewhere) it reports: the editor fetches those
- * sections' HTML from the dev server (POST /__editor/render) and swaps them in (swapSections).
+ * src/render/layout/motion.js: those widgets' animations play again), their `inPlace` config
+ * values (a Button's link, widget-fields.js), a widget removed (its element goes) and the
+ * editor markers of what moved (a section or widget at another index: reindex). Nothing else
+ * is rendered: only what a widget type lists in `renderOnChange` (src/widgets/index.js
+ * renderKeyOf) or a section's background image and fit (SECTION_RENDER_ON_CHANGE), and what is
+ * new (a section, widget added or copied) is reported: the editor fetches those sections' HTML
+ * from the dev server (POST /__editor/render) and swaps them in (swapSections).
  */
 import {
   widgetClass,
@@ -21,11 +23,11 @@ import {
   sectionClass,
   sectionVars,
 } from '../render/layout/index.js';
-import { kindOf } from '../widgets/index.js';
-import { backgroundOf } from '../render/layout/background.js';
+import { renderKeyOf } from '../widgets/index.js';
+import { sectionRenderKey } from '../render/layout/background.js';
 import { templateFile } from '../render/files.js';
 import { set } from './lib/pointer.js';
-import { configStep, settingOf } from './widget-fields.js';
+import { applyConfig, configStep, settingOf } from './widget-fields.js';
 
 /**
  * A widget's motion attributes as the site renders them:
@@ -84,18 +86,26 @@ export function setPartOpen(doc, id) {
 /** The elements whose sections follow a file: the page's view and the footer. */
 export const syncRoots = (doc) => [pageView(doc), footerOf(doc)].filter(Boolean);
 
-// What each section element was rendered from: its index, its widgets' content (kindOf) and its
-// background image and fit (their markup: src/render/layout/background.js; its shade, place and
-// tile are CSS variables, applyLayout)
+// What each section element was rendered from: its index, its widgets in order, and for each
+// what a render depends on (renderKeyOf: its type's renderOnChange; the section's: its background
+// image and fit, SECTION_RENDER_ON_CHANGE). Its shade, place and tile are CSS variables
+// (applyLayout); a text, a link, a widget's place: the preview's own.
 const rendered = new WeakMap();
-const keyOf = (s, at) => {
-  const bg = backgroundOf(s);
-  return JSON.stringify([
+const shapeOf = (s, at) => {
+  const widgets = Array.isArray(s?.widgets) ? s.widgets : [];
+  return {
     at,
-    (s?.widgets || []).map((widget) => [widget?.id, kindOf(widget)]),
-    bg ? [bg.image, bg.fit] : null,
-  ]);
+    order: widgets.map((widget) => widget?.id),
+    kinds: Object.fromEntries(widgets.map((widget) => [widget?.id, renderKeyOf(widget)])),
+    section: sectionRenderKey(s),
+  };
 };
+const sameShape = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Does a section shown as `was` need a render to show `now`: a widget added, or one's renderKeyOf changed? */
+const needsRender = (was, now) =>
+  !was ||
+  was.section !== now.section ||
+  now.order.some((id) => was.kinds[id] === undefined || was.kinds[id] !== now.kinds[id]);
 
 /** The view's section elements by id. */
 const sectionsIn = (view) =>
@@ -108,7 +118,7 @@ export function markRendered(doc, store, view = pageView(doc)) {
   const els = sectionsIn(view);
   sections.forEach((s, at) => {
     const el = els.get(s?.id);
-    if (el) rendered.set(el, keyOf(s, at));
+    if (el) rendered.set(el, shapeOf(s, at));
   });
 }
 
@@ -137,7 +147,7 @@ const blank = (v) => typeof v === 'string' && v.trim() === '';
  * again: `edits` ([{ file, ptr, before, after }], the store's) each a text of a widget of
  * `root`'s file (the page's view, or the footer) that its widget shows in [data-edit] elements
  * of a plain type (PATCHED), or a config value whose field declares how the preview shows it
- * (`inPlace`: widget-fields.js configStep). An emptied text only where its setting keeps its
+ * (`inPlace`: widget-fields.js configStep; a link's URL from `href(link)`). An emptied text only where its setting keeps its
  * element (`blank: 'keep'`). The fields' declarations decide (the widget format,
  * src/widgets/index.js); no widget is named here. Only when all of them can: each element gets
  * its value (write(el, value); a config value: then layout()) and the section counts as
@@ -146,7 +156,7 @@ const blank = (v) => typeof v === 'string' && v.trim() === '';
  * a section already waiting for its render) changes nothing here: false, the section renders
  * as before (G13).
  */
-export function patchTexts(root, store, edits, write, { layout } = {}) {
+export function patchTexts(root, store, edits, write, { layout, href } = {}) {
   const file = root?.dataset.pageFile;
   const sections = store.current[file]?.sections;
   if (!file || !Array.isArray(sections) || !edits?.length) return false;
@@ -165,21 +175,27 @@ export function patchTexts(root, store, edits, write, { layout } = {}) {
     const node = sec && widget && sec.querySelector(`[data-widget="${widget.id}"]`);
     if (!node || node.closest('[data-sec]') !== sec) return false;
     if (m[3] === 'config') {
-      const key = /^\/config\/([^/]+)$/.exec(c.ptr.slice(m[0].length - '/config'.length))?.[1];
-      const step = key && configStep(node, widget, key);
+      // (a value with properties of its own, a link's href: its config entry's value changed)
+      const key = /^\/config\/([^/]+)/.exec(c.ptr.slice(m[0].length - '/config'.length))?.[1];
+      const step = key && configStep(node, widget, key, { href });
       if (!step) return false;
       plan.push(step);
       moved = true;
     } else {
-      if (NOT_TEXT.has(m[3]) || !isText(c.after)) return false;
-      if (blank(c.after) && settingOf(widget, m[3])?.blank !== 'keep') return false;
+      const setting = settingOf(widget, m[3]);
+      // a text taken out of the file is an emptied one where its element stays (and nothing
+      // stands in for it: a `fallback` shows the site's name; renderKeyOf renders those)
+      const after =
+        c.after == null && setting?.blank === 'keep' && !setting.fallback ? '' : c.after;
+      if (NOT_TEXT.has(m[3]) || !isText(after)) return false;
+      if (blank(after) && setting?.blank !== 'keep') return false;
       const edit = `${file}#${c.ptr}`;
       const targets = [...node.querySelectorAll('[data-edit]')].filter(
         (el) => el.dataset.edit === edit,
       );
       if (!targets.length || targets.some((el) => !PATCHED.has(el.dataset.editType || 'text')))
         return false;
-      plan.push(() => targets.forEach((el) => write(el, c.after)));
+      plan.push(() => targets.forEach((el) => write(el, after)));
     }
     if (!touched.has(at)) touched.set(at, []);
     touched.get(at).push(c);
@@ -189,10 +205,11 @@ export function patchTexts(root, store, edits, write, { layout } = {}) {
     const was = structuredClone(sections[at]);
     for (const c of [...changes].reverse())
       set(was, c.ptr.replace(/^\/sections\/\d+/, ''), c.before);
-    if (rendered.get(els.get(sections[at].id)) !== keyOf(was, at)) return false;
+    if (!sameShape(rendered.get(els.get(sections[at].id)), shapeOf(was, at))) return false;
   }
   for (const step of plan) step();
-  for (const at of touched.keys()) rendered.set(els.get(sections[at].id), keyOf(sections[at], at));
+  for (const at of touched.keys())
+    rendered.set(els.get(sections[at].id), shapeOf(sections[at], at));
   if (moved) layout?.();
   return true;
 }
@@ -202,7 +219,7 @@ export function patchTexts(root, store, edits, write, { layout } = {}) {
  * elements changed: the view needs mounting again. Widgets whose motion changed are added to
  * `moved` (their animation plays again).
  */
-function applyLayout(el, s, moved = [], touched = { layout: false }) {
+function applyLayout(el, s, moved = [], touched = { layout: false }, { href } = {}) {
   // (only what differs is written: a name typed changes the id alone, nothing to lay out)
   const was = el.className + '|' + el.style.cssText + el.hidden;
   el.className = sectionClass(s);
@@ -237,6 +254,8 @@ function applyLayout(el, s, moved = [], touched = { layout: false }) {
     if (node.className + '|' + node.style.cssText + node.hidden !== wasNode) touched.layout = true;
     for (const [name, value] of Object.entries(widgetLinks(widget, s.widgets)))
       if (setAttr(node, name, value)) touched.layout = true;
+    // its config values the preview shows itself: a CSS variable, a class, a link (inPlace)
+    if (applyConfig(node, widget, { href })) touched.layout = true;
     const [animation, options, elements] = motionOf(widget);
     // its elements' animations are mounted with the view's: mount again
     if (setAttr(node, 'data-anim-elements', elements)) remount = true;
@@ -247,14 +266,52 @@ function applyLayout(el, s, moved = [], touched = { layout: false }) {
 }
 
 /**
+ * A section element shown as `was` (shapeOf) now shows `now`, with nothing to render: its deleted
+ * widgets' elements removed, and the editor markers of the others (data-edit, data-bound: their
+ * file#/sections/<at>/widgets/<j>/…) pointing at where they are in the file now. True when an
+ * element was removed.
+ */
+function moveWidgets(el, file, was, now) {
+  let removed = false;
+  const own = (id) => {
+    const node = el.querySelector(`[data-widget="${CSS.escape(id)}"]`);
+    return node && node.closest('[data-sec]') === el ? node : null;
+  };
+  for (const id of was.order) {
+    if (now.order.includes(id)) continue;
+    const node = own(id);
+    if (node) {
+      node.remove();
+      removed = true;
+    }
+  }
+  now.order.forEach((id, j) => {
+    const oldAt = was.at;
+    const oldJ = was.order.indexOf(id);
+    if (oldJ < 0 || (oldAt === now.at && oldJ === j)) return;
+    const from = `${file}#/sections/${oldAt}/widgets/${oldJ}`;
+    const to = `${file}#/sections/${now.at}/widgets/${j}`;
+    const node = own(id);
+    if (!node) return;
+    for (const item of [node, ...node.querySelectorAll('[data-edit], [data-bound]')])
+      for (const attr of ['data-edit', 'data-bound']) {
+        const v = item.getAttribute(attr);
+        if (v !== null && (v === from || v.startsWith(`${from}/`)))
+          item.setAttribute(attr, to + v.slice(from.length));
+      }
+  });
+  return removed;
+}
+
+/**
  * Sync the preview's sections (`root`'s: the page's view, or the footer) with the store's file: order, layout, removed sections.
  * Returns the ids of the sections to render again (`structure`: also those whose content
- * or config changed, keyOf; otherwise only missing ones), with
+ * or config changed, renderKeyOf; otherwise only missing ones), with
  * `remount` set when a widget's animated elements changed (the view's modules need mounting again), `motion`: the
  * widget elements whose motion changed, and `layout`: whether anything the rows and scroll
  * triggers measure changed (a name alone changes the id only).
  */
-export function syncLayout(doc, store, { structure = false, root = pageView(doc) } = {}) {
+export function syncLayout(doc, store, { structure = false, root = pageView(doc), href } = {}) {
   const view = root;
   const sections = store.current[view?.dataset.pageFile]?.sections;
   // nothing to sync (a page the store has no file of: the template editor's preview)
@@ -277,10 +334,20 @@ export function syncLayout(doc, store, { structure = false, root = pageView(doc)
   const stale = [];
   stale.motion = [];
   const touched = { layout: false };
+  const file = view.dataset.pageFile;
   sections.forEach((s, at) => {
     const el = els.get(s?.id);
-    if (el && applyLayout(el, s, stale.motion, touched)) stale.remount = true;
-    if (!el || (structure && rendered.get(el) !== keyOf(s, at))) stale.push(s.id);
+    if (el && applyLayout(el, s, stale.motion, touched, { href })) stale.remount = true;
+    if (!el) return stale.push(s.id);
+    if (!structure) return;
+    const was = rendered.get(el);
+    const now = shapeOf(s, at);
+    if (needsRender(was, now)) return stale.push(s.id);
+    // nothing to render: a widget deleted just goes, and what moved gets its new place's markers
+    if (!sameShape(was, now)) {
+      if (moveWidgets(el, file, was, now)) touched.layout = true;
+      rendered.set(el, now);
+    }
   });
   // the layout changed (classes, CSS variables, links, on/off, order, a section gone): the
   // rows and the scroll triggers need working out again
@@ -337,7 +404,7 @@ export function swapWidget(doc, store, html, view, id) {
     if (v) next.style.setProperty(k, v);
   }
   old.replaceWith(next);
-  rendered.set(sec, keyOf(sections[at], at));
+  rendered.set(sec, shapeOf(sections[at], at));
   return true;
 }
 
@@ -368,7 +435,7 @@ export function swapSections(doc, store, html, view = pageView(doc)) {
       else if (prev) prev.after(next);
       else view.prepend(next);
       el = next;
-      rendered.set(el, keyOf(s, at));
+      rendered.set(el, shapeOf(s, at));
     }
     if (el) prev = el;
   });

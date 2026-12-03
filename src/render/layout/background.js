@@ -48,6 +48,21 @@ export function backgroundOf(s) {
   };
 }
 
+/**
+ * The section's own keys whose change needs a render, like a widget type's renderOnChange
+ * (src/widgets/index.js): the image and the fit are markup (an <img>, a tiled CSS background);
+ * the shade, place and tile are CSS variables the editor writes in place (sectionVars).
+ */
+export const SECTION_RENDER_ON_CHANGE = Object.freeze(['background.image', 'background.fit']);
+
+/** The section's values at SECTION_RENDER_ON_CHANGE, as one string: equal, no render needed. */
+export const sectionRenderKey = (s) => {
+  const bg = backgroundOf(s);
+  return JSON.stringify(
+    SECTION_RENDER_ON_CHANGE.map((key) => bg?.[key.slice('background.'.length)] ?? null),
+  );
+};
+
 /** Problems of a section's "background" (validate.js): ['"background.fit" must be …']. */
 export function backgroundProblems(b) {
   if (b === undefined) return [];

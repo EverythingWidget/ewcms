@@ -75,18 +75,38 @@ export function routesKey(files) {
 }
 
 /**
- * site.json as one string: equal before and after, nothing in it changed. (The look the
- * preview takes live is theme.json's, never site.json's.)
+ * site.json as one string, without its name: ../shell-sync.js writes the name into the preview as
+ * typed. Equal before and after, nothing else in it changed. (The look the preview takes live
+ * is theme.json's, never site.json's.)
  */
 export function siteKey(files) {
   const site = files?.[SITE];
-  return JSON.stringify(isObject(site) ? site : (site ?? null));
+  if (!isObject(site)) return JSON.stringify(site ?? null);
+  const rest = Object.fromEntries(Object.entries(site).filter(([k]) => k !== 'name'));
+  return JSON.stringify(rest);
 }
 
 /**
- * header.json as one string, without its rows (the header's height) and its menu's area (where
- * the menu sits): ../theme-vars.js puts them on the preview as typed. Equal before and after,
- * only those changed (or nothing).
+ * The menu's labels as the preview shows them, not their text (a [data-edit] the bridge writes as
+ * typed): whether each has one. A label that comes or goes changes the markup (the CTA, an
+ * item's "all" link): the preview loads again for that.
+ */
+function withoutLabels(v) {
+  if (Array.isArray(v)) return v.map(withoutLabels);
+  if (!isObject(v)) return v;
+  return Object.fromEntries(
+    Object.entries(v).map(([k, x]) => [
+      k,
+      (k === 'label' || k === 'all') && typeof x === 'string' ? x !== '' : withoutLabels(x),
+    ]),
+  );
+}
+
+/**
+ * header.json as one string, without its rows (the header's height), its menu's area (where
+ * the menu sits) and its labels' text (the nav items', their "all" links', the CTA's): the
+ * preview takes those as typed (../theme-vars.js; the labels are [data-edit] texts). Equal
+ * before and after, only those changed (or nothing).
  */
 export function headerKey(files) {
   const header = files?.[HEADER];
@@ -94,7 +114,7 @@ export function headerKey(files) {
   const rest = Object.fromEntries(
     Object.entries(header).filter(([k]) => !HEADER_LIVE_KEYS.includes(k)),
   );
-  return JSON.stringify(rest);
+  return JSON.stringify(withoutLabels(rest));
 }
 
 /**

@@ -2000,11 +2000,20 @@ menu, each with its tooltip) are the quiet icon-only variant of
 accent (`--ed-accent`, #33ccff) while a toggle is on (`aria-pressed`), the focus ring kept.
 
 The preview follows the section and widget settings, places and on/off right away (classes
-and CSS variables, `src/editor/layout-sync.js`). After a structure edit (a widget or section
-added, copied, moved or deleted, a setting that changes what a widget shows) the dev server
-renders just the sections it touched from the editor's copy of the page (`POST
+and CSS variables, `src/editor/layout-sync.js`). **A server render is opt-in.** By default an
+edit renders nothing: a text, a Button's link, a List's gap, a deleted widget, a section's
+shade, place and tile, the header's labels and the site's name are written into the preview
+itself. A widget type lists the keys whose change needs new HTML in `renderOnChange` (a setting's
+key, or `config.<key>`; the widget format in `src/widgets/index.js`: Image `src` and `caption`,
+the Text `body` when its edit ends, Embed, Video and Map their address, the Hero `style` and
+`images`, the Form's texts, fields and `config.target`, the List's items, template, arrangement,
+columns and Carousel settings; a site's own widget lists its own), a section its background
+image and fit; the type, the source and `config.missing` of any widget, and a value bound to an
+item's property, always do. A change to a listed key (or a widget or section added or copied)
+has the dev server render just the sections it touched from the editor's copy of the page (`POST
 /__editor/render`) and the preview swaps them in and mounts the page again, without a reload.
-An item template or a source edited: the sections whose Lists use it (or show its values) are
+A field that is none of listed, written in place (`inPlace`) or kept (`blank: 'keep'`) fails a
+test. An item template or a source edited: the sections whose Lists use it (or show its values) are
 rendered again the same way (`src/widgets/list/template-uses.js`), the template editor's
 preview too. The preview loads again only for an edit that changes the routes or the menu
 (`src/editor/lib/needs-reload.js`, by file: an item or page added, removed or moved, a slug, a

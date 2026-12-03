@@ -117,6 +117,10 @@ test('an emptied text is patched where the widget keeps its element (hero, butto
   typing(0, 'body', ['One', '', 'A\nB']);
   typing(0, 'title', ['', 'Eve']);
   typing(1, 'label', ['', 'G', 'Go on']);
+  // taken out of the file: the same as emptied
+  typing(1, 'label', [undefined, 'Go']);
+  typing(0, 'eyebrow', [undefined, 'Photographer']);
+  typing(0, 'body', [undefined, 'One']);
 });
 
 test('a List gap typed is patched (--list-gap, left out at 0), the rows flowed again', () => {
@@ -149,7 +153,10 @@ test("what the render shows differently when emptied still renders: a Form's tex
 
 test('typing in main.js: the patch first (a CSS variable: the rows again), no full text scan', () => {
   const main = read('src/editor/main.js');
-  assert.match(main, /patchTexts\(root, store, edits, bridge\.patchText, \{ layout: relayout \}\)/);
+  assert.match(
+    main,
+    /patchTexts\(root, store, edits, bridge\.patchText, \{ layout: relayout, href: linkHref \}\)/,
+  );
   assert.match(
     main,
     /function relayout\(\) \{\s*bridge\.api\?\.reflow\?\.\(\);\s*bridge\.api\?\.refresh\?\.\(\);/,
@@ -161,7 +168,7 @@ test('a patched edit: syncSections is skipped (no section key compared, nothing 
   const main = read('src/editor/main.js');
   assert.match(
     main,
-    /\{ layout: relayout \}\)\);\s*(\/\/[^\n]*\n\s*)*if \(!patched\)\s*for \(const root of roots\)\s*if \(files\.includes\(root\.dataset\.pageFile\)\)\s*(\/\/[^\n]*\n\s*)*syncSections\(\{ structure: !typed \}, root\);/,
+    /href: linkHref \}\),?\s*\);\s*(\/\/[^\n]*\n\s*)*if \(!patched\)\s*for \(const root of roots\)\s*if \(files\.includes\(root\.dataset\.pageFile\)\)\s*(\/\/[^\n]*\n\s*)*syncSections\(\{ structure: !typed \}, root\);/,
   );
   // what the skipped syncSections would have found: nothing stale (the patch marked it rendered)
   const p = preview();
