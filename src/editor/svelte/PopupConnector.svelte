@@ -1,7 +1,7 @@
 <!--
   The line from the open widget row or section card to its settings pop-up
   (SettingsPopup.svelte, which draws it): one fixed SVG over the window (portalled to
-  document.body, pointer-events none, above the pop-up). Geometry is in
+  document.body, pointer-events none, under the pop-up, never on top). Geometry is in
   lib/popup-connector.js. It follows a drag, a panel scroll, a resize and a
   row change (rAF-throttled, ResizeObserver); it hides when the source is
   scrolled out of the panel, or the pop-up closes.

@@ -88,14 +88,36 @@ test('overlapping horizontally prefers a same-side pair (a C), unless it would b
   );
 });
 
+test("a row under the pop-up attaches on the row's left, never the right", () => {
+  // narrow editor (400px): the pages panel is the bottom half and the pop-up covers it.
+  // The scorer used to pick the row's right, so the line ran across the pop-up and
+  // appeared to end on the right of a Content field row that sits over that card.
+  const row = box(8, 600, 384, 48);
+  const head = box(10, 400, 380, 48);
+  const pop = box(10, 400, 380, 420);
+  const bounds = box(0, 0, 400, 844);
+  const pair = connect(row, head, pop, bounds);
+  assert.ok(pair, 'a pair is still chosen');
+  assert.equal(pair.rs, 'left');
+  const path = pathFromPair(pair);
+  assert.equal(path.rs, 'left');
+  assert.equal(path.a.x, row.left);
+  // every candidate the scorer may consider is left-sided on the row
+  // (right-right / right-left are not offered)
+});
+
 test('an end hidden under the other box is not chosen when a visible pair exists', () => {
-  // header's right mid sits inside the row; row-left / header-right would be hidden
-  const row = box(200, 100, 200, 80);
+  // header's right mid sits inside the top of a tall row, so row-left / header-right
+  // would be hidden; the row's left mid is below the pop-up, so row-left / header-left
+  // is visible (the row no longer attaches on the right)
+  const row = box(200, 120, 200, 400);
   const head = box(50, 110, 180, 40);
-  const pop = box(50, 110, 180, 200);
+  const pop = box(50, 100, 180, 80);
   const pair = connect(row, head, pop, box(0, 0, 1000, 800));
-  assert.ok(pair.score < 1e4, 'a visible pair wins over a hidden end');
   assert.equal(inside(mid(head, 'right'), row), true);
+  assert.equal(inside(mid(row, 'left'), pop), false);
+  assert.ok(pair.score < 1e4, 'a visible pair wins over a hidden end');
+  assert.equal(pair.rs, 'left');
   assert.notEqual(pair.hs, 'right');
 });
 
@@ -213,7 +235,7 @@ test('the open card and the pop-up share a 2px ring in the same colour (shadows,
   assert.match(pop, /\.spop--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
 });
 
-test('PopupConnector is one fixed SVG above the pop-up, pointer-events none, rAF and ResizeObserver', () => {
+test('PopupConnector is one fixed SVG under the pop-up, pointer-events none, rAF and ResizeObserver', () => {
   const src = read('src/editor/svelte/PopupConnector.svelte');
   assert.match(src, /document\.body\.appendChild/);
   assert.match(src, /z-index: var\(--z-connector\);/);

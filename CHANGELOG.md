@@ -258,6 +258,17 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Fixed: the widget toolbar size badge shows the widget's cell ratio.** The readout is
+  `60×34 · 30:17` (span×rows, then the reduced ratio of those cells). It used to repeat the
+  widget's place (`row:col`), which looked like a ratio: a 60×34 video at row 39, column 1
+  read `60×34 · 39:1`, and a map at row 1, column 1 read `60×34 · 1:1`.
+
+- **Fixed: the line from a widget or section row to its settings pop-up stays on the row's
+  left and is drawn under the pop-up.** On a narrow editor the pages panel sits under the
+  pop-up; the line used to attach to the covered row's right, so it ran diagonally across
+  the pop-up (z-index above the panel) and looked like it ended on the right of a Content
+  field. It now only considers the row's left edge, and `--z-connector` sits below `--z-popup`.
+
 - **Field errors grow in.** A validation error under a field is `ErrorRow` (a Hint that opens from height 0 with the shared `grow` transition, nothing reserved when there is no error). `Field` takes `error={message}`; GroupFields, the widget source “property missing” note, and the preview toolbar’s unsafe-link note use it.
 
 - **Add widget has no search field.** With the built-ins there are only a handful of types;

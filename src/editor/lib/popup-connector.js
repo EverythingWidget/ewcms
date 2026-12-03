@@ -5,8 +5,9 @@
  * the two ends share a y (the Bézier would collapse); any other vertical offset is a
  * curve with horizontal tangents.
  *
- * Attach: the middle of the source's left or right edge (a section's title bar or a
- * widget row's head, never the whole card, which is taller when it is expanded) to the middle of the pop-up header's left or right edge — never top or
+ * Attach: the middle of the source row's left edge only (a section's title bar or a
+ * widget row's head, never the whole card, which is taller when it is expanded, and never
+ * the row's right) to the middle of the pop-up header's left or right edge — never top or
  * bottom. The row's ring is inset, so the line starts on the row's edge; the pop-up's
  * ring is outside, so the line ends RING px beyond the header's edge.
  */
@@ -33,19 +34,18 @@ function out(side) {
 }
 
 /**
- * The best left/right pair for a source box `row` and a header box `head`.
- * `pop` is the whole pop-up (hidden-end tests); `bounds` is the window (same-side bulge).
- * Facing opposite sides (a plain S, or a horizontal line when the ends share a y) win;
- * same-side (a C) is +120, plus +1000 if 0.75 of its handle would leave the window;
- * non-facing opposite sides +400; an end hidden under the other box +1e4. Lowest score wins.
+ * The best pair for a source box `row` (left edge only) and a header box `head`
+ * (left or right). `pop` is the whole pop-up (hidden-end tests); `bounds` is the window
+ * (same-side bulge). Facing opposite sides (a plain S, or a horizontal line when the
+ * ends share a y) win; same-side (a C) is +120, plus +1000 if 0.75 of its handle would
+ * leave the window; non-facing opposite sides +400; an end hidden under the other box
+ * +1e4. Lowest score wins. The row is never attached on the right.
  */
 export function connect(row, head, pop, bounds) {
   if (!row || !head || !pop || !bounds) return null;
   const pairs = [
     ['left', 'left'],
     ['left', 'right'],
-    ['right', 'left'],
-    ['right', 'right'],
   ];
   let best = null;
   for (const [rs, hs] of pairs) {

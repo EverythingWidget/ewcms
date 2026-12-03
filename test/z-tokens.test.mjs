@@ -23,16 +23,16 @@ const Z = /z-index\s*:\s*(-?\d+)|zIndex\s*=\s*['"](-?\d+)/g;
 test('editor-wide layers are the --z-* tokens, with today\'s values, in order', () => {
   const src = read(TOKENS);
   assert.match(src, /--z-toolbar:\s*20;/);
+  assert.match(src, /--z-connector:\s*39;/);
   assert.match(src, /--z-popup:\s*40;/);
-  assert.match(src, /--z-connector:\s*41;/);
   assert.match(src, /--z-popover:\s*2147483000;/);
   assert.match(src, /--z-overlay:\s*2147483645;/);
   assert.match(src, /--z-overlay-box:\s*2147483646;/);
   const order = [...src.matchAll(/--z-[\w-]+:/g)].map((m) => m[0]);
   assert.deepEqual(order, [
     '--z-toolbar:',
-    '--z-popup:',
     '--z-connector:',
+    '--z-popup:',
     '--z-popover:',
     '--z-overlay:',
     '--z-overlay-box:',

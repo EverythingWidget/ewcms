@@ -14,6 +14,7 @@ test('tag: size and place only, a changed part highlighted while dragged', () =>
   assert.deepEqual(tagParts(p, { ...p }), {
     size: '13×7',
     pos: '154:88',
+    ratio: '13:7',
     sizeCh: false,
     posCh: false,
   });
@@ -63,6 +64,23 @@ test('the size text', () => {
   const p = { col: 1, span: 64, row: 4, rows: 22 };
   assert.equal(tagParts(p).size, '64×22');
   assert.equal(tagParts(p, null, true).size, '64×auto');
+});
+
+test("the toolbar size badge shows the widget's reduced cell ratio, not its row:col place", () => {
+  // 60×34 cells at row 39, col 1 used to read "60×34 · 39:1" (the place, which looks like a ratio)
+  const video = tagParts({ col: 1, span: 60, row: 39, rows: 34 });
+  assert.equal(video.size, '60×34');
+  assert.equal(video.ratio, '30:17');
+  assert.equal(video.pos, '39:1');
+  assert.notEqual(video.ratio, video.pos);
+  const map = tagParts({ col: 1, span: 60, row: 1, rows: 34 });
+  assert.equal(map.ratio, '30:17');
+  assert.notEqual(map.ratio, '1:1', "1:1 was the map's place (row 1, col 1), not its ratio");
+  assert.equal(tagParts({ col: 5, span: 16, row: 2, rows: 9 }).ratio, '16:9');
+  assert.equal(tagParts({ col: 1, span: 8, row: 1, rows: 8 }).ratio, '1:1');
+  assert.equal(tagParts({ col: 1, span: 21, row: 1, rows: 9 }).ratio, '7:3');
+  const bar = src('svelte/WidgetToolbar.svelte');
+  assert.match(bar, /t\.ratio \? `\$\{t\.size\} · \$\{t\.ratio\}` : t\.size/);
 });
 
 test('the on-widget tag is hidden', () => {

@@ -235,10 +235,10 @@
   --o-dim: 0.55; // something that is off or inactive but still readable
 
   // ---- semantic: layers (editor-wide stacking, low to high)
-  // WidgetToolbar, SettingsPopup, PopupConnector, Popover, preview overlay, overlay box
+  // WidgetToolbar, PopupConnector, SettingsPopup, Popover, preview overlay, overlay box
   --z-toolbar: 20;
+  --z-connector: 39;
   --z-popup: 40;
-  --z-connector: 41;
   --z-popover: 2147483000;
   --z-overlay: 2147483645;
   --z-overlay-box: 2147483646;
