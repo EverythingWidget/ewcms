@@ -9,7 +9,7 @@
  *     "version": 1,
  *     "color": { "brand": "#cc2020", "themeColor": "#050505", "scheme": "dark" },
  *     "typography": {
- *       "fonts": { "display": "Momo Trust Display", "body": "DM Mono" },
+ *       "fonts": { "display": "Momo Trust Display", "body": "DM Mono", "nav": "DM Mono" },
  *       "heading": { "min": 38, "max": 104, "line": 0.92, "font": "DM Mono" }
  *     },
  *     "layout": { "containedCols": 96, "sectionSpace": 0, "sectionSpacePhone": 0 }
@@ -22,7 +22,7 @@
  *   color.themeColor  the browser's <meta name="theme-color"> (#rrggbb; left out: none)
  *   color.scheme      the browser's <meta name="color-scheme"> (dark, light, …; left out: none)
  *   typography        the text styles' sizes and fonts (layout/type.js): --type-<style>-min,
- *                     -max, -lh, -font, and typography.fonts display / body (--f-display, --f-body)
+ *                     -max, -lh, -font, and typography.fonts display / body / nav (--f-display, --f-body, --f-nav)
  *   layout            contained width and space between sections (layout/contain.js, space.js)
  */
 import { isObject } from './is.js';

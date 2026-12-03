@@ -6,6 +6,11 @@
 $bp-md: 900px;
 $bp-sm: 760px;
 
+// The site navigation's font (the desktop nav, the phone menu's button and large links):
+// typography.fonts.nav (--f-nav) when set, else Same as Label: Label's font, else Body.
+// The one place this chain is written (src/render/layout/type.js TYPE_ROLE_FOLLOWS).
+$nav-font: var(--f-nav, var(--type-label-font, var(--f-body)));
+
 // Page-level stacking layers, lowest first. Everything inside a layer stacks
 // locally (small numbers in the partials); these order the layers themselves.
 $z-ground: 0; // .ground: the album color wash behind everything

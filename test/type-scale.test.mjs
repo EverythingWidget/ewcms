@@ -85,10 +85,10 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
     [],
   );
   // fonts is reserved (TYPE_RESERVED), not a style; font is a string on a style
-  assert.ok(TYPE_RESERVED.fonts.includes('display') && TYPE_RESERVED.fonts.includes('body'));
+  assert.deepEqual(TYPE_RESERVED.fonts, ['display', 'body', 'nav']);
   assert.deepEqual(checkType({ fonts: { display: 'DM Mono', body: 'Momo Trust Display' } }), []);
   assert.deepEqual(checkType({ fonts: 'DM Mono' }), [
-    'typography.fonts must be an object { display, body }',
+    'typography.fonts must be an object { display, body, nav }',
   ]);
   assert.deepEqual(checkType({ fonts: { display: '', heading: 1 } }), [
     'typography.fonts.display must be a string',

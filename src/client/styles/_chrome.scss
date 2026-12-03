@@ -85,6 +85,7 @@
     align-items: center;
     gap: 2px;
     padding: 5px; /* position: relative; */
+    font-family: $nav-font; // the CTA (a .btn: font inherit) takes it too
   }
 
   &__group {
@@ -104,7 +105,9 @@
     height: 36px;
     padding: 0 16px;
     border-radius: var(--nav-radius, 0);
-    // the nav's type: tokens (--nav-size, -weight, -tracking, -case), the phone's Menu button too
+    // the nav's type: its font (typography.fonts.nav, $nav-font) and tokens (--nav-size, -weight,
+    // -tracking, -case), the phone's Menu button too
+    font-family: $nav-font;
     font-size: var(--nav-size, 12px);
     font-weight: var(--nav-weight, inherit);
     letter-spacing: var(--nav-tracking, 0.06em);
@@ -259,6 +262,7 @@
   gap: 12px;
   height: 42px;
   padding: 0 8px 0 18px;
+  font-family: $nav-font;
   font-size: var(--nav-size, 12px);
   font-weight: var(--nav-weight, inherit);
   letter-spacing: var(--nav-tracking, 0.06em);
@@ -351,7 +355,7 @@
 
   &__big {
     display: block;
-    font-family: var(--f-display);
+    font-family: $nav-font;
     font-size: clamp(40px, 12vw, 64px);
     line-height: 0.95;
 

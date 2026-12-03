@@ -20,7 +20,7 @@ families Theme › Typography can pick in `theme/meta.json`:
 ]
 ```
 
-`content/theme.json` `typography.fonts.display` / `body` and `typography.<style>.font` name one of
+`content/theme.json` `typography.fonts.display` / `body` / `nav` and `typography.<style>.font` name one of
 those families (optional; left out, `theme/tokens.scss` `--f-display` / `--f-body` apply). The
 editor never writes SCSS. `ewcms check` warns while `meta.json` has no `fonts` list, or typography
 names a family the list doesn't include.

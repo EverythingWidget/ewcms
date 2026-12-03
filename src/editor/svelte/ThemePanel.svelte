@@ -28,6 +28,7 @@
     TYPE_FONT_OF,
     TYPE_KEYS,
     TYPE_RESERVED,
+    TYPE_ROLE_FOLLOWS,
     TYPE_SCALE,
     typeOf,
   } from '../../render/layout/type.js';
@@ -121,14 +122,14 @@
   // typography fonts: the theme's list (theme/meta.json, editor-config); empty, the selects
   // stay in the layout with no options
   const fontOptions = (editorConfig.fonts || []).map((f) => [f.family, f.family]);
-  const FONT_ROLE_LABEL = { display: 'Display font', body: 'Body font' };
+  const FONT_ROLE_LABEL = { display: 'Display font', body: 'Body font', nav: 'Navigation font' };
   const firstFamily = (stack) =>
     (stack || '')
       .split(',')[0]
       .trim()
       .replace(/^(['"])(.*)\1$/, '$2');
   // the theme's current stacks (tokens.scss, or typography.fonts once theme-vars has written them)
-  let themeStacks = $state({ display: '', body: '' });
+  let themeStacks = $state({ display: '', body: '', nav: '' });
   $effect(() => {
     ui.previewVersion;
     const root = bridge.doc?.documentElement;
@@ -137,11 +138,41 @@
     themeStacks = {
       display: css.getPropertyValue('--f-display').trim(),
       body: css.getPropertyValue('--f-body').trim(),
+      nav: css.getPropertyValue('--f-nav').trim(),
     };
   });
-  const roleFontName = (role) => firstFamily(themeStacks[role]);
-  const rolePlaceholder = (role) =>
-    fontOptions.length ? roleFontName(role) : 'None listed in the theme';
+  // the font a role shows now: its own stack; a role that follows a text style (Navigation: Same
+  // as Label) shows that style's font, else the Body font
+  const roleFontName = (role) => {
+    const style = TYPE_ROLE_FOLLOWS[role];
+    if (style && !live.get(THEME, `/typography/fonts/${role}`)) {
+      const own = live.get(THEME, `/typography/${style}/font`);
+      return own || firstFamily(themeStacks[TYPE_FONT_OF[style]]);
+    }
+    return firstFamily(themeStacks[role]);
+  };
+  const followLabel = (role) => {
+    const style = TYPE_ROLE_FOLLOWS[role];
+    return style ? LINE_STYLES.find(([k]) => k === style)[1] : '';
+  };
+  const rolePlaceholder = (role) => {
+    if (!fontOptions.length) return 'None listed in the theme';
+    const style = followLabel(role);
+    return style ? `Same as ${style} (${roleFontName(role)})` : roleFontName(role);
+  };
+  const roleReset = (role) => {
+    const style = followLabel(role);
+    return {
+      on: !!live.get(THEME, `/typography/fonts/${role}`),
+      label: style ? `Same as ${style}` : `Use the theme's ${FONT_ROLE_LABEL[role].toLowerCase()}`,
+      title: style
+        ? `Same as ${style} (${roleFontName(role)})`
+        : roleFontName(role)
+          ? `Use the theme's (${roleFontName(role)})`
+          : "Use the theme's",
+      run: () => setFontRole(role, ''),
+    };
+  };
   const styleFontPlaceholder = (k) => {
     const role = TYPE_FONT_OF[k];
     const label = FONT_ROLE_LABEL[role] || 'Font';
@@ -149,7 +180,7 @@
     if (!fontOptions.length) return 'None listed in the theme';
     return name ? `${label} (${name})` : label;
   };
-  /** typography.fonts.display / body (undefined: cleared, the theme's stack). */
+  /** typography.fonts.display / body / nav (undefined: cleared, the theme's stack; nav: Same as Label). */
   function setFontRole(role, value) {
     if (!TYPE_RESERVED.fonts.includes(role)) return;
     const v = typeof value === 'string' ? value.trim() : '';
@@ -165,7 +196,6 @@
       source: 'panel',
     });
   }
-
 
   /** A style's setting typed (undefined: cleared, the theme's); empty objects left out. */
   function setType(k, key, value) {
@@ -251,7 +281,8 @@
         <Hint flush>
           The usual size of each text style, in pixels: it grows with the window between Min and Max.
           When they are the same, the size is fixed. Empty: the theme's (shown greyed). Font: empty
-          uses the Display or Body font (the theme's, shown greyed).
+          uses the Display or Body font (the theme's, shown greyed). Navigation font (the menu in the
+          header and on phones): empty is Same as Label.
         </Hint>
         <div class="preview">
           <Button
@@ -273,14 +304,7 @@
               disabled={!fontOptions.length}
               value={live.get(THEME, `/typography/fonts/${role}`)}
               unsaved={live.changed(THEME, `/typography/fonts/${role}`)}
-              reset={{
-                on: !!live.get(THEME, `/typography/fonts/${role}`),
-                label: `Use the theme's ${FONT_ROLE_LABEL[role].toLowerCase()}`,
-                title: roleFontName(role)
-                  ? `Use the theme's (${roleFontName(role)})`
-                  : "Use the theme's",
-                run: () => setFontRole(role, ''),
-              }}
+              reset={roleReset(role)}
               onvalue={(value) => setFontRole(role, value)}
             />
           {/each}

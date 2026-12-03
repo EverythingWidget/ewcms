@@ -21,12 +21,14 @@
  *   min, max  the font size, px: it grows with the window between the two (equal: fixed)
  *   line      line height, × the font size
  *   font      a family name the theme provides (theme/meta.json "fonts"); writes --type-<style>-font
- *   fonts     typography.fonts { display?, body? }: the global families (--f-display, --f-body).
- *             This is a reserved typography key, not a text style: see TYPE_RESERVED (the one
- *             table checkType uses).
+ *   fonts     typography.fonts { display?, body?, nav? }: the global families (--f-display,
+ *             --f-body, --f-nav). nav is the site navigation's font (the desktop nav, the phone
+ *             menu's button and links); left out it is Same as Label: Label's font, else Body
+ *             (_chrome.scss $nav-font). This is a reserved typography key, not a text style:
+ *             see TYPE_RESERVED (the one table checkType uses).
  *
  * Each left out is the theme's. They become CSS variables on the page's :root
- * (--type-<style>-min, -max, -lh, -font, and --f-display / --f-body; typeVars), so they change
+ * (--type-<style>-min, -max, -lh, -font, and --f-display / --f-body / --f-nav; typeVars), so they change
  * the site, never the editor. A font name the theme does not list is kept but not emitted.
  *
  * Full-width line starts from TEXT_STYLES' size in cells (--ts-<style>, _tokens.scss), only a
@@ -61,11 +63,18 @@ export const TYPE_KEYS = [
  * typography keys that are not a text style. checkType uses this table; add a reserved
  * name here only (not as a scattered special case). The value is the object's allowed keys.
  *
- *   fonts  typography.fonts { display?, body? }: the global font family names
+ *   fonts  typography.fonts { display?, body?, nav? }: the global font family names
  */
 export const TYPE_RESERVED = {
-  fonts: ['display', 'body'],
+  fonts: ['display', 'body', 'nav'],
 };
+
+/**
+ * A global font role with no stack of its own in the theme: left out it is the font of this text
+ * style (Same as Label: typography.label.font, else the Body font). The CSS side is
+ * _chrome.scss $nav-font; the Typography panel reads this to word its placeholder and reset.
+ */
+export const TYPE_ROLE_FOLLOWS = { nav: 'label' };
 
 /** The global font a style follows when typography.<style>.font is unset. */
 export const TYPE_FONT_OF = {
