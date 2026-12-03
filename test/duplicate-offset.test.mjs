@@ -10,6 +10,7 @@ import {
   duplicateWidget,
   duplicateWidgets,
   DUP_SHIFT,
+  placeWidget,
   shiftCol,
 } from '../src/editor/layout-ops.js';
 import { COLS, MCOLS, baseOf, phoneOf } from '../src/render/layout/index.js';
@@ -176,3 +177,73 @@ test('the toolbar selects the copies after duplicating', () => {
     /export function duplicateWidget\([\s\S]*?const \[copyId\] = duplicateWidgets\(store, file, at, \[id\]\);/,
   );
 });
+
+test('a duplicated group keeps follows between its members; a follow of someone outside is dropped', () => {
+  const store = fresh();
+  const a = addWidget(store, F, 0, 'photo');
+  const b = addWidget(store, F, 0, 'photo');
+  const outside = addWidget(store, F, 0, 'text');
+  const c = addWidget(store, F, 0, 'button');
+  place(store, a.id, { col: 8, span: 30, row: 5, rows: 6 });
+  place(store, b.id, { col: 8, span: 30, row: 11, rows: 4, link: { to: a.id, gap: 0 } });
+  place(store, outside.id, { col: 50, span: 20, row: 1 });
+  place(store, c.id, { col: 8, span: 20, row: 18, link: { to: outside.id, gap: 3 } });
+  const copies = duplicateWidgets(store, F, 0, [a.id, b.id, c.id]);
+  const [a2, b2, c2] = copies.map((id) => byId(store, id));
+  assert.deepEqual(baseOf(b2).link, { to: a2.id, gap: 0 });
+  assert.ok(!('link' in baseOf(a2)));
+  assert.ok(!('link' in baseOf(c2))); // followed a widget not in the group
+  // originals unchanged, and each copy has one link or none (not two)
+  assert.deepEqual(baseOf(byId(store, b.id)).link, { to: a.id, gap: 0 });
+  assert.deepEqual(baseOf(byId(store, c.id)).link, { to: outside.id, gap: 3 });
+  assert.equal(Object.keys(baseOf(b2).link).length, 2);
+});
+
+test("resizing a duplicated leader moves its copy's follower (B' follows A')", () => {
+  const store = fresh();
+  const a = addWidget(store, F, 0, 'photo');
+  const b = addWidget(store, F, 0, 'photo');
+  place(store, a.id, { col: 8, span: 30, row: 5, rows: 6 });
+  place(store, b.id, { col: 8, span: 30, row: 11, rows: 4, link: { to: a.id, gap: 0 } });
+  const [a2, b2] = duplicateWidgets(store, F, 0, [a.id, b.id]);
+  assert.deepEqual(baseOf(byId(store, b2)).link, { to: a2, gap: 0 });
+  assert.equal(baseOf(byId(store, a2)).row, 7);
+  assert.equal(baseOf(byId(store, b2)).row, 13);
+  const ja = sec(store).widgets.findIndex((w) => w.id === a2);
+  const beforeB = snap(store, b2);
+  const beforeOrigB = snap(store, b.id);
+  placeWidget(store, F, 0, ja, { col: 10, span: 30, row: 7, rows: 10 });
+  assert.equal(baseOf(byId(store, a2)).rows, 10);
+  assert.equal(baseOf(byId(store, b2)).row, 17); // 7 + 10 + gap 0
+  assert.deepEqual(baseOf(byId(store, b2)).link, { to: a2, gap: 0 });
+  // the original B did not move, and A' did not pick up a second link
+  assert.deepEqual(snap(store, b.id), beforeOrigB);
+  assert.ok(!('link' in baseOf(byId(store, a2))));
+  assert.equal(beforeB.base.row, 13);
+});
+
+test("a group's phone follows are remapped the same way", () => {
+  const store = fresh();
+  const a = addWidget(store, F, 0, 'photo');
+  const b = addWidget(store, F, 0, 'photo');
+  place(
+    store,
+    a.id,
+    { col: 8, span: 30, row: 5, rows: 6 },
+    { col: 2, span: 20, row: 4, rows: 8 },
+  );
+  place(
+    store,
+    b.id,
+    { col: 8, span: 30, row: 13, rows: 4, link: { to: a.id, gap: 2 } },
+    { col: 2, span: 20, row: 12, rows: 6, link: { to: a.id, gap: 0 } },
+  );
+  const [a2, b2] = duplicateWidgets(store, F, 0, [a.id, b.id]);
+  assert.deepEqual(baseOf(byId(store, b2)).link, { to: a2, gap: 2 });
+  assert.deepEqual(phoneOf(byId(store, b2)).link, { to: a2, gap: 0 });
+  assert.equal(phoneOf(byId(store, a2)).col, 4);
+  assert.equal(phoneOf(byId(store, b2)).col, 4);
+  assert.equal(phoneOf(byId(store, b2)).row, 14);
+  assert.ok(!('link' in (phoneOf(byId(store, a2)) || {})));
+});
+

@@ -706,11 +706,13 @@ export function removeWidgets(store, file, at, ids) {
 }
 
 /**
- * Copies of widgets `ids` of section `at` (new ids, free, offset from the originals by
+ * Copies of widgets `ids` of section `at` (new ids, offset from the originals by
  * DUP_SHIFT cells right and down, or left when a copy would pass the last column; `shown` /
  * `shownPhone`: each original's row as the preview shows it, an auto widget's or a
- * follower's). The group keeps its shape. No re-layout: other widgets stay where they are.
- * The copies' ids, in the same order as `ids` that were found.
+ * follower's). The group keeps its shape. A follow whose leader is also in the group is
+ * kept, pointing at the leader's copy, same gap (desktop and phone); a follow of a widget
+ * outside the group is dropped. No re-layout and no auto-follow: other widgets stay where
+ * they are. The copies' ids, in the same order as `ids` that were found.
  */
 export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {}) {
   const list = listOf(store, file);
@@ -739,17 +741,29 @@ export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {
         MCOLS,
       )
     : 0;
-  const copies = [];
-  for (const j of js.reverse()) {
+  // new ids first, so a follower processed before its leader can still point at the copy
+  const made = js.map((j) => {
     const src = section.widgets[j];
-    const copy = copyOf(src, 'w', taken);
+    return { j, src, copy: copyOf(src, 'w', taken) };
+  });
+  const idMap = new Map(made.map(({ src, copy }) => [src.id, copy.id]));
+  const remapLink = (link) => {
+    const to = link?.to && idMap.get(link.to);
+    return to ? { to, gap: Number.isInteger(link.gap) ? link.gap : 0 } : undefined;
+  };
+  const copies = [];
+  for (const { j, src, copy } of made.slice().reverse()) {
     const a = areaOf(src);
-    // a copy is free (its links were the original's place) and sits offset from it
-    setBase(copy, { col: a.col + dx, row: a.row + DUP_SHIFT, link: undefined });
+    // in-group follows are kept on the copies; a follow of someone outside is dropped
+    setBase(copy, { col: a.col + dx, row: a.row + DUP_SHIFT, link: remapLink(linkOf(src)) });
     if (hasPhoneArea(phoneOf(copy))) {
       const m = areaOf(src, true);
-      setPhone(copy, { col: m.col + phoneDx, row: m.row + DUP_SHIFT, link: undefined });
-    } else if (phoneOf(copy)) setPhone(copy, { link: undefined });
+      setPhone(copy, {
+        col: m.col + phoneDx,
+        row: m.row + DUP_SHIFT,
+        link: remapLink(phoneOf(src)?.link),
+      });
+    } else if (phoneOf(copy)) setPhone(copy, { link: remapLink(phoneOf(src)?.link) });
     section.widgets.splice(j + 1, 0, copy);
     copies.unshift(copy.id);
   }

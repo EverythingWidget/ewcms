@@ -267,6 +267,11 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   along the bar, off the mid-line, so the centre handle and the follow circles do not cover
   it (on a narrow join, just below the bar).
 
+- **A duplicated group keeps the follow links between its members.** If B follows A and both
+  are copied, B' follows A' with the same gap, on the desktop and phone layouts. A follow of a
+  widget left outside the group is still dropped. Auto-follow is not run on the copies, so a
+  flush pair is not linked twice.
+
 - **A duplicated widget lands slightly offset from the original (F45).** The copy is two cells
   right and two down (two left when it would pass the section's right edge), so it is a
   visible separate copy you can pick up and move. Other widgets stay where they are: no
