@@ -22,7 +22,13 @@ test('the kind is read off the stored link, never stored', () => {
   // a path and an #anchor are URLs
   assert.equal(modeOf({ href: '/old-booking/#dates' }), 'url');
   assert.equal(modeOf({ href: '#top' }), 'url');
-  assert.equal(modeOf({ href: '' }), 'url');
+  // an empty or missing link is Page (a new Button: { href: '' })
+  assert.equal(modeOf({ href: '' }), 'page');
+  assert.equal(modeOf({ href: '  ' }), 'page');
+  assert.equal(modeOf(null), 'page');
+  // the text toolbar asks for URL for a new link and a draft preview address
+  assert.equal(modeOf(undefined, 'url'), 'url');
+  assert.equal(modeOf({ href: '' }, 'url'), 'url');
 });
 
 test('Phone and Email take only the number or address: the prefix is added, never twice', () => {
@@ -121,6 +127,24 @@ test('four tabs, over the one input: Page | Phone | Email | URL', () => {
   assert.ok(f.target.querySelector('button.sel'), 'Page: the searchable list');
   assert.equal(f.input(), null);
   unmount(f.app);
+});
+
+test("a new Button with no link opens on Page; the toolbar's new link opens on URL", () => {
+  // a new Button stores { href: '' } (src/widgets/button: defaults)
+  const button = setup({ href: '' });
+  assert.deepEqual(button.picked(), ['Page']);
+  assert.ok(button.target.querySelector('button.sel'), 'Page: the searchable list');
+  unmount(button.app);
+  // the toolbar's box asks for URL when empty (a new link, and a draft preview address)
+  const toolbar = setup(undefined, { apply: 'Link', emptyMode: 'url', empty: 'No link' });
+  assert.deepEqual(toolbar.picked(), ['URL']);
+  assert.ok(toolbar.input(), 'URL: the address field');
+  unmount(toolbar.app);
+  const draft = setup({ href: '' }, { apply: 'Link', emptyMode: 'url', empty: 'No link' });
+  assert.deepEqual(draft.picked(), ['URL']);
+  unmount(draft.app);
+  assert.match(read('src/editor/svelte/WidgetToolbar.svelte'), /emptyMode="url"/);
+  assert.match(read('src/widgets/button/index.js'), /config: \{ link: \{ href: '' \} \}/);
 });
 
 test('opening a saved mailto: link shows Email, with the address only', () => {

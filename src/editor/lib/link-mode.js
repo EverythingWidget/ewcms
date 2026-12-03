@@ -18,11 +18,17 @@ export const LINK_MODES = [
 const PREFIX = { phone: /^tel:/i, email: /^mailto:/i };
 const SCHEME = { phone: 'tel:', email: 'mailto:' };
 
-/** The kind a link is: 'page' (also no link yet) | 'phone' | 'email' | 'url'. */
-export function modeOf(value) {
+/**
+ * The kind a link is: 'page' | 'phone' | 'email' | 'url'. An empty or missing link
+ * (`undefined`, no kind, `{ href: "" }`) is Page; pass `empty` (the text toolbar's new
+ * link and a draft preview address: `'url'`) to open those on another tab instead.
+ */
+export function modeOf(value, empty = 'page') {
   if (isWhole(value)) return 'page';
-  if (linkKind(value) !== 'href') return 'page';
+  const kind = linkKind(value);
+  if (kind !== 'href') return kind ? 'page' : empty;
   const href = String(value.href ?? '').trim();
+  if (!href) return empty;
   return PREFIX.phone.test(href) ? 'phone' : PREFIX.email.test(href) ? 'email' : 'url';
 }
 

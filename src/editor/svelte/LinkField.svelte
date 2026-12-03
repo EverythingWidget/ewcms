@@ -35,6 +35,7 @@
     empty = '',
     inline = false,
     apply = '',
+    emptyMode = 'page',
     onapply,
     oncancel,
     onvalue,
@@ -81,7 +82,7 @@
     void sig;
     untrack(() => {
       if (seen && blank) return;
-      mode = modeOf(value);
+      mode = modeOf(value, emptyMode);
       seen = true;
     });
   });

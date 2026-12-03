@@ -352,8 +352,8 @@
     // a caret in a link: the whole link is what the box edits
     if (!rich?.selected) bridge.selectLink();
     const link = rich?.link ?? null;
-    // a link saved as the editor's own preview address (F50): the box opens empty (on the URL
-    // tab), and says why
+    // a link saved as the editor's own preview address (F50): the box opens empty, and says why.
+    // emptyMode="url": a new link and this draft stay on the URL tab (an empty link is Page otherwise)
     linkDraft = isDraftHref(link?.href ?? '');
     linkValue = linkDraft ? { href: '' } : (link ?? undefined);
     bridge.holdRich(true);
@@ -635,6 +635,7 @@
               label="Link address"
               value={linkValue}
               empty="No link"
+              emptyMode="url"
               apply="Link"
               onvalue={(v) => (linkValue = v)}
               onapply={saveLink}
