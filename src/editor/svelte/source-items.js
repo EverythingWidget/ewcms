@@ -7,6 +7,13 @@ import { pointer } from '../../render/helpers.js';
 import { itemsOf, schemaFile, sourceIdOf } from '../../render/files.js';
 import { itemTitle, newItemOf, schemaOf } from '../../render/schemas.js';
 import { controlOf } from '../../render/property-types.js';
+import { asLink } from '../../render/hrefs.js';
+
+/** A link property as a short text: its address, a page or an item by its id. */
+export const linkText = (v) => {
+  const l = asLink(v);
+  return l?.href ?? l?.page ?? l?.item?.id ?? '';
+};
 
 /** The schema of a source file ("sources/people.json") in the store: its schema file, else inferred. */
 export function schemaFor(store, file) {
@@ -24,7 +31,8 @@ export const itemName = (item, schema) => itemTitle(item, schema) || 'Untitled';
 export const itemMeta = (item, schema) =>
   (schema.properties || [])
     .filter((f) => f.list && item?.[f.key] !== undefined && item[f.key] !== '')
-    .map((f) => item[f.key])
+    .map((f) => (f.type === 'link' ? linkText(item[f.key]) : item[f.key]))
+    .filter((v) => v !== '')
     .join(' · ') ||
   (schema.slug ? item?.[schema.slug] : '') ||
   '';
@@ -35,7 +43,7 @@ export { slugify } from '../../render/helpers.js';
 
 /**
  * What the editor shows for schema property `f` (a value at `path` in item i of `file`):
- * { key, label, path, edit, ptr, type (a widget), half, help, options ([[value, label]]) }.
+ * { key, label, path, edit, ptr, type (a widget: 'link' is LinkField), half, help, options ([[value, label]]) }.
  */
 function fieldOf(file, i, path, f, label = f.label) {
   const ptr = pointer(['items', i, ...path]);
@@ -46,9 +54,9 @@ function fieldOf(file, i, path, f, label = f.label) {
     edit: `${file}#${ptr}`,
     ptr,
     type: controlOf(f.type),
-    half: f.width === 'half',
+    // a link is LinkField (tabs over an input): always a row of its own
+    half: f.width === 'half' && f.type !== 'link',
     help: f.help || '',
-    placeholder: f.type === 'link' ? 'https://…' : '',
     ...(f.options ? { options: f.options.map((o) => [o, o]) } : {}),
   };
 }

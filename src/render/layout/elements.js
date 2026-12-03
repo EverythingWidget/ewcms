@@ -99,12 +99,21 @@ export function propertyValue(name, { item, keys, sources, items } = {}) {
   return Array.isArray(sources?.[name]) ? sources[name] : undefined;
 }
 
-/** Empty: missing, null or '' (0, false and [] are values). */
-export const isEmpty = (v) => v === undefined || v === null || v === '';
+/** An href link with no address ({ href: '' }): no link. */
+const noHref = (v) => isObject(v) && typeof v.href === 'string' && !v.href.trim();
 
-/** A value as text: a list its length, an object nothing. */
+/** Empty: missing, null or '' or a link with no address (0, false and [] are values). */
+export const isEmpty = (v) => v === undefined || v === null || v === '' || noHref(v);
+
+/** A value as text: a list its length, a link its address, any other object nothing. */
 export const asText = (v) =>
-  Array.isArray(v) ? String(v.length) : isEmpty(v) || typeof v === 'object' ? '' : String(v);
+  Array.isArray(v)
+    ? String(v.length)
+    : isObject(v) && typeof v.href === 'string'
+      ? v.href
+      : isEmpty(v) || typeof v === 'object'
+        ? ''
+        : String(v);
 
 /**
  * The scope a element reads: its own, or the outer item's for { "of": "parent" } (an inner List's

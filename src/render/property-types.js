@@ -5,7 +5,8 @@
  *
  *   source   a source schema can use it ("type" in content/en/sources/<id>.schema.json)
  *   setting  a widget's setting can use it (its definition's `settings`)
- *   value    what it stores: 'string' | 'number' | 'boolean' | 'list' (of image paths)
+ *   value    what it stores: 'string' | 'number' | 'boolean' | 'list' (of image paths) | 'link' (a link
+ *          object, ./hrefs.js; '' for none)
  *   control  the editor's input for it (Field.svelte `type`)
  *   format   it can mix text and properties (elements, ../layout/elements.js: [{ t }, { property, format? }])
  *   binds    the property types whose whole value it can show ([{ "property": "<name>" }])
@@ -63,8 +64,8 @@ export const PROPERTY_TYPES = Object.freeze({
   images: { source: true, value: 'list', control: 'image', binds: ['images'], blank: [] },
   link: {
     source: true,
-    value: 'string',
-    control: 'text',
+    value: 'link',
+    control: 'link',
     format: true,
     binds: ['link'],
     blank: '',

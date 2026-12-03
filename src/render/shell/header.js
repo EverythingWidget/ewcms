@@ -20,7 +20,7 @@
  * The menu and close labels are in strings.json "header". The title text (no logo) is
  * site.json "name".
  */
-import { hrefOf } from '../hrefs.js';
+import { asLink, hrefOf } from '../hrefs.js';
 import {
   html,
   esc,
@@ -79,9 +79,13 @@ function itemsOf(ctx, item) {
   };
 }
 
-/** A source item without a page of its own: its own site with "linkOut", else its spot on the page. */
-const spotHref = (items, p) =>
-  p.linkOut && p.url ? p.url : `${items.page}#${itemSlug(p, items.schema)}`;
+/**
+ * A source item without a page of its own: its own site with "linkOut" (its "url" link property:
+ * a link object, or an old text), else its spot on the page.
+ */
+const spotHref = (ctx, items, p) =>
+  (p.linkOut && hrefOf(ctx, asLink(p.url), `"${p.title}" url`)) ||
+  `${items.page}#${itemSlug(p, items.schema)}`;
 
 /** Dropdown rows: image, title and image count (items with pages), or title and type. */
 const ddLinks = (ctx, items) =>
@@ -99,7 +103,7 @@ const ddLinks = (ctx, items) =>
       </li>`,
       )
     : items.list.map((p) => {
-        const href = spotHref(items, p);
+        const href = spotHref(ctx, items, p);
         return html`<li>
     <a class="dd-link dd-link--text" href="${esc(href)}" ${extAttrs(href)}>
       <span class="dd-link__name">${esc(p.title)}</span
@@ -115,7 +119,7 @@ const mmLinks = (ctx, items) =>
         (p) => html`<a href="${esc(itemHref(ctx, items.source, p))}">${esc(p.title)}</a>`,
       )
     : items.list.map((p) => {
-        const href = spotHref(items, p);
+        const href = spotHref(ctx, items, p);
         return html`<a href="${esc(href)}" ${extAttrs(href)}
                 >${esc(p.title)}${isExternal(href) ? arrowNE : ''}</a
               >`;

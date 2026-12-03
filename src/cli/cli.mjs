@@ -147,7 +147,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
   }
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
-  const { checkSources } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);
+  const { checkSources, sourceWarnings } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);
   let content;
   try {
     content = loadContent(root);
@@ -155,6 +155,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
     return [err.message];
   }
   problems.push(...checkSources(content));
+  warnings.push(...sourceWarnings(content));
   problems.push(
     ...render
       .bindingChecks(content)

@@ -98,6 +98,19 @@ test('render: the header and phone menu follow header.json', () => {
   assert.match(m, /<a class="mmenu__big" href="\/about\/" data-nav="\/about\/" data-mm-item>/);
 });
 
+test('linkOut: the project row links to its url link property (a link object or an old text); none: its spot', () => {
+  const nav = { version: 1, header: [{ label: 'Builds', page: 'pag-cwyg', items: 'projects' }] };
+  const row = (url) => {
+    const projects = base.sources.projects.map((p, i) => (i === 0 ? { ...p, url } : p));
+    const ctx = { ...ctxWith(nav), sources: { ...base.sources, projects } };
+    return header(ctx).match(/dd-link--text" href="([^"]*)"/)?.[1];
+  };
+  assert.equal(row({ href: 'https://x.example/' }), 'https://x.example/');
+  assert.equal(row('https://x.example/'), 'https://x.example/'); // an old text
+  assert.match(row(''), /^\/projects\/#/); // no link: its spot on the page
+  assert.match(row({ href: '' }), /^\/projects\/#/);
+});
+
 test('render: a link to no page warns; labels are marked for the editor', () => {
   const ctx = ctxWith({ header: [{ label: 'Gone', page: 'pag-gone' }] });
   const [h, seen] = warnings(() => header(ctx));

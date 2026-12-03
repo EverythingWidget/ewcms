@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { isBlank, linkOfText, modeOf, typedText } from '../src/editor/lib/link-mode.js';
 import { isSafeHref } from '../src/render/hrefs.js';
+import { controlOf } from '../src/render/property-types.js';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
@@ -272,7 +273,7 @@ test('guard: every link input is LinkField (no second link input of its own)', (
   const dir = 'src/editor/svelte';
   const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'));
   // where a link is edited: each renders the one field
-  for (const f of ['GroupFields', 'ListLead', 'HeaderPart', 'WidgetToolbar']) {
+  for (const f of ['GroupFields', 'ListLead', 'HeaderPart', 'WidgetToolbar', 'SourcesModal']) {
     const src = read(`${dir}/${f}.svelte`);
     assert.match(src, /import LinkField from '\.\/LinkField\.svelte'/, f);
     assert.match(src, /<LinkField\b/, f);
@@ -293,4 +294,12 @@ test('guard: every link input is LinkField (no second link input of its own)', (
     [],
   );
   // (an External link pick in the list is the URL tab now: link-dropdown.test.mjs)
+  // a source's link property (source-items.js: the Sources editor's fields) is a 'link' field,
+  // which only LinkField edits: no text input of its own, no placeholder for it
+  const items = read(`${dir}/source-items.js`);
+  assert.equal(controlOf('link'), 'link');
+  assert.doesNotMatch(items, /placeholder|https?:\/\//);
+  // every component that branches on a 'link' field renders LinkField there
+  for (const f of files.filter((f) => /type === 'link'/.test(read(`${dir}/${f}`))))
+    assert.match(read(`${dir}/${f}`), /<LinkField\b/, f);
 });

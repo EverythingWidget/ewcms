@@ -10,7 +10,8 @@
   until its button (or Enter) calls onapply; Esc calls oncancel (the text toolbar's link box).
   focus(): the input (its text selected), else the page list's button.
   Used by widget settings and list fields (GroupFields.svelte, ListLead), the header's menu
-  and CTA (HeaderPart) and the text toolbar (WidgetToolbar).
+  and CTA (HeaderPart), the text toolbar (WidgetToolbar) and a source's link property
+  (SourcesModal: the stored text of an old site reads as { href }, asLink).
 -->
 <script>
   import { untrack } from 'svelte';
@@ -31,6 +32,7 @@
     label = 'Link',
     value,
     unsaved = false,
+    selected = false,
     binds = null,
     empty = '',
     inline = false,
@@ -180,6 +182,7 @@
   {edit}
   {label}
   {unsaved}
+  {selected}
   bare={inline || !!apply}
   labelFor={mode === 'page' ? uid : undefined}
   {help}

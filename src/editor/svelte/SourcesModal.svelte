@@ -21,6 +21,7 @@
   import Button from './Button.svelte';
   import { tick } from 'svelte';
   import Field from './Field.svelte';
+  import LinkField from './LinkField.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import ListItemRow from './ListItemRow.svelte';
   import { ui } from './ui.svelte.js';
@@ -30,6 +31,7 @@
   import { closeModal, modal } from './modals.svelte.js';
   import { isSource } from './content-groups.js';
   import { baseName } from '../../render/files.js';
+  import { asLink } from '../../render/hrefs.js';
   import {
     itemName,
     itemMeta,
@@ -315,19 +317,42 @@
           {/if}
 
           {#each fields as f (f.edit)}
-            <Field
-              {...f}
-              half={halves.has(f.edit)}
-              value={valueAt(item, f.path)}
-              unsaved={fieldChanged(f)}
-              selected={ui.sources.property === f.key}
-              onfocus={() => {
-                ui.sources.property = f.key;
-                bridge.focusEdit(f.edit);
-              }}
-              onvalue={(value) =>
-                live.store.set(file, f.ptr, value, { key: `text:${f.edit}`, source: 'panel' })}
-            />
+            {#if f.type === 'link'}
+              <!-- a link: a link object ({ page } | { item } | { href }); an old text reads as its
+                   href; no link is '' -->
+              <LinkField
+                {live}
+                edit={f.edit}
+                label={f.label}
+                value={asLink(valueAt(item, f.path))}
+                unsaved={fieldChanged(f)}
+                selected={ui.sources.property === f.key}
+                empty="No link"
+                onfocus={() => {
+                  ui.sources.property = f.key;
+                  bridge.focusEdit(f.edit);
+                }}
+                onvalue={(value) =>
+                  live.store.set(file, f.ptr, value ?? '', {
+                    key: `text:${f.edit}`,
+                    source: 'panel',
+                  })}
+              />
+            {:else}
+              <Field
+                {...f}
+                half={halves.has(f.edit)}
+                value={valueAt(item, f.path)}
+                unsaved={fieldChanged(f)}
+                selected={ui.sources.property === f.key}
+                onfocus={() => {
+                  ui.sources.property = f.key;
+                  bridge.focusEdit(f.edit);
+                }}
+                onvalue={(value) =>
+                  live.store.set(file, f.ptr, value, { key: `text:${f.edit}`, source: 'panel' })}
+              />
+            {/if}
           {/each}
         </div>
       {/if}

@@ -7,7 +7,9 @@
  *
  * So renaming or moving a page, or changing an item's slug, never breaks a link (redirects, the
  * one place paths stay, are for the outside world). A link setting bound to an item's link
- * property ([{ "property" }], layout/elements.js) resolves to that property's text, which is used as the URL.
+ * property ([{ "property" }], layout/elements.js) resolves to that property's link: a source's
+ * "link" property stores one of these three (or '' for none). A text there is an old one: it reads
+ * as { "href": text } (asLink) and `ewcms check` warns.
  * Menu items (header.json) are links too: { label, page | item | href, ... }.
  */
 import { isId } from './layout/ids.js';
@@ -68,6 +70,13 @@ export function linkProblem(v, extra = []) {
   if (kinds[0] === 'href' && !isSafeHref(v.href)) return UNSAFE_HREF;
   return null;
 }
+
+/**
+ * A link property's stored value as a link: a link as it is, an old text as { href: text },
+ * undefined for no link ('', null, undefined). The one place a legacy text becomes a link.
+ */
+export const asLink = (v) =>
+  v === undefined || v === null || v === '' ? undefined : typeof v === 'string' ? { href: v } : v;
 
 /** The page route of a page id (ctx.routes: fixed pages only; [param] pages have no one URL). */
 export const pageRoute = (ctx, id) =>

@@ -58,7 +58,8 @@ test('property types: stored value, editor input, blank, parse', () => {
   assert.equal(storedAs('multiline'), 'string');
   assert.equal(storedAs('seg'), 'string');
   assert.equal(controlOf('choice'), 'select');
-  assert.equal(controlOf('link'), 'text');
+  assert.equal(controlOf('link'), 'link'); // LinkField, a link object
+  assert.equal(storedAs('link'), 'link');
   assert.equal(controlOf('images'), 'image');
   assert.deepEqual(['text', 'number', 'boolean', 'images', 'x'].map(blankOf), [
     '',
