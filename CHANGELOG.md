@@ -258,6 +258,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **A template Button's Link picker (and every template field's "its value" picker) opens again (F17).**
+  Its option list had two groups with no name (Custom, Text with properties), which the list used as
+  the same key and refused to draw. Groups are keyed by position when they have no name.
+
 - **A new Text widget no longer keeps "Some text." in front of what you type (F36).** It stores no
   text now: "Some text." is a grey placeholder the editor draws while the line is empty (never saved,
   never on the published page). A Text widget made before, still holding exactly "Some text.", has

@@ -174,7 +174,7 @@
       {/if}
       <div class="dd__scroll">
         {#if groups}
-          {#each groups as g, gi (g.group ?? gi)}
+          {#each groups as g, gi (g.group || gi)}
             {#if g.rule && gi > 0}<div class="dd__rule" role="separator"></div>{/if}
             {#if g.group}<div class="dd__grp">{g.group}</div>{/if}
             {#each g.options as o (o.value)}
