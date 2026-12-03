@@ -263,7 +263,9 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   the usual link `{ to, gap: 0 }` on the layout being edited (desktop or phone). A solid accent
   bar marks the joined edge; **Detach** there and in the Layout tab unlinks and leaves the
   widget where it is. Existing pages are not rewritten on load. A follow with a gap (the
-  circles) still works as before; moving a gap-0 follow off the edge unlinks it.
+  circles) still works as before; moving a gap-0 follow off the edge unlinks it. Detach sits
+  along the bar, off the mid-line, so the centre handle and the follow circles do not cover
+  it (on a narrow join, just below the bar).
 
 - **A duplicated widget lands slightly offset from the original (F45).** The copy is two cells
   right and two down (two left when it would pass the section's right edge), so it is a

@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DETACH_CLEAR, detachPlace } from '../src/editor/lib/detach-place.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
@@ -74,4 +75,23 @@ test('guard: Layout tab Detach is a Button in a Field; overlay join styles have 
   assert.match(lk, /gap === 0/);
   assert.match(lk, /data-detach/);
   assert.match(lk, /onlink\(id, null, 0, \{ phone: isPhone\(\), row: shownRow\(el\) \}\)/);
+});
+
+test('Detach on the join sits clear of the centre handle and follow circles', () => {
+  assert.ok(DETACH_CLEAR >= 16, 'past the 12px handle and the follow circles');
+  const wide = detachPlace(350, 60);
+  assert.equal(wide.y, 0, 'along the bar when there is room');
+  assert.ok(wide.x >= 350 / 2 + DETACH_CLEAR, 'its near edge is past the mid-line cluster');
+  assert.ok(wide.x >= 350 / 2 + 12 / 2 + 8);
+  const narrow = detachPlace(40, 60);
+  assert.ok(narrow.y >= DETACH_CLEAR, 'a narrow join: just below the bar');
+  assert.ok(narrow.x >= 40 / 2 + DETACH_CLEAR, 'still off the mid-line (the bottom circle)');
+  const ov = read('src/editor/overlay.js');
+  const start = ov.indexOf('.detach {');
+  const end = ov.indexOf('.join.is-near .detach');
+  const css = ov.slice(start, end);
+  assert.doesNotMatch(css, /left:\s*50%;\s*top:\s*50%;\s*translate:\s*-50%\s*-50%/);
+  assert.match(css, /left: calc\(50% \+ 16px\)/);
+  const lk = read('src/editor/overlay-links.js');
+  assert.match(lk, /detachPlace\(bar, btn\.offsetWidth \|\| 60\)/);
 });

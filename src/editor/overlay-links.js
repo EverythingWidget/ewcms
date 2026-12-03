@@ -9,6 +9,7 @@
 import { makesLoop } from '../render/layout/index.js';
 import { boxOf } from '../render/layout/geometry.js';
 import { selectLink } from './svelte/ui.svelte.js';
+import { detachPlace } from './lib/detach-place.js';
 
 /** How far a link circle sits outside its widget's edge, px (clear of the n / s handles). */
 export const DOT = 12;
@@ -91,7 +92,16 @@ export function createOverlayLinks(ctx) {
     n.classList.toggle('is-near', near);
     n.style.left = `${R(left - 2)}px`;
     n.style.top = `${R(b.y - 6)}px`;
-    n.style.width = `${R(Math.max(8, right - left + 4))}px`;
+    const bar = Math.max(8, right - left + 4);
+    n.style.width = `${R(bar)}px`;
+    // Detach: off the mid-line, so the centre handle and the follow circles stay clear
+    const btn = n.querySelector('.detach');
+    if (btn) {
+      const { x, y, from } = detachPlace(bar, btn.offsetWidth || 60);
+      btn.style.left = `${R(x)}px`;
+      btn.style.top = '50%';
+      btn.style.translate = from === 'right' ? (y ? `-100% ${y}px` : '-100% -50%') : y ? `0 ${y}px` : '0 -50%';
+    }
   }
   /** A new layer (the overlay's build()): no line kept from the one before. */
   function resetLinks() {

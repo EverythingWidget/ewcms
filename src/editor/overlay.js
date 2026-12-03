@@ -159,7 +159,7 @@ svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: no
 .join__cap { position: absolute; top: 50%; width: 8px; height: 12px; translate: 0 -50%; background: ${T.accent}; pointer-events: none; }
 .join__cap--l { left: 0; }
 .join__cap--r { right: 0; }
-.detach { display: none; position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: 24px; padding: 0 12px; border: 0; border-radius: ${T.radiusSm}; background: ${T.black}; color: ${T.accent}; font: 500 ${T.fsXs}/1 ${T.font}; pointer-events: auto; cursor: pointer; }
+.detach { display: none; position: absolute; left: calc(50% + 16px); top: 50%; translate: 0 -50%; height: 24px; padding: 0 12px; border: 0; border-radius: ${T.radiusSm}; background: ${T.black}; color: ${T.accent}; font: 500 ${T.fsXs}/1 ${T.font}; pointer-events: auto; cursor: pointer; }
 .join.is-near .detach { display: block; }
 .detach:hover, .detach:focus-visible { background: ${T.accent}; color: ${T.black}; }
 `;
