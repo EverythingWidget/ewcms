@@ -124,7 +124,10 @@ test("F50: the toolbar's Link opens on a caret in a link and empties a preview a
     'utf8',
   );
   assert.match(src, /disabled=\{!rich\?\.selected && !rich\?\.link\}\s*label="Link"/);
-  assert.match(src, /linkDraft = isDraftHref\(href\);\s*linkText = linkDraft \? '' : href;/);
+  assert.match(
+    src,
+    /linkDraft = isDraftHref\(link\?\.href \?\? ''\);\s*linkValue = linkDraft \? \{ href: '' \} : \(link \?\? undefined\);/,
+  );
   assert.match(src, /bridge\.selectLink\(\)/);
   const bridge = readFileSync(new URL('../src/editor/preview-edit.js', import.meta.url), 'utf8');
   assert.match(bridge, /htmlLines\(parsed\.body, \(h\) => isSafeHref\(h\) && !isDraftHref\(h\)\)/);

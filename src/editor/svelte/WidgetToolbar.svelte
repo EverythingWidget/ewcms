@@ -24,11 +24,11 @@
 -->
 <script>
   import { BIND_TYPES } from '../../render/property-types.js';
-  import ErrorRow from './ErrorRow.svelte';
   import Hint from './Hint.svelte';
   import Button from './Button.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import Dropdown from './Dropdown.svelte';
+  import LinkField from './LinkField.svelte';
   import { ui, previewClicks } from './ui.svelte.js';
   import { targetFile } from '../layout-sync.js';
   import { WIDGET_TYPES } from '../../widgets/index.js';
@@ -40,7 +40,7 @@
   import { schemaOf } from '../../render/schemas.js';
   import { tick, untrack } from 'svelte';
   import { NEW_ROWS, setWidget } from '../layout-ops.js';
-  import { DRAFT_HREF, isDraftHref, isSafeHref, UNSAFE_HREF } from '../../render/hrefs.js';
+  import { DRAFT_HREF, isDraftHref } from '../../render/hrefs.js';
   import {
     LINE_STYLES,
     insertRun,
@@ -256,7 +256,8 @@
   $effect(() => {
     if (!open || open === 'style') return;
     const close = (e) => {
-      if (e.target?.closest?.('.btb')) return;
+      // (.pov: a list opened from the box, such as the link box's pages, is portalled out of it)
+      if (e.target?.closest?.('.btb, .pov')) return;
       // the link box held the edit open: a click elsewhere cancels it and lets go
       if (open === 'link') bridge.releaseRich(e.target);
       open = null;
@@ -340,34 +341,37 @@
   const mark = (m) =>
     apply((body, sel) => (sel ? { body: toggleMark(body, sel.from, sel.to, m) } : null));
 
-  let linkText = $state('');
+  // the link box's draft: the link as the box holds it ({ page } | { item } | { href }), what
+  // Link saves; LinkField (the one link field) edits it
+  let linkValue = $state.raw();
   let linkDraft = $state(false);
   let linkBtn = $state();
+  let linkField = $state();
   function openLink(e) {
     anchor = e?.currentTarget?.offsetLeft ?? linkBtn?.offsetLeft ?? anchor;
     // a caret in a link: the whole link is what the box edits
     if (!rich?.selected) bridge.selectLink();
-    const href = rich?.link?.href ?? '';
-    // a link saved as the editor's own preview address (F50): the box opens empty, and says why
-    linkDraft = isDraftHref(href);
-    linkText = linkDraft ? '' : href;
+    const link = rich?.link ?? null;
+    // a link saved as the editor's own preview address (F50): the box opens empty (on the URL
+    // tab), and says why
+    linkDraft = isDraftHref(link?.href ?? '');
+    linkValue = linkDraft ? { href: '' } : (link ?? undefined);
     bridge.holdRich(true);
     open = 'link';
     // the address field takes the keys at once, however the box opened (a click on the link in
     // the preview, Ctrl+K, the button; already open too): no click in it first, and what is
     // typed replaces the address (F108)
-    tick().then(() => linkInput?.select());
+    tick().then(() => linkField?.focus());
   }
-  let linkInput = $state();
-  const linkError = $derived(linkText.trim() && !isSafeHref(linkText.trim()) ? UNSAFE_HREF : '');
-  function saveLink(e) {
-    e?.preventDefault();
-    if (linkError) return;
-    const href = linkText.trim();
+  function saveLink() {
+    const link =
+      linkValue?.href !== undefined ? { href: String(linkValue.href).trim() } : linkValue;
     open = null;
     bridge.holdRich(false);
     apply((body, sel) =>
-      sel ? { body: setLink(body, sel.from, sel.to, href ? { href } : null) } : null,
+      sel
+        ? { body: setLink(body, sel.from, sel.to, link?.href === '' ? null : link || null) }
+        : null,
     );
   }
   function cancelLink() {
@@ -615,27 +619,28 @@
     {:else if open}
       <div
         bind:this={popEl}
-        class={['btb__pop', open === 'property' && 'is-list', popUp && 'is-up']}
+        class={[
+          'btb__pop',
+          open === 'property' && 'is-list',
+          open === 'link' && 'is-link',
+          popUp && 'is-up',
+        ]}
         style="left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
         {#if open === 'link'}
           <div class="btb__link">
-            <form class="btb__row" onsubmit={saveLink}>
-              <input
-                class="tf__input btb__input btb__url"
-                placeholder="https://… or /about/ (empty: no link)"
-                aria-label="Link address"
-                class:is-invalid={!!linkError}
-                aria-invalid={!!linkError}
-                bind:value={linkText}
-                bind:this={linkInput}
-                {@attach (el) => el.focus()}
-                onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), cancelLink())}
-              />
-              <Button variant="toolbar" type="submit" disabled={!!linkError}>Link</Button>
-            </form>
-            <ErrorRow message={linkError} />
-            {#if !linkError && linkDraft && !linkText.trim()}
+            <LinkField
+              bind:this={linkField}
+              {live}
+              label="Link address"
+              value={linkValue}
+              empty="No link"
+              apply="Link"
+              onvalue={(v) => (linkValue = v)}
+              onapply={saveLink}
+              oncancel={cancelLink}
+            />
+            {#if linkDraft && !linkValue?.href}
               <Hint flush>{DRAFT_HREF}</Hint>
             {/if}
           </div>
@@ -813,6 +818,11 @@
       inset 0 0 0 1px var(--c-line),
       0 8px 24px var(--black-a40);
 
+    // a surface, like the bar: it sets what the selected tab of the link box is filled with
+    &.is-link {
+      @include surface(var(--c-card));
+    }
+
     // every menu 280px wide; a list of rows: closer
     &.is-list {
       gap: 0;
@@ -840,21 +850,8 @@
   }
 
   .btb__link {
+    @include stack(var(--space-2));
     min-width: 0;
-  }
-
-  .btb__row {
-    @include row(var(--space-2));
-  }
-
-  .btb__input {
-    flex: 1;
-    min-width: 0;
-    height: 32px;
-  }
-
-  .btb__url {
-    width: 220px;
   }
 
   .btb__chip {

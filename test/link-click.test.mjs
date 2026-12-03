@@ -35,9 +35,12 @@ test('F108: a click on a link in the selected Text edits it there and opens its 
 
 test('F108: the link box address field has the focus (its address selected) when it opens', () => {
   const tb = read('editor/svelte/WidgetToolbar.svelte');
-  const open = tb.slice(tb.indexOf('function openLink('), tb.indexOf('let linkInput'));
-  assert.match(open, /tick\(\)\.then\(\(\) => linkInput\?\.select\(\)\);/);
-  assert.match(tb, /bind:this=\{linkInput\}/);
+  // (LinkField.focus(): the input with its text selected, else the page list's button)
+  const open = tb.slice(tb.indexOf('function openLink('), tb.indexOf('function saveLink'));
+  assert.match(open, /tick\(\)\.then\(\(\) => linkField\?\.focus\(\)\);/);
+  assert.match(tb, /bind:this=\{linkField\}/);
+  const lf = read('editor/svelte/LinkField.svelte');
+  assert.match(lf, /export function focus\(\) \{[^}]*input\.tf__input[^}]*button\.sel[^}]*\.select\?\.\(\)/s);
 });
 
 test('F109: while a Text is edited its handles and resize edges are gone: nothing covers its links', () => {
@@ -69,10 +72,10 @@ test("F107: a link saved as the editor's preview address is marked, and one clic
   );
   const tb = read('editor/svelte/WidgetToolbar.svelte');
   // (its box empties a preview address: link-paste.test.mjs F50)
-  assert.match(tb, /<ErrorRow message=\{linkError\} \/>/);
+  // (an unsafe address is LinkField's own error row: link-field.test.mjs)
   assert.match(
     tb,
-    /\{#if !linkError && linkDraft && !linkText\.trim\(\)\}\s*<Hint flush>\{DRAFT_HREF\}<\/Hint>/,
+    /\{#if linkDraft && !linkValue\?\.href\}\s*<Hint flush>\{DRAFT_HREF\}<\/Hint>/,
   );
 });
 

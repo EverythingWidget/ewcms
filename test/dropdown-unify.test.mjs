@@ -54,7 +54,7 @@ test("the Style list is a Dropdown: typography in the option snippet, tick on th
   assert.doesNotMatch(m, /btb__check/);
   assert.doesNotMatch(m, /role="listbox"/); // the listbox is Dropdown's
   // link and property menus stay on .btb__pop
-  assert.match(m, /class="btb__row"/);
+  assert.match(m, /<LinkField[^>]*apply="Link"/);
   assert.match(m, /open === 'property'/);
   assert.match(styles(bar), /\.btb__pop\s*\{/);
 });

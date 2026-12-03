@@ -248,7 +248,7 @@ test('guard: every link input is LinkField (no second link input of its own)', (
   const dir = 'src/editor/svelte';
   const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'));
   // where a link is edited: each renders the one field
-  for (const f of ['GroupFields', 'ListLead', 'HeaderPart']) {
+  for (const f of ['GroupFields', 'ListLead', 'HeaderPart', 'WidgetToolbar']) {
     const src = read(`${dir}/${f}.svelte`);
     assert.match(src, /import LinkField from '\.\/LinkField\.svelte'/, f);
     assert.match(src, /<LinkField\b/, f);

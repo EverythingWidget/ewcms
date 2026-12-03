@@ -9,7 +9,8 @@ const DIR = 'src/editor/svelte/';
 const files = readdirSync(DIR).filter((f) => f.endsWith('.svelte'));
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 
-const CALLERS = ['Field.svelte', 'WidgetSource.svelte', 'WidgetToolbar.svelte'];
+// (the toolbar's link box shows its error through LinkField, a Field)
+const CALLERS = ['Field.svelte', 'WidgetSource.svelte'];
 
 test('ErrorRow is the one field-error row: callers import it, and it is the Hint + grow', () => {
   const row = read(DIR + 'ErrorRow.svelte');
