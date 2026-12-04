@@ -161,7 +161,6 @@
     <div class="lirow__actions">
       {#if onedit}
         <Button
-          size="small"
           icon="pen-to-square"
           iconOnly
           label={editLabel || `Edit ${name}`}
@@ -170,7 +169,6 @@
       {/if}
       {#if onremove}
         <Button
-          size="small"
           icon="xmark"
           iconOnly
           label={removeLabel || `Remove: ${name}`}

@@ -374,7 +374,6 @@
         onpick={(v) => (ui.media.filter = v)}
       />
       <Button
-        size="small"
         icon="upload"
         title={media.r2
           ? 'Upload images to R2 (or drop them here)'
@@ -454,7 +453,6 @@
         {#if pick}
           <Button
             variant="primary"
-            size="small"
             icon="check"
             disabled={key === current}
             onclick={use}
@@ -522,14 +520,14 @@
             Delete {info.name}{info.storage === 'R2'
               ? ' and all its sizes from R2'
               : ' from media/'}?
-            <Button size="small" onclick={() => (confirming = false)}>Cancel</Button>
-            <Button variant="danger" size="small" icon="trash" disabled={busy} onclick={remove}>
+            <Button onclick={() => (confirming = false)}>Cancel</Button>
+            <Button variant="danger" icon="trash" disabled={busy} onclick={remove}>
               Delete
             </Button>
           </div>
         {:else}
           <div class="row">
-            <Button variant="danger" size="small" icon="trash" onclick={askDelete}>Delete</Button>
+            <Button variant="danger" icon="trash" onclick={askDelete}>Delete</Button>
           </div>
         {/if}
       {/if}
@@ -552,8 +550,8 @@
     <!-- a fixed height: the count left, the buttons right -->
     <footer class="media-foot">
       <Hint flush class="media-foot__count">{n ? `${n} picked` : 'None picked'}</Hint>
-      <Button size="small" onclick={close}>Cancel</Button>
-      <Button variant="primary" size="small" icon="plus" disabled={!n} onclick={addPicked}>
+      <Button onclick={close}>Cancel</Button>
+      <Button variant="primary" icon="plus" disabled={!n} onclick={addPicked}>
         {n ? `Add ${plural(n, 'image')}` : 'Add images'}
       </Button>
     </footer>

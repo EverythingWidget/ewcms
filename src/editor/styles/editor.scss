@@ -415,33 +415,6 @@ kbd {
   font-size: var(--fs-sm);
 }
 
-// a delete confirm's buttons over a card or row (SectionCard, WidgetRow): Delete (an icon-only red
-// trash) then Cancel, both 24px with 8px corners: these only, Button.svelte stays a pill
-.ask-btns {
-  @include row(var(--space-2));
-  flex: none;
-
-  > .btn.btn--small {
-    border-radius: var(--radius-md);
-  }
-
-  > .btn.btn--small:not(.btn--icon) {
-    padding: var(--space-1) var(--space-3);
-    font-size: var(--fs-xs);
-  }
-
-  > .btn.btn--icon.btn--danger,
-  > .btn.btn--icon.btn--danger:hover:not(:disabled) {
-    color: var(--c-on-danger);
-    font-size: var(--fs-sm);
-    background: var(--c-danger);
-  }
-
-  > .btn.btn--icon.btn--danger:hover:not(:disabled) {
-    background: var(--c-danger-hover);
-  }
-}
-
 // text fields (Field.svelte, also used by the curtain timeline)
 // selected: no fill, the label goes whitish (--text-strong) and the input gets the focus ring
 .tf {
@@ -483,7 +456,7 @@ kbd {
 
 // a section's or widget's eye (SectionsList.svelte): a toggle (aria-pressed while shown), but
 // quiet as the tools beside it, not the accent of a pressed icon button
-.btn.btn--icon.btn--small[data-eye][aria-pressed='true']:not(:disabled) {
+.btn.btn--icon[data-eye][aria-pressed='true']:not(:disabled) {
   color: var(--c-text-muted);
 
   &:hover {

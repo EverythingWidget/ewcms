@@ -191,7 +191,7 @@ Own data: `sampleLive([{ id: 'sec-1', name: 'Work', enabled: false, widgets: [wi
 
 - Real editor styles and icons only (they load inside a mock): tokens like `var(--space-2)`,
   `var(--c-card)`, `var(--c-accent)`, Font Awesome `fa-solid fa-…`, the real `Button`. No new look.
-- Controls 32px (bar buttons `size="small"`), everything on a 4px grid (`--space-1` = 4px).
+- Controls 32px (the default Button is `--size-control`), everything on a 4px grid (`--space-1` = 4px).
 - At most 5 classes per element, so the markup never looks like Tailwind (no long utility-class chains; style in SCSS instead); accent **#33ccff** (`--c-accent`).
 - Repeated declaration groups are SCSS mixins, not classes (`src/editor/styles/_mixins.scss`:
   `row`, `stack`, `muted`, `ellipsis`, `focus-ring`; `@use '../styles/mixins' as *;` in a
@@ -222,9 +222,9 @@ Own data: `sampleLive([{ id: 'sec-1', name: 'Work', enabled: false, widgets: [wi
   row's on that row's hover or focus. An eye-slash (hidden) always 100%; the count not dimmed.
 - Hidden: the title muted, its widgets at 55%. Changed: a 6px `#33ccff` dot, no shift.
 - Delete: over the card at its size and 12px corners, opaque, red border, the question (one
-  line) at the top, Delete (an icon-only red trash) then Cancel at the bottom left, both 24px
-  with 8px corners, 8px in on every side (never scrolls). A widget's: one line over its 48px row,
-  its 8px corners, the question 12px in, the buttons 12px from the top, bottom and right.
+  line) at the top, Delete (the shared danger Button, text “Delete”, 32px) then Cancel (a normal
+  Button) at the bottom left, 8px in on every side (never scrolls). A widget's: one line over its
+  48px row, its 8px corners, the question 12px in, the buttons 12px from the top, bottom and right.
 - Cards: top level (section, Settings, pages list rows) `--radius-lg` 12px; nested (widget
   rows) `--radius-md` 8px. A collapsible card's caret is at its bar's right end.
 

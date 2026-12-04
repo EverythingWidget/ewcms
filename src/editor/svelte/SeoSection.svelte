@@ -91,7 +91,7 @@
   />
   {#if get('image')}
     <div class="seo__row">
-      <Button size="small" icon="xmark" onclick={() => set('image', '')}>
+      <Button icon="xmark" onclick={() => set('image', '')}>
         Use the site's share image
       </Button>
     </div>

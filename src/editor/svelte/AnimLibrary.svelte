@@ -54,7 +54,6 @@
   <header class="lib__head">
     {#if name}
       <Button
-        size="small"
         icon="arrow-left"
         iconOnly
         label="Back to the animations"
@@ -88,7 +87,6 @@
         names can set their own timing only.
       </Hint>
       <Button
-        size="small"
         icon="play"
         title="Play the page's animations again"
         disabled={!uses.length}

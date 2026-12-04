@@ -101,7 +101,6 @@
       </span>
     </button>
     <Button
-      size="small"
       icon="right-left"
       iconOnly
       label={items_ ? 'Change the source item' : 'Change the source list'}
@@ -111,7 +110,6 @@
     {#if card && onclear}
       <!-- like the image card's ✕: back to none -->
       <Button
-        size="small"
         icon="xmark"
         iconOnly
         label={items_ ? 'Clear the item' : 'Clear the source list'}

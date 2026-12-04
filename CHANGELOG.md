@@ -382,6 +382,13 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The default action button is 32px, the same as a field.** `Button.svelte` uses
+  `--size-control` at rest; `size="small"` is gone (only `size="tiny"` remains, for the 24px
+  “+ Add widget” text button). A source-backed field's file button uses `variant="file"`, so
+  the name stays as written (`people.json`, not uppercase). A page-row delete confirm is a
+  labelled danger Delete and a normal Cancel, not a hand-written icon-only trash. `test/button-unify.test.mjs`
+  guards the height, forbids `size="small"`, and stops a copy of the old `.ask-btns` button styles.
+
 - **Sources on a narrow window is one pane at a time (#5).** Below 640px (the window's
   own width) the item list fills the window; opening an item slides its fields in from the
   right with the header (an opaque card, no fade). Back on the item returns to the list,

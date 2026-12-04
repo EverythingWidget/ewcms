@@ -116,7 +116,7 @@
   </div>
   <footer class="widgets-foot">
     <Hint flush>Click or Enter adds it to Section {at + 1} · arrows pick</Hint>
-    <Button size="small" onclick={() => closeModal('widgets')}>Cancel</Button>
+    <Button onclick={() => closeModal('widgets')}>Cancel</Button>
   </footer>
 </dialog>
 

@@ -127,7 +127,6 @@
           {#snippet actions()}
             {#if props}
               <Button
-                size="small"
                 icon="trash"
                 iconOnly
                 label="Remove {def.label}"

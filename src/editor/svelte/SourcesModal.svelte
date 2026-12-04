@@ -327,7 +327,7 @@
                   row's grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
                 ></span
               >
-              <Button size="small" icon="plus" onclick={add}>Add</Button>
+              <Button icon="plus" onclick={add}>Add</Button>
             </header>
             <div class="list sources-list__items" role="list" bind:this={itemsEl}>
               {#each list as it, i (i)}
@@ -376,12 +376,12 @@
               {#if confirming}
                 <span class="confirm">
                   Delete {itemName(item, schema)}?
-                  <Button size="small" onclick={() => (confirming = false)}>Cancel</Button>
-                  <Button variant="danger" size="small" icon="trash" onclick={remove}>Delete</Button
+                  <Button onclick={() => (confirming = false)}>Cancel</Button>
+                  <Button variant="danger" icon="trash" onclick={remove}>Delete</Button
                   >
                 </span>
               {:else}
-                <Button variant="danger" size="small" icon="trash" onclick={askDelete}
+                <Button variant="danger" icon="trash" onclick={askDelete}
                   >Delete</Button
                 >
               {/if}

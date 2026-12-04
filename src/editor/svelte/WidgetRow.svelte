@@ -119,7 +119,6 @@
         <span class="brow__anim">{motion.animation || 'none'}</span>
         <span class="brow__play">
           <Button
-            size="small"
             icon="play"
             iconOnly
             label="Replay"

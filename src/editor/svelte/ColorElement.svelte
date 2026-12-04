@@ -524,7 +524,6 @@
       <Button
         icon="arrow-left"
         iconOnly
-        size="small"
         label="Back"
         onclick={closeCustom}
       />

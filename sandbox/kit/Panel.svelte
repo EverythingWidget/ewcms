@@ -71,7 +71,7 @@
     </header>
     {#if page && area === 'pages'}
       <div class="kit-ph">
-        <Button size="small" icon="arrow-left" iconOnly label="Back to pages" />
+        <Button icon="arrow-left" iconOnly label="Back to pages" />
         <div>
           <b>{page.title}</b>
           <span>{page.path}</span>

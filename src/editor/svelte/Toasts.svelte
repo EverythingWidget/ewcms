@@ -36,7 +36,6 @@
       {#if t.action}
         <span class="toast__action"
           ><Button
-            size="small"
             label={t.action.label}
             onclick={() => {
               dismiss(t.id);
@@ -45,7 +44,7 @@
           /></span
         >
       {/if}
-      <Button size="small" icon="xmark" iconOnly label="Dismiss" onclick={() => dismiss(t.id)} />
+      <Button icon="xmark" iconOnly label="Dismiss" onclick={() => dismiss(t.id)} />
     </p>
   {/each}
 </section>

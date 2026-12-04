@@ -49,7 +49,6 @@
     <!-- at the end of the first row, like a grid's Source edit button -->
     {#snippet actions()}
       <Button
-        size="small"
         icon="rotate-right"
         iconOnly
         label="Replay"
