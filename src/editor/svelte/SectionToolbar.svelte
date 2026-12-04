@@ -118,7 +118,6 @@
     {#if one}
       <!-- Add widget next to a picked one too, not only on its section (F59) -->
       <Button
-        size="small"
         icon="plus"
         iconOnly
         label="Add widget to this section"
@@ -127,7 +126,6 @@
         onclick={() => onadd(addOnly ? 0 : group.at)}
       />
       <Button
-        size="small"
         icon="gear"
         iconOnly
         label="Section settings of {oneLabel}"
@@ -135,7 +133,6 @@
         onclick={openPopup}
       />
       <Button
-        size="small"
         icon="location-crosshairs"
         iconOnly
         label="Show it in the preview"
@@ -143,32 +140,29 @@
       />
     {/if}
     <Button
-      size="small"
       icon={allOff ? 'eye-slash' : 'eye'}
       iconOnly
       label={allOff ? `Show ${them}` : `Hide ${them}`}
       title={allOff ? `Hidden: click to show ${them}` : `Visible: click to hide ${them}`}
       onclick={() => run(showWidgets, allOff)}
     />
-    <Button size="small" icon="copy" iconOnly label="Duplicate {them}" onclick={duplicateGroup} />
+    <Button icon="copy" iconOnly label="Duplicate {them}" onclick={duplicateGroup} />
     <!-- layers: several only (one widget's are in its pop-up, and keys [ ]) -->
     {#if !one}
       <Button
-        size="small"
         icon="angles-down"
         iconOnly
         label="One layer down"
         onclick={() => run(layerWidgets, -1)}
       />
       <Button
-        size="small"
         icon="angles-up"
         iconOnly
         label="One layer up"
         onclick={() => run(layerWidgets, 1)}
       />
     {/if}
-    <Button size="small" icon="trash" iconOnly label="Delete {them}" onclick={removeGroup} />
+    <Button icon="trash" iconOnly label="Delete {them}" onclick={removeGroup} />
   {:else if addOnly}
     <Button
       variant="text"
@@ -182,7 +176,6 @@
     <p class="stb__count">{many.length} sections</p>
     <span class="stb__gap"></span>
     <Button
-      size="small"
       icon="trash"
       iconOnly
       label="Delete {many.length} sections"
@@ -193,7 +186,6 @@
     <span class="stb__gap"></span>
     <!-- the widget toolbar's + (same button, same place: six buttons on both) -->
     <Button
-      size="small"
       icon="plus"
       iconOnly
       label="Add widget to {title}"
@@ -203,7 +195,6 @@
       onclick={() => onadd(at)}
     />
     <Button
-      size="small"
       icon="gear"
       iconOnly
       label="Section settings of {title}"
@@ -212,7 +203,6 @@
       onclick={() => onsection(s.id)}
     />
     <Button
-      size="small"
       icon="arrow-up"
       iconOnly
       label="Move {title} up"
@@ -220,7 +210,6 @@
       onclick={() => move(at - 1)}
     />
     <Button
-      size="small"
       icon="arrow-down"
       iconOnly
       label="Move {title} down"
@@ -228,7 +217,6 @@
       onclick={() => move(at + 1)}
     />
     <Button
-      size="small"
       icon="trash"
       iconOnly
       label="Delete {title}"
@@ -236,7 +224,6 @@
     />
     <span class="stb__more" bind:this={moreBtn}>
       <Button
-        size="small"
         icon="ellipsis"
         iconOnly
         label="More for {title}"

@@ -205,7 +205,6 @@
           <span>{pending.text}</span>
         </p>
         <Button
-          size="small"
           data-edit-toggle
           title={editing
             ? `Done: save the changes (${MOD}+S) and go back to browsing`
@@ -214,7 +213,6 @@
           onclick={editing ? done : edit}>{editing ? 'Done' : 'Edit'}</Button
         >
         <Button
-          size="small"
           variant="primary"
           title="Commit all saved changes in the site folder in one commit and push to {branch}"
           disabled={ui.publishing || (!unpublished.length && !ahead && !live.changes)}

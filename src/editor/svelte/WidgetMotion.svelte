@@ -150,7 +150,6 @@
     {#snippet actions()}
       {#if known}
         <Button
-          size="small"
           icon="pen-to-square"
           iconOnly
           label="Edit {m.animationName} in Animations"
@@ -167,7 +166,6 @@
       />
       <span class="anim-props" bind:this={propsAt}>
         <Button
-          size="small"
           icon="circle-info"
           iconOnly
           label="Start and end properties"

@@ -1,7 +1,10 @@
 <!--
   Sources: the lists in content/en/sources/ (people, places, projects, ...). It starts on
   the files with their item counts; click one to enter it: its items on the left, the
-  selected item's properties on the right, Back returns to the files. Mounted once in
+  selected item's properties on the right, Back returns to the files. Below 640px (the
+  window's own width) one pane at a time (ExplorerSplit): the items fill the window, a row
+  opens the item (it slides in from the right with its header), Back on the item returns to
+  the list, Back on the list to the files. Mounted once in
   App.svelte; openSources() (modals.svelte.js) opens it: Sources in the areas list (the
   files), a Source edit button, the item modal's edit buttons (on top of that modal, which is
   there again when it closes) or a click on a list item in the preview (straight into that
@@ -23,12 +26,14 @@
   import Field from './Field.svelte';
   import LinkField from './LinkField.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
+  import ExplorerSplit from './ExplorerSplit.svelte';
   import ListItemRow from './ListItemRow.svelte';
+  import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
   import { ui } from './ui.svelte.js';
   import InfoHelp from './InfoHelp.svelte';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
   import { moveAt, movedIndex } from '../lib/reorder.js';
-  import { closeModal, modal } from './modals.svelte.js';
+  import { closeModal, modal, takeSourcesReveal } from './modals.svelte.js';
   import { isSource } from './content-groups.js';
   import { baseName } from '../../render/files.js';
   import { asLink } from '../../render/hrefs.js';
@@ -51,6 +56,10 @@
   const file = $derived(ui.sources.file); // '' = the list of files
   let confirming = $state(false); // "Delete X?" is showing
   let slugBad = $state(false);
+  // the one-pane layout (window width < 640): not persisted; entering a file shows the list
+  let narrow = $state(isExplorerNarrow(explorerWindowWidth()));
+  let detailOpen = $state(false);
+  let lastNarrow;
 
   const files = $derived.by(() => {
     return Object.keys(live.files).filter(isSource).sort();
@@ -92,6 +101,7 @@
     const now = live.store.current[file].items;
     select(now.length);
     live.store.set(file, '/items', [...now, newItem(now, schema)], { source: 'panel' });
+    if (narrow) detailOpen = true;
     await tick();
     dialog.querySelector('.tf__input:not([disabled])')?.focus();
   }
@@ -102,6 +112,7 @@
     select(Math.max(0, Math.min(at, now.length - 2)));
     const rest = now.filter((_, i) => i !== at);
     live.store.set(file, '/items', rest, { source: 'panel' });
+    if (narrow) closeDetail();
   }
 
   // ---- the order: a row's grip drags it (list-drag.svelte.js); Alt+↑/↓ is ListItemRow's
@@ -150,10 +161,38 @@
     const from = file;
     ui.sources.file = next;
     select(0);
+    detailOpen = false;
     await tick();
     const back = from && dialog.querySelector(`[data-file="${CSS.escape(from)}"]`);
     (back || dialog.querySelector('.lirow__main'))?.focus();
   }
+
+  function closeDetail() {
+    if (!detailOpen) return;
+    detailOpen = false;
+    tick().then(() =>
+      dialog
+        ?.querySelector('.sources-list .lirow.is-sel .lirow__main, .sources-list .lirow__main')
+        ?.focus(),
+    );
+  }
+
+  function openItem(i) {
+    select(i);
+    if (narrow) {
+      detailOpen = true;
+      tick().then(() =>
+        dialog?.querySelector('.exsplit__detail [aria-label="Back to list"]')?.focus(),
+      );
+    }
+  }
+
+  // wide → narrow: they were already seeing the fields, keep them; first paint does not open
+  $effect(() => {
+    const now = narrow;
+    if (lastNarrow === false && now && file && item) detailOpen = true;
+    lastNarrow = now;
+  });
 
   /**
    * Shown (openSources): on the list of files, or straight into a file at its item, optionally
@@ -164,6 +203,8 @@
     const { edit } = ui.sources;
     if (!files.includes(ui.sources.file)) ui.sources.file = '';
     select(ui.sources.index);
+    const reveal = takeSourcesReveal() || Boolean(edit || ui.sources.property);
+    if (narrow && file && reveal) detailOpen = true;
     await tick(); // rendered, so the field below exists
     if (edit) ui.sources.property = fields.find((f) => f.edit === edit)?.key || '';
     ui.sources.edit = null;
@@ -171,8 +212,13 @@
     const at = fields.find((f) => f.key === ui.sources.property);
     const field = at && dialog.querySelector(`[data-edit="${CSS.escape(at.edit)}"]`);
     if (!field) return void (file || dialog.querySelector('.lirow__main')?.focus());
+    const pane = field.closest('.sources-detail');
+    if (pane) {
+      const top =
+        field.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+      pane.scrollTop = Math.max(0, top - pane.clientHeight / 3);
+    }
     field.querySelector('.tf__input, button')?.focus({ preventScroll: true });
-    field.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   // it waits for the content (a refresh opens it before it is loaded), not for a source file:
   // a site without one would keep it, and every modal above it, on the stack unshown (G1)
@@ -180,36 +226,28 @@
 </script>
 
 <dialog
-  class="modal__box sources-modal"
+  class={['modal__box sources-modal', file && 'has-split']}
   aria-label="Sources"
   bind:this={dialog}
   {@attach closeOnOutsideClick}
   {@attach modal('sources', { onopen, ready })}
 >
-  <ExplorerHead
-    title="Sources"
-    icon="fa-database"
-    sep="/"
-    crumbs={file
-      ? [
-          { label: 'sources', onclick: () => goTo('') },
-          { label: baseName(file) },
-          ...(item ? [{ label: itemName(item, schema) }] : []),
-        ]
-      : [{ label: 'sources' }]}
-    back={file ? 'Back to files' : ''}
-    onback={() => goTo('')}
-    onclose={() => closeModal('sources')}
-  />
-
   {#if !file}
+    <ExplorerHead
+      title="Sources"
+      icon="fa-database"
+      sep="/"
+      crumbs={[{ label: 'sources' }]}
+      back=""
+      onclose={() => closeModal('sources')}
+    />
     <div class="sources-files-wrap">
       <Hint flush class="sources-files__about">
         Your lists, one file each<InfoHelp label="About source files"
           >Each is <code>content/en/sources/&lt;name&gt;.json</code>:
           <code>{'{ "version": 1, "items": [ … ] }'}</code>, not a bare array. Every item has an
-          <b>id</b> like <code>itm-k3x9</code> (<code>p-</code> and 4–12 lowercase letters or digits),
-          given once and never changed; <b>Add</b> makes one. What an item has:
+          <b>id</b> like <code>itm-k3x9</code> (<code>p-</code> and 4–12 lowercase letters or
+          digits), given once and never changed; <b>Add</b> makes one. What an item has:
           <code>&lt;name&gt;.schema.json</code> next to it.</InfoHelp
         >
       </Hint>
@@ -237,145 +275,204 @@
       </ul>
     </div>
   {:else}
-    <nav class="sources-list" aria-label="Items">
-      {#if isList}
-        <header class="row sources-list__head">
-          <span
-            >{plural(list.length, 'item')}<InfoHelp label="About the order"
-              ><b>Order</b>: every List of this source shows its items in this order. Drag a row's
-              grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
-            ></span
-          >
-          <Button size="small" icon="plus" onclick={add}>Add</Button>
-        </header>
-        <div class="list sources-list__items" role="list" bind:this={itemsEl}>
-          {#each list as it, i (i)}
-            {@const lifted = drag?.moving && drag.j === i}
-            <ListItemRow
-              tone="modal"
-              role="listitem"
-              grip
-              lead={pad(i)}
-              name={itemName(it, schema)}
-              meta={itemMeta(it, schema)}
-              selected={i === index}
-              unsaved={isChanged(it)}
-              index={i}
-              length={list.length}
-              {lifted}
-              drop={ld.dropAt(i)}
-              dragY={lifted ? drag.dy : null}
-              ongrab={(e) => ld.grab(e, { j: i })}
-              onmove={move}
-              aria-current={i === index}
-              onclick={() => select(i)}
-            />
-          {/each}
-        </div>
-        {#if list.length !== base.length}
-          <Hint class="sources-list__note">
-            Added and deleted items show in the preview after Save.
-          </Hint>
-        {/if}
-      {/if}
-    </nav>
-
-    <section class="sources-detail">
-      {#if !isList}
-        <Hint>{baseName(file)} is not a list.</Hint>
-      {:else if !item}
-        <Hint>No items yet. Add one on the left.</Hint>
-      {:else}
-        <header class="sources-detail__head">
-          <h4 class="sources-item__title">{itemName(item, schema)}</h4>
-          {#if confirming}
-            <span class="confirm">
-              Delete {itemName(item, schema)}?
-              <Button size="small" onclick={() => (confirming = false)}>Cancel</Button>
-              <Button variant="danger" size="small" icon="trash" onclick={remove}>Delete</Button>
-            </span>
-          {:else}
-            <Button variant="danger" size="small" icon="trash" onclick={askDelete}>Delete</Button>
-          {/if}
-        </header>
-
-        <div class="fields">
-          {#if slugField}
-            <!-- the slug is the page URL: once saved, a new one redirects the old (on Save) -->
-            <Field label={slugField.label} help={slugField.help} wrap>
-              <input
-                class={['tf__input', slugBad && 'is-invalid']}
-                spellcheck="false"
-                {@attach show(slugOf(item))}
-                oninput={onSlug}
-                onblur={(e) => {
-                  e.currentTarget.value = slugOf(item) ?? '';
-                  slugBad = false;
-                }}
-              />
-            </Field>
-          {/if}
-
-          {#each fields as f (f.edit)}
-            {#if f.type === 'link'}
-              <!-- a link: a link object ({ page } | { item } | { href }); an old text reads as its
-                   href; no link is '' -->
-              <LinkField
-                {live}
-                edit={f.edit}
-                label={f.label}
-                value={asLink(valueAt(item, f.path))}
-                unsaved={fieldChanged(f)}
-                selected={ui.sources.property === f.key}
-                empty="No link"
-                onfocus={() => {
-                  ui.sources.property = f.key;
-                  bridge.focusEdit(f.edit);
-                }}
-                onvalue={(value) =>
-                  live.store.set(file, f.ptr, value ?? '', {
-                    key: `text:${f.edit}`,
-                    source: 'panel',
-                  })}
-              />
-            {:else}
-              <Field
-                {...f}
-                half={halves.has(f.edit)}
-                value={valueAt(item, f.path)}
-                unsaved={fieldChanged(f)}
-                selected={ui.sources.property === f.key}
-                onfocus={() => {
-                  ui.sources.property = f.key;
-                  bridge.focusEdit(f.edit);
-                }}
-                onvalue={(value) =>
-                  live.store.set(file, f.ptr, value, { key: `text:${f.edit}`, source: 'panel' })}
-              />
+    <ExplorerSplit bind:narrow open={detailOpen}>
+      {#snippet head()}
+        <ExplorerHead
+          title="Sources"
+          icon="fa-database"
+          sep="/"
+          crumbs={[
+            { label: 'sources', onclick: () => goTo('') },
+            { label: baseName(file), onclick: closeDetail },
+            ...(item ? [{ label: itemName(item, schema) }] : []),
+          ]}
+          back="Back to files"
+          onback={() => goTo('')}
+          onclose={() => closeModal('sources')}
+        />
+      {/snippet}
+      {#snippet listHead()}
+        <ExplorerHead
+          title="Sources"
+          icon="fa-database"
+          sep="/"
+          crumbs={[{ label: 'sources', onclick: () => goTo('') }, { label: baseName(file) }]}
+          back="Back to files"
+          onback={() => goTo('')}
+          onclose={() => closeModal('sources')}
+        />
+      {/snippet}
+      {#snippet detailHead()}
+        <ExplorerHead
+          title="Sources"
+          icon="fa-database"
+          sep="/"
+          crumbs={[
+            { label: 'sources', onclick: () => goTo('') },
+            { label: baseName(file), onclick: closeDetail },
+            ...(item ? [{ label: itemName(item, schema) }] : []),
+          ]}
+          back="Back to list"
+          onback={closeDetail}
+          onclose={() => closeModal('sources')}
+        />
+      {/snippet}
+      {#snippet listPane()}
+        <nav class="sources-list" aria-label="Items">
+          {#if isList}
+            <header class="row sources-list__head">
+              <span
+                >{plural(list.length, 'item')}<InfoHelp label="About the order"
+                  ><b>Order</b>: every List of this source shows its items in this order. Drag a
+                  row's grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
+                ></span
+              >
+              <Button icon="plus" onclick={add}>Add</Button>
+            </header>
+            <div class="list sources-list__items" role="list" bind:this={itemsEl}>
+              {#each list as it, i (i)}
+                {@const lifted = drag?.moving && drag.j === i}
+                <ListItemRow
+                  tone="modal"
+                  role="listitem"
+                  grip
+                  go={narrow}
+                  lead={pad(i)}
+                  name={itemName(it, schema)}
+                  meta={itemMeta(it, schema)}
+                  selected={i === index}
+                  unsaved={isChanged(it)}
+                  index={i}
+                  length={list.length}
+                  {lifted}
+                  drop={ld.dropAt(i)}
+                  dragY={lifted ? drag.dy : null}
+                  ongrab={(e) => ld.grab(e, { j: i })}
+                  onmove={move}
+                  aria-current={i === index}
+                  onclick={() => openItem(i)}
+                />
+              {/each}
+            </div>
+            {#if list.length !== base.length}
+              <Hint class="sources-list__note">
+                Added and deleted items show in the preview after Save.
+              </Hint>
             {/if}
-          {/each}
-        </div>
-      {/if}
-    </section>
+          {:else}
+            <Hint>{baseName(file)} is not a list.</Hint>
+          {/if}
+        </nav>
+      {/snippet}
+      {#snippet detailPane()}
+        <section class="sources-detail">
+          {#if !isList}
+            <Hint>{baseName(file)} is not a list.</Hint>
+          {:else if !item}
+            <Hint>No items yet. Add one on the left.</Hint>
+          {:else}
+            <header class="sources-detail__head">
+              <h4 class="sources-item__title">{itemName(item, schema)}</h4>
+              {#if confirming}
+                <span class="confirm">
+                  Delete {itemName(item, schema)}?
+                  <Button onclick={() => (confirming = false)}>Cancel</Button>
+                  <Button variant="danger" icon="trash" onclick={remove}>Delete</Button
+                  >
+                </span>
+              {:else}
+                <Button variant="danger" icon="trash" onclick={askDelete}
+                  >Delete</Button
+                >
+              {/if}
+            </header>
+
+            <div class="fields">
+              {#if slugField}
+                <!-- the slug is the page URL: once saved, a new one redirects the old (on Save) -->
+                <Field label={slugField.label} help={slugField.help} wrap>
+                  <input
+                    class={['tf__input', slugBad && 'is-invalid']}
+                    spellcheck="false"
+                    {@attach show(slugOf(item))}
+                    oninput={onSlug}
+                    onblur={(e) => {
+                      e.currentTarget.value = slugOf(item) ?? '';
+                      slugBad = false;
+                    }}
+                  />
+                </Field>
+              {/if}
+
+              {#each fields as f (f.edit)}
+                {#if f.type === 'link'}
+                  <!-- a link: a link object ({ page } | { item } | { href }); an old text reads as its
+                       href; no link is '' -->
+                  <LinkField
+                    {live}
+                    edit={f.edit}
+                    label={f.label}
+                    value={asLink(valueAt(item, f.path))}
+                    unsaved={fieldChanged(f)}
+                    selected={ui.sources.property === f.key}
+                    empty="No link"
+                    onfocus={() => {
+                      ui.sources.property = f.key;
+                      bridge.focusEdit(f.edit);
+                    }}
+                    onvalue={(value) =>
+                      live.store.set(file, f.ptr, value ?? '', {
+                        key: `text:${f.edit}`,
+                        source: 'panel',
+                      })}
+                  />
+                {:else}
+                  <Field
+                    {...f}
+                    half={halves.has(f.edit)}
+                    value={valueAt(item, f.path)}
+                    unsaved={fieldChanged(f)}
+                    selected={ui.sources.property === f.key}
+                    onfocus={() => {
+                      ui.sources.property = f.key;
+                      bridge.focusEdit(f.edit);
+                    }}
+                    onvalue={(value) =>
+                      live.store.set(file, f.ptr, value, {
+                        key: `text:${f.edit}`,
+                        source: 'panel',
+                      })}
+                  />
+                {/if}
+              {/each}
+            </div>
+          {/if}
+        </section>
+      {/snippet}
+    </ExplorerSplit>
   {/if}
 </dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the Sources modal is a <dialog>: header on top, item list left, item fields right
+  // the Sources modal is a <dialog>: header on top, then the files, or ExplorerSplit (list +
+  // detail; below 640px one pane at a time)
   dialog.sources-modal {
     width: min(1100px, 92vw);
     height: calc(100vh - 64px);
     max-height: 900px;
     display: grid;
-    grid-template-columns: minmax(240px, 320px) 1fr;
     grid-template-rows: auto minmax(0, 1fr);
     padding: 0;
     overflow: hidden;
 
     &:not([open]) {
       display: none;
+    }
+
+    &.has-split {
+      grid-template-rows: minmax(0, 1fr);
     }
   }
 
@@ -399,11 +496,10 @@
     padding: var(--space-4) var(--space-3) 20px;
   }
 
-  // left: the file's items
+  // the file's items (the list | detail divider lives on ExplorerSplit, wide only)
   .sources-list {
     overflow: auto;
     padding: var(--space-4) var(--space-3) 20px;
-    border-right: 1px solid var(--c-line);
   }
 
   .sources-list__head {

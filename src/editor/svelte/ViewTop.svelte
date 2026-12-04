@@ -14,7 +14,6 @@
 <div class="top">
   <Button variant="text" icon="arrow-left" title="Back to the sections" onclick={onback}>Back</Button>
   <Button
-    size="small"
     icon="location-crosshairs"
     iconOnly
     label="Show it in the preview"

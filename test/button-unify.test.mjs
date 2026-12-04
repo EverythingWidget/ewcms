@@ -76,3 +76,49 @@ test('Button has the shared looks: toolbar, option, ghost, text, dashed, subtle,
   assert.match(s, /size === 'tiny'/);
   assert.match(s, /\.btn--text\.btn--tiny \{/);
 });
+
+
+test('default Button height is --size-control; size=small is gone', () => {
+  const btn = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
+  assert.match(btn, /\.btn \{[\s\S]*?height:\s*var\(--size-control\)/);
+  assert.match(btn, /\.btn--file \{[\s\S]*?height:\s*24px/);
+  assert.doesNotMatch(btn, /size === 'small'|btn--small/);
+
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(svelte|scss|js|md)$/.test(e.name)) {
+        const s = readFileSync(p, 'utf8');
+        if (/size\s*=\s*["']small["']|\.btn--small\b/.test(s)) hits.push(p);
+      }
+    }
+  };
+  walk('src/editor');
+  walk('sandbox/kit');
+  for (const p of ['docs/building-blocks.md', 'sandbox/MOCKUP-PROTOCOL.md']) {
+    const s = readFileSync(p, 'utf8');
+    if (/size\s*=\s*["']small["']|\.btn--small\b/.test(s)) hits.push(p);
+  }
+  assert.deepEqual(hits, []);
+});
+
+test('a source-backed field uses variant="file"', () => {
+  const field = readFileSync(join(DIR, 'Field.svelte'), 'utf8');
+  assert.match(field, /\{#if source\}\s*<Button variant="file"/);
+});
+
+test('a card or row delete confirm is a labelled danger Button; no hand-written .ask-btns button styles', () => {
+  const scss = readFileSync('src/editor/styles/editor.scss', 'utf8');
+  assert.doesNotMatch(scss, /\.ask-btns/);
+  const pages = readFileSync(join(DIR, 'PagesList.svelte'), 'utf8');
+  const blocks = [...pages.matchAll(/<span class="ask-btns">([\s\S]*?)<\/span>/g)].map((m) => m[1]);
+  assert.equal(blocks.length, 2);
+  for (const b of blocks) {
+    assert.match(b, /variant="danger"/);
+    assert.match(b, />\s*Delete\s*</);
+    assert.match(b, />Cancel</);
+    assert.doesNotMatch(b, /iconOnly/);
+  }
+});

@@ -88,12 +88,12 @@
 </script>
 
 <div class="msel__head">
-  <Button size="small" icon="arrow-left" onclick={clearAnim}>Elements</Button>
+  <Button icon="arrow-left" onclick={clearAnim}>Elements</Button>
   <h3 class="msel__title">{sel.id}</h3>
 </div>
 
 <div class="msel__actions">
-  <Button size="small" icon="play" onclick={() => bridge.replay(sel.el)}>Replay</Button>
+  <Button icon="play" onclick={() => bridge.replay(sel.el)}>Replay</Button>
   <Field
     class="msel__scroll"
     label="Scroll"
@@ -132,7 +132,6 @@
     >
     {#if scope === 'element' && m.own.animation}
       <Button
-        size="small"
         icon="rotate-left"
         iconOnly
         label="Use the animation of all &quot;{sel.id}&quot;"
@@ -141,7 +140,6 @@
     {/if}
     <!-- like a grid's Source edit button: the animation's own values, in the library -->
     <Button
-      size="small"
       icon="pen-to-square"
       iconOnly
       label="Edit {m.animationName} in Animations"
@@ -159,7 +157,6 @@
 {#if hasOverrides}
   <Button
     variant="danger"
-    size="small"
     onclick={() =>
       live.store.remove(file, layerPtr(m, sel, 'element', base), {
         keep: keepFor('element'),

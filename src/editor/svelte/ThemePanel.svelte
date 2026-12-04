@@ -286,7 +286,6 @@
         </Hint>
         <div class="preview">
           <Button
-            size="small"
             label={specimen ? 'Close preview' : 'Preview'}
             title={specimen ? 'Back to the page you were on' : 'Every text style on a page of its own'}
             aria-pressed={specimen}

@@ -84,7 +84,6 @@
             >
             <span class="lf__name">{name(it, i)}</span>
             <Button
-              size="small"
               icon="xmark"
               iconOnly
               label="Remove: {name(it, i)}"
@@ -97,7 +96,7 @@
     </div>
   </Field>
   {#if !hideAdd}
-    <Button size="small" icon="plus" onclick={onadd}>{addLabel}</Button>
+    <Button icon="plus" onclick={onadd}>{addLabel}</Button>
   {/if}
 </div>
 

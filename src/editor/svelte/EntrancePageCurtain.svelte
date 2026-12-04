@@ -76,7 +76,7 @@
       <Field label={textLabel} unsaved={textChanged}>
         <div class="page-curtain__row">
           <span class="page-curtain__none">No label</span>
-          <Button size="small" icon="rotate-left" onclick={() => setText(undefined)}>
+          <Button icon="rotate-left" onclick={() => setText(undefined)}>
             Use the title
           </Button>
         </div>
@@ -92,7 +92,6 @@
           onvalue={(v) => setText(v === '' ? undefined : v)}
         />
         <Button
-          size="small"
           icon="xmark"
           iconOnly
           label="No label"

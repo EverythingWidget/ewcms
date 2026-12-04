@@ -59,7 +59,7 @@
       {/each}
     </div>
   </Field>
-  <Button size="small" icon="plus" onclick={onadd}>{addLabel}</Button>
+  <Button icon="plus" onclick={onadd}>{addLabel}</Button>
 </div>
 
 <style lang="scss">

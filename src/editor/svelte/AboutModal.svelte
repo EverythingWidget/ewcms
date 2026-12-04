@@ -87,19 +87,19 @@
 
       {#if offer}
         <div class="upd__btns">
-          <Button size="small" onclick={later}>Later</Button>
-          <Button size="small" variant="primary" onclick={startUpdate}>Update</Button>
+          <Button onclick={later}>Later</Button>
+          <Button variant="primary" onclick={startUpdate}>Update</Button>
         </div>
       {:else if phase === 'done'}
         <div class="upd__btns">
-          <Button size="small" variant="primary" onclick={finishUpdate}>Done</Button>
+          <Button variant="primary" onclick={finishUpdate}>Done</Button>
         </div>
       {:else if phase === 'error'}
         <div class="upd__btns">
-          <Button size="small" onclick={() => navigator.clipboard?.writeText(job.log)}
+          <Button onclick={() => navigator.clipboard?.writeText(job.log)}
             >Copy log</Button
           >
-          <Button size="small" variant="primary" onclick={startUpdate}>Retry</Button>
+          <Button variant="primary" onclick={startUpdate}>Retry</Button>
         </div>
       {/if}
     </section>

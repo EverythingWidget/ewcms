@@ -12,7 +12,7 @@
               | 'dashed' (a full-width dashed add: SectionsList "Add section")
               | 'subtle' (a full-width 32px filled add: an empty section's "Add widget")
               | 'link' (an inline underlined text link: a hint, Customize timing)
-    size      'default' (40px; icon only 32px) | 'small' (32px; icon only also 32×32)
+    size      'default' (32px, --size-control; icon only also 32×32)
               | 'tiny' (24px, with variant="text")
     icon      Font Awesome name without the prefix, e.g. 'trash'
     iconOnly  just the icon, a utility (Grid, the phone view, undo / redo, close): no fill or
@@ -50,7 +50,6 @@
   );
   const classes = $derived([
     'btn',
-    size === 'small' && 'btn--small',
     size === 'tiny' && 'btn--tiny',
     variant !== 'default' && `btn--${variant}`,
     bareIcon && 'btn--icon',
@@ -85,7 +84,9 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    padding: var(--space-3) 20px;
+    box-sizing: border-box;
+    height: var(--size-control);
+    padding: var(--space-2) var(--space-4);
     border: 0;
     border-radius: var(--radius-md);
     cursor: pointer;
@@ -95,7 +96,7 @@
       inset 0 1px 0 var(--white-a08),
       inset 0 0 0 1px var(--white-a04);
     font-size: var(--fs-sm);
-    line-height: 16px; // 12 + 16 + 12 = 40px
+    line-height: 16px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     font-weight: 500;
@@ -124,11 +125,6 @@
       opacity: var(--o-disabled);
       cursor: default;
     }
-  }
-
-  .btn--small {
-    height: 32px;
-    padding: var(--space-2) var(--space-4); // 32px
   }
 
   .btn--primary {
@@ -169,8 +165,9 @@
     }
   }
 
-  // a file name: as written, 24px
+  // a file name: as written, 24px (keeps this height when the default is 32px)
   .btn--file {
+    height: 24px;
     padding: var(--space-1) var(--space-3);
     letter-spacing: 0;
     text-transform: none;
@@ -210,11 +207,6 @@
       background: none;
       box-shadow: none;
     }
-  }
-
-  .btn--icon.btn--small {
-    width: 32px;
-    height: 32px;
   }
 
   // 32×32 icon-only square: keeps the default fill and inset ring (hover / pressed as .btn)

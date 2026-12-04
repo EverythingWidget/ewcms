@@ -321,7 +321,7 @@
         </span>
       {/if}
       {#if source}
-        <Button size="small" title="Edit in Sources: content/{source}" onclick={onsource}>
+        <Button variant="file" title="Edit in Sources: content/{source}" onclick={onsource}>
           {baseName(source)}
         </Button>
       {/if}

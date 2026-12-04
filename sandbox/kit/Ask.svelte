@@ -1,8 +1,8 @@
 <!--
   A section's delete confirm as built (SectionsList.svelte's .ask), for SectionCard's `over`
   snippet (pair it with `red`): over the card at its size, the card's colour at 80%, the
-  question at the top (no background of its own), Cancel / Delete (trash icon) at the bottom,
-  8px in.
+  question at the top (no background of its own), Delete (the shared danger Button, text
+  “Delete”) then Cancel (a normal Button) at the bottom left, both 32px, 8px in.
     question  the line at the top (default 'Delete this section?')
 -->
 <script>
@@ -14,8 +14,8 @@
 <div class="kit-over kit-ask" role="alertdialog" aria-label={question}>
   <p class="kit-ask__msg">{question}</p>
   <div class="kit-ask__btns">
-    <Button size="small">Cancel</Button>
-    <Button size="small" variant="danger" icon="trash">Delete</Button>
+    <Button variant="danger" icon="trash">Delete</Button>
+    <Button>Cancel</Button>
   </div>
 </div>
 
@@ -44,7 +44,7 @@
   .kit-ask__btns {
     display: flex;
     flex: none;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: var(--space-2);
   }
 </style>

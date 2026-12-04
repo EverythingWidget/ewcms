@@ -442,7 +442,6 @@
     {#if !r.self && !r.part && !r.fixed && !r.template}
       <!-- the first slot (the columns line up): Duplicate, as a widget's or a section's (F99) -->
       <Button
-        size="small"
         icon="copy"
         iconOnly
         label="Duplicate {r.title}"
@@ -455,7 +454,6 @@
     {/if}
     {#if j >= 0 && at === 0}
       <Button
-        size="small"
         icon="link-slash"
         iconOnly
         label="Remove {r.title} from menu"
@@ -478,7 +476,6 @@
     {:else if r.itemTemplate}
       {@const users = usersOf(r)}
       <Button
-        size="small"
         icon="trash"
         iconOnly
         label="Delete {r.title}"
@@ -488,7 +485,6 @@
       />
     {:else if !r.self && !r.part && !r.fixed}
       <Button
-        size="small"
         icon="trash"
         iconOnly
         label="Delete {r.title}"
@@ -558,16 +554,10 @@
                 : `A redirect (Site settings › Redirects) sends ${shownPath(r.id)} there; links to it are updated.`}
           </Hint>
           <span class="ask-btns">
-            <Button
-              size="small"
-              variant="danger"
-              icon="trash"
-              iconOnly
-              label="Delete"
-              disabled={busy}
-              onclick={() => remove(r, true)}
-            />
-            <Button size="small" onclick={() => (asking = '')}>Cancel</Button>
+            <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, true)}>
+              Delete
+            </Button>
+            <Button onclick={() => (asking = '')}>Cancel</Button>
           </span>
         </div>
       {:else}
@@ -580,16 +570,10 @@
         >
           <span class="prow__ask-q">Delete {r.title}?</span>
           <span class="ask-btns">
-            <Button
-              size="small"
-              variant="danger"
-              icon="trash"
-              iconOnly
-              label="Delete"
-              disabled={busy}
-              onclick={() => remove(r, false)}
-            />
-            <Button size="small" onclick={() => (asking = '')}>Cancel</Button>
+            <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, false)}>
+              Delete
+            </Button>
+            <Button onclick={() => (asking = '')}>Cancel</Button>
           </span>
         </div>
       {/if}
@@ -1065,6 +1049,12 @@
     align-self: stretch;
     padding: 0 var(--space-2);
     cursor: pointer;
+  }
+
+  // layout only: Delete then Cancel; looks come from Button
+  .ask-btns {
+    @include row(var(--space-2));
+    flex: none;
   }
 
   // Delete?: over the row at its size and corners, one line, 12px in all round, a red line

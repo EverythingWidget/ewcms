@@ -78,7 +78,6 @@
 <div class="ta">
   <div class="ta__actions">
     <Button
-      size="small"
       icon="clone"
       title="Copy this template into a new one of the site's (content/templates)"
       disabled={duplicating || !canDuplicate}
@@ -93,7 +92,6 @@
     <!-- always laid out (no shift): hidden while a preset is picked, or none -->
     <span class={['ta__edit', !isOwnTemplate && 'is-hidden']} aria-hidden={!isOwnTemplate}>
       <Button
-        size="small"
         icon="pen"
         title="Open this template in the template editor (Templates)"
         disabled={!isOwnTemplate}

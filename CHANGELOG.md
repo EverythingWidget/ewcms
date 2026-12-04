@@ -50,7 +50,12 @@ say what a site must do before it bumps its pin.
   `main`, `{ "page": … }` and `{ "item": { "id": … } }` links, `roleColors.<theme>.templates.<id>`)
   or `ewcms check` refuses them (`"id" must be a widget id like "wdg-7qpa"`). A template's color
   class stays `tpl-<id>` (one prefix). Not ids, so unchanged: the header dropdown's `dd-` DOM ids,
-  the `rc-` role-color classes and the `x-` site widget types.
+  the `rc-` role-color classes and the `x-` site widget types. Migration:
+  `node node_modules/ewcms/scripts/migrate-id-prefixes.mjs` (a dry run), then `--write`. It also
+  rewrites the other breaking content names since then (image, not photo; `photos.json` →
+  `images.json`; footer `"kind": "part"`; the clock's `timezone` and `header.clock`). It edits the
+  JSON text in place, so compact objects stay compact, and `--exclude <path>` leaves a file alone.
+  Source link texts stay `scripts/wrap-source-links.mjs`.
 
 - **Breaking: a section's content height is `"auto"`, not `"fit"` (#19).** `height` and
   `phone.height` are `custom | auto | third | half | full`; `auto` is the default and is left
@@ -376,6 +381,19 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   exception. The default site's `theme/tokens.scss` points to it.
 
 ### Editor
+
+- **The default action button is 32px, the same as a field.** `Button.svelte` uses
+  `--size-control` at rest; `size="small"` is gone (only `size="tiny"` remains, for the 24px
+  “+ Add widget” text button). A source-backed field's file button uses `variant="file"`, so
+  the name stays as written (`people.json`, not uppercase). A page-row delete confirm is a
+  labelled danger Delete and a normal Cancel, not a hand-written icon-only trash. `test/button-unify.test.mjs`
+  guards the height, forbids `size="small"`, and stops a copy of the old `.ask-btns` button styles.
+
+- **Sources on a narrow window is one pane at a time (#5).** Below 640px (the window's
+  own width) the item list fills the window; opening an item slides its fields in from the
+  right with the header (an opaque card, no fade). Back on the item returns to the list,
+  Back on the list to the files. At 640px and above the list and the fields sit side by
+  side, as before. The same shell is `ExplorerSplit.svelte`, for Media later.
 
 - **A widget type with no `renderOnChange` is not registered (#15).** The registry
   (`registerType` in `src/widgets/index.js`, used by the built-ins and by `registerWidgets`)
