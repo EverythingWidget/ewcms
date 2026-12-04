@@ -55,7 +55,7 @@ Action buttons are `Button.svelte`.
 
 Two looks:
 
-- **The action button** is `size="small"` (32px, `--size-control`), filled, uppercase,
+- **The action button** is the default size (32px, `--size-control`), filled, uppercase,
   `border-radius: var(--radius-md)` (8px). Default fill is `--field-bg`; **primary** (Publish) is
   `--c-text` with `--c-on-light` text; **danger** (Delete, Discard) is a solid `--c-danger` fill
   with `--c-on-danger` text. The panel header's Edit / Done and Publish (`.ed-head` in
@@ -78,12 +78,17 @@ Done / Publish.
 
 ### As built
 
-`Button` default size is 40px (comment at line 15; padding at lines 88–98). It also has
-`toolbar`, `option`, `ghost`, `text`, `dashed`, `subtle`, `link`, `size="tiny"` (24px), and
-`file`. [building-blocks.md](building-blocks.md) line 33 describes this as-built Button. This
-page states what should be; the two disagree until the two-look rule is agreed.
-`test/button-unify.test.mjs:70` currently pins those eight extra looks and size tiny; that test
-would have to change if the two-look rule is agreed.
+`Button` default size is 32px (`--size-control`; comment at line 15; `height` at line 88).
+`size="small"` is gone. It also has `toolbar`, `option`, `ghost`, `text`, `dashed` (40px,
+line 392), `subtle`, `link`, `size="tiny"` (24px, line 383), and `file` (24px, line 170, the
+name as written). A card or row delete confirm is the shared danger Button with the text
+Delete, then a normal Cancel (`PagesList.svelte`; the kit's `Ask.svelte`).
+[building-blocks.md](building-blocks.md) line 33 describes this as-built Button. This page
+states what should be; the two-look rule and the extra looks still disagree until that rule is
+agreed. `test/button-unify.test.mjs:70` pins those eight extra looks and size tiny (that test
+would have to change if the two-look rule is agreed); `:81` requires the default height token
+and forbids `size="small"`; `:107` requires `variant="file"` on a source-backed field; `:112`
+requires a labelled danger Delete and forbids a second copy of the old `.ask-btns` button styles.
 
 ## Surfaces
 
@@ -170,10 +175,10 @@ to fit; it does not itself pin 400×844 or 1280×844. Those frame sizes are a re
 labels on colour mockups). `sandbox/MOCKUP-PROTOCOL.md:223` also still describes a section card's
 changed mark as a 6px `#33ccff` dot; the real unsaved dot is `--c-warning`.
 
-The protocol's section-card recipe (`:224–227`) documents today's card delete confirm: an
-icon-only red trash, then Cancel, both 24px with 8px corners, which matches `editor.scss:418–438`.
-That is as built, not a new intended confirm. When a new confirm is agreed, update the protocol
-in the same change.
+The protocol's section-card recipe (`:224–227`) documents today's card or row delete confirm:
+Delete (the shared danger Button, text “Delete”, 32px) then Cancel (a normal Button). That
+matches `PagesList.svelte` and the kit's `Ask.svelte`. `test/button-unify.test.mjs:112` stops a
+copy of the old hand-written `.ask-btns` button styles.
 
 ## How it's enforced
 
@@ -191,7 +196,7 @@ Existing guards (a cleanup ships one; a second copy of a pattern fails it):
 | `test/switch-unify.test.mjs` | source grep | The one Switch |
 | `test/segmented-unify.test.mjs` | source grep | The one segmented control |
 | `test/dropdown-unify.test.mjs` | source grep | The one Dropdown |
-| `test/button-unify.test.mjs` | source grep | Action buttons are `Button.svelte`; a raw `<button>` is only inside an allowlisted control, with a reason. Line 70 also pins the eight extra looks (`toolbar`, `option`, `ghost`, `text`, `dashed`, `subtle`, `link`) and size tiny |
+| `test/button-unify.test.mjs` | source grep | Action buttons are `Button.svelte`; a raw `<button>` is only inside an allowlisted control, with a reason. Line 70 pins the eight extra looks (`toolbar`, `option`, `ghost`, `text`, `dashed`, `subtle`, `link`) and size tiny. Line 81 requires default height `--size-control` and forbids `size="small"`. Line 107 requires `variant="file"` on a source-backed field. Line 112 requires a labelled danger Delete and forbids a copy of the old `.ask-btns` button styles |
 | `test/hint-unify.test.mjs` | source grep | The one Hint; no `class="hint"` copies. (`test/hint.test.mjs` mounts the component) |
 | `test/info-unify.test.mjs` | source grep | The one InfoHelp |
 | `test/error-row-unify.test.mjs` | source grep | The one ErrorRow; no reserved `.error-slot`. (`test/error-row.test.mjs` mounts the component) |
@@ -216,8 +221,8 @@ tokens (`--item-radius`, pad, gap, image-ratio, and so on) in `default-site/them
 Rules with no guard yet (suggested only; this draft does not add tests):
 
 - Control height is `--size-control` (except the 64px image / color card).
-- Action buttons in panels and modals are `size="small"` (32px).
-- A source file button uses `variant="file"` (the name as written).
+- Action buttons use the default 32px (`--size-control`); there is no `size="small"` (guarded in `test/button-unify.test.mjs:81`).
+- A source file button uses `variant="file"` (the name as written; guarded at `:107`).
 - Hover never translates or lifts a control.
 - `prefers-reduced-motion` on every editor transition.
 - Panes slide with `--dur-base` and `--ease-out`, they do not fade; every list + detail explorer
@@ -251,28 +256,15 @@ Code that contradicts a rule above, left as-is in this draft. Line numbers are a
     `media.svelte.js:62` (`imageLine`) can show "not in media/ or R2" on the image field and in
     Media.
   - `SiteSettingsPanel.svelte:147–149` — the Images hint says "Images in media/ keep working".
-- **Default buttons are 40px, and every `modal__actions` Button with no `size="small"` uses that
-  size**, so they are taller than the 32px header Publish control, the opposite of "smaller
-  inside panels and modals". `Button.svelte` documents `size` default as 40px (comment at line
-  15; padding at lines 88–98). The `modal__actions` call sites are: `PublishModal.svelte:231`
-  (Cancel / Close) and `:235` (Publish); `AddPageModal.svelte:256` (Cancel) and `:257` (Add);
-  `SaveFailedModal.svelte:31` (OK); `FirstRunModal.svelte:62` (Later) and `:63` (Start);
-  `UnsavedEditsModal.svelte:36` (Discard) and `:37` (Restore). (About and the Add widget window
-  already pass `size="small"`.)
 - **`Button.svelte` has more looks than the two agreed ones**, and
   `test/button-unify.test.mjs:70` pins them: `toolbar`, `option`, `ghost`, `text`, `dashed`,
-  `subtle`, `link`, plus `size="tiny"` (24px). Do not add another. The action radius is
-  `--radius-md` (line 90), not `--radius-pill`. Leftover comments still say "pill"
-  (`editor.scss:419`, `_tokens.scss:164`).
-- **A source-backed field's file button is not `variant="file"`**, so the name is uppercased like
-  an action button: `Field.svelte:323–326` (`size="small"` only).
-- **A delete confirm over a card or row is not a solid red danger button with a label.** It is a
-  24px icon-only red trash, then Cancel, both with 8px corners: `editor.scss:418–438`
-  (`.ask-btns`). `sandbox/MOCKUP-PROTOCOL.md:224–227` documents that same confirm (today's
-  card). When a new confirm is agreed, update the protocol in the same change.
+  `subtle`, `link`, plus `size="tiny"` (24px). Do not add another until a mix/remove is agreed.
+  The action radius is `--radius-md` (`Button.svelte:91`), not `--radius-pill`. A leftover
+  comment still says "pill" (`_tokens.scss:164`).
 - **Some controls are not 32px.** A fill's opacity stepper is 20px (`ColorElement.svelte:333`,
-  `:698`). `Button` default is 40px (above). A compact Select in a label row is 24px
-  (`Select.svelte:288`).
+  `:698`). A compact Select in a label row is 24px (`Select.svelte:288`). Intended variant
+  heights, not the default: `file` is 24px (`Button.svelte:170`), `size="tiny"` is 24px
+  (`:383`), `dashed` (Add section) is 40px (`:392`).
 - **A few places still set a raw mid-range `opacity`**, not `--o-disabled` or `--o-dim`:
   `WidgetRow.svelte:172` (0.4), `PagesList.svelte:804` (0.4) and `:844` (0.3),
   `Field.svelte:578` (0.7), `SegmentedControl.svelte:212` (0.8), `ColorElement.svelte:609`
