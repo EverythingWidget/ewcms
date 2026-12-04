@@ -71,3 +71,21 @@ test('migrate-id-prefixes: --exclude leaves that file and its template rename al
   assert.match(text, /"s-abcd"/);
   assert.match(text, /"type": "photo"/);
 });
+
+test('migrate-id-prefixes: theme tokens --item-photo-ratio and --item-photo-fit become --item-image-*', () => {
+  const site = extractPinFixture();
+  const theme = path.join(site, 'theme');
+  fs.mkdirSync(theme, { recursive: true });
+  const tokens = path.join(theme, 'tokens.scss');
+  fs.writeFileSync(tokens, ':root {\n  --item-photo-ratio: 4 / 5;\n  --item-photo-fit: cover;\n}\n');
+  const dry = run(site);
+  assert.match(dry, /--item-photo-ratio → --item-image-ratio/);
+  assert.match(fs.readFileSync(tokens, 'utf8'), /--item-photo-ratio/);
+  run(site, ['--write']);
+  const text = fs.readFileSync(tokens, 'utf8');
+  assert.match(text, /--item-image-ratio: 4 \/ 5;/);
+  assert.match(text, /--item-image-fit: cover;/);
+  assert.equal(text.includes('--item-photo-'), false);
+  const again = run(site, ['--write']);
+  assert.match(again, /0 changes written/);
+});

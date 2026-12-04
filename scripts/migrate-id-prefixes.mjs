@@ -22,6 +22,7 @@
  * Clock: remove site.json "timezone" and strings.json header "clock".
  * Also, when present: section "height": "fit" → "auto", backdrop "transition" → "effect",
  *   customCode "head" → "headEnd", the pre-rename Role colors keys in theme.json.
+ * Theme: theme/*.scss --item-photo-ratio / --item-photo-fit → --item-image-ratio / --item-image-fit.
  *
  * Source link texts are a separate script: node node_modules/ewcms/scripts/wrap-source-links.mjs
  */
@@ -261,6 +262,37 @@ for (const [from, to] of renames) {
   console.log(`rename ${rel(from)} → ${rel(to)}`);
   changed++;
   if (write) fs.renameSync(from, to);
+}
+
+// theme/*.scss: the list item tokens were renamed with the photo → image rename.
+const THEME_TOKEN_MAP = [
+  ['--item-photo-ratio', '--item-image-ratio'],
+  ['--item-photo-fit', '--item-image-fit'],
+];
+const themeDir = path.join(root, 'theme');
+if (fs.existsSync(themeDir)) {
+  for (const name of fs.readdirSync(themeDir)) {
+    if (!name.endsWith('.scss')) continue;
+    const file = path.join(themeDir, name);
+    if (excluded(file)) {
+      console.log(`${rel(file)}: excluded`);
+      continue;
+    }
+    let text = fs.readFileSync(file, 'utf8');
+    const notes = [];
+    for (const [from, to] of THEME_TOKEN_MAP) {
+      if (!text.includes(from)) continue;
+      const n = text.split(from).length - 1;
+      text = text.split(from).join(to);
+      notes.push(`${from} → ${to}${n > 1 ? ` (${n})` : ''}`);
+    }
+    if (notes.length) {
+      console.log(`${rel(file)}: ${notes.length} change${notes.length === 1 ? '' : 's'}`);
+      for (const note of notes) console.log(`  ${note}`);
+      changed += notes.length;
+      if (write) fs.writeFileSync(file, text);
+    }
+  }
 }
 
 console.log(

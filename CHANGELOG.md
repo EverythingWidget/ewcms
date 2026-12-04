@@ -53,7 +53,7 @@ say what a site must do before it bumps its pin.
   the `rc-` role-color classes and the `x-` site widget types. Migration:
   `node node_modules/ewcms/scripts/migrate-id-prefixes.mjs` (a dry run), then `--write`. It also
   rewrites the other breaking content names since then (image, not photo; `photos.json` →
-  `images.json`; footer `"kind": "part"`; the clock's `timezone` and `header.clock`). It edits the
+  `images.json`; footer `"kind": "part"`; the clock's `timezone` and `header.clock`; theme `*.scss` `--item-photo-ratio` / `--item-photo-fit` → `--item-image-ratio` / `--item-image-fit`). It edits the
   JSON text in place, so compact objects stay compact, and `--exclude <path>` leaves a file alone.
   Source link texts stay `scripts/wrap-source-links.mjs`.
 
