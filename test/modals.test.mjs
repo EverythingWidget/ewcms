@@ -90,6 +90,18 @@ test('openModal and closeModal: the top one closes first, one of each, parameter
   assert.throws(() => m.openModal('publishDialog'), /Unknown modal/);
 });
 
+test('openSources into a file reveals the item once; opening the files list does not', () => {
+  ui.modals = [];
+  m.takeSourcesReveal(); // clear a leftover
+  m.openSources();
+  assert.equal(m.takeSourcesReveal(), false);
+  m.openSources({ file: 'sources/people.json', index: 1 });
+  assert.equal(m.takeSourcesReveal(), true);
+  assert.equal(m.takeSourcesReveal(), false); // one-shot
+  m.closeModal('sources');
+  ui.modals = [];
+});
+
 test('openMedia over Sources (an image field in a source item) keeps Sources under it', async () => {
   const { openMedia } = await import('../src/editor/svelte/media.svelte.js');
   ui.modals = [];
@@ -199,7 +211,7 @@ test("names: each modal's box is modal__box <name>-modal", () => {
   assert.match(read('AddPageModal.svelte'), /class="modal__box add-page-modal"/);
   assert.match(read('PublishModal.svelte'), /class="modal__box publish-modal"/);
   assert.match(read('MediaModal.svelte'), /'media-modal'/);
-  assert.match(read('SourcesModal.svelte'), /class="modal__box sources-modal"/);
+  assert.match(read('SourcesModal.svelte'), /modal__box sources-modal/);
   assert.match(read('AboutModal.svelte'), /class="modal__box about-modal"/);
   assert.match(read('WidgetsModal.svelte'), /class="modal__box widgets-modal"/);
   assert.match(read('ItemModal.svelte'), /class="modal__box item-modal"/);
@@ -246,10 +258,7 @@ test('Sources waits for the content, not for a source file: a site without one s
     /get loaded\(\) \{\s*version;\s*return Object\.keys\(store\.current\)\.length > 0;/,
   );
   // the empty list says so (the window is not blank)
-  assert.match(
-    src,
-    /\{:else\}\s*<li>\s*<Hint>\s*No source files yet/,
-  );
+  assert.match(src, /\{:else\}\s*<li>\s*<Hint>\s*No source files yet/);
   // Media waits for the same thing
   assert.match(read('MediaModal.svelte'), /const ready = \(\) => live\.loaded;/);
 });

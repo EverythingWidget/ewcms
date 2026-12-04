@@ -90,8 +90,19 @@ export const openFirstRun = () => openModal('firstRun');
 export const openAbout = () => openModal('about');
 
 /** Sources on file `file` ('' = the list of files), item `index`, field `edit`. */
-export const openSources = ({ file = '', index = 0, edit = null } = {}) =>
-  openModal('sources', { file, index, property: '', edit });
+// one-shot: a caller opened a file/item (ItemModal's edit), so a narrow window shows the detail.
+// Not in ui.sources: persist must not reopen the detail after a refresh (the list is the default).
+let sourcesReveal = false;
+export const takeSourcesReveal = () => {
+  const v = sourcesReveal;
+  sourcesReveal = false;
+  return v;
+};
+
+export const openSources = ({ file = '', index = 0, edit = null } = {}) => {
+  sourcesReveal = Boolean(file);
+  return openModal('sources', { file, index, property: '', edit });
+};
 
 /** Add widget to section `at`: onpick(type, at). */
 export const openWidgets = ({ at = 0, types = [], onpick }) =>
