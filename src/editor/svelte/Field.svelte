@@ -575,7 +575,7 @@
       height: 24px;
       border-radius: var(--radius-sm);
       object-fit: cover;
-      opacity: 0.7;
+      opacity: var(--o-dim);
     }
 
     i {

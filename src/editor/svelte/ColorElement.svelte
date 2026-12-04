@@ -599,8 +599,7 @@
   .cchip__line {
     flex: 1;
     height: 1px;
-    background: var(--tx);
-    opacity: 0.7;
+    background: color-mix(in srgb, var(--tx) 70%, transparent);
   }
 
   .cchip__dot {

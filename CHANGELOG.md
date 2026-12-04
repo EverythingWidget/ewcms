@@ -401,6 +401,16 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
   32×32. `test/button-unify.test.mjs` guards the five looks, forbids the removed names, and
   stops hand-written button looks outside Button.
 
+- **Editor chrome opacities use `--o-disabled` and `--o-dim`.** Raw mid-values are gone:
+  a blocked widget row uses `--o-disabled`, a bound field image and a section-setting
+  icon use `--o-dim`, a segmented-control icon inherits the button color, and a role
+  chip's line is `color-mix` of `--tx` at 70%. The Pages list Not linked filter
+  (`All` / `This folder`) is a `SegmentedControl` (the 24px hand-written pill is gone).
+  `test/opacity-tokens.test.mjs` fails on any other `opacity:` in `src/editor` svelte/scss,
+  with an allowlist for the page-row button reveal (still being decided). The button
+  guard also catches a hand-written `button {` look.
+
+
 - **The default action button is 32px, the same as a field.** `Button.svelte` uses
   `--size-control` at rest; `size="small"` is gone (only `size="tiny"` remains, for the 24px
   “+ Add widget” text button). A source-backed field's file button uses `variant="file"`, so

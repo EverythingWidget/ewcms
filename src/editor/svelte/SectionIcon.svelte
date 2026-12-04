@@ -39,6 +39,6 @@
     fill: none;
     stroke: currentcolor;
     stroke-width: 1;
-    opacity: 0.55;
+    opacity: var(--o-dim);
   }
 </style>

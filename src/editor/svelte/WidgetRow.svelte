@@ -168,7 +168,7 @@
 
     // Ctrl/Cmd held, another section's widgets selected: not clickable (nothing moves)
     &.is-blocked {
-      opacity: 0.4;
+      opacity: var(--o-disabled);
       cursor: not-allowed;
 
       :global(*) {

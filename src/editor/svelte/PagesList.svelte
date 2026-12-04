@@ -34,6 +34,7 @@
 <script>
   import { tick, untrack } from 'svelte';
   import Button from './Button.svelte';
+  import SegmentedControl from './SegmentedControl.svelte';
   import BackHead from './BackHead.svelte';
   import AreaHead from './AreaHead.svelte';
   import ListItemRow from './ListItemRow.svelte';
@@ -594,16 +595,20 @@
     <span class="pl-head__title">{title}</span>
     {#if n !== undefined}<span class="pl-head__n">{n}</span>{/if}
     {#if withFilter}
-      <span class="pl-filter" role="group" aria-label="Show">
-        <button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}
-          >All</button
-        >
-        <button
-          type="button"
-          aria-pressed={filter === 'here'}
-          title="Only the pages under {L.path}"
-          onclick={() => (filter = 'here')}>This folder</button
-        >
+      <span class="pl-filter">
+        <SegmentedControl
+          label="Show"
+          value={filter}
+          onchange={(v) => (filter = v)}
+          options={[
+            { value: 'all', text: 'All' },
+            {
+              value: 'here',
+              text: 'This folder',
+              title: `Only the pages under ${L.path}`,
+            },
+          ]}
+        />
       </span>
     {/if}
   </div>
@@ -741,7 +746,7 @@
   // a group's label: SUB ITEMS 2 …… [All | This folder] +
   .pl-head {
     @include row(var(--space-2));
-    height: 24px;
+    height: var(--size-control);
     margin-top: var(--space-2);
     padding-right: var(--space-1);
   }
@@ -757,39 +762,15 @@
     color: var(--c-text-faint);
   }
 
-  // Not linked's filter: [ All | This folder ], 24px, the picked one white
+  // Not linked's filter: All | This folder (SegmentedControl), at the end of the head.
+  // The default .seg shares the row equally and would clip "This folder" here; size the
+  // cells to their text (placement only).
   .pl-filter {
-    @include row(0);
     margin-left: auto;
-    border-radius: var(--radius-pill);
-    box-shadow: inset 0 0 0 1px var(--c-line);
+    flex: none;
 
-    button {
-      @include muted;
-      height: 24px;
-      padding: 0 var(--space-2);
-      border: 0;
-      border-radius: var(--radius-pill);
-      background: none;
-      font: inherit;
-      font-size: var(--fs-2xs);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      cursor: pointer;
-
-      &[aria-pressed='true'] {
-        color: var(--c-bg);
-        background: var(--c-text);
-      }
-
-      &:disabled {
-        cursor: default;
-        opacity: 0.4;
-      }
-
-      &:focus-visible {
-        @include focus-ring;
-      }
+    :global(.seg__btn) {
+      flex: none;
     }
   }
 

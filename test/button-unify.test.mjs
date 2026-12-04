@@ -188,8 +188,11 @@ const LOOK_ALLOW = {
 test('no hand-written button look outside Button.svelte', () => {
   // placement (margin, flex, position, align, width) may live with the caller; a look
   // (fill, text color, border, shadow, radius, height, opacity, font) belongs to Button.
+  // Also a raw `button {` rule (a hand-written pill the .btn scan missed).
   const look =
     /(?:^|[\s;{])(background(?:-color)?|color|border(?:-[a-z]+)?|box-shadow|border-radius|height|min-height|opacity|font(?:-[a-z]+)?|text-transform|letter-spacing|padding(?:-[a-z]+)?)\s*:/;
+  const isBtn = (sel) =>
+    /\.btn\b/.test(sel) || /(?:^|[\s>+~])button(?:$|[\s.:#[>+~])/.test(sel);
   const hits = [];
   const used = new Set();
   for (const p of [...walkFiles('src/editor'), ...walkFiles('sandbox/kit')]) {
@@ -198,13 +201,13 @@ test('no hand-written button look outside Button.svelte', () => {
     const styles = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
     if (p.endsWith('.scss') || p.endsWith('.css')) styles.push(s);
     for (const css of styles) {
-      const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      const clean = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
       // innermost blocks only: a selector list is the text between the previous brace and this one
       for (const m of clean.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
         const selectors = m[1]
           .split(',')
           .map((x) => x.trim().replace(/\s+/g, ' '))
-          .filter((x) => /\.btn\b/.test(x));
+          .filter(isBtn);
         if (!selectors.length || !look.test(m[2])) continue;
         for (const sel of selectors) {
           const allowed = Object.keys(LOOK_ALLOW[p] || {}).find((k) => sel.includes(k));

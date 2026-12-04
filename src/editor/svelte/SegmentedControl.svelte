@@ -209,7 +209,6 @@
 
   :global(.seg__ic) {
     font-size: var(--fs-xs);
-    opacity: 0.8;
   }
 
   // hset: a joined group of icon buttons, no padding or gaps, its buttons edge to edge (40px
