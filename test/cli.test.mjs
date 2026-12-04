@@ -228,10 +228,22 @@ test('the pin of a new site: the running engine (a checkout, an npm install), el
   fs.mkdirSync(engine, { recursive: true });
   fs.writeFileSync(path.join(engine, 'package.json'), '{"name":"ewcms","version":"0.9.0"}');
   assert.equal(installedCommit(engine), '');
-  assert.deepEqual(enginePin(engine, '0.9.0', { tagCommit: () => '' }), {
-    ref: 'v0.9.0',
-    exact: false,
-  });
+  const expectTag = { ref: 'v0.9.0', exact: false };
+  assert.deepEqual(enginePin(engine, '0.9.0', { tagCommit: () => '' }), expectTag);
+  // a pre-push hook sets GIT_DIR (and sometimes GIT_WORK_TREE) to the repo being
+  // pushed; that must not make this folder look like a checkout of that repo
+  const prevDir = process.env.GIT_DIR;
+  const prevTree = process.env.GIT_WORK_TREE;
+  process.env.GIT_DIR = path.join(ENGINE, '.git');
+  process.env.GIT_WORK_TREE = ENGINE;
+  try {
+    assert.deepEqual(enginePin(engine, '0.9.0', { tagCommit: () => '' }), expectTag);
+  } finally {
+    if (prevDir === undefined) delete process.env.GIT_DIR;
+    else process.env.GIT_DIR = prevDir;
+    if (prevTree === undefined) delete process.env.GIT_WORK_TREE;
+    else process.env.GIT_WORK_TREE = prevTree;
+  }
   const sha = 'a'.repeat(40);
   fs.writeFileSync(
     path.join(tmp, 'node_modules', '.package-lock.json'),

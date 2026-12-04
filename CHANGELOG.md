@@ -174,6 +174,11 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Engine
 
+- **`enginePin` ignores a hook's `GIT_DIR`.** Asking whether a folder is a git checkout of the
+  engine (`git -C <dir>`) no longer follows `GIT_DIR` / `GIT_WORK_TREE` inherited from a
+  pre-push hook, so a non-checkout (an npm install) still pins `vX.Y.Z`, not HEAD of the repo
+  being pushed. Same `repoEnv` the editor's git already uses.
+
 - **The header clock is gone.** The header's right side is only the phone Menu button. The
   client no longer ticks `[data-clock]`; `src/client/ui/clock.js` and the clock styles
   (including the pulse) are removed.

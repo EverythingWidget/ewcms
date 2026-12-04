@@ -11,6 +11,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { ENGINE, enginePath, ENGINE_VERSION } from './engine.mjs';
 import { CONFIG_FILE, LEGACY_CONFIG_FILE, DEFAULTS } from './site-config.mjs';
+import { repoEnv } from '../editor/server/git-env.mjs';
 
 export const DEFAULT_SITE = enginePath('default-site');
 
@@ -18,11 +19,13 @@ export const DEFAULT_SITE = enginePath('default-site');
 const RENAMED = { gitignore: '.gitignore' };
 
 const SHA = /^[0-9a-f]{40}$/;
+// repoEnv: a hook's GIT_DIR must not make git -C <dir> answer about that other repo
 const git = (dir, ...args) => {
   try {
     return execFileSync('git', ['-C', dir, ...args], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
+      env: repoEnv(process.env, { GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' }),
     }).trim();
   } catch {
     return '';
@@ -74,7 +77,7 @@ export function remoteTagCommit(tag, repo = ENGINE_REPO) {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
         timeout: 4000,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+        env: repoEnv(process.env, { GIT_TERMINAL_PROMPT: '0' }),
       },
     );
     const refs = Object.fromEntries(
