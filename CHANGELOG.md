@@ -50,7 +50,12 @@ say what a site must do before it bumps its pin.
   `main`, `{ "page": … }` and `{ "item": { "id": … } }` links, `roleColors.<theme>.templates.<id>`)
   or `ewcms check` refuses them (`"id" must be a widget id like "wdg-7qpa"`). A template's color
   class stays `tpl-<id>` (one prefix). Not ids, so unchanged: the header dropdown's `dd-` DOM ids,
-  the `rc-` role-color classes and the `x-` site widget types.
+  the `rc-` role-color classes and the `x-` site widget types. Migration:
+  `node node_modules/ewcms/scripts/migrate-id-prefixes.mjs` (a dry run), then `--write`. It also
+  rewrites the other breaking content names since then (image, not photo; `photos.json` →
+  `images.json`; footer `"kind": "part"`; the clock's `timezone` and `header.clock`). It edits the
+  JSON text in place, so compact objects stay compact, and `--exclude <path>` leaves a file alone.
+  Source link texts stay `scripts/wrap-source-links.mjs`.
 
 - **Breaking: a section's content height is `"auto"`, not `"fit"` (#19).** `height` and
   `phone.height` are `custom | auto | third | half | full`; `auto` is the default and is left
