@@ -317,7 +317,7 @@
           onclose={() => closeModal('sources')}
         />
       {/snippet}
-      {#snippet list()}
+      {#snippet listPane()}
         <nav class="sources-list" aria-label="Items">
           {#if isList}
             <header class="row sources-list__head">
@@ -364,7 +364,7 @@
           {/if}
         </nav>
       {/snippet}
-      {#snippet detail()}
+      {#snippet detailPane()}
         <section class="sources-detail">
           {#if !isList}
             <Hint>{baseName(file)} is not a list.</Hint>

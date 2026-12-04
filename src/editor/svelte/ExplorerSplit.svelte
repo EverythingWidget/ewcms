@@ -11,7 +11,7 @@
     head       the wide window's one header (ExplorerHead)
     listHead   the narrow list's header (Back to the files / the root)
     detailHead the narrow detail's header (Back to the list; slides with the pane)
-    list, detail  the two panes' bodies
+    listPane, detailPane  the two panes' bodies
 -->
 <script>
   import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
@@ -23,8 +23,8 @@
     head,
     listHead,
     detailHead,
-    list,
-    detail,
+    listPane,
+    detailPane,
   } = $props();
 
   let root = $state();
@@ -55,13 +55,13 @@
     <div class="exsplit__head exsplit__head--narrow" hidden={!narrow} inert={!narrow || undefined}>
       {@render listHead?.()}
     </div>
-    {@render list?.()}
+    {@render listPane?.()}
   </div>
   <div class="exsplit__detail" data-exsplit-pane="detail" inert={(narrow && !open) || undefined}>
     <div class="exsplit__head exsplit__head--narrow" hidden={!narrow} inert={!narrow || undefined}>
       {@render detailHead?.()}
     </div>
-    {@render detail?.()}
+    {@render detailPane?.()}
   </div>
 </div>
 
