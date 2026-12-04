@@ -253,16 +253,16 @@
       <span class="ed-foot__gap"></span>
       {#if editing}
         <Button
+          variant="ghost"
           icon="rotate-left"
-          iconOnly
-          label="Undo ({MOD}+Z)"
+          aria-label="Undo ({MOD}+Z)"
           disabled={!live.canUndo}
           onclick={() => live.store.undo()}
         />
         <Button
+          variant="ghost"
           icon="rotate-right"
-          iconOnly
-          label="Redo ({MOD}+Shift+Z)"
+          aria-label="Redo ({MOD}+Shift+Z)"
           disabled={!live.canRedo}
           onclick={() => live.store.redo()}
         />

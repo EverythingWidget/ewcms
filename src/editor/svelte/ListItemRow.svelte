@@ -161,17 +161,17 @@
     <div class="lirow__actions">
       {#if onedit}
         <Button
+          variant="ghost"
           icon="pen-to-square"
-          iconOnly
-          label={editLabel || `Edit ${name}`}
+          aria-label={editLabel || `Edit ${name}`}
           onclick={onedit}
         />
       {/if}
       {#if onremove}
         <Button
+          variant="ghost"
           icon="xmark"
-          iconOnly
-          label={removeLabel || `Remove: ${name}`}
+          aria-label={removeLabel || `Remove: ${name}`}
           onclick={onremove}
         />
       {/if}

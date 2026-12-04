@@ -123,7 +123,7 @@
   />
 {/each}
 
-<Button variant="dashed" icon="plus" onclick={add}>Add section</Button>
+<Button variant="ghost" icon="plus" onclick={add} wide>Add section</Button>
 
 {#if mctx && outside.length}
   <Collapsible key="motion:elements" title="Outside the widgets" name="Fixed elements">

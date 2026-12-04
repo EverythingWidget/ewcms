@@ -382,6 +382,20 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The editor's Button has five looks: default, primary, danger, ghost, link.** The earlier
+  extra looks and props (the filled icon square, the bare icon utility, the toolbar, menu-row,
+  text, dashed and subtle looks, the file-name button and the size prop) are gone; nothing used
+  the size prop any more. An icon and no visible text is
+  automatically a 32×32 square, in any look; its accessible name is `aria-label`. Ghost has no
+  fill at rest and the normal text color (`--c-text`); on hover it gets `--field-hover` and white
+  text, 32px, 8px radius, and works labelled or icon-only. The bare icon utilities, the preview
+  widget toolbar and the old text / tiny buttons are ghost. New `wide` (a boolean, separate from
+  the look) is full width: the empty section's Add widget, SectionsList Add section and Popover
+  menu rows (left-aligned with `role="menuitem"`). A source-backed field's source button is
+  `variant="link"`, as written (`people.json`). The PagesList Add page + stays a filled default
+  32×32. `test/button-unify.test.mjs` guards the five looks, forbids the removed names, and
+  stops hand-written button looks outside Button.
+
 - **The default action button is 32px, the same as a field.** `Button.svelte` uses
   `--size-control` at rest; `size="small"` is gone (only `size="tiny"` remains, for the 24px
   “+ Add widget” text button). A source-backed field's file button uses `variant="file"`, so

@@ -442,9 +442,9 @@
     {#if !r.self && !r.part && !r.fixed && !r.template}
       <!-- the first slot (the columns line up): Duplicate, as a widget's or a section's (F99) -->
       <Button
+        variant="ghost"
         icon="copy"
-        iconOnly
-        label="Duplicate {r.title}"
+        aria-label="Duplicate {r.title}"
         title="Duplicate: a copy next to it, not in the menu"
         disabled={busy}
         onclick={() => duplicate(r)}
@@ -454,9 +454,9 @@
     {/if}
     {#if j >= 0 && at === 0}
       <Button
+        variant="ghost"
         icon="link-slash"
-        iconOnly
-        label="Remove {r.title} from menu"
+        aria-label="Remove {r.title} from menu"
         title="Remove from menu: the page stays, under Not linked"
         disabled={busy}
         onclick={() => removeFromMenu(r)}
@@ -476,18 +476,18 @@
     {:else if r.itemTemplate}
       {@const users = usersOf(r)}
       <Button
+        variant="ghost"
         icon="trash"
-        iconOnly
-        label="Delete {r.title}"
+        aria-label="Delete {r.title}"
         title={users.length ? `In use: ${users.join(', ')}` : undefined}
         disabled={busy || users.length > 0}
         onclick={() => ask(r)}
       />
     {:else if !r.self && !r.part && !r.fixed}
       <Button
+        variant="ghost"
         icon="trash"
-        iconOnly
-        label="Delete {r.title}"
+        aria-label="Delete {r.title}"
         disabled={busy}
         onclick={() => ask(r)}
       />
@@ -615,8 +615,7 @@
   <span class="pl-top__add" title={L.full ? FULL : null}>
     <Button
       icon="plus"
-      square
-      label="Add page"
+      aria-label="Add page"
       title={L.full ? FULL : undefined}
       disabled={level === '404' || L.full}
       onclick={() => openAddPage({ level })}

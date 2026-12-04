@@ -2001,11 +2001,12 @@ color is always an opaque `#rrggbb` in the files (never `hsl()`; opacity belongs
 max in px and the line height, saved in `content/theme.json` `typography`; the preview follows as
 you type.
 
-**Buttons:** action buttons (Save, Publish, Delete, Add, …) are pills. Utility toggles and tools
-(phone view, undo / redo, back, close, and Sources / Pages / Media beside the page
-menu, each with its tooltip) are the quiet icon-only variant of
-`Button.svelte` (`iconOnly`): no pill, a little dim, brighter on hover (nothing moves), the
-accent (`--ed-accent`, #33ccff) while a toggle is on (`aria-pressed`), the focus ring kept.
+**Buttons:** action buttons are `Button.svelte`, with five looks: default (filled), primary
+(the main action, light), danger (red), ghost and link. Ghost has no fill at rest and the normal
+text color; on hover it gets the `--field-hover` fill and white text. Utility tools (phone view,
+undo / redo, back, close, and Sources / Pages / Media beside the page menu, each with its
+tooltip) are ghost. A button with an icon and no text is automatically a 32×32 square, in any
+look (the filled default Add page + stays filled).
 
 The preview follows the section and widget settings, places and on/off right away (classes
 and CSS variables, `src/editor/layout-sync.js`). **A server render is opt-in.** By default an

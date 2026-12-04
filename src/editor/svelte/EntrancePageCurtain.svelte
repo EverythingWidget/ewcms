@@ -92,9 +92,9 @@
           onvalue={(v) => setText(v === '' ? undefined : v)}
         />
         <Button
+          variant="ghost"
           icon="xmark"
-          iconOnly
-          label="No label"
+          aria-label="No label"
           title="No label: the curtain shows no text"
           onclick={() => setText('')}
         />

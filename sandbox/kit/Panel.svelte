@@ -71,7 +71,7 @@
     </header>
     {#if page && area === 'pages'}
       <div class="kit-ph">
-        <Button icon="arrow-left" iconOnly label="Back to pages" />
+        <Button variant="ghost" icon="arrow-left" aria-label="Back to pages" />
         <div>
           <b>{page.title}</b>
           <span>{page.path}</span>
@@ -98,8 +98,8 @@
       />
       <span class="ed-foot__gap"></span>
       {#if editing}
-        <Button icon="rotate-left" iconOnly label="Undo" disabled={!changes} />
-        <Button icon="rotate-right" iconOnly label="Redo" disabled />
+        <Button variant="ghost" icon="rotate-left" aria-label="Undo" disabled={!changes} />
+        <Button variant="ghost" icon="rotate-right" aria-label="Redo" disabled />
       {/if}
     </footer>
   </aside>

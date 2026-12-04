@@ -46,9 +46,9 @@
   </span>
   <span class="slot__drop" bind:this={droplet}>
     <Button
+      variant="ghost"
       icon="droplet"
-      iconOnly
-      label="{name}: pick a color"
+      aria-label="{name}: pick a color"
       aria-haspopup="dialog"
       aria-expanded={open}
       onclick={toggle}
@@ -57,9 +57,9 @@
   <span class="slot__reset">
     {#if reset?.on}
       <Button
+        variant="ghost"
         icon="rotate-left"
-        iconOnly
-        label={reset.label}
+        aria-label={reset.label}
         title={reset.title}
         onclick={reset.run}
       />

@@ -25,7 +25,7 @@ test('one widget selected: the section toolbar has its actions and a gear; rows 
   // the row's one button is Replay (its motion, a page's Sections tab): no row actions
   assert.doesNotMatch(row, /onduplicate|ondelete|onshow/);
   assert.equal((row.match(/<Button/g) || []).length, 1);
-  assert.match(row, /<Button\s+icon="play"\s+iconOnly\s+label="Replay"/);
+  assert.match(row, /<Button\s+variant="ghost"\s+icon="play"\s+aria-label="Replay"/);
 });
 
 test('one widget: toolbar order add, gear, locate, eye, copy, trash; layers only for several', () => {
@@ -44,7 +44,7 @@ test('one widget: toolbar order add, gear, locate, eye, copy, trash; layers only
     'angles-up',
     'trash',
   ]);
-  assert.match(body, /\{#if !one\}\s*<Button\s+icon="angles-down"/);
+  assert.match(body, /\{#if !one\}\s*<Button\s+variant="ghost"\s+icon="angles-down"/);
 });
 
 test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (the + where a widget has it)', () => {
@@ -63,7 +63,7 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
   );
   assert.match(
     body,
-    /<Button\s+icon="plus"\s+iconOnly\s+label="Add widget to \{title\}"\s+title="Add widget to this section"\s+aria-haspopup="dialog"\s+disabled=\{!on\}\s+onclick=\{\(\) => onadd\(at\)\}/,
+    /<Button\s+variant="ghost"\s+icon="plus"\s+aria-label="Add widget to \{title\}"\s+title="Add widget to this section"\s+aria-haspopup="dialog"\s+disabled=\{!on\}\s+onclick=\{\(\) => onadd\(at\)\}/,
   );
   // no + Add widget text button there (a template's addOnly keeps its own)
   assert.doesNotMatch(body, /stb__add|>Add widget/);

@@ -44,7 +44,7 @@
           /></span
         >
       {/if}
-      <Button icon="xmark" iconOnly label="Dismiss" onclick={() => dismiss(t.id)} />
+      <Button variant="ghost" icon="xmark" aria-label="Dismiss" onclick={() => dismiss(t.id)} />
     </p>
   {/each}
 </section>

@@ -132,17 +132,17 @@
     >
     {#if scope === 'element' && m.own.animation}
       <Button
+        variant="ghost"
         icon="rotate-left"
-        iconOnly
-        label="Use the animation of all &quot;{sel.id}&quot;"
+        aria-label="Use the animation of all &quot;{sel.id}&quot;"
         onclick={removeAnimation}
       />
     {/if}
     <!-- like a grid's Source edit button: the animation's own values, in the library -->
     <Button
+      variant="ghost"
       icon="pen-to-square"
-      iconOnly
-      label="Edit {m.animationName} in Animations"
+      aria-label="Edit {m.animationName} in Animations"
       onclick={() => onlibrary(m.animationName)}
     />
   {/snippet}

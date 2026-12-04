@@ -16,7 +16,7 @@ test('in a folder: BackHead with a square back, the path as the name, Back to th
   assert.match(src, /title=\{L\.path\}/);
   assert.match(src, /onback=\{\(\) => go\(parentId\(level\)\)\}/);
   assert.match(src, /Back to \{shownPath\(parentId\(level\) \|\| 'home'\)\}/);
-  assert.match(src, /icon="plus"\s*square\s*label="Add page"/);
+  assert.match(src, /icon="plus"\s*aria-label="Add page"/);
   // one + (the addPage snippet) in a folder and at the top, where the area's head holds it
   assert.equal(src.match(/label="Add page"/g).length, 1);
   assert.match(src, /\{#snippet trailing\(\)\}\{@render addPage\(\)\}\{\/snippet\}/);
@@ -25,13 +25,13 @@ test('in a folder: BackHead with a square back, the path as the name, Back to th
 });
 
 test("BackHead is the page head's square back beside a two-line title, with the arrow icon", () => {
-  assert.match(head, /icon="arrow-left" square label=\{backLabel\}/);
+  assert.match(head, /icon="arrow-left" aria-label=\{backLabel\}/);
   assert.match(head, /class="bh__title"/);
   assert.match(head, /align-items: center/);
   assert.match(head, /min-height: var\(--size-control\)/);
   assert.match(page, /<BackHead \{backLabel\} backTitle=\{backLabel\}/);
   // the arrow is Button's icon, same control the page head uses
-  assert.match(head, /<Button icon="arrow-left" square/);
+  assert.match(head, /<Button icon="arrow-left" aria-label/);
 });
 
 test('G18: the whole page row drags, and Remove from menu unlinks without deleting', () => {

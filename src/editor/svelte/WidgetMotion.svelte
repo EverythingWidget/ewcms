@@ -150,9 +150,9 @@
     {#snippet actions()}
       {#if known}
         <Button
+          variant="ghost"
           icon="pen-to-square"
-          iconOnly
-          label="Edit {m.animationName} in Animations"
+          aria-label="Edit {m.animationName} in Animations"
           onclick={() => onlibrary(m.animationName)}
         />
       {/if}
@@ -166,9 +166,9 @@
       />
       <span class="anim-props" bind:this={propsAt}>
         <Button
+          variant="ghost"
           icon="circle-info"
-          iconOnly
-          label="Start and end properties"
+          aria-label="Start and end properties"
           disabled={!known}
           aria-expanded={propsOpen}
           onclick={() => (propsOpen = !propsOpen)}

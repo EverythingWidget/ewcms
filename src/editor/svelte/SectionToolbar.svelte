@@ -118,55 +118,54 @@
     {#if one}
       <!-- Add widget next to a picked one too, not only on its section (F59) -->
       <Button
+        variant="ghost"
         icon="plus"
-        iconOnly
-        label="Add widget to this section"
+        aria-label="Add widget to this section"
         title="Add widget to this section"
         aria-haspopup="dialog"
         onclick={() => onadd(addOnly ? 0 : group.at)}
       />
       <Button
+        variant="ghost"
         icon="gear"
-        iconOnly
-        label="Section settings of {oneLabel}"
+        aria-label="Section settings of {oneLabel}"
         title="Section settings (or double-click it)"
         onclick={openPopup}
       />
       <Button
+        variant="ghost"
         icon="location-crosshairs"
-        iconOnly
-        label="Show it in the preview"
+        aria-label="Show it in the preview"
         onclick={() => locate(bridge, group.ids[0])}
       />
     {/if}
     <Button
+      variant="ghost"
       icon={allOff ? 'eye-slash' : 'eye'}
-      iconOnly
-      label={allOff ? `Show ${them}` : `Hide ${them}`}
+      aria-label={allOff ? `Show ${them}` : `Hide ${them}`}
       title={allOff ? `Hidden: click to show ${them}` : `Visible: click to hide ${them}`}
       onclick={() => run(showWidgets, allOff)}
     />
-    <Button icon="copy" iconOnly label="Duplicate {them}" onclick={duplicateGroup} />
+    <Button variant="ghost" icon="copy" aria-label="Duplicate {them}" onclick={duplicateGroup} />
     <!-- layers: several only (one widget's are in its pop-up, and keys [ ]) -->
     {#if !one}
       <Button
+        variant="ghost"
         icon="angles-down"
-        iconOnly
-        label="One layer down"
+        aria-label="One layer down"
         onclick={() => run(layerWidgets, -1)}
       />
       <Button
+        variant="ghost"
         icon="angles-up"
-        iconOnly
-        label="One layer up"
+        aria-label="One layer up"
         onclick={() => run(layerWidgets, 1)}
       />
     {/if}
-    <Button icon="trash" iconOnly label="Delete {them}" onclick={removeGroup} />
+    <Button variant="ghost" icon="trash" aria-label="Delete {them}" onclick={removeGroup} />
   {:else if addOnly}
     <Button
-      variant="text"
-      size="tiny"
+      variant="ghost"
       icon="plus"
       aria-haspopup="dialog"
       aria-label="Add widget"
@@ -176,9 +175,9 @@
     <p class="stb__count">{many.length} sections</p>
     <span class="stb__gap"></span>
     <Button
+      variant="ghost"
       icon="trash"
-      iconOnly
-      label="Delete {many.length} sections"
+      aria-label="Delete {many.length} sections"
       onclick={() => removeSelected(many)}
     />
   {:else if s}
@@ -186,47 +185,47 @@
     <span class="stb__gap"></span>
     <!-- the widget toolbar's + (same button, same place: six buttons on both) -->
     <Button
+      variant="ghost"
       icon="plus"
-      iconOnly
-      label="Add widget to {title}"
+      aria-label="Add widget to {title}"
       title="Add widget to this section"
       aria-haspopup="dialog"
       disabled={!on}
       onclick={() => onadd(at)}
     />
     <Button
+      variant="ghost"
       icon="gear"
-      iconOnly
-      label="Section settings of {title}"
+      aria-label="Section settings of {title}"
       title="Section settings (or double-click it)"
       aria-pressed={ui.section === s.id}
       onclick={() => onsection(s.id)}
     />
     <Button
+      variant="ghost"
       icon="arrow-up"
-      iconOnly
-      label="Move {title} up"
+      aria-label="Move {title} up"
       disabled={at === 0}
       onclick={() => move(at - 1)}
     />
     <Button
+      variant="ghost"
       icon="arrow-down"
-      iconOnly
-      label="Move {title} down"
+      aria-label="Move {title} down"
       disabled={at === sections.length - 1}
       onclick={() => move(at + 1)}
     />
     <Button
+      variant="ghost"
       icon="trash"
-      iconOnly
-      label="Delete {title}"
+      aria-label="Delete {title}"
       onclick={() => removeSelected([s.id])}
     />
     <span class="stb__more" bind:this={moreBtn}>
       <Button
+        variant="ghost"
         icon="ellipsis"
-        iconOnly
-        label="More for {title}"
+        aria-label="More for {title}"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         data-open={menuOpen || undefined}
@@ -252,17 +251,18 @@
   {#if s}
     <div class="more__list">
       <Button
-        variant="option"
+        variant="ghost"
         role="menuitem"
         icon={on ? 'eye-slash' : 'eye'}
         onclick={() => pick(() => toggleSection(live.store, file, at))}
-        >{on ? 'Hide section' : 'Show section'}</Button
+        wide>{on ? 'Hide section' : 'Show section'}</Button
       >
       <Button
-        variant="option"
+        variant="ghost"
         role="menuitem"
         icon="copy"
-        onclick={() => pick(() => duplicateSection(live.store, file, at))}>Duplicate</Button
+        onclick={() => pick(() => duplicateSection(live.store, file, at))}
+        wide>Duplicate</Button
       >
     </div>
   {/if}

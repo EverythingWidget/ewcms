@@ -54,9 +54,9 @@
   <header class="lib__head">
     {#if name}
       <Button
+        variant="ghost"
         icon="arrow-left"
-        iconOnly
-        label="Back to the animations"
+        aria-label="Back to the animations"
         onclick={() => goTo('')}
       />
     {/if}

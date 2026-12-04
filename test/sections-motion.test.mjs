@@ -77,7 +77,7 @@ test("the widget's motion: Animation and its info popover, no From/To, Target or
   // the info button: 32px, its room kept, disabled without an animation
   assert.match(
     wm,
-    /<span class="anim-props" bind:this=\{propsAt\}>\s*<Button\s+icon="circle-info"\s+iconOnly/,
+    /<span class="anim-props" bind:this=\{propsAt\}>\s*<Button\s+variant="ghost"\s+icon="circle-info"\s+aria-label/,
   );
   assert.match(wm, /disabled=\{!known\}/);
   assert.match(wm, /\.anim-props \{[^}]*width: 32px;/);

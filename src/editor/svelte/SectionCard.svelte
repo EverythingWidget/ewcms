@@ -136,13 +136,14 @@
 
 {#snippet empty()}
   <Button
-    variant="subtle"
+    variant="ghost"
     icon="plus"
     class="empty-add"
     onclick={(e) => {
       e.stopPropagation();
       onadd();
-    }}>Add widget</Button
+    }}
+    wide>Add widget</Button
   >
 {/snippet}
 

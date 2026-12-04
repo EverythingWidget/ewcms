@@ -176,7 +176,7 @@
 
   <div class="pk__vals">
     <span class="pk__eye" inert={!dropper} aria-hidden={!dropper}>
-      <Button square icon="eye-dropper" label="Pick a color from the page" onclick={pickFromPage} />
+      <Button icon="eye-dropper" aria-label="Pick a color from the page" onclick={pickFromPage} />
     </span>
     {#if format === 'hex'}
       <div class="pk__hex">

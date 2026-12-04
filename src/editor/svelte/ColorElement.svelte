@@ -521,12 +521,7 @@
 >
   {#snippet head()}
     <div class="cpick__bar">
-      <Button
-        icon="arrow-left"
-        iconOnly
-        label="Back"
-        onclick={closeCustom}
-      />
+      <Button variant="ghost" icon="arrow-left" aria-label="Back" onclick={closeCustom} />
       <span class="cpick__name">{customRow.label}</span>
     </div>
   {/snippet}

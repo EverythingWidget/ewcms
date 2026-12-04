@@ -218,7 +218,7 @@
         />
       {/if}
       {#if apply}
-        <Button variant="toolbar" type="submit" disabled={!!error}>{apply}</Button>
+        <Button variant="ghost" type="submit" disabled={!!error}>{apply}</Button>
       {/if}
     </svelte:element>
   </div>

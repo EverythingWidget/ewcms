@@ -72,17 +72,14 @@ test('half fields shrink inside the pop-up: .fields items and inputs have min-wi
   assert.match(lf, /\.lf__item \{[\s\S]*?min-width: 0;/);
 });
 
-test('Button square: 32×32, keeps the default fill and ring; iconOnly stays bare', () => {
+test('Button icon-only: an icon with no text is 32×32 and keeps its look', () => {
   const b = read('Button.svelte');
-  assert.match(b, /square = false/);
-  assert.match(b, /bareIcon && 'btn--icon'/);
-  assert.match(b, /iconOnly && !square && !\[/);
-  assert.match(b, /square && 'btn--square'/);
-  assert.match(b, /iconOnly \|\| square \? label/);
-  assert.match(b, /\.btn--square \{[^}]*width: 32px;[^}]*height: var\(--size-control\);/);
-  assert.doesNotMatch(b.split('.btn--square')[1].split('.btn--')[0], /background:|box-shadow:/);
-  // iconOnly stays the bare utility
-  assert.match(b, /\.btn--icon \{[^}]*background: none;/);
+  assert.match(b, /const solo = \$derived\(!!icon && !children && !label\)/);
+  assert.match(b, /\.btn--solo \{[^}]*width: var\(--size-control\);[^}]*padding: 0;/);
+  // the shape sets no fill: a filled default icon-only button keeps the default fill and ring
+  assert.doesNotMatch(b.split('.btn--solo {')[1].split('}')[0], /background:|box-shadow:|color:/);
+  // its accessible name is aria-label
+  assert.match(b, /aria-label=\{ariaLabel\}/);
 });
 
 test('Shrink to fit flips on its switch only, not a click on its row (F57)', () => {

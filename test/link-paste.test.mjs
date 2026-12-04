@@ -123,7 +123,7 @@ test("F50: the toolbar's Link opens on a caret in a link and empties a preview a
     new URL('../src/editor/svelte/WidgetToolbar.svelte', import.meta.url),
     'utf8',
   );
-  assert.match(src, /disabled=\{!rich\?\.selected && !rich\?\.link\}\s*label="Link"/);
+  assert.match(src, /disabled=\{!rich\?\.selected && !rich\?\.link\}\s*aria-label="Link"/);
   assert.match(
     src,
     /linkDraft = isDraftHref\(link\?\.href \?\? ''\);\s*linkValue = linkDraft \? \{ href: '' \} : \(link \?\? undefined\);/,

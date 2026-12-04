@@ -127,9 +127,9 @@
           {#snippet actions()}
             {#if props}
               <Button
+                variant="ghost"
                 icon="trash"
-                iconOnly
-                label="Remove {def.label}"
+                aria-label="Remove {def.label}"
                 title="Remove {def.label} from this animation"
                 onclick={() => removeProp(def.path[1])}
               />

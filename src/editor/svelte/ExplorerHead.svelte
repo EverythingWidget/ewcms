@@ -12,7 +12,7 @@
 
 <header class="xhead">
   {#if back}
-    <Button icon="arrow-left" iconOnly label={back} onclick={onback} />
+    <Button variant="ghost" icon="arrow-left" aria-label={back} onclick={onback} />
   {/if}
   <div class="xhead__main">
     <h3 class="modal__title">{title}</h3>
@@ -30,7 +30,7 @@
       {/each}
     </nav>
   </div>
-  <Button icon="xmark" iconOnly label="Close" title="Close (Esc)" onclick={onclose} />
+  <Button variant="ghost" icon="xmark" aria-label="Close" title="Close (Esc)" onclick={onclose} />
 </header>
 
 <style lang="scss">

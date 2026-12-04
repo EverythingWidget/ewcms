@@ -157,7 +157,7 @@ test('PageHead: a square back button beside a two-line title, shared site-part l
   assert.match(head, /<BackHead \{backLabel\} backTitle=\{backLabel\}/);
   assert.match(
     read('editor/svelte/BackHead.svelte'),
-    /icon="arrow-left" square label=\{backLabel\}/,
+    /icon="arrow-left" aria-label=\{backLabel\}/,
   );
   assert.match(head, /kind === 'item-template'\s*\? 'Templates'/);
   assert.match(head, /SITE_PARTS\.find/);

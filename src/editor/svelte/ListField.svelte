@@ -84,9 +84,9 @@
             >
             <span class="lf__name">{name(it, i)}</span>
             <Button
+              variant="ghost"
               icon="xmark"
-              iconOnly
-              label="Remove: {name(it, i)}"
+              aria-label="Remove: {name(it, i)}"
               onclick={() => onremove(i)}
             />
           </div>

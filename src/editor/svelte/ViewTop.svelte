@@ -12,11 +12,11 @@
 </script>
 
 <div class="top">
-  <Button variant="text" icon="arrow-left" title="Back to the sections" onclick={onback}>Back</Button>
+  <Button variant="ghost" icon="arrow-left" title="Back to the sections" onclick={onback}>Back</Button>
   <Button
+    variant="ghost"
     icon="location-crosshairs"
-    iconOnly
-    label="Show it in the preview"
+    aria-label="Show it in the preview"
     title="Show in preview"
     onclick={() => locate(bridge, id)}
   />

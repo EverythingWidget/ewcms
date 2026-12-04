@@ -133,13 +133,12 @@
       <Button
         variant="ghost"
         icon="location-crosshairs"
-        iconOnly
-        label="Show it in the preview"
+        aria-label="Show it in the preview"
         title="Show in preview"
         onclick={() => locate(bridge, id)}
       />
     {/if}
-    <Button variant="ghost" icon="xmark" iconOnly label="Close" title="Close (Esc)" onclick={close} />
+    <Button variant="ghost" icon="xmark" aria-label="Close" title="Close (Esc)" onclick={close} />
   </header>
   <div class="spop__body">
     {@render children?.()}

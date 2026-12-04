@@ -101,18 +101,18 @@
       </span>
     </button>
     <Button
+      variant="ghost"
       icon="right-left"
-      iconOnly
-      label={items_ ? 'Change the source item' : 'Change the source list'}
+      aria-label={items_ ? 'Change the source item' : 'Change the source list'}
       tabindex="-1"
       onclick={(e) => (e.stopPropagation(), open())}
     />
     {#if card && onclear}
       <!-- like the image card's ✕: back to none -->
       <Button
+        variant="ghost"
         icon="xmark"
-        iconOnly
-        label={items_ ? 'Clear the item' : 'Clear the source list'}
+        aria-label={items_ ? 'Clear the item' : 'Clear the source list'}
         onclick={(e) => (e.stopPropagation(), onclear())}
       />
     {/if}

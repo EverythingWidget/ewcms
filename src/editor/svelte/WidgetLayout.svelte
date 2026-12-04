@@ -266,7 +266,7 @@
       {#if link}
         <Field type="none" label="Follows">
           {#snippet actions()}
-            <Button variant="text" size="tiny" onclick={detach}>Detach</Button>
+            <Button variant="ghost" onclick={detach}>Detach</Button>
           {/snippet}
         </Field>
       {/if}

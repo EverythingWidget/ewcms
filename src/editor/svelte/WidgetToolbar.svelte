@@ -431,58 +431,53 @@
 
 {#snippet marks()}
   <Button
-    variant="toolbar"
+    variant="ghost"
     icon="list-ul"
-    iconOnly
     disabled={!rich}
-    label="Bulleted list"
+    aria-label="Bulleted list"
     aria-pressed={rich?.list === 'bullet'}
     title="Bulleted list: the lines selected (or typed - at a line's start)"
     onclick={() => list('bullet')}
   />
   <Button
-    variant="toolbar"
+    variant="ghost"
     icon="list-ol"
-    iconOnly
     disabled={!rich}
-    label="Numbered list"
+    aria-label="Numbered list"
     aria-pressed={rich?.list === 'number'}
     title="Numbered list: the lines selected (or typed 1. at a line's start)"
     onclick={() => list('number')}
   />
   <Button
-    variant="toolbar"
+    variant="ghost"
     icon="bold"
-    iconOnly
     disabled={!rich?.selected}
-    label="Bold"
+    aria-label="Bold"
     aria-pressed={!!rich?.bold}
     title="Bold ({MOD}+B): the selected text"
     onclick={() => mark('b')}
   />
   <Button
-    variant="toolbar"
+    variant="ghost"
     icon="italic"
-    iconOnly
     disabled={!rich?.selected}
-    label="Italic"
+    aria-label="Italic"
     aria-pressed={!!rich?.italic}
     title="Italic ({MOD}+I): the selected text"
     onclick={() => mark('i')}
   />
   <span class="btb__anchor" bind:this={linkBtn}>
     <Button
-      variant="toolbar"
+      variant="ghost"
       icon="link"
-      iconOnly
       disabled={!rich?.selected && !rich?.link}
-      label="Link"
+      aria-label="Link"
       title="Link ({MOD}+K): the selected text, or the link the caret is in"
       onclick={openLink}
     />
   </span>
   <Button
-    variant="toolbar"
+    variant="ghost"
     icon="plus"
     class={['btb__property', open === 'property' && 'is-open']}
     disabled={!editing}
@@ -506,7 +501,7 @@
     <div class="btb__bar" bind:this={barEl} role="toolbar" aria-label="Widget">
       {#if hasText && !editing}
         <Button
-          variant="toolbar"
+          variant="ghost"
           icon="pen"
           title="Edit its text (or just type, or double-click it); Esc or a click outside ends"
           onclick={() => bridge.editWidget(where.id)}><span>Edit text</span></Button
@@ -515,7 +510,7 @@
       {#if editing}
         <span class="btb__anchor" bind:this={styleBtn}>
           <Button
-            variant="toolbar"
+            variant="ghost"
             class={['btb__style', open === 'style' && 'is-open']}
             title="Style of this line: Title, Heading, Paragraph, Label… (the whole line)"
             aria-label="Style: {styleLabel(style)}"
@@ -529,11 +524,10 @@
         </span>
         {#if canFit}
           <Button
-            variant="toolbar"
+            variant="ghost"
             icon="arrows-left-right-to-line"
-            iconOnly
             class={['btb__fit', isFit && 'is-on']}
-            label="Full-width line"
+            aria-label="Full-width line"
             aria-pressed={isFit}
             title={isFit
               ? "Full-width line on: this line's text is sized to fill the widget's width. Click: its style's size"
@@ -545,22 +539,20 @@
       {/if}
       {#if level > 0}
         <Button
-          variant="toolbar"
+          variant="ghost"
           icon="ellipsis"
-          iconOnly
           class={open === 'more' && 'is-open'}
-          label="More"
+          aria-label="More"
           title="More: bold, italic, link, property"
           onclick={(e) => toggle('more', e)}
         />
       {/if}
       {#if hasText}<span class="btb__div" aria-hidden="true"></span>{/if}
       <Button
-        variant="toolbar"
+        variant="ghost"
         icon="up-down"
-        iconOnly
         class={['btb__auto', auto && 'is-on']}
-        label="Auto height"
+        aria-label="Auto height"
         aria-pressed={auto}
         title={auto
           ? 'Auto height: as tall as its content (click: fixed rows)'
@@ -575,11 +567,10 @@
       >
       {#if canScaleFit}
         <Button
-          variant="toolbar"
+          variant="ghost"
           icon="compress"
-          iconOnly
           class={['btb__scale', isScaled && 'is-on']}
-          label="Shrink to fit"
+          aria-label="Shrink to fit"
           aria-pressed={isScaled}
           title={`Shrink to fit. ${scaleHint(isScaled)} (Click: ${isScaled ? 'off' : 'on'})`}
           onclick={toggleScale}
@@ -654,14 +645,18 @@
                 : 'No source, so no properties'}</span
           >
           {#each properties as f (f.key)}
-            <Button variant="option" onclick={() => insert({ property: f.key })}
+            <Button variant="ghost" onclick={() => insert({ property: f.key })} wide role="menuitem"
               ><span class="btb__chip">{`{${f.key}}`}</span><span class="btb__hint"
                 >{f.label || f.type}</span
               ></Button
             >
           {/each}
           {#each tplExtras as f (f.value)}
-            <Button variant="option" onclick={() => insert({ property: f.value })}
+            <Button
+              variant="ghost"
+              onclick={() => insert({ property: f.value })}
+              wide
+              role="menuitem"
               ><span class="btb__chip">{f.label}</span><span class="btb__hint">{f.hint}</span
               ></Button
             >
@@ -670,7 +665,11 @@
           {#each countGroups({ lists: sources, listItems: type.list ? true : null }) as g (g.group)}
             <span class="btb__grp">{g.group}</span>
             {#each g.options as o (o.value)}
-              <Button variant="option" onclick={() => insert({ property: o.value })}
+              <Button
+                variant="ghost"
+                onclick={() => insert({ property: o.value })}
+                wide
+                role="menuitem"
                 ><span class="btb__chip">{o.label}</span><span class="btb__hint">{o.hint}</span
                 ></Button
               >
@@ -740,7 +739,7 @@
   }
 
   // Full-width line on: a light fill, dark icon (the line it is on fills the widget)
-  :global(.btn.btn--toolbar.btb__fit.is-on) {
+  :global(.btn.btn--ghost.btb__fit.is-on) {
     background: var(--c-text);
     color: var(--c-on-light);
   }
@@ -757,7 +756,7 @@
     background: var(--gray-38);
   }
 
-  :global(.btn.btn--toolbar.btb__auto.is-on) {
+  :global(.btn.btn--ghost.btb__auto.is-on) {
     background: var(--gray-21);
     box-shadow: inset 0 0 0 1px var(--gray-38);
     color: var(--c-accent);

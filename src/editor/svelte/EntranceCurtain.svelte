@@ -49,9 +49,9 @@
     <!-- at the end of the first row, like a grid's Source edit button -->
     {#snippet actions()}
       <Button
+        variant="ghost"
         icon="rotate-right"
-        iconOnly
-        label="Replay"
+        aria-label="Replay"
         title="Replay: play the curtain over this page with these values (no navigation)"
         onclick={() => bridge.api?.replayCurtain?.(undefined, edit.get(edit.base) ?? true)}
       />

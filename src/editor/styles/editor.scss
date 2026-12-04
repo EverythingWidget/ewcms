@@ -454,16 +454,6 @@ kbd {
   color: var(--text-strong);
 }
 
-// a section's or widget's eye (SectionsList.svelte): a toggle (aria-pressed while shown), but
-// quiet as the tools beside it, not the accent of a pressed icon button
-.btn.btn--icon[data-eye][aria-pressed='true']:not(:disabled) {
-  color: var(--c-text-muted);
-
-  &:hover {
-    color: var(--c-text);
-  }
-}
-
 // a button (a value's source file) in a field label sits at the end of the row (a switch: Switch.svelte)
 .tf__label > .btn {
   margin-left: auto;

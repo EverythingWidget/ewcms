@@ -321,7 +321,7 @@
         </span>
       {/if}
       {#if source}
-        <Button variant="file" title="Edit in Sources: content/{source}" onclick={onsource}>
+        <Button variant="link" title="Edit in Sources: content/{source}" onclick={onsource}>
           {baseName(source)}
         </Button>
       {/if}
@@ -396,16 +396,16 @@
         {#if value}<span class="image__meta">{imageLine(value)}</span>{/if}
       </span>
       <Button
+        variant="ghost"
         icon="images"
-        iconOnly
-        label={value ? `Change ${label} in Media` : `Choose ${label} in Media`}
+        aria-label={value ? `Change ${label} in Media` : `Choose ${label} in Media`}
         onclick={change}
       />
       {#if remove || value}
         <Button
+          variant="ghost"
           icon="xmark"
-          iconOnly
-          label="Remove {label}"
+          aria-label="Remove {label}"
           onclick={remove ?? (() => onvalue(''))}
         />
       {/if}

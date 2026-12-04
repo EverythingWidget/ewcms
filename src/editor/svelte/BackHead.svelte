@@ -17,7 +17,7 @@
 </script>
 
 <div class="bh">
-  <Button icon="arrow-left" square label={backLabel} title={backTitle} onclick={onback} />
+  <Button icon="arrow-left" aria-label={backLabel} title={backTitle} onclick={onback} />
   <div class="bh__main">
     {#if uses}
       <div class="bh__row">

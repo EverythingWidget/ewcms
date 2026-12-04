@@ -60,7 +60,7 @@ test('guard: Layout tab Detach is a Button in a Field; overlay join styles have 
   assert.match(layout, /<Field type="none" label="Follows">/);
   assert.match(
     layout,
-    /<Button variant="text" size="tiny" onclick=\{detach\}>Detach<\/Button>/,
+    /<Button variant="ghost" onclick=\{detach\}>Detach<\/Button>/,
   );
   assert.match(layout, /linkWidget\(live\.store, file, at, j, null, 0,/);
   const ov = read('src/editor/overlay.js');

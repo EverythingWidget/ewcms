@@ -119,9 +119,9 @@
         <span class="brow__anim">{motion.animation || 'none'}</span>
         <span class="brow__play">
           <Button
+            variant="ghost"
             icon="play"
-            iconOnly
-            label="Replay"
+            aria-label="Replay"
             disabled={!motion.animation}
             onclick={motion.onreplay}
           />
