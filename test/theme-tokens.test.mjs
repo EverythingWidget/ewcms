@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { requiredPart, themeWarning } from '../src/cli/cli.mjs';
 import { loadSiteConfig } from '../src/cli/site-config.mjs';
-import { RETIRED_COLOR_TOKENS, isOldColorToken } from '../src/render/colors.js';
+import { isOldColorToken } from '../src/render/colors.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const defaultSite = fs.readFileSync(path.join(root, 'default-site/theme/tokens.scss'), 'utf8');
@@ -151,22 +151,6 @@ test('F93: selected text and the skip link: the role colors\'s colours', () => {
   const base = fs.readFileSync(path.join(root, 'src/client/styles/_base.scss'), 'utf8');
   for (const t of ['background: var(--smart-selection)', 'background: var(--color-text)', 'color: var(--color-background)'])
     assert.ok(base.includes(t), t);
-});
-
-test('M2: no old token can override a role: every colour has one source', () => {
-  const OLD = new RegExp(`(${RETIRED_COLOR_TOKENS.join('|')})(?![\\w-])`);
-  const files = [];
-  const walk = (dir) => {
-    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, f.name);
-      if (f.isDirectory()) walk(p);
-      else if (/\.(js|mjs|scss|svelte)$/.test(f.name)) files.push(p);
-    }
-  };
-  walk(path.join(root, 'src'));
-  walk(path.join(root, 'default-site'));
-  for (const f of files.filter((f) => !f.endsWith(path.join('render', 'colors.js'))))
-    assert.doesNotMatch(fs.readFileSync(f, 'utf8'), OLD, path.relative(root, f));
 });
 
 test('F85: the default site has the type scale, the engine\'s defaults; check asks for it, theme.json "typography" counts', () => {

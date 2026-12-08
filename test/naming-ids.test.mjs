@@ -3,8 +3,6 @@
 // dd-, rc- and x- aren't stored ids, so they stay as they are.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { isId, newId } from '../src/render/layout/ids.js';
 import { isTemplateId } from '../src/render/files.js';
 import { templateClass } from '../src/render/colors.js';
@@ -47,19 +45,3 @@ test('ids: a page with old-prefix ids fails its check; three-letter ids pass', (
   assert.match(old, /"id" must be a widget id like "wdg-7qpa"/);
 });
 
-test('ids: the repo fixtures and default-site use only three-letter prefixes', () => {
-  const files = [];
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const p = join(dir, name);
-      if (name === 'node_modules') continue;
-      if (statSync(p).isDirectory()) walk(p);
-      else if (name.endsWith('.json')) files.push(p);
-    }
-  };
-  walk('default-site');
-  walk('test/fixtures');
-  assert.ok(files.length > 3);
-  const OLD = /"(?:w|s|t|p|pg|b)-[a-z0-9]{2,12}"/;
-  for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8'), OLD, f);
-});

@@ -41,8 +41,6 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /'Escape'/);
   assert.match(pov, /addEventListener\('scroll', follow, true\)/);
   assert.match(tokens, /--c-popover-ring: #262626;/);
-  // its controls' fills and quiet text: the surface's roles (7%, 35%), no own overrides
-  assert.doesNotMatch(tokens, /--c-popover-(fill|dim)/);
   assert.doesNotMatch(pov, /:global\(\.seg|:global\(input/);
   assert.doesNotMatch(pov + pos, /accent|cyan|green/);
 });

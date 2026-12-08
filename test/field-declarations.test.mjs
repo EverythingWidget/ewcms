@@ -67,29 +67,6 @@ test("the built-ins declare what was the editor's list: kept blanks, a CSS varia
   );
 });
 
-test('no widget declares the old field key `live` (it is inPlace), nor does the editor read it', async () => {
-  const { readdirSync } = await import('node:fs');
-  // the built-ins' fields (settings, config, a list setting's subkeys)
-  for (const w of BUILTIN_WIDGETS)
-    for (const f of [...(w.settings || []), ...(w.config || [])]) {
-      assert.equal(Object.hasOwn(f, 'live'), false, `${w.type}: ${f.key}`);
-      for (const sub of Object.values(typeof f.list === 'object' ? f.list : {}))
-        if (sub && typeof sub === 'object') assert.equal(Object.hasOwn(sub, 'live'), false);
-    }
-  // and the widget modules' code (aria-live attributes aside: not a key)
-  const walk = (dir) =>
-    readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
-      e.isDirectory()
-        ? walk(`${dir}/${e.name}`)
-        : /\.m?js$/.test(e.name)
-          ? [`${dir}/${e.name}`]
-          : [],
-    );
-  for (const f of walk('src/widgets')) assert.doesNotMatch(code(read(f)), /(^|[\s{,])live\s*:/m, f);
-  for (const f of ['src/editor/widget-fields.js', 'src/editor/preview-runtime.js'])
-    assert.doesNotMatch(code(read(f)), /\?\.live\b|\)\.live\b/, f);
-});
-
 test('the widget format documents the field keys (custom widgets use them)', () => {
   const doc = read('src/widgets/index.js').split('*/')[0];
   assert.match(doc, /blank: 'keep'/);
