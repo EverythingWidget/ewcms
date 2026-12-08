@@ -20,11 +20,17 @@ const sourcesSrc = read(SRC + 'SourcesModal.svelte');
 const style = splitSrc.slice(splitSrc.indexOf('<style'));
 
 let ExplorerSplit, mount, unmount, flushSync;
+const observers = [];
 
 before(async () => {
-  // the component measures the window; tests set `narrow` themselves
+  // the component measures its own window: a fake ResizeObserver reports the width we give it
   globalThis.ResizeObserver = class {
-    observe() {}
+    constructor(cb) {
+      this.cb = cb;
+    }
+    observe(el) {
+      observers.push({ cb: this.cb, el });
+    }
     disconnect() {}
     unobserve() {}
   };
@@ -33,15 +39,24 @@ before(async () => {
 
 after(cleanup);
 
-function setup({ open = false, narrow = true } = {}) {
+/** Mount without a `narrow` prop; `width` is the window's own width the observer reports. */
+function setup({ open = false, width } = {}) {
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(ExplorerSplit, { target, props: { open, narrow } });
+  const app = mount(ExplorerSplit, { target, props: { open } });
+  flushSync();
+  if (width !== undefined) resize(width);
   flushSync();
   const root = target.querySelector('[data-exsplit]');
   const list = target.querySelector('[data-exsplit-pane="list"]');
   const detail = target.querySelector('[data-exsplit-pane="detail"]');
   return { target, root, list, detail, done: () => (unmount(app), target.remove()) };
+}
+
+/** The window's own width changes (a 400px phone, a wide screen): the observer reports it. */
+function resize(width) {
+  for (const o of observers) o.cb([{ contentRect: { width } }], null);
+  flushSync();
 }
 
 test('the breakpoint is 640: below it one pane, at it and above two', () => {
@@ -55,8 +70,36 @@ test('the breakpoint is 640: below it one pane, at it and above two', () => {
   }
 });
 
+test('the narrow state follows the window\'s own width as it changes (no hand-set narrow)', () => {
+  const s = setup({ open: true, width: 1040 });
+  assert.ok(observers.length > 0, 'the split observes its own window');
+  assert.ok(observers.every((o) => o.el === s.root), 'it measures the split itself');
+  assert.ok(!s.root.className.includes('is-narrow'));
+  resize(368); // a 400px phone: the dialog is 92vw = 368px
+  assert.ok(s.root.className.includes('is-narrow'));
+  assert.equal(!!s.list.inert, true);
+  assert.equal(!!s.detail.inert, false);
+  resize(639);
+  assert.ok(s.root.className.includes('is-narrow'));
+  resize(640);
+  assert.ok(!s.root.className.includes('is-narrow'));
+  s.done();
+});
+
+test('Media uses ExplorerSplit, like Sources (its images | the selected image)', () => {
+  const media = read(SRC + 'MediaModal.svelte');
+  assert.match(media, /import ExplorerSplit from '\.\/ExplorerSplit\.svelte'/);
+  assert.match(media, /<ExplorerSplit[\s\S]*bind:narrow[\s\S]*open=\{detailOpen\}/);
+  assert.match(media, /\{#snippet listPane\(\)\}[\s\S]*<nav class="media-list"/);
+  assert.match(media, /\{#snippet detailPane\(\)\}[\s\S]*<section class="media-detail"/);
+  // the dialog itself is one column: the two columns live in ExplorerSplit only
+  const dialog = media.slice(media.indexOf('dialog.media-modal {'));
+  assert.doesNotMatch(dialog.slice(0, dialog.indexOf('}')), /grid-template-columns/);
+  assert.doesNotMatch(media, /border-right/);
+});
+
 test('below 640 only one pane is shown: the list when closed, the detail when open', () => {
-  const closed = setup({ narrow: true, open: false });
+  const closed = setup({ width: 368, open: false });
   assert.ok(closed.root.className.includes('is-narrow'));
   assert.ok(!closed.root.className.includes('is-open'));
   assert.equal(closed.root.hasAttribute('data-narrow'), true);

@@ -16,6 +16,8 @@
   import Field from './Field.svelte';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
+  import ExplorerSplit from './ExplorerSplit.svelte';
+  import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
   import ListItemRow from './ListItemRow.svelte';
   import Tabs from './Tabs.svelte';
   import { ui, selectText } from './ui.svelte.js';
@@ -125,6 +127,33 @@
   const ready = () => live.loaded;
 
   const close = () => closeModal('media');
+
+  // ExplorerSplit (the Sources pattern): below 640px of the window's own width one pane at a
+  // time; a click on an image slides its detail in, Back (or the crumb) goes back to the images
+  let narrow = $state(isExplorerNarrow(explorerWindowWidth(1040)));
+  let detailOpen = $state(false);
+
+  async function openDetail() {
+    detailOpen = true;
+    await tick();
+    dialog?.querySelector('.exsplit__detail [aria-label="Back to images"]')?.focus();
+  }
+
+  function closeDetail() {
+    if (!detailOpen) return;
+    detailOpen = false;
+    tick().then(() =>
+      dialog?.querySelector('.media-list .mtile.is-selected, .media-list .mtile')?.focus(),
+    );
+  }
+
+  // wide → narrow: they were already seeing the selected image, keep it (Sources does the same)
+  let lastNarrow;
+  $effect(() => {
+    const now = narrow;
+    if (lastNarrow === false && now && key && !multi) detailOpen = true;
+    lastNarrow = now;
+  });
 
   // ---- upload: picked or dropped, two at a time
   function pickFiles() {
@@ -350,6 +379,19 @@
 </script>
 
 <!-- Esc closes a modal <dialog> by itself; a click on the backdrop lands on the dialog. -->
+{#snippet mediaHead(back = '')}
+  <ExplorerHead
+    title="Media"
+    icon="fa-images"
+    sep="/"
+    crumbs={key ? [{ label: imageLabel(key) }] : []}
+    {back}
+    onback={closeDetail}
+    onclose={close}
+  />
+{/snippet}
+
+
 <dialog
   class={['modal__box', 'media-modal', dropping && 'is-drop']}
   aria-label="Media"
@@ -358,14 +400,15 @@
   onclick={(e) => e.target === dialog && close()}
   {...drop}
 >
-  <ExplorerHead
-    title="Media"
-    icon="fa-images"
-    sep="/"
-    crumbs={key ? [{ label: imageLabel(key) }] : []}
-    onclose={close}
-  />
-
+  <ExplorerSplit
+    columns="minmax(320px, 1fr) minmax(320px, 400px)"
+    bind:narrow
+    open={detailOpen}
+  >
+    {#snippet head()}{@render mediaHead()}{/snippet}
+    {#snippet listHead()}{@render mediaHead()}{/snippet}
+    {#snippet detailHead()}{@render mediaHead('Back to images')}{/snippet}
+    {#snippet listPane()}
   <nav class="media-list" aria-label="Images">
     <div class="row media-list__head">
       <Tabs
@@ -431,7 +474,11 @@
             aria-label={imageLabel(k)}
             aria-current={!multi && k === key}
             aria-pressed={multi ? picked.includes(k) : undefined}
-            onclick={() => (multi ? toggle(k) : select(k))}
+            onclick={() => {
+              if (multi) return toggle(k);
+              select(k);
+              if (narrow) openDetail();
+            }}
           >
             <img src={thumbUrl(k)} alt="" loading="lazy" {@attach fallback(k)} />
             <!-- its file name, over the image's foot (the tile's size stays): F74 -->
@@ -450,7 +497,8 @@
       <Hint>No images here yet: upload some, or drop them on this window.</Hint>
     {/if}
   </nav>
-
+    {/snippet}
+    {#snippet detailPane()}
   <section class="media-detail">
     {#if key && known}
       {@const info = imageInfo(key)}
@@ -551,6 +599,8 @@
       </Hint>
     {/if}
   </section>
+    {/snippet}
+  </ExplorerSplit>
 
   {#if multi}
     <!-- a fixed height: the count left, the buttons right -->
@@ -567,13 +617,13 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // like the Pages and Sources windows: header on top, the images left, the selected one right
+  // like the Pages and Sources windows: ExplorerSplit (below 640px of its own width one pane at
+  // a time, the selected image sliding in over the images); under it the multi-pick footer
   dialog.media-modal {
     width: min(1040px, 92vw);
     height: min(720px, calc(100vh - 64px));
     display: grid;
-    grid-template-columns: minmax(320px, 1fr) minmax(320px, 400px);
-    grid-template-rows: auto minmax(0, 1fr) auto; // the last: the multi-pick footer
+    grid-template-rows: minmax(0, 1fr) auto; // the last: the multi-pick footer
     padding: 0;
     overflow: hidden;
 
@@ -591,7 +641,6 @@
     overflow: auto;
     scrollbar-gutter: stable; // the R2 set-up note, short, must not move Upload
     padding: var(--space-4) var(--space-4) var(--space-5);
-    border-right: 1px solid var(--c-line);
   }
 
   .media-list__head {
@@ -744,7 +793,6 @@
 
   // the multi-pick footer: a fixed height, the count left, the buttons right
   .media-foot {
-    grid-column: 1 / -1;
     @include row(var(--space-3));
     justify-content: flex-end;
     height: 56px;
