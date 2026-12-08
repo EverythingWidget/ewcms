@@ -112,8 +112,7 @@ Tabs, ExplorerHead, …). `{live}` is required wherever listed.
 | `label` | string | `''`    | e.g. `"Left (current)"`, `"A"`                                 |
 | `note`  | string | `''`    | what it is, 1–2 lines (its 32px space is kept even when empty) |
 
-**SectionCard** — a page section's card: the real `SectionCard.svelte` (title row: title, then the unsaved dot; count row: "Widgets ⌄", + Add widget, ↑, ↓, ⋯ (Hide/Show, Duplicate, Delete); its widgets
-inside when open).
+**SectionCard** — a page section's card: the real `SectionCard.svelte` (title row: title, then the unsaved dot; its widgets always shown under the title). Its tools (+ Add widget, gear, ↑, ↓, trash, ⋯) are the tab's section toolbar (`SectionToolbar.svelte`), for the selected card.
 
 | prop       | type         | default  | meaning                                                        |
 | ---------- | ------------ | -------- | -------------------------------------------------------------- |
@@ -126,9 +125,8 @@ inside when open).
 | `changed`  | bool         | `false`  | the 6px yellow unsaved dot (`--c-warning`) after the title     |
 | `red`      | bool         | `false`  | its real delete confirm: over the card at its size, border red |
 
-As built: not collapsible, no caret; the pen (`pen-to-square`) at the title row's right end
-(in a mock it does nothing). Title: the section's `name`, else "Section N", one line (…), muted
-when hidden. ↑/↓ disable at the first/last section; "No widgets" is faint and inactive.
+As built: not collapsible, no caret. Title: the section's `name`, else "Section N", one line (…), muted
+when hidden. Its tools are the section toolbar, not the card: + Add widget, gear (settings), ↑ / ↓ (off at the first / last section), trash, ⋯ (Hide/Show, Duplicate).
 
 **Ask** — the old delete confirm for an `over` snippet (old mocks). The card's `red` now shows
 the real confirm.
@@ -206,16 +204,14 @@ Own data: `sampleLive([{ id: 'sec-1', name: 'Work', enabled: false, widgets: [wi
 
 `<SectionCard {live} at={i} />`
 
-- Not collapsible. Title row: the title (one line), the unsaved dot after it. Count row:
-  "Widgets ⌄" (text only; "No widgets" faint, inactive), + Add widget (always), then ↑, ↓,
-  ⋯ (32px icon-only ghost Buttons; its menu in the top layer: Hide/Show section, Duplicate, Delete in red). 12px inside: every icon ends and all text starts on
-  those edges.
-- The count opens the widgets inside the card (the card grows): 48px rows 4px apart, bleeding
-  4px into the card's padding, text 12px in on two 20px lines (type, then its title in the
-  link colour), eye, Duplicate, Delete; no grip, no order (widgets are placed in the preview).
-  A row opens that widget's settings, as a click on the widget in the preview does.
+- Not collapsible. Title row: the title (one line), the unsaved dot after it. Its tools are
+  the tab's section toolbar (`SectionToolbar.svelte`), a row under the tab line for the
+  selected card: + Add widget, gear (the section's settings), ↑ / ↓, trash, ⋯ (Hide/Show
+  section, Duplicate). 12px inside the card on every side.
+- Its widgets are always shown under the title: 48px rows. A row opens that widget's settings,
+  as a click on the widget in the preview does.
 - A click on the card selects it (white 70% border, its section shown in the preview); a
-  double click or the pen opens its settings (one level: ← Back, Locate, the settings card).
+  double click, or the toolbar's gear, opens its settings (one level: ← Back, Locate, the settings card).
   Hovered: a 40% white border. The title never changes colour.
 - Buttons are the shared `Button` (five looks: default, primary, danger, ghost, link). They are
   not dimmed at rest; hover or press changes color and fill only. An icon with no text is a

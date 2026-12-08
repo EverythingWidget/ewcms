@@ -11,6 +11,7 @@ const DIR = 'src/editor/svelte';
 // file → why a raw <button> is allowed there
 const ALLOW = {
   'Button.svelte': 'the primitive: its root is the native button',
+  'ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
   'PagesList.svelte': 'page rows, out of scope (later pass)',
   'AnimLibrary.svelte': 'animations section, later pass',
   'WidgetRow.svelte': 'widget list row (.brow), out of scope',

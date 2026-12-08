@@ -65,7 +65,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(panel, /\{@const resettable = row\.custom \|\| op\?\.own !== undefined\}/);
   assert.match(
     panel,
-    /\{#snippet reset\(spec, row, on\)\}\s*\{#if on\}\s*<button\s+type="button"\s+class="crole__reset"/,
+    /\{#snippet reset\(spec, row, on\)\}\s*\{#if on\}\s*<ResetArrow/,
   );
   assert.match(panel, /<span class="rcolors__reset">\s*\{#if customCount\(theme\(\), name\) > 0\}/);
   assert.match(panel, /unsaved=\{live\.changed\(THEME, `\/roleColors\/\$\{name\}`\)\}/);

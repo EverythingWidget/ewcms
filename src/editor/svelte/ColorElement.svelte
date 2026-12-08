@@ -28,6 +28,7 @@
   reload and no render job.
 -->
 <script>
+  import ResetArrow from './ResetArrow.svelte';
   import { untrack } from 'svelte';
   import Field from './Field.svelte';
   import RoleColorsPicker from './RoleColorsPicker.svelte';
@@ -250,7 +251,7 @@
       {#snippet actions()}
         <span class={['crole__hex', hex && 'is-on']}>{hex ? longHex(row.shown) : ''}</span>
         {#if op}{@render opacity(spec, row, op)}{/if}
-        <!-- a fill's reset: a 16px slot, kept while empty (the opacity never moves) -->
+        <!-- a fill's reset: a slot kept while empty, so the opacity never moves (24px, --size-label, in the label row) -->
         {#if op}<span class="crole__end">{@render reset(spec, row, resettable)}</span>
         {:else}{@render reset(spec, row, resettable)}{/if}
       {/snippet}
@@ -320,13 +321,11 @@
 
 {#snippet reset(spec, row, on)}
   {#if on}
-    <button
-      type="button"
-      class="crole__reset"
+    <ResetArrow
       title={row.follows ? `Follow ${row.follows} again` : 'Use the default'}
-      aria-label={row.follows ? `${row.label}: follow ${row.follows} again` : `${row.label}: use the default`}
-      onclick={() => resetRole(spec)}><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
-    >
+      label={row.follows ? `${row.label}: follow ${row.follows} again` : `${row.label}: use the default`}
+      onclick={() => resetRole(spec)}
+    />
   {/if}
 {/snippet}
 
@@ -441,14 +440,11 @@
         <!-- its own colors: the reset arrow (all back to the defaults), its room always kept -->
         <span class="rcolors__reset">
           {#if customCount(theme(), name) > 0}
-            <button
-              type="button"
-              class="crole__reset"
+            <ResetArrow
               title="Use the default colors"
-              aria-label="{label}: use the default colors"
+              label="{label}: use the default colors"
               onclick={() => live.store.set(THEME, `/roleColors/${name}`, undefined, opts(`/roleColors/${name}`))}
-              ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
-            >
+            />
           {/if}
         </span>
         {@render chip(name)}
@@ -644,57 +640,17 @@
     opacity: 1;
   }
 
-  // a quiet reset (a field label's, and a theme card's bar). In a label row it is a
-  // 24×24 ghost hit area (--size-label); on the card bar it stays 16px.
-  .crole__reset {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin-left: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--c-text-muted);
-    font-size: var(--fs-xs);
-    cursor: pointer;
-
-    &:hover {
-      color: var(--c-text);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  // a fill's reset slot: kept while empty, so the opacity before it never moves.
-  // In a label row the slot is --size-label (24px), the same as the reset.
+  // a fill's reset slot (ResetArrow.svelte): kept while empty, so the opacity before it
+  // never moves. The slot is the arrow's size: 16px, or --size-label (24px) in a label row.
   .crole__end {
     display: grid;
     place-items: center;
     flex: none;
-    width: 16px;
-    height: 16px;
+    width: var(--reset-size, 16px);
+    height: var(--reset-size, 16px);
 
-    > .crole__reset {
+    > :global(.reset-arrow) {
       margin-left: 0;
-    }
-  }
-
-  :global(.tf__label) .crole__reset,
-  :global(.tf__label) .crole__end {
-    width: var(--size-label);
-    height: var(--size-label);
-  }
-
-  :global(.tf__label) .crole__reset {
-    border-radius: var(--radius-md);
-
-    &:hover {
-      background: var(--field-hover);
-      color: var(--text-strong);
     }
   }
 
@@ -825,7 +781,7 @@
     width: 16px;
     height: 20px;
 
-    > .crole__reset {
+    > :global(.reset-arrow) {
       margin-left: 0;
     }
   }

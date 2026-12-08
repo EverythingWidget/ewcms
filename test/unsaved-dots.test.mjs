@@ -59,7 +59,7 @@ test('a value of its own is the reset arrow: Motion\'s elements and Theme › Co
   assert.match(motion, /base && live\.changed\(file, layerPtr\(null, \{ id \}, 'element', base\)\) && 'is-unsaved'/);
   assert.match(motion, /\.elist__id::after \{\s*@include unsaved-dot;[^}]*visibility: hidden;/);
   assert.match(motion, /&\.is-unsaved \.elist__id::after \{\s*visibility: visible;/);
-  assert.match(motion, /\{#if base && elementOf\(el, id\)\}\s*<button\s+type="button"\s+class="elist__reset"/);
+  assert.match(motion, /\{#if base && elementOf\(el, id\)\}\s*<ResetArrow/);
   assert.match(motion, /live\.store\.remove\(file, layerPtr\(null, \{ id \}, 'element', base\)/);
   // its slot at the row's end is always kept
   assert.match(motion, /&\.has-reset \{\s*padding-right: calc\(var\(--space-3\) \+ 16px \+ var\(--space-2\)\);/);

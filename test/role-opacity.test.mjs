@@ -291,8 +291,7 @@ test('ColorElement: the opacity in a fill row’s label row, its reset slot kept
   assert.match(part, /placeholder=\{String\(op\.inherited\)\}/);
   assert.match(part, /tabindex="-1"[\s\S]*?onmousedown=\{\(e\) => e\.preventDefault\(\)\}/);
   assert.match(part, /<p class=\{\['crole__contrast'/);
-  assert.match(part, /:global\(\.tf__label\) \.crole__end \{[^}]*width: var\(--size-label\);/);
-  assert.match(part, /\.crole__end \{[^}]*width: 16px;/);
+  assert.match(part, /\.crole__end \{[^}]*width: var\(--reset-size, 16px\);/);
   assert.match(part, /\.copa \{[^}]*height: var\(--size-label\);[^}]*margin-left: auto;/);
   assert.match(part, /\.crole__contrast \{[^}]*line-height: 16px;/);
 });

@@ -47,6 +47,7 @@
     A whole value of another type (an image, a number) is the item's, dimmed and read only.
 -->
 <script>
+  import ResetArrow from './ResetArrow.svelte';
   import { onDestroy } from 'svelte';
   import { parseInput as parseValue } from '../../render/property-types.js';
   import { isElements, isWhole } from '../../render/layout/elements.js';
@@ -287,16 +288,12 @@
           class="tf__name">{label}</span
         >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}">{@render tip()}</InfoHelp>{/if}
       {#if reset}
-        <button
-          type="button"
-          class={['tf__reset', reset.on && 'is-on']}
+        <ResetArrow
+          shown={reset.on}
           title={reset.on ? reset.title : undefined}
-          aria-label={reset.on ? reset.label : undefined}
-          aria-hidden={reset.on ? undefined : 'true'}
-          tabindex={reset.on ? 0 : -1}
+          label={reset.on ? reset.label : undefined}
           onclick={() => reset.on && reset.run()}
-          ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
-        >
+        />
       {/if}
       {#if view === 'read'}
         <span class="tf__value">{readValue ?? value}</span>
@@ -682,37 +679,4 @@
     color: var(--text-quiet);
   }
 
-  // a quiet reset at the end of the label row: a 24×24 ghost hit area (--size-label),
-  // always kept when the slot is used, hidden when off (nothing shifts). The glyph stays
-  // small (10px). No fill at rest; hover --field-hover.
-  .tf__reset {
-    display: inline-grid;
-    place-items: center;
-    width: var(--size-label);
-    height: var(--size-label);
-    margin-left: auto;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: none;
-    color: var(--c-text-muted);
-    font-size: var(--fs-xs);
-    visibility: hidden;
-    pointer-events: none;
-
-    &.is-on {
-      visibility: visible;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    &.is-on:hover {
-      background: var(--field-hover);
-      color: var(--text-strong);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
 </style>

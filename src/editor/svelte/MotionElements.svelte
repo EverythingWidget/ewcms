@@ -13,6 +13,7 @@
     nested    under a widget's card (indented to its text), else a card's own list
 -->
 <script>
+  import ResetArrow from './ResetArrow.svelte';
   import AnimEditor from './AnimEditor.svelte';
   import { ui, openElement, hoverElement } from './ui.svelte.js';
   import { animationOf, elementOf, keepFor, layerPtr } from './motion.js';
@@ -66,14 +67,11 @@
           <span class="elist__anim">{animationOf(cfg, { id, el }) || '?'}</span>
         </button>
         {#if base && elementOf(el, id)}
-          <button
-            type="button"
-            class="elist__reset"
-            title="Has its own values in this widget: use the animation of all &quot;{id}&quot;"
-            aria-label="{id}: drop its own values in this widget"
+          <ResetArrow
+            title={'Has its own values in this widget: use the animation of all "' + id + '"'}
+            label="{id}: drop its own values in this widget"
             onclick={() => resetElement(id)}
-            ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button
-          >
+          />
         {/if}
       </div>
       {#if ui.anim && ui.anim.el === el}
@@ -170,29 +168,13 @@
     @include muted;
   }
 
-  // its own values in its widget: a quiet reset over the row's end (as a field's)
-  .elist__reset {
+  // its own values in its widget: the shared reset arrow (ResetArrow.svelte, 16px here)
+  // over the row's end
+  .elist__row > :global(.reset-arrow) {
     position: absolute;
     top: calc(50% - 8px);
     right: var(--space-3);
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--c-text-muted);
-    font-size: var(--fs-xs);
-    cursor: pointer;
-
-    &:hover {
-      color: var(--c-text);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
+    margin-left: 0;
   }
 
   // its motion editor, under its row (under a widget: the card's width, out of the indent)

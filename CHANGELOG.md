@@ -387,6 +387,8 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **One reset arrow: `ResetArrow.svelte`.** The field label's reset and the color fill's reset were two copies of the same quiet rotate-left. They are now one component, and the motion element row's reset uses it too. Its size is context: 16px on a theme card's bar, 24px (`--size-label`) in a field's label, where it is a ghost hit area. The reserved slot uses the same size, so nothing jumps. `test/reset-arrow.test.mjs` fails on a hand-written reset copy.
+
 - **The header's status dot is the shared 6px unsaved dot, and its slot is always kept.** It was
   8px and left out of the page while the editor was checking, so the status line moved when it
   showed. It now uses the `unsaved-dot` mixin (`--size-unsaved`, 6px), like every field, card and
