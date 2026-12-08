@@ -54,7 +54,12 @@ test('mock:copy makes a git-archive copy of origin/main with .mock-base, and --c
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-copy-'));
   const repo = path.join(tmp, 'repo');
   const copy = path.join(tmp, 'copy');
-  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8' }).trim();
+  // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the temp repo's
+  // commits would land on the branch being pushed
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+  );
+  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', env }).trim();
   fs.mkdirSync(repo);
   git('init', '-q', '-b', 'main');
   git('config', 'user.email', 't@t');
@@ -67,6 +72,7 @@ test('mock:copy makes a git-archive copy of origin/main with .mock-base, and --c
     const r = spawnSync('node', [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a], {
       cwd: repo,
       encoding: 'utf8',
+      env,
     });
     return { code: r.status, out: r.stdout + r.stderr };
   };
