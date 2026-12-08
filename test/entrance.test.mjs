@@ -40,8 +40,6 @@ test('Page entrance: one Animations section (curtain, page fade); the page card 
     sp,
     /key="animations:entrance"[\s\S]*?id="page-entrance"[\s\S]*?title="Page entrance"/,
   );
-  // no longer in Site settings
-  assert.doesNotMatch(esrc('svelte/SiteSettingsPanel.svelte'), /EntranceCurtain|EntranceFade/);
   assert.match(sp, /<EntranceCurtain[^>]*\/>\s*<EntranceFade[^>]*\/>\s*<\/Collapsible>/);
   for (const [f, cls, head] of [
     ['EntranceCurtain', 'grp__title', 'Curtain'],

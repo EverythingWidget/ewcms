@@ -9,6 +9,4 @@ test('names: Auto height in both places, Edit text on the widget, Templates', ()
   assert.match(src('WidgetToolbar.svelte'), /label="Auto height"/);
   assert.match(src('WidgetToolbar.svelte'), /<span>Edit text<\/span>/);
   assert.match(src('TemplateActions.svelte'), /template editor \(Templates\)/);
-  assert.doesNotMatch(src('App.svelte'), /people, places, projects/);
-  assert.doesNotMatch(src('EntrancePageCurtain.svelte'), /Curtain for this page'/);
 });

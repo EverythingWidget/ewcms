@@ -5,7 +5,7 @@
 // default (`tip={false}` opts out).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { register } from 'node:module';
 
 // grow.js reads T from ui-tokens.js (styles/_tokens.scss?raw)
@@ -93,13 +93,6 @@ test("the widget's motion: Animation and its info popover, no From/To, Target or
   const popBody = wm.slice(wm.indexOf('<Popover'), wm.indexOf('</Popover>'));
   assert.doesNotMatch(popBody, /<Button|onlibrary/);
   assert.match(wm, /icon="pen-to-square"[\s\S]*?onclick=\{\(\) => onlibrary\(m\.animationName\)\}/);
-  // gone: From / To, Target, the inherit / Custom switches, the summary under the select, Replay
-  assert.doesNotMatch(
-    wm,
-    /From \(start state\)|To \(end state\)|>Target<|>Custom<|'Custom'|view="inherit"/,
-  );
-  assert.doesNotMatch(wm, />Replay<|replayOne/);
-  assert.doesNotMatch(wm, /summary/);
 });
 
 test('timing: its own values and Customize timing; the reset arrow, dimmed inherited values', () => {
@@ -233,15 +226,7 @@ test("opening and closing a widget card and its element list: the Collapsible's 
   }
 });
 
-test('the old Element motion click mode is gone: arrange and visitor clicks only', () => {
-  const dir = new URL('../src/editor/', import.meta.url);
-  const files = readdirSync(dir, { recursive: true }).filter((f) => /\.(js|svelte)$/.test(f));
-  for (const f of files) {
-    const s = readFileSync(new URL(f, dir), 'utf8');
-    assert.doesNotMatch(s, /__ed-animate|\bpickAnim\b|\bselectAnim\b|MOTION_PICK/, f);
-    assert.doesNotMatch(s, /clicks\(\) === 'animate'|=== 'animate'/, f);
-  }
-  assert.doesNotMatch(src('ui.svelte.js'), /export function choose\(/);
+test('the sandbox kit lists Sections and Page motion, and maps old tab names to them', () => {
   const kit = readFileSync(new URL('../sandbox/kit/Panel.svelte', import.meta.url), 'utf8');
   assert.doesNotMatch(kit, /\['element-motion'/);
   assert.match(kit, /\['sections', 'Sections'\],\s*\['page-motion', 'Page motion'\],/);

@@ -53,14 +53,6 @@ test('no second drag, placement, header, Locate or close: the callers only suppl
     assert.doesNotMatch(code(read(f)), /popup\.(place|drag)\(/, f);
 });
 
-test('the old class names are gone: one set of .spop classes', () => {
-  for (const f of files) assert.doesNotMatch(read(f), /\bwpop\b|wpop__/, f);
-  for (const f of ['../keys.js', '../main.js', '../styles/editor.scss'])
-    assert.doesNotMatch(read(f), /\bwpop\b|wpop__/, f);
-  assert.doesNotMatch(read('ContentPanel.svelte'), /PopupConnector/);
-  assert.match(shell, /class=\{\['spop', `spop--\$\{tone\}`/);
-});
-
 test('no hand-written colour in the pop-up chrome: surfaces and tokens only', () => {
   for (const f of ['SettingsPopup.svelte', ...CALLERS])
     assert.doesNotMatch(read(f), /#[0-9a-fA-F]{3,8}\b/, `${f}: a hex colour`);

@@ -87,12 +87,6 @@ test('surfaces: one mixin derives the role colours, solid, from --surface', () =
   assert.match(s, /--focus-ring: inset 0 0 0 1px var\(--focus-line\);/);
   for (const f of ['SettingsPopup', 'Popover'])
     assert.match(read(`src/editor/svelte/${f}.svelte`), /@include surface\(/, f);
-  // the per-pop-up colour overrides and their tokens are gone
-  assert.doesNotMatch(tokens, /--on-card-|--c-pop-|--c-sec-pop-|--c-popover-(fill|dim)/);
-  const src = ['SettingsPopup', 'Popover', 'Position', 'AboutModal']
-    .map((f) => read(`src/editor/svelte/${f}.svelte`))
-    .join('\n');
-  assert.doesNotMatch(src, /on-card-|c-pop-|c-sec-pop-|c-popover-(fill|dim)|c-focus-ring/);
 });
 
 test('focus: one whitish 1px inset ring, no accent glow; the label whitish while typing', () => {

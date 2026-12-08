@@ -38,15 +38,9 @@ test("the page tab id is 'page-settings', not 'seo' (except the session migratio
 
   assert.match(seo, /key=\{`page-settings:\$\{file\}:seo`\}/);
   assert.match(seo, /title="SEO"/);
-  assert.doesNotMatch(seo, /title="Custom code"/);
-  assert.doesNotMatch(seo, /CustomCodeSlots/);
-  assert.doesNotMatch(seo, /custom-code/);
   assert.match(seo, /<Hint flush>/);
   assert.doesNotMatch(seo, /pane__head/);
   assert.doesNotMatch(seo, /class="seo fields"/);
-  // the old flat-pane stacked margins (heading + preview + Hint) are gone; the card's gap is the rhythm
-  assert.doesNotMatch(seo, /\.seo__head\s*\{[^}]*margin:\s*var\(--space-4\)/);
-  assert.doesNotMatch(seo, /\.seo__serp,\s*\.seo__card\s*\{[^}]*margin-bottom:/);
 
   const tabId = /\[\s*'seo',\s*'SEO'\s*\]|shownTab === 'seo'|PAGE_TABS = \[[^\]]*'seo'|ui\.pageTab = 'seo'/;
   const hits = [];

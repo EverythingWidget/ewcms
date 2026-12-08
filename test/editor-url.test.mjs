@@ -26,14 +26,12 @@ test('editorHref puts a bare edit flag first', () => {
   assert.equal(editorHref(u('/x/?edit&source=people#a')), '/x/?edit&source=people#a');
 });
 
-test('the old /edit/?path=… addresses are gone: no redirect, the editor is ?edit only', () => {
-  assert.equal('legacyRedirect' in editorUrl, false);
+test('the editor is ?edit only: an /edit/?path=… address does not open it', () => {
   assert.equal(wantsEditor(u('/edit/?path=%2Fabout%2F')), false);
   const plugin = fs.readFileSync(
     new URL('../src/cli/vite-plugin-static-site.mjs', import.meta.url),
     'utf8',
   );
-  assert.doesNotMatch(plugin, /legacyRedirect|\/edit\//);
   // /sandbox still moves to /sandbox/
   assert.match(
     plugin,

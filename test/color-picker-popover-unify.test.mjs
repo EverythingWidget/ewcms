@@ -16,10 +16,6 @@ const pop = read('ColorPickerPopover.svelte');
 test('no file other than ColorPickerPopover opens ColorPicker in a Popover or renders it by hand', () => {
   assert.match(pop, /import ColorPicker from '\.\/ColorPicker\.svelte'/);
   assert.match(pop, /import Popover from '\.\/Popover\.svelte'/);
-  assert.match(pop, /width=\{288\}/);
-  assert.match(pop, /\{#if open\}/);
-  assert.match(pop, /\{@render head\(\)\}/);
-  assert.match(pop, /<ColorPicker \{value\} \{onchange\} \/>/);
   const users = files.filter((f) => f !== 'ColorPickerPopover.svelte' && /<ColorPicker[\s>]/.test(code(read(f))));
   assert.deepEqual(users, [], `hand-written ColorPicker: ${users.join(', ')}`);
   for (const f of files) {
@@ -43,14 +39,10 @@ test('ColorSlot and ColorElement do not hold or release colour keys themselves',
     assert.doesNotMatch(s, /store\?\.hold|store\.hold\(/, f);
     assert.doesNotMatch(s, /store\?\.release|store\.release\(/, f);
   }
-  assert.match(code(read('ColorSlot.svelte')), /holdKey=\{edit && `color:\$\{edit\}`\}/);
-  assert.match(
-    code(read('ColorElement.svelte')),
-    /holdKey=\{custom \? `color:\$\{THEME\}#\$\{rolePointer\(custom\.spec\)\}` : ''\}/,
-  );
 });
 
 test('undo hold: open holds, close releases, a key switch while open releases then holds', () => {
+  // the pop-up runs the hold (the behaviour below calls bindColorHold directly)
   assert.match(pop, /\$effect\(\(\) => bindColorHold\(live\?\.store, open, holdKey\)\)/);
   const store = createStore();
   const file = 'pages/x/index.json';
@@ -86,15 +78,21 @@ test('undo hold: open holds, close releases, a key switch while open releases th
   assert.equal(store.undo(), true);
   assert.equal(store.get(file, '/palette/0'), '#222222');
 
-  // closed, or no key: no hold
-  const before = store.canUndo();
-  const noop = bindColorHold(store, false, keyA);
-  set(0, '#666666', keyA);
-  store.seal();
-  set(0, '#777777', 'color:other');
-  noop();
-  // without a hold, seal + a different key is a new step; the important part is bindColorHold
-  // did not throw and did not call hold when closed
-  assert.equal(typeof before, 'boolean');
-  bindColorHold(store, true, '')(); // open but no key
+  // closed, or open with no key: no hold, so a seal between two sets of the same key makes
+  // two undo steps (held, the same two sets are one step)
+  for (const [open, key] of [
+    [false, keyA],
+    [true, ''],
+  ]) {
+    const done = bindColorHold(store, open, key);
+    set(1, '#666666', keyB);
+    store.seal();
+    set(1, '#777777', keyB);
+    done();
+    assert.equal(store.get(file, '/palette/1'), '#777777');
+    assert.equal(store.undo(), true);
+    assert.equal(store.get(file, '/palette/1'), '#666666', `open=${open} key='${key}': sealed set`);
+    assert.equal(store.undo(), true);
+    assert.equal(store.get(file, '/palette/1'), '#bbbbbb', `open=${open} key='${key}': first set`);
+  }
 });

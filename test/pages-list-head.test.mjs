@@ -9,7 +9,6 @@ const head = readFileSync(new URL('../src/editor/svelte/BackHead.svelte', import
 const page = readFileSync(new URL('../src/editor/svelte/PageHead.svelte', import.meta.url), 'utf8');
 
 test('in a folder: BackHead with a square back, the path as the name, Back to the parent, a square +', () => {
-  assert.doesNotMatch(src, /pl-return|Return to/);
   assert.match(src, /<BackHead/);
   assert.match(src, /backLabel="Up one level"/);
   assert.match(src, /backTitle="Up one level \(Esc\)"/);
@@ -21,7 +20,6 @@ test('in a folder: BackHead with a square back, the path as the name, Back to th
   assert.equal(src.match(/label="Add page"/g).length, 1);
   assert.match(src, /\{#snippet trailing\(\)\}\{@render addPage\(\)\}\{\/snippet\}/);
   assert.match(src, /\{:else\}\s*<AreaHead id="pages" \{actions\} trailing=\{addPage\} \/>/);
-  assert.doesNotMatch(src, /pl-top__path|crumbsOf/);
 });
 
 test("BackHead is the page head's square back beside a two-line title, with the arrow icon", () => {

@@ -27,3 +27,18 @@ test('no hand-written reset copy outside ResetArrow', () => {
   }
   assert.deepEqual(copies, []);
 });
+
+// from field-reset.test.mjs: the reset slot's 24px is always reserved at the end of the label
+// row, hidden when off, so turning the reset on or off doesn't shift the row
+test("a field's revert keeps its space when the slot is used, hidden and unfocusable when off", () => {
+  const field = read(dir + 'Field.svelte');
+  const arrow = read(dir + 'ResetArrow.svelte');
+  assert.match(field, /\{#if reset\}/);
+  assert.match(field, /<ResetArrow\n\s+shown=\{reset\.on\}/);
+  assert.match(arrow, /tabindex=\{shown \? 0 : -1\}/);
+  assert.match(arrow, /visibility: hidden;/);
+  assert.match(arrow, /&\.is-on \{[^}]*visibility: visible;/);
+  assert.match(arrow, /margin-left: auto/);
+  // rendered only when on, the row would shift
+  assert.doesNotMatch(field, /\{#if reset\?\.on\}/);
+});

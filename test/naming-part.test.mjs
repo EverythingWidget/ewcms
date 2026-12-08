@@ -3,7 +3,6 @@
 // are the Theme area's Color, Typography and Layout screens (ui.themeElement, ColorElement).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { FOOTER, contentFromFiles, docKindOf } from '../src/render/files.js';
 import { checkContent } from '../src/render/validate.js';
@@ -13,15 +12,6 @@ import {
   isPropertyElement,
   parseTyped,
 } from '../src/render/layout/elements.js';
-
-const git = (...a) => {
-  try {
-    return execFileSync('git', a, { encoding: 'utf8' });
-  } catch (e) {
-    if (e.status === 1) return '';
-    throw e;
-  }
-};
 
 test('the footer: { version, sections }, no "kind"; a page file keeps kind "page"', () => {
   assert.equal(docKindOf(FOOTER), 'footer');
@@ -44,21 +34,4 @@ test("a value's properties are elements: parsed, recognised and shown", () => {
   assert.ok(isElements(v));
   assert.ok(isPropertyElement(v[0]));
   assert.equal(elementText(v[0], { item: { role: 'Model' } }), 'Model');
-});
-
-test('guard: no "part" for anything but the site shell in code, content or docs', () => {
-  const old = git(
-    'grep',
-    '-n',
-    '-E',
-    String.raw`\b(isParts|isTextParts?|isPropertyPart|partText|partEmpty|partLabel|propertyPartsOf|PartsInput|ColorPart|THEME_PARTS|themePart)\b|parts-input|layout/parts\.js|"kind": "part"|data-theme-part`,
-    '--',
-    'src',
-    'default-site',
-    'test/fixtures',
-    'docs',
-    'sandbox',
-    ':!*.test.mjs',
-  ).trim();
-  assert.equal(old, '', old);
 });

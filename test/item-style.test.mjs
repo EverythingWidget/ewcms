@@ -131,8 +131,6 @@ test('presets are style values; Duplicate writes them out; a template copy keeps
   const m = styleMarkup({ titleSize: 'l', imagePlacement: 'beside', textBody: 'prose' });
   assert.deepEqual(m.cls, ['li--beside', 'li--prose']);
   assert.equal(m.vars, '--li-title-size:clamp(34px, 4.4vw, 76px)');
-  // the look data is gone: presets are style values only
-  assert.doesNotMatch(read('src/widgets/list/presets.js'), /\blook:|shapeOf/);
   assert.equal(PRESET_STYLES['preset:panel'].textOverImage, 'bottom');
   const card = cloneTemplate(base, 'people', 'preset:card');
   assert.deepEqual(card.style, gridStyle(presetStyle('preset:card')));
@@ -155,8 +153,7 @@ test('no preset-only CSS: the List stylesheet names no preset', () => {
 });
 
 test('one fill: no item style background; the Style tab rows are retired', () => {
-  // the dead editor rows (item-style-rows.js) are gone; the List's own gap label stays
-  assert.equal(fs.existsSync(new URL('../src/editor/lib/item-style-rows.js', import.meta.url)), false);
+  // the List's own gap label
   assert.equal(WIDGET_TYPES.list.config.find((c) => c.key === 'gap').label, 'Space between items');
   // no fill key, no preset fill, no --item-bg written by a style: theme.json's Background is it
   assert.equal(STYLE_KEYS.background, undefined);
@@ -166,7 +163,6 @@ test('one fill: no item style background; the Style tab rows are retired', () =>
     assert.equal(st.hoverBackground, undefined, id);
   }
   assert.doesNotMatch(styleMarkup({ background: 'surface', hoverBackground: 'surface-2' }).vars, /--item-bg/);
-  assert.doesNotMatch(read('src/widgets/list/item-style.js'), /seeThroughTemplates|put\('--item-bg/);
 });
 
 test('ewcms check: a leftover style.background or hoverBackground warns where the fill went', () => {

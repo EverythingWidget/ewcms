@@ -1,6 +1,6 @@
 // One note: Hint.svelte is the only place a hint, a warning or an error line is made, with its
-// size, colours and box. No component writes class="hint" markup or a .hint rule, and the old
-// one-off warning looks are gone. Behaviour: hint.test.mjs.
+// size, colours and box. No component writes class="hint" markup or a .hint rule.
+// Behaviour: hint.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -39,20 +39,7 @@ test('no .hint rules outside Hint: not in editor.scss, not in a component', () =
   assert.match(styles(read(DIR + 'Hint.svelte')), /:global\(:where\(\.hint\)\)/);
 });
 
-test('the old one-off warning looks are gone', () => {
-  const GONE = [
-    'redir__warn',
-    'bs__note',
-    'pub-hint',
-    'ph__warn',
-    'tf__hint',
-    'hint small',
-    'class="error"',
-  ];
-  for (const [f, s] of sources) {
-    for (const g of GONE) assert.ok(!s.includes(g), `${f}: ${g}`);
-  }
-  // the tones that took their place
+test('warnings and errors use Hint with its warn / error tone', () => {
   const tone = (f) => [...read(DIR + f).matchAll(/<Hint[^>]*\btone="(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(tone('RedirectSettings.svelte'), ['warn']);
   assert.deepEqual(tone('PageHead.svelte'), ['warn']);

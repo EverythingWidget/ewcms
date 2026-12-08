@@ -107,10 +107,9 @@ test('ghost: no fill and normal text at rest; hover --field-hover and white text
   );
 });
 
-test('default Button height is --size-control; size=small is gone', () => {
+test('default Button height is --size-control', () => {
   const btn = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
   assert.match(btn, /\.btn \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\)/);
-  assert.doesNotMatch(btn, /size === 'small'|btn--small/);
 });
 
 test('a source-backed field uses variant="link", as written', () => {
@@ -118,24 +117,9 @@ test('a source-backed field uses variant="link", as written', () => {
   assert.match(field, /\{#if source\}\s*<Button variant="link"/);
 });
 
-// Removed looks and props. Built from parts so this file does not name them itself.
-const REMOVED = ['square', 'icon' + 'Only', 'text', 'tiny', 'toolbar', 'option', 'subtle', 'dashed', 'file'];
-const removedPatterns = () => {
-  const looks = REMOVED.filter((n) => n !== 'square' && n !== 'icon' + 'Only').join('|');
-  return [
-    // a removed variant on a Button
-    new RegExp(`<Button\\b[^>]*\\bvariant=["'](?:${looks})["']`, 's'),
-    // a removed look's class
-    new RegExp(`\\.btn--(?:${looks}|toolbar-icon|icon)\\b`),
-    // removed props
-    /\biconOnly\b/,
-    /<Button\b[^>]*\ssquare(?=[\s=>/])/s,
-    /\bsquare = false/,
-    /\bsize=["'](?:tiny|small)["']/,
-    /\bsize = 'default'/,
-  ];
-};
-
+// Styles outside Button.svelte that reach a .btn but are not a button look: row reveal
+// (the row's buttons fade in with the row, shared with its grip) and focus rings of a row box.
+// file → selector fragment → why
 function walkFiles(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
@@ -147,27 +131,6 @@ function walkFiles(dir, out = []) {
   return out;
 }
 
-test('no removed Button look or prop anywhere in src, sandbox, docs or README', () => {
-  const files = [
-    ...walkFiles('src'),
-    ...walkFiles('sandbox'),
-    ...walkFiles('docs'),
-    'README.md',
-  ];
-  const hits = [];
-  for (const p of files) {
-    const s = readFileSync(p, 'utf8');
-    for (const re of removedPatterns()) {
-      const m = s.match(re);
-      if (m) hits.push(`${p}: ${m[0].replace(/\s+/g, ' ').slice(0, 80)}`);
-    }
-  }
-  assert.deepEqual(hits, []);
-});
-
-// Styles outside Button.svelte that reach a .btn but are not a button look: row reveal
-// (the row's buttons fade in with the row, shared with its grip) and focus rings of a row box.
-// file → selector fragment → why
 const LOOK_ALLOW = {
   'src/editor/svelte/ListItemRow.svelte': {
     '.lirow :global(.btn:focus)': 'the row box carries the focus ring; no second ring inside',

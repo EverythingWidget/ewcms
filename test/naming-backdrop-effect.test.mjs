@@ -31,7 +31,6 @@ test('a backdrop stores "effect"; the old "transition" key is not a backdrop set
   const out = renderBackdrop({ media: {}, images: {} }, { images: P, effect: 'fade' });
   const opts = JSON.parse(out.match(/data-backdrop="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   assert.equal(opts.effect, 'fade');
-  assert.doesNotMatch(read('src/client/modules/backdrop.js'), /opts\.transition/);
   assert.match(
     read('src/editor/svelte/ScrollBackdrop.svelte'),
     /choice\('effect', 'Effect', options\(EFFECTS\), effect\)/,

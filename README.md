@@ -162,6 +162,11 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
   `node --test test/foo.test.mjs`. Not `npm test -- <file>`: its script always passes
   `test/**/*.test.mjs`, so it runs the whole suite. The full suite runs once, at push (the
   pre-push hook).
+- **What tests check:** tests check behaviour and technical contracts (what the code
+  does, what data it accepts or rejects, that a shared building block stays the one copy). Best
+  are regression tests: after a real bug, once its cause is understood, add a test so that bug
+  can't come back. Don't write removal guards: tests that only assert old wording, a removed
+  class, key or file stays removed (`doesNotMatch` on the old text, `*-gone` tests).
 - **One dev/editor server per job:** start it once and keep it running through all screenshot
   rounds instead of restarting it each time. Record its PID when it starts, and stop it by that
   PID at the end (`kill <pid>`; PowerShell `Stop-Process -Id <pid>`). Never `pkill`/`killall`.

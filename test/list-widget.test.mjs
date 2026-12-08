@@ -660,10 +660,6 @@ test('ListLead: Source Custom is config.custom, no Items switch', () => {
     new URL('../src/editor/svelte/ListLead.svelte', import.meta.url),
     'utf8',
   );
-  // the Items mode switch is gone (wording may still appear in the file comment)
-  assert.doesNotMatch(lead, /tf__label">Items</);
-  assert.doesNotMatch(lead, />From a source</);
-  assert.doesNotMatch(lead, /tf__label">Custom</);
   assert.match(lead, /config\/custom/);
   assert.match(lead, /config\/items/);
   assert.doesNotMatch(lead, /ll__pane/);

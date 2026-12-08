@@ -41,7 +41,6 @@ test('a section height is auto by default; "fit" is no height', () => {
   assert.match(settings, /\['auto', 'Auto: as tall as its widgets', 0\]/);
   const css = readFileSync(new URL('../src/client/styles/_layout.scss', import.meta.url), 'utf8');
   assert.match(css, /\.sec--mh-auto,/);
-  assert.doesNotMatch(css, /mh-fit/);
 });
 
 test("a background image's placement: cover, contain or repeat", () => {

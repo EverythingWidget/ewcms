@@ -23,7 +23,7 @@ test('the pop-up: rows icon, name, Locate, ×; the section settings; 380px, grey
   assert.match(shell, /background: var\(--surface-head\);/);
   const mix = src('styles/_mixins.scss');
   assert.match(mix, /--selected-bg: var\(--c-text\);\s*--selected-fg: var\(--c-on-light\);/);
-  // Esc: the editor's own Esc skips it (.wpop), it closes itself
+  // Esc: the editor's own Esc skips it (.spop), it closes itself
   assert.match(shell, /class=\{\['spop', `spop--\$\{tone\}`/);
 });
 
@@ -35,7 +35,6 @@ test('one settings pop-up at a time; it goes with its section', () => {
 
 test('the toolbar: a gear, pressed while open', () => {
   const tb = src('svelte/SectionToolbar.svelte');
-  assert.doesNotMatch(tb, /pen-to-square/);
   assert.match(tb, /aria-pressed=\{ui\.section === s\.id\}/);
 });
 

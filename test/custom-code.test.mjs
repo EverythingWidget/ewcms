@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   readFileSync,
-  readdirSync,
   mkdtempSync,
   cpSync,
   rmSync,
@@ -249,24 +248,3 @@ test('SITE_SLOTS are headEnd and bodyEnd; bodyStart and PAGE_SLOTS are gone', ()
   assert.equal('bodyStart' in SLOT_LABELS, false);
 });
 
-test('bodyStart is gone: no Start of <body> slot in src, the plugin, the shell, or the docs', () => {
-  const skipDir = new Set(['node_modules', '.generated', '.git', 'dist', 'coverage', 'sandbox']);
-  const hits = [];
-  const needle = /bodyStart|custom-body-start|Start of <body>|Start of &lt;body&gt;/;
-  const consider = (rel, s) => {
-    if (needle.test(s)) hits.push(rel);
-  };
-  const walk = (dir, rel) => {
-    for (const n of readdirSync(dir, { withFileTypes: true })) {
-      if (skipDir.has(n.name)) continue;
-      const p = `${dir}/${n.name}`;
-      const r = rel ? `${rel}/${n.name}` : n.name;
-      if (n.isDirectory()) walk(p, r);
-      else if (/\.(js|mjs|svelte|scss|html|md|json)$/.test(n.name)) consider(r, readFileSync(p, 'utf8'));
-    }
-  };
-  walk(`${root}/src`, 'src');
-  for (const f of ['index.html', 'README.md', 'CHANGELOG.md']) consider(f, read(f));
-  walk(`${root}/docs`, 'docs');
-  assert.deepEqual(hits, [], hits.join(', '));
-});

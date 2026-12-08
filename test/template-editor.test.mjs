@@ -241,10 +241,6 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.match(read('src/editor/svelte/TemplateWidgetFields.svelte'), /formats/);
   assert.doesNotMatch(panel, /renameProperty/);
   assert.doesNotMatch(panel, /(label|help|title|placeholder)="[^"]*\bfield/i);
-  assert.equal(
-    fs.existsSync(new URL('../src/editor/svelte/TemplateGridRows.svelte', import.meta.url)),
-    false,
-  );
   assert.match(
     read('src/editor/svelte/ContentPanel.svelte'),
     /<TemplatePanel \{live\} \{bridge\} \/>/,

@@ -3,7 +3,7 @@
 // in buckets and content) and site content words ("photography", alt texts, a site's labels).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { RETIRED_WIDGETS, WIDGET_TYPES, widgetType } from '../src/widgets/index.js';
@@ -102,30 +102,4 @@ test('ewcms check refuses a leftover "photo" widget and a Hero\'s "photos" key; 
     heroProblems.some((p) => p.includes(HERO_PHOTOS)),
     heroProblems.join('\n'),
   );
-});
-
-const allowed = (line) =>
-  line.includes(PHOTO_TYPE) || line.includes(HERO_PHOTOS) || line.includes('widget.photos');
-
-test('guard: no "photo" in the engine code, but R2 keys (photos/…), "photograph…", and the check messages', () => {
-  const left = [];
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (/\.(js|mjs|svelte|scss)$/.test(name))
-        readFileSync(p, 'utf8')
-          .split('\n')
-          .forEach((line, i) => {
-            if (allowed(line)) return;
-            const rest = line
-              .replace(/https?:\/\/\S+/g, '')
-              .replace(/photograph\w*/gi, '')
-              .replace(/photos\/(?![\d$])/g, '');
-            if (/photo/i.test(rest)) left.push(`${p}:${i + 1}: ${line.trim()}`);
-          });
-    }
-  };
-  walk('src');
-  assert.deepEqual(left, []);
 });
