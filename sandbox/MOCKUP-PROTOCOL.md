@@ -112,19 +112,18 @@ Tabs, ExplorerHead, …). `{live}` is required wherever listed.
 | `label` | string | `''`    | e.g. `"Left (current)"`, `"A"`                                 |
 | `note`  | string | `''`    | what it is, 1–2 lines (its 32px space is kept even when empty) |
 
-**SectionCard** — a page section's card: the real `SectionCard.svelte` (title row: changed dot,
-title, pen; count row: "Widgets ⌄", + Add widget, ↑, ↓, ⋯ (Hide/Show, Duplicate, Delete); its widgets
+**SectionCard** — a page section's card: the real `SectionCard.svelte` (title row: title, then the unsaved dot; count row: "Widgets ⌄", + Add widget, ↑, ↓, ⋯ (Hide/Show, Duplicate, Delete); its widgets
 inside when open).
 
 | prop       | type         | default  | meaning                                                        |
 | ---------- | ------------ | -------- | -------------------------------------------------------------- |
 | `live`     | sampleLive() | required | the page state (one per mock, shared by the cards)             |
 | `at`       | number       | `0`      | the section's index in that page                               |
-| `selected` | bool         | `false`  | the selected card: border white 70%, its buttons 100%          |
-| `hover`    | bool         | `false`  | drawn hovered: border white 40%, its buttons 100%              |
+| `selected` | bool         | `false`  | the selected card: border white 70%                            |
+| `hover`    | bool         | `false`  | drawn hovered: border white 40%                                |
 | `open`     | bool         | `false`  | its widgets open inside the card (the card grows)              |
-| `hoverRow` | number       | `-1`     | that widget row drawn hovered (its buttons 100%)               |
-| `changed`  | bool         | `false`  | the 6px accent dot before the title                            |
+| `hoverRow` | number       | `-1`     | that widget row drawn hovered (its 1px inset ring)             |
+| `changed`  | bool         | `false`  | the 6px yellow unsaved dot (`--c-warning`) after the title     |
 | `red`      | bool         | `false`  | its real delete confirm: over the card at its size, border red |
 
 As built: not collapsible, no caret; the pen (`pen-to-square`) at the title row's right end
@@ -207,9 +206,9 @@ Own data: `sampleLive([{ id: 'sec-1', name: 'Work', enabled: false, widgets: [wi
 
 `<SectionCard {live} at={i} />`
 
-- Not collapsible. Title row: the changed dot, the title (one line), pen. Count row:
+- Not collapsible. Title row: the title (one line), the unsaved dot after it. Count row:
   "Widgets ⌄" (text only; "No widgets" faint, inactive), + Add widget (always), then ↑, ↓,
-  ⋯ (24px icon buttons; its menu in the top layer: Hide/Show section, Duplicate, Delete in red). 12px inside: every icon ends and all text starts on
+  ⋯ (32px icon-only ghost Buttons; its menu in the top layer: Hide/Show section, Duplicate, Delete in red). 12px inside: every icon ends and all text starts on
   those edges.
 - The count opens the widgets inside the card (the card grows): 48px rows 4px apart, bleeding
   4px into the card's padding, text 12px in on two 20px lines (type, then its title in the
@@ -218,9 +217,14 @@ Own data: `sampleLive([{ id: 'sec-1', name: 'Work', enabled: false, widgets: [wi
 - A click on the card selects it (white 70% border, its section shown in the preview); a
   double click or the pen opens its settings (one level: ← Back, Locate, the settings card).
   Hovered: a 40% white border. The title never changes colour.
-- Buttons rest at 30%: the card's at 100% on its hover, selection or a focus in it; a widget
-  row's on that row's hover or focus. An eye-slash (hidden) always 100%; the count not dimmed.
-- Hidden: the title muted, its widgets at 55%. Changed: a 6px `#33ccff` dot, no shift.
+- Buttons are the shared `Button` (five looks: default, primary, danger, ghost, link). They are
+  not dimmed at rest; hover or press changes color and fill only. An icon with no text is a
+  32×32 square in any look (24px only inside a field's label row). Only a disabled button is
+  dimmed (`--o-disabled`).
+- Hidden: the title muted, its widgets at 55%. Unsaved: the 6px yellow dot (`--c-warning`,
+  `#ffcf7a`; the editor's one unsaved-changes dot, `unsaved-dot` in `_mixins.scss`), after the
+  title, its room always kept (hidden while saved), so nothing shifts. The header's status dot is
+  the same 6px dot: yellow with unsaved or unpublished changes, green when all is published.
 - Delete: over the card at its size and 12px corners, opaque, red border, the question (one
   line) at the top, Delete (the shared danger Button, text “Delete”, 32px) then Cancel (a normal
   Button) at the bottom left, 8px in on every side (never scrolls). A widget's: one line over its

@@ -201,7 +201,8 @@
         >
         <!-- one short line; the details in its tooltip -->
         <p class="ed-pending" data-kind={pending.kind} title={pending.details} role="status">
-          {#if pending.kind !== 'none'}<i class="ed-pending__dot"></i>{/if}
+          <!-- its 6px always kept (hidden while checking), so the line never moves -->
+          <i class={['ed-pending__dot', pending.kind === 'none' && 'is-off']} aria-hidden="true"></i>
           <span>{pending.text}</span>
         </p>
         <Button
@@ -446,12 +447,14 @@
       color: var(--c-text);
     }
 
+    // the editor's one unsaved-changes dot (mixins unsaved-dot, 6px); green when all is published
     &__dot {
-      width: 8px;
-      height: 8px;
-      border-radius: var(--radius-round);
+      @include unsaved-dot;
       background: var(--c-success);
-      flex: none;
+
+      &.is-off {
+        visibility: hidden;
+      }
     }
 
     &:is([data-kind='pending'], [data-kind='unsaved']) .ed-pending__dot {

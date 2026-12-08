@@ -79,3 +79,38 @@ test('small fixes: palette slots are full rows, section cards have no second lin
   assert.match(backdrop, /name=\{backdrop\}/);
   assert.match(backdrop, /'On' : 'Off'/);
 });
+
+test('one unsaved dot: every dot rule in the editor takes its size from unsaved-dot (--size-unsaved, 6px)', () => {
+  assert.match(read('src/editor/styles/_tokens.scss'), /--size-unsaved:\s*6px;/);
+  // dots that are not the unsaved dot: the Position grid's cell dots, a Role colors preview's
+  // accent dot, a smart color's swatch
+  const NOT_UNSAVED = ['.pos__dot', '.cchip__dot', '.csmart__dot'];
+  const files = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(p);
+      else if (/\.(svelte|scss)$/.test(e.name)) files.push(p);
+    }
+  };
+  walk('src/editor');
+  const hits = [];
+  for (const f of files) {
+    let src = fs.readFileSync(f, 'utf8');
+    if (f.endsWith('.svelte')) src = [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+    src = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sel = m[1].trim().replace(/\s+/g, ' ');
+      if (!/dot/i.test(sel) || NOT_UNSAVED.includes(sel)) continue;
+      if (/(?:^|[\s;])(?:width|height|inline-size|block-size)\s*:\s*\d/.test(m[2])) hits.push(`${f}: ${sel}`);
+    }
+  }
+  assert.deepEqual(hits, [], 'a dot sized by hand: use @include unsaved-dot');
+});
+
+test("the header's status dot is the shared 6px dot, its slot always kept", () => {
+  const app = svelte('App');
+  assert.match(app, /<i class=\{\['ed-pending__dot', pending\.kind === 'none' && 'is-off'\]\} aria-hidden="true"><\/i>/);
+  assert.doesNotMatch(app, /\{#if pending\.kind !== 'none'\}<i class="ed-pending__dot"/);
+  assert.match(app, /&__dot \{\s*@include unsaved-dot;\s*background: var\(--c-success\);\s*&\.is-off \{\s*visibility: hidden;/);
+});

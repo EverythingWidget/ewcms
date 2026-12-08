@@ -387,6 +387,24 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The header's status dot is the shared 6px unsaved dot, and its slot is always kept.** It was
+  8px and left out of the page while the editor was checking, so the status line moved when it
+  showed. It now uses the `unsaved-dot` mixin (`--size-unsaved`, 6px), like every field, card and
+  row dot, and stays in place hidden while checking. Its colors stay: yellow with unsaved or
+  unpublished changes, green when all is published. `test/unsaved-dots.test.mjs` fails on a dot
+  sized by hand.
+
+- **The editor's sideways slide uses the editor chrome motion tokens.** `lib/slide.js` had its own
+  0.35s and a 0.08s end crossfade. The slide is now `--dur-base` (0.3s) with the open / close ease
+  of `grow.js` (`power2.out`), and the crossfade `--dur-fast` (0.2s). These are editor tokens in
+  `styles/_tokens.scss`; the website's Animations area (animations.json) does not set them.
+  `test/dur-tokens.test.mjs` fails on a raw duration in the editor's JS motion code.
+
+- **MOCKUP-PROTOCOL.md: the section card's dot is the yellow unsaved dot.** It still described a
+  6px accent (`#33ccff`) "changed" dot before the title; it is the yellow unsaved dot after the
+  title, its room kept. The "buttons rest at 30%" note and the 24px icon buttons are updated to the
+  shared Button (not dimmed at rest, icon-only 32×32).
+
 - **Buttons in a field's label row are 24px (`--size-label`).** The label row is exactly that
   height, so a 32px button no longer stretches it. The label sets `--btn-height` to
   `--size-label`; Button reads it for its height and its icon-only width, and stays 32px

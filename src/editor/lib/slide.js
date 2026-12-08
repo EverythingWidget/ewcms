@@ -1,6 +1,7 @@
 /**
  * The editor's one sideways slide (the pages list's levels, the pages list and a page's or
- * template's view): 0.35s power2.out, the width of what slides; reduced motion: none.
+ * template's view): --dur-base (T.durBase) and the open / close ease (grow.js OPEN.ease), the
+ * width of what slides; reduced motion: none.
  *
  * Swapping a view for another (a pages list level for the next, the list for a page):
  *   const play = swapView(host, box);   // before the old view goes: one copy of `box`
@@ -12,13 +13,16 @@
  * container never paints past it. The layers keep the larger of the host's size before and
  * after the swap, so a view that gets shorter doesn't crop the one sliding out. The live host
  * stays in place, hidden, until the slide ends; when the live view changed during the slide
- * (it loaded, say), the new copy fades into it over the last FADE seconds instead of swapping
- * at once. A new swap in the same host ends a running one at once.
+ * (it loaded, say), the new copy fades into it over the last FADE seconds (--dur-fast) instead
+ * of swapping at once. A new swap in the same host ends a running one at once.
  */
 import { gsap } from 'gsap';
+import { T } from '../ui-tokens.js';
+import { OPEN } from './grow.js';
 
-export const SLIDE = { duration: 0.35, ease: 'power2.out' };
-export const FADE = 0.08; // the copy → live view crossfade, at the slide's end
+// the editor chrome motion tokens: --dur-base (the slide), --dur-fast (the crossfade at its end)
+export const SLIDE = { duration: parseFloat(T.durBase), ease: OPEN.ease };
+export const FADE = parseFloat(T.durFast); // the copy → live view crossfade, at the slide's end
 
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

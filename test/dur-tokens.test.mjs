@@ -55,3 +55,22 @@ test('grow and Collapsible read --dur-base in seconds through T / OPEN', () => {
   assert.match(coll, /\.\.\.OPEN,/);
   assert.doesNotMatch(coll, /duration:\s*0\.25/);
 });
+
+test('editor GSAP motion (slide.js, grow.js) reads the --dur-* tokens, no raw seconds', async () => {
+  const slide = read('src/editor/lib/slide.js');
+  assert.match(slide, /import \{ T \} from '\.\.\/ui-tokens\.js';/);
+  assert.match(slide, /export const SLIDE = \{ duration: parseFloat\(T\.durBase\), ease: OPEN\.ease \};/);
+  assert.match(slide, /export const FADE = parseFloat\(T\.durFast\);/);
+  // JS motion code in the editor: a raw `duration: 0.35` or a raw time string is a hit.
+  // WidgetMotion's GSAP is GSAP's own default for the site's animations (shown as a placeholder
+  // in the website's Animations area), not editor chrome motion.
+  const SITE_ANIMATION_DEFAULTS = ['src/editor/svelte/WidgetMotion.svelte'];
+  const hits = [];
+  for (const f of files('src/editor', /\.(js|svelte)$/)) {
+    if (SITE_ANIMATION_DEFAULTS.includes(f)) continue;
+    let src = noComments(read(f));
+    if (f.endsWith('.svelte')) src = src.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '');
+    for (const m of src.matchAll(/\bduration:\s*(?:(?!0\b)\d*\.?\d+\b|['"]\d*\.?\d+m?s['"])/g)) hits.push(`${f}: ${m[0]}`);
+  }
+  assert.deepEqual(hits, []);
+});

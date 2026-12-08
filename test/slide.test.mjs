@@ -55,9 +55,9 @@ test('swapView slides one old copy and one new copy, sized to the larger view', 
   assert.match(slide, /if \(!host \|\| !box \|\| still\(\)\) return \(\) => \{\}/);
 });
 
-test('a live view that changed while sliding fades in over the last 80ms, no pop', () => {
+test('a live view that changed while sliding fades in over the last --dur-fast (0.2s), no pop', () => {
   const slide = read('src/editor/lib/slide.js');
-  assert.match(slide, /export const FADE = 0\.08/);
+  assert.match(slide, /export const FADE = parseFloat\(T\.durFast\);/);
   assert.match(slide, /if \(!inn\.changed\(\)\) return;/);
   assert.match(slide, /opacity: 0, duration: FADE/);
   assert.match(slide, /SLIDE\.duration - FADE/);
