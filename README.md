@@ -167,6 +167,8 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
   are regression tests: after a real bug, once its cause is understood, add a test so that bug
   can't come back. Don't write removal guards: tests that only assert old wording, a removed
   class, key or file stays removed (`doesNotMatch` on the old text, `*-gone` tests).
+- **Pre-v1: no migration paths.** When a format changes, change ewcms and fix the eeliyarasta
+  content directly in the same job.
 - **One dev/editor server per job:** start it once and keep it running through all screenshot
   rounds instead of restarting it each time. Record its PID when it starts, and stop it by that
   PID at the end (`kill <pid>`; PowerShell `Stop-Process -Id <pid>`). Never `pkill`/`killall`.

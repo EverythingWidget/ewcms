@@ -1,4 +1,4 @@
-/** Free widgets and links (src/render/layout/links.js, flow.js), fit text (type.js), the migration. */
+/** Free widgets and links (src/render/layout/links.js, flow.js), fit text (type.js), */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveRows } from '../src/render/layout/flow.js';
