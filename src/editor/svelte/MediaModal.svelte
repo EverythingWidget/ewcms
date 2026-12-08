@@ -31,8 +31,7 @@
     imageLine,
     thumbUrl,
   } from './media.svelte.js';
-  import { labelFor } from './content-groups.js';
-  import { editorName, imageKeys, imageName, imageNameParts } from '../lib/editor-name.js';
+  import { editorWhere, imageKeys, imageName, imageNameParts } from '../lib/editor-name.js';
   import { splitEdit } from '../../render/helpers.js';
   import { imageUses } from '../lib/image-uses.js';
   import { appendImages } from '../lib/image-list.js';
@@ -332,14 +331,8 @@
     close();
   }
 
-  /** A use as a row: "Noor Vermeer / image 4" in "people.json" */
-  const where = (u) => ({
-    name: labelFor(live.store, u).replace(
-      /images \/ #?(\d+)(?: \/ src)?$/,
-      (_, n) => `image ${Number(n) + 1}`,
-    ),
-    meta: editorName(u.file),
-  });
+  /** A use as a row: where it is in editor terms, "About › Section 1 › Image" (editorWhere). */
+  const where = (u) => editorWhere(u.file, u.ptr, live.files);
 
   /** Go to a use: a list item in Sources, a page's field, a setting. */
   function go(u) {
@@ -360,7 +353,7 @@
     const edit = `${u.file}#${u.ptr}`;
     const pickField = () => {
       const el = bridge.doc?.querySelector(`[data-edit="${CSS.escape(edit)}"]`);
-      if (!el) return toast(`${where(u).name} is not shown on ${path}`, { kind: 'error' });
+      if (!el) return toast(`${where(u)} is not shown on ${path}`, { kind: 'error' });
       bridge.focusEdit(edit);
       selectText(edit); // the Sections tab opens its group and scrolls to it
     };
@@ -553,14 +546,12 @@
       <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>
         <ul class="list">
           {#each uses as u (`${u.file}#${u.ptr}`)}
-            {@const w = where(u)}
             <li>
               <ListItemRow
                 tone="modal"
                 icon="file-lines"
                 go
-                name={w.name}
-                meta={w.meta}
+                name={where(u)}
                 onclick={() => go(u)}
               />
             </li>

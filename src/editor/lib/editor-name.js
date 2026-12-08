@@ -30,7 +30,9 @@ import {
   sourceIdOf,
   templateIdOf,
 } from '../../render/files.js';
-import { labelOf, schemaOf } from '../../render/schemas.js';
+import { itemTitle, labelOf, schemaOf } from '../../render/schemas.js';
+import { parse } from './pointer.js';
+import { widgetType } from '../../widgets/index.js';
 import { titleOf } from './page-tree.js';
 import { plural } from './format.js';
 
@@ -135,3 +137,68 @@ export function imageNameParts(key, keys = []) {
 export const imageKeys = (media) => [
   ...new Set([...Object.keys(media?.manifest || {}), ...Object.keys(media?.images || {})]),
 ];
+
+/** Settings whose editor label is not just their key. */
+const SETTING_LABELS = { 'site.json#ogImage': 'Share image' };
+
+const isIndex = (p) => /^\d+$/.test(p ?? '');
+const nth = (p) => Number(p) + 1;
+
+/** A schema property's label ("cover" -> "Cover"), from the source's schema. */
+function propertyLabel(id, key, files) {
+  const schema = schemaOf(
+    {
+      sources: { [id]: files[`sources/${id}.json`]?.items },
+      schemas: { [id]: files[schemaFile(id)] },
+    },
+    id,
+  );
+  return { schema, label: schema?.properties?.find((f) => f.key === key)?.label ?? labelOf(key) };
+}
+
+/**
+ * Where a value is, in editor terms (Eeliya, Dec 8 2026): the place's editor name, then the
+ * section, the widget's type, the item, joined by " › ", never a content JSON pointer like
+ * "sections / #1 / widgets / #1 / src".
+ *
+ *   pages/about/index.json  #/sections/0/widgets/0/src           -> "About › Section 1 › Image"
+ *   pages/index.json        #/sections/0/widgets/0/images/2/src  -> "Home › Section 1 › Hero › Image 3"
+ *   sources/people.json     #/items/0/cover                      -> "People › Noor Vermeer › Cover"
+ *   site.json               #/ogImage                            -> "Site settings › Share image"
+ */
+export function editorWhere(file, ptr, files) {
+  files = filesNow(files);
+  const parts = parse(ptr);
+  const out = [editorName(file, files)];
+  const data = files[file];
+  const source = sourceIdOf(file);
+  if (parts[0] === 'sections' && isIndex(parts[1])) {
+    out.push(`Section ${nth(parts[1])}`);
+    let rest = parts.slice(2);
+    if (rest[0] === 'widgets' && isIndex(rest[1])) {
+      const widget = data?.sections?.[parts[1]]?.widgets?.[rest[1]];
+      out.push(widgetType(widget?.type)?.label ?? (widget?.type ? labelOf(widget.type) : 'Widget'));
+      rest = rest.slice(2);
+    }
+    // an image in the widget's list of images: "Image 3"
+    const at = rest.findIndex((p, i) => p === 'images' && isIndex(rest[i + 1]));
+    if (at >= 0) out.push(`Image ${nth(rest[at + 1])}`);
+    else if (rest[0] === 'config' && rest[1] === 'items' && isIndex(rest[2]))
+      out.push(`${rest[3] === 'image' ? 'Image' : 'Item'} ${nth(rest[2])}`);
+    return out.filter(Boolean).join(' › ');
+  }
+  if (source && parts[0] === 'items' && isIndex(parts[1])) {
+    const item = data?.items?.[parts[1]];
+    const { schema } = propertyLabel(source, parts[2], files);
+    out.push(itemTitle(item, schema) || `Item ${nth(parts[1])}`);
+    if (parts[2]) {
+      if (parts[2] === 'images' && isIndex(parts[3])) out.push(`Image ${nth(parts[3])}`);
+      else out.push(propertyLabel(source, parts[2], files).label);
+    }
+    return out.filter(Boolean).join(' › ');
+  }
+  // anything else (a setting): its key as a label
+  const last = [...parts].reverse().find((p) => !isIndex(p));
+  if (last) out.push(SETTING_LABELS[`${file}#${last}`] ?? labelOf(last));
+  return out.filter(Boolean).join(' › ');
+}

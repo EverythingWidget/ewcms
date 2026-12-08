@@ -5,13 +5,12 @@
  */
 import { parse } from '../lib/pointer.js';
 import { sourceIdOf, sourceIds } from '../../render/files.js';
-import { editorName } from '../lib/editor-name.js';
+import { editorName, editorWhere } from '../lib/editor-name.js';
 import { pointer } from '../../render/helpers.js';
 import { labelOf } from '../../render/schemas.js';
 import { widgetType } from '../../widgets/index.js';
 import { bindTypeOf } from '../../render/layout/bindings.js';
 import { targetFile } from '../layout-sync.js';
-import { itemName, schemaFor } from './source-items.js';
 import { TEXT_TYPES } from '../../render/property-types.js';
 
 /** site.json values edited in the Site settings: [key, label, field type]. */
@@ -36,20 +35,9 @@ export const isSource = (file) => sourceIdOf(file) !== null;
 /** Pointer parts into an item of a source file: ["items", "2", ...]. */
 const isItemPtr = (file, parts) => isSource(file) && parts[0] === 'items' && /^\d+$/.test(parts[1]);
 
-/**
- * Human label for a pointer, e.g. sources/people.json#/items/0/name -> "Noor Vermeer / Name": a
- * source item by its name and its property by the schema's label.
- */
+/** Where a value is, in editor terms: the one helper editorWhere (lib/editor-name.js). */
 export function labelFor(store, { file, ptr }) {
-  const parts = parse(ptr);
-  if (isItemPtr(file, parts)) {
-    const schema = schemaFor(store, file);
-    const item = store.current[file]?.items?.[parts[1]];
-    const name = item ? itemName(item, schema) : `#${Number(parts[1]) + 1}`;
-    const property = schema.properties.find((f) => f.key === parts[2]);
-    return [name, property?.label ?? parts[2], ...parts.slice(3)].filter(Boolean).join(' / ');
-  }
-  return parts.map((p) => (/^\d+$/.test(p) ? `#${Number(p) + 1}` : p)).join(' / ');
+  return editorWhere(file, ptr, store.current);
 }
 
 /**

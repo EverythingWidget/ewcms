@@ -11,6 +11,7 @@ import {
   editorNames,
   imageName,
   imageNameParts,
+  editorWhere,
   itemCount,
 } from '../src/editor/lib/editor-name.js';
 
@@ -114,4 +115,52 @@ test('no file talk about sources in visible editor text', () => {
     });
   }
   assert.deepEqual(bad, [], `file talk about sources in visible editor text:\n${bad.join('\n')}`);
+});
+
+// a content JSON pointer shown as text: "sections / #1 / widgets / #1 / src"
+const POINTER_TALK = /\b(sections|widgets) \/ #/;
+
+test('no raw content pointers ("sections / #", "widgets / #") in visible editor text', () => {
+  const bad = [];
+  for (const file of filesIn('src/editor')) {
+    const rel = relative('.', file);
+    const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
+    lines.forEach((line, i) => {
+      if (POINTER_TALK.test(line)) bad.push(`${rel}:${i + 1}: ${line.trim()}`);
+    });
+  }
+  assert.deepEqual(bad, [], `raw content pointers in visible editor text:\n${bad.join('\n')}`);
+});
+
+const WHERE_FILES = {
+  'pages/about/index.json': {
+    title: 'About',
+    sections: [{ widgets: [{ id: 'wdg-a', type: 'image', src: 'about/x.jpg' }] }],
+  },
+  'pages/index.json': {
+    sections: [
+      {
+        widgets: [
+          { id: 'wdg-h', type: 'hero', images: [{ src: 'a.jpg' }, { src: 'b.jpg' }, { src: 'c.jpg' }] },
+        ],
+      },
+    ],
+  },
+  'sources/people.json': { version: 1, items: [{ id: 'itm-a', title: 'Noor Vermeer' }] },
+  'sources/people.schema.json': {
+    label: 'People',
+    title: 'title',
+    properties: [{ key: 'cover', label: 'Cover photo', type: 'image' }],
+  },
+};
+
+test('editorWhere: where a value is, in editor terms', () => {
+  const w = (f, p) => editorWhere(f, p, WHERE_FILES);
+  assert.equal(w('pages/about/index.json', '/sections/0/widgets/0/src'), 'About › Section 1 › Image');
+  assert.equal(
+    w('pages/index.json', '/sections/0/widgets/0/images/2/src'),
+    'Home › Section 1 › Hero › Image 3',
+  );
+  assert.equal(w('sources/people.json', '/items/0/cover'), 'People › Noor Vermeer › Cover photo');
+  assert.equal(w('site.json', '/ogImage'), 'Site settings › Share image');
 });
