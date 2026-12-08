@@ -5,9 +5,23 @@ how to push them, the kit's every prop, a copy-paste template and reference scre
 
 ## 1. What a mockup is
 
-- **"mup"** in a request = mockup only. A mock is a throwaway `.svelte` page in the sandbox that
-  shows 2+ design options side by side. **Never build it in the app** (`src/`) until Eeliya
-  approves a variant. ("jex" = explain only, build nothing.)
+- **"mup"** in a request = mockup only: show 2+ design options side by side. **Never build it in
+  the app** (`src/`) until Eeliya approves a variant. ("jex" = explain only, build nothing.)
+- **Default for a change to an existing editor part: the real editor in a throwaway copy.**
+  1. Make the copy with `npm run mock:copy -- <dir>` and edit the real editor components there
+     (`src/editor/svelte/…`).
+  2. In the copy, run the editor with the sample site: `npm run dev` (it serves
+     `test/fixtures/site-b`). Open the URL it prints with `?edit`, e.g.
+     `http://localhost:5173/?edit`.
+  3. Shoot it: `npm run editor:shot -- "http://localhost:5173/?edit" --out <file.png>`, with
+     `--click "<selector>"` to open the part first (§3).
+  4. Never commit or push from that copy. Once Eeliya picks a direction, build it in the real
+     checkout.
+
+  The one-copy and PID-only stop rules below apply to this copy and its `npm run dev` server
+  too.
+- **The sandbox kit** (`sandbox/mocks/<name>.svelte`, §2–§5) is for brand-new UI that has no
+  real home yet.
 - Mocks are **local only**: `sandbox/mocks/<name>.svelte` is git-ignored. Never commit, push or
   copy them into the repo's history. (The kit, viewer, scripts and this doc are tracked.)
 - Make them **on the PC Eeliya is using**, not on your own machine:
