@@ -22,6 +22,7 @@
   import ListField from './ListField.svelte';
   import { ui } from './ui.svelte.js';
   import { HEADER, SITE, STRINGS, THEME } from '../../render/files.js';
+  import { editorName } from '../lib/editor-name.js';
   import { MAX_HEADER_ROWS, headerRows } from '../../render/header-rows.js';
   import { containedOf, gridRowPx } from '../../render/layout/contain.js';
   import Switch from './Switch.svelte';
@@ -168,7 +169,7 @@
       type="select"
       options={[
         { value: '', label: 'None' },
-        ...sources.map((s) => ({ value: s, label: `${s}.json` })),
+        ...sources.map((s) => ({ value: s, label: editorName(s) })),
       ]}
       value={entry.items ?? ''}
       unsaved={live.changed(HEADER, ptr('items'))}

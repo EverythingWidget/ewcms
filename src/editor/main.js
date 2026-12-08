@@ -57,6 +57,7 @@ import { toast, undoToast } from './svelte/toasts.svelte.js';
 import { frameOr, within } from './lib/settle.js';
 import { createLive } from './svelte/live.svelte.js';
 import { connectMedia, media } from './svelte/media.svelte.js';
+import { connectEditorName } from './lib/editor-name.js';
 import { createStore } from './store.js';
 import * as source from './source.js';
 import { dataLayer } from './data/index.js';
@@ -136,6 +137,7 @@ const startPath = () => location.pathname;
 const store = createStore();
 const live = createLive(store);
 connectMedia(live); // image URLs read site.json's mediaUrl from it
+connectEditorName(live); // editor names of files (lib/editor-name.js)
 // the bridge reports picks and hovers ('pick', 'hover' below); ui holds them, the bridge draws them
 const bridge = createBridge({
   store,
@@ -293,7 +295,7 @@ function updatePages() {
 ui.openTemplate = (id, { back = false } = {}) => {
   const entry = ui.pages.find((i) => i.kind === 'item-template' && i.id === id);
   if (!entry)
-    return void toast(`No template ${id} (content/templates/${id}.json)`, { kind: 'error' });
+    return void toast('That template no longer exists.', { kind: 'error' });
   const stack = back ? pushOrigin(ui.originStack, originHere()) : [];
   closeWidgetPopup();
   if (ui.panel !== 'pages') setPanel('pages');

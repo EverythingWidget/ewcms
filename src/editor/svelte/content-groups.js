@@ -5,6 +5,7 @@
  */
 import { parse } from '../lib/pointer.js';
 import { sourceIdOf, sourceIds } from '../../render/files.js';
+import { editorName } from '../lib/editor-name.js';
 import { pointer } from '../../render/helpers.js';
 import { labelOf } from '../../render/schemas.js';
 import { widgetType } from '../../widgets/index.js';
@@ -195,7 +196,7 @@ function widgetGroup(store, file, at, j) {
               ...(c.empty ? [['', c.empty]] : []),
               ...[...new Set([s.config?.[c.key], ...sources])]
                 .filter(Boolean)
-                .map((id) => [id, `${id}.json${sources.includes(id) ? '' : ' (missing)'}`]),
+                .map((id) => [id, `${editorName(id)}${sources.includes(id) ? '' : ' (missing)'}`]),
             ]
           : c.options,
     })),
@@ -211,7 +212,7 @@ function widgetGroup(store, file, at, j) {
  */
 export function groupFor(store, { file, ptr }) {
   return isItemPtr(file, parse(ptr))
-    ? { id: `source:${sourceIdOf(file)}`, title: `${sourceIdOf(file)}.json` }
+    ? { id: `source:${sourceIdOf(file)}`, title: editorName(sourceIdOf(file)) }
     : null;
 }
 

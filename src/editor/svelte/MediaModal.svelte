@@ -30,6 +30,7 @@
     thumbUrl,
   } from './media.svelte.js';
   import { labelFor } from './content-groups.js';
+  import { editorName, imageKeys, imageName, imageNameParts } from '../lib/editor-name.js';
   import { splitEdit } from '../../render/helpers.js';
   import { imageUses } from '../lib/image-uses.js';
   import { appendImages } from '../lib/image-list.js';
@@ -39,6 +40,11 @@
   import { SITE, pageIdOf, sourceIdOf } from '../../render/files.js';
   import { pathOfId } from '../../render/routes.js';
   import Hint from './Hint.svelte';
+
+  /** An image's name in the editor: its file name, with its folder only when another has it too. */
+  const imageLabel = (k) => imageName(k, imageKeys(media));
+  /** The same, split into the folders in front (may be cut with “…” on a tile) and the file name. */
+  const imageParts = (k) => imageNameParts(k, imageKeys(media));
 
   // live: reactive store (live.svelte.js); bridge: the preview; actions: setPanel, pickTarget
   let { live, bridge, actions } = $props();
@@ -51,10 +57,10 @@
   ];
   // without the R2 keys (media.r2), the window's own words: Upload saves to media/
   const HINTS = {
-    all: 'Every image the site can use, in media/. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.',
+    all: 'Every image the site can use. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.',
     local:
-      "Local images are saved in your site's media/ folder and resized to WebP (480, 960, 1600 px) with their size and color. Pick one to see where it is used and to edit its alt text.",
-    r2: 'Images uploaded to Cloudflare R2 show here once it is set up. Images in media/ are under Local.',
+      'Local images are saved with your site and resized to WebP (480, 960, 1600 px) with their size and color. Pick one to see where it is used and to edit its alt text.',
+    r2: 'Images uploaded to Cloudflare R2 show here once it is set up. Local images are under Local.',
   };
   const R2_HELP = 'https://github.com/EverythingWidget/ewcms#images-on-cloudflare-r2';
   const uid = $props.id();
@@ -209,11 +215,11 @@
         if (ui.media.filter === 'local') ui.media.filter = 'all';
       }
       select(res.key);
-      const where = res.local ? 'media/' : 'R2';
+      const where = res.local ? 'Local' : 'R2';
       if (batch.total < 2)
         toast(res.existing ? `${job.name} is already in ${where}` : `Uploaded ${job.name}`, {
           kind: 'ok',
-          note: res.key,
+          note: imageLabel(res.key),
         });
       counted(res.existing ? 'existing' : 'new');
     } catch (err) {
@@ -247,7 +253,7 @@
     if (text === (media.images[key]?.alt || '')) return;
     try {
       await mediaOp({ op: 'alt', key, alt: text });
-      toast(text ? 'Alt text saved' : 'Alt text removed', { kind: 'ok', note: key });
+      toast(text ? 'Alt text saved' : 'Alt text removed', { kind: 'ok', note: imageLabel(key) });
     } catch (err) {
       toast(err.message, { kind: 'error', timeout: 0 });
     }
@@ -259,7 +265,7 @@
     if (next.name === (was.name || '') && next.source === (was.source || '')) return;
     try {
       await mediaOp({ op: 'credit', key, credit: next });
-      toast(next.name ? 'Credit saved' : 'Credit removed', { kind: 'ok', note: key });
+      toast(next.name ? 'Credit saved' : 'Credit removed', { kind: 'ok', note: imageLabel(key) });
     } catch (err) {
       toast(err.message, { kind: 'error', timeout: 0 });
     }
@@ -269,7 +275,7 @@
     busy = true;
     try {
       await mediaOp({ op: 'delete', key });
-      toast(`Deleted ${imageInfo(key).name}`, { kind: 'ok', note: key });
+      toast(`Deleted ${imageLabel(key)}`, { kind: 'ok' });
       delete media.blobs[key];
       select('');
     } catch (err) {
@@ -303,7 +309,7 @@
       /images \/ #?(\d+)(?: \/ src)?$/,
       (_, n) => `image ${Number(n) + 1}`,
     ),
-    meta: u.file,
+    meta: editorName(u.file),
   });
 
   /** Go to a use: a list item in Sources, a page's field, a setting. */
@@ -356,10 +362,7 @@
     title="Media"
     icon="fa-images"
     sep="/"
-    crumbs={[
-      { label: 'media', onclick: () => select('') },
-      ...(key ? [{ label: imageInfo(key).name }] : []),
-    ]}
+    crumbs={key ? [{ label: imageLabel(key) }] : []}
     onclose={close}
   />
 
@@ -377,7 +380,7 @@
         icon="upload"
         title={media.r2
           ? 'Upload images to R2 (or drop them here)'
-          : 'Upload images to media/ (or drop them here)'}
+          : 'Upload images (or drop them here)'}
         onclick={pickFiles}
       >
         Upload
@@ -396,7 +399,7 @@
           <code>R2_ACCOUNT_ID</code> <code>R2_ACCESS_KEY_ID</code>
           <code>R2_SECRET_ACCESS_KEY</code> <code>R2_BUCKET</code>
         </span>
-        <span>Until then, Upload saves to <code>media/</code> (Local).</span>
+        <span>Until then, Upload saves the images locally (Local).</span>
         <a class="media-setup__link" href={R2_HELP} target="_blank" rel="noopener">
           How to set up R2 ›
         </a>
@@ -424,15 +427,18 @@
               (multi ? picked.includes(k) : k === key) && 'is-selected',
               k === current && 'is-current',
             ]}
-            title="{k} · {imageLine(k)}"
-            aria-label={imageInfo(k).name}
+            title="{imageLabel(k)} · {imageLine(k)}"
+            aria-label={imageLabel(k)}
             aria-current={!multi && k === key}
             aria-pressed={multi ? picked.includes(k) : undefined}
             onclick={() => (multi ? toggle(k) : select(k))}
           >
             <img src={thumbUrl(k)} alt="" loading="lazy" {@attach fallback(k)} />
             <!-- its file name, over the image's foot (the tile's size stays): F74 -->
-            <span class="mtile__name" aria-hidden="true">{imageInfo(k).name}</span>
+            <span class="mtile__name" aria-hidden="true"
+              >{#if imageParts(k).prefix}<span class="mtile__dir">{imageParts(k).prefix}</span
+                >{/if}<span>{imageParts(k).base}</span></span
+            >
             {#if multi && picked.includes(k)}
               <span class="mtile__num">{picked.indexOf(k) + 1}</span>
             {/if}
@@ -449,7 +455,7 @@
     {#if key && known}
       {@const info = imageInfo(key)}
       <header class="media-detail__head">
-        <h4 class="media-detail__title">{info.name}</h4>
+        <h4 class="media-detail__title">{imageLabel(key)}</h4>
         {#if pick}
           <Button
             variant="primary"
@@ -462,7 +468,7 @@
         {/if}
       </header>
       <img class="media-preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
-      <Hint flush>{imageLine(key)} · {key}</Hint>
+      <Hint flush>{imageLine(key)}</Hint>
 
       <Field label="Alt text (what the image shows, for screen readers)" wrap>
         {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-alt-missing"
@@ -517,9 +523,9 @@
       {#if !uses.length}
         {#if confirming}
           <div class="confirm">
-            Delete {info.name}{info.storage === 'R2'
+            Delete {imageLabel(key)}{info.storage === 'R2'
               ? ' and all its sizes from R2'
-              : ' from media/'}?
+              : ''}?
             <Button onclick={() => (confirming = false)}>Cancel</Button>
             <Button variant="danger" icon="trash" disabled={busy} onclick={remove}>
               Delete
@@ -532,7 +538,7 @@
         {/if}
       {/if}
     {:else if key}
-      <Hint flush>{key} is not in media/ or R2 any more.</Hint>
+      <Hint flush>{imageLabel(key)} is not available any more.</Hint>
     {:else}
       <Hint flush>
         {multi
@@ -540,7 +546,7 @@
           : pick
             ? 'Pick an image on the left, or upload one, then Use this image.'
             : media.r2
-              ? 'Every image the site can use: uploaded to R2, or in media/. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.'
+              ? 'Every image the site can use: uploaded to R2, or local. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.'
               : HINTS[ui.media.filter] || HINTS.all}
       </Hint>
     {/if}
@@ -705,11 +711,18 @@
     font-size: var(--fs-xs);
     line-height: 16px;
     text-align: start;
-    text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--c-text);
     background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
     pointer-events: none;
+    // too narrow for both: the folders in front shorten with “…”, the file name stays whole
+    display: flex;
+
+    .mtile__dir {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   // the pick order (multi-pick): a solid accent badge, top left

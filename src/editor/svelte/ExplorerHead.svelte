@@ -15,8 +15,8 @@
     <Button variant="ghost" icon="arrow-left" aria-label={back} onclick={onback} />
   {/if}
   <div class="xhead__main">
-    <h3 class="modal__title">{title}</h3>
-    <nav class="xhead__path" aria-label="Where you are">
+    <h3 class={['modal__title', !crumbs.length && 'is-alone']}>{title}</h3>
+    {#if crumbs.length}<nav class="xhead__path" aria-label="Where you are">
       <i class={['fa-solid', icon]} aria-hidden="true"></i>
       {#each crumbs as c, i (i)}
         {#if i && sep}<span class="xhead__sep" aria-hidden="true">{sep}</span>{/if}
@@ -28,7 +28,7 @@
           <span class="xhead__crumb">{c.label}</span>
         {/if}
       {/each}
-    </nav>
+    </nav>{/if}
   </div>
   <Button variant="ghost" icon="xmark" aria-label="Close" title="Close (Esc)" onclick={onclose} />
 </header>
@@ -49,6 +49,11 @@
 
     .modal__title {
       margin: 0 0 var(--space-1);
+    }
+
+    // no breadcrumb under the title (the root of Sources or Media): no gap left for it
+    .modal__title.is-alone {
+      margin-bottom: 0;
     }
   }
 

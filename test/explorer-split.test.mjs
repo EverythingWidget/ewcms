@@ -99,9 +99,9 @@ test('Sources: back goes list ← detail ← files; a narrow row has a chevron',
   assert.match(sourcesSrc, /function closeDetail/);
   assert.match(sourcesSrc, /function openItem/);
   assert.match(sourcesSrc, /takeSourcesReveal/);
-  // crumbs: sources → files, the file name → list
-  assert.match(sourcesSrc, /label: 'sources', onclick: \(\) => goTo\(''\)/);
-  assert.match(sourcesSrc, /label: baseName\(file\), onclick: closeDetail/);
+  // crumbs: no root "sources" crumb (the title says it); inside, the source's editor name → list
+  assert.doesNotMatch(sourcesSrc, /label: 'sources'/);
+  assert.match(sourcesSrc, /label: editorName\(file\), onclick: closeDetail/);
   // the files view is still the full window, not the split
   assert.match(sourcesSrc, /\{#if !file\}[\s\S]*sources-files-wrap[\s\S]*<ExplorerSplit/);
 });

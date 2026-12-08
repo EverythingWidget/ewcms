@@ -59,7 +59,7 @@ export function imageInfo(key) {
 /** "1600×2000 · 3 sizes · R2", or why there is nothing to say. */
 export function imageLine(key) {
   const i = imageInfo(key);
-  if (!i.storage) return /^https?:/.test(key) ? 'external URL' : 'not in media/ or R2';
+  if (!i.storage) return /^https?:/.test(key) ? 'external URL' : 'not available';
   return [i.size, i.sizes > 1 ? `${i.sizes} sizes` : '', i.storage].filter(Boolean).join(' · ');
 }
 

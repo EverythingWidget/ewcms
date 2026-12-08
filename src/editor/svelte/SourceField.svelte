@@ -21,6 +21,7 @@
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import { schemaFor } from './source-items.js';
+  import { editorName, itemCount } from '../lib/editor-name.js';
   import { sourceFile } from '../../render/files.js';
   import { fallback, thumbUrl } from './media.svelte.js';
   import { openItemModal } from './modals.svelte.js';
@@ -63,10 +64,10 @@
     !current
       ? null
       : items_
-        ? { name: picked ? nameOf(current, picked) : 'Missing item', meta: `${current}.json` }
+        ? { name: picked ? nameOf(current, picked) : 'Missing item', meta: editorName(current) }
         : {
-            name: schema?.label || `${current}.json`,
-            meta: `${current}.json · ${itemsOf(current).length} items`,
+            name: editorName(current),
+            meta: itemCount(itemsOf(current).length),
           },
   );
 

@@ -3,7 +3,7 @@
  *   toast('Save failed: …', { kind: 'error', timeout: 0 })
  *   toast('Saved', { kind: 'ok', files: ['pages/index.json'], note: '(draft, not published)' })
  * kind: 'info' | 'ok' | 'error'. timeout: ms until it goes away, 0 = stays until dismissed.
- * files are shown as content/<file>; link: { href, label } opens in a new tab; action:
+ * files are shown by their editor name (lib/editor-name.js); link: { href, label } opens in a new tab; action:
  * { label, run } a button that runs it and closes the toast (undoToast: Undo).
  */
 import { MOD } from '../lib/format.js';

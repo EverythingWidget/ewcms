@@ -85,7 +85,7 @@
       .map((p) => ({
         id: p.id,
         title: p.title,
-        sub: `content/templates/${p.id}.json`,
+        sub: 'Template',
         part: true,
         itemTemplate: true,
       })),
@@ -404,7 +404,7 @@
       class="prow__open"
       title={r.part
         ? `Open the ${r.title}`
-        : `content/${pageFile(r.id)} · double click: ${inside(r) ? 'go inside' : 'open'}`}
+        : `${r.title} · double click: ${inside(r) ? 'go inside' : 'open'}`}
       onclick={(e) => onclick(e, r)}
       ondblclick={() => into(r)}
     >

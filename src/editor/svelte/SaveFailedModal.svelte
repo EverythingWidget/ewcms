@@ -7,6 +7,7 @@
   import Button from './Button.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
+  import { editorNames } from '../lib/editor-name.js';
 
   const args = $derived(argsOf('saveFailed'));
 </script>
@@ -24,7 +25,7 @@
     <p class="save-alert__msg">{args.message}</p>
     <Hint>
       Your edits are still here, unsaved{args.files?.length ? ':' : '.'}
-      {#each args.files || [] as f, i (f)}{i ? ', ' : ''}<code>content/{f}</code>{/each}
+      {editorNames(args.files)}
     </Hint>
     <Hint>Fix what it says, then save again (Ctrl+S).</Hint>
     <footer class="modal__actions">
@@ -38,8 +39,7 @@
     max-width: 440px;
   }
 
-  .save-alert__msg,
-  .save-alert code {
+  .save-alert__msg {
     overflow-wrap: anywhere;
   }
 

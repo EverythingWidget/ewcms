@@ -145,8 +145,7 @@
   <Collapsible key="site-settings:media" title="Images">
     <Hint>
       Images you upload in the editor go to Cloudflare R2 (keys in .env.local, see the README). The
-      content stores their key (photos/…); the site shows them from this address. Images in media/
-      keep working.
+      site shows them from this address once it is set. Local images keep working.
     </Hint>
     <Field
       edit="{SITE}#/mediaUrl"

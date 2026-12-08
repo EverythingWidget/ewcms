@@ -8,6 +8,7 @@
 -->
 <script>
   import { tick, untrack } from 'svelte';
+  import { editorName } from '../lib/editor-name.js';
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Button from './Button.svelte';
@@ -234,7 +235,7 @@
         <Field
           label="Source"
           type="select"
-          options={sources.map((s) => ({ value: s, label: s, hint: `sources/${s}.json` }))}
+          options={sources.map((s) => ({ value: s, label: editorName(s) }))}
           value={source}
           onvalue={(v) => (source = v)}
         />

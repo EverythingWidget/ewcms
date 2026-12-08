@@ -16,7 +16,11 @@ test('the Media pane: one column, its head (Use this image) sticky', () => {
 test('Media: one summary after several uploads, file names on tiles, a prompt for alt text (F72, F74)', () => {
   const m = src('MediaModal.svelte');
   assert.match(m, /toast\(`Uploaded \$\{done\} of \$\{total\} images`/);
-  assert.match(m, /<span class="mtile__name" aria-hidden="true">\{imageInfo\(k\)\.name\}<\/span>/);
+  // the tile's name: the folders in front (cut with "…" when narrow), then the file name (whole)
+  assert.match(
+    m,
+    /<span class="mtile__name" aria-hidden="true"\s*>\{#if imageParts\(k\)\.prefix\}<span class="mtile__dir">\{imageParts\(k\)\.prefix\}<\/span\s*>\{\/if\}<span>\{imageParts\(k\)\.base\}<\/span>/,
+  );
   assert.match(m, /class="media-alt-missing"\s*>None yet: please add one/);
   assert.match(m, /toast\('This image has no alt text yet'/);
 });

@@ -64,7 +64,7 @@
         type="submit"
         variant="primary"
         disabled={!name.trim() || busy}
-        title={name.trim() ? 'Write them to content/site.json' : 'Name the site first'}
+        title={name.trim() ? 'Save the site name and language' : 'Name the site first'}
         >Start</Button
       >
     </footer>

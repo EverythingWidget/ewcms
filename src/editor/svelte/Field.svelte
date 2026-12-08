@@ -63,8 +63,8 @@
   import { countGroups } from '../property-groups.js';
   import Position from './Position.svelte';
   import Slider from './Slider.svelte';
-  import { baseName } from '../../render/files.js';
-  import { fallback, openMedia, imageInfo, imageLine, thumbUrl } from './media.svelte.js';
+  import { fallback, openMedia, imageLine, thumbUrl, media } from './media.svelte.js';
+  import { editorName, imageKeys, imageName } from '../lib/editor-name.js';
   import Switch from './Switch.svelte';
   import ErrorRow from './ErrorRow.svelte';
 
@@ -318,8 +318,8 @@
         </span>
       {/if}
       {#if source}
-        <Button variant="link" title="Edit in Sources: content/{source}" onclick={onsource}>
-          {baseName(source)}
+        <Button variant="link" title="Edit in Sources: {editorName(source)}" onclick={onsource}>
+          {editorName(source)}
         </Button>
       {/if}
       {@render actions?.()}
@@ -375,7 +375,7 @@
       <button
         type="button"
         class={['image__thumb', grab && 'is-grab']}
-        aria-label={value ? `Change ${label}: ${imageInfo(value).name}` : `Choose ${label}`}
+        aria-label={value ? `Change ${label}: ${imageName(value, imageKeys(media))}` : `Choose ${label}`}
         title={grab ? 'Drag to move (Alt+↑/↓), click to change' : undefined}
         aria-keyshortcuts={grab ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
         onpointerdown={grab}
@@ -389,7 +389,8 @@
       </button>
       <span class="image__info">
         {#if inner && !bare}<span class="image__label">{label}</span>{/if}
-        <span class="image__name" title={value}>{value ? imageInfo(value).name : 'No image'}</span>
+        <span class="image__name" title={value ? imageName(value, imageKeys(media)) : undefined}
+          >{value ? imageName(value, imageKeys(media)) : 'No image'}</span>
         {#if value}<span class="image__meta">{imageLine(value)}</span>{/if}
       </span>
       <Button

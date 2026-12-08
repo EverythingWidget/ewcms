@@ -14,6 +14,7 @@
   import ListItemRow from './ListItemRow.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
+  import { editorName, itemCount } from '../lib/editor-name.js';
 
   const args = $derived(argsOf('itemModal') || {});
   const items_ = $derived((args.mode ?? 'item') === 'item');
@@ -84,10 +85,7 @@
   <ExplorerHead
     title={label}
     icon="fa-database"
-    crumbs={[
-      { label: 'Sources', onclick: source ? () => enter('') : undefined },
-      ...(source ? [{ label: `${source}.json` }] : []),
-    ]}
+    crumbs={source ? [{ label: editorName(source) }] : []}
     sep="/"
     back={source ? 'Back to sources' : ''}
     onback={() => enter('')}
@@ -117,14 +115,14 @@
           {@render row(
             {
               icon: 'database',
-              name: `${id}.json`,
-              meta: `${itemsOf(id).length} items`,
+              name: editorName(id),
+              meta: itemCount(itemsOf(id).length),
               selected: current === id,
               go: items_,
               'data-pick': id,
               onclick: () => (items_ ? enter(id) : pick(id)),
             },
-            `Edit ${id}.json in Sources`,
+            `Edit ${editorName(id)} in Sources`,
             () => edit(id),
           )}
         {/each}

@@ -676,7 +676,7 @@ export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite 
     [loadSiteConfig(root).mediaDir, loadSiteConfig(root).publicMediaDir].some((d) =>
       path.resolve(f).startsWith(d + path.sep),
     );
-  if (!files.every(inside)) return fail(400, `Not a media/ image: "${key}"`);
+  if (!files.every(inside)) return fail(400, `Not one of the site's images: "${key}"`);
   onWrite();
   for (const f of new Set(files)) fs.rmSync(f, { force: true });
   delete manifest[key];

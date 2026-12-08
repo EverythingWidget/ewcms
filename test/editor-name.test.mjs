@@ -1,0 +1,101 @@
+// No storage paths in the editor's visible text (Eeliya, Dec 8 2026): no "content/" or "media/"
+// in labels, titles, hints, tooltips or toasts. A file is named by editorName() / imageName()
+// (src/editor/lib/editor-name.js). Publish is the one place a repo path stays: its list is what
+// git commits. Comments (for developers) are not checked.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import {
+  editorName,
+  editorNames,
+  imageName,
+  imageNameParts,
+  itemCount,
+} from '../src/editor/lib/editor-name.js';
+
+// file → why a storage path is allowed in its visible text
+const ALLOW = {
+  'src/editor/svelte/PubFiles.svelte': 'Publish: the repo paths of the files in the commit',
+  'src/editor/lib/editor-name.js': 'the naming helper itself (its doc comment and key parsing)',
+  'src/editor/server/editor-server.mjs': 'a server console log line, not shown in the editor',
+};
+
+function filesIn(dir) {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) out.push(...filesIn(p));
+    else if (/\.(svelte|js|mjs)$/.test(name)) out.push(p);
+  }
+  return out;
+}
+
+/** Drop HTML, block and line comments (line comments not inside a string or a URL). */
+function stripComments(src) {
+  return src
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+}
+
+const PATH = /(?<![\w@./-])(content|media)\//;
+
+test('no storage paths in visible editor text (Publish allowlisted)', () => {
+  const bad = [];
+  for (const file of filesIn('src/editor')) {
+    const rel = relative('.', file);
+    if (ALLOW[rel]) continue;
+    const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
+    lines.forEach((line, i) => {
+      if (PATH.test(line)) bad.push(`${rel}:${i + 1}: ${line.trim()}`);
+    });
+  }
+  assert.deepEqual(bad, [], `storage paths in visible editor text:\n${bad.join('\n')}`);
+});
+
+const FILES = {
+  'sources/people.json': { version: 1, items: [{ id: 'a' }, { id: 'b' }] },
+  'sources/people.schema.json': { label: 'People' },
+  'sources/places.json': { version: 1, items: [] },
+  'pages/index.json': {},
+  'pages/about/index.json': { meta: { title: 'About us' } },
+  'templates/tpl-abcd.json': { name: 'Album card' },
+  'site.json': {},
+};
+
+test('editorName: sources, pages, templates, shared files', () => {
+  assert.equal(editorName('sources/people.json', FILES), 'People');
+  assert.equal(editorName('people', FILES), 'People');
+  assert.equal(editorName('sources/places.json', FILES), 'Places');
+  assert.equal(editorName('sources/people.schema.json', FILES), 'People schema');
+  assert.equal(editorName('pages/index.json', FILES), 'Home');
+  assert.equal(editorName('pages/about/index.json', FILES), 'About us');
+  assert.equal(editorName('templates/tpl-abcd.json', FILES), 'Album card');
+  assert.equal(editorName('site.json', FILES), 'Site settings');
+  assert.equal(editorNames(['pages/index.json', 'sources/people.json'], FILES), 'Home, People');
+});
+
+test('imageName: file name, folder only when the file name repeats', () => {
+  const keys = [
+    'about/x100v.jpg',
+    'people/daan-okafor/01.jpg',
+    'people/noor-vermeer/01.jpg',
+    'projects/arduino.jpg',
+  ];
+  assert.equal(imageName('about/x100v.jpg', keys), 'x100v.jpg');
+  assert.equal(imageName('projects/arduino.jpg', keys), 'arduino.jpg');
+  assert.equal(imageName('people/daan-okafor/01.jpg', keys), 'daan-okafor/01.jpg');
+  assert.equal(imageName('people/noor-vermeer/01.jpg', keys), 'noor-vermeer/01.jpg');
+  // split where a narrow tile may cut it: the folders in front, then the file name
+  assert.deepEqual(imageNameParts('about/x100v.jpg', keys), { prefix: '', base: 'x100v.jpg' });
+  assert.deepEqual(imageNameParts('people/daan-okafor/01.jpg', keys), {
+    prefix: 'daan-okafor/',
+    base: '01.jpg',
+  });
+});
+
+test('itemCount', () => {
+  assert.equal(itemCount(1), '1 item');
+  assert.equal(itemCount(4), '4 items');
+});

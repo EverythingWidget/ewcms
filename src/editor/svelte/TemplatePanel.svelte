@@ -154,7 +154,7 @@
 {/if}
 <section class="ed-body tp" data-template-panel={id}>
   {#if !tpl}
-    <Hint>No template {id} (content/templates/{id}.json)</Hint>
+    <Hint>That template no longer exists.</Hint>
   {:else if tab === 'widgets'}
     {#if outer}
       <Hint>

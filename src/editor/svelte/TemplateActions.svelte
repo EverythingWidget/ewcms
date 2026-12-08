@@ -65,7 +65,7 @@
         const sent = { [file]: structuredClone(live.store.current[file]) };
         await dataLayer.save(sent);
         live.store.markSaved([file], sent);
-        toast(`Template “${res.data.name}” added and used (content/templates/${res.id}.json)`);
+        toast(`Template “${res.data.name}” added and used`);
       }
     } catch (err) {
       toast(err.message, { kind: 'error' });
@@ -79,7 +79,7 @@
   <div class="ta__actions">
     <Button
       icon="clone"
-      title="Copy this template into a new one of the site's (content/templates)"
+      title="Copy this template into a new one of the site's"
       disabled={duplicating || !canDuplicate}
       onclick={duplicate}
       data-duplicate

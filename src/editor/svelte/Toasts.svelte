@@ -5,6 +5,7 @@
 <script>
   import Button from './Button.svelte';
   import { toasts, dismiss } from './toasts.svelte.js';
+  import { editorNames } from '../lib/editor-name.js';
 
   let box = $state();
   $effect(() => {
@@ -25,7 +26,7 @@
   {#each toasts as t (t.id)}
     <p class="toast toast--{t.kind}">
       {t.text}
-      {#each t.files as f, i (f)}{i ? ', ' : ''}<code>content/{f}</code>{/each}
+      {editorNames(t.files)}
       {t.note}
       {#if t.link}
         <a href={t.link.href} target="_blank" rel="noopener">
@@ -96,10 +97,6 @@
         inset 3px 0 0 var(--c-error),
         inset 0 0 0 1px var(--c-line),
         0 20px 40px -16px var(--black);
-    }
-
-    code {
-      color: var(--c-text);
     }
   }
 

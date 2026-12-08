@@ -8,6 +8,7 @@
   import Button from './Button.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
+  import { editorNames } from '../lib/editor-name.js';
 
   const args = $derived(argsOf('unsavedEdits'));
   const when = (t) => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -27,7 +28,7 @@
     <h3 class="modal__title" id="unsaved-edits-title">Unsaved edits from before</h3>
     <p class="save-alert__msg">
       Edits from {when(args.t)}{args.page ? ` (on ${args.page})` : ''} were never saved:
-      {#each args.files || [] as f, i (f)}{i ? ', ' : ''}<code>content/{f}</code>{/each}
+      {editorNames(args.files)}
     </p>
     <Hint>
       Restore puts them back as unsaved edits (Ctrl+S saves them); Discard throws them away.
@@ -44,8 +45,7 @@
     max-width: 440px;
   }
 
-  .save-alert__msg,
-  .save-alert code {
+  .save-alert__msg {
     overflow-wrap: anywhere;
   }
 

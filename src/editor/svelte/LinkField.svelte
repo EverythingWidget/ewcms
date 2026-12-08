@@ -22,6 +22,7 @@
   import Select from './Select.svelte';
   import { ui } from './ui.svelte.js';
   import { itemName } from './source-items.js';
+  import { editorName } from '../lib/editor-name.js';
   import { sourceFile } from '../../render/files.js';
   import { isSafeHref, linkKind, UNSAFE_HREF } from '../../render/hrefs.js';
   import { isBlank, LINK_MODES, linkOfText, modeOf, typedText } from '../lib/link-mode.js';
@@ -120,7 +121,7 @@
         .map((it) => ({
           value: `item:${source}:${it.id}`,
           label: itemName(it, schema),
-          hint: `${source}.json`,
+          hint: editorName(source),
         }));
     });
   });

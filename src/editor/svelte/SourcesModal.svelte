@@ -35,7 +35,7 @@
   import { moveAt, movedIndex } from '../lib/reorder.js';
   import { closeModal, modal, takeSourcesReveal } from './modals.svelte.js';
   import { isSource } from './content-groups.js';
-  import { baseName } from '../../render/files.js';
+  import { editorName, itemCount } from '../lib/editor-name.js';
   import { asLink } from '../../render/hrefs.js';
   import {
     itemName,
@@ -237,18 +237,18 @@
       title="Sources"
       icon="fa-database"
       sep="/"
-      crumbs={[{ label: 'sources' }]}
+      crumbs={[]}
       back=""
       onclose={() => closeModal('sources')}
     />
     <div class="sources-files-wrap">
       <Hint flush class="sources-files__about">
         Your lists, one file each<InfoHelp label="About source files"
-          >Each is <code>content/en/sources/&lt;name&gt;.json</code>:
+          >Each list holds items:
           <code>{'{ "version": 1, "items": [ … ] }'}</code>, not a bare array. Every item has an
           <b>id</b> like <code>itm-k3x9</code> (<code>p-</code> and 4–12 lowercase letters or
-          digits), given once and never changed; <b>Add</b> makes one. What an item has:
-          <code>&lt;name&gt;.schema.json</code> next to it.</InfoHelp
+          digits), given once and never changed; <b>Add</b> makes one. What an item has is set in
+          the list’s schema.</InfoHelp
         >
       </Hint>
       <ul class="list sources-files" aria-label="Source files">
@@ -258,8 +258,8 @@
             <ListItemRow
               tone="modal"
               icon="file-lines"
-              name={baseName(f)}
-              meta={Array.isArray(items) ? `${items.length} items` : 'not a list'}
+              name={editorName(f)}
+              meta={Array.isArray(items) ? itemCount(items.length) : 'not a list'}
               unsaved={fileChanged(f)}
               data-file={f}
               onclick={() => goTo(f)}
@@ -268,7 +268,7 @@
         {:else}
           <li>
             <Hint>
-              No source files yet: add one as <code>content/en/sources/&lt;name&gt;.json</code>.
+              No lists yet.
             </Hint>
           </li>
         {/each}
@@ -282,8 +282,7 @@
           icon="fa-database"
           sep="/"
           crumbs={[
-            { label: 'sources', onclick: () => goTo('') },
-            { label: baseName(file), onclick: closeDetail },
+            { label: editorName(file), onclick: closeDetail },
             ...(item ? [{ label: itemName(item, schema) }] : []),
           ]}
           back="Back to files"
@@ -296,7 +295,7 @@
           title="Sources"
           icon="fa-database"
           sep="/"
-          crumbs={[{ label: 'sources', onclick: () => goTo('') }, { label: baseName(file) }]}
+          crumbs={[{ label: editorName(file) }]}
           back="Back to files"
           onback={() => goTo('')}
           onclose={() => closeModal('sources')}
@@ -308,8 +307,7 @@
           icon="fa-database"
           sep="/"
           crumbs={[
-            { label: 'sources', onclick: () => goTo('') },
-            { label: baseName(file), onclick: closeDetail },
+            { label: editorName(file), onclick: closeDetail },
             ...(item ? [{ label: itemName(item, schema) }] : []),
           ]}
           back="Back to list"
@@ -360,14 +358,14 @@
               </Hint>
             {/if}
           {:else}
-            <Hint>{baseName(file)} is not a list.</Hint>
+            <Hint>{editorName(file)} is not a list.</Hint>
           {/if}
         </nav>
       {/snippet}
       {#snippet detailPane()}
         <section class="sources-detail">
           {#if !isList}
-            <Hint>{baseName(file)} is not a list.</Hint>
+            <Hint>{editorName(file)} is not a list.</Hint>
           {:else if !item}
             <Hint>No items yet. Add one on the left.</Hint>
           {:else}
