@@ -39,7 +39,8 @@ how to push them, the kit's every prop, a copy-paste template and reference scre
   starts a server it writes the PID to `sandbox/.mock-server.pid`; if you started
   `npm run mock:serve` yourself, note its PID when you start it. Then `kill <pid>` (PowerShell:
   `Stop-Process -Id <pid>`). Never a broad `pkill`/`killall` (a port 5199 server may have been
-  killed that way on Dec 8 2026).
+  killed that way on Dec 8 2026). Keep it running through all screenshot rounds (README,
+  "Workflow for coding jobs").
 
 ## 2. Push in one command
 

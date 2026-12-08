@@ -155,6 +155,17 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
 
 **Pre-push hook:** `.githooks/pre-push` runs `npm run lint && npm test` before every `git push`.
 
+**Workflow for coding jobs**
+
+- **Tests while working:** run only the test files for the change:
+  `npm run test:only -- test/foo.test.mjs` (several files work too), or
+  `node --test test/foo.test.mjs`. Not `npm test -- <file>`: its script always passes
+  `test/**/*.test.mjs`, so it runs the whole suite. The full suite runs once, at push (the
+  pre-push hook).
+- **One dev/editor server per job:** start it once and keep it running through all screenshot
+  rounds instead of restarting it each time. Record its PID when it starts, and stop it by that
+  PID at the end (`kill <pid>`; PowerShell `Stop-Process -Id <pid>`). Never `pkill`/`killall`.
+
 **Test fixtures:** tests never read the live content. They read `test/fixtures/site-a` (a frozen
 copy of a site: `content/en` and `.generated/media.json`, `test/fixtures/index.mjs`), and tests
 that change files copy it to a temp folder first.

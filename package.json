@@ -39,7 +39,8 @@
     "mock:serve": "node scripts/mock-serve.mjs",
     "mock:push": "node scripts/mock-push.mjs",
     "mock:copy": "node scripts/mock-copy.mjs",
-    "editor:shot": "node --experimental-websocket --no-warnings scripts/editor-shot.mjs"
+    "editor:shot": "node --experimental-websocket --no-warnings scripts/editor-shot.mjs",
+    "test:only": "node --test"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
