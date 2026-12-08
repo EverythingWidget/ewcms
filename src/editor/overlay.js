@@ -91,10 +91,6 @@ const TAG_ROOM = 24;
 const STYLE = `
 :host {
   all: initial;
-  /* the preview marks that show the site's layout (the edges-touching bar and its end ticks,
-     the link curves): the website's own Text role, so they contrast with the site's background
-     on any theme; --fg is the old token name a site's tokens.scss may still set */
-  --site-text: var(--color-text, var(--fg, #888));
 }
 .layer { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; font: 500 ${T.fsXs}/1 ${T.font}; }
 .grid { position: absolute; box-sizing: border-box; }
@@ -157,15 +153,15 @@ const STYLE = `
 .secrow .count { position: absolute; left: calc(50% + 28px); bottom: 100%; margin-bottom: 4px; padding: 4px 8px; border-radius: ${T.radiusSm}; background: ${T.white}; color: ${T.black}; white-space: nowrap; }
 .secrow:not(.is-dragging) .count { display: none; }
 svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.link { fill: none; stroke: var(--site-text); stroke-width: 2; }
+.link { fill: none; stroke: var(--color-text); stroke-width: 2; }
 .link.is-sel { stroke: ${T.white}; stroke-width: 3; }
 .link.is-temp { stroke-dasharray: 4 4; }
 .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
 .gap { fill: ${T.accent}; font: 500 ${T.fsXs} ${T.font}; paint-order: stroke; stroke: ${T.black}; stroke-width: 3px; }
 .joins { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .join { position: absolute; height: 12px; pointer-events: auto; cursor: pointer; }
-.join__bar { position: absolute; left: 0; right: 0; top: 50%; height: 4px; translate: 0 -50%; background: var(--site-text); pointer-events: none; }
-.join__cap { position: absolute; top: 50%; width: 4px; height: 8px; translate: 0 -50%; background: var(--site-text); pointer-events: none; }
+.join__bar { position: absolute; left: 0; right: 0; top: 50%; height: 4px; translate: 0 -50%; background: var(--color-text); pointer-events: none; }
+.join__cap { position: absolute; top: 50%; width: 4px; height: 8px; translate: 0 -50%; background: var(--color-text); pointer-events: none; }
 /* the join box starts 2px before the shared edge's end (placeJoin): at 0, the 4px tick is centred on it */
 .join__cap--l { left: 0; }
 .join__cap--r { right: 0; }

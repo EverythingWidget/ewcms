@@ -69,7 +69,7 @@ test('guard: Layout tab Detach is a Button in a Field; overlay join styles have 
   assert.ok(start > 0 && end > start, 'joined-edge rules present');
   const joinCss = ov.slice(start, ov.indexOf('`;', end));
   assert.doesNotMatch(joinCss, /opacity|rgba?\(|\/\s*\.\d|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{4})\b/);
-  assert.match(joinCss, /background: var\(--site-text\)/);
+  assert.match(joinCss, /background: var\(--color-text\)/);
   assert.match(joinCss, /background: \$\{T\.black\}/);
   const lk = read('src/editor/overlay-links.js');
   assert.match(lk, /gap === 0/);
@@ -96,18 +96,87 @@ test('Detach on the join sits clear of the centre handle and follow circles', ()
   assert.match(lk, /detachPlace\(bar, btn\.offsetWidth \|\| 60\)/);
 });
 
-test('guard: the edges-touching bar, its end ticks and the link curves use the site text colour', () => {
+/**
+ * The colour a mark is painted with, as the browser works it out: the value of `prop` in the
+ * rule for `sel` inside the overlay's STYLE, with every var() replaced by what that custom
+ * property is set to in the overlay (or, when the overlay does not set it, by what the site
+ * sets on the preview page, `site`; custom properties inherit into the overlay's shadow root).
+ */
+function overlayStyle() {
   const ov = read('src/editor/overlay.js');
-  // one variable on the overlay host: the website's Text role, the old --fg token, then a grey
-  // that shows on light and dark backgrounds alike
-  assert.match(ov, /--site-text: var\(--color-text, var\(--fg, #888\)\);/);
+  const i = ov.indexOf('const STYLE = `');
+  return ov.slice(i + 'const STYLE = `'.length, ov.indexOf('`;', i));
+}
+function rulesOf(css) {
+  const out = [];
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const decls = {};
+    for (const d of m[2].split(';')) {
+      const k = d.indexOf(':');
+      if (k > 0) decls[d.slice(0, k).trim()] = d.slice(k + 1).trim();
+    }
+    for (const sel of m[1].split(',')) out.push({ sel: sel.trim(), decls });
+  }
+  return out;
+}
+function splitTop(s) {
+  const parts = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of s) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) (parts.push(cur.trim()), (cur = ''));
+    else cur += ch;
+  }
+  return [...parts, cur.trim()];
+}
+function resolve(value, vars, depth = 0) {
+  if (depth > 20) throw new Error(`var() cycle in ${value}`);
+  const i = value.indexOf('var(');
+  if (i < 0) return value.trim();
+  let d = 0;
+  let j = i + 3;
+  for (; j < value.length; j++) {
+    if (value[j] === '(') d++;
+    if (value[j] === ')' && --d === 0) break;
+  }
+  const [name, ...fallback] = splitTop(value.slice(i + 4, j));
+  const set = vars[name];
+  const got = set !== undefined ? resolve(set, vars, depth + 1) : fallback.length ? resolve(fallback.join(','), vars, depth + 1) : `unset(${name})`;
+  return resolve(value.slice(0, i) + got + value.slice(j + 1), vars, depth + 1);
+}
+function markColour(sel, prop, site) {
+  const rules = rulesOf(overlayStyle());
+  const vars = { ...site };
+  for (const r of rules) {
+    if (r.sel === ':host' || r.sel === ':root')
+      for (const [k, v] of Object.entries(r.decls)) if (k.startsWith('--')) vars[k] = v;
+  }
+  const rule = rules.find((r) => r.sel === sel);
+  assert.ok(rule, `${sel} rule present`);
+  assert.ok(rule.decls[prop], `${sel} sets ${prop}`);
+  return resolve(rule.decls[prop], vars);
+}
+
+test('guard: the edges-touching bar, its end ticks and the link curves follow the site text colour', () => {
+  const marks = [
+    ['.join__bar', 'background'],
+    ['.join__cap', 'background'],
+    ['.link', 'stroke'],
+  ];
+  // a light site and a dark site: each mark is painted with that site's Text colour
+  for (const text of ['#1b1a17', '#f2efe9']) {
+    for (const [sel, prop] of marks) assert.equal(markColour(sel, prop, { '--color-text': text }), text, sel);
+  }
+  // one name for the site's Text colour: no third alias in the overlay
+  assert.doesNotMatch(overlayStyle(), /--site-text|--fg\b/);
   const rule = (sel) => {
+    const ov = read('src/editor/overlay.js');
     const i = ov.indexOf(`\n${sel} {`);
     assert.ok(i > 0, `${sel} rule present`);
     return ov.slice(i, ov.indexOf('}', i));
   };
-  for (const sel of ['.join__bar', '.join__cap']) assert.match(rule(sel), /background: var\(--site-text\);/);
-  assert.match(rule('.link'), /stroke: var\(--site-text\);/);
   assert.doesNotMatch(rule('.link'), /T\.accent/);
   // variant C's look on the 4px grid (Eeliya): 4px bar, 4×8 end ticks at the join box's ends
   // (placeJoin starts it 2px before the shared edge's end, so a 4px tick there is centred on it)
