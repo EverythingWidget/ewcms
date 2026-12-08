@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
 import { renderOp } from '../src/editor/server/editor-server.mjs';
 import * as render from '../src/render/render.js';
-import { FOOTER, STRINGS, contentFromFiles } from '../src/render/files.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { FOOTER, contentFromFiles } from '../src/render/files.js';
+import { checkContent } from '../src/render/validate.js';
 import { newWidget, newSection } from '../src/render/layout/index.js';
 import { SITE_A } from './fixtures/index.mjs';
 
@@ -27,10 +27,6 @@ test("footer.json: only sections (no kind), checked like a page's; a page keeps 
     );
   const page = { version: 1, kind: 'part', id: 'pag-t300', sections: [] };
   assert.match(checkContent('pages/x/index.json', page).join(), /"kind" must be "page"/);
-  // the old footer texts and menu are gone
-  // a warning (old content still loads), not a problem
-  assert.deepEqual(checkContent(STRINGS, { version: 1, footer: {} }), []);
-  assert.match(contentWarnings().join(), /"footer" is gone/);
   // no footer file: an empty footer
   assert.deepEqual(contentFromFiles({}).footer, { sections: [] });
 });

@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { ENGINE, enginePath, posixPath, ENGINE_VERSION } from './engine.mjs';
 import { loadSiteConfig, CONFIG_FILE, DEFAULT_SITE_THEME, THEME_META } from './site-config.mjs';
 import { typeFontWarnings } from '../render/layout/type.js';
-import { contrastWarnings, isOldColorToken } from '../render/colors.js';
+import { contrastWarnings } from '../render/colors.js';
 import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
@@ -93,7 +93,7 @@ export async function preview(root, opts = {}) {
 
 /**
  * The site's content checked like the build does: a list of problems ([] = fine). `warnings`
- * collects what isn't a problem (a List's leftover config.properties).
+ * collects what isn't a problem (e.g. an unknown widget type).
  */
 export async function checkContentOf(root, { warnings = [] } = {}) {
   const site = loadSiteConfig(root);
@@ -147,7 +147,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
   }
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
-  const { checkSources, sourceWarnings } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);
+  const { checkSources } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);
   let content;
   try {
     content = loadContent(root);
@@ -155,7 +155,6 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
     return [err.message];
   }
   problems.push(...checkSources(content));
-  warnings.push(...sourceWarnings(content));
   problems.push(
     ...render
       .bindingChecks(content)
@@ -298,9 +297,8 @@ const tokensSet = (scss) => [...new Set(scss.match(/(?<![\w-])--[\w-]+(?=\s*:)/g
  * A warning for a site whose theme misses tokens of the look (ewcms default-site/theme/tokens.scss):
  * the engine has no theme of its own, so the chrome and widgets would read them unset. The
  * site's tokens.scss and overrides.scss count. The type scale (--type-*) on its own line: the
- * engine has defaults for it, and what content/theme.json "typography" sets counts. A leftover
- * theme/theme.json (now theme/meta.json) is named too, and a themeColor or colorScheme in
- * meta.json (they are content/theme.json "color" now). '' when there is nothing to say.
+ * engine has defaults for it, and what content/theme.json "typography" sets counts. '' when
+ * there is nothing to say.
  * Not a failure.
  */
 export function themeWarning(site) {
@@ -320,33 +318,6 @@ export function themeWarning(site) {
   const rel =
     posixPath(path.relative(site.root, path.resolve(site.root, site.config.themeDir))) || '.';
   const out = [];
-  // theme/theme.json is theme/meta.json now (no migration): a leftover one is read nowhere
-  if (site.themeDir && fs.existsSync(path.join(site.themeDir, 'theme.json')))
-    out.push(
-      `[check] ${rel}/theme.json is now ${rel}/meta.json (name, preloads): ` +
-        `rename it (git mv ${rel}/theme.json ${rel}/meta.json). Until then its preloads are not used.`,
-    );
-  // themeColor and colorScheme are content/theme.json's now (one source): meta.json's are read nowhere
-  if (site.themeMeta?.themeColor !== undefined)
-    out.push(
-      `[check] ${rel}/meta.json "themeColor" is not used: the theme-color is content/theme.json ` +
-        `"color": { "themeColor" }. Move it there.`,
-    );
-  if (site.themeMeta?.colorScheme !== undefined)
-    out.push(
-      `[check] ${rel}/meta.json "colorScheme" is not used: the color-scheme is content/theme.json ` +
-        `"color": { "scheme" }. Move it there.`,
-    );
-  // color tokens: the engine reads the role colors' roles (content/theme.json), not these
-  const noComments = (scss) => scss.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
-  const colors = tokensSet(noComments(read('tokens.scss') + '\n' + read('overrides.scss'))).filter(isOldColorToken);
-  if (colors.length)
-    out.push(
-      `[check] ${rel}/tokens.scss sets ${colors.length} color token(s) (${colors.join(', ')}): ` +
-        `they no longer color the engine's chrome and widgets, which read the role colors roles. ` +
-        `Put the colors in content/theme.json "palette" and "roleColors" (Theme › Color) and drop ` +
-        `them (an alias set there still changes the site's own CSS that reads it).`,
-    );
   // typography fonts: the theme lists the families Theme › Typography can pick
   const metaFile = site.themeDir && path.join(site.themeDir, THEME_META);
   const listed = site.themeMeta?.fonts;
@@ -375,16 +346,11 @@ export function themeWarning(site) {
   } catch {
     // no content/theme.json, or it isn't JSON: checkContent names the file
   }
-  // a token renamed (no alias: the old name is read nowhere): the new name to set
-  const renamed = Object.entries(RENAMED_TOKENS)
-    .filter(([old, now]) => own.has(old) && look.includes(now))
-    .map(([old, now]) => ` ${old} is now ${now}: rename it.`)
-    .join('');
   if (look.length)
     out.push(
       `[check] ${rel}/tokens.scss misses ${look.length} token(s) of the look (${look.join(', ')}): ` +
-        `ewcms has no default theme, so its chrome and widgets read them unset.${renamed} Copy them from ` +
-        `ewcms default-site/theme/tokens.scss (and fonts.scss, meta.json): see ewcms docs/THEME-MIGRATION.md`,
+        `ewcms has no default theme, so its chrome and widgets read them unset. Copy them from ` +
+        `ewcms default-site/theme/tokens.scss (and fonts.scss, meta.json) into your site's theme/.`,
     );
   // the type scale has the engine's defaults (site-core/_tokens.scss): a site sees it, not unset
   if (type.length)
@@ -396,9 +362,6 @@ export function themeWarning(site) {
     );
   return out.join('\n');
 }
-
-/** Tokens of the look renamed, old: new (CHANGELOG, Breaking): check names the new one. */
-export const RENAMED_TOKENS = { '--f-mono': '--f-body' };
 
 /** The type scale tokens a site's content/theme.json "typography" sets (--type-<style>-min, -max, -lh). */
 function siteTypeTokens(site) {

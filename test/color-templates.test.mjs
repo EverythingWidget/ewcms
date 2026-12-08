@@ -7,7 +7,6 @@ import {
   roleColorsCss,
   contrastWarnings,
   templateRoleCopies,
-  isOldColorToken,
   templateClass,
   templateRolesOf,
 } from '../src/render/colors.js';
@@ -205,6 +204,4 @@ test("an item in another's takes its own template's Background, never the outer 
   assert.match(rule(css, '.rc-dark .tpl-in22'), /--item-bg: transparent/);
   assert.match(rule(css, '.rc-light .tpl-in22'), /--item-bg: var\(--color-background\)/);
   assert.doesNotMatch(css, /--item-bg: inherit/);
-  // a site still setting the old item fill tokens: check names them (they colour nothing now)
-  assert.ok(isOldColorToken('--item-bg') && isOldColorToken('--item-bg-hover'));
 });

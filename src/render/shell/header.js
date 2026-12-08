@@ -81,7 +81,7 @@ function itemsOf(ctx, item) {
 
 /**
  * A source item without a page of its own: its own site with "linkOut" (its "url" link property:
- * a link object, or an old text), else its spot on the page.
+ * a link object), else its spot on the page.
  */
 const spotHref = (ctx, items, p) =>
   (p.linkOut && hrefOf(ctx, asLink(p.url), `"${p.title}" url`)) ||

@@ -11,7 +11,7 @@ import { save } from '../src/editor/server/local-data-layer.mjs';
 import * as render from '../src/render/render.js';
 import { buildRoutes } from '../src/render/routes.js';
 import { setEditable } from '../src/render/helpers.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent } from '../src/render/validate.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 import {
   phoneRowsOf,
@@ -315,16 +315,12 @@ test('validation: the layout, then each widget against its type', () => {
     /layout.base.col/,
   );
   assert.match(one({ type: 'text', layer: 1.5 })[0], /"layer" must be a whole number/);
-  // "z": a warning (old content still loads), not a problem
-  assert.deepEqual(one({ type: 'text', z: 2 }), []);
-  assert.match(contentWarnings().join(), /"z" is "layer" now/);
   assert.match(one({ type: 'text', body: 3 })[0], /\(Text\): "body" must be a list of lines/);
   assert.match(
     one({ type: 'text', body: [{ style: 'huge', text: [{ t: 'x', marks: ['u'] }] }] }).join(),
     /"body\.0\.style" must be one of title[\s\S]*"body\.0\.text\.0\.marks" must/,
   );
   assert.equal(WIDGET_TYPES.about, undefined); // the Bio widget is gone (v0.1.17)
-  // Image grid, Project list, Album cards: list-widget.test.mjs
   assert.match(one({ type: 'text', config: { enabled: 1 } })[0], /true or false/);
   const twice = section([widget('text'), widget('text')]);
   twice.widgets[1].id = twice.widgets[0].id;

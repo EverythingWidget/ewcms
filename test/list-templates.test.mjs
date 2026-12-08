@@ -122,10 +122,6 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   assert.match(contentWarnings().join(), /"carousel" is not a widget type, so it is not shown/);
   checkContent(T, card());
   assert.deepEqual(contentWarnings(), []); // emptied at each check
-  assert.match(
-    msg(card({ widgets: onGrid([{ type: 'panels' }]) })),
-    /Image panels \("panels"\) is gone/,
-  );
   // no source (the List gives each copy its item), no nested List yet, no page place
   assert.match(
     msg(card({ widgets: [{ type: 'text', source: { mode: 'all', from: 'people' } }] })),
@@ -137,9 +133,6 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   );
   // on the grid, as a page widget: an id, a layout; its layer is "layer" (as a page widget's)
   assert.match(msg(card({ widgets: [{ type: 'text' }] })), /widgets\.0: "id" must be a widget id/);
-  // "z": a warning (old content still loads), not a problem
-  assert.doesNotMatch(msg(card({ widgets: [{ type: 'text', id: 'wdg-aaaa', z: 2 }] })), /"z"/);
-  assert.match(contentWarnings().join(), /"z" is "layer" now/);
   assert.deepEqual(
     checkContent(T, card({ widgets: [{ type: 'text', id: 'wdg-aaaa', layer: 2 }] })),
     [],
@@ -166,8 +159,6 @@ test('a valid template passes; an invalid one is rejected with a clear message',
     ),
     /wdg-zzzz/,
   );
-  assert.doesNotMatch(msg(card({ imageFirst: true })), /imageFirst/);
-  assert.match(contentWarnings().join(), /"imageFirst" is gone: the image's place is its own "layout"/);
   assert.match(
     msg(card({ widgets: [{ type: 'text', itemLink: true }] })),
     /itemLink: only a button/,

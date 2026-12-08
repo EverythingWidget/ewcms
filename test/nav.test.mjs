@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
 import { header, phoneMenu } from '../src/render/shell/header.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent } from '../src/render/validate.js';
 import { setEditable } from '../src/render/helpers.js';
 import { warnings } from '../scripts/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
@@ -21,7 +21,7 @@ test('header.json: the shipped menus are valid', () => {
   assert.deepEqual(checkContent(NAV, base.header), []);
 });
 
-test('header.json validation: links, nesting depth; no footer menu', () => {
+test('header.json validation: links, nesting depth', () => {
   const problems = (nav) => checkContent(NAV, { version: 1, ...nav });
   assert.deepEqual(problems({ header: [{ label: 'A', page: 'pag-aaaa' }] }), []);
   assert.deepEqual(
@@ -43,9 +43,6 @@ test('header.json validation: links, nesting depth; no footer menu', () => {
   assert.match(problems({ header: [deep] })[0], /one level deep/);
   const both = { label: 'A', page: 'pag-aaaa', children: [], items: 'people' };
   assert.match(problems({ header: [both] })[0], /not both/);
-  // a warning (old content still loads), not a problem
-  assert.deepEqual(problems({ footer: [{ label: 'A', page: 'pag-aaaa' }] }), []);
-  assert.match(contentWarnings().join(), /"footer" is gone: the footer is footer\.json/);
 });
 
 test('render: the header and phone menu follow header.json', () => {
@@ -98,7 +95,7 @@ test('render: the header and phone menu follow header.json', () => {
   assert.match(m, /<a class="mmenu__big" href="\/about\/" data-nav="\/about\/" data-mm-item>/);
 });
 
-test('linkOut: the project row links to its url link property (a link object or an old text); none: its spot', () => {
+test('linkOut: the project row links to its url link property; none: its spot', () => {
   const nav = { version: 1, header: [{ label: 'Builds', page: 'pag-cwyg', items: 'projects' }] };
   const row = (url) => {
     const projects = base.sources.projects.map((p, i) => (i === 0 ? { ...p, url } : p));
@@ -106,7 +103,6 @@ test('linkOut: the project row links to its url link property (a link object or 
     return header(ctx).match(/dd-link--text" href="([^"]*)"/)?.[1];
   };
   assert.equal(row({ href: 'https://x.example/' }), 'https://x.example/');
-  assert.equal(row('https://x.example/'), 'https://x.example/'); // an old text
   assert.match(row(''), /^\/projects\/#/); // no link: its spot on the page
   assert.match(row({ href: '' }), /^\/projects\/#/);
 });
@@ -133,7 +129,7 @@ test('links: a page by id, an item by id, an href; made into URLs at build time'
     '/photography/people/noor-vermeer/',
   );
   assert.equal(hrefOf(ctx, { href: 'mailto:a@b.c' }), 'mailto:a@b.c');
-  assert.equal(hrefOf(ctx, 'https://bound.example'), 'https://bound.example'); // a bound value
+  assert.equal(hrefOf(ctx, 'https://bound.example'), 'https://bound.example'); // a URL worked out at render ({back})
   assert.equal(hrefOf(ctx, undefined), '');
   const [miss, seen] = warnings(() => hrefOf(ctx, { item: { source: 'people', id: 'itm-none' } }));
   assert.equal(miss, '#');
@@ -204,26 +200,5 @@ test('the header renders no clock, even with leftover timezone and header.clock'
   assert.doesNotMatch(h, />NL</);
   assert.match(h, /class="header__right"/);
   assert.match(h, /data-menu-toggle/);
-});
-
-test('ewcms check: leftover timezone and header.clock are warnings, not problems', () => {
-  assert.deepEqual(
-    checkContent('site.json', {
-      version: 1,
-      name: 'S',
-      url: 'https://x.com',
-      timezone: 'Europe/Amsterdam',
-    }),
-    [],
-  );
-  assert.match(
-    contentWarnings().join(),
-    /"timezone" is gone: the header no longer shows a clock/,
-  );
-  assert.deepEqual(checkContent('strings.json', { version: 1, header: { clock: 'NL' } }), []);
-  assert.match(
-    contentWarnings().join(),
-    /"header.clock" is gone: the header no longer shows a clock/,
-  );
 });
 

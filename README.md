@@ -213,8 +213,7 @@ color-scheme from `content/theme.json` `color.themeColor` and `color.scheme`). T
 folder with no site, copies `default-site/theme/` (tokens, fonts, meta.json) into the new site, which
 owns that copy, and
 `ewcms check` warns when a site's tokens miss any of the default site's before `// @optional` (the type
-scale on a line of its own: the engine has its defaults, and what `content/theme.json` `typography` sets counts;
-docs/THEME-MIGRATION.md). The
+scale on a line of its own: the engine has its defaults, and what `content/theme.json` `typography` sets counts). The
 files reach `main.scss` through the `site-layer` alias (`.generated/theme-layers`: a stub per
 file, the site's or empty: Sass has no optional `@use`); the site's tokens take the core's
 breakpoints as `site-core/tokens`. The engine's styles read the tokens: the core
@@ -1724,7 +1723,7 @@ GSAP tweens the CSS variable `--accent`, which tints the glass UI and the backgr
 `--brand` is the site's fixed color (`content/theme.json` `color.brand`, Theme › Color; left out,
 the theme's own in `theme/tokens.scss`), never tweened: links, the menu's active item, focus
 rings, the header's dot and the glass stay on it; the album `--accent` tints only the background
-glow (docs/THEME-MIGRATION.md).
+glow.
 
 ### Animations: one config, one engine
 
@@ -2265,7 +2264,7 @@ don't change). In the engine: `NAV` is `HEADER` (src/render/files.js), the
 render content's `nav` is `header`, `ROOT_FILES` lists the shared files (the language folder's
 are `LANG_FILES`), and `@site-content` is the content root (`@site-content/animations.json`).
 
-Also in 0.8.0 (see CHANGELOG.md): a site needs its own `theme/` (docs/THEME-MIGRATION.md); the
+Also in 0.8.0 (see CHANGELOG.md): a site needs its own `theme/`; the
 contact form imports `ewcms/server/contact` (was `ewcms/functions/contact`); a List's `heading`,
 `config.seeAll` and `config.properties` are gone (a Text and a Button widget next to the List;
 leftovers only warn); an item template is one section (`name`, `clickable`, `preview.from`,

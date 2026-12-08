@@ -27,8 +27,7 @@
  *              template's
  *
  * A List is only its items: no heading, no See all link. A heading is a Text widget and a See
- * all a Button widget (its link written out), placed on the page's grid next to the List; a
- * leftover "heading" or config.seeAll only warns (warn below), nothing shows it.
+ * all a Button widget (its link written out), placed on the page's grid next to the List.
  *
  * When a value is missing (every widget's Content tab, config.missing: hide | show): item
  * widgets inherit this List's choice unless they set their own (../../layout/missing.js).
@@ -394,31 +393,9 @@ export const list = {
     },
     motion: { animation: 'grid-reveal' },
   },
-  // not problems: a leftover key from an older shape (ewcms check shows it, Save keeps it)
-  warn: (widget) => [
-    ...(widget.config?.properties !== undefined
-      ? [
-          'config.properties is no longer used (the List has no property mapping): its item template names the properties it shows; Duplicate the template to show others',
-        ]
-      : []),
-    ...(widget.heading !== undefined
-      ? [
-          '"heading" is no longer used (a List has no heading): a Text widget above the List shows it; remove the key',
-        ]
-      : []),
-    ...(widget.config?.seeAll !== undefined
-      ? [
-          'config.seeAll is no longer used (a List has no See all link): a Button widget links to the page; remove the key',
-        ]
-      : []),
-  ],
-  // arrangement "rows" is gone; custom items shape
+  // custom items shape
   check: (widget) => {
     const out = [];
-    if (widget.config?.arrangement === 'rows')
-      out.push(
-        'config.arrangement "rows" is gone: write "columns": "1" (Arrangement: "grid" or "carousel")',
-      );
     out.push(...carouselProblems(widget.config));
     const gp = gapProblem(widget.config?.gap);
     if (gp) out.push(gp);

@@ -1,8 +1,7 @@
 /**
  * Space between sections, in grid rows (F90). Not a px/rem token: a whole number of the
  * section's own square cells (--cell). Site-wide only: theme.json layout.sectionSpace and
- * layout.sectionSpacePhone (Theme › Layout). A section has no space of its own (its old
- * sectionSpace / sectionSpacePhone is a gone key, ignored: more above one section is empty
+ * layout.sectionSpacePhone (Theme › Layout). A section has no space of its own (more above one section is empty
  * rows above its widgets).
  *
  * Unset means 0 (existing pages stay put). On phones, an unset phone value uses the same

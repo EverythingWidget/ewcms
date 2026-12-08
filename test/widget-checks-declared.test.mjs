@@ -11,7 +11,6 @@ import { goneOf } from '../src/render/layout/missing.js';
 import { listUses } from '../src/editor/lib/template-origin.js';
 import {
   BUILTIN_WIDGETS,
-  RETIRED_TEMPLATE_WIDGETS,
   TEMPLATE_WIDGETS,
   WIDGET_TYPES,
   registerWidgets,
@@ -87,14 +86,11 @@ test('the built-ins keep their checks, now declared on them', () => {
     problems([{ type: 'list', config: { bogus: 1 } }]).join(),
     /config\.bogus is not an inner List setting/,
   );
-  // Summary and details: its own keys only; the old Side by side and toggle: gone
+  // Summary and details: its own keys only
   assert.match(
     problems([{ type: 'details', extra: 1 }]).join(),
     /Summary and details has only id, .* and config \(not extra\)/,
   );
-  assert.match(problems([{ type: 'sideBySide' }]).join(), /Side by side is gone/);
-  assert.match(problems([{ type: 'toggle' }]).join(), /the toggle is gone/);
-  assert.deepEqual(Object.keys(RETIRED_TEMPLATE_WIDGETS), ['sideBySide', 'toggle']);
   // a Button: an empty bound label or link is enough to leave it out
   const button = {
     id: 'wdg-b001',
@@ -117,7 +113,8 @@ test('guard: the shared checks never branch on a widget type', () => {
   const names = [
     ...BUILTIN_WIDGETS.map((d) => d.type),
     ...TEMPLATE_WIDGETS.map((d) => d.type),
-    ...Object.keys(RETIRED_TEMPLATE_WIDGETS),
+    'sideBySide',
+    'toggle',
   ];
   const any = names.join('|');
   // a widget (widget, w, value, its def) compared by its type with a name, or a list of names

@@ -297,21 +297,6 @@ export const roleColorsProblems = (name) =>
     ? []
     : [`"roleColorsName" must be one of the role colors: ${ROLE_COLORS_NAMES.map((n) => JSON.stringify(n)).join(', ')}, not ${JSON.stringify(name)}`];
 
-/** Leftover pre-rename keys: problems (ewcms check fails) that name the new keys. */
-export const leftoverRoleColorsProblems = (d, where = '') => {
-  const at = where ? `${where}: ` : '';
-  const out = [];
-  if (d.colorThemes !== undefined)
-    out.push(
-      `${at}"colorThemes" is gone: it is "roleColors" now (the Role colors mappings in Theme › Color). Rename "colorThemes" to "roleColors".`,
-    );
-  if (d.colorTheme !== undefined)
-    out.push(
-      `${at}"colorTheme" is gone: it is "roleColorsName" now (which Role colors the site, a section or the header uses, in Theme › Color). Rename "colorTheme" to "roleColorsName".`,
-    );
-  return out;
-};
-
 /** An item template's class: tpl-<id>, ":" and anything else not a class character as "-". */
 export const templateClass = (id) =>
   `tpl-${String(id)
@@ -435,60 +420,6 @@ const buttonRules = (scopes, v) => {
 };
 
 /**
- * Old token names (a site's own CSS, tokens.scss) as aliases of the roles and smart colors,
- * set wherever a role colors is: a site's tokens.scss value still wins on :root. [[name, css]]
- */
-const faded = (n) => `color-mix(in oklab, var(--color-text) ${n}%, var(--color-background))`;
-const toward = (n) => `color-mix(in oklab, var(--color-background), var(--color-text) ${n}%)`;
-export const TOKEN_ALIASES = Object.freeze([
-  ['--bg', 'var(--color-background)'],
-  ['--bg-2', 'var(--color-curtain)'],
-  ['--fg', 'var(--color-text)'],
-  ['--muted', 'var(--smart-faded)'],
-  ['--faint', 'var(--smart-disabled)'],
-  ['--solid-faint', 'var(--smart-faded)'],
-  ['--soft', faded(78)],
-  ['--line', 'var(--color-line)'],
-  ['--brand', 'var(--color-accent)'],
-  ['--on-fg', 'var(--color-background)'],
-  ['--solid-card', toward(12)],
-  ['--solid-card-peek', toward(18)],
-  ['--header-fill', 'var(--smart-header-glass)'],
-  ['--hover-fill', 'color-mix(in oklab, var(--color-text) 8%, transparent)'],
-  ['--hover-fill-soft', 'color-mix(in oklab, var(--color-text) 7%, transparent)'],
-  ['--open-fill', toward(16)],
-]);
-
-/** Color tokens retired (no alias): each color is its role's or smart color's now. */
-export const RETIRED_COLOR_TOKENS = Object.freeze([
-  '--btn-bg',
-  '--btn-fg',
-  '--btn-hover-bg',
-  '--btn-hover-fg',
-  '--nav-active-bg',
-  '--nav-active-fg',
-  '--menu-active-fg',
-  '--selection-bg',
-  '--selection-fg',
-  '--skip-link-bg',
-  '--skip-link-fg',
-  '--tag-border-color',
-]);
-
-/** A list item's fill, once a site token: each item sets its own now (src/widgets/list/style.scss). */
-const ITEM_FILL_TOKENS = ['--item-bg', '--item-bg-hover'];
-
-/**
- * The color tokens a site's tokens.scss may still set that color nothing of the engine (ewcms
- * check warns): the aliases, the retired ones, the item fill and the old --type-<text style>-color.
- */
-export const isOldColorToken = (name) =>
-  TOKEN_ALIASES.some(([alias]) => alias === name) ||
-  RETIRED_COLOR_TOKENS.includes(name) ||
-  ITEM_FILL_TOKENS.includes(name) ||
-  /^--type-[a-z]+-color$/.test(name);
-
-/**
  * The chrome that re-sets Background and Text to its own roles (the header and the phone menu:
  * Header, Header text), so everything in it, smart colors too, follows them.
  */
@@ -511,7 +442,7 @@ export const roleColorsStyle = (theme) => buildCss(theme).replace(/</g, '\\3c ')
  * The role colors as one static stylesheet ('' never: the engine's always apply):
  *   :root { --palette-n }                  the engine's palette (theme.json's is :root:root)
  *   :root, .rc-<name> { … }               each role colors' roles (and its set sub-roles)
- *   …, .tpl-<id> { --smart-…; aliases }    the smart colors, worked out on each element
+ *   …, .tpl-<id> { --smart-… }             the smart colors, worked out on each element
  *   .rc-<name> .tpl-<id> { … }            a template's sub-roles inside one of the role colors
  * Built once per theme.json object.
  */
@@ -544,7 +475,6 @@ function buildCss(theme) {
     `:root { ${decls([...DEFAULT_PALETTE.map((c, i) => [`--palette-${i + 1}`, c]), ['--accent', 'var(--color-accent)']])} }`,
     `${[':root', ...ROLE_COLORS_NAMES.map((n) => `.rc-${n}`), ...chrome, ...ids.map((id) => `.${templateClass(id)}`)].join(', ')} { ${decls([
       ...SMART.map((s) => [s.var, s.css]),
-      ...TOKEN_ALIASES,
     ])} }`,
   ];
   for (const name of ROLE_COLORS_NAMES) {
@@ -642,13 +572,6 @@ const SLOT_TEXT = `a palette slot 1-${PALETTE_SIZE} or a color "#rrggbb"`;
 
 function checkValue(where, v, transparent, glass = false) {
   if (isRoleValue(v, transparent, glass)) return [];
-  // "none" was renamed "transparent": a leftover one says so
-  if (v === 'none')
-    return [
-      transparent
-        ? `"${where}" is "none": use "transparent" (no fill; "none" was renamed)`
-        : `"${where}" can't be "none" (now "transparent"): only a fill can be transparent (Background, Button, Line, Header)`,
-    ];
   if (v === 'transparent')
     return [`"${where}" can't be "transparent": only a fill can (Background, Button, Line, Header)`];
   if (v === 'glass') return [`"${where}" can't be "glass": only Button can`];
@@ -696,10 +619,6 @@ function checkRoles(where, t, keys, extra) {
           : [`"${where}.templates.${id}" is not a template id ("preset:card", "tpl-…")`],
       );
     }
-    if (k === 'heading')
-      return [
-        `"${where}.heading" is not a role any more: Heading is a text style ("${where}.textStyles": { "heading": … }, as Title, Subheading and Statement); left out, a text style follows Text`,
-      ];
     if (!keys.includes(k)) return [`"${where}.${k}" is not a role (${[...keys, ...extra, 'opacity'].join(', ')})`];
     return checkValue(`${where}.${k}`, v, roleOf(k).transparent, roleOf(k).glass);
   });
@@ -707,7 +626,7 @@ function checkRoles(where, t, keys, extra) {
 
 /** Problems of theme.json's palette, roleColors and roleColorsName (validate.js, ewcms check). */
 export function checkColors(d) {
-  const out = leftoverRoleColorsProblems(d);
+  const out = [];
   if (d.palette !== undefined && !ownPaletteOf(d))
     out.push(`"palette" must be ${PALETTE_SIZE} colors "#rrggbb", slot 1 first`);
   out.push(...roleColorsProblems(d.roleColorsName));

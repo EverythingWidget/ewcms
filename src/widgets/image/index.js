@@ -25,11 +25,6 @@ export const image = {
   // setting's inTemplate: a parts field there)
   inTemplate: {
     missing: true,
-    check: (w, at, { gone }) => {
-      if (w.config?.width !== undefined)
-        gone(`${at}.config.width is gone (Image width): give the image its columns (its "layout")`);
-      return [];
-    },
   },
   placement: { media: true, fill: true, place: 'center' },
   settings: [

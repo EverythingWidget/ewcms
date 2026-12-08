@@ -8,8 +8,7 @@
  * So renaming or moving a page, or changing an item's slug, never breaks a link (redirects, the
  * one place paths stay, are for the outside world). A link setting bound to an item's link
  * property ([{ "property" }], layout/elements.js) resolves to that property's link: a source's
- * "link" property stores one of these three (or '' for none). A text there is an old one: it reads
- * as { "href": text } (asLink) and `ewcms check` warns.
+ * "link" property stores one of these three (or '' for none).
  * Menu items (header.json) are links too: { label, page | item | href, ... }.
  */
 import { isId } from './layout/ids.js';
@@ -71,12 +70,8 @@ export function linkProblem(v, extra = []) {
   return null;
 }
 
-/**
- * A link property's stored value as a link: a link as it is, an old text as { href: text },
- * undefined for no link ('', null, undefined). The one place a legacy text becomes a link.
- */
-export const asLink = (v) =>
-  v === undefined || v === null || v === '' ? undefined : typeof v === 'string' ? { href: v } : v;
+/** A link property's stored value as a link: the link object, undefined for no link ('', null, undefined). */
+export const asLink = (v) => (v === undefined || v === null || v === '' ? undefined : v);
 
 /** The page route of a page id (ctx.routes: fixed pages only; [param] pages have no one URL). */
 export const pageRoute = (ctx, id) =>
@@ -95,6 +90,7 @@ export function hrefOf(ctx, link, where = 'a link') {
     warnOnce(`${where} has an unsafe URL: "#"`, 'links');
     return '#';
   };
+  // a text: a URL worked out at render ({back}, the page around this one), not a stored link
   if (typeof link === 'string') return safe(link);
   switch (linkKind(link)) {
     case 'href':

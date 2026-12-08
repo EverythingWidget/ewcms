@@ -1,16 +1,12 @@
 // Space between sections, in grid rows (F90): site-wide only, theme.json layout.sectionSpace /
-// layout.sectionSpacePhone (Theme › Layout). A section's own sectionSpace / sectionSpacePhone
-// is gone: a warning, ignored by the renderer.
+// layout.sectionSpacePhone (Theme › Layout).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
 import { checkLayout, layoutVars } from '../src/render/layout/contain.js';
 import * as layout from '../src/render/layout/index.js';
 
 const { clampSpaceRows, sectionVars, siteSectionSpaceOf, siteSectionSpacePhoneOf } = layout;
-const F = 'pages/test/index.json';
-const page = (sections) => ({ version: 1, kind: 'page', id: 'pag-t090', sections });
 const sec = (more = {}) => ({ id: 'sec-aaaa', widgets: [], ...more });
 
 test('unset is 0: a site without sectionSpace adds no space', () => {
@@ -45,21 +41,6 @@ test('layout.sectionSpace is a whole number of rows from 0 to 999', () => {
   assert.equal(clampSpaceRows(-3), 0);
   assert.equal(clampSpaceRows(2000), 999);
   assert.equal(clampSpaceRows(undefined), null);
-});
-
-test("a section's own sectionSpace / sectionSpacePhone is gone: a warning, never a problem", () => {
-  assert.deepEqual(checkContent(F, page([sec()])), []);
-  assert.deepEqual(contentWarnings(), []);
-  assert.deepEqual(checkContent(F, page([sec({ sectionSpace: 8 })])), []);
-  assert.deepEqual(contentWarnings(), [
-    'section 1: "sectionSpace" is gone: the space between sections is the site\'s, Space between sections in Theme › Layout ("layout.sectionSpace" in content/theme.json); for more above one section, leave empty rows above its widgets. Remove "sectionSpace" (it was 8)',
-  ]);
-  // any value, even one that was never valid: still only a warning (the key is ignored)
-  assert.deepEqual(checkContent(F, page([sec(), sec({ id: 'sec-bbbb', sectionSpace: -1, sectionSpacePhone: 0 })])), []);
-  assert.deepEqual(
-    contentWarnings().map((w) => w.split(' is gone')[0]),
-    ['section 2: "sectionSpace"', 'section 2: "sectionSpacePhone"'],
-  );
 });
 
 test('the renderer ignores a section\'s sectionSpace: no --sspace / --msspace, nothing else changes', () => {

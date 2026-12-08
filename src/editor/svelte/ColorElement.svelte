@@ -389,8 +389,8 @@
   {@const p = previewOf(theme(), name)}
   <span
     class={['cchip', !p.background && 'is-transparent']}
-    style:--bg={p.background || 'transparent'}
-    style:--fg={p.title || 'currentColor'}
+    style:--chip-bg={p.background || 'transparent'}
+    style:--chip-fg={p.title || 'currentColor'}
     style:--tx={p.text || 'currentColor'}
     style:--ac={p.accent || 'currentColor'}
     aria-hidden="true"
@@ -573,7 +573,7 @@
     margin-left: auto;
     padding: 0 var(--space-1);
     border-radius: var(--radius-sm);
-    background: var(--bg);
+    background: var(--chip-bg);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
     font-size: var(--fs-sm);
     line-height: 20px;
@@ -587,7 +587,7 @@
     }
 
     b {
-      color: var(--fg);
+      color: var(--chip-fg);
       font-weight: 500;
     }
   }

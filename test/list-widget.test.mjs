@@ -12,7 +12,7 @@ import { setEditable } from '../src/render/helpers.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { bindingProblems } from '../src/render/layout/bindings.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent } from '../src/render/validate.js';
 import { CORE_STRINGS } from '../src/render/strings.js';
 import { PRESETS, factsRuns, namesOf } from '../src/widgets/list/presets.js';
 import { nextItemIndex } from '../src/widgets/list/client.js';
@@ -413,7 +413,7 @@ test('{items} is offered under Count of this List, only on a List', () => {
 
 // step 3c
 
-test('Arrangement Rows is rejected: write columns 1', () => {
+test('Arrangement "rows" is not an arrangement: one of grid, carousel', () => {
   const ids = new Set();
   const w = newWidget('list', ids);
   const page = { version: 1, kind: 'page', id: 'pag-li03', sections: [newSection(ids, [w])] };
@@ -421,9 +421,7 @@ test('Arrangement Rows is rejected: write columns 1', () => {
     ...page,
     sections: [newSection(ids, [{ ...w, config: { ...w.config, arrangement: 'rows' } }])],
   }).join('; ');
-  assert.match(msg, /config\.arrangement "rows" is gone/);
-  assert.match(msg, /columns": "1"/);
-  assert.doesNotMatch(msg, /one of grid, rows/);
+  assert.match(msg, /"config\.arrangement" must be one of grid, carousel/);
 });
 
 test('arrow keys move between items in a multi-column grid', () => {
@@ -743,48 +741,6 @@ test('resolveCustomItem: every key always present, empty when missing', () => {
   assert.deepEqual(Object.keys(shown.items[0]).sort(), keys);
 });
 
-test('Image grid, Project list, Album cards and Album (the item) are gone: rejected, pointing to List', () => {
-  assert.equal(WIDGET_TYPES.grid, undefined);
-  assert.equal(WIDGET_TYPES.projects, undefined);
-  assert.equal(WIDGET_TYPES.albums, undefined);
-  assert.equal(WIDGET_TYPES.album, undefined);
-  const page = (type) => ({
-    version: 1,
-    kind: 'page',
-    id: 'pag-old',
-    sections: [{ id: 'sec-old', widgets: [{ id: 'wdg-old', type }] }],
-  });
-  assert.match(
-    checkContent('pages/x/index.json', page('grid')).join('; '),
-    /Image grid \("grid"\) is gone: use a List/,
-  );
-  assert.match(
-    checkContent('pages/x/index.json', page('projects')).join('; '),
-    /Project list \("projects"\) is gone: use a List/,
-  );
-  assert.match(
-    checkContent('pages/x/index.json', page('albums')).join('; '),
-    /Album cards \("albums"\) is gone: use a List/,
-  );
-  assert.match(
-    checkContent('pages/x/index.json', page('album')).join('; '),
-    /Album \(the item\) \("album"\) is gone: use a List/,
-  );
-});
-
-test('Image panels is gone: a "panels" widget is rejected, pointing to List', () => {
-  assert.equal(WIDGET_TYPES.panels, undefined);
-  const page = {
-    version: 1,
-    kind: 'page',
-    id: 'pag-oldp',
-    sections: [{ id: 'sec-oldp', widgets: [{ id: 'wdg-oldp', type: 'panels', panels: [] }] }],
-  };
-  const out = checkContent('pages/x/index.json', page).join('; ');
-  assert.match(out, /Image panels \("panels"\) is gone: use a List \("list"\)/);
-  assert.match(out, /"custom": true/);
-});
-
 // ---- which properties a preset shows: each role the property of its own name (no mapping)
 /** base with a "shots" source: title "name", images "cover" and "still" (no "image"). */
 const shotsSchema = (props) => ({ title: 'name', label: 'Shots', properties: props });
@@ -845,56 +801,15 @@ test('a source whose image is "cover": Card without an image, its items still wh
   assert.ok(!seen.some((w) => /have no \{/.test(w)), seen.join());
 });
 
-test('no property mapping: no hook, a leftover config.properties is ignored and only warned', () => {
+test('no property mapping: no hook, a leftover config.properties is ignored', () => {
   assert.equal(WIDGET_TYPES.list.mapping, undefined);
   const plain = list({ template: 'preset:card' }, shots(), coverOnly).html;
   const old = list({ template: 'preset:card', properties: { image: 'still' } }, shots(), coverOnly);
   assert.deepEqual(srcs(old.el), []); // not mapped
   assert.equal(old.html.replace(/w-ls\d+/g, ''), plain.replace(/w-ls\d+/g, ''));
-  // ewcms check: a warning, not a problem
-  const leftover = {
-    ...newWidget('list', new Set()),
-    id: 'wdg-map1',
-    config: { properties: { image: 'still' } },
-  };
-  assert.deepEqual(WIDGET_TYPES.list.check(leftover), []);
-  assert.match(WIDGET_TYPES.list.warn(leftover).join(), /config\.properties is no longer used/);
-  assert.deepEqual(WIDGET_TYPES.list.warn({ ...leftover, config: {} }), []);
-  const page = {
-    version: 1,
-    kind: 'page',
-    id: 'pag-map1',
-    title: 'X',
-    sections: [
-      { id: 'sec-map1', widgets: [{ ...leftover, source: { mode: 'all', from: 'people' } }] },
-    ],
-  };
-  assert.deepEqual(checkContent('pages/x/index.json', page), []);
-  assert.match(contentWarnings().join(), /List.*config\.properties is no longer used/);
-  checkContent('pages/x/index.json', { ...page, sections: [] });
-  assert.deepEqual(contentWarnings(), []); // emptied at each check
 });
 
-test('an inner List leftover config.properties is also only warned', () => {
-  const t = template({
-    name: 'P',
-    widgets: onGrid([
-      {
-        type: 'list',
-        role: 'images',
-        source: { mode: 'all', from: 'people' },
-        config: { template: 'preset:card', columns: '4', properties: { image: 'still' } },
-      },
-    ]),
-  });
-  assert.deepEqual(checkContent('templates/tpl-map1.json', t), []);
-  assert.match(
-    contentWarnings().join(),
-    /sections\.0\.widgets\.0 \(List\): config\.properties is no longer used/,
-  );
-});
-
-test('no heading, no See all: a leftover heading or config.seeAll renders nothing and only warns', () => {
+test('no heading, no See all: a leftover heading or config.seeAll renders nothing', () => {
   // the List is only its items: nothing before them, whatever is left over
   const old = list({ seeAll: true }, { heading: 'Models' });
   assert.equal(
@@ -908,44 +823,6 @@ test('no heading, no See all: a leftover heading or config.seeAll renders nothin
   const fresh = newWidget('list', new Set());
   assert.equal(fresh.heading, undefined);
   assert.equal(fresh.config.seeAll, undefined);
-  // ewcms check: warnings, not problems (on a page)
-  const leftover = { ...fresh, id: 'wdg-hd01', heading: 'Models', config: { seeAll: true } };
-  assert.deepEqual(WIDGET_TYPES.list.check(leftover), []);
-  const warned = WIDGET_TYPES.list.warn(leftover).join('; ');
-  assert.match(warned, /"heading" is no longer used/);
-  assert.match(warned, /config\.seeAll is no longer used/);
-  assert.match(WIDGET_TYPES.list.warn({ ...leftover, heading: '' }).join(), /"heading"/);
-  assert.deepEqual(WIDGET_TYPES.list.warn({ ...fresh, config: {} }), []);
-  const page = {
-    version: 1,
-    kind: 'page',
-    id: 'pag-hd01',
-    title: 'X',
-    sections: [
-      { id: 'sec-hd01', widgets: [{ ...leftover, source: { mode: 'all', from: 'people' } }] },
-    ],
-  };
-  assert.deepEqual(checkContent('pages/x/index.json', page), []);
-  assert.match(contentWarnings().join(), /List.*"heading" is no longer used/);
-  assert.match(contentWarnings().join(), /List.*config\.seeAll is no longer used/);
-  // an inner List's leftover heading: warned too
-  const t = template({
-    name: 'P',
-    widgets: onGrid([
-      {
-        type: 'list',
-        role: 'images',
-        heading: 'Images',
-        source: { mode: 'all', from: 'people' },
-        config: { template: 'preset:card', columns: '4' },
-      },
-    ]),
-  });
-  assert.deepEqual(checkContent('templates/tpl-hd01.json', t), []);
-  assert.match(
-    contentWarnings().join(),
-    /sections\.0\.widgets\.0 \(List\): "heading" is no longer used/,
-  );
   // the strings: no See all
   assert.equal(CORE_STRINGS.list.seeAll, undefined);
 });

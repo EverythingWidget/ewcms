@@ -68,39 +68,6 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   for (const d of [root, other, bare]) fs.rmSync(d, { recursive: true, force: true });
 });
 
-test('theme/theme.json is theme/meta.json: a leftover one is not read, and check names it', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
-  fs.mkdirSync(path.join(root, 'theme'));
-  fs.writeFileSync(path.join(root, 'theme/theme.json'), JSON.stringify(meta));
-  const site = loadSiteConfig(root);
-  assert.deepEqual(site.themeMeta, {});
-  assert.equal('theme' in site, false); // `theme` is content/theme.json only
-  assert.match(
-    themeWarning(site),
-    /theme\/theme\.json is now theme\/meta\.json .*git mv theme\/theme\.json theme\/meta\.json/,
-  );
-  fs.renameSync(path.join(root, 'theme/theme.json'), path.join(root, 'theme/meta.json'));
-  assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /theme\/theme\.json/);
-  // a themeColor or colorScheme left in meta.json: named (they are content/theme.json "color" now)
-  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
-  fs.mkdirSync(path.join(other, 'theme'));
-  fs.writeFileSync(
-    path.join(other, 'theme/meta.json'),
-    JSON.stringify({ ...meta, themeColor: '#000000' }),
-  );
-  assert.match(
-    themeWarning(loadSiteConfig(other)),
-    /theme\/meta\.json "themeColor" is not used: the theme-color is content\/theme\.json/,
-  );
-  // meta already has colorScheme (the fixture): named too
-  assert.match(
-    themeWarning(loadSiteConfig(other)),
-    /theme\/meta\.json "colorScheme" is not used: the color-scheme is content\/theme\.json/,
-  );
-  fs.rmSync(other, { recursive: true, force: true });
-  fs.rmSync(root, { recursive: true, force: true });
-});
-
 test('the default site theme: every colour in its tokens; the engine styles none of its own', () => {
   const defaultSite = JSON.parse(
     fs.readFileSync(path.join(DEFAULT_SITE_THEME, 'meta.json'), 'utf8'),

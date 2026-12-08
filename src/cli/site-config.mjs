@@ -32,9 +32,6 @@ import { createRequire } from 'node:module';
 import { enginePath } from './engine.mjs';
 
 export const CONFIG_FILE = 'ewcms.config.mjs';
-/** The old config's name (read no more): a folder with it is a site all the same (scaffold.mjs). */
-export const LEGACY_CONFIG_FILE = 'site.config.mjs';
-
 export const DEFAULTS = Object.freeze({
   contentDir: 'content/en',
   mediaDir: 'media',

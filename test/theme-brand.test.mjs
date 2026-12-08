@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { parseHTML } from 'linkedom';
 import { applyColorScheme, applyRoleColors, applyThemeVars } from '../src/editor/theme-vars.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent } from '../src/render/validate.js';
 import { head } from '../src/render/shell/layout.js';
 import { brandOf, checkTheme, schemeOf, themeColorOf, themeVarList, themeVars, THEME_VARS } from '../src/render/theme.js';
 
@@ -54,29 +54,6 @@ test('glass follows the role colors (Accent tint) on each glass element; the alb
   assert.match(read('src/widgets/button/index.js'), /class="btn glass"/);
 });
 
-test('leftover site.json look keys are only warnings: accent, themeColor, type, typography, layout', () => {
-  const site = {
-    version: 1,
-    name: 'X',
-    url: 'https://example.com',
-    accent: '#cfc8b8',
-    themeColor: '#050505',
-    type: { heading: { min: 1 } },
-    typography: {},
-    layout: { containedCols: 3 },
-  };
-  assert.deepEqual(checkContent('site.json', site), []);
-  const w = contentWarnings().join('\n');
-  assert.match(w, /"accent" is no longer used: set the brand color in content\/theme\.json/);
-  assert.match(w, /"themeColor" moved to content\/theme\.json "color": \{ "themeColor" \}/);
-  assert.match(w, /"type" moved to content\/theme\.json "typography"/);
-  assert.match(w, /"typography" is not a site setting/);
-  assert.match(w, /"layout" moved to content\/theme\.json "layout"/);
-  const clean = { version: 1, name: 'X', url: 'https://example.com' };
-  assert.deepEqual(checkContent('site.json', clean), []);
-  assert.deepEqual(contentWarnings(), []);
-});
-
 test('theme.json: color (#rrggbb only), typography, layout; nothing else', () => {
   const ok = {
     version: 1,
@@ -102,7 +79,7 @@ test('theme.json: color (#rrggbb only), typography, layout; nothing else', () =>
     /"color\.accent" is not a color setting/,
   );
   assert.match(checkTheme({ color: '#ffffff' }).join(), /"color" must be an object/);
-  assert.match(checkTheme({ type: {} }).join(), /"type" is "typography" now/);
+  assert.match(checkTheme({ type: {} }).join(), /"type" is not a theme setting/);
   assert.match(checkTheme({ fonts: {} }).join(), /"fonts" is not a theme setting/);
   assert.match(
     checkTheme({ typography: { heading: { min: 0 } } }).join(),

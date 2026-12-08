@@ -9,7 +9,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { requiredPart, themeWarning } from '../src/cli/cli.mjs';
 import { loadSiteConfig } from '../src/cli/site-config.mjs';
-import { isOldColorToken } from '../src/render/colors.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const defaultSite = fs.readFileSync(path.join(root, 'default-site/theme/tokens.scss'), 'utf8');
@@ -74,22 +73,11 @@ test('F86: each text style reads its weight and tracking, and its colour sub-rol
   }
 });
 
-test('F94: the body font is --f-body (no --f-mono left in the site CSS); check names the rename', () => {
+test('F94: the body font is --f-body (no --f-mono left in the site CSS)', () => {
   assert.doesNotMatch(css, /--f-mono/);
   assert.match(css, /body \{[^}]*font-family: var\(--f-body\)/);
   assert.match(requiredPart(defaultSite), /^ {2}--f-body: /m);
   assert.doesNotMatch(defaultSite, /--f-mono/);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-fbody-'));
-  fs.mkdirSync(path.join(dir, 'theme'));
-  fs.writeFileSync(
-    path.join(dir, 'theme/tokens.scss'),
-    requiredPart(defaultSite).replace('--f-body:', '--f-mono:'),
-  );
-  assert.match(
-    themeWarning(loadSiteConfig(dir)),
-    /misses 1 token\(s\) of the look \(--f-body\).* --f-mono is now --f-body: rename it\./,
-  );
-  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('ewcms check asks only for the tokens before @optional', () => {
@@ -200,33 +188,4 @@ test('F98: the Heading has a phone size capped at its max, as the Title', () => 
       s,
     );
   }
-});
-
-test('M1: check warns about color tokens a site still sets (they color nothing of the engine)', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
-  try {
-    fs.mkdirSync(path.join(root, 'theme'));
-    const tokens = (body) => fs.writeFileSync(path.join(root, 'theme/tokens.scss'), `:root {\n${body}\n}\n`);
-    tokens(
-      [
-        '  --bg: #050505;',
-        '  --btn-bg: #fff;',
-        '  --type-label-color: #999;',
-        '  // --fg: #fff;',
-        '  --hero-fg: #fff;',
-        '  --error: #e5776b;',
-      ].join('\n'),
-    );
-    const w = themeWarning(loadSiteConfig(root));
-    assert.match(w, /theme\/tokens\.scss sets 3 color token\(s\) \(--bg, --btn-bg, --type-label-color\)/);
-    assert.match(w, /content\/theme\.json "palette" and "roleColors"/);
-    // fixed by design (text over an image, the error colour, shades), or commented out: nothing to say
-    tokens('  --hero-fg: #fff;\n  --error: #e5776b;\n  // --bg: #000;');
-    assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /color token/);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-  // the default site sets none
-  const set = [...defaultSite.replace(/\/\/.*$/gm, '').matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]);
-  assert.deepEqual(set.filter(isOldColorToken), []);
 });

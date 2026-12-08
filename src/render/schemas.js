@@ -149,10 +149,10 @@ const empty = (v) => v === undefined || v === null || v === '';
 function checkValue(f, v, imageExists) {
   if (empty(v) && f.type !== 'images') return [];
   const want = (what) => [`must be ${what}`];
-  // a link: a link object like every other link (page, item or href); an old text is its href
+  // a link: a link object like every other link (page, item or href)
   if (f.type === 'link') {
     const bad = linkProblem(asLink(v));
-    return bad ? [`must be a link: ${bad}`] : [];
+    return bad ? [bad] : [];
   }
   switch (f.type) {
     case 'number':
@@ -233,26 +233,6 @@ export function checkSources(content) {
   );
 }
 
-/**
- * Link values still stored as text (the old form: "/about/", "https://…"), for `ewcms check` to
- * warn about; they still work (asLink reads one as { "href": text }). Not '' (no link):
- * ["content/en/sources/projects.json: item 1 (Grok): "Url" is a text: write { "href": "https://…" }"].
- */
-export function sourceWarnings(content) {
-  return Object.keys(content.sources || {}).flatMap((id) => {
-    const list = content.sources[id];
-    const schema = schemaOf(content, id);
-    if (!Array.isArray(list)) return [];
-    return list.flatMap((item, i) =>
-      (schema.properties || [])
-        .filter((f) => f.type === 'link' && typeof item?.[f.key] === 'string' && item[f.key])
-        .map((f) => {
-          const title = itemTitle(item, schema);
-          return `${contentPath(sourceFile(id))}: item ${i + 1}${title ? ` (${title})` : ''}: "${f.label || labelOf(f.key)}" is a text, a link is an object: write ${JSON.stringify({ href: item[f.key] })}`;
-        }),
-    );
-  });
-}
 
 /** A new item for a source: a new id, every schema property empty (text '', number 0 (a year: this year), false, []), a unique slug and title. */
 export function newItemOf(schema, list = []) {

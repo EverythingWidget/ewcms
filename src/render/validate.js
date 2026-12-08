@@ -37,8 +37,6 @@ import { CORE_STRINGS } from './strings.js';
 import { checkTheme } from './theme.js';
 import { checkSchema } from './schemas.js';
 import {
-  RETIRED_TEMPLATE_WIDGETS,
-  RETIRED_WIDGETS,
   TEMPLATE_WIDGETS,
   WIDGET_TYPES,
   widgetType,
@@ -65,7 +63,7 @@ import { bindTypeOf } from './layout/bindings.js';
 import { isPropertyElement, isElements, isWhole, NAME } from './layout/elements.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
-import { checkPagePalette, leftoverRoleColorsProblems, roleColorsProblems } from './colors.js';
+import { checkPagePalette, roleColorsProblems } from './colors.js';
 import { checkHeaderRows } from './header-rows.js';
 import { checkMenu } from './header-menu.js';
 import { styleProblems } from '../widgets/list/item-style.js';
@@ -120,26 +118,7 @@ const required = (data, keys, kind) =>
     .filter((k) => (kind === 'object' ? !isObject(data[k]) : typeof data[k] !== kind))
     .map((k) => `"${k}" must be ${kind === 'object' ? 'an object' : `a ${kind}`}`);
 
-/** site.json keys that are content/theme.json's now: the warning for a leftover one. */
-const MOVED_TO_THEME = {
-  accent:
-    '"accent" is no longer used: set the brand color in content/theme.json "color": { "brand" } (Theme › Color).',
-  themeColor:
-    '"themeColor" moved to content/theme.json "color": { "themeColor" }: site.json\'s is ignored.',
-  type: '"type" moved to content/theme.json "typography" (Theme › Typography): site.json\'s is ignored.',
-  typography: '"typography" is not a site setting: text sizes are content/theme.json "typography".',
-  layout:
-    '"layout" moved to content/theme.json "layout" (Theme › Layout): site.json\'s is ignored.',
-};
-
 function checkSite(d) {
-  // leftovers: the look is content/theme.json's (ignored here, only a warning)
-  for (const [key, warning] of Object.entries(MOVED_TO_THEME))
-    if (d[key] !== undefined) warnings.push(warning);
-  if (d.timezone !== undefined)
-    gone(
-      '"timezone" is gone: the header no longer shows a clock. Remove "timezone" from site.json.',
-    );
   return [
     ...required(d, ['name', 'url'], 'string'),
     ...optional(d, {
@@ -182,12 +161,6 @@ function checkCustomCode(cc, keys) {
   const out = [];
   const list = keys.join(', ');
   for (const k of Object.keys(cc)) {
-    if (k === 'head') {
-      out.push(
-        'customCode.head is gone: it is "headEnd" now (End of <head> in Site settings). Rename "head" to "headEnd".',
-      );
-      continue;
-    }
     if (!keys.includes(k)) {
       out.push(`customCode.${k} is not a custom-code slot (${list})`);
       continue;
@@ -224,7 +197,6 @@ function checkCustomCodeSlot(v, at) {
 function checkHeader(d) {
   const out = optional(d, { header: 'array', logo: 'string', cta: 'object' });
   // its role colors (left out: the site's); the header's background options come later
-  out.push(...leftoverRoleColorsProblems(d));
   out.push(...roleColorsProblems(d.roleColorsName));
   // its height in grid rows (the Header's Style tab: header-rows.js); left out, the theme's
   out.push(...checkHeaderRows(d));
@@ -237,8 +209,6 @@ function checkHeader(d) {
       if (p) out.push(`cta: ${p}`);
     }
   }
-  if (d.footer !== undefined)
-    gone('"footer" is gone: the footer is footer.json, sections like a page');
   const check = (item, where, { nest }) => {
     if (!isObject(item)) return out.push(`${where} must be an object`);
     const name = `${where}${typeof item.label === 'string' ? ` ("${item.label}")` : ''}`;
@@ -340,8 +310,6 @@ function checkDoc(file, d) {
     out.push('"transition" must be { "curtain": "off" } or left out (the site\'s curtain)');
   // a [param] page: its main widget decides which pages exist (layout/source.js)
   const template = isTemplate(pageIdOf(file));
-  if (d.template !== undefined)
-    gone('"template" is gone: a [param] page\'s main widget decides its pages ("main")');
   if (d.main !== undefined && !template) out.push('"main" is only for [param] pages');
   else if (d.main !== undefined && !isId(d.main, 'wdg'))
     out.push('"main" must be the id of one of its widgets ("wdg-7qpa")');
@@ -475,17 +443,9 @@ function checkSection(s, at) {
       bad('phone.rows.min', `a whole number of rows from 1 to ${MAX_MIN_ROWS}`);
   }
   if (s.width !== undefined && !WIDTHS.includes(s.width)) bad('width', WIDTHS.join(' or '));
-  out.push(...leftoverRoleColorsProblems(s, where));
   out.push(...roleColorsProblems(s.roleColorsName).map((p) => `${where}: ${p}`));
   out.push(...backgroundProblems(s.background).map((p) => `${where}: ${p}`));
   if (s.enabled !== undefined && typeof s.enabled !== 'boolean') bad('enabled', 'true or false');
-  // a section's own space above it is gone: the space between sections is the site's
-  // (theme.json layout.sectionSpace, layout/space.js); more above one: empty rows
-  for (const key of ['sectionSpace', 'sectionSpacePhone'])
-    if (s[key] !== undefined)
-      gone(
-        `${where}: "${key}" is gone: the space between sections is the site's, Space between sections in Theme › Layout ("layout.${key}" in content/theme.json); for more above one section, leave empty rows above its widgets. Remove "${key}" (it was ${JSON.stringify(s[key])})`,
-      );
   if (!Array.isArray(s.widgets)) return [...out, `${where}: "widgets" must be a list`];
   return [
     ...out,
@@ -527,8 +487,8 @@ function sourceProblems(src, t) {
 }
 
 /**
- * The last checkContent's warnings: things to tell, not problems (a widget type's `warn`, e.g.
- * a List's leftover config.properties). Emptied at each checkContent.
+ * The last checkContent's warnings: things to tell, not problems (a widget type's `warn`,
+ * an unknown widget type). Emptied at each checkContent.
  */
 const warnings = [];
 export const contentWarnings = () => [...warnings];
@@ -538,7 +498,6 @@ export const contentWarnings = () => [...warnings];
  * problems (a wrong value, a retired widget type, an old shape the renderer can't read) stay
  * problems.
  */
-const gone = (message) => warnings.push(message);
 /** A widget of a type nobody registered: skipped when rendered, so only a warning. */
 const unknownType = (at, type) =>
   warnings.push(
@@ -558,7 +517,6 @@ function gridProblems(w) {
     out.push('"aspect" must be a ratio like "4:5"');
   if (w.layer !== undefined && !Number.isInteger(w.layer))
     out.push('"layer" must be a whole number');
-  if (w.z !== undefined) gone('"z" is "layer" now (its Layer): "z" is ignored');
   out.push(...checkScale(w), ...checkPlacement(w));
   const enabled = isObject(w.config) ? w.config.enabled : undefined;
   if (enabled !== undefined && typeof enabled !== 'boolean')
@@ -570,7 +528,6 @@ function gridProblems(w) {
 function checkWidget(widget, where) {
   if (!isObject(widget)) return [`${where} must be an object`];
   if (typeof widget.type !== 'string') return [`${where} needs a "type"`];
-  if (RETIRED_WIDGETS[widget.type]) return [`${where}: ${RETIRED_WIDGETS[widget.type]}`];
   const t = WIDGET_TYPES[widget.type];
   const name = t ? `${where} (${t.label})` : where;
   const out = [];
@@ -689,8 +646,6 @@ function checkWidget(widget, where) {
     if (pv !== undefined && !c.phone.options.some(([o]) => o === pv))
       bad(`config.${c.phone.key}`, `one of ${c.phone.options.map(([o]) => o).join(', ')}`);
     const v = widget.config[c.key];
-    // list.check already names the replacement for arrangement "rows"
-    if (c.key === 'arrangement' && v === 'rows') continue;
     if (v === undefined || (c.empty && v === '') || isElements(v) || old.has(`config.${c.key}`))
       continue;
     // a list in config (List custom items): shape is the type's check(), not a string
@@ -769,19 +724,13 @@ export function checkContent(file, data) {
   if (file === ANIMATIONS) return checkAnimations(d);
   if (file === HEADER) return checkHeader(d);
   if (file === STRINGS) {
-    if (d.footer !== undefined)
-      gone('"footer" is gone: the footer is footer.json, sections like a page');
-    if (isObject(d.header) && d.header.clock !== undefined)
-      gone(
-        '"header.clock" is gone: the header no longer shows a clock. Remove "clock" from strings.json "header".',
-      );
     // the groups of UI text (src/render/strings.js CORE_STRINGS): objects of strings
     return optional(d, Object.fromEntries(Object.keys(CORE_STRINGS).map((g) => [g, 'object'])));
   }
   if (file === IMAGES)
     return isObject(d.images) ? checkImages(d.images) : ['"images" must be an object'];
   if (docKindOf(file)) return checkDoc(file, d);
-  if (templateIdOf(file)) return checkItemTemplate(d, templateIdOf(file));
+  if (templateIdOf(file)) return checkItemTemplate(d);
   return [];
 }
 
@@ -799,7 +748,7 @@ const ROLE = /^[a-z][a-z0-9-]*$/;
  * out) or "custom" with rows.min. No "source" on a widget but an inner List's (the List gives
  * each copy its item).
  */
-export function checkItemTemplate(d, id = '<template id>') {
+export function checkItemTemplate(d) {
   const out = [];
   if (d.kind !== 'template') out.push('"kind" must be "template"');
   if (typeof d.name !== 'string' || !d.name.trim())
@@ -809,30 +758,10 @@ export function checkItemTemplate(d, id = '<template id>') {
   if (d.clickable !== undefined && typeof d.clickable !== 'boolean')
     out.push('"clickable" must be true or false');
   out.push(...previewProblems(d.preview));
-  // retired by the template grid (step I): what replaced each
-  for (const [k, msg] of Object.entries(RETIRED_TEMPLATE_KEYS))
-    if (d[k] !== undefined) gone(`"${k}" is gone: ${msg}`);
-  if (isObject(d.style)) {
-    for (const [k, msg] of Object.entries(RETIRED_STYLE_KEYS))
-      if (d.style[k] !== undefined) gone(`"style.${k}" is gone: ${msg}`);
-    // the item's fill: the Role colors' (one fill), its value named for the move
-    for (const k of FILL_STYLE_KEYS)
-      if (d.style[k] !== undefined)
-        gone(
-          `"style.${k}" is gone: an item's fill (on hover too) is its template's Background in` +
-            ` content/theme.json, "roleColors.<theme>.templates.${id}.background" (left out or` +
-            ` "transparent": no fill, the section shows through). Remove "style.${k}"` +
-            ` (it was ${JSON.stringify(d.style[k])})`,
-        );
-  }
   out.push(
     ...styleProblems(
       isObject(d.style)
-        ? Object.fromEntries(
-            Object.entries(d.style).filter(
-              ([k]) => !RETIRED_STYLE_KEYS[k] && !FILL_STYLE_KEYS.includes(k),
-            ),
-          )
+        ? d.style
         : d.style,
     ),
   );
@@ -842,7 +771,6 @@ export function checkItemTemplate(d, id = '<template id>') {
     'basedOn',
     'clickable',
     'preview',
-    ...Object.keys(RETIRED_TEMPLATE_KEYS),
     'style',
     'sections',
   ];
@@ -978,25 +906,6 @@ const TEMPLATE_ONLY_KEYS = {
 };
 
 /** Template keys retired by the template grid (step I), and what replaced each. */
-const RETIRED_TEMPLATE_KEYS = {
-  opens:
-    'a "details" widget (Summary and details) on the template: its "config.template" holds the details, "config.several" is "opens.several"',
-  imageFirst: 'the image\'s place is its own "layout" on the template\'s grid',
-};
-/** An item template's old fill keys: its Role colors' Background is its one fill now. */
-const FILL_STYLE_KEYS = ['background', 'hoverBackground'];
-/** Item style keys the template grid took over. */
-const RETIRED_STYLE_KEYS = {
-  padding: "the space inside an item is the template's grid: place the widgets where they go",
-  spacing: 'the space between widgets is their rows on the template\'s grid (or a link\'s "gap")',
-  imageRatio: 'the image widget\'s own size: "size": "aspect" with "aspect": "4:5"',
-  imageFit: 'the image widget\'s own fit ("box")',
-  imagePlacement: 'the image widget\'s "layout" (above, beside: where you place it)',
-  textOverImage: 'place the text over the image on the grid (a higher "layer")',
-  align: "each text widget's own alignment",
-  titleSize: "the title text widget's own style",
-};
-
 /**
  * One widget of an item template at `at`: its problems. What a type adds is declared on it
  * (src/widgets/index.js): a template-only type's own check and keys (Summary and details), its
@@ -1006,11 +915,6 @@ const RETIRED_STYLE_KEYS = {
 function checkTemplateWidget(w, at) {
   const out = [];
   if (!isObject(w)) return [`${at} must be an object`];
-  if (RETIRED_TEMPLATE_WIDGETS[w.type]) return [`${at}: ${RETIRED_TEMPLATE_WIDGETS[w.type]}`];
-  if (w.details !== undefined)
-    gone(
-      `${at}.details is gone: the details are a template of their own, named by a "details" widget's "config.template"`,
-    );
   const def = widgetType(w.type);
   if (def?.templateOnly) {
     out.push(...(def.check?.(w, at) || []));
@@ -1025,7 +929,6 @@ function checkTemplateWidget(w, at) {
       );
     return out;
   }
-  if (RETIRED_WIDGETS[w.type]) return [`${at}: ${RETIRED_WIDGETS[w.type]}`];
   if (!def) {
     // only a warning, as on a page and in the footer: the render skips it
     unknownType(at, w.type);
@@ -1033,7 +936,7 @@ function checkTemplateWidget(w, at) {
   }
   if (w.source !== undefined && !def.inTemplate?.source)
     out.push(`${at}: no "source" in a template: the List gives each copy its item`);
-  out.push(...(def.inTemplate?.check?.(w, at, { gone }) || []));
+  out.push(...(def.inTemplate?.check?.(w, at) || []));
   // on the grid, as a page's widget: the one grid check (layout, size, aspect, layer, box,
   // place, scale, config.enabled)
   if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be a widget id like "wdg-7qpa"`);
@@ -1044,10 +947,6 @@ function checkTemplateWidget(w, at) {
     if (w[k] !== undefined && (!rule.takes(def) || !rule.valid(w[k])))
       out.push(`${at}.${k}: ${rule.only}`);
   out.push(...missingProblems(w, at), ...templateLinkProblems(w, def, at));
-  if (w.grow !== undefined)
-    gone(
-      `${at}.grow is gone (Fill the space): give the widget the columns it fills (its "layout")`,
-    );
   if (def.warn) warnings.push(...def.warn(w).map((p) => `${at} (${def.label}): ${p}`));
   return out;
 }

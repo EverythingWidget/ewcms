@@ -27,7 +27,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
     2,
   );
   assert.doesNotMatch(panel, /Text styles \(|textStylesUnder|HEADING_TEXT/);
-  assert.match(panel, /style:--fg=\{p\.title /); // the chip's Aa: Title
+  assert.match(panel, /style:--chip-fg=\{p\.title /); // the chip's Aa: Title
   // nothing moves: fixed-size chip,
   // one control's height per row (the Button's .seg, its swatches under it), the swatches kept
   // and greyed out (disabled) while Button isn't Color

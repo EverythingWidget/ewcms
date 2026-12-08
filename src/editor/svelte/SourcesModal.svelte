@@ -402,8 +402,7 @@
 
               {#each fields as f (f.edit)}
                 {#if f.type === 'link'}
-                  <!-- a link: a link object ({ page } | { item } | { href }); an old text reads as its
-                       href; no link is '' -->
+                  <!-- a link: a link object ({ page } | { item } | { href }); no link is '' -->
                   <LinkField
                     {live}
                     edit={f.edit}

@@ -142,8 +142,8 @@
  *   pageTitle(widget)  optional: the page's title from this widget, { title } (title undefined:
  *             none), or null to ask the next widget: its page's first one that gives one names it
  *             (src/render/routes.js pageTitle; a Text: its first title line)
- *   warn(widget)   optional: things to tell, not problems (ewcms check shows them, e.g. a
- *             List's leftover config.properties; src/render/validate.js)
+ *   warn(widget)   optional: things to tell, not problems (ewcms check shows them;
+ *             src/render/validate.js)
  *   list      a list widget: it shows all its source's items (its source: All / From URL /
  *             None), not one (Item / From URL / None): ../layout/source.js
  *   noNesting  optional true: not offered in an item template that already sits inside another
@@ -181,34 +181,6 @@ export const BUILTIN_WIDGETS = Object.freeze([
   hero,
   list,
 ]);
-
-/**
- * Widget types that are gone, each with what to write instead: content that still has one is
- * rejected (src/render/validate.js); nothing converts it.
- */
-export const RETIRED_WIDGETS = Object.freeze({
-  photo: 'Photo ("photo") is gone: it is the image widget ("image") now. Rename "type" to "image".',
-  panels:
-    'Image panels ("panels") is gone: use a List ("list") with "config": { "custom": true, "template": "preset:panel", "columns": "2", "items": [{ "title", "source", "unit" }] }',
-  grid: 'Image grid ("grid") is gone: use a List ("list") with a template (Album card: "tpl-acrp" / "tpl-acrl", or a preset)',
-  projects:
-    'Project list ("projects") is gone: use a List ("list") with "config": { "template": "tpl-prow", "columns": "1" } (or a row preset)',
-  albums:
-    'Album cards ("albums") is gone: use a List ("list") with a Card template ("preset:card", or "tpl-acrp" / "tpl-acrl")',
-  album:
-    'Album (the item) ("album") is gone: use a List ("list") with a From URL source and a template ("preset:plain", or a site template such as "tpl-albp" / "tpl-albl")',
-});
-
-/**
- * Template-only widget types that are gone (an item template's), each with what to do instead:
- * a template that still has one is rejected (src/render/validate.js).
- */
-export const RETIRED_TEMPLATE_WIDGETS = Object.freeze({
-  sideBySide:
-    'Side by side is gone: place its widgets next to each other on the template\'s grid (each its own "layout")',
-  toggle:
-    'the toggle is gone: a "details" widget (Summary and details) shows the +/× where it sits',
-});
 
 /**
  * Every widget type: the built-ins, then the site's own (registerWidgets, from ewcms.config.mjs

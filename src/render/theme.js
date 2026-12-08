@@ -102,12 +102,8 @@ const COLOR_SHAPE = COLOR_KEYS.map(([key]) => key).join(', ');
 export function checkTheme(d) {
   const out = [];
   for (const k of Object.keys(d)) {
-    if (THEME_KEYS.includes(k) || k === 'colorThemes' || k === 'colorTheme') continue;
-    out.push(
-      k === 'type'
-        ? '"type" is "typography" now (the text styles\' sizes)'
-        : `"${k}" is not a theme setting (${THEME_KEYS.join(', ')})`,
-    );
+    if (THEME_KEYS.includes(k)) continue;
+    out.push(`"${k}" is not a theme setting (${THEME_KEYS.join(', ')})`);
   }
   if (d.color !== undefined) {
     if (!isObject(d.color)) out.push(`"color" must be an object { ${COLOR_SHAPE} }`);

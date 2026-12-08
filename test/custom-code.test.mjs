@@ -119,7 +119,7 @@ test('editable: true omits every custom-code slot', () => {
   assert.equal(out.customCode.bodyEnd, '');
 });
 
-test('checkContent accepts { html, needsConsent } on known slots and rejects strings, empties, head, and page customCode', () => {
+test('checkContent accepts { html, needsConsent } on known slots and rejects strings, empties, unknown slots, and page customCode', () => {
   const siteOk = (more) =>
     checkContent('site.json', { version: 1, name: 'S', url: 'https://x.com', ...more });
   assert.deepEqual(siteOk({}), []);
@@ -129,7 +129,6 @@ test('checkContent accepts { html, needsConsent } on known slots and rejects str
   assert.ok(siteOk({ customCode: { headEnd: { html: '', needsConsent: false } } }).some((m) => /left out when empty/.test(m)));
   assert.ok(siteOk({ customCode: 'nope' }).some((m) => /must be an object/.test(m)));
   assert.ok(siteOk({ customCode: { foo: slotStored('x') } }).some((m) => /not a custom-code slot/.test(m)));
-  assert.ok(siteOk({ customCode: { head: slotStored('<x></x>') } }).some((m) => /head is gone: it is "headEnd"/.test(m)));
   assert.ok(siteOk({ customCode: { bodyStart: slotStored('<x></x>') } }).some((m) => /not a custom-code slot/.test(m)));
 
   const pageOk = (more) =>

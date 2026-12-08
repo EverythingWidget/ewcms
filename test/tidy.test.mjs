@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { omitDefaults, storedDefaults } from '../src/render/defaults.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent } from '../src/render/validate.js';
 
 const F = 'pages/x/index.json';
 
@@ -42,18 +42,13 @@ test('save tidies a page: no empty config or meta, an area without its defaults'
   assert.deepEqual(storedDefaults(F, page), []);
 });
 
-test('a [param] page: its main widget decides its pages; "template" and "grid" are gone', () => {
+test('a [param] page: its main widget decides its pages; "grid" is left out', () => {
   const T = 'pages/people/[person]/index.json';
   const base = { version: 1, kind: 'page', id: 'pag-t110', sections: [] };
   const ok = { ...base, main: 'wdg-t111' };
   assert.deepEqual(checkContent(T, ok), []);
   assert.deepEqual(checkContent(T, { ...ok, grid: 120 }), [
     '"grid" must be left out: the page grid is always 120',
-  ]);
-  // a warning (old content still loads), not a problem
-  assert.deepEqual(checkContent(T, { ...base, template: { source: 'people' } }), []);
-  assert.deepEqual(contentWarnings(), [
-    '"template" is gone: a [param] page\'s main widget decides its pages ("main")',
   ]);
   assert.deepEqual(checkContent('pages/people/index.json', { ...ok, id: 'pag-t112' }), [
     '"main" is only for [param] pages',

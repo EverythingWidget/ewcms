@@ -1,5 +1,4 @@
-// The page Settings tab: id 'page-settings' (never 'settings' or the old 'seo', except the
-// session migration), the SEO Collapsible card, and the old stacked pane margins gone.
+// The page Settings tab: id 'page-settings' (never 'settings' or 'seo'), the SEO Collapsible card.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -8,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-test("the page tab id is 'page-settings', not 'seo' (except the session migration) and never 'settings'", () => {
+test("the page tab id is 'page-settings', not 'seo' and never 'settings'", () => {
   const persist = read('src/editor/svelte/persist.js');
   const content = read('src/editor/svelte/ContentPanel.svelte');
   const seo = read('src/editor/svelte/SeoSection.svelte');
@@ -23,14 +22,10 @@ test("the page tab id is 'page-settings', not 'seo' (except the session migratio
   assert.match(persist, /PAGE_TABS = \['sections', 'page-motion', 'style', 'page-settings'\]/);
   assert.doesNotMatch(persist, /PAGE_TABS = \[[^\]]*'seo'/);
   assert.doesNotMatch(persist, /PAGE_TABS = \[[^\]]*'settings'/);
-  // the only 'seo' tab id in persist is the migration (a saved value becomes Settings)
   assert.match(persist, /function pageTabOf\(tab\) \{/);
-  assert.match(persist, /if \(tab === 'seo'\) return 'page-settings';/);
   assert.match(persist, /if \(tab === 'element-motion'\) return 'sections';/);
   assert.match(persist, /PAGE_TABS\.includes\(pageTabOf\(saved\.pageTab\)\)/);
   assert.match(persist, /key\.startsWith\('pagetab:'\) \? pageTabOf\(v\) : v/);
-  const persistSeo = [...persist.matchAll(/'seo'/g)];
-  assert.equal(persistSeo.length, 1, "persist.js mentions the old 'seo' tab id only in pageTabOf");
 
   assert.match(ui, /'page-settings'/);
   assert.doesNotMatch(ui, /\| 'seo'/);

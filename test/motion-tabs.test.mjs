@@ -81,10 +81,9 @@ test('URL tabs are ui.panel: areas, pages, theme, animations, site-settings; cli
   // edit always arranges (an element's motion opens from the Sections tree, not a click)
   assert.match(u, /return ui\.mode === 'edit' \? 'arrange' : 'visitor';/);
   assert.match(p, /PAGE_TABS = \['sections', 'page-motion', 'style', 'page-settings'\]/);
-  // a saved Element motion tab opens Sections; a saved SEO tab opens Settings
+  // a saved Element motion tab opens Sections
   assert.match(p, /function pageTabOf\(tab\) \{/);
   assert.match(p, /if \(tab === 'element-motion'\) return 'sections';/);
-  assert.match(p, /if \(tab === 'seo'\) return 'page-settings';/);
   assert.match(p, /PAGE_TABS\.includes\(pageTabOf\(saved\.pageTab\)\)/);
   assert.match(p, /key\.startsWith\('pagetab:'\) \? pageTabOf\(v\) : v/);
   // the page tab is editor state (sessionStorage), never content

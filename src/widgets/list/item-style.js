@@ -23,8 +23,7 @@
  *   align            "start" | "center" | "end"   the text
  * An item's fill is not a style key: it is the Background its template sets in the role colors
  * (theme.json roleColors.<theme>.templates.<id>.background; "transparent": see-through; left
- * out: none), the same on hover (src/render/colors.js). The old "background" and
- * "hoverBackground" keys are gone (ewcms check names a leftover: src/render/validate.js).
+ * out: none), the same on hover (src/render/colors.js).
  */
 import { isObject } from '../../render/is.js';
 

@@ -226,9 +226,9 @@ test("opening and closing a widget card and its element list: the Collapsible's 
   }
 });
 
-test('the sandbox kit lists Sections and Page motion, and maps old tab names to them', () => {
+test('the sandbox kit lists Sections and Page motion, and maps the old Element motion tab to Sections', () => {
   const kit = readFileSync(new URL('../sandbox/kit/Panel.svelte', import.meta.url), 'utf8');
   assert.doesNotMatch(kit, /\['element-motion'/);
   assert.match(kit, /\['sections', 'Sections'\],\s*\['page-motion', 'Page motion'\],/);
-  assert.match(kit, /tab === 'element-motion' \? 'sections' : tab === 'seo' \? 'page-settings' : tab/);
+  assert.match(kit, /tab === 'element-motion' \? 'sections' : tab/);
 });

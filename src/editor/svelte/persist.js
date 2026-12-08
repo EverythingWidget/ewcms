@@ -41,11 +41,10 @@ const KEY = 'editor:ui';
 const KEPT = ['sources', 'media'];
 // the URL's tab is ui.panel (ui.svelte.js): one of PANELS (../areas.js)
 const PAGE_TABS = ['sections', 'page-motion', 'style', 'page-settings'];
-// a saved Element motion tab is Sections; a saved SEO tab is Settings
+// a saved Element motion tab is Sections
 // (never the id 'settings': that is the Site settings area, PANEL_ALIASES)
 function pageTabOf(tab) {
   if (tab === 'element-motion') return 'sections';
-  if (tab === 'seo') return 'page-settings';
   return tab;
 }
 const VIEWS = { header: 'Header', footer: 'Footer' };

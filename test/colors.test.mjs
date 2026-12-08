@@ -120,20 +120,11 @@ test('check: palette, role colors, roles, slots; "none" only on fills', () => {
   });
   // the text-style colours are "textStyles": the old key is not a role
   assert.match(checkColors({ roleColors: { dark: { typography: { label: 4 } } } }).join(), /"roleColors\.dark\.typography" is not a role/);
-  // Heading was a role: the check says where it went, in a theme and in a template entry
+  // Heading was a role: it is not a role now, in a theme and in a template entry
   assert.deepEqual(checkColors({ roleColors: { dark: { heading: 4, templates: { 'preset:card': { heading: 2 } } } } }), [
-    '"roleColors.dark.heading" is not a role any more: Heading is a text style ("roleColors.dark.textStyles": { "heading": … }, as Title, Subheading and Statement); left out, a text style follows Text',
-    '"roleColors.dark.templates.preset:card.heading" is not a role any more: Heading is a text style ("roleColors.dark.templates.preset:card.textStyles": { "heading": … }, as Title, Subheading and Statement); left out, a text style follows Text',
+    '"roleColors.dark.heading" is not a role (background, text, link, accent, button, buttonText, line, header, headerText, curtain, curtainText, textStyles, templates, opacity)',
+    '"roleColors.dark.templates.preset:card.heading" is not a role (background, text, link, button, buttonText, line, textStyles, opacity)',
   ]);
-  // "none" was renamed "transparent": a leftover one says so (a fill), and is never a colour
-  assert.deepEqual(
-    checkColors({ roleColors: { dark: { button: 'none', text: 'none', templates: { 'preset:card': { background: 'none' } } } } }),
-    [
-      '"roleColors.dark.button" is "none": use "transparent" (no fill; "none" was renamed)',
-      `"roleColors.dark.text" can't be "none" (now "transparent"): only a fill can be transparent (Background, Button, Line, Header)`,
-      '"roleColors.dark.templates.preset:card.background" is "none": use "transparent" (no fill; "none" was renamed)',
-    ],
-  );
   assert.equal(rolesOf({ roleColors: { dark: { button: 'none' } } }, 'dark').button, 'glass');
   assert.deepEqual(bad, [
     '"palette" must be 5 colors "#rrggbb", slot 1 first',

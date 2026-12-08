@@ -125,7 +125,7 @@ test('check: a warning for a theme that misses tokens of the look, none for a wh
   const bare = tmp();
   assert.match(
     themeWarning(loadSiteConfig(bare)),
-    /theme\/tokens\.scss misses \d+ token\(s\) of the look \(--error, --shade-15, .*default-site\/theme.*THEME-MIGRATION/,
+    /theme\/tokens\.scss misses \d+ token\(s\) of the look \(--error, --shade-15, .*default-site\/theme.*into your site's theme\//,
   );
   // a whole copy of the default site's tokens
   const part = tmp();

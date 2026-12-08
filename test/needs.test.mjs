@@ -163,13 +163,6 @@ test("validator: a property in a link's href says to put it in the link itself (
   );
 });
 
-test("validator: Side by side is gone, pointing to the template's grid", () => {
-  assert.match(
-    tplProblems({ type: 'sideBySide', config: { needs: ['x'] }, widgets: [title, title] }),
-    /Side by side is gone: place its widgets next to each other on the template's grid/,
-  );
-});
-
 test('warning: a summary that can be empty', () => {
   const dw = (icon) => ({ type: 'details', config: { template: 'tpl-more', icon } });
   const opens = (summary) => ({ ...tpl(summary), clickable: false });

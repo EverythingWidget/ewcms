@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { ENGINE, enginePath, ENGINE_VERSION } from './engine.mjs';
-import { CONFIG_FILE, LEGACY_CONFIG_FILE, DEFAULTS } from './site-config.mjs';
+import { CONFIG_FILE, DEFAULTS } from './site-config.mjs';
 import { repoEnv } from '../editor/server/git-env.mjs';
 
 export const DEFAULT_SITE = enginePath('default-site');
@@ -128,12 +128,11 @@ export function installSite(root) {
   return false;
 }
 
-/** Does root hold a site already (its config, the old config or content/site.json)? */
+/** Does root hold a site already (its ewcms.config.mjs or content/site.json)? */
 export function isSiteFolder(root) {
   root = path.resolve(root);
   return [
     CONFIG_FILE,
-    LEGACY_CONFIG_FILE,
     path.join(path.dirname(DEFAULTS.contentDir), 'site.json'),
   ].some((f) => fs.existsSync(path.join(root, f)));
 }
