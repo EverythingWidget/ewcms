@@ -133,7 +133,7 @@ test('Sources: back goes list ← detail ← files; a narrow row has a chevron',
   assert.match(sourcesSrc, /<ExplorerSplit bind:narrow open=\{detailOpen\}>/);
   assert.match(sourcesSrc, /back="Back to Sources"/);
   assert.match(sourcesSrc, /onback=\{\(\) => goTo\(''\)\}/);
-  assert.match(sourcesSrc, /back="Back to list"/);
+  assert.match(sourcesSrc, /back="Back to Sources"/);
   assert.match(sourcesSrc, /onback=\{closeDetail\}/);
   assert.match(sourcesSrc, /go=\{narrow\}/);
   assert.match(sourcesSrc, /onclick=\{\(\) => openItem\(i\)\}/);

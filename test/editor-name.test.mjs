@@ -41,7 +41,9 @@ function stripComments(src) {
 
 const PATH = /(?<![\w@./-])(content|media)\//;
 // a source is not a "file" and not a "list" (that is the List widget) for the user
-const FILE_TALK = /\bsource files?\b|\bone file each\b|\bback to files\b|\bsource explorer\b/i;
+// ...nor a "list" (that is the List widget)
+const FILE_TALK =
+  /\bsource files?\b|\bone file each\b|\bback to files\b|\bsource explorer\b|\bno lists yet\b|\bback to list\b/i;
 
 test('no storage paths in visible editor text (Publish allowlisted)', () => {
   const bad = [];

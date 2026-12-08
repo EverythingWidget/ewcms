@@ -258,7 +258,7 @@ test('Sources waits for the content, not for a source file: a site without one s
     /get loaded\(\) \{\s*version;\s*return Object\.keys\(store\.current\)\.length > 0;/,
   );
   // the empty list says so (the window is not blank)
-  assert.match(src, /\{:else\}\s*<li>\s*<Hint>\s*No lists yet/);
+  assert.match(src, /\{:else\}\s*<li>\s*<Hint>\s*No sources yet/);
   // Media waits for the same thing
   assert.match(read('MediaModal.svelte'), /const ready = \(\) => live\.loaded;/);
 });

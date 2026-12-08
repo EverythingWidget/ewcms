@@ -182,7 +182,7 @@
     if (narrow) {
       detailOpen = true;
       tick().then(() =>
-        dialog?.querySelector('.exsplit__detail [aria-label="Back to list"]')?.focus(),
+        dialog?.querySelector('.exsplit__detail [aria-label="Back to Sources"]')?.focus(),
       );
     }
   }
@@ -266,7 +266,7 @@
         {:else}
           <li>
             <Hint>
-              No lists yet.
+              No sources yet.
             </Hint>
           </li>
         {/each}
@@ -308,7 +308,7 @@
             { label: editorName(file), onclick: closeDetail },
             ...(item ? [{ label: itemName(item, schema) }] : []),
           ]}
-          back="Back to list"
+          back="Back to Sources"
           onback={closeDetail}
           onclose={() => closeModal('sources')}
         />
