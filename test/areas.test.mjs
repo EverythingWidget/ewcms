@@ -294,10 +294,10 @@ test('every area but the list has the head back to it (AreaHead: ← Back to are
   assert.match(src('svelte/ThemePanel.svelte'), /<AreaHead id="theme" \{actions\} \/>/);
 });
 
-test('Pages: the menu, then Site parts (Header, Footer), then Not linked; no empty icon column', () => {
+test('Pages: the menu, then Site parts (Header, Footer), then Not in the menu; no empty icon column', () => {
   const list = src('svelte/PagesList.svelte');
   const pages = list.slice(list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={subList}>'));
-  const at = ['bind:this={subList}', "head('Site parts')", 'SITE_PARTS', "head('Not linked'"].map(
+  const at = ['bind:this={subList}', "head('Site parts')", 'SITE_PARTS', "head('Not in the menu'"].map(
     (s) => pages.indexOf(s),
   );
   assert.ok(
@@ -362,7 +362,7 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
 
 test("Pages: the site parts are full-length page rows (.prow, the row snippet), not half-width cards", () => {
   const list = src('svelte/PagesList.svelte');
-  const parts = list.slice(list.indexOf("head('Site parts')"), list.indexOf("head('Not linked'"));
+  const parts = list.slice(list.indexOf("head('Site parts')"), list.indexOf("head('Not in the menu'"));
   // only at the top, after the menu list, in the same list and rows as the pages
   assert.match(list, /\{#if !level\}\s*\{@render head\('Site parts'\)\}/);
   assert.match(parts, /<ul class="pl-rows" data-parts>/);

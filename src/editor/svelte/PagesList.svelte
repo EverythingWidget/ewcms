@@ -12,12 +12,12 @@
                 its pages, its [param] page pinned last (a lock)
     Site parts  after the menu list: the Header and Footer, full-length page rows (.prow, the
                 same row snippet; no grip, no buttons; a click opens it)
-    Not linked  every page not in the menu (All), or the ones under this folder (This folder;
+    Not in the menu  every page not in the menu (All), or the ones under this folder (This folder;
                 no filter at the top: every page is under /), in the site's order
   The Templates area (area 'templates', TemplatesPanel.svelte) is the item templates (open,
   delete), in the same rows.
   The whole row drags (the path no longer grabs the pointer: G18): in the menu list to another
-  place (the menu's order); from it into Not linked (out of the menu); from Not linked into it
+  place (the menu's order); from it into Not in the menu (out of the menu); from Not in the menu into it
   (into the menu there). Remove from menu does the same, and does not delete the page. The row in hand
   leaves its place, a dashed placeholder card shows where it lands (red with why: refused). A page of another
   folder dropped there moves here (its address changes, links follow, no redirect), unless
@@ -167,7 +167,7 @@
       return void toast(`Can't move ${what} there: dropdowns go one level deep`, { kind: 'error' });
     live.store.set(HEADER, '/header', next.header, { source: 'panel' });
   }
-  // out of the menu, still a page, under Not linked (G18); not a delete
+  // out of the menu, still a page, under Not in the menu (G18); not a delete
   const removeFromMenu = (row) =>
     setNav(unlinkPage(live.current(HEADER) || {}, row.pid), row.title);
   const pidOf = (id) => files[pageFile(id)]?.id;
@@ -175,7 +175,7 @@
     live.store.set(pageFile(level), '/ownPage', on ? undefined : false, { source: 'panel' });
   }
 
-  // ---- drag: in the menu list (its order), between it and Not linked (in or out of the menu)
+  // ---- drag: in the menu list (its order), between it and Not in the menu (in or out of the menu)
   const ld = listDrag({
     lists: () => [rowsOf(subList, '[data-prow]', 0), rowsOf(nlZone, '.pl-rows > [data-prow]', 1)],
     shape: () => `${movable.map((r) => r.id)}|${nlMovable.map((r) => r.id)}`,
@@ -184,7 +184,7 @@
       const nav = live.current(HEADER) || {};
       const from = (d.at === 0 ? movable : nlMovable)[d.j];
       if (d.over.at === 1) {
-        // into Not linked: out of the menu (Not linked has no order: where it lands is its place)
+        // into Not in the menu: out of the menu (Not in the menu has no order: where it lands is its place)
         if (d.at === 0) setNav(unlinkPage(nav, from.pid));
         return;
       }
@@ -211,7 +211,7 @@
         e.currentTarget.closest('.prow').getBoundingClientRect().top -
         root.getBoundingClientRect().top,
     });
-  /** A Not linked page dropped on the menu list: linked there, moved here first, or refused. */
+  /** A Not in the menu page dropped on the menu list: linked there, moved here first, or refused. */
   async function link(row, plan) {
     if (plan.kind === 'refuse') return void toast(plan.why, { kind: 'error' });
     // the level and its page now: the op may end after another level is shown
@@ -245,8 +245,8 @@
    * linked), before: the row it sits before (null: the list's end), why: refused }. The row in
    * hand leaves its place; over its own list the placeholder opens where it lands (that list
    * keeps its height); over the other list its place stays open as an empty gap (nothing above
-   * moves); over neither, the placeholder waits in its place. Into Not linked it sits at the
-   * page's place in the site's order (Not linked has none of its own).
+   * moves); over neither, the placeholder waits in its place. Into Not in the menu it sits at the
+   * page's place in the site's order (Not in the menu has none of its own).
    */
   const slots = $derived.by(() => {
     if (!drag?.moving || !dragged) return [];
@@ -316,7 +316,7 @@
     busy = false;
     asking = '';
   }
-  // a copy of the page next to it (its own file; F99), listed under Not linked
+  // a copy of the page next to it (its own file; F99), listed under Not in the menu
   async function duplicate(row) {
     busy = true;
     const res = await actions.pagesOp({ op: 'duplicate', id: row.id });
@@ -355,7 +355,7 @@
 
 <!-- a row: [lead | title / path (tag) | As / | slot | trash | ›] (a level's root row: slot,
      Own page), its delete confirm over it
-     (j, at: its grip's index in the menu list (0) or Not linked (1)) -->
+     (j, at: its grip's index in the menu list (0) or Not in the menu (1)) -->
 {#snippet row(r, { j = -1, at = 0 } = {})}
   {@const lifted = j >= 0 && drag?.moving && drag.at === at && drag.j === j}
   {@const tag = tagOf(r)}
@@ -384,10 +384,10 @@
         class="prow__lead prow__grip"
         tabindex="-1"
         aria-label={at === 0
-          ? `Move ${r.title} (drag: its place in the menu, or into Not linked)`
+          ? `Move ${r.title} (drag: its place in the menu, or into Not in the menu)`
           : `Move ${r.title} (drag into the list above: into the menu)`}
         title={at === 0
-          ? 'Drag the row to reorder, or into Not linked'
+          ? 'Drag the row to reorder, or into Not in the menu'
           : 'Drag the row into the menu list'}
         ><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
       >
@@ -457,7 +457,7 @@
         variant="ghost"
         icon="link-slash"
         aria-label="Remove {r.title} from menu"
-        title="Remove from menu: the page stays, under Not linked"
+        title="Remove from menu: the page stays, under Not in the menu"
         disabled={busy}
         onclick={() => removeFromMenu(r)}
       />
@@ -681,7 +681,7 @@
     {/if}
 
     <div class="pl-zone" bind:this={nlZone}>
-      {@render head('Not linked', L.notLinked.length, !!level)}
+      {@render head('Not in the menu', L.notLinked.length, !!level)}
       <ul class="pl-rows">
         {#each L.notLinked as r (r.id)}
           {#each slotsAt(1, r.id) as p, i (i)}{@render slot(p)}{/each}
@@ -747,7 +747,7 @@
     color: var(--c-text-faint);
   }
 
-  // Not linked's filter: All | This folder (SegmentedControl), at the end of the head.
+  // Not in the menu's filter: All | This folder (SegmentedControl), at the end of the head.
   // The default .seg shares the row equally and would clip "This folder" here; size the
   // cells to their text (placement only).
   .pl-filter {

@@ -35,7 +35,7 @@ test("BackHead is the page head's square back beside a two-line title, with the 
 });
 
 test('G18: the whole page row drags, and Remove from menu unlinks without deleting', () => {
-  assert.match(src, /Remove from menu: the page stays, under Not linked/);
+  assert.match(src, /Remove from menu: the page stays, under Not in the menu/);
   assert.match(src, /const removeFromMenu = \(row\) =>\s*setNav\(unlinkPage\(/);
   assert.match(
     src,
