@@ -69,7 +69,7 @@ test('guard: Layout tab Detach is a Button in a Field; overlay join styles have 
   assert.ok(start > 0 && end > start, 'joined-edge rules present');
   const joinCss = ov.slice(start, ov.indexOf('`;', end));
   assert.doesNotMatch(joinCss, /opacity|rgba?\(|\/\s*\.\d|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{4})\b/);
-  assert.match(joinCss, /background: \$\{T\.accent\}/);
+  assert.match(joinCss, /background: var\(--site-text\)/);
   assert.match(joinCss, /background: \$\{T\.black\}/);
   const lk = read('src/editor/overlay-links.js');
   assert.match(lk, /gap === 0/);
@@ -94,4 +94,25 @@ test('Detach on the join sits clear of the centre handle and follow circles', ()
   assert.match(css, /left: calc\(50% \+ 16px\)/);
   const lk = read('src/editor/overlay-links.js');
   assert.match(lk, /detachPlace\(bar, btn\.offsetWidth \|\| 60\)/);
+});
+
+test('guard: the edges-touching bar, its end ticks and the link curves use the site text colour', () => {
+  const ov = read('src/editor/overlay.js');
+  // one variable on the overlay host: the website's Text role, the old --fg token, then a grey
+  // that shows on light and dark backgrounds alike
+  assert.match(ov, /--site-text: var\(--color-text, var\(--fg, #888\)\);/);
+  const rule = (sel) => {
+    const i = ov.indexOf(`\n${sel} {`);
+    assert.ok(i > 0, `${sel} rule present`);
+    return ov.slice(i, ov.indexOf('}', i));
+  };
+  for (const sel of ['.join__bar', '.join__cap']) assert.match(rule(sel), /background: var\(--site-text\);/);
+  assert.match(rule('.link'), /stroke: var\(--site-text\);/);
+  assert.doesNotMatch(rule('.link'), /T\.accent/);
+  // variant C's look on the 4px grid (Eeliya): 4px bar, 4×8 end ticks at the join box's ends
+  // (placeJoin starts it 2px before the shared edge's end, so a 4px tick there is centred on it)
+  assert.match(rule('.join__bar'), /height: 4px;/);
+  assert.match(rule('.join__cap'), /width: 4px; height: 8px;/);
+  assert.match(rule('.join__cap--l'), /left: 0;/);
+  assert.match(rule('.join__cap--r'), /right: 0;/);
 });
