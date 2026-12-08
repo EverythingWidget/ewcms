@@ -1,6 +1,6 @@
 /**
- * The Header and Footer: their cards in the pages list (PagesList.svelte: icon, title, card,
- * the area list's half-width cards) and the quiet second line of their page head
+ * The Header and Footer: their full-length rows under Site parts in the pages list
+ * (PagesList.svelte: the page rows' .prow, title and sub) and the quiet second line of their page head
  * (PageHead.svelte: sub).
  */
 export const SITE_PARTS = [

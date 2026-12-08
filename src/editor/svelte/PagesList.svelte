@@ -10,8 +10,8 @@
                 in a folder its root row first (locked: its own page, the Own page switch
                 when it has a normal sub page; off: quieter, its first sub page "As /"), then
                 its pages, its [param] page pinned last (a lock)
-    Site parts  after the menu list: the Header and Footer, the area list's half-width cards
-                (ListItemRow.svelte: an icon, the name, a short line; a click opens it)
+    Site parts  after the menu list: the Header and Footer, full-length page rows (.prow, the
+                same row snippet; no grip, no buttons; a click opens it)
     Not linked  every page not in the menu (All), or the ones under this folder (This folder;
                 no filter at the top: every page is under /), in the site's order
   The Templates area (area 'templates', TemplatesPanel.svelte) is the item templates (open,
@@ -37,7 +37,6 @@
   import SegmentedControl from './SegmentedControl.svelte';
   import BackHead from './BackHead.svelte';
   import AreaHead from './AreaHead.svelte';
-  import ListItemRow from './ListItemRow.svelte';
   import Field from './Field.svelte';
   import { openAddPage } from './modals.svelte.js';
   import { ui, setMode } from './ui.svelte.js';
@@ -672,26 +671,12 @@
     </ul>
     {#if level && !L.sub.length}<Hint>No sub pages yet: + adds one.</Hint>{/if}
 
-    <!-- the site parts, after the pages: the area list's half-width cards (ListItemRow.svelte) -->
+    <!-- the site parts, after the pages: the page rows' full-length .prow rows (no grip, no
+         buttons: empty slots keep the columns in line; a click opens it) -->
     {#if !level}
       {@render head('Site parts')}
-      <ul class="pl-parts">
-        {#each SITE_PARTS as p (p.id)}
-          {@const r = { ...p, part: true }}
-          <li>
-            <ListItemRow
-              icon={p.icon}
-              name={p.title}
-              meta={p.card}
-              active={isActive(r)}
-              selected={sel === r.id}
-              data-part={p.id}
-              title="Open the {p.title}"
-              onclick={(e) => onclick(e, r)}
-              ondblclick={() => into(r)}
-            />
-          </li>
-        {/each}
+      <ul class="pl-rows" data-parts>
+        {#each SITE_PARTS as p (p.id)}{@render row({ ...p, part: true })}{/each}
       </ul>
     {/if}
 
@@ -776,17 +761,6 @@
 
   .pl-rows {
     @include stack(var(--space-1));
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  // the site parts: the area list's window cards (AreaList.svelte .areas-win), two a row, 8px
-  // apart: (376 - 8) / 2 = 184px each
-  .pl-parts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;

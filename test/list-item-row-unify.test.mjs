@@ -15,7 +15,6 @@ const row = read('ListItemRow.svelte');
 
 const CALLERS = [
   'AreaList.svelte',
-  'PagesList.svelte',
   'ThemePanel.svelte',
   'SourcesModal.svelte',
   'MediaModal.svelte',

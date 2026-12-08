@@ -360,33 +360,30 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
   assert.match(src('svelte/MotionSettings.svelte'), /key="animations:motion"/);
 });
 
-test("Pages: the site parts are the area list's half-width cards (ListItemRow), not page rows", () => {
+test("Pages: the site parts are full-length page rows (.prow, the row snippet), not half-width cards", () => {
   const list = src('svelte/PagesList.svelte');
   const parts = list.slice(list.indexOf("head('Site parts')"), list.indexOf("head('Not linked'"));
-  // only at the top, the same card as the areas' windows, two a row, 8px apart
+  // only at the top, after the menu list, in the same list and rows as the pages
   assert.match(list, /\{#if !level\}\s*\{@render head\('Site parts'\)\}/);
-  assert.match(parts, /<ul class="pl-parts">/);
-  assert.match(parts, /<ListItemRow\s/);
-  assert.doesNotMatch(parts, /@render row\(/);
-  assert.match(
-    list,
-    /\.pl-parts \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: var\(--space-2\);/,
-  );
-  assert.match(src('svelte/AreaList.svelte'), /<ListItemRow\s/);
-  // the behaviour of a page row: its click (opens it), double click, the ring and the fill
-  assert.match(parts, /active=\{isActive\(r\)\}/);
-  assert.match(parts, /selected=\{sel === r\.id\}/);
-  assert.match(parts, /onclick=\{\(e\) => onclick\(e, r\)\}/);
-  assert.match(parts, /ondblclick=\{\(\) => into\(r\)\}/);
-  const card = src('svelte/ListItemRow.svelte');
-  assert.match(card, /active && 'is-active'/);
-  assert.match(card, /selected && 'is-sel'/);
-  // icons and short lines (the page head keeps the long ones)
+  assert.match(parts, /<ul class="pl-rows" data-parts>/);
+  assert.match(parts, /\{@render row\(\{ \.\.\.p, part: true \}\)\}/);
+  // no second copy of the card pattern: no ListItemRow, no two-a-row grid
+  assert.doesNotMatch(list, /<ListItemRow|<\/ListItemRow|\.pl-parts\b/);
+  assert.doesNotMatch(list, /import ListItemRow/);
+  // the behaviour of a page row lives in the row snippet: opens it, double click, ring, fill
+  const snippet = list.slice(list.indexOf('{#snippet row('), list.indexOf('{/snippet}', list.indexOf('{#snippet row(')));
+  assert.match(snippet, /isActive\(r\) && 'is-active'/);
+  assert.match(snippet, /sel === r\.id && 'is-sel'/);
+  assert.match(snippet, /onclick=\{\(e\) => onclick\(e, r\)\}/);
+  assert.match(snippet, /ondblclick=\{\(\) => into\(r\)\}/);
+  // the second line is the part's quiet line
+  assert.match(snippet, /r\.part \? r\.sub : r\.seg/);
   assert.deepEqual(
-    SITE_PARTS.map((p) => [p.id, p.icon, p.card]),
+    SITE_PARTS.map((p) => [p.id, p.title, p.sub]),
     [
-      ['header', 'bars', 'Menu, logo and button'],
-      ['footer', 'window-minimize', 'Sections, widgets'],
+      ['header', 'Header', 'The menu, logo and button'],
+      ['footer', 'Footer', 'Its sections and widgets'],
     ],
   );
 });
+
