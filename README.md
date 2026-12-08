@@ -1532,7 +1532,7 @@ The editor keeps them up to date by itself (`src/render/redirects.js`):
   or in it.
 - **Duplicate a page** (a row's copy button): its own file copied next to it (not its sub
   pages), with a new page id, the address `<name>-copy` (`-copy-2`, … when taken) and its name
-  with " copy". The copy isn't in the menu (Not linked). Not Home, 404 or a `[param]` page.
+  with " copy". The copy isn't in the menu (Not in the menu). Not Home, 404 or a `[param]` page.
 - **Delete a page**: its paths redirect to its parent page (the default), another page, or
   nowhere ("No redirect": the 404 page; links to it stay and the toast counts them). Page links
   to it go to the page picked; item links to a deleted `[param]` page's items stay (broken, the
@@ -1881,15 +1881,15 @@ slides it in from the right, going back from the left. Then:
   "per item · 4", or "per [person] · 4" in another; 0 (no item matches, or its main widget can't decide) is amber; a
   double click goes into it, where its own `[param]` page can be
   added: + is off once it has one). A plain page's level: its root row and "No sub pages yet";
-- **Not linked**: every page that isn't in the menu, the whole site's (**All**) or this
+- **Not in the menu**: every page that isn't in the menu, the whole site's (**All**) or this
   folder's (**This folder**; no filter at the top), in the site's order (home first, then by
   path).
 
 A row without a grip or a lock has no empty icon column: its text starts 12px in.
 
-Linking is a drag: a row from the menu list into Not linked takes it out of the menu, a row from
-Not linked into the menu list puts it in the menu there. The row in hand leaves its place and a
-dashed placeholder card shows where it lands (Not linked has no order of its own: it waits at
+Linking is a drag: a row from the menu list into Not in the menu takes it out of the menu, a row from
+Not in the menu into the menu list puts it in the menu there. The row in hand leaves its place and a
+dashed placeholder card shows where it lands (Not in the menu has no order of its own: it waits at
 the page's place in the site's order); a drop that can't land shows why in red. A page of another folder dropped on a folder's menu list
 **moves** into that folder and into the menu there, in one op on disk (its address changes,
 links follow, no redirect: pre-v1), unless a page of that name is there already or the name is

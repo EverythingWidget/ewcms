@@ -319,7 +319,7 @@ export function linkAt(nav, pid, label, parentPid, place) {
 
 /**
  * A drop on the level's menu list (index `to` among its movable rows, the row itself left
- * out): what it does. Dragging from Not linked links a page of this folder; a page of
+ * out): what it does. Dragging from Not in the menu links a page of this folder; a page of
  * another folder moves here (its address changes; nothing redirects: the old one goes):
  *   { kind: 'link', place }               place: { before | after: a pid } or null
  *   { kind: 'move', place, to }           to: its new id
@@ -349,5 +349,5 @@ export function dropOf(files, L, row, to) {
   return { kind: 'move', place, to: id };
 }
 
-/** Where a row dropped on Not linked shows up there: its index in the site's order. */
+/** Where a row dropped on Not in the menu shows up there: its index in the site's order. */
 export const sortedAt = (rows, id) => rows.filter((r) => byId(r.id, id) < 0).length;

@@ -439,7 +439,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **Editor chrome opacities use `--o-disabled` and `--o-dim`.** Raw mid-values are gone:
   a blocked widget row uses `--o-disabled`, a bound field image and a section-setting
   icon use `--o-dim`, a segmented-control icon inherits the button color, and a role
-  chip's line is `color-mix` of `--tx` at 70%. The Pages list Not linked filter
+  chip's line is `color-mix` of `--tx` at 70%. The Pages list Not in the menu filter
   (`All` / `This folder`) is a `SegmentedControl` (the 24px hand-written pill is gone).
   `test/opacity-tokens.test.mjs` fails on any other `opacity:` in `src/editor` svelte/scss,
   with an allowlist for the page-row button reveal (still being decided). The button
