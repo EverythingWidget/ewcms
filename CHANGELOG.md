@@ -387,6 +387,15 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Buttons in a field's label row are 24px (`--size-label`).** The label row is exactly that
+  height, so a 32px button no longer stretches it. The label sets `--btn-height` to
+  `--size-label`; Button reads it for its height and its icon-only width, and stays 32px
+  outside a label. No size prop. The reset arrow is a 24×24 ghost hit area (no fill at rest,
+  `--field-hover` on hover; the glyph stays small) and its reserved slot is 24px, so nothing
+  jumps when it appears. The source link keeps its underlined 16px text in a 24px-tall box.
+  The fill opacity stepper grows from 20px to 24px. The compact Select stays 24px. Unchanged:
+  the (i) at 16px, the unsaved dot at 6px, and the Switch at 20px.
+
 - **The editor's Button has five looks: default, primary, danger, ghost, link.** The earlier
   extra looks and props (the filled icon square, the bare icon utility, the toolbar, menu-row,
   text, dashed and subtle looks, the file-name button and the size prop) are gone; nothing used

@@ -8,8 +8,10 @@
               | 'link' (an inline underlined text link, as written: a hint, a source file name)
     icon      Font Awesome name without the prefix, e.g. 'trash'
     label     the visible text when there are no children. An icon and no visible text
-              (no children, no label) is automatically a 32×32 square, in any look.
-              Its accessible name is aria-label (or title).
+              (no children, no label) is automatically a square, in any look: 32×32
+              (--size-control), or the label row's height (--btn-height: --size-label, 24px)
+              when it sits in a field's label. No size prop. Its accessible name is
+              aria-label (or title).
     wide      full width, separate from the look. A wide menu row (role="menuitem") is
               left-aligned.
   Also disabled, type ('button'), title, onclick; anything else (aria-*, data-*, class,
@@ -72,7 +74,7 @@
     justify-content: center;
     gap: var(--space-2);
     box-sizing: border-box;
-    height: var(--size-control);
+    height: var(--btn-height, var(--size-control));
     padding: var(--space-2) var(--space-4);
     border: 0;
     border-radius: var(--radius-md);
@@ -154,7 +156,7 @@
 
   // icon and no visible text: 32×32, in any look (the look keeps its fill)
   .btn--solo {
-    width: var(--size-control);
+    width: var(--btn-height, var(--size-control));
     padding: 0;
   }
 
@@ -200,7 +202,7 @@
   }
 
   .btn--ghost.btn--solo {
-    width: var(--size-control);
+    width: var(--btn-height, var(--size-control));
     padding: 0;
   }
 
@@ -211,7 +213,8 @@
 
   // an inline underlined text link (a hint, Customize timing, a source file name)
   .btn--link {
-    height: auto;
+    // in a label row, --btn-height is --size-label (24px); elsewhere an inline text line
+    height: var(--btn-height, auto);
     padding: 0;
     border-radius: 0;
     background: none;

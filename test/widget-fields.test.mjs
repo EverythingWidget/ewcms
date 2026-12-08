@@ -75,7 +75,7 @@ test('half fields shrink inside the pop-up: .fields items and inputs have min-wi
 test('Button icon-only: an icon with no text is 32×32 and keeps its look', () => {
   const b = read('Button.svelte');
   assert.match(b, /const solo = \$derived\(!!icon && !children && !label\)/);
-  assert.match(b, /\.btn--solo \{[^}]*width: var\(--size-control\);[^}]*padding: 0;/);
+  assert.match(b, /\.btn--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);[^}]*padding: 0;/);
   // the shape sets no fill: a filled default icon-only button keeps the default fill and ring
   assert.doesNotMatch(b.split('.btn--solo {')[1].split('}')[0], /background:|box-shadow:|color:/);
   // its accessible name is aria-label

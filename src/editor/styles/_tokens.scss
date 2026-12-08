@@ -224,6 +224,7 @@
 
   // ---- semantic: sizes
   --size-control: 32px; // a field, a button, a row: the editor's one control height
+  --size-label: 24px; // a field's label row (.tf__label), and every button in it
   --panel-w: 400px; // the side panel
 
   // ---- semantic: states

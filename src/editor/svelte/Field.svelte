@@ -4,7 +4,7 @@
   textarea for longer text, a switch (boolean) or a Select (select, options [[value, label]] or
   Select groups [{ group, options, rule? }]).
   bare: no label row (label is the input's aria-label; say it in the placeholder); help: a hint under it; error: a validation message under it (ErrorRow.svelte: grows in, nothing reserved when empty); tip: a snippet, an (i) after
-  the label that explains it (InfoHelp.svelte: in the label row, nothing shifts); reset: a quiet undo at the end of the label row (a value of its own, not the default: the reset arrow is the own-value marker). When `reset` is passed, its 16px is always reserved (hidden when off, so the row does not shift); half: it shares a row with the next field (the parent's grid).
+  the label that explains it (InfoHelp.svelte: in the label row, nothing shifts); reset: a quiet undo at the end of the label row (a value of its own, not the default: the reset arrow is the own-value marker). When `reset` is passed, its 24px (--size-label) is always reserved (hidden when off, so the row does not shift); half: it shares a row with the next field (the parent's grid).
   empty: a number field can be cleared (onvalue(undefined): the default, say it in the placeholder).
   debounce: milliseconds to wait after typing before onvalue (Map / Video / Embed: 600, so the
   preview does not reload a third-party iframe on every keystroke). 0 or left out: every input.
@@ -682,16 +682,18 @@
     color: var(--text-quiet);
   }
 
-  // a quiet reset at the end of the 24px label row: its 16px is always kept when the
-  // slot is used, hidden when off (nothing shifts)
+  // a quiet reset at the end of the label row: a 24×24 ghost hit area (--size-label),
+  // always kept when the slot is used, hidden when off (nothing shifts). The glyph stays
+  // small (10px). No fill at rest; hover --field-hover.
   .tf__reset {
     display: inline-grid;
     place-items: center;
-    width: 16px;
-    height: 16px;
+    width: var(--size-label);
+    height: var(--size-label);
     margin-left: auto;
     padding: 0;
     border: 0;
+    border-radius: var(--radius-md);
     background: none;
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
@@ -704,8 +706,9 @@
       cursor: pointer;
     }
 
-    &:hover {
-      color: var(--c-text);
+    &.is-on:hover {
+      background: var(--field-hover);
+      color: var(--text-strong);
     }
 
     &:focus-visible {

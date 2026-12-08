@@ -330,8 +330,8 @@
   {/if}
 {/snippet}
 
-<!-- a fill's opacity: a compact number field (the value, "%", then − and +), 20px tall in the
-     label row; empty: what it is (100, or the section's) dimmed; off while it has no color -->
+<!-- a fill's opacity: a compact number field (the value, "%", then − and +), 24px tall in the
+     label row (--size-label); empty: what it is (100, or the section's) dimmed; off while it has no color -->
 {#snippet opacity(spec, row, op)}
   {@const off = op.off}
   <span
@@ -644,7 +644,8 @@
     opacity: 1;
   }
 
-  // a quiet reset at the end of the 24px label row (as a field's)
+  // a quiet reset (a field label's, and a theme card's bar). In a label row it is a
+  // 24×24 ghost hit area (--size-label); on the card bar it stays 16px.
   .crole__reset {
     display: inline-grid;
     place-items: center;
@@ -668,7 +669,8 @@
     }
   }
 
-  // a fill's reset slot: 16px, kept while empty, so the opacity before it never moves
+  // a fill's reset slot: kept while empty, so the opacity before it never moves.
+  // In a label row the slot is --size-label (24px), the same as the reset.
   .crole__end {
     display: grid;
     place-items: center;
@@ -681,14 +683,29 @@
     }
   }
 
-  // a fill's opacity: a compact number field (the editor's .nf look, 20px tall) at the end of
+  :global(.tf__label) .crole__reset,
+  :global(.tf__label) .crole__end {
+    width: var(--size-label);
+    height: var(--size-label);
+  }
+
+  :global(.tf__label) .crole__reset {
+    border-radius: var(--radius-md);
+
+    &:hover {
+      background: var(--field-hover);
+      color: var(--text-strong);
+    }
+  }
+
+  // a fill's opacity: a compact number field (the editor's .nf look, --size-label) at the end of
   // the label row: the percent, then − and + flush right; the line an overlay over their hover
   .copa {
     position: relative;
     display: inline-flex;
     flex: none;
     align-items: stretch;
-    height: 20px;
+    height: var(--size-label);
     margin-left: auto;
     overflow: hidden;
     border-radius: var(--radius-sm);
@@ -731,7 +748,7 @@
     color: inherit;
     font: inherit;
     font-variant-numeric: tabular-nums;
-    line-height: 20px;
+    line-height: var(--size-label);
     text-align: right;
     outline: none;
     appearance: textfield;
@@ -749,13 +766,13 @@
 
   .copa__pct {
     padding: 0 var(--space-1) 0 1px;
-    line-height: 20px;
+    line-height: var(--size-label);
   }
 
   .copa__step {
     display: grid;
     place-items: center;
-    width: 20px;
+    width: var(--size-label);
     padding: 0;
     border: 0;
     background: none;

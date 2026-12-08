@@ -86,7 +86,7 @@ test('an icon with no visible text is a 32×32 square in any look; wide is full 
   const s = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
   assert.match(s, /const solo = \$derived\(!!icon && !children && !label\)/);
   assert.match(s, /solo && 'btn--solo'/);
-  assert.match(s, /\.btn--solo \{[^}]*width: var\(--size-control\);/);
+  assert.match(s, /\.btn--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);/);
   assert.match(s, /wide = false/);
   assert.match(s, /\.btn--wide \{[^}]*width: 100%;/);
   // a wide menu row is left-aligned
@@ -108,7 +108,7 @@ test('ghost: no fill and normal text at rest; hover --field-hover and white text
 
 test('default Button height is --size-control; size=small is gone', () => {
   const btn = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
-  assert.match(btn, /\.btn \{[\s\S]*?height:\s*var\(--size-control\)/);
+  assert.match(btn, /\.btn \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\)/);
   assert.doesNotMatch(btn, /size === 'small'|btn--small/);
 });
 

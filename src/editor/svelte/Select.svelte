@@ -278,14 +278,14 @@
       box-shadow: var(--focus-ring);
     }
 
-    // in a label row: 24px, its value's width (at most 70% of the row), the list
+    // in a label row: --size-label (24px), its value's width (at most 70% of the row), the list
     // align="end" and width="fit"
     &.is-compact {
       flex: 0 1 auto;
       gap: var(--space-1);
       width: auto;
       max-width: 100%;
-      height: 24px;
+      height: var(--size-label);
       padding: 0 var(--space-2);
       border-radius: var(--radius-md);
       color: inherit;

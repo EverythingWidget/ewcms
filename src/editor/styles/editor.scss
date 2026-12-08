@@ -435,8 +435,11 @@ kbd {
 
 .tf__label {
   @include row(var(--space-2));
+  // context: a button in this row is the label's height, not the 32px control
+  --btn-height: var(--size-label);
   margin-bottom: var(--gap-label);
-  min-height: 24px;
+  height: var(--size-label);
+  box-sizing: border-box;
   @include muted;
   color: var(--text-quiet);
   line-height: 16px;
