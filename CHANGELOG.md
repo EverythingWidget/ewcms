@@ -1161,7 +1161,7 @@ each leftover):
   the path back ("People › Album card"), "Used in N lists", and Back's tooltip "Back to People".
 - Every modal mounted once in App and opened through a stack (Media over Sources, Sources over
   the item picker); ItemPicker / PreviewPicker are ItemModal / PreviewModal; `lib/dialog.js` is
-  `lib/modal.js`; Source Explorer is Sources; the footer's Mobile is Phone.
+  `lib/modal.js`; the Sources window got its name; the footer's Mobile is Phone.
 - The preview updates in place and reloads only when routes or the menu change.
 - Site Settings › Type: each text style's min, max and line height as CSS variables, with a
   type specimen preview (`/__type/`, dev only).

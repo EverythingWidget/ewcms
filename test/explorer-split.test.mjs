@@ -108,7 +108,7 @@ test('below 640 only one pane is shown: the list when closed, the detail when op
   assert.equal(!!closed.detail.inert, true);
   closed.done();
 
-  const opened = setup({ narrow: true, open: true });
+  const opened = setup({ width: 368, open: true });
   assert.ok(opened.root.className.includes('is-narrow'));
   assert.ok(opened.root.className.includes('is-open'));
   assert.equal(opened.root.hasAttribute('data-open'), true);
@@ -119,7 +119,7 @@ test('below 640 only one pane is shown: the list when closed, the detail when op
 
 test('at 640 and above both panes are shown, whether open is set or not', () => {
   for (const open of [false, true]) {
-    const s = setup({ narrow: false, open });
+    const s = setup({ width: 1040, open });
     assert.ok(!s.root.className.includes('is-narrow'));
     assert.ok(!s.root.className.includes('is-open'));
     assert.equal(!!s.list.inert, false);
@@ -131,7 +131,7 @@ test('at 640 and above both panes are shown, whether open is set or not', () => 
 test('Sources: back goes list ← detail ← files; a narrow row has a chevron', () => {
   assert.match(sourcesSrc, /import ExplorerSplit from '\.\/ExplorerSplit\.svelte'/);
   assert.match(sourcesSrc, /<ExplorerSplit bind:narrow open=\{detailOpen\}>/);
-  assert.match(sourcesSrc, /back="Back to files"/);
+  assert.match(sourcesSrc, /back="Back to Sources"/);
   assert.match(sourcesSrc, /onback=\{\(\) => goTo\(''\)\}/);
   assert.match(sourcesSrc, /back="Back to list"/);
   assert.match(sourcesSrc, /onback=\{closeDetail\}/);

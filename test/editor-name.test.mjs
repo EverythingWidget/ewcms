@@ -40,6 +40,8 @@ function stripComments(src) {
 }
 
 const PATH = /(?<![\w@./-])(content|media)\//;
+// a source is not a "file" and not a "list" (that is the List widget) for the user
+const FILE_TALK = /\bsource files?\b|\bone file each\b|\bback to files\b|\bsource explorer\b/i;
 
 test('no storage paths in visible editor text (Publish allowlisted)', () => {
   const bad = [];
@@ -98,4 +100,16 @@ test('imageName: file name, folder only when the file name repeats', () => {
 test('itemCount', () => {
   assert.equal(itemCount(1), '1 item');
   assert.equal(itemCount(4), '4 items');
+});
+
+test('no file talk about sources in visible editor text', () => {
+  const bad = [];
+  for (const file of filesIn('src/editor')) {
+    const rel = relative('.', file);
+    const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
+    lines.forEach((line, i) => {
+      if (FILE_TALK.test(line)) bad.push(`${rel}:${i + 1}: ${line.trim()}`);
+    });
+  }
+  assert.deepEqual(bad, [], `file talk about sources in visible editor text:\n${bad.join('\n')}`);
 });

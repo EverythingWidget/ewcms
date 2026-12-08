@@ -243,15 +243,13 @@
     />
     <div class="sources-files-wrap">
       <Hint flush class="sources-files__about">
-        Your lists, one file each<InfoHelp label="About source files"
-          >Each list holds items:
-          <code>{'{ "version": 1, "items": [ … ] }'}</code>, not a bare array. Every item has an
-          <b>id</b> like <code>itm-k3x9</code> (<code>p-</code> and 4–12 lowercase letters or
-          digits), given once and never changed; <b>Add</b> makes one. What an item has is set in
-          the list’s schema.</InfoHelp
+        Your sources<InfoHelp label="About Sources"
+          >Each source holds items, such as people or places. Every item has an <b>id</b> like
+          <code>itm-k3x9</code>, given once and never changed; <b>Add</b> makes one. What an item
+          has is set in the source’s schema.</InfoHelp
         >
       </Hint>
-      <ul class="list sources-files" aria-label="Source files">
+      <ul class="list sources-files" aria-label="Sources">
         {#each files as f (f)}
           {@const items = live.current(f)?.items}
           <li>
@@ -285,7 +283,7 @@
             { label: editorName(file), onclick: closeDetail },
             ...(item ? [{ label: itemName(item, schema) }] : []),
           ]}
-          back="Back to files"
+          back="Back to Sources"
           onback={() => goTo('')}
           onclose={() => closeModal('sources')}
         />
@@ -296,7 +294,7 @@
           icon="fa-database"
           sep="/"
           crumbs={[{ label: editorName(file) }]}
-          back="Back to files"
+          back="Back to Sources"
           onback={() => goTo('')}
           onclose={() => closeModal('sources')}
         />
