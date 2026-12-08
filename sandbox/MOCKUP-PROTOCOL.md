@@ -15,6 +15,12 @@ how to push them, the kit's every prop, a copy-paste template and reference scre
   - Work PC (WSL): repo at `~/work/eeliyarasta-website` inside WSL (commands start in Windows
     PowerShell) → `~/work/eeliyarasta-website/sandbox/mocks/`
 - Don't touch Eeliya's uncommitted work on those PCs (e.g. untracked `content/pages/`).
+- **Working on your own computer instead** (from a `git archive` of origin/main): keep **one**
+  working copy, with its installed packages, through all feedback rounds of a mockup. Before each
+  round, compare the archived commit hash with origin/main and refresh the copy only if main has
+  moved. Delete the copy only once Eeliya has picked a direction and the mock is done. Stop only
+  the mock server you started, by the PID you recorded when starting it; never a broad
+  `pkill`/`killall` (a port 5199 server may have been killed that way on Dec 8 2026).
 
 ## 2. Push in one command
 
