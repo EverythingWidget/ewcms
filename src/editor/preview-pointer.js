@@ -16,8 +16,12 @@
  * bridge: preview-runtime.js (its emit and edit); overlay: overlay.js (its pointer handlers);
  * clicks(): previewClicks; widget(): ui.widget.
  */
+import { HEADER_MENU } from './header-menu.js';
+
 /** What would act on a click (follow, open, send): off with arrange clicks. */
 const ACTIVE = 'a, button, [role="button"], label, summary, input, select, textarea';
+/** Inside a widget: a page's ([data-widget]), a template's ([data-tw]), the header's menu. */
+const IN_WIDGET = `[data-widget], [data-tw], ${HEADER_MENU}`;
 
 export function createPointer({ bridge, overlay, clicks, widget = () => null }) {
   const { emit, edit } = bridge;
@@ -95,7 +99,10 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
         if (!hit && !t?.closest(ACTIVE)) return;
         e.preventDefault();
         e.stopPropagation();
-        if (hit && !hit.closest('[data-widget]')) pickField(hit);
+        // the header's menu is one widget (HEADER_MENU: the desktop nav and the phone menu):
+        // a click on a menu item selects the whole menu (overlay.js), never the item's text;
+        // items are edited in the Menu tab only (Eeliya, Dec 8 2026)
+        if (hit && !hit.closest(IN_WIDGET)) pickField(hit);
       },
       true,
     );
@@ -166,8 +173,10 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
     e.preventDefault();
     e.stopPropagation();
     const inline = hit.dataset.editInline !== undefined && hit.dataset.bound === undefined;
-    if (!inline) pickField(hit);
-    else if (hit.dataset.editType === 'rich') edit.startRich(hit, e.clientX, e.clientY);
+    // a menu item: no item-level pick (Eeliya, Dec 8 2026)
+    if (!inline) {
+      if (!hit.closest(IN_WIDGET)) pickField(hit);
+    } else if (hit.dataset.editType === 'rich') edit.startRich(hit, e.clientX, e.clientY);
     else edit.startEdit(hit, e.clientX, e.clientY);
   }
 

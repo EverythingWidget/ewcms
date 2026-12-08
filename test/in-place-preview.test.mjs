@@ -376,7 +376,7 @@ test('inline editing is data-edit-inline (a Text body); a double click on any ot
     .join('\n');
   assert.match(
     read('src/editor/preview-pointer.js'),
-    /const inline = hit\.dataset\.editInline !== undefined && hit\.dataset\.bound === undefined;\s*if \(!inline\) pickField\(hit\);/,
+    /const inline = hit\.dataset\.editInline !== undefined && hit\.dataset\.bound === undefined;[\s\S]*?if \(!inline\) \{\s*if \(!hit\.closest\(IN_WIDGET\)\) pickField\(hit\);/,
   );
   assert.match(
     read('src/editor/preview-edit.js'),

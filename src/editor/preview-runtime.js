@@ -18,6 +18,7 @@
  *    its field in the panel shows the binding.
  */
 import { withDraft } from './source.js';
+import { HEADER_MENU } from './header-menu.js';
 import { EDIT_PARAM } from './lib/editor-url.js';
 import { splitEdit, words } from '../render/helpers.js';
 import { ANIMATIONS } from '../render/files.js';
@@ -80,7 +81,7 @@ html.__ed-arrange [contenteditable] .ts__chip[data-unknown] { color: rgb(${T.war
 }
 html.__ed-arrange [data-edit-inline][data-edit-type="rich"][contenteditable] { outline-offset: 6px; }
 html.__ed-arrange [data-edit-inline][data-edit-type="rich"][contenteditable] a { cursor: text !important; }
-html.__ed-arrange [data-widget] :is([data-edit], [data-bound]):not(.__ed-invalid) { outline: none !important; }
+html.__ed-arrange :is([data-widget], ${HEADER_MENU}) :is([data-edit], [data-bound]):not(.__ed-invalid) { outline: none !important; }
 `;
 
 const escText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -505,7 +506,10 @@ export function createBridge({
     const sameAsSel = selected && hoverEl === selected.el;
     // a text in a widget (arrange clicks): the overlay's frame on the widget is its one border
     const boxTarget = (el) =>
-      clicks() === 'arrange' && el?.closest?.('[data-widget]') ? null : el;
+      clicks() === 'arrange' &&
+      el?.closest?.(`[data-widget], ${HEADER_MENU}`)
+        ? null
+        : el;
     // the hover box: an animated element whose row is hovered in the Sections tab's tree
     const a = placeBox(boxes.hover, sameAsSel ? null : hoverEl, 'anim');
     const b = placeBox(boxes.sel, boxTarget(selected?.el), selected?.kind);

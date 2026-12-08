@@ -7,7 +7,8 @@ import { createPointer } from '../src/editor/preview-pointer.js';
 // preview goes to the editing first, then to the overlay, as when each registered its own.
 function setup(clicks = 'arrange') {
   const { window, document } = parseHTML(`<html><body>
-    <header data-header data-ed-open><a id="nav" href="/x">Nav</a></header>
+    <header data-header data-ed-open><nav data-header-menu><a id="nav" href="/x"><span id="item" data-edit="header.json#/header/2/label">Projects</span></a></nav>
+    <div data-phone-menu><a id="pitem" href="/x"><span id="pitem-label" data-edit="header.json#/header/3/label">About</span></a></div></header>
     <main><div data-widget="w1"><p id="t" data-edit="p#/t" data-edit-inline data-edit-type="rich">Hi</p></div>
     <h1 id="h" data-edit="p#/h">Title</h1><div data-anim id="anim">a</div></main>
     <footer data-footer></footer></body></html>`);
@@ -95,4 +96,25 @@ test('visitor clicks are the site own: nothing picked, nothing prevented', () =>
     assert.equal(e.prevented, false);
   }
   assert.deepEqual(s.log, []);
+});
+
+test('a click on a header menu item in the preview picks no item text: the whole menu (overlay) is selected', () => {
+  const { document, log, fire, $ } = setup();
+  for (const id of ['#item', '#pitem-label']) {
+    log.splice(0);
+    fire('doc', 'pointerdown', $(id));
+    assert.ok(log.includes('overlay.down'), `${id}: the overlay picks the menu widget`);
+    fire('win', 'click', $(id));
+    fire('doc', 'dblclick', $(id));
+    assert.deepEqual(
+      log.filter((l) => /textPick|emit pick|startEdit|startRich/.test(l)),
+      [],
+      `${id}: no item-level pick or edit`,
+    );
+  }
+  // a text outside the widgets still opens its field
+  document.querySelector('header').removeAttribute('data-ed-open');
+  log.splice(0);
+  fire('win', 'click', $('#h'));
+  assert.deepEqual(log, ['emit pick h text', 'emit textPick p#/h']);
 });

@@ -118,9 +118,9 @@ test('no file talk about sources in visible editor text', () => {
 });
 
 // a content JSON pointer shown as text: "sections / #1 / widgets / #1 / src"
-const POINTER_TALK = /\b(sections|widgets) \/ #/;
+const POINTER_TALK = /\b(sections|widgets|header) \/ #/;
 
-test('no raw content pointers ("sections / #", "widgets / #") in visible editor text', () => {
+test('no raw content pointers ("sections / #", "widgets / #", "header / #") in visible editor text', () => {
   const bad = [];
   for (const file of filesIn('src/editor')) {
     const rel = relative('.', file);
@@ -163,4 +163,9 @@ test('editorWhere: where a value is, in editor terms', () => {
   );
   assert.equal(w('sources/people.json', '/items/0/cover'), 'People › Noor Vermeer › Cover photo');
   assert.equal(w('site.json', '/ogImage'), 'Site settings › Share image');
+});
+
+test('editorWhere: a header menu item is the header menu, "Header › Menu"', () => {
+  assert.equal(editorWhere('header.json', '/header/2/label', {}), 'Header › Menu');
+  assert.equal(editorWhere('header.json', '/header/1/children/0/label', {}), 'Header › Menu');
 });

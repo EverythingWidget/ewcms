@@ -10,6 +10,12 @@ import { HEADER } from '../render/files.js';
 
 /** The id the overlay and ui.widget use for the menu (a page's widgets are wdg-…: no clash). */
 export const MENU_ID = 'menu';
+/**
+ * The header's menu in the preview: the desktop nav ([data-header-menu], the one widget the
+ * overlay arranges) and the phone menu ([data-phone-menu]). A click on a menu item anywhere in
+ * them selects this one widget, never the item (preview-pointer.js, preview-runtime.js).
+ */
+export const HEADER_MENU = '[data-header-menu], [data-phone-menu]';
 
 /** Is the Header open in the Pages area (its menu can be arranged)? */
 export const headerOpen = (ui) => ui.target?.kind === 'part' && ui.target.id === 'header';

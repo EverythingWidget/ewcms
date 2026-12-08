@@ -30,7 +30,7 @@ export function tagParts(p, from = null, auto = false) {
  * The tag's HTML: the Auto toggle (.auto, on: .is-on; `toggle` false: none, the header's menu has
  * no Auto), the parts, a changed one in its own span (.ch).
  */
-export function tagHtml(p, from = null, auto = false, toggle = true) {
+export function tagHtml(p, from = null, auto = false, toggle = true, name = '') {
   const t = tagParts(p, from, auto);
   const part = (v, ch) => (ch ? `<b class="ch">${v}</b>` : v);
   const title = auto
@@ -39,7 +39,7 @@ export function tagHtml(p, from = null, auto = false, toggle = true) {
   const button = toggle
     ? `<i class="auto${auto ? ' is-on' : ''}" data-auto title="${title}">${UP_DOWN}</i>`
     : '';
-  return `${button}${part(t.size, t.sizeCh)} · ${part(t.pos, t.posCh)}`;
+  return `${name ? `${name} · ` : ''}${button}${part(t.size, t.sizeCh)} · ${part(t.pos, t.posCh)}`;
 }
 
 /**

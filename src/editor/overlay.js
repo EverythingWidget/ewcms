@@ -81,6 +81,8 @@ import { reveal } from './reveal.js';
 import { T } from './ui-tokens.js';
 import { hotWidget, peekSection, selectLink, setAnchor } from './svelte/ui.svelte.js';
 import { shownPlace, tagHtml } from './widget-tag.js';
+import { editorWhere } from './lib/editor-name.js';
+import { HEADER } from '../render/files.js';
 import { MENU_ID, headerOpen, layerOf, menuElOf, menuWidget } from './header-menu.js';
 
 const PHONE_W = PHONE_MAX;
@@ -616,6 +618,8 @@ export function createOverlay({
         dragging ? S.drag.from : null,
         auto,
         !hdrOpen(),
+        // the header's menu: its editor name in front ("Header › Menu"), never a content path
+        hdrOpen() ? editorWhere(HEADER, '/header/0') : '',
       );
       if (label !== tagShown) S.els.label.innerHTML = tagShown = label;
     }

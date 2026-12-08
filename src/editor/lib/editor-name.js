@@ -197,6 +197,11 @@ export function editorWhere(file, ptr, files) {
     }
     return out.filter(Boolean).join(' › ');
   }
+  // a header menu item (header.json "header"): the menu is one widget, "Header › Menu"
+  if (file === HEADER && parts[0] === 'header' && isIndex(parts[1])) {
+    out.push('Menu');
+    return out.filter(Boolean).join(' › ');
+  }
   // anything else (a setting): its key as a label
   const last = [...parts].reverse().find((p) => !isIndex(p));
   if (last) out.push(SETTING_LABELS[`${file}#${last}`] ?? labelOf(last));
