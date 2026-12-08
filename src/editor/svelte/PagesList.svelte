@@ -805,7 +805,7 @@
     > :global(.btn),
     > .prow__grip {
       flex: none;
-      opacity: 0.3;
+      color: var(--c-text-faint);
     }
 
     &:is(:hover, :focus-within) {
@@ -826,9 +826,12 @@
       box-shadow: inset 0 0 0 1px var(--c-line-peek);
     }
 
-    &:is(:hover, :focus-within, .is-sel, .is-lifted) > :global(.btn),
+    &:is(:hover, :focus-within, .is-sel, .is-lifted) > :global(.btn) {
+      color: var(--c-text);
+    }
+
     &:is(:hover, :focus-within, .is-sel, .is-lifted) > .prow__grip {
-      opacity: 1;
+      color: var(--c-text-muted);
     }
   }
 

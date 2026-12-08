@@ -387,6 +387,12 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Pages list: row buttons and the drag grip rest at `--c-text-faint`, not opacity 0.3.** The
+  action buttons and the grip no longer use `opacity`. At rest they are `--c-text-faint`
+  (`#4f4f4d`). When the row is hovered, focused, selected or dragged, the buttons go to
+  `--c-text` (`#f2efe9`) and the grip goes to `--c-text-muted` (`#868582`), the grip's usual
+  color. The page-row entry is gone from the allowlist in `test/opacity-tokens.test.mjs`.
+
 - **One reset arrow: `ResetArrow.svelte`.** The field label's reset and the color fill's reset were two copies of the same quiet rotate-left. They are now one component, and the motion element row's reset uses it too. Its size is context: 16px on a theme card's bar, 24px (`--size-label`) in a field's label, where it is a ghost hit area. The reserved slot uses the same size, so nothing jumps. `test/reset-arrow.test.mjs` fails on a hand-written reset copy.
 
 - **The header's status dot is the shared 6px unsaved dot, and its slot is always kept.** It was

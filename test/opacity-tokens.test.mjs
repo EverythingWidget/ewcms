@@ -1,6 +1,6 @@
 // Editor chrome opacities are 0, 1, --o-disabled (unusable) or --o-dim (off but readable).
-// Other raw values in src/editor svelte/scss fail; a small allowlist covers the page-row
-// reveal (still being decided) and genuine animation start/end values that aren't 0 or 1.
+// Other raw values in src/editor svelte/scss fail. The allowlist is for genuine animation
+// start/end values that aren't 0 or 1.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -28,14 +28,7 @@ function styleOf(src, file) {
 const ALLOWED = new Set(['0', '1', 'var(--o-disabled)', 'var(--o-dim)']);
 
 // file, a fragment of the innermost selector, the value, why
-const ALLOW = [
-  {
-    file: 'src/editor/svelte/PagesList.svelte',
-    sel: '.prow__grip',
-    value: '0.3',
-    why: 'page rows: action buttons and the grip rest at 0.3; still being decided',
-  },
-];
+const ALLOW = [];
 
 const PROP = /(?:^|[\s;{])opacity\s*:\s*([^;}]+)/g;
 
