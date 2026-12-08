@@ -45,6 +45,6 @@ test('HeaderPart: Menu is card list items; Elements is four collapsible cards', 
 
 test('site parts: Header subtitle names the logo and button', () => {
   const parts = read('editor/lib/site-parts.js');
-  assert.match(parts, /card: 'Menu, logo and button'/);
+  assert.doesNotMatch(parts, /\b(card|icon):/);
   assert.match(parts, /sub: 'The menu, logo and button'/);
 });
