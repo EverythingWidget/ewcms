@@ -298,6 +298,10 @@
     text-transform: none;
   }
 
+  .brow {
+    @include row-actions('.brow__play > :global(.btn)');
+  }
+
   // Replay: its 32px always kept (disabled without an animation)
   .brow__play {
     display: grid;

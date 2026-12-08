@@ -218,6 +218,11 @@
         var(--c-page-accent) 9%,
         color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
       );
+      --row-actions-bg: color-mix(
+        in srgb,
+        var(--c-page-accent) 9%,
+        color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
+      );
     }
 
     &.is-update {
@@ -383,6 +388,10 @@
   .lirow :global(.btn) {
     align-self: center;
     flex: none;
+  }
+
+  .lirow {
+    @include row-actions('.lirow__actions > :global(.btn)');
   }
 
   // Unsaved: yellow 6px dot. With a grip: in the left padding (a real element, so

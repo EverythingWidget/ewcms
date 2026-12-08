@@ -92,3 +92,27 @@
   --focus-line: color-mix(in srgb, var(--white) 60%, var(--surface));
   --focus-ring: inset 0 0 0 1px var(--focus-line);
 }
+
+// A list row's action buttons (Pages: Duplicate, Remove from menu, Delete; a widget row's
+// Replay; ListItemRow's edit and remove; a ListField item bar's Remove; an image list's Media
+// and ✕). Faint at rest, the text color while the row is hovered, focused, selected or
+// lifted. Include it on the row. $buttons is those Buttons inside the row, not the drag grip
+// and not the list's Add.
+// Rest is --c-text-faint. The sand active fill is nearly that color, so a row marked
+// .is-active sets --row-actions-bg to its fill: rest is then --c-text mixed 26% into that
+// fill, as quiet as faint is on the page card. Disabled buttons are left alone and keep
+// Button's --o-disabled.
+@mixin row-actions($buttons) {
+  #{$buttons}:not(:disabled, [aria-disabled]) {
+    color: var(--c-text-faint);
+  }
+
+  &.is-active #{$buttons}:not(:disabled, [aria-disabled]) {
+    color: color-mix(in srgb, var(--c-text) 26%, var(--row-actions-bg));
+  }
+
+  &:is(:hover, :focus-within, .is-sel, .is-lifted)
+    #{$buttons}:not(:disabled, [aria-disabled]) {
+    color: var(--c-text);
+  }
+}

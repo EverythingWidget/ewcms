@@ -108,6 +108,9 @@
     &.is-drop-after::after {
       bottom: calc(var(--gap-cards) / -2);
     }
+
+    // Media and ✕ on the image card; fields under the image keep their own buttons
+    @include row-actions(':global(.image > .btn)');
   }
 
   :global(html.is-grabbing),

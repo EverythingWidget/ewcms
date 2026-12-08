@@ -805,8 +805,13 @@
     > :global(.btn),
     > .prow__grip {
       flex: none;
+    }
+
+    > .prow__grip {
       color: var(--c-text-faint);
     }
+
+    @include row-actions('> :global(.btn)');
 
     &:is(:hover, :focus-within) {
       box-shadow: inset 0 0 0 1px var(--c-line-hover);
@@ -820,14 +825,15 @@
         var(--c-page-accent) 9%,
         color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
       );
+      --row-actions-bg: color-mix(
+        in srgb,
+        var(--c-page-accent) 9%,
+        color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
+      );
     }
 
     &.is-sel {
       box-shadow: inset 0 0 0 1px var(--c-line-peek);
-    }
-
-    &:is(:hover, :focus-within, .is-sel, .is-lifted) > :global(.btn) {
-      color: var(--c-text);
     }
 
     &:is(:hover, :focus-within, .is-sel, .is-lifted) > .prow__grip {

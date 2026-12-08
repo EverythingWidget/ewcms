@@ -188,6 +188,10 @@
     }
   }
 
+  .lf__item {
+    @include row-actions('.lf__bar > :global(.btn)');
+  }
+
   .lf__bar {
     @include row(var(--space-1));
     min-height: 24px;
