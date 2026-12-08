@@ -52,8 +52,9 @@ drops the viewer's bar and the scrollbars: what `npm run mock` uses; `&scrollbar
     npm run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name]
 
 Prints the PNG path: `$MOCK_DIR/<name>.png` (default `../mocks`, next to the checkout), or
-`<first>+N.png` for several (stacked, labelled). It reuses a dev server on `MOCK_PORT` (5173;
-set `MOCK_PORT=5199` to use `mock:serve`'s) or starts one in the background, and drives
+`<first>+N.png` for several (stacked, labelled). It reuses a dev server on `MOCK_PORT` (default 5199, the same as `mock:serve`; one constant,
+`MOCK_PORT` in `scripts/mock-api.mjs`) or starts one in the background (its PID goes to
+`sandbox/.mock-server.pid`), and drives
 headless Chrome over the DevTools protocol at 2x. Chrome: `CHROME`, else its usual install path
 on Windows or macOS, else `/usr/bin/google-chrome`. About 2 s per call with the server up.
 
@@ -99,7 +100,9 @@ page, so on the stacked page the last variant's state wins (each PNG is its own 
 A mock that fails to load (a cold dev server's first load can end in "Failed to fetch
 dynamically imported module" while Vite optimizes dependencies) is loaded again, up to four
 times (it prints `(mock: …; loading again)`); a dev server the call starts gets one warm-up load
-first. The page reports a failure in `window.__mockError` (`main.js`).
+first. The page reports a failure in `window.__mockError` (`main.js`), also when a held load
+failed (`kit/ready.js` `settled()`), and a "Failed to fetch" shown inside the drawn mock counts
+too. After four failures it exits non-zero and saves no PNG.
 
 ## Pushing mocks in one command
 

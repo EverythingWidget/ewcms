@@ -129,3 +129,12 @@ export function mocksPlugin(dir = MOCKS_DIR) {
     },
   };
 }
+
+/**
+ * The mock sandbox's port: `npm run mock:serve` serves it, `npm run mock` and `mock:push` use
+ * it (MOCK_PORT overrides all three).
+ */
+export const MOCK_PORT = 5199;
+
+/** Where `npm run mock` writes the PID of the dev server it started (git-ignored). */
+export const PID_FILE = enginePath('sandbox', '.mock-server.pid');

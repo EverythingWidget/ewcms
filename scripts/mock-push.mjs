@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { MOCKS_DIR } from './mock-api.mjs';
+import { MOCKS_DIR, MOCK_PORT } from './mock-api.mjs';
 
 const t = () => Date.now();
 const args = process.argv.slice(2);
@@ -59,7 +59,7 @@ for (const { name, data } of untar(gunzipSync(Buffer.from(input, 'base64')))) {
   written.push(base);
 }
 const c = t();
-const port = process.env.MOCK_PORT || 5199;
+const port = Number(process.env.MOCK_PORT || MOCK_PORT);
 let list = '';
 try {
   const r = await fetch(`http://localhost:${port}/__mocks/list`, {

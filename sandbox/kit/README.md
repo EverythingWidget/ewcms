@@ -57,7 +57,8 @@ with the editor's own `src/editor/lib/page-entries.js`, so nothing is copied:
 ```
 
 Without `files` it loads the dev server's content (`GET /__editor/content`, the site
-`npm run mock` serves) and the screenshot waits for it. `editorState({ … })` is the same as a
+`npm run mock` serves) and the screenshot waits for it. A mock that needs no real site data
+passes `files={SAMPLE_FILES}`, the kit's fixed fixture, so it never fetches. `editorState({ … })` is the same as a
 function (sync, `files` given) that returns the live state. `ui` is one per page: mocks stacked
 on one page share it. Its props make good variants: one mock, a PNG per state
 (`../README.md`, Variants).

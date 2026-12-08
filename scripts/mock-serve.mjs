@@ -6,9 +6,10 @@
  * Plain Node, no shell: the same on Windows, macOS and Linux.
  */
 import { dev } from '../src/cli/cli.mjs';
+import { MOCK_PORT } from './mock-api.mjs';
 import { mockSite } from '../src/cli/engine.mjs';
 
-const port = Number(process.env.MOCK_PORT || 5199);
+const port = Number(process.env.MOCK_PORT || MOCK_PORT);
 const server = await dev(mockSite(), { port, images: false });
 const local = server.resolvedUrls?.local?.[0] || `http://localhost:${port}/`;
 console.log(`\n  Mock sandbox: ${new URL('sandbox/', local)}\n`);

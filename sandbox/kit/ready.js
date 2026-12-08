@@ -10,7 +10,25 @@ export function hold(promise) {
   return promise;
 }
 
-/** Every held promise settled (also ones held while waiting). */
+/**
+ * Every held promise settled (also ones held while waiting). A held promise that failed is
+ * thrown on, so main.js sets window.__mockError and scripts/mock.mjs loads the mock again
+ * instead of shooting the error the mock shows in its place.
+ */
 export async function settled() {
-  while (waits.length) await Promise.allSettled(waits.splice(0));
+  let failed;
+  while (waits.length) {
+    for (const r of await Promise.allSettled(waits.splice(0)))
+      if (r.status === 'rejected' && !failed) failed = { reason: r.reason };
+  }
+  if (failed) throw failed.reason;
+}
+
+/** What a loaded mock page shows: scripts/mock.mjs loads it again unless this is 'ok'. */
+export function loadState({ ready, error, text }) {
+  if (!ready) return '';
+  if (error) return error;
+  // drawn, but a part of the mock failed (e.g. its content fetch: "Failed to fetch")
+  if ((text || '').includes('Failed to fetch')) return 'Failed to fetch (shown in the mock)';
+  return 'ok';
 }

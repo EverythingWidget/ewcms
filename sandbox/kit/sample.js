@@ -23,6 +23,17 @@ export const SECTIONS = [
   },
 ];
 
+/**
+ * Fixed site content for `<EditorState files={SAMPLE_FILES}>`: a mock that needs no real site
+ * data passes it, so it never fetches the dev server's /__editor/content (which can fail with
+ * "Failed to fetch" and leave the error in the shot).
+ */
+export const SAMPLE_FILES = {
+  'site.json': { version: 1, name: 'Eeliya Rasta' },
+  'header.json': { version: 1, header: [{ label: 'Home', page: 'pag-sample-home' }] },
+  [FILE]: { version: 1, kind: 'page', id: 'pag-sample-home', meta: { title: 'Home' }, sections: SECTIONS },
+};
+
 /** Page menu entries (main.js pageEntries: ui.pages). */
 export const PAGES = [
   { kind: 'page', path: '/', title: 'Eeliya Rasta: Photography & Projects', group: 'Pages' },

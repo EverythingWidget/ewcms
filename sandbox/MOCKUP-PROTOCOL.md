@@ -15,12 +15,17 @@ how to push them, the kit's every prop, a copy-paste template and reference scre
   - Work PC (WSL): repo at `~/work/eeliyarasta-website` inside WSL (commands start in Windows
     PowerShell) → `~/work/eeliyarasta-website/sandbox/mocks/`
 - Don't touch Eeliya's uncommitted work on those PCs (e.g. untracked `content/pages/`).
-- **Working on your own computer instead** (from a `git archive` of origin/main): keep **one**
-  working copy, with its installed packages, through all feedback rounds of a mockup. Before each
-  round, compare the archived commit hash with origin/main and refresh the copy only if main has
-  moved. Delete the copy only once Eeliya has picked a direction and the mock is done. Stop only
-  the mock server you started, by the PID you recorded when starting it; never a broad
-  `pkill`/`killall` (a port 5199 server may have been killed that way on Dec 8 2026).
+- **Working on your own computer instead**: keep **one** working copy, with its installed
+  packages, through all feedback rounds of a mockup. `npm run mock:copy -- <dir>` makes it from
+  a `git archive` of origin/main and writes the hash to `<dir>/.mock-base` (it keeps
+  `node_modules` and `sandbox/mocks/` when it refreshes). Before each round,
+  `npm run mock:copy -- <dir> --check` says whether origin/main moved; refresh only then.
+  Delete the copy only once Eeliya has picked a direction and the mock is done.
+- **Stopping a mock server**: stop only the one you started, by its PID. When `npm run mock`
+  starts a server it writes the PID to `sandbox/.mock-server.pid`; if you started
+  `npm run mock:serve` yourself, note its PID when you start it. Then `kill <pid>` (PowerShell:
+  `Stop-Process -Id <pid>`). Never a broad `pkill`/`killall` (a port 5199 server may have been
+  killed that way on Dec 8 2026).
 
 ## 2. Push in one command
 
@@ -58,7 +63,7 @@ optional (only when asked to redo or clear mocks).
 - List: `http://localhost:5199/sandbox/` · one mock: `…/?mock=<name>` · stacked:
   `?mock=a,b` · panel width `&width=N` · no panel `&bare=1` · `/__mocks/list` (JSON).
 - Send Eeliya the links: `http://localhost:5199/sandbox/?mock=<name>`.
-- Screenshot (headless Chrome, 2x): `MOCK_PORT=5199 npm run mock -- <name> [--bare] [--width N]
+- Screenshot (headless Chrome, 2x): `npm run mock -- <name> [--bare] [--width N]
 [--out file.png] [--scrollbars] [--variant name]` → `$MOCK_DIR/<name>.png` (default `../mocks/` next to the checkout).
   Chrome: `CHROME`, else the usual install path (`/usr/bin/google-chrome` on Linux).
 - Scrollbars are hidden in shots; a mock about scrolling keeps them with `--scrollbars`, or by
@@ -66,8 +71,13 @@ optional (only when asked to redo or clear mocks).
 - Variants: one mock, one PNG per state: `<script module> export const variants = [{ name:
 'few', props: {} }, { name: 'many', props: { pages: 'many' } }]</script>` → `<name>-few.png`,
   `<name>-many.png` (`--variant many` for one; `README.md`, Variants).
-- A failed first load (a cold server: "Failed to fetch dynamically imported module") is loaded
-  again by itself; no need to run it twice.
+- A failed load is loaded again by itself (up to 4 tries), no need to run it twice: a cold
+  server's "Failed to fetch dynamically imported module", a failed hold (`kit/ready.js`), or
+  "Failed to fetch" shown inside the drawn mock. If it still fails, `npm run mock` exits
+  non-zero and saves no PNG.
+- The real editor (`?edit`), not a mock: `npm run editor:shot -- <url?edit> [--out file.png]
+  [--click "<selector>"]... [--js "<expression>"]...` waits for the editor and its preview to be
+  ready (no fixed waits), DPR 1 by default.
 
 ## 4. Template (copy, rename, change the variants)
 
@@ -97,6 +107,8 @@ optional (only when asked to redo or clear mocks).
 Editor state (the preview's page with its row's active fill, a selected widget, an update
 available or not, many pages): `<EditorState path="/about/" pages="many" update="available"
 widget="wdg-1">{#snippet children(live)}…{/snippet}</EditorState>` (`kit/README.md`, Editor state).
+Without `files`, `EditorState` fetches the dev server's content. A mock that needs no real site
+data passes the fixed fixture: `<EditorState files={SAMPLE_FILES} …>` (`sample.js`).
 
 Import everything from `'../kit/index.js'` (from a mock). Real editor components, if you need
 one the kit lacks: `'../../src/editor/svelte/<Name>.svelte'` (Button, Section, Field, Select,

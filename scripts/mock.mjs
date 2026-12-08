@@ -5,7 +5,7 @@
  *                  [--variant name]
  *
  * One name: <MOCK_DIR>/<name>.png (MOCK_DIR: default ../mocks, next to the checkout). Several:
- * stacked with their names in one PNG (<MOCK_DIR>/<first>+N.png, or --out). It reuses the dev server on MOCK_PORT (5173) or
+ * stacked with their names in one PNG (<MOCK_DIR>/<first>+N.png, or --out). It reuses the dev server on MOCK_PORT (mock-api.mjs MOCK_PORT, 5199) or
  * starts one (left running for the next call), drives headless Chrome (CHROME, default
  * Chrome's usual path on Windows / macOS, else /usr/bin/google-chrome) over the DevTools protocol and prints the PNG's path.
  * Scrollbars are hidden (they take no room) unless --scrollbars, or the mock exports
@@ -14,19 +14,13 @@
  * --variant's.
  */
 import { spawn } from 'node:child_process';
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-  existsSync,
-  openSync,
-} from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, openSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { launchChrome } from './chrome-cdp.mjs';
+import { loadState } from '../sandbox/kit/ready.js';
 import { dirname, join, resolve } from 'node:path';
 import { enginePath, mockSite } from '../src/cli/engine.mjs';
-import { MOCKS_DIR } from './mock-api.mjs';
+import { MOCKS_DIR, MOCK_PORT, PID_FILE } from './mock-api.mjs';
 import { variantFile } from '../sandbox/kit/variants.js';
 
 const args = process.argv.slice(2);
@@ -55,7 +49,7 @@ for (const n of names)
     process.exit(1);
   }
 
-const port = Number(process.env.MOCK_PORT || 5173);
+const port = Number(process.env.MOCK_PORT || MOCK_PORT);
 const base = `http://localhost:${port}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const up = () =>
@@ -71,81 +65,21 @@ if (!(await up())) {
   // node + the engine's CLI (no npx, no shell): the same on Windows. The site: engine.mjs mockSite
   const site = mockSite();
   const cli = enginePath('bin', 'ewcms.mjs');
-  spawn(process.execPath, [cli, 'dev', '--port', String(port), '--no-images'], {
+  const server = spawn(process.execPath, [cli, 'dev', '--port', String(port), '--no-images'], {
     cwd: site,
     detached: true,
     stdio: ['ignore', log, log],
-  }).unref();
+  });
+  server.unref();
+  // its PID, so it can be stopped by PID later (never a broad pkill/killall)
+  writeFileSync(PID_FILE, `${server.pid}\n`);
+  console.error(`(mock: started the dev server on port ${port}, PID ${server.pid} in ${PID_FILE})`);
   for (let i = 0; i < 100 && !(await up()); i++) await sleep(200);
   if (!(await up())) throw new Error(`The dev server didn't start on port ${port}`);
 }
 
-/** Chrome where it usually is (CHROME overrides). */
-function defaultChrome() {
-  const win = [
-    process.env.PROGRAMFILES,
-    process.env['PROGRAMFILES(X86)'],
-    process.env.LOCALAPPDATA,
-  ].map((d) => d && join(d, 'Google', 'Chrome', 'Application', 'chrome.exe'));
-  const mac = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  const list = process.platform === 'win32' ? win : process.platform === 'darwin' ? [mac] : [];
-  return list.find((p) => p && existsSync(p)) || '/usr/bin/google-chrome';
-}
-
-// headless Chrome with the DevTools protocol on a free port
-const profile = mkdtempSync(join(tmpdir(), 'mock-chrome-'));
-const chrome = spawn(
-  process.env.CHROME || defaultChrome(),
-  [
-    '--headless=new',
-    '--remote-debugging-port=0',
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    '--force-device-scale-factor=2',
-    'about:blank',
-  ],
-  { stdio: 'ignore' },
-);
-let devtools = '';
-for (let i = 0; i < 100 && !devtools; i++) {
-  await sleep(100);
-  try {
-    devtools = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
-  } catch {
-    /* not yet */
-  }
-}
-const quit = () => {
-  chrome.kill();
-  setTimeout(() => rmSync(profile, { recursive: true, force: true }), 300);
-};
-
+const { send, evaluate, png, close } = await launchChrome({ dpr: 2 });
 try {
-  const [target] = (await (await fetch(`http://127.0.0.1:${devtools}/json/list`)).json()).filter(
-    (t) => t.type === 'page',
-  );
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((r, j) => ((ws.onopen = r), (ws.onerror = j)));
-  let id = 0;
-  const waiting = new Map();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (waiting.has(m.id)) {
-      const { ok, fail } = waiting.get(m.id);
-      waiting.delete(m.id);
-      if (m.error) fail(new Error(m.error.message));
-      else ok(m.result);
-    }
-  };
-  const send = (method, params = {}) =>
-    new Promise((ok, fail) => {
-      waiting.set(++id, { ok, fail });
-      ws.send(JSON.stringify({ id, method, params }));
-    });
-  const evaluate = async (expression) =>
-    (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result
-      .value;
-
   const VIEW = { width: 1200, height: 1600, deviceScaleFactor: 2, mobile: false };
   const q = new URLSearchParams({ mock: names.join(','), shot: '1' });
   if (opt.width) q.set('width', String(opt.width));
@@ -160,9 +94,12 @@ try {
     await send('Page.navigate', { url });
     for (let i = 0; i < 300; i++) {
       // (a reload by Vite mid-load: the flags are gone again, keep waiting)
-      const state = await evaluate(
-        'window.__mockReady === true ? (window.__mockError || "ok") : ""',
-      ).catch(() => '');
+      const page = await evaluate(`({
+        ready: window.__mockReady === true,
+        error: window.__mockError || '',
+        text: document.getElementById('sandbox')?.innerText || '',
+      })`).catch(() => ({}));
+      const state = loadState(page);
       if (state) return state;
       await sleep(50);
     }
@@ -218,12 +155,8 @@ try {
       await evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
       box = await measure();
     }
-    const { data } = await send('Page.captureScreenshot', {
-      format: 'png',
-      clip: { ...box, scale: 1 },
-    });
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, Buffer.from(data, 'base64'));
+    await png(out, box);
     console.log(out);
   };
   const url = `${base}/sandbox/?${q}`;
@@ -248,7 +181,6 @@ try {
     await open(`${base}/sandbox/?${q}`);
     await shoot(outOf(v));
   }
-  ws.close();
 } finally {
-  quit();
+  close();
 }

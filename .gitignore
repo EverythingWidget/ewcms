@@ -19,3 +19,5 @@ sandbox/history/
 sandbox/thumbs/
 # the test fixture sites keep their media manifest (test/fixtures/index.mjs)
 !test/fixtures/*/.generated
+sandbox/.mock-server.pid
+.mock-base

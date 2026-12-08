@@ -1,0 +1,109 @@
+// Mock tooling (sandbox/MOCKUP-PROTOCOL.md): a failed hold or a "Failed to fetch" in the mock
+// fails the shot, one default port (5199) for every mock script, the PID of a server mock.mjs
+// started is recorded, the git-archive copy records origin/main's hash, and a fixed site
+// fixture for mocks that need no site data.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { hold, settled, loadState } from '../sandbox/kit/ready.js';
+import { MOCK_PORT, PID_FILE } from '../scripts/mock-api.mjs';
+import { SAMPLE_FILES } from '../sandbox/kit/sample.js';
+
+const root = path.resolve(import.meta.dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+
+test('a held promise that failed makes settled() fail (so the mock is loaded again, not shot)', async () => {
+  hold(Promise.resolve('fine'));
+  hold(Promise.reject(new Error('Failed to fetch')));
+  await assert.rejects(settled(), /Failed to fetch/);
+  // and the next mock page starts clean
+  hold(Promise.resolve('fine'));
+  await settled();
+});
+
+test('a mock that is drawn but shows "Failed to fetch" is not ok', () => {
+  assert.equal(loadState({ ready: false }), '');
+  assert.equal(
+    loadState({ ready: true, error: '', text: 'Rows\nFailed to fetch' }),
+    'Failed to fetch (shown in the mock)',
+  );
+  assert.equal(loadState({ ready: true, error: 'boom', text: '' }), 'boom');
+  assert.equal(loadState({ ready: true, error: '', text: 'Rows' }), 'ok');
+});
+
+test('one default mock port, 5199, shared by mock.mjs, mock:serve and mock:push', () => {
+  assert.equal(MOCK_PORT, 5199);
+  for (const f of ['scripts/mock.mjs', 'scripts/mock-serve.mjs', 'scripts/mock-push.mjs']) {
+    const src = read(f);
+    assert.match(src, /import \{[^}]*\bMOCK_PORT\b[^}]*\} from '\.\/mock-api\.mjs'/, f);
+    assert.doesNotMatch(src, /MOCK_PORT \|\| \d/, `${f} has its own port literal`);
+  }
+});
+
+test('mock.mjs records the PID of the dev server it starts, in a git-ignored file', () => {
+  const src = read('scripts/mock.mjs');
+  assert.match(src, /writeFileSync\(PID_FILE, `\$\{server\.pid\}/);
+  assert.equal(path.basename(PID_FILE), '.mock-server.pid');
+  assert.match(read('.gitignore'), /^sandbox\/\.mock-server\.pid$/m);
+});
+
+test('mock:copy makes a git-archive copy of origin/main with .mock-base, and --check sees main move', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-copy-'));
+  const repo = path.join(tmp, 'repo');
+  const copy = path.join(tmp, 'copy');
+  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8' }).trim();
+  fs.mkdirSync(repo);
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  fs.writeFileSync(path.join(repo, 'package.json'), '{}');
+  git('add', '.');
+  git('commit', '-qm', 'one');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const copyRun = (...a) => {
+    const r = spawnSync('node', [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a], {
+      cwd: repo,
+      encoding: 'utf8',
+    });
+    return { code: r.status, out: r.stdout + r.stderr };
+  };
+
+  copyRun();
+  const first = git('rev-parse', 'origin/main');
+  assert.equal(fs.readFileSync(path.join(copy, '.mock-base'), 'utf8').trim(), first);
+  assert.ok(fs.existsSync(path.join(copy, 'package.json')));
+  assert.equal(copyRun('--check').code, 0);
+  assert.match(copyRun('--check').out, /up to date/);
+
+  // local things in the copy survive a refresh
+  fs.mkdirSync(path.join(copy, 'node_modules'));
+  fs.writeFileSync(path.join(repo, 'new.txt'), 'x');
+  git('add', '.');
+  git('commit', '-qm', 'two');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  assert.equal(copyRun('--check').code, 1);
+  assert.match(copyRun('--check').out, /origin\/main moved/);
+  copyRun();
+  assert.equal(
+    fs.readFileSync(path.join(copy, '.mock-base'), 'utf8').trim(),
+    git('rev-parse', 'origin/main'),
+  );
+  assert.ok(fs.existsSync(path.join(copy, 'new.txt')));
+  assert.ok(fs.existsSync(path.join(copy, 'node_modules')));
+});
+
+test('SAMPLE_FILES: a fixed site fixture, so <EditorState files={SAMPLE_FILES}> never fetches', () => {
+  assert.ok(SAMPLE_FILES['pages/index.json']);
+  assert.ok(SAMPLE_FILES['header.json']);
+  const editorState = read('sandbox/kit/EditorState.svelte');
+  assert.match(editorState, /files \? Promise\.resolve\(files\) : siteFiles\(\)/);
+});
+
+test('editor:shot waits for a ready signal, not a fixed wait', () => {
+  const src = read('scripts/editor-shot.mjs');
+  assert.match(src, /const READY = /);
+  assert.doesNotMatch(src, /sleep\((?:[2-9]\d{3}|\d{5,})\)/);
+});
