@@ -313,3 +313,15 @@ test("a synced section's own view: its one section, picked and edited as its own
   assert.equal(res.status, 200, res.body.error);
   assert.match(res.body.html[data.sections[0].id], /Edited/);
 });
+
+test('in the editor a locked synced section keeps its widgets out of "Outside the widgets"', () => {
+  const { files } = siteWith('Say hello');
+  const body = bodyOf(contentOf(files), '/about/', { editable: true });
+  const at = body.indexOf('data-synced="sy-band"');
+  const sec = body.slice(body.lastIndexOf('<section', at), body.indexOf('</section>', at));
+  // locked: no widget markers (nothing picked), yet the section is marked synced, which the
+  // Sections tab's "Outside the widgets" reads (SectionsList.svelte)
+  assert.doesNotMatch(sec, /data-widget=/);
+  const list = fs.readFileSync(new URL('../src/editor/svelte/SectionsList.svelte', import.meta.url), 'utf8');
+  assert.match(list, /!it\.el\.closest\('\[data-widget\]'\) && !it\.el\.closest\('\[data-synced\]'\)/);
+});

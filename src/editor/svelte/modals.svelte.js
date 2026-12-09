@@ -37,6 +37,7 @@ export const MODALS = [
   'sources',
   'widgets',
   'addPage',
+  'makeSynced',
   'itemModal',
   'previewModal',
   'saveFailed',
@@ -111,6 +112,9 @@ export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
 /** Add page in folder `level` ('' = the top); `linked`: In the menu at the start. */
 export const openAddPage = ({ level = '', linked = true } = {}) =>
   openModal('addPage', { level, linked });
+
+/** Make synced (MakeSyncedModal.svelte): asks for a name for section `at` of the page `file`. */
+export const openMakeSynced = ({ file, at }) => openModal('makeSynced', { file, at });
 
 /** The item selector of a source field (its props: SourceField.svelte; at, id: where it opens). */
 export const openItemModal = (params) =>

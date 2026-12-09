@@ -9,8 +9,8 @@
 <script>
   import { tick, untrack } from 'svelte';
   import { editorName } from '../lib/editor-name.js';
-  import { closeOnOutsideClick } from '../lib/modal.js';
-  import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import { argsOf, closeModal } from './modals.svelte.js';
+  import Modal from './Modal.svelte';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import {
@@ -176,109 +176,99 @@
   }
 </script>
 
-<dialog
-  class="modal__box add-page-modal"
-  aria-label="Add page"
-  bind:this={dialog}
-  {@attach closeOnOutsideClick}
-  {@attach modal('addPage', { onopen })}
+<Modal
+  name="addPage"
+  title="Add page"
+  class="add-page-modal"
+  bind:dialog
+  {onopen}
   onclose={reset}
+  onsubmit={add}
 >
-  <form onsubmit={add}>
-    <h3 class="modal__title">Add page</h3>
-    <Hint class="add-page-modal__where">In {shownPath(level || 'home')}</Hint>
+  <Hint class="add-page-modal__where">In {shownPath(level || 'home')}</Hint>
 
-    <SegmentedControl
-      label="Kind"
-      value={kind}
-      options={[
-        {
-          value: 'page',
-          text: 'Page',
-          disabled: !!noPage,
-          title: noPage || 'A page with its own URL',
-        },
-        {
-          value: 'template',
-          text: '[param] page',
-          disabled: !!noTemplate,
-          title: noTemplate || 'One page per item of a source',
-        },
-      ]}
-      onchange={(v) => (kind = v)}
-    />
+  <SegmentedControl
+    label="Kind"
+    value={kind}
+    options={[
+      {
+        value: 'page',
+        text: 'Page',
+        disabled: !!noPage,
+        title: noPage || 'A page with its own URL',
+      },
+      {
+        value: 'template',
+        text: '[param] page',
+        disabled: !!noTemplate,
+        title: noTemplate || 'One page per item of a source',
+      },
+    ]}
+    onchange={(v) => (kind = v)}
+  />
 
-    <!-- both kinds: the same height (three rows), so switching moves nothing -->
-    <div class="add-page-modal__fields">
-      {#if kind === 'page'}
-        <Field label="Title" wrap>
-          <input class="tf__input" bind:value={title} placeholder="My page" />
-        </Field>
-        <Field label="Name in the URL" wrap>
-          {#snippet tip()}The last part of its address, in {shownPath(level || 'home')}. A page
-            inside another (/behandelingen/uitstraling/) is added one level at a time: add the
-            parent page first, then double-click it in the pages list and use its
-            <b>+</b>.{/snippet}
-          <input
-            class={['tf__input', error && 'is-invalid']}
-            spellcheck="false"
-            bind:value={name}
-            oninput={() => (nameTyped = name !== '')}
-            placeholder="my-page"
-          />
-        </Field>
-        <Hint class={['add-page-modal__note', error && 'is-error']}>
-          {error || (slug ? pathOfId(childId(level, slug)) : ' ')}
-        </Hint>
-        <Field label="In the menu" type="boolean" value={linked} onvalue={(v) => (linked = v)} />
-      {:else}
-        <Field
-          label="Source"
-          type="select"
-          options={sources.map((s) => ({ value: s, label: editorName(s) }))}
-          value={source}
-          onvalue={(v) => (source = v)}
+  <!-- both kinds: the same height (three rows), so switching moves nothing -->
+  <div class="add-page-modal__fields">
+    {#if kind === 'page'}
+      <Field label="Title" wrap>
+        <input class="tf__input" bind:value={title} placeholder="My page" />
+      </Field>
+      <Field label="Name in the URL" wrap>
+        {#snippet tip()}The last part of its address, in {shownPath(level || 'home')}. A page inside
+          another (/behandelingen/uitstraling/) is added one level at a time: add the parent page
+          first, then double-click it in the pages list and use its
+          <b>+</b>.{/snippet}
+        <input
+          class={['tf__input', error && 'is-invalid']}
+          spellcheck="false"
+          bind:value={name}
+          oninput={() => (nameTyped = name !== '')}
+          placeholder="my-page"
         />
-        <Field label="Param name" wrap>
-          <input
-            class={['tf__input', paramError && 'is-invalid']}
-            spellcheck="false"
-            bind:value={param}
-            placeholder="slug"
-          />
-        </Field>
-        <Hint class={['add-page-modal__note', paramError && 'is-error']}>
-          {paramError || `A page per item of ${source || 'the source'}: ${templatePath}`}
-        </Hint>
-      {/if}
-    </div>
+      </Field>
+      <Hint class={['add-page-modal__note', error && 'is-error']}>
+        {error || (slug ? pathOfId(childId(level, slug)) : ' ')}
+      </Hint>
+      <Field label="In the menu" type="boolean" value={linked} onvalue={(v) => (linked = v)} />
+    {:else}
+      <Field
+        label="Source"
+        type="select"
+        options={sources.map((s) => ({ value: s, label: editorName(s) }))}
+        value={source}
+        onvalue={(v) => (source = v)}
+      />
+      <Field label="Param name" wrap>
+        <input
+          class={['tf__input', paramError && 'is-invalid']}
+          spellcheck="false"
+          bind:value={param}
+          placeholder="slug"
+        />
+      </Field>
+      <Hint class={['add-page-modal__note', paramError && 'is-error']}>
+        {paramError || `A page per item of ${source || 'the source'}: ${templatePath}`}
+      </Hint>
+    {/if}
+  </div>
 
-    <footer class="modal__actions">
-      <Button onclick={() => closeModal('addPage')}>Cancel</Button>
-      <Button
-        type="submit"
-        variant="primary"
-        icon="plus"
-        disabled={!ready || busy}
-        title={ready ? 'Add the page' : why}>Add</Button
-      >
-    </footer>
-  </form>
-</dialog>
+  {#snippet actions()}
+    <Button onclick={() => closeModal('addPage')}>Cancel</Button>
+    <Button
+      type="submit"
+      variant="primary"
+      icon="plus"
+      disabled={!ready || busy}
+      title={ready ? 'Add the page' : why}>Add</Button
+    >
+  {/snippet}
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  dialog.add-page-modal {
+  :global(dialog.add-page-modal) {
     width: min(400px, calc(100vw - 32px));
-  }
-
-  .add-page-modal form {
-    @include stack(var(--space-3));
-  }
-
-  .add-page-modal .modal__title {
-    margin: 0;
   }
 
   :global(.add-page-modal__where) {

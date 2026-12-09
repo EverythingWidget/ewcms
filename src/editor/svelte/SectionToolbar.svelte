@@ -39,6 +39,7 @@
   import { shownRows } from '../shown-rows.js';
   import { widgetType } from '../../widgets/index.js';
   import { docKindOf, syncedFile } from '../../render/files.js';
+  import { openMakeSynced } from './modals.svelte.js';
   import {
     duplicateSection,
     duplicateWidgets,
@@ -67,6 +68,9 @@
   // a synced section on a page: locked; a synced section's own view: its one section stays
   const locked = $derived(!!s?.synced);
   const syncedView = $derived(docKindOf(file) === 'synced');
+  // Make synced: a page's own section (not one already synced, not the footer's, not a synced
+  // section's own view)
+  const canMakeSynced = $derived(docKindOf(file) === 'page' && !locked);
 
   // ---- the ⋯ menu: a Popover (tip, align=end, 200px; flips up when there is no room below)
   let moreBtn = $state();
@@ -280,6 +284,16 @@
         onclick={() => pick(() => duplicateSection(live.store, file, at))}
         wide>Duplicate</Button
       >
+      {#if canMakeSynced}
+        <Button
+          variant="ghost"
+          role="menuitem"
+          icon="link"
+          aria-haspopup="dialog"
+          onclick={() => pick(() => openMakeSynced({ file, at }))}
+          wide>Make synced…</Button
+        >
+      {/if}
     </div>
   {/if}
 </Popover>

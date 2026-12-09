@@ -179,6 +179,7 @@ const MODALS = {
   sources: 'SourcesModal',
   widgets: 'WidgetsModal',
   addPage: 'AddPageModal',
+  makeSynced: 'MakeSyncedModal',
   itemModal: 'ItemModal',
   previewModal: 'PreviewModal',
   saveFailed: 'SaveFailedModal',
@@ -196,8 +197,15 @@ test('each modal is mounted once, in App.svelte, and is a <dialog> on the stack'
     assert.deepEqual(mounts, ['App.svelte'], comp);
     assert.equal(app.match(new RegExp(`<${comp}[\\s/>]`, 'g')).length, 1, comp);
     const src = read(`${comp}.svelte`);
-    assert.match(src, /<dialog/, comp);
-    assert.match(src, new RegExp(`\\{@attach modal\\('${name}'`), comp);
+    // the small windows use the Modal block (Modal.svelte: the <dialog> on the stack)
+    const viaModal = /import Modal from '\.\/Modal\.svelte'/.test(src);
+    assert.match(viaModal ? read('Modal.svelte') : src, /<dialog/, comp);
+    assert.match(
+      viaModal ? read('Modal.svelte') : src,
+      viaModal ? /\{@attach modal\(name/ : new RegExp(`\\{@attach modal\\('${name}'`),
+      comp,
+    );
+    if (viaModal) assert.match(src, new RegExp(`<Modal\\s+name="${name}"`), comp);
     assert.doesNotMatch(src, /export (async )?function open\b/, comp); // opened through state
   }
   // showModal only in modals.svelte.js (its order is the stack's)
@@ -208,7 +216,9 @@ test('each modal is mounted once, in App.svelte, and is a <dialog> on the stack'
 });
 
 test("names: each modal's box is modal__box <name>-modal", () => {
-  assert.match(read('AddPageModal.svelte'), /class="modal__box add-page-modal"/);
+  assert.match(read('AddPageModal.svelte'), /<Modal\s+name="addPage"\s+title="Add page"\s+class="add-page-modal"/);
+  assert.match(read('MakeSyncedModal.svelte'), /<Modal\s+name="makeSynced"\s+title="Make synced"\s+class="make-synced-modal"/);
+  assert.match(read('Modal.svelte'), /class=\{\['modal__box', cls\]\}/);
   assert.match(read('PublishModal.svelte'), /class="modal__box publish-modal"/);
   assert.match(read('MediaModal.svelte'), /'media-modal'/);
   assert.match(read('SourcesModal.svelte'), /modal__box sources-modal/);

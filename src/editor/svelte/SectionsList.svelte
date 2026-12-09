@@ -60,7 +60,11 @@
       motionSections(file ? live.get(file, '/sections') : null, bridge.doc, items),
     );
   });
-  const outside = $derived(items.filter((it) => !it.el.closest('[data-widget]')));
+  // a synced section on a page is locked: its widgets render without data-widget (nothing in it
+  // is picked), but they are its widgets all the same, not "outside the widgets"
+  const outside = $derived(
+    items.filter((it) => !it.el.closest('[data-widget]') && !it.el.closest('[data-synced]')),
+  );
   const mctx = $derived(motion ? { tree, bridge, cfg, items, gsap, onlibrary } : null);
 
   // ---- synced sections: a reference's name (its file's), the ones Add section offers
