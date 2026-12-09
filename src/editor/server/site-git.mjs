@@ -1,8 +1,3 @@
-/**
- * The site folder's git: status (every changed file, branch and push state) and publish
- * (commit + rebase + push). The local data layer (local-data-layer.mjs) calls these; the
- * editor never talks to git itself.
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -16,13 +11,7 @@ const contentRel = (root) => loadSiteConfig(root).contentRel;
 const diskRel = (root, file) =>
   path.relative(root, contentFilePath(root, file)).split(path.sep).join('/');
 
-// ---------------------------------------------------------------- status and publish
-
-/**
- * Run git without a shell, on the repo at `root` only (repoEnv: a GIT_DIR or GIT_INDEX_FILE a
- * hook exported can't send it to another repo). Never prompts in the terminal (a missing login
- * fails fast).
- */
+/* repoEnv: a GIT_DIR or GIT_INDEX_FILE exported by a hook must not send it to another repo; never prompts, so a missing login fails fast */
 function git(root, args, { timeout = 30_000 } = {}) {
   return new Promise((resolve) => {
     execFile(
@@ -55,16 +44,12 @@ const parseJSON = (text) => {
   }
 };
 
-/** The order of the groups in status (and the Publish window). */
 export const GROUPS = ['content', 'sources', 'templates', 'theme', 'media', 'other'];
 
-/** Over this, GitHub rejects or warns about a file (100 MB hard limit): Publish refuses it. */
 export const MAX_FILE_BYTES = 95 * 1024 * 1024;
 
-/** Names that look like secrets: never committed, even if the site's .gitignore misses them. */
 const SECRET = /^(\.env|\.env\..*|\.dev\.vars|.*\.pem|.*\.key|id_rsa.*|.*\.p12)$/i;
 
-/** Why `file` ({ path, size }) must not be published, or ''. */
 export function blockedReason(file) {
   const base = file.path.split('/').pop();
   if (SECRET.test(base) && base.toLowerCase() !== '.env.example')
@@ -74,7 +59,6 @@ export function blockedReason(file) {
   return '';
 }
 
-/** The group of a changed site file: its content file name, else where it is. */
 function groupOf(root, p, name) {
   if (name)
     return name.startsWith('templates/')
@@ -91,7 +75,6 @@ function groupOf(root, p, name) {
   return under(themeDir) ? 'theme' : under(mediaDir) ? 'media' : 'other';
 }
 
-/** Whether a file looks binary (a NUL byte in its first 8000 bytes, as git checks). */
 function isBinary(file) {
   const fd = fs.openSync(file, 'r');
   try {
@@ -103,12 +86,6 @@ function isBinary(file) {
   }
 }
 
-/**
- * Every changed file in the site folder that differs from HEAD (new, modified, deleted;
- * ignored files never show), plus branch and push state. Content files get their editor name
- * and the number of edits; the others +/- lines, or bytes when binary. blocked: the changed
- * files Publish refuses (blockedReason).
- */
 export async function status(root) {
   const inside = await git(root, ['rev-parse', '--is-inside-work-tree']);
   if (!inside.ok)
@@ -121,7 +98,6 @@ export async function status(root) {
   const branch = branchR.stdout.trim();
   const prefix = prefixR.stdout.trim();
 
-  // `.`: the site folder only, even inside a bigger repo
   const st = await git(root, [
     'status',
     '--porcelain=v1',
@@ -161,7 +137,6 @@ export async function status(root) {
             ? 'new'
             : 'modified';
     add(entries[i].slice(3), status);
-    // A rename or copy is followed by its source path: a rename (git mv) deletes it.
     if (code[0] === 'R' || code[0] === 'C') {
       i++;
       if (code[0] === 'R') add(entries[i], 'deleted');
@@ -171,7 +146,7 @@ export async function status(root) {
     files.map(async (f) => {
       const abs = path.join(root, f.path);
       const size = fs.existsSync(abs) ? fs.statSync(abs).size : 0;
-      if (size > MAX_FILE_BYTES) return (f.bytes = size); // not read: too big (blocked)
+      if (size > MAX_FILE_BYTES) return (f.bytes = size);
       const binary = size > 0 && isBinary(abs);
       const [numstat, head] = await Promise.all([
         git(root, ['diff', '--numstat', 'HEAD', '--', `:(literal)${f.path}`]),
@@ -202,7 +177,6 @@ export async function status(root) {
     }))
     .filter((b) => b.reason);
 
-  // Commits on this branch that origin doesn't have yet (e.g. a publish whose push failed).
   let upstream = (
     await git(root, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'])
   ).stdout.trim();
@@ -240,7 +214,6 @@ export async function status(root) {
   };
 }
 
-/** Readable hint for common push failures. */
 function pushHint(output) {
   if (
     /could not read Username|Authentication failed|terminal prompts disabled|Permission denied|403|invalid credentials|could not read Password/i.test(
@@ -259,7 +232,6 @@ function pushHint(output) {
 
 const split0 = (out) => out.split('\0').filter(Boolean);
 
-/** Why Publish can't start in this repo state (detached, mid-rebase/merge), or ''. */
 async function repoStateProblem(root, s) {
   if (s.detached) return 'HEAD is detached: check out a branch before publishing.';
   for (const p of ['rebase-merge', 'rebase-apply', 'MERGE_HEAD', 'CHERRY_PICK_HEAD']) {
@@ -270,7 +242,6 @@ async function repoStateProblem(root, s) {
   return '';
 }
 
-/** The commit author git will use: from the environment or git config. Publish never sets one. */
 async function hasIdentity(root) {
   const env = process.env;
   const config = async (key) => (await git(root, ['config', key])).stdout.trim();
@@ -282,13 +253,6 @@ async function hasIdentity(root) {
 const IDENTITY_HINT =
   'In this repo\'s terminal run `git config user.name "Your Name"` and `git config user.email "you@example.com"`, then click Publish again.';
 
-/**
- * Commit every changed file in the site folder in one commit, bring in origin's new commits
- * (fetch + rebase, aborted on a conflict) and push the branch. Refuses (nothing staged) when a
- * changed file is blocked, the repo is mid-rebase or detached, or there is no identity. A failed
- * commit unstages only what Publish staged; after the commit, a failure keeps it (a later
- * Publish pushes it). Never forces, skips hooks, stashes, resets or cleans.
- */
 export async function publish(root, message) {
   const s = await status(root);
   if (!s.git) return { status: 400, body: { error: s.error } };
@@ -332,7 +296,6 @@ export async function publish(root, message) {
         },
       };
     message = msg;
-    // what was staged before: a failed commit unstages only what Publish added
     const before = new Set(
       split0((await git(root, ['diff', '--cached', '--name-only', '-z', '--', '.'])).stdout),
     );
@@ -344,13 +307,11 @@ export async function publish(root, message) {
       if (ours.length)
         await git(root, ['reset', '-q', '--', ...ours.map((p) => `:(top,literal)${p}`)]);
     };
-    // the site folder only, following .gitignore (never -f)
     const add = await run(['add', '-A', '--', '.']);
     if (!add.ok) {
       await unstage();
       return { status: 500, body: { error: 'git add failed', output: add.output, steps } };
     }
-    // `-- .`: only the site folder is committed, even if something outside it is staged
     const commit = await run(['commit', '-m', msg, '--', '.']);
     if (!commit.ok) {
       await unstage();
@@ -367,7 +328,6 @@ export async function publish(root, message) {
       body: {
         ...body,
         committed,
-        // a commit is on this machine, not on origin yet: Publish again pushes it
         kept: true,
         hash,
         short: hash.slice(0, 7),
@@ -379,7 +339,6 @@ export async function publish(root, message) {
     };
   };
 
-  // Bring in origin's new commits first: only this machine's unpushed commits are replayed.
   let pulled = false;
   if (s.upstream) {
     const fetch = await run(['fetch', 'origin', s.branch], { timeout: 60_000 });
@@ -418,7 +377,6 @@ export async function publish(root, message) {
     }
   }
 
-  // a branch with no upstream yet: -u sets origin/<the same branch>
   const tracked = (await git(root, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']))
     .ok;
   const push = await run(['push', ...(tracked ? [] : ['-u']), 'origin', s.branch], {

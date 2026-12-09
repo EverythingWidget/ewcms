@@ -1,30 +1,19 @@
-// The editor's few shared declaration groups, the ones repeated across many rules.
-// Mixins keep the markup at one meaningful class per element (no utility classes).
-// Editor .scss: `@use 'mixins' as *;`. Svelte <style lang="scss">: `@use '../styles/mixins' as *;`.
-// Keep this list short: add a mixin only for a group that repeats in many rules.
-
-// A centred flex row: @include row; or @include row(var(--space-2));
 @mixin row($gap: null) {
   display: flex;
   align-items: center;
   gap: $gap;
 }
 
-// A grid stack with a gap: @include stack(var(--space-2));
 @mixin stack($gap) {
   display: grid;
   gap: $gap;
 }
 
-// Muted small text (labels, meta, hints)
 @mixin muted {
   color: var(--c-text-muted);
   font-size: var(--fs-sm);
 }
 
-// The unsaved-changes dot (a field's, card's, row's, pane's): one look everywhere, the yellow
-// of the top bar's "Unsaved changes" (App.svelte). A value of its own (not the default) is
-// shown by the reset arrow, never by a dot.
 @mixin unsaved-dot {
   flex: none;
   width: var(--size-unsaved);
@@ -33,8 +22,6 @@
   background: var(--c-warning);
 }
 
-// A row not built yet (status 'soon', ../areas.js): quieter, no hover ring, no pointer; its
-// $faint parts (the icon, the name) faint. Its "Coming soon": SoonTag.svelte.
 @mixin soon-row($faint) {
   box-shadow: none;
 
@@ -48,33 +35,17 @@
   }
 }
 
-// Cut long one-line text off with "…"
 @mixin ellipsis {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-// The one keyboard-focus ring of the editor's controls: a whitish 1px inset line (so it never
-// shifts layout), from the surface it is on (--focus-ring: surface() below, or _tokens.scss)
 @mixin focus-ring {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-// A surface (a card, a pop-up, a popover): it sets its color, and from it, on itself, the role
-// colors its controls read (solid colors, mixed over it; var() resolves where declared, so
-// each surface declares them, a nested one again):
-//   --field-bg     inputs, selects, segmented controls, button groups, cards as inputs: 12% white
-//   --field-tile   a tile on a field (an image's, a source card's): 12% (same mix as --field-bg for now)
-//   --field-bg-dim the old 7% fill: disabled fields keep this so they still read as dimmed
-//   --field-hover  a hovered button's wash: 23% (a 17% white wash over a field)
-//   --text-quiet   labels, placeholders, icons at rest: 35%
-//   --text-strong  hovered text and icons, names
-//   --selected-bg / --selected-fg  the picked option: light, black text
-//   --focus-line / --focus-ring  the focus line (60% white), as a 1px inset ring
-// $head: its header's color (--surface-head), when it has one; $quiet: its quiet text's share.
-// Every control is on one: the page (.ed), the panel, a card, a dialog, a pop-up, a popover.
 @mixin surface($bg, $head: null, $quiet: 35%) {
   --surface: #{$bg};
   @if $head {
@@ -93,21 +64,10 @@
   --focus-ring: inset 0 0 0 1px var(--focus-line);
 }
 
-// The page surface: the editor's root (.ed) and a sandbox mock page (sandbox.scss) both sit on it,
-// so a mock's controls read the same role colors as the editor's.
 @mixin page-surface {
   @include surface(var(--c-bg), $quiet: 52%);
 }
 
-// A list row's action buttons (Pages: Duplicate, Remove from menu, Delete; a widget row's
-// Replay; ListItemRow's edit and remove; a ListField item bar's Remove; an image list's Media
-// and ✕). Faint at rest, the text color while the row is hovered, focused, selected or
-// lifted. Include it on the row. $buttons is those Buttons inside the row, not the drag grip
-// and not the list's Add.
-// Rest is --c-text-faint. The sand active fill is nearly that color, so a row marked
-// .is-active sets --row-actions-bg to its fill: rest is then --c-text mixed 26% into that
-// fill, as quiet as faint is on the page card. Disabled buttons are left alone and keep
-// Button's --o-disabled.
 @mixin row-actions($buttons) {
   #{$buttons}:not(:disabled, [aria-disabled]) {
     color: var(--c-text-faint);

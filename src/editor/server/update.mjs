@@ -1,34 +1,20 @@
-/**
- * The ewcms update (dev only; in the editor: the About window): is there a newer ewcms than the
- * site's package.json names, and the update itself. GET /__editor/update: { current, latest,
- * available, changes, pin, boot } (the newest vX.Y.Z tag of the engine's GitHub repo;
- * changes: the commits between, newest first, { ref, text }; pin: the package.json pin). POST /__editor/update { to }: package.json's ewcms tag set to
- * it, `bun install`, then the dev server restarted (the same command again, so the new engine's
- * code runs); GET /__editor/update/status follows it: { state: idle | installing | restarting
- * | error, log, from, to }. A failed install puts package.json and the lockfile back.
- * EWCMS_UPDATE_INSTALL: the install command (tests). Restart: EWCMS_UPDATE_NO_RESTART skips it.
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { ENGINE_VERSION } from '../../cli/engine.mjs';
 
-/** This process's id: a restarted dev server answers with another (the editor's "done"). */
 export const BOOT = `${process.pid}-${Date.now()}`;
 const CHECK_TTL = 10 * 60 * 1000;
 const TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 
-/** "1.2.3" or "v1.2.3" as [1, 2, 3], else null. */
 export const parseVersion = (v) => {
   const m = TAG.exec(`v${String(v ?? '').replace(/^v/, '')}`);
   return m ? m.slice(1).map(Number) : null;
 };
-/** a > b, versions as parseVersion's. */
 export const newer = (a, b) => {
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
   return false;
 };
-/** The newest vX.Y.Z of tag names, else ''. */
 export function newestTag(names) {
   let best = null;
   for (const n of names) {
@@ -38,10 +24,6 @@ export function newestTag(names) {
   return best?.n || '';
 }
 
-/**
- * The site's ewcms dependency: { spec, owner, repo, tag } for "github:owner/repo#vX.Y.Z" (also
- * git+https / git+ssh URLs of GitHub), else null (a linked or local engine: nothing to update).
- */
 export function engineDep(pkg) {
   const spec = pkg?.dependencies?.ewcms || pkg?.devDependencies?.ewcms || '';
   const m =
@@ -50,7 +32,6 @@ export function engineDep(pkg) {
   return m ? { spec, owner: m[1], repo: m[2], tag: m[3] } : null;
 }
 
-/** A commit message as a changelog line: "v0.1.36: Image fit; …" → { ref: v0.1.36, text }. */
 export function changeLine(sha, message) {
   const subject = String(message || '').split('\n')[0];
   const m = /^(v\d+\.\d+\.\d+):\s*(.*)$/.exec(subject);
@@ -70,7 +51,6 @@ async function gh(url) {
   return res.json();
 }
 
-/** The site's package.json, null when it has none (or it doesn't parse): no pinned ewcms. */
 export function readPkg(root) {
   try {
     return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -80,7 +60,7 @@ export function readPkg(root) {
 }
 
 export function createUpdater({ root, server, logger = console, fetchJSON = gh }) {
-  let checked = null; // { at, body }
+  let checked = null;
   let job = { state: 'idle', log: '', from: '', to: '' };
 
   async function check(force) {
@@ -89,7 +69,7 @@ export function createUpdater({ root, server, logger = console, fetchJSON = gh }
     if (!force && fresh) return { ...checked.body, boot: BOOT };
     const body = {
       current: dep?.tag || `v${ENGINE_VERSION}`,
-      pin: dep?.spec || '', // the site's package.json pin (the About window), '' unpinned
+      pin: dep?.spec || '',
       latest: '',
       available: false,
       changes: [],
@@ -99,7 +79,6 @@ export function createUpdater({ root, server, logger = console, fetchJSON = gh }
       try {
         tags = await fetchJSON(`/repos/${dep.owner}/${dep.repo}/tags?per_page=100`);
       } catch {
-        // offline, rate-limited or GitHub down: no notice, checked again next time
         return { ...body, latest: 'unknown', boot: BOOT };
       }
       body.latest = newestTag(tags.map((t) => t.name));
@@ -178,7 +157,6 @@ export function createUpdater({ root, server, logger = console, fetchJSON = gh }
     return job;
   }
 
-  // the same command again (the new engine's code), once this one let go of its port
   async function restart() {
     logger.info('ewcms update: restarting the dev server');
     try {

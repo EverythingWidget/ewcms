@@ -1,15 +1,4 @@
-// The editor's design tokens: the one place its colors, sizes, radii, type sizes and layers are set.
-// Two layers:
-//   primitives  raw values (--gray-*, --cyan-*, …, alpha steps --white-a08 …): only used here
-//               and, for one-off tints, in components
-//   semantic    what components use: --c-* colors, --space-*, --radius-*, --fs-*, --size-*
-// The editor's own: it does not read the site's tokens or theme (the site's look can change;
-// the editor's stays). Its fonts: styles/_fonts.scss (DM Mono, and Momo Trust Display for titles).
-// Raw hex colors and px font sizes are only allowed in token files (stylelint
-// local/no-raw-tokens). The preview's injected CSS (overlay.js, preview-runtime.js) reads its values
-// from this file (../ui-tokens.js, lib/css-tokens.js): keep them plain declarations.
 :root {
-  // ---- primitives: greys (named by their hex level)
   --white: #fff;
   --black: #000;
   --gray-03: #030303;
@@ -34,7 +23,6 @@
   --gray-86: #868582;
   --gray-aa: #aaa;
   --gray-c1: #c1c1c1;
-  // ---- primitives: hues
   --blue-300: #9fd3ff;
   --cyan-400: #3cf;
   --slate-800: #283540;
@@ -53,7 +41,6 @@
   --sand-900: #24221d;
   --teal-400: #54beac;
   --teal-950: #0a1715;
-  // ---- primitives: alpha steps (tints over the dark UI)
   --white-a03: rgb(255 255 255 / 0.03);
   --white-a04: rgb(255 255 255 / 0.04);
   --white-a05: rgb(255 255 255 / 0.05);
@@ -89,79 +76,60 @@
   --red-300-a08: rgb(255 138 122 / 0.08);
   --red-300-a25: rgb(255 138 122 / 0.25);
   --sand-200-a35: rgb(230 220 196 / 0.35);
-  --brand-a06: rgb(207 200 184 / 0.06); // --sand-300
+  --brand-a06: rgb(207 200 184 / 0.06);
 
-  // ---- semantic: colors
-  --c-bg: var(--gray-03); // the editor's page
-  --c-bg-site: var(--gray-05); // the site's dark background, behind the preview
-  --c-surface: var(--gray-10); // inputs, lists
-  // the shared popover (Popover.svelte): a surface (_mixins.scss surface()) on --c-surface, a
-  // #262626 ring, a deep shadow
+  --c-bg: var(--gray-03);
+  --c-bg-site: var(--gray-05);
+  --c-surface: var(--gray-10);
   --c-popover-ring: #262626;
   --c-popover-shadow: var(--black-a60);
-  // a dropdown's selected row: 12% accent on the surface (#3cf on #101010)
   --c-dropdown-on: #14272d;
-  // a ListItemRow (modal): hover is #ffffff0d over --c-card (#212121); selected is
-  // accent 20% over the same. Solid pre-mixes: no real opacity on the row.
   --c-lirow-hover: #2c2c2c;
   --c-lirow-sel: #24434d;
-  // Custom code slot rows (ListItemRow) on a card: a modest lift over --c-card
   --c-code-row: var(--gray-2a);
-  --c-surface-2: var(--gray-14); // a nested panel
+  --c-surface-2: var(--gray-14);
   --c-surface-3: var(--gray-1c);
-  --c-card: var(--gray-21); // toasts, menus
-  // a card type: its fill and its accent text (paths, badges), the type told by its color
-  --c-page-card: var(--sand-900); // the pages list's (navigation) rows: 1.2:1 on the panel
-  --c-page-accent: var(--sand-400); // paths, path crumbs (list, page head), "As /", drop slot: 7:1
-  --c-widget-card: var(--teal-950); // widget rows: 1.14:1 under the section card
-  --c-widget-accent: var(--teal-400); // a widget row's title line (its accent text): 8.15:1
-  // a hovered widget row's ring (1px inset, no fill change): its accent at 50%
+  --c-card: var(--gray-21);
+  --c-page-card: var(--sand-900);
+  --c-page-accent: var(--sand-400);
+  --c-widget-card: var(--teal-950);
+  --c-widget-accent: var(--teal-400);
   --c-widget-line-hover: color-mix(in srgb, var(--c-widget-accent) 50%, transparent);
-  // the pop-ups' and popovers' controls: role colors from their surface (_mixins.scss surface())
   --shadow-pop:
     0 1px 2px var(--black-a30), 0 4px 8px var(--black-a30), 0 12px 24px var(--black-a35),
     0 24px 48px var(--black-a45);
-  // the widget pop-up over the preview: a 2px accent ring, then a deeper drop
   --shadow-pop-widget:
     0 0 0 2px var(--c-widget-accent), 0 2px 4px var(--black-a50), 0 16px 40px var(--black-a65),
     0 40px 96px var(--black-a80);
-  // the section pop-up: the same 2px ring in the selected card's solid color, then the shared pop shadow
   --shadow-pop-section:
     0 0 0 2px var(--c-section-ring), 0 1px 2px var(--black-a30), 0 4px 8px var(--black-a30),
     0 12px 24px var(--black-a35), 0 24px 48px var(--black-a45);
   --c-card-peek: var(--gray-2f);
-  // the help note (InfoHelp.svelte): a slate-blue surface, a 1px ring a step lighter
   --c-help-note: #16202e;
   --c-help-note-ring: #26324a;
-  --c-control: var(--gray-2a); // Button.svelte: solid, on the panel and in windows
+  --c-control: var(--gray-2a);
   --c-control-hover: var(--gray-38);
   --c-switch: var(--gray-26);
   --c-switch-line: var(--gray-3a);
   --c-text: var(--sand-50);
-  // opaque text tones (alpha fills are expensive to paint in the editor): composited from
-  // rgb(242 239 233 / a) over --c-bg
   --c-text-muted: var(--gray-86);
   --c-text-faint: var(--gray-4f);
   --c-text-dim: var(--gray-aa);
   --c-text-soft: var(--gray-c1);
-  // borderless (v0.1.22): no borders or divider lines; parts are told apart by shade. The line
-  // tokens are retired (transparent: a 1px border that stays keeps its box, nothing shifts)
   --c-line: transparent;
-  --c-tab-line: var(--white-a10); // the one line left: a tab bar's baseline (Tabs.svelte)
-  --c-panel-head: var(--gray-16); // the panel's header (tools + modes) and footer
-  --c-panel-bar: var(--gray-13); // the section toolbar
+  --c-tab-line: var(--white-a10);
+  --c-panel-head: var(--gray-16);
+  --c-panel-bar: var(--gray-13);
   --shadow-panel:
     0 24px 60px -20px var(--black-a70), 0 8px 24px var(--black-a35), 0 2px 6px var(--black-a30);
-  // the selected section card's border, and the hovered or selected section's line in the preview
   --c-line-peek: var(--white-a70);
-  // a selected section card's ring, solid: --c-line-peek (white 70%) over --c-card (#212121)
   --c-section-ring: #bcbcbc;
-  --c-line-hover: var(--white-a40); // a hovered section card's border (softer)
-  --c-brand: var(--sand-300); // a warm accent
-  --c-accent: var(--cyan-400); // focus and selection, everywhere (and the preview's outlines)
+  --c-line-hover: var(--white-a40);
+  --c-brand: var(--sand-300);
+  --c-accent: var(--cyan-400);
   --c-on-accent: var(--black);
-  --c-link: var(--blue-300); // highlight: links, badges, ease curves
-  --c-danger: var(--red-700); // Delete, Discard: a solid red pill with light text
+  --c-link: var(--blue-300);
+  --c-danger: var(--red-700);
   --c-danger-hover: var(--red-600);
   --c-on-danger: var(--red-50);
   --c-error: var(--red-300);
@@ -169,49 +137,42 @@
   --c-success: var(--green-200);
   --c-warning: var(--amber-300);
   --c-notice: var(--orange-400);
-  --c-on-light: var(--black); // text on a light fill (the primary button, badges)
+  --c-on-light: var(--black);
   --c-text-strong: var(--white);
-  --c-line-strong: transparent; // retired (borderless)
-  --c-on-bar: var(--gray-2b); // text on the curtain timeline's bars
+  --c-line-strong: transparent;
+  --c-on-bar: var(--gray-2b);
   --c-on-bar-active: var(--slate-800);
   --c-fill-hover: var(--white-a03);
   --c-fill-active: var(--white-a08);
   --c-scrim: var(--black-a90);
 
-  // ---- semantic: type and motion
-  // the editor's text: its own mono (a site's body font is the site's --f-body)
   --f-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --f-display: 'Momo Trust Display', 'Didot', 'Times New Roman', serif; // window titles
+  --f-display: 'Momo Trust Display', 'Didot', 'Times New Roman', serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  // ---- semantic: spacing (the 4px grid)
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  // the panels' vertical rhythm, one place: between fields (.fields), list rows (.list, a card's
-  // widgets), list items (ListField) and image cards (ImageList); each a step (4px) more than before
   --gap-fields: 16px;
   --gap-rows: 8px;
-  --gap-label: var(--space-2); // a field's label row → its control: the one value (.tf__label)
+  --gap-label: var(--space-2);
   --gap-items: 12px;
   --gap-cards: 20px;
 
-  // ---- semantic: radii
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --size-unsaved: 6px; // the unsaved-changes dot (editor.scss), off the 4px grid by design
+  --size-unsaved: 6px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-3xl: 28px;
   --radius-pill: 999px;
   --radius-round: 50%;
 
-  // ---- semantic: type sizes
   --fs-2xs: 9px;
   --fs-xs: 10px;
   --fs-sm: 11px;
@@ -219,24 +180,18 @@
   --fs-md: 14px;
   --fs-lg: 15px;
   --fs-xl: 16px;
-  --fs-2xl: 20px; // an area's icon (AreaList.svelte)
+  --fs-2xl: 20px;
   --fs-3xl: 26px;
 
-  // ---- semantic: sizes
-  --size-control: 32px; // a field, a button, a row: the editor's one control height
-  --size-label: 24px; // a field's label row (.tf__label), and every button in it
-  --panel-w: 400px; // the side panel
+  --size-control: 32px;
+  --size-label: 24px;
+  --panel-w: 400px;
 
-  // ---- semantic: states
-  // a focused control (keyboard) or a selected field: one whitish 1px inset line, 60% white
-  // over the page (a surface redeclares it from its own color: _mixins.scss surface())
   --focus-line: color-mix(in srgb, var(--white) 60%, var(--c-bg));
   --focus-ring: inset 0 0 0 1px var(--focus-line);
-  --o-disabled: 0.35; // a control that can't be used now (disabled, or inherited and inert)
-  --o-dim: 0.55; // something that is off or inactive but still readable
+  --o-disabled: 0.35;
+  --o-dim: 0.55;
 
-  // ---- semantic: layers (editor-wide stacking, low to high)
-  // WidgetToolbar, PopupConnector, SettingsPopup, Popover, preview overlay, overlay box
   --z-toolbar: 20;
   --z-connector: 39;
   --z-popup: 40;
@@ -244,10 +199,6 @@
   --z-overlay: 2147483645;
   --z-overlay-box: 2147483646;
 
-  // ---- semantic: motion (editor chrome)
-  // --dur-fast  hovers, focus, chevron/caret rotations, timeline bars, Position arrow
-  // --dur-base  card / widget-card open/close (grow, Collapsible), fades, the selected slide
-  // --dur-slow  App preview resize, AboutModal bar
   --dur-fast: 0.2s;
   --dur-base: 0.3s;
   --dur-slow: 0.5s;

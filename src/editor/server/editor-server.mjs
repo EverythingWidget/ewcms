@@ -1,44 +1,3 @@
-/**
- * Dev-server endpoints for the visual editor (any page with ?edit). Mounted by the static-site
- * plugin in `configureServer`, so they only exist while `bun run dev` runs; a
- * production build has no editor and no endpoints.
- *
- *   GET  /__editor/content  → all editable content files, the media manifest's URLs and the
- *                             R2 images (images.json)
- *   POST /__editor/save     → write content files to disk ({ files: { name: json } }): a draft
- *   POST /__editor/draft    → this tab's unsaved edits ({ files, session }), which its preview's
- *                             pages (?draft=<session>) render from (draftOp); cleared on Save
- *   POST /__editor/render   → sections of a page rendered from those edits (renderOp)
- *   GET  /__editor/status   → saved-but-unpublished files in the site folder (git status vs
- *                             HEAD), grouped, the ones Publish refuses, and commits not pushed
- *   POST /__editor/upload   → one image (the raw bytes, its Content-Type, X-Filename): resized,
- *                             stored in Cloudflare R2 and added to images.json
- *                             (src/cli/r2.mjs), answers { key, image }; without the R2 keys
- *                             it is saved in media/ and resized there (src/editor/server/local-upload.mjs),
- *                             answers { key, local: true, media }
- *   POST /__editor/publish  → { message }: commit every changed file in the site folder in
- *                             one commit, fetch + rebase on origin's new commits, then git push
- *                             origin <current branch> (site-git.mjs publish)
- *   POST /__editor/pages    → { op, ... }: add, rename or delete pages (pagesOp)
- *   POST /__editor/templates → { op: 'add', data }: a new item template (content/templates/
- *                             t-<id>.json, Duplicate preset): answers { id, file, data }
- *   POST /__editor/synced   → { op: 'add', data } | { op: 'delete', id }: a new synced section
- *                             (content/en/synced/sy-<id>.json), or delete one no page shows
- *                             (syncedOp): answers { id, file, data }
- *   POST /__editor/media    → { op, key, alt? }: an image's alt text, or delete an unused image
- *                             (mediaOp), answers the images and media lists afresh
- *
- * Content, save, status and publish go through the local data layer (local-data-layer.mjs): the
- * site's files and git repo. The routes here check the request and keep one publish at a time.
- *
- * Every request must come from this machine: loopback socket address, a localhost
- * Host header (widgets DNS rebinding) and, when present, a same-origin Origin header.
- * Only existing JSON files in content/en/pages/, content/en/sources/, content/en/strings.json,
- * the shared files at the content root (content/site.json, header.json, ...) and content/templates/ can be
- * read or written (ewcms.config.mjs contentDir, src/render/files.js FOLDERS); Save creates no file but
- * content/theme.json (local-data-layer.mjs CREATABLE): the pages list makes pages (POST /pages), and
- * only page files under content/en/pages/.
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { formatJSON } from '../lib/json-format.js';
@@ -118,17 +77,8 @@ import {
   readImages,
 } from './local-data-layer.mjs';
 
-/** A new page's heading row: below the header (16 empty rows, ~180px at 1440 wide). */
 const HEAD_ROW = 17;
 
-// ---------------------------------------------------------------- item templates
-/**
- * POST /templates { op: 'add', data }: write `data` (an item template, src/render/validate.js
- * checkItemTemplate) as a new content/templates/t-<id>.json under a fresh id. The only way a
- * template file is made (Save never creates files); its role colors sub-roles the editor copies
- * into its theme.json (TemplateActions.svelte, templateRoleCopies). Returns { status, body }: body
- * { ok, id, file, data, created: [file] }.
- */
 export function templatesOp(
   root,
   { op, data, id: gone } = {},
@@ -141,11 +91,6 @@ export function templatesOp(
   return addFile(root, 'tpl', templateFile, (f) => have.has(f), data, onWrite, random, 'template');
 }
 
-/**
- * Write `data` as a new file `fileOf(id)` under a fresh id `<prefix>-xxxx` (`taken(file)`: is that
- * file there already), checked like Save checks it. The one way the editor makes a template or a
- * synced section file. Returns { status, body }: body { ok, id, file, data, created, removed }.
- */
 function addFile(root, prefix, fileOf, taken, data, onWrite, random, what) {
   let id;
   for (let i = 0; i < 50 && (!id || taken(fileOf(id))); i++)
@@ -164,14 +109,6 @@ function addFile(root, prefix, fileOf, taken, data, onWrite, random, what) {
   return { status: 200, body: { ok: true, id, file, data: clean, created: [file], removed: [] } };
 }
 
-// ---------------------------------------------------------------- synced sections
-/**
- * POST /synced: synced sections (content/en/synced/sy-<id>.json, src/render/files.js).
- *   { op: 'add', data }  write `data` ({ kind: "synced", name, sections: [one section] }) under a
- *                        fresh id: Make synced, Duplicate (Save never creates files)
- *   { op: 'delete', id } remove it, only when no page shows it (409 names the pages that do)
- * Returns { status, body }: body { ok, id, file?, data?, created, removed }.
- */
 export function syncedOp(root, { op, data, id } = {}, onWrite = () => {}, random = Math.random) {
   const exists = (f) => fs.existsSync(contentFilePath(root, f));
   if (op === 'add')
@@ -191,12 +128,6 @@ export function syncedOp(root, { op, data, id } = {}, onWrite = () => {}, random
   return { status: 200, body: { ok: true, id, created: [], removed: [file] } };
 }
 
-/**
- * POST /templates { op: 'delete', id }: remove content/templates/<id>.json, only when nothing
- * uses it (a List's or another template's "template": id, at any depth): a List left without its
- * template would not render (G10). Returns { status, body }: body { ok, id, created: [],
- * removed: [file] }.
- */
 function deleteTemplate(root, id, onWrite) {
   const file = isTemplateId(id) && templateFile(id);
   if (!file || !templateFiles(root).includes(file))
@@ -215,43 +146,8 @@ function deleteTemplate(root, id, onWrite) {
   return { status: 200, body: { ok: true, id, created: [], removed: [file] } };
 }
 
-// ---------------------------------------------------------------- pages
-const PROTECTED = new Set(['home', '404']); // no rename, move or delete
+const PROTECTED = new Set(['home', '404']);
 
-/**
- * The pages list (src/editor/svelte/PagesList.svelte, AddPageModal, the Settings tab's Address): the pages in content/en/pages/. Every
- * page is a folder, its URL, with its own file index.json inside; pages/index.json is home,
- * whose folder is content/en/pages/ itself. Ids as in src/render/files.js: "home", "people",
- * "people/whatever", "people/[person]". `parent` is the id of the page whose folder it is
- * about, '' for the root (the pages next to home's file).
- *
- *   add       { parent, name, title? }  the folder <parent>/<name>/ with its index.json
- *   template  { parent, source, param?, key? }
- *                                       <parent>/[param]/index.json: a page per item of the
- *                                       source (param: its name, default "slug"; key: the property
- *                                       whose value is the URL part, default the item's slug)
- *   rename    { id, name }              the page's folder, with everything in it; a [param]
- *                                       page: its param (name "model": [model]), URLs stay
- *   move      { id, parent, link? }     the page's folder into <parent>/ (its name kept), with
- *                                       everything in it; links follow, no redirect (pre-v1);
- *                                       link { parentPid, place }: it goes into the menu there
- *                                       too (page-tree.js linkAt), in the same op
- *   delete    { id, redirect }          the page's folder, with everything in it; its paths
- *                                       redirect to `redirect` (a page's path; default: the
- *                                       parent page; in a [param] page its pattern, each
- *                                       item page to the same outer item), or go when it is null;
- *                                       menu items of its pages without a page to go to go too
- *                                       (unlinkPage: header.json and the disk stay one)
- *
- * Names must be slugs (a-z, 0-9, dashes); home and 404 can't be renamed or deleted. A [param]
- * folder is never at the root, a folder has at most one, and one can hold only another
- * (with another name: "[person]/[year]"). Returns { status, body }; body.created and body.removed list the
- * content files ("pages/x/index.json") that appeared and went, body.changed the others it
- * wrote: rename and delete keep links and redirects.json up to date (src/render/redirects.js),
- * body.links links were changed, body.broken links point at a deleted page without a
- * redirect, body.added and body.pruned are the redirects added and removed (from a path that
- * is a page again).
- */
 export function pagesOp(
   root,
   { op, id, parent = '', name, title, source, param = 'slug', key, redirect, link } = {},
@@ -284,14 +180,12 @@ export function pagesOp(
     writeFileAtomic(abs(file), formatJSON(omitDefaults(file, data)));
   };
 
-  // rename / delete: { moves, edits, broken }; changed: the other files written
   let plan = null;
   const changed = new Set();
   const writeData = (file, data) => {
     write(file, data);
     changed.add(file);
   };
-  /** A content file's data on disk now, or null (none, or not JSON). */
   const readJSON = (file) => {
     try {
       return JSON.parse(fs.readFileSync(abs(file), 'utf8'));
@@ -299,7 +193,6 @@ export function pagesOp(
       return null;
     }
   };
-  /** Write the link edits, to the files' names after the op (fileOf; null: deleted). */
   function applyPlan(fileOf) {
     const byFile = {};
     for (const e of plan.edits) if (fileOf(e.file)) (byFile[fileOf(e.file)] ||= []).push(e);
@@ -309,16 +202,12 @@ export function pagesOp(
       writeData(file, data);
     }
   }
-  /**
-   * After every op: redirects to moved paths follow them, moved paths get one, and redirects
-   * from a path that is a page (again) go. Returns what done() reports.
-   */
   function keepRedirects() {
     let after;
     try {
       after = readContentDir(root);
     } catch {
-      return {}; // a broken file: the build says which
+      return {};
     }
     const old = redirectsOf(after);
     const moved = plan
@@ -336,12 +225,6 @@ export function pagesOp(
     };
   }
 
-  /**
-   * Duplicate (F99, as a widget's or a section's Duplicate): page `id`'s own file copied next
-   * to it, its sub pages not: a new page id, "<name>-copy" (-copy-2, … when taken) and its
-   * name with " copy". Not in the menu (a page is linked by the menu, the copy isn't). Not
-   * home, 404 or a [param] page.
-   */
   function duplicateOp() {
     if (PROTECTED.has(id) || isTemplate(id))
       return fail(400, `${id} can't be duplicated: add a page instead`);
@@ -363,7 +246,6 @@ export function pagesOp(
     return done({ id: pid, created: [pageFile(pid)] });
   }
 
-  /** A page id no page has (the content on disk): links point at pages by it. */
   const newPageId = () =>
     newId(
       'pag',
@@ -387,9 +269,6 @@ export function pagesOp(
       const t = String(title || '').trim() || titleCase(name);
       const file = pageFile(join(parent, name));
       onWrite();
-      // a new page starts with a Text widget: its title, the page's one H1, and no Label line
-      // over it nobody asked for (F105) (src/render/layout/), below the header: sections have
-      // no space above, so the rows above it are empty (HEAD_ROW)
       const ids = new Set();
       const heading = {
         ...newWidget('text', ids, { row: HEAD_ROW, rows: 1 }),
@@ -402,8 +281,6 @@ export function pagesOp(
         id: newPageId(),
         curtainText: t,
         sections: [section],
-        // its name is its own: typing in its heading doesn't rename it (F56; else routes.js
-        // pageTitle, the first title line, names it)
         meta: { title: t },
       });
       return done({ id: join(parent, name), created: [file] });
@@ -425,8 +302,6 @@ export function pagesOp(
       return fail(400, `"${key}" is not a property name`);
     onWrite();
     const ids = new Set();
-    // a From URL List, filling the screen: its main widget (layout/source.js), each param of
-    // the address matching its default property (key: the new param's)
     const main = itemListWidget(root, source, ids, paramsOf(pid), key);
     write(pageFile(pid), {
       version: VERSION,
@@ -447,7 +322,6 @@ export function pagesOp(
     const bad = checkName(parentOf(id), name);
     if (bad) return fail(400, bad);
   }
-  // the content before: which paths move, the links and redirects that follow them
   let before;
   try {
     before = readContentDir(root);
@@ -456,8 +330,6 @@ export function pagesOp(
   }
   if (op === 'rename' && template) return renameParamOp(before);
   if (op === 'move') return moveOp(before);
-  // default: the parent page; in a [param] page, its pattern: each item page goes one level
-  // up, to the same outer item ("/people/:person/:year/" -> "/people/:person/")
   const target = redirect === undefined ? pathOfId(parentOf(id) || 'home') : redirect;
   const moves = pageMoves(before, op === 'rename' ? { id, name } : { id, to: target });
   if (op === 'delete' && target !== null) {
@@ -465,13 +337,11 @@ export function pagesOp(
     if (
       typeof target !== 'string' ||
       !sitePaths(before).has(pathKey(target)) ||
-      // a pattern: only one of the [param] pages above it
       (up && (!pathOfId(id).startsWith(target) || target === pathOfId(id)))
     )
       return fail(400, `No page "${target}" to redirect to`);
     if (moves.has(pathKey(target))) return fail(400, `${target} is deleted too: pick another page`);
   }
-  // deleted: links to its pages (by id) go to the page it redirects to, its items' are broken
   const gone = op === 'delete' ? filesIn(id) : [];
   const targetPid =
     typeof target === 'string'
@@ -494,7 +364,6 @@ export function pagesOp(
     const inside = filesIn(id);
     onWrite();
     fs.renameSync(dirOf(id), dirOf(to));
-    // A page named after a built-in view (people, about, ...) keeps that view.
     const data = JSON.parse(fs.readFileSync(abs(pageFile(to)), 'utf8'));
     if (NAMED_VIEWS[id] && !data.view) write(pageFile(to), { ...data, view: NAMED_VIEWS[id] });
     const prefix = `pages/${id}/`;
@@ -506,12 +375,6 @@ export function pagesOp(
     });
   }
 
-  /**
-   * rename a [param] page: its param ("[person]" -> "[model]"), the URLs stay. The folder
-   * moves with everything in it; the From URL rules of its widgets and of the pages in it
-   * follow (the same property matches the renamed param); redirects naming the param in a
-   * pattern under it follow.
-   */
   function renameParamOp(before) {
     const old = paramOf(id.split('/').at(-1));
     if (!isParamName(name))
@@ -542,11 +405,6 @@ export function pagesOp(
     return done({ id: to, created: inside.map(moved), removed: inside });
   }
 
-  /**
-   * move a page into another folder (`parent`, '' the top), its name kept: its folder with
-   * everything in it, links follow; no redirect (its old address just goes). Not a [param]
-   * page, not into itself, not where its name is taken.
-   */
   function moveOp(before) {
     if (template) return fail(400, 'A [param] page stays in its folder');
     if (typeof parent !== 'string') return fail(400, 'Move it where?');
@@ -559,7 +417,6 @@ export function pagesOp(
     const name = id.split('/').at(-1);
     const bad = checkName(parent, name);
     if (bad) return fail(400, bad);
-    // into the menu too: checked before anything is written
     const pid = before[pageFile(id)]?.id;
     const linkNav = (nav) =>
       linkAt(nav || {}, pid, titleOf(before, id), link.parentPid ?? null, link.place ?? null);
@@ -584,30 +441,22 @@ export function pagesOp(
     return done({ id: to, created: inside.map(moved), removed: inside });
   }
 
-  // delete
   const removed = filesIn(id);
   onWrite();
   fs.rmSync(dirOf(id), { recursive: true });
   applyPlan((f) => (removed.includes(f) ? null : f));
-  // its pages' menu items with no page to go to: out of the menu (their dropdowns move up)
   const unlinked = [...pages].filter(([, to]) => to === null).map(([pid]) => pid);
   const nav = readJSON(HEADER);
   if (nav && unlinked.length) {
     const next = unlinked.reduce(unlinkPage, nav);
     if (JSON.stringify(next) !== JSON.stringify(nav)) {
       writeData(HEADER, next);
-      // not broken links any more: they went
       for (const pid of unlinked) plan.broken -= linksTo({ [HEADER]: nav }, pid);
     }
   }
   return done({ id, removed });
 }
 
-/**
- * A new [param] page's main widget: a From URL List with the Plain preset (the item's
- * image, title and body). Each param of the address matches its default property
- * (key: the new param's).
- */
 function itemListWidget(root, source, ids, params, key) {
   const list = itemsOf(readContentFile(root, sourceFile(source), { check: false }));
   const own = fs.existsSync(path.join(contentDirOf(root), schemaFile(source)))
@@ -623,13 +472,11 @@ function itemListWidget(root, source, ids, params, key) {
   };
 }
 
-// one publish at a time (POST /publish)
 let publishing = false;
 
 const LOOPBACK = /^(?:127(?:\.\d{1,3}){3}|::1|::ffff:127(?:\.\d{1,3}){3})$/;
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-/** True only for requests made on this machine to a localhost URL. */
 function isLocalRequest(req) {
   if (!LOOPBACK.test(req.socket?.remoteAddress || '')) return false;
   const host = String(req.headers.host || '').toLowerCase();
@@ -646,19 +493,6 @@ function isLocalRequest(req) {
   return true;
 }
 
-/**
- * The Media window (src/editor/svelte/MediaModal.svelte): an image's alt text, or delete it.
- * `key` is a media/ path (a local image, in .generated/media.json) or an R2 key (in images.json
- * with its sizes). Both write straight to disk, like the upload; Publish commits images.json.
- *
- *   alt     { key, alt }  the alt text in images.json ('' removes it)
- *   delete  { key }       only when no content file on disk uses it: an R2 image loses every
- *                         size in R2 and its images.json entry (deleteImage, src/cli/r2.mjs); a
- *                         local one its file in media/, its sizes in public/media/, its manifest
- *                         entry and alt
- *
- * Returns { status, body }; body has the images and media lists afresh.
- */
 export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite = () => {}) {
   const imagesFile = contentFilePath(root, IMAGES);
   const images = readImages(root);
@@ -674,7 +508,6 @@ export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite 
   if (!['alt', 'credit', 'delete'].includes(op)) return fail(400, `Unknown media op "${op ?? ''}"`);
   if (!isR2 && !isLocal) return fail(404, `No image "${key ?? ''}"`);
 
-  // alt text and credit belong to the image: images.json, the one image library
   if (op === 'alt' || op === 'credit') {
     const clean = (v) =>
       String(v ?? '')
@@ -705,7 +538,6 @@ export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite 
     const r = await deleteImage(env, key, { imagesFile, onWrite });
     return r.body.ok ? done(r.body) : r;
   }
-  // local: the original in media/ and its generated sizes in public/ (URLs /media/...)
   const m = manifest[key];
   const files = [
     path.join(loadSiteConfig(root).mediaDir, key),
@@ -732,7 +564,6 @@ export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite 
   });
 }
 
-/** The request body as a Buffer; over `limit` bytes fails with 413. */
 function readRaw(req, limit) {
   return new Promise((resolve, reject) => {
     const tooLarge = () =>
@@ -766,25 +597,13 @@ async function readJSON(req) {
   }
 }
 
-// ------------------------------------------------------------------ git (Publish)
-
-/** A preview's draft marker: the editor tab's session id (?draft=<session> on its pages). */
 export const DRAFT_PARAM = 'draft';
 const isSession = (s) => typeof s === 'string' && /^[\w-]{1,64}$/.test(s);
-const MAX_SESSIONS = 20; // editor tabs whose drafts are kept (the oldest go)
+const MAX_SESSIONS = 20;
 
-/** The drafts of one editor session ({} for none, or no session: the saved files). */
 export const draftsFor = (drafts, session) =>
   (isSession(session) && Object.hasOwn(drafts, session) && drafts[session]) || {};
 
-/**
- * The editor's unsaved edits, for its preview only: `drafts` (the plugin's, shared with its
- * page renderer, src/cli/vite-plugin-static-site.mjs) holds them per editor session (one per
- * tab), drafts[session] = files, { "pages/index.json": data }. Pages requested with
- * ?draft=<session> render from them instead of the files on disk, so a new section or menu
- * item shows without Save; every other request (the site in another tab, another editor) gets
- * the saved files. Only existing content files with a valid shape are kept; {} clears it.
- */
 export function draftOp(root, drafts, files, session) {
   if (!isSession(session)) return { status: 400, body: { error: 'No draft session' } };
   if (!files || typeof files !== 'object' || Array.isArray(files))
@@ -793,7 +612,7 @@ export function draftOp(root, drafts, files, session) {
   const kept = Object.fromEntries(
     Object.entries(files).filter(([f, data]) => known.has(f) && checkContent(f, data).length === 0),
   );
-  delete drafts[session]; // re-added last: the newest
+  delete drafts[session];
   if (Object.keys(kept).length) drafts[session] = kept;
   const sessions = Object.keys(drafts);
   for (const s of sessions.slice(0, Math.max(0, sessions.length - MAX_SESSIONS))) delete drafts[s];
@@ -801,31 +620,19 @@ export function draftOp(root, drafts, files, session) {
   return { status: 200, body: { ok: true, files: Object.keys(kept), skipped } };
 }
 
-/**
- * POST /__editor/render: the HTML of some sections of a page in the preview, from the
- * editor's copy of its file (data) over the drafts, so the preview swaps just those
- * sections after a structure edit (src/editor/layout-sync.js). render: src/render/render.js.
- * { path, file, data, ids } -> { ok, html: { [section id]: html } }
- */
 export function renderOp(render, root, drafts, { path: at, file, data, ids, session } = {}) {
   if (typeof file !== 'string' || !Array.isArray(ids))
     return { status: 400, body: { error: 'No file or ids' } };
   if (typeof at !== 'string' || !at) return { status: 400, body: { error: 'No page path' } };
-  // the template editor's preview (/__template/<id>/): its one List, from the drafts (its page
-  // is no file: no data of its own). Path detection is this module's, not the Vite-loaded
-  // render's: a stale SSR graph can be missing templateOfPath, and checkContent(file,
-  // undefined) would then say "must be an object, not a undefined".
   const tpl = templateOfPath(at);
   if (tpl) {
     const preview = templatePreview(loadContent(root, draftsFor(drafts, session)), tpl);
     if (!preview || file !== pageFile(preview.route.id))
       return { status: 400, body: { error: `${at} is not a page of ${file}` } };
-    const page = preview.content.pages[preview.route.id]; // (no page id: docOf can't find it)
+    const page = preview.content.pages[preview.route.id];
     const html = render.renderRouteSections(preview.route, preview.content, ids, file, page);
     return { status: 200, body: { ok: true, html } };
   }
-  // Theme › Typography's Preview (/__type/): made from the drafts, no file of its own
-  // (this module's, like the template preview's: not the Vite-loaded render's)
   if (isTypeSpecimen(at)) {
     const { route, content } = typeSpecimen(loadContent(root, draftsFor(drafts, session)));
     if (file !== pageFile(route.id))
@@ -837,7 +644,6 @@ export function renderOp(render, root, drafts, { path: at, file, data, ids, sess
   const problems = checkContent(file, data);
   if (problems.length) return { status: 400, body: { error: problems.join('; ') } };
   const content = loadContent(root, { ...draftsFor(drafts, session), [file]: data });
-  // a synced section's own view (/__synced/<id>/): its section, from the editor's copy
   const sy = syncedOfPath(at);
   if (sy) {
     const preview = syncedPreview(content, sy, data);
@@ -847,7 +653,6 @@ export function renderOp(render, root, drafts, { path: at, file, data, ids, sess
     return { status: 200, body: { ok: true, html } };
   }
   const route = render.getRoutes(content, { unbuilt: true }).find((r) => r.path === at);
-  // the footer's sections render on any page (under it)
   if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id) !== file))
     return { status: 400, body: { error: `${at} is not a page of ${file}` } };
   const html = render.renderRouteSections(route, content, ids, file);
@@ -861,12 +666,6 @@ const sendJSON = (res, status, data) => {
   res.end(JSON.stringify(data));
 };
 
-/**
- * @param {{ root: string, logger: import('vite').Logger, env?: object, drafts?: object, onWrite?: () => void, render?: () => Promise<object> }} opts
- * env: the R2_* variables for uploads (Node side only). drafts: the unsaved edits pages render
- * from (draftOp). onWrite runs right before files are written (used to keep the editor from
- * reloading itself). render: loads src/render/render.js (Vite's, so template edits show).
- */
 export function editorMiddleware({
   root,
   logger,
@@ -877,7 +676,6 @@ export function editorMiddleware({
   updater = null,
 }) {
   const log = (msg) => logger.info(`\x1b[32m✓\x1b[0m ${msg}`, { timestamp: true });
-  // load, save, status and publish: the site's files and git repo (local-data-layer.mjs, site-git.mjs)
   const data = createLocalDataLayer(root, { env, onWrite });
 
   return async (req, res) => {
@@ -911,7 +709,6 @@ export function editorMiddleware({
           .trim();
         const name = decodeURIComponent(String(req.headers['x-filename'] || ''));
         const body = await readRaw(req, MAX_UPLOAD);
-        // no R2 keys: the image goes to media/, resized at once (src/editor/server/local-upload.mjs)
         if (r2Config(env).missing) {
           const { status, body: out } = await uploadLocal(root, { name, type, body });
           if (out.ok) {
@@ -943,7 +740,6 @@ export function editorMiddleware({
 
       if (route === 'GET /status') return sendJSON(res, 200, await data.status());
 
-      // the update notice (src/editor/server/update.mjs): newer ewcms, the update and its progress
       if (updater && route === 'GET /update') {
         const force = /[?&]force=1/.test(req.url || '');
         return sendJSON(res, 200, await updater.check(force));

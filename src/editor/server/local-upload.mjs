@@ -1,11 +1,3 @@
-/**
- * Upload without R2 (POST /__editor/upload when the R2_* keys are missing): the image is saved in
- * the site's media/ folder, then the local image step runs at once (src/cli/images.mjs: rotated
- * upright, metadata stripped, WebP 480/960/1600, blurred placeholder, accent color), so the
- * image shows right away. With the R2 keys set, uploads go to R2 as before (src/cli/r2.mjs).
- * Answers { status, body } like uploadImage: body.key is the image's media/ path (the value to
- * store in the content), body.local is true.
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -23,13 +15,8 @@ const EXTS = {
   'image/tiff': 'tiff',
 };
 
-/** The other spellings a type's extension may have: kept as the file had it (F73). */
 const ALSO = { 'image/jpeg': ['jpeg'], 'image/tiff': ['tif'] };
 
-/**
- * "Noor Vermeer 01.JPG" -> "noor-vermeer-01.jpg"; a different image by that name gets "-<hash>".
- * Its extension stays as it was when it is one of its type's ("x.jpeg" stays .jpeg, F73).
- */
 export function localName(dir, name, type, body) {
   const own = /\.([a-z0-9]+)$/i.exec(String(name || ''))?.[1].toLowerCase();
   const ext = (ALSO[type] || []).includes(own) ? own : EXTS[type] || 'jpg';
@@ -44,7 +31,6 @@ export function localName(dir, name, type, body) {
 let queue = Promise.resolve();
 const serial = (fn) => (queue = queue.then(fn, fn));
 
-/** Save one uploaded image in media/ and build its sizes. build: the image step (tests swap it). */
 export async function uploadLocal(root, { name, type, body }, { build = buildImages } = {}) {
   if (!IMAGE_TYPES.has(type))
     return {

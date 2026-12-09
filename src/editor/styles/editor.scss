@@ -1,6 +1,3 @@
-// Visual editor UI: black, glass, DM Mono. Its own tokens and fonts (not the site's theme).
-// This file has the base and what several components share (buttons, fields, dialogs,
-// the ease picker); styles of one component are in its <style> block (svelte/*.svelte).
 @use 'fonts';
 @use 'tokens' as editor-tokens;
 @use 'mixins' as *;
@@ -45,15 +42,10 @@ kbd {
   font-size: var(--fs-sm);
 }
 
-// ---------------------------------------------------------------- utilities
-// Small Tailwind-like helpers for patterns that repeat across components. A component
-// class still carries what is specific to it; keep any element at 5 classes or fewer.
-
 .muted {
   color: var(--c-text-muted);
 }
 
-// a list without bullets or indent, items stacked --gap-rows apart
 .list {
   list-style: none;
   margin: 0;
@@ -61,24 +53,20 @@ kbd {
   @include stack(var(--gap-rows));
 }
 
-// children side by side, vertically centred, 8px apart
 .row {
   @include row(var(--space-2));
 }
 
-// hidden wins over a display set by a class
 [hidden] {
   display: none !important;
 }
 
-// "Loading editor…" (src/editor/index.html) and "Could not load content" (App.svelte)
 .ed-boot {
   padding: 40px;
   color: var(--c-text-muted);
 }
 
 .ed {
-  // the page: the root surface (_mixins.scss page-surface), what no card or pop-up covers
   @include page-surface;
   position: fixed;
   inset: 0;
@@ -87,12 +75,6 @@ kbd {
     radial-gradient(50% 60% at 100% 100%, var(--brand-a06), transparent 70%), var(--c-bg);
 }
 
-// One scrollbar for every scrolling area of the editor document (the Media dialog's): the panel,
-// modals, pop-ups, lists, source lists and textareas, also what is mounted outside .ed. One size,
-// no variants: no other rule styles a scrollbar. The preview's page gets the same one (an iframe:
-// injected by preview-runtime.js, INJECTED_CSS, the editor only; visitors keep the browser's).
-// Chrome and Firefox: the standard properties (Chrome then ignores the ::-webkit- ones);
-// Safari: the ::-webkit- ones, the same thin rounded thumb on a transparent track.
 :root,
 :root * {
   scrollbar-width: thin;
@@ -115,8 +97,6 @@ kbd {
   background: var(--white-a20) padding-box;
 }
 
-// ------------------------------------------------------------ controls
-// inputs, buttons; a segmented selector (.seg): SegmentedControl.svelte; tabs: Tabs.svelte
 .tf__input {
   background: var(--field-bg);
   border: 0;
@@ -132,32 +112,21 @@ kbd {
   }
 }
 
-// on a surface (a pop-up, a popover: _mixins.scss surface()), placeholders are its quiet text;
-// the side panel keeps the browser's
 :where(.spop, .pov) ::placeholder {
   color: var(--text-quiet);
 }
 
-// buttons: Button.svelte
-
 .ed-body {
   flex: 1;
   overflow: hidden auto;
-  padding: var(--space-3) var(--space-3) var(--space-5); // 12px edges, as the page head's
+  padding: var(--space-3) var(--space-3) var(--space-5);
   overscroll-behavior: contain;
-  container-type: inline-size; // .fields go one column when narrow
+  container-type: inline-size;
   gap: var(--gap-items);
   display: flex;
   flex-direction: column;
 }
 
-// Unsaved changes: the 6px yellow dot (mixins unsaved-dot), right after a field's label and its
-// (i), in its own room that is always kept (hidden while saved), so it never pushes anything; the
-// label row's end items (a reset arrow, a switch, a button, a picker) come after it. A section
-// card or a pane heading: after its title, the same way. A ListItemRow without a grip: after the
-// name, the same reserved ::after (the name is only as wide as the title). Rows with a grip:
-// centered in their left padding, absolute. A value of its own is the reset arrow (shown only
-// then), not a dot.
 .tf__label::after,
 .sc__label::after,
 .image__label::after,
@@ -170,7 +139,6 @@ kbd {
   pointer-events: none;
 }
 
-// the label's own parts stay before the dot; everything else in the row after it
 .tf__label > *,
 .pane__head > * {
   order: 2;
@@ -195,8 +163,6 @@ kbd {
   color: var(--c-text);
 }
 
-// a tab pane's heading (Pages > a page > Page motion > Scroll backdrop / Page entrance): 32px,
-// uppercase, a switch at its end; plain fields under it (no card)
 .pane__head {
   @include row(var(--space-2));
   height: 32px;
@@ -221,7 +187,6 @@ kbd {
   border-top: 1px solid var(--c-line);
 }
 
-// ------------------------------------------------------------ groups & fields
 .grp {
   padding: var(--space-4) 0;
   border-top: 1px solid var(--c-line);
@@ -243,27 +208,21 @@ kbd {
 }
 
 
-// a motion field (MotionField, and the Animation / Scroll fields beside it): 12px under it,
-// as the old .f stack
 .mf {
   margin-bottom: var(--space-3);
 }
 
-// view=read: the value as text at the end of the label row
 .tf__value {
   margin: 0 0 0 auto;
   color: var(--c-text);
   text-align: right;
 }
 
-// inherit / dim: only the control is dimmed (the label and actions stay bright)
 .tf.is-inherit > .tf__ctrl,
 .tf.is-dim > .tf__ctrl {
   opacity: var(--o-disabled);
 }
 
-// a timing value's Custom switch (Switch.svelte), at the end of the label row; off: a faint
-// "inherit" before it, its room always kept (hidden when Custom is on, so nothing shifts)
 .tf__inherit {
   margin-left: auto;
   color: var(--c-text-faint);
@@ -274,7 +233,6 @@ kbd {
   visibility: hidden;
 }
 
-// a number field's unit, inside the control, after the value, before − / +
 .nf__unit {
   flex: none;
   align-self: center;
@@ -285,7 +243,6 @@ kbd {
 }
 
 
-// ease picker
 .ease__toggle {
   @include row(var(--space-3));
   width: 100%;
@@ -336,7 +293,6 @@ kbd {
   stroke-width: 2;
 }
 
-// the grid, in the shared popover (Popover.svelte: its surface, its 8px inset)
 .ease__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -354,7 +310,7 @@ kbd {
 
   span {
     font-size: var(--fs-2xs);
-    line-height: 12px; // the option 64px tall
+    line-height: 12px;
     color: var(--text-quiet);
   }
 
@@ -363,7 +319,6 @@ kbd {
     height: 36px;
   }
 
-  // the popover's roles: a hover wash; the picked one light, black text and curve
   &:hover {
     background: var(--field-hover);
 
@@ -391,14 +346,14 @@ kbd {
 
 .ease__custom {
   grid-column: 1 / -1;
-  min-width: 0; // the grid's width, not the input's default size
+  min-width: 0;
   margin-top: var(--space-1);
   background: var(--field-bg);
   border: 0;
   border-radius: var(--radius-md);
   box-shadow: inset 0 0 0 1px var(--c-line);
   padding: var(--space-2) var(--space-3);
-  line-height: 16px; // 32px tall
+  line-height: 16px;
   outline: none;
 
   &:focus-visible {
@@ -406,7 +361,6 @@ kbd {
   }
 }
 
-// inline "Sure?" for Delete (Sources modal) and Discard (Preview)
 .confirm {
   display: inline-flex;
   align-items: center;
@@ -415,8 +369,6 @@ kbd {
   font-size: var(--fs-sm);
 }
 
-// text fields (Field.svelte, also used by the curtain timeline)
-// selected: no fill, the label goes whitish (--text-strong) and the input gets the focus ring
 .tf {
   display: block;
   min-width: 0;
@@ -435,9 +387,7 @@ kbd {
 
 .tf__label {
   @include row(var(--space-2));
-  // context: a button in this row is the label's height, not the 32px control
   --btn-height: var(--size-label);
-  // the reset arrow (ResetArrow.svelte): 24×24 ghost here; 16px on a theme card's bar
   --reset-size: var(--size-label);
   --reset-radius: var(--radius-md);
   --reset-hover-bg: var(--field-hover);
@@ -451,18 +401,15 @@ kbd {
   transition: color var(--dur-fast);
 }
 
-// the label's own content (Field's labelContent): before the dot, its parts a gap apart
 .tf__lead {
   @include row(var(--space-2));
   min-width: 0;
 }
 
-// a field being typed in: its label whitish (the input has the focus ring)
 .tf:focus-within > .tf__label {
   color: var(--text-strong);
 }
 
-// a button (a value's source file) in a field label sits at the end of the row (a switch: Switch.svelte)
 .tf__label > .btn {
   margin-left: auto;
 }
@@ -479,7 +426,6 @@ kbd {
   }
 }
 
-// a field's hint, under its input (a schema property's "help")
 .tf__help {
   display: block;
   margin-top: var(--space-1);
@@ -488,16 +434,11 @@ kbd {
   line-height: 16px;
 }
 
-// fields in rows: a field takes the whole row, two half fields (.is-half, paired by
-// source-items.js pairedHalves) share one; one column in a narrow panel (under ~340px)
 .fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--gap-fields);
 
-  // min-width: 0 so a half field's input (browser default ~20ch) can shrink to the column;
-  // without it a two-column Title / Unit row is a few px wider than a 380px pop-up once the
-  // vertical scrollbar is present, and overflow:auto shows a horizontal bar.
   > * {
     grid-column: 1 / -1;
     min-width: 0;
@@ -514,17 +455,12 @@ kbd {
   }
 }
 
-// a textarea: one line (32px, like the inputs), growing with its text
 textarea.tf__input {
   field-sizing: content;
   min-height: var(--size-control);
   max-height: 320px;
 }
 
-// a number field (Field.svelte): the value (left), then − and + (32 x 32 each, flush right,
-// the + following the field's right radius). No dividers. The line is an overlay (::after) so
-// it stays on top of a button's hover fill; the focus ring goes around the whole control. The
-// buttons are always there (no shift); native spinners hidden (the arrow keys still step).
 .nf {
   position: relative;
   display: flex;
@@ -621,14 +557,12 @@ textarea.tf__input {
   }
 }
 
-// ------------------------------------------------------------ dialogs
 @keyframes fade {
   from {
     opacity: 0;
   }
 }
 
-// a modal <dialog> (every modal: svelte/modals.svelte.js)
 dialog.modal__box {
   border: 0;
   color: var(--c-text);
@@ -646,7 +580,6 @@ dialog.modal__box {
   width: min(520px, calc(100vw - 32px));
   padding: var(--space-5);
   border-radius: var(--radius-2xl);
-  // solid panel: no see-through, no blur; a surface (_mixins.scss surface())
   @include surface(var(--c-card), $quiet: 45%);
   background: var(--c-card);
   box-shadow:
@@ -668,12 +601,6 @@ dialog.modal__box {
   margin-top: var(--space-4);
 }
 
-// ------------------------------------------------------------ page entrance fields
-// EntranceCurtain restyles the fields of MotionField and EasePicker. These rules stay here
-// (not in a component's <style>) because they reach into other components and their order
-// against the ease picker rules above matters.
-
-/* Page entrance ease toggles match the duration number input height (32px). */
 .entrance {
   .tf__input {
     box-sizing: border-box;
@@ -738,7 +665,6 @@ dialog.modal__box {
   box-shadow: inset 0 0 0 1px var(--white-a12);
 }
 
-/* Duration + ease on one row: about 1/3 + 2/3, 8px gap, Field number with − / + */
 .tf__pair {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -770,10 +696,6 @@ dialog.modal__box {
   }
 }
 
-// a page section's card (SectionsList.svelte), its own 1px border (no size change), white, not
-// the accent (that is a widget's selection): hovered, or its section hovered in the preview
-// (.is-peek), 40%; selected (.is-selected): a 2px inset solid ring (--c-section-ring, the peek
-// white over the card); a delete confirm's red (.is-danger) wins
 .card[data-section^='sec-']:not(.is-danger, .is-selected):hover,
 .card[data-section].is-peek {
   border-color: var(--c-line-hover);

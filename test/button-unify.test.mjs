@@ -132,6 +132,9 @@ function walkFiles(dir, out = []) {
 }
 
 const LOOK_ALLOW = {
+  'src/editor/styles/editor.scss': {
+    button: 'the base reset (button, input, textarea): font and color from the parent',
+  },
   'src/editor/svelte/ListItemRow.svelte': {
     '.lirow :global(.btn:focus)': 'the row box carries the focus ring; no second ring inside',
     '.lirow :global(.btn:focus-visible)': 'the row box carries the focus ring; no second ring inside',
