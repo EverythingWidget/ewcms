@@ -1,14 +1,9 @@
-/**
- * Minimal structural diff/patch, used to re-apply local edits on top of a newer
- * remote version of a file before committing (so nobody's changes get clobbered).
- */
 import { set, remove } from './pointer.js';
 import { isObject } from '../../render/is.js';
 
 export const clone = (v) => (v === undefined ? undefined : structuredClone(v));
 export const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Leaf-level operations turning `a` into `b`: [{ path: [...], value }] (value undefined = delete). */
 export function diff(a, b, path = []) {
   if (equal(a, b)) return [];
   if (isObject(a) && isObject(b)) {

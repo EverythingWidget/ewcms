@@ -1,26 +1,3 @@
-/**
- * The pages list (PagesList.svelte, the Pages area): the site's pages one folder at a time,
- * from the content files ({ "pages/index.json": data, …, "header.json": … }).
- *
- * A level is a page's folder (its page id; '' is the top, home's folder). It shows:
- *   own        a folder's root row: its own page, always (locked first); off ("ownPage":
- *              false: its URL opens its first sub page, src/render/routes.js) it is still there,
- *              quieter. The top has none: its page is home, a row of the menu like the others
- *   sub        the pages in the folder that are in the menu (header.json), in the menu's order
- *              (at the top home too), then its [param] page (pinned last; a [param] folder
- *              holds only another one)
- *   notLinked  every page not in the menu, the whole site's (filter 'all') or the folder's
- *              ('here': in it, at any depth), in the site's order (home first, then by path)
- * A row: { id, pid, title, path, seg (what the row shows: its own segment under the folder,
- * else the full path), kids (pages directly in its folder), linked, template, nested (a
- * [param] page in one: the outer folder's name), count (a [param] page's pages), fixed (home
- * and 404: never deleted), movable (it has a grip: not a [param] page, not 404), noindex,
- * asRoot (the folder's URL opens it) }.
- *
- * The menu edits (link, unlink, move) take header.json's data and return a changed copy (null:
- * not possible). Items of the menu are { label, page } (hrefs.js); dropdowns go one level deep.
- * Linking is a drag between the two lists (dropOf: link, or move the page into the folder).
- */
 import {
   HEADER,
   contentFromFiles,
@@ -43,16 +20,12 @@ const NOT_FOUND = '404';
 const nameOf = (id) => id.slice(id.lastIndexOf('/') + 1);
 const join = (level, name) => (level ? `${level}/${name}` : name);
 
-/** The site's order of page ids: home first, then by id. */
 const byId = (a, b) => (a === 'home' ? -1 : b === 'home' ? 1 : a < b ? -1 : 1);
 
-/** Every page id of the files (home first). */
 export const pageIds = (files) => Object.keys(files).map(pageIdOf).filter(Boolean).sort(byId);
 
-/** The page a level opens: its id ('' is home's folder: home). */
 export const levelPage = (level) => level || 'home';
 
-/** A page's title: its meta.title, its first heading's, else its name ("[person]" for templates). */
 export function titleOf(files, id) {
   if (id === 'home') return 'Home';
   if (isTemplate(id)) return nameOf(id);
@@ -60,16 +33,10 @@ export function titleOf(files, id) {
   return d.meta?.title || pageTitle(d) || titleCase(nameOf(id));
 }
 
-/** A page's path as the editor shows it: "/people/[person]/" (routes.js: "/people/:person/"). */
 export const shownPath = (id) => pathOfId(id).replace(/:([a-z][a-z0-9-]*)/g, '[$1]');
 
-/**
- * Where a deleted page redirects by default: its parent page; in a [param] page, its pattern
- * ("/people/:person/": each item page to the same outer item, one level up).
- */
 export const parentPath = (id) => pathOfId(parentId(id) || 'home');
 
-/** The path a row shows at `level`: its own segment under the folder, else the full path. */
 export function segOf(id, level) {
   const path = shownPath(id);
   if (!level) return path;
@@ -77,20 +44,11 @@ export function segOf(id, level) {
   return path.startsWith(base) && path !== base ? path.slice(base.length) : path;
 }
 
-/** Is the level's own page on? (home always; a page with "ownPage": false: off) */
 export const ownPageOn = (files, level) =>
   !level || (files[pageFile(level)] || {}).ownPage !== false;
 
-/**
- * The level: { level, id, title, path, own (a folder's root row, `off` when its own page is
- * off; null at the top), canOwn (its own page can be turned off: a folder with a normal sub
- * page), full (only a [param] page could be added and it has one), sub, notLinked, total (Not
- * linked before the filter) }. routes (routes.js; built from the files when left out): a
- * [param] page's count of pages.
- */
 export function levelOf(files, level, filter = 'all', routes = null) {
   const ids = pageIds(files);
-  // its [param] pages' counts: the pages built (not the editor's unbuilt ones)
   const built = (routes ?? getRoutes(contentFromFiles(files))).filter((r) => !r.unbuilt);
   const nav = files[HEADER] || {};
   const order = navOrder(nav);
@@ -109,9 +67,7 @@ export function levelOf(files, level, filter = 'all', routes = null) {
       kids: kids(id).length,
       linked: linked(id),
       template,
-      // a [param] page in one: its pages are per outer page ("[person]")
       nested: template && isTemplate(parentId(id)) ? nameOf(parentId(id)) : null,
-      // the pages it builds (its main widget decides: src/render/layout/source.js)
       count: template ? built.filter((r) => r.id === id).length : undefined,
       fixed: FIXED.includes(id),
       movable: !template && id !== NOT_FOUND,
@@ -119,7 +75,6 @@ export function levelOf(files, level, filter = 'all', routes = null) {
       asRoot: false,
     };
   };
-  // at the top: home too (its page; a row of the menu like the others)
   const inFolder = ids.filter((id) => (id === 'home' ? !level : parentId(id) === level));
   const rank = (id) => order.indexOf(pidOf(id));
   const sub = inFolder
@@ -132,7 +87,6 @@ export function levelOf(files, level, filter = 'all', routes = null) {
   const all = ids.filter((id) => !isTemplate(id) && !linked(id)).map(row);
   const notLinked = filter === 'here' && level ? all.filter((r) => under(r.id)) : all;
   const on = ownPageOn(files, level);
-  // off: the folder's URL opens its first sub page (in the menu's order, else the folder's)
   if (!on) {
     const first =
       sub.find((r) => !r.template) || all.find((r) => r.id !== 'home' && parentId(r.id) === level);
@@ -157,17 +111,8 @@ export function levelOf(files, level, filter = 'all', routes = null) {
   };
 }
 
-/**
- * Does a double click on the row go into its level (else it opens the page in the editor)?
- * Every page's row does, a plain page's too (its root row, "No sub pages yet"); not a level's
- * root row (it is that page: open it), home (it is /, the top) or 404 (it holds no pages).
- */
 export const goesInside = (row) => !row.self && row.id !== 'home' && row.id !== NOT_FOUND;
 
-/**
- * A row's tag after its title: "root" (a level's own row), a [param] page's "per item · 4" or
- * "per [person] · 4" (the pages it builds; 0: warn), else null.
- */
 export function tagOf(row) {
   if (row.self) return { text: 'root' };
   if (!row.template) return null;
@@ -175,14 +120,8 @@ export function tagOf(row) {
   return { text: `per ${row.nested || 'item'} · ${n}`, warn: n === 0 };
 }
 
-/** A row has a level of pages under it to go into: the › hint (not on a level's own row). */
 export const hasInside = (row) => !row.self && !row.part && (row.kids > 0 || !!row.template);
 
-/**
- * What a row's Edit opens (its Sections in Content): its page entry (ui.pages, main.js
- * pageEntries: { kind, path, template?, items?, id? }): a site part's, a [param] page's (its
- * items: the preview shows one), else the page at the row's path.
- */
 export const entryFor = (pages, row) =>
   pages.find((p) =>
     row.itemTemplate
@@ -196,16 +135,11 @@ export const entryFor = (pages, row) =>
           : p.kind === 'page' && p.path === row.path && !p.items,
   );
 
-/**
- * Entry `entry` (entryFor) is what the preview shows at `path`: a page's own path, one of a
- * [param] page's item pages, an item template's preview page. A site part never is.
- */
 export const entryShows = (entry, path) =>
   !!entry &&
   entry.kind !== 'part' &&
   (entry.path === path || !!entry.items?.some((it) => it.path === path));
 
-/** The path crumbs of a level: [{ label: '/', level: '' }, { label: 'photography/', … }]. */
 export const crumbsOf = (level) => [
   { label: '/', level: '' },
   ...(level ? level.split('/') : []).map((name, i, all) => ({
@@ -214,7 +148,6 @@ export const crumbsOf = (level) => [
   })),
 ];
 
-/** How many links point at page `pid` (menu items included), in all the files but its own. */
 export function linksTo(files, pid, own = '') {
   let n = 0;
   const walk = (v) => {
@@ -228,9 +161,6 @@ export function linksTo(files, pid, own = '') {
   return n;
 }
 
-// ---- the menu (header.json)
-
-/** Where page `pid` is in the menu: { list (header or a children list), index } or null. */
 function findItem(header, pid) {
   for (let i = 0; i < header.length; i++) {
     if (header[i]?.page === pid) return { list: header, index: i };
@@ -249,13 +179,6 @@ const copy = (nav) => {
   return next;
 };
 
-/**
- * Add page `pid` to the menu as `label`: into the dropdown of `parentPid`'s item when it is a
- * top item without a source list, else at the end of the top level. The dropdown made for it
- * (the item had none) first takes its folder's other pages that aren't in the menu yet
- * (`siblings`: [{ pid, label }], in order), so it doesn't hold the new page alone (F100).
- * Returns the copy.
- */
 export function linkPage(nav, pid, label, parentPid, siblings = []) {
   const next = copy(nav);
   if (findItem(next.header, pid)) return next;
@@ -271,7 +194,6 @@ export function linkPage(nav, pid, label, parentPid, siblings = []) {
   return next;
 }
 
-/** Take page `pid` out of the menu (every item of it); its dropdown's items take its place. */
 export function unlinkPage(nav, pid) {
   const next = copy(nav);
   const out = [];
@@ -289,11 +211,6 @@ export function unlinkPage(nav, pid) {
   return next;
 }
 
-/**
- * Move page `pid`'s menu item to just before `beforePid`'s (or just after `afterPid`'s, when
- * dropped last), into that item's list. null when it can't: not in the menu, or an item with a
- * dropdown into a dropdown (one level deep).
- */
 export function movePage(nav, pid, { before, after } = {}) {
   const next = copy(nav);
   const from = findItem(next.header, pid);
@@ -307,26 +224,13 @@ export function movePage(nav, pid, { before, after } = {}) {
   return next;
 }
 
-/** A new page's id at `level`: join(level, name). */
 export const childId = join;
 
-/**
- * Link page `pid` into the menu at `place` ({ before | after: a pid }, or null: where
- * linkPage puts it): linkPage, then movePage. Returns the copy (null: it can't go there).
- */
 export function linkAt(nav, pid, label, parentPid, place) {
   const next = linkPage(nav, pid, label, parentPid);
   return place ? movePage(next, pid, place) : next;
 }
 
-/**
- * A drop on the level's menu list (index `to` among its movable rows, the row itself left
- * out): what it does. Dragging from Not in the menu links a page of this folder; a page of
- * another folder moves here (its address changes; nothing redirects: the old one goes):
- *   { kind: 'link', place }               place: { before | after: a pid } or null
- *   { kind: 'move', place, to }           to: its new id
- *   { kind: 'refuse', why }
- */
 export function dropOf(files, L, row, to) {
   const level = L.level;
   if (!row.movable) return { kind: 'refuse', why: `${row.title} stays where it is` };
@@ -351,5 +255,4 @@ export function dropOf(files, L, row, to) {
   return { kind: 'move', place, to: id };
 }
 
-/** Where a row dropped on Not in the menu shows up there: its index in the site's order. */
 export const sortedAt = (rows, id) => rows.filter((r) => byId(r.id, id) < 0).length;

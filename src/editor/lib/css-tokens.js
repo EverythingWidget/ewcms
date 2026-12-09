@@ -1,11 +1,3 @@
-/**
- * Design tokens read from the token stylesheets themselves (custom properties: `--name: value;`),
- * so CSS the editor builds in JS (overlay.js's Shadow DOM, preview-runtime.js's <style>: where the
- * editor's stylesheet doesn't reach) has no copy of them. Pure: ../ui-tokens.js hands it the
- * files' text (Vite ?raw), the tests the same files read from disk.
- */
-
-/** The custom properties of stylesheets (later ones win), with var() references followed. */
 export function tokensOf(...sources) {
   const raw = {};
   for (const src of sources)
@@ -21,25 +13,21 @@ export function tokensOf(...sources) {
   return value;
 }
 
-/** A hex color's rgb channels ("#3cf" -> "51 204 255"), for rgb(… / alpha) tints. */
 export function rgbOf(hex) {
   const h = String(hex).replace('#', '');
   const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h;
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).join(' ');
 }
 
-/** The tokens the injected CSS uses, from the editor's token files (later ones win). */
 export function uiTokens(...sources) {
   const v = tokensOf(...sources);
   return {
     accent: v('--c-accent'),
     accentRgb: rgbOf(v('--c-accent')),
-    // a Text widget's property chips (preview-runtime.js), as the panel shows them; an unknown name's
     chipRgb: rgbOf(v('--teal-400')),
     warningRgb: rgbOf(v('--c-warning')),
     onAccent: v('--c-on-accent'),
     error: v('--c-error'),
-    // a Text widget's placeholder (preview-runtime.js): a solid grey, readable on a light or dark page
     placeholder: v('--c-text-dim'),
     peekLine: v('--c-line-peek'),
     white: v('--white'),

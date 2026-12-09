@@ -1,9 +1,3 @@
-/**
- * The Publish window's list (src/editor/svelte/PubFiles.svelte, PublishModal.svelte): the data
- * layer's status files grouped, binary sizes, and the default commit message.
- */
-
-/** The groups in the order the data layer's status gives them (site-git.mjs GROUPS). */
 export const GROUP_LABELS = {
   content: 'Content',
   sources: 'Sources',
@@ -13,11 +7,9 @@ export const GROUP_LABELS = {
   other: 'Other files',
 };
 
-/** A content file name's group: "templates/tpl-x.json" templates, "sources/…" sources, else content. */
 export const groupOfName = (name) =>
   name.startsWith('templates/') ? 'templates' : name.startsWith('sources/') ? 'sources' : 'content';
 
-/** [{ group, label, files }] in GROUP_LABELS order; empty groups left out. */
 export function groupFiles(files) {
   return Object.entries(GROUP_LABELS)
     .map(([group, label]) => ({
@@ -28,7 +20,6 @@ export function groupFiles(files) {
     .filter((g) => g.files.length);
 }
 
-/** 812 -> "812 B", 4300 -> "4.2 KB", 3_250_000 -> "3.1 MB". */
 export function formatBytes(n) {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
@@ -37,11 +28,6 @@ export function formatBytes(n) {
 
 const n = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-/**
- * The default commit message. Content files only: "Content: update about, index (visual
- * editor)". With other files too, counted: "Update 3 content files, 2 images, 1 theme file
- * (visual editor)". names: the content files' names; others: the other files ({ group }).
- */
 export function defaultMessage(names, others = []) {
   if (!others.length)
     return names.length

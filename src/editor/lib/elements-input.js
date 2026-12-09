@@ -1,27 +1,19 @@
-/**
- * The DOM side of ElementsInput.svelte (a text field with property chips: src/render/layout/elements.js):
- * render a value as text and chips, read it back, turn a typed {name} into a chip.
- */
 import { esc } from '../../render/helpers.js';
 import { isPropertyElement, isElements, elementLabel } from '../../render/layout/elements.js';
 
 const unknown = (names, name) => !!names && !names.has(name);
 
-/** A property's chip: {name}; a name not in `names` a warning chip. */
 export const chipHtml = (p, names) => {
-  // an outer item's property ({ of: "parent" }, a nested List's): {parent: title}, never a warning
   const parent = p.of === 'parent';
   const bad = !parent && unknown(names, p.property);
   return `<span class="pin__chip${bad ? ' is-unknown' : ''}" data-property="${esc(p.property)}"${p.format ? ` data-format="${esc(p.format)}"` : ''}${parent ? ' data-of="parent"' : ''} contenteditable="false"${bad ? ` title="No property or source “${esc(p.property)}”"` : ''}>${esc(elementLabel(p))}</span>`;
 };
 
-/** A chip's name as the + Property menu and typing give it: "title", or "parent:title". */
 export const elementOfName = (name) =>
   /^parent:\s*/.test(name)
     ? { property: name.replace(/^parent:\s*/, ''), of: 'parent' }
     : { property: name };
 
-// elements, a text line's runs with no property ([{ t: "Placeholder" }]) or a string
 const elementsOf = (v) =>
   isElements(v)
     ? v
@@ -31,14 +23,12 @@ const elementsOf = (v) =>
         ? [{ t: v }]
         : [];
 
-/** A value (a string or elements) rendered into `el`. */
 export function renderElements(el, v, names) {
   el.innerHTML = elementsOf(v)
     .map((p) => (isPropertyElement(p) ? chipHtml(p, names) : esc(p.t).replace(/\n/g, '<br>')))
     .join('');
 }
 
-/** `el` read back: elements, or a string when it holds no property. */
 export function readElements(el) {
   const out = [];
   const text = (t) => {
@@ -69,10 +59,6 @@ const chipNode = (doc, name, names) => {
   return tmp.firstChild;
 };
 
-/**
- * `}` just typed in `el`: {name} before the caret a chip, {{name} the text "{name}", `}}` one
- * literal `}`.
- */
 export function typedChip(el, names) {
   const doc = el.ownerDocument;
   const sel = doc.getSelection();
@@ -109,7 +95,6 @@ export function typedChip(el, names) {
   return true;
 }
 
-/** A property's chip put in at `range` (in `el`), else at its end. */
 export function insertChip(el, range, name, names) {
   const chip = chipNode(el.ownerDocument, name, names);
   if (range && el.contains(range.startContainer)) {

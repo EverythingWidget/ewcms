@@ -1,4 +1,3 @@
-/** JSON Pointer (RFC 6901) helpers: "/sections/people/title" <-> ['sections', 'people', 'title']. */
 import { isObject } from '../../render/is.js';
 export const parse = (ptr) =>
   !ptr
@@ -8,7 +7,6 @@ export const parse = (ptr) =>
         .split('/')
         .map((t) => t.replace(/~1/g, '/').replace(/~0/g, '~'));
 
-/** Parts -> pointer: the site's pointer() (helpers.js). */
 export { pointer as compile } from '../../render/helpers.js';
 
 export function get(obj, ptr) {
@@ -20,7 +18,6 @@ export function get(obj, ptr) {
   return cur;
 }
 
-/** Set a value, creating intermediate objects. */
 export function set(obj, ptr, value) {
   const parts = Array.isArray(ptr) ? ptr : parse(ptr);
   let cur = obj;
@@ -32,10 +29,6 @@ export function set(obj, ptr, value) {
   cur[parts.at(-1)] = value;
 }
 
-/**
- * Remove a value. Empty parent objects are removed too, but never the first
- * `keep` path segments (e.g. keep=1 for "/elements/<key>/from/y" keeps "elements").
- */
 export function remove(obj, ptr, { keep = 0 } = {}) {
   const parts = Array.isArray(ptr) ? ptr : parse(ptr);
   const chain = [obj];

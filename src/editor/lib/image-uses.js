@@ -1,8 +1,3 @@
-/**
- * Where an image is used: every string value equal to its media/ path or R2 key in the content
- * files ({ "sources/people.json": data, ... }), as [{ file, ptr }]. The editor (Media window,
- * on the unsaved content) and the dev server (before a delete, on the files on disk) share it.
- */
 import { compile } from './pointer.js';
 
 export function imageUses(files, key) {

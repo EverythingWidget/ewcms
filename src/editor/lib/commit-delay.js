@@ -1,7 +1,3 @@
-/**
- * Delay a commit while the user is typing; flush on blur (or Enter in a single-line field).
- * `delay` is milliseconds, or a function that returns them; 0 (or less) commits immediately.
- */
 export function commitDelay(delay, commit) {
   let timer = 0;
   let pending;

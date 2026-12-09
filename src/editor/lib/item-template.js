@@ -1,15 +1,9 @@
-/**
- * The template editor's (TemplatePanel.svelte) edits of an item template
- * (content/templates/tpl-….json, src/widgets/list/presets.js): its stack of widgets and
- * the {property} elements in them. Pure: each returns a new value.
- */
 import { isObject } from '../../render/is.js';
 import { widgetType } from '../../widgets/index.js';
 import { isPropertyElement } from '../../render/layout/elements.js';
 import { newId } from '../../render/layout/ids.js';
 import { STACK_ROWS_GAP } from '../../widgets/list/item-grid.js';
 
-/** The widget types a template stacks (no List inside one: nested Lists come later). */
 export const STACK_TYPES = [
   ['text', 'Text'],
   ['image', 'Image'],
@@ -19,9 +13,7 @@ export const STACK_TYPES = [
 ];
 export const typeLabel = (type) => widgetType(type)?.label || STACK_TYPES.find(([t]) => t === type)?.[1] || type;
 
-/** A new widget for the stack (Add): its first line, image or button bound to `property`. */
 export function newStackWidget(type, property = 'title', open = 'View', listProperty = 'images') {
-  // an inner List (two levels: src/widgets/list/nested.js): the item's list property
   if (type === 'list')
     return {
       type: 'list',
@@ -29,15 +21,12 @@ export function newStackWidget(type, property = 'title', open = 'View', listProp
       source: { mode: 'property', property: listProperty },
       config: { template: 'preset:card', columns: '4', gap: 1 },
     };
-  // Summary and details (src/widgets/list/details.js): its +/×; the details' template is
-  // picked next
   if (type === 'details') return { type: 'details', config: { several: false, icon: 'plus' } };
   if (type === 'image') return { type: 'image', src: [{ property }] };
   if (type === 'button') return { type: 'button', label: open, itemLink: true, config: {} };
   return { type: 'text', body: [{ style: 'paragraph', text: [{ property }] }] };
 }
 
-/** A widget row's name: "Text · title" (its role), else its type's. */
 export const stackName = (w) => [typeLabel(w?.type), w?.role].filter(Boolean).join(' · ');
 
 const walk = (v, fn) =>
@@ -49,7 +38,6 @@ const walk = (v, fn) =>
         ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, fn)]))
         : v;
 
-/** The properties the template's widgets bind ({name} elements), first use first. */
 export function templateProperties(widgets) {
   const out = [];
   walk(widgets, (p) => {
@@ -58,10 +46,8 @@ export function templateProperties(widgets) {
   });
   return out;
 }
-/** A text field's value (ElementsInput: a string or elements) as a text line's runs. */
 export const runsOf = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v ? [{ t: v }] : []);
 
-/** The widgets with the one at `from` moved to `to`. */
 export function moveStack(widgets, from, to) {
   const next = [...widgets];
   const [w] = next.splice(from, 1);
@@ -69,8 +55,6 @@ export function moveStack(widgets, from, to) {
   return next;
 }
 
-// ---- a line's marks (bold, italic, a link) kept through an edit in a chips box, which shows
-// and gives back plain text and chips only
 const attrsOf = (run) => {
   const { t: _t, property: _p, format: _f, ...rest } = run; // eslint-disable-line no-unused-vars
   return rest;
@@ -83,10 +67,6 @@ const tokensOf = (runs) =>
   );
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/**
- * `next` (the box's runs, no marks) with the marks `prev` had: what stayed (the unchanged start
- * and end) keeps its own, what was typed takes the marks of the text before it (else after).
- */
 export function keepMarks(prev, next) {
   const a = tokensOf(Array.isArray(prev) ? prev : []);
   const b = tokensOf(next);
@@ -112,17 +92,12 @@ export function keepMarks(prev, next) {
   return out;
 }
 
-/** The inner List's "Items from" options (its source's mode; one item of a source shows as A source). */
 export const ITEMS_FROM = [
   ['property', 'A property of this item'],
   ['all', 'A source'],
   ['match', 'A source, matched to this item'],
 ];
 
-/**
- * An inner List's source for a new "Items from" (`mode`), keeping what fits from `prev`:
- * property (the item's first list property), all (a source), match (one rule).
- */
 export function innerSourceFor(
   mode,
   prev = {},
@@ -138,14 +113,6 @@ export function innerSourceFor(
   };
 }
 
-/**
- * A new widget on the template's grid (src/widgets/list/item-grid.js): its own id, full
- * width, below the lowest widget as the preview shows it (`shown`: { id: { row, rows } }, the
- * preview's rows; without: the last one), following it (a link, STACK_ROWS_GAP rows under it:
- * every item's content differs, so an Auto one above that grows pushes it down), last in
- * order. Summary and details: its +/× at the first row's right end. Dragged from there on the
- * preview grid (the Grid Engine: ../overlay.js).
- */
 export function addAt(widgets, w, shown = {}) {
   const taken = new Set(widgets.map((x) => x?.id));
   const at = widgets.length;
@@ -153,7 +120,6 @@ export function addAt(widgets, w, shown = {}) {
     const s = shown[x?.id];
     return Number.isInteger(s?.row) && Number.isInteger(s?.rows) ? s.row + s.rows : -1;
   };
-  // the lowest one shown (the last in order of those as low), else the last
   const prev = widgets.reduce(
     (best, x) => (x?.id && bottom(x) >= 0 && bottom(x) >= bottom(best) ? x : best),
     widgets[at - 1],
@@ -176,10 +142,6 @@ export function addAt(widgets, w, shown = {}) {
   return [...widgets.slice(0, at), placed, ...widgets.slice(at)];
 }
 
-/**
- * The widgets without widget `i`: a widget that followed it (a link) follows what it followed
- * instead (or stays where it is), so no link points at a widget that is gone.
- */
 export function removeWidget(widgets, i) {
   const gone = widgets[i];
   const to = gone?.layout?.base?.link;
@@ -196,7 +158,6 @@ export function removeWidget(widgets, i) {
     });
 }
 
-/** A template widget's "When a value is missing" options: Inherit (left out), Hide, Show empty. */
 export const TEMPLATE_MISSING = [
   ['', 'Inherit'],
   ['hide', 'Hide'],

@@ -1,20 +1,5 @@
-/**
- * Fonts ready for a screenshot (scripts/mock.mjs, scripts/editor-shot.mjs).
- *
- * Headless Chrome sometimes cancels a stylesheet's web font request as it starts
- * (net::ERR_ABORTED, canceled): the face ends in status "error" and never tries again, so
- * icons show as empty squares and text falls back to another font. document.fonts.ready
- * resolves anyway, because it only waits while a face is loading. So, after fonts.ready:
- *   1. load the faces of the fonts the page draws with that haven't started (status
- *      "unloaded": a font used only after the shot would otherwise be missing),
- *   2. for each face in "error", fetch its file and add a new FontFace from the bytes, which
- *      decodes fine when the stylesheet's own request was cancelled.
- * Returns a short report: { failed: [...names of font requests that failed], recovered: [...] }.
- */
-
 const unquote = (s) => s.trim().replace(/^(['"])(.*)\1$/, '$2');
 
-/** The @font-face rules of a document: [{ family, weight, style, url }]. */
 function faceRules(doc) {
   const out = [];
   const walk = (rules, base) => {
@@ -36,14 +21,13 @@ function faceRules(doc) {
     try {
       rules = sheet.cssRules;
     } catch {
-      continue; // another origin's sheet
+      continue;
     }
     walk(rules, sheet.href || doc.baseURI);
   }
   return out;
 }
 
-/** Font families (lower case, unquoted) that some drawn element uses. */
 function usedFamilies(doc) {
   const used = new Set();
   for (const el of doc.querySelectorAll('body *')) {
@@ -62,7 +46,6 @@ export async function fontsReady(doc = document) {
   const name = (f) =>
     `${unquote(f.family)} ${f.weight}${f.style !== 'normal' ? ' ' + f.style : ''}`;
 
-  // faces not asked for yet, of fonts on the page
   const idle = [...doc.fonts].filter(
     (f) => f.status === 'unloaded' && used.has(unquote(f.family).toLowerCase()),
   );
