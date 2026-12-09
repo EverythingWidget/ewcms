@@ -1,11 +1,3 @@
-/**
- * Toasts: short messages at the bottom left (Toasts.svelte shows them).
- *   toast('Save failed: …', { kind: 'error', timeout: 0 })
- *   toast('Saved', { kind: 'ok', files: ['pages/index.json'], note: '(draft, not published)' })
- * kind: 'info' | 'ok' | 'error'. timeout: ms until it goes away, 0 = stays until dismissed.
- * files are shown by their editor name (lib/editor-name.js); link: { href, label } opens in a new tab; action:
- * { label, run } a button that runs it and closes the toast (undoToast: Undo).
- */
 import { MOD } from '../lib/format.js';
 
 export const toasts = $state([]);
@@ -25,10 +17,6 @@ export function dismiss(id) {
   if (i >= 0) toasts.splice(i, 1);
 }
 
-/**
- * "<text> · Undo" after a delete (F10): its Undo takes back that step only, while it is still
- * the last one (after another edit it just closes; MOD+Z still walks back).
- */
 export function undoToast(store, text) {
   const step = store.lastStep();
   if (!step) return;

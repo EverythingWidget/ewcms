@@ -1,23 +1,7 @@
-/**
- * The Motion tab's model: which fields each animation type has, and where a value comes from.
- * A widget's values (widgetModel): its `motion` in its page file (the animation and its own
- * timing, src/render/layout/motion.js), then the animation's in the library.
- * A data-anim element's values live at one of these layers:
- *   element -> its widget's motion.elements["<target>"] in the page file (this widget's only)
- *   target  -> animations.json targets["<target>"]  (every element with that data-anim, "All")
- *   animation  -> animations.json animations["<animation>"] (the animation's own values: the library)
- * A value is read from the first layer that has it: element, target, animation. There is no
- * global layer: each animation carries every value it uses.
- * The element view (AnimEditor.svelte) writes element / target, timing only (TIMING_KEYS);
- * the Animations library (Animations > Motion) (AnimLibrary.svelte) writes the animation, every value.
- * Shown with MotionField.svelte. No DOM here.
- */
 import { compile } from '../lib/pointer.js';
 import { WIDGET_ANIM_TYPES, TIMING_KEYS as TIMING_LIST } from '../../render/layout/motion.js';
 import { isObject } from '../../render/is.js';
 
-// Animations that work on any element or widget; special ones (scatter, hero-title,
-// hover-preview) need their markup.
 export const GENERIC_TYPES = new Set(WIDGET_ANIM_TYPES);
 
 const merge = (...objs) => {
@@ -185,7 +169,6 @@ export const PROPS = {
 
 export const TIMING = ['Timing', [F.timing, F.delay, F.stagger]];
 const TRIGGER = ['Trigger', [F.trigger, F.start, F.scrub, F.end]];
-/** What a widget's animation moves (a CSS selector inside it; empty: the widget's content). */
 const CHILDREN = {
   path: ['children'],
   label: 'Moves (selector)',
@@ -293,23 +276,10 @@ export const GROUPS = {
   ],
 };
 
-/**
- * Timing: what an element, or every element with its data-anim name, can set for itself in the
- * element view, each field with a Custom switch (off: inherit). A field is timing when the last key
- * of its path is here, so ['intro', 'duration'] (scatter) is timing and ['drift', 'minDurationSec']
- * is not. Every other value says what the animation does (start / end state, distances, ...):
- * read-only in the element view, edited in the Animations library only.
- * Add or remove a key here to move fields between the two.
- */
 export const TIMING_KEYS = new Set(TIMING_LIST);
 const isTimingPath = (path) => TIMING_KEYS.has(path.at(-1));
 export const isTiming = (def) => isTimingPath(def.paths ? def.paths[0] : def.path);
 
-/**
- * The picked element's animation. cfg: animations.json, sel: { id }, element: its widget's
- * motion.elements[id] ({} or undefined when none).
- * spec: the merged values; layers: each scope's own values (for the Custom switches).
- */
 export function animModel(cfg, sel, element) {
   const target = cfg.targets[sel.id] || {};
   const own = element && typeof element === 'object' ? element : {};
@@ -321,10 +291,6 @@ export function animModel(cfg, sel, element) {
   return { target, own, animationName, animation, layers, spec, type: animation.type };
 }
 
-/**
- * A widget's animation: `motion` is its { animation, ...timing } (or undefined). Its own timing is
- * the 'widget' layer, over the animation's values.
- */
 export function widgetModel(cfg, motion) {
   const { animation: animationName, elements: _p, ...own } = motion || {}; // eslint-disable-line no-unused-vars
   const animation = cfg.animations[animationName] || {};
@@ -333,7 +299,6 @@ export function widgetModel(cfg, motion) {
   return { target: {}, own, animationName, animation, layers, spec, type: animation.type };
 }
 
-/** One animation on its own, for the Animations library. */
 export function animationModel(cfg, name) {
   const animation = cfg.animations[name] || {};
   const layers = { element: {}, target: {}, animation };
@@ -349,7 +314,6 @@ export function animationModel(cfg, name) {
   };
 }
 
-/** An element's own values as the preview shows them (its widget's data-anim-elements). */
 export function elementOf(el, id) {
   try {
     return JSON.parse(el?.closest?.('[data-anim-elements]')?.dataset.animElements || '{}')[id];
@@ -358,14 +322,9 @@ export function elementOf(el, id) {
   }
 }
 
-/** The animation an element uses (items from bridge.animElements()): its widget's, else its target's. */
 export const animationOf = (cfg, { id, el }) =>
   elementOf(el, id)?.animation || cfg.targets[id]?.animation;
 
-/**
- * Pointer of a scope's object: 'element' in the page file (base: its widget's pointer,
- * /sections/<i>/widgets/<j>), the others in animations.json (sel is not needed for 'animation').
- */
 export const layerPtr = (m, sel, scope, base = '') =>
   scope === 'element'
     ? `${base}/motion/elements${compile([sel.id])}`
@@ -373,27 +332,19 @@ export const layerPtr = (m, sel, scope, base = '') =>
       ? `/targets${compile([sel.id])}`
       : `/animations${compile([m.animationName])}`;
 
-/**
- * How many path levels store.remove keeps when a scope's object gets empty (a widget's motion,
- * /sections/<i>/widgets/<j>/motion, keeps its `animation`: never empty; an element's goes, and with it
- * its widget's motion when nothing else is left).
- */
 export const keepFor = (scope) => (scope === 'element' ? 4 : scope === 'widget' ? 5 : 2);
 
-// The layers a scope inherits from, nearest first.
 const BELOW = {
   element: ['target', 'animation'],
   target: ['animation'],
   widget: ['animation'],
   animation: [],
 };
-/** What a scope gets without a value of its own: [value, the layer it comes from or null]. */
 export function inherited(m, scope, path) {
   const layer = BELOW[scope].find((l) => dig(m.layers[l], path) !== undefined) || null;
   return [layer && dig(m.layers[layer], path), layer];
 }
 
-/** A field's value as text, for read-only and inherited values. */
 export function formatValue(def, value) {
   const unit = (v) => (v === undefined || v === '' ? '–' : `${v}${def.unit ? ' ' + def.unit : ''}`);
   if (def.kind === 'pair') return `${unit(value[0])} · ${value[1] ?? 'none'}`;
@@ -404,7 +355,6 @@ export function formatValue(def, value) {
   return unit(value);
 }
 
-/** The fields of a from / to group: one per property the animation has. */
 export function propFields(which, values) {
   return Object.keys(values).map((prop) => {
     const p = PROPS[prop] || {
@@ -428,6 +378,5 @@ export function propFields(which, values) {
   });
 }
 
-/** Properties a from / to group can still add (opacity and autoAlpha exclude each other). */
 export const missingProps = (values) =>
   Object.keys(PROPS).filter((k) => !(k in values) && !(k === 'opacity' && 'autoAlpha' in values));

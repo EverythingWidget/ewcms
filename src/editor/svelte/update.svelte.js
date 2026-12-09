@@ -1,14 +1,3 @@
-/**
- * The ewcms update (dev only, ../server/update.mjs), shared by the About area's card
- * (AreaList.svelte, its record in ../areas.js: subtitle, highlight) and the About window
- * (AboutModal.svelte: the versions, the changelog, Later / Update, then installing,
- * restarting, done or the error). loadUpdate() once, at the start (App.svelte).
- *   info   GET /__editor/update: { current, latest, available, changes, pin, boot }
- *   phase  offer | installing | restarting | done | error
- *   later  Later was picked: the card isn't highlighted any more (this visit), the offer stays
- * An update restarts the dev server; sessionStorage keeps the job across it, and the About
- * window opens again on "done".
- */
 import { closeModal, openModal } from './modals.svelte.js';
 
 const KEY = 'ewcms-update';
@@ -29,23 +18,19 @@ const api = async (url, opts) => {
   return res.json();
 };
 
-/** Is an update running (installing, or the dev server restarting)? */
 export const updating = () => upd.phase === 'installing' || upd.phase === 'restarting';
 
-/** The About card highlighted: an update not put off with Later, one running, or one failed. */
 export const highlighted = () =>
   (!!upd.info?.available && !upd.later && upd.phase === 'offer') ||
   updating() ||
   upd.phase === 'error';
 
-/** Ask the dev server (once); after an update's restart: done, and the About window opens. */
 export function loadUpdate() {
   const pending = JSON.parse(sessionStorage.getItem(KEY) || 'null');
   api('/update')
     .then((data) => {
       upd.info = data;
       if (pending && pending.boot !== data.boot) {
-        // the restarted dev server: the update is done
         upd.job = pending;
         upd.phase = 'done';
         upd.pct = 100;
@@ -62,7 +47,6 @@ function progress(at) {
   else if (upd.phase === 'restarting') upd.pct = 90;
 }
 
-// the job's progress; across the restart: until another dev server answers
 function follow(boot, at = Date.now()) {
   clearTimeout(timer);
   timer = setTimeout(async () => {
@@ -90,7 +74,6 @@ function follow(boot, at = Date.now()) {
   }, 700);
 }
 
-/** Update: package.json's tag set to the latest, bun install, the dev server restarted. */
 export async function startUpdate() {
   const { info } = upd;
   const to = info.latest;
@@ -118,13 +101,11 @@ export async function startUpdate() {
   }
 }
 
-/** Later: the window closes and the card is no longer highlighted (the offer stays in it). */
 export function later() {
   upd.later = true;
   closeModal('about');
 }
 
-/** Done (after an update): back to the offer, on the new version (nothing to offer). */
 export function finishUpdate() {
   upd.phase = 'offer';
   upd.info = { ...upd.info, current: upd.job.to || upd.info?.current, available: false };

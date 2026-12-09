@@ -1,31 +1,8 @@
-/**
- * A list row dragged to another place (ImageList, ListField, SectionsList's widgets): a press
- * on its handle moves SLACK px to be a drag; then the row lifts and follows the pointer and a
- * line shows where it lands (drag-target.js, on the rows as they were when it started, plus
- * how far the panel scrolled). Letting go at its own place moves nothing, Esc ends it before
- * anything else hears it (capture: a panel or dialog stays open), and a drop only lands when
- * the list is as it was at the start (an undo or redo under it: nothing moves).
- *
- *   const d = listDrag({ lists, ondrop, ...options });
- *   d.drag            the drag now ({ at, j, dy, moving, over: { at, to, line }, …info }) or null
- *   d.grab(e, info)   on the handle's pointerdown; info: { j, at? (default 0), …anything }
- *   d.dropAt(j, at)   the drop line's class on row j of list at ('' when not there)
- *
- * Options:
- *   lists()        the lists' rows now (rowsOf / listsOf below)
- *   ondrop(d)      it landed: d.over.at / d.over.to is where (d holds the grab's info)
- *   shape()        the list as a string; a drop needs the one from the start (default: none)
- *   scroller(e)    the element to find the scrolling panel from (default: the handle)
- *   grabbing       the page's cursor is a grabbing hand while it moves (.is-grabbing)
- *   edgeScroll     near the panel's top or bottom edge the panel scrolls
- *   swallowClick   the click that ends a drag is no click (the handle opens something)
- */
 import { SLACK, dropTarget } from '../drag-target.js';
 
-const EDGE = 32; // px from the panel's top or bottom where a drag scrolls it
-const SPEED = 12; // px per frame at the very edge
+const EDGE = 32;
+const SPEED = 12;
 
-/** One list's rows: `el`'s children matching `sel`, as list `at`. */
 export function rowsOf(el, sel, at = 0) {
   const r = el.getBoundingClientRect();
   const rows = [...el.querySelectorAll(`:scope > ${sel}`)].map((row) => {
@@ -35,7 +12,6 @@ export function rowsOf(el, sel, at = 0) {
   return { at, top: r.top, bottom: r.bottom, rows };
 }
 
-/** The panel that scrolls `el` (its nearest scrolling ancestor). */
 function scrollerOf(el) {
   for (let n = el.parentElement; n; n = n.parentElement)
     if (/(auto|scroll)/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight)
@@ -49,7 +25,7 @@ export function listDrag(opts) {
 
   function grab(e, info) {
     if (e.button !== 0) return;
-    e.preventDefault(); // no text selection; a click still comes when it isn't a drag
+    e.preventDefault();
     const scroller = scrollerOf(opts.scroller?.(e) ?? e.currentTarget);
     drag = {
       at: 0,
@@ -86,7 +62,6 @@ export function listDrag(opts) {
     place();
     if (opts.edgeScroll && drag.moving && !drag.raf) drag.raf = requestAnimationFrame(edge);
   }
-  // near the panel's top or bottom edge: scroll it (faster the closer), every frame until away
   function edge() {
     if (!drag) return;
     drag.raf = 0;
@@ -117,7 +92,6 @@ export function listDrag(opts) {
     }
     drag = null;
     if (d?.moving && opts.swallowClick) {
-      // a drag isn't a click: the handle's click that follows is swallowed
       const swallow = (e) => (e.stopPropagation(), e.preventDefault());
       window.addEventListener('click', swallow, { capture: true, once: true });
       setTimeout(() => window.removeEventListener('click', swallow, true));
@@ -137,7 +111,6 @@ export function listDrag(opts) {
     opts.ondrop(d);
   }
 
-  // the list goes away mid-drag (its panel closed): no listeners left behind, nothing lands
   $effect(() => () => drag && stop());
 
   return {

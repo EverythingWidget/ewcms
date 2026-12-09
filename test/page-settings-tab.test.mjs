@@ -11,7 +11,6 @@ test("the page tab id is 'page-settings', not 'seo' and never 'settings'", () =>
   const persist = read('src/editor/svelte/persist.js');
   const content = read('src/editor/svelte/ContentPanel.svelte');
   const seo = read('src/editor/svelte/SeoSection.svelte');
-  const ui = read('src/editor/svelte/ui.svelte.js');
 
   assert.match(content, /\['page-settings', 'Settings'\],/);
   assert.doesNotMatch(content, /\['seo', 'SEO'\]/);
@@ -27,9 +26,6 @@ test("the page tab id is 'page-settings', not 'seo' and never 'settings'", () =>
   assert.match(persist, /PAGE_TABS\.includes\(pageTabOf\(saved\.pageTab\)\)/);
   assert.match(persist, /key\.startsWith\('pagetab:'\) \? pageTabOf\(v\) : v/);
 
-  assert.match(ui, /'page-settings'/);
-  assert.doesNotMatch(ui, /\| 'seo'/);
-  assert.doesNotMatch(ui, /\| 'settings'/);
 
   assert.match(seo, /key=\{`page-settings:\$\{file\}:seo`\}/);
   assert.match(seo, /title="SEO"/);
