@@ -161,6 +161,6 @@ test('widget elements: shape, attributes; defaults and comments are refused', as
   assert.equal(storedDefaults(F, page).length, 2);
   assert.deepEqual(omitDefaults(F, page).sections[0], { id: 'sec-aaaa', widgets: [] });
   assert.deepEqual(checkContent(F, { ...omitDefaults(F, page), _comment: 'x' }), [
-    '"_comment": no comments in content (the README documents the shape)',
+    '"_comment": no comments in content (docs/content.md documents the shape)',
   ]);
 });

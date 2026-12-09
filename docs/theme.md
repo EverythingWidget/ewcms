@@ -1,0 +1,51 @@
+# Theme
+
+The look is the site's own `theme/` (`ewcms.config.mjs` `themeDir`), each file optional:
+
+- `tokens.scss`: `:root` tokens: fonts (`--f-display`, `--f-body`, `--f-nav`), radius, easing,
+  the header's height, the List's `--item-*` and the type scale `--type-<style>-min`, `-max`,
+  `-lh`. After its `// @optional` line, as comments with the engine's defaults, the finer ones:
+  each text style's weight, tracking and color, the body text, the logo, the nav, the button,
+  selected text and the skip link. Color literals stay out of it ([colors](COLORS.md)).
+- `fonts.scss`: `@font-face`.
+- `overrides.scss`: rules after the engine's styles.
+- `meta.json`: `preloads`, put in every page's head at `<!--theme-preloads-->` in `index.html`,
+  with the theme-color and color-scheme from `content/theme.json` `color.themeColor` and
+  `color.scheme`.
+
+The engine has no theme of its own: `ewcms dev`, in a folder with no site, copies
+`default-site/theme/` into the new site, which owns that copy. `ewcms check` warns when a
+site's tokens miss any of the default site's before `// @optional`.
+
+The files reach `main.scss` through the `site-layer` alias (`.generated/theme-layers`: a stub
+per file, the site's or empty: Sass has no optional `@use`). The engine's styles read the
+tokens: the core (`src/client/styles`: the grid, breakpoints, text styles, base, backdrop,
+layout), the engine's UI (`_glass.scss`, `_chrome.scss`: header, phone menu, curtain, footer)
+and each built-in widget's look next to it (`src/widgets/<type>/style.scss`).
+
+The editor has its own tokens and fonts (`src/editor/styles/_tokens.scss`, `_fonts.scss`,
+`src/editor/fonts`): it never reads the site's theme.
+
+## Theme values (`content/theme.json`)
+
+The **Theme** area: **Color**, **Typography** and **Layout**. Optional: left out, the theme's
+`tokens.scss` defaults.
+
+- **Color**: `color.brand` (`--brand`, a hex field with a swatch; empty: the theme's),
+  `color.themeColor` (theme-color meta), `color.scheme` (color-scheme meta). The palette and
+  role colors: [COLORS.md](COLORS.md).
+- A **palette slot** is a card with its swatch, name, hex, a droplet and the reset arrow. The
+  swatch or droplet opens the **color picker** (`ColorPicker.svelte` in `ColorSlot.svelte`): a
+  saturation / brightness square, a hue slider, Hex / RGB / HSL / HSB tabs and an eyedropper
+  where the browser has one. A color is always an opaque `#rrggbb` in the files; opacity
+  belongs to the roles.
+- **Typography**: the text styles' sizes ([layout](layout.md#text-sizes)).
+- **Layout**: contained width and space between sections ([layout](layout.md#sections)).
+
+## Look notes
+
+- Glass UI (`.glass`): blur + saturation backdrop filter, a flat translucent fill, a thin inner
+  highlight border and a soft shadow. The blur lives on `::before`, so glass nested in glass
+  still blurs the page behind it.
+- The normal system cursor; nothing follows the mouse.
+- Navigation opens on click only, never hover. Small screens get a full-screen glass menu.

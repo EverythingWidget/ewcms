@@ -1,4 +1,4 @@
 #!/bin/sh
-# Before every push: lint and tests (enabled by `bun install`, see README "Linting").
+# Before every push: lint and tests (enabled by `bun install`, see docs/tooling.md "Linting").
 # Skip once with git push --no-verify.
 bun run lint && bun run test

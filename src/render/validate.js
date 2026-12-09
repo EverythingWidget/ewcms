@@ -780,7 +780,7 @@ export function checkContent(file, data) {
   if (data.version !== VERSION) return [`"version" must be ${VERSION} (the content's shape)`];
   const notes = commentKeys(data);
   if (notes.length)
-    return notes.map((k) => `"${k}": no comments in content (the README documents the shape)`);
+    return notes.map((k) => `"${k}": no comments in content (docs/content.md documents the shape)`);
   const defaults = storedDefaults(file, data);
   if (defaults.length) return defaults;
   const { version: _v, ...d } = data; // eslint-disable-line no-unused-vars

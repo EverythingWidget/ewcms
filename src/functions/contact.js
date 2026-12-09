@@ -116,7 +116,7 @@ export async function handleContact(
   const missing = ['RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM'].filter((k) => !env[k]);
   if (missing.length) {
     log.error(
-      `[contact] not sent: ${missing.join(', ')} not set. Add them in the Cloudflare Pages project (Settings > Variables and Secrets), see the README "Contact form".`,
+      `[contact] not sent: ${missing.join(', ')} not set. Add them in the Cloudflare Pages project (Settings > Variables and Secrets), see docs/contact-form.md.`,
     );
     return failed({ error: 'not configured' }, 500);
   }

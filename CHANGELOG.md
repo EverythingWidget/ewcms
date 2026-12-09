@@ -483,7 +483,7 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 - **A widget type with no `renderOnChange` is not registered (#15).** The registry
   (`registerType` in `src/widgets/index.js`, used by the built-ins and by `registerWidgets`)
   is the one place that requires the list. An empty list is valid. A Button now declares
-  `renderOnChange: []`. The Quote example widget and the README say so.
+  `renderOnChange: []`. The Quote example widget and docs/widgets.md say so.
   `test/render-on-change.test.mjs` guards it: a type with no list is not in Add widget and the
   console warns.
 
@@ -1136,7 +1136,23 @@ each leftover):
 - **Breaking: shared content files moved to the content root.** `content/en/settings/` is gone:
   `site.json`, `header.json` (was `nav.json`), `footer.json`, `animations.json`, `photos.json`
   and `redirects.json` sit in `content/`, next to `templates/`. A leftover `content/en/settings/`
-  is an error that says where its files go. See the README, "Breaking content changes 0.8.0".
+  is an error that says where its files go. `content/en/` keeps only `pages/`, `sources/` and
+  `strings.json`. No converter; per site:
+
+  ```sh
+  cd content
+  git mv en/settings/site.json site.json
+  git mv en/settings/nav.json header.json
+  git mv en/settings/footer.json footer.json
+  git mv en/settings/animations.json animations.json
+  git mv en/settings/photos.json photos.json
+  git mv en/settings/redirects.json redirects.json
+  ```
+
+  Then, in `en/strings.json`, rename the `"nav"` key to `"header"` (the files' other contents
+  don't change). In the engine: `NAV` is `HEADER` (`src/render/files.js`), the render content's
+  `nav` is `header`, `ROOT_FILES` lists the shared files (the language folder's are
+  `LANG_FILES`), and `@site-content` is the content root (`@site-content/animations.json`).
 - **Breaking: `strings.json` group `nav` is `header`** (`header.menu`, `header.close`,
   `header.clock`, …). No fallback.
 - **Breaking: item template format.** A template is one grid section:
@@ -1199,3 +1215,84 @@ each leftover):
 ### Theme
 
 - The Statement style loses its 18% first-line indent.
+
+## 0.4.0 (2026-11-06)
+
+### Breaking content changes
+
+The List widget: Arrangement **Rows** is gone (write `"columns": "1"`; the validator says so).
+Carousel is available (Arrangement **Grid** | **Carousel**). `config.missing` is now on every
+widget (Content tab; default Hide).
+
+Bound values are **parts** now, and what a source's item has is its **properties** (a widget's
+own inputs are its **settings**). Nothing reads the old shapes: `ewcms check`, Save and the
+build report them as errors that say what to write. No converter; change them by hand:
+
+| Where                       | Old                                         | New                                                |
+| --------------------------- | ------------------------------------------- | -------------------------------------------------- |
+| a bound value               | `{ "bind": "role" }`                        | `[{ "property": "role" }]`                         |
+| a bound value with a format | `{ "bind": "year", "format": "({value})" }` | `[{ "property": "year", "format": "({value})" }]`  |
+| a part, a Text run          | `{ "field": "role" }`                       | `{ "property": "role" }`                           |
+| a Text count run            | `{ "count": { "source": "people" } }`       | `{ "property": "people" }` (and a space before it) |
+| a Text count of the items   | `{ "count": { "of": "items" } }`            | gone (no replacement)                              |
+| a source's `*.schema.json`  | `"fields": [ … ]`                           | `"properties": [ … ]`                              |
+| a widget's `source.where`   | `{ "param": "person", "field": "slug" }`    | `{ "param": "person", "property": "slug" }`        |
+| a custom widget definition  | `fields: [ … ]`                             | `settings: [ … ]`                                  |
+
+Also: a count renders in the text's own look (`"4"`, not a superscript `"04"`); a name that is
+neither a property nor a source is an error with or without a widget source; a property in the
+source's schema is never a source of the same name, even when the item leaves it empty; a widget
+whose bound properties are all empty isn't rendered; typed text reads `}}` as a literal `}`;
+`src/render/field-types.js` is `property-types.js`. In the editor: **+ Property**, **Text with
+properties**.
+
+## 0.3.0 (2026-11-04)
+
+### Breaking content changes
+
+A Text widget's whole-widget `"fit"` is refused: `ewcms check` reports it as an error. A text
+widget scales as a whole with Scale to fit (`"scale": true`) instead, and one line fills the
+width with Fit width (that line's own `"fit": true`).
+
+| Where         | Old                              | New                            |
+| ------------- | -------------------------------- | ------------------------------ |
+| a Text widget | `"fit": true` (the whole widget) | `"scale": true` (Scale to fit) |
+
+Also in 0.3.0 (the editor, no content change): the side panel's first tab is Pages; a page's
+Motion tab is split into Element motion and Page motion; the widget pop-up has Content | Layout
+tabs; the theme's Transition* / TransitionBackdrop files are Entrance* / ScrollBackdrop; the
+engine's tests are by topic, not by version.
+
+## 0.2.0 (2026-10-30)
+
+### Breaking content changes
+
+0.2.0 renamed things in a site's content. Nothing reads the old names. Sites that still had the
+pre-0.2.0 shapes were converted once (by hand, or with a one-off script that shipped with
+0.2.0 / 0.3.0 and is no longer in the engine). Later releases renamed some of these again; see
+Unreleased ("image", not "photo"; three-letter id prefixes).
+
+| Where                                         | Old                                            | New                                            |
+| --------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| widget ids (and every link to them)           | `"b-xxxx"`                                     | `"w-xxxx"`                                     |
+| `settings/animations.json`                    | `"presets": { … }`                             | `"animations": { … }`                          |
+| `settings/animations.json`                    | `targets["…"].preset`                          | `targets["…"].animation`                       |
+| a widget's `motion`                           | `"anim": "fade-up"`                            | `"animation": "fade-up"`                       |
+| a widget's `motion`                           | `"parts": { "hero.title": { … } }`             | `"elements": { "hero.title": { … } }`          |
+| an element in `motion.elements`               | `"preset": "stagger-up"`                       | `"animation": "stagger-up"`                    |
+| a page's `transition`                         | `{ "preset": "none" }`                         | `{ "curtain": "off" }`                         |
+| a source's `*.schema.json` field              | `"type": "longtext"`                           | `"type": "multiline"`                          |
+| a source's `*.schema.json` field              | `"key": "images"` / `"key": "image"`           | `"key": "photos"` / `"key": "photo"`           |
+| a source item (people, places, projects)      | `"images": [ … ]` / `"image": "…"`             | `"photos": [ … ]` / `"photo": "…"`             |
+| a widget's binding                            | `{ "bind": "images" }` / `{ "bind": "image" }` | `{ "bind": "photos" }` / `{ "bind": "photo" }` |
+| `settings/animations.json`                    | `"image-reveal"` (the animation)               | `"photo-reveal"`                               |
+| `settings/animations.json`, `motion.elements` | `"place.card.image"` (the target)              | `"place.card.photo"`                           |
+| a widget's `motion` or an element             | `"animation": "image-reveal"`                  | `"animation": "photo-reveal"`                  |
+| `settings/site.json`                          | `"ogImage"`                                    | `"ogPhoto"`                                    |
+| a page's `meta`                               | `"image"` (its share photo)                    | `"photo"`                                      |
+| the site's `package.json` scripts             | `"images": "ewcms images"`, `--no-images`      | `"photos": "ewcms photos"`, `--no-photos`      |
+| a Button widget                               | `"fit": true`                                  | (dropped: its label's style size)              |
+
+A theme's own widget code (not content) needed, by hand: field type `'block'` is
+`'multiline'`; a widget field's `type: 'image'` is `'photo'`; the edit type `ed(…, 'image')` is
+`ed(…, 'photo')`. The editor's URL `&anim=` is `&animation=`.

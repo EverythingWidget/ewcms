@@ -116,8 +116,8 @@
   <Collapsible key="site-settings:forms" title="Forms">
     <Hint>
       Where contact forms send (a form can pick its own in Content). The Cloudflare function emails
-      through Resend with the keys set in the Cloudflare Pages project, never here (see the README,
-      "Contact form"). In bun run dev it only logs the message.
+      through Resend with the keys set in the Cloudflare Pages project, never here (see
+      docs/contact-form.md). In bun run dev it only logs the message.
     </Hint>
     <Field
       label="Forms send to"
@@ -152,7 +152,7 @@
 
   <Collapsible key="site-settings:media" title="Images">
     <Hint>
-      Images you upload in the editor go to Cloudflare R2 (keys in .env.local, see the README). The
+      Images you upload in the editor go to Cloudflare R2 (keys in .env.local, see docs/images.md). The
       site shows them from this address once it is set. Local images keep working.
     </Hint>
     <Field

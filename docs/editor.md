@@ -1,0 +1,203 @@
+# Visual editor (`?edit`, dev only)
+
+A WYSIWYG editor for text, layout and animations (`src/editor/`). It exists only while
+`bun run dev` runs: `dist/` has no editor page, code or endpoints (the code that connects the
+site to the editor sits behind `import.meta.env.DEV`).
+
+**Open it:** add `?edit` to any page of the dev site (`http://localhost:5173/?edit`). The URL's
+path is the page in the preview and follows it as you browse; other editor params come after it
+(`/about/?edit&tab=motion`). **Ctrl/⌘ + Shift + E** on a dev-site page opens that page in the
+editor, and from the editor goes back to the page. The dev server serves the editor for `?edit`
+only to a top-level page, so the preview iframe (which loads pages with `?draft=…`) never
+opens the editor inside itself (`src/editor/lib/editor-url.js`).
+
+**Layout:** the real site in a same-origin iframe, with a side panel.
+
+## Areas
+
+The editor opens on one list of areas (`src/editor/areas.js`, `AreaList.svelte`), a card per
+part of the site: **Pages**, **Media**, **Sources**, **Theme**, **Templates**, **Animations**,
+**Site settings**, **History**, **About**. Pages, Theme, Templates, Animations and Site
+settings open in the panel, under a head with ← **Back to areas**; Media, Sources and About
+open a window over the editor. History is disabled (**Coming soon**). About shows ewcms's
+version for the site or its update.
+
+## Page head
+
+The page (or site part) being edited is named over its page tabs (`PageHead.svelte`): a 32×32
+← (**Back to pages**; a template: **Back to theme**), its name, then its address (a `[param]/`
+part in the widget accent). A `[param]` page has a **Preview** line under it
+(`Preview noor-vermeer / 2018 ▾`) that opens the item selector (`PreviewModal.svelte`), one
+step per param, each listing only the values under the ones picked before it. The page shown
+is remembered per page (`ui.previewAt`, editor state only). When its main widget can't decide
+its pages, a warning line follows; a click opens the main widget on that param's row. In the
+editor such a page still has `unbuilt` routes to edit it on. The pages list and a page's view
+swap with a slide (`src/editor/lib/slide.js`).
+
+A page's tabs: **Sections**, **Page motion**, **Style**, **Settings**.
+
+## Pages list
+
+The Pages area (`PagesList.svelte`, `src/editor/lib/page-tree.js`) shows the site's pages one
+folder at a time. Its header: ← **Back to areas**, **Pages** and **+** (Add page); in a
+folder, ← (or Esc) goes up one level.
+
+- At the top, **Site parts**: Header and Footer.
+- One list in the menu's order (`header.json`): Home and the other top pages (Home can move and
+  leave the menu, never be deleted). In a folder its **root** row first (its own page, locked),
+  with the **Own page** switch when the folder has a normal sub page. Its `[param]` page is
+  pinned last, with its count of pages ("per item · 4"; 0 is amber). The grip drags a page to
+  another place (one undo step).
+- **Not in the menu**: every page that isn't in the menu (**All** or **This folder**).
+
+Linking is a drag: a row from the menu list into Not in the menu takes it out, and back. A page
+of another folder dropped on a folder's menu list **moves** into that folder, unless a page of
+that name is there or the name is reserved at the top (`RESERVED` in `src/render/files.js`:
+`home`, `404`, `edit`, `assets`, `media`, `sandbox`). 404 and `[param]` pages don't move.
+
+A click selects a row and shows it in the preview; a double click (or Enter) goes into its
+level; the quiet **edit** pen opens the page. A row's end is fixed slots `copy | trash | ›`
+(Duplicate; a click goes inside). A dot after a title: unsaved changes; an eye: hidden from
+search.
+
+**+** opens **Add page** (title → URL name, In the menu; or a **[param] page** with a source
+and a param name, `[slug]` by default, one per folder, none at the top). **Delete** asks where
+visitors and links should go when the page is in the menu or linked to. The address is renamed
+in the page's Settings tab (**Address**). Adding, renaming, moving and deleting write to disk
+right away (`POST /__editor/pages`), one at a time; renaming or deleting a page with unsaved
+edits asks for Save first. Names are slugs; home and 404 can't be renamed or deleted.
+
+## Sections and widgets in the panel
+
+Every **section** of the page is a box: ↑ / ↓, **Duplicate**, **Delete** (asks first), on/off,
+and a caret to fold it. Under its bar: its section settings (**Name** with the `#anchor` it
+makes, **Height**, **Width**) and its **widgets**, each with ↑ / ↓, Duplicate, Delete and
+on/off. **Add widget** adds one below the others, **Add section** a section. Clicking a widget
+opens the **widget inspector** with **Content** and **Layout** tabs; a list field has its
+items with ↑ / ↓ / Remove and **Add**. Each is one undo step; typing in a field is one undo
+step until you leave it, press Enter or pause for a second.
+
+## The layout canvas
+
+While the **Sections** tab is open the preview is a layout canvas:
+
+- A **click** picks a widget; a **click on empty space** or **Esc** drops the selection.
+- **Dragging** moves it; the **handles** on its edges and corners resize it, snapping to the
+  columns and real rows. Esc cancels; a drag is one undo step. A drag also stores where the
+  section's other widgets are now (their real rows), so what you see is what is stored. An
+  aspect or auto widget's rows follow its width: only its sides resize.
+- A widget added from the editor is Rows, 40 × 6; a Text Auto, 80 wide; a List Auto, all 120; a
+  Hero the section's full width × 68 rows (a type's `added: { span, rows }`;
+  `added.lang.<lang>`: its texts on a site in that language).
+- A **double click** on a text edits it in place; on an image or a bound value it opens its
+  field in the panel. Links, buttons and forms in the preview don't act on clicks (Alt+click
+  follows a link).
+- **Links:** the selected and hovered widgets show a circle above their top edge and one below
+  their bottom edge. Drag a widget's **top circle onto another widget's bottom circle** to make
+  it follow that one (it stays where it is; the gap is the rows between them). Leave a widget
+  flush under another and it follows at gap 0 (a solid bar on the joined edge, with
+  **Detach**). A line joins each leader to its followers; click it and press **Delete** to
+  remove it. Ctrl/Cmd+click or a box on the empty grid selects several and moves them together;
+  the arrow keys nudge.
+- **The grid** shows only while a widget is selected, dragged or resized, for that widget's
+  section: faint white lines. The canvas lives in the preview's own layer (`src/editor/overlay.js`,
+  a Shadow DOM).
+- In the **phone preview** a drag edits the widget's phone area on the 60-column grid, and links
+  are the phone's.
+
+The **Layout** tab holds only what can't be dragged, for the layout the preview shows: where
+it is in cells (`col 61 · row 12 · 40 × 18`, read only) and its link, then **Size** (Auto |
+Aspect | Rows), Layer, and in the phone preview **Reset phone**.
+
+## Preview updates
+
+The preview follows section and widget settings, places and on/off right away (classes and CSS
+variables, `src/editor/layout-sync.js`). **A server render is opt-in.** By default an edit
+renders nothing: texts, a Button's link, a List's gap, a deleted widget and the header's labels
+are written into the preview itself. A widget type lists the keys whose change needs new HTML
+in `renderOnChange`. A change to a listed key (or a widget or section added or copied) has the
+dev server render just the touched sections from the editor's copy (`POST /__editor/render`),
+and the preview swaps them in without a reload. An item template or a source edited: the
+sections whose Lists use it are rendered again (`src/widgets/list/template-uses.js`).
+
+The preview loads again only for an edit that changes the routes or the menu
+(`src/editor/lib/needs-reload.js`). Other pages render from the unsaved edits too: the editor
+sends them to the dev server (`POST /__editor/draft`, cleared on Save).
+
+## Header, Sources, Media
+
+**Pages › Header** edits `header.json` and the header's labels (`strings.json` `header`) in
+three tabs: **Menu**, **Elements** (title, logo, CTA button, labels) and **Style** (Height
+(rows) and Height (phone)).
+
+**Sources** opens a window on `content/en/sources/`: click one to edit its items. The order is
+the source's: drag an item's grip (or Alt+↑/↓) and Save writes the new order; every List of
+that source shows that order.
+
+**Media window** (the images button in the toolbar, or an image field): every image, R2 and
+local, filtered All / R2 / Local, with Upload ([images](images.md)). The selected image shows
+its sizes, where the content uses it and its alt text; **Use this image** puts it in the field.
+**Delete** is offered only for images nothing uses.
+
+Fields come in rows: two `half` fields share one; a panel under ~340px shows one column. The
+panel footer sums up what's left in one line (`Unsaved changes`, `2 changes to publish`,
+`All published`).
+
+## Refresh and URLs
+
+The URL holds the page (its path), the area, and the open Sources item, so a shared link opens
+the same view (`/photography/people/?edit&source=people&item=noor-vermeer`). The page's own
+tab, open sections, the selected field and scroll positions are kept per browser tab in
+sessionStorage (`src/editor/svelte/persist.js`).
+
+## How text maps to JSON
+
+Templates mark text with the `ed()` helper, e.g.
+`<h2${ed('pages/about/index.json', ['sections', 0, 'widgets', 0, 'headline'])}>` (in a widget
+type: `widget.ed('headline')`), which renders
+`data-edit="pages/about/index.json#/sections/0/widgets/0/headline"` (a JSON Pointer).
+`ed(file, path, 'multiline')` for multi-line text (`\n` ⇄ `<br>`), `'number'` for numbers and
+`'words'` for text rendered one `<span>` per word.
+
+The editor only writes existing JSON files in the content folders (`src/render/files.js`); only
+the pages list (and Address) creates, moves or deletes page files, and the template and synced
+section operations their own files. The editor markers (`data-edit`, `data-edit-type`,
+`data-edit-inline`, `data-sec`, `data-widget`, `data-curtain-edit`) are rendered only by the
+dev server (`renderRoute(route, content, { editable })`).
+
+## Save and Publish
+
+- **Content checks** (`src/render/validate.js`): broken JSON stops the build and the dev server
+  with the file, line and column. Save checks the shape of every file first and writes nothing
+  when one is wrong; files are written to a temporary file and renamed.
+- **Save** (**Ctrl/⌘+S**) writes the changed files to disk. That's a draft: nothing leaves your
+  machine. The editor keeps its tab, scroll, selection and undo history.
+- **Edits outside the editor** (an IDE, `git checkout`) are picked up: the preview reloads, and
+  the editor takes the files on disk with your unsaved edits on top ("Changed on disk").
+- **Publish** commits **every saved change in the site folder in one commit** and pushes it.
+  The dialog lists the changed files grouped, `+/-` lines, earlier commits not pushed, and asks
+  for a commit message; with unsaved edits it offers to save them first.
+  - It refuses, with nothing staged, for a file that looks like a secret (`.env*`,
+    `.dev.vars`, `*.pem`, `*.key`, `id_rsa*`, `*.p12`), a file over 95 MB, a detached HEAD, a
+    rebase, merge or cherry-pick in progress, or no git name and email.
+  - It runs `git add -A -- .` and `git commit -- .` (the site folder only; hooks run), then
+    `git fetch` and, when the remote has new commits, `git rebase origin/<branch>`. A conflict
+    aborts the rebase and the dialog lists the files; resolve it in the terminal.
+  - Then `git push`. If the push fails, the commit stays local and **Retry push** pushes it
+    later.
+  - It never forces a push, skips hooks, stashes, resets or resolves a conflict.
+
+**Shortcuts:** **Ctrl/⌘+S** saves, **Ctrl/⌘+Z** / **Shift+Ctrl/⌘+Z** undo/redo, **Esc**
+deselects (a dialog first, then the selected link, then the widget), **Ctrl/⌘ + Shift + E**
+goes back to the page.
+
+The endpoints live in `src/editor/server/editor-server.mjs` (`/__editor/content`, `/save`,
+`/draft`, `/render`, `/status`, `/upload`, `/media`, `/pages`, `/publish`, `/update`). Load,
+save, status and publish go through the **data layer**: `createLocalDataLayer()` in
+`src/editor/data/` in the editor and `src/editor/server/local-data-layer.mjs` on the dev
+server. They accept **only requests from this machine** (loopback address, localhost `Host`,
+same-origin `Origin`). Git runs without a shell and never prompts, so pushing needs a working
+git login for GitHub (`gh auth login`, then `gh auth setup-git`).
+
+All JSON is written by the same formatter (`src/editor/lib/json-format.js`), so saves only
+change the lines that changed.

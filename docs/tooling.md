@@ -1,0 +1,101 @@
+# Tooling: tests, linting, screenshots, mockups
+
+## Bun
+
+ewcms runs on Bun (1.4 or newer) everywhere: the CLI, the editor's dev-server endpoints, scripts
+and tests. `bin/ewcms.mjs` starts with `#!/usr/bin/env bun`; started by Node, it runs itself
+again with bun. There is no `package-lock.json`. Bun does not run a dependency's install script
+unless the project trusts it: `@parcel/watcher`'s is left blocked.
+
+## Tests
+
+`bun run test` is `bun test --parallel`. The flag matters: each test file then gets its own
+globals. A plain `bun test` shares them between files, so the DOM globals one test installs
+make Sass load its browser build in the next. `bunfig.toml` preloads
+`test/helpers/svelte-plugin.mjs`, which compiles the editor's `*.svelte.js` runes modules and
+reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`.
+
+- **Tests while working:** run only the test files for the change. The whole suite runs once,
+  at push (the pre-push hook).
+- **What tests check:** behaviour and technical contracts (what the code does, what data it
+  accepts or rejects, that a shared building block stays the one copy). Best are regression
+  tests: after a real bug, once its cause is understood. Don't write removal guards: tests that
+  only assert old wording, a removed class, key or file stays removed (`doesNotMatch` on the
+  old text, `*-gone` tests).
+- **Fixtures:** tests never read the live content. They read `test/fixtures/site-a` (a frozen
+  copy of a site, `test/fixtures/index.mjs`); tests that change files copy it to a temp folder
+  first.
+- **Temp folders:** a test that needs a folder makes it with `tempDir(prefix)` from
+  `test/helpers/temp-dir.mjs`, never with `fs.mkdtempSync` itself. The folders a test file
+  makes are removed when that file is done, also under `--parallel`
+  (`test/temp-cleanup.test.mjs`).
+
+## Linting
+
+- **ESLint** (`eslint.config.js`): JS recommended + Svelte recommended (Svelte 5, a11y checks).
+  Browser globals for `src/` and `sandbox/`; worker globals for the Pages Functions; the Node
+  globals (which Bun has) for `src/cli/`, `src/editor/server/`, `scripts/`, `test/` and
+  configs. `console.log` warns in browser code.
+- **Stylelint** (`stylelint.config.mjs`): standard SCSS rules, relaxed, BEM class names
+  (`block__elem--mod`), Svelte `<style>` blocks too.
+- **Editor-only rules** (`scripts/stylelint-editor-rules.mjs`, for `src/editor/**`):
+  - `local/grid-4px`: padding, margin, gap, sizes, radius, offsets, inset and translate in
+    multiples of 4px (0, 1px and 999px pills are fine; font sizes, line heights, borders and
+    %/em/vw are not checked).
+  - `local/no-alpha-text-color`: no transparent text colors.
+  - `local/no-raw-tokens`: no raw hex colors or px font sizes outside the token files.
+- Prettier owns formatting.
+- Disable a rule only inline, for one line, with the reason:
+  `// eslint-disable-next-line no-console -- why` or
+  `/* stylelint-disable-next-line local/grid-4px -- why */`.
+
+**Pre-push hook:** `.githooks/pre-push` runs `bun run lint && bun run test` before every
+`git push`. `bun install` turns it on (`postinstall`: `scripts/hooks.mjs` sets
+`git config core.hooksPath .githooks`, only in a git checkout of ewcms itself).
+
+## Workflow for coding jobs
+
+- **Pre-v1: no migration paths.** When a format changes, change ewcms and fix the eeliyarasta
+  content directly in the same job.
+- **One dev/editor server per job:** start it once and keep it running through all screenshot
+  rounds. Record its PID when it starts, and stop it by that PID at the end (`kill <pid>`;
+  PowerShell `Stop-Process -Id <pid>`). Never `pkill`/`killall`.
+- **Board:** https://github.com/orgs/EverythingWidget/projects/1 (Waiting on you, Queued, In
+  progress, Done). Queued means approved and ready to work; the next job is the top Queued
+  card. A card goes to In progress at start, back to Waiting on you when it needs review or an
+  answer, and to Done when the push lands.
+- **Editor UI:** use the components in [building-blocks.md](building-blocks.md). A second copy
+  of a pattern is extracted into its component, with a guard test, before it is committed.
+
+## Screenshots
+
+`scripts/shot.mjs` takes screenshots with `playwright-core` on the installed Chrome (`CHROME`
+overrides). Both pages set a ready flag, `data-ready` on their root
+(`src/editor/lib/page-ready.js`): `"ok"` once drawn with the fonts in, `"failed"` (with
+`data-ready-error`) when they can't be shot. The shot waits for it with no time limit, so a
+cold dev server is simply waited for; on `"failed"` it exits non-zero and saves no PNG.
+
+```bash
+bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N] [--keep-profile]
+bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expr>"]... [--keep-profile]
+bun run shot:clean
+```
+
+- `bun run mock` shoots sandbox mocks; several names stack in one PNG. Output: `--out`, else
+  `$MOCK_DIR/<name>.png`.
+- `bun run editor:shot` shoots the real editor; after each `--click` / `--js` step it waits for
+  the ready flag again.
+- DPR 1 unless `--dpr`.
+
+**Chrome profile.** Every shot gives Chrome a profile folder of its own. A one-off shot removes
+its folder (`<tmp>/ewcms-shot-once-<pid>-…/`) when it exits. Shots of one mockup job share one
+profile (`<tmp>/ewcms-shot-job/`): pass `--keep-profile` on the job's first shot, later shots
+join it by themselves. **Last step of a mockup job, once the mockup is decided:**
+`bun run shot:clean` removes it.
+
+## Mockups
+
+Editor UI mockups are made in the mock sandbox (`sandbox/`, served by `bun run mock:serve` on
+port 5199). Follow [sandbox/MOCKUP-PROTOCOL.md](../sandbox/MOCKUP-PROTOCOL.md): one sheet with
+all likely variants, fixed mock data, kit helpers from `sandbox/kit/`. Mocks
+(`sandbox/mocks/<name>.svelte`) are git-ignored; never commit them.

@@ -1,0 +1,18 @@
+# Custom code
+
+Site-wide HTML/JS (tracking, a booking widget), pasted as written and inserted raw into the
+prerendered page. Edited in Site settings › Custom code. It does not run in the `?edit` preview.
+Custom code is not per page: `ewcms check` rejects a `customCode` key on a page.
+
+`content/site.json` `customCode`, optional; omit empty slots, and omit the object when nothing
+is set. The keys are `headEnd` (end of `<head>`, after SEO and theme, before the client
+module) and `bodyEnd` (end of `<body>`). Each slot is
+`{ "html": "…", "needsConsent": true or false }`.
+
+When **Needs consent** is on and the [cookie banner](embeds-and-cookie-banner.md) is on, the
+snippet's Google tags load under Consent Mode and the rest runs only after the visitor accepts.
+With the banner off, it loads as written. Site code runs once per visit: it lives outside
+`<main>`, which is all the client router swaps.
+
+A leftover `head` key is a check error (rename it to `headEnd`). A leftover plain string is a
+check error (store `{ html, needsConsent }`).
