@@ -1,7 +1,7 @@
 // Cookie banner (src/client/consent.js, src/render/consent.js). Role colors:
 // Header (see-through fill), Text (copy and Decline), Line (ring), Accent
 // tints the glass Accept (.btn.glass). Look: a bar across the top or bottom (the default,
-// bottom), or a box in a corner (top or bottom, left or right).
+// bottom), or a pill floating in a corner (top or bottom, left or right).
 
 @use 'tokens' as *;
 
@@ -30,41 +30,45 @@
   box-shadow: inset 0 -1px 0 var(--color-line);
 }
 
-// a box: a card in a corner, 16px from the edges, its text over its buttons
-.consent--box {
+// a pill: a fully rounded card floating in a corner, 16px from the edges, its text beside its buttons
+.consent--pill {
   right: auto;
   left: auto;
-  flex-flow: column nowrap;
-  align-items: stretch;
-  justify-content: flex-start;
+  flex-flow: row wrap;
+  align-items: center;
   box-sizing: border-box;
-  width: min(384px, calc(100% - 32px));
-  border-radius: var(--radius);
+  width: max-content;
+  max-width: min(560px, calc(100% - 32px));
+  padding: 12px 16px 12px 24px;
+  border-radius: 999px;
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
-.consent--box.consent--bottom {
+.consent--pill.consent--bottom {
   bottom: 16px;
 }
 
-.consent--box.consent--top {
+.consent--pill.consent--top {
   top: 16px;
 }
 
-.consent--box.consent--right {
+.consent--pill.consent--right {
   right: 16px;
 }
 
-.consent--box.consent--left {
+.consent--pill.consent--left {
   left: 16px;
 }
 
-.consent--box .consent__text {
-  flex: none;
-}
-
-.consent--box .consent__actions {
-  justify-content: space-between;
+// a narrow screen: the text on its own line, the buttons under it; rounded ends, not a stadium
+@media (width < 600px) {
+  .consent--pill {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    width: min(384px, calc(100% - 32px));
+    padding: 16px 24px;
+    border-radius: 28px;
+  }
 }
 
 .consent[hidden] {

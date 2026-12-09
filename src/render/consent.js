@@ -6,8 +6,8 @@
  * consent snippets run only after Accept. Banner off: every snippet loads as
  * written, with no consent defaults.
  *
- * Look: `cookieBannerStyle` "bar" (default) or "box", `cookieBannerPlace` "top" or
- * "bottom" (default), and for a box `cookieBannerSide` "left" or "right" (default).
+ * Look: `cookieBannerStyle` "bar" (default) or "pill", `cookieBannerPlace` "top" or
+ * "bottom" (default), and for a pill `cookieBannerSide` "left" or "right" (default).
  */
 import { esc } from './helpers.js';
 import { consentCode, hasGoogleTag, needsConsentCode } from './custom-code.js';
@@ -25,7 +25,7 @@ export const cookieBannerOn = (site) => site?.cookieBanner === true;
 
 /** The banner's look keys of site.json: each its choices, the first the default left out. */
 export const BANNER_LOOK = Object.freeze({
-  cookieBannerStyle: ['bar', 'box'],
+  cookieBannerStyle: ['bar', 'pill'],
   cookieBannerPlace: ['bottom', 'top'],
   cookieBannerSide: ['right', 'left'],
 });
@@ -88,7 +88,7 @@ export function consentMarkup(ctx, { editable = false } = {}) {
     'consent',
     `consent--${style}`,
     `consent--${bannerLook(site, 'cookieBannerPlace')}`,
-    style === 'box' && `consent--${bannerLook(site, 'cookieBannerSide')}`,
+    style === 'pill' && `consent--${bannerLook(site, 'cookieBannerSide')}`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -101,4 +101,3 @@ export function consentMarkup(ctx, { editable = false } = {}) {
 </div>`;
   return blob + bar;
 }
-

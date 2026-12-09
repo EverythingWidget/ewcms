@@ -22,7 +22,9 @@
   import Hint from './Hint.svelte';
   import CustomCodeSlots from './CustomCodeSlots.svelte';
   import { SITE_SLOTS } from '../../render/custom-code.js';
-  import { DEFAULT_BANNER_TEXT, BANNER_LOOK, bannerLook, bannerOffWarning } from '../../render/consent.js';
+  import { DEFAULT_BANNER_TEXT, BANNER_LOOK, bannerLook } from '../../render/consent.js';
+  import Switch from './Switch.svelte';
+  import ThumbChoice from './ThumbChoice.svelte';
 
   // live: reactive store (live.svelte.js); actions: setPanel (main.js)
   let { live, actions } = $props();
@@ -33,20 +35,34 @@
     live.store.set(SITE, `/${key}`, value, { key: `text:${SITE}#/${key}`, source: 'panel' });
   }
 
-  // the banner's look: [key, label, options]; a default value is left out of site.json
-  const BANNER_FIELDS = [
-    ['cookieBannerStyle', 'Style', [['bar', 'Bar'], ['box', 'Box']]],
-    ['cookieBannerPlace', 'Place', [['bottom', 'Bottom'], ['top', 'Top']]],
-    ['cookieBannerSide', 'Side', [['right', 'Right'], ['left', 'Left']]],
+  // the banner's look: a default value is left out of site.json
+  const PLACE_OPTIONS = [
+    ['bottom', 'Bottom'],
+    ['top', 'Top'],
+  ];
+  const SIDE_OPTIONS = [
+    ['right', 'Right'],
+    ['left', 'Left'],
+  ];
+  const STYLE_OPTIONS = [
+    { value: 'bar', text: 'Bar' },
+    { value: 'pill', text: 'Pill' },
   ];
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
   const bannerStyle = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerStyle'));
-  const offWarning = $derived(bannerOffWarning(live.get(SITE, '')));
+  // the Style thumbnails show where the banner will sit: Place (top or bottom) and, for the
+  // pill, Side (left or right). Mini page 96×72; the bar spans it, the pill floats 8px in.
+  const bannerPlace = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerPlace'));
+  const bannerSide = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerSide'));
+  const atTop = $derived(bannerPlace === 'top');
+  const BAR_Y = $derived(atTop ? 1 : 58);
+  const PILL = $derived({ x: bannerSide === 'left' ? 8 : 58, y: atTop ? 8 : 48 });
+  // the page's text lines sit at the end away from the banner
+  const LINES = $derived(atTop ? 'M12 42h40M12 50h28M12 58h34' : 'M12 14h40M12 22h28M12 30h34');
   const setLook = (key, value) => set(key, value === BANNER_LOOK[key][0] ? undefined : value);
 
   // the (i) tips of Name & Details and SEO fields, by key (the snippets below)
   const TIPS = { name: nameTip, title: titleTip };
-
 </script>
 
 {#snippet nameTip()}<b>Site name</b>: your site's name, for the header's logo text, share cards and
@@ -60,8 +76,7 @@
 
   <Collapsible key="site-settings:site" title="Name & Details">
     <Hint>
-      Used on every page: search engines' details about you. The preview shows them
-      after Save.
+      Used on every page: search engines' details about you. The preview shows them after Save.
     </Hint>
     {#each SITE_SETTINGS as [key, label, type] (key)}
       <Field
@@ -88,8 +103,8 @@
 
   <Collapsible key="site-settings:seo" title="SEO">
     <Hint>
-      What search engines and share cards show. Pages can set their own in their Settings tab; these are
-      the defaults.
+      What search engines and share cards show. Pages can set their own in their Settings tab; these
+      are the defaults.
     </Hint>
     {#each SEO_SETTINGS as [key, label, type] (key)}
       <Field
@@ -175,23 +190,25 @@
       live.changed(SITE, '/cookieBanner') ||
       live.changed(SITE, '/cookieBannerText')}
   >
+    {#snippet bar()}
+      <Switch
+        label="Cookie banner"
+        title={bannerOn ? 'Shown to visitors' : 'Off'}
+        checked={bannerOn}
+        onchange={(on) => set('cookieBanner', on ? true : undefined)}
+      />
+    {/snippet}
     <Hint>
-      Asks visitors to accept or decline on the published site. It works with Google Consent
-      Mode: Google tags in Custom code load at once with consent denied, and are granted on Accept.
-      Other Custom code marked Needs consent runs only after Accept. Map, Video and Embed load either
-      way. Off by default.
+      Asks visitors to accept or decline on the published site. It works with Google Consent Mode:
+      Google tags in Custom code load at once with consent denied, and are granted on Accept. Other
+      Custom code marked Needs consent runs only after Accept. Map, Video and Embed load either way.
+      Off by default.
     </Hint>
-    <Field
-      label="Cookie banner"
-      type="boolean"
-      value={bannerOn}
-      unsaved={live.changed(SITE, '/cookieBanner')}
-      onvalue={(on) => set('cookieBanner', on ? true : undefined)}
-    />
-    {#if offWarning}
-      <Hint tone="warn" flush>{offWarning}</Hint>
-    {/if}
-    {#if bannerOn}
+    <!-- always shown; while the banner is off, disabled with quiet colours -->
+    <div
+      class={['cookie-fields', !bannerOn && 'is-disabled', !bannerOn && 'is-seg-disabled']}
+      inert={!bannerOn}
+    >
       <Field
         edit="{SITE}#/cookieBannerText"
         label="Banner text"
@@ -204,20 +221,50 @@
           set('cookieBannerText', !t || t === DEFAULT_BANNER_TEXT ? undefined : value);
         }}
       />
-      {#each BANNER_FIELDS as [key, label, options] (key)}
-        {#if key !== 'cookieBannerSide' || bannerStyle === 'box'}
-          <Field
-            edit="{SITE}#/{key}"
-            {label}
-            type="seg"
-            {options}
-            value={bannerLook(live.get(SITE, ''), key)}
-            unsaved={live.changed(SITE, `/${key}`)}
-            onvalue={(value) => setLook(key, value)}
-          />
-        {/if}
-      {/each}
-    {/if}
+      <Field label="Style" unsaved={live.changed(SITE, '/cookieBannerStyle')}>
+        <ThumbChoice
+          label="Style"
+          options={STYLE_OPTIONS}
+          value={bannerStyle}
+          disabled={!bannerOn}
+          onchange={(value) => setLook('cookieBannerStyle', value)}
+        >
+          {#snippet thumb(o)}
+            <!-- a mini page outline: the bar across the top or bottom, or the pill in a corner -->
+            <svg viewBox="0 0 96 72">
+              <rect class="mini__page" x="1" y="1" width="94" height="70" rx="4" />
+              <path class="mini__lines" d={LINES} />
+              {#if o.value === 'bar'}
+                <rect class="mini__banner" x="1" y={BAR_Y} width="94" height="13" />
+              {:else}
+                <rect class="mini__banner" x={PILL.x} y={PILL.y} width="30" height="16" rx="8" />
+              {/if}
+            </svg>
+          {/snippet}
+        </ThumbChoice>
+      </Field>
+      <Field
+        edit="{SITE}#/cookieBannerPlace"
+        label="Place"
+        type="seg"
+        options={PLACE_OPTIONS}
+        value={bannerPlace}
+        unsaved={live.changed(SITE, '/cookieBannerPlace')}
+        onvalue={(value) => setLook('cookieBannerPlace', value)}
+      />
+      {#if bannerStyle === 'pill'}
+        <!-- last in the card: showing or hiding it only grows or shrinks the card's end -->
+        <Field
+          edit="{SITE}#/cookieBannerSide"
+          label="Side"
+          type="seg"
+          options={SIDE_OPTIONS}
+          value={bannerSide}
+          unsaved={live.changed(SITE, '/cookieBannerSide')}
+          onvalue={(value) => setLook('cookieBannerSide', value)}
+        />
+      {/if}
+    </div>
   </Collapsible>
 
   <Collapsible
@@ -230,12 +277,58 @@
       hint="Runs on the published site, not in the editor preview. Once per visit, not when the visitor opens another page."
     />
   </Collapsible>
-
 </section>
 
 <style lang="scss">
   :global(.lang-note) {
     min-height: 48px;
     margin: var(--space-1) 0 0;
+  }
+
+  // the banner's fields while the banner is off: disabled with quiet colours, the
+  // same size and place as when enabled
+  .cookie-fields {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .cookie-fields.is-disabled {
+    // Place and Side: SegmentedControl's disabled colours (the is-seg-disabled class above)
+
+    :global(.tf__label),
+    :global(.tf__name) {
+      color: var(--c-text-faint);
+    }
+
+    :global(textarea.tf__input) {
+      background: var(--field-bg-dim);
+      color: var(--c-text-faint);
+    }
+  }
+
+  // the mini page outline in the Style thumbnails
+  .mini__page {
+    fill: none;
+    stroke: var(--c-text-muted);
+    stroke-width: 1.5;
+  }
+
+  .mini__lines {
+    fill: none;
+    stroke: var(--c-text-faint);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .mini__banner {
+    fill: var(--c-text);
+  }
+
+  .cookie-fields.is-disabled .mini__page {
+    stroke: var(--c-text-faint);
+  }
+
+  .cookie-fields.is-disabled .mini__banner {
+    fill: var(--c-text-muted);
   }
 </style>

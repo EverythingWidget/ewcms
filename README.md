@@ -1664,8 +1664,8 @@ they have chosen). The banner and the link are omitted in the `?edit` preview. M
 Embed are not gated by it.
 
 **Look** (omit a key for its default): `cookieBannerStyle` `bar` (default, across the page) or
-`box` (a card in a corner); `cookieBannerPlace` `bottom` (default) or `top`; `cookieBannerSide`
-`right` (default) or `left`, used by a box only. Edited in Site settings > Cookie banner.
+`pill` (a fully rounded card floating in a corner); `cookieBannerPlace` `bottom` (default) or `top`; `cookieBannerSide`
+`right` (default) or `left`, used by a pill only. Edited in Site settings > Cookie banner.
 
 **Consent Mode.** With the banner on it always uses Google Consent Mode, with no switch. Google
 tags in Custom code (`googletagmanager.com`, `google-analytics.com`, `gtag(`, a `GTM-` id) load at once, after a `gtag('consent','default', …)` that denies

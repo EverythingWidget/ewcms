@@ -13,6 +13,9 @@
               calls it again)
     onfocus   () => …, called before every pick (the field's own highlight in the preview)
     label     the group's aria-label; labelledby: the id of its label instead; title: its tooltip
+    disabled  the whole group can't be used now: every button disabled, quiet colours (no opacity);
+              the thumbs variant keeps a muted ring on the picked tile
+
     mode      'radio' (default): one choice, always one picked: role=radiogroup, buttons
               role=radio with aria-checked and .is-active, one tab stop (the picked one), and the
               arrow keys (Left / Up before, Right / Down after, wrapping; Home / End) move and
@@ -37,6 +40,7 @@
     title,
     mode = 'radio',
     variant = '',
+    disabled = false,
     content,
     class: cls,
   } = $props();
@@ -96,7 +100,13 @@
 
 <div
   bind:this={root}
-  class={[variant === 'hset' ? 'hset' : 'seg', variant && `seg--${variant}`, cls]}
+  class={[
+    variant === 'hset' ? 'hset' : 'seg',
+    variant && `seg--${variant}`,
+    disabled && 'is-disabled',
+    cls,
+  ]}
+  inert={disabled}
   role={radio ? 'radiogroup' : 'group'}
   aria-label={label}
   aria-labelledby={labelledby}
@@ -112,7 +122,7 @@
       aria-label={o.label ?? (iconic ? o.text : undefined)}
       aria-disabled={o.off || undefined}
       tabindex={radio ? (i === stop ? 0 : -1) : undefined}
-      disabled={o.disabled}
+      disabled={o.disabled || disabled}
       title={o.title ?? (iconic ? o.text : undefined)}
       class={[
         variant === 'hset' ? 'hset__btn' : 'seg__btn',
@@ -156,7 +166,7 @@
     padding: var(--space-2);
     border-radius: 0;
     @include muted;
-    color: var(--text-quiet);
+    color: var(--seg-color, var(--text-quiet));
     letter-spacing: 0.06em;
     text-transform: uppercase;
     @include ellipsis;
@@ -172,8 +182,60 @@
   }
 
   :global(.seg__btn.is-active) {
-    background: var(--selected-bg);
-    color: var(--selected-fg);
+    background: var(--seg-active-bg, var(--selected-bg));
+    color: var(--seg-active-color, var(--selected-fg));
+  }
+
+  // the whole group disabled: quiet colours. Set on the group, or by an ancestor that disables
+  // several fields at once (the cookie banner's fields while the banner is off)
+  :global(.seg.is-disabled),
+  :global(.is-seg-disabled) {
+    --seg-color: var(--c-text-faint);
+    --seg-active-bg: var(--field-hover);
+    --seg-active-color: var(--c-text-dim);
+  }
+
+  :global(.seg.is-disabled .seg__btn) {
+    cursor: default;
+  }
+
+  // thumbs: separate tiles, each a thumbnail over its label (ThumbChoice), a ring on the picked one
+  :global(.seg--thumbs) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  :global(.seg--thumbs .seg__btn) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    border-radius: var(--radius-md);
+    background: var(--field-bg);
+    box-shadow: inset 0 0 0 1px var(--c-line);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  :global(.seg--thumbs .seg__btn.is-active) {
+    background: var(--field-bg);
+    box-shadow: inset 0 0 0 2px var(--c-text);
+    color: var(--c-text);
+  }
+
+  :global(.seg--thumbs.is-disabled .seg__btn),
+  :global(.seg--thumbs.is-disabled .seg__btn.is-active) {
+    background: var(--field-bg-dim);
+    color: var(--c-text-faint);
+  }
+
+  :global(.seg--thumbs.is-disabled .seg__btn.is-active) {
+    box-shadow: inset 0 0 0 2px var(--c-text-muted);
   }
 
   // a choice that can't be used here

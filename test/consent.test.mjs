@@ -73,9 +73,21 @@ test('customCodeMeta appends · Needs consent for a gated slot', () => {
 test('check accepts { html, needsConsent } on headEnd / bodyEnd; rejects strings, empties and extra fields', () => {
   assert.deepEqual(siteOk({ customCode: { headEnd: slotStored(GA4) } }), []);
   assert.deepEqual(siteOk({ customCode: { headEnd: slotStored(GA4, true) } }), []);
-  assert.ok(siteOk({ customCode: { headEnd: GA4 } }).some((m) => /must be \{ html, needsConsent \}, not a string/.test(m)));
-  assert.ok(siteOk({ customCode: { headEnd: { html: '' , needsConsent: true } } }).some((m) => /left out when empty/.test(m)));
-  assert.ok(siteOk({ customCode: { headEnd: { html: GA4, foo: 1, needsConsent: false } } }).some((m) => /not a custom-code field/.test(m)));
+  assert.ok(
+    siteOk({ customCode: { headEnd: GA4 } }).some((m) =>
+      /must be \{ html, needsConsent \}, not a string/.test(m),
+    ),
+  );
+  assert.ok(
+    siteOk({ customCode: { headEnd: { html: '', needsConsent: true } } }).some((m) =>
+      /left out when empty/.test(m),
+    ),
+  );
+  assert.ok(
+    siteOk({ customCode: { headEnd: { html: GA4, foo: 1, needsConsent: false } } }).some((m) =>
+      /not a custom-code field/.test(m),
+    ),
+  );
 });
 
 test('ordinary snippets are prerendered; gated ones go in the JSON blob and not in the HTML', () => {
@@ -133,13 +145,19 @@ test('banner on: a Google tag loads at once under Consent Mode (default denied),
   const script = consentModeScript(site);
   for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage'])
     assert.match(script, new RegExp(`'default',\\{[^}]*${k}:'denied'`));
-  assert.match(script, new RegExp(`localStorage.getItem\\('${CONSENT_KEY}'\\)==='accept'\\)gtag\\('consent','update'`));
+  assert.match(
+    script,
+    new RegExp(`localStorage.getItem\\('${CONSENT_KEY}'\\)==='accept'\\)gtag\\('consent','update'`),
+  );
   assert.ok(script.indexOf("'default'") < script.indexOf("'update'"));
   // a Google tag without the box is under Consent Mode too; a site with none has no defaults
   const plain = { cookieBanner: true, customCode: { headEnd: slotStored(GA4) } };
   assert.match(consentModeScript(plain), /'consent','default'/);
   assert.equal(slotValue(plain, 'headEnd'), GA4);
-  assert.equal(consentModeScript({ cookieBanner: true, customCode: { headEnd: slotStored(PIXEL, true) } }), '');
+  assert.equal(
+    consentModeScript({ cookieBanner: true, customCode: { headEnd: slotStored(PIXEL, true) } }),
+    '',
+  );
   assert.equal(consentModeScript(site, { editable: true }), '');
 });
 
@@ -151,7 +169,12 @@ test('Accept and Decline tell the Google tags: gtag consent update granted / den
   assert.deepEqual(calls[0], [
     'consent',
     'update',
-    { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' },
+    {
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted',
+      analytics_storage: 'granted',
+    },
   ]);
   assert.equal(calls[1][2].analytics_storage, 'denied');
   assert.equal(updateGoogleConsent('accept', {}), false);
@@ -161,30 +184,52 @@ test('Accept and Decline tell the Google tags: gtag consent update granted / den
     <button type="button" data-consent="decline">Decline</button>
   </div>`);
   const seen = [];
-  Object.defineProperty(doc.defaultView, 'gtag', { value: (...a) => seen.push(a), configurable: true });
+  Object.defineProperty(doc.defaultView, 'gtag', {
+    value: (...a) => seen.push(a),
+    configurable: true,
+  });
   resetConsent();
   initConsent({ doc, store: storage() });
-  doc.querySelector('[data-consent="accept"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc
+    .querySelector('[data-consent="accept"]')
+    .dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
   assert.equal(seen.length, 1);
   assert.equal(seen[0][2].ad_storage, 'granted');
 });
 
-test('the banner look: a bar (bottom by default) or a box with a place and a side; check names a wrong value', () => {
+test('the banner look: a bar (bottom by default) or a pill with a place and a side; check names a wrong value', () => {
   const classes = (site) =>
-    /class="(consent[^"]*)"/.exec(consentMarkup({ cookieBanner: true, ...site }, { editable: false }))[1];
+    /class="(consent[^"]*)"/.exec(
+      consentMarkup({ cookieBanner: true, ...site }, { editable: false }),
+    )[1];
   assert.equal(classes({}), 'consent consent--bar consent--bottom');
   assert.equal(classes({ cookieBannerPlace: 'top' }), 'consent consent--bar consent--top');
   // a bar has no side
   assert.equal(classes({ cookieBannerSide: 'left' }), 'consent consent--bar consent--bottom');
-  assert.equal(classes({ cookieBannerStyle: 'box' }), 'consent consent--box consent--bottom consent--right');
   assert.equal(
-    classes({ cookieBannerStyle: 'box', cookieBannerPlace: 'top', cookieBannerSide: 'left' }),
-    'consent consent--box consent--top consent--left',
+    classes({ cookieBannerStyle: 'pill' }),
+    'consent consent--pill consent--bottom consent--right',
   );
-  assert.deepEqual(siteOk({ cookieBanner: true, cookieBannerStyle: 'box', cookieBannerPlace: 'top', cookieBannerSide: 'left' }), []);
-  const bad = siteOk({ cookieBannerStyle: 'popup', cookieBannerPlace: 'middle', cookieBannerSide: 'centre' });
+  assert.equal(
+    classes({ cookieBannerStyle: 'pill', cookieBannerPlace: 'top', cookieBannerSide: 'left' }),
+    'consent consent--pill consent--top consent--left',
+  );
+  assert.deepEqual(
+    siteOk({
+      cookieBanner: true,
+      cookieBannerStyle: 'pill',
+      cookieBannerPlace: 'top',
+      cookieBannerSide: 'left',
+    }),
+    [],
+  );
+  const bad = siteOk({
+    cookieBannerStyle: 'popup',
+    cookieBannerPlace: 'middle',
+    cookieBannerSide: 'centre',
+  });
   assert.equal(bad.length, 3);
-  assert.match(bad[0], /"cookieBannerStyle" must be "bar" or "box"/);
+  assert.match(bad[0], /"cookieBannerStyle" must be "bar" or "pill"/);
 });
 
 test('the editor warns when Custom code needs consent (the flag or a Google tag) and the banner is off', () => {
@@ -215,7 +260,10 @@ test('?edit omits the banner and all Custom code', () => {
 });
 
 test('Accept writes ewcms:consent=accept and injects gated head / bodyEnd once; Decline never injects', () => {
-  const code = { headEnd: '<meta name="gated" content="1">', bodyEnd: '<div id="gated-end"></div>' };
+  const code = {
+    headEnd: '<meta name="gated" content="1">',
+    bodyEnd: '<div id="gated-end"></div>',
+  };
   const blob = `<script type="application/json" id="${CONSENT_CODE_ID}">${JSON.stringify(code)}</script>`;
   const bar = `<div class="consent" id="ewcms-consent" hidden>
     <button type="button" data-consent="accept">Accept</button>
@@ -229,7 +277,9 @@ test('Accept writes ewcms:consent=accept and injects gated head / bodyEnd once; 
   assert.equal(start.choice, '');
   assert.equal(start.injected, false);
   assert.equal(first.getElementById('ewcms-consent').hidden, false);
-  first.querySelector('[data-consent="accept"]').dispatchEvent(new first.defaultView.Event('click', { bubbles: true }));
+  first
+    .querySelector('[data-consent="accept"]')
+    .dispatchEvent(new first.defaultView.Event('click', { bubbles: true }));
   assert.equal(store.getItem(CONSENT_KEY), 'accept');
   assert.ok(first.querySelector('meta[name="gated"]'));
   assert.ok(first.getElementById('gated-end'));
@@ -263,9 +313,9 @@ test('Accept writes ewcms:consent=accept and injects gated head / bodyEnd once; 
   const store4 = storage();
   resetConsent();
   initConsent({ doc: firstDecline, store: store4 });
-  firstDecline.querySelector('[data-consent="decline"]').dispatchEvent(
-    new firstDecline.defaultView.Event('click', { bubbles: true }),
-  );
+  firstDecline
+    .querySelector('[data-consent="decline"]')
+    .dispatchEvent(new firstDecline.defaultView.Event('click', { bubbles: true }));
   assert.equal(store4.getItem(CONSENT_KEY), 'decline');
   assert.equal(firstDecline.querySelector('meta[name="gated"]'), null);
 });
@@ -284,13 +334,19 @@ test('Cookie settings in the footer reopens the banner so the visitor can change
   initConsent({ doc, store });
   assert.equal(doc.getElementById('ewcms-consent').hidden, false);
   assert.ok(doc.querySelector('[data-consent-settings]'));
-  doc.querySelector('[data-consent="decline"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc
+    .querySelector('[data-consent="decline"]')
+    .dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
   assert.equal(store.getItem(CONSENT_KEY), 'decline');
   assert.equal(doc.getElementById('ewcms-consent').hidden, true);
   assert.equal(doc.querySelector('meta[name="gated"]'), null);
-  doc.querySelector('[data-consent-settings]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc
+    .querySelector('[data-consent-settings]')
+    .dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
   assert.equal(doc.getElementById('ewcms-consent').hidden, false);
-  doc.querySelector('[data-consent="accept"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc
+    .querySelector('[data-consent="accept"]')
+    .dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
   assert.equal(store.getItem(CONSENT_KEY), 'accept');
   assert.ok(doc.querySelector('meta[name="gated"]'));
   assert.equal(doc.getElementById('ewcms-consent').hidden, true);
@@ -313,9 +369,9 @@ test('Decline after Accept reloads; a first Decline does not', () => {
   };
   resetConsent();
   initConsent({ doc: first, store, reload });
-  first.querySelector('[data-consent="decline"]').dispatchEvent(
-    new first.defaultView.Event('click', { bubbles: true }),
-  );
+  first
+    .querySelector('[data-consent="decline"]')
+    .dispatchEvent(new first.defaultView.Event('click', { bubbles: true }));
   assert.equal(store.getItem(CONSENT_KEY), 'decline');
   assert.equal(reloads, 0);
   assert.equal(first.querySelector('meta[name="gated"]'), null);
@@ -325,12 +381,18 @@ test('Decline after Accept reloads; a first Decline does not', () => {
   reloads = 0;
   resetConsent();
   initConsent({ doc, store: store2, reload });
-  doc.querySelector('[data-consent="accept"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc
+    .querySelector('[data-consent="accept"]')
+    .dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
   assert.equal(store2.getItem(CONSENT_KEY), 'accept');
   assert.ok(doc.querySelector('meta[name="gated"]'));
   assert.equal(reloads, 0);
-  doc.querySelector('[data-consent-settings]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
-  doc.querySelector('[data-consent="decline"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc
+    .querySelector('[data-consent-settings]')
+    .dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  doc
+    .querySelector('[data-consent="decline"]')
+    .dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
   assert.equal(store2.getItem(CONSENT_KEY), 'decline');
   assert.equal(reloads, 1);
 });
