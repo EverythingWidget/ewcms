@@ -6,8 +6,9 @@
  *
  * One name: <MOCK_DIR>/<name>.png (MOCK_DIR: default ../mocks, next to the checkout). Several:
  * stacked with their names in one PNG (<MOCK_DIR>/<first>+N.png, or --out). It reuses the dev server on MOCK_PORT (mock-api.mjs MOCK_PORT, 5199) or
- * starts one (left running for the next call), drives headless Chrome (CHROME, default
- * Chrome's usual path on Windows / macOS, else /usr/bin/google-chrome) over the DevTools protocol and prints the PNG's path.
+ * starts one (left running for the next call), opens it in headless Chrome through the
+ * Playwright library (scripts/shot.mjs; CHROME, else the installed Google Chrome), waits for the
+ * mock's ready flag (#sandbox[data-ready], src/editor/lib/page-ready.js) and prints the PNG's path.
  * Scrollbars are hidden (they take no room) unless --scrollbars, or the mock exports
  * `scrollbars = true` from its <script module> (sandbox/main.js). A mock that exports
  * `variants` ([{ name, props }]) gets one PNG per variant (<name>-<variant>.png), or only
@@ -16,8 +17,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync, openSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
-import { launchChrome } from './chrome-cdp.mjs';
+import { numberArg, openShot, textArg, waitReady } from './shot.mjs';
 import { loadState } from '../sandbox/kit/ready.js';
 import { dirname, join, resolve } from 'node:path';
 import { enginePath, mockSite } from '../src/cli/engine.mjs';
@@ -25,26 +25,30 @@ import { MOCKS_DIR, MOCK_PORT, PID_FILE } from './mock-api.mjs';
 import { variantFile } from '../sandbox/kit/variants.js';
 import { POPUP_RECTS, withPopups } from '../sandbox/kit/popups.js';
 
-const FONT_READY = fileURLToPath(
-  new URL('../src/editor/lib/font-ready.js', import.meta.url),
-).replace(/\\/g, '/');
-
+const USAGE =
+  'usage: bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1]';
 const args = process.argv.slice(2);
 const names = [];
 const opt = { width: 0, out: '', bare: false, scrollbars: false, variant: '', dpr: 1 };
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--width') opt.width = parseInt(args[++i], 10);
-  else if (args[i] === '--out') opt.out = args[++i];
-  else if (args[i] === '--bare') opt.bare = true;
-  else if (args[i] === '--scrollbars') opt.scrollbars = true;
-  else if (args[i] === '--variant') opt.variant = args[++i];
-  else if (args[i] === '--dpr') opt.dpr = Number(args[++i]);
-  else names.push(args[i]);
-}
-if (!names.length) {
-  console.error(
-    'usage: bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1]',
-  );
+try {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--width') opt.width = numberArg(args[i], args[++i]);
+    else if (args[i] === '--out') opt.out = textArg(args[i], args[++i]);
+    else if (args[i] === '--bare') opt.bare = true;
+    else if (args[i] === '--scrollbars') opt.scrollbars = true;
+    else if (args[i] === '--variant') opt.variant = textArg(args[i], args[++i]);
+    else if (args[i] === '--dpr') opt.dpr = numberArg(args[i], args[++i]);
+    else if (args[i].startsWith('--')) {
+      console.error(`unknown option ${args[i]}\n${USAGE}`);
+      process.exit(1);
+    } else names.push(args[i]);
+  }
+  if (!names.length) {
+    console.error(USAGE);
+    process.exit(1);
+  }
+} catch (err) {
+  console.error(`mock: ${err.message}`);
   process.exit(1);
 }
 for (const n of names)
@@ -65,9 +69,7 @@ const up = () =>
     .catch(() => false);
 
 // the dev server: reuse it, or start one in the background (it stays up for the next mock)
-let cold = false;
 if (!(await up())) {
-  cold = true;
   const log = openSync(join(tmpdir(), `mock-vite-${port}.log`), 'a');
   // node + the engine's CLI (no npx, no shell): the same on Windows. The site: engine.mjs mockSite
   const site = mockSite();
@@ -85,32 +87,32 @@ if (!(await up())) {
   if (!(await up())) throw new Error(`The dev server didn't start on port ${port}`);
 }
 
-const { send, evaluate, png, close } = await launchChrome({ dpr: opt.dpr });
+const VIEW = { width: 1200, height: 1600 };
+const shot = await openShot({ width: VIEW.width, height: VIEW.height, dpr: opt.dpr });
+const { page } = shot;
 try {
-  const VIEW = { width: 1200, height: 1600, deviceScaleFactor: opt.dpr, mobile: false };
+  const evaluate = (expression) => page.evaluate(expression);
   const q = new URLSearchParams({ mock: names.join(','), shot: '1' });
   if (opt.width) q.set('width', String(opt.width));
   if (opt.bare) q.set('bare', '1');
   if (opt.scrollbars) q.set('scrollbars', '1');
   if (opt.variant) q.set('variant', opt.variant);
-  // load the mock until it draws: a cold dev server's first loads can fail ("Failed to fetch
-  // dynamically imported module", Vite optimizing dependencies and reloading) or stall. A
-  // server this call started gets one warm-up load first (thrown away).
+  // The ready flag (#sandbox[data-ready]) says when the mock is drawn, with no time limit: a
+  // cold dev server that compiles for a while is simply waited for. "failed" (the mock's own
+  // error, e.g. a cold server's "Failed to fetch dynamically imported module", or "Failed to
+  // fetch" shown in the drawn mock) means load it again.
   const load = async (url) => {
-    await send('Emulation.setDeviceMetricsOverride', VIEW);
-    await send('Page.navigate', { url });
-    for (let i = 0; i < 300; i++) {
-      // (a reload by Vite mid-load: the flags are gone again, keep waiting)
-      const page = await evaluate(`({
-        ready: window.__mockReady === true,
-        error: window.__mockError || '',
-        text: document.getElementById('sandbox')?.innerText || '',
-      })`).catch(() => ({}));
-      const state = loadState(page);
-      if (state) return state;
-      await sleep(50);
-    }
-    return 'timed out';
+    await shot.viewport(VIEW.width, VIEW.height);
+    await page.goto(url, { waitUntil: 'commit' });
+    const r = await waitReady(page);
+    return loadState({
+      ready: r.state,
+      error: r.error,
+      text: await page
+        .locator('#sandbox')
+        .innerText()
+        .catch(() => ''),
+    });
   };
   const open = async (url) => {
     for (let attempt = 1; ; attempt++) {
@@ -156,22 +158,18 @@ try {
     const width = Math.ceil(box.x + box.width);
     const height = Math.ceil(box.y + box.height);
     if (width > VIEW.width || height > VIEW.height) {
-      await send('Emulation.setDeviceMetricsOverride', {
-        ...VIEW,
-        width: Math.max(VIEW.width, width),
-        height: Math.max(VIEW.height, height),
-      });
-      await evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+      await shot.viewport(Math.max(VIEW.width, width), Math.max(VIEW.height, height));
       box = await measure();
     }
-    // fonts again, just before the shot: the page may have drawn more since it got ready
-    await evaluate(`import('/@fs/' + ${JSON.stringify(FONT_READY)}).then((m) => m.fontsReady())`);
+    // fonts again, and running animations done, just before the shot: the page may have drawn
+    // more since it got ready (the page's own check, lib/page-ready.js)
+    await page.evaluate(() => globalThis.window.__ewcmsReady?.check());
+    await waitReady(page);
     mkdirSync(dirname(out), { recursive: true });
-    await png(out, box);
+    await shot.png(out, box);
     console.log(out);
   };
   const url = `${base}/sandbox/?${q}`;
-  if (cold) await load(url);
   await open(url);
   // where the PNG goes: --out, else $MOCK_DIR/<name>.png (several: <first>+N); a variant's
   // gets "-<variant>" before .png
@@ -193,5 +191,5 @@ try {
     await shoot(outOf(v));
   }
 } finally {
-  close();
+  await shot.close();
 }

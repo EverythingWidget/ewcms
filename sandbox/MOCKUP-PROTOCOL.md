@@ -100,10 +100,16 @@ optional (only when asked to redo or clear mocks).
 - List: `http://localhost:5199/sandbox/` · one mock: `…/?mock=<name>` · stacked:
   `?mock=a,b` · panel width `&width=N` · no panel `&bare=1` · `/__mocks/list` (JSON).
 - Send Eeliya the links: `http://localhost:5199/sandbox/?mock=<name>`.
-- Screenshot (headless Chrome, **DPR 1** by default; `--dpr N` for another scale):
-  `bun run mock -- <name> [--bare] [--width N]
+- Screenshot (Playwright on the installed Chrome, **DPR 1** by default; `--dpr N` for another
+  scale): `bun run mock -- <name> [--bare] [--width N]
 [--out file.png] [--scrollbars] [--variant name] [--dpr N]` → `$MOCK_DIR/<name>.png` (default `../mocks/` next to the checkout).
-  Chrome: `CHROME`, else the usual install path (`/usr/bin/google-chrome` on Linux).
+  Chrome: `CHROME`, else the installed Google Chrome. `bun run mock` and `bun run editor:shot`
+  share one screenshot module, `scripts/shot.mjs` (launch, ready wait, PNG).
+- **Ready flag.** A mock page sets `data-ready="ok"` on `#sandbox` once it is drawn and its fonts
+  are in (`src/editor/lib/page-ready.js`); the editor sets it on `#editor` once its preview has
+  rendered its page and the fonts are in. The shot waits for the flag, with no time limit: a
+  cold dev server is simply waited for. `data-ready="failed"` (why in `data-ready-error`) means
+  the page can't be shot.
 - Scrollbars are hidden in shots; a mock about scrolling keeps them with `--scrollbars`, or by
   itself with `<script module> export const scrollbars = true; </script>`.
 - A failed load is loaded again by itself (up to 4 tries), no need to run it twice: a cold
@@ -136,8 +142,11 @@ without `variants` gives one PNG. The kit's `EditorState` props make good varian
 per page, so on the stacked page the last variant's state wins (each PNG is its own page).
 
 - The real editor (`?edit`), not a mock: `bun run editor:shot -- <url?edit> [--out file.png]
-  [--click "<selector>"]... [--js "<expression>"]...` waits for the editor and its preview to be
-  ready (no fixed waits), DPR 1 by default.
+  [--width N] [--height N] [--dpr N] [--click "<selector>"]... [--js "<expression>"]...` waits
+  for the editor's ready flag (above). After each `--click` / `--js` step the editor checks the
+  flag again: fonts, and running animations and slides done (a preview that loads another page
+  takes the flag away until that page is drawn). A bad flag (`--width` without a number, an
+  unknown option) fails with a clear message. DPR 1 by default.
 
 ## 4. Template (copy, rename, change the variants)
 

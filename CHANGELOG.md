@@ -398,6 +398,16 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Screenshots on Playwright, waiting for a ready flag (#30).** `bun run mock` and
+  `bun run editor:shot` share one screenshot module (`scripts/shot.mjs`) that drives the
+  installed Chrome through the Playwright library; the hand-written DevTools-protocol client
+  (`scripts/chrome-cdp.mjs`) is gone. The sandbox and the editor set `data-ready` on their root
+  once drawn with the fonts in (`src/editor/lib/page-ready.js`), and the shot waits for it with
+  no time limit, so a cold dev server no longer times out after 30 s. After a `--click` /
+  `--js` step the flag is checked again (fonts, running animations and slides). Bad
+  `--width` / `--height` / `--dpr` values fail with a clear message. Same flags as before,
+  DPR 1 by default.
+
 - **Pages list: row buttons and the drag grip rest at `--c-text-faint`, not opacity 0.3.** The
   action buttons and the grip no longer use `opacity`. At rest they are `--c-text-faint`
   (`#4f4f4d`). When the row is hovered, focused, selected or dragged, the buttons go to

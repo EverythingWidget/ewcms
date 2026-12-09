@@ -106,6 +106,7 @@ export function createBridge({
   const handlers = {
     connect: [],
     navigate: [],
+    reload: [], // bridge.reload(): the preview page loads again
     pick: [], // an element picked in the preview (el, kind, { quiet }), or null: none
     hover: [], // null: the pointer left the preview
     key: [],
@@ -221,6 +222,7 @@ export function createBridge({
             : doc.querySelectorAll('[data-router-view] [data-anim]')[sel.anim];
         if (el) emit('pick', el, sel.kind, { quiet: true }); // never opens a pop-up
       };
+      emit('reload'); // the preview page is loading again (main.js: the ready flag waits for it)
       win.location.reload();
       // The old page is going away: no calls into it until the new one connects. Its document
       // stays readable meanwhile, so the panels keep their fields (no "waiting" flash).

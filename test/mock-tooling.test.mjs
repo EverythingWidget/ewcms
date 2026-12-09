@@ -11,6 +11,8 @@ import path from 'node:path';
 import { hold, settled, loadState } from '../sandbox/kit/ready.js';
 import { withPopups } from '../sandbox/kit/popups.js';
 import { MOCK_PORT, PID_FILE } from '../scripts/mock-api.mjs';
+import { numberArg } from '../scripts/shot.mjs';
+import { parseArgs } from '../scripts/editor-shot.mjs';
 import { SAMPLE_FILES } from '../sandbox/kit/sample.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -26,13 +28,13 @@ test('a held promise that failed makes settled() fail (so the mock is loaded aga
 });
 
 test('a mock that is drawn but shows "Failed to fetch" is not ok', () => {
-  assert.equal(loadState({ ready: false }), '');
+  assert.equal(loadState({ ready: '' }), '');
   assert.equal(
-    loadState({ ready: true, error: '', text: 'Rows\nFailed to fetch' }),
+    loadState({ ready: 'ok', error: '', text: 'Rows\nFailed to fetch' }),
     'Failed to fetch (shown in the mock)',
   );
-  assert.equal(loadState({ ready: true, error: 'boom', text: '' }), 'boom');
-  assert.equal(loadState({ ready: true, error: '', text: 'Rows' }), 'ok');
+  assert.equal(loadState({ ready: 'failed', error: 'boom', text: '' }), 'boom');
+  assert.equal(loadState({ ready: 'ok', error: '', text: 'Rows' }), 'ok');
 });
 
 test('one default mock port, 5199, shared by mock.mjs, mock:serve and mock:push', () => {
@@ -109,39 +111,40 @@ test('SAMPLE_FILES: a fixed site fixture, so <EditorState files={SAMPLE_FILES}> 
   assert.match(editorState, /files \? Promise\.resolve\(files\) : siteFiles\(\)/);
 });
 
-test('editor:shot waits for a ready signal, not a fixed wait', () => {
-  const src = read('scripts/editor-shot.mjs');
-  assert.match(src, /const READY = /);
-  assert.doesNotMatch(src, /sleep\((?:[2-9]\d{3}|\d{5,})\)/);
+test('bad size and scale flags fail with a clear message', () => {
+  assert.throws(() => numberArg('--dpr', undefined), /--dpr needs a positive number$/);
+  assert.throws(() => numberArg('--width', 'abc'), /--width needs a positive number, got "abc"/);
+  assert.throws(() => numberArg('--height', '--dpr'), /--height needs a positive number/);
+  assert.throws(() => numberArg('--dpr', '0'), /positive number/);
+  assert.equal(numberArg('--dpr', '2'), 2);
+  // editor:shot: the same flags as before, checked
+  assert.throws(() => parseArgs(['http://x/?edit', '--width']), /--width needs a positive number/);
+  assert.throws(() => parseArgs(['http://x/?edit', '--clik', 'a']), /unknown option --clik/);
+  assert.throws(() => parseArgs([]), /usage: bun run editor:shot/);
+  const { url, opt, steps } = parseArgs([
+    'http://x/?edit',
+    '--click',
+    '[data-area=pages]',
+    '--js',
+    '1 + 1',
+    '--width',
+    '1200',
+  ]);
+  assert.equal(url, 'http://x/?edit');
+  assert.deepEqual(opt, { out: 'editor.png', width: 1200, height: 900, dpr: 1 });
+  assert.deepEqual(steps, [{ click: '[data-area=pages]' }, { js: '1 + 1' }]);
 });
 
-test('screenshots are DPR 1 by default: bun run mock and launchChrome; --dpr N asks for another scale', () => {
-  const mock = read('scripts/mock.mjs');
-  assert.match(mock, /dpr: 1 \};/);
-  assert.match(mock, /args\[i\] === '--dpr'/);
-  assert.match(mock, /launchChrome\(\{ dpr: opt\.dpr \}\)/);
-  assert.match(mock, /deviceScaleFactor: opt\.dpr/);
-  assert.match(read('scripts/chrome-cdp.mjs'), /launchChrome\(\{ dpr = 1 \} = \{\}\)/);
-  // nothing shoots at 2x and resizes
-  for (const f of ['scripts/mock.mjs', 'scripts/chrome-cdp.mjs', 'scripts/editor-shot.mjs'])
-    assert.doesNotMatch(read(f), /(?:dpr|deviceScaleFactor)[:=]\s*2\b/);
-});
-
-test('mock and editor:shot make the fonts ready (cancelled faces loaded again) before the shot', () => {
-  // headless Chrome sometimes cancels a stylesheet's font request (net::ERR_ABORTED): the face
-  // is "error", yet document.fonts.ready resolves and document.fonts.status is "loaded"
-  const sandbox = read('sandbox/main.js');
-  assert.match(sandbox, /await fontsReady\(\);[\s\S]*window\.__mockReady = true;/);
-  const mock = read('scripts/mock.mjs');
-  const editor = read('scripts/editor-shot.mjs');
-  for (const src of [mock, editor]) {
-    const fonts =
-      src.lastIndexOf('m.fontsReady(') >= 0
-        ? src.lastIndexOf('m.fontsReady(')
-        : src.lastIndexOf('fontsReady(document)');
-    assert.ok(fonts > 0, 'calls fontsReady');
-    assert.ok(fonts < src.lastIndexOf('await png('), 'fontsReady runs before the PNG');
-  }
+test('screenshots are DPR 1 by default, in the one shared screenshot module and both scripts', () => {
+  assert.deepEqual(parseArgs(['http://x/?edit']).opt.dpr, 1);
+  assert.match(
+    read('scripts/shot.mjs'),
+    /export async function openShot\(\{ width, height, dpr = 1 \}\)/,
+  );
+  assert.equal(parseArgs(['http://x/?edit', '--dpr', '2']).opt.dpr, 2);
+  // bun run mock reads its flags at the top level: its default is 1, --dpr N sets it
+  assert.match(read('scripts/mock.mjs'), /dpr: 1 \};/);
+  assert.match(read('scripts/mock.mjs'), /args\[i\] === '--dpr'\) opt\.dpr = numberArg/);
 });
 
 test('an open popup (portalled outside #sandbox) widens the shot; with none open the area is unchanged', () => {

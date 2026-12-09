@@ -18,13 +18,13 @@
  * editor's real styles, tokens, fonts and icons, loaded only on a mock page, so they can import
  * its real components and look exactly like the editor.
  *
- * When everything is drawn (fonts too) window.__mockReady is true; scripts/mock.mjs waits for
- * it and screenshots #sandbox. A mock that failed to load sets window.__mockError too (its
- * message): mock.mjs loads it again.
+ * When everything is drawn (fonts too) #sandbox gets data-ready="ok" (lib/page-ready.js);
+ * scripts/mock.mjs waits for it and screenshots #sandbox. A mock that failed to load gets
+ * data-ready="failed" (why in data-ready-error): mock.mjs loads it again.
  */
 import { mount } from 'svelte';
 import { settled } from './kit/ready.js';
-import { fontsReady } from '../src/editor/lib/font-ready.js';
+import { readyFlag } from '../src/editor/lib/page-ready.js';
 import { pickVariants } from './kit/variants.js';
 import './viewer.css';
 
@@ -116,17 +116,16 @@ async function main() {
   if (names.length) await mocks();
   else mount((await import('./Viewer.svelte')).default, { target: root });
   await settled(); // what a mock loads first (kit/ready.js hold)
-  // fonts settled, and a face whose request headless Chrome cancelled loaded again from its
-  // bytes (lib/font-ready.js)
-  await fontsReady();
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  window.__mockReady = true;
+  // fonts settled (a face whose request headless Chrome cancelled loaded again from its
+  // bytes), then data-ready="ok" (lib/page-ready.js)
+  ready.drawn();
 }
+
+const ready = readyFlag(root);
 
 main().catch((err) => {
   root.textContent = String(err?.stack || err);
   // scripts/mock.mjs loads the page again on this (a cold dev server's first load can fail
   // with "Failed to fetch dynamically imported module" while Vite optimizes dependencies)
-  window.__mockError = String(err?.message || err);
-  window.__mockReady = true;
+  ready.failed(String(err?.message || err));
 });

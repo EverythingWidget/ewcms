@@ -1,6 +1,6 @@
 /**
  * A mock that loads something first (editorState's site content) holds the screenshot until it
- * is in: hold(promise). main.js waits for settled() before it sets window.__mockReady.
+ * is in: hold(promise). main.js waits for settled() before it sets the ready flag (data-ready).
  */
 const waits = [];
 
@@ -12,7 +12,7 @@ export function hold(promise) {
 
 /**
  * Every held promise settled (also ones held while waiting). A held promise that failed is
- * thrown on, so main.js sets window.__mockError and scripts/mock.mjs loads the mock again
+ * thrown on, so main.js sets data-ready="failed" and scripts/mock.mjs loads the mock again
  * instead of shooting the error the mock shows in its place.
  */
 export async function settled() {
@@ -24,10 +24,13 @@ export async function settled() {
   if (failed) throw failed.reason;
 }
 
-/** What a loaded mock page shows: scripts/mock.mjs loads it again unless this is 'ok'. */
+/**
+ * What a loaded mock page shows, from its ready flag (lib/page-ready.js): '' while it isn't
+ * set; scripts/mock.mjs loads the mock again unless this is 'ok'.
+ */
 export function loadState({ ready, error, text }) {
   if (!ready) return '';
-  if (error) return error;
+  if (ready === 'failed') return error || 'failed';
   // drawn, but a part of the mock failed (e.g. its content fetch: "Failed to fetch")
   if ((text || '').includes('Failed to fetch')) return 'Failed to fetch (shown in the mock)';
   return 'ok';

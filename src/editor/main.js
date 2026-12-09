@@ -31,6 +31,7 @@ import './styles/editor.scss';
 import '@fortawesome/fontawesome-free/css/fontawesome.css';
 import '@fortawesome/fontawesome-free/css/solid.css';
 import { mount, tick } from 'svelte';
+import { readyFlag } from './lib/page-ready.js';
 import App from './svelte/App.svelte';
 import {
   ui,
@@ -261,6 +262,8 @@ restoreUi(bridge, live); // the tab, sections, ...: from the URL and sessionStor
 
 const root = document.getElementById('editor');
 root.textContent = '';
+// the ready flag screenshots wait for (lib/page-ready.js, #30)
+const ready = readyFlag(root);
 mount(App, {
   target: root,
   props: {
@@ -650,6 +653,7 @@ function widgetAt(id) {
 
 // ---------------------------------------------------------------- preview events
 bridge.on('connect', () => {
+  ready.reset(); // a new preview page: drawn once it is mounted (navigate, below)
   bridge.clicksChanged();
   clearPick();
   overlay.attach(bridge.doc.defaultView);
@@ -794,7 +798,9 @@ function renderSections(
   });
 }
 
+bridge.on('reload', () => ready.reset()); // the preview page loads again
 bridge.on('navigate', (path) => {
+  ready.drawn(); // the preview mounted its page
   ui.path = path;
   // a [param] page's page shown: picked again when it is opened (editor state only)
   const shown = live.routeOf(path);
@@ -1185,6 +1191,7 @@ async function boot() {
     loaded = await loadSite();
   } catch (err) {
     ui.loadError = err.message; // App shows it instead of the editor
+    ready.failed(`Could not load content: ${err.message}`);
     return;
   }
   store.load(loaded.files);
