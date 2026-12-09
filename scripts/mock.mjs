@@ -1,8 +1,8 @@
 /**
- * Screenshot editor UI mocks (sandbox/mocks/<name>.svelte or .html, sandbox/README.md):
+ * Screenshot editor UI mocks (sandbox/mocks/<name>.svelte or .html, sandbox/MOCKUP-PROTOCOL.md):
  *
  *   npm run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars]
- *                  [--variant name]
+ *                  [--variant name] [--dpr 1]
  *
  * One name: <MOCK_DIR>/<name>.png (MOCK_DIR: default ../mocks, next to the checkout). Several:
  * stacked with their names in one PNG (<MOCK_DIR>/<first>+N.png, or --out). It reuses the dev server on MOCK_PORT (mock-api.mjs MOCK_PORT, 5199) or
@@ -25,18 +25,19 @@ import { variantFile } from '../sandbox/kit/variants.js';
 
 const args = process.argv.slice(2);
 const names = [];
-const opt = { width: 0, out: '', bare: false, scrollbars: false, variant: '' };
+const opt = { width: 0, out: '', bare: false, scrollbars: false, variant: '', dpr: 1 };
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--width') opt.width = parseInt(args[++i], 10);
   else if (args[i] === '--out') opt.out = args[++i];
   else if (args[i] === '--bare') opt.bare = true;
   else if (args[i] === '--scrollbars') opt.scrollbars = true;
   else if (args[i] === '--variant') opt.variant = args[++i];
+  else if (args[i] === '--dpr') opt.dpr = Number(args[++i]);
   else names.push(args[i]);
 }
 if (!names.length) {
   console.error(
-    'usage: npm run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name]',
+    'usage: npm run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1]',
   );
   process.exit(1);
 }
@@ -78,9 +79,9 @@ if (!(await up())) {
   if (!(await up())) throw new Error(`The dev server didn't start on port ${port}`);
 }
 
-const { send, evaluate, png, close } = await launchChrome({ dpr: 2 });
+const { send, evaluate, png, close } = await launchChrome({ dpr: opt.dpr });
 try {
-  const VIEW = { width: 1200, height: 1600, deviceScaleFactor: 2, mobile: false };
+  const VIEW = { width: 1200, height: 1600, deviceScaleFactor: opt.dpr, mobile: false };
   const q = new URLSearchParams({ mock: names.join(','), shot: '1' });
   if (opt.width) q.set('width', String(opt.width));
   if (opt.bare) q.set('bare', '1');

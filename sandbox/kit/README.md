@@ -61,6 +61,6 @@ Without `files` it loads the dev server's content (`GET /__editor/content`, the 
 passes `files={SAMPLE_FILES}`, the kit's fixed fixture, so it never fetches. `editorState({ … })` is the same as a
 function (sync, `files` given) that returns the live state. `ui` is one per page: mocks stacked
 on one page share it. Its props make good variants: one mock, a PNG per state
-(`../README.md`, Variants).
+(`../MOCKUP-PROTOCOL.md`, Variants).
 
-Then `npm run mock -- my-idea --bare` (see `../README.md`). `kit-demo` (`demo.svelte`) shows every piece.
+Then `npm run mock -- my-idea --bare` (see `../MOCKUP-PROTOCOL.md`). `kit-demo` (`demo.svelte`) shows every piece.

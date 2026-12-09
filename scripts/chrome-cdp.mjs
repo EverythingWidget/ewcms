@@ -21,8 +21,8 @@ function defaultChrome() {
   return list.find((p) => p && existsSync(p)) || '/usr/bin/google-chrome';
 }
 
-/** Launch headless Chrome and connect to its page. `dpr` is the device scale (2 = 2x shots). */
-export async function launchChrome({ dpr = 2 } = {}) {
+/** Launch headless Chrome and connect to its page. `dpr` is the device scale: 1 (normal) by default, 2 for 2x shots. */
+export async function launchChrome({ dpr = 1 } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'mock-chrome-'));
   const chrome = spawn(
     process.env.CHROME || defaultChrome(),

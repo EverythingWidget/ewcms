@@ -123,7 +123,7 @@ the commit; Cloudflare installs that).
 npm test          # node --test: unit tests (R2 upload and delete against a local mock S3, ...)
 npm run lint      # ESLint + Stylelint (npm run lint:fix fixes what it can)
 npm run dev       # ewcms dev for the test fixture site (test/fixtures/site-b, a custom widget)
-npm run mock -- <name>  # screenshot an editor UI mock (sandbox/README.md)
+npm run mock -- <name>  # screenshot an editor UI mock (sandbox/MOCKUP-PROTOCOL.md)
 npm run mock:serve      # the mock sandbox's dev server (MOCK_SITE=<a site's folder>, else the fixture)
 ```
 

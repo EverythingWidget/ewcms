@@ -113,3 +113,15 @@ test('editor:shot waits for a ready signal, not a fixed wait', () => {
   assert.match(src, /const READY = /);
   assert.doesNotMatch(src, /sleep\((?:[2-9]\d{3}|\d{5,})\)/);
 });
+
+test('screenshots are DPR 1 by default: npm run mock and launchChrome; --dpr N asks for another scale', () => {
+  const mock = read('scripts/mock.mjs');
+  assert.match(mock, /dpr: 1 \};/);
+  assert.match(mock, /args\[i\] === '--dpr'/);
+  assert.match(mock, /launchChrome\(\{ dpr: opt\.dpr \}\)/);
+  assert.match(mock, /deviceScaleFactor: opt\.dpr/);
+  assert.match(read('scripts/chrome-cdp.mjs'), /launchChrome\(\{ dpr = 1 \} = \{\}\)/);
+  // nothing shoots at 2x and resizes
+  for (const f of ['scripts/mock.mjs', 'scripts/chrome-cdp.mjs', 'scripts/editor-shot.mjs'])
+    assert.doesNotMatch(read(f), /(?:dpr|deviceScaleFactor)[:=]\s*2\b/);
+});

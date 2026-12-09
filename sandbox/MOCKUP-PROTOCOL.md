@@ -1,7 +1,15 @@
 # Mockup protocol (for any agent or bot)
 
 Read this once, then make mocks right away. Everything you need is here: rules, where files go,
-how to push them, the kit's every prop, a copy-paste template and reference screenshots.
+how to push them, the kit's every prop, a copy-paste template and reference screenshots. It
+replaces `sandbox/README.md` for a mockup job: don't read that one.
+
+**What to read.** This file, plus only the `docs/building-blocks.md` entries for the components
+the mock uses. That file is one bullet per job, starting `- **<job>**` (e.g. `- **A choice of
+2–5 options**`, `- **A floating panel from a button …**`). Find one by grepping its heading or
+the component's name and read that bullet only:
+
+    rg -n -A6 "^- \*\*.*Popover" docs/building-blocks.md
 
 ## 1. What a mockup is
 
@@ -24,6 +32,13 @@ how to push them, the kit's every prop, a copy-paste template and reference scre
   real home yet.
 - Mocks are **local only**: `sandbox/mocks/<name>.svelte` is git-ignored. Never commit, push or
   copy them into the repo's history. (The kit, viewer, scripts and this doc are tracked.)
+- **Data: fixed mock data.** Mocks use the kit's fixed fixture, `<EditorState files={SAMPLE_FILES}
+  …>` or `sampleLive(…)` (§5), with several variations if the comparison needs them. Use real
+  site data only when Eeliya asks for it.
+- **Variants: show the likely ones in the first round.** Put every variant you think Eeliya
+  might pick side by side in the first screenshot, so it takes as few rounds as possible.
+- **Screenshots: at most one crop per screenshot, no zooms** unless something looks wrong. Keep
+  only the delivered sheet; don't save crops or intermediate shots.
 - Make them **on the PC Eeliya is using**, not on your own machine:
   - Home PC (Windows): repo at `S:\eeliyarasta-website` → `S:\eeliyarasta-website\sandbox\mocks\`
   - Work PC (WSL): repo at `~/work/eeliyarasta-website` inside WSL (commands start in Windows
@@ -39,8 +54,7 @@ how to push them, the kit's every prop, a copy-paste template and reference scre
   starts a server it writes the PID to `sandbox/.mock-server.pid`; if you started
   `npm run mock:serve` yourself, note its PID when you start it. Then `kill <pid>` (PowerShell:
   `Stop-Process -Id <pid>`). Never a broad `pkill`/`killall` (a port 5199 server may have been
-  killed that way on Dec 8 2026). Keep it running through all screenshot rounds (README,
-  "Workflow for coding jobs").
+  killed that way on Dec 8 2026). Keep it running through all screenshot rounds.
 
 ## 2. Push in one command
 
@@ -78,18 +92,41 @@ optional (only when asked to redo or clear mocks).
 - List: `http://localhost:5199/sandbox/` · one mock: `…/?mock=<name>` · stacked:
   `?mock=a,b` · panel width `&width=N` · no panel `&bare=1` · `/__mocks/list` (JSON).
 - Send Eeliya the links: `http://localhost:5199/sandbox/?mock=<name>`.
-- Screenshot (headless Chrome, 2x): `npm run mock -- <name> [--bare] [--width N]
-[--out file.png] [--scrollbars] [--variant name]` → `$MOCK_DIR/<name>.png` (default `../mocks/` next to the checkout).
+- Screenshot (headless Chrome, **DPR 1** by default; `--dpr N` for another scale):
+  `npm run mock -- <name> [--bare] [--width N]
+[--out file.png] [--scrollbars] [--variant name] [--dpr N]` → `$MOCK_DIR/<name>.png` (default `../mocks/` next to the checkout).
   Chrome: `CHROME`, else the usual install path (`/usr/bin/google-chrome` on Linux).
 - Scrollbars are hidden in shots; a mock about scrolling keeps them with `--scrollbars`, or by
-  itself with `<script module> export const scrollbars = true; </script>` (`README.md`).
-- Variants: one mock, one PNG per state: `<script module> export const variants = [{ name:
-'few', props: {} }, { name: 'many', props: { pages: 'many' } }]</script>` → `<name>-few.png`,
-  `<name>-many.png` (`--variant many` for one; `README.md`, Variants).
+  itself with `<script module> export const scrollbars = true; </script>`.
 - A failed load is loaded again by itself (up to 4 tries), no need to run it twice: a cold
   server's "Failed to fetch dynamically imported module", a failed hold (`kit/ready.js`), or
   "Failed to fetch" shown inside the drawn mock. If it still fails, `npm run mock` exits
   non-zero and saves no PNG.
+- A mock bigger than Chrome's 1200×1600 viewport grows the viewport to fit. The PNG holds what
+  shows: a scroll area's rows below its edge don't make it taller (an open menu reaching out of
+  the panel still counts).
+- Several mocks in one call (`npm run mock -- a b`) stack every variant in one PNG.
+- **Variants of one mock** (one mock file, several states, one PNG each): export `variants` and
+  take them as props:
+
+```svelte
+<script module>
+  export const variants = [
+    { name: 'few', props: {} },
+    { name: 'many', props: { pages: 'many' } },
+  ];
+</script>
+
+<script>
+  let { pages = 0 } = $props();
+</script>
+```
+
+→ `<name>-few.png`, `<name>-many.png` (`--variant many`: only that one). In the browser,
+`/sandbox/?mock=<name>` stacks all of them with their names, `&variant=many` shows one. A mock
+without `variants` gives one PNG. The kit's `EditorState` props make good variants; `ui` is one
+per page, so on the stacked page the last variant's state wins (each PNG is its own page).
+
 - The real editor (`?edit`), not a mock: `npm run editor:shot -- <url?edit> [--out file.png]
   [--click "<selector>"]... [--js "<expression>"]...` waits for the editor and its preview to be
   ready (no fixed waits), DPR 1 by default.
@@ -122,8 +159,8 @@ optional (only when asked to redo or clear mocks).
 Editor state (the preview's page with its row's active fill, a selected widget, an update
 available or not, many pages): `<EditorState path="/about/" pages="many" update="available"
 widget="wdg-1">{#snippet children(live)}…{/snippet}</EditorState>` (`kit/README.md`, Editor state).
-Without `files`, `EditorState` fetches the dev server's content. A mock that needs no real site
-data passes the fixed fixture: `<EditorState files={SAMPLE_FILES} …>` (`sample.js`).
+Pass the fixed fixture: `<EditorState files={SAMPLE_FILES} …>` (`sample.js`). Without `files`,
+`EditorState` fetches the dev server's real content: only when Eeliya asks for real data.
 
 Import everything from `'../kit/index.js'` (from a mock). Real editor components, if you need
 one the kit lacks: `'../../src/editor/svelte/<Name>.svelte'` (Button, Section, Field, Select,
@@ -226,6 +263,9 @@ Own data: `sampleLive([{ id: 'sec-1', name: 'Work', enabled: false, widgets: [wi
 - Repeated declaration groups are SCSS mixins, not classes (`src/editor/styles/_mixins.scss`:
   `row`, `stack`, `muted`, `ellipsis`, `focus-ring`; `@use '../styles/mixins' as *;` in a
   `<style lang="scss">`). Only those five: don't add more for a mock.
+- **A popup anchored to a button** is the real `Popover` (`Popover.svelte`). With a tip it sits
+  under the trigger's one icon, which can start it inside a wide button: `wholeTrigger` starts it
+  below the whole trigger, arrow centred. Use that option; don't add a stand-in anchor element.
 - **No layout shifts, ever**: hints, markers, dots, red borders and confirms must not push or
   resize anything (overlay them, reserve their space, or use a border that already exists).
 - Each mock compares **2+ variants side by side**; the current version is labelled **"(current)"**.
