@@ -172,6 +172,12 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
 - **One dev/editor server per job:** start it once and keep it running through all screenshot
   rounds instead of restarting it each time. Record its PID when it starts, and stop it by that
   PID at the end (`kill <pid>`; PowerShell `Stop-Process -Id <pid>`). Never `pkill`/`killall`.
+- **Board:** work is tracked on the GitHub Project board
+  https://github.com/orgs/EverythingWidget/projects/1 (Queued, In progress, Waiting on you, Done).
+  New issues go to Waiting on you. Queued means approved by Eeliya and ready to work: Eeliya moves
+  approved work to Queued (or asks for it to be moved), and the next job is the top Queued card.
+  A card goes to In progress at start, back to Waiting on you when it needs his review or answer,
+  and to Done when the push lands.
 
 **Test fixtures:** tests never read the live content. They read `test/fixtures/site-a` (a frozen
 copy of a site: `content/en` and `.generated/media.json`, `test/fixtures/index.mjs`), and tests
