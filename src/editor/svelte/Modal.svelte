@@ -27,7 +27,7 @@
   <form
     onsubmit={(e) => {
       e.preventDefault();
-      onsubmit?.();
+      onsubmit?.(e);
     }}
   >
     {#if title}<h3 class="modal__title">{title}</h3>{/if}
