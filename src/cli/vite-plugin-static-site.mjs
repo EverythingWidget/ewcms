@@ -38,6 +38,7 @@ import { EDITOR_HTML, wantsEditor } from '../editor/lib/editor-url.js';
 import { checkSources } from '../render/schemas.js';
 import { FOLDERS, ROOT_FILES } from '../render/files.js';
 import { THEME_LAYERS, loadSiteConfig } from './site-config.mjs';
+import { kitPhotosMiddleware } from '../../sandbox/kit/photos.js';
 import { fontsOf } from '../render/layout/type.js';
 import { createUpdater } from '../editor/server/update.mjs';
 import { registerSiteWidgets, widgetClientsModule, widgetsModule } from './site-widgets.mjs';
@@ -278,6 +279,10 @@ export default function staticSite() {
           },
         }),
       );
+
+      // Mockup kit photos (sandbox/kit/assets), only when the dev server starts with
+      // EWCMS_KIT_PHOTOS=1: a missing /media/ size gets a kit photo (sandbox/kit/photos.js)
+      if (process.env.EWCMS_KIT_PHOTOS === '1') server.middlewares.use(kitPhotosMiddleware(site));
 
       // The contact form's POST /api/contact (src/functions/contact.js): checked, logged, not sent
       server.middlewares.use('/api/contact', contactMiddleware(config.logger));

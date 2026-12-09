@@ -65,3 +65,11 @@ on one page share it. Its props make good variants: one mock, a PNG per state
 (`../MOCKUP-PROTOCOL.md`, Variants).
 
 Then `bun run mock -- my-idea --bare` (see `../MOCKUP-PROTOCOL.md`). `kit-demo` (`demo.svelte`) shows every piece.
+
+## Kit photos
+
+`assets/` holds three tiny generated pictures for mockups that need photos: `portrait.webp`,
+`landscape.webp`, `square.webp` (about 1-2 KB each). Nothing uses them by itself. Import one in a
+mock (`import portrait from '../kit/assets/portrait.webp'`), or start the dev server with
+`EWCMS_KIT_PHOTOS=1` so the real editor's missing `/media/…` images get the kit photo of the
+nearest shape (`photos.js`, Node only). See `../MOCKUP-PROTOCOL.md`, "Kit photos".

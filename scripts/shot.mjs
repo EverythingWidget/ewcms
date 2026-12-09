@@ -172,3 +172,29 @@ export function textArg(flag, value) {
   if (value === undefined) throw new Error(`${flag} needs a value`);
   return value;
 }
+
+/**
+ * The preview iframe of the real editor (src/editor/svelte/App.svelte, class "ed-frame").
+ */
+export const PREVIEW_FRAME = 'iframe.ed-frame';
+
+/**
+ * A preview target: a bare widget id (`wdg-ab7l`) or section id (`sec-…`) is its marker in the
+ * preview; anything else is a CSS selector inside the preview.
+ */
+export function previewSelector(target) {
+  if (/^wdg-[\w-]+$/.test(target)) return `[data-widget="${target}"]`;
+  if (/^sec-[\w-]+$/.test(target)) return `[data-sec="${target}"]`;
+  return target;
+}
+
+/**
+ * Click (or double-click: a double-click on a widget opens its popup) an element inside the
+ * editor's preview iframe. The click is a real mouse click at the element's centre, so the
+ * preview's own pointer handling selects the widget as a user's click would.
+ */
+export async function clickInPreview(page, target, { double = false } = {}) {
+  const locator = page.frameLocator(PREVIEW_FRAME).locator(previewSelector(target)).first();
+  if (double) await locator.dblclick();
+  else await locator.click();
+}

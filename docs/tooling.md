@@ -77,14 +77,15 @@ cold dev server is simply waited for; on `"failed"` it exits non-zero and saves 
 
 ```bash
 bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N] [--keep-profile]
-bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expr>"]... [--keep-profile]
+bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--keep-profile]
 bun run shot:clean
 ```
 
 - `bun run mock` shoots sandbox mocks; several names stack in one PNG. Output: `--out`, else
   `$MOCK_DIR/<name>.png`.
 - `bun run editor:shot` shoots the real editor; after each `--click` / `--js` step it waits for
-  the ready flag again.
+  the ready flag again. `--preview-click` / `--preview-dblclick` click inside the preview iframe
+  (widget id, section id or selector); in Edit mode a double-click on a widget opens its popup.
 - DPR 1 unless `--dpr`.
 
 **Chrome profile.** Every shot gives Chrome a profile folder of its own. A one-off shot removes

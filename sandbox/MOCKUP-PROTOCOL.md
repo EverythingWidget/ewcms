@@ -96,6 +96,13 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 - **Dropdown-style rows in a Popover**: `OptionRow` (`item`, `on`, `active`, `option` snippet,
   `center` to middle-align a picture and a label). Never copy its styles.
 - Pictures: inline `data:image/svg+xml,…` or `sampleLive` data; nothing to fetch.
+- **Kit photos** (only when a mockup needs photos; nothing adds them by itself): three tiny
+  generated pictures in `sandbox/kit/assets/`: `portrait.webp` (240×300), `landscape.webp`
+  (320×213), `square.webp` (240×240). A sandbox mock imports one:
+  `import portrait from '../kit/assets/portrait.webp';` then `<img src={portrait} />`. For the
+  real editor (Media window, fixture pages, whose image files aren't in git), start the dev
+  server with `EWCMS_KIT_PHOTOS=1` (PowerShell: `$env:EWCMS_KIT_PHOTOS='1'`): a `/media/…` size
+  missing on disk is then answered with the kit photo of the nearest shape.
 - A variant with no `note` has no note line; give one only when it says something.
 - A `Popover` with a tip may start inside a wide trigger: pass `wholeTrigger`.
 
@@ -119,8 +126,12 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   `variants = [{ name: 'few', props: {} }, { name: 'many', props: { pages: 'many' } }]` and take
   the props with `$props()` → `<name>-few.png`; `--variant many` shoots one.
 - The real editor: `bun run editor:shot -- <url?edit> [--out f.png] [--width N] [--height N]
-[--dpr N] [--click "<selector>"]... [--js "<expr>"]...`; after each step it waits for the
-  ready flag again.
+[--dpr N] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]...
+[--preview-dblclick "<widget id | selector>"]...`; after each step it waits for the
+  ready flag again. `--click` clicks in the editor chrome; `--preview-click` clicks inside the
+  preview iframe, by widget id (`wdg-ab7l`), section id (`sec-…`) or a CSS selector there.
+  A preview click selects only in Edit mode (click Edit first: `--click "[data-edit-toggle]"`);
+  `--preview-dblclick` on a widget selects it and opens its popup.
 - **Chrome profile.** Shots of one mockup job share one Chrome profile (kept in
   `<tmp>/ewcms-shot-job/`): pass `--keep-profile` on the job's first shot, later shots join it by
   themselves. **Last step of a mockup job, once the mockup is decided:** `bun run shot:clean`
