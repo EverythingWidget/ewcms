@@ -276,7 +276,6 @@ export default function staticSite() {
             editorWriteUntil = Date.now() + 2000;
             for (const [file, text] of texts || []) ownWrites.set(path.resolve(file), text);
           },
-          render: () => server.ssrLoadModule(RENDER_MODULE),
         }),
       );
 

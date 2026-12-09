@@ -29,10 +29,9 @@ test('within: a render that never answers, or fails, ends the wait', async () =>
   assert.equal(await within(Promise.resolve(1), 1000), 1);
 });
 
-test('the preview settled (Add widget) waits with frameOr and within, not a bare requestAnimationFrame', () => {
+test('the preview settled (Add widget) waits with frameOr, not a bare requestAnimationFrame', () => {
   const main = readFileSync(new URL('../src/editor/main.js', import.meta.url), 'utf8');
   const settled = main.match(/hooks\.settled = async \(\) => \{[\s\S]*?\n\};/)[0];
-  assert.match(settled, /await within\(/);
   assert.match(settled, /await frameOr\(win\)/);
   assert.doesNotMatch(settled, /requestAnimationFrame/);
 });

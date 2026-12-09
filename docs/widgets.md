@@ -74,8 +74,9 @@ export default {
 The registry (`registerWidgets` in `src/widgets/index.js`) adds it next to the built-ins for the
 prerender, validation and, through `virtual:site-widgets`, the editor.
 
-**`renderOnChange` is required:** the keys whose change needs a server render (a setting's key,
-or `config.<key>`). `[]` is valid: nothing re-renders. A type with no list is not registered: it
+**`renderOnChange` is required:** the keys whose change needs new HTML (a setting's key, or
+`config.<key>`); the editor then renders the section itself, in the browser, so a widget's
+`render` must not need Node (no `node:fs`). `[]` is valid: nothing re-renders. A type with no list is not registered: it
 is not in Add widget, and the console warns. An instance already on a page is skipped when the
 site is built, like an unknown type.
 

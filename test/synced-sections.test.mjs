@@ -175,7 +175,8 @@ import {
   makeSynced,
   syncedDocOf,
 } from '../src/editor/layout-ops.js';
-import { renderOp, syncedOp } from '../src/editor/server/editor-server.mjs';
+import { syncedOp } from '../src/editor/server/editor-server.mjs';
+import { editorRender } from './helpers/editor-render.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
 const P = 'pages/index.json';
@@ -298,20 +299,15 @@ test("a synced section's own view: its one section, picked and edited as its own
   // the editor's section render (POST /__editor/render) from its edited copy
   const data = structuredClone(files[syncedFile(ID)]);
   data.sections[0].widgets[0].body[0].text[0].t = 'Edited';
-  const res = renderOp(
-    render,
-    SITE_A,
-    {},
-    {
-      path: '/__synced/sy-band/',
-      file: syncedFile(ID),
-      data,
-      ids: [data.sections[0].id],
-    },
-  );
+  const res = editorRender(SITE_A, {
+    path: '/__synced/sy-band/',
+    file: syncedFile(ID),
+    data,
+    ids: [data.sections[0].id],
+  });
   // (the fixture site has no sy-band on disk: the view is made from the edited copy)
-  assert.equal(res.status, 200, res.body.error);
-  assert.match(res.body.html[data.sections[0].id], /Edited/);
+  assert.equal(res.error, undefined, res.error);
+  assert.match(res.html[data.sections[0].id], /Edited/);
 });
 
 test('in the editor a locked synced section keeps its widgets out of "Outside the widgets"', () => {

@@ -9,8 +9,7 @@ import { longestWord, hero, HERO_STYLES } from '../src/widgets/hero/index.js';
 import { bindTypeOf } from '../src/render/layout/bindings.js';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget } from '../src/editor/layout-ops.js';
-import { renderOp } from '../src/editor/server/editor-server.mjs';
-import * as render from '../src/render/render.js';
+import { editorRender } from './helpers/editor-render.mjs';
 
 const ctx = { site: { name: 'Site' }, media: {}, strings: {}, lang: 'en' };
 const widget = { ed: () => '' };
@@ -121,25 +120,14 @@ test('an unfilled Hero renders in the preview; no path is a plain error', () => 
   const at = store.current[file].sections.length - 1;
   addWidget(store, file, at, 'hero');
   const s = store.current[file].sections[at];
-  const r = renderOp(
-    render,
-    SITE_A,
-    {},
-    { path: '/about/', file, data: store.current[file], ids: [s.id] },
-  );
-  assert.equal(r.status, 200);
-  assert.match(r.body.html[s.id], /class="hero hero--scattered"/);
-  const none = renderOp(
-    render,
-    SITE_A,
-    {},
-    { path: null, file, data: store.current[file], ids: [s.id] },
-  );
-  assert.equal(none.status, 400);
-  assert.equal(none.body.error, 'No page path');
+  const r = editorRender(SITE_A, { path: '/about/', file, data: store.current[file], ids: [s.id] });
+  assert.equal(r.error, undefined);
+  assert.match(r.html[s.id], /class="hero hero--scattered"/);
+  const none = editorRender(SITE_A, { path: null, file, data: store.current[file], ids: [s.id] });
+  assert.equal(none.error, 'No page path');
   // the editor doesn't ask while the preview has no page (reloading)
   assert.match(
     read('src/editor/main.js'),
-    /if \(!path \|\| !file \|\| !root\.isConnected\) return;/,
+    /if \(!stale\.length \|\| !root\?\.isConnected \|\| !root\.dataset\.pageFile \|\| !path\) return;/,
   );
 });

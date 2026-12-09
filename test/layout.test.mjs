@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadContent } from '../src/cli/content.mjs';
-import { renderOp } from '../src/editor/server/editor-server.mjs';
+import { editorRender } from './helpers/editor-render.mjs';
 import { save } from '../src/editor/server/local-data-layer.mjs';
 import * as render from '../src/render/render.js';
 import { buildRoutes } from '../src/render/routes.js';
@@ -461,10 +461,10 @@ test('render endpoint: one section of a page, from the editor copy over the draf
   const data = structuredClone(content.pages.about);
   const [s] = data.sections;
   s.widgets[0].caption = 'Edited caption';
-  const r = renderOp(render, SITE_A, {}, { path: '/about/', file, data, ids: [s.id] });
-  assert.equal(r.status, 200);
-  assert.deepEqual(Object.keys(r.body.html), [s.id]);
-  const html = r.body.html[s.id];
+  const r = editorRender(SITE_A, { path: '/about/', file, data, ids: [s.id] });
+  assert.equal(r.error, undefined);
+  assert.deepEqual(Object.keys(r.html), [s.id]);
+  const html = r.html[s.id];
   assert.match(
     html,
     new RegExp(
@@ -479,26 +479,18 @@ test('render endpoint: one section of a page, from the editor copy over the draf
   // the item of a [param] page
   const slug = routes.find((r) => r.album);
   const tpl = content.pages[slug.id];
-  const out = renderOp(
-    render,
-    SITE_A,
-    {},
-    {
-      path: slug.path,
-      file: `pages/${slug.id}/index.json`,
-      data: tpl,
-      ids: [tpl.sections[0].id],
-    },
-  );
-  assert.match(Object.values(out.body.html)[0], /class="list/);
+  const out = editorRender(SITE_A, {
+    path: slug.path,
+    file: `pages/${slug.id}/index.json`,
+    data: tpl,
+    ids: [tpl.sections[0].id],
+  });
+  assert.match(Object.values(out.html)[0], /class="list/);
   // wrong page, bad data, no ids
-  assert.equal(renderOp(render, SITE_A, {}, { path: '/', file, data, ids: [] }).status, 400);
+  assert.ok(editorRender(SITE_A, { path: '/', file, data, ids: [] }).error);
   const bad = { sections: [{ id: 'x', widgets: [] }] };
-  assert.equal(
-    renderOp(render, SITE_A, {}, { path: '/about/', file, data: bad, ids: [] }).status,
-    400,
-  );
-  assert.equal(renderOp(render, SITE_A, {}, { path: '/about/', file }).status, 400);
+  assert.ok(editorRender(SITE_A, { path: '/about/', file, data: bad, ids: [] }).error);
+  assert.ok(editorRender(SITE_A, { path: '/about/', file }).error);
 });
 
 test('add widget: a List and a Text start with no source; removing the main widget leaves the page without one', () => {

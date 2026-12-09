@@ -1,10 +1,7 @@
 // F24/F11: an edit's sections swapped into the preview keep its scroll (layout-sync.js holdScroll).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { holdScroll } from '../src/editor/layout-sync.js';
-
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 /** A page scrolled to `y`, `height` tall, whose swap clamps or anchors the scroll elsewhere. */
 function page(y, height) {
@@ -36,15 +33,4 @@ test('holdScroll: nothing moved, nothing written; no document, no-op', () => {
   holdScroll(doc)();
   assert.equal(calls, 0);
   assert.doesNotThrow(() => holdScroll(null)());
-});
-
-test('renderSections swaps and remounts inside holdScroll', () => {
-  const src = read('src/editor/main.js');
-  const at = src.indexOf('function renderSections');
-  const body = src.slice(at, src.indexOf('\n}\n', at));
-  const hold = body.indexOf('holdScroll(bridge.doc)');
-  assert.ok(hold > 0, 'renderSections holds the scroll');
-  assert.ok(body.indexOf('swapSections(', hold) > hold);
-  assert.ok(body.indexOf('remountView()', hold) > hold);
-  assert.ok(body.indexOf('release()', hold) > body.indexOf('remountView()', hold));
 });

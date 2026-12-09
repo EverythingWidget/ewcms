@@ -77,21 +77,6 @@ export const mediaFile = (root) => loadSiteConfig(root).manifest;
 export const readMediaManifest = (root) =>
   fs.existsSync(mediaFile(root)) ? JSON.parse(fs.readFileSync(mediaFile(root), 'utf8')) : {};
 
-export function readMedia(root) {
-  return Object.fromEntries(
-    Object.entries(readMediaManifest(root)).map(([k, m]) => [
-      k,
-      {
-        src: m.src,
-        thumb: m.srcset?.[0]?.url || m.src,
-        width: m.width,
-        height: m.height,
-        sizes: m.srcset?.length || 1,
-      },
-    ]),
-  );
-}
-
 export const readImages = (root) =>
   fs.existsSync(contentFilePath(root, IMAGES)) ? readContentFile(root, IMAGES).images || {} : {};
 
@@ -162,7 +147,7 @@ export function createLocalDataLayer(root, { env = {}, onWrite = () => {} } = {}
     load: () => ({
       mode: 'dev',
       files: readContentFiles(root),
-      media: readMedia(root),
+      media: readMediaManifest(root),
       images: readImages(root),
       r2: !r2Config(env).missing,
     }),

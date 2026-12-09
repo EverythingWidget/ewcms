@@ -4,7 +4,9 @@
 
 `src/cli/images.mjs` (runs before `dev` and `build`) converts every file in `media/` into
 480/960/1600 px WebP files in `public/media/` and writes `.generated/media.json` with sizes, a
-tiny blurred placeholder (LQIP) and the image's most vivid color. Templates use it for
+tiny blurred placeholder (LQIP) and the image's most vivid color. An image uploaded in the
+editor's Media window with no R2 set up goes to `media/`; the upload answers at once and its
+sizes are made right after (the preview shows the upload until they exist). Templates use it for
 `srcset`, `width/height` (no layout shift) and lazy loading. Unchanged images are skipped. If
 `sharp` is missing, originals are copied. Both output folders are git-ignored. Sizes, format
 and quality are in `src/cli/image-variants.mjs`, shared with R2 uploads.

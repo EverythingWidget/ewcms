@@ -16,11 +16,11 @@ export const draft = (files) =>
     body: JSON.stringify({ files, session }),
   });
 
-export const render = ({ path, file, data, ids }) =>
-  json('/__editor/render', {
+export const sizes = (key) =>
+  json('/__editor/media/sizes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ path, file, data, ids, session }),
+    body: JSON.stringify({ key }),
   });
 
 export const pagesOp = (body) =>

@@ -30,7 +30,7 @@ import { checkContent } from '../src/render/validate.js';
 import { IN_PLACE, needsReload, siteKey } from '../src/editor/lib/needs-reload.js';
 import { applyThemeVars, themeStyleText } from '../src/editor/theme-vars.js';
 import { HEADER, SITE, THEME, pageFile } from '../src/render/files.js';
-import { renderOp } from '../src/editor/server/editor-server.mjs';
+import { editorRender } from './helpers/editor-render.mjs';
 import * as render from '../src/render/render.js';
 import { SITE_A } from './fixtures/index.mjs';
 
@@ -252,20 +252,17 @@ test('the type specimen: one full-width section, a Text widget per style, each f
   assert.equal(content.pages[SPECIMEN_PAGE], undefined);
 });
 
-test('the type specimen renders: the full page (dev middleware) and its section (renderOp)', () => {
+test('the type specimen renders: the full page (dev middleware) and its section (editorRender)', () => {
   const { route, content } = render.typeSpecimen({ site: site(), pages: {} });
   const { body } = render.renderRoute(route, content, { editable: true });
   for (const [s] of LINE_STYLES) assert.match(body, new RegExp(`class="ts ts--${s}"`), s);
   assert.match(body, /Statement · P/);
   const file = pageFile(SPECIMEN_PAGE);
-  const r = renderOp(render, SITE_A, {}, { path: TYPE_SPECIMEN, file, ids: ['sec-type'] });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.match(r.body.html['sec-type'], /data-sec="sec-type"/);
-  assert.match(r.body.html['sec-type'], /Subheading · H3/);
-  assert.equal(
-    renderOp(render, SITE_A, {}, { path: TYPE_SPECIMEN, file: pageFile('about'), ids: [] }).status,
-    400,
-  );
+  const r = editorRender(SITE_A, { path: TYPE_SPECIMEN, file, ids: ['sec-type'] });
+  assert.equal(r.error, undefined, r.error);
+  assert.match(r.html['sec-type'], /data-sec="sec-type"/);
+  assert.match(r.html['sec-type'], /Subheading · H3/);
+  assert.ok(editorRender(SITE_A, { path: TYPE_SPECIMEN, file: pageFile('about'), ids: [] }).error);
   // the dev middleware alone serves it (only for a path no page has)
   assert.match(
     read('src/cli/vite-plugin-static-site.mjs'),

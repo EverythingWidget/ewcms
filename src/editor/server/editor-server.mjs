@@ -20,7 +20,6 @@ import {
   itemsOf,
   isSlug,
   pageFile,
-  docKindOf,
   schemaFile,
   sourceFile,
   templateFile,
@@ -29,16 +28,12 @@ import {
   syncedFile,
   isSyncedId,
 } from '../../render/files.js';
-import { templateOfPath, templatePreview } from '../../widgets/list/template-preview.js';
-import { syncedOfPath, syncedPreview } from '../../render/synced-preview.js';
-import { isTypeSpecimen, typeSpecimen } from '../../render/layout/type-specimen.js';
 import { schemaOf } from '../../render/schemas.js';
 import { NAMED_VIEWS, getRoutes, pathOfId, titleCase } from '../../render/routes.js';
 import { MAX_UPLOAD, deleteImage, r2Config, uploadImage, writeImages } from '../../cli/r2.mjs';
 import { uploadLocal } from './local-upload.mjs';
 import { imageUses } from '../lib/image-uses.js';
 import {
-  loadContent,
   readContentDir,
   contentFilePath,
   templateFiles,
@@ -72,7 +67,6 @@ import {
   diskRel,
   mediaFile,
   readContentFiles,
-  readMedia,
   readMediaManifest,
   readImages,
 } from './local-data-layer.mjs';
@@ -502,7 +496,7 @@ export async function mediaOp(root, env, { op, key, alt, credit } = {}, onWrite 
   const fail = (status, error, extra) => ({ status, body: { error, ...extra } });
   const done = (extra) => ({
     status: 200,
-    body: { ok: true, ...extra, images: readImages(root), media: readMedia(root) },
+    body: { ok: true, ...extra, images: readImages(root), media: readMediaManifest(root) },
   });
 
   if (!['alt', 'credit', 'delete'].includes(op)) return fail(400, `Unknown media op "${op ?? ''}"`);
@@ -620,45 +614,6 @@ export function draftOp(root, drafts, files, session) {
   return { status: 200, body: { ok: true, files: Object.keys(kept), skipped } };
 }
 
-export function renderOp(render, root, drafts, { path: at, file, data, ids, session } = {}) {
-  if (typeof file !== 'string' || !Array.isArray(ids))
-    return { status: 400, body: { error: 'No file or ids' } };
-  if (typeof at !== 'string' || !at) return { status: 400, body: { error: 'No page path' } };
-  const tpl = templateOfPath(at);
-  if (tpl) {
-    const preview = templatePreview(loadContent(root, draftsFor(drafts, session)), tpl);
-    if (!preview || file !== pageFile(preview.route.id))
-      return { status: 400, body: { error: `${at} is not a page of ${file}` } };
-    const page = preview.content.pages[preview.route.id];
-    const html = render.renderRouteSections(preview.route, preview.content, ids, file, page);
-    return { status: 200, body: { ok: true, html } };
-  }
-  if (isTypeSpecimen(at)) {
-    const { route, content } = typeSpecimen(loadContent(root, draftsFor(drafts, session)));
-    if (file !== pageFile(route.id))
-      return { status: 400, body: { error: `${at} is not a page of ${file}` } };
-    const page = content.pages[route.id];
-    const html = render.renderRouteSections(route, content, ids, file, page);
-    return { status: 200, body: { ok: true, html } };
-  }
-  const problems = checkContent(file, data);
-  if (problems.length) return { status: 400, body: { error: problems.join('; ') } };
-  const content = loadContent(root, { ...draftsFor(drafts, session), [file]: data });
-  const sy = syncedOfPath(at);
-  if (sy) {
-    const preview = syncedPreview(content, sy, data);
-    if (!preview || file !== preview.route.file)
-      return { status: 400, body: { error: `${at} is not a page of ${file}` } };
-    const html = render.renderRouteSections(preview.route, preview.content, ids, file, data);
-    return { status: 200, body: { ok: true, html } };
-  }
-  const route = render.getRoutes(content, { unbuilt: true }).find((r) => r.path === at);
-  if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id) !== file))
-    return { status: 400, body: { error: `${at} is not a page of ${file}` } };
-  const html = render.renderRouteSections(route, content, ids, file);
-  return { status: 200, body: { ok: true, html } };
-}
-
 const sendJSON = (res, status, data) => {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -672,11 +627,11 @@ export function editorMiddleware({
   env = {},
   drafts = {},
   onWrite = () => {},
-  render = () => import('../render/render.js'),
   updater = null,
 }) {
   const log = (msg) => logger.info(`\x1b[32m✓\x1b[0m ${msg}`, { timestamp: true });
   const data = createLocalDataLayer(root, { env, onWrite });
+  const sizing = new Map();
 
   return async (req, res) => {
     try {
@@ -698,11 +653,6 @@ export function editorMiddleware({
         return sendJSON(res, status, body);
       }
 
-      if (route === 'POST /render') {
-        const { status, body } = renderOp(await render(), root, drafts, await readJSON(req));
-        return sendJSON(res, status, body);
-      }
-
       if (route === 'POST /upload') {
         const type = String(req.headers['content-type'] || '')
           .split(';')[0]
@@ -710,9 +660,20 @@ export function editorMiddleware({
         const name = decodeURIComponent(String(req.headers['x-filename'] || ''));
         const body = await readRaw(req, MAX_UPLOAD);
         if (r2Config(env).missing) {
-          const { status, body: out } = await uploadLocal(root, { name, type, body });
+          const { status, body: out, sized } = uploadLocal(root, { name, type, body });
           if (out.ok) {
-            out.media = readMedia(root);
+            const manifest = mediaFile(root);
+            sizing.set(
+              out.key,
+              sized.then((r) => {
+                if (r.body.ok) {
+                  onWrite([[manifest, fs.readFileSync(manifest, 'utf8')]]);
+                  log(`editor made the sizes of media/${out.key}`);
+                }
+                return r;
+              }),
+            );
+            out.media = readMediaManifest(root);
             log(`editor saved ${name} to media/${out.key}`);
           }
           return sendJSON(res, status, out);
@@ -729,6 +690,13 @@ export function editorMiddleware({
               : `editor uploaded ${out.image.srcset.length} sizes of ${name} to R2 (${out.key})`,
           );
         return sendJSON(res, status, out);
+      }
+
+      if (route === 'POST /media/sizes') {
+        const { key } = await readJSON(req);
+        const r = (await sizing.get(key)) || { status: 200, body: { ok: true, key } };
+        sizing.delete(key);
+        return sendJSON(res, r.status, { ...r.body, media: readMediaManifest(root) });
       }
 
       if (route === 'POST /media') {

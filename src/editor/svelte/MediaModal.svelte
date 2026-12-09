@@ -17,6 +17,7 @@
     isR2,
     imageInfo,
     imageLine,
+    sizeLater,
     thumbUrl,
   } from './media.svelte.js';
   import { editorWhere, imageKeys, imageName, imageNameParts } from '../lib/editor-name.js';
@@ -24,7 +25,7 @@
   import { imageUses } from '../lib/image-uses.js';
   import { appendImages } from '../lib/image-list.js';
   import { parse } from '../lib/pointer.js';
-  import { mediaOp, upload } from '../source.js';
+  import { mediaOp, sizes, upload } from '../source.js';
   import { toast } from './toasts.svelte.js';
   import { SITE, pageIdOf, sourceIdOf } from '../../render/files.js';
   import { pathOfId } from '../../render/routes.js';
@@ -59,12 +60,15 @@
 
   const key = $derived(ui.media.key);
   const keys = $derived(
-    [...Object.keys(media.images).filter(isR2), ...Object.keys(media.manifest).sort()].filter(
-      (k) => (ui.media.filter === 'r2' ? isR2(k) : ui.media.filter === 'local' ? !isR2(k) : true),
+    [
+      ...Object.keys(media.images).filter(isR2),
+      ...[...new Set([...Object.keys(media.manifest), ...Object.keys(media.pending)])].sort(),
+    ].filter((k) =>
+      ui.media.filter === 'r2' ? isR2(k) : ui.media.filter === 'local' ? !isR2(k) : true,
     ),
   );
   const setUpR2 = $derived(!media.r2 && ui.media.filter === 'r2');
-  const known = $derived(!!key && (isR2(key) || !!media.manifest[key]));
+  const known = $derived(!!key && (isR2(key) || !!media.manifest[key] || !!media.pending[key]));
   const uses = $derived.by(() => {
     return known ? imageUses(live.files, key) : [];
   });
@@ -205,7 +209,11 @@
       const res = await upload(job.file, set);
       if (res.local) {
         media.manifest = res.media;
-        URL.revokeObjectURL(job.url);
+        if (res.existing) URL.revokeObjectURL(job.url);
+        else
+          sizeLater(res.key, job.url, sizes).catch((err) =>
+            toast(`${job.name}: ${err.message}`, { kind: 'error', timeout: 0 }),
+          );
         if (ui.media.filter === 'r2') ui.media.filter = 'local';
       } else {
         media.images[res.key] = { ...res.image, ...media.images[res.key] };

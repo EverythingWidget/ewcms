@@ -112,13 +112,21 @@ Aspect | Rows), Layer, and in the phone preview **Reset phone**.
 ## Preview updates
 
 The preview follows section and widget settings, places and on/off right away (classes and CSS
-variables, `src/editor/layout-sync.js`). **A server render is opt-in.** By default an edit
-renders nothing: texts, a Button's link, a List's gap, a deleted widget and the header's labels
-are written into the preview itself. A widget type lists the keys whose change needs new HTML
-in `renderOnChange`. A change to a listed key (or a widget or section added or copied) has the
-dev server render just the touched sections from the editor's copy (`POST /__editor/render`),
-and the preview swaps them in without a reload. An item template or a source edited: the
-sections whose Lists use it are rendered again (`src/widgets/list/template-uses.js`).
+variables, `src/editor/layout-sync.js`). **A render is opt-in.** By default an edit renders
+nothing: texts, a Button's link, a List's gap, a deleted widget and the header's labels are
+written into the preview itself. A widget type lists the keys whose change needs new HTML in
+`renderOnChange`. A change to a listed key (or a widget or section added or copied) renders
+just the touched sections **in the editor itself**, with the same `renderSection` the dev
+server's pages use (`src/editor/preview-render.js`, `src/render/preview-sections.js`), and the
+preview swaps them in: no request to the dev server, no reload. The editor renders from its
+own copy of the content, the media manifest and `images.json`, so the HTML is the server's
+(`test/preview-parity.test.mjs`). An item template or a source edited: the sections whose
+Lists use it are rendered again (`src/widgets/list/template-uses.js`).
+
+A **new local image** shows at once: the upload answers as soon as the file is in `media/`, and
+the preview's `<img>` shows the upload's own copy. Its section is swapped only once its sizes
+exist (`POST /__editor/media/sizes` answers when they are made), so the preview then has the
+`srcset`. An R2 upload has its sizes when it answers.
 
 The preview loads again only for an edit that changes the routes or the menu
 (`src/editor/lib/needs-reload.js`). Other pages render from the unsaved edits too: the editor
@@ -192,7 +200,7 @@ deselects (a dialog first, then the selected link, then the widget), **Ctrl/⌘ 
 goes back to the page.
 
 The endpoints live in `src/editor/server/editor-server.mjs` (`/__editor/content`, `/save`,
-`/draft`, `/render`, `/status`, `/upload`, `/media`, `/pages`, `/publish`, `/update`). Load,
+`/draft`, `/status`, `/upload`, `/media`, `/media/sizes`, `/pages`, `/publish`, `/update`). Load,
 save, status and publish go through the **data layer**: `createLocalDataLayer()` in
 `src/editor/data/` in the editor and `src/editor/server/local-data-layer.mjs` on the dev
 server. They accept **only requests from this machine** (loopback address, localhost `Host`,

@@ -69,8 +69,8 @@
  *             registered (not in Add widget; the console warns with its name so the developer
  *             can add the list; an instance already on a page is skipped like an unknown type).
  *             A change to a listed key whose value the editor can't write in place
- *             (src/editor/layout-sync.js) renders the widget's section again
- *             (POST /__editor/render); the type, source and config.missing always do
+ *             (src/editor/layout-sync.js) renders the widget's section again in the
+ *             editor (src/editor/preview-render.js); the type, source and config.missing always do
  *             (ALWAYS_RENDER_ON_CHANGE). A site's own widget lists its keys the same way.
  *   config    how it works (its look, on/off): [{ key, label, type, options?, empty?, inPlace?, default?, writeConfig? }]
  *               type: 'source' (a content/en/sources file) | 'select' (options [[value, label]])

@@ -9,9 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
-import { renderOp } from '../src/editor/server/editor-server.mjs';
+import { editorRender } from './helpers/editor-render.mjs';
 import { readContentFiles } from '../src/editor/server/local-data-layer.mjs';
-import * as render from '../src/render/render.js';
 import { contentFromFiles, HEADER, SITE } from '../src/render/files.js';
 import { getRoutes } from '../src/render/routes.js';
 import { hrefOf } from '../src/render/hrefs.js';
@@ -74,9 +73,9 @@ const page = (sections = two()) => ({ ...base, sections });
 
 /** The section `id` as the dev server renders it from `data`. */
 function rendered(data, id) {
-  const r = renderOp(render, SITE_A, {}, { path: '/', file: F, data, ids: [id] });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  return r.body.html[id];
+  const r = editorRender(SITE_A, { path: '/', file: F, data, ids: [id] });
+  assert.equal(r.error, undefined, r.error);
+  return r.html[id];
 }
 
 /** A preview of the page (a section per render), its store, and `set`: the edit and its patch. */
@@ -510,12 +509,12 @@ test('re-render decisions live in renderOnChange only: no editor file renders a 
           : [],
     );
   const editor = walk('src/editor').filter((f) => !f.includes('/server/'));
-  // the only callers of the dev server's render, and of the swap that follows it, are main.js
-  // (renderSections, syncBackdrop); the fields only say what is listed
+  // the only callers of the preview's render, and of the swap that follows it, are main.js
+  // (renderSections, syncBackdrop) and preview-render.js; the fields only say what is listed
   for (const f of editor) {
     const src = code(f);
-    if (f !== 'src/editor/main.js' && f !== 'src/editor/source.js') {
-      assert.doesNotMatch(src, /source\.render\(|\/__editor\/render/, f);
+    if (f !== 'src/editor/main.js' && f !== 'src/editor/preview-render.js') {
+      assert.doesNotMatch(src, /\bpreviewSections\(|\brenderPreview\(|\bpreviewHtml\(/, f);
       assert.doesNotMatch(src, /\brenderSections\(|\bsyncSections\(/, f);
     }
     // no hand-written field list: a render is decided by renderKeyOf (widgets/index.js)
@@ -523,7 +522,8 @@ test('re-render decisions live in renderOnChange only: no editor file renders a 
       assert.doesNotMatch(src, /\bkindOf\b|\brenderKeyOf\b/, f);
   }
   const main = code('src/editor/main.js');
-  assert.equal(main.match(/source\.render\(/g).length, 2, 'renderSections and syncBackdrop');
+  assert.equal(main.match(/\brenderPreview\(/g).length, 1, 'renderSections');
+  assert.equal(main.match(/\bpreviewHtml\(/g).length, 1, 'syncBackdrop');
   // the widgets' own render keys are the one list: layout-sync asks for them, nothing else does
   const sync = code('src/editor/layout-sync.js');
   assert.match(sync, /renderKeyOf\(widget\)/);

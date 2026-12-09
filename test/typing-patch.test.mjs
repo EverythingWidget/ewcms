@@ -1,6 +1,6 @@
 // Typing never renders (layout-sync.js patchTexts, preview-runtime.js patchText): what a typed
 // value is patched into the preview as is what the dev server renders for it. Each case renders
-// a page (renderOp) with the value before, patches the edit in, and compares it with the page
+// a page (editorRender) with the value before, patches the edit in, and compares it with the page
 // rendered with the value after. What the patch can't show the same way still renders.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,8 +9,7 @@ import { readFileSync } from 'node:fs';
 const { parseHTML } = await import('linkedom');
 globalThis.window ??= globalThis;
 globalThis.CSS ??= { escape: (s) => String(s) };
-const { renderOp } = await import('../src/editor/server/editor-server.mjs');
-const render = await import('../src/render/render.js');
+const { editorRender } = await import('./helpers/editor-render.mjs');
 const { markRendered, patchTexts, syncLayout } = await import('../src/editor/layout-sync.js');
 const { createStore } = await import('../src/editor/store.js');
 const { createBridge } = await import('../src/editor/preview-runtime.js');
@@ -37,9 +36,9 @@ const page = (w = widgets()) => ({ ...base, sections: [{ id: 'sec-tst1', widgets
 
 /** The section rendered from `data` as the dev server sends it. */
 function rendered(data) {
-  const r = renderOp(render, SITE_A, {}, { path: '/', file: F, data, ids: ['sec-tst1'] });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  return r.body.html['sec-tst1'];
+  const r = editorRender(SITE_A, { path: '/', file: F, data, ids: ['sec-tst1'] });
+  assert.equal(r.error, undefined, r.error);
+  return r.html['sec-tst1'];
 }
 
 /** A preview of the page as rendered, its store, and set(ptr, value): the edit's patch result. */

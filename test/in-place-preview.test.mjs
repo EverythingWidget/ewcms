@@ -1,15 +1,14 @@
 // The preview updates in place: only an edit that changes the routes or the menu reloads it
 // (src/editor/lib/needs-reload.js); an item template's or a source's sections are rendered
 // again where they show (src/widgets/list/template-uses.js), the template editor's
-// preview too (renderOp, swapSections); Save reloads only when needsReload says so.
+// preview too (previewSections, swapSections); Save reloads only when needsReload says so.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
-import { renderOp } from '../src/editor/server/editor-server.mjs';
+import { editorRender } from './helpers/editor-render.mjs';
 import { readContentFiles } from '../src/editor/server/local-data-layer.mjs';
-import * as render from '../src/render/render.js';
 import {
   ANIMATIONS,
   FOOTER,
@@ -159,45 +158,37 @@ test('sectionsUsing: the sections whose Lists use a template (through another te
   assert.deepEqual([...uses.templates].sort(), ['tpl-ab12', 'tpl-cd34']);
 });
 
-test("the template editor's preview: its one List rendered again from the drafts (renderOp)", () => {
+test("the template editor's preview: its one List rendered again from its edits (editorRender)", () => {
   const T = templateFile('tpl-ab12');
   const session = 'tab-1';
   const drafts = { [session]: { [T]: card() } };
   const path = templatePreviewPath('tpl-ab12');
   const file = pageFile(PREVIEW_PAGE);
-  const r = renderOp(render, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.match(r.body.html['sec-tplp'], /data-sec="sec-tplp"/);
-  assert.match(r.body.html['sec-tplp'], /sec--item/);
+  const r = editorRender(SITE_A, { files: drafts[session], path, file, ids: ['sec-tplp'] });
+  assert.equal(r.error, undefined, r.error);
+  assert.match(r.html['sec-tplp'], /data-sec="sec-tplp"/);
+  assert.match(r.html['sec-tplp'], /sec--item/);
   // the template edited: the render shows the edit
   drafts[session][T] = card({ clickable: false });
-  const again = renderOp(render, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
-  assert.doesNotMatch(again.body.html['sec-tplp'], /<a class="li/);
+  const again = editorRender(SITE_A, { files: drafts[session], path, file, ids: ['sec-tplp'] });
+  assert.doesNotMatch(again.html['sec-tplp'], /<a class="li/);
   // another page's file, a template that doesn't exist: refused
-  assert.equal(
-    renderOp(render, SITE_A, drafts, { path, file: pageFile('about'), ids: [], session }).status,
-    400,
+  assert.ok(
+    editorRender(SITE_A, { files: drafts[session], path, file: pageFile('about'), ids: [] }).error,
   );
-  assert.equal(
-    renderOp(render, SITE_A, drafts, {
+  assert.ok(
+    editorRender(SITE_A, {
+      files: drafts[session],
       path: templatePreviewPath('tpl-zz99'),
       file,
       ids: [],
-      session,
-    }).status,
-    400,
+    }).error,
   );
-  // path detection must not depend on the Vite-loaded render module exporting
-  // templateOfPath (a stale SSR graph after 951af75 left it missing: changing
-  // preview.columns then toasted "Preview: must be an object, not a undefined")
-  const stale = { renderRouteSections: render.renderRouteSections };
-  const viaStale = renderOp(stale, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
-  assert.equal(viaStale.status, 200, JSON.stringify(viaStale.body));
-  assert.match(viaStale.body.html['sec-tplp'], /data-cols="3"/);
+  assert.match(r.html['sec-tplp'], /data-cols="3"/);
   drafts[session][T] = card({ preview: { from: 'people', columns: 4 } });
-  const cols = renderOp(stale, SITE_A, drafts, { path, file, ids: ['sec-tplp'], session });
-  assert.equal(cols.status, 200, JSON.stringify(cols.body));
-  assert.match(cols.body.html['sec-tplp'], /data-cols="4"/);
+  const cols = editorRender(SITE_A, { files: drafts[session], path, file, ids: ['sec-tplp'] });
+  assert.equal(cols.error, undefined, cols.error);
+  assert.match(cols.html['sec-tplp'], /data-cols="4"/);
 });
 
 test('swapSections: a page that is no file (the template preview) swaps each section in place', () => {
@@ -323,7 +314,7 @@ test('a label typed in its popup is patched into its element: no section render'
   );
   assert.equal(patchTexts(view, store, edits, write), true);
   assert.equal(view.querySelector('[data-widget="wdg-b"] span').textContent, 'Go on');
-  assert.deepEqual(stale(), []); // nothing for renderOp
+  assert.deepEqual(stale(), []); // nothing to render
   // a keystroke more (the same undo step): patched again
   assert.equal(patchTexts(view, store, set('0/label', 'Go on!'), write), true);
   assert.equal(view.querySelector('[data-widget="wdg-b"] span').textContent, 'Go on!');

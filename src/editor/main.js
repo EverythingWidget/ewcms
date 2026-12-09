@@ -27,9 +27,9 @@ import {
 import { WIDGET_TAB_KEY, widgetTabOf } from './widget-layout.js';
 import { popOrigin, pushOrigin } from './lib/template-origin.js';
 import { toast, undoToast } from './svelte/toasts.svelte.js';
-import { frameOr, within } from './lib/settle.js';
+import { frameOr } from './lib/settle.js';
 import { createLive } from './svelte/live.svelte.js';
-import { connectMedia, media } from './svelte/media.svelte.js';
+import { connectMedia, media, onSized } from './svelte/media.svelte.js';
 import { connectEditorName } from './lib/editor-name.js';
 import { createStore } from './store.js';
 import * as source from './source.js';
@@ -64,18 +64,15 @@ import {
 } from '../render/redirects.js';
 import { compile } from './lib/pointer.js';
 import {
-  holdScroll,
   markRendered,
   patchTexts,
   previewFile,
   setPartOpen,
-  swapSections,
-  swapWidget,
   syncLayout,
   syncRoots,
   targetFile,
 } from './layout-sync.js';
-import { createRenderJobs } from './render-jobs.js';
+import { previewHtml, renderPreview } from './preview-render.js';
 import { applySiteName } from './shell-sync.js';
 import { hrefOf } from '../render/hrefs.js';
 import {
@@ -542,7 +539,6 @@ bridge.on('connect', () => {
   ui.previewVersion++;
 });
 
-let rendering = Promise.resolve();
 function syncSections(
   { structure = false, only = null } = {},
   root = bridge.doc?.querySelector('[data-router-view]'),
@@ -566,20 +562,9 @@ function syncBackdrop() {
   const shown = backdropShown;
   backdropShown = { file, path, json };
   if (!shown || shown.file !== file || shown.path !== path || shown.json === json) return;
-  rendering = rendering.then(async () => {
-    try {
-      const { html } = await source.render({
-        path,
-        file,
-        data: store.current[file],
-        ids: [BACKDROP],
-      });
-      if (previewFile(bridge.doc) !== file || bridge.path() !== path) return;
-      bridge.api?.setBackdrop?.(html[BACKDROP]);
-    } catch (err) {
-      toast(`Preview: ${err.message}`, { kind: 'error' });
-    }
-  });
+  const { html, error } = previewHtml(store, media, { path, file, ids: [BACKDROP] });
+  if (error) toast(`Preview: ${error}`, { kind: 'error' });
+  else bridge.api?.setBackdrop?.(html[BACKDROP]);
 }
 
 function renderUses({ templates = [], sources = [] }) {
@@ -605,38 +590,33 @@ function relayout() {
   bridge.api?.refresh?.();
 }
 
-const renderJobs = createRenderJobs();
+const held = new Map();
 function renderSections(
   stale,
   root = bridge.doc?.querySelector('[data-router-view]'),
   { only = null } = {},
 ) {
-  if (!stale.length || !root) return;
-  const job = renderJobs.add(root, stale, only);
-  if (!job) return;
-  rendering = rendering.then(async () => {
-    const ids = renderJobs.start(root, job);
-    const file = root.dataset.pageFile;
-    const path = bridge.path();
-    if (!path || !file || !root.isConnected) return;
-    try {
-      const { html } = await source.render({ path, file, data: store.current[file], ids });
-      if (!root.isConnected || bridge.path() !== path) return;
-      const release = holdScroll(bridge.doc);
-      try {
-        if (job.only && swapWidget(bridge.doc, store, html, root, job.only)) bridge.api?.reflow?.();
-        else {
-          swapSections(bridge.doc, store, html, root);
-          bridge.api?.remountView();
-        }
-      } finally {
-        release();
-      }
-    } catch (err) {
-      toast(`Preview: ${err.message}`, { kind: 'error' });
-    }
+  const path = bridge.path();
+  if (!stale.length || !root?.isConnected || !root.dataset.pageFile || !path) return;
+  const done = renderPreview({
+    doc: bridge.doc,
+    store,
+    media,
+    root,
+    path,
+    ids: stale,
+    only,
+    swapped: (kind) => (kind === 'widget' ? bridge.api?.reflow?.() : bridge.api?.remountView()),
   });
+  if (done.error) toast(`Preview: ${done.error}`, { kind: 'error' });
+  else if (done.held) held.set(root, new Set([...(held.get(root) || []), ...stale]));
 }
+onSized(() => {
+  for (const [root, ids] of held) {
+    held.delete(root);
+    renderSections([...ids], root);
+  }
+});
 
 bridge.on('reload', () => ready.reset());
 bridge.on('navigate', (path) => {
@@ -973,12 +953,6 @@ boot();
 hooks.clicks = modeChanged;
 hooks.reveal = (id) => overlay.reveal(id);
 hooks.settled = async () => {
-  await within(
-    (async () => {
-      for (let last; last !== rendering;) await (last = rendering);
-    })(),
-    3000,
-  );
   const win = bridge.doc?.defaultView;
   if (win) await frameOr(win);
   bridge.api?.reflow?.();

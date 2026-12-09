@@ -3,22 +3,42 @@ import { SITE } from '../../render/files.js';
 import { ui } from './ui.svelte.js';
 import { openModal } from './modals.svelte.js';
 
-export const media = $state({ manifest: {}, images: {}, blobs: {}, r2: false });
+export const media = $state({ manifest: {}, images: {}, blobs: {}, pending: {}, r2: false });
 let live = null;
 
 export const connectMedia = (l) => (live = l);
 
 export const imageUrl = (src) =>
   src
-    ? mediaUrl({ media: media.manifest, site: { mediaUrl: live?.get(SITE, '/mediaUrl') } }, src)
+    ? media.pending[src] ||
+      mediaUrl({ media: media.manifest, site: { mediaUrl: live?.get(SITE, '/mediaUrl') } }, src)
     : '';
 
 export const imageSrcset = (src) =>
   media.images[src]?.srcset?.map((s) => `${imageUrl(s.key)} ${s.w}w`).join(', ') || '';
 
 export const thumbUrl = (src) =>
-  media.manifest[src]?.thumb ||
+  media.manifest[src]?.srcset?.[0]?.url ||
+  media.manifest[src]?.src ||
   (media.images[src]?.srcset ? imageUrl(media.images[src].srcset[0].key) : imageUrl(src));
+
+const sizedListeners = [];
+export const onSized = (fn) => sizedListeners.push(fn);
+
+/**
+ * A local upload whose sizes are still being made: shown from `url` (its local copy) until
+ * `sizes(key)` answers with the media manifest, then every onSized listener runs.
+ */
+export async function sizeLater(key, url, sizes) {
+  media.pending[key] = url;
+  try {
+    media.manifest = (await sizes(key)).media;
+  } finally {
+    delete media.pending[key];
+    for (const fn of sizedListeners) fn(key);
+    URL.revokeObjectURL(url);
+  }
+}
 
 export const isR2 = (key) => Array.isArray(media.images[key]?.srcset);
 
@@ -31,8 +51,8 @@ export function imageInfo(key) {
       .split('/')
       .pop(),
     size: m?.width ? `${m.width}×${m.height}` : '',
-    sizes: local ? local.sizes || 1 : r2 ? r2.srcset.length : 0,
-    storage: r2 ? 'R2' : local ? 'local' : '',
+    sizes: local ? local.srcset?.length || 1 : r2 ? r2.srcset.length : 0,
+    storage: r2 ? 'R2' : local ? 'local' : media.pending[key] ? 'making sizes' : '',
   };
 }
 

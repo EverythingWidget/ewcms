@@ -31,7 +31,7 @@ export function localName(dir, name, type, body) {
 let queue = Promise.resolve();
 const serial = (fn) => (queue = queue.then(fn, fn));
 
-export async function uploadLocal(root, { name, type, body }, { build = buildImages } = {}) {
+export function uploadLocal(root, { name, type, body }, { build = buildImages } = {}) {
   if (!IMAGE_TYPES.has(type))
     return {
       status: 415,
@@ -46,14 +46,15 @@ export async function uploadLocal(root, { name, type, body }, { build = buildIma
   const file = path.join(dir, key);
   const existing = fs.existsSync(file);
   if (!existing) fs.writeFileSync(file, body);
-  try {
-    await serial(() => build(root));
-  } catch (err) {
-    if (!existing) fs.rmSync(file, { force: true });
-    return {
-      status: 415,
-      body: { error: `Could not read ${name || 'the file'} as an image (${err.message})` },
-    };
-  }
-  return { status: 200, body: { ok: true, key, local: true, existing } };
+  const sized = serial(() => build(root)).then(
+    () => ({ status: 200, body: { ok: true, key } }),
+    (err) => {
+      if (!existing) fs.rmSync(file, { force: true });
+      return {
+        status: 415,
+        body: { error: `Could not read ${name || 'the file'} as an image (${err.message})` },
+      };
+    },
+  );
+  return { status: 200, body: { ok: true, key, local: true, existing }, sized };
 }

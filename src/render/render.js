@@ -8,13 +8,14 @@ import { accentOf, setEditable, warnOnce } from './helpers.js';
 import { schemeOf, themeColorOf } from './theme.js';
 import { head, body } from './shell/layout.js';
 import { slotValue } from './custom-code.js';
-import { renderSections, renderSection, sectionAnchor } from './layout/index.js';
-import { docKindOf, docOf, pageFile } from './files.js';
+import { renderSections, sectionAnchor } from './layout/index.js';
+import { contextOf } from './preview-sections.js';
+import { pageFile } from './files.js';
 import { bindingProblems } from './layout/bindings.js';
 import { motionProblems } from './layout/motion.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
-import { BACKDROP, renderBackdrop } from './backdrop.js';
-import { getRoutes, buildRoutes, curtainOverrides, sitemapXml } from './routes.js';
+import { renderBackdrop } from './backdrop.js';
+import { getRoutes, buildRoutes, sitemapXml } from './routes.js';
 
 export { getRoutes, buildRoutes, sitemapXml };
 export { templatePreview, templateOfPath } from '../widgets/list/template-preview.js';
@@ -92,40 +93,4 @@ function anchorClashes(route, sections, html) {
         'anchors',
       );
   }
-}
-
-/** What a page's widgets render with. */
-function contextOf(route, content, unbuilt = false) {
-  // curtains: every page carries the pages with their own curtain, for the router.
-  // routes: links to source items go to their pages (itemHref in helpers.js); the editor's
-  // preview: those of [param] pages that build none too (unbuilt, routes.js)
-  const routes = getRoutes(content, { unbuilt });
-  return { ...content, route, routes, curtains: curtainOverrides(routes) };
-}
-
-/**
- * The editor's HTML of the sections `ids` of a route's page, by id (the dev server's
- * /__editor/render, so the preview swaps sections without loading the page again). The id
- * BACKDROP ("__backdrop") is the page's backdrop ('' without one, src/render/backdrop.js).
- * `doc`: the page's data when it is no file (the template editor's preview).
- */
-export { BACKDROP };
-
-export function renderRouteSections(
-  route,
-  content,
-  ids,
-  file = route.file || pageFile(route.id),
-  doc = docOf(content, file),
-) {
-  setEditable(true);
-  const ctx = contextOf(route, content, true);
-  const list = doc?.sections || [];
-  const out = {};
-  list.forEach((s, at) => {
-    if (ids.includes(s?.id)) out[s.id] = renderSection(ctx, route, file, s, at);
-  });
-  if (ids.includes(BACKDROP) && docKindOf(file) === 'page')
-    out[BACKDROP] = renderBackdrop(ctx, doc?.backdrop);
-  return out;
 }

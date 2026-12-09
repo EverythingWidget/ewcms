@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
-import { renderOp } from '../src/editor/server/editor-server.mjs';
+import { editorRender } from './helpers/editor-render.mjs';
 import * as render from '../src/render/render.js';
 import { FOOTER, contentFromFiles } from '../src/render/files.js';
 import { checkContent } from '../src/render/validate.js';
@@ -62,19 +62,19 @@ test('footer: its sections render on every page, and the editor renders them on 
     assert.match(foot, /data-edit="footer\.json#\/sections\/0\/widgets\/0\/body"/);
   }
   for (const path of ['/', '/about/']) {
-    const r = renderOp(render, SITE_A, {}, { path, file: FOOTER, data, ids: [s.id] });
-    assert.equal(r.status, 200, path);
-    assert.match(r.body.html[s.id], /Say hello/);
+    const r = editorRender(SITE_A, { path, file: FOOTER, data, ids: [s.id] });
+    assert.equal(r.error, undefined, path);
+    assert.match(r.html[s.id], /Say hello/);
   }
   // another page's file still only renders on its page
   const about = { ...content.pages.about };
-  const bad = renderOp(
-    render,
-    SITE_A,
-    {},
-    { path: '/', file: 'pages/about/index.json', data: about, ids: [] },
-  );
-  assert.equal(bad.status, 400);
+  const bad = editorRender(SITE_A, {
+    path: '/',
+    file: 'pages/about/index.json',
+    data: about,
+    ids: [],
+  });
+  assert.ok(bad.error);
 });
 
 test('Cookie settings is in the published footer only when the cookie banner is on', () => {

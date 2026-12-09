@@ -110,7 +110,7 @@ test('alt: set, trimmed, removed; local and R2 images; unknown keys refused', as
   assert.equal(r.status, 200);
   assert.equal(imagesOf(root)['a/free.jpg'].alt, 'A free image');
   assert.equal(r.body.images['a/free.jpg'].alt, 'A free image');
-  assert.equal(r.body.media['a/free.jpg'].sizes, 2);
+  assert.equal(r.body.media['a/free.jpg'].srcset.length, 2);
   r = await mediaOp(root, env, { op: 'alt', key: R2, alt: 'A cat' });
   assert.equal(r.body.images[R2].alt, 'A cat');
   assert.deepEqual(imagesOf(root)[R2], { ...r2Image, alt: 'A cat' }, 'the sizes stay');

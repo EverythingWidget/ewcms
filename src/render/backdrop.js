@@ -36,7 +36,7 @@ export const BACKDROP_DEFAULTS = {
   shade: 0.45,
   enabled: true,
 };
-/** The id the editor asks /__editor/render for to get the page's backdrop (render.js). */
+/** The id the editor renders the page's backdrop by (preview-sections.js). */
 export const BACKDROP = '__backdrop';
 
 export const SHADE_MAX = 0.8;

@@ -398,6 +398,18 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The preview renders sections in the editor (#15).** A change that needs new HTML (a key in
+  `renderOnChange`, a widget or section added or copied, the page backdrop) is rendered in the
+  browser with the same `renderSection` as the dev server's pages
+  (`src/editor/preview-render.js`, `src/render/preview-sections.js`), from the editor's copy of
+  the content, the full media manifest and `images.json`: no request, no wait.
+  `POST /__editor/render` is gone. `test/preview-parity.test.mjs` checks that every section of
+  the fixture sites, the default site and a page with every widget type is the server's HTML.
+- **A new local image shows at once (#15).** An upload to `media/` answers once the file is
+  saved; its sizes are made after it, and `POST /__editor/media/sizes` answers when they exist.
+  Until then the preview's `<img>` shows the upload itself; the section is swapped, with its
+  `srcset`, once the sizes are there. Writing the sizes no longer reloads the preview.
+
 - **Screenshots on Playwright, waiting for a ready flag (#30).** `bun run mock` and
   `bun run editor:shot` share one screenshot module (`scripts/shot.mjs`) that drives the
   installed Chrome through the Playwright library; the hand-written DevTools-protocol client
