@@ -10,8 +10,10 @@ import { popoverLeft, popoverMaxWidth, popoverWidth } from '../src/editor/lib/po
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const dd = read('src/editor/svelte/Dropdown.svelte');
+const rowSrc = read('src/editor/svelte/OptionRow.svelte');
 const markup = dd.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-const styles = (dd.match(/<style[\s\S]*?<\/style>/) || [''])[0];
+const styles = (rowSrc.match(/<style[\s\S]*?<\/style>/) || [''])[0];
+const rowMarkup = rowSrc.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const tokens = read('src/editor/styles/_tokens.scss');
 
 const OPTS = [
@@ -40,7 +42,7 @@ test('Dropdown is a Popover with tip={false}, width="fit", role=listbox, no plac
   assert.match(markup, /align = 'start'/);
   assert.match(markup, /role="listbox"/);
   assert.match(markup, /role="option"/);
-  assert.match(markup, /aria-selected=\{on\}/);
+  assert.match(rowMarkup, /aria-selected=\{on\}/);
   assert.match(markup, /aria-activedescendant/);
   assert.doesNotMatch(markup, /function place\s*\(/);
   assert.doesNotMatch(markup, /showPopover/);
@@ -65,7 +67,7 @@ test('arrow, Home and End keys move the active row while the list is open', () =
 
 test('the tick is pinned to the right edge of every row, a reserved 12px slot hidden when not selected', () => {
   // markup: the check comes after the label, never inside the option snippet
-  const row = markup.slice(markup.indexOf('{#snippet row'));
+  const row = rowMarkup;
   const checkAt = row.indexOf('dd__check');
   const labAt = row.indexOf('dd__lab');
   assert.ok(labAt >= 0 && checkAt > labAt, 'the tick follows the label, at the right edge');
@@ -119,8 +121,17 @@ test('align=end pins the list to the trigger\'s right edge, then stays 8px insid
 test('Dropdown has header and option snippets for Select\'s search and custom row content', () => {
   assert.match(markup, /option,/);
   assert.match(markup, /header,/);
-  assert.match(markup, /\{@render option\(o, on\)\}/);
+  assert.match(rowMarkup, /\{@render option\(item, on\)\}/);
   assert.match(markup, /\{@render header\(\)\}/);
   assert.match(markup, /pinned/);
   assert.match(markup, /groups/);
+});
+
+test('the option row styles live in OptionRow only: no second hand-written copy', async () => {
+  const { readdirSync } = await import('node:fs');
+  const dir = 'src/editor/svelte/';
+  const copies = readdirSync(dir)
+    .filter((f) => f.endsWith('.svelte') && f !== 'OptionRow.svelte')
+    .filter((f) => /\.dd__opt\s*\{/.test(read(dir + f)));
+  assert.deepEqual(copies, [], `${copies.join(', ')} restyle the option row: use OptionRow`);
 });

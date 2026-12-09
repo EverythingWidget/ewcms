@@ -1,5 +1,5 @@
 <script>
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Dropdown from './Dropdown.svelte';
   import { nextOption } from '../lib/dropdown-nav.js';
 
@@ -15,13 +15,13 @@
     compact = false,
     search = '',
     disabled = false,
+    open = $bindable(false),
   } = $props();
 
   const uid = $props.id();
   const listId = `${uid}-list`;
   const optionId = (i) => `${listId}-${i}`;
 
-  let open = $state(false);
   let active = $state(-1);
   let button = $state();
 
@@ -58,6 +58,13 @@
     open = true;
     if (search) tick().then(() => input?.focus());
   }
+
+  onMount(() => {
+    if (open) {
+      open = false;
+      openList();
+    }
+  });
 
   function close() {
     const back = search && document.activeElement === input;

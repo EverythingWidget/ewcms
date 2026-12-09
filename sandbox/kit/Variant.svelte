@@ -8,7 +8,7 @@
 
 <div class="kit-variant">
   <p class="kit-variant__label">{label}</p>
-  <p class="kit-variant__note">{note}</p>
+  {#if note}<p class="kit-variant__note">{note}</p>{/if}
   <div class="kit-variant__body">{@render children?.()}</div>
 </div>
 
@@ -28,7 +28,6 @@
   }
 
   .kit-variant__note {
-    min-height: 32px;
     margin: 0 0 var(--space-2);
     color: var(--c-text-muted);
     font-size: var(--fs-sm);

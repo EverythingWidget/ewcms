@@ -173,3 +173,26 @@ test('bun run mock measures the open popups into the shot area', () => {
     /withPopups\(await measureRoot\(\), await evaluate\(POPUP_RECTS\)\)/,
   );
 });
+
+test('the protocol stays short and its recipe is a real mock: it compiles and imports what exists', async () => {
+  const { compile } = await import('svelte/compiler');
+  const protocol = read('sandbox/MOCKUP-PROTOCOL.md');
+  assert.ok(
+    protocol.length < 10_000,
+    `the protocol is ${protocol.length} bytes: keep it under 10 KB`,
+  );
+  const recipe = /^## 2\.[\s\S]*?```svelte\n([\s\S]*?)\n```/m.exec(protocol)?.[1];
+  assert.ok(recipe, 'section 2 holds a svelte recipe');
+  compile(recipe, { generate: 'client', runes: true });
+  const kit = read('sandbox/kit/index.js');
+  for (const m of recipe.matchAll(/import\s+(.+?)\s+from\s+'([^']+)'/g)) {
+    const file = path.resolve(root, 'sandbox/mocks', m[2]);
+    assert.ok(fs.existsSync(file), `${m[2]} does not exist`);
+    if (m[2] === '../kit/index.js')
+      for (const name of m[1]
+        .replace(/[{}]/g, '')
+        .split(',')
+        .map((s) => s.trim()))
+        assert.match(kit, new RegExp(`\\b${name}\\b`), `the kit does not export ${name}`);
+  }
+});

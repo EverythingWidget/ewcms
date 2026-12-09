@@ -66,6 +66,7 @@
     suggestions = [],
     readValue,
     debounce = 0,
+    open = false,
   } = $props();
 
   const uid = $props.id();
@@ -355,6 +356,7 @@
       value={value ?? ''}
       placeholder={placeholder || 'Pick…'}
       {disabled}
+      {open}
       options={options.some((o) => o?.options)
         ? options
         : options.map((o) => (Array.isArray(o) ? { value: o[0], label: o[1], ...o[2] } : o))}

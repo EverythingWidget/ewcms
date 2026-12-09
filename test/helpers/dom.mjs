@@ -71,20 +71,22 @@ async function boot() {
 
 const built = new Map();
 
-/** Compile src/editor/svelte/<name> (and the components it imports) to a module file. */
+/** Compile src/editor/svelte/<name> (or a repo path such as sandbox/kit/Variant.svelte) (and the components it imports) to a module file. */
 async function build(name) {
   if (built.has(name)) return built.get(name);
-  const source = (await readFile(`src/editor/svelte/${name}`, 'utf8')).replace(
+  const path = name.includes('/') ? name : `src/editor/svelte/${name}`;
+  const base = path.split('/').pop();
+  const source = (await readFile(path, 'utf8')).replace(
     /<style[\s\S]*<\/style>/,
     '',
   );
   const { js } = compile(source, { filename: name, generate: 'client', runes: true });
-  const file = join(dir, `${name}.mjs`);
+  const file = join(dir, `${base}.mjs`);
   built.set(name, file);
   // a relative import is resolved against the component's own folder (a lib/ module); a
   // sibling component is compiled the same way, and so is a .svelte.js module (runes in a
   // module: ui.svelte.js, modals.svelte.js)
-  await writeFile(file, await relink(js.code, resolve('src/editor/svelte')));
+  await writeFile(file, await relink(js.code, resolve(path, '..')));
   return file;
 }
 

@@ -58,15 +58,17 @@ the markup again.
     {#snippet thumb(o)}<svg viewBox="0 0 64 48"><path d={o.path} /></svg>{/snippet}
   </ThumbChoice>
   ```
-- **A long list of options**: `Select.svelte`. Never a native `<select>`. The button is a combobox (type-ahead, `search`, groups, `compact` for a label row); its list is a `Dropdown`. `<Select value={lang} options={languageOptions(lang)} onchange={(v) => set('lang', v)} />`; as a field, `<Field type="select" options={…} />` (`RoleColorsPicker`)
+- **A long list of options**: `Select.svelte`. Never a native `<select>`. The button is a combobox (type-ahead, `search`, groups, `compact` for a label row); its list is a `Dropdown`. `<Select value={lang} options={languageOptions(lang)} onchange={(v) => set('lang', v)} />`; as a field, `<Field type="select" options={…} />` (`RoleColorsPicker`). `open` draws the list at once (a mock's open state; the editor can bind it)
   ```svelte
   <script>import Select from './Select.svelte';</script>
   <Select value={lang} options={languages} onchange={(v) => set('lang', v)} />
+  <Select open value={lang} options={languages} />
   ```
-- **A dropdown list of options**: `Dropdown.svelte`. The one option list: a `Popover` with `tip={false}` (4px gap, no tip), `width="fit"` (at least the trigger, as wide as the content, at most the pane minus 16px), `align` `start` (the default) or `end` (a compact Select). Arrow keys, Home and End; a `#3CF` tick in a reserved 12px slot on the right edge of every row; the selected tint `--c-dropdown-on` (`#14272d`). `header` and `option` snippets (Select's search and the Style list's typography). Select and the widget toolbar's Style list use it. `<Dropdown open={open} anchor={btn} options={…} value={value} onpick={pick} />`
+- **A dropdown list of options**: `Dropdown.svelte`. The one option list: a `Popover` with `tip={false}` (4px gap, no tip), `width="fit"` (at least the trigger, as wide as the content, at most the pane minus 16px), `align` `start` (the default) or `end` (a compact Select). Arrow keys, Home and End; a `#3CF` tick in a reserved 12px slot on the right edge of every row; the selected tint `--c-dropdown-on` (`#14272d`). `header` and `option` snippets (Select's search and the Style list's typography). Select and the widget toolbar's Style list use it. Every row is an `OptionRow.svelte` (`item`, `on`, `active`, `option`, `center`, `onpick`): put rows in any `Popover` for a list with your own content, never hand-copy the row styles. `<Dropdown open={open} anchor={btn} options={…} value={value} onpick={pick} />`
   ```svelte
-  <script>import Dropdown from './Dropdown.svelte';</script>
+  <script>import Dropdown from './Dropdown.svelte'; import OptionRow from './OptionRow.svelte';</script>
   <Dropdown open={open} anchor={btn} options={OPTIONS} value={value} onpick={pick} onclose={close} />
+  <OptionRow item={OPTIONS[0]} on={value === 'a'} onpick={pick} />
   ```
 - **A floating panel from a button (a picker, a grid, a ratio list, a help note)**: `Popover.svelte`. Anchored, kept on screen, closes on outside click / Esc. `<Popover open={open} anchor={btn} label="Aspect ratio" onclose={() => (open = false)}>…</Popover>`. `wholeTrigger`: with a tip, start below the whole trigger, not just its one icon (a wide button). `tone="default"` (the usual surface) or `tone="info"` (InfoHelp: fill `--c-help-note`, ring `--c-help-note-ring`; the tip follows those tokens, no hard-coded hex). `align` is `start`, `center` (the default), or `end`, then clamped 8px inside the pane (the panel, the dialog it is in, or the window). `width` is a px value (190 by default), `"anchor"` (the trigger's width, at least `min`), or `"fit"` (at least the trigger, as wide as the content, at most the pane minus 16px). Pickers built on it: `Position.svelte`, `EasePicker.svelte`, `ColorPickerPopover.svelte`. InfoHelp's note is one of these (`tone="info"`, `width={232}`). The section toolbar's ⋯ menu is one too (`role="menu"`, `align="end"`, `width={200}`, tip on).
   ```svelte

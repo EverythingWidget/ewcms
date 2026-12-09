@@ -1,6 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import Popover from './Popover.svelte';
+  import OptionRow from './OptionRow.svelte';
   import { firstOption, lastOption, nextOption } from '../lib/dropdown-nav.js';
 
   const uid = $props.id();
@@ -175,23 +176,16 @@
 {/if}
 
 {#snippet row(o, i)}
-  {@const on = o.value === value}
-  <!-- svelte-ignore a11y_interactive_supports_focus, a11y_click_events_have_key_events -->
-  <div
+  <OptionRow
     id={optionId(i)}
-    class={['dd__opt', on && 'is-on', i === active && 'is-active', o.disabled && 'is-off', (o.path || two?.(o)) && 'is-two']}
-    role="option"
-    aria-selected={on}
-    aria-disabled={o.disabled || undefined}
+    item={o}
+    on={o.value === value}
+    active={i === active}
+    two={!!(o.path || two?.(o))}
+    {option}
+    onpick={() => pick(o)}
     onpointerdown={holdFocus}
-    onclick={() => pick(o)}
-  >
-    <span class="dd__lab">
-      {#if option}{@render option(o, on)}{:else}<span class="dd__text">{o.label}</span
-        >{#if o.hint}<span class="dd__hint">{o.hint}</span>{/if}{/if}
-    </span>
-    <i class={['fa-solid fa-check dd__check', !on && 'is-off']} aria-hidden="true"></i>
-  </div>
+  />
 {/snippet}
 
 <style lang="scss">
@@ -245,93 +239,5 @@
     margin: var(--space-1) 0;
     border: 0;
     border-top: 1px solid var(--c-line);
-  }
-
-  .dd__opt {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--size-control);
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-sm);
-    color: var(--c-text);
-    font-size: var(--fs-base);
-    cursor: pointer;
-
-    &.is-on {
-      background: var(--c-dropdown-on);
-    }
-
-    &.is-active {
-      box-shadow: inset 0 0 0 1px var(--c-accent);
-    }
-
-    &.is-off {
-      color: var(--c-text-faint);
-      cursor: default;
-    }
-
-    &:hover:not(.is-off) {
-      background: var(--c-control-hover);
-    }
-
-    &.is-on:hover:not(.is-off) {
-      background: var(--c-dropdown-on);
-    }
-
-    &.is-two {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 12px;
-      align-items: center;
-      column-gap: var(--space-2);
-      padding-block: var(--space-1);
-
-      .dd__lab {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-      }
-
-      .dd__check {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-      }
-    }
-  }
-
-  .dd__lab {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    overflow: hidden;
-  }
-
-  .dd__text,
-  .dd__lab > :not(.dd__hint) {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .dd__hint {
-    flex: none;
-    margin-left: auto;
-    color: var(--c-text-muted);
-    font-size: var(--fs-xs);
-  }
-
-  .dd__check {
-    flex: none;
-    width: 12px;
-    color: var(--c-accent);
-    font-size: var(--fs-xs);
-    text-align: center;
-
-    &.is-off {
-      visibility: hidden;
-    }
   }
 </style>
