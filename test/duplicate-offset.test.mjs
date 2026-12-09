@@ -15,7 +15,7 @@ import {
 } from '../src/editor/layout-ops.js';
 import { COLS, MCOLS, baseOf, phoneOf } from '../src/render/layout/index.js';
 
-const F = 'pages/index.json';
+const F = 'pages/pag-home.json';
 const fresh = () => {
   const store = createStore();
   store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t045', sections: [] } });

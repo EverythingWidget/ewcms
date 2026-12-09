@@ -45,7 +45,7 @@ test('undo hold: open holds, close releases, a key switch while open releases th
   // the pop-up runs the hold (the behaviour below calls bindColorHold directly)
   assert.match(pop, /\$effect\(\(\) => bindColorHold\(live\?\.store, open, holdKey\)\)/);
   const store = createStore();
-  const file = 'pages/x/index.json';
+  const file = 'pages/pag-xpage.json';
   store.load({ [file]: { palette: ['#aaaaaa', '#bbbbbb'] } });
   const set = (i, hex, key) => store.set(file, `/palette/${i}`, hex, { key, source: 'panel' });
 

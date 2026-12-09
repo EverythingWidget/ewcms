@@ -77,7 +77,7 @@ test("the Hero's images: stored defaults and the phone check, declared on the se
     id: 'pag-aaaa',
     sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'hero', title: 'x', images: ps }] }],
   });
-  const F = 'pages/index.json';
+  const F = 'pages/pag-home.json';
   assert.deepEqual(storedDefaults(F, data([{ src: 'a.jpg', layer: 'back' }])), [
     'section 1, widget 1 image 1: "layer" is the default ("back"): leave it out',
   ]);

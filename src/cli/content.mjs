@@ -78,7 +78,7 @@ export function writeFileAtomic(file, text) {
 
 /**
  * JSON files under dir, recursively, as paths relative to it with "/" separators
- * ("people.json", "people/[person]/index.json"), sorted.
+ * ("people.json", "sub/a.json"), sorted.
  */
 export function walkJson(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -91,7 +91,7 @@ export function walkJson(dir) {
   return out.sort();
 }
 
-/** Every content file as { "pages/index.json": data, "site.json": data, "pages/people/[person]/index.json": data, ... }. */
+/** Every content file as { "pages/pag-boha.json": data, "site.json": data, "routes.json": data, ... }. */
 export function readContentDir(root) {
   const dir = loadSiteConfig(root).contentDir;
   assertNoSettingsFolder(root);

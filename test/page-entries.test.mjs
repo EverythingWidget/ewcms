@@ -7,11 +7,12 @@ import { pageEntries, pageMenu, templateEntries } from '../src/editor/lib/page-e
 const page = (id, title) => ({ version: 1, kind: 'page', id, meta: { title }, sections: [] });
 const FILES = {
   'site.json': { version: 1, name: 'Site', title: 'Site' },
-  'header.json': { version: 1, header: [{ label: 'About', page: 'pag-ab' }] },
+  'header.json': { version: 1, header: [{ label: 'About', page: 'pag-ab12' }] },
   'footer.json': { version: 1 },
-  'pages/index.json': page('pag-ho', 'Home'),
-  'pages/about/index.json': page('pag-ab', 'About'),
-  'pages/about/team/index.json': page('pag-tm', 'Team'),
+  'routes.json': { version: 1, routes: { '/': 'pag-home', '/about/': 'pag-ab12', '/about/team/': 'pag-tm12' } },
+  'pages/pag-home.json': page('pag-home', 'Home'),
+  'pages/pag-ab12.json': page('pag-ab12', 'About'),
+  'pages/pag-tm12.json': page('pag-tm12', 'Team'),
   'templates/tpl-bbbb.json': { name: 'Card B' },
   'templates/tpl-aaaa.json': { name: 'Card A' },
 };
@@ -22,7 +23,7 @@ test('pageEntries: every page, grouped by its folder', () => {
   assert.equal(byPath['/'].group, 'Pages');
   assert.equal(byPath['/about/'].group, '/about/');
   assert.equal(byPath['/about/team/'].group, '/about/');
-  assert.equal(byPath['/about/'].pid, 'pag-ab');
+  assert.equal(byPath['/about/'].pid, 'pag-ab12');
 });
 
 test('templateEntries: the item templates, sorted by id', () => {

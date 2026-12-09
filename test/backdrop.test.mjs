@@ -4,7 +4,7 @@ import { backdropOf, checkBackdrop, renderBackdrop } from '../src/render/backdro
 import { checkContent } from '../src/render/validate.js';
 import { omitDefaults, storedDefaults } from '../src/render/defaults.js';
 
-const FILE = 'pages/index.json';
+const FILE = 'pages/pag-home.json';
 const page = (backdrop) => ({ version: 1, kind: 'page', id: 'pag-t001', sections: [], backdrop });
 const P = ['a/1.jpg', 'a/2.jpg', 'a/3.jpg'];
 

@@ -15,9 +15,9 @@ const { createStore } = await import('../src/editor/store.js');
 const { createBridge } = await import('../src/editor/preview-runtime.js');
 const { SITE_A } = await import('./fixtures/index.mjs');
 
-const F = 'pages/index.json';
+const F = 'pages/pag-boha.json';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/index.json'));
+const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/pag-boha.json'));
 
 const widgets = () => [
   { id: 'wdg-hero', type: 'hero', title: 'Noor', eyebrow: 'Photographer', body: 'One\nTwo' },

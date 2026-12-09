@@ -4,6 +4,7 @@ import { paramPage } from '../scripts/test-layout.mjs';
 import { buildRoutes, sitemapXml } from '../src/render/routes.js';
 import { renderRoute } from '../src/render/render.js';
 import { contentFromFiles } from '../src/render/files.js';
+import { routed } from './helpers/routed.mjs';
 import { seoOf, seoWarnings, shareImage } from '../src/render/seo.js';
 import { checkContent } from '../src/render/validate.js';
 
@@ -23,7 +24,7 @@ const media = {
   },
 };
 const content = (files, more = {}) => ({
-  ...contentFromFiles({ 'site.json': { ...site, ...more }, ...files }),
+  ...contentFromFiles(routed({ 'site.json': { ...site, ...more }, ...files })),
   media,
   images: { 'a/share.jpg': { alt: 'A share' } },
 });
@@ -31,8 +32,8 @@ const routeOf = (c, path) => buildRoutes(c).routes.find((r) => r.path === path);
 
 test('titles: the site template around the page title; home in full', () => {
   const files = {
-    'pages/index.json': {},
-    'pages/about/index.json': {
+    home: {},
+    about: {
       sections: [
         {
           id: 'sec-aaaa',
@@ -46,7 +47,7 @@ test('titles: the site template around the page title; home in full', () => {
         },
       ],
     },
-    'pages/work/index.json': { meta: { title: 'My work' } },
+    work: { meta: { title: 'My work' } },
   };
   assert.equal(routeOf(content(files), '/').title, 'Site home');
   assert.equal(routeOf(content(files), '/about/').title, 'About me | Site');
@@ -55,7 +56,7 @@ test('titles: the site template around the page title; home in full', () => {
 });
 
 test("home's title: its own, else Site settings' Home page title, else the site name (F08)", () => {
-  const home = (meta, more) => routeOf(content({ 'pages/index.json': { meta } }, more), '/').title;
+  const home = (meta, more) => routeOf(content({ home: { meta } }, more), '/').title;
   assert.equal(home({ title: 'Welcome' }), 'Welcome');
   assert.equal(home({}), 'Site home');
   assert.equal(home({}, { title: '' }), 'Site');
@@ -64,15 +65,18 @@ test("home's title: its own, else Site settings' Home page title, else the site 
 test('the default site Home has no title of its own: Site settings names it (F08)', async () => {
   const { readFileSync } = await import('node:fs');
   const page = JSON.parse(
-    readFileSync(new URL('../default-site/content/en/pages/index.json', import.meta.url), 'utf8'),
+    readFileSync(
+      new URL('../default-site/content/en/pages/pag-home.json', import.meta.url),
+      'utf8',
+    ),
   );
   assert.equal(page.meta?.title, undefined);
 });
 
 test('a page: its meta, else the site defaults; canonical override', () => {
   const c = content({
-    'pages/a/index.json': {},
-    'pages/b/index.json': {
+    a: {},
+    b: {
       meta: { description: 'B.', image: 'b.jpg', canonical: '/a/', noindex: true },
     },
   });
@@ -96,8 +100,8 @@ test('a page: its meta, else the site defaults; canonical override', () => {
 
 test('[param] pages: the item title, body and cover, then the template meta', () => {
   const c = content({
-    'pages/people/index.json': {},
-    'pages/people/[person]/index.json': {
+    people: {},
+    'people/[person]': {
       ...paramPage('people/[person]', 'people'),
       section: 'People',
       meta: { description: 'A person.', image: 'p.jpg' },
@@ -115,29 +119,21 @@ test('[param] pages: the item title, body and cover, then the template meta', ()
   assert.equal(daan.description, 'A person.');
   assert.equal(daan.image, 'p.jpg');
   const off = content({
-    'pages/people/[person]/index.json': paramPage(
-      'people/[person]',
-      'people',
-      {},
-      { meta: { noindex: true } },
-    ),
+    'people/[person]': paramPage('people/[person]', 'people', {}, { meta: { noindex: true } }),
     'sources/people.json': { version: 1, items: [{ title: 'Noor' }] },
   });
   assert.equal(routeOf(off, '/people/noor/').noindex, true);
 });
 
 test('site robots "noindex": every page noindex, an empty sitemap', () => {
-  const c = content({ 'pages/index.json': {}, 'pages/a/index.json': {} }, { robots: 'noindex' });
+  const c = content({ home: {}, a: {} }, { robots: 'noindex' });
   const { routes } = buildRoutes(c);
   assert.ok(routes.every((r) => r.noindex));
   assert.doesNotMatch(sitemapXml(routes, site.url), /<url>/);
 });
 
 test('head: description, canonical, og, twitter card, robots, share image size; <html lang>', () => {
-  const c = content(
-    { 'pages/index.json': {}, 'pages/b/index.json': { meta: { noindex: true } } },
-    { lang: 'nl' },
-  );
+  const c = content({ home: {}, b: { meta: { noindex: true } } }, { lang: 'nl' });
   const { routes } = buildRoutes(c);
   const out = renderRoute(
     routes.find((r) => r.path === '/b/'),
@@ -150,7 +146,7 @@ test('head: description, canonical, og, twitter card, robots, share image size; 
   assert.match(out.head, /og:image:width" content="960"[\s\S]*og:image:height" content="480"/);
   assert.match(out.head, /twitter:card" content="summary_large_image"/);
   assert.equal(out.lang, 'nl');
-  const bare = content({ 'pages/index.json': {} }, { ogImage: undefined });
+  const bare = content({ home: {} }, { ogImage: undefined });
   const home = renderRoute(buildRoutes(bare).routes[0], bare);
   assert.doesNotMatch(home.head, /og:image/);
   assert.match(home.head, /twitter:card" content="summary"/);
@@ -176,9 +172,9 @@ test('warnings: indexable pages without a description, long titles and descripti
   const long = 'x'.repeat(170);
   const c = content(
     {
-      'pages/a/index.json': { meta: { title: 'T'.repeat(70) } },
-      'pages/b/index.json': { meta: { description: long } },
-      'pages/c/index.json': { meta: { description: long, noindex: true } },
+      a: { meta: { title: 'T'.repeat(70) } },
+      b: { meta: { description: long } },
+      c: { meta: { description: long, noindex: true } },
     },
     { description: '' },
   );
@@ -191,7 +187,7 @@ test('warnings: indexable pages without a description, long titles and descripti
 
 test('validation: page meta and site defaults', () => {
   assert.deepEqual(
-    checkContent('pages/a/index.json', {
+    checkContent('pages/pag-apage.json', {
       version: 1,
       kind: 'page',
       id: 'pag-t009',
@@ -201,7 +197,7 @@ test('validation: page meta and site defaults', () => {
     [],
   );
   assert.deepEqual(
-    checkContent('pages/a/index.json', {
+    checkContent('pages/pag-apage.json', {
       version: 1,
       kind: 'page',
       id: 'pag-t010',

@@ -24,7 +24,7 @@ function list(config) {
   widget.config = { ...w.config, columns: '3', ...config };
   const ctx = { ...base, route: page, routes, curtains: {} };
   const [html] = warnings(() =>
-    renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]),
+    renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [widget])]),
   );
   return { widget, el: parseHTML(`<!doctype html><html><body>${html}</body></html>`).document };
 }
@@ -46,10 +46,10 @@ test('rendered: --list-mcols only when set; left out, a phone shows one column a
 
 test('validated: 1, 2 or 3', () => {
   const ok = list({ phoneColumns: '3' }).widget;
-  assert.deepEqual(checkContent('pages/x/index.json', page(ok)), []);
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page(ok)), []);
   const bad = list({ phoneColumns: '4' }).widget;
   assert.ok(
-    checkContent('pages/x/index.json', page(bad)).some((m) => /config.phoneColumns/.test(m)),
+    checkContent('pages/pag-xpage.json', page(bad)).some((m) => /config.phoneColumns/.test(m)),
   );
 });
 

@@ -81,7 +81,7 @@
   const problem = $derived(template ? mainProblem(live.content, id) : null);
   const entry = () => ui.pages.find((e) => e.template === id);
   function toMain() {
-    const main = live.get(pageFile(id), '/main');
+    const main = live.get(pageFile(id, live.files), '/main');
     if (ui.panel !== 'pages') actions.setPanel('pages');
     setMode('edit');
     closeSectionPopup();

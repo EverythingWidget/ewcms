@@ -19,7 +19,7 @@
 
   const uid = $props.id();
   const files = $derived(live.files);
-  const id = $derived(pageIdOf(file));
+  const id = $derived(pageIdOf(file, files));
   const template = $derived(!!id && isTemplate(id));
   const fixed = $derived(FIXED.includes(id));
   const last = $derived(id?.slice(id.lastIndexOf('/') + 1) || '');

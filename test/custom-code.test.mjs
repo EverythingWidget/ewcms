@@ -36,8 +36,8 @@ const page = (more = {}) => ({ version: 1, kind: 'page', id: 'pag-cc01', ...more
 const content = (siteMore = {}, pages = {}) =>
   contentFromFiles({
     'site.json': { ...site, ...siteMore },
-    'pages/index.json': page({ id: 'pag-cc-home' }),
-    'pages/about/index.json': page({ id: 'pag-cc-about', ...pages.about }),
+    'pages/pag-home.json': page({ id: 'pag-cc-home' }),
+    'pages/pag-about.json': page({ id: 'pag-cc-about', ...pages.about }),
   });
 
 const routeOf = (c, path) => buildRoutes(c).routes.find((r) => r.path === path);
@@ -131,7 +131,7 @@ test('checkContent accepts { html, needsConsent } on known slots and rejects str
   assert.ok(siteOk({ customCode: { bodyStart: slotStored('<x></x>') } }).some((m) => /not a custom-code slot/.test(m)));
 
   const pageOk = (more) =>
-    checkContent('pages/about/index.json', { version: 1, kind: 'page', id: 'pag-cc01', ...more });
+    checkContent('pages/pag-about.json', { version: 1, kind: 'page', id: 'pag-cc01', ...more });
   assert.deepEqual(pageOk({}), []);
   const pageHits = pageOk({ customCode: { headEnd: slotStored('<x></x>') } });
   assert.ok(pageHits.some((m) => /must be left out: Custom code is site-wide/.test(m)));

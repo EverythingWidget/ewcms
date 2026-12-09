@@ -319,7 +319,7 @@
       });
     if (u.file === SITE) return actions.setPanel('site-settings');
     actions.setPanel('pages');
-    const id = pageIdOf(u.file);
+    const id = pageIdOf(u.file, live.files);
     if (id === null) return;
     const path = pathOfId(id);
     const edit = `${u.file}#${u.ptr}`;

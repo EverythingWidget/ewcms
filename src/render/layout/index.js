@@ -1,7 +1,7 @@
 /**
  * The layout engine: every page is a list of sections, each a grid of 120 square cells wide,
  * holding widgets
- * ("sections" in its file, content/en/pages/<page>/index.json or a template's [param]/index.json):
+ * ("sections" in its file, content/en/pages/pag-<id>.json):
  *
  *   { "id": "sec-k3x9", "name": "Our people",
  *     "widgets": [{ "id": "wdg-7qpa", "type": "heading", "title": "People",

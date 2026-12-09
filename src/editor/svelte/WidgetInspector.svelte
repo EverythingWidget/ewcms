@@ -25,7 +25,7 @@
   const type = $derived(WIDGET_TYPES[g.type] || {});
   const itemTpl = $derived(!!templateIdOf(g.file));
 
-  const pageId = $derived(pageIdOf(g.file) || '');
+  const pageId = $derived(pageIdOf(g.file, live.files) || '');
   const source = $derived.by(() => {
     const v = live.get(g.file, `${base}/source`);
     return v && typeof v === 'object' ? structuredClone(v) : null;

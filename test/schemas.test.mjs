@@ -16,6 +16,7 @@ import { contentFromFiles, isContentFile, schemaIdOf, sourceIdOf } from '../src/
 import { checkContent } from '../src/render/validate.js';
 import { save } from '../src/editor/server/local-data-layer.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
+import { routed } from './helpers/routed.mjs';
 
 const PEOPLE = {
   version: 1,
@@ -192,8 +193,8 @@ test('routes: slug and title from the schema', () => {
     ],
   };
   const c = contentFromFiles({
+    ...routed({ 'bands/[band]': paramPage('bands/[band]', 'bands', {}, { section: 'Bands' }) }),
     'site.json': { name: 'Site', titleTemplate: '{page} | {site}' },
-    'pages/bands/[band]/index.json': paramPage('bands/[band]', 'bands', {}, { section: 'Bands' }),
     'sources/bands.json': {
       version: 1,
       kind: 'page',

@@ -105,7 +105,7 @@ test('mock:copy makes a git-archive copy of origin/main with .mock-base, and --c
 });
 
 test('SAMPLE_FILES: a fixed site fixture, so <EditorState files={SAMPLE_FILES}> never fetches', () => {
-  assert.ok(SAMPLE_FILES['pages/index.json']);
+  assert.ok(SAMPLE_FILES['pages/pag-smph.json']);
   assert.ok(SAMPLE_FILES['header.json']);
   const editorState = read('sandbox/kit/EditorState.svelte');
   assert.match(editorState, /files \? Promise\.resolve\(files\) : siteFiles\(\)/);

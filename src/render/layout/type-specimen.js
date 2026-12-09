@@ -10,7 +10,7 @@ import { LINE_STYLES } from '../text.js';
 export const TYPE_SPECIMEN = '/__type/';
 /** Is `pathname` the type specimen's address? */
 export const isTypeSpecimen = (pathname = '') => pathname === TYPE_SPECIMEN;
-/** The synthetic page's id (its file: pages/__type/index.json, never written). */
+/** The synthetic page's id (its file: pages/__type.json, never written). */
 export const SPECIMEN_PAGE = '__type';
 
 /** The specimen page: { sections } with one Text widget per style. */
@@ -35,6 +35,7 @@ export function typeSpecimen(content) {
     path: TYPE_SPECIMEN,
     id: SPECIMEN_PAGE,
     pid: 'pag-type',
+    file: `pages/${SPECIMEN_PAGE}.json`,
     page: SPECIMEN_PAGE,
     title: 'Typography',
     description: '',

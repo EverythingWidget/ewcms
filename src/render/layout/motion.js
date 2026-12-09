@@ -122,7 +122,7 @@ export function motionProblems(content, { files = null } = {}) {
   const animations = content.animations?.animations || {};
   const out = [];
   for (const [id, page] of Object.entries(content.pages || {})) {
-    const file = pageFile(id);
+    const file = pageFile(id, content);
     if (files && !files.has(file)) continue;
     for (const [widget, , at, j] of eachWidget(page?.sections)) {
       const where = `${contentPath(file)}: section ${at + 1}, widget ${j + 1} (${widget.type})`;

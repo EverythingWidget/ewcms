@@ -4,7 +4,7 @@
  *
  *   const live = editorState({ files, path: '/about/', pages: 12, update: 'available' });
  *
- *   files    the site's content files ({ 'pages/index.json': …, 'header.json': … }); default
+ *   files    the site's content files ({ 'routes.json': …, 'pages/pag-boha.json': …, 'header.json': … }); default
  *            none (siteFiles() fetches the dev server's, as the editor does; <EditorState>
  *            does that for you)
  *   path     the page the preview shows ('/'): its row in the pages list gets the active fill
@@ -38,18 +38,21 @@ const MADE_UP = [
   'Legal',
 ];
 
-/** `files` with `n` made-up pages added (pages/<slug>/index.json), the first half linked in the header. */
+/** `files` with `n` made-up pages added (pages/<id>.json at /<slug>/), the first half linked in the header. */
 export function withPages(files, n = 12) {
   const out = structuredClone(files);
   const header = out['header.json'] || { version: 1, header: [] };
   const links = [...(header.header || [])];
+  const routing = out['routes.json'] || { version: 1, routes: {} };
+  const routes = { ...routing.routes };
   for (let i = 0; i < n; i++) {
     const title =
       MADE_UP[i % MADE_UP.length] +
       (i >= MADE_UP.length ? ` ${1 + Math.floor(i / MADE_UP.length)}` : '');
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const id = `pag-mk${String(i).padStart(2, '0')}`;
-    out[`pages/${slug}/index.json`] = {
+    routes[`/${slug}/`] = id;
+    out[`pages/${id}.json`] = {
       version: 1,
       kind: 'page',
       id,
@@ -59,6 +62,7 @@ export function withPages(files, n = 12) {
     if (i < n / 2) links.push({ label: title, page: id });
   }
   out['header.json'] = { ...header, header: links };
+  out['routes.json'] = { ...routing, routes };
   return out;
 }
 

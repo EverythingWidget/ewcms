@@ -186,18 +186,18 @@ test('a normal page: a widget with an item; without one its bound fields are emp
     source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
   };
   const page = [newSection(ids, [heading])];
-  const html = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
+  const html = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
   assert.match(html, /Noor Vermeer, model/);
   assert.match(html, new RegExp(noor.body.slice(0, 20)));
   delete heading.source;
-  const empty = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
+  const empty = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
   assert.doesNotMatch(empty, /Noor/);
   // every field part missing: the widget isn't on the site (its own text "Featured" too)
   assert.doesNotMatch(empty, /Featured|wgt--text/);
   // one of two missing: the rest shows, the missing part is empty
   heading.source = { mode: 'item', from: 'people', id: 'itm-qw7b' };
   heading.body[2].text = [{ t: 'Agent: ' }, { property: 'zz' }, { t: '.' }];
-  const some = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
+  const some = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
   assert.match(some, /Noor Vermeer, model/);
   assert.match(some, /Agent: \./);
   assert.doesNotMatch(some, /data-no-value/);
@@ -205,7 +205,7 @@ test('a normal page: a widget with an item; without one its bound fields are emp
   delete heading.source;
   setEditable(true);
   try {
-    const ed = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
+    const ed = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
     assert.match(ed, /data-property="title" data-format="\{value\}, model" data-unknown>\{title\}/);
     // every field missing: dimmed in the editor, with the names (no layout change)
     assert.match(ed, /data-no-value="No value for \{title\}, \{body\}"/);
@@ -293,7 +293,7 @@ test('validation: the shape of bindings and items', () => {
 
     sections: [newSection(ids, [{ ...newWidget(type, ids), ...patch }])],
   });
-  const F = 'pages/x/index.json';
+  const F = 'pages/pag-xpage.json';
   assert.deepEqual(
     checkContent(F, page({ label: [{ property: 'role', format: 'A {value}' }] })),
     [],
@@ -340,17 +340,21 @@ test('Save refuses bindings that do not fit the schema', () => {
       path.join(root, isRootFile(f) ? 'content' : 'content/en', f),
     );
   }
-  const F = 'pages/x/index.json';
-  fs.mkdirSync(path.join(root, 'content/en/pages/x'), { recursive: true });
+  const F = 'pages/pag-xpage.json';
+  fs.mkdirSync(path.join(root, 'content/en/pages'), { recursive: true });
   fs.writeFileSync(
     path.join(root, 'content/en', F),
-    '{ "version": 1, "kind": "page", "id": "pag-xxxx" }',
+    '{ "version": 1, "kind": "page", "id": "pag-xpage" }',
+  );
+  fs.writeFileSync(
+    path.join(root, 'content/routes.json'),
+    '{ "version": 1, "routes": { "/x/": "pag-xpage" } }',
   );
   const ids = new Set();
   const page = (title) => ({
     version: 1,
     kind: 'page',
-    id: 'pag-t005',
+    id: 'pag-xpage',
 
     sections: [
       newSection(ids, [
@@ -393,7 +397,7 @@ test('a Image in the first section loads at once; further down it loads lazily (
   const ids = new Set();
   const image = (src) => ({ ...newWidget('image', ids), src });
   const page = [newSection(ids, [image('media/a.jpg')]), newSection(ids, [image('media/b.jpg')])];
-  const html = renderSections(content, { id: 'x' }, 'pages/x/index.json', page);
+  const html = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
   const tags = html.match(/<img[^>]*>/g);
   assert.equal(tags.length, 2);
   assert.match(tags[0], /loading="eager"[\s\S]*fetchpriority="high"/);

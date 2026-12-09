@@ -2,19 +2,17 @@
  * Every page of the site, derived from content. The prerender step writes one
  * static HTML file per route; the client router fetches those same files.
  *
- * Routes come from content/en/pages/: every page is a folder, its URL, with the page's own
- * file index.json inside (page ids: "home", "people", "people/whatever", "people/[person]"):
+ * Routes come from content/routes.json (route-table.js): each path to a page id, the page's
+ * file pages/<page id>.json. Page ids here are the routes' keys ("home", "people",
+ * "people/whatever", "people/[person]"):
  *
- *   pages/index.json                     /                 home (pages/404/index.json is 404.html)
- *   pages/people/index.json              /people/
- *   pages/people/whatever/index.json     /people/whatever/ a fixed page; when an item has the
- *                                                          same slug, this one wins over the template
- *   pages/people/[person]/index.json     /people/<slug>/   a [param] page: one page per item its
- *                                                          main widget matches
- *   pages/people/[person]/[year]/index.json
- *                                        /people/<slug>/<year>/  a [param] page in a [param]
- *                                                          page: for each page of the one
- *                                                          around it, one per value of its own
+ *   "/"                     home ("/404/" is 404.html)
+ *   "/people/"              /people/
+ *   "/people/whatever/"     a fixed page; when an item has the same slug, this one wins over
+ *                           the :param route
+ *   "/people/:person/"      a [param] page: one page per item its main widget matches
+ *   "/people/:person/:year/"  a [param] page in a [param] page: for each page of the one
+ *                           around it, one per value of its own
  *
  * Which pages a [param] page has: its main widget decides ("main": "<widget id>", a From URL
  * widget, layout/source.js). Each param of the address matches a property of the main widget's
@@ -22,17 +20,17 @@
  * items that match the params above, one page per value of its own param's property among them
  * (a URL part: the slug, or the value slugified), the first of those its item. A page exists
  * when at least one item matches; no main widget, or a param without a property to match: no pages
- * (a warning). A [param] folder holds only its page and maybe one more [param] folder. Item
+ * (a warning). A [param] route has only one more [param] route under it. Item
  * pages get `params` ({ person: "eeliya", year: "2018" }), `items` (each param's item), `album`
  * (their own), `source` (the main widget's), `count` (how many items match) and `members` (their
  * ids: an item's link goes to the page it is on).
  *
- * A folder's own page can be turned off ("ownPage": false in its index.json): its URL then
+ * A page with sub pages can turn its own page off ("ownPage": false in its file): its URL then
  * redirects (302) to its first sub page, the first one in the menu (header.json) or else the first
- * in the folder: the route keeps its path for the editor, gets `redirect` (that page's path),
+ * under it: the route keeps its path for the editor, gets `redirect` (that page's path),
  * links to it go straight there (hrefs.js), and the build writes a redirect instead of the page.
  *
- * Folders nest to any depth. Every page is its list of sections of widgets (src/render/layout/). Its
+ * Paths nest to any depth. Every page is its list of sections of widgets (src/render/layout/). Its
  * "view" (the class of <main> and <html data-page>, for the styles) is its "view" key,
  * else the built-in name of the same page (home, photography, people, places, projects,
  * about, 404), else "page"; templates default to "album" (no footer).
@@ -157,12 +155,11 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
   const routes = [];
   const memo = new Map();
 
-  // Curtain text and transition of a page live in its own file, content/en/pages/<id>/index.json.
   const pageCurtain = (id, title) => ({
     curtain: curtainOf(pages[id]?.curtainText, title),
-    curtainEdit: editRef(pageFile(id), ['curtainText']),
+    curtainEdit: editRef(pageFile(id, content), ['curtainText']),
     transition: pages[id]?.transition,
-    transitionEdit: editRef(pageFile(id), ['transition']),
+    transitionEdit: editRef(pageFile(id, content), ['transition']),
   });
 
   for (const id of ids) {
@@ -173,7 +170,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       continue;
     }
     if (segments.some(isParam)) {
-      warnings.push(`${pageFile(id)}: a [param] folder holds only another [param] folder: no page`);
+      warnings.push(`${pageFile(id, content)}: a [param] route has only [param] routes under it: no page`);
       continue;
     }
     const meta = page.meta || {};
@@ -185,6 +182,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       path: pathOfId(id),
       id,
       pid: page.id,
+      file: pageFile(id, content),
       page: page.view || NAMED_VIEWS[id] || 'page',
       ...(id === '404' ? { out: '404.html' } : {}),
       title,
@@ -204,7 +202,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       .filter((s) => !s.template && s.id !== r.id && parentId(s.id) === r.id)
       .sort((a, b) => rankOf(a.pid) - rankOf(b.pid));
     if (!subs.length) {
-      warnings.push(`${pageFile(r.id)}: "ownPage": false, but it has no sub page to open: kept`);
+      warnings.push(`${pageFile(r.id, content)}: "ownPage": false, but it has no sub page to open: kept`);
       continue;
     }
     Object.assign(r, { redirect: subs[0].path, noindex: true });
@@ -221,9 +219,9 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
     memo.set(id, []); // a loop can't recurse
     const out = [];
     const up = parentId(id);
-    const file = pageFile(id);
+    const file = pageFile(id, content);
     if (!up) {
-      warnings.push(`${file}: no [param] folder at the root: no pages`);
+      warnings.push(`${file}: no [param] route at the root: no pages`);
       return out;
     }
     const problem = mainProblem(content, id);
@@ -328,7 +326,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
   }
 
   function itemRoute(id, tpl, at) {
-    const file = pageFile(id);
+    const file = pageFile(id, content);
     const { source } = at;
     const meta = tpl.meta || {}; // defaults of its item pages
     // its section: the page around it ("People"), or in a template the item around it

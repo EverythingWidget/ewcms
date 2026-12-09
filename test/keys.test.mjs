@@ -26,7 +26,7 @@ async function loadKeys() {
     const undoToast = (s, msg) => calls.push(['toast', msg]);
     const layerWidget = (s, f, at, j, d) => calls.push(['layer', d]);
     const removeWidgets = (s, f, at, ids) => (calls.push(['remove', ids]), true);
-    const targetFile = () => 'pages/index.json';
+    const targetFile = () => 'pages/pag-home.json';
     const nudgeStep = (big) => (big ? 4 : 1);
     const selectedIds = (u) => (u.multi.length ? u.multi : u.widget ? [u.widget] : []);
     class Element {}

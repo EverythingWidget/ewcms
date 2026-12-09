@@ -14,7 +14,7 @@ useTestEnv();
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 const real = (p) => fs.realpathSync(p);
 
-/** A repo with content/en/pages/a/index.json and c/index.json, pushed to a bare "origin". */
+/** A repo with content/en/pages/pag-aaaa.json and pag-cccc.json, pushed to a bare "origin". */
 function repo() {
   const dir = tempDir('publish-');
   const origin = path.join(dir, 'origin.git');
@@ -24,7 +24,7 @@ function repo() {
   // before any write: git sees the temp repo, nothing else
   assert.equal(real(git(root, 'rev-parse', '--show-toplevel')), real(root));
   assert.equal(real(path.resolve(root, git(root, 'rev-parse', '--git-dir'))), real(`${root}/.git`));
-  for (const f of ['a/index.json', 'c/index.json', 'index.json']) {
+  for (const f of ['pag-aaaa.json', 'pag-cccc.json', 'pag-home.json']) {
     const file = path.join(root, 'content/en/pages', f);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `{ "title": "${f}" }\n`);
@@ -39,8 +39,8 @@ function repo() {
 
 test('publish: a git mv rename commits the new path and the removal of the old one', async () => {
   const { root, origin } = repo();
-  git(root, 'mv', 'content/en/pages/a', 'content/en/pages/b');
-  fs.rmSync(path.join(root, 'content/en/pages/c'), { recursive: true });
+  git(root, 'mv', 'content/en/pages/pag-aaaa.json', 'content/en/pages/pag-bbbb.json');
+  fs.rmSync(path.join(root, 'content/en/pages/pag-cccc.json'));
   fs.appendFileSync(path.join(root, 'notes.txt'), 'staged, not content\n');
   git(root, 'add', 'notes.txt');
 
@@ -48,9 +48,9 @@ test('publish: a git mv rename commits the new path and the removal of the old o
   assert.deepEqual(
     s.files.map((f) => `${f.status} ${f.name || f.path}`),
     [
-      'deleted pages/a/index.json',
-      'new pages/b/index.json',
-      'deleted pages/c/index.json',
+      'deleted pages/pag-aaaa.json',
+      'new pages/pag-bbbb.json',
+      'deleted pages/pag-cccc.json',
       'modified notes.txt',
     ],
   );
@@ -58,8 +58,8 @@ test('publish: a git mv rename commits the new path and the removal of the old o
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const files = git(origin, 'ls-tree', '-r', '--name-only', 'main').split('\n');
   assert.deepEqual(files, [
-    'content/en/pages/b/index.json',
-    'content/en/pages/index.json',
+    'content/en/pages/pag-bbbb.json',
+    'content/en/pages/pag-home.json',
     'notes.txt',
   ]);
   // the staged change outside content/ is in the commit too: nothing left

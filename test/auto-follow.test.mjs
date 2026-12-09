@@ -18,7 +18,7 @@ import {
   placeWidget,
 } from '../src/editor/layout-ops.js';
 
-const F = 'pages/t/index.json';
+const F = 'pages/pag-tpage.json';
 const pos = (row, rows, col = 1, span = 120) => ({ col, span, row, rows });
 const at = (id, p, more = {}) => lay({ id, type: 'text', size: 'rows', pos: p, ...more });
 const to = (id, gap = 0) => ({ to: id, gap });

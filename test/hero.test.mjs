@@ -112,8 +112,8 @@ test('the hero takes its widget area; an Auto hero what its section leaves', () 
 });
 
 test('an unfilled Hero renders in the preview; no path is a plain error', () => {
-  const file = 'pages/about/index.json';
-  const data = JSON.parse(read('test/fixtures/site-a/content/en/pages/about/index.json'));
+  const file = 'pages/pag-lyos.json';
+  const data = JSON.parse(read('test/fixtures/site-a/content/en/pages/pag-lyos.json'));
   const store = createStore();
   store.load({ [file]: data });
   addSection(store, file);

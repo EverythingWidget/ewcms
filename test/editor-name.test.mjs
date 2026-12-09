@@ -60,11 +60,12 @@ test('no storage paths in visible editor text (Publish allowlisted)', () => {
 });
 
 const FILES = {
+  'routes.json': { version: 1, routes: { '/': 'pag-home', '/about/': 'pag-about' } },
   'sources/people.json': { version: 1, items: [{ id: 'a' }, { id: 'b' }] },
   'sources/people.schema.json': { label: 'People' },
   'sources/places.json': { version: 1, items: [] },
-  'pages/index.json': {},
-  'pages/about/index.json': { meta: { title: 'About us' } },
+  'pages/pag-home.json': {},
+  'pages/pag-about.json': { meta: { title: 'About us' } },
   'templates/tpl-abcd.json': { name: 'Album card' },
   'site.json': {},
 };
@@ -74,11 +75,11 @@ test('editorName: sources, pages, templates, shared files', () => {
   assert.equal(editorName('people', FILES), 'People');
   assert.equal(editorName('sources/places.json', FILES), 'Places');
   assert.equal(editorName('sources/people.schema.json', FILES), 'People schema');
-  assert.equal(editorName('pages/index.json', FILES), 'Home');
-  assert.equal(editorName('pages/about/index.json', FILES), 'About us');
+  assert.equal(editorName('pages/pag-home.json', FILES), 'Home');
+  assert.equal(editorName('pages/pag-about.json', FILES), 'About us');
   assert.equal(editorName('templates/tpl-abcd.json', FILES), 'Album card');
   assert.equal(editorName('site.json', FILES), 'Site settings');
-  assert.equal(editorNames(['pages/index.json', 'sources/people.json'], FILES), 'Home, People');
+  assert.equal(editorNames(['pages/pag-home.json', 'sources/people.json'], FILES), 'Home, People');
 });
 
 test('imageName: file name, folder only when the file name repeats', () => {
@@ -133,11 +134,12 @@ test('no raw content pointers ("sections / #", "widgets / #", "header / #") in v
 });
 
 const WHERE_FILES = {
-  'pages/about/index.json': {
+  'routes.json': { version: 1, routes: { '/': 'pag-home', '/about/': 'pag-about' } },
+  'pages/pag-about.json': {
     title: 'About',
     sections: [{ widgets: [{ id: 'wdg-a', type: 'image', src: 'about/x.jpg' }] }],
   },
-  'pages/index.json': {
+  'pages/pag-home.json': {
     sections: [
       {
         widgets: [
@@ -156,9 +158,9 @@ const WHERE_FILES = {
 
 test('editorWhere: where a value is, in editor terms', () => {
   const w = (f, p) => editorWhere(f, p, WHERE_FILES);
-  assert.equal(w('pages/about/index.json', '/sections/0/widgets/0/src'), 'About › Section 1 › Image');
+  assert.equal(w('pages/pag-about.json', '/sections/0/widgets/0/src'), 'About › Section 1 › Image');
   assert.equal(
-    w('pages/index.json', '/sections/0/widgets/0/images/2/src'),
+    w('pages/pag-home.json', '/sections/0/widgets/0/images/2/src'),
     'Home › Section 1 › Hero › Image 3',
   );
   assert.equal(w('sources/people.json', '/items/0/cover'), 'People › Noor Vermeer › Cover photo');

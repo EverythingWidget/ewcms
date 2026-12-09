@@ -23,7 +23,7 @@ const page = (w) => ({
   sections: [{ id: 'sec-abcd', widgets: [w] }],
 });
 const tpl = (w) => template({ name: 'T', clickable: false, widgets: [w] });
-const onPage = (w) => checkContent('pages/index.json', page(w)).map((p) => p.replace(/^.*?: /, ''));
+const onPage = (w) => checkContent('pages/pag-home.json', page(w)).map((p) => p.replace(/^.*?: /, ''));
 const inTemplate = (w) =>
   checkContent('templates/tpl-test.json', tpl(w)).map((p) => p.replace(/^.*?: /, ''));
 

@@ -99,7 +99,7 @@ test('links: loops are found; validation rejects unknown, other sections, self, 
   assert.equal(makesLoop(widgets, 'wdg-aaaa', 'wdg-aaaa'), true);
   assert.equal(makesLoop(widgets, 'wdg-cccc', 'wdg-aaaa'), false);
   assert.deepEqual(linkProblems(widgets), []);
-  const F = 'pages/t/index.json';
+  const F = 'pages/pag-tpage.json';
   const page = (s1, s2 = []) => ({
     version: 1,
     kind: 'page',
@@ -142,7 +142,7 @@ test('links: loops are found; validation rejects unknown, other sections, self, 
 });
 
 test('editor: link, drag a follower (its gap changes), unlink; a new widget follows the one it lands under', () => {
-  const F = 'pages/t/index.json';
+  const F = 'pages/pag-tpage.json';
   const pos = (row, rows) => ({ col: 1, span: 120, row, rows });
   // fixed rows: these widgets' stored rows are what links settle on
   const at = (id, p) => lay({ id, type: 'text', size: 'rows', pos: p });
@@ -195,7 +195,7 @@ test('editor: link, drag a follower (its gap changes), unlink; a new widget foll
 });
 
 test('editor: phone links are separate; the first phone move brings the desktop link along', () => {
-  const F = 'pages/t/index.json';
+  const F = 'pages/pag-tpage.json';
   const store = createStore();
   store.load({
     [F]: {

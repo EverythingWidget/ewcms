@@ -64,7 +64,7 @@ function render(t, listConfig = {}) {
     config: { ...w.config, template: 'tpl-need', columns: '1', ...listConfig },
   };
   const [html, seen] = warnings(() =>
-    renderSections({ ...ctx0, route: page, routes, curtains: {} }, page, 'pages/t/index.json', [
+    renderSections({ ...ctx0, route: page, routes, curtains: {} }, page, 'pages/pag-tpage.json', [
       newSection(ids, [widget]),
     ]),
   );
@@ -153,7 +153,7 @@ test('validator: config.needs is a list of property names (template and page wid
       },
     ],
   };
-  assert.ok(checkContent('pages/x/index.json', page).some((m) => /config.needs/.test(m)));
+  assert.ok(checkContent('pages/pag-xpage.json', page).some((m) => /config.needs/.test(m)));
 });
 
 test("validator: a property in a link's href says to put it in the link itself (the href bug)", () => {

@@ -60,7 +60,7 @@ export function renderRoute(route, content, { editable = false, unbuilt = false 
   const shown = content.site ? content : { ...content, site };
   const ctx = contextOf(route, shown, unbuilt);
   // route.file: a page whose sections are another file's (a synced section's view, synced-preview.js)
-  const file = route.file || pageFile(route.id);
+  const file = route.file || pageFile(route.id, shown);
   const page = shown.pages?.[route.id];
   const view =
     renderBackdrop(ctx, page?.backdrop) + renderSections(ctx, route, file, page?.sections);

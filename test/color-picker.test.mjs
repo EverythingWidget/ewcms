@@ -139,7 +139,7 @@ test("no native color input is left; a role's custom colour uses ColorPickerPopo
 
 test('a colour picker session is one undo step: open, drags and typed values, close', () => {
   const store = createStore();
-  const file = 'pages/x/index.json';
+  const file = 'pages/pag-xpage.json';
   store.load({ [file]: { palette: [null, '#2a241e', null, null, null] } });
   const key = `color:${file}#/palette/1`;
   const set = (hex) => store.set(file, '/palette/1', hex, { key, source: 'panel' });

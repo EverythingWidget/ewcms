@@ -14,7 +14,7 @@ import {
   FOOTER,
   HEADER,
   IMAGES,
-  REDIRECTS,
+  ROUTES,
   SITE,
   STRINGS,
   pageFile,
@@ -42,12 +42,12 @@ const people = sourceFile('people');
 
 test('needsReload: the file decides; a source, schema or page only when the routes changed', () => {
   // in place, always
-  for (const f of [templateFile('tpl-ab12'), FOOTER, ANIMATIONS, REDIRECTS])
+  for (const f of [templateFile('tpl-ab12'), FOOTER, ANIMATIONS])
     assert.equal(needsReload([f], { routes: true }), false, f);
   // the menu and what every page shows around its sections: always
   for (const f of [HEADER, SITE, IMAGES, STRINGS]) assert.equal(needsReload([f]), true, f);
   // routes files: as the routes say
-  for (const f of [people, schemaFile('people'), pageFile('about'), pageFile('home')]) {
+  for (const f of [people, schemaFile('people'), ROUTES, pageFile('about', files), pageFile('home', files)]) {
     assert.ok(routesFile(f), f);
     assert.equal(needsReload([f]), false, f);
     assert.equal(needsReload([f], { routes: true }), true, f);
@@ -108,7 +108,7 @@ test("routesKey: items added, removed or moved, slugs and the menu's names chang
   assert.equal(routesKey(unlisted), before);
   // a page that has no page of its own any more (ownPage): its 302 is a route change
   assert.notEqual(
-    edit((f) => (f[pageFile('photography')].ownPage = false)),
+    edit((f) => (f[pageFile('photography', f)].ownPage = false)),
     key,
   );
 });
@@ -163,7 +163,7 @@ test("the template editor's preview: its one List rendered again from its edits 
   const session = 'tab-1';
   const drafts = { [session]: { [T]: card() } };
   const path = templatePreviewPath('tpl-ab12');
-  const file = pageFile(PREVIEW_PAGE);
+  const file = `pages/${PREVIEW_PAGE}.json`;
   const r = editorRender(SITE_A, { files: drafts[session], path, file, ids: ['sec-tplp'] });
   assert.equal(r.error, undefined, r.error);
   assert.match(r.html['sec-tplp'], /data-sec="sec-tplp"/);
@@ -174,7 +174,7 @@ test("the template editor's preview: its one List rendered again from its edits 
   assert.doesNotMatch(again.html['sec-tplp'], /<a class="li/);
   // another page's file, a template that doesn't exist: refused
   assert.ok(
-    editorRender(SITE_A, { files: drafts[session], path, file: pageFile('about'), ids: [] }).error,
+    editorRender(SITE_A, { files: drafts[session], path, file: pageFile('about', files), ids: [] }).error,
   );
   assert.ok(
     editorRender(SITE_A, {
@@ -193,7 +193,7 @@ test("the template editor's preview: its one List rendered again from its edits 
 
 test('swapSections: a page that is no file (the template preview) swaps each section in place', () => {
   const { document } = parseHTML(
-    '<div data-router-view data-page-file="pages/__template/index.json"><section data-sec="sec-tplp">old</section><section data-sec="sec-x">x</section></div>',
+    '<div data-router-view data-page-file="pages/__template.json"><section data-sec="sec-tplp">old</section><section data-sec="sec-x">x</section></div>',
   );
   const view = document.querySelector('[data-router-view]');
   swapSections(
@@ -209,13 +209,13 @@ test('swapSections: a page that is no file (the template preview) swaps each sec
 
 test('swapWidget: a Text edit ended swaps only its widget, its section and the others stay (G3)', () => {
   const { document } = parseHTML(
-    '<div data-router-view data-page-file="pages/index.json"><section data-sec="sec-a"><div data-widget="wdg-t" style="--fr: 3; --frs: 9">old</div><div data-widget="wdg-p"><img></div></section></div>',
+    '<div data-router-view data-page-file="pages/pag-boha.json"><section data-sec="sec-a"><div data-widget="wdg-t" style="--fr: 3; --frs: 9">old</div><div data-widget="wdg-p"><img></div></section></div>',
   );
   globalThis.CSS ??= { escape: (v) => v };
   const view = document.querySelector('[data-router-view]');
   const sec = view.querySelector('[data-sec]');
   const img = view.querySelector('img');
-  const store = { current: { 'pages/index.json': { sections: [{ id: 'sec-a', widgets: [] }] } } };
+  const store = { current: { 'pages/pag-boha.json': { sections: [{ id: 'sec-a', widgets: [] }] } } };
   const html = {
     'sec-a':
       '<section data-sec="sec-a"><div data-widget="wdg-t">new</div><div data-widget="wdg-p"><img></div></section>',
@@ -270,7 +270,7 @@ test('G13: a content change re-renders the section in place, unless its text was
 
 /** A page with one section: a button (its label marked) and a hero (its name in words). */
 function patchPage() {
-  const F = 'pages/index.json';
+  const F = 'pages/pag-boha.json';
   const { document } = parseHTML(
     `<div data-router-view data-page-file="${F}"><section data-sec="sec-a">` +
       `<div data-widget="wdg-b"><div class="buttonwidget"><a class="btn glass" href="/x"><span data-edit="${F}#/sections/0/widgets/0/label">Go</span></a></div></div>` +

@@ -15,7 +15,7 @@ const { flushSync: flush } = await import(
 );
 const watch = (store, read) => watchWith(store, read, flush);
 
-const FILE = 'en/pages/index.json';
+const FILE = 'en/pages/pag-home.json';
 const BASE = '/sections/0/widgets/0';
 const page = () => ({
   sections: [{ id: 'sec-1', widgets: [{ id: 'wdg-1', type: 'list', config: { columns: '3' } }] }],

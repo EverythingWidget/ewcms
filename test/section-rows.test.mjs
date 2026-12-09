@@ -6,7 +6,7 @@ import { createStore } from '../src/editor/store.js';
 import { setSectionRows } from '../src/editor/layout-ops.js';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
-const P = 'pages/index.json';
+const P = 'pages/pag-home.json';
 const page = () => ({
   version: 1,
   kind: 'page',

@@ -12,7 +12,7 @@
   let { live, file, actions } = $props();
 
   const uid = $props.id();
-  const template = $derived(isTemplate(pageIdOf(file) || ''));
+  const template = $derived(isTemplate(pageIdOf(file, live.files) || ''));
 
   const seo = $derived.by(() => {
     const route = live.routeOf(ui.path);

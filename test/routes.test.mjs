@@ -3,20 +3,22 @@ import assert from 'node:assert/strict';
 import { paramPage } from '../scripts/test-layout.mjs';
 import { buildRoutes, pathOfId, sitemapXml } from '../src/render/routes.js';
 import { contentFromFiles, isContentFile, pageFile, pageIdOf } from '../src/render/files.js';
+import { checkContent } from '../src/render/validate.js';
+import { routed } from './helpers/routed.mjs';
 import { itemHref, slugify } from '../src/render/helpers.js';
 
 const site = { name: 'Site', title: 'Site home', description: 'd' };
-const content = (files) => contentFromFiles({ 'site.json': site, ...files });
+const content = (files) => contentFromFiles(routed({ 'site.json': site, ...files }));
 const paths = (c) => buildRoutes(c).routes.map((r) => r.path);
 
 test('folders mirror URLs, in tree order', () => {
   const c = content({
-    'pages/index.json': {},
-    'pages/404/index.json': {},
-    'pages/people/index.json': { title: 'People' },
-    'pages/people/whatever/index.json': {},
-    'pages/people/whatever/deep/index.json': {},
-    'pages/about/index.json': {},
+    'home': {},
+    '404': {},
+    'people': { title: 'People' },
+    'people/whatever': {},
+    'people/whatever/deep': {},
+    'about': {},
   });
   assert.deepEqual(paths(c), [
     '/',
@@ -37,8 +39,8 @@ test('folders mirror URLs, in tree order', () => {
 
 test('[param] template: a page per item, slug property or slugified name', () => {
   const c = content({
-    'pages/people/index.json': {},
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
+    'people': {},
+    'people/[person]': paramPage('people/[person]', 'people'),
     'sources/people.json': {
       version: 1,
       kind: 'page',
@@ -54,7 +56,7 @@ test('[param] template: a page per item, slug property or slugified name', () =>
   );
   const noor = r[1];
   assert.equal(noor.page, 'album');
-  assert.equal(noor.template, 'pages/people/[person]/index.json');
+  assert.equal(noor.template, pageFile('people/[person]', c));
   assert.equal(noor.section, 'People');
   assert.ok(!('nextPath' in noor)); // no next link (it comes back as a widget)
   assert.equal(noor.title, 'Noor | People | Site');
@@ -66,8 +68,8 @@ test('[param] template: a page per item, slug property or slugified name', () =>
 
 test('a fixed page beats the template for the same slug', () => {
   const c = content({
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
-    'pages/people/noor/index.json': { title: 'Mine' },
+    'people/[person]': paramPage('people/[person]', 'people'),
+    'people/noor': { title: 'Mine' },
     'sources/people.json': {
       version: 1,
       kind: 'page',
@@ -92,8 +94,8 @@ test('a fixed page beats the template for the same slug', () => {
 
 test('missing, invalid and duplicate slugs warn and get no page', () => {
   const c = content({
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
-    'pages/places/[place]/index.json': paramPage('places/[place]', 'nope'),
+    'people/[person]': paramPage('people/[person]', 'people'),
+    'places/[place]': paramPage('places/[place]', 'nope'),
     'sources/people.json': {
       version: 1,
       kind: 'page',
@@ -115,25 +117,21 @@ test('missing, invalid and duplicate slugs warn and get no page', () => {
 });
 
 test('content file names', () => {
-  assert.ok(isContentFile('pages/people/[person]/index.json'));
-  assert.ok(isContentFile('pages/a/b/index.json'));
-  assert.ok(!isContentFile('pages/a/b/c.json')); // a page is a folder with index.json
+  assert.ok(isContentFile('pages/pag-k3x9.json')); // a page is pages/<its id>.json
+  assert.ok(!isContentFile('pages/a/b/index.json'));
   assert.ok(!isContentFile('pages/about.json'));
-  assert.ok(!isContentFile('pages/[slug]/index.json'));
   assert.ok(!isContentFile('sources/a/b.json'));
   assert.ok(!isContentFile('pages/a/../b.json'));
-  assert.equal(pageIdOf('pages/people/[person]/index.json'), 'people/[person]');
-  assert.equal(pageIdOf('pages/index.json'), 'home');
-  assert.equal(pageIdOf('pages/people/whatever/index.json'), 'people/whatever');
+  const files = routed({ home: {}, people: {}, 'people/[person]': {}, 'a/b': {} });
   for (const id of ['home', 'people', 'people/[person]', 'a/b'])
-    assert.equal(pageIdOf(pageFile(id)), id);
+    assert.equal(pageIdOf(pageFile(id, files), files), id);
   assert.equal(slugify('  Kasteel de Haar! '), 'kasteel-de-haar');
 });
 
 test('placeholder items: noindex, so not in the sitemap', () => {
   const c = content({
-    'pages/people/index.json': {},
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
+    'people': {},
+    'people/[person]': paramPage('people/[person]', 'people'),
     'sources/people.json': {
       version: 1,
       kind: 'page',
@@ -152,7 +150,7 @@ test('placeholder items: noindex, so not in the sitemap', () => {
 
 test('a name that makes no slug says so', () => {
   const c = content({
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
+    'people/[person]': paramPage('people/[person]', 'people'),
     'sources/people.json': { version: 1, items: [{ name: '??? //' }, {}] },
   });
   assert.deepEqual(buildRoutes(c).warnings, [
@@ -164,9 +162,9 @@ test('a name that makes no slug says so', () => {
 /** People, and a shoots source whose items name their person (by slug or id) and a year. */
 const nested = (extra = {}) =>
   content({
-    'pages/people/index.json': { title: 'People' },
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
-    'pages/people/[person]/[year]/index.json': paramPage('people/[person]/[year]', 'shoots', {
+    'people': { title: 'People' },
+    'people/[person]': paramPage('people/[person]', 'people'),
+    'people/[person]/[year]': paramPage('people/[person]/[year]', 'shoots', {
       person: 'person',
       year: 'year',
     }),
@@ -216,13 +214,13 @@ test('nested [param] folders: a page per outer page and matching item, named par
   assert.equal(year.album.id, 'sec-1');
   assert.equal(year.parent, '/people/noor/');
   assert.equal(year.section, 'Noor'); // its outer page's name
-  assert.equal(year.template, 'pages/people/[person]/[year]/index.json');
+  assert.equal(year.template, pageFile('people/[person]/[year]', nested()));
   assert.equal(pathOfId('people/[person]/[year]'), '/people/:person/:year/');
   assert.equal(pathOfId('people/[person]'), '/people/:person/');
 });
 
 test('nested [param] folders: a fixed page wins, and gets no pages under it', () => {
-  const r = buildRoutes(nested({ 'pages/people/daan/index.json': { title: 'Mine' } })).routes;
+  const r = buildRoutes(nested({ 'people/daan': { title: 'Mine' } })).routes;
   assert.deepEqual(
     r.filter((x) => x.id === 'people/[person]/[year]').map((x) => x.path),
     ['/people/noor/2024/'], // daan is a fixed page: no items under it
@@ -233,7 +231,7 @@ test('nested [param] folders: Any or a missing property on the main widget build
   const inner = (rules) => {
     const p = paramPage('people/[person]/[year]', 'shoots');
     p.sections[0].widgets[0].source.where.rules = rules;
-    return { 'pages/people/[person]/[year]/index.json': p };
+    return { 'people/[person]/[year]': p };
   };
   const years = (c) => c.routes.filter((x) => x.id === 'people/[person]/[year]');
   // [person] on Any: every shoot under every person, the same page twice: no pages
@@ -281,14 +279,14 @@ test('nested [param] folders: Any or a missing property on the main widget build
 });
 
 test('nested [param] folders: a page in one is no page; hrefs go to the item pages', () => {
-  const c = nested({ 'pages/people/[person]/extra/index.json': {} });
+  const c = nested({ 'people/[person]/extra': {} });
   const { routes, warnings } = buildRoutes(c);
   assert.ok(!routes.some((r) => r.path.includes('extra')));
-  assert.match(warnings.join('\n'), /holds only another \[param\] folder/);
+  assert.match(warnings.join('\n'), /a \[param\] route has only \[param\] routes under it/);
   const ctx = { ...c, routes };
   assert.equal(itemHref(ctx, 'people', c.sources.people[1]), '/people/daan/');
   assert.equal(itemHref(ctx, 'shoots', c.sources.shoots[0]), '/people/noor/2024/');
-  assert.ok(!isContentFile('pages/[a]/[b]/index.json')); // never at the root
-  assert.ok(isContentFile('pages/a/[b]/[c]/index.json'));
-  assert.equal(pageIdOf('pages/a/[b]/[c]/index.json'), 'a/[b]/[c]');
+  const table = (path) => ({ version: 1, routes: { [path]: { page: 'pag-t001', source: 's' } } });
+  assert.match(checkContent('routes.json', table('/:a/:b/')).join(), /root/); // never at the root
+  assert.deepEqual(checkContent('routes.json', table('/a/:b/:c/')), []);
 });

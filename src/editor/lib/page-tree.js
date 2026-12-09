@@ -22,14 +22,14 @@ const join = (level, name) => (level ? `${level}/${name}` : name);
 
 const byId = (a, b) => (a === 'home' ? -1 : b === 'home' ? 1 : a < b ? -1 : 1);
 
-export const pageIds = (files) => Object.keys(files).map(pageIdOf).filter(Boolean).sort(byId);
+export const pageIds = (files) => Object.keys(files).map((f) => pageIdOf(f, files)).filter(Boolean).sort(byId);
 
 export const levelPage = (level) => level || 'home';
 
 export function titleOf(files, id) {
   if (id === 'home') return 'Home';
   if (isTemplate(id)) return nameOf(id);
-  const d = files[pageFile(id)] || {};
+  const d = files[pageFile(id, files)] || {};
   return d.meta?.title || pageTitle(d) || titleCase(nameOf(id));
 }
 
@@ -45,18 +45,18 @@ export function segOf(id, level) {
 }
 
 export const ownPageOn = (files, level) =>
-  !level || (files[pageFile(level)] || {}).ownPage !== false;
+  !level || (files[pageFile(level, files)] || {}).ownPage !== false;
 
 export function levelOf(files, level, filter = 'all', routes = null) {
   const ids = pageIds(files);
   const built = (routes ?? getRoutes(contentFromFiles(files))).filter((r) => !r.unbuilt);
   const nav = files[HEADER] || {};
   const order = navOrder(nav);
-  const pidOf = (id) => files[pageFile(id)]?.id;
+  const pidOf = (id) => files[pageFile(id, files)]?.id;
   const linked = (id) => order.includes(pidOf(id));
   const kids = (id) => (id === 'home' ? [] : ids.filter((p) => p !== 'home' && parentId(p) === id));
   const row = (id) => {
-    const d = files[pageFile(id)] || {};
+    const d = files[pageFile(id, files)] || {};
     const template = isTemplate(id);
     return {
       id,

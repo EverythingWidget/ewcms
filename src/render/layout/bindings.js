@@ -205,7 +205,7 @@ export function resolveWidget(widget, t, { placeholders = false, ...scope }) {
 export function bindingProblems(content, { types, files = null }) {
   const out = [];
   for (const [id, page] of Object.entries(content?.pages || {})) {
-    const file = pageFile(id);
+    const file = pageFile(id, content);
     if (files && !files.has(file)) continue;
     const deep = { n: 0 }; // deep-linked Lists on this page (one at most)
     for (const [widget, , at, j] of eachWidget(page?.sections)) {

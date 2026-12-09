@@ -77,7 +77,7 @@ function render(t) {
   widget.config = { ...w.config, template: 'tpl-prow', columns: '1' };
   const ctx = { ...ctx0, route: page, routes, curtains: {} };
   const [html] = warnings(() =>
-    renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]),
+    renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [widget])]),
   );
   const { document, window } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
   return { document, window, el: document.querySelector('.wgt--list') };

@@ -37,7 +37,7 @@
   let busy = $state(false);
 
   const files = $derived(live.files);
-  const ids = $derived(Object.keys(files).map(pageIdOf).filter(Boolean));
+  const ids = $derived(Object.keys(files).map((f) => pageIdOf(f, live.files)).filter(Boolean));
   const sources = $derived(sourceIds(files));
   let nameTyped = $state(false);
   $effect(() => {
@@ -115,12 +115,12 @@
     if (!folder) return [];
     const files = live.files;
     return Object.keys(files)
-      .map((f) => pageIdOf(f))
+      .map((f) => pageIdOf(f, files))
       .filter((id) => id && id !== folder && parentId(id) === folder && !isTemplate(id))
       .sort()
       .map((id) => ({
-        pid: files[pageFile(id)]?.id,
-        label: pageTitle(files[pageFile(id)]) || titleCase(id.split('/').pop()),
+        pid: files[pageFile(id, files)]?.id,
+        label: pageTitle(files[pageFile(id, files)]) || titleCase(id.split('/').pop()),
       }));
   }
 
@@ -137,8 +137,8 @@
     busy = false;
     if (!res) return;
     if (kind === 'page' && linked) {
-      const pid = live.current(pageFile(res.id))?.id;
-      const parent = level ? live.current(pageFile(level))?.id : null;
+      const pid = live.current(pageFile(res.id, live.files))?.id;
+      const parent = level ? live.current(pageFile(level, live.files))?.id : null;
       const nav = linkPage(
         live.current(HEADER) || {},
         pid,

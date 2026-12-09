@@ -12,9 +12,9 @@ Content is split by kind, so a file name never means two things:
 | `content/theme.json`                 | the theme's values: `color`, `typography`, `layout`, `palette`, `roleColors` ([theme](theme.md)) |
 | `content/animations.json`            | every animation ([animations](animations.md))                                             |
 | `content/images.json`                | the image library: every image's `alt`, `credit` (`{ name, url?, source?, license? }`) and optional `focal` (`{ x, y }`, 0–100), keyed by `media/` path or R2 key, and the sizes of R2 uploads; written by the editor's Media window |
-| `content/redirects.json`             | `{ version, redirects: [{ from, to, status? }] }` ([redirects](redirects.md))             |
+| `content/routes.json`                | every address: `{ version, routes: { "/path/": page id }, redirects }` ([pages](pages-and-urls.md), [redirects](redirects.md)) |
 | `content/templates/tpl-<id>.json`    | item templates of the List, site-wide ([list widget](list-widget.md))                     |
-| `content/en/pages/**/index.json`     | one page each: `sections` of widgets, `meta`, curtain text ([pages](pages-and-urls.md))   |
+| `content/en/pages/pag-<id>.json`     | one page each, named by its id: `sections` of widgets, `meta`, curtain text ([pages](pages-and-urls.md)) |
 | `content/en/sources/<id>.json`       | a source: `{ version, items: [...] }`                                                     |
 | `content/en/synced/sy-<id>.json`     | a synced section ([synced sections](synced-sections.md))                                  |
 | `content/en/strings.json`            | UI text of the templates: the menu button labels (`header.menu`, `header.close`)          |
@@ -23,7 +23,7 @@ Content is split by kind, so a file name never means two things:
 
 Every content file is a JSON object whose first key is `"version": 1` (`VERSION` in
 `src/render/files.js`; the build and Save refuse anything else). A file whose data is a list or
-a map keeps it under one key next to it: a source's `"items"`, redirects.json's `"redirects"`,
+a map keeps it under one key next to it: a source's `"items"`, routes.json's `"routes"` and `"redirects"`,
 images.json's `"images"`.
 
 **No defaults, no comments.** A value equal to its default is left out

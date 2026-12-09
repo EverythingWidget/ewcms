@@ -61,7 +61,7 @@ export function createLive(store) {
       version;
       return copy(store.base[file]);
     },
-    /** One edited value, e.g. get('pages/index.json', '/sections/0/title'). Don't change it in place. */
+    /** One edited value, e.g. get('pages/pag-boha.json', '/sections/0/title'). Don't change it in place. */
     get(file, ptr) {
       version;
       return store.get(file, ptr);

@@ -12,7 +12,7 @@ import { previewHtml, renderPreview } from '../src/editor/preview-render.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 globalThis.CSS ??= { escape: (s) => String(s) };
-const F = 'pages/index.json';
+const F = 'pages/pag-boha.json';
 
 function preview() {
   const loaded = createLocalDataLayer(SITE_A).load();

@@ -15,7 +15,7 @@ import {
 
 test('the footer: { version, sections }, no "kind"; a page file keeps kind "page"', () => {
   assert.equal(docKindOf(FOOTER), 'footer');
-  assert.equal(docKindOf('pages/index.json'), 'page');
+  assert.equal(docKindOf('pages/pag-boha.json'), 'page');
   assert.deepEqual(checkContent(FOOTER, { version: 1, sections: [] }), []);
   assert.match(
     checkContent(FOOTER, { version: 1, kind: 'part', sections: [] }).join(),

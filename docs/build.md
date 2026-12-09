@@ -29,7 +29,7 @@ The transition is a curtain showing the destination's name. Its text, `curtainTe
 the page's file or in the item in `sources/`: missing, the page's title; `""`, no label. The
 curtain's timing is the site's alone (`animations.json`; the editor's Animations › Page
 entrance). A page's `transition` is only `{ "curtain": "off" }` (a page fade instead), set on
-the page's Motion › Page entrance card; on a `[param]/index.json` it applies to every item page.
+the page's Motion › Page entrance card; on a `:param` route's page it applies to every item page.
 
 Each page's tweens, ScrollTriggers, SplitTexts and listeners live in one `gsap.context` and are
 reverted on leave.

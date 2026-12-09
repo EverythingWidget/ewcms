@@ -85,7 +85,7 @@ before(async () => {
 after(cleanup);
 
 function setup() {
-  const F = 'pages/index.json';
+  const F = 'pages/pag-home.json';
   const store = createStore();
   store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t010', sections: [] } });
   addSection(store, F);

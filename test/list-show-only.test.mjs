@@ -87,7 +87,7 @@ test('F39: the build renders only the shown items', () => {
     const widget = { ...w, config: { ...w.config, ...config } };
     const ctx = { ...content, route: page, routes, curtains: {} };
     const [html] = warnings(() =>
-      renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]),
+      renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [widget])]),
     );
     const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
     return document.querySelectorAll('[data-list-item]').length;
@@ -131,11 +131,11 @@ test('F39: config.showOnly checked: one field and one value', () => {
     sections: [{ id: 'sec-t039', widgets: [listWidget(config)] }],
   });
   assert.deepEqual(
-    checkContent('pages/x/index.json', page({ showOnly: { field: 'category', value: 'x' } })),
+    checkContent('pages/pag-xpage.json', page({ showOnly: { field: 'category', value: 'x' } })),
     [],
   );
   assert.match(
-    checkContent('pages/x/index.json', page({ showOnly: { field: 1 } })).join(),
+    checkContent('pages/pag-xpage.json', page({ showOnly: { field: 1 } })).join(),
     /showOnly\.field/,
   );
 });

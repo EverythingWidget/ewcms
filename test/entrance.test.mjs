@@ -18,7 +18,7 @@ test('page entrance: the site curtain or none; its timing is the site curtain al
 });
 
 test('page entrance: validation and the editor modes', () => {
-  const F = 'pages/x/index.json';
+  const F = 'pages/pag-xpage.json';
   const of = (transition) =>
     checkContent(F, { version: 1, kind: 'page', id: 'pag-xxxx', transition });
   assert.deepEqual(of({ curtain: 'off' }), []);

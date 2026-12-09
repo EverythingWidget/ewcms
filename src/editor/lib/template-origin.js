@@ -1,4 +1,4 @@
-import { FOOTER, HEADER, pageIdOf, templateIdOf } from '../../render/files.js';
+import { FOOTER, HEADER, pidOfFile, templateIdOf } from '../../render/files.js';
 import { widgetType } from '../../widgets/index.js';
 
 export const MAX_ORIGINS = 2;
@@ -38,7 +38,7 @@ export function listUses(files, id) {
   if (!id) return 0;
   let n = 0;
   for (const [file, data] of Object.entries(files || {}))
-    if (pageIdOf(file) || file === HEADER || file === FOOTER || templateIdOf(file))
+    if (pidOfFile(file) || file === HEADER || file === FOOTER || templateIdOf(file))
       n += countLists(data?.sections, id);
   return n;
 }

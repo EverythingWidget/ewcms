@@ -3,12 +3,12 @@ import {
   FOOTER,
   HEADER,
   IMAGES,
-  REDIRECTS,
+  ROUTES,
   SITE,
   STRINGS,
   THEME,
   contentFromFiles,
-  pageIdOf,
+  pidOfFile,
   schemaIdOf,
   sourceIdOf,
   templateIdOf,
@@ -20,10 +20,11 @@ import { MENU_KEY } from '../../render/header-menu.js';
 
 export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, MENU_KEY];
 
-export const IN_PLACE = [FOOTER, ANIMATIONS, REDIRECTS, THEME];
+export const IN_PLACE = [FOOTER, ANIMATIONS, THEME];
 export const RELOADS = [HEADER, SITE, IMAGES, STRINGS];
 
-export const routesFile = (file) => !!(sourceIdOf(file) || schemaIdOf(file) || pageIdOf(file));
+export const routesFile = (file) =>
+  file === ROUTES || !!(sourceIdOf(file) || schemaIdOf(file) || pidOfFile(file));
 
 function navSources(nav, out = new Set()) {
   if (Array.isArray(nav)) for (const v of nav) navSources(v, out);

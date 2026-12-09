@@ -14,6 +14,7 @@ import {
 import { widgetItems, mainAt, mainProblem, sourceOf } from '../src/render/layout/source.js';
 import { buildRoutes } from '../src/render/routes.js';
 import { contentFromFiles } from '../src/render/files.js';
+import { routed } from './helpers/routed.mjs';
 import { checkContent } from '../src/render/validate.js';
 import { itemHref } from '../src/render/helpers.js';
 
@@ -109,15 +110,17 @@ test('unmatched: Any and a missing property, per param, in address order', () =>
 /** People and shoots, a [person] and a [person]/[year] page. */
 const site = (inner = {}, files = {}) =>
   contentFromFiles({
+    ...routed({
+      people: { title: 'People' },
+      'people/[person]': paramPage('people/[person]', 'people'),
+      'people/[person]/[year]': paramPage(
+        'people/[person]/[year]',
+        'shoots',
+        { person: 'person', year: 'year' },
+        inner,
+      ),
+    }),
     'site.json': { name: 'S', title: 'S' },
-    'pages/people/index.json': { title: 'People' },
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
-    'pages/people/[person]/[year]/index.json': paramPage(
-      'people/[person]/[year]',
-      'shoots',
-      { person: 'person', year: 'year' },
-      inner,
-    ),
     'sources/people.json': {
       version: 1,
       items: [
@@ -210,7 +213,7 @@ test('main widget: none, not From URL, Any or a missing property: no pages, says
   assert.deepEqual(years(missing), []);
   // it still saves: a page whose main widget can't decide is valid content
   assert.deepEqual(
-    checkContent('pages/people/[person]/[year]/index.json', {
+    checkContent('pages/pag-lepersonyear.json', {
       version: 1,
       kind: 'page',
       id: 'pag-t200',
@@ -227,7 +230,7 @@ test('source shapes: modes per widget kind, where rules', () => {
     id: 'pag-t201',
     sections: [{ id: 'sec-t201', widgets: [{ id: 'wdg-t201', type, source }] }],
   });
-  const F = 'pages/people/[person]/index.json';
+  const F = 'pages/pag-peopleperson.json';
   const check = (...a) => checkContent(F, page(...a));
   assert.deepEqual(check({ mode: 'item', from: 'people', id: 'itm-3pdk' }), []);
   assert.deepEqual(check({ mode: 'url', from: 'people', where: and() }), []);

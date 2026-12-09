@@ -52,7 +52,7 @@ export const pointer = (parts) =>
 /** An edit reference "file#/json/pointer" (data-edit, data-bound, a curtain's edit). */
 export const editRef = (file, parts) => `${file}#${pointer(parts)}`;
 
-/** "pages/index.json#/sections/0/title" -> { file: 'pages/index.json', ptr: '/sections/0/title' } */
+/** "pages/pag-boha.json#/sections/0/title" -> { file: 'pages/pag-boha.json', ptr: '/sections/0/title' } */
 export function splitEdit(edit) {
   const i = edit.indexOf('#');
   return { file: edit.slice(0, i), ptr: edit.slice(i + 1) };
@@ -69,7 +69,7 @@ export const setEditable = (on) => (editable = !!on);
 
 /**
  * Visual-editor marker: maps an element's text to a value in a content file (content/<folder>/<name>.json).
- *   ed('pages/index.json', ['hero', 'title'])  ->  data-edit="pages/index.json#/hero/title"
+ *   ed('pages/pag-boha.json', ['hero', 'title'])  ->  data-edit="pages/pag-boha.json#/hero/title"
  * type: 'text' (single line, default), 'multiline' (multi-line, \n <-> <br>), 'number', or
  * 'words' (single line rendered with words(), e.g. the hero name).
  * data-edit only says "this element shows that value": the editor puts an edited value in it
@@ -99,7 +99,7 @@ export const itemSlug = (item, schema) => {
 
 /**
  * URL of a source item's page, from the routes (ctx.routes): the template route of its
- * source (content/en/pages/<folder>/[param]/index.json) or the fixed page that replaced it.
+ * source (its :param route's page) or the fixed page that replaced it.
  * itemHref(ctx, 'people', item) -> "/photography/people/noor-vermeer/"; "#" (and a warning) when no
  * template shows that source.
  */

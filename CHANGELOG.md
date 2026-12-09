@@ -8,6 +8,22 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: URLs live in one `content/routes.json`, page files are flat by id (#26).** A
+  page no longer gets its URL from its folder. Before: `content/en/pages/index.json` (home),
+  `pages/about/index.json`, `pages/people/[person]/index.json`, and `content/redirects.json`
+  `{ "version": 1, "redirects": [...] }`. After: one `content/routes.json`
+  `{ "version": 1, "routes": { "/": "pag-boha", "/about/": "pag-lyos",
+  "/people/:person/": { "page": "pag-gk6t", "source": "people" } }, "redirects": [...] }`
+  and every page in `content/en/pages/<its id>.json` (the file name must equal its `"id"`).
+  Pattern routes (`:param`) name the source their pages come from; fixed routes beat them.
+  `content/redirects.json` is gone: its list moves into routes.json. In the site: move each
+  `pages/**/index.json` to `pages/<its id>.json`, write routes.json with one line per old
+  folder (home `/`, `[param]` folders as `:param` with `source`, 404 as `/404/`), and move the
+  redirects in. `ewcms check`, the build and Save report a route to a missing page, a page on
+  two routes, a pattern route whose source isn't there or two pattern routes at one place; a
+  page with no route is a warning (not on the site). Renaming, moving or deleting a page in the
+  editor now edits routes.json and moves no files.
+
 - **Breaking: ewcms runs on Bun, not Node or npm (#29).** Install Bun (1.4 or newer) wherever a
   site runs: the `ewcms` command starts with `#!/usr/bin/env bun`. In the site: run `bun install`,
   delete `package-lock.json` first, then run `bun install`, commit the new `bun.lock`; in `package.json` replace the

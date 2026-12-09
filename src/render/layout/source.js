@@ -12,7 +12,7 @@
  * Item widgets (a type without `list`) offer Item / From URL / None, list widgets (`list: true`: the List) All / From URL / None. From URL only on a [param] page:
  * every param of its address has a row (a rule) or is Any (no rule).
  *
- * The main widget of a [param] page ("main": "<widget id>" in its index.json) decides which pages
+ * The main widget of a [param] page ("main": "<widget id>" in its page file) decides which pages
  * exist (src/render/routes.js): one per value its rules give the page's own param, among the
  * items that match the params above; a page exists when at least one item matches. It must be
  * From URL with a rule for every param (no Any): else no pages are built (mainProblem says why).

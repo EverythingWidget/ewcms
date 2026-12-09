@@ -20,7 +20,7 @@ import { tempDir } from './helpers/temp-dir.mjs';
 
 const base = loadContent(SITE_A);
 const people = base.sources.people;
-const F = 'pages/test/index.json';
+const F = 'pages/pag-test.json';
 let n = 0;
 
 function list(config = {}, more = {}, content = base) {
@@ -251,7 +251,7 @@ test('no config.template: the preset as now; a missing "tpl-…" warns and shows
     id: 'pag-tpl1',
     sections: [newSection(new Set(), [{ ...w, config: { ...w.config, template: 'tpl-ab12' } }])],
   };
-  assert.deepEqual(checkContent('pages/x/index.json', page), []);
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page), []);
 });
 
 test("templatesOp writes the template only: its role colors copy is the editor's (theme.json untouched)", () => {
@@ -415,7 +415,7 @@ test('templatesOp delete: an unused template goes; one a List uses stays (G10)',
     const { id, file } = templatesOp(root, { op: 'add', data }).body;
     const abs = path.join(root, 'content', 'templates', `${id}.json`);
     // a page whose List uses it: refused, the file stays
-    const user = path.join(root, 'content', 'en', 'pages', 'index.json');
+    const user = path.join(root, 'content', 'en', 'pages', 'pag-boha.json');
     const page = JSON.parse(fs.readFileSync(user, 'utf8'));
     const ids = new Set();
     page.sections = [newSection(ids, [{ ...newWidget('list', ids), config: { template: id } }])];
@@ -423,7 +423,7 @@ test('templatesOp delete: an unused template goes; one a List uses stays (G10)',
     fs.writeFileSync(user, JSON.stringify(page));
     const used = templatesOp(root, { op: 'delete', id });
     assert.equal(used.status, 409);
-    assert.match(used.body.error, /pages\/index\.json uses it/);
+    assert.match(used.body.error, /pages\/pag-boha\.json uses it/);
     assert.ok(fs.existsSync(abs));
     // unused: deleted
     fs.writeFileSync(user, before);

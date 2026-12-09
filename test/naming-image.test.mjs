@@ -22,11 +22,11 @@ test('image: the widget type is "image" (label Image); "photo" is not a widget t
   assert.ok(widgetType('image'));
   assert.equal(widgetType('photo'), undefined);
   assert.ok(!Object.keys(WIDGET_TYPES).some((t) => /photo/i.test(t)));
-  assert.deepEqual(checkContent('pages/x/index.json', page({ type: 'image', src: 'a.jpg' })), []);
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page({ type: 'image', src: 'a.jpg' })), []);
   assert.equal(widgetType('image').label, 'Image');
   // an unknown type is only warned about when it renders; the image's own checks apply
   assert.match(
-    checkContent('pages/x/index.json', page({ type: 'image', src: 5 })).join('\n'),
+    checkContent('pages/pag-xpage.json', page({ type: 'image', src: 5 })).join('\n'),
     /\(Image\): "src" must be a string/,
   );
 });

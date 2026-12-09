@@ -23,7 +23,7 @@ function titles(content, config, more = {}) {
   const w = newWidget('list', ids);
   const widget = { ...w, id: 'wdg-lo001', ...more, config: { ...w.config, ...config } };
   const ctx = { ...content, route: page, routes, curtains: {} };
-  const html = renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]);
+  const html = renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [widget])]);
   const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
   return [...document.querySelectorAll('[data-list-item] .li__title')].map((e) =>
     e.textContent.trim(),

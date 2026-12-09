@@ -24,7 +24,7 @@ test('old "field" keys: rejected, the message says what to write now', () => {
     id: 'pag-t004',
     sections: [newSection(ids, [{ ...newWidget(type, ids), ...patch }])],
   });
-  const one = (p, type) => checkContent('pages/x/index.json', page(p, type)).join('; ');
+  const one = (p, type) => checkContent('pages/pag-xpage.json', page(p, type)).join('; ');
   // a part
   assert.match(
     one({ label: [{ field: 'role' }] }),
@@ -109,7 +109,7 @@ test('hide rule: all bound properties empty (undefined, null, "") hides; 0 and [
       },
     ]),
   ];
-  const html = (text) => renderSections(c, { id: 'x' }, 'pages/x/index.json', page(text));
+  const html = (text) => renderSections(c, { id: 'x' }, 'pages/pag-xpage.json', page(text));
   const shown = (text) => /wgt--text/.test(html(text));
   assert.ok(shown([{ property: 'zero' }]));
   assert.match(html([{ t: 'n=' }, { property: 'zero' }]), /n=<span[^>]*>0<\/span>/);

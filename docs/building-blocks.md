@@ -200,7 +200,7 @@ the markup again.
 - **The name the editor shows for a file or an image**: `editorName(file)` and `editorNames(files)` in `src/editor/lib/editor-name.js`. Each thing by its name in the editor: a source’s schema label (People), a page’s title (Home), a template’s name, a shared file by its area (Site settings, Theme, Header…). Never the folder it is stored in (`content/`, `content/en/`, `sources/`). `imageName(key, keys)` is an image’s file name (`01.jpg`), with its folder in front only when another image has the same file name (`daan-okafor/01.jpg`); `imageKeys(media)` lists the keys. `editorWhere(file, ptr)` says where a value is in editor terms ("About › Section 1 › Image": the page's editor name, the section number, the widget's type label), never a content pointer ("sections / #1 / widgets / #1 / src"); `labelFor` (content-groups.js) is the same helper for the preview. A second line that would only repeat a source’s file name shows the item count instead: `itemCount(n)` (“4 items”, “1 item”). The root breadcrumb of Sources and Media is gone (the title says it): `ExplorerHead` draws no breadcrumb row when `crumbs` is empty. Publish (`PubFiles.svelte`) is the one place a repo path stays: its list is what git commits. Guard: `test/editor-name.test.mjs`.
   ```js
   import { editorName, imageName } from '../lib/editor-name.js';
-  editorName(file); // "Home", never "content/en/index.json"
+  editorName(file); // "Home", never "content/en/pages/pag-boha.json"
   imageName(key, imageKeys(media)); // "01.jpg"
   ```
 

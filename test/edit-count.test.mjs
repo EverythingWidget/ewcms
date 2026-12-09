@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { countEdits } from '../src/editor/lib/edit-count.js';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
-const P = 'pages/index.json';
+const P = 'pages/pag-home.json';
 const w = (id, base, extra = {}) => ({ id, type: 'text', layout: { base }, ...extra });
 const page = () => ({
   version: 1,

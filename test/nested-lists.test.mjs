@@ -69,7 +69,7 @@ function render(templates, config = { template: 'tpl-card' }, content = base) {
   widget.config = { ...w.config, ...config };
   const ctx = { ...ctx0, route: page, routes, curtains: {} };
   const [html, seen] = warnings(() =>
-    renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]),
+    renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [widget])]),
   );
   const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
   return { el: document.querySelector('.wgt--list'), seen };
@@ -226,7 +226,7 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
       },
     ],
   };
-  assert.notDeepEqual(checkContent('pages/x/index.json', page), []);
+  assert.notDeepEqual(checkContent('pages/pag-xpage.json', page), []);
 });
 
 test('two levels at most and no loops: check, Save and the editor', () => {

@@ -48,7 +48,7 @@ function project() {
     fs.writeFileSync(path.join(root, f), typeof data === 'string' ? data : JSON.stringify(data));
   };
   write('content/site.json', { version: 1, name: 'S', url: 'https://x.com' });
-  write('content/en/pages/index.json', {
+  write('content/en/pages/pag-home.json', {
     version: 1,
     kind: 'page',
     id: 'pag-t027',
@@ -93,11 +93,11 @@ const imagesOf = (root) =>
 
 test('imageUses: every place a key is stored, as file + pointer', () => {
   const files = {
-    'pages/index.json': { hero: { images: [{ src: 'k' }, { src: 'x' }] } },
+    'pages/pag-home.json': { hero: { images: [{ src: 'k' }, { src: 'x' }] } },
     'sources/p.json': { version: 1, items: [{ image: 'k', 'a/b': 'k' }] },
   };
   assert.deepEqual(imageUses(files, 'k'), [
-    { file: 'pages/index.json', ptr: '/hero/images/0/src' },
+    { file: 'pages/pag-home.json', ptr: '/hero/images/0/src' },
     { file: 'sources/p.json', ptr: '/items/0/image' },
     { file: 'sources/p.json', ptr: '/items/0/a~1b' },
   ]);
@@ -126,7 +126,7 @@ test('delete: a used image is refused and names where it is used', async () => {
   deletes = [];
   const local = await mediaOp(root, env, { op: 'delete', key: 'a/used.jpg' });
   assert.equal(local.status, 409);
-  assert.deepEqual(local.body.uses, [{ file: 'pages/index.json', ptr: '/hero/images/0/src' }]);
+  assert.deepEqual(local.body.uses, [{ file: 'pages/pag-home.json', ptr: '/hero/images/0/src' }]);
   const r2 = await mediaOp(root, env, { op: 'delete', key: 'photos/used-1600.webp' });
   assert.equal(r2.status, 409);
   assert.match(r2.body.error, /sources\/people\.json#\/items\/0\/images\/0/);

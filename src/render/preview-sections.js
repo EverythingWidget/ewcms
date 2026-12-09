@@ -40,13 +40,13 @@ export function previewSections(content, { path, file, data, ids } = {}) {
   const tpl = templateOfPath(path);
   if (tpl) {
     const preview = templatePreview(content, tpl);
-    if (!preview || file !== pageFile(preview.route.id)) return notHere;
+    if (!preview || file !== preview.route.file) return notHere;
     const page = preview.content.pages[preview.route.id];
     return { html: sectionsOf(preview.route, preview.content, ids, file, page) };
   }
   if (isTypeSpecimen(path)) {
     const specimen = typeSpecimen(content);
-    if (file !== pageFile(specimen.route.id)) return notHere;
+    if (file !== specimen.route.file) return notHere;
     const page = specimen.content.pages[specimen.route.id];
     return { html: sectionsOf(specimen.route, specimen.content, ids, file, page) };
   }
@@ -59,6 +59,6 @@ export function previewSections(content, { path, file, data, ids } = {}) {
     return { html: sectionsOf(preview.route, preview.content, ids, file, data) };
   }
   const route = getRoutes(content, { unbuilt: true }).find((r) => r.path === path);
-  if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id) !== file)) return notHere;
+  if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id, content) !== file)) return notHere;
   return { html: sectionsOf(route, content, ids, file) };
 }

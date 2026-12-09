@@ -37,8 +37,8 @@ function siteRepo({ sub = '' } = {}) {
   git(dir, 'init', '-q', '--bare', '-b', 'main', origin);
   git(dir, 'init', '-q', '-b', 'main', repo);
   assert.equal(real(git(repo, 'rev-parse', '--show-toplevel')), real(repo));
-  write(root, 'content/en/pages/index.json', '{ "title": "Home" }\n');
-  write(root, 'content/en/pages/about/index.json', '{ "title": "About" }\n');
+  write(root, 'content/en/pages/pag-home.json', '{ "title": "Home" }\n');
+  write(root, 'content/en/pages/pag-about.json', '{ "title": "About" }\n');
   write(root, 'theme/tokens.scss', '$accent: red;\n');
   write(root, 'media/old.jpg', Buffer.from([0xff, 0xd8, 0, 1, 2]));
   write(root, '.gitignore', 'node_modules\ndist\npublic/media\n.generated\n.env\n');
@@ -52,8 +52,8 @@ function siteRepo({ sub = '' } = {}) {
 
 test('status lists every changed site file, grouped; ignored files never show', async () => {
   const { root } = siteRepo();
-  write(root, 'content/en/pages/about/index.json', '{ "title": "About us" }\n');
-  write(root, 'content/en/pages/work/[slug]/index.json', '{ "title": "One" }\n');
+  write(root, 'content/en/pages/pag-about.json', '{ "title": "About us" }\n');
+  write(root, 'content/en/pages/pag-workslug.json', '{ "title": "One" }\n');
   write(root, 'content/en/sources/people.json', '[]\n');
   write(root, 'content/templates/tpl-card.json', '{ "name": "Card" }\n');
   write(root, 'theme/tokens.scss', '$accent: blue;\n$gap: 8px;\n');
@@ -69,8 +69,8 @@ test('status lists every changed site file, grouped; ignored files never show', 
   assert.deepEqual(
     s.files.map((f) => `${f.group} ${f.status} ${f.path}`),
     [
-      'content modified content/en/pages/about/index.json',
-      'content new content/en/pages/work/[slug]/index.json',
+      'content modified content/en/pages/pag-about.json',
+      'content new content/en/pages/pag-workslug.json',
       'sources new content/en/sources/people.json',
       'templates new content/templates/tpl-card.json',
       'theme modified theme/tokens.scss',
@@ -80,9 +80,9 @@ test('status lists every changed site file, grouped; ignored files never show', 
     ],
   );
   const by = Object.fromEntries(s.files.map((f) => [f.path, f]));
-  assert.equal(by['content/en/pages/about/index.json'].name, 'pages/about/index.json');
-  assert.equal(by['content/en/pages/about/index.json'].changes, 1);
-  assert.equal(by['content/en/pages/work/[slug]/index.json'].name, 'pages/work/[slug]/index.json');
+  assert.equal(by['content/en/pages/pag-about.json'].name, 'pages/pag-about.json');
+  assert.equal(by['content/en/pages/pag-about.json'].changes, 1);
+  assert.equal(by['content/en/pages/pag-workslug.json'].name, 'pages/pag-workslug.json');
   assert.equal(by['theme/tokens.scss'].name, undefined);
   assert.deepEqual([by['theme/tokens.scss'].added, by['theme/tokens.scss'].removed], [2, 1]);
   assert.equal(by['media/my image.jpg'].bytes, 6);
@@ -95,11 +95,11 @@ test('status in a site that is a subfolder of the repo: only its files, paths fr
   const { repo, root } = siteRepo({ sub: 'site' });
   write(repo, 'outside.txt', 'changed\n');
   write(root, 'theme/tokens.scss', '$accent: blue;\n');
-  write(root, 'content/en/pages/index.json', '{ "title": "Start" }\n');
+  write(root, 'content/en/pages/pag-home.json', '{ "title": "Start" }\n');
   const s = await status(root);
   assert.deepEqual(
     s.files.map((f) => `${f.group} ${f.path} ${f.name}`),
-    ['content content/en/pages/index.json pages/index.json', 'theme theme/tokens.scss undefined'],
+    ['content content/en/pages/pag-home.json pages/pag-home.json', 'theme theme/tokens.scss undefined'],
   );
 });
 
@@ -171,7 +171,7 @@ function remoteCommit(origin, files) {
 
 test('publish commits every changed site file in one commit; ignored files stay out', async () => {
   const { repo, root, origin } = siteRepo();
-  write(root, 'content/en/pages/work/[slug]/index.json', '{ "title": "One" }\n');
+  write(root, 'content/en/pages/pag-workslug.json', '{ "title": "One" }\n');
   write(root, 'theme/tokens.scss', '$accent: blue;\n');
   write(root, 'media/my image.jpg', Buffer.from([0xff, 0xd8, 0, 7]));
   fs.rmSync(path.join(root, 'media/old.jpg'));
@@ -184,7 +184,7 @@ test('publish commits every changed site file in one commit; ignored files stay 
   assert.equal(r.body.pushed, true);
   assert.equal(r.body.hash, git(origin, 'rev-parse', 'main'));
   assert.deepEqual(r.body.files.sort(), [
-    'content/en/pages/work/[slug]/index.json',
+    'content/en/pages/pag-workslug.json',
     'functions/api.js',
     'media/my image.jpg',
     'media/old.jpg',
@@ -192,7 +192,7 @@ test('publish commits every changed site file in one commit; ignored files stay 
   ]);
   const files = tree(origin);
   assert.ok(files.includes('media/my image.jpg') && !files.includes('media/old.jpg'));
-  assert.ok(files.includes('content/en/pages/work/[slug]/index.json'));
+  assert.ok(files.includes('content/en/pages/pag-workslug.json'));
   assert.ok(!files.includes('.env') && !files.includes('public/media/x.jpg'));
   assert.equal(count(repo), 2);
   assert.equal(
@@ -291,7 +291,7 @@ test('publish: a failing commit hook unstages only what Publish staged', async (
 test('publish: GitHub has new commits on other files: rebased on them, then pushed', async () => {
   const { repo, root, origin } = siteRepo();
   const theirs = remoteCommit(origin, {
-    'content/en/pages/about/index.json': '{ "title": "Theirs" }\n',
+    'content/en/pages/pag-about.json': '{ "title": "Theirs" }\n',
   });
   write(root, 'theme/tokens.scss', '$accent: blue;\n');
   const r = await publish(root, 'Mine');
@@ -300,7 +300,7 @@ test('publish: GitHub has new commits on other files: rebased on them, then push
   assert.equal(git(origin, 'rev-parse', 'main'), git(repo, 'rev-parse', 'HEAD'));
   assert.equal(git(repo, 'rev-parse', 'HEAD~1'), theirs); // linear: mine on top of theirs
   assert.equal(
-    git(origin, 'show', 'main:content/en/pages/about/index.json'),
+    git(origin, 'show', 'main:content/en/pages/pag-about.json'),
     '{ "title": "Theirs" }',
   );
   assert.equal(git(repo, 'status', '--porcelain'), '');
@@ -308,11 +308,11 @@ test('publish: GitHub has new commits on other files: rebased on them, then push
 
 test('publish: GitHub changed the same file: the rebase is aborted, the commit kept; a retry makes no new commit', async () => {
   const { repo, root, origin } = siteRepo();
-  const theirs = remoteCommit(origin, { 'content/en/pages/index.json': '{ "title": "Theirs" }\n' });
-  write(root, 'content/en/pages/index.json', '{ "title": "Mine" }\n');
+  const theirs = remoteCommit(origin, { 'content/en/pages/pag-home.json': '{ "title": "Theirs" }\n' });
+  write(root, 'content/en/pages/pag-home.json', '{ "title": "Mine" }\n');
   const r = await publish(root, 'Mine');
   assert.equal(r.status, 409, JSON.stringify(r.body));
-  assert.deepEqual(r.body.conflicts, ['content/en/pages/index.json']);
+  assert.deepEqual(r.body.conflicts, ['content/en/pages/pag-home.json']);
   assert.equal(r.body.committed, true);
   assert.equal(r.body.kept, true);
   assert.match(r.body.hint, /kept on this machine/);
@@ -321,7 +321,7 @@ test('publish: GitHub changed the same file: the rebase is aborted, the commit k
   assert.equal(git(repo, 'status', '--porcelain'), '');
   assert.equal(git(repo, 'log', '-1', '--format=%s'), 'Mine');
   assert.equal(
-    fs.readFileSync(path.join(root, 'content/en/pages/index.json'), 'utf8'),
+    fs.readFileSync(path.join(root, 'content/en/pages/pag-home.json'), 'utf8'),
     '{ "title": "Mine" }\n',
   );
   assert.equal(git(origin, 'rev-parse', 'main'), theirs);

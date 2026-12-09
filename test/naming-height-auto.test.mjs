@@ -9,7 +9,7 @@ import { FITS } from '../src/render/layout/background.js';
 import { checkContent } from '../src/render/validate.js';
 import { omitDefaults } from '../src/render/defaults.js';
 
-const F = 'pages/index.json';
+const F = 'pages/pag-home.json';
 const page = (s) => ({
   version: 1,
   kind: 'page',

@@ -16,7 +16,7 @@ import {
   ANIMATIONS,
   HEADER,
   IMAGES,
-  REDIRECTS,
+  ROUTES,
   SITE,
   STRINGS,
   THEME,
@@ -24,7 +24,9 @@ import {
   isTemplate,
   isParamName,
   isSlug,
-  pageIdOf,
+  isReserved,
+  pageFileOf,
+  pidOfFile,
   docKindOf,
   schemaIdOf,
   sourceIdOf,
@@ -73,6 +75,7 @@ import { checkMenu } from './header-menu.js';
 import { styleProblems } from '../widgets/list/item-style.js';
 import { SITE_SLOTS } from './custom-code.js';
 import { jsonError } from './json-error.js';
+import { keyOfPath, routeOf, tableOf } from './route-table.js';
 
 const typeOf = (v) =>
   v === null
@@ -232,8 +235,8 @@ function checkHeader(d) {
 }
 
 /**
- * redirects.json (src/render/redirects.js): a list of { from, to, status? }. Whether `to`
- * is a page needs the routes: the build warns about that.
+ * routes.json's redirects (src/render/redirects.js): a list of { from, to, status? }. Whether
+ * `to` is a page needs the routes: the build warns about that.
  */
 function checkRedirects(d) {
   if (!Array.isArray(d)) return [`"redirects" must be a list (a JSON array), not ${typeOf(d)}`];
@@ -253,6 +256,84 @@ function checkRedirects(d) {
       out.push(`${name}: "status" is 301 (moved for good, the default) or 302 (for now)`);
   });
   return out;
+}
+
+const PATH_PART = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|:[a-z][a-z0-9-]*)$/;
+
+/** routes.json's shape: { routes: { "/path/": "pag-…" | { page, source? } }, redirects? }. */
+function checkRoutes(d) {
+  const out = [];
+  for (const k of Object.keys(d))
+    if (!['routes', 'redirects'].includes(k)) out.push(`"${k}" is not a routes.json key (routes, redirects)`);
+  if (!isObject(d.routes)) return [...out, '"routes" must be an object of "/path/": page id'];
+  for (const [path, value] of Object.entries(d.routes)) {
+    const parts = path.slice(1, -1).split('/');
+    if (path !== '/' && (!/^\/.+\/$/.test(path) || !parts.every((p) => PATH_PART.test(p))))
+      out.push(`route ${path}: a path starts and ends with / and its parts are a-z, 0-9, dashes or a :param`);
+    else if (path !== '/' && parts[0].startsWith(':')) out.push(`route ${path}: no :param at the root`);
+    else if (path !== '/' && parts.length === 1 && isReserved('', parts[0]) && parts[0] !== '404')
+      out.push(`route ${path}: "${parts[0]}" is reserved`);
+    const { page, source, ...rest } = routeOf(value);
+    if (!isId(page, 'pag')) out.push(`route ${path}: its page must be a page id like "pag-k3x9"`);
+    if (Object.keys(rest).length || (typeof value !== 'string' && !isObject(value)))
+      out.push(`route ${path}: a route is a page id or { "page", "source" }`);
+    const pattern = path.includes('/:');
+    if (pattern && !isSlug(source))
+      out.push(`route ${path}: a :param route needs "source", the source its pages come from`);
+    if (!pattern && source !== undefined) out.push(`route ${path}: "source" is only for a :param route`);
+  }
+  const at = new Map();
+  for (const path of Object.keys(d.routes)) {
+    const m = /^(.*\/):[^/]+\/$/.exec(path);
+    if (!m) continue;
+    if (at.has(m[1])) out.push(`route ${path}: ${at.get(m[1])} is the same address (one :param route per place)`);
+    else at.set(m[1], path);
+  }
+  if (d.redirects !== undefined) out.push(...checkRedirects(d.redirects));
+  return out;
+}
+
+/**
+ * The checks across routes.json and the page files (`files`: every content file by path):
+ * { problems, warnings }. A route to a missing page, one page on two routes, a :param route's
+ * source that isn't there, "main" or "ownPage" on the wrong page are problems; a page with no
+ * route is a warning (a draft).
+ */
+export function routeChecks(files) {
+  const problems = [];
+  const warnings = [];
+  const table = tableOf(files);
+  const pageFiles = Object.keys(files || {}).filter((f) => pidOfFile(f));
+  if (!files?.[ROUTES]) {
+    if (pageFiles.length) problems.push(`${contentPath(ROUTES)} is missing: no page has an address`);
+    return { problems, warnings };
+  }
+  const where = (path) => `${contentPath(ROUTES)}: route ${path}`;
+  const seen = new Map();
+  for (const r of table.pages) {
+    const file = pageFileOf(r.pid);
+    const page = files[file];
+    if (seen.has(r.pid))
+      problems.push(`${where(r.path)}: ${r.pid} is already at ${seen.get(r.pid)} (a second address is a redirect)`);
+    seen.set(r.pid, r.path);
+    if (!page) {
+      problems.push(`${where(r.path)}: there is no page ${r.pid} (${contentPath(file)})`);
+      continue;
+    }
+    if (r.source && !files[`sources/${r.source}.json`])
+      problems.push(`${where(r.path)}: there is no source "${r.source}"`);
+    const template = isTemplate(keyOfPath(r.path));
+    if (page.main !== undefined && !template)
+      problems.push(`${contentPath(file)}: "main" is only for a :param route's page`);
+    if (page.ownPage !== undefined && (template || r.path === '/' || r.path === '/404/'))
+      problems.push(`${contentPath(file)}: "ownPage" is not for home, 404 or a :param page`);
+  }
+  for (const f of pageFiles)
+    if (files[f]?.id !== pidOfFile(f))
+      problems.push(`${contentPath(f)}: "id" must be "${pidOfFile(f)}", its file's name`);
+  for (const f of pageFiles)
+    if (!table.keyOf.has(pidOfFile(f))) warnings.push(`${contentPath(f)}: no route in ${ROUTES}: not on the site`);
+  return { problems, warnings };
 }
 
 /** A page's search and share meta (src/render/seo.js). */
@@ -314,16 +395,10 @@ function checkDoc(file, d) {
   const t = d.transition;
   if (t !== undefined && !(isObject(t) && t.curtain === 'off' && Object.keys(t).length === 1))
     out.push('"transition" must be { "curtain": "off" } or left out (the site\'s curtain)');
-  // a [param] page: its main widget decides which pages exist (layout/source.js)
-  const template = isTemplate(pageIdOf(file));
-  if (d.main !== undefined && !template) out.push('"main" is only for [param] pages');
-  else if (d.main !== undefined && !isId(d.main, 'wdg'))
+  if (d.main !== undefined && !isId(d.main, 'wdg'))
     out.push('"main" must be the id of one of its widgets ("wdg-7qpa")');
-  // its folder's URL opens its first sub page instead (routes.js)
   if (d.ownPage !== undefined && d.ownPage !== false)
-    out.push('"ownPage" must be false (the folder opens its first sub page) or left out');
-  if (d.ownPage !== undefined && (template || ['home', '404'].includes(pageIdOf(file))))
-    out.push('"ownPage" is only for a folder\'s own page (not home, 404 or a [param] page)');
+    out.push('"ownPage" must be false (the address opens its first sub page) or left out');
   return [...out, ...checkSections(d.sections)];
 }
 
@@ -772,7 +847,7 @@ function checkImages(d) {
 /**
  * Problems with one content file's data, [] when it's fine. file: "site.json", …
  * Every file is an object with "version": 1 (VERSION, src/render/files.js) first; a source's
- * list is its "items", redirects.json's "redirects", images.json's map "images".
+ * list is its "items", images.json's map "images".
  */
 export function checkContent(file, data) {
   warnings.length = 0;
@@ -793,7 +868,7 @@ export function checkContent(file, data) {
     );
   }
   if (schemaIdOf(file)) return checkSchema(d);
-  if (file === REDIRECTS) return checkRedirects(d.redirects);
+  if (file === ROUTES) return checkRoutes(d);
   if (file === SITE) return checkSite(d);
   if (file === THEME) return checkTheme(d);
   if (file === ANIMATIONS) return checkAnimations(d);

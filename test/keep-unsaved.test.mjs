@@ -7,7 +7,7 @@ import { addSection } from '../src/editor/layout-ops.js';
 import { KEY, keepUnsaved, keptForReload, restoreUnsaved } from '../src/editor/keep-unsaved.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const F = 'pages/index.json';
+const F = 'pages/pag-home.json';
 const fresh = () => {
   const store = createStore();
   store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t145', sections: [] } });

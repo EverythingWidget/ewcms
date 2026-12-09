@@ -7,7 +7,7 @@ import { createStore } from '../../src/editor/store.js';
 import { createLive } from '../../src/editor/svelte/live.svelte.js';
 import { WIDGET_TYPES } from '../../src/widgets/index.js';
 
-export const FILE = 'pages/index.json';
+export const FILE = 'pages/pag-smph.json';
 
 /** A widget: widget('wdg-1', 'grid', 'People'), for your own sampleLive([...]) pages. */
 export const widget = (id, type, title) => ({ id, type, ...(title && { title }) });
@@ -30,8 +30,9 @@ export const SECTIONS = [
  */
 export const SAMPLE_FILES = {
   'site.json': { version: 1, name: 'Eeliya Rasta' },
-  'header.json': { version: 1, header: [{ label: 'Home', page: 'pag-sample-home' }] },
-  [FILE]: { version: 1, kind: 'page', id: 'pag-sample-home', meta: { title: 'Home' }, sections: SECTIONS },
+  'header.json': { version: 1, header: [{ label: 'Home', page: 'pag-smph' }] },
+  'routes.json': { version: 1, routes: { '/': 'pag-smph' } },
+  [FILE]: { version: 1, kind: 'page', id: 'pag-smph', meta: { title: 'Home' }, sections: SECTIONS },
 };
 
 /** Page menu entries (main.js pageEntries: ui.pages). */

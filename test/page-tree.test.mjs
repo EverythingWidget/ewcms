@@ -21,7 +21,8 @@ import {
 import { buildRoutes } from '../src/render/routes.js';
 import { hrefOf } from '../src/render/hrefs.js';
 import { contentFromFiles } from '../src/render/files.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent, routeChecks } from '../src/render/validate.js';
+import { routed } from './helpers/routed.mjs';
 import { ownPageRedirects } from '../src/render/redirects.js';
 
 const page = (id, title, more = {}) => ({
@@ -51,24 +52,25 @@ const NAV = {
     { label: 'About', page: 'pag-abou' },
   ],
 };
-const files = (more = {}) => ({
-  'site.json': { name: 'Site', title: 'Site home' },
-  'header.json': NAV,
-  'pages/index.json': page('pag-home', 'Home'),
-  'pages/404/index.json': page('pag-nf00', 'Not found'),
-  'pages/about/index.json': page('pag-abou', 'About'),
-  'pages/old/index.json': page('pag-old0', 'Old portfolio'),
-  'pages/photography/index.json': page('pag-phot', 'Photography'),
-  'pages/photography/people/index.json': page('pag-peop', 'People'),
-  'pages/photography/people/[person]/index.json': {
-    ...page('pag-pslg', 'x'),
-    ...paramPage('photography/people/[person]', 'people'),
-  },
-  'pages/photography/places/index.json': page('pag-plac', 'Places'),
-  'pages/photography/archive/index.json': page('pag-arch', 'Archive'),
-  'sources/people.json': { version: 1, items: [{ id: 'itm-aaaa', name: 'Noor' }] },
-  ...more,
-});
+const files = (more = {}) =>
+  routed({
+    'site.json': { name: 'Site', title: 'Site home' },
+    'header.json': NAV,
+    home: page('pag-home', 'Home'),
+    404: page('pag-nf00', 'Not found'),
+    about: page('pag-abou', 'About'),
+    old: page('pag-old0', 'Old portfolio'),
+    photography: page('pag-phot', 'Photography'),
+    'photography/people': page('pag-peop', 'People'),
+    'photography/people/[person]': {
+      ...page('pag-pslg', 'x'),
+      ...paramPage('photography/people/[person]', 'people'),
+    },
+    'photography/places': page('pag-plac', 'Places'),
+    'photography/archive': page('pag-arch', 'Archive'),
+    'sources/people.json': { version: 1, items: [{ id: 'itm-aaaa', name: 'Noor' }] },
+    ...more,
+  });
 
 test('the top level: home a row of the menu list, the menu order, the rest not linked', () => {
   const l = levelOf(files(), '');
@@ -115,7 +117,7 @@ test('a folder: own segments, menu order, [param] last, Not linked filtered', ()
 
 test('own page off: the root row stays (off), the first sub item opens at the folder URL', () => {
   const f = files({
-    'pages/photography/index.json': page('pag-phot', 'Photography', { ownPage: false }),
+    photography: page('pag-phot', 'Photography', { ownPage: false }),
   });
   const l = levelOf(f, 'photography');
   assert.deepEqual(
@@ -138,16 +140,13 @@ test('own page off: the root row stays (off), the first sub item opens at the fo
   assert.deepEqual(ownPageRedirects(routes), [
     { from: '/photography/', to: '/photography/places/', status: 302 },
   ]);
-  assert.deepEqual(
-    checkContent('pages/photography/index.json', f['pages/photography/index.json']),
-    [],
+  assert.deepEqual(routeChecks(f).problems, []);
+  assert.match(
+    routeChecks(files({ home: { ...page('pag-home', 'H'), ownPage: false } })).problems.join(),
+    /"ownPage" is not for home/,
   );
   assert.notDeepEqual(
-    checkContent('pages/index.json', { ...page('pag-home', 'H'), ownPage: false }),
-    [],
-  );
-  assert.notDeepEqual(
-    checkContent('pages/about/index.json', { ...page('pag-abou', 'A'), ownPage: true }),
+    checkContent('pages/pag-abou.json', { ...page('pag-abou', 'A'), ownPage: true }),
     [],
   );
 });
@@ -180,19 +179,19 @@ test('the menu: link into a dropdown or the top, unlink promotes, move', () => {
   // a dropdown into a dropdown: no
   assert.equal(movePage(NAV, 'pag-phot', { before: 'pag-peop' }), null);
   assert.equal(NAV.header[1].children[0].page, 'pag-plac'); // unchanged
-  assert.equal(linksTo(files(), 'pag-phot', 'pages/photography/index.json'), 1);
+  assert.equal(linksTo(files(), 'pag-phot', 'pages/pag-phot.json'), 1);
 });
 
 test('a [param] folder in a [param] folder: its own level, "per" the outer one', () => {
-  const f = {
-    'pages/index.json': {},
-    'pages/people/index.json': { title: 'People' },
-    'pages/people/[person]/index.json': paramPage('people/[person]', 'people'),
-    'pages/people/[person]/[year]/index.json': paramPage('people/[person]/[year]', 'shoots', {
+  const f = routed({
+    home: {},
+    people: { title: 'People' },
+    'people/[person]': paramPage('people/[person]', 'people'),
+    'people/[person]/[year]': paramPage('people/[person]/[year]', 'shoots', {
       year: 'year',
     }),
     'sources/people.json': { items: [{ slug: 'a' }] },
-  };
+  });
   const outer = levelOf(f, 'people').sub.at(-1);
   assert.deepEqual(
     [outer.id, outer.seg, outer.kids, outer.nested],
@@ -220,7 +219,7 @@ test('the Own page switch: only in a folder with a normal sub page', () => {
   assert.equal(levelOf(f, 'photography/people/[person]').canOwn, false);
   // a [param] folder with its [param] page: + has nothing to add
   const nested = files({
-    'pages/photography/people/[person]/[year]/index.json': {
+    'photography/people/[person]/[year]': {
       ...page('pag-year', 'x'),
       ...paramPage('photography/people/[person]/[year]', 'people'),
     },
@@ -286,7 +285,7 @@ test('drag link / unlink: into the menu at the drop place, out of it; Not linked
 });
 
 test('a page of another folder dropped on the menu list moves here, unless its name is taken', () => {
-  const f = files({ 'pages/about/archive/index.json': page('pag-arc2', 'Old archive') });
+  const f = files({ 'about/archive': page('pag-arc2', 'Old archive') });
   const top = levelOf(f, '');
   const old = top.notLinked.find((r) => r.id === 'old');
   const ph = levelOf(f, 'photography');
@@ -330,7 +329,7 @@ test("the count tag: a [param] row 'per item · N' or 'per [person] · N' (0 war
     ...page('pag-year', 'Year'),
     ...paramPage('photography/people/[person]/[year]', 'people'),
   };
-  const f = files({ 'pages/photography/people/[person]/[year]/index.json': year });
+  const f = files({ 'photography/people/[person]/[year]': year });
   const person = levelOf(f, 'photography/people').sub.find((r) => r.template);
   assert.deepEqual(tagOf(person), { text: 'per item · 1', warn: false });
   const inside = levelOf(f, 'photography/people/[person]');
@@ -377,7 +376,7 @@ test("a row's Edit opens its page: the page at its path, a [param] page's entry,
 });
 
 test('a drop that would move a page to a reserved top name is refused (placeholder: red)', () => {
-  const f = files({ 'pages/about/media/index.json': page('pag-medi', 'Media') });
+  const f = files({ 'about/media': page('pag-medi', 'Media') });
   const top = levelOf(f, '');
   const row = top.notLinked.find((r) => r.id === 'about/media');
   const plan = dropOf(f, top, row, 0);
@@ -394,7 +393,7 @@ test("a [param] page counts the pages it builds: none without items, or when its
   assert.equal(count(files({ 'sources/people.json': { version: 1, items: [] } })), 0);
   // its param matches a field the source doesn't have: no pages (the editor's unbuilt ones don't count)
   const broken = files({
-    'pages/photography/people/[person]/index.json': {
+    'photography/people/[person]': {
       ...page('pag-pslg', 'x'),
       ...paramPage('photography/people/[person]', 'people', { person: 'nope' }),
     },

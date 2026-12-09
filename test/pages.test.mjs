@@ -1,4 +1,5 @@
-import { isRootFile } from '../src/render/files.js';
+import { isRootFile, pageFile } from '../src/render/files.js';
+import { readContentDir } from '../src/cli/content.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,6 +10,7 @@ import { rowsOf } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
+import { routed } from './helpers/routed.mjs';
 
 /** content/ in a temp dir: home, 404, about, people (+ [person] and team) and a people source. */
 function site() {
@@ -18,35 +20,38 @@ function site() {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(data));
   };
-  put('pages/index.json', { version: 1, kind: 'page', id: 'pag-t035' });
-  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pag-t036' });
-  put('pages/about/index.json', { version: 1, kind: 'page', id: 'pag-t037', title: 'About' });
-  put('pages/people/index.json', { version: 1, kind: 'page', id: 'pag-t038', title: 'People' });
-  put('pages/people/[person]/index.json', {
-    version: 1,
-    kind: 'page',
-    id: 'pag-t039',
-    ...paramPage('people/[person]', 'people'),
-  });
-  put('pages/people/team/index.json', { version: 1, kind: 'page', id: 'pag-t040', title: 'Team' });
-  put('sources/people.json', { version: 1, items: [{ slug: 'noor' }] });
+  const files = routed(
+    {
+      home: { version: 1, kind: 'page', id: 'pag-t035' },
+      404: { version: 1, kind: 'page', id: 'pag-t036' },
+      about: { version: 1, kind: 'page', id: 'pag-t037', title: 'About' },
+      people: { version: 1, kind: 'page', id: 'pag-t038', title: 'People' },
+      'people/[person]': {
+        version: 1,
+        kind: 'page',
+        id: 'pag-t039',
+        ...paramPage('people/[person]', 'people'),
+      },
+      'people/team': { version: 1, kind: 'page', id: 'pag-t040', title: 'Team' },
+    },
+    { 'sources/people.json': { version: 1, items: [{ slug: 'noor' }] } },
+  );
+  for (const [f, data] of Object.entries(files)) put(f, data);
   return root;
 }
 const pages = (root) => [...editableFiles(root)].filter((f) => f.startsWith('pages/'));
+const fileOf = (root, key) => pageFile(key, readContentDir(root));
+const pageAt = (root, key) => read(root, fileOf(root, key));
+const addresses = (root) => Object.keys(read(root, 'routes.json').routes).sort();
 
-test('add: a folder with its index.json, valid slugs only, no overwrites', () => {
+test('add: a page file and its route, valid slugs only, no overwrites', () => {
   const root = site();
   const r = pagesOp(root, { op: 'add', parent: 'people', name: 'new-one', title: 'New one' });
-  assert.match(
-    JSON.parse(
-      fs.readFileSync(path.join(root, 'content/en/pages/people/new-one/index.json'), 'utf8'),
-    ).id,
-    /^pag-[a-z0-9]{4}$/,
-  );
+  assert.match(pageAt(root, 'people/new-one').id, /^pag-[a-z0-9]{4}$/);
   assert.equal(r.status, 200);
   assert.equal(r.body.id, 'people/new-one');
-  assert.deepEqual(r.body.created, ['pages/people/new-one/index.json']);
-  const [heading] = read(root, 'pages/people/new-one/index.json').sections;
+  assert.deepEqual(r.body.created, [fileOf(root, 'people/new-one')]);
+  const [heading] = pageAt(root, 'people/new-one').sections;
   assert.deepEqual(
     heading.widgets.map(({ id: _id, ...widget }) => widget),
     [
@@ -64,8 +69,9 @@ test('add: a folder with its index.json, valid slugs only, no overwrites', () =>
   assert.equal(rowsOf(heading), 17); // down to its widget: no rows stored
   assert.deepEqual([heading.rows, heading.height], [undefined, undefined]);
   assert.deepEqual(pagesOp(root, { op: 'add', name: 'contact' }).body.created, [
-    'pages/contact/index.json',
+    fileOf(root, 'contact'),
   ]);
+  assert.ok(addresses(root).includes('/contact/'));
   for (const name of ['New One', 'a_b', '', '-x', 'team'])
     assert.equal(pagesOp(root, { op: 'add', parent: 'people', name }).status, 400, name);
   for (const name of ['edit', 'home', '404'])
@@ -75,14 +81,15 @@ test('add: a folder with its index.json, valid slugs only, no overwrites', () =>
   assert.equal(pagesOp(root, { op: 'add', parent: 'people/[person]', name: 'x' }).status, 400);
 });
 
-test('template: [param]/index.json in a page folder, one per folder, not at the root', () => {
+test('template: a :param route with its source under a page, one per place, not at the root', () => {
   const root = site();
   assert.equal(pagesOp(root, { op: 'template', source: 'people' }).status, 400);
   assert.equal(pagesOp(root, { op: 'template', parent: 'about', source: 'nope' }).status, 400);
   const r = pagesOp(root, { op: 'template', parent: 'about', source: 'people' });
-  assert.deepEqual(r.body.created, ['pages/about/[slug]/index.json']);
+  assert.deepEqual(r.body.created, [fileOf(root, 'about/[slug]')]);
+  assert.deepEqual(read(root, 'routes.json').routes['/about/:slug/'].source, 'people');
   // its main widget: a From URL List, [slug] matching slug (people has no "slug" param field)
-  const made = read(root, 'pages/about/[slug]/index.json');
+  const made = pageAt(root, 'about/[slug]');
   const main = made.sections[0].widgets[0];
   assert.equal(made.main, main.id);
   assert.deepEqual(main.source, {
@@ -91,11 +98,8 @@ test('template: [param]/index.json in a page folder, one per folder, not at the 
     where: { op: 'and', rules: [{ param: 'slug', property: 'slug' }] },
   });
   // what the editor writes passes the validator (its Save refuses anything else)
-  assert.deepEqual(
-    checkContent('pages/about/[slug]/index.json', read(root, 'pages/about/[slug]/index.json')),
-    [],
-  );
-  const [section] = read(root, 'pages/about/[slug]/index.json').sections;
+  assert.deepEqual(checkContent(fileOf(root, 'about/[slug]'), pageAt(root, 'about/[slug]')), []);
+  const [section] = pageAt(root, 'about/[slug]').sections;
   assert.deepEqual(
     section.widgets.map((widget) => widget.type),
     ['list'],
@@ -105,47 +109,45 @@ test('template: [param]/index.json in a page folder, one per folder, not at the 
   assert.equal(pagesOp(root, { op: 'template', parent: 'about', source: 'people' }).status, 400);
 });
 
-test('rename moves the whole folder; a built-in view is kept', () => {
+test('rename changes the addresses in routes.json, no page file moves; a built-in view is kept', () => {
   const root = site();
+  const before = pages(root);
   const r = pagesOp(root, { op: 'rename', id: 'people', name: 'models' });
   assert.equal(r.status, 200);
   assert.equal(r.body.id, 'models');
-  assert.deepEqual(r.body.created.sort(), [
-    'pages/models/[person]/index.json',
-    'pages/models/index.json',
-    'pages/models/team/index.json',
+  assert.deepEqual(pages(root), before);
+  assert.deepEqual(addresses(root), [
+    '/',
+    '/404/',
+    '/about/',
+    '/models/',
+    '/models/:person/',
+    '/models/team/',
   ]);
-  assert.deepEqual(r.body.removed.sort(), [
-    'pages/people/[person]/index.json',
-    'pages/people/index.json',
-    'pages/people/team/index.json',
-  ]);
-  assert.equal(read(root, 'pages/models/index.json').view, undefined); // no built-in view
-  assert.equal(read(root, 'pages/models/team/index.json').view, undefined);
+  assert.equal(pageAt(root, 'models').view, undefined); // no built-in view
+  assert.equal(pageAt(root, 'models/team').view, undefined);
   assert.equal(pagesOp(root, { op: 'rename', id: 'about', name: 'models' }).status, 400);
   assert.equal(pagesOp(root, { op: 'rename', id: 'models/[person]', name: 'X' }).status, 400);
   assert.equal(pagesOp(root, { op: 'rename', id: '404', name: 'x' }).status, 400);
   assert.equal(pagesOp(root, { op: 'rename', id: 'home', name: 'x' }).status, 400);
   // a page with a built-in view keeps it under its new name
   assert.equal(pagesOp(root, { op: 'rename', id: 'about', name: 'me' }).status, 200);
-  assert.equal(read(root, 'pages/me/index.json').view, 'about');
+  assert.equal(pageAt(root, 'me').view, 'about');
 });
 
-test('delete removes the folder and everything in it; home and 404 stay', () => {
+test('delete removes the page, the pages under it and their routes; home and 404 stay', () => {
   const root = site();
   assert.deepEqual(pagesOp(root, { op: 'delete', id: 'people/[person]' }).body.removed, [
-    'pages/people/[person]/index.json',
+    'pages/pag-t039.json',
   ]);
   const r = pagesOp(root, { op: 'delete', id: 'people' });
-  assert.deepEqual(r.body.removed.sort(), [
-    'pages/people/index.json',
-    'pages/people/team/index.json',
-  ]);
+  assert.deepEqual(r.body.removed.sort(), ['pages/pag-t038.json', 'pages/pag-t040.json']);
   assert.deepEqual(pages(root), [
-    'pages/404/index.json',
-    'pages/about/index.json',
-    'pages/index.json',
+    'pages/pag-t035.json',
+    'pages/pag-t036.json',
+    'pages/pag-t037.json',
   ]);
+  assert.deepEqual(addresses(root), ['/', '/404/', '/about/']);
   assert.equal(pagesOp(root, { op: 'delete', id: 'home' }).status, 400);
   assert.equal(pagesOp(root, { op: 'delete', id: '404' }).status, 400);
   assert.equal(pagesOp(root, { op: 'delete', id: 'people' }).status, 404);
@@ -168,15 +170,15 @@ test('template in a template: a named [param] folder in a [param] folder, one pe
   assert.equal(op({ parent: 'people', param: 'other' }).status, 400); // people has [person]
   const r = op({ parent: 'people/[person]', param: 'year', key: 'year' });
   assert.equal(r.status, 200, r.body.error);
-  assert.deepEqual(r.body.created, ['pages/people/[person]/[year]/index.json']);
-  const data = read(root, 'pages/people/[person]/[year]/index.json');
+  assert.deepEqual(r.body.created, [fileOf(root, 'people/[person]/[year]')]);
+  const data = pageAt(root, 'people/[person]/[year]');
   // each param on its default field (same name, else slug); the new one on its key
   assert.deepEqual(data.sections[0].widgets[0].source.where.rules, [
     { param: 'person', property: 'slug' },
     { param: 'year', property: 'year' },
   ]);
   assert.equal(data.main, data.sections[0].widgets[0].id);
-  assert.deepEqual(checkContent('pages/people/[person]/[year]/index.json', data), []);
+  assert.deepEqual(checkContent(fileOf(root, 'people/[person]/[year]'), data), []);
   assert.equal(op({ parent: 'people/[person]', param: 'month' }).status, 400); // one per folder
   assert.equal(op({ parent: 'people/[person]', param: 'x', key: 'a b' }).status, 400);
   // a page in a [param] folder: no
@@ -185,20 +187,21 @@ test('template in a template: a named [param] folder in a [param] folder, one pe
     400,
   );
   // delete the outer one: both go
-  assert.deepEqual(pagesOp(root, { op: 'delete', id: 'people/[person]' }).body.removed.sort(), [
-    'pages/people/[person]/[year]/index.json',
-    'pages/people/[person]/index.json',
-  ]);
+  const both = [fileOf(root, 'people/[person]/[year]'), fileOf(root, 'people/[person]')].sort();
+  assert.deepEqual(
+    pagesOp(root, { op: 'delete', id: 'people/[person]' }).body.removed.sort(),
+    both,
+  );
 });
 
-test('move: a page into another folder, its name kept; links follow, no redirect', () => {
+test('move: a page under another page, its name kept; links follow, no redirect', () => {
   const root = site();
   const put = (f, data) =>
     fs.writeFileSync(
       path.join(root, isRootFile(f) ? 'content' : 'content/en', f),
       JSON.stringify(data),
     );
-  put('pages/about/index.json', {
+  put('pages/pag-t037.json', {
     version: 1,
     kind: 'page',
     id: 'pag-t037',
@@ -219,15 +222,14 @@ test('move: a page into another folder, its name kept; links follow, no redirect
   const r = pagesOp(root, { op: 'move', id: 'people/team', parent: 'about' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.id, 'about/team');
-  assert.deepEqual(r.body.created, ['pages/about/team/index.json']);
-  assert.deepEqual(r.body.removed, ['pages/people/team/index.json']);
   assert.deepEqual(r.body.added, []);
+  assert.ok(addresses(root).includes('/about/team/'));
+  assert.ok(!addresses(root).includes('/people/team/'));
   assert.equal(
-    read(root, 'pages/about/index.json').sections[0].widgets[0].body[0].text[0].link.href,
+    pageAt(root, 'about').sections[0].widgets[0].body[0].text[0].link.href,
     '/about/team/#top',
   );
-  assert.equal(fs.existsSync(path.join(root, 'content/en/pages/people/team')), false);
-  assert.equal(fs.existsSync(path.join(root, 'content/en/redirects.json')), false);
+  assert.deepEqual(read(root, 'routes.json').redirects ?? [], []);
   // to the top and back
   assert.equal(pagesOp(root, { op: 'move', id: 'about/team', parent: '' }).body.id, 'team');
 });
@@ -246,7 +248,7 @@ test('move refuses: a taken name, into itself, a [param] folder, home and 404, n
   assert.equal(move({ id: '404', parent: 'about' }).status, 400);
   assert.equal(move({ id: 'about', parent: 'nope' }).status, 400);
   assert.equal(move({ id: 'about', parent: '' }).status, 400); // there already
-  assert.ok(fs.existsSync(path.join(root, 'content/en/pages/people/team/index.json')));
+  assert.ok(addresses(root).includes('/people/team/'));
 });
 
 /** header.json in the test site: About, then People with Team in its dropdown. */
@@ -278,7 +280,7 @@ test('move refuses a reserved name at the top (and anything else listed there)',
 test('move with link: moved and in the menu at that place, in one op on disk', () => {
   const root = withNav(site());
   pagesOp(root, { op: 'add', parent: 'about', name: 'press', title: 'Press' });
-  const pid = read(root, 'pages/about/press/index.json').id;
+  const pid = pageAt(root, 'about/press').id;
   const r = pagesOp(root, {
     op: 'move',
     id: 'about/press',
@@ -303,7 +305,7 @@ test('move with link: moved and in the menu at that place, in one op on disk', (
     link: { parentPid: 'pag-t038', place: { before: 'pag-nope' } },
   });
   assert.equal(bad.status, 400);
-  assert.ok(fs.existsSync(path.join(root, 'content/en/pages/about/blog/index.json')));
+  assert.ok(addresses(root).includes('/about/blog/'));
 });
 
 test('delete without a redirect: its menu items go too (dropdown moves up); with one they follow', () => {
@@ -331,12 +333,12 @@ test('duplicate: a copy next to it, a new id, "-copy" and " copy", not its sub p
   const r = pagesOp(root, { op: 'duplicate', id: 'people' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.id, 'people-copy');
-  assert.deepEqual(r.body.created, ['pages/people-copy/index.json']);
-  const copy = read(root, 'pages/people-copy/index.json');
+  assert.deepEqual(r.body.created, [fileOf(root, 'people-copy')]);
+  const copy = pageAt(root, 'people-copy');
   assert.match(copy.id, /^pag-[a-z0-9]{4}$/);
   assert.notEqual(copy.id, 'pag-t038');
   assert.equal(copy.meta.title, 'People copy');
-  assert.ok(!pages(root).some((f) => f.startsWith('pages/people-copy/team')));
+  assert.ok(!addresses(root).some((a) => a.startsWith('/people-copy/team')));
   // again: the next free name; a sub page next to itself
   assert.equal(pagesOp(root, { op: 'duplicate', id: 'people' }).body.id, 'people-copy-2');
   assert.equal(pagesOp(root, { op: 'duplicate', id: 'people/team' }).body.id, 'people/team-copy');

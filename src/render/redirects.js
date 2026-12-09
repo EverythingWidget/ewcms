@@ -1,5 +1,5 @@
 /**
- * Redirects: content/redirects.json, a list of { from, to, status? } (status 301, the
+ * Redirects: routes.json's "redirects", a list of { from, to, status? } (status 301, the
  * default, or 302). `from` is a path of the site ("/old/"), or a pattern for the item pages of
  * a template ("/old/:person/", "/old/:person/:year/"); `to` is a path ("/new/",
  * "/new/:person/") or a URL. The build writes
@@ -15,7 +15,8 @@
  * pointed at an old path point at the new one (no chains), and redirects to themselves or
  * from a path that is a page (again) go (pruneRedirects).
  */
-import { IMAGES, REDIRECTS, contentFromFiles, isTemplate } from './files.js';
+import { IMAGES, ROUTES, contentFromFiles, isTemplate } from './files.js';
+import { tableOf } from './route-table.js';
 import { getRoutes, pathOfId } from './routes.js';
 import { isExternal } from './helpers.js';
 
@@ -31,10 +32,7 @@ const fits = (pattern, p) =>
   ).test(p);
 
 /** The redirect list of `files` (empty when there is none). */
-export const redirectsOf = (files) => {
-  const list = files[REDIRECTS]?.redirects;
-  return Array.isArray(list) ? list.filter((r) => r && typeof r === 'object') : [];
-};
+export const redirectsOf = (files) => tableOf(files).redirects;
 
 /** "/about#team" -> "/about/": a path as a key, without its #hash or ?query, ending in "/". */
 export function pathKey(s) {
@@ -56,7 +54,7 @@ export function pathsOf(content) {
   return paths;
 }
 
-/** pathsOf the content files ({ "pages/index.json": data, ... }). */
+/** pathsOf the content files ({ "pages/pag-boha.json": data, ... }). */
 export const sitePaths = (files) => pathsOf(contentFromFiles(files));
 
 /** Every string in data, with its JSON pointer parts: fn(value, parts). */
@@ -72,7 +70,7 @@ function eachString(data, fn, parts = []) {
  * Links by id (src/render/hrefs.js) don't move with a path: `pages` (deleted page id -> the id
  * of the page it redirects to, or null) sends { page } links on, and `sources` (sources whose
  * [param] page is deleted) makes their { item } links broken.
- * Returns the link edits [{ file, parts, value }] (redirects.json and images.json aside) and
+ * Returns the link edits [{ file, parts, value }] (routes.json and images.json aside) and
  * `broken`, the number of links to gone paths or pages, which stay as they are.
  */
 export function moveLinks(
@@ -83,7 +81,7 @@ export function moveLinks(
   const edits = [];
   let broken = 0;
   for (const [file, data] of Object.entries(files)) {
-    if (file === REDIRECTS || file === IMAGES) continue;
+    if (file === ROUTES || file === IMAGES) continue;
     eachString(data, (s, parts) => {
       if (parts.at(-1) === 'page' && pages.has(s)) {
         if (pages.get(s) === null) broken++;

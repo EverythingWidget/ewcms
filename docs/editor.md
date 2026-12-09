@@ -161,9 +161,9 @@ sessionStorage (`src/editor/svelte/persist.js`).
 ## How text maps to JSON
 
 Templates mark text with the `ed()` helper, e.g.
-`<h2${ed('pages/about/index.json', ['sections', 0, 'widgets', 0, 'headline'])}>` (in a widget
+`<h2${ed('pages/pag-lyos.json', ['sections', 0, 'widgets', 0, 'headline'])}>` (in a widget
 type: `widget.ed('headline')`), which renders
-`data-edit="pages/about/index.json#/sections/0/widgets/0/headline"` (a JSON Pointer).
+`data-edit="pages/pag-lyos.json#/sections/0/widgets/0/headline"` (a JSON Pointer).
 `ed(file, path, 'multiline')` for multi-line text (`\n` ⇄ `<br>`), `'number'` for numbers and
 `'words'` for text rendered one `<span>` per word.
 

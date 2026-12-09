@@ -2,17 +2,14 @@
  * Content files, by kind. Each kind has its own folder under content/, so a name
  * never means two things (a page called "site" and the site settings can coexist):
  *
- *   content/en/pages/              one folder per page, its URL: the page's file is index.json in
- *                               it (pages/index.json is home, pages/people/index.json is
- *                               /people/); a folder named [param] ("[person]") is a template:
- *                               a page per item of a source, one URL segment per item, and
- *                               can hold one more [param] folder (see src/render/routes.js)
+ *   content/en/pages/pag-<id>.json  one file per page, by its id; its URL is in content/routes.json
+ *                               (src/render/route-table.js)
  *   content/en/sources/<id>.json   lists that grids pull from; the top level is a JSON array
  *   content/en/sources/<id>.schema.json  the properties of that list's items (src/render/schemas.js)
  *   content/<id>.json              shared by every language, next to the language folders (like
  *                               templates/): site.json, header.json (the menus), footer.json
  *                               (the footer: sections like a page's, no "kind"),
- *                               animations.json, redirects.json (a list) and images.json:
+ *                               animations.json, routes.json (the URLs and redirects) and images.json:
  *                               every image's alt text (media/ paths and R2 keys) plus the
  *                               sizes of images uploaded to R2; written by the editor's Media
  *                               window and the upload (not by Save), committed by Publish
@@ -21,11 +18,13 @@
  *                               holds only a reference to it, resolveSynced below)
  *
  * Paths are relative to the language folder (content/en/), the shared files' to the content
- * root (content/), and are also the keys the editor uses (data-edit="pages/index.json#/hero/title",
+ * root (content/), and are also the keys the editor uses (data-edit="pages/pag-boha.json#/hero/title",
  * "header.json#/header/0/label"). A content/en/settings/ folder is from before: an error.
  */
 import { isObject } from './is.js';
 import { warnOnce } from './warn.js';
+import { ROUTES, tableOf } from './route-table.js';
+export { ROUTES };
 export const FOLDERS = ['pages', 'sources', 'synced'];
 
 /**
@@ -98,13 +97,12 @@ export function resolveSynced(sections, synced, where = 'a page') {
 export const contentRoot = () =>
   CONTENT_DIR.includes('/') ? CONTENT_DIR.replace(/\/[^/]+$/, '') : '.';
 
-/** A content file's path from the site's root, for messages: "content/en/pages/index.json". */
+/** A content file's path from the site's root, for messages: "content/en/pages/pag-boha.json". */
 export const contentPath = (file) =>
   isRootFile(file) || templateIdOf(file) ? `${contentRoot()}/${file}` : `${CONTENT_DIR}/${file}`;
 /**
  * The shape version of every content file: its first key, "version": 1. A file whose top level
- * is a list or a map keeps it under one key next to it: a source's "items", redirects.json
- * "redirects", images.json "images".
+ * is a list or a map keeps it under one key next to it: a source's "items", images.json "images".
  */
 export const VERSION = 1;
 
@@ -122,7 +120,6 @@ export const SITE = rootFile('site');
 export const HEADER = rootFile('header');
 export const ANIMATIONS = rootFile('animations');
 export const IMAGES = rootFile('images');
-export const REDIRECTS = rootFile('redirects');
 /**
  * The footer: a site part, rendered under every page, outside the view (shell/footer.js).
  */
@@ -135,15 +132,18 @@ export const THEME = rootFile('theme');
 export const STRINGS = 'strings.json';
 
 /** The shared files at the content root (content/site.json, ...), next to templates/. */
-export const ROOT_FILES = [SITE, THEME, HEADER, FOOTER, ANIMATIONS, IMAGES, REDIRECTS];
+export const ROOT_FILES = [SITE, THEME, HEADER, FOOTER, ANIMATIONS, IMAGES, ROUTES];
 /** Is `file` one of them? */
 export const isRootFile = (file) => ROOT_FILES.includes(file);
 
+/** "pag-k3x9" -> "pages/pag-k3x9.json". */
+export const pageFileOf = (pid) => `pages/${pid}.json`;
 /**
- * The file of a page by id: "home" -> "pages/index.json", "people" -> "pages/people/index.json",
- * "people/[person]" -> "pages/people/[person]/index.json". Every page is a folder.
+ * The file of page `id` ("home", "people/[person]") in `at` (content files or render content):
+ * its route's page id's, else the page's own id (content made by hand), else the id itself.
  */
-export const pageFile = (id) => (id === 'home' ? 'pages/index.json' : `pages/${id}/index.json`);
+export const pageFile = (id, at) =>
+  pageFileOf(tableOf(at).pidOf.get(id) ?? at?.pages?.[id]?.id ?? id);
 export const sourceFile = (id) => `sources/${id}.json`;
 export const schemaFile = (id) => `sources/${id}.schema.json`;
 
@@ -153,7 +153,7 @@ export const schemaFile = (id) => `sources/${id}.schema.json`;
  * the site shell's footer under every page: { version, sections } and nothing else, no "kind").
  */
 export const docKindOf = (file) =>
-  pageIdOf(file) ? 'page' : file === FOOTER ? 'footer' : syncedIdOf(file) ? 'synced' : null;
+  pidOfFile(file) ? 'page' : file === FOOTER ? 'footer' : syncedIdOf(file) ? 'synced' : null;
 
 /** The document a file holds in the render content (a page's, or the footer), else undefined. */
 export const docOf = (content, file) =>
@@ -161,42 +161,40 @@ export const docOf = (content, file) =>
     ? content.footer
     : docKindOf(file) === 'synced'
       ? content.synced?.[syncedIdOf(file)]
-      : content.pages?.[pageIdOf(file)];
+      : content.pages?.[pageIdOf(file, content)];
 
-/**
- * A page file's id (pageFile backwards): "pages/index.json" -> "home",
- * "pages/people/index.json" -> "people", "pages/people/[person]/index.json" ->
- * "people/[person]". Null for anything else.
- */
-export function pageIdOf(file) {
-  if (file === 'pages/index.json') return 'home';
-  const m = PAGE_FILE.exec(file || '');
-  return m ? m[1] : null;
+/** "pages/pag-k3x9.json" -> "pag-k3x9" (null for anything else). */
+export const pidOfFile = (file) => PAGE_FILE.exec(file || '')?.[1] ?? null;
+/** A page file's page id in `at` (pageFile backwards): its route's key, null without one. */
+export function pageIdOf(file, at) {
+  const pid = pidOfFile(file);
+  if (!pid) return null;
+  const pages = isObject(at?.pages) ? at.pages : {};
+  return tableOf(at).keyOf.get(pid) ?? Object.keys(pages).find((k) => pages[k]?.id === pid) ?? null;
 }
-
 /** A URL segment and file name: lowercase letters, digits and dashes ("noor-vermeer"). */
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isSlug = (s) => SLUG.test(String(s ?? ''));
 
 /**
  * Top-level names that are not pages (pages/<name>/ can't be one): home and 404 (their files
- * are pages/index.json and pages/404/), the editor, Vite's assets, the images, the sandbox.
+ * are the "/" and "/404/" routes), the editor, Vite's assets, the images, the sandbox.
  */
 export const RESERVED = ['home', '404', 'edit', 'assets', 'media', 'sandbox'];
-/** Is `name` a name no page can have in folder `parent` ('' the top)? */
+/** Is `name` a name no page can have under page `parent` ('' the top)? */
 export const isReserved = (parent, name) => !parent && RESERVED.includes(name);
 
 /**
- * URL params: a page folder named "[name]" ("[person]", "[year]") is a template, one page per
+ * URL params: a page id part "[name]" ("[person]", path ":person") is a template, one page per
  * item, the item's slug in that part of the URL. A param's name: a-z first, then a-z, 0-9, -.
  */
 const PARAM_NAME = '[a-z][a-z0-9-]*';
 const PARAM = new RegExp(`^\\[(${PARAM_NAME})\\]$`);
-/** "[person]" -> "person"; null for any other folder name. */
+/** "[person]" -> "person"; null for any other id part. */
 export const paramOf = (segment) => PARAM.exec(segment ?? '')?.[1] ?? null;
-/** Is a folder name a param's ("[person]")? */
+/** Is an id part a param's ("[person]")? */
 export const isParam = (segment) => paramOf(segment) !== null;
-/** Is page `id` a template (its own folder a [param]: "people/[person]")? */
+/** Is page `id` a template (its last part a [param]: "people/[person]")? */
 export const isTemplate = (id) =>
   isParam(
     String(id ?? '')
@@ -209,7 +207,7 @@ export const paramsOf = (id) =>
     .split('/')
     .map(paramOf)
     .filter(Boolean);
-/** A new template's folder name: param "person" -> "[person]". */
+/** A new template's id part: param "person" -> "[person]". */
 export const paramFolder = (name) => `[${name}]`;
 /** Is `s` a valid param name ("person")? */
 export const isParamName = (s) => new RegExp(`^${PARAM_NAME}$`).test(String(s ?? ''));
@@ -226,18 +224,15 @@ export const pathOfId = (id) =>
         .map((s) => (isParam(s) ? `:${paramOf(s)}` : s))
         .join('/')}/`;
 
-/** "photography/people" -> "photography", "about" -> "" (home's folder). */
+/** "photography/people" -> "photography", "about" -> "" (the top). */
 export const parentId = (id) => (id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '');
 
 const NAME = '[a-z0-9][a-z0-9_-]*';
 const SOURCE = new RegExp(`^sources/(${NAME})\\.json$`, 'i');
 const SCHEMA = new RegExp(`^sources/(${NAME})\\.schema\\.json$`, 'i');
-// a page folder: a name, or a [param]
-const SEG = `(?:${NAME}|\\[${PARAM_NAME}\\])`;
-// the first part is a name: no [param] folder at the root
-const PAGE_FILE = new RegExp(`^pages/(${NAME}(?:/${SEG})*)/index\\.json$`);
+const PAGE_FILE = /^pages\/(pag-[a-z0-9]{4,12})\.json$/;
 const CONTENT_FILE = new RegExp(
-  `^(?:strings|sources/${NAME}|sources/${NAME}\\.schema|synced/sy-[a-z0-9]{4,12}|pages/(?:${NAME}/(?:${SEG}/)*)?index)\\.json$`,
+  `^(?:strings|sources/${NAME}|sources/${NAME}\\.schema|synced/sy-[a-z0-9]{4,12}|pages/pag-[a-z0-9]{4,12})\\.json$`,
   'i',
 );
 
@@ -251,18 +246,19 @@ export const schemaIdOf = (file) => SCHEMA.exec(file || '')?.[1] ?? null;
 
 /**
  * Editable content file name: sources/<name>.json and its sources/<name>.schema.json,
- * strings.json, synced/sy-<id>.json, the shared files (ROOT_FILES), the templates, and the page files: pages/index.json and pages/<folders>/index.json
- * (a folder: a name or a [param]). Nothing else.
+ * strings.json, synced/sy-<id>.json, the shared files (ROOT_FILES), the templates, and the page
+ * files pages/pag-<id>.json. Nothing else.
  */
 export const isContentFile = (file) =>
   CONTENT_FILE.test(file || '') || isRootFile(file) || !!templateIdOf(file);
 
-/** Name without the kind folder, for compact labels: "pages/people/index.json" -> "people/index.json". */
+/** Name without the kind folder, for compact labels: "pages/pag-k3x9.json" -> "pag-k3x9.json". */
 export const baseName = (file) => String(file || '').replace(/^(pages|sources)\//, '');
 
 /**
- * Render context from content files keyed by path ({ "pages/index.json": data, ... }).
- * pages is keyed by page id ({ home, people, "people/[person]", ... }), sources and schemas
+ * Render context from content files keyed by path ({ "pages/pag-boha.json": data, ... }).
+ * pages is keyed by route key ({ home, people, "people/[person]", ... }: routes.json's routes
+ * whose page file is there), sources and schemas
  * by source id. Sources that are not arrays stay as-is in `sources` (grids warn and render
  * empty).
  */
@@ -286,10 +282,11 @@ export function contentFromFiles(files) {
     theme: files[THEME] || {},
     header: files[HEADER] || {},
     pages: Object.fromEntries(
-      Object.entries(files)
-        .map(([f, d]) => [pageIdOf(f), withSynced(f)(d)])
-        .filter(([id]) => id),
+      tableOf(files)
+        .pages.filter((r) => files[pageFileOf(r.pid)] !== undefined)
+        .map((r) => [r.key, withSynced(pageFileOf(r.pid))(files[pageFileOf(r.pid)])]),
     ),
+    routing: files[ROUTES],
     // the synced sections by id (content/en/synced/sy-*.json)
     synced,
     sources,
@@ -299,7 +296,7 @@ export function contentFromFiles(files) {
     animations: files[ANIMATIONS] || {},
     // { path or key: { alt, and for R2 images width, height, srcset, color, lqip } }
     images: files[IMAGES]?.images || {},
-    redirects: Array.isArray(files[REDIRECTS]?.redirects) ? files[REDIRECTS].redirects : [],
+    redirects: tableOf(files).redirects,
     footer: files[FOOTER] || { sections: [] },
     // UI text of the templates (the menu): { nav: {...} }
     strings: files[STRINGS] || {},

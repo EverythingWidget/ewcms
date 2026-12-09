@@ -1,47 +1,66 @@
 # Pages and URLs
 
-Every page is a folder in `content/en/pages/`, and the folders are the URLs. Each page file is a
-document of `"kind": "page"` with a stable `"id"` (`"pag-k3x9"`, given when the page is made):
-links point at it, so the folder can move. A page's own file is `index.json` in its folder;
-home's folder is `content/en/pages/` itself:
+Every address of the site is one line in `content/routes.json`, the address and the page it
+shows. Page files sit side by side in `content/en/pages/`, each named after its stable `"id"`
+(`pages/pag-k3x9.json`, given when the page is made; the file name and `"id"` must match). A
+page file is a document of `"kind": "page"` and holds no URL: changing an address, or which
+page is home, is a one-line edit of routes.json, and links (by page id) follow.
 
-| File                                      | URL                                                  |
-| ----------------------------------------- | ---------------------------------------------------- |
-| `pages/index.json`                        | `/` (home)                                           |
-| `pages/404/index.json`                    | `404.html` (not in the sitemap)                      |
-| `pages/people/index.json`                 | `/people/`                                           |
-| `pages/people/whatever/deep/index.json`   | `/people/whatever/deep/` (any depth)                 |
-| `pages/people/[person]/index.json`        | `/people/<slug>/` for every item its main widget matches |
-| `pages/people/[person]/[year]/index.json` | `/people/<slug>/<year>/`: nested                     |
+```json
+{
+  "version": 1,
+  "routes": {
+    "/": "pag-boha",
+    "/about/": "pag-lyos",
+    "/people/": "pag-yzuw",
+    "/people/:person/": { "page": "pag-gk6t", "source": "people" },
+    "/people/:person/:year/": { "page": "pag-k2pa", "source": "shoots" },
+    "/404/": "pag-078h"
+  },
+  "redirects": [{ "from": "/old/", "to": "/about/" }]
+}
+```
 
-- **Code's page ids:** code names a page by its folder path: `home`, `people`,
-  `people/[person]` (`pageFile(id)` / `pageIdOf(file)` in `src/render/files.js`). Only
-  `index.json` in a folder is a page file: `pages/about.json` is ignored.
-- **[param] pages:** a `[param]` folder (a named param, e.g. `[person]`: a-z first, then a-z,
-  0-9, dashes) is a template for item pages. Its `index.json` names its **main widget**
-  (`"main": "wdg-…"`), whose source decides which pages exist
-  ([widget sources](widgets.md#widget-sources)). Its pattern (redirects, `pathOfId`) is
-  `/people/:person/`; each route has `params` (`{ person: "noor" }`) and `count`. An item's
-  slug is its `slug` property, else its name (or title) slugified. Items without a valid URL
-  part get no page, and a duplicate slug shows the first, each with a build warning
-  (`[routes]`). A folder can have one `[param]` folder; there is none at the root.
-- **Nested:** a `[param]` folder can hold one more `[param]` folder
-  (`people/[person]/[year]/`) and nothing else (a normal page in it gets no page and a
-  warning). Its main widget's rules match each param, the outer ones too.
-- **Fixed beats [param]:** `pages/people/noor-vermeer/index.json` replaces the item page for
-  that item.
+| Route                    | URL                                                         |
+| ------------------------ | ----------------------------------------------------------- |
+| `/`                      | home                                                        |
+| `/404/`                  | `404.html` (not in the sitemap)                             |
+| `/people/whatever/deep/` | that address (any depth)                                    |
+| `/people/:person/`       | `/people/<slug>/` for every item its main widget matches    |
+| `/people/:person/:year/` | `/people/<slug>/<year>/`: nested                            |
+
+- **Paths** start and end with `/`; their parts are a-z, 0-9 and dashes, or a `:param`.
+- **Code's page keys:** code names a page by its address: `home`, `people`, `people/[person]`
+  (`keyOfPath` in `src/render/route-table.js`). `pageFile(key, files)` / `pageIdOf(file, files)`
+  in `src/render/files.js` go between a key and its page file through routes.json.
+- **Pattern routes** (`:param`, a-z first, then a-z, 0-9, dashes) are templates for item pages:
+  `{ "page", "source" }`, the source its pages come from. The page names its **main widget**
+  (`"main": "wdg-…"`), whose rules decide which pages exist
+  ([widget sources](widgets.md#widget-sources)). Each route has `params` (`{ person: "noor" }`)
+  and `count`. An item's slug is its `slug` property, else its name (or title) slugified. Items
+  without a valid URL part get no page, and a duplicate slug shows the first, each with a build
+  warning (`[routes]`). One pattern route per place, none at the root.
+- **Nested:** under a pattern route only one more pattern route (`/people/:person/:year/`); a
+  fixed route there gets no page and a warning. Its main widget's rules match each param, the
+  outer ones too.
+- **Fixed beats a pattern:** `/people/noor-vermeer/` replaces the item page for that item.
+- **Redirects:** the `redirects` list ([redirects](redirects.md)).
+- **Checks** (`ewcms check`, the build and the editor's Save): a route to a page file that isn't
+  there, one page on two routes (a second address is a redirect), a pattern route without
+  `source` or with a source that isn't there, and two pattern routes at one place are problems.
+  A page file with no route is a warning: it is on no address (a draft).
 - **Views:** a page's view name (`view--<name>` on `<main>`, `data-page` on `<html>`, for
   styles and scripts) is its `view` key, else its own name for the built-in pages (`home`,
-  `photography`, `people`, `places`, `projects`, `about`, `404`), else `page`. A `[param]`
+  `photography`, `people`, `places`, `projects`, `about`, `404`), else `page`. A pattern
   page's is `album`. New pages start with a section holding a Text widget (its title line, the
   H1).
 - **Head:** [SEO](seo.md).
 - **Item links** (menu dropdowns, Lists) come from the routes, and an item's `{back}` goes to
-  the page that shows its source, so they follow a folder rename.
-- **Own page off:** `"ownPage": false` in a folder's page (the pages list's Own page switch):
-  its URL has no page of its own and sends visitors to its first sub page (the menu's order,
-  else the folder's) with a 302 (`_redirects`, plus a small redirect page; the dev server too),
-  and links to it go straight there. Out of the sitemap. Not for home, 404 or a `[param]`
+  the page that shows its source, so they follow an address change.
+- **Own page off:** `"ownPage": false` in a page with sub pages (the pages list's Own page
+  switch): its URL has no page of its own and sends visitors to its first sub page (the menu's
+  order, else the routes') with a 302 (`_redirects`, plus a small redirect page; the dev server
+  too), and links to it go straight there. Out of the sitemap. Not for home, 404 or a pattern
   page; with no sub page it is kept (a warning).
 
 `bun run build` prints every route with its file. `ewcms check --links` (after a build) checks

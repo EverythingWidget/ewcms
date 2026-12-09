@@ -29,14 +29,14 @@ test('a section\'s roleColorsName is its class rc-<name>; none or an unknown one
   const ctx = ctxWith({});
   const route = ctx.routes[0];
   const [html] = warnings(() =>
-    renderSections(ctx, route, 'pages/x/index.json', [{ id: 'sec-ctp1', roleColorsName: 'light', widgets: [] }]),
+    renderSections(ctx, route, 'pages/pag-xpage.json', [{ id: 'sec-ctp1', roleColorsName: 'light', widgets: [] }]),
   );
   assert.match(html, /<section class="sec rc-light"/);
 });
 
 test('validated: a section (page or footer) and header.json name a known role colors', () => {
-  assert.deepEqual(checkContent('pages/x/index.json', page({ roleColorsName: 'accent' })), []);
-  assert.deepEqual(checkContent('pages/x/index.json', page({ roleColorsName: 'blue' })), [
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page({ roleColorsName: 'accent' })), []);
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page({ roleColorsName: 'blue' })), [
     'section 1: "roleColorsName" must be one of the role colors: "lightest", "light", "accent", "dark", "darkest", not "blue"',
   ]);
   assert.match(

@@ -18,7 +18,8 @@ function tree(files = {}) {
   const all = {
     'site.json': site,
     'animations.json': animations,
-    'pages/index.json': { version: 1, kind: 'page', id: 'pag-t041' },
+    'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041' },
+    'routes.json': { version: 1, routes: { '/': 'pag-t041' } },
     'sources/people.json': { version: 1, items: [{ name: 'Noor' }] },
     ...files,
   };
@@ -34,8 +35,8 @@ const read = (root, f) =>
 
 test('broken JSON: the error names the file, line and column', () => {
   assert.throws(
-    () => parseContent('{\n  "a": 1\n  "b": 2\n}', 'pages/about/index.json'),
-    /^Error: content\/en\/pages\/about\/index\.json: invalid JSON, .* \(line 3, column 3\)$/,
+    () => parseContent('{\n  "a": 1\n  "b": 2\n}', 'pages/pag-lyos.json'),
+    /^Error: content\/en\/pages\/pag-lyos\.json: invalid JSON, .* \(line 3, column 3\)$/,
   );
   const root = tree({ 'sources/places.json': '{ "version": 1, "items": [{ "name": "A" },\n] }' });
   assert.throws(() => loadContent(root), /content\/en\/sources\/places\.json: invalid JSON/);
@@ -79,10 +80,11 @@ test('root files: the shared files load from the content root; a leftover en/set
 });
 
 test('save: a shared file is written at the content root, never under en/', () => {
-  const root = tree({ 'redirects.json': { version: 1, redirects: [] } });
+  const routes = { '/': 'pag-t041' };
+  const root = tree({ 'routes.json': { version: 1, routes, redirects: [] } });
   const r = save(root, {
     'site.json': { ...site, name: 'Renamed' },
-    'redirects.json': { version: 1, redirects: [{ from: '/old/', to: '/' }] },
+    'routes.json': { version: 1, routes, redirects: [{ from: '/old/', to: '/' }] },
   });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(
@@ -90,7 +92,7 @@ test('save: a shared file is written at the content root, never under en/', () =
     'Renamed',
   );
   assert.equal(
-    JSON.parse(fs.readFileSync(path.join(root, 'content/redirects.json'), 'utf8')).redirects[0]
+    JSON.parse(fs.readFileSync(path.join(root, 'content/routes.json'), 'utf8')).redirects[0]
       .from,
     '/old/',
   );
@@ -123,7 +125,7 @@ test('checkContent per kind', () => {
     '"version" must be 1 (the content\'s shape)',
   ]);
   assert.deepEqual(
-    checkContent('pages/about/index.json', {
+    checkContent('pages/pag-lyos.json', {
       version: 1,
       kind: 'page',
       id: 'pag-t042',
@@ -133,12 +135,12 @@ test('checkContent per kind', () => {
   );
   // no main widget: it builds no pages (a warning, routes.js), it still saves
   assert.equal(
-    checkContent('pages/people/[person]/index.json', { version: 1, kind: 'page', id: 'pag-t043' })
+    checkContent('pages/pag-gk6t.json', { version: 1, kind: 'page', id: 'pag-t043' })
       .length,
     0,
   );
   assert.deepEqual(
-    checkContent('pages/people/[person]/index.json', {
+    checkContent('pages/pag-gk6t.json', {
       version: 1,
       kind: 'page',
       id: 'pag-t044',
@@ -146,27 +148,18 @@ test('checkContent per kind', () => {
     }),
     [],
   );
-  assert.equal(
-    checkContent('pages/about/index.json', {
-      version: 1,
-      kind: 'page',
-      id: 'pag-t045',
-      main: 'wdg-main',
-    }).length,
-    1,
-  );
 });
 
 test('save: rejects bad shapes and writes nothing', () => {
   const root = tree();
-  const before = read(root, 'pages/index.json');
+  const before = read(root, 'pages/pag-t041.json');
   const r = save(root, {
-    'pages/index.json': { version: 1, kind: 'page', id: 'pag-t046', title: 'New' },
+    'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041', title: 'New' },
     'animations.json': [],
   });
   assert.equal(r.status, 400);
   assert.match(r.body.error, /content\/animations\.json: must be an object/);
-  assert.equal(read(root, 'pages/index.json'), before);
+  assert.equal(read(root, 'pages/pag-t041.json'), before);
   assert.equal(save(root, { 'settings/nope.json': {} }).status, 400);
   assert.equal(save(root, { '../package.json': {} }).status, 400);
   assert.equal(save(root, {}).status, 400);
@@ -178,17 +171,17 @@ test('save: writes every file, formatted, with no temporary files left', () => {
   let writes = 0;
   const r = save(
     root,
-    { 'pages/index.json': { version: 1, kind: 'page', id: 'pag-t047', title: 'New' } },
+    { 'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041', title: 'New' } },
     () => writes++,
   );
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.written, ['pages/index.json']);
+  assert.deepEqual(r.body.written, ['pages/pag-t041.json']);
   assert.equal(writes, 1);
   assert.equal(
-    read(root, 'pages/index.json'),
-    '{ "version": 1, "kind": "page", "id": "pag-t047", "title": "New" }\n',
+    read(root, 'pages/pag-t041.json'),
+    '{ "version": 1, "kind": "page", "id": "pag-t041", "title": "New" }\n',
   );
-  assert.deepEqual(fs.readdirSync(path.join(root, 'content/en', 'pages')), ['index.json']);
+  assert.deepEqual(fs.readdirSync(path.join(root, 'content/en', 'pages')), ['pag-t041.json']);
 });
 
 test('theme.json: read as { "version": 1 } until Save makes it; empty sections left out', () => {
@@ -234,10 +227,14 @@ test('site.json with only name and url builds every page', async () => {
   const { buildRoutes } = await import('../src/render/routes.js');
   const { renderRoute } = await import('../src/render/render.js');
   const files = {
-    'pages/index.json': { version: 1, kind: 'page', id: 'pag-t048' },
-    'pages/about/index.json': { version: 1, kind: 'page', id: 'pag-t049' },
-    'pages/photography/index.json': { version: 1, kind: 'page', id: 'pag-t050' },
-    'pages/404/index.json': { version: 1, kind: 'page', id: 'pag-t051' },
+    'pages/pag-t048.json': { version: 1, kind: 'page', id: 'pag-t048' },
+    'pages/pag-t049.json': { version: 1, kind: 'page', id: 'pag-t049' },
+    'pages/pag-t050.json': { version: 1, kind: 'page', id: 'pag-t050' },
+    'pages/pag-t051.json': { version: 1, kind: 'page', id: 'pag-t051' },
+    'routes.json': {
+      version: 1,
+      routes: { '/': 'pag-t048', '/about/': 'pag-t049', '/photography/': 'pag-t050', '/404/': 'pag-t051' },
+    },
   };
   const content = loadContent(tree(files));
   for (const route of buildRoutes(content).routes) {
@@ -249,7 +246,7 @@ test('site.json with only name and url builds every page', async () => {
 test('formatJSON is Prettier-clean for arrays of every shape (fixtures)', async () => {
   const prettier = await import('prettier');
   const { formatJSON } = await import('../src/editor/lib/json-format.js');
-  const options = await prettier.resolveConfig(path.join(SITE_A, 'content/en/pages/index.json'));
+  const options = await prettier.resolveConfig(path.join(SITE_A, 'content/en/pages/pag-boha.json'));
   const cases = [
     [],
     [1, 2],
@@ -287,7 +284,7 @@ test('formatJSON (what Save writes) is Prettier-clean for every content file', a
   const prettier = await import('prettier');
   const { formatJSON } = await import('../src/editor/lib/json-format.js');
   const { readContentDir } = await import('../src/cli/content.mjs');
-  const options = await prettier.resolveConfig(path.join(SITE_A, 'content/en/pages/index.json'));
+  const options = await prettier.resolveConfig(path.join(SITE_A, 'content/en/pages/pag-boha.json'));
   for (const [file, data] of Object.entries(readContentDir(SITE_A))) {
     const text = formatJSON(data);
     const pretty = await prettier.format(text, { ...options, parser: 'json' });
@@ -305,7 +302,7 @@ test('editor markers: only when rendering for the editor (dev), never in the bui
   assert.doesNotMatch(built.head + built.body, MARKERS);
   assert.match(built.body, /data-anim="/); // animations keep their hooks
   const dev = renderRoute(home, content, { editable: true });
-  assert.match(dev.body, /data-edit="pages\/index\.json#\/sections\/0\/widgets\/0\/title"/);
+  assert.match(dev.body, /data-edit="pages\/pag-boha\.json#\/sections\/0\/widgets\/0\/title"/);
   assert.match(dev.body, /data-sec="sec-[a-z0-9]+"/);
   assert.match(dev.body, /data-widget="wdg-[a-z0-9]+"/);
   assert.match(dev.body, /data-curtain-edit="/);
@@ -387,10 +384,10 @@ test('draft: pages render the unsaved edits; only existing, valid files; {} clea
     root,
     drafts,
     {
-      'pages/index.json': {
+      'pages/pag-t041.json': {
         version: 1,
         kind: 'page',
-        id: 'pag-t052',
+        id: 'pag-t041',
 
         sections: [
           {
@@ -407,13 +404,13 @@ test('draft: pages render the unsaved edits; only existing, valid files; {} clea
         ],
       },
       'animations.json': [],
-      'pages/nope/index.json': {},
+      'pages/pag-nope.json': {},
     },
     'tab-a',
   );
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.files, ['pages/index.json']);
-  assert.deepEqual(r.body.skipped, ['animations.json', 'pages/nope/index.json']);
+  assert.deepEqual(r.body.files, ['pages/pag-t041.json']);
+  assert.deepEqual(r.body.skipped, ['animations.json', 'pages/pag-nope.json']);
   const home = (session) => loadContent(root, draftsFor(drafts, session)).pages.home;
   assert.equal(home('tab-a').sections[0].widgets[0].text, 'Draft');
   // only that session's preview: no marker, another tab or an unknown one get the saved file

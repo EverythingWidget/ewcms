@@ -10,7 +10,7 @@ const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 
 const lk = readFileSync(new URL('../src/editor/overlay-links.js', import.meta.url), 'utf8');
 const draw = lk.slice(lk.indexOf('function drawLinks()'), lk.indexOf('const seen = new Set();'));
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const F = 'pages/index.json';
+const F = 'pages/pag-home.json';
 
 test('boxes wrap what shows: a child over the edge counts, a clipping one does not', () => {
   const R = (left, top, w, h) => ({

@@ -14,7 +14,7 @@ import { templateSection } from '../../render/routes.js';
 import { templatePreviewPath } from '../../widgets/list/template-preview.js';
 
 export function pageEntries(files, routes) {
-  const ids = Object.keys(files).map(pageIdOf).filter(Boolean);
+  const ids = Object.keys(files).map((f) => pageIdOf(f, files)).filter(Boolean);
   const folders = new Set(ids.map((id) => id.slice(0, Math.max(0, id.lastIndexOf('/')))));
   const groupOf = (id) => {
     const folder = folders.has(id) ? id : id.slice(0, Math.max(0, id.lastIndexOf('/')));
@@ -51,8 +51,8 @@ export function pageEntries(files, routes) {
   for (const id of ids)
     if (isTemplate(id)) {
       const folder = id.slice(0, id.lastIndexOf('/'));
-      const source = pageSourceOf(files[pageFile(id)]);
-      template(id, templateSection(files[pageFile(folder)], source));
+      const source = pageSourceOf(files[pageFile(id, files)]);
+      template(id, templateSection(files[pageFile(folder, files)], source));
     }
   return entries;
 }

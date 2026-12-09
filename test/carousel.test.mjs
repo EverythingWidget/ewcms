@@ -81,7 +81,7 @@ function render({
   widget.config = { ...w.config, columns: '1', ...config };
   const ctx = { ...ctx0, route: page, routes, curtains: {} };
   const [html, seen] = warnings(() =>
-    renderSections(ctx, page, 'pages/test/index.json', [newSection(ids, [widget])]),
+    renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [widget])]),
   );
   const { document, window } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
   return { el: document.querySelector('.wgt--list'), seen, document, window };
@@ -267,7 +267,7 @@ test("an item's own back wins over {back}", () => {
     config: { ...w.config, template: 'tpl-pers' },
   };
   const [html] = warnings(() =>
-    renderSections({ ...ctx0, route: page, routes, curtains: {} }, page, 'pages/t/index.json', [
+    renderSections({ ...ctx0, route: page, routes, curtains: {} }, page, 'pages/pag-tpage.json', [
       newSection(ids, [widget]),
     ]),
   );

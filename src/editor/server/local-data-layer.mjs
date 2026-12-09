@@ -8,6 +8,7 @@ import {
   isContentFile,
   LANG_FILES,
   ROOT_FILES,
+  ROUTES,
   THEME,
   itemsOf,
   schemaFile,
@@ -28,7 +29,7 @@ import {
   walkJson,
   writeFileAtomic,
 } from '../../cli/content.mjs';
-import { checkContent } from '../../render/validate.js';
+import { checkContent, routeChecks } from '../../render/validate.js';
 import { omitDefaults } from '../../render/defaults.js';
 import { bindingProblems } from '../../render/layout/bindings.js';
 import { motionProblems } from '../../render/layout/motion.js';
@@ -121,6 +122,12 @@ function bindingErrors(root, files) {
     .map((p) => p.message);
 }
 
+function routeErrors(root, files) {
+  const names = Object.keys(files);
+  if (!names.includes(ROUTES)) return [];
+  return routeChecks({ ...readContentFiles(root), ...files }).problems;
+}
+
 export function save(root, files, onWrite = () => {}) {
   const names = Object.keys(files && typeof files === 'object' ? files : {});
   const editable = editableFiles(root);
@@ -133,7 +140,12 @@ export function save(root, files, onWrite = () => {}) {
   );
   const problems = shape.length
     ? shape
-    : [...sourceProblems(root, files), ...bindingErrors(root, files), ...motionErrors(root, files)];
+    : [
+        ...routeErrors(root, files),
+        ...sourceProblems(root, files),
+        ...bindingErrors(root, files),
+        ...motionErrors(root, files),
+      ];
   if (problems.length)
     return { status: 400, body: { error: `Not saved. ${problems.join('; ')}`, problems } };
   const texts = new Map(names.map((n) => [contentFilePath(root, n), formatJSON(files[n])]));

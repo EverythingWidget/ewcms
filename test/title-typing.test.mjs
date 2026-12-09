@@ -57,10 +57,12 @@ test('F56: a new page has its own name (meta.title): typing its heading does not
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(data));
   };
-  put('pages/index.json', { version: 1, kind: 'page', id: 'pag-t035' });
-  put('pages/404/index.json', { version: 1, kind: 'page', id: 'pag-t036' });
-  assert.equal(pagesOp(root, { op: 'add', name: 'contact', title: 'Contact' }).status, 200);
-  const file = path.join(root, 'content/en/pages/contact/index.json');
+  put('pages/pag-t035.json', { version: 1, kind: 'page', id: 'pag-t035' });
+  put('pages/pag-t036.json', { version: 1, kind: 'page', id: 'pag-t036' });
+  put('../routes.json', { version: 1, routes: { '/': 'pag-t035', '/404/': 'pag-t036' } });
+  const added = pagesOp(root, { op: 'add', name: 'contact', title: 'Contact' });
+  assert.equal(added.status, 200);
+  const file = path.join(root, 'content/en', added.body.created[0]);
   const page = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.deepEqual(page.meta, { title: 'Contact' });
   assert.deepEqual(
@@ -69,11 +71,14 @@ test('F56: a new page has its own name (meta.title): typing its heading does not
   );
   // the heading typed: the panel and the tab title keep the page's name
   page.sections[0].widgets[0].body[0].text = [{ t: 'Kom langs, ontspan en geniet' }];
-  const files = { 'pages/contact/index.json': page };
+  const files = {
+    [added.body.created[0]]: page,
+    'routes.json': { version: 1, routes: { '/contact/': page.id } },
+  };
   assert.equal(titleOf(files, 'contact'), 'Contact');
   // and the page is valid content
   assert.deepEqual(
-    checkContent('pages/contact/index.json', JSON.parse(fs.readFileSync(file, 'utf8'))),
+    checkContent(added.body.created[0], JSON.parse(fs.readFileSync(file, 'utf8'))),
     [],
   );
 });

@@ -73,7 +73,7 @@ test('agrees with JSON.parse on what is JSON, for every cut and every one-charac
 
 test('parseContent names the file, the line and the column', () => {
   assert.throws(
-    () => parseContent('{\n  "a": 1\n  "b": 2\n}', 'pages/about/index.json'),
-    /^Error: content\/en\/pages\/about\/index\.json: invalid JSON, .* \(line 3, column 3\)$/,
+    () => parseContent('{\n  "a": 1\n  "b": 2\n}', 'pages/pag-about.json'),
+    /^Error: content\/en\/pages\/pag-about\.json: invalid JSON, .* \(line 3, column 3\)$/,
   );
 });

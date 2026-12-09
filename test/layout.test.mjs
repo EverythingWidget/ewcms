@@ -44,7 +44,7 @@ const { routes } = buildRoutes(content);
 const ctxOf = (route) => ({ ...content, route, routes, curtains: {} });
 const page = routes.find((r) => r.path === '/about/');
 const item = routes.find((r) => r.album);
-const F = 'pages/test/index.json';
+const F = 'pages/pag-test.json';
 
 /** A section of widgets (given as [type, fields] or widgets), with fixed ids. */
 let n = 0;
@@ -263,7 +263,7 @@ test('render: editor markers point into the widgets, only when editable', () => 
     assert.match(out, new RegExp(`data-widget="${list[0].widgets[1].id}"`));
     assert.match(
       out,
-      /data-edit="pages\/test\/index\.json#\/sections\/0\/widgets\/1\/body" data-edit-type="rich"/,
+      /data-edit="pages\/pag-test\.json#\/sections\/0\/widgets\/1\/body" data-edit-type="rich"/,
     );
   } finally {
     setEditable(false);
@@ -432,7 +432,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   assert.deepEqual(types()[0], 'image+button');
 
   const root = tempDir('layout-');
-  for (const f of ['site.json', 'animations.json', 'pages/index.json']) {
+  for (const f of ['site.json', 'animations.json', 'pages/pag-boha.json']) {
     fs.mkdirSync(path.dirname(path.join(root, isRootFile(f) ? 'content' : 'content/en', f)), {
       recursive: true,
     });
@@ -457,7 +457,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
 });
 
 test('render endpoint: one section of a page, from the editor copy over the drafts', () => {
-  const file = 'pages/about/index.json';
+  const file = 'pages/pag-lyos.json';
   const data = structuredClone(content.pages.about);
   const [s] = data.sections;
   s.widgets[0].caption = 'Edited caption';
@@ -473,7 +473,7 @@ test('render endpoint: one section of a page, from the editor copy over the draf
   );
   assert.match(html, /Edited caption/);
   // the image keeps its picker; its caption is edited in the popup only (no marker)
-  assert.match(html, /data-edit="pages\/about\/index\.json#\/sections\/0\/widgets\/0\/src"/);
+  assert.match(html, /data-edit="pages\/pag-lyos\.json#\/sections\/0\/widgets\/0\/src"/);
   assert.doesNotMatch(html, /widgets\/0\/caption"/);
   assert.match(html, /<\/section>$/);
   // the item of a [param] page
@@ -481,7 +481,7 @@ test('render endpoint: one section of a page, from the editor copy over the draf
   const tpl = content.pages[slug.id];
   const out = editorRender(SITE_A, {
     path: slug.path,
-    file: `pages/${slug.id}/index.json`,
+    file: slug.template,
     data: tpl,
     ids: [tpl.sections[0].id],
   });
@@ -495,8 +495,8 @@ test('render endpoint: one section of a page, from the editor copy over the draf
 
 test('add widget: a List and a Text start with no source; removing the main widget leaves the page without one', () => {
   const store = createStore();
-  const P = 'pages/people/[person]/index.json';
-  const A = 'pages/about/index.json';
+  const P = 'pages/pag-gk6t.json';
+  const A = 'pages/pag-lyos.json';
   const people = { version: 1, items: [{ id: 'itm-noor', slug: 'noor', title: 'Noor' }] };
   const page = (id) => ({
     version: 1,

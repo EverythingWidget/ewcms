@@ -63,7 +63,7 @@ for (const [name, root] of [
 }
 
 test("a page with every widget type: the editor's sections are the dev server's", () => {
-  const F = 'pages/index.json';
+  const F = 'pages/pag-boha.json';
   const home = createLocalDataLayer(SITE_A).load().files[F];
   const taken = new Set();
   const sections = BUILTIN_WIDGETS.map((w) => newSection(taken, [newWidget(w.type, taken)]));
@@ -73,7 +73,7 @@ test("a page with every widget type: the editor's sections are the dev server's"
 test('an image with sizes renders with its srcset in the editor too (the full media manifest)', () => {
   const { editor } = both(SITE_A);
   const [src, m] = Object.entries(editor.media).find(([, v]) => v.srcset?.length > 1);
-  const F = 'pages/index.json';
+  const F = 'pages/pag-boha.json';
   const home = createLocalDataLayer(SITE_A).load().files[F];
   const taken = new Set();
   const widget = { ...newWidget('image', taken), src };

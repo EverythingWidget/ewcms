@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "routes": { "/": "pag-home", "/about/": "pag-about", "/404/": "pag-078h" },
+  "redirects": []
+}

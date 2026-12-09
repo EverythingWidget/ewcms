@@ -26,14 +26,13 @@ const syncedDoc = (text) => ({
   sections: [newSection(taken, [textWidget(text)])],
 });
 const ID = 'sy-band';
-const HOME = pageFile('home');
 
 /** The fixture files with synced section ID and a reference to it on home and on about. */
 function siteWith(text = 'Say hello', refs = {}) {
   const files = structuredClone(base);
   files[syncedFile(ID)] = syncedDoc(text);
-  const homeFile = Object.keys(files).find((f) => /pages\/index\.json$/.test(f)) || HOME;
-  const aboutFile = Object.keys(files).find((f) => /pages\/about\/index\.json$/.test(f));
+  const homeFile = pageFile('home', files);
+  const aboutFile = pageFile('about', files);
   files[homeFile].sections.push({ id: 'sec-rhom', synced: ID, ...refs.home });
   files[aboutFile].sections.push({ id: 'sec-rabt', synced: ID, ...refs.about });
   return { files, homeFile, aboutFile };
@@ -136,7 +135,7 @@ test('check: a reference to a synced section that does not exist names the page 
   // and `ewcms check` reports it
   const root = tempDir('ewcms-synced-');
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
-  const abs = path.join(root, 'content', 'en', 'pages', 'index.json');
+  const abs = path.join(root, 'content', 'en', 'pages', 'pag-boha.json');
   const home = JSON.parse(fs.readFileSync(abs, 'utf8'));
   home.sections.push({ id: 'sec-rhom', synced: 'sy-gone' });
   fs.writeFileSync(abs, JSON.stringify(home));
@@ -144,7 +143,7 @@ test('check: a reference to a synced section that does not exist names the page 
   assert.equal(checked.length, 1);
   assert.match(
     checked[0],
-    /pages\/index\.json: section \d+: synced section "sy-gone" does not exist/,
+    /pages\/pag-boha\.json: section \d+: synced section "sy-gone" does not exist/,
   );
 });
 
@@ -179,8 +178,8 @@ import { syncedOp } from '../src/editor/server/editor-server.mjs';
 import { editorRender } from './helpers/editor-render.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
-const P = 'pages/index.json';
-const Q = 'pages/about/index.json';
+const P = 'pages/pag-boha.json';
+const Q = 'pages/pag-lyos.json';
 const pageWith = (...sections) => ({ version: 1, kind: 'page', id: 'pag-home', sections });
 const band = () => ({
   id: 'sec-band',
@@ -269,13 +268,13 @@ test('the server makes synced section files, and deletes one only when no page s
   // a bad one is not written
   assert.equal(syncedOp(root, { op: 'add', data: { ...doc, sections: [] } }).status, 400);
   // in use: blocked, naming the page
-  const abs = path.join(root, 'content', 'en', 'pages', 'about', 'index.json');
+  const abs = path.join(root, 'content', 'en', 'pages', 'pag-lyos.json');
   const about = JSON.parse(fs.readFileSync(abs, 'utf8'));
   about.sections.push({ id: 'sec-rabt', synced: added.id });
   fs.writeFileSync(abs, JSON.stringify(about));
   const blocked = syncedOp(root, { op: 'delete', id: added.id });
   assert.equal(blocked.status, 409);
-  assert.match(blocked.body.error, /pages\/about\/index\.json/);
+  assert.match(blocked.body.error, /pages\/pag-lyos\.json/);
   assert.ok(fs.existsSync(path.join(root, 'content', 'en', added.file)));
   // not in use: gone
   about.sections.pop();

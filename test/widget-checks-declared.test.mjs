@@ -47,7 +47,7 @@ test("a site's widget: its declared template check, source, join and template us
   assert.doesNotMatch(out, /no "source" in a template/);
   assert.doesNotMatch(out, /\.join: only/);
   const files = {
-    'pages/index.json': {
+    'pages/pag-home.json': {
       sections: [{ widgets: [{ type: 'x-quote', config: { uses: 'tpl-card' } }] }],
     },
   };
@@ -102,7 +102,7 @@ test('the built-ins keep their checks, now declared on them', () => {
   assert.equal(goneOf(button, widgetType('button'), { item: { url: '/x/' } }).all, false);
   // a List: the template it uses counts
   const files = {
-    'pages/index.json': {
+    'pages/pag-home.json': {
       sections: [{ widgets: [{ type: 'list', config: { template: 'tpl-card' } }] }],
     },
   };

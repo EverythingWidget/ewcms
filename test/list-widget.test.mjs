@@ -27,7 +27,7 @@ import { SITE_A, withImage } from './fixtures/index.mjs';
 const base = loadContent(SITE_A);
 // the fixtures' people name their image "cover": the List tests use them with a "image" too
 const shown = withImage(base);
-const F = 'pages/test/index.json';
+const F = 'pages/pag-test.json';
 let n = 0;
 
 /** A List (config over its defaults) rendered on /about/ of `content`: its root element. */
@@ -243,9 +243,9 @@ test('Grid; columns and gap; Row preset defaults to 1 column', () => {
   const ids = new Set();
   const w = newWidget('list', ids);
   const page = { version: 1, kind: 'page', id: 'pag-li02', sections: [newSection(ids, [w])] };
-  assert.deepEqual(checkContent('pages/x/index.json', page), []);
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page), []);
   assert.match(
-    checkContent('pages/x/index.json', {
+    checkContent('pages/pag-xpage.json', {
       ...page,
       sections: [newSection(ids, [{ ...w, config: { ...w.config, arrangement: 'spinner' } }])],
     }).join('; '),
@@ -417,7 +417,7 @@ test('Arrangement "rows" is not an arrangement: one of grid, carousel', () => {
   const ids = new Set();
   const w = newWidget('list', ids);
   const page = { version: 1, kind: 'page', id: 'pag-li03', sections: [newSection(ids, [w])] };
-  const msg = checkContent('pages/x/index.json', {
+  const msg = checkContent('pages/pag-xpage.json', {
     ...page,
     sections: [newSection(ids, [{ ...w, config: { ...w.config, arrangement: 'rows' } }])],
   }).join('; ');
@@ -633,7 +633,7 @@ test('custom validation; mode switch keeps unused data (shape allows both)', () 
     },
   };
   const page = { version: 1, kind: 'page', id: 'pag-hand', sections: [newSection(ids, [w])] };
-  assert.deepEqual(checkContent('pages/x/index.json', page), []);
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page), []);
   // both source and items present (switching back would use them)
   assert.equal(w.source.from, 'people');
   assert.equal(w.config.items.length, 2);
@@ -650,7 +650,7 @@ test('custom validation; mode switch keeps unused data (shape allows both)', () 
       ]),
     ],
   };
-  assert.match(checkContent('pages/x/index.json', bad).join('; '), /config\.items\.0\.title/);
+  assert.match(checkContent('pages/pag-xpage.json', bad).join('; '), /config\.items\.0\.title/);
 });
 
 test('ListLead: Source Custom is config.custom, no Items switch', () => {

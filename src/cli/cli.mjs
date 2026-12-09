@@ -105,7 +105,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
   const { setContentDir, ROOT_FILES } = await import(
     pathToFileURL(enginePath('src/render/files.js')).href
   );
-  const { parseContent, checkContent, contentWarnings, syncedRefProblems } = await import(
+  const { parseContent, checkContent, contentWarnings, syncedRefProblems, routeChecks } = await import(
     pathToFileURL(enginePath('src/render/validate.js')).href
   );
   setContentDir(site.contentRel);
@@ -147,8 +147,11 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
     }
   }
   if (problems.length) return problems;
-  // a page's synced section that is not there (the one check across files)
-  problems.push(...syncedRefProblems(readContentDir(root)));
+  const files = readContentDir(root);
+  problems.push(...syncedRefProblems(files));
+  const routing = routeChecks(files);
+  problems.push(...routing.problems);
+  warnings.push(...routing.warnings);
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
   const { checkSources } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);

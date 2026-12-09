@@ -7,6 +7,7 @@ import { paramPage } from '../scripts/test-layout.mjs';
 import { buildRoutes, pageTitle } from '../src/render/routes.js';
 import { mainProblem } from '../src/render/layout/source.js';
 import { contentFromFiles } from '../src/render/files.js';
+import { routed } from './helpers/routed.mjs';
 import { isOff } from '../src/render/layout/ids.js';
 
 const title = (id, t, more = {}) => ({
@@ -48,17 +49,21 @@ test("pageTitle: an off widget, or one in an off section, doesn't name the page"
 });
 
 test('the built route: <title> and the curtain skip an off Text', () => {
-  const c = contentFromFiles({
-    'site.json': { name: 'S', title: 'S' },
-    'pages/about/index.json': {
-      sections: [
-        {
-          id: 'sec-aaaa',
-          widgets: [title('wdg-aaaa', 'Draft name', off), title('wdg-bbbb', 'About us')],
+  const c = contentFromFiles(
+    routed(
+      {
+        about: {
+          sections: [
+            {
+              id: 'sec-aaaa',
+              widgets: [title('wdg-aaaa', 'Draft name', off), title('wdg-bbbb', 'About us')],
+            },
+          ],
         },
-      ],
-    },
-  });
+      },
+      { 'site.json': { name: 'S', title: 'S' } },
+    ),
+  );
   const r = buildRoutes(c).routes.find((x) => x.id === 'about');
   assert.match(r.title, /About us/);
   assert.doesNotMatch(r.title, /Draft name/);
@@ -68,18 +73,21 @@ test('the built route: <title> and the curtain skip an off Text', () => {
 const site = (mutate) => {
   const page = paramPage('people/[person]', 'people');
   mutate?.(page);
-  return contentFromFiles({
-    'site.json': { name: 'S', title: 'S' },
-    'pages/people/index.json': { title: 'People' },
-    'pages/people/[person]/index.json': page,
-    'sources/people.json': {
-      version: 1,
-      items: [
-        { id: 'itm-noor', slug: 'noor', name: 'Noor' },
-        { id: 'itm-daan', slug: 'daan', name: 'Daan' },
-      ],
-    },
-  });
+  return contentFromFiles(
+    routed(
+      { people: { title: 'People' }, 'people/[person]': page },
+      {
+        'site.json': { name: 'S', title: 'S' },
+        'sources/people.json': {
+          version: 1,
+          items: [
+            { id: 'itm-noor', slug: 'noor', name: 'Noor' },
+            { id: 'itm-daan', slug: 'daan', name: 'Daan' },
+          ],
+        },
+      },
+    ),
+  );
 };
 const people = (c, opts) => buildRoutes(c, opts).routes.filter((r) => r.id === 'people/[person]');
 

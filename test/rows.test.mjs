@@ -57,7 +57,7 @@ test('sections count every widget by its stored rows (aspect and auto too)', () 
 });
 
 test("a drag stores where the section's widgets are now (their real rows), one undo step", () => {
-  const F = 'pages/t/index.json';
+  const F = 'pages/pag-tpage.json';
   const pos = (row, rows) => ({ col: 1, span: 24, row, rows });
   const page = {
     sections: [

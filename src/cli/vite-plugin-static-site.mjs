@@ -6,7 +6,7 @@
  *  build → after Vite bundles the client (index.html → dist/index.html with hashed
  *          JS/CSS), every route is rendered into that shell and written to
  *          dist/<route>/index.html, plus 404.html, sitemap.xml, robots.txt and _redirects
- *          (content/redirects.json, src/render/redirects.js).
+ *          (content/routes.json "redirects", src/render/redirects.js).
  *
  * index.html is the shell; it contains markers: <!--ssr-head-->, <!--ssr-body-->,
  * and <!--custom-body-end--> (custom code is inserted raw).
@@ -30,10 +30,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { loadEnv, searchForWorkspaceRoot } from 'vite';
-import { loadContent } from './content.mjs';
+import { loadContent, readContentDir } from './content.mjs';
+import { routeChecks } from '../render/validate.js';
 import { DRAFT_PARAM, draftsFor, editorMiddleware } from '../editor/server/editor-server.mjs';
 import { contactMiddleware } from '../functions/contact-dev.mjs';
-import { pageFile } from '../render/files.js';
 import { EDITOR_HTML, wantsEditor } from '../editor/lib/editor-url.js';
 import { checkSources } from '../render/schemas.js';
 import { FOLDERS, ROOT_FILES } from '../render/files.js';
@@ -428,8 +428,10 @@ export default function staticSite() {
       const { registerWidgets } = await import(pathToFileURL(WIDGETS_FILE).href);
       await registerSiteWidgets(root, { register: registerWidgets });
       const content = loadContent(root);
+      const routing = routeChecks(readContentDir(root));
+      for (const w of routing.warnings) config.logger.warn(`\x1b[33m[routes]\x1b[0m ${w}`);
       // every source against its schema (required fields, types, images): stop on a mistake
-      const problems = checkSources(content);
+      const problems = [...routing.problems, ...checkSources(content)];
       if (problems.length) throw new Error(`Content problems:\n  ${problems.join('\n  ')}`);
       // bindings against the sources' schemas: a wrong one stops, an empty one warns
       const bindings = bindingChecks(content);
@@ -471,7 +473,7 @@ export default function staticSite() {
       fs.rmSync(path.join(outDir, '404'), { recursive: true, force: true });
       config.logger.info(
         `\x1b[32m✓\x1b[0m prerendered ${routes.length} routes into ${path.relative(root, outDir)}/\n` +
-          routes.map((r) => `  ${r.path.padEnd(28)} ${r.template || pageFile(r.id)}`).join('\n'),
+          routes.map((r) => `  ${r.path.padEnd(28)} ${r.template || r.file}`).join('\n'),
       );
     },
   };

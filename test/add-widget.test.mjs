@@ -7,7 +7,7 @@ import { addSection, addWidget, duplicateWidgets } from '../src/editor/layout-op
 import { COLS, baseOf } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
 
-const F = 'pages/index.json';
+const F = 'pages/pag-home.json';
 const fresh = () => {
   const store = createStore();
   store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t145', sections: [] } });

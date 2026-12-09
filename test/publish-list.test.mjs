@@ -10,7 +10,7 @@ import {
 
 test('publish list: files grouped in status order, empty groups left out', () => {
   const files = [
-    { path: 'content/en/pages/index.json', name: 'pages/index.json', group: 'content' },
+    { path: 'content/en/pages/pag-home.json', name: 'pages/pag-home.json', group: 'content' },
     { path: 'theme/tokens.scss', group: 'theme' },
     { path: 'media/a.jpg', group: 'media' },
     { path: 'functions/api.js', group: 'other' },
@@ -22,7 +22,7 @@ test('publish list: files grouped in status order, empty groups left out', () =>
     ['Content 1', 'Templates 1', 'Theme 1', 'Media 1', 'Other files 1'],
   );
   assert.equal(groupOfName('sources/people.json'), 'sources');
-  assert.equal(groupOfName('pages/a/index.json'), 'content');
+  assert.equal(groupOfName('pages/pag-apage.json'), 'content');
 });
 
 test('publish list: sizes and the default commit message', () => {
@@ -31,8 +31,8 @@ test('publish list: sizes and the default commit message', () => {
   assert.equal(formatBytes(3_250_000), '3.1 MB');
   // content only: as before
   assert.equal(
-    defaultMessage(['pages/about/index.json', 'site.json']),
-    'Content: update index, site (visual editor)',
+    defaultMessage(['pages/pag-about.json', 'site.json']),
+    'Content: update pag-about, site (visual editor)',
   );
   assert.equal(defaultMessage([]), '');
   const others = [{ group: 'media' }, { group: 'media' }, { group: 'theme' }];

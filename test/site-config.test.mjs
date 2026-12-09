@@ -31,7 +31,7 @@ test('an ewcms.config.mjs moves the folders: content, manifest, media URL, messa
   );
   fs.cpSync(path.join(SITE_A, 'content/en'), path.join(root, 'site/nl'), { recursive: true });
   // the shared files: at the content root, next to the language folder
-  for (const f of ['site.json', 'header.json'])
+  for (const f of ['site.json', 'header.json', 'routes.json'])
     fs.copyFileSync(path.join(SITE_A, 'content', f), path.join(root, 'site', f));
   fs.mkdirSync(path.join(root, 'gen'));
   fs.writeFileSync(path.join(root, 'gen/media.json'), '{"a.jpg":{"width":1}}');

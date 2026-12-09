@@ -26,7 +26,7 @@ test("footer.json: only sections (no kind), checked like a page's; a page keeps 
       /"kind" must be left out: the footer has only "sections"/,
     );
   const page = { version: 1, kind: 'part', id: 'pag-t300', sections: [] };
-  assert.match(checkContent('pages/x/index.json', page).join(), /"kind" must be "page"/);
+  assert.match(checkContent('pages/pag-xpage.json', page).join(), /"kind" must be "page"/);
   // no footer file: an empty footer
   assert.deepEqual(contentFromFiles({}).footer, { sections: [] });
 });
@@ -70,7 +70,7 @@ test('footer: its sections render on every page, and the editor renders them on 
   const about = { ...content.pages.about };
   const bad = editorRender(SITE_A, {
     path: '/',
-    file: 'pages/about/index.json',
+    file: 'pages/pag-lyos.json',
     data: about,
     ids: [],
   });

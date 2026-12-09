@@ -20,14 +20,14 @@ const content = loadContent(SITE_A);
 const ids = new Set();
 const added = () => newWidget('text', ids);
 const page = (widget) =>
-  renderSections(content, { id: 'x' }, 'pages/x/index.json', [newSection(ids, [widget])]);
+  renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', [newSection(ids, [widget])]);
 
 test('a new Text widget stores no text, and is a valid page', () => {
   const w = added();
   assert.ok(isBlankBody(w.body));
   assert.doesNotMatch(JSON.stringify(w), /Some text/);
   const doc = { version: 1, kind: 'page', id: 'pag-t036', sections: [newSection(ids, [w])] };
-  assert.deepEqual(checkContent('pages/x/index.json', doc), []);
+  assert.deepEqual(checkContent('pages/pag-xpage.json', doc), []);
 });
 
 test('the editor draws the placeholder; the site never has it', () => {

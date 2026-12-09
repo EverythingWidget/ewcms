@@ -14,7 +14,7 @@ import { createLocalDataLayer } from '../src/editor/server/local-data-layer.mjs'
 import { SITE_A } from './fixtures/index.mjs';
 
 const ID = 'photography/people/[person]';
-const FILE = pageFile(ID);
+const FILE = pageFile(ID, loadContent(SITE_A));
 const PATH = '/photography/people/noor-vermeer/';
 
 test('a [param] page in the editor lists its sections, and its preview widgets are its own', () => {

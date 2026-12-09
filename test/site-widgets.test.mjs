@@ -26,7 +26,7 @@ import { addWidget } from '../src/editor/layout-ops.js';
 
 const QUOTE = path.join(SITE_B, 'widgets/quote');
 await registerSiteWidgets(SITE_B);
-const about = () => structuredClone(readContentDir(SITE_B)['pages/about/index.json']);
+const about = () => structuredClone(readContentDir(SITE_B)['pages/pag-lyos.json']);
 
 test('ewcms.config.mjs widgets: their folders, with the optional style and client', () => {
   assert.deepEqual(widgetModulesOf(SITE_A), []);
@@ -71,7 +71,7 @@ test('render: the widget on its page, with its fields and config', () => {
 });
 
 test('validate: the new type and its fields pass; its own check and a wrong field type fail', () => {
-  const F = 'pages/about/index.json';
+  const F = 'pages/pag-lyos.json';
   assert.deepEqual(checkContent(F, about()), []);
   const long = about();
   long.sections.at(-1).widgets[0].quote = 'x'.repeat(401);
@@ -85,7 +85,7 @@ test('editor: Add widget makes a quote with its defaults, which validates', () =
   const w = newWidget('quote', new Set());
   assert.equal(w.type, 'quote');
   assert.equal(w.author, 'Someone');
-  const F = 'pages/about/index.json';
+  const F = 'pages/pag-lyos.json';
   const store = createStore();
   store.load({ [F]: about() });
   const added = addWidget(store, F, 0, 'quote');

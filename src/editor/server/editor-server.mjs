@@ -2,24 +2,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { formatJSON } from '../lib/json-format.js';
 import { loadSiteConfig } from '../../cli/site-config.mjs';
-import { listDir } from '../../cli/list-dir.mjs';
 import {
   HEADER,
   IMAGES,
-  REDIRECTS,
-  isContentFile,
-  isParam,
+  ROUTES,
   isParamName,
   isReserved,
   paramOf,
   isTemplate,
-  pageIdOf,
   paramFolder,
   paramsOf,
   VERSION,
   itemsOf,
   isSlug,
   pageFile,
+  pageFileOf,
   schemaFile,
   sourceFile,
   templateFile,
@@ -29,6 +26,7 @@ import {
   isSyncedId,
 } from '../../render/files.js';
 import { schemaOf } from '../../render/schemas.js';
+import { tableOf, withRoutes } from '../../render/route-table.js';
 import { NAMED_VIEWS, getRoutes, pathOfId, titleCase } from '../../render/routes.js';
 import { MAX_UPLOAD, deleteImage, r2Config, uploadImage, writeImages } from '../../cli/r2.mjs';
 import { uploadLocal } from './local-upload.mjs';
@@ -38,7 +36,6 @@ import {
   contentFilePath,
   templateFiles,
   readContentFile,
-  walkJson,
   writeFileAtomic,
 } from '../../cli/content.mjs';
 import { set as setAt } from '../lib/pointer.js';
@@ -147,26 +144,31 @@ export function pagesOp(
   { op, id, parent = '', name, title, source, param = 'slug', key, redirect, link } = {},
   onWrite = () => {},
 ) {
-  const content = contentDirOf(root);
   const abs = (file) => contentFilePath(root, file);
-  const dirOf = (pid) => path.join(content, 'pages', ...pid.split('/'));
   const fail = (status, error) => ({ status, body: { error } });
+  if (!['add', 'template', 'rename', 'move', 'delete', 'duplicate'].includes(op))
+    return fail(400, `Unknown pages op "${op ?? ''}"`);
+  let before;
+  try {
+    before = readContentDir(root);
+  } catch (err) {
+    return fail(400, `Fix the content first: ${err.message}`);
+  }
+  const table = tableOf(before);
   const done = (body) => ({
     status: 200,
     body: { ok: true, created: [], removed: [], ...body, ...keepRedirects() },
   });
   const isPage = (pid) =>
-    typeof pid === 'string' && isContentFile(pageFile(pid)) && fs.existsSync(abs(pageFile(pid)));
-  const filesIn = (pid) =>
-    walkJson(dirOf(pid))
-      .map((f) => `pages/${pid}/${f}`)
-      .filter(isContentFile);
+    typeof pid === 'string' && table.pidOf.has(pid) && fs.existsSync(abs(pageFile(pid, before)));
+  const subtree = (pid) => table.pages.filter((r) => r.key === pid || r.key.startsWith(`${pid}/`));
+  const filesIn = (pid) => subtree(pid).map((r) => pageFileOf(r.pid));
   const parentOf = (pid) => (pid.includes('/') ? pid.slice(0, pid.lastIndexOf('/')) : '');
   const join = (p, n) => (p ? `${p}/${n}` : n);
   const checkName = (p, n) => {
     if (!isSlug(n)) return `"${n ?? ''}" is not a valid name: use a-z, 0-9 and dashes`;
     if (isReserved(p, n)) return `"${n}" is reserved`;
-    if (fs.existsSync(dirOf(join(p, n)))) return `/${join(p, n)}/ already exists`;
+    if (table.pidOf.has(join(p, n))) return `/${join(p, n)}/ already exists`;
     return null;
   };
   const write = (file, data) => {
@@ -187,9 +189,26 @@ export function pagesOp(
       return null;
     }
   };
-  function applyPlan(fileOf) {
+  const routesNow = () => [...tableOf({ [ROUTES]: readJSON(ROUTES) }).pages];
+  const writeRoutes = (pages) => writeData(ROUTES, withRoutes(readJSON(ROUTES), { pages }));
+  const addRoute = (route) => {
+    const pages = routesNow();
+    const up = parentOf(route.key);
+    const under = (r) => r.key !== '404' && (!up || r.key === up || r.key.startsWith(`${up}/`));
+    pages.splice(pages.findLastIndex(under) + 1, 0, route);
+    writeRoutes(pages);
+  };
+  const rekey = (from, to) =>
+    writeRoutes(
+      routesNow().map((r) =>
+        r.key === from || r.key.startsWith(`${from}/`)
+          ? { ...r, path: pathOfId(to + r.key.slice(from.length)) }
+          : r,
+      ),
+    );
+  function applyPlan() {
     const byFile = {};
-    for (const e of plan.edits) if (fileOf(e.file)) (byFile[fileOf(e.file)] ||= []).push(e);
+    for (const e of plan.edits) (byFile[e.file] ||= []).push(e);
     for (const [file, edits] of Object.entries(byFile)) {
       const data = JSON.parse(fs.readFileSync(abs(file), 'utf8'));
       for (const e of edits) setAt(data, e.parts, e.value);
@@ -209,7 +228,7 @@ export function pagesOp(
       : { list: old, added: [] };
     const { list, pruned } = pruneRedirects(moved.list, sitePaths(after));
     if (JSON.stringify(list) !== JSON.stringify(old))
-      writeData(REDIRECTS, { version: VERSION, redirects: list });
+      writeData(ROUTES, withRoutes(after[ROUTES], { redirects: list }));
     return {
       changed: [...changed],
       links: plan?.edits.length ?? 0,
@@ -218,66 +237,67 @@ export function pagesOp(
       pruned,
     };
   }
-
-  function duplicateOp() {
-    if (PROTECTED.has(id) || isTemplate(id))
-      return fail(400, `${id} can't be duplicated: add a page instead`);
-    const data = readJSON(pageFile(id));
-    if (!data) return fail(400, `Fix ${pageFile(id)} first: it isn't JSON`);
-    const at = parentOf(id);
-    const base = `${id.slice(at ? at.length + 1 : 0)}-copy`;
-    let name = base;
-    for (let n = 2; checkName(at, name); n++) name = `${base}-${n}`;
-    const pid = join(at, name);
-    const before = readContentDir(root);
-    const was = String(data.meta?.title || titleOf(before, id)).trim();
-    onWrite();
-    write(pageFile(pid), {
-      ...data,
-      id: newPageId(),
-      meta: { ...data.meta, title: `${was} copy` },
-    });
-    return done({ id: pid, created: [pageFile(pid)] });
-  }
+  const keepView = (from, file) => {
+    const data = readJSON(file);
+    if (data && NAMED_VIEWS[from] && !data.view) writeData(file, { ...data, view: NAMED_VIEWS[from] });
+  };
 
   const newPageId = () =>
     newId(
       'pag',
       new Set(
-        Object.values(readContentDir(root))
+        Object.values(before)
           .map((d) => d?.id)
           .filter(Boolean),
       ),
     );
 
-  if (!['add', 'template', 'rename', 'move', 'delete', 'duplicate'].includes(op))
-    return fail(400, `Unknown pages op "${op ?? ''}"`);
+  function duplicateOp() {
+    if (PROTECTED.has(id) || isTemplate(id))
+      return fail(400, `${id} can't be duplicated: add a page instead`);
+    const data = readJSON(pageFile(id, before));
+    if (!data) return fail(400, `Fix ${pageFile(id, before)} first: it isn't JSON`);
+    const at = parentOf(id);
+    const base = `${id.slice(at ? at.length + 1 : 0)}-copy`;
+    let name = base;
+    for (let n = 2; checkName(at, name); n++) name = `${base}-${n}`;
+    const to = join(at, name);
+    const was = String(data.meta?.title || titleOf(before, id)).trim();
+    const pid = newPageId();
+    onWrite();
+    writeData(pageFileOf(pid), { ...data, id: pid, meta: { ...data.meta, title: `${was} copy` } });
+    addRoute({ path: pathOfId(to), key: to, pid });
+    return done({ id: to, created: [pageFileOf(pid)] });
+  }
+
   if (op === 'add' || op === 'template') {
     if (parent !== '' && (PROTECTED.has(parent) || !isPage(parent)))
       return fail(400, `No page "${parent}" to add to`);
     if (op === 'add') {
       if (isTemplate(parent))
-        return fail(400, 'A [param] folder holds only another [param] folder: add a [param] page');
+        return fail(400, 'A [param] page holds only another [param] page: add a [param] page');
       const bad = checkName(parent, name);
       if (bad) return fail(400, bad);
       const t = String(title || '').trim() || titleCase(name);
-      const file = pageFile(join(parent, name));
+      const pid = newPageId();
+      const file = pageFileOf(pid);
       onWrite();
       const ids = new Set();
       const heading = {
         ...newWidget('text', ids, { row: HEAD_ROW, rows: 1 }),
         body: [{ style: 'title', text: [{ t }] }],
       };
-      const section = newSection(ids, [heading]);
-      write(file, {
+      writeData(file, {
         version: VERSION,
         kind: 'page',
-        id: newPageId(),
+        id: pid,
         curtainText: t,
-        sections: [section],
+        sections: [newSection(ids, [heading])],
         meta: { title: t },
       });
-      return done({ id: join(parent, name), created: [file] });
+      const to = join(parent, name);
+      addRoute({ path: pathOfId(to), key: to, pid });
+      return done({ id: to, created: [file] });
     }
     if (!parent) return fail(400, 'No [param] page at the root: add it to a page');
     if (!isParamName(param))
@@ -287,24 +307,26 @@ export function pagesOp(
       );
     if (paramsOf(parent).includes(param))
       return fail(400, `[${param}] is in its URL already: pick another name`);
-    const has = listDir(dirOf(parent)).find((e) => e.isDirectory() && isParam(e.name));
-    if (has) return fail(400, `/${parent}/ already has a [param] page: ${has.name}`);
-    const pid = join(parent, paramFolder(param));
+    const has = table.pages.find((r) => parentOf(r.key) === parent && isTemplate(r.key));
+    if (has) return fail(400, `/${parent}/ already has a [param] page: ${has.key.split('/').at(-1)}`);
+    const to = join(parent, paramFolder(param));
     if (!isSlug(source) || !fs.existsSync(abs(sourceFile(source))))
       return fail(400, `No source "${source ?? ''}"`);
     if (key !== undefined && (typeof key !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(key)))
       return fail(400, `"${key}" is not a property name`);
     onWrite();
     const ids = new Set();
-    const main = itemListWidget(root, source, ids, paramsOf(pid), key);
-    write(pageFile(pid), {
+    const main = itemListWidget(root, source, ids, paramsOf(to), key);
+    const pid = newPageId();
+    writeData(pageFileOf(pid), {
       version: VERSION,
       kind: 'page',
-      id: newPageId(),
+      id: pid,
       main: main.id,
       sections: [{ ...newSection(ids, [main]), height: 'full', width: 'full' }],
     });
-    return done({ id: pid, created: [pageFile(pid)] });
+    addRoute({ path: pathOfId(to), key: to, pid, source });
+    return done({ id: to, created: [pageFileOf(pid)] });
   }
 
   if (!isPage(id)) return fail(404, `No page "${id ?? ''}"`);
@@ -316,14 +338,8 @@ export function pagesOp(
     const bad = checkName(parentOf(id), name);
     if (bad) return fail(400, bad);
   }
-  let before;
-  try {
-    before = readContentDir(root);
-  } catch (err) {
-    return fail(400, `Fix the content first: ${err.message}`);
-  }
-  if (op === 'rename' && template) return renameParamOp(before);
-  if (op === 'move') return moveOp(before);
+  if (op === 'rename' && template) return renameParamOp();
+  if (op === 'move') return moveOp();
   const target = redirect === undefined ? pathOfId(parentOf(id) || 'home') : redirect;
   const moves = pageMoves(before, op === 'rename' ? { id, name } : { id, to: target });
   if (op === 'delete' && target !== null) {
@@ -349,69 +365,61 @@ export function pagesOp(
       .map((pid) => [pid, targetPid ?? null]),
   );
   const sources = new Set(
-    gone.filter((f) => isTemplate(pageIdOf(f))).map((f) => pageSourceOf(before[f])),
+    subtree(id)
+      .filter((r) => op === 'delete' && isTemplate(r.key))
+      .map((r) => pageSourceOf(before[pageFileOf(r.pid)])),
   );
   plan = { moves, ...moveLinks(before, moves, { hash: op === 'rename', pages, sources }) };
 
   if (op === 'rename') {
     const to = join(parentOf(id), name);
-    const inside = filesIn(id);
     onWrite();
-    fs.renameSync(dirOf(id), dirOf(to));
-    const data = JSON.parse(fs.readFileSync(abs(pageFile(to)), 'utf8'));
-    if (NAMED_VIEWS[id] && !data.view) write(pageFile(to), { ...data, view: NAMED_VIEWS[id] });
-    const prefix = `pages/${id}/`;
-    applyPlan((f) => (f.startsWith(prefix) ? `pages/${to}/${f.slice(prefix.length)}` : f));
-    return done({
-      id: to,
-      created: inside.map((f) => `pages/${to}/${f.slice(`pages/${id}/`.length)}`),
-      removed: inside,
-    });
+    rekey(id, to);
+    keepView(id, pageFile(id, before));
+    applyPlan();
+    return done({ id: to });
   }
 
-  function renameParamOp(before) {
+  function renameParamOp() {
     const old = paramOf(id.split('/').at(-1));
     if (!isParamName(name))
       return fail(400, `"${name ?? ''}" is not a valid param: a-z first, then a-z, 0-9 and dashes`);
     if (name === old) return fail(400, `It is [${old}] already`);
     if (paramsOf(parentOf(id)).includes(name))
       return fail(400, `[${name}] is in its URL already: pick another name`);
-    const inside = filesIn(id);
-    if (inside.some((f) => paramsOf(pageIdOf(f)).includes(name)))
+    if (subtree(id).some((r) => paramsOf(r.key).includes(name)))
       return fail(400, `[${name}] is used in it already: pick another name`);
     const to = join(parentOf(id), paramFolder(name));
-    const prefix = `pages/${id}/`;
-    const moved = (f) => `pages/${to}/${f.slice(prefix.length)}`;
     onWrite();
-    fs.renameSync(dirOf(id), dirOf(to));
-    for (const f of inside) {
+    rekey(id, to);
+    for (const f of filesIn(id)) {
       const data = structuredClone(before[f]);
-      let changed = false;
+      let edited = false;
       for (const [widget] of eachWidget(data?.sections))
         for (const rule of sourceOf(widget)?.mode === 'url' ? rulesOf(widget.source.where) : [])
-          if (rule?.param === old) ((rule.param = name), (changed = true));
-      if (changed) writeData(moved(f), data);
+          if (rule?.param === old) ((rule.param = name), (edited = true));
+      if (edited) writeData(f, data);
     }
     const list = redirectsOf(before);
     const renamed = renameParam(list, pathOfId(id), old, name);
     if (JSON.stringify(renamed) !== JSON.stringify(list))
-      writeData(REDIRECTS, { version: VERSION, redirects: renamed });
-    return done({ id: to, created: inside.map(moved), removed: inside });
+      writeData(ROUTES, withRoutes(readJSON(ROUTES), { redirects: renamed }));
+    return done({ id: to });
   }
 
-  function moveOp(before) {
-    if (template) return fail(400, 'A [param] page stays in its folder');
+  function moveOp() {
+    if (template) return fail(400, 'A [param] page stays where it is');
     if (typeof parent !== 'string') return fail(400, 'Move it where?');
     if (parent !== '' && (PROTECTED.has(parent) || !isPage(parent)))
       return fail(400, `No page "${parent}" to move it into`);
-    if (isTemplate(parent)) return fail(400, 'A [param] folder holds only its [param] page');
+    if (isTemplate(parent)) return fail(400, 'A [param] page holds only its [param] page');
     if (parent === parentOf(id)) return fail(400, `${id} is there already`);
     if (parent === id || parent.startsWith(`${id}/`))
       return fail(400, `${id} can't go into itself`);
     const name = id.split('/').at(-1);
     const bad = checkName(parent, name);
     if (bad) return fail(400, bad);
-    const pid = before[pageFile(id)]?.id;
+    const pid = before[pageFile(id, before)]?.id;
     const linkNav = (nav) =>
       linkAt(nav || {}, pid, titleOf(before, id), link.parentPid ?? null, link.place ?? null);
     if (link !== undefined) {
@@ -422,23 +430,20 @@ export function pagesOp(
     const to = join(parent, name);
     const moves = pageMoves(before, { id, into: to });
     plan = { moves, noRedirect: true, ...moveLinks(before, moves, { hash: true }) };
-    const inside = filesIn(id);
     onWrite();
-    fs.mkdirSync(path.dirname(dirOf(to)), { recursive: true });
-    fs.renameSync(dirOf(id), dirOf(to));
-    const data = JSON.parse(fs.readFileSync(abs(pageFile(to)), 'utf8'));
-    if (NAMED_VIEWS[id] && !data.view) write(pageFile(to), { ...data, view: NAMED_VIEWS[id] });
-    const prefix = `pages/${id}/`;
-    const moved = (f) => (f.startsWith(prefix) ? `pages/${to}/${f.slice(prefix.length)}` : f);
-    applyPlan(moved);
+    rekey(id, to);
+    keepView(id, pageFile(id, before));
+    applyPlan();
     if (link) writeData(HEADER, linkNav(readJSON(HEADER)));
-    return done({ id: to, created: inside.map(moved), removed: inside });
+    return done({ id: to });
   }
 
   const removed = filesIn(id);
   onWrite();
-  fs.rmSync(dirOf(id), { recursive: true });
-  applyPlan((f) => (removed.includes(f) ? null : f));
+  writeRoutes(routesNow().filter((r) => !(r.key === id || r.key.startsWith(`${id}/`))));
+  for (const f of removed) fs.rmSync(abs(f), { force: true });
+  plan.edits = plan.edits.filter((e) => !removed.includes(e.file));
+  applyPlan();
   const unlinked = [...pages].filter(([, to]) => to === null).map(([pid]) => pid);
   const nav = readJSON(HEADER);
   if (nav && unlinked.length) {

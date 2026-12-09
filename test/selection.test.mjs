@@ -90,12 +90,12 @@ test('sections or widgets: selecting one kind clears the other', async () => {
 
 test("a save's reload restores the selection quietly: no pop-up opens", async () => {
   const { ui, pickElement } = await loadUi();
-  const el = { dataset: { edit: 'pages/index.json#/title' } };
+  const el = { dataset: { edit: 'pages/pag-home.json#/title' } };
   pickElement(el, 'text', { quiet: true });
-  assert.deepEqual(ui.selection, { edit: 'pages/index.json#/title', quiet: true });
+  assert.deepEqual(ui.selection, { edit: 'pages/pag-home.json#/title', quiet: true });
   assert.deepEqual(ui.picked, { el, kind: 'text' });
   pickElement(el, 'text');
-  assert.deepEqual(ui.selection, { edit: 'pages/index.json#/title' });
+  assert.deepEqual(ui.selection, { edit: 'pages/pag-home.json#/title' });
   const b = src('preview-runtime.js');
   assert.match(b, /emit\('pick', el, sel\.kind, \{ quiet: true \}\)/);
   assert.match(src('main.js'), /bridge\.on\('pick', pickElement\)/);
@@ -129,7 +129,7 @@ test('Esc and the panels select through the ui helpers', async () => {
   const { ui, deselect, selectText } = await loadUi();
   Object.assign(ui, { widget: 'wdg-1', multi: ['wdg-1', 'wdg-2'], section: 'sec-1', selSection: 'sec-1' });
   Object.assign(ui, { selSections: ['sec-1', 'sec-2'], link: 'wdg-2', anchor: 'wdg-1' });
-  selectText('pages/index.json#/title');
+  selectText('pages/pag-home.json#/title');
   deselect();
   assert.deepEqual(
     [ui.selection, ui.widget, ui.multi, ui.section, ui.selSection, ui.selSections, ui.link],
@@ -144,8 +144,8 @@ test('Esc and the panels select through the ui helpers', async () => {
   assert.doesNotMatch(persist, /ui\.selection =/);
   // visitor clicks: no pick, the text field still restored (quietly)
   assert.match(persist, /if \(el\) selectText\(edit, \{ quiet: true \}\);/);
-  selectText('pages/index.json#/title', { quiet: true });
-  assert.deepEqual(ui.selection, { edit: 'pages/index.json#/title', quiet: true });
+  selectText('pages/pag-home.json#/title', { quiet: true });
+  assert.deepEqual(ui.selection, { edit: 'pages/pag-home.json#/title', quiet: true });
 });
 
 test('the pop-up and section helpers: open, close, show, deselect sections, clear anim', async () => {
@@ -154,7 +154,7 @@ test('the pop-up and section helpers: open, close, show, deselect sections, clea
   u.selectWidgets(['wdg-1']);
   u.openPopup();
   assert.equal(ui.popup, true);
-  u.selectText('pages/index.json#/title');
+  u.selectText('pages/pag-home.json#/title');
   u.closeWidgetPopup();
   assert.deepEqual([ui.popup, ui.selection, ui.widget], [false, null, 'wdg-1'], 'the widget stays');
   u.openPopup();

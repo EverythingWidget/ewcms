@@ -32,7 +32,7 @@ import {
   setSectionRows,
 } from '../src/editor/layout-ops.js';
 
-const F = 'pages/test/index.json';
+const F = 'pages/pag-test.json';
 const pos = { col: 3, span: 10, row: 5, rows: 20 };
 const wgt = (more = {}) => lay({ id: 'wdg-aaaa', type: 'text', pos, ...more });
 const sec = (widgets, more = {}) => ({ id: 'sec-aaaa', widgets, ...more });

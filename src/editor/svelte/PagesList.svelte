@@ -61,7 +61,7 @@
         id: p.id,
         title: p.title,
         sub: syncedUsesLabel(p.uses.length),
-        users: p.uses.map((f) => shownPath(pageIdOf(f) || '')),
+        users: p.uses.map((f) => shownPath(pageIdOf(f, live.files) || '')),
         part: true,
         synced: true,
       })),
@@ -130,9 +130,9 @@
   }
   const removeFromMenu = (row) =>
     setNav(unlinkPage(live.current(HEADER) || {}, row.pid), row.title);
-  const pidOf = (id) => files[pageFile(id)]?.id;
+  const pidOf = (id) => files[pageFile(id, live.files)]?.id;
   function setOwn(on) {
-    live.store.set(pageFile(level), '/ownPage', on ? undefined : false, { source: 'panel' });
+    live.store.set(pageFile(level, live.files), '/ownPage', on ? undefined : false, { source: 'panel' });
   }
 
   const ld = listDrag({
@@ -219,9 +219,9 @@
   const heavyOf = (row) =>
     !row.itemTemplate &&
     !row.synced &&
-    (row.template || linksTo(files, row.pid, pageFile(row.id)) > 0);
+    (row.template || linksTo(files, row.pid, pageFile(row.id, live.files)) > 0);
   const others = (row) =>
-    linksTo(files, row.pid, pageFile(row.id)) - linksTo({ [HEADER]: files[HEADER] }, row.pid);
+    linksTo(files, row.pid, pageFile(row.id, live.files)) - linksTo({ [HEADER]: files[HEADER] }, row.pid);
   async function ask(row) {
     asking = row.id;
     redirectTo = parentPath(row.id);
@@ -384,7 +384,7 @@
               : null}>{tag.text}</span
           >
         {/if}
-        {#if r.itemTemplate ? live.changed(templateFile(r.id), '') : r.synced ? live.changed(syncedFile(r.id), '') : !r.part && live.changed(pageFile(r.id), '')}
+        {#if r.itemTemplate ? live.changed(templateFile(r.id), '') : r.synced ? live.changed(syncedFile(r.id), '') : !r.part && live.changed(pageFile(r.id, live.files), '')}
           <i class="prow__dot" role="img" title="Unsaved changes" aria-label="Unsaved changes"></i>
         {/if}
       </span>

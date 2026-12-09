@@ -3,7 +3,7 @@ import {
   FOOTER,
   HEADER,
   IMAGES,
-  REDIRECTS,
+  ROUTES,
   SITE,
   STRINGS,
   THEME,
@@ -30,7 +30,7 @@ const ROOT_NAMES = {
   [FOOTER]: 'Footer',
   [ANIMATIONS]: 'Animations',
   [IMAGES]: 'Images',
-  [REDIRECTS]: 'Redirects',
+  [ROUTES]: 'Addresses',
   [STRINGS]: 'Text',
 };
 
@@ -59,7 +59,7 @@ export function editorName(file, files) {
   if (schema) return `${sourceName(schema, files)} schema`;
   const template = templateIdOf(f);
   if (template) return templateName(template, files);
-  const page = pageIdOf(f);
+  const page = pageIdOf(f, files);
   if (page) return titleOf(files, page);
   if (!f.includes('/') && !f.includes('.')) return sourceName(f, files);
   return f.split('/').pop();

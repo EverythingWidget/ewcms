@@ -49,10 +49,10 @@ editor endpoints, images and `ewcms check --links`. Client code imports content 
 content/
   site.json, header.json, footer.json,    ← shared by every language, next to the language
   animations.json, images.json,             folders: settings, menus, footer, animations,
-  redirects.json                            image library, redirects
+  routes.json                               image library, every URL and redirects
   templates/          ← the List's item templates (tpl-<id>.json), site-wide
   en/                 ← one folder per language (site.json "lang")
-    pages/            ← one folder per page (its URL) with index.json (pages-and-urls.md)
+    pages/            ← one file per page, pag-<id>.json (its URL: routes.json, pages-and-urls.md)
     sources/          ← lists (people, places, projects) + <id>.schema.json
     strings.json      ← UI text of the templates: header.menu, header.close
     synced/           ← synced sections (sy-<id>.json)

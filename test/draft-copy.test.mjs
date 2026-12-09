@@ -15,7 +15,7 @@ import {
 } from '../src/editor/draft-copy.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const F = 'pages/galerij/index.json';
+const F = 'pages/pag-galerij.json';
 const H = 'header.json';
 const files = () => ({
   [F]: { version: 1, kind: 'page', id: 'pag-t080', sections: [] },

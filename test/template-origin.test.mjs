@@ -77,8 +77,8 @@ test('the path back: the origins only (never the template open), a template by i
 test('Used in N lists: Lists on pages, the header, the footer and in templates; not other widgets', () => {
   const list = (template) => ({ type: 'list', config: { template } });
   const files = {
-    'pages/index.json': { sections: [{ widgets: [list('tpl-acrp'), list('preset:card')] }] },
-    'pages/photography/people/index.json': { sections: [{ widgets: [list('tpl-acrp')] }] },
+    'pages/pag-home.json': { sections: [{ widgets: [list('tpl-acrp'), list('preset:card')] }] },
+    'pages/pag-graphypeople.json': { sections: [{ widgets: [list('tpl-acrp')] }] },
     'footer.json': { sections: [{ widgets: [list('tpl-acrp')] }] },
     'header.json': { sections: [] },
     'templates/tpl-prow.json': {

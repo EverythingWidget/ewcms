@@ -157,9 +157,9 @@ test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as 
     sections: [newSection(ids, [{ ...w, config: { ...w.config, textOverflow: v } }])],
   });
   for (const v of ['wrap', 'clip'])
-    assert.deepEqual(checkContent('pages/x/index.json', page(v)), []);
+    assert.deepEqual(checkContent('pages/pag-xpage.json', page(v)), []);
   assert.match(
-    checkContent('pages/x/index.json', page('ellipsis')).join('; '),
+    checkContent('pages/pag-xpage.json', page('ellipsis')).join('; '),
     /config\.textOverflow.*one of wrap, clip/,
   );
   const scss = readFileSync('src/client/styles/_layout.scss', 'utf8');

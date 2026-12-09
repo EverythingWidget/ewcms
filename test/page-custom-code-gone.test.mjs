@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { checkContent } from '../src/render/validate.js';
 
 test('a page customCode key is a check error', () => {
-  const hits = checkContent('pages/about/index.json', {
+  const hits = checkContent('pages/pag-about.json', {
     version: 1,
     kind: 'page',
     id: 'pag-ccgn',

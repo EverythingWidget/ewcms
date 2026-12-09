@@ -2,7 +2,7 @@
   import Field from './Field.svelte';
   import ListField from './ListField.svelte';
   import Collapsible from './Collapsible.svelte';
-  import { REDIRECTS } from '../../render/files.js';
+  import { ROUTES } from '../../render/files.js';
   import { isExternal } from '../../render/helpers.js';
   import { buildRedirects, redirectsOf, sitePaths } from '../../render/redirects.js';
   import Hint from './Hint.svelte';
@@ -24,11 +24,11 @@
   function change(fn) {
     const next = structuredClone(list);
     fn(next);
-    live.store.set(REDIRECTS, '/redirects', next, { source: 'panel' });
+    live.store.set(ROUTES, '/redirects', next, { source: 'panel' });
   }
   const setKey = (i, key, value) =>
-    live.store.set(REDIRECTS, `/redirects/${i}/${key}`, value, {
-      key: `text:${REDIRECTS}#/redirects/${i}/${key}`,
+    live.store.set(ROUTES, `/redirects/${i}/${key}`, value, {
+      key: `text:${ROUTES}#/redirects/${i}/${key}`,
       source: 'panel',
     });
 
@@ -58,10 +58,10 @@
   >
     {#snippet item(r, i)}
       <Field
-        edit="{REDIRECTS}#/redirects/{i}/from"
+        edit="{ROUTES}#/redirects/{i}/from"
         label="From (a path on this site)"
         value={r.from}
-        unsaved={live.changed(REDIRECTS, `/redirects/${i}/from`)}
+        unsaved={live.changed(ROUTES, `/redirects/${i}/from`)}
         onvalue={(v) => setKey(i, 'from', v.trim())}
       />
       <Field
@@ -69,15 +69,15 @@
         type="select"
         options={toOptions(r)}
         value={toOf(r)}
-        unsaved={live.changed(REDIRECTS, `/redirects/${i}/to`)}
+        unsaved={live.changed(ROUTES, `/redirects/${i}/to`)}
         onvalue={(v) => setTo(i, v)}
       />
       {#if isExternal(r.to)}
         <Field
-          edit="{REDIRECTS}#/redirects/{i}/to"
+          edit="{ROUTES}#/redirects/{i}/to"
           label="URL"
           value={r.to}
-          unsaved={live.changed(REDIRECTS, `/redirects/${i}/to`)}
+          unsaved={live.changed(ROUTES, `/redirects/${i}/to`)}
           onvalue={(v) => setKey(i, 'to', v.trim())}
         />
       {/if}
@@ -86,7 +86,7 @@
         type="select"
         options={STATUS}
         value={r.status ?? 301}
-        unsaved={live.changed(REDIRECTS, `/redirects/${i}/status`)}
+        unsaved={live.changed(ROUTES, `/redirects/${i}/status`)}
         onvalue={(v) => setKey(i, 'status', v === 301 ? undefined : v)}
       />
     {/snippet}

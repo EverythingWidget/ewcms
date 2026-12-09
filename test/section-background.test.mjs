@@ -26,7 +26,7 @@ import {
 } from '../src/editor/section-style.js';
 
 const read = (f) => readFileSync(f, 'utf8');
-const F = 'pages/test/index.json';
+const F = 'pages/pag-test.json';
 const ctx = { media: {}, images: {}, site: {}, curtains: {} };
 const sec = (background, more = {}) => ({ id: 'sec-t001', widgets: [], background, ...more });
 

@@ -12,7 +12,7 @@ test('multi-pick: images appended in pick order, as items or keys; one undo step
   assert.deepEqual(out, [{ src: 'a' }, { src: 'c', layer: 'front' }, { src: 'b', layer: 'front' }]);
   assert.equal(item.src, ''); // the template untouched
   const store = createStore();
-  const F = 'pages/x/index.json';
+  const F = 'pages/pag-xpage.json';
   store.load({
     [F]: { version: 1, kind: 'page', id: 'pag-t200', backdrop: { effect: 'fade' } },
   });

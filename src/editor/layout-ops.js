@@ -345,7 +345,7 @@ export function addWidget(store, file, at, type, { shown } = {}) {
   if (WIDGET_TYPES[type]?.list || !Array.isArray(content.sources?.[widget.source?.from]))
     delete widget.source;
   if (widget.source) {
-    const id = pageIdOf(file) || '';
+    const id = pageIdOf(file, store.current) || '';
     const fit = fitSource(widget.source, {
       list: !!WIDGET_TYPES[type]?.list,
       params: isTemplate(id) ? paramsOf(id) : [],

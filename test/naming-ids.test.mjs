@@ -31,7 +31,7 @@ test('ids: new ids get three-letter prefixes; the old prefixes are not ids', () 
 });
 
 test('ids: a page with old-prefix ids fails its check; three-letter ids pass', () => {
-  const F = 'pages/test/index.json';
+  const F = 'pages/pag-test.json';
   const page = (pid, sid, wid) => ({
     version: 1,
     kind: 'page',

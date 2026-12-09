@@ -210,10 +210,10 @@ test('the widget: where it sends, its form, its validation', () => {
 
     sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'form', fields, layout }] }],
   });
-  assert.deepEqual(checkContent('pages/contact/index.json', page(s.fields)), []);
+  assert.deepEqual(checkContent('pages/pag-contact.json', page(s.fields)), []);
   assert.deepEqual(
     checkContent(
-      'pages/contact/index.json',
+      'pages/pag-contact.json',
       page([
         { name: 'Email', type: 'email' },
         { name: 'topic', type: 'select', options: '' },

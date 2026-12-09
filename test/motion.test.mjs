@@ -65,7 +65,7 @@ test('checkMotion: an animation id and only timing keys of the right kind', () =
     'start',
     'trigger',
   ]);
-  assert.match(checkContent('pages/t/index.json', pageWith(3)).join(' '), /motion/);
+  assert.match(checkContent('pages/pag-tpage.json', pageWith(3)).join(' '), /motion/);
 });
 
 test('motionProblems: unknown animations and markup-only types', () => {
@@ -101,7 +101,7 @@ test('the library has the scroll animations and every default and page animation
 test('save refuses a widget with an unknown animation', () => {
   const root = tempDir('motion-');
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
-  const F = 'pages/index.json';
+  const F = 'pages/pag-boha.json';
   const page = JSON.parse(fs.readFileSync(path.join(SITE_A, 'content/en', F), 'utf8'));
   const wgt = page.sections.flatMap((s) => s.widgets).find((widget) => widget.motion);
   const before = fs.readFileSync(path.join(root, 'content/en', F), 'utf8');
@@ -150,7 +150,7 @@ test('widget elements: shape, attributes; defaults and comments are refused', as
     motionAttrs({ motion: { elements: { a: { delay: 1 } } } }),
     ' data-anim-elements="{&quot;a&quot;:{&quot;delay&quot;:1}}"',
   );
-  const F = 'pages/x/index.json';
+  const F = 'pages/pag-xpage.json';
   const page = {
     version: 1,
     kind: 'page',

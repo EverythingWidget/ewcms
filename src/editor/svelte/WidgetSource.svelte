@@ -36,7 +36,7 @@
   const MATCHABLE = [...MATCH_TYPES, 'select'];
   const ANY = '';
 
-  const pageId = $derived(pageIdOf(g.file) || '');
+  const pageId = $derived(pageIdOf(g.file, live.files) || '');
   const params = $derived(isTemplate(pageId) ? paramsOf(pageId) : []);
   const source = $derived.by(() => {
     const v = live.get(g.file, `${base}/source`);

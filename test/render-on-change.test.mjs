@@ -43,9 +43,9 @@ const code = (f) =>
   read(f)
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
-const F = 'pages/index.json';
+const F = 'pages/pag-boha.json';
 const files = readContentFiles(SITE_A);
-const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/index.json'));
+const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/pag-boha.json'));
 const content = contentFromFiles(files);
 const aboutId = Object.values(content.pages).find((p) => p.id && p.id !== base.id)?.id;
 
@@ -456,8 +456,8 @@ test('the site name and the header labels are written in place, no reload', () =
   };
   const { document } = parseHTML(
     '<header data-header><a class="header__logo" href="/" aria-label="Noor, home">Noor</a></header>' +
-      '<main data-router-view data-page-file="pages/index.json">' +
-      '<section data-sec="sec-a"><div data-widget="wdg-h"><span data-edit="pages/index.json#/sections/0/widgets/0/title" data-edit-type="words">Noor</span></div></section></main>',
+      '<main data-router-view data-page-file="pages/pag-boha.json">' +
+      '<section data-sec="sec-a"><div data-widget="wdg-h"><span data-edit="pages/pag-boha.json#/sections/0/widgets/0/title" data-edit-type="words">Noor</span></div></section></main>',
   );
   const store = createStore();
   store.load({

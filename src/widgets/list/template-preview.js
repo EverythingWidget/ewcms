@@ -16,7 +16,7 @@ export function templateOfPath(pathname = '') {
   const m = /^\/__template\/([^/]+)\/$/.exec(pathname);
   return m && isTemplateId(m[1]) ? m[1] : '';
 }
-/** The synthetic page's id (its file: pages/__template/index.json, never written). */
+/** The synthetic page's id (its file: pages/__template.json, never written). */
 export const PREVIEW_PAGE = '__template';
 
 /** The columns a template is previewed in (its preview.columns, 1–6; left out: 1). */
@@ -74,6 +74,7 @@ export function templatePreview(content, id) {
     path: templatePreviewPath(id),
     id: PREVIEW_PAGE,
     pid: 'pag-tplp',
+    file: `pages/${PREVIEW_PAGE}.json`,
     page: PREVIEW_PAGE,
     title: tpl.name || id,
     description: '',

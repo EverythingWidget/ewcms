@@ -48,7 +48,7 @@ $hero-em-per-char: 0.6;
     pointer-events: none;
     text-shadow: 0 10px 60px var(--shade-35);
   }
-  // The name (pages/index.json → hero.title), one span per word.
+  // The name (the home page → hero.title), one span per word.
   &__name {
     display: flex;
     flex-wrap: wrap;

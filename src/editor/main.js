@@ -44,10 +44,11 @@ import { BACKDROP } from '../render/backdrop.js';
 import {
   ANIMATIONS,
   HEADER,
-  REDIRECTS,
+  ROUTES,
   SITE,
   THEME,
   pageFile,
+  pageIdOf,
   schemaIdOf,
   sourceIdOf,
 } from '../render/files.js';
@@ -373,7 +374,7 @@ function pickTarget(item, path) {
     ? item.path
     : [path, ui.previewAt[item.template], ui.path].find(has) || items[0]?.path;
   const route = to && live.routeOf(to);
-  ui.target = route ? { ...item, file: pageFile(route.id) } : item;
+  ui.target = route ? { ...item, file: pageFile(route.id, store.current) } : item;
   applyPart();
   if (to) bridge.navigate(to);
   else toast(`${item.path} has no pages to show`, { kind: 'error' });
@@ -384,9 +385,10 @@ function pagesOp(body) {
 }
 const pagesQueued = oneAtATime(async (body) => {
   const touched = body.id
-    ? Object.keys(store.current).filter(
-        (f) => f === pageFile(body.id) || f.startsWith(`pages/${body.id}/`),
-      )
+    ? Object.keys(store.current).filter((f) => {
+        const key = pageIdOf(f, store.current);
+        return key === body.id || !!key?.startsWith(`${body.id}/`);
+      })
     : [];
   const dirty = store.dirtyFiles().filter((f) => touched.includes(f));
   if (dirty.length && ['rename', 'move', 'delete', 'duplicate'].includes(body.op)) {
@@ -437,7 +439,7 @@ function movedToast({ links = 0, added = [], broken = 0, pruned = [] }) {
     links && `${plural(links, 'link')} updated`,
     added.length && `${plural(added.length, 'redirect')} added (Site settings > Redirects)`,
   ].filter(Boolean);
-  if (done.length) toast(done.join(', '), { kind: 'ok', files: added.length ? [REDIRECTS] : [] });
+  if (done.length) toast(done.join(', '), { kind: 'ok', files: added.length ? [ROUTES] : [] });
   if (broken)
     toast(`${plural(broken, 'link')} still point at the deleted page`, {
       kind: 'info',
@@ -446,7 +448,7 @@ function movedToast({ links = 0, added = [], broken = 0, pruned = [] }) {
   if (pruned.length)
     toast(
       `Removed ${plural(pruned.length, 'redirect')} from a page that exists: ${pruned.map((r) => r.from).join(', ')}`,
-      { kind: 'info', timeout: 10000, files: [REDIRECTS] },
+      { kind: 'info', timeout: 10000, files: [ROUTES] },
     );
 }
 
@@ -793,7 +795,7 @@ store.on(({ files, source: src, structure: _structure, edits }) => {
 });
 
 function followItems() {
-  if (!store.dirtyFiles().some(sourceIdOf) || !store.current[REDIRECTS]) return null;
+  if (!store.dirtyFiles().some(sourceIdOf) || !store.current[ROUTES]) return null;
   const moves = itemMoves(store.base, store.current);
   if (!moves.size) return null;
   const { edits } = moveLinks(store.current, moves);
@@ -802,7 +804,7 @@ function followItems() {
   store.batch(
     () => {
       for (const e of edits) store.set(e.file, compile(e.parts), e.value);
-      store.set(REDIRECTS, '/redirects', list);
+      store.set(ROUTES, '/redirects', list);
     },
     { source: 'panel' },
   );

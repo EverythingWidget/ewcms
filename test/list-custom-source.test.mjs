@@ -8,7 +8,7 @@ import { setListCustom } from '../src/editor/layout-ops.js';
 import { bindingProblems } from '../src/render/layout/bindings.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 
-const F = 'pages/index.json';
+const F = 'pages/pag-home.json';
 const list = (extra) => ({
   id: 'wdg-l001',
   type: 'list',
