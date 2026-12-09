@@ -1,14 +1,3 @@
-<!--
-  One animated element (ui.anim, opened from its row in the Sections tab's tree: MotionElements.svelte):
-  replay and scroll it, pick where edits go (this widget's elements with its data-anim name, the
-  widget's motion.elements in the page file; or every element with that name), its animation, and its timing (a Custom switch per field, MotionGroups).
-  What the animation does is shown read-only: it is edited in the Animations library (Animations > Motion)
-  (AnimLibrary.svelte). Older overrides of those values get a notice: move them into the
-  animation, or drop them.
-  (In code and animations.json an animation is a "animation".)
-  MotionElements creates a new one for every element opened; closing it (Elements, its row again)
-  stops the page's animations again for arranging (a Replay played them).
--->
 <script>
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -20,14 +9,9 @@
   import SegmentedControl from './SegmentedControl.svelte';
   import Hint from './Hint.svelte';
 
-  // cfg: animations.json as edited; items: the page's animated elements; gsap: the preview's;
-  // onlibrary(name): open the Animations library (Animations > Motion) at that animation;
-  // file, sections: the page file and its sections (page-motion.js motionSections), to find the
-  // element's widget
   let { live, bridge, cfg, items, gsap, onlibrary, file, sections } = $props();
 
-  const sel = ui.anim; // { el, id, key, owner, scope }
-  // its widget in the page file: /sections/<i>/widgets/<j> (null: outside the widgets)
+  const sel = ui.anim;
   const base = $derived.by(() => {
     for (const s of sections)
       for (const widget of s.widgets)
@@ -37,7 +21,6 @@
   const element = $derived.by(() => {
     return base ? live.get(file, `${base}/motion/elements`)?.[sel.id] : undefined;
   });
-  // where edits go: picked, else this widget's elements when they have values, else All
   const scope = $derived(sel.scope || (element ? 'element' : 'target'));
   const m = $derived(animModel(cfg, sel, element));
   const sameTarget = $derived(items.filter((x) => x.id === sel.id).length);
@@ -63,11 +46,9 @@
   );
   const hasOverrides = $derived(Object.keys(m.own).length > 0);
 
-  // Scroll position of the element in the preview, 0-100 (read once, when it is picked).
   const scrolled = () => Math.round(bridge.scrubProgress(sel.el) * 100);
   let progress = $state(scrolled());
 
-  // closed: the page's animations stop again for arranging (a Replay played them)
   $effect(() => () => bridge.settle?.());
 
   const ptr = () => layerPtr(m, sel, scope, base);
@@ -138,7 +119,6 @@
         onclick={removeAnimation}
       />
     {/if}
-    <!-- like a grid's Source edit button: the animation's own values, in the library -->
     <Button
       variant="ghost"
       icon="pen-to-square"
@@ -196,7 +176,6 @@
     margin-bottom: 0;
   }
 
-  // where the animation is set: this widget's, or all with that name
   .anim__src {
     font-size: var(--fs-xs);
     line-height: 12px;
@@ -222,7 +201,6 @@
   .scope {
     margin-bottom: var(--space-4);
 
-    // the data-anim name as written in the HTML (the tab's other text is uppercase)
     &__id {
       text-transform: none;
     }

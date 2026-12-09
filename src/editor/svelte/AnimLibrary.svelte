@@ -1,12 +1,3 @@
-<!--
-  Animations > Motion, the Animations library: the animations in content/animations.json ("animations"
-  there), inline in the panel so the preview stays in view while editing. It starts on the
-  list of animations, each with its type and how many widgets and elements use it; click one to
-  edit its own values, Back returns to the list. The only place that defines what an animation
-  does (its properties, added and removed here); a widget, an element or its data-anim name can
-  only set its own timing (TIMING_KEYS). Edits show in the preview at once; Replay plays them again.
-  The animation shown is ui.library.name ('' = the list), kept by persist.js.
--->
 <script>
   import Button from './Button.svelte';
   import { ANIMATIONS, contentPath } from '../../render/files.js';
@@ -16,19 +7,13 @@
   import { animationOf, layerPtr, animationModel } from './motion.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js);
-  // cfg: animations.json as edited; items: the page's animated elements; sections: the page's
-  // widgets (page-motion.js motionSections); gsap: the preview's
   let { live, bridge, cfg, items, sections = [], gsap } = $props();
 
   let root = $state();
   const names = $derived(Object.keys(cfg.animations));
-  // an unknown name (renamed, or from an old URL): the list
   const name = $derived(names.includes(ui.library.name) ? ui.library.name : '');
   const m = $derived(name && animationModel(cfg, name));
 
-  // Who uses an animation: elements on this page, and data-anim names anywhere on the site
-  // (targets in animations.json; how many elements each has on other pages isn't known here).
   const onPage = (n) => [
     ...sections.flatMap((s) => s.widgets).filter((widget) => widget.animation === n && widget.el),
     ...items.filter((it) => animationOf(cfg, it) === n),
@@ -37,7 +22,6 @@
   const count = (n, what, many = `${what}s`) => `${n} ${n === 1 ? what : many}`;
   const uses = $derived(name ? onPage(name) : []);
 
-  /** Enter an animation ('' = back to the list); back on the list, focus the one left. */
   async function goTo(next) {
     const from = name;
     ui.library.name = next;
@@ -46,7 +30,6 @@
     (back || root.querySelector('.lib__head button, .lib__item'))?.focus();
   }
 
-  /** Play the page's animations again, with the first element using this one in view. */
   const replay = () => bridge.replay(uses[0]?.el);
 </script>
 
@@ -111,12 +94,10 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // Back | name | file
   .lib__head {
     display: grid;
     align-items: center;
     grid-template-columns: min-content 1fr;
-    // Back, when there, takes the free cell
     grid-template-areas:
       '. title'
       '. path';
@@ -137,7 +118,6 @@
     @include muted;
   }
 
-  // icon | name / type and usage
   .lib__item {
     width: 100%;
     display: grid;
@@ -145,7 +125,7 @@
     align-items: center;
     gap: var(--space-1) var(--space-3);
     padding: var(--space-2) var(--space-3);
-    line-height: 16px; // name + two meta lines: 68px
+    line-height: 16px;
     border: 0;
     border-radius: var(--radius-lg);
     background: var(--c-fill-hover);

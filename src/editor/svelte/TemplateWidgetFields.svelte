@@ -1,13 +1,3 @@
-<!--
-  A template widget's Content fields (in the widget pop-up, WidgetInspector.svelte): Role,
-  When a value is missing, Between facts, and the type's own rows (its inTemplate, at
-  src/widgets/index.js). A Template field with editTemplate (an inner List, Summary and
-  details) gets the same Duplicate template / Edit template row a page List has; Back
-  from the inner template returns here (ui.originStack). A Text's style and wording are
-  edited in the preview, as a page Text's (the widget toolbar: style, marks, + Property).
-  Layout stays WidgetLayout in the inspector. Binds are the sample item's properties,
-  {number}, {back}, and an outer item's parent: keys.
--->
 <script>
   import Field from './Field.svelte';
   import MissingField from './MissingField.svelte';
@@ -28,7 +18,6 @@
     templateProperties,
   } from '../lib/item-template.js';
 
-  // live: the reactive store (live.svelte.js); file: the template's; j: the widget's index
   let { live, bridge = null, file, j } = $props();
 
   let sizes = $state({});
@@ -195,9 +184,7 @@
       .li__&lt;role&gt;). It doesn't pick what it shows: its own property does. Only a preset uses
       it, to fill the part from the source's property of the same name.{/snippet}
   </Field>
-  <!-- what its type offers in an item template (its inTemplate: src/widgets/index.js) -->
   {#if widgetType(w.type)?.inTemplate?.missing}
-    <!-- When a value is missing (src/render/layout/missing.js): one full row; Inherit is left out -->
     <MissingField
       edit={`${file}#${b}/config/missing`}
       value={w.config?.missing || ''}
@@ -207,7 +194,6 @@
     />
   {/if}
   {#if widgetType(w.type)?.inTemplate?.join}
-    <!-- Style + Text: edited in the preview (the page Text's toolbar), not here -->
     {#if w.join !== undefined}
       <Field
         edit={`${file}#${b}/join`}
@@ -218,9 +204,6 @@
       />
     {/if}
   {/if}
-  <!-- the type's own rows (templateFields: its settings' and config's inTemplate, and its
-     template-only inTemplate.fields); every row always there (no shift): the ones
-     the Items from doesn't use disabled -->
   {#each fields as f (f.key || f.type)}
     {#if f.type === 'match'}
       {@const src = w.source || {}}

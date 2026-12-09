@@ -1,10 +1,3 @@
-<!--
-  A page's Page motion tab (PageMotionPanel.svelte), after Scroll backdrop: the Page entrance card (how visitors arrive at this page), a
-  section card (Collapsible.svelte) whose second line sums it up ("Site default" or
-  "Off (page fade)"). Inside it, the page's curtain (EntrancePageCurtain.svelte).
-  The page's backdrop is its own card just above (ScrollBackdropCard.svelte).
-    live  reactive store; onsettings  open Animations at its Page entrance section
--->
 <script>
   import EntrancePageCurtain from './EntrancePageCurtain.svelte';
   import Collapsible from './Collapsible.svelte';

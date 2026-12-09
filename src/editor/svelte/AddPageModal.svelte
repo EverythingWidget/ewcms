@@ -1,11 +1,3 @@
-<!--
-  Add page (PagesList's +, through openAddPage({ level, linked }) in modals.svelte.js; mounted
-  once in App.svelte): a page in the folder shown, or its [param] page (one page per item
-  of a source, at /folder/[param]/; a [param] folder holds only another one, so in one only that
-  kind can be added). Title, the name in its URL (from the title, unless typed),
-  In the menu (off at first, then as last picked; F61, F37). Adding goes to disk at
-  once (actions.pagesOp); In the menu adds its menu item (an undo step, saved with Save).
--->
 <script>
   import { tick, untrack } from 'svelte';
   import { editorName } from '../lib/editor-name.js';
@@ -31,34 +23,28 @@
   import SegmentedControl from './SegmentedControl.svelte';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); actions: pagesOp (main.js)
   let { live, actions } = $props();
 
   let dialog = $state();
   let level = $state('');
-  let kind = $state('page'); // 'page' | 'template'
+  let kind = $state('page');
   let title = $state('');
   let name = $state('');
   let source = $state('');
   let param = $state('');
   let linked = $state(false);
-  // In the menu as last picked (this session): it no longer resets to on (F37)
   let lastLinked = false;
   let busy = $state(false);
 
-  // the store's files (live.svelte.js: one shared copy per change)
   const files = $derived(live.files);
   const ids = $derived(Object.keys(files).map(pageIdOf).filter(Boolean));
   const sources = $derived(sourceIds(files));
-  // the name in the URL follows the title (as its field's value, not a grey placeholder: easy
-  // to miss) until it is typed in itself (F101)
   let nameTyped = $state(false);
   $effect(() => {
     const auto = slugify(title);
     if (!untrack(() => nameTyped)) name = auto;
   });
   const slug = $derived(name || slugify(title));
-  // a "/" in the name (F36): one level at a time, the parent page first, then its +
   const nestedHint = (typed) => {
     const parent = childId(level, typed.split('/').find(Boolean) || '');
     return ids.includes(parent)
@@ -78,11 +64,9 @@
               ? `"${slug}" is reserved`
               : '',
   );
-  // a [param] folder: only another [param] page in it
   const noPage = $derived(
     isTemplate(level) ? 'A [param] folder holds only another [param] page' : '',
   );
-  // [param] pages: in a page's folder (not the top, not 404), one per folder
   const noTemplate = $derived(
     !level
       ? 'Not at the top: add it in a page'
@@ -100,9 +84,7 @@
         ? `[${paramName}] is in its URL already`
         : '',
   );
-  // where the item pages go: "/people/[person]/[year]/"
   const templatePath = $derived(`${shownPath(level || 'home')}${paramFolder(paramName)}/`);
-  // why Add can't yet (its tooltip, F43): what is missing
   const why = $derived(
     kind === 'page'
       ? noPage || (!title.trim() ? 'Type a title first' : !slug ? 'Type a name for its URL' : error)
@@ -114,7 +96,6 @@
       : !!source && !paramError && !noTemplate,
   );
 
-  /** Shown (openAddPage): for its folder ('' = the top), In the menu as it was given. */
   async function onopen() {
     const { level: at = '' } = argsOf('addPage') || {};
     level = at;
@@ -122,19 +103,14 @@
     kind = isTemplate(at) ? 'template' : 'page';
     source = sources[0] || '';
     await tick();
-    // typing may have started already (the fields are emptied when it closes, not now: what
-    // was typed stays, F101)
     if (!dialog.contains(document.activeElement) || !document.activeElement.matches('input'))
       dialog.querySelector('input')?.focus();
   }
-  // closed: empty for the next time
   function reset() {
     title = name = param = '';
     nameTyped = false;
   }
 
-  // the folder's other pages (not [param] or template ones), in name order, for a dropdown made
-  // for the new one (linkPage, F100): their H1 as the label, else their name
   function siblingsOf(folder) {
     if (!folder) return [];
     const files = live.files;
@@ -207,7 +183,6 @@
     onchange={(v) => (kind = v)}
   />
 
-  <!-- both kinds: the same height (three rows), so switching moves nothing -->
   <div class="add-page-modal__fields">
     {#if kind === 'page'}
       <Field label="Title" wrap>

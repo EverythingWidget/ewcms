@@ -1,20 +1,3 @@
-<!--
-  Pages > Header, a site part (picked under Site parts at the top of the pages list, or by
-  clicking the header in the preview): three tabs (Tabs.svelte, the open one in
-  ui.sections.headertab; unknown: Menu). Menu is the nav of content/header.json
-  (src/render/shell/header.js: the nav pill and the phone menu); each item is a border-only
-  card (ListField cards). Style is the header's height in grid rows, one **Rows** field
-  (desktop: header.json rows, phone: rowsPhone, switching with the editor's view as Layout's
-  size fields do: src/render/header-rows.js; site-wide, the preview takes them
-  at once, no reload: ../theme-vars.js applyHeaderRows). Elements holds the title (site.json name, the header's logo text),
-  the logo and CTA button (header.json "logo" and "cta": show, label, a link), and the labels
-  (strings.json "header": the menu and close buttons). (The footer is page-like:
-  footer.json.) An item: its label, its link (a page of the site, or an external URL), and a
-  dropdown: links one level deep, or the items of a source. The menu's place is arranged in the
-  preview, as a widget is (header.json "menu": src/render/header-menu.js, ../header-menu.js, the
-  overlay). Every change is one undo step;
-  the preview renders the menu again.
--->
 <script>
   import Collapsible from './Collapsible.svelte';
   import Field from './Field.svelte';
@@ -28,11 +11,9 @@
   import Switch from './Switch.svelte';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); tab: 'menu' | 'elements' | 'style' (ContentPanel)
   let { live, tab = 'menu' } = $props();
 
 
-  // the sources a dropdown can list
   const sources = $derived(live.sources);
 
   const listOf = () => {
@@ -40,16 +21,13 @@
     return Array.isArray(list) ? list : [];
   };
 
-  /** Change the menu: fn gets a copy of the list to change; one undo step, the preview renders it. */
   function change(fn) {
     const list = structuredClone(listOf());
     fn(list);
     live.store.set(HEADER, '/header', list, { source: 'panel' });
   }
 
-  /** The item at path (indexes: [i] or [i, j] for a dropdown link) in list. */
   const at = (list, path) => (path.length === 1 ? list[path[0]] : list[path[0]].children[path[1]]);
-  /** The list holding the item at path. */
   const siblings = (list, path) => (path.length === 1 ? list : list[path[0]].children);
   const ptrOf = (path, key) =>
     `/header/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}/${key}`;
@@ -68,7 +46,6 @@
       else list.push(item);
     });
 
-  /** A menu item's link: { page } | { item } | { href } (src/render/hrefs.js), in place. */
   function setLink(path, link) {
     change((list) => {
       const item = at(list, path);
@@ -79,14 +56,11 @@
     });
   }
 
-  // ---- Style: the header's height in grid rows (empty: the theme's; phone empty: desktop's).
-  // one Rows field, the phone preview edits rowsPhone (as Layout's size fields: ui.viewport)
   const rows = $derived(headerRows(live.get(HEADER, '/rows')));
   const rowsPhone = $derived(headerRows(live.get(HEADER, '/rowsPhone')));
   const phoneView = $derived(ui.viewport === 'phone');
   const rowsKey = $derived(phoneView ? 'rowsPhone' : 'rows');
   const contained = $derived(containedOf(live.get(THEME, '') || {}));
-  /** A row count as px at a common window (1440 desktop, 390 a phone): the heights list. */
   const px = (n, phone) => Math.round(n * gridRowPx(phone ? 390 : 1440, contained, phone));
   function setRows(key, value) {
     if (value !== undefined && !Number.isFinite(value)) return;
@@ -95,7 +69,6 @@
     live.store.set(HEADER, `/${key}`, n, { key: `text:${HEADER}#/${key}`, source: 'panel' });
   }
 
-  /** A dropdown's list: '' none, else the source whose items it lists. */
   const setItems = (path, value) =>
     change((list) => {
       const item = at(list, path);
@@ -103,10 +76,6 @@
       else delete item.items;
     });
 
-  /**
-   * A label or URL as typed (one undo step while typing). A label the preview updates itself;
-   * a URL renders the menu again (once the typing pauses, main.js pushDraft).
-   */
   function setText(path, key, value) {
     const ptr = ptrOf(path, key);
     const structure = key === 'href';
@@ -146,7 +115,6 @@
   }
 </script>
 
-<!-- one menu item's fields (entry); path: [i] or [i, j]; header items get a dropdown (top level only links) -->
 {#snippet fields(entry, path)}
   {@const ptr = (key) => ptrOf(path, key)}
   <Field
@@ -201,7 +169,6 @@
   {/if}
 {/snippet}
 
-<!-- the header's labels (strings.json "header"): one undo step while typing each -->
 {#snippet label(key, title, fallback)}
   <Field
     edit="{STRINGS}#/header/{key}"
@@ -353,7 +320,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the height at two common windows, as Theme › Layout's widths: always two rows (no shift)
   .heights {
     @include stack(var(--space-1));
     margin: var(--space-3) 0 0;

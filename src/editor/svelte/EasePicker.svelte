@@ -1,9 +1,3 @@
-<!--
-  Ease picker: the current curve and its name. A click opens, in the shared popover
-  (Popover.svelte: a select's, its trigger's width), a grid of every ease plus a free-text input
-  for anything GSAP parses (e.g. "back.out(2.5)", "steps(6)"). Esc or a click outside closes it.
-  The curves are sampled with the preview's GSAP (gsap.parseEase).
--->
 <script module>
   const FAMILIES = [
     'power1',
@@ -22,7 +16,6 @@
     ...FAMILIES.flatMap((f) => ['in', 'out', 'inOut'].map((v) => `${f}.${v}`)),
   ];
 
-  /** SVG path of an ease in a w × h box; y runs -0.35..1.35 so overshoot shows. */
   function curve(gsap, name, w, h) {
     const ease = gsap.parseEase(name) || gsap.parseEase('none');
     const y = (v) => h - ((v + 0.35) / 1.7) * h;
@@ -38,12 +31,8 @@
 <script>
   import Popover from './Popover.svelte';
 
-  // value: the ease name; onpick(name) on a pick. compact: the smaller version for a row.
-  // empty: a label shown instead of the value (e.g. "Individual") until the user picks.
   let { gsap, value, onpick, compact = false, empty = null, title = '' } = $props();
 
-  // the grid's least width: 4 options 62px wide (their longest label, "elastic.out"), 4px
-  // gaps, the popover's 8px insets
   const GRID_W = 4 * 62 + 3 * 4 + 2 * 8;
 
   let open = $state(false);

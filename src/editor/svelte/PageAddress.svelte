@@ -1,10 +1,3 @@
-<!--
-  A page's Settings tab > Address: the page's URL. Its name (the last part) renames the page's folder,
-  with every page in it, straight on disk (actions.pagesOp 'rename'): links to it and the
-  redirects are updated, a redirect from the old address is added. Not for home or 404 (their
-  address is fixed). A [param] page: its param's name ([person] -> [model]): the URLs stay,
-  only the name the folder (and its patterns) use changes.
--->
 <script>
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -22,21 +15,17 @@
   import { FIXED, childId, pageIds, shownPath } from '../lib/page-tree.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store; file: the page's file; actions: pagesOp (main.js)
   let { live, file, actions } = $props();
 
   const uid = $props.id();
-  // the store's files (live.svelte.js: one shared copy per change)
   const files = $derived(live.files);
   const id = $derived(pageIdOf(file));
   const template = $derived(!!id && isTemplate(id));
   const fixed = $derived(FIXED.includes(id));
   const last = $derived(id?.slice(id.lastIndexOf('/') + 1) || '');
-  // a [param] page: its param ("person"); else its folder's name
   const name = $derived(template ? paramOf(last) : last);
-  // "/people/[person]/" (a [param] folder's pattern, routes.js: "/people/:person/")
   const folder = $derived(id ? shownPath(parentId(id) || 'home') : '/');
-  let draft = $state(null); // what is typed; null: the page's name
+  let draft = $state(null);
   let busy = $state(false);
   const value = $derived(draft ?? name);
   const error = $derived.by(() => {
@@ -88,7 +77,6 @@
         >
       {/if}
     </div>
-    <!-- one line, always: typing moves nothing -->
     <Hint flush class={['addr__note', error && 'is-error']}>
       {fixed
         ? 'Fixed: this page’s address can’t change.'
@@ -107,7 +95,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // [ /photography/ | people______ | Rename ], 32px
   .addr__row {
     @include row(var(--space-2));
     min-height: var(--size-control);

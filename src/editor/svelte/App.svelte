@@ -1,15 +1,3 @@
-<!--
-  The editor shell: the site preview on the left, the side panel on the right with the
-  header (the status line | Edit / Done | Publish), the area open (ui.panel: the component its
-  record in ../areas.js names, e.g. Pages: the pages list in browse, or the page open with its
-  tabs Sections | Motion | SEO in edit, ContentPanel.svelte; else the areas' list,
-  AreaList.svelte, where Media and Sources open their windows) and the footer (Desktop | Phone; undo, redo in edit). Also the modals, each
-  mounted once here and opened through state (modals.svelte.js) and the toasts (the keyboard
-  shortcuts: ../keys.js).
-  Browse or edit is ui.mode (ui.svelte.js): Edit opens the page in the preview; Done saves
-  the changes (the save behind Ctrl+S), then goes back to browse.
-  main.js holds the logic: it changes `ui` (ui.svelte.js) and passes `actions`.
--->
 <script>
   import { keptForReload } from '../keep-unsaved.js';
   import InfoHelp from './InfoHelp.svelte';
@@ -43,11 +31,8 @@
   import { swapView } from '../lib/slide.js';
   import SegmentedControl from './SegmentedControl.svelte';
 
-  // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js);
-  // actions: setPanel, setPageTab, setMode, pickTarget, save, refreshStatus, pagesOp
   let { live, bridge, actions } = $props();
 
-  // Publish: the status first (what is saved but not published, whether it can publish)
   async function publish() {
     if (ui.publishing || isOpen('publish')) return;
     await actions.refreshStatus();
@@ -55,21 +40,14 @@
       return toast(`Can't publish: ${ui.pub.error}`, { kind: 'error', timeout: 0 });
     openPublish();
   }
-  // the modals' dialogs follow the stack (ui.modals)
   $effect(syncModals);
-  // ewcms's update (dev only): the About card and window read it (update.svelte.js)
   loadUpdate();
 
-  // the area open (its record, ../areas.js) and the panel components, all loaded at the start
-  // (the records import them on demand: areas.js stays plain data)
   const area = $derived(areaOf(ui.panel));
   let panels = $state.raw({});
   for (const a of AREAS)
     if (opensIn(a) === 'panel')
       a.opens.panel().then((m) => (panels = { ...panels, [a.id]: m.default }));
-  // an area opened comes in from the right, Back to areas brings the list from the left (the
-  // pages list's slide, lib/slide.js); one area to another (Edit, a link) comes in the same way,
-  // but a template's ← or Done (Pages to Templates) goes back, from the left
   let areaView = $state();
   let shownArea = untrack(() => ui.panel);
   $effect.pre(() => {
@@ -84,11 +62,7 @@
     });
   });
   const phone = $derived(ui.viewport === 'phone');
-  // the item template editor: a row above the frame holds its Columns control; on pages
-  // the frame takes that space (the frame moving when a template opens is accepted)
   const templating = $derived(!!templateOfPath(ui.path || ''));
-  // browse or edit (ui.mode): Edit opens the page in the preview (in the Pages area); Done saves
-  // what is unsaved first (nothing is lost), then browses; a failed save stays in edit
   const editing = $derived(ui.mode === 'edit');
   function edit() {
     if (ui.panel !== EDIT_PANEL) actions.setPanel(EDIT_PANEL);
@@ -96,7 +70,6 @@
   }
   async function done() {
     if (!(await actions.save())) return;
-    // an item template: back to its list, in Templates (setPanel browses)
     if (ui.target?.kind === 'item-template') actions.setPanel(TEMPLATES_PANEL);
     else setMode('browse');
   }
@@ -107,7 +80,6 @@
   const unpublished = $derived(ui.pub?.files || []);
   const ahead = $derived(ui.pub?.ahead || 0);
   const unpublishedChanges = $derived(unpublished.reduce((n, f) => n + (f.changes || 1), 0));
-  // the footer's status line: what is left to do (unsaved, to publish, to push) or done
   const pending = $derived.by(() => {
     const details = [
       unpublished.length &&
@@ -122,8 +94,6 @@
     if (live.changes) return line('unsaved', 'Unsaved changes');
     if (!ui.pub) return line('none', 'Checking…');
     if (ui.pub.error) return line('none', 'Publish unavailable');
-    // just saved (nothing edited since): say so, not one count swapped for another (F60);
-    // Publish · N says how many to publish
     if (unpublished.length && ui.saved) return line('pending', 'Saved');
     if (unpublished.length)
       return line('pending', `${plural(unpublishedChanges, 'change')} to publish`);
@@ -132,16 +102,12 @@
   });
   const branch = $derived(ui.pub?.branch ? `origin/${ui.pub.branch}` : 'GitHub');
 
-  // an edit after a save: the footer no longer says "Saved"
   $effect(() => {
     if (live.changes) ui.saved = false;
   });
 
-  // The tab, Header/Footer, the open Sources item and library animation in the URL (persist.js).
   $effect(writeUrl);
 
-  // a new site (site.json with no name: the default site's, src/cli/scaffold.mjs): its name,
-  // language and look, asked once per visit (FirstRunModal.svelte; Later asks again next time)
   let askedFirstRun = false;
   $effect(() => {
     const site = live.get(SITE, '');
@@ -151,22 +117,17 @@
   });
 
   $effect(() => {
-    // the site's name (site.json), like the page's own title (src/cli/vite-plugin-static-site.mjs)
     const name = live.get(SITE, '/name');
     document.title = `${live.changes ? '● ' : ''}Editor${name ? ` · ${name}` : ''}`;
   });
 
-  // the keyboard shortcuts, here and in the preview: ../keys.js
-  // a widget opened anywhere (a row, Add widget, the page head): the one selected
   $effect(() => {
     if (ui.widget && untrack(() => ui.multi.length)) ui.multi = [];
   });
-  // nothing selected: no pop-up either (a later single click only selects)
   $effect(() => {
     if (!ui.widget) closePopup();
   });
 
-  /** Leaving the page with unsaved edits: the browser asks first. */
   function onBeforeUnload(e) {
     if (live.store.dirtyFiles().length && !keptForReload()) {
       e.preventDefault();
@@ -181,7 +142,6 @@
   <p class="ed-boot">Could not load content: {ui.loadError}</p>
 {:else}
   <main class={['ed-stage', phone && 'is-phone', templating && 'has-cols']}>
-    <!-- only in the item template editor: the row with its Columns control -->
     {#if templating}<div class="ed-cols-slot"><TemplateCols {live} /></div>{/if}
     <iframe class={['ed-frame', editing && 'is-edit']} title="Site preview" {@attach bridge.attach}></iframe>
     <WidgetToolbar {live} {bridge} />
@@ -189,9 +149,7 @@
 
   <aside class="ed-panel">
     <header class="ed-head">
-      <!-- [ (i) status line | Edit / Done | Publish ]: Edit and Done share one 80px slot -->
       <div class="ed-actions">
-        <!-- the tip leads the row (always there: nothing moves when the status changes) -->
         <InfoHelp label="About saving and publishing"
           ><b>Edit</b> opens the page shown in the preview to change it; <b>Done</b> saves and goes
           back to browsing (links work again). <b>{MOD}+S</b> saves your edits as a draft: the
@@ -200,9 +158,7 @@
           save first. The number counts edits (a widget added, moved or restyled, a section removed, a
           setting), not files.</InfoHelp
         >
-        <!-- one short line; the details in its tooltip -->
         <p class="ed-pending" data-kind={pending.kind} title={pending.details} role="status">
-          <!-- its 6px always kept (hidden while checking), so the line never moves -->
           <i class={['ed-pending__dot', pending.kind === 'none' && 'is-off']} aria-hidden="true"></i>
           <span>{pending.text}</span>
         </p>
@@ -227,7 +183,6 @@
       </div>
     </header>
 
-    <!-- the area open (ui.panel), or the areas' list -->
     <div class="ed-area" bind:this={areaView}>
       {#if opensIn(area) === 'panel'}
         {@const Panel = panels[area.id]}
@@ -237,8 +192,6 @@
       {/if}
     </div>
 
-    <!-- (i) [ Desktop | Phone ] ... (the tip leads, before the toggle it explains;
-         undo redo: edit only, at the end, so nothing before them moves) -->
     <footer class="ed-foot">
       <InfoHelp label="About Desktop and Phone"
         ><b>Desktop</b> and <b>Phone</b> each have their own layout. Moving, resizing and linking widgets,
@@ -272,7 +225,6 @@
     </footer>
   </aside>
 
-  <!-- the modals, once each (modals.svelte.js) -->
   <PublishModal {live} {actions} />
   <MediaModal {live} {bridge} {actions} />
   <SourcesModal {live} {bridge} />
@@ -304,7 +256,6 @@
     }
   }
 
-  // the template editor's row above the frame: its Columns control sits here, centred
   .ed-cols-slot {
     display: flex;
     align-items: center;
@@ -313,17 +264,13 @@
     height: var(--size-control);
   }
 
-  // the preview iframe. The edit ring is a 2px white border with a 1px black ring
-  // outside it. Both widths are always reserved (transparent border + 1px shadow
-  // in browse, colored in edit) so the frame does not change size. The phone
-  // frame keeps its corners.
   .ed-frame {
     display: block;
     width: 100%;
     height: 100%;
     min-height: 0;
     border: 2px solid transparent;
-    border-radius: 0; // square: the page's own edges (the phone frame keeps its round corners)
+    border-radius: 0;
     box-shadow:
       0 0 0 1px var(--c-fill-active),
       0 30px 80px -30px var(--c-scrim);
@@ -358,15 +305,13 @@
     overflow: hidden;
     @include surface(var(--c-surface), $quiet: 50%);
     background: var(--c-surface);
-    box-shadow: var(--shadow-panel); // borderless: no ring, no top highlight
+    box-shadow: var(--shadow-panel);
   }
 
-  // the tab panels (child components) may shrink
   .ed-panel > :global(*) {
     min-width: 0;
   }
 
-  // [ status | Edit / Done | Publish ]: 16px edges, 12px under it (the areas have no tabs)
   .ed-head {
     flex: none;
     padding: var(--space-4) 0 var(--space-3);
@@ -374,8 +319,6 @@
     @include stack(var(--space-2));
   }
 
-  // the area open: it fills the panel between the head and the foot, and clips its slide
-  // (lib/slide.js) to the panel's edge
   .ed-area {
     flex: 1;
     min-width: 0;
@@ -386,7 +329,6 @@
     position: relative;
   }
 
-  // (i) [ status | Edit / Done | Publish ]
   .ed-actions {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -396,22 +338,17 @@
     padding: 0 var(--space-4);
   }
 
-  // its tip on the 16px edge, 8px (the gap) before the status (no label to keep 4px from)
   .ed-actions > :global(.ih) {
     margin: 0;
   }
 
-  // Edit / Done and Publish: 32px (size small, --size-control), as the back arrow and the icon
-  // buttons; the row keeps its 40px, so the area under it doesn't move.
-  // Edit and Done share one slot: both are 4 letters, this min-width stops any shift
   .ed-actions :global([data-edit-toggle]) {
     min-width: 80px;
   }
 
-  // (i) [ Desktop | Phone ] ... undo redo: 16px edges, 8px apart
   .ed-foot {
-    position: relative; // the update card's anchor
-    border-top: 1px solid transparent; // borderless: no line, its 1px kept (no shift)
+    position: relative;
+    border-top: 1px solid transparent;
     background: var(--c-panel-head);
     padding: var(--space-3) var(--space-4) var(--space-4);
     display: flex;
@@ -422,13 +359,11 @@
       flex: none;
     }
 
-    // the Desktop / Phone tip leads the row: on the 16px edge (no label to keep 4px from)
     > :global(.ih) {
       margin: 0;
     }
   }
 
-  // the space between Desktop | Phone and undo, redo
   .ed-foot__gap {
     flex: 1 !important;
     min-width: 0;
@@ -449,7 +384,6 @@
       color: var(--c-text);
     }
 
-    // the editor's one unsaved-changes dot (mixins unsaved-dot, 6px); green when all is published
     &__dot {
       @include unsaved-dot;
       background: var(--c-success);

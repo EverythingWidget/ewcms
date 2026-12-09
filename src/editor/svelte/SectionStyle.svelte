@@ -1,12 +1,3 @@
-<!--
-  A section's Style tab (SectionPopup.svelte): its role colors (RoleColorsPicker, following the
-  site's), its background image (an image Field: the Media window), then, only once an image is
-  set: Fit (Cover | Contain | Repeat; Repeat adds Tile, each copy's width), Shade (the role
-  Background over the image) and Place (where it sits: the Position popover). One per row; the
-  sliders a row each (Field type="slider"). The format: src/render/layout/background.js; the
-  writes: ../layout-ops.js setSectionBackground (one undo step per slider drag).
-    live, file, at (its index), sections (the page's, a fresh copy after every edit)
--->
 <script>
   import Field from './Field.svelte';
   import RoleColorsPicker from './RoleColorsPicker.svelte';

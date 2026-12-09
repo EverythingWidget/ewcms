@@ -1,12 +1,5 @@
-<!--
-  Header of an explorer window (Sources, Pages): Back when inside something, the title with
-  where it is under it as a breadcrumb, and Close.
-  crumbs: [{ label, onclick? }], the last one is where it is (highlighted); one with an
-  onclick goes there. sep: drawn between crumbs ('' = none, the labels carry their slashes).
--->
 <script>
   import Button from './Button.svelte';
-  // back: the Back button's label ('' = no Back button)
   let { title, crumbs = [], sep = '', icon, back = '', onback, onclose } = $props();
 </script>
 
@@ -51,13 +44,11 @@
       margin: 0 0 var(--space-1);
     }
 
-    // no breadcrumb under the title (the root of Sources or Media): no gap left for it
     .modal__title.is-alone {
       margin-bottom: 0;
     }
   }
 
-  // the breadcrumb: earlier crumbs muted (links), the last one bright
   .xhead__path {
     display: flex;
     flex-wrap: wrap;

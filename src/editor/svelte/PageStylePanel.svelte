@@ -1,15 +1,3 @@
-<!--
-  A page's Style tab (ContentPanel.svelte, ui.pageTab 'style'): the page's own palette, its page
-  file's "palette" (src/render/colors.js pagePaletteOf: 5 slots, each its own color or null, the
-  site's; left out: all the site's). Five full-width cards (ColorSlot.svelte, as an image's): the
-  swatch, its name (Background end, Near background, Middle, Near text, Text end), "Site
-  color · #hex" while it follows the site or "Custom · #hex" for a page's own (the swatch
-  always at full color), a droplet and the reset arrow; the swatch or the droplet opens the
-  color picker. A slot of its own has the reset arrow (back to the site's). The preview takes
-  it at once (../theme-vars.js applyPagePalette, no reload); the time the picker is open is one
-  undo step (ColorPickerPopover holds the store key until it closes).
-    live  reactive store; file  the page file
--->
 <script>
   import ColorSlot from './ColorSlot.svelte';
   import { PALETTE_SIZE, PALETTE_SLOT_NAMES } from '../../render/colors.js';
@@ -24,7 +12,6 @@
   const site = $derived(paletteShown(live.get(THEME, '') || {}));
   const SLOTS = Array.from({ length: PALETTE_SIZE }, (_, i) => i + 1);
 
-  // unsaved: the slot differs from the saved one (null and left out are both the site's)
   const ptr = (i) => `/palette/${i}`;
   const unsaved = (i) =>
     (live.get(file, ptr(i)) ?? null) !== (live.store.getBase(file, ptr(i)) ?? null);

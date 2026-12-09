@@ -1,20 +1,3 @@
-<!--
-  One field of an animation: a thin caller of Field (the one label + control). Kinds map onto
-  Field types, or Field's children for a segmented row, an ease, or a duration + ease pair.
-  Fields:
-    number   Field type=number (unit, − / +, min / max / step)
-    pair     Field number + a compact EasePicker, one row (1fr 2fr)
-    text     Field type=text, with suggestions
-    segment  a SegmentedControl in the Field
-    ease     an EasePicker in the Field
-    def      a field from motion.js
-    value    its value, an array of two for a pair
-    view     Field's view: 'edit' | 'read' | 'inherit' | 'dim'
-    onvalue  (path, value) on an edit
-    actions  snippet for the end of the label row
-    reset    Field's reset (16px always reserved when passed)
-    unsaved  the yellow dot after the label
--->
 <script>
   import Field from './Field.svelte';
   import EasePicker from './EasePicker.svelte';

@@ -1,13 +1,3 @@
-<!--
-  A list of images (a widget's list whose items have an image, e.g. the Hero's): each item its
-  image card (Field.svelte's, 64px) and its other fields under it, the image the drag handle (and a click on it
-  opens Media), ✕ removes it; Add at the end. No ↑ / ↓: drag it, or Alt+↑/↓ on a focused card.
-  The drag as the widget rows' (SectionsList.svelte): a press moves SLACK px to be a drag, a
-  line shows where it lands, letting go at its own place moves nothing, Esc cancels, and a
-  drag isn't a click (Media doesn't open). One undo step (the parent's onmove).
-    label, items (each item's fields), addLabel, onmove(from, to), onremove(i), onadd()
-    row       snippet (fields, i, { grab, remove }): the item's image Field (given those), its other fields
--->
 <script>
   import { tick } from 'svelte';
   import Button from './Button.svelte';
@@ -18,7 +8,6 @@
   const uid = $props.id();
 
   let list = $state();
-  // the drag (list-drag.svelte.js); its thumbnail's click opens Media, so a drag swallows it
   const ld = listDrag({
     lists: () => [rowsOf(list, '[data-prow]')],
     shape: () => String(items.length),
@@ -46,7 +35,6 @@
   <Field {label} labelId="{uid}-label">
     <div class="pl__list" bind:this={list}>
       {#each items as fields, i (i)}
-        <!-- the card takes Alt+↑/↓ (keys from its focused buttons); its thumbnail the drag -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           class={['pl__row', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
@@ -74,7 +62,6 @@
     }
   }
 
-  // items apart (an item's own fields, e.g. a Link, sit --gap-items under its image)
   .pl__list {
     @include stack(var(--gap-cards));
   }
@@ -84,7 +71,6 @@
     @include stack(var(--gap-items));
     border-radius: var(--radius-md);
 
-    // lifted while dragged: above the others, following the pointer
     &.is-lifted {
       z-index: 2;
       box-shadow:
@@ -92,7 +78,6 @@
         0 12px 28px -12px var(--c-scrim);
     }
 
-    // where it lands: a line in the gap above or below this card
     &.is-drop-before::before,
     &.is-drop-after::after {
       content: '';
@@ -109,7 +94,6 @@
       bottom: calc(var(--gap-cards) / -2);
     }
 
-    // Media and ✕ on the image card; fields under the image keep their own buttons
     @include row-actions(':global(.image > .btn)');
   }
 

@@ -1,19 +1,7 @@
-<!--
-  The Page entrance curtain timeline: two rows over the fixed total.
-    Curtain  enter bar pinned at 0, leave bar pinned to total; drag their inner ends.
-             The gap between them is how long the curtain stays shut.
-    Text     enter and leave bars: drag a bar to move it, an end to resize it (the left
-             end pins the right one and the other way round). The gap is how long the
-             text stays.
-  Arrow keys nudge a focused bar or end by 0.01s; hold Shift for 0.1s (drags snap the same).
-  plan: curtainPlan(); edit: curtainEdits() (entrance-curtain.js), which also clamps every value.
--->
 <script module>
   import { clampTo, fmtS } from './entrance-curtain.js';
 
-  /** Bar ends you can drag, in time order per row. at(plan) = where the end sits. */
   const ENDS = [
-    // Curtain: the inner ends; value(x) = the field's new value at time x.
     {
       row: 'c',
       field: 'in/duration',
@@ -28,7 +16,6 @@
       at: (p) => p.curtainOut[0],
       value: (x) => x,
     },
-    // Text, left ends: resize with the right end pinned (start and duration change together).
     {
       row: 't',
       label: 'Text in',
@@ -63,7 +50,6 @@
     },
   ];
 
-  /** Text bars move as a whole: their start field. */
   const MOVES = [
     { field: 'textDelay', label: 'Text in', span: (p) => p.textIn },
     { field: 'textOutStart', label: 'Text out', span: (p) => p.textOut },
@@ -71,7 +57,6 @@
 
   const snap = (x, step) => Math.round(x / step) * step;
 
-  /** Set an end to time x (already snapped), from the plan at drag start. */
   function moveEnd(edit, end, x, p0) {
     if (end.span) {
       const stop = end.span(p0)[1];
@@ -84,13 +69,11 @@
 <script>
   let { plan, edit } = $props();
 
-  let width = $state(0); // track width in px, for hiding labels that don't fit
-  // The drag in progress: { kind: 'end' | 'move', id, x0, p0, ends | end | bar } or null.
+  let width = $state(0);
   let drag = $state.raw(null);
 
   const total = $derived(Math.max(0.01, plan.total));
   const pct = (v) => (v / total) * 100 + '%';
-  // Each row: its two bars (text bars also move) and the gap between them.
   const rows = $derived([
     {
       id: 'c',
@@ -121,7 +104,6 @@
     return out;
   });
 
-  /** Left and width of a span, and its length label (hidden when it doesn't fit). */
   function place([a, b]) {
     const from = Math.max(0, a);
     const len = Math.max(0, b - from);
@@ -135,7 +117,6 @@
     };
   }
 
-  /** Ends of a row within 8px (16 for touch) of the pointer; the closest (ties: all). */
   function endsNear(row, e) {
     const r = e.currentTarget.getBoundingClientRect();
     const tol = e.pointerType === 'touch' ? 16 : 8;
@@ -145,7 +126,6 @@
     const best = Math.min(...hits.map(([, d]) => d));
     return hits.filter(([, d]) => d - best < 2).map(([end]) => end);
   }
-  /** The text bar under the pointer. */
   function barAt(e) {
     const r = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * total;
@@ -163,7 +143,7 @@
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     drag = ends.length
-      ? // Two ends on the same spot: the first 3px of movement pick one.
+      ?
         {
           kind: 'end',
           id: e.pointerId,
@@ -221,7 +201,6 @@
     e.preventDefault();
     const step = e.shiftKey ? 0.1 : 0.01;
     if (end.span) return moveEnd(edit, end, snap(end.at(plan) + dir * step, step), plan);
-    // The field's own value (a duration for the right ends), one step on.
     const now = end.value(end.at(plan), plan);
     edit.setField(end.field, clampTo(end.field, snap(now + dir * step, step), plan));
   }
@@ -321,7 +300,6 @@
     cursor: ew-resize;
   }
 
-  /* Label above bar so the track can use the full width. */
   .curtain-timeline__row {
     @include stack(var(--space-1));
   }
@@ -347,7 +325,6 @@
     overflow: hidden;
     background: var(--white-a04);
 
-    // Tick lines every 0.5s (--tick), over the bars.
     &::after {
       content: '';
       position: absolute;
@@ -379,7 +356,6 @@
     pointer-events: none;
     white-space: nowrap;
     user-select: none;
-    // DM Mono digits sit high in the em box — nudge ink to optical center.
     transform: translateY(1px);
   }
 
@@ -387,7 +363,6 @@
     color: var(--c-on-bar-active);
   }
 
-  // Stay length centered in the empty gap between text-in and text-out.
   .curtain-timeline__gap {
     position: absolute;
     top: 0;

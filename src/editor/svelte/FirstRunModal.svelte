@@ -1,10 +1,3 @@
-<!--
-  First run (a site ewcms dev just made from the default site, src/cli/scaffold.mjs): the site's name,
-  language and look, asked once. Opened by App.svelte when site.json has no name (the default site's
-  is empty): the files say whether it was asked, nothing else does. Start writes them to
-  content/site.json (name, lang) and saves; Later closes it (asked again next time,
-  while the name is empty). openFirstRun() (modals.svelte.js), mounted once in App.svelte.
--->
 <script>
   import { closeModal, modal } from './modals.svelte.js';
   import Button from './Button.svelte';
@@ -14,7 +7,6 @@
   import { languageOptions, langHint } from '../lib/languages.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); actions: save (main.js)
   let { live, actions } = $props();
 
   const uid = $props.id();
@@ -55,7 +47,6 @@
     </Field>
     <Field label="Language" labelFor="{uid}-lang">
       <Select id="{uid}-lang" bind:value={lang} options={languageOptions()} />
-      <!-- two lines kept free: the hint moves nothing -->
       <Hint class="first-run__note">{hint}</Hint>
     </Field>
     <footer class="modal__actions">

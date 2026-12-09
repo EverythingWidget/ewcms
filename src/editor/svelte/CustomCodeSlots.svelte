@@ -1,14 +1,3 @@
-<!--
-  Custom code slots: a Hint, a list of ListItemRows, and the settings pop-up with the
-  code editor. Site settings has two slots (headEnd, bodyEnd). Clicking a row opens
-  SettingsPopup (section tone, no Locate) with a PopupConnector line from the row.
-  Each slot has a Needs consent switch: on, the slot is stored as `{ html, needsConsent: true }`.
-  With the cookie banner on, its Google tags load at once under Consent Mode and the rest runs
-  only after Accept; with the banner off it loads for every visitor, and a warning says so.
-  A filled slot is always `{ html, needsConsent }` (never a plain string).
-    live        the reactive store
-    hint        the Hint copy
--->
 <script>
   import ListItemRow from './ListItemRow.svelte';
   import Hint from './Hint.svelte';
@@ -41,7 +30,6 @@
     });
   }
 
-  // the checkbox can stay on while the editor is still empty (nothing stored until there is HTML)
   let needsDraft = $state(false);
 
   function openSlot(slot) {
@@ -49,8 +37,7 @@
       closeCustomCode();
       return;
     }
-    // before CodeEditor mounts: its onUpdate can fire as it opens, and setHtml would
-    // otherwise write with needsDraft still false, dropping needsConsent
+    // before CodeEditor mounts: its onUpdate can fire as it opens, and setHtml would write with needsDraft still false
     needsDraft = record(slot).needsConsent;
     openCustomCode(slot);
   }

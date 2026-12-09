@@ -1,10 +1,3 @@
-<!--
-  Make synced (a section's ⋯ › Make synced…, SectionToolbar.svelte; openMakeSynced({ file, at })
-  in modals.svelte.js): asks for the synced section's name, in the small dialog Add page uses
-  (Modal.svelte) with one Field. Make synced writes the synced section's file (POST
-  /__editor/synced, Save never creates files) and turns the page's section into a reference to it
-  in its place, one undo step on the page (layout-ops.js makeSynced).
--->
 <script>
   import { tick } from 'svelte';
   import Modal from './Modal.svelte';

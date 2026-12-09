@@ -1,13 +1,3 @@
-<!--
-  Duplicate template / Edit template, under a Template picker (ListLead on a page List,
-  TemplateWidgetFields for a List or Summary and details inside a template). Edit template
-  opens it; Back returns here (the widget selected, this pop-up on the same tab:
-  ui.originStack). Duplicate copies the one picked into a new template file
-  (POST /__editor/templates, kept in the store at once) and points the List at it. That
-  switch is saved at once when the file had no other unsaved edits; otherwise it stays an
-  unsaved edit and the note under the row says "Saved as template tpl-…". The note line is
-  always laid out: no shift.
--->
 <script>
   import Button from './Button.svelte';
   import { ui } from './ui.svelte.js';
@@ -19,7 +9,6 @@
   import { dataLayer } from '../data/index.js';
   import { toast } from './toasts.svelte.js';
 
-  /** withFile: "page" or "template", the document the List (or details) is on, for the pending note. */
   let {
     live,
     file,
@@ -50,8 +39,6 @@
       const { version: _v, ...body } = data; // eslint-disable-line no-unused-vars
       const res = await templatesOp({ op: 'add', data: body });
       live.store.files({ [res.file]: res.data });
-      // its role colors sub-roles: a copy of its parent's in the editor's theme.json (unsaved edits
-      // too), one undo step; saved with theme.json
       const copies = templateRoleCopies(live.store.current[THEME], templateId, res.id);
       if (copies.length) live.store.batch(() => copies.forEach(([ptr, v]) => live.store.set(THEME, ptr, v)));
       setTemplate(res.id);
@@ -89,7 +76,6 @@
         ></span
       ></Button
     >
-    <!-- always laid out (no shift): hidden while a preset is picked, or none -->
     <span class={['ta__edit', !isOwnTemplate && 'is-hidden']} aria-hidden={!isOwnTemplate}>
       <Button
         icon="pen"
@@ -118,7 +104,6 @@
     flex-wrap: wrap;
   }
 
-  // both labels in one cell: the button keeps the longer one's width
   .ta__dup {
     display: inline-grid;
 

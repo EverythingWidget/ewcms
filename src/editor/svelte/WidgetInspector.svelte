@@ -1,19 +1,3 @@
-<!--
-  One widget of the page or of an item template (ui.widget), its two tabs (every widget has both; the last one picked
-  is kept for every widget, browser-side: ui.sections["widgettab"], ../widget-layout.js):
-    Layout   what its type supports: size, layer, what it follows, its content box,
-             placement, Shrink to fit (WidgetLayout.svelte; where it sits is dragged in the
-             preview, overlay.js)
-    Content  its source (WidgetSource.svelte: Item / All, From URL or None, and on a [param] page
-             whether it is the main widget), then its settings and texts (GroupFields.svelte),
-             each bindable setting with its picker: Custom or a property of the item it shows
-  (its motion is in its card in the page's Sections tab, SectionCard.svelte)
-  One level under the list of sections (a widget's row on its section's card, or the widget
-  clicked in the preview): its top (ViewTop.svelte: ← Back to the list, Locate), then the widget
-  in a card: its type and title (Main: the page's main widget), the tabs and their fields. Both
-  tabs are laid out in one place, the one not shown hidden: its height is the taller one's, so
-  switching moves nothing.
--->
 <script>
   import GroupFields from './GroupFields.svelte';
   import WidgetSource from './WidgetSource.svelte';
@@ -31,31 +15,21 @@
   import TemplateWidgetFields from './TemplateWidgetFields.svelte';
   import Hint from './Hint.svelte';
 
-  // bare: in the pop-up (WidgetPopup.svelte, its header has the type and name): no Back row,
-  // no card, no title line
   let { g, live, bridge, sourceIds, onsource, onback, bare = false } = $props();
 
-  // Content | Layout: the last one picked, for every widget
   const tab = $derived(widgetTabOf(ui.sections));
   const pickTab = (v) => (ui.sections[WIDGET_TAB_KEY] = v);
   const { at, j } = $derived(g.widget);
   const base = $derived(`/sections/${at}/widgets/${j}`);
-  // a copy, new per change: the store sets a setting in place (Layout's Columns), so the same
-  // object would leave the fields that read inside it showing the old value
   const widget = $derived(live.copy(g.file, base) || {});
   const type = $derived(WIDGET_TYPES[g.type] || {});
-  // an item template's widget: its Content fields, not a page widget's source + registry
   const itemTpl = $derived(!!templateIdOf(g.file));
 
-  // ---- what it shows (src/render/layout/source.js): on a [param] page with the page the
-  // preview shows (its params), the item its bound settings show the first
   const pageId = $derived(pageIdOf(g.file) || '');
-  // (read on its own, a copy: what it shows follows its source alone)
   const source = $derived.by(() => {
     const v = live.get(g.file, `${base}/source`);
     return v && typeof v === 'object' ? structuredClone(v) : null;
   });
-  // a List's Show only (config.showOnly) narrows them: the "N items" line follows it
   const showOnly = $derived.by(() => {
     const v = live.get(g.file, `${base}/config/showOnly`);
     return v && typeof v === 'object' ? structuredClone(v) : null;
@@ -74,17 +48,13 @@
   const isMain = $derived.by(() => {
     return isTemplate(pageId) && live.get(g.file, '/main') === g.id;
   });
-  // a property's value as one line (the picker's hint)
   const line = (v) =>
     typeof v === 'string' || typeof v === 'number'
       ? String(v)
       : Array.isArray(v)
         ? `${v.length} items`
         : '';
-  // for the widget settings (Field.svelte): the item's properties per bind type (with their value), what
-  // one shows, and the item's name for the picker's group
   const bindings = $derived({
-    // the title property first
     binds: (bindType) =>
       (schema?.properties || [])
         .filter((f) => (BIND_TYPES[bindType] || []).includes(f.type))
@@ -103,19 +73,15 @@
       });
       return typeof v === 'string' || typeof v === 'number' ? String(v) : '';
     },
-    // the sources: {people} shows how many there are (no item needed)
     lists: Object.keys(live.content?.sources || {}),
-    // a List: {items}, how many it shows (Count of this List in the pickers); else none
     listItems: type.list ? (shown.items?.length ?? 0) : null,
-    // the names a property part can have (any other is a warning chip)
     names: new Set([
       ...(schema?.properties || []).map((f) => f.key),
       ...Object.keys(item || {}),
-      ...(type.list ? ['items'] : []), // {items}: a list widget's own items
+      ...(type.list ? ['items'] : []),
       ...Object.keys(live.content?.sources || {}),
     ]),
     from: item && schema ? (schema.title && line(item[schema.title])) || from : from,
-    // a Text widget's summary: its properties' values, its own count
     item,
     items: shown.items?.length ?? 0,
   });
@@ -123,7 +89,6 @@
 
 {#if !bare}<ViewTop {bridge} id={g.id} {onback} />{/if}
 
-<!-- the widget, in a card: its type and title, its tabs and fields -->
 <div class={['card', bare && 'card--bare']}>
   {#if !bare}
     <div class="head">
@@ -140,7 +105,6 @@
   <Tabs class="card__tabs" label="Widget" tabs={WIDGET_TABS} value={tab} onpick={pickTab} />
 
   <div class="card__body">
-    <!-- its layout: what its type supports -->
     <div class={['card__pane', tab !== 'layout' && 'is-hidden']} inert={tab !== 'layout'}>
       <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} />
     </div>
@@ -148,12 +112,9 @@
       {#if itemTpl}
         <TemplateWidgetFields {live} {bridge} file={g.file} {j} />
       {:else}
-        <!-- what its type says first (a Text: its words aren't a field here, they're typed in
-          the preview; always shown: no shift) -->
         {#if type.hint}
           <Hint data-text-hint>{type.hint}</Hint>
         {/if}
-        <!-- its source first (a widget whose type shows items), then its settings and fields -->
         {#snippet lead()}
           {#if type.customItems}
             <ListLead
@@ -193,14 +154,12 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the side padding is on its parts, so the tabs' line runs edge to edge
   .card {
     padding: var(--space-3) 0;
     border-radius: var(--radius-lg);
     background: var(--c-card);
   }
 
-  // in the panel a surface of its own (_mixins.scss surface()); bare, in the pop-up, on the pop-up's
   .card:not(.card--bare) {
     @include surface(var(--c-card), $quiet: 45%);
   }
@@ -211,7 +170,6 @@
     background: none;
   }
 
-  // [ Type name ]
   .head {
     @include row(var(--space-2));
     margin-bottom: var(--space-3);
@@ -230,7 +188,6 @@
     }
   }
 
-  // Main: the widget accent, a pill
   .badge {
     margin-left: auto;
     padding: 0 var(--space-2);
@@ -245,7 +202,6 @@
     margin-bottom: var(--space-4);
   }
 
-  // both tabs in one cell: the taller one sets the height, the other hidden (no shift on a switch)
   .card__body {
     display: grid;
     padding-inline: var(--space-3);
@@ -256,8 +212,7 @@
     min-width: 0;
   }
 
-  // opacity too: a child that sets visibility: visible (a field's unsaved dot, a reset arrow) would
-  // otherwise show through the hidden pane, over the one in view
+  // a child that sets visibility: visible would show through the hidden pane
   .card__pane.is-hidden {
     visibility: hidden;
     opacity: 0;

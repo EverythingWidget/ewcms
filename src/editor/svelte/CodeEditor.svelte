@@ -1,8 +1,3 @@
-<!--
-  The Custom code editor: the only place that talks to prism-code-editor. HTML with
-  embedded <script>, caret and wrap already handled. Colors are existing editor tokens
-  (no new hex). Used inside SettingsPopup by CustomCodeSlots.svelte.
--->
 <script>
   import { onMount } from 'svelte';
   import { createEditor } from 'prism-code-editor';
@@ -24,7 +19,6 @@
       lineNumbers: false,
       wordWrap: true,
       onUpdate(v) {
-        // prism may call onUpdate as it opens; don't write the same text back
         if (!opened) {
           opened = true;
           if (v === initial) return;

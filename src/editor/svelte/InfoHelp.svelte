@@ -1,13 +1,3 @@
-<!--
-  InfoHelp: a small (i) in a label row that explains its setting. An 11px icon in a 16px circle
-  (top-aligned in the 16px label line: the row keeps its height, nothing shifts); at rest the
-  quiet text of the surface it sits on (--text-quiet, _mixins.scss surface()), hovered or open
-  its strong text on its hover wash (--text-strong, --field-hover). A click opens a
-  floating note — a Popover with tone="info" (the help-note tokens, 232px, DM Mono 12/18) —
-  under the icon; it flips to stay in view, closes on Esc or a click outside.
-    label:    what it explains (its button's name: "About Source")
-    children: the note's text (<b> for the terms)
--->
 <script>
   import Popover from './Popover.svelte';
 
@@ -62,7 +52,6 @@
     }
   }
 
-  // typography only: Popover already has the pad, the fill, the ring, the tip, the shadow
   .ih__body {
     font: 400 var(--fs-base) / 18px var(--f-mono);
     letter-spacing: 0;

@@ -1,17 +1,3 @@
-<!--
-  The editor's one note: a line of explanation, an empty state, a warning or an error. One size
-  always (11px on 16px lines), no `small`.
-    tone      'default' (muted text: no box, no icon, no padding, no room kept for an icon),
-              'warn' (amber) or 'error' (red): a box (8px padding, 8px radius) with a triangle at
-              its start, always in the same place, so nothing shifts. The fill is the tone's
-              color mixed 10% into the surface the hint sits on (--surface, _mixins.scss
-              surface()): a solid color on the panel, the widget pop-up and a window alike.
-    flush     margin 0 (default: 0 0 12px, under it); another margin is the parent's, a class here
-    class     a place for it in its parent (margin, min-height, a color)
-  Roles: warn = status, error = alert, default none. Content is the children: text, <b>, a link
-  or a <button> (a click on the note, which gets an underline). Anything else (data-*, id) goes
-  on the <p>.
--->
 <script>
   let { tone = 'default', flush = false, class: cls, children, ...rest } = $props();
   const boxed = $derived(tone === 'warn' || tone === 'error');
@@ -30,7 +16,6 @@
 </div>
 
 <style lang="scss">
-  // the look a parent may change with its own class (a margin, a color): no specificity
   :global(:where(.hint)) {
     margin: 0 0 var(--space-3);
     color: var(--c-text-muted);
@@ -64,7 +49,6 @@
     background: color-mix(in srgb, var(--c-error) 10%, var(--surface));
   }
 
-  // 12px wide, the line's 16px tall, the same place for every box
   .hint__icon {
     display: grid;
     flex: none;
@@ -79,7 +63,6 @@
     min-width: 0;
   }
 
-  // a button in a note (a whole-line link): its words, underlined
   .hint :global(button) {
     margin: 0;
     padding: 0;

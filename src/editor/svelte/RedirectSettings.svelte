@@ -1,11 +1,3 @@
-<!--
-  Site settings > Redirects: content/redirects.json (src/render/redirects.js), the old
-  addresses that send visitors on, written to dist/_redirects by the build. Renaming or
-  deleting a page in the pages list, and changing an item's slug, add them by themselves;
-  here they can be checked, changed, added and removed. Each: from (a path, or a pattern like
-  /old/:slug/), to (a page of the site or an external URL) and its status. Every change is
-  one undo step.
--->
 <script>
   import Field from './Field.svelte';
   import ListField from './ListField.svelte';
@@ -15,7 +7,6 @@
   import { buildRedirects, redirectsOf, sitePaths } from '../../render/redirects.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js)
   let { live } = $props();
 
   const EXTERNAL = '(external)';
@@ -25,14 +16,11 @@
   ];
 
   const list = $derived.by(() => {
-    // a copy: the store changes its objects in place, the list must look new to show it
     return structuredClone(redirectsOf(live.files));
   });
-  // the site's pages and item patterns, for `to` and the warnings
   const paths = $derived(sitePaths(live.files));
   const warnings = $derived(buildRedirects(list, paths).warnings);
 
-  /** Change the list: fn gets a copy to change; one undo step. */
   function change(fn) {
     const next = structuredClone(list);
     fn(next);

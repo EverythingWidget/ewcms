@@ -1,20 +1,3 @@
-<!--
-  A window that blocks the editor (the modal stack, modals.svelte.js): the <dialog
-  class="modal__box"> every small modal is, with its title (h3.modal__title), its content, and
-  its buttons in a footer (footer.modal__actions). Add page (AddPageModal.svelte) and Make synced
-  (MakeSyncedModal.svelte) use it; a click outside the box or Esc closes it.
-
-    name      the modal's name in the stack ('addPage', 'makeSynced')
-    label     aria-label of the dialog (default: the title)
-    title     the heading
-    class     extra class on the dialog (its width)
-    dialog    bindable: the dialog element
-    onopen    called when it opens
-    onclose   called when it closes
-    onsubmit  the form's submit (Enter in a field): the main button's action
-    children  the content
-    actions   snippet: the buttons (Cancel, the main one)
--->
 <script>
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { modal } from './modals.svelte.js';

@@ -52,7 +52,6 @@ export const openPublish = () => openModal('publish');
 export const openFirstRun = () => openModal('firstRun');
 export const openAbout = () => openModal('about');
 
-// one-shot: persist must not reopen the detail after a refresh (the list is the default)
 let sourcesReveal = false;
 export const takeSourcesReveal = () => {
   const v = sourcesReveal;

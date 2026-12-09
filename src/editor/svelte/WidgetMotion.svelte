@@ -1,20 +1,3 @@
-<!--
-  One widget's motion (its `motion` in the page file, src/render/layout/motion.js), the body of its
-  card in the Sections tab (SectionCard.svelte, the widget selected): its animation (none, or one of
-  the library's that works on any widget) beside an info button whose popover (Popover.svelte, with
-  its tip) lists what the animation moves, each property's start and end value; what it does is
-  edited in the Animations library (Animations > Motion), the pen on the Animation label. Then its
-  timing: the fields this widget sets for itself (its own values: bright, with the reset arrow), the
-  others (the animation's, dimmed, still in reach: an edit gives the widget its own) behind
-  Customize timing (kept open or closed in ui.sections['motion:timing']); the yellow dot after a
-  label: unsaved, as every field's. Scroll start and Scrub only when it plays On scroll (Scroll end
-  when it also scrubs), Stagger only when the animation moves several elements in it; after them,
-  Scroll moves the page through the widget in the preview. Replay is its card's play button
-  (WidgetRow.svelte). Nothing here when it has no animation but the Animation field.
-    file, at, j   where the widget is: sections[at].widgets[j] of the page file
-    el            its element in the preview (null when not shown)
-    onlibrary     (name) open the animation in the Animations library (Animations > Motion)
--->
 <script>
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -54,16 +37,13 @@
       .map(([name, p]) => ({ value: name, label: name, hint: p.type })),
   ]);
 
-  /** Pick the animation (its own timing stays); '' removes the widget's motion. */
   function setAnimation(animation) {
     if (!animation) live.store.remove(file, ptr, { keep: 4, source: 'motion-structure' });
     else live.store.set(file, ptr, { ...motion, animation }, { source: 'motion-structure' });
   }
 
-  // ---- the start and end values (the info button's popover)
   let propsAt = $state();
   let propsOpen = $state(false);
-  // the property's short name in the table (Distance Y: Y)
   const short = (label) => label.replace(/^Distance /, '');
   const props = $derived.by(() => {
     const from = m.animation.from || {};
@@ -74,7 +54,6 @@
     });
   });
 
-  // ---- timing: the animation type's timing fields (never what it does), in its groups' order
   const pathsOf = (def) => def.paths || [def.path];
   const each = (def, fn) => (def.paths ? def.paths.map(fn) : fn(def.path));
   const defs = $derived(
@@ -83,8 +62,6 @@
       .flatMap(([, list]) => list)
       .filter((def) => isTiming(def)),
   );
-  // several elements move (Stagger is the delay between them): split text, or the animation's
-  // targets in the widget (src/client/anim/engine.js widgetTargets)
   const several = $derived.by(() => {
     if (m.type === 'split') return true;
     return live.read(() => {
@@ -98,8 +75,6 @@
     });
   });
   const own = (def) => pathsOf(def).some((p) => dig(m.layers.widget, p) !== undefined);
-  // the value the widget gets without its own: the animation's, the site's default timing,
-  // then GSAP's own (0.5s, power1.out, no delay or stagger)
   const GSAP = { duration: 0.5, ease: 'power1.out', delay: 0, stagger: 0 };
   const fallback = (p) => cfg.defaults?.[p.at(-1)] ?? GSAP[p.at(-1)];
   const inheritedOf = (p) => inherited(m, 'widget', p)[0] ?? fallback(p);
@@ -107,7 +82,6 @@
   const unsavedOf = (def) => pathsOf(def).some((p) => live.changed(file, ptr + compile(p)));
 
   const timingOpen = $derived(!!ui.sections['motion:timing']);
-  // shown: its own values always; the rest with Customize timing open; each by its own rule
   const shown = $derived(
     defs.filter((def) => {
       if (def.when && !def.when(m.spec)) return false;
@@ -115,19 +89,17 @@
       return timingOpen || own(def);
     }),
   );
-  // the Scroll slider: after Scroll start and Scrub, when they show
   const scrolls = $derived(
     !!el && shown.some((def) => ['start', 'scrub'].includes(def.path?.at(-1))),
   );
 
   function setValue(path, value) {
     live.store.set(file, ptr + compile(path), value, {
-      key: `anim:${ptr}:${path.join('.')}`, // one undo step while dragging
+      key: `anim:${ptr}:${path.join('.')}`,
       keep: keepFor('widget'),
       source: 'motion',
     });
   }
-  /** Back to the animation's value: one undo step. */
   const reset = (def) =>
     live.store.batch(
       () =>
@@ -137,11 +109,9 @@
       { source: 'motion' },
     );
 
-  // Scroll position of the widget in the preview, 0-100 (read when it is shown).
   const scrolled = () => (el ? Math.round(bridge.scrubProgress(el) * 100) : 0);
   let progress = $state(scrolled());
 
-  // the card closed: the page's animations stop again for arranging (a Replay played them)
   $effect(() => () => bridge.settle?.());
 </script>
 
@@ -272,18 +242,15 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the card's body: 4px under the header's row, 12px at the sides and below
   .wmotion {
     padding: var(--space-1) var(--space-3) var(--space-3);
   }
 
-  // [ the animation's select | its info button ]
   .anim-row {
     @include row(var(--space-2));
     min-width: 0;
   }
 
-  // its 32px always kept, the button disabled when the animation is none
   .anim-props {
     display: grid;
     flex: none;
@@ -292,8 +259,6 @@
     height: 32px;
   }
 
-  // the popover's heading: .pov__head's type, on the popover's own 8px inset (no extra 4px),
-  // as the table's
   :global(.props-pop) .props-head {
     display: block;
     padding: 0;
@@ -305,7 +270,6 @@
     white-space: nowrap;
   }
 
-  // Property | Start | End: the values in full, 9px on 12px lines
   :global(.props-pop) .props {
     width: 100%;
     border-collapse: collapse;

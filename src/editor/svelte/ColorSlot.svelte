@@ -1,17 +1,3 @@
-<!--
-  A palette slot as a card, like an image's (Field type "image"): its color as a 64px swatch, the
-  slot's name in bold (the unsaved dot after it, its room always kept) and under it the hex.
-  The page Style tab names where the color comes from: "Site color · #hex" (the site's value)
-  while it follows the site, "Custom · #hex" for a page's own. Theme › Color's palette shows
-  just the hex. Swatches are always at full color (never dimmed). A droplet button (where a
-  image has Media) and the reset arrow (its 32px kept when there is none). The swatch and the
-  droplet open the color picker (ColorPickerPopover.svelte) under the swatch, 288px wide.
-  The time it is open is one undo step (holdKey color:<edit> until it closes; typing
-  or a pause would otherwise seal).
-    name, hex (#rrggbb shown), follows (the page Style tab: true the site's, false the page's;
-    omitted on Theme › Color's palette), unsaved, onpick(hex)
-    reset { on, label, title, run }   edit  its data-edit pointer   live  the editor store
--->
 <script>
   import Button from './Button.svelte';
   import ColorPickerPopover from './ColorPickerPopover.svelte';
@@ -22,7 +8,6 @@
   let thumb = $state();
   let droplet = $state();
   const toggle = () => (open = !open);
-  // the page Style tab: where the color comes from, always with the hex; Theme › Color: just the hex
   const meta = $derived(
     follows === true ? `Site color · ${hex}` : follows === false ? `Custom · ${hex}` : hex,
   );
@@ -82,7 +67,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // as Field's image card: 64px, the swatch its full height at the left, name and meta, buttons
   .slot {
     @include row(var(--space-3));
     height: 64px;
@@ -138,7 +122,6 @@
     font-weight: 500;
   }
 
-  // the dot's 6px stay after the name: shown only while unsaved, so nothing shifts
   .slot__dot {
     @include unsaved-dot;
     visibility: hidden;
@@ -159,7 +142,6 @@
     display: block;
   }
 
-  // the reset arrow's 32px, kept while there is none
   .slot__reset {
     flex: none;
     width: var(--size-control);

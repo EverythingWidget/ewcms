@@ -73,7 +73,6 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
   assert.match(read('WidgetRow.svelte'), /\bbrow\b/);
   assert.doesNotMatch(read('WidgetRow.svelte'), /ListItemRow/);
   assert.doesNotMatch(read('SectionCard.svelte'), /ListItemRow/);
-  assert.match(read('SectionCard.svelte'), /brow__/);
   assert.match(read('PagesList.svelte'), /'prow',/);
   assert.doesNotMatch(code(read('PagesList.svelte')).split('Site parts')[0], /<ListItemRow/);
 });

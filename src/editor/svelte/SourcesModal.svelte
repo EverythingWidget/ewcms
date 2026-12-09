@@ -1,22 +1,3 @@
-<!--
-  Sources: the lists in content/en/sources/ (people, places, projects, ...). It starts on
-  the files with their item counts; click one to enter it: its items on the left, the
-  selected item's properties on the right, Back returns to the files. Below 640px (the
-  window's own width) one pane at a time (ExplorerSplit): the items fill the window, a row
-  opens the item (it slides in from the right with its header), Back on the item returns to
-  the list, Back on the list to the files. Mounted once in
-  App.svelte; openSources() (modals.svelte.js) opens it: Sources in the areas list (the
-  files), a Source edit button, the item modal's edit buttons (on top of that modal, which is
-  there again when it closes) or a click on a list item in the preview (straight into that
-  file, item or field). Where it is lives in ui.sources, so persist.js can bring it back after
-  a refresh.
-  The items' order is the source's: the order every List of it shows (All, From URL). A row's
-  grip drags it to another place (list-drag.svelte.js, as ListField and the Pages list), or
-  Alt+↑/↓ on the grip; one undo step, written to sources/<id>.json on Save. The selection
-  follows its item.
-  What an item has comes from its source's schema (sources/<id>.schema.json, else inferred:
-  src/render/schemas.js): the properties, their labels, types, widths and help, its name and slug.
--->
 <script>
   import { plural } from '../lib/format.js';
   import { closeOnOutsideClick } from '../lib/modal.js';
@@ -49,14 +30,12 @@
   } from './source-items.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js)
   let { live, bridge } = $props();
 
   let dialog = $state();
-  const file = $derived(ui.sources.file); // '' = the list of files
-  let confirming = $state(false); // "Delete X?" is showing
+  const file = $derived(ui.sources.file);
+  let confirming = $state(false);
   let slugBad = $state(false);
-  // the one-pane layout (window width < 640): not persisted; entering a file shows the list
   let narrow = $state(isExplorerNarrow(explorerWindowWidth()));
   let detailOpen = $state(false);
   let lastNarrow;
@@ -77,7 +56,6 @@
   const halves = $derived(pairedHalves(fields));
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  // An item is changed when it differs from the saved item with the same slug.
   const slugOf = (it) => it?.[schema.slug || 'slug'];
   const isChanged = (it) =>
     !same(
@@ -87,7 +65,6 @@
   const fieldChanged = (f) => !same(valueAt(item, f.path), valueAt(base[index], f.path));
   const fileChanged = (f) => !same(live.current(f), live.base(f));
 
-  /** Show the stored value in an input, except while the user is typing in it. */
   const show = (value) => showValue(String(value ?? ''));
 
   function select(i) {
@@ -115,7 +92,6 @@
     if (narrow) closeDetail();
   }
 
-  // ---- the order: a row's grip drags it (list-drag.svelte.js); Alt+↑/↓ is ListItemRow's
   let itemsEl = $state();
   const ld = listDrag({
     lists: () => [rowsOf(itemsEl, '.lirow')],
@@ -128,7 +104,6 @@
   });
   const drag = $derived(ld.drag);
 
-  /** Item `from` to place `to`: one undo step; the selected item stays selected. */
   function move(from, to) {
     const now = live.store.current[file].items;
     const next = moveAt(now, from, to);
@@ -156,7 +131,6 @@
       });
   }
 
-  /** Enter a file ('' = back to the list of files), keeping the keyboard focus in the modal. */
   async function goTo(next) {
     const from = file;
     ui.sources.file = next;
@@ -187,25 +161,19 @@
     }
   }
 
-  // wide → narrow: they were already seeing the fields, keep them; first paint does not open
   $effect(() => {
     const now = narrow;
     if (lastNarrow === false && now && file && item) detailOpen = true;
     lastNarrow = now;
   });
 
-  /**
-   * Shown (openSources): on the list of files, or straight into a file at its item, optionally
-   * on one field (ui.sources.edit, its data-edit): focused, scrolled to and highlighted
-   * (ui.sources.property, its key).
-   */
   async function onopen() {
     const { edit } = ui.sources;
     if (!files.includes(ui.sources.file)) ui.sources.file = '';
     select(ui.sources.index);
     const reveal = takeSourcesReveal() || Boolean(edit || ui.sources.property);
     if (narrow && file && reveal) detailOpen = true;
-    await tick(); // rendered, so the field below exists
+    await tick();
     if (edit) ui.sources.property = fields.find((f) => f.edit === edit)?.key || '';
     ui.sources.edit = null;
     await tick();
@@ -220,8 +188,6 @@
     }
     field.querySelector('.tf__input, button')?.focus({ preventScroll: true });
   }
-  // it waits for the content (a refresh opens it before it is loaded), not for a source file:
-  // a site without one would keep it, and every modal above it, on the stack unshown (G1)
   const ready = () => live.loaded;
 </script>
 
@@ -385,7 +351,6 @@
 
             <div class="fields">
               {#if slugField}
-                <!-- the slug is the page URL: once saved, a new one redirects the old (on Save) -->
                 <Field label={slugField.label} help={slugField.help} wrap>
                   <input
                     class={['tf__input', slugBad && 'is-invalid']}
@@ -402,7 +367,6 @@
 
               {#each fields as f (f.edit)}
                 {#if f.type === 'link'}
-                  <!-- a link: a link object ({ page } | { item } | { href }); no link is '' -->
                   <LinkField
                     {live}
                     edit={f.edit}
@@ -451,8 +415,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the Sources modal is a <dialog>: header on top, then the files, or ExplorerSplit (list +
-  // detail; below 640px one pane at a time)
   dialog.sources-modal {
     width: min(1100px, 92vw);
     height: calc(100vh - 64px);
@@ -471,7 +433,6 @@
     }
   }
 
-  // the list of files, across the whole modal, under a line about them (F32)
   .sources-files-wrap {
     grid-column: 1 / -1;
     display: grid;
@@ -491,7 +452,6 @@
     padding: var(--space-4) var(--space-3) 20px;
   }
 
-  // the file's items (the list | detail divider lives on ExplorerSplit, wide only)
   .sources-list {
     overflow: auto;
     padding: var(--space-4) var(--space-3) 20px;
@@ -512,7 +472,6 @@
     margin: var(--space-3) var(--space-2) 0;
   }
 
-  // right: the selected item
   .sources-detail {
     container-type: inline-size;
     overflow: auto;

@@ -1,15 +1,3 @@
-<!--
-  Media window: every image the site can use, the ones uploaded to Cloudflare R2
-  (content/images.json) and the ones in media/ (the media manifest). Like the
-  Pages and Sources windows: the header with where it is, the images left (a grid, filtered
-  by All / R2 / Local), the selected one right: a larger preview, its sizes, where the
-  content uses it (click to go there) and its alt text, which belongs to the image.
-  Upload (or drop files anywhere on the window) resizes and stores them in R2, a few at a
-  time, each tile showing how far it is. Opened from an image field (openMedia, with `pick`)
-  it offers "Use this image": the field gets the key, one undo step. Delete is only there for
-  images nothing uses. Alt text, credit and Delete go straight to disk (source.mediaOp), like uploads.
-  Where it is lives in ui.media (persist.js).
--->
 <script>
   import { plural } from '../lib/format.js';
   import Button from './Button.svelte';
@@ -42,12 +30,9 @@
   import { pathOfId } from '../../render/routes.js';
   import Hint from './Hint.svelte';
 
-  /** An image's name in the editor: its file name, with its folder only when another has it too. */
   const imageLabel = (k) => imageName(k, imageKeys(media));
-  /** The same, split into the folders in front (may be cut with “…” on a tile) and the file name. */
   const imageParts = (k) => imageNameParts(k, imageKeys(media));
 
-  // live: reactive store (live.svelte.js); bridge: the preview; actions: setPanel, pickTarget
   let { live, bridge, actions } = $props();
 
   const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff';
@@ -56,7 +41,6 @@
     ['r2', 'R2'],
     ['local', 'Local'],
   ];
-  // without the R2 keys (media.r2), the window's own words: Upload saves to media/
   const HINTS = {
     all: 'Every image the site can use. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.',
     local:
@@ -71,7 +55,6 @@
   let dropping = $state(false);
   let alt = $state('');
   let credit = $state({ name: '', source: '' });
-  // uploads in progress: { id, name, url, progress } (0..1 bytes sent, 1: resizing; null: waiting)
   let pending = $state([]);
 
   const key = $derived(ui.media.key);
@@ -82,13 +65,11 @@
   );
   const setUpR2 = $derived(!media.r2 && ui.media.filter === 'r2');
   const known = $derived(!!key && (isR2(key) || !!media.manifest[key]));
-  // where the content (with unsaved edits) uses the selected image
   const uses = $derived.by(() => {
     return known ? imageUses(live.files, key) : [];
   });
   const pick = $derived(ui.media.pick ? splitEdit(ui.media.pick) : null);
   const current = $derived(pick ? live.get(pick.file, pick.ptr) : undefined);
-  // an image list's Add image (openMedia multi): clicks toggle, in pick order; Add appends them
   const multi = $derived(ui.media.multi?.list ? ui.media.multi : null);
   let picked = $state([]);
   const n = $derived(picked.length);
@@ -112,7 +93,6 @@
     credit = { name: '', source: '', ...media.images[next]?.credit };
   }
 
-  /** Shown (openMedia in media.svelte.js, a refresh: persist.js): on its image. */
   async function onopen() {
     picked = [];
     select(ui.media.key);
@@ -122,13 +102,10 @@
     tile?.scrollIntoView({ block: 'nearest' });
   }
 
-  // it waits for the content (a refresh opens it before it is loaded)
   const ready = () => live.loaded;
 
   const close = () => closeModal('media');
 
-  // ExplorerSplit (the Sources pattern): below 640px of the window's own width one pane at a
-  // time; a click on an image slides its detail in, Back (or the crumb) goes back to the images
   let narrow = $state(isExplorerNarrow(explorerWindowWidth(1040)));
   let detailOpen = $state(false);
 
@@ -146,7 +123,6 @@
     );
   }
 
-  // wide → narrow: they were already seeing the selected image, keep it (Sources does the same)
   let lastNarrow;
   $effect(() => {
     const now = narrow;
@@ -154,7 +130,6 @@
     lastNarrow = now;
   });
 
-  // ---- upload: picked or dropped, two at a time
   function pickFiles() {
     const input = document.createElement('input');
     input.type = 'file';
@@ -182,15 +157,11 @@
       progress: null,
     }));
     pending = [...jobs, ...pending];
-    // this batch (and any still running): counted for one summary at the end (F72)
     batch.total += jobs.length;
     run();
   }
 
-  // the uploads since the window went quiet: one summary toast when the last one is done, not
-  // a toast per image (F72); a single image keeps its own
   let batch = $state({ total: 0, done: 0, failed: 0, existing: 0 });
-  /** One upload ended: 'new', 'existing' (already there) or 'failed'. */
   function counted(result) {
     if (result === 'failed') batch.failed++;
     else batch.done++;
@@ -233,7 +204,6 @@
     try {
       const res = await upload(job.file, set);
       if (res.local) {
-        // no R2 keys: saved in media/ and resized there; the fresh list has it
         media.manifest = res.media;
         URL.revokeObjectURL(job.url);
         if (ui.media.filter === 'r2') ui.media.filter = 'local';
@@ -275,7 +245,6 @@
     },
   };
 
-  // ---- the selected image
   async function saveAlt() {
     const text = alt.replace(/\s+/g, ' ').trim();
     if (text === (media.images[key]?.alt || '')) return;
@@ -320,23 +289,18 @@
   }
 
   function use() {
-    // no alt text yet: say so where it is picked (live it was alt="" on every image: F74)
     if (!media.images[key]?.alt)
       toast('This image has no alt text yet', {
         note: 'Add it in Media (Alt text): what the image shows, for screen readers',
       });
-    // rendered again: the image's <img> (srcset, size) is the render's; a new widget has
-    // none yet (it showed only after a reload: F75)
     live.store.set(pick.file, pick.ptr, key, { source: 'panel', structure: true });
     close();
   }
 
-  /** A use as a row: where it is in editor terms, "About › Section 1 › Image" (editorWhere). */
   const where = (u) => editorWhere(u.file, u.ptr, live.files);
 
-  /** Go to a use: a list item in Sources, a page's field, a setting. */
   function go(u) {
-    closeModal(ui.modals[0]); // every modal: the use is behind them
+    closeModal(ui.modals[0]);
     const parts = parse(u.ptr);
     if (sourceIdOf(u.file))
       return openModal('sources', {
@@ -355,10 +319,9 @@
       const el = bridge.doc?.querySelector(`[data-edit="${CSS.escape(edit)}"]`);
       if (!el) return toast(`${where(u)} is not shown on ${path}`, { kind: 'error' });
       bridge.focusEdit(edit);
-      selectText(edit); // the Sections tab opens its group and scrolls to it
+      selectText(edit);
     };
     if (bridge.path() === path) return pickField();
-    // another page: pick the field once the preview has loaded it (and set itself up)
     const shown = ui.previewVersion;
     actions.pickTarget(ui.pages.find((p) => p.path === path) || { kind: 'page', path, title: id });
     let tries = 0;
@@ -371,7 +334,6 @@
   }
 </script>
 
-<!-- Esc closes a modal <dialog> by itself; a click on the backdrop lands on the dialog. -->
 {#snippet mediaHead(back = '')}
   <ExplorerHead
     title="Media"
@@ -423,7 +385,6 @@
       </Button>
     </div>
     {#if setUpR2}
-      <!-- R2 tab without the R2 keys: how to set it up; Upload saves to media/ meanwhile -->
       <div class="media-setup">
         <i class="fa-solid fa-cloud media-setup__icon" aria-hidden="true"></i>
         <b class="media-setup__title">R2 isn’t set up yet</b>
@@ -474,7 +435,6 @@
             }}
           >
             <img src={thumbUrl(k)} alt="" loading="lazy" {@attach fallback(k)} />
-            <!-- its file name, over the image's foot (the tile's size stays): F74 -->
             <span class="mtile__name" aria-hidden="true"
               >{#if imageParts(k).prefix}<span class="mtile__dir">{imageParts(k).prefix}</span
                 >{/if}<span>{imageParts(k).base}</span></span
@@ -594,7 +554,6 @@
   </ExplorerSplit>
 
   {#if multi}
-    <!-- a fixed height: the count left, the buttons right -->
     <footer class="media-foot">
       <Hint flush class="media-foot__count">{n ? `${n} picked` : 'None picked'}</Hint>
       <Button onclick={close}>Cancel</Button>
@@ -608,13 +567,11 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // like the Pages and Sources windows: ExplorerSplit (below 640px of its own width one pane at
-  // a time, the selected image sliding in over the images); under it the multi-pick footer
   dialog.media-modal {
     width: min(1040px, 92vw);
     height: min(720px, calc(100vh - 64px));
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto; // the last: the multi-pick footer
+    grid-template-rows: minmax(0, 1fr) auto;
     padding: 0;
     overflow: hidden;
 
@@ -622,7 +579,6 @@
       display: none;
     }
 
-    // files dragged over the window
     &.is-drop {
       box-shadow: inset 0 0 0 2px var(--c-accent);
     }
@@ -639,7 +595,6 @@
     padding: 0 0 var(--space-3);
   }
 
-  // the R2 tab without the R2 keys (setUpR2)
   .media-setup {
     @include stack(var(--space-3));
     align-items: flex-start;
@@ -722,7 +677,6 @@
         0 0 0 4px color-mix(in srgb, var(--c-accent) 24%, transparent);
     }
 
-    // the field's image now (top left: its name is at the foot)
     &.is-current::after {
       content: 'in use here';
       position: absolute;
@@ -742,7 +696,6 @@
     color: var(--c-warning);
   }
 
-  // the file name: one line over the image's foot, cut with an ellipsis
   .mtile__name {
     position: absolute;
     inset: auto 0 0;
@@ -755,7 +708,6 @@
     color: var(--c-text);
     background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
     pointer-events: none;
-    // too narrow for both: the folders in front shorten with “…”, the file name stays whole
     display: flex;
 
     .mtile__dir {
@@ -765,7 +717,6 @@
     }
   }
 
-  // the pick order (multi-pick): a solid accent badge, top left
   .mtile__num {
     position: absolute;
     left: 4px;
@@ -782,7 +733,6 @@
     background: var(--c-accent);
   }
 
-  // the multi-pick footer: a fixed height, the count left, the buttons right
   .media-foot {
     @include row(var(--space-3));
     justify-content: flex-end;
@@ -795,7 +745,6 @@
     margin-right: auto;
   }
 
-  // an upload: the file itself, dimmed, with how far it is
   .mtile--busy {
     cursor: default;
 
@@ -813,9 +762,6 @@
     color: var(--c-text);
   }
 
-  // one column as wide as the pane (minmax(0, 1fr): a long name, key or use never widens it;
-  // they cut or wrap), scrolling up and down only; its head (the name and Use this image)
-  // stays at the top while it scrolls, so the button is always there
   .media-detail {
     min-width: 0;
     overflow: hidden auto;
@@ -837,7 +783,7 @@
     min-height: var(--size-control);
     padding-top: var(--space-4);
     padding-bottom: var(--space-2);
-    background: var(--c-card); // the window's (.modal__box)
+    background: var(--c-card);
 
     :global(.btn) {
       flex: none;

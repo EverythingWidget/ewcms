@@ -1,16 +1,3 @@
-<!--
-  The item selector of a [param] page's Preview line (PageHead.svelte): which of its pages the
-  preview, and every tab with it, shows. One step per param of its address, in order
-  ([person], then [year]): each lists the values its pages have, only those under the ones
-  picked before it (a nested page's [year] step: that person's years). A step with none says
-  why (Nothing found, and its reason). The crumbs and Back go back a step; the last step's pick
-  shows that page (onpick(path)). Remembered per page by main.js (ui.previewAt), never saved.
-  Mounted once in App.svelte; the Preview line opens it with openPreviewModal({ id, onpick })
-  (modals.svelte.js).
-    live   reactive store (its routes, unbuilt ones included: live.svelte.js)
-    id     the [param] page ("photography/people/[person]/[year]")
-  The path the preview shows (ui.path) has its row selected.
--->
 <script>
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
@@ -29,11 +16,10 @@
   const path = $derived(ui.path);
 
   let dialog = $state();
-  let picks = $state([]); // the values picked in the steps before this one
+  let picks = $state([]);
   let query = $state('');
 
   const params = $derived(paramsOf(id));
-  // the [param] page of each step: "people/[person]", then "people/[person]/[year]"
   const levels = $derived.by(() => {
     const parts = id.split('/');
     return parts.flatMap((s, i) => (isParam(s) ? [parts.slice(0, i + 1).join('/')] : []));
@@ -43,7 +29,6 @@
   const last = $derived(step === params.length - 1);
   const shown = $derived(live.routeOf(path));
 
-  // the pages of this step's level, under the values picked before it; one row per value
   const under = (r) => params.slice(0, step).every((p, i) => r.params?.[p] === picks[i]);
   const all = $derived(live.routes.filter((r) => r.id === levels[step] && r.params?.[param]));
   const rows = $derived.by(() => {
@@ -58,7 +43,6 @@
   });
   const total = $derived(new Set(all.map((r) => r.params[param])).size);
   const found = $derived(new Set(all.filter(under).map((r) => r.params[param])).size);
-  // nothing in this step: why
   const why = $derived.by(() => {
     const problem = mainProblem(live.content, levels[step]);
     if (problem) return problem.message;
@@ -74,7 +58,6 @@
     await tick();
     (dialog.querySelector('.lirow.is-sel .lirow__main') || dialog.querySelector('.preview-search'))?.focus();
   }
-  /** Shown: on its first step. */
   function onopen() {
     picks = [];
     query = '';
@@ -185,7 +168,6 @@
     height: var(--size-control);
   }
 
-  // filtered by the step before: the param color
   :global(.preview-hint) {
     @include row(var(--space-1));
     color: var(--c-widget-accent);

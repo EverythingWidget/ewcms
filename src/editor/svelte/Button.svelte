@@ -1,23 +1,3 @@
-<!--
-  The editor's button. Five looks:
-    variant   'default' (filled, uppercase)
-              | 'primary' (the main action, light)
-              | 'danger' (red: Delete, Discard)
-              | 'ghost' (no fill at rest, normal text color --c-text; hover --field-hover
-                and white text; 32px, 8px radius. Labelled or icon-only)
-              | 'link' (an inline underlined text link, as written: a hint, a source file name)
-    icon      Font Awesome name without the prefix, e.g. 'trash'
-    label     the visible text when there are no children. An icon and no visible text
-              (no children, no label) is automatically a square, in any look: 32×32
-              (--size-control), or the label row's height (--btn-height: --size-label, 24px)
-              when it sits in a field's label. No size prop. Its accessible name is
-              aria-label (or title).
-    wide      full width, separate from the look. A wide menu row (role="menuitem") is
-              left-aligned.
-  Also disabled, type ('button'), title, onclick; anything else (aria-*, data-*, class,
-  attachments) goes on the element. Hover / press change color and fill; nothing moves.
-  Hover is on the button itself, so a button in a group still lights up.
--->
 <script>
   let {
     variant = 'default',
@@ -35,7 +15,6 @@
     ...rest
   } = $props();
 
-  // an icon and no visible text: a 32×32 square, whichever look
   const solo = $derived(!!icon && !children && !label);
   const classes = $derived([
     'btn',
@@ -154,23 +133,19 @@
     }
   }
 
-  // icon and no visible text: 32×32, in any look (the look keeps its fill)
   .btn--solo {
     width: var(--btn-height, var(--size-control));
     padding: 0;
   }
 
-  // a filled icon-only button keeps the larger icon (15px)
   .btn:not(.btn--ghost, .btn--link).btn--solo {
     font-size: var(--fs-lg);
   }
 
-  // full width, any look. A wide menu row is left-aligned.
   .btn--wide {
     width: 100%;
   }
 
-  // no fill at rest, normal text color; hover a grey fill and white text. 32px, 8px radius.
   .btn--ghost {
     padding: 0 var(--space-4);
     border-radius: var(--radius-md);
@@ -190,7 +165,6 @@
       box-shadow: none;
     }
 
-    // a toggle, or a menu trigger while its menu is open: the hover fill
     &.is-on,
     &.is-open,
     &[aria-pressed='true'],
@@ -211,9 +185,7 @@
     padding-inline: var(--space-2);
   }
 
-  // an inline underlined text link (a hint, Customize timing, a source file name)
   .btn--link {
-    // in a label row, --btn-height is --size-label (24px); elsewhere an inline text line
     height: var(--btn-height, auto);
     padding: 0;
     border-radius: 0;
@@ -239,7 +211,6 @@
     }
   }
 
-  // last: the focus ring wins over every look's shadow
   .btn:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);

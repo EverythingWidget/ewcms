@@ -1,13 +1,3 @@
-<!--
-  A building block: a choice of 2–5 options, each a thumbnail with its label
-  under it (a Field's control, put in Field's children). The picking, keyboard and radio roles are
-  the SegmentedControl's (variant "thumbs": separate tiles, a ring on the picked one); the caller
-  draws each thumbnail with the `thumb` snippet (option) => …, e.g. a mini page outline.
-    options   [{ value, text, … }] as SegmentedControl
-    value / unset / onchange / onfocus / label / labelledby   as SegmentedControl
-    disabled  quiet colours, no clicks
-    thumb     snippet (option): the picture in the tile
--->
 <script>
   import SegmentedControl from './SegmentedControl.svelte';
 

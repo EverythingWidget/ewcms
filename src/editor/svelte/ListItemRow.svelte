@@ -1,23 +1,3 @@
-<!--
-  A click-to-open row: an icon or a number, the name, a meta line, and a chevron when it
-  opens a panel or jumps to a place (go). One component for the areas list, Theme, Header /
-  Footer (tone area) and for a window (tone modal: Sources, Media, the item picker, Preview).
-  Inside the visible box, sibling buttons (never a button inside a button):
-    [grip] [main click: icon + name/meta] [edit] [remove] [› last]
-  The › is only when go is on and the row is not coming soon (SoonTag takes its place).
-    tone      'area' (default) | 'modal'
-    icon      a Font Awesome solid name, with or without the fa- prefix
-    lead      a number or short label when there is no icon
-    name, meta
-    go        the › (this row opens something)
-    selected, unsaved, soon, update, active
-    grip      a listDrag handle; ongrab, onmove, index, length, lifted, drop, dragY
-    onedit, onremove, editLabel, removeLabel
-  Other props (onclick, ondblclick, title, data-*, aria-*) go on the main <button>.
-  Alt+↑/↓ moves the row only when the grip has focus (rows without a grip are not
-  reorderable). Plain ↑/↓ moves focus between sibling rows. Drag by the grip is the
-  caller's listDrag, as before.
--->
 <script>
   import { tick } from 'svelte';
   import Button from './Button.svelte';
@@ -92,7 +72,7 @@
       if (!grip || !onmove) return;
       if (!e.target.closest?.('.lirow__grip')) return;
       e.preventDefault();
-      e.stopPropagation(); // a list in an item: only the innermost moves
+      e.stopPropagation();
       const to = index + (e.key === 'ArrowUp' ? -1 : 1);
       if (to < 0 || to >= length) return;
       onmove(index, to);
@@ -189,8 +169,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // The visible box. Fill, radius, hover, selected, update/active lines,
-  // lifted and drop markers all live here so grip / edit / remove sit inside.
   .lirow {
     position: relative;
     display: flex;
@@ -267,18 +245,14 @@
       bottom: calc(var(--space-1) / -2);
     }
 
-    // Keyboard focus on any inner button rings the whole box.
     &:focus-within:has(:focus-visible) {
       @include focus-ring;
     }
 
-    // Grip sits in the left padding (4px), 24px column, flush to the main click.
     &:has(.lirow__grip) {
       padding-left: var(--space-1);
     }
 
-    // Trailing buttons: 4px gap from the main click and between them, 8px right padding.
-    // No gap on the wrapper itself — that would also sit between the grip and the main click.
     &:has(.lirow__actions) {
       padding-right: var(--space-2);
     }
@@ -312,8 +286,6 @@
     }
   }
 
-  // Transparent: it fills the remaining width. No fill, no radius, no hover wash of its own.
-  // padding 0: a UA 1px on a button was making the area row 50px (min-height 48).
   .lirow__main {
     @include row(0);
     flex: 1;
@@ -330,7 +302,6 @@
     cursor: pointer;
   }
 
-  // The whole box already carries the ring; no second ring on an inner button.
   .lirow__main:focus,
   .lirow__main:focus-visible,
   .lirow__grip:focus,
@@ -384,7 +355,6 @@
     font-size: var(--fs-2xs);
   }
 
-  // Small icon buttons are 32×32; centre them in the 36 / 48 / 52 row.
   .lirow :global(.btn) {
     align-self: center;
     flex: none;
@@ -394,11 +364,6 @@
     @include row-actions('.lirow__actions > :global(.btn)');
   }
 
-  // Unsaved: yellow 6px dot. With a grip: in the left padding (a real element, so
-  // drop markers can keep ::before / ::after). Without a grip: the shared Field /
-  // pane / card-title reserved slot — ::after on the name in editor.scss, the name
-  // a row only as wide as the title (fit-content), so the dot sits after the words,
-  // not at the far right before the chevron, and the title does not jump.
   .lirow__dot {
     @include unsaved-dot;
     position: absolute;
@@ -423,12 +388,10 @@
     min-width: 0;
   }
 
-  // With a grip, keep the dot at the start of the main click (as today's Sources item).
   .lirow:has(.lirow__grip) .lirow__dot {
     left: calc(var(--space-1) + 24px + (var(--space-2) - var(--size-unsaved)) / 2);
   }
 
-  // modal: no fill, 16px lines; selected and hover wash cover the whole wrapper.
   .lirow--modal {
     min-height: 0;
     padding: 0;
@@ -466,12 +429,10 @@
       color: var(--c-text);
     }
 
-    // A little less left padding on the main click when the grip already sits in the box.
     &:has(.lirow__grip) .lirow__main {
       padding-left: var(--space-2);
     }
 
-    // Right padding of the main click yields to the trailing 8px box padding + 4px gap.
     &:has(.lirow__actions) .lirow__main {
       padding-right: var(--space-1);
     }

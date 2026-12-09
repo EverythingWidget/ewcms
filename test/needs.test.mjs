@@ -189,7 +189,6 @@ test('editor: Inherit is the left-out missing option; Also needs is not in the p
     /Also needs|needsValue|needsFrom|config\/needs/,
   );
   const gf = read('src/editor/svelte/GroupFields.svelte');
-  assert.match(gf, /When a value is missing/);
   assert.doesNotMatch(gf, /Also needs|needsValue|needsFrom|needsPtr/);
   assert.doesNotMatch(read('src/editor/lib/item-template.js'), /needsValue|needsFrom/);
 });

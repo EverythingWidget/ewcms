@@ -1,9 +1,4 @@
 <script>
-  /**
-   * A save that failed (F80): what wasn't saved and why, until OK (or Esc). Not a toast: it can't
-   * be missed. The edits stay unsaved, and copied in localStorage (draft-copy.js).
-   * openSaveFailed({ message, files }) (modals.svelte.js).
-   */
   import Button from './Button.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Hint from './Hint.svelte';

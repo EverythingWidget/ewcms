@@ -1,39 +1,3 @@
-<!--
-  Pages (the Pages area, browse: ui.mode): the site's pages one folder at a time
-  (src/editor/lib/page-tree.js), its rows on the pages' card color (--c-page-card). Another
-  level slides in (lib/slide.js): a deeper one from the right, a higher one from the left.
-    header      in a folder: the page head's square ← (up one level, Esc) beside the folder
-                path, a quiet "Back to /parent/" under it, and a square + (Add page; off
-                where only a [param] page could go and it has one); at the top: the area's
-                head (AreaHead.svelte: ← Back to areas, "Pages") and the same +
-    menu list   one list in the menu's order (header.json): at the top home and the other pages;
-                in a folder its root row first (locked: its own page, the Own page switch
-                when it has a normal sub page; off: quieter, its first sub page "As /"), then
-                its pages, its [param] page pinned last (a lock)
-    Site parts  after the menu list: the Header and Footer, full-length page rows (.prow, the
-                same row snippet; no grip, no buttons; a click opens it)
-    Not in the menu  every page not in the menu (All), or the ones under this folder (This folder;
-                no filter at the top: every page is under /), in the site's order
-  The Templates area (area 'templates', TemplatesPanel.svelte) is the item templates (open,
-  delete), in the same rows.
-  The whole row drags (the path no longer grabs the pointer: G18): in the menu list to another
-  place (the menu's order); from it into Not in the menu (out of the menu); from Not in the menu into it
-  (into the menu there). Remove from menu does the same, and does not delete the page. The row in hand
-  leaves its place, a dashed placeholder card shows where it lands (red with why: refused). A page of another
-  folder dropped there moves here (its address changes, links follow, no redirect), unless
-  its name is taken here. 404 and [param] pages don't move. A click selects a row (its ring)
-  and shows it in the preview, nothing else (browse); the row of the page the preview shows is
-  the active one (its fill). A double click (or Enter) goes into a page's level (any page, a
-  plain one too: its root row and "No sub pages yet"; a [param] page's: it can hold another),
-  and on a level's root row, on Home, 404, Header or Footer opens it: edit (its Sections,
-  Motion, SEO; PageHead.svelte goes back to browse). The header's Edit opens the page in the
-  preview the same way. Delete asks over the row: one line when nothing links to it,
-  else with where its address and links go (a redirect). Adding, moving and deleting go to
-  disk at once (actions.pagesOp in main.js).
-  At the top level, under Site parts: Synced sections N (content/en/synced/, one section shown on
-  many pages), each row its name over "Used on N pages": a click opens it in its own view,
-  copy duplicates it, trash deletes it (off while a page shows it: the pages named).
--->
 <script>
   import { tick, untrack } from 'svelte';
   import Button from './Button.svelte';
@@ -74,15 +38,11 @@
   import Switch from './Switch.svelte';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); actions: pickTarget, pagesOp, setPanel (main.js);
-  // area: 'pages' (the pages, Header and Footer) or 'templates' (the item templates).
-  // showHead: false when the area panel already draws AreaHead.
   let { live, actions, area = 'pages', showHead = true } = $props();
   const templatesArea = $derived(area === 'templates');
 
   const GONE = '(gone)';
   const FULL = 'Only one [param] page per folder: it has one';
-  // the item templates (content/templates/tpl-….json, main.js templateEntries): site parts too
   const templates = $derived(
     ui.pages
       .filter((p) => p.kind === 'item-template')
@@ -94,7 +54,6 @@
         itemTemplate: true,
       })),
   );
-  // the synced sections (content/en/synced/sy-….json, page-entries.js syncedEntries): site parts too
   const synced = $derived(
     ui.pages
       .filter((p) => p.kind === 'synced')
@@ -109,24 +68,18 @@
   );
   let filter = $state('all');
   let sel = $state('');
-  let asking = $state(''); // the row whose delete is asked
+  let asking = $state('');
   let redirectTo = $state('');
   let busy = $state(false);
   let root = $state();
   let subList = $state();
   let nlZone = $state();
 
-  // Theme and Templates have no folders
   const level = $derived(area === 'pages' ? ui.pagesWin.folder : '');
-  // a folder that is gone (deleted, undone, a stale URL): the top (once the pages are there:
-  // a ?pages=/folder/ URL opens before the content is loaded)
   $effect(() => {
     const ids = pageIds(files);
     if (level && ids.length && !ids.includes(level)) ui.pagesWin.folder = '';
   });
-  // another level slides in (lib/slide.js): a deeper one from the right, a higher one (←, a
-  // path part, Esc) from the left; a still copy of the body before (.ed-body, padding and
-  // all) slides out, clipped to the panel's edge like a page
   let shown = untrack(() => level);
   const depth = (id) => (id ? id.split('/').length : 0);
   $effect.pre(() => {
@@ -135,15 +88,12 @@
       if (next === shown || !root) return void (shown = next);
       const dir = depth(next) > depth(shown) ? 1 : -1;
       shown = next;
-      // the whole body slides, its 12px padding too, in the view (the panel's edge)
       const body = root.closest('.ed-body') ?? root;
       const play = swapView(body.parentElement, body);
       tick().then(() => play(dir));
     });
   });
-  // the store's files (live.svelte.js: one shared copy per change)
   const files = $derived(live.files);
-  // the top has no This folder (every page is under /)
   const L = $derived(levelOf(files, level, level ? filter : 'all', live.routes));
   const movable = $derived(L.sub.filter((r) => r.movable));
   const nlMovable = $derived(L.notLinked.filter((r) => r.movable));
@@ -154,28 +104,21 @@
     asking = '';
     tick().then(() => root?.querySelector('.prow__open')?.focus());
   }
-  // a [param] page without pages opens too (its main widget can be fixed there: main.js)
   function show(row) {
     const entry = entryFor(ui.pages, row);
     if (entry) actions.pickTarget(entry);
   }
-  // edit is in Pages (a template opened from Templates too: its ← and Done come back to Templates)
   function open(row) {
     show(row);
     if (ui.panel !== 'pages') actions.setPanel('pages');
     setMode('edit');
   }
-  // browse: a click only selects the row and shows its page; Header or Footer (Site): opens it
-  // for editing, the only way to open it (F114; the preview has no chip)
   function pick(row) {
     sel = row.id;
     if (row.part && !row.itemTemplate) return open(row);
     show(row);
   }
-  // the row of the page the preview shows (its fill; the ring is the row selected)
   const isActive = (row) => entryShows(entryFor(ui.pages, row), ui.path);
-  // a double click, or Enter / Space (a click without a pointer): into the page's level (its
-  // root row first, its sub pages, or "No sub pages yet"), its root row: open it (page-tree.js)
   const inside = (row) => !row.part && goesInside(row);
   const into = (row) => (inside(row) ? go(row.id) : open(row));
   const onclick = (e, row) => (e.detail === 0 ? into(row) : pick(row));
@@ -185,7 +128,6 @@
       return void toast(`Can't move ${what} there: dropdowns go one level deep`, { kind: 'error' });
     live.store.set(HEADER, '/header', next.header, { source: 'panel' });
   }
-  // out of the menu, still a page, under Not in the menu (G18); not a delete
   const removeFromMenu = (row) =>
     setNav(unlinkPage(live.current(HEADER) || {}, row.pid), row.title);
   const pidOf = (id) => files[pageFile(id)]?.id;
@@ -193,16 +135,14 @@
     live.store.set(pageFile(level), '/ownPage', on ? undefined : false, { source: 'panel' });
   }
 
-  // ---- drag: in the menu list (its order), between it and Not in the menu (in or out of the menu)
   const ld = listDrag({
     lists: () => [rowsOf(subList, '[data-prow]', 0), rowsOf(nlZone, '.pl-rows > [data-prow]', 1)],
     shape: () => `${movable.map((r) => r.id)}|${nlMovable.map((r) => r.id)}`,
     ondrop: (d) => {
-      if (busy) return; // a move runs: one op at a time
+      if (busy) return;
       const nav = live.current(HEADER) || {};
       const from = (d.at === 0 ? movable : nlMovable)[d.j];
       if (d.over.at === 1) {
-        // into Not in the menu: out of the menu (Not in the menu has no order: where it lands is its place)
         if (d.at === 0) setNav(unlinkPage(nav, from.pid));
         return;
       }
@@ -219,7 +159,6 @@
     edgeScroll: true,
     swallowClick: true,
   });
-  // the row in hand floats over the list from where it was (.pl's coordinates)
   const grab = (e, j, at) =>
     !busy &&
     ld.grab(e, {
@@ -229,10 +168,8 @@
         e.currentTarget.closest('.prow').getBoundingClientRect().top -
         root.getBoundingClientRect().top,
     });
-  /** A Not in the menu page dropped on the menu list: linked there, moved here first, or refused. */
   async function link(row, plan) {
     if (plan.kind === 'refuse') return void toast(plan.why, { kind: 'error' });
-    // the level and its page now: the op may end after another level is shown
     const parent = level;
     const parentPid = level ? pidOf(level) : null;
     if (plan.kind === 'link')
@@ -240,7 +177,6 @@
         linkAt(live.current(HEADER) || {}, row.pid, row.title, parentPid, plan.place),
         row.title,
       );
-    // moved here and linked in one op on disk (header.json follows the files)
     busy = true;
     const res = await actions.pagesOp({
       op: 'move',
@@ -255,17 +191,8 @@
       });
   }
   const drag = $derived(ld.drag);
-  // where a drag would land, for the lines and the list it lights up
   const over = $derived(drag?.moving ? drag.over : null);
   const dragged = $derived(drag ? (drag.at === 0 ? movable : nlMovable)[drag.j] : null);
-  /**
-   * Where the drag's placeholder (a dashed card) is: { at: list (0 the menu list, 1 Not
-   * linked), before: the row it sits before (null: the list's end), why: refused }. The row in
-   * hand leaves its place; over its own list the placeholder opens where it lands (that list
-   * keeps its height); over the other list its place stays open as an empty gap (nothing above
-   * moves); over neither, the placeholder waits in its place. Into Not in the menu it sits at the
-   * page's place in the site's order (Not in the menu has none of its own).
-   */
   const slots = $derived.by(() => {
     if (!drag?.moving || !dragged) return [];
     const rows = drag.at === 0 ? L.sub : L.notLinked;
@@ -282,14 +209,9 @@
     to.before ??= null;
     return o.at === drag.at ? [to] : [{ ...home, gap: true }, to];
   });
-  // the slots before row id of list at (id null: at its end)
   const slotsAt = (at, id) => slots.filter((p) => p.at === at && p.before === id);
-  // the menu list's end: after its last movable row (a [param] row stays pinned after it)
   const lastMovable = $derived(movable.at(-1)?.id);
 
-  // ---- delete
-  // a [param] page always asks: its item pages have addresses visitors may come to
-  // the files whose Lists (or templates) show an item template: it can't go while one does
   const usersOf = (row) =>
     Object.keys(files).filter(
       (f) => f !== templateFile(row.id) && usesOf(files[f]).templates.has(row.id),
@@ -298,7 +220,6 @@
     !row.itemTemplate &&
     !row.synced &&
     (row.template || linksTo(files, row.pid, pageFile(row.id)) > 0);
-  // its links outside the menu (the menu's own items are "In the menu")
   const others = (row) =>
     linksTo(files, row.pid, pageFile(row.id)) - linksTo({ [HEADER]: files[HEADER] }, row.pid);
   async function ask(row) {
@@ -307,7 +228,6 @@
     await tick();
     root?.querySelector('.prow__ask .ask-btns > :last-child')?.focus();
   }
-  // a [param] page in one: the same outer item, one level up ("/people/:person/"), or none
   const redirectOptions = (row) =>
     row.nested
       ? [
@@ -332,19 +252,16 @@
     if (row.synced) return removeSynced(row);
     const redirect = heavy && redirectTo !== GONE ? redirectTo : null;
     busy = true;
-    // no redirect: its menu item goes with it, on disk (pagesOp: header.json follows the files)
     await actions.pagesOp({ op: 'delete', id: row.id, redirect });
     busy = false;
     asking = '';
   }
-  // a copy of the page next to it (its own file; F99), listed under Not in the menu
   async function duplicate(row) {
     busy = true;
     const res = await actions.pagesOp({ op: 'duplicate', id: row.id });
     busy = false;
     if (res) toast(`“${row.title}” duplicated: ${shownPath(res.id)}`, { kind: 'ok' });
   }
-  // an item template: its file goes (the server refuses while a List uses it), G10
   async function removeTemplate(row) {
     const file = templateFile(row.id);
     if (live.store.dirtyFiles().includes(file)) {
@@ -354,7 +271,6 @@
     busy = true;
     try {
       const res = await templatesOp({ op: 'delete', id: row.id });
-      // the one open: back to the home page
       if (ui.target?.kind === 'item-template' && ui.target.id === row.id)
         actions.pickTarget(ui.pages.find((p) => p.kind === 'page' && p.path === '/'));
       live.store.files({}, res.removed);
@@ -365,8 +281,6 @@
     busy = false;
     asking = '';
   }
-  // a synced section: its file goes (refused while a page shows it: the server checks the saved
-  // pages, the trash the edited ones)
   async function removeSynced(row) {
     const file = syncedFile(row.id);
     if (live.store.dirtyFiles().includes(file)) {
@@ -386,7 +300,6 @@
     busy = false;
     asking = '';
   }
-  // a copy of a synced section (its own file, new ids), used on no page yet
   async function duplicateSynced(row) {
     busy = true;
     try {
@@ -407,9 +320,6 @@
   }
 </script>
 
-<!-- a row: [lead | title / path (tag) | As / | slot | trash | ›] (a level's root row: slot,
-     Own page), its delete confirm over it
-     (j, at: its grip's index in the menu list (0) or Not in the menu (1)) -->
 {#snippet row(r, { j = -1, at = 0 } = {})}
   {@const lifted = j >= 0 && drag?.moving && drag.at === at && drag.j === j}
   {@const tag = tagOf(r)}
@@ -491,11 +401,7 @@
         aria-label="Hidden from search engines"
       ></i>
     {/if}
-    <!-- [ copy | trash | › ]: the first 24px slot Duplicate (it was the edit pen's; Edit is in
-         the header), kept so the columns line up and nothing shifts; a level's root row: the
-         slot, then its Own page switch -->
     {#if r.synced}
-      <!-- a synced section: a click opens it (no edit pen, as every row), Duplicate, Delete -->
       <span class="prow__slot" aria-hidden="true"></span>
       <Button
         variant="ghost"
@@ -506,7 +412,6 @@
         onclick={() => duplicateSynced(r)}
       />
     {:else if !r.self && !r.part && !r.fixed && !r.template}
-      <!-- the first slot (the columns line up): Duplicate, as a widget's or a section's (F99) -->
       <Button
         variant="ghost"
         icon="copy"
@@ -570,12 +475,10 @@
       <span class="prow__slot" aria-hidden="true"></span>
     {/if}
     {#if r.self && !L.canOwn}
-      <!-- no switch: its place (two slots), so the columns line up -->
       <span class="prow__slot" aria-hidden="true"></span>
       <span class="prow__slot" aria-hidden="true"></span>
     {/if}
     {#if !r.self && hasInside(r)}
-      <!-- a click goes inside (as a double click on the row), F100 -->
       <button
         type="button"
         class="prow__slot prow__in"
@@ -591,7 +494,6 @@
       {@const heavy = heavyOf(r)}
       {@const links = heavy ? others(r) : 0}
       {#if heavy}
-        <!-- anchored to the row, over the rows below: nothing moves -->
         <div
           class="prow__ask prow__ask--page"
           role="alertdialog"
@@ -656,8 +558,6 @@
   </li>
 {/snippet}
 
-<!-- the drop placeholder: a page card's size and corners, dashed, in the page accent (6%);
-     refused: red, why; gap: the dragged row's place kept open, empty -->
 {#snippet slot(p)}
   <li class={['pl-slot', p.why && 'is-refused', p.gap && 'is-gap']} aria-hidden="true">
     {#if p.why}<i class="fa-solid fa-ban"></i><span>{p.why}</span>{/if}
@@ -688,8 +588,6 @@
   </div>
 {/snippet}
 
-<!-- Add page: a square + (off where only a [param] page could go and it has one: the title says
-     so, a disabled button shows none of its own) -->
 {#snippet addPage()}
   <span class="pl-top__add" title={L.full ? FULL : null}>
     <Button
@@ -704,8 +602,6 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pl" bind:this={root} {onkeydown}>
-  <!-- in a folder: the page head's square ←, the path as the name, "Back to /parent/", a
-       square +; at the top: the area's head (← Back to areas, "Pages") and the same + -->
   {#if area !== 'pages'}
     {#if showHead}<AreaHead id={area} {actions} />{/if}
   {:else if level}
@@ -746,8 +642,6 @@
     </ul>
     {#if level && !L.sub.length}<Hint>No sub pages yet: + adds one.</Hint>{/if}
 
-    <!-- the site parts, after the pages: the page rows' full-length .prow rows (no grip, no
-         buttons: empty slots keep the columns in line; a click opens it) -->
     {#if !level}
       {@render head('Site parts')}
       <ul class="pl-rows" data-parts>
@@ -783,15 +677,12 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // positioned: a dragged row floats over it
   .pl {
     @include stack(var(--space-2));
     position: relative;
     align-content: start;
   }
 
-  // in a folder: BackHead (the page head's square ←, the path, "Back to /parent/", a square +);
-  // its ← on the 12px edge where the page head's back arrow is
   .pl-folder {
     margin-bottom: var(--space-1);
   }
@@ -810,7 +701,6 @@
     @include stack(var(--space-2));
   }
 
-  // a group's label: SUB ITEMS 2 …… [All | This folder] +
   .pl-head {
     @include row(var(--space-2));
     height: var(--size-control);
@@ -829,9 +719,6 @@
     color: var(--c-text-faint);
   }
 
-  // Not in the menu's filter: All | This folder (SegmentedControl), at the end of the head.
-  // The default .seg shares the row equally and would clip "This folder" here; size the
-  // cells to their text (placement only).
   .pl-filter {
     margin-left: auto;
     flex: none;
@@ -848,7 +735,6 @@
     list-style: none;
   }
 
-  // a page card: [ lead 28px | title / path | … | buttons ], 48px, the top-level 12px corners
   .prow {
     @include row(0);
     position: relative;
@@ -873,8 +759,6 @@
       box-shadow: inset 0 0 0 1px var(--c-line-hover);
     }
 
-    // active: the page the preview shows, a sand fill (A2); selected: the ring. Both can be on;
-    // neither changes the row's size
     &.is-active {
       background: color-mix(
         in srgb,
@@ -897,7 +781,6 @@
     }
   }
 
-  // dragging: the row lifts out of its list and follows the pointer, over the list
   .prow.is-lifted {
     position: absolute;
     inset-inline: 0;
@@ -908,7 +791,6 @@
       0 18px 40px -12px var(--c-scrim);
   }
 
-  // where it lands: a page card's size and corners, dashed in the page accent, 6% of it
   .pl-slot {
     @include row(var(--space-2));
     min-height: 48px;
@@ -918,7 +800,6 @@
     background: color-mix(in srgb, var(--c-page-accent) 6%, transparent);
     box-sizing: border-box;
 
-    // refused: red, the ban and why
     &.is-refused {
       border-color: var(--c-error);
       background: color-mix(in srgb, var(--c-error) 6%, transparent);
@@ -931,14 +812,12 @@
       }
     }
 
-    // the dragged row's place, kept while it is over the other list
     &.is-gap {
       border-color: transparent;
       background: none;
     }
   }
 
-  // the grip (or the lock, or nothing): 28 × 48 at the left edge
   .prow__lead {
     display: grid;
     flex: none;
@@ -1003,7 +882,6 @@
     }
   }
 
-  // unsaved changes in its file: the editor's dot
   .prow__dot {
     @include unsaved-dot;
   }
@@ -1024,12 +902,10 @@
     }
   }
 
-  // a [param] page with no pages (its source has no items)
   .prow__tag.is-warn {
     color: var(--c-warning);
   }
 
-  // an action's 24px place when it has none, or the › (pages inside: a double click goes in)
   .prow__slot {
     display: grid;
     flex: none;
@@ -1039,7 +915,6 @@
     font-size: var(--fs-2xs);
   }
 
-  // the chevron: a 24px button in its slot, no box of its own until hovered
   .prow__in {
     height: 24px;
     padding: 0;
@@ -1061,7 +936,6 @@
     text-align: center;
   }
 
-  // the first sub page, opened at the folder's URL (its own page off)
   .prow__at {
     flex: none;
     margin-right: var(--space-2);
@@ -1073,7 +947,6 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-page-accent) 45%, transparent);
   }
 
-  // a folder's root row, its own page off: still there, quieter
   .prow.is-off {
     .prow__title,
     .prow__path,
@@ -1082,12 +955,10 @@
     }
   }
 
-  // no empty icon column: a row without a grip or a lock starts its text 12px in
   .prow:not(:has(.prow__lead)) .prow__open {
     padding-left: var(--space-3);
   }
 
-  // the root row's Own page switch, at its end where the buttons are
   .prow__own {
     @include row(0);
     flex: none;
@@ -1096,13 +967,11 @@
     cursor: pointer;
   }
 
-  // layout only: Delete then Cancel; looks come from Button
   .ask-btns {
     @include row(var(--space-2));
     flex: none;
   }
 
-  // Delete?: over the row at its size and corners, one line, 12px in all round, a red line
   .prow__ask {
     @include row(var(--space-3));
     position: absolute;
@@ -1120,7 +989,6 @@
     min-width: 0;
   }
 
-  // linked or linked to: anchored to the row's top, as wide, over the rows below, 8px in
   .prow__ask--page {
     @include stack(var(--space-3));
     bottom: auto;

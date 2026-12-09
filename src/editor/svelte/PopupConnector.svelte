@@ -1,13 +1,3 @@
-<!--
-  The line from the open widget row or section card to its settings pop-up
-  (SettingsPopup.svelte, which draws it): one fixed SVG over the window (portalled to
-  document.body, pointer-events none, under the pop-up, never on top). Geometry is in
-  lib/popup-connector.js. It follows a drag, a panel scroll, a resize and a
-  row change (rAF-throttled, ResizeObserver); it hides when the source is
-  scrolled out of the panel, or the pop-up closes.
-    kind  'widget' | 'section'
-    id    the widget's or the section's id, or a Custom code slot id (`custom-code:…`)
--->
 <script>
   import { tick } from 'svelte';
   import { connectorPath, rectsOverlap } from '../lib/popup-connector.js';
@@ -28,7 +18,6 @@
 
   function sourceEl() {
     if (!id) return null;
-    // a Custom code ListItemRow (data-custom-code-slot on the <li> or the row)
     const custom = document.querySelector(`[data-custom-code-slot="${CSS.escape(id)}"]`);
     if (custom) return custom.matches('.lirow') ? custom : custom.querySelector('.lirow') || custom;
     if (kind === 'section') {
@@ -37,10 +26,7 @@
     return document.querySelector(`.brow[data-widget-row="${CSS.escape(id)}"]`);
   }
 
-  // the line attaches to the card's head, never the whole card: a section's title bar, a widget
-  // row's 48px head (its body, when expanded, is under it)
   function headEl(el) {
-    // a custom-code row has no separate head: the 48px row is the attach point
     if (el?.matches?.('.lirow')) return el;
     return el?.querySelector(kind === 'section' ? '.card__bar' : '.brow__head') || el;
   }
@@ -59,7 +45,6 @@
       return false;
     }
     const popBox = pop.getBoundingClientRect();
-    // not placed yet (it starts off-screen)
     if (popBox.left < -1000 || popBox.width <= 0) {
       d = '';
       return false;

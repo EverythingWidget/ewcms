@@ -1,20 +1,3 @@
-<!--
-  A List widget's Content lead (WidgetInspector.svelte): Template, then Source
-  (From URL | All | None | Custom). Custom only flips config.custom; source and config.items are
-  kept for switching back. From a source:
-  WidgetSource.svelte (the template names the properties it shows: no mapping), then Show only
-  (config.showOnly { field, value }, All or From URL: one row, always laid out). Custom:
-  ListField on config.items (each item a border-only card; Add under the items). Only the active pane is in the flow (the other is unmounted)
-  so the pop-up is content-height.
-  Template (config.template, both modes): the presets, then the site's templates
-  (content/templates/tpl-….json); Duplicate template / Edit template sit on their own row
-  under the full-width selector. Edit template opens it in the template editor; its Back
-  returns here (the List selected, this pop-up on the same tab: ui.originStack). Duplicate copies the one picked into a new template file
-  (POST /__editor/templates, kept in the store at once) and points the List at it. That
-  switch is saved at once when the page had no other unsaved edits; otherwise it stays an
-  unsaved edit and the note under the row says "Saved as template tpl-…". The note line is
-  always laid out: no shift.
--->
 <script>
   import WidgetSource from './WidgetSource.svelte';
   import ListField from './ListField.svelte';
@@ -42,18 +25,15 @@
     return live.get(g.file, customPtr) === true;
   });
 
-  // ---- custom items as a ListField descriptor (config.items)
   const itemsOf = (id) => {
     const list = live.get(sourceFile(id), '/items');
     return Array.isArray(list) ? list : [];
   };
-  // ---- Show only (config.showOnly { field, value }: ../../widgets/list/show-only.js)
   const showOnlyPtr = $derived(`${base}/config/showOnly`);
   const listSource = $derived.by(() => {
     const v = live.get(g.file, `${base}/source`);
     return sourceOf({ source: v }) ? v : null;
   });
-  // a List from a source showing several items: All or From URL (not Item, None or Custom)
   const showOnlyOn = $derived(!custom && !!listSource && listSource.mode !== 'item');
   const showOnly = $derived.by(() => {
     const v = live.get(g.file, showOnlyPtr);
@@ -74,7 +54,6 @@
       source: 'panel',
       structure: true,
     });
-  // another field: its value picked again (none yet: every item still shows)
   const pickShowOnlyField = (field) => setShowOnly(field ? { field } : undefined);
   const pickShowOnlyValue = (value) =>
     showOnly.field && setShowOnly({ field: showOnly.field, value: String(value) });
@@ -117,7 +96,7 @@
       ptr: itemsPtr,
       label: listDef.label || 'Items',
       item: listDef.item ?? { ...CUSTOM_ITEM },
-      image: null, // ListField (not ImageList); image is a sub-field of each item
+      image: null,
       items: items.map((_, j) =>
         subs.map(([sub, type]) => field([...basePath, j, sub], type, sub, true)),
       ),
@@ -127,7 +106,6 @@
   const listOf = () => [...(live.get(g.file, itemsPtr) || [])];
   const setList = (next) =>
     live.store.set(g.file, itemsPtr, next, { source: 'panel', structure: true });
-  // a Custom item dragged by its grip (ListField) or Alt+↑/↓: the List shows them in this order
   const moveItem = (from, to) => setList(moveAt(listOf(), from, to));
   const removeItem = (i) => {
     const list = listOf();
@@ -142,7 +120,6 @@
     return typeof text === 'string' && text.trim() ? text : `Item ${i + 1}`;
   }
 
-  // ---- template (config.template): presets, then the site's templates
   const templatePtr = $derived(`${base}/config/template`);
   const templateId = $derived.by(() => {
     return live.get(g.file, templatePtr) || PRESETS[0].id;
@@ -217,7 +194,6 @@
 {/snippet}
 
 <div class="ll">
-  <!-- the item template: both modes use the same ones -->
   <div class="ll__template" data-template-picker>
     <Field
       edit={`${g.file}#${templatePtr}`}
@@ -268,7 +244,6 @@
         {#snippet tip()}<b>Show only</b>: of the source's items, only those whose field has the value
           you pick (one field, one value). <b>All items</b> shows every item. Changing the items in
           Sources changes what the List shows.{/snippet}
-        <!-- one row, always laid out: picking a field fills the value next to it (no shift) -->
         <div class="ll__show-only-row">
           <Select
             aria-label="Show only: field"

@@ -1,9 +1,3 @@
-<!--
-  A section setting's icon (16px). kind 'height': the screen (a frame) and the share of it the
-  section is at least (filled, from the top; 'rows': custom, rows counted off; 0: fit, a bar
-  hugged by two lines). kind 'width': the screen and a band across its middle, centred
-  ('inside': contained) or edge to edge ('edge': full width).
--->
 <script>
   let { kind, arg } = $props();
 </script>

@@ -1,14 +1,3 @@
-<!--
-  A widget's Layout tab (WidgetInspector.svelte): what its type's definition supports
-  (layoutParts, ../widget-layout.js), in order: its widget settings marked `tab: 'layout'` (a
-  List's Arrangement, Columns, Gap: choices, as the Content tab's); one row of its size (Auto | Rows | Aspect,
-  Aspect showing its ratio and opening the ratios under the group; it stays open after a pick)
-  and its layer (forward / backward) at the end; what it follows; its content box (an image's
-  Contain | Cover, else Fit | Fill); its placement; Shrink to fit (type.js "scale": its whole
-  text scales down to fit). Auto height and Shrink to fit have a toolbar shortcut too
-  (WidgetToolbar.svelte): both write through ../widget-layout.js. A line's Full-width line (the toolbar's): the
-  toolbar.
--->
 <script>
   import { NEW_ROWS, layerWidget, linkWidget, setWidget } from '../layout-ops.js';
   import { ASPECT_PRESETS, ASPECTS, linkOf, ratioOf, sizeOf } from '../../render/layout/index.js';
@@ -44,20 +33,17 @@
   const ratio = $derived(widget.aspect || '4:5');
   const set = (patch, key) => setWidget(live.store, file, at, j, patch, key);
   const layer = (dir) => layerWidget(live.store, file, at, j, dir);
-  // what it follows (was the widget toolbar's Info; its size and place: the preview's tag)
   const link = $derived(linkOf(widget, ui.viewport === 'phone'));
   const leader = $derived.by(() => {
     if (!link) return '';
     const widget = (live.get(file, `/sections/${at}`)?.widgets || []).find(
       (w) => w?.id === link.to,
     );
-    // (an item template's widget: its type and role, "Text · fact", as its row)
     const label = [widgetType(widget?.type)?.label, widget?.role].filter(Boolean).join(' · ');
     return widget ? nameOf(widget) || label || widget.id : link.to;
   });
 
   const phoneView = $derived(ui.viewport === 'phone');
-  // Detach: unlink and keep the row the preview shows (no jump)
   function shownStart() {
     const el = bridge.doc?.querySelector?.(`[data-id="${CSS.escape(id)}"]`);
     const n = parseInt(el?.style.getPropertyValue('--fr') ?? '', 10);
@@ -66,7 +52,6 @@
   const detach = () =>
     linkWidget(live.store, file, at, j, null, 0, { phone: phoneView, row: shownStart() });
 
-  // the rows it shows now (the preview's), so a size it is given keeps its height
   const shownRows = () => rowsShown(bridge.doc, id, widget, phoneView, NEW_ROWS);
   function setSize(next) {
     if (next === 'aspect') open = !open || size !== 'aspect';
@@ -75,24 +60,17 @@
     set(sizePatch(next, { rows: shownRows(), ratio }));
   }
 
-  // the ratios: a Popover under Aspect, open until a click outside or Esc
   let open = $state(false);
   let sizeSeg = $state();
-  // its content box (../../render/layout/place.js): Fit | Fill (types with the switch) and its
-  // place; under Fill the place dims where it is (an image's still crops: it stays)
   const placement = $derived(placementOf(widget.type));
   const fill = $derived(fillOf(widget));
   const setBox = (box) => box !== (fill ? 'fill' : 'fit') && set({ box });
 
-  // what its type supports (its definition), in the tab's order
   const parts = $derived(layoutParts(widget.type));
-  // its widget settings in this tab (a List's arrangement, columns, gap): choices, as in Content
-  // (a row with shownWhen only when it holds: a List's carousel rows with Carousel alone)
   const options = $derived(
     layoutOptions(widget.type).filter((c) => !c.shownWhen || c.shownWhen(widget.config)),
   );
   const optionPtr = (c) => `/sections/${at}/widgets/${j}/config/${c.key}`;
-  // a number setting (a List's gap in cells): a whole number in its range; its default left out
   const wholeIn = (c, v) => {
     if (typeof v !== 'number' || !Number.isFinite(v)) return undefined;
     const n = Math.min(c.max ?? Infinity, Math.max(c.min ?? 0, Math.round(v)));
@@ -118,11 +96,8 @@
             source: 'panel',
             structure: true,
           });
-  // Shrink to fit (off by default): its hint has two lines' room, so nothing moves when it changes
   const isScaled = $derived(scaledToFit(widget));
 
-  // the Aspect popup's buttons: its ratio and a name for it (Landscape 4:3); a square or an
-  // ultrawide takes a full-width row, a portrait and its landscape twin share one
   const RATIO_OPTIONS = ASPECT_PRESETS.map((p) => ({
     value: p.value,
     text: p.value,
@@ -138,7 +113,6 @@
   }
 </script>
 
-<!-- layer icons: two stacked squares, the one moved (front / back) filled -->
 {#snippet layerIcon(front)}
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
     {#if front}
@@ -208,7 +182,6 @@
   {#each parts as part (part)}
     {#if part === 'options'}
       {#each options as row (row.key)}
-        <!-- a setting per layout (row.phone): in the phone view its phone value, in the same place -->
         {@const c = phoneView && row.phone ? { ...row, ...row.phone } : row}
         <Field
           edit="{file}#{optionPtr(c)}"
@@ -288,7 +261,6 @@
             </label>
           </Popover>
         </div>
-        <!-- its layer at the row's end -->
         {#if parts.includes('layer')}{@render layerSet()}{/if}
       </div>
     {:else if part === 'layer'}
@@ -337,8 +309,6 @@
         />
       </Field>
     {:else if part === 'scale'}
-      <!-- only the switch flips it, not a click anywhere on the row (a stray click from a
-           double click on the preview behind the pop-up switched it on: F57) -->
       <Field label="Shrink to fit" labelId="{uid}-scale">
         {#snippet actions()}
           <Switch
@@ -361,7 +331,6 @@
     margin-bottom: var(--space-4);
   }
 
-  // the Layer (i): beside its buttons, centred on them
   .wl__row {
     display: flex;
     grid-column: 1 / -1;
@@ -375,8 +344,6 @@
     min-width: 0;
   }
 
-  // in the popover (Popover.svelte): portrait left, landscape right, a pair to a row; a square
-  // and an ultrawide span both; each button its outline over its ratio
   :global(.wl__pop .wl__ratios) {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -398,7 +365,6 @@
     @include row(var(--space-2));
   }
 
-  // two lines' room (the longer hint), so the switch never moves what is under it
   :global(.wl__scale-hint) {
     min-height: 32px;
   }

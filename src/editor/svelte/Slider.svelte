@@ -1,21 +1,3 @@
-<!--
-  The slider: a number on a range, as a track and a number box (a Field of type="slider" renders
-  it; one per full row). The track takes the row; the box is 4 characters wide (mono), its unit
-  after it, outside the box. A drag on the track or the arrow keys set the value (Shift and
-  Page Up / Down: ten steps, Home / End: the ends); typing in the box sets it on every valid
-  input, and the box shows the value again on blur. Its handle is the color picker's ring (16px,
-  white, kept inside the track); hover, drag and focus turn it the accent with the curtain
-  timeline's halo. Disabled: quiet colors (no opacity), the same size. Nothing moves as the value
-  changes: the box is the same width for every value.
-    value, min, max, step   the number and its range (lib/slider.js snaps to step)
-    unit       shown after the box ('%', 's', 'px'), optional
-    label      the track's and the box's accessible name (the Field shows it)
-    id         the box's id (the Field's label points to it)
-    origin     where the fill starts (min; 0 for a range below and above 0)
-    disabled   inert, quiet
-    onvalue(v) each change
-    onfocus    the field was focused (a Field's onfocus)
--->
 <script>
   import { formatValue, keyValue, shareOf, snap, typedValue, valueAt } from '../lib/slider.js';
 
@@ -33,7 +15,6 @@
     onfocus,
   } = $props();
 
-  // the handle's half: at min and max it stays inside the track
   const EDGE = 8;
   const range = $derived({ min, max, step });
   const now = $derived(snap(value ?? origin ?? min, range));
@@ -42,7 +23,6 @@
 
   let track = $state();
   let dragging = $state(false);
-  // the box's text while typing (else the value)
   let typed = $state(null);
 
   function set(v) {
@@ -80,7 +60,6 @@
     typed = e.currentTarget.value;
     set(typedValue(typed, range));
   }
-  // the arrow keys step in the box too
   function boxKey(e) {
     if (e.key === 'Enter') return e.currentTarget.blur();
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
@@ -89,7 +68,6 @@
     set(keyValue(e.key, now, range, e.shiftKey));
   }
 
-  // the handle's and the fill's left edge, inside the track's edges
   const pos = (share) => `calc(${EDGE}px + ${share} * (100% - ${2 * EDGE}px))`;
 </script>
 
@@ -142,7 +120,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the track takes the row; the box (4 characters) and its unit after it
   .slider {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -184,7 +161,6 @@
     transition: background-color var(--dur-fast);
   }
 
-  // the color picker's ring (ColorPicker.svelte .pk__ring)
   .slider__handle {
     position: absolute;
     top: 50%;
@@ -212,7 +188,6 @@
     background: var(--c-text);
   }
 
-  // dragging or focused: the accent, with the curtain timeline's halo
   .slider.is-dragging .slider__handle,
   .slider__track:focus-visible .slider__handle {
     background: var(--c-accent);
@@ -221,7 +196,6 @@
       0 0 0 4px color-mix(in srgb, var(--c-accent) 18%, transparent);
   }
 
-  // 4 characters of the mono font, whatever the value (no shift as it changes)
   .slider__box {
     box-sizing: content-box;
     width: 4ch;

@@ -1,12 +1,4 @@
 <script>
-  /**
-   * About (an area that opens a window: ../areas.js): ewcms for this site, a window like Media
-   * and Sources (ExplorerHead, the same box). On top, the update (dev only,
-   * update.svelte.js): the versions, the changelog, Later / Update; then installing,
-   * restarting (the dev server comes back by itself, and so does this editor: Vite reloads
-   * it), done or the error. Else Up to date, no buttons. Under it what ewcms is, its site and
-   * the engine this site pins (package.json). openAbout() (modals.svelte.js).
-   */
   import Button from './Button.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import { closeModal, modal } from './modals.svelte.js';
@@ -21,7 +13,6 @@
   const close = () => closeModal('about');
 </script>
 
-<!-- Esc closes a modal <dialog> by itself; a click on the backdrop lands on the dialog. -->
 <dialog
   class="modal__box about-modal"
   aria-label="About"
@@ -118,7 +109,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // like the Media and Sources windows: header on top, the body under it (520px wide)
   dialog.about-modal {
     width: min(520px, calc(100vw - 32px));
     max-height: calc(100vh - 64px);
@@ -140,7 +130,6 @@
     overflow: auto;
   }
 
-  // the update (was the footer's update card): a field-toned box
   .upd {
     display: flex;
     flex-direction: column;
@@ -239,7 +228,6 @@
     }
   }
 
-  // what ewcms is: name / value pairs
   .about-info {
     display: grid;
     grid-template-columns: 128px minmax(0, 1fr);

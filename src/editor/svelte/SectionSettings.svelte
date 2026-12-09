@@ -1,12 +1,3 @@
-<!--
-  A page section's settings (SectionsList.svelte's cards, and the widget view's top,
-  WidgetInspector.svelte): its name (the whole row, its #anchor or what is wrong with it under
-  it, right), then side by side its height (the phone's own in the phone preview, with its
-  reset) and width as quiet icon buttons, and a custom height's rows. One undo step per change.
-  (No space of its own above a section: the space between sections is the site's, Theme ›
-  Layout; more above one section is empty rows above its widgets.)
-    live, file, at (its index), sections (the page's, a fresh copy after every edit)
--->
 <script>
   import Field from './Field.svelte';
   import SectionIcon from './SectionIcon.svelte';
@@ -26,7 +17,6 @@
   let { live, bridge = null, file, at, sections } = $props();
   const s = $derived(sections[at] || {});
 
-  // [value, label (its tooltip and aria-label), the share of the screen its icon fills]
   const HEIGHTS = [
     ['custom', 'Custom: a number of rows (space below the widgets)', 'rows'],
     ['auto', 'Auto: as tall as its widgets', 0],
@@ -34,7 +24,6 @@
     ['half', 'At least 1/2 of the screen', 1 / 2],
     ['full', 'At least the full screen', 1],
   ];
-  // [value, label (its tooltip and aria-label), its icon's band: inside the frame or edge to edge]
   const WIDTHS = [
     ['contained', 'Contained: inside the page margins', 'inside'],
     ['full', 'Full width: edge to edge', 'edge'],
@@ -43,29 +32,22 @@
 
   const changed = (at, key) => live.changed(file, `/sections/${at}/${key}`);
   const set = (at, patch, key) => setSection(live.store, file, at, patch, key);
-  // Height and Width: one picked of a group (only a change is written: one undo step)
   const pick = (at, key, value, now) => {
     if (value === now) return;
     if (key === 'phoneHeight') return setPhoneHeight(live.store, file, at, value);
     if (key !== 'height') return set(at, { [key]: value });
-    // custom: its rows to start from (its last ones, or the rows it shows now: its content's
-    // as the preview measured it, so an auto widget's real height counts); others: none
     const s = sections[at];
-    // (its own phone rows go when the phone isn't custom then: setSection)
     set(at, {
       height: value,
       rows:
         value === 'custom' ? { min: s.rows?.min || shownRows(s, false) || rowsOf(s) } : undefined,
     });
   };
-  // the rows a section shows in the preview now (rows.js's --frows: its own, or its content's
-  // when that needs more), 0 when not shown
   const shownRows = (s, phone) => {
     if (!s?.id || phone !== phoneView) return 0;
     const el = bridge?.doc?.querySelector(`[data-sec="${CSS.escape(s.id)}"]`);
     return parseInt(el?.style.getPropertyValue('--frows'), 10) || 0;
   };
-  // the phone preview shows and edits a custom height's own phone rows (phone.rows.min)
   const phoneView = $derived(ui.viewport === 'phone');
   const rowsShown = (s) =>
     ui.secRows?.id === s.id
@@ -73,7 +55,6 @@
       : phoneView
         ? phoneMinRowsOf(s)
         : (s.rows?.min ?? rowsOf(s));
-  // a custom height's rows, typed: one undo step per field edit
   const setMinRows = (at, v) => {
     if (typeof v !== 'number' || !Number.isFinite(v)) return;
     setSectionRows(live.store, file, at, v, {
@@ -81,32 +62,23 @@
       key: `section:${file}#${at}/${phoneView ? 'phone/' : ''}rows/min`,
     });
   };
-  // its name: empty removes it (no anchor)
   const setName = (at, name) =>
     set(at, { name: String(name ?? '').trim() ? name : undefined }, `section:${file}#${at}/name`);
-  // what is wrong with each name (unique on the page, a letter first …), as the site checks it
   const problems = $derived(nameProblems(sections));
   const anchors = $derived(sections.map((s) => anchorOf(s.name)));
   const hintOf = (s, at) => {
     if (problems[at]) return `⚠ ${problems[at]}`;
     const a = anchors[at];
-    // the first of two alike (the site flags the later one): flagged here too
     const twin = a ? anchors.findIndex((b, i) => i !== at && b === a) : -1;
     if (twin >= 0) return `⚠ #${a} is also section ${twin + 1}'s anchor`;
     return a ? `#${a}` : 'Optional: a #link to this section';
   };
 </script>
 
-<!-- a height's icon: the screen (a frame) and the share of it the section is at least (filled,
-     from the top); auto: a bar hugged by two lines (as tall as its content) -->
-<!-- a width's icon: the screen (a frame) and a band across its middle, narrower and centred
-     (contained: inside the page margins) or from edge to edge (full width) -->
 {#snippet widthIcon(band)}
   <SectionIcon kind="width" arg={band} />
 {/snippet}
 
-<!-- Height or Width: a Field of quiet icon buttons, one picked. options: [value, label, its icon's
-     argument] -->
 {#snippet choices(at, key, title, options, now, icon, reset = null)}
   {@const id = `${sections[at].id}-${key}`}
   {@const ptr = key === 'phoneHeight' ? 'phone/height' : key}
@@ -142,8 +114,6 @@
   <SectionIcon kind="height" arg={share} />
 {/snippet}
 
-<!-- Name (no label: its placeholder says it; its #anchor under it) the whole row; then Height
-     and Width side by side, each column as wide as its buttons -->
 <div class="fields">
   <Field
     edit="{file}#/sections/{at}/name"
@@ -155,13 +125,8 @@
     unsaved={changed(at, 'name')}
     onvalue={(name) => setName(at, name)}
   />
-  <!-- Height (a minimum; its content always centred) and Width: icon buttons, one picked.
-       A row of their own, columns sized to the button groups (five 40px and two), not the
-       parent .fields' 1fr 1fr halves — those are ~170px in the 380px pop-up, and Height
-       would overflow into Width. -->
   <div class="hw">
     {#if phoneView}
-      <!-- the phone preview: its phone height (its own, else the desktop's) -->
       {@render choices(
         at,
         'phoneHeight',
@@ -180,8 +145,6 @@
     {@render choices(at, 'width', 'Width', WIDTHS, widthOf(s), widthIcon)}
   </div>
   {#if (phoneView ? phoneHeightOf(s) : heightOf(s)) === 'custom'}
-    <!-- custom: its rows (square cells, from the top; those below its last widget are empty
-         space; on phones half as many) -->
     <Field
       edit="{file}#/sections/{at}/{phoneView ? 'phone/' : ''}rows/min"
       label={phoneView ? 'Phone rows' : 'Rows'}
@@ -202,15 +165,10 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the section settings, then the widgets
-  // the name's #anchor hint at its right, under it
   .fields > :global(:first-child .tf__help) {
     text-align: right;
   }
 
-  // Height and Width: one row, each column as wide as its buttons (200px and 80px), packed
-  // to the start. The parent .fields grid is 1fr 1fr; those halves are too narrow for five
-  // 40px buttons in the 380px pop-up (12px padding, 16px gap: ~170px a column).
   .hw {
     display: grid;
     grid-template-columns: max-content max-content;

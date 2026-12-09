@@ -1,32 +1,3 @@
-<!--
-  Theme › Color (ThemePanel.svelte's Color element): content/theme.json's palette, its 5 role colors
-  and the site role colors (src/render/colors.js; the data and edits: ../lib/role-colors.js).
-    Palette        a card of 5 slots (Background end, Near background, Middle, Near text, Text
-                   end), each a ColorSlot; reset: back to the engine's (or color.brand's Near text)
-    Role colors   a card each (Lightest … Darkest), closed, its bar a fixed-size preview chip; open:
-                   its 11 roles (labels: ROLES), each a row of field-style swatches on a 7-column
-                   grid (all the same size): the 5 palette slots, Transparent on fills and a custom color (the shared
-                   288px ColorPickerPopover, centred on the swatch, a back arrow and the role name at the top); the
-                   picked one a 2px inner ring. The custom hex shows on the label row (its room always kept).
-                   Button: Color / Glass / Transparent (.seg) on a row of its own, its swatches under it,
-                   greyed out and disabled for Glass and Transparent (kept: the row's height never changes).
-                   The 7 text styles, a row each right after Text (TEXT_STYLE_ROWS: no group), in
-                   a theme and in a template's sub-roles (a template picked under Templates), greyed
-                   while they follow ("follows Text"). A role that isn't the engine's default, or a sub-role set:
-                   its reset arrow (the own-value marker); a theme with any: a reset arrow on its
-                   card's bar (all its colors back to the defaults), its room always kept. Not
-                   saved yet: the yellow dot after the label or title. A fill (Background,
-                   Button, Line, Header, Curtain; a template's Background, Button, Line): its
-                   opacity in its label row (a compact − / + percent; empty: 100, a template's the
-                   section's, dimmed; off without a color), its reset clearing both. Under each
-                   text role and Line: its contrast, as the check works it out (a see-through
-                   fill blended over what is behind it), its room always kept. Its smart colors, read only, at
-                   the bottom (worked out by the preview, the rule on hover)
-    Site role colors  the select (empty: Darkest): RoleColorsPicker.svelte, every kind's
-  Every pick is one undo step (a typed or dragged color coalesces); theme.json is IN_PLACE, so
-  the preview's #role-colors and theme-vars are rewritten as it changes (../theme-vars.js), no
-  reload and no render job.
--->
 <script>
   import ResetArrow from './ResetArrow.svelte';
   import { untrack } from 'svelte';
@@ -77,13 +48,11 @@
   } from '../lib/role-colors.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js)
   let { live, bridge } = $props();
 
   const theme = () => live.get(THEME, '') || {};
   const opts = (ptr) => ({ key: `color:${THEME}#${ptr}`, source: 'panel' });
 
-  // ---- the palette
   const palette = $derived(paletteShown(theme()));
   const defaults = $derived(defaultPaletteOf(theme()));
   function setSlot(i, hex) {
@@ -91,19 +60,16 @@
     if (v !== null) live.store.set(THEME, '/palette', v, opts(`/palette/${i}`));
   }
 
-  // ---- roles
   function pick(spec, value) {
     const edit = roleEdit(theme(), spec, value);
     if (edit) live.store.set(THEME, edit.ptr, edit.value, opts(edit.ptr));
   }
-  // a fill's reset: its color and opacity back as one undo step
   function resetRole(spec) {
     if (!opacityRow(theme(), spec)) return pick(spec, undefined);
     const edit = roleResetEdit(theme(), spec);
     live.store.set(THEME, edit.ptr, edit.value, opts(rolePointer(spec)));
   }
 
-  // ---- a fill's opacity (a whole percent; the − / + step 5, the arrow keys 1)
   const OPACITY_STEP = 5;
   function setOpacity(spec, pct) {
     const edit = opacityEdit(theme(), spec, pct);
@@ -136,7 +102,6 @@
     ['transparent', 'Transparent'],
   ];
 
-  // the custom color popover: the row it is open for ({ spec, anchor })
   let custom = $state(null);
   const customRow = $derived(custom ? roleRow(theme(), custom.spec) : null);
   const customHex = $derived(customRow && isHexColor(customRow.shown) ? longHex(customRow.shown) : '');
@@ -153,12 +118,10 @@
     custom = { spec, anchor };
   }
 
-  // ---- the Templates fold: remembered in ui.sections
   const foldKey = (name, what) => `theme-color:${name}:${what}`;
   const isOpen = (name, what) => !!ui.sections[foldKey(name, what)];
   const toggle = (name, what) => (ui.sections[foldKey(name, what)] = !isOpen(name, what));
 
-  // the template a role colors' Templates fold shows (per theme; the first preset at first)
   let templateOf = $state({});
   const templateOptions = $derived.by(() => {
     const own = Object.entries(live.content?.templates || {})
@@ -167,8 +130,6 @@
     return templatePickerGroups(own);
   });
   const templateFor = (name) => templateOf[name] || PRESETS[0].id;
-  // the contrast results, worked out once per theme and per template a Templates fold shows
-  // (each row looks its own up): { name | "name:template": Map }
   const contrasts = $derived.by(() => {
     const t = theme();
     const out = {};
@@ -182,10 +143,8 @@
     return out;
   });
 
-  // ---- the site role colors
   const site = $derived(siteRoleColorsOf(theme()));
 
-  // ---- smart colors: worked out by the preview (its role-colors style), per theme
   let smart = $state({});
   const themeKey = $derived(JSON.stringify([theme().palette, theme().roleColors, theme().roleColorsName]));
   $effect(() => {
@@ -219,7 +178,6 @@
   });
 </script>
 
-<!-- a role or sub-role: its label row (the follows note, a reset), then its picker -->
 {#snippet roleRowView(spec)}
   {@const row = roleRow(theme(), spec)}
   {@const ptr = rolePointer(spec)}
@@ -251,7 +209,6 @@
       {#snippet actions()}
         <span class={['crole__hex', hex && 'is-on']}>{hex ? longHex(row.shown) : ''}</span>
         {#if op}{@render opacity(spec, row, op)}{/if}
-        <!-- a fill's reset: a slot kept while empty, so the opacity never moves (24px, --size-label, in the label row) -->
         {#if op}<span class="crole__end">{@render reset(spec, row, resettable)}</span>
         {:else}{@render reset(spec, row, resettable)}{/if}
       {/snippet}
@@ -309,7 +266,6 @@
       >
     </div>
     {#if contrast}
-      <!-- its contrast (a text role on its fill, Line on Background): one line, always there -->
       <p class={['crole__contrast', contrast.verdict === 'Fail' && 'is-fail', contrast.verdict === 'Pass' && 'is-pass']}>
         {#if contrast.ratio}<b>{contrast.ratio}</b>{/if}
         {#if contrast.verdict}<b>{contrast.verdict}</b>{/if}
@@ -329,8 +285,6 @@
   {/if}
 {/snippet}
 
-<!-- a fill's opacity: a compact number field (the value, "%", then − and +), 24px tall in the
-     label row (--size-label); empty: what it is (100, or the section's) dimmed; off while it has no color -->
 {#snippet opacity(spec, row, op)}
   {@const off = op.off}
   <span
@@ -367,7 +321,6 @@
   </span>
 {/snippet}
 
-<!-- a fold: caret + its name (the curtain's Advanced), its rows under it while open -->
 {#snippet fold(name, what, text, children)}
   {@const open = isOpen(name, what)}
   <div class="cfold">
@@ -384,7 +337,6 @@
   </div>
 {/snippet}
 
-<!-- a Role colors' preview: its Background, "Aa" in Title, a Text line and an Accent dot -->
 {#snippet chip(name)}
   {@const p = previewOf(theme(), name)}
   <span
@@ -437,7 +389,6 @@
       class="rcolors"
     >
       {#snippet bar()}
-        <!-- its own colors: the reset arrow (all back to the defaults), its room always kept -->
         <span class="rcolors__reset">
           {#if customCount(theme(), name) > 0}
             <ResetArrow
@@ -531,8 +482,6 @@
   }
 
 
-  // the custom hex on the label row (after the name and the unsaved dot): its #rrggbb room is
-  // always kept, so opacity and the reset never move
   .crole__hex {
     flex: none;
     min-width: 7.5ch;
@@ -547,7 +496,6 @@
     }
   }
 
-  // the ColorPickerPopover head: back + the role name
   .cpick__bar {
     @include row(var(--space-2));
     min-height: var(--size-control);
@@ -560,7 +508,6 @@
     font-weight: 500;
   }
 
-  // a role colors' preview chip: fixed size in the card's bar (20px tall, as the bar's controls)
   .cchip {
     position: relative;
     display: inline-flex;
@@ -606,12 +553,10 @@
     background: var(--ac);
   }
 
-  // the roles: a row each; the left padding holds the "own value" dot (editor.scss .crole)
   .croles {
     @include stack(var(--space-2));
   }
 
-  // the left inset the swatches were sized in (46×32 on the 7-column grid)
   .crole {
     position: relative;
     padding-left: var(--space-3);
@@ -621,7 +566,6 @@
     flex: none;
   }
 
-  // what an empty sub-role follows: quiet, after its name; the row greyed (undimmed on hover)
   .crole__follows {
     @include ellipsis;
     min-width: 0;
@@ -640,8 +584,6 @@
     opacity: 1;
   }
 
-  // a fill's reset slot (ResetArrow.svelte): kept while empty, so the opacity before it
-  // never moves. The slot is the arrow's size: 16px, or --size-label (24px) in a label row.
   .crole__end {
     display: grid;
     place-items: center;
@@ -654,8 +596,6 @@
     }
   }
 
-  // a fill's opacity: a compact number field (the editor's .nf look, --size-label) at the end of
-  // the label row: the percent, then − and + flush right; the line an overlay over their hover
   .copa {
     position: relative;
     display: inline-flex;
@@ -684,7 +624,6 @@
       box-shadow: var(--focus-ring);
     }
 
-    // empty: what it is (100, or the section's), dimmed
     &.is-inherited .copa__pct {
       color: var(--text-quiet);
     }
@@ -751,7 +690,6 @@
     }
   }
 
-  // a role's contrast: one quiet line under its swatches, always there (no shift); a fail red
   .crole__contrast {
     @include ellipsis;
     margin: var(--space-1) 0 0;
@@ -773,7 +711,6 @@
     }
   }
 
-  // a theme card's reset: a 16px slot on its bar, before the chip, kept while empty
   .rcolors__reset {
     display: grid;
     place-items: center;
@@ -786,7 +723,6 @@
     }
   }
 
-  // Button's Color / Glass / Transparent: the editor's .seg, full width, on a row of its own
   .crole__ctl {
     display: flex;
     height: var(--size-control);
@@ -797,10 +733,6 @@
     flex: 1;
   }
 
-  // the swatches: field-style (.tf__input's radius and background), one control tall, on a
-  // 7-column grid so every box is the same size (5 slots, Transparent on fills, custom; a row
-  // without Transparent leaves the 7th empty); kept and greyed out (disabled) while Button
-  // isn't Color, so the row never changes height
   .swatches {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -831,12 +763,10 @@
       color: var(--c-text);
     }
 
-    // a color: a faint inner edge, so a slot the card's color still shows
     &[style*='--swatch'] {
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
     }
 
-    // the picked one: the field focus color as a 2px inner ring, a 1px gap inside it (nothing moves)
     &[aria-checked='true'],
     &.swatch--custom.is-set {
       box-shadow:
@@ -850,7 +780,6 @@
     }
   }
 
-  // the custom one picked: its color, the eyedropper on a small plate
   .swatch--custom.is-set i {
     display: grid;
     place-items: center;
@@ -861,7 +790,6 @@
     color: var(--c-text);
   }
 
-  // the theme's Templates fold: the curtain's Advanced
   .cfold__toggle {
     display: block;
     width: 100%;
@@ -903,7 +831,6 @@
     padding: 0 0 var(--space-2) var(--space-3);
   }
 
-  // the smart colors: small dashed swatches, read only (the rule on hover)
   .csmart {
     padding: var(--space-2) 0 0 var(--space-3);
   }

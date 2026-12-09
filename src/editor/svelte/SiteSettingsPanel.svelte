@@ -1,14 +1,3 @@
-<!--
-  Site settings (ui.panel 'site-settings', an area: ../areas.js): what is the same on every page.
-  Under its head (AreaHead.svelte: Back to areas) the site's name and details (site.json), its
-  search and share defaults (SEO: titles, description, share image, address, robots, language;
-  a page's own are in its Settings tab), where contact forms send (Forms), where uploaded images are
-  served from (site.json mediaUrl). Typography and Layout are in Theme (ThemePanel.svelte).
-  Per-page things stay on the page (sections; Motion: its animations, scroll backdrop and
-  curtain; Settings); the header's menu and labels are the Header site part in Pages
-  (HeaderPart.svelte). redirects.json is in Redirects (RedirectSettings.svelte). The default
-  timing, the Animations library and the Page entrance are in Animations (AnimationsPanel.svelte).
--->
 <script>
   import Field from './Field.svelte';
   import RedirectSettings from './RedirectSettings.svelte';
@@ -26,7 +15,6 @@
   import Switch from './Switch.svelte';
   import ThumbChoice from './ThumbChoice.svelte';
 
-  // live: reactive store (live.svelte.js); actions: setPanel (main.js)
   let { live, actions } = $props();
 
   const uid = $props.id();
@@ -35,7 +23,6 @@
     live.store.set(SITE, `/${key}`, value, { key: `text:${SITE}#/${key}`, source: 'panel' });
   }
 
-  // the banner's look: a default value is left out of site.json
   const PLACE_OPTIONS = [
     ['bottom', 'Bottom'],
     ['top', 'Top'],
@@ -50,18 +37,14 @@
   ];
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
   const bannerStyle = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerStyle'));
-  // the Style thumbnails show where the banner will sit: Place (top or bottom) and, for the
-  // pill, Side (left or right). Mini page 96×72; the bar spans it, the pill floats 8px in.
   const bannerPlace = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerPlace'));
   const bannerSide = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerSide'));
   const atTop = $derived(bannerPlace === 'top');
   const BAR_Y = $derived(atTop ? 1 : 58);
   const PILL = $derived({ x: bannerSide === 'left' ? 8 : 58, y: atTop ? 8 : 48 });
-  // the page's text lines sit at the end away from the banner
   const LINES = $derived(atTop ? 'M12 42h40M12 50h28M12 58h34' : 'M12 14h40M12 22h28M12 30h34');
   const setLook = (key, value) => set(key, value === BANNER_LOOK[key][0] ? undefined : value);
 
-  // the (i) tips of Name & Details and SEO fields, by key (the snippets below)
   const TIPS = { name: nameTip, title: titleTip };
 </script>
 
@@ -96,7 +79,6 @@
         options={languageOptions(live.get(SITE, '/lang'))}
         onchange={(value) => set('lang', value)}
       />
-      <!-- its lines kept free: the hint moves nothing -->
       <Hint class="lang-note">{langHint(live.get(SITE, '/lang') || 'en')}</Hint>
     </Field>
   </Collapsible>
@@ -204,7 +186,6 @@
       Custom code marked Needs consent runs only after Accept. Map, Video and Embed load either way.
       Off by default.
     </Hint>
-    <!-- always shown; while the banner is off, disabled with quiet colours -->
     <div
       class={['cookie-fields', !bannerOn && 'is-disabled', !bannerOn && 'is-seg-disabled']}
       inert={!bannerOn}
@@ -230,7 +211,6 @@
           onchange={(value) => setLook('cookieBannerStyle', value)}
         >
           {#snippet thumb(o)}
-            <!-- a mini page outline: the bar across the top or bottom, or the pill in a corner -->
             <svg viewBox="0 0 96 72">
               <rect class="mini__page" x="1" y="1" width="94" height="70" rx="4" />
               <path class="mini__lines" d={LINES} />
@@ -253,7 +233,6 @@
         onvalue={(value) => setLook('cookieBannerPlace', value)}
       />
       {#if bannerStyle === 'pill'}
-        <!-- last in the card: showing or hiding it only grows or shrinks the card's end -->
         <Field
           edit="{SITE}#/cookieBannerSide"
           label="Side"
@@ -285,16 +264,12 @@
     margin: var(--space-1) 0 0;
   }
 
-  // the banner's fields while the banner is off: disabled with quiet colours, the
-  // same size and place as when enabled
   .cookie-fields {
     display: grid;
     gap: var(--space-3);
   }
 
   .cookie-fields.is-disabled {
-    // Place and Side: SegmentedControl's disabled colours (the is-seg-disabled class above)
-
     :global(.tf__label),
     :global(.tf__name) {
       color: var(--c-text-faint);
@@ -306,7 +281,6 @@
     }
   }
 
-  // the mini page outline in the Style thumbnails
   .mini__page {
     fill: none;
     stroke: var(--c-text-muted);

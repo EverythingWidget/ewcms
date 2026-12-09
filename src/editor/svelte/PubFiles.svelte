@@ -1,10 +1,3 @@
-<!--
-  The files to publish (the Publish window), grouped as the data layer's status gives them
-  (content, sources, templates, theme, media, other) with a count per group. Per file: its
-  git status letter (A new, M modified, D deleted), path, then the number of changes for
-  content files, +/- lines for text files or the size for binary ones, and an optional note.
-  files: [{ path, name?, group?, status, changes?, added?, removed?, bytes?, note? }]
--->
 <script>
   import { plural } from '../lib/format.js';
   import { formatBytes, groupFiles } from '../lib/publish-list.js';
@@ -55,7 +48,6 @@
     }
   }
 
-  // Publish modal
   .pfile {
     display: flex;
     align-items: baseline;

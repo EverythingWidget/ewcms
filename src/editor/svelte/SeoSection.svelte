@@ -1,13 +1,3 @@
-<!--
-  A page's Settings tab (Pages, the page open, ui.pageTab 'page-settings'): the SEO Collapsible
-  card. It holds the address (PageAddress.svelte: renames it) and what search engines and
-  share cards say about the page in the preview, from its file's "meta" (src/render/seo.js).
-  A page: title, description, share image, noindex and canonical. A [param] page: its template's
-  defaults for every item page (an item's own name, summary and cover come first). Then a search
-  result and a share card as the build makes them, with the character counts search engines show.
-  Empty fields fall back to the site's defaults (Site settings > SEO). Every change is one
-  undo step; the preview's page itself does not change.
--->
 <script>
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -19,14 +9,11 @@
   import Hint from './Hint.svelte';
   import Collapsible from './Collapsible.svelte';
 
-  // live: reactive store (live.svelte.js); file: the page file of the preview
-  // actions: pagesOp (main.js: the Address renames the page on disk)
   let { live, file, actions } = $props();
 
   const uid = $props.id();
   const template = $derived(isTemplate(pageIdOf(file) || ''));
 
-  // the preview's page as the build sees it, with the editor's changes
   const seo = $derived.by(() => {
     const route = live.routeOf(ui.path);
     if (!route) return null;
@@ -36,14 +23,12 @@
   });
   const host = $derived(seo ? seo.url.replace(/^\w+:\/\//, '').replace(/\/$/, '') : '');
 
-  // what the site adds to every title (its titleTemplate: "… | Site name")
   const added = $derived.by(() => {
     const site = live.get(SITE, '') || {};
     return site.name ? fillTitle(site, '…') : '';
   });
   const get = (key) => live.get(file, `/meta/${key}`);
   const changed = (key) => live.changed(file, `/meta/${key}`);
-  // an empty value is removed: the page uses its default
   const set = (key, value) =>
     live.store.set(file, `/meta/${key}`, value === '' || value === false ? undefined : value, {
       key: `text:${file}#/meta/${key}`,
@@ -170,7 +155,6 @@
     text-transform: uppercase;
   }
 
-  // a search result: address, title (one line), description (two lines)
   .seo__serp,
   .seo__card {
     display: flex;
@@ -203,7 +187,6 @@
     -webkit-line-clamp: 2;
   }
 
-  // a share card: the image (1.91:1, as most sites crop it) above the text
   .seo__card {
     padding: 0 0 var(--space-3);
     overflow: hidden;

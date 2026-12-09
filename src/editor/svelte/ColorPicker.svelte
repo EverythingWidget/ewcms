@@ -1,14 +1,3 @@
-<!--
-  The editor's color picker, the body of a popover (ColorSlot.svelte): a saturation / brightness
-  square, a hue slider, then the tabs Hex / RGB / HSL / HSB (the last one used, ui.colorFormat,
-  is the one it reopens on) over one row of the eyedropper and the values. The square, the slider and the
-  values are one color; a drag or a typed value is onchange(#rrggbb) at once. The time the
-  picker is open is one undo step (ColorSlot holds the store key until it closes). No opacity: a
-  color is #rrggbb, nothing else is ever written. The values
-  row is the same height on every tab, and the eyedropper's room is kept where the browser has
-  none (window.EyeDropper), so switching tabs or browsers moves nothing.
-    value  #rrggbb       onchange(hex)
--->
 <script>
   import { untrack } from 'svelte';
   import Button from './Button.svelte';
@@ -39,12 +28,10 @@
     hsl: ['Hue', 'Saturation', 'Lightness'],
     hsb: ['Hue', 'Saturation', 'Brightness'],
   };
-  const EDGE = 8; // the rings' half: a handle at 0 or 100% stays inside its track
+  const EDGE = 8;
 
-  // the color as hue / saturation / brightness (a grey keeps its hue while it is dragged)
   let hsb = $state(rgbToHsb(hexToRgb(untrack(() => value))));
   const hex = $derived(rgbToHex(hsbToRgb(hsb)));
-  // changed from outside (a reset, an undo): follow it
   $effect(() => {
     const v = parseHex(value);
     if (v && v !== untrack(() => hex)) hsb = rgbToHsb(hexToRgb(v));
@@ -56,7 +43,6 @@
   }
   const fromHex = (h) => set(rgbToHsb(hexToRgb(h)));
 
-  // ---- the square (x: saturation, y: brightness) and the hue slider (y)
   const at = (e, axis) => {
     const r = e.currentTarget.getBoundingClientRect();
     const [from, size, to] =
@@ -70,7 +56,6 @@
     move(e);
   };
   const drag = (move) => (e) => e.currentTarget.hasPointerCapture(e.pointerId) && move(e);
-  // arrows: 1, with Shift 10
   function keys(e, step) {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[
       e.key
@@ -84,7 +69,6 @@
     keys(e, (x, y) => set([hsb[0], clamp(hsb[1] + x, 100), clamp(hsb[2] + y, 100)]));
   const keyHue = (e) => keys(e, (x, y) => set([clamp(hsb[0] + x - y, 360), hsb[1], hsb[2]]));
 
-  // ---- the values: a field shows what was typed in it while it has focus
   const format = $derived(ui.colorFormat);
   const chans = $derived(format === 'hex' ? [] : channelsOf(format, hsb));
   let editing = $state(null);
@@ -112,7 +96,6 @@
     set(hsbFromChannels(format, values));
   }
 
-  // ---- the eyedropper (Chromium's; its room stays where there is none)
   const dropper = typeof window !== 'undefined' && 'EyeDropper' in window;
   async function pickFromPage() {
     try {
@@ -220,7 +203,6 @@
     min-width: 0;
   }
 
-  // 288 − 16 padding = 272: a 248px wide, 224px tall square, 8px, the 16px hue slider
   .pk__stage {
     display: grid;
     grid-template-columns: 1fr 16px;
@@ -252,7 +234,6 @@
     background: linear-gradient(to bottom, red, yellow, lime, cyan, blue, magenta, red);
   }
 
-  // the handle: a white ring on the color it holds
   .pk__ring {
     position: absolute;
     z-index: 1;
@@ -272,7 +253,6 @@
     left: 50%;
   }
 
-  // the eyedropper's 32px, then the values: one 32px row whatever the tab (or the browser)
   .pk__vals {
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr);

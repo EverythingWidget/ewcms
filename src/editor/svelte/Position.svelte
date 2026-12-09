@@ -1,9 +1,3 @@
-<!--
-  A position picker: a button showing the picked spot (a small 3 x 3 icon, the spot filled, and
-  its name) that opens a Popover with the grid; a pick closes it.
-  options: [value, label] row by row (9 for axes 'both'; 3 for 'v', top to bottom, or 'h', left
-  to right); value / unset (shown when unset); onchange(value); disabled: dimmed in place.
--->
 <script>
   import Popover from './Popover.svelte';
 
@@ -41,8 +35,6 @@
   }
 </script>
 
-<!-- one axis: an alignment icon, a frame with two bars at its top / middle / bottom ('v') or
-     left / centre / right ('h'), i the place's index (0, 1, 2) -->
 {#snippet bars(i, size)}
   {@const at = [3, 5, 7][i] ?? 5}
   <svg class="pos__bars" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
@@ -110,7 +102,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the trigger: a control like a Select's button
   .pos {
     display: flex;
     gap: var(--space-2);
@@ -132,7 +123,6 @@
       background: var(--field-hover);
     }
 
-    // dimmed where it is (a Fill content box has no place)
     &:disabled {
       opacity: var(--o-disabled);
       cursor: default;
@@ -179,8 +169,6 @@
     transition: rotate var(--dur-fast);
   }
 
-  // the grid: joined 32px cells, centred in the popover; a dot in each, the picked cell light
-  // with a black dot
   .pos__grid {
     display: grid;
     grid-template-columns: repeat(var(--cols), 32px);

@@ -1,20 +1,5 @@
-<!--
-  Add widget: a modal of the widget types, a tile each (a sketch of the widget, its icon, name and
-  one line, all from the registry). The pointer or the arrow keys pick one (a 2px accent ring:
-  nothing moves), Enter or a click adds it, Esc or the backdrop closes.
-  Mounted once in App.svelte; a section's dashed Add widget button (SectionsList.svelte, the
-  template editor's) opens it with openWidgets({ at, types, onpick }) (modals.svelte.js), which
-  appends the widget to that section and opens it.
-    at      the section index the widget goes to
-    types   [{ value, label, icon, line, sketch }] the widget types on offer (the registry's)
-    onpick  (type, at) => …
-    title, crumb, hint  optional: the head's title and crumb, the hint (Add section's own)
-    thumbs  false: tiles without the sketch area (Add section: Empty section, the synced ones)
-  Add section (SectionsList.svelte) opens the same dialog with its own tiles.
--->
 <script module>
   const COLS = 5;
-  // a sketch with no drawing: two plain lines
   const PLAIN = ['w70 h8', 'w50 h4'];
 </script>
 
@@ -30,16 +15,13 @@
   let dialog = $state();
   let active = $state(0);
   const args = $derived(argsOf('widgets'));
-  const at = $derived(args?.at ?? 0); // the section the widget goes to
-  // the same dialog adds a section (SectionsList: Add section): its own title, crumb and hint,
-  // and tiles without a sketch area (thumbs false)
+  const at = $derived(args?.at ?? 0);
   const title = $derived(args?.title ?? `Add widget to Section ${at + 1}`);
   const crumb = $derived(args?.crumb ?? 'after its last widget');
   const hint = $derived(args?.hint ?? `Click or Enter adds it to Section ${at + 1} · arrows pick`);
   const thumbs = $derived(args?.thumbs ?? true);
   const types = $derived(args?.types || []);
 
-  /** Shown (openWidgets): on the first tile. */
   async function onopen() {
     active = 0;
     await tick();
@@ -71,8 +53,6 @@
   }
 </script>
 
-<!-- a widget's sketch: grey shapes, 2:1; `name` is its definition's `sketch` (not its type), the
-  drawing that type's (its definition's `drawing`, src/widgets/index.js), else two plain lines -->
 {#snippet sketch(name)}
   <span class="widgets-sk widgets-sk--{name}" aria-hidden="true">
     {#each widgetType(name)?.drawing ?? PLAIN as shape, i (i)}
@@ -169,7 +149,6 @@
     list-style: none;
   }
 
-  // the picked one: a ring (a shadow), so nothing moves or grows
   .widgets-tile {
     @include stack(var(--space-1));
     width: 100%;

@@ -1,10 +1,3 @@
-<!--
-  A page entrance curtain: a fixed total duration, the timeline (EntranceCurtainTimeline), one ease
-  for every step or per-step eases (Advanced), and every value as a number under Advanced.
-  All edits go through entrance-curtain.js. Animations' Page entrance section, under a
-  "Curtain" heading: the one curtain every page uses
-  (animations.json); a page only turns it off (Pages > a page > Page motion > Page entrance, EntrancePageCurtain.svelte).
--->
 <script>
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -15,11 +8,9 @@
   import { ANIMATIONS } from '../../render/files.js';
   import Hint from './Hint.svelte';
 
-  // gsap: the preview's, for the ease curves
   let { live, bridge, gsap } = $props();
 
   const edit = $derived(curtainEdits(live.store, ANIMATIONS, CURTAIN));
-  // Re-read after every store change.
   const plan = $derived.by(() => {
     return live.read(() => edit.plan());
   });
@@ -30,10 +21,8 @@
     return live.read(() => edit.sharedEase());
   });
   const value = (rel) => live.read(() => edit.shown(rel));
-  // "stay" is not stored (it is the gap before textOutStart): never marked changed.
   const changed = (rel) => rel !== '/stay' && live.changed(edit.file, edit.base + rel);
 
-  // Advanced open/closed: kept while switching tabs and across a refresh, like the sections.
   const advanced = $derived(ui.sections['curtain:advanced'] ?? false);
   const advancedId = $props.id();
 </script>
@@ -46,7 +35,6 @@
 
 <div class="entrance__box">
   <Field label="Total duration (s)" unsaved={changed('/total')}>
-    <!-- at the end of the first row, like a grid's Source edit button -->
     {#snippet actions()}
       <Button
         variant="ghost"
@@ -154,13 +142,10 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  /* Transition: timeline (EntranceCurtain.svelte) */
   :global(.entrance__note) {
     margin: var(--space-2) 0 0;
   }
 
-  /* One bordered curtain group: total, timeline, ease, Advanced (edge to edge: the box has no
-     side padding, its other parts 8px each). */
   .entrance__box {
     position: relative;
     margin: 0 0 var(--space-4);
@@ -175,7 +160,6 @@
     }
   }
 
-  /* Advanced sits on the bottom edge of the curtain box (same border). */
   .entrance__advanced {
     margin: 0;
     padding: 0;
@@ -184,7 +168,6 @@
     background: var(--black-a18);
   }
 
-  // caret + "Advanced", 40px tall; the caret turns down when open
   .entrance__toggle {
     display: block;
     width: 100%;
@@ -224,7 +207,6 @@
 
   .entrance__advanced-body {
     @include stack(var(--space-2));
-    // Same 6px rhythm as .tf__label → control and .entrance__note (title / field / help).
     padding: 0 var(--space-3) var(--space-3);
   }
 </style>

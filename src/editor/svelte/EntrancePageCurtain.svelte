@@ -1,12 +1,3 @@
-<!--
-  Pages > a page > Page motion > Page entrance: the page's curtain, plain fields under a "Curtain" heading. Site default
-  (the site's curtain, its timing in Animations > Page entrance) or Off (no curtain when you
-  navigate here: a page fade),
-  and the curtain's text: unset, the page's title (the placeholder); ✕ stores "" (No label:
-  none). A [param] page: the choice is for every item page (its template), the
-  text is the item's in the preview. One undo step each.
-    live  reactive store; onsettings  open Animations at its Page entrance section
--->
 <script>
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -27,7 +18,6 @@
     return text ? live.get(text.file, text.ptr) : undefined;
   });
   const textChanged = $derived(!!text && live.changed(text.file, text.ptr));
-  // what an unset text shows: the page's (or item's) title, before " | Site"
   const title = $derived(
     String(route?.title || '')
       .split('|')[0]
@@ -62,7 +52,6 @@
         onchange={(m) => setCurtainMode(live.store, page, m)}
       />
     </Field>
-    <!-- one line for both choices, so switching moves nothing -->
     <Hint flush class="page-curtain__note">
       {#if mode === 'off'}
         No curtain when you navigate here: a page fade.
@@ -71,7 +60,6 @@
       {/if}
       <Button variant="link" onclick={onsettings}>Page entrance settings</Button>
     </Hint>
-    <!-- unset: the page's title (the placeholder); "" (No label): none. One row for both. -->
     {#if stored === ''}
       <Field label={textLabel} unsaved={textChanged}>
         <div class="page-curtain__row">
@@ -106,7 +94,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the field with its ✕ at the end of its input's row (the label row above stays the field's)
   .page-curtain__field {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

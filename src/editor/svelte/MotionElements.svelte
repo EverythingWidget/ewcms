@@ -1,17 +1,3 @@
-<!--
-  Animated elements (data-anim: the hero's images, a heading's title, ...) in the Sections tab: a
-  widget's, under its card when its chevron is open (SectionCard.svelte), or the ones outside the
-  widgets (the curtain, the header: SectionsList.svelte's Outside the widgets card). Each row: its
-  data-anim name and the animation it uses; a click opens its motion editor under it
-  (AnimEditor.svelte, ui.anim; again: closed). In a widget (base: the widget's pointer) an element
-  with its own values there has the reset arrow (drops them: one undo step) and the yellow dot
-  while they are unsaved, both in rooms that are always kept (nothing moves).
-    elements  [{ el, id }] (page-motion.js motionSections, bridge.animElements())
-    base      its widget's pointer, /sections/<i>/widgets/<j>; '' outside the widgets
-    cfg, items, gsap, file, sections  for AnimEditor (animations.json as edited, the page's
-              animated elements, the preview's GSAP, the page file and its motion sections)
-    nested    under a widget's card (indented to its text), else a card's own list
--->
 <script>
   import ResetArrow from './ResetArrow.svelte';
   import AnimEditor from './AnimEditor.svelte';
@@ -32,7 +18,6 @@
     onlibrary,
   } = $props();
 
-  /** Drop an element's own values in its widget: one undo step. */
   function resetElement(id) {
     live.store.remove(file, layerPtr(null, { id }, 'element', base), {
       keep: keepFor('element'),
@@ -40,7 +25,6 @@
     });
   }
 
-  /** Open its motion editor (closed when it is open), the element shown in the preview. */
   function open(el) {
     if (ui.anim?.el !== el) bridge.reveal(el);
     openElement(el);
@@ -90,7 +74,7 @@
 
   .elist {
     @include stack(var(--space-1));
-    grid-template-columns: minmax(0, 1fr); // a wide editor never widens the list
+    grid-template-columns: minmax(0, 1fr);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -100,7 +84,6 @@
     }
   }
 
-  // under a widget's card: 4px below it, in line with its text (grip and chevron: 40px)
   .elist--nested {
     margin: var(--space-1) 0 0 40px;
   }
@@ -109,7 +92,6 @@
     position: relative;
   }
 
-  // [ its data-anim name | its animation ]: 32px
   .elist__item {
     width: 100%;
     display: flex;
@@ -136,13 +118,10 @@
       @include focus-ring;
     }
 
-    // the reset arrow's slot at the row's end, kept while empty (nothing moves when it shows)
     &.has-reset {
       padding-right: calc(var(--space-3) + 16px + var(--space-2));
     }
 
-    // unsaved changes to its own values in this widget: the yellow dot after its name, in its
-    // own room that is always kept (hidden while saved)
     .elist__id::after {
       @include unsaved-dot;
       content: '';
@@ -162,14 +141,11 @@
     @include ellipsis;
   }
 
-  // its animation: the quiet tag (as a widget row's)
   .elist__anim {
     flex: none;
     @include muted;
   }
 
-  // its own values in its widget: the shared reset arrow (ResetArrow.svelte, 16px here)
-  // over the row's end
   .elist__row > :global(.reset-arrow) {
     position: absolute;
     top: calc(50% - 8px);
@@ -177,7 +153,6 @@
     margin-left: 0;
   }
 
-  // its motion editor, under its row (under a widget: the card's width, out of the indent)
   .elist__editor {
     min-width: 0;
     padding: var(--space-3) 0 var(--space-2);

@@ -1,11 +1,3 @@
-<!--
-  Publish modal: what will be committed (every saved change in the site folder, grouped, plus
-  the unsaved edits when "Save first" is ticked), a commit message, then commit + push through
-  the data layer (src/editor/data/). Files Publish refuses (secrets, over 95 MB) are listed at
-  the top and Publish is off. Shows the result or the error (a conflict with its files); a
-  commit that wasn't pushed stays on this machine and can be pushed again. Mounted once in App.svelte, whose Publish buttons check the status first and then
-  call openPublish() (modals.svelte.js).
--->
 <script>
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { contentPath } from '../../render/files.js';
@@ -21,24 +13,21 @@
   import { defaultMessage, groupOfName } from '../lib/publish-list.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); actions: save({ quiet }), refreshStatus()
   let { live, actions } = $props();
 
   let dialog = $state();
   let textarea = $state();
-  let pub = $state(null); // the data layer's status() when it opened
-  let dirty = $state([]); // files with unsaved edits when it opened
-  let edits = $state(0); // number of unsaved edits
+  let pub = $state(null);
+  let dirty = $state([]);
+  let edits = $state(0);
   let saveFirst = $state(false);
   let message = $state('');
-  let touched = false; // the user typed a message: don't replace it
-  let phase = $state(''); // 'Saving…' | 'Publishing…' while busy
-  let retry = $state(''); // button label after an error: 'Try again' | 'Retry push'
-  let result = $state(null); // { ok: response } or { error }
+  let touched = false;
+  let phase = $state('');
+  let retry = $state('');
+  let result = $state(null);
 
   const branch = $derived(pub?.branch || 'main');
-  // The files the commit will have: the content files' names, the other files, and the list
-  // shown (saved files first, then the files with only unsaved edits).
   const others = $derived((pub?.files || []).filter((f) => !f.name));
   const blocked = $derived(pub?.blocked || []);
   const names = $derived(
@@ -69,12 +58,10 @@
       })),
   ]);
   const published = $derived(!!result?.ok);
-  // files to commit (not only commits to push)
   const toCommit = $derived(names.length + others.length);
   const sentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
   const changes = (file) => live.store.changes(file).length;
 
-  /** Shown (openPublish, after App.svelte refreshed ui.pub): what will be committed now. */
   async function onopen() {
     pub = $state.snapshot(ui.pub) || { files: [], ahead: 0 };
     dirty = live.store.dirtyFiles();
@@ -116,7 +103,6 @@
     } catch (err) {
       result = { error: err };
       if (err.kept) {
-        // The commit exists locally: only the push is left.
         saveFirst = false;
         dirty = [];
         pub.files = [];
@@ -289,7 +275,6 @@
     word-break: break-all;
   }
 
-  // the notes of a failed publish: 8px under what is above them
   :global(.pub-note) {
     margin-top: var(--space-2);
   }

@@ -1,21 +1,3 @@
-<!--
-  The body of a Content group (content-groups.js): a widget's settings (its type's config:
-  source, layout, ...) and fields, or the other texts of the page. Fields are in rows
-  (.fields): one field a row; in a list item two half fields share one (pairedHalves); a list field is a ListField.
-
-    g         the group
-    live      reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js)
-    sourceIds the files in content/en/sources/, for a list item's source
-    onsource  (file, item?, edit?): open Sources
-    bindings  a widget's: { binds(type), resolved(f), from } for its settings' pickers (Custom
-              or a property of its item) and a bound text's format (WidgetInspector.svelte,
-              Field.svelte); null: none
-    lead      snippet: first in the grid (the widget's source, WidgetSource.svelte)
-  A Text widget's text (type 'rich') isn't shown: it is edited in the preview only.
-  Settings and content share one .fields grid (all through Field, the same labels and gaps),
-  a 1px line between them when both are there. After the widget's own settings and fields:
-  **When a value is missing** (every widget; Hide / Show empty, config.missing).
--->
 <script>
   import Field from './Field.svelte';
   import LinkField from './LinkField.svelte';
@@ -35,7 +17,6 @@
 
   let { g, live, bridge, sourceIds, onsource, bindings = null, lead } = $props();
 
-  // a setting changes what the widget shows: the preview renders it again (structure)
   function setConfig(c, value) {
     live.store.set(g.file, c.ptr, value, {
       key: `config:${g.file}${c.ptr}`,
@@ -44,7 +25,6 @@
     });
   }
 
-  // ---- list fields (ListField.svelte): the whole list in one change, one undo step
   const listOf = (f) => [...(live.get(f.file, f.ptr) || [])];
   const setList = (f, list) =>
     live.store.set(f.file, f.ptr, list, { source: 'panel', structure: true });
@@ -61,27 +41,21 @@
     setList(f, list);
   }
 
-  /** A new item at the end; an image list opens the Media window to pick its images instead. */
   function addItem(f) {
     if (f.image !== null)
       return openMedia({ multi: { list: f.edit, item: f.item, image: f.image || '' } });
     setList(f, [...listOf(f), structuredClone(f.item)]);
   }
 
-  /** A list whose items have an image (the Hero's): ImageList.svelte, the image first. */
   const imageList = (f) => f.image !== null && f.items.every((fs) => fs.some(isImage));
   const isImage = (sub) => sub.type === 'image';
 
-  /** A list item's name in its bar: its label or title, else "<list> <n>". */
   function itemName(f, fields, i) {
     const own = fields.find((sub) => /\/(label|title)$/.test(sub.ptr));
     const text = own && live.get(own.file, own.ptr);
     return typeof text === 'string' && text.trim() ? text : `${f.label} ${i + 1}`;
   }
 
-  // a switch or a choice can change what the widget shows: rendered again
-  // a value with properties (elements) shows the item's: rendered again too
-  // an image too: its <img> (srcset, size) is the render's; there may be none yet (F75)
   function setValue(f, value) {
     const structure =
       f.type === 'image' ||
@@ -98,7 +72,6 @@
       structure,
       ...(typed ? { key: `text:${f.edit}` } : {}),
     });
-    // a List's Preset: its default columns (Row: 1, the others: 3)
     if (
       typeof f.ptr === 'string' &&
       f.ptr.endsWith('/config/template') &&
@@ -113,17 +86,12 @@
     }
   }
 
-  // a source's items (for the source fields' counts)
   const itemsOf = (id) => {
     const list = live.get(sourceFile(id), '/items');
     return Array.isArray(list) ? list : [];
   };
-  const itemOf = (f) => Number(parse(f.ptr)[0]) || 0; // a source field's item
-  // the fields shown: not a Text widget's text (edited in the preview only)
+  const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
   const fields = $derived(g.fields.filter((f) => f.type !== 'rich'));
-  // the widget settings shown: a source, a choice, a switch, a link (in the config's order);
-  // not the ones its definition puts in the Layout tab (`tab: 'layout'`: WidgetLayout.svelte)
-  // List Custom: config.custom + items are edited in ListLead (not here)
   const settings = $derived(
     g.config?.filter(
       (c) =>
@@ -135,7 +103,6 @@
         (c.type === 'source' || c.type === 'link' || c.options || c.type === 'boolean'),
     ) ?? [],
   );
-  // every widget: When a value is missing (config.missing)
   const missingPtr = $derived(
     g.widget ? `/sections/${g.widget.at}/widgets/${g.widget.j}/config/missing` : '',
   );
@@ -147,8 +114,6 @@
     });
 </script>
 
-<!-- one field: a Field (text, image, switch, choice), or a source field (a list item's
-     source, SourceField.svelte) -->
 {#snippet field(f, half, extra = {})}
   {#if f.type === 'source'}
     <SourceField
@@ -201,7 +166,6 @@
   {/if}
 {/snippet}
 
-<!-- fields in rows: a half field shares its row with the next half -->
 {#snippet rows(fields, extra = {})}
   {@const halves = pairedHalves(fields)}
   <div class="fields">
@@ -213,8 +177,6 @@
   </div>
 {/snippet}
 
-<!-- a widget setting (config): a source field (SourceField.svelte: its source only), a Select
-     (select), a switch (boolean) through Field, or a link (LinkField) -->
 {#snippet option(c)}
   {@const value = live.get(g.file, c.ptr)}
   {#if c.type === 'source'}
@@ -255,15 +217,12 @@
   {/if}
 {/snippet}
 
-<!-- one grid (.fields): the widget settings (the widget's item, `lead`, and its config), a line, then
-     the content fields; a list field takes a whole row -->
 <div class="fields">
   {@render lead?.()}
   {#each settings as c (c.key)}{@render option(c)}{/each}
   {#if (lead || settings.length) && fields.length}<hr class="fields__line" />{/if}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
-      <!-- v2: a widget's own fields each take a whole row (only a list item's pairs share one) -->
       {#each run.fields as f (f.edit)}{@render field(f, false)}{/each}
     {:else}
       {@const f = run.list}
@@ -311,7 +270,6 @@
 </div>
 
 <style lang="scss">
-  // between the widget settings and the content: a full row, 1px
   .fields__line {
     margin: var(--space-1) 0;
     border: 0;

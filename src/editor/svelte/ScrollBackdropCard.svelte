@@ -1,10 +1,3 @@
-<!--
-  A page's Page motion tab (PageMotionPanel.svelte), first, before the Page entrance card: the Scroll
-  backdrop card, a section card (Collapsible.svelte) whose second line sums it up ("On" or
-  "Off"). Inside it, the page's backdrop (ScrollBackdrop.svelte: page.backdrop, its images and how they
-  change as the visitor scrolls).
-    live  reactive store; file  the page file
--->
 <script>
   import ScrollBackdrop from './ScrollBackdrop.svelte';
   import Collapsible from './Collapsible.svelte';
@@ -13,7 +6,6 @@
 
   let { live, file } = $props();
 
-  // On: shown (an image, not switched off), as the backdrop's switch
   const backdrop = $derived.by(() => {
     const b = live.get(file, '/backdrop');
     if (!isObject(b)) return 'Off';

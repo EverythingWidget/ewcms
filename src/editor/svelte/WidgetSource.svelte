@@ -1,22 +1,3 @@
-<!--
-  A widget's source, first in its Content tab (WidgetInspector.svelte; src/render/layout/source.js):
-    Source       Item / All (a list widget) · From URL · None · Custom (a List: config.custom),
-                 one segmented row; From URL only on a [param] page (greyed elsewhere, its
-                 tooltip says why). Its label is a field's own (the List's tip: `tip`).
-    the item     Item: the item selector (SourceField.svelte, an item); All and From URL: its
-                 source (the same selector, a list)
-    Match the address
-                 From URL: a row per param of the page's address, [ where | [person] | = | property ▾ ]:
-                 the source property it must equal (default: the property of the same name, else
-                 slug),
-                 or Any (no rule: not filtered; not on the main widget, the menu says why). A
-                 property the source doesn't have: the row in red and a note under the rows
-    what it shows  one line: how many items match (the properties show the first)
-    Main widget   on a [param] page: a switch, on: this widget decides which pages exist (the
-                 page's "main"; turning it on makes it From URL), its hint how many are built
-  Stored as the widget's "source" ({ mode, from, id | where }), every change one undo step that
-  renders the widget again. ui.focusParam (the page head's warning) focuses a param's row.
--->
 <script>
   import Field from './Field.svelte';
   import { tick } from 'svelte';
@@ -35,8 +16,6 @@
   import Hint from './Hint.svelte';
   import ErrorRow from './ErrorRow.svelte';
 
-  // g: the widget's group; base: its pointer; list: a list widget (All instead of Item); shown:
-  // what it shows on the page in the preview (widgetItems)
   let {
     g,
     live,
@@ -54,13 +33,11 @@
   const NO_SOURCES = 'No lists in Sources yet: add one first (Sources, at the bottom of the panel)';
   const ANY_WHY =
     'Not on the main widget: it decides which pages exist, so each address must match real items (no match shows the 404 page). A param it ignores would make the same page under many addresses.';
-  // what a URL part can be compared with: one value, not images, long texts or lists
-  const MATCHABLE = [...MATCH_TYPES, 'select']; // and a widget's select field
-  const ANY = ''; // the Select's value for Any (no rule)
+  const MATCHABLE = [...MATCH_TYPES, 'select'];
+  const ANY = '';
 
   const pageId = $derived(pageIdOf(g.file) || '');
   const params = $derived(isTemplate(pageId) ? paramsOf(pageId) : []);
-  // (read on its own: the store changes a value in place, so the widget stays the same object)
   const source = $derived.by(() => {
     const v = live.get(g.file, `${base}/source`);
     return sourceOf({ source: v }) ? structuredClone(v) : null;
@@ -81,7 +58,6 @@
   };
   const nameOf = (id, it) => itemName(it, schemaFor(live.store, sourceFile(id)));
 
-  // ---- the main widget
   const mainId = $derived.by(() => {
     return live.get(g.file, '/main');
   });
@@ -102,7 +78,6 @@
       : { text: 'Off: no widget is the main widget, so no pages are built', warn: true };
   });
 
-  // ---- writing it
   const set = (next) =>
     live.store.set(g.file, `${base}/source`, next ?? undefined, {
       source: 'panel',
@@ -127,23 +102,16 @@
       if (m === 'none') return toNone();
       if (m === 'all') return set({ mode: 'all', from });
       if (m === 'url') return set(urlSource(live.content, from, params));
-      // Item: the one it shows now, else the source's first
       const it = shown?.item ?? itemsOf(from).find((i) => typeof i?.id === 'string');
       if (it) set({ mode: 'item', from, id: it.id });
     };
-    // leaving Custom: clear custom with the source mode, one undo step
     if (custom) live.store.batch(() => (clearCustom(), apply()), { source: 'panel' });
     else apply();
   }
-  /**
-   * None: the widget's own texts. A setting that showed the item's value keeps it as its own text
-   * (a text: what it showed; anything else: its default), one undo step.
-   */
   function toNone() {
     const sources = live.content?.sources || {};
     const keys = new Set((schema?.properties || []).map((f) => f.key));
     const scope = { item: shown?.item, keys, sources };
-    // a property element: what it showed, as text; a source's name ({people}) needs no item: kept
     const own = (v, key) => {
       if (isElements(v)) {
         const parts = v.map((p) =>
@@ -173,7 +141,6 @@
       { source: 'panel' },
     );
   }
-  /** The rule of `param` set to `property` (ANY: no rule), the others kept, in address order. */
   function setRule(param, property) {
     const rules = params
       .map((p) =>
@@ -195,7 +162,6 @@
     );
   }
 
-  // ---- the param rows
   const properties = $derived([
     SLUG,
     ...(schema?.properties || [])
@@ -248,7 +214,6 @@
   const missing = $derived(rows.find((r) => r.missing));
   const unused = $derived(rows.filter((r) => r.property === ANY).map((r) => `[${r.param}]`));
 
-  // ---- what it shows
   const showsLine = $derived.by(() => {
     if (custom || !source) return null;
     const n = shown?.items.length ?? 0;
@@ -264,7 +229,6 @@
     return { text: list ? match : `${match} · the properties show the first`, miss: false };
   });
 
-  // the page head's warning: this widget's row of that param, in view and focused
   let el = $state();
   $effect(() => {
     const at = ui.focusParam;
@@ -395,7 +359,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // a whole row of the fields grid, its parts 12px apart
   .bs {
     @include stack(var(--space-3));
     grid-column: 1 / -1;
@@ -413,7 +376,6 @@
     @include stack(var(--space-1));
   }
 
-  // [ where | [person] | = | property ▾ ]: 32px
   .bs__rule {
     @include row(var(--space-2));
     height: var(--size-control);
@@ -428,7 +390,6 @@
     text-transform: uppercase;
   }
 
-  // the param: the widget accent, as in the page head's path
   .bs__param {
     flex: none;
     min-width: 72px;
@@ -468,7 +429,6 @@
     }
   }
 
-  // what it shows: one muted line; nothing: the notice color
   .bs__shows {
     @include row(var(--space-2));
     @include muted;

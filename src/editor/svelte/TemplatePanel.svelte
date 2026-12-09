@@ -1,24 +1,3 @@
-<!--
-  An item template open (Templates: ui.target { kind: 'item-template', id }):
-  its file content/templates/<id>.json edited like a page, the preview its List of one sample
-  item (src/widgets/list/template-preview.js). Two tabs:
-    Widgets     the always-selected section card (SectionCard.svelte) of its widgets, with
-                WidgetRow rows and Add widget (SectionToolbar, add only when no widget is
-                selected: a new widget goes on the grid below the others, following the one above it). A row
-                selects that widget in the preview and vice versa; a selected widget has the
-                same toolbar actions as a page widget (gear, locate, eye, copy, trash) and
-                its settings in the same pop-up (WidgetPopup.svelte: Content and Layout; only
-                the fields that apply to a template, TemplateWidgetFields.svelte). Delete is
-                one undo step, in place. It is placed and sized on the preview grid: the
-                Grid Engine, the overlay's drag, resize and links (../overlay.js).
-    Settings    its Name (as in a List’s Template picker), Whole item clickable (the whole
-                item opens the item’s page), and the preview line. Columns (the preview’s:
-                the item as wide as in a List of 1–6 columns; preview.columns, never a
-                List’s) sits above the preview frame (TemplateCols.svelte).
-  The file is one section (src/widgets/list/item-grid.js): its widgets at
-  /sections/0/widgets, as a page section’s. Templates are site-wide (no language): every List
-  using one shows the edit on Save.
--->
 <script>
   import { ui, selectWidgets, openPopup } from './ui.svelte.js';
   import Field from './Field.svelte';
@@ -41,7 +20,6 @@
   } from '../lib/item-template.js';
   import Hint from './Hint.svelte';
 
-  // live: the reactive store (live.svelte.js)
   let { live, bridge = null } = $props();
 
   const id = $derived(ui.target.id);
@@ -51,7 +29,6 @@
   });
   const section = $derived(itemSection(tpl));
   const widgets = $derived(Array.isArray(section?.widgets) ? section.widgets : []);
-  // the sample's source: its properties are the chips' names and the binds offered
   const from = $derived(sampleSource(live.content, tpl));
   const schema = $derived(from ? schemaOf(live.content, from) : null);
   const used = $derived(templateProperties(widgets));
@@ -85,8 +62,6 @@
       'View',
       listProps[0]?.[0] || 'images',
     );
-  // where the item's widgets show now (the preview's rows.js: --fr / --frs), so a new widget
-  // goes below the lowest one as it is seen (an Auto one's real height counts)
   const shownRows = () =>
     Object.fromEntries(
       [...(bridge?.doc?.querySelectorAll('.sec--item > [data-tw]') || [])].map((el) => [
@@ -107,7 +82,6 @@
       openPopup();
     }
   };
-  // onePerTemplate / noNesting / clearsClickable: the type's declaration (src/widgets/index.js)
   const ofType = (w) => widgetType(w?.type);
   const blocked = (type) => {
     const d = widgetType(type);
@@ -119,10 +93,8 @@
   const card = $derived({
     id: section?.id || 'sec-tpl',
     name: (typeof tpl?.name === 'string' && tpl.name.trim()) || '',
-    // title from role so WidgetRow shows Type / role (nameOf reads title, not role)
     widgets: widgets.map((w) => (w?.role && !w.title ? { ...w, title: w.role } : w)),
   });
-  // Add widget: the modal (WidgetsModal.svelte) with this template's types
   const addWidget = () => openWidgets({ at: 0, types: typeTiles, onpick: (type) => pickAdd(type) });
   const typeTiles = $derived(
     STACK_TYPES.filter(([type]) => !blocked(type)).map(([type]) => {

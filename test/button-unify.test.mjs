@@ -74,10 +74,6 @@ test('Button has exactly five looks: default, primary, danger, ghost, link; no s
     .filter((n) => !['solo', 'wide', 'start'].includes(n))
     .sort();
   assert.deepEqual(looks, ['danger', 'ghost', 'link', 'primary']);
-  // the looks the comment lists are the same five (default has no class)
-  const doc = s.slice(0, s.indexOf('<script>'));
-  const listed = [...doc.matchAll(/^\s+(?:variant\s+)?\|?\s*'([a-z]+)' \(/gm)].map((m) => m[1]);
-  assert.deepEqual([...new Set(listed)].sort(), ['danger', 'default', 'ghost', 'link', 'primary']);
   // no size prop (the only heights are --size-control)
   assert.doesNotMatch(s, /\bsize\s*=/);
   assert.doesNotMatch(s, /btn--(?:small|tiny)/);

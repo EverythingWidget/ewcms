@@ -1,26 +1,3 @@
-<!--
-  A dropdown instead of the native <select>: a button (role combobox) and a listbox (Dropdown,
-  on the Popover shell: no tip, 4px gap, width="fit"). Focus stays on the button; the active
-  option is aria-activedescendant. The trigger owns type-ahead and opening; the list owns
-  keys while it is open (↑/↓, Home/End, Enter/Space, Esc/Tab).
-  Props:
-    value        the picked option's value: bind:value, or a value the parent updates on onchange
-    options      [{ value, label, hint?, note?, disabled? }], or groups
-                 [{ group, options: [...], rule? }] (note: a line under the option, e.g. why it is
-                 off; rule: a thin divider above the group, only when a group before it also shows)
-    placeholder  shown when no option has the value
-    id           for <label for>; aria-label when there is no label
-    onchange     (value, option) on a pick; with it the parent owns the value
-    option       snippet (option) for an option's content; default: label + hint
-    selected     snippet (option) for the button's content; default: label
-    compact      a 24px button as wide as its value (a label row's picker); the list is
-                 align="end" and width="fit"
-    search       a search field's placeholder: on, the list opens with the groups marked
-                 { pinned: true } at its top, then the field (it takes the focus: typing filters the
-                 other groups by label and hint, the matched letters in the accent, a group with
-                 none hidden; the first result active, Enter picks it, ↑/↓ move, Esc closes),
-                 then the other groups scrolling under them, each option its hint on a row under it
--->
 <script>
   import { tick } from 'svelte';
   import Dropdown from './Dropdown.svelte';
@@ -45,11 +22,10 @@
   const optionId = (i) => `${listId}-${i}`;
 
   let open = $state(false);
-  let active = $state(-1); // index into flat
+  let active = $state(-1);
   let button = $state();
 
   const all = $derived(options.some((o) => o.options) ? options : [{ group: '', options }]);
-  // searched: the pinned groups always, the others' options whose label or hint has the query
   let query = $state('');
   const q = $derived(search ? query.trim().toLowerCase() : '');
   const hits = (o) =>
@@ -68,7 +44,6 @@
   const rest = $derived(search ? groups.filter((g) => !g.pinned) : groups);
   const flat = $derived([...top, ...rest].flatMap((g) => g.options));
   const pinned = $derived(top.flatMap((g) => g.options));
-  // a text cut around the query's first match: [before, match, after] (no match: [text])
   const cut = (text) => {
     const s = String(text ?? '');
     const at = q ? s.toLowerCase().indexOf(q) : -1;
@@ -84,7 +59,6 @@
     if (search) tick().then(() => input?.focus());
   }
 
-  // closed (a pick, Esc): the focus back on the button when it was in the search field
   function close() {
     const back = search && document.activeElement === input;
     open = false;
@@ -92,16 +66,14 @@
     if (back) button?.focus();
   }
 
-  // typed in the search field: the first result active (none typed: the picked one)
   function onsearch() {
     const first = top.reduce((n, g) => n + g.options.length, 0);
     const at = q ? (first < flat.length ? first : -1) : flat.indexOf(current);
-    active = at >= 0 || q ? at : nextOption(flat, -1, 1); // nothing matches: nothing outlined, Enter does nothing
+    active = at >= 0 || q ? at : nextOption(flat, -1, 1);
     const scroll = document.getElementById(listId)?.querySelector('.dd__scroll');
     if (scroll) scroll.scrollTop = 0;
   }
 
-  // the focus left the button or the field: closed, unless it went from one to the other
   function blur(e) {
     const to = e.relatedTarget;
     if (to && (to === button || to === input)) return;
@@ -118,7 +90,6 @@
 
   let typed = '';
   let typedAt = 0;
-  /** Type-ahead: the next option whose label starts with what was typed in the last 0.5s. */
   function typeAhead(key) {
     typed = (Date.now() - typedAt > 500 ? '' : typed) + key.toLowerCase();
     typedAt = Date.now();
@@ -132,7 +103,6 @@
 
   function onkeydown(e) {
     const { key } = e;
-    // searching: a letter typed on the button opens the list with it in the field
     if (
       search &&
       !open &&
@@ -148,7 +118,6 @@
       onsearch();
       return;
     }
-    // the search field's own keys (letters, Space, Home/End type); list keys are Dropdown's
     if (search && e.currentTarget === input) return;
     if (key.length === 1 && key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const j = typeAhead(key);
@@ -278,8 +247,6 @@
       box-shadow: var(--focus-ring);
     }
 
-    // in a label row: --size-label (24px), its value's width (at most 70% of the row), the list
-    // align="end" and width="fit"
     &.is-compact {
       flex: 0 1 auto;
       gap: var(--space-1);
@@ -317,7 +284,6 @@
     font-size: var(--fs-xs);
   }
 
-  // the search field: a filled 32px row, its icon and placeholder muted
   .sel__search {
     @include row(var(--space-2));
     height: var(--size-control);
@@ -355,7 +321,6 @@
     line-height: 16px;
   }
 
-  // the query's letters
   .sel__mark {
     background: none;
     color: var(--c-accent);
@@ -366,7 +331,6 @@
     color: var(--c-text-muted);
   }
 
-  // why an option is off: a muted paragraph under it, the option's width
   .sel__note {
     flex-basis: 100%;
     color: var(--c-text-muted);

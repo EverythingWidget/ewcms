@@ -1,24 +1,3 @@
-<!--
-  The page's sections in the Sections tab (src/render/layout/): a card each (SectionCard.svelte:
-  its title and its widgets count, which opens its widgets inside the card; the selected one's
-  tools are SectionToolbar.svelte's, over the body), then the dashed Add section card, which adds an empty
-  section after the last one. A click on a card selects it (ui.selSection: its section shown in
-  the preview, overlay.js); a double click (or the toolbar's gear) opens its settings pop-up (onsection); both
-  scroll the preview to the section (reveal.js locate, as Locate does; only from here, never for a
-  selection made in the preview); a widget's
-  row opens its settings (onopen), as a click on the widget in the preview does. Widgets have no
-  order here: they are placed in the preview. Every change is one undo step (layout-ops.js).
-  A page's widgets show their motion in the same tree (motion, onlibrary: SectionCard.svelte's
-  motion), and after Add section the animated elements outside the widgets (the curtain, the
-  header: Outside the widgets, Fixed elements), each with its own motion editor
-  (MotionElements.svelte).
-  A synced section on a page (a reference, content/en/synced/): a locked, dimmed card
-  "Synced · <name>" with a lock, Edit (its own view: main.js ui.openSynced) and Detach (a page
-  section of its own again, one undo step); it is selected and moved like the others.
-  Add section opens the Add widget dialog (WidgetsModal) as Add section: Empty section, then each
-  synced section not on this page yet ("Synced section · used on N pages"). A synced section's
-  own view (its file is the synced one) has no Add section: it is one section.
--->
 <script>
   import { tick } from 'svelte';
   import Button from './Button.svelte';
@@ -42,8 +21,6 @@
     return Array.isArray(list) ? list : [];
   });
 
-  // ---- motion (a page): animations.json as edited, the preview's GSAP and animated elements
-  // (re-read when it shows another page), its widgets and the elements inside each
   const cfg = $derived(motion ? live.current(ANIMATIONS) : null);
   const gsap = $derived.by(() => {
     ui.previewVersion;
@@ -60,14 +37,11 @@
       motionSections(file ? live.get(file, '/sections') : null, bridge.doc, items),
     );
   });
-  // a synced section on a page is locked: its widgets render without data-widget (nothing in it
-  // is picked), but they are its widgets all the same, not "outside the widgets"
   const outside = $derived(
     items.filter((it) => !it.el.closest('[data-widget]') && !it.el.closest('[data-synced]')),
   );
   const mctx = $derived(motion ? { tree, bridge, cfg, items, gsap, onlibrary } : null);
 
-  // ---- synced sections: a reference's name (its file's), the ones Add section offers
   const syncedName = (id) => live.get(syncedFile(id), '/name') || id;
   const isSyncedView = $derived(docKindOf(file) === 'synced');
   const tiles = $derived.by(() => {
@@ -104,7 +78,6 @@
     if (detachSynced(live.store, file, at)) undoToast(live.store, 'Section detached');
   }
 
-  // Add section: an empty section (or synced section `synced`) after the last one, scrolled into view
   async function add(synced) {
     if (synced) addSyncedSection(live.store, file, synced);
     else addSection(live.store, file);
@@ -117,8 +90,6 @@
       ?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   }
 
-  // a click selects one section (scrolled to); Ctrl/Cmd+click adds or removes one, Shift+click
-  // selects from the one clicked last: several sections (their toolbar: Delete them)
   function pick(e, id) {
     const ids = sections.map((x) => x.id);
     const sel = ui.selSections.length ? ui.selSections : ui.selSection ? [ui.selSection] : [];
@@ -137,9 +108,6 @@
     locate(bridge, id);
   }
 
-  // hover sync: a section card the pointer is over shows its section in the preview
-  // (overlay.js), as does a widget's section card (ContentPanel's [data-peek-section]); one
-  // hovered in the preview shows its card here (.is-peek)
   $effect(() => {
     const over = (e) => {
       const n = e.target.closest?.('[data-section^="sec-"], [data-peek-section]');
@@ -237,12 +205,10 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // Fixed elements: how many, quiet in its bar
   .count {
     @include muted;
   }
 
-  // a synced section card's lock: quiet, the bar's small size
   .synced-lock {
     color: var(--c-text-muted);
     font-size: var(--fs-sm);

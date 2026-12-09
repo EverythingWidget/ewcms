@@ -1,7 +1,3 @@
-<!--
-  The toasts of toasts.svelte.js, bottom left, newest last. A popover in the top layer, shown
-  again for every new toast: above an open window (Media, Pages, ...) too.
--->
 <script>
   import Button from './Button.svelte';
   import { toasts, dismiss } from './toasts.svelte.js';
@@ -9,7 +5,7 @@
 
   let box = $state();
   $effect(() => {
-    const last = toasts.at(-1)?.id; // a new toast: on top of whatever opened since
+    const last = toasts.at(-1)?.id;
     if (!box) return;
     if (box.matches(':popover-open')) box.hidePopover();
     if (last) box.showPopover();
@@ -78,7 +74,6 @@
     padding: var(--space-3) 36px var(--space-3) var(--space-4);
     border-radius: var(--radius-lg);
     animation: fade var(--dur-base);
-    // solid like the dialogs: no see-through, no blur
     @include surface(var(--c-card));
     background: var(--c-card);
     box-shadow:

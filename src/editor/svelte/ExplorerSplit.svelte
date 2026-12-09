@@ -1,18 +1,3 @@
-<!--
-  A list + detail explorer window (Sources, and the same pattern for Media): below 640px (the
-  window's own width, lib/explorer-split.js) one pane at a time; the detail slides in from the
-  right over the list as an opaque card with a left-edge shadow (no fade, no opacity). At 640px
-  and above the list and the detail sit side by side, unchanged. prefers-reduced-motion: no
-  slide, the pane is just there or not. The header on a narrow window is per pane, so it slides
-  with the detail.
-    open       the detail is shown (narrow only; wide always shows both)
-    columns    the wide grid (default: the Sources list, minmax(240px, 320px) 1fr)
-    narrow     bindable: true when the window is under 640px
-    head       the wide window's one header (ExplorerHead)
-    listHead   the narrow list's header (Back to the files / the root)
-    detailHead the narrow detail's header (Back to the list; slides with the pane)
-    listPane, detailPane  the two panes' bodies
--->
 <script>
   import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
 
@@ -89,7 +74,6 @@
     overflow: hidden;
   }
 
-  // the pane body (the list, the fields) fills and scrolls under its header
   .exsplit__list > :global(:not(.exsplit__head)),
   .exsplit__detail > :global(:not(.exsplit__head)) {
     min-height: 0;
@@ -112,7 +96,6 @@
     grid-row: 1;
   }
 
-  // an opaque card over the list (the surface is the window's, .modal__box); no fade
   .exsplit.is-narrow .exsplit__detail {
     position: absolute;
     inset: 0;

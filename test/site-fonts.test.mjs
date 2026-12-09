@@ -54,7 +54,7 @@ test('siteFonts: the faces renamed, url()s absolute, the stacks pointing at them
   );
 });
 
-test('the Style list: display styles in the site display font, the rest in its body font; the exception said', () => {
+test('the Style list: display styles in the site display font, the rest in its body font', () => {
   const src = fs.readFileSync(
     new URL('../src/editor/svelte/WidgetToolbar.svelte', import.meta.url),
     'utf8',
@@ -63,5 +63,4 @@ test('the Style list: display styles in the site display font, the rest in its b
   assert.match(src, /--sty-display: \$\{/);
   assert.match(src, /font-family: var\(--sty-display, inherit\)/);
   assert.match(src, /font-family: var\(--sty-body, inherit\)/);
-  assert.match(src, /exception/i);
 });

@@ -1,36 +1,3 @@
-<!--
-  A titled box that never closes: a title bar, an optional `bar` snippet for controls, a body,
-  and an optional `foot`. Used as the chrome for Collapsible (a Card that opens and closes) and
-  for a page's section (SectionCard.svelte). Click-select and double-click-enter are card-level
-  jobs (a section you pick and open settings for); Collapsible does not use them.
-
-    title     the bar title (small caps; a section card turns that off)
-    name      optional: what it is, on a second line in the accent color
-    id        data-section, to find the section (e.g. scroll to it)
-    off       dimmed: the title muted; without data-card the body is dimmed too
-    unsaved   unsaved changes in it: the yellow dot after the title (its room always kept:
-              no layout shift)
-    class     extra class on the section
-    bar       snippet: controls at the right of the bar (count, buttons, a switch), each 20px tall
-    children  the body
-    foot      optional: more body under the inner (a page section's widgets)
-    stack     the bar in two rows: the title alone on the first (it wraps in full), the `bar`
-              snippet's controls on a second, from the left edge
-    danger    the card's border red (a delete confirm over it)
-    over      snippet: drawn over the whole card at its size (a confirm), inside its border
-    selected  its border white 70% (the selected card); hovered 40% (editor.scss)
-    onenter   optional: a double click on the card goes in (a page section's settings)
-    onselect  optional: a click on the card selects it. data-card is set when either is passed.
-              Neither a click nor a double click on its controls (buttons, switches, fields,
-              links, a widget's row, a confirm) or while `danger`.
-    toggle    optional: the title is a button that calls this (Collapsible's open/close)
-    expanded  aria-expanded on that button
-    inert     the body is inert (Collapsible: closed)
-    body      bindable: the body element (Collapsible GSAP)
-    onbar     click on the bar (Collapsible: toggle, ignoring the bar's own controls)
-    end       snippet: after the bar controls (Collapsible's caret)
-    onclick, ondblclick, onmousedown  forwarded when onenter/onselect are not used
--->
 <script>
   let {
     title,
@@ -62,17 +29,14 @@
   const uid = $props.id();
   const isCard = $derived(!!(onenter || onselect));
 
-  // a card (onenter / onselect): a click selects it, a double click goes in; not on its controls
   const CONTROLS =
     'a, button, input, select, textarea, label, [contenteditable], [data-row], [role="group"], [role="alertdialog"]';
   const free = (e) => isCard && !danger && !e.target.closest?.(CONTROLS);
   const pick = (e) => free(e) && onselect?.(e);
   const enter = (e) => free(e) && onenter?.();
-  // no word selected by a double click on the card (its fields still select)
   const noSelect = (e) => e.detail > 1 && free(e) && e.preventDefault();
 </script>
 
-<!-- a card's click and double click are pointer shortcuts: the keyboard has the section toolbar -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 
 <section
@@ -131,8 +95,6 @@
   .card {
     display: flex;
     flex-direction: column;
-    // the top: the bar's (all of the header a click target); the sides: the bar's and the
-    // inner's (a foot's line is edge to edge)
     padding: 0 0 var(--space-3);
     position: relative;
     border: 1px solid transparent;
@@ -140,14 +102,10 @@
     background: var(--c-card);
     border-radius: var(--radius-lg);
 
-    // its own 1px border, red: no size change
     &.is-danger {
       border-color: var(--c-danger);
     }
 
-    // the bar's fill would otherwise paint over the rounded corners and this 1px ring
-    // (selected / hover / danger). On top of the sticky bar; clicks pass through.
-    // overflow: hidden is off: it would clip focus rings, a lifted widget row, and break sticky.
     &::after {
       content: '';
       position: absolute;
@@ -160,8 +118,6 @@
     }
   }
 
-  // the title, then on the right whatever the `bar` snippet adds; every item is 20px tall
-  // (a toggle with a name has a second 20px line)
   .card__bar {
     display: flex;
     padding: var(--space-3) var(--space-2) 0;
@@ -174,7 +130,6 @@
     text-transform: uppercase;
     color: var(--c-text-dim);
     background: inherit;
-    // inside the card's top corners so the fill doesn't square over the ring
     border-start-start-radius: var(--radius-lg);
     border-start-end-radius: var(--radius-lg);
 
@@ -183,7 +138,6 @@
     }
   }
 
-  // the title, with the name under it (a button when Collapsible passes `toggle`)
   .card__head {
     flex: 1;
     min-width: 0;
@@ -200,7 +154,6 @@
     color: inherit;
     cursor: default;
 
-    // the name under the title, like .grp__title strong
     strong {
       font-weight: 400;
       color: var(--c-brand);
@@ -219,7 +172,6 @@
     }
   }
 
-  // two rows: the title alone (wraps), then the controls from the left
   .card--stack > .card__bar {
     flex-wrap: wrap;
     row-gap: var(--space-2);
@@ -234,7 +186,6 @@
     overflow: hidden;
   }
 
-  // its parts a column with gaps (not margins on them: a part keeps its own margins)
   .card__inner {
     display: flex;
     flex-direction: column;
@@ -250,7 +201,6 @@
     padding: var(--space-3) var(--space-2) 0;
   }
 
-  // no body (a list card: its widgets only): the foot right under the bar
   .card__inner:empty {
     display: none;
   }
@@ -259,8 +209,6 @@
     margin-top: 0;
   }
 
-  // unsaved: the yellow dot right after the title, its room always kept (hidden while saved),
-  // so the title never moves
   .card__title::after {
     @include unsaved-dot;
     content: '';

@@ -1,21 +1,3 @@
-<!--
-  A list in a panel: each item in a box with a grip (its drag handle), its name and Remove, its
-  fields below (the `item` snippet), and an Add button at the end. Drag the grip, or Alt+↑/↓ in
-  the item, to move it: the drag as ImageList's (a press moves SLACK px to be a drag, a line
-  shows where it lands, its own place moves nothing, Esc cancels). The parent owns the data and makes each
-  change one undo step. Used for the list fields of sections (Content: hero images, facts,
-  panels, ...) and the header's menu (Pages › Header, nested for sub-items).
-    label     the list's name, on top
-    ariaLabel the group's accessible name when label is empty (default: label)
-    items     the list
-    name      (item, i) → an item's name (default "<label> <n>")
-    addLabel  the Add button's text
-    hideAdd   true: no Add at the end (the parent shows it)
-    cards     true: each item is a border-only card (1px --c-line-hover, no fill); padding
-              and radius stay the same
-    onmove(from, to), onremove(i), onadd()
-    item      snippet (item, i): the item's fields
--->
 <script>
   import { tick } from 'svelte';
   import Button from './Button.svelte';
@@ -37,7 +19,6 @@
   } = $props();
 
   let list = $state();
-  // the drag (list-drag.svelte.js); a list in an item has its own
   const ld = listDrag({
     lists: () => [rowsOf(list, '[data-lrow]')],
     shape: () => String(items.length),
@@ -52,7 +33,7 @@
   async function nudge(e, j) {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
-    e.stopPropagation(); // a list in an item: only the innermost moves
+    e.stopPropagation();
     const to = j + (e.key === 'ArrowUp' ? -1 : 1);
     if (to < 0 || to >= items.length) return;
     onmove(j, to);
@@ -65,7 +46,6 @@
   <Field {label} bare={!label}>
     <div class="lf__list" bind:this={list}>
       {#each items as it, i (i)}
-        <!-- the item takes Alt+↑/↓ (keys from its focused fields and buttons); its grip the drag -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           class={['lf__item', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
@@ -130,14 +110,11 @@
     border: 1px solid var(--c-line-strong);
   }
 
-  // List widget Custom items: a 1px card outline, no fill (the reserved 1px border changes
-  // color only, so nothing shifts)
   .lf--cards .lf__item {
     background: transparent;
     border-color: var(--c-line-hover);
   }
 
-  // lifted while dragged: above the others, following the pointer (no size change)
   .lf__item.is-lifted {
     z-index: 2;
     background: var(--c-card);
@@ -146,7 +123,6 @@
       0 12px 28px -12px var(--c-scrim);
   }
 
-  // where it lands: a line in the gap above or below this item
   .lf__item.is-drop-before::before,
   .lf__item.is-drop-after::after {
     content: '';
@@ -163,7 +139,6 @@
     bottom: calc(var(--gap-items) / -2);
   }
 
-  // the grip: the drag handle, a quiet 24px icon button
   .lf__grip {
     display: grid;
     place-items: center;

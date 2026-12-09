@@ -71,7 +71,7 @@ test("a section card's bar sits inside the ring and the rounded corners", () => 
   );
   assert.match(s, /&::after \{[^}]*pointer-events: none;/);
   // overflow:hidden on the card would clip focus rings and break the sticky bar
-  const secBlock = s.match(/ {2}\.card \{[\s\S]*?\n {2}\}\n\n {2}\/\/ the title/)[0];
+  const secBlock = s.match(/ {2}\.card \{[\s\S]*?\n {2}\}\n\n {2}\.card__bar \{/)[0];
   const props = secBlock.replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(props, /^\s*overflow:/m);
 });

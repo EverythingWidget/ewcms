@@ -1,12 +1,3 @@
-<!--
-  Animations > Motion: what every page's animations share (animations.json).
-    Default timing  `defaults` { duration, delay, ease }: what an animation plays with when it
-                    sets none itself (src/client/anim/engine.js). Empty: GSAP's own (the
-                    placeholders), as before there was a setting. Checked by src/render/validate.js.
-    Animations      the library (AnimLibrary.svelte): every animation, edit one with the
-                    preview in view; "uses on this page" counts the page in the preview.
-                    The animation open is ui.library.name, kept by persist.js.
--->
 <script>
   import AnimLibrary from './AnimLibrary.svelte';
   import Field from './Field.svelte';
@@ -18,7 +9,6 @@
   import { DEFAULT_TIMING } from '../../render/layout/motion.js';
   import Hint from './Hint.svelte';
 
-  // live: reactive store (live.svelte.js); bridge: the preview (../preview-runtime.js); gsap: the preview's
   let { live, bridge, gsap } = $props();
 
   const cfg = $derived(live.current(ANIMATIONS));
@@ -34,7 +24,6 @@
     });
   });
 
-  // [key, label, GSAP's own: shown while unset]
   const FIELDS = [
     ['duration', 'Default duration (s)', '0.5'],
     ['delay', 'Default delay (s)', '0'],
@@ -44,7 +33,6 @@
     const v = live.get(ANIMATIONS, `/defaults/${key}`);
     return v === undefined ? '' : String(v);
   };
-  /** Typed text -> stored: empty clears it; a bad number is not stored. */
   function set(key, raw) {
     const text = String(raw).trim();
     let value;
@@ -60,7 +48,6 @@
   }
 </script>
 
-<!-- closed until opened (long: it pushed Name & Details off screen); remembered once toggled -->
 <Collapsible key="animations:motion" title="Motion" open={false}>
   <Hint>Used on every page: the default timing and the animations every widget can use</Hint>
   {#each FIELDS as [key, label, placeholder] (key)}

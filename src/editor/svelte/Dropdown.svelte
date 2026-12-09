@@ -1,21 +1,3 @@
-<!--
-  The editor's one option list: a Popover (no tip, 4px gap, width="fit") with role=listbox,
-  arrow / Home / End keys, a #3CF tick on the right edge of every row, and the selected
-  tint (--c-dropdown-on). Select and the widget toolbar's Style list use it.
-
-    open, anchor, onclose, ignore   the Popover's
-    options   a flat list ({ value, label, hint?, path?, note?, disabled? })
-    groups    optional [{ group, options, rule? }] — Select's groups; takes the place of options
-    pinned    options that stay at the top (Select's pinned groups, above the search field)
-    value     the current choice (the tick and the selected tint)
-    active    the highlighted row (bindable); the trigger owns type-ahead and opening
-    align     'start' (default) or 'end' (a compact Select)
-    label, listId   the listbox; listId also prefixes each option's id (aria-activedescendant)
-    onpick(value, option)
-    option    snippet (o, selected) for custom row content (typography, a two-line search hit)
-    header    snippet above the scrolling options (Select's search field)
-    style, class    passed onto the list (the Style list's site fonts)
--->
 <script>
   import { tick } from 'svelte';
   import Popover from './Popover.svelte';
@@ -341,7 +323,6 @@
     font-size: var(--fs-xs);
   }
 
-  // reserved 12px slot on the right edge of every row, hidden when not selected so labels line up
   .dd__check {
     flex: none;
     width: 12px;

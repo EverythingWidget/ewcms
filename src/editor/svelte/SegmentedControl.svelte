@@ -1,35 +1,3 @@
-<!--
-  The editor's segmented control: a row of buttons joined into one, the picked one filled. The only
-  place a .seg / .hset group is made (a value picker: Global / Custom / Off, Desktop | Phone, a
-  section's Height). Tabs (a page's Sections | Motion | SEO) are Tabs.svelte.
-    options   [{ value, text, title?, icon?, label?, disabled?, off?, class?, style?, onclick? }]
-              text: the button's text; with variant 'icon' or 'hset' it is the aria-label (and the
-              title unless one is given) and the button shows its icon (a Font Awesome name) or the
-              `content` snippet. disabled: a native disabled button. off: kept focusable and
-              aria-disabled, dimmed, a click does nothing (a choice that can't be used here; give
-              it a title that says why)
-    value     the picked option's value (mode 'radio')
-    onchange  (value) => …: a click or an arrow key picks it (the picked one too: a click on it
-              calls it again)
-    onfocus   () => …, called before every pick (the field's own highlight in the preview)
-    label     the group's aria-label; labelledby: the id of its label instead; title: its tooltip
-    disabled  the whole group can't be used now: every button disabled, quiet colours (no opacity);
-              the thumbs variant keeps a muted ring on the picked tile
-
-    mode      'radio' (default): one choice, always one picked: role=radiogroup, buttons
-              role=radio with aria-checked and .is-active, one tab stop (the picked one), and the
-              arrow keys (Left / Up before, Right / Down after, wrapping; Home / End) move and
-              pick. 'buttons': the same look, but each button is an action of its own (its
-              onclick, else onchange(value)): role=group, plain buttons, nothing picked
-    variant   '' (text, equal shares) | 'icon' (32×32 icon-only cells, as tall as the buttons: the
-              preview-size toggle) | 'hset' (40px icon cells, 32px tall, no ring: a section's
-              Height and Width, a widget's Layer) | 'compact' (small text with an icon before it,
-              shares by content: a widget's Size) | 'stacked' (each button a picture over its
-              text, 4px padding: the Aspect popup's ratio outlines; give `content`)
-    content   snippet (option) to draw a button's inside instead of its icon and text
-    class     on the group; a place for it in its parent (a margin, a flex share)
-  buttonOf(value) → that option's button (a popover's anchor).
--->
 <script>
   let {
     options = [],
@@ -52,7 +20,6 @@
   const same = (a, b) => a === b;
   const picked = $derived(options.findIndex((o) => same(o.value, value)));
   const usable = (o) => !o.disabled && !o.off;
-  // the one tab stop: the picked button, else the first that can be used
   const stop = $derived(
     picked >= 0 && usable(options[picked]) ? picked : options.findIndex(usable),
   );
@@ -83,7 +50,6 @@
     else if (e.key === 'End') to = live[live.length - 1];
     else if (e.key in KEYS) {
       const k = live.indexOf(from);
-      // from a button that can't be picked: the nearest one in that direction
       const after = live.findIndex((i) => i > from);
       const next =
         k >= 0
@@ -149,7 +115,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // the editor's .seg: shaped like the input fields (8px corners); its buttons share the row
   :global(.seg) {
     display: flex;
     border-radius: var(--radius-md);
@@ -187,8 +152,6 @@
     color: var(--seg-active-color, var(--selected-fg));
   }
 
-  // the whole group disabled: quiet colours. Set on the group, or by an ancestor that disables
-  // several fields at once (the cookie banner's fields while the banner is off)
   :global(.seg.is-disabled),
   :global(.is-seg-disabled) {
     --seg-color: var(--c-text-faint);
@@ -200,7 +163,6 @@
     cursor: default;
   }
 
-  // thumbs: separate tiles, each a thumbnail over its label (ThumbChoice), a ring on the picked one
   :global(.seg--thumbs) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -239,13 +201,11 @@
     box-shadow: inset 0 0 0 2px var(--c-text-muted);
   }
 
-  // a choice that can't be used here
   :global(.seg__btn.is-off) {
     opacity: var(--o-disabled);
     cursor: not-allowed;
   }
 
-  // icon: icon-only 32×32 cells, as tall as the buttons (Desktop | Phone)
   :global(.seg--icon .seg__btn) {
     display: inline-flex;
     flex: none;
@@ -258,7 +218,6 @@
     line-height: 1;
   }
 
-  // stacked: the content (a picture, then its text) in a column, centred
   :global(.seg--stacked .seg__btn) {
     display: flex;
     flex-direction: column;
@@ -267,7 +226,6 @@
     padding: var(--space-1);
   }
 
-  // compact: small text, an icon before each; shares by content, so a pick never moves them
   :global(.seg--compact .seg__btn) {
     display: flex;
     flex: 1 1 auto;
@@ -283,9 +241,6 @@
     font-size: var(--fs-xs);
   }
 
-  // hset: a joined group of icon buttons, no padding or gaps, its buttons edge to edge (40px
-  // each), 32px tall like the inputs; filled, no ring; the picked one in the accent on a faint
-  // ground, a hovered one white on a 17% wash
   :global(.hset) {
     display: flex;
     flex: none;

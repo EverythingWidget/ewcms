@@ -1,29 +1,3 @@
-<!--
-  One page section's card in the Sections tab's list (SectionsList.svelte), a Card that never closes:
-    title row  its title (its name, else "Section N", in its own casing; one line, cut with …), the unsaved dot after it;
-               a click selects it, a double click opens its settings (onsection)
-    its widgets always shown under the title (not collapsible): WidgetRow.svelte each, in their
-               order (drag a row's grip to reorder, within the section; their grid areas stay); none:
-               a dashed + Add widget (onadd; F12), else the title alone
-  12px inside on every side. Its tools (+ Add widget, gear, move, ⋯) are the tab's section toolbar
-  (SectionToolbar.svelte), for the selected card (Delete: its trash, at once; undo brings it
-  back). A Ctrl/Cmd or Shift click adds it to the selected sections (ui.selSections).
-    live, file, at (its index), peek (hovered in the preview)
-    selected, onselect, onsection (its settings), onopen(widgetId)
-    unsaved    overrides the unsaved dot (the mock kit)
-    section    optional: show this section ({ id, name, widgets }) instead of file.sections[at]
-               (the template editor: its one section, its rows titled by their roles)
-    onreorder  optional: (from, to) when a row is dragged; the default moves a page widget
-    onadd      optional: Add widget, shown in an empty section
-    motion     optional (a page): its widgets' motion, in the same tree. { tree (page-motion.js
-               motionSections: the preview's widgets and their animated elements), bridge, cfg,
-               items, gsap, onlibrary }. Each row then shows its animation (a quiet tag, "none")
-               and Replay; the selected widget's card holds its motion (WidgetMotion.svelte: the
-               row stays its header, the ring goes round the whole card); a widget with animated
-               elements (data-anim) has a chevron listing them under its card (kept open or closed
-               in ui.sections['motion:els:<id>']), each with its own motion editor
-               (MotionElements.svelte)
--->
 <script>
   import Button from './Button.svelte';
   import { ui, selectWidgets, reveal, setAnchor, hotWidget } from './ui.svelte.js';
@@ -51,11 +25,9 @@
     motion = null,
   } = $props();
 
-  // this section in the preview (its widgets' elements), when it shows the page
   const shown = $derived(motion?.tree?.[at]);
   const elsKey = (id) => `motion:els:${id}`;
 
-  /** A row's motion (WidgetRow's motion prop): its animation, Replay, its elements' chevron. */
   function motionOf(widget, j) {
     const w = shown?.widgets[j]?.id === widget.id ? shown.widgets[j] : null;
     return {
@@ -77,10 +49,6 @@
   const n = $derived(widgets.length);
   const on = $derived(s.enabled !== false);
 
-  // Reorder by drag (its grip; list-drag.svelte.js, as the cards had it before 6b47b06): only within this
-  // section (its own list is the only one, so a drop elsewhere moves nothing). The order is the
-  // widgets' array = DOM order (paint order at the same layer); their grid areas stay. A drag
-  // is no click: the card's selection doesn't change. One undo step; the preview re-renders.
   let listEl = $state();
   const ld = listDrag({
     lists: () => (listEl ? [rowsOf(listEl, '[data-row]', 0)] : []),
@@ -96,9 +64,6 @@
   });
   const drag = $derived(ld.drag);
 
-  // ---- multi-select (multi-select.js): Ctrl/Cmd+click toggles a row, Shift+click selects from
-  // the row clicked last; only within one section: while Ctrl/Cmd is held with a selection in
-  // another section, these rows are not clickable (dimmed, the not-allowed cursor)
   const ids = $derived(widgets.map((widget) => widget.id));
   const sel = $derived(selectedIds(ui));
   const elsewhere = $derived(sel.length > 0 && !sel.some((id) => ids.includes(id)));
@@ -114,8 +79,6 @@
     if (e.shiftKey && ui.anchor && ids.includes(ui.anchor))
       return selectWidgets(range(ids, ui.anchor, id));
     setAnchor(id);
-    // a click selects it (in the preview too, scrolled to when out of view); the pop-up swaps
-    // to it when open (a double click opens it)
     selectWidgets([id]);
     reveal(id);
   }
@@ -205,16 +168,13 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // an empty section's Add widget: the look is Button variant=subtle; only its place stays here
   :global(.empty-add) {
     margin-bottom: var(--space-3);
   }
 
-  // ---- the card (Card.svelte, data-card): 12px inside on the sides (its bar and foot), the
-  // title row 48px (like a widget's), the widgets 8px under it; the title on one line
   :global(.card[data-card] > .card__bar) {
     align-items: center;
-    min-height: 48px; // as high as a widget's row (WidgetRow's .brow__head), the title centred
+    min-height: 48px;
     padding: 0 var(--space-3);
   }
 
@@ -228,13 +188,10 @@
     @include ellipsis;
   }
 
-  // a section card's title in its own casing ("Section 2", "Intro"), not uppercased; its size,
-  // color and tracking stay the bar's
   :global(.card[data-section^='sec-'] > .card__bar) {
     text-transform: none;
   }
 
-  // hidden: the title muted (Section's), its widgets dimmed; the buttons follow their own rule
   :global(.card[data-card].is-off) .widgets {
     opacity: var(--o-dim);
   }

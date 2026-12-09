@@ -1,18 +1,3 @@
-<!--
-  A link (src/render/hrefs.js), one shared field: a segmented control (Page | Phone | Email | URL)
-  over one input. Page: a searchable list of the site's pages and a source's items (by their
-  ids), and a property of the widget's item (binds, [{ property }]); Phone and Email: only the
-  number or the address (tel: / mailto: is added on save); URL: a full address, a path or an
-  #anchor. The kind is read off the value (lib/link-mode.js), never stored: no new key, the
-  link is { page } | { item } | { href } | [{ property }] as it always was. value: the link;
-  onvalue(next) gets the next one (undefined: no link, when `empty` is set).
-  apply: a label ('Link') makes it a small form: the changes stay in `value` (the caller's draft)
-  until its button (or Enter) calls onapply; Esc calls oncancel (the text toolbar's link box).
-  focus(): the input (its text selected), else the page list's button.
-  Used by widget settings and list fields (GroupFields.svelte, ListLead), the header's menu
-  and CTA (HeaderPart), the text toolbar (WidgetToolbar) and a source's link property
-  (SourcesModal: the stored text of an old site reads as { href }, asLink).
--->
 <script>
   import { untrack } from 'svelte';
   import { isWhole } from '../../render/layout/elements.js';
@@ -46,7 +31,7 @@
   } = $props();
   const uid = $props.id();
   const SEARCH = 'Search pages and items…';
-  const NONE = '\u0000'; // a Select value no option has: the list shows its placeholder
+  const NONE = '\u0000';
   const PLACEHOLDER = {
     phone: 'Phone number',
     email: 'Email address',
@@ -55,7 +40,6 @@
   const NAME = { phone: 'Phone', email: 'Email', url: 'URL' };
 
   let root = $state();
-  /** The input (its text selected), else the page list's button. */
   export function focus() {
     const el = root?.querySelector('input.tf__input') || root?.querySelector('button.sel');
     el?.focus();
@@ -74,9 +58,6 @@
           : '',
   );
 
-  // the tab: read off the value, and kept in step with it while the value is a link; a tab picked
-  // by hand holds until the value changes (the input is empty, or what is typed there is the
-  // value: no address yet keeps the tab, so clearing the input does not jump to Page)
   const blank = $derived(isBlank(value));
   const sig = $derived(JSON.stringify(value ?? null));
   let mode = $state('page');
@@ -125,8 +106,6 @@
         }));
     });
   });
-  // pinned at the top: No link (when it may be empty); then the search field (Select's search)
-  // and the groups under it: Pages, Items, this item's properties
   const options = $derived.by(() => {
     const out = [
       {
@@ -148,13 +127,10 @@
         })),
       },
     ];
-    // a link to something that isn't there (any more) stays, marked
     if (key && !out.some((g) => g.options.some((o) => o.value === key)))
       out.push({ group: 'Missing', options: [{ value: key, label: `${key} (missing)` }] });
     return out.filter((g) => g.pinned || g.options.length);
   });
-  // the list shows what is saved when it is a page, an item or a property; an address typed
-  // under another tab is not a pick (a blank link: No link, where that is allowed)
   const picked = $derived(key || (blank ? '' : NONE));
 
   function pick(v) {
@@ -176,9 +152,6 @@
   }
 </script>
 
-<!-- bare: under its image (an image list's row) or in the toolbar's box: no label above; the
-     list or the input names itself. The hint wraps the tabs and the input row, so it sits
-     under the row -->
 <Field
   {edit}
   {label}

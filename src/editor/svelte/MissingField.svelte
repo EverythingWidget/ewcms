@@ -1,12 +1,3 @@
-<!--
-  MissingField: a widget's When a value is missing (config.missing; src/render/layout/missing.js),
-  the one row a page widget's Content (GroupFields.svelte) and a template widget's
-  (TemplateWidgetFields.svelte) both have: one full row, a select with its tip.
-    edit      its data-edit ref (<file>#<ptr>)
-    value, options, unsaved, onvalue   the Field's
-    inherit   in an item template: its options start with Inherit (as the List says) and its
-              tip says so; a page widget's are Hide / Show empty
--->
 <script>
   import Field from './Field.svelte';
 

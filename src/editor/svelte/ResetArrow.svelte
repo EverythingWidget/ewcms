@@ -1,13 +1,3 @@
-<!--
-  The quiet reset arrow (rotate-left): a field's label, a color fill's label, and a theme
-  card's bar. One look. Its size comes from context, not a prop:
-    --reset-size   16px by default (a theme card's bar); a field's label row (.tf__label)
-                   sets it to --size-label (24px), and there it is a ghost hit area:
-                   no fill at rest, --field-hover on hover, 8px radius (--radius-md).
-  shown: false keeps the button in place but hidden (visibility), so nothing shifts.
-  The reserved slot around a color reset (.crole__end, .rcolors__reset) uses the same
-  --reset-size.
--->
 <script>
   let {
     shown = true,
@@ -31,7 +21,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  // 16px on a theme card's bar; --size-label (24px) in a field's label, set there.
   .reset-arrow {
     display: inline-grid;
     place-items: center;

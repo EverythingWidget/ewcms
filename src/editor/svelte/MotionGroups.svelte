@@ -1,19 +1,3 @@
-<!--
-  The field groups of one animation (Timing, Trigger, From / To, ...: GROUPS in motion.js),
-  each a Section of MotionFields, written to one layer of animations.json.
-  Animations library (Animations > Motion, AnimLibrary.svelte, scope 'animation'): every value of the animation is
-  editable; From / To can add and remove properties.
-  Element view (AnimEditor.svelte, scope 'element' or 'target'): what the animation does is
-  read-only; timing fields (TIMING_KEYS in motion.js) each have a Custom switch. Off ("inherit"
-  before it): the field's control shows the inherited value, dimmed and inert, and nothing is
-  stored. On: the value is stored at the scope (switching on copies the inherited value there,
-  off removes it again).
-    m      the model: animModel(), widgetModel() or animationModel() (motion.js)
-    scope  the layer edits go to: 'element' | 'target' | 'animation' | 'widget' (a widget's motion)
-    file   the file of that layer: animations.json, or the widget's page file
-    ptr    that layer's pointer in the file (layerPtr; a widget's: …/widgets/<j>/motion)
-    key    prefix of the sections' open/closed keys, e.g. 'motion' or 'library'
--->
 <script>
   import Button from './Button.svelte';
   import MotionField from './MotionField.svelte';
@@ -34,12 +18,10 @@
   import { ANIMATIONS } from '../../render/files.js';
   import Switch from './Switch.svelte';
 
-  // live: reactive store (live.svelte.js); gsap: the preview's (for the ease curves)
   let { live, gsap, m, scope, ptr, file = ANIMATIONS, key = 'motion' } = $props();
 
   const library = $derived(scope === 'animation');
 
-  // [title, fields, 'from' | 'to' | null]; from/to groups can also add properties (library).
   const groups = $derived(
     (GROUPS[m.type] || [TIMING])
       .map((g) => {
@@ -54,12 +36,11 @@
   );
 
   const pathsOf = (def) => def.paths || [def.path];
-  // A pair field (duration + ease) has two paths: values are arrays then.
   const each = (def, fn) => (def.paths ? def.paths.map(fn) : fn(def.path));
 
   function setValue(path, value) {
     live.store.set(file, ptr + compile(path), value, {
-      key: `anim:${ptr}:${path.join('.')}`, // one undo step while dragging
+      key: `anim:${ptr}:${path.join('.')}`,
       keep: keepFor(scope),
       source: 'motion',
     });
@@ -69,10 +50,8 @@
   const resetAll = (def, source = 'motion') =>
     live.store.batch(() => pathsOf(def).forEach(resetValue), { source });
 
-  // ---- library: add / remove properties
   const own = (def) => pathsOf(def).some((p) => dig(m.layers[scope], p) !== undefined);
 
-  /** Add a property to from / to; the other side gets its matching value, or GSAP would only set it. */
   function addProp(which, prop) {
     const other = which === 'from' ? 'to' : 'from';
     const { init, neutral } = PROPS[prop];
@@ -85,7 +64,6 @@
       { source: 'motion-structure' },
     );
   }
-  /** Remove a property from both from and to. */
   const removeProp = (prop) =>
     live.store.batch(
       () =>
@@ -95,15 +73,12 @@
       { source: 'motion-structure' },
     );
 
-  // ---- element view: the Custom switch (off = inherit)
   const inheritedValue = (def) => each(def, (p) => inherited(m, scope, p)[0]);
   const customValue = (def) =>
     each(def, (p) => dig(m.layers[scope], p) ?? inherited(m, scope, p)[0]);
-  // a value for Custom when nothing is inherited (e.g. scrub)
   const blank = (def) =>
     def.kind === 'segment' ? def.options[0][0] : def.kind === 'text' ? '' : 0;
 
-  /** Custom copies the inherited value into the scope, Inherit removes it: one undo step. */
   function setCustom(def, custom) {
     if (!custom) return resetAll(def);
     live.store.batch(

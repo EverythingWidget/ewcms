@@ -1,12 +1,3 @@
-<!--
-  The item modal of a source field (SourceField.svelte): a window to pick a source (mode
-  source) or a source, then one of its items (mode item), with a search. Mounted once in
-  App.svelte; the field opens it with openItemModal({ mode, value, none, sourceIds, itemsOf,
-  nameOf, onpick, onsource, label }) (modals.svelte.js; the props as SourceField's), optionally
-  with at (the source to open on) and id (the row to focus).
-  Each row's edit button opens Sources (onsource: SourcesModal.svelte) on top of this
-  window; closing it brings this window back as it was.
--->
 <script>
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
@@ -26,7 +17,7 @@
   const label = $derived(args.label || (items_ ? 'Source item' : 'Source list'));
   const current = $derived(items_ ? value?.source || '' : value || '');
   let dialog = $state();
-  let source = $state(''); // the source open in the list ('' = the list of sources)
+  let source = $state('');
   let query = $state('');
 
   const q = $derived(query.trim().toLowerCase());
@@ -50,7 +41,6 @@
       dialog.querySelector('.item-search')
     )?.focus();
   }
-  /** Shown: on the current source's items (a widget's item), else on the sources. */
   function onopen() {
     const at = args.at ?? (items_ ? current : '');
     source = items_ ? at : '';
@@ -67,7 +57,6 @@
     closeModal('itemModal');
     onpick(next);
   }
-  // edit a source (index -1: its list) or one of its items in Sources, on top
   const edit = (id, index = -1) => onsource(`sources/${id}.json`, Math.max(0, index));
 </script>
 

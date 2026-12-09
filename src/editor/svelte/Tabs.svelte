@@ -1,24 +1,3 @@
-<!--
-  Tabs: the editor's one tab look, every tab bar uses it (the modes, the page tabs, the widget
-  card, the Motion panel, the Media filter): a row of uppercase labels (600, so no width change)
-  over a 2px line its full width; the picked one white with a 2px white underline, the others
-  dim. Only the color and the underline (inset shadows) change, so picking one moves nothing. The line runs to the container's edges: put it where it should
-  span (WidgetInspector's card has no side padding around it). A tab's text starts 12px in.
-    tabs    [[value, label]]
-    value   the picked one
-    onpick  (value) => ...
-    label   the group's aria-label
-    role    'tablist' (they switch a panel; role=tab, aria-selected), 'group' (a view filter;
-            aria-pressed) or 'navigation' (the modes: a <nav>, aria-current="page")
-    fill    true: the tabs share the row evenly (the modes); else each its label's width
-    class   extra class on the row
-    id      the tabs' ids are "<id>-<value>" (tablist: the panel's aria-labelledby)
-    panel   the id of the panel they switch (tablist: aria-controls)
-  A tablist is one Tab stop: ←/→ (Home/End) move to the next tab and pick it.
-  Used by the page tabs (ContentPanel), the template editor's (TemplatePanel), the
-  widget card (Content / Motion), the Motion panel (Elements / Animations) and the Media
-  window's filter (All / R2 / Local). Segmented value pickers (.seg) are not tabs.
--->
 <script>
   let {
     tabs,
@@ -93,7 +72,7 @@
     cursor: pointer;
     @include muted;
     color: var(--text-quiet);
-    font-weight: 600; // every tab: no width change when picked
+    font-weight: 600;
     letter-spacing: 0.06em;
     line-height: 16px;
     text-transform: uppercase;

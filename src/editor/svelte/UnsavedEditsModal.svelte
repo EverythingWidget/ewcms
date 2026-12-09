@@ -1,10 +1,4 @@
 <script>
-  /**
-   * Unsaved edits kept from an earlier visit (a reload, a closed tab: draft-copy.js, F80),
-   * offered back: Restore puts them back as unsaved edits, Discard throws them away. One of the
-   * two must be picked (Esc doesn't close it). Not autosave: nothing reaches content/ until
-   * Ctrl+S. openUnsavedEdits({ t, page, files, onrestore, ondiscard }) (modals.svelte.js).
-   */
   import Button from './Button.svelte';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
