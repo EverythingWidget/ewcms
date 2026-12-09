@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
 import { longestWord, hero, HERO_STYLES } from '../src/widgets/hero/index.js';
-import { bindTypeOf } from '../src/render/layout/bindings.js';
+import { propertyTypeOf } from '../src/render/layout/bindings.js';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget } from '../src/editor/layout-ops.js';
 import { editorRender } from './helpers/editor-render.mjs';
@@ -56,7 +56,7 @@ test('the Style field: a button group, scattered when unset, nothing to bind', (
     ['beside', 'behind', 'scattered'],
   );
   assert.equal(hero.settings[1].key, 'title'); // its own row, above Name
-  assert.equal(bindTypeOf(f), null);
+  assert.equal(propertyTypeOf(f), null);
   assert.equal(hero.defaults.style, 'scattered');
 });
 

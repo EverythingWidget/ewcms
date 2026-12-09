@@ -241,7 +241,7 @@ test('a field a page and a template both have is declared once (its inTemplate),
   const row = (n, key) => templateFields(widgetType(n)).find((f) => f.key === key);
   assert.equal(widgetType('image').settings.find((s) => s.key === 'src').type, 'image');
   assert.equal(row('image', 'src').type, undefined);
-  assert.equal(row('image', 'src').binds, true);
+  assert.equal(row('image', 'src').properties, true);
   assert.equal(row('button', 'label').label, 'Label');
   assert.equal(row('button', 'config/link').label, 'Link');
   assert.equal(row('button', 'config/link').disabled({ itemLink: true }), true);

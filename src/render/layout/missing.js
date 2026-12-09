@@ -17,7 +17,7 @@
 import { esc, editable } from '../helpers.js';
 import { t } from '../strings.js';
 import { propertyElementsOf } from './bindings.js';
-import { isPropertyElement, elementEmpty, propertyValue, scopeFor } from './elements.js';
+import { isPropertyElement, elementEmpty, elementValue } from './elements.js';
 import { isObject } from '../is.js';
 
 /** True when a missing value is left out (Hide); false for Show empty. Default Hide. */
@@ -29,8 +29,7 @@ export const hideMissing = (config) => config?.missing !== 'show';
  */
 /** Empty for hiding: missing, null, '' or false. */
 const emptyElement = (element, scope) =>
-  elementEmpty(element, scope) ||
-  propertyValue(element.property, scopeFor(element, scope)) === false;
+  elementEmpty(element, scope) || elementValue(element, scope) === false;
 
 /** A goneIfEmpty value `v` (a Button's label or link) comes out empty: '' or elements that are all empty. */
 const comesOutEmpty = (v, scope) =>

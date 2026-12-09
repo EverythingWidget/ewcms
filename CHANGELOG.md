@@ -8,6 +8,27 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: fields follow the widget's source (#32).**
+  - **From URL reads the route's list.** Before: `"source": { "mode": "url", "from": "people",
+    "where": {…} }`. After: `"source": { "mode": "url", "where": {…} }`; the list is the page
+    route's `source` in `routes.json` (`"/people/:person/": { "page": "pag-gk6t", "source":
+    "people" }`). A `from` on a From URL source is now a shape error: delete it from every From
+    URL widget (the route already names the same source). The editor hides the Source list card
+    and its "N items match" line in From URL mode.
+  - **A property can have a default.** New, optional: `{ "property": "cover", "default":
+    "media/x.jpg" }`. The default shows when the item's property is empty; it must be a value
+    of the setting's type (text, image path, link, list of image paths). Content without one is
+    unchanged.
+  - **Hide when missing** (`config.missing`, unchanged keys: `"hide"` default, `"show"`) hides a
+    widget only when every property it shows is empty **and** has no default. In the editor it
+    is a switch, shown only on a widget with a source.
+  - **Editor:** with Source None a field has no property picker (and no Hide when missing); with
+    a source the picker's first choice is **None** (was Custom) and a picked property keeps the
+    field's own input as its default.
+  - **Widget definitions** (a site's own widgets too): `inTemplate: { binds: true }` is now
+    `inTemplate: { properties: true }`; the property types' `binds` list is `fits`
+    (`PROPERTY_FITS`, was `BIND_TYPES`); `bindTypeOf` is `propertyTypeOf`.
+
 - **Breaking: URLs live in one `content/routes.json`, page files are flat by id (#26).** A
   page no longer gets its URL from its folder. Before: `content/en/pages/index.json` (home),
   `pages/about/index.json`, `pages/people/[person]/index.json`, and `content/redirects.json`

@@ -42,7 +42,7 @@ export const button = {
   // (an emptied label keeps its element: the editor writes it in place)
   // nothing it stores needs a render: its label and link are written in place
   renderOnChange: [],
-  settings: [{ key: 'label', label: 'Label', blank: 'keep', inTemplate: { binds: true } }],
+  settings: [{ key: 'label', label: 'Label', blank: 'keep', inTemplate: { properties: true } }],
   config: [
     {
       key: 'link',
@@ -52,7 +52,7 @@ export const button = {
       inPlace: { on: '.buttonwidget .btn', href: true },
       // in a template: a parts field (a property: {url}), off when it opens the item's page
       inTemplate: {
-        binds: true,
+        properties: true,
         value: (w) => (Array.isArray(w.config?.link) ? w.config.link : []),
         write: (v) => {
           const runs = Array.isArray(v) ? v : typeof v === 'string' && v ? [{ t: v }] : [];

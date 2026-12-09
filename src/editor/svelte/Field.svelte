@@ -27,7 +27,7 @@
     type = 'text',
     source = '',
     onsource,
-    placeholder = '',
+    placeholder: ownPlaceholder = '',
     help = '',
     error = '',
     tip = null,
@@ -38,8 +38,8 @@
     selected = false,
     onfocus,
     onvalue,
-    binds = null,
-    from = '',
+    properties = null,
+    itemLabel = '',
     formats = false,
     lists = [],
     listItems = null,
@@ -71,7 +71,7 @@
 
   const uid = $props.id();
 
-  const delayed = commitDelay(() => Number(debounce) || 0, (v) => onvalue(v));
+  const delayed = commitDelay(() => Number(debounce) || 0, (v) => put(v));
   function commitTyped(next) {
     delayed.push(next);
   }
@@ -94,7 +94,7 @@
         ? 'div'
         : 'label',
   );
-  const inner = $derived(image && !bound && !binds && !source);
+  const inner = $derived(image && !bound && !properties && !source);
 
   const show = (value) => showValue(String(value ?? ''));
 
@@ -102,7 +102,7 @@
     const el = e.currentTarget;
     if (empty && type === 'number' && el.value.trim() === '' && !el.validity?.badInput) {
       invalid = false;
-      return void onvalue(undefined);
+      return void put(undefined);
     }
     const next = parseValue(type, e.currentTarget.value);
     invalid = next === undefined;
@@ -110,24 +110,38 @@
   }
 
   let numEl = $state(null);
-  const atMin = $derived(atLimit({ value, placeholder, min, max, dir: -1 }));
-  const atMax = $derived(atLimit({ value, placeholder, min, max, dir: 1 }));
+  const atMin = $derived(atLimit({ value: own, placeholder, min, max, dir: -1 }));
+  const atMax = $derived(atLimit({ value: own, placeholder, min, max, dir: 1 }));
   function stepBy(dir) {
-    const next = stepNumber({ value, placeholder, min, max, step, dir });
+    const next = stepNumber({ value: own, placeholder, min, max, step, dir });
     if (next === null) return;
     invalid = false;
     if (numEl) numEl.value = String(next);
-    onvalue(next);
+    put(next);
   }
 
   const withElements = $derived(isElements(value));
   const whole = $derived(
     isWhole(value) ? (value[0].of === 'parent' ? 'parent:' : '') + value[0].property : null,
   );
-  const chips = $derived(!!binds && formats);
-  const bound = $derived(withElements && !chips);
-  const bindOptions = $derived.by(() => {
-    const list = binds || [];
+  // a property picked as a whole: the field's own input is its default (used when it is empty)
+  let mixed = $state(false);
+  const asDefault = $derived(!!properties && !!whole && !(mixed && formats));
+  const own = $derived(asDefault ? value[0].default : value);
+  function put(next) {
+    if (!asDefault) return onvalue(next);
+    const element = { ...value[0], default: next };
+    if (next === '' || next === undefined) delete element.default;
+    onvalue([element]);
+  }
+  const defaultHelp = $derived(asDefault ? `Default: used when {${whole}} is empty` : '');
+  const placeholder = $derived(
+    asDefault && type !== 'number' ? `Default, used when {${whole}} is empty` : ownPlaceholder,
+  );
+  const chips = $derived(!!properties && formats && !asDefault);
+  const bound = $derived(withElements && !properties);
+  const propertyOptions = $derived.by(() => {
+    const list = properties || [];
     return whole &&
       !list.some((o) => o.value === whole) &&
       !lists.includes(whole) &&
@@ -137,17 +151,16 @@
   });
   const CUSTOM = '';
   const MIXED = '\u0000mixed';
-  let mixed = $state(false);
   const pickValue = $derived(
-    withElements && !whole ? MIXED : whole ? `p:${whole}` : mixed && chips ? MIXED : CUSTOM,
+    withElements && !whole ? MIXED : mixed && chips ? MIXED : whole ? `p:${whole}` : CUSTOM,
   );
   const pickOptions = $derived([
-    { group: '', options: [{ value: CUSTOM, label: 'Custom', hint: 'your own text' }] },
-    ...(bindOptions.length
+    { group: '', options: [{ value: CUSTOM, label: 'None', hint: 'only the value below' }] },
+    ...(propertyOptions.length
       ? [
           {
-            group: from ? `From the item · ${from}` : 'From the item',
-            options: bindOptions.map((o) => ({
+            group: itemLabel ? `Properties · ${itemLabel}` : 'Properties',
+            options: propertyOptions.map((o) => ({
               ...o,
               value: `p:${o.value}`,
               label: `{${o.label}}`,
@@ -168,17 +181,18 @@
   function pick(v) {
     mixed = v === MIXED;
     if (v === MIXED) return;
-    if (v === CUSTOM)
-      return onvalue(typeof resolved === 'string' && withElements ? resolved : withElements ? '' : (value ?? ''));
-    onvalue([elementOfName(v.slice(2))]);
+    if (v === CUSTOM) return onvalue(asDefault ? (own ?? '') : withElements ? '' : (value ?? ''));
+    const kept = asDefault ? own : withElements ? undefined : value;
+    const element = elementOfName(v.slice(2));
+    onvalue([kept === '' || kept === undefined || element.of ? element : { ...element, default: kept }]);
   }
   const add = { insert: null };
   const addOptions = $derived([
-    ...(bindOptions.length
+    ...(propertyOptions.length
       ? [
           {
-            group: 'From the item',
-            options: bindOptions.map((o) => ({ ...o, label: `{${o.label}}` })),
+            group: 'Properties',
+            options: propertyOptions.map((o) => ({ ...o, label: `{${o.label}}` })),
           },
         ]
       : []),
@@ -187,7 +201,7 @@
 
   function change() {
     onfocus?.();
-    openMedia({ key: value || '', pick: edit });
+    openMedia({ key: own || '', pick: asDefault ? `${edit}/0/default` : edit });
   }
 </script>
 
@@ -214,7 +228,7 @@
       id={labelId}
       for={labelFor}
     >
-      {#if labelContent}<span class="tf__lead">{@render labelContent()}</span>{:else if binds}<span
+      {#if labelContent}<span class="tf__lead">{@render labelContent()}</span>{:else if properties}<span
           class="tf__name">{label}</span
         >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}">{@render tip()}</InfoHelp>{/if}
       {#if reset}
@@ -231,7 +245,7 @@
       {#if type === 'boolean'}
         <Switch {label} checked={!!value} {disabled} {onfocus} onchange={onvalue} />
       {/if}
-      {#if binds}
+      {#if properties}
         <span class={['tf__pick', withElements && 'is-bound']}>
           <Select
             compact
@@ -243,7 +257,7 @@
             {#snippet selected(o)}{#if o.value !== CUSTOM}<i
                   class="fa-solid fa-link"
                   aria-hidden="true"
-                ></i>{/if}{o.label}{/snippet}
+                ></i>{o.label}{:else}Property{/if}{/snippet}
           </Select>
         </span>
       {/if}
@@ -265,7 +279,7 @@
       class="tf__bound"
       id={uid}
       aria-readonly="true"
-      title="From the item’s {whole} (read only): Custom to write your own"
+      title="The property {whole} (read only): give the widget a source to change it"
     >
       {#if image && resolved}<img
           src={thumbUrl(resolved)}
@@ -300,40 +314,40 @@
       </span>
     {/if}
   {:else if image}
-    <div class={['image', !value && 'is-empty']}>
+    <div class={['image', !own && 'is-empty', asDefault && 'is-default']}>
       <button
         type="button"
         class={['image__thumb', grab && 'is-grab']}
-        aria-label={value ? `Change ${label}: ${imageName(value, imageKeys(media))}` : `Choose ${label}`}
+        aria-label={own ? `Change ${label}: ${imageName(own, imageKeys(media))}` : `Choose ${label}`}
         title={grab ? 'Drag to move (Alt+↑/↓), click to change' : undefined}
         aria-keyshortcuts={grab ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
         onpointerdown={grab}
         onclick={change}
       >
-        {#if value}
-          <img src={thumbUrl(value)} alt="" draggable="false" {@attach fallback(value)} />
+        {#if own}
+          <img src={thumbUrl(own)} alt="" draggable="false" {@attach fallback(own)} />
         {:else}
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
         {/if}
       </button>
       <span class="image__info">
         {#if inner && !bare}<span class="image__label">{label}</span>{/if}
-        <span class="image__name" title={value ? imageName(value, imageKeys(media)) : undefined}
-          >{value ? imageName(value, imageKeys(media)) : 'No image'}</span>
-        {#if value}<span class="image__meta">{imageLine(value)}</span>{/if}
+        <span class="image__name" title={own ? imageName(own, imageKeys(media)) : undefined}
+          >{own ? imageName(own, imageKeys(media)) : asDefault ? 'No default image' : 'No image'}</span>
+        {#if own}<span class="image__meta">{imageLine(own)}</span>{/if}
       </span>
       <Button
         variant="ghost"
         icon="images"
-        aria-label={value ? `Change ${label} in Media` : `Choose ${label} in Media`}
+        aria-label={own ? `Change ${label} in Media` : `Choose ${label} in Media`}
         onclick={change}
       />
-      {#if remove || value}
+      {#if remove || own}
         <Button
           variant="ghost"
           icon="xmark"
           aria-label="Remove {label}"
-          onclick={remove ?? (() => onvalue(''))}
+          onclick={remove ?? (() => put(''))}
         />
       {/if}
     </div>
@@ -341,26 +355,26 @@
     <SegmentedControl
       {label}
       options={options.map(([v, text]) => ({ value: v, text }))}
-      value={value || unset}
+      value={own || unset}
       {onfocus}
-      onchange={onvalue}
+      onchange={put}
     />
   {:else if type === 'spot'}
-    <Position {options} {value} {unset} {label} id={uid} {onfocus} onchange={onvalue} />
+    <Position {options} value={own} {unset} {label} id={uid} {onfocus} onchange={put} />
   {:else if type === 'slider'}
-    <Slider {value} {min} {max} {step} {unit} {label} id={uid} {disabled} {onfocus} {onvalue} />
+    <Slider value={own} {min} {max} {step} {unit} {label} id={uid} {disabled} {onfocus} onvalue={put} />
   {:else if type === 'select'}
     <Select
       id={uid}
       aria-label={label}
-      value={value ?? ''}
+      value={own ?? ''}
       placeholder={placeholder || 'Pick…'}
       {disabled}
       {open}
       options={options.some((o) => o?.options)
         ? options
         : options.map((o) => (Array.isArray(o) ? { value: o[0], label: o[1], ...o[2] } : o))}
-      onchange={(v) => onvalue(v)}
+      onchange={(v) => put(v)}
     />
   {:else if type === 'boolean'}
     <!-- the switch is in the label row -->
@@ -369,7 +383,7 @@
       id={uid}
       class={['tf__input', invalid && 'is-invalid']}
       {placeholder}
-      {@attach show(value)}
+      {@attach show(own)}
       {onfocus}
       onblur={flushTyped}
       {oninput}></textarea>
@@ -387,7 +401,7 @@
         {placeholder}
         {disabled}
         bind:this={numEl}
-        {@attach show(value)}
+        {@attach show(own)}
         {onfocus}
         {oninput}
       />
@@ -423,7 +437,7 @@
       spellcheck={true}
       list={suggestions.length ? `${uid}-list` : undefined}
       {placeholder}
-      {@attach show(value)}
+      {@attach show(own)}
       {onfocus}
       onblur={flushTyped}
       {onkeydown}
@@ -437,7 +451,7 @@
   {/if}
   </div>
   {/if}
-  {#if help}<span class="tf__help">{help}</span>{/if}
+  {#if help || defaultHelp}<span class="tf__help">{defaultHelp || help}</span>{/if}
   <ErrorRow message={error} />
 </svelte:element>
 
@@ -597,4 +611,7 @@
     color: var(--text-quiet);
   }
 
+  .image.is-default :is(.image__thumb img, .image__name) {
+    opacity: var(--o-dim);
+  }
 </style>

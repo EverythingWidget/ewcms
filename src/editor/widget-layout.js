@@ -22,11 +22,6 @@ export function layoutOptions(type) {
 
 export const choiceValue = (c, v) => (c.type === 'seg' && v === c.default ? undefined : v);
 
-export const MISSING_OPTIONS = [
-  ['hide', 'Hide'],
-  ['show', 'Show empty'],
-];
-
 export function layoutParts(type) {
   const def = typeof type === 'string' ? WIDGET_TYPES[type] : type;
   const p = placementOf(def);

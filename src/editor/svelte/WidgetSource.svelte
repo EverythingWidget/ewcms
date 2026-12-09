@@ -7,7 +7,13 @@
   import { schemaFor, itemName } from './source-items.js';
   import { plural } from '../lib/format.js';
   import { isTemplate, pageIdOf, paramsOf, sourceFile } from '../../render/files.js';
-  import { mainProblem, sourceOf, urlSource } from '../../render/layout/source.js';
+  import {
+    mainProblem,
+    pageSourceOf,
+    sourceOf,
+    urlSource,
+    widgetFromOf,
+  } from '../../render/layout/source.js';
   import { isPropertyElement, isElements, elementText } from '../../render/layout/elements.js';
   import { defaultProperty, hasProperty, ruleOf, SLUG } from '../../render/query.js';
   import { MATCH_TYPES } from '../../render/property-types.js';
@@ -49,8 +55,10 @@
     ['none', 'None'],
     ...(oncustom ? [['custom', 'Custom']] : []),
   ]);
+  const routeFrom = $derived(pageSourceOf(live.content, pageId));
+  const from = $derived(widgetFromOf(live.content, g.file, { source }));
   const schema = $derived.by(() => {
-    return source ? live.schema(sourceFile(source.from)) : null;
+    return from ? live.schema(sourceFile(from)) : null;
   });
   const itemsOf = (id) => {
     const items = live.get(sourceFile(id), '/items');
@@ -84,7 +92,7 @@
       structure: true,
     });
   const firstFrom = () =>
-    source?.from || sourceIds.find((id) => itemsOf(id).length) || sourceIds[0] || '';
+    from || sourceIds.find((id) => itemsOf(id).length) || sourceIds[0] || '';
   const clearCustom = () =>
     live.store.set(g.file, `${base}/config/custom`, undefined, {
       key: `config:${g.file}${base}/config/custom`,
@@ -101,7 +109,7 @@
       const from = firstFrom();
       if (m === 'none') return toNone();
       if (m === 'all') return set({ mode: 'all', from });
-      if (m === 'url') return set(urlSource(live.content, from, params));
+      if (m === 'url') return set(urlSource(live.content, routeFrom, params));
       const it = shown?.item ?? itemsOf(from).find((i) => typeof i?.id === 'string');
       if (it) set({ mode: 'item', from, id: it.id });
     };
@@ -152,7 +160,7 @@
   function setMain(on) {
     live.store.batch(
       () => {
-        if (on && mode !== 'url') set(urlSource(live.content, firstFrom(), params));
+        if (on && mode !== 'url') set(urlSource(live.content, routeFrom, params));
         live.store.set(g.file, '/main', on ? g.id : undefined, {
           source: 'panel',
           structure: true,
@@ -223,7 +231,7 @@
         text: mode === 'item' ? 'The item is missing from its source' : 'No item matches this page',
         miss: true,
       };
-    if (n === 1 && first) return { text: `1 item: ${nameOf(source.from, first)}`, miss: false };
+    if (n === 1 && first) return { text: `1 item: ${nameOf(from, first)}`, miss: false };
     const extra = unused.length ? ` (${unused.join(', ')} not used)` : '';
     const match = mode === 'all' ? `${n} items` : `${n} items match${extra}`;
     return { text: list ? match : `${match} · the properties show the first`, miss: false };
@@ -279,7 +287,7 @@
       {nameOf}
       onpick={(v) => set(v ? { mode: 'item', from: v.source, id: v.id } : undefined)}
     />
-  {:else if !custom && source}
+  {:else if !custom && source && mode !== 'url'}
     <SourceField
       store={live.store}
       mode="source"
@@ -327,7 +335,7 @@
     />
   {/if}
 
-  {#if showsLine}
+  {#if showsLine && (mode !== 'url' || showsLine.miss)}
     <p class={['bs__shows', showsLine.miss && 'is-miss']}>
       <i
         class={['fa-solid', showsLine.miss ? 'fa-triangle-exclamation' : 'fa-eye']}

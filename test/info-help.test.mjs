@@ -74,11 +74,11 @@ test('the audit tips: each in an existing row, with its label', () => {
   );
   assert.match(src('App.svelte'), /<InfoHelp label="About Desktop and Phone"/);
   assert.match(src('TemplateWidgetFields.svelte'), /<b>Role<\/b>: this widget's name/);
-  // When a value is missing: one row for a page's and a template's widget (MissingField)
+  // a page widget's Hide when missing and a template widget's When a value is missing: one MissingField
   assert.match(src('MissingField.svelte'), /<b>Inherit<\/b>/);
   assert.match(
     src('MissingField.svelte'),
-    /\{#snippet tip\(\)\}\{#if inherit\}<b>When a value is missing<\/b>/,
+    /\{#if inherit\}[\s\S]*<b>When a value is missing<\/b>[\s\S]*\{:else\}[\s\S]*<b>Hide when missing<\/b>/,
   );
   assert.match(src('TemplateWidgetFields.svelte'), /<MissingField[^>]*\binherit\b/);
   assert.match(src('GroupFields.svelte'), /<MissingField/);

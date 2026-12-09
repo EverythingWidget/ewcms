@@ -28,7 +28,7 @@ export const image = {
   },
   placement: { media: true, fill: true, place: 'center' },
   settings: [
-    { key: 'src', label: 'Image', type: 'image', inTemplate: { binds: true } },
+    { key: 'src', label: 'Image', type: 'image', inTemplate: { properties: true } },
     { key: 'caption', label: 'Caption (empty: none)' },
   ],
   // the image's markup (srcset, size) and the caption's element, which comes and goes, are the render's

@@ -34,7 +34,8 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
   (`keyOfPath` in `src/render/route-table.js`). `pageFile(key, files)` / `pageIdOf(file, files)`
   in `src/render/files.js` go between a key and its page file through routes.json.
 - **Pattern routes** (`:param`, a-z first, then a-z, 0-9, dashes) are templates for item pages:
-  `{ "page", "source" }`, the source its pages come from. The page names its **main widget**
+  `{ "page", "source" }`, the source its pages come from and the list every From URL widget on
+  the page reads (the widget holds no list of its own). The page names its **main widget**
   (`"main": "wdg-…"`), whose rules decide which pages exist
   ([widget sources](widgets.md#widget-sources)). Each route has `params` (`{ person: "noor" }`)
   and `count`. An item's slug is its `slug` property, else its name (or title) slugified. Items

@@ -9,7 +9,7 @@
  *          object, ./hrefs.js; '' for none)
  *   control  the editor's input for it (Field.svelte `type`)
  *   format   it can mix text and properties (elements, ../layout/elements.js: [{ t }, { property, format? }])
- *   binds    the property types whose whole value it can show ([{ "property": "<name>" }])
+ *   fits     the property types whose whole value it can show ([{ "property": "<name>" }])
  *   blank    a new source item's value
  *   match    a URL param can be compared with it (a page's From URL rules)
  *
@@ -25,7 +25,7 @@ export const PROPERTY_TYPES = Object.freeze({
     control: 'text',
     format: true,
     match: true,
-    binds: ['text', 'choice', 'number', 'date', 'link'],
+    fits: ['text', 'choice', 'number', 'date', 'link'],
     blank: '',
   },
   words: {
@@ -33,7 +33,7 @@ export const PROPERTY_TYPES = Object.freeze({
     value: 'string',
     control: 'words',
     format: true,
-    binds: ['text', 'choice'],
+    fits: ['text', 'choice'],
   },
   multiline: {
     source: true,
@@ -41,7 +41,7 @@ export const PROPERTY_TYPES = Object.freeze({
     value: 'string',
     control: 'multiline',
     format: true,
-    binds: ['multiline', 'text', 'choice', 'number', 'date'],
+    fits: ['multiline', 'text', 'choice', 'number', 'date'],
     blank: '',
   },
   number: {
@@ -50,7 +50,7 @@ export const PROPERTY_TYPES = Object.freeze({
     value: 'number',
     control: 'number',
     match: true,
-    binds: ['number'],
+    fits: ['number'],
     blank: 0,
   },
   image: {
@@ -58,16 +58,16 @@ export const PROPERTY_TYPES = Object.freeze({
     setting: true,
     value: 'string',
     control: 'image',
-    binds: ['image'],
+    fits: ['image'],
     blank: '',
   },
-  images: { source: true, value: 'list', control: 'image', binds: ['images'], blank: [] },
+  images: { source: true, value: 'list', control: 'image', fits: ['images'], blank: [] },
   link: {
     source: true,
     value: 'link',
     control: 'link',
     format: true,
-    binds: ['link'],
+    fits: ['link'],
     blank: '',
   },
   choice: { source: true, value: 'string', control: 'select', match: true, blank: '' },
@@ -88,10 +88,10 @@ export const TEXT_TYPES = ['text', 'words', 'multiline'];
 /** The property types a URL param can be compared with. */
 export const MATCH_TYPES = names('match');
 /** Setting types -> the property types whose whole value fits them ([{ property }]). */
-export const BIND_TYPES = Object.fromEntries(
+export const PROPERTY_FITS = Object.fromEntries(
   Object.entries(PROPERTY_TYPES)
-    .filter(([, t]) => t.binds)
-    .map(([n, t]) => [n, t.binds]),
+    .filter(([, t]) => t.fits)
+    .map(([n, t]) => [n, t.fits]),
 );
 
 /** What a value of `type` is stored as ('string' for types it doesn't know). */

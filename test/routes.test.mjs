@@ -113,7 +113,7 @@ test('missing, invalid and duplicate slugs warn and get no page', () => {
   assert.match(warnings.join('\n'), /duplicate slug "a"/);
   assert.match(warnings.join('\n'), /no slug or name/);
   assert.match(warnings.join('\n'), /"Not Valid" is not a valid URL part/);
-  assert.match(warnings.join('\n'), /No pages are built: the main widget’s source is missing/);
+  assert.match(warnings.join('\n'), /No pages are built: the route’s source is missing/);
 });
 
 test('content file names', () => {

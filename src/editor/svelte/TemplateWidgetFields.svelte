@@ -47,13 +47,13 @@
     { value: 'number', label: 'Number (01, 02 …)' },
     { value: 'back', label: 'Back (the page around it)' },
   ];
-  const binds = $derived([
+  const properties = $derived([
     ...[...new Set([...own, ...used])]
       .filter((k) => !EXTRA.some((x) => x.value === k) || own.includes(k))
       .map((k) => ({ value: k, label: k })),
     ...EXTRA.filter((x) => !own.includes(x.value)),
   ]);
-  const names = $derived(new Set(binds.map((x) => x.value)));
+  const names = $derived(new Set(properties.map((x) => x.value)));
 
   const templates = $derived(live.content?.templates || {});
   const outer = $derived(
@@ -63,8 +63,8 @@
   const parentKeys = $derived(
     parentFrom ? (schemaOf(live.content, parentFrom)?.properties || []).map((p) => p.key) : [],
   );
-  const allBinds = $derived([
-    ...binds,
+  const allProperties = $derived([
+    ...properties,
     ...parentKeys.map((k) => ({ value: `parent:${k}`, label: `parent: ${k}` })),
   ]);
   const listProps = $derived(
@@ -151,8 +151,8 @@
     if (name === 'sources') return sourceIds.map((n) => [n, schemaOf(live.content, n)?.label || n]);
     if (name === 'innerTemplates') return innerOptions;
     if (name === 'detailsTemplates') return [...empty, ...detailsOptions];
-    if (name === 'bindsOrSummary')
-      return [['', 'What the summary shows'], ...binds.map((x) => [x.value, x.label])];
+    if (name === 'propertiesOrSummary')
+      return [['', 'What the summary shows'], ...properties.map((x) => [x.value, x.label])];
     return empty;
   }
   function writeField(f, v) {
@@ -261,10 +261,10 @@
         label={f.label}
         type={f.type || 'text'}
         value={valueOf(f)}
-        binds={f.binds ? allBinds : null}
-        names={f.binds ? names : null}
-        formats={!!f.binds}
-        from={f.binds ? from : ''}
+        properties={f.properties ? allProperties : null}
+        names={f.properties ? names : null}
+        formats={!!f.properties}
+        itemLabel={f.properties ? from : ''}
         options={optionsOf(f)}
         disabled={disabledOf(f)}
         help={helpOf(f)}

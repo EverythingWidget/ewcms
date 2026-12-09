@@ -4,8 +4,9 @@
  *
  *   { "mode": "item", "from": "people", "id": "itm-qw7b" }   one item, picked
  *   { "mode": "all",  "from": "people" }                   every item (list widgets only)
- *   { "mode": "url",  "from": "shoots", "where": { "op": "and", "rules": [...] } }
- *                                                          the items matching the page's
+ *   { "mode": "url",  "where": { "op": "and", "rules": [...] } }
+ *                                                          the items of the page's route
+ *                                                          source (routes.json) matching its
  *                                                          address (src/render/query.js)
  *   no "source"                                            None: the widget's own texts
  *
@@ -17,7 +18,8 @@
  * items that match the params above; a page exists when at least one item matches. It must be
  * From URL with a rule for every param (no Any): else no pages are built (mainProblem says why).
  */
-import { isTemplate, paramsOf } from '../files.js';
+import { isTemplate, pageIdOf, paramsOf } from '../files.js';
+import { routeByKey } from '../route-table.js';
 import { isObject } from '../is.js';
 import { schemaOf } from '../schemas.js';
 import { defaultWhere, query, unmatched } from '../query.js';
@@ -25,11 +27,27 @@ import { widgetsOf, eachWidget, isOff } from './ids.js';
 
 export const MODES = ['item', 'all', 'url'];
 
-/** The widget's source ({ mode, from, id?, where? }), null for None (or a broken one). */
+/** The widget's source ({ mode, from?, id?, where? }), null for None (or a broken one). */
 export const sourceOf = (widget) => {
   const s = widget?.source;
-  return isObject(s) && MODES.includes(s.mode) && typeof s.from === 'string' && s.from ? s : null;
+  if (!isObject(s) || !MODES.includes(s.mode)) return null;
+  return s.mode === 'url' || (typeof s.from === 'string' && s.from) ? s : null;
 };
+
+/** The source list of [param] page `id`: its route's `source` (routes.json), null without. */
+export const pageSourceOf = (content, id) => routeByKey(content, id)?.source ?? null;
+
+/** Does a widget have items to pick properties from: a source, or a type's own (a Custom List)? */
+export const hasItems = (ctx, widget, type) =>
+  !!sourceOf(widget) || Array.isArray(type?.items?.(ctx, widget));
+
+/** The list a source reads: its own `from`; From URL the page route's (routeSource). */
+export const fromOf = (s, routeSource) =>
+  (s?.mode === 'url' ? routeSource : s?.from) || null;
+
+/** The list `widget` of page file `file` reads (content: contentFromFiles()). */
+export const widgetFromOf = (content, file, widget) =>
+  fromOf(sourceOf(widget), pageSourceOf(content, pageIdOf(file, content)));
 
 /** The source list `from` of a context or content ([] when it isn't one). */
 const listOf = (ctx, from) => (Array.isArray(ctx?.sources?.[from]) ? ctx.sources[from] : []);
@@ -41,7 +59,8 @@ const listOf = (ctx, from) => (Array.isArray(ctx?.sources?.[from]) ? ctx.sources
  * A type can supply its own items (`type.items?.(ctx, widget)`, the widget's definition: the
  * List's custom config.items): an array means those, source null; undefined means its source
  * as usual. This helper never imports a widget module.
- * route: the page's (its params on a [param] page, the ids of their items as refs).
+ * route: the page's (its params on a [param] page, the ids of their items as refs, and its
+ * `source`: the list From URL reads).
  */
 export function widgetItems(ctx, route, widget, type) {
   const own = type?.items?.(ctx, widget);
@@ -58,19 +77,20 @@ export function widgetItems(ctx, route, widget, type) {
   }
   const s = sourceOf(widget);
   if (!s) return { source: null, items: [], item: null, index: -1, indexOf: () => -1 };
-  const list = listOf(ctx, s.from);
+  const from = fromOf(s, route?.source);
+  const list = listOf(ctx, from);
   let items = list;
   if (s.mode === 'item') items = list.filter((it) => it?.id === s.id).slice(0, 1);
   else if (s.mode === 'url')
     items = query(list, s.where, route?.params || {}, {
-      schema: schemaOf(ctx, s.from),
+      schema: schemaOf(ctx, from),
       refs: refsOf(route),
     });
   // the type's own narrowing of them (a List's Show only, config.showOnly)
   if (s.mode !== 'item' && type?.showOnly) items = type.showOnly(widget, items);
   const item = items[0] ?? null;
   const indexOf = (it) => list.indexOf(it);
-  return { source: s.from, items, item, index: item ? indexOf(item) : -1, indexOf };
+  return { source: from, items, item, index: item ? indexOf(item) : -1, indexOf };
 }
 
 /** The ids of a page's param items ({ person: "itm-qw7b" }): what a reference property can hold. */
@@ -90,14 +110,11 @@ export function mainAt(page) {
   return null;
 }
 
-/** The source a [param] page's items come from: its main widget's (null without one). */
-export const pageSourceOf = (page) => sourceOf(mainOf(page))?.from ?? null;
-
 /**
  * Why [param] page `id` builds no pages, or null when its main widget can decide them:
  * { kind, message, param?, property? }. kind: 'none' (no main widget), 'off' (it or its
  * section is off: not on the published page), 'mode' (not From URL),
- * 'source' (its source isn't a list), 'any' / 'missing' (a param without a rule, or one whose
+ * 'source' (its route's source isn't a list), 'any' / 'missing' (a param without a rule, or one whose
  * property the source doesn't have: param names it). The message is the page head's warning.
  */
 export function mainProblem(content, id) {
@@ -113,34 +130,30 @@ export function mainProblem(content, id) {
     return say('off', 'the main widget is hidden (or its section is): show it');
   const s = sourceOf(main);
   if (s?.mode !== 'url') return say('mode', 'the main widget isn’t From URL');
-  if (!Array.isArray(content?.sources?.[s.from]))
-    return say('source', 'the main widget’s source is missing');
-  const [first] = unmatched(s.where, paramsOf(id), schemaOf(content, s.from));
+  const from = pageSourceOf(content, id);
+  if (!Array.isArray(content?.sources?.[from]))
+    return say('source', 'the route’s source is missing');
+  const [first] = unmatched(s.where, paramsOf(id), schemaOf(content, from));
   if (!first) return null;
   return first.problem === 'any'
     ? say('any', `[${first.param}] needs a property to match`, first)
     : say('missing', `[${first.param}] matches no property`, first);
 }
 
-/** A From URL source of `from` on a page with `params`: each param on its default property. */
+/** A From URL source on a page with `params` and route source `from`: each param on its default property. */
 export const urlSource = (content, from, params) => ({
   mode: 'url',
-  from,
   where: defaultWhere(params, schemaOf(content, from)),
 });
 
 /**
  * A new widget's source fitted to its page (Add widget): From URL on a [param] page matches
- * every param of its address (its default properties); on a page without params From URL can't
- * be, so a list shows All and one item its source's first (no item: None, undefined).
- * Item and All stay as they are.
+ * every param of its address (its default properties against the route's source `to`); on a
+ * page without params From URL can't be (None, undefined). Item and All stay as they are.
  */
-export function fitSource(source, { list = false, params = [], content } = {}) {
+export function fitSource(source, { params = [], content, to = null } = {}) {
   const s = sourceOf({ source });
   if (!s) return undefined;
   if (s.mode !== 'url') return s;
-  if (params.length) return urlSource(content, s.from, params);
-  if (list) return { mode: 'all', from: s.from };
-  const first = listOf(content, s.from).find((it) => typeof it?.id === 'string');
-  return first ? { mode: 'item', from: s.from, id: first.id } : undefined;
+  return params.length && to ? urlSource(content, to, params) : undefined;
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BIND_TYPES,
+  PROPERTY_FITS,
   PROPERTY_TYPES,
   FORMAT_TYPES,
   SOURCE_PROPERTY_TYPES,
@@ -44,7 +44,7 @@ test('property types: one list; schemas and widget settings use its names', () =
   for (const old of ['longtext', 'photo', 'photos'])
     assert.match(checkSchema({ title: 'a', properties: [{ key: 'a', type: old }] })[0], /"type"/);
   // every bind lists source types only
-  for (const list of Object.values(BIND_TYPES))
+  for (const list of Object.values(PROPERTY_FITS))
     for (const t of list) assert.ok(SOURCE_PROPERTY_TYPES.includes(t), t);
   // a widget setting's type (not an editor-only kind) is in the list
   const kinds = new Set(['rich', 'select', 'seg', 'spot', 'source']);

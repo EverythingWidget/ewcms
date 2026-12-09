@@ -94,16 +94,16 @@
  *             setting or config entry is declared there, once, with `inTemplate` (a Image's
  *             image, a Button's label and link, a List's Template; templateFields() lists
  *             them all, in order). A row: [{ key, label, type?,
- *             binds?, options?, help?, disabled?, value?, write?, structure?, replace?, empty?,
+ *             properties?, options?, help?, disabled?, value?, write?, structure?, replace?, empty?,
  *             editTemplate? }]
  *               key: the path under the widget ('src', 'config/link', 'source/mode')
  *               type: 'text' (default) | 'boolean' | 'select' | 'match' (an inner List's two
  *                     Match fields; theirs, ours, between: the two labels and the text between)
- *               binds: true: a parts field (the sample's properties, {number}, {back}, parent:
+ *               properties: true: a parts field (the sample's properties, {number}, {back}, parent:
  *                     keys)
  *               options: a list [[value, label]], or a name of a set the Template editor
  *                     provides ('itemsFrom', 'listProps', 'sources', 'innerTemplates',
- *                     'detailsTemplates', 'bindsOrSummary')
+ *                     'detailsTemplates', 'propertiesOrSummary')
  *               help: a string, or a function of the widget
  *               disabled: a function of the widget
  *               value(widget): the field's value (default: the key's)
@@ -207,7 +207,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /**
  * A type's Content rows in an item template (TemplateWidgetFields.svelte), each field declared
  * once for pages and templates: its settings and config entries that carry `inTemplate` (true,
- * or the row's own keys: binds, type, value, write …) give the row, their key and label kept
+ * or the row's own keys: properties, type, value, write …) give the row, their key and label kept
  * (a config entry's key under config/: 'config/link'); the type's template-only rows
  * (inTemplate.fields: a Button's Opens the item's page, an inner List's Items from) sit between
  * them: settings, template-only, config. A row's type is its own ('text' unless it says): a

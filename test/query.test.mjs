@@ -162,7 +162,6 @@ test('main widget: a list widget decides too (a page exists if at least one item
             type: 'list',
             source: {
               mode: 'url',
-              from: 'shoots',
               where: and(
                 { param: 'person', property: 'person' },
                 { param: 'year', property: 'year' },
@@ -233,16 +232,16 @@ test('source shapes: modes per widget kind, where rules', () => {
   const F = 'pages/pag-peopleperson.json';
   const check = (...a) => checkContent(F, page(...a));
   assert.deepEqual(check({ mode: 'item', from: 'people', id: 'itm-3pdk' }), []);
-  assert.deepEqual(check({ mode: 'url', from: 'people', where: and() }), []);
+  assert.deepEqual(check({ mode: 'url', where: and() }), []);
   assert.deepEqual(check({ mode: 'all', from: 'people' }, 'list'), []);
   assert.match(check({ mode: 'all', from: 'people' }).join(), /for list widgets/);
   assert.match(check({ mode: 'item', from: 'people', id: 'itm-3pdk' }, 'list').join(), /a list/);
   assert.match(check({ mode: 'nope', from: 'people' }).join(), /"source" must be/);
   const twice = and({ param: 'person', property: 'slug' }, { param: 'person', property: 'name' });
-  assert.match(check({ mode: 'url', from: 'people', where: twice }).join(), /one rule per param/);
+  assert.match(check({ mode: 'url', where: twice }).join(), /one rule per param/);
   assert.match(
-    check({ mode: 'url', from: 'people', where: { op: 'or', rules: [] } }).join(),
+    check({ mode: 'url', where: { op: 'or', rules: [] } }).join(),
     /"source.where" must be/,
   );
-  assert.equal(sourceOf({ source: { mode: 'url' } }), null); // no from: None
+  assert.equal(sourceOf({ source: { mode: 'item' } }), null); // no from: None
 });

@@ -13,7 +13,6 @@
   import { sourceFile } from '../../render/files.js';
   import { isElements } from '../../render/layout/elements.js';
   import { presetOf } from '../../widgets/list/presets.js';
-  import { MISSING_OPTIONS } from '../widget-layout.js';
 
   let { g, live, bridge, sourceIds, onsource, bindings = null, lead } = $props();
 
@@ -137,7 +136,7 @@
       unsaved={live.changed(f.file, f.ptr)}
       empty="No link"
       inline={!!extra.inline}
-      binds={bindings ? bindings.binds('link') : null}
+      properties={bindings ? bindings.properties('link') : null}
       onfocus={() => bridge.focusEdit(f.edit)}
       onvalue={(value) =>
         live.store.set(f.file, f.ptr, value, { source: 'panel', structure: true })}
@@ -153,8 +152,8 @@
       onsource={() => onsource(f.file, itemOf(f), f.edit)}
       onfocus={() => bridge.focusEdit(f.edit)}
       onvalue={(value) => setValue(f, value)}
-      binds={bindings && f.bindType && f.type !== 'boolean' ? bindings.binds(f.bindType) : null}
-      from={bindings?.from ?? ''}
+      properties={bindings && f.propertyType && f.type !== 'boolean' ? bindings.properties(f.propertyType) : null}
+      itemLabel={bindings?.itemLabel ?? ''}
       formats={!!bindings && f.textual}
       resolved={bindings?.resolved(f) ?? ''}
       lists={bindings?.lists ?? []}
@@ -201,7 +200,7 @@
       {value}
       unsaved={live.changed(g.file, c.ptr)}
       empty="No link"
-      binds={bindings ? bindings.binds('link') : null}
+      properties={bindings ? bindings.properties('link') : null}
       onvalue={(v) => setConfig(c, v)}
     />
   {:else}
@@ -258,11 +257,10 @@
       {/if}
     {/if}
   {/each}
-  {#if g.widget}
+  {#if g.widget && bindings}
     <MissingField
       edit="{g.file}#{missingPtr}"
       value={live.get(g.file, missingPtr) ?? 'hide'}
-      options={MISSING_OPTIONS}
       unsaved={live.changed(g.file, missingPtr)}
       onvalue={setMissing}
     />

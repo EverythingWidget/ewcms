@@ -4,7 +4,7 @@ import { editorName, editorWhere } from '../lib/editor-name.js';
 import { pointer } from '../../render/helpers.js';
 import { labelOf } from '../../render/schemas.js';
 import { widgetType } from '../../widgets/index.js';
-import { bindTypeOf } from '../../render/layout/bindings.js';
+import { propertyTypeOf } from '../../render/layout/bindings.js';
 import { targetFile } from '../layout-sync.js';
 import { TEXT_TYPES } from '../../render/property-types.js';
 
@@ -70,8 +70,8 @@ function registryFields(file, base, s, t) {
       half: def.width === 'half',
       ...(def.options ? { options: def.options } : {}),
       ...(def.unset ? { unset: def.unset } : {}),
-      bindType: whole
-        ? bindTypeOf(def)
+      propertyType: whole
+        ? propertyTypeOf(def)
         : sub && TEXT_TYPES.includes(def.type || 'text')
           ? def.type || 'text'
           : null,

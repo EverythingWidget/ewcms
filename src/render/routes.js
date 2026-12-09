@@ -15,14 +15,14 @@
  *                           around it, one per value of its own
  *
  * Which pages a [param] page has: its main widget decides ("main": "<widget id>", a From URL
- * widget, layout/source.js). Each param of the address matches a property of the main widget's
- * source (its rule, src/render/query.js); its pages: for each page of the folder around it, the
+ * widget, layout/source.js). Each param of the address matches a property of the route's
+ * source (routes.json `source`; the main widget's rule, src/render/query.js); its pages: for each page of the folder around it, the
  * items that match the params above, one page per value of its own param's property among them
  * (a URL part: the slug, or the value slugified), the first of those its item. A page exists
  * when at least one item matches; no main widget, or a param without a property to match: no pages
  * (a warning). A [param] route has only one more [param] route under it. Item
  * pages get `params` ({ person: "eeliya", year: "2018" }), `items` (each param's item), `album`
- * (their own), `source` (the main widget's), `count` (how many items match) and `members` (their
+ * (their own), `source` (the route's), `count` (how many items match) and `members` (their
  * ids: an item's link goes to the page it is on).
  *
  * A page with sub pages can turn its own page off ("ownPage": false in its file): its URL then
@@ -62,7 +62,7 @@ import { fillTitle } from './seo.js';
 import { curtainMode } from '../client/anim/curtain.js';
 import { onWidgetsOf } from './layout/ids.js';
 import { widgetType } from '../widgets/index.js';
-import { mainOf, mainProblem, refsOf, sourceOf } from './layout/source.js';
+import { mainOf, mainProblem, pageSourceOf, refsOf, sourceOf } from './layout/source.js';
 import { hasProperty, query, ruleOf, valueOf, SLUG } from './query.js';
 
 /** Curtain label shown during page transitions. Explicit "" means no text; missing falls back to the title. */
@@ -230,12 +230,20 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       ? instancesOf(up)
       : [{ path: pathOfId(up), params: {}, items: {} }];
     const s = sourceOf(mainOf(pages[id]));
-    const list = sources[s?.from];
+    const from = pageSourceOf(content, id);
+    const list = sources[from];
     const param = paramOf(id.split('/').at(-1));
     // in the editor: somewhere to edit it, even without an item
     const pattern = () => {
       if (!out.length)
-        out.push({ path: pathOfId(id), params: {}, items: {}, item: null, unbuilt: true });
+        out.push({
+          path: pathOfId(id),
+          params: {},
+          items: {},
+          item: null,
+          ...(from ? { source: from } : {}),
+          unbuilt: true,
+        });
       memo.set(id, out);
       return out;
     };
@@ -244,7 +252,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       (!unbuilt || problem.kind === 'none' || problem.kind === 'mode' || problem.kind === 'source')
     )
       return unbuilt ? pattern() : (memo.set(id, out), out);
-    const schema = schemaOf(content, s.from);
+    const schema = schemaOf(content, from);
     // unbuilt: the rules that can match (a param without one doesn't filter)
     const where = problem
       ? { ...s.where, rules: s.where.rules.filter((r) => hasProperty(schema, r.property)) }
@@ -266,7 +274,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
           index: item ? list.indexOf(item) : -1,
           count: mine.length,
           members: [],
-          source: s.from,
+          source: from,
           parent: at.path,
           parentName: at.name,
           unbuilt: true,
@@ -277,7 +285,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       for (const item of mine) {
         const slug = valueOf(item, property, schema);
         const index = list.indexOf(item);
-        const label = `sources/${s.from}.json item ${index + 1}`;
+        const label = `sources/${from}.json item ${index + 1}`;
         if (!slug) {
           const name = itemTitle(item, schema);
           if (property !== SLUG)
@@ -313,7 +321,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
           slug,
           count: matched.length,
           members: matched.map((it) => it?.id).filter(Boolean),
-          source: s.from,
+          source: from,
           parent: at.path,
           parentName: at.name,
           ...(problem || at.unbuilt ? { unbuilt: true } : {}),

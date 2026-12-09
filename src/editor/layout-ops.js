@@ -31,7 +31,7 @@ import {
 } from '../render/layout/index.js';
 import { resolveRows } from '../render/layout/flow.js';
 import { idsOf, newId } from '../render/layout/ids.js';
-import { fitSource } from '../render/layout/source.js';
+import { fitSource, pageSourceOf } from '../render/layout/source.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
 import {
   contentFromFiles,
@@ -342,14 +342,17 @@ export function addWidget(store, file, at, type, { shown } = {}) {
     .toLowerCase()
     .split('-')[0];
   Object.assign(widget, structuredClone(WIDGET_TYPES[type]?.added?.lang?.[lang] || {}));
-  if (WIDGET_TYPES[type]?.list || !Array.isArray(content.sources?.[widget.source?.from]))
+  if (
+    WIDGET_TYPES[type]?.list ||
+    (widget.source?.mode !== 'url' && !Array.isArray(content.sources?.[widget.source?.from]))
+  )
     delete widget.source;
   if (widget.source) {
     const id = pageIdOf(file, store.current) || '';
     const fit = fitSource(widget.source, {
-      list: !!WIDGET_TYPES[type]?.list,
       params: isTemplate(id) ? paramsOf(id) : [],
       content,
+      to: pageSourceOf(content, id),
     });
     if (fit) widget.source = fit;
     else delete widget.source;

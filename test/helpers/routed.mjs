@@ -1,5 +1,5 @@
 import { pathOfId } from '../../src/render/files.js';
-import { sourceOf } from '../../src/render/layout/source.js';
+import { ROUTE_SOURCE } from '../../scripts/test-layout.mjs';
 
 /**
  * Content files with pages at their addresses: routed({ home: page, 'people/[person]': page,
@@ -12,10 +12,7 @@ export function routed(entries, rest = {}, redirects = []) {
   Object.entries(entries).forEach(([key, page], i) => {
     if (key.endsWith('.json')) return void (files[key] = page);
     const data = page.id ? page : { ...page, id: `pag-t${String(i).padStart(3, '0')}` };
-    const main = (data.sections || [])
-      .flatMap((s) => s?.widgets || [])
-      .find((w) => w?.id === data.main);
-    const source = sourceOf(main)?.from;
+    const source = page[ROUTE_SOURCE];
     routes[pathOfId(key)] = key.includes('[') && source ? { page: data.id, source } : data.id;
     files[`pages/${data.id}.json`] = data;
   });

@@ -94,7 +94,6 @@ test('template: a :param route with its source under a page, one per place, not 
   assert.equal(made.main, main.id);
   assert.deepEqual(main.source, {
     mode: 'url',
-    from: 'people',
     where: { op: 'and', rules: [{ param: 'slug', property: 'slug' }] },
   });
   // what the editor writes passes the validator (its Save refuses anything else)

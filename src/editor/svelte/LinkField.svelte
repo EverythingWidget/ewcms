@@ -19,7 +19,7 @@
     value,
     unsaved = false,
     selected = false,
-    binds = null,
+    properties = null,
     empty = '',
     inline = false,
     apply = '',
@@ -47,14 +47,14 @@
   }
 
   const bound = $derived(isWhole(value));
-  const kind = $derived(bound ? 'bind' : linkKind(value));
+  const kind = $derived(bound ? 'property' : linkKind(value));
   const key = $derived(
     kind === 'page'
       ? `page:${value.page}`
       : kind === 'item'
         ? `item:${value.item?.source}:${value.item?.id}`
-        : kind === 'bind'
-          ? `bind:${value[0].property}`
+        : kind === 'property'
+          ? `property:${value[0].property}`
           : '',
   );
 
@@ -119,11 +119,11 @@
       },
       { group: 'Items', options: items },
       {
-        group: 'This item',
-        options: (binds || []).map((b) => ({
-          value: `bind:${b.value}`,
-          label: `This item's ${b.label}`,
-          hint: 'from the item',
+        group: 'Properties',
+        options: (properties || []).map((b) => ({
+          value: `property:${b.value}`,
+          label: `{${b.label}}`,
+          hint: 'the item’s property',
         })),
       },
     ];
@@ -138,7 +138,7 @@
     const [k, a, b] = v.split(':');
     if (k === 'page') onvalue({ page: a });
     else if (k === 'item') onvalue({ item: { source: a, id: b } });
-    else if (k === 'bind') onvalue([{ property: a }]);
+    else if (k === 'property') onvalue([{ property: a }]);
   }
 
   function submit(e) {

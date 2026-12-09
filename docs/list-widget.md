@@ -225,8 +225,10 @@ or value.
 
 ## When a value is missing
 
-`config.missing` on every widget, Content tab: **Hide** (default, omitted) leaves the widget
-out of the published page; **Show empty** keeps it empty so neighbours line up. A List's item
+`config.missing` on every widget with a source: a page widget's Content tab has the **Hide when
+missing** switch (on: `"hide"`, the default, omitted; off: `"show"`). Hide leaves the widget out
+of the published page when every property it shows is empty and has no default; **Show empty**
+keeps it empty so neighbours line up. A List's item
 widgets inherit the List's choice unless they set their own (in a template: **Inherit**). The
 editor dims the widget and tags it **Hidden on the page** or **Empty on the page**.
 

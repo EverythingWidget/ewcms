@@ -95,12 +95,14 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
 ```json
 { "mode": "item", "from": "people", "id": "itm-qw7b" }
 { "mode": "all", "from": "people" }
-{ "mode": "url", "from": "shoots", "where": { "op": "and", "rules": [{ "param": "person", "property": "person" }] } }
+{ "mode": "url", "where": { "op": "and", "rules": [{ "param": "person", "property": "person" }] } }
 ```
 
 - **Item** (one-item widgets: text, image, …): one picked item. **All** (List): every item, in
   the source's order.
-- **From URL** (any widget, on a `[param]` page): the items that match the page's address. Every
+- **From URL** (any widget, on a `[param]` page): the items of the page route's `source`
+  ([pages and URLs](pages-and-urls.md)) that match the page's address; the widget names no list
+  of its own, so its editor has no Source list card. Every
   param of the address has a row: the source property it matches (`where.rules`, `{ param,
   property }`); a param with no rule is **Any**. `slug` is the item's slug; any other property
   its value slugified (`Noor Vermeer` → `noor-vermeer`); a property holding the id of the
@@ -109,31 +111,35 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
   preview and the editor. Rules can be groups (`{ op: "and" | "or", rules }`).
 - **The main widget** of a `[param]` page (`"main": "<widget id>"`) decides which pages are
   built (`src/render/routes.js`): one page per value of its own param's property among the
-  matching items. It must be From URL with a property for every param. If it can't decide, the
+  matching items of the route's source. It must be From URL with a property for every param. If it can't decide, the
   page still saves, builds no pages and the build warns
   (`No pages are built: [year] matches no property`); the editor shows the same line.
-- **Checks:** `validate.js` checks the shape; `bindingProblems()` that the source is a list.
+- **Checks:** `validate.js` checks the shape; `bindingProblems()` that the source is a list (From
+  URL: the route check, `ewcms check`, says when the route's source is missing).
 
-## Bindings
+## Properties
 
-Any text, long text, image or link setting of a widget (and a link in its config) can show
-values of a **source item** as **elements** (`src/render/layout/elements.js`,
+Any text, long text, image or link setting of a widget with a source (and a link in its config)
+can show **properties** of a **source item** as **elements** (`src/render/layout/elements.js`,
 `src/render/layout/bindings.js`):
 
 ```json
 {
   "type": "button",
-  "label": [{ "property": "role" }, { "t": " in Amsterdam" }],
+  "label": [{ "property": "role", "default": "Model" }, { "t": " in Amsterdam" }],
   "config": { "link": [{ "property": "slug" }] },
   "source": { "mode": "item", "from": "people", "id": "itm-qw7b" }
 }
 ```
 
-- **Custom:** a plain string. **Elements:** a list of `{ "t": "<text>" }` and
-  `{ "property": "<name>", "format"?: "… {value} …" }` with at least one property. A Text
+- **None** (no property picked): a plain string. **Elements:** a list of `{ "t": "<text>" }` and
+  `{ "property": "<name>", "format"?: "… {value} …", "default"?: <value> }` with at least one
+  property.
+- **Default:** a property element's `default` (a value of its setting's type: a text, an image
+  path, a link, a list of image paths) shows when the item's property is empty. A Text
   widget's lines hold the same `{ property }` runs.
 - **One property alone** is the item's whole value. Its type must fit the setting's
-  (`BIND_TYPES` in `src/render/property-types.js`). Only text settings mix text and properties.
+  (`PROPERTY_FITS` in `src/render/property-types.js`). Only text settings mix text and properties.
 - **A name** is a property of the item (when the schema has it, never a source of the same
   name); a name that isn't one but is a source's id is that source's list, shown as its length
   (`{people}`: "12"). A name that is neither is an error. On a List (and the widgets inside its
@@ -144,16 +150,21 @@ values of a **source item** as **elements** (`src/render/layout/elements.js`,
 - **The item:** the first item of the widget's source: the one picked, or the first matching
   the page's address.
 - **Empty:** a property the item doesn't have or has empty (`null`, `""`; `0` and `[]` are
-  values) leaves its element empty. When every property element of a widget is empty, **Hide**
-  (default, `config.missing`) leaves it out of the site; **Show empty** keeps it. The editor
-  shows it dimmed with a tag.
+  values) shows its default; with no default its element is empty. When every property element
+  of a widget is empty and has no default, **Hide when missing** (on by default; off is
+  `"config": { "missing": "show" }`) leaves it out of the site; off keeps it. The editor shows it
+  dimmed with a tag.
 - **Rendering:** one resolver, `resolveWidget()` (`src/render/layout/index.js`), swaps the
   values in before every widget renders.
 - **Checks:** Save and the build check the shape (old `{ "bind" }`, `{ "field" }` and Text
   `{ "count" }` shapes are errors that say what to write), and `bindingProblems()` checks
   names, types and sources. An item that isn't in its source is a build warning.
-- **In the editor:** bound values aren't typed in the preview; a click selects them and opens
+- **In the editor:** property values aren't typed in the preview; a click selects them and opens
   their widget. The widget's Content tab starts with its **Source** (`WidgetSource.svelte`):
   From URL, Item / All, None, the item selector, on From URL a row per param, and on a `[param]`
-  page the **Main widget** switch. Every bindable setting has a picker at the end of its label
-  row: **Custom**, a fitting property, **Count of a source**, **Text with properties**.
+  page the **Main widget** switch. With **Source None** every field is a plain input: no
+  property picker and no Hide when missing. With a source (or a Custom List's own items) every
+  field that can show a property has a picker at the end of its label row: **None**, a fitting
+  property, **Count of a source**, **Text with properties**. With one property picked, the field's
+  own input stays: its value is the default ("Default: used when {cover} is empty"). Every widget
+  with a source ends with the **Hide when missing** switch.

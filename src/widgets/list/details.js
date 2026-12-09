@@ -98,7 +98,7 @@ export const details = {
         key: 'config/screenReaderName',
         label: 'Screen reader name',
         type: 'select',
-        options: 'bindsOrSummary',
+        options: 'propertiesOrSummary',
         value: (w) => w.config?.screenReaderName?.[0]?.property || '',
         write: (v) => (v ? [{ property: v }] : undefined),
       },
@@ -215,7 +215,7 @@ const hasElements = (v) =>
       ? Object.values(v).some(hasElements)
       : false;
 
-/** Can Hide leave this summary widget out (it binds a property, or needs one)? */
+/** Can Hide leave this summary widget out (it shows a property, or needs one)? */
 const canHide = (w) =>
   !(w?.type === 'details' && w.config?.icon !== 'none') &&
   w?.config?.missing !== 'show' &&

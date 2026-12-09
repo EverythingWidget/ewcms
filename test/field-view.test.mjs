@@ -42,7 +42,7 @@ test('inherit: the control is dimmed and inert; dim: dimmed but editable', () =>
 test('a number field shows its unit and steps through onvalue, clamped', () => {
   assert.match(field, /\{#if unit\}<span class="nf__unit">\{unit\}<\/span>\{\/if\}/);
   assert.match(css, /\.nf__unit \{/);
-  assert.match(field, /if \(numEl\) numEl\.value = String\(next\);\s*onvalue\(next\);/);
+  assert.match(field, /if \(numEl\) numEl\.value = String\(next\);\s*put\(next\);/);
   assert.equal(stepNumber({ value: 0.8, min: 0, max: 4, step: 0.05, dir: 1 }), 0.85);
   assert.equal(stepNumber({ value: 40, min: -200, max: 200, step: 1, dir: -1 }), 39);
   assert.equal(atLimit({ value: 0, min: 0, dir: -1 }), true);

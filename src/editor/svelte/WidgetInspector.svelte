@@ -5,8 +5,8 @@
   import Tabs from './Tabs.svelte';
   import { isTemplate, pageIdOf, sourceFile, templateIdOf } from '../../render/files.js';
   import { resolve } from '../../render/layout/bindings.js';
-  import { BIND_TYPES } from '../../render/property-types.js';
-  import { widgetItems, sourceOf } from '../../render/layout/source.js';
+  import { PROPERTY_FITS } from '../../render/property-types.js';
+  import { hasItems, widgetItems, widgetFromOf } from '../../render/layout/source.js';
   import { WIDGET_TYPES } from '../../widgets/index.js';
   import { ui } from './ui.svelte.js';
   import ViewTop from './ViewTop.svelte';
@@ -36,12 +36,13 @@
   });
   const shown = $derived.by(() => {
     const route = live.routeOf(ui.path);
-    const at = isTemplate(pageId) && route?.id === pageId ? route : { params: {} };
+    const at =
+      isTemplate(pageId) && route?.id === pageId ? route : { params: {}, source: from };
     const hook = type.showOnly ? { showOnly: type.showOnly } : null;
     return widgetItems(live.content, at, { source, config: { showOnly } }, hook);
   });
   const item = $derived(shown.item);
-  const from = $derived(sourceOf({ source })?.from ?? null);
+  const from = $derived(widgetFromOf(live.content, g.file, { source }));
   const schema = $derived.by(() => {
     return from ? live.schema(sourceFile(from)) : null;
   });
@@ -54,10 +55,12 @@
       : Array.isArray(v)
         ? `${v.length} items`
         : '';
+  // property pickers only with items to pick from
+  const sourced = $derived(hasItems(live.content, { ...widget, source }, type));
   const bindings = $derived({
-    binds: (bindType) =>
+    properties: (propertyType) =>
       (schema?.properties || [])
-        .filter((f) => (BIND_TYPES[bindType] || []).includes(f.type))
+        .filter((f) => (PROPERTY_FITS[propertyType] || []).includes(f.type))
         .sort((a, b) => (b.key === schema.title) - (a.key === schema.title))
         .map((f) => ({
           value: f.key,
@@ -81,7 +84,7 @@
       ...(type.list ? ['items'] : []),
       ...Object.keys(live.content?.sources || {}),
     ]),
-    from: item && schema ? (schema.title && line(item[schema.title])) || from : from,
+    itemLabel: item && schema ? (schema.title && line(item[schema.title])) || from : from,
     item,
     items: shown.items?.length ?? 0,
   });
@@ -125,7 +128,7 @@
               {shown}
               {sourceIds}
               {onsource}
-              {bindings}
+              bindings={sourced ? bindings : null}
             />
           {:else}
             <WidgetSource {g} {live} {base} list={!!type.list} {shown} {sourceIds} {onsource} />
@@ -137,11 +140,11 @@
           {bridge}
           {sourceIds}
           {onsource}
-          {bindings}
+          bindings={sourced ? bindings : null}
           lead={type.list ||
           type.item ||
           type.customItems ||
-          g.fields.some((f) => f.bindType) ||
+          g.fields.some((f) => f.propertyType) ||
           widget.source
             ? lead
             : undefined}

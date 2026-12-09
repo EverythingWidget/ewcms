@@ -20,14 +20,14 @@ export function sourceList(ctx, source) {
 
 /**
  * The page that shows all of a source ("See all" links): the folder of the [param] page whose
- * main widget shows that source (one not inside another), else the first page (not home) with a
+ * route reads that source (one not inside another), else the first page (not home) with a
  * widget listing all of it, else /<source>/. So a renamed page keeps its links.
  */
 export function sourcePage(ctx, source) {
   const ids = Object.keys(ctx.pages || {}).sort();
   const page = (id) => ctx.pages[id];
   const tpl = ids.find(
-    (id) => paramsOf(id).length === 1 && isTemplate(id) && pageSourceOf(page(id)) === source,
+    (id) => paramsOf(id).length === 1 && isTemplate(id) && pageSourceOf(ctx, id) === source,
   );
   if (tpl) return pathOfId(parentId(tpl));
   const lists = ids.find(

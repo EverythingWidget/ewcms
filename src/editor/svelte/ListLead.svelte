@@ -14,7 +14,7 @@
   import { PRESETS, templatePickerGroups } from '../../widgets/list/presets.js';
   import { setListCustom } from '../layout-ops.js';
   import Select from './Select.svelte';
-  import { sourceOf } from '../../render/layout/source.js';
+  import { sourceOf, widgetFromOf } from '../../render/layout/source.js';
   import { showOnlyFields, showOnlyItems, showOnlyValues } from '../../widgets/list/show-only.js';
 
   let { g, live, base, list = false, shown, sourceIds, onsource, bindings = null } = $props();
@@ -39,10 +39,11 @@
     const v = live.get(g.file, showOnlyPtr);
     return { field: typeof v?.field === 'string' ? v.field : '', value: v?.value ?? '' };
   });
+  const listFrom = $derived(widgetFromOf(live.content, g.file, { source: listSource }));
   const soSchema = $derived.by(() => {
-    return listSource ? live.schema(sourceFile(listSource.from)) : null;
+    return listFrom ? live.schema(sourceFile(listFrom)) : null;
   });
-  const soItems = $derived(listSource ? itemsOf(listSource.from) : []);
+  const soItems = $derived(listFrom ? itemsOf(listFrom) : []);
   const soFields = $derived(showOnlyFields(soSchema, soItems));
   const soValues = $derived(
     showOnly.field ? showOnlyValues(soSchema, soItems, showOnly.field) : [],
@@ -81,7 +82,7 @@
       type: def.type || 'text',
       label: def.label || label,
       half: def.width === 'half',
-      bindType: sub && TEXT_TYPES.includes(def.type || 'text') ? def.type || 'text' : null,
+      propertyType: sub && TEXT_TYPES.includes(def.type || 'text') ? def.type || 'text' : null,
       textual: TEXT_TYPES.includes(def.type || 'text'),
     };
   };
@@ -176,7 +177,7 @@
           value={live.get(f.file, f.ptr)}
           unsaved={live.changed(f.file, f.ptr)}
           empty="No link"
-          binds={bindings ? bindings.binds('link') : null}
+          properties={bindings ? bindings.properties('link') : null}
           onvalue={(value) =>
             live.store.set(f.file, f.ptr, value, { source: 'panel', structure: true })}
         />

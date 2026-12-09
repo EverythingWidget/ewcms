@@ -66,7 +66,7 @@ test('Field draws a number as the value then − / +, out of the tab order, alwa
   // a click keeps the focus where it is, shows the new value and goes through onvalue (the
   // caller's undo key joins quick clicks into one step)
   assert.match(f, /onmousedown=\{\(e\) => e\.preventDefault\(\)\}/);
-  assert.match(f, /if \(numEl\) numEl\.value = String\(next\);\s*onvalue\(next\);/);
+  assert.match(f, /if \(numEl\) numEl\.value = String\(next\);\s*put\(next\);/);
   assert.match(f, /step = 1,/);
   // no divider
   assert.doesNotMatch(f, /has-divider|nf__divider/);

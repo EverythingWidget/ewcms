@@ -54,7 +54,7 @@ import { checkContent, syncedUsers } from '../../render/validate.js';
 import { omitDefaults } from '../../render/defaults.js';
 import { newWidget, newSection } from '../../render/layout/index.js';
 import { eachWidget } from '../../render/layout/ids.js';
-import { pageSourceOf, sourceOf } from '../../render/layout/source.js';
+import { sourceOf } from '../../render/layout/source.js';
 import { defaultWhere, rulesOf } from '../../render/query.js';
 import { newId } from '../../render/layout/ids.js';
 import { usesOf } from '../../widgets/list/template-uses.js';
@@ -366,8 +366,8 @@ export function pagesOp(
   );
   const sources = new Set(
     subtree(id)
-      .filter((r) => op === 'delete' && isTemplate(r.key))
-      .map((r) => pageSourceOf(before[pageFileOf(r.pid)])),
+      .filter((r) => op === 'delete' && isTemplate(r.key) && r.source)
+      .map((r) => r.source),
   );
   plan = { moves, ...moveLinks(before, moves, { hash: op === 'rename', pages, sources }) };
 
@@ -466,7 +466,7 @@ function itemListWidget(root, source, ids, params, key) {
   if (key) where.rules.at(-1).property = key;
   return {
     ...newWidget('list', ids, { rows: 1 }),
-    source: { mode: 'url', from: source, where },
+    source: { mode: 'url', where },
     config: { template: 'preset:plain', columns: '1' },
   };
 }

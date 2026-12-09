@@ -166,7 +166,7 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
   assert.deepEqual(runsOf([{ property: 'x' }]), [{ property: 'x' }]);
 });
 
-test('the binds a template uses are listed once, first use first', () => {
+test('the properties a template uses are listed once, first use first', () => {
   const w = card().sections[0].widgets;
   assert.deepEqual(templateProperties(w), ['cover', 'title', 'location']);
   // a format is just a bind (no property rename in the editor)

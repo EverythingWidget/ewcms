@@ -77,9 +77,12 @@ export function warnings(fn) {
 export const read = (root, f) =>
   JSON.parse(fs.readFileSync(path.join(root, isRootFile(f) ? 'content' : 'content/en', f), 'utf8'));
 
+/** The route source paramPage's page is for: test/helpers/routed.mjs puts it on its route. */
+export const ROUTE_SOURCE = Symbol('route source');
+
 /**
  * A [param] page's content (src/render/layout/source.js) for page `id` ("people/[person]"): a
- * From URL List as its main widget, From URL `from`, each param of the address matching the property
+ * From URL List as its main widget, its route's source `from` (ROUTE_SOURCE), each param of the address matching the property
  * `properties` names for it, else slug. extra: more keys of the page (meta, ...).
  */
 export function paramPage(id, from, properties = {}, extra = {}) {
@@ -97,12 +100,13 @@ export function paramPage(id, from, properties = {}, extra = {}) {
           {
             id: 'wdg-main',
             type: 'list',
-            source: { mode: 'url', from, where: { op: 'and', rules } },
+            source: { mode: 'url', where: { op: 'and', rules } },
             config: { template: 'preset:plain', columns: '1' },
           },
         ],
       },
     ],
     ...extra,
+    [ROUTE_SOURCE]: from,
   };
 }

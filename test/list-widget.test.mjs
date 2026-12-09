@@ -19,7 +19,7 @@ import { nextItemIndex } from '../src/widgets/list/client.js';
 import { resolveCustomItem } from '../src/widgets/list/custom.js';
 import { widgetItems } from '../src/render/layout/source.js';
 import { countGroups, THIS_LIST } from '../src/editor/property-groups.js';
-import { layoutOptions, layoutParts, MISSING_OPTIONS } from '../src/editor/widget-layout.js';
+import { layoutOptions, layoutParts } from '../src/editor/widget-layout.js';
 import { hideMissing } from '../src/render/layout/missing.js';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import { SITE_A, withImage } from './fixtures/index.mjs';
@@ -273,10 +273,6 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
   assert.ok(!layoutParts('button').includes('missing'));
   // a Button's Layout options: its Text (Wrap | Clip) only
   assert.ok(layoutParts('button').includes('options'));
-  assert.deepEqual(MISSING_OPTIONS, [
-    ['hide', 'Hide'],
-    ['show', 'Show empty'],
-  ]);
   const content = WIDGET_TYPES.list.config.filter((c) => c.tab !== 'layout').map((c) => c.key);
   assert.deepEqual(
     content.filter((k) => k !== 'custom' && k !== 'items'),
@@ -293,13 +289,12 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
   ]);
   // other types: no options row
   assert.ok(!layoutParts('hero').includes('options'));
-  // Content tab (GroupFields): When a value is missing on every widget
+  // Content tab (GroupFields): Hide when missing on every widget with a source
   const gf = readFileSync(
     new URL('../src/editor/svelte/GroupFields.svelte', import.meta.url),
     'utf8',
   );
   assert.match(gf, /<MissingField/);
-  assert.match(gf, /MISSING_OPTIONS/);
   assert.match(gf, /config\/missing/);
   const wl = readFileSync(
     new URL('../src/editor/svelte/WidgetLayout.svelte', import.meta.url),

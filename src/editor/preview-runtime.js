@@ -371,7 +371,7 @@ export function createBridge({
     if (kind === 'text') {
       const edit = el.dataset.edit ?? el.dataset.bound;
       const label = labelFor?.(splitEdit(edit)) || edit;
-      return el.dataset.bound ? `${label} · from the item` : label;
+      return el.dataset.bound ? `${label} · a property` : label;
     }
     if (el.dataset.anim === undefined) {
       const type = [...el.classList].find((c) => c.startsWith('wgt--'))?.slice(5) || 'widget';

@@ -64,7 +64,7 @@ import { linkProblem } from './hrefs.js';
 import { checkMotion, defaultsProblems } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
 import { backgroundProblems } from './layout/background.js';
-import { bindTypeOf } from './layout/bindings.js';
+import { propertyTypeOf } from './layout/bindings.js';
 import { isPropertyElement, isElements, isWhole, NAME } from './layout/elements.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
@@ -603,14 +603,22 @@ function checkSection(s, at) {
   ];
 }
 
+/** Does a property element's default fit its setting's bind type (propertyTypeOf)? */
+const defaultFits = (d, type) =>
+  type === 'images'
+    ? Array.isArray(d) && d.every((x) => typeof x === 'string')
+    : type === 'link'
+      ? typeof d === 'string' || (isObject(d) && !linkProblem(d))
+      : typeof d === storedAs(type);
+
 /** A widget's "source" (layout/source.js) against its type: list widgets All, others Item. */
 function sourceProblems(src, t) {
   const SHAPE =
-    '"source" must be { "mode": "item", "from", "id" }, { "mode": "all", "from" } or { "mode": "url", "from", "where" }';
-  if (!isObject(src) || !isSlug(src.from)) return [SHAPE];
-  const keys = { item: ['id'], all: [], url: ['where'] }[src.mode];
-  if (!keys) return [SHAPE];
-  if (Object.keys(src).some((k) => !['mode', 'from', ...keys].includes(k))) return [SHAPE];
+    '"source" must be { "mode": "item", "from", "id" }, { "mode": "all", "from" } or { "mode": "url", "where" } (its list: the route\'s source)';
+  if (!isObject(src)) return [SHAPE];
+  const keys = { item: ['from', 'id'], all: ['from'], url: ['where'] }[src.mode];
+  if (!keys || (src.mode !== 'url' && !isSlug(src.from))) return [SHAPE];
+  if (Object.keys(src).some((k) => !['mode', ...keys].includes(k))) return [SHAPE];
   if (src.mode === 'all' && !t.list)
     return ['"source": "all" is for list widgets (Item: one item)'];
   if (src.mode === 'item' && t.list) return ['"source": "item" is for one item (a list: "all")'];
@@ -700,13 +708,15 @@ function checkWidget(widget, where) {
   const elementsShape = (key, v, type) => {
     v.forEach((p, k) => {
       const extra = Object.keys(p).filter((x) =>
-        isPropertyElement(p) ? x !== 'property' && x !== 'format' : x !== 't',
+        isPropertyElement(p) ? !['property', 'format', 'default'].includes(x) : x !== 't',
       );
       if (extra.length || (isPropertyElement(p) && !NAME.test(p.property)))
         bad(
           `${key}.${k}`,
-          '{ "t": "<text>" } or { "property": "<name>", "format"?: "… {value} …" }',
+          '{ "t": "<text>" } or { "property": "<name>", "format"?: "… {value} …", "default"?: <value> }',
         );
+      else if (p.default !== undefined && !defaultFits(p.default, isWhole(v) ? type : 'text'))
+        bad(`${key}.${k}.default`, `a value of its setting (${isWhole(v) ? type : 'text'})`);
       else if (
         p.format !== undefined &&
         !(typeof p.format === 'string' && p.format.includes('{value}'))
@@ -751,13 +761,13 @@ function checkWidget(widget, where) {
   ]);
   for (const c of t.config || []) {
     const v = widget.config?.[c.key];
-    if (isElements(v)) elementsShape(`config.${c.key}`, v, bindTypeOf(c, { config: true }));
+    if (isElements(v)) elementsShape(`config.${c.key}`, v, propertyTypeOf(c, { config: true }));
   }
   for (const f of t.settings || []) {
     const v = widget[f.key];
     if (v === undefined || old.has(f.key)) continue;
     if (isElements(v)) {
-      elementsShape(f.key, v, bindTypeOf(f));
+      elementsShape(f.key, v, propertyTypeOf(f));
       continue;
     }
     if (Array.isArray(v) && isObject(f.list))

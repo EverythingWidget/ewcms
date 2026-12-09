@@ -18,17 +18,17 @@
  * only swaps values (resolveWidget, applied to every widget before it renders).
  *
  * Which settings can bind: every setting of a widget type (src/widgets/index.js
- * `settings`) and its config's links; a list of { src } binds to an images property as a whole;
+ * `settings`) and its config's links; a list of { src } properties to an images property as a whole;
  * in a list of objects, each text subkey can be bound; the Text widget's lines hold property
- * runs (../text.js). BIND_TYPES (../property-types.js) says which property types fit each
+ * runs (../text.js). PROPERTY_FITS (../property-types.js) says which property types fit each
  * setting type.
  */
 import { schemaOf } from '../schemas.js';
 import { contentPath, pageFile, templateIdOf } from '../files.js';
 import { isObject } from '../is.js';
 import { eachWidget } from './ids.js';
-import { MODES, sourceOf } from './source.js';
-import { BIND_TYPES, TEXT_TYPES } from '../property-types.js';
+import { MODES, fromOf, pageSourceOf, sourceOf } from './source.js';
+import { PROPERTY_FITS, TEXT_TYPES } from '../property-types.js';
 import { flatWidgets, nestingProblems } from '../../widgets/list/nested.js';
 import { detailsWarnings } from '../../widgets/list/details.js';
 import {
@@ -40,14 +40,14 @@ import {
   elementEmpty,
   elementLabel,
   elementText,
-  scopeFor,
+  elementValue,
 } from './elements.js';
 
 /**
  * The bind type of a setting's definition: its type, 'link' for a config link,
  * 'images' for a list of { src } objects; null when it can't bind as a whole (other lists).
  */
-export function bindTypeOf(def, { config = false } = {}) {
+export function propertyTypeOf(def, { config = false } = {}) {
   if (!def) return null;
   if (config) return def.type === 'link' ? 'link' : null;
   if (def.type === 'seg' || def.type === 'spot') return null; // a choice of looks: nothing to bind
@@ -73,8 +73,7 @@ export function resolve(value, { def, placeholders = false, ...scope } = {}) {
   if (text && isTextElements(value)) return value.map((p) => p.t).join('');
   if (isElements(value)) {
     if (isWhole(value) && !text) {
-      const name = value[0].property;
-      const v = elementEmpty(value[0], scope) ? empty(def) : scopeFor(value[0], scope).item?.[name];
+      const v = elementEmpty(value[0], scope) ? empty(def) : elementValue(value[0], scope);
       if (v === undefined) return empty(def);
       // an item's image paths in a list of { src } (e.g. the hero's placed images)
       return Array.isArray(v) && isObject(def?.list) ? v.map((src) => ({ src })) : v;
@@ -105,7 +104,7 @@ export function resolve(value, { def, placeholders = false, ...scope } = {}) {
 /**
  * Every property element of a widget: [{ path, element, type, whole }], path from the widget (['title'],
  * ['config', 'link'], ['meta', 0, 'value'], ['body', 1, 'text', 2] for a Text line's run),
- * type: the bind type of a whole value (bindTypeOf), 'text' for a element of a text.
+ * type: the bind type of a whole value (propertyTypeOf), 'text' for a element of a text.
  */
 export function propertyElementsOf(widget, t) {
   const out = [];
@@ -134,7 +133,7 @@ export function propertyElementsOf(widget, t) {
       );
       continue;
     }
-    add([f.key], v, bindTypeOf(f));
+    add([f.key], v, propertyTypeOf(f));
     if (Array.isArray(v) && isObject(f.list))
       v.forEach((e, i) =>
         Object.entries(isObject(e) ? e : {}).forEach(([k, sv]) => {
@@ -144,7 +143,7 @@ export function propertyElementsOf(widget, t) {
       );
   }
   for (const c of t?.config || [])
-    add(['config', c.key], widget?.config?.[c.key], bindTypeOf(c, { config: true }));
+    add(['config', c.key], widget?.config?.[c.key], propertyTypeOf(c, { config: true }));
   return out;
 }
 
@@ -224,18 +223,20 @@ export function bindingProblems(content, { types, files = null }) {
         );
         continue;
       }
+      const from = fromOf(s, pageSourceOf(content, id));
       if (s) {
-        const list = content.sources?.[s.from];
+        const list = content.sources?.[from];
         if (!Array.isArray(list)) {
-          problem('error', `source: "${s.from}" is not a source`);
+          if (s.mode === 'url') continue; // its route's problem (routes.json check)
+          problem('error', `source: "${from}" is not a source`);
           continue;
         }
         if (s.mode === 'item' && !list.some((it) => it?.id === s.id))
-          problem('warn', `source: "${s.id}" is not in ${s.from}: its bound settings are empty`);
+          problem('warn', `source: "${s.id}" is not in ${from}: its bound settings are empty`);
       }
       t.checkBindings?.(content, widget, problem, deep);
       const uses = propertyElementsOf(widget, t);
-      const props = s ? schemaOf(content, s.from)?.properties || [] : [];
+      const props = s ? schemaOf(content, from)?.properties || [] : [];
       for (const u of uses) {
         const name = u.path.join('.');
         const key = u.element.property;
@@ -250,15 +251,15 @@ export function bindingProblems(content, { types, files = null }) {
             problem(
               'error',
               s
-                ? `${name}: ${s.from} has no property "${key}" (and there is no source "${key}")`
+                ? `${name}: ${from} has no property "${key}" (and there is no source "${key}")`
                 : `${name}: "${key}" is not a source (and the widget has no source for its properties: pick one in its Content tab)`,
             );
           else if (u.type !== 'text' && !TEXT_TYPES.includes(u.type))
             problem('error', `${name}: the source ${key} (a list) only fits a text setting`);
-        } else if (u.whole && !(BIND_TYPES[u.type] || []).includes(f.type))
+        } else if (u.whole && !(PROPERTY_FITS[u.type] || []).includes(f.type))
           problem(
             'error',
-            `${name}: ${s.from}.${key} (${f.type}) doesn't fit a ${u.type || 'list'} setting`,
+            `${name}: ${from}.${key} (${f.type}) doesn't fit a ${u.type || 'list'} setting`,
           );
       }
     }

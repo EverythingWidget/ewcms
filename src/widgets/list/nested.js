@@ -62,7 +62,7 @@ export function innerItems(ctx, source, item) {
   return { source: '', items: [] };
 }
 
-/** The keys an inner List's items have (for its binds): the property form's, else null. */
+/** The keys an inner List's items have (for its properties): the property form's, else null. */
 export const innerKeys = (source) =>
   source?.mode === 'property' ? new Set(['image', 'title']) : null;
 

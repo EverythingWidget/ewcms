@@ -12,7 +12,7 @@ import { checkContent } from '../src/render/validate.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import {
-  bindTypeOf,
+  propertyTypeOf,
   bindingProblems,
   resolve,
   resolveWidget,
@@ -120,10 +120,10 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
   assert.equal(out.body, `${noor.role} in Amsterdam`);
   assert.equal(out.config.link, noor.slug);
   assert.deepEqual(bound.title, [{ property: 'title' }]); // not changed in place
-  assert.equal(bindTypeOf(t.settings[0]), 'text');
-  assert.equal(bindTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')), 'images');
-  assert.equal(bindTypeOf(WIDGET_TYPES.form.settings.find((f) => f.key === 'fields')), null);
-  assert.equal(bindTypeOf({ key: 'link', type: 'link' }, { config: true }), 'link');
+  assert.equal(propertyTypeOf(t.settings[0]), 'text');
+  assert.equal(propertyTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')), 'images');
+  assert.equal(propertyTypeOf(WIDGET_TYPES.form.settings.find((f) => f.key === 'fields')), null);
+  assert.equal(propertyTypeOf({ key: 'link', type: 'link' }, { config: true }), 'link');
   assert.ok(
     isElements([{ property: 'a' }]) && !isElements('{a}') && !isElements([{ t: 'a' }]) && !isElements([]),
   );
@@ -138,12 +138,14 @@ test("item resolution: Item picks one, From URL the page's matches, None nothing
   const url = {
     source: {
       mode: 'url',
-      from: 'people',
       where: { op: 'and', rules: [{ param: 'person', property: 'slug' }] },
     },
   };
-  assert.equal(widgetItems(content, { params: { person: 'noor-vermeer' } }, url).item, noor);
-  assert.equal(widgetItems(content, { params: { person: 'nobody' } }, url).item, null);
+  // its list: the page route's source
+  const at = (person) => ({ params: { person }, source: 'people' });
+  assert.equal(widgetItems(content, at('noor-vermeer'), url).item, noor);
+  assert.equal(widgetItems(content, at('nobody'), url).item, null);
+  assert.equal(widgetItems(content, { params: { person: 'noor-vermeer' } }, url).item, null);
   const missing = { source: { mode: 'item', from: 'people', id: 'itm-zzzz' } };
   assert.equal(widgetItems(content, {}, missing).item, null);
   assert.equal(widgetItems(content, {}, {}).item, null);

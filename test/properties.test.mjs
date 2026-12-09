@@ -35,7 +35,6 @@ test('old "field" keys: rejected, the message says what to write now', () => {
     one({
       source: {
         mode: 'url',
-        from: 'people',
         where: { op: 'and', rules: [{ param: 'person', field: 'slug' }] },
       },
     }),

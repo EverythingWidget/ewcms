@@ -265,9 +265,10 @@ test("a source's page ({back}) is the page that shows the source, wherever it is
       config: { template: 'preset:row', columns: '1' },
     }),
   };
-  assert.equal(sourcePage({ pages }, 'people'), '/models/');
-  assert.equal(sourcePage({ pages }, 'projects'), '/work/');
-  assert.equal(sourcePage({ pages }, 'places'), '/places/');
+  const routing = { routes: { '/models/:person/': { page: 'pag-mdls', source: 'people' } } };
+  assert.equal(sourcePage({ pages, routing }, 'people'), '/models/');
+  assert.equal(sourcePage({ pages, routing }, 'projects'), '/work/');
+  assert.equal(sourcePage({ pages, routing }, 'places'), '/places/');
 });
 
 /** The test site with a [year] page in [person]: a page per year of a person's shoots. */

@@ -9,7 +9,7 @@ the commands and the workspace. Breaking changes are in [CHANGELOG.md](../CHANGE
 | [build.md](build.md) | Dev render, prerender to static HTML, the client router and page transitions |
 | [content.md](content.md) | Content files, content shape, ids, sources and their schemas |
 | [layout.md](layout.md) | Sections, the square grid, free widgets and links, real rows, phones, text sizes, type scale |
-| [widgets.md](widgets.md) | The widget registry, custom widgets, widget sources, bindings |
+| [widgets.md](widgets.md) | The widget registry, custom widgets, widget sources, properties and their defaults |
 | [list-widget.md](list-widget.md) | Presets, item templates, the template editor, carousel, nested lists, item style |
 | [menu-and-footer.md](menu-and-footer.md) | `header.json`: menu, dropdowns, header height; `footer.json` |
 | [synced-sections.md](synced-sections.md) | One section shown on many pages |

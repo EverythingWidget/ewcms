@@ -1,5 +1,5 @@
 <script>
-  import { BIND_TYPES } from '../../render/property-types.js';
+  import { PROPERTY_FITS } from '../../render/property-types.js';
   import Hint from './Hint.svelte';
   import Button from './Button.svelte';
   import InfoHelp from './InfoHelp.svelte';
@@ -10,7 +10,7 @@
   import { WIDGET_TYPES } from '../../widgets/index.js';
   import { countGroups } from '../property-groups.js';
   import { sourceFile, templateIdOf } from '../../render/files.js';
-  import { sourceOf } from '../../render/layout/source.js';
+  import { widgetFromOf } from '../../render/layout/source.js';
   import { sampleSource } from '../../widgets/list/template-preview.js';
   import { innerTemplates } from '../../widgets/list/nested.js';
   import { schemaOf } from '../../render/schemas.js';
@@ -307,12 +307,12 @@
   const from = $derived(
     itemTpl
       ? sampleSource(live.content, live.current(where.file))
-      : (sourceOf(widget)?.from ?? null),
+      : widgetFromOf(live.content, where.file, widget),
   );
   const properties = $derived.by(() => {
     return from
       ? (live.schema(sourceFile(from))?.properties || []).filter((f) =>
-          [...BIND_TYPES.multiline, 'images'].includes(f.type),
+          [...PROPERTY_FITS.multiline, 'images'].includes(f.type),
         )
       : [];
   });

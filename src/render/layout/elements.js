@@ -9,6 +9,8 @@
  *                                                       text with properties
  *   { "property": "count", "format": "{value} images" } a property with a text around it (an
  *                                                       empty value leaves the element empty)
+ *   { "property": "cover", "default": "x100v.jpg" }     its default: used when the item's
+ *                                                       property is empty (any type that fits)
  *
  * A value is elements when it is a list of { t } and { property } with at least one property (a
  * value of only text is a plain string). Typed, `{name}` is a property, `{{` a literal `{`
@@ -24,9 +26,10 @@
  * property (or one its schema names) wins, then the widget's items, then a source called
  * "items". Order: item property > schema property (missing) > {items} > a source.
  *
- * Empty: missing, null or '' (0, false and an empty list are values). An empty property's element
- * is empty, the rest shows; when every property element of a widget is empty the widget isn't on
- * the published page (./index.js; the editor shows it dimmed: "No value for …").
+ * Empty: missing, null or '' (0, false and an empty list are values). An empty property shows its
+ * element's default; with no default the element is empty, the rest shows; when every property
+ * element of a widget is empty Hide when missing leaves it out of the published page
+ * (./missing.js; the editor shows it dimmed: "No value for …").
  */
 import { isObject } from '../is.js';
 
@@ -126,13 +129,18 @@ export const scopeFor = (element, scope = {}) =>
 export const elementLabel = (p) =>
   p?.of === 'parent' ? `{parent: ${p.property}}` : `{${p.property}}`;
 
+/** A property element's value: the item's property, its default when that is empty. */
+export function elementValue(element, scope) {
+  const v = propertyValue(element.property, scopeFor(element, scope));
+  return isEmpty(v) && element.default !== undefined ? element.default : v;
+}
+
 /** A property element's text ('' when empty), in its format. */
 export function elementText(element, scope) {
-  const v = asText(propertyValue(element.property, scopeFor(element, scope)));
+  const v = asText(elementValue(element, scope));
   if (v === '') return '';
   return typeof element.format === 'string' ? element.format.replaceAll('{value}', v) : v;
 }
 
-/** Is a property element empty (missing, null or '')? */
-export const elementEmpty = (element, scope) =>
-  isEmpty(propertyValue(element.property, scopeFor(element, scope)));
+/** Is a property element empty (its property and its default missing, null or '')? */
+export const elementEmpty = (element, scope) => isEmpty(elementValue(element, scope));
