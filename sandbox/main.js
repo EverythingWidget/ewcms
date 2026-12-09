@@ -1,5 +1,5 @@
 /**
- * Editor UI sandbox (dev only: /sandbox/, never built; npm run mock:serve). Two kinds of
+ * Editor UI sandbox (dev only: /sandbox/, never built; bun run mock:serve). Two kinds of
  * page:
  *
  *   (no ?mock)          the viewer: the mocks, newest first, to open or delete (Viewer.svelte),
@@ -12,7 +12,7 @@
  *                       <script module> export const scrollbars = true)
  *   ?variant=few        one of the mock's variants (its <script module> export const
  *                       variants = [{ name: 'few', props: {…} }, …]); without it, all of
- *                       them stacked with their names (npm run mock shoots one PNG each)
+ *                       them stacked with their names (bun run mock shoots one PNG each)
  *
  * Mocks come from sandbox/mocks/<name>.svelte (or .html), drawn on the editor's panel with the
  * editor's real styles, tokens, fonts and icons, loaded only on a mock page, so they can import

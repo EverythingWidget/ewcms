@@ -1,5 +1,5 @@
 /**
- * The mock sandbox's own dev server (sandbox/README.md): npm run mock:serve
+ * The mock sandbox's own dev server (sandbox/README.md): bun run mock:serve
  * `ewcms dev` (HMR; a new sandbox/mocks/*.svelte shows up by itself) for a site: MOCK_SITE, else
  * the working folder when it is a site, else the test fixture. On MOCK_PORT (default 5199, away
  * from the ports `ewcms dev` picks: 5173, 5174, …); prints the viewer's URL.

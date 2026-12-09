@@ -76,7 +76,7 @@
                   "t": "In your site’s folder run "
                 },
                 {
-                  "t": "npm run dev",
+                  "t": "bun run dev",
                   "marks": [
                     "b"
                   ]

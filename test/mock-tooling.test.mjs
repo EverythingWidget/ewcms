@@ -70,7 +70,7 @@ test('mock:copy makes a git-archive copy of origin/main with .mock-base, and --c
   git('commit', '-qm', 'one');
   git('update-ref', 'refs/remotes/origin/main', 'HEAD');
   const copyRun = (...a) => {
-    const r = spawnSync('node', [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a], {
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a], {
       cwd: repo,
       encoding: 'utf8',
       env,
@@ -115,7 +115,7 @@ test('editor:shot waits for a ready signal, not a fixed wait', () => {
   assert.doesNotMatch(src, /sleep\((?:[2-9]\d{3}|\d{5,})\)/);
 });
 
-test('screenshots are DPR 1 by default: npm run mock and launchChrome; --dpr N asks for another scale', () => {
+test('screenshots are DPR 1 by default: bun run mock and launchChrome; --dpr N asks for another scale', () => {
   const mock = read('scripts/mock.mjs');
   assert.match(mock, /dpr: 1 \};/);
   assert.match(mock, /args\[i\] === '--dpr'/);
@@ -164,7 +164,7 @@ test('an open popup (portalled outside #sandbox) widens the shot; with none open
   assert.deepEqual([moved.x, moved.y, moved.width, moved.height], [22, 0, 378, 300]);
 });
 
-test('npm run mock measures the open popups into the shot area', () => {
+test('bun run mock measures the open popups into the shot area', () => {
   assert.match(
     read('scripts/mock.mjs'),
     /withPopups\(await measureRoot\(\), await evaluate\(POPUP_RECTS\)\)/,

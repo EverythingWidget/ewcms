@@ -29,17 +29,16 @@
     "stylelint.config.mjs"
   ],
   "scripts": {
-    "test": "node --test \"test/**/*.test.mjs\"",
-    "lint": "eslint . && stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\"",
-    "lint:fix": "eslint . --fix && stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\" --fix",
-    "postinstall": "node scripts/hooks.mjs",
-    "dev": "node bin/ewcms.mjs dev --root test/fixtures/site-b",
-    "mock": "node --experimental-websocket --no-warnings scripts/mock.mjs",
-    "mock:serve": "node scripts/mock-serve.mjs",
-    "mock:push": "node scripts/mock-push.mjs",
-    "mock:copy": "node scripts/mock-copy.mjs",
-    "editor:shot": "node --experimental-websocket --no-warnings scripts/editor-shot.mjs",
-    "test:only": "node --test"
+    "test": "bun test --parallel",
+    "lint": "bunx --bun eslint . && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\"",
+    "lint:fix": "bunx --bun eslint . --fix && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\" --fix",
+    "postinstall": "bun scripts/hooks.mjs",
+    "dev": "bun bin/ewcms.mjs dev --root test/fixtures/site-b",
+    "mock": "bun scripts/mock.mjs",
+    "mock:serve": "bun scripts/mock-serve.mjs",
+    "mock:push": "bun scripts/mock-push.mjs",
+    "mock:copy": "bun scripts/mock-copy.mjs",
+    "editor:shot": "bun scripts/editor-shot.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
@@ -66,6 +65,6 @@
     "stylelint-config-standard-scss": "^17.0.0"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "bun": ">=1.4.0"
   }
 }

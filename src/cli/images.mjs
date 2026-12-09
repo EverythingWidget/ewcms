@@ -1,5 +1,5 @@
 /**
- * Image pipeline (optional, but on by default in `npm run dev` / `npm run build`).
+ * Image pipeline (optional, but on by default in `bun run dev` / `bun run build`).
  *
  *   media/<any>/<file>.jpg  ──►  public/media/<any>/<file>-<width>.webp   (responsive sizes)
  *                           ──►  .generated/media.json                    (manifest)
@@ -48,11 +48,13 @@ export async function buildImages(root = process.cwd()) {
 
   const prev = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : {};
   const manifest = {};
-  const files = walk(SRC);
+  // by path, so the manifest is the same on every runtime and machine
+  const relOf = (file) => path.relative(SRC, file).split(path.sep).join('/');
+  const files = walk(SRC).sort((a, b) => (relOf(a) < relOf(b) ? -1 : relOf(a) > relOf(b) ? 1 : 0));
   let built = 0;
 
   for (const file of files) {
-    const rel = path.relative(SRC, file).split(path.sep).join('/');
+    const rel = relOf(file);
     const base = rel.replace(EXT, '');
     const mtime = fs.statSync(file).mtimeMs;
     const cached = prev[rel];
@@ -113,6 +115,6 @@ export async function buildImages(root = process.cwd()) {
   return { files: files.length, built };
 }
 
-// run directly: node src/cli/images.mjs (the site: the working folder)
+// run directly: bun src/cli/images.mjs (the site: the working folder)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
   await buildImages();

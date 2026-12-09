@@ -24,6 +24,7 @@ import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
 import { isSiteFolder, scaffoldSite, enginePin, installSite } from './scaffold.mjs';
 import { assertNoSettingsFolder, walkJson, loadContent, readContentDir } from './content.mjs';
+import { listDir } from './list-dir.mjs';
 
 const VITE_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts'];
 
@@ -194,7 +195,7 @@ const NOT_CODE = new Set([
 /** A folder's files (relative, posix) whose name matches `re`, skipping NOT_CODE folders. */
 function filesIn(root, dir, re, out = []) {
   if (!dir || !fs.existsSync(dir)) return out;
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+  for (const e of listDir(dir)) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) {
       if (!NOT_CODE.has(e.name)) filesIn(root, p, re, out);
@@ -424,7 +425,7 @@ export async function publishMedia(root) {
   };
   const walk = (dir) =>
     fs.existsSync(dir)
-      ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      ? listDir(dir).flatMap((e) => {
           const p = path.join(dir, e.name);
           if (e.isDirectory()) return walk(p);
           return TYPES[path.extname(e.name).slice(1).toLowerCase()] ? [p] : [];

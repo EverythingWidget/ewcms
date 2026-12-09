@@ -90,7 +90,7 @@ function follow(boot, at = Date.now()) {
   }, 700);
 }
 
-/** Update: package.json's tag set to the latest, npm install, the dev server restarted. */
+/** Update: package.json's tag set to the latest, bun install, the dev server restarted. */
 export async function startUpdate() {
   const { info } = upd;
   const to = info.latest;

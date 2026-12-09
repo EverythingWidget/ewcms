@@ -2,25 +2,10 @@
 // when it has one; the shared grow transition (lib/grow.js, --dur-base; 0 if reduced motion).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { cleanup, document, load } from './helpers/dom.mjs';
 
 // grow.js reads T from ui-tokens.js (styles/_tokens.scss?raw)
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    export async function load(url, context, next) {
-      if (url.endsWith('?raw')) {
-        const text = await readFile(fileURLToPath(url.slice(0, -4)), 'utf8');
-        return { format: 'module', source: 'export default ' + JSON.stringify(text), shortCircuit: true };
-      }
-      return next(url, context);
-    }`),
-  import.meta.url,
-);
 
 const read = (f) => readFileSync(f, 'utf8');
 

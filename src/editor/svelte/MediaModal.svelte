@@ -429,7 +429,7 @@
         <b class="media-setup__title">R2 isn’t set up yet</b>
         <span>
           Images on Cloudflare R2 load from your own image domain. Add these keys to
-          <code>.env.local</code> in your site, then restart <code>npm run dev</code>:
+          <code>.env.local</code> in your site, then restart <code>bun run dev</code>:
         </span>
         <span class="media-setup__keys">
           <code>R2_ACCOUNT_ID</code> <code>R2_ACCESS_KEY_ID</code>

@@ -1,26 +1,11 @@
 // The modals (src/editor/svelte/modals.svelte.js): every window that blocks what is behind it
 // is a native <dialog> opened with showModal, mounted once in App.svelte and opened through
 // state, on a stack (Media over Sources, Sources over the item modal; at most one of each).
-// Runs the real module: a loader hook compiles the *.svelte.js runes modules.
+// Runs the real module: the test preload (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { register } from 'node:module';
 
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    import { compileModule } from '${import.meta.resolve('svelte/compiler')}';
-    export async function load(url, context, next) {
-      if (!url.endsWith('.svelte.js')) return next(url, context);
-      const file = fileURLToPath(url);
-      const { js } = compileModule(await readFile(file, 'utf8'), { filename: file, generate: 'client' });
-      return { format: 'module', source: js.code, shortCircuit: true };
-    }`),
-  import.meta.url,
-);
 
 const dir = new URL('../src/editor/svelte/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, dir), 'utf8');

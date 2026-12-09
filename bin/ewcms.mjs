@@ -1,6 +1,6 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
- * ewcms: the site's commands (src/cli/cli.mjs). Run in the site's folder (npm scripts do):
+ * ewcms: the site's commands (src/cli/cli.mjs). Run in the site's folder (the site's package.json scripts do):
  *
  *   ewcms dev [--port N] [--host] [--no-images]   (in an empty folder: a new site first)
  *   ewcms build [--no-images]
@@ -10,11 +10,10 @@
  *   ewcms publish-media
  *
  * --root <dir> runs it for another site's folder. In a workspace with ewcms checked out, the
- * workspace's ewcms runs (src/cli/locate.mjs), whichever copy npm put in the site's node_modules.
+ * workspace's ewcms runs (src/cli/locate.mjs), whichever copy bun install put in the site's node_modules.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { register } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { preferredEngine } from '../src/cli/locate.mjs';
 
@@ -39,10 +38,8 @@ async function main() {
   // ASCII output where Unicode would arrive garbled (Windows, piped: src/cli/term.mjs)
   const term = await import('../src/cli/term.mjs');
   if (term.wantsAscii()) term.asciiOutput();
-  // the site's own files that import ewcms/… get this engine's (src/cli/resolve-hook.mjs)
-  register(pathToFileURL(path.join(self, 'src', 'cli', 'resolve-hook.mjs')).href, {
-    data: { engine: self },
-  });
+  // the site's own files that import ewcms/… get this engine's (src/cli/resolve-plugin.mjs)
+  (await import('../src/cli/resolve-plugin.mjs')).useEngine(self);
   const cli = await import('../src/cli/cli.mjs');
   const { ENGINE_VERSION } = await import('../src/cli/engine.mjs');
 

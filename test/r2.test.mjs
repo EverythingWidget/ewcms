@@ -1,5 +1,5 @@
 /**
- * R2 upload (src/cli/r2.mjs) against a local mock S3 endpoint: `npm test`.
+ * R2 upload (src/cli/r2.mjs) against a local mock S3 endpoint: `bun run test`.
  * The mock checks the requests R2 would get, including their SigV4 signature (computed here
  * independently of aws4fetch); images.json goes to a temp folder.
  */

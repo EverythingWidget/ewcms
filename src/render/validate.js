@@ -72,6 +72,7 @@ import { checkHeaderRows } from './header-rows.js';
 import { checkMenu } from './header-menu.js';
 import { styleProblems } from '../widgets/list/item-style.js';
 import { SITE_SLOTS } from './custom-code.js';
+import { jsonError } from './json-error.js';
 
 const typeOf = (v) =>
   v === null
@@ -82,22 +83,17 @@ const typeOf = (v) =>
         ? 'an object'
         : `a ${typeof v}`;
 
-/** JSON.parse with the file and the line and column of the mistake in the error. */
+/**
+ * JSON.parse with the file and the line and column of the mistake in the error. The mistake is
+ * found by json-error.js, not read from the engine's message (Node and Bun word it differently).
+ */
 export function parseContent(text, file) {
   try {
     return JSON.parse(text);
   } catch (err) {
-    const msg = err.message.replace(/\s*\(line \d+ column \d+\)$/, '');
-    const at = /at position (\d+)/.exec(msg);
-    let where = '';
-    if (at) {
-      const before = text.slice(0, Number(at[1])).split('\n');
-      where = ` (line ${before.length}, column ${before.at(-1).length + 1})`;
-    }
-    throw new Error(
-      `${contentPath(file)}: invalid JSON, ${msg.replace(/ at position \d+/, '')}${where}`,
-      { cause: err },
-    );
+    const at = jsonError(text);
+    const why = at ? `${at.message} (line ${at.line}, column ${at.column})` : err.message;
+    throw new Error(`${contentPath(file)}: invalid JSON, ${why}`, { cause: err });
   }
 }
 

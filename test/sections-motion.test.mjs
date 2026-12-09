@@ -6,23 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { register } from 'node:module';
 
 // grow.js reads T from ui-tokens.js (styles/_tokens.scss?raw)
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    export async function load(url, context, next) {
-      if (url.endsWith('?raw')) {
-        const text = await readFile(fileURLToPath(url.slice(0, -4)), 'utf8');
-        return { format: 'module', source: 'export default ' + JSON.stringify(text), shortCircuit: true };
-      }
-      return next(url, context);
-    }`),
-  import.meta.url,
-);
 
 const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
 

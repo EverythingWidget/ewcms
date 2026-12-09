@@ -1,24 +1,9 @@
 // The editor's URL keeps Sources' open property (&property=): writeUrl puts it in,
 // restoreUi + restorePlace read it back (src/editor/svelte/persist.js). Runs the real module:
-// a loader hook compiles the *.svelte.js runes modules with Svelte's compileModule.
+// the test preload (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules with Svelte's compileModule.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
 
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    import { compileModule } from '${import.meta.resolve('svelte/compiler')}';
-    export async function load(url, context, next) {
-      if (!url.endsWith('.svelte.js')) return next(url, context);
-      const file = fileURLToPath(url);
-      const { js } = compileModule(await readFile(file, 'utf8'), { filename: file, generate: 'client' });
-      return { format: 'module', source: js.code, shortCircuit: true };
-    }`),
-  import.meta.url,
-);
 
 const people = {
   items: [

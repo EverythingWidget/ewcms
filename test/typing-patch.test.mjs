@@ -5,26 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { register } from 'node:module';
 
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    import { compileModule } from '${import.meta.resolve('svelte/compiler')}';
-    export async function load(url, context, next) {
-      if (url.endsWith('?raw')) {
-        const text = await readFile(fileURLToPath(url.slice(0, -4)), 'utf8');
-        return { format: 'module', source: 'export default ' + JSON.stringify(text), shortCircuit: true };
-      }
-      if (!url.endsWith('.svelte.js')) return next(url, context);
-      const file = fileURLToPath(url);
-      const { js } = compileModule(await readFile(file, 'utf8'), { filename: file, generate: 'client' });
-      return { format: 'module', source: js.code, shortCircuit: true };
-    }`),
-  import.meta.url,
-);
 const { parseHTML } = await import('linkedom');
 globalThis.window ??= globalThis;
 globalThis.CSS ??= { escape: (s) => String(s) };

@@ -1,8 +1,8 @@
 /**
  * Write mockups into sandbox/mocks/ in one step, then confirm the mock server sees them.
  *
- *   <base64 tar.gz of .svelte/.html files> | npm run mock:push -- [--rm name1,name2]
- *   (or: node scripts/mock-push.mjs [--rm …] < file.b64)
+ *   <base64 tar.gz of .svelte/.html files> | bun run mock:push -- [--rm name1,name2]
+ *   (or: bun scripts/mock-push.mjs [--rm …] < file.b64)
  *
  *   --rm   optional, comma-separated mock names (without .svelte) to delete first
  *
@@ -76,7 +76,7 @@ const d = t();
 
 console.log(`wrote: ${written.join(' ')}`);
 if (rmList.length) console.log(`deleted: ${rmList.join(',')}`);
-if (!list) console.log('server: not running (start it with npm run mock:serve)');
+if (!list) console.log('server: not running (start it with bun run mock:serve)');
 else if (missing.length) console.log(`server: missing ${missing.join(' ')}`);
 else console.log('server: all listed');
 console.log(`delete=${b - a}ms write=${c - b}ms check=${d - c}ms total=${d - a}ms`);

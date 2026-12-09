@@ -70,7 +70,7 @@ test('F97: in the editor preview, back at the top a reveal clamped to 0 plays ag
 });
 
 // F42: moved from reveal.test.mjs (source text, not behaviour: readable() is not exported and
-// only feeds gsap.fromTo, whose DOM code node --test can't run)
+// only feeds gsap.fromTo, whose DOM code bun test can't run)
 test('F42: a scroll reveal fades with opacity, so waiting content stays in the page text', () => {
   const t = readFileSync(new URL('../src/client/anim/types.js', import.meta.url), 'utf8');
   assert.match(t, /const readable = \(spec, vars\) =>/);

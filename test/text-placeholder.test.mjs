@@ -2,7 +2,6 @@
 // line is empty. Typing into it gives only what was typed, and the site never shows it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
 import { setEditable } from '../src/render/helpers.js';
@@ -12,21 +11,7 @@ import { PLACEHOLDER, isBlankBody, isStoredPlaceholder } from '../src/render/tex
 import { readBody, renderEditing } from '../src/editor/rich.js';
 import { SITE_A } from './fixtures/index.mjs';
 
-// preview-edit.js reaches the editor's .svelte.js state: compiled as in preview-keys.test.mjs
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    import { compileModule } from '${import.meta.resolve('svelte/compiler')}';
-    export async function load(url, context, next) {
-      if (!url.endsWith('.svelte.js')) return next(url, context);
-      const file = fileURLToPath(url);
-      const { js } = compileModule(await readFile(file, 'utf8'), { filename: file, generate: 'client' });
-      return { format: 'module', source: js.code, shortCircuit: true };
-    }`),
-  import.meta.url,
-);
+// preview-edit.js reaches the editor's .svelte.js state: compiled by the test preload (test/helpers/svelte-plugin.mjs)
 globalThis.Element ??= class {};
 globalThis.document ??= {};
 const { createEdit } = await import('../src/editor/preview-edit.js');

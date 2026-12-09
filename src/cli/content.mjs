@@ -14,6 +14,7 @@ import {
 import { assertContent, parseContent } from '../render/validate.js';
 import { setContentDir } from '../render/files.js';
 import { loadSiteConfig } from './site-config.mjs';
+import { listDir } from './list-dir.mjs';
 
 const read = (file, fallback) =>
   fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback;
@@ -82,7 +83,7 @@ export function writeFileAtomic(file, text) {
 export function walkJson(dir) {
   if (!fs.existsSync(dir)) return [];
   const out = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  for (const entry of listDir(dir)) {
     if (entry.isDirectory())
       out.push(...walkJson(path.join(dir, entry.name)).map((f) => `${entry.name}/${f}`));
     else if (entry.isFile() && entry.name.endsWith('.json')) out.push(entry.name);

@@ -217,12 +217,12 @@ test('site.json lang: its content/<lang>/ folder when there is one, else content
   assert.equal(site('en-GB').contentRel, 'content/en');
 });
 
-test('the pin of a new site: the running engine (a checkout, an npm install), else its tag', () => {
+test('the pin of a new site: the running engine (a checkout, a bun install), else its tag', () => {
   // a checkout: HEAD's commit or its tag
   const here = enginePin();
   assert.ok(here.exact);
   assert.match(here.ref, /^(v\d+\.\d+\.\d+|[0-9a-f]{40})$/);
-  // an npm install (npx too): the commit in node_modules/.package-lock.json
+  // a bun install: the commit in the project's bun.lock (7 characters long)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-pin-'));
   const engine = path.join(tmp, 'node_modules', 'ewcms');
   fs.mkdirSync(engine, { recursive: true });
@@ -244,22 +244,23 @@ test('the pin of a new site: the running engine (a checkout, an npm install), el
     if (prevTree === undefined) delete process.env.GIT_WORK_TREE;
     else process.env.GIT_WORK_TREE = prevTree;
   }
-  const sha = 'a'.repeat(40);
+  const sha = 'abcdef0';
   fs.writeFileSync(
-    path.join(tmp, 'node_modules', '.package-lock.json'),
-    JSON.stringify({
-      packages: {
-        'node_modules/ewcms': {
-          resolved: `git+ssh://git@github.com/EverythingWidget/ewcms.git#${sha}`,
-        },
-      },
-    }),
+    path.join(tmp, 'bun.lock'),
+    `{
+  "lockfileVersion": 2,
+  "packages": {
+    "ewcms": ["ewcms@github:EverythingWidget/ewcms#${sha}", {}, "EverythingWidget-ewcms-${sha}"],
+  },
+}
+`,
   );
+  assert.equal(installedCommit(engine), sha);
   // the remote's tag: another commit (or offline, ''), the commit; that commit, the tag
   const pin = (tagged) => enginePin(engine, '0.9.0', { tagCommit: () => tagged });
   assert.deepEqual(pin(''), { ref: sha, exact: true });
   assert.deepEqual(pin('b'.repeat(40)), { ref: sha, exact: true });
-  assert.deepEqual(pin(sha), { ref: 'v0.9.0', exact: true });
+  assert.deepEqual(pin(`${sha}${'1'.repeat(33)}`), { ref: 'v0.9.0', exact: true });
   // scaffold writes the pin it is given
   const site = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-pinned-'));
   scaffoldSite(site, { pin: { ref: sha } });

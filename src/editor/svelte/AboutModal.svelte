@@ -39,7 +39,7 @@
         <p class="upd__muted">this site · latest tag</p>
       {:else if phase === 'installing'}
         <p class="upd__kicker">Updating…</p>
-        <p class="upd__muted">npm install ewcms@{job.to.replace(/^v/, '')}</p>
+        <p class="upd__muted">bun add ewcms@{job.to.replace(/^v/, '')}</p>
       {:else if phase === 'restarting'}
         <p class="upd__kicker">Restarting dev server…</p>
         <p class="upd__muted">editor reconnects automatically</p>

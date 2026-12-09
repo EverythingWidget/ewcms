@@ -1,7 +1,7 @@
 /**
  * Regression: tests that run git (publish.test.mjs) and the editor's git never touch the repo a
  * hook points at.
- * The pre-push hook runs `npm test` with GIT_DIR (and GIT_INDEX_FILE, GIT_WORK_TREE) set to the
+ * The pre-push hook runs `bun run test` with GIT_DIR (and GIT_INDEX_FILE, GIT_WORK_TREE) set to the
  * repo being pushed; publish.test.mjs once re-initialised that repo (core.bare=true), set a
  * "Test" identity in its config and committed onto the pushed branch.
  */

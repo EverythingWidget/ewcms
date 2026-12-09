@@ -13,7 +13,7 @@ test('one scrollbar style in the editor, defined once', () => {
       if (e.isDirectory()) walk(path.join(d, e.name));
       else if (/\.(svelte|scss|css|js)$/.test(e.name)) files.push(path.join(d, e.name));
   })('src/editor');
-  const hits = files.filter((f) => /scrollbar-(width|color)|::-webkit-scrollbar/.test(read(f)));
+  const hits = files.filter((f) => /scrollbar-(width|color)|::-webkit-scrollbar/.test(read(f))).sort();
   // (and its copy for the preview's page, injected: preview-runtime.js)
   assert.deepEqual(hits, ['src/editor/preview-runtime.js', 'src/editor/styles/editor.scss']);
   assert.match(

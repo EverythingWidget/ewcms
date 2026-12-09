@@ -5,22 +5,7 @@
 // browser's own action is still prevented).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
 
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    import { compileModule } from '${import.meta.resolve('svelte/compiler')}';
-    export async function load(url, context, next) {
-      if (!url.endsWith('.svelte.js')) return next(url, context);
-      const file = fileURLToPath(url);
-      const { js } = compileModule(await readFile(file, 'utf8'), { filename: file, generate: 'client' });
-      return { format: 'module', source: js.code, shortCircuit: true };
-    }`),
-  import.meta.url,
-);
 // (a preview's nodes are no Element of the editor's window: its fields' checks skip them)
 globalThis.Element ??= class {};
 globalThis.document ??= {};

@@ -144,7 +144,7 @@ function keepScroll(fn) {
 }
 
 /**
- * Dev only (`npm run dev`): connect to the visual editor (src/editor), which loads
+ * Dev only (`bun run dev`): connect to the visual editor (src/editor), which loads
  * the site in a same-origin iframe (the editor itself is any page with ?edit). `import.meta.env.DEV` is false in
  * production builds, so this function, the window.__site API and the editor
  * shortcut are dropped from the public bundle entirely.

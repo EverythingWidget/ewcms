@@ -1,5 +1,5 @@
 /**
- * npm install (postinstall) turns on this repo's git hooks (.githooks/pre-push: lint + tests).
+ * bun install (postinstall) turns on this repo's git hooks (.githooks/pre-push: lint + tests).
  * Only in a git checkout of the package itself: installed as a dependency (a site's
  * node_modules/ewcms, Cloudflare's build) there is no .git here and it does nothing.
  * Plain Node, so the same in PowerShell, cmd and WSL. Never fails the install.

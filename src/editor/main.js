@@ -19,7 +19,7 @@
  *   Publish - commits every saved content change in one commit and pushes it
  *             (svelte/PublishModal.svelte)
  * Both go through the dev server (src/editor/server/editor-server.mjs). The editor only exists
- * under `npm run dev`.
+ * under `bun run dev`.
  *
  * The whole UI is Svelte: svelte/App.svelte shows `ui` (svelte/ui.svelte.js); the keyboard
  * shortcuts are keys.js. This file mounts it and holds the glue: the preview (preview-runtime.js) and

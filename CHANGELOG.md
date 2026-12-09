@@ -8,6 +8,17 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: ewcms runs on Bun, not Node or npm (#29).** Install Bun (1.4 or newer) wherever a
+  site runs: the `ewcms` command starts with `#!/usr/bin/env bun`. In the site: run `bun install`,
+  commit the new `bun.lock` and delete `package-lock.json`; in `package.json` replace the
+  `engines` entry `node` with `"bun": ">=1.4.0"`; use `bun run dev|build|check` where you ran
+  `npm run …`. Cloudflare Pages: set `SKIP_DEPENDENCY_INSTALL=1` and the build command
+  `bun install --frozen-lockfile && bun run build` (Pages does not detect `bun.lock` yet). The
+  content format is unchanged. A site's own `widgets/` or `functions/` code that relied on Node
+  only (not on `node:` modules, which Bun has) needs nothing. The error for broken content JSON
+  now comes from ewcms, not the runtime: same file, line and column, its own wording; the media
+  manifest (`.generated/media.json`) lists photos sorted by path on every machine.
+
 - **Breaking: a widget type must declare `renderOnChange` (#15).** Every widget type, built-in
   or a site's own, lists the keys whose change needs a server render (`renderOnChange`: `"src"`,
   `"config.template"`). An empty list `[]` is valid: nothing re-renders for that type (a Button,

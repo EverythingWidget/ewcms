@@ -1,27 +1,12 @@
 // The widget pop-up's fields follow every change (live.copy, src/editor/svelte/live.svelte.js):
 // the store sets a List's Columns in place (/config/columns), so a $derived of live.get() kept
 // the same object and the Columns select went on showing the old value while the preview changed.
-// Runs real Svelte reactivity: a loader hook compiles the *.svelte.js runes modules.
+// Runs real Svelte reactivity: the test preload (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { register } from 'node:module';
 import { createStore } from '../src/editor/store.js';
 
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`
-    import { readFile } from 'node:fs/promises';
-    import { fileURLToPath } from 'node:url';
-    import { compileModule } from '${import.meta.resolve('svelte/compiler')}';
-    export async function load(url, context, next) {
-      if (!url.endsWith('.svelte.js')) return next(url, context);
-      const file = fileURLToPath(url);
-      const { js } = compileModule(await readFile(file, 'utf8'), { filename: file, generate: 'client' });
-      return { format: 'module', source: js.code, shortCircuit: true };
-    }`),
-  import.meta.url,
-);
 const { watch: watchWith } = await import('./fixtures/live-reads.svelte.js');
 // the client runtime's flushSync, the one the compiled module runs on (in Node `svelte` is the
 // server build, where it does nothing)

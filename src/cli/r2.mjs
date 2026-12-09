@@ -157,7 +157,7 @@ export async function uploadImage(env, { name, type, body }, { imagesFile, onWri
     };
   if (!body.length) return { status: 400, body: { error: 'Empty file' } };
   const sharp = await loadSharp();
-  if (!sharp) return { status: 500, body: { error: 'sharp is not installed: run npm install' } };
+  if (!sharp) return { status: 500, body: { error: 'sharp is not installed: run bun install' } };
 
   let width;
   try {

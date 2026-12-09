@@ -1,5 +1,5 @@
 // Windows paths (path.win32), checked on any machine: the build's entry, /@fs/ URLs, and which
-// ewcms runs a site in a workspace (src/cli/locate.mjs, src/cli/resolve-hook.mjs).
+// ewcms runs a site in a workspace (src/cli/locate.mjs, src/cli/resolve-plugin.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { ENGINE, enginePath, fsUrl, posixPath, sameFile } from '../src/cli/engine.mjs';
 import { isVirtualShell } from '../src/cli/vite-plugin-static-site.mjs';
 import { workspaceEngine, preferredEngine } from '../src/cli/locate.mjs';
-import { initialize, resolve } from '../src/cli/resolve-hook.mjs';
+import { engineStandIn } from '../src/cli/resolve-plugin.mjs';
 
 const W = path.win32;
 
@@ -104,16 +104,45 @@ test("bin: the copy in the site's node_modules hands over to the workspace ewcms
   assert.equal(out.trim().split('\n').at(-1), version);
 });
 
-test("resolve hook: ewcms/… from a site's files is the running engine's", async () => {
-  initialize({ engine: ENGINE });
-  const next = () => assert.fail('not passed on');
-  const r = await resolve('ewcms/widget-api', {}, next);
-  assert.equal(r.url, pathToFileURL(enginePath('src/widgets/widget-api.js')).href);
-  assert.equal(
-    (await resolve('ewcms/functions/contact', {}, next)).url,
-    pathToFileURL(enginePath('src/functions/contact.js')).href,
+test("resolve plugin: a file of another copy of ewcms stands in as the engine's same file", () => {
+  const copyFile = '/site/node_modules/ewcms/src/widgets/widget-api.js';
+  const stand = engineStandIn(ENGINE, copyFile);
+  assert.ok(stand.includes(JSON.stringify(enginePath('src/widgets/widget-api.js'))));
+  assert.equal(engineStandIn(ENGINE, '/site/node_modules/vite/index.js'), null);
+  assert.equal(engineStandIn(ENGINE, '/site/node_modules/ewcms/src/nothing-here.js'), null);
+  // the engine itself is never swapped for itself
+  assert.equal(engineStandIn(ENGINE, enginePath('src/widgets/widget-api.js')), null);
+});
+
+test("resolve plugin: a site's file importing ewcms/… gets the engine's module, not the copy in its node_modules", () => {
+  const { site, copy } = workspace();
+  fs.mkdirSync(path.join(copy, 'src', 'widgets'), { recursive: true });
+  fs.writeFileSync(path.join(copy, 'src', 'widgets', 'widget-api.js'), 'export const copy = 1;');
+  fs.writeFileSync(
+    path.join(copy, 'package.json'),
+    JSON.stringify({ name: 'ewcms', exports: { './widget-api': './src/widgets/widget-api.js' } }),
   );
-  assert.equal(await resolve('vite', {}, (s) => `next:${s}`), 'next:vite');
+  const api = pathToFileURL(enginePath('src/widgets/widget-api.js')).href;
+  const plugin = pathToFileURL(enginePath('src/cli/resolve-plugin.mjs')).href;
+  // widgets.mjs is what a site writes; it says which ewcms it got and whether it is the engine's own module
+  fs.writeFileSync(
+    path.join(site, 'widgets.mjs'),
+    `import * as site from 'ewcms/widget-api';
+import * as engine from ${JSON.stringify(api)};
+const first = Object.keys(engine).find((k) => typeof engine[k] === 'function');
+console.log(JSON.stringify({ copy: 'copy' in site, shared: site[first] === engine[first] }));`,
+  );
+  fs.writeFileSync(
+    path.join(site, 'start.mjs'),
+    `await (await import(${JSON.stringify(plugin)})).useEngine(${JSON.stringify(ENGINE)});
+await import('./widgets.mjs');`,
+  );
+  const run = (file) =>
+    JSON.parse(
+      execFileSync(process.execPath, [path.join(site, file)], { cwd: site, encoding: 'utf8' }),
+    );
+  assert.deepEqual(run('widgets.mjs'), { copy: true, shared: false });
+  assert.deepEqual(run('start.mjs'), { copy: false, shared: true });
 });
 
 // v0.1.2: dev pages for clients without an Accept header, ASCII console text

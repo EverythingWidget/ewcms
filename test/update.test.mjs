@@ -4,7 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { newestTag, engineDep, changeLine, createUpdater, BOOT } from '../src/editor/server/update.mjs';
+import {
+  newestTag,
+  engineDep,
+  changeLine,
+  createUpdater,
+  BOOT,
+} from '../src/editor/server/update.mjs';
 
 function site(spec) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'upd-'));
@@ -12,7 +18,7 @@ function site(spec) {
     path.join(root, 'package.json'),
     JSON.stringify({ dependencies: { ewcms: spec } }),
   );
-  fs.writeFileSync(path.join(root, 'package-lock.json'), '{"lock":1}');
+  fs.writeFileSync(path.join(root, 'bun.lock'), '{"lock":1}');
   return root;
 }
 const fetchJSON = async (url) =>
@@ -80,7 +86,7 @@ test('check offers the newest tag, update bumps package.json and installs', asyn
 
 test('a failed install puts package.json and the lockfile back', async () => {
   process.env.EWCMS_UPDATE_NO_RESTART = '1';
-  process.env.EWCMS_UPDATE_INSTALL = 'echo "npm ERR! 401" >&2; exit 1';
+  process.env.EWCMS_UPDATE_INSTALL = 'echo "error: 401" >&2; exit 1';
   const root = site('github:EverythingWidget/ewcms#v0.1.36');
   const before = fs.readFileSync(path.join(root, 'package.json'), 'utf8');
   const u = createUpdater({ root, logger: quiet, fetchJSON });
@@ -89,7 +95,7 @@ test('a failed install puts package.json and the lockfile back', async () => {
   assert.equal(s.state, 'error');
   assert.match(s.log, /401/);
   assert.equal(fs.readFileSync(path.join(root, 'package.json'), 'utf8'), before);
-  assert.equal(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'), '{"lock":1}');
+  assert.equal(fs.readFileSync(path.join(root, 'bun.lock'), 'utf8'), '{"lock":1}');
   assert.equal(
     (await createUpdater({ root: site('file:../e'), logger: quiet, fetchJSON }).check()).available,
     false,

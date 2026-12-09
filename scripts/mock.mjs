@@ -1,7 +1,7 @@
 /**
  * Screenshot editor UI mocks (sandbox/mocks/<name>.svelte or .html, sandbox/MOCKUP-PROTOCOL.md):
  *
- *   npm run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars]
+ *   bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars]
  *                  [--variant name] [--dpr 1]
  *
  * One name: <MOCK_DIR>/<name>.png (MOCK_DIR: default ../mocks, next to the checkout). Several:
@@ -43,7 +43,7 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!names.length) {
   console.error(
-    'usage: npm run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1]',
+    'usage: bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1]',
   );
   process.exit(1);
 }

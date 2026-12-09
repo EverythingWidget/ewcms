@@ -17,11 +17,11 @@ them.
 
 ## Serve
 
-    npm run mock:serve
+    bun run mock:serve
 
 The same on Windows, macOS and Linux (plain Node, no shell). A Vite dev server with HMR on
-`MOCK_PORT` (default **5199**, so it runs next to `npm run dev` on 5173). It prints the URL:
-**http://localhost:5199/sandbox/**. `npm run dev` serves the sandbox too, at
+`MOCK_PORT` (default **5199**, so it runs next to `bun run dev` on 5173). It prints the URL:
+**http://localhost:5199/sandbox/**. `bun run dev` serves the sandbox too, at
 `/sandbox/` on its own port (the old `/sandbox/` redirects there).
 
 ## The viewer

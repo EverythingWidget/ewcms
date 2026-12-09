@@ -135,7 +135,7 @@
     <Hint>
       Where contact forms send (a form can pick its own in Content). The Cloudflare function emails
       through Resend with the keys set in the Cloudflare Pages project, never here (see the README,
-      "Contact form"). In npm run dev it only logs the message.
+      "Contact form"). In bun run dev it only logs the message.
     </Hint>
     <Field
       label="Forms send to"

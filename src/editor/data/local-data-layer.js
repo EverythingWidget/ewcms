@@ -1,6 +1,6 @@
 /**
  * The site's data layer in the browser: load, save, status and publish. The local one talks to
- * the dev server (`npm run dev`), whose /__editor/* routes serve localhost only and call the
+ * the dev server (`bun run dev`), whose /__editor/* routes serve localhost only and call the
  * same data layer on the server (src/editor/server/local-data-layer.mjs). There is no editor in
  * production builds.
  *
@@ -22,7 +22,7 @@ export function createLocalDataLayer() {
       } catch (err) {
         // The dev server answered with its own error (e.g. broken JSON in a content file): show it.
         if (err.error) throw err;
-        throw new Error(`The editor only works with the dev server (npm run dev). ${err.message}`, {
+        throw new Error(`The editor only works with the dev server (bun run dev). ${err.message}`, {
           cause: err,
         });
       }

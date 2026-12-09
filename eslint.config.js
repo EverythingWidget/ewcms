@@ -1,5 +1,5 @@
 /**
- * ESLint (npm run lint): JS recommended + Svelte recommended (Svelte 5 runes, a11y), with
+ * ESLint (bun run lint): JS recommended + Svelte recommended (Svelte 5 runes, a11y), with
  * browser or Node globals per folder. No style rules: Prettier formats (eslint-config-prettier).
  */
 import js from '@eslint/js';

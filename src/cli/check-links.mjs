@@ -1,15 +1,16 @@
 /**
  * Link checker for the built site: every internal link (href and src starting with "/")
  * in dist/**\/*.html must point at a file in dist/ ("/people/x/" -> dist/people/x/index.html).
- * Run after a build: `ewcms check --links` (or `node src/cli/check-links.mjs [dist]`).
+ * Run after a build: `ewcms check --links` (or `bun src/cli/check-links.mjs [dist]`).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSiteConfig } from './site-config.mjs';
+import { listDir } from './list-dir.mjs';
 
 const htmlFiles = (dir) =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+  listDir(dir).flatMap((e) => {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) return htmlFiles(p);
     return e.name.endsWith('.html') ? [p] : [];
@@ -45,7 +46,7 @@ export function checkLinks(dist) {
   return { count, pages: pages.length, broken };
 }
 
-// run directly: node src/cli/check-links.mjs [dist] (default: the working folder's site's outDir)
+// run directly: bun src/cli/check-links.mjs [dist] (default: the working folder's site's outDir)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { count, pages, broken } = checkLinks(
     process.argv[2] || loadSiteConfig(process.cwd()).outDir,

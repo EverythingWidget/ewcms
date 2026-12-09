@@ -54,7 +54,7 @@ ewcms images                                  # media/ → public/media/*.webp s
 ewcms publish-media                           # media/ images → Cloudflare R2 (.env.local R2_* keys), like the editor's uploads
 ```
 
-A site's `package.json` maps them (`npm run dev`, `npm run build`, `npm run check`). It needs no
+A site's `package.json` maps them (`bun run dev`, `bun run build`, `bun run check`). It needs no
 `vite.config.js`: the CLI uses the preset (`ewcms/vite`, `siteConfig({ root })`). A site that
 wants more keeps its own `vite.config.js` (the CLI then uses it):
 
@@ -71,13 +71,13 @@ own `theme/`; the engine has no theme of its own (see **Theme**).
 **Updates (dev only).** The editor checks the engine's GitHub tags: when one is newer than the
 `#vX.Y.Z` in the site's `package.json`, the **About** area's card says **Update to vX.Y.Z**
 (highlighted) and its window lists the versions and the commits between (**Later** takes the
-highlight off for the visit). **Update** sets the tag in `package.json`, runs `npm install`
+highlight off for the visit). **Update** sets the tag in `package.json`, runs `bun install`
 and restarts `ewcms dev` (the editor reloads by itself); then commit `package.json` and the
 lockfile. A failed install changes nothing. A linked or `file:` engine is never offered one. No check is
 an error: offline (or GitHub down), `GET /__editor/update` answers 200 with `"latest": "unknown"`
 and About says it can't check, and a site with no `package.json` is simply not pinned.
 
-## Working on ewcms and a site together (the workspace, no npm link)
+## Working on ewcms and a site together (the workspace, no link)
 
 ```
 ewcms-dev/
@@ -86,49 +86,59 @@ ewcms-dev/
   sites/eeliyarasta-website/  git clone Eeliya/eeliyarasta-website
 ```
 
-The root `package.json` is only that: no `overrides`, nothing per site. `npm install` at the
+The root `package.json` is only that: no `overrides`, nothing per site. `bun install` at the
 root links `node_modules/ewcms` to `ewcms/` (a symlink, a junction on Windows) and installs
 everything once.
 
 A site depends on ewcms by a git tag (`github:EverythingWidget/ewcms#v0.1.1`, what Cloudflare
-installs), and npm does not link a workspace for a git dependency: it may also put that tag's
-copy in `sites/<site>/node_modules/ewcms` (npm 10 does). That copy only starts the command:
+installs), and a workspace does not link a git dependency: the package manager may also put that tag's
+copy in `sites/<site>/node_modules/ewcms`. That copy only starts the command:
 `ewcms` looks for a workspace above the site whose `workspaces` name a folder with ewcms in it
 (`src/cli/locate.mjs`) and runs that one, so the checked-out `ewcms/` always builds and serves
 the site. The site's own files that import `ewcms/…` (`functions/`, widgets) get the running
-engine's files too (`src/cli/resolve-hook.mjs` in Node, `resolve.alias` in the Vite preset).
+engine's files too (`src/cli/resolve-plugin.mjs`, a Bun plugin that loads each file of such a copy as
+a re-export of the engine's same file; `resolve.alias` in the Vite preset).
 `EWCMS_ENGINE=<folder>` picks another ewcms; `EWCMS_VERBOSE=1` prints the hand-over.
 
 Then, from the root:
 
 ```powershell
-npm run dev -w eeliyarasta-website     # or: cd sites\eeliyarasta-website; npm run dev
+bun run --filter eeliyarasta-website dev     # or: cd sites\eeliyarasta-website; bun run dev
 ```
 
 An edit in `ewcms/` reloads the page in `ewcms dev` with no install: templates and
 `src/render` re-render, client JS and styles hot-reload, the editor too. Change ewcms's
-dependencies → `npm install` at the root.
+dependencies → `bun install` at the root.
 
-Works the same in PowerShell, cmd and WSL: the CLI, the hooks script and the mock tools are plain
-Node (no bash), paths go through `path` (URLs and globs always use `/`). Git hooks
+Works the same in PowerShell, cmd and WSL: the CLI, the hooks script and the mock tools run on
+Bun (no bash), paths go through `path` (URLs and globs always use `/`). Git hooks
 (`.githooks/pre-push`) are `sh` scripts, which Git for Windows runs itself.
 
 **Releasing:** bump `version` in `package.json`, commit, tag `vX.Y.Z`, push the tag; then each
-site moves its dependency to `#vX.Y.Z` and runs `npm install` (its `package-lock.json` pins
+site moves its dependency to `#vX.Y.Z` and runs `bun install` (its `bun.lock` pins
 the commit; Cloudflare installs that).
 
 ## Developing ewcms
 
 ```bash
-npm test          # node --test: unit tests (R2 upload and delete against a local mock S3, ...)
-npm run lint      # ESLint + Stylelint (npm run lint:fix fixes what it can)
-npm run dev       # ewcms dev for the test fixture site (test/fixtures/site-b, a custom widget)
-npm run mock -- <name>  # screenshot an editor UI mock (sandbox/MOCKUP-PROTOCOL.md)
-npm run mock:serve      # the mock sandbox's dev server (MOCK_SITE=<a site's folder>, else the fixture)
+bun install          # once: Bun is the package manager and the runtime (https://bun.sh, 1.4 or newer)
+bun run test          # bun test --parallel: unit tests (R2 upload and delete against a local mock S3, ...)
+bun run lint      # ESLint + Stylelint (bun run lint:fix fixes what it can)
+bun run dev       # ewcms dev for the test fixture site (test/fixtures/site-b, a custom widget)
+bun run mock -- <name>  # screenshot an editor UI mock (sandbox/MOCKUP-PROTOCOL.md)
+bun run mock:serve      # the mock sandbox's dev server (MOCK_SITE=<a site's folder>, else the fixture)
 ```
 
-Requires Node `^20.19.0 || >=22.12.0` (Vite 8's engines). `npm run mock` passes
-`--experimental-websocket`, which only Node 20 needs.
+ewcms needs **Bun** (1.4 or newer) on every machine that runs it, a site's too: the `ewcms` command
+starts with `#!/usr/bin/env bun`, and `bun install` writes `bun.lock` (commit it; there is no
+`package-lock.json`). Node is not needed. Bun does not run a dependency's install script unless
+the project trusts it: `@parcel/watcher`'s (a Sass file-watching fallback) is left blocked.
+
+**Tests** run on Bun's runner with `bun run test` (`bun test --parallel`). The flag matters: each
+test file then gets its own globals. A plain `bun test` shares them between files, so the DOM
+globals one test installs make Sass load its browser build in the next. `bunfig.toml` preloads
+`test/helpers/svelte-plugin.mjs`, which compiles the editor's `*.svelte.js` runes modules and
+reads `x.scss?raw` as text, as Vite does in the app. One file: `bun test test/foo.test.mjs`.
 
 **Building the editor UI:** read [docs/building-blocks.md](docs/building-blocks.md) first: for each job (a label + control, a switch, a choice, a dropdown, a window, a list) it names the one component to use, and the places that are still two systems. A second copy of a pattern is extracted into its component, with a guard test, before it is committed.
 
@@ -153,15 +163,13 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
 - Disable a rule only inline, for one line, with the reason:
   `// eslint-disable-next-line no-console -- why` or `/* stylelint-disable-next-line local/grid-4px -- why */`.
 
-**Pre-push hook:** `.githooks/pre-push` runs `npm run lint && npm test` before every `git push`.
+**Pre-push hook:** `.githooks/pre-push` runs `bun run lint && bun run test` before every `git push`.
 
 **Workflow for coding jobs**
 
 - **Tests while working:** run only the test files for the change:
-  `npm run test:only -- test/foo.test.mjs` (several files work too), or
-  `node --test test/foo.test.mjs`. Not `npm test -- <file>`: its script always passes
-  `test/**/*.test.mjs`, so it runs the whole suite. The full suite runs once, at push (the
-  pre-push hook).
+  `bun test test/foo.test.mjs` (several files work too). Not `bun run test`: that is the whole
+  suite, which runs once, at push (the pre-push hook).
 - **What tests check:** tests check behaviour and technical contracts (what the code
   does, what data it accepts or rejects, that a shared building block stays the one copy). Best
   are regression tests: after a real bug, once its cause is understood, add a test so that bug
@@ -182,9 +190,9 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
 **Test fixtures:** tests never read the live content. They read `test/fixtures/site-a` (a frozen
 copy of a site: `content/en` and `.generated/media.json`, `test/fixtures/index.mjs`), and tests
 that change files copy it to a temp folder first.
-`npm install` turns it on (`postinstall`: `scripts/hooks.mjs` sets `git config core.hooksPath
+`bun install` turns it on (`postinstall`: `scripts/hooks.mjs` sets `git config core.hooksPath
 .githooks`, only in a git checkout of ewcms itself, never in a site's node_modules), so run
-`npm install` after pulling this. It works in Git for Windows' sh. Skip it once with
+`bun install` after pulling this. It works in Git for Windows' sh. Skip it once with
 `git push --no-verify`.
 
 ---
@@ -275,14 +283,14 @@ src/functions/      ← Cloudflare Pages Functions
   contact-dev.mjs   ← the dev server's POST /api/contact (the same handler, logs instead of sending)
 scripts/            ← this repo's own tooling, not the engine
   hooks.mjs         ← postinstall: the git hooks (an ewcms checkout only)
-  mock.mjs          ← npm run mock: screenshots of sandbox/mocks
+  mock.mjs          ← bun run mock: screenshots of sandbox/mocks
   mock-serve.mjs, mock-push.mjs, mock-api.mjs ← the mock sandbox's server, upload and list/delete API
   stylelint-4px.mjs ← the editor's local stylelint rules
   test-layout.mjs, grid-helper.mjs, load-ui.mjs ← shared test helpers
 test/
-  *.test.mjs        ← the unit tests (node --test)
+  *.test.mjs        ← the unit tests (bun test); helpers/ has the Bun plugin that compiles *.svelte.js
   fixtures/         ← site-a, site-b, and index.mjs
-sandbox/            ← editor UI mock builder at /sandbox/ (kit/, viewer; mocks/ is local, git-ignored): npm run mock:serve
+sandbox/            ← editor UI mock builder at /sandbox/ (kit/, viewer; mocks/ is local, git-ignored): bun run mock:serve
 src/
   render/           ← isomorphic templates (no Node APIs, run at build time AND in a browser)
     routes.js       ← list of pages, from the files in content/en/pages/
@@ -334,7 +342,7 @@ src/
       local-upload.mjs  ← uploads without R2 keys: saved in media/, resized at once
       git-env.mjs       ← git's environment without a hook's GIT_DIR & co. (Publish)
       update.mjs        ← the editor's update notice: /__editor/update
-    index.html      ← editor shell (served by `npm run dev` for ?edit only)
+    index.html      ← editor shell (served by `bun run dev` for ?edit only)
 index.html          ← HTML shell (a site may keep its own) with <!--ssr-head--> / <!--ssr-body--> markers
 ```
 
@@ -453,7 +461,7 @@ shaped like the widget registry's settings (`src/render/schemas.js`):
   the name in Sources' item list).
 - Keys a schema doesn't name are kept as they are, not edited or checked (`transition`).
 
-**Checks.** Save and `npm run build` check every source against its schema: required values,
+**Checks.** Save and `bun run build` check every source against its schema: required values,
 types, choice options, links, dates, valid unique slugs, and images that exist (in `media/` or
 `content/images.json`). Save writes nothing and shows the problems
 (`content/en/sources/people.json: item 1: "Name" is required`); the build stops with the list.
@@ -837,7 +845,7 @@ double click there opens that field (only a Text widget's body is edited in plac
 `widget.ed('body', 'rich', { inline: true })`, `data-edit-inline`); `widget.top` is true in the page's first section (load its
 images at once: `img(ctx, src, { priority: widget.top })`). A bad definition or a built-in's type stops the build/dev
 server with a message. Example and tests: `test/fixtures/site-b`, `test/site-widgets.test.mjs`.
-After editing a widget's `index.js`, restart `npm run dev` (the editor's server endpoints load it once).
+After editing a widget's `index.js`, restart `bun run dev` (the editor's server endpoints load it once).
 
 ### Widget sources
 
@@ -1503,7 +1511,7 @@ move. A page's own file is
   server answers it too), and links to it (`{ "page": … }`) go straight there. It stays out of
   the sitemap. Not for home, 404 or a `[param]` page; with no sub page it is kept (a warning).
 
-`npm run build` prints every route with its file. `npm run check:links` (after a build) checks
+`bun run build` prints every route with its file. `bun run check:links` (after a build) checks
 that every internal `href` / `src` in `dist/` points at a file.
 
 ### Contact form
@@ -1535,7 +1543,7 @@ checks Cloudflare Turnstile when `TURNSTILE_SECRET_KEY` is set, then sends throu
 HTTP API. Nothing secret is in the site or the content: the keys and the recipient live in the
 Cloudflare project's variables. Without them it answers 500 and logs which ones are missing.
 
-**In `npm run dev`** the dev server answers `/api/contact` with the same function, but only
+**In `bun run dev`** the dev server answers `/api/contact` with the same function, but only
 logs the message in the terminal (`[contact] would send: …`); add `?contact-fail` to the page's
 URL to see the error message. Nothing is sent, no keys needed.
 
@@ -1569,7 +1577,7 @@ The build writes them to `dist/_redirects` (Cloudflare Pages and Netlify read it
 `from to status` line, plus the same without the trailing slash); the dev server ignores them.
 It warns (`[redirects]`) about a redirect to no page, and leaves out one from a path that is a
 page (it would hide it). `checkContent` checks the shape: `from` starts with `/`, no two from
-the same path, `to` a path or URL, status 301 or 302. `npm run check:links` stays strict: links
+the same path, `to` a path or URL, status 301 or 302. `bun run check:links` stays strict: links
 in the site must point at pages, not at redirects.
 
 The editor keeps them up to date by itself (`src/render/redirects.js`):
@@ -1635,7 +1643,7 @@ gets `noindex` too. 404 is always `noindex`.
 `og:image` (absolute: the R2 address or the site URL + the local path, the 960px size, with its
 `width` / `height` from the image's sizes and `og:image:alt` from its alt text), `twitter:card`
 (`summary_large_image` with a share image, else `summary`), `robots` when noindex, and the JSON-LD on
-home (a Person: `name`, `url`, `jobTitle`, `country`). `npm run build` prints `[seo]` warnings
+home (a Person: `name`, `url`, `jobTitle`, `country`). `bun run build` prints `[seo]` warnings
 for indexable pages without a description (and no site default), titles over ~60 characters and
 descriptions over ~160. `checkContent` validates `meta` and the defaults.
 
@@ -1744,7 +1752,7 @@ Images). So the image domain can change in one place, and existing images keep w
 The keys live in `.env.local` (git-ignored; template: `.env.example`). Only the dev server reads
 them (`loadEnv` in `src/cli/vite-plugin-static-site.mjs`, R2_* only); nothing reaches the
 browser or `dist/`. Uploads and deletes: `src/cli/r2.mjs` (SigV4 via `aws4fetch`, tested
-against a mock S3 by `npm test`). Without keys they say "R2 not configured: add keys to
+against a mock S3 by `bun run test`). Without keys they say "R2 not configured: add keys to
 .env.local".
 
 Setup, once:
@@ -1759,7 +1767,7 @@ Setup, once:
    **Secret Access Key** (shown once) and the **Account ID** (R2 overview).
 4. Copy `.env.example` to `.env.local` and fill in `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
    `R2_SECRET_ACCESS_KEY` and `R2_BUCKET`.
-5. Restart `npm run dev`.
+5. Restart `bun run dev`.
 6. Editor > Site settings > **Images**: set the image address to `https://photos.eeliyarasta.com`,
    Save.
 
@@ -1881,12 +1889,12 @@ between pages.
 ### Visual editor (`?edit`, dev only)
 
 A WYSIWYG editor for **text and animations** (`src/editor/index.html` → `src/editor/`). It only exists
-while **`npm run dev`** runs: `npm run build` bundles just the public site, so `dist/` has no
+while **`bun run dev`** runs: `bun run build` bundles just the public site, so `dist/` has no
 editor page (`?edit` on the built site is an ignored param), no editor code and no editor endpoints, and the editor shortcut isn't in the
 public bundle either (the code that connects the site to the editor sits behind
 `import.meta.env.DEV`).
 
-**Open it:** add `?edit` to any page of the dev site while running `npm run dev`:
+**Open it:** add `?edit` to any page of the dev site while running `bun run dev`:
 `http://localhost:5173/?edit` (home), `http://localhost:5173/photography/people/?edit` (that
 page). The URL's path is the page in the preview and follows it as you browse; the other editor
 params come after it (`/about/?edit&tab=motion`). Shortcut: **Ctrl/⌘ + Shift + E** on any page
@@ -2214,7 +2222,7 @@ in each page's `pages/<page>/index.json`, shared copy (nav) in `site.json`, for 
 existing JSON files in `content/en/pages/`, `content/en/sources/`, `content/en/synced/`, `content/en/strings.json`, the shared files at `content/` and `content/templates/` (the
 content folder: `ewcms.config.mjs`; the folders: `src/render/files.js`); only the pages list (and Address) creates, moves or deletes page files, and the template and synced section operations (`POST /__editor/templates`, `/__editor/synced`) their own files.
 These editor markers (`data-edit`, `data-edit-type`, `data-edit-inline`, `data-sec`, `data-widget`,
-`data-curtain-edit`) are only rendered by the dev server; `npm run build` leaves them out
+`data-curtain-edit`) are only rendered by the dev server; `bun run build` leaves them out
 (`renderRoute(route, content, { editable })`), which makes the built HTML about 9% smaller.
 
 **Save and Publish**
@@ -2266,7 +2274,7 @@ in `src/editor/server/local-data-layer.mjs` on the dev server (the site's files 
 the same `load()`, `save(files)`, `status()` and `publish(message)` in both. They exist only on the dev server, accept **only requests from this machine**
 (loopback address, localhost `Host`, same-origin `Origin`); Save only writes the content files in
 those folders, and Publish only commits the site folder. The GitHub links come from the git remote, else from `ewcms.config.mjs` `repo`. Git runs without a shell and never prompts in the terminal, so pushing
-needs a working git login for GitHub on the machine running `npm run dev` (e.g. `gh auth login`
+needs a working git login for GitHub on the machine running `bun run dev` (e.g. `gh auth login`
 then `gh auth setup-git`).
 
 All JSON is written by the same formatter (`src/editor/lib/json-format.js`), so saves only
@@ -2414,12 +2422,14 @@ The commands are `ewcms photos` (was `ewcms images`) and `--no-photos` (was `--n
 
 ## Deploy
 
-A site deploys like any static site: build command `npm run build`, output `dist/`.
+A site deploys like any static site: build command `bun run build`, output `dist/`.
 
-**Cloudflare Pages:** build command `npm run build`, output directory `dist`. It reads
+**Cloudflare Pages:** build command `bun run build`, output directory `dist`. It reads
 `dist/_redirects` and runs the site's `functions/` (the contact form re-exports
-`ewcms/functions/contact`: set its variables, see "Contact form"). `npm ci` installs ewcms from
-GitHub by the commit in the site's `package-lock.json`, so the build machine needs read access to
+`ewcms/functions/contact`: set its variables, see "Contact form"). Pages' own dependency step does not
+detect `bun.lock`: set the build variable `SKIP_DEPENDENCY_INSTALL=1`, make the build command
+`bun install --frozen-lockfile && bun run build`, and pin Bun with `BUN_VERSION` (1.4 or newer).
+`bun install` installs ewcms from GitHub by the commit in the site's `bun.lock`, so the build machine needs read access to
 `EverythingWidget/ewcms`: either the repo is public, or the build gets a token (e.g. a
 `GITHUB_TOKEN` variable and a git `url.insteadOf` rule in the build command).
 

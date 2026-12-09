@@ -1,6 +1,6 @@
 /**
  * Dev-server endpoints for the visual editor (any page with ?edit). Mounted by the static-site
- * plugin in `configureServer`, so they only exist while `npm run dev` runs; a
+ * plugin in `configureServer`, so they only exist while `bun run dev` runs; a
  * production build has no editor and no endpoints.
  *
  *   GET  /__editor/content  → all editable content files, the media manifest's URLs and the
@@ -43,6 +43,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { formatJSON } from '../lib/json-format.js';
 import { loadSiteConfig } from '../../cli/site-config.mjs';
+import { listDir } from '../../cli/list-dir.mjs';
 import {
   HEADER,
   IMAGES,
@@ -415,9 +416,7 @@ export function pagesOp(
       );
     if (paramsOf(parent).includes(param))
       return fail(400, `[${param}] is in its URL already: pick another name`);
-    const has = fs
-      .readdirSync(dirOf(parent), { withFileTypes: true })
-      .find((e) => e.isDirectory() && isParam(e.name));
+    const has = listDir(dirOf(parent)).find((e) => e.isDirectory() && isParam(e.name));
     if (has) return fail(400, `/${parent}/ already has a [param] page: ${has.name}`);
     const pid = join(parent, paramFolder(param));
     if (!isSlug(source) || !fs.existsSync(abs(sourceFile(source))))

@@ -3,7 +3,7 @@
  * site's package.json names, and the update itself. GET /__editor/update: { current, latest,
  * available, changes, pin, boot } (the newest vX.Y.Z tag of the engine's GitHub repo;
  * changes: the commits between, newest first, { ref, text }; pin: the package.json pin). POST /__editor/update { to }: package.json's ewcms tag set to
- * it, `npm install`, then the dev server restarted (the same command again, so the new engine's
+ * it, `bun install`, then the dev server restarted (the same command again, so the new engine's
  * code runs); GET /__editor/update/status follows it: { state: idle | installing | restarting
  * | error, log, from, to }. A failed install puts package.json and the lockfile back.
  * EWCMS_UPDATE_INSTALL: the install command (tests). Restart: EWCMS_UPDATE_NO_RESTART skips it.
@@ -143,7 +143,7 @@ export function createUpdater({ root, server, logger = console, fetchJSON = gh }
   async function start(to) {
     if (job.state === 'installing' || job.state === 'restarting') return job;
     const file = path.join(root, 'package.json');
-    const lock = path.join(root, 'package-lock.json');
+    const lock = path.join(root, 'bun.lock');
     const pkgText = fs.readFileSync(file, 'utf8');
     const lockText = fs.existsSync(lock) ? fs.readFileSync(lock, 'utf8') : null;
     const dep = engineDep(JSON.parse(pkgText));
@@ -156,7 +156,7 @@ export function createUpdater({ root, server, logger = console, fetchJSON = gh }
       };
       return job;
     }
-    const cmd = process.env.EWCMS_UPDATE_INSTALL || 'npm install';
+    const cmd = process.env.EWCMS_UPDATE_INSTALL || 'bun install';
     job = { state: 'installing', log: `${cmd} (ewcms ${to})`, from: dep.tag, to, at: Date.now() };
     const next = JSON.parse(pkgText);
     const key = next.dependencies?.ewcms ? 'dependencies' : 'devDependencies';

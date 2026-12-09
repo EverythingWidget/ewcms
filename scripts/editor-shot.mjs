@@ -2,7 +2,7 @@
  * Screenshot the real editor (?edit) with headless Chrome, waiting for a ready signal instead
  * of a fixed wait (sandbox/MOCKUP-PROTOCOL.md §3):
  *
- *   npm run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1]
+ *   bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1]
  *                         [--click "<css selector>"]... [--js "<expression>"]...
  *
  * Ready = the editor's panel and preview frame are drawn, the preview's document is loaded with
@@ -35,7 +35,7 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!url) {
   console.error(
-    'usage: npm run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]...',
+    'usage: bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]...',
   );
   process.exit(1);
 }

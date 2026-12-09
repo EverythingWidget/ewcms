@@ -1,10 +1,8 @@
 // Mounts one real Svelte component (compiled, no hand-made copy of its logic) in linkedom, for the
 // behaviour tests of the editor's small controls (SegmentedControl, Switch).
-import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import { join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { compile, compileModule } from 'svelte/compiler';
 
@@ -13,19 +11,6 @@ export const { window, document } = parseHTML('<!doctype html><html><body></body
 let dir;
 let svelte;
 const clientUrl = new URL('src/index-client.js', import.meta.resolve('svelte/package.json')).href;
-
-// a stylesheet imported as text (`./x.scss?raw`, as Vite does): its source
-registerHooks({
-  load(url, context, next) {
-    if (!/\.scss\?raw$/.test(url)) return next(url, context);
-    const file = fileURLToPath(url.replace(/\?raw$/, ''));
-    return {
-      format: 'module',
-      source: `export default ${JSON.stringify(readFileSync(file, 'utf8'))};`,
-      shortCircuit: true,
-    };
-  },
-});
 
 /** Set the DOM globals up (once) and the client build of Svelte. */
 async function boot() {

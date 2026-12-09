@@ -12,7 +12,7 @@ the markup again.
 3. **Every cleanup ships a guard test** (`test/field-unify.test.mjs`, `segmented-unify.test.mjs`,
    `switch-unify.test.mjs`): no other file makes that markup or styles that look.
 4. **Nothing moves.** A migration keeps the look pixel for pixel; screenshot before and after
-   (`npm run mock -- <name>`, `sandbox/MOCKUP-PROTOCOL.md`) and say what changed if anything must.
+   (`bun run mock -- <name>`, `sandbox/MOCKUP-PROTOCOL.md`) and say what changed if anything must.
 5. This list can't go stale: `test/building-blocks.test.mjs` fails when a component that three or
    more editor files import is not named here, or this file names one that is gone.
 6. **Every entry has a tiny example: copy it, don't read the component's source.** Import paths

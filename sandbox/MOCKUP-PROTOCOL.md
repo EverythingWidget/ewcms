@@ -17,17 +17,17 @@ bullet: the import and the main props); open a component's source only if the ex
 - **"mup"** in a request = mockup only: show 2+ design options side by side. **Never build it in
   the app** (`src/`) until Eeliya approves a variant. ("jex" = explain only, build nothing.)
 - **Default for a change to an existing editor part: the real editor in a throwaway copy.**
-  1. Make the copy with `npm run mock:copy -- <dir>` and edit the real editor components there
+  1. Make the copy with `bun run mock:copy -- <dir>` and edit the real editor components there
      (`src/editor/svelte/…`).
-  2. In the copy, run the editor with the sample site: `npm run dev` (it serves
+  2. In the copy, run the editor with the sample site: `bun run dev` (it serves
      `test/fixtures/site-b`). Open the URL it prints with `?edit`, e.g.
      `http://localhost:5173/?edit`.
-  3. Shoot it: `npm run editor:shot -- "http://localhost:5173/?edit" --out <file.png>`, with
+  3. Shoot it: `bun run editor:shot -- "http://localhost:5173/?edit" --out <file.png>`, with
      `--click "<selector>"` to open the part first (§3).
   4. Never commit or push from that copy. Once Eeliya picks a direction, build it in the real
      checkout.
 
-  The one-copy and PID-only stop rules below apply to this copy and its `npm run dev` server
+  The one-copy and PID-only stop rules below apply to this copy and its `bun run dev` server
   too.
 - **The sandbox kit** (`sandbox/mocks/<name>.svelte`, §2–§5) is for brand-new UI that has no
   real home yet.
@@ -51,15 +51,15 @@ bullet: the import and the main props); open a component's source only if the ex
     PowerShell) → `~/work/eeliyarasta-website/sandbox/mocks/`
 - Don't touch Eeliya's uncommitted work on those PCs (e.g. untracked `content/pages/`).
 - **Working on your own computer instead**: keep **one** working copy, with its installed
-  packages, through all feedback rounds of a mockup. `npm run mock:copy -- <dir>` makes it from
+  packages, through all feedback rounds of a mockup. `bun run mock:copy -- <dir>` makes it from
   a `git archive` of origin/main and writes the hash to `<dir>/.mock-base` (it keeps
   `node_modules` and `sandbox/mocks/` when it refreshes). Before each round,
-  `npm run mock:copy -- <dir> --check` says whether origin/main moved; refresh only then.
+  `bun run mock:copy -- <dir> --check` says whether origin/main moved; refresh only then.
   Delete the copy only once Eeliya has picked a direction and the mock is done.
-- **Stopping a mock server**: stop only the one you started, by its PID. When `npm run mock`
+- **Stopping a mock server**: stop only the one you started, by its PID. When `bun run mock`
   starts a server it writes the PID to `sandbox/.mock-server.pid`; if you started
-  `npm run mock:serve` yourself, note the PID of the real Vite process (`ss -ltnp` / `lsof -i
-  :5199`), not the `npm` wrapper: killing the wrapper leaves Vite running. Then `kill <pid>`
+  `bun run mock:serve` yourself, note the PID of the real Vite process (`ss -ltnp` / `lsof -i
+  :5199`), not the `bun run` wrapper: killing the wrapper leaves Vite running. Then `kill <pid>`
   (PowerShell: find it with `Get-NetTCPConnection -LocalPort 5199`, stop it with
   `Stop-Process -Id <pid>`). Never a broad `pkill`/`killall` (a port 5199 server may have been
   killed that way on Dec 8 2026). Keep it running through all screenshot rounds.
@@ -73,8 +73,8 @@ Pack the mock files as a base64 tar.gz on your side:
 **Work PC** (from PowerShell, in the ewcms checkout, `S:\ewcms-dev\ewcms` or WSL's; `scripts/mock-push.mjs` writes, checks the server, prints timings; plain Node, no bash):
 
 ```powershell
-'<b64>' | node scripts/mock-push.mjs
-'<b64>' | node scripts/mock-push.mjs --rm old-a,old-b
+'<b64>' | bun scripts/mock-push.mjs
+'<b64>' | bun scripts/mock-push.mjs --rm old-a,old-b
 ```
 
 Why base64: PowerShell rewrites `$…` and strips double quotes inside the command before WSL sees
@@ -95,25 +95,25 @@ optional (only when asked to redo or clear mocks).
 
 ## 3. View and screenshot
 
-    npm run mock:serve          # Vite on port 5199 (MOCK_PORT), HMR; new mocks appear by themselves
+    bun run mock:serve          # Vite on port 5199 (MOCK_PORT), HMR; new mocks appear by themselves
 
 - List: `http://localhost:5199/sandbox/` · one mock: `…/?mock=<name>` · stacked:
   `?mock=a,b` · panel width `&width=N` · no panel `&bare=1` · `/__mocks/list` (JSON).
 - Send Eeliya the links: `http://localhost:5199/sandbox/?mock=<name>`.
 - Screenshot (headless Chrome, **DPR 1** by default; `--dpr N` for another scale):
-  `npm run mock -- <name> [--bare] [--width N]
+  `bun run mock -- <name> [--bare] [--width N]
 [--out file.png] [--scrollbars] [--variant name] [--dpr N]` → `$MOCK_DIR/<name>.png` (default `../mocks/` next to the checkout).
   Chrome: `CHROME`, else the usual install path (`/usr/bin/google-chrome` on Linux).
 - Scrollbars are hidden in shots; a mock about scrolling keeps them with `--scrollbars`, or by
   itself with `<script module> export const scrollbars = true; </script>`.
 - A failed load is loaded again by itself (up to 4 tries), no need to run it twice: a cold
   server's "Failed to fetch dynamically imported module", a failed hold (`kit/ready.js`), or
-  "Failed to fetch" shown inside the drawn mock. If it still fails, `npm run mock` exits
+  "Failed to fetch" shown inside the drawn mock. If it still fails, `bun run mock` exits
   non-zero and saves no PNG.
 - A mock bigger than Chrome's 1200×1600 viewport grows the viewport to fit. The PNG holds what
   shows: a scroll area's rows below its edge don't make it taller (an open menu reaching out of
   the panel still counts).
-- Several mocks in one call (`npm run mock -- a b`) stack every variant in one PNG.
+- Several mocks in one call (`bun run mock -- a b`) stack every variant in one PNG.
 - **Variants of one mock** (one mock file, several states, one PNG each): export `variants` and
   take them as props:
 
@@ -135,7 +135,7 @@ optional (only when asked to redo or clear mocks).
 without `variants` gives one PNG. The kit's `EditorState` props make good variants; `ui` is one
 per page, so on the stacked page the last variant's state wins (each PNG is its own page).
 
-- The real editor (`?edit`), not a mock: `npm run editor:shot -- <url?edit> [--out file.png]
+- The real editor (`?edit`), not a mock: `bun run editor:shot -- <url?edit> [--out file.png]
   [--click "<selector>"]... [--js "<expression>"]...` waits for the editor and its preview to be
   ready (no fixed waits), DPR 1 by default.
 

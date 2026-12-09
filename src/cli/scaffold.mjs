@@ -12,10 +12,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { ENGINE, enginePath, ENGINE_VERSION } from './engine.mjs';
 import { CONFIG_FILE, DEFAULTS } from './site-config.mjs';
 import { repoEnv } from '../editor/server/git-env.mjs';
+import { listDir } from './list-dir.mjs';
 
 export const DEFAULT_SITE = enginePath('default-site');
 
-// default-site files named otherwise in the site (npm drops a package's .gitignore)
+// default-site files named otherwise in the site (a package manager drops a package's .gitignore)
 const RENAMED = { gitignore: '.gitignore' };
 
 const SHA = /^[0-9a-f]{40}$/;
@@ -32,22 +33,20 @@ const git = (dir, ...args) => {
   }
 };
 
-/** The commit npm installed `engine` from (a github: dependency): its lockfiles' resolved "#<sha>". */
+/**
+ * The commit bun installed `engine` from (a github: dependency): the "#<sha>" in the project's
+ * bun.lock (bun writes it 7 characters long), else the package's own gitHead.
+ */
 export function installedCommit(engine = ENGINE) {
   const name = path.basename(engine);
-  const nm = path.dirname(engine);
-  // node_modules/.package-lock.json (npm 7+), else the project's package-lock.json (npx's too)
-  for (const lock of [
-    path.join(nm, '.package-lock.json'),
-    path.join(nm, '..', 'package-lock.json'),
-  ]) {
-    try {
-      const pkgs = JSON.parse(fs.readFileSync(lock, 'utf8')).packages || {};
-      const sha = /#([0-9a-f]{40})$/.exec(pkgs[`node_modules/${name}`]?.resolved || '')?.[1];
-      if (sha) return sha;
-    } catch {
-      // no lockfile there
-    }
+  try {
+    // bun.lock is JSON with trailing commas
+    const lock = fs.readFileSync(path.join(path.dirname(engine), '..', 'bun.lock'), 'utf8');
+    const { packages = {} } = JSON.parse(lock.replace(/,(\s*[}\]])/g, '$1'));
+    const sha = /#([0-9a-f]{7,40})$/.exec(packages[name]?.[0] || '')?.[1];
+    if (sha) return sha;
+  } catch {
+    // no lockfile there
   }
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(engine, 'package.json'), 'utf8'));
@@ -61,7 +60,7 @@ export function installedCommit(engine = ENGINE) {
 
 /**
  * The ref a new site pins (github:EverythingWidget/ewcms#<ref>): the engine that runs. A git
- * checkout: its release tag when HEAD is exactly v<version>, else HEAD's commit; an npm
+ * checkout: its release tag when HEAD is exactly v<version>, else HEAD's commit; a bun
  * install: the commit it came from (installedCommit), as v<version> when the remote's tag is that
  * commit (remoteTagCommit; offline: the commit); else the version's tag (exact: false).
  */
@@ -106,16 +105,16 @@ export function enginePin(
     if (SHA.test(head)) return { ref: head, exact: true };
   }
   const sha = installedCommit(engine);
-  // the release's own commit (npx of #main right after a release): its tag, else the commit
-  if (sha) return { ref: tagCommit(tag) === sha ? tag : sha, exact: true };
+  // the release's own commit (bunx of #main right after a release): its tag, else the commit
+  if (sha) return { ref: tagCommit(tag).startsWith(sha) ? tag : sha, exact: true };
   return { ref: tag, exact: false };
 }
 
-/** npm install in root, its output shown: true when it worked (EWCMS_NO_INSTALL=1: skipped). */
+/** bun install in root, its output shown: true when it worked (EWCMS_NO_INSTALL=1: skipped). */
 export function installSite(root) {
   if (process.env.EWCMS_NO_INSTALL) return true;
-  console.log(`npm install in ${root} (once, for the new site)…`);
-  const r = spawnSync('npm install', {
+  console.log(`bun install in ${root} (once, for the new site)…`);
+  const r = spawnSync('bun install', {
     cwd: root,
     shell: true,
     stdio: 'inherit',
@@ -123,7 +122,7 @@ export function installSite(root) {
   });
   if (r.status === 0) return true;
   console.error(
-    `npm install failed: the editor runs now, but npm run dev needs it. Run it yourself: cd "${root}" && npm install`,
+    `bun install failed: the editor runs now, but bun run dev needs it. Run it yourself: cd "${root}" && bun install`,
   );
   return false;
 }
@@ -131,15 +130,14 @@ export function installSite(root) {
 /** Does root hold a site already (its ewcms.config.mjs or content/site.json)? */
 export function isSiteFolder(root) {
   root = path.resolve(root);
-  return [
-    CONFIG_FILE,
-    path.join(path.dirname(DEFAULTS.contentDir), 'site.json'),
-  ].some((f) => fs.existsSync(path.join(root, f)));
+  return [CONFIG_FILE, path.join(path.dirname(DEFAULTS.contentDir), 'site.json')].some((f) =>
+    fs.existsSync(path.join(root, f)),
+  );
 }
 
 /** The default site's files, from the default site's root, "/"-separated. */
 function defaultSiteFiles(dir = DEFAULT_SITE, rel = '', out = []) {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+  for (const e of listDir(dir)) {
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (e.isDirectory()) defaultSiteFiles(path.join(dir, e.name), r, out);
     else out.push(r);

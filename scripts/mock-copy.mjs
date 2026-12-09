@@ -1,9 +1,9 @@
 /**
  * A working copy of origin/main on your own computer, for mocks (sandbox/MOCKUP-PROTOCOL.md §1):
  *
- *   npm run mock:copy -- <dir>          make <dir> from origin/main (git archive), or refresh it
+ *   bun run mock:copy -- <dir>          make <dir> from origin/main (git archive), or refresh it
  *                                       when origin/main moved; writes <dir>/.mock-base (the hash)
- *   npm run mock:copy -- <dir> --check  say whether origin/main moved since <dir> was made
+ *   bun run mock:copy -- <dir> --check  say whether origin/main moved since <dir> was made
  *   (add --fetch to fetch origin first)
  *
  * One copy through all feedback rounds: refreshing replaces the tracked files in place and
@@ -17,7 +17,7 @@ const args = process.argv.slice(2);
 const check = args.includes('--check');
 const dir = args.find((a) => !a.startsWith('--'));
 if (!dir) {
-  console.error('usage: npm run mock:copy -- <dir> [--check] [--fetch]');
+  console.error('usage: bun run mock:copy -- <dir> [--check] [--fetch]');
   process.exit(1);
 }
 const root = resolve(dir);
@@ -28,11 +28,11 @@ const main = git('rev-parse', 'origin/main');
 const base = existsSync(baseFile) ? readFileSync(baseFile, 'utf8').trim() : '';
 
 if (check) {
-  if (!base) console.log(`${root}: no .mock-base (make it with npm run mock:copy -- ${dir})`);
+  if (!base) console.log(`${root}: no .mock-base (make it with bun run mock:copy -- ${dir})`);
   else if (base === main) console.log(`up to date: origin/main is ${main.slice(0, 7)}`);
   else
     console.log(
-      `origin/main moved: ${base.slice(0, 7)} → ${main.slice(0, 7)} (refresh: npm run mock:copy -- ${dir})`,
+      `origin/main moved: ${base.slice(0, 7)} → ${main.slice(0, 7)} (refresh: bun run mock:copy -- ${dir})`,
     );
   process.exit(base === main ? 0 : 1);
 }
@@ -49,5 +49,5 @@ console.log(
   `${root}: ${base ? `refreshed ${base.slice(0, 7)} →` : 'made from'} origin/main ${main.slice(0, 7)}` +
     (existsSync(resolve(root, 'node_modules'))
       ? ' (node_modules kept)'
-      : ' (run npm install there)'),
+      : ' (run bun install there)'),
 );
