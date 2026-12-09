@@ -355,7 +355,6 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       section,
       album: at.item,
       index,
-      file: source ? sourceFile(source) : undefined,
       title,
       description: item.body || meta.description || site.description,
       image: coverOf(item) || meta.image || undefined,

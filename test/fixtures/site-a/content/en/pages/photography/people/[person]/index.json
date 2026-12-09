@@ -17,10 +17,112 @@
             "from": "people",
             "where": {
               "op": "and",
-              "rules": [{ "param": "person", "property": "slug" }]
+              "rules": [
+                {
+                  "param": "person",
+                  "property": "slug"
+                }
+              ]
             }
           },
-          "config": { "template": "preset:plain", "columns": "1" }
+          "config": {
+            "template": "preset:plain",
+            "columns": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec-o29f",
+      "widgets": [
+        {
+          "id": "wdg-7cyx",
+          "type": "image",
+          "src": [
+            {
+              "property": "cover"
+            }
+          ],
+          "source": {
+            "mode": "url",
+            "from": "people",
+            "where": {
+              "op": "and",
+              "rules": [
+                {
+                  "param": "person",
+                  "property": "slug"
+                }
+              ]
+            }
+          },
+          "size": "aspect",
+          "aspect": "4:5",
+          "layout": {
+            "base": {
+              "col": 1,
+              "span": 50,
+              "row": 1,
+              "rows": 63
+            },
+            "phone": {
+              "col": 1,
+              "span": 60,
+              "row": 1,
+              "rows": 75
+            }
+          }
+        },
+        {
+          "id": "wdg-uzz2",
+          "type": "text",
+          "body": [
+            {
+              "style": "heading",
+              "text": [
+                {
+                  "property": "title"
+                }
+              ]
+            },
+            {
+              "style": "paragraph",
+              "text": [
+                {
+                  "property": "body"
+                }
+              ]
+            }
+          ],
+          "source": {
+            "mode": "url",
+            "from": "people",
+            "where": {
+              "op": "and",
+              "rules": [
+                {
+                  "param": "person",
+                  "property": "slug"
+                }
+              ]
+            }
+          },
+          "layout": {
+            "base": {
+              "col": 60,
+              "span": 61,
+              "row": 1
+            },
+            "phone": {
+              "col": 1,
+              "span": 60,
+              "row": 1,
+              "link": {
+                "to": "wdg-7cyx",
+                "gap": 4
+              }
+            }
+          }
         }
       ]
     }
