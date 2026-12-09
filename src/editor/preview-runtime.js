@@ -1,22 +1,3 @@
-/**
- * Bridge between the editor and the real site running in a same-origin iframe.
- *
- * The site calls window.parent.__siteEditor.connect(api, win) at startup (see
- * src/client/main.js), before it mounts the first page. From then on the editor:
- *  - pushes the edited animations.json into the preview and re-mounts animations,
- *  - re-applies edited text to every [data-edit] element whenever a page mounts (and after an
- *    undo, a redo or an edit the targeted patch didn't cover: main.js; a text typed in a
- *    widget's field is patched into its one element: layout-sync.js patchTexts, patchText),
- *  - Arrange clicks ('arrange'; ui.svelte.js previewClicks): a double click turns a
- *    [data-edit-inline] element (a Text widget's body, the only one) into an inline editor
- *    until it loses focus (a single click picks its widget: overlay.js); any other double-clicked
- *    text, image (data-edit-type="image") or bound value opens its field in the panel. Links,
- *    buttons and forms don't act on clicks (Alt+click does),
- *  - visitor clicks ('visitor'): links work, nothing is picked; an animated element whose row
- *    is hovered in the Sections tab's tree is outlined (ui.hoverEl),
- *  - a bound value ([data-bound], src/render/layout/bindings.js) is not typed in the preview:
- *    its field in the panel shows the binding.
- */
 import { withDraft } from './source.js';
 import { HEADER_MENU } from './header-menu.js';
 import { EDIT_PARAM } from './lib/editor-url.js';
@@ -28,7 +9,6 @@ import { T } from './ui-tokens.js';
 import { reveal } from './reveal.js';
 import { createEdit } from './preview-edit.js';
 
-// the preview's styles
 const INJECTED_CSS = `
 /* a short page and a long one keep the same width when the bar appears (editor only) */
 html { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent; scrollbar-gutter: stable; }
@@ -86,15 +66,6 @@ html.__ed-arrange :is([data-widget], ${HEADER_MENU}) :is([data-edit], [data-boun
 
 const escText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/**
- * The preview iframe is attached later: App.svelte calls bridge.attach(iframe) when it renders.
- */
-/**
- * picked(): the element picked ({ el, kind }, or null) and hovered(): the one under the pointer
- * (ui.svelte.js: ui.picked, ui.hoverEl). The bridge draws their outlines; it keeps no selection
- * of its own: a pick is reported ('pick': el, kind, { quiet }), as is a hover ('hover': el).
- * clicks(): what a click in the preview does (ui.svelte.js previewClicks, its one copy): clicksChanged() when it changes.
- */
 export function createBridge({
   store,
   labelFor,
@@ -106,29 +77,27 @@ export function createBridge({
   const handlers = {
     connect: [],
     navigate: [],
-    reload: [], // bridge.reload(): the preview page loads again
-    pick: [], // an element picked in the preview (el, kind, { quiet }), or null: none
-    hover: [], // null: the pointer left the preview
+    reload: [],
+    pick: [],
+    hover: [],
     key: [],
     textPick: [],
     part: [],
-    rich: [], // the Text widget editor's state changed (richState)
-    richDone: [], // a Text widget's edit ended: its section renders again (edit ref)
-    richLink: [], // Ctrl+K while editing: the toolbar's link box opens
+    rich: [],
+    richDone: [],
+    richLink: [],
   };
   const emit = (name, ...args) => handlers[name].forEach((fn) => fn(...args));
   let iframe = null;
   let api = null;
   let win = null;
   let doc = null;
-  let boxes = null; // the hover and selected boxes (drawn: drawBoxes)
-  const written = new WeakMap(); // box -> the styles drawBoxes last wrote on it
-  const frameFns = new Set(); // called after each of the overlay's frames (onFrame)
-  let applied = new WeakMap(); // element -> value it currently shows
-  let restore = null; // after a reload(): puts scroll and selection back once mounted
-  // the page's animations stopped for arrange clicks (api.freeze), per connected page
+  let boxes = null;
+  const written = new WeakMap();
+  const frameFns = new Set();
+  let applied = new WeakMap();
+  let restore = null;
   let still = false;
-  // editing in place (a Text widget's body; preview-edit.js)
   const edit = createEdit({
     store,
     emit,
@@ -137,8 +106,6 @@ export function createBridge({
     markApplied: (el, value) => applied.set(el, value),
     beforeEdit: () => bridge.settle(),
   });
-  // A Replay (or the Scroll slider) with arrange clicks plays the page's animations for a while
-  // (thaw); they stop again (settle) when the motion closes, an edit starts or the clicks change.
   function thaw() {
     if (!api || !still) return;
     still = false;
@@ -146,23 +113,15 @@ export function createBridge({
   }
 
   const bridge = {
-    /** The hover and selected boxes drawn (the overlay's frame: overlay.js); true: again. */
     drawBoxes: () => drawBoxes(),
-    /**
-     * `fn` called after every frame the overlay's loop draws (main.js: overlay's afterFrame), so
-     * what follows the page from the editor (the widget toolbar) idles with it; one frame now.
-     * Returns the unsubscribe.
-     */
     onFrame(fn) {
       frameFns.add(fn);
       wake();
       return () => frameFns.delete(fn);
     },
-    /** The overlay drew a frame (overlay.js frame(), after layout()). */
     framed() {
       for (const fn of frameFns) fn();
     },
-    /** True when `node` is, or holds, an element a box is on (it moving moves the box). */
     boxed: (node) => [picked()?.el, hovered()].some((el) => el && node.contains?.(el)),
     get api() {
       return api;
@@ -175,11 +134,8 @@ export function createBridge({
     },
     path: () => (win ? win.location.pathname : null),
 
-    /** Use `el` as the preview (an attachment: {@attach bridge.attach} in App.svelte). */
     attach(el) {
       iframe = el;
-      // A full navigation inside the frame to an editor URL (?edit: the dev server gives frames the
-      // site anyway) or the mock sandbox: load that page as a preview, never the editor in itself.
       iframe.addEventListener('load', () => {
         try {
           const cw = iframe.contentWindow;
@@ -195,10 +151,9 @@ export function createBridge({
     load(path) {
       iframe.src = withDraft(path);
     },
-    /** Reload the preview page (a fresh render from disk) at the same scroll and selection. */
     reload() {
       if (!api) {
-        iframe.contentWindow?.location.reload(); // not connected yet: load it again
+        iframe.contentWindow?.location.reload();
         return;
       }
       const y = api.scrollTop();
@@ -220,12 +175,10 @@ export function createBridge({
           : sel.widget
             ? doc.querySelector(`[data-widget="${CSS.escape(sel.widget)}"]`)
             : doc.querySelectorAll('[data-router-view] [data-anim]')[sel.anim];
-        if (el) emit('pick', el, sel.kind, { quiet: true }); // never opens a pop-up
+        if (el) emit('pick', el, sel.kind, { quiet: true });
       };
-      emit('reload'); // the preview page is loading again (main.js: the ready flag waits for it)
+      emit('reload');
       win.location.reload();
-      // The old page is going away: no calls into it until the new one connects. Its document
-      // stays readable meanwhile, so the panels keep their fields (no "waiting" flash).
       api = win = null;
       edit.lost();
     },
@@ -234,14 +187,9 @@ export function createBridge({
       else if (!api) iframe.src = withDraft(path);
     },
 
-    /** What a click in the preview does changed (clicks(): ui.svelte.js previewClicks). */
     clicksChanged() {
       if (!doc) return;
       doc.documentElement.classList.toggle('__ed-arrange', clicks() === 'arrange');
-      // Freeze first: reverting split-text animations re-creates their inner elements,
-      // which would drop contenteditable from editable text inside them (page titles, hero name).
-      // Only into or out of arrange: freeze and unfreeze revert and play the page's animations
-      // again, which looked like a reload on every area switch (visitor clicks before and after)
       const arrange = clicks() === 'arrange';
       if (api && arrange !== still) {
         still = arrange;
@@ -252,10 +200,6 @@ export function createBridge({
       wake();
     },
 
-    /**
-     * Arrange clicks with the page's animations playing (a Replay thawed them): stop them again
-     * (a widget's motion closed, an edit starting). True when it stopped them.
-     */
     settle() {
       if (!api || !doc || still || clicks() !== 'arrange') return false;
       still = true;
@@ -264,7 +208,6 @@ export function createBridge({
       return true;
     },
 
-    /** Unique [data-edit] fields on the current page, in document order. */
     editFields() {
       if (!doc) return [];
       const seen = new Map();
@@ -282,7 +225,6 @@ export function createBridge({
       return [...seen.values()];
     },
 
-    /** [data-anim] elements on the current page (view + portal + footer). */
     animElements() {
       if (!doc) return [];
       return [
@@ -296,10 +238,6 @@ export function createBridge({
       }));
     },
 
-    /**
-     * Write the store's text values into the preview. `applied` remembers what each
-     * element shows, so unrelated changes don't touch (or re-animate) the page.
-     */
     applyTexts({ force = false, skip = null, plain = false } = {}) {
       if (!doc) return;
       const pending = [];
@@ -307,7 +245,6 @@ export function createBridge({
         const { file, ptr } = splitEdit(el.dataset.edit);
         const value = store.get(file, ptr);
         if (value === undefined || value === null) continue;
-        // a Text widget's body: the dev server renders it (its properties' values)
         if (el.dataset.editType === 'rich') continue;
         if (el === skip) {
           applied.set(el, value);
@@ -322,8 +259,6 @@ export function createBridge({
       const run = () => {
         for (const [el, value] of pending) writeText(el, value);
       };
-      // While the animations play (not frozen: no arrange clicks, or a Replay thawed them),
-      // split-text animations own the DOM: revert, write, re-mount.
       if (!plain && !still && api) {
         api.freeze();
         run();
@@ -331,7 +266,6 @@ export function createBridge({
       } else run();
     },
 
-    /** The page-transition label on <main> in step with the draft content. */
     applyCurtain() {
       const view = doc?.querySelector('[data-router-view]');
       if (!view?.dataset.curtainEdit) return;
@@ -340,10 +274,6 @@ export function createBridge({
       if (value !== undefined && value !== null) view.setAttribute('data-curtain', String(value));
     },
 
-    /**
-     * One [data-edit] element shows `value` now (the targeted patch: layout-sync.js patchTexts).
-     * Its words and lines as the render writes them (text, multiline, words; an image's URL).
-     */
     patchText(el, value) {
       writeText(el, value);
     },
@@ -354,10 +284,6 @@ export function createBridge({
       if (replay && clicks() !== 'arrange') bridge.replay(null, { scroll: false });
     },
 
-    /**
-     * Play one widget's (or data-anim element's) animation again, bringing it into view first;
-     * every animation of the page when it has none of its own.
-     */
     replayOne(el) {
       if (!api || !el) return;
       thaw();
@@ -369,19 +295,16 @@ export function createBridge({
       );
     },
 
-    /** Re-run the page's animations, optionally bringing `el` into view first. */
     replay(el, { scroll = true } = {}) {
       if (!api) return;
       thaw();
       if (el && scroll) reveal(el, { when: 'play', smooth: false });
-      // (api is null again if a save reloads the preview in between)
       requestAnimationFrame(() => requestAnimationFrame(() => api?.remount()));
     },
 
-    /** Scroll helper: 0 = element just entering the viewport, 1 = just left it. */
     scrubTo(el, p) {
       if (!api) return;
-      thaw(); // the scroll-driven animations follow the scroll only while they run
+      thaw();
       const { start, end, max } = api.scrollRange(el);
       api.scrollTop(Math.max(0, Math.min(max, start + (end - start) * p)));
     },
@@ -391,25 +314,18 @@ export function createBridge({
       return end > start ? Math.max(0, Math.min(1, (api.scrollTop() - start) / (end - start))) : 0;
     },
 
-    /** A text (focused, picked) centred when it is out of view (reveal.js). */
     reveal(el) {
       if (el && api) reveal(el);
     },
-    /**
-     * Where the widget toolbar sits ('above' | 'below' | 'inside', null: none): the selected
-     * box's label on that side is hidden so the toolbar is never under it.
-     */
     toolbarSide(side) {
       const root = doc?.documentElement;
       if (!root) return;
       root.classList.toggle('__ed-tb-above', side === 'above');
       root.classList.toggle('__ed-tb-below', side === 'below');
     },
-    /** Editing in place (preview-edit.js): the Text widget editor's state for the toolbar. */
     get rich() {
       return edit.rich;
     },
-    /** Is a Text widget being edited? */
     get richEditing() {
       return edit.richEditing;
     },
@@ -419,7 +335,6 @@ export function createBridge({
     selectLink: edit.selectLink,
     holdRich: edit.holdRich,
     editWidget: edit.editWidget,
-    /** The editing itself and the bridge's events, for the preview's pointer (preview-pointer.js). */
     edit,
     emit,
     focusEdit(ref) {
@@ -432,11 +347,9 @@ export function createBridge({
     },
   };
 
-  /** Write `value` into the [data-edit] element `el`, as its type is rendered. */
   function writeText(el, value) {
     applied.set(el, value);
     if (el.dataset.editType === 'image') {
-      // a new image: its URL and, for an R2 image, its sizes (the sizes attribute stays)
       const url = imageUrl(value);
       if (el.getAttribute('src') !== url) {
         const srcset = imageSrcset(value);
@@ -451,14 +364,11 @@ export function createBridge({
       const html = words(value);
       if (el.innerHTML !== html) el.innerHTML = html;
     } else if (el.textContent !== String(value)) el.textContent = String(value);
-    // what its setting declares beside the text (the widget format: inPlace.after, e.g. a size
-    // that follows the text; widget-fields.js)
     settingAt(store, el.dataset.edit)?.inPlace?.after?.(el, value);
   }
 
   function boxLabel(el, kind) {
     if (kind === 'text') {
-      // a bound value: its field's label, "from the item"
       const edit = el.dataset.edit ?? el.dataset.bound;
       const label = labelFor?.(splitEdit(edit)) || edit;
       return el.dataset.bound ? `${label} · from the item` : label;
@@ -470,10 +380,6 @@ export function createBridge({
     return `${el.dataset.anim} · ${api?.resolve(el.dataset.anim, el)?.animation || '?'}`;
   }
 
-  /**
-   * A box on `el` (none: hidden); true when it changed. Only what changed is written: a box
-   * that stays where it is writes nothing (the overlay's loop idles, no mutation for it).
-   */
   function placeBox(box, el, kind) {
     const r = el?.isConnected ? el.getBoundingClientRect() : null;
     const on = !!r && (r.width > 0 || r.height > 0) && clicks() !== 'visitor';
@@ -496,23 +402,16 @@ export function createBridge({
     return changed;
   }
 
-  /**
-   * The hover and selected boxes placed on their elements: in the overlay's frame (its one
-   * draw loop: overlay.js), while it runs (the page, the pointer, a key or an animation woke
-   * it); true: a box moved this frame (what it is on may still be moving: one more frame).
-   */
   function drawBoxes() {
     if (!boxes?.hover.isConnected) return false;
     const selected = picked();
     const hoverEl = hovered();
     const sameAsSel = selected && hoverEl === selected.el;
-    // a text in a widget (arrange clicks): the overlay's frame on the widget is its one border
     const boxTarget = (el) =>
       clicks() === 'arrange' &&
       el?.closest?.(`[data-widget], ${HEADER_MENU}`)
         ? null
         : el;
-    // the hover box: an animated element whose row is hovered in the Sections tab's tree
     const a = placeBox(boxes.hover, sameAsSel ? null : hoverEl, 'anim');
     const b = placeBox(boxes.sel, boxTarget(selected?.el), selected?.kind);
     return a || b;
@@ -521,7 +420,6 @@ export function createBridge({
   function attachListeners() {
     const style = doc.createElement('style');
     style.id = '__ed-style';
-    // (its colors: ui-tokens.js, read from the editor's styles/_tokens.scss)
     style.textContent = INJECTED_CSS;
     doc.head.append(style);
     const mk = (cls) => {
@@ -532,10 +430,9 @@ export function createBridge({
       return b;
     };
     boxes = { hover: mk('__ed-box--hover'), sel: mk('__ed-box--sel') };
-    edit.attach(); // typing, its keys, paste (the pointer's: preview-pointer.js)
+    edit.attach();
   }
 
-  // Called by the site (src/client/main.js) before its first mount.
   window.__siteEditor = {
     connect(siteApi, siteWin) {
       api = siteApi;

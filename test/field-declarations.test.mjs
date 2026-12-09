@@ -33,7 +33,7 @@ test('the patch code names no widget type (nor its classes or modules)', () => {
   const parts = {
     'widget-fields.js': read('src/editor/widget-fields.js'),
     'layout-sync.js patch': layoutSync.slice(
-      layoutSync.indexOf("// A widget's own keys that aren't texts"),
+      layoutSync.indexOf('const NOT_TEXT = '),
       layoutSync.indexOf(block(layoutSync, 'export function patchTexts')) +
         block(layoutSync, 'export function patchTexts').length,
     ),

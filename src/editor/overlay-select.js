@@ -1,21 +1,9 @@
-/**
- * The layout overlay's selection (overlay.js, multi-select.js): several selected widgets dragged
- * together by whole cells (clamped as one, the widgets that follow them along), a click without a
- * move picking the one under the pointer; the arrow keys' nudge (keys.js); and the selection box
- * drawn on a section's empty grid, selecting the widgets it touches (Ctrl/Cmd: added). Each one
- * undo step on release (ongroupmove, onselect); Esc puts the section or the selection back.
- */
 import { COLS, MCOLS } from '../render/layout/index.js';
 import { resolveRows } from '../render/layout/flow.js';
 import { boxOf, linesOf, rectOf } from '../render/layout/geometry.js';
 import { clampDelta, hits, selectedIds } from './multi-select.js';
 import { setAnchor } from './svelte/ui.svelte.js';
 
-/**
- * `ctx`: the overlay's one state (S: S.group and S.boxing are the drags running) and its helpers,
- * setArea and minOf too (overlay-drag.js, overlay-rows.js). Gives startGroup(e, ids, el),
- * nudge(dc, dr) and startBox(e, sec, base).
- */
 export function createOverlaySelect(ctx) {
   const {
     S,
@@ -41,13 +29,11 @@ export function createOverlaySelect(ctx) {
     escKeys,
   } = ctx;
 
-  /** The step of one cell (px) on a section's lines: columns, rows. */
   const stepsOf = (lines) => ({
     col: lines.cols.starts[1] - lines.cols.starts[0] || lines.row + lines.rowGap,
     row: lines.row + lines.rowGap,
   });
 
-  /** What a group move starts from: the section, its flow, the members' areas. */
   function groupOf(ids) {
     const sec = secOf(widgetEl(ids[0]));
     if (!sec) return null;
@@ -60,7 +46,6 @@ export function createOverlaySelect(ctx) {
     return { sec, phone, flow, members, cols: phone ? MCOLS : COLS };
   }
 
-  /** A drag of the selected widgets `ids` (one of them, `el`, under the pointer): all move. */
   function startGroup(e, ids, el) {
     const g = groupOf(ids);
     if (!g) return;
@@ -111,7 +96,6 @@ export function createOverlaySelect(ctx) {
     showGroup();
   }
 
-  /** The members at their area + the delta, the widgets that follow them along (live). */
   function showGroup() {
     const { dc, dr, phone } = S.group;
     const at = {};
@@ -143,7 +127,6 @@ export function createOverlaySelect(ctx) {
     const moved = g.dc || g.dr;
     if (!moved) {
       for (const [n, css] of g.saved) n.style.cssText = css;
-      // a click (no move) on one of them: that one only
       setAnchor(idOf(g.el));
       onpick(idOf(g.el));
       return;
@@ -169,7 +152,6 @@ export function createOverlaySelect(ctx) {
     S.group = null;
   }
 
-  /** Arrow keys: the selection moved by whole cells (clamped as a drag), one undo step. */
   function nudge(dc, dr) {
     const ids = selectedIds(ui);
     if (!S.doc || !arranging() || !ids.length) return false;
@@ -186,11 +168,6 @@ export function createOverlaySelect(ctx) {
     return true;
   }
 
-  /**
-   * A selection box: dragged on a section's empty grid, it selects the widgets it touches (in
-   * that section; `base`: kept too, Ctrl/Cmd+drag). A click without a drag clears (or, with
-   * Ctrl/Cmd, keeps) the selection.
-   */
   function startBox(e, sec, base) {
     e.preventDefault();
     e.stopPropagation();
@@ -213,7 +190,6 @@ export function createOverlaySelect(ctx) {
   function moveBox(e) {
     const { sec, x, y } = S.boxing;
     if (!S.boxing.box && Math.hypot(e.pageX - x, e.pageY - y) < 4) return;
-    // inside its section's grid
     const s = rectOf(sec, S.win);
     const cx = (v) => Math.min(Math.max(v, s.x), s.x + s.w);
     const cy = (v) => Math.min(Math.max(v, s.y), s.y + s.h);
@@ -242,9 +218,6 @@ export function createOverlaySelect(ctx) {
     const b = S.boxing;
     stopBox();
     S.boxing = null;
-    // a click on a section's empty space: that section selected, alone (Ctrl/Cmd: the
-    // selection stays)
-    // (a template's item: nothing selected, its one section has no settings of its own here)
     if (b.box || b.mod) return;
     if (tplOpen()) onpick(null);
     else onsectionpick(b.sec.dataset.sec);

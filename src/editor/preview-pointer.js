@@ -1,38 +1,15 @@
-/**
- * The preview's pointer in one place: every click, double click and press in the preview's
- * page goes through here, to the editing (preview-edit.js) and to the overlay (overlay.js:
- * picking, dragging and resizing widgets, its own handles), in that order.
- *
- *   arrange clicks  a click in a widget picks it and a press drags it (overlay.js); a click on a
- *                   link in a Text edits it there and opens its link box (F108); a text, image
- *                   or bound value outside the widgets opens its field in the panel; links,
- *                   buttons and forms don't act (Alt+click clicks through); a double click on a
- *                   Text widget edits it in place, on any other text, image or bound value
- *                   opens its field, then the widget's pop-up (overlay.js)
- *   visitor clicks  the site's own (links work), nothing picked
- * A locked Header or Footer takes no click (CSS); while one is open a click outside it does
- * nothing.
- *
- * bridge: preview-runtime.js (its emit and edit); overlay: overlay.js (its pointer handlers);
- * clicks(): previewClicks; widget(): ui.widget.
- */
 import { HEADER_MENU } from './header-menu.js';
 
-/** What would act on a click (follow, open, send): off with arrange clicks. */
 const ACTIVE = 'a, button, [role="button"], label, summary, input, select, textarea';
-/** Inside a widget: a page's ([data-widget]), a template's ([data-tw]), the header's menu. */
 const IN_WIDGET = `[data-widget], [data-tw], ${HEADER_MENU}`;
 
 export function createPointer({ bridge, overlay, clicks, widget = () => null }) {
   const { emit, edit } = bridge;
   let doc = null;
   let win = null;
-  let down = null; // the last press: where, and the widget selected then
+  let down = null;
 
-  /** The link under x, y in a Text, { a, body }, or null. */
   function pickedLinkAt(x, y) {
-    // the link's box (its links take no pointer: caretRangeFromPoint can miss and hit the
-    // paragraph instead: G12); a first click opens it too, not only once the widget is picked
     const hit = doc.elementFromPoint?.(x, y);
     const body = hit?.closest?.('[data-edit-inline][data-edit-type="rich"]');
     if (!body) return null;
@@ -47,33 +24,25 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
     return body && id && !moved ? { a, body } : null;
   }
 
-  /** A text's (or image's, bound value's) field opens in the panel. */
   const pickField = (hit) => {
     emit('pick', hit, 'text');
     emit('textPick', hit.dataset.edit ?? hit.dataset.bound);
   };
 
-  /** The preview's document connected (after the overlay's: main.js). */
   function attach(siteWin) {
     win = siteWin;
     doc = siteWin.document;
     const ov = overlay.pointer;
     doc.documentElement.addEventListener('pointerleave', () => {
       emit('hover', null);
-      ov.leave(); // no widget outlined
+      ov.leave();
     });
 
-    // Clicks: arrange clicks select instead of navigating: no link, button or form acts (a click
-    // in a widget picks it: overlay.js; outside the widgets it picks the text's field). Hold Alt
-    // to click through.
     win.addEventListener(
       'click',
       (e) => {
         if (clicks() === 'visitor' || e.altKey) return;
         const t = e.target instanceof win.Element ? e.target : null;
-        // A site part (the header, the footer) opens only from the pages list (Edit mode) and
-        // locks again with Done: a locked one takes no click (CSS: no pointer events); while
-        // one is open, a click outside it does nothing (finish it first, then pick the page)
         const open = doc.querySelector('[data-header][data-ed-open], [data-footer][data-ed-open]');
         if (open && !open.contains(t)) {
           e.preventDefault();
@@ -81,12 +50,10 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
           return;
         }
         if (t?.closest('[contenteditable]')) {
-          if (t.closest('a, button')) e.preventDefault(); // the caret moves, nothing follows
+          if (t.closest('a, button')) e.preventDefault();
           if (edit.richEditing && e.detail === 1 && t.closest('a')) edit.linkBoxSoon();
           return;
         }
-        // a link in the picked Text widget (its links take no pointer, so a click there picks
-        // the widget): its text edited, the caret in the link, its link box opened (F108)
         const link = e.detail === 1 ? pickedLinkAt(e.clientX, e.clientY) : null;
         if (link) {
           e.preventDefault();
@@ -99,18 +66,13 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
         if (!hit && !t?.closest(ACTIVE)) return;
         e.preventDefault();
         e.stopPropagation();
-        // the header's menu is one widget (HEADER_MENU: the desktop nav and the phone menu):
-        // a click on a menu item selects the whole menu (overlay.js), never the item's text;
-        // items are edited in the Menu tab only (Eeliya, Dec 8 2026)
         if (hit && !hit.closest(IN_WIDGET)) pickField(hit);
       },
       true,
     );
-    // Alt held: a widget's links and buttons take the pointer again (Alt+click clicks through)
     const altClass = (e) => doc.documentElement.classList.toggle('__ed-alt', !!e.altKey);
     for (const type of ['keydown', 'keyup', 'pointermove', 'pointerdown'])
       win.addEventListener(type, altClass, true);
-    // a form doesn't send, Enter in a field included
     doc.addEventListener(
       'submit',
       (e) => {
@@ -120,8 +82,6 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
       },
       true,
     );
-    // a press: where, and what was picked before it (the window hears it before the overlay
-    // picks); a double click opens no link box
     win.addEventListener(
       'pointerdown',
       (e) => {
@@ -133,34 +93,25 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
     doc.addEventListener(
       'pointerdown',
       (e) => {
-        edit.pointerdown(e); // a held link box let go
-        ov.down(e); // a widget picked or dragged, a selection box
+        edit.pointerdown(e);
+        ov.down(e);
       },
       true,
     );
-    // the page's own press and click on a widget swallowed (no :active, nothing follows)
     doc.addEventListener('mousedown', ov.swallow, true);
     doc.addEventListener('click', ov.swallow, true);
     doc.addEventListener('pointerover', ov.over, true);
-    // a clickable template item's widgets get no pointerover: the pointer's move finds them
     doc.addEventListener('pointermove', ov.move, { capture: true, passive: true });
-    // Arrange clicks: a double click edits a Text widget's text in place ([data-edit-inline]);
-    // any other text, an image or a bound value opens its field in the panel.
     doc.addEventListener(
       'dblclick',
       (e) => {
         textDblclick(e);
-        ov.dblclick(e); // then a widget's own pop-up (overlay.js)
+        ov.dblclick(e);
       },
       true,
     );
   }
 
-  /**
-   * A double click with arrange clicks: a Text widget's text edited in place (anywhere on the
-   * widget: its own edit mode, as its toolbar's Edit; a template widget is [data-tw], inside
-   * the preview List's [data-widget]); any other text, an image or a bound value: its field.
-   */
   function textDblclick(e) {
     if (clicks() !== 'arrange' || e.altKey) return;
     const t = e.target instanceof win.Element ? e.target : null;
@@ -173,7 +124,6 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
     e.preventDefault();
     e.stopPropagation();
     const inline = hit.dataset.editInline !== undefined && hit.dataset.bound === undefined;
-    // a menu item: no item-level pick (Eeliya, Dec 8 2026)
     if (!inline) {
       if (!hit.closest(IN_WIDGET)) pickField(hit);
     } else if (hit.dataset.editType === 'rich') edit.startRich(hit, e.clientX, e.clientY);

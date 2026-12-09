@@ -1,27 +1,12 @@
-/**
- * The layout overlay's links (overlay.js): the lines that join every leader's bottom to its
- * followers' tops, with the gap shown on the selected widget's (drawLinks(), in the overlay's one
- * draw loop: layout(); a solid joined-edge bar and Detach when the gap is 0), and the drag of a
- * widget's top circle onto another widget's bottom circle
- * (in its section, no loop) that links it, keeping where it is; dropped anywhere else, a linked
- * widget is free again (onlink). Delete with a link selected removes it (keys.js: deleteLink).
- */
 import { makesLoop } from '../render/layout/index.js';
 import { boxOf } from '../render/layout/geometry.js';
 import { selectLink } from './svelte/ui.svelte.js';
 import { detachPlace } from './lib/detach-place.js';
 
-/** How far a link circle sits outside its widget's edge, px (clear of the n / s handles). */
 export const DOT = 12;
-/** How near the pointer must come to a bottom circle to drop a link on it, px. */
 const REACH = 24;
 export const SVG = 'http://www.w3.org/2000/svg';
 
-/**
- * `ctx`: the overlay's one state (S: S.linking is the circle dragged; S.drag's live gap shows on
- * its line) and its helpers. Gives drawLinks(), resetLinks() (a new layer: no lines kept),
- * startLink(e, el), showTargets(el) and deleteLink().
- */
 export function createOverlayLinks(ctx) {
   const {
     S,
@@ -45,7 +30,6 @@ export function createOverlayLinks(ctx) {
     escKeys,
   } = ctx;
 
-  /** A link's line from a leader's bottom circle to a follower's top circle (page px). */
   const curve = (x1, y1, x2, y2) => {
     const k = Math.max(16, Math.abs(y2 - y1) / 2);
     return `M${x1} ${y1}C${x1} ${y1 + k} ${x2} ${y2 - k} ${x2} ${y2}`;
@@ -53,7 +37,6 @@ export function createOverlayLinks(ctx) {
   const bottomDot = (r) => [r.x + r.w / 2, r.y + r.h + DOT];
   const topDot = (r) => [r.x + r.w / 2, r.y - DOT];
 
-  // the link lines kept between frames, by follower id: a change sets only what changed
   const linkEls = new Map();
   let svgSize = '';
   let tempPath = null;
@@ -61,7 +44,6 @@ export function createOverlayLinks(ctx) {
   const attr = (n, k, v) => {
     if (n.getAttribute(k) !== v) n.setAttribute(k, v);
   };
-  /** The solid bar on a gap-0 join (the shared edge of the two boxes), with Detach when near. */
   function joinEl(id) {
     const n = S.doc.createElement('div');
     n.className = 'join';
@@ -94,7 +76,6 @@ export function createOverlayLinks(ctx) {
     n.style.top = `${R(b.y - 6)}px`;
     const bar = Math.max(8, right - left + 4);
     n.style.width = `${R(bar)}px`;
-    // Detach: off the mid-line, so the centre handle and the follow circles stay clear
     const btn = n.querySelector('.detach');
     if (btn) {
       const { x, y, from } = detachPlace(bar, btn.offsetWidth || 60);
@@ -103,7 +84,6 @@ export function createOverlayLinks(ctx) {
       btn.style.translate = from === 'right' ? (y ? `-100% ${y}px` : '-100% -50%') : y ? `0 ${y}px` : '0 -50%';
     }
   }
-  /** A new layer (the overlay's build()): no line kept from the one before. */
   function resetLinks() {
     linkEls.clear();
     svgSize = '';
@@ -114,7 +94,6 @@ export function createOverlayLinks(ctx) {
     n.setAttribute('class', cls);
     return n;
   };
-  /** The tag's rect on the page (the gap labels keep clear of it), or null. */
   function tagRect() {
     if (S.els.sel.hidden) return null;
     const r = S.els.label.getBoundingClientRect();
@@ -122,12 +101,8 @@ export function createOverlayLinks(ctx) {
       ? { x: r.left + S.win.scrollX, y: r.top + S.win.scrollY, w: r.width, h: r.height }
       : null;
   }
-  /**
-   * A gap label's place: left of the line's middle (the tag sits at the follower's top right),
-   * further left when it would still touch the tag. Returns [x, y] for text-anchor end.
-   */
   function gapAt(mx, my, text, tag) {
-    const w = text.length * 7.3; // DM Mono 12px
+    const w = text.length * 7.3;
     let x = mx - 6;
     const y = my + 4;
     if (
@@ -141,10 +116,7 @@ export function createOverlayLinks(ctx) {
     return [R(x), R(y)];
   }
 
-  /** The links of the shown sections as lines (and the one being dragged). */
   function drawLinks() {
-    // the page's size without the svg itself: sized to the document's scroll size, it would
-    // hold a taller page's height after going to a shorter one (it is part of that size)
     const h = S.doc.documentElement;
     const body = S.doc.body;
     const size = `${body.scrollWidth}x${body.scrollHeight}`;
@@ -220,14 +192,8 @@ export function createOverlayLinks(ctx) {
     }
   }
 
-  // the selected widget's tag: its type only (its gap shows on its link line, live)
-
-  // a link's gap as shown: the dragged widget's live one (show()), else the stored one
   const gapOf = (id, l) => (S.drag?.id === id && S.drag.gap != null ? S.drag.gap : l.gap);
 
-  // ---- links: a drag from a widget's top circle to another widget's bottom circle
-
-  /** Start dragging widget `el`'s top circle: the widgets it may follow show bottom circles. */
   function startLink(e, el) {
     e.preventDefault();
     e.stopPropagation();
@@ -256,11 +222,6 @@ export function createOverlayLinks(ctx) {
     kick();
   }
 
-  /**
-   * The widgets `el` may follow (in its section, no loop): each an empty circle under its bottom
-   * edge and a dim 1px frame (on this layer; the page doesn't change). Shown while its top circle
-   * is hovered or dragged.
-   */
   function showTargets(el, sec = secOf(el), phone = isPhone(), widgets = null) {
     const id = idOf(el);
     widgets ??= widgetsIn(sec)
@@ -317,17 +278,14 @@ export function createOverlayLinks(ctx) {
     const was = linkOfEl(el);
     stopLink();
     if (near) {
-      // it stays where it is: the gap is the rows between them now (negative: it overlaps its
-      // leader); it is dragged where it should go from there
       const flow = flowOf(sec, phone);
       const a = flow[near.id];
       const b = flow[id];
       if (a && b && (was?.to !== near.id || was.gap !== b.row - (a.row + a.rows)))
         onlink(id, near.id, b.row - (a.row + a.rows), { phone });
-    } else if (was) onlink(id, null, 0, { phone, row: shownRow(el) }); // dropped off: free
+    } else if (was) onlink(id, null, 0, { phone, row: shownRow(el) });
   }
 
-  // the row a widget shows now (rows.js: --fr): an unlinked widget stays there
   const shownRow = (el) => parseInt(el.style.getPropertyValue('--fr'), 10) || undefined;
 
   function cancelLink(e) {
@@ -337,7 +295,6 @@ export function createOverlayLinks(ctx) {
     stopLink();
   }
 
-  /** Delete or Backspace with a link selected: that link removed. */
   function deleteLink() {
     const id = ui.link;
     if (!id) return false;
