@@ -1,6 +1,7 @@
 /**
  * The pages, flat: their rows in the Pages list and the menu links (header.json, the only tree).
- * A page is its slug ("about", "people/anna", "people/[person]") and its id ("pag-…").
+ * A page is its id ("pag-…"): the editor holds that everywhere (rows, selection, ops, the menu).
+ * Its slug ("about", "people/[person]") is only its visible URL.
  */
 import { HEADER, contentFromFiles, isTemplate, pageFile, pageFileOf } from '../../render/files.js';
 import { tableOf } from '../../render/route-table.js';
@@ -27,21 +28,31 @@ export const pageIds = (files) => tableOf(files).pages.map((r) => r.key);
 export function pageRows(files, routes = null) {
   const built = (routes ?? getRoutes(contentFromFiles(files))).filter((r) => !r.unbuilt);
   const order = navOrder(files[HEADER] || {});
-  return tableOf(files).pages.map(({ key: id, pid }) => {
+  return tableOf(files).pages.map(({ key: slug, pid }) => {
     const d = files[pageFileOf(pid)] || {};
-    const template = isTemplate(id);
+    const template = isTemplate(slug);
     return {
-      id,
-      pid,
-      title: titleOf(files, id),
-      path: pathOfId(id),
+      id: pid,
+      slug,
+      title: titleOf(files, slug),
+      path: pathOfId(slug),
       linked: order.includes(pid),
       template,
-      count: template ? built.filter((r) => r.id === id).length : undefined,
-      fixed: FIXED.includes(id),
+      count: template ? built.filter((r) => r.pid === pid).length : undefined,
+      fixed: FIXED.includes(slug),
       noindex: !!d.meta?.noindex,
     };
   });
+}
+
+/**
+ * The page entry the preview shows at `path`. A path its page just left (the slug changed) still
+ * means that page: the selection `was` holds its id. Else the first page.
+ */
+export function pageShowing(entries, path, was = null) {
+  const pages = entries.filter((e) => e.kind === 'page');
+  const shows = (e) => e.path === path || e.items?.some((it) => it.path === path);
+  return pages.find(shows) || pages.find((e) => was?.pid && e.pid === was.pid) || pages[0];
 }
 
 /** A [param] page's tag: how many item pages it has ("per item · 3"). */
@@ -59,7 +70,7 @@ export const entryFor = (pages, row) =>
           ? p.kind === 'part' && p.id === row.id
           : row.template
             ? p.template === row.id
-            : p.kind === 'page' && p.path === row.path && !p.items,
+            : p.kind === 'page' && p.pid === row.id && !p.items,
   );
 
 /** Does `entry` show `path` (its own, or one of its item pages)? */

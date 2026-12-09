@@ -205,3 +205,28 @@ test("a saved page tab 'element-motion' still opens Sections", async () => {
   assert.equal(ui.pageTab, 'sections');
   assert.equal(ui.sections['pagetab:content/en/pages/index/index.json'], 'sections');
 });
+
+test("a saved session finds its page by id: the scroll comes back though the page's slug changed", async () => {
+  browser('/new/?edit');
+  const { restoreUi, restorePlace } = await import('../src/editor/svelte/persist.js');
+  const scrolled = [];
+  const moved = {
+    path: () => '/new/',
+    api: { scrollTop: (y) => scrolled.push(y) },
+    doc: { querySelector: () => null },
+  };
+  const here = { current: () => null, routeOf: (path) => (path === '/new/' ? { pid: 'pag-aaaa' } : undefined) };
+  const saved = (page) =>
+    sessionStorage.setItem('editor:ui', JSON.stringify({ path: '/old/', page, previewY: 240 }));
+
+  saved('pag-aaaa');
+  restoreUi(moved, here);
+  await restorePlace();
+  assert.deepEqual(scrolled, [240]);
+
+  // another page at that path now: not its place
+  saved('pag-bbbb');
+  restoreUi(moved, here);
+  await restorePlace();
+  assert.deepEqual(scrolled, [240]);
+});

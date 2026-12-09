@@ -8,7 +8,7 @@
   import { ui, setMode } from './ui.svelte.js';
   import { toast } from './toasts.svelte.js';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
-  import { HEADER, pageFile, pageIdOf, syncedFile, templateFile } from '../../render/files.js';
+  import { HEADER, pageFileOf, pageIdOf, syncedFile, templateFile } from '../../render/files.js';
   import { syncedUsesLabel } from '../lib/page-entries.js';
   import { syncedCopyOf } from '../layout-ops.js';
   import { entryFor, entryShows, linksTo, pageRows, tagOf } from '../lib/pages.js';
@@ -112,13 +112,12 @@
   const heavyOf = (row) =>
     !row.itemTemplate &&
     !row.synced &&
-    (row.template || linksTo(files, row.pid, pageFile(row.id, live.files)) > 0);
+    (row.template || linksTo(files, row.id, pageFileOf(row.id)) > 0);
   const others = (row) =>
-    linksTo(files, row.pid, pageFile(row.id, live.files)) -
-    linksTo({ [HEADER]: files[HEADER] }, row.pid);
+    linksTo(files, row.id, pageFileOf(row.id)) - linksTo({ [HEADER]: files[HEADER] }, row.id);
   async function ask(row) {
     asking = row.id;
-    redirectTo = '/';
+    redirectTo = GONE;
     await tick();
     root?.querySelector('.prow__ask .ask-btns > :last-child')?.focus();
   }
@@ -126,7 +125,7 @@
     ...ui.pages
       .filter((p) => p.kind === 'page' && !p.items && p.path !== '/404/' && p.path !== row.path)
       .map((p) => ({ value: p.path, label: p.title, hint: p.path })),
-    { value: GONE, label: 'No redirect (the page is gone)' },
+    { value: GONE, label: '404 page (no redirect, the page is gone)' },
   ];
   async function remove(row, heavy) {
     if (row.itemTemplate) return removeTemplate(row);
@@ -141,7 +140,7 @@
     busy = true;
     const res = await actions.pagesOp({ op: 'duplicate', id: row.id });
     busy = false;
-    if (res) toast(`“${row.title}” duplicated: ${pathOfId(res.id)}`, { kind: 'ok' });
+    if (res) toast(`“${row.title}” duplicated: ${pathOfId(res.slug)}`, { kind: 'ok' });
   }
   async function removeTemplate(row) {
     const file = templateFile(row.id);
@@ -212,7 +211,7 @@
       ? live.changed(templateFile(r.id), '')
       : r.synced
         ? live.changed(syncedFile(r.id), '')
-        : !r.part && live.changed(pageFile(r.id, live.files), '')}
+        : !r.part && live.changed(pageFileOf(r.id), '')}
     active={isActive(r)}
     sel={sel === r.id}
     {lifted}

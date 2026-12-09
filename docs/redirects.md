@@ -22,8 +22,8 @@ The editor keeps them up to date by itself (`src/render/redirects.js`):
   redirects that name it in a pattern follow, and so do its From URL rules.
 - **Duplicate a page**: its file copied, with a new page id, the slug `<slug>-copy` (`-copy-2`,
   …) and its name with " copy". Not in the menu. Not Home, 404 or a pattern page.
-- **Delete a page**: its paths redirect to home (default), another page, or nowhere
-  ("No redirect": the 404 page). A nested `[param]` level can go to the pattern above it.
+- **Delete a page**: its paths show the 404 page (default: no
+  redirect), or redirect to home or another page. A nested `[param]` level can go to the pattern above it.
 - **Change an item's slug** (Sources): Save adds a redirect from its old page.
 - No chains: a redirect to a moved path follows it (A → B, B renamed C: A → C). A redirect to
   itself goes, and one from a path that is a page again is removed, with a note.

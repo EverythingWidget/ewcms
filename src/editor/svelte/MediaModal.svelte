@@ -28,7 +28,7 @@
   import { parse } from '../lib/pointer.js';
   import { mediaOp, sizes, upload } from '../source.js';
   import { toast } from './toasts.svelte.js';
-  import { FOOTER, HEADER, SITE, pageIdOf, sourceIdOf } from '../../render/files.js';
+  import { FOOTER, HEADER, SITE, pageIdOf, pidOfFile, sourceIdOf } from '../../render/files.js';
   import { pathOfId } from '../../render/routes.js';
   import Hint from './Hint.svelte';
 
@@ -336,7 +336,13 @@
     };
     if (bridge.path() === path) return pickField();
     const shown = ui.previewVersion;
-    actions.pickTarget(ui.pages.find((p) => p.path === path) || { kind: 'page', path, title: id });
+    actions.pickTarget(
+      ui.pages.find((p) => p.kind === 'page' && p.pid === pidOfFile(u.file)) || {
+        kind: 'page',
+        path,
+        title: id,
+      },
+    );
     let tries = 0;
     const wait = () => {
       if (ui.previewVersion !== shown && bridge.api && bridge.path() === path)

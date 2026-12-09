@@ -49,6 +49,10 @@ tree: the menu (Header › Menu) is the only one. Its header: ← **Back to area
 **+** (Add page). Pages holds only pages (its subtitle is the page count); under the list are
 **Synced sections**. Header and Footer are areas of their own.
 
+The editor knows a page by its id (`pag-…`): selection, session, menu links and the pages op
+(`pagesOp` takes and returns ids). The slug is only the visible URL and the Slug field in page
+settings, saved with the tick ("Change slug"); renaming it changes nothing else.
+
 The grip drags a row to another place in the list (`pages` op `order`: routes.json's order,
 never a URL). A click selects a row and shows it in the preview; a double click (or Enter)
 opens the page. A row's end is fixed slots `copy | trash` (Duplicate, Delete). A dot after a

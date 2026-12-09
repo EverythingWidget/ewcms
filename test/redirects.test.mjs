@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pagesOp } from '../src/editor/server/editor-server.mjs';
+import { pagesOp as realPagesOp } from '../src/editor/server/editor-server.mjs';
+import { bySlug } from './helpers/page-ids.mjs';
 import { readContentDir } from '../src/cli/content.mjs';
 import { getRoutes } from '../src/render/routes.js';
 import { contentFromFiles, isPattern, isRootFile, pageFile } from '../src/render/files.js';
@@ -19,6 +20,8 @@ import { checkContent } from '../src/render/validate.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';
+
+const pagesOp = bySlug(realPagesOp);
 
 /** content/ in a temp dir: home, 404, people (+ [param] and team), about, a menu and redirects. */
 function site(redirects = [], pages = {}, files = {}) {
@@ -130,9 +133,9 @@ test('chain collapse, self-loops and a redirect from a page again', () => {
   );
 });
 
-test('delete: to home (default), to a chosen page, or gone', () => {
+test('delete: to home, to a chosen page, or gone (the default)', () => {
   let root = site([{ from: '/crew/', to: '/people/team/' }]);
-  let r = pagesOp(root, { op: 'delete', id: 'people/team' });
+  let r = pagesOp(root, { op: 'delete', id: 'people/team', redirect: '/' });
   assert.equal(r.status, 200, r.body.error);
   assert.deepEqual(read(root, 'routes.json').redirects, [
     { from: '/crew/', to: '/' },
@@ -356,9 +359,9 @@ test('nested [param] pages: delete one level, to the same outer item when picked
   assert.deepEqual(read(gone, 'routes.json').redirects, []);
 });
 
-test('top-level [param] pages: delete takes the ones in it, to home (default) or one picked', () => {
+test('top-level [param] pages: delete takes the ones in it, to home or one picked', () => {
   const root = nestedSite();
-  const r = pagesOp(root, { op: 'delete', id: 'people/[person]' });
+  const r = pagesOp(root, { op: 'delete', id: 'people/[person]', redirect: '/' });
   assert.equal(r.status, 200, r.body.error);
   assert.deepEqual(r.body.removed.sort(), ['pages/pag-pslg.json', 'pages/pag-pyea.json']);
   assert.deepEqual(read(root, 'routes.json').redirects, [
@@ -391,7 +394,7 @@ test('rename a param: the URLs stay, the levels in it keep matching, redirects f
   assert.equal(op('people/[person]/[year]', 'person').status, 400);
   const r = op('people/[person]', 'model');
   assert.equal(r.status, 200, r.body.error);
-  assert.equal(r.body.id, 'people/[model]');
+  assert.equal(r.body.slug, 'people/[model]');
   assert.deepEqual(r.body.created, []); // no page file moves: only routes.json changes
   assert.equal(pageAt(root, 'people/[model]').id, 'pag-pslg'); // links by id stay
   // the [year] level still matches its items' "person" field to the outer value: its rule

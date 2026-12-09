@@ -347,6 +347,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       ...(at.unbuilt ? { unbuilt: true } : {}),
       path: at.path,
       id,
+      pid: tpl.id,
       page: tpl.view || 'album',
       template: file,
       source,

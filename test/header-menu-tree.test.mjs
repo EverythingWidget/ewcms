@@ -120,7 +120,7 @@ test('Set as home page: the "home" pages op for its page; not offered on the hom
   assert.equal(btn.disabled, false);
   f.fire(btn, 'click');
   await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual(f.ops, [{ op: 'home', id: 'about' }]);
+  assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
   // pages whose slugs start with its own keep theirs: nothing to move out first
   f.fire(f.rowOf('Photography').querySelector('.prow__open'), 'dblclick');
   assert.equal(document.querySelector('.spop .sethome button').disabled, false);

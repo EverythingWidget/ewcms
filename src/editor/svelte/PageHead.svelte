@@ -3,9 +3,10 @@
   import BackHead from './BackHead.svelte';
   import { openPreviewModal } from './modals.svelte.js';
   import { pathOfId } from '../../render/routes.js';
-  import { pageIds, titleOf } from '../lib/pages.js';
+  import { titleOf } from '../lib/pages.js';
+  import { tableOf } from '../../render/route-table.js';
   import { EDIT_PANEL, TEMPLATES_PANEL, areaOf } from '../areas.js';
-  import { pageFile, paramsOf, syncedFile, templateFile } from '../../render/files.js';
+  import { pageFileOf, paramsOf, syncedFile, templateFile } from '../../render/files.js';
   import { syncedUsesLabel } from '../lib/page-entries.js';
   import { mainProblem } from '../../render/layout/source.js';
   import { backLabelOf, listUses, originCrumbs, usesLabel } from '../lib/template-origin.js';
@@ -15,18 +16,16 @@
 
   const files = $derived(live.files);
   const t = $derived(ui.target);
-  const id = $derived(
-    t?.kind !== 'page'
-      ? null
-      : t.template || pageIds(files).find((p) => pathOfId(p) === t.path) || null,
-  );
-  const path = $derived(id ? pathOfId(id) : '');
+  // the page is its id (t.pid); its slug is looked up, so a renamed slug can't leave this stale
+  const pid = $derived(t?.kind === 'page' ? (t.pid ?? null) : null);
+  const slug = $derived((pid && tableOf(files).keyOf.get(pid)) || null);
+  const path = $derived(slug ? pathOfId(slug) : '');
   const isSynced = $derived(t?.kind === 'synced');
   const title = $derived(
     isSynced
       ? files[syncedFile(t.id)]?.name || t.title
-      : id && !t.template
-        ? titleOf(files, id)
+      : slug && !t.template
+        ? titleOf(files, slug)
         : t?.title || '',
   );
   const sub = $derived(
@@ -72,11 +71,11 @@
 
   const template = $derived(!!t?.template);
   const route = $derived(template ? live.routeOf(ui.path) : null);
-  const values = $derived(template ? paramsOf(id).map((p) => route?.params?.[p] ?? `[${p}]`) : []);
-  const problem = $derived(template ? mainProblem(live.content, id) : null);
-  const entry = () => ui.pages.find((e) => e.template === id);
+  const values = $derived(template ? paramsOf(slug).map((p) => route?.params?.[p] ?? `[${p}]`) : []);
+  const problem = $derived(template ? mainProblem(live.content, slug) : null);
+  const entry = () => ui.pages.find((e) => e.template === pid);
   function toMain() {
-    const main = live.get(pageFile(id, live.files), '/main');
+    const main = live.get(pageFileOf(pid), '/main');
     if (ui.panel !== EDIT_PANEL) actions.setPanel(EDIT_PANEL);
     setMode('edit');
     closeSectionPopup();
@@ -108,7 +107,7 @@
       class="ph__preview"
       title="The page every tab and the preview show: pick another"
       aria-haspopup="dialog"
-      onclick={() => openPreviewModal({ id, onpick: (path) => actions.pickTarget(entry(), path) })}
+      onclick={() => openPreviewModal({ id: slug, onpick: (path) => actions.pickTarget(entry(), path) })}
     >
       <span class="ph__label">Preview</span>
       {#each values as v, i (i)}{#if i}<span class="ph__sep">/</span>{/if}<span class="ph__val"

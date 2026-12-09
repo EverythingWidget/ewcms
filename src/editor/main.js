@@ -39,7 +39,9 @@ import { labelFor } from './svelte/content-groups.js';
 import { plural } from './lib/format.js';
 import { oneAtATime } from './lib/one-at-a-time.js';
 import { pageMenu } from './lib/page-entries.js';
-import { curtainOverrides, pathOfId } from '../render/routes.js';
+import { pageShowing } from './lib/pages.js';
+import { curtainOverrides } from '../render/routes.js';
+import { tableOf } from '../render/route-table.js';
 import { BACKDROP } from '../render/backdrop.js';
 import {
   ANIMATIONS,
@@ -47,9 +49,8 @@ import {
   ROUTES,
   SITE,
   THEME,
-  pageFile,
+  pageFileOf,
   isPattern,
-  pageIdOf,
   schemaIdOf,
   sourceIdOf,
 } from '../render/files.js';
@@ -241,7 +242,7 @@ function pushCurtains() {
 function updatePages() {
   const path = bridge.path() || startPath();
   ui.pages = pageMenu(store.current, live.routes);
-  if (ui.target?.kind !== 'part') ui.target = shownPage(path);
+  if (ui.target?.kind !== 'part') ui.target = shownPage(path, ui.target);
 }
 
 ui.openTemplate = (id, { back = false } = {}) => {
@@ -294,9 +295,7 @@ function returnToOrigin() {
       : target.kind === 'part'
         ? ui.pages.find((i) => i.kind === 'part' && i.id === target.id)
         : ui.pages.find(
-            (i) =>
-              i.kind === 'page' &&
-              (target.template ? i.template === target.template : i.path === target.path),
+            (i) => i.kind === 'page' && (target.pid ? i.pid === target.pid : i.path === target.path),
           );
   if (!entry) {
     ui.originStack = [];
@@ -331,17 +330,14 @@ async function restoreOrigin() {
   if (body) body.scrollTop = o.popupY;
 }
 
-function shownPage(path = bridge.path() || '/') {
+function shownPage(path = bridge.path() || '/', was = null) {
   const tpl = templateOfPath(path);
   const own = tpl && ui.pages.find((i) => i.kind === 'item-template' && i.id === tpl);
   if (own) return own;
   const sy = syncedOfPath(path);
   const synced = sy && ui.pages.find((i) => i.kind === 'synced' && i.id === sy);
   if (synced) return synced;
-  const shows = (i) => i.path === path || i.items?.some((it) => it.path === path);
-  return (
-    ui.pages.find((i) => i.kind === 'page' && shows(i)) || ui.pages.find((i) => i.kind === 'page')
-  );
+  return pageShowing(ui.pages, path, was);
 }
 
 let partShown = '';
@@ -376,7 +372,7 @@ function pickTarget(item, path) {
     ? item.path
     : [path, ui.previewAt[item.template], ui.path].find(has) || items[0]?.path;
   const route = to && live.routeOf(to);
-  ui.target = route ? { ...item, file: pageFile(route.id, store.current) } : item;
+  ui.target = route ? { ...item, file: pageFileOf(route.pid) } : item;
   applyPart();
   if (to) bridge.navigate(to);
   else toast(`${item.path} has no pages to show`, { kind: 'error' });
@@ -386,16 +382,14 @@ function pagesOp(body) {
   return pagesQueued(body);
 }
 const pagesQueued = oneAtATime(async (body) => {
-  const touched = body.id
-    ? Object.keys(store.current).filter((f) => {
-        return pageIdOf(f, store.current) === body.id;
-      })
-    : [];
-  const dirty = store.dirtyFiles().filter((f) => touched.includes(f));
+  const dirty = store.dirtyFiles().filter((f) => body.id && f === pageFileOf(body.id));
   if (dirty.length && ['slug', 'delete', 'duplicate'].includes(body.op)) {
     toast('Save or undo the unsaved changes first', { kind: 'error', files: dirty });
     return null;
   }
+  // a page is its id; its slug (its URL) is looked up, before and after the op
+  const slugPath = (pid) => tableOf(store.current).pages.find((r) => r.pid === pid)?.path;
+  const oldPath = body.id && slugPath(body.id);
   let res;
   try {
     res = await source.pagesOp(body);
@@ -416,13 +410,12 @@ const pagesQueued = oneAtATime(async (body) => {
   refreshStatus();
   movedToast(res);
   const shown = ui.path;
-  const oldPath = body.id && pathOfId(body.id);
   // showing the page (or one of its item pages): follow it to its new URL, or home when it goes
   const showsIt = !!oldPath && (shown === oldPath || (isPattern(oldPath) && fits(oldPath, shown)));
-  const pathOf = (id) => live.routes.find((r) => r.id === id)?.path ?? pathOfId(id);
+  const pathOf = (pid) => live.routes.find((r) => r.pid === pid)?.path ?? slugPath(pid);
   let to = null;
   if (body.op === 'add' || body.op === 'duplicate') to = pathOf(res.id);
-  else if (body.op === 'slug' && showsIt && res.id !== body.id) to = pathOf(res.id);
+  else if (body.op === 'slug' && showsIt && slugPath(res.id) !== oldPath) to = pathOf(res.id);
   else if (body.op === 'home') to = '/';
   else if (body.op === 'delete' && showsIt) to = '/';
   if (to) bridge.navigate(to);
@@ -625,7 +618,7 @@ bridge.on('navigate', (path) => {
   ready.drawn();
   ui.path = path;
   const shown = live.routeOf(path);
-  if (shown?.template && !shown.unbuilt) ui.previewAt[shown.id] = path;
+  if (shown?.template && !shown.unbuilt) ui.previewAt[shown.pid] = path;
   backdropShown = null;
   syncBackdrop();
   for (const root of syncRoots(bridge.doc)) {
@@ -642,7 +635,7 @@ bridge.on('navigate', (path) => {
     !syncedOfPath(path) &&
     !isTypeSpecimen(path)
   ) {
-    ui.target = { kind: 'page', path, title: path === '/' ? 'Home' : path };
+    ui.target = { kind: 'page', pid: shown?.pid, path, title: path === '/' ? 'Home' : path };
   }
   updatePages();
   applyPart();

@@ -129,3 +129,33 @@ test('page settings: "Has its own page" shows for a page with pages under its sl
   assert.deepEqual(sets, [{ file: 'pages/pag-phot.json', ptr: '/ownPage', value: false }]);
   phot.done();
 });
+
+test('page settings: the slug is saved with an icon-only tick named Change slug', async () => {
+  const { Component: PageSlug, mount, unmount, flushSync } = await load('PageSlug.svelte');
+  const { routed } = await import('./helpers/routed.mjs');
+  const page = (id) => ({ version: 1, kind: 'page', id, sections: [] });
+  const files = routed({ home: page('pag-home'), about: page('pag-abou') });
+  const ops = [];
+  const live = { files, changed: () => false, store: { set() {} } };
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(PageSlug, {
+    target,
+    props: { live, file: 'pages/pag-abou.json', actions: { pagesOp: async (b) => (ops.push(b), {}) } },
+  });
+  flushSync();
+  const button = target.querySelector('button[type="submit"]');
+  assert.equal(button.getAttribute('aria-label'), 'Change slug');
+  assert.equal(button.textContent.trim(), '');
+  assert.ok(button.querySelector('.fa-check'), 'a tick');
+  assert.equal(button.disabled, true, 'nothing typed: disabled as before');
+  const input = target.querySelector('input');
+  input.value = 'studio';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  flushSync();
+  assert.equal(button.disabled, false);
+  button.closest('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(ops, [{ op: 'slug', id: 'pag-abou', slug: 'studio' }]);
+  unmount(app);
+});

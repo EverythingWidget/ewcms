@@ -11,6 +11,7 @@ import { syncedPreviewPath } from '../../render/synced-preview.js';
 import { syncedUsers } from '../../render/validate.js';
 import { pageSourceOf } from '../../render/layout/source.js';
 import { templateSection } from '../../render/routes.js';
+import { tableOf } from '../../render/route-table.js';
 import { templatePreviewPath } from '../../widgets/list/template-preview.js';
 
 export function pageEntries(files, routes) {
@@ -22,23 +23,25 @@ export function pageEntries(files, routes) {
   };
   const entries = [];
   const templates = new Map();
-  const template = (id, section) => {
-    if (!templates.has(id)) {
+  // a [param] page is one entry (`template` is its page id); its pages are its `items`
+  const template = (id, pid, section) => {
+    if (!templates.has(pid)) {
       const entry = {
         kind: 'page',
-        template: id,
+        pid,
+        template: pid,
         path: `/${id}`,
         title: section ? `${section} item` : id.slice(id.lastIndexOf('/') + 1),
         group: groupOf(id),
         items: [],
       };
-      templates.set(id, entry);
+      templates.set(pid, entry);
       entries.push(entry);
     }
-    return templates.get(id);
+    return templates.get(pid);
   };
   for (const r of routes) {
-    if (r.template) template(r.id, r.section).items.push({ path: r.path, title: r.name });
+    if (r.template) template(r.id, r.pid, r.section).items.push({ path: r.path, title: r.name });
     else
       entries.push({
         kind: 'page',
@@ -52,7 +55,7 @@ export function pageEntries(files, routes) {
     if (isTemplate(id)) {
       const folder = id.slice(0, id.lastIndexOf('/'));
       const source = pageSourceOf(files[pageFile(id, files)]);
-      template(id, templateSection(files[pageFile(folder, files)], source));
+      template(id, tableOf(files).pidOf.get(id), templateSection(files[pageFile(folder, files)], source));
     }
   return entries;
 }

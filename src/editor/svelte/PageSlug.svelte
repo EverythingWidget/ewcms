@@ -4,7 +4,7 @@
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import SlugField from './SlugField.svelte';
-  import { cleanSlug, isTemplate, pageIdOf, parentId, slugProblem } from '../../render/files.js';
+  import { cleanSlug, isTemplate, pageIdOf, parentId, pidOfFile, slugProblem } from '../../render/files.js';
   import { routeByKey } from '../../render/route-table.js';
   import { pathOfId } from '../../render/routes.js';
   import { FIXED, pageIds } from '../lib/pages.js';
@@ -12,30 +12,32 @@
   let { live, file, actions } = $props();
 
   const files = $derived(live.files);
-  const id = $derived(pageIdOf(file, files));
-  const fixed = $derived(FIXED.includes(id));
-  const ownSource = $derived(routeByKey(files, id)?.source ?? '');
+  // the page is its id (the file's); its current slug is looked up
+  const pid = $derived(pidOfFile(file));
+  const current = $derived(pageIdOf(file, files));
+  const fixed = $derived(FIXED.includes(current));
+  const ownSource = $derived(routeByKey(files, current)?.source ?? '');
   let draft = $state(null);
   let pickedSource = $state(null);
   let busy = $state(false);
-  const value = $derived(draft ?? id ?? '');
+  const value = $derived(draft ?? current ?? '');
   const slug = $derived(cleanSlug(value));
   const source = $derived(pickedSource ?? (ownSource || ''));
   const sourceChanged = $derived(isTemplate(slug) && source !== ownSource);
-  const same = $derived(slug === id && !sourceChanged);
+  const same = $derived(slug === current && !sourceChanged);
   const error = $derived(
-    slug === id
+    slug === current
       ? ''
       : slugProblem(
           slug,
-          pageIds(files).filter((k) => k !== id),
+          pageIds(files).filter((k) => k !== current),
         ),
   );
   const note = $derived(
     fixed
       ? 'Fixed: this page’s URL can’t change.'
-      : slug !== id && !error
-        ? `${pathOfId(id)} → ${pathOfId(slug)}: links follow, a redirect is added.`
+      : slug !== current && !error
+        ? `${pathOfId(current)} → ${pathOfId(slug)}: links follow, a redirect is added.`
         : isTemplate(slug)
           ? `One page per item: ${pathOfId(slug)}`
           : `Its URL: ${pathOfId(slug)}`,
@@ -43,7 +45,7 @@
   const missing = $derived(isTemplate(slug) && !source);
   // a page with pages one level under its slug can step aside: its URL opens the first of them
   const hasSubs = $derived(
-    !fixed && !isTemplate(id ?? '') && pageIds(files).some((k) => k !== id && !isTemplate(k) && parentId(k) === id),
+    !fixed && !isTemplate(current ?? '') && pageIds(files).some((k) => k !== current && !isTemplate(k) && parentId(k) === current),
   );
   const ownPage = $derived(files[file]?.ownPage !== false);
 
@@ -53,7 +55,7 @@
     busy = true;
     const res = await actions.pagesOp({
       op: 'slug',
-      id,
+      id: pid,
       slug,
       ...(isTemplate(slug) ? { source } : {}),
     });
@@ -65,7 +67,7 @@
 <form onsubmit={save}>
   <SlugField
     {files}
-    value={fixed ? pathOfId(id).slice(1, -1) : value}
+    value={fixed ? pathOfId(current).slice(1, -1) : value}
     onvalue={(v) => (draft = v)}
     {source}
     onsource={(v) => (pickedSource = v)}
@@ -76,11 +78,11 @@
     {#if !fixed}
       <Button
         type="submit"
-        icon="pen"
+        icon="check"
         disabled={same || !!error || missing || busy}
-        title={same ? 'Type a new slug or pick a source first' : undefined}
-        label="Change slug">Change</Button
-      >
+        title={same ? 'Type a new slug or pick a source first' : 'Change slug'}
+        aria-label="Change slug"
+      />
     {/if}
   </SlugField>
 </form>
@@ -97,6 +99,6 @@
       })}
     help={ownPage
       ? undefined
-      : `${pathOfId(id)} sends visitors to the first page under it (a 302); it is out of the sitemap.`}
+      : `${pathOfId(current)} sends visitors to the first page under it (a 302); it is out of the sitemap.`}
   />
 {/if}

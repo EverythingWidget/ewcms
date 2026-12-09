@@ -108,6 +108,7 @@ export function restoreUi(preview, content) {
         media: ui.media,
         modals: ui.modals.filter((name) => KEPT.includes(name)),
         path: bridge.path(),
+        page: ui.target?.pid,
         edit: ui.selection?.edit,
         panelY: document.querySelector('.ed-body')?.scrollTop || 0,
         previewY: bridge.api?.scrollTop() || 0,
@@ -118,7 +119,7 @@ export function restoreUi(preview, content) {
 
 export async function restorePlace() {
   if (!saved) return;
-  const { sources, modals, item, path, edit, panelY, previewY } = saved;
+  const { sources, modals, item, path, page, edit, panelY, previewY } = saved;
   saved = null;
 
   if (sources && modals?.includes('sources')) {
@@ -128,7 +129,9 @@ export async function restorePlace() {
     ui.modals = ['sources', ...ui.modals.filter((name) => name !== 'sources')];
   }
 
-  if (path !== bridge.path()) return;
+  // the same page, though its slug (so its path) changed since: the session holds its id
+  const samePage = path === bridge.path() || (!!page && live.routeOf(bridge.path())?.pid === page);
+  if (!samePage) return;
   bridge.api.scrollTop(previewY);
   const el = edit && bridge.doc.querySelector(`[data-edit="${CSS.escape(edit)}"]`);
   if (el && previewClicks() !== 'visitor') pickElement(el, 'text', { quiet: true });

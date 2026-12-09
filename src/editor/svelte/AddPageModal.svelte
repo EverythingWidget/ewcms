@@ -9,7 +9,6 @@
     HEADER,
     cleanSlug,
     isTemplate,
-    pageFile,
     slugProblem,
     sourceIds,
   } from '../../render/files.js';
@@ -73,18 +72,13 @@
     );
     busy = false;
     if (!res) return;
-    if (!param && linked) {
-      const pid = live.current(pageFile(res.id, live.files))?.id;
-      if (pid)
-        live.store.set(
-          HEADER,
-          '/header',
-          linkPage(live.current(HEADER) || {}, pid, title.trim()).header,
-          {
-            source: 'panel',
-          },
-        );
-    }
+    if (!param && linked)
+      live.store.set(
+        HEADER,
+        '/header',
+        linkPage(live.current(HEADER) || {}, res.id, title.trim()).header,
+        { source: 'panel' },
+      );
     closeModal('addPage');
   }
 </script>

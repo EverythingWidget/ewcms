@@ -162,7 +162,7 @@
     const r = routeOfEntry(entry);
     if (!r || homing) return;
     homing = true;
-    const res = await actions.pagesOp({ op: 'home', id: r.id });
+    const res = await actions.pagesOp({ op: 'home', id: r.pid });
     homing = false;
     if (res)
       toast(`${nameOf(entry)} is the home page now. The old home page is at /${res.oldHome}/`, {

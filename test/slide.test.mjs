@@ -68,7 +68,7 @@ test('a page opened shows its own sections at once, not the previous page behind
   // pickTarget sets the page's file before the preview navigates; 'navigate' hands it back
   const main = read('src/editor/main.js');
   const pick = main.slice(main.indexOf('function pickTarget('));
-  const set = pick.indexOf('ui.target = route ? { ...item, file: pageFile(route.id, store.current) } : item;');
+  const set = pick.indexOf('ui.target = route ? { ...item, file: pageFileOf(route.pid) } : item;');
   assert.ok(set > 0 && set < pick.indexOf('bridge.navigate(to)'));
-  assert.match(main, /if \(ui\.target\?\.kind !== 'part'\) ui\.target = shownPage\(path\);/);
+  assert.match(main, /if \(ui\.target\?\.kind !== 'part'\) ui\.target = shownPage\(path, ui\.target\);/);
 });

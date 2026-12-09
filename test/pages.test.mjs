@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pagesOp } from '../src/editor/server/editor-server.mjs';
+import { pagesOp as realPagesOp } from '../src/editor/server/editor-server.mjs';
+import { bySlug } from './helpers/page-ids.mjs';
 import { editableFiles } from '../src/editor/server/local-data-layer.mjs';
 import { rowsOf } from '../src/render/layout/index.js';
 import { checkContent, routeChecks } from '../src/render/validate.js';
@@ -14,6 +15,8 @@ import { renderRoute } from '../src/render/render.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';
+
+const pagesOp = bySlug(realPagesOp);
 
 /** content/ in a temp dir: home, 404, about, people (+ [person] and team) and a people source. */
 function site() {
@@ -52,7 +55,7 @@ test('add: a page file and its route, valid slugs only, no overwrites', () => {
   const r = pagesOp(root, { op: 'add', slug: 'people/new-one', title: 'New one' });
   assert.match(pageAt(root, 'people/new-one').id, /^pag-[a-z0-9]{4}$/);
   assert.equal(r.status, 200);
-  assert.equal(r.body.id, 'people/new-one');
+  assert.equal(r.body.slug, 'people/new-one');
   assert.deepEqual(r.body.created, [fileOf(root, 'people/new-one')]);
   const [heading] = pageAt(root, 'people/new-one').sections;
   assert.deepEqual(
@@ -137,7 +140,7 @@ test('slug: only this page moves (not the pages whose slugs start with it); a re
   const before = pages(root);
   const r = pagesOp(root, { op: 'slug', id: 'people', slug: 'models' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.id, 'models');
+  assert.equal(r.body.slug, 'models');
   assert.deepEqual(pages(root), before);
   assert.deepEqual(addresses(root), [
     '/',
@@ -149,7 +152,7 @@ test('slug: only this page moves (not the pages whose slugs start with it); a re
   ]);
   assert.deepEqual(read(root, 'routes.json').redirects, [{ from: '/people/', to: '/models/' }]);
   // slashes: deeper or shallower, no page needed at each level
-  assert.equal(pagesOp(root, { op: 'slug', id: 'people/team', slug: 'team' }).body.id, 'team');
+  assert.equal(pagesOp(root, { op: 'slug', id: 'people/team', slug: 'team' }).body.slug, 'team');
   assert.equal(pagesOp(root, { op: 'slug', id: 'about', slug: 'studio/about' }).status, 200);
   assert.equal(pageAt(root, 'studio/about').view, 'about'); // a built-in view is kept
   for (const slug of ['models', 'X', '[x]', 'studio/[x]/y', 'edit'])
@@ -281,8 +284,8 @@ test('delete removes the page and its route only; home and 404 stay', () => {
   assert.equal(pagesOp(root, { op: 'delete', id: '404' }).status, 400);
   assert.equal(pagesOp(root, { op: 'delete', id: 'people' }).status, 404);
   assert.equal(pagesOp(root, { op: 'delete', id: '../sources/people' }).status, 404);
-  // to home by default: a redirect from its URL
-  assert.equal(pagesOp(root, { op: 'delete', id: 'about' }).status, 200);
+  // to home when asked: a redirect from its URL
+  assert.equal(pagesOp(root, { op: 'delete', id: 'about', redirect: '/' }).status, 200);
   assert.deepEqual(read(root, 'routes.json').redirects, [{ from: '/about/', to: '/' }]);
 });
 
@@ -332,15 +335,15 @@ test('duplicate: a copy next to it, a new id, "-copy" and " copy", its slug + "-
   const root = site();
   const r = pagesOp(root, { op: 'duplicate', id: 'people' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.id, 'people-copy');
+  assert.equal(r.body.slug, 'people-copy');
   assert.deepEqual(r.body.created, [fileOf(root, 'people-copy')]);
   const copy = pageAt(root, 'people-copy');
   assert.match(copy.id, /^pag-[a-z0-9]{4}$/);
   assert.notEqual(copy.id, 'pag-t038');
   assert.equal(copy.meta.title, 'People copy');
   // again: the next free slug; a slug with slashes keeps them
-  assert.equal(pagesOp(root, { op: 'duplicate', id: 'people' }).body.id, 'people-copy-2');
-  assert.equal(pagesOp(root, { op: 'duplicate', id: 'people/team' }).body.id, 'people/team-copy');
+  assert.equal(pagesOp(root, { op: 'duplicate', id: 'people' }).body.slug, 'people-copy-2');
+  assert.equal(pagesOp(root, { op: 'duplicate', id: 'people/team' }).body.slug, 'people/team-copy');
   // not home, 404 or a [param] page
   for (const id of ['home', '404', 'people/[person]'])
     assert.equal(pagesOp(root, { op: 'duplicate', id }).status, 400, id);

@@ -80,23 +80,23 @@ test("one row per page, flat, in routes.json's order, each with its slug's path"
   );
   const param = by('/photography/people/[person]/');
   assert.deepEqual(
-    [param.id, param.template, param.count],
-    ['photography/people/[person]', true, 1],
+    [param.id, param.slug, param.template, param.count],
+    ['pag-pslg', 'photography/people/[person]', true, 1],
   );
   assert.deepEqual(tagOf(param), { text: 'per item · 1', warn: false });
-  assert.equal(rows.filter((r) => r.id.startsWith('photography/people/[')).length, 1);
+  assert.equal(rows.filter((r) => r.slug.startsWith('photography/people/[')).length, 1);
   // linked: in the menu (by id); fixed: home and 404
   assert.deepEqual(
     rows
       .filter((r) => r.linked)
-      .map((r) => r.pid)
+      .map((r) => r.id)
       .sort(),
     ['pag-abou', 'pag-home', 'pag-peop', 'pag-phot', 'pag-plac'],
   );
   assert.deepEqual(
     rows
       .filter((r) => r.fixed)
-      .map((r) => r.id)
+      .map((r) => r.slug)
       .sort(),
     ['404', 'home'],
   );
@@ -115,27 +115,28 @@ test("a [param] row counts the pages it builds: none without items, or when its 
   assert.equal(count(broken), 0);
 });
 
-test("a row opens its page: the page at its path, a [param] page's entry, a site part", () => {
+test("a row opens its page by id: the page's entry, a [param] page's entry, a site part", () => {
   const PAGES = [
-    { kind: 'page', path: '/', title: 'Home' },
-    { kind: 'page', path: '/photography/people/', title: 'People' },
+    { kind: 'page', pid: 'pag-home', path: '/', title: 'Home' },
+    { kind: 'page', pid: 'pag-peop', path: '/photography/people/', title: 'People' },
     {
       kind: 'page',
+      pid: 'pag-pslg',
       path: '/photography/people/[person]/',
-      template: 'photography/people/[person]',
+      template: 'pag-pslg',
       items: [{ path: '/photography/people/noor/' }],
     },
     { kind: 'part', id: 'header', title: 'Header' },
   ];
   const rows = pageRows(files());
-  const row = (id) => rows.find((r) => r.id === id);
+  const row = (slug) => rows.find((r) => r.slug === slug);
   assert.equal(entryFor(PAGES, row('home')).title, 'Home');
   assert.equal(entryFor(PAGES, row('photography/people')).title, 'People');
-  assert.equal(
-    entryFor(PAGES, row('photography/people/[person]')).template,
-    'photography/people/[person]',
-  );
+  assert.equal(entryFor(PAGES, row('photography/people/[person]')).template, 'pag-pslg');
   assert.equal(entryFor(PAGES, { id: 'header', part: true }).title, 'Header');
+  // the slug is only what is shown: a row finds its entry though the entry's path is stale
+  const stale = PAGES.map((p) => (p.pid === 'pag-peop' ? { ...p, path: '/was/people/' } : p));
+  assert.equal(entryFor(stale, row('photography/people')).path, '/was/people/');
 });
 
 test('the menu: a page linked once at the top, by id; unlinking promotes its dropdown', () => {
@@ -179,4 +180,22 @@ test('own page off: the URL opens the first page whose slug is under it (302)', 
     checkContent('pages/pag-abou.json', { ...page('pag-abou', 'A'), ownPage: true }),
     [],
   );
+});
+
+test('the selection holds the page id: a slug change keeps the page selected, not the first page', async () => {
+  const { pageShowing } = await import('../src/editor/lib/pages.js');
+  const entries = (aboutPath) => [
+    { kind: 'page', pid: 'pag-home', path: '/', title: 'Home' },
+    { kind: 'page', pid: 'pag-abou', path: aboutPath, title: 'About' },
+    { kind: 'page', pid: 'pag-peop', path: '/people/[person]/', template: 'pag-peop', items: [{ path: '/people/noor/' }] },
+  ];
+  const selected = entries('/about/')[1];
+  // the preview still shows the old path while the pages are rebuilt with the new slug
+  assert.equal(pageShowing(entries('/studio/about/'), '/about/', selected).pid, 'pag-abou');
+  assert.equal(pageShowing(entries('/studio/about/'), '/about/', selected).path, '/studio/about/');
+  // a path that is a page (or one of a [param] page's items) is that page
+  assert.equal(pageShowing(entries('/about/'), '/people/noor/', selected).pid, 'pag-peop');
+  assert.equal(pageShowing(entries('/about/'), '/', selected).pid, 'pag-home');
+  // nothing selected before and an unknown path: the first page
+  assert.equal(pageShowing(entries('/about/'), '/nope/').pid, 'pag-home');
 });
