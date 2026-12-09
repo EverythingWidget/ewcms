@@ -1,6 +1,7 @@
 @use 'fonts';
 @use 'tokens' as editor-tokens;
 @use 'mixins' as *;
+@use 'busy';
 
 *,
 *::before,

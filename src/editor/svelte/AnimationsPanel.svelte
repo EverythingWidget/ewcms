@@ -1,11 +1,11 @@
 <script>
+  import BusyIndicator from './BusyIndicator.svelte';
   import Collapsible from './Collapsible.svelte';
   import AreaHead from './AreaHead.svelte';
   import EntranceCurtain from './EntranceCurtain.svelte';
   import EntranceFade from './EntranceFade.svelte';
   import MotionSettings from './MotionSettings.svelte';
   import { ui } from './ui.svelte.js';
-  import Hint from './Hint.svelte';
 
   let { live, bridge, actions } = $props();
 
@@ -29,6 +29,6 @@
       <EntranceFade {live} {gsap} />
     </Collapsible>
   {:else}
-    <Hint>Waiting for the preview…</Hint>
+    <BusyIndicator />
   {/if}
 </section>

@@ -1,6 +1,7 @@
 <script>
   import { plural } from '../lib/format.js';
   import Button from './Button.svelte';
+  import BusyIndicator from './BusyIndicator.svelte';
   import Field from './Field.svelte';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
@@ -56,19 +57,21 @@
   let dropping = $state(false);
   let alt = $state('');
   let credit = $state({ name: '', source: '' });
-  let pending = $state([]);
+  let busyUploads = $state([]);
 
   const key = $derived(ui.media.key);
   const keys = $derived(
     [
       ...Object.keys(media.images).filter(isR2),
-      ...[...new Set([...Object.keys(media.manifest), ...Object.keys(media.pending)])].sort(),
+      ...[...new Set([...Object.keys(media.manifest), ...Object.keys(media.busy)])].sort(),
     ].filter((k) =>
       ui.media.filter === 'r2' ? isR2(k) : ui.media.filter === 'local' ? !isR2(k) : true,
     ),
   );
   const setUpR2 = $derived(!media.r2 && ui.media.filter === 'r2');
-  const known = $derived(!!key && (isR2(key) || !!media.manifest[key] || !!media.pending[key]));
+  const known = $derived(!!key && (isR2(key) || !!media.manifest[key] || !!media.busy[key]));
+  // the selected image's sizes are still being made: Delete would fail
+  const imageBusy = $derived(!!key && media.busy[key] !== undefined);
   const uses = $derived.by(() => {
     return known ? imageUses(live.files, key) : [];
   });
@@ -160,7 +163,7 @@
       url: URL.createObjectURL(file),
       progress: null,
     }));
-    pending = [...jobs, ...pending];
+    busyUploads = [...jobs, ...busyUploads];
     batch.total += jobs.length;
     run();
   }
@@ -191,7 +194,7 @@
   let running = 0;
   async function run() {
     while (running < 2) {
-      const job = pending.find((j) => j.progress === null);
+      const job = busyUploads.find((j) => j.progress === null);
       if (!job) return;
       running++;
       send(job).finally(() => {
@@ -203,7 +206,7 @@
 
   async function send(job) {
     const set = (p) =>
-      (pending = pending.map((j) => (j.id === job.id ? { ...j, progress: p } : j)));
+      (busyUploads = busyUploads.map((j) => (j.id === job.id ? { ...j, progress: p } : j)));
     set(0);
     try {
       const res = await upload(job.file, set);
@@ -233,7 +236,7 @@
       toast(`${job.name}: ${err.message}`, { kind: 'error', timeout: 0 });
       counted('failed');
     } finally {
-      pending = pending.filter((j) => j.id !== job.id);
+      busyUploads = busyUploads.filter((j) => j.id !== job.id);
     }
   }
 
@@ -411,16 +414,10 @@
       </div>
     {/if}
     <ul class="media-grid">
-      {#each pending as job (job.id)}
+      {#each busyUploads as job (job.id)}
         <li class="mtile mtile--busy">
           <img src={job.url} alt="" />
-          <span class="mtile__state">
-            {job.progress === null
-              ? `Waiting… (${batch.done + batch.failed} of ${batch.total} done)`
-              : job.progress < 1
-                ? `Uploading ${Math.round(job.progress * 100)}%`
-                : 'Resizing…'}
-          </span>
+          <BusyIndicator overlay size="lg" />
         </li>
       {/each}
       {#each keys as k (k)}
@@ -443,6 +440,9 @@
             }}
           >
             <img src={thumbUrl(k)} alt="" loading="lazy" {@attach fallback(k)} />
+            {#if media.busy[k] !== undefined}
+              <BusyIndicator overlay size="lg" />
+            {/if}
             <span class="mtile__name" aria-hidden="true"
               >{#if imageParts(k).prefix}<span class="mtile__dir">{imageParts(k).prefix}</span
                 >{/if}<span>{imageParts(k).base}</span></span
@@ -454,7 +454,7 @@
         </li>
       {/each}
     </ul>
-    {#if !keys.length && !pending.length && !setUpR2}
+    {#if !keys.length && !busyUploads.length && !setUpR2}
       <Hint>No images here yet: upload some, or drop them on this window.</Hint>
     {/if}
   </nav>
@@ -534,13 +534,19 @@
               ? ' and all its sizes from R2'
               : ''}?
             <Button onclick={() => (confirming = false)}>Cancel</Button>
-            <Button variant="danger" icon="trash" disabled={busy} onclick={remove}>
+            <Button variant="danger" icon="trash" disabled={busy || imageBusy} onclick={remove}>
               Delete
             </Button>
           </div>
         {:else}
           <div class="row">
-            <Button variant="danger" icon="trash" onclick={askDelete}>Delete</Button>
+            <Button
+              variant="danger"
+              icon="trash"
+              disabled={imageBusy}
+              title={imageBusy ? 'Busy: still making sizes' : undefined}
+              onclick={askDelete}>Delete</Button
+            >
           </div>
         {/if}
       {/if}
@@ -761,14 +767,6 @@
     }
   }
 
-  .mtile__state {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: var(--fs-sm);
-    color: var(--c-text);
-  }
 
   .media-detail {
     min-width: 0;

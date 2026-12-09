@@ -3,14 +3,14 @@ import { SITE } from '../../render/files.js';
 import { ui } from './ui.svelte.js';
 import { openModal } from './modals.svelte.js';
 
-export const media = $state({ manifest: {}, images: {}, blobs: {}, pending: {}, r2: false });
+export const media = $state({ manifest: {}, images: {}, blobs: {}, busy: {}, r2: false });
 let live = null;
 
 export const connectMedia = (l) => (live = l);
 
 export const imageUrl = (src) =>
   src
-    ? media.pending[src] ||
+    ? media.busy[src] ||
       mediaUrl({ media: media.manifest, site: { mediaUrl: live?.get(SITE, '/mediaUrl') } }, src)
     : '';
 
@@ -30,11 +30,11 @@ export const onSized = (fn) => sizedListeners.push(fn);
  * `sizes(key)` answers with the media manifest, then every onSized listener runs.
  */
 export async function sizeLater(key, url, sizes) {
-  media.pending[key] = url;
+  media.busy[key] = url;
   try {
     media.manifest = (await sizes(key)).media;
   } finally {
-    delete media.pending[key];
+    delete media.busy[key];
     for (const fn of sizedListeners) fn(key);
     URL.revokeObjectURL(url);
   }
@@ -52,7 +52,7 @@ export function imageInfo(key) {
       .pop(),
     size: m?.width ? `${m.width}×${m.height}` : '',
     sizes: local ? local.srcset?.length || 1 : r2 ? r2.srcset.length : 0,
-    storage: r2 ? 'R2' : local ? 'local' : media.pending[key] ? 'making sizes' : '',
+    storage: r2 ? 'R2' : local ? 'local' : '',
   };
 }
 

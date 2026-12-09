@@ -155,7 +155,7 @@ export function createOverlay({
     S.due = true;
     wake();
   }
-  const busy = () =>
+  const inMotion = () =>
     !!(
       S.drag ||
       S.group ||
@@ -406,7 +406,7 @@ export function createOverlay({
     const more = draw();
     if (S.due) layout();
     afterFrame();
-    if (more || S.due || (clicks() !== 'visitor' && busy()))
+    if (more || S.due || (clicks() !== 'visitor' && inMotion()))
       S.raf = S.win.requestAnimationFrame(frame);
   }
 
@@ -485,7 +485,7 @@ export function createOverlay({
       place(S.els.hover, boxOf(h, S.win));
     }
     S.frames++;
-    S.due = !!shown() && busy();
+    S.due = !!shown() && inMotion();
   }
 
   function drawMulti(arrange) {

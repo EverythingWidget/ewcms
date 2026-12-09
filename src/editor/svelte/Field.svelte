@@ -9,6 +9,7 @@
   import { atLimit, stepNumber } from '../lib/number-step.js';
   import { commitDelay } from '../lib/commit-delay.js';
   import Button from './Button.svelte';
+  import BusyIndicator from './BusyIndicator.svelte';
   import InfoHelp from './InfoHelp.svelte';
   import Select from './Select.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
@@ -326,6 +327,9 @@
       >
         {#if own}
           <img src={thumbUrl(own)} alt="" draggable="false" {@attach fallback(own)} />
+          {#if media.busy[own] !== undefined}
+            <BusyIndicator overlay />
+          {/if}
         {:else}
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
         {/if}
@@ -535,6 +539,7 @@
   }
 
   .image__thumb {
+    position: relative;
     flex: none;
     display: grid;
     place-items: center;

@@ -1,0 +1,46 @@
+// The busy spinner's look (#33), shared by BusyIndicator.svelte and the preview iframe (preview-render.js).
+
+/* The busy spinner (#33): the one look of BusyIndicator.svelte, also injected into the preview
+   iframe (src/editor/preview-render.js), so both places draw the same spinner. Spinner only. */
+.busy {
+  display: inline-grid;
+  place-items: center;
+  color: var(--c-text);
+  pointer-events: none;
+}
+
+.busy__spinner {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: busy-spin calc(var(--dur-base) * 3) linear infinite;
+}
+
+.busy--lg .busy__spinner {
+  width: 24px;
+  height: 24px;
+}
+
+.busy--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: var(--sand-50);
+  background: rgb(0 0 0 / 40%);
+  border-radius: inherit;
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy__spinner {
+    animation-duration: calc(var(--dur-base) * 8);
+  }
+}

@@ -1,4 +1,5 @@
 <script>
+  import BusyIndicator from './BusyIndicator.svelte';
   import { tick, untrack } from 'svelte';
   import {
     ui,
@@ -47,7 +48,7 @@
     ui.previewVersion;
     return live.read((store) => contentGroups(store, bridge, ui.target));
   });
-  const waiting = $derived.by(() => {
+  const busy = $derived.by(() => {
     ui.previewVersion;
     return ui.target.id !== 'header' && !bridge.doc;
   });
@@ -247,7 +248,7 @@
         panel="{tabsId}-panel"
       />
     {/if}
-    {#if file && !waiting && shownTab === 'sections'}
+    {#if file && !busy && shownTab === 'sections'}
       <SectionToolbar {live} {file} {bridge} onsection={enterSection} onadd={pickWidget} />
     {/if}
     <section
@@ -261,8 +262,8 @@
           : undefined}
       onclick={shownTab === 'sections' ? deselect : undefined}
     >
-      {#if waiting}
-        <Hint>Waiting for the preview…</Hint>
+      {#if busy}
+        <BusyIndicator />
       {:else if file && shownTab === 'sections'}
         <div class="list">
           <SectionsList

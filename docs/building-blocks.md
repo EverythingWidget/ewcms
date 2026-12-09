@@ -209,6 +209,12 @@ the markup again.
   imageName(key, imageKeys(media)); // "01.jpg"
   ```
 
+- **Busy: a spinner for something that hasn't taken effect yet** (an upload's sizes being made, the preview still loading): `BusyIndicator.svelte`. Spinner only, no text beside it; a disabled action that depends on it gets its reason as a `title` tooltip. `overlay` puts it over its positioned parent (a Media tile, an image thumbnail), `size="lg"` is 24px (16px by default). Its look is `src/editor/styles/_busy.scss`, which the preview iframe gets too for the spinner over a busy image there. One word for the concept: "busy" (`media.busy`: image keys whose sizes are still being made, with the upload's local copy as the value). Guard: `test/busy-unify.test.mjs`.
+  ```svelte
+  import BusyIndicator from './BusyIndicator.svelte';
+  <BusyIndicator overlay size="lg" />
+  ```
+
 ## In progress: two systems still; do not add a new copy
 
 Use the one named; a new third copy makes the cleanup bigger. (From the duplicate-systems audit; strike a line here in the commit that finishes it.)

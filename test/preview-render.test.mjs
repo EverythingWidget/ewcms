@@ -18,7 +18,7 @@ function preview() {
   const loaded = createLocalDataLayer(SITE_A).load();
   const store = createStore();
   store.load(loaded.files);
-  const media = { manifest: loaded.media, images: loaded.images, pending: {} };
+  const media = { manifest: loaded.media, images: loaded.images, busy: {} };
   const ids = store.current[F].sections.map((s) => s.id);
   const { html } = previewHtml(store, media, { path: '/', file: F, ids });
   const { document } = parseHTML(
@@ -105,16 +105,24 @@ test('a new image: shown from its upload at once, its section swapped only once 
 
   const manifest = p.media.manifest;
   p.media.manifest = Object.fromEntries(Object.entries(manifest).filter(([k]) => k !== next));
-  p.media.pending = { [next]: 'blob:upload-1' };
+  p.media.busy = { [next]: 'blob:upload-1' };
   const section = p.root.querySelector(`[data-sec="${p.store.current[F].sections[at].id}"]`);
   pick(next);
   assert.deepEqual(p.render(), { held: true });
   assert.equal(p.root.querySelector(`[data-sec="${section.dataset.sec}"]`), section, 'not swapped');
   assert.equal(img().getAttribute('src'), 'blob:upload-1');
   assert.equal(img().getAttribute('srcset'), null);
+  const spinners = () => p.root.querySelectorAll('.busy--preview');
+  // every preview image showing the busy upload gets the spinner, and only those
+  const busyImgs = [...p.root.querySelectorAll('img[data-edit-type="image"]')].filter(
+    (i) => i.getAttribute('src') === 'blob:upload-1',
+  );
+  assert.ok(busyImgs.length >= 1);
+  assert.equal(spinners().length, busyImgs.length, 'the busy spinner over each busy image');
+  for (const o of spinners()) assert.ok(busyImgs.includes(o.parentElement.querySelector('img')));
 
   p.media.manifest = manifest;
-  p.media.pending = {};
+  p.media.busy = {};
   const r = renderPreview({
     doc: p.document,
     store: p.store,
@@ -125,5 +133,6 @@ test('a new image: shown from its upload at once, its section swapped only once 
   });
   assert.deepEqual(r, { swapped: 'sections' });
   assert.notEqual(p.root.querySelector(`[data-sec="${section.dataset.sec}"]`), section);
+  assert.equal(spinners().length, 0, 'the spinner goes once the sizes exist');
   assert.match(img().getAttribute('srcset'), new RegExp(`^${nextSizes.srcset[0].url} `));
 });
