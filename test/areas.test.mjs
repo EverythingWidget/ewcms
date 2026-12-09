@@ -294,10 +294,10 @@ test('every area but the list has the head back to it (AreaHead: ← Back to are
   assert.match(src('svelte/ThemePanel.svelte'), /<AreaHead id="theme" \{actions\} \/>/);
 });
 
-test('Pages: the menu, then Site parts (Header, Footer), then Not in the menu; no empty icon column', () => {
+test('Pages: the flat page list, then Site parts (Header, Footer), then Synced sections; no empty icon column', () => {
   const list = src('svelte/PagesList.svelte');
-  const pages = list.slice(list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={subList}>'));
-  const at = ['bind:this={subList}', "head('Site parts')", 'SITE_PARTS', "head('Not in the menu'"].map(
+  const pages = list.slice(list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={list} data-pages>'));
+  const at = ['bind:this={list}', "head('Site parts')", 'SITE_PARTS', "head('Synced sections'"].map(
     (s) => pages.indexOf(s),
   );
   assert.ok(
@@ -326,8 +326,6 @@ test("Theme: Typography and Layout of theme.json, no Fonts and styles row; a tem
   // Fonts and styles folded into Typography: no row, no parts (Theme is ThemePanel alone)
   assert.equal(areaOf('theme').parts, undefined);
   assert.doesNotMatch(list, /\.parts\b|SoonTag|\{#if theme\}|Fonts and styles/);
-  // Theme and Templates have no folders
-  assert.match(list, /const level = \$derived\(area === 'pages' \? ui\.pagesWin\.folder : ''\);/);
   assert.equal(TEMPLATES_PANEL, 'templates');
   // templates are their own area, not listed in Theme
   assert.match(src('svelte/TemplatesPanel.svelte'), /<PagesList \{live\} \{actions\} area="templates" \/>/);
@@ -362,9 +360,8 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
 
 test("Pages: the site parts are full-length page rows (.prow, the row snippet), not half-width cards", () => {
   const list = src('svelte/PagesList.svelte');
-  const parts = list.slice(list.indexOf("head('Site parts')"), list.indexOf("head('Not in the menu'"));
-  // only at the top, after the menu list, in the same list and rows as the pages
-  assert.match(list, /\{#if !level\}\s*\{@render head\('Site parts'\)\}/);
+  const parts = list.slice(list.indexOf("head('Site parts')"), list.indexOf("head('Synced sections'"));
+  // after the page list, in the same rows as the pages
   assert.match(parts, /<ul class="pl-rows" data-parts>/);
   assert.match(parts, /\{@render row\(\{ \.\.\.p, part: true \}\)\}/);
   // no second copy of the card pattern: no ListItemRow, no two-a-row grid
@@ -375,9 +372,9 @@ test("Pages: the site parts are full-length page rows (.prow, the row snippet), 
   assert.match(snippet, /active=\{isActive\(r\)\}/);
   assert.match(snippet, /sel=\{sel === r\.id\}/);
   assert.match(snippet, /onopen=\{\(e\) => onclick\(e, r\)\}/);
-  assert.match(snippet, /ondblopen=\{\(\) => into\(r\)\}/);
+  assert.match(snippet, /ondblopen=\{\(\) => open\(r\)\}/);
   // the second line is the part's quiet line
-  assert.match(snippet, /r\.part \? r\.sub : r\.seg/);
+  assert.match(snippet, /r\.part \? r\.sub : r\.path/);
   assert.deepEqual(
     SITE_PARTS.map((p) => [p.id, p.title, p.sub]),
     [

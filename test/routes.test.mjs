@@ -215,8 +215,8 @@ test('nested [param] folders: a page per outer page and matching item, named par
   assert.equal(year.parent, '/people/noor/');
   assert.equal(year.section, 'Noor'); // its outer page's name
   assert.equal(year.template, pageFile('people/[person]/[year]', nested()));
-  assert.equal(pathOfId('people/[person]/[year]'), '/people/:person/:year/');
-  assert.equal(pathOfId('people/[person]'), '/people/:person/');
+  assert.equal(pathOfId('people/[person]/[year]'), '/people/[person]/[year]/');
+  assert.equal(pathOfId('people/[person]'), '/people/[person]/');
 });
 
 test('nested [param] folders: a fixed page wins, and gets no pages under it', () => {
@@ -264,8 +264,8 @@ test('nested [param] folders: Any or a missing property on the main widget build
   assert.deepEqual(
     shown.map((x) => [x.path, x.album?.id]),
     [
-      ['/people/noor/:year/', 'sec-1'],
-      ['/people/daan/:year/', 'sec-3'],
+      ['/people/noor/[year]/', 'sec-1'],
+      ['/people/daan/[year]/', 'sec-3'],
     ],
   );
   // without a main widget: one route at its pattern, no item
@@ -273,7 +273,7 @@ test('nested [param] folders: Any or a missing property on the main widget build
   delete none.pages['people/[person]/[year]'].main;
   assert.deepEqual(years(buildRoutes(none)), []);
   const [pattern] = years(buildRoutes(none, { unbuilt: true }));
-  assert.equal(pattern.path, '/people/:person/:year/');
+  assert.equal(pattern.path, '/people/[person]/[year]/');
   assert.equal(pattern.album, null);
   assert.match(buildRoutes(none).warnings.join('\n'), /pick the main widget/);
 });
@@ -287,6 +287,6 @@ test('nested [param] folders: a page in one is no page; hrefs go to the item pag
   assert.equal(itemHref(ctx, 'people', c.sources.people[1]), '/people/daan/');
   assert.equal(itemHref(ctx, 'shoots', c.sources.shoots[0]), '/people/noor/2024/');
   const table = (path) => ({ version: 1, routes: { [path]: { page: 'pag-t001', source: 's' } } });
-  assert.match(checkContent('routes.json', table('/:a/:b/')).join(), /root/); // never at the root
-  assert.deepEqual(checkContent('routes.json', table('/a/:b/:c/')), []);
+  assert.match(checkContent('routes.json', table('/[a]/[b]/')).join(), /root/); // never at the root
+  assert.deepEqual(checkContent('routes.json', table('/a/[b]/[c]/')), []);
 });

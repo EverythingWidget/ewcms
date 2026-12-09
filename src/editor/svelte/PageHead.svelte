@@ -2,11 +2,11 @@
   import { ui, closeSectionPopup, showWidget, setMode } from './ui.svelte.js';
   import BackHead from './BackHead.svelte';
   import { openPreviewModal } from './modals.svelte.js';
-  import { parentId, pathOfId } from '../../render/routes.js';
-  import { crumbsOf, pageIds, titleOf } from '../lib/page-tree.js';
+  import { pathOfId } from '../../render/routes.js';
+  import { pageIds, titleOf } from '../lib/pages.js';
   import { SITE_PARTS } from '../lib/site-parts.js';
   import { TEMPLATES_PANEL } from '../areas.js';
-  import { isParam, pageFile, paramsOf, syncedFile, templateFile } from '../../render/files.js';
+  import { pageFile, paramsOf, syncedFile, templateFile } from '../../render/files.js';
   import { syncedUsesLabel } from '../lib/page-entries.js';
   import { mainProblem } from '../../render/layout/source.js';
   import { backLabelOf, listUses, originCrumbs, usesLabel } from '../lib/template-origin.js';
@@ -21,12 +21,7 @@
       ? null
       : t.template || pageIds(files).find((p) => pathOfId(p) === t.path) || null,
   );
-  const crumbs = $derived.by(() => {
-    if (!id) return [];
-    if (id === 'home') return [{ label: '/', level: '' }];
-    const own = id.slice(id.lastIndexOf('/') + 1);
-    return [...crumbsOf(parentId(id)), { label: `${own}/`, level: null }];
-  });
+  const path = $derived(id ? pathOfId(id) : '');
   const isSynced = $derived(t?.kind === 'synced');
   const title = $derived(
     isSynced
@@ -62,20 +57,13 @@
     ((origins.length || (isSynced && ui.originStack.length)) && actions.returnToOrigin?.()) ||
     list();
 
-  const backTo = () => {
-    const at = ui.pagesWin.folder;
-    if (!id || id === 'home') return id ? '' : at;
-    return at === id || at === parentId(id) ? at : parentId(id);
-  };
-  function list(level = backTo()) {
+  function list() {
     if (isItemTemplate) return actions.setPanel(TEMPLATES_PANEL);
-    ui.pagesWin = { folder: level };
     if (ui.panel !== 'pages') actions.setPanel('pages');
     setMode('browse');
   }
 
   const template = $derived(!!t?.template);
-  const isParamCrumb = (c) => isParam(c.label.replace(/\/$/, ''));
   const route = $derived(template ? live.routeOf(ui.path) : null);
   const values = $derived(template ? paramsOf(id).map((p) => route?.params?.[p] ?? `[${p}]`) : []);
   const problem = $derived(template ? mainProblem(live.content, id) : null);
@@ -101,23 +89,8 @@
           >
         {/each}
       </nav>
-    {:else if crumbs.length}
-      <nav class="ph__path" aria-label="Where it is">
-        {#each crumbs as c, i (i)}
-          {#if c.level === null}
-            <span
-              class={['ph__crumb', 'is-current', isParamCrumb(c) && 'is-param']}
-              aria-current="page">{c.label}</span
-            >
-          {:else}
-            <button
-              type="button"
-              class={['ph__crumb', isParamCrumb(c) && 'is-param']}
-              onclick={() => list(c.level)}>{c.label}</button
-            >
-          {/if}
-        {/each}
-      </nav>
+    {:else if path}
+      <span class="ph__slug" title="Its slug: page settings › SEO">{path}</span>
     {:else if sub}
       <span class="ph__sub">{sub}</span>
     {/if}
@@ -194,17 +167,13 @@
       flex: none;
       min-width: 0;
     }
+  }
 
-    &.is-current {
-      flex: none;
-      color: var(--c-text-muted);
-      cursor: default;
-      text-decoration: none;
-    }
-
-    &.is-param {
-      color: var(--c-widget-accent);
-    }
+  .ph__slug {
+    @include ellipsis;
+    color: var(--c-text-muted);
+    font-size: var(--fs-base);
+    line-height: 20px;
   }
 
   .ph__preview {

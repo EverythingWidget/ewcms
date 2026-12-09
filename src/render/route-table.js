@@ -1,23 +1,16 @@
 /**
  * content/routes.json: every URL of the site, to a page id (docs/pages-and-urls.md).
  *   { "version": 1,
- *     "routes": { "/": "pag-boha", "/people/:person/": { "page": "pag-gk6t", "source": "people" } },
+ *     "routes": { "/": "pag-boha", "/people/[person]/": { "page": "pag-gk6t", "source": "people" } },
  *     "redirects": [{ "from": "/old/", "to": "/new/", "status": 302 }] }
- * A route's key is its path as the code names pages: "/" -> "home", "/people/:person/" ->
- * "people/[person]" (files.js pathOfId is the way back).
+ * A route's key is its path as the code names pages: "/" -> "home", "/people/[person]/" ->
+ * "people/[person]", the page's slug (files.js pathOfId is the way back).
  */
 import { isObject } from './is.js';
 
 export const ROUTES = 'routes.json';
 
-export const keyOfPath = (path) =>
-  path === '/'
-    ? 'home'
-    : path
-        .slice(1, -1)
-        .split('/')
-        .map((s) => (s.startsWith(':') ? `[${s.slice(1)}]` : s))
-        .join('/');
+export const keyOfPath = (path) => (path === '/' ? 'home' : path.slice(1, -1));
 
 /** A route's value as { page, source? } ("pag-…" alone is { page }). */
 export const routeOf = (value) =>

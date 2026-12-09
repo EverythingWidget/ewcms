@@ -185,8 +185,9 @@ export const RESERVED = ['home', '404', 'edit', 'assets', 'media', 'sandbox'];
 export const isReserved = (parent, name) => !parent && RESERVED.includes(name);
 
 /**
- * URL params: a page id part "[name]" ("[person]", path ":person") is a template, one page per
- * item, the item's slug in that part of the URL. A param's name: a-z first, then a-z, 0-9, -.
+ * URL params: a slug part "[name]" ("people/[person]", path "/people/[person]/") makes the page
+ * a template, one page per item, the item's slug in that part of the URL. A param's name: a-z
+ * first, then a-z, 0-9, -.
  */
 const PARAM_NAME = '[a-z][a-z0-9-]*';
 const PARAM = new RegExp(`^\\[(${PARAM_NAME})\\]$`);
@@ -213,16 +214,44 @@ export const paramFolder = (name) => `[${name}]`;
 export const isParamName = (s) => new RegExp(`^${PARAM_NAME}$`).test(String(s ?? ''));
 
 /**
- * A page's path: "about" -> "/about/", "home" -> "/"; a template's is its pattern, a param as
- * ":name": "people/[person]" -> "/people/:person/" (the redirects' patterns read the same).
+ * A page's path: "about" -> "/about/", "home" -> "/"; a template's is its pattern:
+ * "people/[person]" -> "/people/[person]/" (the redirects' patterns read the same).
  */
-export const pathOfId = (id) =>
-  id === 'home' || id === ''
-    ? '/'
-    : `/${id
-        .split('/')
-        .map((s) => (isParam(s) ? `:${paramOf(s)}` : s))
-        .join('/')}/`;
+export const pathOfId = (id) => (id === 'home' || id === '' ? '/' : `/${id}/`);
+/** Every "[name]" in a path or pattern, its name in group 1. */
+export const PATH_PARAMS = new RegExp(`\\[(${PARAM_NAME})\\]`, 'g');
+/** Is path `p` a pattern ("/people/[person]/"), not one page's path? */
+export const isPattern = (p) => new RegExp(`\\[${PARAM_NAME}\\]`).test(String(p ?? ''));
+
+/** A typed slug tidied: spaces trimmed, no slash at either end ("/people/anna/" -> "people/anna"). */
+export const cleanSlug = (s) => String(s ?? '').trim().replace(/^\/+|\/+$/g, '');
+
+/**
+ * What is wrong with page slug `slug` ('' when nothing): its parts are a-z, 0-9 and dashes or a
+ * [param]; no [param] first, none twice, only [param] parts after one; not a reserved name
+ * first; no other page's slug (`taken`: the slugs in use, the page's own left out), nor a
+ * second [param] page at the same place.
+ */
+export function slugProblem(slug, taken = []) {
+  if (!slug) return 'Type a slug';
+  const parts = slug.split('/');
+  const bad = parts.find((p) => !isSlug(p) && !isParam(p));
+  if (bad !== undefined)
+    return /^\[.*\]$/.test(bad)
+      ? `${bad}: a param's name is a-z first, then a-z, 0-9 and dashes`
+      : 'Use a-z, 0-9 and dashes, a / between parts, [name] for a param';
+  if (isParam(parts[0])) return 'No [param] first: put a part before it (people/[person])';
+  if (isReserved('', parts[0])) return `"${parts[0]}" is reserved`;
+  const params = paramsOf(slug);
+  if (new Set(params).size < params.length) return 'A param name only once';
+  if (parts.some((p, i) => !isParam(p) && parts.slice(0, i).some(isParam)))
+    return 'Only [param] parts after a [param]';
+  if (taken.includes(slug)) return `${pathOfId(slug)} is taken`;
+  const up = parentId(slug);
+  const twin = isTemplate(slug) && taken.find((t) => isTemplate(t) && parentId(t) === up);
+  if (twin) return `${pathOfId(twin)} is the same URL`;
+  return '';
+}
 
 /** "photography/people" -> "photography", "about" -> "" (the top). */
 export const parentId = (id) => (id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '');

@@ -101,9 +101,9 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
 - **Item** (one-item widgets: text, image, …): one picked item. **All** (List): every item, in
   the source's order.
 - **From URL** (any widget, on a `[param]` page): the items of the page route's `source`
-  ([pages and URLs](pages-and-urls.md)) that match the page's address; the widget names no list
+  ([pages and URLs](pages-and-urls.md)) that match the page's URL; the widget names no list
   of its own, so its editor has no Source list card. Every
-  param of the address has a row: the source property it matches (`where.rules`, `{ param,
+  param of the slug has a row: the source property it matches (`where.rules`, `{ param,
   property }`); a param with no rule is **Any**. `slug` is the item's slug; any other property
   its value slugified (`Noor Vermeer` → `noor-vermeer`); a property holding the id of the
   param's item matches too. A new row defaults to the property of the same name, else `slug`.
@@ -148,7 +148,7 @@ can show **properties** of a **source item** as **elements** (`src/render/layout
 - **`{value}`** is only the placeholder of a `format`. **Typed:** `{name}` is a property, `{{`
   a literal `{` and `}}` a literal `}`.
 - **The item:** the first item of the widget's source: the one picked, or the first matching
-  the page's address.
+  the page's URL.
 - **Empty:** a property the item doesn't have or has empty (`null`, `""`; `0` and `[]` are
   values) shows its default; with no default its element is empty. When every property element
   of a widget is empty and has no default, **Hide when missing** (on by default; off is

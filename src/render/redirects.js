@@ -1,34 +1,46 @@
 /**
  * Redirects: routes.json's "redirects", a list of { from, to, status? } (status 301, the
  * default, or 302). `from` is a path of the site ("/old/"), or a pattern for the item pages of
- * a template ("/old/:person/", "/old/:person/:year/"); `to` is a path ("/new/",
- * "/new/:person/") or a URL. The build writes
- * them to dist/_redirects (Cloudflare Pages and Netlify read it); the dev server ignores them.
+ * a template ("/old/[person]/", "/old/[person]/[year]/"); `to` is a path ("/new/",
+ * "/new/[person]/") or a URL. The build writes
+ * them to dist/_redirects (Cloudflare Pages and Netlify read it, their placeholders as ":person");
+ * the dev server ignores them.
  *
  * Kept up to date by the editor (src/editor/server/editor-server.mjs, src/editor/main.js), with the
  * functions here:
- *   a page renamed   every path of its folder (its pages, and a pattern for the item pages of
- *                    a [param] page in it) redirects to the new path
+ *   a slug changed   the page's old path (a [param] page's pattern and item pages) redirects
+ *                    to the new one
  *   a page deleted   its paths redirect to a page (its parent by default), or go (no redirect)
  *   an item's slug   its old page redirects to the new one (on Save)
  * and in every case the content's links to the old paths follow (moveLinks), redirects that
  * pointed at an old path point at the new one (no chains), and redirects to themselves or
  * from a path that is a page (again) go (pruneRedirects).
  */
-import { IMAGES, ROUTES, contentFromFiles, isTemplate } from './files.js';
+import {
+  IMAGES,
+  PATH_PARAMS,
+  ROUTES,
+  contentFromFiles,
+  isPattern,
+  isTemplate,
+  paramsOf,
+} from './files.js';
 import { tableOf } from './route-table.js';
 import { getRoutes, pathOfId } from './routes.js';
 import { isExternal } from './helpers.js';
 
 /**
- * "/people/:person/", "/people/:person/:year/": the paths of a template's item pages, as a
+ * "/people/[person]/", "/people/[person]/[year]/": the paths of a template's item pages, as a
  * redirect pattern (its path: routes.js pathOfId), one named placeholder per param.
  */
 const itemPattern = (id) => pathOfId(id);
-/** Does path `p` fit pattern `pattern` ("/people/eeliya/" fits "/people/:person/")? */
-const fits = (pattern, p) =>
+/** Does path `p` fit pattern `pattern` ("/people/eeliya/" fits "/people/[person]/")? */
+export const fits = (pattern, p) =>
   new RegExp(
-    `^${pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/:[a-z][a-z0-9-]*/g, '[^/]+')}$`,
+    `^${pattern
+      .split(PATH_PARAMS)
+      .map((part, i) => (i % 2 ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+      .join('')}$`,
   ).test(p);
 
 /** The redirect list of `files` (empty when there is none). */
@@ -113,9 +125,9 @@ export function moveRedirects(list, moves, { add = true } = {}) {
     if (!isPath(r.to) || !moves.has(pathKey(r.to))) out.push(r);
     else if (moves.get(pathKey(r.to)) !== null) out.push({ ...r, to: moves.get(pathKey(r.to)) });
   }
-  // an item page's redirect is its pattern's ("/people/:person/"), when that moves too
-  const patterns = [...moves.keys()].filter((p) => p.includes(':'));
-  const covered = (p) => !p.includes(':') && patterns.some((pattern) => fits(pattern, p));
+  // an item page's redirect is its pattern's ("/people/[person]/"), when that moves too
+  const patterns = [...moves.keys()].filter(isPattern);
+  const covered = (p) => !isPattern(p) && patterns.some((pattern) => fits(pattern, p));
   const added = [...moves]
     .filter(([from, to]) => add && to !== null && !covered(from))
     .map(([from, to]) => ({ from, to }));
@@ -132,47 +144,44 @@ export function pruneRedirects(list, paths) {
 
 /**
  * The moves of a page change, from the content files before it (`files`):
- *   { id, name }      page `id` renamed to `name` (its folder and everything in it)
- *   { id, into }      page `id` moved to the id `into` (another folder, its name kept)
+ *   { id, slug }      page `id` gets slug `slug`: its path, a [param] page's pattern and item
+ *                     pages (each to the same item under the new pattern, its params taken in
+ *                     order; gone when the count of params changes)
  *   { id, to }        page `id` deleted, its paths sent to `to` (a path), or gone (to null);
- *                     `to` may be a pattern of a [param] page above it ("/people/:person/"):
+ *                     `to` may be a pattern of a [param] page above it ("/people/[person]/"):
  *                     each item page goes to its own outer page, the pattern to the pattern
- * A [param] page's own paths are its item pages (its pattern, its items and the templates in
- * it move); a page's are its folder's, every page in it.
+ * Only the page's own paths move: every page has its own slug, other pages keep theirs.
  */
-export function pageMoves(files, { id, name, into, to }) {
-  const from = pathOfId(id);
-  const routes = getRoutes(contentFromFiles(files)).filter(
-    (r) => r.id === id || r.id.startsWith(`${id}/`),
-  );
-  const paths = [
-    ...routes.map((r) => r.path),
-    ...[...sitePaths(files)].filter((p) => p.includes(':') && p.startsWith(from)),
-  ];
-  const renamed =
-    into !== undefined
-      ? pathOfId(into)
-      : name !== undefined && from.replace(/[^/]+\/$/, `${name}/`);
+export function pageMoves(files, { id, slug, to }) {
+  const routes = getRoutes(contentFromFiles(files)).filter((r) => r.id === id);
+  const paths = [...new Set([...routes.map((r) => r.path), pathOfId(id)])];
   const params = new Map(routes.map((r) => [r.path, r.params || {}]));
-  // "/people/:person/" for "/people/noor/2024/": "/people/noor/"
+  const was = paramsOf(id);
+  const next = slug === undefined ? null : paramsOf(slug);
+  const renamed = (p) => {
+    if (p === pathOfId(id)) return pathOfId(slug);
+    if (next.length !== was.length) return null;
+    const values = was.map((n) => params.get(p)?.[n]);
+    let i = 0;
+    return pathOfId(slug).replace(PATH_PARAMS, (m) => values[i++] ?? m);
+  };
+  // "/people/[person]/" for "/people/noor/2024/": "/people/noor/"
   const fill = (p) =>
-    typeof to === 'string' && !p.includes(':')
-      ? to.replace(PLACEHOLDER, (m, n) => params.get(p)?.[n] ?? m)
+    typeof to === 'string' && !isPattern(p)
+      ? to.replace(PATH_PARAMS, (m, n) => params.get(p)?.[n] ?? m)
       : to;
-  return new Map(paths.map((p) => [p, renamed ? renamed + p.slice(from.length) : fill(p)]));
+  return new Map(paths.map((p) => [p, next ? renamed(p) : fill(p)]));
 }
-
-const PLACEHOLDER = /:([a-z][a-z0-9-]*)/g;
 
 /**
  * A [param] folder's param renamed (`from` -> `to`, its pattern `pattern`: the URLs stay):
  * the redirects that name it in a pattern under it, from and to, use the new name.
  */
 export function renameParam(list, pattern, from, to) {
-  const re = new RegExp(`:${from}(?=/|$)`, 'g');
+  const re = new RegExp(`\\[${from}\\]`, 'g');
   return list.map((r) =>
     r.from.startsWith(pattern) || (isPath(r.to) && pathKey(r.to).startsWith(pattern))
-      ? { ...r, from: r.from.replace(re, `:${to}`), to: r.to.replace(re, `:${to}`) }
+      ? { ...r, from: r.from.replace(re, `[${to}]`), to: r.to.replace(re, `[${to}]`) }
       : r,
   );
 }
@@ -209,14 +218,17 @@ export const redirectPage = (to) => {
   return `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${to}"><title>Redirecting…</title><script>location.replace(${url})</script></head><body><a href="${to}">${to}</a></body></html>\n`;
 };
 
+/** "[person]" -> ":person": a pattern as the _redirects file's hosts read it. */
+const hostPattern = (p) => p.replace(PATH_PARAMS, ':$1');
+
 /** _redirects lines: "from to status"; a page path also without its trailing "/". */
 export function redirectsText(list) {
   return list
     .flatMap((r) => {
       const status = r.status ?? 301;
-      const froms =
-        r.from !== '/' && r.from.endsWith('/') ? [r.from, r.from.slice(0, -1)] : [r.from];
-      return froms.map((f) => `${f} ${r.to} ${status}`);
+      const from = hostPattern(r.from);
+      const froms = from !== '/' && from.endsWith('/') ? [from, from.slice(0, -1)] : [from];
+      return froms.map((f) => `${f} ${hostPattern(r.to)} ${status}`);
     })
     .join('\n');
 }

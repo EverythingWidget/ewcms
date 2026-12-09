@@ -48,7 +48,6 @@ test('no component styles the look of a segmented group: its fill, ring, padding
 test('every segmented group is a SegmentedControl', () => {
   const uses = {
     'Field.svelte': 1, // type="seg": the Source / Style / Transition choices, ColorPicker, TemplateCols
-    'AddPageModal.svelte': 1,
     'AnimEditor.svelte': 1,
     'App.svelte': 1,
     'ColorElement.svelte': 1,

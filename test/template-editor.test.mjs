@@ -26,7 +26,7 @@ import {
   stackName,
   templateProperties,
 } from '../src/editor/lib/item-template.js';
-import { entryFor } from '../src/editor/lib/page-tree.js';
+import { entryFor } from '../src/editor/lib/pages.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
@@ -190,7 +190,7 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.doesNotMatch(list, /\{#if theme\}/);
   const templates = list.slice(
     list.indexOf('{#if templatesArea}'),
-    list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={subList}>'),
+    list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={list} data-pages>'),
   );
   assert.match(templates, /head\('Templates'/);
   assert.doesNotMatch(templates, /SITE_PARTS/);

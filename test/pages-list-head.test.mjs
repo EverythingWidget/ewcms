@@ -1,5 +1,4 @@
-// The pages list's head in a folder: the page head's square back, the path, Back to /parent/, a
-// square +; at the top the area's head (AreaHead.svelte: Back to areas, Pages) with the same +.
+// The pages list's head: the area's head (AreaHead.svelte: Back to areas, Pages) with a square +.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,18 +7,10 @@ const src = readFileSync(new URL('../src/editor/svelte/PagesList.svelte', import
 const head = readFileSync(new URL('../src/editor/svelte/BackHead.svelte', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../src/editor/svelte/PageHead.svelte', import.meta.url), 'utf8');
 
-test('in a folder: BackHead with a square back, the path as the name, Back to the parent, a square +', () => {
-  assert.match(src, /<BackHead/);
-  assert.match(src, /backLabel="Up one level"/);
-  assert.match(src, /backTitle="Up one level \(Esc\)"/);
-  assert.match(src, /title=\{L\.path\}/);
-  assert.match(src, /onback=\{\(\) => go\(parentId\(level\)\)\}/);
-  assert.match(src, /Back to \{shownPath\(parentId\(level\) \|\| 'home'\)\}/);
-  assert.match(src, /icon="plus"\s*aria-label="Add page"/);
-  // one + (the addPage snippet) in a folder and at the top, where the area's head holds it
+test("the list's head: the area's head (Back to areas, Pages) holding the one +", () => {
+  assert.match(src, /icon="plus" aria-label="Add page"/);
   assert.equal(src.match(/label="Add page"/g).length, 1);
-  assert.match(src, /\{#snippet trailing\(\)\}\{@render addPage\(\)\}\{\/snippet\}/);
-  assert.match(src, /\{:else\}\s*<AreaHead id="pages" \{actions\} trailing=\{addPage\} \/>/);
+  assert.match(src, /<AreaHead id="pages" \{actions\} trailing=\{addPage\} \/>/);
 });
 
 test("BackHead is the page head's square back beside a two-line title, with the arrow icon", () => {
@@ -32,13 +23,8 @@ test("BackHead is the page head's square back beside a two-line title, with the 
   assert.match(head, /<Button icon="arrow-left" aria-label/);
 });
 
-test('G18: the whole page row drags, and Remove from menu unlinks without deleting', () => {
-  assert.match(src, /Remove from menu: the page stays, under Not in the menu/);
-  assert.match(src, /const removeFromMenu = \(row\) =>\s*setNav\(unlinkPage\(/);
-  assert.match(
-    src,
-    /if \(e\.target\.closest\('\.btn, \.prow__in, \.prow__own, \.prow__ask, input, select, a, label'\)\)/,
-  );
+test('G18: the whole page row drags (to reorder), not from its buttons', () => {
+  assert.match(src, /if \(e\.target\.closest\('\.btn, \.prow__ask, input, select, a, label'\)\) return;/);
   assert.match(src, /onpointerdown=\{\(e\) => \{\s*if \(j < 0\) return;/);
 });
 

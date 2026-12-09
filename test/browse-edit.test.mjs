@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadUi } from '../scripts/load-ui.mjs';
-import { entryShows } from '../src/editor/lib/page-tree.js';
+import { entryShows } from '../src/editor/lib/pages.js';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
@@ -158,7 +158,7 @@ test('entryShows: the page entry the preview shows (a page, an item page, a temp
 
 test('persist: the URL keeps browse (&pages=) or edit (tab=pages without it); other tabs browse', () => {
   const p = src('svelte/persist.js');
-  assert.match(p, /state\.mode = 'browse';\s*state\.pagesWin = \{ folder:/);
+  assert.match(p, /if \(q\.has\('pages'\)\) \{\s*if \(!q\.has\('tab'\)\) state\.panel = 'pages';\s*state\.mode = 'browse';/);
   assert.match(p, /else if \(q\.get\('tab'\) === 'pages' \|\| state\.part\) state\.mode = 'edit';/);
   assert.match(p, /if \(state\.panel && state\.panel !== 'pages'\) state\.mode = 'browse';/);
   assert.match(p, /ui\.panel === 'pages' &&\s*ui\.mode === 'browse' &&/);

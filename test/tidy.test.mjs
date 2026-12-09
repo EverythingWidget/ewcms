@@ -55,7 +55,7 @@ test('a [param] page: its main widget decides its pages; "grid" is left out', ()
     'pages/pag-t112.json': { ...ok, id: 'pag-t112' },
   });
   assert.deepEqual(routeChecks(files('/people/')).problems, [
-    'content/en/pages/pag-t112.json: "main" is only for a :param route\'s page',
+    'content/en/pages/pag-t112.json: "main" is only for a [param] route\'s page',
   ]);
 });
 

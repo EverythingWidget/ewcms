@@ -20,7 +20,7 @@ SEO card, with a search-result and a share-card preview and the 60/160 character
 heading's title, else the last part of its address), `description`, `image` (share image), `noindex: true`,
 `canonical` (a path or URL, when the page copies another).
 
-**Item pages** (a `:param` route's page): the title is `<item name> | <section>`; the description
+**Item pages** (a `[param]` route's page): the title is `<item name> | <section>`; the description
 is the item's `body`, else the template's `meta.description`, else the site's; the share image
 is the item's cover, else the template's `meta.image`, else the site's. The template's
 `meta.noindex` hides every item page; an item with `"placeholder": true` gets `noindex` too.

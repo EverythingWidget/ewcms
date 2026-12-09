@@ -25,8 +25,7 @@ version for the site or its update.
 ## Page head
 
 The page (or site part) being edited is named over its page tabs (`PageHead.svelte`): a 32×32
-← (**Back to pages**; a template: **Back to theme**), its name, then its address (a `[param]/`
-part in the widget accent). A `[param]` page has a **Preview** line under it
+← (**Back to pages**; a template: **Back to theme**), its name, then its slug as a path. A `[param]` page has a **Preview** line under it
 (`Preview noor-vermeer / 2018 ▾`) that opens the item selector (`PreviewModal.svelte`), one
 step per param, each listing only the values under the ones picked before it. The page shown
 is remembered per page (`ui.previewAt`, editor state only). When its main widget can't decide
@@ -38,34 +37,25 @@ A page's tabs: **Sections**, **Page motion**, **Style**, **Settings**.
 
 ## Pages list
 
-The Pages area (`PagesList.svelte`, `src/editor/lib/page-tree.js`) shows the site's pages one
-folder at a time. Its header: ← **Back to areas**, **Pages** and **+** (Add page); in a
-folder, ← (or Esc) goes up one level.
+The Pages area (`PagesList.svelte`, `src/editor/lib/pages.js`) is a flat list: one row per
+page, in routes.json's order, each showing its slug (`/about/`, `/people/anna/`, a `[param]`
+page's pattern `/people/[person]/` with its count of pages, "per item · 4"; 0 is amber). No
+tree: the menu (Header › Menu) is the only one. Its header: ← **Back to areas**, **Pages** and
+**+** (Add page). Under it **Site parts** (Header and Footer) and **Synced sections**.
 
-- At the top, **Site parts**: Header and Footer.
-- One list in the menu's order (`header.json`): Home and the other top pages (Home can move and
-  leave the menu, never be deleted). In a folder its **root** row first (its own page, locked),
-  with the **Own page** switch when the folder has a normal sub page. Its `[param]` page is
-  pinned last, with its count of pages ("per item · 4"; 0 is amber). The grip drags a page to
-  another place (one undo step).
-- **Not in the menu**: every page that isn't in the menu (**All** or **This folder**).
+The grip drags a row to another place in the list (`pages` op `order`: routes.json's order,
+never a URL). A click selects a row and shows it in the preview; a double click (or Enter)
+opens the page. A row's end is fixed slots `copy | trash` (Duplicate, Delete). A dot after a
+title: unsaved changes; an eye: hidden from search.
 
-Linking is a drag: a row from the menu list into Not in the menu takes it out, and back. A page
-of another folder dropped on a folder's menu list **moves** into that folder, unless a page of
-that name is there or the name is reserved at the top (`RESERVED` in `src/render/files.js`:
-`home`, `404`, `edit`, `assets`, `media`, `sandbox`). 404 and `[param]` pages don't move.
-
-A click selects a row and shows it in the preview; a double click (or Enter) goes into its
-level; the quiet **edit** pen opens the page. A row's end is fixed slots `copy | trash | ›`
-(Duplicate; a click goes inside). A dot after a title: unsaved changes; an eye: hidden from
-search.
-
-**+** opens **Add page** (title → URL name, In the menu; or a **[param] page** with a source
-and a param name, `[slug]` by default, one per folder, none at the top). **Delete** asks where
-visitors and links should go when the page is in the menu or linked to. The address is renamed
-in the page's Settings tab (**Address**). Adding, renaming, moving and deleting write to disk
-right away (`POST /__editor/pages`), one at a time; renaming or deleting a page with unsaved
-edits asks for Save first. Names are slugs; home and 404 can't be renamed or deleted.
+**+** opens **Add page**: a title and its **Slug** (from the title; slashes are fine,
+`work/2024`), In the menu. A slug with a `[param]` (`people/[person]`) makes a page per item
+of its **Source**, picked next to it. **Delete** asks where visitors and links should go when
+the page is in the menu or linked to. The slug (and a `[param]` page's source) is changed in
+the page's settings › SEO (**Slug**, `PageSlug.svelte`; both use `SlugField.svelte`). Adding,
+changing a slug, ordering and deleting write to disk right away (`POST /__editor/pages`), one
+at a time; changing or deleting a page with unsaved edits asks for Save first. Home and 404
+keep their slugs and can't be deleted.
 
 ## Sections and widgets in the panel
 
@@ -138,15 +128,16 @@ sends them to the dev server (`POST /__editor/draft`, cleared on Save).
 three tabs: **Menu**, **Elements** (title, logo, CTA button, labels) and **Style** (Height
 (rows) and Height (phone)).
 
-**Menu** shows the menu as a tree of compact Pages rows (`PageRow.svelte`): each link with its
-address under it, a house on the `/` link, dropdown links under their item with elbow lines
+**Menu** shows the menu as a tree of compact Pages rows (`PageRow.svelte`), the site's only
+tree: each link with its page's URL under it (links hold a page id; the URL is the page's slug,
+so moving a link never changes a URL), a house on the `/` link, dropdown links under their item with elbow lines
 (one level, as `header.js`). Drag a row's grip to reorder it among its siblings; **+** on a top
 row adds a link inside it, the unlink button takes a link out, **Add link** adds one at the end.
 Double-click a row (or Enter) for its settings pop-up, in the Pages rows' warm colours: Label,
 Link, "Dropdown: the items of", the end-of-dropdown link, and **Set as home page** for a link
 to a page that isn't home. That points the `/` route in `routes.json` at the page, its old
-address redirects to `/`, and the old home page moves to `/old-home/` (`pages` op `home`). Not
-offered for 404, a [param] page or a page with sub pages (move them out first).
+URL redirects to `/`, and the old home page moves to `/old-home/` (`pages` op `home`). Not
+offered for 404 or a [param] page; pages whose slugs start with its own keep theirs.
 
 **Sources** opens a window on `content/en/sources/`: click one to edit its items. The order is
 the source's: drag an item's grip (or Alt+↑/↓) and Save writes the new order; every List of
@@ -178,7 +169,7 @@ type: `widget.ed('headline')`), which renders
 `'words'` for text rendered one `<span>` per word.
 
 The editor only writes existing JSON files in the content folders (`src/render/files.js`); only
-the pages list (and Address) creates, moves or deletes page files, and the template and synced
+the pages list (and Slug) creates or deletes page files and changes routes.json, and the template and synced
 section operations their own files. The editor markers (`data-edit`, `data-edit-type`,
 `data-edit-inline`, `data-sec`, `data-widget`, `data-curtain-edit`) are rendered only by the
 dev server (`renderRoute(route, content, { editable })`).

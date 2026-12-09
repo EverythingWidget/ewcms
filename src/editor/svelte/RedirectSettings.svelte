@@ -43,9 +43,9 @@
 
 <Collapsible key="site-settings:redirects" title="Redirects" open={false}>
   <Hint>
-    Old addresses that send visitors on (dist/_redirects, for Cloudflare Pages). Renaming or
-    deleting a page and changing an item's slug add them by themselves. /old/:slug/ stands for every
-    item page in a folder.
+    Old URLs that send visitors on (dist/_redirects, for Cloudflare Pages). Changing a page's slug,
+    deleting a page and changing an item's slug add them by themselves. /old/[slug]/ stands for
+    every item page there.
   </Hint>
   <ListField
     label="Redirects"

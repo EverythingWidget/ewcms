@@ -35,10 +35,10 @@
     tip: tip_ = null,
   } = $props();
 
-  const NO_PARAMS = 'This page’s address has no params to match';
+  const NO_PARAMS = 'This page’s slug has no params to match';
   const NO_SOURCES = 'No lists in Sources yet: add one first (Sources, at the bottom of the panel)';
   const ANY_WHY =
-    'Not on the main widget: it decides which pages exist, so each address must match real items (no match shows the 404 page). A param it ignores would make the same page under many addresses.';
+    'Not on the main widget: it decides which pages exist, so each URL must match real items (no match shows the 404 page). A param it ignores would make the same page under many addresses.';
   const MATCHABLE = [...MATCH_TYPES, 'select'];
   const ANY = '';
 
@@ -257,7 +257,7 @@
         values from instead of you typing them, e.g. a name from a list in Sources, shown where its
         text has <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
         <b>Item</b>: one entry you pick from a list in Sources.
-        <b>From URL</b>: the entry the page's address names (only on a [param] page, such as
+        <b>From URL</b>: the entry the page's URL names (only on a [param] page, such as
         /team/[person]/).{/if}{/snippet}
     <SegmentedControl
       label="Source"
@@ -302,7 +302,7 @@
   {/if}
 
   {#if rows.length}
-    <p class="bs__title">Match the address</p>
+    <p class="bs__title">Match the URL</p>
     <div class="bs__rules">
       {#each rows as r, i (r.param)}
         <div class="bs__rule" data-param={r.param}>

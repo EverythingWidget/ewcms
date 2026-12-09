@@ -229,19 +229,9 @@ test('Add page: In the menu starts off, keeps the last pick; Add says what is mi
   assert.match(src, /let linked = \$state\(false\);/);
   assert.match(src, /linked = lastLinked;/);
   assert.match(src, /lastLinked = linked;/);
-  // Add needs a title and a valid name, never In the menu
-  assert.doesNotMatch(src.match(/const ready = \$derived\([\s\S]*?\);/)[0], /linked/);
-  assert.match(src, /title=\{ready \? 'Add the page' : why\}/);
-});
-
-test('Add page: a "/" in the name says to add the parent first (F36)', () => {
-  const src = readFileSync(
-    new URL('../src/editor/svelte/AddPageModal.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(src, /slug\.includes\('\/'\)\s*\?\s*nestedHint\(slug\)/);
-  // Field's tip snippet: its InfoHelp reads "About Name in the URL"
-  assert.match(src, /label="Name in the URL"[\s\S]*\{#snippet tip\(\)\}/);
+  // Add needs a title and a valid slug, never In the menu
+  assert.doesNotMatch(src.match(/const why = \$derived\([\s\S]*?\);/)[0], /linked/);
+  assert.match(src, /title=\{why \|\| 'Add the page'\}/);
 });
 
 test('Sources waits for the content, not for a source file: a site without one still opens it and every modal after it (G1)', () => {
@@ -339,9 +329,9 @@ test('Add page: what was typed as it opened stays; the URL name is a value that 
     'utf8',
   );
   // emptied when it closes, not as it opens
-  assert.doesNotMatch(src, /async function onopen\(\) \{[^}]*title = name/);
+  assert.doesNotMatch(src, /async function onopen\(\) \{[^}]*title = typed/);
   assert.match(src, /onclose=\{reset\}/);
   // the slug: the field's value (not a placeholder) until typed in itself
-  assert.match(src, /if \(!untrack\(\(\) => nameTyped\)\) name = auto;/);
+  assert.match(src, /if \(!untrack\(\(\) => slugTyped\)\) typed = auto;/);
   assert.doesNotMatch(src, /placeholder=\{slugify\(title\)/);
 });

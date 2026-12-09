@@ -16,7 +16,7 @@ import {
 import { itemTitle, labelOf, schemaOf } from '../../render/schemas.js';
 import { parse } from './pointer.js';
 import { widgetType } from '../../widgets/index.js';
-import { titleOf } from './page-tree.js';
+import { titleOf } from './pages.js';
 import { plural } from './format.js';
 
 let live = null;
@@ -30,7 +30,7 @@ const ROOT_NAMES = {
   [FOOTER]: 'Footer',
   [ANIMATIONS]: 'Animations',
   [IMAGES]: 'Images',
-  [ROUTES]: 'Addresses',
+  [ROUTES]: 'URLs',
   [STRINGS]: 'Text',
 };
 

@@ -4,7 +4,7 @@
   import { ui } from './ui.svelte.js';
   import { media, isR2 } from './media.svelte.js';
   import { sourceIdOf } from '../../render/files.js';
-  import { pageIds } from '../lib/page-tree.js';
+  import { pageIds } from '../lib/pages.js';
   import { upd, highlighted } from './update.svelte.js';
 
   let { live, actions } = $props();

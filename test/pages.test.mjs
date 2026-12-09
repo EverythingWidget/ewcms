@@ -8,6 +8,9 @@ import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { editableFiles } from '../src/editor/server/local-data-layer.mjs';
 import { rowsOf } from '../src/render/layout/index.js';
 import { checkContent, routeChecks } from '../src/render/validate.js';
+import { loadContent } from '../src/cli/content.mjs';
+import { getRoutes } from '../src/render/routes.js';
+import { renderRoute } from '../src/render/render.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';
@@ -46,7 +49,7 @@ const addresses = (root) => Object.keys(read(root, 'routes.json').routes).sort()
 
 test('add: a page file and its route, valid slugs only, no overwrites', () => {
   const root = site();
-  const r = pagesOp(root, { op: 'add', parent: 'people', name: 'new-one', title: 'New one' });
+  const r = pagesOp(root, { op: 'add', slug: 'people/new-one', title: 'New one' });
   assert.match(pageAt(root, 'people/new-one').id, /^pag-[a-z0-9]{4}$/);
   assert.equal(r.status, 200);
   assert.equal(r.body.id, 'people/new-one');
@@ -68,26 +71,29 @@ test('add: a page file and its route, valid slugs only, no overwrites', () => {
   assert.equal(heading.spacing, undefined);
   assert.equal(rowsOf(heading), 17); // down to its widget: no rows stored
   assert.deepEqual([heading.rows, heading.height], [undefined, undefined]);
-  assert.deepEqual(pagesOp(root, { op: 'add', name: 'contact' }).body.created, [
+  assert.deepEqual(pagesOp(root, { op: 'add', slug: '/contact/' }).body.created, [
     fileOf(root, 'contact'),
   ]);
   assert.ok(addresses(root).includes('/contact/'));
-  for (const name of ['New One', 'a_b', '', '-x', 'team'])
-    assert.equal(pagesOp(root, { op: 'add', parent: 'people', name }).status, 400, name);
-  for (const name of ['edit', 'home', '404'])
-    assert.equal(pagesOp(root, { op: 'add', name }).status, 400, name); // reserved at the root
-  assert.equal(pagesOp(root, { op: 'add', parent: 'nope', name: 'x' }).status, 400);
-  assert.equal(pagesOp(root, { op: 'add', parent: '../x', name: 'x' }).status, 400);
-  assert.equal(pagesOp(root, { op: 'add', parent: 'people/[person]', name: 'x' }).status, 400);
+  // a slug may have slashes without a page at each level; it goes last, before 404
+  assert.equal(pagesOp(root, { op: 'add', slug: 'work/2024/spring' }).status, 200);
+  const keys = Object.keys(read(root, 'routes.json').routes);
+  assert.equal(keys.indexOf('/work/2024/spring/'), keys.indexOf('/404/') - 1);
+  for (const slug of ['New One', 'a_b', '', '-x', 'people/team', 'people//x', '../x'])
+    assert.equal(pagesOp(root, { op: 'add', slug }).status, 400, slug);
+  for (const slug of ['edit', 'home', '404', 'media/x'])
+    assert.equal(pagesOp(root, { op: 'add', slug }).status, 400, slug); // reserved first parts
+  assert.equal(pagesOp(root, { op: 'add', slug: 'people/[person]/x' }).status, 400);
 });
 
-test('template: a :param route with its source under a page, one per place, not at the root', () => {
+test('add with a [param] in the slug: one page per item of its source, not first, one per place', () => {
   const root = site();
-  assert.equal(pagesOp(root, { op: 'template', source: 'people' }).status, 400);
-  assert.equal(pagesOp(root, { op: 'template', parent: 'about', source: 'nope' }).status, 400);
-  const r = pagesOp(root, { op: 'template', parent: 'about', source: 'people' });
+  assert.equal(pagesOp(root, { op: 'add', slug: '[slug]', source: 'people' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'add', slug: 'about/[slug]', source: 'nope' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'add', slug: 'about/[slug]' }).status, 400); // no source
+  const r = pagesOp(root, { op: 'add', slug: 'about/[slug]', source: 'people' });
   assert.deepEqual(r.body.created, [fileOf(root, 'about/[slug]')]);
-  assert.deepEqual(read(root, 'routes.json').routes['/about/:slug/'].source, 'people');
+  assert.deepEqual(read(root, 'routes.json').routes['/about/[slug]/'].source, 'people');
   // its main widget: a From URL List, [slug] matching slug (people has no "slug" param field)
   const made = pageAt(root, 'about/[slug]');
   const main = made.sections[0].widgets[0];
@@ -105,14 +111,32 @@ test('template: a :param route with its source under a page, one per place, not 
   );
   assert.deepEqual(section.widgets[0].config, { template: 'preset:plain', columns: '1' });
   assert.deepEqual([section.height, section.width, section.align], ['full', 'full', undefined]);
-  assert.equal(pagesOp(root, { op: 'template', parent: 'about', source: 'people' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'add', slug: 'about/[other]', source: 'people' }).status, 400);
 });
 
-test('rename changes the addresses in routes.json, no page file moves; a built-in view is kept', () => {
+test('a [param] in a [param]: each param once, each on its default field (same name, else slug)', () => {
+  const root = site();
+  const add = (slug, o = {}) => pagesOp(root, { op: 'add', slug, source: 'people', ...o });
+  for (const slug of ['people/[person]/[Year]', 'people/[person]/[person]', 'people/[other]'])
+    assert.equal(add(slug).status, 400, slug);
+  const r = add('people/[person]/[year]', { key: 'year' });
+  assert.equal(r.status, 200, r.body.error);
+  const data = pageAt(root, 'people/[person]/[year]');
+  assert.deepEqual(data.sections[0].widgets[0].source.where.rules, [
+    { param: 'person', property: 'slug' },
+    { param: 'year', property: 'year' },
+  ]);
+  assert.equal(data.main, data.sections[0].widgets[0].id);
+  assert.deepEqual(checkContent(fileOf(root, 'people/[person]/[year]'), data), []);
+  assert.equal(add('people/[person]/[month]').status, 400); // one per place
+  assert.equal(add('people/[person]/[x]', { key: 'a b' }).status, 400);
+});
+
+test('slug: only this page moves (not the pages whose slugs start with it); a redirect, links follow', () => {
   const root = site();
   const before = pages(root);
-  const r = pagesOp(root, { op: 'rename', id: 'people', name: 'models' });
-  assert.equal(r.status, 200);
+  const r = pagesOp(root, { op: 'slug', id: 'people', slug: 'models' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.id, 'models');
   assert.deepEqual(pages(root), before);
   assert.deepEqual(addresses(root), [
@@ -120,158 +144,154 @@ test('rename changes the addresses in routes.json, no page file moves; a built-i
     '/404/',
     '/about/',
     '/models/',
-    '/models/:person/',
-    '/models/team/',
+    '/people/[person]/',
+    '/people/team/',
   ]);
-  assert.equal(pageAt(root, 'models').view, undefined); // no built-in view
-  assert.equal(pageAt(root, 'models/team').view, undefined);
-  assert.equal(pagesOp(root, { op: 'rename', id: 'about', name: 'models' }).status, 400);
-  assert.equal(pagesOp(root, { op: 'rename', id: 'models/[person]', name: 'X' }).status, 400);
-  assert.equal(pagesOp(root, { op: 'rename', id: '404', name: 'x' }).status, 400);
-  assert.equal(pagesOp(root, { op: 'rename', id: 'home', name: 'x' }).status, 400);
-  // a page with a built-in view keeps it under its new name
-  assert.equal(pagesOp(root, { op: 'rename', id: 'about', name: 'me' }).status, 200);
-  assert.equal(pageAt(root, 'me').view, 'about');
+  assert.deepEqual(read(root, 'routes.json').redirects, [{ from: '/people/', to: '/models/' }]);
+  // slashes: deeper or shallower, no page needed at each level
+  assert.equal(pagesOp(root, { op: 'slug', id: 'people/team', slug: 'team' }).body.id, 'team');
+  assert.equal(pagesOp(root, { op: 'slug', id: 'about', slug: 'studio/about' }).status, 200);
+  assert.equal(pageAt(root, 'studio/about').view, 'about'); // a built-in view is kept
+  for (const slug of ['models', 'X', '[x]', 'studio/[x]/y', 'edit'])
+    assert.equal(pagesOp(root, { op: 'slug', id: 'team', slug }).status, 400, slug);
+  for (const id of ['home', '404'])
+    assert.equal(pagesOp(root, { op: 'slug', id, slug: 'x' }).status, 400, id);
+});
+
+test('slug of a [param] page: its items follow by place; a renamed param keeps the URLs', () => {
+  const root = site();
+  const r = pagesOp(root, { op: 'slug', id: 'people/[person]', slug: 'models/[who]' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(addresses(root).includes('/models/[who]/'));
+  // the item page and the pattern redirect (the item through the pattern)
+  assert.deepEqual(read(root, 'routes.json').redirects, [
+    { from: '/people/[person]/', to: '/models/[who]/' },
+  ]);
+  assert.deepEqual(
+    pageAt(root, 'models/[who]').sections[0].widgets[0].source.where.rules.map((x) => x.param),
+    ['who'],
+  );
+  // only the name: the same URLs, no redirect; the redirects naming it follow
+  const r2 = pagesOp(root, { op: 'slug', id: 'models/[who]', slug: 'models/[person]' });
+  assert.equal(r2.status, 200, JSON.stringify(r2.body));
+  assert.deepEqual(r2.body.added, []);
+  assert.deepEqual(read(root, 'routes.json').redirects, [
+    { from: '/people/[person]/', to: '/models/[person]/' },
+  ]);
+});
+
+test('slug: typing a [param] makes the page answer every item URL; its source is picked with it', () => {
+  const root = site();
+  assert.equal(pagesOp(root, { op: 'slug', id: 'about', slug: 'team/[member]' }).status, 400);
+  const r = pagesOp(root, { op: 'slug', id: 'about', slug: 'team/[member]', source: 'people' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(read(root, 'routes.json').routes['/team/[member]/'], {
+    page: 'pag-t037',
+    source: 'people',
+  });
+  const page = pageAt(root, 'team/[member]');
+  assert.ok(page.main, 'a list of its items to go by');
+  const paths = getRoutes(loadContent(root))
+    .filter((x) => x.id === 'team/[member]')
+    .map((x) => x.path);
+  assert.deepEqual(paths, ['/team/noor/']);
+  assert.deepEqual(routeChecks(readContentDir(root)).problems, []);
+  // the source alone changes in place; back to a plain slug drops it (and "main")
+  fs.writeFileSync(
+    path.join(root, 'content/en/sources/places.json'),
+    JSON.stringify({ version: 1, items: [{ slug: 'dam' }] }),
+  );
+  const s = pagesOp(root, { op: 'slug', id: 'team/[member]', source: 'places' });
+  assert.equal(s.status, 200, JSON.stringify(s.body));
+  assert.equal(read(root, 'routes.json').routes['/team/[member]/'].source, 'places');
+  assert.equal(pagesOp(root, { op: 'slug', id: 'team/[member]', slug: 'team' }).status, 200);
+  assert.equal(read(root, 'routes.json').routes['/team/'], 'pag-t037');
+  assert.equal(pageAt(root, 'team').main, undefined);
+});
+
+test("a page's new slug: its menu link goes there, and the page opens at it when typed", () => {
+  const root = withNav(site());
+  const html = (url) => {
+    const content = loadContent(root);
+    const route = getRoutes(content).find((x) => x.path === url);
+    return Object.values(renderRoute(route, content)).join('\n');
+  };
+  assert.match(html('/'), /href="\/people\/"/);
+  assert.equal(pagesOp(root, { op: 'slug', id: 'people', slug: 'crew/all' }).status, 200);
+  // the menu holds the page's id, no slug: unchanged on disk, its link now the new URL
+  assert.deepEqual(read(root, 'header.json').header[1].page, 'pag-t038');
+  assert.match(html('/'), /href="\/crew\/all\/"/);
+  assert.doesNotMatch(html('/'), /href="\/people\/"/);
+  // typed directly: that URL is the page
+  assert.equal(getRoutes(loadContent(root)).find((x) => x.path === '/crew/all/')?.pid, 'pag-t038');
+});
+
+test('order: reorders routes.json (the Pages list), every URL stays', () => {
+  const root = site();
+  const before = addresses(root);
+  const keys = () => Object.keys(read(root, 'routes.json').routes);
+  assert.equal(pagesOp(root, { op: 'order', id: 'people/team', before: 'about' }).status, 200);
+  assert.equal(keys().indexOf('/people/team/'), keys().indexOf('/about/') - 1);
+  assert.equal(pagesOp(root, { op: 'order', id: 'about' }).status, 200);
+  assert.equal(keys().at(-1), '/about/');
+  assert.deepEqual(addresses(root), before);
+  assert.deepEqual(read(root, 'routes.json').redirects ?? [], []);
+  assert.equal(pagesOp(root, { op: 'order', id: 'about', before: 'nope' }).status, 400);
 });
 
 test('home: the "/" route points at the page, its old URL redirects there, the old home moves', () => {
   const root = site();
   const before = pages(root);
-  const r = pagesOp(root, { op: 'home', id: 'about' });
-  assert.equal(r.status, 200);
+  const r = pagesOp(root, { op: 'home', id: 'people' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
   const routes = read(root, 'routes.json');
-  assert.equal(routes.routes['/'], 'pag-t037');
+  assert.equal(routes.routes['/'], 'pag-t038');
   assert.equal(routes.routes['/old-home/'], 'pag-t035');
-  assert.equal(routes.routes['/about/'], undefined);
+  assert.equal(routes.routes['/people/'], undefined);
+  assert.equal(routes.routes['/people/team/'], 'pag-t040'); // its own slug: stays
   assert.equal(Object.keys(routes.routes)[0], '/');
-  assert.deepEqual(routes.redirects, [{ from: '/about/', to: '/' }]);
-  assert.deepEqual(r.body.added, [{ from: '/about/', to: '/' }]);
+  assert.deepEqual(r.body.added, [{ from: '/people/', to: '/' }]);
   assert.deepEqual(pages(root), before);
-  assert.equal(pageAt(root, 'home').view, 'about');
   assert.equal(pageAt(root, 'old-home').view, 'home');
   assert.deepEqual(routeChecks(readContentDir(root)), { problems: [], warnings: [] });
   assert.equal(pagesOp(root, { op: 'home', id: 'home' }).status, 400);
   assert.equal(pagesOp(root, { op: 'home', id: '404' }).status, 400);
-  assert.equal(pagesOp(root, { op: 'home', id: 'people' }).status, 400); // has sub pages
   assert.equal(pagesOp(root, { op: 'home', id: 'people/[person]' }).status, 400);
   assert.equal(pagesOp(root, { op: 'home', id: 'old-home' }).status, 200);
-  assert.equal(read(root, 'routes.json').routes['/old-home-2/'], 'pag-t037');
+  assert.equal(read(root, 'routes.json').routes['/old-home-2/'], 'pag-t038');
 });
 
-test('delete removes the page, the pages under it and their routes; home and 404 stay', () => {
+test('delete removes the page and its route only; home and 404 stay', () => {
   const root = site();
-  assert.deepEqual(pagesOp(root, { op: 'delete', id: 'people/[person]' }).body.removed, [
-    'pages/pag-t039.json',
+  const r = pagesOp(root, { op: 'delete', id: 'people', redirect: null });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.removed, ['pages/pag-t038.json']);
+  assert.deepEqual(addresses(root), [
+    '/',
+    '/404/',
+    '/about/',
+    '/people/[person]/',
+    '/people/team/',
   ]);
-  const r = pagesOp(root, { op: 'delete', id: 'people' });
-  assert.deepEqual(r.body.removed.sort(), ['pages/pag-t038.json', 'pages/pag-t040.json']);
-  assert.deepEqual(pages(root), [
-    'pages/pag-t035.json',
-    'pages/pag-t036.json',
-    'pages/pag-t037.json',
-  ]);
-  assert.deepEqual(addresses(root), ['/', '/404/', '/about/']);
+  assert.deepEqual(
+    pagesOp(root, { op: 'delete', id: 'people/[person]', redirect: null }).body.removed,
+    ['pages/pag-t039.json'],
+  );
   assert.equal(pagesOp(root, { op: 'delete', id: 'home' }).status, 400);
   assert.equal(pagesOp(root, { op: 'delete', id: '404' }).status, 400);
   assert.equal(pagesOp(root, { op: 'delete', id: 'people' }).status, 404);
   assert.equal(pagesOp(root, { op: 'delete', id: '../sources/people' }).status, 404);
+  // to home by default: a redirect from its URL
+  assert.equal(pagesOp(root, { op: 'delete', id: 'about' }).status, 200);
+  assert.deepEqual(read(root, 'routes.json').redirects, [{ from: '/about/', to: '/' }]);
 });
 
 test('an unknown op says so (not "No page")', () => {
-  const r = pagesOp(site(), { op: 'nuke', id: 'about' });
-  assert.equal(r.status, 400);
-  assert.equal(r.body.error, 'Unknown pages op "nuke"');
-});
-
-test('template in a template: a named [param] folder in a [param] folder, one per folder', () => {
-  const root = site();
-  const op = (o) => pagesOp(root, { op: 'template', source: 'people', ...o });
-  // its name: a param name, not one already in its URL
-  for (const param of ['Year', '1y', 'a_b', ''])
-    assert.equal(op({ parent: 'people/[person]', param }).status, 400, param);
-  assert.equal(op({ parent: 'people/[person]', param: 'person' }).status, 400);
-  assert.equal(op({ parent: 'people', param: 'other' }).status, 400); // people has [person]
-  const r = op({ parent: 'people/[person]', param: 'year', key: 'year' });
-  assert.equal(r.status, 200, r.body.error);
-  assert.deepEqual(r.body.created, [fileOf(root, 'people/[person]/[year]')]);
-  const data = pageAt(root, 'people/[person]/[year]');
-  // each param on its default field (same name, else slug); the new one on its key
-  assert.deepEqual(data.sections[0].widgets[0].source.where.rules, [
-    { param: 'person', property: 'slug' },
-    { param: 'year', property: 'year' },
-  ]);
-  assert.equal(data.main, data.sections[0].widgets[0].id);
-  assert.deepEqual(checkContent(fileOf(root, 'people/[person]/[year]'), data), []);
-  assert.equal(op({ parent: 'people/[person]', param: 'month' }).status, 400); // one per folder
-  assert.equal(op({ parent: 'people/[person]', param: 'x', key: 'a b' }).status, 400);
-  // a page in a [param] folder: no
-  assert.equal(
-    pagesOp(root, { op: 'add', parent: 'people/[person]/[year]', name: 'x' }).status,
-    400,
-  );
-  // delete the outer one: both go
-  const both = [fileOf(root, 'people/[person]/[year]'), fileOf(root, 'people/[person]')].sort();
-  assert.deepEqual(
-    pagesOp(root, { op: 'delete', id: 'people/[person]' }).body.removed.sort(),
-    both,
-  );
-});
-
-test('move: a page under another page, its name kept; links follow, no redirect', () => {
-  const root = site();
-  const put = (f, data) =>
-    fs.writeFileSync(
-      path.join(root, isRootFile(f) ? 'content' : 'content/en', f),
-      JSON.stringify(data),
-    );
-  put('pages/pag-t037.json', {
-    version: 1,
-    kind: 'page',
-    id: 'pag-t037',
-    title: 'About',
-    sections: [
-      {
-        id: 'sec-aaaa',
-        widgets: [
-          {
-            id: 'wdg-aaaa',
-            type: 'text',
-            body: [{ style: 'paragraph', text: [{ t: 'x', link: { href: '/people/team/#top' } }] }],
-          },
-        ],
-      },
-    ],
-  });
-  const r = pagesOp(root, { op: 'move', id: 'people/team', parent: 'about' });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.id, 'about/team');
-  assert.deepEqual(r.body.added, []);
-  assert.ok(addresses(root).includes('/about/team/'));
-  assert.ok(!addresses(root).includes('/people/team/'));
-  assert.equal(
-    pageAt(root, 'about').sections[0].widgets[0].body[0].text[0].link.href,
-    '/about/team/#top',
-  );
-  assert.deepEqual(read(root, 'routes.json').redirects ?? [], []);
-  // to the top and back
-  assert.equal(pagesOp(root, { op: 'move', id: 'about/team', parent: '' }).body.id, 'team');
-});
-
-test('move refuses: a taken name, into itself, a [param] folder, home and 404, nowhere', () => {
-  const root = site();
-  pagesOp(root, { op: 'add', parent: 'about', name: 'team' });
-  const move = (o) => pagesOp(root, { op: 'move', ...o });
-  const clash = move({ id: 'people/team', parent: 'about' });
-  assert.equal(clash.status, 400);
-  assert.match(clash.body.error, /already exists/);
-  assert.equal(move({ id: 'people', parent: 'people/team' }).status, 400);
-  assert.equal(move({ id: 'about', parent: 'people/[person]' }).status, 400);
-  assert.equal(move({ id: 'people/[person]', parent: 'about' }).status, 400);
-  assert.equal(move({ id: 'home', parent: 'about' }).status, 400);
-  assert.equal(move({ id: '404', parent: 'about' }).status, 400);
-  assert.equal(move({ id: 'about', parent: 'nope' }).status, 400);
-  assert.equal(move({ id: 'about', parent: '' }).status, 400); // there already
-  assert.ok(addresses(root).includes('/people/team/'));
+  for (const op of ['nuke', 'move', 'rename', 'template']) {
+    const r = pagesOp(site(), { op, id: 'about' });
+    assert.equal(r.status, 400);
+    assert.equal(r.body.error, `Unknown pages op "${op}"`);
+  }
 });
 
 /** header.json in the test site: About, then People with Team in its dropdown. */
@@ -289,57 +309,14 @@ function withNav(root) {
   return root;
 }
 
-test('move refuses a reserved name at the top (and anything else listed there)', () => {
-  const root = site();
-  for (const name of ['edit', 'assets', 'media', 'sandbox']) {
-    pagesOp(root, { op: 'add', parent: 'about', name });
-    const r = pagesOp(root, { op: 'move', id: `about/${name}`, parent: '' });
-    assert.equal(r.status, 400, name);
-    assert.match(r.body.error, /reserved/);
-  }
-  assert.equal(pagesOp(root, { op: 'add', parent: '', name: 'sandbox' }).status, 400);
-});
-
-test('move with link: moved and in the menu at that place, in one op on disk', () => {
-  const root = withNav(site());
-  pagesOp(root, { op: 'add', parent: 'about', name: 'press', title: 'Press' });
-  const pid = pageAt(root, 'about/press').id;
-  const r = pagesOp(root, {
-    op: 'move',
-    id: 'about/press',
-    parent: 'people',
-    link: { parentPid: 'pag-t038', place: { before: 'pag-t040' } },
-  });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.ok(r.body.changed.includes('header.json'));
-  assert.deepEqual(
-    read(root, 'header.json').header[1].children.map((c) => [c.label, c.page]),
-    [
-      ['Press', pid],
-      ['Team', 'pag-t040'],
-    ],
-  );
-  // a place it can't go (a dropdown into a dropdown): refused before anything moves
-  pagesOp(root, { op: 'add', parent: 'about', name: 'blog' });
-  const bad = pagesOp(root, {
-    op: 'move',
-    id: 'about/blog',
-    parent: 'people',
-    link: { parentPid: 'pag-t038', place: { before: 'pag-nope' } },
-  });
-  assert.equal(bad.status, 400);
-  assert.ok(addresses(root).includes('/about/blog/'));
-});
-
-test('delete without a redirect: its menu items go too (dropdown moves up); with one they follow', () => {
+test('delete without a redirect: its menu item goes (its dropdown moves up); with one it follows', () => {
   const root = withNav(site());
   const r = pagesOp(root, { op: 'delete', id: 'people', redirect: null });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.ok(r.body.changed.includes('header.json'));
-  // People and Team (in it) are gone with the folder: both out of the menu, none broken
   assert.deepEqual(
     read(root, 'header.json').header.map((i) => i.label),
-    ['About'],
+    ['About', 'Team'],
   );
   assert.equal(r.body.broken, 0);
 
@@ -351,7 +328,7 @@ test('delete without a redirect: its menu items go too (dropdown moves up); with
   ]);
 });
 
-test('duplicate: a copy next to it, a new id, "-copy" and " copy", not its sub pages (F99)', () => {
+test('duplicate: a copy next to it, a new id, "-copy" and " copy", its slug + "-copy" (F99)', () => {
   const root = site();
   const r = pagesOp(root, { op: 'duplicate', id: 'people' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -361,8 +338,7 @@ test('duplicate: a copy next to it, a new id, "-copy" and " copy", not its sub p
   assert.match(copy.id, /^pag-[a-z0-9]{4}$/);
   assert.notEqual(copy.id, 'pag-t038');
   assert.equal(copy.meta.title, 'People copy');
-  assert.ok(!addresses(root).some((a) => a.startsWith('/people-copy/team')));
-  // again: the next free name; a sub page next to itself
+  // again: the next free slug; a slug with slashes keeps them
   assert.equal(pagesOp(root, { op: 'duplicate', id: 'people' }).body.id, 'people-copy-2');
   assert.equal(pagesOp(root, { op: 'duplicate', id: 'people/team' }).body.id, 'people/team-copy');
   // not home, 404 or a [param] page

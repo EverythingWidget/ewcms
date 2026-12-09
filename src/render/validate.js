@@ -21,6 +21,7 @@ import {
   STRINGS,
   THEME,
   VERSION,
+  isParam,
   isTemplate,
   isParamName,
   isSlug,
@@ -258,7 +259,7 @@ function checkRedirects(d) {
   return out;
 }
 
-const PATH_PART = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|:[a-z][a-z0-9-]*)$/;
+const PATH_PART = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-z][a-z0-9-]*\])$/;
 
 /** routes.json's shape: { routes: { "/path/": "pag-…" | { page, source? } }, redirects? }. */
 function checkRoutes(d) {
@@ -269,24 +270,24 @@ function checkRoutes(d) {
   for (const [path, value] of Object.entries(d.routes)) {
     const parts = path.slice(1, -1).split('/');
     if (path !== '/' && (!/^\/.+\/$/.test(path) || !parts.every((p) => PATH_PART.test(p))))
-      out.push(`route ${path}: a path starts and ends with / and its parts are a-z, 0-9, dashes or a :param`);
-    else if (path !== '/' && parts[0].startsWith(':')) out.push(`route ${path}: no :param at the root`);
+      out.push(`route ${path}: a path starts and ends with / and its parts are a-z, 0-9, dashes or a [param]`);
+    else if (path !== '/' && isParam(parts[0])) out.push(`route ${path}: no [param] at the root`);
     else if (path !== '/' && parts.length === 1 && isReserved('', parts[0]) && parts[0] !== '404')
       out.push(`route ${path}: "${parts[0]}" is reserved`);
     const { page, source, ...rest } = routeOf(value);
     if (!isId(page, 'pag')) out.push(`route ${path}: its page must be a page id like "pag-k3x9"`);
     if (Object.keys(rest).length || (typeof value !== 'string' && !isObject(value)))
       out.push(`route ${path}: a route is a page id or { "page", "source" }`);
-    const pattern = path.includes('/:');
+    const pattern = isTemplate(keyOfPath(path));
     if (pattern && !isSlug(source))
-      out.push(`route ${path}: a :param route needs "source", the source its pages come from`);
-    if (!pattern && source !== undefined) out.push(`route ${path}: "source" is only for a :param route`);
+      out.push(`route ${path}: a [param] route needs "source", the source its pages come from`);
+    if (!pattern && source !== undefined) out.push(`route ${path}: "source" is only for a [param] route`);
   }
   const at = new Map();
   for (const path of Object.keys(d.routes)) {
-    const m = /^(.*\/):[^/]+\/$/.exec(path);
+    const m = /^(.*\/)\[[^/]+\]\/$/.exec(path);
     if (!m) continue;
-    if (at.has(m[1])) out.push(`route ${path}: ${at.get(m[1])} is the same address (one :param route per place)`);
+    if (at.has(m[1])) out.push(`route ${path}: ${at.get(m[1])} is the same URL (one [param] route per place)`);
     else at.set(m[1], path);
   }
   if (d.redirects !== undefined) out.push(...checkRedirects(d.redirects));
@@ -295,7 +296,7 @@ function checkRoutes(d) {
 
 /**
  * The checks across routes.json and the page files (`files`: every content file by path):
- * { problems, warnings }. A route to a missing page, one page on two routes, a :param route's
+ * { problems, warnings }. A route to a missing page, one page on two routes, a [param] route's
  * source that isn't there, "main" or "ownPage" on the wrong page are problems; a page with no
  * route is a warning (a draft).
  */
@@ -305,7 +306,7 @@ export function routeChecks(files) {
   const table = tableOf(files);
   const pageFiles = Object.keys(files || {}).filter((f) => pidOfFile(f));
   if (!files?.[ROUTES]) {
-    if (pageFiles.length) problems.push(`${contentPath(ROUTES)} is missing: no page has an address`);
+    if (pageFiles.length) problems.push(`${contentPath(ROUTES)} is missing: no page has a URL`);
     return { problems, warnings };
   }
   const where = (path) => `${contentPath(ROUTES)}: route ${path}`;
@@ -314,7 +315,7 @@ export function routeChecks(files) {
     const file = pageFileOf(r.pid);
     const page = files[file];
     if (seen.has(r.pid))
-      problems.push(`${where(r.path)}: ${r.pid} is already at ${seen.get(r.pid)} (a second address is a redirect)`);
+      problems.push(`${where(r.path)}: ${r.pid} is already at ${seen.get(r.pid)} (a second URL is a redirect)`);
     seen.set(r.pid, r.path);
     if (!page) {
       problems.push(`${where(r.path)}: there is no page ${r.pid} (${contentPath(file)})`);
@@ -324,9 +325,9 @@ export function routeChecks(files) {
       problems.push(`${where(r.path)}: there is no source "${r.source}"`);
     const template = isTemplate(keyOfPath(r.path));
     if (page.main !== undefined && !template)
-      problems.push(`${contentPath(file)}: "main" is only for a :param route's page`);
+      problems.push(`${contentPath(file)}: "main" is only for a [param] route's page`);
     if (page.ownPage !== undefined && (template || r.path === '/' || r.path === '/404/'))
-      problems.push(`${contentPath(file)}: "ownPage" is not for home, 404 or a :param page`);
+      problems.push(`${contentPath(file)}: "ownPage" is not for home, 404 or a [param] page`);
   }
   for (const f of pageFiles)
     if (files[f]?.id !== pidOfFile(f))
@@ -398,7 +399,7 @@ function checkDoc(file, d) {
   if (d.main !== undefined && !isId(d.main, 'wdg'))
     out.push('"main" must be the id of one of its widgets ("wdg-7qpa")');
   if (d.ownPage !== undefined && d.ownPage !== false)
-    out.push('"ownPage" must be false (the address opens its first sub page) or left out');
+    out.push('"ownPage" must be false (its URL opens its first sub page) or left out');
   return [...out, ...checkSections(d.sections)];
 }
 

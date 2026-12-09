@@ -62,7 +62,6 @@ function readState() {
   if (q.has('pages')) {
     if (!q.has('tab')) state.panel = 'pages';
     state.mode = 'browse';
-    state.pagesWin = { folder: q.get('pages').replace(/^\/+|\/+$/g, '') };
   } else if (q.get('tab') === 'pages' || state.part) state.mode = 'edit';
   if (state.panel && state.panel !== 'pages') state.mode = 'browse';
   if (q.has('animation')) {
@@ -88,7 +87,6 @@ export function restoreUi(preview, content) {
     }),
   );
   if (typeof saved.library?.name === 'string') ui.library = { name: saved.library.name };
-  if (typeof saved.pagesWin?.folder === 'string') ui.pagesWin = { folder: saved.pagesWin.folder };
   if ('themeElement' in saved)
     ui.themeElement = ['color', 'typography', 'layout'].includes(saved.themeElement) ? saved.themeElement : '';
   if (saved.media) {
@@ -107,7 +105,6 @@ export function restoreUi(preview, content) {
         sections: ui.sections,
         sources: ui.sources,
         library: ui.library,
-        pagesWin: ui.pagesWin,
         themeElement: ui.themeElement,
         mode: ui.mode,
         media: ui.media,
@@ -159,10 +156,7 @@ export function writeUrl() {
   set('item', Array.isArray(list) && list[index] && itemId(list[index], index));
   set('property', Array.isArray(list) && list[index] && ui.sources.property);
   set('animation', ui.panel === 'animations' && ui.library.name);
-  set(
-    'pages',
-    ui.panel === 'pages' && ui.mode === 'browse' && `/${ui.pagesWin.folder}/`.replace('//', '/'),
-  );
+  set('pages', ui.panel === 'pages' && ui.mode === 'browse' && '/');
   set('media', isOpen('media') && (ui.media.key || '/'));
   set('pick', isOpen('media') && ui.media.pick);
   const href = editorHref(url);

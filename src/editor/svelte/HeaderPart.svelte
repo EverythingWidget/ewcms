@@ -153,10 +153,9 @@
   let homing = $state(false);
   function homeBlock(entry) {
     const r = routeOfEntry(entry);
-    if (!r) return 'Its page has no address';
+    if (!r) return 'Its page has no slug';
     if (r.id === '404') return "The 404 page can't be the home page";
-    if (live.routes.some((x) => x.id.startsWith(`${r.id}/`)))
-      return 'Move its sub pages out first';
+    if (r.template) return "A [param] page can't be the home page";
     return '';
   }
   async function setHome(entry) {
@@ -242,7 +241,7 @@
       <Button
         icon="house"
         disabled={!!why || homing}
-        title={why || 'Make its page the home page: its address redirects to /'}
+        title={why || 'Make its page the home page: its URL redirects to /'}
         onclick={() => setHome(entry)}>Set as home page</Button
       >
     </div>

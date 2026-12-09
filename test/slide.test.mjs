@@ -22,14 +22,6 @@ test('the pages list, a page and a template all slide inside a clipping view', (
   assert.match(read('src/editor/lib/slide.js'), /prefers-reduced-motion/);
 });
 
-test('a folder slides its whole .ed-body, padding too, in the view (the panel edge)', () => {
-  const list = read('src/editor/svelte/PagesList.svelte');
-  assert.match(list, /const body = root\.closest\('\.ed-body'\) \?\? root;/);
-  assert.match(list, /swapView\(body\.parentElement, body\)/);
-  assert.match(list, /play\(dir\)/);
-  assert.doesNotMatch(list, /swapView\(root/);
-});
-
 test('a Theme part (Color, Typography, Layout) slides in and Back to Theme slides out, as a folder', () => {
   const theme = read('src/editor/svelte/ThemePanel.svelte');
   assert.match(theme, /import \{ swapView \} from '\.\.\/lib\/slide\.js';/);

@@ -1,7 +1,7 @@
 <script>
   import Button from './Button.svelte';
   import Field from './Field.svelte';
-  import PageAddress from './PageAddress.svelte';
+  import PageSlug from './PageSlug.svelte';
   import { ui } from './ui.svelte.js';
   import { imageSrcset, imageUrl, media } from './media.svelte.js';
   import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../render/seo.js';
@@ -45,7 +45,7 @@
   {#snippet tip()}<b>Title</b>: the browser tab and search result. The site name is added
     automatically ({added ? `“${added}”` : 'Site settings › Name'}), so leave it out; typed anyway,
     it is not added twice.{/snippet}
-  <PageAddress {live} {file} {actions} />
+  <PageSlug {live} {file} {actions} />
   {#if !template}
     <Field
       edit="{file}#/meta/title"

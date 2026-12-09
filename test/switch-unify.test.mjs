@@ -48,7 +48,6 @@ test('every switch is a Switch, with a name (label or labelledby)', () => {
     'Field.svelte': 1, // type="boolean"
     'HeaderPart.svelte': 1, // CTA
     'WidgetLayout.svelte': 1, // Shrink to fit
-    'PagesList.svelte': 1, // Own page
     'MotionGroups.svelte': 1, // Custom
     'ScrollBackdrop.svelte': 1, // Show the backdrop
     'WidgetSource.svelte': 1, // Main widget

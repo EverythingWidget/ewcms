@@ -146,7 +146,7 @@
 
 {#snippet tip()}
   <b>Source</b>: where the List gets its items, one copy of the template each.
-  <b>From URL</b>: the items that match the page's address (only on a [param] page).
+  <b>From URL</b>: the items that match the page's URL (only on a [param] page).
   <b>All</b>: every item of a list in Sources. <b>None</b>: no items. <b>Custom</b>: items you add
   here by hand. <b>Order</b>: the source's; drag its items in Sources to change it (Custom: drag
   them here).

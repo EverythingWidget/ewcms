@@ -9,7 +9,7 @@ import path from 'node:path';
 import { parseHTML } from 'linkedom';
 import { lineToSelect, readBody, renderEditing } from '../src/editor/rich.js';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
-import { titleOf } from '../src/editor/lib/page-tree.js';
+import { titleOf } from '../src/editor/lib/pages.js';
 import { checkContent } from '../src/render/validate.js';
 import { tempDir } from './helpers/temp-dir.mjs';
 
@@ -60,7 +60,7 @@ test('F56: a new page has its own name (meta.title): typing its heading does not
   put('pages/pag-t035.json', { version: 1, kind: 'page', id: 'pag-t035' });
   put('pages/pag-t036.json', { version: 1, kind: 'page', id: 'pag-t036' });
   put('../routes.json', { version: 1, routes: { '/': 'pag-t035', '/404/': 'pag-t036' } });
-  const added = pagesOp(root, { op: 'add', name: 'contact', title: 'Contact' });
+  const added = pagesOp(root, { op: 'add', slug: 'contact', title: 'Contact' });
   assert.equal(added.status, 200);
   const file = path.join(root, 'content/en', added.body.created[0]);
   const page = JSON.parse(fs.readFileSync(file, 'utf8'));

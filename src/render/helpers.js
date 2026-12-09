@@ -99,7 +99,7 @@ export const itemSlug = (item, schema) => {
 
 /**
  * URL of a source item's page, from the routes (ctx.routes): the template route of its
- * source (its :param route's page) or the fixed page that replaced it.
+ * source (its [param] route's page) or the fixed page that replaced it.
  * itemHref(ctx, 'people', item) -> "/photography/people/noor-vermeer/"; "#" (and a warning) when no
  * template shows that source.
  */

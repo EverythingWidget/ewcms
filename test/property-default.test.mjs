@@ -55,7 +55,7 @@ test('a default must fit its setting', () => {
 });
 
 test("From URL reads its page route's source", () => {
-  const key = '/photography/people/:person/';
+  const key = '/photography/people/[person]/';
   const routed = (source) => ({
     ...content,
     routing: {

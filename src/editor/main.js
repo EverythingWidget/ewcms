@@ -48,6 +48,7 @@ import {
   SITE,
   THEME,
   pageFile,
+  isPattern,
   pageIdOf,
   schemaIdOf,
   sourceIdOf,
@@ -56,6 +57,7 @@ import { COLS } from '../render/layout/grid.js';
 import { MENU_ID, headerRowsOf, placeMenu } from './header-menu.js';
 import { applyHeaderMenu, applyHeaderRows, applyPagePalette, applyTheme } from './theme-vars.js';
 import {
+  fits,
   itemMoves,
   moveLinks,
   moveRedirects,
@@ -243,8 +245,7 @@ function updatePages() {
 
 ui.openTemplate = (id, { back = false } = {}) => {
   const entry = ui.pages.find((i) => i.kind === 'item-template' && i.id === id);
-  if (!entry)
-    return void toast('That template no longer exists.', { kind: 'error' });
+  if (!entry) return void toast('That template no longer exists.', { kind: 'error' });
   const stack = back ? pushOrigin(ui.originStack, originHere()) : [];
   closeWidgetPopup();
   if (ui.panel !== 'pages') setPanel('pages');
@@ -386,12 +387,11 @@ function pagesOp(body) {
 const pagesQueued = oneAtATime(async (body) => {
   const touched = body.id
     ? Object.keys(store.current).filter((f) => {
-        const key = pageIdOf(f, store.current);
-        return key === body.id || !!key?.startsWith(`${body.id}/`);
+        return pageIdOf(f, store.current) === body.id;
       })
     : [];
   const dirty = store.dirtyFiles().filter((f) => touched.includes(f));
-  if (dirty.length && ['rename', 'move', 'delete', 'duplicate'].includes(body.op)) {
+  if (dirty.length && ['slug', 'delete', 'duplicate'].includes(body.op)) {
     toast('Save or undo the unsaved changes first', { kind: 'error', files: dirty });
     return null;
   }
@@ -416,21 +416,14 @@ const pagesQueued = oneAtATime(async (body) => {
   movedToast(res);
   const shown = ui.path;
   const oldPath = body.id && pathOfId(body.id);
-  const routes = live.routes;
+  // showing the page (or one of its item pages): follow it to its new URL, or home when it goes
+  const showsIt = !!oldPath && (shown === oldPath || (isPattern(oldPath) && fits(oldPath, shown)));
+  const pathOf = (id) => live.routes.find((r) => r.id === id)?.path ?? pathOfId(id);
   let to = null;
-  if (body.op === 'add' || body.op === 'duplicate') to = pathOfId(res.id);
-  else if (body.op === 'template') to = routes.find((r) => r.id === res.id)?.path;
-  else if (['rename', 'move'].includes(body.op) && shown.startsWith(oldPath))
-    to = pathOfId(res.id) + shown.slice(oldPath.length);
+  if (body.op === 'add' || body.op === 'duplicate') to = pathOf(res.id);
+  else if (body.op === 'slug' && showsIt && res.id !== body.id) to = pathOf(res.id);
   else if (body.op === 'home') to = '/';
-  else if (body.op === 'delete' && shown.startsWith(oldPath))
-    to = pathOfId(res.id).replace(/[^/]+\/$/, '');
-  else if (body.op === 'delete' && oldPath?.includes(':')) {
-    const depth = oldPath.split('/').filter(Boolean).length;
-    const parts = shown.split('/').filter(Boolean);
-    const at = new RegExp(`^${oldPath.replace(/:[a-z][a-z0-9-]*/g, '[^/]+')}`);
-    if (at.test(shown)) to = `/${parts.slice(0, depth - 1).join('/')}/`.replace('//', '/');
-  }
+  else if (body.op === 'delete' && showsIt) to = '/';
   if (to) bridge.navigate(to);
   return res;
 });

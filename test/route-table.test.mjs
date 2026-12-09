@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readContentDir } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { contentFromFiles, isPattern } from '../src/render/files.js';
 import { checkContent, routeChecks } from '../src/render/validate.js';
 import { paramPage } from '../scripts/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
@@ -21,7 +21,7 @@ const paths = (files) => buildRoutes(contentFromFiles(files)).routes.map((r) => 
 test('the build makes exactly the fixed addresses in routes.json, plus the item pages', () => {
   const files = readContentDir(SITE_A);
   const built = buildRoutes(contentFromFiles(files)).routes;
-  const fixed = Object.keys(files['routes.json'].routes).filter((p) => !p.includes(':'));
+  const fixed = Object.keys(files['routes.json'].routes).filter((p) => !isPattern(p));
   assert.deepEqual(
     built
       .filter((r) => !r.template)
@@ -29,7 +29,7 @@ test('the build makes exactly the fixed addresses in routes.json, plus the item 
       .sort(),
     fixed.sort(),
   );
-  const patterns = Object.entries(files['routes.json'].routes).filter(([p]) => p.includes(':'));
+  const patterns = Object.entries(files['routes.json'].routes).filter(([p]) => isPattern(p));
   assert.ok(patterns.length > 0);
   for (const [, { page }] of patterns)
     assert.ok(built.some((r) => r.template === `pages/${page}.json`));
@@ -65,10 +65,10 @@ test('routeChecks: a missing page, one page twice, a missing source, an id that 
   assert.match(problems(site({ '/': 'pag-aaaa', '/a/': 'pag-aaaa' })), /pag-aaaa is already at \//);
   const tpl = { ...page('pag-cccc', 'C'), ...paramPage('b/[x]', 'people') };
   const pattern = site(
-    { '/': 'pag-aaaa', '/b/': 'pag-bbbb', '/b/:x/': { page: 'pag-cccc', source: 'people' } },
+    { '/': 'pag-aaaa', '/b/': 'pag-bbbb', '/b/[x]/': { page: 'pag-cccc', source: 'people' } },
     { 'pages/pag-cccc.json': tpl },
   );
-  assert.match(problems(pattern), /route \/b\/:x\/: there is no source "people"/);
+  assert.match(problems(pattern), /route \/b\/\[x\]\/: there is no source "people"/);
   assert.deepEqual(
     routeChecks({ ...pattern, 'sources/people.json': { version: 1, items: [] } }).problems,
     [],
@@ -95,20 +95,20 @@ test('routeChecks: a page with no route is a warning (a draft), not a problem', 
   );
 });
 
-test('routes.json shape: a :param route needs its source; one :param route per place', () => {
+test('routes.json shape: a [param] route needs its source; one [param] route per place', () => {
   const check = (routes) => checkContent('routes.json', { version: 1, routes }).join('\n');
-  assert.equal(check({ '/': 'pag-aaaa', '/b/:x/': { page: 'pag-cccc', source: 'people' } }), '');
-  assert.match(check({ '/b/:x/': 'pag-cccc' }), /a :param route needs "source"/);
+  assert.equal(check({ '/': 'pag-aaaa', '/b/[x]/': { page: 'pag-cccc', source: 'people' } }), '');
+  assert.match(check({ '/b/[x]/': 'pag-cccc' }), /a \[param\] route needs "source"/);
   assert.match(
     check({ '/b/': { page: 'pag-bbbb', source: 'people' } }),
-    /"source" is only for a :param route/,
+    /"source" is only for a \[param\] route/,
   );
   assert.match(
     check({
-      '/b/:x/': { page: 'pag-cccc', source: 'a' },
-      '/b/:y/': { page: 'pag-dddd', source: 'b' },
+      '/b/[x]/': { page: 'pag-cccc', source: 'a' },
+      '/b/[y]/': { page: 'pag-dddd', source: 'b' },
     }),
-    /route \/b\/:y\/: \/b\/:x\/ is the same address/,
+    /route \/b\/\[y\]\/: \/b\/\[x\]\/ is the same URL/,
   );
   assert.match(check({ about: 'pag-aaaa' }), /starts and ends with \//);
   assert.match(check({ '/a/': 'about' }), /a page id like/);

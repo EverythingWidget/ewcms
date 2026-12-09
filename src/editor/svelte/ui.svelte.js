@@ -41,7 +41,6 @@ export const ui = $state({
   modals: [],
   sources: { file: '', index: 0, property: '', edit: null },
   media: { key: '', filter: 'all', pick: '', multi: null },
-  pagesWin: { folder: '' },
   library: { name: '' },
   themeElement: '',
   colorFormat: 'hex',

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { readContentDir } from '../src/cli/content.mjs';
 import { getRoutes } from '../src/render/routes.js';
-import { contentFromFiles, isRootFile, pageFile } from '../src/render/files.js';
+import { contentFromFiles, isPattern, isRootFile, pageFile } from '../src/render/files.js';
 import {
   buildRedirects,
   itemMoves,
@@ -89,65 +89,64 @@ function page(id, widget) {
   };
 }
 
-test('rename: every path of the folder redirects (items by pattern), links follow', () => {
+test('a new slug: its old path redirects, links follow; pages whose slugs start with it stay', () => {
   const root = site();
-  const r = pagesOp(root, { op: 'rename', id: 'people', name: 'models' });
+  const r = pagesOp(root, { op: 'slug', id: 'people/team', slug: 'crew' });
   assert.equal(r.status, 200, r.body.error);
-  assert.deepEqual(read(root, 'routes.json').redirects, [
-    { from: '/people/', to: '/models/' },
-    { from: '/people/:person/', to: '/models/:person/' }, // also /people/team/ (one segment)
-  ]);
+  assert.deepEqual(read(root, 'routes.json').redirects, [{ from: '/people/team/', to: '/crew/' }]);
   // links by id (the menus) need nothing; an href path follows
   const nav = read(root, 'header.json');
   assert.equal(nav.header[0].page, 'pag-peop');
-  assert.equal(pageAt(root, 'home').sections[0].widgets[0].config.link.href, '/models/team/#join');
+  assert.equal(pageAt(root, 'home').sections[0].widgets[0].config.link.href, '/crew/#join');
   assert.equal(pageAt(root, 'about').sections[0].widgets[0].config.link.href, '/peoples/'); // not a match
   assert.equal(r.body.links, 1);
   assert.deepEqual(r.body.changed.sort(), ['pages/pag-home.json', 'routes.json']);
+  // people's own slug: the pages under its URL keep theirs
+  assert.equal(pagesOp(root, { op: 'slug', id: 'people', slug: 'models' }).status, 200);
+  assert.ok(sitePaths(readContentDir(root)).has('/people/[person]/'));
 });
 
 test('chain collapse, self-loops and a redirect from a page again', () => {
   const root = site([
     { from: '/team/', to: '/people/team/', status: 302 },
-    { from: '/models/', to: '/elsewhere/' },
+    { from: '/crew/', to: '/elsewhere/' },
   ]);
-  const first = pagesOp(root, { op: 'rename', id: 'people', name: 'models' });
-  assert.deepEqual(first.body.pruned, [{ from: '/models/', to: '/elsewhere/' }]); // a page now
+  const first = pagesOp(root, { op: 'slug', id: 'people/team', slug: 'crew' });
+  assert.deepEqual(first.body.pruned, [{ from: '/crew/', to: '/elsewhere/' }]); // a page now
   const list = read(root, 'routes.json').redirects;
-  assert.deepEqual(list[0], { from: '/team/', to: '/models/team/', status: 302 }); // no chain
-  // back again: /people/ -> /models/ -> /people/ would loop: those go
-  const r = pagesOp(root, { op: 'rename', id: 'models', name: 'people' });
+  assert.deepEqual(list[0], { from: '/team/', to: '/crew/', status: 302 }); // no chain
+  // back again: /people/team/ -> /crew/ -> /people/team/ would loop: those go
+  const r = pagesOp(root, { op: 'slug', id: 'crew', slug: 'people/team' });
   assert.deepEqual(r.body.pruned, []);
   assert.deepEqual(read(root, 'routes.json').redirects, [
     { from: '/team/', to: '/people/team/', status: 302 },
-    { from: '/models/', to: '/people/' },
-    { from: '/models/:person/', to: '/people/:person/' },
+    { from: '/crew/', to: '/people/team/' },
   ]);
   // a new page where a redirect was: the redirect goes
-  const add = pagesOp(root, { op: 'add', name: 'team' });
+  const add = pagesOp(root, { op: 'add', slug: 'team' });
   assert.deepEqual(
     add.body.pruned.map((p) => p.from),
     ['/team/'],
   );
 });
 
-test('delete: to the parent (default), to a chosen page, or gone', () => {
+test('delete: to home (default), to a chosen page, or gone', () => {
   let root = site([{ from: '/crew/', to: '/people/team/' }]);
   let r = pagesOp(root, { op: 'delete', id: 'people/team' });
   assert.equal(r.status, 200, r.body.error);
   assert.deepEqual(read(root, 'routes.json').redirects, [
-    { from: '/crew/', to: '/people/' },
-    { from: '/people/team/', to: '/people/' },
+    { from: '/crew/', to: '/' },
+    { from: '/people/team/', to: '/' },
   ]);
   // links to it go to the target (a page link: the target's id), without the #hash
-  assert.equal(pageAt(root, 'home').sections[0].widgets[0].config.link.href, '/people/');
-  assert.equal(read(root, 'header.json').header[0].children[0].page, 'pag-peop');
+  assert.equal(pageAt(root, 'home').sections[0].widgets[0].config.link.href, '/');
+  assert.equal(read(root, 'header.json').header[0].children[0].page, 'pag-home');
 
   root = site();
   r = pagesOp(root, { op: 'delete', id: 'people/[person]', redirect: '/about/' });
   assert.deepEqual(r.body.removed, ['pages/pag-pslg.json']);
   assert.deepEqual(read(root, 'routes.json').redirects, [
-    { from: '/people/:person/', to: '/about/' },
+    { from: '/people/[person]/', to: '/about/' },
   ]);
   // an item link of a deleted [param] page: broken (the build warns), not rewritten
   assert.deepEqual(read(root, 'header.json').header[2].item, {
@@ -155,17 +154,13 @@ test('delete: to the parent (default), to a chosen page, or gone', () => {
     id: 'itm-noor',
   });
   assert.equal(r.body.broken, 1);
-  assert.equal(
-    pagesOp(site(), { op: 'delete', id: 'people', redirect: '/people/team/' }).status,
-    400,
-  );
+  assert.equal(pagesOp(site(), { op: 'delete', id: 'people', redirect: '/people/' }).status, 400);
   assert.equal(pagesOp(site(), { op: 'delete', id: 'about', redirect: '/nope/' }).status, 400);
 
-  root = site([{ from: '/crew/', to: '/people/team/' }]);
+  root = site([{ from: '/crew/', to: '/people/' }]);
   r = pagesOp(root, { op: 'delete', id: 'people', redirect: null });
   assert.deepEqual(read(root, 'routes.json').redirects, []); // gone: no redirect to it either
-  // links to it stay (the build's link check finds them); its menu items went (header.json)
-  assert.equal(r.body.broken, 2);
+  // links to it stay (the build's link check finds them); its menu item went (header.json)
   assert.equal(JSON.stringify(read(root, 'header.json')).includes('pag-peop'), false);
   assert.equal(r.body.links, 0);
 });
@@ -199,7 +194,7 @@ test('an item slug change: its page redirects; links by id need nothing', () => 
 test('_redirects: one line per path, with and without its slash; build warnings', () => {
   const list = [
     { from: '/old/', to: '/new/' },
-    { from: '/p/:person/', to: '/people/:person/', status: 302 },
+    { from: '/p/[person]/', to: '/people/[person]/', status: 302 },
     { from: '/x.html', to: 'https://example.com' },
   ];
   assert.equal(
@@ -212,7 +207,7 @@ test('_redirects: one line per path, with and without its slash; build warnings'
       '/x.html https://example.com 301',
     ].join('\n'),
   );
-  const paths = new Set(['/', '/new/', '/people/:person/', '/about/']);
+  const paths = new Set(['/', '/new/', '/people/[person]/', '/about/']);
   const out = buildRedirects(
     [...list, { from: '/about/', to: '/' }, { from: '/a/', to: '/b/' }],
     paths,
@@ -265,7 +260,7 @@ test("a source's page ({back}) is the page that shows the source, wherever it is
       config: { template: 'preset:row', columns: '1' },
     }),
   };
-  const routing = { routes: { '/models/:person/': { page: 'pag-mdls', source: 'people' } } };
+  const routing = { routes: { '/models/[person]/': { page: 'pag-mdls', source: 'people' } } };
   assert.equal(sourcePage({ pages, routing }, 'people'), '/models/');
   assert.equal(sourcePage({ pages, routing }, 'projects'), '/work/');
   assert.equal(sourcePage({ pages, routing }, 'places'), '/places/');
@@ -304,22 +299,23 @@ function nestedSite(redirects) {
   );
 }
 
-test('nested [param] pages: a rename moves every level by its pattern', () => {
+test('nested [param] pages: a new slug moves the [param] pages that live in it, by pattern', () => {
   const root = nestedSite();
-  const r = pagesOp(root, { op: 'rename', id: 'people', name: 'models' });
+  const r = pagesOp(root, { op: 'slug', id: 'people/[person]', slug: 'models/[person]' });
   assert.equal(r.status, 200, r.body.error);
   assert.deepEqual(read(root, 'routes.json').redirects, [
-    { from: '/people/', to: '/models/' },
-    { from: '/people/:person/', to: '/models/:person/' },
-    { from: '/people/:person/:year/', to: '/models/:person/:year/' },
+    { from: '/people/[person]/', to: '/models/[person]/' },
+    { from: '/people/[person]/[year]/', to: '/models/[person]/[year]/' },
   ]);
-  assert.deepEqual([...sitePaths(readContentDir(root))].filter((p) => p.includes(':')).sort(), [
-    '/models/:person/',
-    '/models/:person/:year/',
+  assert.deepEqual([...sitePaths(readContentDir(root))].filter(isPattern).sort(), [
+    '/models/[person]/',
+    '/models/[person]/[year]/',
   ]);
+  // they live in it: a slug without a [param] last leaves them nowhere
+  assert.equal(pagesOp(root, { op: 'slug', id: 'models/[person]', slug: 'models' }).status, 400);
 });
 
-test('nested [param] pages: delete one level, to the same outer item by default', () => {
+test('nested [param] pages: delete one level, to the same outer item when picked', () => {
   const root = nestedSite();
   const file = path.join(root, 'content/en/pages/pag-abou.json');
   fs.writeFileSync(
@@ -333,18 +329,22 @@ test('nested [param] pages: delete one level, to the same outer item by default'
     ),
   );
   // only a pattern above it, not itself or another
-  for (const redirect of ['/people/:person/:year/', '/about/:person/', '/people/:x/'])
+  for (const redirect of ['/people/[person]/[year]/', '/about/[person]/', '/people/[x]/'])
     assert.equal(
       pagesOp(root, { op: 'delete', id: 'people/[person]/[year]', redirect }).status,
       400,
       redirect,
     );
-  const r = pagesOp(root, { op: 'delete', id: 'people/[person]/[year]' });
+  const r = pagesOp(root, {
+    op: 'delete',
+    id: 'people/[person]/[year]',
+    redirect: '/people/[person]/',
+  });
   assert.equal(r.status, 200, r.body.error);
   assert.deepEqual(r.body.removed, ['pages/pag-pyea.json']);
   // one line: each item page goes to its own outer page; links to one follow it
   assert.deepEqual(read(root, 'routes.json').redirects, [
-    { from: '/people/:person/:year/', to: '/people/:person/' },
+    { from: '/people/[person]/[year]/', to: '/people/[person]/' },
   ]);
   assert.equal(pageAt(root, 'about').sections[0].widgets[0].config.link.href, '/people/noor/');
   // No redirect: none (its pages are 404s)
@@ -356,24 +356,26 @@ test('nested [param] pages: delete one level, to the same outer item by default'
   assert.deepEqual(read(gone, 'routes.json').redirects, []);
 });
 
-test('top-level [param] pages: delete to the nearest page (default) or one picked', () => {
+test('top-level [param] pages: delete takes the ones in it, to home (default) or one picked', () => {
   const root = nestedSite();
-  assert.equal(pagesOp(root, { op: 'delete', id: 'people/[person]' }).status, 200);
+  const r = pagesOp(root, { op: 'delete', id: 'people/[person]' });
+  assert.equal(r.status, 200, r.body.error);
+  assert.deepEqual(r.body.removed.sort(), ['pages/pag-pslg.json', 'pages/pag-pyea.json']);
   assert.deepEqual(read(root, 'routes.json').redirects, [
-    { from: '/people/:person/', to: '/people/' },
-    { from: '/people/:person/:year/', to: '/people/' },
+    { from: '/people/[person]/', to: '/' },
+    { from: '/people/[person]/[year]/', to: '/' },
   ]);
   const again = nestedSite();
   pagesOp(again, { op: 'delete', id: 'people/[person]', redirect: '/about/' });
   assert.deepEqual(read(again, 'routes.json').redirects, [
-    { from: '/people/:person/', to: '/about/' },
-    { from: '/people/:person/:year/', to: '/about/' },
+    { from: '/people/[person]/', to: '/about/' },
+    { from: '/people/[person]/[year]/', to: '/about/' },
   ]);
 });
 
 test('rename a param: the URLs stay, the levels in it keep matching, redirects follow', () => {
   const root = nestedSite([
-    { from: '/p/:person/:year/', to: '/people/:person/:year/' },
+    { from: '/p/[person]/[year]/', to: '/people/[person]/[year]/' },
     { from: '/old/', to: '/about/' },
   ]);
   const urls = () =>
@@ -381,7 +383,8 @@ test('rename a param: the URLs stay, the levels in it keep matching, redirects f
       .map((r) => r.path)
       .sort();
   const before = urls();
-  const op = (id, name) => pagesOp(root, { op: 'rename', id, name });
+  const op = (id, name) =>
+    pagesOp(root, { op: 'slug', id, slug: id.replace(/\[[a-z-]+\]$/, `[${name}]`) });
   // not valid, the same, used above it or in it
   for (const name of ['Model', '1x', '', 'person', 'year'])
     assert.equal(op('people/[person]', name).status, 400, name);
@@ -400,7 +403,7 @@ test('rename a param: the URLs stay, the levels in it keep matching, redirects f
   ]);
   assert.deepEqual(urls(), before);
   assert.deepEqual(read(root, 'routes.json').redirects, [
-    { from: '/p/:model/:year/', to: '/people/:model/:year/' },
+    { from: '/p/[model]/[year]/', to: '/people/[model]/[year]/' },
     { from: '/old/', to: '/about/' },
   ]);
   // back again
@@ -423,20 +426,20 @@ test('rename a param: the URLs stay, the levels in it keep matching, redirects f
 });
 
 test('multi-param patterns: in and out of _redirects', () => {
-  const list = [{ from: '/p/:person/:year/', to: '/people/:person/:year/' }];
-  assert.deepEqual(buildRedirects(list, new Set(['/people/:person/:year/'])).warnings, []);
+  const list = [{ from: '/p/[person]/[year]/', to: '/people/[person]/[year]/' }];
+  assert.deepEqual(buildRedirects(list, new Set(['/people/[person]/[year]/'])).warnings, []);
   assert.match(redirectsText(list), /^\/p\/:person\/:year\/ \/people\/:person\/:year\/ 301$/m);
   // a moved pattern covers the item pages it fits, at any depth (no line of their own)
   const { list: moved } = moveRedirects(
     [],
     new Map([
-      ['/people/:person/:year/', '/models/:person/:year/'],
+      ['/people/[person]/[year]/', '/models/[person]/[year]/'],
       ['/people/noor/2024/', '/models/noor/2024/'],
       ['/people/noor/x/y/', '/models/noor/x/y/'],
     ]),
   );
   assert.deepEqual(
     moved.map((r) => r.from),
-    ['/people/:person/:year/', '/people/noor/x/y/'],
+    ['/people/[person]/[year]/', '/people/noor/x/y/'],
   );
 });

@@ -67,8 +67,7 @@ export const openSources = ({ file = '', index = 0, edit = null } = {}) => {
 export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
   openModal('widgets', { at, types, onpick, ...rest });
 
-export const openAddPage = ({ level = '', linked = true } = {}) =>
-  openModal('addPage', { level, linked });
+export const openAddPage = () => openModal('addPage', {});
 
 export const openMakeSynced = ({ file, at }) => openModal('makeSynced', { file, at });
 

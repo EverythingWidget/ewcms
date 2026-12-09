@@ -12,7 +12,6 @@ const DIR = 'src/editor/svelte';
 const ALLOW = {
   'Button.svelte': 'the primitive: its root is the native button',
   'ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
-  'PagesList.svelte': 'page rows, out of scope (later pass)',
   'PageRow.svelte': 'the page row: its open button and grip',
   'AnimLibrary.svelte': 'animations section, later pass',
   'WidgetRow.svelte': 'widget list row (.brow), out of scope',

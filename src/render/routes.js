@@ -9,9 +9,9 @@
  *   "/"                     home ("/404/" is 404.html)
  *   "/people/"              /people/
  *   "/people/whatever/"     a fixed page; when an item has the same slug, this one wins over
- *                           the :param route
- *   "/people/:person/"      a [param] page: one page per item its main widget matches
- *   "/people/:person/:year/"  a [param] page in a [param] page: for each page of the one
+ *                           the [param] route
+ *   "/people/[person]/"     a [param] page: one page per item its main widget matches
+ *   "/people/[person]/[year]/"  a [param] page in a [param] page: for each page of the one
  *                           around it, one per value of its own
  *
  * Which pages a [param] page has: its main widget decides ("main": "<widget id>", a From URL
@@ -143,8 +143,8 @@ const byTree = (a, b) => {
  * unbuilt (the editor and its preview): a [param] page that builds no pages still gets routes
  * to edit it on, marked `unbuilt` (noindex): with the main widget's rules that can match (a
  * broken one left out); its own param without one, one per page around it at its pattern
- * ("/people/noor/:year/", its first item); no main widget to go by, one at its pattern
- * ("/people/:person/", no item).
+ * ("/people/noor/[year]/", its first item); no main widget to go by, one at its pattern
+ * ("/people/[person]/", no item).
  */
 export function buildRoutes(content, { unbuilt = false } = {}) {
   const { site = {}, pages = {}, sources = {}, header = {} } = content;
@@ -263,11 +263,11 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       const mine = query(list, where, at.params, { schema, refs: refsOf(at) });
       if (!property) {
         // unbuilt, its own param matching nothing: one page to edit it on, at its pattern
-        // under the page around it ("/people/noor/:year/"), its first item shown
+        // under the page around it ("/people/noor/[year]/"), its first item shown
         const item = mine[0] ?? null;
         out.push({
           name: `[${param}]`,
-          path: `${at.path}:${param}/`,
+          path: `${at.path}[${param}]/`,
           params: { ...at.params },
           items: { ...at.items },
           item,
