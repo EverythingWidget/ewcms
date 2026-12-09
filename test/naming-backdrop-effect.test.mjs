@@ -53,7 +53,7 @@ test('closeOnOutsideClick: a click on the dialog itself (its backdrop) closes it
   off();
   assert.equal(on.click, undefined);
   for (const f of [
-    'AddPageModal',
+    'Modal',
     'ItemModal',
     'PreviewModal',
     'PublishModal',

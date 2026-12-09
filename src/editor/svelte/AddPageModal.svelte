@@ -289,8 +289,4 @@
   :global(.add-page-modal__note.is-error) {
     color: var(--c-danger);
   }
-
-  .add-page-modal .modal__actions {
-    margin-top: 0;
-  }
 </style>

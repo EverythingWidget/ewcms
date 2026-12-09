@@ -117,7 +117,10 @@ test('timing: its own values and Customize timing; the reset arrow, dimmed inher
   assert.match(field, /inert=\{view === 'inherit'\}/);
   assert.match(field, /view === 'inherit' && 'is-inherit'/);
   assert.match(field, /view === 'dim' && 'is-dim'/);
-  assert.match(src('MotionField.svelte'), /view=\{mine \? 'edit' : 'dim'\}|view=\{custom \? 'edit' : 'inherit'\}|\{view\}/);
+  assert.match(
+    src('MotionField.svelte'),
+    /view=\{mine \? 'edit' : 'dim'\}|view=\{custom \? 'edit' : 'inherit'\}|\{view\}/,
+  );
   // the Scroll field: after Scroll start and Scrub, only with them; always bright, no reset or dot
   assert.match(
     wm,
@@ -172,7 +175,7 @@ test('animated elements: under their widget, each with its motion editor; the fi
   const sl = src('SectionsList.svelte');
   assert.match(
     sl,
-    /const outside = \$derived\(items\.filter\(\(it\) => !it\.el\.closest\('\[data-widget\]'\)\)\);/,
+    /const outside = \$derived\(\s*items\.filter\(\(it\) => !it\.el\.closest\('\[data-widget\]'\) && !it\.el\.closest\('\[data-synced\]'\)\),\s*\);/,
   );
   // after Add section
   assert.ok(
@@ -200,7 +203,10 @@ test("a widget card's motion: 4px under its row, 12px at the sides and below", (
 
 test("opening and closing a widget card and its element list: the Collapsible's speed and ease", async () => {
   const g = src('../lib/grow.js');
-  assert.match(g, /export const OPEN = \{ duration: parseFloat\(T\.durBase\), ease: 'power2\.out' \};/);
+  assert.match(
+    g,
+    /export const OPEN = \{ duration: parseFloat\(T\.durBase\), ease: 'power2\.out' \};/,
+  );
   assert.match(g, /import \{ T \} from '\.\.\/ui-tokens\.js';/);
   assert.match(g, /import \{ cubicOut \} from 'svelte\/easing';/); // power2.out's curve
   assert.match(src('Collapsible.svelte'), /gsap\.fromTo\([\s\S]{0,200}\.\.\.OPEN,/);

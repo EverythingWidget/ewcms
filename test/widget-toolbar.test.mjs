@@ -63,14 +63,14 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
   );
   assert.match(
     body,
-    /<Button\s+variant="ghost"\s+icon="plus"\s+aria-label="Add widget to \{title\}"\s+title="Add widget to this section"\s+aria-haspopup="dialog"\s+disabled=\{!on\}\s+onclick=\{\(\) => onadd\(at\)\}/,
+    /<Button\s+variant="ghost"\s+icon="plus"\s+aria-label="Add widget to \{title\}"\s+title="Add widget to this section"\s+aria-haspopup="dialog"\s+disabled=\{!on \|\| locked\}\s+onclick=\{\(\) => onadd\(at\)\}/,
   );
   // no + Add widget text button there (a template's addOnly keeps its own)
   assert.doesNotMatch(body, /stb__add|>Add widget/);
   // its display name: the typed name, else "Section N"
   assert.match(
     st,
-    /const title = \$derived\(\(s && typeof s\.name === 'string' && s\.name\.trim\(\)\) \|\| `Section \$\{at \+ 1\}`\);/,
+    /const title = \$derived\(\s*(?:s\?\.synced\s*\?[^\n]*\n\s*:\s*)?\(s && typeof s\.name === 'string' && s\.name\.trim\(\)\)\s*\|\|\s*`Section \$\{at \+ 1\}`,\s*\);/,
   );
   // .stb__name keeps its casing; .stb__count (a widget's IMAGE) stays uppercase
   const css = (cls) => st.slice(st.indexOf(`.${cls} {`), st.indexOf('}', st.indexOf(`.${cls} {`)));
