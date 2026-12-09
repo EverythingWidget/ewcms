@@ -12,7 +12,12 @@
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome-cdp.mjs';
+
+const FONT_READY = fileURLToPath(
+  new URL('../src/editor/lib/font-ready.js', import.meta.url),
+).replace(/\\/g, '/');
 
 const args = process.argv.slice(2);
 const opt = { out: 'editor.png', width: 1440, height: 900, dpr: 1 };
@@ -79,6 +84,22 @@ try {
     await evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
     await ready();
   }
+  // fonts: wait for them, also in the preview frame, and load again any face whose request
+  // headless Chrome cancelled (src/editor/lib/font-ready.js)
+  const fonts = await evaluate(`(async () => {
+    const { fontsReady } = await import('/@fs/' + ${JSON.stringify(FONT_READY)});
+    const report = await fontsReady(document);
+    for (const frame of document.querySelectorAll('iframe')) {
+      try {
+        if (frame.contentDocument) await fontsReady(frame.contentDocument);
+      } catch {}
+    }
+    return report;
+  })()`);
+  if (fonts?.recovered?.length)
+    console.error(
+      `editor-shot: loaded again after a cancelled request: ${fonts.recovered.join(', ')}`,
+    );
   const out = resolve(opt.out);
   mkdirSync(dirname(out), { recursive: true });
   await png(out);

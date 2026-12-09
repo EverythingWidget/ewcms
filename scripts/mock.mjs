@@ -16,12 +16,17 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync, openSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome-cdp.mjs';
 import { loadState } from '../sandbox/kit/ready.js';
 import { dirname, join, resolve } from 'node:path';
 import { enginePath, mockSite } from '../src/cli/engine.mjs';
 import { MOCKS_DIR, MOCK_PORT, PID_FILE } from './mock-api.mjs';
 import { variantFile } from '../sandbox/kit/variants.js';
+
+const FONT_READY = fileURLToPath(
+  new URL('../src/editor/lib/font-ready.js', import.meta.url),
+).replace(/\\/g, '/');
 
 const args = process.argv.slice(2);
 const names = [];
@@ -156,6 +161,8 @@ try {
       await evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
       box = await measure();
     }
+    // fonts again, just before the shot: the page may have drawn more since it got ready
+    await evaluate(`import('/@fs/' + ${JSON.stringify(FONT_READY)}).then((m) => m.fontsReady())`);
     mkdirSync(dirname(out), { recursive: true });
     await png(out, box);
     console.log(out);

@@ -39,6 +39,8 @@ the component's name and read that bullet only:
   might pick side by side in the first screenshot, so it takes as few rounds as possible.
 - **Screenshots: at most one crop per screenshot, no zooms** unless something looks wrong. Keep
   only the delivered sheet; don't save crops or intermediate shots.
+- **Scope: show only the setting or component being changed,** not the whole editor panel
+  around it, unless Eeliya asks for the full panel.
 - Make them **on the PC Eeliya is using**, not on your own machine:
   - Home PC (Windows): repo at `S:\eeliyarasta-website` → `S:\eeliyarasta-website\sandbox\mocks\`
   - Work PC (WSL): repo at `~/work/eeliyarasta-website` inside WSL (commands start in Windows

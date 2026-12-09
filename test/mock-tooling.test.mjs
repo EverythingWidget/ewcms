@@ -125,3 +125,17 @@ test('screenshots are DPR 1 by default: npm run mock and launchChrome; --dpr N a
   for (const f of ['scripts/mock.mjs', 'scripts/chrome-cdp.mjs', 'scripts/editor-shot.mjs'])
     assert.doesNotMatch(read(f), /(?:dpr|deviceScaleFactor)[:=]\s*2\b/);
 });
+
+test('mock and editor:shot make the fonts ready (cancelled faces loaded again) before the shot', () => {
+  // headless Chrome sometimes cancels a stylesheet's font request (net::ERR_ABORTED): the face
+  // is "error", yet document.fonts.ready resolves and document.fonts.status is "loaded"
+  const sandbox = read('sandbox/main.js');
+  assert.match(sandbox, /await fontsReady\(\);[\s\S]*window\.__mockReady = true;/);
+  const mock = read('scripts/mock.mjs');
+  const editor = read('scripts/editor-shot.mjs');
+  for (const src of [mock, editor]) {
+    const fonts = src.lastIndexOf('m.fontsReady(') >= 0 ? src.lastIndexOf('m.fontsReady(') : src.lastIndexOf('fontsReady(document)');
+    assert.ok(fonts > 0, 'calls fontsReady');
+    assert.ok(fonts < src.lastIndexOf('await png('), 'fontsReady runs before the PNG');
+  }
+});

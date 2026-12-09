@@ -24,6 +24,7 @@
  */
 import { mount } from 'svelte';
 import { settled } from './kit/ready.js';
+import { fontsReady } from '../src/editor/lib/font-ready.js';
 import { pickVariants } from './kit/variants.js';
 import './viewer.css';
 
@@ -115,7 +116,9 @@ async function main() {
   if (names.length) await mocks();
   else mount((await import('./Viewer.svelte')).default, { target: root });
   await settled(); // what a mock loads first (kit/ready.js hold)
-  await document.fonts.ready;
+  // fonts settled, and a face whose request headless Chrome cancelled loaded again from its
+  // bytes (lib/font-ready.js)
+  await fontsReady();
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   window.__mockReady = true;
 }
