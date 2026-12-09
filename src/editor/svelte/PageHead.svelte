@@ -4,8 +4,7 @@
   import { openPreviewModal } from './modals.svelte.js';
   import { pathOfId } from '../../render/routes.js';
   import { pageIds, titleOf } from '../lib/pages.js';
-  import { SITE_PARTS } from '../lib/site-parts.js';
-  import { TEMPLATES_PANEL } from '../areas.js';
+  import { EDIT_PANEL, TEMPLATES_PANEL, areaOf } from '../areas.js';
   import { pageFile, paramsOf, syncedFile, templateFile } from '../../render/files.js';
   import { syncedUsesLabel } from '../lib/page-entries.js';
   import { mainProblem } from '../../render/layout/source.js';
@@ -35,7 +34,7 @@
       ? 'Templates'
       : isSynced
         ? 'Synced section'
-        : (SITE_PARTS.find((p) => p.id === t?.id)?.sub ?? ''),
+        : (areaOf(t?.id)?.subtitle() ?? ''),
   );
 
   const isItemTemplate = $derived(t?.kind === 'item-template');
@@ -50,8 +49,15 @@
           )
         : '',
   );
+  const isPart = $derived(t?.kind === 'part');
   const backLabel = $derived(
-    isItemTemplate ? backLabelOf(ui.originStack, nameOf) : isSynced ? 'Done' : 'Back to pages',
+    isItemTemplate
+      ? backLabelOf(ui.originStack, nameOf)
+      : isSynced
+        ? 'Done'
+        : isPart
+          ? 'Back to areas'
+          : 'Back to pages',
   );
   const back = () =>
     ((origins.length || (isSynced && ui.originStack.length)) && actions.returnToOrigin?.()) ||
@@ -59,7 +65,8 @@
 
   function list() {
     if (isItemTemplate) return actions.setPanel(TEMPLATES_PANEL);
-    if (ui.panel !== 'pages') actions.setPanel('pages');
+    if (isPart) return actions.setPanel('areas');
+    if (ui.panel !== EDIT_PANEL) actions.setPanel(EDIT_PANEL);
     setMode('browse');
   }
 
@@ -70,7 +77,7 @@
   const entry = () => ui.pages.find((e) => e.template === id);
   function toMain() {
     const main = live.get(pageFile(id, live.files), '/main');
-    if (ui.panel !== 'pages') actions.setPanel('pages');
+    if (ui.panel !== EDIT_PANEL) actions.setPanel(EDIT_PANEL);
     setMode('edit');
     closeSectionPopup();
     const has = problem?.kind !== 'none';

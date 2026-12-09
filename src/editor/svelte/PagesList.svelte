@@ -16,7 +16,6 @@
   import { plural } from '../lib/format.js';
   import { syncedOp, templatesOp } from '../source.js';
   import { usesOf } from '../../widgets/list/template-uses.js';
-  import { SITE_PARTS } from '../lib/site-parts.js';
   import Hint from './Hint.svelte';
 
   let { live, actions, area = 'pages', showHead = true } = $props();
@@ -404,10 +403,6 @@
       {#if slotBefore === null}{@render slot()}{/if}
     </ul>
 
-    {@render head('Site parts')}
-    <ul class="pl-rows" data-parts>
-      {#each SITE_PARTS as p (p.id)}{@render row({ ...p, part: true })}{/each}
-    </ul>
     {@render head('Synced sections', synced.length)}
     <ul class="pl-rows" data-synced>
       {#each synced as p (p.id)}{@render row(p)}{/each}

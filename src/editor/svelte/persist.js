@@ -3,7 +3,7 @@ import { editorHref } from '../lib/editor-url.js';
 import { ui, previewClicks, pickElement, selectText } from './ui.svelte.js';
 import { sourceIdOf } from '../../render/files.js';
 import { isOpen, pushed } from './modals.svelte.js';
-import { MOVED_OUT, PANELS, panelOf, sectionKeyOf } from '../areas.js';
+import { EDIT_PANELS, MOVED_OUT, PANELS, areaOf, panelOf, partOf, sectionKeyOf } from '../areas.js';
 
 const KEY = 'editor:ui';
 const KEPT = ['sources', 'media'];
@@ -14,7 +14,10 @@ function pageTabOf(tab) {
   if (tab === 'element-motion') return 'sections';
   return tab;
 }
-const VIEWS = { header: 'Header', footer: 'Footer' };
+// the part a stored or typed panel opens: an old "pages" panel with a Header view is now the
+// Header area (?view=header, a saved session)
+const partTarget = (id) =>
+  partOf(id) && { kind: 'part', id, title: areaOf(id).label };
 
 let bridge, live;
 let saved = null;
@@ -33,14 +36,8 @@ function readState() {
   state.panel = panelOf(state.panel);
   const tab = panelOf(q.get('tab'));
   if (q.has('tab')) state.panel = PANELS.includes(tab) ? tab : 'areas';
-  if (q.has('view')) {
-    state.part = VIEWS[q.get('view')] && {
-      kind: 'part',
-      id: q.get('view'),
-      title: VIEWS[q.get('view')],
-    };
-    if (state.part && !q.has('tab')) state.panel = 'pages';
-  }
+  if (q.has('view')) state.part = partTarget(q.get('view'));
+  if (state.part && (!q.has('tab') || state.panel === 'pages')) state.panel = state.part.id;
   if (q.has('source')) {
     state.sources = {
       file: `sources/${q.get('source')}.json`,
@@ -62,8 +59,8 @@ function readState() {
   if (q.has('pages')) {
     if (!q.has('tab')) state.panel = 'pages';
     state.mode = 'browse';
-  } else if (q.get('tab') === 'pages' || state.part) state.mode = 'edit';
-  if (state.panel && state.panel !== 'pages') state.mode = 'browse';
+  } else if (q.get('tab') === 'pages' || state.part || partOf(state.panel)) state.mode = 'edit';
+  if (state.panel && !EDIT_PANELS.includes(state.panel)) state.mode = 'browse';
   if (q.has('animation')) {
     const moved = MOVED_OUT[q.get('tab')]?.animation;
     if (!q.has('tab') || moved) state.panel = moved || 'animations';
@@ -78,8 +75,9 @@ export function restoreUi(preview, content) {
   saved = readState();
   if (PANELS.includes(saved.panel)) ui.panel = saved.panel;
   if (PAGE_TABS.includes(pageTabOf(saved.pageTab))) ui.pageTab = pageTabOf(saved.pageTab);
-  if (['browse', 'edit'].includes(saved.mode) && ui.panel === 'pages') ui.mode = saved.mode;
-  if (saved.part && ui.mode === 'edit') ui.target = saved.part;
+  if (['browse', 'edit'].includes(saved.mode) && EDIT_PANELS.includes(ui.panel)) ui.mode = saved.mode;
+  if (partOf(ui.panel)) ui.target = saved.part?.id === ui.panel ? saved.part : partTarget(ui.panel);
+  else if (saved.part && ui.mode === 'edit') ui.target = saved.part;
   ui.sections = Object.fromEntries(
     Object.entries(saved.sections || {}).map(([k, v]) => {
       const key = sectionKeyOf(k);
@@ -149,7 +147,6 @@ export function writeUrl() {
   const q = url.searchParams;
   const set = (key, value) => (value ? q.set(key, value) : q.delete(key));
   set('tab', ui.panel);
-  set('view', ui.target?.kind === 'part' && ui.target.id);
   const { file, index } = ui.sources;
   const list = isOpen('sources') && file ? live.current(file)?.items : null;
   set('source', list && sourceIdOf(file));

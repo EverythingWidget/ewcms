@@ -74,7 +74,7 @@ test('no top tabs (the areas instead); page tabs Sections | Page motion | Style 
 
 test('URL tabs are ui.panel: areas, pages, theme, animations, site-settings; clicks: arrange, visitor', () => {
   const p = read('editor/svelte/persist.js');
-  assert.match(p, /import \{ MOVED_OUT, PANELS, panelOf, sectionKeyOf \} from '\.\.\/areas\.js';/);
+  assert.match(p, /import \{ EDIT_PANELS, MOVED_OUT, PANELS, areaOf, panelOf, partOf, sectionKeyOf \} from '\.\.\/areas\.js';/);
   assert.match(p, /set\('tab', ui\.panel\)/);
   const u = read('editor/svelte/ui.svelte.js');
   // browse or edit (ui.mode) is the one source: browse is visitor clicks
@@ -151,15 +151,9 @@ test('+ Property: source counts are "Count of a source", not properties; Sources
   assert.doesNotMatch(read('editor/svelte/SourcesModal.svelte'), /explorer\.field/);
 });
 
-test('PageHead: Templates and site-part lines; the pages list uses the shared SITE_PARTS', () => {
+test('PageHead: Templates and site-part lines come from the areas', () => {
   const head = read('editor/svelte/PageHead.svelte');
   assert.match(head, /kind === 'item-template'\s*\? 'Templates'/);
-  assert.match(head, /SITE_PARTS\.find/);
+  assert.match(head, /areaOf\(t\?\.id\)\?\.subtitle\(\)/);
   assert.match(head, /padding: var\(--space-3\) var\(--space-3\) var\(--space-2\)/);
-  const parts = read('editor/lib/site-parts.js');
-  assert.match(parts, /The menu, logo and button/);
-  assert.match(parts, /Its sections and widgets/);
-  const list = read('editor/svelte/PagesList.svelte');
-  assert.match(list, /from '\.\.\/lib\/site-parts\.js'/);
-  assert.doesNotMatch(list, /const SITE_PARTS/);
 });

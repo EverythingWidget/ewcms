@@ -22,7 +22,7 @@ one page, and a reference with keys other than `id`, `synced` and `enabled`; the
 hold one. Deleting a synced section a page still shows is refused, naming the pages
 (`POST /__editor/synced`).
 
-**In the editor:** Pages lists **Synced sections N** under Site parts, each with "Used on N
+**In the editor:** Pages lists **Synced sections N** under the pages, each with "Used on N
 pages", Duplicate and Delete (off while in use); a click opens it in its own view
 (`/__synced/<id>/`). On a page it is a locked, dimmed card "Synced · <name>" with Edit and
 Detach (a copy of its own, new ids, one undo step). **Add section** offers Empty section, then

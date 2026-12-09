@@ -2,8 +2,9 @@
   // A page's slug, its URL's one source (page settings): typed whole, saved with Change. A
   // [param] page picks its source here too.
   import Button from './Button.svelte';
+  import Field from './Field.svelte';
   import SlugField from './SlugField.svelte';
-  import { cleanSlug, isTemplate, pageIdOf, slugProblem } from '../../render/files.js';
+  import { cleanSlug, isTemplate, pageIdOf, parentId, slugProblem } from '../../render/files.js';
   import { routeByKey } from '../../render/route-table.js';
   import { pathOfId } from '../../render/routes.js';
   import { FIXED, pageIds } from '../lib/pages.js';
@@ -40,6 +41,11 @@
           : `Its URL: ${pathOfId(slug)}`,
   );
   const missing = $derived(isTemplate(slug) && !source);
+  // a page with pages one level under its slug can step aside: its URL opens the first of them
+  const hasSubs = $derived(
+    !fixed && !isTemplate(id ?? '') && pageIds(files).some((k) => k !== id && !isTemplate(k) && parentId(k) === id),
+  );
+  const ownPage = $derived(files[file]?.ownPage !== false);
 
   async function save(e) {
     e.preventDefault();
@@ -78,3 +84,19 @@
     {/if}
   </SlugField>
 </form>
+{#if hasSubs}
+  <Field
+    label="Has its own page"
+    type="boolean"
+    value={ownPage}
+    unsaved={live.changed(file, '/ownPage')}
+    onvalue={(on) =>
+      live.store.set(file, '/ownPage', on ? undefined : false, {
+        key: `text:${file}#/ownPage`,
+        source: 'panel',
+      })}
+    help={ownPage
+      ? undefined
+      : `${pathOfId(id)} sends visitors to the first page under it (a 302); it is out of the sitemap.`}
+  />
+{/if}

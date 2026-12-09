@@ -19,18 +19,19 @@ import {
   sectionKeyOf,
 } from '../src/editor/areas.js';
 import { loadUi } from '../scripts/load-ui.mjs';
-import { SITE_PARTS } from '../src/editor/lib/site-parts.js';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
-test('the areas, in order: Pages, Media, Sources, Theme, Templates, Animations, Site settings, History', () => {
+test('the areas, in order: Pages, Header, Footer, Media, Sources, Theme, Templates, Animations, Site settings, History', () => {
   assert.deepEqual(
     AREAS.map((a) => a.label),
-    ['Pages', 'Media', 'Sources', 'Theme', 'Templates', 'Animations', 'Site settings', 'History', 'About'],
+    ['Pages', 'Header', 'Footer', 'Media', 'Sources', 'Theme', 'Templates', 'Animations', 'Site settings', 'History', 'About'],
   );
   // where each opens: the side panel, a window over the editor, or nothing yet
   assert.deepEqual(Object.fromEntries(AREAS.map((a) => [a.id, opensIn(a)])), {
     pages: 'panel',
+    header: 'panel',
+    footer: 'panel',
     media: 'window',
     sources: 'window',
     theme: 'panel',
@@ -42,6 +43,8 @@ test('the areas, in order: Pages, Media, Sources, Theme, Templates, Animations, 
   });
   assert.deepEqual(Object.fromEntries(AREAS.map((a) => [a.id, a.status])), {
     pages: 'ready',
+    header: 'ready',
+    footer: 'ready',
     media: 'ready',
     sources: 'ready',
     theme: 'ready',
@@ -52,7 +55,7 @@ test('the areas, in order: Pages, Media, Sources, Theme, Templates, Animations, 
     about: 'ready',
   });
   // ui.panel's values: the list, then the side panel's areas (one name each: id = state value)
-  assert.deepEqual(PANELS, ['areas', 'pages', 'theme', 'templates', 'animations', 'site-settings']);
+  assert.deepEqual(PANELS, ['areas', 'pages', 'header', 'footer', 'theme', 'templates', 'animations', 'site-settings']);
   assert.ok(PANELS.includes(EDIT_PANEL) && PANELS.includes(TEMPLATES_PANEL));
   assert.equal(areaOf('site-settings').label, 'Site settings');
   // an old 'settings' (a link, a session) is site-settings
@@ -76,7 +79,7 @@ test('the areas, in order: Pages, Media, Sources, Theme, Templates, Animations, 
 test('a record is the whole area: id, label, icon, subtitle, status, what it opens', () => {
   for (const a of AREAS) {
     assert.deepEqual(
-      Object.keys(a).filter((k) => k !== 'highlight'),
+      Object.keys(a).filter((k) => k !== 'highlight' && k !== 'part'),
       ['id', 'label', 'icon', 'subtitle', 'status', 'opens'],
       a.id,
     );
@@ -96,7 +99,9 @@ test('a record is the whole area: id, label, icon, subtitle, status, what it ope
 test("each area's second line says what it holds, counted", () => {
   const n = { pages: 5, images: 35, sources: 3, items: 10, templates: 7 };
   const s = (id) => areaOf(id).subtitle(n);
-  assert.equal(s('pages'), 'Site parts and 5 pages');
+  assert.equal(s('pages'), '5 pages');
+  assert.equal(s('header'), 'The menu, logo and button');
+  assert.equal(s('footer'), 'Its sections and widgets');
   assert.equal(s('media'), '35 images');
   assert.equal(s('sources'), '3 sources, 10 items');
   assert.equal(s('theme'), 'Color, typography and layout');
@@ -132,13 +137,13 @@ test('no switch on area ids or panel values: App and AreaList follow the record'
   assert.match(list, /\{area\.subtitle\(counts\)\}/);
 });
 
-test('the editor opens on the areas; only Pages edits', async () => {
+test('the editor opens on the areas; only Pages, Header and Footer edit', async () => {
   const { ui } = await loadUi();
   assert.equal(ui.panel, 'areas');
   assert.equal(ui.mode, 'browse');
   assert.match(
     src('main.js'),
-    /if \(panel !== 'pages' && ui\.mode !== 'browse'\) setMode\('browse'\);/,
+    /else if \(panel !== EDIT_PANEL && ui\.mode !== 'browse'\) setMode\('browse'\);/,
   );
 });
 
@@ -294,10 +299,10 @@ test('every area but the list has the head back to it (AreaHead: ← Back to are
   assert.match(src('svelte/ThemePanel.svelte'), /<AreaHead id="theme" \{actions\} \/>/);
 });
 
-test('Pages: the flat page list, then Site parts (Header, Footer), then Synced sections; no empty icon column', () => {
+test('Pages: the flat page list, then Synced sections; no empty icon column', () => {
   const list = src('svelte/PagesList.svelte');
   const pages = list.slice(list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={list} data-pages>'));
-  const at = ['bind:this={list}', "head('Site parts')", 'SITE_PARTS', "head('Synced sections'"].map(
+  const at = ['bind:this={list}', "head('Synced sections'"].map(
     (s) => pages.indexOf(s),
   );
   assert.ok(
@@ -358,12 +363,8 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
   assert.match(src('svelte/MotionSettings.svelte'), /key="animations:motion"/);
 });
 
-test("Pages: the site parts are full-length page rows (.prow, the row snippet), not half-width cards", () => {
+test("Pages: the synced sections are full-length page rows (.prow, the row snippet), not half-width cards", () => {
   const list = src('svelte/PagesList.svelte');
-  const parts = list.slice(list.indexOf("head('Site parts')"), list.indexOf("head('Synced sections'"));
-  // after the page list, in the same rows as the pages
-  assert.match(parts, /<ul class="pl-rows" data-parts>/);
-  assert.match(parts, /\{@render row\(\{ \.\.\.p, part: true \}\)\}/);
   // no second copy of the card pattern: no ListItemRow, no two-a-row grid
   assert.doesNotMatch(list, /<ListItemRow|<\/ListItemRow|\.pl-parts\b/);
   assert.doesNotMatch(list, /import ListItemRow/);
@@ -375,12 +376,5 @@ test("Pages: the site parts are full-length page rows (.prow, the row snippet), 
   assert.match(snippet, /ondblopen=\{\(\) => open\(r\)\}/);
   // the second line is the part's quiet line
   assert.match(snippet, /r\.part \? r\.sub : r\.path/);
-  assert.deepEqual(
-    SITE_PARTS.map((p) => [p.id, p.title, p.sub]),
-    [
-      ['header', 'Header', 'The menu, logo and button'],
-      ['footer', 'Footer', 'Its sections and widgets'],
-    ],
-  );
 });
 

@@ -39,8 +39,7 @@ test('HeaderPart: Elements is four collapsible cards', () => {
   assert.match(src, /empty="None"/);
 });
 
-test('site parts: Header subtitle names the logo and button', () => {
-  const parts = read('editor/lib/site-parts.js');
-  assert.doesNotMatch(parts, /\b(card|icon):/);
-  assert.match(parts, /sub: 'The menu, logo and button'/);
+test('areas: Header names the menu, logo and button', async () => {
+  const { areaOf } = await import('../src/editor/areas.js');
+  assert.equal(areaOf('header').subtitle(), 'The menu, logo and button');
 });

@@ -72,7 +72,7 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
 - **Head:** [SEO](seo.md).
 - **Item links** (menu dropdowns, Lists) come from the routes, and an item's `{back}` goes to
   the page that shows its source, so they follow a slug change.
-- **Own page off:** `"ownPage": false` in a page whose slug other slugs start with: its URL has
+- **Own page off** (page settings › **Has its own page**): `"ownPage": false` in a page whose slug other slugs start with: its URL has
   no page of its own and sends visitors to its first page one level under it (the menu's
   order, else the routes') with a 302 (`_redirects`, plus a small redirect page; the dev server
   too), and links to it go straight there. Out of the sitemap. Not for home, 404 or a pattern

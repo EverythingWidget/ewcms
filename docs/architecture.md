@@ -21,7 +21,7 @@ flowchart LR
 
 ## Words
 
-- **Area**: one part of the site in the editor's list of areas: Pages, Media, Sources, Theme,
+- **Area**: one part of the site in the editor's list of areas: Pages, Header, Footer, Media, Sources, Theme,
   Templates, Animations, Site settings, History, About (`src/editor/areas.js`). Each opens from
   there only.
 - **Site settings**: the area of the shared files at the content root (`content/site.json` and

@@ -229,7 +229,7 @@
   {#if path.length === 1 && (entry.items || entry.children?.length)}
     <Field
       edit="{HEADER}#{ptr('all')}"
-      label="Link to the page at the end of the dropdown (empty: none)"
+      label="Link to the page at the top of the dropdown (empty: none)"
       value={entry.all ?? ''}
       unsaved={live.changed(HEADER, ptr('all'))}
       onvalue={(v) => setText(path, 'all', v)}

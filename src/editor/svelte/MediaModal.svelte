@@ -28,7 +28,7 @@
   import { parse } from '../lib/pointer.js';
   import { mediaOp, sizes, upload } from '../source.js';
   import { toast } from './toasts.svelte.js';
-  import { SITE, pageIdOf, sourceIdOf } from '../../render/files.js';
+  import { FOOTER, HEADER, SITE, pageIdOf, sourceIdOf } from '../../render/files.js';
   import { pathOfId } from '../../render/routes.js';
   import Hint from './Hint.svelte';
 
@@ -321,6 +321,8 @@
         edit: null,
       });
     if (u.file === SITE) return actions.setPanel('site-settings');
+    if (u.file === HEADER) return actions.setPanel('header');
+    if (u.file === FOOTER) return actions.setPanel('footer');
     actions.setPanel('pages');
     const id = pageIdOf(u.file, live.files);
     if (id === null) return;

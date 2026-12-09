@@ -127,6 +127,17 @@ test('Set as home page: the "home" pages op for its page; not offered on the hom
   unmount(f.app);
 });
 
+test("a dropdown's 'all' link field says where the link is: at the top", () => {
+  const f = setup();
+  f.fire(f.rowOf('Photography').querySelector('.prow__open'), 'dblclick');
+  const labels = [...document.querySelectorAll('.spop .tf__label')].map((l) => l.textContent);
+  const all = labels.find((t) => /dropdown/.test(t) && /Link to the page/.test(t));
+  assert.ok(all, labels.join(' | '));
+  assert.match(all, /top of the dropdown/);
+  assert.doesNotMatch(all, /end of the dropdown/);
+  unmount(f.app);
+});
+
 test('+ on a top row adds a link inside it and opens it; remove takes the link out', () => {
   const f = setup();
   f.fire(f.rowOf('About').querySelector('[aria-label="Add a link inside About"]'), 'click');

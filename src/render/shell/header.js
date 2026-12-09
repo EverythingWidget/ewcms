@@ -145,7 +145,7 @@ function navItem(ctx, item, i) {
     .map((c) => navPath(ctx, c))
     .filter(Boolean)
     .join(',');
-  // "All photography →" first, as the item's own page is first in the editor's pages list
+  // "All photography →" at the top of the dropdown
   const all = item.all
     ? html`<a class="dropdown__all" ${hrefAttrs(href)}>${label([...at, 'all'], item.all)} <span aria-hidden="true">→</span></a>
             `

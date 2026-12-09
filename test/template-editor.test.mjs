@@ -193,7 +193,6 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
     list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={list} data-pages>'),
   );
   assert.match(templates, /head\('Templates'/);
-  assert.doesNotMatch(templates, /SITE_PARTS/);
   assert.doesNotMatch(read('src/editor/svelte/ThemePanel.svelte'), /<PagesList/);
   assert.match(
     read('src/editor/svelte/TemplatesPanel.svelte'),

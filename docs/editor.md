@@ -16,16 +16,21 @@ opens the editor inside itself (`src/editor/lib/editor-url.js`).
 ## Areas
 
 The editor opens on one list of areas (`src/editor/areas.js`, `AreaList.svelte`), a card per
-part of the site: **Pages**, **Media**, **Sources**, **Theme**, **Templates**, **Animations**,
-**Site settings**, **History**, **About**. Pages, Theme, Templates, Animations and Site
-settings open in the panel, under a head with ← **Back to areas**; Media, Sources and About
+part of the site: **Pages**, **Header**, **Footer**, **Media**, **Sources**, **Theme**,
+**Templates**, **Animations**, **Site settings**, **History**, **About**. Pages, Header, Footer,
+Theme, Templates, Animations and Site settings open in the panel, under a head with
+← **Back to areas**; **Header** and **Footer** open the part itself for editing (the Header's
+tabs are Menu, Elements and Style, the Footer's its sections), so the menu is one click from
+the list; **Done** saves and goes back to the list. Their panel ids are `header` and `footer`
+(`?tab=header`); an older `?view=header`, or a saved `pages` panel with a Header open, opens
+the Header area. Media, Sources and About
 open a window over the editor. History is disabled (**Coming soon**). About shows ewcms's
 version for the site or its update.
 
 ## Page head
 
 The page (or site part) being edited is named over its page tabs (`PageHead.svelte`): a 32×32
-← (**Back to pages**; a template: **Back to theme**), its name, then its slug as a path. A `[param]` page has a **Preview** line under it
+← (**Back to pages**; a site part: **Back to areas**; a template: **Back to theme**), its name, then its slug as a path. A `[param]` page has a **Preview** line under it
 (`Preview noor-vermeer / 2018 ▾`) that opens the item selector (`PreviewModal.svelte`), one
 step per param, each listing only the values under the ones picked before it. The page shown
 is remembered per page (`ui.previewAt`, editor state only). When its main widget can't decide
@@ -41,7 +46,8 @@ The Pages area (`PagesList.svelte`, `src/editor/lib/pages.js`) is a flat list: o
 page, in routes.json's order, each showing its slug (`/about/`, `/people/anna/`, a `[param]`
 page's pattern `/people/[person]/` with its count of pages, "per item · 4"; 0 is amber). No
 tree: the menu (Header › Menu) is the only one. Its header: ← **Back to areas**, **Pages** and
-**+** (Add page). Under it **Site parts** (Header and Footer) and **Synced sections**.
+**+** (Add page). Pages holds only pages (its subtitle is the page count); under the list are
+**Synced sections**. Header and Footer are areas of their own.
 
 The grip drags a row to another place in the list (`pages` op `order`: routes.json's order,
 never a URL). A click selects a row and shows it in the preview; a double click (or Enter)
@@ -124,7 +130,7 @@ sends them to the dev server (`POST /__editor/draft`, cleared on Save).
 
 ## Header, Sources, Media
 
-**Pages › Header** edits `header.json` and the header's labels (`strings.json` `header`) in
+**Header** (an area) edits `header.json` and the header's labels (`strings.json` `header`) in
 three tabs: **Menu**, **Elements** (title, logo, CTA button, labels) and **Style** (Height
 (rows) and Height (phone)).
 

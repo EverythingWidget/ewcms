@@ -109,7 +109,7 @@ test('wired: Edit template pushes, Back pops, going elsewhere clears; the head s
     main,
     /function pickTarget\(item, path\) \{\n {2}if \(!item\) return;\n {2}ui\.originStack = \[\];/,
   );
-  assert.match(main, /if \(panel !== 'pages'\) ui\.originStack = \[\];/);
+  assert.match(main, /if \(panel !== EDIT_PANEL\) ui\.originStack = \[\];/);
   assert.match(main, /function toBrowse\(\) \{\n {2}ui\.originStack = \[\];/);
   assert.match(
     main,

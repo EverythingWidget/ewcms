@@ -17,7 +17,7 @@ menu). An item is a [link](links.md) with a label:
 A page or item that isn't there gives a `[links]` build warning and `#`.
 
 **Dropdowns:** a header item with `children` (one level) or `items` opens a dropdown on click;
-`all` labels the link to the item's own page at its end. `items` names a source and lists its
+`all` labels the link to the item's own page, at the top of the dropdown. `items` names a source and lists its
 items: with their image and image count when the source has item pages, else by title and
 type, linking to their spot on the item's page (`/projects/#<slug>`) or, with `linkOut`, to
 their own site. The menu button labels are in `strings.json` (`header`).
@@ -48,7 +48,7 @@ leave the footer be (`.site-footer`: z-index 2, between `#backdrop` and `#portal
 covers it). Its rows, animations and widget scripts mount with each page
 (`src/client/main.js`).
 
-In the editor the footer is **Footer** in Pages (Site parts), or click it in the preview: a
+In the editor the footer is the **Footer** area, or click it in the preview: a
 locked footer picks nothing inside; the first click opens it and its sections and widgets are
 edited like a page's, while the page's are locked. Esc with nothing picked, or a click outside
 it, locks it again. An empty footer shows a 96px placeholder in the editor.

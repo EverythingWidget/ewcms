@@ -87,3 +87,45 @@ test('slugProblem: slashes and [params] fine; a [param] not first, once, last; u
   assert.match(slugProblem('about', ['about']), /\/about\/ is taken/);
   assert.match(slugProblem('people/[who]', ['people/[person]']), /is the same URL/);
 });
+
+test('page settings: "Has its own page" shows for a page with pages under its slug, and off writes ownPage:false', async () => {
+  const { Component: PageSlug, mount, unmount, flushSync } = await load('PageSlug.svelte');
+  const { routed } = await import('./helpers/routed.mjs');
+  const page = (id) => ({ version: 1, kind: 'page', id, sections: [] });
+  const files = routed({
+    home: page('pag-home'),
+    photography: page('pag-phot'),
+    'photography/people': page('pag-peop'),
+    about: page('pag-abou'),
+  });
+  const sets = [];
+  const live = {
+    files,
+    changed: () => false,
+    store: { set: (file, ptr, value) => sets.push({ file, ptr, value }) },
+  };
+  const own = (file) => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const app = mount(PageSlug, { target, props: { live, file, actions: {} } });
+    flushSync();
+    const label = [...target.querySelectorAll('.tf__label')].find((l) =>
+      /Has its own page/.test(l.textContent),
+    );
+    return { target, label, done: () => (unmount(app), target.remove()) };
+  };
+  const about = own('pages/pag-abou.json');
+  assert.equal(about.label, undefined);
+  about.done();
+  const home = own('pages/pag-home.json');
+  assert.equal(home.label, undefined);
+  home.done();
+  const phot = own('pages/pag-phot.json');
+  assert.ok(phot.label);
+  const input = phot.target.querySelector('input[type="checkbox"]');
+  input.checked = false;
+  input.dispatchEvent(new window.Event('change', { bubbles: true }));
+  flushSync();
+  assert.deepEqual(sets, [{ file: 'pages/pag-phot.json', ptr: '/ownPage', value: false }]);
+  phot.done();
+});

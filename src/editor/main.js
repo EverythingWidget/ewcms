@@ -104,6 +104,7 @@ import { PREVIEW_PAGE, templateOfPath, templatePreview } from '../widgets/list/t
 import { sectionsUsing } from '../widgets/list/template-uses.js';
 import { headerKey, needsReload, routesFile, routesKey, siteKey } from './lib/needs-reload.js';
 import { TYPE_SPECIMEN, isTypeSpecimen } from '../render/layout/type-specimen.js';
+import { EDIT_PANEL, panelForTarget, partOf } from './areas.js';
 import { keepUnsaved, restoreUnsaved } from './keep-unsaved.js';
 import { applyDraft, clearDraft, draftKey, readDraft, writeDraft } from './draft-copy.js';
 import { closeModal, isOpen, openSaveFailed, openUnsavedEdits } from './svelte/modals.svelte.js';
@@ -248,7 +249,7 @@ ui.openTemplate = (id, { back = false } = {}) => {
   if (!entry) return void toast('That template no longer exists.', { kind: 'error' });
   const stack = back ? pushOrigin(ui.originStack, originHere()) : [];
   closeWidgetPopup();
-  if (ui.panel !== 'pages') setPanel('pages');
+  if (ui.panel !== EDIT_PANEL) setPanel(EDIT_PANEL);
   setMode('edit');
   pickTarget(entry);
   ui.originStack = stack;
@@ -259,7 +260,7 @@ ui.openSynced = (id) => {
   if (!entry) return void toast('That synced section no longer exists.', { kind: 'error' });
   const stack = ui.target?.kind === 'page' ? pushOrigin([], originHere()) : [];
   closeWidgetPopup();
-  if (ui.panel !== 'pages') setPanel('pages');
+  if (ui.panel !== EDIT_PANEL) setPanel(EDIT_PANEL);
   setMode('edit');
   pickTarget(entry);
   ui.originStack = stack;
@@ -302,7 +303,7 @@ function returnToOrigin() {
     return false;
   }
   closeWidgetPopup();
-  if (ui.panel !== 'pages') setPanel('pages');
+  if (ui.panel !== panelForTarget(entry)) setPanel(panelForTarget(entry));
   setMode('edit');
   returning = origin;
   pickTarget(entry, path);
@@ -474,8 +475,13 @@ function setPanel(panel) {
   if (panel !== 'theme') showSpecimen(false);
   const before = previewClicks();
   ui.panel = panel;
-  if (panel !== 'pages') ui.originStack = [];
-  if (panel !== 'pages' && ui.mode !== 'browse') setMode('browse');
+  const part = partOf(panel);
+  if (panel !== EDIT_PANEL) ui.originStack = [];
+  if (part) {
+    pickTarget(ui.pages.find((i) => i.kind === 'part' && i.id === part));
+    setMode('edit');
+    applyClicks(before);
+  } else if (panel !== EDIT_PANEL && ui.mode !== 'browse') setMode('browse');
   else applyClicks(before);
 }
 

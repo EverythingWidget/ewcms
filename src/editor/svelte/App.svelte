@@ -5,7 +5,7 @@
   import Button from './Button.svelte';
   import { SITE } from '../../render/files.js';
   import AreaList from './AreaList.svelte';
-  import { AREAS, EDIT_PANEL, TEMPLATES_PANEL, areaOf, opensIn } from '../areas.js';
+  import { AREAS, EDIT_PANEL, TEMPLATES_PANEL, areaOf, opensIn, partOf } from '../areas.js';
   import PublishModal from './PublishModal.svelte';
   import MediaModal from './MediaModal.svelte';
   import SourcesModal from './SourcesModal.svelte';
@@ -71,6 +71,7 @@
   async function done() {
     if (!(await actions.save())) return;
     if (ui.target?.kind === 'item-template') actions.setPanel(TEMPLATES_PANEL);
+    else if (partOf(ui.panel)) actions.setPanel('areas');
     else setMode('browse');
   }
   const VIEWPORTS = [

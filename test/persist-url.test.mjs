@@ -102,7 +102,7 @@ test('Media over Sources comes back in that order after a refresh, and in the UR
   assert.equal(urlNow().searchParams.has('source'), false);
 });
 
-test('areas in the URL: a library link from before them opens Animations, a site part Pages', async () => {
+test('areas in the URL: a library link from before them opens Animations, a site part its own area', async () => {
   const { restoreUi, writeUrl } = await import('../src/editor/svelte/persist.js');
   const { ui } = await import('../src/editor/svelte/ui.svelte.js');
 
@@ -123,12 +123,33 @@ test('areas in the URL: a library link from before them opens Animations, a site
   assert.equal(urlNow().searchParams.get('tab'), 'site-settings');
   assert.equal(urlNow().searchParams.has('animation'), false);
 
-  // the Header open without a tab: in Pages, edit
-  browser('/x/?edit&view=header');
+  // a Header link from before it was an area (view=header, with or without tab=pages): the Header area, edit
+  for (const search of ['?edit&view=header', '?edit&tab=pages&view=header']) {
+    browser(`/x/${search}`);
+    restoreUi(bridge, live);
+    assert.equal(ui.panel, 'header', search);
+    assert.equal(ui.mode, 'edit');
+    assert.equal(ui.target?.id, 'header');
+  }
+  // a saved session of the same: panel pages with the Footer open
+  browser('/x/?edit');
+  sessionStorage.setItem(
+    'editor:ui',
+    JSON.stringify({ panel: 'pages', mode: 'edit', part: { kind: 'part', id: 'footer', title: 'Footer' } }),
+  );
   restoreUi(bridge, live);
-  assert.equal(ui.panel, 'pages');
+  assert.equal(ui.panel, 'footer');
+  assert.equal(ui.target?.id, 'footer');
+  sessionStorage.setItem('editor:ui', '{}');
+
+  // the Header area's own link: edit, the part open, and the URL says tab=header
+  urlNow = browser('/x/?edit&tab=header');
+  restoreUi(bridge, live);
+  assert.equal(ui.panel, 'header');
   assert.equal(ui.mode, 'edit');
   assert.equal(ui.target?.id, 'header');
+  writeUrl();
+  assert.equal(urlNow().searchParams.get('tab'), 'header');
 
   for (const tab of ['areas', 'theme', 'templates', 'animations']) {
     browser(`/x/?edit&tab=${tab}`);

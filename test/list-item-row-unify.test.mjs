@@ -75,7 +75,7 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
   assert.doesNotMatch(read('SectionCard.svelte'), /ListItemRow/);
   assert.match(read('PageRow.svelte'), /'prow',/);
   assert.match(read('PagesList.svelte'), /<PageRow\b/);
-  assert.doesNotMatch(code(read('PagesList.svelte')).split('Site parts')[0], /<ListItemRow/);
+  assert.doesNotMatch(code(read('PagesList.svelte')), /<ListItemRow/);
 });
 
 test('the ListItemRow call sites use it; Sources items have its grip', () => {

@@ -7,8 +7,26 @@ export const AREAS = [
     id: 'pages',
     label: 'Pages',
     icon: 'file-lines',
-    subtitle: (n) => `Site parts and ${plural(n.pages ?? 0, 'page')}`,
+    subtitle: (n) => plural(n.pages ?? 0, 'page'),
     status: 'ready',
+    opens: { panel: () => import('./svelte/ContentPanel.svelte') },
+  },
+  {
+    id: 'header',
+    label: 'Header',
+    icon: 'window-maximize',
+    subtitle: () => 'The menu, logo and button',
+    status: 'ready',
+    part: 'header',
+    opens: { panel: () => import('./svelte/ContentPanel.svelte') },
+  },
+  {
+    id: 'footer',
+    label: 'Footer',
+    icon: 'window-minimize',
+    subtitle: () => 'Its sections and widgets',
+    status: 'ready',
+    part: 'footer',
     opens: { panel: () => import('./svelte/ContentPanel.svelte') },
   },
   {
@@ -92,6 +110,10 @@ export const opensIn = (a) => (a?.opens?.panel ? 'panel' : a?.opens?.window ? 'w
 export const PANELS = ['areas', ...AREAS.filter((a) => opensIn(a) === 'panel').map((a) => a.id)];
 
 export const EDIT_PANEL = 'pages';
+// a site part (Header, Footer) is an area of its own: its panel is the editor of that part
+export const partOf = (panel) => AREAS.find((a) => a.id === panel)?.part ?? null;
+export const EDIT_PANELS = [EDIT_PANEL, ...AREAS.filter((a) => a.part).map((a) => a.id)];
+export const panelForTarget = (t) => (t?.kind === 'part' ? t.id : EDIT_PANEL);
 export const TEMPLATES_PANEL = 'templates';
 
 export const PANEL_ALIASES = { settings: 'site-settings' };

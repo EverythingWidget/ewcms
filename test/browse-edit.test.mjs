@@ -43,14 +43,14 @@ test('setMode: browse or edit only, and the preview is told what its clicks did 
 
 test('main.js: another panel than Pages browses; back in browse nothing stays selected', () => {
   const main = src('main.js');
-  assert.match(main, /if \(panel !== 'pages' && ui\.mode !== 'browse'\) setMode\('browse'\);/);
+  assert.match(main, /else if \(panel !== EDIT_PANEL && ui\.mode !== 'browse'\) setMode\('browse'\);/);
   assert.match(main, /hooks\.clicks = modeChanged;/);
   assert.match(
     main,
     /function toBrowse\(\) \{\s*ui\.originStack = \[\];\s*closePopup\(\);\s*deselect\(\);\s*lockPart\(\);/,
   );
   // an item template opened from a List: edit
-  assert.match(main, /setPanel\('pages'\);\s*setMode\('edit'\);\s*pickTarget\(entry\);/);
+  assert.match(main, /setPanel\(EDIT_PANEL\);\s*setMode\('edit'\);\s*pickTarget\(entry\);/);
   // the old flag is gone everywhere
   for (const f of [
     'svelte/ContentPanel.svelte',
@@ -78,7 +78,7 @@ test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then b
   // Done: saved, then browse (an item template: back to Templates, setPanel browses)
   assert.match(
     app,
-    /async function done\(\) \{\s*if \(!\(await actions\.save\(\)\)\) return;[\s\S]*?if \(ui\.target\?\.kind === 'item-template'\) actions\.setPanel\(TEMPLATES_PANEL\);\s*else setMode\('browse'\);/,
+    /async function done\(\) \{\s*if \(!\(await actions\.save\(\)\)\) return;[\s\S]*?if \(ui\.target\?\.kind === 'item-template'\) actions\.setPanel\(TEMPLATES_PANEL\);\s*else if \(partOf\(ui\.panel\)\) actions\.setPanel\('areas'\);\s*else setMode\('browse'\);/,
   );
   assert.match(
     app,
@@ -159,8 +159,8 @@ test('entryShows: the page entry the preview shows (a page, an item page, a temp
 test('persist: the URL keeps browse (&pages=) or edit (tab=pages without it); other tabs browse', () => {
   const p = src('svelte/persist.js');
   assert.match(p, /if \(q\.has\('pages'\)\) \{\s*if \(!q\.has\('tab'\)\) state\.panel = 'pages';\s*state\.mode = 'browse';/);
-  assert.match(p, /else if \(q\.get\('tab'\) === 'pages' \|\| state\.part\) state\.mode = 'edit';/);
-  assert.match(p, /if \(state\.panel && state\.panel !== 'pages'\) state\.mode = 'browse';/);
+  assert.match(p, /else if \(q\.get\('tab'\) === 'pages' \|\| state\.part \|\| partOf\(state\.panel\)\) state\.mode = 'edit';/);
+  assert.match(p, /if \(state\.panel && !EDIT_PANELS\.includes\(state\.panel\)\) state\.mode = 'browse';/);
   assert.match(p, /ui\.panel === 'pages' &&\s*ui\.mode === 'browse' &&/);
   assert.match(p, /mode: ui\.mode,/);
 });

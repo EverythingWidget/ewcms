@@ -38,6 +38,7 @@
   import { addWidget } from '../layout-ops.js';
   import { shownRows as shownRowsIn } from '../shown-rows.js';
   import { swapView } from '../lib/slide.js';
+  import { partOf } from '../areas.js';
   import Hint from './Hint.svelte';
 
   let { live, bridge, actions } = $props();
@@ -193,7 +194,7 @@
       ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  const browsing = $derived(ui.mode === 'browse');
+  const browsing = $derived(ui.mode === 'browse' && !partOf(ui.panel));
   let listOpen = untrack(() => browsing);
   $effect.pre(() => {
     const now = browsing;
