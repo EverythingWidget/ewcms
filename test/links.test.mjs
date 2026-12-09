@@ -141,7 +141,7 @@ test('links: loops are found; validation rejects unknown, other sections, self, 
   );
 });
 
-test('editor: link, drag a follower (its gap changes), unlink; new widgets are free', () => {
+test('editor: link, drag a follower (its gap changes), unlink; a new widget follows the one it lands under', () => {
   const F = 'pages/t/index.json';
   const pos = (row, rows) => ({ col: 1, span: 120, row, rows });
   // fixed rows: these widgets' stored rows are what links settle on
@@ -185,11 +185,12 @@ test('editor: link, drag a follower (its gap changes), unlink; new widgets are f
   removeWidget(store, F, 0, 0);
   assert.ok(!('link' in flat(widgets()[0])));
   store.undo();
-  // a copy is free; a new widget is free
+  // a copy is free; a widget added below the others follows the lowest one, here the copy (gap 0, edges touching)
   const copy = duplicateWidget(store, F, 0, 2);
   assert.ok(!('link' in flat(copy)));
   const added = addWidget(store, F, 0, 'image');
-  assert.ok(!('link' in flat(added)) && !('link' in flat(newWidget('text', new Set()))));
+  assert.deepEqual(flat(added).link, to(copy.id, 0)); // the copy is the lowest
+  assert.ok(!('link' in flat(newWidget('text', new Set()))));
   assert.deepEqual(checkContent(F, store.current[F]), []);
 });
 

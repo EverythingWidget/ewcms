@@ -22,6 +22,7 @@ import {
   hasPhoneArea,
   autoFollowLink,
   autoFollowUnder,
+  pickFlushLeader,
   linkOf,
   makesLoop,
   newWidget,
@@ -412,18 +413,42 @@ export function setSectionRows(store, file, at, rows, { phone = false, key } = {
  * about a heading's).
  */
 const GUESS = 8;
+/** Each widget's area as it sits now (`shown` as for below: measured rows when the preview has them). */
+function shownAreas(section, shown = {}) {
+  return (section.widgets || []).map((widget) => {
+    const p = placeOf(baseOf(widget));
+    const s = shown[widget.id];
+    const measured = Number.isInteger(s?.row) && Number.isInteger(s?.rows) && s.rows > 0;
+    return {
+      id: widget.id,
+      col: p.col,
+      span: p.span,
+      row: measured ? s.row : p.row,
+      rows: measured ? s.rows : (baseOf(widget).rows ?? GUESS),
+      layer: Number.isInteger(widget.layer) ? widget.layer : 0,
+    };
+  });
+}
 const below = (section, shown = {}) =>
-  Math.max(
-    0,
-    ...(section.widgets || []).map((widget) => {
-      const s = shown[widget.id];
-      if (Number.isInteger(s?.row) && Number.isInteger(s?.rows) && s.rows > 0)
-        return s.row + s.rows - 1;
-      return placeOf(baseOf(widget)).row + (baseOf(widget).rows ?? GUESS) - 1;
-    }),
-  ) + 1;
+  Math.max(0, ...shownAreas(section, shown).map((a) => a.row + a.rows - 1)) + 1;
 
-/** A new widget of `type` in section `at` (addedWidget's size), below its other widgets (free: no link). */
+/**
+ * A widget that lands flush under another (its top on the other's bottom, sharing a column)
+ * starts out following it with gap 0, as one the editor places by hand (auto-follow.js): the
+ * link to store on `widget`, set at its place, in `section` (it is not in its widgets yet), or
+ * undefined when nothing is flush above it.
+ */
+function flushLink(section, widget, shown) {
+  const to = pickFlushLeader(
+    widget.id,
+    placeOf(baseOf(widget)),
+    shownAreas(section, shown),
+    section.widgets || [],
+  );
+  return to ? { to, gap: 0 } : undefined;
+}
+
+/** A new widget of `type` in section `at` (addedWidget's size), below its other widgets, following the one it lands flush under. */
 export function addWidget(store, file, at, type, { shown } = {}) {
   const list = listOf(store, file);
   const section = list[at];
@@ -450,6 +475,8 @@ export function addWidget(store, file, at, type, { shown } = {}) {
     if (fit) widget.source = fit;
     else delete widget.source;
   }
+  const link = flushLink(section, widget, shown);
+  if (link) setBase(widget, { link });
   section.widgets = [...(section.widgets || []), widget];
   write(store, file, list);
   return widget;
@@ -474,8 +501,8 @@ export function moveWidget(store, file, at, from, to) {
 
 /**
  * Widget `from` of section `at` moved to index `to` of section `toAt` (one undo step). In its own
- * section: moveWidget. To another: it goes free below that section's widgets, and links to it or
- * from it (they were its old section's) go.
+ * section: moveWidget. To another: it goes below that section's widgets, following the one it lands flush
+ * under (else free); links to it or from it (they were its old section's) go.
  */
 export function moveWidgetTo(store, file, at, from, toAt, to) {
   if (toAt === at)
@@ -497,6 +524,8 @@ export function moveWidgetTo(store, file, at, from, toAt, to) {
   }
   setBase(widget, { row: below(target), link: undefined });
   if (phoneOf(widget)) setPhone(widget, { link: undefined });
+  const flush = flushLink(target, widget);
+  if (flush) setBase(widget, { link: flush });
   target.widgets = target.widgets || [];
   target.widgets.splice(Math.max(0, Math.min(to, target.widgets.length)), 0, widget);
   return write(store, file, list);

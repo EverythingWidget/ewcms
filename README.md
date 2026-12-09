@@ -633,8 +633,8 @@ every section is a grid of **widgets** (`src/render/layout/`):
   or shrinks (text wrapping at another width, an aspect image) its followers move with it, and
   theirs with them. One leader per widget, any number of followers per leader, chains; no loops
   and no links to another section (validation rejects both, and a link to a widget that isn't
-  there). New widgets start free; the editor links them (Visual editor). Gap 0 means the edges
-  touch: the editor writes that link when a widget is placed or resized flush under another
+  there). A new widget starts out following the widget it lands flush under (the editor adds it below the others, or moves it to another section); with nothing flush above it, it is free. Gap 0 means the edges
+  touch: the editor writes that link when a widget is added, placed or resized flush under another
   (overlapping columns), never when a page is loaded (`src/render/layout/auto-follow.js`).
 - **Real rows** (`src/render/layout/flow.js`, applied by `src/client/modules/rows.js`): on the
   page, every auto or aspect widget is measured (its content, or its width × ratio) and spans the

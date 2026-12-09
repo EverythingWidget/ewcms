@@ -4,7 +4,7 @@
   item (src/widgets/list/template-preview.js). Two tabs:
     Widgets     the always-selected section card (SectionCard.svelte) of its widgets, with
                 WidgetRow rows and Add widget (SectionToolbar, add only when no widget is
-                selected: a new widget goes on the grid, free, below the others). A row
+                selected: a new widget goes on the grid below the others, following the one above it). A row
                 selects that widget in the preview and vice versa; a selected widget has the
                 same toolbar actions as a page widget (gear, locate, eye, copy, trash) and
                 its settings in the same pop-up (WidgetPopup.svelte: Content and Layout; only
