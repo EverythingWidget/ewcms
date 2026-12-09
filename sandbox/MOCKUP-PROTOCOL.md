@@ -121,6 +121,10 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 - The real editor: `bun run editor:shot -- <url?edit> [--out f.png] [--width N] [--height N]
 [--dpr N] [--click "<selector>"]... [--js "<expr>"]...`; after each step it waits for the
   ready flag again.
+- **Chrome profile.** Shots of one mockup job share one Chrome profile (kept in
+  `<tmp>/ewcms-shot-job/`): pass `--keep-profile` on the job's first shot, later shots join it by
+  themselves. **Last step of a mockup job, once the mockup is decided:** `bun run shot:clean`
+  removes it. A one-off shot (no job open) removes its profile when it exits.
 
 ## 4. Kit
 

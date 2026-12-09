@@ -38,7 +38,8 @@
     "mock:serve": "bun scripts/mock-serve.mjs",
     "mock:push": "bun scripts/mock-push.mjs",
     "mock:copy": "bun scripts/mock-copy.mjs",
-    "editor:shot": "bun scripts/editor-shot.mjs"
+    "editor:shot": "bun scripts/editor-shot.mjs",
+    "shot:clean": "bun scripts/shot-clean.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

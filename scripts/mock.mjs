@@ -2,7 +2,7 @@
  * Screenshot editor UI mocks (sandbox/mocks/<name>.svelte or .html, sandbox/MOCKUP-PROTOCOL.md):
  *
  *   bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars]
- *                  [--variant name] [--dpr 1]
+ *                  [--variant name] [--dpr 1] [--keep-profile]
  *
  * One name: <MOCK_DIR>/<name>.png (MOCK_DIR: default ../mocks, next to the checkout). Several:
  * stacked with their names in one PNG (<MOCK_DIR>/<first>+N.png, or --out). It reuses the dev server on MOCK_PORT (mock-api.mjs MOCK_PORT, 5199) or
@@ -26,10 +26,18 @@ import { variantFile } from '../sandbox/kit/variants.js';
 import { POPUP_RECTS, withPopups } from '../sandbox/kit/popups.js';
 
 const USAGE =
-  'usage: bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1]';
+  'usage: bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1] [--keep-profile]';
 const args = process.argv.slice(2);
 const names = [];
-const opt = { width: 0, out: '', bare: false, scrollbars: false, variant: '', dpr: 1 };
+const opt = {
+  width: 0,
+  out: '',
+  bare: false,
+  scrollbars: false,
+  variant: '',
+  dpr: 1,
+  keepProfile: false,
+};
 try {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--width') opt.width = numberArg(args[i], args[++i]);
@@ -38,6 +46,7 @@ try {
     else if (args[i] === '--scrollbars') opt.scrollbars = true;
     else if (args[i] === '--variant') opt.variant = textArg(args[i], args[++i]);
     else if (args[i] === '--dpr') opt.dpr = numberArg(args[i], args[++i]);
+    else if (args[i] === '--keep-profile') opt.keepProfile = true;
     else if (args[i].startsWith('--')) {
       console.error(`unknown option ${args[i]}\n${USAGE}`);
       process.exit(1);
@@ -88,7 +97,12 @@ if (!(await up())) {
 }
 
 const VIEW = { width: 1200, height: 1600 };
-const shot = await openShot({ width: VIEW.width, height: VIEW.height, dpr: opt.dpr });
+const shot = await openShot({
+  width: VIEW.width,
+  height: VIEW.height,
+  dpr: opt.dpr,
+  keepProfile: opt.keepProfile,
+});
 const { page } = shot;
 try {
   const evaluate = (expression) => page.evaluate(expression);

@@ -17,11 +17,11 @@ import { dirname, resolve } from 'node:path';
 import { numberArg, openShot, recheckReady, textArg, waitReady } from './shot.mjs';
 
 const USAGE =
-  'usage: bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]...';
+  'usage: bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]... [--keep-profile]';
 
 /** The command line: { url, opt: { out, width, height, dpr }, steps: [{ click } | { js }] }. */
 export function parseArgs(args) {
-  const opt = { out: 'editor.png', width: 1440, height: 900, dpr: 1 };
+  const opt = { out: 'editor.png', width: 1440, height: 900, dpr: 1, keepProfile: false };
   const steps = [];
   let url = '';
   for (let i = 0; i < args.length; i++) {
@@ -30,6 +30,7 @@ export function parseArgs(args) {
     else if (a === '--width') opt.width = numberArg(a, args[++i]);
     else if (a === '--height') opt.height = numberArg(a, args[++i]);
     else if (a === '--dpr') opt.dpr = numberArg(a, args[++i]);
+    else if (a === '--keep-profile') opt.keepProfile = true;
     else if (a === '--click') steps.push({ click: textArg(a, args[++i]) });
     else if (a === '--js') steps.push({ js: textArg(a, args[++i]) });
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}\n${USAGE}`);

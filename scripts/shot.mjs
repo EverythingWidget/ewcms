@@ -9,27 +9,106 @@
  * Chrome: CHROME, else Playwright's "chrome" channel (the installed Google Chrome).
  */
 import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 export const READY = '[data-ready]';
 
+/**
+ * Chrome profiles. Chrome leaves temp folders in os.tmpdir() even when closed cleanly (the
+ * com.google.Chrome.chrome_chrome_url_fetcher_.* folders), so every shot gives Chrome a profile
+ * folder and a TMPDIR of its own, both inside one "shot root":
+ *
+ *   one-off shot   <tmp>/ewcms-shot-once-<pid>-XXXXXX/   removed when the shot closes
+ *   mockup job     <tmp>/ewcms-shot-job/                 kept and reused by every later shot until
+ *                                                        `bun run shot:clean`
+ *
+ * A shot is part of the mockup job when it gets --keep-profile or the job root already exists.
+ */
+export const ONCE_PREFIX = 'ewcms-shot-once-';
+export const jobRoot = () => path.join(os.tmpdir(), 'ewcms-shot-job');
+
+export const pidAlive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === 'EPERM';
+  }
+};
+
+/** One-off roots of shots whose process is gone (killed with SIGKILL, say). */
+function removeOrphanRoots() {
+  for (const name of fs.readdirSync(os.tmpdir())) {
+    if (!name.startsWith(ONCE_PREFIX)) continue;
+    const pid = Number(name.slice(ONCE_PREFIX.length).split('-')[0]);
+    if (pid && !pidAlive(pid))
+      fs.rmSync(path.join(os.tmpdir(), name), { recursive: true, force: true });
+  }
+}
+
+const rmAll = (dirs) => {
+  for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+};
+
+const openShots = new Set();
+for (const [signal, code] of [
+  ['SIGINT', 130],
+  ['SIGTERM', 143],
+  ['SIGHUP', 129],
+])
+  process.on(signal, () => {
+    for (const shot of openShots) rmAll(shot.discard);
+    process.exit(code);
+  });
+
 /** Open a headless Chrome page of `width`×`height` CSS px at `dpr` (1: normal resolution). */
-export async function openShot({ width, height, dpr = 1 }) {
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  });
-  const context = await browser.newContext({
-    viewport: { width, height },
-    deviceScaleFactor: dpr,
-  });
-  const page = await context.newPage();
+export async function openShot({ width, height, dpr = 1, keepProfile = false }) {
+  removeOrphanRoots();
+  const job = jobRoot();
+  const inJob = keepProfile || fs.existsSync(job);
+  const root = inJob
+    ? job
+    : fs.mkdtempSync(path.join(os.tmpdir(), `${ONCE_PREFIX}${process.pid}-`));
+  const profile = path.join(root, 'profile');
+  const tmp = path.join(root, 'tmp');
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.mkdirSync(profile, { recursive: true });
+  fs.mkdirSync(tmp, { recursive: true });
+
+  const shot = { discard: inJob ? [tmp] : [root] };
+  openShots.add(shot);
+  let context;
+  try {
+    context = await chromium.launchPersistentContext(profile, {
+      headless: true,
+      ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+      viewport: { width, height },
+      deviceScaleFactor: dpr,
+      artifactsDir: tmp,
+      env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp },
+    });
+  } catch (err) {
+    openShots.delete(shot);
+    rmAll(shot.discard);
+    throw err;
+  }
+  const page = context.pages()[0] || (await context.newPage());
+  let closing;
+  const close = () =>
+    (closing ??= (async () => {
+      await context.close().catch(() => {});
+      openShots.delete(shot);
+      rmAll(shot.discard);
+    })());
   return {
     page,
     /** Resize the viewport (CSS px). */
     viewport: (w, h) => page.setViewportSize({ width: w, height: h }),
     /** A PNG of the viewport, or of `clip` ({ x, y, width, height }, CSS px), into `out`. */
     png: (out, clip) => page.screenshot({ path: out, ...(clip ? { clip } : {}) }),
-    close: () => browser.close(),
+    close,
   };
 }
 

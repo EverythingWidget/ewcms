@@ -131,7 +131,13 @@ test('bad size and scale flags fail with a clear message', () => {
     '1200',
   ]);
   assert.equal(url, 'http://x/?edit');
-  assert.deepEqual(opt, { out: 'editor.png', width: 1200, height: 900, dpr: 1 });
+  assert.deepEqual(opt, {
+    out: 'editor.png',
+    width: 1200,
+    height: 900,
+    dpr: 1,
+    keepProfile: false,
+  });
   assert.deepEqual(steps, [{ click: '[data-area=pages]' }, { js: '1 + 1' }]);
 });
 
@@ -139,11 +145,11 @@ test('screenshots are DPR 1 by default, in the one shared screenshot module and 
   assert.deepEqual(parseArgs(['http://x/?edit']).opt.dpr, 1);
   assert.match(
     read('scripts/shot.mjs'),
-    /export async function openShot\(\{ width, height, dpr = 1 \}\)/,
+    /export async function openShot\(\{ width, height, dpr = 1\b/,
   );
   assert.equal(parseArgs(['http://x/?edit', '--dpr', '2']).opt.dpr, 2);
   // bun run mock reads its flags at the top level: its default is 1, --dpr N sets it
-  assert.match(read('scripts/mock.mjs'), /dpr: 1 \};/);
+  assert.match(read('scripts/mock.mjs'), /\n {2}dpr: 1,\n/);
   assert.match(read('scripts/mock.mjs'), /args\[i\] === '--dpr'\) opt\.dpr = numberArg/);
 });
 
