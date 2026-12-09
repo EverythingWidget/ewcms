@@ -4,12 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   readFileSync,
-  mkdtempSync,
   cpSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -28,6 +26,7 @@ import {
 } from '../src/render/custom-code.js';
 import { CONSENT_CODE_ID } from '../src/render/consent.js';
 import { initConsent, resetConsent } from '../src/client/consent.js';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -146,7 +145,7 @@ test('index.html has the raw markers', () => {
 test("a real build leaves $', $& and $$ in Custom code as written", () => {
   const head = "<script>window.price='$'+1; window.ref='$&';</script>";
   const bodyEnd = '<script>var cur="US$$";</script>';
-  const dir = mkdtempSync(path.join(tmpdir(), 'ewcms-cc-dollar-'));
+  const dir = tempDir('ewcms-cc-dollar-');
   try {
     const src = fileURLToPath(new URL('../default-site', import.meta.url));
     cpSync(src, dir, {
@@ -180,7 +179,7 @@ test('the editor write path stores { html, needsConsent }; a build keeps a gated
   const stored = slotStored(snippet, true);
   assert.deepEqual(stored, { html: snippet, needsConsent: true });
 
-  const dir = mkdtempSync(path.join(tmpdir(), 'ewcms-cc-consent-'));
+  const dir = tempDir('ewcms-cc-consent-');
   try {
     const src = fileURLToPath(new URL('../default-site', import.meta.url));
     cpSync(src, dir, {

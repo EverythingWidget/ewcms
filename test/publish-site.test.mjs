@@ -13,6 +13,7 @@ import { useTestEnv } from '../scripts/test-layout.mjs';
 import { Readable } from 'node:stream';
 import { MAX_FILE_BYTES, publish, status } from '../src/editor/server/local-data-layer.mjs';
 import { editorMiddleware } from '../src/editor/server/editor-server.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 // Only the temp repos: GIT_DIR & co. from a hook are dropped, and the identity is the test one.
 useTestEnv();
@@ -29,7 +30,7 @@ const write = (root, file, text = '{}\n') => {
  * .gitignore, committed and pushed to a bare origin. Answers { repo, root, origin }.
  */
 function siteRepo({ sub = '' } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-site-'));
+  const dir = tempDir('publish-site-');
   const origin = path.join(dir, 'origin.git');
   const repo = path.join(dir, 'repo');
   const root = path.join(repo, sub);
@@ -158,7 +159,7 @@ const count = (repo, range = 'HEAD') => Number(git(repo, 'rev-list', '--count', 
 
 /** A second clone of origin that commits `files` and pushes: GitHub moved on. */
 function remoteCommit(origin, files) {
-  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-other-'));
+  const other = tempDir('publish-other-');
   git(other, 'clone', '-q', origin, 'c');
   const dir = path.join(other, 'c');
   for (const [f, text] of Object.entries(files)) write(dir, f, text);

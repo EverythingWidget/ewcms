@@ -2,13 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { checkContentOf, siteCode, themeWarning } from '../src/cli/cli.mjs';
 import { enginePin, installedCommit, isSiteFolder, scaffoldSite } from '../src/cli/scaffold.mjs';
 import { loadSiteConfig } from '../src/cli/site-config.mjs';
 import { ENGINE, enginePath, fsUrl, withEngineUrls, ENGINE_MARK } from '../src/cli/engine.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const FIXTURE = enginePath('test', 'fixtures', 'site-a');
 
@@ -28,7 +28,7 @@ test('check: the fixture site has no content problems', async () => {
 });
 
 test('check: a broken content file is named', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-check-'));
+  const root = tempDir('ewcms-check-');
   fs.cpSync(path.join(FIXTURE, 'content'), path.join(root, 'content'), { recursive: true });
   fs.writeFileSync(path.join(root, 'content', 'site.json'), '{ "version": 1,');
   const problems = await checkContentOf(root);
@@ -37,7 +37,7 @@ test('check: a broken content file is named', async () => {
 });
 
 test('check: a leftover content/en/settings/ folder is an error that says where its files go', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-check-'));
+  const root = tempDir('ewcms-check-');
   fs.cpSync(path.join(FIXTURE, 'content'), path.join(root, 'content'), { recursive: true });
   fs.mkdirSync(path.join(root, 'content', 'en', 'settings'));
   fs.renameSync(
@@ -51,7 +51,7 @@ test('check: a leftover content/en/settings/ folder is an error that says where 
 });
 
 test("scaffold (dev's first run): the default site in a folder with no site, a site that passes check", async () => {
-  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-new-')), 'My Site');
+  const dir = path.join(tempDir('ewcms-new-'), 'My Site');
   assert.equal(isSiteFolder(dir), false);
   scaffoldSite(dir);
   assert.equal(isSiteFolder(dir), true);
@@ -105,7 +105,7 @@ test("scaffold (dev's first run): the default site in a folder with no site, a s
 });
 
 test("scaffold (dev's first run) in a folder with some files: only what is missing, nothing overwritten", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-part-'));
+  const dir = tempDir('ewcms-part-');
   fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"mine"}\n');
   fs.writeFileSync(path.join(dir, 'README.md'), 'mine\n');
   fs.writeFileSync(path.join(dir, '.gitignore'), 'mine\n');
@@ -120,7 +120,7 @@ test("scaffold (dev's first run) in a folder with some files: only what is missi
 });
 
 test('check: a warning for a theme that misses tokens of the look, none for a whole one', () => {
-  const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-theme-'));
+  const tmp = () => tempDir('ewcms-theme-');
   // no theme folder (or an older full copy, styles/_look.scss): every token missing
   const bare = tmp();
   assert.match(
@@ -168,7 +168,7 @@ test('bin: ewcms --version and usage', () => {
 
 test('siteCode: config, functions/ and content are no reason to warn; own JS and SCSS are', () => {
   const site = (files) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-code-'));
+    const root = tempDir('ewcms-code-');
     for (const [rel, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
       fs.writeFileSync(path.join(root, rel), text);
@@ -199,7 +199,7 @@ test('siteCode: config, functions/ and content are no reason to warn; own JS and
 
 test('site.json lang: its content/<lang>/ folder when there is one, else content/en/ and a warning', () => {
   const site = (lang, dirs = []) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-lang-'));
+    const root = tempDir('ewcms-lang-');
     for (const d of ['en', ...dirs])
       fs.mkdirSync(path.join(root, 'content', d), { recursive: true });
     fs.writeFileSync(path.join(root, 'content/site.json'), JSON.stringify({ version: 1, lang }));
@@ -223,7 +223,7 @@ test('the pin of a new site: the running engine (a checkout, a bun install), els
   assert.ok(here.exact);
   assert.match(here.ref, /^(v\d+\.\d+\.\d+|[0-9a-f]{40})$/);
   // a bun install: the commit in the project's bun.lock (7 characters long)
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-pin-'));
+  const tmp = tempDir('ewcms-pin-');
   const engine = path.join(tmp, 'node_modules', 'ewcms');
   fs.mkdirSync(engine, { recursive: true });
   fs.writeFileSync(path.join(engine, 'package.json'), '{"name":"ewcms","version":"0.9.0"}');
@@ -262,7 +262,7 @@ test('the pin of a new site: the running engine (a checkout, a bun install), els
   assert.deepEqual(pin('b'.repeat(40)), { ref: sha, exact: true });
   assert.deepEqual(pin(`${sha}${'1'.repeat(33)}`), { ref: 'v0.9.0', exact: true });
   // scaffold writes the pin it is given
-  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-pinned-'));
+  const site = tempDir('ewcms-pinned-');
   scaffoldSite(site, { pin: { ref: sha } });
   const pkg = JSON.parse(fs.readFileSync(path.join(site, 'package.json'), 'utf8'));
   assert.equal(pkg.dependencies.ewcms, `github:EverythingWidget/ewcms#${sha}`);

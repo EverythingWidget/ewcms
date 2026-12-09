@@ -3,12 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { deleteMock, deleteOlder, listMocks, mockPath, mocksMiddleware } from '../scripts/mock-api.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 function tree() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mocks-'));
+  const root = tempDir('mocks-');
   const dir = path.join(root, 'sandbox', 'mocks');
   fs.mkdirSync(dir, { recursive: true });
   const at = (f, days) => {

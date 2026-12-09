@@ -6,10 +6,10 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { mediaOp } from '../src/editor/server/editor-server.mjs';
 import { imageUses } from '../src/editor/lib/image-uses.js';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 let server;
 let env;
@@ -42,7 +42,7 @@ const r2Image = {
 
 /** A project with one used and one unused image of each kind. */
 function project() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'media-'));
+  const root = tempDir('media-');
   const write = (f, data) => {
     fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
     fs.writeFileSync(path.join(root, f), typeof data === 'string' ? data : JSON.stringify(data));

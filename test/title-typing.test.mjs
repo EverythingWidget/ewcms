@@ -5,13 +5,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { parseHTML } from 'linkedom';
 import { lineToSelect, readBody, renderEditing } from '../src/editor/rich.js';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { titleOf } from '../src/editor/lib/page-tree.js';
 import { checkContent } from '../src/render/validate.js';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const heading = [
   { style: 'label', text: [{ t: 'Contact' }] },
@@ -51,7 +51,7 @@ test('F56: the Title line selected and typed over stays a Title', () => {
 });
 
 test('F56: a new page has its own name (meta.title): typing its heading does not rename it', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'f56-'));
+  const root = tempDir('f56-');
   const put = (f, data) => {
     const file = path.join(root, 'content/en', f);
     fs.mkdirSync(path.dirname(file), { recursive: true });

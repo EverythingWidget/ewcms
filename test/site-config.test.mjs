@@ -2,13 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import * as siteConfig from '../src/cli/site-config.mjs';
 import { check } from '../src/cli/cli.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { CONTENT_DIR } from '../src/render/files.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const { DEFAULTS, loadSiteConfig, repoUrl } = siteConfig;
 
@@ -24,7 +24,7 @@ test('no ewcms.config.mjs: the defaults, resolved from the root', () => {
 });
 
 test('an ewcms.config.mjs moves the folders: content, manifest, media URL, messages', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-config-'));
+  const root = tempDir('site-config-');
   fs.writeFileSync(
     path.join(root, 'ewcms.config.mjs'),
     `export default { contentDir: 'site/nl', generatedDir: 'gen', publicDir: 'static', publicMediaDir: 'static/img', outDir: 'out', repo: { owner: 'o' } };\n`,
@@ -63,7 +63,7 @@ test('repoUrl: the git remote first, then the config, else none', () => {
 });
 
 test('a leftover site.config.mjs: not read, no warning (ewcms.config.mjs only)', async () => {
-  const leftover = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-legacy-config-'));
+  const leftover = tempDir('ewcms-legacy-config-');
   fs.writeFileSync(path.join(leftover, 'site.config.mjs'), "export default { outDir: 'old' };\n");
   try {
     assert.equal('legacyConfigWarning' in siteConfig, false);

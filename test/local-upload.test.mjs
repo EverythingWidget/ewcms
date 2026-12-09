@@ -4,12 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { uploadLocal, localName } from '../src/editor/server/local-upload.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
-const site = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-local-'));
+const site = () => tempDir('ewcms-local-');
 const jpeg = (r) =>
   sharp({ create: { width: 2000, height: 1000, channels: 3, background: { r, g: 40, b: 40 } } })
     .jpeg()

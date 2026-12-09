@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { enginePath, ENGINE_VERSION } from '../src/cli/engine.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const node = ['/usr/bin/node', '/usr/local/bin/node', '/bin/node'].find((p) => fs.existsSync(p));
 const bin = enginePath('bin', 'ewcms.mjs');
@@ -31,7 +31,7 @@ test(
   'node running it with no bun on PATH: one line saying to install Bun 1.4 or newer',
   { skip: !node },
   () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'no-bun-'));
+    const dir = tempDir('no-bun-');
     const r = spawnSync(node, [bin, '--version'], {
       encoding: 'utf8',
       env: { ...process.env, PATH: dir },
@@ -50,7 +50,7 @@ test(
  * node_modules/ewcms and node_modules/.bin/ewcms link to the workspace's ewcms.
  */
 function workspace() {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-ws-')));
+  const dir = fs.realpathSync(tempDir('ewcms-ws-'));
   fs.writeFileSync(
     path.join(dir, 'package.json'),
     JSON.stringify({ private: true, workspaces: ['ewcms', 'sites/*'] }),

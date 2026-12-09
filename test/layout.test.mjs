@@ -3,7 +3,6 @@ import { flat, lay, warnings } from '../scripts/test-layout.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { loadContent } from '../src/cli/content.mjs';
 import { renderOp } from '../src/editor/server/editor-server.mjs';
@@ -38,6 +37,7 @@ import {
   toggleSection,
 } from '../src/editor/layout-ops.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const content = loadContent(SITE_A);
 const { routes } = buildRoutes(content);
@@ -431,7 +431,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   store.redo();
   assert.deepEqual(types()[0], 'image+button');
 
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'layout-'));
+  const root = tempDir('layout-');
   for (const f of ['site.json', 'animations.json', 'pages/index.json']) {
     fs.mkdirSync(path.dirname(path.join(root, isRootFile(f) ? 'content' : 'content/en', f)), {
       recursive: true,

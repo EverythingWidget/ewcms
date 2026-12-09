@@ -2,9 +2,9 @@
 // and the preview's forwarded keys go through one handler; no other file listens for them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
@@ -32,7 +32,7 @@ async function loadKeys() {
     class Element {}
     globalThis.document ??= {};
   `;
-  const f = join(mkdtempSync(join(tmpdir(), 'keys-')), 'keys.mjs');
+  const f = join(tempDir('keys-'), 'keys.mjs');
   writeFileSync(f, stubs + code);
   return import(f);
 }

@@ -2,7 +2,6 @@ import { isRootFile } from '../src/render/files.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { loadContent } from '../src/cli/content.mjs';
 import { save } from '../src/editor/server/local-data-layer.mjs';
@@ -22,6 +21,7 @@ import { isElements, isWhole, parseTyped, typedText } from '../src/render/layout
 import { createStore } from '../src/editor/store.js';
 import { widgetItems } from '../src/render/layout/source.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const content = loadContent(SITE_A);
 const { routes } = buildRoutes(content);
@@ -325,7 +325,7 @@ test('validation: the shape of bindings and items', () => {
 });
 
 test('Save refuses bindings that do not fit the schema', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bindings-'));
+  const root = tempDir('bindings-');
   for (const f of [
     'site.json',
     'animations.json',

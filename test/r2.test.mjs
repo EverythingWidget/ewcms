@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { NOT_CONFIGURED, deleteImage, imageBase, r2Config, uploadImage } from '../src/cli/r2.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const SECRET = 'test-secret-key';
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
@@ -70,7 +70,7 @@ before(async () => {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   endpoint = `http://127.0.0.1:${server.address().port}`;
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r2-test-'));
+  dir = tempDir('r2-test-');
   imagesFile = path.join(dir, 'images.json');
 });
 after(() => {

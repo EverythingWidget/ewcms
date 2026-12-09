@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
@@ -12,6 +11,7 @@ import { buildRoutes } from '../src/render/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { moveAt, movedIndex } from '../src/editor/lib/reorder.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const src = (f) => fs.readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
 
@@ -45,7 +45,7 @@ test('moveAt / movedIndex: an item to its new place; a selection follows its ite
 });
 
 test('source reorder: Save writes the new order to sources/<id>.json; every List follows it', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'list-order-'));
+  const root = tempDir('list-order-');
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
   const file = path.join(root, 'content', 'en', 'sources', 'people.json');
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));

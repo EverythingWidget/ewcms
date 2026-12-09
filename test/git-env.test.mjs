@@ -8,11 +8,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { REPO_VARS, repoEnv } from '../src/editor/server/git-env.mjs';
 import { testEnv } from '../scripts/test-layout.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const git = (cwd, ...args) =>
   execFileSync('git', args, { cwd, env: testEnv(), encoding: 'utf8' }).trim();
@@ -29,7 +29,7 @@ test('repoEnv / testEnv drop the variables that choose a repo', () => {
 });
 
 test('git run as tests and Publish run it, under a hook environment, leaves the hook repo untouched', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentinel-'));
+  const dir = tempDir('sentinel-');
   git(dir, 'init', '-q', '-b', 'main');
   fs.writeFileSync(path.join(dir, 'keep.txt'), 'sentinel\n');
   git(dir, 'add', '.');
@@ -53,7 +53,7 @@ test('git run as tests and Publish run it, under a hook environment, leaves the 
   ];
   for (const vars of hooks) {
     const hook = { ...process.env, ...vars, GIT_PREFIX: '' };
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hooked-'));
+    const tmp = tempDir('hooked-');
     // a test's git (testEnv, as publish.test.mjs's useTestEnv): what once rewrote the hook repo
     const t = (...args) =>
       execFileSync('git', args, { cwd: tmp, env: testEnv(hook), encoding: 'utf8' }).trim();

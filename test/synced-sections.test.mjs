@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { readContentDir, loadContent } from '../src/cli/content.mjs';
 import { checkContentOf } from '../src/cli/cli.mjs';
@@ -135,7 +134,7 @@ test('check: a reference to a synced section that does not exist names the page 
     problems.join('\n'),
   );
   // and `ewcms check` reports it
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-synced-'));
+  const root = tempDir('ewcms-synced-');
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
   const abs = path.join(root, 'content', 'en', 'pages', 'index.json');
   const home = JSON.parse(fs.readFileSync(abs, 'utf8'));
@@ -177,6 +176,7 @@ import {
   syncedDocOf,
 } from '../src/editor/layout-ops.js';
 import { renderOp, syncedOp } from '../src/editor/server/editor-server.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const P = 'pages/index.json';
 const Q = 'pages/about/index.json';
@@ -251,7 +251,7 @@ test('Detach: a local copy with new ids (links follow), the synced one untouched
 });
 
 test('the server makes synced section files, and deletes one only when no page shows it', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-synced-op-'));
+  const root = tempDir('ewcms-synced-op-');
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
   const doc = {
     kind: 'synced',

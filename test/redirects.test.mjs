@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { readContentDir } from '../src/cli/content.mjs';
@@ -18,10 +17,11 @@ import {
 } from '../src/render/redirects.js';
 import { checkContent } from '../src/render/validate.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 /** content/ in a temp dir: home, 404, people (+ [param] and team), about, a menu and redirects. */
 function site(redirects = []) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'redirects-'));
+  const root = tempDir('redirects-');
   const put = (f, data) => {
     const file = path.join(root, isRootFile(f) ? 'content' : 'content/en', f);
     fs.mkdirSync(path.dirname(file), { recursive: true });

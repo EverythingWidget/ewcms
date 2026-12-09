@@ -2,17 +2,17 @@ import { isRootFile } from '../src/render/files.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { editableFiles } from '../src/editor/server/local-data-layer.mjs';
 import { rowsOf } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 /** content/ in a temp dir: home, 404, about, people (+ [person] and team) and a people source. */
 function site() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
+  const root = tempDir('pages-');
   const put = (f, data) => {
     const file = path.join(root, isRootFile(f) ? 'content' : 'content/en', f);
     fs.mkdirSync(path.dirname(file), { recursive: true });

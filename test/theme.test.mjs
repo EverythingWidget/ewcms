@@ -3,12 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { editorConfigModule, themeMetaHead, writeThemeLayers } from '../src/cli/vite-plugin-static-site.mjs';
 import { loadSiteConfig, DEFAULT_SITE_THEME } from '../src/cli/site-config.mjs';
 import { themeWarning } from '../src/cli/cli.mjs';
 import { enginePath } from '../src/cli/engine.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const meta = {
   colorScheme: 'dark',
@@ -32,7 +32,7 @@ test('themeMetaHead: theme-color and color-scheme (theme.json color), preloads',
 });
 
 test('loadSiteConfig: the site theme folder, its style files and meta.json', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
+  const root = tempDir('theme-');
   fs.mkdirSync(path.join(root, 'theme'));
   fs.writeFileSync(path.join(root, 'theme/tokens.scss'), ':root { --bg: #fff; }\n');
   fs.writeFileSync(path.join(root, 'theme/meta.json'), JSON.stringify(meta));
@@ -48,7 +48,7 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   );
   assert.doesNotMatch(fs.readFileSync(path.join(dir, '_overrides.scss'), 'utf8'), /@use/);
   // another folder (ewcms.config.mjs themeDir)
-  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
+  const other = tempDir('theme-');
   fs.writeFileSync(
     path.join(other, 'ewcms.config.mjs'),
     "export default { themeDir: 'looks/a' };\n",
@@ -58,7 +58,7 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   assert.equal(loadSiteConfig(other).themeDir, path.join(other, 'looks/a'));
   assert.deepEqual(loadSiteConfig(other).themeLayers, ['fonts.scss']);
   // no theme folder: no theme, empty stubs
-  const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
+  const bare = tempDir('theme-');
   const none = loadSiteConfig(bare);
   assert.equal(none.themeDir, null);
   assert.deepEqual(none.themeLayers, []);
@@ -96,7 +96,7 @@ test('the default site theme: every colour in its tokens; the engine styles none
 });
 
 test('theme/meta.json fonts: check warns when the list is missing or typography names an unknown family', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-fonts-'));
+  const root = tempDir('theme-fonts-');
   fs.mkdirSync(path.join(root, 'theme'));
   fs.mkdirSync(path.join(root, 'content'));
   fs.writeFileSync(path.join(root, 'theme/tokens.scss'), ':root { --bg: #fff; }\n');
@@ -118,7 +118,7 @@ test('theme/meta.json fonts: check warns when the list is missing or typography 
     }),
   );
   // loadSiteConfig caches per root: a new folder for the listed case
-  const listed = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-fonts-'));
+  const listed = tempDir('theme-fonts-');
   fs.mkdirSync(path.join(listed, 'theme'));
   fs.mkdirSync(path.join(listed, 'content'));
   fs.writeFileSync(path.join(listed, 'theme/tokens.scss'), ':root { --bg: #fff; }\n');

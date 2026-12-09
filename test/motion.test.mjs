@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { loadContent } from '../src/cli/content.mjs';
 import { save } from '../src/editor/server/local-data-layer.mjs';
@@ -17,6 +16,7 @@ import {
 } from '../src/render/layout/motion.js';
 import { widgetModel, inherited, keepFor } from '../src/editor/svelte/motion.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const content = loadContent(SITE_A);
 const animations = content.animations.animations;
@@ -99,7 +99,7 @@ test('the library has the scroll animations and every default and page animation
 });
 
 test('save refuses a widget with an unknown animation', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-'));
+  const root = tempDir('motion-');
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
   const F = 'pages/index.json';
   const page = JSON.parse(fs.readFileSync(path.join(SITE_A, 'content/en', F), 'utf8'));

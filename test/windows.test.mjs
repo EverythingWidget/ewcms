@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -38,7 +37,7 @@ test('Windows: the entry index.html in every spelling Vite and Rolldown use', ()
 });
 
 test('POSIX: the entry is case-sensitive and needs the exact folder', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-shell-'));
+  const root = tempDir('ewcms-shell-');
   assert.ok(isVirtualShell(path.join(root, 'index.html'), root));
   assert.ok(isVirtualShell(`/@fs${root}/index.html`, root));
   assert.ok(!isVirtualShell(path.join(root, 'INDEX.html'), root));
@@ -59,7 +58,7 @@ test('Windows: /@fs/ URLs and posix paths of S:\\ paths', () => {
 
 /** ewcms-dev/{package.json, ewcms -> this engine, sites/a, sites/a/node_modules/ewcms (a copy)} */
 function workspace({ workspaces = ['ewcms', 'sites/*'] } = {}) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-ws-')));
+  const dir = fs.realpathSync(tempDir('ewcms-ws-'));
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ private: true, workspaces }));
   // a junction on Windows, like npm's workspace links
   fs.symlinkSync(ENGINE, path.join(dir, 'ewcms'), 'junction');
@@ -148,6 +147,7 @@ await import('./widgets.mjs');`,
 // v0.1.2: dev pages for clients without an Accept header, ASCII console text
 import { wantsPage } from '../src/cli/vite-plugin-static-site.mjs';
 import { toAscii, wantsAscii } from '../src/cli/term.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 test('dev serves pages to clients that send no Accept (PowerShell Invoke-WebRequest)', () => {
   assert.equal(wantsPage('/', undefined), true);

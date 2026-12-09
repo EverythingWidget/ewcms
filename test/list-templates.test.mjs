@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../scripts/test-layout.mjs';
@@ -17,6 +16,7 @@ import { checkContent, contentWarnings } from '../src/render/validate.js';
 import { cloneTemplate, presetWidgets, templatePickerGroups } from '../src/widgets/list/presets.js';
 import { contentPath, isContentFile, templateFile, templateIdOf } from '../src/render/files.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const base = loadContent(SITE_A);
 const people = base.sources.people;
@@ -255,7 +255,7 @@ test('no config.template: the preset as now; a missing "tpl-…" warns and shows
 });
 
 test("templatesOp writes the template only: its role colors copy is the editor's (theme.json untouched)", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-tpl-'));
+  const root = tempDir('ewcms-tpl-');
   try {
     fs.cpSync(SITE_A, root, {
       recursive: true,
@@ -275,7 +275,7 @@ test("templatesOp writes the template only: its role colors copy is the editor's
 });
 
 test('templatesOp: a new t- file next to the language folder, loaded again on rebuild', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-tpl-'));
+  const root = tempDir('ewcms-tpl-');
   try {
     fs.cpSync(SITE_A, root, {
       recursive: true,
@@ -405,7 +405,7 @@ test('a copied facts line drops the separator of an empty fact at render', () =>
 });
 
 test('templatesOp delete: an unused template goes; one a List uses stays (G10)', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-tpl-'));
+  const root = tempDir('ewcms-tpl-');
   try {
     fs.cpSync(SITE_A, root, {
       recursive: true,

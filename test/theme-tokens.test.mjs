@@ -5,10 +5,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { requiredPart, themeWarning } from '../src/cli/cli.mjs';
 import { loadSiteConfig } from '../src/cli/site-config.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const defaultSite = fs.readFileSync(path.join(root, 'default-site/theme/tokens.scss'), 'utf8');
@@ -81,7 +81,7 @@ test('F94: the body font is --f-body (no --f-mono left in the site CSS)', () => 
 });
 
 test('ewcms check asks only for the tokens before @optional', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-opt-'));
+  const dir = tempDir('ewcms-opt-');
   fs.mkdirSync(path.join(dir, 'theme'));
   fs.writeFileSync(path.join(dir, 'theme/tokens.scss'), requiredPart(defaultSite));
   assert.equal(themeWarning(loadSiteConfig(dir)), '');
@@ -148,7 +148,7 @@ test('F85: the default site has the type scale, the engine\'s defaults; check as
   const required = requiredPart(defaultSite);
   for (const [, name, value] of scale)
     assert.ok(required.includes(`  ${name}: ${value};`), `${name}: ${value} in the default site`);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-type-'));
+  const dir = tempDir('ewcms-type-');
   fs.mkdirSync(path.join(dir, 'theme'));
   fs.writeFileSync(
     path.join(dir, 'theme/tokens.scss'),

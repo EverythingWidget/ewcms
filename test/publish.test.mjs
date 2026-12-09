@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { useTestEnv } from '../scripts/test-layout.mjs';
 import { status, publish } from '../src/editor/server/local-data-layer.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 // Run from a git hook (pre-push), GIT_DIR & co. point at the real repo: every git here (and the
 // editor's, which inherits this process's environment) must only see the temp repos.
@@ -16,7 +16,7 @@ const real = (p) => fs.realpathSync(p);
 
 /** A repo with content/en/pages/a/index.json and c/index.json, pushed to a bare "origin". */
 function repo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-'));
+  const dir = tempDir('publish-');
   const origin = path.join(dir, 'origin.git');
   const root = path.join(dir, 'site');
   git(dir, 'init', '-q', '--bare', '-b', 'main', origin);

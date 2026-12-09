@@ -4,13 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { buildImages } from '../src/cli/images.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 async function site(names) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'manifest-'));
+  const root = tempDir('manifest-');
   const png = await sharp({
     create: { width: 8, height: 8, channels: 3, background: '#789' },
   })

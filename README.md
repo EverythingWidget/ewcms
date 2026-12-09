@@ -194,6 +194,11 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
 **Test fixtures:** tests never read the live content. They read `test/fixtures/site-a` (a frozen
 copy of a site: `content/en` and `.generated/media.json`, `test/fixtures/index.mjs`), and tests
 that change files copy it to a temp folder first.
+
+**Temp folders:** a test that needs a folder makes it with `tempDir(prefix)` from
+`test/helpers/temp-dir.mjs`, never with `fs.mkdtempSync` itself. The folders a test file makes
+are removed when that file is done, also under `--parallel` (`test/temp-cleanup.test.mjs`).
+
 `bun install` turns it on (`postinstall`: `scripts/hooks.mjs` sets `git config core.hooksPath
 .githooks`, only in a git checkout of ewcms itself, never in a site's node_modules), so run
 `bun install` after pulling this. It works in Git for Windows' sh. Skip it once with
@@ -292,7 +297,8 @@ scripts/            ← this repo's own tooling, not the engine
   stylelint-editor-rules.mjs ← the editor's local stylelint rules
   test-layout.mjs, grid-helper.mjs, load-ui.mjs ← shared test helpers
 test/
-  *.test.mjs        ← the unit tests (bun test); helpers/ has the Bun plugin that compiles *.svelte.js
+  *.test.mjs        ← the unit tests (bun test); helpers/ has the Bun plugin that compiles *.svelte.js,
+                    and temp-dir.mjs (tempDir: temp folders that are removed after the test file)
   fixtures/         ← site-a, site-b, and index.mjs
 sandbox/            ← editor UI mock builder at /sandbox/ (kit/, viewer; mocks/ is local, git-ignored): bun run mock:serve
 src/

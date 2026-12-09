@@ -2,7 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import {
   newestTag,
@@ -11,9 +10,10 @@ import {
   createUpdater,
   BOOT,
 } from '../src/editor/server/update.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 function site(spec) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'upd-'));
+  const root = tempDir('upd-');
   fs.writeFileSync(
     path.join(root, 'package.json'),
     JSON.stringify({ dependencies: { ewcms: spec } }),
@@ -103,7 +103,7 @@ test('a failed install puts package.json and the lockfile back', async () => {
 });
 
 test('update check: no package.json or offline is quiet, never an error', async () => {
-  const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'upd-'));
+  const bare = tempDir('upd-');
   const b = await createUpdater({ root: bare, logger: quiet, fetchJSON }).check();
   assert.equal(b.available, false);
   const off = async () => {

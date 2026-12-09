@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createLocalDataLayer } from '../src/editor/server/local-data-layer.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -21,7 +21,7 @@ test('data layer contract: load, save, status and publish, the same names in bot
   for (const name of ['load', 'save', 'status', 'publish'])
     assert.match(client, new RegExp(`\\b${name}[:(]`), `client ${name}`);
 
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'data-layer-'));
+  const root = tempDir('data-layer-');
   fs.mkdirSync(path.join(root, 'content/en/pages'), { recursive: true });
   fs.writeFileSync(path.join(root, 'content/site.json'), '{ "version": 1, "name": "S" }\n');
   fs.writeFileSync(path.join(root, 'content/en/pages/index.json'), '{ "title": "Home" }\n');

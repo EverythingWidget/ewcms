@@ -6,7 +6,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { hold, settled, loadState } from '../sandbox/kit/ready.js';
 import { withPopups } from '../sandbox/kit/popups.js';
@@ -14,6 +13,7 @@ import { MOCK_PORT, PID_FILE } from '../scripts/mock-api.mjs';
 import { numberArg } from '../scripts/shot.mjs';
 import { parseArgs } from '../scripts/editor-shot.mjs';
 import { SAMPLE_FILES } from '../sandbox/kit/sample.js';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -54,7 +54,7 @@ test('mock.mjs records the PID of the dev server it starts, in a git-ignored fil
 });
 
 test('mock:copy makes a git-archive copy of origin/main with .mock-base, and --check sees main move', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-copy-'));
+  const tmp = tempDir('mock-copy-');
   const repo = path.join(tmp, 'repo');
   const copy = path.join(tmp, 'copy');
   // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the temp repo's

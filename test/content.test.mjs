@@ -2,19 +2,19 @@ import { isRootFile } from '../src/render/files.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { loadContent, writeFileAtomic } from '../src/cli/content.mjs';
 import { readContentFiles, save } from '../src/editor/server/local-data-layer.mjs';
 import { checkContent, parseContent } from '../src/render/validate.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const site = { version: 1, name: 'Site', url: 'https://example.com' };
 const animations = { version: 1, animations: {}, targets: {}, transitions: {} };
 
 /** content/ in a temp dir; files as { "site.json": data or raw text }. */
 function tree(files = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'content-'));
+  const root = tempDir('content-');
   const all = {
     'site.json': site,
     'animations.json': animations,
@@ -218,7 +218,7 @@ test('theme.json: read as { "version": 1 } until Save makes it; empty sections l
 });
 
 test('writeFileAtomic: replaces the file in one step; a failed write keeps the old file', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atomic-'));
+  const dir = tempDir('atomic-');
   const file = path.join(dir, 'a.json');
   fs.writeFileSync(file, 'old');
   writeFileAtomic(file, 'new');

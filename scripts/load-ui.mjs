@@ -1,10 +1,10 @@
 // Test helper (not a test): src/editor/svelte/ui.svelte.js compiled (its runes) and loaded fresh
 // from a temp file, its relative imports pointed at src/editor/svelte, so its helpers can be
 // called and their effect on `ui` checked without a browser.
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compileModule } from 'svelte/compiler';
+import { tempDir } from '../test/helpers/temp-dir.mjs';
 
 const dir = new URL('../src/editor/svelte/', import.meta.url);
 
@@ -18,7 +18,7 @@ export async function loadUi() {
       /from 'svelte\/internal\/client'/,
       `from '${import.meta.resolve('svelte/internal/client')}'`,
     );
-  const f = join(mkdtempSync(join(tmpdir(), 'ui-')), 'ui.mjs');
+  const f = join(tempDir('ui-'), 'ui.mjs');
   writeFileSync(f, code);
   return import(f);
 }

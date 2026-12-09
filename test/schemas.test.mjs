@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paramPage } from '../scripts/test-layout.mjs';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import {
   checkItems,
@@ -16,6 +15,7 @@ import { buildRoutes } from '../src/render/routes.js';
 import { contentFromFiles, isContentFile, schemaIdOf, sourceIdOf } from '../src/render/files.js';
 import { checkContent } from '../src/render/validate.js';
 import { save } from '../src/editor/server/local-data-layer.mjs';
+import { tempDir } from './helpers/temp-dir.mjs';
 
 const PEOPLE = {
   version: 1,
@@ -242,7 +242,7 @@ test('newItemOf: a new id, every property empty, a unique slug and title', () =>
 });
 
 test('save: a source that breaks its schema is not written', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schemas-'));
+  const root = tempDir('schemas-');
   const dir = path.join(root, 'content/en', 'sources');
   fs.mkdirSync(dir, { recursive: true });
   const people = [{ id: 'itm-t007', slug: 'a', name: 'A', year: 2024 }];
