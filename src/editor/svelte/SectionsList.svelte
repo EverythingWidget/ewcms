@@ -12,17 +12,27 @@
   motion), and after Add section the animated elements outside the widgets (the curtain, the
   header: Outside the widgets, Fixed elements), each with its own motion editor
   (MotionElements.svelte).
+  A synced section on a page (a reference, content/en/synced/): a locked, dimmed card
+  "Synced · <name>" with a lock, Edit (its own view: main.js ui.openSynced) and Detach (a page
+  section of its own again, one undo step); it is selected and moved like the others.
+  Add section opens the Add widget dialog (WidgetsModal) as Add section: Empty section, then each
+  synced section not on this page yet ("Synced section · used on N pages"). A synced section's
+  own view (its file is the synced one) has no Add section: it is one section.
 -->
 <script>
   import { tick } from 'svelte';
   import Button from './Button.svelte';
+  import Card from './Card.svelte';
   import SectionCard from './SectionCard.svelte';
   import Collapsible from './Collapsible.svelte';
   import MotionElements from './MotionElements.svelte';
   import { motionSections } from './page-motion.js';
-  import { ANIMATIONS } from '../../render/files.js';
+  import { ANIMATIONS, docKindOf, syncedFile } from '../../render/files.js';
   import { ui, selectSection, selectSections, peekSection } from './ui.svelte.js';
-  import { addSection } from '../layout-ops.js';
+  import { addSection, addSyncedSection, detachSynced } from '../layout-ops.js';
+  import { openWidgets } from './modals.svelte.js';
+  import { undoToast } from './toasts.svelte.js';
+  import { syncedUsesLabel } from '../lib/page-entries.js';
   import { locate } from '../reveal.js';
 
   let { live, bridge, file, onopen, onsection, onadd, motion = false, onlibrary } = $props();
@@ -53,9 +63,47 @@
   const outside = $derived(items.filter((it) => !it.el.closest('[data-widget]')));
   const mctx = $derived(motion ? { tree, bridge, cfg, items, gsap, onlibrary } : null);
 
-  // Add section: an empty section after the last one, scrolled into view
-  async function add() {
-    addSection(live.store, file);
+  // ---- synced sections: a reference's name (its file's), the ones Add section offers
+  const syncedName = (id) => live.get(syncedFile(id), '/name') || id;
+  const isSyncedView = $derived(docKindOf(file) === 'synced');
+  const tiles = $derived.by(() => {
+    const here = new Set(sections.map((s) => s?.synced).filter(Boolean));
+    return [
+      {
+        value: '',
+        label: 'Empty section',
+        icon: 'plus',
+        sketch: 'text',
+        line: 'Start with an empty section',
+      },
+      ...ui.pages
+        .filter((p) => p.kind === 'synced' && !here.has(p.id))
+        .map((p) => ({
+          value: p.id,
+          label: p.title,
+          icon: 'link',
+          sketch: 'text',
+          line: `Synced section · ${syncedUsesLabel(p.uses.length).toLowerCase()}`,
+        })),
+    ];
+  });
+  const openAdd = () =>
+    openWidgets({
+      types: tiles,
+      onpick: (id) => add(id),
+      title: 'Add section',
+      crumb: 'after the last section',
+      hint: 'Click or Enter adds it · arrows pick',
+      thumbs: false,
+    });
+  function detach(at) {
+    if (detachSynced(live.store, file, at)) undoToast(live.store, 'Section detached');
+  }
+
+  // Add section: an empty section (or synced section `synced`) after the last one, scrolled into view
+  async function add(synced) {
+    if (synced) addSyncedSection(live.store, file, synced);
+    else addSection(live.store, file);
     await tick();
     const s = sections.at(-1);
     if (!s) return;
@@ -106,24 +154,64 @@
 </script>
 
 {#each sections as s, at (s.id)}
-  <SectionCard
-    {live}
-    {file}
-    {at}
-    peek={ui.peek?.from === 'preview' && ui.peek.id === s.id}
-    selected={ui.selSections.length ? ui.selSections.includes(s.id) : ui.selSection === s.id}
-    onselect={(e) => pick(e, s.id)}
-    onsection={() => {
-      locate(bridge, s.id);
-      onsection(s.id);
-    }}
-    {onopen}
-    onadd={onadd && (() => onadd(at))}
-    motion={mctx}
-  />
+  {#if s.synced}
+    {@const name = syncedName(s.synced)}
+    <Card
+      id={s.id}
+      title="Synced · {name}"
+      off
+      class={['synced-card', ui.peek?.from === 'preview' && ui.peek.id === s.id && 'is-peek']}
+      unsaved={live.changedItem(file, '/sections', s.id)}
+      selected={ui.selSections.length ? ui.selSections.includes(s.id) : ui.selSection === s.id}
+      onselect={(e) => pick(e, s.id)}
+    >
+      {#snippet bar()}
+        <i
+          class="fa-solid fa-lock synced-lock"
+          role="img"
+          aria-label="Synced section: edited in its own view"
+          title={s.enabled === false
+            ? 'Synced section, hidden on this page'
+            : 'Synced section: edited in its own view'}
+        ></i>
+        <Button
+          variant="ghost"
+          icon="pen-to-square"
+          aria-label="Edit {name}"
+          title="Edit"
+          onclick={() => ui.openSynced?.(s.synced)}
+        />
+        <Button
+          variant="ghost"
+          title="A section of this page's own (a copy): the synced one stays"
+          onclick={() => detach(at)}>Detach</Button
+        >
+      {/snippet}
+    </Card>
+  {:else}
+    <SectionCard
+      {live}
+      {file}
+      {at}
+      peek={ui.peek?.from === 'preview' && ui.peek.id === s.id}
+      selected={ui.selSections.length ? ui.selSections.includes(s.id) : ui.selSection === s.id}
+      onselect={(e) => pick(e, s.id)}
+      onsection={() => {
+        locate(bridge, s.id);
+        onsection(s.id);
+      }}
+      {onopen}
+      onadd={onadd && (() => onadd(at))}
+      motion={mctx}
+    />
+  {/if}
 {/each}
 
-<Button variant="ghost" icon="plus" onclick={add} wide>Add section</Button>
+{#if !isSyncedView}
+  <Button variant="ghost" icon="plus" aria-haspopup="dialog" onclick={openAdd} wide
+    >Add section</Button
+  >
+{/if}
 
 {#if mctx && outside.length}
   <Collapsible key="motion:elements" title="Outside the widgets" name="Fixed elements">
@@ -148,5 +236,11 @@
   // Fixed elements: how many, quiet in its bar
   .count {
     @include muted;
+  }
+
+  // a synced section card's lock: quiet, the bar's small size
+  .synced-lock {
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
   }
 </style>

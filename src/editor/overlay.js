@@ -348,11 +348,15 @@ export function createOverlay({
   };
   /** A section's id (a template's item: its one section, 'item'). */
   const secKey = (sec) => (hdrOpen() ? 'header' : tplOpen() ? 'item' : sec?.dataset.sec);
-  /** Is a section editable now: the footer's while it is open, the page's while no site part is. */
+  /**
+   * Is a section editable now: the footer's while it is open, the page's while no site part is;
+   * never a synced section on a page (data-synced: locked, edited in its own view).
+   */
   const live = (sec) =>
     tplOpen() ||
     (hdrOpen() && sec === hdrSec()) ||
-    (!S.doc.querySelector('[data-header][data-ed-open]') &&
+    (!sec.hasAttribute('data-synced') &&
+      !S.doc.querySelector('[data-header][data-ed-open]') &&
       !!sec.closest('[data-footer]') === !!S.doc.querySelector('[data-footer][data-ed-open]'));
   const secById = (id) =>
     tplOpen() || hdrOpen() ? null : S.doc.querySelector(`[data-sec="${CSS.escape(id)}"]:not([hidden])`);

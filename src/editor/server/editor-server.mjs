@@ -22,6 +22,9 @@
  *   POST /__editor/pages    → { op, ... }: add, rename or delete pages (pagesOp)
  *   POST /__editor/templates → { op: 'add', data }: a new item template (content/templates/
  *                             t-<id>.json, Duplicate preset): answers { id, file, data }
+ *   POST /__editor/synced   → { op: 'add', data } | { op: 'delete', id }: a new synced section
+ *                             (content/en/synced/sy-<id>.json), or delete one no page shows
+ *                             (syncedOp): answers { id, file, data }
  *   POST /__editor/media    → { op, key, alt? }: an image's alt text, or delete an unused image
  *                             (mediaOp), answers the images and media lists afresh
  *
@@ -63,8 +66,11 @@ import {
   templateFile,
   isTemplateId,
   contentFromFiles,
+  syncedFile,
+  isSyncedId,
 } from '../../render/files.js';
 import { templateOfPath, templatePreview } from '../../widgets/list/template-preview.js';
+import { syncedOfPath, syncedPreview } from '../../render/synced-preview.js';
 import { isTypeSpecimen, typeSpecimen } from '../../render/layout/type-specimen.js';
 import { schemaOf } from '../../render/schemas.js';
 import { NAMED_VIEWS, getRoutes, pathOfId, titleCase } from '../../render/routes.js';
@@ -92,7 +98,7 @@ import {
   renameParam,
   sitePaths,
 } from '../../render/redirects.js';
-import { checkContent } from '../../render/validate.js';
+import { checkContent, syncedUsers } from '../../render/validate.js';
 import { omitDefaults } from '../../render/defaults.js';
 import { newWidget, newSection } from '../../render/layout/index.js';
 import { eachWidget } from '../../render/layout/ids.js';
@@ -131,11 +137,20 @@ export function templatesOp(
   if (op === 'delete') return deleteTemplate(root, gone, onWrite);
   if (op !== 'add') return { status: 400, body: { error: `Unknown template op "${op}"` } };
   const have = new Set(templateFiles(root));
+  return addFile(root, 'tpl', templateFile, (f) => have.has(f), data, onWrite, random, 'template');
+}
+
+/**
+ * Write `data` as a new file `fileOf(id)` under a fresh id `<prefix>-xxxx` (`taken(file)`: is that
+ * file there already), checked like Save checks it. The one way the editor makes a template or a
+ * synced section file. Returns { status, body }: body { ok, id, file, data, created, removed }.
+ */
+function addFile(root, prefix, fileOf, taken, data, onWrite, random, what) {
   let id;
-  for (let i = 0; i < 50 && (!id || have.has(templateFile(id))); i++)
-    id = `tpl-${Array.from({ length: 4 }, () => '0123456789abcdefghjkmnpqrstvwxyz'[Math.floor(random() * 32)]).join('')}`;
-  if (have.has(templateFile(id))) return { status: 500, body: { error: 'No free template id' } };
-  const file = templateFile(id);
+  for (let i = 0; i < 50 && (!id || taken(fileOf(id))); i++)
+    id = `${prefix}-${Array.from({ length: 4 }, () => '0123456789abcdefghjkmnpqrstvwxyz'[Math.floor(random() * 32)]).join('')}`;
+  if (taken(fileOf(id))) return { status: 500, body: { error: `No free ${what} id` } };
+  const file = fileOf(id);
   const clean = { version: VERSION, ...(data && typeof data === 'object' ? data : {}) };
   const problems = checkContent(file, clean);
   if (problems.length)
@@ -146,6 +161,33 @@ export function templatesOp(
   onWrite(new Map([[abs, text]]));
   writeFileAtomic(abs, text);
   return { status: 200, body: { ok: true, id, file, data: clean, created: [file], removed: [] } };
+}
+
+// ---------------------------------------------------------------- synced sections
+/**
+ * POST /synced: synced sections (content/en/synced/sy-<id>.json, src/render/files.js).
+ *   { op: 'add', data }  write `data` ({ kind: "synced", name, sections: [one section] }) under a
+ *                        fresh id: Make synced, Duplicate (Save never creates files)
+ *   { op: 'delete', id } remove it, only when no page shows it (409 names the pages that do)
+ * Returns { status, body }: body { ok, id, file?, data?, created, removed }.
+ */
+export function syncedOp(root, { op, data, id } = {}, onWrite = () => {}, random = Math.random) {
+  const exists = (f) => fs.existsSync(contentFilePath(root, f));
+  if (op === 'add')
+    return addFile(root, 'sy', syncedFile, exists, data, onWrite, random, 'synced section');
+  if (op !== 'delete') return { status: 400, body: { error: `Unknown synced section op "${op}"` } };
+  const file = isSyncedId(id) && syncedFile(id);
+  if (!file || !exists(file))
+    return { status: 404, body: { error: `No synced section "${id ?? ''}"` } };
+  const users = syncedUsers(readContentFiles(root), id);
+  if (users.length)
+    return {
+      status: 409,
+      body: { error: `Not deleted: it is on ${users.join(', ')}`, users },
+    };
+  onWrite();
+  fs.rmSync(contentFilePath(root, file), { force: true });
+  return { status: 200, body: { ok: true, id, created: [], removed: [file] } };
 }
 
 /**
@@ -796,6 +838,15 @@ export function renderOp(render, root, drafts, { path: at, file, data, ids, sess
   const problems = checkContent(file, data);
   if (problems.length) return { status: 400, body: { error: problems.join('; ') } };
   const content = loadContent(root, { ...draftsFor(drafts, session), [file]: data });
+  // a synced section's own view (/__synced/<id>/): its section, from the editor's copy
+  const sy = syncedOfPath(at);
+  if (sy) {
+    const preview = syncedPreview(content, sy, data);
+    if (!preview || file !== preview.route.file)
+      return { status: 400, body: { error: `${at} is not a page of ${file}` } };
+    const html = render.renderRouteSections(preview.route, preview.content, ids, file, data);
+    return { status: 200, body: { ok: true, html } };
+  }
   const route = render.getRoutes(content, { unbuilt: true }).find((r) => r.path === at);
   // the footer's sections render on any page (under it)
   if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id) !== file))
@@ -918,6 +969,13 @@ export function editorMiddleware({
           log(
             `editor templates: ${body.removed.length ? 'deleted' : 'added'} ${loadSiteConfig(root).templatesRel}/${body.id}.json`,
           );
+        return sendJSON(res, status, body);
+      }
+
+      if (route === 'POST /synced') {
+        const { status, body } = syncedOp(root, await readJSON(req), onWrite);
+        if (body.ok)
+          log(`editor synced sections: ${body.removed.length ? 'deleted' : 'added'} ${body.id}`);
         return sendJSON(res, status, body);
       }
 

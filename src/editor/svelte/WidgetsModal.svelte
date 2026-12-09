@@ -8,6 +8,9 @@
     at      the section index the widget goes to
     types   [{ value, label, icon, line, sketch }] the widget types on offer (the registry's)
     onpick  (type, at) => …
+    title, crumb, hint  optional: the head's title and crumb, the hint (Add section's own)
+    thumbs  false: tiles without the sketch area (Add section: Empty section, the synced ones)
+  Add section (SectionsList.svelte) opens the same dialog with its own tiles.
 -->
 <script module>
   const COLS = 5;
@@ -28,6 +31,12 @@
   let active = $state(0);
   const args = $derived(argsOf('widgets'));
   const at = $derived(args?.at ?? 0); // the section the widget goes to
+  // the same dialog adds a section (SectionsList: Add section): its own title, crumb and hint,
+  // and tiles without a sketch area (thumbs false)
+  const title = $derived(args?.title ?? `Add widget to Section ${at + 1}`);
+  const crumb = $derived(args?.crumb ?? 'after its last widget');
+  const hint = $derived(args?.hint ?? `Click or Enter adds it to Section ${at + 1} · arrows pick`);
+  const thumbs = $derived(args?.thumbs ?? true);
   const types = $derived(args?.types || []);
 
   /** Shown (openWidgets): on the first tile. */
@@ -78,16 +87,16 @@
 
 <dialog
   class="modal__box widgets-modal"
-  aria-label="Add widget to section {at + 1}"
+  aria-label={title}
   bind:this={dialog}
   {@attach closeOnOutsideClick}
   {@attach modal('widgets', { onopen })}
   {onkeydown}
 >
   <ExplorerHead
-    title="Add widget to Section {at + 1}"
+    {title}
     icon="fa-plus"
-    crumbs={[{ label: 'after its last widget' }]}
+    crumbs={[{ label: crumb }]}
     onclose={() => closeModal('widgets')}
   />
   <div class="widgets-body">
@@ -104,7 +113,7 @@
             onfocus={() => (active = i)}
             onclick={() => pick(t)}
           >
-            {@render sketch(t.sketch)}
+            {#if thumbs}{@render sketch(t.sketch)}{/if}
             <span class="widgets-tile__name"
               ><i class="fa-solid fa-{t.icon}" aria-hidden="true"></i>{t.label}</span
             >
@@ -115,7 +124,7 @@
     </ul>
   </div>
   <footer class="widgets-foot">
-    <Hint flush>Click or Enter adds it to Section {at + 1} · arrows pick</Hint>
+    <Hint flush>{hint}</Hint>
     <Button onclick={() => closeModal('widgets')}>Cancel</Button>
   </footer>
 </dialog>
@@ -142,7 +151,6 @@
     padding: var(--space-4);
     overflow: auto;
   }
-
 
   .widgets-foot {
     @include row(var(--space-3));
@@ -303,5 +311,4 @@
       background: var(--c-text-faint);
     }
   }
-
 </style>

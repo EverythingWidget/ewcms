@@ -59,7 +59,7 @@
  *            on a [param] page they show the page's item without one)
  * Positions become CSS variables on the elements; src/client/styles/_layout.scss lays them out.
  */
-import { esc, ed, editRef, editable, slugify, warnOnce } from '../helpers.js';
+import { esc, ed, editRef, editable, setEditable, slugify, warnOnce } from '../helpers.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import { newId } from './ids.js';
 import { motionAttrs } from './motion.js';
@@ -379,14 +379,27 @@ function renderWidget(ctx, route, file, at, j, widget, siblings) {
   return `<div class="${widgetClass(widget)}"${marker}${lead} style="${widgetVars(widget, siblings)}"${linkAttrs(widget, siblings)}${motionAttrs(widget)}${noValue}${hidden}>${t.render(data, ctx, api)}</div>`;
 }
 
-/** Section `at` of a page file, rendered. */
+/**
+ * Section `at` of a page file, rendered. A synced section on a page (files.js resolveSynced: it
+ * has `synced`) is locked there: in the editor its widgets render as on the published page, with
+ * no markers to pick or edit (it is edited in its own view, its file's own document), and the
+ * section says which one it is (data-synced).
+ */
 export function renderSection(ctx, route, file, section, at) {
   if (section?.enabled === false && !editable) return ''; // off: not on the public page
+  if (section?.missing) return ''; // a synced section that is gone (files.js resolveSynced)
   const list = Array.isArray(section?.widgets) ? section.widgets : [];
-  const widgets = list
-    .map((widget, j) => renderWidget(ctx, route, file, at, j, widget, list))
-    .join('');
-  const marker = editable ? ` data-sec="${esc(section?.id ?? '')}"` : '';
+  const locked = editable && typeof section?.synced === 'string';
+  if (locked) setEditable(false);
+  let widgets;
+  try {
+    widgets = list.map((widget, j) => renderWidget(ctx, route, file, at, j, widget, list)).join('');
+  } finally {
+    if (locked) setEditable(true);
+  }
+  const marker = editable
+    ? ` data-sec="${esc(section?.id ?? '')}"${locked ? ` data-synced="${esc(section.synced)}"` : ''}`
+    : '';
   const anchor = sectionAnchor(section);
   const hidden = section?.enabled === false ? ' hidden' : '';
   // its background image under its widgets (./background.js), the page's first one loaded first

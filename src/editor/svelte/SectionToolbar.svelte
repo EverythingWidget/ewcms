@@ -23,6 +23,9 @@
     [ Button             +  gear  locate  eye  copy  trash ]
   gear: its pop-up (as a double click on it, ui.popup). Its layer: in the pop-up, keys [ ].
     live, file, bridge, onsection(id), onadd(at)
+  A synced section on a page (s.synced: locked) has no + or gear (it is edited in its own view)
+  and no Duplicate (it is on a page once); in its own view (a synced file) its one section can't
+  be deleted, hidden (that is per page) or duplicated.
     addOnly    when no widget is selected, only the Add widget control (a template: no
               section gear, move, delete, or ⋯). A selected widget still has the same
               actions as on a page (gear, locate, eye, copy, trash).
@@ -35,6 +38,7 @@
   import { locate } from '../reveal.js';
   import { shownRows } from '../shown-rows.js';
   import { widgetType } from '../../widgets/index.js';
+  import { docKindOf, syncedFile } from '../../render/files.js';
   import {
     duplicateSection,
     duplicateWidgets,
@@ -54,8 +58,15 @@
   });
   const at = $derived(ui.selSection ? sections.findIndex((s) => s?.id === ui.selSection) : -1);
   const s = $derived(at < 0 ? null : sections[at]);
-  const title = $derived((s && typeof s.name === 'string' && s.name.trim()) || `Section ${at + 1}`);
+  const title = $derived(
+    s?.synced
+      ? `Synced · ${live.get(syncedFile(s.synced), '/name') || s.synced}`
+      : (s && typeof s.name === 'string' && s.name.trim()) || `Section ${at + 1}`,
+  );
   const on = $derived(s?.enabled !== false);
+  // a synced section on a page: locked; a synced section's own view: its one section stays
+  const locked = $derived(!!s?.synced);
+  const syncedView = $derived(docKindOf(file) === 'synced');
 
   // ---- the ⋯ menu: a Popover (tip, align=end, 200px; flips up when there is no room below)
   let moreBtn = $state();
@@ -190,7 +201,7 @@
       aria-label="Add widget to {title}"
       title="Add widget to this section"
       aria-haspopup="dialog"
-      disabled={!on}
+      disabled={!on || locked}
       onclick={() => onadd(at)}
     />
     <Button
@@ -199,6 +210,7 @@
       aria-label="Section settings of {title}"
       title="Section settings (or double-click it)"
       aria-pressed={ui.section === s.id}
+      disabled={locked}
       onclick={() => onsection(s.id)}
     />
     <Button
@@ -219,6 +231,7 @@
       variant="ghost"
       icon="trash"
       aria-label="Delete {title}"
+      disabled={syncedView}
       onclick={() => removeSelected([s.id])}
     />
     <span class="stb__more" bind:this={moreBtn}>
@@ -254,6 +267,7 @@
         variant="ghost"
         role="menuitem"
         icon={on ? 'eye-slash' : 'eye'}
+        disabled={syncedView}
         onclick={() => pick(() => toggleSection(live.store, file, at))}
         wide>{on ? 'Hide section' : 'Show section'}</Button
       >
@@ -261,6 +275,8 @@
         variant="ghost"
         role="menuitem"
         icon="copy"
+        disabled={locked || syncedView}
+        title={locked ? 'A synced section is on a page once' : undefined}
         onclick={() => pick(() => duplicateSection(live.store, file, at))}
         wide>Duplicate</Button
       >
@@ -324,5 +340,4 @@
   .more__list {
     @include stack(0);
   }
-
 </style>

@@ -146,13 +146,9 @@ export function mediaUrl(ctx, src = '') {
   return base ? `${base}/${String(src).replace(/^\/+/, '')}` : `/media/${src}`;
 }
 
-const warned = new Set();
-/** Warn once per message (templates render every page, and again on every dev request). */
-export function warnOnce(msg, tag = 'images') {
-  if (warned.has(msg)) return;
-  warned.add(msg);
-  console.warn(`[${tag}] ${msg}`);
-}
+/** Warn once per message (./warn.js: files.js uses it too, without this module's imports). */
+import { warnOnce } from './warn.js';
+export { warnOnce };
 
 /**
  * Sizes of an image, the same shape for both kinds: { src, srcset: [{ url, w }], width, height,

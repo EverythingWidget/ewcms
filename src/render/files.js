@@ -17,13 +17,16 @@
  *                               sizes of images uploaded to R2; written by the editor's Media
  *                               window and the upload (not by Save), committed by Publish
  *   content/en/strings.json        UI text of that language
+ *   content/en/synced/sy-<id>.json  a synced section: one section shown on many pages (a page
+ *                               holds only a reference to it, resolveSynced below)
  *
  * Paths are relative to the language folder (content/en/), the shared files' to the content
  * root (content/), and are also the keys the editor uses (data-edit="pages/index.json#/hero/title",
  * "header.json#/header/0/label"). A content/en/settings/ folder is from before: an error.
  */
 import { isObject } from './is.js';
-export const FOLDERS = ['pages', 'sources'];
+import { warnOnce } from './warn.js';
+export const FOLDERS = ['pages', 'sources', 'synced'];
 
 /**
  * The content folder from the site's root ("content/en", ewcms.config.mjs), for the paths in
@@ -50,6 +53,44 @@ export const templateFile = (id) => `${TEMPLATES}/${id}.json`;
 const TEMPLATE_FILE = /^templates\/(tpl-[a-z0-9]{4,12})\.json$/;
 /** "templates/tpl-ab12.json" -> "tpl-ab12" (null for anything else). */
 export const templateIdOf = (file) => TEMPLATE_FILE.exec(file || '')?.[1] ?? null;
+/**
+ * Synced sections: one section shown on many pages, edited once (content/en/synced/sy-<id>.json,
+ * in the language folder: its text is content). The file is an item template's shape:
+ *   { version, kind: "synced", name, sections: [ one section ] }
+ * A page's section list holds only a reference to it: { id, synced: "sy-…", enabled? } (its own
+ * section id, so anchors and selection on that page stay; enabled false: hidden on that page).
+ */
+export const SYNCED = 'synced';
+export const SYNCED_ID = /^sy-[a-z0-9]{4,12}$/;
+export const isSyncedId = (id) => typeof id === 'string' && SYNCED_ID.test(id);
+export const syncedFile = (id) => `${SYNCED}/${id}.json`;
+const SYNCED_FILE = /^synced\/(sy-[a-z0-9]{4,12})\.json$/;
+/** "synced/sy-ab12.json" -> "sy-ab12" (null for anything else). */
+export const syncedIdOf = (file) => SYNCED_FILE.exec(file || '')?.[1] ?? null;
+/** Is a page's section a reference to a synced section ({ id, synced, enabled? })? */
+export const isSyncedRef = (s) => isObject(s) && s.synced !== undefined;
+
+/**
+ * The one place a page's synced references become sections: each reference is the synced
+ * section under the reference's own id, with `synced` (its id: the render shows it locked in the
+ * editor) and the reference's `enabled` (hidden on this page only). A reference to a missing one
+ * stays in its place (the editor's section indexes are the file's) as an empty section marked
+ * `missing`, which nothing renders, with a warning naming `where` (the page's file).
+ */
+export function resolveSynced(sections, synced, where = 'a page') {
+  if (!Array.isArray(sections) || !sections.some(isSyncedRef)) return sections;
+  return sections.map((s) => {
+    if (!isSyncedRef(s)) return s;
+    const own = synced?.[s.synced]?.sections?.[0];
+    if (!isObject(own)) {
+      warnOnce(`${where}: synced section "${s.synced}" is missing; left out`, 'synced');
+      return { id: s.id, synced: s.synced, missing: true, widgets: [] };
+    }
+    const { enabled: _e, ...rest } = own; // eslint-disable-line no-unused-vars
+    return { ...rest, id: s.id, synced: s.synced, ...(s.enabled === false ? { enabled: false } : {}) };
+  });
+}
+
 /**
  * The content root from the site's root ("content"): the language folder's parent, where the
  * templates and the shared files (ROOT_FILES) sit.
@@ -111,11 +152,16 @@ export const schemaFile = (id) => `sources/${id}.schema.json`;
  * { version, kind: "page", id, sections, meta, backdrop, ... }) or "footer" (content/footer.json,
  * the site shell's footer under every page: { version, sections } and nothing else, no "kind").
  */
-export const docKindOf = (file) => (pageIdOf(file) ? 'page' : file === FOOTER ? 'footer' : null);
+export const docKindOf = (file) =>
+  pageIdOf(file) ? 'page' : file === FOOTER ? 'footer' : syncedIdOf(file) ? 'synced' : null;
 
 /** The document a file holds in the render content (a page's, or the footer), else undefined. */
 export const docOf = (content, file) =>
-  docKindOf(file) === 'footer' ? content.footer : content.pages?.[pageIdOf(file)];
+  docKindOf(file) === 'footer'
+    ? content.footer
+    : docKindOf(file) === 'synced'
+      ? content.synced?.[syncedIdOf(file)]
+      : content.pages?.[pageIdOf(file)];
 
 /**
  * A page file's id (pageFile backwards): "pages/index.json" -> "home",
@@ -191,7 +237,7 @@ const SEG = `(?:${NAME}|\\[${PARAM_NAME}\\])`;
 // the first part is a name: no [param] folder at the root
 const PAGE_FILE = new RegExp(`^pages/(${NAME}(?:/${SEG})*)/index\\.json$`);
 const CONTENT_FILE = new RegExp(
-  `^(?:strings|sources/${NAME}|sources/${NAME}\\.schema|pages/(?:${NAME}/(?:${SEG}/)*)?index)\\.json$`,
+  `^(?:strings|sources/${NAME}|sources/${NAME}\\.schema|synced/sy-[a-z0-9]{4,12}|pages/(?:${NAME}/(?:${SEG}/)*)?index)\\.json$`,
   'i',
 );
 
@@ -205,7 +251,7 @@ export const schemaIdOf = (file) => SCHEMA.exec(file || '')?.[1] ?? null;
 
 /**
  * Editable content file name: sources/<name>.json and its sources/<name>.schema.json,
- * strings.json, the shared files (ROOT_FILES), the templates, and the page files: pages/index.json and pages/<folders>/index.json
+ * strings.json, synced/sy-<id>.json, the shared files (ROOT_FILES), the templates, and the page files: pages/index.json and pages/<folders>/index.json
  * (a folder: a name or a [param]). Nothing else.
  */
 export const isContentFile = (file) =>
@@ -228,12 +274,24 @@ export function contentFromFiles(files) {
         .filter(([id]) => id),
     );
   const sources = byId(sourceIdOf, itemsOf);
+  const synced = byId(syncedIdOf);
+  // a page's synced references, resolved (the one place: resolveSynced)
+  const withSynced = (file) => (d) =>
+    isObject(d) && Array.isArray(d.sections) && d.sections.some(isSyncedRef)
+      ? { ...d, sections: resolveSynced(d.sections, synced, file) }
+      : d;
   return {
     site: files[SITE],
     // the theme's values (content/theme.json; {} without: the theme's own defaults)
     theme: files[THEME] || {},
     header: files[HEADER] || {},
-    pages: byId(pageIdOf),
+    pages: Object.fromEntries(
+      Object.entries(files)
+        .map(([f, d]) => [pageIdOf(f), withSynced(f)(d)])
+        .filter(([id]) => id),
+    ),
+    // the synced sections by id (content/en/synced/sy-*.json)
+    synced,
     sources,
     schemas: byId(schemaIdOf),
     // the site's item templates by id (content/templates/tpl-*.json): the List's config.template

@@ -66,6 +66,18 @@ export const templatesOp = (body) =>
   });
 
 /**
+ * Synced sections (POST /__editor/synced, syncedOp in src/editor/server/editor-server.mjs):
+ * { op: 'add', data } answers { id, file, data }; { op: 'delete', id } answers { removed }, or
+ * fails naming the pages that show it.
+ */
+export const syncedOp = (body) =>
+  json('/__editor/synced', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+/**
  * The Media window's image ops (POST /__editor/media, mediaOp in src/editor/server/editor-server.mjs):
  * { op: 'alt', key, alt } or { op: 'delete', key }. Takes the fresh image lists it answers.
  */

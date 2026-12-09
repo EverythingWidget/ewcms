@@ -25,7 +25,7 @@ import {
 } from '../render/layout/index.js';
 import { renderKeyOf } from '../widgets/index.js';
 import { sectionRenderKey } from '../render/layout/background.js';
-import { templateFile } from '../render/files.js';
+import { syncedFile, templateFile } from '../render/files.js';
 import { set } from './lib/pointer.js';
 import { applyConfig, configStep, settingOf } from './widget-fields.js';
 
@@ -69,9 +69,11 @@ export const targetFile = (target, doc) =>
     ? target.file || previewFile(doc)
     : target?.kind === 'item-template'
       ? templateFile(target.id)
-      : target?.id === 'footer'
-        ? footerOf(doc)?.dataset.pageFile || ''
-        : '';
+      : target?.kind === 'synced'
+        ? syncedFile(target.id)
+        : target?.id === 'footer'
+          ? footerOf(doc)?.dataset.pageFile || ''
+          : '';
 
 /**
  * Open one site part in the preview ('header' | 'footer', or none: ''), lock the other: open,

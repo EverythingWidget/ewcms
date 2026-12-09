@@ -245,6 +245,7 @@ content/            ← all text, albums, projects, animation config (JSON)
   sources/          ← lists that grids pull from (people, places, projects): { version, items: [...] },
                       plus <id>.schema.json: the properties of its items (see "Sources & schemas")
   strings.json      ← UI text of the templates: the menu's Menu / Close labels (header.*)
+  synced/           ← synced sections (sy-<id>.json): one section shown on many pages (see "Synced sections")
 media/              ← source images (jpg), committed
 theme/              ← the site's look: tokens.scss, fonts.scss, overrides.scss, meta.json (ewcms dev copies ewcms's default-site/theme/ into a new site)
 ewcms.config.mjs     ← the site's folders
@@ -393,6 +394,7 @@ site settings can live side by side):
 | `content/animations.json`            | **every animation** (see below)                                                                                                                                                                                                                                                                                   |
 | `content/en/pages/index.json`        | home: its `sections` of widgets (the hero first: the big name, its text and the **scattered hero images**, position `x/y/w` in %, `phone` over them (`{ x?, y?, w? }`, `null`: hidden on phones), `depth`, `layer` back/front), curtain text                                                                      |
 | `content/en/pages/<page>/index.json` | the other pages: their `sections` of widgets (see "Layout"), curtain text, `meta`: its title, description, share image, `noindex`, canonical (see "SEO"), no per-page `customCode` (Custom code is site-wide, see "Custom code")                                                                                                                                                          |
+| `content/en/synced/sy-<id>.json`     | a **synced section**: `{ version, kind: "synced", name, sections: [one section] }`, shown on every page that holds a reference to it (see "Synced sections") |
 | `content/en/sources/people.json`     | models: `id`, `slug`, `title`, role, `body`, location, `accent`, `cover` (the path of one of its images), `images[]` (image paths)                                                                                                                                                                                |
 | `content/en/sources/places.json`     | places, same shape                                                                                                                                                                                                                                                                                                |
 | `content/en/sources/projects.json`   | projects: title, type, year, body, url, image; `linkOut: true` makes the menus link straight to its `url`                                                                                                                                                                                                         |
@@ -1402,6 +1404,34 @@ footer (a dashed outline on hover, its label) picks nothing inside; the first cl
 like a page's, while the page's are locked. Esc with nothing picked, or a click outside it,
 locks it again. An empty footer shows a 96px placeholder in the editor to click.
 
+### Synced sections
+
+A synced section is one section shown on many pages: edited once, every page that shows it
+changes. It lives in `content/en/synced/sy-<id>.json` as
+`{ "version": 1, "kind": "synced", "name": "Closing band", "sections": [ { "id": "sec-…", "widgets": [ … ] } ] }`
+(exactly one section, checked like a page's). A page holds only a reference where the section goes:
+`{ "id": "sec-…", "synced": "sy-…" }`, plus `"enabled": false` to hide it on that page only.
+Its place and Hide / Show are the only things a page sets; anything else is the synced section's
+(to change it on one page, Detach it there). No migration: a page without references is as before.
+
+One resolver, `resolveSynced` in `src/render/files.js` (`contentFromFiles`), turns each reference
+into the synced section under the reference's id; nothing else reads a synced file into a page
+(`test/synced-sections.test.mjs` guards it). A reference to a synced section that is gone renders
+nothing, with a warning.
+
+`ewcms check` reports a reference to a missing synced section (naming the page and the id), the
+same synced section twice on one page, and a reference with keys other than `id`, `synced` and
+`enabled`; the footer can't hold one. Deleting a synced section a page still shows is refused,
+naming the pages (`POST /__editor/synced`, `syncedOp`).
+
+In the editor: Pages lists **Synced sections N** under Site parts, each with "Used on N pages",
+Duplicate and Delete (off while in use); a click opens it in its own view (`/__synced/<id>/`, its
+file is the synced section's; ← Done goes back to the page it was opened from). On a page it is a
+locked, dimmed card "Synced · <name>" with a lock, Edit and Detach (a copy of its own, new ids,
+one undo step); a click on it in the preview picks nothing, and it has no Duplicate. **Add section**
+opens the Add section dialog: Empty section, then each synced section not on the page yet.
+A section's ⋯ › Make synced… asks for a name and makes it one (one undo step on the page).
+
 ### Links
 
 A link in the content says what it points at; its URL is made at build time
@@ -2181,8 +2211,8 @@ JSON Pointer). Use `ed(file, path, 'multiline')`
 for multi-line text (`\n` ⇄ `<br>`), `'number'` for numbers and `'words'` for text rendered one
 `<span>` per word (the hero name: edited as plain text, re-split into words and re-animated after the edit). Page copy (titles, intros) lives
 in each page's `pages/<page>/index.json`, shared copy (nav) in `site.json`, for this reason. The editor only ever writes
-existing JSON files in `content/en/pages/`, `content/en/sources/`, `content/en/strings.json`, the shared files at `content/` and `content/templates/` (the
-content folder: `ewcms.config.mjs`; the folders: `src/render/files.js`); only the pages list (and Address) creates, moves or deletes files, and only page files.
+existing JSON files in `content/en/pages/`, `content/en/sources/`, `content/en/synced/`, `content/en/strings.json`, the shared files at `content/` and `content/templates/` (the
+content folder: `ewcms.config.mjs`; the folders: `src/render/files.js`); only the pages list (and Address) creates, moves or deletes page files, and the template and synced section operations (`POST /__editor/templates`, `/__editor/synced`) their own files.
 These editor markers (`data-edit`, `data-edit-type`, `data-edit-inline`, `data-sec`, `data-widget`,
 `data-curtain-edit`) are only rendered by the dev server; `npm run build` leaves them out
 (`renderRoute(route, content, { editable })`), which makes the built HTML about 9% smaller.

@@ -111,10 +111,13 @@ test('wired: Edit template pushes, Back pops, going elsewhere clears; the head s
   );
   assert.match(main, /if \(panel !== 'pages'\) ui\.originStack = \[\];/);
   assert.match(main, /function toBrowse\(\) \{\n {2}ui\.originStack = \[\];/);
-  assert.match(main, /else if \(!templateOfPath\(path\)\) ui\.originStack = \[\];/);
+  assert.match(
+    main,
+    /else if \(!templateOfPath\(path\) && !syncedOfPath\(path\)\) ui\.originStack = \[\];/,
+  );
   assert.match(read('src/editor/svelte/ui.svelte.js'), /originStack: \[\],/);
   const head = read('src/editor/svelte/PageHead.svelte');
-  assert.match(head, /actions\.returnToOrigin\?\.\(\)\) \|\| list\(\)/);
+  assert.match(head, /actions\.returnToOrigin\?\.\(\)\)\s*\|\|\s*list\(\)/);
   assert.match(
     head,
     /<BackHead \{backLabel\} backTitle=\{backLabel\} \{title\} \{uses\} onback=\{back\}>/,
@@ -126,11 +129,9 @@ test('wired: Edit template pushes, Back pops, going elsewhere clears; the head s
   assert.match(bh, /\.bh__row \{[^}]*height: 20px;/);
 });
 
-
 test('a List inside a template gets Edit template; Back returns to that template', async () => {
   const { templateFields, widgetType } = await import('../src/widgets/index.js');
-  const field = (type, key) =>
-    templateFields(widgetType(type)).find((f) => f.key === key);
+  const field = (type, key) => templateFields(widgetType(type)).find((f) => f.key === key);
   assert.equal(field('list', 'config/template').editTemplate, true);
   assert.equal(field('details', 'config/template').editTemplate, true);
   const twf = read('src/editor/svelte/TemplateWidgetFields.svelte');
@@ -144,7 +145,7 @@ test('a List inside a template gets Edit template; Back returns to that template
   assert.match(main, /target\.kind === 'item-template'/);
   assert.match(
     main,
-    /ui\.pages\.find\(\s*\(i\) => i\.kind === 'item-template' && i\.id === target\.id\s*\)/,
+    /target\.kind === 'item-template' \|\| target\.kind === 'synced'\s*\? ui\.pages\.find\(\(i\) => i\.kind === target\.kind && i\.id === target\.id\)/,
   );
   assert.match(
     main,

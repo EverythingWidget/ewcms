@@ -119,7 +119,14 @@ import { createKeys, watchMod } from './keys.js';
 import { restoreUi, restorePlace } from './svelte/persist.js';
 import { editorHref } from './lib/editor-url.js';
 import editorConfig from 'virtual:editor-config';
-import { contentFromFiles, setContentDir, templateFile, templateIdOf } from '../render/files.js';
+import {
+  contentFromFiles,
+  setContentDir,
+  syncedIdOf,
+  templateFile,
+  templateIdOf,
+} from '../render/files.js';
+import { syncedOfPath } from '../render/synced-preview.js';
 import { PREVIEW_PAGE, templateOfPath, templatePreview } from '../widgets/list/template-preview.js';
 import { sectionsUsing } from '../widgets/list/template-uses.js';
 import { headerKey, needsReload, routesFile, routesKey, siteKey } from './lib/needs-reload.js';
@@ -304,6 +311,22 @@ ui.openTemplate = (id, { back = false } = {}) => {
   ui.originStack = stack; // (pickTarget cleared it)
 };
 
+/**
+ * Open synced section `id` in its own view (a synced section card's Edit on a page, its row in
+ * the pages list): its one section edited there, ← Done back to where it was opened (the
+ * page: ui.originStack, as Edit template).
+ */
+ui.openSynced = (id) => {
+  const entry = ui.pages.find((i) => i.kind === 'synced' && i.id === id);
+  if (!entry) return void toast('That synced section no longer exists.', { kind: 'error' });
+  const stack = ui.target?.kind === 'page' ? pushOrigin([], originHere()) : [];
+  closeWidgetPopup();
+  if (ui.panel !== 'pages') setPanel('pages');
+  setMode('edit');
+  pickTarget(entry);
+  ui.originStack = stack; // (pickTarget cleared it)
+};
+
 /** Where the editor is now, to come back to (ui.originStack: lib/template-origin.js). */
 function originHere() {
   const t = ui.target;
@@ -333,8 +356,8 @@ function returnToOrigin() {
   if (!origin) return false;
   const { target, path } = origin;
   const entry =
-    target.kind === 'item-template'
-      ? ui.pages.find((i) => i.kind === 'item-template' && i.id === target.id)
+    target.kind === 'item-template' || target.kind === 'synced'
+      ? ui.pages.find((i) => i.kind === target.kind && i.id === target.id)
       : target.kind === 'part'
         ? ui.pages.find((i) => i.kind === 'part' && i.id === target.id)
         : ui.pages.find(
@@ -382,6 +405,9 @@ function shownPage(path = bridge.path() || '/') {
   const tpl = templateOfPath(path);
   const own = tpl && ui.pages.find((i) => i.kind === 'item-template' && i.id === tpl);
   if (own) return own;
+  const sy = syncedOfPath(path);
+  const synced = sy && ui.pages.find((i) => i.kind === 'synced' && i.id === sy);
+  if (synced) return synced;
   const shows = (i) => i.path === path || i.items?.some((it) => it.path === path);
   return (
     ui.pages.find((i) => i.kind === 'page' && shows(i)) || ui.pages.find((i) => i.kind === 'page')
@@ -422,7 +448,7 @@ function pickTarget(item, path) {
   if (item.kind !== 'page') {
     ui.target = item;
     applyPart();
-    if (item.kind === 'item-template') bridge.navigate(item.path);
+    if (item.kind === 'item-template' || item.kind === 'synced') bridge.navigate(item.path);
     return;
   }
   const items = item.items;
@@ -784,7 +810,12 @@ bridge.on('navigate', (path) => {
   history.replaceState(null, '', editorHref(url));
   // Keep Header/Footer selection; only sync target when browsing pages.
   if (!isTypeSpecimen(path)) ui.specimenFrom = ''; // (left by a link: nothing to go back to)
-  if (ui.target?.kind !== 'part' && !templateOfPath(path) && !isTypeSpecimen(path)) {
+  if (
+    ui.target?.kind !== 'part' &&
+    !templateOfPath(path) &&
+    !syncedOfPath(path) &&
+    !isTypeSpecimen(path)
+  ) {
     ui.target = { kind: 'page', path, title: path === '/' ? 'Home' : path };
   }
   updatePages();
@@ -794,7 +825,7 @@ bridge.on('navigate', (path) => {
   // Back from a template (returnToOrigin): the List, its pop-up and the scroll put back; any
   // other page than a template's: the way back is gone
   if (returning && path === returning.path) restoreOrigin();
-  else if (!templateOfPath(path)) ui.originStack = [];
+  else if (!templateOfPath(path) && !syncedOfPath(path)) ui.originStack = [];
 });
 // one way: what was clicked or hovered in the preview goes to ui (quiet: the selection put back
 // after a save's reload: kept, but nothing opens for it)
@@ -949,8 +980,8 @@ store.on(({ files, source: src, structure: _structure, edits }) => {
   // theme.json alone (a Theme field, a color picker dragged): only the look, put in above;
   // no text, section or page row of the preview changed, so nothing more to look at
   if (files.every((f) => f === THEME)) return;
-  // a template's name: its row in the pages list
-  if (files.some(templateIdOf)) updatePages();
+  // a template's or synced section's name: its row in the pages list
+  if (files.some((f) => templateIdOf(f) || syncedIdOf(f))) updatePages();
   // After a save the files on disk caught up with us: nothing changes in the preview.
   if (src === 'saved') return;
   const textChanged = files.some((f) => f !== ANIMATIONS);

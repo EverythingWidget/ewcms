@@ -190,7 +190,7 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.doesNotMatch(list, /\{#if theme\}/);
   const templates = list.slice(
     list.indexOf('{#if templatesArea}'),
-    list.indexOf("{:else}\n    <ul class=\"pl-rows\" bind:this={subList}>"),
+    list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={subList}>'),
   );
   assert.match(templates, /head\('Templates'/);
   assert.doesNotMatch(templates, /SITE_PARTS/);
@@ -201,7 +201,10 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   );
   const main = read('src/editor/main.js');
   assert.match(read('src/editor/lib/page-entries.js'), /kind: 'item-template'/);
-  assert.match(main, /item\.kind === 'item-template'\) bridge\.navigate\(item\.path\)/);
+  assert.match(
+    main,
+    /item\.kind === 'item-template' \|\| item\.kind === 'synced'\) bridge\.navigate\(item\.path\)/,
+  );
   // the panel: Widgets and Settings tabs, chips (formats) on each bound value
   const panel = read('src/editor/svelte/TemplatePanel.svelte');
   assert.match(panel, /\['widgets', 'Widgets'\],\s*\['settings', 'Settings'\]/);

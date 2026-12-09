@@ -311,6 +311,8 @@ export default function staticSite() {
             renderRoute,
             templatePreview,
             templateOfPath,
+            syncedPreview,
+            syncedOfPath,
             typeSpecimen,
             isTypeSpecimen,
           } = await server.ssrLoadModule(RENDER_MODULE);
@@ -331,6 +333,9 @@ export default function staticSite() {
           // the template editor's preview (/__template/<id>/): one List, one sample item
           const preview = !route && templatePreview(content, templateOfPath(pathname));
           if (preview) ({ route, content: shown } = preview);
+          // a synced section's own view (/__synced/<id>/): its one section, its file's
+          const synced = !route && syncedPreview(content, syncedOfPath(pathname));
+          if (synced) ({ route, content: shown } = synced);
           // Theme › Typography's Preview (/__type/): a Text widget per style
           if (!route && isTypeSpecimen(pathname))
             ({ route, content: shown } = typeSpecimen(content));

@@ -39,7 +39,14 @@ import { resolveRows } from '../render/layout/flow.js';
 import { idsOf, newId } from '../render/layout/ids.js';
 import { fitSource } from '../render/layout/source.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
-import { contentFromFiles, isTemplate, pageIdOf, paramsOf, templateIdOf } from '../render/files.js';
+import {
+  contentFromFiles,
+  isTemplate,
+  pageIdOf,
+  paramsOf,
+  syncedFile,
+  templateIdOf,
+} from '../render/files.js';
 
 const listOf = (store, file) => {
   const list = store.get(file, '/sections');
@@ -193,7 +200,65 @@ export function addSection(store, file, type, at) {
 /** A copy of section `at` (new ids), right after it. */
 export function duplicateSection(store, file, at) {
   const list = listOf(store, file);
+  if (list[at]?.synced) return false; // a synced section is on a page once (Add section adds it again)
   list.splice(at + 1, 0, copyOf(list[at], 'sec', idsOf(list)));
+  return write(store, file, list);
+}
+
+// ---------------------------------------------------------------- synced sections
+/**
+ * Synced sections (src/render/files.js): a page holds { id, synced, enabled? } where the section
+ * was; its content is the synced file's, edited there. Each change here is one undo step on the
+ * page (the synced file itself is made and removed by POST /__editor/synced, not by undo).
+ */
+
+/** A synced section's file data made from section `at` of `file` ({ kind, name, sections }): for POST /synced add. */
+export function syncedDocOf(store, file, at, name) {
+  const { enabled: _off, ...section } = structuredClone(listOf(store, file)[at] ?? {}); // eslint-disable-line no-unused-vars
+  return { kind: 'synced', name: String(name).trim(), sections: [section] };
+}
+
+/** Make synced: section `at` becomes a reference to synced section `id` (made from it), its place and Hide kept. */
+export function makeSynced(store, file, at, id) {
+  const list = listOf(store, file);
+  const s = list[at];
+  if (!s || s.synced) return false;
+  list[at] = { id: s.id, synced: id, ...(s.enabled === false ? { enabled: false } : {}) };
+  return write(store, file, list);
+}
+
+/** Duplicate: a synced section's file data copied (its section's ids new), named "<name> copy". */
+export function syncedCopyOf(doc) {
+  const { version: _v, ...rest } = structuredClone(doc ?? {}); // eslint-disable-line no-unused-vars
+  const section = rest.sections?.[0];
+  return {
+    ...rest,
+    name: `${rest.name || 'Synced section'} copy`,
+    sections: section ? [copyOf(section, 'sec', idsOf([section]))] : [],
+  };
+}
+
+/** Synced section `id` added at index `at` (default: the end) under a new section id. */
+export function addSyncedSection(store, file, id, at) {
+  const list = listOf(store, file);
+  list.splice(at ?? list.length, 0, { id: newId('sec', idsOf(list)), synced: id });
+  return write(store, file, list);
+}
+
+/**
+ * Detach: the reference at `at` becomes a page section of its own, a copy of the synced one with
+ * new ids (the page's Hide kept); the synced section and its other pages are untouched.
+ */
+export function detachSynced(store, file, at) {
+  const list = listOf(store, file);
+  const ref = list[at];
+  const own = ref?.synced && store.get(syncedFile(ref.synced), '/sections/0');
+  if (!own) return false;
+  const { enabled: _off, ...section } = own; // eslint-disable-line no-unused-vars
+  const taken = idsOf(list);
+  const copy = copyOf(section, 'sec', taken);
+  if (ref.enabled === false) copy.enabled = false;
+  list[at] = copy;
   return write(store, file, list);
 }
 

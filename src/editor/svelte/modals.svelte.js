@@ -105,8 +105,8 @@ export const openSources = ({ file = '', index = 0, edit = null } = {}) => {
 };
 
 /** Add widget to section `at`: onpick(type, at). */
-export const openWidgets = ({ at = 0, types = [], onpick }) =>
-  openModal('widgets', { at, types, onpick });
+export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
+  openModal('widgets', { at, types, onpick, ...rest });
 
 /** Add page in folder `level` ('' = the top); `linked`: In the menu at the start. */
 export const openAddPage = ({ level = '', linked = true } = {}) =>

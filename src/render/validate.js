@@ -32,6 +32,9 @@ import {
   isTemplateRef,
   PRESET_FROM,
   templateIdOf,
+  isSyncedId,
+  isSyncedRef,
+  syncedFile,
 } from './files.js';
 import { CORE_STRINGS } from './strings.js';
 import { checkTheme } from './theme.js';
@@ -291,9 +294,12 @@ function checkAnimations(d) {
 function checkDoc(file, d) {
   const kind = docKindOf(file);
   const out = optional(d, { sections: 'array' });
+  if (kind === 'synced') return checkSynced(d);
   if (kind === 'footer') {
     for (const k of Object.keys(d))
       if (k !== 'sections') out.push(`"${k}" must be left out: the footer has only "sections"`);
+    if (Array.isArray(d.sections) && d.sections.some(isSyncedRef))
+      out.push('a synced section goes on a page, not in the footer');
     return [...out, ...checkSections(d.sections)];
   }
   if (d.kind !== 'page') out.push('"kind" must be "page" (a page file)');
@@ -325,11 +331,80 @@ function checkDoc(file, d) {
   return [...out, ...checkSections(d.sections)];
 }
 
+/**
+ * A synced section's file (content/en/synced/sy-….json, files.js): { kind: "synced", name,
+ * sections: [ exactly one section ] }, the section checked as a page's (it can't be a reference).
+ */
+function checkSynced(d) {
+  const out = [];
+  if (d.kind !== 'synced') out.push('"kind" must be "synced"');
+  if (typeof d.name !== 'string' || !d.name.trim())
+    out.push('"name" must be a text (its name in the pages list and the Add section dialog)');
+  for (const k of Object.keys(d))
+    if (!['kind', 'name', 'sections'].includes(k))
+      out.push(`"${k}" is not a synced section key (kind, name, sections)`);
+  if (!Array.isArray(d.sections) || d.sections.length !== 1 || !isObject(d.sections[0]))
+    return [...out, '"sections" must be a list of exactly one section ({ id, widgets })'];
+  if (isSyncedRef(d.sections[0]))
+    return [...out, 'section 1: a synced section can\'t be a reference to another one'];
+  return [...out, ...checkSections(d.sections)];
+}
+
+/**
+ * A page's reference to a synced section: { id, synced, enabled? } and nothing else (a synced
+ * section has no per-page changes but its place and Hide / Show: anything else means Detach).
+ */
+function checkSyncedRef(s, at) {
+  const where = `section ${at + 1}`;
+  const out = [];
+  if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be a section id like "sec-k3x9"`);
+  if (!isSyncedId(s.synced)) out.push(`${where}: "synced" must be a synced section id like "sy-k3x9"`);
+  if (s.enabled !== undefined && s.enabled !== false)
+    out.push(`${where}: "enabled" must be false (hidden on this page) or left out`);
+  for (const k of Object.keys(s))
+    if (!['id', 'synced', 'enabled'].includes(k))
+      out.push(
+        `${where}: "${k}" must be left out: a synced section has only id, synced and enabled on a page (Detach it to change it here)`,
+      );
+  return out;
+}
+
+/**
+ * The references to synced sections that point at none (`files`: every content file by path, as
+ * the store and readContentDir have them): "<page file>: section N: synced section "sy-…" does not
+ * exist". The one check that needs more than one file.
+ */
+export function syncedRefProblems(files) {
+  const out = [];
+  for (const [file, d] of Object.entries(files || {})) {
+    if (docKindOf(file) !== 'page' || !Array.isArray(d?.sections)) continue;
+    d.sections.forEach((s, at) => {
+      if (isSyncedRef(s) && isSyncedId(s.synced) && !files[syncedFile(s.synced)])
+        out.push(`${contentPath(file)}: section ${at + 1}: synced section "${s.synced}" does not exist`);
+    });
+  }
+  return out;
+}
+
+/** The pages (their files) that show synced section `id`, sorted. */
+export const syncedUsers = (files, id) =>
+  Object.keys(files || {})
+    .filter((f) => docKindOf(f) === 'page' && (files[f]?.sections || []).some((s) => s?.synced === id))
+    .sort();
+
 /** A document's sections: each one, their names, links and ids. */
 function checkSections(sections) {
   const out = [];
   if (!Array.isArray(sections)) return out;
-  out.push(...sections.flatMap(checkSection));
+  out.push(...sections.flatMap((s, at) => (isSyncedRef(s) ? checkSyncedRef(s, at) : checkSection(s, at))));
+  // the same synced section twice on one page: its widget ids and anchor would clash
+  const shown = new Set();
+  sections.forEach((s, at) => {
+    if (!isSyncedRef(s)) return;
+    if (shown.has(s.synced))
+      out.push(`section ${at + 1}: synced section "${s.synced}" is on this page twice`);
+    shown.add(s.synced);
+  });
   // names: their anchors (ids) unique on the page, and ids at all
   nameProblems(sections).forEach((p, at) => p && out.push(`section ${at + 1}: "name" ${p}`));
   // links: within their section, to a widget that is there, no loops (layout/links.js)

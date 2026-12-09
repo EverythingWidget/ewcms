@@ -23,7 +23,7 @@ import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
 import { isSiteFolder, scaffoldSite, enginePin, installSite } from './scaffold.mjs';
-import { assertNoSettingsFolder, walkJson, loadContent } from './content.mjs';
+import { assertNoSettingsFolder, walkJson, loadContent, readContentDir } from './content.mjs';
 
 const VITE_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts'];
 
@@ -104,7 +104,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
   const { setContentDir, ROOT_FILES } = await import(
     pathToFileURL(enginePath('src/render/files.js')).href
   );
-  const { parseContent, checkContent, contentWarnings } = await import(
+  const { parseContent, checkContent, contentWarnings, syncedRefProblems } = await import(
     pathToFileURL(enginePath('src/render/validate.js')).href
   );
   setContentDir(site.contentRel);
@@ -145,6 +145,9 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
       problems.push(err.message);
     }
   }
+  if (problems.length) return problems;
+  // a page's synced section that is not there (the one check across files)
+  problems.push(...syncedRefProblems(readContentDir(root)));
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
   const { checkSources } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);

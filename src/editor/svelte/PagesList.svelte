@@ -30,6 +30,9 @@
   preview the same way. Delete asks over the row: one line when nothing links to it,
   else with where its address and links go (a redirect). Adding, moving and deleting go to
   disk at once (actions.pagesOp in main.js).
+  At the top level, under Site parts: Synced sections N (content/en/synced/, one section shown on
+  many pages), each row its name over "Used on N pages": a click opens it in its own view,
+  copy duplicates it, trash deletes it (off while a page shows it: the pages named).
 -->
 <script>
   import { tick, untrack } from 'svelte';
@@ -42,7 +45,9 @@
   import { ui, setMode } from './ui.svelte.js';
   import { toast } from './toasts.svelte.js';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
-  import { HEADER, pageFile, templateFile } from '../../render/files.js';
+  import { HEADER, pageFile, pageIdOf, syncedFile, templateFile } from '../../render/files.js';
+  import { syncedUsesLabel } from '../lib/page-entries.js';
+  import { syncedCopyOf } from '../layout-ops.js';
   import { parentId, pathOfId } from '../../render/routes.js';
   import {
     dropOf,
@@ -63,7 +68,7 @@
   } from '../lib/page-tree.js';
   import { plural } from '../lib/format.js';
   import { swapView } from '../lib/slide.js';
-  import { templatesOp } from '../source.js';
+  import { syncedOp, templatesOp } from '../source.js';
   import { usesOf } from '../../widgets/list/template-uses.js';
   import { SITE_PARTS } from '../lib/site-parts.js';
   import Switch from './Switch.svelte';
@@ -87,6 +92,19 @@
         sub: 'Template',
         part: true,
         itemTemplate: true,
+      })),
+  );
+  // the synced sections (content/en/synced/sy-….json, page-entries.js syncedEntries): site parts too
+  const synced = $derived(
+    ui.pages
+      .filter((p) => p.kind === 'synced')
+      .map((p) => ({
+        id: p.id,
+        title: p.title,
+        sub: syncedUsesLabel(p.uses.length),
+        users: p.uses.map((f) => shownPath(pageIdOf(f) || '')),
+        part: true,
+        synced: true,
       })),
   );
   let filter = $state('all');
@@ -277,7 +295,9 @@
       (f) => f !== templateFile(row.id) && usesOf(files[f]).templates.has(row.id),
     );
   const heavyOf = (row) =>
-    !row.itemTemplate && (row.template || linksTo(files, row.pid, pageFile(row.id)) > 0);
+    !row.itemTemplate &&
+    !row.synced &&
+    (row.template || linksTo(files, row.pid, pageFile(row.id)) > 0);
   // its links outside the menu (the menu's own items are "In the menu")
   const others = (row) =>
     linksTo(files, row.pid, pageFile(row.id)) - linksTo({ [HEADER]: files[HEADER] }, row.pid);
@@ -309,6 +329,7 @@
   ];
   async function remove(row, heavy) {
     if (row.itemTemplate) return removeTemplate(row);
+    if (row.synced) return removeSynced(row);
     const redirect = heavy && redirectTo !== GONE ? redirectTo : null;
     busy = true;
     // no redirect: its menu item goes with it, on disk (pagesOp: header.json follows the files)
@@ -343,6 +364,39 @@
     }
     busy = false;
     asking = '';
+  }
+  // a synced section: its file goes (refused while a page shows it: the server checks the saved
+  // pages, the trash the edited ones)
+  async function removeSynced(row) {
+    const file = syncedFile(row.id);
+    if (live.store.dirtyFiles().includes(file)) {
+      toast('Save or undo its unsaved changes first', { kind: 'error', files: [file] });
+      return void (asking = '');
+    }
+    busy = true;
+    try {
+      const res = await syncedOp({ op: 'delete', id: row.id });
+      if (ui.target?.kind === 'synced' && ui.target.id === row.id)
+        actions.pickTarget(ui.pages.find((p) => p.kind === 'page' && p.path === '/'));
+      live.store.files({}, res.removed);
+      toast(`Synced section “${row.title}” deleted`, { kind: 'ok', files: res.removed });
+    } catch (err) {
+      toast(err.message, { kind: 'error', timeout: 0 });
+    }
+    busy = false;
+    asking = '';
+  }
+  // a copy of a synced section (its own file, new ids), used on no page yet
+  async function duplicateSynced(row) {
+    busy = true;
+    try {
+      const res = await syncedOp({ op: 'add', data: syncedCopyOf(files[syncedFile(row.id)]) });
+      live.store.files({ [res.file]: res.data });
+      toast(`“${row.title}” duplicated: “${res.data.name}”`, { kind: 'ok' });
+    } catch (err) {
+      toast(err.message, { kind: 'error', timeout: 0 });
+    }
+    busy = false;
   }
   const askKey = (e) => e.key === 'Escape' && (e.stopPropagation(), (asking = ''));
 
@@ -410,6 +464,7 @@
       <span class="prow__title">
         {#if r.template}<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{/if}
         {#if r.itemTemplate}<i class="fa-solid fa-clone" aria-hidden="true"></i>{/if}
+        {#if r.synced}<i class="fa-solid fa-link" aria-hidden="true"></i>{/if}
         <span>{r.title}</span>
         {#if tag}
           <span
@@ -419,7 +474,7 @@
               : null}>{tag.text}</span
           >
         {/if}
-        {#if r.itemTemplate ? live.changed(templateFile(r.id), '') : !r.part && live.changed(pageFile(r.id), '')}
+        {#if r.itemTemplate ? live.changed(templateFile(r.id), '') : r.synced ? live.changed(syncedFile(r.id), '') : !r.part && live.changed(pageFile(r.id), '')}
           <i class="prow__dot" role="img" title="Unsaved changes" aria-label="Unsaved changes"></i>
         {/if}
       </span>
@@ -439,7 +494,18 @@
     <!-- [ copy | trash | › ]: the first 24px slot Duplicate (it was the edit pen's; Edit is in
          the header), kept so the columns line up and nothing shifts; a level's root row: the
          slot, then its Own page switch -->
-    {#if !r.self && !r.part && !r.fixed && !r.template}
+    {#if r.synced}
+      <!-- a synced section: a click opens it (no edit pen, as every row), Duplicate, Delete -->
+      <span class="prow__slot" aria-hidden="true"></span>
+      <Button
+        variant="ghost"
+        icon="copy"
+        aria-label="Duplicate {r.title}"
+        title="Duplicate"
+        disabled={busy}
+        onclick={() => duplicateSynced(r)}
+      />
+    {:else if !r.self && !r.part && !r.fixed && !r.template}
       <!-- the first slot (the columns line up): Duplicate, as a widget's or a section's (F99) -->
       <Button
         variant="ghost"
@@ -473,6 +539,15 @@
       >
         <Switch label="Own page" checked={!r.off} onchange={setOwn} />
       </label>
+    {:else if r.synced}
+      <Button
+        variant="ghost"
+        icon="trash"
+        aria-label="Delete {r.title}"
+        title={r.users.length ? `In use: ${r.users.join(', ')}` : 'Delete'}
+        disabled={busy || r.users.length > 0}
+        onclick={() => ask(r)}
+      />
     {:else if r.itemTemplate}
       {@const users = usersOf(r)}
       <Button
@@ -678,6 +753,13 @@
       <ul class="pl-rows" data-parts>
         {#each SITE_PARTS as p (p.id)}{@render row({ ...p, part: true })}{/each}
       </ul>
+      {@render head('Synced sections', synced.length)}
+      <ul class="pl-rows" data-synced>
+        {#each synced as p (p.id)}{@render row(p)}{/each}
+      </ul>
+      {#if !synced.length}
+        <Hint>None yet: a section’s ⋯ › Make synced makes one.</Hint>
+      {/if}
     {/if}
 
     <div class="pl-zone" bind:this={nlZone}>

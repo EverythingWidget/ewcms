@@ -187,7 +187,9 @@ export const entryFor = (pages, row) =>
   pages.find((p) =>
     row.itemTemplate
       ? p.kind === 'item-template' && p.id === row.id
-      : row.part
+      : row.synced
+        ? p.kind === 'synced' && p.id === row.id
+        : row.part
         ? p.kind === 'part' && p.id === row.id
         : row.template
           ? p.template === row.id

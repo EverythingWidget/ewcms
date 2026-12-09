@@ -3,7 +3,17 @@
  * from. Pure: the content files and the site's routes (live.routes) in, the entries out, so the
  * editor (main.js updatePages) and the mock kit (sandbox/kit/state.js) build the same list.
  */
-import { isTemplate, pageFile, pageIdOf, templateFile, templateIdOf } from '../../render/files.js';
+import {
+  isTemplate,
+  pageFile,
+  pageIdOf,
+  syncedFile,
+  syncedIdOf,
+  templateFile,
+  templateIdOf,
+} from '../../render/files.js';
+import { syncedPreviewPath } from '../../render/synced-preview.js';
+import { syncedUsers } from '../../render/validate.js';
 import { pageSourceOf } from '../../render/layout/source.js';
 import { templateSection } from '../../render/routes.js';
 import { templatePreviewPath } from '../../widgets/list/template-preview.js';
@@ -72,10 +82,35 @@ export function templateEntries(files) {
     }));
 }
 
-/** ui.pages: the site parts (Header, Footer), the item templates, then every page (404 too). */
+/**
+ * The synced sections (content/en/synced/sy-….json), by name: { kind: 'synced', id, title, path,
+ * uses } (uses: the page files that show it, validate.js syncedUsers).
+ */
+export function syncedEntries(files) {
+  return Object.keys(files)
+    .map((f) => syncedIdOf(f))
+    .filter(Boolean)
+    .map((id) => ({
+      kind: 'synced',
+      id,
+      title: files[syncedFile(id)]?.name || id,
+      path: syncedPreviewPath(id),
+      uses: syncedUsers(files, id),
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+}
+
+/** "Used on 1 page", "Used on 0 pages", "Used on 3 pages". */
+export const syncedUsesLabel = (n) => `Used on ${n} page${n === 1 ? '' : 's'}`;
+
+/**
+ * ui.pages: the site parts (Header, Footer), the item templates, the synced sections, then every
+ * page (404 too).
+ */
 export const pageMenu = (files, routes) => [
   { kind: 'part', id: 'header', title: 'Header', path: '---' },
   { kind: 'part', id: 'footer', title: 'Footer', path: '---' },
   ...templateEntries(files),
+  ...syncedEntries(files),
   ...pageEntries(files, routes),
 ];

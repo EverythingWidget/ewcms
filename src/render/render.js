@@ -18,6 +18,7 @@ import { getRoutes, buildRoutes, curtainOverrides, sitemapXml } from './routes.j
 
 export { getRoutes, buildRoutes, sitemapXml };
 export { templatePreview, templateOfPath } from '../widgets/list/template-preview.js';
+export { syncedPreview, syncedOfPath } from './synced-preview.js';
 export { typeSpecimen, isTypeSpecimen } from './layout/type-specimen.js';
 export { seoWarnings } from './seo.js';
 export {
@@ -57,7 +58,8 @@ export function renderRoute(route, content, { editable = false, unbuilt = false 
   const site = content.site || { name: '', title: '', url: '', lang: 'en' };
   const shown = content.site ? content : { ...content, site };
   const ctx = contextOf(route, shown, unbuilt);
-  const file = pageFile(route.id);
+  // route.file: a page whose sections are another file's (a synced section's view, synced-preview.js)
+  const file = route.file || pageFile(route.id);
   const page = shown.pages?.[route.id];
   const view =
     renderBackdrop(ctx, page?.backdrop) + renderSections(ctx, route, file, page?.sections);
@@ -113,7 +115,7 @@ export function renderRouteSections(
   route,
   content,
   ids,
-  file = pageFile(route.id),
+  file = route.file || pageFile(route.id),
   doc = docOf(content, file),
 ) {
   setEditable(true);

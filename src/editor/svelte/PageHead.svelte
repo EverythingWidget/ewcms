@@ -9,6 +9,9 @@
                                       The menu and its labels  (Header / Footer: the pages list's line)
     Preview noor-vermeer / 2018 ▾   (a [param] page: the page of it the preview shows)
     ⚠ No pages are built: …        (only when its main widget can't decide its pages)
+  A synced section (ui.target { kind: 'synced', id }, its own view: main.js ui.openSynced): its
+  name, "Synced section" under it, "Used on N pages" on the right; ← (Done) goes back to the page
+  it was opened from, else to the pages list.
   An item template's title row also says how many Lists use it ("Used in 1 list", always, in a
   slot on the right of the name: one 20px line, the head's height never changes). Opened by
   a List's Edit template, ← goes back there (main.js returnToOrigin, "Back to People"), else to
@@ -28,7 +31,8 @@
   import { crumbsOf, pageIds, titleOf } from '../lib/page-tree.js';
   import { SITE_PARTS } from '../lib/site-parts.js';
   import { TEMPLATES_PANEL } from '../areas.js';
-  import { isParam, pageFile, paramsOf, templateFile } from '../../render/files.js';
+  import { isParam, pageFile, paramsOf, syncedFile, templateFile } from '../../render/files.js';
+  import { syncedUsesLabel } from '../lib/page-entries.js';
   import { mainProblem } from '../../render/layout/source.js';
   import { backLabelOf, listUses, originCrumbs, usesLabel } from '../lib/template-origin.js';
   import Hint from './Hint.svelte';
@@ -52,21 +56,43 @@
     return [...crumbsOf(parentId(id)), { label: `${own}/`, level: null }];
   });
   // a [param] page: its menu entry's name ("People item"), not "[person]"
-  const title = $derived(id && !t.template ? titleOf(files, id) : t?.title || '');
+  // a synced section: its name as it is edited
+  const isSynced = $derived(t?.kind === 'synced');
+  const title = $derived(
+    isSynced
+      ? files[syncedFile(t.id)]?.name || t.title
+      : id && !t.template
+        ? titleOf(files, id)
+        : t?.title || '',
+  );
   // a page: its address is the crumbs, below; a template or site part: the pages list's line
   const sub = $derived(
-    t?.kind === 'item-template' ? 'Templates' : (SITE_PARTS.find((p) => p.id === t?.id)?.sub ?? ''),
+    t?.kind === 'item-template'
+      ? 'Templates'
+      : isSynced
+        ? 'Synced section'
+        : (SITE_PARTS.find((p) => p.id === t?.id)?.sub ?? ''),
   );
 
   // an item template: the path back (Edit template's origins), the Lists using it
   const isItemTemplate = $derived(t?.kind === 'item-template');
   const nameOf = (tid) => files[templateFile(tid)]?.name || '';
   const origins = $derived(isItemTemplate ? originCrumbs(ui.originStack, nameOf) : []);
-  const uses = $derived(isItemTemplate ? usesLabel(listUses(files, t.id)) : '');
-  const backLabel = $derived(
-    isItemTemplate ? backLabelOf(ui.originStack, nameOf) : 'Back to pages',
+  const uses = $derived(
+    isItemTemplate
+      ? usesLabel(listUses(files, t.id))
+      : isSynced
+        ? syncedUsesLabel(
+            ui.pages.find((p) => p.kind === 'synced' && p.id === t.id)?.uses.length ?? 0,
+          )
+        : '',
   );
-  const back = () => (origins.length && actions.returnToOrigin?.()) || list();
+  const backLabel = $derived(
+    isItemTemplate ? backLabelOf(ui.originStack, nameOf) : isSynced ? 'Done' : 'Back to pages',
+  );
+  const back = () =>
+    ((origins.length || (isSynced && ui.originStack.length)) && actions.returnToOrigin?.()) ||
+    list();
 
   // ←: the level it was opened from (its own folder or the one it is in), else the latter
   const backTo = () => {

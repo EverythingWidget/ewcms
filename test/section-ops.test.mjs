@@ -69,6 +69,9 @@ test('sections deleted at once, several in one undo step', () => {
   const card = src('svelte/SectionCard.svelte');
   assert.doesNotMatch(card, /alertdialog|deleting/);
   const tb = src('svelte/SectionToolbar.svelte');
-  assert.match(tb, /label="Delete \{title\}"\s+onclick=\{\(\) => removeSelected\(\[s\.id\]\)\}/);
+  assert.match(
+    tb,
+    /label="Delete \{title\}"\s+disabled=\{syncedView\}\s+onclick=\{\(\) => removeSelected\(\[s\.id\]\)\}/,
+  );
   assert.match(tb, /label="Delete \{many\.length\} sections"/);
 });
