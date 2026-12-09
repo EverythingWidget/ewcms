@@ -157,7 +157,7 @@ theirs in a site (`content/`, `theme/`, `ewcms.config.mjs`).
   goes in the Node files.
 - **Stylelint** (`stylelint.config.mjs`): standard SCSS rules, relaxed (blank lines, alpha notation
   and vendor prefixes are free), BEM class names (`block__elem--mod`), Svelte `<style>` blocks too.
-- **Editor-only rules** (`scripts/stylelint-4px.mjs`, three, for `src/editor/**`):
+- **Editor-only rules** (`scripts/stylelint-editor-rules.mjs`, three, for `src/editor/**`):
   `local/grid-4px`: padding, margin, gap, sizes, radius, offsets, inset and translate in multiples
   of 4px (0, 1px and 999px pills are fine; font sizes, line heights, borders and %/em/vw are not
   checked). `local/no-alpha-text-color`: no transparent text colors (`rgb(… / .5)`, `#rrggbbaa`);
@@ -289,7 +289,7 @@ scripts/            ← this repo's own tooling, not the engine
   hooks.mjs         ← postinstall: the git hooks (an ewcms checkout only)
   mock.mjs          ← bun run mock: screenshots of sandbox/mocks
   mock-serve.mjs, mock-push.mjs, mock-api.mjs ← the mock sandbox's server, upload and list/delete API
-  stylelint-4px.mjs ← the editor's local stylelint rules
+  stylelint-editor-rules.mjs ← the editor's local stylelint rules
   test-layout.mjs, grid-helper.mjs, load-ui.mjs ← shared test helpers
 test/
   *.test.mjs        ← the unit tests (bun test); helpers/ has the Bun plugin that compiles *.svelte.js

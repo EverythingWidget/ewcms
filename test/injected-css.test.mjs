@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import stylelint from 'stylelint';
-import local from '../scripts/stylelint-4px.mjs';
+import local from '../scripts/stylelint-editor-rules.mjs';
 
 // a widget's border width: a label or box lines up with a 1.5px or 2px border on purpose
 const BORDER = /left: -(1\.5|2)px/g;

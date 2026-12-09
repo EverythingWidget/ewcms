@@ -1,4 +1,4 @@
-// Two editor-only Stylelint rules (see stylelint.config.mjs):
+// Three editor-only Stylelint rules (see stylelint.config.mjs):
 //   local/grid-4px             sizes and gaps in multiples of 4px (0, 1px and 999px+ pills are fine)
 //   local/no-alpha-text-color  text colors without transparency (rgba, / alpha, #rrggbbaa)
 //   local/no-raw-tokens        no raw hex colours or px font sizes outside token files

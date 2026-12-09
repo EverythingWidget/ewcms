@@ -1,7 +1,7 @@
 // Stylelint: standard SCSS rules, relaxed where they fight the code's conventions.
 // Prettier owns formatting. Editor files also get the local 4px-grid, text-color and
 // raw-token rules (no hex colours or px font sizes outside _tokens.scss).
-import local from './scripts/stylelint-4px.mjs';
+import local from './scripts/stylelint-editor-rules.mjs';
 
 export default {
   extends: ['stylelint-config-standard-scss'],
