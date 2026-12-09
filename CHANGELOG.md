@@ -435,6 +435,10 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **The "Outside the widgets" card is gone from the Sections tab (#27).** Animated elements
+  outside the sections (such as `page.title`) are no longer listed in the editor; their settings
+  in `content/animations.json` are unchanged and still play. Animations get reworked later.
+
 - **Header › Menu is a tree (#25).** The menu shows as compact Pages rows (one shared
   `PageRow.svelte` for the Pages list and the menu), dropdown links nested under their item;
   drag to reorder among siblings, **+** adds a link inside a top item. Double-click a row for

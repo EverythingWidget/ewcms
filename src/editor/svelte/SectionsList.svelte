@@ -3,8 +3,6 @@
   import Button from './Button.svelte';
   import Card from './Card.svelte';
   import SectionCard from './SectionCard.svelte';
-  import Collapsible from './Collapsible.svelte';
-  import MotionElements from './MotionElements.svelte';
   import { motionSections } from './page-motion.js';
   import { ANIMATIONS, docKindOf, syncedFile } from '../../render/files.js';
   import { ui, selectSection, selectSections, peekSection } from './ui.svelte.js';
@@ -37,9 +35,6 @@
       motionSections(file ? live.get(file, '/sections') : null, bridge.doc, items),
     );
   });
-  const outside = $derived(
-    items.filter((it) => !it.el.closest('[data-widget]') && !it.el.closest('[data-synced]')),
-  );
   const mctx = $derived(motion ? { tree, bridge, cfg, items, gsap, onlibrary } : null);
 
   const syncedName = (id) => live.get(syncedFile(id), '/name') || id;
@@ -185,30 +180,7 @@
   >
 {/if}
 
-{#if mctx && outside.length}
-  <Collapsible key="motion:elements" title="Outside the widgets" name="Fixed elements">
-    {#snippet bar()}<span class="count">{outside.length}</span>{/snippet}
-    <MotionElements
-      {live}
-      {bridge}
-      {cfg}
-      {items}
-      {gsap}
-      {file}
-      sections={tree}
-      elements={outside}
-      {onlibrary}
-    />
-  </Collapsible>
-{/if}
-
 <style lang="scss">
-  @use '../styles/mixins' as *;
-
-  .count {
-    @include muted;
-  }
-
   .synced-lock {
     color: var(--c-text-muted);
     font-size: var(--fs-sm);

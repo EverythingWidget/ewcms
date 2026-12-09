@@ -1,8 +1,7 @@
 // The page's Sections tab holds its motion too (the Element motion tab merged into it): one tree
 // of section cards and widget rows, each row with its animation and Replay, the selected widget's
-// motion in its own card (the slim panel: WidgetMotion.svelte), its animated elements under it,
-// the ones outside the widgets after Add section. The shared Popover.svelte has a tip on by
-// default (`tip={false}` opts out).
+// motion in its own card (the slim panel: WidgetMotion.svelte), its animated elements under it.
+// The shared Popover.svelte has a tip on by default (`tip={false}` opts out).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -149,7 +148,7 @@ test('a widget row: its animation tag, the chevron column only with elements, Re
   assert.doesNotMatch(src('TemplatePanel.svelte'), /motion=\{/);
 });
 
-test('animated elements: under their widget, each with its motion editor; the fixed ones last', () => {
+test('animated elements: under their widget, each with its motion editor', () => {
   const me = src('MotionElements.svelte');
   assert.match(me, /onclick=\{\(\) => open\(el\)\}/);
   assert.match(
@@ -157,15 +156,6 @@ test('animated elements: under their widget, each with its motion editor; the fi
     /\{#if ui\.anim && ui\.anim\.el === el\}\s*\{#key ui\.anim\}[\s\S]*<AnimEditor /,
   );
   assert.match(me, /\.elist--nested \{\s*margin: var\(--space-1\) 0 0 40px;/);
-  const sl = src('SectionsList.svelte');
-  assert.match(
-    sl,
-    /const outside = \$derived\(\s*items\.filter\(\(it\) => !it\.el\.closest\('\[data-widget\]'\) && !it\.el\.closest\('\[data-synced\]'\)\),\s*\);/,
-  );
-  // after Add section
-  assert.ok(
-    sl.indexOf('Add section') < sl.indexOf('title="Outside the widgets" name="Fixed elements"'),
-  );
   // the editor's back button closes it (no preview pick any more)
   const ae = src('AnimEditor.svelte');
   assert.match(ae, /onclick=\{clearAnim\}>Elements<\/Button>/);
