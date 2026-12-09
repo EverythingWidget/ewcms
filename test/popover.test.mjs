@@ -45,10 +45,10 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.doesNotMatch(pov + pos, /accent|cyan|green/);
 });
 
-test('aspect ratios in the popover, three a row', () => {
+test('aspect ratios in the popover, two columns', () => {
   assert.match(wl, /<Popover/);
   assert.match(wl, /Ratio \(width:height\)/);
-  assert.match(wl, /repeat\(3, 1fr\)/);
+  assert.match(wl, /repeat\(2, 1fr\)/);
   assert.doesNotMatch(wl, /position: absolute/);
 });
 

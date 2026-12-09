@@ -24,7 +24,8 @@
     variant   '' (text, equal shares) | 'icon' (32×32 icon-only cells, as tall as the buttons: the
               preview-size toggle) | 'hset' (40px icon cells, 32px tall, no ring: a section's
               Height and Width, a widget's Layer) | 'compact' (small text with an icon before it,
-              shares by content: a widget's Size)
+              shares by content: a widget's Size) | 'stacked' (each button a picture over its
+              text, 4px padding: the Aspect popup's ratio outlines; give `content`)
     content   snippet (option) to draw a button's inside instead of its icon and text
     class     on the group; a place for it in its parent (a margin, a flex share)
   buttonOf(value) → that option's button (a popover's anchor).
@@ -255,6 +256,15 @@
     padding: 0;
     font-size: var(--fs-lg);
     line-height: 1;
+  }
+
+  // stacked: the content (a picture, then its text) in a column, centred
+  :global(.seg--stacked .seg__btn) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
   }
 
   // compact: small text, an icon before each; shares by content, so a pick never moves them

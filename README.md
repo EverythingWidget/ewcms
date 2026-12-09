@@ -603,7 +603,7 @@ every section is a grid of **widgets** (`src/render/layout/`):
   (`{ "animation": "fade-scrub", "start": "top 70%" }`: an animation from the library plus its own
   timing, see Animations).
 - **Size** (`size`): `auto` (**default**: as tall as its content), `aspect` (its width, from its
-  columns, × `aspect`: `1:1 4:5 3:4 2:3 3:2 16:9 21:9` or any `"w:h"`; images fill it, cropped
+  columns, × `aspect`: a preset (`ASPECT_PRESETS` in `src/render/layout/index.js`) or any `"w:h"`; images fill it, cropped
   (`object-fit: cover`)) or `rows` (exactly its `layout.base.rows`, fixed). An aspect or auto
   widget spans the rows its height needs at the page's width. Only `aspect` and `rows` widgets
   store `rows`; an auto widget's rows are never stored: the page's script measures them (before
@@ -2052,7 +2052,7 @@ preview shows (switch it with the phone toggle in the panel's head). At the top,
 where it is in cells (`col 61 · row 12 · 40 × 18`: its column, the row it shows, its width and
 the rows it spans, the phone's in the phone preview) and its link (`follows <widget>, gap -10`,
 or free); links and gaps are dragged in the preview. Then **Size** as buttons (Auto | Aspect |
-Rows; with Aspect its ratio as buttons: 1:1 … 21:9 or Custom "w:h"), the layer with Down / Up (desktop) and **Reset phone** (phone), which removes every phone area
+Rows; with Aspect its ratio as buttons with their outlines, portrait and landscape side by side, or Custom "w:h"), the layer with Down / Up (desktop) and **Reset phone** (phone), which removes every phone area
 and link of the section's widgets (they show their desktop layout halved again).
 **Theme** is `content/theme.json`: **Color** (Brand color: a hex field, `#rrggbb`, with a swatch
 that opens the color picker; empty: the theme's `--brand`, shown greyed), **Typography** and

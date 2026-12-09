@@ -24,9 +24,17 @@
   not its one icon), or just over it when it opens above. On by default; tip={false} opts
   out (the old 4px gap, no tip). The tip is never dropped: the popover always sits fully above or
   below the trigger, so it always points at it.
+  wholeTrigger: with a tip, sit under (over) the whole trigger even when it has an icon, so the
+  popup starts below all of it (a wide button whose icon is in its middle: the Aspect button).
 -->
 <script>
-  import { popoverSide, popoverWidth, popoverMaxWidth, popoverLeft } from '../lib/popover-side.js';
+  import {
+    popoverSide,
+    popoverWidth,
+    popoverMaxWidth,
+    popoverLeft,
+    popoverTarget,
+  } from '../lib/popover-side.js';
 
   let {
     open = false,
@@ -41,6 +49,7 @@
     role = 'dialog',
     class: cls = '',
     tip = true,
+    wholeTrigger = false,
     children,
   } = $props();
 
@@ -96,7 +105,13 @@
     // the trigger.
     const icons = tip ? [...anchor.querySelectorAll('i')] : [];
     const fa = icons.filter((n) => /(?:^|\s)fa-/.test(n.className));
-    const r = tip && icons.length === 1 && fa.length === 1 ? fa[0].getBoundingClientRect() : a;
+    const r = tip
+      ? popoverTarget({
+          trigger: a,
+          icon: icons.length === 1 && fa.length === 1 ? fa[0].getBoundingClientRect() : null,
+          whole: wholeTrigger,
+        })
+      : a;
     const gap = tip ? 1 + TIP : GAP;
     // the side: below when it fits there, else above when it fits, else the one with more room;
     // fully on that side whatever it then does to the window's edge (never over the trigger, so

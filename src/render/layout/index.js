@@ -137,7 +137,26 @@ export const anchorOf = (name) => slugify(typeof name === 'string' ? name : '');
 const isAnchor = (a) => /^[a-z][a-z0-9-]*$/.test(a) && !RESERVED_IDS.includes(a);
 /** A widget's height: its content (the default), its width × an aspect ratio, or fixed rows. */
 export const SIZES = ['auto', 'aspect', 'rows'];
-export const ASPECTS = ['1:1', '4:5', '3:4', '2:3', '3:2', '16:9', '21:9'];
+/**
+ * The ratios the Aspect popup offers, the one list (any other "w:h" is typed as Custom). The order is
+ * the popup's: square, then each portrait / landscape pair, then ultrawide. `kind` names the
+ * shape: a pair is two columns, square and ultrawide each a full-width row.
+ */
+export const ASPECT_PRESETS = Object.freeze(
+  [
+    ['1:1', 'square'],
+    ['4:5', 'portrait'],
+    ['5:4', 'landscape'],
+    ['3:4', 'portrait'],
+    ['4:3', 'landscape'],
+    ['2:3', 'portrait'],
+    ['3:2', 'landscape'],
+    ['9:16', 'portrait'],
+    ['16:9', 'landscape'],
+    ['21:9', 'ultrawide'],
+  ].map(([value, kind]) => Object.freeze({ value, kind })),
+);
+export const ASPECTS = ASPECT_PRESETS.map((p) => p.value);
 
 /** "16:9" -> [16, 9]; null unless two positive numbers. */
 export function ratioOf(text) {

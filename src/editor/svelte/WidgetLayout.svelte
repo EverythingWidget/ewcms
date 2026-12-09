@@ -11,7 +11,8 @@
 -->
 <script>
   import { NEW_ROWS, layerWidget, linkWidget, setWidget } from '../layout-ops.js';
-  import { ASPECTS, linkOf, ratioOf, sizeOf } from '../../render/layout/index.js';
+  import { ASPECT_PRESETS, ASPECTS, linkOf, ratioOf, sizeOf } from '../../render/layout/index.js';
+  import { SHAPE_BOX, ratioShape } from '../lib/ratio-shape.js';
   import { widgetType } from '../../widgets/index.js';
   import { nameOf } from './content-groups.js';
   import { ui } from './ui.svelte.js';
@@ -120,6 +121,15 @@
   // Shrink to fit (off by default): its hint has two lines' room, so nothing moves when it changes
   const isScaled = $derived(scaledToFit(widget));
 
+  // the Aspect popup's buttons: its ratio and a name for it (Landscape 4:3); a square or an
+  // ultrawide takes a full-width row, a portrait and its landscape twin share one
+  const RATIO_OPTIONS = ASPECT_PRESETS.map((p) => ({
+    value: p.value,
+    text: p.value,
+    label: `${p.kind[0].toUpperCase()}${p.kind.slice(1)} ${p.value}`,
+    class: ['square', 'ultrawide'].includes(p.kind) ? 'wl__ratio--wide' : undefined,
+  }));
+
   let ratioText = $state('');
   const customRatio = $derived(!!widget.aspect && !ASPECTS.includes(widget.aspect));
   function typeRatio(v) {
@@ -161,6 +171,14 @@
   </svg>
 {/snippet}
 
+{#snippet shapeTile(o)}
+  {@const shape = ratioShape(o.value)}
+  <svg class="wl__shape" viewBox="0 0 {SHAPE_BOX} {SHAPE_BOX}" aria-hidden="true">
+    <rect x={shape.x} y={shape.y} width={shape.w} height={shape.h} rx="1.5" />
+  </svg>
+  <span>{o.text}</span>
+{/snippet}
+
 {#snippet layerSet()}
   <SegmentedControl
     mode="buttons"
@@ -168,8 +186,18 @@
     label="Layer"
     title="Layer"
     options={[
-      { value: 'forward', text: 'Bring forward', title: 'Bring forward (])', onclick: () => layer(1) },
-      { value: 'backward', text: 'Send backward', title: 'Send backward ([)', onclick: () => layer(-1) },
+      {
+        value: 'forward',
+        text: 'Bring forward',
+        title: 'Bring forward (])',
+        onclick: () => layer(1),
+      },
+      {
+        value: 'backward',
+        text: 'Send backward',
+        title: 'Send backward ([)',
+        onclick: () => layer(-1),
+      },
     ]}
   >
     {#snippet content(o)}{@render layerIcon(o.value === 'forward')}{/snippet}
@@ -234,14 +262,17 @@
             anchor={sizeSeg?.buttonOf('aspect')}
             label="Aspect ratio"
             class="wl__pop"
+            wholeTrigger
             onclose={() => (open = false)}
           >
             <span class="pov__head">Ratio (width:height)</span>
             <SegmentedControl
               class="wl__ratios"
+              variant="stacked"
               label="Aspect ratio"
-              options={ASPECTS.map((r) => ({ value: r, text: r }))}
+              options={RATIO_OPTIONS}
               value={ratio}
+              content={shapeTile}
               onchange={(r) => set({ aspect: r })}
             />
             <label class="wl__line">
@@ -271,8 +302,8 @@
         </Field>
       {/if}
       <Hint>
-        {#if link}{leader}, gap {link.gap}{#if link.gap === 0} · edges touching{/if}{:else}Free (not linked){/if}<InfoHelp
-          label="About links"
+        {#if link}{leader}, gap {link.gap}{#if link.gap === 0}
+            · edges touching{/if}{:else}Free (not linked){/if}<InfoHelp label="About links"
           ><b>Linked</b>: a widget that follows another sits under it, a gap of rows apart (gap 0:
           their edges touch), and moves when it grows or moves. Leave one immediately under another
           and it is linked automatically. To link with a gap, drag the filled circle above the
@@ -344,10 +375,23 @@
     min-width: 0;
   }
 
-  // in the popover (Popover.svelte): three a row
+  // in the popover (Popover.svelte): portrait left, landscape right, a pair to a row; a square
+  // and an ultrawide span both; each button its outline over its ratio
   :global(.wl__pop .wl__ratios) {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  :global(.wl__pop .wl__ratios .wl__ratio--wide) {
+    grid-column: 1 / -1;
+  }
+
+  .wl__shape {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
   }
 
   .wl__line {

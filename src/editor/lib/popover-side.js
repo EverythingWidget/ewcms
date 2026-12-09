@@ -29,14 +29,7 @@ export function popoverMaxWidth(box, edge = 8) {
 }
 
 /** Left edge: start / center / end on the trigger, then clamped `edge` inside the pane. */
-export function popoverLeft({
-  align = 'center',
-  triggerLeft,
-  triggerW,
-  w,
-  box,
-  edge = 8,
-}) {
+export function popoverLeft({ align = 'center', triggerLeft, triggerW, w, box, edge = 8 }) {
   let left =
     align === 'end'
       ? triggerLeft + triggerW - w
@@ -46,4 +39,13 @@ export function popoverLeft({
   left = Math.min(left, box.right - edge - w);
   left = Math.max(left, box.left + edge);
   return left;
+}
+
+/**
+ * The rect a popover with a tip sits under: the trigger's one icon when it has one (the tip
+ * points at the icon), else the trigger. `whole`: always the whole trigger, so the popup starts
+ * below all of it (a wide button whose icon sits in its middle).
+ */
+export function popoverTarget({ trigger, icon, whole = false }) {
+  return whole || !icon ? trigger : icon;
 }
