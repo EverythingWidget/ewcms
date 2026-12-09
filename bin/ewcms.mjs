@@ -17,6 +17,42 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { preferredEngine } from '../src/cli/locate.mjs';
 
+// Started by Node (a `node …/ewcms` call, or a script runner that picks Node): ewcms needs Bun, so
+// run this same file with bun, the same arguments, stdio and exit code. Before anything loads the
+// 'bun' module (src/cli/resolve-plugin.mjs).
+if (typeof Bun === 'undefined') {
+  const { spawn } = await import('node:child_process');
+  // its own process group, so a stop reaches bun even when `bun` on PATH is a wrapper script
+  // that starts the real binary as its child (pnpm's bun package does)
+  const grouped = process.platform !== 'win32';
+  const child = spawn('bun', [fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
+    stdio: 'inherit',
+    detached: grouped,
+  });
+  // stopping this process (kill <pid>, Ctrl+C) stops bun too
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'])
+    process.on(sig, () => {
+      try {
+        if (grouped && child.pid) process.kill(-child.pid, sig);
+        else child.kill(sig);
+      } catch {
+        // already gone
+      }
+    });
+  const code = await new Promise((resolve) => {
+    child.on('error', (err) => {
+      if (err.code === 'ENOENT')
+        console.error(
+          'ewcms needs Bun 1.4 or newer, and bun is not on PATH: install it from https://bun.sh',
+        );
+      else console.error(`ewcms: could not start bun: ${err.message}`);
+      resolve(1);
+    });
+    child.on('exit', (c, signal) => resolve(signal ? 1 : (c ?? 1)));
+  });
+  process.exit(code);
+}
+
 // This copy of ewcms, or the workspace's (src/cli/locate.mjs): hand over before loading anything
 const self = fs.realpathSync(fileURLToPath(new URL('..', import.meta.url)));
 const rootArg = process.argv.indexOf('--root');

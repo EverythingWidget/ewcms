@@ -131,7 +131,11 @@ bun run mock:serve      # the mock sandbox's dev server (MOCK_SITE=<a site's fol
 
 ewcms needs **Bun** (1.4 or newer) on every machine that runs it, a site's too: the `ewcms` command
 starts with `#!/usr/bin/env bun`, and `bun install` writes `bun.lock` (commit it; there is no
-`package-lock.json`). Node is not needed. Bun does not run a dependency's install script unless
+`package-lock.json`). **Delete `package-lock.json` before the first `bun install`**: when bun
+migrates it, an npm integrity hash on the ewcms GitHub dependency can fail the install with
+`Integrity check failed for tarball: ewcms`. Node is not needed. If the `ewcms` command is
+started by Node (a `node …/ewcms` call), it runs itself again with bun, or says to install Bun
+when bun is not on PATH. Bun does not run a dependency's install script unless
 the project trusts it: `@parcel/watcher`'s (a Sass file-watching fallback) is left blocked.
 
 **Tests** run on Bun's runner with `bun run test` (`bun test --parallel`). The flag matters: each
