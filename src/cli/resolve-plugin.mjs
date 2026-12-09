@@ -44,7 +44,8 @@ export function useEngine(engine) {
     setup(build) {
       build.onLoad({ filter: COPY }, ({ path: file }) => {
         const contents = engineStandIn(engine, file);
-        return contents ? { contents, loader: 'js' } : undefined;
+        // Bun 1.4 rejects an undefined return from onLoad: no stand-in means the file's own source
+        return { contents: contents ?? fs.readFileSync(file, 'utf8'), loader: 'js' };
       });
     },
   });

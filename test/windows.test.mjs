@@ -144,6 +144,21 @@ await import('./widgets.mjs');`,
   assert.deepEqual(run('start.mjs'), { copy: false, shared: true });
 });
 
+test('resolve plugin: the engine installed in a site\'s node_modules runs its own files (Bun rejects an undefined onLoad return)', () => {
+  const site = fs.realpathSync(tempDir('ewcms-installed-'));
+  const copy = path.join(site, 'node_modules', 'ewcms');
+  fs.mkdirSync(copy, { recursive: true });
+  for (const name of ['bin', 'src', 'package.json'])
+    fs.cpSync(enginePath(name), path.join(copy, name), { recursive: true });
+  fs.symlinkSync(enginePath('node_modules'), path.join(copy, 'node_modules'), 'junction');
+  fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify({ name: 'site' }));
+  const out = execFileSync('bun', [path.join(copy, 'bin', 'ewcms.mjs'), '--version'], {
+    cwd: site,
+    encoding: 'utf8',
+  });
+  assert.equal(out.trim(), JSON.parse(fs.readFileSync(enginePath('package.json'), 'utf8')).version);
+});
+
 // v0.1.2: dev pages for clients without an Accept header, ASCII console text
 import { wantsPage } from '../src/cli/vite-plugin-static-site.mjs';
 import { toAscii, wantsAscii } from '../src/cli/term.mjs';
