@@ -22,7 +22,7 @@
   import Hint from './Hint.svelte';
   import CustomCodeSlots from './CustomCodeSlots.svelte';
   import { SITE_SLOTS } from '../../render/custom-code.js';
-  import { DEFAULT_BANNER_TEXT } from '../../render/consent.js';
+  import { DEFAULT_BANNER_TEXT, BANNER_LOOK, bannerLook, bannerOffWarning } from '../../render/consent.js';
 
   // live: reactive store (live.svelte.js); actions: setPanel (main.js)
   let { live, actions } = $props();
@@ -32,6 +32,17 @@
   function set(key, value) {
     live.store.set(SITE, `/${key}`, value, { key: `text:${SITE}#/${key}`, source: 'panel' });
   }
+
+  // the banner's look: [key, label, options]; a default value is left out of site.json
+  const BANNER_FIELDS = [
+    ['cookieBannerStyle', 'Style', [['bar', 'Bar'], ['box', 'Box']]],
+    ['cookieBannerPlace', 'Place', [['bottom', 'Bottom'], ['top', 'Top']]],
+    ['cookieBannerSide', 'Side', [['right', 'Right'], ['left', 'Left']]],
+  ];
+  const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
+  const bannerStyle = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerStyle'));
+  const offWarning = $derived(bannerOffWarning(live.get(SITE, '')));
+  const setLook = (key, value) => set(key, value === BANNER_LOOK[key][0] ? undefined : value);
 
   // the (i) tips of Name & Details and SEO fields, by key (the snippets below)
   const TIPS = { name: nameTip, title: titleTip };
@@ -160,20 +171,27 @@
   <Collapsible
     key="site-settings:cookies"
     title="Cookie banner"
-    unsaved={live.changed(SITE, '/cookieBanner') || live.changed(SITE, '/cookieBannerText')}
+    unsaved={Object.keys(BANNER_LOOK).some((k) => live.changed(SITE, `/${k}`)) ||
+      live.changed(SITE, '/cookieBanner') ||
+      live.changed(SITE, '/cookieBannerText')}
   >
     <Hint>
-      A bar on the published site with Accept and Decline. Off by default. Map, Video and Embed load
-      either way; Custom code marked Needs consent runs only after Accept.
+      Asks visitors to accept or decline on the published site. It works with Google Consent
+      Mode: Google tags in Custom code load at once with consent denied, and are granted on Accept.
+      Other Custom code marked Needs consent runs only after Accept. Map, Video and Embed load either
+      way. Off by default.
     </Hint>
     <Field
       label="Cookie banner"
       type="boolean"
-      value={live.get(SITE, '/cookieBanner') === true}
+      value={bannerOn}
       unsaved={live.changed(SITE, '/cookieBanner')}
       onvalue={(on) => set('cookieBanner', on ? true : undefined)}
     />
-    {#if live.get(SITE, '/cookieBanner') === true}
+    {#if offWarning}
+      <Hint tone="warn" flush>{offWarning}</Hint>
+    {/if}
+    {#if bannerOn}
       <Field
         edit="{SITE}#/cookieBannerText"
         label="Banner text"
@@ -186,6 +204,19 @@
           set('cookieBannerText', !t || t === DEFAULT_BANNER_TEXT ? undefined : value);
         }}
       />
+      {#each BANNER_FIELDS as [key, label, options] (key)}
+        {#if key !== 'cookieBannerSide' || bannerStyle === 'box'}
+          <Field
+            edit="{SITE}#/{key}"
+            {label}
+            type="seg"
+            {options}
+            value={bannerLook(live.get(SITE, ''), key)}
+            unsaved={live.changed(SITE, `/${key}`)}
+            onvalue={(value) => setLook(key, value)}
+          />
+        {/if}
+      {/each}
     {/if}
   </Collapsible>
 

@@ -1,8 +1,8 @@
 /**
  * Cookie banner and consented Custom code on the published site. No-ops when
  * the page has no banner (cookieBanner off, or the editor preview). Accept
- * writes localStorage `ewcms:consent=accept` and injects gated snippets once;
- * Decline writes `decline` and never injects. A later visit with accept injects
+ * writes localStorage `ewcms:consent=accept`, grants Google Consent Mode and injects
+ * gated snippets once; Decline writes `decline`, denies Consent Mode and never injects. A later visit with accept injects
  * immediately, with no banner. "Cookie settings" in the footer (when the banner
  * is on) reopens it so the visitor can change their choice. Declining after an
  * earlier Accept reloads the page so already-injected snippets stop; a first
@@ -10,7 +10,7 @@
  *
  * insertAdjacentHTML does not run <script> tags, so injection rebuilds them.
  */
-import { CONSENT_KEY, CONSENT_CODE_ID } from '../render/consent.js';
+import { CONSENT_KEY, CONSENT_CODE_ID, CONSENT_SIGNALS } from '../render/consent.js';
 
 let injected = false;
 
@@ -51,6 +51,17 @@ function injectHtml(parent, html, doc) {
     old.replaceWith(neu);
   }
   parent.appendChild(tpl.content);
+}
+
+/**
+ * Google Consent Mode: tell the Google tags the visitor's choice (`gtag` is set by the inline
+ * defaults script in the head, src/render/consent.js; a site without a Google tag has none).
+ */
+export function updateGoogleConsent(choice, win = typeof window !== 'undefined' ? window : null) {
+  if (typeof win?.gtag !== 'function') return false;
+  const value = choice === 'accept' ? 'granted' : 'denied';
+  win.gtag('consent', 'update', Object.fromEntries(CONSENT_SIGNALS.map((k) => [k, value])));
+  return true;
 }
 
 function choiceOf(store = localStorage) {
@@ -124,6 +135,7 @@ export function initConsent({ doc = document, store = localStorage, reload } = {
     if (next !== 'accept' && next !== 'decline') return;
     const prev = choiceOf(store);
     writeChoice(next, store);
+    updateGoogleConsent(next, doc.defaultView);
     hide();
     if (next === 'accept') injectConsentCode(code, doc);
     else if (next === 'decline' && prev === 'accept' && !inEdit(doc)) go();

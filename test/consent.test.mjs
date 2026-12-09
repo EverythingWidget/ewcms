@@ -3,7 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 
-import { customCodeMeta, slotValue, slotRecord, consentCode, slotStored } from '../src/render/custom-code.js';
+import {
+  customCodeMeta,
+  slotValue,
+  slotRecord,
+  consentCode,
+  slotStored,
+  splitGoogle,
+} from '../src/render/custom-code.js';
 import { checkContent } from '../src/render/validate.js';
 import {
   CONSENT_KEY,
@@ -11,8 +18,16 @@ import {
   DEFAULT_BANNER_TEXT,
   cookieBannerOn,
   consentMarkup,
+  consentModeScript,
+  bannerOffWarning,
 } from '../src/render/consent.js';
-import { initConsent, injectConsentCode, resetConsent } from '../src/client/consent.js';
+import {
+  initConsent,
+  injectConsentCode,
+  resetConsent,
+  updateGoogleConsent,
+} from '../src/client/consent.js';
+const PIXEL = `<script>!function(f,b,e,v){fbq('init','123');}(window);</script>`;
 const GA4 = `<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>
 <script>
@@ -65,6 +80,7 @@ test('check accepts { html, needsConsent } on headEnd / bodyEnd; rejects strings
 
 test('ordinary snippets are prerendered; gated ones go in the JSON blob and not in the HTML', () => {
   const site = {
+    cookieBanner: true,
     customCode: {
       headEnd: slotStored('<site-plain></site-plain>'),
       bodyEnd: slotStored('<site-gated></site-gated>', true),
@@ -76,25 +92,108 @@ test('ordinary snippets are prerendered; gated ones go in the JSON blob and not 
   assert.equal(slotValue(site, 'headEnd', { editable: true }), '');
 });
 
-test('banner off: no banner, no blob, gated snippets never run; ordinary snippets still do', () => {
+test('banner off: no banner, no consent defaults; every snippet loads as written, Needs consent or not', () => {
   const site = {
     name: 'T',
     url: 'https://t.example',
     customCode: {
-      headEnd: slotStored('<plain></plain>'),
+      headEnd: slotStored(GA4, true),
       bodyEnd: slotStored('<gated></gated>', true),
     },
   };
   assert.equal(cookieBannerOn(site), false);
-  assert.equal(slotValue(site, 'headEnd'), '<plain></plain>');
-  assert.equal(slotValue(site, 'bodyEnd'), '');
-  const html = consentMarkup(site, { editable: false });
-  assert.doesNotMatch(html, /id="ewcms-consent"/);
-  assert.doesNotMatch(html, new RegExp(CONSENT_CODE_ID));
-  assert.match(html, /gated custom code not shipped/);
+  assert.equal(slotValue(site, 'headEnd'), GA4);
+  assert.equal(slotValue(site, 'bodyEnd'), '<gated></gated>');
+  assert.equal(consentCode(site), null);
+  assert.equal(consentModeScript(site), '');
+  assert.equal(consentMarkup(site, { editable: false }), '');
   assert.deepEqual(siteOk({}), []);
   assert.deepEqual(siteOk({ cookieBanner: true, cookieBannerText: 'Choose.' }), []);
   assert.ok(siteOk({ cookieBannerText: '' }).some((m) => /left out when empty/.test(m)));
+});
+
+test('banner on: a Google tag loads at once under Consent Mode (default denied), the rest waits for Accept', () => {
+  const html = `${GA4}\n${PIXEL}`;
+  assert.deepEqual(Object.keys(splitGoogle(html)), ['google', 'other']);
+  const { google, other } = splitGoogle(html);
+  assert.match(google, /googletagmanager\.com\/gtag\/js/);
+  assert.match(google, /gtag\('config'/);
+  assert.doesNotMatch(google, /fbq/);
+  assert.equal(other, PIXEL);
+
+  const site = { cookieBanner: true, customCode: { headEnd: slotStored(html, true) } };
+  const written = slotValue(site, 'headEnd');
+  assert.match(written, /gtag\('config'/);
+  assert.doesNotMatch(written, /fbq/);
+  assert.deepEqual(consentCode(site), { headEnd: PIXEL });
+  // the pixel is in the blob, not in the markup the page runs
+  assert.match(consentMarkup(site, { editable: false }), /ewcms-consent-code[^>]*>.*fbq/);
+
+  // the defaults come before the tag: denied for all four signals, granted at once only after an earlier Accept
+  const script = consentModeScript(site);
+  for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage'])
+    assert.match(script, new RegExp(`'default',\\{[^}]*${k}:'denied'`));
+  assert.match(script, new RegExp(`localStorage.getItem\\('${CONSENT_KEY}'\\)==='accept'\\)gtag\\('consent','update'`));
+  assert.ok(script.indexOf("'default'") < script.indexOf("'update'"));
+  // a Google tag without the box is under Consent Mode too; a site with none has no defaults
+  const plain = { cookieBanner: true, customCode: { headEnd: slotStored(GA4) } };
+  assert.match(consentModeScript(plain), /'consent','default'/);
+  assert.equal(slotValue(plain, 'headEnd'), GA4);
+  assert.equal(consentModeScript({ cookieBanner: true, customCode: { headEnd: slotStored(PIXEL, true) } }), '');
+  assert.equal(consentModeScript(site, { editable: true }), '');
+});
+
+test('Accept and Decline tell the Google tags: gtag consent update granted / denied; no gtag, nothing', () => {
+  const calls = [];
+  const win = { gtag: (...a) => calls.push(a) };
+  assert.equal(updateGoogleConsent('accept', win), true);
+  assert.equal(updateGoogleConsent('decline', win), true);
+  assert.deepEqual(calls[0], [
+    'consent',
+    'update',
+    { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' },
+  ]);
+  assert.equal(calls[1][2].analytics_storage, 'denied');
+  assert.equal(updateGoogleConsent('accept', {}), false);
+
+  const doc = page(`<div class="consent" id="ewcms-consent" hidden>
+    <button type="button" data-consent="accept">Accept</button>
+    <button type="button" data-consent="decline">Decline</button>
+  </div>`);
+  const seen = [];
+  Object.defineProperty(doc.defaultView, 'gtag', { value: (...a) => seen.push(a), configurable: true });
+  resetConsent();
+  initConsent({ doc, store: storage() });
+  doc.querySelector('[data-consent="accept"]').dispatchEvent(new doc.defaultView.Event('click', { bubbles: true }));
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0][2].ad_storage, 'granted');
+});
+
+test('the banner look: a bar (bottom by default) or a box with a place and a side; check names a wrong value', () => {
+  const classes = (site) =>
+    /class="(consent[^"]*)"/.exec(consentMarkup({ cookieBanner: true, ...site }, { editable: false }))[1];
+  assert.equal(classes({}), 'consent consent--bar consent--bottom');
+  assert.equal(classes({ cookieBannerPlace: 'top' }), 'consent consent--bar consent--top');
+  // a bar has no side
+  assert.equal(classes({ cookieBannerSide: 'left' }), 'consent consent--bar consent--bottom');
+  assert.equal(classes({ cookieBannerStyle: 'box' }), 'consent consent--box consent--bottom consent--right');
+  assert.equal(
+    classes({ cookieBannerStyle: 'box', cookieBannerPlace: 'top', cookieBannerSide: 'left' }),
+    'consent consent--box consent--top consent--left',
+  );
+  assert.deepEqual(siteOk({ cookieBanner: true, cookieBannerStyle: 'box', cookieBannerPlace: 'top', cookieBannerSide: 'left' }), []);
+  const bad = siteOk({ cookieBannerStyle: 'popup', cookieBannerPlace: 'middle', cookieBannerSide: 'centre' });
+  assert.equal(bad.length, 3);
+  assert.match(bad[0], /"cookieBannerStyle" must be "bar" or "box"/);
+});
+
+test('the editor warns when Custom code needs consent (the flag or a Google tag) and the banner is off', () => {
+  const code = (html, needs) => ({ customCode: { headEnd: slotStored(html, needs) } });
+  assert.match(bannerOffWarning(code('<x></x>', true)), /banner is off/);
+  assert.match(bannerOffWarning(code(GA4, false)), /banner is off/);
+  assert.equal(bannerOffWarning(code('<x></x>', false)), '');
+  assert.equal(bannerOffWarning({}), '');
+  assert.equal(bannerOffWarning({ cookieBanner: true, ...code('<x></x>', true) }), '');
 });
 
 test('banner on, snippet without the box: ordinary head is prerendered and would run even on Decline', () => {

@@ -6,7 +6,7 @@ import { roleColorsCss, pagePaletteAttr, pagePaletteVarList } from '../colors.js
 import { headerRowsCss } from '../header-rows.js';
 import { footer } from './footer.js';
 import { t } from '../strings.js';
-import { consentMarkup } from '../consent.js';
+import { consentMarkup, consentModeScript } from '../consent.js';
 import { slotValue } from '../custom-code.js';
 
 /** <head> contents injected into index.html at <!--ssr-head--> (meta: src/render/seo.js); page: its page file */
@@ -108,7 +108,7 @@ export function head(ctx, route, accent, page) {
     </style>`
         : ''
     }
-    ${ld}` + slotValue(ctx.site, 'headEnd', { editable });
+    ${ld}` + consentModeScript(ctx.site, { editable }) + slotValue(ctx.site, 'headEnd', { editable });
 }
 
 /**

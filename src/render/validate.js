@@ -63,6 +63,7 @@ import { bindTypeOf } from './layout/bindings.js';
 import { isPropertyElement, isElements, isWhole, NAME } from './layout/elements.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
+import { BANNER_LOOK } from './consent.js';
 import { checkPagePalette, roleColorsProblems } from './colors.js';
 import { checkHeaderRows } from './header-rows.js';
 import { checkMenu } from './header-menu.js';
@@ -134,6 +135,9 @@ function checkSite(d) {
       cookieBanner: 'boolean',
       cookieBannerText: 'string',
     }),
+    ...Object.entries(BANNER_LOOK)
+      .filter(([key, choices]) => d[key] !== undefined && !choices.includes(d[key]))
+      .map(([key, choices]) => `"${key}" must be ${choices.map((c) => `"${c}"`).join(' or ')}`),
     ...checkForms(d.forms),
     ...checkCustomCode(d.customCode, SITE_SLOTS),
     ...(d.robots === undefined || ['index', 'noindex'].includes(d.robots)

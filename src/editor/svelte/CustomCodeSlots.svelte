@@ -2,8 +2,9 @@
   Custom code slots: a Hint, a list of ListItemRows, and the settings pop-up with the
   code editor. Site settings has two slots (headEnd, bodyEnd). Clicking a row opens
   SettingsPopup (section tone, no Locate) with a PopupConnector line from the row.
-  Each slot has a Needs consent checkbox: on, the slot is stored as `{ html, needsConsent: true }`
-  and runs only after the cookie banner's Accept (off, or banner off: it never runs).
+  Each slot has a Needs consent switch: on, the slot is stored as `{ html, needsConsent: true }`.
+  With the cookie banner on, its Google tags load at once under Consent Mode and the rest runs
+  only after Accept; with the banner off it loads for every visitor, and a warning says so.
   A filled slot is always `{ html, needsConsent }` (never a plain string).
     live        the reactive store
     hint        the Hint copy
@@ -17,6 +18,7 @@
   import { createPopup } from '../widget-popup.js';
   import { ui, openCustomCode, closeCustomCode } from './ui.svelte.js';
   import { SITE_SLOTS, SLOT_LABELS, customCodeMeta, slotRecord, slotStored } from '../../render/custom-code.js';
+  import { bannerOffWarning } from '../../render/consent.js';
   import { SITE } from '../../render/files.js';
 
   let { live, hint } = $props();
@@ -26,6 +28,7 @@
     ui.customCode ? ui.customCode.slot : null,
   );
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
+  const offWarning = $derived(bannerOffWarning(live.get(SITE, '')));
 
   function record(slot) {
     return slotRecord(live.get(SITE, `/customCode/${slot}`));
@@ -75,6 +78,9 @@
 </script>
 
 <Hint>{hint}</Hint>
+{#if offWarning}
+  <Hint tone="warn">{offWarning}</Hint>
+{/if}
 <ul class="slots">
   {#each SITE_SLOTS as slot (slot)}
     <li data-custom-code-slot={slotId(slot)}>
@@ -117,13 +123,8 @@
     />
     {#if needsDraft && bannerOn}
       <Hint flush>
-        Runs only after the visitor accepts the cookie banner. Decline, or no choice yet: it does
-        not run.
-      </Hint>
-    {:else if needsDraft && !bannerOn}
-      <Hint tone="warn" flush>
-        Cookie banner is off, so this snippet will never run. Turn the banner on in Site settings, or
-        turn Needs consent off.
+        Google tags in this code load at once with Consent Mode (denied until the visitor accepts).
+        Anything else runs only after Accept. Decline, or no choice yet: it does not run.
       </Hint>
     {/if}
   </SettingsPopup>

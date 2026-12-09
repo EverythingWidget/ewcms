@@ -1626,12 +1626,25 @@ rejected: scripts go in Custom code.
 ### Cookie banner
 
 A site setting (`content/site.json` `cookieBanner`, optional `cookieBannerText`), off by
-default (the key is omitted). The published site shows a bar with **Accept** and **Decline**
-only, using the site's Role colors. The choice is stored at `localStorage['ewcms:consent']`
-(`accept` or `decline`) on that origin. When the banner is on, a **Cookie settings** link in
-the site footer reopens it so the visitor can change their choice (always in the flow, so
-nothing jumps after they have chosen). The bar and the link are omitted in the `?edit`
-preview. Map, Video and Embed are not gated by it.
+default (the key is omitted). The published site shows **Accept** and **Decline** only, using
+the site's Role colors. The choice is stored at `localStorage['ewcms:consent']` (`accept` or
+`decline`) on that origin. When the banner is on, a **Cookie settings** link in the site footer
+reopens it so the visitor can change their choice (always in the flow, so nothing jumps after
+they have chosen). The banner and the link are omitted in the `?edit` preview. Map, Video and
+Embed are not gated by it.
+
+**Look** (omit a key for its default): `cookieBannerStyle` `bar` (default, across the page) or
+`box` (a card in a corner); `cookieBannerPlace` `bottom` (default) or `top`; `cookieBannerSide`
+`right` (default) or `left`, used by a box only. Edited in Site settings > Cookie banner.
+
+**Consent Mode.** With the banner on it always uses Google Consent Mode, with no switch. Google
+tags in Custom code (`googletagmanager.com`, `google-analytics.com`, `gtag(`, a `GTM-` id) load at once, after a `gtag('consent','default', …)` that denies
+`ad_storage`, `ad_user_data`, `ad_personalization` and `analytics_storage`. Accept sends
+`gtag('consent','update', …)` with all four granted (Decline sends denied); a visitor who accepted
+earlier is granted before the tag runs. Other Needs consent snippets (a Meta pixel) still wait for
+Accept. A snippet mixing both is split by element. With the banner off, every snippet loads as
+written, with no consent defaults, and the editor shows a warning in Site settings when Custom
+code needs consent (a Needs consent snippet or a Google tag).
 
 ### Custom code
 
@@ -1643,9 +1656,10 @@ key on a page.
 **Site** (`content/site.json` `customCode`), optional; omit empty slots, and omit the
 object when nothing is set. The keys are `headEnd` (end of `<head>`, after SEO and theme,
 before the client module) and `bodyEnd` (end of `<body>`). Each slot is
-`{ "html": "…", "needsConsent": true or false }`. When **Needs consent** is on, that snippet
-is not written into the HTML, and runs only after the visitor accepts the cookie banner
-(it never runs when the banner is off). The row meta appends ` · Needs consent`. Site code
+`{ "html": "…", "needsConsent": true or false }`. When **Needs consent** is on and the
+cookie banner is on, the snippet's Google tags load under Consent Mode and the rest is not
+written into the HTML, and runs only after the visitor accepts. With the banner off, it
+loads as written. The row meta appends ` · Needs consent`. Site code
 runs once per visit and is not re-run when the visitor opens another page (it lives
 outside `<main>`, which is all the client router swaps). A leftover `head` key is a
 check error (rename it to `headEnd`). A leftover plain string is a check error (store

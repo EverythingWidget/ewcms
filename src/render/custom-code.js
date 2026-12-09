@@ -1,12 +1,14 @@
 /**
  * Custom code: site-wide HTML/JS (GA4, GTM, a pixel, a booking widget), pasted as written.
  * Site (`content/site.json`) uses `customCode` { headEnd, bodyEnd }. Each slot is
- * `{ html, needsConsent }` (`needsConsent: true` waits for the cookie banner Accept;
- * src/render/consent.js). Values are inserted raw (not through esc() or the html tagged
- * template). Ordinary (ungated) snippets are written into the HTML; gated ones go in a
- * JSON blob and run only after Accept. Empty or missing keys emit nothing. Omitted
- * entirely when the editor preview is rendered (`editable`). Custom code is site-wide
- * only: a page has no customCode key.
+ * `{ html, needsConsent }`. Values are inserted raw (not through esc() or the html tagged
+ * template). Empty or missing keys emit nothing. Omitted entirely when the editor preview is
+ * rendered (`editable`). Custom code is site-wide only: a page has no customCode key.
+ *
+ * With the cookie banner on (src/render/consent.js), a slot marked `needsConsent` is split into
+ * its elements: Google tags (gtag.js, Tag Manager) are written into the HTML like any snippet and
+ * run under Consent Mode (denied until Accept); every other element goes in a JSON blob and runs
+ * only after Accept. With the banner off, every snippet is written into the HTML as it is.
  */
 
 /** Site slots, in document order. */
@@ -39,27 +41,75 @@ export function slotStored(html, needsConsent = false) {
   return { html: text, needsConsent: needsConsent === true };
 }
 
-/** The HTML to prerender for one stored slot: ordinary snippets only; gated ones are empty. */
-export function slotHtml(value) {
-  const r = slotRecord(value);
-  return r.needsConsent ? '' : r.html;
+// A slot's elements: a script, a noscript, a comment, or the markup between them.
+const ELEMENT = /<script\b[\s\S]*?<\/script\s*>|<noscript\b[\s\S]*?<\/noscript\s*>|<!--[\s\S]*?-->/gi;
+
+// Google's own tags: gtag.js and Tag Manager (loaded from, or calling, Google).
+const GOOGLE_TAG =
+  /googletagmanager\.com|google-analytics\.com|\bgtag\s*\(|\bGTM-[A-Z0-9]+|\bgoogle_tag_manager\b/i;
+
+/** Is this one element a Google tag (it understands Consent Mode)? */
+export const isGoogleTag = (element) => GOOGLE_TAG.test(element);
+
+/**
+ * A slot's HTML split into what runs under Consent Mode and the rest: `{ google, other }`.
+ * Comments and blank space between elements stay with `google` (they run nothing).
+ */
+export function splitGoogle(html) {
+  const google = [];
+  const other = [];
+  let at = 0;
+  const take = (text, inert) => {
+    if (!text.trim()) google.push(text);
+    else if (inert || isGoogleTag(text)) google.push(text);
+    else other.push(text);
+  };
+  for (const m of html.matchAll(ELEMENT)) {
+    take(html.slice(at, m.index), false);
+    take(m[0], m[0].startsWith('<!--'));
+    at = m.index + m[0].length;
+  }
+  take(html.slice(at), false);
+  return { google: google.join(''), other: other.join('').trim() };
 }
 
-/** The ordinary (ungated) snippet of `site` for one slot. Empty when `editable`. */
+/** Does the site have a Google tag in any Custom code slot (a flag or not)? */
+export const hasGoogleTag = (site) =>
+  SITE_SLOTS.some((slot) => isGoogleTag(slotRecord(site?.customCode?.[slot]).html));
+
+const bannerOn = (site) => site?.cookieBanner === true;
+
+/**
+ * The HTML to write into the page for one slot of `site`. Empty when `editable`. Banner off:
+ * everything as written. Banner on: a slot marked Needs consent keeps only its Google tags
+ * (they wait on Consent Mode); the rest runs after Accept (consentCode).
+ */
 export function slotValue(site, slot, { editable = false } = {}) {
   if (editable) return '';
-  return slotHtml(site?.customCode?.[slot]);
+  const r = slotRecord(site?.customCode?.[slot]);
+  if (!r.needsConsent || !bannerOn(site)) return r.html;
+  return splitGoogle(r.html).google;
 }
 
-/** Gated snippets, only the slots that have some, or null when none. */
+/** What runs only after Accept (banner on): the other elements of Needs consent slots, or null. */
 export function consentCode(site) {
+  if (!bannerOn(site)) return null;
   const out = {};
   for (const slot of SITE_SLOTS) {
     const r = slotRecord(site?.customCode?.[slot]);
-    if (r.needsConsent && r.html) out[slot] = r.html;
+    if (!r.needsConsent) continue;
+    const { other } = splitGoogle(r.html);
+    if (other) out[slot] = other;
   }
   return Object.keys(out).length ? out : null;
 }
+
+/** Is any slot filled and either marked Needs consent or holding a Google tag? */
+export const needsConsentCode = (site) =>
+  SITE_SLOTS.some((slot) => {
+    const r = slotRecord(site?.customCode?.[slot]);
+    return r.html.trim() && (r.needsConsent || isGoogleTag(r.html));
+  });
 
 /**
  * The one-line state hint on a Custom code row: always present, so empty and filled stay
