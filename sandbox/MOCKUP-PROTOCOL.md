@@ -7,9 +7,10 @@ replaces `sandbox/README.md` for a mockup job: don't read that one.
 **What to read.** This file, plus only the `docs/building-blocks.md` entries for the components
 the mock uses. That file is one bullet per job, starting `- **<job>**` (e.g. `- **A choice of
 2–5 options**`, `- **A floating panel from a button …**`). Find one by grepping its heading or
-the component's name and read that bullet only:
+the component's name and read that bullet only. **Use its example first** (a few lines under the
+bullet: the import and the main props); open a component's source only if the example isn't enough:
 
-    rg -n -A6 "^- \*\*.*Popover" docs/building-blocks.md
+    rg -n -A10 "^- \*\*.*Popover" docs/building-blocks.md
 
 ## 1. What a mockup is
 
@@ -41,6 +42,9 @@ the component's name and read that bullet only:
   only the delivered sheet; don't save crops or intermediate shots.
 - **Scope: show only the setting or component being changed,** not the whole editor panel
   around it, unless Eeliya asks for the full panel.
+- **No spacers, no surface wrapper.** A mock page is already on the editor's page surface, so
+  picked states and fields have their real colors, and an open `Popover` or `Dropdown` is
+  included in the shot by itself. Add no empty space for a popup and no `surface()` wrapper.
 - Make them **on the PC Eeliya is using**, not on your own machine:
   - Home PC (Windows): repo at `S:\eeliyarasta-website` → `S:\eeliyarasta-website\sandbox\mocks\`
   - Work PC (WSL): repo at `~/work/eeliyarasta-website` inside WSL (commands start in Windows
@@ -54,7 +58,9 @@ the component's name and read that bullet only:
   Delete the copy only once Eeliya has picked a direction and the mock is done.
 - **Stopping a mock server**: stop only the one you started, by its PID. When `npm run mock`
   starts a server it writes the PID to `sandbox/.mock-server.pid`; if you started
-  `npm run mock:serve` yourself, note its PID when you start it. Then `kill <pid>` (PowerShell:
+  `npm run mock:serve` yourself, note the PID of the real Vite process (`ss -ltnp` / `lsof -i
+  :5199`), not the `npm` wrapper: killing the wrapper leaves Vite running. Then `kill <pid>`
+  (PowerShell: find it with `Get-NetTCPConnection -LocalPort 5199`, stop it with
   `Stop-Process -Id <pid>`). Never a broad `pkill`/`killall` (a port 5199 server may have been
   killed that way on Dec 8 2026). Keep it running through all screenshot rounds.
 

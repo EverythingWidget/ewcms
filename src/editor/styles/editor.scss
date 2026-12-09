@@ -78,8 +78,8 @@ kbd {
 }
 
 .ed {
-  // the page: the root surface (_mixins.scss surface()), what no card or pop-up covers
-  @include surface(var(--c-bg), $quiet: 52%);
+  // the page: the root surface (_mixins.scss page-surface), what no card or pop-up covers
+  @include page-surface;
   position: fixed;
   inset: 0;
   background:

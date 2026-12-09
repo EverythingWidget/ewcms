@@ -15,43 +15,192 @@ the markup again.
    (`npm run mock -- <name>`, `sandbox/MOCKUP-PROTOCOL.md`) and say what changed if anything must.
 5. This list can't go stale: `test/building-blocks.test.mjs` fails when a component that three or
    more editor files import is not named here, or this file names one that is gone.
+6. **Every entry has a tiny example: copy it, don't read the component's source.** Import paths
+   are from `src/editor/svelte/` (`./Field.svelte`); from a mock use
+   `../../src/editor/svelte/Field.svelte`. The same test checks each example: its imports resolve
+   and every prop it uses is one the component declares, so a renamed or removed prop turns it red
+   until the example is fixed.
 
 ## One system: use it
 
 - **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.tf` / `.tf__label`. `type` is `text` (default), `multiline`, `number`, `slider`, `date`, `select`, `seg`, `boolean`, `image`, `spot`, `none`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />`
+  ```svelte
+  <script>import Field from './Field.svelte';</script>
+  <Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />
+  ```
 - **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `help` (a line under), `error` (a validation ErrorRow under it), `tip` (an (i) after the label), `reset` (when passed, its 24px, `--size-label`, is always reserved, hidden when off), `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
+  ```svelte
+  <script>import Field from './Field.svelte'; import Select from './Select.svelte';</script>
+  <Field label="Language" labelFor="lang" help="The site language.">
+    <Select id="lang" value={lang} options={languages} onchange={setLang} />
+  </Field>
+  ```
 - **An on/off**: `Switch.svelte` (a Field of `type="boolean"` renders it). In a Field row use the Field; in a bar or heading use it alone. Needs `label` or `labelledby`. `<Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />`
+  ```svelte
+  <script>import Switch from './Switch.svelte';</script>
+  <Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />
+  ```
 - **A number on a range**: `Slider.svelte` (a Field of `type="slider"` renders it). A full row each (never `half`): the label and (i), then a track and a number box 4 characters wide (mono), the `unit` after the box, outside it; no − / +. A drag or the arrow keys set it (Shift, Page Up / Down: ten steps; Home / End), typing in the box too. The handle is the color picker's ring; hover, drag and focus turn it the accent. Disabled is quiet colors, not opacity; nothing moves as the value changes. No hand-written `<input type="range">` or `role="slider"` (guard test); the color picker's square and hue and the curtain timeline keep theirs. `<Field label="Shade" type="slider" min={0} max={100} unit="%" value={shade} onvalue={setShade} />` (`SectionStyle`)
+  ```svelte
+  <script>import Slider from './Slider.svelte';</script>
+  <Slider label="Shade" min={0} max={100} unit="%" value={shade} onvalue={setShade} />
+  ```
 - **A choice of 2–5 options**: `SegmentedControl.svelte` (a Field of `type="seg"` renders it). Default `mode="radio"`: one always picked, arrow keys. `mode="buttons"`: the same joined look, each button an action (no picked one). `variant` `icon` / `hset` / `compact` / `stacked` (a picture over its text, via `content`: the Aspect popup's ratio outlines). `<Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />`; actions: `<SegmentedControl mode="buttons" variant="hset" label="Layer" options={[{ value: 'forward', text: 'Bring forward', onclick: () => layer(1) }, …]} />`
+  ```svelte
+  <script>import SegmentedControl from './SegmentedControl.svelte';</script>
+  <SegmentedControl label="Columns" options={COLUMNS} value={cols} onchange={setCols} />
+  <SegmentedControl mode="buttons" variant="hset" label="Layer" options={LAYER_ACTIONS} />
+  ```
 - **A choice of 2–5 options, each a thumbnail with its label under it**: `ThumbChoice.svelte`, a Field control (put it in Field's `children`) built on `SegmentedControl` (variant `thumbs`: separate tiles, a ring on the picked one; the same picking, keyboard and radio roles). The caller draws each thumbnail with the `thumb` snippet `(option) => …`. `disabled`: quiet colours, no clicks, no opacity. Used by the cookie banner's Style. Guard: `test/thumb-choice.test.mjs`. `<ThumbChoice label="Style" options={STYLES} value={style} onchange={setStyle}>{#snippet thumb(o)}<svg …>{/snippet}</ThumbChoice>`
+  ```svelte
+  <script>import ThumbChoice from './ThumbChoice.svelte';</script>
+  <ThumbChoice label="Style" options={STYLES} value={style} onchange={setStyle}>
+    {#snippet thumb(o)}<svg viewBox="0 0 64 48"><path d={o.path} /></svg>{/snippet}
+  </ThumbChoice>
+  ```
 - **A long list of options**: `Select.svelte`. Never a native `<select>`. The button is a combobox (type-ahead, `search`, groups, `compact` for a label row); its list is a `Dropdown`. `<Select value={lang} options={languageOptions(lang)} onchange={(v) => set('lang', v)} />`; as a field, `<Field type="select" options={…} />` (`RoleColorsPicker`)
+  ```svelte
+  <script>import Select from './Select.svelte';</script>
+  <Select value={lang} options={languages} onchange={(v) => set('lang', v)} />
+  ```
 - **A dropdown list of options**: `Dropdown.svelte`. The one option list: a `Popover` with `tip={false}` (4px gap, no tip), `width="fit"` (at least the trigger, as wide as the content, at most the pane minus 16px), `align` `start` (the default) or `end` (a compact Select). Arrow keys, Home and End; a `#3CF` tick in a reserved 12px slot on the right edge of every row; the selected tint `--c-dropdown-on` (`#14272d`). `header` and `option` snippets (Select's search and the Style list's typography). Select and the widget toolbar's Style list use it. `<Dropdown open={open} anchor={btn} options={…} value={value} onpick={pick} />`
+  ```svelte
+  <script>import Dropdown from './Dropdown.svelte';</script>
+  <Dropdown open={open} anchor={btn} options={OPTIONS} value={value} onpick={pick} onclose={close} />
+  ```
 - **A floating panel from a button (a picker, a grid, a ratio list, a help note)**: `Popover.svelte`. Anchored, kept on screen, closes on outside click / Esc. `<Popover open={open} anchor={btn} label="Aspect ratio" onclose={() => (open = false)}>…</Popover>`. `wholeTrigger`: with a tip, start below the whole trigger, not just its one icon (a wide button). `tone="default"` (the usual surface) or `tone="info"` (InfoHelp: fill `--c-help-note`, ring `--c-help-note-ring`; the tip follows those tokens, no hard-coded hex). `align` is `start`, `center` (the default), or `end`, then clamped 8px inside the pane (the panel, the dialog it is in, or the window). `width` is a px value (190 by default), `"anchor"` (the trigger's width, at least `min`), or `"fit"` (at least the trigger, as wide as the content, at most the pane minus 16px). Pickers built on it: `Position.svelte`, `EasePicker.svelte`, `ColorPickerPopover.svelte`. InfoHelp's note is one of these (`tone="info"`, `width={232}`). The section toolbar's ⋯ menu is one too (`role="menu"`, `align="end"`, `width={200}`, tip on).
+  ```svelte
+  <script>import Popover from './Popover.svelte';</script>
+  <Popover open={open} anchor={btn} label="Aspect ratio" onclose={() => (open = false)}>
+    <p>The panel's content.</p>
+  </Popover>
+  ```
 - **A tab bar**: `Tabs.svelte`. A row that switches a panel or a view (not a value: that is a SegmentedControl). `<Tabs tabs={TABS} value={tab} onpick={pickTab} label="Page" id={tabsId} panel="{tabsId}-panel" />`
+  ```svelte
+  <script>import Tabs from './Tabs.svelte';</script>
+  <Tabs tabs={TABS} value={tab} onpick={pickTab} label="Page" id={tabsId} panel="{tabsId}-panel" />
+  ```
 - **A short explanation of a setting**: `InfoHelp.svelte`, or `Field`'s `tip`. The (i) button; its floating note is a `Popover` with `tone="info"`. `<InfoHelp label="About Sources">…</InfoHelp>`; in a Field, `tip={snippet}`. A line of help under a field is `Field`'s `help`.
+  ```svelte
+  <script>import InfoHelp from './InfoHelp.svelte';</script>
+  <InfoHelp label="About Sources">Sources are lists the site reads.</InfoHelp>
+  ```
 - **A line of explanation, an empty state, a warning or an error**: `Hint.svelte`. One size (11px on 16px lines), no `small`. `tone` default (muted text: no box, no icon), `warn` (amber) or `error` (red): a box with a triangle, `role` status / alert; `flush` for margin 0. A button inside is a whole-line link. `<Hint>Edits apply to: {scope}.</Hint>`; `<Hint tone="warn">{w}</Hint>`. Next to a field use `Field`'s `help` / `tip` instead. Never `class="hint"`.
+  ```svelte
+  <script>import Hint from './Hint.svelte';</script>
+  <Hint>Edits apply to: {scope}.</Hint>
+  <Hint tone="warn">{warning}</Hint>
+  ```
 - **A field validation error**: `ErrorRow.svelte`. A `Hint` (`tone="error"`) that opens from height 0 when there is a message and closes when it goes (`grow`, `--dur-base`; nothing reserved, no extra field gap when empty). Reduced motion: no animation. On a Field, pass `error={message}` (GroupFields does this from `errorHint`). Elsewhere, `<ErrorRow message={msg} />`. Never a reserved `.error-slot` or a hand-written error line under a field.
+  ```svelte
+  <script>import ErrorRow from './ErrorRow.svelte';</script>
+  <ErrorRow message={msg} />
+  ```
 - **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.tf__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 20px. A card or row delete confirm is the shared danger Button with the text Delete, then a normal Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/button-unify.test.mjs`.
+  ```svelte
+  <script>import Button from './Button.svelte';</script>
+  <Button variant="primary" label="Publish" onclick={publish} />
+  <Button variant="ghost" icon="trash" aria-label="Remove" onclick={remove} />
+  ```
 - **A reset arrow** (back to the default): `ResetArrow.svelte`. The quiet rotate-left at the end of a field's label, on a color fill's label, and on a theme card's bar. Its size is context, not a prop: 16px by default (the card bar); a field's label row (`.tf__label`) sets `--reset-size` to `--size-label` (24px) and there it is a ghost hit area (no fill at rest, `--field-hover` on hover, 8px radius). `shown={false}` keeps it in place but hidden, so nothing shifts; a color fill's slot (`.crole__end`) and the card bar's slot (`.rcolors__reset`) reserve that same size while empty. `<ResetArrow shown={reset.on} label="Use the default" onclick={reset.run} />` (`Field`)
+  ```svelte
+  <script>import ResetArrow from './ResetArrow.svelte';</script>
+  <ResetArrow shown={reset.on} label="Use the default" onclick={reset.run} />
+  ```
 - **A titled box that never closes**: `Card.svelte`. A title bar, optional `bar` snippet for controls, a body, and an optional `foot`. It owns the card-level states a section needs (selected, off, the unsaved marker, `data-card`, a click selects, a double click enters). `<Card title="Intro" selected {onselect} onenter={onsection} />`
+  ```svelte
+  <script>import Card from './Card.svelte';</script>
+  <Card title="Intro" selected onselect={select} onenter={enter}>
+    <p>The body.</p>
+  </Card>
+  ```
 - **A Card that opens and closes**: `Collapsible.svelte`. A Card with a caret, `key` to remember open / closed in `ui.sections`, and a GSAP grow (`OPEN`). `<Collapsible key="header:cta" title="CTA button">{#snippet bar()}<Switch … />{/snippet}…</Collapsible>`. A page's section is `SectionCard.svelte`, built on Card (it never collapses).
+  ```svelte
+  <script>import Collapsible from './Collapsible.svelte'; import Switch from './Switch.svelte';</script>
+  <Collapsible key="header:cta" title="CTA button">
+    {#snippet bar()}<Switch label="Show" checked={on} onchange={setOn} />{/snippet}
+    <p>The body.</p>
+  </Collapsible>
+  ```
 - **A settings window over the preview (a widget's, a section's, Custom code)**: `SettingsPopup.svelte`. It owns the place (12px left of the panel, `widget-popup.js`), the drag by the header, the header (icon, name, Locate, ×), Esc, the line to the card (`PopupConnector`), 380px and the tone (`widget`: the widgets' card color with the accent; `section`: the cards' grey). A new one is a new caller that supplies the content, not a new window. `showLocate={false}` hides Locate when there is nothing to find in the preview (Custom code). `<SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}><SectionSettings … /></SettingsPopup>` (`SectionPopup`, `WidgetPopup`, `CustomCodeSlots`)
+  ```svelte
+  <script>import SettingsPopup from './SettingsPopup.svelte';</script>
+  <SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}>
+    <p>The settings.</p>
+  </SettingsPopup>
+  ```
 - **Editor-wide stacking**: the `--z-*` tokens in `styles/_tokens.scss`, low to high: `--z-toolbar` (WidgetToolbar), `--z-popup` (SettingsPopup), `--z-connector` (PopupConnector), `--z-popover` (Popover), `--z-overlay` and `--z-overlay-box` (the preview overlay in `overlay.js` and `preview-runtime.js`, read through `T`). Local 1–3 stacking inside a component stays as-is. A new editor-wide layer is a token, not a raw number.
+  ```scss
+  .pop { z-index: var(--z-popover); }
+  ```
 - **Editor chrome duration**: the `--dur-*` tokens in `styles/_tokens.scss`: `--dur-fast` (0.2s: hovers, focus, chevron/caret, timeline bars, Position arrow), `--dur-base` (0.3s: card open/close, fades, the selected slide), `--dur-slow` (0.5s: App preview resize, AboutModal bar). GSAP `grow` / Collapsible read `--dur-base` in seconds through `T` (`OPEN.duration`); the sideways slide (`lib/slide.js`) reads `--dur-base` and `OPEN.ease`, its end crossfade `--dur-fast`. A new editor transition uses a token, not a raw time.
+  ```scss
+  .row { transition: background-color var(--dur-fast); }
+  ```
 - **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic. The small windows' `<dialog class="modal__box">`, title and buttons' footer are `Modal.svelte` (Add page, Make synced).
+  ```svelte
+  <script>import Modal from './Modal.svelte'; import { openModal } from './modals.svelte.js';</script>
+  <Modal name="addPage" title="Add page" onsubmit={add}><p>The form.</p></Modal>
+  <button onclick={() => openModal('addPage')}>Add page</button>
+  ```
 - **A list + detail explorer window** (Sources, and the same pattern for Media): `ExplorerSplit.svelte` (`src/editor/lib/explorer-split.js`). Below 640px (the window's own width) one pane at a time: the list fills, the detail slides in from the right as an opaque card with a left-edge shadow (no fade, no opacity). At 640px and above the two panes sit side by side. The header is per pane on a narrow window, so it slides with the detail. `prefers-reduced-motion`: no slide. Do not hand-write a second copy of the overlay / `translateX` / left-edge shadow.
+  ```svelte
+  <script>import ExplorerSplit from './ExplorerSplit.svelte';</script>
+  <ExplorerSplit open={!!selected}>
+    {#snippet listPane()}<p>The list.</p>{/snippet}
+    {#snippet detailPane()}<p>The detail.</p>{/snippet}
+  </ExplorerSplit>
+  ```
 - **A message after an action**: `toasts.svelte.js`. `toast('Can't move it there', { kind: 'error' })`; `undoToast(store, text)` for an undoable one.
+  ```js
+  import { toast, undoToast } from './toasts.svelte.js';
+  toast("Can't move it there", { kind: 'error' });
+  undoToast(store, 'Page deleted');
+  ```
 - **A list you add to, remove from and reorder**: `ListField.svelte` (values), `ImageList.svelte` (images), `listDrag` in `list-drag.svelte.js` (the drag). `<ListField label="Dropdown links" items={…} name={nameOf} onmove={…} onremove={…} onadd={…}>{#snippet item(it, i)}…{/snippet}</ListField>`. A new draggable row calls `listDrag({ lists, ondrop })`; it does not write a drag.
+  ```svelte
+  <script>import ListField from './ListField.svelte';</script>
+  <ListField label="Links" items={links} name={nameOf} onmove={move} onremove={remove} onadd={add}>
+    {#snippet item(it, i)}<span>{nameOf(it)}</span>{/snippet}
+  </ListField>
+  ```
 - **A click-to-open row**: `ListItemRow.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `modal` (a window: Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are ListItemRows; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-custom-code-slot`.
+  ```svelte
+  <script>import ListItemRow from './ListItemRow.svelte';</script>
+  <ListItemRow tone="area" icon="palette" name="Theme" meta="Colors and type" go />
+  ```
 - **A link, a source or an item picked**: `LinkField.svelte`, `SourceField.svelte`. Every link input is the one `LinkField` (a Button, Hero, List, header menu item, CTA, and the text toolbar's link box, and a source's `link` property in the Sources editor): a `Page | Phone | Email | URL` segmented control over one input. Page is the searchable list of pages and items (and the item's properties, `binds`); Phone and Email take only the number or address (`tel:` / `mailto:` is added on save); URL takes a full address, a path or an #anchor. The tab is read off the stored link (`lib/link-mode.js`, never stored: a page or item is Page, `tel:` Phone, `mailto:` Email, any other `href` URL), so the content format is the same as ever (a source's link property stores the same link object; an old text there reads as `{ href }`, `asLink` in `render/hrefs.js`). Its Field hint wraps the tabs and the input row. `apply="Link"` makes it the toolbar's small form (the caller holds the draft, `onapply` saves it, Esc is `oncancel`). The pop around it needs `surface()` (the selected tab's fill). No second link input, no `External link` pick, no own `isSafeHref` check in a panel (`test/link-field.test.mjs`). `<LinkField {live} edit="{HEADER}#/page" value={entry} onvalue={setLink} />`
+  ```svelte
+  <script>import LinkField from './LinkField.svelte';</script>
+  <LinkField {live} label="Link" value={link} onvalue={setLink} />
+  ```
 - **A color from the palette or one of the role colors**: `ColorSlot.svelte` (a palette card), `ColorPickerPopover.svelte` (the only place that opens `ColorPicker` in a `Popover`; 288px, optional `head`), `ColorPicker.svelte` (the picker itself), `RoleColorsPicker.svelte` (the role colors' name, a Field select). One undo step while the popover is open: `holdKey` (`live.store.hold` / `release` in that one component). `<ColorPickerPopover {open} anchor={thumb} ignore={[droplet]} label="{name}: color picker" value={hex} onchange={onpick} onclose={() => (open = false)} {live} holdKey={edit && `color:${edit}`} />`
+  ```svelte
+  <script>import ColorPickerPopover from './ColorPickerPopover.svelte';</script>
+  <ColorPickerPopover {open} anchor={thumb} label="Brand: color picker" value={hex} {live}
+    onchange={pick} onclose={() => (open = false)} />
+  ```
 - **A font role in Theme › Typography**: the one `{#each TYPE_RESERVED.fonts}` row loop in `ThemePanel.svelte` (a `Field` `type="select"` with `reset`, so the arrow's 24px (`--size-label`) is always reserved). A new role is a key in `TYPE_RESERVED.fonts` (`src/render/layout/type.js`), plus `TYPE_ROLE_FOLLOWS` when it follows a text style (`nav` follows Label: the placeholder reads "Same as Label (<font>)"). Its CSS chain is written once, as one SCSS variable (`$nav-font` in `_tokens.scss`); never write `var(--f-nav, …)` in a rule. `test/nav-font.test.mjs`.
 - **Something in the preview that is selected, moved and resized like a widget** (the Header's menu): the overlay's own handles, size tag, grid and drag (`overlay.js`), given a scope (`hdrOpen`, as `tplOpen` is the item template's), a stand-in widget and one module for it (`src/editor/header-menu.js`: the id, the element, `placeMenu`). Never a second set of handles, a second tag or a second drag; the area is written once (`placeMenu`, defaults left out) and put on the preview as typed (`theme-vars.js applyHeaderMenu`). `test/header-menu.test.mjs` fails on a copy.
 - **A rule for one widget type**: its definition (`src/widgets/<type>/index.js`; the format is at the top of `src/widgets/index.js`). The shared code asks the declaration and never names a type: `inTemplate.check` / `inTemplate.source` / `inTemplate.keys` and `templateOnly` (`ewcms check` on an item template), `check` and `warn` (on a page), `ownItems` and `checkBindings` (`layout/bindings.js`), `goneIfEmpty` (`layout/missing.js`), `templateOf` (`editor/lib/template-origin.js`), `pageTitle`, `itemDefaults`. A site's own widget gets the same checks by declaring them. Guard: `test/widget-checks-declared.test.mjs`, `widget-declarations.test.mjs`. `goneIfEmpty: ['label', 'config.link']` (`button`)
 
+  ```js
+  goneIfEmpty: ['label', 'config.link'], // src/widgets/button/index.js
+  ```
+
 - **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.prow`), WidgetRow (`.brow`, Replay), ListItemRow (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/row-actions.test.mjs`.
 
+  ```scss
+  @use '../styles/mixins' as *;
+  .row { @include row-actions('.row__actions > :global(.btn)'); }
+  ```
+
 - **The name the editor shows for a file or an image**: `editorName(file)` and `editorNames(files)` in `src/editor/lib/editor-name.js`. Each thing by its name in the editor: a source’s schema label (People), a page’s title (Home), a template’s name, a shared file by its area (Site settings, Theme, Header…). Never the folder it is stored in (`content/`, `content/en/`, `sources/`). `imageName(key, keys)` is an image’s file name (`01.jpg`), with its folder in front only when another image has the same file name (`daan-okafor/01.jpg`); `imageKeys(media)` lists the keys. `editorWhere(file, ptr)` says where a value is in editor terms ("About › Section 1 › Image": the page's editor name, the section number, the widget's type label), never a content pointer ("sections / #1 / widgets / #1 / src"); `labelFor` (content-groups.js) is the same helper for the preview. A second line that would only repeat a source’s file name shows the item count instead: `itemCount(n)` (“4 items”, “1 item”). The root breadcrumb of Sources and Media is gone (the title says it): `ExplorerHead` draws no breadcrumb row when `crumbs` is empty. Publish (`PubFiles.svelte`) is the one place a repo path stays: its list is what git commits. Guard: `test/editor-name.test.mjs`.
+  ```js
+  import { editorName, imageName } from '../lib/editor-name.js';
+  editorName(file); // "Home", never "content/en/index.json"
+  imageName(key, imageKeys(media)); // "01.jpg"
+  ```
 
 ## In progress: two systems still; do not add a new copy
 

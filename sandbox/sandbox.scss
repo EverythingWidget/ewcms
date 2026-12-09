@@ -1,5 +1,7 @@
 // A mock page (loaded only there, main.js): mocks on the editor's panel, each at the panel's
 // width. The viewer (the list, the bar) has its own plain viewer.css.
+@use '../src/editor/styles/mixins' as *;
+
 html,
 body {
   height: auto;
@@ -15,7 +17,10 @@ body {
   scrollbar-width: none !important;
 }
 
+// on the editor's page surface (no .ed here): the role colors (--field-bg, --selected-bg, …) a mock's
+// controls read, so a mock needs no wrapper of its own
 #sandbox {
+  @include page-surface;
   display: inline-grid;
   gap: var(--space-5);
   padding: var(--space-4);

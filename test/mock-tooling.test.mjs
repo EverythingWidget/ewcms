@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { hold, settled, loadState } from '../sandbox/kit/ready.js';
+import { withPopups } from '../sandbox/kit/popups.js';
 import { MOCK_PORT, PID_FILE } from '../scripts/mock-api.mjs';
 import { SAMPLE_FILES } from '../sandbox/kit/sample.js';
 
@@ -134,8 +135,38 @@ test('mock and editor:shot make the fonts ready (cancelled faces loaded again) b
   const mock = read('scripts/mock.mjs');
   const editor = read('scripts/editor-shot.mjs');
   for (const src of [mock, editor]) {
-    const fonts = src.lastIndexOf('m.fontsReady(') >= 0 ? src.lastIndexOf('m.fontsReady(') : src.lastIndexOf('fontsReady(document)');
+    const fonts =
+      src.lastIndexOf('m.fontsReady(') >= 0
+        ? src.lastIndexOf('m.fontsReady(')
+        : src.lastIndexOf('fontsReady(document)');
     assert.ok(fonts > 0, 'calls fontsReady');
     assert.ok(fonts < src.lastIndexOf('await png('), 'fontsReady runs before the PNG');
   }
+});
+
+test('an open popup (portalled outside #sandbox) widens the shot; with none open the area is unchanged', () => {
+  const box = { x: 0, y: 0, width: 400, height: 300 };
+  assert.deepEqual(withPopups(box, []), box);
+  assert.equal(withPopups(box, undefined), box);
+  // below and to the right of the area: it grows to hold the popup and its room
+  assert.deepEqual(withPopups(box, [{ left: 40, top: 250, right: 500, bottom: 420 }]), {
+    x: 0,
+    y: 0,
+    width: 516,
+    height: 436,
+  });
+  // inside the area already: nothing changes
+  assert.deepEqual(withPopups(box, [{ left: 40, top: 40, right: 200, bottom: 100 }]), box);
+  // above and to the left: the area starts earlier (never off the page)
+  const moved = withPopups({ x: 100, y: 100, width: 300, height: 200 }, [
+    { left: 30, top: 5, right: 150, bottom: 80 },
+  ]);
+  assert.deepEqual([moved.x, moved.y, moved.width, moved.height], [22, 0, 378, 300]);
+});
+
+test('npm run mock measures the open popups into the shot area', () => {
+  assert.match(
+    read('scripts/mock.mjs'),
+    /withPopups\(await measureRoot\(\), await evaluate\(POPUP_RECTS\)\)/,
+  );
 });

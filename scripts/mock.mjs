@@ -23,6 +23,7 @@ import { dirname, join, resolve } from 'node:path';
 import { enginePath, mockSite } from '../src/cli/engine.mjs';
 import { MOCKS_DIR, MOCK_PORT, PID_FILE } from './mock-api.mjs';
 import { variantFile } from '../sandbox/kit/variants.js';
+import { POPUP_RECTS, withPopups } from '../sandbox/kit/popups.js';
 
 const FONT_READY = fileURLToPath(
   new URL('../src/editor/lib/font-ready.js', import.meta.url),
@@ -120,8 +121,10 @@ try {
       await sleep(1000 * attempt);
     }
   };
-  // everything drawn, also what reaches out of the panel (an open menu)
-  const measure = () =>
+  // everything drawn, also what reaches out of the panel (an open menu) and an open Popover or
+  // Dropdown (portalled to body: sandbox/kit/popups.js); with none open, the same area as ever
+  const measure = async () => withPopups(await measureRoot(), await evaluate(POPUP_RECTS));
+  const measureRoot = () =>
     evaluate(`(() => {
     const root = document.getElementById('sandbox');
     const r = root.getBoundingClientRect();

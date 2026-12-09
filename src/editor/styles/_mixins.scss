@@ -93,6 +93,12 @@
   --focus-ring: inset 0 0 0 1px var(--focus-line);
 }
 
+// The page surface: the editor's root (.ed) and a sandbox mock page (sandbox.scss) both sit on it,
+// so a mock's controls read the same role colors as the editor's.
+@mixin page-surface {
+  @include surface(var(--c-bg), $quiet: 52%);
+}
+
 // A list row's action buttons (Pages: Duplicate, Remove from menu, Delete; a widget row's
 // Replay; ListItemRow's edit and remove; a ListField item bar's Remove; an image list's Media
 // and ✕). Faint at rest, the text color while the row is hovered, focused, selected or

@@ -12,6 +12,12 @@
       "options": {
         "embeddedLanguageFormatting": "off"
       }
+    },
+    {
+      "files": "docs/building-blocks.md",
+      "options": {
+        "embeddedLanguageFormatting": "off"
+      }
     }
   ]
 }

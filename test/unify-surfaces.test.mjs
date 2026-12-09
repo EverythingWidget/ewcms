@@ -10,9 +10,15 @@ const svelte = readdirSync(new URL('svelte/', root)).filter((f) => f.endsWith('.
 const all = [read('styles/editor.scss'), ...svelte.map((f) => read(`svelte/${f}`))].join('\n');
 
 test('the page, the panel, the cards and the dialogs are surfaces', () => {
+  assert.match(read('styles/editor.scss'), /\.ed \{[^}]*@include page-surface;/);
   assert.match(
-    read('styles/editor.scss'),
-    /\.ed \{[^}]*@include surface\(var\(--c-bg\), \$quiet: 52%\);/,
+    read('styles/_mixins.scss'),
+    /@mixin page-surface \{\s*@include surface\(var\(--c-bg\), \$quiet: 52%\);/,
+  );
+  // a sandbox mock page is on it too, with no wrapper of its own
+  assert.match(
+    readFileSync(new URL('../../sandbox/sandbox.scss', root), 'utf8'),
+    /#sandbox \{\s*(?:\/\/[^\n]*\n\s*)*@include page-surface;/,
   );
   assert.match(
     read('styles/editor.scss'),
