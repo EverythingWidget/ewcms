@@ -123,20 +123,8 @@
       0 12px 28px -12px var(--c-scrim);
   }
 
-  .lf__item.is-drop-before::before,
-  .lf__item.is-drop-after::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    border-top: 2px solid var(--c-accent);
-  }
-
-  .lf__item.is-drop-before::before {
-    top: calc(var(--gap-items) / -2);
-  }
-
-  .lf__item.is-drop-after::after {
-    bottom: calc(var(--gap-items) / -2);
+  .lf__item {
+    @include drop-line(var(--gap-items));
   }
 
   .lf__grip {

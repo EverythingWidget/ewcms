@@ -35,6 +35,25 @@
   }
 }
 
+@mixin drop-line($gap, $z: null) {
+  &.is-drop-before::before,
+  &.is-drop-after::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    border-top: 2px solid var(--c-accent);
+    z-index: $z;
+  }
+
+  &.is-drop-before::before {
+    top: calc(#{$gap} / -2);
+  }
+
+  &.is-drop-after::after {
+    bottom: calc(#{$gap} / -2);
+  }
+}
+
 @mixin ellipsis {
   overflow: hidden;
   white-space: nowrap;

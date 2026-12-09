@@ -228,22 +228,7 @@
         0 12px 28px -12px var(--c-scrim);
     }
 
-    &.is-drop-before::before,
-    &.is-drop-after::after {
-      content: '';
-      position: absolute;
-      inset-inline: 0;
-      border-top: 2px solid var(--c-accent);
-      z-index: 3;
-    }
-
-    &.is-drop-before::before {
-      top: calc(var(--space-1) / -2);
-    }
-
-    &.is-drop-after::after {
-      bottom: calc(var(--space-1) / -2);
-    }
+    @include drop-line(var(--space-1), 3);
 
     &:focus-within:has(:focus-visible) {
       @include focus-ring;

@@ -435,6 +435,16 @@ for more above one section, leave empty rows above its widgets. Remove "sectionS
 
 ### Editor
 
+- **Header › Menu is a tree (#25).** The menu shows as compact Pages rows (one shared
+  `PageRow.svelte` for the Pages list and the menu), dropdown links nested under their item;
+  drag to reorder among siblings, **+** adds a link inside a top item. Double-click a row for
+  its settings pop-up (`SettingsPopup` tone `page`, the rows' warm colours). The "Dropdown
+  links" list is gone from the pop-up: the tree shows them. **Set as home page** in a page
+  link's pop-up points the `/` route at that page (new `pages` op `home`): its old address
+  redirects to `/`, the old home page moves to `/old-home/`. No content format change.
+  The list drop line is one `drop-line` mixin (ListField, ListItemRow, ImageList, WidgetRow,
+  PageRow).
+
 - **The preview renders sections in the editor (#15).** A change that needs new HTML (a key in
   `renderOnChange`, a widget or section added or copied, the page backdrop) is rendered in the
   browser with the same `renderSection` as the dev server's pages

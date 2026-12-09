@@ -122,10 +122,10 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
 test('pages list: no edit pens (their 24px slot kept), the page in the preview is the active row (A2)', () => {
   const list = src('svelte/PagesList.svelte');
   assert.doesNotMatch(list, /pen-to-square/);
-  assert.match(list, /isActive\(r\) && 'is-active'/);
-  assert.match(list, /sel === r\.id && 'is-sel'/);
+  assert.match(list, /active=\{isActive\(r\)\}/);
+  assert.match(list, /sel=\{sel === r\.id\}/);
   assert.match(
-    list,
+    src('svelte/PageRow.svelte'),
     /&\.is-active \{\s*background: color-mix\(\s*in srgb,\s*var\(--c-page-accent\) 9%,\s*color-mix\(in srgb, var\(--c-text\) 14%, var\(--c-page-card\)\)\s*\);/,
   );
   // browse: a click only selects and shows; Header or Footer open for editing (F114)

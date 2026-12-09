@@ -7,7 +7,7 @@ import path from 'node:path';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { editableFiles } from '../src/editor/server/local-data-layer.mjs';
 import { rowsOf } from '../src/render/layout/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent, routeChecks } from '../src/render/validate.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';
@@ -132,6 +132,30 @@ test('rename changes the addresses in routes.json, no page file moves; a built-i
   // a page with a built-in view keeps it under its new name
   assert.equal(pagesOp(root, { op: 'rename', id: 'about', name: 'me' }).status, 200);
   assert.equal(pageAt(root, 'me').view, 'about');
+});
+
+test('home: the "/" route points at the page, its old URL redirects there, the old home moves', () => {
+  const root = site();
+  const before = pages(root);
+  const r = pagesOp(root, { op: 'home', id: 'about' });
+  assert.equal(r.status, 200);
+  const routes = read(root, 'routes.json');
+  assert.equal(routes.routes['/'], 'pag-t037');
+  assert.equal(routes.routes['/old-home/'], 'pag-t035');
+  assert.equal(routes.routes['/about/'], undefined);
+  assert.equal(Object.keys(routes.routes)[0], '/');
+  assert.deepEqual(routes.redirects, [{ from: '/about/', to: '/' }]);
+  assert.deepEqual(r.body.added, [{ from: '/about/', to: '/' }]);
+  assert.deepEqual(pages(root), before);
+  assert.equal(pageAt(root, 'home').view, 'about');
+  assert.equal(pageAt(root, 'old-home').view, 'home');
+  assert.deepEqual(routeChecks(readContentDir(root)), { problems: [], warnings: [] });
+  assert.equal(pagesOp(root, { op: 'home', id: 'home' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'home', id: '404' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'home', id: 'people' }).status, 400); // has sub pages
+  assert.equal(pagesOp(root, { op: 'home', id: 'people/[person]' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'home', id: 'old-home' }).status, 200);
+  assert.equal(read(root, 'routes.json').routes['/old-home-2/'], 'pag-t037');
 });
 
 test('delete removes the page, the pages under it and their routes; home and 404 stay', () => {

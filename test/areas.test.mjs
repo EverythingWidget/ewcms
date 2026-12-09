@@ -308,7 +308,7 @@ test('Pages: the menu, then Site parts (Header, Footer), then Not in the menu; n
   // no empty lead: only a grip or a lock has one; the text starts 12px in without
   assert.doesNotMatch(list, /<span class="prow__lead" aria-hidden="true"><\/span>/);
   assert.match(
-    list,
+    src('svelte/PageRow.svelte'),
     /\.prow:not\(:has\(\.prow__lead\)\) \.prow__open \{\s*padding-left: var\(--space-3\);/,
   );
 });
@@ -372,10 +372,10 @@ test("Pages: the site parts are full-length page rows (.prow, the row snippet), 
   assert.doesNotMatch(list, /import ListItemRow/);
   // the behaviour of a page row lives in the row snippet: opens it, double click, ring, fill
   const snippet = list.slice(list.indexOf('{#snippet row('), list.indexOf('{/snippet}', list.indexOf('{#snippet row(')));
-  assert.match(snippet, /isActive\(r\) && 'is-active'/);
-  assert.match(snippet, /sel === r\.id && 'is-sel'/);
-  assert.match(snippet, /onclick=\{\(e\) => onclick\(e, r\)\}/);
-  assert.match(snippet, /ondblclick=\{\(\) => into\(r\)\}/);
+  assert.match(snippet, /active=\{isActive\(r\)\}/);
+  assert.match(snippet, /sel=\{sel === r\.id\}/);
+  assert.match(snippet, /onopen=\{\(e\) => onclick\(e, r\)\}/);
+  assert.match(snippet, /ondblopen=\{\(\) => into\(r\)\}/);
   // the second line is the part's quiet line
   assert.match(snippet, /r\.part \? r\.sub : r\.seg/);
   assert.deepEqual(

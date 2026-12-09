@@ -164,6 +164,19 @@
     }
   }
 
+  .spop--page {
+    @include surface(
+      var(--c-page-card),
+      color-mix(in srgb, var(--white) 9%, var(--c-page-card))
+    );
+    --c-accent: var(--c-page-accent);
+    box-shadow: var(--shadow-pop-section);
+
+    .spop__body {
+      padding: var(--space-3);
+    }
+  }
+
   .spop__head {
     @include row(var(--space-2));
     flex: none;

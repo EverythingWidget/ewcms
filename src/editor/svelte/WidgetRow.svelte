@@ -278,20 +278,8 @@
       0 12px 28px -12px var(--c-scrim);
   }
 
-  .witem.is-drop-before::before,
-  .witem.is-drop-after::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    border-top: 2px solid var(--c-accent);
-  }
-
-  .witem.is-drop-before::before {
-    top: calc(var(--gap-rows) / -2);
-  }
-
-  .witem.is-drop-after::after {
-    bottom: calc(var(--gap-rows) / -2);
+  .witem {
+    @include drop-line(var(--gap-rows));
   }
 
   .brow__name {

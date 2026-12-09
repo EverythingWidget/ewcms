@@ -78,21 +78,7 @@
         0 12px 28px -12px var(--c-scrim);
     }
 
-    &.is-drop-before::before,
-    &.is-drop-after::after {
-      content: '';
-      position: absolute;
-      inset-inline: 0;
-      border-top: 2px solid var(--c-accent);
-    }
-
-    &.is-drop-before::before {
-      top: calc(var(--gap-cards) / -2);
-    }
-
-    &.is-drop-after::after {
-      bottom: calc(var(--gap-cards) / -2);
-    }
+    @include drop-line(var(--gap-cards));
 
     @include row-actions(':global(.image > .btn)');
   }

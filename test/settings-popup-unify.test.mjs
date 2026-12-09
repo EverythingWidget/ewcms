@@ -18,9 +18,10 @@ const style = (s) => s.slice(s.indexOf('<style')).replace(/\/\*[\s\S]*?\*\/|\/\/
 test('all settings pop-ups are SettingsPopup, one tone each', () => {
   assert.match(code(read('WidgetPopup.svelte')), /<SettingsPopup\s+tone="widget"/);
   assert.match(code(read('SectionPopup.svelte')), /<SettingsPopup\s+tone="section"/);
+  assert.match(code(read('HeaderPart.svelte')), /<SettingsPopup\s+tone="page"/);
   assert.equal(
     files.filter((f) => /<SettingsPopup[\s>]/.test(code(read(f)))).length,
-    CALLERS.length,
+    CALLERS.length + 1,
     'nothing else draws a settings pop-up',
   );
 });

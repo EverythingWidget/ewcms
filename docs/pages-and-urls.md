@@ -45,6 +45,10 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
   fixed route there gets no page and a warning. Its main widget's rules match each param, the
   outer ones too.
 - **Fixed beats a pattern:** `/people/noor-vermeer/` replaces the item page for that item.
+- **Home:** the page on `/`. The editor's **Set as home page** (Header › Menu, a link's
+  settings) points `/` at another page: its old address becomes a redirect to `/` and the old
+  home page moves to `/old-home/`. Page files don't change; links by page id follow, and a
+  typed link to the old address is pointed at `/`.
 - **Redirects:** the `redirects` list ([redirects](redirects.md)).
 - **Checks** (`ewcms check`, the build and the editor's Save): a route to a page file that isn't
   there, one page on two routes (a second address is a redirect), a pattern route without

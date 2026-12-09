@@ -185,7 +185,7 @@ test('widget and section cards use the same geometry; only the attach box and co
   const srcs = read('src/editor/svelte/PopupConnector.svelte');
   assert.match(
     srcs,
-    /kind === 'section' \? 'var\(--c-section-ring\)' : 'var\(--c-widget-accent\)'/,
+    /kind === 'widget' \? 'var\(--c-widget-accent\)' : 'var\(--c-section-ring\)'/,
   );
   assert.match(srcs, /\.card__bar/);
   assert.match(srcs, /connectorPath\(attach, head\.getBoundingClientRect\(\), popBox/);

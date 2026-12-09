@@ -5,7 +5,7 @@
   let { kind, id } = $props();
 
   let d = $state('');
-  let color = $derived(kind === 'section' ? 'var(--c-section-ring)' : 'var(--c-widget-accent)');
+  let color = $derived(kind === 'widget' ? 'var(--c-widget-accent)' : 'var(--c-section-ring)');
 
   function portal(node) {
     document.body.appendChild(node);
@@ -18,6 +18,8 @@
 
   function sourceEl() {
     if (!id) return null;
+    const own = document.querySelector(`[data-popup-source="${CSS.escape(id)}"]`);
+    if (own) return own;
     const custom = document.querySelector(`[data-custom-code-slot="${CSS.escape(id)}"]`);
     if (custom) return custom.matches('.lirow') ? custom : custom.querySelector('.lirow') || custom;
     if (kind === 'section') {
@@ -27,7 +29,7 @@
   }
 
   function headEl(el) {
-    if (el?.matches?.('.lirow')) return el;
+    if (el?.matches?.('.lirow, [data-popup-source]')) return el;
     return el?.querySelector(kind === 'section' ? '.card__bar' : '.brow__head') || el;
   }
 

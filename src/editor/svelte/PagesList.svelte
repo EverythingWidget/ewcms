@@ -1,6 +1,7 @@
 <script>
   import { tick, untrack } from 'svelte';
   import Button from './Button.svelte';
+  import PageRow from './PageRow.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
   import BackHead from './BackHead.svelte';
   import AreaHead from './AreaHead.svelte';
@@ -323,73 +324,59 @@
 {#snippet row(r, { j = -1, at = 0 } = {})}
   {@const lifted = j >= 0 && drag?.moving && drag.at === at && drag.j === j}
   {@const tag = tagOf(r)}
-  <li
-    class={[
-      'prow',
-      isActive(r) && 'is-active',
-      sel === r.id && 'is-sel',
-      lifted && 'is-lifted',
-      r.off && 'is-off',
-    ]}
-    style:top={lifted ? `${drag.top}px` : null}
-    style:translate={lifted ? `0 ${drag.dy}px` : null}
+  <PageRow
+    title={r.title}
+    path={r.part ? r.sub : r.seg}
+    pathMuted={r.part}
+    openTitle={r.part
+      ? `Open the ${r.title}`
+      : `${r.title} · double click: ${inside(r) ? 'go inside' : 'open'}`}
+    onopen={(e) => onclick(e, r)}
+    ondblopen={() => into(r)}
+    lead={j >= 0 ? 'grip' : r.self || r.template ? 'pin' : null}
+    leadLabel={at === 0
+      ? `Move ${r.title} (drag: its place in the menu, or into Not in the menu)`
+      : `Move ${r.title} (drag into the list above: into the menu)`}
+    leadTitle={j >= 0
+      ? at === 0
+        ? 'Drag the row to reorder, or into Not in the menu'
+        : 'Drag the row into the menu list'
+      : r.self
+        ? 'Always first: the folder’s own page'
+        : 'Always last: one page per item'}
+    unsaved={r.itemTemplate
+      ? live.changed(templateFile(r.id), '')
+      : r.synced
+        ? live.changed(syncedFile(r.id), '')
+        : !r.part && live.changed(pageFile(r.id, live.files), '')}
+    active={isActive(r)}
+    sel={sel === r.id}
+    {lifted}
+    off={r.off}
+    style={lifted ? `top: ${drag.top}px; translate: 0 ${drag.dy}px` : undefined}
     data-prow={j >= 0 ? j : undefined}
     onpointerdown={(e) => {
       if (j < 0) return;
-      // actions (copy, trash, Remove from menu, go inside, Own page) keep the pointer
       if (e.target.closest('.btn, .prow__in, .prow__own, .prow__ask, input, select, a, label'))
         return;
       grab(e, j, at);
     }}
   >
-    {#if j >= 0}
-      <button
-        type="button"
-        class="prow__lead prow__grip"
-        tabindex="-1"
-        aria-label={at === 0
-          ? `Move ${r.title} (drag: its place in the menu, or into Not in the menu)`
-          : `Move ${r.title} (drag into the list above: into the menu)`}
-        title={at === 0
-          ? 'Drag the row to reorder, or into Not in the menu'
-          : 'Drag the row into the menu list'}
-        ><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
-      >
-    {:else if r.self || r.template}
-      <span
-        class="prow__lead prow__pin"
-        title={r.self ? 'Always first: the folder’s own page' : 'Always last: one page per item'}
-        ><i class="fa-solid fa-lock" aria-hidden="true"></i></span
-      >
-    {/if}
-    <button
-      type="button"
-      class="prow__open"
-      title={r.part
-        ? `Open the ${r.title}`
-        : `${r.title} · double click: ${inside(r) ? 'go inside' : 'open'}`}
-      onclick={(e) => onclick(e, r)}
-      ondblclick={() => into(r)}
-    >
-      <span class="prow__title">
-        {#if r.template}<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{/if}
-        {#if r.itemTemplate}<i class="fa-solid fa-clone" aria-hidden="true"></i>{/if}
-        {#if r.synced}<i class="fa-solid fa-link" aria-hidden="true"></i>{/if}
-        <span>{r.title}</span>
-        {#if tag}
-          <span
-            class={['prow__tag', tag.warn && 'is-warn']}
-            title={r.template
-              ? `${plural(r.count ?? 0, 'page')}: one per item its main widget matches`
-              : null}>{tag.text}</span
-          >
-        {/if}
-        {#if r.itemTemplate ? live.changed(templateFile(r.id), '') : r.synced ? live.changed(syncedFile(r.id), '') : !r.part && live.changed(pageFile(r.id, live.files), '')}
-          <i class="prow__dot" role="img" title="Unsaved changes" aria-label="Unsaved changes"></i>
-        {/if}
-      </span>
-      <span class={['prow__path', r.part && 'is-muted']}>{r.part ? r.sub : r.seg}</span>
-    </button>
+    {#snippet before()}
+      {#if r.template}<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{/if}
+      {#if r.itemTemplate}<i class="fa-solid fa-clone" aria-hidden="true"></i>{/if}
+      {#if r.synced}<i class="fa-solid fa-link" aria-hidden="true"></i>{/if}
+    {/snippet}
+    {#snippet after()}
+      {#if tag}
+        <span
+          class={['prow__tag', tag.warn && 'is-warn']}
+          title={r.template
+            ? `${plural(r.count ?? 0, 'page')}: one per item its main widget matches`
+            : null}>{tag.text}</span
+        >
+      {/if}
+    {/snippet}
     {#if r.asRoot}
       <span class="prow__at" title="{L.path} opens it (its own page is off)">As /</span>
     {/if}
@@ -555,7 +542,7 @@
         </div>
       {/if}
     {/if}
-  </li>
+  </PageRow>
 {/snippet}
 
 {#snippet slot(p)}
@@ -735,60 +722,9 @@
     list-style: none;
   }
 
-  .prow {
-    @include row(0);
-    position: relative;
-    min-height: 48px;
-    padding-right: var(--space-1);
-    border-radius: var(--radius-lg);
-    background: var(--c-page-card);
-    box-shadow: inset 0 0 0 1px transparent;
-
-    > :global(.btn),
-    > .prow__grip {
-      flex: none;
-    }
-
-    > .prow__grip {
-      color: var(--c-text-faint);
-    }
-
-    @include row-actions('> :global(.btn)');
-
-    &:is(:hover, :focus-within) {
-      box-shadow: inset 0 0 0 1px var(--c-line-hover);
-    }
-
-    &.is-active {
-      background: color-mix(
-        in srgb,
-        var(--c-page-accent) 9%,
-        color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
-      );
-      --row-actions-bg: color-mix(
-        in srgb,
-        var(--c-page-accent) 9%,
-        color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
-      );
-    }
-
-    &.is-sel {
-      box-shadow: inset 0 0 0 1px var(--c-line-peek);
-    }
-
-    &:is(:hover, :focus-within, .is-sel, .is-lifted) > .prow__grip {
-      color: var(--c-text-muted);
-    }
-  }
-
-  .prow.is-lifted {
+  .pl-rows > :global(.prow.is-lifted) {
     position: absolute;
     inset-inline: 0;
-    z-index: 2;
-    background: var(--c-card-peek);
-    box-shadow:
-      inset 0 0 0 1px var(--c-line-peek),
-      0 18px 40px -12px var(--c-scrim);
   }
 
   .pl-slot {
@@ -818,88 +754,10 @@
     }
   }
 
-  .prow__lead {
-    display: grid;
-    flex: none;
-    place-items: center;
-    align-self: stretch;
-    width: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
-    background: none;
-    color: var(--c-text-muted);
-    font-size: var(--fs-sm);
-  }
-
-  .prow__grip {
-    cursor: grab;
-    touch-action: none;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  .prow__pin {
-    color: var(--c-text-faint);
-  }
-
-  .prow__open {
-    display: grid;
-    flex: 1;
-    align-self: stretch;
-    align-content: center;
-    min-width: 0;
-    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
-    border: 0;
-    border-radius: var(--radius-md);
-    background: none;
-    color: var(--c-text);
-    font: inherit;
-    font-size: var(--fs-base);
-    line-height: 20px;
-    text-align: left;
-    cursor: pointer;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  .prow__title {
-    @include row(var(--space-2));
-    min-width: 0;
-
-    > span:first-of-type {
-      @include ellipsis;
-    }
-
-    i {
-      flex: none;
-      color: var(--c-text-muted);
-      font-size: var(--fs-sm);
-    }
-  }
-
-  .prow__dot {
-    @include unsaved-dot;
-  }
-
   .prow__tag {
     flex: none;
     color: var(--c-text-faint);
     font-size: var(--fs-sm);
-  }
-
-  .prow__path {
-    @include ellipsis;
-    color: var(--c-page-accent);
-
-    &.is-muted {
-      @include muted;
-      font-size: var(--fs-base);
-    }
   }
 
   .prow__tag.is-warn {
@@ -945,18 +803,6 @@
     font-size: var(--fs-sm);
     line-height: 16px;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-page-accent) 45%, transparent);
-  }
-
-  .prow.is-off {
-    .prow__title,
-    .prow__path,
-    .prow__pin {
-      @include muted;
-    }
-  }
-
-  .prow:not(:has(.prow__lead)) .prow__open {
-    padding-left: var(--space-3);
   }
 
   .prow__own {

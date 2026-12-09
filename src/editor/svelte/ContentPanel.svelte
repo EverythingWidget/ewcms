@@ -284,7 +284,7 @@
         {:else if isPage && shownTab === 'page-settings'}
           <SeoSection {live} {file} {actions} />
         {:else if ui.target.id === 'header'}
-          <HeaderPart {live} tab={headerTab} />
+          <HeaderPart {live} {actions} tab={headerTab} />
         {:else}
           <Hint>No editable content here.</Hint>
         {/if}

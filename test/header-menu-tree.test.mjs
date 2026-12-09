@@ -1,0 +1,141 @@
+// Header › Menu: the menu as a tree of Pages rows (PageRow). The real HeaderPart mounted
+// (linkedom): dropdown links nest under their item, a double click opens that link's settings,
+// and Set as home page asks for the pages op that points "/" at its page.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
+
+let HeaderPart;
+let mount;
+let unmount;
+let flushSync;
+let ui;
+
+before(async () => {
+  ({ Component: HeaderPart, mount, unmount, flushSync } = await load('HeaderPart.svelte'));
+  ({ ui } = await loadModule('ui.svelte.js'));
+  globalThis.CSS ??= { escape: (s) => String(s).replace(/["\\]/g, '\\$&') };
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.innerWidth ??= 1280;
+  globalThis.innerHeight ??= 800;
+});
+
+after(cleanup);
+
+const MENU = [
+  { label: 'Home', page: 'pag-home' },
+  {
+    label: 'Photography',
+    page: 'pag-phot',
+    children: [
+      { label: 'People', page: 'pag-peop' },
+      { label: 'Places', page: 'pag-plac' },
+    ],
+  },
+  { label: 'About', page: 'pag-abou' },
+  { label: 'Instagram', href: 'https://instagram.com/eeliya' },
+];
+const ROUTES = [
+  { path: '/', id: 'home', pid: 'pag-home' },
+  { path: '/photography/', id: 'photography', pid: 'pag-phot' },
+  { path: '/photography/people/', id: 'photography/people', pid: 'pag-peop' },
+  { path: '/photography/places/', id: 'photography/places', pid: 'pag-plac' },
+  { path: '/about/', id: 'about', pid: 'pag-abou' },
+];
+
+function setup() {
+  ui.pages = ROUTES.map((r) => ({ kind: 'page', pid: r.pid, title: r.id, path: r.path }));
+  const target = document.createElement('div');
+  document.body.append(target);
+  const sets = [];
+  const ops = [];
+  const live = {
+    sources: [],
+    routes: ROUTES,
+    get: (file, ptr) => (ptr === '/header' ? MENU : undefined),
+    changed: () => false,
+    schema: () => null,
+    store: { set: (file, ptr, value) => sets.push({ file, ptr, value }) },
+  };
+  const actions = { pagesOp: async (body) => (ops.push(body), { oldHome: 'old-home' }) };
+  const app = mount(HeaderPart, { target, props: { live, actions, tab: 'menu' } });
+  flushSync();
+  const fire = (el, type, detail = 1) => {
+    const ev = new window.Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, 'detail', { value: detail });
+    el.dispatchEvent(ev);
+    flushSync();
+  };
+  const rowOf = (label) =>
+    [...target.querySelectorAll('.prow')].find(
+      (r) => r.querySelector('.prow__title > span').textContent === label,
+    );
+  return { target, sets, ops, app, fire, rowOf };
+}
+
+const titles = (el) =>
+  [...el.querySelectorAll(':scope > li > .prow .prow__title > span')].map((s) => s.textContent);
+
+test('the tree: top links in order, dropdown links nested under their item', () => {
+  const f = setup();
+  const top = f.target.querySelector('.mtree > .mlist');
+  assert.deepEqual(titles(top), ['Home', 'Photography', 'About', 'Instagram']);
+  const kids = top.querySelectorAll(':scope > li')[1].querySelector('.mkids');
+  assert.deepEqual(titles(kids), ['People', 'Places']);
+  assert.equal(top.querySelectorAll('.mkids').length, 1);
+  assert.equal(f.rowOf('People').querySelector('.prow__path').textContent, '/photography/people/');
+  assert.equal(
+    f.rowOf('Instagram').querySelector('.prow__path').textContent,
+    'https://instagram.com/eeliya',
+  );
+  assert.ok(f.rowOf('Home').querySelector('.prow__home'), 'the "/" row has the house');
+  assert.equal(f.target.querySelectorAll('.prow__home').length, 1);
+  assert.ok(f.rowOf('Photography').querySelector('[aria-label="Add a link inside Photography"]'));
+  assert.equal(f.rowOf('People').querySelector('[aria-label^="Add a link inside"]'), null);
+  unmount(f.app);
+});
+
+test("double-clicking a row opens that link's settings, in the page tone", () => {
+  const f = setup();
+  assert.equal(document.querySelector('.spop'), null);
+  f.fire(f.rowOf('People').querySelector('.prow__open'), 'dblclick');
+  const pop = document.querySelector('.spop');
+  assert.ok(pop, 'a settings pop-up');
+  assert.ok(pop.classList.contains('spop--page'));
+  assert.equal(pop.querySelector('.spop__name').textContent, 'People');
+  assert.equal(pop.querySelector('input').value, 'People');
+  assert.ok(f.rowOf('People').classList.contains('is-sel'));
+  unmount(f.app);
+});
+
+test('Set as home page: the "home" pages op for its page; not offered on the home link', async () => {
+  const f = setup();
+  f.fire(f.rowOf('Home').querySelector('.prow__open'), 'dblclick');
+  assert.equal(document.querySelector('.spop .sethome'), null);
+  f.fire(f.rowOf('About').querySelector('.prow__open'), 'dblclick');
+  const btn = document.querySelector('.spop .sethome button');
+  assert.equal(btn.disabled, false);
+  f.fire(btn, 'click');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(f.ops, [{ op: 'home', id: 'about' }]);
+  f.fire(f.rowOf('Photography').querySelector('.prow__open'), 'dblclick');
+  assert.equal(document.querySelector('.spop .sethome button').disabled, true, 'it has sub pages');
+  unmount(f.app);
+});
+
+test('+ on a top row adds a link inside it and opens it; remove takes the link out', () => {
+  const f = setup();
+  f.fire(f.rowOf('About').querySelector('[aria-label="Add a link inside About"]'), 'click');
+  const added = f.sets.at(-1);
+  assert.equal(added.ptr, '/header');
+  assert.equal(added.value[2].children.length, 1);
+  f.fire(f.rowOf('Places').querySelector('[aria-label="Remove Places from the menu"]'), 'click');
+  assert.deepEqual(
+    f.sets.at(-1).value[1].children.map((c) => c.label),
+    ['People'],
+  );
+  unmount(f.app);
+});

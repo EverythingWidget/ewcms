@@ -1,5 +1,5 @@
 // A list row's action buttons rest faint and brighten with the row: one mixin,
-// row-actions, in src/editor/styles/_mixins.scss. Pages, WidgetRow, ListItemRow,
+// row-actions, in src/editor/styles/_mixins.scss. PageRow, WidgetRow, ListItemRow,
 // ListField and ImageList include it. A hand-written copy (color on those Buttons
 // at rest or on row hover) fails.
 import { test } from 'node:test';
@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const read = (f) => readFileSync(f, 'utf8');
 const mixin = read('src/editor/styles/_mixins.scss');
 const rows = [
-  'src/editor/svelte/PagesList.svelte',
+  'src/editor/svelte/PageRow.svelte',
   'src/editor/svelte/WidgetRow.svelte',
   'src/editor/svelte/ListItemRow.svelte',
   'src/editor/svelte/ListField.svelte',

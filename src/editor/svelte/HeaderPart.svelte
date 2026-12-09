@@ -2,7 +2,12 @@
   import Collapsible from './Collapsible.svelte';
   import Field from './Field.svelte';
   import LinkField from './LinkField.svelte';
-  import ListField from './ListField.svelte';
+  import Button from './Button.svelte';
+  import PageRow from './PageRow.svelte';
+  import SettingsPopup from './SettingsPopup.svelte';
+  import { createPopup } from '../widget-popup.js';
+  import { listDrag, rowsOf } from './list-drag.svelte.js';
+  import { toast } from './toasts.svelte.js';
   import { ui } from './ui.svelte.js';
   import { HEADER, SITE, STRINGS, THEME } from '../../render/files.js';
   import { editorName } from '../lib/editor-name.js';
@@ -11,7 +16,7 @@
   import Switch from './Switch.svelte';
   import Hint from './Hint.svelte';
 
-  let { live, tab = 'menu' } = $props();
+  let { live, actions, tab = 'menu' } = $props();
 
 
   const sources = $derived(live.sources);
@@ -88,6 +93,84 @@
 
   const nameOf = (item) => item.label || '(no label)';
 
+  const routeOfEntry = (entry) =>
+    entry.page ? live.routes.find((r) => r.pid === entry.page && !r.template) : null;
+  function pathOf(entry) {
+    if (entry.page) return routeOfEntry(entry)?.path ?? '';
+    if (entry.href) return entry.href;
+    if (entry.items) return `The items of ${editorName(entry.items)}`;
+    return entry.children?.length ? 'No page of its own · opens a dropdown' : '';
+  }
+
+  let open = $state(null);
+  const popup = createPopup();
+  const keyOf = (path) => path.join('.');
+  const openPath = $derived(open ? open.split('.').map(Number) : []);
+  const openEntry = $derived.by(() => {
+    if (!open) return null;
+    const [i, j] = openPath;
+    const top = listOf()[i];
+    return j === undefined ? top : top?.children?.[j];
+  });
+  const rowEl = () =>
+    document.querySelector(`[data-popup-source="menu-link:${CSS.escape(open ?? '')}"]`);
+
+  function addLink(path) {
+    const list = listOf();
+    const at = path.length ? [path[0], list[path[0]].children?.length ?? 0] : [list.length];
+    add(path);
+    open = keyOf(at);
+  }
+  function removeLink(path) {
+    open = null;
+    remove(path);
+  }
+
+  let dragParent = null;
+  let dragList = null;
+  const ld = listDrag({
+    lists: () => [rowsOf(dragList, '.mnode')],
+    shape: () => JSON.stringify(listOf().map((it) => it.children?.length ?? 0)),
+    ondrop: (d) => {
+      open = null;
+      move(dragParent === null ? [d.j] : [dragParent, d.j], d.over.to);
+    },
+    grabbing: true,
+    swallowClick: true,
+  });
+  const drag = $derived(ld.drag);
+  function grab(e, path) {
+    if (e.target.closest('.btn')) return;
+    dragParent = path.length > 1 ? path[0] : null;
+    dragList = e.currentTarget.closest('ul');
+    ld.grab(e, { j: path.at(-1), parent: dragParent });
+  }
+  const lifted = (path) =>
+    !!drag?.moving && drag.j === path.at(-1) && drag.parent === (path.length > 1 ? path[0] : null);
+  const dropOf = (path) =>
+    drag?.parent === (path.length > 1 ? path[0] : null) ? ld.dropAt(path.at(-1)) : '';
+
+  let homing = $state(false);
+  function homeBlock(entry) {
+    const r = routeOfEntry(entry);
+    if (!r) return 'Its page has no address';
+    if (r.id === '404') return "The 404 page can't be the home page";
+    if (live.routes.some((x) => x.id.startsWith(`${r.id}/`)))
+      return 'Move its sub pages out first';
+    return '';
+  }
+  async function setHome(entry) {
+    const r = routeOfEntry(entry);
+    if (!r || homing) return;
+    homing = true;
+    const res = await actions.pagesOp({ op: 'home', id: r.id });
+    homing = false;
+    if (res)
+      toast(`${nameOf(entry)} is the home page now. The old home page is at /${res.oldHome}/`, {
+        kind: 'ok',
+      });
+  }
+
   const cta = $derived(live.get(HEADER, '/cta') || {});
 
   function setName(value) {
@@ -153,20 +236,57 @@
       onvalue={(v) => setText(path, 'all', v)}
     />
   {/if}
-  {#if path.length === 1 && !entry.items}
-    <ListField
-      label="Dropdown links"
-      items={entry.children || []}
-      name={nameOf}
-      addLabel="Add dropdown link"
-      cards
-      onmove={(from, to) => move([path[0], from], to)}
-      onremove={(j) => remove([path[0], j])}
-      onadd={() => add(path)}
-    >
-      {#snippet item(child, j)}{@render fields(child, [path[0], j])}{/snippet}
-    </ListField>
+  {#if entry.page && routeOfEntry(entry)?.path !== '/'}
+    {@const why = homeBlock(entry)}
+    <div class="sethome">
+      <Button
+        icon="house"
+        disabled={!!why || homing}
+        title={why || 'Make its page the home page: its address redirects to /'}
+        onclick={() => setHome(entry)}>Set as home page</Button
+      >
+    </div>
   {/if}
+{/snippet}
+
+{#snippet row(entry, path)}
+  <PageRow
+    el="div"
+    compact
+    title={nameOf(entry)}
+    path={pathOf(entry)}
+    pathMuted={!entry.page && !entry.href}
+    home={!!entry.page && routeOfEntry(entry)?.path === '/'}
+    openTitle="{nameOf(entry)} · double click: its settings"
+    onopen={(e) => e.detail === 0 && (open = keyOf(path))}
+    ondblopen={() => (open = keyOf(path))}
+    lead="grip"
+    leadLabel="Move {nameOf(entry)} (drag)"
+    leadTitle="Drag to reorder"
+    unsaved={live.changed(HEADER, `/header/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}`)}
+    sel={open === keyOf(path)}
+    lifted={lifted(path)}
+    drop={path.length > 1 ? dropOf(path) : ''}
+    data-popup-source="menu-link:{keyOf(path)}"
+    onpointerdown={(e) => grab(e, path)}
+  >
+    {#if path.length === 1 && !entry.items}
+      <Button
+        variant="ghost"
+        icon="plus"
+        aria-label="Add a link inside {nameOf(entry)}"
+        title="Add a link inside (a dropdown)"
+        onclick={() => addLink(path)}
+      />
+    {/if}
+    <Button
+      variant="ghost"
+      icon="link-slash"
+      aria-label="Remove {nameOf(entry)} from the menu"
+      title="Remove from the menu"
+      onclick={() => removeLink(path)}
+    />
+  </PageRow>
 {/snippet}
 
 {#snippet label(key, title, fallback)}
@@ -200,19 +320,50 @@
     >The nav at the top and the phone menu. An item can open a dropdown. Click the menu in the preview
     to move or resize it (it fills the header until you do).</Hint
   >
-  <div class="fields">
-    <ListField
-      items={listOf()}
-      name={nameOf}
-      addLabel="Add link"
-      cards
-      onmove={(from, to) => move([from], to)}
-      onremove={(i) => remove([i])}
-      onadd={() => add([])}
-    >
-      {#snippet item(it, i)}{@render fields(it, [i])}{/snippet}
-    </ListField>
+  <div class="mtree">
+    <ul class="mlist">
+      {#each listOf() as it, i (i)}
+        <li
+          class={['mnode', lifted([i]) && 'is-lifted', dropOf([i])]}
+          style:translate={lifted([i]) ? `0 ${drag.dy}px` : null}
+        >
+          {@render row(it, [i])}
+          {#if it.children?.length}
+            <ul class="mlist mkids">
+              {#each it.children as c, j (j)}
+                <li
+                  class={['mnode', j === it.children.length - 1 && 'is-last']}
+                  style:translate={lifted([i, j]) ? `0 ${drag.dy}px` : null}
+                >
+                  {@render row(c, [i, j])}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    <div class="madd">
+      <Button icon="plus" onclick={() => addLink([])}>Add link</Button>
+    </div>
   </div>
+
+  {#if open && openEntry}
+    <SettingsPopup
+      tone="page"
+      id="menu-link:{open}"
+      title={nameOf(openEntry)}
+      icon="bars"
+      iconTitle="Menu link"
+      showLocate={false}
+      {popup}
+      onclose={() => (open = null)}
+      card={rowEl}
+      focus={() => rowEl()?.querySelector('.prow__open')}
+    >
+      <div class="fields">{@render fields(openEntry, openPath)}</div>
+    </SettingsPopup>
+  {/if}
 {:else if tab === 'style'}
   <Hint>The header on every page. Its height is rows of the grid.</Hint>
   <div class="fields">
@@ -336,5 +487,60 @@
       color: var(--c-text);
       font-weight: 400;
     }
+  }
+
+  .mtree {
+    @include stack(var(--space-3));
+  }
+
+  .mlist {
+    @include stack(var(--space-1));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mnode {
+    position: relative;
+    @include drop-line(var(--space-1));
+
+    &.is-lifted {
+      z-index: 2;
+    }
+  }
+
+  .mkids {
+    margin-top: var(--space-1);
+    margin-left: var(--space-4);
+    padding-left: var(--space-3);
+
+    > .mnode::before,
+    > .mnode::after {
+      content: '';
+      position: absolute;
+      left: calc(var(--space-3) * -1);
+      background: var(--c-text-faint);
+    }
+
+    > .mnode::before {
+      top: calc(var(--space-1) * -1);
+      width: 1px;
+      height: calc(100% + var(--space-1));
+    }
+
+    > .mnode.is-last::before {
+      height: calc(var(--space-1) + var(--size-control) / 2);
+    }
+
+    > .mnode::after {
+      top: calc(var(--size-control) / 2 - 1px);
+      width: var(--space-3);
+      height: 1px;
+    }
+  }
+
+  .madd,
+  .sethome {
+    display: flex;
   }
 </style>

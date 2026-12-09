@@ -422,6 +422,7 @@ const pagesQueued = oneAtATime(async (body) => {
   else if (body.op === 'template') to = routes.find((r) => r.id === res.id)?.path;
   else if (['rename', 'move'].includes(body.op) && shown.startsWith(oldPath))
     to = pathOfId(res.id) + shown.slice(oldPath.length);
+  else if (body.op === 'home') to = '/';
   else if (body.op === 'delete' && shown.startsWith(oldPath))
     to = pathOfId(res.id).replace(/[^/]+\/$/, '');
   else if (body.op === 'delete' && oldPath?.includes(':')) {

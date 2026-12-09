@@ -13,6 +13,7 @@ const ALLOW = {
   'Button.svelte': 'the primitive: its root is the native button',
   'ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
   'PagesList.svelte': 'page rows, out of scope (later pass)',
+  'PageRow.svelte': 'the page row: its open button and grip',
   'AnimLibrary.svelte': 'animations section, later pass',
   'WidgetRow.svelte': 'widget list row (.brow), out of scope',
   'Tabs.svelte': 'inner parts of the tab list',
@@ -135,7 +136,7 @@ const LOOK_ALLOW = {
     '.lirow :global(.btn:focus)': 'the row box carries the focus ring; no second ring inside',
     '.lirow :global(.btn:focus-visible)': 'the row box carries the focus ring; no second ring inside',
   },
-  'src/editor/svelte/PagesList.svelte': {
+  'src/editor/svelte/PageRow.svelte': {
     '> :global(.btn)': 'page rows (.prow): the row\'s buttons show with the row, as its grip',
   },
   'sandbox/kit/SectionCard.svelte': {

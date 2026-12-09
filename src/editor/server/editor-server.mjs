@@ -146,7 +146,7 @@ export function pagesOp(
 ) {
   const abs = (file) => contentFilePath(root, file);
   const fail = (status, error) => ({ status, body: { error } });
-  if (!['add', 'template', 'rename', 'move', 'delete', 'duplicate'].includes(op))
+  if (!['add', 'template', 'rename', 'move', 'delete', 'duplicate', 'home'].includes(op))
     return fail(400, `Unknown pages op "${op ?? ''}"`);
   let before;
   try {
@@ -331,6 +331,7 @@ export function pagesOp(
 
   if (!isPage(id)) return fail(404, `No page "${id ?? ''}"`);
   if (op === 'duplicate') return duplicateOp();
+  if (op === 'home') return homeOp();
   if (PROTECTED.has(id)) return fail(400, `${id} can't be renamed, moved or deleted`);
   const template = isTemplate(id);
 
@@ -405,6 +406,26 @@ export function pagesOp(
     if (JSON.stringify(renamed) !== JSON.stringify(list))
       writeData(ROUTES, withRoutes(readJSON(ROUTES), { redirects: renamed }));
     return done({ id: to });
+  }
+
+  function homeOp() {
+    if (id === 'home') return fail(400, 'It is the home page already');
+    if (id === '404' || isTemplate(id)) return fail(400, `${id} can't be the home page`);
+    if (subtree(id).length > 1) return fail(400, 'Move its sub pages out first');
+    let name = 'old-home';
+    for (let n = 2; checkName('', name); n++) name = `old-home-${n}`;
+    const from = pathOfId(id);
+    const moves = new Map([[from, '/']]);
+    plan = { moves, ...moveLinks(before, moves, { hash: true }) };
+    onWrite();
+    const pages = routesNow().map((r) =>
+      r.key === id ? { ...r, path: '/' } : r.key === 'home' ? { ...r, path: pathOfId(name) } : r,
+    );
+    writeRoutes([...pages.filter((r) => r.path === '/'), ...pages.filter((r) => r.path !== '/')]);
+    keepView(id, pageFile(id, before));
+    keepView('home', pageFile('home', before));
+    applyPlan();
+    return done({ id: 'home', from, oldHome: name });
   }
 
   function moveOp() {

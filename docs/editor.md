@@ -138,6 +138,16 @@ sends them to the dev server (`POST /__editor/draft`, cleared on Save).
 three tabs: **Menu**, **Elements** (title, logo, CTA button, labels) and **Style** (Height
 (rows) and Height (phone)).
 
+**Menu** shows the menu as a tree of compact Pages rows (`PageRow.svelte`): each link with its
+address under it, a house on the `/` link, dropdown links under their item with elbow lines
+(one level, as `header.js`). Drag a row's grip to reorder it among its siblings; **+** on a top
+row adds a link inside it, the unlink button takes a link out, **Add link** adds one at the end.
+Double-click a row (or Enter) for its settings pop-up, in the Pages rows' warm colours: Label,
+Link, "Dropdown: the items of", the end-of-dropdown link, and **Set as home page** for a link
+to a page that isn't home. That points the `/` route in `routes.json` at the page, its old
+address redirects to `/`, and the old home page moves to `/old-home/` (`pages` op `home`). Not
+offered for 404, a [param] page or a page with sub pages (move them out first).
+
 **Sources** opens a window on `content/en/sources/`: click one to edit its items. The order is
 the source's: drag an item's grip (or Alt+↑/↓) and Save writes the new order; every List of
 that source shows that order.
