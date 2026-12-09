@@ -1,7 +1,3 @@
-/**
- * fetch for the dev server's /__editor/* routes: the JSON answer, or an Error carrying the
- * server's answer ({ error, hint, ... }) when the request failed.
- */
 export async function json(url, opts) {
   const res = await fetch(url, { cache: 'no-store', ...opts });
   const isJSON = (res.headers.get('content-type') || '').includes('json');

@@ -1,31 +1,5 @@
-/**
- * The editor's areas, the one source of truth for them: the list (svelte/AreaList.svelte) shows
- * a card per record, App.svelte opens what the record says. Adding an area is adding a record.
- * ui.panel (svelte/ui.svelte.js) is 'areas' while the list shows, else the id of the area open
- * in the side panel. A record:
- *   id        its one name: ui.panel's value and the URL's tab (a panel), `data-area`
- *   label     the card's name and the area head's title
- *   icon      the card's Font Awesome icon (fa-solid fa-<icon>)
- *   subtitle  (counts) => the card's quiet second line, from what the site has ({ pages,
- *             images, sources, items, templates, update }: AreaList counts them; update:
- *             svelte/update.svelte.js's info and highlighted)
- *   status    'ready' | 'soon' (not built yet: disabled, COMING_SOON where the › is)
- *   opens     what a click opens, one of:
- *               { panel: () => import(component) }   in the side panel (ui.panel is its id;
- *                                                     the component gets live, bridge, actions)
- *               { window: () => open it }            a window over the editor, the list stays
- *             (null: nothing yet, a 'soon' area)
- *   highlight (optional) (counts) => the card highlighted (About: an update to offer)
- * Pages holds the site parts (Header, Footer) and every page, Templates the item templates,
- * Theme the look (content/theme.json: Color, Typography and Layout), Animations the
- * default timing, the Animations library and the page entrance, Site settings what is the
- * same on every page, redirects too.
- * (The components and windows load on demand: this file stays plain data for persist.js and
- * the tests.)
- */
 import { plural } from './lib/format.js';
 
-/** What a row not built yet (status 'soon') says where its › would be: the one place. */
 export const COMING_SOON = 'Coming soon';
 
 export const AREAS = [
@@ -105,7 +79,6 @@ export const AREAS = [
     id: 'about',
     label: 'About',
     icon: 'circle-info',
-    // ewcms's version for this site, or the update to it (dev only: none, just "ewcms")
     subtitle: ({ update: u } = {}) =>
       u?.available ? `Update to ${u.latest}` : u?.current ? `ewcms ${u.current}` : 'ewcms',
     highlight: (n) => !!n.update?.highlighted,
@@ -114,44 +87,25 @@ export const AREAS = [
   },
 ];
 
-/** What area `a` opens in: 'panel' | 'window' | null (nothing yet). */
 export const opensIn = (a) => (a?.opens?.panel ? 'panel' : a?.opens?.window ? 'window' : null);
 
-/** ui.panel's values: the list, then the areas the side panel shows. */
 export const PANELS = ['areas', ...AREAS.filter((a) => opensIn(a) === 'panel').map((a) => a.id)];
 
-/** Where editing happens (Edit opens the page there) and where the item templates are. */
 export const EDIT_PANEL = 'pages';
 export const TEMPLATES_PANEL = 'templates';
 
-/**
- * Old names, the one table: an old ui.panel value (a link's tab, a session from before a
- * rename) and the area it is now. Everything that follows a rename reads it (persist.js):
- *   panelOf(value)      a link's ?tab= and a session's panel
- *   sectionKeyOf(key)   a session's open/closed section keys ("settings:seo" is "site-settings:seo";
- *                       "site-settings:type" and "theme:type" are "theme:typography")
- *   MOVED_OUT           what left an old area for another one: an old link's &animation= on
- *                       ?tab=settings opens Animations (its library was in Settings)
- */
 export const PANEL_ALIASES = { settings: 'site-settings' };
 
-/** Old area -> { a URL parameter of what moved out: the area it is in now }. */
 export const MOVED_OUT = { settings: { animation: 'animations' } };
 
-/**
- * A section key that left its old area for another one (Type and Layout moved to Theme) or
- * was renamed (Theme's Type is Typography).
- */
 export const SECTION_ALIASES = {
   'site-settings:type': 'theme:typography',
   'theme:type': 'theme:typography',
   'site-settings:layout': 'theme:layout',
 };
 
-/** A ui.panel value as it is now: an alias resolved, anything else as is. */
 export const panelOf = (value) => PANEL_ALIASES[value] ?? value;
 
-/** A section key ("<area>:<section>", ui.sections) as it is now: its area's and section's aliases resolved. */
 export const sectionKeyOf = (key) => {
   const at = key.indexOf(':');
   const area = at > 0 && PANEL_ALIASES[key.slice(0, at)];
@@ -159,5 +113,4 @@ export const sectionKeyOf = (key) => {
   return SECTION_ALIASES[next] ?? next;
 };
 
-/** The area `id` (its record), or undefined. */
 export const areaOf = (id) => AREAS.find((a) => a.id === id);

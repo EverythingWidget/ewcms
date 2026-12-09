@@ -1,19 +1,3 @@
-/**
- * Multi-select (v0.1.24): the Sections tab's selection is a set of widgets, all in one section.
- * There is no primary widget: every selected one looks and acts the same. One selected is
- * ui.widget (its pop-up, toolbar and handles, as before); two or more are ui.multi (no pop-up,
- * no handles: the shared actions only). Pure helpers, no DOM: the overlay (preview) and the
- * section cards (panel) call them.
- *
- *   selectedIds(ui)            the selection as ids (ui.multi, else [ui.widget], else [])
- *   toggle(ids, id, secOf)     Ctrl/Cmd+click: `id` in or out; a widget of another section is
- *                              refused (null): the selection stays in its section
- *   range(order, anchor, id)   Shift+click in a card's list: anchor..id in the list's order
- *   hits(rects, box)           box select: the ids whose rect the box touches
- *   clampDelta(areas, dc, dr, cols)  a group move by whole cells, clamped by the group's
- *                              bounding box: it stays inside the grid (col 1..cols, row ≥ 1)
- *   nudgeStep(shift)           an arrow key's cells: 1, Shift 5
- */
 export const NUDGE = 1;
 export const NUDGE_BIG = 5;
 
@@ -55,11 +39,6 @@ export function clampDelta(areas, dc, dr, cols) {
 
 export const nudgeStep = (shift) => (shift ? NUDGE_BIG : NUDGE);
 
-/**
- * Does the open pop-up stay as the selection becomes `n` widgets: only with one (it swaps to
- * that widget); none or several close it. A single click never opens it (a double click does).
- */
 export const popupStays = (n) => n === 1;
 
-/** Is a rect ({ top, bottom }, the viewport's) out of a viewport `vh` tall, even in part: scrolled to then. */
 export const offscreen = (r, vh) => r.top < 0 || r.bottom > vh;

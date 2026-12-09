@@ -1,20 +1,3 @@
-/**
- * In-memory copies of content/*.json with dirty tracking and undo/redo.
- *
- *   base[file]    - the version last loaded from / saved to the source (disk or GitHub)
- *   current[file] - the edited version shown in the preview
- *
- * Every change is { file, ptr, before, after } (after === undefined removes the value).
- * Rapid changes with the same `key` (typing in one field) coalesce into one undo step, until a
- * pause of a second or seal() (the field lost focus, Enter). hold(key) keeps that key coalescing
- * past both, until release() (a color picker session: open to close is one step).
- * A change marked `structure` (a section or list item added or removed) has the sections it
- * touched rendered again (in place, main.js syncSections): listeners get { structure: true }
- * for it, and for its undo and redo. (Whether the preview loads again is the files' rule:
- * lib/needs-reload.js.) A new change also tells its listeners its values ({ edits: [{ file,
- * ptr, before, after }] }: main.js patches a typed text into the preview with them); an undo,
- * a redo or anything else has no edits.
- */
 import { get, set, remove } from './lib/pointer.js';
 import { clone, equal, diff, patch } from './lib/diff.js';
 import { formatJSON } from './lib/json-format.js';
@@ -29,17 +12,12 @@ export function createStore() {
   let batchEntry = null;
   let heldKey = null;
 
-  // a file as Save writes it (defaults left out): what "changed" compares, so a value equal to
-  // its default is the same as none (a widget moved back to col 1). Cached until a change to
-  // that file (emit): the files change in place
   const tidied = new WeakMap();
   const tidy = (file, data) => {
     if (data === undefined || data === null || typeof data !== 'object') return data;
     if (!tidied.has(data)) tidied.set(data, omitDefaults(file, data));
     return tidied.get(data);
   };
-  // per file, until a change to it (emit): is it dirty, how many changes (a keystroke compares
-  // and counts its own file again, not every file). stats.compared: files compared (tests)
   const known = new Map();
   const stats = { compared: 0 };
   const facts = (f) => {
@@ -66,7 +44,6 @@ export function createStore() {
   };
 
   const write = (c, value) => {
-    // ptr "" is the whole file (e.g. a source list after adding or deleting an item).
     if (c.ptr === '') current[c.file] = clone(value);
     else if (value === undefined) remove(current[c.file], c.ptr, { keep: c.keep || 0 });
     else set(current[c.file], c.ptr, clone(value));
@@ -109,20 +86,14 @@ export function createStore() {
       emit(Object.keys(files), 'load');
     },
     get: (file, ptr) => get(current[file], ptr),
-    /** Does file#ptr differ from the saved value, defaults left out on both sides? */
     changedAt: (file, ptr) =>
       !equal(get(tidy(file, current[file]), ptr), get(tidy(file, base[file]), ptr)),
-    /**
-     * Does the item `id` of the list at file#ptr differ from the saved one (found by its id, so
-     * deleting or moving another item doesn't mark it)? New: changed.
-     */
     changedItem(file, ptr, id) {
       const find = (data) => (get(tidy(file, data), ptr) || []).find((x) => x?.id === id);
       return !equal(find(current[file]), find(base[file]));
     },
     getBase: (file, ptr) => get(base[file], ptr),
 
-    /** Set (or with value === undefined, remove) a value. */
     set(file, ptr, value, { key, keep = 0, source, structure = false } = {}) {
       const before = clone(get(current[file], ptr));
       if (equal(before, value)) return false;
@@ -137,7 +108,6 @@ export function createStore() {
     remove(file, ptr, opts) {
       return store.set(file, ptr, undefined, opts);
     },
-    /** Group several set() calls into one undo step (a batch inside a batch joins it). */
     batch(fn, { source } = {}) {
       if (batchEntry) return void fn();
       batchEntry = { changes: [], t: Date.now() };
@@ -173,14 +143,6 @@ export function createStore() {
       );
       return true;
     },
-    /**
-     * End the edit session: the next change starts a new undo step even with the same key
-     * (main.js calls it when a field loses focus or gets Enter).
-     */
-    /**
-     * Keep `key`'s changes one undo step past a pause and seal() (a color picker while it is
-     * open). release() ends it and seals.
-     */
     hold(key) {
       heldKey = key || null;
     },
@@ -194,16 +156,12 @@ export function createStore() {
       const last = history.at(-1);
       if (last && last.key !== heldKey) last.sealed = true;
     },
-    /** The last undo step (an object kept as it is), for "undo this one" (undoToast). */
     lastStep: () => history.at(-1) || null,
     canUndo: () => history.length > 0,
     canRedo: () => future.length > 0,
 
-    /** The files that differ from the saved ones (each compared again only after a change to it). */
     dirtyFiles: () => Object.keys(current).filter(isDirty),
-    /** Leaf changes per file, for the "changes" list. */
     changes: (file) => diff(tidy(file, base[file]), tidy(file, current[file])),
-    /** Number of unsaved changes over all files (one per changed value), counted per file once per change to it. */
     changeCount() {
       let n = 0;
       for (const f of Object.keys(current)) {
@@ -216,19 +174,13 @@ export function createStore() {
     },
     stats,
 
-    /** The source now holds `files` (after a save): what was sent (default: now) becomes the base. */
     markSaved(files, sent = current) {
       for (const f of files) base[f] = clone(sent[f]);
       emit(files, 'saved');
     },
-    /**
-     * A newer remote version arrived: make it the base and re-apply our local
-     * edits on top of it. Returns the files whose remote differed from our base.
-     */
     rebase(remote) {
       const moved = [];
       for (const [f, data] of Object.entries(remote)) {
-        // the same once tidied (a Save leaves out defaults): not a change
         if (equal(data, base[f]) || equal(tidy(f, data), tidy(f, base[f]))) continue;
         moved.push(f);
         const ops = diff(base[f], current[f]);
@@ -242,11 +194,6 @@ export function createStore() {
       }
       return moved;
     },
-    /**
-     * Files that appeared on disk (`files`: { name: data }) and files that are gone
-     * (`removed`: names), e.g. after the pages list added, renamed, moved or deleted a page.
-     * Not an undo step; undo steps that touched a removed file are dropped.
-     */
     files(files = {}, removed = []) {
       for (const f of removed) {
         delete base[f];

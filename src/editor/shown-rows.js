@@ -1,12 +1,5 @@
 import { PHONE_MQ } from '../render/layout/grid.js';
 
-/**
- * Where widgets `ids` are in the preview `doc` now: { id: { row, rows } } (rows.js's --fr /
- * --frs: an auto widget's real height, a follower's row), so a new widget goes below all of
- * them (layout-ops.js below) and a duplicate is offset from where its original sits. None on
- * the phone grid (its rows are not these); `phone`: the phone grid's instead (none unless the
- * preview shows the phone).
- */
 export function shownRows(doc, ids, { phone = false } = {}) {
   const out = {};
   const win = doc?.defaultView;
@@ -19,8 +12,6 @@ export function shownRows(doc, ids, { phone = false } = {}) {
       el.style.getPropertyValue('--fr') || st.getPropertyValue(phone ? '--mr' : '--r'),
       10,
     );
-    // rows.js's rows, else (not flowed yet) its height in cells: an auto widget's stored --rs
-    // is a placeholder (1), never its content's
     const cell = parseFloat(win.getComputedStyle(el.parentElement).getPropertyValue('--cell'));
     const tall = cell > 0 ? Math.ceil(el.getBoundingClientRect().height / cell - 0.01) : 0;
     const flowed = parseInt(el.style.getPropertyValue('--frs'), 10) || 0;
