@@ -1,0 +1,401 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { formatJSON } from '../lib/json-format.js';
+import {
+  HEADER,
+  ROUTES,
+  PATH_PARAMS,
+  cleanSlug,
+  isPattern,
+  isTemplate,
+  paramsOf,
+  slugProblem,
+  VERSION,
+  itemsOf,
+  isSlug,
+  pageFile,
+  pageFileOf,
+  schemaFile,
+  sourceFile,
+  contentFromFiles,
+} from '../../render/files.js';
+import { schemaOf } from '../../render/schemas.js';
+import { tableOf, withRoutes } from '../../render/route-table.js';
+import { NAMED_VIEWS, getRoutes, pathOfId, titleCase } from '../../render/routes.js';
+import {
+  readContentDir,
+  contentFilePath,
+  readContentFile,
+  writeFileAtomic,
+} from '../../cli/content.mjs';
+import { set as setAt } from '../lib/pointer.js';
+import { linksTo, titleOf, unlinkPage } from '../lib/pages.js';
+import {
+  moveLinks,
+  moveRedirects,
+  pageMoves,
+  pathKey,
+  pruneRedirects,
+  redirectsOf,
+  renameParam,
+  sitePaths,
+} from '../../render/redirects.js';
+import { omitDefaults } from '../../render/defaults.js';
+import { newWidget, newSection } from '../../render/layout/index.js';
+import { eachWidget, newId } from '../../render/layout/ids.js';
+import { sourceOf } from '../../render/layout/source.js';
+import { defaultWhere, rulesOf } from '../../render/query.js';
+import { contentDirOf } from './local-data-layer.mjs';
+
+const HEAD_ROW = 17;
+
+const PROTECTED = new Set(['home', '404']);
+
+export function pagesOp(
+  root,
+  { op, id: pid, slug, title, source, key, redirect, before: beforePid } = {},
+  onWrite = () => {},
+) {
+  const abs = (file) => contentFilePath(root, file);
+  const fail = (status, error) => ({ status, body: { error } });
+  if (!['add', 'slug', 'order', 'delete', 'duplicate', 'home'].includes(op))
+    return fail(400, `Unknown pages op "${op ?? ''}"`);
+  let before;
+  try {
+    before = readContentDir(root);
+  } catch (err) {
+    return fail(400, `Fix the content first: ${err.message}`);
+  }
+  const table = tableOf(before);
+  const taken = () => table.pages.map((r) => r.key);
+  const done = (body) => ({
+    status: 200,
+    body: { ok: true, created: [], removed: [], ...body, ...keepRedirects() },
+  });
+  // a page is named by its page id (pag-…) on the way in and out; `slugNow` is its slug (route key), for the rest here
+  const isPage = (p) =>
+    typeof p === 'string' && table.keyOf.has(p) && fs.existsSync(abs(pageFileOf(p)));
+  const slugNow = isPage(pid) ? table.keyOf.get(pid) : undefined;
+  const own = (key) => table.pages.find((r) => r.key === key);
+  // a [param] page under a [param] page lives in it (its pages are per outer item): they go together
+  const withNested = (key) => [
+    key,
+    ...(isTemplate(key)
+      ? table.pages
+          .filter((r) => isTemplate(r.key) && r.key.startsWith(`${key}/`))
+          .map((r) => r.key)
+      : []),
+  ];
+  const movesOf = (pairs) =>
+    new Map(pairs.flatMap(([from, to]) => [...pageMoves(before, { id: from, ...to })]));
+  const write = (file, data) => {
+    fs.mkdirSync(path.dirname(abs(file)), { recursive: true });
+    writeFileAtomic(abs(file), formatJSON(omitDefaults(file, data)));
+  };
+
+  let plan = null;
+  const changed = new Set();
+  const writeData = (file, data) => {
+    write(file, data);
+    changed.add(file);
+  };
+  const readJSON = (file) => {
+    try {
+      return JSON.parse(fs.readFileSync(abs(file), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const routesNow = () => [...tableOf({ [ROUTES]: readJSON(ROUTES) }).pages];
+  const writeRoutes = (pages) => writeData(ROUTES, withRoutes(readJSON(ROUTES), { pages }));
+  // a new page goes last (before 404): the Pages list's order is routes.json's
+  const addRoute = (route) => {
+    const pages = routesNow();
+    const at = pages.findIndex((r) => r.key === '404');
+    pages.splice(at < 0 ? pages.length : at, 0, route);
+    writeRoutes(pages);
+  };
+  function applyPlan() {
+    const byFile = {};
+    for (const e of plan.edits) (byFile[e.file] ||= []).push(e);
+    for (const [file, edits] of Object.entries(byFile)) {
+      const data = JSON.parse(fs.readFileSync(abs(file), 'utf8'));
+      for (const e of edits) setAt(data, e.parts, e.value);
+      writeData(file, data);
+    }
+  }
+  function keepRedirects() {
+    let after;
+    try {
+      after = readContentDir(root);
+    } catch {
+      return {};
+    }
+    const old = redirectsOf(after);
+    const moved = plan
+      ? moveRedirects(old, plan.moves, { add: !plan.noRedirect })
+      : { list: old, added: [] };
+    const { list, pruned } = pruneRedirects(moved.list, sitePaths(after));
+    if (JSON.stringify(list) !== JSON.stringify(old))
+      writeData(ROUTES, withRoutes(after[ROUTES], { redirects: list }));
+    return {
+      changed: [...changed],
+      links: plan?.edits.length ?? 0,
+      broken: plan?.broken ?? 0,
+      added: moved.added,
+      pruned,
+    };
+  }
+  const keepView = (from, file) => {
+    const data = readJSON(file);
+    if (data && NAMED_VIEWS[from] && !data.view)
+      writeData(file, { ...data, view: NAMED_VIEWS[from] });
+  };
+  const hasSource = (s) => isSlug(s) && fs.existsSync(abs(sourceFile(s)));
+  const badKey = (k) => k !== undefined && (typeof k !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(k));
+
+  const newPageId = () =>
+    newId(
+      'pag',
+      new Set(
+        Object.values(before)
+          .map((d) => d?.id)
+          .filter(Boolean),
+      ),
+    );
+
+  if (op === 'add') return addOp();
+  if (slugNow === undefined) return fail(404, `No page "${pid ?? ''}"`);
+  if (op === 'order') return orderOp();
+  if (op === 'duplicate') return duplicateOp();
+  if (op === 'home') return homeOp();
+  if (PROTECTED.has(slugNow)) return fail(400, `${slugNow}'s slug is fixed: it can't change or go`);
+  if (op === 'slug') return slugOp();
+  return deleteOp();
+
+  function addOp() {
+    const to = cleanSlug(slug);
+    const bad = slugProblem(to, taken());
+    if (bad) return fail(400, bad);
+    const pid = newPageId();
+    const file = pageFileOf(pid);
+    const ids = new Set();
+    if (isTemplate(to)) {
+      if (!hasSource(source)) return fail(400, `No source "${source ?? ''}"`);
+      if (badKey(key)) return fail(400, `"${key}" is not a property name`);
+      onWrite();
+      const main = itemListWidget(root, source, ids, paramsOf(to), key);
+      writeData(file, {
+        version: VERSION,
+        kind: 'page',
+        id: pid,
+        main: main.id,
+        sections: [{ ...newSection(ids, [main]), height: 'full', width: 'full' }],
+      });
+      addRoute({ path: pathOfId(to), key: to, pid, source });
+      return done({ id: pid, slug: to, created: [file] });
+    }
+    const t = String(title || '').trim() || titleCase(to.split('/').at(-1));
+    onWrite();
+    const heading = {
+      ...newWidget('text', ids, { row: HEAD_ROW, rows: 1 }),
+      body: [{ style: 'title', text: [{ t }] }],
+    };
+    writeData(file, {
+      version: VERSION,
+      kind: 'page',
+      id: pid,
+      curtainText: t,
+      sections: [newSection(ids, [heading])],
+      meta: { title: t },
+    });
+    addRoute({ path: pathOfId(to), key: to, pid });
+    return done({ id: pid, slug: to, created: [file] });
+  }
+
+  function orderOp() {
+    const pages = routesNow();
+    const at = pages.findIndex((r) => r.key === slugNow);
+    const [moved] = pages.splice(at, 1);
+    const to = beforePid == null ? pages.length : pages.findIndex((r) => r.pid === beforePid);
+    if (to < 0) return fail(400, `No page "${beforePid}" to put it before`);
+    pages.splice(to, 0, moved);
+    onWrite();
+    writeRoutes(pages);
+    return done({ id: pid });
+  }
+
+  function duplicateOp() {
+    if (PROTECTED.has(slugNow) || isTemplate(slugNow))
+      return fail(400, `${slugNow} can't be duplicated: add a page instead`);
+    const data = readJSON(pageFile(slugNow, before));
+    if (!data) return fail(400, `Fix ${pageFile(slugNow, before)} first: it isn't JSON`);
+    let to = `${slugNow}-copy`;
+    for (let n = 2; slugProblem(to, taken()); n++) to = `${slugNow}-copy-${n}`;
+    const was = String(data.meta?.title || titleOf(before, slugNow)).trim();
+    const copy = newPageId();
+    onWrite();
+    writeData(pageFileOf(copy), { ...data, id: copy, meta: { ...data.meta, title: `${was} copy` } });
+    addRoute({ path: pathOfId(to), key: to, pid: copy });
+    return done({ id: copy, slug: to, created: [pageFileOf(copy)] });
+  }
+
+  /**
+   * A new slug and/or a [param] page's source. Only this page's URL changes: its old path
+   * redirects to the new one and links follow. Its params are renamed by their place (From URL
+   * rules and redirect patterns follow); a page that gets a [param] gets a list for its items.
+   */
+  function slugOp() {
+    const route = own(slugNow);
+    const to = cleanSlug(slug ?? slugNow);
+    const nextSource = isTemplate(to) ? (source ?? route.source) : undefined;
+    if (to === slugNow && nextSource === route.source) return fail(400, `Its slug is ${slugNow} already`);
+    const group = withNested(slugNow);
+    const keyOf = (k) => to + k.slice(slugNow.length);
+    if (to !== slugNow) {
+      const bad = slugProblem(
+        to,
+        taken().filter((k) => !group.includes(k)),
+      );
+      if (bad) return fail(400, bad);
+      if (group.length > 1 && !isTemplate(to))
+        return fail(400, `${pathOfId(group[1])} lives in it: keep a [param] last`);
+      const inner = group.slice(1).find((k) => slugProblem(keyOf(k)));
+      if (inner) return fail(400, `${pathOfId(inner)} lives in it: ${slugProblem(keyOf(inner))}`);
+    }
+    if (isTemplate(to) && !hasSource(nextSource))
+      return fail(400, 'Pick its source: the list its [param] is looked up in');
+    const was = paramsOf(slugNow);
+    const now = paramsOf(to);
+    const renames = was.map((n, i) => [n, now[i]]).filter(([a, b]) => b && a !== b);
+    const placeOf = (k) => pathOfId(k).replace(PATH_PARAMS, '[]');
+    if (placeOf(to) !== placeOf(slugNow)) {
+      const moves = movesOf(group.map((k) => [k, { slug: keyOf(k) }]));
+      plan = { moves, ...moveLinks(before, moves, { hash: true }) };
+    }
+    onWrite();
+    writeRoutes(
+      routesNow().map((r) =>
+        r.key === slugNow
+          ? {
+              path: pathOfId(to),
+              key: to,
+              pid: r.pid,
+              ...(nextSource ? { source: nextSource } : {}),
+            }
+          : group.includes(r.key)
+            ? { ...r, path: pathOfId(keyOf(r.key)), key: keyOf(r.key) }
+            : r,
+      ),
+    );
+    if (to !== slugNow) keepView(slugNow, pageFile(slugNow, before));
+    if (plan) applyPlan();
+    for (const k of group) {
+      const file = pageFile(k, before);
+      const data = readJSON(file);
+      if (!data) continue;
+      let edited = false;
+      for (const [widget] of eachWidget(data.sections))
+        for (const rule of sourceOf(widget)?.mode === 'url' ? rulesOf(widget.source.where) : [])
+          for (const [a, b] of renames) if (rule?.param === a) ((rule.param = b), (edited = true));
+      if (k === slugNow && isTemplate(to) && !data.main) {
+        const ids = new Set();
+        const main = itemListWidget(root, nextSource, ids, now);
+        data.main = main.id;
+        data.sections = [...(data.sections || []), { ...newSection(ids, [main]), width: 'full' }];
+        edited = true;
+      }
+      if (k === slugNow && !isTemplate(to) && data.main !== undefined) {
+        delete data.main;
+        edited = true;
+      }
+      if (edited) writeData(file, data);
+    }
+    if (!plan && renames.length) {
+      const list = redirectsOf(readContentDir(root));
+      const at = placeOf(to).split('[]')[0];
+      const renamed = renames.reduce((l, [a, b]) => renameParam(l, at, a, b), list);
+      if (JSON.stringify(renamed) !== JSON.stringify(list))
+        writeData(ROUTES, withRoutes(readJSON(ROUTES), { redirects: renamed }));
+    }
+    return done({ id: pid, slug: to });
+  }
+
+  function homeOp() {
+    if (slugNow === 'home') return fail(400, 'It is the home page already');
+    if (slugNow === '404' || isTemplate(slugNow)) return fail(400, `${slugNow} can't be the home page`);
+    let name = 'old-home';
+    for (let n = 2; slugProblem(name, taken()); n++) name = `old-home-${n}`;
+    const from = pathOfId(slugNow);
+    const moves = new Map([[from, '/']]);
+    plan = { moves, ...moveLinks(before, moves, { hash: true }) };
+    onWrite();
+    const pages = routesNow().map((r) =>
+      r.key === slugNow ? { ...r, path: '/' } : r.key === 'home' ? { ...r, path: pathOfId(name) } : r,
+    );
+    writeRoutes([...pages.filter((r) => r.path === '/'), ...pages.filter((r) => r.path !== '/')]);
+    keepView(slugNow, pageFile(slugNow, before));
+    keepView('home', pageFile('home', before));
+    applyPlan();
+    return done({ id: pid, slug: 'home', from, oldHome: name });
+  }
+
+  function deleteOp() {
+    // the default: no redirect, so its URL shows the 404 page
+    const target = redirect === undefined ? null : redirect;
+    const group = withNested(slugNow);
+    const moves = movesOf(group.map((k) => [k, { to: target }]));
+    if (target !== null) {
+      const up = typeof target === 'string' && isPattern(target);
+      if (
+        typeof target !== 'string' ||
+        !sitePaths(before).has(pathKey(target)) ||
+        (up && (!pathOfId(slugNow).startsWith(target) || target === pathOfId(slugNow)))
+      )
+        return fail(400, `No page "${target}" to redirect to`);
+      if (moves.has(pathKey(target)))
+        return fail(400, `${target} is deleted too: pick another page`);
+    }
+    const removed = group.map((k) => pageFileOf(own(k).pid));
+    const targetPid =
+      typeof target === 'string'
+        ? getRoutes(contentFromFiles(before)).find((r) => r.path === pathKey(target) && !r.template)
+            ?.pid
+        : undefined;
+    const pages = new Map(group.map((k) => [own(k).pid, targetPid ?? null]));
+    const sources = new Set(
+      group.filter((k) => isTemplate(k) && own(k).source).map((k) => own(k).source),
+    );
+    plan = { moves, ...moveLinks(before, moves, { hash: false, pages, sources }) };
+    onWrite();
+    writeRoutes(routesNow().filter((r) => !group.includes(r.key)));
+    for (const f of removed) fs.rmSync(abs(f), { force: true });
+    plan.edits = plan.edits.filter((e) => !removed.includes(e.file));
+    applyPlan();
+    const nav = readJSON(HEADER);
+    if (nav && targetPid === undefined) {
+      const gone = [...pages.keys()];
+      const next = gone.reduce(unlinkPage, nav);
+      if (JSON.stringify(next) !== JSON.stringify(nav)) {
+        writeData(HEADER, next);
+        for (const gonePid of gone) plan.broken -= linksTo({ [HEADER]: nav }, gonePid);
+      }
+    }
+    return done({ id: pid, removed });
+  }
+}
+
+function itemListWidget(root, source, ids, params, key) {
+  const list = itemsOf(readContentFile(root, sourceFile(source), { check: false }));
+  const own = fs.existsSync(path.join(contentDirOf(root), schemaFile(source)))
+    ? readContentFile(root, schemaFile(source), { check: false })
+    : undefined;
+  const schema = schemaOf({ sources: { [source]: list }, schemas: { [source]: own } }, source);
+  const where = defaultWhere(params, schema);
+  if (key) where.rules.at(-1).property = key;
+  return {
+    ...newWidget('list', ids, { rows: 1 }),
+    source: { mode: 'url', where },
+    config: { template: 'preset:plain', columns: '1' },
+  };
+}
