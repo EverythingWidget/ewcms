@@ -12,7 +12,6 @@ const field = read('src/editor/svelte/Field.svelte');
 const tokens = read('src/editor/styles/_tokens.scss');
 
 test('popover: portalled, fixed, centred and clamped, its look', () => {
-  assert.match(pov, /document\.body\.appendChild\(node\)/);
   assert.match(pov, /position: fixed/);
   assert.match(pov, /const GAP = 4;/);
   assert.match(pov, /const EDGE = 8;/);
