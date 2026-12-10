@@ -1,6 +1,6 @@
 /**
- * Space between sections, in grid rows (F90). Not a px/rem token: a whole number of the
- * section's own square cells (--cell). Site-wide only: theme.json layout.sectionSpace and
+ * Space between sections, in grid rows. Not a px/rem token: a whole number of the
+ * section's own cells (--cell). Site-wide only: theme.json layout.sectionSpace and
  * layout.sectionSpacePhone (Theme › Layout). A section has no space of its own (more above one section is empty
  * rows above its widgets).
  *

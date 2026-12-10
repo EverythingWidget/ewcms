@@ -83,7 +83,7 @@ function ownPhoneLayout(section, file) {
 }
 
 /**
- * A widget that follows another stores its link and gap, never a row (#56): its row is its
+ * A widget that follows another stores its link and gap, never a row: its row is its
  * leader's bottom plus the gap, so a `row` it holds (an old file's) is dropped, on the desktop
  * and on the phone.
  */

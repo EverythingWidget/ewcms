@@ -62,7 +62,7 @@ const STYLE = `
 .edge { position: absolute; top: 0; bottom: 0; width: 12px; translate: -50% 0; pointer-events: auto; cursor: ew-resize; }
 .edge[data-h='w'] { left: 0; }
 .edge[data-h='e'] { left: 100%; }
-/* its text edited: the frame only, so the handles and edges don't cover its words (F109) */
+/* its text edited: the frame only, so the handles and edges don't cover its words */
 .sel.is-editing .handle, .sel.is-editing .edge { display: none; }
 .sel.is-free.is-phone .handle:not([data-h='e']):not([data-h='w']) { display: none; }
 /* Auto (its height follows its content): only its sides resize; its top or bottom edge dragged

@@ -1,6 +1,6 @@
 /**
  * Which sections of a page (or the footer) show an item template or a source: the editor
- * renders those again in place when the template or the source is edited (src/editor/main.js),
+ * renders those again in place when the template or the source is edited (src/editor/preview-sync.js),
  * instead of reloading the preview.
  *
  * A section uses template X when one of its Lists has config.template X, or a template it uses

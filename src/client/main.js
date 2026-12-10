@@ -32,7 +32,7 @@ import listClient from '../widgets/list/client.js';
 import siteWidgets from 'virtual:site-widgets/client';
 
 // dev: the page's early stylesheet link (src/cli/vite-plugin-static-site.mjs withDevCss) gives
-// way to Vite's own style, in now (that one gets the HMR updates) (F64)
+// way to Vite's own style, in now (that one gets the HMR updates)
 if (import.meta.env.DEV) document.getElementById('ew-dev-css')?.remove();
 
 /** A site widget's client module as a page module: run on each of its elements. */

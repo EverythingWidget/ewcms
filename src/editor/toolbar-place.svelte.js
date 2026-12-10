@@ -60,3 +60,29 @@ export function barPlace(box, barW) {
   } else y = Math.max(box.frameTop + 8, box.y + 8);
   return { x, y, flip, side };
 }
+
+/**
+ * Follows the widget `id()` in the preview `getBridge()` gives, once per preview frame (bridge.onFrame): the
+ * toolbar's { box, place, dragging, moving }, each set only when it changed. Call it while a
+ * component initialises (it holds an $effect).
+ */
+export function trackWidget(getBridge, id) {
+  const t = $state({ box: null, place: null, dragging: false, moving: false });
+  $effect(() => {
+    const wid = id();
+    const bridge = getBridge();
+    if (!wid) return void (t.box = null);
+    const tick = () => {
+      const r = widgetBox(bridge.doc, wid);
+      if (!r) return void (t.box = null);
+      if (!t.box || Object.keys(r.box).some((k) => r.box[k] !== t.box[k])) t.box = r.box;
+      const p = r.place;
+      if (!t.place || ['col', 'span', 'row', 'rows'].some((k) => p[k] !== t.place[k])) t.place = p;
+      if (r.dragging !== t.dragging) t.dragging = r.dragging;
+      if (r.moving !== t.moving) t.moving = r.moving;
+    };
+    tick();
+    return bridge.onFrame(tick);
+  });
+  return t;
+}

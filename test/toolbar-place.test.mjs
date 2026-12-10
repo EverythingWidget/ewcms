@@ -1,8 +1,8 @@
-// Where the widget toolbar goes (src/editor/toolbar-place.js): it follows the selected widget in
+// Where the widget toolbar goes (src/editor/toolbar-place.svelte.js): it follows the selected widget in
 // the preview and sits above it, below it, or inside it when neither fits.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { barPlace, widgetBox } from '../src/editor/toolbar-place.js';
+import { barPlace, widgetBox } from '../src/editor/toolbar-place.svelte.js';
 import { previewDoc, box } from './helpers/toolbar-preview.mjs';
 
 globalThis.CSS ??= { escape: (s) => s };

@@ -1,5 +1,5 @@
 <!--
-  The busy spinner (#33): a spinner only, no text, wherever something hasn't taken effect yet
+  The busy spinner: a spinner only, no text, wherever something hasn't taken effect yet
   (an upload's sizes being made, the preview still loading). docs/building-blocks.md "busy".
 
   <BusyIndicator />                          inline, 16px

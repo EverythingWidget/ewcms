@@ -310,7 +310,7 @@
   text.{/snippet}
 
 {#snippet rowsTip()}<b>Rows</b>: the header's height as a number of grid rows (a contained section's
-  square cells), so it grows with the window as the sections do. Empty: the theme's own height. The
+  cells), so it grows with the window as the sections do. Empty: the theme's own height. The
   first section of every page starts under it.{/snippet}
 {#snippet rowsPhoneTip()}<b>Rows</b>: the same below 760px, in the phone grid's rows. Empty: the
   same number of rows as desktop.{/snippet}

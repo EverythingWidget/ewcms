@@ -33,8 +33,7 @@ export const containedWidth = (vw, n = CONTAINED) => Math.min(vw - 2 * padAt(vw)
 
 /**
  * A grid row, px, in a window `vw` px wide (--grid-row in _tokens.scss: a contained section's
- * square cell): desktop with `n` contained columns, or a phone's (`phone`: the 60-column grid
- * inside the side margins). The Header's Style tab shows its rows in px with it.
+ * cell): desktop with `n` contained columns, or a phone's (`phone`: inside the side margins). The Header's Style tab shows its rows in px with it.
  */
 export const gridRowPx = (vw, n = CONTAINED, phone = false) =>
   phone ? (vw - 2 * padAt(vw)) / MCOLS : containedWidth(vw, n) / COLS;

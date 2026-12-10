@@ -1,5 +1,5 @@
 /**
- * Real rows: a section is a grid of uniform rows (one square cell, --cell, tall), and every widget
+ * Real rows: a section is a grid of uniform rows (one cell, --cell, tall), and every widget
  * spans a whole number of them. A widget's stored area (layout.base, or its phone area; an auto widget stores no rows: 1) is where it was
  * placed; at any width a widget may need another number of rows than it stores:
  *

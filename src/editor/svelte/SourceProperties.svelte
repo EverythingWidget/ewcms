@@ -108,7 +108,7 @@
 </script>
 
 {#if pane === 'list'}
-            <header class="row sources-modal__list-head">
+            <header class="row source-properties__list-head">
               <span
                 >{props.length}
                 {props.length === 1 ? 'property' : 'properties'}<InfoHelp label="About properties"
@@ -129,7 +129,7 @@
               </Hint>
             {/if}
             {#if adding}
-              <form class="sources-modal__add" aria-label="Add property" onsubmit={addProperty}>
+              <form class="source-properties__add" aria-label="Add property" onsubmit={addProperty}>
                 <Field label="Label" wrap>
                   <Input
                     bind:value={newLabel}
@@ -148,7 +148,7 @@
                 <Hint>
                   Key <code>{propertyKeyOf(newLabel, keys)}</code> · fixed once added, templates use it
                 </Hint>
-                <div class="sources-modal__add-actions">
+                <div class="source-properties__add-actions">
                   <Button onclick={() => ((adding = false), (newLabel = ''))}>Cancel</Button>
                   <Button type="submit" variant="primary" disabled={!newLabel.trim()}
                     >Add property</Button
@@ -156,7 +156,7 @@
                 </div>
               </form>
             {/if}
-            <div class="list sources-modal__list-items" role="list" bind:this={propsEl}>
+            <div class="list source-properties__list-items" role="list" bind:this={propsEl}>
               {#each props as f, i (f.key)}
                 {@const lifted = pdrag?.moving && pdrag.j === i}
                 <ListItemRow
@@ -185,8 +185,8 @@
             {#if !prop}
               <Hint>No properties yet. Add one on the left.</Hint>
             {:else}
-              <header class="sources-modal__detail-head">
-                <h4 class="sources-modal__item-title">{prop.label || prop.key}</h4>
+              <header class="source-properties__detail-head">
+                <h4 class="source-properties__item-title">{prop.label || prop.key}</h4>
                 {#if confirmingProp}
                   <span class="confirm">
                     {plural(propUses, 'item')}
@@ -222,3 +222,49 @@
               </div>
             {/if}
           {/if}
+
+<style lang="scss">
+  @use '../styles/mixins' as *;
+
+  .source-properties__add {
+    @include stack(var(--space-3));
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface-2);
+  }
+
+  .source-properties__add-actions {
+    @include row(var(--space-2));
+    justify-content: flex-end;
+  }
+
+  .source-properties__list-head {
+    justify-content: space-between;
+    padding: 0 var(--space-2) var(--space-3);
+    @include muted;
+    @include heading-caps;
+  }
+
+  .source-properties__list-items {
+    gap: var(--space-1);
+  }
+
+  .source-properties__detail-head {
+    @include row(var(--space-3));
+    min-height: var(--size-control);
+    margin-bottom: var(--space-1);
+
+    .source-properties__item-title {
+      flex: 1;
+      min-width: 0;
+      @include heading-caps;
+    }
+  }
+
+  .source-properties__item-title {
+    margin: 0;
+    @include heading-caps;
+    color: var(--c-text);
+  }
+</style>

@@ -6,7 +6,7 @@
  * them to dist/_redirects (Cloudflare Pages and Netlify read it, their placeholders as ":person");
  * the dev server ignores them.
  *
- * Kept up to date by the editor (src/editor/server/editor-server.mjs, src/editor/main.js), with the
+ * Kept up to date by the editor (src/editor/server/editor-server.mjs, src/editor/save-flow.js), with the
  * functions here:
  *   a slug changed   the page's old path (a [param] page's pattern and item pages) redirects
  *                    to the new one

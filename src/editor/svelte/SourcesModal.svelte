@@ -544,18 +544,6 @@
     padding: var(--space-3) var(--space-3) 0;
   }
 
-  :global(.sources-modal__add) {
-    @include stack(var(--space-3));
-    margin-bottom: var(--space-3);
-    padding: var(--space-3);
-    border-radius: var(--radius-lg);
-    background: var(--c-surface-2);
-  }
-
-  :global(.sources-modal__add-actions) {
-    @include row(var(--space-2));
-    justify-content: flex-end;
-  }
 
   .sources-modal__files {
     flex: 1;
@@ -571,14 +559,14 @@
     padding: var(--space-4) var(--space-3) 20px;
   }
 
-  :global(.sources-modal__list-head) {
+  .sources-modal__list-head {
     justify-content: space-between;
     padding: 0 var(--space-2) var(--space-3);
     @include muted;
     @include heading-caps;
   }
 
-  :global(.sources-modal__list-items) {
+  .sources-modal__list-items {
     gap: var(--space-1);
   }
   :global(.sources-modal__list-note) {
@@ -593,12 +581,12 @@
     align-content: start;
   }
 
-  :global(.sources-modal__detail-head) {
+  .sources-modal__detail-head {
     @include row(var(--space-3));
     min-height: var(--size-control);
     margin-bottom: var(--space-1);
 
-    :global(.sources-modal__item-title) {
+    .sources-modal__item-title {
       flex: 1;
       min-width: 0;
       @include heading-caps;
@@ -610,7 +598,7 @@
     cursor: not-allowed;
   }
 
-  :global(.sources-modal__item-title) {
+  .sources-modal__item-title {
     margin: 0;
     @include heading-caps;
     color: var(--c-text);

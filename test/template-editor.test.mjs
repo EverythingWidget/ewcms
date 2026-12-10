@@ -1,5 +1,5 @@
 // List step 8: the template editor (Templates, content/templates/tpl-….json).
-import { widgetBox } from '../src/editor/toolbar-place.js';
+import { widgetBox } from '../src/editor/toolbar-place.svelte.js';
 import { previewDoc } from './helpers/toolbar-preview.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

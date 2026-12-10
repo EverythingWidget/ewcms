@@ -4,8 +4,8 @@
  *
  *   "menu": { "col": 21, "span": 60, "row": 2, "rows": 4 }
  *
- * An area of the header's own grid: the contained section's square cells (--grid-row,
- * src/client/styles/_tokens.scss), 120 columns wide, as many rows as the header is tall. The
+ * An area of the header's own grid: the contained section's cells (--grid-row,
+ * src/client/styles/_tokens.scss), full width, as many rows as the header is tall. The
  * items sit in the middle of it, across and down, with no popup. Every key is optional and a
  * default is left out: col 1, span 120 (the full width), row 1 and rows left out (down to the
  * header's bottom edge), so `menu` itself is left out while the menu fills the header, as it

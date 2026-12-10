@@ -1,4 +1,4 @@
-// A fake preview frame in a stage, for the widget toolbar's placement (toolbar-place.js).
+// A fake preview frame in a stage, for the widget toolbar's placement (toolbar-place.svelte.js).
 globalThis.CSS ??= { escape: (s) => s };
 const rect = (left, top, width, height) => ({
   left,

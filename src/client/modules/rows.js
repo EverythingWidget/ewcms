@@ -1,8 +1,8 @@
 /**
- * The square grid's cell: every section's content width is measured and --cell (width / 120,
- * the phone grid's / 60; floored to 1/64px, cellOf) set on it, before its rows are worked
- * out, on load and whenever the section resizes (ResizeObserver, window resize; both
- * rAF-throttled: at most one flow per frame). A column and a row are both --cell: the cells are square.
+ * The grid's cell (the grid: src/render/layout/index.js): every section's content width is measured
+ * and --cell (floored to 1/64px, cellOf) set on it, before its rows are worked out, on load and
+ * whenever the section resizes (ResizeObserver, window resize; both rAF-throttled: at most one
+ * flow per frame).
  *
  * Real rows (src/render/layout/flow.js): measures every widget of the view's sections and sets
  * where it sits and how many rows it spans now, as --fr / --frs on the widget and --frows on
@@ -22,7 +22,7 @@
  *
  * A section with a minimum height (a third, half or all of the screen: sec--h-*) is at least so
  * tall: a widget that fits in it doesn't make it taller by rounding up to a whole row (it gets
- * the whole rows that fit; rows stay square, so a screen-high widget's rows may be up to a cell
+ * the whole rows that fit; a screen-high widget's rows may be up to a cell
  * short of the screen, its content still is).
  */
 import { resolveRows, rowsFor } from '../../render/layout/flow.js';

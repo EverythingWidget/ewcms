@@ -1,6 +1,8 @@
 /**
  * The layout engine: every page is a list of sections, each a grid of COLS (120) square cells
- * wide (MCOLS (60) on phones), holding widgets (src/widgets/index.js has the widgets' content).
+ * wide (MCOLS (60) on phones: a phone is ~390px, so 60 give ~6px cells, 120 would be ~3px),
+ * holding widgets (src/widgets/index.js has the widgets' content). This is the one full
+ * description of the square grid; other files point here.
  * The square grid, the section keys (name, height, width, enabled) and a widget's layout
  * (area, link to another widget, size, layer, motion): docs/layout.md. Positions become CSS
  * variables on the elements; src/client/styles/_layout.scss lays them out.
@@ -309,7 +311,7 @@ function renderWidget(ctx, route, file, at, j, widget, siblings) {
   const api = {
     id: widget.id,
     file,
-    // in the page's first section: likely on screen at load, its images load first (F48)
+    // in the page's first section: likely on screen at load, its images load first
     top: at === 0 && file !== FOOTER,
     ...shown,
     scopeItems: items,

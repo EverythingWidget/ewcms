@@ -30,7 +30,7 @@ html.__ed-arrange :is([data-header], [data-footer]):not([data-ed-open]) { pointe
 html.__ed-arrange :is([data-header], [data-footer])[data-ed-open]::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: ${T.zOverlay}; box-shadow: inset 0 0 0 1px ${T.black}, inset 0 0 0 3px ${T.white}; }
 html.__ed-arrange [data-footer]:not(:has([data-sec])) { min-height: 96px; }
 /* a press on a widget's link or button only picks the widget: the press misses it (no :active, :hover or focus look), the widget gets it; Alt+click still clicks through (__ed-alt); a clickable template item's widgets: overlay.js finds them by position */
-/* a link saved as the editor's own preview address (F50): marked, a click asks for it again (F107) */
+/* a link saved as the editor's own preview address: marked, a click asks for it again */
 html.__ed-arrange a:is([href*="?draft="], [href*="&draft="], [data-ts-link*="draft="]) { text-decoration: underline wavy ${T.error} !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px; }
 html.__ed-arrange:not(.__ed-alt) [data-widget] :is(a, button, [role="button"], summary, label):not([data-anim], :has([data-anim], [contenteditable]), [contenteditable] *) { pointer-events: none; }
 .__ed-box { position: fixed; z-index: ${T.zOverlayBox}; pointer-events: none; border-radius: ${T.radiusSm}; opacity: 0; transition: opacity ${T.durFast}; left: 0; top: 0; }

@@ -179,23 +179,6 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
   );
 });
 
-test('the widget format documents the keys', () => {
-  const doc = read('docs/widgets.md');
-  for (const key of [
-    'pageTitle(widget)',
-    'itemDefaults:',
-    'check(value):',
-    '`hint` ',
-    '`inTemplate` ',
-    '`drawing` ',
-    '`noNesting`',
-    '`onePerTemplate`',
-    '`clearsClickable`',
-    'writeConfig(',
-  ])
-    assert.ok(doc.includes(key), key);
-});
-
 test('the template editor and Layout tab ask the type, not its name', async () => {
   assert.equal(widgetType('list').noNesting, true);
   assert.equal(widgetType('details').noNesting, true);

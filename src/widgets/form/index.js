@@ -81,7 +81,7 @@ export const form = {
   // added from the editor: Auto, as tall as what it holds
   added: {
     size: 'auto',
-    // its texts in the site's language (site.json "lang"), over the defaults (F62)
+    // its texts in the site's language (site.json "lang"), over the defaults
     lang: {
       nl: {
         title: 'Neem contact op',

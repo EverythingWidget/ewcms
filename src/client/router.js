@@ -28,7 +28,7 @@ const normalize = (pathname) =>
  */
 let pageCurtains = {};
 
-/** The editor's preview passes the draft list (see setPageCurtains in main.js). */
+/** The editor's preview passes the draft list (src/editor/preview-sync.js calls it through the bridge; src/client/main.js exposes it). */
 export function setPageCurtains(map) {
   pageCurtains = map || {};
 }

@@ -20,7 +20,7 @@
  * Dev reloads: a change in content/, .generated/ or src/render/ sends the custom HMR event
  * "site:changed" { files, content, external } instead of Vite's full reload, which every
  * page would obey, the editor (?edit) included. The editor reloads only its preview
- * (src/editor/main.js); a plain site tab reloads itself (src/client/main.js). external is
+ * (src/editor/preview-sync.js); a plain site tab reloads itself (src/client/main.js). external is
  * false for the editor's own saves. Code changes keep normal HMR.
  *  build → only index.html is bundled; no editor page, code or endpoints are emitted (?edit on
  *          the built site is an ignored param).
@@ -67,7 +67,7 @@ const setLang = (shell, lang) =>
 /**
  * Dev: the site's stylesheet as a <link> in the page's <head>, so it shows styled from the
  * start. Vite's dev server adds it from JS only once src/client/main.js runs (its first load
- * compiles the SCSS: seconds of unstyled HTML, F64). main.js removes the link once its own
+ * compiles the SCSS: seconds of unstyled HTML). main.js removes the link once its own
  * style is in (HMR updates that one).
  */
 export const DEV_CSS_ID = 'ew-dev-css';

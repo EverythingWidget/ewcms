@@ -50,7 +50,7 @@
 
   // the menu as an item of the header's own grid (header.json "menu", src/render/header-menu.js:
   // the editor always has this layer, a published page only with a menu): the contained section's
-  // 120 square cells across, as many rows as the header holds, over the header and out of its
+  // cells across (the grid: src/render/layout/index.js), as many rows as the header holds, over the header and out of its
   // grid (the logo and the right side keep their columns). The nav takes its area (--c, --s, --r,
   // --re; left out: the whole header) and its items sit in the middle of it, across and down.
   // Only the items take the pointer, so the logo and the right side stay clickable under it.

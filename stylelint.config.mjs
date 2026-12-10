@@ -18,6 +18,8 @@ export default {
     'declaration-empty-line-before': null,
     'scss/double-slash-comment-empty-line-before': null,
     'alpha-value-notation': null,
+    // keep SCSS nesting shallow
+    'max-nesting-depth': 3,
     // Safari still needs -webkit-backdrop-filter and -webkit-user-select
     'property-no-vendor-prefix': null,
     // font names in SCSS variables (Menlo) look like keywords

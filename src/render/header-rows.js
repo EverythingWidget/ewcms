@@ -4,8 +4,7 @@
  *   "rows": 7,        the header's height on desktop, in rows of the grid
  *   "rowsPhone": 11   on phones (below 760px); left out: the same number of rows as desktop
  *
- * A row is a contained section's square cell (--grid-row, src/client/styles/_tokens.scss): on
- * desktop 1/120 of the contained width, on phones 1/60 of the width inside the side margins, so
+ * A row is a contained section's cell (--grid-row, src/client/styles/_tokens.scss), so
  * the header grows with the window as the sections' rows do. Site-wide, no per-page value.
  * They set --header-h (the header's height, the first section's top padding: modules/navbar.js)
  * in <style id="header-rows"> in the head (shell/layout.js), :root:root so they beat the theme's

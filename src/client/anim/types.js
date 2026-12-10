@@ -51,14 +51,14 @@ export const scrollVars = (spec, trigger) => {
   const start = reach(spec.start, trigger);
   // clamp() puts the start of a widget already on screen at load at 0, where scrolling never
   // passes it: it played only once scrolled (a Image at the top of a phone page stayed
-  // hidden: F48). At the top of the page with it reached: play.
+  // hidden). At the top of the page with it reached: play.
   const onRefresh = (self) => {
     if (self.start <= 0 && self.scroll() <= 0 && !self.animation?.progress())
       self.animation?.play();
   };
   // The editor preview resets a reveal scrolled back above its start, to watch it again. A
   // start clamped to 0 (on screen at load, or a short page) is never above the top: back at the
-  // top it was reset and stayed blank (F97). There it plays again instead.
+  // top it was reset and stayed blank. There it plays again instead.
   const onLeaveBack = (self) => {
     if (self.start <= 0) self.animation?.restart();
   };
@@ -72,7 +72,7 @@ export const scrollVars = (spec, trigger) => {
 /**
  * Content that waits for a scroll reveal fades with opacity, not autoAlpha: autoAlpha's
  * visibility:hidden takes it out of the page's text until scrolled to (find in page, screen
- * readers and page readers saw a page without its List or intro: F42). It looks the same.
+ * readers and page readers saw a page without its List or intro). It looks the same.
  */
 const readable = (spec, vars) => {
   if (spec.trigger !== 'scroll' || !vars || !('autoAlpha' in vars)) return vars;

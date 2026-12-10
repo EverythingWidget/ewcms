@@ -14,7 +14,9 @@ globals. A plain `bun test` shares them between files, so the DOM globals one te
 make Sass load its browser build in the next. `bunfig.toml` preloads
 `test/helpers/svelte-plugin.mjs`, which compiles the editor's `*.svelte.js` runes modules and
 reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`.
+`bun run test:quiet` is the same run showing only failures and the totals (agents use it).
 
+- **Bulk edits:** do renames and formatting with a script, `bun run lint:fix` or prettier, not by hand.
 - **Tests while working:** run only the test files for the change. The whole suite runs once,
   at push (the pre-push hook).
 - **What tests check:** behaviour and technical contracts (what the code does, what data it

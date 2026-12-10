@@ -378,12 +378,12 @@ test('the Properties tab: every property row is a ListItemRow with a grip; picki
   const w = await sourcesWindow();
   try {
     w.click(w.byText('button', 'Properties'));
-    const rows = () => [...w.q('.sources-modal__list-items').querySelectorAll('.list-item-row')];
+    const rows = () => [...w.q('.source-properties__list-items').querySelectorAll('.list-item-row')];
     assert.ok(rows().length >= 2);
     assert.ok(rows().every((r) => r.querySelector('button.list-item-row__grip')), 'a grip per property row');
     w.click(rows()[1].querySelector('.list-item-row__main'));
     const name = rows()[1].querySelector('.list-item-row__name').textContent.trim();
-    assert.equal(w.q('.sources-modal__detail .sources-modal__item-title').textContent.trim(), name);
+    assert.equal(w.q('.sources-modal__detail .source-properties__item-title').textContent.trim(), name);
     assert.ok(rows()[1].classList.contains('is-selected'));
     assert.ok(!rows()[0].classList.contains('is-selected'));
   } finally {

@@ -22,7 +22,7 @@
   align-items: start;
 
   // its columns, and fewer when a column would be narrower than an item can use (a List a
-  // third of the page wide in 3 columns: its titles wrapped word by word, F106)
+  // third of the page wide in 3 columns: its titles wrapped word by word)
   &--grid {
     grid-template-columns: repeat(
       auto-fill,

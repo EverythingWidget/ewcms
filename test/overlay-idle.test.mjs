@@ -172,13 +172,6 @@ test('a widget selected: the overlay and the widget toolbar (bridge.onFrame) idl
   } finally {
     p.restore();
   }
-  // the toolbar runs no loop of its own
-  const tb = readFileSync(
-    new URL('../src/editor/svelte/WidgetToolbar.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(tb, /requestAnimationFrame/);
-  assert.match(tb, /return bridge\.onFrame\(tick\);/);
 });
 
 test('a pointer move, a scroll, a resize, a key, a content change and an animation wake it', async () => {

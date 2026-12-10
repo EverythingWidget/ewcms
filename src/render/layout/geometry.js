@@ -113,8 +113,8 @@ const share = (v) => (/center/.test(v) ? 0.5 : /end/.test(v) ? 1 : 0);
 
 /**
  * A section's tracks, relative to its border box: x, y their top left corner (the content box
- * corner, moved by the free space justify-content / align-content give before them: the
- * square grid centres its columns, a screen section its rows), w, h their size, and the sizes.
+ * corner, moved by the free space justify-content / align-content give before them: a
+ * contained grid centres its columns, a screen section its rows), w, h their size, and the sizes.
  */
 export function tracksOf(cs, r) {
   const cols = px(cs.gridTemplateColumns);

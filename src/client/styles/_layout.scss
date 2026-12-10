@@ -1,14 +1,11 @@
 @use 'tokens' as *;
 
 /*
- * The layout engine's CSS (src/render/layout/index.js): sections are grids of square cells
+ * The layout engine's CSS (src/render/layout/index.js has the grid): sections are grids of cells
  * (--cell, set by modules/rows.js; the value below is the first guess), widgets placed by their
  * CSS variables (--c / --s columns, --r / --rs rows, --z layer, --ar aspect), settled rows by
- * --fr / --frs / --frows. The square grid, section heights, space between sections, the navbar
- * offset, phones' 60 columns and full-width lines: docs/layout.md.
- *
- * Why phones use 60 columns and not 120: a phone is ~390px wide, and 120 columns would be ~3px
- * cells; 60 give ~6px.
+ * --fr / --frs / --frows. Section heights, space between sections, the navbar offset, phones'
+ * columns and full-width lines: docs/layout.md.
  */
 
 // off (the editor's preview: the switch; the public page leaves them out): their display
@@ -34,7 +31,7 @@
   // holds: under a cell is left over)
   place-content: center;
   padding: 0 var(--cpad);
-  // space between sections (F90): N rows of this section's cells, the site's (on :root).
+  // space between sections: N rows of this section's cells, the site's (on :root).
   // The first visible page section overrides this with --nav-h alone (below).
   padding-top: calc(var(--section-space, 0) * var(--cell));
   scroll-margin-top: var(--header-h);
@@ -236,7 +233,7 @@
 }
 
 @media (width <= $bp-sm) {
-  // the phone grid: 60 square columns; text scales by the 120-column cell (half of one)
+  // the phone grid (MCOLS); text scales by the desktop cell (half of one)
   .sec {
     --cpad: var(--pad); // contained on a phone: the side margins only (no --contain)
     --cell: calc((100vw - 2 * var(--pad)) / var(--mcols));

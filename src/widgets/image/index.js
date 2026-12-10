@@ -11,7 +11,7 @@ import { html, esc, img, sizes } from '../../render/helpers.js';
  * (src/client/styles/_layout.scss, the fill mixin). Its caption is edited in its settings popup
  * only (no widget.ed on it: only a Text widget's content is edited in the preview); the image itself
  * keeps widget.ed('src', 'image') for picking. In the page's first section (widget.top) it
- * loads at once, not lazily: it is likely on screen (F48).
+ * loads at once, not lazily: it is likely on screen.
  */
 export const image = {
   type: 'image',

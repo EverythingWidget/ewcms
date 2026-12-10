@@ -14,7 +14,7 @@ import { widgetType } from '../index.js';
 import { isElements } from '../../render/layout/elements.js';
 import { linkProblem } from '../../render/hrefs.js';
 import { isObject } from '../../render/is.js';
-import { gridProblems, unknownType, needsProblem, whole, warnings } from '../../render/validate.js';
+import { gridProblems, unknownType, needsProblem, whole, warnings } from '../../render/check-helpers.js';
 
 const ROLE = /^[a-z][a-z0-9-]*$/;
 

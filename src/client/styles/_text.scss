@@ -52,7 +52,7 @@
   letter-spacing: var(--type-heading-tracking, inherit);
   color: var(--color-type-heading, var(--color-text));
   // a phone, as the Title: a size with the width (--type-heading-phone), the max its cap, so a
-  // heading whose min is large (min = max: fixed) still shrinks on a phone (F98)
+  // heading whose min is large (min = max: fixed) still shrinks on a phone
   @media (width <= 480px) {
     font-size: min(var(--type-heading-phone, 10vw), var(--type-heading-max));
   }

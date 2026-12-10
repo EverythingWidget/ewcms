@@ -32,7 +32,7 @@ export const absolute = (site, url) => (isExternal(url) ? url : siteBase(site) +
 /**
  * A page's title: the site's titleTemplate around the page's own title (route.js). What the
  * template adds is added once: a title already ending (or starting) with it keeps it as typed
- * ("Uitstraling | Unic Derma" stays, F41).
+ * ("Uitstraling | Unic Derma" stays).
  */
 export function fillTitle(site, page) {
   const tpl = String(site?.titleTemplate || '{page} | {site}').replaceAll(

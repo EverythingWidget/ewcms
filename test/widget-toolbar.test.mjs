@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { widgetBox } from '../src/editor/toolbar-place.js';
+import { widgetBox } from '../src/editor/toolbar-place.svelte.js';
 import { previewDoc } from './helpers/toolbar-preview.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');

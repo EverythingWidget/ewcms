@@ -1,5 +1,5 @@
 /**
- * The square grid's numbers and areas, without the rest of the layout engine (the page's
+ * The grid's numbers and areas, without the rest of the layout engine (the page's
  * src/client/modules/rows.js imports them): see ./index.js.
  */
 import { isObject } from '../is.js';
@@ -45,7 +45,7 @@ export const linkShape = (l) =>
  * Where widgets sit with their links resolved at their stored heights: id -> { col, span, row,
  * rows }. `areas`: [{ id, link, ...area }] (the desktop's or the phone's). A widget that follows
  * another sits at its leader's bottom plus the gap, whatever `row` it holds: a follower's stored
- * row is ignored (#56), so a stale one changes nothing.
+ * row is ignored, so a stale one changes nothing.
  */
 export function settleAreas(areas, cols = COLS) {
   const { at } = resolveRows(areas, 1);
@@ -143,7 +143,7 @@ export function phoneStack(widgets) {
         ? Math.sign(l.gap || 0) * Math.round(Math.abs(l.gap || 0) / 2)
         : STACK_GAP;
     // the first: its desktop top halved, rounded up, so a gap above it stays a gap (rounded
-    // down, row 2 became row 1: a heading flush under the phone's menu bar, F49)
+    // down, row 2 became row 1: a heading flush under the phone's menu bar)
     const row = prev
       ? Math.max(1, prev.area.row + prev.area.rows + gap)
       : Math.ceil((p.row - 1) / 2) + 1;

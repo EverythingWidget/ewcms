@@ -34,7 +34,7 @@
   import { hasFitWidth, hasScaleToFit, scaledToFit } from '../../render/layout/type.js';
   import { autoPatch, scaleHint, scalePatch, shownRows } from '../widget-layout.js';
   import { tagParts } from '../widget-tag.js';
-  import { barPlace, widgetBox } from '../toolbar-place.js';
+  import { barPlace, trackWidget } from '../toolbar-place.svelte.js';
 
   let { live, bridge } = $props();
 
@@ -64,26 +64,12 @@
     where && setWidget(live.store, where.file, where.at, where.j, scalePatch(!isScaled));
   const bodyRef = $derived(where ? { file: where.file, ptr: `${where.base}/body` } : null);
 
-  let box = $state(null);
-  let place = $state(null);
-  let dragging = $state(false);
-  let moving = $state(false);
+  const track = trackWidget(() => bridge, () => where?.id);
+  const box = $derived(track.box);
+  const place = $derived(track.place);
+  const dragging = $derived(track.dragging);
+  const moving = $derived(track.moving);
   const shown = $derived(!!(where && widget && pos));
-  $effect(() => {
-    if (!where) return void (box = null);
-    const id = where.id;
-    const tick = () => {
-      const r = widgetBox(bridge.doc, id);
-      if (!r) return void (box = null);
-      if (!box || Object.keys(r.box).some((k) => r.box[k] !== box[k])) box = r.box;
-      const p = r.place;
-      if (!place || ['col', 'span', 'row', 'rows'].some((k) => p[k] !== place[k])) place = p;
-      if (r.dragging !== dragging) dragging = r.dragging;
-      if (r.moving !== moving) moving = r.moving;
-    };
-    tick();
-    return bridge.onFrame(tick);
-  });
 
   let barW = $state(0);
   const TEXT_W = 464;

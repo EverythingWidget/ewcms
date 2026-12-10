@@ -30,6 +30,7 @@
   ],
   "scripts": {
     "test": "bun test --parallel",
+    "test:quiet": "bun test --parallel --only-failures",
     "lint": "bunx --bun eslint . && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\"",
     "lint:fix": "bunx --bun eslint . --fix && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\" --fix",
     "postinstall": "bun scripts/hooks.mjs",

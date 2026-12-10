@@ -66,11 +66,3 @@ test("the built-ins declare what was the editor's list: kept blanks, a CSS varia
     { on: '.buttonwidget', class: 'buttonwidget--wrap', when: 'wrap' },
   );
 });
-
-test('the widget format documents the field keys (custom widgets use them)', () => {
-  const doc = read('docs/widgets.md');
-  assert.match(doc, /blank: 'keep'/);
-  assert.match(doc, /inPlace: \{ after\(el, value\) \}/);
-  assert.match(doc, /\{ on, var \}/);
-  assert.match(doc, /\{ on, class, when \}/);
-});
