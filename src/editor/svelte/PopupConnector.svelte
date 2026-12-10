@@ -25,12 +25,12 @@
     if (kind === 'section') {
       return document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
     }
-    return document.querySelector(`.brow[data-widget-row="${CSS.escape(id)}"]`);
+    return document.querySelector(`.widget-row__card[data-widget-row="${CSS.escape(id)}"]`);
   }
 
   function headEl(el) {
     if (el?.matches?.('.lirow, [data-popup-source]')) return el;
-    return el?.querySelector(kind === 'section' ? '.card__bar' : '.brow__head') || el;
+    return el?.querySelector(kind === 'section' ? '.card__bar' : '.widget-row__head') || el;
   }
 
   function sourceBox(el) {

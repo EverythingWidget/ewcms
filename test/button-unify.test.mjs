@@ -14,7 +14,7 @@ const ALLOW = {
   'ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
   'PageRow.svelte': 'the page row: its open button and grip',
   'AnimLibrary.svelte': 'animations section, later pass',
-  'WidgetRow.svelte': 'widget list row (.brow), out of scope',
+  'WidgetRow.svelte': 'widget list row (.widget-row__card), out of scope',
   'Tabs.svelte': 'inner parts of the tab list',
   'SegmentedControl.svelte': 'inner segment options',
   'Select.svelte': 'the combobox trigger, inner control chrome',
@@ -140,11 +140,11 @@ const LOOK_ALLOW = {
   },
   'sandbox/kit/SectionCard.svelte': {
     '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
-    '.kit-card :global(.brow.kit-hover > .btn)': 'sandbox kit: draws a widget row hovered',
+    '.kit-card :global(.widget-row__card.kit-hover > .btn)': 'sandbox kit: draws a widget row hovered',
   },
   'src/editor/svelte/WidgetToolbar.svelte': {
-    '.btb__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
-    '.btb__auto.is-on': 'toolbar toggle on-state (Auto height): kept as it was',
+    '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
+    '.widget-toolbar__auto.is-on': 'toolbar toggle on-state (Auto height): kept as it was',
   },
 };
 

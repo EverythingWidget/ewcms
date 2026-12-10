@@ -35,7 +35,7 @@ test('no reserved error slot, no hand-written field-error line', () => {
     assert.doesNotMatch(m, /error-slot/, `${f}: error-slot`);
     assert.doesNotMatch(m, /class="[^"]*btb__err/, `${f}: btb__err`);
     assert.doesNotMatch(s, /\.error-slot\b/, `${f}: .error-slot rule`);
-    assert.doesNotMatch(s, /\.btb__err\b/, `${f}: .btb__err rule`);
+    assert.doesNotMatch(s, /\.widget-toolbar__err\b/, `${f}: .widget-toolbar__err rule`);
   }
   assert.doesNotMatch(read(DIR + 'GroupFields.svelte'), /min-height:\s*32px/);
 });

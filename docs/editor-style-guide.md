@@ -280,8 +280,8 @@ caret, crumbs…, 26 files).
 | Mixin | Size | Tracking | Weight | Used by |
 | --- | --- | --- | --- | --- |
 | `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.stb__count`, `.stb__hint`, `.pl-head__title`, `.media-detail__title`, `.sources-item__title`, `.sources-list__head`, `.seo__head` |
-| `label-caps` | `--fs-xs` | 0.08em | — | `.ph__label`, `.bs__title`, `.bs__and`, `.curtain-timeline__name`, `.anim__src` |
-| `micro-caps` | `--fs-2xs` | 0.08em | — | `.pov__head`, `.btb__grp`, `.sty--label`, `.props-head`, WidgetMotion `thead th` |
+| `label-caps` | `--fs-xs` | 0.08em | — | `.ph__label`, `.widget-source__title`, `.widget-source__and`, `.curtain-timeline__name`, `.anim__src` |
+| `micro-caps` | `--fs-2xs` | 0.08em | — | `.pov__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`, WidgetMotion `thead th` |
 
 Tabs, segments and buttons keep their own uppercase with 0.06em. Not headings, left as they are:
 the Position picker's control (0.04em), the hex input's uppercase, and small non-uppercase
@@ -294,8 +294,8 @@ Before #63 there were 11+ combinations:
 - `.pl-head__title`: inherit, 0.1em
 - `.stb__count` / `.stb__hint`: `fs-sm`, 0.1em
 - `.seo__head`: `fs-xs`, 0.08em, 400 (Search result, Social card, Advanced)
-- `.ph__label`, `.bs__title`: `fs-xs`, 0.08em
-- `.pov__head`, `.btb__grp`, `.sty--label`, `.props-head`: `fs-2xs`, 0.08em
+- `.ph__label`, `.widget-source__title`: `fs-xs`, 0.08em
+- `.pov__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`: `fs-2xs`, 0.08em
 - `.media-detail__title`, `.sources-item__title`: `fs-base`, 0.1em, 500
 - Tabs and segments: 0.06em
 - `.curtain-timeline__name`: `fs-xs`, 0.06em
@@ -311,7 +311,7 @@ Before #63 there were 11+ combinations:
 | --- | --- | --- | --- | --- |
 | Page / template / synced row | `PageRow` (in `PagesList`) | min 48px | `lg` | `--c-page-card` |
 | Click-to-open row (areas, Sources, Media, Theme, Custom code, item and preview pickers) | `ListItemRow` (`tone` area / modal) | min 48px | `lg` | `--c-page-card` (area tone) |
-| Widget row in a section card | `WidgetRow` (`.brow`) | min 48px | `md` | `--c-widget-card` |
+| Widget row in a section card | `WidgetRow` (`.widget-row__card`) | min 48px | `md` | `--c-widget-card` |
 | Value list (links, menu, items) | `ListField` | — | `md` (item card, #63; was `xl`) | — |
 | Image list | `ImageList` | — | — | — |
 

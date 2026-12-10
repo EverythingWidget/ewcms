@@ -31,7 +31,7 @@
 
   // a widget row drawn hovered (its buttons 100%)
   const rowHover = (el) => {
-    el.querySelectorAll('.brow')[hoverRow]?.classList.add('kit-hover');
+    el.querySelectorAll('.widget-row__card')[hoverRow]?.classList.add('kit-hover');
   };
 </script>
 
@@ -67,7 +67,7 @@
   .kit-card--hover :global(.card > .card__bar .btn),
   .kit-card--hover :global(.card .line > *),
   .kit-card--hover :global(.card .line .btn),
-  .kit-card :global(.brow.kit-hover > .btn) {
+  .kit-card :global(.widget-row__card.kit-hover > .btn) {
     opacity: 1;
   }
 </style>

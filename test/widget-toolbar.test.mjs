@@ -106,9 +106,9 @@ test('the marks go into … by the frame width only', () => {
 test('every widget gets the toolbar: divider (text only), Auto, its size', () => {
   const s = src('svelte/WidgetToolbar.svelte');
   assert.match(s, /const shown = \$derived\(!!\(where && widget && pos\)\)/);
-  assert.match(s, /\{#if hasText\}<span class="btb__div"/);
+  assert.match(s, /\{#if hasText\}<span class="widget-toolbar__div"/);
   assert.match(s, /icon="up-down"/);
-  assert.match(s, /class="btb__size"/);
+  assert.match(s, /class="widget-toolbar__size"/);
   assert.match(s, /width: 16ch;/);
 });
 
@@ -142,7 +142,7 @@ test('the text toolbar menu: out of the flow, over the bar when there is no room
   const bar = read('src/editor/svelte/WidgetToolbar.svelte');
   assert.match(bar, /popUp = need > below && above > below/);
   assert.match(bar, /Math\.min\(stage\.bottom, innerHeight\)/);
-  assert.match(bar, /\.btb__pop \{[^}]*position: absolute;/);
+  assert.match(bar, /\.widget-toolbar__pop \{[^}]*position: absolute;/);
 });
 
 test('the widget pop-up: a 2px accent ring in front of a deep drop shadow (its own token)', () => {

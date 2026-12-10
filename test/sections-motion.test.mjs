@@ -120,26 +120,26 @@ test('timing: its own values and Customize timing; the reset arrow, dimmed inher
 
 test('a widget row: its animation tag, the chevron column only with elements, Replay; its motion in its card', () => {
   const row = src('WidgetRow.svelte');
-  assert.match(row, /<span class="brow__anim">\{motion\.animation \|\| 'none'\}<\/span>/);
+  assert.match(row, /<span class="widget-row__anim">\{motion\.animation \|\| 'none'\}<\/span>/);
   // the chevron's 16px column only on a row with animated elements: an empty one is a fake gap
-  assert.match(row, /\{#if motion\?\.elements\}\s*<span class="brow__disclosure">\s*<button/);
-  assert.doesNotMatch(row, /\{#if motion\}\s*<span class="brow__disclosure">/);
-  assert.equal((row.match(/brow__disclosure">/g) || []).length, 1);
-  assert.match(row, /\.brow__disclosure \{[^}]*width: 16px;/);
+  assert.match(row, /\{#if motion\?\.elements\}\s*<span class="widget-row__disclosure">\s*<button/);
+  assert.doesNotMatch(row, /\{#if motion\}\s*<span class="widget-row__disclosure">/);
+  assert.equal((row.match(/widget-row__disclosure">/g) || []).length, 1);
+  assert.match(row, /\.widget-row__disclosure \{[^}]*width: 16px;/);
   // Replay: 32px, its room kept, disabled without an animation
   assert.match(row, /disabled=\{!motion\.animation\}\s*onclick=\{motion\.onreplay\}/);
-  assert.match(row, /\.brow__play \{[^}]*width: 32px;[^}]*height: 32px;/);
+  assert.match(row, /\.widget-row__play \{[^}]*width: 32px;[^}]*height: 32px;/);
   // the card: its 48px row, then its body (opening and closing animated); the ring goes round
   // the whole card; the element list under it, animated too
   assert.match(
     row,
-    /<div class="brow__head">[\s\S]*<\/div>\s*\{#if body\}\s*<div class="brow__body" transition:grow>\{@render body\(\)\}<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if after\}\s*<div class="brow__after" transition:grow>\{@render after\(\)\}<\/div>\s*\{\/if\}/,
+    /<div class="widget-row__head">[\s\S]*<\/div>\s*\{#if body\}\s*<div class="widget-row__body" transition:grow>\{@render body\(\)\}<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if after\}\s*<div class="widget-row__after" transition:grow>\{@render after\(\)\}<\/div>\s*\{\/if\}/,
   );
-  assert.match(row, /\.brow__head \{[^}]*min-height: 48px;/);
+  assert.match(row, /\.widget-row__head \{[^}]*min-height: 48px;/);
   assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 2px var\(--c-widget-accent\);/);
-  // still a drag row (list-drag: [data-row]); the pop-up finds its row (.brow[data-widget-row])
-  assert.match(row, /<li\s+class=\{\['witem'[\s\S]*?data-row/);
-  assert.match(row, /class=\{\[\s*'brow',[\s\S]*?\]\}\s*data-widget-row=\{widget\?\.id\}/);
+  // still a drag row (list-drag: [data-row]); the pop-up finds its row (.widget-row__card[data-widget-row])
+  assert.match(row, /<li\s+class=\{\['widget-row'[\s\S]*?data-row/);
+  assert.match(row, /class=\{\[\s*'widget-row__card',[\s\S]*?\]\}\s*data-widget-row=\{widget\?\.id\}/);
   const sc = src('SectionCard.svelte');
   assert.match(sc, /onreplay: \(\) => w\?\.el && motion\.bridge\.replayOne\(w\.el\)/);
   assert.match(sc, /after=\{mo\?\.expanded && mo\.elements \? elements : undefined\}/);
@@ -188,7 +188,7 @@ test("opening and closing a widget card and its element list: the Collapsible's 
   assert.doesNotMatch(src('Collapsible.svelte'), /duration: 0\.25/);
   // only its own height moves (a flow-root body: its margins inside, measured whole)
   assert.match(src('WidgetRow.svelte'), /import \{ grow \} from '\.\.\/lib\/grow\.js';/);
-  assert.match(src('WidgetRow.svelte'), /\.brow__body,\s*\.brow__after \{[^}]*display: flow-root;/);
+  assert.match(src('WidgetRow.svelte'), /\.widget-row__body,\s*\.widget-row__after \{[^}]*display: flow-root;/);
   const realMatch = globalThis.matchMedia;
   try {
     const { grow, OPEN } = await import('../src/editor/lib/grow.js');

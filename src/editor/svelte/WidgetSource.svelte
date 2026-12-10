@@ -249,7 +249,7 @@
   });
 </script>
 
-<div class="bs" bind:this={el}>
+<div class="widget-source" bind:this={el}>
   <Field label="Source">
     {#snippet tip()}{#if tip_}{@render tip_()}{:else}<b>Source</b>: where this widget can take
         values from instead of you typing them, e.g. a name from a list in Sources, shown where its
@@ -300,15 +300,15 @@
   {/if}
 
   {#if rows.length}
-    <p class="bs__title">Match the URL</p>
-    <div class="bs__rules">
+    <p class="widget-source__title">Match the URL</p>
+    <div class="widget-source__rules">
       {#each rows as r, i (r.param)}
-        <div class="bs__rule" data-param={r.param}>
-          <span class="bs__and">{i ? 'and' : 'where'}</span>
-          <span class="bs__param">[{r.param}]</span>
-          <span class="bs__eq">=</span>
+        <div class="widget-source__rule" data-param={r.param}>
+          <span class="widget-source__and">{i ? 'and' : 'where'}</span>
+          <span class="widget-source__param">[{r.param}]</span>
+          <span class="widget-source__eq">=</span>
           <div
-            class={['bs__property', r.property !== ANY && 'is-param', r.missing && 'is-missing']}
+            class={['widget-source__property', r.property !== ANY && 'is-param', r.missing && 'is-missing']}
           >
             <Select
               aria-label="The property [{r.param}] matches"
@@ -318,8 +318,8 @@
             >
               {#snippet selected(o)}
                 {o.value === ANY ? 'Any (not filtered)' : o.label}{#if r.missing}<span
-                    class="bs__how is-err">· not in this source</span
-                  >{:else if r.how}<span class="bs__how">· {r.how}</span>{/if}
+                    class="widget-source__how is-err">· not in this source</span
+                  >{:else if r.how}<span class="widget-source__how">· {r.how}</span>{/if}
               {/snippet}
             </Select>
           </div>
@@ -334,7 +334,7 @@
   {/if}
 
   {#if showsLine && (mode !== 'url' || showsLine.miss)}
-    <p class={['bs__shows', showsLine.miss && 'is-miss']}>
+    <p class={['widget-source__shows', showsLine.miss && 'is-miss']}>
       <i
         class={['fa-solid', showsLine.miss ? 'fa-triangle-exclamation' : 'fa-eye']}
         aria-hidden="true"
@@ -344,10 +344,10 @@
   {/if}
 
   {#if params.length}
-    <hr class="bs__line" />
+    <hr class="widget-source__line" />
     <Field label="Main widget" type="none" wrap>
       {#snippet labelContent()}
-        <span class="bs__main"><i class="fa-solid fa-star" aria-hidden="true"></i>Main widget</span>
+        <span class="widget-source__main"><i class="fa-solid fa-star" aria-hidden="true"></i>Main widget</span>
       {/snippet}
       {#snippet actions()}
         <Switch
@@ -358,52 +358,52 @@
         />
       {/snippet}
     </Field>
-    <Hint class={['bs__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</Hint>
+    <Hint class={['widget-source__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</Hint>
   {/if}
 </div>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .bs {
+  .widget-source {
     @include stack(var(--space-3));
     grid-column: 1 / -1;
   }
 
-  .bs__title {
+  .widget-source__title {
     @include muted;
     margin: 0;
     @include label-caps;
   }
 
-  .bs__rules {
+  .widget-source__rules {
     @include stack(var(--space-1));
   }
 
-  .bs__rule {
+  .widget-source__rule {
     @include row(var(--space-2));
     height: var(--size-control);
   }
 
-  .bs__and {
+  .widget-source__and {
     @include muted;
     flex: none;
     width: 40px;
     @include label-caps;
   }
 
-  .bs__param {
+  .widget-source__param {
     flex: none;
     min-width: 72px;
     color: var(--c-widget-accent);
   }
 
-  .bs__eq {
+  .widget-source__eq {
     @include muted;
     flex: none;
   }
 
-  .bs__property {
+  .widget-source__property {
     flex: 1;
     min-width: 0;
     color: var(--c-text-muted);
@@ -421,7 +421,7 @@
     }
   }
 
-  .bs__how {
+  .widget-source__how {
     @include muted;
     margin-left: var(--space-1);
     font-size: var(--fs-xs);
@@ -431,7 +431,7 @@
     }
   }
 
-  .bs__shows {
+  .widget-source__shows {
     @include row(var(--space-2));
     @include muted;
     color: var(--text-quiet);
@@ -452,14 +452,14 @@
     }
   }
 
-  .bs__line {
+  .widget-source__line {
     width: 100%;
     margin: 0;
     border: 0;
     border-top: 1px solid var(--c-line);
   }
 
-  .bs__main {
+  .widget-source__main {
     @include row(var(--space-2));
 
     i {
@@ -468,11 +468,11 @@
     }
   }
 
-  :global(.bs__hint) {
+  :global(.widget-source__hint) {
     margin: calc(-1 * var(--space-2)) 0 0;
   }
 
-  :global(.bs__hint.is-warn) {
+  :global(.widget-source__hint.is-warn) {
     color: var(--c-notice);
   }
 </style>

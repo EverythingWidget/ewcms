@@ -4,7 +4,7 @@
 
   let { g, live, bridge, sourceIds, onsource, popup, onclose } = $props();
 
-  const row = () => document.querySelector(`.brow[data-widget-row="${CSS.escape(g.id)}"]`);
+  const row = () => document.querySelector(`.widget-row__card[data-widget-row="${CSS.escape(g.id)}"]`);
 </script>
 
 <SettingsPopup
@@ -18,7 +18,7 @@
   {popup}
   {onclose}
   card={row}
-  focus={() => row()?.querySelector('.brow__open')}
+  focus={() => row()?.querySelector('.widget-row__open')}
 >
   <WidgetInspector bare {g} {live} {bridge} {sourceIds} {onsource} onback={onclose} />
 </SettingsPopup>

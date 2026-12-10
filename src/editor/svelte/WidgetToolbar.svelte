@@ -181,7 +181,7 @@
   $effect(() => {
     if (!open || !popEl || !barEl) return;
     void pos?.y;
-    const stage = barEl.closest('.btb')?.offsetParent?.getBoundingClientRect();
+    const stage = barEl.closest('.widget-toolbar')?.offsetParent?.getBoundingClientRect();
     const bar = barEl.getBoundingClientRect();
     if (!stage) return;
     const GAP = 4;
@@ -199,7 +199,7 @@
   $effect(() => {
     if (!open || open === 'style') return;
     const close = (e) => {
-      if (e.target?.closest?.('.btb, .pov')) return;
+      if (e.target?.closest?.('.widget-toolbar, .pov')) return;
       if (open === 'link') bridge.releaseRich(e.target);
       open = null;
     };
@@ -387,7 +387,7 @@
     title="Italic ({MOD}+I): the selected text"
     onclick={() => mark('i')}
   />
-  <span class="btb__anchor" bind:this={linkBtn}>
+  <span class="widget-toolbar__anchor" bind:this={linkBtn}>
     <Button
       variant="ghost"
       icon="link"
@@ -400,7 +400,7 @@
   <Button
     variant="ghost"
     icon="plus"
-    class={['btb__property', open === 'property' && 'is-open']}
+    class={['widget-toolbar__property', open === 'property' && 'is-open']}
     disabled={!editing}
     title="A property of the item it shows, or how many a source has, at the caret: or type {name}"
     onclick={(e) => toggle('property', e)}><span>Property</span></Button
@@ -408,7 +408,7 @@
 {/snippet}
 
 <div
-  class={['btb', pos?.flip && 'is-below', !shown && 'is-hidden', dragging && 'is-dragging', moving && 'is-moving']}
+  class={['widget-toolbar', pos?.flip && 'is-below', !shown && 'is-hidden', dragging && 'is-dragging', moving && 'is-moving']}
   style:left="{pos?.x ?? 0}px"
   style:top="{pos?.y ?? 0}px"
   aria-hidden={!shown}
@@ -418,7 +418,7 @@
   role="presentation"
 >
   {#if where && widget}
-    <div class="btb__bar" bind:this={barEl} role="toolbar" aria-label="Widget">
+    <div class="widget-toolbar__bar" bind:this={barEl} role="toolbar" aria-label="Widget">
       {#if hasText && !editing}
         <Button
           variant="ghost"
@@ -428,25 +428,25 @@
         >
       {/if}
       {#if editing}
-        <span class="btb__anchor" bind:this={styleBtn}>
+        <span class="widget-toolbar__anchor" bind:this={styleBtn}>
           <Button
             variant="ghost"
-            class={['btb__style', open === 'style' && 'is-open']}
+            class={['widget-toolbar__style', open === 'style' && 'is-open']}
             title="Style of this line: Title, Heading, Paragraph, Label… (the whole line)"
             aria-label="Style: {styleLabel(style)}"
             aria-haspopup="listbox"
             aria-expanded={open === 'style'}
             onclick={(e) => toggle('style', e)}
-            ><i class="fa-solid fa-heading btb__style-icon" aria-hidden="true"></i><span
+            ><i class="fa-solid fa-heading widget-toolbar__style-icon" aria-hidden="true"></i><span
               >{styleLabel(style)}</span
-            ><i class="fa-solid fa-chevron-down btb__caret" aria-hidden="true"></i></Button
+            ><i class="fa-solid fa-chevron-down widget-toolbar__caret" aria-hidden="true"></i></Button
           >
         </span>
         {#if canFit}
           <Button
             variant="ghost"
             icon="arrows-left-right-to-line"
-            class={['btb__fit', isFit && 'is-on']}
+            class={['widget-toolbar__fit', isFit && 'is-on']}
             aria-label="Full-width line"
             aria-pressed={isFit}
             title={isFit
@@ -467,11 +467,11 @@
           onclick={(e) => toggle('more', e)}
         />
       {/if}
-      {#if hasText}<span class="btb__div" aria-hidden="true"></span>{/if}
+      {#if hasText}<span class="widget-toolbar__div" aria-hidden="true"></span>{/if}
       <Button
         variant="ghost"
         icon="up-down"
-        class={['btb__auto', auto && 'is-on']}
+        class={['widget-toolbar__auto', auto && 'is-on']}
         aria-label="Auto height"
         aria-pressed={auto}
         title={auto
@@ -489,14 +489,14 @@
         <Button
           variant="ghost"
           icon="compress"
-          class={['btb__scale', isScaled && 'is-on']}
+          class={['widget-toolbar__scale', isScaled && 'is-on']}
           aria-label="Shrink to fit"
           aria-pressed={isScaled}
           title={`Shrink to fit. ${scaleHint(isScaled)} (Click: ${isScaled ? 'off' : 'on'})`}
           onclick={toggleScale}
         />
       {/if}
-      <span class="btb__size">{sizeText}</span>
+      <span class="widget-toolbar__size">{sizeText}</span>
       <InfoHelp label="About the grid"
         ><b>The grid</b>: a section is 120 columns wide on Desktop, 60 on Phone; rows are cells as
         tall as they are wide. It shows while a widget is selected. Drag the widget to move it, its
@@ -518,7 +518,7 @@
         style={styFonts}
       >
         {#snippet header()}
-          <span class="btb__grp"
+          <span class="widget-toolbar__grp"
             >{editing ? 'This line' : 'Its first line'} · Theme › Typography</span
           >
         {/snippet}
@@ -531,7 +531,7 @@
       <div
         bind:this={popEl}
         class={[
-          'btb__pop',
+          'widget-toolbar__pop',
           open === 'property' && 'is-list',
           open === 'link' && 'is-link',
           popUp && 'is-up',
@@ -539,7 +539,7 @@
         style="left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
         {#if open === 'link'}
-          <div class="btb__link">
+          <div class="widget-toolbar__link">
             <LinkField
               bind:this={linkField}
               {live}
@@ -557,7 +557,7 @@
             {/if}
           </div>
         {:else if open === 'property'}
-          <span class="btb__grp"
+          <span class="widget-toolbar__grp"
             >{from
               ? `A property of ${from}`
               : itemTpl
@@ -566,7 +566,7 @@
           >
           {#each properties as f (f.key)}
             <Button variant="ghost" onclick={() => insert({ property: f.key })} wide role="menuitem"
-              ><span class="btb__chip">{`{${f.key}}`}</span><span class="btb__hint"
+              ><span class="widget-toolbar__chip">{`{${f.key}}`}</span><span class="widget-toolbar__hint"
                 >{f.label || f.type}</span
               ></Button
             >
@@ -577,25 +577,25 @@
               onclick={() => insert({ property: f.value })}
               wide
               role="menuitem"
-              ><span class="btb__chip">{f.label}</span><span class="btb__hint">{f.hint}</span
+              ><span class="widget-toolbar__chip">{f.label}</span><span class="widget-toolbar__hint">{f.hint}</span
               ></Button
             >
           {/each}
           {#each countGroups({ lists: sources, listItems: type.list ? true : null }) as g (g.group)}
-            <span class="btb__grp">{g.group}</span>
+            <span class="widget-toolbar__grp">{g.group}</span>
             {#each g.options as o (o.value)}
               <Button
                 variant="ghost"
                 onclick={() => insert({ property: o.value })}
                 wide
                 role="menuitem"
-                ><span class="btb__chip">{o.label}</span><span class="btb__hint">{o.hint}</span
+                ><span class="widget-toolbar__chip">{o.label}</span><span class="widget-toolbar__hint">{o.hint}</span
                 ></Button
               >
             {/each}
           {/each}
         {:else if open === 'more'}
-          <div class="btb__bar btb__bar--inner">{@render marks()}</div>
+          <div class="widget-toolbar__bar widget-toolbar__bar--inner">{@render marks()}</div>
         {/if}
       </div>
     {/if}
@@ -605,7 +605,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .btb {
+  .widget-toolbar {
     position: absolute;
     z-index: var(--z-toolbar);
     display: flex;
@@ -628,7 +628,7 @@
     }
   }
 
-  .btb__bar {
+  .widget-toolbar__bar {
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -642,22 +642,22 @@
       0 8px 24px var(--black-a40);
   }
 
-  .btb__bar--inner {
+  .widget-toolbar__bar--inner {
     padding: 0;
     box-shadow: none;
   }
 
-  .btb__anchor {
+  .widget-toolbar__anchor {
     display: inline-flex;
     flex: none;
   }
 
-  :global(.btn.btn--ghost.btb__fit.is-on) {
+  :global(.btn.btn--ghost.widget-toolbar__fit.is-on) {
     background: var(--c-text);
     color: var(--c-on-light);
   }
 
-  .btb__div {
+  .widget-toolbar__div {
     flex: none;
     width: 1px;
     // the mock's 1×18 divider, 6px each side (the bar's 4px gap + 2px)
@@ -668,13 +668,13 @@
     background: var(--gray-38);
   }
 
-  :global(.btn.btn--ghost.btb__auto.is-on) {
+  :global(.btn.btn--ghost.widget-toolbar__auto.is-on) {
     background: var(--gray-21);
     box-shadow: inset 0 0 0 1px var(--gray-38);
     color: var(--c-accent);
   }
 
-  .btb__size {
+  .widget-toolbar__size {
     flex: none;
     width: 16ch;
     padding-right: var(--space-2);
@@ -683,31 +683,31 @@
     white-space: nowrap;
   }
 
-  .btb__style {
+  .widget-toolbar__style {
     justify-content: flex-start;
     gap: var(--space-2);
     width: 136px;
   }
 
-  :global(.btb__style > span) {
+  :global(.widget-toolbar__style > span) {
     flex: 1;
     text-align: left;
   }
 
-  .btb__style-icon {
+  .widget-toolbar__style-icon {
     color: var(--c-widget-accent);
     font-size: var(--fs-2xs);
   }
 
-  .btb__property:not(:disabled) {
+  .widget-toolbar__property:not(:disabled) {
     color: var(--c-widget-accent);
   }
 
-  .btb__caret {
+  .widget-toolbar__caret {
     font-size: var(--fs-2xs);
   }
 
-  .btb__pop {
+  .widget-toolbar__pop {
     @include stack(var(--space-2));
     position: absolute;
     top: calc(100% + var(--space-1));
@@ -737,28 +737,28 @@
     }
   }
 
-  .btb__grp {
+  .widget-toolbar__grp {
     padding: var(--space-2) var(--space-2) var(--space-1);
     color: var(--c-text-soft);
     @include micro-caps;
   }
 
-  .btb__hint {
+  .widget-toolbar__hint {
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
   }
 
-  .btb__info {
+  .widget-toolbar__info {
     padding-inline: var(--space-1);
     font-variant-numeric: tabular-nums;
   }
 
-  .btb__link {
+  .widget-toolbar__link {
     @include stack(var(--space-2));
     min-width: 0;
   }
 
-  .btb__chip {
+  .widget-toolbar__chip {
     flex: none !important;
     padding: 0 var(--space-1);
     border-radius: var(--radius-xs);

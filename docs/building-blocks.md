@@ -219,7 +219,7 @@ the markup again.
   goneIfEmpty: ['label', 'config.link'], // src/widgets/button/index.js
   ```
 
-- **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.prow`), WidgetRow (`.brow`, Replay), ListItemRow (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/row-actions.test.mjs`.
+- **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.prow`), WidgetRow (`.widget-row__card`, Replay), ListItemRow (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/row-actions.test.mjs`.
 
   ```scss
   @use '../styles/mixins' as *;

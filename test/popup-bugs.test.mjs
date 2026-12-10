@@ -41,9 +41,9 @@ test("PopupConnector: a widget row's line starts at the middle of its head, not 
   window.innerHeight = 800;
   // the panel, a row expanded (head 48px, body 88px under it), and the pop-up to its left
   const panel = at(add(document.body, 'ed-panel'), rect(600, 0, 400, 800));
-  const row = at(add(panel, 'brow', { 'data-widget-row': 'wdg-1' }), rect(612, 200, 376, 136));
-  at(add(row, 'brow__head'), rect(612, 200, 376, 48));
-  at(add(row, 'brow__body'), rect(612, 248, 376, 88));
+  const row = at(add(panel, 'widget-row__card', { 'data-widget-row': 'wdg-1' }), rect(612, 200, 376, 136));
+  at(add(row, 'widget-row__head'), rect(612, 200, 376, 48));
+  at(add(row, 'widget-row__body'), rect(612, 248, 376, 88));
   const pop = at(add(document.body, 'spop'), rect(200, 100, 380, 500));
   at(add(pop, 'spop__head'), rect(200, 100, 380, 56));
   const app = mount(Component, { target: document.body, props: { kind: 'widget', id: 'wdg-1' } });
@@ -93,6 +93,6 @@ test('ContentPanel renders the section pop-up for the selected section only, and
     'deselected or gone: no pop-up',
   );
   const con = read('src/editor/svelte/PopupConnector.svelte');
-  assert.match(con, /kind === 'section' \? '\.card__bar' : '\.brow__head'/);
+  assert.match(con, /kind === 'section' \? '\.card__bar' : '\.widget-row__head'/);
   assert.doesNotMatch(con, /el\.getBoundingClientRect\(\)/, 'never the whole card');
 });

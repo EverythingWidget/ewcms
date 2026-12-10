@@ -27,7 +27,7 @@
 </script>
 
 <li
-  class={['witem', lifted && 'is-lifted', drop]}
+  class={['widget-row', lifted && 'is-lifted', drop]}
   style:translate={lifted ? `0 ${dy}px` : null}
   data-row
   onpointerenter={() => onhover?.(true)}
@@ -35,7 +35,7 @@
 >
   <div
     class={[
-      'brow',
+      'widget-row__card',
       !on && 'is-off',
       open && 'is-open',
       blocked && 'is-blocked',
@@ -44,21 +44,21 @@
     ]}
     data-widget-row={widget?.id}
   >
-    <div class="brow__head">
-      <span class="brow__grip" title="Drag to reorder" aria-hidden="true" onpointerdown={ongrab}
+    <div class="widget-row__head">
+      <span class="widget-row__grip" title="Drag to reorder" aria-hidden="true" onpointerdown={ongrab}
         ><i class="fa-solid fa-grip-vertical"></i></span
       >
       {#if motion?.elements}
-        <span class="brow__disclosure">
+        <span class="widget-row__disclosure">
           <button
             type="button"
-            class="brow__toggle"
+            class="widget-row__toggle"
             aria-expanded={motion.expanded}
             aria-label="Animated elements of {label}"
             title={motion.expanded ? 'Hide its animated elements' : 'Show its animated elements'}
             onclick={motion.ontoggle}
             ><i
-              class={['fa-solid fa-chevron-right brow__caret', motion.expanded && 'is-open']}
+              class={['fa-solid fa-chevron-right widget-row__caret', motion.expanded && 'is-open']}
               aria-hidden="true"
             ></i></button
           >
@@ -66,7 +66,7 @@
       {/if}
       <button
         type="button"
-        class="brow__open"
+        class="widget-row__open"
         title="Double-click to open {label}"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -83,11 +83,11 @@
         }}
       >
         <span>{label}</span>
-        {#if name}<span class="brow__name">{name}</span>{/if}
+        {#if name}<span class="widget-row__name">{name}</span>{/if}
       </button>
       {#if motion}
-        <span class="brow__anim">{motion.animation || 'none'}</span>
-        <span class="brow__play">
+        <span class="widget-row__anim">{motion.animation || 'none'}</span>
+        <span class="widget-row__play">
           <Button
             variant="ghost"
             icon="play"
@@ -99,23 +99,23 @@
       {/if}
     </div>
     {#if body}
-      <div class="brow__body" transition:grow>{@render body()}</div>
+      <div class="widget-row__body" transition:grow>{@render body()}</div>
     {/if}
   </div>
   {#if after}
-    <div class="brow__after" transition:grow>{@render after()}</div>
+    <div class="widget-row__after" transition:grow>{@render after()}</div>
   {/if}
 </li>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .witem {
+  .widget-row {
     position: relative;
     min-width: 0;
   }
 
-  .brow {
+  .widget-row__card {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -142,20 +142,20 @@
     }
   }
 
-  .brow__body,
-  .brow__after {
+  .widget-row__body,
+  .widget-row__after {
     display: flow-root;
     min-width: 0;
   }
 
-  .brow__head {
+  .widget-row__head {
     @include row(var(--space-1));
     position: relative;
     flex: none;
     min-height: 48px;
   }
 
-  .brow__open {
+  .widget-row__open {
     display: grid;
     flex: 1;
     align-self: stretch;
@@ -185,7 +185,7 @@
     }
   }
 
-  .brow__grip {
+  .widget-row__grip {
     display: grid;
     flex: none;
     place-items: center;
@@ -206,7 +206,7 @@
     }
   }
 
-  .brow__disclosure {
+  .widget-row__disclosure {
     display: grid;
     flex: none;
     place-items: center;
@@ -214,7 +214,7 @@
     width: 16px;
   }
 
-  .brow__toggle {
+  .widget-row__toggle {
     display: grid;
     place-items: center;
     width: 16px;
@@ -236,7 +236,7 @@
     }
   }
 
-  .brow__caret {
+  .widget-row__caret {
     transition: rotate var(--dur-fast);
 
     &.is-open {
@@ -248,18 +248,18 @@
     }
   }
 
-  .brow__anim {
+  .widget-row__anim {
     flex: none;
     @include muted;
     letter-spacing: 0;
     text-transform: none;
   }
 
-  .brow {
-    @include row-actions('.brow__play > :global(.btn)');
+  .widget-row__card {
+    @include row-actions('.widget-row__play > :global(.btn)');
   }
 
-  .brow__play {
+  .widget-row__play {
     display: grid;
     flex: none;
     place-items: center;
@@ -268,21 +268,21 @@
     margin-right: var(--space-2);
   }
 
-  .witem.is-lifted {
+  .widget-row.is-lifted {
     z-index: 2;
   }
 
-  .brow.is-lifted {
+  .widget-row__card.is-lifted {
     box-shadow:
       inset 0 0 0 1px var(--c-widget-line-hover),
       0 12px 28px -12px var(--c-scrim);
   }
 
-  .witem {
+  .widget-row {
     @include drop-line(var(--gap-rows));
   }
 
-  .brow__name {
+  .widget-row__name {
     color: var(--c-widget-accent);
 
     .is-off & {

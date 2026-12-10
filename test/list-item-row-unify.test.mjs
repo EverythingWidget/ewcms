@@ -1,6 +1,6 @@
 // One click-to-open row. ExplorerRow, AreaCard and the Sources items' .srow are ListItemRow:
 // its box, sibling buttons, › last, whole-box focus and grip Alt+↑/↓ exist there and nowhere
-// else. WidgetRow, SectionCard's .brow and PagesList's .prow stay as they are.
+// else. WidgetRow, SectionCard's .widget-row__card and PagesList's .prow stay as they are.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -70,7 +70,7 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
     assert.doesNotMatch(code(read(f)), /fa-chevron-right/, f);
   }
   // the rows this change must not touch are still themselves
-  assert.match(read('WidgetRow.svelte'), /\bbrow\b/);
+  assert.match(read('WidgetRow.svelte'), /widget-row__card/);
   assert.doesNotMatch(read('WidgetRow.svelte'), /ListItemRow/);
   assert.doesNotMatch(read('SectionCard.svelte'), /ListItemRow/);
   assert.match(read('PageRow.svelte'), /'prow',/);

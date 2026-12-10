@@ -16,7 +16,7 @@ test('a widget row has the chevron column only when it has animated elements', (
   const row = src('WidgetRow.svelte');
   const markup = row.slice(0, row.indexOf('<style')).replace(/<!--[\s\S]*?-->/, '');
   // the span is inside the elements check and nowhere else: no elements, no column, no gap
-  const at = markup.indexOf('<span class="brow__disclosure">');
+  const at = markup.indexOf('<span class="widget-row__disclosure">');
   assert.ok(at > 0);
   assert.match(markup.slice(0, at), /\{#if motion\?\.elements\}\s*$/);
   assert.equal((markup.match(/brow__disclosure/g) || []).length, 1);
@@ -25,7 +25,7 @@ test('a widget row has the chevron column only when it has animated elements', (
     /^[\s\S]*?<button[\s\S]*?aria-expanded=\{motion\.expanded\}[\s\S]*?<\/span>/,
   );
   // the column keeps its 16px for the chevron, the title follows the grip with nothing between
-  assert.match(rule(css(row), '.brow__disclosure {'), /width: 16px;/);
+  assert.match(rule(css(row), '.widget-row__disclosure {'), /width: 16px;/);
 });
 
 test("a section card's header bar is 48px like a widget's row, the title centred", () => {
@@ -34,7 +34,7 @@ test("a section card's header bar is 48px like a widget's row, the title centred
   assert.match(bar, /min-height: 48px;/);
   assert.match(bar, /align-items: center;/);
   assert.match(bar, /padding: 0 var\(--space-3\);/);
-  const head = rule(css(src('WidgetRow.svelte')), '.brow__head {');
+  const head = rule(css(src('WidgetRow.svelte')), '.widget-row__head {');
   assert.equal(head.match(/min-height: (\d+)px/)[1], '48', "a widget row's head");
 });
 

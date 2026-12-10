@@ -50,13 +50,13 @@ test("the Style list is a Dropdown: typography in the option snippet, tick on th
   assert.match(m, /\{#snippet option\(o\)\}/);
   assert.match(m, /sty--\$\{o\.value\}/);
   assert.doesNotMatch(m, /styleMenu/);
-  assert.doesNotMatch(m, /class="btb__menu"/);
-  assert.doesNotMatch(m, /btb__check/);
+  assert.doesNotMatch(m, /class="widget-toolbar__menu"/);
+  assert.doesNotMatch(m, /widget-toolbar__check/);
   assert.doesNotMatch(m, /role="listbox"/); // the listbox is Dropdown's
-  // link and property menus stay on .btb__pop
+  // link and property menus stay on .widget-toolbar__pop
   assert.match(m, /<LinkField[^>]*apply="Link"/);
   assert.match(m, /open === 'property'/);
-  assert.match(styles(bar), /\.btb__pop\s*\{/);
+  assert.match(styles(bar), /\.widget-toolbar__pop\s*\{/);
 });
 
 test('Dropdown measures against the dialog it is in (the pane), not the window', () => {
@@ -77,7 +77,7 @@ test('no other component writes an option-list shell of its own (place(), .sel__
     assert.doesNotMatch(m, /class="sel__list"/, `${f}: .sel__list`);
     assert.doesNotMatch(m, /class=\{\['sel__list'/, `${f}: .sel__list`);
     assert.doesNotMatch(css, /\.sel__list\s*\{/, `${f}: a .sel__list rule`);
-    assert.doesNotMatch(m, /class="btb__menu"/, `${f}: .btb__menu (the old Style list shell)`);
+    assert.doesNotMatch(m, /class="widget-toolbar__menu"/, `${f}: .widget-toolbar__menu (the old Style list shell)`);
     // a listbox that places itself (fixed / popover=manual): not an in-flow list such as Add widget
     const lists = /role="listbox"/.test(m);
     const shells = /popover="manual"/.test(m) || /position:\s*fixed/.test(css);
