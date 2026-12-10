@@ -185,6 +185,11 @@ the markup again.
   <script>import ListItemRow from './ListItemRow.svelte';</script>
   <ListItemRow tone="area" icon="palette" name="Theme" meta="Colors and type" go />
   ```
+- **A "New source" form**: `NewSourceForm.svelte`. A name and Create source / Cancel (Esc cancels); `oncreate(name)` and `oncancel`. The Sources window and the source picker (`ItemModal`) both show it, so a source is made one way: `ui.createSource(name)` → `POST /__editor/sources` (`sourcesOp`, `src/editor/lib/source-edit.js`).
+  ```svelte
+  <script>import NewSourceForm from './NewSourceForm.svelte';</script>
+  <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
+  ```
 - **A page row (the flat Pages list, the header menu tree)**: `PageRow.svelte`. The 48px warm row (`--c-page-card`): a lead (`grip` or `pin`), the name over its path, `home` (a house), `unsaved` (the dot), then its buttons (`children`, faded by `row-actions`). `compact` is the 32px row of the menu tree (11/10px text, `--radius-md`). `before` / `after` snippets put an icon or a tag around the name. A list's drop line is the `drop-line` mixin (`drop`: `ld.dropAt(j)`). No other file makes `.prow` markup or its look (`test/page-row-unify.test.mjs`).
   ```svelte
   <script>import PageRow from './PageRow.svelte';</script>

@@ -81,8 +81,8 @@ const site = (mutate) => {
         'sources/people.json': {
           version: 1,
           items: [
-            { id: 'itm-noor', slug: 'noor', name: 'Noor' },
-            { id: 'itm-daan', slug: 'daan', name: 'Daan' },
+            { id: 'noor', name: 'Noor' },
+            { id: 'daan', name: 'Daan' },
           ],
         },
       },

@@ -5,7 +5,7 @@
  *                     outer item: an image path → { image }, a text → { title }, an object as
  *                     it is (each with the List's {number})
  *   { "mode": "match", "from": "shoots", "where": { "op": "and", "rules":
- *       [{ "property": "person", "parent": "slug" }] } }
+ *       [{ "property": "person", "parent": "id" }] } }
  *                     another source's items whose property equals the outer item's
  *   { "mode": "all" | "item", "from": … }           a fixed source, as on a page
  * Its widgets reach the outer item with { "property": "title", "of": "parent" } (the chip

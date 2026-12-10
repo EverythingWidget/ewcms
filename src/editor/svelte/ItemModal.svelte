@@ -4,6 +4,8 @@
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import ListItemRow from './ListItemRow.svelte';
+  import NewSourceForm from './NewSourceForm.svelte';
+  import { ui } from './ui.svelte.js';
   import { argsOf, closeModal, modal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
   import { editorName, itemCount } from '../lib/editor-name.js';
@@ -20,6 +22,7 @@
   let dialog = $state();
   let source = $state('');
   let query = $state('');
+  let creating = $state(false);
 
   const q = $derived(query.trim().toLowerCase());
   const sources = $derived(
@@ -46,6 +49,7 @@
     const at = args.at ?? (items_ ? current : '');
     source = items_ ? at : '';
     query = '';
+    creating = false;
     focus(args.id || (!items_ ? at : ''));
   }
   function enter(id) {
@@ -58,6 +62,14 @@
     closeModal('itemModal');
     onpick(next);
   }
+  // New source (picking a list): made on disk, then picked
+  async function createSource(name) {
+    const id = await ui.createSource?.(name);
+    if (!id) return;
+    creating = false;
+    pick(id);
+  }
+  const noSources = $derived(!(args.sourceIds || []).length);
   const edit = (id, index = -1) => onsource(`sources/${id}.json`, Math.max(0, index));
 </script>
 
@@ -82,13 +94,15 @@
     onclose={() => closeModal('itemModal')}
   />
   <div class="item-body">
-    <Input
-      class="item-search"
-      type="search"
-      placeholder={source ? 'Search items' : 'Search sources'}
-      aria-label="Search"
-      bind:value={query}
-    />
+    {#if source || !noSources}
+      <Input
+        class="item-search"
+        type="search"
+        placeholder={source ? 'Search items' : 'Search sources'}
+        aria-label="Search"
+        bind:value={query}
+      />
+    {/if}
     <div class="item-list">
       {#if !source}
         {#if none !== null}
@@ -116,6 +130,20 @@
             () => edit(id),
           )}
         {/each}
+        {#if noSources}<Hint>No sources yet.</Hint>{/if}
+        {#if !items_}
+          {#if creating}
+            <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
+          {:else}
+            <ListItemRow
+              tone="modal"
+              icon="plus"
+              name="New source"
+              meta="An empty list you fill in Sources"
+              onclick={() => (creating = true)}
+            />
+          {/if}
+        {/if}
       {:else}
         {#each items as r (r.it?.id ?? r.i)}
           {@render row(

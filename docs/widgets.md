@@ -93,7 +93,7 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
 **None** (the widget's own texts):
 
 ```json
-{ "mode": "item", "from": "people", "id": "itm-qw7b" }
+{ "mode": "item", "from": "people", "id": "noor-vermeer" }
 { "mode": "all", "from": "people" }
 { "mode": "url", "where": { "op": "and", "rules": [{ "param": "person", "property": "person" }] } }
 ```
@@ -104,9 +104,9 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
   ([pages and URLs](pages-and-urls.md)) that match the page's URL; the widget names no list
   of its own, so its editor has no Source list card. Every
   param of the slug has a row: the source property it matches (`where.rules`, `{ param,
-  property }`); a param with no rule is **Any**. `slug` is the item's slug; any other property
+  property }`); a param with no rule is **Any**. `id` is the item's id (its one key, the URL part); any other property
   its value slugified (`Noor Vermeer` → `noor-vermeer`); a property holding the id of the
-  param's item matches too. A new row defaults to the property of the same name, else `slug`.
+  param's item matches too. A new row defaults to the property of the same name, else `id`.
 - **One query:** `query(list, where, params)` in `src/render/query.js`, used by the build, the
   preview and the editor. Rules can be groups (`{ op: "and" | "or", rules }`).
 - **The main widget** of a `[param]` page (`"main": "<widget id>"`) decides which pages are
@@ -127,8 +127,8 @@ can show **properties** of a **source item** as **elements** (`src/render/layout
 {
   "type": "button",
   "label": [{ "property": "role", "default": "Model" }, { "t": " in Amsterdam" }],
-  "config": { "link": [{ "property": "slug" }] },
-  "source": { "mode": "item", "from": "people", "id": "itm-qw7b" }
+  "config": { "link": [{ "property": "id" }] },
+  "source": { "mode": "item", "from": "people", "id": "noor-vermeer" }
 }
 ```
 

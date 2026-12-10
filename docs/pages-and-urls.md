@@ -27,8 +27,8 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
 | `/`                        | home                                                     |
 | `/404/`                    | `404.html` (not in the sitemap)                          |
 | `/people/whatever/deep/`   | that URL (any depth; no page needed at each level)       |
-| `/people/[person]/`        | `/people/<slug>/` for every item its main widget matches |
-| `/people/[person]/[year]/` | `/people/<slug>/<year>/`: nested                         |
+| `/people/[person]/`        | `/people/<id>/` for every item its main widget matches |
+| `/people/[person]/[year]/` | `/people/<id>/<year>/`: nested                           |
 
 - **Paths** start and end with `/`; their parts are a-z, 0-9 and dashes, or a `[param]`. One
   param syntax everywhere: slugs, routes.json, redirect patterns, the editor (only the built
@@ -47,8 +47,9 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
   the page reads (the widget holds no list of its own). The page names its **main widget**
   (`"main": "wdg-…"`), whose rules decide which pages exist
   ([widget sources](widgets.md#widget-sources)). Each route has `params` (`{ person: "noor" }`)
-  and `count`. An item's slug is its `slug` property, else its name (or title) slugified. Items
-  without a valid URL part get no page, and a duplicate slug shows the first, each with a build
+  and `count`. An item's URL part is its `id`, its one key (lowercase words with dashes, made once from its title
+  and editable). A `[param]` that is not an id (`[year]`) matches the property of that name. Items
+  without a valid id get no page, and a duplicate id shows the first, each with a build
   warning (`[routes]`). One pattern route per place, none at the root.
 - **Nested:** under a pattern route only one more pattern route (`/people/[person]/[year]/`); a
   fixed route there gets no page and a warning. Its main widget's rules match each param, the

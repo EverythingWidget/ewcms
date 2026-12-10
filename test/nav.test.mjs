@@ -56,7 +56,7 @@ test('render: the header and phone menu follow header.json', () => {
       { label: 'Builds', page: 'pag-cwyg', all: 'Every build', items: 'projects' },
       { label: 'Shop', href: 'https://shop.example.com' },
       { label: 'Me', page: 'pag-lyos' },
-      { label: 'Noor', item: { source: 'people', id: 'itm-qw7b' } },
+      { label: 'Noor', item: { source: 'people', id: 'noor-vermeer' } },
     ],
   };
   const ctx = ctxWith(nav);
@@ -125,7 +125,7 @@ test('links: a page by id, an item by id, an href; made into URLs at build time'
   const ctx = ctxWith(base.header);
   assert.equal(hrefOf(ctx, { page: 'pag-lyos' }), '/about/');
   assert.equal(
-    hrefOf(ctx, { item: { source: 'people', id: 'itm-qw7b' } }),
+    hrefOf(ctx, { item: { source: 'people', id: 'noor-vermeer' } }),
     '/photography/people/noor-vermeer/',
   );
   assert.equal(hrefOf(ctx, { href: 'mailto:a@b.c' }), 'mailto:a@b.c');

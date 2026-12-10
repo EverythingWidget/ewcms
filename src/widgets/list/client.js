@@ -5,7 +5,7 @@
  * quick to go through by keyboard. Works for every column count (1–6). Items that open
  * (./details.js): a click, Enter or Space on a summary opens or closes it (one open at a time
  * unless data-opens="several"), Esc closes the open one and gives its summary focus back,
- * and "#<slug>" opens that item on load.
+ * and "#<id>" opens that item on load.
  */
 import { carouselClient } from './carousel-client.js';
 
@@ -95,10 +95,10 @@ export default function listClient(el) {
   if (list.hasAttribute('data-opens')) {
     list.addEventListener('click', onclick);
     list.addEventListener('keydown', onopenkey);
-    const slug = decodeURIComponent((globalThis.location?.hash || '').slice(1));
-    if (slug)
-      for (const li of list.querySelectorAll(':scope > .li[data-slug]'))
-        if (li.getAttribute('data-slug') === slug) setOpen(list, li, true);
+    const id = decodeURIComponent((globalThis.location?.hash || '').slice(1));
+    if (id)
+      for (const li of list.querySelectorAll(':scope > .li[data-item]'))
+        if (li.getAttribute('data-item') === id) setOpen(list, li, true);
   }
   list.addEventListener('keydown', onkey);
   return () => {

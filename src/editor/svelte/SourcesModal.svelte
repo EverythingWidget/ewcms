@@ -7,6 +7,8 @@
   import { tick } from 'svelte';
   import Field from './Field.svelte';
   import LinkField from './LinkField.svelte';
+  import NewSourceForm from './NewSourceForm.svelte';
+  import Tabs from './Tabs.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
   import ListItemRow from './ListItemRow.svelte';
@@ -19,6 +21,17 @@
   import { isSource } from './content-groups.js';
   import { editorName, itemCount } from '../lib/editor-name.js';
   import { asLink } from '../../render/hrefs.js';
+  import { pointer } from '../../render/helpers.js';
+  import { schemaFile, sourceFile, sourceIdOf } from '../../render/files.js';
+  import { itemIdProblem } from '../../render/schemas.js';
+  import {
+    PROPERTY_TYPE_NAMES,
+    propertyKeyOf,
+    propertyUses,
+    renameItemId,
+    withoutProperty,
+  } from '../lib/source-edit.js';
+  import { toast } from './toasts.svelte.js';
   import {
     itemName,
     itemMeta,
@@ -36,7 +49,14 @@
   let dialog = $state();
   const file = $derived(ui.sources.file);
   let confirming = $state(false);
-  let slugBad = $state(false);
+  let idError = $state('');
+  let tab = $state('items');
+  let propAt = $state(0);
+  let adding = $state(false);
+  let newLabel = $state('');
+  let newType = $state('text');
+  let confirmingProp = $state(false);
+  let creating = $state(false);
   let narrow = $state(isExplorerNarrow(explorerWindowWidth()));
   let detailOpen = $state(false);
   let lastNarrow;
@@ -50,18 +70,32 @@
   const index = $derived(isList ? Math.max(0, Math.min(ui.sources.index, list.length - 1)) : 0);
   const item = $derived(isList ? list[index] : undefined);
   const schema = $derived.by(() => {
-    return file ? live.schema(file) : { properties: [] };
+    // a copy: the store edits the schema in place, and a same object would not re-run what reads it
+    return file ? { ...live.schema(file) } : { properties: [] };
   });
-  const slugField = $derived(schema.properties.find((f) => f.key === schema.slug));
+  const sid = $derived(file ? sourceIdOf(file) : '');
+  const hasSchema = $derived(!!sid && !!live.current(schemaFile(sid)));
+  const props = $derived(schema.properties || []);
+  const propIndex = $derived(Math.max(0, Math.min(propAt, props.length - 1)));
+  const prop = $derived(props[propIndex]);
+  const propUses = $derived(prop ? propertyUses(list, prop) : 0);
+  const TABS = [
+    ['items', 'Items'],
+    ['properties', 'Properties'],
+  ];
+  const typeOptions = (current) =>
+    Object.entries({
+      ...PROPERTY_TYPE_NAMES,
+      ...(current && !PROPERTY_TYPE_NAMES[current] ? { [current]: current } : {}),
+    });
   const fields = $derived(item ? itemFields(file, item, index, schema) : []);
   const halves = $derived(pairedHalves(fields));
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const slugOf = (it) => it?.[schema.slug || 'slug'];
   const isChanged = (it) =>
     !same(
       it,
-      base.find((b) => slugOf(b) === slugOf(it)),
+      base.find((b) => b?.id === it?.id),
     );
   const fieldChanged = (f) => !same(valueAt(item, f.path), valueAt(base[index], f.path));
   const fileChanged = (f) => !same(live.current(f), live.base(f));
@@ -72,7 +106,7 @@
     if (i !== ui.sources.index) ui.sources.property = '';
     ui.sources.index = i;
     confirming = false;
-    slugBad = false;
+    idError = '';
   }
 
   async function add() {
@@ -120,21 +154,105 @@
     dialog.querySelector('.confirm button')?.focus();
   }
 
-  function onSlug(e) {
-    const slug = slugify(e.currentTarget.value);
-    const at = index;
-    slugBad =
-      !slug || live.store.current[file].items.some((it, k) => k !== at && slugOf(it) === slug);
-    if (!slugBad)
-      live.store.set(file, `/items/${at}/${schema.slug}`, slug, {
-        key: `slug:${file}#${at}`,
-        source: 'panel',
+  const idTyped = (e) => slugify(e.currentTarget.value);
+  function onIdInput(e) {
+    idError = itemIdProblem(idTyped(e), list, index);
+  }
+  // Renaming an id: every link to the item follows it, in the same edit (one undo)
+  function onIdChange(e) {
+    const to = idTyped(e);
+    const from = item.id;
+    idError = itemIdProblem(to, list, index);
+    if (idError || to === from) return;
+    const edits = renameItemId(live.store.current, sid, from, to);
+    live.store.batch(
+      () => {
+        live.store.set(file, `/items/${index}/id`, to, { source: 'panel' });
+        for (const x of edits)
+          live.store.set(x.file, pointer(x.parts), x.value, { source: 'panel' });
+      },
+      { source: 'panel' },
+    );
+    if (edits.length)
+      toast(`${edits.length === 1 ? '1 link' : `${edits.length} links`} to it updated`, {
+        kind: 'ok',
       });
   }
+
+  async function createSource(name) {
+    const id = await ui.createSource?.(name);
+    if (!id) return;
+    creating = false;
+    await goTo(sourceFile(id));
+  }
+
+  const keys = $derived(props.map((f) => f.key));
+  const setProps = (next) =>
+    live.store.set(schemaFile(sid), '/properties', next, { source: 'panel' });
+  async function addProperty(e) {
+    e.preventDefault();
+    const label = newLabel.trim();
+    if (!label) return;
+    const key = propertyKeyOf(label, keys);
+    setProps([...props, { key, label, type: newType }]);
+    propAt = props.length;
+    adding = false;
+    newLabel = '';
+    newType = 'text';
+  }
+  function removeProperty() {
+    const at = propIndex;
+    live.store.batch(
+      () => {
+        setProps(props.filter((_, i) => i !== at));
+        if (propUses)
+          live.store.set(file, '/items', withoutProperty(list, prop.key), { source: 'panel' });
+      },
+      { source: 'panel' },
+    );
+    propAt = Math.max(0, Math.min(at, props.length - 2));
+    confirmingProp = false;
+  }
+  async function askRemove() {
+    if (!propUses) return removeProperty();
+    confirmingProp = true;
+    await tick();
+    dialog.querySelector('.confirm button')?.focus();
+  }
+  const setProp = (key, value) =>
+    live.store.set(schemaFile(sid), `/properties/${propIndex}/${key}`, value, {
+      key: `prop:${sid}#${propIndex}/${key}`,
+      source: 'panel',
+    });
+  function pickProperty(i) {
+    propAt = i;
+    confirmingProp = false;
+    if (narrow) detailOpen = true;
+  }
+  function movePropertyTo(from, to) {
+    const next = moveAt(props, from, to);
+    if (next.every((p, k) => p === props[k])) return;
+    propAt = movedIndex(propIndex, from, Math.max(0, Math.min(to, props.length - 1)));
+    setProps(next);
+  }
+  let propsEl = $state();
+  const pd = listDrag({
+    lists: () => [rowsOf(propsEl, '.lirow')],
+    shape: () => `${file}|props|${props.length}`,
+    ondrop: (d) => movePropertyTo(d.j, d.over.to),
+    scroller: () => propsEl,
+    grabbing: true,
+    edgeScroll: true,
+    swallowClick: true,
+  });
+  const pdrag = $derived(pd.drag);
 
   async function goTo(next) {
     const from = file;
     ui.sources.file = next;
+    tab = 'items';
+    adding = creating = confirmingProp = false;
+    propAt = 0;
     select(0);
     detailOpen = false;
     await tick();
@@ -209,13 +327,23 @@
       onclose={() => closeModal('sources')}
     />
     <div class="sources-files-wrap">
-      <Hint flush class="sources-files__about">
-        Your sources<InfoHelp label="About Sources"
-          >Each source holds items, such as people or places. Every item has an <b>id</b> like
-          <code>itm-k3x9</code>, given once and never changed; <b>Add</b> makes one. What an item
-          has is set in the source’s schema.</InfoHelp
+      <header class="row sources-files__head">
+        <span
+          >{plural(files.length, 'source')}<InfoHelp label="About Sources"
+            >Each source holds items, such as people or places. Every item has one key, its
+            <b>id</b> like <code>noor-vermeer</code>: its page address and what links point at. It
+            is made from the title when the item is added; you can change it, and the links to it
+            follow. What an item has is set in the source’s <b>Properties</b>.</InfoHelp
+          ></span
         >
-      </Hint>
+        <Button icon="plus" disabled={creating} onclick={() => (creating = true)}>New source</Button
+        >
+      </header>
+      {#if creating}
+        <div class="sources-files__new">
+          <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
+        </div>
+      {/if}
       <ul class="list sources-files" aria-label="Sources">
         {#each files as f (f)}
           {@const items = live.current(f)?.items}
@@ -232,9 +360,7 @@
           </li>
         {:else}
           <li>
-            <Hint>
-              No sources yet.
-            </Hint>
+            <Hint>No sources yet.</Hint>
           </li>
         {/each}
       </ul>
@@ -281,8 +407,90 @@
         />
       {/snippet}
       {#snippet listPane()}
-        <nav class="sources-list" aria-label="Items">
-          {#if isList}
+        <nav class="sources-list" aria-label={tab === 'items' ? 'Items' : 'Properties'}>
+          <Tabs
+            tabs={TABS}
+            value={tab}
+            onpick={(v) => ((tab = v), (confirmingProp = false))}
+            label="Source"
+            id="sources-tabs"
+            fill
+          />
+          {#if tab === 'properties'}
+            <header class="row sources-list__head">
+              <span
+                >{props.length}
+                {props.length === 1 ? 'property' : 'properties'}<InfoHelp label="About properties"
+                  ><b>Properties</b>: what every item of this source has, such as a title, an image
+                  or a price. A property's key is made from its label when it is added and fixed
+                  after: templates use it. Drag a row's grip to change the order the editor shows
+                  them in.</InfoHelp
+                ></span
+              >
+              <Button icon="plus" disabled={adding || !hasSchema} onclick={() => (adding = true)}
+                >Add</Button
+              >
+            </header>
+            {#if !hasSchema}
+              <Hint>
+                This source has no schema file: its properties are read from its items. A source
+                made with New source has one.
+              </Hint>
+            {/if}
+            {#if adding}
+              <form class="sources-add" aria-label="Add property" onsubmit={addProperty}>
+                <Field label="Label" wrap>
+                  <Input
+                    bind:value={newLabel}
+                    aria-label="Property label"
+                    placeholder="e.g. From price"
+                    {@attach (n) => n.focus()}
+                  />
+                </Field>
+                <Field
+                  label="Type"
+                  type="select"
+                  options={typeOptions('')}
+                  value={newType}
+                  onvalue={(v) => (newType = v)}
+                />
+                <Hint>
+                  Key <code>{propertyKeyOf(newLabel, keys)}</code> · fixed once added, templates use it
+                </Hint>
+                <div class="sources-add__actions">
+                  <Button onclick={() => ((adding = false), (newLabel = ''))}>Cancel</Button>
+                  <Button type="submit" variant="primary" disabled={!newLabel.trim()}
+                    >Add property</Button
+                  >
+                </div>
+              </form>
+            {/if}
+            <div class="list sources-list__items" role="list" bind:this={propsEl}>
+              {#each props as f, i (f.key)}
+                {@const lifted = pdrag?.moving && pdrag.j === i}
+                <ListItemRow
+                  tone="modal"
+                  role="listitem"
+                  grip
+                  go={narrow}
+                  lead={pad(i)}
+                  name={f.label || f.key}
+                  meta={PROPERTY_TYPE_NAMES[f.type] ?? f.type}
+                  selected={i === propIndex}
+                  unsaved={!same(f, (live.base(schemaFile(sid))?.properties || [])[i])}
+                  index={i}
+                  length={props.length}
+                  {lifted}
+                  drop={pd.dropAt(i)}
+                  dragY={lifted ? pdrag.dy : null}
+                  ongrab={(e) => pd.grab(e, { j: i })}
+                  onmove={movePropertyTo}
+                  aria-current={i === propIndex}
+                  onclick={() => pickProperty(i)}
+                />
+              {/each}
+            </div>
+          {:else if isList}
             <header class="row sources-list__head">
               <span
                 >{plural(list.length, 'item')}<InfoHelp label="About the order"
@@ -329,7 +537,47 @@
       {/snippet}
       {#snippet detailPane()}
         <section class="sources-detail">
-          {#if !isList}
+          {#if tab === 'properties'}
+            {#if !prop}
+              <Hint>No properties yet. Add one on the left.</Hint>
+            {:else}
+              <header class="sources-detail__head">
+                <h4 class="sources-item__title">{prop.label || prop.key}</h4>
+                {#if confirmingProp}
+                  <span class="confirm">
+                    {plural(propUses, 'item')}
+                    {propUses === 1 ? 'has' : 'have'} a {prop.label || prop.key}. Remove it and its
+                    values?
+                    <Button onclick={() => (confirmingProp = false)}>Cancel</Button>
+                    <Button variant="danger" icon="trash" onclick={removeProperty}>Remove</Button>
+                  </span>
+                {:else}
+                  <Button
+                    variant="danger"
+                    icon="trash"
+                    disabled={prop.key === schema.title}
+                    title={prop.key === schema.title ? 'It names each item: it stays' : ''}
+                    onclick={askRemove}>Remove</Button
+                  >
+                {/if}
+              </header>
+              <div class="fields">
+                <Field
+                  label="Label"
+                  value={prop.label || ''}
+                  onvalue={(v) => setProp('label', v)}
+                />
+                <Field
+                  label="Type"
+                  type="select"
+                  options={typeOptions(prop.type)}
+                  value={prop.type}
+                  onvalue={(v) => setProp('type', v)}
+                />
+                <Hint>Key <code>{prop.key}</code> · fixed, templates use it</Hint>
+              </div>
+            {/if}
+          {:else if !isList}
             <Hint>{editorName(file)} is not a list.</Hint>
           {:else if !item}
             <Hint>No items yet. Add one on the left.</Hint>
@@ -340,31 +588,33 @@
                 <span class="confirm">
                   Delete {itemName(item, schema)}?
                   <Button onclick={() => (confirming = false)}>Cancel</Button>
-                  <Button variant="danger" icon="trash" onclick={remove}>Delete</Button
-                  >
+                  <Button variant="danger" icon="trash" onclick={remove}>Delete</Button>
                 </span>
               {:else}
-                <Button variant="danger" icon="trash" onclick={askDelete}
-                  >Delete</Button
-                >
+                <Button variant="danger" icon="trash" onclick={askDelete}>Delete</Button>
               {/if}
             </header>
 
             <div class="fields">
-              {#if slugField}
-                <Field label={slugField.label} help={slugField.help} wrap>
-                  <Input
-                    invalid={slugBad}
-                    spellcheck="false"
-                    attach={[show(slugOf(item))]}
-                    oninput={onSlug}
-                    onblur={(e) => {
-                      e.currentTarget.value = slugOf(item) ?? '';
-                      slugBad = false;
-                    }}
-                  />
-                </Field>
-              {/if}
+              <Field
+                label="Id"
+                help="Its page address and what links point at. Changing it updates the links to it."
+                error={idError}
+                wrap
+              >
+                <Input
+                  invalid={!!idError}
+                  spellcheck="false"
+                  aria-label="Id"
+                  attach={[show(item.id)]}
+                  oninput={onIdInput}
+                  onchange={onIdChange}
+                  onblur={(e) => {
+                    e.currentTarget.value = item.id ?? '';
+                    idError = '';
+                  }}
+                />
+              </Field>
 
               {#each fields as f (f.edit)}
                 {#if f.type === 'link'}
@@ -436,17 +686,38 @@
 
   .sources-files-wrap {
     grid-column: 1 / -1;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     min-height: 0;
   }
 
-  :global(.sources-files__about) {
-    padding: var(--space-4) var(--space-3) 0;
+  .sources-files__head {
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-4) 0;
+    @include muted;
+    @include heading-caps;
+  }
+
+  .sources-files__new {
+    padding: var(--space-3) var(--space-3) 0;
+  }
+
+  .sources-add {
+    @include stack(var(--space-3));
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface-2);
+  }
+
+  .sources-add__actions {
+    @include row(var(--space-2));
+    justify-content: flex-end;
   }
 
   .sources-files {
-    grid-column: 1 / -1;
+    flex: 1;
+    min-height: 0;
     align-content: start;
     gap: var(--space-1);
     overflow: auto;

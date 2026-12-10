@@ -1,11 +1,11 @@
 # Links
 
 A link in the content says what it points at; its URL is made at build time
-(`src/render/hrefs.js`, `hrefOf()`), so renaming or moving a page or changing an item's slug
+(`src/render/hrefs.js`, `hrefOf()`), so renaming or moving a page or changing an item's id
 never breaks one:
 
 - `{ "page": "pag-k3x9" }`: a page by its id (the `"id"` in its file).
-- `{ "item": { "source": "people", "id": "itm-k3x9" } }`: an item's page.
+- `{ "item": { "source": "people", "id": "noor-vermeer" } }`: an item's page.
 - `{ "href": "https://…" }`: a full URL, `mailto:`, `#anchor`, or a path.
 
 Widget settings (a button's `link`), hero images, the menus and a source's `link` property use

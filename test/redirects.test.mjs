@@ -10,7 +10,6 @@ import { contentFromFiles, isPattern, isRootFile, pageFile } from '../src/render
 import {
   buildRedirects,
   itemMoves,
-  moveLinks,
   moveRedirects,
   pruneRedirects,
   redirectsText,
@@ -61,14 +60,14 @@ function site(redirects = [], pages = {}, files = {}) {
         header: [
           { label: 'People', page: 'pag-peop', children: [{ label: 'Team', page: 'pag-team' }] },
           { label: 'About', page: 'pag-abou' },
-          { label: 'Noor', item: { source: 'people', id: 'itm-noor' } },
+          { label: 'Noor', item: { source: 'people', id: 'noor' } },
         ],
       },
       'sources/people.json': {
         version: 1,
         items: [
-          { id: 'itm-noor', slug: 'noor', name: 'Noor' },
-          { id: 'itm-daan', name: 'Daan' },
+          { id: 'noor', name: 'Noor' },
+          { id: 'daan', name: 'Daan' },
         ],
       },
       ...files,
@@ -154,7 +153,7 @@ test('delete: to home, to a chosen page, or gone (the default)', () => {
   // an item link of a deleted [param] page: broken (the build warns), not rewritten
   assert.deepEqual(read(root, 'header.json').header[2].item, {
     source: 'people',
-    id: 'itm-noor',
+    id: 'noor',
   });
   assert.equal(r.body.broken, 1);
   assert.equal(pagesOp(site(), { op: 'delete', id: 'people', redirect: '/people/' }).status, 400);
@@ -168,7 +167,7 @@ test('delete: to home, to a chosen page, or gone (the default)', () => {
   assert.equal(r.body.links, 0);
 });
 
-test('an item slug change: its page redirects; links by id need nothing', () => {
+test('an item id change: its page redirects (the item is found by its name)', () => {
   const root = site();
   const before = Object.fromEntries(
     ['site.json', 'header.json', 'routes.json', 'pages/pag-pslg.json', 'sources/people.json'].map(
@@ -176,21 +175,12 @@ test('an item slug change: its page redirects; links by id need nothing', () => 
     ),
   );
   const after = structuredClone(before);
-  after['sources/people.json'].items[0].slug = 'noor-v';
-  after['sources/people.json'].items[1].name = 'Daan O'; // slug from the name: daan -> daan-o
+  after['sources/people.json'].items[0].id = 'noor-v';
   const moves = itemMoves(before, after);
-  assert.deepEqual(
-    [...moves],
-    [
-      ['/people/noor/', '/people/noor-v/'],
-      ['/people/daan/', '/people/daan-o/'],
-    ],
-  );
-  assert.deepEqual(moveLinks(after, moves).edits, []); // the menu links the item by its id
+  assert.deepEqual([...moves], [['/people/noor/', '/people/noor-v/']]);
   const { list } = moveRedirects([], moves);
   assert.deepEqual(pruneRedirects(list, sitePaths(after)).list, [
     { from: '/people/noor/', to: '/people/noor-v/' },
-    { from: '/people/daan/', to: '/people/daan-o/' },
   ]);
 });
 
@@ -286,7 +276,7 @@ function nestedSite(redirects) {
         version: 1,
         items: [
           { id: 'sec-1', name: 'Dunes', person: 'noor', year: '2024' },
-          { id: 'sec-2', name: 'City', person: 'itm-daan', year: '2025' },
+          { id: 'sec-2', name: 'City', person: 'daan', year: '2025' },
         ],
       },
       'sources/shoots.schema.json': {

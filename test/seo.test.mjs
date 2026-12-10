@@ -108,7 +108,10 @@ test('[param] pages: the item title, body and cover, then the template meta', ()
     },
     'sources/people.json': {
       version: 1,
-      items: [{ title: 'Noor', body: 'Noor.', images: ['n.jpg'] }, { title: 'Daan' }],
+      items: [
+        { id: 'noor', title: 'Noor', body: 'Noor.', images: ['n.jpg'] },
+        { id: 'daan', title: 'Daan' },
+      ],
     },
   });
   const noor = routeOf(c, '/people/noor/');
@@ -120,7 +123,7 @@ test('[param] pages: the item title, body and cover, then the template meta', ()
   assert.equal(daan.image, 'p.jpg');
   const off = content({
     'people/[person]': paramPage('people/[person]', 'people', {}, { meta: { noindex: true } }),
-    'sources/people.json': { version: 1, items: [{ title: 'Noor' }] },
+    'sources/people.json': { version: 1, items: [{ id: 'noor', title: 'Noor' }] },
   });
   assert.equal(routeOf(off, '/people/noor/').noindex, true);
 });

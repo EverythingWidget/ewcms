@@ -5,7 +5,7 @@
  *   { "item": { "source": "people", "id": "itm-k3x9" } } a source item's page, by the item's id
  *   { "href": "https://…" }                            anything else: a full URL, mailto:, #anchor
  *
- * So renaming or moving a page, or changing an item's slug, never breaks a link (redirects, the
+ * So renaming or moving a page, or changing an item's id, never breaks a link (redirects, the
  * one place paths stay, are for the outside world). A link setting bound to an item's link
  * property ([{ "property" }], layout/elements.js) resolves to that property's link: a source's
  * "link" property stores one of these three (or '' for none).
@@ -63,7 +63,7 @@ export function linkProblem(v, extra = []) {
   const others = Object.keys(v).filter((k) => !KINDS.includes(k) && !extra.includes(k));
   if (others.length) return `a link has no "${others[0]}"`;
   if (kinds[0] === 'page' && !isId(v.page, 'pag')) return `"page" must be a page id ("pag-k3x9")`;
-  if (kinds[0] === 'item' && !(isObject(v.item) && isSlug(v.item.source) && isId(v.item.id, 'itm')))
+  if (kinds[0] === 'item' && !(isObject(v.item) && isSlug(v.item.source) && isSlug(v.item.id)))
     return '"item" must be { "source": "<source>", "id": "<item id>" }';
   if (kinds[0] === 'href' && typeof v.href !== 'string') return '"href" must be a text';
   if (kinds[0] === 'href' && !isSafeHref(v.href)) return UNSAFE_HREF;

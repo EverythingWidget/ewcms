@@ -143,7 +143,7 @@ export async function restorePlace() {
   });
 }
 
-const itemId = (it, index) => it?.slug || String(index + 1);
+const itemId = (it, index) => it?.id || String(index + 1);
 
 export function writeUrl() {
   const url = new URL(location.href);

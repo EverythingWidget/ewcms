@@ -13,7 +13,7 @@ import { SITE_A } from './fixtures/index.mjs';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
 
 const content = loadContent(SITE_A);
-const NOOR = { mode: 'item', from: 'people', id: 'itm-qw7b' };
+const NOOR = { mode: 'item', from: 'people', id: 'noor-vermeer' };
 const ids = new Set();
 const html = (...widgets) =>
   renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', [newSection(ids, widgets)]);
@@ -67,7 +67,7 @@ test("From URL reads its page route's source", () => {
     buildRoutes(c)
       .routes.filter((r) => r.id === 'photography/people/[person]')
       .map((r) => r.params.person);
-  const slugs = (id) => content.sources[id].map((it) => it.slug).filter(Boolean);
+  const slugs = (id) => content.sources[id].map((it) => it.id).filter(Boolean);
   assert.deepEqual(pages(routed('people')).sort(), slugs('people').sort());
   assert.deepEqual(pages(routed('places')).sort(), slugs('places').sort());
 });

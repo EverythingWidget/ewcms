@@ -13,12 +13,12 @@ const paths = (c) => buildRoutes(c).routes.map((r) => r.path);
 
 test('folders mirror URLs, in tree order', () => {
   const c = content({
-    'home': {},
-    '404': {},
-    'people': { title: 'People' },
+    home: {},
+    404: {},
+    people: { title: 'People' },
     'people/whatever': {},
     'people/whatever/deep': {},
-    'about': {},
+    about: {},
   });
   assert.deepEqual(paths(c), [
     '/',
@@ -37,16 +37,19 @@ test('folders mirror URLs, in tree order', () => {
   assert.equal(r.find((x) => x.path === '/people/whatever/').title, 'Whatever | Site');
 });
 
-test('[param] template: a page per item, slug property or slugified name', () => {
+test('[param] template: a page per item, at its id', () => {
   const c = content({
-    'people': {},
+    people: {},
     'people/[person]': paramPage('people/[person]', 'people'),
     'sources/people.json': {
       version: 1,
       kind: 'page',
       id: 'pag-t029',
 
-      items: [{ slug: 'noor', name: 'Noor' }, { name: 'Daan Ökafor' }],
+      items: [
+        { id: 'noor', name: 'Noor' },
+        { id: 'daan-okafor', name: 'Daan Ökafor' },
+      ],
     },
   });
   const r = buildRoutes(c).routes;
@@ -66,7 +69,7 @@ test('[param] template: a page per item, slug property or slugified name', () =>
   );
 });
 
-test('a fixed page beats the template for the same slug', () => {
+test('a fixed page beats the template for the same url', () => {
   const c = content({
     'people/[person]': paramPage('people/[person]', 'people'),
     'people/noor': { title: 'Mine' },
@@ -76,8 +79,8 @@ test('a fixed page beats the template for the same slug', () => {
       id: 'pag-t030',
 
       items: [
-        { slug: 'noor', name: 'Noor' },
-        { slug: 'daan', name: 'Daan' },
+        { id: 'noor', name: 'Noor' },
+        { id: 'daan', name: 'Daan' },
       ],
     },
   });
@@ -92,7 +95,7 @@ test('a fixed page beats the template for the same slug', () => {
   assert.equal(r[1].path, '/people/daan/');
 });
 
-test('missing, invalid and duplicate slugs warn and get no page', () => {
+test('missing, invalid and duplicate ids warn and get no page', () => {
   const c = content({
     'people/[person]': paramPage('people/[person]', 'people'),
     'places/[place]': paramPage('places/[place]', 'nope'),
@@ -101,7 +104,7 @@ test('missing, invalid and duplicate slugs warn and get no page', () => {
       kind: 'page',
       id: 'pag-t031',
 
-      items: [{ slug: 'a' }, { slug: 'a' }, {}, { slug: 'Not Valid' }],
+      items: [{ id: 'a' }, { id: 'a' }, {}, { id: 'Not Valid' }],
     },
   });
   const { routes, warnings } = buildRoutes(c);
@@ -110,8 +113,8 @@ test('missing, invalid and duplicate slugs warn and get no page', () => {
     ['/people/a/'],
   );
   assert.equal(warnings.length, 4);
-  assert.match(warnings.join('\n'), /duplicate slug "a"/);
-  assert.match(warnings.join('\n'), /no slug or name/);
+  assert.match(warnings.join('\n'), /duplicate id "a"/);
+  assert.match(warnings.join('\n'), /has no id/);
   assert.match(warnings.join('\n'), /"Not Valid" is not a valid URL part/);
   assert.match(warnings.join('\n'), /No pages are built: the route’s source is missing/);
 });
@@ -130,14 +133,17 @@ test('content file names', () => {
 
 test('placeholder items: noindex, so not in the sitemap', () => {
   const c = content({
-    'people': {},
+    people: {},
     'people/[person]': paramPage('people/[person]', 'people'),
     'sources/people.json': {
       version: 1,
       kind: 'page',
       id: 'pag-t032',
 
-      items: [{ name: 'Real' }, { name: 'Stock', placeholder: true }],
+      items: [
+        { id: 'real', name: 'Real' },
+        { id: 'stock', name: 'Stock', placeholder: true },
+      ],
     },
   });
   const r = buildRoutes(c).routes;
@@ -148,21 +154,21 @@ test('placeholder items: noindex, so not in the sitemap', () => {
   assert.doesNotMatch(xml, /stock/);
 });
 
-test('a name that makes no slug says so', () => {
+test('an item without an id says so', () => {
   const c = content({
     'people/[person]': paramPage('people/[person]', 'people'),
     'sources/people.json': { version: 1, items: [{ name: '??? //' }, {}] },
   });
   assert.deepEqual(buildRoutes(c).warnings, [
-    'sources/people.json item 1: name "??? //" makes no slug, add a "slug": no page',
-    'sources/people.json item 2 has no slug or name: no page',
+    'sources/people.json item 1 (??? //) has no id: no page',
+    'sources/people.json item 2 has no id: no page',
   ]);
 });
 
-/** People, and a shoots source whose items name their person (by slug or id) and a year. */
+/** People, and a shoots source whose items name their person (by id) and a year. */
 const nested = (extra = {}) =>
   content({
-    'people': { title: 'People' },
+    people: { title: 'People' },
     'people/[person]': paramPage('people/[person]', 'people'),
     'people/[person]/[year]': paramPage('people/[person]/[year]', 'shoots', {
       person: 'person',
@@ -171,8 +177,8 @@ const nested = (extra = {}) =>
     'sources/people.json': {
       version: 1,
       items: [
-        { id: 'itm-noor', slug: 'noor', name: 'Noor' },
-        { id: 'itm-daan', slug: 'daan', name: 'Daan' },
+        { id: 'noor', name: 'Noor' },
+        { id: 'daan', name: 'Daan' },
       ],
     },
     'sources/shoots.json': {
@@ -180,7 +186,7 @@ const nested = (extra = {}) =>
       items: [
         { id: 'sec-1', name: 'Dunes', person: 'noor', year: '2024' },
         { id: 'sec-2', name: 'Forest', person: 'noor', year: '2024' },
-        { id: 'sec-3', name: 'City', person: 'itm-daan', year: '2025' },
+        { id: 'sec-3', name: 'City', person: 'daan', year: '2025' },
         { id: 'sec-4', name: 'Odd', person: 'no-match', year: '2023' },
       ],
     },

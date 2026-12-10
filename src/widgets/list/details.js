@@ -16,7 +16,7 @@
  * config.open              "none" (default): items start closed; "first": the first starts open
  *
  * The summary is the item's button (role="button", tabindex 0, aria-expanded, aria-controls):
- * Enter / Space open and close it, Esc closes and gives the summary focus back; "#<slug>" in
+ * Enter / Space open and close it, Esc closes and gives the summary focus back; "#<id>" in
  * the page URL opens that item. The details open with a height transition (grid rows
  * 0fr → 1fr): the summary and the item's width never move; the items below follow. Reduced
  * motion: no transition. Behaviour: ./client.js.

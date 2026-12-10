@@ -245,6 +245,20 @@ function updatePages() {
   if (ui.target?.kind !== 'part') ui.target = shownPage(path, ui.target);
 }
 
+// New source (the Sources window and the source picker): its files are made on disk, then loaded
+const createSource = oneAtATime(async (name) => {
+  try {
+    const res = await source.sourcesOp({ op: 'add', name });
+    store.files(res.files);
+    refreshStatus();
+    return res.id;
+  } catch (err) {
+    toast(err.message, { kind: 'error' });
+    return null;
+  }
+});
+ui.createSource = createSource;
+
 ui.openTemplate = (id, { back = false } = {}) => {
   const entry = ui.pages.find((i) => i.kind === 'item-template' && i.id === id);
   if (!entry) return void toast('That template no longer exists.', { kind: 'error' });

@@ -563,7 +563,7 @@ export const list = {
       const tag = link && url ? 'a' : 'div';
       const ref = tag === 'a' ? ` href="${esc(url)}"` : '';
       const opensAttr = opens
-        ? ` data-opens${open ? ' data-open' : ''}${item?.slug ? ` data-slug="${esc(item.slug)}"` : ''}`
+        ? ` data-opens${open ? ' data-open' : ''}${item?.id ? ` data-item="${esc(item.id)}"` : ''}`
         : '';
       return `<${tag} class="${liClass}${opens ? ' li--opens' : ''}"${liStyle}${ref}${opensAttr} data-list-item data-anim-item>${inner}</${tag}>`;
     });

@@ -19,7 +19,7 @@
               "rules": [
                 {
                   "param": "person",
-                  "property": "slug"
+                  "property": "id"
                 }
               ]
             }
@@ -49,7 +49,7 @@
               "rules": [
                 {
                   "param": "person",
-                  "property": "slug"
+                  "property": "id"
                 }
               ]
             }
@@ -99,7 +99,7 @@
               "rules": [
                 {
                   "param": "person",
-                  "property": "slug"
+                  "property": "id"
                 }
               ]
             }

@@ -25,7 +25,7 @@ import { tempDir } from './helpers/temp-dir.mjs';
 
 const content = loadContent(SITE_A);
 const { routes } = buildRoutes(content);
-const noor = content.sources.people.find((p) => p.slug === 'noor-vermeer');
+const noor = content.sources.people.find((p) => p.id === 'noor-vermeer');
 
 test('resolve: custom values stay, [{ field }] takes the whole value, a format wraps text', () => {
   const o = { item: noor };
@@ -113,12 +113,12 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
     ...plain,
     title: [{ property: 'title' }],
     body: [{ property: 'role', format: '{value} in Amsterdam' }],
-    config: { link: [{ property: 'slug' }] },
+    config: { link: [{ property: 'id' }] },
   };
   const out = resolveWidget(bound, t, { item: noor, source: 'people', ctx: content });
   assert.equal(out.title, 'Noor Vermeer');
   assert.equal(out.body, `${noor.role} in Amsterdam`);
-  assert.equal(out.config.link, noor.slug);
+  assert.equal(out.config.link, noor.id);
   assert.deepEqual(bound.title, [{ property: 'title' }]); // not changed in place
   assert.equal(propertyTypeOf(t.settings[0]), 'text');
   assert.equal(propertyTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')), 'images');
@@ -131,14 +131,14 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
 });
 
 test("item resolution: Item picks one, From URL the page's matches, None nothing", () => {
-  const daan = content.sources.people.find((p) => p.slug === 'daan-okafor');
-  const item = { source: { mode: 'item', from: 'people', id: 'itm-3pdk' } };
+  const daan = content.sources.people.find((p) => p.id === 'daan-okafor');
+  const item = { source: { mode: 'item', from: 'people', id: 'daan-okafor' } };
   assert.equal(widgetItems(content, {}, item).item, daan);
   assert.equal(widgetItems(content, {}, item).source, 'people');
   const url = {
     source: {
       mode: 'url',
-      where: { op: 'and', rules: [{ param: 'person', property: 'slug' }] },
+      where: { op: 'and', rules: [{ param: 'person', property: 'id' }] },
     },
   };
   // its list: the page route's source
@@ -185,7 +185,7 @@ test('a normal page: a widget with an item; without one its bound fields are emp
       { style: 'title', text: [{ property: 'title', format: '{value}, model' }] },
       { style: 'paragraph', text: [{ property: 'body' }] },
     ],
-    source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
+    source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
   };
   const page = [newSection(ids, [heading])];
   const html = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
@@ -197,7 +197,7 @@ test('a normal page: a widget with an item; without one its bound fields are emp
   // every field part missing: the widget isn't on the site (its own text "Featured" too)
   assert.doesNotMatch(empty, /Featured|wgt--text/);
   // one of two missing: the rest shows, the missing part is empty
-  heading.source = { mode: 'item', from: 'people', id: 'itm-qw7b' };
+  heading.source = { mode: 'item', from: 'people', id: 'noor-vermeer' };
   heading.body[2].text = [{ t: 'Agent: ' }, { property: 'zz' }, { t: '.' }];
   const some = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
   assert.match(some, /Noor Vermeer, model/);
@@ -244,19 +244,19 @@ test('bindingProblems: schema-aware errors and warnings', () => {
           newSection(ids, [
             widget({
               title: [{ property: 'title' }],
-              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
             }),
             widget({
               title: [{ property: 'nope' }],
-              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
             }),
             widget({
               title: [{ property: 'images' }],
-              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
             }),
             widget({
               title: [{ property: 'title', format: '{value}!' }],
-              source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
+              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
             }),
             widget({ title: [{ property: 'title' }] }),
             widget({ title: 'x', source: { mode: 'item', from: 'nope', id: 'itm-aaaa' } }),
@@ -300,7 +300,7 @@ test('validation: the shape of bindings and items', () => {
     checkContent(F, page({ label: [{ property: 'role', format: 'A {value}' }] })),
     [],
   );
-  assert.deepEqual(checkContent(F, page({ config: { link: [{ property: 'slug' }] } })), []);
+  assert.deepEqual(checkContent(F, page({ config: { link: [{ property: 'id' }] } })), []);
   assert.deepEqual(
     checkContent(F, page({ source: { mode: 'item', from: 'people', id: 'itm-aaaa' } })),
     [],
@@ -363,7 +363,7 @@ test('Save refuses bindings that do not fit the schema', () => {
         {
           ...newWidget('button', ids),
           label: title,
-          source: { mode: 'item', from: 'people', id: 'itm-qw7b' },
+          source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
         },
       ]),
     ],

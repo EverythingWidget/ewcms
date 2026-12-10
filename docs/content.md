@@ -35,9 +35,11 @@ content. The animation library is the exception: each animation carries every va
 ## Ids
 
 Every stored id has a three-letter prefix: sections `sec-`, widgets `wdg-`, item templates
-`tpl-`, source items `itm-`, pages `pag-`, synced sections `sy-`. An id is given once and kept
-when it moves or changes (`src/render/layout/ids.js`). Widgets and links point at items by
-their `itm-` id; an item's `slug` is only its URL and can change. The editor finds sections and
+`tpl-`, pages `pag-`, synced sections `sy-`. An id is given once and kept
+when it moves or changes (`src/render/layout/ids.js`). A source item's id is its one key: lowercase
+words with dashes, made once from its title (`noor-vermeer`; a random `itm-k3x9` without a title; `-2` when
+taken), the item's URL part, and what widgets and links point at. It never follows the title, and
+the editor's Id field changes it (checked free and URL-safe, every reference follows). The editor finds sections and
 widgets in the preview by `data-sec` and `data-widget` (dev only). `dd-`, `rc-` and `x-` aren't
 stored ids.
 
@@ -49,8 +51,8 @@ A source is `content/en/sources/<id>.json`:
 {
   "version": 1,
   "items": [
-    { "id": "itm-k3x9", "slug": "noor", "name": "Noor", "role": "Model" },
-    { "id": "itm-7m2q", "slug": "sam", "name": "Sam" }
+    { "id": "noor", "name": "Noor", "role": "Model" },
+    { "id": "sam", "name": "Sam" }
   ]
 }
 ```
@@ -63,17 +65,15 @@ of its own (not JSON Schema), shaped like the widget registry's settings
 {
   "label": "People",
   "title": "name",
-  "slug": "slug",
   "properties": [
-    { "key": "slug", "label": "Slug", "type": "text", "required": true, "help": "The page URL" },
     { "key": "role", "label": "Role", "type": "text", "width": "half", "list": true },
     { "key": "images", "label": "Images", "type": "images" }
   ]
 }
 ```
 
-- `title`: the property that names an item (editor lists, page titles). `slug`: its URL slug
-  (empty: the title, slugified).
+- `title`: the property that names an item (editor lists, page titles). An item's URL part is
+  its `id`; the schema has no slug.
 - `type`: `text`, `multiline`, `number`, `image` (a `media/` path or R2 key), `images`, `link`
   (a link object: `{ "href": "/path/" }`, `{ "page" }` or `{ "item" }`; `""` for none),
   `choice` (`options: ["a", "b"]`), `boolean`, `date` (`YYYY-MM-DD`). The same names as a
@@ -83,18 +83,19 @@ of its own (not JSON Schema), shaped like the widget registry's settings
 - Keys a schema doesn't name are kept as they are, not edited or checked.
 
 **Checks.** Save and the build check every source against its schema: required values, types,
-choice options, links, dates, valid unique slugs, and images that exist (in `media/` or
+choice options, links, dates, valid unique ids, and images that exist (in `media/` or
 `content/images.json`). Save writes nothing and shows the problems
 (`content/en/sources/people.json: item 1: "Name" is required`); the build stops with the list.
 
 **No schema?** It is inferred from the items, one type per property across all of them (text
 with line breaks or over ~80 characters as `multiline`, text under ~24 characters as half
 width; objects and mixed values are left out). The title is `name`, else `title`, else the
-first text property; the slug is `slug`.
+first text property.
 
-The editor uses the schema everywhere: Sources' fields, item names and list lines, the slug
-field, a new item's properties. Schema files are not sources: pickers don't list them. A new
-source is a new `<id>.json` (with its schema) by hand.
+The editor uses the schema everywhere: Sources' fields, item names and list lines, the id
+field, a new item's properties. Schema files are not sources: pickers don't list them. **New
+source** (Sources window, or the List's source picker) writes `<id>.json` and its schema, a Title
+and an Image property; the Properties tab adds, removes and reorders the rest.
 
 **Placeholder items.** A source item with `"placeholder": true` is shown with a "Placeholder"
 tag; its pages get `noindex` and are left out of `sitemap.xml`. Pages themselves are never

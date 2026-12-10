@@ -63,7 +63,7 @@ import { curtainMode } from '../client/anim/curtain.js';
 import { onWidgetsOf } from './layout/ids.js';
 import { widgetType } from '../widgets/index.js';
 import { mainOf, mainProblem, pageSourceOf, refsOf, sourceOf } from './layout/source.js';
-import { hasProperty, query, ruleOf, valueOf, SLUG } from './query.js';
+import { hasProperty, query, ruleOf, valueOf, ID } from './query.js';
 
 /** Curtain label shown during page transitions. Explicit "" means no text; missing falls back to the title. */
 function curtainOf(explicit, title) {
@@ -283,27 +283,23 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       }
       const groups = new Map();
       for (const item of mine) {
-        const slug = valueOf(item, property, schema);
+        const slug = valueOf(item, property);
         const index = list.indexOf(item);
         const label = `sources/${from}.json item ${index + 1}`;
         if (!slug) {
           const name = itemTitle(item, schema);
-          if (property !== SLUG)
+          if (property !== ID)
             warnings.push(`${label}: no "${property}" for ${pathOfId(id)}: no page`);
-          else if (name)
-            warnings.push(
-              `${label}: name "${name}" makes no slug, add a "${schema.slug || 'slug'}": no page`,
-            );
-          else warnings.push(`${label} has no slug or name: no page`);
+          else warnings.push(`${label}${name ? ` (${name})` : ''} has no id: no page`);
           continue;
         }
         if (!isSlug(slug)) {
           warnings.push(`${label}: "${slug}" is not a valid URL part: no page`);
           continue;
         }
-        // by slug, one item per page: a second with the same slug is a mistake
-        if (property === SLUG && groups.has(slug))
-          warnings.push(`${label}: duplicate slug "${slug}": its page shows the first`);
+        // by id, one item per page: a second with the same id is a mistake
+        if (property === ID && groups.has(slug))
+          warnings.push(`${label}: duplicate id "${slug}": its page shows the first`);
         if (!groups.has(slug)) groups.set(slug, []);
         groups.get(slug).push(item);
       }
@@ -311,8 +307,8 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
         if (exists.has(`${up}/${slug}`)) continue; // a fixed page wins over the [param] page
         const item = matched[0];
         out.push({
-          // by its slug: the item's name; by another property: its value ("2018")
-          name: (property === SLUG ? itemTitle(item, schema) : String(item[property])) ?? slug,
+          // by its id: the item's name; by another property: its value ("2018")
+          name: (property === ID ? itemTitle(item, schema) : String(item[property])) ?? slug,
           path: `${at.path}${slug}/`,
           params: { ...at.params, [param]: slug },
           items: { ...at.items, [param]: item },

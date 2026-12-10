@@ -6,7 +6,6 @@
  */
 
 /** Escape text for HTML text/attribute context. Always use for content values. */
-import { itemTitle, schemaOf } from './schemas.js';
 import { PHONE_MQ } from './layout/grid.js';
 import { isExternal } from './is.js';
 import { IMAGES, contentPath } from './files.js';
@@ -91,12 +90,6 @@ export const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-/** URL slug of a source item: its schema's slug property, else its title slugified (src/render/schemas.js). */
-export const itemSlug = (item, schema) => {
-  const own = schema.slug ? item?.[schema.slug] : undefined;
-  return own != null && own !== '' ? String(own) : slugify(itemTitle(item, schema) ?? '');
-};
-
 /**
  * URL of a source item's page, from the routes (ctx.routes): the template route of its
  * source (its [param] route's page) or the fixed page that replaced it.
@@ -111,9 +104,9 @@ export const itemHref = (ctx, source, item) => {
     (routes.find((r) => r.album?.id === item.id) ||
       routes.find((r) => r.members?.includes(item.id))); // one of a page's items (by year)
   if (own) return own.path;
-  // else (a fixed page replaced it): its slug under the template's folder, at the top level
+  // else (a fixed page replaced it): its id under the template's folder, at the top level
   const top = routes.find((r) => Object.keys(r.params || {}).length <= 1);
-  if (top) return `${top.parent}${itemSlug(item, schemaOf(ctx, source))}/`;
+  if (top) return `${top.parent}${item?.id}/`;
   warnOnce(`no [param] page shows source "${source}": its links go nowhere`, 'routes');
   return '#';
 };

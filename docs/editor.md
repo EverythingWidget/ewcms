@@ -151,7 +151,17 @@ offered for 404 or a [param] page; pages whose slugs start with its own keep the
 
 **Sources** opens a window on `content/en/sources/`: click one to edit its items. The order is
 the source's: drag an item's grip (or Alt+↑/↓) and Save writes the new order; every List of
-that source shows that order.
+that source shows that order. **New source** asks only for a name and writes the source's two
+files at once (`POST /__editor/sources`): items, and a schema that starts with a Title and an
+Image property. The same form is the last row of a List's source picker. A source has two tabs,
+**Items** and **Properties**. An item's **Id** is its one key and its URL part: made from its
+title when the item is added, never following it afterwards; editing it checks it is free and
+URL-safe, and every link to the item (links, widgets showing it, other sources' matching
+values) follows in the same edit. **Properties** lists what every item has (grip to reorder,
+label, type) with **Add** (a label and a type; the key is made from the label and shown before
+it is fixed). A property's key never changes after it is added: templates use it. **Remove**
+asks first when items hold a value ("N items have a X. Remove it and its values?", focus on
+Cancel) and takes the values with it.
 
 **Media window** (the images button in the toolbar, or an image field): every image, R2 and
 local, filtered All / R2 / Local, with Upload ([images](images.md)). The selected image shows

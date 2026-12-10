@@ -94,7 +94,7 @@ test('markup: the summary is a button with aria-expanded / aria-controls, the de
     assert.equal(li.tagName, 'DIV'); // never a link
     assert.ok(li.hasAttribute('data-opens'));
     assert.ok(!li.hasAttribute('data-open')); // starts closed
-    assert.equal(li.getAttribute('data-slug'), projects[i].slug);
+    assert.equal(li.getAttribute('data-item'), projects[i].id);
     const s = li.querySelector('.li__summary');
     const d = li.querySelector('.li__details');
     assert.equal(s.getAttribute('role'), 'button');
@@ -159,10 +159,10 @@ test('several open at once', () => {
   assert.ok(a.hasAttribute('data-open') && b.hasAttribute('data-open'));
 });
 
-test('#<slug> opens that item on load', () => {
+test('#<id> opens that item on load', () => {
   const { el } = render(tpl());
   const was = globalThis.location;
-  globalThis.location = { hash: `#${projects[1].slug}` };
+  globalThis.location = { hash: `#${projects[1].id}` };
   try {
     listClient(el);
   } finally {

@@ -22,9 +22,7 @@ const PEOPLE = {
   version: 1,
   label: 'People',
   title: 'name',
-  slug: 'slug',
   properties: [
-    { key: 'slug', label: 'Slug', type: 'text', required: true },
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'year', label: 'Year', type: 'number', width: 'half' },
     { key: 'kind', label: 'Kind', type: 'choice', options: ['model', 'band'] },
@@ -72,11 +70,10 @@ test('schema files: their own name, not a source; checked as a schema', () => {
   );
 });
 
-test('inferSchema: one type per property from all items, title and slug', () => {
+test('inferSchema: one type per property from all items, and the title', () => {
   const s = inferSchema('people', [
-    { slug: 'a', name: 'Ann', year: 2024, bio: 'Short', cover: 'people/a/01.jpg', on: true },
+    { name: 'Ann', year: 2024, bio: 'Short', cover: 'people/a/01.jpg', on: true },
     {
-      slug: 'b',
       name: 'Bob',
       year: 2025,
       bio: 'Two\nlines',
@@ -86,14 +83,13 @@ test('inferSchema: one type per property from all items, title and slug', () => 
       credit: { name: 'x' },
       mixed: 1,
     },
-    { slug: 'c', name: 'A name that is much longer than short', mixed: 'one' },
+    { name: 'A name that is much longer than short', mixed: 'one' },
   ]);
   assert.equal(s.label, 'People');
   assert.equal(s.title, 'name');
-  assert.equal(s.slug, 'slug');
+  assert.equal(s.slug, undefined); // an item's one key is its id
   const type = Object.fromEntries(s.properties.map((f) => [f.key, [f.type, f.width]]));
   assert.deepEqual(type, {
-    slug: ['text', 'half'],
     name: ['text', undefined], // one of them is longer than 24 characters
     year: ['number', 'half'],
     bio: ['multiline', undefined], // a line break somewhere
@@ -103,15 +99,13 @@ test('inferSchema: one type per property from all items, title and slug', () => 
   }); // credit (an object) and mixed (number and text) are left out
   assert.equal(inferSchema('projects', [{ title: 'T' }]).title, 'title');
   assert.equal(inferSchema('x', [{ label: 'L' }]).title, 'label');
-  assert.equal(inferSchema('x', [{ label: 'L' }]).slug, '');
 });
 
-test('checkItems: required, types, choices, links, dates, images, slugs', () => {
+test('checkItems: required, types, choices, links, dates, images, ids', () => {
   const imageExists = (k) => k === 'ok.jpg';
   const items = [
     {
-      id: 'itm-t001',
-      slug: 'ann',
+      id: 'ann',
       name: 'Ann',
       year: '2024',
       kind: 'other',
@@ -121,10 +115,9 @@ test('checkItems: required, types, choices, links, dates, images, slugs', () => 
       images: ['ok.jpg', 'gone.jpg'],
       placeholder: 'yes',
     },
-    { id: 'itm-t002', slug: 'ann', name: '' },
+    { id: 'ann', name: '' },
     {
-      id: 'itm-t003',
-      slug: 'Bad Slug',
+      id: 'Bad Id',
       name: 'C',
       url: { href: 'https://x.y/' },
       image: 'https://cdn/x.jpg',
@@ -139,25 +132,19 @@ test('checkItems: required, types, choices, links, dates, images, slugs', () => 
     'item 1 (Ann): "Image" "missing.jpg" is not an image in media/ or content/images.json',
     'item 1 (Ann): "Images" image 2 "gone.jpg" is not an image in media/ or content/images.json',
     'item 1 (Ann): "Placeholder" must be true or false',
+    'item 2: another item has the id "ann"',
     'item 2: "Name" is required',
-    'item 2: another item has the slug "ann"',
-    'item 3 (C): slug "Bad Slug" must be lowercase words with dashes',
+    'item 3 (C): "id" must be lowercase words with dashes ("noor-vermeer")',
   ]);
   // an id each, unique; a cover is one of its own images
-  const a = { id: 'itm-aaaa', slug: 'a', name: 'A', images: ['a.jpg'], cover: 'b.jpg' };
-  assert.deepEqual(
-    checkItems([a, { ...a, slug: 'b', cover: 'a.jpg' }, { slug: 'c', name: 'C' }], PEOPLE),
-    [
-      'item 1 (A): "cover" must be one of its images ("b.jpg" isn\'t)',
-      'item 2 (A): another item has the id "itm-aaaa"',
-      'item 3 (C): "id" must be an item id ("itm-k3x9")',
-    ],
-  );
+  const a = { id: 'aaaa', name: 'A', images: ['a.jpg'], cover: 'b.jpg' };
+  assert.deepEqual(checkItems([a, { ...a, cover: 'a.jpg' }, { name: 'C' }], PEOPLE), [
+    'item 1 (A): "cover" must be one of its images ("b.jpg" isn\'t)',
+    'item 2 (A): another item has the id "aaaa"',
+    'item 3 (C): "id" must be lowercase words with dashes ("noor-vermeer")',
+  ]);
   // without imageExists, images are not looked up
-  assert.deepEqual(
-    checkItems([{ id: 'itm-t004', slug: 'a', name: 'A', image: 'x.jpg' }], PEOPLE),
-    [],
-  );
+  assert.deepEqual(checkItems([{ id: 'a', name: 'A', image: 'x.jpg' }], PEOPLE), []);
 });
 
 test('checkSources: every source, with its schema or inferred; images from media and images.json', () => {
@@ -165,7 +152,7 @@ test('checkSources: every source, with its schema or inferred; images from media
     ...contentFromFiles({
       'sources/people.json': {
         version: 1,
-        items: [{ id: 'itm-t005', slug: 'a', name: 'A', image: 'people/a.jpg' }],
+        items: [{ id: 'a', name: 'A', image: 'people/a.jpg' }],
       },
       'sources/people.schema.json': PEOPLE,
       'sources/places.json': {
@@ -183,14 +170,10 @@ test('checkSources: every source, with its schema or inferred; images from media
   assert.deepEqual(checkSources(content), []);
 });
 
-test('routes: slug and title from the schema', () => {
+test('routes: an item page is its id; its name is the title from the schema', () => {
   const schema = {
     title: 'label',
-    slug: 'handle',
-    properties: [
-      { key: 'handle', type: 'text' },
-      { key: 'label', type: 'text' },
-    ],
+    properties: [{ key: 'label', type: 'text' }],
   };
   const c = contentFromFiles({
     ...routed({ 'bands/[band]': paramPage('bands/[band]', 'bands', {}, { section: 'Bands' }) }),
@@ -201,8 +184,8 @@ test('routes: slug and title from the schema', () => {
       id: 'pag-t033',
 
       items: [
-        { handle: 'the-xx', label: 'The xx', slug: 'ignored' },
-        { label: 'Big Thief', name: 'ignored' },
+        { id: 'the-xx', label: 'The xx', slug: 'ignored' },
+        { id: 'big-thief', label: 'Big Thief', name: 'ignored' },
       ],
     },
     'sources/bands.schema.json': schema,
@@ -216,17 +199,13 @@ test('routes: slug and title from the schema', () => {
     ],
   );
   assert.equal(r[0].title, 'The xx | Bands | Site');
-  // no schema file: inferred (slug, name)
-  assert.equal(
-    schemaOf({ sources: { x: [{ id: 'itm-t006', slug: 's', name: 'N' }] } }, 'x').title,
-    'name',
-  );
+  // no schema file: inferred (name)
+  assert.equal(schemaOf({ sources: { x: [{ id: 's', name: 'N' }] } }, 'x').title, 'name');
 });
 
-test('newItemOf: a new id, every property empty, a unique slug and title', () => {
-  const item = newItemOf(PEOPLE, [{ slug: 'new-item-2' }]);
-  assert.equal(item.slug, 'new-item-3');
-  assert.match(item.id, /^itm-[a-z0-9]{4}$/);
+test('newItemOf: its id made once from its title, every property empty', () => {
+  const item = newItemOf(PEOPLE, [{ id: 'new-item-2' }]);
+  assert.equal(item.id, 'new-item-3');
   assert.equal(Object.keys(item)[0], 'id');
   assert.equal(item.name, 'New item 3');
   assert.equal(item.year, new Date().getFullYear());
@@ -246,7 +225,7 @@ test('save: a source that breaks its schema is not written', () => {
   const root = tempDir('schemas-');
   const dir = path.join(root, 'content/en', 'sources');
   fs.mkdirSync(dir, { recursive: true });
-  const people = [{ id: 'itm-t007', slug: 'a', name: 'A', year: 2024 }];
+  const people = [{ id: 'a', name: 'A', year: 2024 }];
   fs.writeFileSync(path.join(dir, 'people.json'), JSON.stringify({ version: 1, items: people }));
   fs.writeFileSync(path.join(dir, 'people.schema.json'), JSON.stringify(PEOPLE));
   const before = fs.readFileSync(path.join(dir, 'people.json'), 'utf8');
@@ -254,7 +233,7 @@ test('save: a source that breaks its schema is not written', () => {
   let r = save(root, {
     'sources/people.json': {
       version: 1,
-      items: [{ id: 'itm-t008', slug: 'a', name: '', year: 2024 }],
+      items: [{ id: 'a', name: '', year: 2024 }],
     },
   });
   assert.equal(r.status, 400);
@@ -262,7 +241,7 @@ test('save: a source that breaks its schema is not written', () => {
   r = save(root, {
     'sources/people.json': {
       version: 1,
-      items: [{ id: 'itm-t009', slug: 'a', name: 'A', image: 'nope.jpg' }],
+      items: [{ id: 'a', name: 'A', image: 'nope.jpg' }],
     },
   });
   assert.match(r.body.error, /"nope\.jpg" is not an image/);
@@ -279,7 +258,7 @@ test('save: a source that breaks its schema is not written', () => {
   r = save(root, {
     'sources/people.json': {
       version: 1,
-      items: [{ id: 'itm-t010', slug: 'a', name: 'Ann', year: 2025 }],
+      items: [{ id: 'a', name: 'Ann', year: 2025 }],
     },
   });
   assert.equal(r.status, 200);
@@ -297,7 +276,7 @@ test('editor: half fields pair with the next half; a lone half takes the row', a
     f('f', true),
   ]);
   assert.deepEqual([...set], ['a', 'b', 'e', 'f']);
-  // fields from the schema: no slug (its own input), an image per images item
+  // fields from the schema (the id has its own input): an image per images item
   const fields = itemFields('sources/people.json', { images: ['x.jpg'] }, 0, PEOPLE);
   assert.deepEqual(
     fields.map((x) => [x.key, x.label, x.type, x.half]),

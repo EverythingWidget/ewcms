@@ -24,7 +24,7 @@ The editor keeps them up to date by itself (`src/render/redirects.js`):
   …) and its name with " copy". Not in the menu. Not Home, 404 or a pattern page.
 - **Delete a page**: its paths show the 404 page (default: no
   redirect), or redirect to home or another page. A nested `[param]` level can go to the pattern above it.
-- **Change an item's slug** (Sources): Save adds a redirect from its old page.
+- **Change an item's id** (Sources): Save adds a redirect from its old page; every link to the item follows the new id.
 - No chains: a redirect to a moved path follows it (A → B, B renamed C: A → C). A redirect to
   itself goes, and one from a path that is a page again is removed, with a note.
 

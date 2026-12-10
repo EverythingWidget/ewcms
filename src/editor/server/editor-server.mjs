@@ -24,6 +24,7 @@ import {
   contentFromFiles,
   syncedFile,
   isSyncedId,
+  sourceIds,
 } from '../../render/files.js';
 import { schemaOf } from '../../render/schemas.js';
 import { tableOf, withRoutes } from '../../render/route-table.js';
@@ -40,6 +41,7 @@ import {
 } from '../../cli/content.mjs';
 import { set as setAt } from '../lib/pointer.js';
 import { linksTo, titleOf, unlinkPage } from '../lib/pages.js';
+import { newSource } from '../lib/source-edit.js';
 import {
   moveLinks,
   moveRedirects,
@@ -117,6 +119,29 @@ export function syncedOp(root, { op, data, id } = {}, onWrite = () => {}, random
   onWrite();
   fs.rmSync(contentFilePath(root, file), { force: true });
   return { status: 200, body: { ok: true, id, created: [], removed: [file] } };
+}
+
+/** A new source: its items file and its schema (a Title and an Image), named after what it is called. */
+export function sourcesOp(root, { op, name } = {}, onWrite = () => {}) {
+  if (op !== 'add') return { status: 400, body: { error: `Unknown sources op "${op ?? ''}"` } };
+  const made = newSource(name, sourceIds(readContentFiles(root)));
+  if (!made) return { status: 400, body: { error: 'Type a name for the source' } };
+  const problems = Object.entries(made.files).flatMap(([file, data]) => checkContent(file, data));
+  if (problems.length)
+    return { status: 400, body: { error: `Not added. ${problems.join('; ')}`, problems } };
+  const texts = new Map(
+    Object.entries(made.files).map(([file, data]) => [
+      contentFilePath(root, file),
+      formatJSON(data),
+    ]),
+  );
+  onWrite(texts);
+  for (const [abs, text] of texts) {
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    writeFileAtomic(abs, text);
+  }
+  const created = Object.keys(made.files);
+  return { status: 200, body: { ok: true, id: made.id, files: made.files, created, removed: [] } };
 }
 
 function deleteTemplate(root, id, onWrite) {
@@ -754,6 +779,12 @@ export function editorMiddleware({
           log(
             `editor templates: ${body.removed.length ? 'deleted' : 'added'} ${loadSiteConfig(root).templatesRel}/${body.id}.json`,
           );
+        return sendJSON(res, status, body);
+      }
+
+      if (route === 'POST /sources') {
+        const { status, body } = sourcesOp(root, await readJSON(req), onWrite);
+        if (body.ok) log(`editor sources: added ${body.created.join(', ')}`);
         return sendJSON(res, status, body);
       }
 

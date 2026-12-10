@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 
 const people = {
   items: [
-    { slug: 'noor', title: 'Noor' },
-    { slug: 'sam', title: 'Sam' },
+    { id: 'noor', title: 'Noor' },
+    { id: 'sam', title: 'Sam' },
   ],
 };
 const live = { current: (file) => (file === 'sources/people.json' ? people : null) };

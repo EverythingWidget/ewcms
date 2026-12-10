@@ -174,7 +174,7 @@ item.
 | `config.open`             | `"none"` / `"first"`                     | **First item open**        |
 
 Its place is a widget's (`layout`, `layer`, `size`): a Rows +/× makes every item at least that
-tall. `#<slug>` in the page URL opens that item. The summary is the item's button
+tall. `#<id>` in the page URL opens that item. The summary is the item's button
 (`role="button"`, `aria-expanded`, `aria-controls`); the details a `region`, `inert` while
 closed. Click, Enter or Space toggles; Esc closes and returns focus. The details open with
 their grid row (`0fr` → `1fr`) and fade in, so nothing is measured.
@@ -191,7 +191,7 @@ template editor). Its `source`:
 | `source`                                                                                                                  | Items                                                        |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `{ "mode": "property", "property": "images" }`                                                                            | each entry of a list property of the outer item              |
-| `{ "mode": "match", "from": "shoots", "where": { "op": "and", "rules": [{ "property": "person", "parent": "slug" }] } }` | that source's items whose `person` is the outer item's `slug` |
+| `{ "mode": "match", "from": "shoots", "where": { "op": "and", "rules": [{ "property": "person", "parent": "id" }] } }` | that source's items whose `person` is the outer item's `id` |
 | `{ "mode": "all", "from": "places" }` / `{ "mode": "item", … }`                                                           | a fixed source, as on a page                                 |
 
 Its settings are `template`, `columns` and `gap`. Its widgets reach the outer item with

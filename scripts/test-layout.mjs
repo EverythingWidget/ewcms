@@ -83,14 +83,14 @@ export const ROUTE_SOURCE = Symbol('route source');
 /**
  * A [param] page's content (src/render/layout/source.js) for page `id` ("people/[person]"): a
  * From URL List as its main widget, its route's source `from` (ROUTE_SOURCE), each param of the address matching the property
- * `properties` names for it, else slug. extra: more keys of the page (meta, ...).
+ * `properties` names for it, else id. extra: more keys of the page (meta, ...).
  */
 export function paramPage(id, from, properties = {}, extra = {}) {
   const params = id
     .split('/')
     .map((s) => /^\[(.+)\]$/.exec(s)?.[1])
     .filter(Boolean);
-  const rules = params.map((param) => ({ param, property: properties[param] ?? 'slug' }));
+  const rules = params.map((param) => ({ param, property: properties[param] ?? 'id' }));
   return {
     main: 'wdg-main',
     sections: [

@@ -625,8 +625,8 @@ function sourceProblems(src, t) {
   if (src.mode === 'all' && !t.list)
     return ['"source": "all" is for list widgets (Item: one item)'];
   if (src.mode === 'item' && t.list) return ['"source": "item" is for one item (a list: "all")'];
-  if (src.mode === 'item' && !isId(src.id, 'itm'))
-    return ['"source.id" must be an item id ("itm-k3x9")'];
+  if (src.mode === 'item' && !isSlug(src.id))
+    return ['"source.id" must be an item id ("noor-vermeer")'];
   if (src.mode !== 'url') return [];
   const w = src.where;
   const oldRule = Array.isArray(w?.rules) && w.rules.find((r) => isObject(r) && 'field' in r);

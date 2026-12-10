@@ -9,14 +9,14 @@
  *           ({ op: 'and' | 'or', rules }), so more kinds of rules can come later.
  *   params  the page's values: { person: "noor-vermeer", year: "2018" }
  *
- * A property's value is compared as a URL part: "slug" is the item's slug (itemSlug: its schema's
- * slug property, else its name slugified), any other property its value slugified ("2018", "Noor
- * Vermeer" -> "noor-vermeer"). refs: { person: "itm-qw7b" } also lets a property that holds the id
- * of the param's item match (a reference to another source's item).
+ * A property's value is compared as a URL part: "id" is the item's id (its one key, already a
+ * URL part: "noor-vermeer"), any other property its value slugified ("2018", "Noor Vermeer" ->
+ * "noor-vermeer"). refs: { person: "noor-vermeer" } also lets a property that holds the id of
+ * the param's item match (a reference to another source's item).
  */
-import { itemSlug, slugify } from './helpers.js';
+import { slugify } from './helpers.js';
 
-export const SLUG = 'slug';
+export const ID = 'id';
 
 /** The rules of `where` ([] when there are none). */
 export const rulesOf = (where) => (Array.isArray(where?.rules) ? where.rules : []);
@@ -25,19 +25,19 @@ export const rulesOf = (where) => (Array.isArray(where?.rules) ? where.rules : [
 export const ruleOf = (where, param) => rulesOf(where).find((r) => r?.param === param);
 
 /** `property` of `item` as a URL part ('' when empty). */
-export function valueOf(item, property, schema) {
-  if (property === SLUG) return itemSlug(item, schema || {});
+export function valueOf(item, property) {
+  if (property === ID) return typeof item?.id === 'string' ? item.id : '';
   const v = item?.[property];
   return v === undefined || v === null ? '' : slugify(String(v));
 }
 
-/** Does `property` exist on items of `schema` ("slug" always does)? */
+/** Does `property` exist on items of `schema` ("id" always does)? */
 export const hasProperty = (schema, property) =>
-  property === SLUG || (schema?.properties || []).some((f) => f.key === property);
+  property === ID || (schema?.properties || []).some((f) => f.key === property);
 
-/** A param's default property: the source's property of the same name, else slug. */
+/** A param's default property: the source's property of the same name, else the item's id. */
 export const defaultProperty = (param, schema) =>
-  param !== SLUG && hasProperty(schema, param) ? param : SLUG;
+  param !== ID && hasProperty(schema, param) ? param : ID;
 
 /** `where` for the params of an address, each on its default property. */
 export const defaultWhere = (params, schema) => ({
@@ -53,7 +53,7 @@ function test(node, item, params, opts) {
   if (typeof node?.param !== 'string' || typeof node.property !== 'string') return false;
   const want = params?.[node.param];
   if (want === undefined) return true; // the page has no such param: nothing to match
-  if (valueOf(item, node.property, opts.schema) === String(want)) return true;
+  if (valueOf(item, node.property) === String(want)) return true;
   const ref = opts.refs?.[node.param];
   return ref !== undefined && ref !== '' && String(item?.[node.property] ?? '') === String(ref);
 }

@@ -40,7 +40,7 @@ function site() {
       },
       'people/team': { version: 1, kind: 'page', id: 'pag-t040', title: 'Team' },
     },
-    { 'sources/people.json': { version: 1, items: [{ slug: 'noor' }] } },
+    { 'sources/people.json': { version: 1, items: [{ id: 'noor' }] } },
   );
   for (const [f, data] of Object.entries(files)) put(f, data);
   return root;
@@ -97,13 +97,13 @@ test('add with a [param] in the slug: one page per item of its source, not first
   const r = pagesOp(root, { op: 'add', slug: 'about/[slug]', source: 'people' });
   assert.deepEqual(r.body.created, [fileOf(root, 'about/[slug]')]);
   assert.deepEqual(read(root, 'routes.json').routes['/about/[slug]/'].source, 'people');
-  // its main widget: a From URL List, [slug] matching slug (people has no "slug" param field)
+  // its main widget: a From URL List, [slug] matching id (people has no "slug" property)
   const made = pageAt(root, 'about/[slug]');
   const main = made.sections[0].widgets[0];
   assert.equal(made.main, main.id);
   assert.deepEqual(main.source, {
     mode: 'url',
-    where: { op: 'and', rules: [{ param: 'slug', property: 'slug' }] },
+    where: { op: 'and', rules: [{ param: 'slug', property: 'id' }] },
   });
   // what the editor writes passes the validator (its Save refuses anything else)
   assert.deepEqual(checkContent(fileOf(root, 'about/[slug]'), pageAt(root, 'about/[slug]')), []);
@@ -117,7 +117,7 @@ test('add with a [param] in the slug: one page per item of its source, not first
   assert.equal(pagesOp(root, { op: 'add', slug: 'about/[other]', source: 'people' }).status, 400);
 });
 
-test('a [param] in a [param]: each param once, each on its default field (same name, else slug)', () => {
+test('a [param] in a [param]: each param once, each on its default field (same name, else id)', () => {
   const root = site();
   const add = (slug, o = {}) => pagesOp(root, { op: 'add', slug, source: 'people', ...o });
   for (const slug of ['people/[person]/[Year]', 'people/[person]/[person]', 'people/[other]'])
@@ -126,7 +126,7 @@ test('a [param] in a [param]: each param once, each on its default field (same n
   assert.equal(r.status, 200, r.body.error);
   const data = pageAt(root, 'people/[person]/[year]');
   assert.deepEqual(data.sections[0].widgets[0].source.where.rules, [
-    { param: 'person', property: 'slug' },
+    { param: 'person', property: 'id' },
     { param: 'year', property: 'year' },
   ]);
   assert.equal(data.main, data.sections[0].widgets[0].id);
@@ -202,7 +202,7 @@ test('slug: typing a [param] makes the page answer every item URL; its source is
   // the source alone changes in place; back to a plain slug drops it (and "main")
   fs.writeFileSync(
     path.join(root, 'content/en/sources/places.json'),
-    JSON.stringify({ version: 1, items: [{ slug: 'dam' }] }),
+    JSON.stringify({ version: 1, items: [{ id: 'dam' }] }),
   );
   const s = pagesOp(root, { op: 'slug', id: 'team/[member]', source: 'places' });
   assert.equal(s.status, 200, JSON.stringify(s.body));

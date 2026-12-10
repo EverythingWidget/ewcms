@@ -101,7 +101,7 @@ export const ITEMS_FROM = [
 export function innerSourceFor(
   mode,
   prev = {},
-  { listProperty = 'images', source = '', own = 'slug', theirs = '' } = {},
+  { listProperty = 'images', source = '', own = 'id', theirs = '' } = {},
 ) {
   const from = prev.from || source;
   if (mode === 'property') return { mode, property: prev.property || listProperty };

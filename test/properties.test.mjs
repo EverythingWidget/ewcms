@@ -90,7 +90,7 @@ test('{{ and }}: typed in a Text line they stay literal braces', () => {
 test('hide rule: all bound properties empty (undefined, null, "") hides; 0 and [] are values', () => {
   for (const v of [undefined, null, '']) assert.ok(isEmpty(v), String(v));
   for (const v of [0, [], false, 'x', {}]) assert.ok(!isEmpty(v), JSON.stringify(v));
-  const item = { id: 'itm-t0z0', slug: 'z', title: 'Z', zero: 0, none: [], nul: null, blank: '' };
+  const item = { id: 'z', title: 'Z', zero: 0, none: [], nul: null, blank: '' };
   const c = {
     ...content,
     sources: { ...content.sources, people: [...content.sources.people, item] },
@@ -104,7 +104,7 @@ test('hide rule: all bound properties empty (undefined, null, "") hides; 0 and [
           { style: 'label', text: [{ t: 'Own' }] },
           { style: 'paragraph', text },
         ],
-        source: { mode: 'item', from: 'people', id: 'itm-t0z0' },
+        source: { mode: 'item', from: 'people', id: 'z' },
       },
     ]),
   ];

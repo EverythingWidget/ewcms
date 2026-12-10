@@ -16,7 +16,7 @@
             "mode": "url",
             "where": {
               "op": "and",
-              "rules": [{ "param": "place", "property": "slug" }]
+              "rules": [{ "param": "place", "property": "id" }]
             }
           },
           "config": { "template": "preset:plain", "columns": "1" }

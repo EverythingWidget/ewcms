@@ -6,7 +6,6 @@
  *   {
  *     "label": "People",           the source's name in the editor
  *     "title": "name",             the property that names an item (lists, page titles)
- *     "slug": "slug",              the property with an item's URL slug ('' = from the title)
  *     "properties": [{ key, label, type, width?, required?, help?, options?, list? }]
  *   }
  *
@@ -19,13 +18,15 @@
  *   help      a short hint under the label
  *   list      shown under the title in the editor's item lists (Sources)
  *
- * Keys of an item that its schema doesn't name are kept as they are (not edited, not
- * checked). A source without a schema gets one inferred from its items (inferSchema), so
+ * Every item has one key of its own, its `id`: not a property, always there. It is what pages
+ * and links point at and the URL of its page ("noor-vermeer"). Keys of an item that its schema
+ * doesn't name are kept as they are (not edited, not checked). A source without a schema gets one inferred from its items (inferSchema), so
  * the editor and the checks work the same; a schema file only makes it explicit.
- * Used by the build and Save (checkItems), the routes (title, slug) and the editor.
+ * Used by the build and Save (checkItems), the routes (title, id) and the editor.
  */
 import { IMAGES, contentPath, isSlug, sourceFile } from './files.js';
-import { isId, newId } from './layout/ids.js';
+import { newId } from './layout/ids.js';
+import { slugify } from './helpers.js';
 import { isObject, isExternal } from './is.js';
 import { SOURCE_PROPERTY_TYPES, blankOf } from './property-types.js';
 import { asLink, linkProblem } from './hrefs.js';
@@ -66,7 +67,7 @@ function inferType(values) {
  * The schema of a source without a schema file, from its items: every key in item order,
  * typed by all its values (numbers, booleans, image lists, media paths, long or short text);
  * keys with mixed or other values (objects) are left out. The title is "name", else "title",
- * else the first text property; the slug is "slug" when the items have one.
+ * else the first text property.
  */
 export function inferSchema(id, list) {
   const items = Array.isArray(list) ? list.filter(isObject) : [];
@@ -79,7 +80,6 @@ export function inferSchema(id, list) {
   return {
     label: labelOf(id),
     title: ['name', 'title'].find(text) ?? properties.find((f) => f.type === 'text')?.key ?? '',
-    slug: text('slug') ? 'slug' : '',
     properties,
   };
 }
@@ -122,6 +122,7 @@ export function checkSchema(s) {
     const bad = (msg) => out.push(`${name}: ${msg}`);
     if (!isObject(f)) return bad('must be an object');
     if (typeof f.key !== 'string' || !f.key) bad('needs a "key"');
+    else if (f.key === 'id') bad('"id" is every item\'s own key: it is not a property');
     else if (keys.has(f.key)) bad('another property has this key');
     keys.add(f.key);
     if (!SOURCE_PROPERTY_TYPES.includes(f.type))
@@ -136,9 +137,8 @@ export function checkSchema(s) {
     else if (f.options !== undefined && !f.options.every?.((o) => typeof o === 'string'))
       bad('"options" must be a list of strings');
   });
-  for (const k of ['title', 'slug'])
-    if (s[k] !== undefined && s[k] !== '' && !keys.has(s[k]))
-      out.push(`"${k}" must be the key of one of its properties`);
+  if (s.title !== undefined && s.title !== '' && !keys.has(s.title))
+    out.push('"title" must be the key of one of its properties');
   if (typeof s.title !== 'string' || !s.title) out.push('"title" must name a property');
   return out;
 }
@@ -180,20 +180,20 @@ function checkValue(f, v, imageExists) {
 
 /**
  * Problems of a source's items against its schema ([] when fine): required values, types,
- * choice options, images that exist (imageExists(key), when given), valid unique slugs.
+ * choice options, images that exist (imageExists(key), when given), valid unique ids.
  * "item 2 (Noor Vermeer): "Year" must be a number".
  */
 export function checkItems(list, schema, { imageExists } = {}) {
   if (!Array.isArray(list)) return [];
   const out = [];
-  const slugs = new Set();
   const ids = new Set();
   list.forEach((item, i) => {
     if (!isObject(item)) return;
     const title = itemTitle(item, schema);
     const name = `item ${i + 1}${title ? ` (${title})` : ''}`;
-    // its stable id: what pages and links point at (the slug is only its URL)
-    if (!isId(item.id, 'itm')) out.push(`${name}: "id" must be an item id ("itm-k3x9")`);
+    // its one key: what pages and links point at, and its URL
+    if (!isSlug(item.id))
+      out.push(`${name}: "id" must be lowercase words with dashes ("noor-vermeer")`);
     else if (ids.has(item.id)) out.push(`${name}: another item has the id "${item.id}"`);
     ids.add(item.id);
     for (const f of schema.properties || []) {
@@ -208,11 +208,6 @@ export function checkItems(list, schema, { imageExists } = {}) {
     if (images && typeof item.cover === 'string' && item.cover)
       if (!(Array.isArray(item[images]) && item[images].includes(item.cover)))
         out.push(`${name}: "cover" must be one of its images ("${item.cover}" isn't)`);
-    const slug = schema.slug ? item[schema.slug] : undefined;
-    if (empty(slug) || typeof slug !== 'string') return;
-    if (!isSlug(slug)) out.push(`${name}: slug "${slug}" must be lowercase words with dashes`);
-    else if (slugs.has(slug)) out.push(`${name}: another item has the slug "${slug}"`);
-    slugs.add(slug);
   });
   return out;
 }
@@ -234,23 +229,42 @@ export function checkSources(content) {
 }
 
 
-/** A new item for a source: a new id, every schema property empty (text '', number 0 (a year: this year), false, []), a unique slug and title. */
+/**
+ * A new item's id, made once from its title ("Noor Vermeer" -> "noor-vermeer"; a number when it
+ * is taken: "noor-vermeer-2"). No title: a random one ("itm-k3x9"). It never follows the title.
+ */
+export function newItemId(title, taken = new Set()) {
+  const base = slugify(title);
+  if (!base) return newId('itm', taken);
+  let id = base;
+  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+  return id;
+}
+
+/** What is wrong with `id` as the id of item `at` of `list` ('' when nothing). */
+export function itemIdProblem(id, list, at) {
+  if (!id) return 'Type an id';
+  if (!isSlug(id)) return 'Lowercase words with dashes, like noor-vermeer';
+  const taken = (Array.isArray(list) ? list : []).some((it, i) => i !== at && it?.id === id);
+  return taken ? 'Another item has this id' : '';
+}
+
+/** A new item for a source: its id made from its title, every schema property empty (text '', number 0 (a year: this year), false, []), a title "New item N". */
 export function newItemOf(schema, list = []) {
-  const id = newId('itm', new Set(list.map((it) => it?.id)));
-  const slugs = new Set(list.map((it) => it?.[schema.slug]));
+  const taken = new Set(list.map((it) => it?.id));
   let n = list.length + 1;
-  while (slugs.has(`new-item-${n}`)) n++;
+  while (taken.has(`new-item-${n}`)) n++;
   const blank = (f) =>
     f.type === 'number' && f.key === 'year'
       ? new Date().getFullYear()
       : f.type === 'choice' && f.required
         ? f.options[0]
         : blankOf(f.type);
+  const title = schema.title ? `New item ${n}` : '';
   const item = {
-    id,
+    id: newItemId(title, taken),
     ...Object.fromEntries((schema.properties || []).map((f) => [f.key, blank(f)])),
   };
-  if (schema.slug) item[schema.slug] = `new-item-${n}`;
-  if (schema.title) item[schema.title] = `New item ${n}`;
+  if (schema.title) item[schema.title] = title;
   return item;
 }

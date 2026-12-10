@@ -33,7 +33,6 @@ import {
   coverOf,
   imagesOf,
   itemHref,
-  itemSlug,
   slugify,
   warnOnce,
 } from '../helpers.js';
@@ -85,7 +84,7 @@ function itemsOf(ctx, item) {
  */
 const spotHref = (ctx, items, p) =>
   (p.linkOut && hrefOf(ctx, asLink(p.url), `"${p.title}" url`)) ||
-  `${items.page}#${itemSlug(p, items.schema)}`;
+  `${items.page}#${p.id}`;
 
 /** Dropdown rows: image, title and image count (items with pages), or title and type. */
 const ddLinks = (ctx, items) =>

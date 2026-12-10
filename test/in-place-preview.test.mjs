@@ -59,7 +59,7 @@ test('needsReload: the file decides; a source, schema or page only when the rout
   assert.equal(needsReload([]), false);
 });
 
-test("routesKey: items added, removed or moved, slugs and the menu's names change it; other fields don't", () => {
+test("routesKey: items added, removed or moved, ids and the menu's names change it; other fields don't", () => {
   const key = routesKey(files);
   const edit = (fn) => {
     const next = structuredClone(files);
@@ -76,9 +76,9 @@ test("routesKey: items added, removed or moved, slugs and the menu's names chang
     edit((f) => (items(f)[0].role = 'Photographer')),
     key,
   );
-  // an item added or removed, a slug, the order
+  // an item added or removed, an id, the order
   assert.notEqual(
-    edit((f) => items(f).push({ ...items(f)[0], id: 'itm-new1', slug: 'new-one', title: 'New' })),
+    edit((f) => items(f).push({ ...items(f)[0], id: 'new-one', title: 'New' })),
     key,
   );
   assert.notEqual(
@@ -86,7 +86,7 @@ test("routesKey: items added, removed or moved, slugs and the menu's names chang
     key,
   );
   assert.notEqual(
-    edit((f) => (items(f)[0].slug = 'someone-else')),
+    edit((f) => (items(f)[0].id = 'someone-else')),
     key,
   );
   assert.notEqual(

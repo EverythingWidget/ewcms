@@ -55,7 +55,7 @@
  *   layer    its layer when widgets overlap (higher is in front; the Layer buttons)
  *   motion   optional { animation, ...timing }: its animation from the library and its own timing
  *            (./motion.js)
- *   item     optional { source, slug }: the source item its bound settings show (./bindings.js;
+ *   item     optional { source, id }: the source item its bound settings show (./bindings.js;
  *            on a [param] page they show the page's item without one)
  * Positions become CSS variables on the elements; src/client/styles/_layout.scss lays them out.
  */

@@ -7,7 +7,7 @@ menu). An item is a [link](links.md) with a label:
 
 ```json
 { "label": "About", "page": "pag-lyos" }
-{ "label": "Noor", "item": { "source": "people", "id": "itm-qw7b" } }
+{ "label": "Noor", "item": { "source": "people", "id": "noor-vermeer" } }
 { "label": "Shop", "href": "https://shop.example.com" }
 { "label": "Photography", "page": "pag-evsk", "all": "All photography",
   "children": [{ "label": "People", "page": "pag-yzuw", "items": "people" }] }
@@ -19,7 +19,7 @@ A page or item that isn't there gives a `[links]` build warning and `#`.
 **Dropdowns:** a header item with `children` (one level) or `items` opens a dropdown on click;
 `all` labels the link to the item's own page, at the top of the dropdown. `items` names a source and lists its
 items: with their image and image count when the source has item pages, else by title and
-type, linking to their spot on the item's page (`/projects/#<slug>`) or, with `linkOut`, to
+type, linking to their spot on the item's page (`/projects/#<id>`) or, with `linkOut`, to
 their own site. The menu button labels are in `strings.json` (`header`).
 `src/render/shell/header.js` renders it; `checkContent` validates its shape.
 

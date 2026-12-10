@@ -501,7 +501,7 @@ test('add widget: a List and a Text start with no source; removing the main widg
   const store = createStore();
   const P = 'pages/pag-gk6t.json';
   const A = 'pages/pag-lyos.json';
-  const people = { version: 1, items: [{ id: 'itm-noor', slug: 'noor', title: 'Noor' }] };
+  const people = { version: 1, items: [{ id: 'noor', title: 'Noor' }] };
   const page = (id) => ({
     version: 1,
     kind: 'page',
@@ -510,7 +510,7 @@ test('add widget: a List and a Text start with no source; removing the main widg
   });
   store.load({
     'sources/people.json': people,
-    'sources/people.schema.json': { version: 1, title: 'title', slug: 'slug', properties: [] },
+    'sources/people.schema.json': { version: 1, title: 'title', properties: [] },
     [P]: page('pag-t300'),
     [A]: page('pag-t301'),
   });

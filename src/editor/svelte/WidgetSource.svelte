@@ -4,6 +4,7 @@
   import SourceField from './SourceField.svelte';
   import Select from './Select.svelte';
   import { ui } from './ui.svelte.js';
+  import { openItemModal } from './modals.svelte.js';
   import { schemaFor, itemName } from './source-items.js';
   import { plural } from '../lib/format.js';
   import { isTemplate, pageIdOf, paramsOf, sourceFile } from '../../render/files.js';
@@ -15,7 +16,7 @@
     widgetFromOf,
   } from '../../render/layout/source.js';
   import { isPropertyElement, isElements, elementText } from '../../render/layout/elements.js';
-  import { defaultProperty, hasProperty, ruleOf, SLUG } from '../../render/query.js';
+  import { defaultProperty, hasProperty, ruleOf, ID } from '../../render/query.js';
   import { MATCH_TYPES } from '../../render/property-types.js';
   import SegmentedControl from './SegmentedControl.svelte';
   import Switch from './Switch.svelte';
@@ -36,7 +37,7 @@
   } = $props();
 
   const NO_PARAMS = 'This page’s slug has no params to match';
-  const NO_SOURCES = 'No lists in Sources yet: add one first (Sources, at the bottom of the panel)';
+  const NO_SOURCES = 'No sources yet: make one with All on a List, or in Sources (Areas)';
   const ANY_WHY =
     'Not on the main widget: it decides which pages exist, so each URL must match real items (no match shows the 404 page). A param it ignores would make the same page under many addresses.';
   const MATCHABLE = [...MATCH_TYPES, 'select'];
@@ -91,8 +92,7 @@
       source: 'panel',
       structure: true,
     });
-  const firstFrom = () =>
-    from || sourceIds.find((id) => itemsOf(id).length) || sourceIds[0] || '';
+  const firstFrom = () => from || sourceIds.find((id) => itemsOf(id).length) || sourceIds[0] || '';
   const clearCustom = () =>
     live.store.set(g.file, `${base}/config/custom`, undefined, {
       key: `config:${g.file}${base}/config/custom`,
@@ -105,16 +105,31 @@
       oncustom?.();
       return;
     }
-    const apply = () => {
-      const from = firstFrom();
+    const apply = (from = firstFrom()) => {
       if (m === 'none') return toNone();
       if (m === 'all') return set({ mode: 'all', from });
       if (m === 'url') return set(urlSource(live.content, routeFrom, params));
       const it = shown?.item ?? itemsOf(from).find((i) => typeof i?.id === 'string');
       if (it) set({ mode: 'item', from, id: it.id });
     };
-    if (custom) live.store.batch(() => (clearCustom(), apply()), { source: 'panel' });
-    else apply();
+    const run = (from) =>
+      custom
+        ? live.store.batch(() => (clearCustom(), apply(from)), { source: 'panel' })
+        : apply(from);
+    // no source yet: the picker offers New source, and the List shows the one made
+    if (m === 'all' && !firstFrom())
+      return openItemModal({
+        mode: 'source',
+        value: '',
+        none: null,
+        sourceIds,
+        itemsOf,
+        nameOf,
+        onpick: (id) => id && run(id),
+        onsource,
+        label: 'Source list',
+      });
+    run();
   }
   function toNone() {
     const sources = live.content?.sources || {};
@@ -171,11 +186,10 @@
   }
 
   const properties = $derived([
-    SLUG,
+    ID,
     ...(schema?.properties || [])
       .filter((f) => !f.list && MATCHABLE.includes(f.type ?? 'text'))
-      .map((f) => f.key)
-      .filter((k) => k !== SLUG),
+      .map((f) => f.key),
   ]);
   const rows = $derived(
     mode !== 'url'
@@ -186,7 +200,7 @@
           const own = properties.map((f) => ({
             value: f,
             label: f,
-            hint: f === p ? 'same name' : f === SLUG ? 'default' : '',
+            hint: f === p ? 'same name' : f === ID ? 'default' : '',
           }));
           if (missing)
             own.push({ value: rule.property, label: rule.property, hint: 'not in this source' });
@@ -263,7 +277,7 @@
       label="Source"
       options={MODES.map(([m, text]) => {
         const noParams = m === 'url' && !params.length;
-        const noSources = (m === 'all' || m === 'item') && !sourceIds.length;
+        const noSources = m === 'item' && !sourceIds.length;
         return {
           value: m,
           text,

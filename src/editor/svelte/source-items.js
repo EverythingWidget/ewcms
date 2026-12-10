@@ -26,7 +26,7 @@ export const itemMeta = (item, schema) =>
     .map((f) => (f.type === 'link' ? linkText(item[f.key]) : item[f.key]))
     .filter((v) => v !== '')
     .join(' · ') ||
-  (schema.slug ? item?.[schema.slug] : '') ||
+  item?.id ||
   '';
 
 export const pad = (i) => String(i + 1).padStart(2, '0');
@@ -50,7 +50,6 @@ function fieldOf(file, i, path, f, label = f.label) {
 
 export function itemFields(file, item, i, schema) {
   return (schema.properties || []).flatMap((f) => {
-    if (f.key === schema.slug) return [];
     if (f.type !== 'images') return [fieldOf(file, i, [f.key], f)];
     const list = Array.isArray(item?.[f.key]) ? item[f.key] : [];
     return list.map((_, j) =>

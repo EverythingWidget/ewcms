@@ -23,7 +23,8 @@ test('ids: new ids get three-letter prefixes; the old prefixes are not ids', () 
     ['pg-k3x9', 'pag'],
   ])
     assert.equal(isId(old, kind), false, old);
-  assert.match(newItemOf({ slug: 'slug', title: 'name', fields: [] }, []).id, /^itm-/);
+  // an item's id is made from its title; without a title it is random (itm-…)
+  assert.match(newItemOf({ properties: [] }, []).id, /^itm-/);
   assert.ok(isTemplateId('tpl-ab12'));
   assert.equal(isTemplateId('t-ab12'), false);
   // a template's color class keeps one tpl- prefix

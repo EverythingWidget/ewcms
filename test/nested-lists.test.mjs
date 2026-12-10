@@ -176,7 +176,7 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
     );
   ok({ mode: 'property', property: 'images' });
   ok({ mode: 'all', from: 'places' });
-  ok({ mode: 'item', from: 'places', id: 'itm-an0r' });
+  ok({ mode: 'item', from: 'places', id: 'kasteel-de-haar' });
   ok({
     mode: 'match',
     from: 'people',

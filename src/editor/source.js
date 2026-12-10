@@ -37,6 +37,13 @@ export const templatesOp = (body) =>
     body: JSON.stringify(body),
   });
 
+export const sourcesOp = (body) =>
+  json('/__editor/sources', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
 export const syncedOp = (body) =>
   json('/__editor/synced', {
     method: 'POST',

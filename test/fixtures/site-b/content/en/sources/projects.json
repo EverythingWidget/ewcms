@@ -2,8 +2,7 @@
   "version": 1,
   "items": [
     {
-      "id": "itm-i2ii",
-      "slug": "grok-observatory",
+      "id": "grok-observatory",
       "title": "Grok Observatory",
       "type": "Web / Dev tool",
       "year": 2026,
@@ -15,8 +14,7 @@
       "placeholder": false
     },
     {
-      "id": "itm-aann",
-      "slug": "eeliyarasta-com",
+      "id": "eeliyarasta-com",
       "title": "eeliyarasta.com",
       "type": "Web / Design",
       "year": 2026,
@@ -27,8 +25,7 @@
       "placeholder": false
     },
     {
-      "id": "itm-kksu",
-      "slug": "film-scan-rig",
+      "id": "film-scan-rig",
       "title": "Film Scan Rig",
       "type": "DIY",
       "year": 2025,
@@ -39,8 +36,7 @@
       "placeholder": true
     },
     {
-      "id": "itm-m8nl",
-      "slug": "desk-controller",
+      "id": "desk-controller",
       "title": "Desk Controller",
       "type": "DIY / Electronics",
       "year": 2024,

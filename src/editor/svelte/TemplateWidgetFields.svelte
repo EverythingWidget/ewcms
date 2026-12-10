@@ -117,7 +117,7 @@
       innerSourceFor(mode, prev, {
         listProperty: listProps[0]?.[0] || 'images',
         source: from || sourceIds[0] || '',
-        own: schema?.slug || 'slug',
+        own: 'id',
       }),
       true,
     );

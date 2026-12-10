@@ -13,14 +13,12 @@ import { itemFields, itemMeta, linkText } from '../src/editor/svelte/source-item
 
 const SCHEMA = {
   title: 'name',
-  slug: 'slug',
   properties: [
-    { key: 'slug', label: 'Slug', type: 'text', required: true },
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'url', label: 'Link', type: 'link', list: true },
   ],
 };
-const item = (url, n = 1) => ({ id: `itm-t00${n}`, slug: `a${n}`, name: `A${n}`, url });
+const item = (url, n = 1) => ({ id: `a${n}`, name: `A${n}`, url });
 const problems = (...urls) =>
   checkItems(
     urls.map((u, i) => item(u, i + 1)),
@@ -95,7 +93,7 @@ test('editor: a link property is a link field of its own row; a new item has non
   assert.equal(url.type, 'link');
   assert.equal('placeholder' in url, false);
   assert.equal(
-    itemFields('f', {}, 0, { properties: [{ ...SCHEMA.properties[2], width: 'half' }] })[0].half,
+    itemFields('f', {}, 0, { properties: [{ ...SCHEMA.properties[1], width: 'half' }] })[0].half,
     false,
   );
   assert.equal(newItemOf(SCHEMA).url, '');
