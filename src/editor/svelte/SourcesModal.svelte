@@ -37,8 +37,10 @@
     itemFields,
     newItem,
     valueAt,
+    imagePropertyOf,
   } from './source-items.js';
   import Hint from './Hint.svelte';
+  import { openMedia } from './media.svelte.js';
   import { noLinkShownNote } from '../../widgets/list/item-link.js';
   import SourceProperties from './SourceProperties.svelte';
 
@@ -369,6 +371,13 @@
                 ></span
               >
               <Button icon="plus" onclick={add}>Add</Button>
+              {#if imagePropertyOf(schema)}
+                <Button
+                  icon="images"
+                  onclick={() => openMedia({ multi: { list: `${file}#/items`, items: true } })}
+                  >Add from images</Button
+                >
+              {/if}
             </header>
             <div class="list sources-modal__list-items" role="list" bind:this={itemsEl}>
               {#each list as it, i (i)}

@@ -32,6 +32,7 @@
   import { FOOTER, HEADER, SITE, pageIdOf, pidOfFile, sourceIdOf } from '../../render/files.js';
   import { pathOfId } from '../../render/routes.js';
   import Hint from './Hint.svelte';
+  import { itemsFromImages } from './source-items.js';
 
   const imageLabel = (k) => imageName(k, imageKeys(media));
   const imageParts = (k) => imageNameParts(k, imageKeys(media));
@@ -89,7 +90,9 @@
 
   function addPicked() {
     const { file, ptr } = splitEdit(multi.list);
-    const list = appendImages(live.get(file, ptr), picked, multi);
+    const list = multi.items
+      ? itemsFromImages(live.get(file, ptr) || [], live.schema(file), picked)
+      : appendImages(live.get(file, ptr), picked, multi);
     live.store.set(file, ptr, list, { source: 'panel', structure: true });
     close();
   }
@@ -225,6 +228,8 @@
         if (ui.media.filter === 'local') ui.media.filter = 'all';
       }
       select(res.key);
+      // opened for one choice: the one uploaded image is the pick (#60)
+      if (pick && !multi && batch.total < 2) return use();
       const where = res.local ? 'Local' : 'R2';
       if (batch.total < 2)
         toast(res.existing ? `${job.name} is already in ${where}` : `Uploaded ${job.name}`, {
@@ -445,6 +450,8 @@
             onclick={() => {
               if (multi) return toggle(k);
               select(k);
+              // opened for one choice: picking the image is using it (#60)
+              if (pick) return use();
               if (narrow) openDetail();
             }}
           >
@@ -579,7 +586,13 @@
       <Hint flush class="media-modal__foot-count">{n ? `${n} picked` : 'None picked'}</Hint>
       <Button onclick={close}>Cancel</Button>
       <Button variant="primary" icon="plus" disabled={!n} onclick={addPicked}>
-        {n ? `Add ${plural(n, 'image')}` : 'Add images'}
+        {multi.items
+          ? n
+            ? `Add ${plural(n, 'item')}`
+            : 'Add items'
+          : n
+            ? `Add ${plural(n, 'image')}`
+            : 'Add images'}
       </Button>
     </footer>
   {/if}

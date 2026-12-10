@@ -71,3 +71,22 @@ export function pairedHalves(fields) {
   }
   return out;
 }
+
+/**
+ * Items made from images (#60): one new item per image, in the order picked, its first image
+ * property (type image) set to the image. The title stays the new item's own.
+ */
+export function itemsFromImages(list, schema, keys) {
+  const imageKey = (schema?.properties || []).find((f) => f.type === 'image')?.key;
+  const out = [...list];
+  for (const k of keys) {
+    const item = newItemOf(schema, out);
+    if (imageKey) item[imageKey] = k;
+    out.push(item);
+  }
+  return out;
+}
+
+/** The source's first image property (type image), '' when it has none. */
+export const imagePropertyOf = (schema) =>
+  (schema?.properties || []).find((f) => f.type === 'image')?.key || '';
