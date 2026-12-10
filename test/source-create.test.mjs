@@ -374,6 +374,23 @@ test('the New source form: asks only for a name, creates on submit, Esc cancels'
   }
 });
 
+test('the Properties tab: every property row is a ListItemRow with a grip; picking a row shows that property in the detail pane', async () => {
+  const w = await sourcesWindow();
+  try {
+    w.click(w.byText('button', 'Properties'));
+    const rows = () => [...w.q('.sources-modal__list-items').querySelectorAll('.list-item-row')];
+    assert.ok(rows().length >= 2);
+    assert.ok(rows().every((r) => r.querySelector('button.list-item-row__grip')), 'a grip per property row');
+    w.click(rows()[1].querySelector('.list-item-row__main'));
+    const name = rows()[1].querySelector('.list-item-row__name').textContent.trim();
+    assert.equal(w.q('.sources-modal__detail .sources-modal__item-title').textContent.trim(), name);
+    assert.ok(rows()[1].classList.contains('is-selected'));
+    assert.ok(!rows()[0].classList.contains('is-selected'));
+  } finally {
+    await w.done();
+  }
+});
+
 test('one New source form: the Sources window and the source picker both use NewSourceForm', () => {
   const dir = new URL('../src/editor/svelte/', import.meta.url);
   const own = fs.readdirSync(dir).filter((f) => f.endsWith('.svelte'));

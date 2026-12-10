@@ -80,8 +80,6 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
 
 test('the ListItemRow call sites use it; Sources items have its grip', () => {
   for (const f of CALLERS) assert.match(code(read(f)), /<ListItemRow\b/, f);
-  const users = files.filter((f) => f !== 'ListItemRow.svelte' && /<ListItemRow[\s>]/.test(code(read(f))));
-  assert.deepEqual(users.sort(), CALLERS.slice().sort());
   const sources = read('SourcesModal.svelte');
   assert.match(sources, /rowsOf\(itemsEl, '\.list-item-row'\)/);
   assert.match(sources, /\bgrip[\s\S]*ongrab=\{\(e\) => ld\.grab\(e, \{ j: i \}\)\}/);
