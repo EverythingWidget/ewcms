@@ -7,3 +7,4 @@
 - Map: engine `src/render` + `src/client`; widgets `src/widgets/<name>`; editor `src/editor`; CLI `src/cli`; tests `test`.
 - Docs: `docs/README.md` (index), `docs/architecture.md` (file map), `docs/tooling.md` (tests, lint), `docs/editor-style-guide.md` (editor UI).
 - `.rgignore` hides `bun.lock` and binaries from searches; `rg -uu` reads them.
+- Verify the editor end to end: .cursor/skills/verify-ewcms/SKILL.md (launch, doctor, drive, cleanup).

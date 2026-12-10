@@ -39,6 +39,7 @@ export default [
   {
     files: [
       'scripts/**/*.{js,mjs}',
+      '.cursor/skills/*/scripts/**/*.mjs',
       'src/editor/server/**/*.mjs',
       'src/functions/**/*.mjs',
       'src/cli/**/*.mjs',
