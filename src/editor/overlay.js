@@ -59,7 +59,8 @@ const STYLE = `
 .handle[data-h='ne'], .handle[data-h='sw'] { cursor: nesw-resize; }
 .handle[data-h='nw'], .handle[data-h='se'] { cursor: nwse-resize; }
 /* the whole left / right edge resizes too (a tall widget's middle handle can be off screen) */
-.edge { position: absolute; top: 0; bottom: 0; width: 12px; translate: -50% 0; pointer-events: auto; cursor: ew-resize; }
+/* a narrow widget too: half the strip is inside, so it is at most half the widget wide */
+.edge { position: absolute; top: 0; bottom: 0; width: min(12px, 50%); translate: -50% 0; pointer-events: auto; cursor: ew-resize; }
 .edge[data-h='w'] { left: 0; }
 .edge[data-h='e'] { left: 100%; }
 /* its text edited: the frame only, so the handles and edges don't cover its words */
@@ -69,7 +70,8 @@ const STYLE = `
    gives it rows (Size Rows, the toggle off) */
 .sel.is-auto .handle:not([data-h='e']):not([data-h='w']) { display: none; }
 /* inside its box only: a widget right under or over it (a tight stack) stays clickable there */
-.edge[data-h='n'], .edge[data-h='s'] { display: none; left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 8px; translate: 0; cursor: ns-resize; }
+/* a short widget keeps a middle that moves it: a strip is at most a quarter of the widget */
+.edge[data-h='n'], .edge[data-h='s'] { display: none; left: 0; right: 0; top: 0; bottom: auto; width: auto; height: min(8px, 25%); translate: 0; cursor: ns-resize; }
 .edge[data-h='s'] { top: 100%; translate: 0 -100%; }
 .sel.is-auto:not(.is-phone) .edge[data-h='n'], .sel.is-auto:not(.is-phone) .edge[data-h='s'] { display: block; }
 /* a move (the body pressed or dragged, not a resize): handles and edges hidden in place */

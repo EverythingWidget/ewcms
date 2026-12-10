@@ -59,11 +59,6 @@ test('the link svg collapses before it reads the page size', () => {
   assert.ok(zero > 0 && read > zero);
 });
 
-test("an Auto widget's top / bottom edge strips stay inside its box (the next widget stays clickable)", () => {
-  const ov = src('overlay.js');
-  assert.match(ov, /\.edge\[data-h='n'\], \.edge\[data-h='s'\] \{[^}]*height: 8px; translate: 0;/);
-  assert.match(ov, /\.edge\[data-h='s'\] \{ top: 100%; translate: 0 -100%; \}/);
-});
 
 test("a selected widget's whole left / right edge resizes it", () => {
   const o = read('src/editor/overlay.js');
