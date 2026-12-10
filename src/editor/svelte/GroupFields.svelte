@@ -137,6 +137,7 @@
       value={live.get(f.file, f.ptr)}
       unsaved={live.changed(f.file, f.ptr)}
       empty="No link"
+      help={f.help}
       inline={!!extra.inline}
       properties={bindings ? bindings.properties('link') : null}
       onfocus={() => bridge.focusEdit(f.edit)}
@@ -202,6 +203,7 @@
       {value}
       unsaved={live.changed(g.file, c.ptr)}
       empty="No link"
+      help={c.help}
       properties={bindings ? bindings.properties('link') : null}
       onvalue={(v) => setConfig(c, v)}
     />

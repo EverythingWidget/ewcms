@@ -626,6 +626,7 @@
                     unsaved={fieldChanged(f)}
                     selected={ui.sources.property === f.key}
                     empty="No link"
+                    help={f.help}
                     onfocus={() => {
                       ui.sources.property = f.key;
                       bridge.focusEdit(f.edit);

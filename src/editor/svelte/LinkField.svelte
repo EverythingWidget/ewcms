@@ -24,6 +24,7 @@
     inline = false,
     apply = '',
     emptyMode = 'page',
+    help: ownHelp = '',
     onapply,
     oncancel,
     onvalue,
@@ -77,7 +78,7 @@
 
   const text = $derived(typedText(mode, value));
   const error = $derived(mode === 'url' && text && !isSafeHref(text) ? UNSAFE_HREF : '');
-  const help = $derived(
+  const modeHint = $derived(
     mode === 'phone'
       ? 'Only the number is typed. It is stored as tel:…'
       : mode === 'email'
@@ -88,6 +89,8 @@
             ? 'Stored as the page’s id, so a rename does not break the link.'
             : '',
   );
+  // the property's help, then the mode's hint
+  const help = $derived([ownHelp, modeHint].filter(Boolean).join(' '));
   const typed = (v) => onvalue(linkOfText(mode, v, !!empty));
 
   const pages = $derived(

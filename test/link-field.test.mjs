@@ -267,6 +267,26 @@ test('the hint wraps the tabs and the input row: it comes after the row', () => 
   unmount(f.app);
 });
 
+test("#22: the property's help shows under the field, and the mode hint comes after it", () => {
+  const own = 'https://…; empty: no link';
+  const f = setup({ href: 'tel:0643740408' }, { help: own });
+  const help = f.target.querySelector('.field__help');
+  assert.ok(help, 'the help is there');
+  assert.equal(help.textContent.trim(), `${own} Only the number is typed. It is stored as tel:…`);
+  unmount(f.app);
+  // Page has no mode hint: the property's help alone
+  const g = setup({ page: 'pag-home' }, { help: own });
+  assert.equal(g.target.querySelector('.field__help').textContent.trim(), own);
+  unmount(g.app);
+  // without a property help, the mode hint is as before
+  const h = setup({ href: 'tel:0643740408' });
+  assert.equal(
+    h.target.querySelector('.field__help').textContent.trim(),
+    'Only the number is typed. It is stored as tel:…',
+  );
+  unmount(h.app);
+});
+
 // ---- the guard: one link input
 
 test('guard: every link input is LinkField (no second link input of its own)', () => {
