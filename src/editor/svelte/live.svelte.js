@@ -26,6 +26,16 @@ export function createLive(store) {
     return routes;
   };
 
+  let ctxAt = -1;
+  let ctx = {};
+  const ctxNow = () => {
+    if (ctxAt !== version) {
+      ctx = { ...contentNow(), routes: routesNow() };
+      ctxAt = version;
+    }
+    return ctx;
+  };
+
   let filesAt = -1;
   let files = {};
   let changesAt = -1;
@@ -49,6 +59,11 @@ export function createLive(store) {
     get routes() {
       version;
       return routesNow();
+    },
+    /** The content plus its routes ({ ...content, routes }): what link lookups read. Shared; don't change it. */
+    get ctx() {
+      version;
+      return ctxNow();
     },
     routeOf(path) {
       return this.routes.find((r) => r.path === path);

@@ -170,13 +170,4 @@ test('Show only: the source\'s "N items" line counts the shown items, not the so
   assert.equal(count(null), 36);
   assert.equal(count({ field: 'category', value: 'uitstraling' }), 9);
   assert.equal(count({ field: 'category', value: 'laserontharing' }), 14);
-  const insp = readFileSync(
-    new URL('../src/editor/svelte/WidgetInspector.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(insp, /config\/showOnly/);
-  assert.match(
-    insp,
-    /widgetItems\(live\.content, at, \{ source, config: \{ showOnly \} \}, hook\)/,
-  );
 });

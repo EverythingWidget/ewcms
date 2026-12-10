@@ -39,7 +39,7 @@
     const at =
       isTemplate(pageId) && route?.id === pageId ? route : { params: {}, source: from };
     const hook = type.showOnly ? { showOnly: type.showOnly } : null;
-    return widgetItems(live.content, at, { source, config: { showOnly } }, hook);
+    return widgetItems(live.ctx, at, { source, config: { showOnly } }, hook);
   });
   const item = $derived(shown.item);
   const from = $derived(widgetFromOf(live.content, g.file, { source }));

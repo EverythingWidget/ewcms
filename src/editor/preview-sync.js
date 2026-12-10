@@ -122,7 +122,7 @@ export function createPreviewSync({
     }
   }
 
-  const linkHref = (link) => hrefOf({ ...live.content, routes: live.routes }, link, 'a link');
+  const linkHref = (link) => hrefOf(live.ctx, link, 'a link');
 
   function relayout() {
     bridge.api?.reflow?.();

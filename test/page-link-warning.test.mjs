@@ -20,9 +20,11 @@ const capture = (fn) => {
   }
 };
 
-test('a page link in a context without routes resolves to the page, with no warning', () => {
+const withRoutes = { ...content, routes: getRoutes(content, { unbuilt: true }) };
+
+test('a page link in a context with routes resolves to the page, with no warning', () => {
   assert.equal(content.routes, undefined);
-  const [href, seen] = capture(() => hrefOf(content, { page: 'pag-yzuw' }, 'a List item'));
+  const [href, seen] = capture(() => hrefOf(withRoutes, { page: 'pag-yzuw' }, 'a List item'));
   assert.equal(href, '/photography/people/');
   assert.deepEqual(seen, []);
   // the same as with the routes the widgets render with
@@ -31,15 +33,34 @@ test('a page link in a context without routes resolves to the page, with no warn
 });
 
 test('a page link to a page that is not there still warns', () => {
-  const [href, seen] = capture(() => hrefOf(content, { page: 'pag-gone' }, 'a List item'));
+  const [href, seen] = capture(() => hrefOf(withRoutes, { page: 'pag-gone' }, 'a List item'));
   assert.equal(href, '#');
   assert.match(seen.join('\n'), /points at page "pag-gone", which is no page/);
 });
 
-test("a List's items rendered with a context without routes: no false warning", () => {
+test("a List's items rendered with a context with routes: no false warning", () => {
   const route = getRoutes(content, { unbuilt: true }).find((r) => r.path === '/photography/');
   const section = content.pages.photography.sections[1];
-  const [html, seen] = capture(() => renderSection(content, route, route.file, section, 1));
+  const [html, seen] = capture(() => renderSection(withRoutes, route, route.file, section, 1));
   assert.doesNotMatch(seen.join('\n'), /a List item points at page/);
   assert.match(html, /href="\/photography\/people\/"/);
+});
+
+test('#81: a page whose folder has ownPage:false resolves the same in the Inspector context (live.ctx) as in the render context', async () => {
+  const { readContentDir } = await import('../src/cli/content.mjs');
+  const { createStore } = await import('../src/editor/store.js');
+  const { createLive } = await import('../src/editor/svelte/live.svelte.js');
+  const files = readContentDir(new URL('./fixtures/site-b', import.meta.url).pathname);
+  files['pages/pag-evsk.json'] = { ...files['pages/pag-evsk.json'], ownPage: false };
+  const store = createStore();
+  store.load(files);
+  const live = createLive(store);
+
+  const renderContent = live.content;
+  const route = getRoutes(renderContent, { unbuilt: true }).find((r) => r.path === '/');
+  const renderCtx = contextOf(route, renderContent, true);
+  const inspector = hrefOf(live.ctx, { page: 'pag-evsk' }, 'a List item');
+  const rendered = hrefOf(renderCtx, { page: 'pag-evsk' }, 'a List item');
+  assert.notEqual(rendered, '/photography/'); // the folder has no own page: its first sub page
+  assert.equal(inspector, rendered);
 });
