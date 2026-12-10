@@ -258,7 +258,7 @@
   {#if !file}
     <div class="sources-modal__files-wrap">
       <header class="row sources-modal__files-head">
-        <span
+        <span class="sources-modal__count"
           >{plural(files.length, 'source')}<InfoHelp label="About Sources"
             >Each source holds items, such as people or places. Every item has one key, its
             <b>id</b> like <code>noor-vermeer</code>: its page address and what links point at. It
@@ -362,7 +362,7 @@
             />
           {:else if isList}
             <header class="row sources-modal__list-head">
-              <span
+              <span class="sources-modal__count"
                 >{plural(list.length, 'item')}<InfoHelp label="About the order"
                   ><b>Order</b>: every List of this source shows its items in this order. Drag a
                   row’s grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
@@ -542,6 +542,17 @@
     @include heading-caps;
   }
 
+  // the count and its (i): the row spaces them (8px), not a margin on the (i)
+  .sources-modal__count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    > :global(.info-help) {
+      margin: 0;
+    }
+  }
+
   .sources-modal__files-new {
     padding: var(--space-3) var(--space-3) 0;
   }
@@ -567,7 +578,7 @@
     row-gap: var(--space-2);
 
     // the count ("5 items" and its (i)) stays on one line; the buttons wrap below it (#60)
-    > span {
+    > .sources-modal__count {
       flex: none;
       white-space: nowrap;
     }
