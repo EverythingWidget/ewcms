@@ -183,11 +183,6 @@ test("one draw loop: the preview's boxes are drawn in the overlay's frame, its o
   assert.match(b, /return a \|\| b;\s*\}/); // a box moved: one more frame
   // a page mounted, the clicks changed, onFrame, the animations stopped again (settle)
   assert.equal((b.match(/\bwake\(\);/g) || []).length, 4);
-  const m = src('main.js');
-  assert.match(m, /wake: \(\) => overlay\.wake\(\),/);
-  assert.match(m, /draw: \(\) => bridge\.drawBoxes\(\),/);
-  assert.match(m, /boxed: \(node\) => bridge\.boxed\(node\),/);
-  assert.match(m, /afterFrame: \(\) => bridge\.framed\(\),/);
 });
 
 test("the overlay's parts (overlay-*.js): factories over its one state, none imports overlay.js", () => {
@@ -225,9 +220,6 @@ test("a gesture's Esc is heard wherever the focus is, before keys.js (the select
     o,
     /for \(const w of new Set\(\[S\.win, editorWin\]\)\)\s*w\?\.\[on \? 'addEventListener' : 'removeEventListener'\]\('keydown', fn, true\);/,
   );
-  // keys.js listens on the editor's window in the bubble phase: a gesture's capture Esc, which
-  // stops the key, comes first
-  assert.match(src('main.js'), /window\.addEventListener\('keydown', onKey\);/);
   const parts = readdirSync(new URL('../src/editor/', import.meta.url)).filter((n) =>
     /^overlay-[\w-]+\.js$/.test(n),
   );

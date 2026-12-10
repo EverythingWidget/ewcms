@@ -29,8 +29,6 @@ test('F108: a click on a link in the selected Text edits it there and opens its 
   assert.match(b, /cancelLinkBox: \(\) => clearTimeout\(linkBoxTimer\),/);
   assert.match(b, /!isCaret\(s\) \|\| !linkRangeAt\(store\.get\(rich\.file, rich\.ptr\), s\.to\)/);
   assert.match(b, /const LINK_BOX_WAIT = 300;/);
-  // the pointer knows the selected widget
-  assert.match(read('editor/main.js'), /widget: \(\) => ui\.widget,/);
 });
 
 test('F108: the link box address field has the focus (its address selected) when it opens', () => {
@@ -99,7 +97,6 @@ test('F107: a click off any link is no link (pickedLinkAt never reads a missing 
 test('G12: a locked Header or Footer takes no click; it opens from the pages list only', () => {
   const b = read('editor/preview-runtime.js');
   assert.doesNotMatch(b, /__ed-part-open/);
-  assert.doesNotMatch(read('editor/main.js'), /bridge\.on\('part'/);
   // nor Esc: Done is the way out
   assert.doesNotMatch(read('editor/svelte/App.svelte'), /lockPart/);
   // open: a click outside it does nothing (Done locks it)

@@ -299,9 +299,3 @@ test('guard: header.json menu is written by placeMenu only, and never as its own
     .filter((f) => /MENU_AREA_KEYS\s*=/.test(read(`src/render/${f}`)));
   assert.deepEqual(defs, ['header-menu.js']);
 });
-
-test('the header\'s menu never opens a pop-up', () => {
-  const main = read('src/editor/main.js');
-  assert.match(main, /if \(id !== MENU_ID\) openPopup\(\);/);
-  assert.match(main, /if \(id === MENU_ID\) return void \(!phone && placeMenu\(/);
-});

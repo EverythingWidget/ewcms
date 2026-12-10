@@ -35,11 +35,8 @@ test('a failed edit on its way doesn\'t block a save', async () => {
   await assert.rejects(failed, /render failed/);
 });
 
-test('save waits for edits on their way first; Add widget is one (F103)', () => {
-  const main = read('main.js');
-  const save = main.match(/async function save\([\s\S]*?\n\}/)[0];
-  assert.ok(save.indexOf('await editsLanded()') >= 0);
-  assert.ok(save.indexOf('await editsLanded()') < save.indexOf('store.dirtyFiles()'));
+test('Add widget is an edit on its way, so a save waits for it (F103)', () => {
+  // (a save waits for edits on their way: save-flow.test.mjs)
   const panel = read('svelte/ContentPanel.svelte');
   assert.match(
     panel,

@@ -96,6 +96,4 @@ test("a stray drag of an Auto widget's edge keeps Auto height; a real one says s
   const ov = readFileSync(new URL('../src/editor/overlay-drag.js', import.meta.url), 'utf8');
   assert.match(ov, /const STRAY_ROWS = 2;/);
   assert.match(ov, /const moved = !stray &&/);
-  const main = readFileSync(new URL('../src/editor/main.js', import.meta.url), 'utf8');
-  assert.match(main, /if \(size === 'rows'\) undoToast\(store, `Auto height off/);
 });

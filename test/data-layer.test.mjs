@@ -51,7 +51,6 @@ test('the editor loads, saves, checks the status and publishes only through the 
   for (const name of ['load', 'saveDev', 'status', 'publish'])
     assert.doesNotMatch(source, new RegExp(`export (const|async function|function) ${name}\\b`));
   for (const f of [
-    'src/editor/main.js',
     'src/editor/svelte/PublishModal.svelte',
     'src/editor/svelte/TemplateActions.svelte',
   ])

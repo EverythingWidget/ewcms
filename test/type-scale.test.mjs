@@ -285,8 +285,7 @@ test('needsReload: theme.json never reloads; site.json does when it changed (sit
   assert.equal(needsReload([SITE], { site: true }), true);
   assert.equal(needsReload([SITE]), true); // left out: it did
   assert.equal(needsReload([SITE, HEADER], { site: false }), true);
-  const main = read('src/editor/main.js');
-  assert.match(main, /site: dirty\.includes\(SITE\) && siteKey\(store\.base\) !== siteKey/);
+  // (a save reloads the preview for a site setting, not for the name: save-flow.test.mjs)
 });
 
 test('Theme › Typography: a row per style with its tag, Preview / Close preview, theme.json', () => {
@@ -331,23 +330,12 @@ test('Theme › Typography: a row per style with its tag, Preview / Close previe
   assert.ok(panel.includes("on: live.get(THEME, `/typography/${k}/${key}`) != null"));
   // ${key} not {key}: a JS template literal does not interpolate Svelte {key}
   assert.ok(!panel.includes("`/typography/${k}/{key}`"));
-  // the panel only reads the preview's sizes (the placeholders); main.js puts theme.json on it
+  // the panel only reads the preview's sizes (the placeholders); the editor puts theme.json on it
+  // (on every theme.json change and every page the preview loads: preview-sync.test.mjs)
   assert.doesNotMatch(panel, /setProperty|removeProperty|applyThemeVars/);
   assert.match(panel, /bridge\.doc\?\.documentElement/);
-  const main = read('src/editor/main.js');
-  // on every theme.json change (an edit, undo, redo) and every page the preview loads
-  assert.match(main, /if \(files\.includes\(THEME\)\) applyTheme\(bridge\.doc, store\.current\[THEME\], editorConfig\.fonts\);/);
-  assert.match(
-    main,
-    /pushCurtains\(\);[\s\S]{0,160}applyTheme\(bridge\.doc, store\.current\[THEME\], editorConfig\.fonts\);\s*applyLook\(\);/,
-  );
-  // another area closes the specimen, back to the page it replaced
-  assert.match(main, /if \(panel !== 'theme'\) showSpecimen\(false\);/);
+  // another area closes the specimen, back to the page it replaced (target-nav.test.mjs)
   assert.match(panel, /if \(element === 'typography'\) actions.showSpecimen\(false\)/);
-  assert.match(
-    main,
-    /ui\.specimenFrom = bridge\.path\(\) \|\| ui\.path;\s*bridge\.navigate\(TYPE_SPECIMEN\)/,
-  );
   // the panel gets the bridge and actions (App.svelte, from its record in areas.js)
   assert.match(read('src/editor/svelte/App.svelte'), /<Panel \{live\} \{bridge\} \{actions\} \/>/);
   assert.match(read('src/editor/areas.js'), /import\('\.\/svelte\/ThemePanel\.svelte'\)/);

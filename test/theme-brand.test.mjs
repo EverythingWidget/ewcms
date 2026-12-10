@@ -154,7 +154,7 @@ test('Theme › Color: the palette replaces the Brand color field; color.brand s
   assert.match(panel, /id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors'/);
   assert.match(panel, /\{#if element === 'color'\}\s*<ColorElement \{live\} \{bridge\} \/>/);
   assert.doesNotMatch(panel, /color\/brand|label="Brand color"/);
-  // a site with color.brand and no palette: the preview gets it with no reload (theme-vars.js via main.js)
+  // a site with color.brand and no palette: the preview gets it with no reload (theme-vars.js via preview-sync.js)
   const t = themeVarList({ color: { brand: '#CC2020' } });
   assert.deepEqual(t, [['--brand', '#cc2020'], ['--palette-4', '#cc2020']]); // until a palette: slot 4 (colors.js)
 });
@@ -175,11 +175,8 @@ test('a color picker dragged: one undo step, no page pass, the style written onl
   assert.ok(store.undo());
   assert.equal(store.current['theme.json'].color?.brand, undefined); // all 40 in one step
   assert.equal(store.canUndo(), false);
-  // main.js: theme.json alone stops after the variables and the draft (no text or section pass)
-  const main = read('src/editor/main.js');
-  const on = main.slice(main.indexOf('store.on(({ files, source: src'));
-  assert.ok(on.indexOf('applyTheme(') < on.indexOf("if (files.every((f) => f === THEME)) return;"));
-  assert.ok(on.indexOf("if (files.every((f) => f === THEME)) return;") < on.indexOf('patchTexts('));
+  // (theme.json alone stops after the variables and the draft, no text or section pass:
+  // preview-sync.test.mjs)
   // the placeholders' effect follows the typography only (a string), not every theme.json edit
   assert.match(panel, /const ownKey = \$derived\(JSON\.stringify\(typeOf\(theme\(\)\)\)\);/);
   // the preview's style: written only when its text changes
@@ -198,11 +195,7 @@ test('a color picker dragged: one undo step, no page pass, the style written onl
 test('color.scheme: no field any more (step 5), still put on the preview in place, no reload', () => {
   const panel = read('src/editor/svelte/ThemePanel.svelte');
   assert.doesNotMatch(panel, /color\/scheme|label="Color scheme"/);
-  // main.js: theme.json applies the look (variables and the color-scheme meta) and returns
-  const main = read('src/editor/main.js');
-  const on = main.slice(main.indexOf('store.on(({ files, source: src'));
-  assert.ok(on.indexOf('applyTheme(') < on.indexOf("if (files.every((f) => f === THEME)) return;"));
-  assert.match(main, /if \(files\.includes\(THEME\)\) applyTheme\(/);
+  // (theme.json applies the look, variables and the color-scheme meta, and returns: preview-sync.test.mjs)
   // the meta is written, updated or removed, only when it differs; it sits after theme-color
   const { document } = parseHTML(
     '<!doctype html><html><head><meta name="theme-color" content="#050505" /></head><body></body></html>',
@@ -242,6 +235,6 @@ test('M4: the editor puts theme.json\'s role colors on the preview in place (the
   const bare = parseHTML('<!doctype html><html><head></head><body></body></html>').document;
   applyRoleColors(bare, theme);
   assert.match(bare.getElementById('role-colors').textContent, /--palette-1/);
-  // main.js applies the whole theme on a theme.json change
+  // the whole theme is applied on a theme.json change
   assert.match(read('src/editor/theme-vars.js'), /export function applyTheme\(doc, theme, fonts\) \{\s*applyRoleColors\(doc, theme\);/);
 });

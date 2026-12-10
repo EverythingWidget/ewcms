@@ -125,9 +125,5 @@ test('an unfilled Hero renders in the preview; no path is a plain error', () => 
   assert.match(r.html[s.id], /class="hero hero--scattered"/);
   const none = editorRender(SITE_A, { path: null, file, data: store.current[file], ids: [s.id] });
   assert.equal(none.error, 'No page path');
-  // the editor doesn't ask while the preview has no page (reloading)
-  assert.match(
-    read('src/editor/main.js'),
-    /if \(!stale\.length \|\| !root\?\.isConnected \|\| !root\.dataset\.pageFile \|\| !path\) return;/,
-  );
+  // (the editor doesn't ask while the preview has no page, reloading: preview-sync.test.mjs)
 });

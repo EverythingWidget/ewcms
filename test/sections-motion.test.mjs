@@ -164,9 +164,7 @@ test('animated elements: under their widget, each with its motion editor', () =>
     existsSync(new URL('../src/editor/svelte/MotionPanel.svelte', import.meta.url)),
     false,
   );
-  // the element's motion closes outside the Sections tab and in browse
-  const main = readFileSync(new URL('../src/editor/main.js', import.meta.url), 'utf8');
-  assert.match(main, /if \(clicks !== 'arrange' \|\| ui\.pageTab !== 'sections'\) clearAnim\(\);/);
+  // (the element's motion closes outside the Sections tab and in browse: target-nav.test.mjs)
 });
 
 test("a widget card's motion: 4px under its row, 12px at the sides and below", () => {

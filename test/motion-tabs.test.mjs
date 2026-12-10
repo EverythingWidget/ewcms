@@ -100,7 +100,6 @@ test('URL tabs are ui.panel: areas, pages, theme, animations, site-settings; cli
     .map((n) => `editor/${n}`);
   assert.ok(overlays.length > 1, 'the overlay and its parts');
   for (const f of [
-    'editor/main.js',
     'editor/preview-runtime.js',
     ...overlays,
     'editor/svelte/App.svelte',
@@ -127,7 +126,6 @@ test("a widget's motion is in its card in Sections; the widget pop-up has no Mot
   );
   assert.doesNotMatch(esrc('svelte/WidgetMotion.svelte'), /inspector's Motion tab/);
   assert.match(esrc('svelte/ContentPanel.svelte'), /\{#if popG && !browsing\}/);
-  assert.doesNotMatch(esrc('main.js'), /editMotion/);
 });
 
 test('+ Property: source counts are "Count of a source", not properties; Sources highlights a property', () => {

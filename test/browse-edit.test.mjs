@@ -41,25 +41,6 @@ test('setMode: browse or edit only, and the preview is told what its clicks did 
   assert.equal(ui.mode, 'browse');
 });
 
-test('main.js: another panel than Pages browses; back in browse nothing stays selected', () => {
-  const main = src('main.js');
-  assert.match(main, /else if \(panel !== EDIT_PANEL && ui\.mode !== 'browse'\) setMode\('browse'\);/);
-  assert.match(main, /hooks\.clicks = modeChanged;/);
-  assert.match(
-    main,
-    /function toBrowse\(\) \{\s*ui\.originStack = \[\];\s*closePopup\(\);\s*deselect\(\);\s*lockPart\(\);/,
-  );
-  // an item template opened from a List: edit
-  assert.match(main, /setPanel\(EDIT_PANEL\);\s*setMode\('edit'\);\s*pickTarget\(entry\);/);
-  // the old flag is gone everywhere
-  for (const f of [
-    'svelte/ContentPanel.svelte',
-    'svelte/PagesList.svelte',
-    'svelte/PageHead.svelte',
-  ])
-    assert.doesNotMatch(src(f), /pagesWin\.open|open: (true|false), folder/, f);
-});
-
 test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then browses', () => {
   const app = src('svelte/App.svelte');
   const head = app.slice(app.indexOf('<header class="app__head">'), app.indexOf('</header>'));

@@ -19,7 +19,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(panel, /<SegmentedControl\s+class="color-element__role-mode"/); // the Button's Color / Glass / Transparent: the editor's .segmented-control
   // theme.json is IN_PLACE: an edit rewrites #role-colors and theme-vars, no reload, no render job
   assert.equal(needsReload([THEME_FILE], { routes: false, site: false }), false);
-  assert.match(read('src/editor/main.js'), /if \(files\.every\(\(f\) => f === THEME\)\) return;/);
+  // (and goes no further than the variables and the draft: preview-sync.test.mjs)
   // the text styles: one flat list right after Text, in a theme and a template entry (no fold
   // under Heading or Text); Templates folded by default (ui.sections, unset: closed)
   assert.equal(

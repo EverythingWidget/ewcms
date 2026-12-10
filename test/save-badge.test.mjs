@@ -7,14 +7,11 @@ test('after a save the footer says Saved until the next edit (F60)', () => {
   const app = readFileSync(new URL('../src/editor/svelte/App.svelte', import.meta.url), 'utf8');
   assert.match(app, /if \(unpublished\.length && ui\.saved\) return line\('pending', 'Saved'\);/);
   assert.match(app, /if \(live\.changes\) ui\.saved = false;/);
-  const main = readFileSync(new URL('../src/editor/main.js', import.meta.url), 'utf8');
-  assert.match(main, /ui\.saved = !store\.dirtyFiles\(\)\.length;/);
+  // (Saved follows what is left unsaved after a save: save-flow.test.mjs)
 });
 
-test("G16: Saved is set before markSaved, and the badge keeps Unsaved changes' width", () => {
-  const main = readFileSync(new URL('../src/editor/main.js', import.meta.url), 'utf8');
-  const save = main.slice(main.indexOf('await dataLayer.save(sent);'), main.indexOf('saves++;'));
-  assert.ok(save.indexOf('ui.saved = true;') < save.indexOf('store.markSaved('));
+test("G16: the badge keeps Unsaved changes' width", () => {
+  // (Saved is set before the store announces the save: save-flow.test.mjs)
   const app = readFileSync(new URL('../src/editor/svelte/App.svelte', import.meta.url), 'utf8');
   assert.match(app, /min-width: 16ch; \/\/ "Unsaved changes"/);
 });

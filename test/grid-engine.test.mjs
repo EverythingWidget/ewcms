@@ -48,8 +48,6 @@ test("the overlay arranges an open template's item: its own [data-tw] widgets, n
   assert.match(read('src/editor/overlay-select.js'), /if \(tplOpen\(\)\) onpick\(null\);/);
   // its phone rows are its desktop rows halved: no bottom edge on the phone
   assert.match(read('src/editor/overlay-rows.js'), /!\(tplOpen\(\) && isPhone\(\)\)/);
-  // the writes: main.js finds the widget in the template's file (/sections/0)
-  assert.match(read('src/editor/main.js'), /ui\.target\?\.kind === 'item-template'\s+\? 0/);
 });
 
 test('flowAreas: an item template item passes its own widget elements and ids', () => {

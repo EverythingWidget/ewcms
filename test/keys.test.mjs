@@ -45,16 +45,6 @@ function key(k, mods = {}, target = { closest: () => null }) {
 }
 
 test('keys: one handler, in the editor window and for the preview (its forwarded keys)', () => {
-  const main = src('main.js');
-  assert.match(main, /const onKey = createKeys\(\{ store, bridge, overlay, save, widgetAt \}\);/);
-  assert.match(main, /window\.addEventListener\('keydown', onKey\);\s*bridge\.on\('key', onKey\);/);
-  assert.match(main, /watchMod\(window\);/);
-  assert.match(
-    main,
-    /pointer\.attach\(bridge\.doc\.defaultView\);\s*watchMod\(bridge\.doc\.defaultView\);/,
-  );
-  // no second dispatcher, Ctrl/Cmd tracker or Delete-link handler elsewhere
-  assert.doesNotMatch(main, /function selectionKey|const trackMod|overlay\.deleteLink\(\)/);
   const app = src('svelte/App.svelte');
   assert.doesNotMatch(app, /function onKey|onkeydown=|bridge\.on\('key'/);
   // (the overlay and its parts: overlay-*.js)

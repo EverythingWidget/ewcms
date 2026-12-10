@@ -178,7 +178,7 @@ test('the properties a template uses are listed once, first use first', () => {
 });
 
 test('the editor: a Templates area, its own target, Edit template, no shift', () => {
-  // Templates: an entry per template file (main.js), its row opens it
+  // Templates: an entry per template file, its row opens it (target-nav.test.mjs)
   const pages = [
     { kind: 'item-template', id: 'tpl-ab12', title: 'People card', path: '/__template/tpl-ab12/' },
   ];
@@ -197,12 +197,7 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
     read('src/editor/svelte/TemplatesPanel.svelte'),
     /<PagesList \{live\} \{actions\} area="templates" \/>/,
   );
-  const main = read('src/editor/main.js');
   assert.match(read('src/editor/lib/page-entries.js'), /kind: 'item-template'/);
-  assert.match(
-    main,
-    /item\.kind === 'item-template' \|\| item\.kind === 'synced'\) bridge\.navigate\(item\.path\)/,
-  );
   // the panel: one section (no tabs), its settings in the page settings dialog
   const panel = read('src/editor/svelte/TemplatePanel.svelte');
   assert.doesNotMatch(panel, /'properties'|Style tab|<ListField|<TemplateGridRows/);
@@ -410,9 +405,7 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
   const bridge = read('src/editor/preview-edit.js');
   assert.match(bridge, /oneLineBody/);
   assert.match(bridge, /templateIdOf\(rich\.file\)/);
-  const main = read('src/editor/main.js');
-  assert.match(main, /templates: typed \? \[\] : files\.map\(templateIdOf\)/);
-  assert.match(main, /pushDraft\(\{ templates: \[id\] \}\)/);
+  // (a template's rich text sent as a draft, a template's edit shown in place: preview-sync.test.mjs)
 });
 
 test('a template is one section: the editor edits its file, its widgets at /sections/0/widgets', async () => {

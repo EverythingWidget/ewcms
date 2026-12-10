@@ -57,7 +57,6 @@ test('the preview tag starts with the Auto toggle: off, on (`64×auto`), a fixed
   );
   // a click: Auto ↔ Rows (the rows it shows), one setWidget (one undo step)
   assert.match(css, /onsize\(ui\.widget, auto \? 'rows' : 'auto'/);
-  assert.match(src('main.js'), /onsize\(id, size, rows\) \{[^]*?setWidget\(store/);
 });
 
 test('the size text', () => {

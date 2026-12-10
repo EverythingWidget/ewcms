@@ -168,13 +168,8 @@ test("the editor's preview: a page's palette and the header's rows in place, no 
   assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'A', page: '/x/' }] } }));
   assert.equal(needsReload([HEADER], { header: false }), false);
   assert.equal(needsReload([HEADER]), true);
-  const main = read('editor/main.js');
-  assert.match(main, /const header = files\.includes\(HEADER\) && headerMoved\(\);/);
-  assert.match(
-    main,
-    /if \(files\.includes\(page\) \|\| files\.includes\(HEADER\)\) applyLook\(\);/,
-  );
-  assert.match(main, /headerSeen = headerKey\(store\.current\);/);
+  // (the editor reloads the preview for a label that comes or goes, not for one typed:
+  // preview-sync.test.mjs)
 });
 
 test("the page's Style tab: five full-width rows, the site's dimmed, its own bright with the reset", () => {

@@ -65,10 +65,5 @@ test('a page opened shows its own sections at once, not the previous page behind
   // a page the preview went to by itself (a link, the URL): the preview's page
   assert.equal(targetFile({ kind: 'page', path: '/' }, home), 'pages/pag-home.json');
   assert.equal(targetFile({ kind: 'page', path: '/' }, null), '');
-  // pickTarget sets the page's file before the preview navigates; 'navigate' hands it back
-  const main = read('src/editor/main.js');
-  const pick = main.slice(main.indexOf('function pickTarget('));
-  const set = pick.indexOf('ui.target = route ? { ...item, file: pageFileOf(route.pid) } : item;');
-  assert.ok(set > 0 && set < pick.indexOf('bridge.navigate(to)'));
-  assert.match(main, /if \(ui\.target\?\.kind !== 'part'\) ui\.target = shownPage\(path, ui\.target\);/);
+  // (pickTarget sets the page's file before the preview navigates: target-nav.test.mjs)
 });

@@ -230,42 +230,15 @@ test('swapWidget: a Text edit ended swaps only its widget, its section and the o
   assert.equal(swapWidget(document, store, html, view, 'wdg-zz'), false);
 });
 
-test('the editor: in place by default, a reload only by the rule, on Save too', () => {
-  const main = read('src/editor/main.js');
-  // one rule, no hand-set reload flags
-  assert.match(main, /reload: needsReload\(files, \{ routes, site, header \}\)/);
-  assert.doesNotMatch(main, /refreshPending|refresh: /);
-  assert.doesNotMatch(main, /files\.some\(templateIdOf\)\s*,?\s*\n?\s*sources:/);
-  // an item template's or a source's sections: rendered again in place after the draft
-  assert.match(
-    main,
-    /else if \(uses\.templates\.length \|\| uses\.sources\.length\) renderUses\(uses\)/,
-  );
-  assert.match(main, /sectionsUsing\(doc, \{ templates, sources \}, content\.templates\)/);
-  // Save: no reload unless the rule (or a moved slug: navigate)
-  assert.match(
-    main,
-    /if \(moved\) bridge\.navigate\(moved\);\s*else if \(reload && bridge\.path\(\)\) bridge\.reload\(\);/,
-  );
-  // menu edits carry no reload flag of their own (the rule covers header.json)
+test('menu edits carry no reload flag of their own (the rule covers header.json)', () => {
+  // (the editor reloads the preview only by the rule, on Save too: preview-sync.test.mjs,
+  // save-flow.test.mjs)
   for (const f of ['PagesList', 'AddPageModal', 'HeaderPart'])
     assert.doesNotMatch(
       read(`src/editor/svelte/${f}.svelte`),
       /set\(HEADER,[^;]*structure: true/,
       f,
     );
-});
-
-test('G13: a content change re-renders the section in place, unless its text was patched in', () => {
-  const main = read('src/editor/main.js');
-  assert.match(main, /syncSections\(\{ structure: !typed \}, root\);/);
-  assert.doesNotMatch(main, /structure && !typed/);
-  // the targeted patch first (it marks the section rendered); the full scan only when it didn't
-  assert.ok(
-    main.indexOf('patchTexts(root, store, edits, bridge.patchText') <
-      main.indexOf('syncSections({ structure: !typed }, root)'),
-  );
-  assert.match(main, /if \(patched\) bridge\.applyCurtain\(\);\s*else\s*bridge\.applyTexts\(/);
 });
 
 /** A page with one section: a button (its label marked) and a hero (its name in words). */

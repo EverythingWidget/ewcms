@@ -80,7 +80,6 @@ test('Add widget waits for the preview to settle; Auto measured, not its stored 
   assert.match(panel, /shownRowsIn\(/);
   assert.match(shown, /classList\.contains\('wgt--auto'\)\s*\?\s*0/);
   assert.match(shown, /getBoundingClientRect\(\)\.height \/ cell/);
-  assert.match(read('src/editor/main.js'), /hooks\.settled = async/);
 });
 
 test('a new List starts on None (its empty state); a default source only when the site has it (F20)', () => {

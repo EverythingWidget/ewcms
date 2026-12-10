@@ -98,23 +98,8 @@ test('Used in N lists: Lists on pages, the header, the footer and in templates; 
   assert.equal(usesLabel(3), 'Used in 3 lists');
 });
 
-test('wired: Edit template pushes, Back pops, going elsewhere clears; the head shows both', () => {
-  const main = read('src/editor/main.js');
-  assert.match(main, /ui\.openTemplate = \(id, \{ back = false \} = \{\}\)/);
-  assert.match(main, /back \? pushOrigin\(ui\.originStack, originHere\(\)\) : \[\]/);
-  assert.match(main, /function returnToOrigin\(\)/);
-  assert.match(main, /popOrigin\(ui\.originStack\)/);
-  // cleared: another target, another panel, browse, a page that isn't a template's
-  assert.match(
-    main,
-    /function pickTarget\(item, path\) \{\n {2}if \(!item\) return;\n {2}ui\.originStack = \[\];/,
-  );
-  assert.match(main, /if \(panel !== EDIT_PANEL\) ui\.originStack = \[\];/);
-  assert.match(main, /function toBrowse\(\) \{\n {2}ui\.originStack = \[\];/);
-  assert.match(
-    main,
-    /else if \(!templateOfPath\(path\) && !syncedOfPath\(path\)\) ui\.originStack = \[\];/,
-  );
+test('wired: the head shows where Back goes and what the template is used by', () => {
+  // (Edit template pushes, Back pops, going elsewhere clears: target-nav.test.mjs)
   assert.match(read('src/editor/svelte/ui.svelte.js'), /originStack: \[\],/);
   const head = read('src/editor/svelte/PageHead.svelte');
   assert.match(head, /actions\.returnToOrigin\?\.\(\)\)\s*\|\|\s*list\(\)/);
@@ -140,17 +125,8 @@ test('a List inside a template gets Edit template; Back returns to that template
   assert.match(twf, /withFile="template"/);
   const actions = read('src/editor/svelte/TemplateActions.svelte');
   assert.match(actions, /ui\.openTemplate\?\.\(templateId, \{ back: true \}\)/);
-  // Back pops onto the template it was opened from, not Templates or the page above it
-  const main = read('src/editor/main.js');
-  assert.match(main, /target\.kind === 'item-template'/);
-  assert.match(
-    main,
-    /target\.kind === 'item-template' \|\| target\.kind === 'synced'\s*\? ui\.pages\.find\(\(i\) => i\.kind === target\.kind && i\.id === target\.id\)/,
-  );
-  assert.match(
-    main,
-    /t\.kind === 'item-template' \? store\.current\[templateFile\(t\.id\)\]\?\.name \|\| t\.title/,
-  );
+  // (Back pops onto the template it was opened from, not Templates or the page above it:
+  // target-nav.test.mjs)
   // the subtitle is only the parent path (never the template open)
   assert.deepEqual(
     originCrumbs([people, album], (id) => ({ 'tpl-acrp': 'Album card' })[id]).map((c) => c.label),

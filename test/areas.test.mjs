@@ -141,10 +141,6 @@ test('the editor opens on the areas; only Pages, Header and Footer edit', async 
   const { ui } = await loadUi();
   assert.equal(ui.panel, 'areas');
   assert.equal(ui.mode, 'browse');
-  assert.match(
-    src('main.js'),
-    /else if \(panel !== EDIT_PANEL && ui\.mode !== 'browse'\) setMode\('browse'\);/,
-  );
 });
 
 test('AreaList: a card per area (20px icon in a 36px column), Coming soon disabled', () => {

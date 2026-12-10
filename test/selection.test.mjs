@@ -31,9 +31,6 @@ test('pop-up: a single click only selects; one selected swaps it, none or severa
     'double click opens',
   );
   assert.match(ov, /onopen\?\.\(id\)/);
-  const main = src('main.js');
-  // a selection box (or Ctrl+click) never opens the pop-up
-  assert.match(main, /onselect\(ids\) \{\s*closePopup\(\);/);
   assert.match(src('svelte/ContentPanel.svelte'), /ui\.popup && groups\.find/);
 });
 
@@ -71,7 +68,6 @@ test('the panel card and the preview both select a section through selectSection
   const ov = src('overlay-select.js');
   assert.match(ov, /if \(b\.box \|\| b\.mod\) return;/);
   assert.match(ov, /else onsectionpick\(b\.sec\.dataset\.sec\)/);
-  assert.match(src('main.js'), /onsectionpick\(id\) \{\s*selectSection\(id\);/);
 });
 
 test('sections or widgets: selecting one kind clears the other', async () => {
@@ -98,7 +94,6 @@ test("a save's reload restores the selection quietly: no pop-up opens", async ()
   assert.deepEqual(ui.selection, { edit: 'pages/pag-home.json#/title' });
   const b = src('preview-runtime.js');
   assert.match(b, /emit\('pick', el, sel\.kind, \{ quiet: true \}\)/);
-  assert.match(src('main.js'), /bridge\.on\('pick', pickElement\)/);
   assert.match(src('svelte/ContentPanel.svelte'), /if \(!edit \|\| quiet\) return;/);
 });
 
@@ -108,12 +103,7 @@ test('the preview pick and hover live in ui only: the bridge reports them, keeps
   assert.doesNotMatch(b, /\bselect\(el, kind|setHover\(/);
   // the hover box: an element row's (ui.hoverEl, hoverElement); the preview only clears it
   assert.match(src('preview-pointer.js'), /emit\('hover', null\)/);
-  const m = src('main.js');
-  assert.doesNotMatch(m, /bridge\.(select|selected)\b|on\('select'/);
-  assert.match(m, /bridge\.on\('hover', hoverElement\)/);
-  assert.match(m, /bridge\.clicksChanged\(\);\s*clearPick\(\);/);
   // what a click does: previewClicks() only, read by the bridge (no copy of its own)
-  assert.match(m, /labelFor: \(p\) => labelFor\(store, p\),[\s\S]{0,80}clicks: previewClicks,/);
   assert.match(b, /clicks = \(\) => 'visitor',/);
   assert.doesNotMatch(b, /let clicks|clicks = next|setClickMode|\bclicks (===|!==)/);
   const u = src('svelte/ui.svelte.js');

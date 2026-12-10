@@ -131,25 +131,7 @@ test("what the render shows differently when emptied still renders: a Form's tex
   assert.match(widgetHtml(html, 'wdg-form'), /cform__text[^>]*>[^<]+</);
 });
 
-test('typing in main.js: the patch first (a CSS variable: the rows again), no full text scan', () => {
-  const main = read('src/editor/main.js');
-  assert.match(
-    main,
-    /patchTexts\(root, store, edits, bridge\.patchText, \{ layout: relayout, href: linkHref \}\)/,
-  );
-  assert.match(
-    main,
-    /function relayout\(\) \{\s*bridge\.api\?\.reflow\?\.\(\);\s*bridge\.api\?\.refresh\?\.\(\);/,
-  );
-  assert.match(main, /if \(patched\) bridge\.applyCurtain\(\);\s*else\s*bridge\.applyTexts\(/);
-});
-
-test('a patched edit: syncSections is skipped (no section key compared, nothing rendered)', () => {
-  const main = read('src/editor/main.js');
-  assert.match(
-    main,
-    /href: linkHref \}\),?\s*\);\s*(\/\/[^\n]*\n\s*)*if \(!patched\)\s*for \(const root of roots\)\s*if \(files\.includes\(root\.dataset\.pageFile\)\)\s*(\/\/[^\n]*\n\s*)*syncSections\(\{ structure: !typed \}, root\);/,
-  );
+test('a patched edit leaves nothing for a section pass to render', () => {
   // what the skipped syncSections would have found: nothing stale (the patch marked it rendered)
   const p = preview();
   assert.equal(p.set('0/title', 'Eve Noor'), true);

@@ -105,23 +105,9 @@ test('F80: storage full or blocked: nothing thrown, nothing kept', () => {
   assert.deepEqual(writeDraft(store, full, KEY), []);
 });
 
-test('F80: a failed save is a window until dismissed (not a toast); the copy is wired, no autosave', () => {
-  const main = read('src/editor/main.js');
-  const save = main.slice(
-    main.indexOf('async function save('),
-    main.indexOf(
-      '// ---------------------------------------------------------------- changes on disk',
-    ),
-  );
-  assert.match(save, /openSaveFailed\(\{ message: err\.message, files: dirty \}\)/);
-  assert.doesNotMatch(save, /toast\(`Save failed/);
-  // the copy: written on edits, cleared by a save that leaves nothing unsaved or by Discard
-  assert.match(main, /store\.on\(\(\) => \{\s*clearTimeout\(copyTimer\);/);
-  assert.match(main, /function discardDraft\(\) \{[^}]*clearDraft\(localStorage, draftAt\)/);
-  assert.match(main, /readDraft\(localStorage, draftAt\)/);
-  // never a save of its own: only save() calls dataLayer.save
-  assert.equal(main.match(/dataLayer\.save\(/g).length, 1);
-  assert.match(main, /offering = true;\s*openUnsavedEdits\(\{/);
+test('F80: the failed-save and unsaved-edits windows', () => {
+  // (a failed save opens the window, the copy is written on edits and cleared by a save or Discard,
+  // and nothing saves by itself: save-flow.test.mjs)
   const failed = read('src/editor/svelte/SaveFailedModal.svelte');
   assert.match(failed, /role="alertdialog"/);
   assert.match(failed, /\{@attach modal\('saveFailed'\)\}/);

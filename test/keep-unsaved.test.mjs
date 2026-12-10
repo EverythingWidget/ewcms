@@ -49,11 +49,8 @@ test('unsaved edits kept over a dev-server reload, put back as one undo step', (
   assert.equal(keepUnsaved(later, memory()), false);
 });
 
-test('content writes never full-reload; the editor wires the keep', () => {
+test('content writes never full-reload', () => {
   const plugin = read('src/cli/vite-plugin-static-site.mjs');
   assert.match(plugin, /if \(content\) return \[\];/);
-  const main = read('src/editor/main.js');
-  assert.match(main, /vite:beforeFullReload', \(\) => keepUnsaved\(store, sessionStorage\)/);
-  assert.match(main, /restoreUnsaved\(store, sessionStorage\)/);
   assert.match(read('src/editor/svelte/App.svelte'), /!keptForReload\(\)/);
 });

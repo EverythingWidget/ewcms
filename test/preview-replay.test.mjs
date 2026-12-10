@@ -1,5 +1,5 @@
 // Switching areas (Pages, back to the areas, Theme, ...) tells the preview what its clicks do
-// (main.js setPanel → applyClicks → bridge.clicksChanged). The page's animations stop
+// (target-nav.js setPanel → applyClicks → bridge.clicksChanged). The page's animations stop
 // (api.freeze) only into arrange clicks and play again (api.unfreeze) only out of them: both
 // revert and play the page's animations again, which looked like a reload of the preview on
 // every area switch while the clicks stayed the visitor's.

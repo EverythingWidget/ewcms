@@ -49,7 +49,7 @@ const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/pag-boha.jso
 const content = contentFromFiles(files);
 const aboutId = Object.values(content.pages).find((p) => p.id && p.id !== base.id)?.id;
 
-/** The editor's link resolver (main.js linkHref): the site's routes and sources. */
+/** The editor's link resolver (preview-sync.js linkHref): the site's routes and sources. */
 const href = (link) => hrefOf({ ...content, routes: getRoutes(content, { unbuilt: true }) }, link);
 
 const two = () => [
@@ -507,21 +507,12 @@ test('re-render decisions live in renderOnChange only: no editor file renders a 
           : [],
     );
   const editor = walk('src/editor').filter((f) => !f.includes('/server/'));
-  // the only callers of the preview's render, and of the swap that follows it, are main.js
-  // (renderSections, syncBackdrop) and preview-render.js; the fields only say what is listed
   for (const f of editor) {
     const src = code(f);
-    if (f !== 'src/editor/main.js' && f !== 'src/editor/preview-render.js') {
-      assert.doesNotMatch(src, /\bpreviewSections\(|\brenderPreview\(|\bpreviewHtml\(/, f);
-      assert.doesNotMatch(src, /\brenderSections\(|\bsyncSections\(/, f);
-    }
     // no hand-written field list: a render is decided by renderKeyOf (widgets/index.js)
     if (f !== 'src/editor/layout-sync.js')
       assert.doesNotMatch(src, /\bkindOf\b|\brenderKeyOf\b/, f);
   }
-  const main = code('src/editor/main.js');
-  assert.equal(main.match(/\brenderPreview\(/g).length, 1, 'renderSections');
-  assert.equal(main.match(/\bpreviewHtml\(/g).length, 1, 'syncBackdrop');
   // the widgets' own render keys are the one list: layout-sync asks for them, nothing else does
   const sync = code('src/editor/layout-sync.js');
   assert.match(sync, /renderKeyOf\(widget\)/);
