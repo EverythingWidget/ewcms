@@ -3,6 +3,7 @@
   // [param], the source its items come from: the one pair Add page and page settings share.
   import Field from './Field.svelte';
   import Hint from './Hint.svelte';
+  import { grow } from '../lib/grow.js';
   import { isTemplate, sourceIds } from '../../render/files.js';
   import { editorName } from '../lib/editor-name.js';
 
@@ -41,8 +42,11 @@
     />
     {@render children?.()}
   </div>
-  {#if error || note}<Hint flush class={['slug__note', error && 'is-error']}>{error || note}</Hint
-    >{/if}
+  {#if error || note}
+    <div class="slug__note-wrap" transition:grow>
+      <Hint flush class={['slug__note', error && 'is-error']}>{error || note}</Hint>
+    </div>
+  {/if}
 </Field>
 {#if param}
   <Field
@@ -74,6 +78,10 @@
     @include muted;
     flex: none;
     font-size: var(--fs-base);
+  }
+
+  .slug__note-wrap {
+    display: flow-root;
   }
 
   :global(.slug__note) {

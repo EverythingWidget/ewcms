@@ -32,6 +32,8 @@ async function boot() {
       ].map((k) => [k, window[k]]),
     ),
   });
+  // linkedom has no Web Animations: Svelte transitions (grow) call element.animate
+  window.Element.prototype.animate ??= () => ({ cancel() {}, finished: Promise.resolve() });
   // linkedom calls a listener with `this` unset to the node it was added on: Svelte's delegated
   // events need it
   const EventTarget = Object.getPrototypeOf(window.Node.prototype).constructor;

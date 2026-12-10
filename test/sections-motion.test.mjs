@@ -197,8 +197,8 @@ test("opening and closing a widget card and its element list: the Collapsible's 
     const t = grow({ offsetHeight: 120 });
     assert.equal(t.duration, OPEN.duration * 1000);
     assert.equal(t.easing, cubicOut);
-    assert.equal(t.css(0.5), 'height: 60px; overflow: hidden;');
-    assert.equal(t.css(1), 'height: 120px; overflow: hidden;');
+    assert.equal(t.css(0.5), 'height: 60px; opacity: 0.5; overflow: hidden;');
+    assert.equal(t.css(1), 'height: 120px; opacity: 1; overflow: hidden;');
     // reduced motion: no animation
     globalThis.matchMedia = () => ({ matches: true });
     assert.deepEqual(grow({ offsetHeight: 120 }), { duration: 0 });

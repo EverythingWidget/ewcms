@@ -69,8 +69,8 @@ test('ErrorRow uses the shared grow transition, flow-root, and reduced motion is
     const t = grow({ offsetHeight: 40 });
     assert.equal(t.duration, OPEN.duration * 1000);
     assert.equal(t.easing, cubicOut);
-    assert.equal(t.css(0), 'height: 0px; overflow: hidden;');
-    assert.equal(t.css(1), 'height: 40px; overflow: hidden;');
+    assert.equal(t.css(0), 'height: 0px; opacity: 0; overflow: hidden;');
+    assert.equal(t.css(1), 'height: 40px; opacity: 1; overflow: hidden;');
     globalThis.matchMedia = () => ({ matches: true });
     assert.deepEqual(grow({ offsetHeight: 40 }), { duration: 0 });
   } finally {

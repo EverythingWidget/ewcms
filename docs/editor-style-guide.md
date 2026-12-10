@@ -188,8 +188,9 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
   `+ add property`, `Search items`).
 - **⚑ Variants: hand-made inputs outside Field.** `AddPageModal`, `MakeSyncedModal` and
   `FirstRunModal` write `<input class="tf__input">` inside a Field's `children`.
-- **Slug note (#45):** `SlugField` renders its note line only when there is an error or a note.
-  It no longer keeps an empty line reserved.
+- **Slug note (#45 follow-up):** `SlugField` renders its note line only when there is an error
+  or a note. It opens and closes with the shared `grow` transition (height and opacity,
+  `--dur-base`), so its space is not reserved.
 
 ---
 

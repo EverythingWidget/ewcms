@@ -4,11 +4,11 @@ import { T } from '../ui-tokens.js';
 export const OPEN = { duration: parseFloat(T.durBase), ease: 'power2.out' };
 
 export function grow(node) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { duration: 0 };
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return { duration: 0 };
   const h = node.offsetHeight;
   return {
     duration: OPEN.duration * 1000,
     easing: cubicOut,
-    css: (t) => `height: ${t * h}px; overflow: hidden;`,
+    css: (t) => `height: ${t * h}px; opacity: ${t}; overflow: hidden;`,
   };
 }
