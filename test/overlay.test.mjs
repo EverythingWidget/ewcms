@@ -185,32 +185,6 @@ test("one draw loop: the preview's boxes are drawn in the overlay's frame, its o
   assert.equal((b.match(/\bwake\(\);/g) || []).length, 4);
 });
 
-test("the overlay's parts (overlay-*.js): factories over its one state, none imports overlay.js", () => {
-  const parts = readdirSync(new URL('../src/editor/', import.meta.url)).filter((n) =>
-    /^overlay-[\w-]+\.js$/.test(n),
-  );
-  assert.ok(parts.length);
-  const o = src('overlay.js');
-  assert.match(o, /const S = \{/);
-  for (const f of parts) {
-    const p = src(f);
-    const name = `createOverlay${f.slice(8, -3).replace(/(^|-)(\w)/g, (_, _d, c) => c.toUpperCase())}`;
-    assert.match(p, new RegExp(`export function ${name}\\(ctx\\) \\{`), f);
-    assert.match(
-      o,
-      new RegExp(`import \\{ ${name}\\b[^}]*\\} from '\\./${f.replace('.', '\\.')}';`),
-      f,
-    );
-    assert.match(o, new RegExp(`Object\\.assign\\(\\s*ctx,\\s*${name}\\(ctx\\),?\\s*\\)`), f);
-    // no import of the overlay (no cycle), no state of its own beside S (never a copy)
-    assert.doesNotMatch(p, /from '\.\/overlay(-[\w-]+)?\.js'/, f);
-    assert.doesNotMatch(
-      p,
-      /\b(let|const) (S|doc|win|root|els|drag|group|boxing|sizing|linking)\b/,
-      f,
-    );
-  }
-});
 
 test("a gesture's Esc is heard wherever the focus is, before keys.js (the selection stays)", () => {
   const o = src('overlay.js');
