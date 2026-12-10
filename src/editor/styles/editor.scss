@@ -576,8 +576,7 @@ dialog.modal__box {
 }
 
 .modal__box {
-  width: min(520px, calc(100vw - 32px));
-  padding: var(--space-5);
+  padding: 0;
   border-radius: var(--radius-2xl);
   @include surface(var(--c-card), $quiet: 45%);
   background: var(--c-card);
@@ -592,12 +591,6 @@ dialog.modal__box {
   font-weight: 400;
   font-size: var(--fs-3xl);
   line-height: 1.05;
-}
-
-.modal__actions {
-  @include row(var(--space-4));
-  justify-content: flex-end;
-  margin-top: var(--space-4);
 }
 
 .entrance-curtain {

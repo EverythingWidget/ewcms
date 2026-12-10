@@ -1,12 +1,11 @@
 <script>
   import Input from './Input.svelte';
-  import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
-  import ExplorerHead from './ExplorerHead.svelte';
+  import Modal from './Modal.svelte';
   import ListItemRow from './ListItemRow.svelte';
   import NewSourceForm from './NewSourceForm.svelte';
   import { ui } from './ui.svelte.js';
-  import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import { argsOf, closeModal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
   import { editorName, itemCount } from '../lib/editor-name.js';
 
@@ -77,22 +76,20 @@
   <ListItemRow tone="modal" {...props} {editLabel} onedit={onsource ? onedit : undefined} />
 {/snippet}
 
-<dialog
-  class="modal__box item-modal"
-  aria-label={label}
-  bind:this={dialog}
-  {@attach closeOnOutsideClick}
-  {@attach modal('itemModal', { onopen })}
+<Modal
+  name="itemModal"
+  size="m"
+  class="item-modal"
+  flush
+  bind:dialog
+  {onopen}
+  title={label}
+  icon="fa-database"
+  crumbs={source ? [{ label: editorName(source) }] : []}
+  sep="/"
+  back={source ? 'Back to sources' : ''}
+  onback={() => enter('')}
 >
-  <ExplorerHead
-    title={label}
-    icon="fa-database"
-    crumbs={source ? [{ label: editorName(source) }] : []}
-    sep="/"
-    back={source ? 'Back to sources' : ''}
-    onback={() => enter('')}
-    onclose={() => closeModal('itemModal')}
-  />
   <div class="item-modal__body">
     {#if source || !noSources}
       <Input
@@ -163,22 +160,10 @@
       {/if}
     </div>
   </div>
-</dialog>
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  dialog.item-modal {
-    width: min(480px, 92vw);
-    max-height: min(560px, calc(100vh - 64px));
-    padding: 0;
-    overflow: hidden;
-
-    &[open] {
-      display: flex;
-      flex-direction: column;
-    }
-  }
 
   .item-modal__body {
     display: flex;

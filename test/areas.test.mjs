@@ -236,10 +236,6 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
 
 test('the About window: the update (offer, installing, restarting, done, error) or Up to date, then ewcms', () => {
   const m = src('svelte/AboutModal.svelte');
-  // Media's and Sources' window: ExplorerHead, the box with no padding, header + body
-  assert.match(m, /<ExplorerHead title="About" icon="fa-circle-info"/);
-  assert.match(m, /dialog\.about-modal \{\s*width: min\(520px, calc\(100vw - 32px\)\);/);
-  assert.match(m, /grid-template-rows: auto minmax\(0, 1fr\);\s*padding: 0;/);
   for (const s of [
     'Update available',
     '{info.current} → {info.latest}',

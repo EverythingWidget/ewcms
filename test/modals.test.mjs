@@ -174,7 +174,7 @@ const MODALS = {
   about: 'AboutModal',
 };
 
-test('each modal is mounted once, in App.svelte, and is a <dialog> on the stack', () => {
+test('each modal is mounted once, in App.svelte, and is the Modal block on the stack', () => {
   assert.deepEqual(Object.keys(MODALS), m.MODALS);
   const app = read('App.svelte');
   const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'));
@@ -183,15 +183,10 @@ test('each modal is mounted once, in App.svelte, and is a <dialog> on the stack'
     assert.deepEqual(mounts, ['App.svelte'], comp);
     assert.equal(app.match(new RegExp(`<${comp}[\\s/>]`, 'g')).length, 1, comp);
     const src = read(`${comp}.svelte`);
-    // the small windows use the Modal block (Modal.svelte: the <dialog> on the stack)
-    const viaModal = /import Modal from '\.\/Modal\.svelte'/.test(src);
-    assert.match(viaModal ? read('Modal.svelte') : src, /<dialog/, comp);
-    assert.match(
-      viaModal ? read('Modal.svelte') : src,
-      viaModal ? /\{@attach modal\(name/ : new RegExp(`\\{@attach modal\\('${name}'`),
-      comp,
-    );
-    if (viaModal) assert.match(src, new RegExp(`<Modal\\s+name="${name}"`), comp);
+    // every window is the Modal block (Modal.svelte: the <dialog> on the stack), under its name
+    assert.doesNotMatch(src, /^\s*<dialog\b/m, `${comp}: its own <dialog>`);
+    assert.match(src, /import Modal from '\.\/Modal\.svelte'/, comp);
+    assert.match(src, new RegExp(`<Modal\\s+name="${name}"`), comp);
     assert.doesNotMatch(src, /export (async )?function open\b/, comp); // opened through state
   }
   // showModal only in modals.svelte.js (its order is the stack's)
@@ -199,19 +194,6 @@ test('each modal is mounted once, in App.svelte, and is a <dialog> on the stack'
   // the item modal's field is its own component; Sources has no reopen workaround
   assert.doesNotMatch(read('SourceField.svelte'), /<dialog/);
   assert.doesNotMatch(read('SourcesModal.svelte'), /let after|then\?\.\(\)/);
-});
-
-test("names: each modal's box is modal__box <name>-modal", () => {
-  assert.match(read('AddPageModal.svelte'), /<Modal\s+name="addPage"\s+title="Add page"\s+class="add-page-modal"/);
-  assert.match(read('MakeSyncedModal.svelte'), /<Modal\s+name="makeSynced"\s+title="Make synced"\s+class="make-synced-modal"/);
-  assert.match(read('Modal.svelte'), /class=\{\['modal__box', cls\]\}/);
-  assert.match(read('PublishModal.svelte'), /class="modal__box publish-modal"/);
-  assert.match(read('MediaModal.svelte'), /'media-modal'/);
-  assert.match(read('SourcesModal.svelte'), /modal__box sources-modal/);
-  assert.match(read('AboutModal.svelte'), /class="modal__box about-modal"/);
-  assert.match(read('WidgetsModal.svelte'), /class="modal__box widgets-modal"/);
-  assert.match(read('ItemModal.svelte'), /class="modal__box item-modal"/);
-  assert.match(read('PreviewModal.svelte'), /class="modal__box preview-modal"/);
 });
 
 test('Esc in the editor closes the modal in front only', () => {

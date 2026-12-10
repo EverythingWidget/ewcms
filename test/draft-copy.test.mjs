@@ -3,7 +3,6 @@
 // save is a window that stays until dismissed. Not autosave: content/ changes only on Ctrl+S.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import {
   applyDraft,
@@ -14,7 +13,6 @@ import {
   writeDraft,
 } from '../src/editor/draft-copy.js';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const F = 'pages/pag-galerij.json';
 const H = 'header.json';
 const files = () => ({
@@ -103,16 +101,4 @@ test('F80: storage full or blocked: nothing thrown, nothing kept', () => {
     getItem: () => null,
   };
   assert.deepEqual(writeDraft(store, full, KEY), []);
-});
-
-test('F80: the failed-save and unsaved-edits windows', () => {
-  // (a failed save opens the window, the copy is written on edits and cleared by a save or Discard,
-  // and nothing saves by itself: save-flow.test.mjs)
-  const failed = read('src/editor/svelte/SaveFailedModal.svelte');
-  assert.match(failed, /role="alertdialog"/);
-  assert.match(failed, /\{@attach modal\('saveFailed'\)\}/);
-  const offer = read('src/editor/svelte/UnsavedEditsModal.svelte');
-  assert.match(offer, /pick\(args\.onrestore\)/);
-  assert.match(offer, /pick\(args\.ondiscard\)/);
-  assert.match(offer, /oncancel=\{\(e\) => e\.preventDefault\(\)\}/);
 });

@@ -220,9 +220,10 @@ caret, crumbs…, 26 files).
   `wide` is full width (Add section, the ⋯ menu items).
 - **Hover and press:** fill changes only, nothing moves. Pressed is `--selected-bg` with a glow.
   Disabled is `--o-disabled`.
-- **Button rows in a window:** `.modal__actions` is a flex row, right-aligned, 16px gap, 16px
-  above. The order is secondary first, then primary (Cancel · Add; Later · Start; Discard ·
-  Restore). Page settings has only Close.
+- **Button rows in a window:** `Modal`'s footer (`.modal__foot`, `actions`) is one 56px bar with a top
+  line, the buttons right-aligned, 12px apart; a Hint (`note`) sits at its start (Widgets' hint,
+  Media's "N picked"). The order is secondary first, then primary (Cancel · Add; Later · Start;
+  Discard · Restore). A footer keeps only real actions: Page settings has none.
 - **Row buttons (#45):** ghost icon buttons, packed to the right with no empty placeholders. The
   gear is last, so delete sits next to it. Pages and Templates rows (`PagesList`) show
   Duplicate · Delete · gear. They rest faint and brighten with the row (`row-actions` mixin:
@@ -261,11 +262,9 @@ caret, crumbs…, 26 files).
 
 - **Panel head** `BackHead` (`.back-head`, used by PageHead, AreaHead, ThemePanel): ← back, title
   (`--fs-base` 500, `--c-text-strong`) and its sub line, then `trailing` (the gear). Min height 32px.
-- **Window head** `ExplorerHead` (`.explorer-head`, used by About, Sources, Widgets, Item, Preview,
-  Media): optional ghost ←, `.modal__title` (display font) with crumbs and an icon, ghost ×.
-- **Small window head** `Modal`'s `<h3 class="modal__title">`: `--f-display`, `--fs-3xl`, 400
-  weight. It is also used by Publish, SaveFailed, UnsavedEdits and FirstRun, which write their
-  own `<dialog>`.
+- **Window head** `ExplorerHead` (`.explorer-head`, drawn by `Modal` for every window, or by
+  Media and Sources inside their panes): optional ghost ←, `.modal__title` (display font:
+  `--f-display`, `--fs-3xl`, 400 weight) with crumbs and an icon, ghost ×. Every window has the ×.
 - **Tabs** (`Tabs.svelte`): uppercase `--fs-sm` 600, 0.06em, quiet; the active tab has a 2px
   underline. Page tabs are Sections · Page motion · Style. The Header has Menu · Elements · Style,
   the widget popup Content · Layout, a section popup its own, and Media uses Tabs as a filter
@@ -335,14 +334,15 @@ Before #63 there were 11+ combinations:
 ## Dialogs, popups and popovers
 
 **Modals** (the stack in `modals.svelte.js`, mounted once in `App.svelte`, Esc closes the top one):
-`<dialog class="modal__box">`, `--c-card`, `--radius-2xl`, 24px padding, `::backdrop`
-`--black-a82`, fade in `--dur-base`.
+one `Modal.svelte`: `<dialog class="modal__box">`, `--c-card`, `--radius-2xl`, `::backdrop`
+`--black-a82`, fade in `--dur-base`; head, body, footer. One width formula,
+`min(size, calc(100vw - 32px))`.
 
-| Kind | Built with | Width | Users |
-| --- | --- | --- | --- |
-| Small form window | `Modal.svelte` (title, children, `actions`) | 400 (Add page, Make synced), 540 (Page settings) | AddPage, MakeSynced, PageSettings |
-| Small window, own `<dialog>` | `modal__box` + `.modal__title` + `.modal__actions` by hand | 400 (FirstRun), 440 max (SaveFailed, UnsavedEdits), default 520 (Publish) | Publish, SaveFailed, UnsavedEdits, FirstRun |
-| Explorer window | own `<dialog>` + `ExplorerHead` (+ `ExplorerSplit`) | 1100 Sources, 1040 Media, 1000 Widgets, 520 About, 480 Item, 420 Preview | About, Sources, Widgets, Item, Preview, Media |
+| Size | Width | Windows |
+| --- | --- | --- |
+| `s` | 400 | Add page, Make synced, First run, Save failed, Unsaved edits, Preview |
+| `m` | 520 | Publish, About, Item, Page settings |
+| `l` | 1040 | Sources, Media, Widgets |
 
 **Settings over the preview:** `SettingsPopup.svelte` (380px, draggable header with icon, name,
 Locate and ×; `tone` widget or section; a connector line to its card). Used by WidgetPopup,
@@ -352,19 +352,12 @@ SectionPopup, HeaderPart and CustomCodeSlots.
 default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` opens one.
 
 **Page and template settings (#45):** a dialog (`PageSettingsModal`, built on `Modal`).
-- **Page:** Slug, then SEO (Title, Description, Social image, then the Search result and Social
-  card previews), then Advanced (Hide from search, Canonical URL).
+- **Page:** `SeoSection` owns all of it: the Slug, then one Collapsible "SEO" that holds Title,
+  Description, Social image, the Search result and Social card previews, and the "Advanced" part
+  (Hide from search, Canonical URL) at its end.
 - **Template:** Name and Whole item clickable.
 - **Opened from:** the gear on a Pages or Templates row, or the gear in the `.back-head`. Settings are
   not a tab.
-
-- **⚑ Variants: how a window is built.** `Modal.svelte` (3) vs a hand-written
-  `<dialog class="modal__box">` (10 files).
-- **⚑ Variants: window width.** 400, 420, 440, 480, 520, 540, 1000, 1040 and 1100. Two width formulas:
-  `min(Npx, calc(100vw - 32px))` and `min(Npx, 92vw)`.
-- **⚑ Variants: window header.** A display-font `.modal__title` alone (Modal, Publish, SaveFailed,
-  UnsavedEdits, FirstRun) vs `ExplorerHead` with crumbs and × (six windows). The small windows
-  have no ×; they close by a footer button, Esc or an outside click.
 
 ---
 

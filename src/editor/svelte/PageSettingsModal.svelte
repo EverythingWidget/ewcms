@@ -3,9 +3,8 @@
   // opened by the gear on a Pages / Templates row and in the .back-head (openPageSettings({ file, title })).
   import Modal from './Modal.svelte';
   import Field from './Field.svelte';
-  import Button from './Button.svelte';
   import SeoSection from './SeoSection.svelte';
-  import { argsOf, closeModal } from './modals.svelte.js';
+  import { argsOf } from './modals.svelte.js';
   import { templateIdOf } from '../../render/files.js';
   import { widgetType } from '../../widgets/index.js';
   import { itemSection } from '../../widgets/list/item-grid.js';
@@ -57,13 +56,4 @@
   {:else if file}
     <SeoSection {live} {file} actions={editor} />
   {/if}
-  {#snippet actions()}
-    <Button onclick={() => closeModal('pageSettings')}>Close</Button>
-  {/snippet}
 </Modal>
-
-<style lang="scss">
-  :global(dialog.page-settings-modal) {
-    width: min(540px, calc(100vw - 32px));
-  }
-</style>

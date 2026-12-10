@@ -1,7 +1,6 @@
 <script>
   import Input from './Input.svelte';
   import { plural } from '../lib/format.js';
-  import { closeOnOutsideClick } from '../lib/modal.js';
   import { showValue } from '../lib/show-value.js';
   import Button from './Button.svelte';
   import { tick } from 'svelte';
@@ -10,6 +9,7 @@
   import NewSourceForm from './NewSourceForm.svelte';
   import Tabs from './Tabs.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
+  import Modal from './Modal.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
   import ListItemRow from './ListItemRow.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
@@ -17,7 +17,7 @@
   import InfoHelp from './InfoHelp.svelte';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
   import { moveAt, movedIndex } from '../lib/reorder.js';
-  import { closeModal, modal, takeSourcesReveal } from './modals.svelte.js';
+  import { closeModal, takeSourcesReveal } from './modals.svelte.js';
   import { isSource } from './content-groups.js';
   import { editorName, itemCount } from '../lib/editor-name.js';
   import { asLink } from '../../render/hrefs.js';
@@ -242,22 +242,20 @@
   const ready = () => live.loaded;
 </script>
 
-<dialog
-  class={['modal__box sources-modal', file && 'has-split']}
-  aria-label="Sources"
-  bind:this={dialog}
-  {@attach closeOnOutsideClick}
-  {@attach modal('sources', { onopen, ready })}
+<Modal
+  name="sources"
+  size="l"
+  label="Sources"
+  flush
+  class="sources-modal"
+  title={file ? '' : 'Sources'}
+  icon="fa-database"
+  sep="/"
+  bind:dialog
+  {onopen}
+  {ready}
 >
   {#if !file}
-    <ExplorerHead
-      title="Sources"
-      icon="fa-database"
-      sep="/"
-      crumbs={[]}
-      back=""
-      onclose={() => closeModal('sources')}
-    />
     <div class="sources-modal__files-wrap">
       <header class="row sources-modal__files-head">
         <span
@@ -520,27 +518,14 @@
       {/snippet}
     </ExplorerSplit>
   {/if}
-</dialog>
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  dialog.sources-modal {
-    width: min(1100px, 92vw);
+  :global(dialog.sources-modal) {
     height: calc(100vh - 64px);
     max-height: 900px;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    padding: 0;
-    overflow: hidden;
-
-    &:not([open]) {
-      display: none;
-    }
-
-    &.has-split {
-      grid-template-rows: minmax(0, 1fr);
-    }
   }
 
   .sources-modal__files-wrap {

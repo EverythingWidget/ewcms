@@ -4,11 +4,10 @@
 </script>
 
 <script>
-  import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
   import Button from './Button.svelte';
-  import ExplorerHead from './ExplorerHead.svelte';
-  import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import Modal from './Modal.svelte';
+  import { argsOf, closeModal } from './modals.svelte.js';
   import { widgetType } from '../../widgets/index.js';
   import Hint from './Hint.svelte';
 
@@ -66,20 +65,18 @@
   </span>
 {/snippet}
 
-<dialog
-  class="modal__box widgets-modal"
-  aria-label={title}
-  bind:this={dialog}
-  {@attach closeOnOutsideClick}
-  {@attach modal('widgets', { onopen })}
+<Modal
+  name="widgets"
+  size="l"
+  class="widgets-modal"
+  flush
+  bind:dialog
+  {onopen}
   {onkeydown}
+  {title}
+  icon="fa-plus"
+  crumbs={[{ label: crumb }]}
 >
-  <ExplorerHead
-    {title}
-    icon="fa-plus"
-    crumbs={[{ label: crumb }]}
-    onclose={() => closeModal('widgets')}
-  />
   <div class="widgets-modal__body">
     <ul class="widgets-modal__tiles" role="listbox" aria-label="Widget types">
       {#each types as t, i (t.value)}
@@ -104,26 +101,17 @@
       {/each}
     </ul>
   </div>
-  <footer class="widgets-modal__foot">
-    <Hint flush>{hint}</Hint>
+  {#snippet note()}<Hint flush>{hint}</Hint>{/snippet}
+  {#snippet actions()}
     <Button onclick={() => closeModal('widgets')}>Cancel</Button>
-  </footer>
-</dialog>
+  {/snippet}
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  dialog.widgets-modal {
-    width: min(1000px, 92vw);
+  :global(dialog.widgets-modal) {
     height: min(540px, calc(100vh - 48px));
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    padding: 0;
-    overflow: hidden;
-
-    &:not([open]) {
-      display: none;
-    }
   }
 
   .widgets-modal__body {
@@ -131,14 +119,6 @@
     align-content: start;
     padding: var(--space-4);
     overflow: auto;
-  }
-
-  .widgets-modal__foot {
-    @include row(var(--space-3));
-    justify-content: space-between;
-    height: 56px;
-    padding: 0 var(--space-4);
-    border-top: 1px solid var(--c-line);
   }
 
   .widgets-modal__tiles {

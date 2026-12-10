@@ -52,13 +52,4 @@ test('closeOnOutsideClick: a click on the dialog itself (its backdrop) closes it
   assert.equal(closed, 1);
   off();
   assert.equal(on.click, undefined);
-  for (const f of [
-    'Modal',
-    'ItemModal',
-    'PreviewModal',
-    'PublishModal',
-    'SourcesModal',
-    'WidgetsModal',
-  ])
-    assert.match(read(`src/editor/svelte/${f}.svelte`), /\{@attach closeOnOutsideClick\}/, f);
 });

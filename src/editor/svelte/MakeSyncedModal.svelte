@@ -44,6 +44,7 @@
 
 <Modal
   name="makeSynced"
+  size="s"
   title="Make synced"
   class="make-synced-modal"
   bind:dialog
@@ -61,9 +62,3 @@
     >
   {/snippet}
 </Modal>
-
-<style lang="scss">
-  :global(dialog.make-synced-modal) {
-    width: min(400px, calc(100vw - 32px));
-  }
-</style>

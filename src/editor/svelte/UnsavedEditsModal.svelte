@@ -1,6 +1,7 @@
 <script>
   import Button from './Button.svelte';
-  import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import Modal from './Modal.svelte';
+  import { argsOf, closeModal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
   import { editorNames } from '../lib/editor-name.js';
 
@@ -12,14 +13,8 @@
   };
 </script>
 
-<dialog
-  class="modal__box unsaved-edits-modal"
-  aria-labelledby="unsaved-edits-title"
-  oncancel={(e) => e.preventDefault()}
-  {@attach modal('unsavedEdits')}
->
+<Modal name="unsavedEdits" size="s" title="Unsaved edits from before" forced class="unsaved-edits-modal">
   {#if args}
-    <h3 class="modal__title" id="unsaved-edits-title">Unsaved edits from before</h3>
     <p class="unsaved-edits-modal__msg">
       Edits from {when(args.t)}{args.page ? ` (on ${args.page})` : ''} were never saved:
       {editorNames(args.files)}
@@ -27,23 +22,16 @@
     <Hint>
       Restore puts them back as unsaved edits (Ctrl+S saves them); Discard throws them away.
     </Hint>
-    <footer class="modal__actions">
-      <Button variant="danger" onclick={() => pick(args.ondiscard)}>Discard</Button>
-      <Button variant="primary" onclick={() => pick(args.onrestore)}>Restore</Button>
-    </footer>
   {/if}
-</dialog>
+  {#snippet actions()}
+    <Button variant="danger" onclick={() => pick(args?.ondiscard)}>Discard</Button>
+    <Button variant="primary" onclick={() => pick(args?.onrestore)}>Restore</Button>
+  {/snippet}
+</Modal>
 
 <style>
-  .unsaved-edits-modal {
-    max-width: 440px;
-  }
-
-  .unsaved-edits-modal__msg {
-    overflow-wrap: anywhere;
-  }
-
   .unsaved-edits-modal__msg {
     margin: 0 0 var(--space-2);
+    overflow-wrap: anywhere;
   }
 </style>

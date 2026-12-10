@@ -86,6 +86,7 @@
 
 <Modal
   name="addPage"
+  size="s"
   title="Add page"
   class="add-page-modal"
   bind:dialog
@@ -127,10 +128,6 @@
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  :global(dialog.add-page-modal) {
-    width: min(400px, calc(100vw - 32px));
-  }
 
   .add-page-modal__fields {
     @include stack(var(--space-3));

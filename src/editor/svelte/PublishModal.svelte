@@ -1,6 +1,6 @@
 <script>
   import Input from './Input.svelte';
-  import { closeOnOutsideClick } from '../lib/modal.js';
+  import Modal from './Modal.svelte';
   import { contentPath } from '../../render/files.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -8,7 +8,7 @@
   import PubFiles from './PubFiles.svelte';
   import { ui } from './ui.svelte.js';
   import { toast } from './toasts.svelte.js';
-  import { closeModal, modal } from './modals.svelte.js';
+  import { closeModal } from './modals.svelte.js';
   import { dataLayer } from '../data/index.js';
   import { plural } from '../lib/format.js';
   import { defaultMessage, groupOfName } from '../lib/publish-list.js';
@@ -16,7 +16,6 @@
 
   let { live, actions } = $props();
 
-  let dialog = $state();
   let textarea = $state();
   let pub = $state(null);
   let dirty = $state([]);
@@ -119,14 +118,7 @@
   }
 </script>
 
-<dialog
-  class="modal__box publish-modal"
-  aria-label="Publish to GitHub"
-  bind:this={dialog}
-  {@attach closeOnOutsideClick}
-  {@attach modal('publish', { onopen })}
->
-  <h3 class="modal__title">Publish to GitHub</h3>
+<Modal name="publish" title="Publish to GitHub" class="publish-modal" {onopen}>
   {#if pub}
     <Hint>
       Commits the saved changes in the site folder in <b>one commit</b>, brings in new commits from
@@ -214,7 +206,7 @@
     {/if}
   {/if}
 
-  <footer class="modal__actions">
+  {#snippet actions()}
     <Button onclick={() => closeModal('publish')}>
       {published ? 'Close' : 'Cancel'}
     </Button>
@@ -227,8 +219,8 @@
         {phase || retry || (toCommit ? 'Publish' : `Push ${plural(pub.ahead, 'commit')}`)}
       </Button>
     {/if}
-  </footer>
-</dialog>
+  {/snippet}
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;

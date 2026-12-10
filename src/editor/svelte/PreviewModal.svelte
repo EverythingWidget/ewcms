@@ -1,14 +1,13 @@
 <script>
   import Input from './Input.svelte';
-  import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
-  import ExplorerHead from './ExplorerHead.svelte';
+  import Modal from './Modal.svelte';
   import ListItemRow from './ListItemRow.svelte';
   import { plural } from '../lib/format.js';
   import { isParam, paramsOf } from '../../render/files.js';
   import { mainProblem } from '../../render/layout/source.js';
   import { ui } from './ui.svelte.js';
-  import { argsOf, closeModal, modal } from './modals.svelte.js';
+  import { argsOf, closeModal } from './modals.svelte.js';
   import Hint from './Hint.svelte';
 
   let { live } = $props();
@@ -81,29 +80,27 @@
   }
 </script>
 
-<dialog
-  class="modal__box preview-modal"
-  aria-label="Preview item"
-  bind:this={dialog}
-  {@attach closeOnOutsideClick}
-  {@attach modal('previewModal', { onopen })}
+<Modal
+  name="previewModal"
+  size="s"
+  class="preview-modal"
+  flush
+  bind:dialog
+  {onopen}
+  title="Preview item"
+  icon="fa-database"
+  crumbs={[
+    ...picks.slice(0, step).map((v, i) => ({
+      label: `[${params[i]}] ${v}`,
+      onclick: () => back(i),
+    })),
+    { label: `[${param}]` },
+  ]}
+  sep="/"
+  back={step ? 'Back a step' : ''}
+  onback={() => back()}
 >
   {#if id}
-    <ExplorerHead
-      title="Preview item"
-      icon="fa-database"
-      crumbs={[
-        ...picks.slice(0, step).map((v, i) => ({
-          label: `[${params[i]}] ${v}`,
-          onclick: () => back(i),
-        })),
-        { label: `[${param}]` },
-      ]}
-      sep="/"
-      back={step ? 'Back a step' : ''}
-      onback={() => back()}
-      onclose={() => closeModal('previewModal')}
-    />
     <div class="preview-modal__body">
       <Input
         class="preview-modal__search"
@@ -140,22 +137,10 @@
       </div>
     </div>
   {/if}
-</dialog>
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  dialog.preview-modal {
-    width: min(420px, 92vw);
-    max-height: min(560px, calc(100vh - 64px));
-    padding: 0;
-    overflow: hidden;
-
-    &[open] {
-      display: flex;
-      flex-direction: column;
-    }
-  }
 
   .preview-modal__body {
     @include stack(var(--space-3));

@@ -6,12 +6,13 @@
   import Field from './Field.svelte';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
+  import Modal from './Modal.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
   import ListItemRow from './ListItemRow.svelte';
   import Tabs from './Tabs.svelte';
   import { ui, selectText } from './ui.svelte.js';
-  import { closeModal, modal, openModal } from './modals.svelte.js';
+  import { closeModal, openModal } from './modals.svelte.js';
   import {
     media,
     fallback,
@@ -372,12 +373,34 @@
 {/snippet}
 
 
-<dialog
-  class={['modal__box', 'media-modal', dropping && 'is-drop']}
-  aria-label="Media"
-  bind:this={dialog}
-  {@attach modal('media', { onopen, ready })}
-  onclick={(e) => e.target === dialog && close()}
+{#snippet pickedCount()}
+  <Hint flush>{n ? `${n} picked` : 'None picked'}</Hint>
+{/snippet}
+
+{#snippet foot()}
+  <Button onclick={close}>Cancel</Button>
+  <Button variant="primary" icon="plus" disabled={!n} onclick={addPicked}>
+    {multi.items
+      ? n
+        ? `Add ${plural(n, 'item')}`
+        : 'Add items'
+      : n
+        ? `Add ${plural(n, 'image')}`
+        : 'Add images'}
+  </Button>
+{/snippet}
+
+<Modal
+  name="media"
+  size="l"
+  label="Media"
+  flush
+  class={['media-modal', dropping && 'is-drop']}
+  bind:dialog
+  {onopen}
+  {ready}
+  note={multi ? pickedCount : undefined}
+  actions={multi ? foot : undefined}
   {...drop}
 >
   <ExplorerSplit
@@ -580,42 +603,17 @@
   </section>
     {/snippet}
   </ExplorerSplit>
-
-  {#if multi}
-    <footer class="media-modal__foot">
-      <Hint flush class="media-modal__foot-count">{n ? `${n} picked` : 'None picked'}</Hint>
-      <Button onclick={close}>Cancel</Button>
-      <Button variant="primary" icon="plus" disabled={!n} onclick={addPicked}>
-        {multi.items
-          ? n
-            ? `Add ${plural(n, 'item')}`
-            : 'Add items'
-          : n
-            ? `Add ${plural(n, 'image')}`
-            : 'Add images'}
-      </Button>
-    </footer>
-  {/if}
-</dialog>
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  dialog.media-modal {
-    width: min(1040px, 92vw);
+  :global(dialog.media-modal) {
     height: min(720px, calc(100vh - 64px));
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    padding: 0;
-    overflow: hidden;
+  }
 
-    &:not([open]) {
-      display: none;
-    }
-
-    &.is-drop {
-      box-shadow: inset 0 0 0 2px var(--c-accent);
-    }
+  :global(dialog.media-modal.is-drop) {
+    box-shadow: inset 0 0 0 2px var(--c-accent);
   }
 
   .media-modal__list {
@@ -765,18 +763,6 @@
     font-variant-numeric: tabular-nums;
     color: var(--c-on-accent);
     background: var(--c-accent);
-  }
-
-  .media-modal__foot {
-    @include row(var(--space-3));
-    justify-content: flex-end;
-    height: 56px;
-    padding: 0 var(--space-4);
-    border-top: 1px solid var(--c-line);
-  }
-
-  :global(.media-modal__foot-count) {
-    margin-right: auto;
   }
 
   .media-modal__tile--busy {

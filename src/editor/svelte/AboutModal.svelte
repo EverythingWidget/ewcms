@@ -1,27 +1,16 @@
 <script>
   import Button from './Button.svelte';
-  import ExplorerHead from './ExplorerHead.svelte';
-  import { closeModal, modal } from './modals.svelte.js';
+  import Modal from './Modal.svelte';
   import { finishUpdate, later, startUpdate, upd, updating } from './update.svelte.js';
 
-  let dialog = $state();
   const info = $derived(upd.info);
   const phase = $derived(upd.phase);
   const job = $derived(upd.job);
   const changes = $derived(phase === 'done' ? job.changes || [] : info?.changes || []);
   const offer = $derived(phase === 'offer' && !!info?.available);
-  const close = () => closeModal('about');
 </script>
 
-<dialog
-  class="modal__box about-modal"
-  aria-label="About"
-  bind:this={dialog}
-  {@attach modal('about')}
-  onclick={(e) => e.target === dialog && close()}
->
-  <ExplorerHead title="About" icon="fa-circle-info" crumbs={[{ label: 'ewcms' }]} onclose={close} />
-
+<Modal name="about" title="About" icon="fa-circle-info" crumbs={[{ label: 'ewcms' }]} class="about-modal">
   <div class="about-modal__body">
     <section class="about-modal__update" aria-label="Update" aria-live="polite">
       {#if offer}
@@ -104,30 +93,15 @@
       <dd>{info?.pin || 'not pinned in package.json'}</dd>
     </dl>
   </div>
-</dialog>
+</Modal>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  dialog.about-modal {
-    width: min(520px, calc(100vw - 32px));
-    max-height: calc(100vh - 64px);
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    padding: 0;
-    overflow: hidden;
-
-    &:not([open]) {
-      display: none;
-    }
-  }
 
   .about-modal__body {
     display: grid;
     align-content: start;
     gap: var(--space-4);
-    padding: var(--space-4) var(--space-5) var(--space-5);
-    overflow: auto;
   }
 
   .about-modal__update {
