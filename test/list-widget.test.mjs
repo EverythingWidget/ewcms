@@ -603,7 +603,7 @@ test("the List's Source control: From URL, A source, None", () => {
   assert.match(modes.slice(0, 400), /None/);
   const lead = readFileSync(new URL('../src/editor/svelte/ListLead.svelte', import.meta.url), 'utf8');
   assert.match(lead, /<b>A source<\/b>: every item of a list in Sources/);
-  assert.match(lead, /<b>Order<\/b>: the\s*source's/);
+  assert.match(lead, /<b>Order<\/b>: the\s*source’s/);
 });
 
 // ---- which properties a preset shows: each role the property of its own name (no mapping)

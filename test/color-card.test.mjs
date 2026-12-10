@@ -111,8 +111,8 @@ test('sub-roles: empty follows the parent and says so; set, it is custom; cleare
   const title = { roleColors: 'light', textStyle: 'title' };
   assert.equal(followsOf(title), 'Text');
   assert.equal(followsOf({ roleColors: 'light', textStyle: 'label' }), 'Text');
-  assert.equal(followsOf({ roleColors: 'light', key: 'background', template: 'preset:card' }), "the section's Background");
-  assert.equal(followsOf({ roleColors: 'light', textStyle: 'small', template: 'preset:card' }), "the template's Text");
+  assert.equal(followsOf({ roleColors: 'light', key: 'background', template: 'preset:card' }), "the section’s Background");
+  assert.equal(followsOf({ roleColors: 'light', textStyle: 'small', template: 'preset:card' }), "the template’s Text");
   const t = { roleColors: { light: { text: 3 } } };
   assert.deepEqual([roleRow(t, title).own, roleRow(t, title).shown, roleRow(t, title).custom], [undefined, 3, false]);
   assert.equal(rolePointer(title), '/roleColors/light/textStyles/title');
@@ -129,14 +129,14 @@ test('sub-roles: empty follows the parent and says so; set, it is custom; cleare
   const tt = { roleColors: { dark: { templates: { 'preset:card': { text: 1 } } } } };
   const cardTitle = { roleColors: 'dark', textStyle: 'title', template: 'preset:card' };
   assert.equal(roleRow(tt, cardTitle).shown, 1);
-  assert.equal(roleRow(tt, cardTitle).follows, "the template's Text");
-  // its Text wins over the section's Title, as colors.js writes it; without one, the section's Title
+  assert.equal(roleRow(tt, cardTitle).follows, "the template’s Text");
+  // its Text wins over the section’s Title, as colors.js writes it; without one, the section's Title
   const both = { roleColors: { dark: { textStyles: { title: 3 }, templates: { 'preset:card': { text: 1 } } } } };
   assert.equal(roleRow(both, cardTitle).shown, 1);
   const sectionOnly = { roleColors: { dark: { textStyles: { title: 3 } } } };
   assert.equal(roleRow(sectionOnly, cardTitle).shown, 3);
-  assert.equal(roleRow(sectionOnly, cardTitle).follows, "the section's Title");
-  assert.equal(roleRow({}, cardTitle).follows, "the section's Text");
+  assert.equal(roleRow(sectionOnly, cardTitle).follows, "the section’s Title");
+  assert.equal(roleRow({}, cardTitle).follows, "the section’s Text");
   assert.equal(roleEdit({}, { roleColors: 'dark', key: 'header', template: 'preset:card' }, 1), null); // not a template role
   // a template's value equal to the section's is still its own (it is its own thing)
   assert.deepEqual(roleEdit({}, card, 2), { ptr: card && rolePointer(card), value: 2 });

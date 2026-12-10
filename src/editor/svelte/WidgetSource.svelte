@@ -255,7 +255,7 @@
         values from instead of you typing them, e.g. a name from a list in Sources, shown where its
         text has <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
         <b>Item</b>: one entry you pick from a list in Sources.
-        <b>From URL</b>: the entry the page's URL names (only on a [param] page, such as
+        <b>From URL</b>: the entry the page’s URL names (only on a [param] page, such as
         /team/[person]/).{/if}{/snippet}
     <SegmentedControl
       label="Source"

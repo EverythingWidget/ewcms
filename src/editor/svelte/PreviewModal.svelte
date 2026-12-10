@@ -47,7 +47,7 @@
   const why = $derived.by(() => {
     const problem = mainProblem(live.content, levels[step]);
     if (problem) return problem.message;
-    if (query.trim()) return 'Nothing matches the search.';
+    if (query.trim()) return 'Nothing found.';
     if (step) return `No [${param}] for ${picks.at(-1)}: no item of its source matches it.`;
     return 'Its source has no items for it yet.';
   });

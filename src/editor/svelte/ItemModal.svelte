@@ -130,7 +130,7 @@
             () => edit(id),
           )}
         {/each}
-        {#if noSources}<Hint>No sources yet.</Hint>{/if}
+        {#if noSources}<Hint>No sources yet: make one in Sources.</Hint>{/if}
         {#if !items_}
           {#if creating}
             <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />

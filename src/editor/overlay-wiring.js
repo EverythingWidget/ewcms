@@ -90,7 +90,7 @@ export function createOverlayWiring({ store, ui = uiState, bridge }) {
       const found = widgetAt(id);
       if (!found) return;
       if (linkWidget(store, found.file, found.at, found.j, to, gap, { phone, row }) === null)
-        toast("Can't link those widgets (another section's, or a loop)", { kind: 'error' });
+        toast("Can’t link those widgets (another section’s, or a loop)", { kind: 'error' });
     },
     onrows(id, rows, { phone = false } = {}) {
       const file = targetFile(ui.target, bridge.doc);

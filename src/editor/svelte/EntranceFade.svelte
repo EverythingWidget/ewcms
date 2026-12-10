@@ -25,7 +25,7 @@
 
 <h3 class="pane__head">Page fade</h3>
 <Hint>
-  The old page fades out, the new one fades in: the whole page change when a page's curtain is Off,
+  The old page fades out, the new one fades in: the whole page change when a page’s curtain is Off,
   behind the curtain otherwise. Duration and ease.
 </Hint>
 {#each ROWS as [step, label] (step)}

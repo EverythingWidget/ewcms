@@ -48,11 +48,11 @@
   const TIPS = { name: nameTip, title: titleTip };
 </script>
 
-{#snippet nameTip()}<b>Site name</b>: your site's name, for the header's logo text, social cards and
-  search engines. It also fills <b>{'{site}'}</b> in the other pages' titles, and is Home's title
+{#snippet nameTip()}<b>Site name</b>: your site’s name, for the header’s logo text, social cards and
+  search engines. It also fills <b>{'{site}'}</b> in the other pages’ titles, and is Home’s title
   while <b>Home page title</b> (SEO) is empty.{/snippet}
 {#snippet titleTip()}<b>Home page title</b>: the browser tab and search result of your Home page,
-  used as written. Empty: the <b>Site name</b>. Home's own Title (its page settings) wins over both.{/snippet}
+  used as written. (empty: the <b>Site name</b>) Home’s own Title (its page settings) wins over both.{/snippet}
 
 <section class="app__body" aria-label="Site settings">
   <AreaHead id="site-settings" {actions} />
@@ -137,13 +137,13 @@
     />
     <Field
       edit="{SITE}#/forms/turnstileSiteKey"
-      label="Turnstile site key (optional spam check; empty: off)"
+      label="Turnstile site key (optional spam check) (empty: off)"
       value={live.get(SITE, '/forms/turnstileSiteKey')}
       unsaved={live.changed(SITE, '/forms/turnstileSiteKey')}
       onvalue={(value) => set('forms/turnstileSiteKey', value.trim() || undefined)}
     />
     <Hint>
-      Email link: the visitor's mail app, to the site email ({live.get(SITE, '/email') ||
+      Email link: the visitor’s mail app, to the site email ({live.get(SITE, '/email') ||
         'not set'}).
     </Hint>
   </Collapsible>

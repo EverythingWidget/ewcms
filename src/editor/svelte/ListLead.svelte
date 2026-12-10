@@ -66,9 +66,9 @@
 
 {#snippet tip()}
   <b>Source</b>: where the List gets its items, one copy of the template each.
-  <b>From URL</b>: the items that match the page's URL (only on a [param] page).
+  <b>From URL</b>: the items that match the page’s URL (only on a [param] page).
   <b>A source</b>: every item of a list in Sources. <b>None</b>: no items. <b>Order</b>: the
-  source's; drag its items in Sources to change it.
+  source’s; drag its items in Sources to change it.
 {/snippet}
 
 <div class="list-lead">
@@ -87,8 +87,8 @@
     >
       {#snippet tip()}A <b>List</b> shows one copy of its template per item: the items of a list in
         Sources (Source: A source, From URL); none: “Nothing here yet.”
-        <b>Template</b>: how each item looks. A preset fills each element from the source's property of
-        the same name: <b>image</b>, <b>body</b>, and the source's title property for <b>title</b>.
+        <b>Template</b>: how each item looks. A preset fills each element from the source’s property of
+        the same name: <b>image</b>, <b>body</b>, and the source’s title property for <b>title</b>.
         A part the source has no property for is left out. To show other properties,
         <b>Duplicate</b> it and pick them in the template.{/snippet}
     </Field>
@@ -116,7 +116,7 @@
   {#if showOnlyOn}
     <div class="list-lead__show-only" data-show-only>
       <Field label="Show only items where" type="none">
-        {#snippet tip()}<b>Show only</b>: of the source's items, only those whose field has the value
+        {#snippet tip()}<b>Show only</b>: of the source’s items, only those whose field has the value
           you pick (one field, one value). <b>All items</b> shows every item. Changing the items in
           Sources changes what the List shows.{/snippet}
         <div class="list-lead__show-only-row">

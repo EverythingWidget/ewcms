@@ -416,7 +416,7 @@
       {#each synced as p (p.id)}{@render row(p)}{/each}
     </ul>
     {#if !synced.length}
-      <Hint>None yet: a section’s ⋯ › Make synced makes one.</Hint>
+      <Hint>No synced sections yet: a section’s ⋯ › Make synced makes one.</Hint>
     {/if}
   {/if}
 </div>

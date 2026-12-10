@@ -26,7 +26,7 @@
 </script>
 
 <Field label="Slug" labelFor="{uid}-slug">
-  {#snippet tip()}The page's URL, after the site's domain: <b>about</b>, <b>people/anna</b>. A part
+  {#snippet tip()}The page’s URL, after the site’s domain: <b>about</b>, <b>people/anna</b>. A part
     in brackets is a param: <b>people/[person]</b> opens this page for every item of its source (/people/anna/,
     /people/bob/). Moving the page in the menu never changes it.{/snippet}
   <div class="slug-field__row">

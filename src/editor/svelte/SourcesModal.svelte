@@ -292,7 +292,7 @@
           </li>
         {:else}
           <li>
-            <Hint>No sources yet.</Hint>
+            <Hint>No sources yet: make one with New source.</Hint>
           </li>
         {/each}
       </ul>
@@ -367,7 +367,7 @@
               <span
                 >{plural(list.length, 'item')}<InfoHelp label="About the order"
                   ><b>Order</b>: every List of this source shows its items in this order. Drag a
-                  row's grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
+                  row’s grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
                 ></span
               >
               <span class="sources-modal__list-add">
@@ -435,7 +435,7 @@
           {:else if !isList}
             <Hint>{editorName(file)} is not a list.</Hint>
           {:else if !item}
-            <Hint>No items yet. Add one on the left.</Hint>
+            <Hint>No items yet: add one with Add on the left.</Hint>
           {:else}
             <header class="sources-modal__detail-head">
               <h4 class="sources-modal__item-title">{itemName(item, schema)}</h4>

@@ -34,7 +34,7 @@
   <Field label="Name" help="It starts with a Title and an Image property. Add more after." wrap>
     <Input
       bind:value={name}
-      placeholder="e.g. Treatments"
+      placeholder="Treatments"
       aria-label="Source name"
       {onkeydown}
     />

@@ -330,7 +330,7 @@ test("the site theme's see-through Header and Curtain are read over its own Back
   assert.deepEqual(contrastText(unknown), {
     ratio: '',
     verdict: 'Not checked',
-    need: "what's behind the page isn't known",
+    need: "what’s behind the page isn’t known",
   });
 });
 

@@ -44,7 +44,7 @@
     return [
       {
         value: '',
-        label: 'Empty section',
+        label: 'Blank section',
         icon: 'plus',
         sketch: 'text',
         line: 'Start with an empty section',
@@ -150,7 +150,7 @@
         />
         <Button
           variant="ghost"
-          title="A section of this page's own (a copy): the synced one stays"
+          title="A section of this page’s own (a copy): the synced one stays"
           onclick={() => detach(at)}>Detach</Button
         >
       {/snippet}

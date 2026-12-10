@@ -1,5 +1,4 @@
 <script>
-  import Button from './Button.svelte';
   import Field from './Field.svelte';
   import PageSlug from './PageSlug.svelte';
   import { ui } from './ui.svelte.js';
@@ -44,7 +43,7 @@
 
 <Collapsible key={`page-settings:${file}:seo`} title="SEO">
   {#snippet tip()}<b>Title</b>: the browser tab and search result. The site name is added
-    automatically ({added ? `“${added}”` : 'Site settings › Name'}), so leave it out; typed anyway,
+    automatically ({added ? `“${added}”` : 'Site settings › Name & Details'}), so leave it out; typed anyway,
     it is not added twice.{/snippet}
   {#if !template}
     <Field
@@ -74,15 +73,13 @@
     fallbackImage={fallbacks.image.src}
     fallbackNote={fallbacks.image.text}
     unsaved={changed('socialImage')}
+    reset={{
+      on: !!get('socialImage'),
+      label: 'Use the site’s social image',
+      run: () => set('socialImage', ''),
+    }}
     onvalue={(v) => set('socialImage', v)}
   />
-  {#if get('socialImage')}
-    <div class="seo-section__row">
-      <Button icon="xmark" onclick={() => set('socialImage', '')}>
-        Use the site’s social image
-      </Button>
-    </div>
-  {/if}
 
   {#if seo}
     <h4 class="seo-section__head" id="{uid}-serp">Search result</h4>
@@ -141,12 +138,6 @@
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  .seo-section__row {
-    display: flex;
-    justify-content: flex-end;
-    margin-block-start: -4px;
-  }
 
   .seo-section__head {
     margin: 0;

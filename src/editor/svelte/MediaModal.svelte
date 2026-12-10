@@ -497,12 +497,12 @@
 
       <Field label="Alt text (what the image shows, for screen readers)" wrap>
         {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-modal__alt-missing"
-              >None yet: please add one</b
+              >No alt text yet: add one</b
             >{/if}{/snippet}
         <Input
           as="textarea"
           id="{uid}-alt"
-          placeholder="e.g. A woman in a white shirt on a balcony"
+          placeholder="A woman in a white shirt on a balcony"
           bind:value={alt}
           onchange={saveAlt} />
       </Field>
@@ -510,7 +510,7 @@
         <Field label="Credit (photographer)" wrap>
           <Input
             id="{uid}-credit"
-            placeholder="empty: none"
+            placeholder="(empty: none)"
             bind:value={credit.name}
             onchange={saveCredit}
           />

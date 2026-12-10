@@ -22,7 +22,7 @@
   >
     {#snippet tip()}<b>Hide when missing</b>: on the published page, leave this widget out when
       every property it shows from its source is empty and has no default (a button: its link or
-      label). Off: it stays, empty. The editor always shows it, dimmed. A List's items follow the
+      label). Off: it stays, empty. The editor always shows it, dimmed. A List’s items follow the
       List unless they set their own.{/snippet}
   </Field>
 {/if}

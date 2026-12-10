@@ -296,9 +296,9 @@
       </Field>
     {:else if part === 'placement'}
       <Field label="Placement" half={placement.box}>
-        {#snippet tip()}<b>Placement</b>: where the content sits inside the widget's box. To move
+        {#snippet tip()}<b>Placement</b>: where the content sits inside the widget’s box. To move
           the widget itself, drag it in the preview; drag a side handle to make it wider or narrower
-          (it snaps to the grid's 120 columns); arrow keys nudge it (Shift: 5). Side by side: narrow
+          (it snaps to the grid’s 120 columns); arrow keys nudge it (Shift: 5). Side by side: narrow
           each one, then drag them next to each other.{/snippet}
         <Position
           label="Placement"

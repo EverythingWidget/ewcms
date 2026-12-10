@@ -71,7 +71,7 @@
       </Hint>
       <Button
         icon="play"
-        title="Play the page's animations again"
+        title="Play the page’s animations again"
         disabled={!uses.length}
         onclick={replay}
       >

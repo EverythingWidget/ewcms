@@ -300,7 +300,7 @@
     disabled={!rich}
     aria-label="Bulleted list"
     aria-pressed={rich?.list === 'bullet'}
-    title="Bulleted list: the lines selected (or typed - at a line's start)"
+    title="Bulleted list: the lines selected (or typed - at a line’s start)"
     onclick={() => list('bullet')}
   />
   <Button
@@ -309,7 +309,7 @@
     disabled={!rich}
     aria-label="Numbered list"
     aria-pressed={rich?.list === 'number'}
-    title="Numbered list: the lines selected (or typed 1. at a line's start)"
+    title="Numbered list: the lines selected (or typed 1. at a line’s start)"
     onclick={() => list('number')}
   />
   <Button
@@ -393,8 +393,8 @@
             aria-label="Full-width line"
             aria-pressed={isFit}
             title={isFit
-              ? "Full-width line on: this line's text is sized to fill the widget's width. Click: its style's size"
-              : "Full-width line: size this line's text to fill the widget's width (the whole text: Shrink to fit)"}
+              ? "Full-width line on: this line’s text is sized to fill the widget’s width. Click: its style’s size"
+              : "Full-width line: size this line’s text to fill the widget’s width (the whole text: Shrink to fit)"}
             onclick={fitLine}
           />
         {/if}

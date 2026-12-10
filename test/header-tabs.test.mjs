@@ -26,7 +26,7 @@ test('HeaderPart: Elements is four collapsible cards', () => {
   for (const key of ['header:title', 'header:logo', 'header:cta', 'header:labels']) {
     assert.match(src, new RegExp(`key="${key}"`));
   }
-  assert.match(src, /title="Title"/);
+  assert.match(src, /title="Site name"/);
   assert.match(src, /title="Logo"/);
   assert.match(src, /title="CTA button"/);
   assert.match(src, /title="Labels"/);

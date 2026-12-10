@@ -29,7 +29,7 @@
 
 <h3 class="grp__title">Curtain</h3>
 <Hint>
-  The curtain every page uses, unless a page turns it off (a page's Page motion tab: Page entrance).
+  The curtain every page uses, unless a page turns it off (a page’s Page motion tab: Page entrance).
   Drag the bar ends or type the values. Changes apply to the next page change in the preview.
 </Hint>
 

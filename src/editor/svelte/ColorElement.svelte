@@ -353,8 +353,8 @@
 
 <div class="color-element">
   <Hint flush>
-    The site's 5 colors and the 5 role colors that give them jobs. A section, the header and the
-    footer use one; the rest of the page uses the site's. A reset arrow marks a color of its own
+    The site’s 5 colors and the 5 role colors that give them jobs. A section, the header and the
+    footer use one; the rest of the page uses the site’s. A reset arrow marks a color of its own
     (not the default).
   </Hint>
 

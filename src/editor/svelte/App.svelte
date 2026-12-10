@@ -38,7 +38,7 @@
     if (ui.publishing || isOpen('publish')) return;
     await actions.refreshStatus();
     if (ui.pub?.error)
-      return toast(`Can't publish: ${ui.pub.error}`, { kind: 'error', timeout: 0 });
+      return toast(`Can’t publish: ${ui.pub.error}`, { kind: 'error', timeout: 0 });
     openPublish();
   }
   $effect(syncModals);
@@ -155,7 +155,7 @@
         <InfoHelp label="About saving and publishing"
           ><b>Edit</b> opens the page shown in the preview to change it; <b>Done</b> saves and goes
           back to browsing (links work again). <b>{MOD}+S</b> saves your edits as a draft: the
-          preview shows them, the live site doesn't.
+          preview shows them, the live site doesn’t.
           <b>Publish</b> puts every saved change live in one commit; edits not saved yet it offers to
           save first. The number counts edits (a widget added, moved or restyled, a section removed, a
           setting), not files.</InfoHelp
@@ -197,7 +197,7 @@
     <footer class="app__foot">
       <InfoHelp label="About Desktop and Phone"
         ><b>Desktop</b> and <b>Phone</b> each have their own layout. Moving, resizing and linking widgets,
-        and a section's height, change only the view you are in; Auto height, Rows and Aspect are shared.
+        and a section’s height, change only the view you are in; Auto height, Rows and Aspect are shared.
         Phone is 60 columns wide; a widget not yet placed there stacks full width in page order.</InfoHelp
       >
       <SegmentedControl

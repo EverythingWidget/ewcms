@@ -134,12 +134,12 @@
     const style = followLabel(role);
     return {
       on: !!live.get(THEME, `/typography/fonts/${role}`),
-      label: style ? `Same as ${style}` : `Use the theme's ${FONT_ROLE_LABEL[role].toLowerCase()}`,
+      label: style ? `Same as ${style}` : `Use the theme’s ${FONT_ROLE_LABEL[role].toLowerCase()}`,
       title: style
         ? `Same as ${style} (${roleFontName(role)})`
         : roleFontName(role)
-          ? `Use the theme's (${roleFontName(role)})`
-          : "Use the theme's",
+          ? `Use the theme’s (${roleFontName(role)})`
+          : "Use the theme’s",
       run: () => setFontRole(role, ''),
     };
   };
@@ -207,7 +207,7 @@
   widgets.{/snippet}
 
 {#snippet spacePhoneTip()}<b>Space between sections (phone)</b>: the same setting below 760px.
-  Empty: the same number of rows as desktop. 0 means none on phones, even when the desktop
+  (empty: the same number of rows as desktop) 0 means none on phones, even when the desktop
   value is set.{/snippet}
 
 <section class="app__body" aria-label="Theme" bind:this={body}>
@@ -245,9 +245,9 @@
       <div class="theme-panel__element">
         <Hint flush>
           The usual size of each text style, in pixels: it grows with the window between Min and Max.
-          When they are the same, the size is fixed. Empty: the theme's (shown greyed). Font: empty
-          uses the Display or Body font (the theme's, shown greyed). Navigation font (the menu in the
-          header and on phones): empty is Same as Label.
+          When they are the same, the size is fixed. (empty: the theme’s, shown greyed) Font (empty: the Display or Body font, the
+          theme’s, shown greyed). Navigation font (the menu in the
+          header and on phones) (empty: Same as Label).
         </Hint>
         <div class="theme-panel__preview">
           <Button
@@ -291,8 +291,8 @@
                     unsaved={live.changed(THEME, `/typography/${k}/${key}`)}
                     reset={{
                       on: live.get(THEME, `/typography/${k}/${key}`) != null,
-                      label: "Use the theme's",
-                      title: `Use the theme's (${themeType[k][key]})`,
+                      label: "Use the theme’s",
+                      title: `Use the theme’s (${themeType[k][key]})`,
                       run: () => setType(k, key, undefined),
                     }}
                     onvalue={(value) => setType(k, key, value)}
@@ -365,7 +365,7 @@
             empty
             placeholder={String(siteSpace ?? 0)}
             value={siteSpacePhone ?? undefined}
-            help="On phones. Empty: the same number of rows as desktop."
+            help="On phones. (empty: the same number of rows as desktop)"
             tip={spacePhoneTip}
             unsaved={live.changed(THEME, '/layout/sectionSpacePhone')}
             onvalue={(value) => setSiteSpace('sectionSpacePhone', value, true)}

@@ -41,9 +41,9 @@
         <p class="about-modal__update-kicker is-error">Update failed</p>
         <p class="about-modal__update-muted">still on {job.from} · nothing changed</p>
       {:else if info?.latest === 'unknown'}
-        <p class="about-modal__update-kicker is-quiet">Can't check for updates</p>
+        <p class="about-modal__update-kicker is-quiet">Can’t check for updates</p>
         <p class="about-modal__update-title">{info.current}</p>
-        <p class="about-modal__update-muted">offline, or GitHub didn't answer</p>
+        <p class="about-modal__update-muted">offline, or GitHub didn’t answer</p>
       {:else}
         <p class="about-modal__update-kicker is-quiet">Up to date</p>
         <p class="about-modal__update-title">{info?.current || 'ewcms'}</p>
@@ -100,7 +100,7 @@
       <dd>The editor and builder of this site</dd>
       <dt>Website</dt>
       <dd><a href="https://ewcms.org" target="_blank" rel="noreferrer">ewcms.org</a></dd>
-      <dt>This site's engine</dt>
+      <dt>This site’s engine</dt>
       <dd>{info?.pin || 'not pinned in package.json'}</dd>
     </dl>
   </div>

@@ -45,7 +45,7 @@
         note =
           withFile === 'template'
             ? `Saved as template ${res.id}: the switch is saved with the template`
-            : `Saved as template ${res.id}: the List's switch is saved with the page`;
+            : `Saved as template ${res.id}: the List’s switch is saved with the page`;
       else {
         const sent = { [file]: structuredClone(live.store.current[file]) };
         await dataLayer.save(sent);
@@ -64,7 +64,7 @@
   <div class="template-actions__actions">
     <Button
       icon="copy"
-      title="Copy this template into a new one of the site's"
+      title="Copy this template into a new one of the site’s"
       disabled={duplicating || !canDuplicate}
       onclick={duplicate}
       data-duplicate

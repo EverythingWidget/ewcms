@@ -81,5 +81,5 @@ test('Sources modal: a grip per item row (list-drag), the order tip, no shift', 
   assert.match(s, /dragY=\{lifted \? drag\.dy : null\}/);
   assert.match(src('ListItemRow.svelte'), /style:translate=\{dragY != null \? `0 \$\{dragY\}px` : null\}/);
   // the List's Source tip says where the order comes from
-  assert.match(src('ListLead.svelte'), /<b>Order<\/b>: the\s*source's/);
+  assert.match(src('ListLead.svelte'), /<b>Order<\/b>: the\s*source’s/);
 });

@@ -43,7 +43,7 @@
       unsaved={live.changed(page.file, page.ptr)}
     >
       {#snippet tip()}<b>Curtain</b>: a panel that covers the screen while a visitor goes from one
-        page to the next. <b>Site default</b> uses the site's curtain (Animations > Page entrance),
+        page to the next. <b>Site default</b> uses the site’s curtain (Animations > Page entrance),
         <b>Off</b> skips it on this page: a page fade instead.{/snippet}
       <SegmentedControl
         label="Curtain on this page"
@@ -56,7 +56,7 @@
       {#if mode === 'off'}
         No curtain when you navigate here: a page fade.
       {:else}
-        The site's curtain; its timing is one setting for every page.
+        The site’s curtain; its timing is one setting for every page.
       {/if}
       <Button variant="link" onclick={onsettings}>Page entrance settings</Button>
     </Hint>
@@ -82,8 +82,8 @@
         <Button
           variant="ghost"
           icon="xmark"
-          aria-label="No label"
-          title="No label: the curtain shows no text"
+          aria-label="Clear the curtain text"
+          title="Clear the curtain text: the curtain shows no text"
           onclick={() => setText('')}
         />
       </div>

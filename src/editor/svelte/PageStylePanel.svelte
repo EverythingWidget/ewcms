@@ -25,7 +25,7 @@
 
 <div class="page-style-panel__element">
   <Hint flush>
-    This page's 5 colors. They follow the site palette until you set them. A reset arrow marks a
+    This page’s 5 colors. They follow the site palette until you set them. A reset arrow marks a
     slot with its own color.
   </Hint>
   <div class="fields">

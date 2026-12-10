@@ -73,7 +73,7 @@ test('the audit tips: each in an existing row, with its label', () => {
     /Free \(not linked\)\{\/if\}<InfoHelp\s+label="About links"/,
   );
   assert.match(src('App.svelte'), /<InfoHelp label="About Desktop and Phone"/);
-  assert.match(src('TemplateWidgetFields.svelte'), /<b>Role<\/b>: this widget's name/);
+  assert.match(src('TemplateWidgetFields.svelte'), /<b>Role<\/b>: this widget’s name/);
   // a page widget's Hide when missing and a template widget's When a value is missing: one MissingField
   assert.match(src('MissingField.svelte'), /<b>Inherit<\/b>/);
   assert.match(

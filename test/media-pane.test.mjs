@@ -21,6 +21,6 @@ test('Media: one summary after several uploads, file names on tiles, a prompt fo
     m,
     /<span class="media-modal__tile-name" aria-hidden="true"\s*>\{#if imageParts\(k\)\.prefix\}<span class="media-modal__tile-dir">\{imageParts\(k\)\.prefix\}<\/span\s*>\{\/if\}<span>\{imageParts\(k\)\.base\}<\/span>/,
   );
-  assert.match(m, /class="media-modal__alt-missing"\s*>None yet: please add one/);
+  assert.match(m, /class="media-modal__alt-missing"\s*>No alt text yet: add one/);
   assert.match(m, /toast\('This image has no alt text yet'/);
 });

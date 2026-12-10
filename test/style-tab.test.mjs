@@ -235,10 +235,10 @@ test("the Header's Style tab: one Rows field, desktop and phone by the editor's 
   assert.equal((h.match(/label="Rows"/g) || []).length, 1);
   assert.doesNotMatch(h, /label="Height \(rows\)"|label="Height \(phone\)"/);
   // phone: empty follows desktop, the reset stays; desktop empty is the theme's
-  assert.match(h, /placeholder=\{phoneView && rows \? String\(rows\) : "Theme's"\}/);
+  assert.match(h, /placeholder=\{phoneView && rows \? String\(rows\) : "Theme’s"\}/);
   assert.match(h, /on: rowsPhone !== null,\s*label: 'Rows: follow desktop',/);
-  assert.match(h, /title: "Use the theme's height"/);
-  assert.match(h, /help=\{phoneView[\s\S]*?On phones\. Empty: the same rows as desktop\./);
-  assert.match(h, /Rows of the grid\. Empty: the theme's height\./);
+  assert.match(h, /title: "Use the theme’s height"/);
+  assert.match(h, /help=\{phoneView[\s\S]*?On phones\. \(empty: the same rows as desktop\)/);
+  assert.match(h, /Rows of the grid\. \(empty: the theme’s height\)/);
   assert.match(h, /<ul class="header-part__heights"/);
 });

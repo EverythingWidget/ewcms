@@ -207,7 +207,7 @@
 {/snippet}
 
 {#snippet empty()}
-  {#if q && !rest.length}<div class="select__none">Nothing matches</div>{/if}
+  {#if q && !rest.length}<div class="select__none">Nothing found.</div>{/if}
 {/snippet}
 
 {#if open && button}

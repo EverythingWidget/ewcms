@@ -251,7 +251,7 @@ test('the About window: the update (offer, installing, restarting, done, error) 
     'Up to date',
     'The editor and builder of this site',
     'https://ewcms.org',
-    "This site's engine",
+    "This site’s engine",
     '{info?.pin',
   ])
     assert.ok(m.includes(s), s);

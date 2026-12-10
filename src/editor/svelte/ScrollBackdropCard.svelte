@@ -15,6 +15,6 @@
 </script>
 
 <Collapsible key="page:backdrop" id="scroll-backdrop" title="Scroll backdrop" name={backdrop}>
-  <Hint>The images behind the page's sections that change as the visitor scrolls.</Hint>
+  <Hint>The images behind the page’s sections that change as the visitor scrolls.</Hint>
   <ScrollBackdrop {live} {file} />
 </Collapsible>

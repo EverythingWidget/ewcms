@@ -81,9 +81,9 @@ export function rolePointer({ roleColors: name, key, textStyle, template }) {
 export function followsOf({ key, textStyle, template }) {
   if (textStyle) {
     const parent = roleOf(TEXT_STYLE_PARENT[textStyle]).label;
-    return template ? `the template's ${parent}` : parent;
+    return template ? `the template’s ${parent}` : parent;
   }
-  if (template) return `the section's ${roleOf(key).label}`;
+  if (template) return `the section’s ${roleOf(key).label}`;
   return '';
 }
 
@@ -103,7 +103,7 @@ export function roleRow(theme, spec) {
       ownValue = t.textStyles[textStyle];
       shown = ownValue ?? t.roles[parentKey] ?? section ?? roles[parentKey];
       if (t.roles[parentKey] === undefined)
-        follows = `the section's ${section !== undefined ? textStyleLabel(textStyle) : roleOf(parentKey).label}`;
+        follows = `the section’s ${section !== undefined ? textStyleLabel(textStyle) : roleOf(parentKey).label}`;
     } else {
       ownValue = textStyleRolesOf(own(theme, name))[textStyle];
       shown = ownValue ?? roles[parentKey];
@@ -272,7 +272,7 @@ export function contrastText(c) {
     return {
       ratio: '',
       verdict: 'Not checked',
-      need: c.key === 'line' && !c.fg ? 'no line' : "what's behind the page isn't known",
+      need: c.key === 'line' && !c.fg ? 'no line' : "what’s behind the page isn’t known",
     };
   const ratio = `${(Math.floor(c.ratio * 10) / 10).toFixed(1)}:1`;
   if (c.hint) return { ratio, verdict: '', need: `on ${on}${blended} · a hint: 3:1 shows well` };

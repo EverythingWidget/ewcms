@@ -104,8 +104,8 @@
               <Button
                 variant="ghost"
                 icon="trash"
-                aria-label="Remove {def.label}"
-                title="Remove {def.label} from this animation"
+                aria-label="Delete {def.label}"
+                title="Delete {def.label} from this animation"
                 onclick={() => removeProp(def.path[1])}
               />
             {/if}
@@ -139,7 +139,7 @@
       <Select
         aria-label="Add a property"
         value=""
-        placeholder="+ add property"
+        placeholder="+ Property"
         options={missingProps(m.spec[props]).map((k) => ({ value: k, label: PROPS[k].label }))}
         onchange={(k) => addProp(props, k)}
       />

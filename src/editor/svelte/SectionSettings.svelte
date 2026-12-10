@@ -119,7 +119,6 @@
     edit="{file}#/sections/{at}/name"
     label="Name"
     bare
-    placeholder="Name"
     value={s.name ?? ''}
     help={hintOf(s, at)}
     unsaved={changed(at, 'name')}

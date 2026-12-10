@@ -65,7 +65,7 @@
         unsaved={changed('tile')}
         onvalue={(tile) => set({ tile }, 'tile')}
       >
-        {#snippet tip()}<b>Tile</b>: each copy's width, a share of the section's. 25% is four
+        {#snippet tip()}<b>Tile</b>: each copy’s width, a share of the section’s. 25% is four
           across.{/snippet}
       </Field>
     {/if}
@@ -79,7 +79,7 @@
       unsaved={changed('shade')}
       onvalue={(shade) => set({ shade }, 'shade')}
     >
-      {#snippet tip()}<b>Shade</b>: the role colors' Background over the image, so the section's
+      {#snippet tip()}<b>Shade</b>: the role colors' Background over the image, so the section’s
         text stays readable. 0% is the image as it is.{/snippet}
     </Field>
 

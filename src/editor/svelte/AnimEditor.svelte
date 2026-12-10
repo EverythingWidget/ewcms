@@ -143,7 +143,7 @@
         source: 'motion-structure',
       })}
   >
-    Remove all overrides of this widget's elements
+    Remove all overrides of this widget’s elements
   </Button>
 {/if}
 

@@ -155,8 +155,8 @@
   function homeBlock(entry) {
     const r = routeOfEntry(entry);
     if (!r) return 'Its page has no slug';
-    if (r.id === '404') return "The 404 page can't be the home page";
-    if (r.template) return "A [param] page can't be the home page";
+    if (r.id === '404') return "The 404 page can’t be the home page";
+    if (r.template) return "A [param] page can’t be the home page";
     return '';
   }
   async function setHome(entry) {
@@ -304,16 +304,16 @@
   />
 {/snippet}
 
-{#snippet titleTip()}<b>Title</b>: the site name, used as the header's logo text when there is no
+{#snippet titleTip()}<b>Site name</b>: used as the header’s logo text when there is no
   logo image. Also in Site settings › Name &amp; Details.{/snippet}
 {#snippet logoTip()}<b>Logo</b>: an optional image in the header. When set, it replaces the title
   text.{/snippet}
 
-{#snippet rowsTip()}<b>Rows</b>: the header's height as a number of grid rows (a contained section's
-  cells), so it grows with the window as the sections do. Empty: the theme's own height. The
+{#snippet rowsTip()}<b>Rows</b>: the header’s height as a number of grid rows (a contained section’s
+  cells), so it grows with the window as the sections do. (empty: the theme’s own height) The
   first section of every page starts under it.{/snippet}
-{#snippet rowsPhoneTip()}<b>Rows</b>: the same below 760px, in the phone grid's rows. Empty: the
-  same number of rows as desktop.{/snippet}
+{#snippet rowsPhoneTip()}<b>Rows</b>: the same below 760px, in the phone grid’s rows. (empty: the
+  same number of rows as desktop){/snippet}
 
 {#if tab === 'menu'}
   <Hint
@@ -374,11 +374,11 @@
       min={1}
       max={MAX_HEADER_ROWS}
       empty
-      placeholder={phoneView && rows ? String(rows) : "Theme's"}
+      placeholder={phoneView && rows ? String(rows) : "Theme’s"}
       value={(phoneView ? rowsPhone : rows) ?? undefined}
       help={phoneView
-        ? 'On phones. Empty: the same rows as desktop.'
-        : "Rows of the grid. Empty: the theme's height."}
+        ? 'On phones. (empty: the same rows as desktop)'
+        : "Rows of the grid. (empty: the theme’s height)"}
       tip={phoneView ? rowsPhoneTip : rowsTip}
       unsaved={live.changed(HEADER, `/${rowsKey}`)}
       reset={phoneView
@@ -390,28 +390,28 @@
           }
         : {
             on: rows !== null,
-            label: "Rows: use the theme's",
-            title: "Use the theme's height",
+            label: "Rows: use the theme’s",
+            title: "Use the theme’s height",
             run: () => setRows('rows', undefined),
           }}
       onvalue={(v) => setRows(rowsKey, v)}
     />
   </div>
-  <ul class="header-part__heights" aria-label="The header's height at common window sizes">
-    <li><span>1440 window</span><strong>{rows ? `${px(rows, false)} px` : "Theme's"}</strong></li>
+  <ul class="header-part__heights" aria-label="The header’s height at common window sizes">
+    <li><span>1440 window</span><strong>{rows ? `${px(rows, false)} px` : "Theme’s"}</strong></li>
     <li>
       <span>390 phone</span><strong
-        >{rowsPhone || rows ? `${px(rowsPhone ?? rows, true)} px` : "Theme's"}</strong
+        >{rowsPhone || rows ? `${px(rowsPhone ?? rows, true)} px` : "Theme’s"}</strong
       >
     </li>
   </ul>
 {:else}
   <Hint>The site name, logo and a button in the menu.</Hint>
-  <Collapsible key="header:title" title="Title">
+  <Collapsible key="header:title" title="Site name">
     <div class="fields">
       <Field
         edit="{SITE}#/name"
-        label="Title"
+        label="Site name"
         tip={titleTip}
         value={live.get(SITE, '/name')}
         unsaved={live.changed(SITE, '/name')}
@@ -445,7 +445,7 @@
       <Field
         edit="{HEADER}#/cta/label"
         label="Label"
-        placeholder="e.g. Contact"
+        placeholder="Contact"
         value={cta.label ?? ''}
         unsaved={live.changed(HEADER, '/cta/label')}
         onvalue={setCtaLabel}

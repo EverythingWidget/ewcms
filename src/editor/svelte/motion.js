@@ -174,7 +174,7 @@ const CHILDREN = {
   label: 'Moves (selector)',
   kind: 'text',
   suggestions: ['h1, h2, h3, p', '[data-anim-item]', '[data-prow]', 'img', 'figure'],
-  hint: 'In a widget: what inside it moves; empty: all of it',
+  hint: 'In a widget: what inside it moves (empty: all of it)',
 };
 const SCROLLED = [
   'Scroll',
