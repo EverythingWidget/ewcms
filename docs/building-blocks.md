@@ -22,16 +22,20 @@ the markup again.
    `../../src/editor/svelte/Field.svelte`. The same test checks each example: its imports resolve
    and every prop it uses is one the component declares, so a renamed or removed prop turns it red
    until the example is fixed.
+7. **Class names: the block is the component's file name** (`Field.svelte` → `.field`, `.field__label`;
+   `MediaModal.svelte` → `.media-modal__detail`). A stylelint rule (`local/block-is-file-name`) fails a
+   scoped selector that starts with another block; style another component's class only inside
+   `:global(...)`, or give the element its own class. See "Class names" in the style guide.
 
 ## One system: use it
 
-- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.tf` / `.tf__label`. `type` is `text` (default), `multiline`, `number`, `slider`, `date`, `select`, `seg`, `boolean`, `image`, `spot`, `none`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />` A `type="image"` Field can show what it falls back to while empty: `fallbackImage` (a media path, drawn dimmed in the thumb with its name) and `fallbackNote` (the line under it, e.g. “Using the site’s image”).
+- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.field` / `.field__label`. `type` is `text` (default), `multiline`, `number`, `slider`, `date`, `select`, `seg`, `boolean`, `image`, `spot`, `none`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />` A `type="image"` Field can show what it falls back to while empty: `fallbackImage` (a media path, drawn dimmed in the thumb with its name) and `fallbackNote` (the line under it, e.g. “Using the site’s image”).
   ```svelte
   <script>import Field from './Field.svelte';</script>
   <Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />
   ```
 
-- **A text input with the field look (#46)**: `Input.svelte`. The one `.tf__input` element: Field's
+- **A text input with the field look (#46)**: `Input.svelte`. The one `.field__input` element: Field's
   own text, multiline and number inputs, and every bare input (modals, search boxes, the colour
   picker's hex and channels, the slider's number box, the slug, the properties input). `as` is
   `input` (default), `textarea` or `div` (contenteditable). `invalid` marks it, `bind:value` and
@@ -112,13 +116,13 @@ the markup again.
   <script>import ErrorRow from './ErrorRow.svelte';</script>
   <ErrorRow message={msg} />
   ```
-- **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.tf__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 20px. A card or row delete confirm is a normal Cancel, then the shared danger Button with the text Delete, and it opens with the focus on Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/button-unify.test.mjs`.
+- **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.field__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 20px. A card or row delete confirm is a normal Cancel, then the shared danger Button with the text Delete, and it opens with the focus on Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/button-unify.test.mjs`.
   ```svelte
   <script>import Button from './Button.svelte';</script>
   <Button variant="primary" label="Publish" onclick={publish} />
   <Button variant="ghost" icon="trash" aria-label="Remove" onclick={remove} />
   ```
-- **A reset arrow** (back to the default): `ResetArrow.svelte`. The quiet rotate-left at the end of a field's label, on a color fill's label, and on a theme card's bar. Its size is context, not a prop: 16px by default (the card bar); a field's label row (`.tf__label`) sets `--reset-size` to `--size-label` (24px) and there it is a ghost hit area (no fill at rest, `--field-hover` on hover, 8px radius). `shown={false}` keeps it in place but hidden, so nothing shifts; a color fill's slot (`.crole__end`) and the card bar's slot (`.rcolors__reset`) reserve that same size while empty. `<ResetArrow shown={reset.on} label="Use the default" onclick={reset.run} />` (`Field`)
+- **A reset arrow** (back to the default): `ResetArrow.svelte`. The quiet rotate-left at the end of a field's label, on a color fill's label, and on a theme card's bar. Its size is context, not a prop: 16px by default (the card bar); a field's label row (`.field__label`) sets `--reset-size` to `--size-label` (24px) and there it is a ghost hit area (no fill at rest, `--field-hover` on hover, 8px radius). `shown={false}` keeps it in place but hidden, so nothing shifts; a color fill's slot (`.color-element__role-end`) and the card bar's slot (`.color-element__colors-reset`) reserve that same size while empty. `<ResetArrow shown={reset.on} label="Use the default" onclick={reset.run} />` (`Field`)
   ```svelte
   <script>import ResetArrow from './ResetArrow.svelte';</script>
   <ResetArrow shown={reset.on} label="Use the default" onclick={reset.run} />
@@ -223,7 +227,7 @@ the markup again.
 
   ```scss
   @use '../styles/mixins' as *;
-  .row { @include row-actions('.row__actions > :global(.btn)'); }
+  .row { @include row-actions('.row__actions > :global(.button)'); }
   ```
 
 - **A small uppercase heading (#63)**: the `heading-caps`, `label-caps` and `micro-caps` mixins in

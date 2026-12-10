@@ -1,6 +1,8 @@
 // Three editor-only Stylelint rules (see stylelint.config.mjs):
 //   local/grid-4px             sizes and gaps in multiples of 4px (0, 1px and 999px+ pills are fine)
 //   local/no-alpha-text-color  text colors without transparency (rgba, / alpha, #rrggbbaa)
+//   local/block-is-file-name   a component's own classes are its file name in kebab-case (.link-field,
+//                              .link-field__row, .link-field--wide); other blocks only inside :global()
 //   local/no-raw-tokens        no raw hex colours or px font sizes outside token files
 //                              (_tokens.scss): use the tokens (--c-*, --fs-*)
 import stylelint from 'stylelint';
@@ -88,4 +90,36 @@ const raw = createPlugin(RAW, (on) => (root, result) => {
   });
 });
 
-export default [grid, alpha, raw];
+const BLOCK = 'local/block-is-file-name';
+/** Classes that are states, not blocks (is-selected, has-tip, tone-info). */
+const STATE = /^(is|has|tone)-/;
+const kebab = (name) =>
+  name
+    .replace(/\.svelte$/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase();
+
+const block = createPlugin(BLOCK, (on, options = {}) => (root, result) => {
+  if (!on) return;
+  const file = (root.source?.input?.file || '').replaceAll('\\', '/');
+  const m = file.match(/(?:^|\/)src\/editor\/svelte\/([^/]+\.svelte)$/);
+  if (!m) return;
+  const own = kebab(m[1]);
+  const allowed = new Set(options.allow?.[m[1]] || []);
+  const messages = ruleMessages(BLOCK, {
+    off: (cls) => `.${cls}: a component's classes start with its file name (${own}); another component's only inside :global()`,
+  });
+  root.walkRules((rule) => {
+    if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
+    const sel = rule.selector.replace(/:global\((?:[^()]|\([^()]*\))*\)/g, '');
+    if (/^\s*:global\b/.test(sel)) return;
+    for (const c of sel.matchAll(/\.(-?[a-z][\w-]*)/gi)) {
+      const cls = c[1];
+      const blockName = cls.split(/__|--/)[0];
+      if (STATE.test(cls) || blockName === own || allowed.has(blockName)) continue;
+      report({ ruleName: BLOCK, result, node: rule, word: `.${cls}`, message: messages.off(cls) });
+    }
+  });
+});
+
+export default [grid, alpha, raw, block];

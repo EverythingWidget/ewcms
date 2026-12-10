@@ -94,19 +94,19 @@ All in `_tokens.scss` (`:root`). Hex and px font sizes appear only there (lint `
 ## Layout and spacing
 
 - **Panel:** `--panel-w` 400px on the right. Below 900px the editor stacks the preview above the
-  panel (`App.svelte`). `.ed-body` pads 12/12/24 with `gap: var(--gap-items)`.
+  panel (`App.svelte`). `.app__body` pads 12/12/24 with `gap: var(--gap-items)`.
 - **Field lists:** `.fields` is a 2-column grid with `gap: var(--gap-fields)`. Children span both
   columns, `.is-half` takes one, and below a 308px container a half takes the full row
   (`editor.scss`).
 - **Stacks and rows:** the `stack($gap)` (grid) and `row($gap)` (flex, centred) mixins.
 - **Inside a field (#46, decided, not built yet):** today the field's own spacing comes from
-  margins: `.tf__label { margin-bottom: var(--gap-label) }`, `.tf__help { margin-top:
-  var(--space-1) }` (`editor.scss`), and `.tf__add { margin-top: var(--space-2) }` (`Field.svelte`).
-  **#46 decision:** `.tf` becomes `flex column` with `gap: var(--gap-label)`; the label and help
+  margins: `.field__label { margin-bottom: var(--gap-label) }`, `.field__help { margin-top:
+  var(--space-1) }` (`editor.scss`), and `.field__add { margin-top: var(--space-2) }` (`Field.svelte`).
+  **#46 decision:** `.field` becomes `flex column` with `gap: var(--gap-label)`; the label and help
   lose their margins, and the help follows the same gap. Outside styles that reach into
-  `.tf__label`: `Switch.svelte` (`.tf__label > .switch`), `SiteSettingsPanel.svelte`
-  (`.cookie-fields.is-disabled`), `ScrollBackdrop.svelte` (`.bd--off`), and ColorPicker's
-  `.color-picker__chans .tf__input`.
+  `.field__label`: `Switch.svelte` (`.field__label > .switch`), `SiteSettingsPanel.svelte`
+  (`.site-settings-panel__cookie-fields.is-disabled`), `ScrollBackdrop.svelte` (`.bd--off`), and ColorPicker's
+  `.color-picker__chans .field__input`.
 
 **⚑ Variants: gap vs margin.** There are 79 `gap` declarations and 155 `margin` declarations in
 editor svelte/scss. 52 component files use a non-zero margin for spacing. Most margins are in
@@ -115,38 +115,39 @@ editor svelte/scss. 52 component files use a non-zero margin for spacing. Most m
 (43, resets), `margin-left: auto` (10, pushing to the end), `margin-top: var(--space-1)` (5) and
 `margin-bottom: var(--space-3/-4)` (5 each). #46 "Later" covers sweeping them.
 
-**⚑ Variants: pushing to the end of a row.** `margin-left: auto` (`.tf__label > .btn`,
-`.tf__inherit`, `Switch`, `Field.svelte`), a spacer `<span class="section-toolbar__gap">` (`SectionToolbar`),
-and `.ed-foot__gap` (`App.svelte`).
+**⚑ Variants: pushing to the end of a row.** `margin-left: auto` (`.field__label > .button`,
+`.field__inherit`, `Switch`, `Field.svelte`), a spacer `<span class="section-toolbar__gap">` (`SectionToolbar`),
+and `.app__foot-gap` (`App.svelte`).
 
 ---
 
 ## Class names
 
-The pattern today is BEM-like: `block__element`, `block--modifier`, plus state classes `is-*`
-(`is-active`, `is-unsaved`, `is-selected`, `is-off`, `is-open`) and `has-*`. Styles are mostly
-scoped in each component's `<style lang="scss">`; shared ones are in `styles/editor.scss`
-(`.tf`, `.fields`, `.pane`, `.modal`, `.card`, `.list-item-row`, `.image`, `.sc`, `.nf`, `.mf`, `.ease`,
-`.entrance`, `.confirm`…).
+Class names are BEM: `block`, `block__part`, `block--modifier`, plus state classes `is-*` and `has-*`.
+**Settled in #47:** the block is the component's file name in kebab-case (`BackHead.svelte` →
+`.back-head`, `WidgetToolbar.svelte` → `.widget-toolbar`). Everything a component draws is a part of its
+block: a modal's sub-areas are `.media-modal__detail`, `.publish-modal__row`, `.about-modal__update-btns`;
+the app shell's are `.app__body`, `.app__view`, `.app__foot`. A part of a part is flattened with a hyphen
+(`.color-element__role-hex`), never `a__b__c`. A SCSS `&-x` / `&__x` under a part follows the same rule.
 
-**⚑ Variants: block names.** Three ways are in use:
-
-| Style | Examples | Count |
-| --- | --- | --- |
-| 1–4 letter abbreviation | `tf` (every field), `bh` BackHead, `ph` PageHead, `stb` SectionToolbar, `btb` WidgetToolbar, `wl` WidgetLayout, `pk` ColorPicker, `dd` Dropdown, `bs` WidgetSource, `sc` SourceField, `lf` LinkField **and** ListField, `upd` AboutModal, `spop`, `pov`, `msel`, `twf`, `ll`, `copa`, `nf`, `mf`, `pl`, `tp`… | 58 prefixes |
-| Hyphenated word(s) | `add-page-modal`, `media-detail`, `sources-list`, `curtain-timeline`, `scroll-backdrop`, `page-curtain`, `error-row`, `first-run` | 81 blocks |
-| `ed-` app prefix | `ed-head`, `ed-body`, `ed-foot`, `ed-pending`, `ed-toasts`, `ed-cols`, `ed-panel`… | 14 |
-
-- One prefix, two components: `lf` is used by both `LinkField` and `ListField`.
-- **⚑ Variants: one component, several blocks.** 27 components define more than one block. Examples: `ColorElement` has 8 (`cchip`, `cfold`,
-  `copa`, `cpick`, `crole`, `csmart`, `rcolors`, `swatch`), `MediaModal` 6, and `SourcesModal`
-  7, including other components' blocks such as `tf` and `lirow`.
-- `tf` is on every field, including switch, image and colour. Images also use `image__*`, and the
-  source field uses `sc__*`.
-
-**#47 (open, direction for Eeliya to confirm):** block name = the component's name in
-kebab-case (`.back-head`, `.widget-toolbar`), with the shared field class `.field` (`.field__label`,
-`.field__help`). Rename in small batches, and do `.tf` together with #46.
+- **Checked by stylelint** (`local/block-is-file-name`, `scripts/stylelint-editor-rules.mjs`): in
+  `src/editor/svelte/*.svelte` every class selector in a `<style>` block must start with the file's own
+  block. Skipped: selectors inside `:global(...)`, `@keyframes`, and the state classes `is-*`, `has-*`,
+  `tone-*`. `scripts/block-allow.mjs` is the allow-list for a component that must keep a foreign block; it
+  is empty.
+- **Another component's class:** a scoped rule never styles a class it doesn't own. Either wrap it in
+  `:global(...)`, or give the element its own class next to the shared one (`class="modal__title
+  explorer-head__title"`).
+- **Shared global classes** live in `styles/editor.scss` and keep their own names: `.field` (with
+  `.field__label`, `.field__image-*`), `.number-field`, `.fields`, `.pane`, `.modal`, `.card`,
+  `.confirm`, `.ease`, `.entrance-curtain`… The rule doesn't cover that file.
+- **Not renamed:** Prism's token classes in `CodeEditor` (under `:global`), and the preview overlay's
+  `.sel`, `.link.is-sel` (`overlay.js`, in a shadow DOM of its own).
+- **States:** `is-selected` is the chosen item (`is-sel` is gone), `is-off`, `is-hidden`, `is-disabled` as
+  before. `is-active` stays only where it does not mean "chosen": `ListItemRow` and `PageRow` (the row
+  that is open or focused, next to `is-selected`), `OptionRow` and `WidgetsModal`'s tile (the keyboard
+  highlight, next to `is-on` / the choice), and `EntranceCurtainTimeline`'s handle (being dragged). The
+  site's own `is-active` (carousel, menu) is outside the editor.
 
 ---
 
@@ -157,14 +158,14 @@ props and types).
 
 Anatomy, top to bottom:
 
-1. **Label row** `.tf__label`, 24px (`--size-label`), muted `--text-quiet`, `--fs-sm`. In order:
+1. **Label row** `.field__label`, 24px (`--size-label`), muted `--text-quiet`, `--fs-sm`. In order:
    the label (sentence case), (i) `InfoHelp` from `tip`, the unsaved dot (`::after`, room always
    kept), the `ResetArrow` from `reset` (24px reserved), and `actions` at the end
    (`margin-left: auto`). Buttons in the row are 24px (`--btn-height: var(--size-label)`).
-2. **Control** `.tf__ctrl`. Inputs are `.tf__input`: `--field-bg`, `--radius-md`, 8px padding, a
+2. **Control** `.field__ctrl`. Inputs are `.field__input`: `--field-bg`, `--radius-md`, 8px padding, a
    16px line (32px tall), and the focus ring (inset 1px) on focus. An image is a 64px card
-   (`.image`, `.image__thumb`), and so is the colour well (`ColorSlot`).
-3. **Help** `.tf__help` (one muted line, from `help`).
+   (`.field__image`, `.field__image-thumb`), and so is the colour well (`ColorSlot`).
+3. **Help** `.field__help` (one muted line, from `help`).
 4. **Error** `ErrorRow` (from `error`): opens from height 0, takes no room when empty.
 
 States: `is-unsaved` (dot visible, label brighter `--c-text`), `is-selected` and `:focus-within`
@@ -177,8 +178,8 @@ via `lib/seo-fallback.js`). An image field takes `fallbackImage` (the thumb dimm
 with its name) and `fallbackNote` ("Using the site’s image (Site settings › SEO)").
 
 - **⚑ Variants: the label class.** ✓ settled (#46): one `.field__label` replaces
-  `.tf__label` (Field), `.sc__label` (SourceField) and `.image__label` (image field inside a
-  Field), and the label rules in `editor.scss` now name only it. A field (`.tf`) is a flex column
+  `.field__label` (Field), `.source-field__label` (SourceField) and `.field__image-label` (image field inside a
+  Field), and the label rules in `editor.scss` now name only it. A field (`.field`) is a flex column
   with one `gap: var(--gap-label)`, so the label, control, help and error row all have the same
   space; the label and help no longer carry their own margins.
 - **⚑ Variants: explaining a field.** `help` (a line under it, 17 uses), `tip` (an (i) popover, 8),
@@ -189,10 +190,10 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
   “About”`); `none` / `empty: none` / `—`; an instruction (`Pick…`, `Pick a value`, `+ Property`,
   `+ add property`, `Search items`).
 - **⚑ Variants: hand-made inputs outside Field.** ✓ settled (#46): one `Input.svelte` (with
-  the `.tf__input` look; `as="textarea"` and `as="div"` for the other shapes) is used by Field and
-  by every former bare `<input class="tf__input">` (`AddPageModal`, `MakeSyncedModal`,
+  the `.field__input` look; `as="textarea"` and `as="div"` for the other shapes) is used by Field and
+  by every former bare `<input class="field__input">` (`AddPageModal`, `MakeSyncedModal`,
   `FirstRunModal`, Media, Sources, Items, Preview and Publish dialogs, ColorPicker, WidgetLayout,
-  Slider, SlugField, ElementsInput). A guard test fails if anything else makes a `.tf__input`
+  Slider, SlugField, ElementsInput). A guard test fails if anything else makes a `.field__input`
   element.
 - **Slug note (#45 follow-up):** `SlugField` renders its note line only when there is an error
   or a note. It opens and closes with the shared `grow` transition (height and opacity,
@@ -279,9 +280,9 @@ caret, crumbs…, 26 files).
 
 | Mixin | Size | Tracking | Weight | Used by |
 | --- | --- | --- | --- | --- |
-| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.section-toolbar__count`, `.section-toolbar__hint`, `.pages-list__head-title`, `.media-detail__title`, `.sources-item__title`, `.sources-list__head`, `.seo__head` |
-| `label-caps` | `--fs-xs` | 0.08em | — | `.page-head__label`, `.widget-source__title`, `.widget-source__and`, `.curtain-timeline__name`, `.anim__src` |
-| `micro-caps` | `--fs-2xs` | 0.08em | — | `.popover__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`, WidgetMotion `thead th` |
+| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.section-toolbar__count`, `.section-toolbar__hint`, `.pages-list__head-title`, `.media-modal__detail-title`, `.sources-modal__item-title`, `.sources-modal__list-head`, `.seo__head` |
+| `label-caps` | `--fs-xs` | 0.08em | — | `.page-head__label`, `.widget-source__title`, `.widget-source__and`, `.entrance-curtain-timeline__name`, `.anim-editor__src` |
+| `micro-caps` | `--fs-2xs` | 0.08em | — | `.popover__head`, `.widget-toolbar__grp`, `.widget-toolbar__style--label`, `.widget-motion__props-head`, WidgetMotion `thead th` |
 
 Tabs, segments and buttons keep their own uppercase with 0.06em. Not headings, left as they are:
 the Position picker's control (0.04em), the hex input's uppercase, and small non-uppercase
@@ -295,10 +296,10 @@ Before #63 there were 11+ combinations:
 - `.section-toolbar__count` / `.section-toolbar__hint`: `fs-sm`, 0.1em
 - `.seo__head`: `fs-xs`, 0.08em, 400 (Search result, Social card, Advanced)
 - `.page-head__label`, `.widget-source__title`: `fs-xs`, 0.08em
-- `.popover__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`: `fs-2xs`, 0.08em
-- `.media-detail__title`, `.sources-item__title`: `fs-base`, 0.1em, 500
+- `.popover__head`, `.widget-toolbar__grp`, `.widget-toolbar__style--label`, `.widget-motion__props-head`: `fs-2xs`, 0.08em
+- `.media-modal__detail-title`, `.sources-modal__item-title`: `fs-base`, 0.1em, 500
 - Tabs and segments: 0.06em
-- `.curtain-timeline__name`: `fs-xs`, 0.06em
+- `.entrance-curtain-timeline__name`: `fs-xs`, 0.06em
 
 **⚑ Variants: a group heading inside a panel.** `Collapsible` card title (SEO), `.seo__head`
 `<h4>` (Advanced), `.pane__head`, and `Card` without a caret.
@@ -401,7 +402,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
   Actions that would fail meanwhile are disabled.
 - **Unsaved:** the 6px amber dot (`unsaved-dot` mixin, `--c-warning`), after a label or title,
   its room always kept. Used by Field labels, `sc`/`image` labels, `.pane__head`, Card titles,
-  ListItemRow, PageRow, ColorSlot and MotionElements. The header status dot (`.ed-pending__dot`)
+  ListItemRow, PageRow, ColorSlot and MotionElements. The header status dot (`.app__pending-dot`)
   uses the same mixin: amber when there are unsaved or unpublished changes, green
   (`--c-success`) when everything is published, and hidden (room kept) while checking.
 - **Disabled:** `--o-disabled` (0.35). Inherited or `view="inherit"`: the control at
@@ -491,7 +492,7 @@ Gaps listed in the `docs/design-system` draft (4 Dec) that **no longer hold on m
 
 Still true: some controls are not 32px (Switch 32×20, ColorElement steppers 20px, compact
 Select 24px, label-row buttons 24px, ListField grip 24px, timeline track 28px, ease preview
-36/52px, SectionToolbar 40px row, media-foot and widgets-foot 56px).
+36/52px, SectionToolbar 40px row, media-modal__foot and widgets-modal__foot 56px).
 
 ---
 
