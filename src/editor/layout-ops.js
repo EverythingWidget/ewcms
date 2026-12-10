@@ -745,17 +745,3 @@ export function layerWidgets(store, file, at, ids, dir) {
   }
   return writeSection(store, file, at, section);
 }
-
-export function setListCustom(store, file, base) {
-  store.batch(
-    () => {
-      store.set(file, `${base}/config/custom`, true, {
-        key: `config:${file}${base}/config/custom`,
-        structure: true,
-      });
-      if (store.get(file, `${base}/source`) !== undefined)
-        store.set(file, `${base}/source`, undefined, { structure: true });
-    },
-    { source: 'panel' },
-  );
-}

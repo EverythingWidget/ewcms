@@ -16,8 +16,7 @@ import { checkContent } from '../src/render/validate.js';
 import { CORE_STRINGS } from '../src/render/strings.js';
 import { PRESETS, factsRuns, namesOf } from '../src/widgets/list/presets.js';
 import { nextItemIndex } from '../src/widgets/list/client.js';
-import { resolveCustomItem } from '../src/widgets/list/custom.js';
-import { widgetItems } from '../src/render/layout/source.js';
+
 import { countGroups, THIS_LIST } from '../src/editor/property-groups.js';
 import { layoutOptions, layoutParts } from '../src/editor/widget-layout.js';
 import { hideMissing } from '../src/render/layout/missing.js';
@@ -274,13 +273,8 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
   // a Button's Layout options: its Text (Wrap | Clip) only
   assert.ok(layoutParts('button').includes('options'));
   const content = WIDGET_TYPES.list.config.filter((c) => c.tab !== 'layout').map((c) => c.key);
-  assert.deepEqual(
-    content.filter((k) => k !== 'custom' && k !== 'items'),
-    ['template'],
-  );
-  assert.ok(content.includes('custom'));
-  assert.ok(content.includes('items'));
-  assert.equal(WIDGET_TYPES.list.customItems, true);
+  assert.deepEqual(content, ['template']);
+  assert.equal(WIDGET_TYPES.list.listLead, true);
   // Arrangement: Grid or Carousel
   assert.equal(WIDGET_TYPES.list.config.find((c) => c.key === 'arrangement').type, 'seg');
   assert.deepEqual(WIDGET_TYPES.list.config.find((c) => c.key === 'arrangement').options, [
@@ -516,224 +510,100 @@ test("a List's missing choice: item widgets inherit it unless they set their own
   }
 });
 
-// step 4: custom items
+// #43: no Custom; a List's items come from its source, in the source's order
 
-test('custom Panel like Photography: titles, counts, units, source covers, source page links', () => {
-  const { el } = list(
-    {
-      custom: true,
-      template: 'preset:panel',
-      columns: '2',
-      items: [
-        { title: 'People', image: people[0].cover, source: 'people', unit: 'models' },
-        { title: 'Places', image: base.sources.places[0].cover, source: 'places', unit: 'places' },
-      ],
-    },
-    { source: undefined },
-  );
+/** The Photography List: a Panel per item of the "topics" source (its own count + unit). */
+const topics = (content = base, items) => ({
+  ...content,
+  sources: {
+    ...content.sources,
+    ...(items ? { topics: items } : {}),
+  },
+});
+const topicItems = () => structuredClone(base.sources.topics);
+
+test('Photography panels from the "topics" source: titles, count + unit, own images, own links', () => {
+  const { el } = list({ template: 'preset:panel', columns: '2' }, { source: { mode: 'all', from: 'topics' } });
   const items = [...el.querySelectorAll('[data-list-item]')];
   assert.equal(items.length, 2);
   assert.deepEqual(texts(el, '[data-list-item] .li__title'), ['People', 'Places']);
-  // counts from source lengths (two digits, as Image panels showed them) + units
-  const counts = texts(el, '[data-list-item] .li__count');
-  const two = (n) => String(n).padStart(2, '0');
-  assert.equal(counts[0], `${two(people.length)} models`);
-  assert.equal(counts[1], `${two(base.sources.places.length)} places`);
-  // links to those source pages
-  assert.ok(items[0].getAttribute('href')?.includes('people'));
-  assert.ok(items[1].getAttribute('href')?.includes('places'));
-  // images: each item's own (no cover taken from the source's items)
-  assert.ok(items[0].querySelector('.li__image img, .li__image picture, img'));
-  assert.ok(items[1].querySelector('.li__image img, .li__image picture, img'));
+  // the source's own count and unit
+  assert.deepEqual(texts(el, '[data-list-item] .li__count'), ['04 models', '02 places']);
+  // each item's link property (topics has no page of its own)
+  assert.ok(items[0].getAttribute('href')?.includes('people'), items[0].outerHTML);
+  assert.ok(items[1].getAttribute('href')?.includes('places'), items[1].outerHTML);
+  // images: each item's own
+  assert.ok(items[0].querySelector('img, picture'));
+  assert.ok(items[1].querySelector('img, picture'));
 });
 
-test('custom: own image and link win over the pointed source', () => {
-  const { el } = list(
-    {
-      custom: true,
-      template: 'preset:panel',
-      items: [
-        {
-          title: 'Custom',
-          source: 'people',
-          unit: 'models',
-          image: 'people/noor-vermeer/01.jpg',
-          link: { href: 'https://example.com/x' },
-        },
-      ],
+test("order comes from the source: reordering the source's items reorders the List", () => {
+  const items = topicItems();
+  const order = (list_) =>
+    texts(
+      list({ template: 'preset:panel' }, { source: { mode: 'all', from: 'topics' } }, topics(base, list_)).el,
+      '[data-list-item] .li__title',
+    );
+  assert.deepEqual(order(items), ['People', 'Places']);
+  assert.deepEqual(order([...items].reverse()), ['Places', 'People']);
+});
+
+test('an item link property: used only when the source has no page of its own', () => {
+  // people has [param] pages: its items link to them, not to a link property
+  const content = {
+    ...base,
+    sources: {
+      ...base.sources,
+      people: people.map((p) => ({ ...p, image: p.cover, link: { href: 'https://example.com/x' } })),
     },
-    { source: undefined },
-  );
-  const a = el.querySelector('[data-list-item]');
-  assert.equal(a.getAttribute('href'), 'https://example.com/x');
-  const img = a.querySelector('img');
-  assert.ok(img?.getAttribute('src')?.includes('noor-vermeer') || img?.getAttribute('srcset'));
-});
-
-test('custom: empty has no count', () => {
-  // no pointed source: title only, no count overlay
-  const bare = list(
-    { custom: true, template: 'preset:panel', items: [{ title: 'Solo' }] },
-    { source: undefined },
-  );
-  assert.equal(bare.el.querySelector('[data-list-item] .li__count'), null);
-  assert.equal(bare.el.querySelector('[data-list-item] .li__title')?.textContent.trim(), 'Solo');
-});
-
-test('source-mode Panel still works; reorder of hand items keeps values', () => {
-  // source Panel unchanged
-  const { el: src } = list({ template: 'preset:panel' });
-  assert.ok(src.querySelectorAll('[data-list-item]').length >= 1);
-  assert.ok(src.querySelector('[data-list-item] .li__count'));
-  // reorder: render with swapped config.items
-  const a = list(
-    {
-      custom: true,
-      template: 'preset:card',
-      items: [
-        { title: 'A', source: 'people' },
-        { title: 'B', source: 'places' },
-      ],
-    },
-    { source: undefined },
-  );
-  const b = list(
-    {
-      custom: true,
-      template: 'preset:card',
-      items: [
-        { title: 'B', source: 'places' },
-        { title: 'A', source: 'people' },
-      ],
-    },
-    { source: undefined },
-  );
-  assert.deepEqual(texts(a.el, '[data-list-item] .li__title'), ['A', 'B']);
-  assert.deepEqual(texts(b.el, '[data-list-item] .li__title'), ['B', 'A']);
-});
-
-test('custom validation; mode switch keeps unused data (shape allows both)', () => {
-  const ids = new Set();
-  const w = {
-    ...newWidget('list', ids),
-    id: 'wdg-hand1',
-    source: { mode: 'all', from: 'people' },
-    config: {
-      ...newWidget('list', new Set()).config,
-      custom: true,
-      items: [
-        { title: 'People', source: 'people', unit: 'models' },
-        { title: 'Places', source: 'places', unit: 'places' },
-      ],
+    schemas: {
+      ...base.schemas,
+      people: {
+        ...base.schemas.people,
+        properties: [
+          ...base.schemas.people.properties,
+          { key: 'link', type: 'link', label: 'Link' },
+        ],
+      },
     },
   };
-  const page = { version: 1, kind: 'page', id: 'pag-hand', sections: [newSection(ids, [w])] };
-  assert.deepEqual(checkContent('pages/pag-xpage.json', page), []);
-  // both source and items present (switching back would use them)
-  assert.equal(w.source.from, 'people');
-  assert.equal(w.config.items.length, 2);
-  // bad item
-  const bad = {
-    ...page,
+  const { el } = list({ template: 'preset:panel' }, { source: { mode: 'all', from: 'people' } }, content);
+  const hrefs = [...el.querySelectorAll('[data-list-item]')].map((i) => i.getAttribute('href'));
+  assert.ok(hrefs.length >= 1);
+  for (const h of hrefs) assert.ok(h && !h.includes('example.com'), h);
+});
+
+test('a leftover config.custom or config.items is rejected by check', () => {
+  const ids = new Set();
+  const page = (config) => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-hand',
     sections: [
       newSection(ids, [
-        {
-          ...w,
-          id: 'wdg-hand2',
-          config: { ...w.config, items: [{ title: 1 }] },
-        },
+        { ...newWidget('list', ids), id: 'wdg-hand1', source: { mode: 'all', from: 'people' }, config },
       ]),
     ],
-  };
-  assert.match(checkContent('pages/pag-xpage.json', bad).join('; '), /config\.items\.0\.title/);
+  });
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page({ template: 'preset:card' })), []);
+  for (const [k, v] of [['custom', true], ['items', [{ title: 'A' }]]]) {
+    const out = checkContent('pages/pag-xpage.json', page({ [k]: v })).join('; ');
+    assert.match(out, new RegExp(`config\\.${k} is no longer used`), out);
+  }
 });
 
-test('ListLead: Source Custom is config.custom, no Items switch', () => {
-  const lead = readFileSync(
-    new URL('../src/editor/svelte/ListLead.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(lead, /config\/custom/);
-  assert.match(lead, /config\/items/);
-  assert.doesNotMatch(lead, /ll__pane/);
-  assert.match(lead, /ListField/);
-  assert.match(lead, /WidgetSource/);
-  assert.match(lead, /oncustom/);
-  assert.match(lead, /<TemplateActions/);
-  // its Source label is WidgetSource's own (inside the field, one gap to the buttons); the tip is the List's
-  assert.doesNotMatch(lead, /ll__source-head/);
-  assert.match(lead, /\{tip\}/);
-  assert.match(lead, /<b>All<\/b>: every item of a list in Sources/);
-  // ListField has no second title; Add sits on its own row under the items
-  assert.match(lead, /label=""/);
-  assert.match(lead, /ariaLabel="Items"/);
-  assert.doesNotMatch(lead, /hideAdd/);
-  assert.match(lead, /\bcards\b/);
-  assert.match(lead, /addLabel="Add"/);
-  // field order: Title, Unit, Image, Link, Source last
-  const list = readFileSync(new URL('../src/widgets/list/index.js', import.meta.url), 'utf8');
-  const chunk = list.slice(list.indexOf("key: 'items'"));
-  const keys = [...chunk.matchAll(/\n\s+(title|unit|image|link|source): \{ type:/g)].map(
-    (m) => m[1],
-  );
-  assert.deepEqual(keys.slice(0, 5), ['title', 'unit', 'image', 'link', 'source']);
-  const lf = readFileSync(new URL('../src/editor/svelte/ListField.svelte', import.meta.url), 'utf8');
-  assert.match(lf, /lf--cards/);
-  assert.match(lf, /border-color: var\(--c-line-hover\)/);
-  const sf = readFileSync(new URL('../src/editor/svelte/SourceField.svelte', import.meta.url), 'utf8');
-  assert.match(sf, /background: var\(--field-bg\)/);
-  assert.doesNotMatch(sf, /field-bg-dim/);
-  assert.doesNotMatch(sf, /pen-to-square/);
-  assert.doesNotMatch(sf, />\{card \? 'Change' : 'Choose'\}</);
-  assert.match(sf, /icon="right-left"/);
-  assert.match(sf, /Change the source list/);
+test("the List's Source control: From URL, A source, None", () => {
   const srcUi = readFileSync(
     new URL('../src/editor/svelte/WidgetSource.svelte', import.meta.url),
     'utf8',
   );
-  assert.match(srcUi, /\['custom', 'Custom'\]/);
-  const gf = readFileSync(
-    new URL('../src/editor/svelte/GroupFields.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(gf, /seeAll/);
-  const insp = readFileSync(
-    new URL('../src/editor/svelte/WidgetInspector.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(insp, /type\.customItems/);
-  assert.match(insp, /ListLead/);
-  // add-menu line mentions custom items
-  assert.match(
-    WIDGET_TYPES.list.line,
-    /An item per entry of a source, or items you add by hand, in a look you pick/,
-  );
-  // layout: no type === 'list' leak; items via widgetItems (source.js)
-  const layout = readFileSync(new URL('../src/render/layout/index.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(layout, /widgets\/list\/(hand|custom)/);
-  assert.doesNotMatch(layout, /type === ['"]list['"]/);
-  const source = readFileSync(new URL('../src/render/layout/source.js', import.meta.url), 'utf8');
-  // the generic helper never imports a widget module: the List def's items hook
-  assert.doesNotMatch(source, /widgets\//);
-  assert.match(source, /type\?\.items\?\.\(ctx, widget\)/);
-  assert.equal(typeof WIDGET_TYPES.list.items, 'function');
-});
-
-test('resolveCustomItem: every key always present, empty when missing', () => {
-  const ctx = { sources: { people: [{ id: 'a' }, { id: 'b' }] } };
-  const keys = ['count', 'href', 'image', 'link', 'source', 'title', 'unit'];
-  const empty = resolveCustomItem(ctx, {});
-  assert.deepEqual(Object.keys(empty).sort(), keys);
-  for (const k of keys) assert.equal(empty[k], '', k);
-  const full = resolveCustomItem(ctx, { title: 'P', source: 'people', unit: 'models' });
-  assert.deepEqual(Object.keys(full).sort(), keys);
-  assert.equal(full.count, '02');
-  assert.equal(full.unit, 'models');
-  // a custom List gives these items through widgetItems (the def hook)
-  const w = { type: 'list', config: { custom: true, items: [{}] } };
-  const shown = widgetItems(ctx, {}, w, WIDGET_TYPES.list);
-  assert.equal(shown.source, null);
-  assert.deepEqual(Object.keys(shown.items[0]).sort(), keys);
+  const modes = srcUi.slice(srcUi.indexOf('const MODES'));
+  assert.match(modes.slice(0, 400), /From URL/);
+  assert.match(modes.slice(0, 400), /'A source'/);
+  assert.match(modes.slice(0, 400), /None/);
+  const lead = readFileSync(new URL('../src/editor/svelte/ListLead.svelte', import.meta.url), 'utf8');
+  assert.match(lead, /<b>A source<\/b>: every item of a list in Sources/);
+  assert.match(lead, /<b>Order<\/b>: the\s*source's/);
 });
 
 // ---- which properties a preset shows: each role the property of its own name (no mapping)
@@ -820,21 +690,6 @@ test('no heading, no See all: a leftover heading or config.seeAll renders nothin
   assert.equal(fresh.config.seeAll, undefined);
   // the strings: no See all
   assert.equal(CORE_STRINGS.list.seeAll, undefined);
-});
-
-test('no "first cover of a list" fallback: a custom item shows only its own image', () => {
-  const custom = readFileSync(
-    new URL('../src/widgets/list/custom.js', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(custom, /sourceCover|coverOf/);
-  const it = resolveCustomItem(base, { title: 'P', source: 'people' });
-  assert.equal(it.image, '');
-  const presets = readFileSync(
-    new URL('../src/widgets/list/presets.js', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(presets, /first\('image'\)|first\('images'\)/);
 });
 
 test('Title: the declared title property only when its type fits', () => {

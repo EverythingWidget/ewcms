@@ -158,8 +158,6 @@ test('what each built-in lists in renderOnChange (what truly needs the server)',
     ],
     hero: ['style', 'images'],
     list: [
-      'config.custom',
-      'config.items',
       'config.template',
       'config.arrangement',
       'config.columns',

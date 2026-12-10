@@ -212,11 +212,8 @@ export function bindingProblems(content, { types, files = null }) {
       if (!t || !isObject(widget)) continue;
       const where = `${contentPath(file)} (sections/${at}/widgets/${j})`;
       const problem = (level, msg) => out.push({ level, message: `${where}: ${msg}` });
-      // a type that shows its own items (a Custom List: ownItems): a source left on it (from
-      // before Custom) is unused, never a reason a save fails (F79)
-      const own = t.ownItems?.(widget) === true;
-      const s = own ? null : sourceOf(widget);
-      if (widget.source !== undefined && !s && !own) {
+      const s = sourceOf(widget);
+      if (widget.source !== undefined && !s) {
         problem(
           'error',
           `source: { "mode": ${MODES.map((m) => `"${m}"`).join(' | ')}, "from": "<source>" }`,

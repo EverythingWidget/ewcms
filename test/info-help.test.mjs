@@ -59,7 +59,7 @@ test('placed on Source, Height / Width and the Curtain', () => {
 test('the audit tips: each in an existing row, with its label', () => {
   const lead = src('ListLead.svelte');
   // the List's Source tip: WidgetSource's label shows it (tip), a row inside its own field
-  assert.match(lead, /\{#snippet tip\(\)\}\s*<b>Source<\/b>[\s\S]*<b>All<\/b>[\s\S]*<b>Custom<\/b>/);
+  assert.match(lead, /\{#snippet tip\(\)\}\s*<b>Source<\/b>[\s\S]*<b>From URL<\/b>[\s\S]*<b>A source<\/b>/);
   assert.match(lead, /\{tip\}/);
   assert.match(lead, /\{#snippet tip\(\)\}A <b>List<\/b> shows one copy of its template/);
   assert.match(lead, /<b>Template<\/b>: how each item looks/);

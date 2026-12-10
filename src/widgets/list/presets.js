@@ -102,8 +102,8 @@ export function templatePickerGroups(site = []) {
   return groups;
 }
 
-/** Custom List items (no List-level source): title, image, and Panel's count. */
-export const CUSTOM_NAMES = Object.freeze({
+/** An inner List on a property ({ image }, { title } items): title and image, and Panel's count. */
+export const PROPERTY_ITEM_NAMES = Object.freeze({
   title: 'title',
   image: 'image',
   facts: [],
@@ -111,7 +111,11 @@ export const CUSTOM_NAMES = Object.freeze({
   body: null,
 });
 
-/** The plain bound count a source's Panel shows: {images}. */
+/**
+ * The plain bound count a source's Panel shows: {images}; a source with a `count` property of its
+ * own shows that instead ({count}, and {unit} after it when it has a `unit`).
+ */
+export const COUNT_TEXT = 'count';
 export const COUNT_PROPERTY = 'images';
 
 /** The property types each named role takes (facts and the count are their own). */
@@ -126,10 +130,10 @@ const propsOf = (ctx, source) => (source && schemaOf(ctx, source)?.properties) |
 
 /**
  * The properties a preset fills: each role the property of its own name (Title the schema's
- * declared title property) when its type fits, else null; CUSTOM_NAMES when `custom`.
+ * declared title property) when its type fits, else null; PROPERTY_ITEM_NAMES when `propertyItems`.
  */
-export function namesOf(ctx, source, { custom = false } = {}) {
-  if (custom) return { ...CUSTOM_NAMES };
+export function namesOf(ctx, source, { propertyItems = false } = {}) {
+  if (propertyItems) return { ...PROPERTY_ITEM_NAMES };
   const props = propsOf(ctx, source);
   const own = (role) =>
     role === 'title' ? (source && schemaOf(ctx, source)?.title) || 'title' : role;
@@ -142,7 +146,12 @@ export function namesOf(ctx, source, { custom = false } = {}) {
   return {
     ...n,
     facts: props.filter((p) => p.list && p.key !== n.title).map((p) => p.key),
-    count: props.some((p) => p.key === COUNT_PROPERTY) ? COUNT_PROPERTY : null,
+    count: props.some((p) => p.key === COUNT_TEXT)
+      ? COUNT_TEXT
+      : props.some((p) => p.key === COUNT_PROPERTY)
+        ? COUNT_PROPERTY
+        : null,
+    unit: props.some((p) => p.key === 'unit') ? 'unit' : null,
   };
 }
 
@@ -200,20 +209,20 @@ export function joinedRuns(runs, isEmpty = () => false, join = ' · ') {
  * (style.scss .li__<role>); facts carry `facts` (their names, joined per item: factsRuns), the
  * button `itemLink` (its link is the item's page, set per item). Unknown id: Card's.
  */
-export function presetWidgets(id, ctx, source, { open = 'View', custom = false } = {}) {
-  const n = namesOf(ctx, source, { custom });
+export function presetWidgets(id, ctx, source, { open = 'View', propertyItems = false } = {}) {
+  const n = namesOf(ctx, source, { propertyItems });
   const make = {
     image: () => n.image && { type: 'image', role: 'image', src: [prop(n.image)] },
     title: () => textW('title', line('heading', [prop(n.title)])),
     facts: () =>
       n.facts.length && { ...textW('facts', line('label', factsRuns(n.facts))), facts: n.facts },
-    // custom: per-item count from the pointed source + unit (forItem in ./index.js); marker
-    // a plain bound count ({images}); custom: the item's count + unit (forItem, ./index.js)
+    // a plain bound count ({images})
     count: () =>
       n.count &&
-      (custom
-        ? { ...textW('count', line('label', [prop(n.count)])), customCount: true }
-        : textW('count', line('label', [prop(n.count)]))),
+      textW(
+        'count',
+        line('label', n.unit ? [prop(n.count), { t: ' ' }, prop(n.unit)] : [prop(n.count)]),
+      ),
     body: () => n.body && textW('body', line('paragraph', [prop(n.body)])),
     button: () => ({ type: 'button', role: 'button', label: open, itemLink: true, config: {} }),
   };
@@ -225,7 +234,7 @@ export function presetWidgets(id, ctx, source, { open = 'View', custom = false }
 /**
  * A preset (or a site template) copied into a new item template (content/templates/tpl-….json):
  * its widgets as plain widgets with {property} elements, for the List's source as it shows now
- * (facts joined with `sep`, a custom Panel's count as {count} {unit}). `basedOn`
+ * (facts joined with `sep`). `basedOn`
  * keeps where it came from; clickable is the preset's link. A template's own section is
  * copied as they are.
  */
@@ -233,11 +242,11 @@ export function cloneTemplate(
   ctx,
   source,
   id,
-  { custom = false, open = 'View', sep = ' · ', label } = {},
+  { propertyItems = false, open = 'View', sep = ' · ', label } = {},
 ) {
   const own = templateOf(ctx, id);
   if (own) {
-    const from = own.preview?.from || (!custom && source) || '';
+    const from = own.preview?.from || source || '';
     const preview = {
       ...(from ? { from } : {}),
       ...(own.preview?.columns ? { columns: own.preview.columns } : {}),
@@ -257,19 +266,14 @@ export function cloneTemplate(
   }
   const preset = presetOf(id);
   const taken = new Set();
-  const widgets = presetWidgets(preset.id, ctx, source, { open, custom }).map((w) => {
-    const { facts, customCount, ...rest } = w;
+  const widgets = presetWidgets(preset.id, ctx, source, { open, propertyItems }).map((w) => {
+    const { facts, ...rest } = w;
     if (facts)
       // join: the separator goes only between the facts that have a value (forItem, ./index.js)
       return {
         ...rest,
         join: sep,
         body: [{ ...rest.body[0], text: factsRuns(facts, () => false, sep) }],
-      };
-    if (customCount)
-      return {
-        ...rest,
-        body: [{ style: 'label', text: [prop('count'), { t: ' ' }, prop('unit')] }],
       };
     return rest;
   });
@@ -279,7 +283,7 @@ export function cloneTemplate(
     name: label || `${preset.label} copy`,
     basedOn: preset.id,
     clickable: preset.link,
-    ...(!custom && source ? { preview: { from: source } } : {}),
+    ...(source ? { preview: { from: source } } : {}),
     style: gridStyle(presetStyle(preset.id)),
     // the preset's stack on the template grid (./item-grid.js): its one section
     sections: [

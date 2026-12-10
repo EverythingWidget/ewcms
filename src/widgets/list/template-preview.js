@@ -1,8 +1,8 @@
 /**
  * The template editor's preview (dev only): an item template (content/templates/tpl-….json)
  * rendered as one List of one sample item on a page of its own, at /__template/<id>/.
- * The sample: the first item of the template's "preview.from" source, else a custom
- * sample item. The List has the template's "preview.columns" (1–6; left out: 1), so the item
+ * The sample: the first item of the template's "preview.from" source, else one sample item of
+ * a sample source added to the preview's content only (SAMPLE_SOURCE). The List has the template's "preview.columns" (1–6; left out: 1), so the item
  * is as wide as in a List of that many columns (the preview's only: a List keeps its own).
  * Never built: the dev middleware alone serves it.
  */
@@ -36,15 +36,16 @@ export function previewWithColumns(preview, n) {
   return Object.keys(next).length ? next : undefined;
 }
 
-/** The sample item's source: the template's preview.from, when it has items; '' for a custom one. */
+/** The sample item's source: the template's preview.from, when it has items; '' for none. */
 export function sampleSource(content, tpl) {
   const from = typeof tpl?.preview?.from === 'string' ? tpl.preview.from : '';
   const list = from && content?.sources?.[from];
   return Array.isArray(list) && list.some((it) => typeof it?.id === 'string') ? from : '';
 }
 
-/** The custom sample item (no source to take one from). */
-export const SAMPLE_ITEM = Object.freeze({ title: 'Sample item', image: '', source: '', unit: '' });
+/** The sample source (no source to take an item from): one item, in the preview's content only. */
+export const SAMPLE_SOURCE = '__sample';
+export const SAMPLE_ITEM = Object.freeze({ id: 'sample-item', title: 'Sample item' });
 
 /**
  * { route, content } for template `id`'s preview (content: a copy with the synthetic page
@@ -58,11 +59,12 @@ export function templatePreview(content, id) {
   const list = {
     id: 'wdg-tplp',
     type: 'list',
-    ...(from ? { source: { mode: 'item', from, id: first.id } } : {}),
+    source: from
+      ? { mode: 'item', from, id: first.id }
+      : { mode: 'item', from: SAMPLE_SOURCE, id: SAMPLE_ITEM.id },
     config: {
       template: id,
       columns: String(previewColumns(tpl)),
-      ...(from ? {} : { custom: true, items: [{ ...SAMPLE_ITEM }] }),
     },
   };
   const page = {
@@ -80,5 +82,11 @@ export function templatePreview(content, id) {
     description: '',
     noindex: true,
   };
-  return { route, content: { ...content, pages: { ...content.pages, [PREVIEW_PAGE]: page } } };
+  const sources = from
+    ? content.sources
+    : { ...content.sources, [SAMPLE_SOURCE]: [{ ...SAMPLE_ITEM }] };
+  return {
+    route,
+    content: { ...content, sources, pages: { ...content.pages, [PREVIEW_PAGE]: page } },
+  };
 }

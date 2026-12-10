@@ -8,7 +8,7 @@ import { buildRoutes } from '../src/render/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { hasItems } from '../src/render/layout/source.js';
 import { checkContent } from '../src/render/validate.js';
-import { WIDGET_TYPES } from '../src/widgets/index.js';
+
 import { SITE_A } from './fixtures/index.mjs';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
 
@@ -72,14 +72,11 @@ test("From URL reads its page route's source", () => {
   assert.deepEqual(pages(routed('places')).sort(), slugs('places').sort());
 });
 
-test('property pickers: only for a widget with a source or its own items', () => {
-  const text = WIDGET_TYPES.text;
-  assert.equal(hasItems(content, { type: 'text' }, text), false);
-  assert.equal(hasItems(content, { type: 'text', source: NOOR }, text), true);
-  assert.equal(hasItems(content, { type: 'text', source: { mode: 'url', where: {} } }, text), true);
-  const list = WIDGET_TYPES.list;
-  const custom = { type: 'list', config: { custom: true, items: [{ title: 'A' }] } };
-  assert.equal(hasItems(content, custom, list), true);
+test('property pickers: only for a widget with a source', () => {
+  assert.equal(hasItems(content, { type: 'text' }), false);
+  assert.equal(hasItems(content, { type: 'text', source: NOOR }), true);
+  assert.equal(hasItems(content, { type: 'text', source: { mode: 'url', where: {} } }), true);
+  assert.equal(hasItems(content, { type: 'list', source: { mode: 'all', from: 'people' } }), true);
 });
 
 let Field;

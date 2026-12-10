@@ -1,23 +1,13 @@
 /**
  * The built-in List widget (list): a widget module like any custom one (../index.js has the
  * format; its look is ./style.scss, its behaviour ./client.js). It repeats an item template
- * once per item: of its source (From a source), or of config.items (Custom).
+ * once per item of its source (A source, From URL).
  *
  *   { "type": "list", "source": { "mode": "all", "from": "people" },
  *     "config": { "template": "preset:card", "arrangement": "grid", "columns": "3", "gap": 2 } }
  *
- *   Custom (Photography-style panels by hand):
- *   { "type": "list", "config": { "custom": true, "template": "preset:panel", "columns": "2",
- *       "items": [
- *         { "title": "People", "source": "people", "unit": "models" },
- *         { "title": "Places", "source": "places", "unit": "places" }
- *       ] } }
- *
  * template     a preset (./presets.js): preset:card | preset:plain | preset:panel | preset:row | preset:image,
  *              or a site template "tpl-…" (content/templates/tpl-….json: Duplicate preset makes one)
- * custom       true: items come from config.items (Custom); omit/false: from the source
- * items        custom entries [{ title, image?, link?, source?, unit? }]; kept when switching
- *              back to From a source (and source is kept when switching to Custom)
  * arrangement  Grid | Carousel (Layout tab: a button group).
  * columns      "1"–"6" (two on a tablet, one on a phone). Row preset defaults to "1", others "3".
  * showOnly     { field, value }: only the source's items whose field has that value (Show
@@ -66,8 +56,9 @@ import {
   templateOf,
 } from './presets.js';
 import { isTemplateId } from '../../render/files.js';
+import { hrefOf } from '../../render/hrefs.js';
+import { schemaOf } from '../../render/schemas.js';
 import { showOnlyItems, showOnlyOf, showOnlyProblem } from './show-only.js';
-import { CUSTOM_ITEM, customItemProblem, customItemsOf, isCustom } from './custom.js';
 import { presetStyle, styleMarkup } from './item-style.js';
 import { itemGridHtml } from './item-grid-render.js';
 import { gridStyle, itemSection, itemWidgets } from './item-grid.js';
@@ -182,19 +173,14 @@ function itemWidget(w, ctx, scope, { hide, api, cls = '' }) {
   };
 }
 
+/** Does a [param] page show source `source` (so its items have pages of their own)? */
+const hasItemPages = (ctx, source) =>
+  (ctx.routes || []).some((r) => r.source === source && r.template);
+
 /**
- * A template widget for one item: facts joined; item link; custom Panel count from the
- * pointed source + unit (absent when there is nothing to count).
+ * A template widget for one item: facts joined; item link.
  */
-function forItem(w, scope, link, sep, { custom = false, href = '' } = {}) {
-  if (w.customCount) {
-    // the item's own count (resolveCustomItem: the pointed source's, "04"), then its unit
-    const unit = scope.item?.unit;
-    if (!scope.item?.count) return null; // no count overlay
-    const runs = [{ property: 'count' }];
-    if (unit) runs.push({ t: unit.startsWith(' ') ? unit : ` ${unit}` });
-    return { type: 'text', role: 'count', body: [{ style: 'label', text: runs }] };
-  }
+function forItem(w, scope, link, sep) {
   if (w.facts)
     return {
       ...w,
@@ -213,8 +199,6 @@ function forItem(w, scope, link, sep, { custom = false, href = '' } = {}) {
     };
   }
   if (w.itemLink) {
-    // custom: the button uses the resolved href (no source-item id)
-    if (custom && href) return { ...w, config: { ...w.config, link: { href } } };
     return { ...w, config: { ...w.config, link } };
   }
   return w;
@@ -270,15 +254,13 @@ export const list = {
   list: true,
   // not offered in a template that already sits inside another List (a third level)
   noNesting: true,
-  // Content tab: From a source | Custom (ListLead.svelte); items at config.items
-  customItems: true,
-  // widgetItems (../../layout/source.js): custom items instead of the source's
-  items: (ctx, widget) => (isCustom(widget) ? customItemsOf(ctx, widget) : undefined),
+  // Content tab: the template picker, Source and Show only (ListLead.svelte)
+  listLead: true,
   // widgetItems: Show only (config.showOnly), the source's items whose field has its value
   showOnly: (widget, items) => showOnlyItems(items, showOnlyOf(widget)),
   label: 'List',
   icon: 'table-list',
-  line: 'An item per entry of a source, or items you add by hand, in a look you pick',
+  line: 'An item per entry of a source, in a look you pick',
   sketch: 'list',
   // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there; { grid: 3 }: a row of 3
   drawing: [{ grid: 3 }, 'w40 h4'],
@@ -290,15 +272,11 @@ export const list = {
     source: true,
     check: (w, at) => innerListProblems(w, at, gapProblem),
   },
-  // a Custom List shows its own items: a source left on it is unused (../../render/layout/bindings.js)
-  ownItems: isCustom,
   // a carousel against its template (../../render/layout/bindings.js)
   checkBindings: carouselChecks,
   // the items, their template and how they are arranged are the render's (the gap is a CSS
   // variable, written in place)
   renderOnChange: [
-    'config.custom',
-    'config.items',
     'config.template',
     'config.arrangement',
     'config.columns',
@@ -309,20 +287,6 @@ export const list = {
   // the item template it uses (the editor's template uses: src/editor/lib/template-origin.js)
   templateOf: (w) => w?.config?.template,
   config: [
-    // custom + items: Content tab via ListLead (not the generic settings loop)
-    { key: 'custom', type: 'boolean' },
-    {
-      key: 'items',
-      label: 'Items',
-      list: {
-        title: { type: 'text', label: 'Title', width: 'half' },
-        unit: { type: 'text', label: 'Unit (after the count)', width: 'half' },
-        image: { type: 'image', label: 'Image' },
-        link: { type: 'link', label: 'Link' },
-        source: { type: 'source', label: 'Source' },
-      },
-      item: { ...CUSTOM_ITEM },
-    },
     {
       key: 'template',
       label: 'Template',
@@ -393,7 +357,6 @@ export const list = {
     },
     motion: { animation: 'grid-reveal' },
   },
-  // custom items shape
   check: (widget) => {
     const out = [];
     out.push(...carouselProblems(widget.config));
@@ -401,33 +364,21 @@ export const list = {
     if (gp) out.push(gp);
     const so = showOnlyProblem(widget.config?.showOnly);
     if (so) out.push(so);
-    if (
-      widget.config?.custom !== undefined &&
-      widget.config.custom !== true &&
-      widget.config.custom !== false
-    )
-      out.push('config.custom must be true (Custom) or left out (From a source)');
+    // Custom (items added by hand on the List) is gone: a List's items come from a source
+    for (const k of ['custom', 'items'])
+      if (widget.config?.[k] !== undefined)
+        out.push(`config.${k} is no longer used: a List's items come from a source (remove it)`);
     const tpl = widget.config?.template;
     if (tpl !== undefined && !PRESET_IDS.includes(tpl) && !isTemplateId(tpl))
       out.push(
         `config.template must be a preset (${PRESET_IDS.join(', ')}) or a site template ("tpl-" and 4–12 letters or digits, content/templates)`,
       );
-    const items = widget.config?.items;
-    if (items !== undefined) {
-      if (!Array.isArray(items)) out.push('config.items must be a list');
-      else
-        items.forEach((it, i) => {
-          const p = customItemProblem(it, `config.items.${i}`);
-          if (p) out.push(p);
-        });
-    }
     return out;
   },
   render: (s, ctx, widget) => {
     // `s` is the content widget (resolveWidget); `widget` is the render api (id, items, …)
     const c = s.config || {};
-    const custom = isCustom(s);
-    const source = custom ? '' : widget.source || ''; // None / custom: no source list
+    const source = widget.source || ''; // None: no source list
     // config.template: a preset ("preset:card"), or a site template ("tpl-…", content/templates)
     const own = templateOf(ctx, c.template);
     if (isTemplateId(c.template) && !own)
@@ -443,14 +394,12 @@ export const list = {
     const phoneCols = PHONE_COLUMNS.includes(String(c.phoneColumns)) ? String(c.phoneColumns) : '';
     // this List's choice; each item widget may override (hideMissing on its own config)
     const listHide = hideMissing(c);
-    // items from layout (widgetItems: source list or resolved config.items)
+    // items from layout (widgetItems: the source's list)
     const items = widget.items || [];
     // {number}: every item's place in the List as shown ("01", "02" … "100"; an item's own
     // "number" property wins)
     const keys = new Set([
-      ...(custom
-        ? ['title', 'image', 'unit', 'count', 'source']
-        : widget.keys || keysOf(ctx, source) || []),
+      ...(widget.keys || keysOf(ctx, source) || []),
       'number',
       'back',
       'credit',
@@ -466,8 +415,8 @@ export const list = {
       ? structuredClone(itemWidgets(own))
       : presetWidgets(preset.id, ctx, source, {
           open: t(ctx, 'list.open'),
-          // an inner List on a property ({ image, title, index } items): named as custom
-          custom: custom || !!widget.keys,
+          // an inner List on a property ({ image, title, index } items)
+          propertyItems: !!widget.keys,
         });
     // the image an item shows: its template's first image's property (its {credit} is that one's)
     const imageKey = template.find((w) => w?.type === 'image')?.src?.[0]?.property || 'image';
@@ -500,12 +449,16 @@ export const list = {
     const itemSec = own ? itemSection(own) : null;
     const detailsSec = detTpl ? itemSection(detTpl) : null;
     const missing = new Map(); // name -> how many items have no value for it
+    const linkProperty = (schemaOf(ctx, source)?.properties || []).some(
+      (p) => p.key === 'link' && p.type === 'link',
+    );
     const out = items.map((item, i) => {
       const at = widget.indexOf ? widget.indexOf(item) : i;
-      const itemHrefLink = !custom && item?.id ? { item: { source, id: item.id } } : undefined;
-      const customHref = custom ? item.href || '' : '';
+      const itemHrefLink = item?.id ? { item: { source, id: item.id } } : undefined;
       // parent: an inner List's outer item ({ of: "parent" } parts, ./nested.js)
       const own = isObject(item) ? item : {};
+      // a source with no [param] page: the item's own link property, when it has one
+      const ownLink = linkProperty && source && !hasItemPages(ctx, source) ? own.link : undefined;
       // {number}, {back}, an image's {credit} / {creditUrl}: an item's own property wins
       const numbered = { number: pad(i + 1), back: back || '', ...creditsOf(own), ...own };
       const scope = { item: numbered, keys, sources: ctx.sources, items, parent: widget.parent };
@@ -526,7 +479,7 @@ export const list = {
       const one = (w, cls = '', j = -1) => {
         // off: not on the public page; in the editor the item grid renders it hidden
         if (w?.config?.enabled === false && !editable) return { html: '', missing: [] };
-        const filled = forItem(w, scope, itemHrefLink, sep, { custom, href: customHref });
+        const filled = forItem(w, scope, itemHrefLink, sep);
         if (!filled) return { html: '', missing: [] };
         // item widgets inherit the List's missing choice unless they set their own
         const hide = filled.config?.missing !== undefined ? hideMissing(filled.config) : listHide;
@@ -559,7 +512,11 @@ export const list = {
           : imageFirst
             ? `${first}<div class="li__text">${rest.join('')}</div>`
             : `<div class="li__text">${parts.join('')}</div>`;
-      const url = custom ? customHref : itemHrefLink ? itemHref(ctx, source, item) : '';
+      const url = ownLink
+        ? hrefOf(ctx, ownLink, 'a List item') || ''
+        : itemHrefLink
+          ? itemHref(ctx, source, item)
+          : '';
       const tag = link && url ? 'a' : 'div';
       const ref = tag === 'a' ? ` href="${esc(url)}"` : '';
       const opensAttr = opens

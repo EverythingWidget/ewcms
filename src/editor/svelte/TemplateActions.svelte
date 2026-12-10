@@ -15,7 +15,6 @@
     templateId,
     setTemplate,
     source = '',
-    custom = false,
     withFile = 'page',
     note = $bindable(''),
   } = $props();
@@ -32,7 +31,6 @@
     try {
       const ctx = live.content;
       const data = cloneTemplate(ctx, source, templateId, {
-        custom,
         open: t(ctx, 'list.open'),
         sep: t(ctx, 'list.sep'),
       });

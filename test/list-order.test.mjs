@@ -1,5 +1,5 @@
 // List order: a source owns it (the Sources modal's grips, written on Save), every List of it
-// follows; a List's Custom items have the same grip (ListField) and are shown in their order.
+// follows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -67,23 +67,6 @@ test('source reorder: Save writes the new order to sources/<id>.json; every List
   );
 });
 
-test('Custom items reorder: the List shows them in their new order', () => {
-  const content = withImage(loadContent(SITE_A));
-  const items = [{ title: 'One' }, { title: 'Two' }, { title: 'Three' }];
-  const custom = (list) => titles(content, { custom: true, template: 'preset:panel', items: list });
-  assert.deepEqual(custom(items), ['One', 'Two', 'Three']);
-  assert.deepEqual(custom(moveAt(items, 2, 0)), ['Three', 'One', 'Two']);
-  // the editor moves them with the same helper (ListField's grip / Alt+↑/↓)
-  assert.match(
-    src('ListLead.svelte'),
-    /const moveItem = \(from, to\) => setList\(moveAt\(listOf\(\), from, to\)\)/,
-  );
-  assert.match(
-    src('ListField.svelte'),
-    /class="lf__grip"[\s\S]*onpointerdown=\{\(e\) => grab\(e, i\)\}/,
-  );
-});
-
 test('Sources modal: a grip per item row (list-drag), the order tip, no shift', () => {
   const s = src('SourcesModal.svelte');
   assert.match(s, /import \{ listDrag, rowsOf \} from '\.\/list-drag\.svelte\.js'/);
@@ -98,5 +81,5 @@ test('Sources modal: a grip per item row (list-drag), the order tip, no shift', 
   assert.match(s, /dragY=\{lifted \? drag\.dy : null\}/);
   assert.match(src('ListItemRow.svelte'), /style:translate=\{dragY != null \? `0 \$\{dragY\}px` : null\}/);
   // the List's Source tip says where the order comes from
-  assert.match(src('ListLead.svelte'), /<b>Order<\/b>: the source's/);
+  assert.match(src('ListLead.svelte'), /<b>Order<\/b>: the\s*source's/);
 });

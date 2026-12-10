@@ -56,7 +56,7 @@
         ? `${v.length} items`
         : '';
   // property pickers only with items to pick from
-  const sourced = $derived(hasItems(live.content, { ...widget, source }, type));
+  const sourced = $derived(hasItems(live.content, { ...widget, source }));
   const bindings = $derived({
     properties: (propertyType) =>
       (schema?.properties || [])
@@ -119,7 +119,7 @@
           <Hint data-text-hint>{type.hint}</Hint>
         {/if}
         {#snippet lead()}
-          {#if type.customItems}
+          {#if type.listLead}
             <ListLead
               {g}
               {live}
@@ -128,7 +128,6 @@
               {shown}
               {sourceIds}
               {onsource}
-              bindings={sourced ? bindings : null}
             />
           {:else}
             <WidgetSource {g} {live} {base} list={!!type.list} {shown} {sourceIds} {onsource} />
@@ -143,7 +142,7 @@
           bindings={sourced ? bindings : null}
           lead={type.list ||
           type.item ||
-          type.customItems ||
+          type.listLead ||
           g.fields.some((f) => f.propertyType) ||
           widget.source
             ? lead

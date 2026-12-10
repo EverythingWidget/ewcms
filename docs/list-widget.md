@@ -1,8 +1,7 @@
 # List widget
 
 A **List** (`src/widgets/list/`) shows items as the same column of widgets, from its source
-(**From a source**: All or From URL) or added by hand (**Custom**: `config.custom` and
-`config.items`). Each item widget is a real widget (Image, Text, Button), rendered by the same
+(**A source** or **From URL**; **None**: no items). Each item widget is a real widget (Image, Text, Button), rendered by the same
 code as on a page, so bindings and the hide rule work as anywhere.
 
 ```json
@@ -101,7 +100,7 @@ page; `data-tw` names a widget).
 **Templates** (an area) lists every `content/templates/tpl-*.json`; opening one works like
 opening a page. **Edit template** next to a List's Template picker jumps to it. The preview
 (`/__template/<id>/`, never built) shows the template as a List of one sample item (the first
-of its `preview.from`, else a custom sample), as wide as in a List of `preview.columns`.
+of its `preview.from`, else a sample item), as wide as in a List of `preview.columns`.
 
 - **Widgets**: a section card of its widgets. **Add widget** offers the types a template can
   hold (text, image, button, list, summary and details). A selected widget shows its two tabs:
@@ -238,12 +237,17 @@ editor dims the widget and tags it **Hidden on the page** or **Empty on the page
   `[{ "property": "url" }]`; `{ "href": [{ "property": "url" }] }` is refused.
 - For hiding, `false` is empty too.
 
-## From a source / Custom
+## From a source
 
-`config.custom`, Content tab. Custom edits `config.items`
-(`[{ title, image, link, source, unit }]`). A pointed `source` fills an empty link (that
-source's page), and Panel's count is how many items it has plus `unit`. Switching modes keeps
-the unused source and items. No items: "Nothing here yet.".
+The Content tab's **Source** control offers **From URL**, **A source** and **None**. There is no
+Custom: a List's items always come from a source, so make one in the editor (**A source** on a
+List, or Sources in Areas) to add items. The order is the source's: drag its items in Sources to
+change it. No items: "Nothing here yet.". A leftover `config.custom` or `config.items` is rejected
+by `ewcms check`.
+
+**Panel count and link:** a source with a `count` property shows it (with its `unit` after it)
+instead of {images}. A source without a `[param]` page: an item's `link` property (type link) is
+the item's link.
 
 **Look:** items use the theme's `--item-*` tokens (`theme/tokens.scss`), so a theme restyles
 every List at once.

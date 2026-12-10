@@ -98,7 +98,7 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
 { "mode": "url", "where": { "op": "and", "rules": [{ "param": "person", "property": "person" }] } }
 ```
 
-- **Item** (one-item widgets: text, image, …): one picked item. **All** (List): every item, in
+- **Item** (one-item widgets: text, image, …): one picked item. **A source** (List): every item, in
   the source's order.
 - **From URL** (any widget, on a `[param]` page): the items of the page route's `source`
   ([pages and URLs](pages-and-urls.md)) that match the page's URL; the widget names no list
@@ -161,9 +161,9 @@ can show **properties** of a **source item** as **elements** (`src/render/layout
   names, types and sources. An item that isn't in its source is a build warning.
 - **In the editor:** property values aren't typed in the preview; a click selects them and opens
   their widget. The widget's Content tab starts with its **Source** (`WidgetSource.svelte`):
-  From URL, Item / All, None, the item selector, on From URL a row per param, and on a `[param]`
+  From URL, Item, None, the item selector, on From URL a row per param, and on a `[param]`
   page the **Main widget** switch. With **Source None** every field is a plain input: no
-  property picker and no Hide when missing. With a source (or a Custom List's own items) every
+  property picker and no Hide when missing. With a source every
   field that can show a property has a picker at the end of its label row: **None**, a fitting
   property, **Count of a source**, **Text with properties**. With one property picked, the field's
   own input stays: its value is the default ("Default: used when {cover} is empty"). Every widget

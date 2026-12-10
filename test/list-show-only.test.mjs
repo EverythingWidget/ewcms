@@ -153,7 +153,7 @@ test('F39: the editor: one Show only row under Source, with an (i), never named 
   assert.match(lead, /aria-label="Show only: value"/);
   assert.match(
     lead,
-    /const showOnlyOn = \$derived\(!custom && !!listSource && listSource\.mode !== 'item'\)/,
+    /const showOnlyOn = \$derived\(!!listSource && listSource\.mode !== 'item'\)/,
   );
   const mod = readFileSync(
     new URL('../src/widgets/list/show-only.js', import.meta.url),

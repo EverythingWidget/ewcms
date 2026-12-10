@@ -31,13 +31,11 @@
     shown,
     sourceIds,
     onsource,
-    custom = false,
-    oncustom = null,
     tip: tip_ = null,
   } = $props();
 
   const NO_PARAMS = 'This page’s slug has no params to match';
-  const NO_SOURCES = 'No sources yet: make one with All on a List, or in Sources (Areas)';
+  const NO_SOURCES = 'No sources yet: make one with A source on a List, or in Sources (Areas)';
   const ANY_WHY =
     'Not on the main widget: it decides which pages exist, so each URL must match real items (no match shows the 404 page). A param it ignores would make the same page under many addresses.';
   const MATCHABLE = [...MATCH_TYPES, 'select'];
@@ -49,12 +47,11 @@
     const v = live.get(g.file, `${base}/source`);
     return sourceOf({ source: v }) ? structuredClone(v) : null;
   });
-  const mode = $derived(custom ? 'custom' : (source?.mode ?? 'none'));
+  const mode = $derived(source?.mode ?? 'none');
   const MODES = $derived([
     ['url', 'From URL'],
-    list ? ['all', 'All'] : ['item', 'Item'],
+    list ? ['all', 'A source'] : ['item', 'Item'],
     ['none', 'None'],
-    ...(oncustom ? [['custom', 'Custom']] : []),
   ]);
   const routeFrom = $derived(pageSourceOf(live.content, pageId));
   const from = $derived(widgetFromOf(live.content, g.file, { source }));
@@ -93,18 +90,8 @@
       structure: true,
     });
   const firstFrom = () => from || sourceIds.find((id) => itemsOf(id).length) || sourceIds[0] || '';
-  const clearCustom = () =>
-    live.store.set(g.file, `${base}/config/custom`, undefined, {
-      key: `config:${g.file}${base}/config/custom`,
-      source: 'panel',
-      structure: true,
-    });
   function pickMode(m) {
     if (m === mode) return;
-    if (m === 'custom') {
-      oncustom?.();
-      return;
-    }
     const apply = (from = firstFrom()) => {
       if (m === 'none') return toNone();
       if (m === 'all') return set({ mode: 'all', from });
@@ -112,10 +99,7 @@
       const it = shown?.item ?? itemsOf(from).find((i) => typeof i?.id === 'string');
       if (it) set({ mode: 'item', from, id: it.id });
     };
-    const run = (from) =>
-      custom
-        ? live.store.batch(() => (clearCustom(), apply(from)), { source: 'panel' })
-        : apply(from);
+    const run = (from) => apply(from);
     // no source yet: the picker offers New source, and the List shows the one made
     if (m === 'all' && !firstFrom())
       return openItemModal({
@@ -237,7 +221,7 @@
   const unused = $derived(rows.filter((r) => r.property === ANY).map((r) => `[${r.param}]`));
 
   const showsLine = $derived.by(() => {
-    if (custom || !source) return null;
+    if (!source) return null;
     const n = shown?.items.length ?? 0;
     const first = shown?.item;
     if (!n)
@@ -290,7 +274,7 @@
     />
   </Field>
 
-  {#if !custom && mode === 'item'}
+  {#if mode === 'item'}
     <SourceField
       store={live.store}
       value={{ source: source.from, id: source.id }}
@@ -301,7 +285,7 @@
       {nameOf}
       onpick={(v) => set(v ? { mode: 'item', from: v.source, id: v.id } : undefined)}
     />
-  {:else if !custom && source && mode !== 'url'}
+  {:else if source && mode !== 'url'}
     <SourceField
       store={live.store}
       mode="source"

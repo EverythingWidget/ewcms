@@ -1,30 +1,14 @@
 <script>
   import WidgetSource from './WidgetSource.svelte';
-  import ListField from './ListField.svelte';
-  import { undoToast } from './toasts.svelte.js';
   import Field from './Field.svelte';
-  import { moveAt } from '../lib/reorder.js';
-  import LinkField from './LinkField.svelte';
-  import SourceField from './SourceField.svelte';
-  import { pairedHalves } from './source-items.js';
   import { sourceFile } from '../../render/files.js';
-  import { CUSTOM_ITEM } from '../../widgets/list/custom.js';
-  import { TEXT_TYPES } from '../../render/property-types.js';
-  import { pointer } from '../../render/helpers.js';
   import TemplateActions from './TemplateActions.svelte';
   import { PRESETS, templatePickerGroups } from '../../widgets/list/presets.js';
-  import { setListCustom } from '../layout-ops.js';
   import Select from './Select.svelte';
   import { sourceOf, widgetFromOf } from '../../render/layout/source.js';
   import { showOnlyFields, showOnlyItems, showOnlyValues } from '../../widgets/list/show-only.js';
 
-  let { g, live, base, list = false, shown, sourceIds, onsource, bindings = null } = $props();
-
-  const customPtr = $derived(`${base}/config/custom`);
-  const itemsPtr = $derived(`${base}/config/items`);
-  const custom = $derived.by(() => {
-    return live.get(g.file, customPtr) === true;
-  });
+  let { g, live, base, list = false, shown, sourceIds, onsource } = $props();
 
   const itemsOf = (id) => {
     const list = live.get(sourceFile(id), '/items');
@@ -35,7 +19,7 @@
     const v = live.get(g.file, `${base}/source`);
     return sourceOf({ source: v }) ? v : null;
   });
-  const showOnlyOn = $derived(!custom && !!listSource && listSource.mode !== 'item');
+  const showOnlyOn = $derived(!!listSource && listSource.mode !== 'item');
   const showOnly = $derived.by(() => {
     const v = live.get(g.file, showOnlyPtr);
     return { field: typeof v?.field === 'string' ? v.field : '', value: v?.value ?? '' };
@@ -60,69 +44,6 @@
   const pickShowOnlyValue = (value) =>
     showOnly.field && setShowOnly({ field: showOnly.field, value: String(value) });
 
-  const listDef = $derived(
-    (g.config || []).find((c) => c.key === 'items') || {
-      list: {
-        title: { type: 'text', label: 'Title', width: 'half' },
-        unit: { type: 'text', label: 'Unit (after the count)', width: 'half' },
-        image: { type: 'image', label: 'Image' },
-        link: { type: 'link', label: 'Link' },
-        source: { type: 'source', label: 'Source' },
-      },
-      item: { ...CUSTOM_ITEM },
-      label: 'Items',
-    },
-  );
-  const field = (path, type, label, sub = false) => {
-    const def = type && typeof type === 'object' ? type : { type };
-    const ptr = pointer([...path]);
-    return {
-      edit: `${g.file}#${ptr}`,
-      file: g.file,
-      ptr,
-      type: def.type || 'text',
-      label: def.label || label,
-      half: def.width === 'half',
-      propertyType: sub && TEXT_TYPES.includes(def.type || 'text') ? def.type || 'text' : null,
-      textual: TEXT_TYPES.includes(def.type || 'text'),
-    };
-  };
-  const itemsField = $derived.by(() => {
-    const items = Array.isArray(live.get(g.file, itemsPtr)) ? live.get(g.file, itemsPtr) : [];
-    const subs = Object.entries(listDef.list);
-    const basePath = ['sections', g.widget.at, 'widgets', g.widget.j, 'config', 'items'];
-    return {
-      list: true,
-      edit: `${g.file}#${itemsPtr}`,
-      file: g.file,
-      ptr: itemsPtr,
-      label: listDef.label || 'Items',
-      item: listDef.item ?? { ...CUSTOM_ITEM },
-      image: null,
-      items: items.map((_, j) =>
-        subs.map(([sub, type]) => field([...basePath, j, sub], type, sub, true)),
-      ),
-    };
-  });
-
-  const listOf = () => [...(live.get(g.file, itemsPtr) || [])];
-  const setList = (next) =>
-    live.store.set(g.file, itemsPtr, next, { source: 'panel', structure: true });
-  const moveItem = (from, to) => setList(moveAt(listOf(), from, to));
-  const removeItem = (i) => {
-    const list = listOf();
-    list.splice(i, 1);
-    setList(list);
-    undoToast(live.store, 'Item removed');
-  };
-  const addItem = () => setList([...listOf(), structuredClone(itemsField.item)]);
-
-  function itemName(fields, i) {
-    const own = fields.find((sub) => /\/title$/.test(sub.ptr));
-    const text = own && live.get(own.file, own.ptr);
-    return typeof text === 'string' && text.trim() ? text : `Item ${i + 1}`;
-  }
-
   const templatePtr = $derived(`${base}/config/template`);
   const templateId = $derived.by(() => {
     return live.get(g.file, templatePtr) || PRESETS[0].id;
@@ -141,59 +62,13 @@
     });
   let note = $state('');
 
-  function setValue(f, value) {
-    live.store.set(f.file, f.ptr, value, { source: 'panel', structure: true });
-  }
 </script>
 
 {#snippet tip()}
   <b>Source</b>: where the List gets its items, one copy of the template each.
   <b>From URL</b>: the items that match the page's URL (only on a [param] page).
-  <b>All</b>: every item of a list in Sources. <b>None</b>: no items. <b>Custom</b>: items you add
-  here by hand. <b>Order</b>: the source's; drag its items in Sources to change it (Custom: drag
-  them here).
-{/snippet}
-
-{#snippet itemFields(fields)}
-  {@const halves = pairedHalves(fields)}
-  <div class="fields">
-    {#each fields as f (f.edit)}
-      {#if f.type === 'source'}
-        <SourceField
-          store={live.store}
-          mode="source"
-          value={live.get(f.file, f.ptr)}
-          unsaved={live.changed(f.file, f.ptr)}
-          none={null}
-          {sourceIds}
-          {itemsOf}
-          {onsource}
-          onpick={(v) => live.store.set(f.file, f.ptr, v, { source: 'panel', structure: true })}
-          onclear={() => live.store.remove(f.file, f.ptr, { source: 'panel', structure: true })}
-        />
-      {:else if f.type === 'link'}
-        <LinkField
-          {live}
-          edit={f.edit}
-          label={f.label}
-          value={live.get(f.file, f.ptr)}
-          unsaved={live.changed(f.file, f.ptr)}
-          empty="No link"
-          properties={bindings ? bindings.properties('link') : null}
-          onvalue={(value) =>
-            live.store.set(f.file, f.ptr, value, { source: 'panel', structure: true })}
-        />
-      {:else}
-        <Field
-          {...f}
-          half={halves.has(f.edit)}
-          value={live.get(f.file, f.ptr)}
-          unsaved={live.changed(f.file, f.ptr)}
-          onvalue={(value) => setValue(f, value)}
-        />
-      {/if}
-    {/each}
-  </div>
+  <b>A source</b>: every item of a list in Sources. <b>None</b>: no items. <b>Order</b>: the
+  source's; drag its items in Sources to change it.
 {/snippet}
 
 <div class="ll">
@@ -211,7 +86,7 @@
       }}
     >
       {#snippet tip()}A <b>List</b> shows one copy of its template per item: the items of a list in
-        Sources (Source: All, From URL) or the ones you add here (Custom); none: “Nothing here yet.”
+        Sources (Source: A source, From URL); none: “Nothing here yet.”
         <b>Template</b>: how each item looks. A preset fills each element from the source's property of
         the same name: <b>image</b>, <b>body</b>, and the source's title property for <b>title</b>.
         A part the source has no property for is left out. To show other properties,
@@ -223,7 +98,6 @@
       {templateId}
       {setTemplate}
       source={shown?.source || ''}
-      {custom}
       bind:note
     />
   </div>
@@ -236,8 +110,6 @@
     {shown}
     {sourceIds}
     {onsource}
-    {custom}
-    oncustom={() => setListCustom(live.store, g.file, base)}
     {tip}
   />
 
@@ -275,21 +147,6 @@
     </div>
   {/if}
 
-  {#if custom}
-    <ListField
-      label=""
-      ariaLabel="Items"
-      items={itemsField.items}
-      name={(fields, i) => itemName(fields, i)}
-      addLabel="Add"
-      cards
-      onmove={moveItem}
-      onremove={removeItem}
-      onadd={addItem}
-    >
-      {#snippet item(fields)}{@render itemFields(fields)}{/snippet}
-    </ListField>
-  {/if}
 </div>
 
 <style lang="scss">

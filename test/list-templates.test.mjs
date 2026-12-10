@@ -186,16 +186,9 @@ test('Duplicate preset: the clone is the preset as it shows now, and keeps "base
   assert.equal(again.basedOn, 'tpl-ab12');
   assert.deepEqual(again.sections[0].widgets, card().sections[0].widgets);
   assert.notEqual(again.sections[0].id, card().sections[0].id, 'its section: an id of its own');
-  // a custom Panel's count is its {count} {unit}
-  const panel = cloneTemplate(base, '', 'preset:panel', { custom: true });
-  assert.deepEqual(panel.sections[0].widgets.at(-1).body[0].text, [
-    { property: 'count' },
-    { t: ' ' },
-    { property: 'unit' },
-  ]);
 });
 
-test('a List with config.template "tpl-…" renders the template, from a source and custom', () => {
+test('a List with config.template "tpl-…" renders the template, from any source', () => {
   const ctx = withTemplate(card());
   const { el, seen } = list({ template: 'tpl-ab12' }, {}, ctx);
   const items = el.querySelectorAll('[data-list-item]');
@@ -213,17 +206,9 @@ test('a List with config.template "tpl-…" renders the template, from a source 
   assert.ok(!row.querySelector('.li--beside'));
   assert.equal(row.querySelector('.li').getAttribute('style'), null);
   assert.ok(!seen.some((w) => /missing/.test(w)), seen.join());
-  // custom: the same template, filled from config.items
-  const hand = list(
-    {
-      custom: true,
-      template: 'tpl-ab12',
-      items: [{ title: 'People', image: people[0].cover, source: 'people', unit: 'models' }],
-    },
-    { source: undefined },
-    ctx,
-  ).el;
-  assert.deepEqual(texts(hand, '[data-list-item] .li__title'), ['People']);
+  // another source: the same template, one item per item of that source
+  const topics = list({ template: 'tpl-ab12' }, { source: { mode: 'all', from: 'topics' } }, ctx).el;
+  assert.deepEqual(texts(topics, '[data-list-item] .li__title'), ['People', 'Places']);
 });
 
 test('no config.template: the preset as now; a missing "tpl-…" warns and shows Card', () => {

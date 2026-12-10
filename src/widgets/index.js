@@ -126,8 +126,6 @@
  *                     it store "itemLink" (a Button's)
  *   templateOnly  optional true: only on an item template (TEMPLATE_WIDGETS); its check(widget,
  *             at) and inTemplate.keys are all validate.js checks there
- *   ownItems(widget)  optional: true when it shows its own items, not a source's (a Custom
- *             List): a source left on it is unused, never a problem (../layout/bindings.js)
  *   checkBindings(content, widget, problem, deep)  optional: its problems that need the whole
  *             content (a List's carousel against its template), on a page and in a template;
  *             problem(level, message), deep: the page's count of deep-linked carousels

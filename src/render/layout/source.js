@@ -10,7 +10,7 @@
  *                                                          address (src/render/query.js)
  *   no "source"                                            None: the widget's own texts
  *
- * Item widgets (a type without `list`) offer Item / From URL / None, list widgets (`list: true`: the List) All / From URL / None. From URL only on a [param] page:
+ * Item widgets (a type without `list`) offer Item / From URL / None, list widgets (`list: true`: the List) A source / From URL / None. From URL only on a [param] page:
  * every param of its address has a row (a rule) or is Any (no rule).
  *
  * The main widget of a [param] page ("main": "<widget id>" in its page file) decides which pages
@@ -37,9 +37,8 @@ export const sourceOf = (widget) => {
 /** The source list of [param] page `id`: its route's `source` (routes.json), null without. */
 export const pageSourceOf = (content, id) => routeByKey(content, id)?.source ?? null;
 
-/** Does a widget have items to pick properties from: a source, or a type's own (a Custom List)? */
-export const hasItems = (ctx, widget, type) =>
-  !!sourceOf(widget) || Array.isArray(type?.items?.(ctx, widget));
+/** Does a widget have items to pick properties from: a source? */
+export const hasItems = (ctx, widget) => !!sourceOf(widget);
 
 /** The list a source reads: its own `from`; From URL the page route's (routeSource). */
 export const fromOf = (s, routeSource) =>
@@ -56,25 +55,11 @@ const listOf = (ctx, from) => (Array.isArray(ctx?.sources?.[from]) ? ctx.sources
  * What a widget shows: { source, items, item, index, indexOf }: its source's id, its items, the
  * first (its bound settings') and that one's index in the source (indexOf: any item's, for the
  * editor's markers); source null and items [] for None.
- * A type can supply its own items (`type.items?.(ctx, widget)`, the widget's definition: the
- * List's custom config.items): an array means those, source null; undefined means its source
- * as usual. This helper never imports a widget module.
+ * This helper never imports a widget module.
  * route: the page's (its params on a [param] page, the ids of their items as refs, and its
  * `source`: the list From URL reads).
  */
 export function widgetItems(ctx, route, widget, type) {
-  const own = type?.items?.(ctx, widget);
-  if (Array.isArray(own)) {
-    const items = own;
-    const item = items[0] ?? null;
-    return {
-      source: null,
-      items,
-      item,
-      index: item ? 0 : -1,
-      indexOf: (it) => items.indexOf(it),
-    };
-  }
   const s = sourceOf(widget);
   if (!s) return { source: null, items: [], item: null, index: -1, indexOf: () => -1 };
   const from = fromOf(s, route?.source);
