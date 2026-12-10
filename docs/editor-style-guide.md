@@ -16,7 +16,8 @@ no winner is picked. The audit of those variants comes later as separate tickets
 | The site's colours (not the editor's) | [COLORS.md](COLORS.md) |
 | Areas, panels and what each screen does | [editor.md](editor.md) |
 
-An earlier draft, `docs/design-system.md`, lives on the unmerged branch `docs/design-system`
+An earlier draft, [`docs/design-system.md`](https://github.com/EverythingWidget/ewcms/blob/docs/design-system/docs/design-system.md),
+lives on the unmerged branch `docs/design-system`
 (4 Dec 2026). It mixes "should" with "as built". Its agreed principles are listed under
 [Principles](#principles-recorded-so-far). Its "open gaps" were re-checked against main. Those
 still true are in the sections below; the others are marked as fixed under
@@ -137,7 +138,7 @@ scoped in each component's `<style lang="scss">`; shared ones are in `styles/edi
 | `ed-` app prefix | `ed-head`, `ed-body`, `ed-foot`, `ed-pending`, `ed-toasts`, `ed-cols`, `ed-panel`… | 14 |
 
 - One prefix, two components: `lf` is used by both `LinkField` and `ListField`.
-- 27 components define more than one block. Examples: `ColorElement` has 8 (`cchip`, `cfold`,
+- **⚑ Variants: one component, several blocks.** 27 components define more than one block. Examples: `ColorElement` has 8 (`cchip`, `cfold`,
   `copa`, `cpick`, `crole`, `csmart`, `rcolors`, `swatch`), `MediaModal` 6, and `SourcesModal`
   7, including other components' blocks such as `tf` and `lirow`.
 - `tf` is on every field, including switch, image and colour. Images also use `image__*`, and the
@@ -222,7 +223,8 @@ caret, crumbs…, 26 files).
   (`PageHead` → `BackHead`'s `trailing`). It opens page or template settings.
 - **Section toolbar** (`SectionToolbar`, 40px row): ghost icon buttons in the order + · gear ·
   locate · eye · copy · ↓ · ↑ · trash, then ⋯ (Hide section / Show section, Duplicate, Make synced…). In the
-  template editor (`addOnly`) it shows only the card name and +.
+  template editor (`addOnly`) it shows only the card name and +. (#45: an earlier comment put + and
+  the gear there; the mockup feedback moved the gear to the top bar, and v3 was approved that way.)
 - **Delete confirm:** over the row, the question, then the danger **Delete** (with trash icon) and
   a default **Cancel** (`PagesList`; `SourcesModal`; `MediaModal`).
 
@@ -297,6 +299,9 @@ weight:
   `WidgetRow`, `ListField`, `ImageList`). `test/button-unify.test.mjs` says WidgetRow is "out of
   scope", and building-blocks.md says ListField "can use the same chrome later".
 - **⚑ Variants: row radius.** `lg` (page and list rows) vs `md` (widget rows).
+- **⚑ Variants: colour well** (building-blocks, "In progress: two systems still"). `ColorSlot`
+  (a 64px card) and `ColorElement`'s compact role swatches both open `ColorPicker`. See
+  [building-blocks.md, In progress](building-blocks.md#in-progress-two-systems-still-do-not-add-a-new-copy).
 
 ---
 
@@ -418,11 +423,12 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
 - **Glossary** (Theme, Palette, Roles, Role colors, Synced section…): end of
   [building-blocks.md](building-blocks.md#glossary).
 
-- **⚑ Variants: apostrophes.** `’` (about 20 in svelte) vs `'` (about 90 in visible text and tips).
-- **⚑ Variants: "empty means" wording.** "Empty: the same number of rows as desktop.",
-  "(empty: none)", "empty: off", and the placeholder "empty: none".
-- **⚑ Variants: spelling.** "colour" in code comments and docs; "color" in the UI ("Smart
-  colors", "Role colors").
+- **⚑ Variants: wording details.** Three small splits:
+  - Apostrophes and quotes: `’` (about 20 in svelte) vs `'` (about 90 in visible text and tips).
+  - "Empty means" wording: "Empty: the same number of rows as desktop.", "(empty: none)", "empty:
+    off", and the placeholder "empty: none".
+  - Spelling: "colour" in code comments and docs; "color" in the UI ("Smart colors", "Role
+    colors").
 
 ---
 
@@ -463,7 +469,7 @@ Select 24px, SectionToolbar 40px row).
 
 ## Variant count
 
-**28 places** do one thing in more than one way (the ⚑ items above):
+**29 places** do one thing in more than one way (the ⚑ items above):
 
 | # | Topic | Section |
 | --- | --- | --- |
@@ -486,12 +492,13 @@ Select 24px, SectionToolbar 40px row).
 | 17 | Group heading inside a panel | Headers |
 | 18 | Five row components | Lists |
 | 19 | Row radius `lg` vs `md` | Lists |
-| 20 | Window built with Modal vs own `<dialog>` | Dialogs |
-| 21 | Nine window widths, two width formulas | Dialogs |
-| 22 | Window header: title only vs ExplorerHead | Dialogs |
-| 23 | Empty-state wording | Hints |
-| 24 | Hint spacing: margin vs flush | Hints |
-| 25 | Failure message: toast, modal, ErrorRow, Hint | Hints |
-| 26 | Busy: spinner vs text, "busy" vs "pending" | States |
-| 27 | Icon name with or without `fa-` | Icons |
-| 28 | Apostrophes, "empty means" wording, colour/color | Words |
+| 20 | Colour well: `ColorSlot` 64px card vs `ColorElement` compact swatches | Lists |
+| 21 | Window built with Modal vs own `<dialog>` | Dialogs |
+| 22 | Nine window widths, two width formulas | Dialogs |
+| 23 | Window header: title only vs ExplorerHead | Dialogs |
+| 24 | Empty-state wording | Hints |
+| 25 | Hint spacing: margin vs flush | Hints |
+| 26 | Failure message: toast, modal, ErrorRow, Hint | Hints |
+| 27 | Busy: spinner vs text, "busy" vs "pending" | States |
+| 28 | Icon name with or without `fa-` | Icons |
+| 29 | Apostrophes, "empty means" wording, colour/color | Words |
