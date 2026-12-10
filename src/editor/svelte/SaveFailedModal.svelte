@@ -8,7 +8,7 @@
   const args = $derived(argsOf('saveFailed'));
 </script>
 
-<Modal name="saveFailed" size="s" title="Not saved" role="alertdialog" class="save-failed-modal">
+<Modal name="saveFailed" size="s" title="Not saved" icon="fa-triangle-exclamation" role="alertdialog" class="save-failed-modal">
   {#if args}
     <p class="save-failed-modal__msg">{args.message}</p>
     <Hint>

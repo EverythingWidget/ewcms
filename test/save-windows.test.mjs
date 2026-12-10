@@ -72,3 +72,16 @@ test('Unsaved edits from before: Esc does not dismiss it, so it is answered', as
   assert.equal(w.stack.isOpen('unsavedEdits'), true);
   w.target.remove();
 });
+
+test('Not saved: the title shows the warning triangle', async () => {
+  const w = await mountWindow('SaveFailedModal.svelte');
+  w.stack.openSaveFailed({ message: 'Disk full', files: [] });
+  w.flushSync();
+  const title = w.dialog.querySelector('.modal__head h3');
+  assert.match(title.textContent.trim(), /Not saved$/);
+  const icon = title.querySelector('i');
+  assert.ok(icon, 'the title has an icon');
+  assert.ok(icon.classList.contains('fa-triangle-exclamation'), icon.className);
+  assert.equal(icon.getAttribute('aria-hidden'), 'true');
+  w.target.remove();
+});
