@@ -144,7 +144,7 @@ test('+ on a top row adds a link inside it and opens it; remove takes the link o
   const added = f.sets.at(-1);
   assert.equal(added.ptr, '/header');
   assert.equal(added.value[2].children.length, 1);
-  f.fire(f.rowOf('Places').querySelector('[aria-label="Remove Places from the menu"]'), 'click');
+  f.fire(f.rowOf('Places').querySelector('[aria-label="Remove Places from menu"]'), 'click');
   assert.deepEqual(
     f.sets.at(-1).value[1].children.map((c) => c.label),
     ['People'],

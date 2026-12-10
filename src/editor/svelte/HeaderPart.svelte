@@ -282,8 +282,8 @@
     <Button
       variant="ghost"
       icon="link-slash"
-      aria-label="Remove {nameOf(entry)} from the menu"
-      title="Remove from the menu"
+      aria-label="Remove {nameOf(entry)} from menu"
+      title="Remove from menu"
       onclick={() => removeLink(path)}
     />
   </PageRow>

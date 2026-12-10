@@ -129,7 +129,7 @@ export function createUpdater({ root, server, logger = console, fetchJSON = gh }
     if (!dep || !TAG.test(String(to))) {
       job = {
         state: 'error',
-        log: `can't update: ewcms is not a GitHub tag in package.json`,
+        log: `can’t update: ewcms is not a GitHub tag in package.json`,
         from: dep?.tag || '',
         to,
       };

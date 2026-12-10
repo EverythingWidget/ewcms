@@ -126,7 +126,7 @@
     return style ? LINE_STYLES.find(([k]) => k === style)[1] : '';
   };
   const rolePlaceholder = (role) => {
-    if (!fontOptions.length) return 'None listed in the theme';
+    if (!fontOptions.length) return 'The theme has none';
     const style = followLabel(role);
     return style ? `Same as ${style} (${roleFontName(role)})` : roleFontName(role);
   };
@@ -147,7 +147,7 @@
     const role = TYPE_FONT_OF[k];
     const label = FONT_ROLE_LABEL[role] || 'Font';
     const name = roleFontName(role);
-    if (!fontOptions.length) return 'None listed in the theme';
+    if (!fontOptions.length) return 'The theme has none';
     return name ? `${label} (${name})` : label;
   };
   function setFontRole(role, value) {

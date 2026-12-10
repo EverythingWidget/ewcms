@@ -220,10 +220,10 @@ function pushHint(output) {
       output,
     )
   ) {
-    return "Git on this machine has no working GitHub login. In this repo's terminal run `gh auth login` (HTTPS) and `gh auth setup-git`, then click Publish again to push. Your commit is kept locally.";
+    return "Git on this machine has no working GitHub login. In this repo’s terminal run `gh auth login` (HTTPS) and `gh auth setup-git`, then click Publish again to push. Your commit is kept locally.";
   }
   if (/non-fast-forward|fetch first|rejected/i.test(output)) {
-    return "GitHub has commits you don't have yet. Run `git pull --rebase` in the terminal, then click Publish again to push.";
+    return "GitHub has commits you don’t have yet. Run `git pull --rebase` in the terminal, then click Publish again to push.";
   }
   if (/Could not resolve host|unable to access|timed out/i.test(output))
     return 'Could not reach GitHub. Check the connection and try again.';
@@ -356,7 +356,7 @@ export async function publish(root, message) {
       const dirty = await git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=no']);
       if (split0(dirty.stdout).length)
         return kept(409, {
-          error: `Files changed in the repo while publishing, so GitHub's ${behind} new ${behind === 1 ? 'commit' : 'commits'} could not be brought in.`,
+          error: `Files changed in the repo while publishing, so GitHub’s ${behind} new ${behind === 1 ? 'commit' : 'commits'} could not be brought in.`,
           hint: 'Your commit is kept on this machine. Run `git pull --rebase` in the terminal, then click Publish again.',
           output: dirty.stdout.replace(/\0/g, '\n').trim(),
         });

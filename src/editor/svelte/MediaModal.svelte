@@ -374,7 +374,7 @@
 
 
 {#snippet pickedCount()}
-  <Hint flush>{n ? `${n} picked` : 'None picked'}</Hint>
+  <Hint flush>{n ? `${n} picked` : 'Nothing picked'}</Hint>
 {/snippet}
 
 {#snippet foot()}

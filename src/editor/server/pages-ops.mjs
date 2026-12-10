@@ -169,7 +169,7 @@ export function pagesOp(
   if (op === 'order') return orderOp();
   if (op === 'duplicate') return duplicateOp();
   if (op === 'home') return homeOp();
-  if (PROTECTED.has(slugNow)) return fail(400, `${slugNow}'s slug is fixed: it can't change or go`);
+  if (PROTECTED.has(slugNow)) return fail(400, `${slugNow}’s slug is fixed: it can’t change or go`);
   if (op === 'slug') return slugOp();
   return deleteOp();
 
@@ -227,9 +227,9 @@ export function pagesOp(
 
   function duplicateOp() {
     if (PROTECTED.has(slugNow) || isTemplate(slugNow))
-      return fail(400, `${slugNow} can't be duplicated: add a page instead`);
+      return fail(400, `${slugNow} can’t be duplicated: add a page instead`);
     const data = readJSON(pageFile(slugNow, before));
-    if (!data) return fail(400, `Fix ${pageFile(slugNow, before)} first: it isn't JSON`);
+    if (!data) return fail(400, `Fix ${pageFile(slugNow, before)} first: it isn’t JSON`);
     let to = `${slugNow}-copy`;
     for (let n = 2; slugProblem(to, taken()); n++) to = `${slugNow}-copy-${n}`;
     const was = String(data.meta?.title || titleOf(before, slugNow)).trim();
@@ -323,7 +323,7 @@ export function pagesOp(
 
   function homeOp() {
     if (slugNow === 'home') return fail(400, 'It is the home page already');
-    if (slugNow === '404' || isTemplate(slugNow)) return fail(400, `${slugNow} can't be the home page`);
+    if (slugNow === '404' || isTemplate(slugNow)) return fail(400, `${slugNow} can’t be the home page`);
     let name = 'old-home';
     for (let n = 2; slugProblem(name, taken()); n++) name = `old-home-${n}`;
     const from = pathOfId(slugNow);
