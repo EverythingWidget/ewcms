@@ -1,6 +1,6 @@
 <script>
   // Page settings (slug + SEO) and template settings (name, whole item clickable) in a dialog,
-  // opened by the gear on a Pages / Templates row and in the .bh (openPageSettings({ file, title })).
+  // opened by the gear on a Pages / Templates row and in the .back-head (openPageSettings({ file, title })).
   import Modal from './Modal.svelte';
   import Field from './Field.svelte';
   import Button from './Button.svelte';

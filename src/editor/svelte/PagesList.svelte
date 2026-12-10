@@ -371,23 +371,23 @@
 {/snippet}
 
 {#snippet slot()}
-  <li class="pl-slot" aria-hidden="true"></li>
+  <li class="pages-list__slot" aria-hidden="true"></li>
 {/snippet}
 
 {#snippet head(title, n)}
-  <div class="pl-head">
-    <span class="pl-head__title">{title}</span>
-    {#if n !== undefined}<span class="pl-head__n">{n}</span>{/if}
+  <div class="pages-list__head">
+    <span class="pages-list__head-title">{title}</span>
+    {#if n !== undefined}<span class="pages-list__head-n">{n}</span>{/if}
   </div>
 {/snippet}
 
 {#snippet addPage()}
-  <span class="pl-top__add">
+  <span class="pages-list__top-add">
     <Button icon="plus" aria-label="Add page" onclick={() => openAddPage()} />
   </span>
 {/snippet}
 
-<div class="pl" bind:this={root}>
+<div class="pages-list" bind:this={root}>
   {#if area !== 'pages'}
     {#if showHead}<AreaHead id={area} {actions} />{/if}
   {:else}
@@ -396,14 +396,14 @@
 
   {#if templatesArea}
     {@render head('Templates', templates.length)}
-    <ul class="pl-rows" data-templates>
+    <ul class="pages-list__rows" data-templates>
       {#each templates as p (p.id)}{@render row(p)}{/each}
     </ul>
     {#if !templates.length}
       <Hint>No templates yet: a List’s Duplicate makes one.</Hint>
     {/if}
   {:else}
-    <ul class="pl-rows" bind:this={list} data-pages>
+    <ul class="pages-list__rows" bind:this={list} data-pages>
       {#each rows as r, j (r.id)}
         {#if slotBefore === r.id}{@render slot()}{/if}
         {@render row(r, j)}
@@ -412,7 +412,7 @@
     </ul>
 
     {@render head('Synced sections', synced.length)}
-    <ul class="pl-rows" data-synced>
+    <ul class="pages-list__rows" data-synced>
       {#each synced as p (p.id)}{@render row(p)}{/each}
     </ul>
     {#if !synced.length}
@@ -424,47 +424,47 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .pl {
+  .pages-list {
     @include stack(var(--space-2));
     position: relative;
     align-content: start;
   }
 
-  .pl-top__add {
+  .pages-list__top-add {
     display: flex;
     flex: none;
   }
 
-  .pl-head {
+  .pages-list__head {
     @include row(var(--space-2));
     height: var(--size-control);
     margin-top: var(--space-2);
     padding-right: var(--space-1);
   }
 
-  .pl-head__title {
+  .pages-list__head-title {
     @include muted;
     @include heading-caps;
   }
 
-  .pl-head__n {
+  .pages-list__head-n {
     @include muted;
     color: var(--c-text-faint);
   }
 
-  .pl-rows {
+  .pages-list__rows {
     @include stack(var(--space-1));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .pl-rows > :global(.prow.is-lifted) {
+  .pages-list__rows > :global(.prow.is-lifted) {
     position: absolute;
     inset-inline: 0;
   }
 
-  .pl-slot {
+  .pages-list__slot {
     @include row(var(--space-2));
     min-height: 48px;
     padding: 0 var(--space-3);

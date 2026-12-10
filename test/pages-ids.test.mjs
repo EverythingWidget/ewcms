@@ -176,7 +176,7 @@ test("the page head follows the page by id when its slug changes", () => {
   ui.pages = pageEntries(files, live.routes);
   ui.target = { ...ui.pages.find((e) => e.pid === 'pag-abou') };
   const head = mounted(PageHead, { live, actions: {} });
-  assert.equal(head.target.querySelector('.ph__slug').textContent, '/about/');
+  assert.equal(head.target.querySelector('.page-head__slug').textContent, '/about/');
   head.done();
   // the same target (it holds the id), the slug now another: the head shows the new URL
   const rest = entries();
@@ -185,6 +185,6 @@ test("the page head follows the page by id when its slug changes", () => {
   const live2 = liveOf(renamed);
   const again = mounted(PageHead, { live: live2, actions: {} });
   assert.equal(ui.target.pid, 'pag-abou');
-  assert.equal(again.target.querySelector('.ph__slug').textContent, '/studio/about/');
+  assert.equal(again.target.querySelector('.page-head__slug').textContent, '/studio/about/');
   again.done();
 });

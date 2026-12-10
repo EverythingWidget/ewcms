@@ -153,7 +153,7 @@ the markup again.
   ```scss
   .row { transition: background-color var(--dur-fast); }
   ```
-- **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic. The small windows' `<dialog class="modal__box">`, title and buttons' footer are `Modal.svelte` (Add page, Make synced, Page / Template settings: `PageSettingsModal.svelte`, opened with `openPageSettings({ file, title })` from the gear on a Pages / Templates row and in the header (`.bh`); it holds the settings of a page or a template, never a tab).
+- **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic. The small windows' `<dialog class="modal__box">`, title and buttons' footer are `Modal.svelte` (Add page, Make synced, Page / Template settings: `PageSettingsModal.svelte`, opened with `openPageSettings({ file, title })` from the gear on a Pages / Templates row and in the header (`.back-head`); it holds the settings of a page or a template, never a tab).
   ```svelte
   <script>import Modal from './Modal.svelte'; import { openModal } from './modals.svelte.js';</script>
   <Modal name="addPage" title="Add page" onsubmit={add}><p>The form.</p></Modal>

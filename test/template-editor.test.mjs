@@ -189,7 +189,7 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.doesNotMatch(list, /\{#if theme\}/);
   const templates = list.slice(
     list.indexOf('{#if templatesArea}'),
-    list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={list} data-pages>'),
+    list.indexOf('{:else}\n    <ul class="pages-list__rows" bind:this={list} data-pages>'),
   );
   assert.match(templates, /head\('Templates'/);
   assert.doesNotMatch(read('src/editor/svelte/ThemePanel.svelte'), /<PagesList/);

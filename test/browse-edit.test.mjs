@@ -62,7 +62,7 @@ test('main.js: another panel than Pages browses; back in browse nothing stays se
 
 test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then browses', () => {
   const app = src('svelte/App.svelte');
-  const head = app.slice(app.indexOf('<header class="ed-head">'), app.indexOf('</header>'));
+  const head = app.slice(app.indexOf('<header class="app__head">'), app.indexOf('</header>'));
   assert.match(head, /class="ed-actions"/);
   assert.match(head, /class="ed-pending"/);
   assert.match(head, /data-edit-toggle/);

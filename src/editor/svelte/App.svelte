@@ -150,7 +150,7 @@
   </main>
 
   <aside class="ed-panel">
-    <header class="ed-head">
+    <header class="app__head">
       <div class="ed-actions">
         <InfoHelp label="About saving and publishing"
           ><b>Edit</b> opens the page shown in the preview to change it; <b>Done</b> saves and goes
@@ -315,7 +315,7 @@
     min-width: 0;
   }
 
-  .ed-head {
+  .app__head {
     flex: none;
     padding: var(--space-4) 0 var(--space-3);
     background: var(--c-panel-head);

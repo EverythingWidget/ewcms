@@ -94,12 +94,12 @@
 
 <div class={['card', bare && 'card--bare']}>
   {#if !bare}
-    <div class="head">
-      <span class="title">
+    <div class="widget-inspector__head">
+      <span class="widget-inspector__title">
         {g.title}
         {#if g.name}<strong>{g.name}</strong>{/if}
       </span>
-      {#if isMain}<span class="badge" title="The page’s main widget: it decides which pages exist"
+      {#if isMain}<span class="widget-inspector__badge" title="The page’s main widget: it decides which pages exist"
           >Main</span
         >{/if}
     </div>
@@ -172,13 +172,13 @@
     background: none;
   }
 
-  .head {
+  .widget-inspector__head {
     @include row(var(--space-2));
     margin-bottom: var(--space-3);
     padding-inline: var(--space-3);
   }
 
-  .title {
+  .widget-inspector__title {
     @include row(var(--space-2));
     min-width: 0;
     font-size: var(--fs-base);
@@ -190,7 +190,7 @@
     }
   }
 
-  .badge {
+  .widget-inspector__badge {
     margin-left: auto;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);

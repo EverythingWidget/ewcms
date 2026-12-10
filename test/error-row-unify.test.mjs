@@ -33,7 +33,7 @@ test('no reserved error slot, no hand-written field-error line', () => {
     const s = read(DIR + f);
     const m = code(s);
     assert.doesNotMatch(m, /error-slot/, `${f}: error-slot`);
-    assert.doesNotMatch(m, /class="[^"]*btb__err/, `${f}: btb__err`);
+    assert.doesNotMatch(m, /class="[^"]*widget-toolbar__err/, `${f}: widget-toolbar__err`);
     assert.doesNotMatch(s, /\.error-slot\b/, `${f}: .error-slot rule`);
     assert.doesNotMatch(s, /\.widget-toolbar__err\b/, `${f}: .widget-toolbar__err rule`);
   }

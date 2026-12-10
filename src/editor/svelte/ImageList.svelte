@@ -31,13 +31,13 @@
   }
 </script>
 
-<div class="pl" role="group" aria-labelledby="{uid}-label">
+<div class="image-list" role="group" aria-labelledby="{uid}-label">
   <Field {label} labelId="{uid}-label">
-    <div class="pl__list" bind:this={list}>
+    <div class="image-list__list" bind:this={list}>
       {#each items as fields, i (i)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
-          class={['pl__row', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
+          class={['image-list__row', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
           style:translate={drag?.j === i && drag.moving ? `0 ${drag.dy}px` : null}
           data-prow={i}
           onkeydown={(e) => nudge(e, i)}
@@ -53,7 +53,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .pl {
+  .image-list {
     @include stack(var(--space-2));
     justify-items: start;
 
@@ -62,11 +62,11 @@
     }
   }
 
-  .pl__list {
+  .image-list__list {
     @include stack(var(--gap-cards));
   }
 
-  .pl__row {
+  .image-list__row {
     position: relative;
     @include stack(var(--gap-items));
     border-radius: var(--radius-md);

@@ -170,7 +170,7 @@ test('one place each: no top tabs, no Sources or Media in the footer; the head 1
   assert.doesNotMatch(app, /openSources|openMedia/);
   const foot = app.slice(app.indexOf('<footer class="ed-foot">'), app.indexOf('</footer>'));
   assert.doesNotMatch(foot, /icon="database"|icon="images"/);
-  assert.match(app, /\.ed-head \{\s*flex: none;\s*padding: var\(--space-4\) 0 var\(--space-3\);/);
+  assert.match(app, /\.app__head \{\s*flex: none;\s*padding: var\(--space-4\) 0 var\(--space-3\);/);
   // the area open, else the list
   const area = app.slice(app.indexOf('<div class="ed-area"'), app.indexOf('<!-- (i) [ Desktop'));
   const order = [
@@ -301,7 +301,7 @@ test('every area but the list has the head back to it (AreaHead: ← Back to are
 
 test('Pages: the flat page list, then Synced sections; no empty icon column', () => {
   const list = src('svelte/PagesList.svelte');
-  const pages = list.slice(list.indexOf('{:else}\n    <ul class="pl-rows" bind:this={list} data-pages>'));
+  const pages = list.slice(list.indexOf('{:else}\n    <ul class="pages-list__rows" bind:this={list} data-pages>'));
   const at = ['bind:this={list}', "head('Synced sections'"].map(
     (s) => pages.indexOf(s),
   );
@@ -344,7 +344,7 @@ test("Theme: Typography and Layout of theme.json, no Fonts and styles row; a tem
   assert.match(theme, /data-theme-element=\{s.id\}/);
   assert.match(theme, /ui.themeElement/);
   assert.match(theme, /backLabel="Back to Theme"/);
-  assert.match(theme, /<span class="ah__to">Theme<\/span>/);
+  assert.match(theme, /<span class="theme-panel__head-to">Theme<\/span>/);
   assert.match(theme, /edit="\{THEME\}#\/layout\/containedCols"/);
   // a section has no space of its own (the site's, in Layout): the section popup reads no theme
   assert.doesNotMatch(src('svelte/SectionSettings.svelte'), /THEME|sectionSpace/);
@@ -366,7 +366,7 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
 test("Pages: the synced sections are full-length page rows (.prow, the row snippet), not half-width cards", () => {
   const list = src('svelte/PagesList.svelte');
   // no second copy of the card pattern: no ListItemRow, no two-a-row grid
-  assert.doesNotMatch(list, /<ListItemRow|<\/ListItemRow|\.pl-parts\b/);
+  assert.doesNotMatch(list, /<ListItemRow|<\/ListItemRow|\.pages-list__parts\b/);
   assert.doesNotMatch(list, /import ListItemRow/);
   // the behaviour of a page row lives in the row snippet: opens it, double click, ring, fill
   const snippet = list.slice(list.indexOf('{#snippet row('), list.indexOf('{/snippet}', list.indexOf('{#snippet row(')));

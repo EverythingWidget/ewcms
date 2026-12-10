@@ -19,7 +19,7 @@ test('a widget row has the chevron column only when it has animated elements', (
   const at = markup.indexOf('<span class="widget-row__disclosure">');
   assert.ok(at > 0);
   assert.match(markup.slice(0, at), /\{#if motion\?\.elements\}\s*$/);
-  assert.equal((markup.match(/brow__disclosure/g) || []).length, 1);
+  assert.equal((markup.match(/widget-row__disclosure/g) || []).length, 1);
   assert.match(
     markup.slice(at),
     /^[\s\S]*?<button[\s\S]*?aria-expanded=\{motion\.expanded\}[\s\S]*?<\/span>/,

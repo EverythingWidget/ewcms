@@ -56,7 +56,7 @@
 
 <div class={APP}>
   <aside class="ed-panel kit-panel" style:height>
-    <header class="ed-head">
+    <header class="app__head">
       <div class="ed-actions">
         <p class="ed-pending" data-kind={kind} role="status">
           <i class="ed-pending__dot"></i><span>{line}</span>

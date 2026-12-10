@@ -98,6 +98,6 @@ test('the Pages list holds pages only: no Header or Footer row', () => {
   const rows = [...target.querySelectorAll('[data-pages] .prow')];
   assert.equal(rows.length, 2);
   assert.ok(!/Header|Footer/.test(target.querySelector('[data-pages]').textContent));
-  assert.ok(![...target.querySelectorAll('h3, h4, .pl__head')].some((h) => /Site parts/.test(h.textContent)));
+  assert.ok(![...target.querySelectorAll('h3, h4, .pages-list__head')].some((h) => /Site parts/.test(h.textContent)));
   unmount(app);
 });

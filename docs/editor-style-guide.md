@@ -87,7 +87,7 @@ All in `_tokens.scss` (`:root`). Hex and px font sizes appear only there (lint `
   `SectionPopup`, `SourceField`…), with no token.
 - **⚑ Variants: three text sizes for mono UI copy.** `--fs-sm` (labels, hints, buttons),
   `--fs-base` (inputs, row titles, card bar), `--fs-xs` (sub-labels such as `.seo__head` and
-  `.ph__label`).
+  `.page-head__label`).
 
 ---
 
@@ -208,7 +208,7 @@ caret, crumbs…, 26 files).
 
 | Look (`variant`) | Look | Where (files) |
 | --- | --- | --- |
-| default | `--field-bg` fill, inset highlight, uppercase `--fs-sm` 500, 0.06em | Edit/Done, Cancel, Close, OK, BackHead ←, the `.bh` gear, Add, Use the title… |
+| default | `--field-bg` fill, inset highlight, uppercase `--fs-sm` 500, 0.06em | Edit/Done, Cancel, Close, OK, BackHead ←, the `.back-head` gear, Add, Use the title… |
 | `primary` | `--c-text` fill, dark text | The main action of a window: Publish, Add, Make synced, Start, Restore, OK (9 files, 12 uses) |
 | `danger` | `--c-danger` fill | Delete in confirms, Discard (5 files, 8 uses) |
 | `ghost` | no fill at rest, sentence case `--fs-base`; hover `--field-hover` | Toolbars, row actions, × close, undo/redo, Add section (26 files, 76 uses) |
@@ -226,7 +226,7 @@ caret, crumbs…, 26 files).
   gear is last, so delete sits next to it. Pages and Templates rows (`PagesList`) show
   Duplicate · Delete · gear. They rest faint and brighten with the row (`row-actions` mixin:
   PageRow, WidgetRow, ListItemRow, ListField, ImageList).
-- **The `.bh` gear (#45):** a plain default Button, the same look as the back arrow
+- **The `.back-head` gear (#45):** a plain default Button, the same look as the back arrow
   (`PageHead` → `BackHead`'s `trailing`). It opens page or template settings.
 - **Section toolbar** (`SectionToolbar`, 40px row): ghost icon buttons in the order + · gear ·
   locate · eye · copy · ↓ · ↑ · trash, then ⋯ (Hide section / Show section, Duplicate, Make synced…). In the
@@ -245,7 +245,7 @@ caret, crumbs…, 26 files).
   icon-only Button, its label only as `aria-label` / `title` (`BackHead`, `ViewTop`, `AnimEditor`,
   `AnimLibrary`). A **window head** (`ExplorerHead`) and a **popover** (`ColorElement`) keep the
   ghost arrow. Guard: `test/editor-controls-63.test.mjs`.
-- **⚑ Variants: the gear.** Default in the `.bh` (PageHead); ghost on Pages rows and in the
+- **⚑ Variants: the gear.** Default in the `.back-head` (PageHead); ghost on Pages rows and in the
   section toolbar (twice: group and single).
 - **✓ Settled (#63): close wording.** A labelled closing button says **Close** (Page settings,
   Publish after publishing, SaveFailed). The ghost × icon in window headers (`ExplorerHead`,
@@ -258,9 +258,9 @@ caret, crumbs…, 26 files).
 
 ## Headers, tabs and cards
 
-- **Panel head** `BackHead` (`.bh`, used by PageHead, AreaHead, ThemePanel): ← back, title
+- **Panel head** `BackHead` (`.back-head`, used by PageHead, AreaHead, ThemePanel): ← back, title
   (`--fs-base` 500, `--c-text-strong`) and its sub line, then `trailing` (the gear). Min height 32px.
-- **Window head** `ExplorerHead` (`.xhead`, used by About, Sources, Widgets, Item, Preview,
+- **Window head** `ExplorerHead` (`.explorer-head`, used by About, Sources, Widgets, Item, Preview,
   Media): optional ghost ←, `.modal__title` (display font) with crumbs and an icon, ghost ×.
 - **Small window head** `Modal`'s `<h3 class="modal__title">`: `--f-display`, `--fs-3xl`, 400
   weight. It is also used by Publish, SaveFailed, UnsavedEdits and FirstRun, which write their
@@ -279,8 +279,8 @@ caret, crumbs…, 26 files).
 
 | Mixin | Size | Tracking | Weight | Used by |
 | --- | --- | --- | --- | --- |
-| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.stb__count`, `.stb__hint`, `.pl-head__title`, `.media-detail__title`, `.sources-item__title`, `.sources-list__head`, `.seo__head` |
-| `label-caps` | `--fs-xs` | 0.08em | — | `.ph__label`, `.widget-source__title`, `.widget-source__and`, `.curtain-timeline__name`, `.anim__src` |
+| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.stb__count`, `.stb__hint`, `.pages-list__head-title`, `.media-detail__title`, `.sources-item__title`, `.sources-list__head`, `.seo__head` |
+| `label-caps` | `--fs-xs` | 0.08em | — | `.page-head__label`, `.widget-source__title`, `.widget-source__and`, `.curtain-timeline__name`, `.anim__src` |
 | `micro-caps` | `--fs-2xs` | 0.08em | — | `.pov__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`, WidgetMotion `thead th` |
 
 Tabs, segments and buttons keep their own uppercase with 0.06em. Not headings, left as they are:
@@ -291,10 +291,10 @@ Before #63 there were 11+ combinations:
 
 - `.pane__head`: `fs-sm`, 0.1em, 500
 - `Card` bar: `fs-base`, 0.1em, 500
-- `.pl-head__title`: inherit, 0.1em
+- `.pages-list__head-title`: inherit, 0.1em
 - `.stb__count` / `.stb__hint`: `fs-sm`, 0.1em
 - `.seo__head`: `fs-xs`, 0.08em, 400 (Search result, Social card, Advanced)
-- `.ph__label`, `.widget-source__title`: `fs-xs`, 0.08em
+- `.page-head__label`, `.widget-source__title`: `fs-xs`, 0.08em
 - `.pov__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`: `fs-2xs`, 0.08em
 - `.media-detail__title`, `.sources-item__title`: `fs-base`, 0.1em, 500
 - Tabs and segments: 0.06em
@@ -354,7 +354,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
 - **Page:** Slug, then SEO (Title, Description, Social image, then the Search result and Social
   card previews), then Advanced (Hide from search, Canonical URL).
 - **Template:** Name and Whole item clickable.
-- **Opened from:** the gear on a Pages or Templates row, or the gear in the `.bh`. Settings are
+- **Opened from:** the gear on a Pages or Templates row, or the gear in the `.back-head`. Settings are
   not a tab.
 
 - **⚑ Variants: how a window is built.** `Modal.svelte` (3) vs a hand-written

@@ -228,14 +228,14 @@
       {/each}
     </ul>
   {:else}
-    <div class="ah">
+    <div class="theme-panel__head">
       <BackHead
         backLabel="Back to Theme"
         backTitle="Back to Theme"
         title={elementInfo.name}
         onback={backToTheme}
       >
-        <span class="ah__to">Theme</span>
+        <span class="theme-panel__head-to">Theme</span>
       </BackHead>
     </div>
 
@@ -391,7 +391,7 @@
     list-style: none;
   }
 
-  .ah {
+  .theme-panel__head {
     position: sticky;
     top: -12px;
     z-index: 1;
@@ -400,7 +400,7 @@
     background: var(--c-surface);
   }
 
-  .ah__to {
+  .theme-panel__head-to {
     @include ellipsis;
     color: var(--c-text-muted);
   }

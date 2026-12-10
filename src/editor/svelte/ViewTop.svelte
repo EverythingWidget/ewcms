@@ -5,7 +5,7 @@
   let { bridge, id, onback } = $props();
 </script>
 
-<div class="top">
+<div class="view-top">
   <Button icon="arrow-left" aria-label="Back to the sections" title="Back to the sections" onclick={onback} />
   <Button
     variant="ghost"
@@ -19,7 +19,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .top {
+  .view-top {
     @include row(var(--space-2));
     flex: none;
     justify-content: space-between;

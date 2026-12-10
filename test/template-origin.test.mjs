@@ -125,8 +125,8 @@ test('wired: Edit template pushes, Back pops, going elsewhere clears; the head s
   assert.match(head, /aria-label="Where you came from"/);
   assert.match(head, /usesLabel\(listUses\(files, t\.id\)\)/);
   const bh = read('src/editor/svelte/BackHead.svelte');
-  assert.match(bh, /<span class="bh__uses">\{uses\}<\/span>/);
-  assert.match(bh, /\.bh__row \{[^}]*height: 20px;/);
+  assert.match(bh, /<span class="back-head__uses">\{uses\}<\/span>/);
+  assert.match(bh, /\.back-head__row \{[^}]*height: 20px;/);
 });
 
 test('a List inside a template gets Edit template; Back returns to that template', async () => {

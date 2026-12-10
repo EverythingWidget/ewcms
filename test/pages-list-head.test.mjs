@@ -15,7 +15,7 @@ test("the list's head: the area's head (Back to areas, Pages) holding the one +"
 
 test("BackHead is the page head's square back beside a two-line title, with the arrow icon", () => {
   assert.match(head, /icon="arrow-left" aria-label=\{backLabel\}/);
-  assert.match(head, /class="bh__title"/);
+  assert.match(head, /class="back-head__title"/);
   assert.match(head, /align-items: center/);
   assert.match(head, /min-height: var\(--size-control\)/);
   assert.match(page, /<BackHead \{backLabel\} backTitle=\{backLabel\}/);

@@ -3,22 +3,22 @@
   let { title, crumbs = [], sep = '', icon, back = '', onback, onclose } = $props();
 </script>
 
-<header class="xhead">
+<header class="explorer-head">
   {#if back}
     <Button variant="ghost" icon="arrow-left" aria-label={back} onclick={onback} />
   {/if}
-  <div class="xhead__main">
+  <div class="explorer-head__main">
     <h3 class={['modal__title', !crumbs.length && 'is-alone']}>{title}</h3>
-    {#if crumbs.length}<nav class="xhead__path" aria-label="Where you are">
+    {#if crumbs.length}<nav class="explorer-head__path" aria-label="Where you are">
       <i class={['fa-solid', icon]} aria-hidden="true"></i>
       {#each crumbs as c, i (i)}
-        {#if i && sep}<span class="xhead__sep" aria-hidden="true">{sep}</span>{/if}
+        {#if i && sep}<span class="explorer-head__sep" aria-hidden="true">{sep}</span>{/if}
         {#if i === crumbs.length - 1}
-          <span class="xhead__crumb is-current" aria-current="location">{c.label}</span>
+          <span class="explorer-head__crumb is-current" aria-current="location">{c.label}</span>
         {:else if c.onclick}
-          <button type="button" class="xhead__crumb" onclick={c.onclick}>{c.label}</button>
+          <button type="button" class="explorer-head__crumb" onclick={c.onclick}>{c.label}</button>
         {:else}
-          <span class="xhead__crumb">{c.label}</span>
+          <span class="explorer-head__crumb">{c.label}</span>
         {/if}
       {/each}
     </nav>{/if}
@@ -29,14 +29,14 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .xhead {
+  .explorer-head {
     grid-column: 1 / -1;
     @include row(var(--space-3));
     padding: 20px var(--space-5) var(--space-4);
     border-bottom: 1px solid var(--c-line);
   }
 
-  .xhead__main {
+  .explorer-head__main {
     flex: 1;
     min-width: 0;
 
@@ -49,7 +49,7 @@
     }
   }
 
-  .xhead__path {
+  .explorer-head__path {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -62,7 +62,7 @@
     }
   }
 
-  .xhead__crumb {
+  .explorer-head__crumb {
     padding: 0;
     border: 0;
     background: none;
@@ -73,7 +73,7 @@
     }
   }
 
-  button.xhead__crumb {
+  button.explorer-head__crumb {
     cursor: pointer;
     text-decoration: underline;
     text-decoration-color: var(--c-text-faint);
@@ -90,7 +90,7 @@
     }
   }
 
-  .xhead__sep {
+  .explorer-head__sep {
     color: var(--c-text-faint);
   }
 </style>

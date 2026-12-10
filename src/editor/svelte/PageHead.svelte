@@ -88,20 +88,20 @@
   }
 </script>
 
-<div class="ph">
+<div class="page-head">
   <BackHead {backLabel} backTitle={backLabel} {title} {uses} onback={back}>
     {#if origins.length}
-      <nav class="ph__path" aria-label="Where you came from">
+      <nav class="page-head__path" aria-label="Where you came from">
         {#each origins as c, i (c.at)}
-          {#if i}<span class="ph__sep ph__sep--crumb" aria-hidden="true">›</span>{/if}<span
-            class="ph__crumb ph__crumb--origin">{c.label}</span
+          {#if i}<span class="page-head__sep page-head__sep--crumb" aria-hidden="true">›</span>{/if}<span
+            class="page-head__crumb page-head__crumb--origin">{c.label}</span
           >
         {/each}
       </nav>
     {:else if path}
-      <span class="ph__slug" title="Its slug: change it in page settings">{path}</span>
+      <span class="page-head__slug" title="Its slug: change it in page settings">{path}</span>
     {:else if sub}
-      <span class="ph__sub">{sub}</span>
+      <span class="page-head__sub">{sub}</span>
     {/if}
     {#snippet trailing()}
       {#if pid || isItemTemplate}
@@ -121,21 +121,21 @@
   {#if template}
     <button
       type="button"
-      class="ph__preview"
+      class="page-head__preview"
       title="The page every tab and the preview show: pick another"
       aria-haspopup="dialog"
       onclick={() =>
         openPreviewModal({ id: slug, onpick: (path) => actions.pickTarget(entry(), path) })}
     >
-      <span class="ph__label">Preview</span>
-      {#each values as v, i (i)}{#if i}<span class="ph__sep">/</span>{/if}<span class="ph__val"
+      <span class="page-head__label">Preview</span>
+      {#each values as v, i (i)}{#if i}<span class="page-head__sep">/</span>{/if}<span class="page-head__val"
           >{v}</span
         >{/each}
       <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
     </button>
   {/if}
   {#if problem}
-    <Hint flush tone="warn" class="ph__problem">
+    <Hint flush tone="warn" class="page-head__problem">
       <button
         type="button"
         title={problem.kind === 'none' ? 'Show the sections' : 'Open the main widget'}
@@ -148,25 +148,25 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .ph {
+  .page-head {
     @include stack(0);
     flex: none;
     padding: var(--space-3) var(--space-3) var(--space-2);
   }
 
-  .ph__sub {
+  .page-head__sub {
     @include ellipsis;
     color: var(--c-text-muted);
   }
 
-  .ph__path {
+  .page-head__path {
     @include row(0);
     overflow: hidden;
     font-size: var(--fs-base);
     line-height: 20px;
   }
 
-  .ph__crumb {
+  .page-head__crumb {
     @include ellipsis;
     flex: 0 1 auto;
     min-width: 2ch;
@@ -193,14 +193,14 @@
     }
   }
 
-  .ph__slug {
+  .page-head__slug {
     @include ellipsis;
     color: var(--c-text-muted);
     font-size: var(--fs-base);
     line-height: 20px;
   }
 
-  .ph__preview {
+  .page-head__preview {
     @include row(var(--space-2));
     align-self: start;
     max-width: 100%;
@@ -215,7 +215,7 @@
     font-size: var(--fs-base);
     cursor: pointer;
 
-    &:hover .ph__val {
+    &:hover .page-head__val {
       text-decoration: underline;
     }
 
@@ -230,27 +230,27 @@
     }
   }
 
-  .ph__label {
+  .page-head__label {
     @include muted;
     flex: none;
     @include label-caps;
   }
 
-  .ph__val {
+  .page-head__val {
     @include ellipsis;
     color: var(--c-widget-accent);
   }
 
-  .ph__sep {
+  .page-head__sep {
     color: var(--c-text-faint);
   }
 
-  .ph__sep--crumb {
+  .page-head__sep--crumb {
     flex: none;
     margin: 0 var(--space-1);
   }
 
-  .ph__crumb--origin {
+  .page-head__crumb--origin {
     cursor: default;
 
     &:hover {
@@ -258,7 +258,7 @@
     }
   }
 
-  :global(.ph__problem) {
+  :global(.page-head__problem) {
     margin: var(--space-1) 0 0;
   }
 </style>

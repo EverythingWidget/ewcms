@@ -4,16 +4,16 @@
   let { backLabel, backTitle = undefined, onback, title, uses = '', children, trailing } = $props();
 </script>
 
-<div class="bh">
+<div class="back-head">
   <Button icon="arrow-left" aria-label={backLabel} title={backTitle} onclick={onback} />
-  <div class="bh__main">
+  <div class="back-head__main">
     {#if uses}
-      <div class="bh__row">
-        <h2 class="bh__title">{title}</h2>
-        <span class="bh__uses">{uses}</span>
+      <div class="back-head__row">
+        <h2 class="back-head__title">{title}</h2>
+        <span class="back-head__uses">{uses}</span>
       </div>
     {:else}
-      <h2 class="bh__title">{title}</h2>
+      <h2 class="back-head__title">{title}</h2>
     {/if}
     {@render children?.()}
   </div>
@@ -23,14 +23,14 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .bh {
+  .back-head {
     @include row(var(--space-2));
     align-items: center;
     min-width: 0;
     min-height: var(--size-control);
   }
 
-  .bh__main {
+  .back-head__main {
     display: grid;
     flex: 1;
     min-width: 0;
@@ -38,18 +38,18 @@
     line-height: 20px;
   }
 
-  .bh__row {
+  .back-head__row {
     @include row(var(--space-2));
     min-width: 0;
     height: 20px;
 
-    .bh__title {
+    .back-head__title {
       flex: 1;
       min-width: 0;
     }
   }
 
-  .bh__uses {
+  .back-head__uses {
     flex: none;
     color: var(--c-text-muted);
     font-size: var(--fs-base);
@@ -57,7 +57,7 @@
     white-space: nowrap;
   }
 
-  .bh__title {
+  .back-head__title {
     @include ellipsis;
     margin: 0;
     color: var(--c-text-strong);
