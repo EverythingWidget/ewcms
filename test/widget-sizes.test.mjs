@@ -213,8 +213,7 @@ test('ops: widget settings, a phone area of its own, reset; one undo each', () =
   assert.deepEqual(widgets()[1].layout.phone, {
     col: 49,
     span: 12,
-    row: 1,
-    link: { to: 'wdg-aaaa', gap: -1 },
+    link: { to: 'wdg-aaaa', gap: -1 }, // a follower stores no row: it sits under wdg-aaaa
   });
   assert.deepEqual(widgets()[0].layout.phone, { col: 1, span: 60, row: 1 });
   placePhone(store, F, 0, 0, { col: 1, span: 30, row: 2, rows: 5 });

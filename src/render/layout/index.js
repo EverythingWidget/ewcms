@@ -68,7 +68,7 @@ import { hideMissing, missingState } from './missing.js';
 import { isElements } from './elements.js';
 import { widgetItems } from './source.js';
 import { COLS, baseOf, phoneAreaOf, placeOf, setBase } from './grid.js';
-import { linkOf } from './links.js';
+import { linkOf, settledAreas } from './links.js';
 import { scaledToFit } from './type.js';
 import { placeClass, placeVars } from './place.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
@@ -91,7 +91,7 @@ export {
   storesRows,
 } from './grid.js';
 export { clampSpaceRows, siteSectionSpaceOf, siteSectionSpacePhoneOf, spaceRows } from './space.js';
-export { linkOf, linkProblems, makesLoop } from './links.js';
+export { linkOf, linkProblems, makesLoop, settledAreas } from './links.js';
 export {
   autoFollowLink,
   autoFollowUnder,
@@ -189,10 +189,7 @@ export function rowsOf(section) {
   const widgets = Array.isArray(section?.widgets) ? section.widgets : [];
   return Math.max(
     1,
-    ...widgets.map((widget) => {
-      const p = placeOf(baseOf(widget));
-      return p.row + p.rows - 1;
-    }),
+    ...[...settledAreas(widgets).values()].map((p) => p.row + p.rows - 1),
   );
 }
 
@@ -204,10 +201,7 @@ export function phoneRowsOf(section) {
   const widgets = Array.isArray(section?.widgets) ? section.widgets : [];
   return Math.max(
     Math.ceil(rowsOf(section) / 2),
-    ...widgets.map((widget) => {
-      const m = phoneAreaOf(widget, widgets);
-      return m.row + m.rows - 1;
-    }),
+    ...[...settledAreas(widgets, true).values()].map((m) => m.row + m.rows - 1),
   );
 }
 
@@ -293,11 +287,15 @@ export function widgetClass(widget) {
 
 /**
  * The CSS variables of a widget's element: its grid area, layer, phone area (its own, or its
- * place in its section's default phone stack: `widgets`, the section's).
+ * place in its section's default phone stack: `widgets`, the section's; `stacked` false: an item
+ * template's, with no stack).
  */
-export function widgetVars(widget, widgets) {
-  const p = placeOf(baseOf(widget));
-  const m = phoneAreaOf(widget, widgets);
+export function widgetVars(widget, widgets, stacked = true) {
+  // a follower's row is its leader's bottom plus the gap, never its own stored one (#56)
+  const p = settledAreas(widgets).get(widget?.id) ?? placeOf(baseOf(widget));
+  const m =
+    settledAreas(widgets, true, stacked).get(widget?.id) ??
+    phoneAreaOf(widget, stacked ? widgets : undefined);
   const ratio = sizeOf(widget) === 'aspect' ? ratioOf(widget?.aspect) : null;
   return (
     `--c:${p.col};--s:${p.span};--r:${p.row};--rs:${p.rows}` +

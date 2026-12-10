@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget, duplicateWidgets } from '../src/editor/layout-ops.js';
-import { COLS, baseOf } from '../src/render/layout/index.js';
+import { COLS, baseOf, settledAreas } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
 
 const F = 'pages/pag-home.json';
@@ -39,14 +39,17 @@ test('added widgets: col 1, below the lowest one as shown, never on top of each 
   // the first one is an auto text at row 12 whose content takes 28 rows in the preview
   sec().widgets[0].size = undefined;
   sec().widgets[0].layout.base = { col: 1, span: 64, row: 12 };
-  const a = addWidget(store, F, 0, 'image', {
-    shown: { [sec().widgets[0].id]: { row: 12, rows: 28 } },
-  });
-  assert.deepEqual([baseOf(a).col, baseOf(a).row], [1, 40]);
-  const widget = addWidget(store, F, 0, 'image');
-  assert.equal(baseOf(widget).row, 46); // below a (6 rows); no preview: as stored
-  const c = addWidget(store, F, 0, 'image', { shown: { bogus: { row: 1, rows: 'x' } } });
-  assert.equal(baseOf(c).row, 52);
+  const first = sec().widgets[0].id;
+  const shown = { [first]: { row: 12, rows: 28 } };
+  const a = addWidget(store, F, 0, 'image', { shown });
+  // it lands on row 40, under the first one as shown: it follows it (no row of its own, #56)
+  assert.deepEqual([baseOf(a).col, baseOf(a).row, baseOf(a).link], [1, undefined, { to: first, gap: 0 }]);
+  shown[a.id] = { row: 40, rows: 6 };
+  const widget = addWidget(store, F, 0, 'image', { shown });
+  assert.deepEqual(baseOf(widget).link, { to: a.id, gap: 0 }); // under a (6 rows): row 46
+  shown[widget.id] = { row: 46, rows: 6 };
+  const c = addWidget(store, F, 0, 'image', { shown: { ...shown, bogus: { row: 1, rows: 'x' } } });
+  assert.deepEqual(baseOf(c).link, { to: widget.id, gap: 0 });
   assert.deepEqual(checkContent(F, store.current[F]), []);
 });
 
@@ -64,8 +67,8 @@ test('added text, button, form, lists: Auto (no rows); image and hero as before'
   assert.equal(by.image.size, 'rows');
   assert.equal(by.image.layout.base.rows, 6);
   assert.equal(by.hero.layout.base.rows, 68);
-  // stacked, never on one row
-  const rows = ws.map((w) => w.layout.base.row ?? 1);
+  // stacked, never on one row: each follows the one above it
+  const rows = [...settledAreas(ws).values()].map((p) => p.row);
   assert.equal(new Set(rows).size, rows.length);
   assert.deepEqual(checkContent(FT, store.current[FT]), []);
 });

@@ -46,7 +46,7 @@ export function itemGridHtml(widgets, parts, section = {}, cls = '') {
         .join('');
       const id = typeof w.id === 'string' ? ` data-tw="${esc(w.id)}"` : '';
       const hidden = w.config?.enabled === false ? ' hidden' : '';
-      return `<div class="${widgetClass(w)}" style="${widgetVars(w)}"${id}${links}${hidden}>${parts[i]}</div>`;
+      return `<div class="${widgetClass(w)}" style="${widgetVars(w, ws, false)}"${id}${links}${hidden}>${parts[i]}</div>`;
     })
     .join('');
   const mins = (min ? `;--minrows:${min}` : '') + (mmin ? `;--mminrows:${mmin}` : '');

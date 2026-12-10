@@ -50,7 +50,6 @@
             "phone": {
               "col": 1,
               "span": 60,
-              "row": 1,
               "link": {
                 "to": "wdg-wrvr",
                 "gap": 4
@@ -83,7 +82,6 @@
             "phone": {
               "col": 1,
               "span": 60,
-              "row": 1,
               "link": {
                 "to": "wdg-ab7l",
                 "gap": 2
@@ -132,7 +130,6 @@
             "phone": {
               "col": 1,
               "span": 60,
-              "row": 1,
               "link": {
                 "to": "wdg-ab0h",
                 "gap": 2
@@ -192,8 +189,7 @@
               "link": {
                 "to": "wdg-ab1t",
                 "gap": 2
-              },
-              "row": 1
+              }
             }
           }
         },
@@ -249,8 +245,7 @@
               "link": {
                 "to": "wdg-ab1t",
                 "gap": 2
-              },
-              "row": 1
+              }
             }
           }
         },
@@ -278,8 +273,7 @@
               "link": {
                 "to": "wdg-ab2f",
                 "gap": 2
-              },
-              "row": 1
+              }
             }
           }
         },
@@ -307,8 +301,7 @@
               "link": {
                 "to": "wdg-ab2f",
                 "gap": 2
-              },
-              "row": 1
+              }
             }
           }
         },
@@ -336,8 +329,7 @@
               "link": {
                 "to": "wdg-ab4e",
                 "gap": 2
-              },
-              "row": 1
+              }
             }
           }
         }

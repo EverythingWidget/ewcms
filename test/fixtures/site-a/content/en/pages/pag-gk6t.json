@@ -113,7 +113,6 @@
             "phone": {
               "col": 1,
               "span": 60,
-              "row": 1,
               "link": {
                 "to": "wdg-7cyx",
                 "gap": 4

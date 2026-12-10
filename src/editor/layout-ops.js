@@ -27,6 +27,7 @@ import {
   phoneOf,
   setBase,
   setPhone,
+  settledAreas,
   storesRows,
 } from '../render/layout/index.js';
 import { resolveRows } from '../render/layout/flow.js';
@@ -81,31 +82,41 @@ function ownPhoneLayout(section, file) {
   }
 }
 
-function settleLinks(section) {
-  const widgets = section.widgets || [];
-  const desk = resolveRows(
-    widgets.map((widget) => ({ id: widget.id, ...placeOf(baseOf(widget)), link: linkOf(widget) })),
-    1,
-  ).at;
-  const own = widgets.filter((widget) => hasPhoneArea(phoneOf(widget)));
-  const phone = resolveRows(
-    own.map((widget) => ({
-      id: widget.id,
-      ...placeOf(phoneOf(widget), MCOLS),
-      link: linkOf(widget, true),
-    })),
-    1,
-  ).at;
-  for (const widget of widgets) {
-    if (linkOf(widget) && desk[widget.id]) setBase(widget, { row: desk[widget.id].row });
-    if (linkOf(widget, true) && phone[widget.id]) setPhone(widget, { row: phone[widget.id].row });
+/**
+ * A widget that follows another stores its link and gap, never a row (#56): its row is its
+ * leader's bottom plus the gap, so a `row` it holds (an old file's) is dropped, on the desktop
+ * and on the phone.
+ */
+function dropFollowerRows(section) {
+  for (const widget of section.widgets || []) {
+    if (linkOf(widget) && baseOf(widget).row !== undefined) setBase(widget, { row: undefined });
+    if (phoneOf(widget)?.row !== undefined && linkOf(widget, true))
+      setPhone(widget, { row: undefined });
   }
   return section;
 }
 
+/**
+ * Take the widgets in `ids` off their leaders, each keeping the row it sits at now (the section's
+ * settled rows, before the leader goes): what a follower needs once it follows no one.
+ */
+function freeFollowersOf(section, ids) {
+  const desk = settledAreas(section.widgets);
+  const phone = settledAreas(section.widgets, true);
+  for (const widget of section.widgets || []) {
+    if (ids.includes(baseOf(widget).link?.to))
+      setBase(widget, { link: undefined, row: desk.get(widget.id)?.row });
+    if (ids.includes(phoneOf(widget)?.link?.to))
+      setPhone(widget, {
+        link: undefined,
+        ...(hasPhoneArea(phoneOf(widget)) && { row: phone.get(widget.id)?.row }),
+      });
+  }
+}
+
 const writeSection = (store, file, at, section, key) => {
   for (const widget of section.widgets || []) fitRows(widget);
-  settleLinks(section);
+  dropFollowerRows(section);
   return store.set(file, `/sections/${at}`, section, { source: 'panel', key });
 };
 
@@ -305,19 +316,33 @@ export function setSectionRows(store, file, at, rows, { phone = false, key } = {
 
 const GUESS = 8;
 function shownAreas(section, shown = {}) {
-  return (section.widgets || []).map((widget) => {
-    const p = placeOf(baseOf(widget));
+  const widgets = section.widgets || [];
+  const measured = (widget) => {
     const s = shown[widget.id];
-    const measured = Number.isInteger(s?.row) && Number.isInteger(s?.rows) && s.rows > 0;
+    return Number.isInteger(s?.row) && Number.isInteger(s?.rows) && s.rows > 0 ? s : null;
+  };
+  // where each sits: as the preview measured it, else its stored place; a follower is under its
+  // leader (it has no row of its own, #56), an Auto widget at the rows guessed for it
+  const items = widgets.map((widget) => {
+    const s = measured(widget);
+    const p = placeOf(baseOf(widget));
     return {
       id: widget.id,
-      col: p.col,
-      span: p.span,
-      row: measured ? s.row : p.row,
-      rows: measured ? s.rows : (baseOf(widget).rows ?? GUESS),
-      layer: Number.isInteger(widget.layer) ? widget.layer : 0,
+      ...p,
+      row: s ? s.row : p.row,
+      rows: s ? s.rows : (baseOf(widget).rows ?? GUESS),
+      link: linkOf(widget),
     };
   });
+  const { at } = resolveRows(items, 1);
+  return widgets.map((widget, i) => ({
+    id: widget.id,
+    col: items[i].col,
+    span: items[i].span,
+    row: measured(widget) ? items[i].row : at[widget.id].row,
+    rows: items[i].rows,
+    layer: Number.isInteger(widget.layer) ? widget.layer : 0,
+  }));
 }
 const below = (section, shown = {}) =>
   Math.max(0, ...shownAreas(section, shown).map((a) => a.row + a.rows - 1)) + 1;
@@ -358,7 +383,7 @@ export function addWidget(store, file, at, type, { shown } = {}) {
     else delete widget.source;
   }
   const link = flushLink(section, widget, shown);
-  if (link) setBase(widget, { link });
+  if (link) setBase(widget, { link, row: undefined });
   section.widgets = [...(section.widgets || []), widget];
   write(store, file, list);
   return widget;
@@ -392,15 +417,12 @@ export function moveWidgetTo(store, file, at, from, toAt, to) {
   const source = list[at];
   const target = list[toAt];
   if (!source?.widgets?.[from] || !target) return false;
+  freeFollowersOf(source, [source.widgets[from].id]);
   const [widget] = source.widgets.splice(from, 1);
-  for (const o of source.widgets) {
-    if (baseOf(o).link?.to === widget.id) setBase(o, { link: undefined });
-    if (phoneOf(o)?.link?.to === widget.id) setPhone(o, { link: undefined });
-  }
   setBase(widget, { row: below(target), link: undefined });
   if (phoneOf(widget)) setPhone(widget, { link: undefined });
   const flush = flushLink(target, widget);
-  if (flush) setBase(widget, { link: flush });
+  if (flush) setBase(widget, { link: flush, row: undefined });
   target.widgets = target.widgets || [];
   target.widgets.splice(Math.max(0, Math.min(to, target.widgets.length)), 0, widget);
   return write(store, file, list);
@@ -408,11 +430,8 @@ export function moveWidgetTo(store, file, at, from, toAt, to) {
 
 export function removeWidget(store, file, at, j) {
   const list = listOf(store, file);
+  freeFollowersOf(list[at], [list[at].widgets[j]?.id]);
   const [gone] = list[at].widgets.splice(j, 1);
-  for (const widget of list[at].widgets) {
-    if (baseOf(widget).link?.to === gone?.id) setBase(widget, { link: undefined });
-    if (phoneOf(widget)?.link?.to === gone?.id) setPhone(widget, { link: undefined });
-  }
   return writeDropMain(store, file, list, [gone?.id]);
 }
 
@@ -431,10 +450,12 @@ function writeDropMain(store, file, list, gone) {
 }
 
 function areasOf(section, flow = {}, phone = false, override = {}) {
+  const settled = settledAreas(section.widgets, phone);
   return (section.widgets || []).map((widget) => {
     const a =
       override[widget.id] ||
       flow[widget.id] ||
+      settled.get(widget.id) ||
       (phone ? phoneAreaOf(widget, section.widgets) : placeOf(baseOf(widget)));
     const p = placeOf(a, phone ? MCOLS : COLS);
     return {
@@ -457,8 +478,8 @@ function applyAutoFollow(section, widget, pos, { phone = false, flow = {}, prevL
   const inGroup = prevLink && group.has(prevLink.to);
   let next;
   if (inGroup) {
-    const lead = areas.find((a) => a.id === prevLink.to);
-    next = lead ? { to: prevLink.to, gap: pos.row - (lead.row + lead.rows) } : null;
+    // it and its leader move by the same rows: the gap between them stays
+    next = prevLink;
   } else {
     const outside = group.size ? areas.filter((a) => a.id === widget.id || !group.has(a.id)) : areas;
     next = autoFollowLink(prevLink, widget.id, pos, outside, section.widgets, phone);
@@ -494,7 +515,7 @@ export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size
   storeFlow(section, j, flow);
   const widget = section.widgets[j];
   const prevLink = linkOf(widget);
-  const from = flow?.[widget.id] || placeOf(baseOf(widget));
+  const from = flow?.[widget.id] || settledAreas(section.widgets).get(widget.id);
   const prevBottom = from.row + from.rows;
   if (size === 'rows') widget.size = 'rows';
   const p = placeOf(pos);
@@ -513,7 +534,11 @@ export function linkWidget(store, file, at, j, to, gap = 0, { phone = false, row
     if (!Number.isInteger(gap)) return null;
   }
   const next = to === null ? undefined : { to, gap };
-  const stay = !next && Number.isInteger(row) && row > 0 ? { row } : {};
+  // detached: it stays where it is, so it keeps the row it sits at now (the one shown, or the
+  // chain's) instead of the leader's bottom plus the gap
+  const now = settledAreas(section.widgets, phone).get(widget.id)?.row;
+  const keep = Number.isInteger(row) && row > 0 ? row : now;
+  const stay = !next && keep ? { row: keep } : {};
   if (phone) {
     ownPhoneLayout(section, file);
     if (!hasPhoneArea(phoneOf(widget))) setPhone(widget, phoneAreaOf(widget, section.widgets));
@@ -562,7 +587,7 @@ export function placePhone(store, file, at, j, area, { key, flow, rows = 0 } = {
   storeFlow(section, j, flow, true);
   const widget = section.widgets[j];
   const prevLink = linkOf(widget, true, section.widgets);
-  const from = flow?.[widget.id] || phoneAreaOf(widget, section.widgets);
+  const from = flow?.[widget.id] || settledAreas(section.widgets, true).get(widget.id);
   const prevBottom = from.row + from.rows;
   const p = placeOf(area, MCOLS);
   setPhone(widget, p);
@@ -601,9 +626,10 @@ export function moveWidgets(
       if (hasPhoneArea(phoneOf(widget))) setPhone(widget, { row: a.row, rows: a.rows });
     } else setBase(widget, { row: a.row, rows: a.rows });
   });
+  const settled = settledAreas(section.widgets, phone);
   for (const j of js) {
     const widget = section.widgets[j];
-    const from = flow[widget.id] || (phone ? phoneAreaOf(widget) : placeOf(baseOf(widget)));
+    const from = flow[widget.id] || settled.get(widget.id);
     const p = { col: from.col + dc, span: from.span, row: from.row + dr, rows: from.rows };
     const prevLink = linkOf(widget, phone, section.widgets);
     const prevBottom = from.row + from.rows;
@@ -626,11 +652,8 @@ export function removeWidgets(store, file, at, ids) {
   const list = listOf(store, file);
   const section = list[at];
   if (!indexesOf(section, ids).length) return false;
+  freeFollowersOf(section, ids);
   section.widgets = section.widgets.filter((widget) => !ids.includes(widget.id));
-  for (const widget of section.widgets) {
-    if (ids.includes(baseOf(widget).link?.to)) setBase(widget, { link: undefined });
-    if (ids.includes(phoneOf(widget)?.link?.to)) setPhone(widget, { link: undefined });
-  }
   return writeDropMain(store, file, list, ids);
 }
 
@@ -640,9 +663,10 @@ export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {
   const js = indexesOf(section, ids);
   if (!js.length) return [];
   const taken = idsOf(list);
+  const settled = [settledAreas(section.widgets), settledAreas(section.widgets, true)];
   const areaOf = (widget, phone = false) => {
     const pos = phone ? phoneOf(widget) : baseOf(widget);
-    const p = placeOf(pos, phone ? MCOLS : COLS);
+    const p = settled[+phone].get(widget.id) ?? placeOf(pos, phone ? MCOLS : COLS);
     return {
       col: p.col,
       span: p.span,
@@ -685,6 +709,7 @@ export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {
     section.widgets.splice(j + 1, 0, copy);
     copies.unshift(copy.id);
   }
+  dropFollowerRows(section);
   write(store, file, list);
   return copies;
 }

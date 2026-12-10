@@ -508,8 +508,10 @@ const whole = (v, min) => Number.isInteger(v) && v >= min;
  */
 function checkArea(p, key, cols = COLS, rows = true, defaults = false) {
   const out = [];
+  // a widget that follows another has no row of its own (its leader's bottom plus the gap)
+  const follows = isObject(p.link) && p.row === undefined;
   for (const k of ['col', 'span', 'row'])
-    if (!(defaults && p[k] === undefined) && !whole(p[k], 1))
+    if (!(defaults && p[k] === undefined) && !(follows && k === 'row') && !whole(p[k], 1))
       out.push(`"${key}.${k}" must be a whole number from 1`);
   if (rows && !whole(p.rows, 1)) out.push(`"${key}.rows" must be a whole number from 1`);
   if (!rows && p.rows !== undefined)

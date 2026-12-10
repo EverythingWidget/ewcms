@@ -134,8 +134,7 @@ export function addAt(widgets, w, shown = {}) {
             base: {
               col: 1,
               span: 120,
-              row: 1,
-              ...(prev ? { link: { to: prev, gap: STACK_ROWS_GAP } } : {}),
+              ...(prev ? { link: { to: prev, gap: STACK_ROWS_GAP } } : { row: 1 }),
             },
           },
   };

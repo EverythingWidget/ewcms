@@ -18,6 +18,7 @@ import {
   newSection,
   renderSections,
   rowsOf,
+  settledAreas,
 } from '../src/render/layout/index.js';
 import { idsOf, isId, newId } from '../src/render/layout/ids.js';
 import { createStore } from '../src/editor/store.js';
@@ -379,7 +380,10 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   // an added widget: Rows, 6 rows by 40 columns (a new section's too), below the others
   assert.deepEqual(sections()[0].widgets[0].layout.base, { col: 1, span: 40, row: 1, rows: 6 });
   assert.equal(sections()[0].widgets[0].size, 'rows'); // an image: Rows; text, button: Auto (v0.1.47)
-  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 1, span: 40, row: 7 }); // below; Auto: no rows stored
+  // below the image, following it (gap 0): no row of its own (#56); Auto: no rows stored
+  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 1, span: 40 });
+  assert.deepEqual(flat(sections()[0].widgets[1]).link, { to: sections()[0].widgets[0].id, gap: 0 });
+  assert.equal(settledAreas(sections()[0].widgets).get(sections()[0].widgets[1].id).row, 7);
   assert.equal(sections()[0].widgets[1].size, undefined); // Auto: the default
   assert.equal(rowsOf(sections()[0]), 7); // an Auto widget: its row (its rows measured on the page)
   assert.equal(sections()[0].rows, undefined); // its rows: down to its lowest widget, not stored
@@ -392,7 +396,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   // to another section: free, below its widgets; one undo step
   moveWidgetTo(store, F, 0, 0, 1, 0);
   assert.deepEqual(types().slice(0, 2), ['image+button', 'button+text']);
-  assert.equal(flat(sections()[1].widgets[0]).pos.row > 1, true);
+  assert.ok(flat(sections()[1].widgets[0]).link); // free there? it follows the widget it lands under
   store.undo();
   assert.deepEqual(types()[0], 'button+image+button');
   removeWidget(store, F, 0, 0);
@@ -424,7 +428,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   store.undo(); // the second drag
   assert.equal(rowsOf(sections()[0]), 33);
   store.undo(); // the first drag
-  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 1, span: 40, row: 7 });
+  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 1, span: 40 }); // under the image again
   assert.equal(rowsOf(sections()[0]), 7); // down to its lowest widget again
   store.undo(); // remove
   assert.deepEqual(types()[0], 'button+image+button');

@@ -82,7 +82,7 @@ test('resolveRows: linked chains follow a grown leader; the section keeps its em
     [
       it('a', 1, 4, 10),
       it('b', 6, 3, null, { to: 'a', gap: 1 }),
-      it('c', 10, 2, 5, { to: 'b', gap: 0 }),
+      it('c', 9, 2, 5, { to: 'b', gap: 0 }),
     ],
     14,
   );
@@ -91,7 +91,7 @@ test('resolveRows: linked chains follow a grown leader; the section keeps its em
     b: { row: 12, rows: 3 },
     c: { row: 15, rows: 5 },
   });
-  assert.equal(r.rows, 19 + (14 - 11)); // lowest now 19, 3 empty rows were below the stored 11
+  assert.equal(r.rows, 19 + (14 - 10)); // lowest now 19, 4 empty rows were below the stored 10 (c sits under b)
   // a need that isn't a positive whole number: the stored rows
   assert.deepEqual(resolveRows([it('a', 2, 3, 0), it('b', 2, 3, 2.5)], 1).at, {
     a: { row: 2, rows: 3 },

@@ -5,6 +5,7 @@ import {
   autoFollowLink,
   isFlushUnder,
   pickFlushLeader,
+  settledAreas,
   sharedColumns,
 } from '../src/render/layout/index.js';
 import { flat, lay } from '../scripts/test-layout.mjs';
@@ -42,6 +43,8 @@ function load(widgets) {
 
 const widgetsOf = (store) => store.current[F].sections[0].widgets;
 const linkOfW = (store, i) => flat(widgetsOf(store)[i]).link;
+// where a widget sits: a follower stores no row, its row is its leader's bottom plus the gap (#56)
+const rowOf = (store, id, s = 0) => settledAreas(store.current[F].sections[s].widgets).get(id).row;
 
 test('flush: top on the bottom, overlapping columns; a gap or a miss is not flush', () => {
   const a = { col: 1, span: 40, row: 1, rows: 10 };
@@ -99,7 +102,8 @@ test('placeWidget: a flush drop writes gap 0; a one-row gap stays free', () => {
   const store = load([at('wdg-aaaa', pos(1, 10)), at('wdg-bbbb', pos(20, 4))]);
   placeWidget(store, F, 0, 1, pos(11, 4));
   assert.deepEqual(linkOfW(store, 1), to('wdg-aaaa', 0));
-  assert.equal(flat(widgetsOf(store)[1]).pos.row, 11);
+  assert.equal(flat(widgetsOf(store)[1]).pos.row, undefined);
+  assert.equal(rowOf(store, 'wdg-bbbb'), 11);
   const store2 = load([at('wdg-aaaa', pos(1, 10)), at('wdg-bbbb', pos(20, 4))]);
   placeWidget(store2, F, 0, 1, pos(12, 4));
   assert.equal(linkOfW(store2, 1), undefined);
@@ -197,7 +201,8 @@ const added = (store, shown) => {
 test('addWidget: a new widget under another starts linked to it, gap 0, on its first row below', () => {
   const store = load([at('wdg-aaaa', pos(1, 10))]);
   const w = added(store);
-  assert.equal(w.pos.row, 11);
+  assert.equal(w.pos.row, undefined);
+  assert.equal(rowOf(store, w.id), 11);
   assert.deepEqual(w.link, to('wdg-aaaa', 0));
   assert.equal(w.phone, undefined, 'desktop only: the phone stacks by itself');
 });
@@ -207,7 +212,7 @@ test('addWidget: it follows the lowest widget, by the rows the preview measured'
   assert.deepEqual(added(store).link, to('wdg-aaaa', 0));
   const store2 = load([at('wdg-aaaa', pos(1, 10)), at('wdg-bbbb', pos(1, 6, 1, 40))]);
   const w = added(store2, { 'wdg-bbbb': { row: 1, rows: 14 } });
-  assert.equal(w.pos.row, 15);
+  assert.equal(w.pos.row, undefined);
   assert.deepEqual(w.link, to('wdg-bbbb', 0));
 });
 
@@ -252,7 +257,8 @@ test('moveWidgetTo: a widget moved to another section follows the lowest widget 
   moveWidgetTo(store, F, 0, 1, 1, 1);
   const [s0, s1] = store.current[F].sections;
   const moved = flat(s1.widgets.find((w) => w.id === 'wdg-bbbb'));
-  assert.equal(moved.pos.row, 7);
+  assert.equal(moved.pos.row, undefined);
+  assert.equal(rowOf(store, 'wdg-bbbb', 1), 7);
   assert.deepEqual(moved.link, to('wdg-cccc', 0));
   assert.equal(flat(s0.widgets[0]).link, undefined);
   moveWidgetTo(store, F, 1, 1, 2, 0);

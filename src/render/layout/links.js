@@ -15,28 +15,57 @@
  * phone area or link has only its own phone link. (Without its section: its desktop link, the
  * gap halved.)
  */
-import { baseOf, hasPhoneArea, phoneOf, phoneStack } from './grid.js';
+import {
+  baseOf,
+  hasPhoneArea,
+  linkShape,
+  MCOLS,
+  phoneAreaOf,
+  phoneOf,
+  phoneStack,
+  settleAreas,
+  settledDesktop,
+} from './grid.js';
 import { isObject } from '../is.js';
-
-/** A link as stored, checked for shape only: { to, gap } or null. */
-const linkShape = (l) =>
-  isObject(l) && typeof l.to === 'string' && l.to && Number.isInteger(l.gap ?? 0)
-    ? { to: l.to, gap: l.gap ?? 0 }
-    : null;
 
 /** Half a gap, for the phone grid (rounded half away from zero, so -3 -> -2 like 3 -> 2). */
 const halfGap = (g) => Math.sign(g) * Math.round(Math.abs(g) / 2);
 
-/** The link a widget follows on the desktop grid, or on the phone grid (`phone`); null: free. */
-export function linkOf(widget, phone = false, widgets) {
-  if (!phone) return linkShape(baseOf(widget).link);
+/** The link a widget follows on the phone grid; `stack`: its section's phoneStack, if any. */
+function phoneLinkOf(widget, stack) {
   if (hasPhoneArea(phoneOf(widget)) || isObject(phoneOf(widget)?.link))
     return linkShape(phoneOf(widget).link);
   // its section's default phone stack (grid.js phoneStack): the widget before it
-  const s = widgets && phoneStack(widgets).get(widget?.id);
+  const s = stack && stack.get(widget?.id);
   if (s) return s.link;
   const l = linkShape(baseOf(widget).link);
   return l && { to: l.to, gap: halfGap(l.gap) };
+}
+
+/** The link a widget follows on the desktop grid, or on the phone grid (`phone`); null: free. */
+export function linkOf(widget, phone = false, widgets) {
+  if (!phone) return linkShape(baseOf(widget).link);
+  return phoneLinkOf(widget, widgets && phoneStack(widgets));
+}
+
+/**
+ * Where a section's widgets sit on the desktop grid, or on the phone grid (`phone`), with the
+ * links resolved at their stored heights: id -> { col, span, row, rows }. A widget that follows
+ * another has no row of its own: any `row` it holds is ignored (grid.js settleAreas).
+ */
+export function settledAreas(widgets, phone = false, stacked = true) {
+  if (!phone) return settledDesktop(widgets);
+  const list = (Array.isArray(widgets) ? widgets : []).filter((widget) => widget?.id);
+  // `stacked`: false for an item template's widgets (no default stack: own phone area, else halved)
+  const stack = stacked ? phoneStack(list) : undefined;
+  return settleAreas(
+    list.map((widget) => ({
+      id: widget.id,
+      ...phoneAreaOf(widget, list, stack),
+      link: phoneLinkOf(widget, stack),
+    })),
+    MCOLS,
+  );
 }
 
 /**

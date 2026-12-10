@@ -10,6 +10,7 @@ import {
   linkProblems,
   makesLoop,
   newWidget,
+  settledAreas,
 } from '../src/render/layout/index.js';
 import { checkScale } from '../src/render/layout/type.js';
 import { flat, lay } from '../scripts/test-layout.mjs';
@@ -165,9 +166,12 @@ test('editor: link, drag a follower (its gap changes), unlink; a new widget foll
   const widgets = () => store.current[F].sections[0].widgets;
   assert.equal(linkWidget(store, F, 0, 1, 'wdg-aaaa', 3), true);
   assert.deepEqual(flat(widgets()[1]).link, to('wdg-aaaa', 3));
-  assert.equal(flat(widgets()[1]).pos.row, 14); // where it was: 10 + 1 + 3
+  // a follower stores no row: it sits where it was, 10 + 1 + 3
+  assert.equal(flat(widgets()[1]).pos.row, undefined);
+  assert.equal(settledAreas(widgets()).get('wdg-bbbb').row, 14);
   assert.equal(linkWidget(store, F, 0, 2, 'wdg-bbbb', -2), true);
-  assert.equal(flat(widgets()[2]).pos.row, 16); // stored rows settle to the links: 17 - 2 + 1
+  assert.equal(flat(widgets()[2]).pos.row, undefined);
+  assert.equal(settledAreas(widgets()).get('wdg-cccc').row, 16); // 18 - 2
   // a loop, another section's widget, itself: refused
   assert.equal(linkWidget(store, F, 0, 0, 'wdg-cccc', 0), null);
   assert.equal(linkWidget(store, F, 0, 0, 'wdg-dddd', 0), null);
@@ -175,7 +179,8 @@ test('editor: link, drag a follower (its gap changes), unlink; a new widget foll
   // dragged up 6 rows: still linked, the gap -3 (overlapping); its follower comes along
   placeWidget(store, F, 0, 1, pos(8, 4));
   assert.deepEqual(flat(widgets()[1]).link, to('wdg-aaaa', -3));
-  assert.equal(flat(widgets()[2]).pos.row, 10);
+  assert.equal(flat(widgets()[2]).pos.row, undefined);
+  assert.equal(settledAreas(widgets()).get('wdg-cccc').row, 10);
   // the leader removed: its followers are free
   store.batch(() => {});
   linkWidget(store, F, 0, 1, null);
@@ -231,10 +236,10 @@ test('editor: phone links are separate; the first phone move brings the desktop 
   assert.deepEqual(flat(widget()).phone, {
     col: 1,
     span: 60,
-    row: 9,
     rows: 2,
     link: to('wdg-aaaa', 3),
   });
+  assert.equal(settledAreas(store.current[F].sections[0].widgets, true).get('wdg-bbbb').row, 9);
   assert.deepEqual(flat(widget()).link, to('wdg-aaaa', 4)); // the desktop's unchanged
   linkWidget(store, F, 0, 1, null, 0, { phone: true });
   assert.ok(!('link' in flat(widget()).phone) && flat(widget()).link);

@@ -23,7 +23,7 @@ grid of **widgets** (`src/render/layout/`):
       "type": "text",
       "body": [{ "style": "title", "fit": true, "text": [{ "t": "Noor, Amsterdam 2026" }] }],
       "layout": {
-        "base": { "col": 61, "span": 40, "row": 26, "link": { "to": "wdg-2fq0", "gap": 1 } },
+        "base": { "col": 61, "span": 40, "link": { "to": "wdg-2fq0", "gap": 1 } },
         "phone": null
       },
       "scale": true
@@ -65,7 +65,7 @@ edge (`padding-top: var(--nav-h)`). `--nav-h` is the header's real height, measu
 - **No space of its own** above or below: the space between sections is the site's (below).
   More above one section is empty rows.
 - **Background image** (`"background": { "image": "places/x/01.jpg", "fit": "contain",
-  "shade": 30, "place": "left top" }`, section pop-up Style tab;
+"shade": 30, "place": "left top" }`, section pop-up Style tab;
   `src/render/layout/background.js`): `fit` is `cover` (default), `contain` or `repeat` (tiles
   of `tile` % of the width, 5–100, default 25). `shade` (0–100, default 50) veils it with the
   section's role Background (`color-mix`, so widgets keep full strength). `place` is one of
@@ -100,7 +100,7 @@ cropped) or `rows` (exactly `layout.base.rows`). Only `aspect` and `rows` widget
 
 **Layout** (`layout`, `src/render/layout/grid.js`): `{ "base": { col, span, row, rows?, link? },
 "phone"?: { … } | null }`. `base`: first column 1–120, columns, first row (without a layout:
-full width in row 1) and its `link`. `phone`: only what changes on phones; `null`: hidden on
+full width in row 1; a follower has none) and its `link`. `phone`: only what changes on phones; `null`: hidden on
 phones.
 
 ## Free widgets and links
@@ -109,7 +109,11 @@ Widgets are **free**: each stays at its stored row whatever the widgets above it
 widgets may overlap (`layer` orders them). A widget can **follow** another widget of its
 section, `layout.base.link` = `{ "to": "wdg-2fq0", "gap": 1 }`: its top is that widget's bottom
 plus `gap` cells (negative: they overlap). When the leader grows or shrinks, its followers move
-with it. One leader per widget, any number of followers, chains; no loops and no links to
+with it. A follower stores **only its link and gap, never a `row`** (desktop and phone alike; a
+phone follower's area may omit `row` too), so moving a leader writes nothing to its followers and
+a desktop edit never touches phone rows. A `row` found on a follower is ignored and dropped on the
+next save. Detach (and removing a leader) saves the widget's current row at that moment, so it
+doesn't move. One leader per widget, any number of followers, chains; no loops and no links to
 another section (validation rejects both).
 
 A new widget starts out following the widget it lands flush under; with nothing flush above it,
@@ -125,7 +129,8 @@ widgets stay at their stored row. The section has the rows its lowest widget rea
 with the `--cell` pass: on mount, on resize, when a widget's content changes size and when the
 editor changes a layout. It sets `--fr` / `--frs` on widgets and `--frows` on the section, over
 the stored `--r` / `--rs` / `--rows`. Links reach the page as `data-link="<id> <gap>"` and
-`data-mlink` (phone). Without JavaScript the stored areas apply.
+`data-mlink` (phone). Without JavaScript the same links are resolved from the stored heights
+(`settledAreas` in `src/render/layout/links.js`), so the page is close before it is measured.
 
 ## Phones
 

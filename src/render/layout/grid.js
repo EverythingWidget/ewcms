@@ -3,6 +3,7 @@
  * src/client/modules/rows.js imports them): see ./index.js.
  */
 import { isObject } from '../is.js';
+import { resolveRows } from './flow.js';
 export const COLS = 120;
 /**
  * Columns of the phone grid (a widget's `phone` area): 60, half of 120, ~6px cells at 390px.
@@ -33,6 +34,35 @@ export function placeOf(pos, cols = COLS) {
     rows: int(pos?.rows, 1, 1),
   };
 }
+
+/** A link as stored, checked for shape only: { to, gap } or null. */
+export const linkShape = (l) =>
+  isObject(l) && typeof l.to === 'string' && l.to && Number.isInteger(l.gap ?? 0)
+    ? { to: l.to, gap: l.gap ?? 0 }
+    : null;
+
+/**
+ * Where widgets sit with their links resolved at their stored heights: id -> { col, span, row,
+ * rows }. `areas`: [{ id, link, ...area }] (the desktop's or the phone's). A widget that follows
+ * another sits at its leader's bottom plus the gap, whatever `row` it holds: a follower's stored
+ * row is ignored (#56), so a stale one changes nothing.
+ */
+export function settleAreas(areas, cols = COLS) {
+  const { at } = resolveRows(areas, 1);
+  return new Map(areas.map((a) => [a.id, { ...placeOf(a, cols), ...at[a.id] }]));
+}
+
+/** The desktop grid's settled areas of a section's widgets (settleAreas). */
+export const settledDesktop = (widgets) =>
+  settleAreas(
+    (Array.isArray(widgets) ? widgets : [])
+      .filter((widget) => widget?.id)
+      .map((widget) => ({
+        id: widget.id,
+        ...placeOf(baseOf(widget)),
+        link: linkShape(baseOf(widget).link),
+      })),
+  );
 
 /** Does a widget's `phone` hold an area (it can hold only a link)? */
 export const hasPhoneArea = (m) => !!m && AREA_KEYS.some((k) => m[k] !== undefined);
@@ -77,13 +107,15 @@ export function phoneStack(widgets) {
   );
   // the desktop top: a linked widget's from its leader's (stored rows), the stored row else
   const byId = new Map(list.map((widget) => [widget.id, widget]));
+  const desk = settledDesktop(widgets);
   const tops = new Map();
   const topOf = (widget, seen = new Set()) => {
     if (tops.has(widget.id)) return tops.get(widget.id);
     const p = placeOf(baseOf(widget));
     const l = baseOf(widget).link;
     const lead = isObject(l) && byId.get(l.to);
-    let top = p.row;
+    // a follower's own row is ignored: it sits under its leader (even one outside the stack)
+    let top = isObject(l) && l.to ? (desk.get(widget.id)?.row ?? p.row) : p.row;
     if (lead && !seen.has(widget.id)) {
       seen.add(widget.id);
       const at = topOf(lead, seen);
@@ -123,9 +155,10 @@ export function phoneStack(widgets) {
 
 /**
  * A widget's area on the phone grid: its own phone area; else, given its section's widgets, its
- * place in their default stack (phoneStack); else its desktop area halved.
+ * place in their default stack (phoneStack; `stack`: that, when the caller has it); else its
+ * desktop area halved.
  */
-export function phoneAreaOf(widget, widgets) {
+export function phoneAreaOf(widget, widgets, stack = widgets && phoneStack(widgets)) {
   if (hasPhoneArea(phoneOf(widget))) {
     const m = placeOf(phoneOf(widget), MCOLS);
     // a Rows / Aspect widget's phone area kept from when it was Auto (no rows): its rows derived
@@ -133,7 +166,7 @@ export function phoneAreaOf(widget, widgets) {
       ? { ...m, rows: phoneRowsFor(widget, m.span) }
       : m;
   }
-  const s = widgets && phoneStack(widgets).get(widget?.id);
+  const s = stack && stack.get(widget?.id);
   return s ? s.area : halfArea(baseOf(widget));
 }
 

@@ -61,11 +61,11 @@ export function stackToGrid(widgets, style, newId) {
   let prev = null;
   return (widgets || []).map((w) => {
     const id = newId();
+    // under the one before it: a follower has no row of its own
     const base = {
       col: 1,
       span: 120,
-      row: 1,
-      ...(prev ? { link: { to: prev, gap: STACK_ROWS_GAP } } : {}),
+      ...(prev ? { link: { to: prev, gap: STACK_ROWS_GAP } } : { row: 1 }),
     };
     prev = id;
     const sized = w.type === 'image' && ratio ? { size: 'aspect', aspect: ratio } : {};

@@ -148,8 +148,7 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
     assert.deepEqual(added.layout.base, {
       col: 1,
       span: 120,
-      row: 1,
-      link: { to: w.at(-1).id, gap: 2 },
+      link: { to: w.at(-1).id, gap: 2 }, // a follower: no row of its own
     });
   }
   // remove: a widget that followed it follows what it followed

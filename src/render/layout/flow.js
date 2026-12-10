@@ -29,30 +29,37 @@ export function resolveRows(items, sectionRows = 1) {
       ...widget,
       now: Number.isInteger(widget.need) && widget.need > 0 ? widget.need : widget.rows,
     });
-  const at = {};
-  const busy = new Set();
-  const place = (widget) => {
-    if (at[widget.id]) return at[widget.id];
-    let row = widget.row;
-    const lead = widget.link && widget.link.to !== widget.id ? byId.get(widget.link.to) : null;
-    if (lead && !busy.has(lead.id)) {
-      busy.add(widget.id);
-      const l = place(lead);
-      busy.delete(widget.id);
-      // a loop through b: placed while b was busy, so b counts as free
-      if (!at[widget.id])
-        row = l.row + l.rows + (Number.isInteger(widget.link.gap) ? widget.link.gap : 0);
-    }
-    if (at[widget.id]) return at[widget.id];
-    at[widget.id] = { row: Math.max(1, row), rows: widget.now };
-    return at[widget.id];
+  const placed = (heightOf) => {
+    const at = {};
+    const busy = new Set();
+    const place = (widget) => {
+      if (at[widget.id]) return at[widget.id];
+      let row = widget.row;
+      const lead = widget.link && widget.link.to !== widget.id ? byId.get(widget.link.to) : null;
+      if (lead && !busy.has(lead.id)) {
+        busy.add(widget.id);
+        const l = place(lead);
+        busy.delete(widget.id);
+        // a loop through b: placed while b was busy, so b counts as free
+        if (!at[widget.id])
+          row = l.row + l.rows + (Number.isInteger(widget.link.gap) ? widget.link.gap : 0);
+      }
+      if (at[widget.id]) return at[widget.id];
+      at[widget.id] = { row: Math.max(1, row), rows: heightOf(widget) };
+      return at[widget.id];
+    };
+    for (const widget of byId.values()) place(widget);
+    return at;
   };
-  for (const widget of byId.values()) place(widget);
+  const at = placed((widget) => widget.now);
+  // the rows the section stores: where the widgets sit at their stored heights (a follower's own
+  // stored row is never read: it sits under its leader, #56)
+  const storedAt = placed((widget) => widget.rows);
   let end = 0;
   let stored = 0;
   for (const widget of byId.values()) {
     end = Math.max(end, at[widget.id].row + widget.now - 1);
-    stored = Math.max(stored, widget.row + widget.rows - 1);
+    stored = Math.max(stored, storedAt[widget.id].row + widget.rows - 1);
   }
   const rows = byId.size ? end + Math.max(0, sectionRows - stored) : sectionRows;
   return { rows: Math.max(1, rows), at };
