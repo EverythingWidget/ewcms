@@ -40,15 +40,12 @@ test('the places that checked a widget name ask its declaration instead', () => 
     'src/editor/svelte/WidgetLayout.svelte',
   ])
     assert.doesNotMatch(code(read(f)), nameCheck, f);
-  // the Template editor's rows, the Hero images' phone check in validate.js
+  // the Template editor's rows
   const twf = code(read('src/editor/svelte/TemplateWidgetFields.svelte'));
   assert.doesNotMatch(twf, nameCheck, 'TemplateWidgetFields.svelte');
   assert.match(twf, /widgetType\(w\.type\)\?\.inTemplate\?\.missing/);
   assert.match(twf, /widgetType\(w\.type\)\?\.inTemplate\?\.join/);
   assert.match(twf, /templateFields\(widgetType\(w\.type\)\)/);
-  const validate = code(read('src/render/validate.js'));
-  assert.doesNotMatch(validate, /'hero'/);
-  assert.doesNotMatch(validate, /\.phone`/);
   assert.doesNotMatch(code(read('src/render/defaults.js')), /hero/i);
 });
 

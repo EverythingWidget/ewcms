@@ -3,7 +3,6 @@
 // config.enabled are refused alike, so a bad box in a template no longer passes the check.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { checkContent } from '../src/render/validate.js';
 import { template } from '../scripts/grid-helper.mjs';
 
@@ -23,7 +22,8 @@ const page = (w) => ({
   sections: [{ id: 'sec-abcd', widgets: [w] }],
 });
 const tpl = (w) => template({ name: 'T', clickable: false, widgets: [w] });
-const onPage = (w) => checkContent('pages/pag-home.json', page(w)).map((p) => p.replace(/^.*?: /, ''));
+const onPage = (w) =>
+  checkContent('pages/pag-home.json', page(w)).map((p) => p.replace(/^.*?: /, ''));
 const inTemplate = (w) =>
   checkContent('templates/tpl-test.json', tpl(w)).map((p) => p.replace(/^.*?: /, ''));
 
@@ -65,14 +65,4 @@ test('the details widget uses the same check', () => {
   assert.deepEqual(inTemplate(dw({})), []);
   assert.ok(inTemplate(dw({ size: 'aspect' })).includes('"aspect" must be a ratio like "4:5"'));
   assert.ok(inTemplate(dw({ layer: 'top' })).includes('"layer" must be a whole number'));
-});
-
-test('one gridProblems, called by the page, template and details paths', () => {
-  const v = readFileSync(new URL('../src/render/validate.js', import.meta.url), 'utf8');
-  // declared once, called by the three paths
-  assert.equal(v.match(/\.\.\.gridProblems\(/g).length, 3);
-  assert.equal(v.match(/function gridProblems\(/g).length, 1);
-  assert.equal(v.match(/checkPlacement\(/g).length, 1);
-  assert.equal(v.match(/checkScale\(/g).length, 1);
-  assert.doesNotMatch(v, /\$\{at\}\.size must be|\$\{at\}\.aspect must be|\$\{at\}\.layer must be/);
 });

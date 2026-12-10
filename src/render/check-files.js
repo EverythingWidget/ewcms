@@ -1,0 +1,326 @@
+/**
+ * The checks of the site-wide content files: site.json, header.json, routes.json (with its
+ * redirects), animations.json and images.json. checkContent (src/render/validate.js) calls them.
+ */
+
+import { isObject } from './is.js';
+import {
+  ROUTES,
+  isParam,
+  isTemplate,
+  isSlug,
+  isReserved,
+  pageFileOf,
+  pidOfFile,
+  contentPath,
+} from './files.js';
+import { checkHeaderRows } from './header-rows.js';
+import { checkMenu } from './header-menu.js';
+import { roleColorsProblems } from './colors.js';
+import { BANNER_LOOK } from './consent.js';
+import { SITE_SLOTS } from './custom-code.js';
+import { linkProblem } from './hrefs.js';
+import { defaultsProblems } from './layout/motion.js';
+import { isId } from './layout/ids.js';
+import { keyOfPath, routeOf, tableOf } from './route-table.js';
+
+const typeOf = (v) =>
+  v === null
+    ? 'null'
+    : Array.isArray(v)
+      ? 'an array'
+      : typeof v === 'object'
+        ? 'an object'
+        : `a ${typeof v}`;
+
+/** Problems of keys that may be missing but must have this kind when present. */
+function optional(data, kinds) {
+  const out = [];
+  for (const [key, kind] of Object.entries(kinds)) {
+    const v = data[key];
+    if (v === undefined) continue;
+    const ok =
+      kind === 'array' ? Array.isArray(v) : kind === 'object' ? isObject(v) : typeof v === kind;
+    if (!ok)
+      out.push(
+        `"${key}" must be ${kind === 'array' || kind === 'object' ? `an ${kind}` : `a ${kind}`}, not ${typeOf(v)}`,
+      );
+  }
+  return out;
+}
+
+const required = (data, keys, kind) =>
+  keys
+    .filter((k) => (kind === 'object' ? !isObject(data[k]) : typeof data[k] !== kind))
+    .map((k) => `"${k}" must be ${kind === 'object' ? 'an object' : `a ${kind}`}`);
+
+function checkSite(d) {
+  return [
+    ...required(d, ['name', 'url'], 'string'),
+    ...optional(d, {
+      title: 'string',
+      titleTemplate: 'string',
+      description: 'string',
+      socialImage: 'string',
+      lang: 'string',
+      entityType: 'string',
+      social: 'array',
+      forms: 'object',
+      customCode: 'object',
+      cookieBanner: 'boolean',
+      cookieBannerText: 'string',
+    }),
+    ...Object.entries(BANNER_LOOK)
+      .filter(([key, choices]) => d[key] !== undefined && !choices.includes(d[key]))
+      .map(([key, choices]) => `"${key}" must be ${choices.map((c) => `"${c}"`).join(' or ')}`),
+    ...checkForms(d.forms),
+    ...checkCustomCode(d.customCode, SITE_SLOTS),
+    ...(d.robots === undefined || ['index', 'noindex'].includes(d.robots)
+      ? []
+      : ['"robots" must be "index" or "noindex"']),
+    ...(d.cookieBannerText === '' ? ['"cookieBannerText" must be left out when empty'] : []),
+  ];
+}
+
+/** site.json "forms": where contact forms send (src/widgets/form/index.js). */
+function checkForms(f) {
+  if (!isObject(f)) return [];
+  const out = optional(f, { target: 'string', endpoint: 'string', turnstileSiteKey: 'string' });
+  if (f.target !== undefined && !['function', 'endpoint', 'email'].includes(f.target))
+    out.push('"target" must be "function", "endpoint" or "email"');
+  if (f.endpoint && !/^https:\/\/\S+$/.test(f.endpoint))
+    out.push('"endpoint" must be an https:// URL');
+  return out.map((p) => `forms: ${p}`);
+}
+
+/** customCode: known slots, each a non-empty `{ html, needsConsent }`. */
+function checkCustomCode(cc, keys) {
+  if (cc === undefined) return [];
+  if (!isObject(cc)) return ['"customCode" must be an object'];
+  const out = [];
+  const list = keys.join(', ');
+  for (const k of Object.keys(cc)) {
+    if (!keys.includes(k)) {
+      out.push(`customCode.${k} is not a custom-code slot (${list})`);
+      continue;
+    }
+    out.push(...checkCustomCodeSlot(cc[k], `customCode.${k}`));
+  }
+  return out;
+}
+
+function checkCustomCodeSlot(v, at) {
+  if (typeof v === 'string') {
+    return [`${at} must be { html, needsConsent }, not a string`];
+  }
+  if (!isObject(v)) return [`${at} must be { html, needsConsent }`];
+  const out = [];
+  if (typeof v.html !== 'string') out.push(`${at}.html must be a string`);
+  else if (v.html === '') out.push(`${at} must be left out when empty`);
+  if (typeof v.needsConsent !== 'boolean') {
+    out.push(`${at}.needsConsent must be true or false`);
+  }
+  for (const key of Object.keys(v)) {
+    if (key !== 'html' && key !== 'needsConsent')
+      out.push(`${at}.${key} is not a custom-code field`);
+  }
+  return out;
+}
+
+/**
+ * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, all?, items?,
+ * children? }. Items can have one level of children. Whether a page exists needs the routes: the
+ * templates warn about that (header.js linkOf). "logo" is an image path; "cta" is
+ * { show?, label?, page | item | href } — a button at the end of the menu.
+ */
+function checkHeader(d) {
+  const out = optional(d, { header: 'array', logo: 'string', cta: 'object' });
+  // its role colors (left out: the site's); the header's background options come later
+  out.push(...roleColorsProblems(d.roleColorsName));
+  // its height in grid rows (the Header's Style tab: header-rows.js); left out, the theme's
+  out.push(...checkHeaderRows(d));
+  // where its menu sits in it (moved in the editor like a widget: header-menu.js)
+  out.push(...checkMenu(d));
+  if (isObject(d.cta)) {
+    out.push(...optional(d.cta, { show: 'boolean', label: 'string' }).map((p) => `cta: ${p}`));
+    if (['page', 'item', 'href'].some((k) => d.cta[k] !== undefined)) {
+      const p = linkProblem(d.cta, ['show', 'label']);
+      if (p) out.push(`cta: ${p}`);
+    }
+  }
+  const check = (item, where, { nest }) => {
+    if (!isObject(item)) return out.push(`${where} must be an object`);
+    const name = `${where}${typeof item.label === 'string' ? ` ("${item.label}")` : ''}`;
+    const bad = (msg) => out.push(`${name}: ${msg}`);
+    if (typeof item.label !== 'string') bad('needs a "label"');
+    const link = linkProblem(item, ['label', 'all', 'items', 'children']);
+    if (link) bad(link);
+    out.push(...optional(item, { all: 'string', items: 'string' }).map((p) => `${name}: ${p}`));
+    if (item.children === undefined) return;
+    if (!nest) return bad('"children" go one level deep');
+    if (!Array.isArray(item.children)) return bad('"children" must be a list');
+    if (item.items !== undefined) bad('has "children" or "items", not both');
+    item.children.forEach((c, j) => check(c, `${name} child ${j + 1}`, { nest: false }));
+  };
+  if (Array.isArray(d.header))
+    d.header.forEach((item, i) => check(item, `header item ${i + 1}`, { nest: true }));
+  return out;
+}
+
+/**
+ * routes.json's redirects (src/render/redirects.js): a list of { from, to, status? }. Whether
+ * `to` is a page needs the routes: the build warns about that.
+ */
+function checkRedirects(d) {
+  if (!Array.isArray(d)) return [`"redirects" must be a list (a JSON array), not ${typeOf(d)}`];
+  const out = [];
+  const seen = new Set();
+  d.forEach((r, i) => {
+    const name = `redirect ${i + 1}`;
+    if (!isObject(r)) return out.push(`${name} must be an object`);
+    if (typeof r.from !== 'string' || !r.from.startsWith('/') || r.from.startsWith('//'))
+      out.push(`${name}: "from" must be a path that starts with /`);
+    else if (/\s/.test(r.from)) out.push(`${name}: "from" can't have spaces`);
+    else if (seen.has(r.from)) out.push(`${name}: another redirect is from ${r.from}`);
+    seen.add(r.from);
+    if (typeof r.to !== 'string' || !/^(\/(?!\/)|https?:\/\/)\S*$/.test(r.to))
+      out.push(`${name}: "to" must be a path that starts with / or an http(s) URL, without spaces`);
+    if (r.status !== undefined && ![301, 302].includes(r.status))
+      out.push(`${name}: "status" is 301 (moved for good, the default) or 302 (for now)`);
+  });
+  return out;
+}
+
+const PATH_PART = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-z][a-z0-9-]*\])$/;
+
+/** routes.json's shape: { routes: { "/path/": "pag-…" | { page, source? } }, redirects? }. */
+function checkRoutes(d) {
+  const out = [];
+  for (const k of Object.keys(d))
+    if (!['routes', 'redirects'].includes(k))
+      out.push(`"${k}" is not a routes.json key (routes, redirects)`);
+  if (!isObject(d.routes)) return [...out, '"routes" must be an object of "/path/": page id'];
+  for (const [path, value] of Object.entries(d.routes)) {
+    const parts = path.slice(1, -1).split('/');
+    if (path !== '/' && (!/^\/.+\/$/.test(path) || !parts.every((p) => PATH_PART.test(p))))
+      out.push(
+        `route ${path}: a path starts and ends with / and its parts are a-z, 0-9, dashes or a [param]`,
+      );
+    else if (path !== '/' && isParam(parts[0])) out.push(`route ${path}: no [param] at the root`);
+    else if (path !== '/' && parts.length === 1 && isReserved('', parts[0]) && parts[0] !== '404')
+      out.push(`route ${path}: "${parts[0]}" is reserved`);
+    const { page, source, ...rest } = routeOf(value);
+    if (!isId(page, 'pag')) out.push(`route ${path}: its page must be a page id like "pag-k3x9"`);
+    if (Object.keys(rest).length || (typeof value !== 'string' && !isObject(value)))
+      out.push(`route ${path}: a route is a page id or { "page", "source" }`);
+    const pattern = isTemplate(keyOfPath(path));
+    if (pattern && !isSlug(source))
+      out.push(`route ${path}: a [param] route needs "source", the source its pages come from`);
+    if (!pattern && source !== undefined)
+      out.push(`route ${path}: "source" is only for a [param] route`);
+  }
+  const at = new Map();
+  for (const path of Object.keys(d.routes)) {
+    const m = /^(.*\/)\[[^/]+\]\/$/.exec(path);
+    if (!m) continue;
+    if (at.has(m[1]))
+      out.push(`route ${path}: ${at.get(m[1])} is the same URL (one [param] route per place)`);
+    else at.set(m[1], path);
+  }
+  if (d.redirects !== undefined) out.push(...checkRedirects(d.redirects));
+  return out;
+}
+
+/**
+ * The checks across routes.json and the page files (`files`: every content file by path):
+ * { problems, warnings }. A route to a missing page, one page on two routes, a [param] route's
+ * source that isn't there, "main" or "ownPage" on the wrong page are problems; a page with no
+ * route is a warning (a draft).
+ */
+export function routeChecks(files) {
+  const problems = [];
+  const warnings = [];
+  const table = tableOf(files);
+  const pageFiles = Object.keys(files || {}).filter((f) => pidOfFile(f));
+  if (!files?.[ROUTES]) {
+    if (pageFiles.length) problems.push(`${contentPath(ROUTES)} is missing: no page has a URL`);
+    return { problems, warnings };
+  }
+  const where = (path) => `${contentPath(ROUTES)}: route ${path}`;
+  const seen = new Map();
+  for (const r of table.pages) {
+    const file = pageFileOf(r.pid);
+    const page = files[file];
+    if (seen.has(r.pid))
+      problems.push(
+        `${where(r.path)}: ${r.pid} is already at ${seen.get(r.pid)} (a second URL is a redirect)`,
+      );
+    seen.set(r.pid, r.path);
+    if (!page) {
+      problems.push(`${where(r.path)}: there is no page ${r.pid} (${contentPath(file)})`);
+      continue;
+    }
+    if (r.source && !files[`sources/${r.source}.json`])
+      problems.push(`${where(r.path)}: there is no source "${r.source}"`);
+    const template = isTemplate(keyOfPath(r.path));
+    if (page.main !== undefined && !template)
+      problems.push(`${contentPath(file)}: "main" is only for a [param] route's page`);
+    if (page.ownPage !== undefined && (template || r.path === '/' || r.path === '/404/'))
+      problems.push(`${contentPath(file)}: "ownPage" is not for home, 404 or a [param] page`);
+  }
+  for (const f of pageFiles)
+    if (files[f]?.id !== pidOfFile(f))
+      problems.push(`${contentPath(f)}: "id" must be "${pidOfFile(f)}", its file's name`);
+  for (const f of pageFiles)
+    if (!table.keyOf.has(pidOfFile(f)))
+      warnings.push(`${contentPath(f)}: no route in ${ROUTES}: not on the site`);
+  return { problems, warnings };
+}
+
+function checkAnimations(d) {
+  const out = [
+    ...required(d, ['animations', 'targets', 'transitions'], 'object'),
+    ...optional(d, { interactions: 'object' }),
+  ];
+  out.push(...defaultsProblems(d.defaults));
+  if (d.elements !== undefined)
+    out.push(
+      '"elements" must be left out: a widget\'s own element animations are its "motion.elements"',
+    );
+  for (const group of ['animations', 'targets'])
+    for (const [k, v] of Object.entries(isObject(d[group]) ? d[group] : {}))
+      if (!isObject(v)) out.push(`${group}["${k}"] must be an object`);
+  return out;
+}
+
+/**
+ * images.json, the one image library: { alt?, credit?: { name, url?, source?, license? },
+ * focal?: { x, y } (0–100, where to keep in view when cropped), and for R2 images
+ * srcset: [{ key, w }], width, height, ... } per image. Content refers to images by path only.
+ */
+function checkImages(d) {
+  return Object.entries(d).flatMap(([k, v]) => {
+    if (!isObject(v)) return [`image "${k}" must be an object`];
+    const out = optional(v, { alt: 'string', srcset: 'array' }).map((p) => `image "${k}": ${p}`);
+    if (
+      v.credit !== undefined &&
+      !(
+        isObject(v.credit) &&
+        typeof v.credit.name === 'string' &&
+        v.credit.name &&
+        ['url', 'source', 'license'].every(
+          (x) => v.credit[x] === undefined || typeof v.credit[x] === 'string',
+        )
+      )
+    )
+      out.push(`image "${k}": "credit" must be { "name", "url"?, "source"?, "license"? } (texts)`);
+    const pct = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
+    if (v.focal !== undefined && !(isObject(v.focal) && pct(v.focal.x) && pct(v.focal.y)))
+      out.push(`image "${k}": "focal" must be { "x", "y" } (0 to 100)`);
+    if (Array.isArray(v.srcset) && !v.srcset.every((s) => isObject(s) && typeof s.key === 'string'))
+      out.push(`image "${k}": every size in "srcset" needs a "key"`);
+    return out;
+  });
+}
+
+export { typeOf, optional, checkSite, checkHeader, checkRoutes, checkAnimations, checkImages };

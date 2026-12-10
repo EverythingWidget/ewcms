@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { roleColorsProblems, withRoleColors } from '../src/render/colors.js';
+import { checkContent } from '../src/render/validate.js';
 import {
   FOLLOW,
   followEdit,
@@ -41,18 +42,35 @@ test('the picker stores the name, or nothing for its fallback', () => {
 });
 
 test('one check, one class helper, one picker: no copies left', () => {
-  const v = read('src/render/validate.js');
   const c = read('src/render/colors.js');
-  assert.equal((v.match(/roleColorsProblems\(/g) || []).length, 2); // header, section
   assert.match(c, /out\.push\(\.\.\.roleColorsProblems\(d\.roleColorsName\)\)/); // the site's
-  for (const f of ['src/render/validate.js', 'src/render/colors.js'])
-    assert.doesNotMatch(read(f), /!ROLE_COLORS_NAMES\.includes\([a-z]+\.roleColorsName\)/, f);
+  assert.doesNotMatch(c, /!ROLE_COLORS_NAMES\.includes\([a-z]+\.roleColorsName\)/);
+  // the header and a section refuse a bad role colors name with the one check's words
+  const want = roleColorsProblems('Dark')[0];
+  const header = checkContent('header.json', { version: 1, roleColorsName: 'Dark' });
+  assert.ok(
+    header.some((p) => p.endsWith(want)),
+    header.join(' | '),
+  );
+  const page = checkContent('pages/pag-home.json', {
+    version: 1,
+    kind: 'page',
+    id: 'pag-home',
+    sections: [{ id: 'sec-aaaa', roleColorsName: 'Dark', widgets: [] }],
+  });
+  assert.ok(
+    page.some((p) => p.endsWith(want)),
+    page.join(' | '),
+  );
   assert.match(read('src/render/layout/index.js'), /withRoleColors\(/);
   assert.match(read('src/render/shell/header.js'), /withRoleColors\(/);
   for (const f of ['src/render/layout/index.js', 'src/render/shell/header.js'])
     assert.doesNotMatch(read(f), /roleColorsClass\(/, f);
   const part = read('src/editor/svelte/ColorElement.svelte');
-  assert.match(part, /<RoleColorsPicker[\s\S]*?ptr="\/roleColorsName"[\s\S]*?label="Site role colors"/);
+  assert.match(
+    part,
+    /<RoleColorsPicker[\s\S]*?ptr="\/roleColorsName"[\s\S]*?label="Site role colors"/,
+  );
   assert.doesNotMatch(part, /edit="\{THEME\}#\/roleColorsName"/);
 });
 

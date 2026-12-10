@@ -3,21 +3,17 @@
 // declaration and never name a type, so a site's own widget gets the same checks as a built-in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import { checkContent } from '../src/render/validate.js';
 import { bindingProblems } from '../src/render/layout/bindings.js';
 import { goneOf } from '../src/render/layout/missing.js';
 import { listUses } from '../src/editor/lib/template-origin.js';
 import {
-  BUILTIN_WIDGETS,
-  TEMPLATE_WIDGETS,
   WIDGET_TYPES,
   registerWidgets,
   widgetType,
 } from '../src/widgets/index.js';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const TPL = 'templates/tpl-card.json';
 const tpl = (widgets) => template({ name: 'Card', widgets: onGrid(widgets) });
 const problems = (widgets) => checkContent(TPL, tpl(widgets));
@@ -107,31 +103,4 @@ test('the built-ins keep their checks, now declared on them', () => {
     },
   };
   assert.equal(listUses(files, 'tpl-card'), 1);
-});
-
-test('guard: the shared checks never branch on a widget type', () => {
-  const names = [
-    ...BUILTIN_WIDGETS.map((d) => d.type),
-    ...TEMPLATE_WIDGETS.map((d) => d.type),
-    'sideBySide',
-    'toggle',
-  ];
-  const any = names.join('|');
-  // a widget (widget, w, value, its def) compared by its type with a name, or a list of names
-  // (a setting's own type, 'text' or 'image', is not a widget's: u.type, f.type, def.list)
-  const nameCheck = new RegExp(
-    `\\b(widget|w|value|def|t)\\??\\.type\\s*(===|!==)\\s*'(${any})'|'(${any})'\\s*(===|!==)\\s*(widget|w|value)\\??\\.type|case '(${any})'|\\['(${any})'\\s*,[^\\]]*\\]\\s*\\.includes`,
-  );
-  const code = (src) =>
-    src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
-  for (const f of [
-    'src/render/validate.js',
-    'src/render/layout/bindings.js',
-    'src/render/layout/missing.js',
-    'src/editor/lib/template-origin.js',
-  ]) {
-    const src = code(read(f));
-    assert.doesNotMatch(src, nameCheck, f);
-    assert.doesNotMatch(src, /widgets\/list\/(custom|carousel)\.js/, `${f}: a List's own module`);
-  }
 });

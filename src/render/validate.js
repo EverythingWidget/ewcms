@@ -9,7 +9,6 @@
  * A source's items against its schema (required properties, types, images) are checked by
  * checkItems (src/render/schemas.js): that needs the schema and the images, not one file.
  */
-import { detailsProblems } from '../widgets/list/details.js';
 import { AREA_KEYS, storesRows } from './layout/grid.js';
 import { storedDefaults } from './defaults.js';
 import {
@@ -21,19 +20,12 @@ import {
   STRINGS,
   THEME,
   VERSION,
-  isParam,
-  isTemplate,
   isParamName,
   isSlug,
-  isReserved,
-  pageFileOf,
-  pidOfFile,
   docKindOf,
   schemaIdOf,
   sourceIdOf,
   contentPath,
-  isTemplateRef,
-  PRESET_FROM,
   templateIdOf,
   isSyncedId,
   isSyncedRef,
@@ -42,11 +34,7 @@ import {
 import { CORE_STRINGS } from './strings.js';
 import { checkTheme } from './theme.js';
 import { checkSchema } from './schemas.js';
-import {
-  TEMPLATE_WIDGETS,
-  WIDGET_TYPES,
-  widgetType,
-} from '../widgets/index.js';
+import { TEMPLATE_WIDGETS, WIDGET_TYPES } from '../widgets/index.js';
 import {
   COLS,
   HEIGHTS,
@@ -62,30 +50,28 @@ import { checkScale } from './layout/type.js';
 import { checkPlacement } from './layout/place.js';
 import { isId } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
-import { checkMotion, defaultsProblems } from './layout/motion.js';
+import { checkMotion } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
 import { backgroundProblems } from './layout/background.js';
 import { propertyTypeOf } from './layout/bindings.js';
 import { isPropertyElement, isElements, isWhole, NAME } from './layout/elements.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
-import { BANNER_LOOK } from './consent.js';
 import { checkPagePalette, roleColorsProblems } from './colors.js';
-import { checkHeaderRows } from './header-rows.js';
-import { checkMenu } from './header-menu.js';
-import { styleProblems } from '../widgets/list/item-style.js';
-import { SITE_SLOTS } from './custom-code.js';
 import { jsonError } from './json-error.js';
-import { keyOfPath, routeOf, tableOf } from './route-table.js';
+import {
+  typeOf,
+  optional,
+  checkSite,
+  checkHeader,
+  checkRoutes,
+  routeChecks,
+  checkAnimations,
+  checkImages,
+} from './check-files.js';
+import { checkItemTemplate } from '../widgets/list/template-check.js';
 
-const typeOf = (v) =>
-  v === null
-    ? 'null'
-    : Array.isArray(v)
-      ? 'an array'
-      : typeof v === 'object'
-        ? 'an object'
-        : `a ${typeof v}`;
+export { routeChecks, checkItemTemplate };
 
 /**
  * JSON.parse with the file and the line and column of the mistake in the error. The mistake is
@@ -101,242 +87,6 @@ export function parseContent(text, file) {
   }
 }
 
-/** Problems of keys that may be missing but must have this kind when present. */
-function optional(data, kinds) {
-  const out = [];
-  for (const [key, kind] of Object.entries(kinds)) {
-    const v = data[key];
-    if (v === undefined) continue;
-    const ok =
-      kind === 'array' ? Array.isArray(v) : kind === 'object' ? isObject(v) : typeof v === kind;
-    if (!ok)
-      out.push(
-        `"${key}" must be ${kind === 'array' || kind === 'object' ? `an ${kind}` : `a ${kind}`}, not ${typeOf(v)}`,
-      );
-  }
-  return out;
-}
-
-const required = (data, keys, kind) =>
-  keys
-    .filter((k) => (kind === 'object' ? !isObject(data[k]) : typeof data[k] !== kind))
-    .map((k) => `"${k}" must be ${kind === 'object' ? 'an object' : `a ${kind}`}`);
-
-function checkSite(d) {
-  return [
-    ...required(d, ['name', 'url'], 'string'),
-    ...optional(d, {
-      title: 'string',
-      titleTemplate: 'string',
-      description: 'string',
-      socialImage: 'string',
-      lang: 'string',
-      entityType: 'string',
-      social: 'array',
-      forms: 'object',
-      customCode: 'object',
-      cookieBanner: 'boolean',
-      cookieBannerText: 'string',
-    }),
-    ...Object.entries(BANNER_LOOK)
-      .filter(([key, choices]) => d[key] !== undefined && !choices.includes(d[key]))
-      .map(([key, choices]) => `"${key}" must be ${choices.map((c) => `"${c}"`).join(' or ')}`),
-    ...checkForms(d.forms),
-    ...checkCustomCode(d.customCode, SITE_SLOTS),
-    ...(d.robots === undefined || ['index', 'noindex'].includes(d.robots)
-      ? []
-      : ['"robots" must be "index" or "noindex"']),
-    ...(d.cookieBannerText === '' ? ['"cookieBannerText" must be left out when empty'] : []),
-  ];
-}
-
-/** site.json "forms": where contact forms send (src/widgets/form/index.js). */
-function checkForms(f) {
-  if (!isObject(f)) return [];
-  const out = optional(f, { target: 'string', endpoint: 'string', turnstileSiteKey: 'string' });
-  if (f.target !== undefined && !['function', 'endpoint', 'email'].includes(f.target))
-    out.push('"target" must be "function", "endpoint" or "email"');
-  if (f.endpoint && !/^https:\/\/\S+$/.test(f.endpoint))
-    out.push('"endpoint" must be an https:// URL');
-  return out.map((p) => `forms: ${p}`);
-}
-
-/** customCode: known slots, each a non-empty `{ html, needsConsent }`. */
-function checkCustomCode(cc, keys) {
-  if (cc === undefined) return [];
-  if (!isObject(cc)) return ['"customCode" must be an object'];
-  const out = [];
-  const list = keys.join(', ');
-  for (const k of Object.keys(cc)) {
-    if (!keys.includes(k)) {
-      out.push(`customCode.${k} is not a custom-code slot (${list})`);
-      continue;
-    }
-    out.push(...checkCustomCodeSlot(cc[k], `customCode.${k}`));
-  }
-  return out;
-}
-
-function checkCustomCodeSlot(v, at) {
-  if (typeof v === 'string') {
-    return [`${at} must be { html, needsConsent }, not a string`];
-  }
-  if (!isObject(v)) return [`${at} must be { html, needsConsent }`];
-  const out = [];
-  if (typeof v.html !== 'string') out.push(`${at}.html must be a string`);
-  else if (v.html === '') out.push(`${at} must be left out when empty`);
-  if (typeof v.needsConsent !== 'boolean') {
-    out.push(`${at}.needsConsent must be true or false`);
-  }
-  for (const key of Object.keys(v)) {
-    if (key !== 'html' && key !== 'needsConsent')
-      out.push(`${at}.${key} is not a custom-code field`);
-  }
-  return out;
-}
-
-/**
- * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, all?, items?,
- * children? }. Items can have one level of children. Whether a page exists needs the routes: the
- * templates warn about that (header.js linkOf). "logo" is an image path; "cta" is
- * { show?, label?, page | item | href } — a button at the end of the menu.
- */
-function checkHeader(d) {
-  const out = optional(d, { header: 'array', logo: 'string', cta: 'object' });
-  // its role colors (left out: the site's); the header's background options come later
-  out.push(...roleColorsProblems(d.roleColorsName));
-  // its height in grid rows (the Header's Style tab: header-rows.js); left out, the theme's
-  out.push(...checkHeaderRows(d));
-  // where its menu sits in it (moved in the editor like a widget: header-menu.js)
-  out.push(...checkMenu(d));
-  if (isObject(d.cta)) {
-    out.push(...optional(d.cta, { show: 'boolean', label: 'string' }).map((p) => `cta: ${p}`));
-    if (['page', 'item', 'href'].some((k) => d.cta[k] !== undefined)) {
-      const p = linkProblem(d.cta, ['show', 'label']);
-      if (p) out.push(`cta: ${p}`);
-    }
-  }
-  const check = (item, where, { nest }) => {
-    if (!isObject(item)) return out.push(`${where} must be an object`);
-    const name = `${where}${typeof item.label === 'string' ? ` ("${item.label}")` : ''}`;
-    const bad = (msg) => out.push(`${name}: ${msg}`);
-    if (typeof item.label !== 'string') bad('needs a "label"');
-    const link = linkProblem(item, ['label', 'all', 'items', 'children']);
-    if (link) bad(link);
-    out.push(...optional(item, { all: 'string', items: 'string' }).map((p) => `${name}: ${p}`));
-    if (item.children === undefined) return;
-    if (!nest) return bad('"children" go one level deep');
-    if (!Array.isArray(item.children)) return bad('"children" must be a list');
-    if (item.items !== undefined) bad('has "children" or "items", not both');
-    item.children.forEach((c, j) => check(c, `${name} child ${j + 1}`, { nest: false }));
-  };
-  if (Array.isArray(d.header))
-    d.header.forEach((item, i) => check(item, `header item ${i + 1}`, { nest: true }));
-  return out;
-}
-
-/**
- * routes.json's redirects (src/render/redirects.js): a list of { from, to, status? }. Whether
- * `to` is a page needs the routes: the build warns about that.
- */
-function checkRedirects(d) {
-  if (!Array.isArray(d)) return [`"redirects" must be a list (a JSON array), not ${typeOf(d)}`];
-  const out = [];
-  const seen = new Set();
-  d.forEach((r, i) => {
-    const name = `redirect ${i + 1}`;
-    if (!isObject(r)) return out.push(`${name} must be an object`);
-    if (typeof r.from !== 'string' || !r.from.startsWith('/') || r.from.startsWith('//'))
-      out.push(`${name}: "from" must be a path that starts with /`);
-    else if (/\s/.test(r.from)) out.push(`${name}: "from" can't have spaces`);
-    else if (seen.has(r.from)) out.push(`${name}: another redirect is from ${r.from}`);
-    seen.add(r.from);
-    if (typeof r.to !== 'string' || !/^(\/(?!\/)|https?:\/\/)\S*$/.test(r.to))
-      out.push(`${name}: "to" must be a path that starts with / or an http(s) URL, without spaces`);
-    if (r.status !== undefined && ![301, 302].includes(r.status))
-      out.push(`${name}: "status" is 301 (moved for good, the default) or 302 (for now)`);
-  });
-  return out;
-}
-
-const PATH_PART = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-z][a-z0-9-]*\])$/;
-
-/** routes.json's shape: { routes: { "/path/": "pag-…" | { page, source? } }, redirects? }. */
-function checkRoutes(d) {
-  const out = [];
-  for (const k of Object.keys(d))
-    if (!['routes', 'redirects'].includes(k)) out.push(`"${k}" is not a routes.json key (routes, redirects)`);
-  if (!isObject(d.routes)) return [...out, '"routes" must be an object of "/path/": page id'];
-  for (const [path, value] of Object.entries(d.routes)) {
-    const parts = path.slice(1, -1).split('/');
-    if (path !== '/' && (!/^\/.+\/$/.test(path) || !parts.every((p) => PATH_PART.test(p))))
-      out.push(`route ${path}: a path starts and ends with / and its parts are a-z, 0-9, dashes or a [param]`);
-    else if (path !== '/' && isParam(parts[0])) out.push(`route ${path}: no [param] at the root`);
-    else if (path !== '/' && parts.length === 1 && isReserved('', parts[0]) && parts[0] !== '404')
-      out.push(`route ${path}: "${parts[0]}" is reserved`);
-    const { page, source, ...rest } = routeOf(value);
-    if (!isId(page, 'pag')) out.push(`route ${path}: its page must be a page id like "pag-k3x9"`);
-    if (Object.keys(rest).length || (typeof value !== 'string' && !isObject(value)))
-      out.push(`route ${path}: a route is a page id or { "page", "source" }`);
-    const pattern = isTemplate(keyOfPath(path));
-    if (pattern && !isSlug(source))
-      out.push(`route ${path}: a [param] route needs "source", the source its pages come from`);
-    if (!pattern && source !== undefined) out.push(`route ${path}: "source" is only for a [param] route`);
-  }
-  const at = new Map();
-  for (const path of Object.keys(d.routes)) {
-    const m = /^(.*\/)\[[^/]+\]\/$/.exec(path);
-    if (!m) continue;
-    if (at.has(m[1])) out.push(`route ${path}: ${at.get(m[1])} is the same URL (one [param] route per place)`);
-    else at.set(m[1], path);
-  }
-  if (d.redirects !== undefined) out.push(...checkRedirects(d.redirects));
-  return out;
-}
-
-/**
- * The checks across routes.json and the page files (`files`: every content file by path):
- * { problems, warnings }. A route to a missing page, one page on two routes, a [param] route's
- * source that isn't there, "main" or "ownPage" on the wrong page are problems; a page with no
- * route is a warning (a draft).
- */
-export function routeChecks(files) {
-  const problems = [];
-  const warnings = [];
-  const table = tableOf(files);
-  const pageFiles = Object.keys(files || {}).filter((f) => pidOfFile(f));
-  if (!files?.[ROUTES]) {
-    if (pageFiles.length) problems.push(`${contentPath(ROUTES)} is missing: no page has a URL`);
-    return { problems, warnings };
-  }
-  const where = (path) => `${contentPath(ROUTES)}: route ${path}`;
-  const seen = new Map();
-  for (const r of table.pages) {
-    const file = pageFileOf(r.pid);
-    const page = files[file];
-    if (seen.has(r.pid))
-      problems.push(`${where(r.path)}: ${r.pid} is already at ${seen.get(r.pid)} (a second URL is a redirect)`);
-    seen.set(r.pid, r.path);
-    if (!page) {
-      problems.push(`${where(r.path)}: there is no page ${r.pid} (${contentPath(file)})`);
-      continue;
-    }
-    if (r.source && !files[`sources/${r.source}.json`])
-      problems.push(`${where(r.path)}: there is no source "${r.source}"`);
-    const template = isTemplate(keyOfPath(r.path));
-    if (page.main !== undefined && !template)
-      problems.push(`${contentPath(file)}: "main" is only for a [param] route's page`);
-    if (page.ownPage !== undefined && (template || r.path === '/' || r.path === '/404/'))
-      problems.push(`${contentPath(file)}: "ownPage" is not for home, 404 or a [param] page`);
-  }
-  for (const f of pageFiles)
-    if (files[f]?.id !== pidOfFile(f))
-      problems.push(`${contentPath(f)}: "id" must be "${pidOfFile(f)}", its file's name`);
-  for (const f of pageFiles)
-    if (!table.keyOf.has(pidOfFile(f))) warnings.push(`${contentPath(f)}: no route in ${ROUTES}: not on the site`);
-  return { problems, warnings };
-}
-
 /** A page's search and share meta (src/render/seo.js). */
 function checkMeta(meta) {
   if (!isObject(meta)) return [];
@@ -347,22 +97,6 @@ function checkMeta(meta) {
     canonical: 'string',
     noindex: 'boolean',
   }).map((p) => `meta: ${p}`);
-}
-
-function checkAnimations(d) {
-  const out = [
-    ...required(d, ['animations', 'targets', 'transitions'], 'object'),
-    ...optional(d, { interactions: 'object' }),
-  ];
-  out.push(...defaultsProblems(d.defaults));
-  if (d.elements !== undefined)
-    out.push(
-      '"elements" must be left out: a widget\'s own element animations are its "motion.elements"',
-    );
-  for (const group of ['animations', 'targets'])
-    for (const [k, v] of Object.entries(isObject(d[group]) ? d[group] : {}))
-      if (!isObject(v)) out.push(`${group}["${k}"] must be an object`);
-  return out;
 }
 
 /**
@@ -418,7 +152,7 @@ function checkSynced(d) {
   if (!Array.isArray(d.sections) || d.sections.length !== 1 || !isObject(d.sections[0]))
     return [...out, '"sections" must be a list of exactly one section ({ id, widgets })'];
   if (isSyncedRef(d.sections[0]))
-    return [...out, 'section 1: a synced section can\'t be a reference to another one'];
+    return [...out, "section 1: a synced section can't be a reference to another one"];
   return [...out, ...checkSections(d.sections)];
 }
 
@@ -430,7 +164,8 @@ function checkSyncedRef(s, at) {
   const where = `section ${at + 1}`;
   const out = [];
   if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be a section id like "sec-k3x9"`);
-  if (!isSyncedId(s.synced)) out.push(`${where}: "synced" must be a synced section id like "sy-k3x9"`);
+  if (!isSyncedId(s.synced))
+    out.push(`${where}: "synced" must be a synced section id like "sy-k3x9"`);
   if (s.enabled !== undefined && s.enabled !== false)
     out.push(`${where}: "enabled" must be false (hidden on this page) or left out`);
   for (const k of Object.keys(s))
@@ -452,7 +187,9 @@ export function syncedRefProblems(files) {
     if (docKindOf(file) !== 'page' || !Array.isArray(d?.sections)) continue;
     d.sections.forEach((s, at) => {
       if (isSyncedRef(s) && isSyncedId(s.synced) && !files[syncedFile(s.synced)])
-        out.push(`${contentPath(file)}: section ${at + 1}: synced section "${s.synced}" does not exist`);
+        out.push(
+          `${contentPath(file)}: section ${at + 1}: synced section "${s.synced}" does not exist`,
+        );
     });
   }
   return out;
@@ -461,14 +198,18 @@ export function syncedRefProblems(files) {
 /** The pages (their files) that show synced section `id`, sorted. */
 export const syncedUsers = (files, id) =>
   Object.keys(files || {})
-    .filter((f) => docKindOf(f) === 'page' && (files[f]?.sections || []).some((s) => s?.synced === id))
+    .filter(
+      (f) => docKindOf(f) === 'page' && (files[f]?.sections || []).some((s) => s?.synced === id),
+    )
     .sort();
 
 /** A document's sections: each one, their names, links and ids. */
 function checkSections(sections) {
   const out = [];
   if (!Array.isArray(sections)) return out;
-  out.push(...sections.flatMap((s, at) => (isSyncedRef(s) ? checkSyncedRef(s, at) : checkSection(s, at))));
+  out.push(
+    ...sections.flatMap((s, at) => (isSyncedRef(s) ? checkSyncedRef(s, at) : checkSection(s, at))),
+  );
   // the same synced section twice on one page: its widget ids and anchor would clash
   const shown = new Set();
   sections.forEach((s, at) => {
@@ -500,7 +241,7 @@ function checkSections(sections) {
 }
 
 const CONFIG_TYPES = { boolean: 'boolean', number: 'number' }; // the other config types are strings
-const whole = (v, min) => Number.isInteger(v) && v >= min;
+export const whole = (v, min) => Number.isInteger(v) && v >= min;
 
 /**
  * A grid area { col, span, row, rows? } of a widget (its base, or its phone area); rows: does
@@ -650,7 +391,7 @@ function sourceProblems(src, t) {
  * The last checkContent's warnings: things to tell, not problems (a widget type's `warn`,
  * an unknown widget type). Emptied at each checkContent.
  */
-const warnings = [];
+export const warnings = [];
 export const contentWarnings = () => [...warnings];
 /**
  * A removed or retired key: a warning, never a problem, so old content still loads (the dev
@@ -659,7 +400,7 @@ export const contentWarnings = () => [...warnings];
  * problems.
  */
 /** A widget of a type nobody registered: skipped when rendered, so only a warning. */
-const unknownType = (at, type) =>
+export const unknownType = (at, type) =>
   warnings.push(
     `${at}: "${type}" is not a widget type, so it is not shown (${[...Object.keys(WIDGET_TYPES), ...TEMPLATE_WIDGETS.map((d) => d.type)].join(', ')})`,
   );
@@ -669,7 +410,7 @@ const unknownType = (at, type) =>
  * footer's, a template's, a details widget): its layout, size, aspect, layer, box, place, scale
  * and its on / off switch (config.enabled). Problems without a prefix: the caller names it.
  */
-function gridProblems(w) {
+export function gridProblems(w) {
   const out = [...checkWidgetLayout(w)];
   if (w.size !== undefined && !SIZES.includes(w.size))
     out.push(`"size" must be ${SIZES.join(', ')}`);
@@ -682,6 +423,14 @@ function gridProblems(w) {
   if (enabled !== undefined && typeof enabled !== 'boolean')
     out.push('"config.enabled" must be true or false');
   return out;
+}
+
+/** config.needs (./layout/missing.js): a list of property names; null when fine. */
+export function needsProblem(v) {
+  if (v === undefined) return null;
+  if (!Array.isArray(v) || !v.every((k) => typeof k === 'string' && NAME.test(k)))
+    return 'a list of property names (["placeholder"])';
+  return null;
 }
 
 function checkWidget(widget, where) {
@@ -826,36 +575,6 @@ function checkWidget(widget, where) {
 }
 
 /**
- * images.json, the one image library: { alt?, credit?: { name, url?, source?, license? },
- * focal?: { x, y } (0–100, where to keep in view when cropped), and for R2 images
- * srcset: [{ key, w }], width, height, ... } per image. Content refers to images by path only.
- */
-function checkImages(d) {
-  return Object.entries(d).flatMap(([k, v]) => {
-    if (!isObject(v)) return [`image "${k}" must be an object`];
-    const out = optional(v, { alt: 'string', srcset: 'array' }).map((p) => `image "${k}": ${p}`);
-    if (
-      v.credit !== undefined &&
-      !(
-        isObject(v.credit) &&
-        typeof v.credit.name === 'string' &&
-        v.credit.name &&
-        ['url', 'source', 'license'].every(
-          (x) => v.credit[x] === undefined || typeof v.credit[x] === 'string',
-        )
-      )
-    )
-      out.push(`image "${k}": "credit" must be { "name", "url"?, "source"?, "license"? } (texts)`);
-    const pct = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
-    if (v.focal !== undefined && !(isObject(v.focal) && pct(v.focal.x) && pct(v.focal.y)))
-      out.push(`image "${k}": "focal" must be { "x", "y" } (0 to 100)`);
-    if (Array.isArray(v.srcset) && !v.srcset.every((s) => isObject(s) && typeof s.key === 'string'))
-      out.push(`image "${k}": every size in "srcset" needs a "key"`);
-    return out;
-  });
-}
-
-/**
  * Problems with one content file's data, [] when it's fine. file: "site.json", …
  * Every file is an object with "version": 1 (VERSION, src/render/files.js) first; a source's
  * list is its "items", images.json's map "images".
@@ -893,223 +612,6 @@ export function checkContent(file, data) {
   if (docKindOf(file)) return checkDoc(file, d);
   if (templateIdOf(file)) return checkItemTemplate(d);
   return [];
-}
-
-const ROLE = /^[a-z][a-z0-9-]*$/;
-
-/**
- * An item template (content/templates/tpl-….json):
- *   { kind: "template", name, basedOn?, clickable?, preview?: { from?, columns? }, style?,
- *     sections: [ { id, height?, rows?, widgets: [...] } ] }
- * name: its name in a List's Template picker; clickable: false, the item is no link to its
- * page (left out: true); preview: the template editor's sample item (from: the source it
- * comes from) and the columns of the List it is previewed in (1–6); style: the item style
- * (widgets/list/item-style.js). Exactly one section (widgets/list/item-grid.js): its widgets
- * on the page grid, as a page section's, their values {property} elements; its height "auto" (left
- * out) or "custom" with rows.min. No "source" on a widget but an inner List's (the List gives
- * each copy its item).
- */
-export function checkItemTemplate(d) {
-  const out = [];
-  if (d.kind !== 'template') out.push('"kind" must be "template"');
-  if (typeof d.name !== 'string' || !d.name.trim())
-    out.push('"name" must be a text (its name in the List\'s Template picker)');
-  if (d.basedOn !== undefined && !isTemplateRef(d.basedOn))
-    out.push(`"basedOn" must be a preset (${PRESET_FROM.join(', ')}) or a template id ("tpl-…")`);
-  if (d.clickable !== undefined && typeof d.clickable !== 'boolean')
-    out.push('"clickable" must be true or false');
-  out.push(...previewProblems(d.preview));
-  out.push(
-    ...styleProblems(
-      isObject(d.style)
-        ? d.style
-        : d.style,
-    ),
-  );
-  const known = [
-    'kind',
-    'name',
-    'basedOn',
-    'clickable',
-    'preview',
-    'style',
-    'sections',
-  ];
-  for (const k of Object.keys(d))
-    if (!known.includes(k)) out.push(`"${k}" is not a template key (${known.join(', ')})`);
-  if (!Array.isArray(d.sections) || d.sections.length !== 1 || !isObject(d.sections[0])) {
-    out.push('"sections" must be a list of exactly one section ({ id, widgets })');
-    return out;
-  }
-  const s = d.sections[0];
-  out.push(...itemSectionProblems(s));
-  if (!Array.isArray(s.widgets) || !s.widgets.length) {
-    out.push('sections.0.widgets must be a list of widgets');
-    return out;
-  }
-  s.widgets.forEach((w, i) => out.push(...checkTemplateWidget(w, `sections.0.widgets.${i}`)));
-  // the grid (widgets/list/item-grid.js): ids unique, links to a widget of the template, no loops
-  const ws = s.widgets.filter(isObject);
-  out.push(...linkProblems(ws));
-  const seen = new Set([s.id]);
-  for (const w of ws)
-    if (typeof w.id === 'string' && seen.has(w.id)) out.push(`the id "${w.id}" is used twice`);
-    else seen.add(w.id);
-  out.push(...detailsProblems(d));
-  return out;
-}
-
-/** The most columns a template is previewed in (a List's most). */
-const PREVIEW_COLUMNS = 6;
-
-/** A template's "preview": { from?: a source, columns?: 1–6 } (the template editor's only). */
-function previewProblems(p) {
-  if (p === undefined) return [];
-  if (!isObject(p)) return ['"preview" must be an object { from?, columns? }'];
-  const out = [];
-  for (const k of Object.keys(p))
-    if (k !== 'from' && k !== 'columns')
-      out.push(`"preview.${k}" is not a preview key (from, columns)`);
-  if (p.from !== undefined && (typeof p.from !== 'string' || !ROLE.test(p.from)))
-    out.push('"preview.from" must be a source name (the source its sample item comes from)');
-  if (
-    p.columns !== undefined &&
-    !(Number.isInteger(p.columns) && p.columns >= 1 && p.columns <= PREVIEW_COLUMNS)
-  )
-    out.push(`"preview.columns" must be a whole number from 1 to ${PREVIEW_COLUMNS}`);
-  return out;
-}
-
-/**
- * A template's one section: an id, its height "auto" (left out) or "custom" with rows.min (an
- * item at least that tall); none of a page section's screen heights, width, on/off or phone
- * height (the List places and sizes the item).
- */
-function itemSectionProblems(s) {
-  const out = [];
-  const at = 'sections.0';
-  if (!isId(s.id, 'sec')) out.push(`${at}.id must be a section id like "sec-k3x9"`);
-  for (const k of Object.keys(s))
-    if (!['id', 'height', 'rows', 'widgets'].includes(k))
-      out.push(
-        `${at}.${k}: a template's section has only id, height ("auto" or "custom"), rows and widgets (the List places and sizes the item)`,
-      );
-  if (s.height !== undefined && s.height !== 'auto' && s.height !== 'custom')
-    out.push(`${at}.height must be "auto" or "custom" (an item has no screen height)`);
-  const min = s.rows?.min;
-  if (s.rows !== undefined && (!isObject(s.rows) || Object.keys(s.rows).some((k) => k !== 'min')))
-    out.push(`${at}.rows must be an object { min } (a custom height's rows)`);
-  else if (s.height === 'custom' && !(whole(min, 1) && min <= MAX_MIN_ROWS))
-    out.push(`${at}.rows.min must be a whole number of rows from 1 to ${MAX_MIN_ROWS}`);
-  else if (s.rows !== undefined && s.height !== 'custom')
-    out.push(`${at}.rows: left out unless the height is "custom"`);
-  return out;
-}
-
-/** config.needs (./layout/missing.js): a list of property names; null when fine. */
-function needsProblem(v) {
-  if (v === undefined) return null;
-  if (!Array.isArray(v) || !v.every((k) => typeof k === 'string' && NAME.test(k)))
-    return 'a list of property names (["placeholder"])';
-  return null;
-}
-
-/** A template widget's When a value is missing (left out = Inherit) and config.needs. */
-function missingProblems(w, at) {
-  const out = [];
-  if (!isObject(w.config)) return out;
-  const { missing, needs } = w.config;
-  if (missing !== undefined && missing !== 'hide' && missing !== 'show')
-    out.push(`${at}.config.missing must be "hide" or "show" (left out: Inherit)`);
-  const np = needsProblem(needs);
-  if (np) out.push(`${at}.config.needs must be ${np}`);
-  return out;
-}
-
-/**
- * A template widget's links (its type's config entries of type 'link', a Button's): bound
- * elements, or a fixed link; a property inside "href" is refused.
- */
-function templateLinkProblems(w, def, at) {
-  const out = [];
-  for (const c of def.config || []) {
-    if (c.type !== 'link') continue;
-    const link = isObject(w.config) ? w.config[c.key] : undefined;
-    if (link === undefined || isElements(link)) continue;
-    const key = `${at}.config.${c.key}`;
-    if (isObject(link) && (isElements(link.href) || isObject(link.href)))
-      out.push(
-        `${key}: a property goes in the link itself: write "${c.key}": [{ "property": "url" }], not { "href": … }`,
-      );
-    else {
-      const p = linkProblem(link);
-      if (p) out.push(`${key} must be ${p}`);
-    }
-  }
-  return out;
-}
-
-/**
- * Keys only some types have on an item template, each declared there: a Text's "join"
- * (inTemplate.join), a Button's "itemLink" (an inTemplate.fields row). Another type's is a problem.
- */
-const TEMPLATE_ONLY_KEYS = {
-  join: {
-    takes: (def) => def.inTemplate?.join === true,
-    valid: (v) => typeof v === 'string',
-    only: "only a text's, a text (its first line's properties joined by it)",
-  },
-  itemLink: {
-    takes: (def) => (def.inTemplate?.fields || []).some((f) => f.key === 'itemLink'),
-    valid: (v) => v === true,
-    only: "only a button's, true (it opens the item's page)",
-  },
-};
-
-/** Template keys retired by the template grid (step I), and what replaced each. */
-/**
- * One widget of an item template at `at`: its problems. What a type adds is declared on it
- * (src/widgets/index.js): a template-only type's own check and keys (Summary and details), its
- * inTemplate.check (an inner List's source and settings, a Text's one line), whether it takes a
- * source there (inTemplate.source) and its template-only keys (TEMPLATE_ONLY_KEYS).
- */
-function checkTemplateWidget(w, at) {
-  const out = [];
-  if (!isObject(w)) return [`${at} must be an object`];
-  const def = widgetType(w.type);
-  if (def?.templateOnly) {
-    out.push(...(def.check?.(w, at) || []));
-    if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be a widget id like "wdg-7qpa"`);
-    // its place has a height as any widget's (Rows: an item at least that tall): the one check
-    out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
-    const keys = def.inTemplate?.keys || [];
-    const extra = Object.keys(w).filter((k) => !keys.includes(k));
-    if (extra.length)
-      out.push(
-        `${at}: ${def.label} has only ${keys.slice(0, -1).join(', ')} and ${keys.at(-1)} (not ${extra.join(', ')})`,
-      );
-    return out;
-  }
-  if (!def) {
-    // only a warning, as on a page and in the footer: the render skips it
-    unknownType(at, w.type);
-    return out;
-  }
-  if (w.source !== undefined && !def.inTemplate?.source)
-    out.push(`${at}: no "source" in a template: the List gives each copy its item`);
-  out.push(...(def.inTemplate?.check?.(w, at) || []));
-  // on the grid, as a page's widget: the one grid check (layout, size, aspect, layer, box,
-  // place, scale, config.enabled)
-  if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be a widget id like "wdg-7qpa"`);
-  out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
-  if (w.role !== undefined && (typeof w.role !== 'string' || !ROLE.test(w.role)))
-    out.push(`${at}.role must be a name in lowercase letters, digits and "-"`);
-  for (const [k, rule] of Object.entries(TEMPLATE_ONLY_KEYS))
-    if (w[k] !== undefined && (!rule.takes(def) || !rule.valid(w[k])))
-      out.push(`${at}.${k}: ${rule.only}`);
-  out.push(...missingProblems(w, at), ...templateLinkProblems(w, def, at));
-  if (def.warn) warnings.push(...def.warn(w).map((p) => `${at} (${def.label}): ${p}`));
-  return out;
 }
 
 /** Keys starting with "_" (comments), anywhere in the data: their paths. */
