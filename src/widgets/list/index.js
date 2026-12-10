@@ -35,7 +35,7 @@ import {
 } from './presets.js';
 import { isTemplateId } from '../../render/files.js';
 import { hrefOf } from '../../render/hrefs.js';
-import { schemaOf } from '../../render/schemas.js';
+import { hasLinkProperty } from './item-link.js';
 import { showOnlyItems, showOnlyOf, showOnlyProblem } from './show-only.js';
 import { presetStyle, styleMarkup } from './item-style.js';
 import { itemGridHtml } from './item-grid-render.js';
@@ -150,10 +150,6 @@ function itemWidget(w, ctx, scope, { hide, api, cls = '' }) {
     missing: gone.all ? gone.missing : [],
   };
 }
-
-/** Does a [param] page show source `source` (so its items have pages of their own)? */
-const hasItemPages = (ctx, source) =>
-  (ctx.routes || []).some((r) => r.source === source && r.template);
 
 /**
  * A template widget for one item: facts joined; item link.
@@ -426,16 +422,13 @@ export const list = {
     const itemSec = siteTpl ? itemSection(siteTpl) : null;
     const detailsSec = detTpl ? itemSection(detTpl) : null;
     const missing = new Map(); // name -> how many items have no value for it
-    const linkProperty = (schemaOf(ctx, source)?.properties || []).some(
-      (p) => p.key === 'link' && p.type === 'link',
-    );
     const out = items.map((item, i) => {
       const at = widget.indexOf ? widget.indexOf(item) : i;
       const itemHrefLink = item?.id ? { item: { source, id: item.id } } : undefined;
       // parent: an inner List's outer item ({ of: "parent" } parts, ./nested.js)
       const own = isObject(item) ? item : {};
       // a source with no [param] page: the item's own link property, when it has one
-      const ownLink = linkProperty && source && !hasItemPages(ctx, source) ? own.link : undefined;
+      const ownLink = hasLinkProperty(ctx, source) ? own.link : undefined;
       // {number}, {back}, an image's {credit} / {creditUrl}: an item's own property wins
       const numbered = { number: pad(i + 1), back: back || '', ...creditsOf(own), ...own };
       const scope = { item: numbered, keys, sources: ctx.sources, items, parent: widget.parent };
@@ -456,7 +449,8 @@ export const list = {
       const one = (w, cls = '', j = -1) => {
         // off: not on the public page; in the editor the item grid renders it hidden
         if (w?.config?.enabled === false && !editable) return { html: '', missing: [] };
-        const filled = forItem(w, scope, itemHrefLink, sep);
+        // a Button with itemLink ("Item's link"): the item's link, its link property or its page
+        const filled = forItem(w, scope, ownLink ?? itemHrefLink, sep);
         if (!filled) return { html: '', missing: [] };
         // item widgets inherit the List's missing choice unless they set their own
         const hide = filled.config?.missing !== undefined ? hideMissing(filled.config) : listHide;

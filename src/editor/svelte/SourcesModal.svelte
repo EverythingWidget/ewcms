@@ -39,6 +39,7 @@
     valueAt,
   } from './source-items.js';
   import Hint from './Hint.svelte';
+  import { noLinkShownNote } from '../../widgets/list/item-link.js';
   import SourceProperties from './SourceProperties.svelte';
 
   let { live, bridge } = $props();
@@ -77,6 +78,8 @@
   ];
   const fields = $derived(item ? itemFields(file, item, index, schema) : []);
   const halves = $derived(pairedHalves(fields));
+  // #50: the item has a link, but a List of its source shows no link
+  const linkNote = $derived(noLinkShownNote(live.content, sid, item));
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const isChanged = (it) =>
@@ -478,6 +481,9 @@
                         source: 'panel',
                       })}
                   />
+                  {#if f.key === 'link' && linkNote}
+                    <Hint>{linkNote}</Hint>
+                  {/if}
                 {:else}
                   <Field
                     {...f}

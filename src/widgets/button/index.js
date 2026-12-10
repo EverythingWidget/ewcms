@@ -59,6 +59,8 @@ export const button = {
           return runs.length ? runs : undefined;
         },
         structure: true,
+        // its picker offers "Item's link" (#50): the Button's itemLink
+        itemLinkChoice: true,
         disabled: (w) => w.itemLink === true,
         help: (w) => (w.itemLink === true ? 'It opens the item’s page' : 'A property: {url}'),
       },

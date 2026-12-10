@@ -130,7 +130,11 @@
   );
   // a property picked as a whole: the field's own input is its default (used when it is empty)
   let mixed = $state(false);
-  const asDefault = $derived(!!properties && !!whole && !(mixed && formats));
+  // a choice that is no property (the Button's "Item's link", #50): no default of its own
+  const wholeChoice = $derived(whole ? (properties || []).find((o) => o.value === whole) : null);
+  const asDefault = $derived(
+    !!properties && !!whole && !(mixed && formats) && !wholeChoice?.choice,
+  );
   const own = $derived(asDefault ? value[0].default : value);
   function put(next) {
     if (!asDefault) return onvalue(next);
@@ -167,7 +171,7 @@
             options: propertyOptions.map((o) => ({
               ...o,
               value: `p:${o.value}`,
-              label: `{${o.label}}`,
+              label: o.choice ? o.label : `{${o.label}}`,
             })),
           },
         ]
@@ -276,8 +280,9 @@
   <div class="field__ctrl" inert={view === 'inherit'}>
   {#if children}
     {@render children()}
-  {:else if type === 'none'}
-    <!-- no control: the label row says it all (a switch in `actions`) -->
+  {:else if type === 'none' || wholeChoice?.choice}
+    <!-- no control: the label row says it all (a switch in `actions`); a choice that is no
+         property (the Button's "Item's link") has no value of its own either -->
   {:else if bound}
     <div
       class="field__bound"

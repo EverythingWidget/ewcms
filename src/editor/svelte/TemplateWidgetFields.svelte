@@ -11,6 +11,7 @@
   import { innerChoice, innerTemplates } from '../../widgets/list/nested.js';
   import { MIN_TEXT_PX, sizeLine, textSizes } from '../lib/small-text.js';
   import Hint from './Hint.svelte';
+  import { ITEM_LINK } from '../../widgets/list/item-link.js';
   import {
     ITEMS_FROM,
     innerSourceFor,
@@ -155,7 +156,26 @@
       return [['', 'What the summary shows'], ...properties.map((x) => [x.value, x.label])];
     return empty;
   }
+  const isButtonLink = (f) => f.itemLinkChoice;
+  // a Button's link: "Item's link" first, so each card's button uses that card's own link (#50)
+  const linkProperties = $derived([
+    { value: ITEM_LINK, label: 'Item’s link', choice: true },
+    ...allProperties,
+  ]);
+  // itemLink on: the picker shows "Item's link"
+  const shownValue = (f) =>
+    isButtonLink(f) && w.itemLink === true ? [{ property: ITEM_LINK }] : valueOf(f);
   function writeField(f, v) {
+    if (isButtonLink(f)) {
+      const itemLink = Array.isArray(v) && v.length === 1 && v[0]?.property === ITEM_LINK;
+      return live.store.batch(
+        () => {
+          set(`${b}/itemLink`, itemLink ? true : undefined, true);
+          set(`${b}/config/link`, itemLink ? undefined : f.write ? f.write(v) : v, true);
+        },
+        { source: 'panel' },
+      );
+    }
     if (f.replace === 'source') {
       setInner(b, v);
       return;
@@ -260,8 +280,12 @@
         edit={`${file}#${b}/${f.key}`}
         label={f.label}
         type={f.type || 'text'}
-        value={valueOf(f)}
-        properties={f.properties ? allProperties : null}
+        properties={f.properties
+          ? f.itemLinkChoice
+            ? linkProperties
+            : allProperties
+          : null}
+        value={shownValue(f)}
         names={f.properties ? names : null}
         formats={!!f.properties}
         itemLabel={f.properties ? from : ''}
