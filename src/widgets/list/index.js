@@ -446,6 +446,14 @@ export const list = {
       const previewId = templateOfPath(ctx.route?.path || '');
       const editFile =
         editable && previewId && c.template === previewId ? templateFile(previewId) : '';
+      // the item itself a link (Whole item clickable): a Button inside it is no link of its own,
+      // or the browser splits the nested <a> and breaks the item's grid (#82)
+      const url = ownLink
+        ? hrefOf(ctx, ownLink, 'a List item') || ''
+        : itemHrefLink
+          ? itemHref(ctx, source, item)
+          : '';
+      const tag = link && url ? 'a' : 'div';
       const one = (w, cls = '', j = -1) => {
         // off: not on the public page; in the editor the item grid renders it hidden
         if (w?.config?.enabled === false && !editable) return { html: '', missing: [] };
@@ -456,7 +464,7 @@ export const list = {
         const hide = filled.config?.missing !== undefined ? hideMissing(filled.config) : listHide;
         return itemWidget(filled, ctx, scope, {
           hide,
-          api: { ...api, ed: itemEd(editFile, j, filled) },
+          api: { ...api, ed: itemEd(editFile, j, filled), inLink: tag === 'a' },
           cls,
         });
       };
@@ -483,12 +491,6 @@ export const list = {
           : imageFirst
             ? `${first}<div class="li__text">${rest.join('')}</div>`
             : `<div class="li__text">${parts.join('')}</div>`;
-      const url = ownLink
-        ? hrefOf(ctx, ownLink, 'a List item') || ''
-        : itemHrefLink
-          ? itemHref(ctx, source, item)
-          : '';
-      const tag = link && url ? 'a' : 'div';
       const ref = tag === 'a' ? ` href="${esc(url)}"` : '';
       const opensAttr = opens
         ? ` data-opens${open ? ' data-open' : ''}${item?.id ? ` data-item="${esc(item.id)}"` : ''}`

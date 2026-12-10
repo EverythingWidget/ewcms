@@ -57,7 +57,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
  * once for pages and templates: its settings and config entries that carry `inTemplate` (true,
  * or the row's own keys: properties, type, value, write …) give the row, their key and label kept
  * (a config entry's key under config/: 'config/link'); the type's template-only rows
- * (inTemplate.fields: a Button's Opens the item's page, an inner List's Items from) sit between
+ * (inTemplate.fields: an inner List's Items from) sit between
  * them: settings, template-only, config. A row's type is its own ('text' unless it says): a
  * Image's image is a parts field in a template, an image card on a page.
  */

@@ -21,21 +21,12 @@ export const button = {
   // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there
   drawing: ['pill'],
   // in an item template (the Template editor): When a value is missing, its label (its
-  // setting's inTemplate), whether it opens the item's page (a template's only), and its link
-  // (its config entry's inTemplate)
+  // setting's inTemplate) and its link (its config entry's inTemplate), whose picker offers
+  // "Item's link" (the Button's itemLink)
   // an empty label or link (bound, coming out empty) leaves it out (../../render/layout/missing.js)
   goneIfEmpty: ['label', 'config.link'],
   inTemplate: {
     missing: true,
-    fields: [
-      {
-        key: 'itemLink',
-        label: 'Opens the item’s page',
-        type: 'boolean',
-        value: (w) => w.itemLink === true,
-        write: (v) => (v ? true : undefined),
-      },
-    ],
   },
   // its content box (the button): Fit hugs its label, Fill fills the widget; placed in it
   placement: { axes: 'both', box: true, place: 'left top' },
@@ -61,7 +52,6 @@ export const button = {
         structure: true,
         // its picker offers "Item's link" (#50): the Button's itemLink
         itemLinkChoice: true,
-        disabled: (w) => w.itemLink === true,
         help: (w) => (w.itemLink === true ? 'It opens the item’s page' : 'A property: {url}'),
       },
     },
@@ -92,7 +82,7 @@ export const button = {
     const wrap = s.config?.textOverflow === 'wrap' ? ' buttonwidget--wrap' : '';
     return html` <div class="buttonwidget${wrap}">
       ${
-        href
+        href && !widget?.inLink
           ? html`<a class="btn glass" href="${esc(href)}" ${extAttrs(href)}>${label}</a>`
           : html`<span class="btn glass">${label}</span>`
       }

@@ -150,7 +150,7 @@ function templateLinkProblems(w, def, at) {
 
 /**
  * Keys only some types have on an item template, each declared there: a Text's "join"
- * (inTemplate.join), a Button's "itemLink" (an inTemplate.fields row). Another type's is a problem.
+ * (inTemplate.join), a Button's "itemLink" (its link picker's "Item's link"). Another type's is a problem.
  */
 const TEMPLATE_ONLY_KEYS = {
   join: {
@@ -159,7 +159,8 @@ const TEMPLATE_ONLY_KEYS = {
     only: "only a text's, a text (its first line's properties joined by it)",
   },
   itemLink: {
-    takes: (def) => (def.inTemplate?.fields || []).some((f) => f.key === 'itemLink'),
+    takes: (def) =>
+      (def.config || []).some((e) => e?.inTemplate && e.inTemplate.itemLinkChoice === true),
     valid: (v) => v === true,
     only: "only a button's, true (it opens the item's page)",
   },

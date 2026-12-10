@@ -128,7 +128,7 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
     map: null,
     video: null,
     embed: null,
-    button: { missing: true, join: false, fields: ['label', 'itemLink', 'config/link'] },
+    button: { missing: true, join: false, fields: ['label', 'config/link'] },
     form: null,
     hero: null,
     list: {
@@ -154,8 +154,6 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
       key === 'match' ? f.type === 'match' : f.key === key,
     );
   assert.equal(field('image', 'src').label, 'Image');
-  assert.equal(field('button', 'itemLink').value({ itemLink: true }), true);
-  assert.equal(field('button', 'itemLink').write(false), undefined);
   assert.deepEqual(field('button', 'config/link').write('url'), [{ t: 'url' }]);
   assert.equal(field('button', 'config/link').write(''), undefined);
   assert.equal(field('list', 'source/mode').value({ source: { mode: 'item' } }), 'all');
@@ -216,7 +214,7 @@ test('a field a page and a template both have is declared once (its inTemplate),
     for (const k of own(n)) assert.ok(!page.includes(k), `${n}: ${k} is declared twice`);
   }
   assert.deepEqual(own('image'), []);
-  assert.deepEqual(own('button'), ['itemLink']);
+  assert.deepEqual(own('button'), []);
   // the page declaration gives the template row its key and label, its own type
   const row = (n, key) => templateFields(widgetType(n)).find((f) => f.key === key);
   assert.equal(widgetType('image').settings.find((s) => s.key === 'src').type, 'image');
@@ -224,7 +222,11 @@ test('a field a page and a template both have is declared once (its inTemplate),
   assert.equal(row('image', 'src').properties, true);
   assert.equal(row('button', 'label').label, 'Label');
   assert.equal(row('button', 'config/link').label, 'Link');
-  assert.equal(row('button', 'config/link').disabled({ itemLink: true }), true);
+  // #82: no "Opens the item's page" switch; the link row's picker offers "Item's link" and stays on
+  assert.equal(row('button', 'config/link').itemLinkChoice, true);
+  assert.equal(row('button', 'config/link').disabled, undefined);
+  assert.equal(row('button', 'config/link').help({ itemLink: true }), 'It opens the item’s page');
+  assert.equal(row('button', 'config/link').help({}), 'A property: {url}');
   assert.equal(row('list', 'config/template').label, 'Template');
   assert.equal(row('list', 'config/template').value({}), 'preset:card');
 });
