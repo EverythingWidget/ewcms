@@ -15,6 +15,7 @@ import { isId } from './layout/ids.js';
 import { isSlug } from './files.js';
 import { itemHref, warnOnce } from './helpers.js';
 import { isObject } from './is.js';
+import { tableOf } from './route-table.js';
 
 const KINDS = ['page', 'item', 'href'];
 
@@ -74,8 +75,12 @@ export function linkProblem(v, extra = []) {
 export const asLink = (v) => (v === undefined || v === null || v === '' ? undefined : v);
 
 /** The page route of a page id (ctx.routes: fixed pages only; [param] pages have no one URL). */
-export const pageRoute = (ctx, id) =>
-  (ctx.routes || []).find((r) => r.pid === id && !r.template) || null;
+export const pageRoute = (ctx, id) => {
+  if (ctx.routes) return ctx.routes.find((r) => r.pid === id && !r.template) || null;
+  // a context without routes (the editor's property panel: live.content): the routes table
+  const hit = tableOf(ctx).pages.find((r) => r.pid === id);
+  return hit ? { path: hit.path } : null;
+};
 
 /**
  * The URL of a link: a page's path, an item page's path, or the href as it is. '' for no
