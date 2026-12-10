@@ -1,14 +1,13 @@
 /**
- * Tiny, dependency-free helpers shared by every template.
- * Templates are plain functions: (data) => HTML string. They run in Node at
- * build time (prerender) and can also run in the browser (e.g. the future
- * visual editor's live preview), so nothing in src/render may use Node APIs.
+ * Tiny, dependency-free helpers shared by every template. Templates are plain functions that
+ * run in Node (prerender) and in the browser (the editor's preview), so nothing in src/render
+ * may use Node APIs.
  */
-
-/** Escape text for HTML text/attribute context. Always use for content values. */
 import { PHONE_MQ } from './layout/grid.js';
 import { isExternal } from './is.js';
 import { IMAGES, contentPath } from './files.js';
+
+/** Escape text for HTML text/attribute context. Always use for content values. */
 
 export const esc = (value = '') =>
   String(value ?? '').replace(
@@ -28,7 +27,6 @@ const part = (v) =>
 export const html = (strings, ...values) =>
   strings.reduce((out, s, i) => out + s + (i < values.length ? part(values[i]) : ''), '');
 
-/** Text with line breaks ("a\nb" -> "a<br>b"), escaped. */
 export const lines = (text) => esc(text).replace(/\r?\n/g, '<br>');
 
 /**
@@ -111,7 +109,6 @@ export const itemHref = (ctx, source, item) => {
   return '#';
 };
 
-/** Zero-padded index: pad(3) -> "03". */
 export const pad = (n, len = 2) => String(n).padStart(len, '0');
 
 /** Is this an external (absolute http) URL? */

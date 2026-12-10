@@ -1,5 +1,5 @@
 /**
- * Item style (step 9): an item template's "style" (content/templates/tpl-….json), how each
+ * Item style: an item template's "style" (content/templates/tpl-….json), how each
  * item looks, over the theme's --item-* tokens (the site's theme/tokens.scss). Every
  * key is optional: left out, the theme's value shows ("Theme" in the editor, never saved).
  * Sizes are px on the 4px grid. The presets are style values too (PRESET_STYLES): a List on
@@ -44,7 +44,7 @@ export const STYLE_KEYS = {
   align: ['start', 'center', 'end'],
 };
 
-/** The presets as style values (their look, the same pixels as before step 9). */
+/** The presets as style values (their look). */
 export const PRESET_STYLES = {
   'preset:card': {
     imageRatio: '4/5',

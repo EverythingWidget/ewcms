@@ -1,29 +1,8 @@
 /**
- * Summary and details (the "details" widget): an item that opens. The item's own template is
- * its summary (always shown); the "details" widget sits on it where its +/× goes, and names the
- * template of the details shown below once opened.
- *
- *   { "id": "wdg-open", "type": "details", "layout": { "base": { "col": 116, "span": 5, "row": 1 } },
- *     "config": { "template": "tpl-pmor", "several": false, "icon": "plus",
- *                 "screenReaderName": [{ "property": "title" }], "open": "none" } }
- *
- * config.template          the details' template ("tpl-…"): its widgets on a grid of their own,
- *                          filled from the same item
- * config.several           false (default): opening one item closes the open one; true: each
- *                          on its own
- * config.icon              "plus" (default): the +/× at the widget's place; "none": no icon
- * config.screenReaderName  what a screen reader calls the summary (elements; default: what it shows)
- * config.open              "none" (default): items start closed; "first": the first starts open
- *
- * The summary is the item's button (role="button", tabindex 0, aria-expanded, aria-controls):
- * Enter / Space open and close it, Esc closes and gives the summary focus back; "#<id>" in
- * the page URL opens that item. The details open with a height transition (grid rows
- * 0fr → 1fr): the summary and the item's width never move; the items below follow. Reduced
- * motion: no transition. Behaviour: ./client.js.
- *
- * Rules (validate.js, layout/bindings.js): one per template; the template is not a link
- * ("clickable": false); no button in the summary (a button in a button); the details' template
- * exists and holds no "details" of its own; not in an inner List's template.
+ * Summary and details (the "details" widget, template-only): an item that opens. The item's own
+ * template is its summary (always shown); the "details" widget sits on it where its +/× goes and
+ * names the template of the details shown below once opened. Its config, keyboard and
+ * accessibility, and the open transition: docs/list-widget.md (Summary and details).
  */
 import { isObject } from '../../render/is.js';
 import { isTemplateId } from '../../render/files.js';

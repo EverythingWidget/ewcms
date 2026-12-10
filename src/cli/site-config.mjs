@@ -46,7 +46,7 @@ export const DEFAULTS = Object.freeze({
 
 /** A site theme's style files, each optional (src/client/styles/main.scss: the site-layer alias). */
 export const THEME_LAYERS = Object.freeze(['fonts.scss', 'tokens.scss', 'overrides.scss']);
-/** The theme folder's manifest: name, preloads (was theme.json). */
+/** The theme folder's manifest: name, preloads. */
 export const THEME_META = 'meta.json';
 
 /** The theme a new site starts from (ewcms dev copies it into a folder with no site: scaffold.mjs): the look's tokens, fonts, meta.json. */

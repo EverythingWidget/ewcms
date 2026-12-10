@@ -1,5 +1,5 @@
 /**
- * The List's Carousel arrangement (step 11): config.arrangement "carousel" shows its items one
+ * The List's Carousel arrangement: config.arrangement "carousel" shows its items one
  * at a time in a fixed slide box, with a counter, thumbnails, arrows and the slide's credit.
  *
  *   "config": { "arrangement": "carousel", "counter": true, "thumbnails": "images",

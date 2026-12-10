@@ -18,7 +18,7 @@ import { hrefOf } from '../../render/hrefs.js';
 export const text = {
   type: 'text',
   // added from the editor: Auto, as tall as what it holds; two thirds wide, so a heading or a
-  // paragraph doesn't wrap at every word (F47; a third, 40, before)
+  // paragraph doesn't wrap at every word
   added: { size: 'auto', span: 80 },
   label: 'Text',
   icon: 'font',

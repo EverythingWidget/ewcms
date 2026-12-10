@@ -2,7 +2,7 @@
 
 ## The registry
 
-The widget types live in **one registry**, `src/widgets/` (`index.js` explains the shape): the
+The widget types live in **one registry**, `src/widgets/` (the definition's keys are below): the
 build renders with it, and the editor reads it for each widget's settings and config and for
 **Add widget**. Built-in types (`src/widgets/<type>/index.js`, always on): `text`, `image`,
 `map`, `video`, `embed`, `button`, `form`, `hero`, `list`. `details` (Summary and details) is
@@ -37,6 +37,61 @@ from the registry (text `lines-up`, image `image-reveal`). See [animations](anim
 
 **A new built-in type:** add it to a file in `src/widgets/` and to `BUILTIN_WIDGETS` in
 `index.js`, with its styles.
+
+### A widget definition
+
+A definition is the default export of the widget's `index.js` (`src/widgets/index.js` is the
+registry; `widgetProblems()` there checks a definition). Paths below are from `src/`.
+
+| Key | Meaning |
+| --- | ------- |
+| `type`, `label`, `icon`, `line` | its name in the content; its name and icon (Font Awesome, no `fa-`) in the editor; one line under the name in Add widget |
+| `sketch`, `drawing` | the Add widget modal's drawing: a type's name (or another's), and the shapes themselves (`WidgetsModal.svelte`) |
+| `placement` | optional `{ axes, box, fill, place, media }`: its content box's Fit / Fill and place (`render/layout/place.js`) |
+| `fitWidth`, `scaleToFit` | optional true: its text lines can each fill its width (a line's `fit`, `render/text.js`); its whole text can scale down to fit (`scale`, `render/layout/type.js`) |
+| `size` | optional false: no Size (Auto / Rows / Aspect) |
+| `settings` | its content settings, each one field in the editor: `[{ key, label, type?, width?, list?, item?, blank?, inPlace? }]`, see below |
+| `renderOnChange` | **required** `[key]`: the keys whose change needs a new render of the widget (a setting's key, or `config.<key>`); `[]` is valid. Left out, the type is not registered |
+| `config` | how it works (look, on/off): `[{ key, label, type, options?, empty?, inPlace?, default?, writeConfig? }]`; every widget also has `config.enabled` |
+| `inTemplate` | optional `{ missing?, join?, fields? }`: what the Template editor offers in a List's item template; plus `check`, `source`, `keys` for `ewcms check` |
+| `templateOnly` | optional true: only on an item template |
+| `check(widget)`, `warn(widget)`, `checkBindings(…)` | optional: more problems than the settings' types; things to tell without failing; problems that need the whole content |
+| `goneIfEmpty` | optional: values ('label', 'config.link') that, bound and empty, leave the widget out (`render/layout/missing.js`) |
+| `templateOf(widget)` | optional: the item template it shows its items with |
+| `hint` | optional: a line the editor shows first in its Content tab |
+| `defaults` | a new widget of this type (Add widget) |
+| `pageTitle(widget)` | optional: the page's title from this widget (`{ title }`), or null to ask the next widget (`render/routes.js`) |
+| `list`, `item` | a list widget shows all its source's items (All / From URL / None); `item`: it needs an item, without one it is skipped (`render/layout/source.js`) |
+| `noNesting`, `onePerTemplate`, `clearsClickable` | optional true: not offered in an item template inside another List; only one per item template; adding it turns off Whole item clickable |
+| `render(data, ctx, widget)` | its HTML, one root element. `data`: its values with bound settings filled in; `widget`: `{ id, file, ed, source, items, item, index, indexOf }` |
+
+**A setting** (`settings` row): `type` is `'text'` (default), `'multiline'`, `'words'`,
+`'number'` or `'image'` (`render/property-types.js`). `width: 'half'` shares a row with the next
+half setting. `list` makes it a list: a type for values, or `{ subkey: type }` for objects (a
+subkey can be `'source'`, `'boolean'` or `{ type, label, width?, options? }`); `item` is a new
+item of it. `check(value):` optional, problems beyond the type. `itemDefaults: { name, values }` are
+an item's values never stored (left out when equal to the default, `render/defaults.js`).
+`fallback: 'site.name'` is what the render shows while the setting is left out. `blank: 'keep'`:
+emptied, its element stays, so the editor writes an emptied value in place too. `inPlace: { after(el, value) }` runs in the preview after a typed value was written into the element. A
+text, multi-line, words or number setting typed is written into its elements in place
+(`editor/layout-sync.js patchTexts`); anything else renders the widget again.
+
+**A config entry**: `type` is `'source'`, `'select'`, `'text'` or `'boolean'`. `inPlace` says how
+the preview shows a changed value in place instead of rendering again
+(`editor/widget-fields.js configStep`): `{ on, var }` sets a CSS variable on the element
+matching `on`, `{ on, class, when }` toggles a class; `value(config)` is the value (default
+`config[key]`). `default` is the value when the key is left out. `writeConfig(config, value)`
+writes the whole config when the setting changes (a List's arrangement).
+
+**An `inTemplate` row**: `[{ key, label, type?, properties?, options?, help?, disabled?, value?,
+write?, structure?, replace?, empty?, editTemplate? }]`; `key` is the path under the widget
+(`'src'`, `'config/link'`), `type` is `'text'`, `'boolean'`, `'select'` or `'match'`,
+`properties: true` makes a parts field, `options` is `[[value, label]]` or the name of a set the
+Template editor provides. `help` and `disabled` can be functions of the widget; `value(widget)`
+and `write(value)` read and store it; `structure: true` renders the preview again;
+`replace: 'source'` replaces the widget's source; `empty` is a first option; `editTemplate: true`
+adds Duplicate / Edit template under the picker. A row that is also a page setting or config
+entry is declared there once, with `inTemplate` (`templateFields()` lists them all).
 
 ## Custom widgets
 

@@ -296,11 +296,10 @@ test('ColorElement: the opacity in a fill row’s label row, its reset slot kept
   assert.match(part, /\.color-element__role-contrast \{[^}]*line-height: 16px;/);
 });
 
-test('docs and changelog describe opacity on roles', () => {
+test('docs describe opacity on roles', () => {
   const docs = read('docs/COLORS.md');
   assert.match(docs, /## Opacity on a fill/);
   assert.match(docs, /"opacity": \{ "line": 20 \}/);
-  assert.match(read('CHANGELOG.md'), /Opacity on a role colors' fill roles/);
 });
 
 test("the site theme's see-through Header and Curtain are read over its own Background", () => {

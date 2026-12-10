@@ -359,7 +359,7 @@ export function themeWarning(site) {
         `ewcms has no default theme, so its chrome and widgets read them unset. Copy them from ` +
         `ewcms default-site/theme/tokens.scss (and fonts.scss, meta.json) into your site's theme/.`,
     );
-  // the type scale has the engine's defaults (site-core/_tokens.scss): a site sees it, not unset
+  // the type scale has the engine's defaults (src/client/styles/_tokens.scss): a site sees it, not unset
   if (type.length)
     out.push(
       `[check] ${rel}/tokens.scss doesn't set ${type.length} token(s) of the type scale ` +

@@ -541,7 +541,7 @@ function checkWidgetLayout(widget) {
     const res = [];
     const extra = Object.keys(o).filter((k) => !AREA_KEYS.includes(k) && k !== 'link');
     if (extra.length) res.push(`"${key}.${extra[0]}" must be left out (area and link only)`);
-    // a phone area may leave its rows out (it was Auto when it got the area): derived from the
+    // a phone area may leave its rows out: derived from the
     // desktop's (grid.js phoneRowsFor); 0, a fraction or not a number is still refused
     const need = rows && (whole || o.rows !== undefined);
     if (whole || AREA_KEYS.some((k) => o[k] !== undefined))
@@ -556,7 +556,6 @@ function checkWidgetLayout(widget) {
 
 const isRatio = (v) => typeof v === 'string' && ratioOf(v) !== null;
 
-/** One page section: its layout, then each widget. */
 function checkSection(s, at) {
   const where = `section ${at + 1}`;
   if (!isObject(s)) return [`${where} must be an object`];
@@ -685,7 +684,6 @@ function gridProblems(w) {
   return out;
 }
 
-/** One widget: its place, then its content against its type in the registry. */
 function checkWidget(widget, where) {
   if (!isObject(widget)) return [`${where} must be an object`];
   if (typeof widget.type !== 'string') return [`${where} needs a "type"`];

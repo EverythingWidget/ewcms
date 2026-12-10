@@ -1,63 +1,9 @@
 /**
- * The layout engine: every page is a list of sections, each a grid of 120 square cells wide,
- * holding widgets
- * ("sections" in its file, content/en/pages/pag-<id>.json):
- *
- *   { "id": "sec-k3x9", "name": "Our people",
- *     "widgets": [{ "id": "wdg-7qpa", "type": "heading", "title": "People",
- *                  "layout": { "base": { "col": 13, "row": 4 } } }] }
- *
- * Every page is on the one grid of COLS (120) columns (not stored). An area's defaults are left
- * out (col 1, row 1, a span to the last column; no "layout": full width at row 1).
- *
- * The square grid: a section's content width is split into COLS (120) columns of one cell
- * size, --cell = width / 120, and every row is one cell tall, so every cell is exactly square
- * (no gaps either way). src/client/modules/rows.js measures the width at runtime and sets
- * --cell on the section (a ResizeObserver and the window's resize keep it current);
- * _layout.scss has a CSS-only first guess from 100vw. Phones (below 760px) use MCOLS (60)
- * square cells of their own: every widget is on that grid, at its own phone area or else
- * stacked full width in reading order (grid.js phoneStack; an Auto one pushes the rest down).
- *
- * A section:
- *   name     optional: its anchor, slugified into its HTML id ("Our people" -> id="our-people",
- *            so /page/#our-people scrolls to it, below the header); unique on its page
- *   height   'custom': exactly `rows.min` rows of square cells, its widgets at their rows from
- *            the top (not centred), the rows below the last widget empty space, more only when
- *            its content needs more; on phones half as many, rounded up, as a widget's desktop
- *            area is halved there | or a minimum, its rows centred: 'auto' (its
- *            content: its rows) | 'third' | 'half' | 'full' (a third, half or all of the
- *            screen's height, svh). Its rows are always down to its lowest widget
- *            (uniform square cells); a taller section centres them vertically, and content
- *            taller than the minimum makes it taller. The space above a section is the
- *            site's, in grid rows (theme.json layout.sectionSpace, on phones
- *            layout.sectionSpacePhone: ./space.js); a section has none of its own (more
- *            above one: empty rows above its widgets). That padding is N times the
- *            section's --cell. It is not applied to the first visible section of a page
- *            (that one already starts under the header); it is applied to the first footer
- *            section. Empty rows above a widget or below a custom height add to it.
- *   width    'contained': inside the page's side margins | 'full': edge to edge
- *   enabled  false: off: not on the public page at all; in the editor's preview rendered hidden
- *            (so it can be turned on live)
- * A widget (its content: src/widgets/index.js):
- *   layout   { base, phone? }: where it sits. base: { col, span, row, rows?, link? }: its
- *            grid area (columns 1-120, rows (cells) from 1) and its link. phone (optional,
- *            below 760px): any of the same keys over the phone grid of 60 columns: an area of
- *            its own and its phone link (without either: stacked full width in reading order,
- *            grid.js phoneStack). `rows` is stored only for size "aspect" / "rows";
- *            an auto widget's rows are measured on the page (rows.js, ./flow.js).
- *   box      'fit' | 'fill', place: its content box in it (./place.js)
- *   size     'auto' (default): as tall as its content | 'aspect': as tall as its columns'
- *            width × `aspect` ("4:5", "16:9", any "w:h") | 'rows': exactly its base rows (fixed)
- *   link     (in base / phone) optional { to, gap }: it follows widget `to` of its section, its
- *            top `gap` cells below that widget's bottom (negative: overlapping); without one it
- *            is free, at its row whatever the widgets above do (./links.js)
- *   scale    optional { on, adjust }: a text widget's text in cells (./type.js)
- *   layer    its layer when widgets overlap (higher is in front; the Layer buttons)
- *   motion   optional { animation, ...timing }: its animation from the library and its own timing
- *            (./motion.js)
- *   item     optional { source, id }: the source item its bound settings show (./bindings.js;
- *            on a [param] page they show the page's item without one)
- * Positions become CSS variables on the elements; src/client/styles/_layout.scss lays them out.
+ * The layout engine: every page is a list of sections, each a grid of COLS (120) square cells
+ * wide (MCOLS (60) on phones), holding widgets (src/widgets/index.js has the widgets' content).
+ * The square grid, the section keys (name, height, width, enabled) and a widget's layout
+ * (area, link to another widget, size, layer, motion): docs/layout.md. Positions become CSS
+ * variables on the elements; src/client/styles/_layout.scss lays them out.
  */
 import { esc, ed, editRef, editable, setEditable, slugify, warnOnce } from '../helpers.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
@@ -291,7 +237,6 @@ export function widgetClass(widget) {
  * template's, with no stack).
  */
 export function widgetVars(widget, widgets, stacked = true) {
-  // a follower's row is its leader's bottom plus the gap, never its own stored one (#56)
   const p = settledAreas(widgets).get(widget?.id) ?? placeOf(baseOf(widget));
   const m =
     settledAreas(widgets, true, stacked).get(widget?.id) ??

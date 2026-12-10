@@ -1,37 +1,9 @@
 /**
  * Rich text: the Text widget's body (src/widgets/text/index.js), a list of lines, each in one
- * of the site's text styles (TEXT_STYLES, ./layout/type.js), its text a list of runs:
- *
- *   "body": [
- *     { "style": "label", "text": [{ "t": "Photography" }] },
- *     { "style": "title", "text": [{ "t": "People " }, { "property": "people" }] },
- *     { "style": "paragraph", "text": [
- *       { "t": "Portraits, " }, { "t": "mostly", "marks": ["i"] },
- *       { "t": " natural light. " }, { "t": "Contact", "link": { "page": "pag-k2x9" } },
- *       { "property": "name", "format": "by {value}" } ] }
- *   ]
- *
- * A run is one of:
- *   { t, marks?, link? }   text ("\n" a line break), marks: 'b' bold, 'i' italic, a link (a
- *                          page, an item or a URL: ./hrefs.js)
- *   { property, format? }  a property element (./layout/elements.js): a property of the item the widget
- *                          shows (its source: ./layout/source.js) or a source's list (its
- *                          length: "people"), filled in when the page is built; format
- *                          "{value} images"
- * A line can be a list item: "list": "bullet" | "number" (its style stays). On the site the lines
- * of one run of the same list are one <ul> / <ol> of <li>s (each with its style's class); while
- * edited every line stays one element (rich.js maps the caret by them), [data-list] on it, its
- * marker drawn by the CSS (src/client/styles/_text.scss) either way.
- * A line can fill the widget's width: "fit": true (the toolbar's Full-width line), with any style; on
- * the page [data-fit], sized by src/client/modules/fit.js (its own --tkf). The other lines keep
- * their style's size.
- * One line is one element (h1 / h2 / h3 / p) with its style's class (.ts--<style>). Every
- * value is escaped; properties are chips (data-property, labelled {name}) the editor's inline
- * editor (src/editor/rich.js) keeps whole.
- *
- * Plain functions on the model (positions: { line, at }, `at` counting a chip as one
- * character and "\n" as one) are shared with the editor: they keep a body normalised (runs
- * that look the same merged, empty text runs dropped, at least one line).
+ * text style, its text a list of runs: { t, marks?, link? } or { property, format? }. A line can
+ * be a list item ("list") or fill the widget's width ("fit"). The body format, list lines and
+ * fit: docs/widgets.md (Text widget). The plain functions below keep a body normalised and are
+ * shared with the editor (positions { line, at }).
  */
 import { esc } from './helpers.js';
 import { isObject } from './is.js';
@@ -688,7 +660,7 @@ export function htmlLines(root, safe) {
       if (!cur && !t.trim()) return; // whitespace between blocks
       if (!pre.on) return void push(t, marks, link);
       // kept newlines (<pre>, white-space: pre*, as a code editor or a text field copies):
-      // as plain text, a blank line a new line, a newline a break in it (F38)
+      // as plain text, a blank line a new line, a newline a break in it
       t.replace(/\r\n?/g, '\n')
         .split(/\n[ \t]*\n+/)
         .forEach((part, i) => {

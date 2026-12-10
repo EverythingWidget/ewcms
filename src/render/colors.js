@@ -1,37 +1,8 @@
 /**
- * The site's colors: one palette of 5 colors and 5 role colors that give them jobs (roles).
- * content/theme.json:
- *
- *   {
- *     "palette": ["#050505", "#101010", "#212121", "#cfc8b8", "#f2efe9"],
- *     "roleColors": {
- *       "dark": {
- *         "background": 2, "text": 5, "link": "#c9a27a", "button": "transparent",
- *         "textStyles": { "label": 4 },
- *         "templates": { "preset:card": { "background": 3 }, "tpl-pmor": { "text": 4 } }
- *       }
- *     },
- *     "roleColorsName": "darkest"
- *   }
- *
- *   palette       5 × #rrggbb (--palette-1 … --palette-5): Background end, Near background,
- *                 Middle, Near text, Text end
- *   roleColors   per theme (ROLE_COLORS_NAMES), only what differs from ROLE_COLORS_DEFAULTS. A role's
- *                 value: a palette slot 1-5, a custom color (#rgb or #rrggbb: it doesn't follow
- *                 the palette) or "transparent" (fill roles only: no fill). Button also
- *                 takes "glass" (the engine's glass pill, its default): see BUTTON_MODES
- *     textStyles  sub-roles: one text style's color (Title, Heading, …; left out, it follows Text)
- *     templates   sub-roles of an item template (its id, as a List's config.template: "preset:card",
- *                 "tpl-…"): TEMPLATE_ROLES and textStyles; left out, the section's roles. A template
- *                 is its own thing: one made from another gets a copy of its sub-roles once
- *                 (templateRoleCopies, when it is added), basedOn is only a note
- *   roleColorsName    the site role colors: the page, the chrome and every section that picks none
- *
- * Sections (page and footer) and header.json pick one of the role colors with "roleColorsName" (class rc-<name>).
- * Everything else (hover, pressed, faded, focus, …) is a smart color (SMART), worked out from the
- * roles in CSS, never picked. All of it is one static <style id="role-colors"> in the head
- * (shell/layout.js); theme.json's palette is on :root:root (theme.js themeVarList), so a palette
- * edit swaps 5 values and everything follows.
+ * The site's colors (content/theme.json): one palette of 5 colors and 5 role colors that give
+ * them jobs (roles), with sub-roles per text style and per item template. Sections and the
+ * header pick one of the role colors ("roleColorsName", class rc-<name>). The palette, the roles,
+ * their values, smart colors and Button modes: docs/COLORS.md.
  */
 import { isObject } from './is.js';
 import { isTemplateRef } from './files.js';
@@ -64,8 +35,7 @@ export const ROLE_COLORS_NAMES = Object.freeze(ROLE_COLORS.map(([name]) => name)
 /** The site role colors when theme.json picks none. */
 export const DEFAULT_ROLE_COLORS = 'darkest';
 
-/** camelCase → kebab-case (buttonText → button-text). */
-const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+const camelToKebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 /**
  * The roles, the one table every name comes from. key: JSON; css: its variable; transparent: may
@@ -85,7 +55,7 @@ export const ROLES = Object.freeze(
     { key: 'headerText', label: 'Header text', kind: 'text', on: 'header', min: 4.5 },
     { key: 'curtain', label: 'Curtain', kind: 'fill' },
     { key: 'curtainText', label: 'Curtain text', kind: 'text', on: 'curtain', min: 4.5 },
-  ].map((r) => ({ transparent: false, glass: false, template: false, ...r, css: `--color-${kebab(r.key)}` })),
+  ].map((r) => ({ transparent: false, glass: false, template: false, ...r, css: `--color-${camelToKebab(r.key)}` })),
 );
 export const ROLE_KEYS = Object.freeze(ROLES.map((r) => r.key));
 const roleOf = (key) => ROLES.find((r) => r.key === key);
@@ -124,7 +94,6 @@ export const ROLE_COLORS_DEFAULTS = Object.freeze({
  * and pressed are the smart colors (button-hover, button-pressed), visible in each mode.
  */
 export const BUTTON_MODES = Object.freeze(['color', 'glass', 'transparent']);
-/** A Button value's mode: "glass", "transparent" or "color". */
 export const buttonModeOf = (v) => (v === 'glass' || v === 'transparent' ? v : 'color');
 
 /**
@@ -177,7 +146,6 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const isSlot = (v) => Number.isInteger(v) && v >= 1 && v <= PALETTE_SIZE;
 const isHex = (v) => typeof v === 'string' && HEX.test(v);
 
-/** A palette color: #rrggbb. */
 export const isPaletteColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** A role's value is valid: a slot, a custom hex, or "transparent" / "glass" where the role allows it. */
@@ -194,7 +162,6 @@ export const isRoleValue = (v, transparent = false, glass = false) =>
 export const OPACITY_ROLES = Object.freeze(ROLES.filter((r) => r.kind === 'fill').map((r) => r.key));
 /** The fills a template entry may give an opacity (its TEMPLATE_ROLES fills). */
 export const TEMPLATE_OPACITY_ROLES = Object.freeze(OPACITY_ROLES.filter((k) => TEMPLATE_ROLES.includes(k)));
-/** An opacity: a whole percent 0-100. */
 export const isOpacity = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
 
 /** A role colors' or template entry's valid opacities, only those under 100: { role: percent }. */
@@ -642,7 +609,6 @@ export function checkColors(d) {
   return out;
 }
 
-/** #rgb / #rrggbb → [r, g, b] 0-255. */
 const rgbOf = (hex) => {
   const h = hex.slice(1);
   const f = h.length === 3 ? [...h].map((c) => c + c) : h.match(/../g);
@@ -655,7 +621,6 @@ const lum = (hex) => {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-/** The WCAG contrast ratio of two colors (#rgb / #rrggbb). */
 export const contrastOf = (a, b) => {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);

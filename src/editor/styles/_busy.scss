@@ -1,6 +1,4 @@
-// The busy spinner's look (#33), shared by BusyIndicator.svelte and the preview iframe (preview-render.js).
-
-/* The busy spinner (#33): the one look of BusyIndicator.svelte, also injected into the preview
+/* The busy spinner: the one look of BusyIndicator.svelte, also injected into the preview
    iframe (src/editor/preview-render.js), so both places draw the same spinner. Spinner only. */
 .busy {
   display: inline-grid;

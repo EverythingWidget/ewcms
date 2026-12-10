@@ -1,25 +1,9 @@
 /**
- * Content files, by kind. Each kind has its own folder under content/, so a name
- * never means two things (a page called "site" and the site settings can coexist):
- *
- *   content/en/pages/pag-<id>.json  one file per page, by its id; its URL is in content/routes.json
- *                               (src/render/route-table.js)
- *   content/en/sources/<id>.json   lists that grids pull from; the top level is a JSON array
- *   content/en/sources/<id>.schema.json  the properties of that list's items (src/render/schemas.js)
- *   content/<id>.json              shared by every language, next to the language folders (like
- *                               templates/): site.json, header.json (the menus), footer.json
- *                               (the footer: sections like a page's, no "kind"),
- *                               animations.json, routes.json (the URLs and redirects) and images.json:
- *                               every image's alt text (media/ paths and R2 keys) plus the
- *                               sizes of images uploaded to R2; written by the editor's Media
- *                               window and the upload (not by Save), committed by Publish
- *   content/en/strings.json        UI text of that language
- *   content/en/synced/sy-<id>.json  a synced section: one section shown on many pages (a page
- *                               holds only a reference to it, resolveSynced below)
- *
- * Paths are relative to the language folder (content/en/), the shared files' to the content
- * root (content/), and are also the keys the editor uses (data-edit="pages/pag-boha.json#/hero/title",
- * "header.json#/header/0/label"). A content/en/settings/ folder is from before: an error.
+ * Content files, by kind: each kind has its own folder under content/, so a name never means
+ * two things (a page called "site" and the site settings can coexist). Pages, sources, synced
+ * sections, templates and the shared files (site, header, footer, animations, routes, images):
+ * docs/content.md. Paths are relative to the language folder (content/en/), the shared files'
+ * to the content root (content/), and are also the keys the editor uses (data-edit).
  */
 import { isObject } from './is.js';
 import { warnOnce } from './warn.js';
@@ -136,7 +120,6 @@ export const ROOT_FILES = [SITE, THEME, HEADER, FOOTER, ANIMATIONS, IMAGES, ROUT
 /** Is `file` one of them? */
 export const isRootFile = (file) => ROOT_FILES.includes(file);
 
-/** "pag-k3x9" -> "pages/pag-k3x9.json". */
 export const pageFileOf = (pid) => `pages/${pid}.json`;
 /**
  * The file of page `id` ("home", "people/[person]") in `at` (content files or render content):
@@ -193,7 +176,6 @@ const PARAM_NAME = '[a-z][a-z0-9-]*';
 const PARAM = new RegExp(`^\\[(${PARAM_NAME})\\]$`);
 /** "[person]" -> "person"; null for any other id part. */
 export const paramOf = (segment) => PARAM.exec(segment ?? '')?.[1] ?? null;
-/** Is an id part a param's ("[person]")? */
 export const isParam = (segment) => paramOf(segment) !== null;
 /** Is page `id` a template (its last part a [param]: "people/[person]")? */
 export const isTemplate = (id) =>

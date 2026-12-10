@@ -15,7 +15,7 @@
  * Nothing is guessed (no "first image property"): a role with neither is left out.
  * `role` names each widget's place in the preset's look (style.scss: .li__<role>).
  *
- *   Card   image on top, title, facts (the old Album cards, the places' cards)
+ *   Card   image on top, title, facts (e.g. the places' cards)
  *   Plain  image, title, body, a button to the item's page; no box
  *   Panel  a big image, title and count over it (image tiles, Image panels)
  *   Row    a small image left, title and facts right (project rows)
@@ -172,7 +172,7 @@ export function factsRuns(facts, isEmpty = () => false, sep = ' · ') {
 
 /**
  * A joined line's runs for one item (a template widget's "join"), keeping what was typed
- * around its properties (F40: " · €" before a price): the text between two properties is
+ * around its properties (e.g. " · €" before a price): the text between two properties is
  * their separator (none typed: `join`); the text before a property goes with it, so one
  * without a value takes its separator along (the first shown one: none before it). Text before the first or after
  * the last property stays (whitespace alone is dropped). None has a value: the properties

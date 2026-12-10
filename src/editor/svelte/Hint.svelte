@@ -1,6 +1,5 @@
 <script>
-  // #46: a Hint has no margin of its own; the container's gap spaces it. (`flush` is still accepted
-  // from callers that passed it, and changes nothing.)
+  // A Hint has no margin of its own; the container's gap spaces it. `flush` adds `hint--flush`.
   let { tone = 'default', flush = false, class: cls, children, ...rest } = $props();
   const boxed = $derived(tone === 'warn' || tone === 'error');
   const role = $derived(tone === 'warn' ? 'status' : tone === 'error' ? 'alert' : undefined);

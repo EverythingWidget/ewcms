@@ -1,15 +1,7 @@
 /**
- * Nested Lists (step 10): a List inside an item template, two levels at most. The inner
- * List's "source" takes one of three forms (only inside a template):
- *   { "mode": "property", "property": "images" }   each entry of a list property of the
- *                     outer item: an image path → { image }, a text → { title }, an object as
- *                     it is (each with the List's {number})
- *   { "mode": "match", "from": "shoots", "where": { "op": "and", "rules":
- *       [{ "property": "person", "parent": "id" }] } }
- *                     another source's items whose property equals the outer item's
- *   { "mode": "all" | "item", "from": … }           a fixed source, as on a page
- * Its widgets reach the outer item with { "property": "title", "of": "parent" } (the chip
- * {parent: title}). The property form is the shape a later top-level "per" can reuse.
+ * Nested Lists: a List inside an item template, two levels at most. The inner List's "source"
+ * takes one of three forms (property, match, all / item), only inside a template; its widgets
+ * reach the outer item with { "property": "title", "of": "parent" }. docs/list-widget.md.
  */
 import { isObject } from '../../render/is.js';
 import { isTemplateId } from '../../render/files.js';
@@ -102,7 +94,6 @@ export const innerTemplates = (tpl) =>
     .filter((w) => w?.type === 'list' && isTemplateId(w.config?.template))
     .map((w) => w.config.template);
 
-/** Does a template hold a List? */
 export const holdsList = (tpl) => flatWidgets(tpl).some((w) => w?.type === 'list');
 
 /** A template's widgets (all on its grid: none holds others). */

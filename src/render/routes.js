@@ -1,47 +1,9 @@
 /**
- * Every page of the site, derived from content. The prerender step writes one
- * static HTML file per route; the client router fetches those same files.
- *
- * Routes come from content/routes.json (route-table.js): each path to a page id, the page's
- * file pages/<page id>.json. Page ids here are the routes' keys ("home", "people",
- * "people/whatever", "people/[person]"):
- *
- *   "/"                     home ("/404/" is 404.html)
- *   "/people/"              /people/
- *   "/people/whatever/"     a fixed page; when an item has the same slug, this one wins over
- *                           the [param] route
- *   "/people/[person]/"     a [param] page: one page per item its main widget matches
- *   "/people/[person]/[year]/"  a [param] page in a [param] page: for each page of the one
- *                           around it, one per value of its own
- *
- * Which pages a [param] page has: its main widget decides ("main": "<widget id>", a From URL
- * widget, layout/source.js). Each param of the address matches a property of the route's
- * source (routes.json `source`; the main widget's rule, src/render/query.js); its pages: for each page of the folder around it, the
- * items that match the params above, one page per value of its own param's property among them
- * (a URL part: the slug, or the value slugified), the first of those its item. A page exists
- * when at least one item matches; no main widget, or a param without a property to match: no pages
- * (a warning). A [param] route has only one more [param] route under it. Item
- * pages get `params` ({ person: "eeliya", year: "2018" }), `items` (each param's item), `album`
- * (their own), `source` (the route's), `count` (how many items match) and `members` (their
- * ids: an item's link goes to the page it is on).
- *
- * A page with sub pages can turn its own page off ("ownPage": false in its file): its URL then
- * redirects (302) to its first sub page, the first one in the menu (header.json) or else the first
- * under it: the route keeps its path for the editor, gets `redirect` (that page's path),
- * links to it go straight there (hrefs.js), and the build writes a redirect instead of the page.
- *
- * Paths nest to any depth. Every page is its list of sections of widgets (src/render/layout/). Its
- * "view" (the class of <main> and <html data-page>, for the styles) is its "view" key,
- * else the built-in name of the same page (home, photography, people, places, projects,
- * about, 404), else "page"; templates default to "album" (no footer).
- *
- * Search and share meta (src/render/seo.js): a page's title is its meta.title, else its first
- * heading's title, else its folder name, in the site's titleTemplate (home: meta.title, else
- * site.title, else site.name, in full); description, image, canonical and noindex come from its "meta".
- * A [param] page: "<item name> | <section>", the item's body and cover, else the template's
- * meta.description / meta.socialImage; its meta.noindex keeps every item page out.
- * Routes with noindex (404, meta.noindex, items with "placeholder": true, or site.json
- * "robots": "noindex") get <meta name="robots" content="noindex"> and stay out of sitemap.xml.
+ * Every page of the site, derived from content: the prerender writes one static HTML file per
+ * route, the client router fetches those same files. Routes come from content/routes.json
+ * (route-table.js); the route keys ("home", "people/[person]") name pages, not page ids. The
+ * route shapes, [param] pages and their main widget, ownPage redirects, the page's view and its
+ * search and share meta: docs/pages-and-urls.md, docs/seo.md.
  */
 import {
   isParam,

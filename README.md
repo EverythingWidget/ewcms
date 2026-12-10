@@ -100,4 +100,3 @@ The reference is split by topic in [docs/](docs/README.md):
 [visual editor](docs/editor.md) · [theme](docs/theme.md) · [colors](docs/COLORS.md) ·
 [tooling](docs/tooling.md) · [editor building blocks](docs/building-blocks.md).
 
-Breaking changes and upgrade steps are in [CHANGELOG.md](CHANGELOG.md).

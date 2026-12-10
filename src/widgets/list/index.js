@@ -1,30 +1,8 @@
 /**
- * The built-in List widget (list): a widget module like any custom one (../index.js has the
- * format; its look is ./style.scss, its behaviour ./client.js). It repeats an item template
- * once per item of its source (A source, From URL).
- *
- *   { "type": "list", "source": { "mode": "all", "from": "people" },
- *     "config": { "template": "preset:card", "arrangement": "grid", "columns": "3", "gap": 2 } }
- *
- * template     a preset (./presets.js): preset:card | preset:plain | preset:panel | preset:row | preset:image,
- *              or a site template "tpl-…" (content/templates/tpl-….json: Duplicate preset makes one)
- * arrangement  Grid | Carousel (Layout tab: a button group).
- * columns      "1"–"6" (two on a tablet, one on a phone). Row preset defaults to "1", others "3".
- * showOnly     { field, value }: only the source's items whose field has that value (Show
- *              only, ./show-only.js); one condition, values compared as text
- * gap          between the items: a whole number of the page's cells (the grid the List sits
- *              on: --cell), 0 (default) the items side by side; the space inside an item is its
- *              template's
- *
- * A List is only its items: no heading, no See all link. A heading is a Text widget and a See
- * all a Button widget (its link written out), placed on the page's grid next to the List.
- *
- * When a value is missing (every widget's Content tab, config.missing: hide | show): item
- * widgets inherit this List's choice unless they set their own (../../layout/missing.js).
- *
- * {items} in any element of its items is the List's own items: a list, so an element shows how many
- * (the A1 rule: an item's own "items" property wins; ../../layout/elements.js).
- * No items: the List's empty state, never nothing.
+ * The built-in List widget (list): a widget module like any custom one (../index.js, docs/widgets.md;
+ * its look is ./style.scss, its behaviour ./client.js). It repeats an item template once per item
+ * of its source. Its config (template, arrangement, columns, showOnly, gap), its empty state and
+ * {items}: docs/list-widget.md.
  */
 import { templateClass } from '../../render/colors.js';
 import {
@@ -249,7 +227,7 @@ const TEMPLATE_FIELDS = [
 export const list = {
   type: 'list',
   // added from the editor: Auto, as tall as what it holds; all columns wide, its tiles a
-  // useful size (a third, 40, made them tiny: F81)
+  // useful size
   added: { size: 'auto', span: 'all' },
   list: true,
   // not offered in a template that already sits inside another List (a third level)
@@ -364,7 +342,7 @@ export const list = {
     if (gp) out.push(gp);
     const so = showOnlyProblem(widget.config?.showOnly);
     if (so) out.push(so);
-    // Custom (items added by hand on the List) is gone: a List's items come from a source
+    // a List's items come from a source, never from config.custom / config.items
     for (const k of ['custom', 'items'])
       if (widget.config?.[k] !== undefined)
         out.push(`config.${k} is no longer used: a List's items come from a source (remove it)`);
@@ -375,20 +353,19 @@ export const list = {
       );
     return out;
   },
-  render: (s, ctx, widget) => {
-    // `s` is the content widget (resolveWidget); `widget` is the render api (id, items, …)
-    const c = s.config || {};
+  render: (data, ctx, widget) => {
+    const c = data.config || {};
     const source = widget.source || ''; // None: no source list
     // config.template: a preset ("preset:card"), or a site template ("tpl-…", content/templates)
-    const own = templateOf(ctx, c.template);
-    if (isTemplateId(c.template) && !own)
+    const siteTpl = templateOf(ctx, c.template);
+    if (isTemplateId(c.template) && !siteTpl)
       warnOnce(
         `${contentPath(widget.file)}: List ${widget.id}: template "${c.template}" is missing (content/templates/${c.template}.json): it shows Card`,
         'layout',
       );
     // a template's look is its own style alone ("basedOn" is only a note); the columns'
     // default and the item class are Card's then
-    const preset = presetOf(own ? 'preset:card' : c.template);
+    const preset = presetOf(siteTpl ? 'preset:card' : c.template);
     const columns = COLUMNS.includes(String(c.columns)) ? String(c.columns) : preset.columns || '3';
     const gap = gapOf(c);
     const phoneCols = PHONE_COLUMNS.includes(String(c.phoneColumns)) ? String(c.phoneColumns) : '';
@@ -407,12 +384,12 @@ export const list = {
     ]);
     // {back}: the page around this one (a [param] page's), else the page of all of the source
     const back = ctx.route?.parent ?? (source ? sourcePage(ctx, source) : '') ?? '';
-    const shape = own ? 'template' : preset.id.slice('preset:'.length);
+    const shape = siteTpl ? 'template' : preset.id.slice('preset:'.length);
     const sep = t(ctx, 'list.sep');
     // the template, once per List: its widgets (a site template's: its one section's), and
     // whether its image sits apart from the text
-    const template = own
-      ? structuredClone(itemWidgets(own))
+    const template = siteTpl
+      ? structuredClone(itemWidgets(siteTpl))
       : presetWidgets(preset.id, ctx, source, {
           open: t(ctx, 'list.open'),
           // an inner List on a property ({ image, title, index } items)
@@ -429,24 +406,24 @@ export const list = {
     };
     // Summary and details (./details.js): the template is the summary, the "details" widget
     // names the details' template (not in an inner List)
-    const dw = own && (widget.depth || 1) < 2 ? detailsOf(own) : null;
+    const dw = siteTpl && (widget.depth || 1) < 2 ? detailsOf(siteTpl) : null;
     const detTpl = dw ? templateOf(ctx, dw.config?.template) : null;
     const opens = !!detTpl;
     const several = opens && dw.config?.several === true;
     const detailsTpl = opens ? structuredClone(itemWidgets(detTpl)) : [];
-    const link = opens ? false : own ? own.clickable !== false : preset.link;
+    const link = opens ? false : siteTpl ? siteTpl.clickable !== false : preset.link;
     // the item style (./item-style.js): the template's own, else the preset's
     // a site template's style without the keys the grid took over (gone: ewcms check warns, the
     // render ignores them; a fill key is no style key at all)
-    const look = styleMarkup(own ? gridStyle(own.style) : presetStyle(preset.id));
+    const look = styleMarkup(siteTpl ? gridStyle(siteTpl.style) : presetStyle(preset.id));
     // tpl-<id>: its colors, the Role colors' sub-roles of this template (src/render/colors.js)
-    const tplClass = templateClass(own ? c.template : preset.id);
+    const tplClass = templateClass(siteTpl ? c.template : preset.id);
     const liClass = ['li', `li--${shape}`, tplClass, ...look.cls].join(' ');
     const liStyle = look.vars ? ` style="${esc(look.vars)}"` : '';
-    const imageFirst = !opens && !own && preset.imageFirst && template[0]?.type === 'image';
-    const siteTemplate = !!own; // (`own` below is each item's own properties)
+    const imageFirst = !opens && !siteTpl && preset.imageFirst && template[0]?.type === 'image';
+    const siteTemplate = !!siteTpl;
     // its one section (./item-grid.js): an item's height (fit, or custom: at least its rows)
-    const itemSec = own ? itemSection(own) : null;
+    const itemSec = siteTpl ? itemSection(siteTpl) : null;
     const detailsSec = detTpl ? itemSection(detTpl) : null;
     const missing = new Map(); // name -> how many items have no value for it
     const linkProperty = (schemaOf(ctx, source)?.properties || []).some(

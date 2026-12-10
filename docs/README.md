@@ -1,7 +1,7 @@
 # ewcms docs
 
 The reference for how ewcms works. Start at the [README](../README.md) for getting started,
-the commands and the workspace. Breaking changes are in [CHANGELOG.md](../CHANGELOG.md).
+the commands and the workspace.
 
 | Doc | What it covers |
 | --- | -------------- |
