@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
@@ -81,8 +82,8 @@
     onclose={() => closeModal('itemModal')}
   />
   <div class="item-body">
-    <input
-      class="tf__input item-search"
+    <Input
+      class="item-search"
       type="search"
       placeholder={source ? 'Search items' : 'Search sources'}
       aria-label="Search"
@@ -159,7 +160,7 @@
     padding: var(--space-4) var(--space-3);
   }
 
-  .item-search {
+  :global(.item-search) {
     box-sizing: border-box;
     width: 100%;
     height: var(--size-control);

@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { plural } from '../lib/format.js';
   import Button from './Button.svelte';
   import BusyIndicator from './BusyIndicator.svelte';
@@ -491,27 +492,25 @@
         {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-alt-missing"
               >None yet: please add one</b
             >{/if}{/snippet}
-        <textarea
+        <Input
+          as="textarea"
           id="{uid}-alt"
-          class="tf__input"
           placeholder="e.g. A woman in a white shirt on a balcony"
           bind:value={alt}
-          onchange={saveAlt}></textarea>
+          onchange={saveAlt} />
       </Field>
       <div class="media-credit">
         <Field label="Credit (photographer)" wrap>
-          <input
+          <Input
             id="{uid}-credit"
-            class="tf__input"
             placeholder="empty: none"
             bind:value={credit.name}
             onchange={saveCredit}
           />
         </Field>
         <Field label="Credit link" wrap>
-          <input
+          <Input
             id="{uid}-credit-src"
-            class="tf__input"
             placeholder="https://…"
             bind:value={credit.source}
             onchange={saveCredit}

@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { insertChip, readElements, renderElements, typedChip } from '../lib/elements-input.js';
 
   let {
@@ -59,10 +60,11 @@
   });
 </script>
 
-<div
-  bind:this={el}
+<Input
+  as="div"
+  bind:element={el}
   {id}
-  class={['tf__input', 'pin', multiline && 'pin--multi']}
+  class={['pin', multiline && 'pin--multi']}
   contenteditable="true"
   role="textbox"
   tabindex="0"
@@ -75,12 +77,12 @@
   {onkeydown}
   {onpaste}
   {onblur}
-></div>
+/>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .pin {
+  :global(.pin) {
     min-height: var(--size-control);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -93,11 +95,11 @@
     }
   }
 
-  .pin--multi {
+  :global(.pin--multi) {
     min-height: 80px;
   }
 
-  .pin :global(.pin__chip) {
+  :global(.pin) :global(.pin__chip) {
     padding: 0 var(--space-1);
     border-radius: var(--radius-xs);
     color: var(--c-widget-accent);
@@ -107,7 +109,7 @@
     cursor: default;
   }
 
-  .pin :global(.pin__chip.is-unknown) {
+  :global(.pin) :global(.pin__chip.is-unknown) {
     color: var(--c-warning);
     background: color-mix(in srgb, var(--c-warning) 16%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-warning) 60%, transparent);

@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { plural } from '../lib/format.js';
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { showValue } from '../lib/show-value.js';
@@ -352,10 +353,10 @@
             <div class="fields">
               {#if slugField}
                 <Field label={slugField.label} help={slugField.help} wrap>
-                  <input
-                    class={['tf__input', slugBad && 'is-invalid']}
+                  <Input
+                    invalid={slugBad}
                     spellcheck="false"
-                    {@attach show(slugOf(item))}
+                    attach={[show(slugOf(item))]}
                     oninput={onSlug}
                     onblur={(e) => {
                       e.currentTarget.value = slugOf(item) ?? '';

@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { NEW_ROWS, layerWidget, linkWidget, setWidget } from '../layout-ops.js';
   import { ASPECT_PRESETS, ASPECTS, linkOf, ratioOf, sizeOf } from '../../render/layout/index.js';
   import { SHAPE_BOX, ratioShape } from '../lib/ratio-shape.js';
@@ -250,8 +251,8 @@
             />
             <label class="wl__line">
               <span class="wl__hint">Custom</span>
-              <input
-                class="tf__input wl__input"
+              <Input
+                class="wl__input"
                 placeholder="5:7"
                 value={customRatio ? widget.aspect : ratioText}
                 aria-label="Custom ratio (width:height)"
@@ -375,7 +376,7 @@
     font-size: var(--fs-xs);
   }
 
-  .wl__input {
+  :global(.wl__input) {
     flex: 1;
     min-width: 0;
     height: 32px;

@@ -67,7 +67,7 @@ test('the look: a track, a 4-character mono box, the unit outside it; no opacity
   const s = read('src/editor/svelte/Slider.svelte');
   assert.match(s, /role="slider"/);
   assert.match(s, /grid-template-columns: minmax\(0, 1fr\) auto auto;/);
-  const box = s.match(/\.slider__box \{[^}]*\}/)[0];
+  const box = s.match(/:global\(\.slider__box\) \{[^}]*\}/)[0];
   assert.match(box, /width: 4ch;/);
   assert.match(box, /font-family: var\(--f-mono\);/);
   // the unit is its own element after the box, not inside it

@@ -14,27 +14,30 @@ const editor = read('src/editor/styles/editor.scss');
 
 test('the label gap is one token: a label row → its control, the same everywhere', () => {
   assert.match(tokens, /--gap-label: var\(--space-2\);/);
-  assert.match(editor, /\.tf__label \{[^}]*margin-bottom: var\(--gap-label\);/);
+  // #46: the field's flex gap is the one space between label, control, help and error
+  assert.match(editor, /\.tf \{[^}]*gap: var\(--gap-label\);/);
+  assert.doesNotMatch(editor, /\.field__label \{[^}]*margin-bottom/);
+  assert.doesNotMatch(editor, /\.tf__help \{[^}]*margin-top/);
   assert.doesNotMatch(editor, /\.f__top \{/);
-  // no component sets its own: .tf__label margin-bottom is the token's, or 0 where the
+  // no component sets its own: .field__label margin-bottom is the token's, or 0 where the
   // label row is made as tall as the control row
   for (const [f, s] of sources) {
-    for (const m of s.matchAll(/\.tf__label\)?\s*\{([^}]*)\}/g)) {
+    for (const m of s.matchAll(/\.field__label\)?\s*\{([^}]*)\}/g)) {
       const margin = m[1].match(/margin-bottom:\s*([^;]+);/);
       if (margin)
         assert.ok(
           margin[1] === 'var(--gap-label)' || margin[1] === '0',
-          `${f}: .tf__label margin-bottom ${margin[1]}`,
+          `${f}: .field__label margin-bottom ${margin[1]}`,
         );
     }
   }
   // the Scroll backdrop's switches are label-row actions of a Field: no taller row of their own
   assert.doesNotMatch(read(DIR + 'ScrollBackdrop.svelte'), /min-height: calc\(24px/);
-  assert.doesNotMatch(read(DIR + 'ColorElement.svelte'), /\.tf__label \{/);
+  assert.doesNotMatch(read(DIR + 'ColorElement.svelte'), /\.field__label \{/);
 });
 
 test("a hidden pane that stays laid out hides all of it: an unsaved dot's visible can't show through", () => {
-  // .tf.is-unsaved > .tf__label::after sets visibility: visible, which beats a parent's hidden
+  // .tf.is-unsaved > .field__label::after sets visibility: visible, which beats a parent's hidden
   // (the Layout tab's dots appeared over the Content tab)
   const insp = read(DIR + 'WidgetInspector.svelte');
   const rule = insp.match(/\.card__pane\.is-hidden \{([^}]*)\}/)?.[1] || '';
@@ -54,5 +57,5 @@ test("the List's Source label is its field's own: one label-to-buttons gap", () 
   assert.doesNotMatch(ws, /is-seg-only/);
   // not a separate row above it (the stack's gap came on top of the label's)
   assert.doesNotMatch(lead, /ll__source-head/);
-  assert.doesNotMatch(lead, /<span class="tf__label"\s*>Source</);
+  assert.doesNotMatch(lead, /<span class="field__label"\s*>Source</);
 });

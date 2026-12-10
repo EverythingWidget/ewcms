@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { tick } from 'svelte';
   import Modal from './Modal.svelte';
   import Field from './Field.svelte';
@@ -50,7 +51,7 @@
   onsubmit={make}
 >
   <Field label="Name" wrap>
-    <input class="tf__input" bind:value={name} placeholder="Closing band" />
+    <Input bind:value={name} placeholder="Closing band" />
   </Field>
   <Hint flush>Shown on this page in its place; add it to other pages with Add section.</Hint>
   {#snippet actions()}

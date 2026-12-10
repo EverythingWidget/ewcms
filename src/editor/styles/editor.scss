@@ -128,9 +128,7 @@ kbd {
   flex-direction: column;
 }
 
-.tf__label::after,
-.sc__label::after,
-.image__label::after,
+.field__label::after,
 .pane__head::after,
 .lirow:not(:has(.lirow__grip)) .lirow__name::after {
   @include unsaved-dot;
@@ -140,27 +138,23 @@ kbd {
   pointer-events: none;
 }
 
-.tf__label > *,
+.field__label > *,
 .pane__head > * {
   order: 2;
 }
 
-.tf__label > :is(.ih, .tf__name, .tf__lead),
+.field__label > :is(.ih, .tf__name, .tf__lead),
 .pane__head > .ih {
   order: 0;
 }
 
-.tf.is-unsaved > .tf__label::after,
-.tf.is-unsaved .sc__label::after,
-.tf.is-unsaved .image__label::after,
+.tf.is-unsaved .field__label::after,
 .pane__head.is-unsaved::after,
 .lirow.is-unsaved:not(:has(.lirow__grip)) .lirow__name::after {
   visibility: visible;
 }
 
-.tf.is-unsaved > .tf__label,
-.tf.is-unsaved .sc__label,
-.tf.is-unsaved .image__label {
+.tf.is-unsaved .field__label {
   color: var(--c-text);
 }
 
@@ -368,13 +362,20 @@ kbd {
 }
 
 .tf {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-label);
   min-width: 0;
   border-radius: var(--radius-md);
 }
 
+// a field's error row brings its own top padding; the field's gap is the one space
+.tf > :global(.error-row) {
+  padding-top: 0;
+}
+
 .tf.is-selected {
-  .tf__label {
+  .field__label {
     color: var(--text-strong);
   }
 
@@ -383,14 +384,15 @@ kbd {
   }
 }
 
-.tf__label {
+// the label row above a field's control (Field's own); the label inside an image or source card
+// keeps its own compact look
+.tf > .field__label {
   @include row(var(--space-2));
   --btn-height: var(--size-label);
   --reset-size: var(--size-label);
   --reset-radius: var(--radius-md);
   --reset-hover-bg: var(--field-hover);
   --reset-hover-color: var(--text-strong);
-  margin-bottom: var(--gap-label);
   height: var(--size-label);
   box-sizing: border-box;
   @include muted;
@@ -404,11 +406,11 @@ kbd {
   min-width: 0;
 }
 
-.tf:focus-within > .tf__label {
+.tf:focus-within > .field__label {
   color: var(--text-strong);
 }
 
-.tf__label > .btn {
+.tf > .field__label > .btn {
   margin-left: auto;
 }
 
@@ -426,7 +428,6 @@ kbd {
 
 .tf__help {
   display: block;
-  margin-top: var(--space-1);
   @include muted;
   color: var(--text-quiet);
   line-height: 16px;

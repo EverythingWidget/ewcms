@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { untrack } from 'svelte';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -164,8 +165,7 @@
     {#if format === 'hex'}
       <div class="pk__hex">
         <span class="pk__affix" aria-hidden="true">#</span>
-        <input
-          class="tf__input"
+        <Input
           aria-label="Hex"
           spellcheck="false"
           maxlength="7"
@@ -179,8 +179,7 @@
     {:else}
       <div class="pk__chans">
         {#each CHANNELS[format] as name, i (name)}
-          <input
-            class="tf__input"
+          <Input
             inputmode="numeric"
             aria-label="{name} (0–{CHANNEL_MAX[format][i]})"
             value={editing === i ? draft : chans[i]}
@@ -280,8 +279,8 @@
     gap: var(--space-1);
   }
 
-  .pk__hex .tf__input,
-  .pk__chans .tf__input {
+  .pk__hex :global(.tf__input),
+  .pk__chans :global(.tf__input) {
     width: 100%;
     height: var(--size-control);
     box-sizing: border-box;
@@ -290,7 +289,7 @@
     text-transform: uppercase;
   }
 
-  .pk__hex .tf__input {
+  .pk__hex :global(.tf__input) {
     padding-left: 20px;
   }
 

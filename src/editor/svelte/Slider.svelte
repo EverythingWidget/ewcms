@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { formatValue, keyValue, shareOf, snap, typedValue, valueAt } from '../lib/slider.js';
 
   let {
@@ -99,9 +100,9 @@
     </span>
     <span class="slider__handle" style:left={pos(at)} aria-hidden="true"></span>
   </div>
-  <input
+  <Input
     {id}
-    class="tf__input slider__box"
+    class="slider__box"
     type="text"
     inputmode="decimal"
     spellcheck="false"
@@ -196,7 +197,7 @@
       0 0 0 4px color-mix(in srgb, var(--c-accent) 18%, transparent);
   }
 
-  .slider__box {
+  :global(.slider__box) {
     box-sizing: content-box;
     width: 4ch;
     height: calc(var(--size-control) - 2 * var(--space-2));
@@ -225,7 +226,7 @@
       border-color: var(--c-text-muted);
     }
 
-    .slider__box {
+    :global(.slider__box) {
       background: var(--field-bg-dim);
       color: var(--c-text-faint);
     }

@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   // A page's slug, typed whole ("people/anna", "people/[person]"), and, for a slug with a
   // [param], the source its items come from: the one pair Add page and page settings share.
   import Field from './Field.svelte';
@@ -30,9 +31,9 @@
     /people/bob/). Moving the page in the menu never changes it.{/snippet}
   <div class="slug__row">
     <span class="slug__base" aria-hidden="true">/</span>
-    <input
+    <Input
       id="{uid}-slug"
-      class={['tf__input', error && 'is-invalid']}
+      invalid={!!error}
       spellcheck="false"
       autocomplete="off"
       placeholder="my-page"
@@ -66,7 +67,7 @@
     @include row(var(--space-1));
     min-height: var(--size-control);
 
-    .tf__input {
+    :global(.tf__input) {
       flex: 1;
       min-width: 0;
       height: var(--size-control);

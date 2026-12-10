@@ -56,7 +56,7 @@
   }
 
   :global(.pane__head .switch),
-  :global(.tf__label > .switch) {
+  :global(.field__label > .switch) {
     margin-left: auto;
   }
 

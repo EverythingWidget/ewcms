@@ -156,7 +156,7 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --gap-fields: 16px;
+  --gap-fields: var(--space-4);
   --gap-rows: 8px;
   --gap-label: var(--space-2);
   --gap-items: 12px;

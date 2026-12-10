@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
@@ -104,8 +105,8 @@
       onclose={() => closeModal('previewModal')}
     />
     <div class="preview-body">
-      <input
-        class="tf__input preview-search"
+      <Input
+        class="preview-search"
         type="search"
         placeholder="Search items"
         aria-label="Search"
@@ -162,7 +163,7 @@
     padding: var(--space-4) var(--space-3);
   }
 
-  .preview-search {
+  :global(.preview-search) {
     box-sizing: border-box;
     width: 100%;
     height: var(--size-control);

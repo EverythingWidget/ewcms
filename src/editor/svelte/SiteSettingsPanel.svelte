@@ -270,7 +270,7 @@
   }
 
   .cookie-fields.is-disabled {
-    :global(.tf__label),
+    :global(.field__label),
     :global(.tf__name) {
       color: var(--c-text-faint);
     }

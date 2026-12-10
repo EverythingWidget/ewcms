@@ -176,9 +176,11 @@ the field shows what. A text field puts the fallback in its `placeholder` (page 
 via `lib/seo-fallback.js`). An image field takes `fallbackImage` (the thumb dimmed at `--o-dim`,
 with its name) and `fallbackNote` ("Using the site’s image (Site settings › SEO)").
 
-- **⚑ Variants: the label class.** `.tf__label` (Field), `.sc__label` (SourceField) and
-  `.image__label` (image field inside a Field). They share the muted look and the unsaved rules
-  in `editor.scss`, but each is declared separately (`SourceField.svelte`, `Field.svelte`).
+- **⚑ Variants: the label class.** ✓ settled (#46): one `.field__label` replaces
+  `.tf__label` (Field), `.sc__label` (SourceField) and `.image__label` (image field inside a
+  Field), and the label rules in `editor.scss` now name only it. A field (`.tf`) is a flex column
+  with one `gap: var(--gap-label)`, so the label, control, help and error row all have the same
+  space; the label and help no longer carry their own margins.
 - **⚑ Variants: explaining a field.** `help` (a line under it, 17 uses), `tip` (an (i) popover, 8),
   a `<Hint>` placed after the field by the caller (for example SeoSection's Noindex line and
   SlugField's note), and placeholder text.
@@ -186,8 +188,12 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
   `https://…`); the fallback value (`Theme's`, a number, the site name, `Using the page’s heading:
   “About”`); `none` / `empty: none` / `—`; an instruction (`Pick…`, `Pick a value`, `+ Property`,
   `+ add property`, `Search items`).
-- **⚑ Variants: hand-made inputs outside Field.** `AddPageModal`, `MakeSyncedModal` and
-  `FirstRunModal` write `<input class="tf__input">` inside a Field's `children`.
+- **⚑ Variants: hand-made inputs outside Field.** ✓ settled (#46): one `Input.svelte` (with
+  the `.tf__input` look; `as="textarea"` and `as="div"` for the other shapes) is used by Field and
+  by every former bare `<input class="tf__input">` (`AddPageModal`, `MakeSyncedModal`,
+  `FirstRunModal`, Media, Sources, Items, Preview and Publish dialogs, ColorPicker, WidgetLayout,
+  Slider, SlugField, ElementsInput). A guard test fails if anything else makes a `.tf__input`
+  element.
 - **Slug note (#45 follow-up):** `SlugField` renders its note line only when there is an error
   or a note. It opens and closes with the shared `grow` transition (height and opacity,
   `--dur-base`), so its space is not reserved.
@@ -379,8 +385,9 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
 - **⚑ Variants: empty-state wording.** "No X yet: how to make one" (Templates, Media, Synced),
   "No items yet. Add one…" (period instead of a colon), "None yet: …", "Nothing found.", "No
   editable content here."
-- **⚑ Variants: a Hint's spacing.** The default bottom margin vs `flush` inside a gapped stack,
-  decided per call.
+- **⚑ Variants: a Hint's spacing.** ✓ settled (#46): a Hint has no margin of its own (default
+  flush); the container's gap spaces it. `flush` is still accepted from callers and changes
+  nothing. Containers without a gap are part of the #46 "Later" margin sweep.
 - **⚑ Variants: a failure message.** A toast (`kind: 'error'`, 11 in main.js), a modal
   (SaveFailedModal), an `ErrorRow` (fields), and a `Hint tone="error"`.
 
@@ -490,23 +497,25 @@ Select 24px, label-row buttons 24px, ListField grip 24px, timeline track 28px, e
 
 ## Variant count
 
-**25 places** still do one thing in more than one way (the ⚑ items above). #63 settled four:
+**22 places** still do one thing in more than one way (the ⚑ items above). #63 settled four:
 back arrow (by place: panel head, window head, popover), close wording, duplicate icon, and small
-uppercase headings (three mixins).
+uppercase headings (three mixins). #46 settled three: the label class, hand-made inputs, and Hint
+spacing. Item 1 (named gap vs space token) is partly settled by #46: `--gap-label` and
+`--gap-fields` stay as names, but are now aliases of `--space-*` tokens.
 
 | # | Topic | Section |
 | --- | --- | --- |
-| 1 | Named gap vs space token | Tokens |
+| 1 | Named gap vs space token (gap tokens are aliases since #46) | Tokens |
 | 2 | Raw px sizes (32px, 48px) next to tokens | Tokens |
 | 3 | Three text sizes for UI copy | Tokens |
 | 4 | Gap vs margin for spacing (52 files with margins) | Layout |
 | 5 | Pushing to the row end (auto margin vs spacer spans) | Layout |
 | 6 | Class block names: abbreviations, words, `ed-` | Class names |
 | 7 | One component defining several blocks / borrowing others | Class names |
-| 8 | Field label class `tf` / `sc` / `image` | Fields |
+| 8 | ~~Field label class `tf` / `sc` / `image`~~ ✓ settled (#46) | Fields |
 | 9 | Explaining a field: help, tip, a Hint after it, placeholder | Fields |
 | 10 | Placeholder wording | Fields |
-| 11 | Hand-made `tf__input` in modals | Fields |
+| 11 | ~~Hand-made `tf__input` in modals~~ ✓ settled (#46) | Fields |
 | 12 | ~~Back arrow: default, ghost, labelled~~ ✓ settled (#63) | Buttons |
 | 13 | Gear: default vs ghost | Buttons |
 | 14 | ~~Close: ×, Close, OK~~ ✓ settled (#63) | Buttons |
@@ -520,7 +529,7 @@ uppercase headings (three mixins).
 | 22 | Nine window widths, two width formulas | Dialogs |
 | 23 | Window header: title only vs ExplorerHead | Dialogs |
 | 24 | Empty-state wording | Hints |
-| 25 | Hint spacing: margin vs flush | Hints |
+| 25 | ~~Hint spacing: margin vs flush~~ ✓ settled (#46) | Hints |
 | 26 | Failure message: toast, modal, ErrorRow, Hint | Hints |
 | 27 | Busy: spinner vs text, "busy" vs "pending" | States |
 | 28 | Icon name with or without `fa-` | Icons |

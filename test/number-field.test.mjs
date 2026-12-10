@@ -53,7 +53,7 @@ test('− is disabled at min, + at max (the shown value, inherited too)', () => 
 test('Field draws a number as the value then − / +, out of the tab order, always there', () => {
   const f = read('src/editor/svelte/Field.svelte');
   assert.match(f, /\{:else if type === 'number'\}\s*<span class=\{\['nf'/);
-  assert.match(f, /class="tf__input nf__input"\s+type="number"/);
+  assert.match(f, /<Input\s+id=\{uid\}\s+class="nf__input"\s+type="number"/);
   assert.match(f, /\{min\}\s+\{max\}\s+\{step\}/);
   assert.match(
     f,

@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import ResetArrow from './ResetArrow.svelte';
   import { onDestroy } from 'svelte';
   import { parseInput as parseValue } from '../../render/property-types.js';
@@ -227,7 +228,7 @@
 >
   {#if !bare && !inner}<svelte:element
       this={labelFor ? 'label' : 'span'}
-      class="tf__label"
+      class="field__label"
       id={labelId}
       for={labelFor}
     >
@@ -339,7 +340,7 @@
         {/if}
       </button>
       <span class="image__info">
-        {#if inner && !bare}<span class="image__label">{label}</span>{/if}
+        {#if inner && !bare}<span class="field__label">{label}</span>{/if}
         <span class="image__name" title={own ? imageName(own, imageKeys(media)) : undefined}
           >{own
             ? imageName(own, imageKeys(media))
@@ -396,19 +397,20 @@
   {:else if type === 'boolean'}
     <!-- the switch is in the label row -->
   {:else if type === 'multiline'}
-    <textarea
+    <Input
+      as="textarea"
       id={uid}
-      class={['tf__input', invalid && 'is-invalid']}
+      {invalid}
       {placeholder}
-      {@attach show(own)}
+      attach={[show(own)]}
       {onfocus}
       onblur={flushTyped}
-      {oninput}></textarea>
+      {oninput} />
   {:else if type === 'number'}
     <span class={['nf', invalid && 'is-invalid']}>
-      <input
+      <Input
         id={uid}
-        class="tf__input nf__input"
+        class="nf__input"
         type="number"
         aria-label={bare ? label : undefined}
         spellcheck={false}
@@ -417,8 +419,8 @@
         {step}
         {placeholder}
         {disabled}
-        bind:this={numEl}
-        {@attach show(own)}
+        bind:element={numEl}
+        attach={[show(own)]}
         {onfocus}
         {oninput}
       />
@@ -446,15 +448,15 @@
       </span>
     </span>
   {:else}
-    <input
+    <Input
       id={uid}
-      class={['tf__input', invalid && 'is-invalid']}
+      {invalid}
       type={type === 'date' ? type : 'text'}
       aria-label={bare ? label : undefined}
       spellcheck={true}
       list={suggestions.length ? `${uid}-list` : undefined}
       {placeholder}
-      {@attach show(own)}
+      attach={[show(own)]}
       {onfocus}
       onblur={flushTyped}
       {onkeydown}
@@ -602,13 +604,13 @@
     line-height: 16px;
   }
 
-  .image__label {
+  .field__label {
     @include row(var(--space-2));
     @include muted;
     color: var(--text-quiet);
   }
 
-  .image__label,
+  .field__label,
   .image__name,
   .image__meta {
     @include ellipsis;

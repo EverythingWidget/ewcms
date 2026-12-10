@@ -1,4 +1,6 @@
 <script>
+  // #46: a Hint has no margin of its own; the container's gap spaces it. (`flush` is still accepted
+  // from callers that passed it, and changes nothing.)
   let { tone = 'default', flush = false, class: cls, children, ...rest } = $props();
   const boxed = $derived(tone === 'warn' || tone === 'error');
   const role = $derived(tone === 'warn' ? 'status' : tone === 'error' ? 'alert' : undefined);
@@ -17,17 +19,13 @@
 
 <style lang="scss">
   :global(:where(.hint)) {
-    margin: 0 0 var(--space-3);
+    margin: 0;
     color: var(--c-text-muted);
   }
 
   .hint {
     font-size: var(--fs-sm);
     line-height: 16px;
-  }
-
-  .hint--flush {
-    margin: 0;
   }
 
   .hint--warn,

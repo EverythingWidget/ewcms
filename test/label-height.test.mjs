@@ -1,5 +1,5 @@
 // A field's label row is exactly --size-label (24px), never taller. Buttons in it take that
-// height from context (--btn-height, set by .tf__label), with no size or small prop.
+// height from context (--btn-height, set by .field__label), with no size or small prop.
 // The (i) stays 16px, the unsaved dot 6px, a Switch in the label 20px.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ test('label row is exactly --size-label and sets the button-height context', () 
   const tokens = read('src/editor/styles/_tokens.scss');
   assert.match(tokens, /--size-label:\s*24px;/);
   const editor = read('src/editor/styles/editor.scss');
-  const at = editor.search(/^\.tf__label \{/m);
+  const at = editor.search(/^\.tf > \.field__label \{/m);
   const label = editor.slice(at);
   const block = label.slice(0, label.indexOf('\n}'));
   assert.match(block, /height:\s*var\(--size-label\);/);
@@ -45,7 +45,7 @@ test('label-row reset is a 24×24 ghost; its slot is reserved; card-bar reset st
   assert.match(field, /\{#if reset\}/);
   assert.doesNotMatch(field, /\{#if reset\?\.on\}/);
 
-  const at = editor.search(/^\.tf__label \{/m);
+  const at = editor.search(/^\.tf > \.field__label \{/m);
   const block = editor.slice(at, editor.indexOf('\n}', at));
   assert.match(block, /--reset-size:\s*var\(--size-label\);/);
   assert.match(block, /--reset-radius:\s*var\(--radius-md\);/);

@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { closeOnOutsideClick } from '../lib/modal.js';
   import { contentPath } from '../../render/files.js';
   import Button from './Button.svelte';
@@ -162,11 +163,11 @@
       {/if}
       {#if toCommit}
         <Field label="Commit message" wrap>
-          <textarea
-            class="tf__input"
-            bind:this={textarea}
+          <Input
+            as="textarea"
+            bind:element={textarea}
             bind:value={message}
-            oninput={() => (touched = true)}></textarea>
+            oninput={() => (touched = true)} />
         </Field>
       {/if}
     {/if}

@@ -30,6 +30,18 @@ the markup again.
   <script>import Field from './Field.svelte';</script>
   <Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />
   ```
+
+- **A text input with the field look (#46)**: `Input.svelte`. The one `.tf__input` element: Field's
+  own text, multiline and number inputs, and every bare input (modals, search boxes, the colour
+  picker's hex and channels, the slider's number box, the slug, the properties input). `as` is
+  `input` (default), `textarea` or `div` (contenteditable). `invalid` marks it, `bind:value` and
+  `bind:element` bind the value and the element, `attach={[…]}` takes the attachments a caller
+  would put on the element. Guard: `test/input-unify.test.mjs`.
+
+  ```svelte
+  <script>import Input from './Input.svelte';</script>
+  <Input bind:value={title} aria-label="Title" />
+  ```
 - **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `help` (a line under), `error` (a validation ErrorRow under it), `tip` (an (i) after the label), `reset` (when passed, its 24px, `--size-label`, is always reserved, hidden when off), `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
   ```svelte
   <script>import Field from './Field.svelte'; import Select from './Select.svelte';</script>
@@ -89,7 +101,7 @@ the markup again.
   <script>import InfoHelp from './InfoHelp.svelte';</script>
   <InfoHelp label="About Sources">Sources are lists the site reads.</InfoHelp>
   ```
-- **A line of explanation, an empty state, a warning or an error**: `Hint.svelte`. One size (11px on 16px lines), no `small`. `tone` default (muted text: no box, no icon), `warn` (amber) or `error` (red): a box with a triangle, `role` status / alert; `flush` for margin 0. A button inside is a whole-line link. `<Hint>Edits apply to: {scope}.</Hint>`; `<Hint tone="warn">{w}</Hint>`. Next to a field use `Field`'s `help` / `tip` instead. Never `class="hint"`.
+- **A line of explanation, an empty state, a warning or an error**: `Hint.svelte`. One size (11px on 16px lines), no `small`. `tone` default (muted text: no box, no icon), `warn` (amber) or `error` (red): a box with a triangle, `role` status / alert; no margin of its own (since #46): the container's gap spaces it. A button inside is a whole-line link. `<Hint>Edits apply to: {scope}.</Hint>`; `<Hint tone="warn">{w}</Hint>`. Next to a field use `Field`'s `help` / `tip` instead. Never `class="hint"`.
   ```svelte
   <script>import Hint from './Hint.svelte';</script>
   <Hint>Edits apply to: {scope}.</Hint>

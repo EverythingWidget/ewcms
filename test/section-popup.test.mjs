@@ -50,7 +50,8 @@ test('Height and Width sit side by side without overlapping in the 380px pop-up'
   // (380px, 12px padding each side); still fit if a scrollbar takes ~15px
   const tokens = src('styles/_tokens.scss');
   const space3 = Number(tokens.match(/--space-3: (\d+)px/)[1]);
-  const gap = Number(tokens.match(/--gap-fields: (\d+)px/)[1]);
+  assert.match(tokens, /--gap-fields: var\(--space-4\);/);
+  const gap = Number(tokens.match(/--space-4: (\d+)px/)[1]);
   const buttons = src('svelte/SegmentedControl.svelte').match(
     /:global\(\.hset__btn\) \{[\s\S]*?width: (\d+)px;/,
   )[1];

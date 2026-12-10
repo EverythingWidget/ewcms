@@ -22,10 +22,10 @@ test('the dot is unsaved: yellow (the top bar\'s), the prop and class named unsa
 });
 
 test('a field\'s dot: after its label and (i), its room always kept, the row\'s end items after it', () => {
-  assert.match(scss, /\.tf__label::after,[^{]*\{\s*@include unsaved-dot;\s*content: '';\s*order: 1;\s*visibility: hidden;/);
-  assert.match(scss, /\.tf__label > \*,\s*\.pane__head > \* \{\s*order: 2;/);
-  assert.match(scss, /\.tf__label > :is\(\.ih, \.tf__name, [^)]*\)[^{]*\{\s*order: 0;/);
-  assert.match(scss, /\.tf\.is-unsaved > \.tf__label::after,[^{]*\{\s*visibility: visible;/);
+  assert.match(scss, /\.field__label::after,[^{]*\{\s*@include unsaved-dot;\s*content: '';\s*order: 1;\s*visibility: hidden;/);
+  assert.match(scss, /\.field__label > \*,\s*\.pane__head > \* \{\s*order: 2;/);
+  assert.match(scss, /\.field__label > :is\(\.ih, \.tf__name, [^)]*\)[^{]*\{\s*order: 0;/);
+  assert.match(scss, /\.tf\.is-unsaved \.field__label::after,[^{]*\{\s*visibility: visible;/);
   // a card's: after its title, kept too
   const card = svelte('Card');
   assert.match(card, /<span class="card__title">\{title\}<\/span>/);
@@ -36,7 +36,7 @@ test('a field\'s dot: after its label and (i), its room always kept, the row\'s 
 
 test('a ListItemRow without a grip: the same reserved ::after after the name, not a far-right copy', () => {
   // share Field / pane's ::after in editor.scss; the name is only as wide as the title
-  assert.match(scss, /\.tf__label::after,[^{]*\.lirow:not\(:has\(\.lirow__grip\)\) \.lirow__name::after [^{]*\{\s*@include unsaved-dot;/);
+  assert.match(scss, /\.field__label::after,[^{]*\.lirow:not\(:has\(\.lirow__grip\)\) \.lirow__name::after [^{]*\{\s*@include unsaved-dot;/);
   assert.match(
     scss,
     /\.pane__head\.is-unsaved::after,\s*\.lirow\.is-unsaved:not\(:has\(\.lirow__grip\)\) \.lirow__name::after \{\s*visibility: visible;/,

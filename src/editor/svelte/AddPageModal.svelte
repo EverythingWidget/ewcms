@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { tick, untrack } from 'svelte';
   import { closeModal } from './modals.svelte.js';
   import Modal from './Modal.svelte';
@@ -95,7 +96,7 @@
   <div class="add-page-modal__fields">
     {#if !param}
       <Field label="Title" wrap>
-        <input class="tf__input" bind:value={title} placeholder="My page" />
+        <Input bind:value={title} placeholder="My page" />
       </Field>
     {/if}
     <SlugField

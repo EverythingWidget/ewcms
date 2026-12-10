@@ -130,7 +130,7 @@ test('Set as home page: the "home" pages op for its page; not offered on the hom
 test("a dropdown's 'all' link field says where the link is: at the top", () => {
   const f = setup();
   f.fire(f.rowOf('Photography').querySelector('.prow__open'), 'dblclick');
-  const labels = [...document.querySelectorAll('.spop .tf__label')].map((l) => l.textContent);
+  const labels = [...document.querySelectorAll('.spop .field__label')].map((l) => l.textContent);
   const all = labels.find((t) => /dropdown/.test(t) && /Link to the page/.test(t));
   assert.ok(all, labels.join(' | '));
   assert.match(all, /top of the dropdown/);

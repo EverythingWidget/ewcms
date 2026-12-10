@@ -1,4 +1,5 @@
 <script>
+  import Input from './Input.svelte';
   import { closeModal, modal } from './modals.svelte.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -43,7 +44,7 @@
       A name and a language to start with. Both can be changed later in Site settings; the brand color lives in the theme.
     </Hint>
     <Field label="Site name" wrap>
-      <input class="tf__input" bind:value={name} placeholder="My site" />
+      <Input bind:value={name} placeholder="My site" />
     </Field>
     <Field label="Language" labelFor="{uid}-lang">
       <Select id="{uid}-lang" bind:value={lang} options={languageOptions()} />

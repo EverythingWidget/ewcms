@@ -73,7 +73,7 @@
         </span>
       {/if}
       <span class="sc__text">
-        <span class="sc__label" id="{uid}-label">{label}</span>
+        <span class="field__label" id="{uid}-label">{label}</span>
         <span class="sc__name">{card ? card.name : items_ ? 'No item' : (none ?? 'No list')}</span>
         {#if card}<span class="sc__meta">{card.meta}</span>{/if}
       </span>
@@ -154,13 +154,13 @@
     line-height: 16px;
   }
 
-  .sc__label {
+  .field__label {
     @include row(var(--space-2));
     @include muted;
     color: var(--text-quiet);
   }
 
-  .sc__label,
+  .field__label,
   .sc__name,
   .sc__meta {
     @include ellipsis;

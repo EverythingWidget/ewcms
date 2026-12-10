@@ -34,7 +34,7 @@ test('inherit: the control is dimmed and inert; dim: dimmed but editable', () =>
     /\.tf\.is-inherit > \.tf__ctrl,\s*\.tf\.is-dim > \.tf__ctrl \{\s*opacity: var\(--o-disabled\);/,
   );
   // the label is not in the dimmed wrapper
-  const labelAt = field.indexOf('class="tf__label"');
+  const labelAt = field.indexOf('class="field__label"');
   const ctrlAt = field.indexOf('class="tf__ctrl"');
   assert.ok(labelAt > 0 && ctrlAt > labelAt, 'the label is outside tf__ctrl');
 });

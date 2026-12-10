@@ -40,7 +40,7 @@ function field(props) {
 
 test('a plain slug: the Slug field alone, its typing reported whole', () => {
   const f = field({ value: 'people/anna' });
-  const labels = [...f.target.querySelectorAll('.tf__label, label')].map((l) =>
+  const labels = [...f.target.querySelectorAll('.field__label, label')].map((l) =>
     l.textContent.trim(),
   );
   assert.ok(
@@ -58,7 +58,7 @@ test('a plain slug: the Slug field alone, its typing reported whole', () => {
 
 test("a [param] slug: the source picker next to it, with the site's sources", () => {
   const f = field({ value: 'people/[person]', source: 'places' });
-  const labels = [...f.target.querySelectorAll('.tf__label, label')].map((l) =>
+  const labels = [...f.target.querySelectorAll('.field__label, label')].map((l) =>
     l.textContent.trim(),
   );
   assert.ok(
@@ -109,7 +109,7 @@ test('page settings: "Has its own page" shows for a page with pages under its sl
     document.body.append(target);
     const app = mount(PageSlug, { target, props: { live, file, actions: {} } });
     flushSync();
-    const label = [...target.querySelectorAll('.tf__label')].find((l) =>
+    const label = [...target.querySelectorAll('.field__label')].find((l) =>
       /Has its own page/.test(l.textContent),
     );
     return { target, label, done: () => (unmount(app), target.remove()) };
