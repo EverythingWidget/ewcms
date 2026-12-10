@@ -26,4 +26,5 @@ the commands and the workspace. Breaking changes are in [CHANGELOG.md](../CHANGE
 | [theme.md](theme.md) | The site's `theme/`, theme values, look notes |
 | [COLORS.md](COLORS.md) | Palette, role colors and smart colors in a site's CSS |
 | [tooling.md](tooling.md) | Bun, tests, linting, the workflow for coding jobs, screenshots, mockups |
+| [editor-style-guide.md](editor-style-guide.md) | How the editor looks and is built today, with every place that does one thing several ways |
 | [building-blocks.md](building-blocks.md) | The editor UI components to use, one per job |

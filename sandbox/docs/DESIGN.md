@@ -1,5 +1,7 @@
 # Mock design rules and the current section card
 
+How the real editor looks today (tokens, fields, buttons, dialogs, wording): [editor-style-guide.md](../../docs/editor-style-guide.md). This page only adds the mockup rules.
+
 Read only when a mock restyles something: the rules every mock follows, and how the section card was decided and built.
 
 ## Design rules

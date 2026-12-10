@@ -1,5 +1,7 @@
 # Editor building blocks
 
+Looks, spacing, wording and the places that still do one thing several ways: [editor-style-guide.md](editor-style-guide.md).
+
 For each UI job in the editor (`src/editor/svelte`) there is **one** component. Use it; do not write
 the markup again.
 
