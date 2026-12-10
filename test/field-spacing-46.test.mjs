@@ -17,14 +17,14 @@ const rule = (css, sel) => {
 };
 
 test('the field is a flex column with the one label gap; label and help have no margins', () => {
-  const tf = rule(editor, '.tf');
+  const tf = rule(editor, '.field');
   assert.match(tf, /display: flex;/);
   assert.match(tf, /flex-direction: column;/);
   assert.match(tf, /gap: var\(--gap-label\);/);
-  assert.doesNotMatch(rule(editor, '.tf > .field__label'), /margin/);
-  assert.doesNotMatch(rule(editor, '.tf__help'), /margin/);
+  assert.doesNotMatch(rule(editor, '.field > .field__label'), /margin/);
+  assert.doesNotMatch(rule(editor, '.field__help'), /margin/);
   // the error row's own top padding is cancelled inside a field, so the gap is the only space
-  assert.match(rule(editor, '.tf > :global(.error-row)'), /padding-top: 0;/);
+  assert.match(rule(editor, '.field > :global(.error-row)'), /padding-top: 0;/);
 });
 
 test('gap tokens: --gap-fields and --gap-label are aliases of --space-* tokens, on the 4px grid', () => {
@@ -41,7 +41,7 @@ test('one label class: .field__label; no .tf__label, .sc__label or .image__label
   for (const f of all) {
     assert.doesNotMatch(read(f), /(?<![\w-])(tf|sc|image)__label(?![\w-])/, f);
   }
-  assert.match(read(DIR + 'SourceField.svelte'), /class="field__label"/);
+  assert.match(read(DIR + 'SourceField.svelte'), /class="field__label source-field__label"/);
   assert.match(read(DIR + 'Field.svelte'), /class="field__label"/);
 });
 
@@ -65,10 +65,10 @@ test('a text field with help and an error: label, control, help and error are th
     props: { label: 'Title', value: 'About', help: 'Shown in search results', error: 'Too long' },
   });
   flushSync();
-  const tf = target.querySelector('.tf');
+  const tf = target.querySelector('.field');
   const kids = [...tf.children].map((c) => c.className.split(' ')[0]);
-  assert.deepEqual(kids, ['field__label', 'tf__ctrl', 'tf__help', 'error-row']);
-  assert.equal(tf.querySelector('.tf__ctrl input').classList.contains('tf__input'), true);
-  assert.match(tf.querySelector('.tf__help').textContent, /Shown in search results/);
+  assert.deepEqual(kids, ['field__label', 'field__ctrl', 'field__help', 'error-row']);
+  assert.equal(tf.querySelector('.field__ctrl input').classList.contains('field__input'), true);
+  assert.match(tf.querySelector('.field__help').textContent, /Shown in search results/);
   assert.match(tf.querySelector('.error-row').textContent, /Too long/);
 });

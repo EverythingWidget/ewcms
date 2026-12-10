@@ -1,5 +1,5 @@
 // One reset arrow: ResetArrow.svelte. Field and ColorElement use it. A hand-written
-// rotate-left reset button, or a second copy of its look (.tf__reset / .crole__reset), fails.
+// rotate-left reset button, or a second copy of its look (.field__reset / .color-element__role-reset), fails.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -21,7 +21,7 @@ test('no hand-written reset copy outside ResetArrow', () => {
   const copies = [];
   for (const f of files) {
     const s = read(dir + f);
-    if (/\.tf__reset\b|\.crole__reset\b/.test(s)) copies.push(f + ' styles');
+    if (/\.field__reset\b|\.color-element__role-reset\b/.test(s)) copies.push(f + ' styles');
     // a raw button whose icon is rotate-left, the reset arrow
     if (/<button[\s\S]{0,400}fa-rotate-left/.test(s)) copies.push(f + ' markup');
   }

@@ -115,7 +115,7 @@
     live.store.set(file, '/items', [...now, newItem(now, schema)], { source: 'panel' });
     if (narrow) detailOpen = true;
     await tick();
-    dialog.querySelector('.tf__input:not([disabled])')?.focus();
+    dialog.querySelector('.field__input:not([disabled])')?.focus();
   }
 
   function remove() {
@@ -265,7 +265,7 @@
     detailOpen = false;
     tick().then(() =>
       dialog
-        ?.querySelector('.sources-list .list-item-row.is-sel .list-item-row__main, .sources-list .list-item-row__main')
+        ?.querySelector('.sources-modal__list .list-item-row.is-selected .list-item-row__main, .sources-modal__list .list-item-row__main')
         ?.focus(),
     );
   }
@@ -299,13 +299,13 @@
     const at = fields.find((f) => f.key === ui.sources.property);
     const field = at && dialog.querySelector(`[data-edit="${CSS.escape(at.edit)}"]`);
     if (!field) return void (file || dialog.querySelector('.list-item-row__main')?.focus());
-    const pane = field.closest('.sources-detail');
+    const pane = field.closest('.sources-modal__detail');
     if (pane) {
       const top =
         field.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
       pane.scrollTop = Math.max(0, top - pane.clientHeight / 3);
     }
-    field.querySelector('.tf__input, button')?.focus({ preventScroll: true });
+    field.querySelector('.field__input, button')?.focus({ preventScroll: true });
   }
   const ready = () => live.loaded;
 </script>
@@ -326,8 +326,8 @@
       back=""
       onclose={() => closeModal('sources')}
     />
-    <div class="sources-files-wrap">
-      <header class="row sources-files__head">
+    <div class="sources-modal__files-wrap">
+      <header class="row sources-modal__files-head">
         <span
           >{plural(files.length, 'source')}<InfoHelp label="About Sources"
             >Each source holds items, such as people or places. Every item has one key, its
@@ -340,11 +340,11 @@
         >
       </header>
       {#if creating}
-        <div class="sources-files__new">
+        <div class="sources-modal__files-new">
           <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
         </div>
       {/if}
-      <ul class="list sources-files" aria-label="Sources">
+      <ul class="list sources-modal__files" aria-label="Sources">
         {#each files as f (f)}
           {@const items = live.current(f)?.items}
           <li>
@@ -407,7 +407,7 @@
         />
       {/snippet}
       {#snippet listPane()}
-        <nav class="sources-list" aria-label={tab === 'items' ? 'Items' : 'Properties'}>
+        <nav class="sources-modal__list" aria-label={tab === 'items' ? 'Items' : 'Properties'}>
           <Tabs
             tabs={TABS}
             value={tab}
@@ -417,7 +417,7 @@
             fill
           />
           {#if tab === 'properties'}
-            <header class="row sources-list__head">
+            <header class="row sources-modal__list-head">
               <span
                 >{props.length}
                 {props.length === 1 ? 'property' : 'properties'}<InfoHelp label="About properties"
@@ -438,7 +438,7 @@
               </Hint>
             {/if}
             {#if adding}
-              <form class="sources-add" aria-label="Add property" onsubmit={addProperty}>
+              <form class="sources-modal__add" aria-label="Add property" onsubmit={addProperty}>
                 <Field label="Label" wrap>
                   <Input
                     bind:value={newLabel}
@@ -457,7 +457,7 @@
                 <Hint>
                   Key <code>{propertyKeyOf(newLabel, keys)}</code> · fixed once added, templates use it
                 </Hint>
-                <div class="sources-add__actions">
+                <div class="sources-modal__add-actions">
                   <Button onclick={() => ((adding = false), (newLabel = ''))}>Cancel</Button>
                   <Button type="submit" variant="primary" disabled={!newLabel.trim()}
                     >Add property</Button
@@ -465,7 +465,7 @@
                 </div>
               </form>
             {/if}
-            <div class="list sources-list__items" role="list" bind:this={propsEl}>
+            <div class="list sources-modal__list-items" role="list" bind:this={propsEl}>
               {#each props as f, i (f.key)}
                 {@const lifted = pdrag?.moving && pdrag.j === i}
                 <ListItemRow
@@ -491,7 +491,7 @@
               {/each}
             </div>
           {:else if isList}
-            <header class="row sources-list__head">
+            <header class="row sources-modal__list-head">
               <span
                 >{plural(list.length, 'item')}<InfoHelp label="About the order"
                   ><b>Order</b>: every List of this source shows its items in this order. Drag a
@@ -500,7 +500,7 @@
               >
               <Button icon="plus" onclick={add}>Add</Button>
             </header>
-            <div class="list sources-list__items" role="list" bind:this={itemsEl}>
+            <div class="list sources-modal__list-items" role="list" bind:this={itemsEl}>
               {#each list as it, i (i)}
                 {@const lifted = drag?.moving && drag.j === i}
                 <ListItemRow
@@ -526,7 +526,7 @@
               {/each}
             </div>
             {#if list.length !== base.length}
-              <Hint class="sources-list__note">
+              <Hint class="sources-modal__list-note">
                 Added and deleted items show in the preview after Save.
               </Hint>
             {/if}
@@ -536,13 +536,13 @@
         </nav>
       {/snippet}
       {#snippet detailPane()}
-        <section class="sources-detail">
+        <section class="sources-modal__detail">
           {#if tab === 'properties'}
             {#if !prop}
               <Hint>No properties yet. Add one on the left.</Hint>
             {:else}
-              <header class="sources-detail__head">
-                <h4 class="sources-item__title">{prop.label || prop.key}</h4>
+              <header class="sources-modal__detail-head">
+                <h4 class="sources-modal__item-title">{prop.label || prop.key}</h4>
                 {#if confirmingProp}
                   <span class="confirm">
                     {plural(propUses, 'item')}
@@ -582,8 +582,8 @@
           {:else if !item}
             <Hint>No items yet. Add one on the left.</Hint>
           {:else}
-            <header class="sources-detail__head">
-              <h4 class="sources-item__title">{itemName(item, schema)}</h4>
+            <header class="sources-modal__detail-head">
+              <h4 class="sources-modal__item-title">{itemName(item, schema)}</h4>
               {#if confirming}
                 <span class="confirm">
                   Delete {itemName(item, schema)}?
@@ -684,25 +684,25 @@
     }
   }
 
-  .sources-files-wrap {
+  .sources-modal__files-wrap {
     grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
 
-  .sources-files__head {
+  .sources-modal__files-head {
     justify-content: space-between;
     padding: var(--space-4) var(--space-4) 0;
     @include muted;
     @include heading-caps;
   }
 
-  .sources-files__new {
+  .sources-modal__files-new {
     padding: var(--space-3) var(--space-3) 0;
   }
 
-  .sources-add {
+  .sources-modal__add {
     @include stack(var(--space-3));
     margin-bottom: var(--space-3);
     padding: var(--space-3);
@@ -710,12 +710,12 @@
     background: var(--c-surface-2);
   }
 
-  .sources-add__actions {
+  .sources-modal__add-actions {
     @include row(var(--space-2));
     justify-content: flex-end;
   }
 
-  .sources-files {
+  .sources-modal__files {
     flex: 1;
     min-height: 0;
     align-content: start;
@@ -724,26 +724,26 @@
     padding: var(--space-4) var(--space-3) 20px;
   }
 
-  .sources-list {
+  .sources-modal__list {
     overflow: auto;
     padding: var(--space-4) var(--space-3) 20px;
   }
 
-  .sources-list__head {
+  .sources-modal__list-head {
     justify-content: space-between;
     padding: 0 var(--space-2) var(--space-3);
     @include muted;
     @include heading-caps;
   }
 
-  .sources-list__items {
+  .sources-modal__list-items {
     gap: var(--space-1);
   }
-  :global(.sources-list__note) {
+  :global(.sources-modal__list-note) {
     margin: var(--space-3) var(--space-2) 0;
   }
 
-  .sources-detail {
+  .sources-modal__detail {
     container-type: inline-size;
     overflow: auto;
     padding: var(--space-4) var(--space-5) var(--space-5);
@@ -751,24 +751,24 @@
     align-content: start;
   }
 
-  .sources-detail__head {
+  .sources-modal__detail-head {
     @include row(var(--space-3));
     min-height: var(--size-control);
     margin-bottom: var(--space-1);
 
-    .sources-item__title {
+    .sources-modal__item-title {
       flex: 1;
       min-width: 0;
       @include heading-caps;
     }
   }
 
-  .sources-detail :global(.tf__input:disabled) {
+  .sources-modal__detail :global(.field__input:disabled) {
     color: var(--c-text-muted);
     cursor: not-allowed;
   }
 
-  .sources-item__title {
+  .sources-modal__item-title {
     margin: 0;
     @include heading-caps;
     color: var(--c-text);

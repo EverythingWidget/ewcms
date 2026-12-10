@@ -232,7 +232,7 @@ test('the pop-up: Layout | Style tabs, the last one kept for every section', () 
   assert.match(pop, /<SectionSettings \{live\} \{bridge\} \{file\} \{at\} \{sections\} \/>/);
   assert.match(pop, /<SectionStyle \{live\} \{file\} \{at\} \{sections\} \/>/);
   // both panes in one cell (no jump on a switch), hidden without opacity
-  assert.match(pop, /\.sec-pane \{\s*grid-area: 1 \/ 1;/);
+  assert.match(pop, /\.section-popup__pane \{\s*grid-area: 1 \/ 1;/);
   assert.doesNotMatch(pop.split('<style')[1], /opacity/);
 });
 

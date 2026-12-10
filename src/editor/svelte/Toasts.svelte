@@ -13,14 +13,14 @@
 </script>
 
 <section
-  class="ed-toasts"
+  class="toasts"
   aria-label="Notifications"
   aria-live="polite"
   popover="manual"
   bind:this={box}
 >
   {#each toasts as t (t.id)}
-    <p class="toast toast--{t.kind}">
+    <p class="toasts__toast toast--{t.kind}">
       {t.text}
       {editorNames(t.files)}
       {t.note}
@@ -31,7 +31,7 @@
         </a>
       {/if}
       {#if t.action}
-        <span class="toast__action"
+        <span class="toasts__toast-action"
           ><Button
             label={t.action.label}
             onclick={() => {
@@ -55,7 +55,7 @@
     }
   }
 
-  .ed-toasts {
+  .toasts {
     position: fixed;
     inset: auto auto 24px 24px;
     margin: 0;
@@ -68,7 +68,7 @@
     max-width: min(460px, calc(100vw - var(--panel-w) - 72px));
   }
 
-  .toast {
+  .toasts__toast {
     position: relative;
     margin: 0;
     padding: var(--space-3) 36px var(--space-3) var(--space-4);
@@ -95,13 +95,13 @@
     }
   }
 
-  .toast__action {
+  .toasts__toast-action {
     display: inline-block;
     margin-left: var(--space-2);
     vertical-align: middle;
   }
 
-  .toast > :global(.btn) {
+  .toasts__toast > :global(.button) {
     position: absolute;
     top: 8px;
     right: 8px;

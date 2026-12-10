@@ -41,7 +41,7 @@
 
   let root = $state();
   export function focus() {
-    const el = root?.querySelector('input.tf__input') || root?.querySelector('button.select');
+    const el = root?.querySelector('input.field__input') || root?.querySelector('button.select');
     el?.focus();
     el?.select?.();
   }
@@ -209,7 +209,7 @@
     @include row(var(--space-2));
   }
 
-  .link-field__row > :global(.tf),
+  .link-field__row > :global(.field),
   .link-field__row > :global(.select) {
     flex: 1;
     min-width: 0;

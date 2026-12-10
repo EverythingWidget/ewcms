@@ -52,7 +52,7 @@
     if (el.closest?.('.list-item-row__grip')) return '.list-item-row__grip';
     const actions = el.closest?.('.list-item-row__actions');
     if (actions) {
-      const btns = [...actions.querySelectorAll('.btn')];
+      const btns = [...actions.querySelectorAll('.button')];
       const i = btns.findIndex((b) => b === el || b.contains(el));
       return i >= 0 ? { actions: i } : '.list-item-row__main';
     }
@@ -61,7 +61,7 @@
 
   function focusControl(row, which) {
     if (which && typeof which === 'object' && 'actions' in which) {
-      const btns = row.querySelectorAll('.list-item-row__actions .btn');
+      const btns = row.querySelectorAll('.list-item-row__actions .button');
       return (btns[which.actions] || row.querySelector('.list-item-row__main'))?.focus();
     }
     return (row.querySelector(which) || row.querySelector('.list-item-row__main'))?.focus();
@@ -97,7 +97,7 @@
   class={[
     'list-item-row',
     tone === 'modal' && 'list-item-row--modal',
-    selected && 'is-sel',
+    selected && 'is-selected',
     active && 'is-active',
     update && 'is-update',
     unsaved && 'is-unsaved',
@@ -186,7 +186,7 @@
       box-shadow: inset 0 0 0 1px var(--c-line-hover);
     }
 
-    &.is-sel {
+    &.is-selected {
       box-shadow: inset 0 0 0 1px var(--c-line-peek);
     }
 
@@ -291,8 +291,8 @@
   .list-item-row__main:focus-visible,
   .list-item-row__grip:focus,
   .list-item-row__grip:focus-visible,
-  .list-item-row :global(.btn:focus),
-  .list-item-row :global(.btn:focus-visible) {
+  .list-item-row :global(.button:focus),
+  .list-item-row :global(.button:focus-visible) {
     outline: none;
     box-shadow: none;
   }
@@ -340,13 +340,13 @@
     font-size: var(--fs-2xs);
   }
 
-  .list-item-row :global(.btn) {
+  .list-item-row :global(.button) {
     align-self: center;
     flex: none;
   }
 
   .list-item-row {
-    @include row-actions('.list-item-row__actions > :global(.btn)');
+    @include row-actions('.list-item-row__actions > :global(.button)');
   }
 
   .list-item-row__dot {
@@ -383,12 +383,12 @@
     background: none;
     box-shadow: none;
 
-    &:hover:not(.is-sel, .is-lifted, .is-soon-row) {
+    &:hover:not(.is-selected, .is-lifted, .is-soon-row) {
       background: var(--c-lirow-hover);
       box-shadow: none;
     }
 
-    &.is-sel {
+    &.is-selected {
       background: var(--c-lirow-sel);
       box-shadow: none;
     }

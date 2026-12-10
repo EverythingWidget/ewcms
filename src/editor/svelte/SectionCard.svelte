@@ -111,7 +111,7 @@
 {/snippet}
 
 {#snippet list()}
-  <ul class="widgets" aria-label="Widgets of {title}" bind:this={listEl}>
+  <ul class="section-card__widgets" aria-label="Widgets of {title}" bind:this={listEl}>
     {#each widgets as widget, j (widget.id)}
       {@const mo = motion ? motionOf(widget, j) : null}
       <WidgetRow
@@ -192,7 +192,7 @@
     text-transform: none;
   }
 
-  :global(.card[data-card].is-off) .widgets {
+  :global(.card[data-card].is-off) .section-card__widgets {
     opacity: var(--o-dim);
   }
 
@@ -201,7 +201,7 @@
     overflow: visible;
   }
 
-  .widgets {
+  .section-card__widgets {
     @include stack(var(--gap-rows));
     margin: 0;
     padding: 0;

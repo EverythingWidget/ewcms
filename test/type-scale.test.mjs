@@ -312,21 +312,21 @@ test('Theme › Typography: a row per style with its tag, Preview / Close previe
   assert.match(panel, /`\$\{label\} \(\$\{name\}\)`/);
   assert.match(panel, /key: `text:\$\{THEME\}#\/typography\/fonts\/\$\{role\}`/);
   assert.match(panel, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(panel, /\.style-font \{[^}]*margin-top: var\(--gap-fields\)/);
+  assert.match(panel, /\.theme-panel__style-font \{[^}]*margin-top: var\(--gap-fields\)/);
   assert.match(read('src/editor/svelte/Field.svelte'), /placeholder=\{placeholder \|\| 'Pick…'\}/);
   assert.match(panel, /specimen \? 'Close preview' : 'Preview'/);
   assert.match(panel, /actions\.showSpecimen\(!specimen\)/);
   // Preview is full width, under the hint, above Display font
-  const previewAt = panel.indexOf('class="preview"');
+  const previewAt = panel.indexOf('class="theme-panel__preview"');
   const fontsAt = panel.indexOf('{#each TYPE_RESERVED.fonts');
-  const stylesAt = panel.indexOf('class="styles"');
+  const stylesAt = panel.indexOf('class="theme-panel__styles"');
   assert.ok(previewAt > 0 && previewAt < fontsAt && fontsAt < stylesAt, [previewAt, fontsAt, stylesAt].join(' '));
-  assert.match(panel, /\.preview :global\(\.btn\) \{[^}]*width: 100%/);
+  assert.match(panel, /\.theme-panel__preview :global\(\.button\) \{[^}]*width: 100%/);
   // style group titles: 14px, medium, the regular text colour
-  assert.match(panel, /class="style-name"/);
-  assert.match(panel, /\.style-name \{[^}]*font-size: var\(--fs-md\)/);
-  assert.match(panel, /\.style-name \{[^}]*font-weight: 500/);
-  assert.match(panel, /\.style-name \{[^}]*color: var\(--c-text-strong\)/);
+  assert.match(panel, /class="theme-panel__style-name"/);
+  assert.match(panel, /\.theme-panel__style-name \{[^}]*font-size: var\(--fs-md\)/);
+  assert.match(panel, /\.theme-panel__style-name \{[^}]*font-weight: 500/);
+  assert.match(panel, /\.theme-panel__style-name \{[^}]*color: var\(--c-text-strong\)/);
   // a size field's revert only when that size is stored
   assert.ok(panel.includes("on: live.get(THEME, `/typography/${k}/${key}`) != null"));
   // ${key} not {key}: a JS template literal does not interpolate Svelte {key}

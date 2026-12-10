@@ -162,13 +162,13 @@ test('page settings: the slug is saved with an icon-only tick named Change slug'
 
 test('slug note or error: no note line when empty (no reserved space); shown when there is one', () => {
   const none = field({ value: 'about' });
-  assert.equal(none.target.querySelector('.slug__note'), null);
+  assert.equal(none.target.querySelector('.slug-field__note'), null);
   none.done();
   const noted = field({ value: 'people/[person]', note: 'One page per item: /people/[person]/' });
-  assert.match(noted.target.querySelector('.slug__note').textContent, /One page per item/);
+  assert.match(noted.target.querySelector('.slug-field__note').textContent, /One page per item/);
   noted.done();
   const err = field({ value: 'x', note: 'ignored', error: 'Slug already used' });
-  const e = err.target.querySelector('.slug__note');
+  const e = err.target.querySelector('.slug-field__note');
   assert.match(e.textContent, /Slug already used/);
   assert.match(e.getAttribute('class'), /\bis-error\b/);
   err.done();
@@ -176,7 +176,7 @@ test('slug note or error: no note line when empty (no reserved space); shown whe
 
 test('slug note opens and closes with the shared grow transition (height + opacity, --dur-base)', async () => {
   const src = (await import('node:fs')).readFileSync('src/editor/svelte/SlugField.svelte', 'utf8');
-  assert.match(src, /class="slug__note-wrap" transition:grow/);
+  assert.match(src, /class="slug-field__note-wrap" transition:grow/);
   const realMatch = globalThis.matchMedia;
   try {
     const { grow, OPEN } = await import('../src/editor/lib/grow.js');

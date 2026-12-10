@@ -24,7 +24,7 @@ test("BackHead is the page head's square back beside a two-line title, with the 
 });
 
 test('G18: the whole page row drags (to reorder), not from its buttons', () => {
-  assert.match(src, /if \(e\.target\.closest\('\.btn, \.page-row__ask, input, select, a, label'\)\) return;/);
+  assert.match(src, /if \(e\.target\.closest\('\.button, \.pages-list__ask, input, select, a, label'\)\) return;/);
   assert.match(src, /onpointerdown=\{\(e\) => \{\s*if \(j < 0\) return;/);
 });
 

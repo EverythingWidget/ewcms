@@ -34,7 +34,7 @@
     readValue={formatValue(def, value)}
     {actions}
   >
-    <div class="tf__pair">
+    <div class="field__pair">
       <Field
         bare
         type="number"

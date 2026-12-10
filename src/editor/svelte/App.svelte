@@ -143,15 +143,15 @@
 {#if ui.loadError}
   <p class="ed-boot">Could not load content: {ui.loadError}</p>
 {:else}
-  <main class={['ed-stage', phone && 'is-phone', templating && 'has-cols']}>
-    {#if templating}<div class="ed-cols-slot"><TemplateCols {live} /></div>{/if}
-    <iframe class={['ed-frame', editing && 'is-edit']} title="Site preview" {@attach bridge.attach}></iframe>
+  <main class={['app__stage', phone && 'is-phone', templating && 'has-cols']}>
+    {#if templating}<div class="app__cols-slot"><TemplateCols {live} /></div>{/if}
+    <iframe class={['app__frame', editing && 'is-edit']} title="Site preview" {@attach bridge.attach}></iframe>
     <WidgetToolbar {live} {bridge} />
   </main>
 
-  <aside class="ed-panel">
+  <aside class="app__panel">
     <header class="app__head">
-      <div class="ed-actions">
+      <div class="app__actions">
         <InfoHelp label="About saving and publishing"
           ><b>Edit</b> opens the page shown in the preview to change it; <b>Done</b> saves and goes
           back to browsing (links work again). <b>{MOD}+S</b> saves your edits as a draft: the
@@ -160,8 +160,8 @@
           save first. The number counts edits (a widget added, moved or restyled, a section removed, a
           setting), not files.</InfoHelp
         >
-        <p class="ed-pending" data-kind={pending.kind} title={pending.details} role="status">
-          <i class={['ed-pending__dot', pending.kind === 'none' && 'is-off']} aria-hidden="true"></i>
+        <p class="app__pending" data-kind={pending.kind} title={pending.details} role="status">
+          <i class={['app__pending-dot', pending.kind === 'none' && 'is-off']} aria-hidden="true"></i>
           <span>{pending.text}</span>
         </p>
         <Button
@@ -185,7 +185,7 @@
       </div>
     </header>
 
-    <div class="ed-area" bind:this={areaView}>
+    <div class="app__area" bind:this={areaView}>
       {#if opensIn(area) === 'panel'}
         {@const Panel = panels[area.id]}
         {#if Panel}<Panel {live} {bridge} {actions} />{/if}
@@ -194,7 +194,7 @@
       {/if}
     </div>
 
-    <footer class="ed-foot">
+    <footer class="app__foot">
       <InfoHelp label="About Desktop and Phone"
         ><b>Desktop</b> and <b>Phone</b> each have their own layout. Moving, resizing and linking widgets,
         and a section's height, change only the view you are in; Auto height, Rows and Aspect are shared.
@@ -207,7 +207,7 @@
         value={ui.viewport}
         onchange={(v) => (ui.viewport = v)}
       />
-      <span class="ed-foot__gap"></span>
+      <span class="app__foot-gap"></span>
       {#if editing}
         <Button
           variant="ghost"
@@ -246,7 +246,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .ed-stage {
+  .app__stage {
     position: absolute;
     inset: 0 calc(var(--panel-w) + 24px) 0 0;
     padding: var(--space-3) 0 var(--space-3) var(--space-3);
@@ -259,7 +259,7 @@
     }
   }
 
-  .ed-cols-slot {
+  .app__cols-slot {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -267,7 +267,7 @@
     height: var(--size-control);
   }
 
-  .ed-frame {
+  .app__frame {
     display: block;
     width: 100%;
     height: 100%;
@@ -289,14 +289,14 @@
     }
   }
 
-  .ed-stage.is-phone .ed-frame {
+  .app__stage.is-phone .app__frame {
     width: 392px;
     height: min(844px, 100%);
     place-self: center;
     border-radius: var(--radius-3xl);
   }
 
-  .ed-panel {
+  .app__panel {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -311,7 +311,7 @@
     box-shadow: var(--shadow-panel);
   }
 
-  .ed-panel > :global(*) {
+  .app__panel > :global(*) {
     min-width: 0;
   }
 
@@ -322,7 +322,7 @@
     @include stack(var(--space-2));
   }
 
-  .ed-area {
+  .app__area {
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -332,7 +332,7 @@
     position: relative;
   }
 
-  .ed-actions {
+  .app__actions {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
@@ -341,15 +341,15 @@
     padding: 0 var(--space-4);
   }
 
-  .ed-actions > :global(.info-help) {
+  .app__actions > :global(.info-help) {
     margin: 0;
   }
 
-  .ed-actions :global([data-edit-toggle]) {
+  .app__actions :global([data-edit-toggle]) {
     min-width: 80px;
   }
 
-  .ed-foot {
+  .app__foot {
     position: relative;
     border-top: 1px solid transparent;
     background: var(--c-panel-head);
@@ -367,12 +367,12 @@
     }
   }
 
-  .ed-foot__gap {
+  .app__foot-gap {
     flex: 1 !important;
     min-width: 0;
   }
 
-  .ed-pending {
+  .app__pending {
     min-width: 16ch; // "Unsaved changes": Saved must not shrink the row (G16)
     margin: 0;
     @include row(var(--space-2));
@@ -387,7 +387,7 @@
       color: var(--c-text);
     }
 
-    &__dot {
+    &-dot {
       @include unsaved-dot;
       background: var(--c-success);
 
@@ -396,18 +396,18 @@
       }
     }
 
-    &:is([data-kind='pending'], [data-kind='unsaved']) .ed-pending__dot {
+    &:is([data-kind='pending'], [data-kind='unsaved']) .app__pending-dot {
       background: var(--c-warning);
       box-shadow: 0 0 0 4px var(--amber-300-a15);
     }
   }
 
   @media (width <= 900px) {
-    .ed-stage {
+    .app__stage {
       inset: 0 0 50vh;
       padding: var(--space-2);
     }
-    .ed-panel {
+    .app__panel {
       inset: auto 8px 8px;
       width: auto;
       height: calc(50vh - 16px);

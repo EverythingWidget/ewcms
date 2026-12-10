@@ -57,7 +57,7 @@
 
   async function focus() {
     await tick();
-    (dialog.querySelector('.list-item-row.is-sel .list-item-row__main') || dialog.querySelector('.preview-search'))?.focus();
+    (dialog.querySelector('.list-item-row.is-selected .list-item-row__main') || dialog.querySelector('.preview-modal__search'))?.focus();
   }
   function onopen() {
     picks = [];
@@ -104,21 +104,21 @@
       onback={() => back()}
       onclose={() => closeModal('previewModal')}
     />
-    <div class="preview-body">
+    <div class="preview-modal__body">
       <Input
-        class="preview-search"
+        class="preview-modal__search"
         type="search"
         placeholder="Search items"
         aria-label="Search"
         bind:value={query}
       />
       {#if step}
-        <Hint flush class="preview-hint">
+        <Hint flush class="preview-modal__hint">
           <i class="fa-solid fa-filter" aria-hidden="true"></i>
           Only under [{params[step - 1]}] {picks[step - 1]} · {found} of {total}
         </Hint>
       {/if}
-      <div class="preview-list">
+      <div class="preview-modal__list">
         {#each rows as r, i (r.path)}
           <ListItemRow
             tone="modal"
@@ -132,7 +132,7 @@
             onclick={() => pick(r)}
           />
         {:else}
-          <p class="preview-none">
+          <p class="preview-modal__none">
             <strong>Nothing found</strong>
             <span>{why}</span>
           </p>
@@ -157,19 +157,19 @@
     }
   }
 
-  .preview-body {
+  .preview-modal__body {
     @include stack(var(--space-3));
     min-height: 0;
     padding: var(--space-4) var(--space-3);
   }
 
-  :global(.preview-search) {
+  :global(.preview-modal__search) {
     box-sizing: border-box;
     width: 100%;
     height: var(--size-control);
   }
 
-  :global(.preview-hint) {
+  :global(.preview-modal__hint) {
     @include row(var(--space-1));
     color: var(--c-widget-accent);
 
@@ -178,12 +178,12 @@
     }
   }
 
-  .preview-list {
+  .preview-modal__list {
     @include stack(var(--space-1));
     overflow: auto;
   }
 
-  .preview-none {
+  .preview-modal__none {
     @include stack(var(--space-1));
     @include muted;
     margin: 0;

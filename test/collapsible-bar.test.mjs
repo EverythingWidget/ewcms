@@ -24,7 +24,7 @@ function barHandler() {
 const { document } = parseHTML(`<div class="card__bar">
   <button class="card__head"><span class="card__title">CTA button</span></button>
   <input type="checkbox" class="switch" role="switch">
-  <span class="rcolors__reset"><button class="crole__reset"><i></i></button></span>
+  <span class="color-element__colors-reset"><button class="color-element__role-reset"><i></i></button></span>
   <span class="count">3</span>
   <button class="collapsible__caret"><i></i></button>
 </div>`);
@@ -39,7 +39,7 @@ test("a click on the bar's padding (its former dead edge) toggles it", () => {
 
 test("the bar's own controls act alone; the title and caret toggle once (their own click)", () => {
   const { barClick, log } = barHandler();
-  for (const sel of ['.switch', '.crole__reset i', '.card__head .card__title', '.collapsible__caret i'])
+  for (const sel of ['.switch', '.color-element__role-reset i', '.card__head .card__title', '.collapsible__caret i'])
     barClick({ target: $(sel) });
   assert.deepEqual(log, []);
   assert.match(

@@ -34,12 +34,12 @@
 </script>
 
 <dialog
-  class="modal__box first-run"
+  class="modal__box first-run-modal"
   aria-labelledby="{uid}-title"
   {@attach modal('firstRun', { onopen })}
 >
   <form onsubmit={start}>
-    <h3 class="modal__title" id="{uid}-title">Your new site</h3>
+    <h3 class="modal__title first-run-modal__title" id="{uid}-title">Your new site</h3>
     <Hint flush>
       A name and a language to start with. Both can be changed later in Site settings; the brand color lives in the theme.
     </Hint>
@@ -48,9 +48,9 @@
     </Field>
     <Field label="Language" labelFor="{uid}-lang">
       <Select id="{uid}-lang" bind:value={lang} options={languageOptions()} />
-      <Hint class="first-run__note">{hint}</Hint>
+      <Hint class="first-run-modal__note">{hint}</Hint>
     </Field>
-    <footer class="modal__actions">
+    <footer class="modal__actions first-run-modal__actions">
       <Button onclick={() => closeModal('firstRun')}>Later</Button>
       <Button
         type="submit"
@@ -66,23 +66,23 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  dialog.first-run {
+  dialog.first-run-modal {
     width: min(400px, calc(100vw - 32px));
   }
 
-  .first-run form {
+  .first-run-modal form {
     @include stack(var(--space-3));
   }
 
-  .first-run .modal__title {
+  .first-run-modal__title {
     margin: 0;
   }
 
-  .first-run .modal__actions {
+  .first-run-modal__actions {
     margin-top: 0;
   }
 
-  :global(.first-run__note) {
+  :global(.first-run-modal__note) {
     min-height: 32px;
     margin: var(--space-1) 0 0;
   }

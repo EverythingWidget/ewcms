@@ -60,7 +60,7 @@
     margin-left: auto;
   }
 
-  :global(.tf__inherit + .switch) {
+  :global(.field__inherit + .switch) {
     margin-left: 0;
   }
 </style>

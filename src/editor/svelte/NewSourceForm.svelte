@@ -30,7 +30,7 @@
   const focus = (form) => form.querySelector('input')?.focus();
 </script>
 
-<form class="new-source" aria-label="New source" onsubmit={submit} {@attach focus}>
+<form class="new-source-form" aria-label="New source" onsubmit={submit} {@attach focus}>
   <Field label="Name" help="It starts with a Title and an Image property. Add more after." wrap>
     <Input
       bind:value={name}
@@ -39,7 +39,7 @@
       {onkeydown}
     />
   </Field>
-  <div class="new-source__actions">
+  <div class="new-source-form__actions">
     <Button onclick={oncancel}>Cancel</Button>
     <Button type="submit" variant="primary" disabled={!clean || busy}>Create source</Button>
   </div>
@@ -48,13 +48,13 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .new-source {
+  .new-source-form {
     @include stack(var(--space-3));
     padding: var(--space-3);
     border-radius: var(--radius-lg);
     background: var(--c-surface-2);
   }
-  .new-source__actions {
+  .new-source-form__actions {
     @include row(var(--space-2));
     justify-content: flex-end;
   }

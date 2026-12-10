@@ -8,7 +8,7 @@
     <Button variant="ghost" icon="arrow-left" aria-label={back} onclick={onback} />
   {/if}
   <div class="explorer-head__main">
-    <h3 class={['modal__title', !crumbs.length && 'is-alone']}>{title}</h3>
+    <h3 class={['modal__title', 'explorer-head__title', !crumbs.length && 'is-alone']}>{title}</h3>
     {#if crumbs.length}<nav class="explorer-head__path" aria-label="Where you are">
       <i class={['fa-solid', icon]} aria-hidden="true"></i>
       {#each crumbs as c, i (i)}
@@ -40,11 +40,11 @@
     flex: 1;
     min-width: 0;
 
-    .modal__title {
+    .explorer-head__title {
       margin: 0 0 var(--space-1);
     }
 
-    .modal__title.is-alone {
+    .explorer-head__title.is-alone {
       margin-bottom: 0;
     }
   }

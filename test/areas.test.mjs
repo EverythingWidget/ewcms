@@ -168,11 +168,11 @@ test('one place each: no top tabs, no Sources or Media in the footer; the head 1
   const app = src('svelte/App.svelte');
   assert.doesNotMatch(app, /<Tabs|import Tabs/);
   assert.doesNotMatch(app, /openSources|openMedia/);
-  const foot = app.slice(app.indexOf('<footer class="ed-foot">'), app.indexOf('</footer>'));
+  const foot = app.slice(app.indexOf('<footer class="app__foot">'), app.indexOf('</footer>'));
   assert.doesNotMatch(foot, /icon="database"|icon="images"/);
   assert.match(app, /\.app__head \{\s*flex: none;\s*padding: var\(--space-4\) 0 var\(--space-3\);/);
   // the area open, else the list
-  const area = app.slice(app.indexOf('<div class="ed-area"'), app.indexOf('<!-- (i) [ Desktop'));
+  const area = app.slice(app.indexOf('<div class="app__area"'), app.indexOf('<!-- (i) [ Desktop'));
   const order = [
     "opensIn(area) === 'panel'",
     '<Panel {live} {bridge} {actions} />',
@@ -193,14 +193,14 @@ test('the windows (a record that opens one): half-width cards under the list, tw
   // the record decides: opensIn, no ids
   assert.match(list, /const rows = AREAS\.filter\(\(a\) => opensIn\(a\) !== 'window'\);/);
   assert.match(list, /const windows = AREAS\.filter\(\(a\) => opensIn\(a\) === 'window'\);/);
-  assert.match(list, /<ul class="areas-win">\s*\{#each windows as area \(area\.id\)\}/);
+  assert.match(list, /<ul class="area-list__window">\s*\{#each windows as area \(area\.id\)\}/);
   // the same card as a row (its icon column, label, subtitle), without the ›
   assert.match(list, /<ListItemRow[\s\S]*?go=\{!win\}/);
   assert.match(src('svelte/ListItemRow.svelte'), /\{:else if go\}\s*<span class="list-item-row__go"/);
   // 2 a row, 8px apart, 12px under the list
   assert.match(
     list,
-    /\.areas-win \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: var\(--space-2\);\s*margin: var\(--space-3\) 0 0;/,
+    /\.area-list__window \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: var\(--space-2\);\s*margin: var\(--space-3\) 0 0;/,
   );
   assert.deepEqual(
     AREAS.filter((a) => opensIn(a) === 'window').map((a) => a.id),
@@ -262,14 +262,14 @@ test('the About window: the update (offer, installing, restarting, done, error) 
   // Later / Update only on an offer; Up to date has no buttons
   assert.match(
     m,
-    /\{#if offer\}\s*<div class="upd__btns">\s*<Button onclick=\{later\}>Later<\/Button>\s*<Button variant="primary" onclick=\{startUpdate\}>Update<\/Button>/,
+    /\{#if offer\}\s*<div class="about-modal__update-btns">\s*<Button onclick=\{later\}>Later<\/Button>\s*<Button variant="primary" onclick=\{startUpdate\}>Update<\/Button>/,
   );
-  assert.equal(m.match(/class="upd__btns"/g).length, 3); // offer, done, error
+  assert.equal(m.match(/class="about-modal__update-btns"/g).length, 3); // offer, done, error
 });
 
 test('Coming soon: one pattern, from the status; the words in one place', () => {
   assert.equal(COMING_SOON, 'Coming soon');
-  assert.match(src('svelte/SoonTag.svelte'), /<span class="soon">\{COMING_SOON\}<\/span>/);
+  assert.match(src('svelte/SoonTag.svelte'), /<span class="soon-tag">\{COMING_SOON\}<\/span>/);
   // the rows' look: the soon-row mixin, in the list
   assert.match(src('styles/_mixins.scss'), /@mixin soon-row\(\$faint\)/);
   assert.match(src('svelte/ListItemRow.svelte'), /@include soon-row\('\.list-item-row__lead, \.list-item-row__name'\);/);

@@ -15,9 +15,9 @@ const editor = read('src/editor/styles/editor.scss');
 test('the label gap is one token: a label row → its control, the same everywhere', () => {
   assert.match(tokens, /--gap-label: var\(--space-2\);/);
   // #46: the field's flex gap is the one space between label, control, help and error
-  assert.match(editor, /\.tf \{[^}]*gap: var\(--gap-label\);/);
+  assert.match(editor, /\.field \{[^}]*gap: var\(--gap-label\);/);
   assert.doesNotMatch(editor, /\.field__label \{[^}]*margin-bottom/);
-  assert.doesNotMatch(editor, /\.tf__help \{[^}]*margin-top/);
+  assert.doesNotMatch(editor, /\.field__help \{[^}]*margin-top/);
   assert.doesNotMatch(editor, /\.f__top \{/);
   // no component sets its own: .field__label margin-bottom is the token's, or 0 where the
   // label row is made as tall as the control row
@@ -37,10 +37,10 @@ test('the label gap is one token: a label row → its control, the same everywhe
 });
 
 test("a hidden pane that stays laid out hides all of it: an unsaved dot's visible can't show through", () => {
-  // .tf.is-unsaved > .field__label::after sets visibility: visible, which beats a parent's hidden
+  // .field.is-unsaved > .field__label::after sets visibility: visible, which beats a parent's hidden
   // (the Layout tab's dots appeared over the Content tab)
   const insp = read(DIR + 'WidgetInspector.svelte');
-  const rule = insp.match(/\.card__pane\.is-hidden \{([^}]*)\}/)?.[1] || '';
+  const rule = insp.match(/\.widget-inspector__pane\.is-hidden \{([^}]*)\}/)?.[1] || '';
   assert.match(rule, /visibility: hidden;/);
   assert.match(rule, /opacity: 0;/);
   assert.match(insp, /inert=\{tab !== 'layout'\}/);
@@ -50,7 +50,7 @@ test("a hidden pane that stays laid out hides all of it: an unsaved dot's visibl
 test("the List's Source label is its field's own: one label-to-buttons gap", () => {
   const ws = read(DIR + 'WidgetSource.svelte');
   const lead = read(DIR + 'ListLead.svelte');
-  // the label inside the .tf, before the buttons, whatever the caller (the List passes its tip)
+  // the label inside the .field, before the buttons, whatever the caller (the List passes its tip)
   assert.match(ws, /<Field label="Source">\s*\{#snippet tip\(\)\}/);
   assert.ok(ws.indexOf('<Field label="Source">') < ws.indexOf('<SegmentedControl'));
   assert.match(ws, /\{@render tip_\(\)\}/);

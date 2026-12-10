@@ -226,7 +226,7 @@
   label={title}
 >
   {#if s}
-    <div class="more__list">
+    <div class="section-toolbar__more-list">
       <Button
         variant="ghost"
         role="menuitem"
@@ -301,7 +301,7 @@
     flex: none;
   }
 
-  .more__list {
+  .section-toolbar__more-list {
     @include stack(0);
   }
 </style>

@@ -61,16 +61,16 @@ test("the widget's motion: Animation and its info popover, no From/To, Target or
   // the info button: 32px, its room kept, disabled without an animation
   assert.match(
     wm,
-    /<span class="anim-props" bind:this=\{propsAt\}>\s*<Button\s+variant="ghost"\s+icon="circle-info"\s+aria-label/,
+    /<span class="widget-motion__anim-props" bind:this=\{propsAt\}>\s*<Button\s+variant="ghost"\s+icon="circle-info"\s+aria-label/,
   );
   assert.match(wm, /disabled=\{!known\}/);
-  assert.match(wm, /\.anim-props \{[^}]*width: 32px;/);
+  assert.match(wm, /\.widget-motion__anim-props \{[^}]*width: 32px;/);
   // its popover: 320px with the tip; the animation's name, then Property / Start / End
   assert.match(
     wm,
     /<Popover\s+open=\{propsOpen && known\}\s+anchor=\{propsAt\}\s+width=\{320\}\s+label=/,
   );
-  assert.match(wm, /<span class="props-head">\{m\.animationName\}<\/span>/);
+  assert.match(wm, /<span class="widget-motion__props-head">\{m\.animationName\}<\/span>/);
   assert.match(wm, /<th>Property<\/th>\s*<th>Start<\/th>\s*<th>End<\/th>/);
   assert.match(wm, /font-size: var\(--fs-2xs\)/);
   // no edit in the popover: the pen on the Animation label opens the library
@@ -155,7 +155,7 @@ test('animated elements: under their widget, each with its motion editor', () =>
     me,
     /\{#if ui\.anim && ui\.anim\.el === el\}\s*\{#key ui\.anim\}[\s\S]*<AnimEditor /,
   );
-  assert.match(me, /\.elist--nested \{\s*margin: var\(--space-1\) 0 0 40px;/);
+  assert.match(me, /\.motion-elements--nested \{\s*margin: var\(--space-1\) 0 0 40px;/);
   // the editor's back button closes it (no preview pick any more)
   const ae = src('AnimEditor.svelte');
   assert.match(ae, /aria-label="Back to the elements"[\s\S]*?onclick=\{clearAnim\}\s*\/>/);
@@ -172,7 +172,7 @@ test('animated elements: under their widget, each with its motion editor', () =>
 test("a widget card's motion: 4px under its row, 12px at the sides and below", () => {
   assert.match(
     src('WidgetMotion.svelte'),
-    /\.wmotion \{[^}]*padding: var\(--space-1\) var\(--space-3\) var\(--space-3\);/,
+    /\.widget-motion \{[^}]*padding: var\(--space-1\) var\(--space-3\) var\(--space-3\);/,
   );
 });
 

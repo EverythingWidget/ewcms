@@ -292,8 +292,8 @@ function originHere() {
     widget: ui.widget,
     popup: ui.popup,
     widgetTab: widgetTabOf(ui.sections),
-    panelY: document.querySelector('.ed-panel .ed-body')?.scrollTop || 0,
-    popupY: document.querySelector('.spop .spop__body')?.scrollTop || 0,
+    panelY: document.querySelector('.app__panel .app__body')?.scrollTop || 0,
+    popupY: document.querySelector('.settings-popup .settings-popup__body')?.scrollTop || 0,
     path: bridge.path() || ui.path,
   };
 }
@@ -334,13 +334,13 @@ async function restoreOrigin() {
   selectWidgets([o.widget]);
   await tick();
   await new Promise((r) => requestAnimationFrame(() => r()));
-  const panel = document.querySelector('.ed-panel .ed-body');
+  const panel = document.querySelector('.app__panel .app__body');
   if (panel) panel.scrollTop = o.panelY;
   if (o.popup === false) return;
   openPopup();
   await tick();
   await new Promise((r) => requestAnimationFrame(() => r()));
-  const body = document.querySelector('.spop .spop__body');
+  const body = document.querySelector('.settings-popup .settings-popup__body');
   if (body) body.scrollTop = o.popupY;
 }
 

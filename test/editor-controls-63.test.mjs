@@ -79,8 +79,8 @@ import { contentFromFiles as contentOf } from '../src/render/files.js';
 
 
 for (const [title, sel] of [
-  ['Contact', '.page-row__ask:not(.page-row__ask--page)'],
-  ['About', '.page-row__ask--page'],
+  ['Contact', '.pages-list__ask:not(.pages-list__ask--page)'],
+  ['About', '.pages-list__ask--page'],
 ]) {
   test(`Pages list: the ${title} delete confirm shows Cancel then Delete, focus on Cancel`, async () => {
     const list = pagesList();
@@ -89,7 +89,7 @@ for (const [title, sel] of [
     flushSync();
     const ask = list.target.querySelector(sel);
     assert.ok(ask, 'the confirm is open');
-    const btns = labels(ask.querySelector('.ask-btns'));
+    const btns = labels(ask.querySelector('.pages-list__ask-btns'));
     assert.deepEqual(btns, ['Cancel', 'Delete']);
     assert.equal(focused(), 'Cancel');
     list.done();
@@ -99,7 +99,7 @@ for (const [title, sel] of [
 test('Sources and Media: the item delete confirm shows Cancel then Delete and focuses the first button (Cancel)', () => {
   for (const f of ['SourcesModal.svelte', 'MediaModal.svelte']) {
     const s = read(DIR + f);
-    const blocks = [...s.matchAll(/class="confirm"[\s\S]*?<\/span>|class="confirm"[\s\S]*?<\/div>/g)]
+    const blocks = [...s.matchAll(/class="confirm[ "][\s\S]*?<\/span>|class="confirm[ "][\s\S]*?<\/div>/g)]
       .map((m) => m[0])
       .filter((b) => />\s*Delete\s*</.test(b));
     assert.ok(blocks.length >= 1, `${f}: a confirm`);

@@ -263,7 +263,7 @@ export const list = {
   line: 'An item per entry of a source, in a look you pick',
   sketch: 'list',
   // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there; { grid: 3 }: a row of 3
-  drawing: [{ grid: 3 }, 'w40 h4'],
+  drawing: [{ grid: 3 }, 'width-40 height-4'],
   // in an item template (the Template editor): Items from, its source, and its inner template
   // (Arrangement, Columns, Space between items and the Carousel's: the Layout tab)
   // on an item template, an inner List: its own source, template and settings (ewcms check)

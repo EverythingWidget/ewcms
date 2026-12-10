@@ -45,7 +45,7 @@
       tabindex={isTab && value !== v ? -1 : undefined}
       aria-pressed={isTab || isNav ? undefined : value === v}
       aria-current={isNav && value === v ? 'page' : undefined}
-      class={['tabs__btn', value === v && 'is-active']}
+      class={['tabs__btn', value === v && 'is-selected']}
       onclick={() => onpick(v)}>{text}</button
     >
   {/each}
@@ -90,7 +90,7 @@
       color: var(--text-strong);
     }
 
-    &.is-active {
+    &.is-selected {
       color: var(--c-text-strong);
       box-shadow: inset 0 -2px 0 var(--c-text-strong);
     }

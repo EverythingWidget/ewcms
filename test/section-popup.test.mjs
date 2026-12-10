@@ -23,8 +23,8 @@ test('the pop-up: rows icon, name, Locate, ×; the section settings; 380px, grey
   assert.match(shell, /background: var\(--surface-head\);/);
   const mix = src('styles/_mixins.scss');
   assert.match(mix, /--selected-bg: var\(--c-text\);\s*--selected-fg: var\(--c-on-light\);/);
-  // Esc: the editor's own Esc skips it (.spop), it closes itself
-  assert.match(shell, /class=\{\['spop', `spop--\$\{tone\}`/);
+  // Esc: the editor's own Esc skips it (.settings-popup), it closes itself
+  assert.match(shell, /class=\{\['settings-popup', `settings-popup--\$\{tone\}`/);
 });
 
 test('one settings pop-up at a time; it goes with its section', () => {
@@ -41,9 +41,9 @@ test('the toolbar: a gear, pressed while open', () => {
 test('Height and Width sit side by side without overlapping in the 380px pop-up', () => {
   const ss = src('svelte/SectionSettings.svelte');
   // a row of their own, columns as wide as the button groups — not .fields' 1fr 1fr halves
-  assert.match(ss, /<div class="hw">/);
+  assert.match(ss, /<div class="section-settings__size">/);
   assert.doesNotMatch(ss, /class=\{\['tf', 'is-half'/);
-  const hw = ss.match(/\n {2}\.hw \{[^}]*\}/)[0];
+  const hw = ss.match(/\n {2}\.section-settings__size \{[^}]*\}/)[0];
   assert.match(hw, /grid-template-columns: max-content max-content/);
   assert.match(hw, /gap: var\(--gap-fields\)/);
   // five 40px Height buttons + the fields gap + two 40px Width buttons fit in the body

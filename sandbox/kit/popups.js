@@ -27,7 +27,7 @@ export const POPUP_RECTS = `(() => {
   const out = [];
   for (const pov of document.querySelectorAll('body > .popover')) {
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-    for (const el of [pov, ...popover.querySelectorAll('*')]) {
+    for (const el of [pov, ...pov.querySelectorAll('*')]) {
       const b = el.getBoundingClientRect();
       if (!b.width || !b.height) continue;
       left = Math.min(left, b.left);

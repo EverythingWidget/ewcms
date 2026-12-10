@@ -56,26 +56,26 @@
 
 <Field {label} {unsaved} bare>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class={['sc', !card && 'is-empty']} onclick={() => open()}>
+  <div class={['source-field', !card && 'is-empty']} onclick={() => open()}>
     <button
       type="button"
-      class="sc__main"
+      class="source-field__main"
       aria-haspopup="dialog"
       aria-describedby="{uid}-label"
       title={items_ ? 'Pick the item this widget shows' : 'Pick the source list'}
       onclick={(e) => (e.stopPropagation(), open())}
     >
       {#if image}
-        <img class="sc__tile" src={thumbUrl(image)} alt="" {@attach fallback(image)} />
+        <img class="source-field__tile" src={thumbUrl(image)} alt="" {@attach fallback(image)} />
       {:else}
-        <span class="sc__tile" aria-hidden="true">
+        <span class="source-field__tile" aria-hidden="true">
           <i class="fa-solid fa-{!card ? 'plus' : items_ ? 'database' : 'table-cells'}"></i>
         </span>
       {/if}
-      <span class="sc__text">
-        <span class="field__label" id="{uid}-label">{label}</span>
-        <span class="sc__name">{card ? card.name : items_ ? 'No item' : (none ?? 'No list')}</span>
-        {#if card}<span class="sc__meta">{card.meta}</span>{/if}
+      <span class="source-field__text">
+        <span class="field__label source-field__label" id="{uid}-label">{label}</span>
+        <span class="source-field__name">{card ? card.name : items_ ? 'No item' : (none ?? 'No list')}</span>
+        {#if card}<span class="source-field__meta">{card.meta}</span>{/if}
       </span>
     </button>
     <Button
@@ -99,7 +99,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .sc {
+  .source-field {
     @include row(var(--space-3));
     min-width: 0;
     padding: var(--space-2);
@@ -113,7 +113,7 @@
     }
   }
 
-  .sc__main {
+  .source-field__main {
     @include row(var(--space-3));
     flex: 1;
     min-width: 0;
@@ -131,7 +131,7 @@
     }
   }
 
-  .sc__tile {
+  .source-field__tile {
     display: grid;
     flex: none;
     place-items: center;
@@ -148,25 +148,25 @@
     }
   }
 
-  .sc__text {
+  .source-field__text {
     display: grid;
     min-width: 0;
     line-height: 16px;
   }
 
-  .field__label {
+  .source-field__label {
     @include row(var(--space-2));
     @include muted;
     color: var(--text-quiet);
   }
 
-  .field__label,
-  .sc__name,
-  .sc__meta {
+  .source-field__label,
+  .source-field__name,
+  .source-field__meta {
     @include ellipsis;
   }
 
-  .sc__name {
+  .source-field__name {
     color: var(--c-text-strong);
     font-size: var(--fs-base);
     font-weight: 500;
@@ -177,7 +177,7 @@
     }
   }
 
-  .sc__meta {
+  .source-field__meta {
     @include muted;
     color: var(--text-quiet);
 

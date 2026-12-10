@@ -119,7 +119,7 @@
     asking = row.id;
     redirectTo = GONE;
     await tick();
-    root?.querySelector('.page-row__ask .ask-btns > :first-child')?.focus();
+    root?.querySelector('.pages-list__ask .pages-list__ask-btns > :first-child')?.focus();
   }
   const redirectOptions = (row) => [
     ...ui.pages
@@ -219,7 +219,7 @@
     data-prow={j >= 0 ? j : undefined}
     onpointerdown={(e) => {
       if (j < 0) return;
-      if (e.target.closest('.btn, .page-row__ask, input, select, a, label')) return;
+      if (e.target.closest('.button, .pages-list__ask, input, select, a, label')) return;
       grab(e, j);
     }}
   >
@@ -231,7 +231,7 @@
     {#snippet after()}
       {#if tag}
         <span
-          class={['page-row__tag', tag.warn && 'is-warn']}
+          class={['pages-list__tag', tag.warn && 'is-warn']}
           title="{plural(r.count ?? 0, 'page')}: one per item its main widget matches"
           >{tag.text}</span
         >
@@ -239,7 +239,7 @@
     {/snippet}
     {#if r.noindex}
       <i
-        class="fa-solid fa-eye-slash page-row__flag"
+        class="fa-solid fa-eye-slash pages-list__flag"
         role="img"
         title="Hidden from search engines (SEO: noindex)"
         aria-label="Hidden from search engines"
@@ -310,13 +310,13 @@
       {@const links = heavy ? others(r) : 0}
       {#if heavy}
         <div
-          class="page-row__ask page-row__ask--page"
+          class="pages-list__ask pages-list__ask--page"
           role="alertdialog"
           tabindex="-1"
           aria-label="Delete {r.title}?"
           onkeydown={askKey}
         >
-          <div class="page-row__q">
+          <div class="pages-list__q">
             <p>Delete {r.title}?</p>
             <span
               >{[
@@ -342,7 +342,7 @@
                 : 'No redirect: its URL shows the 404 page; its menu item goes, links to it stay.'
               : `A redirect (Site settings › Redirects) sends ${r.path} there; links to it are updated.`}
           </Hint>
-          <span class="ask-btns">
+          <span class="pages-list__ask-btns">
             <Button onclick={() => (asking = '')}>Cancel</Button>
             <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, true)}>
               Delete
@@ -351,14 +351,14 @@
         </div>
       {:else}
         <div
-          class="page-row__ask"
+          class="pages-list__ask"
           role="alertdialog"
           tabindex="-1"
           aria-label="Delete {r.title}?"
           onkeydown={askKey}
         >
-          <span class="page-row__ask-q">Delete {r.title}?</span>
-          <span class="ask-btns">
+          <span class="pages-list__ask-q">Delete {r.title}?</span>
+          <span class="pages-list__ask-btns">
             <Button onclick={() => (asking = '')}>Cancel</Button>
             <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, false)}>
               Delete
@@ -474,29 +474,29 @@
     box-sizing: border-box;
   }
 
-  .page-row__tag {
+  .pages-list__tag {
     flex: none;
     color: var(--c-text-faint);
     font-size: var(--fs-sm);
   }
 
-  .page-row__tag.is-warn {
+  .pages-list__tag.is-warn {
     color: var(--c-warning);
   }
 
-  .page-row__flag {
+  .pages-list__flag {
     @include muted;
     flex: none;
     width: 24px;
     text-align: center;
   }
 
-  .ask-btns {
+  .pages-list__ask-btns {
     @include row(var(--space-2));
     flex: none;
   }
 
-  .page-row__ask {
+  .pages-list__ask {
     @include row(var(--space-3));
     position: absolute;
     inset: 0;
@@ -507,13 +507,13 @@
     box-shadow: inset 0 0 0 1px var(--c-danger);
   }
 
-  .page-row__ask-q {
+  .pages-list__ask-q {
     @include ellipsis;
     flex: 1;
     min-width: 0;
   }
 
-  .page-row__ask--page {
+  .pages-list__ask--page {
     @include stack(var(--space-3));
     bottom: auto;
     padding: var(--space-2);
@@ -523,12 +523,12 @@
       inset 0 0 0 1px var(--c-danger),
       0 16px 40px -12px var(--c-scrim);
 
-    .ask-btns {
+    .pages-list__ask-btns {
       justify-self: start;
     }
   }
 
-  .page-row__q {
+  .pages-list__q {
     @include stack(0);
 
     p {

@@ -135,8 +135,8 @@ test("the template editor: a widget's Content | Layout tabs, its Text one line",
   assert.match(inspector, /<TemplateWidgetFields \{live\} \{bridge\} file=\{g\.file\} \{j\} \/>/);
   assert.match(inspector, /<WidgetLayout \{live\} \{bridge\} file=\{g\.file\} \{at\} \{j\}/);
   // both panes in one cell: no shift on a switch
-  assert.match(inspector, /\.card__pane \{[^}]*grid-area: 1 \/ 1;/);
-  assert.match(inspector, /\.card__pane\.is-hidden \{\s*visibility: hidden;/);
+  assert.match(inspector, /\.widget-inspector__pane \{[^}]*grid-area: 1 \/ 1;/);
+  assert.match(inspector, /\.widget-inspector__pane\.is-hidden \{\s*visibility: hidden;/);
   // Style + Text are not in the pop-up: a template Text is edited in the preview, as a page's
   assert.doesNotMatch(fields, /Add line|Remove line|label="Line/);
   assert.doesNotMatch(fields, /label="Style"|label="Text"/);

@@ -25,5 +25,5 @@ test('Position: bars for one axis (trigger and cells), the dot grid for both', (
   assert.match(src, /\{@render bars\(at, 12\)\}/);
   assert.match(src, /\{@render bars\(/);
   assert.match(src, /axes === 'h'/);
-  assert.match(src, /\{#if axes === 'both'\}<i class="pos__dot"><\/i>/);
+  assert.match(src, /\{#if axes === 'both'\}<i class="position__dot"><\/i>/);
 });

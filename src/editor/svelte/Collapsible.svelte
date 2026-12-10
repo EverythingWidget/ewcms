@@ -101,7 +101,7 @@
     cursor: pointer;
   }
 
-  :global(.ed-body > .collapsible > .card__bar) {
+  :global(.app__body > .collapsible > .card__bar) {
     position: sticky;
     top: -16px;
     z-index: 1;

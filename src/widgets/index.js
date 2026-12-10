@@ -20,7 +20,7 @@
  *   line      one line on what it is, under its name in the editor's Add widget modal
  *   sketch    the modal's drawing of it: a type's name, or another type's (its drawing)
  *   drawing   the drawing itself (WidgetsModal.svelte): its shapes, each a string of the modal's
- *             shape classes (w40..w90 width, h4..h16 height, img, box, pill, sc s1..s3, mid) or
+ *             shape classes (width-40..width-90, height-4..height-16, image, box, pill, scatter scatter-1..3, centered) or
  *             { grid: n }, a row of n tiles; none: two plain lines
  *   placement optional { axes, box, fill, place, media }: its content box's Fit / Fill and
  *             place in the widget (../layout/place.js)

@@ -39,9 +39,9 @@
 
   function draw() {
     const el = sourceEl();
-    const pop = document.querySelector('.spop');
-    const panel = document.querySelector('.ed-panel');
-    const head = pop?.querySelector('.spop__head');
+    const pop = document.querySelector('.settings-popup');
+    const panel = document.querySelector('.app__panel');
+    const head = pop?.querySelector('.settings-popup__head');
     if (!el || !pop || !head) {
       d = '';
       return false;
@@ -88,8 +88,8 @@
     const observe = () => {
       ro.disconnect();
       const el = sourceEl();
-      const pop = document.querySelector('.spop');
-      const panel = document.querySelector('.ed-panel');
+      const pop = document.querySelector('.settings-popup');
+      const panel = document.querySelector('.app__panel');
       if (el) ro.observe(el);
       if (el) ro.observe(headEl(el));
       if (pop) ro.observe(pop);

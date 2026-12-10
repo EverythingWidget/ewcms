@@ -174,9 +174,9 @@ export function textArg(flag, value) {
 }
 
 /**
- * The preview iframe of the real editor (src/editor/svelte/App.svelte, class "ed-frame").
+ * The preview iframe of the real editor (src/editor/svelte/App.svelte, class "app__frame").
  */
-export const PREVIEW_FRAME = 'iframe.ed-frame';
+export const PREVIEW_FRAME = 'iframe.app__frame';
 
 /**
  * A preview target: a bare widget id (`wdg-ab7l`) or section id (`sec-…`) is its marker in the

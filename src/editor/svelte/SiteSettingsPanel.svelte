@@ -54,7 +54,7 @@
 {#snippet titleTip()}<b>Home page title</b>: the browser tab and search result of your Home page,
   used as written. Empty: the <b>Site name</b>. Home's own Title (its page settings) wins over both.{/snippet}
 
-<section class="ed-body" aria-label="Site settings">
+<section class="app__body" aria-label="Site settings">
   <AreaHead id="site-settings" {actions} />
 
   <Collapsible key="site-settings:site" title="Name & Details">
@@ -187,7 +187,7 @@
       Off by default.
     </Hint>
     <div
-      class={['cookie-fields', !bannerOn && 'is-disabled', !bannerOn && 'is-seg-disabled']}
+      class={['site-settings-panel__cookie-fields', !bannerOn && 'is-disabled', !bannerOn && 'is-seg-disabled']}
       inert={!bannerOn}
     >
       <Field
@@ -212,12 +212,12 @@
         >
           {#snippet thumb(o)}
             <svg viewBox="0 0 96 72">
-              <rect class="mini__page" x="1" y="1" width="94" height="70" rx="4" />
-              <path class="mini__lines" d={LINES} />
+              <rect class="site-settings-panel__mini-page" x="1" y="1" width="94" height="70" rx="4" />
+              <path class="site-settings-panel__mini-lines" d={LINES} />
               {#if o.value === 'bar'}
-                <rect class="mini__banner" x="1" y={BAR_Y} width="94" height="13" />
+                <rect class="site-settings-panel__mini-banner" x="1" y={BAR_Y} width="94" height="13" />
               {:else}
-                <rect class="mini__banner" x={PILL.x} y={PILL.y} width="30" height="16" rx="8" />
+                <rect class="site-settings-panel__mini-banner" x={PILL.x} y={PILL.y} width="30" height="16" rx="8" />
               {/if}
             </svg>
           {/snippet}
@@ -264,45 +264,45 @@
     margin: var(--space-1) 0 0;
   }
 
-  .cookie-fields {
+  .site-settings-panel__cookie-fields {
     display: grid;
     gap: var(--space-3);
   }
 
-  .cookie-fields.is-disabled {
+  .site-settings-panel__cookie-fields.is-disabled {
     :global(.field__label),
-    :global(.tf__name) {
+    :global(.field__name) {
       color: var(--c-text-faint);
     }
 
-    :global(textarea.tf__input) {
+    :global(textarea.field__input) {
       background: var(--field-bg-dim);
       color: var(--c-text-faint);
     }
   }
 
-  .mini__page {
+  .site-settings-panel__mini-page {
     fill: none;
     stroke: var(--c-text-muted);
     stroke-width: 1.5;
   }
 
-  .mini__lines {
+  .site-settings-panel__mini-lines {
     fill: none;
     stroke: var(--c-text-faint);
     stroke-width: 3;
     stroke-linecap: round;
   }
 
-  .mini__banner {
+  .site-settings-panel__mini-banner {
     fill: var(--c-text);
   }
 
-  .cookie-fields.is-disabled .mini__page {
+  .site-settings-panel__cookie-fields.is-disabled .site-settings-panel__mini-page {
     stroke: var(--c-text-faint);
   }
 
-  .cookie-fields.is-disabled .mini__banner {
+  .site-settings-panel__cookie-fields.is-disabled .site-settings-panel__mini-banner {
     fill: var(--c-text-muted);
   }
 </style>

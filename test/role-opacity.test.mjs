@@ -286,14 +286,14 @@ test('ColorElement: the opacity in a fill row’s label row, its reset slot kept
   const part = read('src/editor/svelte/ColorElement.svelte');
   assert.match(part, /\{@const op = opacityRow\(theme\(\), spec\)\}/);
   assert.match(part, /\{#if op\}\{@render opacity\(spec, row, op\)\}\{\/if\}/);
-  assert.match(part, /<span class="crole__end">\{@render reset\(spec, row, resettable\)\}<\/span>/);
+  assert.match(part, /<span class="color-element__role-end">\{@render reset\(spec, row, resettable\)\}<\/span>/);
   assert.match(part, /live\.changed\(THEME, ptr\) \|\| \(op && live\.changed\(THEME, opPtr\)\)/);
   assert.match(part, /placeholder=\{String\(op\.inherited\)\}/);
   assert.match(part, /tabindex="-1"[\s\S]*?onmousedown=\{\(e\) => e\.preventDefault\(\)\}/);
-  assert.match(part, /<p class=\{\['crole__contrast'/);
-  assert.match(part, /\.crole__end \{[^}]*width: var\(--reset-size, 16px\);/);
-  assert.match(part, /\.copa \{[^}]*height: var\(--size-label\);[^}]*margin-left: auto;/);
-  assert.match(part, /\.crole__contrast \{[^}]*line-height: 16px;/);
+  assert.match(part, /<p class=\{\['color-element__role-contrast'/);
+  assert.match(part, /\.color-element__role-end \{[^}]*width: var\(--reset-size, 16px\);/);
+  assert.match(part, /\.color-element__opacity \{[^}]*height: var\(--size-label\);[^}]*margin-left: auto;/);
+  assert.match(part, /\.color-element__role-contrast \{[^}]*line-height: 16px;/);
 });
 
 test('docs and changelog describe opacity on roles', () => {

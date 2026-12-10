@@ -188,7 +188,7 @@
     }
     await tick();
     document
-      .querySelector(`.spop [data-edit="${CSS.escape(edit)}"]`)
+      .querySelector(`.settings-popup [data-edit="${CSS.escape(edit)}"]`)
       ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
@@ -216,9 +216,9 @@
   const pickWidget = (at) => openWidgets({ at, types, onpick: (type, to) => addTo(to, type) });
 </script>
 
-<div class="ed-view" bind:this={view}>
+<div class="content-panel__view" bind:this={view}>
   {#if browsing}
-    <section class="ed-body">
+    <section class="app__body">
       <PagesList {live} {actions} />
     </section>
   {:else if ui.target?.kind === 'item-template'}
@@ -251,7 +251,7 @@
       <SectionToolbar {live} {file} {bridge} onsection={enterSection} onadd={pickWidget} />
     {/if}
     <section
-      class="ed-body"
+      class="app__body"
       id="{tabsId}-panel"
       role={isPage || isHeader ? 'tabpanel' : undefined}
       aria-labelledby={isPage
@@ -264,7 +264,7 @@
       {#if busy}
         <BusyIndicator />
       {:else if file && shownTab === 'sections'}
-        <div class="list">
+        <div class="content-panel__list">
           <SectionsList
             {live}
             {bridge}
@@ -308,7 +308,7 @@
 {/if}
 
 <style lang="scss">
-  .ed-view {
+  .content-panel__view {
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -323,7 +323,7 @@
     padding: 0;
   }
 
-  .list {
+  .content-panel__list {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;

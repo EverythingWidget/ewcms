@@ -93,7 +93,7 @@
       title={o.title ?? (iconic ? o.text : undefined)}
       class={[
         variant === 'hset' ? 'segmented-control__hset-btn' : 'segmented-control__btn',
-        on && 'is-active',
+        on && 'is-selected',
         o.off && 'is-off',
         o.class,
       ]}
@@ -142,12 +142,12 @@
     line-height: 16px;
   }
 
-  :global(.segmented-control__btn:not(.is-active):hover) {
+  :global(.segmented-control__btn:not(.is-selected):hover) {
     background: var(--field-hover);
     color: var(--text-strong);
   }
 
-  :global(.segmented-control__btn.is-active) {
+  :global(.segmented-control__btn.is-selected) {
     background: var(--seg-active-bg, var(--selected-bg));
     color: var(--seg-active-color, var(--selected-fg));
   }
@@ -185,19 +185,19 @@
     letter-spacing: 0;
   }
 
-  :global(.segmented-control--thumbs .segmented-control__btn.is-active) {
+  :global(.segmented-control--thumbs .segmented-control__btn.is-selected) {
     background: var(--field-bg);
     box-shadow: inset 0 0 0 2px var(--c-text);
     color: var(--c-text);
   }
 
   :global(.segmented-control--thumbs.is-disabled .segmented-control__btn),
-  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-active) {
+  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected) {
     background: var(--field-bg-dim);
     color: var(--c-text-faint);
   }
 
-  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-active) {
+  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected) {
     box-shadow: inset 0 0 0 2px var(--c-text-muted);
   }
 
@@ -273,7 +273,7 @@
     background: var(--field-hover);
   }
 
-  :global(.segmented-control__hset-btn.is-active) {
+  :global(.segmented-control__hset-btn.is-selected) {
     background: var(--selected-bg);
     color: var(--selected-fg);
   }

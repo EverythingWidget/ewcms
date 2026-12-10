@@ -90,8 +90,8 @@ test('Media uses ExplorerSplit, like Sources (its images | the selected image)',
   const media = read(SRC + 'MediaModal.svelte');
   assert.match(media, /import ExplorerSplit from '\.\/ExplorerSplit\.svelte'/);
   assert.match(media, /<ExplorerSplit[\s\S]*bind:narrow[\s\S]*open=\{detailOpen\}/);
-  assert.match(media, /\{#snippet listPane\(\)\}[\s\S]*<nav class="media-list"/);
-  assert.match(media, /\{#snippet detailPane\(\)\}[\s\S]*<section class="media-detail"/);
+  assert.match(media, /\{#snippet listPane\(\)\}[\s\S]*<nav class="media-modal__list"/);
+  assert.match(media, /\{#snippet detailPane\(\)\}[\s\S]*<section class="media-modal__detail"/);
   // the dialog itself is one column: the two columns live in ExplorerSplit only
   const dialog = media.slice(media.indexOf('dialog.media-modal {'));
   assert.doesNotMatch(dialog.slice(0, dialog.indexOf('}')), /grid-template-columns/);
@@ -146,7 +146,7 @@ test('Sources: back goes list ← detail ← files; a narrow row has a chevron',
   assert.doesNotMatch(sourcesSrc, /label: 'sources'/);
   assert.match(sourcesSrc, /label: editorName\(file\), onclick: closeDetail/);
   // the files view is still the full window, not the split
-  assert.match(sourcesSrc, /\{#if !file\}[\s\S]*sources-files-wrap[\s\S]*<ExplorerSplit/);
+  assert.match(sourcesSrc, /\{#if !file\}[\s\S]*sources-modal__files-wrap[\s\S]*<ExplorerSplit/);
 });
 
 test('the slide uses tokens, no fade, and respects prefers-reduced-motion', () => {

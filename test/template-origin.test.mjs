@@ -163,7 +163,7 @@ test('a List inside a template gets Edit template; Back returns to that template
 
 test('the Columns control above the preview: no pill around the segment', () => {
   const cols = read('src/editor/svelte/TemplateCols.svelte');
-  const block = cols.match(/\.ed-cols \{[^}]*\}/)[0];
+  const block = cols.match(/\.template-cols \{[^}]*\}/)[0];
   assert.doesNotMatch(block, /border-radius|background|box-shadow/);
   assert.match(block, /height: var\(--size-control\);/);
   assert.match(block, /padding: 0 var\(--space-3\);/);

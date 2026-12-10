@@ -12,7 +12,7 @@ export const video = embedPreset({
   icon: 'play',
   line: 'A YouTube or Vimeo URL',
   sketch: 'video',
-  drawing: ['img'],
+  drawing: ['image'],
   hint: 'A YouTube or Vimeo URL. YouTube is embedded from youtube-nocookie.com.',
   parse: parseVideo,
   key: 'url',

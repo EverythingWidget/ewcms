@@ -13,14 +13,14 @@
 </script>
 
 <dialog
-  class="modal__box save-alert"
+  class="modal__box unsaved-edits-modal"
   aria-labelledby="unsaved-edits-title"
   oncancel={(e) => e.preventDefault()}
   {@attach modal('unsavedEdits')}
 >
   {#if args}
     <h3 class="modal__title" id="unsaved-edits-title">Unsaved edits from before</h3>
-    <p class="save-alert__msg">
+    <p class="unsaved-edits-modal__msg">
       Edits from {when(args.t)}{args.page ? ` (on ${args.page})` : ''} were never saved:
       {editorNames(args.files)}
     </p>
@@ -35,15 +35,15 @@
 </dialog>
 
 <style>
-  .save-alert {
+  .unsaved-edits-modal {
     max-width: 440px;
   }
 
-  .save-alert__msg {
+  .unsaved-edits-modal__msg {
     overflow-wrap: anywhere;
   }
 
-  .save-alert__msg {
+  .unsaved-edits-modal__msg {
     margin: 0 0 var(--space-2);
   }
 </style>

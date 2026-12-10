@@ -31,7 +31,7 @@
     'page-row',
     compact && 'is-compact',
     active && 'is-active',
-    sel && 'is-sel',
+    sel && 'is-selected',
     lifted && 'is-lifted',
     off && 'is-off',
     drop,
@@ -90,7 +90,7 @@
     box-shadow: inset 0 0 0 1px transparent;
     @include drop-line(var(--space-1));
 
-    > :global(.btn),
+    > :global(.button),
     > .page-row__grip {
       flex: none;
     }
@@ -99,7 +99,7 @@
       color: var(--c-text-faint);
     }
 
-    @include row-actions('> :global(.btn)');
+    @include row-actions('> :global(.button)');
 
     &:is(:hover, :focus-within) {
       box-shadow: inset 0 0 0 1px var(--c-line-hover);
@@ -118,11 +118,11 @@
       );
     }
 
-    &.is-sel {
+    &.is-selected {
       box-shadow: inset 0 0 0 1px var(--c-line-peek);
     }
 
-    &:is(:hover, :focus-within, .is-sel, .is-lifted) > .page-row__grip {
+    &:is(:hover, :focus-within, .is-selected, .is-lifted) > .page-row__grip {
       color: var(--c-text-muted);
     }
   }

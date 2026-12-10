@@ -15,12 +15,12 @@
   });
 </script>
 
-<section class="ed-body" aria-label="Animations">
+<section class="app__body" aria-label="Animations">
   <AreaHead id="animations" {actions} />
   <MotionSettings {live} {bridge} {gsap} />
   {#if gsap}
     <Collapsible
-      class="entrance"
+      class="entrance-curtain"
       key="animations:entrance"
       id="page-entrance"
       title="Page entrance"

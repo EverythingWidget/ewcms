@@ -20,13 +20,13 @@ const rect = (left, top, width, height) => ({
 });
 // where the boxes are: by class (the real layout is the browser's)
 const BOX = {
-  'ed-panel': rect(900, 0, 380, 844),
+  'app__panel': rect(900, 0, 380, 844),
   'widget-row__card': rect(912, 300, 356, 136),
   'widget-row__head': rect(912, 300, 356, 48),
   card: rect(912, 200, 356, 200),
   card__bar: rect(912, 200, 356, 48),
-  spop: rect(520, 300, 380, 400),
-  spop__head: rect(520, 300, 380, 48),
+  'settings-popup': rect(520, 300, 380, 400),
+  'settings-popup__head': rect(520, 300, 380, 48),
 };
 const ZERO = rect(0, 0, 0, 0);
 
@@ -59,7 +59,7 @@ const memory = () => {
 async function open(tone, extra = {}) {
   const { Component, mount, unmount, flushSync, createRawSnippet } = await boot();
   const panel = document.createElement('div');
-  panel.className = 'ed-panel';
+  panel.className = 'app__panel';
   const card = document.createElement('div');
   card.className = tone === 'widget' ? 'widget-row__card' : 'card';
   card.setAttribute(tone === 'widget' ? 'data-widget-row' : 'data-section', 'x-1');
@@ -100,14 +100,14 @@ async function open(tone, extra = {}) {
   flushSync();
   await new Promise((r) => setTimeout(r, 5)); // placed after a tick
   flushSync();
-  const root = () => document.querySelector('.spop');
+  const root = () => document.querySelector('.settings-popup');
   return {
     flush: flushSync,
     popup,
     calls,
     card,
     root,
-    head: () => root().querySelector('.spop__head'),
+    head: () => root().querySelector('.settings-popup__head'),
     async done() {
       await unmount(app);
       await new Promise((r) => setTimeout(r, 5)); // its event listeners are released after
@@ -128,22 +128,22 @@ test('tones: widget and section are one component, two looks (the classes the CS
   for (const tone of ['widget', 'section']) {
     const p = await open(tone);
     const r = p.root();
-    assert.ok(r.classList.contains('spop'));
-    assert.ok(r.classList.contains(`spop--${tone}`));
-    assert.equal(document.querySelectorAll('.spop').length, 1);
+    assert.ok(r.classList.contains('settings-popup'));
+    assert.ok(r.classList.contains(`settings-popup--${tone}`));
+    assert.equal(document.querySelectorAll('.settings-popup').length, 1);
     assert.equal(r.getAttribute('role'), 'dialog');
     assert.equal(r.getAttribute('aria-label'), 'Hero settings');
-    assert.equal(r.querySelector('.spop__name').textContent, 'Hero title');
-    assert.ok(r.querySelector(`.spop__icon.fa-${tone === 'widget' ? 'star' : 'grip-lines'}`));
-    assert.equal(r.querySelector('.spop__body .inner').textContent, 'inside', 'the content');
+    assert.equal(r.querySelector('.settings-popup__name').textContent, 'Hero title');
+    assert.ok(r.querySelector(`.settings-popup__icon.fa-${tone === 'widget' ? 'star' : 'grip-lines'}`));
+    assert.equal(r.querySelector('.settings-popup__body .inner').textContent, 'inside', 'the content');
     await p.done();
-    assert.equal(document.querySelector('.spop'), null, 'gone with its owner');
+    assert.equal(document.querySelector('.settings-popup'), null, 'gone with its owner');
   }
 });
 
 test('placement: 12px left of the panel, level with its card (widget-popup.js)', async () => {
   const p = await open('widget');
-  const left = BOX['ed-panel'].left - GAP - POP_W;
+  const left = BOX['app__panel'].left - GAP - POP_W;
   assert.equal(p.root().style.left, `${left}px`);
   assert.equal(p.root().style.top, `${BOX['widget-row__card'].top}px`);
   await p.done();
@@ -201,7 +201,7 @@ test('close: × and Esc call onclose and give the focus back to the card; an ope
   assert.deepEqual([p.calls.close, p.calls.focus], [2, 2], 'Esc closes it too');
   const menu = document.createElement('button');
   menu.setAttribute('aria-expanded', 'true');
-  p.root().querySelector('.spop__body').append(menu);
+  p.root().querySelector('.settings-popup__body').append(menu);
   esc();
   assert.equal(p.calls.close, 2, 'an open menu inside: Esc is its own, the pop-up stays');
   await p.done();

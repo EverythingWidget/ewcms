@@ -207,14 +207,14 @@
 </script>
 
 <div
-  class={['curtain-timeline', drag && 'is-dragging', drag?.kind === 'move' && 'is-moving']}
+  class={['entrance-curtain-timeline', drag && 'is-dragging', drag?.kind === 'move' && 'is-moving']}
   style:--tick={pct(0.5)}
 >
   {#each rows as row (row.id)}
-    <div class="curtain-timeline__row">
-      <span class="curtain-timeline__name">{row.name}</span>
+    <div class="entrance-curtain-timeline__row">
+      <span class="entrance-curtain-timeline__name">{row.name}</span>
       <div
-        class="curtain-timeline__track"
+        class="entrance-curtain-timeline__track"
         role="group"
         aria-label={row.name}
         bind:clientWidth={width}
@@ -224,11 +224,11 @@
         onpointercancel={up}
         onlostpointercapture={up}
       >
-        <div class="curtain-timeline__bars">
+        <div class="entrance-curtain-timeline__bars">
           {#each row.bars as b, i (i)}
             {#if b.move}
               <i
-                class="curtain-timeline__bar is-move is-text"
+                class="entrance-curtain-timeline__bar is-move is-text"
                 style:left={b.left}
                 style:width={b.width}
                 title={b.title}
@@ -240,37 +240,37 @@
                 aria-valuemax={plan.total}
                 onkeydown={(e) => nudgeBar(b.move, e)}
               >
-                <span class="curtain-timeline__len" aria-hidden="true" hidden={!b.fits}
+                <span class="entrance-curtain-timeline__len" aria-hidden="true" hidden={!b.fits}
                   >{b.len}</span
                 >
               </i>
             {:else}
               <i
-                class="curtain-timeline__bar is-move"
+                class="entrance-curtain-timeline__bar is-move"
                 style:left={b.left}
                 style:width={b.width}
                 title={b.title}
               >
-                <span class="curtain-timeline__len" aria-hidden="true" hidden={!b.fits}
+                <span class="entrance-curtain-timeline__len" aria-hidden="true" hidden={!b.fits}
                   >{b.len}</span
                 >
               </i>
             {/if}
           {/each}
           <span
-            class="curtain-timeline__gap"
+            class="entrance-curtain-timeline__gap"
             style:left={row.gap.left}
             style:width={row.gap.width}
             title="{row.gap.title} {row.gap.len}"
             aria-hidden="true"
           >
-            <span class="curtain-timeline__len" hidden={!row.gap.fits}>{row.gap.len}</span>
+            <span class="entrance-curtain-timeline__len" hidden={!row.gap.fits}>{row.gap.len}</span>
           </span>
         </div>
         {#each ENDS.filter((end) => end.row === row.id) as end, i (i)}
           <button
             type="button"
-            class={['curtain-timeline__handle', drag?.end === end && 'is-active']}
+            class={['entrance-curtain-timeline__handle', drag?.end === end && 'is-active']}
             style:left={pct(Math.min(total, Math.max(0, end.at(plan))))}
             title="{end.label} (drag, or arrow keys)"
             aria-label={end.label}
@@ -280,7 +280,7 @@
       </div>
     </div>
   {/each}
-  <div class="curtain-timeline__axis">
+  <div class="entrance-curtain-timeline__axis">
     {#each marks as t (t)}<span style:left={pct(t)}>{fmtS(t)}s</span>{/each}
   </div>
 </div>
@@ -288,34 +288,34 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .curtain-timeline {
+  .entrance-curtain-timeline {
     @include stack(var(--space-3));
     padding: 0;
     background: none;
     box-shadow: none;
   }
 
-  .curtain-timeline.is-dragging {
+  .entrance-curtain-timeline.is-dragging {
     user-select: none;
     cursor: ew-resize;
   }
 
-  .curtain-timeline__row {
+  .entrance-curtain-timeline__row {
     @include stack(var(--space-1));
   }
 
-  .curtain-timeline__name {
+  .entrance-curtain-timeline__name {
     @include label-caps;
     color: var(--c-text-muted);
   }
 
-  .curtain-timeline__track {
+  .entrance-curtain-timeline__track {
     position: relative;
     height: 28px;
     touch-action: none;
   }
 
-  .curtain-timeline__bars {
+  .entrance-curtain-timeline__bars {
     position: absolute;
     inset: 0;
     border-radius: var(--radius-sm);
@@ -335,7 +335,7 @@
     }
   }
 
-  .curtain-timeline__bar {
+  .entrance-curtain-timeline__bar {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -345,7 +345,7 @@
     box-sizing: border-box;
   }
 
-  .curtain-timeline__len {
+  .entrance-curtain-timeline__len {
     font-size: var(--fs-2xs);
     line-height: 1;
     letter-spacing: 0.02em;
@@ -357,11 +357,11 @@
     transform: translateY(1px);
   }
 
-  .curtain-timeline__bar.is-text.is-move .curtain-timeline__len {
+  .entrance-curtain-timeline__bar.is-text.is-move .entrance-curtain-timeline__len {
     color: var(--c-on-bar-active);
   }
 
-  .curtain-timeline__gap {
+  .entrance-curtain-timeline__gap {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -371,20 +371,20 @@
     pointer-events: none;
     box-sizing: border-box;
 
-    .curtain-timeline__len {
+    .entrance-curtain-timeline__len {
       color: var(--c-text-soft);
     }
   }
 
-  .curtain-timeline__bar.is-move {
+  .entrance-curtain-timeline__bar.is-move {
     background: var(--white-a55);
   }
 
-  .curtain-timeline__bar.is-text.is-move {
+  .entrance-curtain-timeline__bar.is-text.is-move {
     background: var(--c-link);
   }
 
-  .curtain-timeline__bar.is-text {
+  .entrance-curtain-timeline__bar.is-text {
     pointer-events: auto;
     cursor: grab;
     outline: none;
@@ -394,11 +394,11 @@
     }
   }
 
-  .curtain-timeline.is-moving .curtain-timeline__bar.is-text {
+  .entrance-curtain-timeline.is-moving .entrance-curtain-timeline__bar.is-text {
     cursor: grabbing;
   }
 
-  .curtain-timeline__handle {
+  .entrance-curtain-timeline__handle {
     position: absolute;
     z-index: 2;
     top: -4px;
@@ -427,7 +427,7 @@
         box-shadow var(--dur-fast);
     }
 
-    .curtain-timeline:hover &::before {
+    .entrance-curtain-timeline:hover &::before {
       background: var(--c-text);
     }
 
@@ -442,7 +442,7 @@
     }
   }
 
-  .curtain-timeline__axis {
+  .entrance-curtain-timeline__axis {
     position: relative;
     height: 12px;
     font-size: var(--fs-xs);

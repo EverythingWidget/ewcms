@@ -523,7 +523,7 @@
           >
         {/snippet}
         {#snippet option(o)}
-          <span class={['sty', `sty--${o.value}`]}>{o.label}</span>
+          <span class={['widget-toolbar__style', `widget-toolbar__style--${o.value}`]}>{o.label}</span>
           <span class="option-row__hint">{o.value === 'label' ? 'CAPS · P' : o.tag.toUpperCase()}</span>
         {/snippet}
       </Dropdown>
@@ -652,7 +652,7 @@
     flex: none;
   }
 
-  :global(.btn.btn--ghost.widget-toolbar__fit.is-on) {
+  :global(.button.button--ghost.widget-toolbar__fit.is-on) {
     background: var(--c-text);
     color: var(--c-on-light);
   }
@@ -668,7 +668,7 @@
     background: var(--gray-38);
   }
 
-  :global(.btn.btn--ghost.widget-toolbar__auto.is-on) {
+  :global(.button.button--ghost.widget-toolbar__auto.is-on) {
     background: var(--gray-21);
     box-shadow: inset 0 0 0 1px var(--gray-38);
     color: var(--c-accent);
@@ -766,42 +766,42 @@
     color: var(--c-widget-accent);
   }
 
-  .sty--title,
-  .sty--heading,
-  .sty--subheading,
-  .sty--statement {
+  .widget-toolbar__style--title,
+  .widget-toolbar__style--heading,
+  .widget-toolbar__style--subheading,
+  .widget-toolbar__style--statement {
     font-family: var(--sty-display, inherit);
   }
 
-  .sty--paragraph,
-  .sty--label,
-  .sty--small {
+  .widget-toolbar__style--paragraph,
+  .widget-toolbar__style--label,
+  .widget-toolbar__style--small {
     font-family: var(--sty-body, inherit);
   }
 
-  .sty--title {
+  .widget-toolbar__style--title {
     font-size: var(--fs-xl);
     font-weight: 600;
   }
 
-  .sty--heading {
+  .widget-toolbar__style--heading {
     font-size: var(--fs-lg);
     font-weight: 600;
   }
 
-  .sty--subheading {
+  .widget-toolbar__style--subheading {
     font-weight: 600;
   }
 
-  .sty--statement {
+  .widget-toolbar__style--statement {
     font-size: var(--fs-md);
   }
 
-  .sty--label {
+  .widget-toolbar__style--label {
     @include micro-caps;
   }
 
-  .sty--small {
+  .widget-toolbar__style--small {
     font-size: var(--fs-xs);
   }
 </style>

@@ -191,7 +191,7 @@
     ? null
     : contrastText(contrasts[spec.template ? `${spec.roleColors}:${spec.template}` : spec.roleColors]?.get(spec.key))}
   <div
-    class={['crole', following && 'is-following']}
+    class={['color-element__role', following && 'is-following']}
     data-edit="{THEME}#{ptr}"
     title={row.custom ? (row.follows ? 'Its own color' : 'Its own color (not the default)') : undefined}
   >
@@ -201,22 +201,22 @@
       type="none"
     >
       {#snippet labelContent()}
-        <span class="crole__name">{row.label}</span>
-        {#if row.follows}<span class="crole__follows"
+        <span class="color-element__role-name">{row.label}</span>
+        {#if row.follows}<span class="color-element__role-follows"
             >{following ? `follows ${row.follows}` : ''}</span
           >{/if}
       {/snippet}
       {#snippet actions()}
-        <span class={['crole__hex', hex && 'is-on']}>{hex ? longHex(row.shown) : ''}</span>
+        <span class={['color-element__role-hex', hex && 'is-on']}>{hex ? longHex(row.shown) : ''}</span>
         {#if op}{@render opacity(spec, row, op)}{/if}
-        {#if op}<span class="crole__end">{@render reset(spec, row, resettable)}</span>
+        {#if op}<span class="color-element__role-end">{@render reset(spec, row, resettable)}</span>
         {:else}{@render reset(spec, row, resettable)}{/if}
       {/snippet}
     </Field>
     {#if row.glass}
-      <div class="crole__ctl">
+      <div class="color-element__role-ctl">
         <SegmentedControl
-          class="crole__mode"
+          class="color-element__role-mode"
           label="{row.label}: fill"
           options={BUTTON_CHOICES.map(([value, text]) => ({ value, text }))}
           value={row.mode}
@@ -225,7 +225,7 @@
       </div>
     {/if}
     <div
-      class={['swatches', !swatches && 'is-off']}
+      class={['color-element__swatches', !swatches && 'is-off']}
       role="radiogroup"
       aria-label="{row.label}: color"
       aria-disabled={!swatches || undefined}
@@ -235,7 +235,7 @@
         <button
           type="button"
           role="radio"
-          class="swatch"
+          class="color-element__swatch"
           aria-checked={swatches && row.shown === slot}
           style:--swatch={palette[slot - 1]}
           title="{PALETTE_SLOT_NAMES[slot - 1]} · {palette[slot - 1]}"
@@ -247,7 +247,7 @@
         <button
           type="button"
           role="radio"
-          class="swatch swatch--transparent"
+          class="color-element__swatch color-element__swatch--transparent"
           aria-checked={row.shown === 'transparent'}
           title="Transparent: no fill"
           aria-label="Transparent"
@@ -256,7 +256,7 @@
       {/if}
       <button
         type="button"
-        class={['swatch', 'swatch--custom', swatches && hex && 'is-set']}
+        class={['color-element__swatch', 'color-element__swatch--custom', swatches && hex && 'is-set']}
         aria-haspopup="dialog"
         aria-expanded={!!custom && rolePointer(custom.spec) === ptr}
         style:--swatch={swatches && hex ? longHex(row.shown) : null}
@@ -266,7 +266,7 @@
       >
     </div>
     {#if contrast}
-      <p class={['crole__contrast', contrast.verdict === 'Fail' && 'is-fail', contrast.verdict === 'Pass' && 'is-pass']}>
+      <p class={['color-element__role-contrast', contrast.verdict === 'Fail' && 'is-fail', contrast.verdict === 'Pass' && 'is-pass']}>
         {#if contrast.ratio}<b>{contrast.ratio}</b>{/if}
         {#if contrast.verdict}<b>{contrast.verdict}</b>{/if}
         <span>{contrast.need}</span>
@@ -288,11 +288,11 @@
 {#snippet opacity(spec, row, op)}
   {@const off = op.off}
   <span
-    class={['copa', off && 'is-off', op.own === undefined && 'is-inherited']}
+    class={['color-element__opacity', off && 'is-off', op.own === undefined && 'is-inherited']}
     title={off ? 'No color to make see-through' : `Opacity: ${op.shown}%`}
   >
     <input
-      class="copa__input"
+      class="color-element__opacity-input"
       type="number"
       inputmode="numeric"
       min="0"
@@ -303,11 +303,11 @@
       disabled={off}
       value={op.own ?? ''}
       oninput={(e) => typeOpacity(spec, e)}
-    /><span class="copa__pct" aria-hidden="true">%</span>
+    /><span class="color-element__opacity-pct" aria-hidden="true">%</span>
     {#each [-1, 1] as dir (dir)}
       <button
         type="button"
-        class="copa__step"
+        class="color-element__opacity-step"
         tabindex="-1"
         aria-label="{row.label}: opacity {dir < 0 ? 'down' : 'up'}"
         title={dir < 0 ? 'Less opaque' : 'More opaque'}
@@ -323,35 +323,35 @@
 
 {#snippet fold(name, what, text, children)}
   {@const open = isOpen(name, what)}
-  <div class="cfold">
+  <div class="color-element__fold">
     <button
       type="button"
-      class="cfold__toggle"
+      class="color-element__fold-toggle"
       aria-expanded={open}
       onclick={() => toggle(name, what)}
     >
-      <i class="fa-solid fa-chevron-right cfold__caret" aria-hidden="true"></i>
+      <i class="fa-solid fa-chevron-right color-element__fold-caret" aria-hidden="true"></i>
       {text}
     </button>
-    {#if open}<div class="cfold__body">{@render children()}</div>{/if}
+    {#if open}<div class="color-element__fold-body">{@render children()}</div>{/if}
   </div>
 {/snippet}
 
 {#snippet chip(name)}
   {@const p = previewOf(theme(), name)}
   <span
-    class={['cchip', !p.background && 'is-transparent']}
+    class={['color-element__chip', !p.background && 'is-transparent']}
     style:--chip-bg={p.background || 'transparent'}
     style:--chip-fg={p.title || 'currentColor'}
     style:--tx={p.text || 'currentColor'}
     style:--ac={p.accent || 'currentColor'}
     aria-hidden="true"
   >
-    <b>Aa</b><span class="cchip__line"></span><span class="cchip__dot"></span>
+    <b>Aa</b><span class="color-element__chip-line"></span><span class="color-element__chip-dot"></span>
   </span>
 {/snippet}
 
-<div class="element">
+<div class="color-element">
   <Hint flush>
     The site's 5 colors and the 5 role colors that give them jobs. A section, the header and the
     footer use one; the rest of the page uses the site's. A reset arrow marks a color of its own
@@ -386,10 +386,10 @@
       name={name === site ? 'Site role colors' : ''}
       open={false}
       unsaved={live.changed(THEME, `/roleColors/${name}`)}
-      class="rcolors"
+      class="color-element__colors"
     >
       {#snippet bar()}
-        <span class="rcolors__reset">
+        <span class="color-element__colors-reset">
           {#if customCount(theme(), name) > 0}
             <ResetArrow
               title="Use the default colors"
@@ -400,7 +400,7 @@
         </span>
         {@render chip(name)}
       {/snippet}
-      <div class="croles" data-role-colors={name}>
+      <div class="color-element__roles" data-role-colors={name}>
         {#each ROLES as r (r.key)}
           {@render roleRowView({ roleColors: name, key: r.key })}
           {#if r.key === 'text'}
@@ -429,12 +429,12 @@
           {/each}
         {/snippet}
         {@render fold(name, 'templates', 'Templates', templates)}
-        <div class="csmart" aria-label="Smart colors (worked out, read only)">
+        <div class="color-element__smart" aria-label="Smart colors (worked out, read only)">
           <Field label="Smart colors">
-            <div class="csmart__row">
+            <div class="color-element__smart-row">
               {#each SMART as s, i (s.name)}
                 <span
-                  class="csmart__dot"
+                  class="color-element__smart-dot"
                   style:--swatch={smart[name]?.[i] || 'transparent'}
                   title="{s.name}: {s.rule}"
                 ></span>
@@ -467,9 +467,9 @@
   holdKey={custom ? `color:${THEME}#${rolePointer(custom.spec)}` : ''}
 >
   {#snippet head()}
-    <div class="cpick__bar">
+    <div class="color-element__pick-bar">
       <Button variant="ghost" icon="arrow-left" aria-label="Back" onclick={closeCustom} />
-      <span class="cpick__name">{customRow.label}</span>
+      <span class="color-element__pick-name">{customRow.label}</span>
     </div>
   {/snippet}
 </ColorPickerPopover>
@@ -477,12 +477,12 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .element {
+  .color-element {
     @include stack(var(--space-3));
   }
 
 
-  .crole__hex {
+  .color-element__role-hex {
     flex: none;
     min-width: 7.5ch;
     color: var(--c-text-faint);
@@ -496,19 +496,19 @@
     }
   }
 
-  .cpick__bar {
+  .color-element__pick-bar {
     @include row(var(--space-2));
     min-height: var(--size-control);
   }
 
-  .cpick__name {
+  .color-element__pick-name {
     @include ellipsis;
     min-width: 0;
     color: var(--c-text-strong);
     font-weight: 500;
   }
 
-  .cchip {
+  .color-element__chip {
     position: relative;
     display: inline-flex;
     flex: none;
@@ -539,13 +539,13 @@
     }
   }
 
-  .cchip__line {
+  .color-element__chip-line {
     flex: 1;
     height: 1px;
     background: color-mix(in srgb, var(--tx) 70%, transparent);
   }
 
-  .cchip__dot {
+  .color-element__chip-dot {
     flex: none;
     width: 8px;
     height: 8px;
@@ -553,20 +553,20 @@
     background: var(--ac);
   }
 
-  .croles {
+  .color-element__roles {
     @include stack(var(--space-2));
   }
 
-  .crole {
+  .color-element__role {
     position: relative;
     padding-left: var(--space-3);
   }
 
-  .crole__name {
+  .color-element__role-name {
     flex: none;
   }
 
-  .crole__follows {
+  .color-element__role-follows {
     @include ellipsis;
     min-width: 0;
     color: var(--c-text-faint);
@@ -574,17 +574,17 @@
     letter-spacing: 0;
   }
 
-  .crole.is-following .swatches {
+  .color-element__role.is-following .color-element__swatches {
     opacity: var(--o-disabled);
     transition: opacity var(--dur-fast);
   }
 
-  .crole.is-following:hover .swatches,
-  .crole.is-following:focus-within .swatches {
+  .color-element__role.is-following:hover .color-element__swatches,
+  .color-element__role.is-following:focus-within .color-element__swatches {
     opacity: 1;
   }
 
-  .crole__end {
+  .color-element__role-end {
     display: grid;
     place-items: center;
     flex: none;
@@ -596,7 +596,7 @@
     }
   }
 
-  .copa {
+  .color-element__opacity {
     position: relative;
     display: inline-flex;
     flex: none;
@@ -624,7 +624,7 @@
       box-shadow: var(--focus-ring);
     }
 
-    &.is-inherited .copa__pct {
+    &.is-inherited .color-element__opacity-pct {
       color: var(--text-quiet);
     }
 
@@ -633,7 +633,7 @@
     }
   }
 
-  .copa__input {
+  .color-element__opacity-input {
     box-sizing: content-box;
     width: 3ch;
     min-width: 0;
@@ -659,12 +659,12 @@
     }
   }
 
-  .copa__pct {
+  .color-element__opacity-pct {
     padding: 0 var(--space-1) 0 1px;
     line-height: var(--size-label);
   }
 
-  .copa__step {
+  .color-element__opacity-step {
     display: grid;
     place-items: center;
     width: var(--size-label);
@@ -690,7 +690,7 @@
     }
   }
 
-  .crole__contrast {
+  .color-element__role-contrast {
     @include ellipsis;
     margin: var(--space-1) 0 0;
     color: var(--c-text-faint);
@@ -711,7 +711,7 @@
     }
   }
 
-  .rcolors__reset {
+  .color-element__colors-reset {
     display: grid;
     place-items: center;
     flex: none;
@@ -723,17 +723,17 @@
     }
   }
 
-  .crole__ctl {
+  .color-element__role-ctl {
     display: flex;
     height: var(--size-control);
     margin-bottom: var(--space-1);
   }
 
-  .crole__ctl > :global(.crole__mode) {
+  .color-element__role-ctl > :global(.color-element__role-mode) {
     flex: 1;
   }
 
-  .swatches {
+  .color-element__swatches {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: var(--space-1);
@@ -744,7 +744,7 @@
     }
   }
 
-  .swatch {
+  .color-element__swatch {
     display: grid;
     place-items: center;
     min-width: 0;
@@ -768,7 +768,7 @@
     }
 
     &[aria-checked='true'],
-    &.swatch--custom.is-set {
+    &.color-element__swatch--custom.is-set {
       box-shadow:
         inset 0 0 0 2px var(--focus-line),
         inset 0 0 0 3px var(--c-surface);
@@ -780,7 +780,7 @@
     }
   }
 
-  .swatch--custom.is-set i {
+  .color-element__swatch--custom.is-set i {
     display: grid;
     place-items: center;
     width: 20px;
@@ -790,7 +790,7 @@
     color: var(--c-text);
   }
 
-  .cfold__toggle {
+  .color-element__fold-toggle {
     display: block;
     width: 100%;
     padding: var(--space-2) var(--space-3);
@@ -814,7 +814,7 @@
     }
   }
 
-  .cfold__caret {
+  .color-element__fold-caret {
     width: 1em;
     margin-right: var(--space-1);
     color: var(--c-text-faint);
@@ -826,21 +826,21 @@
     }
   }
 
-  .cfold__body {
+  .color-element__fold-body {
     @include stack(var(--space-2));
     padding: 0 0 var(--space-2) var(--space-3);
   }
 
-  .csmart {
+  .color-element__smart {
     padding: var(--space-2) 0 0 var(--space-3);
   }
 
-  .csmart__row {
+  .color-element__smart-row {
     display: flex;
     gap: var(--space-1);
   }
 
-  .csmart__dot {
+  .color-element__smart-dot {
     flex: none;
     width: 16px;
     height: 16px;

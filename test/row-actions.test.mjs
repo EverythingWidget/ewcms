@@ -19,7 +19,7 @@ const rows = [
 test('row-actions is the one mixin for resting row action buttons', () => {
   assert.match(mixin, /@mixin row-actions\(\$buttons\)/);
   assert.match(mixin, /color:\s*var\(--c-text-faint\)/);
-  assert.match(mixin, /&:is\(:hover, :focus-within, \.is-sel, \.is-lifted/);
+  assert.match(mixin, /&:is\(:hover, :focus-within, \.is-selected, \.is-lifted/);
   for (const f of rows) {
     assert.match(read(f), /@include row-actions\(/, `${f} does not include row-actions`);
   }
@@ -43,7 +43,7 @@ test('no hand-written row-action button color outside the mixin', () => {
     for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
       const sel = m[1];
       const body = m[2];
-      if (!/\.btn\b/.test(sel)) continue;
+      if (!/\.button\b/.test(sel)) continue;
       if (!/color\s*:\s*var\(--c-text-faint\)/.test(body)) continue;
       copies.push(`${f}: ${sel.trim().replace(/\s+/g, ' ').slice(0, 120)}`);
     }

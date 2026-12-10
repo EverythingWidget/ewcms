@@ -4,6 +4,6 @@
   let { live, actions } = $props();
 </script>
 
-<section class="ed-body" aria-label="Templates">
+<section class="app__body" aria-label="Templates">
   <PagesList {live} {actions} area="templates" />
 </section>

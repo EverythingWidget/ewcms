@@ -68,7 +68,7 @@
 {#if offWarning}
   <Hint tone="warn">{offWarning}</Hint>
 {/if}
-<ul class="slots">
+<ul class="custom-code-slots">
   {#each SITE_SLOTS as slot (slot)}
     <li data-custom-code-slot={slotId(slot)}>
       <ListItemRow
@@ -120,18 +120,18 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .slots {
+  .custom-code-slots {
     @include stack(var(--space-1));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .slots :global(.list-item-row) {
+  .custom-code-slots :global(.list-item-row) {
     background: var(--c-code-row);
   }
 
-  .slots :global(.list-item-row.is-sel) {
+  .custom-code-slots :global(.list-item-row.is-selected) {
     background: var(--c-lirow-sel);
     box-shadow: none;
   }

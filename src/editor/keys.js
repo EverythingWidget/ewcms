@@ -47,7 +47,7 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
     if (e.defaultPrevented || previewClicks() !== 'arrange' || e.altKey || e.ctrlKey || e.metaKey)
       return;
     if (
-      e.target.closest?.('input, textarea, select, [contenteditable], dialog, .spop, [role="menu"]')
+      e.target.closest?.('input, textarea, select, [contenteditable], dialog, .settings-popup, [role="menu"]')
     )
       return;
     if (ARROWS[e.key] && selectedIds(ui).length) {
@@ -104,7 +104,7 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
         break;
       }
     } else if (e.key === 'Escape') {
-      if (e.target instanceof Element && e.target.closest('.spop')) return;
+      if (e.target instanceof Element && e.target.closest('.settings-popup')) return;
       if (topModal()) {
         e.preventDefault();
         closeModal();

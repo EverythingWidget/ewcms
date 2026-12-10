@@ -35,10 +35,10 @@ test('no component but SegmentedControl makes seg / hset markup', () => {
 test('no component styles the look of a segmented group: its fill, ring, padding or colours', () => {
   const LOOK = /\b(?:background|box-shadow|border|padding|color|height|width|font-size)\b/;
   for (const [f, s] of [...others, ['editor.scss', read('src/editor/styles/editor.scss')]]) {
-    // the Scroll backdrop's off state only dims its labels and buttons: .bd--off :global(:is(…))
+    // the Scroll backdrop's off state only dims its labels and buttons: .scroll-backdrop--off :global(:is(…))
     const css = (f.endsWith('.svelte') ? styles(s) : s)
       .replace(/^\s*\/\/.*$/gm, '')
-      .replace(/\.bd--off :global\([^{]*\{[^}]*\}/g, '');
+      .replace(/\.scroll-backdrop--off :global\([^{]*\{[^}]*\}/g, '');
     for (const m of css.matchAll(/([^{}]*\.(?:seg|hset)(?:__btn|--\w+)?\b[^{}]*)\{([^}]*)\}/g)) {
       assert.doesNotMatch(m[2], LOOK, `${f}: ${m[1].trim()} { … }`);
     }

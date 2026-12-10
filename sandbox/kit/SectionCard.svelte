@@ -64,10 +64,10 @@
     border-color: var(--c-line-hover);
   }
 
-  .kit-card--hover :global(.card > .card__bar .btn),
+  .kit-card--hover :global(.card > .card__bar .button),
   .kit-card--hover :global(.card .line > *),
-  .kit-card--hover :global(.card .line .btn),
-  .kit-card :global(.widget-row__card.kit-hover > .btn) {
+  .kit-card--hover :global(.card .line .button),
+  .kit-card :global(.widget-row__card.kit-hover > .button) {
     opacity: 1;
   }
 </style>

@@ -96,7 +96,7 @@
     color: color-mix(in srgb, var(--c-text) 26%, var(--row-actions-bg));
   }
 
-  &:is(:hover, :focus-within, .is-sel, .is-lifted)
+  &:is(:hover, :focus-within, .is-selected, .is-lifted)
     #{$buttons}:not(:disabled, [aria-disabled]) {
     color: var(--c-text);
   }

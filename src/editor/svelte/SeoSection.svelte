@@ -77,7 +77,7 @@
     onvalue={(v) => set('socialImage', v)}
   />
   {#if get('socialImage')}
-    <div class="seo__row">
+    <div class="seo-section__row">
       <Button icon="xmark" onclick={() => set('socialImage', '')}>
         Use the site’s social image
       </Button>
@@ -85,40 +85,40 @@
   {/if}
 
   {#if seo}
-    <h4 class="seo__head" id="{uid}-serp">Search result</h4>
-    <div class="seo__serp" aria-labelledby="{uid}-serp">
-      <span class="seo__url">{host.replaceAll('/', ' › ')}</span>
-      <span class="seo__title">{seo.title}</span>
-      <span class="seo__desc">{seo.description || 'No description'}</span>
+    <h4 class="seo-section__head" id="{uid}-serp">Search result</h4>
+    <div class="seo-section__serp" aria-labelledby="{uid}-serp">
+      <span class="seo-section__url">{host.replaceAll('/', ' › ')}</span>
+      <span class="seo-section__title">{seo.title}</span>
+      <span class="seo-section__desc">{seo.description || 'No description'}</span>
     </div>
     <Hint flush>
-      Title <span class={[seo.title.length > TITLE_MAX && 'seo__over']}
+      Title <span class={[seo.title.length > TITLE_MAX && 'seo-section__over']}
         >{seo.title.length} / {TITLE_MAX}</span
       >
       · Description
-      <span class={[seo.description.length > DESCRIPTION_MAX && 'seo__over']}
+      <span class={[seo.description.length > DESCRIPTION_MAX && 'seo-section__over']}
         >{seo.description.length} / {DESCRIPTION_MAX}</span
       >
-      {#if seo.noindex}· <span class="seo__over">noindex: not in search</span>{/if}
+      {#if seo.noindex}· <span class="seo-section__over">noindex: not in search</span>{/if}
     </Hint>
-    <h4 class="seo__head" id="{uid}-card">Social card</h4>
-    <div class="seo__card" aria-labelledby="{uid}-card">
+    <h4 class="seo-section__head" id="{uid}-card">Social card</h4>
+    <div class="seo-section__card" aria-labelledby="{uid}-card">
       {#if seo.src}
         <img
-          class="seo__img"
+          class="seo-section__img"
           src={imageUrl(seo.src)}
           srcset={imageSrcset(seo.src) || undefined}
           sizes="368px"
           alt=""
         />
       {/if}
-      <span class="seo__domain">{host.split('/')[0]}</span>
-      <span class="seo__title">{seo.title}</span>
-      <span class="seo__desc">{seo.description}</span>
+      <span class="seo-section__domain">{host.split('/')[0]}</span>
+      <span class="seo-section__title">{seo.title}</span>
+      <span class="seo-section__desc">{seo.description}</span>
     </div>
   {/if}
 
-  <h4 class="seo__head">Advanced</h4>
+  <h4 class="seo-section__head">Advanced</h4>
   <Field
     label={template ? 'Hide every item page from search' : 'Hide from search'}
     type="boolean"
@@ -142,20 +142,20 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .seo__row {
+  .seo-section__row {
     display: flex;
     justify-content: flex-end;
     margin-block-start: -4px;
   }
 
-  .seo__head {
+  .seo-section__head {
     margin: 0;
     color: var(--c-text-muted);
     @include heading-caps;
   }
 
-  .seo__serp,
-  .seo__card {
+  .seo-section__serp,
+  .seo-section__card {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -165,18 +165,18 @@
     background: var(--c-surface-2);
   }
 
-  .seo__url,
-  .seo__domain {
+  .seo-section__url,
+  .seo-section__domain {
     @include muted;
   }
 
-  .seo__title {
+  .seo-section__title {
     @include ellipsis;
     color: var(--c-link);
     font-size: var(--fs-md);
   }
 
-  .seo__desc {
+  .seo-section__desc {
     display: -webkit-box;
     overflow: hidden;
     color: var(--c-text);
@@ -186,7 +186,7 @@
     -webkit-line-clamp: 2;
   }
 
-  .seo__card {
+  .seo-section__card {
     padding: 0 0 var(--space-3);
     overflow: hidden;
 
@@ -195,14 +195,14 @@
     }
   }
 
-  .seo__img {
+  .seo-section__img {
     width: 100%;
     aspect-ratio: 1.91;
     margin-bottom: var(--space-2);
     object-fit: cover;
   }
 
-  .seo__over {
+  .seo-section__over {
     color: var(--c-notice);
   }
 </style>

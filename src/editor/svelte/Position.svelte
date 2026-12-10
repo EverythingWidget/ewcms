@@ -37,7 +37,7 @@
 
 {#snippet bars(i, size)}
   {@const at = [3, 5, 7][i] ?? 5}
-  <svg class="pos__bars" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+  <svg class="position__bars" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
     <rect x="0.5" y="0.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" />
     {#if axes === 'h'}
       <rect x={at} y="4" width="2" height="8" rx="1" fill="currentColor" />
@@ -53,7 +53,7 @@
   bind:this={btn}
   {id}
   type="button"
-  class={['pos', open && 'is-open']}
+  class={['position', open && 'is-open']}
   aria-haspopup="dialog"
   aria-expanded={open}
   {disabled}
@@ -61,20 +61,20 @@
   onclick={() => (open = !open)}
 >
   {#if axes === 'both'}
-    <span class="pos__icon" style:--cols={cols} aria-hidden="true">
-      {#each options as [v], i (v)}<i class={['pos__px', i === at && 'is-on']}></i>{/each}
+    <span class="position__icon" style:--cols={cols} aria-hidden="true">
+      {#each options as [v], i (v)}<i class={['position__px', i === at && 'is-on']}></i>{/each}
     </span>
   {:else}
     {@render bars(at, 12)}
   {/if}
-  <span class="pos__name">{name}</span>
-  <i class="fa-solid fa-chevron-down pos__caret" aria-hidden="true"></i>
+  <span class="position__name">{name}</span>
+  <i class="fa-solid fa-chevron-down position__caret" aria-hidden="true"></i>
 </button>
 
 <Popover {open} anchor={btn} {label} onclose={() => (open = false)}>
   <span class="popover__head">{label}</span>
   <div
-    class="pos__grid"
+    class="position__grid"
     style:--cols={cols}
     style:--rows={rows}
     role="radiogroup"
@@ -88,9 +88,9 @@
         aria-checked={on}
         aria-label={text}
         title={text}
-        class={['pos__cell', on && 'is-active']}
+        class={['position__cell', on && 'is-selected']}
         onclick={() => pick(v)}
-        >{#if axes === 'both'}<i class="pos__dot"></i>{:else}{@render bars(
+        >{#if axes === 'both'}<i class="position__dot"></i>{:else}{@render bars(
             options.findIndex(([o]) => o === v),
             16,
           )}{/if}</button
@@ -102,7 +102,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .pos {
+  .position {
     display: flex;
     gap: var(--space-2);
     align-items: center;
@@ -132,19 +132,19 @@
       @include focus-ring;
     }
 
-    &.is-open .pos__caret {
+    &.is-open .position__caret {
       rotate: 180deg;
     }
   }
 
-  .pos__icon {
+  .position__icon {
     display: grid;
     flex: none;
     grid-template-columns: repeat(var(--cols), 4px);
     gap: 1px;
   }
 
-  .pos__px {
+  .position__px {
     width: 4px;
     height: 4px;
     border-radius: 1px;
@@ -155,7 +155,7 @@
     }
   }
 
-  .pos__name {
+  .position__name {
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -164,12 +164,12 @@
     white-space: nowrap;
   }
 
-  .pos__caret {
+  .position__caret {
     font-size: var(--fs-2xs);
     transition: rotate var(--dur-fast);
   }
 
-  .pos__grid {
+  .position__grid {
     display: grid;
     grid-template-columns: repeat(var(--cols), 32px);
     grid-auto-rows: 32px;
@@ -179,7 +179,7 @@
     background: var(--field-bg);
   }
 
-  .pos__cell {
+  .position__cell {
     display: grid;
     place-items: center;
     padding: 0;
@@ -188,12 +188,12 @@
     color: var(--text-quiet);
     cursor: pointer;
 
-    &:hover:not(.is-active) {
+    &:hover:not(.is-selected) {
       background: var(--field-tile);
       color: var(--text-strong);
     }
 
-    &.is-active {
+    &.is-selected {
       background: var(--selected-bg);
       color: var(--selected-fg);
     }
@@ -203,12 +203,12 @@
     }
   }
 
-  .pos__bars {
+  .position__bars {
     display: block;
     flex: none;
   }
 
-  .pos__dot {
+  .position__dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;

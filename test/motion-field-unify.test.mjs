@@ -47,7 +47,7 @@ test('MotionField is a Field caller: kinds map onto Field, EasePicker and Segmen
   const mf = read(DIR + 'MotionField.svelte');
   assert.match(mf, /import Field from '\.\/Field\.svelte'/);
   assert.match(mf, /type="number"/);
-  assert.match(mf, /class="tf__pair"/);
+  assert.match(mf, /class="field__pair"/);
   assert.match(mf, /<EasePicker/);
   assert.match(mf, /<SegmentedControl/);
   assert.match(mf, /suggestions=\{def\.suggestions/);
@@ -58,11 +58,11 @@ test('the duration + ease pair is one grid, 1fr 2fr, Field number with steppers 
   const css = read('src/editor/styles/editor.scss');
   assert.match(
     css,
-    /\.tf__pair \{[^}]*display: grid;[^}]*grid-template-columns: 1fr 2fr;[^}]*gap: var\(--space-2\);/,
+    /\.field__pair \{[^}]*display: grid;[^}]*grid-template-columns: 1fr 2fr;[^}]*gap: var\(--space-2\);/,
   );
   assert.doesNotMatch(css, /\.f__pair\b/);
   const mf = read(DIR + 'MotionField.svelte');
-  assert.match(mf, /<div class="tf__pair">[\s\S]*?type="number"[\s\S]*?<EasePicker/);
+  assert.match(mf, /<div class="field__pair">[\s\S]*?type="number"[\s\S]*?<EasePicker/);
   // steppers stay (1/4 was too small); the inner Field is a number, not a bare text input
   assert.doesNotMatch(mf, /nf__steps[\s\S]{0,40}display:\s*none/);
 });

@@ -27,14 +27,14 @@
     ui.library.name = next;
     await tick();
     const back = from && root.querySelector(`[data-name="${CSS.escape(from)}"]`);
-    (back || root.querySelector('.lib__head button, .lib__item'))?.focus();
+    (back || root.querySelector('.anim-library__head button, .anim-library__item'))?.focus();
   }
 
   const replay = () => bridge.replay(uses[0]?.el);
 </script>
 
-<div class="lib" bind:this={root}>
-  <header class="lib__head">
+<div class="anim-library" bind:this={root}>
+  <header class="anim-library__head">
     {#if name}
       <Button
         icon="arrow-left"
@@ -43,18 +43,18 @@
         onclick={() => goTo('')}
       />
     {/if}
-    <h3 class="lib__title">{name || 'Animations'}</h3>
-    <span class="lib__path">{contentPath(ANIMATIONS)}</span>
+    <h3 class="anim-library__title">{name || 'Animations'}</h3>
+    <span class="anim-library__path">{contentPath(ANIMATIONS)}</span>
   </header>
 
   {#if !name}
     <ul class="list" aria-label="Animations">
       {#each names as n (n)}
         <li>
-          <button type="button" class="lib__item" data-name={n} onclick={() => goTo(n)}>
+          <button type="button" class="anim-library__item" data-name={n} onclick={() => goTo(n)}>
             <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
             <span>{n}</span>
-            <span class="lib__meta">
+            <span class="anim-library__meta">
               {cfg.animations[n].type} &middot; {count(onPage(n).length, 'use')} on this page &middot;
               {count(targets(n).length, 'data-anim name')}
             </span>
@@ -63,8 +63,8 @@
       {/each}
     </ul>
   {:else}
-    <div class="lib__info">
-      <Hint flush class="lib__text">
+    <div class="anim-library__info">
+      <Hint flush class="anim-library__text">
         Type {m.type}. Used by {count(uses.length, 'widget or element', 'widgets or elements')} on this
         page and by {targets(name).join(', ') || 'no data-anim name'} on the site. Widgets, elements and
         names can set their own timing only.
@@ -94,7 +94,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .lib__head {
+  .anim-library__head {
     display: grid;
     align-items: center;
     grid-template-columns: min-content 1fr;
@@ -105,7 +105,7 @@
     margin-bottom: var(--space-3);
   }
 
-  .lib__title {
+  .anim-library__title {
     grid-area: title;
     margin: 0;
     font-size: var(--fs-xl);
@@ -113,12 +113,12 @@
     line-height: 24px;
   }
 
-  .lib__path {
+  .anim-library__path {
     grid-area: path;
     @include muted;
   }
 
-  .lib__item {
+  .anim-library__item {
     width: 100%;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -148,17 +148,17 @@
     }
   }
 
-  .lib__meta {
+  .anim-library__meta {
     @include muted;
   }
 
-  .lib__info {
+  .anim-library__info {
     display: flex;
     align-items: flex-start;
     gap: var(--space-4);
     margin-bottom: var(--space-2);
 
-    :global(.lib__text) {
+    :global(.anim-library__text) {
       flex: 1;
     }
   }

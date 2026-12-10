@@ -52,8 +52,8 @@ test('− is disabled at min, + at max (the shown value, inherited too)', () => 
 
 test('Field draws a number as the value then − / +, out of the tab order, always there', () => {
   const f = read('src/editor/svelte/Field.svelte');
-  assert.match(f, /\{:else if type === 'number'\}\s*<span class=\{\['nf'/);
-  assert.match(f, /<Input\s+id=\{uid\}\s+class="nf__input"\s+type="number"/);
+  assert.match(f, /\{:else if type === 'number'\}\s*<span class=\{\['number-field'/);
+  assert.match(f, /<Input\s+id=\{uid\}\s+class="number-field__input"\s+type="number"/);
   assert.match(f, /\{min\}\s+\{max\}\s+\{step\}/);
   assert.match(
     f,
@@ -74,7 +74,7 @@ test('Field draws a number as the value then − / +, out of the tab order, alwa
 
 test('the number field CSS: line over the hover fill, ring around it all, no spinners', () => {
   const css = read('src/editor/styles/editor.scss');
-  const nf = css.slice(css.indexOf('\n.nf {'), css.indexOf('\n.nf__step {') + 2000);
+  const nf = css.slice(css.indexOf('\n.number-field {'), css.indexOf('\n.number-field__step {') + 2000);
   assert.match(nf, /height: var\(--size-control\);\s*overflow: hidden;/);
   assert.match(
     nf,
@@ -86,14 +86,14 @@ test('the number field CSS: line over the hover fill, ring around it all, no spi
     nf,
     /&::-webkit-inner-spin-button,\s*&::-webkit-outer-spin-button \{\s*appearance: none;/,
   );
-  assert.match(nf, /\.nf__step \{[^}]*width: var\(--size-control\);\s*height: 100%;/);
+  assert.match(nf, /\.number-field__step \{[^}]*width: var\(--size-control\);\s*height: 100%;/);
   assert.match(nf, /&:last-child \{\s*border-radius: 0 var\(--radius-md\) var\(--radius-md\) 0;/);
   assert.match(
     nf,
     /&:hover:not\(:disabled\) \{\s*color: var\(--c-text\);\s*background: var\(--field-hover\);/,
   );
   assert.match(nf, /&:disabled \{\s*opacity: var\(--o-disabled\);/);
-  assert.match(css, /\.tf\.is-selected \.nf::after \{\s*box-shadow: var\(--focus-ring\);/);
+  assert.match(css, /\.field\.is-selected \.number-field::after \{\s*box-shadow: var\(--focus-ring\);/);
   assert.doesNotMatch(nf, /border-left|divider/);
 });
 

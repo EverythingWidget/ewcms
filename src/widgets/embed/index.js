@@ -11,7 +11,7 @@ export const embed = embedPreset({
   icon: 'code',
   line: 'Pasted code or a URL',
   sketch: 'embed',
-  drawing: ['w90 h4', 'w70 h4', 'w50 h4'],
+  drawing: ['width-90 height-4', 'width-70 height-4', 'width-50 height-4'],
   hint: 'Pasted HTML (an iframe) or a page URL. Scripts belong in Custom code (it runs on every page), not here.',
   parse: parseHtmlOrUrl,
   key: 'code',

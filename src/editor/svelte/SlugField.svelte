@@ -29,8 +29,8 @@
   {#snippet tip()}The page's URL, after the site's domain: <b>about</b>, <b>people/anna</b>. A part
     in brackets is a param: <b>people/[person]</b> opens this page for every item of its source (/people/anna/,
     /people/bob/). Moving the page in the menu never changes it.{/snippet}
-  <div class="slug__row">
-    <span class="slug__base" aria-hidden="true">/</span>
+  <div class="slug-field__row">
+    <span class="slug-field__base" aria-hidden="true">/</span>
     <Input
       id="{uid}-slug"
       invalid={!!error}
@@ -44,8 +44,8 @@
     {@render children?.()}
   </div>
   {#if error || note}
-    <div class="slug__note-wrap" transition:grow>
-      <Hint flush class={['slug__note', error && 'is-error']}>{error || note}</Hint>
+    <div class="slug-field__note-wrap" transition:grow>
+      <Hint flush class={['slug-field__note', error && 'is-error']}>{error || note}</Hint>
     </div>
   {/if}
 </Field>
@@ -63,11 +63,11 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .slug__row {
+  .slug-field__row {
     @include row(var(--space-1));
     min-height: var(--size-control);
 
-    :global(.tf__input) {
+    :global(.field__input) {
       flex: 1;
       min-width: 0;
       height: var(--size-control);
@@ -75,21 +75,21 @@
     }
   }
 
-  .slug__base {
+  .slug-field__base {
     @include muted;
     flex: none;
     font-size: var(--fs-base);
   }
 
-  .slug__note-wrap {
+  .slug-field__note-wrap {
     display: flow-root;
   }
 
-  :global(.slug__note) {
+  :global(.slug-field__note) {
     @include ellipsis;
   }
 
-  :global(.slug__note.is-error) {
+  :global(.slug-field__note.is-error) {
     color: var(--c-danger);
   }
 </style>

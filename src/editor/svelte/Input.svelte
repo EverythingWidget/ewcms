@@ -1,5 +1,5 @@
 <script>
-  // The one text input with the field look (.tf__input): Field's own text, multiline and number
+  // The one text input with the field look (.field__input): Field's own text, multiline and number
   // inputs, and every bare input (modals, search boxes, the colour picker's hex and channels,
   // the slider's number box, the slug). `as="textarea"` for a multiline box. `attach` takes the
   // attachments a caller would put on the element ({@attach show(value)}); `element` binds it.
@@ -10,11 +10,11 @@
   };
 </script>
 {#if as === 'textarea'}
-  <textarea bind:this={element} bind:value class={['tf__input', invalid && 'is-invalid', cls]} {...rest} {@attach run}></textarea>
+  <textarea bind:this={element} bind:value class={['field__input', invalid && 'is-invalid', cls]} {...rest} {@attach run}></textarea>
 {:else if as === 'div'}
-  <div bind:this={element} class={['tf__input', invalid && 'is-invalid', cls]} {...rest} {@attach run}>
+  <div bind:this={element} class={['field__input', invalid && 'is-invalid', cls]} {...rest} {@attach run}>
     {@render children?.()}</div
   >
 {:else}
-  <input bind:this={element} bind:value class={['tf__input', invalid && 'is-invalid', cls]} {...rest} {@attach run} />
+  <input bind:this={element} bind:value class={['field__input', invalid && 'is-invalid', cls]} {...rest} {@attach run} />
 {/if}

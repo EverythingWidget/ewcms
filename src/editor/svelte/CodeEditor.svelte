@@ -39,10 +39,10 @@
   });
 </script>
 
-<div class="code" bind:this={root}></div>
+<div class="code-editor" bind:this={root}></div>
 
 <style lang="scss">
-  .code {
+  .code-editor {
     display: grid;
     min-height: 260px;
     border-radius: var(--radius-md);
@@ -57,41 +57,41 @@
     --pce-selection: var(--c-lirow-sel);
   }
 
-  .code :global(.prism-code-editor) {
+  .code-editor :global(.prism-code-editor) {
     font-family: var(--f-mono);
     font-size: var(--fs-base);
     min-height: 260px;
   }
 
-  .code :global(.token.comment),
-  .code :global(.token.prolog),
-  .code :global(.token.doctype) {
+  .code-editor :global(.token.comment),
+  .code-editor :global(.token.prolog),
+  .code-editor :global(.token.doctype) {
     color: var(--c-text-muted);
   }
 
-  .code :global(.token.tag) {
+  .code-editor :global(.token.tag) {
     color: var(--c-link);
   }
 
-  .code :global(.token.attr-name) {
+  .code-editor :global(.token.attr-name) {
     color: var(--c-widget-accent);
   }
 
-  .code :global(.token.attr-value),
-  .code :global(.token.string) {
+  .code-editor :global(.token.attr-value),
+  .code-editor :global(.token.string) {
     color: var(--c-warning);
   }
 
-  .code :global(.token.keyword) {
+  .code-editor :global(.token.keyword) {
     color: var(--c-accent);
   }
 
-  .code :global(.token.function) {
+  .code-editor :global(.token.function) {
     color: var(--c-success);
   }
 
-  .code :global(.token.punctuation),
-  .code :global(.token.operator) {
+  .code-editor :global(.token.punctuation),
+  .code-editor :global(.token.operator) {
     color: var(--c-text-soft);
   }
 </style>

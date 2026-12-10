@@ -58,12 +58,12 @@
   });
   function showElement(id) {
     ui.themeElement = id;
-    queueMicrotask(() => document.querySelector('.ed-body')?.scrollTo(0, 0));
+    queueMicrotask(() => document.querySelector('.app__body')?.scrollTo(0, 0));
   }
   function backToTheme() {
     if (element === 'typography') actions.showSpecimen(false);
     ui.themeElement = '';
-    queueMicrotask(() => document.querySelector('.ed-body')?.scrollTo(0, 0));
+    queueMicrotask(() => document.querySelector('.app__body')?.scrollTo(0, 0));
   }
 
   const theme = () => live.get(THEME, '') || {};
@@ -210,10 +210,10 @@
   Empty: the same number of rows as desktop. 0 means none on phones, even when the desktop
   value is set.{/snippet}
 
-<section class="ed-body" aria-label="Theme" bind:this={body}>
+<section class="app__body" aria-label="Theme" bind:this={body}>
   {#if !element}
     <AreaHead id="theme" {actions} />
-    <ul class="areas">
+    <ul class="theme-panel__areas">
       {#each THEME_ELEMENTS as s (s.id)}
         <li>
           <ListItemRow
@@ -242,14 +242,14 @@
     {#if element === 'color'}
       <ColorElement {live} {bridge} />
     {:else if element === 'typography'}
-      <div class="element">
+      <div class="theme-panel__element">
         <Hint flush>
           The usual size of each text style, in pixels: it grows with the window between Min and Max.
           When they are the same, the size is fixed. Empty: the theme's (shown greyed). Font: empty
           uses the Display or Body font (the theme's, shown greyed). Navigation font (the menu in the
           header and on phones): empty is Same as Label.
         </Hint>
-        <div class="preview">
+        <div class="theme-panel__preview">
           <Button
             label={specimen ? 'Close preview' : 'Preview'}
             title={specimen ? 'Back to the page you were on' : 'Every text style on a page of its own'}
@@ -273,11 +273,11 @@
             />
           {/each}
         </div>
-        <div class="styles">
+        <div class="theme-panel__styles">
           {#each LINE_STYLES as [k, name, tag] (k)}
             <div class="style-row">
-              <p class="style-name">{name} · {tag.toUpperCase()}</p>
-              <div class="scale">
+              <p class="theme-panel__style-name">{name} · {tag.toUpperCase()}</p>
+              <div class="theme-panel__scale">
                 {#each TYPE_FIELDS as [key, label] (key)}
                   <Field
                     edit="{THEME}#/typography/{k}/{key}"
@@ -299,7 +299,7 @@
                   />
                 {/each}
               </div>
-              <div class="style-font">
+              <div class="theme-panel__style-font">
                 <Field
                   edit="{THEME}#/typography/{k}/font"
                   label="Font"
@@ -323,7 +323,7 @@
         </div>
       </div>
     {:else if element === 'layout'}
-      <div class="element">
+      <div class="theme-panel__element">
         <Hint flush>
           How wide a contained section is: columns of the {COLS}-column grid ({CONTAINED_MIN}–{COLS};
           {CONTAINED} by default), centred and never nearer the edges than the side margins. Its widgets keep
@@ -371,7 +371,7 @@
             onvalue={(value) => setSiteSpace('sectionSpacePhone', value, true)}
           />
         </div>
-        <ul class="widths" aria-label="Contained width at common window sizes">
+        <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
           {#each WINDOWS as w (w)}
             <li><span>{w}</span><strong>{Math.round(containedWidth(w, contained))} px</strong></li>
           {/each}
@@ -384,7 +384,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .areas {
+  .theme-panel__areas {
     @include stack(var(--space-1));
     margin: 0;
     padding: 0;
@@ -405,21 +405,21 @@
     color: var(--c-text-muted);
   }
 
-  .element {
+  .theme-panel__element {
     @include stack(var(--space-3));
   }
 
 
-  .preview :global(.btn) {
+  .theme-panel__preview :global(.button) {
     width: 100%;
   }
 
-  .styles {
+  .theme-panel__styles {
     @include stack(var(--space-5));
     margin-top: var(--space-3);
   }
 
-  .style-name {
+  .theme-panel__style-name {
     @include row(var(--space-2));
     margin: 0 0 var(--space-2);
     min-height: 24px;
@@ -430,17 +430,17 @@
     line-height: 16px;
   }
 
-  .style-font {
+  .theme-panel__style-font {
     margin-top: var(--gap-fields);
   }
 
-  .scale {
+  .theme-panel__scale {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--gap-fields);
   }
 
-  .widths {
+  .theme-panel__widths {
     @include stack(var(--space-1));
     margin: var(--space-3) 0 0;
     padding: 0;

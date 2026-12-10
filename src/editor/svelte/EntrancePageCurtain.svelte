@@ -52,7 +52,7 @@
         onchange={(m) => setCurtainMode(live.store, page, m)}
       />
     </Field>
-    <Hint flush class="page-curtain__note">
+    <Hint flush class="entrance-page-curtain__note">
       {#if mode === 'off'}
         No curtain when you navigate here: a page fade.
       {:else}
@@ -62,15 +62,15 @@
     </Hint>
     {#if stored === ''}
       <Field label={textLabel} unsaved={textChanged}>
-        <div class="page-curtain__row">
-          <span class="page-curtain__none">No label</span>
+        <div class="entrance-page-curtain__row">
+          <span class="entrance-page-curtain__none">No label</span>
           <Button icon="rotate-left" onclick={() => setText(undefined)}>
             Use the title
           </Button>
         </div>
       </Field>
     {:else}
-      <div class="page-curtain__field">
+      <div class="entrance-page-curtain__field">
         <Field
           edit={route.curtainEdit}
           label={textLabel}
@@ -94,24 +94,24 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .page-curtain__field {
+  .entrance-page-curtain__field {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: var(--space-2);
   }
 
-  .page-curtain__row {
+  .entrance-page-curtain__row {
     @include row;
     justify-content: space-between;
     height: 32px;
   }
 
-  .page-curtain__none {
+  .entrance-page-curtain__none {
     color: var(--c-text-muted);
   }
 
-  :global(.page-curtain__note) {
+  :global(.entrance-page-curtain__note) {
     min-height: 32px;
   }
 </style>

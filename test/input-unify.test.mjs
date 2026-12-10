@@ -1,5 +1,5 @@
-// #46: one text input with the field look, Input.svelte (class .tf__input). No component writes
-// its own <input class="tf__input"> / <textarea class="tf__input"> / contenteditable with it.
+// #46: one text input with the field look, Input.svelte (class .field__input). No component writes
+// its own <input class="field__input"> / <textarea class="field__input"> / contenteditable with it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -9,7 +9,7 @@ const read = (f) => readFileSync(f, 'utf8');
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const files = readdirSync(DIR).filter((f) => f.endsWith('.svelte'));
 
-test('only Input.svelte makes a .tf__input element', () => {
+test('only Input.svelte makes a .field__input element', () => {
   for (const f of files) {
     if (f === 'Input.svelte') continue;
     const m = markup(read(DIR + f));

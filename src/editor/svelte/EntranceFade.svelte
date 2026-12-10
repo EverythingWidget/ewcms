@@ -30,7 +30,7 @@
 </Hint>
 {#each ROWS as [step, label] (step)}
   <Field {label} unsaved={changed(step)}>
-    <div class="tf__pair">
+    <div class="field__pair">
       <Field
         bare
         type="number"

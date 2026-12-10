@@ -122,7 +122,7 @@
           onvalue={setValue}
         >
           {#snippet actions()}
-            <span class={['tf__inherit', custom && 'is-off']}>inherit</span>
+            <span class={['field__inherit', custom && 'is-off']}>inherit</span>
             <Switch
               label="Custom {def.label}"
               title={custom ? 'Own value (off: inherit)' : 'Inherited (on: own value)'}

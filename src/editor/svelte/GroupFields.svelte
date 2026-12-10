@@ -169,7 +169,7 @@
 
 {#snippet rows(fields, extra = {})}
   {@const halves = pairedHalves(fields)}
-  <div class="fields">
+  <div class="group-fields">
     {#each fields as f (f.edit)}{@render field(
         f,
         halves.has(f.edit),
@@ -218,10 +218,10 @@
   {/if}
 {/snippet}
 
-<div class="fields">
+<div class="group-fields">
   {@render lead?.()}
   {#each settings as c (c.key)}{@render option(c)}{/each}
-  {#if (lead || settings.length) && fields.length}<hr class="fields__line" />{/if}
+  {#if (lead || settings.length) && fields.length}<hr class="group-fields__line" />{/if}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
       {#each run.fields as f (f.edit)}{@render field(f, false)}{/each}
@@ -270,7 +270,7 @@
 </div>
 
 <style lang="scss">
-  .fields__line {
+  .group-fields__line {
     margin: var(--space-1) 0;
     border: 0;
     border-top: 1px solid var(--c-line);

@@ -81,11 +81,11 @@ const titles = (el) =>
 
 test('the tree: top links in order, dropdown links nested under their item', () => {
   const f = setup();
-  const top = f.target.querySelector('.mtree > .mlist');
+  const top = f.target.querySelector('.header-part__tree > .header-part__list');
   assert.deepEqual(titles(top), ['Home', 'Photography', 'About', 'Instagram']);
-  const kids = top.querySelectorAll(':scope > li')[1].querySelector('.mkids');
+  const kids = top.querySelectorAll(':scope > li')[1].querySelector('.header-part__kids');
   assert.deepEqual(titles(kids), ['People', 'Places']);
-  assert.equal(top.querySelectorAll('.mkids').length, 1);
+  assert.equal(top.querySelectorAll('.header-part__kids').length, 1);
   assert.equal(f.rowOf('People').querySelector('.page-row__path').textContent, '/photography/people/');
   assert.equal(
     f.rowOf('Instagram').querySelector('.page-row__path').textContent,
@@ -100,37 +100,37 @@ test('the tree: top links in order, dropdown links nested under their item', () 
 
 test("double-clicking a row opens that link's settings, in the page tone", () => {
   const f = setup();
-  assert.equal(document.querySelector('.spop'), null);
+  assert.equal(document.querySelector('.settings-popup'), null);
   f.fire(f.rowOf('People').querySelector('.page-row__open'), 'dblclick');
-  const pop = document.querySelector('.spop');
+  const pop = document.querySelector('.settings-popup');
   assert.ok(pop, 'a settings pop-up');
-  assert.ok(pop.classList.contains('spop--page'));
-  assert.equal(pop.querySelector('.spop__name').textContent, 'People');
+  assert.ok(pop.classList.contains('settings-popup--page'));
+  assert.equal(pop.querySelector('.settings-popup__name').textContent, 'People');
   assert.equal(pop.querySelector('input').value, 'People');
-  assert.ok(f.rowOf('People').classList.contains('is-sel'));
+  assert.ok(f.rowOf('People').classList.contains('is-selected'));
   unmount(f.app);
 });
 
 test('Set as home page: the "home" pages op for its page; not offered on the home link', async () => {
   const f = setup();
   f.fire(f.rowOf('Home').querySelector('.page-row__open'), 'dblclick');
-  assert.equal(document.querySelector('.spop .sethome'), null);
+  assert.equal(document.querySelector('.settings-popup .header-part__sethome'), null);
   f.fire(f.rowOf('About').querySelector('.page-row__open'), 'dblclick');
-  const btn = document.querySelector('.spop .sethome button');
+  const btn = document.querySelector('.settings-popup .header-part__sethome button');
   assert.equal(btn.disabled, false);
   f.fire(btn, 'click');
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
   // pages whose slugs start with its own keep theirs: nothing to move out first
   f.fire(f.rowOf('Photography').querySelector('.page-row__open'), 'dblclick');
-  assert.equal(document.querySelector('.spop .sethome button').disabled, false);
+  assert.equal(document.querySelector('.settings-popup .header-part__sethome button').disabled, false);
   unmount(f.app);
 });
 
 test("a dropdown's 'all' link field says where the link is: at the top", () => {
   const f = setup();
   f.fire(f.rowOf('Photography').querySelector('.page-row__open'), 'dblclick');
-  const labels = [...document.querySelectorAll('.spop .field__label')].map((l) => l.textContent);
+  const labels = [...document.querySelectorAll('.settings-popup .field__label')].map((l) => l.textContent);
   const all = labels.find((t) => /dropdown/.test(t) && /Link to the page/.test(t));
   assert.ok(all, labels.join(' | '));
   assert.match(all, /top of the dropdown/);

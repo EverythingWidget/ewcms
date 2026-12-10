@@ -137,7 +137,7 @@ test('editor:shot --preview-click selects a widget in the preview; --preview-dbl
           ?.shadowRoot?.querySelector('.box.sel');
         return !!box && !box.hidden;
       });
-    const popups = () => page.locator('.spop').count();
+    const popups = () => page.locator('.settings-popup').count();
 
     await clickInPreview(page, widget);
     // the selection box is drawn a moment after the click
@@ -151,7 +151,7 @@ test('editor:shot --preview-click selects a widget in the preview; --preview-dbl
     assert.equal(await popups(), 0, 'a single click does not open the popup');
 
     await clickInPreview(page, widget, { double: true });
-    await page.locator('.spop').first().waitFor();
+    await page.locator('.settings-popup').first().waitFor();
     assert.equal(await popups(), 1, 'a double-click opens the widget popup');
   } finally {
     await shot.close();

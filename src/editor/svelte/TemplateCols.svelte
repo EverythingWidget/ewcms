@@ -26,8 +26,8 @@
 </script>
 
 {#if id && tpl}
-  <div class="ed-cols">
-    <span class="ed-cols__label">Columns</span>
+  <div class="template-cols">
+    <span class="template-cols__label">Columns</span>
     <Field
       edit={`${file}#/preview/columns`}
       label="Columns"
@@ -44,7 +44,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .ed-cols {
+  .template-cols {
     @include row(var(--space-2));
     height: var(--size-control);
     max-width: 100%;
@@ -52,14 +52,14 @@
     color: var(--c-text-muted);
   }
 
-  .ed-cols__label {
+  .template-cols__label {
     flex: none;
     font-size: var(--fs-sm);
     line-height: 16px;
     white-space: nowrap;
   }
 
-  .ed-cols :global(.tf) {
+  .template-cols :global(.field) {
     flex: 1;
     min-width: 168px;
     margin: 0;

@@ -18,7 +18,7 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /const EDGE = 8;/);
   assert.match(read('src/editor/lib/popover-side.js'), /triggerLeft \+ triggerW \/ 2 - w \/ 2/);
   // inside the editor panel (all sides, 8px in) when its trigger is in it, not only the window
-  assert.match(pov, /anchor\.closest\('\.ed-panel'\)\?\.getBoundingClientRect\(\)/);
+  assert.match(pov, /anchor\.closest\('\.app__panel'\)\?\.getBoundingClientRect\(\)/);
   const side = read('src/editor/lib/popover-side.js');
   assert.match(side, /left = Math\.min\(left, box\.right - edge - w\)/);
   assert.match(side, /left = Math\.max\(left, box\.left \+ edge\)/);
@@ -93,7 +93,7 @@ test('focus: one whitish 1px inset ring, no accent glow; the label whitish while
   const mix = read('src/editor/styles/_mixins.scss');
   assert.match(mix, /@mixin focus-ring \{\s*outline: none;\s*box-shadow: var\(--focus-ring\);/);
   const ed = read('src/editor/styles/editor.scss');
-  assert.match(ed, /\.tf:focus-within > \.field__label \{\s*color: var\(--text-strong\);/);
+  assert.match(ed, /\.field:focus-within > \.field__label \{\s*color: var\(--text-strong\);/);
   assert.doesNotMatch(ed, /0 0 0 4px color-mix\(in srgb, var\(--c-accent\)/);
 });
 

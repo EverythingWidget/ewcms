@@ -15,7 +15,7 @@ test("a widget's own fields: one a row (only list items pair halves)", () => {
 test('the image field in the pop-up: its fill, a 12% thumb, 35% text and icons, a hover wash', () => {
   // the image reads the role colours; the pop-up (a surface) sets them
   const f = read('Field.svelte');
-  assert.match(f, /\.image \{[^}]*background: var\(--field-bg\);/);
+  assert.match(f, /\.field__image \{[^}]*background: var\(--field-bg\);/);
   assert.match(f, /background: var\(--field-tile\);/);
   const p = read('SettingsPopup.svelte');
   assert.match(p, /@include surface\(/);
@@ -65,8 +65,8 @@ test('half fields shrink inside the pop-up: .fields items and inputs have min-wi
   const css = readRoot('src/editor/styles/editor.scss');
   const fields = css.match(/\.fields \{[\s\S]*?\n\}/)[0];
   assert.match(fields, /> \* \{[\s\S]*?min-width: 0;/);
-  assert.match(css, /\.tf \{[\s\S]*?min-width: 0;/);
-  assert.match(css, /\.tf__input \{[\s\S]*?min-width: 0;/);
+  assert.match(css, /\.field \{[\s\S]*?min-width: 0;/);
+  assert.match(css, /\.field__input \{[\s\S]*?min-width: 0;/);
   const lf = read('ListField.svelte');
   assert.match(lf, /\.list-field \{[\s\S]*?min-width: 0;/);
   assert.match(lf, /\.list-field__item \{[\s\S]*?min-width: 0;/);
@@ -75,9 +75,9 @@ test('half fields shrink inside the pop-up: .fields items and inputs have min-wi
 test('Button icon-only: an icon with no text is 32×32 and keeps its look', () => {
   const b = read('Button.svelte');
   assert.match(b, /const solo = \$derived\(!!icon && !children && !label\)/);
-  assert.match(b, /\.btn--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);[^}]*padding: 0;/);
+  assert.match(b, /\.button--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);[^}]*padding: 0;/);
   // the shape sets no fill: a filled default icon-only button keeps the default fill and ring
-  assert.doesNotMatch(b.split('.btn--solo {')[1].split('}')[0], /background:|box-shadow:|color:/);
+  assert.doesNotMatch(b.split('.button--solo {')[1].split('}')[0], /background:|box-shadow:|color:/);
   // its accessible name is aria-label
   assert.match(b, /aria-label=\{ariaLabel\}/);
 });

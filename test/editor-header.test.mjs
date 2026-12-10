@@ -9,5 +9,5 @@ const app = readFileSync(new URL('../src/editor/svelte/App.svelte', import.meta.
 test('header: Edit / Done and Publish are 32px (--size-control); the row keeps 40px', () => {
   assert.match(app, /<Button\s+data-edit-toggle/);
   assert.match(app, /<Button\s+variant="primary"\s+title="Commit all saved/);
-  assert.match(app, /\.ed-actions \{[^}]*min-height: 40px;/);
+  assert.match(app, /\.app__actions \{[^}]*min-height: 40px;/);
 });

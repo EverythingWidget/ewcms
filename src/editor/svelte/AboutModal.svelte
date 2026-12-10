@@ -22,39 +22,39 @@
 >
   <ExplorerHead title="About" icon="fa-circle-info" crumbs={[{ label: 'ewcms' }]} onclose={close} />
 
-  <div class="about-body">
-    <section class="upd" aria-label="Update" aria-live="polite">
+  <div class="about-modal__body">
+    <section class="about-modal__update" aria-label="Update" aria-live="polite">
       {#if offer}
-        <p class="upd__kicker">Update available</p>
-        <p class="upd__title">{info.current} → {info.latest}</p>
-        <p class="upd__muted">this site · latest tag</p>
+        <p class="about-modal__update-kicker">Update available</p>
+        <p class="about-modal__update-title">{info.current} → {info.latest}</p>
+        <p class="about-modal__update-muted">this site · latest tag</p>
       {:else if phase === 'installing'}
-        <p class="upd__kicker">Updating…</p>
-        <p class="upd__muted">bun add ewcms@{job.to.replace(/^v/, '')}</p>
+        <p class="about-modal__update-kicker">Updating…</p>
+        <p class="about-modal__update-muted">bun add ewcms@{job.to.replace(/^v/, '')}</p>
       {:else if phase === 'restarting'}
-        <p class="upd__kicker">Restarting dev server…</p>
-        <p class="upd__muted">editor reconnects automatically</p>
+        <p class="about-modal__update-kicker">Restarting dev server…</p>
+        <p class="about-modal__update-muted">editor reconnects automatically</p>
       {:else if phase === 'done'}
-        <p class="upd__kicker">Updated to {job.to}</p>
-        <p class="upd__muted">package.json + lockfile changed — commit when ready</p>
+        <p class="about-modal__update-kicker">Updated to {job.to}</p>
+        <p class="about-modal__update-muted">package.json + lockfile changed — commit when ready</p>
       {:else if phase === 'error'}
-        <p class="upd__kicker is-error">Update failed</p>
-        <p class="upd__muted">still on {job.from} · nothing changed</p>
+        <p class="about-modal__update-kicker is-error">Update failed</p>
+        <p class="about-modal__update-muted">still on {job.from} · nothing changed</p>
       {:else if info?.latest === 'unknown'}
-        <p class="upd__kicker is-quiet">Can't check for updates</p>
-        <p class="upd__title">{info.current}</p>
-        <p class="upd__muted">offline, or GitHub didn't answer</p>
+        <p class="about-modal__update-kicker is-quiet">Can't check for updates</p>
+        <p class="about-modal__update-title">{info.current}</p>
+        <p class="about-modal__update-muted">offline, or GitHub didn't answer</p>
       {:else}
-        <p class="upd__kicker is-quiet">Up to date</p>
-        <p class="upd__title">{info?.current || 'ewcms'}</p>
-        <p class="upd__muted">
+        <p class="about-modal__update-kicker is-quiet">Up to date</p>
+        <p class="about-modal__update-title">{info?.current || 'ewcms'}</p>
+        <p class="about-modal__update-muted">
           {info?.pin ? 'this site · the latest tag' : 'a linked engine: no updates'}
         </p>
       {/if}
 
       {#if updating()}
         <div
-          class="upd__bar"
+          class="about-modal__update-bar"
           role="progressbar"
           aria-valuenow={upd.pct}
           aria-valuemin="0"
@@ -66,27 +66,27 @@
 
       {#if offer || phase === 'done'}
         {#if changes.length}
-          <ul class="upd__list">
+          <ul class="about-modal__update-list">
             {#each changes as c (c.ref + c.text)}
-              <li><span class="upd__ref">{c.ref}</span>{c.text}</li>
+              <li><span class="about-modal__update-ref">{c.ref}</span>{c.text}</li>
             {/each}
           </ul>
         {/if}
       {:else if (updating() || phase === 'error') && job.log}
-        <pre class="upd__log">{job.log}</pre>
+        <pre class="about-modal__update-log">{job.log}</pre>
       {/if}
 
       {#if offer}
-        <div class="upd__btns">
+        <div class="about-modal__update-btns">
           <Button onclick={later}>Later</Button>
           <Button variant="primary" onclick={startUpdate}>Update</Button>
         </div>
       {:else if phase === 'done'}
-        <div class="upd__btns">
+        <div class="about-modal__update-btns">
           <Button variant="primary" onclick={finishUpdate}>Done</Button>
         </div>
       {:else if phase === 'error'}
-        <div class="upd__btns">
+        <div class="about-modal__update-btns">
           <Button onclick={() => navigator.clipboard?.writeText(job.log)}
             >Copy log</Button
           >
@@ -95,7 +95,7 @@
       {/if}
     </section>
 
-    <dl class="about-info">
+    <dl class="about-modal__info">
       <dt>ewcms</dt>
       <dd>The editor and builder of this site</dd>
       <dt>Website</dt>
@@ -122,7 +122,7 @@
     }
   }
 
-  .about-body {
+  .about-modal__body {
     display: grid;
     align-content: start;
     gap: var(--space-4);
@@ -130,7 +130,7 @@
     overflow: auto;
   }
 
-  .upd {
+  .about-modal__update {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -144,7 +144,7 @@
     }
   }
 
-  .upd__kicker {
+  .about-modal__update-kicker {
     color: var(--c-widget-accent);
     font-size: var(--fs-sm);
 
@@ -157,17 +157,17 @@
     }
   }
 
-  .upd__title {
+  .about-modal__update-title {
     color: var(--c-text-strong);
     font-size: var(--fs-md);
   }
 
-  .upd__muted {
+  .about-modal__update-muted {
     color: var(--text-quiet);
     font-size: var(--fs-sm);
   }
 
-  .upd__bar {
+  .about-modal__update-bar {
     height: 4px;
     margin-top: var(--space-2);
     border-radius: var(--radius-pill);
@@ -183,8 +183,8 @@
     }
   }
 
-  .upd__list,
-  .upd__log {
+  .about-modal__update-list,
+  .about-modal__update-log {
     margin: var(--space-2) 0 0;
     padding: var(--space-3);
     border-radius: var(--radius-md);
@@ -192,7 +192,7 @@
     font-size: var(--fs-sm);
   }
 
-  .upd__list {
+  .about-modal__update-list {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -205,30 +205,30 @@
     }
   }
 
-  .upd__ref {
+  .about-modal__update-ref {
     flex: none;
     width: 52px;
     color: var(--c-widget-accent);
   }
 
-  .upd__log {
+  .about-modal__update-log {
     color: var(--text-quiet);
     font-family: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  .upd__btns {
+  .about-modal__update-btns {
     display: flex;
     gap: var(--space-1);
     margin-top: var(--space-3);
 
-    :global(.btn) {
+    :global(.button) {
       flex: 1;
     }
   }
 
-  .about-info {
+  .about-modal__info {
     display: grid;
     grid-template-columns: 128px minmax(0, 1fr);
     gap: var(--space-2) var(--space-3);

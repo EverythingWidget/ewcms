@@ -1,4 +1,4 @@
-// A selected field (.tf.is-selected): no blue fill, a whitish label, the one focus ring on the input.
+// A selected field (.field.is-selected): no blue fill, a whitish label, the one focus ring on the input.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,12 +15,12 @@ const block = (sel) => {
 };
 
 test('selected field has no background or accent', () => {
-  const b = block('.tf.is-selected');
+  const b = block('.field.is-selected');
   assert.doesNotMatch(b, /background|c-accent/);
   assert.match(b, /\.field__label \{\s*color: var\(--text-strong\);/);
-  assert.match(b, /\.tf__input \{\s*box-shadow: var\(--focus-ring\);/);
+  assert.match(b, /\.field__input \{\s*box-shadow: var\(--focus-ring\);/);
 });
 
 test('field rows carry no fill transition', () => {
-  assert.doesNotMatch(block('.tf'), /transition/);
+  assert.doesNotMatch(block('.field'), /transition/);
 });

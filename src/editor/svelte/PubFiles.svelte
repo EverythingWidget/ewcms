@@ -8,13 +8,13 @@
   const groups = $derived(groupFiles(files));
 </script>
 
-<div class="files">
+<div class="pub-files">
   {#each groups as g (g.group)}
-    <p class="pgroup">{g.label} <span class="muted">· {plural(g.files.length, 'file')}</span></p>
+    <p class="pub-files__group">{g.label} <span class="muted">· {plural(g.files.length, 'file')}</span></p>
     <ul class="list">
       {#each g.files as f (f.path)}
-        <li class="pfile">
-          <span class={['pfile__st', `is-${f.status}`]}>{LETTERS[f.status] || 'M'}</span>
+        <li class="pub-files__file">
+          <span class={['pub-files__file-st', `is-${f.status}`]}>{LETTERS[f.status] || 'M'}</span>
           <code>{f.path}</code>
           {#if f.name || f.note}
             <span class="muted">· {plural(f.changes || 1, 'change')}{f.note || ''}</span>
@@ -22,10 +22,10 @@
             <span class="muted">· deleted</span>
           {/if}
           {#if f.bytes !== undefined}
-            <span class="pfile__stat muted">{formatBytes(f.bytes)}</span>
+            <span class="pub-files__file-stat muted">{formatBytes(f.bytes)}</span>
           {:else if f.added !== undefined}
-            <span class="pfile__stat"
-              ><span class="add">+{f.added}</span> <span class="del">−{f.removed}</span></span
+            <span class="pub-files__file-stat"
+              ><span class="pub-files__add">+{f.added}</span> <span class="pub-files__del">−{f.removed}</span></span
             >
           {/if}
         </li>
@@ -35,11 +35,11 @@
 </div>
 
 <style lang="scss">
-  .files {
+  .pub-files {
     margin-bottom: var(--space-4);
   }
 
-  .pgroup {
+  .pub-files__group {
     margin: var(--space-3) 0 var(--space-1);
     font-weight: 500;
 
@@ -48,7 +48,7 @@
     }
   }
 
-  .pfile {
+  .pub-files__file {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -60,7 +60,7 @@
     }
   }
 
-  .pfile__st {
+  .pub-files__file-st {
     width: 16px;
     flex: none;
     font-weight: 500;
@@ -75,15 +75,15 @@
     }
   }
 
-  .pfile__stat {
+  .pub-files__file-stat {
     margin-left: auto;
     font-size: var(--fs-sm);
 
-    .add {
+    .pub-files__add {
       color: var(--c-success);
     }
 
-    .del {
+    .pub-files__del {
       color: var(--c-error);
     }
   }

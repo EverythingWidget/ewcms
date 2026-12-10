@@ -256,7 +256,7 @@
   }
 
   .widget-row__card {
-    @include row-actions('.widget-row__play > :global(.btn)');
+    @include row-actions('.widget-row__play > :global(.button)');
   }
 
   .widget-row__play {

@@ -27,7 +27,7 @@
     if (to < 0 || to >= items.length) return;
     onmove(j, to);
     await tick();
-    list.querySelector(`[data-prow="${to}"] .image__thumb`)?.focus();
+    list.querySelector(`[data-prow="${to}"] .field__image-thumb`)?.focus();
   }
 </script>
 
@@ -57,7 +57,7 @@
     @include stack(var(--space-2));
     justify-items: start;
 
-    > :global(.tf) {
+    > :global(.field) {
       justify-self: stretch;
     }
   }
@@ -80,7 +80,7 @@
 
     @include drop-line(var(--gap-cards));
 
-    @include row-actions(':global(.image > .btn)');
+    @include row-actions(':global(.field__image > .button)');
   }
 
   :global(html.is-grabbing),

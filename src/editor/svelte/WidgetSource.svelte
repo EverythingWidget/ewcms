@@ -242,7 +242,7 @@
     ui.focusParam = null;
     tick().then(() => {
       const row = at.param && el.querySelector(`[data-param="${CSS.escape(at.param)}"]`);
-      const target = row?.querySelector('.select') || el.querySelector('.segmented-control__btn.is-active');
+      const target = row?.querySelector('.select') || el.querySelector('.segmented-control__btn.is-selected');
       (row || el).scrollIntoView({ block: 'center', behavior: 'smooth' });
       target?.focus({ preventScroll: true });
     });

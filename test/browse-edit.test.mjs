@@ -63,8 +63,8 @@ test('main.js: another panel than Pages browses; back in browse nothing stays se
 test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then browses', () => {
   const app = src('svelte/App.svelte');
   const head = app.slice(app.indexOf('<header class="app__head">'), app.indexOf('</header>'));
-  assert.match(head, /class="ed-actions"/);
-  assert.match(head, /class="ed-pending"/);
+  assert.match(head, /class="app__actions"/);
+  assert.match(head, /class="app__pending"/);
   assert.match(head, /data-edit-toggle/);
   assert.match(head, /\{editing \? 'Done' : 'Edit'\}/);
   assert.match(head, /variant="primary"/);
@@ -90,7 +90,7 @@ test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then b
 
 test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo / redo only in edit, last', () => {
   const app = src('svelte/App.svelte');
-  const foot = app.slice(app.indexOf('<footer class="ed-foot">'), app.indexOf('</footer>'));
+  const foot = app.slice(app.indexOf('<footer class="app__foot">'), app.indexOf('</footer>'));
   assert.match(app, /\['desktop', 'Desktop', 'desktop'\]/);
   assert.match(app, /\['phone', 'Phone', 'mobile-screen-button'\]/);
   // the one SegmentedControl, icon cells (its 32×32 look is its own: SegmentedControl.svelte)
@@ -99,7 +99,7 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
   const order = [
     'label="About Desktop and Phone"',
     'label="Preview size"',
-    'ed-foot__gap',
+    'app__foot-gap',
     '{#if editing}',
     'icon="rotate-left"',
     'icon="rotate-right"',
@@ -116,7 +116,7 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
   // Sources and Media open from the areas' list only (AreaList.svelte), not from here
   assert.doesNotMatch(foot, /label="Sources"|label="Media"|openSources|openMedia/);
   // no update pill: the update is in About (an area, AboutModal.svelte); the gap stays empty
-  assert.match(foot, /<span class="ed-foot__gap"><\/span>/);
+  assert.match(foot, /<span class="app__foot-gap"><\/span>/);
 });
 
 test('pages list: no edit pens (their 24px slot kept), the page in the preview is the active row (A2)', () => {

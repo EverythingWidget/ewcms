@@ -41,7 +41,7 @@
     if (!anchor || !el || !inner) return;
     const a = anchor.getBoundingClientRect();
     const box = { left: 0, right: innerWidth, top: 0, bottom: innerHeight };
-    const panel = anchor.closest('.ed-panel')?.getBoundingClientRect();
+    const panel = anchor.closest('.app__panel')?.getBoundingClientRect();
     const popup = anchor.closest('[role="dialog"]')?.getBoundingClientRect();
     for (const r of [panel, popup].filter(Boolean)) {
       box.left = Math.max(box.left, r.left);

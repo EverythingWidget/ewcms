@@ -10,7 +10,7 @@ const scss = read('src/editor/styles/editor.scss');
 
 test('the dot is unsaved: yellow (the top bar\'s), the prop and class named unsaved', () => {
   assert.match(read('src/editor/styles/_mixins.scss'), /@mixin unsaved-dot \{[^}]*background: var\(--c-warning\);/);
-  assert.match(svelte('App'), /\.ed-pending__dot \{\s*background: var\(--c-warning\)/);
+  assert.match(svelte('App'), /\.app__pending-dot \{\s*background: var\(--c-warning\)/);
   for (const n of ['Field', 'Collapsible', 'LinkField', 'SourceField', 'ListItemRow', 'SectionCard'])
     assert.match(svelte(n), /^\s+unsaved = (false|undefined),$/m, n);
   const dir = new URL('../src/editor/svelte/', import.meta.url);
@@ -24,8 +24,8 @@ test('the dot is unsaved: yellow (the top bar\'s), the prop and class named unsa
 test('a field\'s dot: after its label and (i), its room always kept, the row\'s end items after it', () => {
   assert.match(scss, /\.field__label::after,[^{]*\{\s*@include unsaved-dot;\s*content: '';\s*order: 1;\s*visibility: hidden;/);
   assert.match(scss, /\.field__label > \*,\s*\.pane__head > \* \{\s*order: 2;/);
-  assert.match(scss, /\.field__label > :is\(\.info-help, \.tf__name, [^)]*\)[^{]*\{\s*order: 0;/);
-  assert.match(scss, /\.tf\.is-unsaved \.field__label::after,[^{]*\{\s*visibility: visible;/);
+  assert.match(scss, /\.field__label > :is\(\.info-help, \.field__name, [^)]*\)[^{]*\{\s*order: 0;/);
+  assert.match(scss, /\.field\.is-unsaved \.field__label::after,[^{]*\{\s*visibility: visible;/);
   // a card's: after its title, kept too
   const card = svelte('Card');
   assert.match(card, /<span class="card__title">\{title\}<\/span>/);
@@ -57,14 +57,14 @@ test('a value of its own is the reset arrow: Motion\'s elements and Theme › Co
   const motion = svelte('MotionElements');
   // an unsaved change to an element's own values: the yellow dot after its id, its room kept
   assert.match(motion, /base && live\.changed\(file, layerPtr\(null, \{ id \}, 'element', base\)\) && 'is-unsaved'/);
-  assert.match(motion, /\.elist__id::after \{\s*@include unsaved-dot;[^}]*visibility: hidden;/);
-  assert.match(motion, /&\.is-unsaved \.elist__id::after \{\s*visibility: visible;/);
+  assert.match(motion, /\.motion-elements__id::after \{\s*@include unsaved-dot;[^}]*visibility: hidden;/);
+  assert.match(motion, /&\.is-unsaved \.motion-elements__id::after \{\s*visibility: visible;/);
   assert.match(motion, /\{#if base && elementOf\(el, id\)\}\s*<ResetArrow/);
   assert.match(motion, /live\.store\.remove\(file, layerPtr\(null, \{ id \}, 'element', base\)/);
   // its slot at the row's end is always kept
   assert.match(motion, /&\.has-reset \{\s*padding-right: calc\(var\(--space-3\) \+ 16px \+ var\(--space-2\)\);/);
   const color = svelte('ColorElement');
-  assert.match(color, /\.rcolors__reset \{[^}]*width: 16px;/);
+  assert.match(color, /\.color-element__colors-reset \{[^}]*width: 16px;/);
   assert.match(color, /live\.store\.set\(THEME, `\/roleColors\/\$\{name\}`, undefined/);
 });
 
@@ -84,7 +84,7 @@ test('one unsaved dot: every dot rule in the editor takes its size from unsaved-
   assert.match(read('src/editor/styles/_tokens.scss'), /--size-unsaved:\s*6px;/);
   // dots that are not the unsaved dot: the Position grid's cell dots, a Role colors preview's
   // accent dot, a smart color's swatch
-  const NOT_UNSAVED = ['.pos__dot', '.cchip__dot', '.csmart__dot'];
+  const NOT_UNSAVED = ['.position__dot', '.color-element__chip-dot', '.color-element__smart-dot'];
   const files = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -110,7 +110,7 @@ test('one unsaved dot: every dot rule in the editor takes its size from unsaved-
 
 test("the header's status dot is the shared 6px dot, its slot always kept", () => {
   const app = svelte('App');
-  assert.match(app, /<i class=\{\['ed-pending__dot', pending\.kind === 'none' && 'is-off'\]\} aria-hidden="true"><\/i>/);
-  assert.doesNotMatch(app, /\{#if pending\.kind !== 'none'\}<i class="ed-pending__dot"/);
-  assert.match(app, /&__dot \{\s*@include unsaved-dot;\s*background: var\(--c-success\);\s*&\.is-off \{\s*visibility: hidden;/);
+  assert.match(app, /<i class=\{\['app__pending-dot', pending\.kind === 'none' && 'is-off'\]\} aria-hidden="true"><\/i>/);
+  assert.doesNotMatch(app, /\{#if pending\.kind !== 'none'\}<i class="app__pending-dot"/);
+  assert.match(app, /&-dot \{\s*@include unsaved-dot;\s*background: var\(--c-success\);\s*&\.is-off \{\s*visibility: hidden;/);
 });

@@ -1,6 +1,6 @@
 <script module>
   const COLS = 5;
-  const PLAIN = ['w70 h8', 'w50 h4'];
+  const PLAIN = ['width-70 height-8', 'width-50 height-4'];
 </script>
 
 <script>
@@ -25,7 +25,7 @@
   async function onopen() {
     active = 0;
     await tick();
-    dialog.querySelectorAll('.widgets-tile')[0]?.focus();
+    dialog.querySelectorAll('.widgets-modal__tile')[0]?.focus();
   }
 
   function pick(t) {
@@ -36,7 +36,7 @@
 
   async function focusTile() {
     await tick();
-    dialog.querySelectorAll('.widgets-tile')[active]?.focus();
+    dialog.querySelectorAll('.widgets-modal__tile')[active]?.focus();
   }
 
   function onkeydown(e) {
@@ -51,13 +51,14 @@
       focusTile();
     }
   }
+  const shapeClasses = (tokens) => tokens.split(' ').map((t) => `widgets-modal__shape--${t}`);
 </script>
 
 {#snippet sketch(name)}
-  <span class="widgets-sk widgets-sk--{name}" aria-hidden="true">
+  <span class="widgets-modal__sketch widgets-modal__sketch--{name}" aria-hidden="true">
     {#each widgetType(name)?.drawing ?? PLAIN as shape, i (i)}
-      {#if typeof shape === 'string'}<b class={shape}></b>
-      {:else}<span class="g g{shape.grid}"
+      {#if typeof shape === 'string'}<b class={shapeClasses(shape)}></b>
+      {:else}<span class={shapeClasses(`row row-${shape.grid}`)}
           >{#each Array(shape.grid) as _, k (k)}<b></b>{/each}</span
         >
       {/if}
@@ -79,31 +80,31 @@
     crumbs={[{ label: crumb }]}
     onclose={() => closeModal('widgets')}
   />
-  <div class="widgets-body">
-    <ul class="widgets-tiles" role="listbox" aria-label="Widget types">
+  <div class="widgets-modal__body">
+    <ul class="widgets-modal__tiles" role="listbox" aria-label="Widget types">
       {#each types as t, i (t.value)}
         <li role="presentation">
           <button
             type="button"
             role="option"
             aria-selected={i === active}
-            class={['widgets-tile', i === active && 'is-active']}
+            class={['widgets-modal__tile', i === active && 'is-active']}
             tabindex={i === active ? 0 : -1}
             onpointerenter={() => (active = i)}
             onfocus={() => (active = i)}
             onclick={() => pick(t)}
           >
             {#if thumbs}{@render sketch(t.sketch)}{/if}
-            <span class="widgets-tile__name"
+            <span class="widgets-modal__tile-name"
               ><i class="fa-solid fa-{t.icon}" aria-hidden="true"></i>{t.label}</span
             >
-            <span class="widgets-tile__line">{t.line || ''}</span>
+            <span class="widgets-modal__tile-line">{t.line || ''}</span>
           </button>
         </li>
       {/each}
     </ul>
   </div>
-  <footer class="widgets-foot">
+  <footer class="widgets-modal__foot">
     <Hint flush>{hint}</Hint>
     <Button onclick={() => closeModal('widgets')}>Cancel</Button>
   </footer>
@@ -125,14 +126,14 @@
     }
   }
 
-  .widgets-body {
+  .widgets-modal__body {
     @include stack(var(--space-3));
     align-content: start;
     padding: var(--space-4);
     overflow: auto;
   }
 
-  .widgets-foot {
+  .widgets-modal__foot {
     @include row(var(--space-3));
     justify-content: space-between;
     height: 56px;
@@ -140,7 +141,7 @@
     border-top: 1px solid var(--c-line);
   }
 
-  .widgets-tiles {
+  .widgets-modal__tiles {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-3);
@@ -149,7 +150,7 @@
     list-style: none;
   }
 
-  .widgets-tile {
+  .widgets-modal__tile {
     @include stack(var(--space-1));
     width: 100%;
     padding: var(--space-2) var(--space-2) var(--space-3);
@@ -171,7 +172,7 @@
     }
   }
 
-  .widgets-tile__name {
+  .widgets-modal__tile-name {
     @include row(var(--space-2));
     margin-top: var(--space-1);
     font-weight: 500;
@@ -183,13 +184,13 @@
     }
   }
 
-  .widgets-tile__line {
+  .widgets-modal__tile-line {
     min-height: 32px;
     @include muted;
     line-height: 16px;
   }
 
-  .widgets-sk {
+  .widgets-modal__sketch {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -207,52 +208,52 @@
       background: var(--c-fill-active);
     }
 
-    .w40 {
+    .widgets-modal__shape--width-40 {
       width: 40%;
     }
-    .w50 {
+    .widgets-modal__shape--width-50 {
       width: 50%;
     }
-    .w60 {
+    .widgets-modal__shape--width-60 {
       width: 60%;
     }
-    .w70 {
+    .widgets-modal__shape--width-70 {
       width: 70%;
     }
-    .w90 {
+    .widgets-modal__shape--width-90 {
       width: 90%;
     }
-    .h4 {
+    .widgets-modal__shape--height-4 {
       height: 4px;
     }
-    .h8 {
+    .widgets-modal__shape--height-8 {
       height: 8px;
     }
-    .h12 {
+    .widgets-modal__shape--height-12 {
       height: 12px;
     }
-    .h16 {
+    .widgets-modal__shape--height-16 {
       height: 16px;
     }
 
-    .img {
+    .widgets-modal__shape--image {
       flex: 1;
       width: 100%;
     }
 
-    .box {
+    .widgets-modal__shape--box {
       background: none;
       box-shadow: inset 0 0 0 1px var(--c-fill-active);
     }
 
-    .pill {
+    .widgets-modal__shape--pill {
       align-self: center;
       width: 40%;
       height: 16px;
       border-radius: 999px;
     }
 
-    .g {
+    .widgets-modal__shape--row {
       @include stack(4px);
       height: 100%;
 
@@ -261,30 +262,30 @@
       }
     }
 
-    .g3 {
+    .widgets-modal__shape--row-3 {
       grid-template-columns: repeat(3, 1fr);
     }
 
-    .sc {
+    .widgets-modal__shape--scatter {
       position: absolute;
       width: 16%;
       aspect-ratio: 3 / 4;
     }
 
-    .s1 {
+    .widgets-modal__shape--scatter-1 {
       top: 12%;
       left: 8%;
     }
-    .s2 {
+    .widgets-modal__shape--scatter-2 {
       top: 8%;
       right: 10%;
     }
-    .s3 {
+    .widgets-modal__shape--scatter-3 {
       bottom: 8%;
       left: 40%;
     }
 
-    .mid {
+    .widgets-modal__shape--centered {
       position: relative;
       align-self: center;
       background: var(--c-text-faint);

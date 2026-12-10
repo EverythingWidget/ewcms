@@ -231,8 +231,8 @@ test('the open card and the pop-up share a 2px ring in the same colour (shadows,
     /\.card\[data-section\^='sec-'\]\.is-selected:not\(\.is-danger\) \{\s*border-color: transparent;\s*&::after \{\s*inset: 0;\s*border-width: 2px;\s*border-color: var\(--c-section-ring\);/,
   );
   const pop = read('src/editor/svelte/SettingsPopup.svelte');
-  assert.match(pop, /\.spop--widget \{[\s\S]*?box-shadow: var\(--shadow-pop-widget\);/);
-  assert.match(pop, /\.spop--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
+  assert.match(pop, /\.settings-popup--widget \{[\s\S]*?box-shadow: var\(--shadow-pop-widget\);/);
+  assert.match(pop, /\.settings-popup--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
 });
 
 test('PopupConnector is one fixed SVG under the pop-up, pointer-events none, rAF and ResizeObserver', () => {
@@ -246,7 +246,7 @@ test('PopupConnector is one fixed SVG under the pop-up, pointer-events none, rAF
   assert.match(src, /requestAnimationFrame/);
   assert.match(src, /rectsOverlap/);
   assert.match(src, /\.card__bar/);
-  assert.match(src, /querySelector\('\.spop__head'\)/);
+  assert.match(src, /querySelector\('\.settings-popup__head'\)/);
   assert.doesNotMatch(src, /opacity/, 'no real opacity on the line');
   // the pop-up draws it (one place), for both tones; the panel does not
   assert.match(

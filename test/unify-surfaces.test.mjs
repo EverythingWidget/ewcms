@@ -27,7 +27,7 @@ test('the page, the panel, the cards and the dialogs are surfaces', () => {
   assert.match(read('svelte/App.svelte'), /@include surface\(var\(--c-surface\), \$quiet: 50%\);/);
   assert.match(
     read('svelte/WidgetInspector.svelte'),
-    /\.card:not\(\.card--bare\) \{\s*@include surface\(var\(--c-card\), \$quiet: 45%\);/,
+    /\.widget-inspector:not\(\.widget-inspector--bare\) \{\s*@include surface\(var\(--c-card\), \$quiet: 45%\);/,
   );
   for (const f of ['Toasts', 'WidgetToolbar'])
     assert.match(read(`svelte/${f}.svelte`), /@include surface\(var\(--c-card\)\);/, f);

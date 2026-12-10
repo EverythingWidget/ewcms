@@ -15,7 +15,7 @@ function injectedCss() {
 
 function frameCss() {
   const app = read('editor/svelte/App.svelte');
-  return app.slice(app.indexOf('  .ed-frame {'), app.indexOf('  .ed-stage.is-phone .ed-frame'));
+  return app.slice(app.indexOf('  .app__frame {'), app.indexOf('  .app__stage.is-phone .app__frame'));
 }
 
 test('an open header or footer gets an inset white line with a black ring, not the accent outline', () => {
@@ -42,7 +42,7 @@ test('widget selection and inline text keep the accent outline', () => {
 
 test('the preview frame gets the same ring while editing, the hairline while browsing', () => {
   const app = read('editor/svelte/App.svelte');
-  assert.match(app, /class=\{\['ed-frame', editing && 'is-edit'\]\}/);
+  assert.match(app, /class=\{\['app__frame', editing && 'is-edit'\]\}/);
   const frame = frameCss();
   // 2px border + 1px outer shadow in both modes, so the frame does not resize
   assert.match(frame, /border: 2px solid transparent;/);

@@ -114,7 +114,7 @@
   <SectionIcon kind="height" arg={share} />
 {/snippet}
 
-<div class="fields">
+<div class="section-settings__fields">
   <Field
     edit="{file}#/sections/{at}/name"
     label="Name"
@@ -125,7 +125,7 @@
     unsaved={changed(at, 'name')}
     onvalue={(name) => setName(at, name)}
   />
-  <div class="hw">
+  <div class="section-settings__size">
     {#if phoneView}
       {@render choices(
         at,
@@ -165,11 +165,11 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .fields > :global(:first-child .tf__help) {
+  .section-settings__fields > :global(:first-child .field__help) {
     text-align: right;
   }
 
-  .hw {
+  .section-settings__size {
     display: grid;
     grid-template-columns: max-content max-content;
     gap: var(--gap-fields);

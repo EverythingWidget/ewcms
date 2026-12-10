@@ -71,7 +71,7 @@ test('editing one channel keeps the others exact, clamps, and a grey keeps its h
 
 test('a slot is a card: swatch, name, hex or "Site color · #hex" / "Custom · #hex", droplet, reset; the popover is 288px', () => {
   const s = read('ColorSlot.svelte');
-  assert.match(s, /class="slot__thumb"[\s\S]*?aria-haspopup="dialog"/);
+  assert.match(s, /class="color-slot__thumb"[\s\S]*?aria-haspopup="dialog"/);
   assert.match(s, /icon="droplet"/);
   assert.match(
     s,
@@ -82,16 +82,16 @@ test('a slot is a card: swatch, name, hex or "Site color · #hex" / "Custom · #
   // the reset arrow's and the dot's room are always kept
   assert.match(
     s,
-    /\.slot__reset \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
+    /\.color-slot__reset \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
   );
-  assert.match(s, /\.slot__dot \{\s*@include unsaved-dot;\s*visibility: hidden;/);
+  assert.match(s, /\.color-slot__dot \{\s*@include unsaved-dot;\s*visibility: hidden;/);
   assert.match(s, /<ColorPickerPopover[\s\S]*?ignore=\{\[droplet\]\}/);
   assert.match(s, /holdKey=\{edit && `color:\$\{edit\}`\}/);
   assert.match(s, /value=\{hex\}[\s\S]*?onchange=\{onpick\}/);
   assert.doesNotMatch(s, /import ColorPicker from|import Popover from/);
   // an image card's sizes and surface
-  assert.match(s, /\.slot \{[^}]*height: 64px;[^}]*background: var\(--field-bg\);/);
-  assert.match(s, /\.slot__thumb \{[^}]*width: 64px;[^}]*height: 64px;/);
+  assert.match(s, /\.color-slot \{[^}]*height: 64px;[^}]*background: var\(--field-bg\);/);
+  assert.match(s, /\.color-slot__thumb \{[^}]*width: 64px;[^}]*height: 64px;/);
 });
 
 test('the picker: square, hue, four tabs, one 32px values row, no opacity, the last tab kept', () => {
@@ -126,13 +126,13 @@ test("no native color input is left; a role's custom colour uses ColorPickerPopo
   assert.match(color, /onchange=\{\(v\) => pick\(custom\.spec, v\)\}/);
   assert.match(color, /holdKey=\{custom \? `color:\$\{THEME\}#\$\{rolePointer\(custom\.spec\)\}` : ''\}/);
   assert.match(color, /<Button[\s\S]*?label="Back"[\s\S]*?onclick=\{closeCustom\}/);
-  assert.match(color, /<span class="cpick__name">\{customRow\.label\}<\/span>/);
+  assert.match(color, /<span class="color-element__pick-name">\{customRow\.label\}<\/span>/);
   // the custom hex on the label row, its #rrggbb room kept
   assert.match(
     color,
-    /class=\{\['crole__hex', hex && 'is-on'\]\}>\{hex \? longHex\(row\.shown\) : ''\}<\/span>/,
+    /class=\{\['color-element__role-hex', hex && 'is-on'\]\}>\{hex \? longHex\(row\.shown\) : ''\}<\/span>/,
   );
-  assert.match(color, /\.crole__hex \{[^}]*min-width: 7\.5ch;[^}]*visibility: hidden;/);
+  assert.match(color, /\.color-element__role-hex \{[^}]*min-width: 7\.5ch;[^}]*visibility: hidden;/);
   // hold / release live in ColorPickerPopover, not here
   assert.doesNotMatch(color, /store\?\.hold|store\?\.release|store\.hold|store\.release/);
 });

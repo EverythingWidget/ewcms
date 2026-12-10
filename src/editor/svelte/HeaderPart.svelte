@@ -130,7 +130,7 @@
   let dragParent = null;
   let dragList = null;
   const ld = listDrag({
-    lists: () => [rowsOf(dragList, '.mnode')],
+    lists: () => [rowsOf(dragList, '.header-part__node')],
     shape: () => JSON.stringify(listOf().map((it) => it.children?.length ?? 0)),
     ondrop: (d) => {
       open = null;
@@ -141,7 +141,7 @@
   });
   const drag = $derived(ld.drag);
   function grab(e, path) {
-    if (e.target.closest('.btn')) return;
+    if (e.target.closest('.button')) return;
     dragParent = path.length > 1 ? path[0] : null;
     dragList = e.currentTarget.closest('ul');
     ld.grab(e, { j: path.at(-1), parent: dragParent });
@@ -238,7 +238,7 @@
   {/if}
   {#if entry.page && routeOfEntry(entry)?.path !== '/'}
     {@const why = homeBlock(entry)}
-    <div class="sethome">
+    <div class="header-part__sethome">
       <Button
         icon="house"
         disabled={!!why || homing}
@@ -320,19 +320,19 @@
     >The nav at the top and the phone menu. An item can open a dropdown. Click the menu in the preview
     to move or resize it (it fills the header until you do).</Hint
   >
-  <div class="mtree">
-    <ul class="mlist">
+  <div class="header-part__tree">
+    <ul class="header-part__list">
       {#each listOf() as it, i (i)}
         <li
-          class={['mnode', lifted([i]) && 'is-lifted', dropOf([i])]}
+          class={['header-part__node', lifted([i]) && 'is-lifted', dropOf([i])]}
           style:translate={lifted([i]) ? `0 ${drag.dy}px` : null}
         >
           {@render row(it, [i])}
           {#if it.children?.length}
-            <ul class="mlist mkids">
+            <ul class="header-part__list header-part__kids">
               {#each it.children as c, j (j)}
                 <li
-                  class={['mnode', j === it.children.length - 1 && 'is-last']}
+                  class={['header-part__node', j === it.children.length - 1 && 'is-last']}
                   style:translate={lifted([i, j]) ? `0 ${drag.dy}px` : null}
                 >
                   {@render row(c, [i, j])}
@@ -343,7 +343,7 @@
         </li>
       {/each}
     </ul>
-    <div class="madd">
+    <div class="header-part__add">
       <Button icon="plus" onclick={() => addLink([])}>Add link</Button>
     </div>
   </div>
@@ -397,7 +397,7 @@
       onvalue={(v) => setRows(rowsKey, v)}
     />
   </div>
-  <ul class="heights" aria-label="The header's height at common window sizes">
+  <ul class="header-part__heights" aria-label="The header's height at common window sizes">
     <li><span>1440 window</span><strong>{rows ? `${px(rows, false)} px` : "Theme's"}</strong></li>
     <li>
       <span>390 phone</span><strong
@@ -471,7 +471,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .heights {
+  .header-part__heights {
     @include stack(var(--space-1));
     margin: var(--space-3) 0 0;
     padding: 0;
@@ -489,18 +489,18 @@
     }
   }
 
-  .mtree {
+  .header-part__tree {
     @include stack(var(--space-3));
   }
 
-  .mlist {
+  .header-part__list {
     @include stack(var(--space-1));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .mnode {
+  .header-part__node {
     position: relative;
     @include drop-line(var(--space-1));
 
@@ -509,38 +509,38 @@
     }
   }
 
-  .mkids {
+  .header-part__kids {
     margin-top: var(--space-1);
     margin-left: var(--space-4);
     padding-left: var(--space-3);
 
-    > .mnode::before,
-    > .mnode::after {
+    > .header-part__node::before,
+    > .header-part__node::after {
       content: '';
       position: absolute;
       left: calc(var(--space-3) * -1);
       background: var(--c-text-faint);
     }
 
-    > .mnode::before {
+    > .header-part__node::before {
       top: calc(var(--space-1) * -1);
       width: 1px;
       height: calc(100% + var(--space-1));
     }
 
-    > .mnode.is-last::before {
+    > .header-part__node.is-last::before {
       height: calc(var(--space-1) + var(--size-control) / 2);
     }
 
-    > .mnode::after {
+    > .header-part__node::after {
       top: calc(var(--size-control) / 2 - 1px);
       width: var(--space-3);
       height: 1px;
     }
   }
 
-  .madd,
-  .sethome {
+  .header-part__add,
+  .header-part__sethome {
     display: flex;
   }
 </style>

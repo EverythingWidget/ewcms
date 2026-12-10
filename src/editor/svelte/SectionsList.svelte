@@ -134,7 +134,7 @@
     >
       {#snippet bar()}
         <i
-          class="fa-solid fa-lock synced-lock"
+          class="fa-solid fa-lock sections-list__synced-lock"
           role="img"
           aria-label="Synced section: edited in its own view"
           title={s.enabled === false
@@ -181,7 +181,7 @@
 {/if}
 
 <style lang="scss">
-  .synced-lock {
+  .sections-list__synced-lock {
     color: var(--c-text-muted);
     font-size: var(--fs-sm);
   }

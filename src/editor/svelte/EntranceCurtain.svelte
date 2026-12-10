@@ -33,7 +33,7 @@
   Drag the bar ends or type the values. Changes apply to the next page change in the preview.
 </Hint>
 
-<div class="entrance__box">
+<div class="entrance-curtain__box">
   <Field label="Total duration (s)" unsaved={changed('/total')}>
     {#snippet actions()}
       <Button
@@ -54,7 +54,7 @@
       value={value('/total')}
       onvalue={(v) => edit.setField('total', v)}
     />
-    <Hint class="entrance__note">
+    <Hint class="entrance-curtain__note">
       Fixed length of the timeline. The curtain-out bar is pinned to the end. Dragging bars will not
       grow this.
     </Hint>
@@ -70,25 +70,25 @@
       empty={individual ? 'Individual' : null}
       onpick={edit.setSharedEase}
     />
-    <Hint class="entrance__note">
+    <Hint class="entrance-curtain__note">
       {individual
         ? 'Per-step eases in Advanced. Pick an ease here to use one for all.'
         : 'One ease for every step. Set a step ease in Advanced to use separate eases.'}
     </Hint>
   </Field>
 
-  <div class="entrance__advanced">
+  <div class="entrance-curtain__advanced">
     <button
       type="button"
-      class="entrance__toggle"
+      class="entrance-curtain__toggle"
       aria-expanded={advanced}
       aria-controls="{advancedId}-advanced"
       onclick={() => (ui.sections['curtain:advanced'] = !advanced)}
     >
-      <i class="fa-solid fa-chevron-right entrance__caret" aria-hidden="true"></i>
+      <i class="fa-solid fa-chevron-right entrance-curtain__caret" aria-hidden="true"></i>
       Advanced
     </button>
-    <div class="entrance__advanced-body" id="{advancedId}-advanced" hidden={!advanced}>
+    <div class="entrance-curtain__advanced-body" id="{advancedId}-advanced" hidden={!advanced}>
       {#each CURTAIN_ROWS as row (row.label)}
         {#if row.pair}
           {@const ease = row.pair + '/ease'}
@@ -97,7 +97,7 @@
             unsaved={changed(row.pair + '/duration') || changed(ease)}
             class={!individual && 'is-ease-inactive'}
           >
-            <div class="tf__pair">
+            <div class="field__pair">
               <Field
                 bare
                 type="number"
@@ -131,7 +131,7 @@
               value={value(row.rel)}
               onvalue={(v) => edit.setField(row.rel.slice(1), v)}
             />
-            {#if row.hint}<Hint class="entrance__note">{row.hint}</Hint>{/if}
+            {#if row.hint}<Hint class="entrance-curtain__note">{row.hint}</Hint>{/if}
           </Field>
         {/if}
       {/each}
@@ -142,11 +142,11 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  :global(.entrance__note) {
+  :global(.entrance-curtain__note) {
     margin: var(--space-2) 0 0;
   }
 
-  .entrance__box {
+  .entrance-curtain__box {
     position: relative;
     margin: 0 0 var(--space-4);
     padding: var(--space-2) 0 0;
@@ -155,12 +155,12 @@
     background: var(--c-card);
     @include stack(var(--space-3));
 
-    > :global(:not(.entrance__advanced)) {
+    > :global(:not(.entrance-curtain__advanced)) {
       padding-inline: var(--space-2);
     }
   }
 
-  .entrance__advanced {
+  .entrance-curtain__advanced {
     margin: 0;
     padding: 0;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -168,7 +168,7 @@
     background: var(--black-a18);
   }
 
-  .entrance__toggle {
+  .entrance-curtain__toggle {
     display: block;
     width: 100%;
     padding: var(--space-3);
@@ -193,7 +193,7 @@
     }
   }
 
-  .entrance__caret {
+  .entrance-curtain__caret {
     width: 1em;
     margin-right: var(--space-1);
     color: var(--c-text-faint);
@@ -205,7 +205,7 @@
     }
   }
 
-  .entrance__advanced-body {
+  .entrance-curtain__advanced-body {
     @include stack(var(--space-2));
     padding: 0 var(--space-3) var(--space-3);
   }

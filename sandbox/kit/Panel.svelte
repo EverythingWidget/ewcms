@@ -3,7 +3,7 @@
   (status line | Edit / Done | Publish), then the area open (no tabs on top: the areas list,
   ../../src/editor/areas.js): in Pages a page open, its head (PageHead.svelte's look: ← title /
   path; page: { title, path }, false hides it) and its tabs (the real Tabs); the scroll body
-  (.ed-body) and the footer (Desktop | Phone; undo, redo in edit).
+  (.app__body) and the footer (Desktop | Phone; undo, redo in edit).
     area     the area open: 'pages' (a page open, default) or any other ('areas' for the list,
              'theme', 'animations', 'site-settings': the body only, your cards)
     editing  edit (Done, undo / redo shown) or browse (Edit; default)
@@ -55,11 +55,11 @@
 </script>
 
 <div class={APP}>
-  <aside class="ed-panel kit-panel" style:height>
+  <aside class="app__panel kit-panel" style:height>
     <header class="app__head">
-      <div class="ed-actions">
-        <p class="ed-pending" data-kind={kind} role="status">
-          <i class="ed-pending__dot"></i><span>{line}</span>
+      <div class="app__actions">
+        <p class="app__pending" data-kind={kind} role="status">
+          <i class="app__pending-dot"></i><span>{line}</span>
         </p>
         <Button data-edit-toggle>{editing ? 'Done' : 'Edit'}</Button>
         <Button variant="primary" disabled={!canPublish}
@@ -86,15 +86,15 @@
         id="kit-tabs"
       />
     {/if}
-    <section class="ed-body">{@render children?.()}</section>
-    <footer class="ed-foot">
+    <section class="app__body">{@render children?.()}</section>
+    <footer class="app__foot">
       <SegmentedControl
         variant="icon"
         label="Preview size"
         options={VIEWPORTS.map(([value, text, icon]) => ({ value, text, icon }))}
         value={phone}
       />
-      <span class="ed-foot__gap"></span>
+      <span class="app__foot-gap"></span>
       {#if editing}
         <Button variant="ghost" icon="rotate-left" aria-label="Undo" disabled={!changes} />
         <Button variant="ghost" icon="rotate-right" aria-label="Redo" disabled />
@@ -104,7 +104,7 @@
 </div>
 
 <style lang="scss">
-  // in place, not fixed to the window's right edge (App's .ed-panel is absolute)
+  // in place, not fixed to the window's right edge (App's .app__panel is absolute)
   :global(.kit-app) > .kit-panel {
     position: relative;
     inset: auto;

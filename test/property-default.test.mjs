@@ -93,7 +93,7 @@ function field(props) {
   const app = mount(Field, { target, props: { label: 'Title', ...props, onvalue: (v) => calls.push(v) } });
   flushSync();
   const type = (text) => {
-    const input = target.querySelector('input.tf__input');
+    const input = target.querySelector('input.field__input');
     input.value = text;
     input.dispatchEvent(new window.Event('input', { bubbles: true }));
   };
@@ -105,8 +105,8 @@ test('Field: a picked property keeps the typed value as its default', () => {
     value: [{ property: 'title', default: 'Untitled' }],
     properties: [{ value: 'title', label: 'title' }],
   });
-  assert.equal(f.target.querySelector('input.tf__input').value, 'Untitled');
-  assert.match(f.target.querySelector('.tf__help').textContent, /Default: used when \{title\} is empty/);
+  assert.equal(f.target.querySelector('input.field__input').value, 'Untitled');
+  assert.match(f.target.querySelector('.field__help').textContent, /Default: used when \{title\} is empty/);
   f.type('Unknown');
   f.type('');
   assert.deepEqual(f.calls, [[{ property: 'title', default: 'Unknown' }], [{ property: 'title' }]]);
@@ -115,9 +115,9 @@ test('Field: a picked property keeps the typed value as its default', () => {
 
 test('Field: without properties to pick (no source) there is no picker', () => {
   const f = field({ value: 'Plain' });
-  assert.equal(f.target.querySelector('.tf__pick'), null);
+  assert.equal(f.target.querySelector('.field__pick'), null);
   f.done();
   const g = field({ value: 'Plain', properties: [{ value: 'title', label: 'title' }] });
-  assert.ok(g.target.querySelector('.tf__pick'));
+  assert.ok(g.target.querySelector('.field__pick'));
   g.done();
 });

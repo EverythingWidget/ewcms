@@ -70,30 +70,30 @@ test('every raw <button> is inside an allowlisted control, each with a reason', 
 
 test('Button has exactly five looks: default, primary, danger, ghost, link; no size', () => {
   const s = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
-  const looks = [...new Set([...s.matchAll(/\.btn--([a-z-]+)/g)].map((m) => m[1]))]
+  const looks = [...new Set([...s.matchAll(/\.button--([a-z-]+)/g)].map((m) => m[1]))]
     .filter((n) => !['solo', 'wide', 'start'].includes(n))
     .sort();
   assert.deepEqual(looks, ['danger', 'ghost', 'link', 'primary']);
   // no size prop (the only heights are --size-control)
   assert.doesNotMatch(s, /\bsize\s*=/);
-  assert.doesNotMatch(s, /btn--(?:small|tiny)/);
+  assert.doesNotMatch(s, /button--(?:small|tiny)/);
 });
 
 test('an icon with no visible text is a 32×32 square in any look; wide is full width', () => {
   const s = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
   assert.match(s, /const solo = \$derived\(!!icon && !children && !label\)/);
-  assert.match(s, /solo && 'btn--solo'/);
-  assert.match(s, /\.btn--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);/);
+  assert.match(s, /solo && 'button--solo'/);
+  assert.match(s, /\.button--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);/);
   assert.match(s, /wide = false/);
-  assert.match(s, /\.btn--wide \{[^}]*width: 100%;/);
+  assert.match(s, /\.button--wide \{[^}]*width: 100%;/);
   // a wide menu row is left-aligned
-  assert.match(s, /wide && role === 'menuitem' && 'btn--start'/);
-  assert.match(s, /\.btn--start \{[^}]*justify-content: flex-start;/);
+  assert.match(s, /wide && role === 'menuitem' && 'button--start'/);
+  assert.match(s, /\.button--start \{[^}]*justify-content: flex-start;/);
 });
 
 test('ghost: no fill and normal text at rest; hover --field-hover and white text; 32px, 8px', () => {
   const s = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
-  const ghost = s.slice(s.indexOf('.btn--ghost {'), s.indexOf('.btn--start'));
+  const ghost = s.slice(s.indexOf('.button--ghost {'), s.indexOf('.button--start'));
   assert.match(ghost, /background: none;/);
   assert.match(ghost, /color: var\(--c-text\);/);
   assert.match(ghost, /border-radius: var\(--radius-md\);/);
@@ -105,7 +105,7 @@ test('ghost: no fill and normal text at rest; hover --field-hover and white text
 
 test('default Button height is --size-control', () => {
   const btn = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
-  assert.match(btn, /\.btn \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\)/);
+  assert.match(btn, /\.button \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\)/);
 });
 
 test('a source-backed field uses variant="link", as written', () => {
@@ -113,7 +113,7 @@ test('a source-backed field uses variant="link", as written', () => {
   assert.match(field, /\{#if source\}\s*<Button variant="link"/);
 });
 
-// Styles outside Button.svelte that reach a .btn but are not a button look: row reveal
+// Styles outside Button.svelte that reach a .button but are not a button look: row reveal
 // (the row's buttons fade in with the row, shared with its grip) and focus rings of a row box.
 // file → selector fragment → why
 function walkFiles(dir, out = []) {
@@ -132,15 +132,15 @@ const LOOK_ALLOW = {
     button: 'the base reset (button, input, textarea): font and color from the parent',
   },
   'src/editor/svelte/ListItemRow.svelte': {
-    '.list-item-row :global(.btn:focus)': 'the row box carries the focus ring; no second ring inside',
-    '.list-item-row :global(.btn:focus-visible)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item-row :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item-row :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
   },
   'src/editor/svelte/PageRow.svelte': {
-    '> :global(.btn)': 'page rows (.page-row): the row\'s buttons show with the row, as its grip',
+    '> :global(.button)': 'page rows (.page-row): the row\'s buttons show with the row, as its grip',
   },
   'sandbox/kit/SectionCard.svelte': {
     '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
-    '.kit-card :global(.widget-row__card.kit-hover > .btn)': 'sandbox kit: draws a widget row hovered',
+    '.kit-card :global(.widget-row__card.kit-hover > .button)': 'sandbox kit: draws a widget row hovered',
   },
   'src/editor/svelte/WidgetToolbar.svelte': {
     '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
@@ -151,11 +151,11 @@ const LOOK_ALLOW = {
 test('no hand-written button look outside Button.svelte', () => {
   // placement (margin, flex, position, align, width) may live with the caller; a look
   // (fill, text color, border, shadow, radius, height, opacity, font) belongs to Button.
-  // Also a raw `button {` rule (a hand-written pill the .btn scan missed).
+  // Also a raw `button {` rule (a hand-written pill the .button scan missed).
   const look =
     /(?:^|[\s;{])(background(?:-color)?|color|border(?:-[a-z]+)?|box-shadow|border-radius|height|min-height|opacity|font(?:-[a-z]+)?|text-transform|letter-spacing|padding(?:-[a-z]+)?)\s*:/;
   const isBtn = (sel) =>
-    /\.btn\b/.test(sel) || /(?:^|[\s>+~])button(?:$|[\s.:#[>+~])/.test(sel);
+    /\.button\b/.test(sel) || /(?:^|[\s>+~])button(?:$|[\s.:#[>+~])/.test(sel);
   const hits = [];
   const used = new Set();
   for (const p of [...walkFiles('src/editor'), ...walkFiles('sandbox/kit')]) {
@@ -187,11 +187,11 @@ test('no hand-written button look outside Button.svelte', () => {
   assert.deepEqual(stale, [], 'allowlist entry no longer matches a rule');
 });
 
-test('a card or row delete confirm is a labelled danger Button; no hand-written .ask-btns button styles', () => {
+test('a card or row delete confirm is a labelled danger Button; no hand-written .pages-list__ask-btns button styles', () => {
   const scss = readFileSync('src/editor/styles/editor.scss', 'utf8');
-  assert.doesNotMatch(scss, /\.ask-btns/);
+  assert.doesNotMatch(scss, /\.pages-list__ask-btns/);
   const pages = readFileSync(join(DIR, 'PagesList.svelte'), 'utf8');
-  const blocks = [...pages.matchAll(/<span class="ask-btns">([\s\S]*?)<\/span>/g)].map((m) => m[1]);
+  const blocks = [...pages.matchAll(/<span class="pages-list__ask-btns">([\s\S]*?)<\/span>/g)].map((m) => m[1]);
   assert.equal(blocks.length, 2);
   for (const b of blocks) {
     assert.match(b, /variant="danger"/);

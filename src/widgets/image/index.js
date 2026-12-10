@@ -20,7 +20,7 @@ export const image = {
   line: 'One image, with a caption',
   sketch: 'image',
   // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there
-  drawing: ['img', 'w40 h4'],
+  drawing: ['image', 'width-40 height-4'],
   // in an item template (the Template editor): When a value is missing, and its image (its
   // setting's inTemplate: a parts field there)
   inTemplate: {

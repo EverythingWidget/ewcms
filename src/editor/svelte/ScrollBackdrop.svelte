@@ -98,7 +98,7 @@
     onchange={(v) => set('enabled', v)}
   />
 </h3>
-<div class={['fields', has && !on && 'bd--off']}>
+<div class={['fields', has && !on && 'scroll-backdrop--off']}>
   {#if !has}
     <Hint flush>
       Images behind the sections, one after another: the first at the top, the last until the end.
@@ -176,7 +176,7 @@
 </div>
 
 <style lang="scss">
-  .bd--off :global(:is(.field__label, .segmented-control__btn)) {
+  .scroll-backdrop--off :global(:is(.field__label, .segmented-control__btn)) {
     color: var(--c-text-faint);
   }
 

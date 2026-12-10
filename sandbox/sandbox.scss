@@ -33,7 +33,7 @@ body {
   font-size: var(--fs-base);
 }
 
-// like the editor's side panel and its scroll area (.ed-panel, .ed-body)
+// like the editor's side panel and its scroll area (.app__panel, .app__body)
 .sb-panel {
   display: flex;
   flex-direction: column;

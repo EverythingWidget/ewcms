@@ -43,7 +43,7 @@ test("the 48px is the section card's alone: the default bar and the panels' stic
   assert.doesNotMatch(rule(chrome, '.card__bar {'), /min-height/);
   // the sticky bar of a panel's own section (Settings, Content) keeps its padding; a card's is its own
   const col = css(src('Collapsible.svelte'));
-  const sticky = rule(col, ':global(.ed-body > .collapsible > .card__bar) {');
+  const sticky = rule(col, ':global(.app__body > .collapsible > .card__bar) {');
   assert.match(sticky, /padding: var\(--space-3\) var\(--space-2\) var\(--space-2\);/);
   assert.match(sticky, /margin-bottom: -8px;/);
   assert.match(sticky, /position: sticky;/);

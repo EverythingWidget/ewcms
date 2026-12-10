@@ -41,9 +41,9 @@ test('the Style thumbnails follow Place (top or bottom) and, for the pill, Side 
     p,
     /const PILL = \$derived\(\{ x: bannerSide === 'left' \? 8 : 58, y: atTop \? 8 : 48 \}\);/,
   );
-  assert.match(p, /<rect class="mini__banner" x="1" y=\{BAR_Y\} width="94" height="13" \/>/);
+  assert.match(p, /<rect class="site-settings-panel__mini-banner" x="1" y=\{BAR_Y\} width="94" height="13" \/>/);
   assert.match(
     p,
-    /<rect class="mini__banner" x=\{PILL\.x\} y=\{PILL\.y\} width="30" height="16" rx="8" \/>/,
+    /<rect class="site-settings-panel__mini-banner" x=\{PILL\.x\} y=\{PILL\.y\} width="30" height="16" rx="8" \/>/,
   );
 });

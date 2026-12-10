@@ -48,7 +48,7 @@ test("the Style list is a Dropdown: typography in the option snippet, tick on th
   assert.match(m, /import Dropdown from '\.\/Dropdown\.svelte'/);
   assert.match(m, /options=\{styleOptions\}/);
   assert.match(m, /\{#snippet option\(o\)\}/);
-  assert.match(m, /sty--\$\{o\.value\}/);
+  assert.match(m, /widget-toolbar__style--\$\{o\.value\}/);
   assert.doesNotMatch(m, /styleMenu/);
   assert.doesNotMatch(m, /class="widget-toolbar__menu"/);
   assert.doesNotMatch(m, /widget-toolbar__check/);

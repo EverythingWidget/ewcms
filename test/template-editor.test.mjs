@@ -226,10 +226,10 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   // the Columns row only in the template editor; on pages the frame takes that space
   assert.match(
     app,
-    /\{#if templating\}<div class="ed-cols-slot"><TemplateCols \{live\} \/><\/div>\{\/if\}/,
+    /\{#if templating\}<div class="app__cols-slot"><TemplateCols \{live\} \/><\/div>\{\/if\}/,
   );
   assert.match(app, /templating = \$derived\(!!templateOfPath\(ui\.path \|\| ''\)\)/);
-  assert.match(app, /\.ed-stage \{[^}]*grid-template-rows: minmax\(0, 1fr\);/);
+  assert.match(app, /\.app__stage \{[^}]*grid-template-rows: minmax\(0, 1fr\);/);
   assert.match(app, /&\.has-cols \{\s*grid-template-rows: var\(--size-control\) minmax\(0, 1fr\);/);
   assert.doesNotMatch(app, /reserved row/);
   assert.match(cols, /label="Columns"\s+type="seg"/);

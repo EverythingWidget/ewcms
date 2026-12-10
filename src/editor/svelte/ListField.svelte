@@ -92,7 +92,7 @@
       justify-self: stretch;
     }
 
-    > :global(.btn) {
+    > :global(.button) {
       justify-self: start;
     }
   }
@@ -152,7 +152,7 @@
   }
 
   .list-field__item {
-    @include row-actions('.list-field__bar > :global(.btn)');
+    @include row-actions('.list-field__bar > :global(.button)');
   }
 
   .list-field__bar {

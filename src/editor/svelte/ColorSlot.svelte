@@ -13,11 +13,11 @@
   );
 </script>
 
-<div class={['slot', open && 'is-open']} data-edit={edit}>
+<div class={['color-slot', open && 'is-open']} data-edit={edit}>
   <button
     type="button"
     bind:this={thumb}
-    class="slot__thumb"
+    class="color-slot__thumb"
     style:--swatch={hex}
     title="Pick a color"
     aria-label="{name}: pick a color"
@@ -25,11 +25,11 @@
     aria-expanded={open}
     onclick={toggle}
   ></button>
-  <span class="slot__info">
-    <span class="slot__name">{name}<span class={['slot__dot', unsaved && 'is-on']}></span></span>
-    <span class="slot__meta">{meta}</span>
+  <span class="color-slot__info">
+    <span class="color-slot__name">{name}<span class={['color-slot__dot', unsaved && 'is-on']}></span></span>
+    <span class="color-slot__meta">{meta}</span>
   </span>
-  <span class="slot__drop" bind:this={droplet}>
+  <span class="color-slot__drop" bind:this={droplet}>
     <Button
       variant="ghost"
       icon="droplet"
@@ -39,7 +39,7 @@
       onclick={toggle}
     />
   </span>
-  <span class="slot__reset">
+  <span class="color-slot__reset">
     {#if reset?.on}
       <Button
         variant="ghost"
@@ -67,7 +67,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .slot {
+  .color-slot {
     @include row(var(--space-3));
     height: 64px;
     padding-right: var(--space-2);
@@ -77,7 +77,7 @@
     box-shadow: inset 0 0 0 1px var(--c-line);
   }
 
-  .slot__thumb {
+  .color-slot__thumb {
     flex: none;
     position: relative;
     width: 64px;
@@ -103,7 +103,7 @@
     }
   }
 
-  .slot__info {
+  .color-slot__info {
     flex: 1;
     min-width: 0;
     display: grid;
@@ -111,18 +111,18 @@
     line-height: 16px;
   }
 
-  .slot__name,
-  .slot__meta {
+  .color-slot__name,
+  .color-slot__meta {
     @include ellipsis;
   }
 
-  .slot__name {
+  .color-slot__name {
     @include row(var(--space-2));
     color: var(--c-text-strong);
     font-weight: 500;
   }
 
-  .slot__dot {
+  .color-slot__dot {
     @include unsaved-dot;
     visibility: hidden;
 
@@ -131,18 +131,18 @@
     }
   }
 
-  .slot__meta {
+  .color-slot__meta {
     @include muted;
     color: var(--text-quiet);
     font-variant-numeric: tabular-nums;
   }
 
-  .slot__drop {
+  .color-slot__drop {
     flex: none;
     display: block;
   }
 
-  .slot__reset {
+  .color-slot__reset {
     flex: none;
     width: var(--size-control);
     height: var(--size-control);

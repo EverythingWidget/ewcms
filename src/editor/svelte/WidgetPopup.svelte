@@ -24,14 +24,14 @@
 </SettingsPopup>
 
 <style lang="scss">
-  :global(.spop--widget .card__tabs) {
+  :global(.settings-popup--widget .widget-inspector__tabs) {
     position: sticky;
     top: 0;
     z-index: 2;
     background: var(--surface);
   }
 
-  :global(.spop--widget .tabs__btn) {
+  :global(.settings-popup--widget .tabs__btn) {
     height: 48px;
   }
 </style>

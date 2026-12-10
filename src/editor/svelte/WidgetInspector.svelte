@@ -92,7 +92,7 @@
 
 {#if !bare}<ViewTop {bridge} id={g.id} {onback} />{/if}
 
-<div class={['card', bare && 'card--bare']}>
+<div class={['widget-inspector', bare && 'widget-inspector--bare']}>
   {#if !bare}
     <div class="widget-inspector__head">
       <span class="widget-inspector__title">
@@ -105,13 +105,13 @@
     </div>
   {/if}
 
-  <Tabs class="card__tabs" label="Widget" tabs={WIDGET_TABS} value={tab} onpick={pickTab} />
+  <Tabs class="widget-inspector__tabs" label="Widget" tabs={WIDGET_TABS} value={tab} onpick={pickTab} />
 
-  <div class="card__body">
-    <div class={['card__pane', tab !== 'layout' && 'is-hidden']} inert={tab !== 'layout'}>
+  <div class="widget-inspector__body">
+    <div class={['widget-inspector__pane', tab !== 'layout' && 'is-hidden']} inert={tab !== 'layout'}>
       <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} />
     </div>
-    <div class={['card__pane', tab !== 'content' && 'is-hidden']} inert={tab !== 'content'}>
+    <div class={['widget-inspector__pane', tab !== 'content' && 'is-hidden']} inert={tab !== 'content'}>
       {#if itemTpl}
         <TemplateWidgetFields {live} {bridge} file={g.file} {j} />
       {:else}
@@ -156,17 +156,17 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .card {
+  .widget-inspector {
     padding: var(--space-3) 0;
     border-radius: var(--radius-lg);
     background: var(--c-card);
   }
 
-  .card:not(.card--bare) {
+  .widget-inspector:not(.widget-inspector--bare) {
     @include surface(var(--c-card), $quiet: 45%);
   }
 
-  .card--bare {
+  .widget-inspector--bare {
     padding: 0;
     border-radius: 0;
     background: none;
@@ -200,22 +200,22 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-widget-accent) 45%, transparent);
   }
 
-  .card :global(.card__tabs) {
+  .widget-inspector :global(.widget-inspector__tabs) {
     margin-bottom: var(--space-4);
   }
 
-  .card__body {
+  .widget-inspector__body {
     display: grid;
     padding-inline: var(--space-3);
   }
 
-  .card__pane {
+  .widget-inspector__pane {
     grid-area: 1 / 1;
     min-width: 0;
   }
 
   // a child that sets visibility: visible would show through the hidden pane
-  .card__pane.is-hidden {
+  .widget-inspector__pane.is-hidden {
     visibility: hidden;
     opacity: 0;
   }

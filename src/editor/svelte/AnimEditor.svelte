@@ -68,15 +68,15 @@
   }
 </script>
 
-<div class="msel__head">
+<div class="anim-editor__head">
   <Button icon="arrow-left" aria-label="Back to the elements" title="Back to the elements" onclick={clearAnim} />
-  <h3 class="msel__title">{sel.id}</h3>
+  <h3 class="anim-editor__title">{sel.id}</h3>
 </div>
 
-<div class="msel__actions">
+<div class="anim-editor__actions">
   <Button icon="play" onclick={() => bridge.replay(sel.el)}>Replay</Button>
   <Field
-    class="msel__scroll"
+    class="anim-editor__scroll"
     label="Scroll"
     type="number"
     unit="%"
@@ -91,7 +91,7 @@
   />
 </div>
 
-<div class="scope">
+<div class="anim-editor__scope">
   <SegmentedControl
     label="Edits apply to"
     options={scopes.map(([value, text, title]) => ({ value, text, title }))}
@@ -100,7 +100,7 @@
   >
     {#snippet content(o)}
       {o.text}
-      {#if o.value === 'target'}<span class="scope__id">“{sel.id}”</span>{/if}
+      {#if o.value === 'target'}<span class="anim-editor__scope-id">“{sel.id}”</span>{/if}
     {/snippet}
   </SegmentedControl>
   <Hint flush>Edits apply to: {scopes.find((s) => s[0] === scope)[2]}.</Hint>
@@ -108,7 +108,7 @@
 
 <Field class="mf" label="Animation">
   {#snippet actions()}
-    <span class="anim__src" data-src={m.own.animation ? 'element' : 'target'}
+    <span class="anim-editor__src" data-src={m.own.animation ? 'element' : 'target'}
       >{m.own.animation ? 'widget' : 'all'}</span
     >
     {#if scope === 'element' && m.own.animation}
@@ -150,13 +150,13 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .msel__head {
+  .anim-editor__head {
     @include stack(var(--space-1));
     margin-bottom: var(--space-3);
     justify-items: start;
   }
 
-  .msel__title {
+  .anim-editor__title {
     margin: var(--space-2) 0 0;
     font-family: var(--f-display);
     font-weight: 400;
@@ -164,19 +164,19 @@
     line-height: 1;
   }
 
-  .msel__actions {
+  .anim-editor__actions {
     @include row(var(--space-3));
     align-items: end;
     margin-bottom: var(--space-4);
   }
 
-  :global(.msel__scroll) {
+  :global(.anim-editor__scroll) {
     flex: 1;
     min-width: 0;
     margin-bottom: 0;
   }
 
-  .anim__src {
+  .anim-editor__src {
     @include label-caps;
     line-height: 12px;
     padding: var(--space-1) var(--space-2);
@@ -196,10 +196,10 @@
     }
   }
 
-  .scope {
+  .anim-editor__scope {
     margin-bottom: var(--space-4);
 
-    &__id {
+    &-id {
       text-transform: none;
     }
 

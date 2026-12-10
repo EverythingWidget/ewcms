@@ -41,8 +41,8 @@
     const row = id && dialog.querySelector(`[data-pick="${CSS.escape(id)}"]`);
     (
       row ||
-      dialog.querySelector('.list-item-row.is-sel .list-item-row__main') ||
-      dialog.querySelector('.item-search')
+      dialog.querySelector('.list-item-row.is-selected .list-item-row__main') ||
+      dialog.querySelector('.item-modal__search')
     )?.focus();
   }
   function onopen() {
@@ -93,17 +93,17 @@
     onback={() => enter('')}
     onclose={() => closeModal('itemModal')}
   />
-  <div class="item-body">
+  <div class="item-modal__body">
     {#if source || !noSources}
       <Input
-        class="item-search"
+        class="item-modal__search"
         type="search"
         placeholder={source ? 'Search items' : 'Search sources'}
         aria-label="Search"
         bind:value={query}
       />
     {/if}
-    <div class="item-list">
+    <div class="item-modal__list">
       {#if !source}
         {#if none !== null}
           <ListItemRow
@@ -180,7 +180,7 @@
     }
   }
 
-  .item-body {
+  .item-modal__body {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -188,13 +188,13 @@
     padding: var(--space-4) var(--space-3);
   }
 
-  :global(.item-search) {
+  :global(.item-modal__search) {
     box-sizing: border-box;
     width: 100%;
     height: var(--size-control);
   }
 
-  .item-list {
+  .item-modal__list {
     @include stack(var(--space-1));
     overflow: auto;
   }

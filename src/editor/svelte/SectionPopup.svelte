@@ -38,7 +38,7 @@
     {card}
   >
     <Tabs
-      class="sec-tabs"
+      class="section-popup__tabs"
       label="Section"
       tabs={SECTION_TABS}
       value={tab}
@@ -46,11 +46,11 @@
       id={uid}
       panel="{uid}-panel"
     />
-    <div class="sec-panes" id="{uid}-panel" role="tabpanel" aria-labelledby="{uid}-{tab}">
-      <div class={['sec-pane', tab !== 'layout' && 'is-hidden']} inert={tab !== 'layout'}>
+    <div class="section-popup__panes" id="{uid}-panel" role="tabpanel" aria-labelledby="{uid}-{tab}">
+      <div class={['section-popup__pane', tab !== 'layout' && 'is-hidden']} inert={tab !== 'layout'}>
         <SectionSettings {live} {bridge} {file} {at} {sections} />
       </div>
-      <div class={['sec-pane', tab !== 'style' && 'is-hidden']} inert={tab !== 'style'}>
+      <div class={['section-popup__pane', tab !== 'style' && 'is-hidden']} inert={tab !== 'style'}>
         <SectionStyle {live} {file} {at} {sections} />
       </div>
     </div>
@@ -58,11 +58,11 @@
 {/if}
 
 <style lang="scss">
-  :global(.spop--section .spop__body) {
+  :global(.settings-popup--section .settings-popup__body) {
     padding-top: 0;
   }
 
-  :global(.spop--section .sec-tabs) {
+  :global(.settings-popup--section .section-popup__tabs) {
     position: sticky;
     top: 0;
     z-index: 2;
@@ -70,22 +70,22 @@
     background: var(--surface);
   }
 
-  :global(.spop--section .sec-tabs .tabs__btn) {
+  :global(.settings-popup--section .section-popup__tabs .tabs__btn) {
     height: 48px;
   }
 
-  .sec-panes {
+  .section-popup__panes {
     display: grid;
   }
 
-  .sec-pane {
+  .section-popup__pane {
     grid-area: 1 / 1;
     min-width: 0;
   }
 
   // visibility hidden: a child that sets visibility: visible would show through over the tab in view
-  .sec-pane.is-hidden,
-  .sec-pane.is-hidden :global(*) {
+  .section-popup__pane.is-hidden,
+  .section-popup__pane.is-hidden :global(*) {
     visibility: hidden !important;
   }
 </style>

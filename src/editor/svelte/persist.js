@@ -110,7 +110,7 @@ export function restoreUi(preview, content) {
         path: bridge.path(),
         page: ui.target?.pid,
         edit: ui.selection?.edit,
-        panelY: document.querySelector('.ed-body')?.scrollTop || 0,
+        panelY: document.querySelector('.app__body')?.scrollTop || 0,
         previewY: bridge.api?.scrollTop() || 0,
       }),
     );
@@ -138,7 +138,7 @@ export async function restorePlace() {
   if (el) selectText(edit, { quiet: true });
   await tick();
   requestAnimationFrame(() => {
-    const panel = document.querySelector('.ed-body');
+    const panel = document.querySelector('.app__body');
     if (panel) panel.scrollTop = panelY;
   });
 }

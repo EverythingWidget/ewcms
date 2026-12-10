@@ -24,7 +24,7 @@ test('ease options: role colours, a neutral selected look, no accent', () => {
   const opt = css.slice(css.indexOf('.ease__opt {'), css.indexOf('.ease__custom {'));
   assert.doesNotMatch(opt, /c-accent|white-a06|c-text-muted/);
   assert.match(opt, /&:hover \{\s*background: var\(--field-hover\);/);
-  assert.match(opt, /&\.is-active \{\s*background: var\(--selected-bg\);/);
+  assert.match(opt, /&\.is-selected \{\s*background: var\(--selected-bg\);/);
   assert.match(opt, /stroke: var\(--selected-fg\);/);
   const grid = css.slice(css.indexOf('.ease__grid {'), css.indexOf('.ease__opt {'));
   assert.doesNotMatch(grid, /background|padding|margin/);

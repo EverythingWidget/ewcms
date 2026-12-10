@@ -19,29 +19,29 @@ test('view is edit, read, inherit or dim; inherit and dim do not use disabled on
 });
 
 test('read: the control is hidden, the value is text at the end of the label row', () => {
-  assert.match(field, /\{#if view === 'read'\}[\s\S]*?<span class="tf__value">\{readValue \?\? value\}<\/span>/);
-  assert.match(field, /\{#if view !== 'read'\}[\s\S]*?<div class="tf__ctrl"/);
-  assert.match(css, /\.tf__value \{[^}]*margin: 0 0 0 auto;/);
+  assert.match(field, /\{#if view === 'read'\}[\s\S]*?<span class="field__value">\{readValue \?\? value\}<\/span>/);
+  assert.match(field, /\{#if view !== 'read'\}[\s\S]*?<div class="field__ctrl"/);
+  assert.match(css, /\.field__value \{[^}]*margin: 0 0 0 auto;/);
 });
 
 test('inherit: the control is dimmed and inert; dim: dimmed but editable', () => {
-  assert.match(field, /<div class="tf__ctrl" inert=\{view === 'inherit'\}>/);
+  assert.match(field, /<div class="field__ctrl" inert=\{view === 'inherit'\}>/);
   // only inherit is inert; dim leaves the control in reach
   assert.doesNotMatch(field, /inert=\{view === 'inherit' \|\| view === 'dim'\}/);
   assert.doesNotMatch(field, /disabled=\{disabled \|\| view === 'inherit'\}/);
   assert.match(
     css,
-    /\.tf\.is-inherit > \.tf__ctrl,\s*\.tf\.is-dim > \.tf__ctrl \{\s*opacity: var\(--o-disabled\);/,
+    /\.field\.is-inherit > \.field__ctrl,\s*\.field\.is-dim > \.field__ctrl \{\s*opacity: var\(--o-disabled\);/,
   );
   // the label is not in the dimmed wrapper
   const labelAt = field.indexOf('class="field__label"');
-  const ctrlAt = field.indexOf('class="tf__ctrl"');
+  const ctrlAt = field.indexOf('class="field__ctrl"');
   assert.ok(labelAt > 0 && ctrlAt > labelAt, 'the label is outside tf__ctrl');
 });
 
 test('a number field shows its unit and steps through onvalue, clamped', () => {
-  assert.match(field, /\{#if unit\}<span class="nf__unit">\{unit\}<\/span>\{\/if\}/);
-  assert.match(css, /\.nf__unit \{/);
+  assert.match(field, /\{#if unit\}<span class="number-field__unit">\{unit\}<\/span>\{\/if\}/);
+  assert.match(css, /\.number-field__unit \{/);
   assert.match(field, /if \(numEl\) numEl\.value = String\(next\);\s*put\(next\);/);
   assert.equal(stepNumber({ value: 0.8, min: 0, max: 4, step: 0.05, dir: 1 }), 0.85);
   assert.equal(stepNumber({ value: 40, min: -200, max: 200, step: 1, dir: -1 }), 39);

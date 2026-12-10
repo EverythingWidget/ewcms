@@ -69,7 +69,7 @@ test('the pop-up body scrolls vertically only (no horizontal bar from a vertical
     new URL('../src/editor/svelte/SettingsPopup.svelte', import.meta.url),
     'utf8',
   );
-  const body = pop.match(/\n {2}\.spop__body \{[\s\S]*?\n {2}\}/)[0];
+  const body = pop.match(/\n {2}\.settings-popup__body \{[\s\S]*?\n {2}\}/)[0];
   assert.match(body, /min-width: 0/);
   assert.match(body, /overflow: hidden auto/);
   assert.doesNotMatch(body, /overflow:\s*auto;/);

@@ -11,7 +11,7 @@ test('label row is exactly --size-label and sets the button-height context', () 
   const tokens = read('src/editor/styles/_tokens.scss');
   assert.match(tokens, /--size-label:\s*24px;/);
   const editor = read('src/editor/styles/editor.scss');
-  const at = editor.search(/^\.tf > \.field__label \{/m);
+  const at = editor.search(/^\.field > \.field__label \{/m);
   const label = editor.slice(at);
   const block = label.slice(0, label.indexOf('\n}'));
   assert.match(block, /height:\s*var\(--size-label\);/);
@@ -21,11 +21,11 @@ test('label row is exactly --size-label and sets the button-height context', () 
 
 test('Button reads --btn-height for its height and icon-only width; no size prop', () => {
   const btn = read('src/editor/svelte/Button.svelte');
-  assert.match(btn, /\.btn \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\);/);
-  assert.match(btn, /\.btn--solo \{[^}]*width:\s*var\(--btn-height, var\(--size-control\)\);/);
-  assert.match(btn, /\.btn--ghost\.btn--solo \{[^}]*width:\s*var\(--btn-height, var\(--size-control\)\);/);
+  assert.match(btn, /\.button \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\);/);
+  assert.match(btn, /\.button--solo \{[^}]*width:\s*var\(--btn-height, var\(--size-control\)\);/);
+  assert.match(btn, /\.button--ghost\.button--solo \{[^}]*width:\s*var\(--btn-height, var\(--size-control\)\);/);
   // link: 24px box in a label, inline text line elsewhere; text stays 16px
-  const link = btn.slice(btn.indexOf('.btn--link {'));
+  const link = btn.slice(btn.indexOf('.button--link {'));
   assert.match(link, /height:\s*var\(--btn-height, auto\);/);
   assert.match(link, /line-height:\s*16px;/);
   assert.doesNotMatch(btn, /\bsize\s*=/);
@@ -45,7 +45,7 @@ test('label-row reset is a 24×24 ghost; its slot is reserved; card-bar reset st
   assert.match(field, /\{#if reset\}/);
   assert.doesNotMatch(field, /\{#if reset\?\.on\}/);
 
-  const at = editor.search(/^\.tf > \.field__label \{/m);
+  const at = editor.search(/^\.field > \.field__label \{/m);
   const block = editor.slice(at, editor.indexOf('\n}', at));
   assert.match(block, /--reset-size:\s*var\(--size-label\);/);
   assert.match(block, /--reset-radius:\s*var\(--radius-md\);/);
@@ -54,14 +54,14 @@ test('label-row reset is a 24×24 ghost; its slot is reserved; card-bar reset st
   const color = read('src/editor/svelte/ColorElement.svelte');
   assert.match(color, /<ResetArrow/);
   // fill slot reserved, sized by the same context variable (16px outside a label)
-  assert.match(color, /<span class="crole__end">/);
-  assert.match(color, /\.crole__end \{[^}]*width:\s*var\(--reset-size, 16px\);/);
+  assert.match(color, /<span class="color-element__role-end">/);
+  assert.match(color, /\.color-element__role-end \{[^}]*width:\s*var\(--reset-size, 16px\);/);
 });
 
 test('opacity stepper and compact Select in a label are --size-label; (i), dot, Switch unchanged', () => {
   const color = read('src/editor/svelte/ColorElement.svelte');
-  assert.match(color, /\.copa \{[^}]*height:\s*var\(--size-label\);/);
-  assert.match(color, /\.copa__step \{[^}]*width:\s*var\(--size-label\);/);
+  assert.match(color, /\.color-element__opacity \{[^}]*height:\s*var\(--size-label\);/);
+  assert.match(color, /\.color-element__opacity-step \{[^}]*width:\s*var\(--size-label\);/);
 
   const sel = read('src/editor/svelte/Select.svelte');
   assert.match(sel, /&\.is-compact \{[\s\S]*?height:\s*var\(--size-label\);/);

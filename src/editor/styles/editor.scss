@@ -98,7 +98,7 @@ kbd {
   background: var(--white-a20) padding-box;
 }
 
-.tf__input {
+.field__input {
   background: var(--field-bg);
   border: 0;
   border-radius: var(--radius-md);
@@ -113,11 +113,11 @@ kbd {
   }
 }
 
-:where(.spop, .popover) ::placeholder {
+:where(.settings-popup, .popover) ::placeholder {
   color: var(--text-quiet);
 }
 
-.ed-body {
+.app__body {
   flex: 1;
   overflow: hidden auto;
   padding: var(--space-3) var(--space-3) var(--space-5);
@@ -143,18 +143,18 @@ kbd {
   order: 2;
 }
 
-.field__label > :is(.info-help, .tf__name, .tf__lead),
+.field__label > :is(.info-help, .field__name, .field__lead),
 .pane__head > .info-help {
   order: 0;
 }
 
-.tf.is-unsaved .field__label::after,
+.field.is-unsaved .field__label::after,
 .pane__head.is-unsaved::after,
 .list-item-row.is-unsaved:not(:has(.list-item-row__grip)) .list-item-row__name::after {
   visibility: visible;
 }
 
-.tf.is-unsaved .field__label {
+.field.is-unsaved .field__label {
   color: var(--c-text);
 }
 
@@ -204,28 +204,28 @@ kbd {
   margin-bottom: var(--space-3);
 }
 
-.tf__value {
+.field__value {
   margin: 0 0 0 auto;
   color: var(--c-text);
   text-align: right;
 }
 
-.tf.is-inherit > .tf__ctrl,
-.tf.is-dim > .tf__ctrl {
+.field.is-inherit > .field__ctrl,
+.field.is-dim > .field__ctrl {
   opacity: var(--o-disabled);
 }
 
-.tf__inherit {
+.field__inherit {
   margin-left: auto;
   color: var(--c-text-faint);
   font-size: var(--fs-sm);
   line-height: 20px;
 }
-.tf__inherit.is-off {
+.field__inherit.is-off {
   visibility: hidden;
 }
 
-.nf__unit {
+.number-field__unit {
   flex: none;
   align-self: center;
   padding-right: var(--space-2);
@@ -319,7 +319,7 @@ kbd {
     }
   }
 
-  &.is-active {
+  &.is-selected {
     background: var(--selected-bg);
 
     .curve__line {
@@ -361,7 +361,7 @@ kbd {
   font-size: var(--fs-sm);
 }
 
-.tf {
+.field {
   display: flex;
   flex-direction: column;
   gap: var(--gap-label);
@@ -370,23 +370,23 @@ kbd {
 }
 
 // a field's error row brings its own top padding; the field's gap is the one space
-.tf > :global(.error-row) {
+.field > :global(.error-row) {
   padding-top: 0;
 }
 
-.tf.is-selected {
+.field.is-selected {
   .field__label {
     color: var(--text-strong);
   }
 
-  .tf__input {
+  .field__input {
     box-shadow: var(--focus-ring);
   }
 }
 
 // the label row above a field's control (Field's own); the label inside an image or source card
 // keeps its own compact look
-.tf > .field__label {
+.field > .field__label {
   @include row(var(--space-2));
   --btn-height: var(--size-label);
   --reset-size: var(--size-label);
@@ -401,20 +401,20 @@ kbd {
   transition: color var(--dur-fast);
 }
 
-.tf__lead {
+.field__lead {
   @include row(var(--space-2));
   min-width: 0;
 }
 
-.tf:focus-within > .field__label {
+.field:focus-within > .field__label {
   color: var(--text-strong);
 }
 
-.tf > .field__label > .btn {
+.field > .field__label > .button {
   margin-left: auto;
 }
 
-.tf__input {
+.field__input {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -426,7 +426,7 @@ kbd {
   }
 }
 
-.tf__help {
+.field__help {
   display: block;
   @include muted;
   color: var(--text-quiet);
@@ -454,13 +454,13 @@ kbd {
   }
 }
 
-textarea.tf__input {
+textarea.field__input {
   field-sizing: content;
   min-height: var(--size-control);
   max-height: 320px;
 }
 
-.nf {
+.number-field {
   position: relative;
   display: flex;
   align-items: stretch;
@@ -491,8 +491,8 @@ textarea.tf__input {
     box-shadow: inset 0 0 0 1px var(--c-error);
   }
 
-  > .tf__input,
-  > .tf__input:focus {
+  > .field__input,
+  > .field__input:focus {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
@@ -511,16 +511,16 @@ textarea.tf__input {
   }
 }
 
-.tf.is-selected .nf::after {
+.field.is-selected .number-field::after {
   box-shadow: var(--focus-ring);
 }
 
-.nf__steps {
+.number-field__steps {
   display: flex;
   flex: none;
 }
 
-.nf__step {
+.number-field__step {
   display: grid;
   place-items: center;
   width: var(--size-control);
@@ -600,8 +600,8 @@ dialog.modal__box {
   margin-top: var(--space-4);
 }
 
-.entrance {
-  .tf__input {
+.entrance-curtain {
+  .field__input {
     box-sizing: border-box;
     height: var(--size-control);
     line-height: 1.25;
@@ -652,19 +652,19 @@ dialog.modal__box {
   opacity: var(--o-dim);
 }
 
-.entrance .tf.is-ease-inactive .ease {
+.entrance-curtain .field.is-ease-inactive .ease {
   opacity: var(--o-dim);
 }
 
-.entrance .tf.is-ease-inactive .ease__toggle {
+.entrance-curtain .field.is-ease-inactive .ease__toggle {
   cursor: pointer;
 }
 
-.entrance__ease.is-individual .ease__toggle {
+.entrance-curtain__ease.is-individual .ease__toggle {
   box-shadow: inset 0 0 0 1px var(--white-a12);
 }
 
-.tf__pair {
+.field__pair {
   display: grid;
   grid-template-columns: 1fr 2fr;
   align-items: center;

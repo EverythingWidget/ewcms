@@ -59,8 +59,8 @@ test('no hand-written colour in the pop-up chrome: surfaces and tokens only', ()
     assert.doesNotMatch(read(f), /#[0-9a-fA-F]{3,8}\b/, `${f}: a hex colour`);
   const css = style(shell);
   assert.doesNotMatch(css, /rgba?\(|opacity/, 'no raw colour, no real opacity');
-  assert.match(css, /\.spop--widget \{\s*@include surface\(\s*var\(--c-widget-card\)/);
-  assert.match(css, /\.spop--section \{\s*@include surface\(var\(--c-card\)/);
+  assert.match(css, /\.settings-popup--widget \{\s*@include surface\(\s*var\(--c-widget-card\)/);
+  assert.match(css, /\.settings-popup--section \{\s*@include surface\(var\(--c-card\)/);
   assert.match(css, /--shadow-pop-widget/);
   assert.match(css, /--shadow-pop-section/);
 });

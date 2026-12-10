@@ -234,9 +234,9 @@ test('the Properties tab: Add property shows the key before it is fixed, adds it
     const added = w.live.schema('sources/people.json').properties.at(-1);
     assert.deepEqual(added, { key: 'openingHours', label: 'Opening hours', type: 'text' });
     // its key is fixed: shown, not an input
-    assert.match(w.q('.sources-detail').textContent, /openingHours/);
+    assert.match(w.q('.sources-modal__detail').textContent, /openingHours/);
     assert.equal(
-      [...w.q('.sources-detail').querySelectorAll('input')].some((i) => i.value === 'openingHours'),
+      [...w.q('.sources-modal__detail').querySelectorAll('input')].some((i) => i.value === 'openingHours'),
       false,
     );
   } finally {
@@ -310,7 +310,7 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
       ],
       { source: 'panel' },
     );
-    const idInput = () => w.q('.sources-detail input');
+    const idInput = () => w.q('.sources-modal__detail input');
     assert.equal(idInput().value, first.id);
     const edit = (value, event) => {
       idInput().value = value;
@@ -319,7 +319,7 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
     };
     edit(second.id, 'input');
     edit(second.id, 'change');
-    assert.match(w.q('.sources-detail').textContent, /Another item has this id/);
+    assert.match(w.q('.sources-modal__detail').textContent, /Another item has this id/);
     assert.equal(items()[0].id, first.id, 'a taken id changes nothing');
     edit('first-renamed', 'input');
     edit('first-renamed', 'change');

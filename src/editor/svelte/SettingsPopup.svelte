@@ -31,7 +31,7 @@
     const now = id;
     tick().then(() => {
       if (now !== id) return;
-      const panel = document.querySelector('.ed-panel')?.getBoundingClientRect();
+      const panel = document.querySelector('.app__panel')?.getBoundingClientRect();
       pos = popup.place({ panel, row: card()?.getBoundingClientRect(), ...win() });
     });
   });
@@ -78,7 +78,7 @@
 </script>
 
 <div
-  class={['spop', `spop--${tone}`, dragging && 'is-dragging']}
+  class={['settings-popup', `settings-popup--${tone}`, dragging && 'is-dragging']}
   role="dialog"
   aria-label="{label} settings"
   tabindex="-1"
@@ -89,15 +89,15 @@
   {@attach portal}
 >
   <header
-    class="spop__head"
+    class="settings-popup__head"
     role="presentation"
     onpointerdown={grab}
     onpointermove={move}
     onpointerup={drop}
     onpointercancel={drop}
   >
-    <i class="fa-solid fa-{icon} spop__icon" title={iconTitle} aria-hidden="true"></i>
-    <span class="spop__name">{title}</span>
+    <i class="fa-solid fa-{icon} settings-popup__icon" title={iconTitle} aria-hidden="true"></i>
+    <span class="settings-popup__name">{title}</span>
     {#if showLocate}
       <Button
         variant="ghost"
@@ -109,7 +109,7 @@
     {/if}
     <Button variant="ghost" icon="xmark" aria-label="Close" title="Close (Esc)" onclick={close} />
   </header>
-  <div class="spop__body">
+  <div class="settings-popup__body">
     {@render children?.()}
   </div>
 </div>
@@ -118,7 +118,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .spop {
+  .settings-popup {
     position: fixed;
     z-index: var(--z-popup);
     display: flex;
@@ -134,7 +134,7 @@
     }
   }
 
-  .spop--widget {
+  .settings-popup--widget {
     @include surface(
       var(--c-widget-card),
       color-mix(in srgb, var(--c-widget-accent) 9%, var(--c-widget-card)),
@@ -142,29 +142,29 @@
     );
     box-shadow: var(--shadow-pop-widget);
 
-    .spop__name {
+    .settings-popup__name {
       color: var(--c-widget-accent);
     }
 
-    .spop__body {
+    .settings-popup__body {
       padding-bottom: var(--space-3);
     }
   }
 
-  .spop--section {
+  .settings-popup--section {
     @include surface(var(--c-card), color-mix(in srgb, var(--white) 9%, var(--c-card)));
     box-shadow: var(--shadow-pop-section);
 
-    .spop__name {
+    .settings-popup__name {
       color: var(--c-text);
     }
 
-    .spop__body {
+    .settings-popup__body {
       padding: var(--space-3);
     }
   }
 
-  .spop--page {
+  .settings-popup--page {
     @include surface(
       var(--c-page-card),
       color-mix(in srgb, var(--white) 9%, var(--c-page-card))
@@ -172,12 +172,12 @@
     --c-accent: var(--c-page-accent);
     box-shadow: var(--shadow-pop-section);
 
-    .spop__body {
+    .settings-popup__body {
       padding: var(--space-3);
     }
   }
 
-  .spop__head {
+  .settings-popup__head {
     @include row(var(--space-2));
     flex: none;
     height: 48px;
@@ -188,25 +188,25 @@
     user-select: none;
   }
 
-  .is-dragging .spop__head {
+  .is-dragging .settings-popup__head {
     cursor: grabbing;
   }
 
-  .spop__icon {
+  .settings-popup__icon {
     flex: none;
     width: 16px;
     color: var(--text-quiet);
     text-align: center;
   }
 
-  .spop__name {
+  .settings-popup__name {
     @include ellipsis;
     flex: 1;
     min-width: 0;
   }
 
-  // vertical only: same as .ed-body: a vertical scrollbar must not open a horizontal one
-  .spop__body {
+  // vertical only: same as .app__body: a vertical scrollbar must not open a horizontal one
+  .settings-popup__body {
     flex: 1;
     min-width: 0;
     min-height: 0;

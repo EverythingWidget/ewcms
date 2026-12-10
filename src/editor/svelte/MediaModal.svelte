@@ -105,7 +105,7 @@
     picked = [];
     select(ui.media.key);
     await tick();
-    const tile = dialog.querySelector('.mtile.is-selected') || dialog.querySelector('.mtile');
+    const tile = dialog.querySelector('.media-modal__tile.is-selected') || dialog.querySelector('.media-modal__tile');
     tile?.focus({ preventScroll: true });
     tile?.scrollIntoView({ block: 'nearest' });
   }
@@ -127,7 +127,7 @@
     if (!detailOpen) return;
     detailOpen = false;
     tick().then(() =>
-      dialog?.querySelector('.media-list .mtile.is-selected, .media-list .mtile')?.focus(),
+      dialog?.querySelector('.media-modal__list .media-modal__tile.is-selected, .media-modal__list .media-modal__tile')?.focus(),
     );
   }
 
@@ -384,8 +384,8 @@
     {#snippet listHead()}{@render mediaHead()}{/snippet}
     {#snippet detailHead()}{@render mediaHead('Back to images')}{/snippet}
     {#snippet listPane()}
-  <nav class="media-list" aria-label="Images">
-    <div class="row media-list__head">
+  <nav class="media-modal__list" aria-label="Images">
+    <div class="row media-modal__list-head">
       <Tabs
         class="media-filter"
         role="group"
@@ -405,26 +405,26 @@
       </Button>
     </div>
     {#if setUpR2}
-      <div class="media-setup">
-        <i class="fa-solid fa-cloud media-setup__icon" aria-hidden="true"></i>
-        <b class="media-setup__title">R2 isn’t set up yet</b>
+      <div class="media-modal__setup">
+        <i class="fa-solid fa-cloud media-modal__setup-icon" aria-hidden="true"></i>
+        <b class="media-modal__setup-title">R2 isn’t set up yet</b>
         <span>
           Images on Cloudflare R2 load from your own image domain. Add these keys to
           <code>.env.local</code> in your site, then restart <code>bun run dev</code>:
         </span>
-        <span class="media-setup__keys">
+        <span class="media-modal__setup-keys">
           <code>R2_ACCOUNT_ID</code> <code>R2_ACCESS_KEY_ID</code>
           <code>R2_SECRET_ACCESS_KEY</code> <code>R2_BUCKET</code>
         </span>
         <span>Until then, Upload saves the images locally (Local).</span>
-        <a class="media-setup__link" href={R2_HELP} target="_blank" rel="noopener">
+        <a class="media-modal__setup-link" href={R2_HELP} target="_blank" rel="noopener">
           How to set up R2 ›
         </a>
       </div>
     {/if}
-    <ul class="media-grid">
+    <ul class="media-modal__grid">
       {#each busyUploads as job (job.id)}
-        <li class="mtile mtile--busy">
+        <li class="media-modal__tile media-modal__tile--busy">
           <img src={job.url} alt="" />
           <BusyIndicator overlay size="lg" />
         </li>
@@ -434,7 +434,7 @@
           <button
             type="button"
             class={[
-              'mtile',
+              'media-modal__tile',
               (multi ? picked.includes(k) : k === key) && 'is-selected',
               k === current && 'is-current',
             ]}
@@ -452,12 +452,12 @@
             {#if media.busy[k] !== undefined}
               <BusyIndicator overlay size="lg" />
             {/if}
-            <span class="mtile__name" aria-hidden="true"
-              >{#if imageParts(k).prefix}<span class="mtile__dir">{imageParts(k).prefix}</span
+            <span class="media-modal__tile-name" aria-hidden="true"
+              >{#if imageParts(k).prefix}<span class="media-modal__tile-dir">{imageParts(k).prefix}</span
                 >{/if}<span>{imageParts(k).base}</span></span
             >
             {#if multi && picked.includes(k)}
-              <span class="mtile__num">{picked.indexOf(k) + 1}</span>
+              <span class="media-modal__tile-num">{picked.indexOf(k) + 1}</span>
             {/if}
           </button>
         </li>
@@ -469,11 +469,11 @@
   </nav>
     {/snippet}
     {#snippet detailPane()}
-  <section class="media-detail">
+  <section class="media-modal__detail">
     {#if key && known}
       {@const info = imageInfo(key)}
-      <header class="media-detail__head">
-        <h4 class="media-detail__title">{imageLabel(key)}</h4>
+      <header class="media-modal__detail-head">
+        <h4 class="media-modal__detail-title">{imageLabel(key)}</h4>
         {#if pick}
           <Button
             variant="primary"
@@ -485,11 +485,11 @@
           </Button>
         {/if}
       </header>
-      <img class="media-preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
+      <img class="media-modal__preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
       <Hint flush>{imageLine(key)}</Hint>
 
       <Field label="Alt text (what the image shows, for screen readers)" wrap>
-        {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-alt-missing"
+        {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-modal__alt-missing"
               >None yet: please add one</b
             >{/if}{/snippet}
         <Input
@@ -499,7 +499,7 @@
           bind:value={alt}
           onchange={saveAlt} />
       </Field>
-      <div class="media-credit">
+      <div class="media-modal__credit">
         <Field label="Credit (photographer)" wrap>
           <Input
             id="{uid}-credit"
@@ -536,7 +536,7 @@
 
       {#if !uses.length}
         {#if confirming}
-          <div class="confirm">
+          <div class="confirm media-modal__confirm">
             Delete {imageLabel(key)}{info.storage === 'R2'
               ? ' and all its sizes from R2'
               : ''}?
@@ -575,8 +575,8 @@
   </ExplorerSplit>
 
   {#if multi}
-    <footer class="media-foot">
-      <Hint flush class="media-foot__count">{n ? `${n} picked` : 'None picked'}</Hint>
+    <footer class="media-modal__foot">
+      <Hint flush class="media-modal__foot-count">{n ? `${n} picked` : 'None picked'}</Hint>
       <Button onclick={close}>Cancel</Button>
       <Button variant="primary" icon="plus" disabled={!n} onclick={addPicked}>
         {n ? `Add ${plural(n, 'image')}` : 'Add images'}
@@ -605,18 +605,18 @@
     }
   }
 
-  .media-list {
+  .media-modal__list {
     overflow: auto;
     scrollbar-gutter: stable; // the R2 set-up note, short, must not move Upload
     padding: var(--space-4) var(--space-4) var(--space-5);
   }
 
-  .media-list__head {
+  .media-modal__list-head {
     justify-content: space-between;
     padding: 0 0 var(--space-3);
   }
 
-  .media-setup {
+  .media-modal__setup {
     @include stack(var(--space-3));
     align-items: flex-start;
     margin: var(--space-2) 0;
@@ -634,21 +634,21 @@
     }
   }
 
-  .media-setup__icon {
+  .media-modal__setup-icon {
     font-size: var(--fs-lg);
   }
 
-  .media-setup__title {
+  .media-modal__setup-title {
     font-size: var(--fs-base);
     font-weight: 500;
     color: var(--c-text);
   }
 
-  .media-setup__keys {
+  .media-modal__setup-keys {
     line-height: var(--space-5);
   }
 
-  .media-setup__link {
+  .media-modal__setup-link {
     color: var(--c-link);
     text-decoration: none;
 
@@ -657,7 +657,7 @@
     }
   }
 
-  .media-grid {
+  .media-modal__grid {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -666,7 +666,7 @@
     gap: var(--space-2);
   }
 
-  .mtile {
+  .media-modal__tile {
     position: relative;
     display: block;
     width: 100%;
@@ -712,12 +712,12 @@
     }
   }
 
-  .media-alt-missing {
+  .media-modal__alt-missing {
     font-weight: 400;
     color: var(--c-warning);
   }
 
-  .mtile__name {
+  .media-modal__tile-name {
     position: absolute;
     inset: auto 0 0;
     padding: var(--space-4) var(--space-2) var(--space-1);
@@ -731,14 +731,14 @@
     pointer-events: none;
     display: flex;
 
-    .mtile__dir {
+    .media-modal__tile-dir {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
   }
 
-  .mtile__num {
+  .media-modal__tile-num {
     position: absolute;
     left: 4px;
     top: 4px;
@@ -754,7 +754,7 @@
     background: var(--c-accent);
   }
 
-  .media-foot {
+  .media-modal__foot {
     @include row(var(--space-3));
     justify-content: flex-end;
     height: 56px;
@@ -762,11 +762,11 @@
     border-top: 1px solid var(--c-line);
   }
 
-  :global(.media-foot__count) {
+  :global(.media-modal__foot-count) {
     margin-right: auto;
   }
 
-  .mtile--busy {
+  .media-modal__tile--busy {
     cursor: default;
 
     img {
@@ -775,7 +775,7 @@
   }
 
 
-  .media-detail {
+  .media-modal__detail {
     min-width: 0;
     overflow: hidden auto;
     padding: 0 var(--space-5) var(--space-5);
@@ -788,7 +788,7 @@
     }
   }
 
-  .media-detail__head {
+  .media-modal__detail-head {
     @include row(var(--space-3));
     position: sticky;
     top: 0;
@@ -798,12 +798,12 @@
     padding-bottom: var(--space-2);
     background: var(--c-card);
 
-    :global(.btn) {
+    :global(.button) {
       flex: none;
     }
   }
 
-  .media-detail__title {
+  .media-modal__detail-title {
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -812,7 +812,7 @@
     color: var(--c-text);
   }
 
-  .media-preview {
+  .media-modal__preview {
     width: 100%;
     max-height: 320px;
     object-fit: contain;
@@ -820,11 +820,11 @@
     background: var(--c-surface);
   }
 
-  .confirm {
+  .media-modal__confirm {
     flex-wrap: wrap;
   }
 
-  .media-credit {
+  .media-modal__credit {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);

@@ -31,14 +31,14 @@
   }
 </script>
 
-<ol class={['elist', nested && 'elist--nested']}>
+<ol class={['motion-elements', nested && 'motion-elements--nested']}>
   {#each elements as { el, id } (el)}
     <li>
-      <div class="elist__row">
+      <div class="motion-elements__row">
         <button
           type="button"
           class={[
-            'elist__item',
+            'motion-elements__item',
             base && 'has-reset',
             base && live.changed(file, layerPtr(null, { id }, 'element', base)) && 'is-unsaved',
           ]}
@@ -47,8 +47,8 @@
           onpointerenter={() => hoverElement(el)}
           onpointerleave={() => hoverElement(null)}
         >
-          <span class="elist__id">{id}</span>
-          <span class="elist__anim">{animationOf(cfg, { id, el }) || '?'}</span>
+          <span class="motion-elements__id">{id}</span>
+          <span class="motion-elements__anim">{animationOf(cfg, { id, el }) || '?'}</span>
         </button>
         {#if base && elementOf(el, id)}
           <ResetArrow
@@ -60,7 +60,7 @@
       </div>
       {#if ui.anim && ui.anim.el === el}
         {#key ui.anim}
-          <div class="elist__editor">
+          <div class="motion-elements__editor">
             <AnimEditor {live} {bridge} {cfg} {items} {gsap} {file} {sections} {onlibrary} />
           </div>
         {/key}
@@ -72,7 +72,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .elist {
+  .motion-elements {
     @include stack(var(--space-1));
     grid-template-columns: minmax(0, 1fr);
     margin: 0;
@@ -84,15 +84,15 @@
     }
   }
 
-  .elist--nested {
+  .motion-elements--nested {
     margin: var(--space-1) 0 0 40px;
   }
 
-  .elist__row {
+  .motion-elements__row {
     position: relative;
   }
 
-  .elist__item {
+  .motion-elements__item {
     width: 100%;
     display: flex;
     align-items: center;
@@ -122,7 +122,7 @@
       padding-right: calc(var(--space-3) + 16px + var(--space-2));
     }
 
-    .elist__id::after {
+    .motion-elements__id::after {
       @include unsaved-dot;
       content: '';
       display: inline-block;
@@ -131,33 +131,33 @@
       visibility: hidden;
     }
 
-    &.is-unsaved .elist__id::after {
+    &.is-unsaved .motion-elements__id::after {
       visibility: visible;
     }
   }
 
-  .elist__id {
+  .motion-elements__id {
     min-width: 0;
     @include ellipsis;
   }
 
-  .elist__anim {
+  .motion-elements__anim {
     flex: none;
     @include muted;
   }
 
-  .elist__row > :global(.reset-arrow) {
+  .motion-elements__row > :global(.reset-arrow) {
     position: absolute;
     top: calc(50% - 8px);
     right: var(--space-3);
     margin-left: 0;
   }
 
-  .elist__editor {
+  .motion-elements__editor {
     min-width: 0;
     padding: var(--space-3) 0 var(--space-2);
 
-    .elist--nested & {
+    .motion-elements--nested & {
       margin-left: -40px;
     }
   }

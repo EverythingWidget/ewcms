@@ -245,5 +245,5 @@ test("the Header's Style tab: one Rows field, desktop and phone by the editor's 
   assert.match(h, /title: "Use the theme's height"/);
   assert.match(h, /help=\{phoneView[\s\S]*?On phones\. Empty: the same rows as desktop\./);
   assert.match(h, /Rows of the grid\. Empty: the theme's height\./);
-  assert.match(h, /<ul class="heights"/);
+  assert.match(h, /<ul class="header-part__heights"/);
 });

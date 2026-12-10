@@ -279,8 +279,8 @@
     gap: var(--space-1);
   }
 
-  .color-picker__hex :global(.tf__input),
-  .color-picker__chans :global(.tf__input) {
+  .color-picker__hex :global(.field__input),
+  .color-picker__chans :global(.field__input) {
     width: 100%;
     height: var(--size-control);
     box-sizing: border-box;
@@ -289,7 +289,7 @@
     text-transform: uppercase;
   }
 
-  .color-picker__hex :global(.tf__input) {
+  .color-picker__hex :global(.field__input) {
     padding-left: 20px;
   }
 

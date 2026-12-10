@@ -11,7 +11,7 @@ export const map = embedPreset({
   icon: 'location-dot',
   line: 'An address or a Google Maps link',
   sketch: 'map',
-  drawing: ['img', 'w50 h4'],
+  drawing: ['image', 'width-50 height-4'],
   hint: 'An address or a Google Maps link. It loads on the published site and in the preview, no consent step.',
   parse: parseMap,
   key: 'address',

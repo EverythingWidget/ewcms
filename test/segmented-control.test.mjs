@@ -78,7 +78,7 @@ test('radio (the default): a radiogroup of radios, the picked one active, one ta
     ['false', 'true', 'false'],
   );
   assert.deepEqual(
-    s.buttons().map((b) => b.classList.contains('is-active')),
+    s.buttons().map((b) => b.classList.contains('is-selected')),
     [false, true, false],
   );
   assert.deepEqual(
@@ -171,7 +171,7 @@ test('buttons mode: a role=group of plain buttons, each its own onclick, nothing
     assert.equal(b.getAttribute('role'), null);
     assert.equal(b.getAttribute('aria-checked'), null);
     assert.equal(b.getAttribute('tabindex'), null);
-    assert.ok(!b.classList.contains('is-active'));
+    assert.ok(!b.classList.contains('is-selected'));
   }
   s.click(1);
   s.click(0);

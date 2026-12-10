@@ -115,7 +115,7 @@
   $effect(() => () => bridge.settle?.());
 </script>
 
-<div class="wmotion">
+<div class="widget-motion">
   <Field class="mf" label="Animation">
     {#snippet actions()}
       {#if known}
@@ -127,14 +127,14 @@
         />
       {/if}
     {/snippet}
-    <div class="anim-row">
+    <div class="widget-motion__anim-row">
       <Select
         aria-label="Animation"
         value={motion?.animation ?? ''}
         {options}
         onchange={setAnimation}
       />
-      <span class="anim-props" bind:this={propsAt}>
+      <span class="widget-motion__anim-props" bind:this={propsAt}>
         <Button
           variant="ghost"
           icon="circle-info"
@@ -151,11 +151,11 @@
     anchor={propsAt}
     width={320}
     label="Start and end properties"
-    class="props-pop"
+    class="widget-motion__props-pop"
     onclose={() => (propsOpen = false)}
   >
-    <span class="props-head">{m.animationName}</span>
-    <table class="props">
+    <span class="widget-motion__props-head">{m.animationName}</span>
+    <table class="widget-motion__props">
       <thead>
         <tr>
           <th>Property</th>
@@ -189,18 +189,18 @@
   {:else if known && defs.length}
     <Button
       variant="link"
-      class="timing-link"
+      class="widget-motion__timing-link"
       aria-expanded={timingOpen}
       onclick={() => (ui.sections['motion:timing'] = !timingOpen)}
     >
       Customize timing
       <i
-        class="fa-solid fa-chevron-{timingOpen ? 'down' : 'right'} timing-link__caret"
+        class="fa-solid fa-chevron-{timingOpen ? 'down' : 'right'} widget-motion__timing-link-caret"
         aria-hidden="true"
       ></i>
     </Button>
     {#if shown.length}
-      <div class="timing">
+      <div class="widget-motion__timing">
         {#each shown as def (def.label)}
           {@const mine = own(def)}
           <MotionField
@@ -242,16 +242,16 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .wmotion {
+  .widget-motion {
     padding: var(--space-1) var(--space-3) var(--space-3);
   }
 
-  .anim-row {
+  .widget-motion__anim-row {
     @include row(var(--space-2));
     min-width: 0;
   }
 
-  .anim-props {
+  .widget-motion__anim-props {
     display: grid;
     flex: none;
     place-items: center;
@@ -259,7 +259,7 @@
     height: 32px;
   }
 
-  :global(.props-pop) .props-head {
+  :global(.widget-motion__props-pop) .widget-motion__props-head {
     display: block;
     padding: 0;
     color: var(--c-text-soft);
@@ -268,7 +268,7 @@
     white-space: nowrap;
   }
 
-  :global(.props-pop) .props {
+  :global(.widget-motion__props-pop) .widget-motion__props {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--fs-2xs);
@@ -308,14 +308,14 @@
     }
   }
 
-  :global(.timing-link) {
+  :global(.widget-motion__timing-link) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     margin: 0 0 var(--space-3);
   }
 
-  .timing-link__caret {
+  .widget-motion__timing-link-caret {
     flex: none;
     // the mock's 2px between the link and its caret (its 8px gap + 2px)
     // stylelint-disable-next-line local/grid-4px
@@ -323,7 +323,7 @@
     font-size: var(--fs-xs);
   }
 
-  .timing {
+  .widget-motion__timing {
     min-width: 0;
   }
 </style>

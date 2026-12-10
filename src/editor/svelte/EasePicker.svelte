@@ -75,7 +75,7 @@
       {#each EASES as e (e)}
         <button
           type="button"
-          class={['ease__opt', !empty && e === current && 'is-active']}
+          class={['ease__opt', !empty && e === current && 'is-selected']}
           title={e}
           data-ease={e}
           onclick={() => onpick(e)}

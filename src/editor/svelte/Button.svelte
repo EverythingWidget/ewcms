@@ -17,11 +17,11 @@
 
   const solo = $derived(!!icon && !children && !label);
   const classes = $derived([
-    'btn',
-    variant !== 'default' && `btn--${variant}`,
-    solo && 'btn--solo',
-    wide && 'btn--wide',
-    wide && role === 'menuitem' && 'btn--start',
+    'button',
+    variant !== 'default' && `button--${variant}`,
+    solo && 'button--solo',
+    wide && 'button--wide',
+    wide && role === 'menuitem' && 'button--start',
     className,
   ]);
   const tip = $derived(title ?? (solo ? ariaLabel : undefined));
@@ -46,7 +46,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .btn {
+  .button {
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -95,7 +95,7 @@
     }
   }
 
-  .btn--primary {
+  .button--primary {
     color: var(--c-on-light);
     background: var(--c-text);
     box-shadow: none;
@@ -114,7 +114,7 @@
     }
   }
 
-  .btn--danger {
+  .button--danger {
     color: var(--c-on-danger);
     background: var(--c-danger);
     box-shadow: none;
@@ -133,20 +133,20 @@
     }
   }
 
-  .btn--solo {
+  .button--solo {
     width: var(--btn-height, var(--size-control));
     padding: 0;
   }
 
-  .btn:not(.btn--ghost, .btn--link).btn--solo {
+  .button:not(.button--ghost, .button--link).button--solo {
     font-size: var(--fs-lg);
   }
 
-  .btn--wide {
+  .button--wide {
     width: 100%;
   }
 
-  .btn--ghost {
+  .button--ghost {
     padding: 0 var(--space-4);
     border-radius: var(--radius-md);
     background: none;
@@ -175,17 +175,17 @@
     }
   }
 
-  .btn--ghost.btn--solo {
+  .button--ghost.button--solo {
     width: var(--btn-height, var(--size-control));
     padding: 0;
   }
 
-  .btn--start {
+  .button--start {
     justify-content: flex-start;
     padding-inline: var(--space-2);
   }
 
-  .btn--link {
+  .button--link {
     height: var(--btn-height, auto);
     padding: 0;
     border-radius: 0;
@@ -211,7 +211,7 @@
     }
   }
 
-  .btn:focus-visible {
+  .button:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
   }

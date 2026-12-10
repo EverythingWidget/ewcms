@@ -102,7 +102,7 @@ function setup(value, props = {}) {
     [...target.querySelectorAll('[role="radio"]')]
       .filter((b) => b.getAttribute('aria-checked') === 'true')
       .map((b) => b.textContent.trim());
-  const input = () => target.querySelector('input.tf__input');
+  const input = () => target.querySelector('input.field__input');
   const type = (text) => {
     const el = input();
     el.value = text;
@@ -254,7 +254,7 @@ test('apply: Link saves the draft, nothing is saved before it; Esc cancels', () 
 
 test('the hint wraps the tabs and the input row: it comes after the row', () => {
   const f = setup({ href: 'tel:0643740408' }, { apply: 'Link' });
-  const help = f.target.querySelector('.tf__help');
+  const help = f.target.querySelector('.field__help');
   assert.ok(help, 'a hint under Phone');
   assert.match(help.textContent, /tel:/);
   const row = f.target.querySelector('.link-field__row');

@@ -8,7 +8,7 @@
 </script>
 
 <dialog
-  class="modal__box save-alert"
+  class="modal__box save-failed-modal"
   role="alertdialog"
   aria-labelledby="save-failed-title"
   {@attach modal('saveFailed')}
@@ -17,7 +17,7 @@
     <h3 class="modal__title" id="save-failed-title">
       <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Not saved
     </h3>
-    <p class="save-alert__msg">{args.message}</p>
+    <p class="save-failed-modal__msg">{args.message}</p>
     <Hint>
       Your edits are still here, unsaved{args.files?.length ? ':' : '.'}
       {editorNames(args.files)}
@@ -30,15 +30,15 @@
 </dialog>
 
 <style>
-  .save-alert {
+  .save-failed-modal {
     max-width: 440px;
   }
 
-  .save-alert__msg {
+  .save-failed-modal__msg {
     overflow-wrap: anywhere;
   }
 
-  .save-alert__msg {
+  .save-failed-modal__msg {
     margin: 0 0 var(--space-2);
   }
 </style>

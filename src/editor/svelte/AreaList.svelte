@@ -35,12 +35,12 @@
   }
 </script>
 
-<section class="ed-body" aria-label="Areas">
-  <ul class="areas">
+<section class="app__body" aria-label="Areas">
+  <ul class="area-list">
     {#each rows as area (area.id)}<li>{@render card(area)}</li>{/each}
   </ul>
   {#if windows.length}
-    <ul class="areas-win">
+    <ul class="area-list__window">
       {#each windows as area (area.id)}<li>{@render card(area)}</li>{/each}
     </ul>
   {/if}
@@ -64,14 +64,14 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .areas {
+  .area-list {
     @include stack(var(--space-1));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .areas-win {
+  .area-list__window {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);

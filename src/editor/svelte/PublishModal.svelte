@@ -134,7 +134,7 @@
       <code>.gitignore</code> are left out.
     </Hint>
     {#if blocked.length && !published}
-      <Hint tone="error" class="pub-files">
+      <Hint tone="error" class="publish-modal__files">
         <p>
           Not published: {blocked.length === 1 ? 'this file' : 'these files'} must not go to GitHub.
         </p>
@@ -146,7 +146,7 @@
 
     {#if !published}
       {#if dirty.length}
-        <label class="pub-save">
+        <label class="publish-modal__save">
           <input type="checkbox" bind:checked={saveFirst} onchange={onSaveFirst} />
           Save my {plural(edits, 'unsaved edit')} first and include {edits === 1 ? 'it' : 'them'}
         </label>
@@ -157,7 +157,7 @@
           Also pushes {plural(pub.ahead, 'earlier commit')} not on {pub.upstream ||
             `origin/${branch}`} yet:
         </Hint>
-        <ul class="list commits">
+        <ul class="list publish-modal__commits">
           {#each pub.unpushed || [] as c (c.hash)}<li><code>{c.hash}</code> {c.subject}</li>{/each}
         </ul>
       {/if}
@@ -174,7 +174,7 @@
 
     {#if result?.ok}
       {@const res = result.ok}
-      <p class="pub-ok">
+      <p class="publish-modal__ok">
         <i class="fa-solid fa-check" aria-hidden="true"></i> Published
         <a href={res.url} target="_blank" rel="noopener">
           <code>{res.short}</code>
@@ -183,7 +183,7 @@
         to origin/{res.branch}
       </p>
       <Hint>
-        <a href={res.url} target="_blank" rel="noopener" class="pub-url">{res.url}</a>
+        <a href={res.url} target="_blank" rel="noopener" class="publish-modal__url">{res.url}</a>
       </Hint>
       <Hint>
         {res.files?.length
@@ -193,7 +193,7 @@
       </Hint>
     {:else if result?.error}
       {@const err = result.error}
-      <Hint flush tone="error" class="pub-note">
+      <Hint flush tone="error" class="publish-modal__note">
         {err.kept ? `Commit ${err.short} is on your machine but not pushed.` : err.message}
       </Hint>
       {#if err.kept}
@@ -205,12 +205,12 @@
         </Hint>
       {/if}
       {#if err.conflicts?.length}
-        <ul class="list commits">
+        <ul class="list publish-modal__commits">
           {#each err.conflicts as c (c)}<li><code>{c}</code></li>{/each}
         </ul>
       {/if}
-      {#if err.hint}<Hint flush tone="error" class="pub-note">{err.hint}</Hint>{/if}
-      {#if err.output}<pre class="pub-out">{err.output}</pre>{/if}
+      {#if err.hint}<Hint flush tone="error" class="publish-modal__note">{err.hint}</Hint>{/if}
+      {#if err.output}<pre class="publish-modal__out">{err.output}</pre>{/if}
     {/if}
   {/if}
 
@@ -233,7 +233,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .pub-save {
+  .publish-modal__save {
     @include row(var(--space-3));
     margin: 0 0 var(--space-4);
     padding: var(--space-3);
@@ -247,7 +247,7 @@
     }
   }
 
-  .commits {
+  .publish-modal__commits {
     margin: -4px 0 var(--space-3);
     gap: var(--space-1);
     @include muted;
@@ -257,7 +257,7 @@
     }
   }
 
-  .pub-ok {
+  .publish-modal__ok {
     font-size: var(--fs-lg);
     margin: var(--space-3) 0 var(--space-2);
     color: var(--c-success);
@@ -272,15 +272,15 @@
     }
   }
 
-  .pub-url {
+  .publish-modal__url {
     word-break: break-all;
   }
 
-  :global(.pub-note) {
+  :global(.publish-modal__note) {
     margin-top: var(--space-2);
   }
 
-  :global(.pub-files) {
+  :global(.publish-modal__files) {
     margin: 0 0 var(--space-4);
 
     p {
@@ -292,7 +292,7 @@
     }
   }
 
-  .pub-out {
+  .publish-modal__out {
     margin: var(--space-2) 0 0;
     padding: var(--space-3);
     max-height: 180px;

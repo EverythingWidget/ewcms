@@ -213,7 +213,7 @@
   this={tag}
   for={tag === 'label' && type !== 'boolean' && !custom ? uid : undefined}
   class={[
-    'tf',
+    'field',
     cls,
     unsaved && 'is-unsaved',
     selected && 'is-selected',
@@ -232,8 +232,8 @@
       id={labelId}
       for={labelFor}
     >
-      {#if labelContent}<span class="tf__lead">{@render labelContent()}</span>{:else if properties}<span
-          class="tf__name">{label}</span
+      {#if labelContent}<span class="field__lead">{@render labelContent()}</span>{:else if properties}<span
+          class="field__name">{label}</span
         >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}">{@render tip()}</InfoHelp>{/if}
       {#if reset}
         <ResetArrow
@@ -244,13 +244,13 @@
         />
       {/if}
       {#if view === 'read'}
-        <span class="tf__value">{readValue ?? value}</span>
+        <span class="field__value">{readValue ?? value}</span>
       {/if}
       {#if type === 'boolean'}
         <Switch {label} checked={!!value} {disabled} {onfocus} onchange={onvalue} />
       {/if}
       {#if properties}
-        <span class={['tf__pick', withElements && 'is-bound']}>
+        <span class={['field__pick', withElements && 'is-bound']}>
           <Select
             compact
             aria-label="{label}: its value"
@@ -273,14 +273,14 @@
       {@render actions?.()}
     </svelte:element>{/if}
   {#if view !== 'read'}
-  <div class="tf__ctrl" inert={view === 'inherit'}>
+  <div class="field__ctrl" inert={view === 'inherit'}>
   {#if children}
     {@render children()}
   {:else if type === 'none'}
     <!-- no control: the label row says it all (a switch in `actions`) -->
   {:else if bound}
     <div
-      class="tf__bound"
+      class="field__bound"
       id={uid}
       aria-readonly="true"
       title="The property {whole} (read only): give the widget a source to change it"
@@ -306,7 +306,7 @@
       ref={add}
     />
     {#if pickValue === MIXED && addOptions.length}
-      <span class="tf__add">
+      <span class="field__add">
         <Select
           compact
           aria-label="{label}: add a property"
@@ -318,10 +318,10 @@
       </span>
     {/if}
   {:else if image}
-    <div class={['image', !own && 'is-empty', asDefault && 'is-default']}>
+    <div class={['field__image', !own && 'is-empty', asDefault && 'is-default']}>
       <button
         type="button"
-        class={['image__thumb', grab && 'is-grab']}
+        class={['field__image-thumb', grab && 'is-grab']}
         aria-label={own ? `Change ${label}: ${imageName(own, imageKeys(media))}` : `Choose ${label}`}
         title={grab ? 'Drag to move (Alt+↑/↓), click to change' : undefined}
         aria-keyshortcuts={grab ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
@@ -334,14 +334,14 @@
             <BusyIndicator overlay />
           {/if}
         {:else if fallbackImage}
-          <img class="image__fallback" src={thumbUrl(fallbackImage)} alt="" draggable="false" {@attach fallback(fallbackImage)} />
+          <img class="field__image-fallback" src={thumbUrl(fallbackImage)} alt="" draggable="false" {@attach fallback(fallbackImage)} />
         {:else}
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
         {/if}
       </button>
-      <span class="image__info">
+      <span class="field__image-info">
         {#if inner && !bare}<span class="field__label">{label}</span>{/if}
-        <span class="image__name" title={own ? imageName(own, imageKeys(media)) : undefined}
+        <span class="field__image-name" title={own ? imageName(own, imageKeys(media)) : undefined}
           >{own
             ? imageName(own, imageKeys(media))
             : fallbackImage
@@ -349,9 +349,9 @@
               : asDefault
                 ? 'No default image'
                 : 'No image'}</span>
-        {#if own}<span class="image__meta">{imageLine(own)}</span>{/if}
+        {#if own}<span class="field__image-meta">{imageLine(own)}</span>{/if}
         {#if !own && fallbackImage && fallbackNote}
-          <span class="image__meta image__meta--wrap">{fallbackNote}</span>
+          <span class="field__image-meta field__image-meta--wrap">{fallbackNote}</span>
         {/if}
       </span>
       <Button
@@ -407,10 +407,10 @@
       onblur={flushTyped}
       {oninput} />
   {:else if type === 'number'}
-    <span class={['nf', invalid && 'is-invalid']}>
+    <span class={['number-field', invalid && 'is-invalid']}>
       <Input
         id={uid}
-        class="nf__input"
+        class="number-field__input"
         type="number"
         aria-label={bare ? label : undefined}
         spellcheck={false}
@@ -424,11 +424,11 @@
         {onfocus}
         {oninput}
       />
-      {#if unit}<span class="nf__unit">{unit}</span>{/if}
-      <span class="nf__steps" role="group" aria-label="Change {label}">
+      {#if unit}<span class="number-field__unit">{unit}</span>{/if}
+      <span class="number-field__steps" role="group" aria-label="Change {label}">
         <button
           type="button"
-          class="nf__step"
+          class="number-field__step"
           aria-label="Decrease {label}"
           title="Decrease"
           tabindex="-1"
@@ -437,7 +437,7 @@
           onclick={() => stepBy(-1)}><i class="fa-solid fa-minus" aria-hidden="true"></i></button
         ><button
           type="button"
-          class="nf__step"
+          class="number-field__step"
           aria-label="Increase {label}"
           title="Increase"
           tabindex="-1"
@@ -470,24 +470,24 @@
   {/if}
   </div>
   {/if}
-  {#if help || defaultHelp}<span class="tf__help">{defaultHelp || help}</span>{/if}
+  {#if help || defaultHelp}<span class="field__help">{defaultHelp || help}</span>{/if}
   <ErrorRow message={error} />
 </svelte:element>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .tf.is-disabled {
+  .field.is-disabled {
     opacity: var(--o-disabled);
     --field-bg: var(--field-bg-dim);
   }
 
-  .tf__name {
+  .field__name {
     @include ellipsis;
     min-width: 0;
   }
 
-  .tf__pick {
+  .field__pick {
     @include row(0);
     flex: none;
     justify-content: flex-end;
@@ -507,7 +507,7 @@
     }
   }
 
-  .tf__bound {
+  .field__bound {
     @include row(var(--space-2));
     @include muted;
     height: var(--size-control);
@@ -538,12 +538,12 @@
     }
   }
 
-  .tf__add {
+  .field__add {
     @include row(0);
     margin-top: var(--space-2);
   }
 
-  .image {
+  .field__image {
     @include row(var(--space-3));
     height: 64px;
     padding-right: var(--space-2);
@@ -553,7 +553,7 @@
     box-shadow: inset 0 0 0 1px var(--c-line);
   }
 
-  .image__thumb {
+  .field__image-thumb {
     position: relative;
     flex: none;
     display: grid;
@@ -596,7 +596,7 @@
     }
   }
 
-  .image__info {
+  .field__image-info {
     flex: 1;
     min-width: 0;
     display: grid;
@@ -611,18 +611,18 @@
   }
 
   .field__label,
-  .image__name,
-  .image__meta {
+  .field__image-name,
+  .field__image-meta {
     @include ellipsis;
   }
 
-  .image__meta--wrap {
+  .field__image-meta--wrap {
     overflow: visible;
     white-space: normal;
     text-overflow: clip;
   }
 
-  .image__name {
+  .field__image-name {
     color: var(--c-text-strong);
     font-weight: 500;
 
@@ -632,19 +632,19 @@
     }
   }
 
-  .image__fallback {
+  .field__image-fallback {
     width: 100%;
     height: 100%;
     object-fit: cover;
     opacity: var(--o-dim);
   }
 
-  .image__meta {
+  .field__image-meta {
     @include muted;
     color: var(--text-quiet);
   }
 
-  .image.is-default :is(.image__thumb img, .image__name) {
+  .field__image.is-default :is(.field__image-thumb img, .field__image-name) {
     opacity: var(--o-dim);
   }
 </style>
