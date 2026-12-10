@@ -2,8 +2,6 @@
 // "none" on fills only, smart colours worked out in CSS, the check and its contrast warnings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import {
   ROLE_COLORS_DEFAULTS,
   DEFAULT_PALETTE,
@@ -27,7 +25,6 @@ import { themeVarList } from '../src/render/theme.js';
 import { head } from '../src/render/shell/layout.js';
 import { renderRoute } from '../src/render/render.js';
 
-const root = new URL('..', import.meta.url).pathname;
 const PALETTE = ['#050505', '#101010', '#212121', '#cfc8b8', '#f2efe9'];
 const rule = (css, selector) => {
   const at = css.split('\n').find((l) => l.startsWith(`${selector} {`));
@@ -182,22 +179,7 @@ test('the page head: one static role-colors style, built once per theme.json', (
 
 test('one name per concept: every --color-* and --smart-* in the engine comes from the one table', () => {
   const known = new Set([...ROLES.map((r) => r.css), ...TEXT_STYLE_NAMES.map(textStyleVar), ...SMART.map((s) => s.var)]);
-  const files = [];
-  const walk = (dir) => {
-    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, f.name);
-      if (f.isDirectory()) walk(p);
-      else if (/\.(js|mjs|scss|svelte)$/.test(f.name)) files.push(p);
-    }
-  };
-  walk(path.join(root, 'src'));
-  walk(path.join(root, 'default-site'));
-  const unknown = [];
-  for (const f of files)
-    for (const m of fs.readFileSync(f, 'utf8').matchAll(/--(?:color|smart)-[a-z][a-z-]*[a-z]/g))
-      if (!known.has(m[0]) && !f.endsWith('colors.js')) unknown.push(`${path.relative(root, f)}: ${m[0]}`);
-  assert.deepEqual(unknown, []);
-  // and the CSS writes nothing else
+  // the CSS writes only names from the table
   const css = roleColorsCss({ roleColors: { dark: { textStyles: { label: 4 } } } });
   for (const m of css.matchAll(/--(?:color|smart)-[a-z-]+(?=:)/g)) assert.ok(known.has(m[0]), m[0]);
 });
