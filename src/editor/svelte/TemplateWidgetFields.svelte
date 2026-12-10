@@ -164,10 +164,10 @@
   }
 </script>
 
-<div class="twf">
+<div class="template-widget-fields">
   <Hint
     flush
-    class={['twf__size', sizes[w.id] < MIN_TEXT_PX && 'twf__size--warn']}
+    class={['template-widget-fields__size', sizes[w.id] < MIN_TEXT_PX && 'template-widget-fields__size--warn']}
     data-text-size={w.id}
   >
     {sizeLine(sizes[w.id]) || 'No text in the preview'}
@@ -208,7 +208,7 @@
     {#if f.type === 'match'}
       {@const src = w.source || {}}
       {@const mode = src.mode === 'item' ? 'all' : src.mode}
-      <div class="twf__match">
+      <div class="template-widget-fields__match">
         <Field
           edit={`${file}#${b}/source/where/rules/0/property`}
           label={f.theirs}
@@ -218,7 +218,7 @@
           disabled={mode !== 'match'}
           onvalue={(v) => setRule(b, 'property', v)}
         />
-        <span class="twf__is">{f.between}</span>
+        <span class="template-widget-fields__is">{f.between}</span>
         <Field
           edit={`${file}#${b}/source/where/rules/0/parent`}
           label={f.ours}
@@ -231,7 +231,7 @@
       </div>
     {:else if f.editTemplate}
       {@const tid = valueOf(f) || ''}
-      <div class="twf__template" data-template-picker>
+      <div class="template-widget-fields__template" data-template-picker>
         <Field
           edit={`${file}#${b}/${f.key}`}
           label={f.label}
@@ -277,36 +277,36 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .twf {
+  .template-widget-fields {
     @include stack(var(--space-3));
     align-content: start;
   }
 
-  .twf__match {
+  .template-widget-fields__match {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--space-2);
     align-items: end;
   }
 
-  .twf__is {
+  .template-widget-fields__is {
     height: var(--size-control);
     line-height: var(--size-control);
     color: var(--c-text-muted);
   }
 
-  :global(.twf__size) {
+  :global(.template-widget-fields__size) {
     overflow: hidden;
     height: 16px;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  :global(.twf__size--warn) {
+  :global(.template-widget-fields__size--warn) {
     color: var(--c-warning);
   }
 
-  .twf__template {
+  .template-widget-fields__template {
     @include stack(var(--gap-rows));
     min-width: 0;
   }

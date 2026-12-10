@@ -60,21 +60,21 @@
   }
 </script>
 
-<div class="ta">
-  <div class="ta__actions">
+<div class="template-actions">
+  <div class="template-actions__actions">
     <Button
       icon="copy"
       title="Copy this template into a new one of the site's"
       disabled={duplicating || !canDuplicate}
       onclick={duplicate}
       data-duplicate
-      ><span class="ta__dup"
+      ><span class="template-actions__dup"
         ><span class={[isOwnTemplate && 'is-hidden']}>Duplicate</span><span
           class={[!isOwnTemplate && 'is-hidden']}>Duplicate template</span
         ></span
       ></Button
     >
-    <span class={['ta__edit', !isOwnTemplate && 'is-hidden']} aria-hidden={!isOwnTemplate}>
+    <span class={['template-actions__edit', !isOwnTemplate && 'is-hidden']} aria-hidden={!isOwnTemplate}>
       <Button
         icon="pen"
         title="Open this template in the template editor (Templates)"
@@ -84,7 +84,7 @@
       >
     </span>
   </div>
-  <p class={['ta__note', !note && 'is-hidden']} data-template-note aria-live="polite">
+  <p class={['template-actions__note', !note && 'is-hidden']} data-template-note aria-live="polite">
     {note || ' '}
   </p>
 </div>
@@ -92,17 +92,17 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .ta {
+  .template-actions {
     @include stack(var(--gap-rows));
     min-width: 0;
   }
 
-  .ta__actions {
+  .template-actions__actions {
     @include row(var(--space-2));
     flex-wrap: wrap;
   }
 
-  .ta__dup {
+  .template-actions__dup {
     display: inline-grid;
 
     > span {
@@ -110,15 +110,15 @@
     }
   }
 
-  .ta__note {
+  .template-actions__note {
     min-height: 16px;
     margin: 0;
     color: var(--c-text-muted);
   }
 
-  .ta__dup .is-hidden,
-  .ta__edit.is-hidden,
-  .ta__note.is-hidden {
+  .template-actions__dup .is-hidden,
+  .template-actions__edit.is-hidden,
+  .template-actions__note.is-hidden {
     visibility: hidden;
   }
 </style>

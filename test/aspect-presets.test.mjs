@@ -107,7 +107,7 @@ test('the Aspect popup offers every preset; picking 4:3 stores it and sizes the 
   );
   aspectBtn.click();
   flushSync();
-  const group = document.querySelector('.wl__ratios');
+  const group = document.querySelector('.widget-layout__ratios');
   const shown = [...group.querySelectorAll('button')].map((b) => b.textContent.trim());
   assert.deepEqual(shown, VALUES);
   assert.ok(group.querySelector('svg rect'), 'each button draws its shape');

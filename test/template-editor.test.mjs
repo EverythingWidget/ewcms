@@ -246,9 +246,9 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   const lead = read('src/editor/svelte/ListLead.svelte');
   const actions = read('src/editor/svelte/TemplateActions.svelte');
   assert.match(lead, /<TemplateActions/);
-  assert.match(actions, /class=\{\['ta__edit', !isOwnTemplate && 'is-hidden'\]\}/);
+  assert.match(actions, /class=\{\['template-actions__edit', !isOwnTemplate && 'is-hidden'\]\}/);
   assert.match(actions, /ui\.openTemplate\?\.\(templateId, \{ back: true \}\)/);
-  assert.match(actions, /\.ta__edit\.is-hidden/);
+  assert.match(actions, /\.template-actions__edit\.is-hidden/);
   // the dev server serves the preview
   assert.match(
     read('src/cli/vite-plugin-static-site.mjs'),
@@ -311,8 +311,8 @@ test('text under 11 px: a warning line under the widget in the template editor (
   assert.deepEqual(textSizes(document), { 'wdg-aaaa': 9, 'wdg-bbbb': 12 });
   assert.deepEqual(textSizes(null), {});
   const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
-  assert.ok(fields.includes('data-text-size') && fields.includes('twf__size--warn'));
-  assert.match(fields, /:global\(\.twf__size\) \{[^}]*height: 16px/); // one line always: no shift
+  assert.ok(fields.includes('data-text-size') && fields.includes('template-widget-fields__size--warn'));
+  assert.match(fields, /:global\(\.template-widget-fields__size\) \{[^}]*height: 16px/); // one line always: no shift
 });
 
 test('the template panel hides what a template section does not have', () => {
@@ -368,7 +368,7 @@ test('a selected template widget uses the page pop-up and toolbar delete, in pla
 test('a template Text is edited in the preview, like a page Text: no Style/Text in the pop-up', async () => {
   const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
   assert.doesNotMatch(fields, /label="Style"|label="Text"/);
-  assert.doesNotMatch(fields, /body\/0\/style|body\/0\/text|twf__line/);
+  assert.doesNotMatch(fields, /body\/0\/style|body\/0\/text|template-widget-fields__line/);
   // Role, When a value is missing, and a facts join stay in the pop-up
   assert.match(fields, /label="Role"/);
   assert.match(fields, /<MissingField/);

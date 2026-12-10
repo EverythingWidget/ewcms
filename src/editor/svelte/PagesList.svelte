@@ -95,7 +95,7 @@
     ld.grab(e, {
       j,
       top:
-        e.currentTarget.closest('.prow').getBoundingClientRect().top -
+        e.currentTarget.closest('.page-row').getBoundingClientRect().top -
         root.getBoundingClientRect().top,
     });
   const drag = $derived(ld.drag);
@@ -119,7 +119,7 @@
     asking = row.id;
     redirectTo = GONE;
     await tick();
-    root?.querySelector('.prow__ask .ask-btns > :first-child')?.focus();
+    root?.querySelector('.page-row__ask .ask-btns > :first-child')?.focus();
   }
   const redirectOptions = (row) => [
     ...ui.pages
@@ -219,7 +219,7 @@
     data-prow={j >= 0 ? j : undefined}
     onpointerdown={(e) => {
       if (j < 0) return;
-      if (e.target.closest('.btn, .prow__ask, input, select, a, label')) return;
+      if (e.target.closest('.btn, .page-row__ask, input, select, a, label')) return;
       grab(e, j);
     }}
   >
@@ -231,7 +231,7 @@
     {#snippet after()}
       {#if tag}
         <span
-          class={['prow__tag', tag.warn && 'is-warn']}
+          class={['page-row__tag', tag.warn && 'is-warn']}
           title="{plural(r.count ?? 0, 'page')}: one per item its main widget matches"
           >{tag.text}</span
         >
@@ -239,7 +239,7 @@
     {/snippet}
     {#if r.noindex}
       <i
-        class="fa-solid fa-eye-slash prow__flag"
+        class="fa-solid fa-eye-slash page-row__flag"
         role="img"
         title="Hidden from search engines (SEO: noindex)"
         aria-label="Hidden from search engines"
@@ -310,13 +310,13 @@
       {@const links = heavy ? others(r) : 0}
       {#if heavy}
         <div
-          class="prow__ask prow__ask--page"
+          class="page-row__ask page-row__ask--page"
           role="alertdialog"
           tabindex="-1"
           aria-label="Delete {r.title}?"
           onkeydown={askKey}
         >
-          <div class="prow__q">
+          <div class="page-row__q">
             <p>Delete {r.title}?</p>
             <span
               >{[
@@ -351,13 +351,13 @@
         </div>
       {:else}
         <div
-          class="prow__ask"
+          class="page-row__ask"
           role="alertdialog"
           tabindex="-1"
           aria-label="Delete {r.title}?"
           onkeydown={askKey}
         >
-          <span class="prow__ask-q">Delete {r.title}?</span>
+          <span class="page-row__ask-q">Delete {r.title}?</span>
           <span class="ask-btns">
             <Button onclick={() => (asking = '')}>Cancel</Button>
             <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, false)}>
@@ -459,7 +459,7 @@
     list-style: none;
   }
 
-  .pages-list__rows > :global(.prow.is-lifted) {
+  .pages-list__rows > :global(.page-row.is-lifted) {
     position: absolute;
     inset-inline: 0;
   }
@@ -474,17 +474,17 @@
     box-sizing: border-box;
   }
 
-  .prow__tag {
+  .page-row__tag {
     flex: none;
     color: var(--c-text-faint);
     font-size: var(--fs-sm);
   }
 
-  .prow__tag.is-warn {
+  .page-row__tag.is-warn {
     color: var(--c-warning);
   }
 
-  .prow__flag {
+  .page-row__flag {
     @include muted;
     flex: none;
     width: 24px;
@@ -496,7 +496,7 @@
     flex: none;
   }
 
-  .prow__ask {
+  .page-row__ask {
     @include row(var(--space-3));
     position: absolute;
     inset: 0;
@@ -507,13 +507,13 @@
     box-shadow: inset 0 0 0 1px var(--c-danger);
   }
 
-  .prow__ask-q {
+  .page-row__ask-q {
     @include ellipsis;
     flex: 1;
     min-width: 0;
   }
 
-  .prow__ask--page {
+  .page-row__ask--page {
     @include stack(var(--space-3));
     bottom: auto;
     padding: var(--space-2);
@@ -528,7 +528,7 @@
     }
   }
 
-  .prow__q {
+  .page-row__q {
     @include stack(0);
 
     p {

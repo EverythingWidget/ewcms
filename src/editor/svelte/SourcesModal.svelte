@@ -129,7 +129,7 @@
 
   let itemsEl = $state();
   const ld = listDrag({
-    lists: () => [rowsOf(itemsEl, '.lirow')],
+    lists: () => [rowsOf(itemsEl, '.list-item-row')],
     shape: () => `${file}|${list?.length}`,
     ondrop: (d) => move(d.j, d.over.to),
     scroller: () => itemsEl,
@@ -237,7 +237,7 @@
   }
   let propsEl = $state();
   const pd = listDrag({
-    lists: () => [rowsOf(propsEl, '.lirow')],
+    lists: () => [rowsOf(propsEl, '.list-item-row')],
     shape: () => `${file}|props|${props.length}`,
     ondrop: (d) => movePropertyTo(d.j, d.over.to),
     scroller: () => propsEl,
@@ -257,7 +257,7 @@
     detailOpen = false;
     await tick();
     const back = from && dialog.querySelector(`[data-file="${CSS.escape(from)}"]`);
-    (back || dialog.querySelector('.lirow__main'))?.focus();
+    (back || dialog.querySelector('.list-item-row__main'))?.focus();
   }
 
   function closeDetail() {
@@ -265,7 +265,7 @@
     detailOpen = false;
     tick().then(() =>
       dialog
-        ?.querySelector('.sources-list .lirow.is-sel .lirow__main, .sources-list .lirow__main')
+        ?.querySelector('.sources-list .list-item-row.is-sel .list-item-row__main, .sources-list .list-item-row__main')
         ?.focus(),
     );
   }
@@ -275,7 +275,7 @@
     if (narrow) {
       detailOpen = true;
       tick().then(() =>
-        dialog?.querySelector('.exsplit__detail [aria-label="Back to Sources"]')?.focus(),
+        dialog?.querySelector('.explorer-split__detail [aria-label="Back to Sources"]')?.focus(),
       );
     }
   }
@@ -298,7 +298,7 @@
     await tick();
     const at = fields.find((f) => f.key === ui.sources.property);
     const field = at && dialog.querySelector(`[data-edit="${CSS.escape(at.edit)}"]`);
-    if (!field) return void (file || dialog.querySelector('.lirow__main')?.focus());
+    if (!field) return void (file || dialog.querySelector('.list-item-row__main')?.focus());
     const pane = field.closest('.sources-detail');
     if (pane) {
       const top =

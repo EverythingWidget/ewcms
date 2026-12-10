@@ -120,7 +120,7 @@
   async function openDetail() {
     detailOpen = true;
     await tick();
-    dialog?.querySelector('.exsplit__detail [aria-label="Back to images"]')?.focus();
+    dialog?.querySelector('.explorer-split__detail [aria-label="Back to images"]')?.focus();
   }
 
   function closeDetail() {

@@ -24,7 +24,7 @@ test('the dot is unsaved: yellow (the top bar\'s), the prop and class named unsa
 test('a field\'s dot: after its label and (i), its room always kept, the row\'s end items after it', () => {
   assert.match(scss, /\.field__label::after,[^{]*\{\s*@include unsaved-dot;\s*content: '';\s*order: 1;\s*visibility: hidden;/);
   assert.match(scss, /\.field__label > \*,\s*\.pane__head > \* \{\s*order: 2;/);
-  assert.match(scss, /\.field__label > :is\(\.ih, \.tf__name, [^)]*\)[^{]*\{\s*order: 0;/);
+  assert.match(scss, /\.field__label > :is\(\.info-help, \.tf__name, [^)]*\)[^{]*\{\s*order: 0;/);
   assert.match(scss, /\.tf\.is-unsaved \.field__label::after,[^{]*\{\s*visibility: visible;/);
   // a card's: after its title, kept too
   const card = svelte('Card');
@@ -36,21 +36,21 @@ test('a field\'s dot: after its label and (i), its room always kept, the row\'s 
 
 test('a ListItemRow without a grip: the same reserved ::after after the name, not a far-right copy', () => {
   // share Field / pane's ::after in editor.scss; the name is only as wide as the title
-  assert.match(scss, /\.field__label::after,[^{]*\.lirow:not\(:has\(\.lirow__grip\)\) \.lirow__name::after [^{]*\{\s*@include unsaved-dot;/);
+  assert.match(scss, /\.field__label::after,[^{]*\.list-item-row:not\(:has\(\.list-item-row__grip\)\) \.list-item-row__name::after [^{]*\{\s*@include unsaved-dot;/);
   assert.match(
     scss,
-    /\.pane__head\.is-unsaved::after,\s*\.lirow\.is-unsaved:not\(:has\(\.lirow__grip\)\) \.lirow__name::after \{\s*visibility: visible;/,
+    /\.pane__head\.is-unsaved::after,\s*\.list-item-row\.is-unsaved:not\(:has\(\.list-item-row__grip\)\) \.list-item-row__name::after \{\s*visibility: visible;/,
   );
   const row = svelte('ListItemRow');
-  assert.doesNotMatch(row, /lirow__mark/);
+  assert.doesNotMatch(row, /list-item-row__mark/);
   assert.match(
     row,
-    /\.lirow:not\(:has\(\.lirow__grip\)\) \.lirow__name \{\s*@include row\(var\(--space-2\)\);\s*width: fit-content;\s*max-width: 100%;/,
+    /\.list-item-row:not\(:has\(\.list-item-row__grip\)\) \.list-item-row__name \{\s*@include row\(var\(--space-2\)\);\s*width: fit-content;\s*max-width: 100%;/,
   );
   assert.doesNotMatch(row, /grid-template-columns:[^;]*1fr\) var\(--size-unsaved\)/);
-  assert.match(row, /\.lirow:not\(:has\(\.lirow__grip\)\) > \.lirow__dot \{\s*display: none;/);
-  assert.match(row, /class="lirow__dot"/);
-  assert.match(row, /<span class="lirow__label">\{name\}<\/span>/);
+  assert.match(row, /\.list-item-row:not\(:has\(\.list-item-row__grip\)\) > \.list-item-row__dot \{\s*display: none;/);
+  assert.match(row, /class="list-item-row__dot"/);
+  assert.match(row, /<span class="list-item-row__label">\{name\}<\/span>/);
 });
 
 test('a value of its own is the reset arrow: Motion\'s elements and Theme › Color\'s cards get one, no dot', () => {

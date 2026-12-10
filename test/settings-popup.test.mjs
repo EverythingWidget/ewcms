@@ -222,13 +222,13 @@ test("the line: drawn by the pop-up from the card's head row, in the tone's colo
     ['section', 'var(--c-section-ring)', BOX.card__bar],
   ]) {
     const p = await open(tone);
-    const svg = document.querySelector('svg.pcon');
+    const svg = document.querySelector('svg.popup-connector');
     assert.ok(svg, `${tone}: a line`);
     assert.match(svg.getAttribute('style'), new RegExp(color.replace(/[()]/g, '\\$&')));
     const d = svg.querySelector('path')?.getAttribute('d') ?? '';
     const [, , y] = d.match(/^M([\d.]+) ([\d.]+)/) ?? [];
     assert.equal(+y, headBox.top + headBox.height / 2, `${tone}: starts at the head's middle`);
     await p.done();
-    assert.equal(document.querySelector('svg.pcon'), null, `${tone}: the line goes with it`);
+    assert.equal(document.querySelector('svg.popup-connector'), null, `${tone}: the line goes with it`);
   }
 });

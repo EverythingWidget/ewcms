@@ -359,7 +359,7 @@
       {popup}
       onclose={() => (open = null)}
       card={rowEl}
-      focus={() => rowEl()?.querySelector('.prow__open')}
+      focus={() => rowEl()?.querySelector('.page-row__open')}
     >
       <div class="fields">{@render fields(openEntry, openPath)}</div>
     </SettingsPopup>

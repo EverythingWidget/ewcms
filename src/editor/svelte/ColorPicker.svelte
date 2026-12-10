@@ -108,10 +108,10 @@
   }
 </script>
 
-<div class="pk">
-  <div class="pk__stage">
+<div class="color-picker">
+  <div class="color-picker__stage">
     <div
-      class="pk__sq"
+      class="color-picker__sq"
       style:--hue="hsl({hsb[0]} 100% 50%)"
       role="slider"
       tabindex="0"
@@ -123,14 +123,14 @@
       onkeydown={keySquare}
     >
       <span
-        class="pk__ring"
+        class="color-picker__ring"
         style:left="calc({EDGE}px + {hsb[1] / 100} * (100% - {2 * EDGE}px))"
         style:top="calc({EDGE}px + {1 - hsb[2] / 100} * (100% - {2 * EDGE}px))"
         style:background={hex}
       ></span>
     </div>
     <div
-      class="pk__hue"
+      class="color-picker__hue"
       role="slider"
       tabindex="0"
       aria-label="Hue"
@@ -142,7 +142,7 @@
       onkeydown={keyHue}
     >
       <span
-        class="pk__ring"
+        class="color-picker__ring"
         style:top="calc({EDGE}px + {hsb[0] / 360} * (100% - {2 * EDGE}px))"
         style:background="hsl({hsb[0]} 100% 50%)"
       ></span>
@@ -158,13 +158,13 @@
     onvalue={(v) => (ui.colorFormat = v)}
   />
 
-  <div class="pk__vals">
-    <span class="pk__eye" inert={!dropper} aria-hidden={!dropper}>
+  <div class="color-picker__vals">
+    <span class="color-picker__eye" inert={!dropper} aria-hidden={!dropper}>
       <Button icon="eye-dropper" aria-label="Pick a color from the page" onclick={pickFromPage} />
     </span>
     {#if format === 'hex'}
-      <div class="pk__hex">
-        <span class="pk__affix" aria-hidden="true">#</span>
+      <div class="color-picker__hex">
+        <span class="color-picker__affix" aria-hidden="true">#</span>
         <Input
           aria-label="Hex"
           spellcheck="false"
@@ -177,7 +177,7 @@
         />
       </div>
     {:else}
-      <div class="pk__chans">
+      <div class="color-picker__chans">
         {#each CHANNELS[format] as name, i (name)}
           <Input
             inputmode="numeric"
@@ -197,20 +197,20 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .pk {
+  .color-picker {
     @include stack(var(--space-2));
     min-width: 0;
   }
 
-  .pk__stage {
+  .color-picker__stage {
     display: grid;
     grid-template-columns: 1fr 16px;
     gap: var(--space-2);
     height: 224px;
   }
 
-  .pk__sq,
-  .pk__hue {
+  .color-picker__sq,
+  .color-picker__hue {
     position: relative;
     touch-action: none;
     cursor: crosshair;
@@ -220,20 +220,20 @@
     }
   }
 
-  .pk__sq {
+  .color-picker__sq {
     border-radius: var(--radius-md);
     background:
       linear-gradient(to bottom, transparent, var(--black)),
       linear-gradient(to right, var(--white), var(--hue));
   }
 
-  .pk__hue {
+  .color-picker__hue {
     width: 16px;
     border-radius: var(--radius-pill);
     background: linear-gradient(to bottom, red, yellow, lime, cyan, blue, magenta, red);
   }
 
-  .pk__ring {
+  .color-picker__ring {
     position: absolute;
     z-index: 1;
     width: 16px;
@@ -248,18 +248,18 @@
     pointer-events: none;
   }
 
-  .pk__hue .pk__ring {
+  .color-picker__hue .color-picker__ring {
     left: 50%;
   }
 
-  .pk__vals {
+  .color-picker__vals {
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr);
     gap: var(--space-2);
     height: var(--size-control);
   }
 
-  .pk__eye {
+  .color-picker__eye {
     display: block;
 
     &[inert] {
@@ -267,20 +267,20 @@
     }
   }
 
-  .pk__hex,
-  .pk__chans {
+  .color-picker__hex,
+  .color-picker__chans {
     position: relative;
     min-width: 0;
   }
 
-  .pk__chans {
+  .color-picker__chans {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-1);
   }
 
-  .pk__hex :global(.tf__input),
-  .pk__chans :global(.tf__input) {
+  .color-picker__hex :global(.tf__input),
+  .color-picker__chans :global(.tf__input) {
     width: 100%;
     height: var(--size-control);
     box-sizing: border-box;
@@ -289,11 +289,11 @@
     text-transform: uppercase;
   }
 
-  .pk__hex :global(.tf__input) {
+  .color-picker__hex :global(.tf__input) {
     padding-left: 20px;
   }
 
-  .pk__affix {
+  .color-picker__affix {
     position: absolute;
     top: 0;
     bottom: 0;

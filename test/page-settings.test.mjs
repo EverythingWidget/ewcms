@@ -95,9 +95,9 @@ const dialogOf = (file, title, l = live) => {
 test('a page row has a gear that opens that page’s settings; buttons are packed right, gear last', () => {
   ui.pages = routes.map((r) => ({ kind: 'page', pid: r.pid, title: r.title, path: r.path }));
   const { target, app } = mountIn(PagesList, { live, actions });
-  const row = target.querySelector('.prow:has([aria-label="Settings of About"])');
+  const row = target.querySelector('.page-row:has([aria-label="Settings of About"])');
   assert.ok(row, 'About has a settings gear');
-  assert.equal(row.querySelectorAll('.prow__slot').length, 0, 'no empty slots holding the place');
+  assert.equal(row.querySelectorAll('.page-row__slot').length, 0, 'no empty slots holding the place');
   const buttons = [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
   assert.equal(buttons.at(-1), 'Settings of About');
   row.querySelector('[aria-label="Settings of About"]').click();

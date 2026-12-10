@@ -59,24 +59,24 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
   assert.deepEqual(icons, ['plus', 'gear', 'arrow-up', 'arrow-down', 'trash', 'ellipsis']);
   assert.match(
     body,
-    /^\{:else if s\}\s*<p class="stb__name" \{title\}>\{title\}<\/p>\s*<span class="stb__gap"><\/span>/,
+    /^\{:else if s\}\s*<p class="section-toolbar__name" \{title\}>\{title\}<\/p>\s*<span class="section-toolbar__gap"><\/span>/,
   );
   assert.match(
     body,
     /<Button\s+variant="ghost"\s+icon="plus"\s+aria-label="Add widget to \{title\}"\s+title="Add widget to this section"\s+aria-haspopup="dialog"\s+disabled=\{!on \|\| locked\}\s+onclick=\{\(\) => onadd\(at\)\}/,
   );
   // no + Add widget text button there (a template's addOnly keeps its own)
-  assert.doesNotMatch(body, /stb__add|>Add widget/);
+  assert.doesNotMatch(body, /section-toolbar__add|>Add widget/);
   // its display name: the typed name, else "Section N"
   assert.match(
     st,
     /const title = \$derived\(\s*(?:s\?\.synced\s*\?[^\n]*\n\s*:\s*)?\(s && typeof s\.name === 'string' && s\.name\.trim\(\)\)\s*\|\|\s*`Section \$\{at \+ 1\}`,\s*\);/,
   );
-  // .stb__name keeps its casing; .stb__count (a widget's IMAGE) stays uppercase
+  // .section-toolbar__name keeps its casing; .section-toolbar__count (a widget's IMAGE) stays uppercase
   const css = (cls) => st.slice(st.indexOf(`.${cls} {`), st.indexOf('}', st.indexOf(`.${cls} {`)));
-  assert.doesNotMatch(css('stb__name'), /text-transform/);
-  assert.match(css('stb__name'), /color: var\(--c-widget-accent\);/);
-  assert.match(css('stb__count'), /@include heading-caps;/);
+  assert.doesNotMatch(css('section-toolbar__name'), /text-transform/);
+  assert.match(css('section-toolbar__name'), /color: var\(--c-widget-accent\);/);
+  assert.match(css('section-toolbar__count'), /@include heading-caps;/);
 });
 
 test("a section card's title in its own casing; its bar's size, colour and tracking stay", () => {

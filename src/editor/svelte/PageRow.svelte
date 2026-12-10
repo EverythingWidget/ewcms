@@ -28,7 +28,7 @@
 <svelte:element
   this={el}
   class={[
-    'prow',
+    'page-row',
     compact && 'is-compact',
     active && 'is-active',
     sel && 'is-sel',
@@ -41,38 +41,38 @@
   {#if lead === 'grip'}
     <button
       type="button"
-      class="prow__lead prow__grip"
+      class="page-row__lead page-row__grip"
       tabindex="-1"
       aria-label={leadLabel}
       title={leadTitle}><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
     >
   {:else if lead === 'pin'}
-    <span class="prow__lead prow__pin" title={leadTitle}
+    <span class="page-row__lead page-row__pin" title={leadTitle}
       ><i class="fa-solid fa-lock" aria-hidden="true"></i></span
     >
   {/if}
   <button
     type="button"
-    class="prow__open"
+    class="page-row__open"
     title={openTitle}
     onclick={onopen}
     ondblclick={ondblopen}
   >
-    <span class="prow__title">
+    <span class="page-row__title">
       {@render before?.()}
       <span>{title}</span>
       {#if home}<i
-          class="fa-solid fa-house prow__home"
+          class="fa-solid fa-house page-row__home"
           role="img"
           title="The home page"
           aria-label="The home page"
         ></i>{/if}
       {@render after?.()}
       {#if unsaved}
-        <i class="prow__dot" role="img" title="Unsaved changes" aria-label="Unsaved changes"></i>
+        <i class="page-row__dot" role="img" title="Unsaved changes" aria-label="Unsaved changes"></i>
       {/if}
     </span>
-    <span class={['prow__path', pathMuted && 'is-muted']}>{path}</span>
+    <span class={['page-row__path', pathMuted && 'is-muted']}>{path}</span>
   </button>
   {@render children?.()}
 </svelte:element>
@@ -80,7 +80,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .prow {
+  .page-row {
     @include row(0);
     position: relative;
     min-height: 48px;
@@ -91,11 +91,11 @@
     @include drop-line(var(--space-1));
 
     > :global(.btn),
-    > .prow__grip {
+    > .page-row__grip {
       flex: none;
     }
 
-    > .prow__grip {
+    > .page-row__grip {
       color: var(--c-text-faint);
     }
 
@@ -122,12 +122,12 @@
       box-shadow: inset 0 0 0 1px var(--c-line-peek);
     }
 
-    &:is(:hover, :focus-within, .is-sel, .is-lifted) > .prow__grip {
+    &:is(:hover, :focus-within, .is-sel, .is-lifted) > .page-row__grip {
       color: var(--c-text-muted);
     }
   }
 
-  .prow.is-lifted {
+  .page-row.is-lifted {
     z-index: 2;
     background: var(--c-card-peek);
     box-shadow:
@@ -135,7 +135,7 @@
       0 18px 40px -12px var(--c-scrim);
   }
 
-  .prow__lead {
+  .page-row__lead {
     display: grid;
     flex: none;
     place-items: center;
@@ -149,7 +149,7 @@
     font-size: var(--fs-sm);
   }
 
-  .prow__grip {
+  .page-row__grip {
     cursor: grab;
     touch-action: none;
 
@@ -158,11 +158,11 @@
     }
   }
 
-  .prow__pin {
+  .page-row__pin {
     color: var(--c-text-faint);
   }
 
-  .prow__open {
+  .page-row__open {
     display: grid;
     flex: 1;
     align-self: stretch;
@@ -184,7 +184,7 @@
     }
   }
 
-  .prow__title {
+  .page-row__title {
     @include row(var(--space-2));
     min-width: 0;
 
@@ -198,17 +198,17 @@
       font-size: var(--fs-sm);
     }
 
-    .prow__home {
+    .page-row__home {
       color: var(--c-page-accent);
       font-size: var(--fs-xs);
     }
   }
 
-  .prow__dot {
+  .page-row__dot {
     @include unsaved-dot;
   }
 
-  .prow__path {
+  .page-row__path {
     @include ellipsis;
     color: var(--c-page-accent);
 
@@ -218,36 +218,36 @@
     }
   }
 
-  .prow.is-off {
-    .prow__title,
-    .prow__path,
-    .prow__pin {
+  .page-row.is-off {
+    .page-row__title,
+    .page-row__path,
+    .page-row__pin {
       @include muted;
     }
   }
 
-  .prow:not(:has(.prow__lead)) .prow__open {
+  .page-row:not(:has(.page-row__lead)) .page-row__open {
     padding-left: var(--space-3);
   }
 
-  .prow.is-compact {
+  .page-row.is-compact {
     min-height: var(--size-control);
     border-radius: var(--radius-md);
 
-    .prow__lead {
+    .page-row__lead {
       border-radius: var(--radius-md) 0 0 var(--radius-md);
     }
 
-    .prow__open {
+    .page-row__open {
       line-height: var(--space-3);
     }
 
-    .prow__title {
+    .page-row__title {
       font-size: var(--fs-sm);
     }
 
-    .prow__path,
-    .prow__path.is-muted {
+    .page-row__path,
+    .page-row__path.is-muted {
       font-size: var(--fs-xs);
     }
   }

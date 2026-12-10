@@ -106,7 +106,7 @@ All in `_tokens.scss` (`:root`). Hex and px font sizes appear only there (lint `
   lose their margins, and the help follows the same gap. Outside styles that reach into
   `.tf__label`: `Switch.svelte` (`.tf__label > .switch`), `SiteSettingsPanel.svelte`
   (`.cookie-fields.is-disabled`), `ScrollBackdrop.svelte` (`.bd--off`), and ColorPicker's
-  `.pk__chans .tf__input`.
+  `.color-picker__chans .tf__input`.
 
 **⚑ Variants: gap vs margin.** There are 79 `gap` declarations and 155 `margin` declarations in
 editor svelte/scss. 52 component files use a non-zero margin for spacing. Most margins are in
@@ -116,7 +116,7 @@ editor svelte/scss. 52 component files use a non-zero margin for spacing. Most m
 `margin-bottom: var(--space-3/-4)` (5 each). #46 "Later" covers sweeping them.
 
 **⚑ Variants: pushing to the end of a row.** `margin-left: auto` (`.tf__label > .btn`,
-`.tf__inherit`, `Switch`, `Field.svelte`), a spacer `<span class="stb__gap">` (`SectionToolbar`),
+`.tf__inherit`, `Switch`, `Field.svelte`), a spacer `<span class="section-toolbar__gap">` (`SectionToolbar`),
 and `.ed-foot__gap` (`App.svelte`).
 
 ---
@@ -126,7 +126,7 @@ and `.ed-foot__gap` (`App.svelte`).
 The pattern today is BEM-like: `block__element`, `block--modifier`, plus state classes `is-*`
 (`is-active`, `is-unsaved`, `is-selected`, `is-off`, `is-open`) and `has-*`. Styles are mostly
 scoped in each component's `<style lang="scss">`; shared ones are in `styles/editor.scss`
-(`.tf`, `.fields`, `.pane`, `.modal`, `.card`, `.lirow`, `.image`, `.sc`, `.nf`, `.mf`, `.ease`,
+(`.tf`, `.fields`, `.pane`, `.modal`, `.card`, `.list-item-row`, `.image`, `.sc`, `.nf`, `.mf`, `.ease`,
 `.entrance`, `.confirm`…).
 
 **⚑ Variants: block names.** Three ways are in use:
@@ -279,7 +279,7 @@ caret, crumbs…, 26 files).
 
 | Mixin | Size | Tracking | Weight | Used by |
 | --- | --- | --- | --- | --- |
-| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.stb__count`, `.stb__hint`, `.pages-list__head-title`, `.media-detail__title`, `.sources-item__title`, `.sources-list__head`, `.seo__head` |
+| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.section-toolbar__count`, `.section-toolbar__hint`, `.pages-list__head-title`, `.media-detail__title`, `.sources-item__title`, `.sources-list__head`, `.seo__head` |
 | `label-caps` | `--fs-xs` | 0.08em | — | `.page-head__label`, `.widget-source__title`, `.widget-source__and`, `.curtain-timeline__name`, `.anim__src` |
 | `micro-caps` | `--fs-2xs` | 0.08em | — | `.popover__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`, WidgetMotion `thead th` |
 
@@ -292,7 +292,7 @@ Before #63 there were 11+ combinations:
 - `.pane__head`: `fs-sm`, 0.1em, 500
 - `Card` bar: `fs-base`, 0.1em, 500
 - `.pages-list__head-title`: inherit, 0.1em
-- `.stb__count` / `.stb__hint`: `fs-sm`, 0.1em
+- `.section-toolbar__count` / `.section-toolbar__hint`: `fs-sm`, 0.1em
 - `.seo__head`: `fs-xs`, 0.08em, 400 (Search result, Social card, Advanced)
 - `.page-head__label`, `.widget-source__title`: `fs-xs`, 0.08em
 - `.popover__head`, `.widget-toolbar__grp`, `.sty--label`, `.props-head`: `fs-2xs`, 0.08em

@@ -10,7 +10,7 @@
 <button
   bind:this={btn}
   type="button"
-  class={['ih', open && 'is-open']}
+  class={['info-help', open && 'is-open']}
   aria-label={label}
   aria-expanded={open}
   onclick={(e) => {
@@ -19,13 +19,13 @@
   }}><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button
 >
 <Popover {open} onclose={() => (open = false)} anchor={btn} tone="info" tip width={232} {label}>
-  <div class="ih__body">
+  <div class="info-help__body">
     {@render children?.()}
   </div>
 </Popover>
 
 <style lang="scss">
-  .ih {
+  .info-help {
     all: unset;
     box-sizing: border-box;
     display: inline-flex;
@@ -52,7 +52,7 @@
     }
   }
 
-  .ih__body {
+  .info-help__body {
     font: 400 var(--fs-base) / 18px var(--f-mono);
     letter-spacing: 0;
     text-transform: none;

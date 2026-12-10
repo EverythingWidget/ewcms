@@ -106,7 +106,7 @@
 {#if tpl}
   <SectionToolbar addOnly {live} {file} {bridge} onadd={addWidget} cardName={card.name} />
 {/if}
-<section class="ed-body tp" data-template-panel={id}>
+<section class="ed-body template-panel" data-template-panel={id}>
   {#if !tpl}
     <Hint>That template no longer exists.</Hint>
   {:else}
@@ -131,7 +131,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .tp {
+  .template-panel {
     @include stack(var(--space-3));
     align-content: start;
   }

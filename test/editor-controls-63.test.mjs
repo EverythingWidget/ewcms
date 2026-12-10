@@ -79,8 +79,8 @@ import { contentFromFiles as contentOf } from '../src/render/files.js';
 
 
 for (const [title, sel] of [
-  ['Contact', '.prow__ask:not(.prow__ask--page)'],
-  ['About', '.prow__ask--page'],
+  ['Contact', '.page-row__ask:not(.page-row__ask--page)'],
+  ['About', '.page-row__ask--page'],
 ]) {
   test(`Pages list: the ${title} delete confirm shows Cancel then Delete, focus on Cancel`, async () => {
     const list = pagesList();
@@ -157,7 +157,7 @@ test('small uppercase headings: three mixins, no hand-written copies; tabs, segm
     // each uppercase rule uses a mixin, except tabs / segments / buttons and the hex input
     for (const m of s.matchAll(/([^{}]+)\{([^{}]*text-transform: uppercase;[^{}]*)\}/g)) {
       const base = f.split('/').pop();
-      if (keep.includes(base) || /pk__hex/.test(m[1]) || base === '_mixins.scss') continue;
+      if (keep.includes(base) || /color-picker__hex/.test(m[1]) || base === '_mixins.scss') continue;
       assert.fail(`${f}: hand-written uppercase heading "${m[1].trim().slice(-50)}"`);
     }
   }

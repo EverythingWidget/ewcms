@@ -1,6 +1,6 @@
 // One click-to-open row. ExplorerRow, AreaCard and the Sources items' .srow are ListItemRow:
 // its box, sibling buttons, › last, whole-box focus and grip Alt+↑/↓ exist there and nowhere
-// else. WidgetRow, SectionCard's .widget-row__card and PagesList's .prow stay as they are.
+// else. WidgetRow, SectionCard's .widget-row__card and PagesList's .page-row stay as they are.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -53,7 +53,7 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
     assert.doesNotMatch(s, /\bclass=\{\['xrow'|\bclass="xrow\b|\.xrow\b/, rel);
     assert.doesNotMatch(s, /\bclass=\{\['arow'|\bclass="arow\b|\.arow\b/, rel);
     assert.doesNotMatch(s, /\bclass=\{\['srow'|\.srow\b|srow__|data-srow/, rel);
-    assert.doesNotMatch(s, /\bitem-row\b/, rel);
+    assert.doesNotMatch(s, /(?<![-\w])item-row(?![-\w])/, rel);
   }
   // a new icon-name-chevron click row would be a new fa-chevron-right in a row besides
   // ListItemRow and the rows this change must not touch
@@ -73,7 +73,7 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
   assert.match(read('WidgetRow.svelte'), /widget-row__card/);
   assert.doesNotMatch(read('WidgetRow.svelte'), /ListItemRow/);
   assert.doesNotMatch(read('SectionCard.svelte'), /ListItemRow/);
-  assert.match(read('PageRow.svelte'), /'prow',/);
+  assert.match(read('PageRow.svelte'), /'page-row',/);
   assert.match(read('PagesList.svelte'), /<PageRow\b/);
   assert.doesNotMatch(code(read('PagesList.svelte')), /<ListItemRow/);
 });
@@ -83,7 +83,7 @@ test('the ListItemRow call sites use it; Sources items have its grip', () => {
   const users = files.filter((f) => f !== 'ListItemRow.svelte' && /<ListItemRow[\s>]/.test(code(read(f))));
   assert.deepEqual(users.sort(), CALLERS.slice().sort());
   const sources = read('SourcesModal.svelte');
-  assert.match(sources, /rowsOf\(itemsEl, '\.lirow'\)/);
+  assert.match(sources, /rowsOf\(itemsEl, '\.list-item-row'\)/);
   assert.match(sources, /\bgrip[\s\S]*ongrab=\{\(e\) => ld\.grab\(e, \{ j: i \}\)\}/);
   assert.match(sources, /onmove=\{move\}/);
   assert.doesNotMatch(sources, /async function nudge/);
@@ -94,15 +94,15 @@ test('the ListItemRow call sites use it; Sources items have its grip', () => {
 
 test('buttons sit in the box, the › is last, focus rings the whole box', () => {
   // sibling buttons, never a button inside a button: grip and main are siblings; edit/remove in a non-button actions wrap
-  assert.match(row, /class="lirow__grip"/);
-  assert.match(row, /class="lirow__main"/);
-  assert.match(row, /class="lirow__actions"/);
-  const actions = row.slice(row.indexOf('class="lirow__actions"'), row.indexOf('</div>', row.indexOf('class="lirow__actions"')));
+  assert.match(row, /class="list-item-row__grip"/);
+  assert.match(row, /class="list-item-row__main"/);
+  assert.match(row, /class="list-item-row__actions"/);
+  const actions = row.slice(row.indexOf('class="list-item-row__actions"'), row.indexOf('</div>', row.indexOf('class="list-item-row__actions"')));
   assert.match(actions, /\{#if onedit\}/);
   assert.match(actions, /\{#if onremove\}/);
   assert.ok(actions.indexOf('{#if onedit}') < actions.indexOf('{#if onremove}'));
   assert.ok(actions.indexOf('{#if onremove}') < actions.indexOf('{:else if go}'));
-  assert.match(actions, /\{:else if go\}\s*<span class="lirow__go"/);
+  assert.match(actions, /\{:else if go\}\s*<span class="list-item-row__go"/);
   assert.match(row, /&:focus-within:has\(:focus-visible\) \{\s*@include focus-ring;/);
   // no hex, no real opacity in the component (solid tokens for modal hover / selected)
   assert.doesNotMatch(row, /#[0-9a-fA-F]{3,8}\b/);
@@ -120,10 +120,10 @@ test('Alt+↑/↓ nudges only when the grip has focus, then keeps focus on the m
   assert.match(row, /e\.stopPropagation\(\);/);
   assert.match(row, /onmove\(index, to\)/);
   assert.match(row, /await tick\(\)/);
-  assert.match(row, /\[data-lirow="\$\{to\}"\] \.lirow__grip`\)\?\.focus\(\)/);
+  assert.match(row, /\[data-lirow="\$\{to\}"\] \.list-item-row__grip`\)\?\.focus\(\)/);
   // only when the grip has focus (rows without a grip are not reorderable)
   assert.match(row, /if \(!grip \|\| !onmove\) return;/);
-  assert.match(row, /if \(!e\.target\.closest\?\.\('\.lirow__grip'\)\) return;/);
+  assert.match(row, /if \(!e\.target\.closest\?\.\('\.list-item-row__grip'\)\) return;/);
   assert.match(row, /data-lirow=\{grip \? index : undefined\}/);
   // Sources defers to it (no local nudge)
   assert.doesNotMatch(read('SourcesModal.svelte'), /function nudge/);

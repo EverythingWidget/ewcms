@@ -71,8 +71,8 @@
   source's; drag its items in Sources to change it.
 {/snippet}
 
-<div class="ll">
-  <div class="ll__template" data-template-picker>
+<div class="list-lead">
+  <div class="list-lead__template" data-template-picker>
     <Field
       edit={`${g.file}#${templatePtr}`}
       label="Template"
@@ -114,12 +114,12 @@
   />
 
   {#if showOnlyOn}
-    <div class="ll__show-only" data-show-only>
+    <div class="list-lead__show-only" data-show-only>
       <Field label="Show only items where" type="none">
         {#snippet tip()}<b>Show only</b>: of the source's items, only those whose field has the value
           you pick (one field, one value). <b>All items</b> shows every item. Changing the items in
           Sources changes what the List shows.{/snippet}
-        <div class="ll__show-only-row">
+        <div class="list-lead__show-only-row">
           <Select
             aria-label="Show only: field"
             value={showOnly.field}
@@ -129,7 +129,7 @@
             ]}
             onchange={pickShowOnlyField}
           />
-          <span class="ll__is">is</span>
+          <span class="list-lead__is">is</span>
           <Select
             aria-label="Show only: value"
             value={String(showOnly.value)}
@@ -152,29 +152,29 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .ll {
+  .list-lead {
     @include stack(var(--gap-items));
     min-width: 0;
   }
 
-  .ll__template {
+  .list-lead__template {
     @include stack(var(--gap-rows));
     min-width: 0;
   }
 
-  .ll__show-only {
+  .list-lead__show-only {
     @include stack(var(--gap-rows));
     min-width: 0;
   }
 
-  .ll__show-only-row {
+  .list-lead__show-only-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--space-2);
     align-items: center;
   }
 
-  .ll__is {
+  .list-lead__is {
     color: var(--c-text-muted);
   }
 </style>

@@ -95,7 +95,7 @@ test("Pages' subtitle counts pages only", () => {
 test('the Pages list holds pages only: no Header or Footer row', () => {
   ui.pages = live.routes.map((r) => ({ kind: 'page', pid: r.pid, title: r.id, path: r.path }));
   const { target, app } = show(PagesList, { setPanel() {}, pickTarget() {}, pagesOp: async () => null });
-  const rows = [...target.querySelectorAll('[data-pages] .prow')];
+  const rows = [...target.querySelectorAll('[data-pages] .page-row')];
   assert.equal(rows.length, 2);
   assert.ok(!/Header|Footer/.test(target.querySelector('[data-pages]').textContent));
   assert.ok(![...target.querySelectorAll('h3, h4, .pages-list__head')].some((h) => /Site parts/.test(h.textContent)));

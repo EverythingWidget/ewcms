@@ -196,7 +196,7 @@ test('the windows (a record that opens one): half-width cards under the list, tw
   assert.match(list, /<ul class="areas-win">\s*\{#each windows as area \(area\.id\)\}/);
   // the same card as a row (its icon column, label, subtitle), without the ›
   assert.match(list, /<ListItemRow[\s\S]*?go=\{!win\}/);
-  assert.match(src('svelte/ListItemRow.svelte'), /\{:else if go\}\s*<span class="lirow__go"/);
+  assert.match(src('svelte/ListItemRow.svelte'), /\{:else if go\}\s*<span class="list-item-row__go"/);
   // 2 a row, 8px apart, 12px under the list
   assert.match(
     list,
@@ -272,7 +272,7 @@ test('Coming soon: one pattern, from the status; the words in one place', () => 
   assert.match(src('svelte/SoonTag.svelte'), /<span class="soon">\{COMING_SOON\}<\/span>/);
   // the rows' look: the soon-row mixin, in the list
   assert.match(src('styles/_mixins.scss'), /@mixin soon-row\(\$faint\)/);
-  assert.match(src('svelte/ListItemRow.svelte'), /@include soon-row\('\.lirow__lead, \.lirow__name'\);/);
+  assert.match(src('svelte/ListItemRow.svelte'), /@include soon-row\('\.list-item-row__lead, \.list-item-row__name'\);/);
   // no copy of the words or of the style elsewhere in the editor's markup
   for (const f of readdirSync(new URL('../src/editor/svelte/', import.meta.url))) {
     if (!f.endsWith('.svelte')) continue;
@@ -311,10 +311,10 @@ test('Pages: the flat page list, then Synced sections; no empty icon column', ()
   );
   assert.doesNotMatch(list, /head\('Site'\)/);
   // no empty lead: only a grip or a lock has one; the text starts 12px in without
-  assert.doesNotMatch(list, /<span class="prow__lead" aria-hidden="true"><\/span>/);
+  assert.doesNotMatch(list, /<span class="page-row__lead" aria-hidden="true"><\/span>/);
   assert.match(
     src('svelte/PageRow.svelte'),
-    /\.prow:not\(:has\(\.prow__lead\)\) \.prow__open \{\s*padding-left: var\(--space-3\);/,
+    /\.page-row:not\(:has\(\.page-row__lead\)\) \.page-row__open \{\s*padding-left: var\(--space-3\);/,
   );
 });
 
@@ -363,7 +363,7 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
   assert.match(src('svelte/MotionSettings.svelte'), /key="animations:motion"/);
 });
 
-test("Pages: the synced sections are full-length page rows (.prow, the row snippet), not half-width cards", () => {
+test("Pages: the synced sections are full-length page rows (.page-row, the row snippet), not half-width cards", () => {
   const list = src('svelte/PagesList.svelte');
   // no second copy of the card pattern: no ListItemRow, no two-a-row grid
   assert.doesNotMatch(list, /<ListItemRow|<\/ListItemRow|\.pages-list__parts\b/);

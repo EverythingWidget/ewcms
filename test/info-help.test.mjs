@@ -18,7 +18,7 @@ test('InfoHelp: 16px circle, 11px icon, the surface roles, a 232px Popover tone=
   assert.match(s, /width=\{232\}/);
   assert.match(s, /font: 400 var\(--fs-base\) \/ 18px var\(--f-mono\)/);
   assert.doesNotMatch(s, /function place\(/);
-  assert.doesNotMatch(s, /ih__note/);
+  assert.doesNotMatch(s, /info-help__note/);
   assert.doesNotMatch(s, /popover="manual"/);
 });
 

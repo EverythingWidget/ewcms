@@ -48,7 +48,7 @@ test('no component styles a label row of its own: its margin, its dot, a reset b
   for (const gone of [
     '.hreset',
     '.crole.is-unsaved',
-    '.wl__scale-label',
+    '.widget-layout__scale-label',
     '.media-uses',
     '.entrance__ease',
   ]) {

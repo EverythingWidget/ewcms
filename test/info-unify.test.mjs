@@ -1,4 +1,4 @@
-// One help note: InfoHelp.svelte is a Popover with tone="info". Its own place() and .ih__note
+// One help note: InfoHelp.svelte is a Popover with tone="info". Its own place() and .info-help__note
 // shell are gone, and no other component writes a help-note floating shell. Behaviour:
 // info-help.test.mjs (the (i) button, typography, call sites) and popover-place.test.mjs
 // (tone, align, width).
@@ -18,7 +18,7 @@ const styles = (s) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
 
-test('InfoHelp uses Popover tone="info"; its own place() and .ih__note shell are gone', () => {
+test('InfoHelp uses Popover tone="info"; its own place() and .info-help__note shell are gone', () => {
   const s = read(DIR + 'InfoHelp.svelte');
   const m = markup(s);
   assert.match(m, /import Popover from '\.\/Popover\.svelte'/);
@@ -28,20 +28,20 @@ test('InfoHelp uses Popover tone="info"; its own place() and .ih__note shell are
   assert.doesNotMatch(m, /function show\s*\(/);
   assert.doesNotMatch(m, /showPopover/);
   assert.doesNotMatch(m, /popover="manual"/);
-  assert.doesNotMatch(m, /class="ih__note"/);
-  assert.doesNotMatch(styles(s), /\.ih__note\b/);
+  assert.doesNotMatch(m, /class="info-help__note"/);
+  assert.doesNotMatch(styles(s), /\.info-help__note\b/);
   // typography stays on an inner wrapper, with no extra pad of its own
-  assert.match(styles(s), /\.ih__body \{/);
+  assert.match(styles(s), /\.info-help__body \{/);
   assert.doesNotMatch(styles(s), /padding:/);
 });
 
 test('no other component writes a help-note floating shell', () => {
   for (const [f, s] of others) {
     const css = styles(s);
-    assert.doesNotMatch(css, /\.ih__note\b/, `${f}: a .ih__note rule`);
+    assert.doesNotMatch(css, /\.info-help__note\b/, `${f}: a .info-help__note rule`);
     assert.doesNotMatch(css, /--c-help-note/, `${f}: a help-note surface of its own`);
     const m = markup(s);
-    assert.doesNotMatch(m, /class="ih__note"/, `${f}: class="ih__note"`);
+    assert.doesNotMatch(m, /class="info-help__note"/, `${f}: class="info-help__note"`);
     // the old InfoHelp note: 232px, 8×12 pad, popover=manual, its own show()/place()
     assert.doesNotMatch(s, /const W = 232/, `${f}: a hand-written 232px help note`);
   }

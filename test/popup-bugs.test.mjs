@@ -48,7 +48,7 @@ test("PopupConnector: a widget row's line starts at the middle of its head, not 
   at(add(pop, 'spop__head'), rect(200, 100, 380, 56));
   const app = mount(Component, { target: document.body, props: { kind: 'widget', id: 'wdg-1' } });
   flushSync();
-  const d = document.querySelector('svg.pcon path').getAttribute('d');
+  const d = document.querySelector('svg.popup-connector path').getAttribute('d');
   const [, x, y] = d.match(/^M([\d.]+) ([\d.]+)/);
   assert.equal(+x, 612, "the row's left edge");
   assert.equal(+y, 224, "the head's middle (200 + 48 / 2), not the card's (268)");

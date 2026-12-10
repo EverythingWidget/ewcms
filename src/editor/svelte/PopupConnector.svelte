@@ -21,7 +21,7 @@
     const own = document.querySelector(`[data-popup-source="${CSS.escape(id)}"]`);
     if (own) return own;
     const custom = document.querySelector(`[data-custom-code-slot="${CSS.escape(id)}"]`);
-    if (custom) return custom.matches('.lirow') ? custom : custom.querySelector('.lirow') || custom;
+    if (custom) return custom.matches('.list-item-row') ? custom : custom.querySelector('.list-item-row') || custom;
     if (kind === 'section') {
       return document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
     }
@@ -29,7 +29,7 @@
   }
 
   function headEl(el) {
-    if (el?.matches?.('.lirow, [data-popup-source]')) return el;
+    if (el?.matches?.('.list-item-row, [data-popup-source]')) return el;
     return el?.querySelector(kind === 'section' ? '.card__bar' : '.widget-row__head') || el;
   }
 
@@ -124,7 +124,7 @@
 
 <svg
   use:portal
-  class="pcon"
+  class="popup-connector"
   style:--pcon-color={color}
   width="100vw"
   height="100vh"
@@ -136,7 +136,7 @@
 </svg>
 
 <style>
-  .pcon {
+  .popup-connector {
     position: fixed;
     inset: 0;
     width: 100vw;
@@ -146,7 +146,7 @@
     overflow: visible;
   }
 
-  .pcon :global(path) {
+  .popup-connector :global(path) {
     fill: none;
     stroke: var(--pcon-color);
     stroke-width: 2;

@@ -70,12 +70,12 @@ test('source reorder: Save writes the new order to sources/<id>.json; every List
 test('Sources modal: a grip per item row (list-drag), the order tip, no shift', () => {
   const s = src('SourcesModal.svelte');
   assert.match(s, /import \{ listDrag, rowsOf \} from '\.\/list-drag\.svelte\.js'/);
-  assert.match(s, /rowsOf\(itemsEl, '\.lirow'\)/);
+  assert.match(s, /rowsOf\(itemsEl, '\.list-item-row'\)/);
   assert.match(s, /grip[\s\S]*ongrab=\{\(e\) => ld\.grab\(e, \{ j: i \}\)\}/);
   assert.match(s, /live\.store\.set\(file, '\/items', next, \{ source: 'panel' \}\)/);
   assert.match(s, /<InfoHelp label="About the order"/);
   // the same cursors as the other lists: grab on the grip, grabbing while it moves
-  assert.match(src('ListItemRow.svelte'), /\.lirow__grip \{[\s\S]*cursor: grab;/);
+  assert.match(src('ListItemRow.svelte'), /\.list-item-row__grip \{[\s\S]*cursor: grab;/);
   assert.match(s, /grabbing: true/);
   // lifted: no size change (a translate, a shadow)
   assert.match(s, /dragY=\{lifted \? drag\.dy : null\}/);

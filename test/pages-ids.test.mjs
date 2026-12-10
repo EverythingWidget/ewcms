@@ -160,7 +160,7 @@ test('the delete dialog of a linked page defaults to the 404 page; the op names 
   const list = mounted(PagesList, { live, actions: { pagesOp: async (b) => (ops.push(b), null) } });
   list.target.querySelector('[aria-label="Delete About"]').click();
   flushSync();
-  const dialog = list.target.querySelector('.prow__ask--page');
+  const dialog = list.target.querySelector('.page-row__ask--page');
   assert.ok(dialog, 'a linked page asks where its links go');
   assert.match(dialog.textContent, /404 page/);
   assert.match(dialog.textContent, /No redirect: its URL shows the 404 page/);

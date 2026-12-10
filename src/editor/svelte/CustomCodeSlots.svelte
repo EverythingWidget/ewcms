@@ -58,7 +58,7 @@
   function card() {
     if (!open) return null;
     const wrap = document.querySelector(`[data-custom-code-slot="${CSS.escape(slotId(open))}"]`);
-    return wrap?.querySelector('.lirow') || wrap;
+    return wrap?.querySelector('.list-item-row') || wrap;
   }
 
   const title = $derived(open ? SLOT_LABELS[open] : '');
@@ -127,11 +127,11 @@
     list-style: none;
   }
 
-  .slots :global(.lirow) {
+  .slots :global(.list-item-row) {
     background: var(--c-code-row);
   }
 
-  .slots :global(.lirow.is-sel) {
+  .slots :global(.list-item-row.is-sel) {
     background: var(--c-lirow-sel);
     box-shadow: none;
   }

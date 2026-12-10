@@ -12,7 +12,7 @@ test('ThumbChoice is a SegmentedControl of variant thumbs; each tile is the thum
   assert.match(t, /import SegmentedControl from '\.\/SegmentedControl\.svelte'/);
   assert.match(t, /<SegmentedControl\s+variant="thumbs"/);
   assert.match(t, /\{@render thumb\?\.\(o\)\}/);
-  assert.match(t, /<span class="thumbc__label">\{o\.text\}<\/span>/);
+  assert.match(t, /<span class="thumb-choice__label">\{o\.text\}<\/span>/);
 });
 
 test('ThumbChoice disabled: inert and in quiet colours', () => {

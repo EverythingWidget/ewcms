@@ -208,7 +208,7 @@ async function sourcesWindow() {
     submit,
     type,
     flushSync,
-    names: () => [...target.querySelectorAll('.lirow__name')].map((e) => e.textContent.trim()),
+    names: () => [...target.querySelectorAll('.list-item-row__name')].map((e) => e.textContent.trim()),
     async done() {
       await unmount(app);
       target.remove();
@@ -250,9 +250,9 @@ test('Remove property: a property with data asks first (Cancel keeps it); an emp
     w.click(w.byText('button', 'Properties'));
     const pick = (name) =>
       w.click(
-        [...document.querySelectorAll('.lirow')]
+        [...document.querySelectorAll('.list-item-row')]
           .find((r) => r.textContent.includes(name))
-          .querySelector('.lirow__main'),
+          .querySelector('.list-item-row__main'),
       );
     const schemaKeys = () => w.live.schema('sources/people.json').properties.map((p) => p.key);
     const people = w.store.current['sources/people.json'].items;

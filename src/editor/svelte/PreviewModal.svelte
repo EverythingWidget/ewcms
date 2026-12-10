@@ -57,7 +57,7 @@
 
   async function focus() {
     await tick();
-    (dialog.querySelector('.lirow.is-sel .lirow__main') || dialog.querySelector('.preview-search'))?.focus();
+    (dialog.querySelector('.list-item-row.is-sel .list-item-row__main') || dialog.querySelector('.preview-search'))?.focus();
   }
   function onopen() {
     picks = [];

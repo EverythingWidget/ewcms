@@ -15,11 +15,11 @@
 </script>
 
 {#snippet tile(o)}
-  <span class="thumbc__pic" aria-hidden="true">{@render thumb?.(o)}</span>
-  <span class="thumbc__label">{o.text}</span>
+  <span class="thumb-choice__pic" aria-hidden="true">{@render thumb?.(o)}</span>
+  <span class="thumb-choice__label">{o.text}</span>
 {/snippet}
 
-<div class="thumbc">
+<div class="thumb-choice">
   <SegmentedControl
     variant="thumbs"
     {options}
@@ -35,18 +35,18 @@
 </div>
 
 <style lang="scss">
-  .thumbc__pic {
+  .thumb-choice__pic {
     display: block;
     aspect-ratio: 4 / 3;
   }
 
-  .thumbc__pic :global(svg) {
+  .thumb-choice__pic :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .thumbc__label {
+  .thumb-choice__label {
     text-align: center;
     font-size: var(--fs-sm);
     line-height: 16px;

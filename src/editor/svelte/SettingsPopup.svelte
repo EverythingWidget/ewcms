@@ -67,7 +67,7 @@
   }
   function onkeydown(e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
-    if (el.querySelector('.wl__pop, [aria-expanded="true"]')) return;
+    if (el.querySelector('.widget-layout__pop, [aria-expanded="true"]')) return;
     e.stopPropagation();
     close();
   }

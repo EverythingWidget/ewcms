@@ -41,7 +41,7 @@
     const row = id && dialog.querySelector(`[data-pick="${CSS.escape(id)}"]`);
     (
       row ||
-      dialog.querySelector('.lirow.is-sel .lirow__main') ||
+      dialog.querySelector('.list-item-row.is-sel .list-item-row__main') ||
       dialog.querySelector('.item-search')
     )?.focus();
   }

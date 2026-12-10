@@ -1,5 +1,5 @@
 // One page row: PageRow.svelte is the Pages list's row and the header menu tree's row. No other
-// component makes the .prow element or gives its parts (lead, open, title, path) their look.
+// component makes the .page-row element or gives its parts (lead, open, title, path) their look.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -13,10 +13,10 @@ const styles = (s) => (s.match(/<style[\s\S]*?<\/style>/) || [''])[0].replace(/\
 test('no component but PageRow makes a page row or styles its parts', () => {
   for (const f of others) {
     const m = markup(read(f));
-    assert.doesNotMatch(m, /class="prow"|['"]prow['"]|class="prow__(lead|open|title|path)/, f);
+    assert.doesNotMatch(m, /class="page-row"|['"]prow['"]|class="page-row__(lead|open|title|path)/, f);
     assert.doesNotMatch(
       styles(read(f)),
-      /\.prow(__lead|__open|__title|__path|__grip|__pin|__dot)?\s*\{/,
+      /\.page-row(__lead|__open|__title|__path|__grip|__pin|__dot)?\s*\{/,
       `${f}: a page row rule`,
     );
   }

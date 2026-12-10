@@ -56,6 +56,6 @@ test("the List's Source label is its field's own: one label-to-buttons gap", () 
   assert.match(ws, /\{@render tip_\(\)\}/);
   assert.doesNotMatch(ws, /is-seg-only/);
   // not a separate row above it (the stack's gap came on top of the label's)
-  assert.doesNotMatch(lead, /ll__source-head/);
+  assert.doesNotMatch(lead, /list-lead__source-head/);
   assert.doesNotMatch(lead, /<span class="field__label"\s*>Source</);
 });

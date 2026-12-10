@@ -341,7 +341,7 @@
     padding: 0 var(--space-4);
   }
 
-  .ed-actions > :global(.ih) {
+  .ed-actions > :global(.info-help) {
     margin: 0;
   }
 
@@ -362,7 +362,7 @@
       flex: none;
     }
 
-    > :global(.ih) {
+    > :global(.info-help) {
       margin: 0;
     }
   }

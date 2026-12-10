@@ -103,7 +103,7 @@
     value: p.value,
     text: p.value,
     label: `${p.kind[0].toUpperCase()}${p.kind.slice(1)} ${p.value}`,
-    class: ['square', 'ultrawide'].includes(p.kind) ? 'wl__ratio--wide' : undefined,
+    class: ['square', 'ultrawide'].includes(p.kind) ? 'widget-layout__ratio--wide' : undefined,
   }));
 
   let ratioText = $state('');
@@ -148,7 +148,7 @@
 
 {#snippet shapeTile(o)}
   {@const shape = ratioShape(o.value)}
-  <svg class="wl__shape" viewBox="0 0 {SHAPE_BOX} {SHAPE_BOX}" aria-hidden="true">
+  <svg class="widget-layout__shape" viewBox="0 0 {SHAPE_BOX} {SHAPE_BOX}" aria-hidden="true">
     <rect x={shape.x} y={shape.y} width={shape.w} height={shape.h} rx="1.5" />
   </svg>
   <span>{o.text}</span>
@@ -179,7 +179,7 @@
   </SegmentedControl>
 {/snippet}
 
-<div class="fields wl">
+<div class="fields widget-layout">
   {#each parts as part (part)}
     {#if part === 'options'}
       {#each options as row (row.key)}
@@ -201,8 +201,8 @@
         />
       {/each}
     {:else if part === 'size'}
-      <div class="wl__row">
-        <div class="wl__size">
+      <div class="widget-layout__row">
+        <div class="widget-layout__size">
           <SegmentedControl
             bind:this={sizeSeg}
             variant="compact"
@@ -235,13 +235,13 @@
             open={open && size === 'aspect'}
             anchor={sizeSeg?.buttonOf('aspect')}
             label="Aspect ratio"
-            class="wl__pop"
+            class="widget-layout__pop"
             wholeTrigger
             onclose={() => (open = false)}
           >
             <span class="popover__head">Ratio (width:height)</span>
             <SegmentedControl
-              class="wl__ratios"
+              class="widget-layout__ratios"
               variant="stacked"
               label="Aspect ratio"
               options={RATIO_OPTIONS}
@@ -249,10 +249,10 @@
               content={shapeTile}
               onchange={(r) => set({ aspect: r })}
             />
-            <label class="wl__line">
-              <span class="wl__hint">Custom</span>
+            <label class="widget-layout__line">
+              <span class="widget-layout__hint">Custom</span>
               <Input
-                class="wl__input"
+                class="widget-layout__input"
                 placeholder="5:7"
                 value={customRatio ? widget.aspect : ratioText}
                 aria-label="Custom ratio (width:height)"
@@ -265,7 +265,7 @@
         {#if parts.includes('layer')}{@render layerSet()}{/if}
       </div>
     {:else if part === 'layer'}
-      {#if !parts.includes('size')}<div class="wl__row">{@render layerSet()}</div>{/if}
+      {#if !parts.includes('size')}<div class="widget-layout__row">{@render layerSet()}</div>{/if}
     {:else if part === 'link'}
       {#if link}
         <Field type="none" label="Follows">
@@ -319,7 +319,7 @@
             onchange={(on) => set(scalePatch(on))}
           />
         {/snippet}
-        <Hint flush class="wl__scale-hint">{scaleHint(isScaled)}</Hint>
+        <Hint flush class="widget-layout__scale-hint">{scaleHint(isScaled)}</Hint>
       </Field>
     {/if}
   {/each}
@@ -328,33 +328,33 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .wl {
+  .widget-layout {
     margin-bottom: var(--space-4);
   }
 
-  .wl__row {
+  .widget-layout__row {
     display: flex;
     grid-column: 1 / -1;
     align-items: center;
     gap: var(--space-3);
   }
 
-  .wl__size {
+  .widget-layout__size {
     position: relative;
     flex: 1;
     min-width: 0;
   }
 
-  :global(.wl__pop .wl__ratios) {
+  :global(.widget-layout__pop .widget-layout__ratios) {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
   }
 
-  :global(.wl__pop .wl__ratios .wl__ratio--wide) {
+  :global(.widget-layout__pop .widget-layout__ratios .widget-layout__ratio--wide) {
     grid-column: 1 / -1;
   }
 
-  .wl__shape {
+  .widget-layout__shape {
     width: 24px;
     height: 24px;
     fill: none;
@@ -362,21 +362,21 @@
     stroke-width: 1.5;
   }
 
-  .wl__line {
+  .widget-layout__line {
     @include row(var(--space-2));
   }
 
-  :global(.wl__scale-hint) {
+  :global(.widget-layout__scale-hint) {
     min-height: 32px;
   }
 
-  .wl__hint {
+  .widget-layout__hint {
     flex: none;
     color: var(--c-text-soft);
     font-size: var(--fs-xs);
   }
 
-  :global(.wl__input) {
+  :global(.widget-layout__input) {
     flex: 1;
     min-width: 0;
     height: 32px;

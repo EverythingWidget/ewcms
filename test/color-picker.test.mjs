@@ -102,12 +102,12 @@ test('the picker: square, hue, four tabs, one 32px values row, no opacity, the l
   assert.match(read('ui.svelte.js'), /colorFormat: 'hex'/);
   assert.match(
     p,
-    /\.pk__vals \{\s*display: grid;\s*grid-template-columns: 32px minmax\(0, 1fr\);[^}]*height: var\(--size-control\);/,
+    /\.color-picker__vals \{\s*display: grid;\s*grid-template-columns: 32px minmax\(0, 1fr\);[^}]*height: var\(--size-control\);/,
   );
   // the eyedropper only where the browser has one; its 32px stay
   assert.match(p, /'EyeDropper' in window/);
-  assert.match(p, /<span class="pk__eye" inert=\{!dropper\}/);
-  assert.match(p, /\.pk__eye \{\s*display: block;\s*&\[inert\] \{\s*visibility: hidden;/);
+  assert.match(p, /<span class="color-picker__eye" inert=\{!dropper\}/);
+  assert.match(p, /\.color-picker__eye \{\s*display: block;\s*&\[inert\] \{\s*visibility: hidden;/);
   // slots are opaque #rrggbb: no opacity control, no hsl() written
   assert.doesNotMatch(p, /aria-label="Opacity"|alpha|\bhsb\[3\]/);
   assert.doesNotMatch(p, /onchange\([^)]*hsl/);

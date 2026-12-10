@@ -84,13 +84,13 @@
 </script>
 
 <div
-  class="stb"
+  class="section-toolbar"
   role="toolbar"
   aria-label={group ? 'Selected widgets' : many.length > 1 ? 'Selected sections' : 'Section'}
 >
   {#if group}
-    <p class="stb__count">{one ? oneLabel : `${group.ids.length} widgets`}</p>
-    <span class="stb__gap"></span>
+    <p class="section-toolbar__count">{one ? oneLabel : `${group.ids.length} widgets`}</p>
+    <span class="section-toolbar__gap"></span>
     {#if one}
       <Button
         variant="ghost"
@@ -138,8 +138,8 @@
     {/if}
     <Button variant="ghost" icon="trash" aria-label="Delete {them}" onclick={removeGroup} />
   {:else if addOnly}
-    <p class="stb__name">{cardName || 'Card'}</p>
-    <span class="stb__gap"></span>
+    <p class="section-toolbar__name">{cardName || 'Card'}</p>
+    <span class="section-toolbar__gap"></span>
     <Button
       variant="ghost"
       icon="plus"
@@ -149,8 +149,8 @@
       onclick={() => onadd(0)}
     />
   {:else if many.length > 1 && !group}
-    <p class="stb__count">{many.length} sections</p>
-    <span class="stb__gap"></span>
+    <p class="section-toolbar__count">{many.length} sections</p>
+    <span class="section-toolbar__gap"></span>
     <Button
       variant="ghost"
       icon="trash"
@@ -158,8 +158,8 @@
       onclick={() => removeSelected(many)}
     />
   {:else if s}
-    <p class="stb__name" {title}>{title}</p>
-    <span class="stb__gap"></span>
+    <p class="section-toolbar__name" {title}>{title}</p>
+    <span class="section-toolbar__gap"></span>
     <Button
       variant="ghost"
       icon="plus"
@@ -199,7 +199,7 @@
       disabled={syncedView}
       onclick={() => removeSelected([s.id])}
     />
-    <span class="stb__more" bind:this={moreBtn}>
+    <span class="section-toolbar__more" bind:this={moreBtn}>
       <Button
         variant="ghost"
         icon="ellipsis"
@@ -211,7 +211,7 @@
       />
     </span>
   {:else}
-    <p class="stb__hint">Select a section…</p>
+    <p class="section-toolbar__hint">Select a section…</p>
   {/if}
 </div>
 
@@ -261,21 +261,21 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .stb {
+  .section-toolbar {
     @include row(var(--space-1));
     flex: none;
     height: 40px;
     padding: 0 var(--space-3);
   }
 
-  .stb__count {
+  .section-toolbar__count {
     margin: 0;
     color: var(--c-widget-accent);
     @include heading-caps;
     line-height: 24px;
   }
 
-  .stb__name {
+  .section-toolbar__name {
     @include ellipsis;
     min-width: 0;
     margin: 0;
@@ -285,18 +285,18 @@
     line-height: 24px;
   }
 
-  .stb__gap {
+  .section-toolbar__gap {
     flex: 1;
   }
 
-  .stb__hint {
+  .section-toolbar__hint {
     @include muted;
     margin: 0;
     @include heading-caps;
     line-height: 24px;
   }
 
-  .stb__more {
+  .section-toolbar__more {
     display: inline-flex;
     flex: none;
   }

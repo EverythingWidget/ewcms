@@ -70,14 +70,14 @@ function setup() {
     flushSync();
   };
   const rowOf = (label) =>
-    [...target.querySelectorAll('.prow')].find(
-      (r) => r.querySelector('.prow__title > span').textContent === label,
+    [...target.querySelectorAll('.page-row')].find(
+      (r) => r.querySelector('.page-row__title > span').textContent === label,
     );
   return { target, sets, ops, app, fire, rowOf };
 }
 
 const titles = (el) =>
-  [...el.querySelectorAll(':scope > li > .prow .prow__title > span')].map((s) => s.textContent);
+  [...el.querySelectorAll(':scope > li > .page-row .page-row__title > span')].map((s) => s.textContent);
 
 test('the tree: top links in order, dropdown links nested under their item', () => {
   const f = setup();
@@ -86,13 +86,13 @@ test('the tree: top links in order, dropdown links nested under their item', () 
   const kids = top.querySelectorAll(':scope > li')[1].querySelector('.mkids');
   assert.deepEqual(titles(kids), ['People', 'Places']);
   assert.equal(top.querySelectorAll('.mkids').length, 1);
-  assert.equal(f.rowOf('People').querySelector('.prow__path').textContent, '/photography/people/');
+  assert.equal(f.rowOf('People').querySelector('.page-row__path').textContent, '/photography/people/');
   assert.equal(
-    f.rowOf('Instagram').querySelector('.prow__path').textContent,
+    f.rowOf('Instagram').querySelector('.page-row__path').textContent,
     'https://instagram.com/eeliya',
   );
-  assert.ok(f.rowOf('Home').querySelector('.prow__home'), 'the "/" row has the house');
-  assert.equal(f.target.querySelectorAll('.prow__home').length, 1);
+  assert.ok(f.rowOf('Home').querySelector('.page-row__home'), 'the "/" row has the house');
+  assert.equal(f.target.querySelectorAll('.page-row__home').length, 1);
   assert.ok(f.rowOf('Photography').querySelector('[aria-label="Add a link inside Photography"]'));
   assert.equal(f.rowOf('People').querySelector('[aria-label^="Add a link inside"]'), null);
   unmount(f.app);
@@ -101,7 +101,7 @@ test('the tree: top links in order, dropdown links nested under their item', () 
 test("double-clicking a row opens that link's settings, in the page tone", () => {
   const f = setup();
   assert.equal(document.querySelector('.spop'), null);
-  f.fire(f.rowOf('People').querySelector('.prow__open'), 'dblclick');
+  f.fire(f.rowOf('People').querySelector('.page-row__open'), 'dblclick');
   const pop = document.querySelector('.spop');
   assert.ok(pop, 'a settings pop-up');
   assert.ok(pop.classList.contains('spop--page'));
@@ -113,23 +113,23 @@ test("double-clicking a row opens that link's settings, in the page tone", () =>
 
 test('Set as home page: the "home" pages op for its page; not offered on the home link', async () => {
   const f = setup();
-  f.fire(f.rowOf('Home').querySelector('.prow__open'), 'dblclick');
+  f.fire(f.rowOf('Home').querySelector('.page-row__open'), 'dblclick');
   assert.equal(document.querySelector('.spop .sethome'), null);
-  f.fire(f.rowOf('About').querySelector('.prow__open'), 'dblclick');
+  f.fire(f.rowOf('About').querySelector('.page-row__open'), 'dblclick');
   const btn = document.querySelector('.spop .sethome button');
   assert.equal(btn.disabled, false);
   f.fire(btn, 'click');
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
   // pages whose slugs start with its own keep theirs: nothing to move out first
-  f.fire(f.rowOf('Photography').querySelector('.prow__open'), 'dblclick');
+  f.fire(f.rowOf('Photography').querySelector('.page-row__open'), 'dblclick');
   assert.equal(document.querySelector('.spop .sethome button').disabled, false);
   unmount(f.app);
 });
 
 test("a dropdown's 'all' link field says where the link is: at the top", () => {
   const f = setup();
-  f.fire(f.rowOf('Photography').querySelector('.prow__open'), 'dblclick');
+  f.fire(f.rowOf('Photography').querySelector('.page-row__open'), 'dblclick');
   const labels = [...document.querySelectorAll('.spop .field__label')].map((l) => l.textContent);
   const all = labels.find((t) => /dropdown/.test(t) && /Link to the page/.test(t));
   assert.ok(all, labels.join(' | '));

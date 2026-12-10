@@ -130,7 +130,7 @@ kbd {
 
 .field__label::after,
 .pane__head::after,
-.lirow:not(:has(.lirow__grip)) .lirow__name::after {
+.list-item-row:not(:has(.list-item-row__grip)) .list-item-row__name::after {
   @include unsaved-dot;
   content: '';
   order: 1;
@@ -143,14 +143,14 @@ kbd {
   order: 2;
 }
 
-.field__label > :is(.ih, .tf__name, .tf__lead),
-.pane__head > .ih {
+.field__label > :is(.info-help, .tf__name, .tf__lead),
+.pane__head > .info-help {
   order: 0;
 }
 
 .tf.is-unsaved .field__label::after,
 .pane__head.is-unsaved::after,
-.lirow.is-unsaved:not(:has(.lirow__grip)) .lirow__name::after {
+.list-item-row.is-unsaved:not(:has(.list-item-row__grip)) .list-item-row__name::after {
   visibility: visible;
 }
 

@@ -132,11 +132,11 @@ const LOOK_ALLOW = {
     button: 'the base reset (button, input, textarea): font and color from the parent',
   },
   'src/editor/svelte/ListItemRow.svelte': {
-    '.lirow :global(.btn:focus)': 'the row box carries the focus ring; no second ring inside',
-    '.lirow :global(.btn:focus-visible)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item-row :global(.btn:focus)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item-row :global(.btn:focus-visible)': 'the row box carries the focus ring; no second ring inside',
   },
   'src/editor/svelte/PageRow.svelte': {
-    '> :global(.btn)': 'page rows (.prow): the row\'s buttons show with the row, as its grip',
+    '> :global(.btn)': 'page rows (.page-row): the row\'s buttons show with the row, as its grip',
   },
   'sandbox/kit/SectionCard.svelte': {
     '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',

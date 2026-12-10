@@ -151,7 +151,7 @@ test('Sources: back goes list ← detail ← files; a narrow row has a chevron',
 
 test('the slide uses tokens, no fade, and respects prefers-reduced-motion', () => {
   assert.match(style, /transform: translateX\(100%\)/);
-  assert.match(style, /\.is-open \.exsplit__detail \{\s*transform: translateX\(0\)/);
+  assert.match(style, /\.is-open \.explorer-split__detail \{\s*transform: translateX\(0\)/);
   assert.match(style, /transition: transform var\(--dur-base\) var\(--ease-out\)/);
   assert.match(style, /box-shadow: -12px 0 32px var\(--c-scrim\)/);
   assert.match(style, /background: var\(--c-card\)/);
@@ -160,7 +160,7 @@ test('the slide uses tokens, no fade, and respects prefers-reduced-motion', () =
   assert.doesNotMatch(style, /#[0-9a-fA-F]{3,8}\b/);
 });
 
-test('no other file hand-writes the one-pane slide, or a copy of .exsplit', () => {
+test('no other file hand-writes the one-pane slide, or a copy of .explorer-split', () => {
   const pattern =
     /translateX\([^)]+\)[\s\S]{0,500}box-shadow:\s*-12px 0 32px var\(--c-scrim\)|box-shadow:\s*-12px 0 32px var\(--c-scrim\)[\s\S]{0,500}translateX\(/;
   const walk = (dir) =>
@@ -175,7 +175,7 @@ test('no other file hand-writes the one-pane slide, or a copy of .exsplit', () =
   for (const f of walk('src')) {
     if (f.endsWith('ExplorerSplit.svelte') || f.endsWith('explorer-split.js')) continue;
     const s = read(f);
-    if (pattern.test(s) || /(?:^|\n)\s*\.exsplit/.test(s)) copies.push(f);
+    if (pattern.test(s) || /(?:^|\n)\s*\.explorer-split/.test(s)) copies.push(f);
   }
   assert.deepEqual(copies, [], `hand-written copy of ExplorerSplit: ${copies.join(', ')}`);
   assert.doesNotMatch(sourcesSrc, /translateX/);

@@ -22,7 +22,7 @@
 <Popover {open} {anchor} {ignore} width={288} {label} {onclose}>
   {#if open}
     {#if head}
-      <div class="cpop">
+      <div class="color-picker-popover">
         {@render head()}
         <ColorPicker {value} {onchange} />
       </div>
@@ -33,7 +33,7 @@
 </Popover>
 
 <style lang="scss">
-  .cpop {
+  .color-picker-popover {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
