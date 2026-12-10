@@ -39,7 +39,7 @@
  * heading's title, else its folder name, in the site's titleTemplate (home: meta.title, else
  * site.title, else site.name, in full); description, image, canonical and noindex come from its "meta".
  * A [param] page: "<item name> | <section>", the item's body and cover, else the template's
- * meta.description / meta.image; its meta.noindex keeps every item page out.
+ * meta.description / meta.socialImage; its meta.noindex keeps every item page out.
  * Routes with noindex (404, meta.noindex, items with "placeholder": true, or site.json
  * "robots": "noindex") get <meta name="robots" content="noindex"> and stay out of sitemap.xml.
  */
@@ -187,7 +187,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       ...(id === '404' ? { out: '404.html' } : {}),
       title,
       description: meta.description || site.description,
-      image: meta.image || undefined,
+      image: meta.socialImage || undefined,
       canonical: meta.canonical || undefined,
       noindex: siteNoindex || id === '404' || !!meta.noindex,
       ...pageCurtain(id, title),
@@ -364,7 +364,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       index,
       title,
       description: item.body || meta.description || site.description,
-      image: coverOf(item) || meta.image || undefined,
+      image: coverOf(item) || meta.socialImage || undefined,
       // Placeholder items (stock images) are not for search engines: noindex, no sitemap.
       noindex: siteNoindex || !!meta.noindex || !!item.placeholder || !!at.unbuilt,
       curtain: curtainOf(item.curtainText, title),

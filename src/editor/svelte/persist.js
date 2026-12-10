@@ -7,7 +7,7 @@ import { EDIT_PANELS, MOVED_OUT, PANELS, areaOf, panelOf, partOf, sectionKeyOf }
 
 const KEY = 'editor:ui';
 const KEPT = ['sources', 'media'];
-const PAGE_TABS = ['sections', 'page-motion', 'style', 'page-settings'];
+const PAGE_TABS = ['sections', 'page-motion', 'style'];
 // a saved Element motion tab is Sections
 // (never the id 'settings': that is the Site settings area, PANEL_ALIASES)
 function pageTabOf(tab) {

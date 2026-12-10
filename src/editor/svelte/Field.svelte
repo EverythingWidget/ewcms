@@ -29,6 +29,8 @@
     source = '',
     onsource,
     placeholder: ownPlaceholder = '',
+    fallbackImage = '', // image: the image shown dimmed while the field is empty (what it falls back to)
+    fallbackNote = '', // image: the line saying so
     help = '',
     error = '',
     tip = null,
@@ -330,6 +332,8 @@
           {#if media.busy[own] !== undefined}
             <BusyIndicator overlay />
           {/if}
+        {:else if fallbackImage}
+          <img class="image__fallback" src={thumbUrl(fallbackImage)} alt="" draggable="false" {@attach fallback(fallbackImage)} />
         {:else}
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
         {/if}
@@ -337,8 +341,17 @@
       <span class="image__info">
         {#if inner && !bare}<span class="image__label">{label}</span>{/if}
         <span class="image__name" title={own ? imageName(own, imageKeys(media)) : undefined}
-          >{own ? imageName(own, imageKeys(media)) : asDefault ? 'No default image' : 'No image'}</span>
+          >{own
+            ? imageName(own, imageKeys(media))
+            : fallbackImage
+              ? imageName(fallbackImage, imageKeys(media))
+              : asDefault
+                ? 'No default image'
+                : 'No image'}</span>
         {#if own}<span class="image__meta">{imageLine(own)}</span>{/if}
+        {#if !own && fallbackImage && fallbackNote}
+          <span class="image__meta image__meta--wrap">{fallbackNote}</span>
+        {/if}
       </span>
       <Button
         variant="ghost"
@@ -601,6 +614,12 @@
     @include ellipsis;
   }
 
+  .image__meta--wrap {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+
   .image__name {
     color: var(--c-text-strong);
     font-weight: 500;
@@ -609,6 +628,13 @@
       color: var(--c-text-muted);
       font-weight: 400;
     }
+  }
+
+  .image__fallback {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: var(--o-dim);
   }
 
   .image__meta {

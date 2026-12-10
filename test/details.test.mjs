@@ -260,7 +260,6 @@ test('the editor: Add Summary and details, its rows; no shift', () => {
   assert.equal(t.at(-1).type, 'details');
   assert.deepEqual(t.at(-1).layout, { base: { col: 113, span: 8, row: 1 } });
   assert.deepEqual(t.at(-1).config, { several: false, icon: 'plus' });
-  const panel = read('src/editor/svelte/TemplatePanel.svelte');
   const labels = (widgetType('details').inTemplate.fields || []).map((f) => f.label);
   for (const label of [
     'Details template',
@@ -272,8 +271,12 @@ test('the editor: Add Summary and details, its rows; no shift', () => {
   assert.equal(widgetType('details').onePerTemplate, true);
   assert.equal(widgetType('details').clearsClickable, true);
   assert.equal(widgetType('details').noNesting, true);
-  assert.match(panel, /clearsClickable/);
-  assert.ok(panel.includes('An item that opens can’t also be a link'));
+  assert.match(read('src/editor/svelte/PageSettingsModal.svelte'), /clearsClickable/);
+  assert.ok(
+    read('src/editor/svelte/PageSettingsModal.svelte').includes(
+      'An item that opens can’t also be a link',
+    ),
+  );
   assert.ok(read('src/editor/lib/item-template.js').includes("['details', 'Summary and details']"));
   // no shift: the transition is the details' grid row, nothing measured
   const css = read('src/widgets/list/style.scss');

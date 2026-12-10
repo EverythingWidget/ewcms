@@ -1,7 +1,8 @@
 <script>
   import { ui, closeSectionPopup, showWidget, setMode } from './ui.svelte.js';
   import BackHead from './BackHead.svelte';
-  import { openPreviewModal } from './modals.svelte.js';
+  import { openPreviewModal, openPageSettings } from './modals.svelte.js';
+  import Button from './Button.svelte';
   import { pathOfId } from '../../render/routes.js';
   import { titleOf } from '../lib/pages.js';
   import { tableOf } from '../../render/route-table.js';
@@ -71,7 +72,9 @@
 
   const template = $derived(!!t?.template);
   const route = $derived(template ? live.routeOf(ui.path) : null);
-  const values = $derived(template ? paramsOf(slug).map((p) => route?.params?.[p] ?? `[${p}]`) : []);
+  const values = $derived(
+    template ? paramsOf(slug).map((p) => route?.params?.[p] ?? `[${p}]`) : [],
+  );
   const problem = $derived(template ? mainProblem(live.content, slug) : null);
   const entry = () => ui.pages.find((e) => e.template === pid);
   function toMain() {
@@ -96,10 +99,24 @@
         {/each}
       </nav>
     {:else if path}
-      <span class="ph__slug" title="Its slug: page settings › SEO">{path}</span>
+      <span class="ph__slug" title="Its slug: change it in page settings">{path}</span>
     {:else if sub}
       <span class="ph__sub">{sub}</span>
     {/if}
+    {#snippet trailing()}
+      {#if pid || isItemTemplate}
+        <Button
+          icon="gear"
+          aria-label={isItemTemplate ? 'Template settings' : 'Page settings'}
+          title={isItemTemplate ? 'Template settings' : 'Page settings'}
+          aria-haspopup="dialog"
+          onclick={() =>
+            openPageSettings(
+              isItemTemplate ? { file: templateFile(t.id) } : { file: pageFileOf(pid), title },
+            )}
+        />
+      {/if}
+    {/snippet}
   </BackHead>
   {#if template}
     <button
@@ -107,7 +124,8 @@
       class="ph__preview"
       title="The page every tab and the preview show: pick another"
       aria-haspopup="dialog"
-      onclick={() => openPreviewModal({ id: slug, onpick: (path) => actions.pickTarget(entry(), path) })}
+      onclick={() =>
+        openPreviewModal({ id: slug, onpick: (path) => actions.pickTarget(entry(), path) })}
     >
       <span class="ph__label">Preview</span>
       {#each values as v, i (i)}{#if i}<span class="ph__sep">/</span>{/if}<span class="ph__val"

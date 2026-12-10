@@ -99,7 +99,7 @@ export const imageKeys = (media) => [
   ...new Set([...Object.keys(media?.manifest || {}), ...Object.keys(media?.images || {})]),
 ];
 
-const SETTING_LABELS = { 'site.json#ogImage': 'Share image' };
+const SETTING_LABELS = { 'site.json#socialImage': 'Social image' };
 
 const isIndex = (p) => /^\d+$/.test(p ?? '');
 const nth = (p) => Number(p) + 1;

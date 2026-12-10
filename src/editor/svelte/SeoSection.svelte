@@ -5,7 +5,8 @@
   import { ui } from './ui.svelte.js';
   import { imageSrcset, imageUrl, media } from './media.svelte.js';
   import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../render/seo.js';
-  import { SITE, contentFromFiles, isTemplate, pageIdOf } from '../../render/files.js';
+  import { SITE, contentFromFiles, isTemplate, pageIdOf, pidOfFile } from '../../render/files.js';
+  import { seoFallbacks } from '../lib/seo-fallback.js';
   import Hint from './Hint.svelte';
   import Collapsible from './Collapsible.svelte';
 
@@ -15,11 +16,13 @@
   const template = $derived(isTemplate(pageIdOf(file, live.files) || ''));
 
   const seo = $derived.by(() => {
-    const route = live.routeOf(ui.path);
+    // the dialog can open from the Pages list while the preview shows another page: use this file's
+    const pid = pidOfFile(file);
+    const route = (pid && live.routes.find((r) => r.pid === pid)) || live.routeOf(ui.path);
     if (!route) return null;
     const content = contentFromFiles(live.files);
     const ctx = { ...content, media: media.manifest, images: media.images };
-    return { ...seoOf(ctx, route), src: route.image || content.site?.ogImage || '' };
+    return { ...seoOf(ctx, route), src: route.image || content.site?.socialImage || '' };
   });
   const host = $derived(seo ? seo.url.replace(/^\w+:\/\//, '').replace(/\/$/, '') : '');
 
@@ -27,6 +30,7 @@
     const site = live.get(SITE, '') || {};
     return site.name ? fillTitle(site, '…') : '';
   });
+  const fallbacks = $derived(seoFallbacks(live.files, file));
   const get = (key) => live.get(file, `/meta/${key}`);
   const changed = (key) => live.changed(file, `/meta/${key}`);
   const set = (key, value) =>
@@ -36,21 +40,17 @@
     });
 </script>
 
+<PageSlug {live} {file} {actions} />
+
 <Collapsible key={`page-settings:${file}:seo`} title="SEO">
-  <Hint flush>
-    {template
-      ? 'Defaults for every item page. Each item page is titled with its name and uses its own summary and cover first.'
-      : 'Search engines and share cards. Empty fields use the site defaults (Site settings > SEO).'}
-  </Hint>
   {#snippet tip()}<b>Title</b>: the browser tab and search result. The site name is added
     automatically ({added ? `“${added}”` : 'Site settings › Name'}), so leave it out; typed anyway,
     it is not added twice.{/snippet}
-  <PageSlug {live} {file} {actions} />
   {#if !template}
     <Field
       edit="{file}#/meta/title"
       label="Title"
-      placeholder="The page's heading"
+      placeholder={fallbacks.title}
       value={get('title')}
       unsaved={changed('title')}
       onvalue={(v) => set('title', v.trim())}
@@ -61,43 +61,27 @@
     edit="{file}#/meta/description"
     label={template ? 'Description (items without a summary)' : 'Description'}
     type="multiline"
-    placeholder="The site's description"
+    placeholder={fallbacks.description}
     value={get('description')}
     unsaved={changed('description')}
     onvalue={(v) => set('description', v.trim())}
   />
   <Field
-    edit="{file}#/meta/image"
-    label={template ? 'Share image (items without a cover)' : 'Share image'}
+    edit="{file}#/meta/socialImage"
+    label={template ? 'Social image (items without a cover)' : 'Social image'}
     type="image"
-    value={get('image')}
-    unsaved={changed('image')}
-    onvalue={(v) => set('image', v)}
+    value={get('socialImage')}
+    fallbackImage={fallbacks.image.src}
+    fallbackNote={fallbacks.image.text}
+    unsaved={changed('socialImage')}
+    onvalue={(v) => set('socialImage', v)}
   />
-  {#if get('image')}
+  {#if get('socialImage')}
     <div class="seo__row">
-      <Button icon="xmark" onclick={() => set('image', '')}>
-        Use the site's share image
+      <Button icon="xmark" onclick={() => set('socialImage', '')}>
+        Use the site’s social image
       </Button>
     </div>
-  {/if}
-  <Field
-    label={template ? 'Hide every item page from search' : 'Hide from search'}
-    type="boolean"
-    value={!!get('noindex')}
-    unsaved={changed('noindex')}
-    onvalue={(v) => set('noindex', v)}
-  />
-  <Hint flush>Noindex: search engines skip it and it leaves sitemap.xml.</Hint>
-  {#if !template}
-    <Field
-      edit="{file}#/meta/canonical"
-      label="Canonical URL (when this page copies another)"
-      placeholder={seo?.url || ''}
-      value={get('canonical')}
-      unsaved={changed('canonical')}
-      onvalue={(v) => set('canonical', v.trim())}
-    />
   {/if}
 
   {#if seo}
@@ -117,7 +101,7 @@
       >
       {#if seo.noindex}· <span class="seo__over">noindex: not in search</span>{/if}
     </Hint>
-    <h4 class="seo__head" id="{uid}-card">Share card</h4>
+    <h4 class="seo__head" id="{uid}-card">Social card</h4>
     <div class="seo__card" aria-labelledby="{uid}-card">
       {#if seo.src}
         <img
@@ -134,8 +118,26 @@
     </div>
   {/if}
 
+  <h4 class="seo__head">Advanced</h4>
+  <Field
+    label={template ? 'Hide every item page from search' : 'Hide from search'}
+    type="boolean"
+    value={!!get('noindex')}
+    unsaved={changed('noindex')}
+    onvalue={(v) => set('noindex', v)}
+  />
+  <Hint flush>Noindex: search engines skip it and it leaves sitemap.xml.</Hint>
+  {#if !template}
+    <Field
+      edit="{file}#/meta/canonical"
+      label="Canonical URL (when this page copies another)"
+      placeholder={seo?.url || ''}
+      value={get('canonical')}
+      unsaved={changed('canonical')}
+      onvalue={(v) => set('canonical', v.trim())}
+    />
+  {/if}
 </Collapsible>
-
 
 <style lang="scss">
   @use '../styles/mixins' as *;

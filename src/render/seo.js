@@ -7,14 +7,14 @@
  *   titleTemplate  every other page's title: "{page}" is the page's own title, "{site}" the
  *                  site name ("{page} | {site}", the default)
  *   description    the description of pages without their own
- *   ogImage        the share image of pages without their own
+ *   socialImage    the social image of pages without their own
  *   url            the site's address: canonical links, og:url, sitemap.xml
  *   robots         "index" (default) or "noindex": keeps the whole site out of search engines
  *   lang           <html lang> (also the editor's page)
  *   entityType     the home page's JSON-LD @type ("Person", the default; "Organization", ...)
  *   name           the site's name: og:site_name, JSON-LD, the editor's title
  * A page's own, in its file's "meta" (src/render/routes.js reads them into its route):
- *   title, description, image (an image: media/ path or R2 key), noindex, canonical
+ *   title, description, socialImage (an image: media/ path or R2 key), noindex, canonical
  * [param] pages: see routes.js (the item's name, summary and cover, then the template's meta).
  */
 import { altOf, isExternal, mediaUrl, imageOf } from './helpers.js';
@@ -49,7 +49,7 @@ export function fillTitle(site, page) {
 }
 
 /**
- * A share image: { url (absolute), width, height, alt } of image `src` (media/ path, R2 key or
+ * A social image: { url (absolute), width, height, alt } of image `src` (media/ path, R2 key or
  * URL), the size of the file the URL points at (from the image's sizes); null without one.
  */
 export function shareImage(ctx, src) {
@@ -74,7 +74,7 @@ export function seoOf(ctx, route) {
     title: route.title,
     description: route.description || '',
     url: absolute(site, route.canonical || path),
-    image: shareImage(ctx, route.image || site.ogImage),
+    image: shareImage(ctx, route.image || site.socialImage),
     noindex: !!route.noindex,
   };
 }

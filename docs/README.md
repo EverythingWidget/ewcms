@@ -17,7 +17,7 @@ the commands and the workspace. Breaking changes are in [CHANGELOG.md](../CHANGE
 | [pages-and-urls.md](pages-and-urls.md) | `routes.json`: every URL and its page, pattern routes, own page off |
 | [redirects.md](redirects.md) | Redirects (in `routes.json`) and how the editor keeps them up to date |
 | [contact-form.md](contact-form.md) | The Contact form widget, the Pages Function, Resend setup |
-| [seo.md](seo.md) | Titles, descriptions, share images, robots, sitemap |
+| [seo.md](seo.md) | Titles, descriptions, social images, robots, sitemap |
 | [embeds-and-cookie-banner.md](embeds-and-cookie-banner.md) | Map, Video, Embed; the cookie banner and Consent Mode |
 | [custom-code.md](custom-code.md) | Site-wide HTML/JS in `headEnd` / `bodyEnd` |
 | [images.md](images.md) | Image sizes, alt text and credits, Cloudflare R2 uploads, album accent |

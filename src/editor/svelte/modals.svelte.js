@@ -8,6 +8,7 @@ export const MODALS = [
   'widgets',
   'addPage',
   'makeSynced',
+  'pageSettings',
   'itemModal',
   'previewModal',
   'saveFailed',
@@ -69,6 +70,7 @@ export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
 
 export const openAddPage = () => openModal('addPage', {});
 
+export const openPageSettings = (params) => openModal('pageSettings', params);
 export const openMakeSynced = ({ file, at }) => openModal('makeSynced', { file, at });
 
 export const openItemModal = (params) =>

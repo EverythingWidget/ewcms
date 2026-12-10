@@ -12,6 +12,7 @@
   import WidgetsModal from './WidgetsModal.svelte';
   import AddPageModal from './AddPageModal.svelte';
   import MakeSyncedModal from './MakeSyncedModal.svelte';
+  import PageSettingsModal from './PageSettingsModal.svelte';
   import ItemModal from './ItemModal.svelte';
   import PreviewModal from './PreviewModal.svelte';
   import { isOpen, openFirstRun, openPublish, syncModals } from './modals.svelte.js';
@@ -232,6 +233,7 @@
   <WidgetsModal />
   <AddPageModal {live} {actions} />
   <MakeSyncedModal {live} />
+  <PageSettingsModal {live} {actions} />
   <ItemModal />
   <PreviewModal {live} />
   <SaveFailedModal />

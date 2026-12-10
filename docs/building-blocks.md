@@ -23,7 +23,7 @@ the markup again.
 
 ## One system: use it
 
-- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.tf` / `.tf__label`. `type` is `text` (default), `multiline`, `number`, `slider`, `date`, `select`, `seg`, `boolean`, `image`, `spot`, `none`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />`
+- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.tf` / `.tf__label`. `type` is `text` (default), `multiline`, `number`, `slider`, `date`, `select`, `seg`, `boolean`, `image`, `spot`, `none`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />` A `type="image"` Field can show what it falls back to while empty: `fallbackImage` (a media path, drawn dimmed in the thumb with its name) and `fallbackNote` (the line under it, e.g. “Using the site’s image”).
   ```svelte
   <script>import Field from './Field.svelte';</script>
   <Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />
@@ -139,7 +139,7 @@ the markup again.
   ```scss
   .row { transition: background-color var(--dur-fast); }
   ```
-- **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic. The small windows' `<dialog class="modal__box">`, title and buttons' footer are `Modal.svelte` (Add page, Make synced).
+- **A window that blocks the editor**: the modal stack, `modals.svelte.js`. Add the name to `MODALS`, a `<dialog class="modal__box">` with `{@attach modal('name')}`, open with `openModal('name', params)` or its `openX()` helper. Header: `ExplorerHead.svelte`. Never your own `<dialog>` logic. The small windows' `<dialog class="modal__box">`, title and buttons' footer are `Modal.svelte` (Add page, Make synced, Page / Template settings: `PageSettingsModal.svelte`, opened with `openPageSettings({ file, title })` from the gear on a Pages / Templates row and in the header (`.bh`); it holds the settings of a page or a template, never a tab).
   ```svelte
   <script>import Modal from './Modal.svelte'; import { openModal } from './modals.svelte.js';</script>
   <Modal name="addPage" title="Add page" onsubmit={add}><p>The form.</p></Modal>

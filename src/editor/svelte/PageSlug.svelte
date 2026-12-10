@@ -4,7 +4,14 @@
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import SlugField from './SlugField.svelte';
-  import { cleanSlug, isTemplate, pageIdOf, parentId, pidOfFile, slugProblem } from '../../render/files.js';
+  import {
+    cleanSlug,
+    isTemplate,
+    pageIdOf,
+    parentId,
+    pidOfFile,
+    slugProblem,
+  } from '../../render/files.js';
   import { routeByKey } from '../../render/route-table.js';
   import { pathOfId } from '../../render/routes.js';
   import { FIXED, pageIds } from '../lib/pages.js';
@@ -40,12 +47,14 @@
         ? `${pathOfId(current)} → ${pathOfId(slug)}: links follow, a redirect is added.`
         : isTemplate(slug)
           ? `One page per item: ${pathOfId(slug)}`
-          : `Its URL: ${pathOfId(slug)}`,
+          : '',
   );
   const missing = $derived(isTemplate(slug) && !source);
   // a page with pages one level under its slug can step aside: its URL opens the first of them
   const hasSubs = $derived(
-    !fixed && !isTemplate(current ?? '') && pageIds(files).some((k) => k !== current && !isTemplate(k) && parentId(k) === current),
+    !fixed &&
+      !isTemplate(current ?? '') &&
+      pageIds(files).some((k) => k !== current && !isTemplate(k) && parentId(k) === current),
   );
   const ownPage = $derived(files[file]?.ownPage !== false);
 

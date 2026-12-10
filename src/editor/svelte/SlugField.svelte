@@ -41,7 +41,8 @@
     />
     {@render children?.()}
   </div>
-  <Hint flush class={['slug__note', error && 'is-error']}>{error || note || ' '}</Hint>
+  {#if error || note}<Hint flush class={['slug__note', error && 'is-error']}>{error || note}</Hint
+    >{/if}
 </Field>
 {#if param}
   <Field

@@ -38,7 +38,7 @@ its pages, a warning line follows; a click opens the main widget on that param's
 editor such a page still has `unbuilt` routes to edit it on. The pages list and a page's view
 swap with a slide (`src/editor/lib/slide.js`).
 
-A page's tabs: **Sections**, **Page motion**, **Style**, **Settings**.
+A page's tabs: **Sections**, **Page motion**, **Style**. Its settings (Slug, then SEO) open in a dialog from the gear on its Pages row and at the end of its header (`PageSettingsModal.svelte`); a template's (Name, Whole item clickable) from its Templates row and its header the same way.
 
 ## Pages list
 

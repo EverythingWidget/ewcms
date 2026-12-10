@@ -112,7 +112,7 @@ of its `preview.from`, else a custom sample), as wide as in a List of `preview.c
   edits the phone areas. Only in the template's own editor: on a page a List is one widget. A
   clickable item takes no pointer in arrange mode; its widgets are found by pointer position
   (`lib/template-hit.js`).
-- **Settings**: **Name**, **Whole item clickable**, **Columns** (the preview's only).
+- **Template settings** (the gear at the end of the template's header, or on its Templates row): **Name**, **Whole item clickable**. **Columns** (the preview's only) sits above the preview.
 
 Save writes the template file; every List using it shows the change.
 

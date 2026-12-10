@@ -129,7 +129,7 @@ function checkSite(d) {
       title: 'string',
       titleTemplate: 'string',
       description: 'string',
-      ogImage: 'string',
+      socialImage: 'string',
       lang: 'string',
       entityType: 'string',
       social: 'array',
@@ -343,7 +343,7 @@ function checkMeta(meta) {
   return optional(meta, {
     title: 'string',
     description: 'string',
-    image: 'string',
+    socialImage: 'string',
     canonical: 'string',
     noindex: 'boolean',
   }).map((p) => `meta: ${p}`);

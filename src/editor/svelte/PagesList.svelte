@@ -4,7 +4,7 @@
   import PageRow from './PageRow.svelte';
   import AreaHead from './AreaHead.svelte';
   import Field from './Field.svelte';
-  import { openAddPage } from './modals.svelte.js';
+  import { openAddPage, openPageSettings } from './modals.svelte.js';
   import { ui, setMode } from './ui.svelte.js';
   import { toast } from './toasts.svelte.js';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
@@ -263,8 +263,6 @@
         disabled={busy}
         onclick={() => duplicate(r)}
       />
-    {:else}
-      <span class="prow__slot" aria-hidden="true"></span>
     {/if}
     {#if r.synced}
       <Button
@@ -293,8 +291,19 @@
         disabled={busy}
         onclick={() => ask(r)}
       />
-    {:else}
-      <span class="prow__slot" aria-hidden="true"></span>
+    {/if}
+    {#if (!r.part && !r.synced) || r.itemTemplate}
+      <Button
+        variant="ghost"
+        icon="gear"
+        aria-label="Settings of {r.title}"
+        title={r.itemTemplate ? 'Template settings' : 'Page settings'}
+        onclick={() =>
+          openPageSettings({
+            file: r.itemTemplate ? templateFile(r.id) : pageFileOf(r.id),
+            title: r.title,
+          })}
+      />
     {/if}
     {#if asking === r.id}
       {@const heavy = heavyOf(r)}
@@ -474,15 +483,6 @@
 
   .prow__tag.is-warn {
     color: var(--c-warning);
-  }
-
-  .prow__slot {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 24px;
-    color: var(--c-text-muted);
-    font-size: var(--fs-2xs);
   }
 
   .prow__flag {

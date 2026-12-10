@@ -13,7 +13,7 @@ const site = {
   url: 'https://example.com',
   title: 'Site home',
   description: 'The site.',
-  ogImage: 'a/share.jpg',
+  socialImage: 'a/share.jpg',
 };
 const media = {
   'a/share.jpg': {
@@ -77,7 +77,7 @@ test('a page: its meta, else the site defaults; canonical override', () => {
   const c = content({
     a: {},
     b: {
-      meta: { description: 'B.', image: 'b.jpg', canonical: '/a/', noindex: true },
+      meta: { description: 'B.', socialImage: 'b.jpg', canonical: '/a/', noindex: true },
     },
   });
   const a = seoOf(c, routeOf(c, '/a/'));
@@ -104,7 +104,7 @@ test('[param] pages: the item title, body and cover, then the template meta', ()
     'people/[person]': {
       ...paramPage('people/[person]', 'people'),
       section: 'People',
-      meta: { description: 'A person.', image: 'p.jpg' },
+      meta: { description: 'A person.', socialImage: 'p.jpg' },
     },
     'sources/people.json': {
       version: 1,
@@ -146,7 +146,7 @@ test('head: description, canonical, og, twitter card, robots, share image size; 
   assert.match(out.head, /og:image:width" content="960"[\s\S]*og:image:height" content="480"/);
   assert.match(out.head, /twitter:card" content="summary_large_image"/);
   assert.equal(out.lang, 'nl');
-  const bare = content({ home: {} }, { ogImage: undefined });
+  const bare = content({ home: {} }, { socialImage: undefined });
   const home = renderRoute(buildRoutes(bare).routes[0], bare);
   assert.doesNotMatch(home.head, /og:image/);
   assert.match(home.head, /twitter:card" content="summary"/);

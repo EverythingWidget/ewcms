@@ -164,7 +164,7 @@ test('editorWhere: where a value is, in editor terms', () => {
     'Home › Section 1 › Hero › Image 3',
   );
   assert.equal(w('sources/people.json', '/items/0/cover'), 'People › Noor Vermeer › Cover photo');
-  assert.equal(w('site.json', '/ogImage'), 'Site settings › Share image');
+  assert.equal(w('site.json', '/socialImage'), 'Site settings › Social image');
 });
 
 test('editorWhere: a header menu item is the header menu, "Header › Menu"', () => {

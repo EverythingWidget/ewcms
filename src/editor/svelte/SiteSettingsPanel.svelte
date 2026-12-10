@@ -48,11 +48,11 @@
   const TIPS = { name: nameTip, title: titleTip };
 </script>
 
-{#snippet nameTip()}<b>Site name</b>: your site's name, for the header's logo text, share cards and
+{#snippet nameTip()}<b>Site name</b>: your site's name, for the header's logo text, social cards and
   search engines. It also fills <b>{'{site}'}</b> in the other pages' titles, and is Home's title
   while <b>Home page title</b> (SEO) is empty.{/snippet}
 {#snippet titleTip()}<b>Home page title</b>: the browser tab and search result of your Home page,
-  used as written. Empty: the <b>Site name</b>. Home's own Title (its Settings tab) wins over both.{/snippet}
+  used as written. Empty: the <b>Site name</b>. Home's own Title (its page settings) wins over both.{/snippet}
 
 <section class="ed-body" aria-label="Site settings">
   <AreaHead id="site-settings" {actions} />
@@ -85,7 +85,7 @@
 
   <Collapsible key="site-settings:seo" title="SEO">
     <Hint>
-      What search engines and share cards show. Pages can set their own in their Settings tab; these
+      What search engines and social cards show. Pages can set their own in page settings; these
       are the defaults.
     </Hint>
     {#each SEO_SETTINGS as [key, label, type] (key)}

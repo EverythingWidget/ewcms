@@ -165,6 +165,7 @@ const MODALS = {
   widgets: 'WidgetsModal',
   addPage: 'AddPageModal',
   makeSynced: 'MakeSyncedModal',
+  pageSettings: 'PageSettingsModal',
   itemModal: 'ItemModal',
   previewModal: 'PreviewModal',
   saveFailed: 'SaveFailedModal',

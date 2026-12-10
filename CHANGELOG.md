@@ -8,6 +8,11 @@ say what a site must do before it bumps its pin.
 
 ### Breaking: what a site must do before bumping to the next release
 
+- **Breaking: the social image keys are `socialImage` (#45).** Before: `site.json` `"ogImage"` and
+  a page's `"meta": { "image": … }`. After: `"socialImage"` and `"meta": { "socialImage": … }`
+  (same values). Rename both keys in the site's content; the old ones are no longer read.
+  The editor calls it Social image / Social card (was Share image / Share card).
+
 - **Breaking: fields follow the widget's source (#32).**
   - **From URL reads the route's list.** Before: `"source": { "mode": "url", "from": "people",
     "where": {…} }`. After: `"source": { "mode": "url", "where": {…} }`; the list is the page

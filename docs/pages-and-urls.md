@@ -1,7 +1,7 @@
 # Pages and URLs
 
 Every URL of the site is one line in `content/routes.json`: the page's **slug** as a path, and
-the page it shows. The slug is the page's only URL (the editor's page settings › SEO › Slug);
+the page it shows. The slug is the page's only URL (the editor's page settings › Slug);
 the menu (`header.json`) links pages by id and never changes a URL. Page files sit side by side in `content/en/pages/`, each named after its stable `"id"`
 (`pages/pag-k3x9.json`, given when the page is made; the file name and `"id"` must match). A
 page file is a document of `"kind": "page"` and holds no URL: changing a slug, or which

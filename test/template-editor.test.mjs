@@ -204,22 +204,21 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
     main,
     /item\.kind === 'item-template' \|\| item\.kind === 'synced'\) bridge\.navigate\(item\.path\)/,
   );
-  // the panel: Widgets and Settings tabs, chips (formats) on each bound value
+  // the panel: one section (no tabs), its settings in the page settings dialog
   const panel = read('src/editor/svelte/TemplatePanel.svelte');
-  assert.match(panel, /\['widgets', 'Widgets'\],\s*\['settings', 'Settings'\]/);
   assert.doesNotMatch(panel, /'properties'|Style tab|<ListField|<TemplateGridRows/);
   assert.match(panel, /<SectionCard/);
   assert.match(panel, /<SectionToolbar addOnly/);
   assert.match(panel, /openWidgets\(\{ at: 0, types: typeTiles/);
   // Settings: Name, Whole item clickable, the preview line (not on Widgets). Columns
   // is a control above the preview frame (TemplateCols.svelte), not a Settings field.
-  assert.match(panel, /label="Whole item clickable"/);
-  assert.match(panel, /The whole item opens the item’s page/);
-  assert.match(panel, /Its name in a List’s Template picker/);
-  assert.match(panel, /Preview: the first item of /);
+  const dialog = read('src/editor/svelte/PageSettingsModal.svelte');
+  assert.match(dialog, /label="Whole item clickable"/);
+  assert.match(dialog, /The whole item opens the item’s page/);
+  assert.match(dialog, /Its name in a List’s Template picker/);
   assert.doesNotMatch(panel, /Image first|imageFirst/);
-  assert.match(panel, /set\('\/clickable', v\)/);
-  assert.match(panel, /set\('\/name', v\)/);
+  assert.match(dialog, /set\('\/clickable', v\)/);
+  assert.match(dialog, /set\('\/name', v\)/);
   assert.doesNotMatch(panel, /label="Columns"\s+type="seg"/);
   assert.doesNotMatch(panel, /preview\/columns/);
   const cols = read('src/editor/svelte/TemplateCols.svelte');
@@ -239,7 +238,6 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.match(cols, /previewWithColumns/);
   assert.match(cols, /edit=\{`\$\{file\}#\/preview\/columns`\}/);
   assert.match(panel, /setWidgets = \(next\) => set\(ITEM_WIDGETS, next, true\)/);
-  assert.match(panel, /tab === 'settings'/);
   assert.match(read('src/editor/svelte/TemplateWidgetFields.svelte'), /formats/);
   assert.match(
     read('src/editor/svelte/ContentPanel.svelte'),

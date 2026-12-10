@@ -203,7 +203,7 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
   );
   assert.equal(pagePaletteEdit({}, 1, 'red'), null);
   const c = read('editor/svelte/ContentPanel.svelte');
-  assert.match(c, /\['page-motion', 'Page motion'\],\s*\['style', 'Style'\],\s*\['page-settings', 'Settings'\],/);
+  assert.match(c, /\['page-motion', 'Page motion'\],\s*\['style', 'Style'\],\s*\];/);
   assert.match(c, /shownTab === 'style'\}\s*<PageStylePanel \{live\} \{file\} \/>/);
   const s = read('editor/svelte/PageStylePanel.svelte');
   // each slot is a card (ColorSlot.svelte): follows the site = "Site color · #hex", else "Custom · #hex"

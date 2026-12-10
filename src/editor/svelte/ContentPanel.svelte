@@ -28,7 +28,6 @@
   import SectionsList from './SectionsList.svelte';
   import SectionToolbar from './SectionToolbar.svelte';
   import { locate } from '../reveal.js';
-  import SeoSection from './SeoSection.svelte';
   import { openSources, openWidgets } from './modals.svelte.js';
   import { allFields, contentGroups, groupFor } from './content-groups.js';
   import { splitEdit } from '../../render/helpers.js';
@@ -82,7 +81,6 @@
     ['sections', 'Sections'],
     ['page-motion', 'Page motion'],
     ['style', 'Style'],
-    ['page-settings', 'Settings'],
   ];
   const isPage = $derived(!!file && ui.target.kind === 'page');
   const isHeader = $derived(ui.target?.id === 'header');
@@ -283,8 +281,6 @@
           <PageMotionPanel {live} {actions} {file} />
         {:else if isPage && shownTab === 'style'}
           <PageStylePanel {live} {file} />
-        {:else if isPage && shownTab === 'page-settings'}
-          <SeoSection {live} {file} {actions} />
         {:else if ui.target.id === 'header'}
           <HeaderPart {live} {actions} tab={headerTab} />
         {:else}

@@ -15,7 +15,7 @@ point at pages, not at redirects.
 
 The editor keeps them up to date by itself (`src/render/redirects.js`):
 
-- **Change a page's slug** (page settings › SEO › Slug): its old path redirects to the new one
+- **Change a page's slug** (page settings › Slug): its old path redirects to the new one
   (routes.json changes, no page file moves); a pattern page's item pages with one pattern per
   level. Only that page moves. Links by id need nothing.
 - **Rename a param** (`people/[person]` → `people/[model]`): the URLs stay, so no redirect;

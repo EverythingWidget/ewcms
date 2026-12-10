@@ -1,7 +1,5 @@
 <script>
   import { ui, selectWidgets, openPopup } from './ui.svelte.js';
-  import Field from './Field.svelte';
-  import Tabs from './Tabs.svelte';
   import SectionCard from './SectionCard.svelte';
   import SectionToolbar from './SectionToolbar.svelte';
   import { openWidgets } from './modals.svelte.js';
@@ -44,14 +42,6 @@
       )
       .map((p) => [p.key, p.label || p.key]),
   );
-  const TABS = [
-    ['widgets', 'Widgets'],
-    ['settings', 'Settings'],
-  ];
-  const tab = $derived.by(() => {
-    const v = ui.sections[`tpltab:${id}`];
-    return TABS.some(([t]) => t === v) ? v : 'widgets';
-  });
   const set = (ptr, value, structure = false) =>
     live.store.set(file, ptr, value, { source: 'panel', structure });
   const setWidgets = (next) => set(ITEM_WIDGETS, next, true);
@@ -89,7 +79,6 @@
     if (d?.onePerTemplate && widgets.some((w) => ofType(w)?.onePerTemplate)) return true;
     return false;
   };
-  const locksClickable = $derived(widgets.some((w) => ofType(w)?.clearsClickable));
   const card = $derived({
     id: section?.id || 'sec-tpl',
     name: (typeof tpl?.name === 'string' && tpl.name.trim()) || '',
@@ -114,24 +103,15 @@
   }
 </script>
 
-<Tabs
-  tabs={TABS}
-  value={tab}
-  onpick={(v) => (ui.sections[`tpltab:${id}`] = v)}
-  label="Template"
-  class="page-tabs"
-/>
-{#if tab === 'widgets' && tpl}
-  <SectionToolbar addOnly {live} {file} {bridge} onadd={addWidget} />
+{#if tpl}
+  <SectionToolbar addOnly {live} {file} {bridge} onadd={addWidget} cardName={card.name} />
 {/if}
 <section class="ed-body tp" data-template-panel={id}>
   {#if !tpl}
     <Hint>That template no longer exists.</Hint>
-  {:else if tab === 'widgets'}
+  {:else}
     {#if outer}
-      <Hint>
-        This template is shown inside another List: a list here would be a third level
-      </Hint>
+      <Hint>This template is shown inside another List: a list here would be a third level</Hint>
     {/if}
     <SectionCard
       {live}
@@ -145,32 +125,6 @@
       onreorder={(from, to) => setWidgets(moveStack(widgets, from, to))}
       unsaved={live.changed(file, ITEM_WIDGETS)}
     />
-  {:else if tab === 'settings'}
-    <Field
-      edit={`${file}#/name`}
-      label="Name"
-      value={tpl.name}
-      help="Its name in a List’s Template picker"
-      unsaved={live.changed(file, '/name')}
-      onvalue={(v) => set('/name', v)}
-    />
-    <Field
-      edit={`${file}#/clickable`}
-      label="Whole item clickable"
-      type="boolean"
-      value={!locksClickable && tpl.clickable !== false}
-      disabled={locksClickable}
-      help={locksClickable
-        ? 'An item that opens can’t also be a link'
-        : 'The whole item opens the item’s page.'}
-      unsaved={live.changed(file, '/clickable')}
-      onvalue={(v) => set('/clickable', v)}
-    />
-    <Hint>
-      {from
-        ? `Preview: the first item of ${schema?.label || from}`
-        : 'Preview: a sample item (no source)'}
-    </Hint>
   {/if}
 </section>
 

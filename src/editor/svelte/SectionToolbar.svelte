@@ -19,7 +19,7 @@
     toggleSection,
   } from '../layout-ops.js';
 
-  let { live, file, bridge, onsection, onadd, addOnly = false } = $props();
+  let { live, file, bridge, onsection, onadd, addOnly = false, cardName = '' } = $props();
 
   const sections = $derived.by(() => {
     const list = live.current(file)?.sections;
@@ -138,13 +138,16 @@
     {/if}
     <Button variant="ghost" icon="trash" aria-label="Delete {them}" onclick={removeGroup} />
   {:else if addOnly}
+    <p class="stb__name">{cardName || 'Card'}</p>
+    <span class="stb__gap"></span>
     <Button
       variant="ghost"
       icon="plus"
       aria-haspopup="dialog"
       aria-label="Add widget"
-      onclick={() => onadd(0)}>Add widget</Button
-    >
+      title="Add widget"
+      onclick={() => onadd(0)}
+    />
   {:else if many.length > 1 && !group}
     <p class="stb__count">{many.length} sections</p>
     <span class="stb__gap"></span>

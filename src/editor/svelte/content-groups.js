@@ -18,7 +18,7 @@ export const SEO_SETTINGS = [
   ['title', 'Home page title (in full)', 'text'],
   ['titleTemplate', 'Title of other pages: {page} is the page, {site} the site name', 'text'],
   ['description', 'Description (pages without their own)', 'multiline'],
-  ['ogImage', 'Share image (pages without their own)', 'image'],
+  ['socialImage', 'Social image (pages without their own)', 'image'],
   ['url', 'Site URL (canonical links, og:url, sitemap.xml)', 'text'],
 ];
 
