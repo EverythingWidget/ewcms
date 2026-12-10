@@ -1,4 +1,6 @@
 // List step 8: the template editor (Templates, content/templates/tpl-….json).
+import { widgetBox } from '../src/editor/toolbar-place.js';
+import { previewDoc } from './helpers/toolbar-preview.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
@@ -398,7 +400,7 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
   assert.match(list, /ed: itemEd\(editFile, j, filled\)/);
 
   const bar = read('src/editor/svelte/WidgetToolbar.svelte');
-  assert.match(bar, /data-tw="\$\{CSS\.escape\(id\)\}"/);
+  assert.equal(widgetBox(previewDoc({ template: true }), 'wdg-a')?.box.x, 110);
   assert.match(bar, /sampleSource\(live\.content, live\.current\(where\.file\)\)/);
   assert.match(bar, /tplExtras/);
   assert.match(read('src/editor/preview-pointer.js'), /closest\('\[data-tw\], \[data-widget\]'\)/);

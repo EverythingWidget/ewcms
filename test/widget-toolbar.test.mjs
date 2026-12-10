@@ -2,6 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { widgetBox } from '../src/editor/toolbar-place.js';
+import { previewDoc } from './helpers/toolbar-preview.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 const bar = readFileSync(
@@ -113,8 +115,10 @@ test('every widget gets the toolbar: divider (text only), Auto, its size', () =>
 });
 
 test('the toolbar stays mounted while a widget is dragged', () => {
+  // shown hides it with a class (is-hidden), it is not removed
   assert.match(bar, /const shown = \$derived\(!!\(where && widget && pos\)\);/);
-  assert.match(bar, /if \(drag !== dragging\) dragging = drag;/);
+  assert.match(bar, /!shown && 'is-hidden'/);
+  assert.equal(widgetBox(previewDoc({ hold: 'resize' }), 'wdg-a').dragging, true);
 });
 
 test('while resizing the bar is see-through for the pointer', () => {
@@ -123,9 +127,8 @@ test('while resizing the bar is see-through for the pointer', () => {
 });
 
 test("a press on a widget's body hides the toolbar in place; a resize keeps it", () => {
-  assert.match(bar, /getAttribute\('data-flow-hold'\)/);
-  assert.match(bar, /hold === 'move'/);
-  assert.match(bar, /if \(move !== moving\) moving = move;/);
+  assert.equal(widgetBox(previewDoc({ hold: 'move' }), 'wdg-a').moving, true);
+  assert.equal(widgetBox(previewDoc({ hold: 'resize' }), 'wdg-a').moving, false);
   assert.match(bar, /moving && 'is-moving'/);
   assert.match(bar, /&\.is-moving \{\s*visibility: hidden;\s*pointer-events: none;\s*\}/);
   assert.doesNotMatch(bar, /&\.is-moving \{[^}]*display:\s*none/);

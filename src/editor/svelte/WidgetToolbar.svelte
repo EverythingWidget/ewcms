@@ -33,7 +33,8 @@
   import { sizeOf } from '../../render/layout/index.js';
   import { hasFitWidth, hasScaleToFit, scaledToFit } from '../../render/layout/type.js';
   import { autoPatch, scaleHint, scalePatch, shownRows } from '../widget-layout.js';
-  import { shownPlace, tagParts } from '../widget-tag.js';
+  import { tagParts } from '../widget-tag.js';
+  import { barPlace, widgetBox } from '../toolbar-place.js';
 
   let { live, bridge } = $props();
 
@@ -72,34 +73,13 @@
     if (!where) return void (box = null);
     const id = where.id;
     const tick = () => {
-      const doc = bridge.doc;
-      const frame = doc?.defaultView?.frameElement;
-      const el =
-        doc?.querySelector(`[data-tw="${CSS.escape(id)}"]`) ||
-        doc?.querySelector(`[data-widget="${CSS.escape(id)}"]`);
-      const stage = frame?.parentElement;
-      if (!el || !stage) return void (box = null);
-      const r = el.getBoundingClientRect();
-      const f = frame.getBoundingClientRect();
-      const s = stage.getBoundingClientRect();
-      const next = {
-        x: Math.round(f.left - s.left + r.left),
-        y: Math.round(f.top - s.top + r.top),
-        w: Math.round(r.width),
-        h: Math.round(r.height),
-        frameTop: Math.round(f.top - s.top),
-        frameBottom: Math.round(f.bottom - s.top),
-        frameLeft: Math.round(f.left - s.left),
-        frameRight: Math.round(f.right - s.left),
-      };
-      if (!box || Object.keys(next).some((k) => next[k] !== box[k])) box = next;
-      const p = shownPlace(el, doc.defaultView);
+      const r = widgetBox(bridge.doc, id);
+      if (!r) return void (box = null);
+      if (!box || Object.keys(r.box).some((k) => r.box[k] !== box[k])) box = r.box;
+      const p = r.place;
       if (!place || ['col', 'span', 'row', 'rows'].some((k) => p[k] !== place[k])) place = p;
-      const hold = doc.documentElement.getAttribute('data-flow-hold');
-      const drag = hold !== null;
-      if (drag !== dragging) dragging = drag;
-      const move = hold === 'move';
-      if (move !== moving) moving = move;
+      if (r.dragging !== dragging) dragging = r.dragging;
+      if (r.moving !== moving) moving = r.moving;
     };
     tick();
     return bridge.onFrame(tick);
@@ -125,30 +105,7 @@
     const rows = shownRows(bridge.doc, where.id, widget, ui.viewport === 'phone', NEW_ROWS);
     setWidget(live.store, where.file, where.at, where.j, autoPatch(!auto, rows));
   };
-  const BAR_H = 40;
-  const CIRCLE_CLEAR = 24;
-  const pos = $derived.by(() => {
-    if (!box) return null;
-    const x = Math.min(
-      Math.max(box.x, box.frameLeft + 8),
-      Math.max(box.frameLeft + 8, box.frameRight - 8 - barW),
-    );
-    const gap = CIRCLE_CLEAR;
-    const above = box.y - BAR_H - gap;
-    const below = box.y + box.h + gap + 4;
-    let y;
-    let flip = false;
-    let side = 'inside';
-    if (above >= box.frameTop + 8) {
-      y = above;
-      side = 'above';
-    } else if (below + BAR_H <= box.frameBottom - 8) {
-      y = below;
-      flip = true;
-      side = 'below';
-    } else y = Math.max(box.frameTop + 8, box.y + 8);
-    return { x, y, flip, side };
-  });
+  const pos = $derived(barPlace(box, barW));
 
   $effect(() => {
     const side = where && widget && pos ? pos.side : null;
