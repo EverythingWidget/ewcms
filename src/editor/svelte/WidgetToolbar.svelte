@@ -555,6 +555,21 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-1);
+    // over another widget: only its controls take the pointer, the rest lets the click through
+    pointer-events: none;
+
+    // the bar's own background lets clicks through; its controls take them
+    .widget-toolbar__bar {
+      pointer-events: none;
+
+      > :global(*) {
+        pointer-events: auto;
+      }
+    }
+
+    .widget-toolbar__pop {
+      pointer-events: auto;
+    }
 
     &.is-hidden {
       visibility: hidden;
