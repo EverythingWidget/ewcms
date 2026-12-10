@@ -164,7 +164,7 @@ test('the delete dialog of a linked page defaults to the 404 page; the op names 
   assert.ok(dialog, 'a linked page asks where its links go');
   assert.match(dialog.textContent, /404 page/);
   assert.match(dialog.textContent, /No redirect: its URL shows the 404 page/);
-  dialog.querySelector('.ask-btns button').click();
+  [...dialog.querySelectorAll('.ask-btns button')].find((b) => b.textContent.trim() === 'Delete').click();
   flushSync();
   assert.deepEqual(ops, [{ op: 'delete', id: 'pag-abou', redirect: null }]);
   list.done();

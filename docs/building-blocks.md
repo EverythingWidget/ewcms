@@ -100,7 +100,7 @@ the markup again.
   <script>import ErrorRow from './ErrorRow.svelte';</script>
   <ErrorRow message={msg} />
   ```
-- **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.tf__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 20px. A card or row delete confirm is the shared danger Button with the text Delete, then a normal Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/button-unify.test.mjs`.
+- **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.tf__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 20px. A card or row delete confirm is a normal Cancel, then the shared danger Button with the text Delete, and it opens with the focus on Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/button-unify.test.mjs`.
   ```svelte
   <script>import Button from './Button.svelte';</script>
   <Button variant="primary" label="Publish" onclick={publish} />
@@ -207,6 +207,26 @@ the markup again.
   ```scss
   @use '../styles/mixins' as *;
   .row { @include row-actions('.row__actions > :global(.btn)'); }
+  ```
+
+- **A small uppercase heading (#63)**: the `heading-caps`, `label-caps` and `micro-caps` mixins in
+  `src/editor/styles/_mixins.scss`. `heading-caps` for a group or bar heading (`--fs-sm`, 0.1em,
+  500), `label-caps` for a small label next to a value (`--fs-xs`, 0.08em), `micro-caps` for a
+  heading in a popover or dense toolbar (`--fs-2xs`, 0.08em). Tabs, segments and buttons keep
+  0.06em. Guard: `test/editor-controls-63.test.mjs`.
+
+  ```scss
+  @use '../styles/mixins' as *;
+  .group__head { @include heading-caps; }
+  ```
+
+- **A panel's back arrow (#63)**: `BackHead.svelte`'s default icon-only `arrow-left` Button, the
+  label only as `aria-label` / `title`. Window heads (`ExplorerHead`) and popovers keep the ghost
+  arrow. Guard: `test/editor-controls-63.test.mjs`.
+
+  ```svelte
+  <script>import Button from './Button.svelte';</script>
+  <Button icon="arrow-left" aria-label="Back to the sections" title="Back to the sections" onclick={onback} />
   ```
 
 - **The name the editor shows for a file or an image**: `editorName(file)` and `editorNames(files)` in `src/editor/lib/editor-name.js`. Each thing by its name in the editor: a source’s schema label (People), a page’s title (Home), a template’s name, a shared file by its area (Site settings, Theme, Header…). Never the folder it is stored in (`content/`, `content/en/`, `sources/`). `imageName(key, keys)` is an image’s file name (`01.jpg`), with its folder in front only when another image has the same file name (`daan-okafor/01.jpg`); `imageKeys(media)` lists the keys. `editorWhere(file, ptr)` says where a value is in editor terms ("About › Section 1 › Image": the page's editor name, the section number, the widget's type label), never a content pointer ("sections / #1 / widgets / #1 / src"); `labelFor` (content-groups.js) is the same helper for the preview. A second line that would only repeat a source’s file name shows the item count instead: `itemCount(n)` (“4 items”, “1 item”). The root breadcrumb of Sources and Media is gone (the title says it): `ExplorerHead` draws no breadcrumb row when `crumbs` is empty. Publish (`PubFiles.svelte`) is the one place a repo path stays: its list is what git commits. Guard: `test/editor-name.test.mjs`.

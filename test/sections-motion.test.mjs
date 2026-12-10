@@ -158,7 +158,7 @@ test('animated elements: under their widget, each with its motion editor', () =>
   assert.match(me, /\.elist--nested \{\s*margin: var\(--space-1\) 0 0 40px;/);
   // the editor's back button closes it (no preview pick any more)
   const ae = src('AnimEditor.svelte');
-  assert.match(ae, /onclick=\{clearAnim\}>Elements<\/Button>/);
+  assert.match(ae, /aria-label="Back to the elements"[\s\S]*?onclick=\{clearAnim\}\s*\/>/);
   assert.doesNotMatch(ae, /pickElement/);
   assert.equal(
     existsSync(new URL('../src/editor/svelte/MotionPanel.svelte', import.meta.url)),

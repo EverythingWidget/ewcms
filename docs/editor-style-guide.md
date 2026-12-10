@@ -226,19 +226,27 @@ caret, crumbs…, 26 files).
   locate · eye · copy · ↓ · ↑ · trash, then ⋯ (Hide section / Show section, Duplicate, Make synced…). In the
   template editor (`addOnly`) it shows only the card name and +. (#45: an earlier comment put + and
   the gear there; the mockup feedback moved the gear to the top bar, and v3 was approved that way.)
-- **Delete confirm:** over the row, the question, then the danger **Delete** (with trash icon) and
-  a default **Cancel** (`PagesList`; `SourcesModal`; `MediaModal`).
+- **Delete confirm (#63, settled):** over the row or in the window header, the question, then
+  **Cancel** (default) and the danger **Delete** (with trash icon), in that order everywhere
+  (`PagesList` both row confirms, `SourcesModal`, `MediaModal`). It opens with the keyboard focus
+  on **Cancel**. Guard: `test/editor-controls-63.test.mjs`.
+- **Delete policy (#63):** by default a delete shows an **Undo toast** (sections and widgets
+  already did; ListField items, redirects, backdrop images and menu links now do too). A confirm
+  is only for a delete that can't be undone or affects other pages or URLs: pages (with the
+  redirect choice) and shared items (Sources items, Media in use).
 
-- **⚑ Variants: back arrow.** A default Button in `BackHead` (panel heads), a ghost one in
-  `ExplorerHead` (windows), `ViewTop` and `ColorElement`, and a labelled default one in
-  `AnimEditor` (`← Elements`).
+- **✓ Settled (#63): back arrow.** A **panel head** back arrow is `BackHead`'s: a default
+  icon-only Button, its label only as `aria-label` / `title` (`BackHead`, `ViewTop`, `AnimEditor`,
+  `AnimLibrary`). A **window head** (`ExplorerHead`) and a **popover** (`ColorElement`) keep the
+  ghost arrow. Guard: `test/editor-controls-63.test.mjs`.
 - **⚑ Variants: the gear.** Default in the `.bh` (PageHead); ghost on Pages rows and in the
   section toolbar (twice: group and single).
-- **⚑ Variants: close.** Ghost × icon in window headers (`ExplorerHead`, `Toasts` "Dismiss"),
-  a labelled default **Close** in Page settings and Publish (after publishing), and **OK** in
-  SaveFailed.
-- **⚑ Variants: duplicate icon.** `copy` on Button (`PagesList`, `SectionToolbar`) and
-  `fa-clone` in `PagesList` row markup.
+- **✓ Settled (#63): close wording.** A labelled closing button says **Close** (Page settings,
+  Publish after publishing, SaveFailed). The ghost × icon in window headers (`ExplorerHead`,
+  `Toasts` "Dismiss") is the icon form of the same action.
+- **✓ Settled (#63): duplicate icon.** `copy` everywhere (`PagesList`, `SectionToolbar`,
+  `TemplateActions`). `fa-clone` in `PagesList` is not a Duplicate button: it marks an "item
+  template" row.
 
 ---
 
@@ -261,8 +269,19 @@ caret, crumbs…, 26 files).
   `SectionCard` is built on Card; its widgets are 48px rows.
 - **Section label in a pane:** `.pane__head` (uppercase `--fs-sm` 500, 0.1em, 32px).
 
-**⚑ Variants: small uppercase headings.** At least 11 combinations of size, letter-spacing and
-weight:
+**✓ Settled (#63): small uppercase headings.** Three mixins in `_mixins.scss`:
+
+| Mixin | Size | Tracking | Weight | Used by |
+| --- | --- | --- | --- | --- |
+| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.stb__count`, `.stb__hint`, `.pl-head__title`, `.media-detail__title`, `.sources-item__title`, `.sources-list__head`, `.seo__head` |
+| `label-caps` | `--fs-xs` | 0.08em | — | `.ph__label`, `.bs__title`, `.bs__and`, `.curtain-timeline__name`, `.anim__src` |
+| `micro-caps` | `--fs-2xs` | 0.08em | — | `.pov__head`, `.btb__grp`, `.sty--label`, `.props-head`, WidgetMotion `thead th` |
+
+Tabs, segments and buttons keep their own uppercase with 0.06em. Not headings, left as they are:
+the Position picker's control (0.04em), the hex input's uppercase, and small non-uppercase
+letter-spacing (0.04em, 0.02em). Guard: `test/editor-controls-63.test.mjs`.
+
+Before #63 there were 11+ combinations:
 
 - `.pane__head`: `fs-sm`, 0.1em, 500
 - `Card` bar: `fs-base`, 0.1em, 500
@@ -287,7 +306,7 @@ weight:
 | Page / template / synced row | `PageRow` (in `PagesList`) | min 48px | `lg` | `--c-page-card` |
 | Click-to-open row (areas, Sources, Media, Theme, Custom code, item and preview pickers) | `ListItemRow` (`tone` area / modal) | min 48px | `lg` | `--c-page-card` (area tone) |
 | Widget row in a section card | `WidgetRow` (`.brow`) | min 48px | `md` | `--c-widget-card` |
-| Value list (links, menu, items) | `ListField` | — | — | — |
+| Value list (links, menu, items) | `ListField` | — | `md` (item card, #63; was `xl`) | — |
 | Image list | `ImageList` | — | — | — |
 
 - Drag reorder: the grip (`fa-grip-vertical`) and the `drop-line` mixin (a 2px accent line in
@@ -464,13 +483,16 @@ Gaps listed in the `docs/design-system` draft (4 Dec) that **no longer hold on m
 - Header status dot 8px and omitted: now the 6px `unsaved-dot`, hidden with its room kept.
 
 Still true: some controls are not 32px (Switch 32×20, ColorElement steppers 20px, compact
-Select 24px, SectionToolbar 40px row).
+Select 24px, label-row buttons 24px, ListField grip 24px, timeline track 28px, ease preview
+36/52px, SectionToolbar 40px row, media-foot and widgets-foot 56px).
 
 ---
 
 ## Variant count
 
-**29 places** do one thing in more than one way (the ⚑ items above):
+**25 places** still do one thing in more than one way (the ⚑ items above). #63 settled four:
+back arrow (by place: panel head, window head, popover), close wording, duplicate icon, and small
+uppercase headings (three mixins).
 
 | # | Topic | Section |
 | --- | --- | --- |
@@ -485,11 +507,11 @@ Select 24px, SectionToolbar 40px row).
 | 9 | Explaining a field: help, tip, a Hint after it, placeholder | Fields |
 | 10 | Placeholder wording | Fields |
 | 11 | Hand-made `tf__input` in modals | Fields |
-| 12 | Back arrow: default, ghost, labelled | Buttons |
+| 12 | ~~Back arrow: default, ghost, labelled~~ ✓ settled (#63) | Buttons |
 | 13 | Gear: default vs ghost | Buttons |
-| 14 | Close: ×, Close, OK | Buttons |
-| 15 | Duplicate icon: `copy` vs `fa-clone` | Buttons |
-| 16 | Small uppercase headings (11+ size/spacing combos) | Headers |
+| 14 | ~~Close: ×, Close, OK~~ ✓ settled (#63) | Buttons |
+| 15 | ~~Duplicate icon: `copy` vs `fa-clone`~~ ✓ settled (#63) | Buttons |
+| 16 | ~~Small uppercase headings (11+ size/spacing combos)~~ ✓ settled (#63) | Headers |
 | 17 | Group heading inside a panel | Headers |
 | 18 | Five row components | Lists |
 | 19 | Row radius `lg` vs `md` | Lists |

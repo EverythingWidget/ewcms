@@ -32,6 +32,19 @@ async function boot() {
       ].map((k) => [k, window[k]]),
     ),
   });
+  // linkedom has no focus: track the element focus() was called on as document.activeElement
+  let focusedEl = null;
+  const HTMLElement = window.HTMLElement;
+  HTMLElement.prototype.focus = function () {
+    focusedEl = this;
+  };
+  HTMLElement.prototype.blur = function () {
+    if (focusedEl === this) focusedEl = null;
+  };
+  Object.defineProperty(document, 'activeElement', {
+    configurable: true,
+    get: () => focusedEl || document.body,
+  });
   // linkedom has no Web Animations: Svelte transitions (grow) call element.animate
   window.Element.prototype.animate ??= () => ({ cancel() {}, finished: Promise.resolve() });
   // linkedom calls a listener with `this` unset to the node it was added on: Svelte's delegated

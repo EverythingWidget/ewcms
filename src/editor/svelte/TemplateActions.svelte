@@ -65,7 +65,7 @@
 <div class="ta">
   <div class="ta__actions">
     <Button
-      icon="clone"
+      icon="copy"
       title="Copy this template into a new one of the site's"
       disabled={duplicating || !canDuplicate}
       onclick={duplicate}

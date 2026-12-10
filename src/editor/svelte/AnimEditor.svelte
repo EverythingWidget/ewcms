@@ -69,7 +69,7 @@
 </script>
 
 <div class="msel__head">
-  <Button icon="arrow-left" onclick={clearAnim}>Elements</Button>
+  <Button icon="arrow-left" aria-label="Back to the elements" title="Back to the elements" onclick={clearAnim} />
   <h3 class="msel__title">{sel.id}</h3>
 </div>
 
@@ -177,10 +177,8 @@
   }
 
   .anim__src {
-    font-size: var(--fs-xs);
+    @include label-caps;
     line-height: 12px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-pill);
     color: var(--c-text-faint);

@@ -6,7 +6,7 @@
 </script>
 
 <div class="top">
-  <Button variant="ghost" icon="arrow-left" title="Back to the sections" onclick={onback}>Back</Button>
+  <Button icon="arrow-left" aria-label="Back to the sections" title="Back to the sections" onclick={onback} />
   <Button
     variant="ghost"
     icon="location-crosshairs"

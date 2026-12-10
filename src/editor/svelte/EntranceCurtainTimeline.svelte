@@ -305,9 +305,7 @@
   }
 
   .curtain-timeline__name {
-    font-size: var(--fs-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include label-caps;
     color: var(--c-text-muted);
   }
 

@@ -461,8 +461,7 @@
     justify-content: space-between;
     padding: 0 var(--space-2) var(--space-3);
     @include muted;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include heading-caps;
   }
 
   .sources-list__items {
@@ -488,6 +487,7 @@
     .sources-item__title {
       flex: 1;
       min-width: 0;
+      @include heading-caps;
     }
   }
 
@@ -498,10 +498,7 @@
 
   .sources-item__title {
     margin: 0;
-    font-size: var(--fs-base);
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    @include heading-caps;
     color: var(--c-text);
   }
 </style>

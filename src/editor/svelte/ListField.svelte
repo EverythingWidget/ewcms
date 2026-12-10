@@ -106,7 +106,7 @@
     min-width: 0;
     @include stack(var(--gap-items));
     padding: var(--space-2);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-md);
     border: 1px solid var(--c-line-strong);
   }
 

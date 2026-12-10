@@ -375,9 +375,7 @@
   .bs__title {
     @include muted;
     margin: 0;
-    font-size: var(--fs-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include label-caps;
   }
 
   .bs__rules {
@@ -393,9 +391,7 @@
     @include muted;
     flex: none;
     width: 40px;
-    font-size: var(--fs-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include label-caps;
   }
 
   .bs__param {

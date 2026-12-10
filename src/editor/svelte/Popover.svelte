@@ -225,9 +225,7 @@
   .pov :global(.pov__head) {
     padding: var(--space-1) var(--space-1) 0;
     color: var(--c-text-soft);
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include micro-caps;
     white-space: nowrap;
   }
 </style>

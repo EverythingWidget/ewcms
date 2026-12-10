@@ -740,9 +740,7 @@
   .btb__grp {
     padding: var(--space-2) var(--space-2) var(--space-1);
     color: var(--c-text-soft);
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include micro-caps;
   }
 
   .btb__hint {
@@ -800,9 +798,7 @@
   }
 
   .sty--label {
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include micro-caps;
   }
 
   .sty--small {

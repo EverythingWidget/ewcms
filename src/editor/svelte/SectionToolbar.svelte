@@ -271,10 +271,8 @@
   .stb__count {
     margin: 0;
     color: var(--c-widget-accent);
-    font-size: var(--fs-sm);
-    letter-spacing: 0.1em;
+    @include heading-caps;
     line-height: 24px;
-    text-transform: uppercase;
   }
 
   .stb__name {
@@ -294,10 +292,8 @@
   .stb__hint {
     @include muted;
     margin: 0;
-    font-size: var(--fs-sm);
-    letter-spacing: 0.1em;
+    @include heading-caps;
     line-height: 24px;
-    text-transform: uppercase;
   }
 
   .stb__more {

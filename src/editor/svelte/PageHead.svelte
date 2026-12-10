@@ -233,9 +233,7 @@
   .ph__label {
     @include muted;
     flex: none;
-    font-size: var(--fs-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include label-caps;
   }
 
   .ph__val {

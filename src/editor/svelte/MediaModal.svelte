@@ -809,10 +809,7 @@
     min-width: 0;
     margin: 0;
     @include ellipsis;
-    font-size: var(--fs-base);
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    @include heading-caps;
     color: var(--c-text);
   }
 

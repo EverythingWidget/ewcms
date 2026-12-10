@@ -42,12 +42,11 @@ Read only when a mock restyles something: the rules every mock follows, and how 
   `#ffcf7a`; the editor's one unsaved-changes dot, `unsaved-dot` in `_mixins.scss`), after the
   title, its room always kept (hidden while saved), so nothing shifts. The header's status dot is
   the same 6px dot: yellow with unsaved or unpublished changes, green when all is published.
-- Delete: over the card at its size and 12px corners, opaque, red border, the question (one
-  line) at the top, Delete (the shared danger Button, text “Delete”, 32px) then Cancel (a normal
-  Button) at the bottom left, 8px in on every side (never scrolls). A widget's: one line over its
-  48px row, its 8px corners, the question 12px in, the buttons 12px from the top, bottom and right.
+- Delete: sections and widgets delete at once with an Undo toast. A delete confirm is only for a
+  delete that can't be undone or affects other pages or URLs (a page, a shared Sources or Media
+  item): the question, then Cancel (a normal Button) and Delete (the shared danger Button, 32px),
+  focus on Cancel (#63).
 - Cards: top level (section, Settings, pages list rows) `--radius-lg` 12px; nested (widget
   rows) `--radius-md` 8px. A collapsible card's caret is at its bar's right end.
 
 ![Section card states](section-card-states.png)
-![Delete confirm](section-card-delete.png)

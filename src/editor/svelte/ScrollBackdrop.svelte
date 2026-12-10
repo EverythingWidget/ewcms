@@ -2,6 +2,7 @@
   import { plural } from '../lib/format.js';
   import Field from './Field.svelte';
   import ImageList from './ImageList.svelte';
+  import { undoToast } from './toasts.svelte.js';
   import { openMedia } from './media.svelte.js';
   import {
     BACKDROP_DEFAULTS,
@@ -65,6 +66,7 @@
     const list = [...images];
     list.splice(i, 1);
     setImages(list);
+    undoToast(live.store, 'Image removed');
   }
   function add() {
     openMedia({ multi: { list: `${file}#/backdrop/images`, item: '', image: '' } });

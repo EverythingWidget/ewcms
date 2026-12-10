@@ -24,7 +24,7 @@
     </Hint>
     <Hint>Fix what it says, then save again (Ctrl+S).</Hint>
     <footer class="modal__actions">
-      <Button variant="primary" onclick={() => closeModal('saveFailed')}>OK</Button>
+      <Button variant="primary" onclick={() => closeModal('saveFailed')}>Close</Button>
     </footer>
   {/if}
 </dialog>

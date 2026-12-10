@@ -58,7 +58,7 @@ function setup() {
     get: (file, ptr) => (ptr === '/header' ? MENU : undefined),
     changed: () => false,
     schema: () => null,
-    store: { set: (file, ptr, value) => sets.push({ file, ptr, value }) },
+    store: { set: (file, ptr, value) => sets.push({ file, ptr, value }), lastStep: () => null },
   };
   const actions = { pagesOp: async (body) => (ops.push(body), { oldHome: 'old-home' }) };
   const app = mount(HeaderPart, { target, props: { live, actions, tab: 'menu' } });

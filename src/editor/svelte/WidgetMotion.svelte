@@ -263,10 +263,8 @@
     display: block;
     padding: 0;
     color: var(--c-text-soft);
-    font-size: var(--fs-2xs);
+    @include micro-caps;
     line-height: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     white-space: nowrap;
   }
 
@@ -287,8 +285,7 @@
     thead th {
       padding-top: 0;
       color: var(--c-text-soft);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      @include micro-caps;
       border-bottom: 1px solid var(--c-line);
     }
 

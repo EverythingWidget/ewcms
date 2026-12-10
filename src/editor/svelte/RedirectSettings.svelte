@@ -1,6 +1,7 @@
 <script>
   import Field from './Field.svelte';
   import ListField from './ListField.svelte';
+  import { undoToast } from './toasts.svelte.js';
   import Collapsible from './Collapsible.svelte';
   import { ROUTES } from '../../render/files.js';
   import { isExternal } from '../../render/helpers.js';
@@ -53,7 +54,10 @@
     name={(r) => `${r.from} → ${r.to}`}
     addLabel="Add redirect"
     onmove={(from, to) => change((l) => l.splice(to, 0, ...l.splice(from, 1)))}
-    onremove={(i) => change((l) => l.splice(i, 1))}
+    onremove={(i) => {
+      change((l) => l.splice(i, 1));
+      undoToast(live.store, 'Redirect removed');
+    }}
     onadd={() => change((l) => l.push({ from: '/old/', to: '/' }))}
   >
     {#snippet item(r, i)}

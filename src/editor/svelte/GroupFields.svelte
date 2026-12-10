@@ -2,6 +2,7 @@
   import Field from './Field.svelte';
   import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
+  import { undoToast } from './toasts.svelte.js';
   import MissingField from './MissingField.svelte';
   import ImageList from './ImageList.svelte';
   import { ui } from './ui.svelte.js';
@@ -38,6 +39,7 @@
     const list = listOf(f);
     list.splice(i, 1);
     setList(f, list);
+    undoToast(live.store, 'Item removed');
   }
 
   function addItem(f) {

@@ -1,6 +1,7 @@
 <script>
   import WidgetSource from './WidgetSource.svelte';
   import ListField from './ListField.svelte';
+  import { undoToast } from './toasts.svelte.js';
   import Field from './Field.svelte';
   import { moveAt } from '../lib/reorder.js';
   import LinkField from './LinkField.svelte';
@@ -112,6 +113,7 @@
     const list = listOf();
     list.splice(i, 1);
     setList(list);
+    undoToast(live.store, 'Item removed');
   };
   const addItem = () => setList([...listOf(), structuredClone(itemsField.item)]);
 

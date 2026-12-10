@@ -119,7 +119,7 @@
     asking = row.id;
     redirectTo = GONE;
     await tick();
-    root?.querySelector('.prow__ask .ask-btns > :last-child')?.focus();
+    root?.querySelector('.prow__ask .ask-btns > :first-child')?.focus();
   }
   const redirectOptions = (row) => [
     ...ui.pages
@@ -343,10 +343,10 @@
               : `A redirect (Site settings › Redirects) sends ${r.path} there; links to it are updated.`}
           </Hint>
           <span class="ask-btns">
+            <Button onclick={() => (asking = '')}>Cancel</Button>
             <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, true)}>
               Delete
             </Button>
-            <Button onclick={() => (asking = '')}>Cancel</Button>
           </span>
         </div>
       {:else}
@@ -359,10 +359,10 @@
         >
           <span class="prow__ask-q">Delete {r.title}?</span>
           <span class="ask-btns">
+            <Button onclick={() => (asking = '')}>Cancel</Button>
             <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, false)}>
               Delete
             </Button>
-            <Button onclick={() => (asking = '')}>Cancel</Button>
           </span>
         </div>
       {/if}
@@ -444,8 +444,7 @@
 
   .pl-head__title {
     @include muted;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    @include heading-caps;
   }
 
   .pl-head__n {

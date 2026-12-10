@@ -7,7 +7,7 @@
   import SettingsPopup from './SettingsPopup.svelte';
   import { createPopup } from '../widget-popup.js';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
-  import { toast } from './toasts.svelte.js';
+  import { toast, undoToast } from './toasts.svelte.js';
   import { ui } from './ui.svelte.js';
   import { HEADER, SITE, STRINGS, THEME } from '../../render/files.js';
   import { editorName } from '../lib/editor-name.js';
@@ -124,6 +124,7 @@
   function removeLink(path) {
     open = null;
     remove(path);
+    undoToast(live.store, 'Menu item removed');
   }
 
   let dragParent = null;

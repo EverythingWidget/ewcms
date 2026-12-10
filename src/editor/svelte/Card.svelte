@@ -123,11 +123,8 @@
     padding: var(--space-3) var(--space-2) 0;
     align-items: flex-start;
     gap: var(--space-1);
-    font-size: var(--fs-base);
+    @include heading-caps;
     line-height: 20px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--c-text-dim);
     background: inherit;
     border-start-start-radius: var(--radius-lg);

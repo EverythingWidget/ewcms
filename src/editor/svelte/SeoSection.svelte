@@ -151,10 +151,7 @@
   .seo__head {
     margin: 0;
     color: var(--c-text-muted);
-    font-size: var(--fs-xs);
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include heading-caps;
   }
 
   .seo__serp,

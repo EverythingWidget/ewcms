@@ -76,7 +76,7 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
   const css = (cls) => st.slice(st.indexOf(`.${cls} {`), st.indexOf('}', st.indexOf(`.${cls} {`)));
   assert.doesNotMatch(css('stb__name'), /text-transform/);
   assert.match(css('stb__name'), /color: var\(--c-widget-accent\);/);
-  assert.match(css('stb__count'), /text-transform: uppercase;/);
+  assert.match(css('stb__count'), /@include heading-caps;/);
 });
 
 test("a section card's title in its own casing; its bar's size, colour and tracking stay", () => {
@@ -91,10 +91,8 @@ test("a section card's title in its own casing; its bar's size, colour and track
     col.indexOf('> :global(*)', col.indexOf('.card__bar {')),
   );
   for (const d of [
-    'font-size: var(--fs-base);',
-    'letter-spacing: 0.1em;',
+    '@include heading-caps;', // #63: fs-sm, 0.1em, 500, uppercase
     'color: var(--c-text-dim);',
-    'text-transform: uppercase;',
   ])
     assert.ok(bar.includes(d), d); // other cards (Motion, SEO …) keep their uppercase titles
 });
