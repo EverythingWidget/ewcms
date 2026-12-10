@@ -370,14 +370,16 @@
                   row's grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
                 ></span
               >
-              <Button icon="plus" onclick={add}>Add</Button>
-              {#if imagePropertyOf(schema)}
-                <Button
-                  icon="images"
-                  onclick={() => openMedia({ multi: { list: `${file}#/items`, items: true } })}
-                  >Add from images</Button
-                >
-              {/if}
+              <span class="sources-modal__list-add">
+                <Button icon="plus" onclick={add}>Add</Button>
+                {#if imagePropertyOf(schema)}
+                  <Button
+                    icon="images"
+                    onclick={() => openMedia({ multi: { list: `${file}#/items`, items: true } })}
+                    >Add from images</Button
+                  >
+                {/if}
+              </span>
             </header>
             <div class="list sources-modal__list-items" role="list" bind:this={itemsEl}>
               {#each list as it, i (i)}
@@ -575,7 +577,22 @@
   }
 
   .sources-modal__list-head {
+    flex-wrap: wrap;
     justify-content: space-between;
+    row-gap: var(--space-2);
+
+    // the count ("5 items" and its (i)) stays on one line; the buttons wrap below it (#60)
+    > span {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    // the buttons together at the end, on their own line when the row is too narrow
+    .sources-modal__list-add {
+      display: flex;
+      gap: var(--space-2);
+      margin-left: auto;
+    }
     padding: 0 var(--space-2) var(--space-3);
     @include muted;
     @include heading-caps;
