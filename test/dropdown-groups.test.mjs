@@ -67,7 +67,7 @@ function open(groups, value = '') {
   return {
     picked,
     rows: [...document.querySelectorAll('[role="option"]')],
-    headings: [...document.querySelectorAll('.dd__grp')].map((el) => el.textContent.trim()),
+    headings: [...document.querySelectorAll('.dropdown__grp')].map((el) => el.textContent.trim()),
     close() {
       unmount(app);
       anchor.remove();

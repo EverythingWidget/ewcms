@@ -30,19 +30,19 @@ test('the image field in the pop-up: its fill, a 12% thumb, 35% text and icons, 
 
 test('Height / Width: joined, no padding or gaps, 40px buttons, a hover wash', () => {
   const s = read('SegmentedControl.svelte');
-  const hset = s.match(/\n {2}:global\(\.hset\) \{[^}]*\}/)[0];
+  const hset = s.match(/\n {2}:global\(\.segmented-control__hset\) \{[^}]*\}/)[0];
   assert.doesNotMatch(hset, /gap|padding/);
   assert.match(hset, /overflow: hidden/);
-  const btn = s.match(/\n {2}:global\(\.hset__btn\) \{[\s\S]*?\n {2}\}/)[0];
+  const btn = s.match(/\n {2}:global\(\.segmented-control__hset-btn\) \{[\s\S]*?\n {2}\}/)[0];
   assert.match(btn, /width: 40px/);
   assert.match(btn, /border-radius: 0/);
   assert.match(
     s,
-    /:global\(\.hset__btn:hover\) \{\s*color: var\(--text-strong\);\s*background: var\(--field-hover\);/,
+    /:global\(\.segmented-control__hset-btn:hover\) \{\s*color: var\(--text-strong\);\s*background: var\(--field-hover\);/,
   );
   // SectionSettings and WidgetLayout (the Layer) use it as it is: no group look of their own
-  assert.doesNotMatch(read('SectionSettings.svelte'), /\.hset/);
-  assert.doesNotMatch(read('WidgetLayout.svelte'), /\.hset/);
+  assert.doesNotMatch(read('SectionSettings.svelte'), /\.segmented-control__hset/);
+  assert.doesNotMatch(read('WidgetLayout.svelte'), /\.segmented-control__hset/);
 });
 
 test('no layout number fields on a widget (placed and sized in the preview)', () => {
@@ -68,8 +68,8 @@ test('half fields shrink inside the pop-up: .fields items and inputs have min-wi
   assert.match(css, /\.tf \{[\s\S]*?min-width: 0;/);
   assert.match(css, /\.tf__input \{[\s\S]*?min-width: 0;/);
   const lf = read('ListField.svelte');
-  assert.match(lf, /\.lf \{[\s\S]*?min-width: 0;/);
-  assert.match(lf, /\.lf__item \{[\s\S]*?min-width: 0;/);
+  assert.match(lf, /\.list-field \{[\s\S]*?min-width: 0;/);
+  assert.match(lf, /\.list-field__item \{[\s\S]*?min-width: 0;/);
 });
 
 test('Button icon-only: an icon with no text is 32×32 and keeps its look', () => {

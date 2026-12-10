@@ -85,7 +85,7 @@ test('OptionRow outside a Dropdown: custom content, the tick on the picked row, 
   const row = document.querySelector('[role="option"]');
   assert.equal(row.querySelector('.pic').textContent, 'Cover');
   assert.equal(row.getAttribute('aria-selected'), 'true');
-  assert.ok(!row.querySelector('.dd__check').className.includes('is-off'), 'the tick shows');
+  assert.ok(!row.querySelector('.option-row__check').className.includes('is-off'), 'the tick shows');
   row.click();
   assert.deepEqual(picked, ['cover']);
   unmount(app);

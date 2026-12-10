@@ -18,7 +18,7 @@
 <div
   {id}
   class={[
-    'dd__opt',
+    'option-row__opt',
     on && 'is-on',
     active && 'is-active',
     item.disabled && 'is-off',
@@ -30,15 +30,15 @@
   {onpointerdown}
   onclick={onpick}
 >
-  <span class={['dd__lab', center && 'is-center']}>
-    {#if option}{@render option(item, on)}{:else}<span class="dd__text">{item.label}</span
-      >{#if item.hint}<span class="dd__hint">{item.hint}</span>{/if}{/if}
+  <span class={['option-row__lab', center && 'is-center']}>
+    {#if option}{@render option(item, on)}{:else}<span class="option-row__text">{item.label}</span
+      >{#if item.hint}<span class="option-row__hint">{item.hint}</span>{/if}{/if}
   </span>
-  <i class={['fa-solid fa-check dd__check', !on && 'is-off']} aria-hidden="true"></i>
+  <i class={['fa-solid fa-check option-row__check', !on && 'is-off']} aria-hidden="true"></i>
 </div>
 
 <style lang="scss">
-  .dd__opt {
+  .option-row__opt {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -77,20 +77,20 @@
       column-gap: var(--space-2);
       padding-block: var(--space-1);
 
-      .dd__lab {
+      .option-row__lab {
         flex-direction: column;
         align-items: stretch;
         gap: 0;
       }
 
-      .dd__check {
+      .option-row__check {
         grid-column: 2;
         grid-row: 1 / span 2;
       }
     }
   }
 
-  .dd__lab {
+  .option-row__lab {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -103,22 +103,22 @@
     }
   }
 
-  .dd__text,
-  .dd__lab > :not(.dd__hint) {
+  .option-row__text,
+  .option-row__lab > :not(.option-row__hint) {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .dd__hint {
+  .option-row__hint {
     flex: none;
     margin-left: auto;
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
   }
 
-  .dd__check {
+  .option-row__check {
     flex: none;
     width: 12px;
     color: var(--c-accent);

@@ -14,12 +14,12 @@ test('link dropdown: grouped, pinned, searchable', () => {
   assert.match(lf, /group: 'Items'/);
   assert.equal((lf.match(/search=\{SEARCH\}/g) || []).length, 1);
   assert.match(sel, /search = ''/);
-  assert.match(sel, /class="sel__input"/);
-  assert.match(readFileSync('src/editor/svelte/Dropdown.svelte', 'utf8'), /dd__scroll/);
-  assert.match(sel, /sel__mark/);
+  assert.match(sel, /class="select__input"/);
+  assert.match(readFileSync('src/editor/svelte/Dropdown.svelte', 'utf8'), /dropdown__scroll/);
+  assert.match(sel, /select__mark/);
   assert.match(
     sel,
-    /\.sel__path\s*\{[^}]*--fs-xs[^}]*--c-text-muted|\.sel__path\s*\{[^}]*--c-text-muted[^}]*--fs-xs/s,
+    /\.select__path\s*\{[^}]*--fs-xs[^}]*--c-text-muted|\.select__path\s*\{[^}]*--c-text-muted[^}]*--fs-xs/s,
   );
   assert.doesNotMatch(sel, /var\(--c-fill\)/);
 });

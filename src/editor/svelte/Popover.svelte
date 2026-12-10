@@ -132,7 +132,7 @@
   <div
     use:portal
     bind:this={el}
-    class={['pov', tone === 'info' && 'tone-info', pos.tip && 'has-tip', pos.tip && pos.above && 'is-above', cls]}
+    class={['popover', tone === 'info' && 'tone-info', pos.tip && 'has-tip', pos.tip && pos.above && 'is-above', cls]}
     {role}
     aria-label={label || undefined}
     style:left="{pos.left}px"
@@ -140,7 +140,7 @@
     style:width="{pos.w}px"
     style:--arr={pos.tip ? `${pos.arr}px` : null}
   >
-    <div class="pov__body" bind:this={inner} style:max-height={pos.max ? `${pos.max}px` : null}>
+    <div class="popover__body" bind:this={inner} style:max-height={pos.max ? `${pos.max}px` : null}>
       {@render children?.()}
     </div>
   </div>
@@ -149,7 +149,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .pov {
+  .popover {
     @include surface(var(--c-surface), $quiet: 38%);
     display: flex;
     position: fixed;
@@ -172,7 +172,7 @@
     }
   }
 
-  .pov__body {
+  .popover__body {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -182,7 +182,7 @@
   }
 
   /* stylelint-disable local/grid-4px */
-  .pov.has-tip::before {
+  .popover.has-tip::before {
     content: '';
     position: absolute;
     z-index: 1;
@@ -197,7 +197,7 @@
     pointer-events: none;
   }
 
-  .pov.has-tip::after {
+  .popover.has-tip::after {
     content: '';
     position: absolute;
     z-index: 1;
@@ -209,20 +209,20 @@
     pointer-events: none;
   }
 
-  .pov.has-tip.is-above::before {
+  .popover.has-tip.is-above::before {
     top: auto;
     bottom: -3px;
     box-shadow: 1px 1px 0 0 var(--pov-ring);
     border-radius: 0 0 var(--radius-xs);
   }
 
-  .pov.has-tip.is-above::after {
+  .popover.has-tip.is-above::after {
     top: auto;
     bottom: -1px;
   }
   /* stylelint-enable local/grid-4px */
 
-  .pov :global(.pov__head) {
+  .popover :global(.popover__head) {
     padding: var(--space-1) var(--space-1) 0;
     color: var(--c-text-soft);
     @include micro-caps;

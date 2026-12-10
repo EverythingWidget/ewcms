@@ -68,14 +68,14 @@ test('arrow, Home and End keys move the active row while the list is open', () =
 test('the tick is pinned to the right edge of every row, a reserved 12px slot hidden when not selected', () => {
   // markup: the check comes after the label, never inside the option snippet
   const row = rowMarkup;
-  const checkAt = row.indexOf('dd__check');
-  const labAt = row.indexOf('dd__lab');
+  const checkAt = row.indexOf('option-row__check');
+  const labAt = row.indexOf('option-row__lab');
   assert.ok(labAt >= 0 && checkAt > labAt, 'the tick follows the label, at the right edge');
-  assert.match(row, /fa-check dd__check/);
+  assert.match(row, /fa-check option-row__check/);
   assert.match(row, /!on && 'is-off'/);
-  assert.match(styles, /\.dd__check\s*\{[^}]*width:\s*12px/);
-  assert.match(styles, /\.dd__check[\s\S]*?&\.is-off\s*\{\s*visibility:\s*hidden/);
-  assert.match(styles, /\.dd__lab\s*\{[^}]*flex:\s*1/);
+  assert.match(styles, /\.option-row__check\s*\{[^}]*width:\s*12px/);
+  assert.match(styles, /\.option-row__check[\s\S]*?&\.is-off\s*\{\s*visibility:\s*hidden/);
+  assert.match(styles, /\.option-row__lab\s*\{[^}]*flex:\s*1/);
   // ellipsis so a long option does not wrap past 32px
   assert.match(styles, /text-overflow:\s*ellipsis/);
   assert.match(styles, /min-height:\s*var\(--size-control\)/);
@@ -86,7 +86,7 @@ test('the selected row uses the solid --c-dropdown-on tint (#14272d), not an opa
   assert.match(styles, /&\.is-on\s*\{\s*background:\s*var\(--c-dropdown-on\)/);
   assert.doesNotMatch(styles, /opacity:/);
   // the tick is the accent
-  assert.match(styles, /\.dd__check\s*\{[^}]*color:\s*var\(--c-accent\)/);
+  assert.match(styles, /\.option-row__check\s*\{[^}]*color:\s*var\(--c-accent\)/);
 });
 
 test('width="fit" is at least the trigger, as wide as the content, at most the pane minus 16px', () => {
@@ -132,6 +132,6 @@ test('the option row styles live in OptionRow only: no second hand-written copy'
   const dir = 'src/editor/svelte/';
   const copies = readdirSync(dir)
     .filter((f) => f.endsWith('.svelte') && f !== 'OptionRow.svelte')
-    .filter((f) => /\.dd__opt\s*\{/.test(read(dir + f)));
+    .filter((f) => /\.option-row__opt\s*\{/.test(read(dir + f)));
   assert.deepEqual(copies, [], `${copies.join(', ')} restyle the option row: use OptionRow`);
 });

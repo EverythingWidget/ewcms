@@ -111,7 +111,7 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
   );
   assert.match(
     src('svelte/SegmentedControl.svelte'),
-    /\.seg--icon \.seg__btn\)? \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
+    /\.segmented-control--icon \.segmented-control__btn\)? \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
   );
   // Sources and Media open from the areas' list only (AreaList.svelte), not from here
   assert.doesNotMatch(foot, /label="Sources"|label="Media"|openSources|openMedia/);

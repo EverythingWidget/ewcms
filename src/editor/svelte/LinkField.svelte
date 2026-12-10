@@ -41,7 +41,7 @@
 
   let root = $state();
   export function focus() {
-    const el = root?.querySelector('input.tf__input') || root?.querySelector('button.sel');
+    const el = root?.querySelector('input.tf__input') || root?.querySelector('button.select');
     el?.focus();
     el?.select?.();
   }
@@ -162,7 +162,7 @@
   {help}
   {error}
 >
-  <div class="lf" bind:this={root} {onkeydown} role="presentation">
+  <div class="link-field" bind:this={root} {onkeydown} role="presentation">
     <SegmentedControl
       options={LINK_MODES}
       value={mode}
@@ -170,7 +170,7 @@
       {onfocus}
       onchange={setMode}
     />
-    <svelte:element this={apply ? 'form' : 'div'} class="lf__row" onsubmit={submit}>
+    <svelte:element this={apply ? 'form' : 'div'} class="link-field__row" onsubmit={submit}>
       {#if mode === 'page'}
         <Select
           id={uid}
@@ -201,16 +201,16 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .lf {
+  .link-field {
     @include stack(var(--space-2));
   }
 
-  .lf__row {
+  .link-field__row {
     @include row(var(--space-2));
   }
 
-  .lf__row > :global(.tf),
-  .lf__row > :global(.sel) {
+  .link-field__row > :global(.tf),
+  .link-field__row > :global(.select) {
     flex: 1;
     min-width: 0;
   }

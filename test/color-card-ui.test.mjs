@@ -16,7 +16,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(panel, /live\.store\.set\(THEME/);
   assert.match(panel, /<ColorPickerPopover/); // the custom colour: the shared 288px ColorPicker popover
   assert.match(panel, /<Collapsible/); // the themes: the editor's cards
-  assert.match(panel, /<SegmentedControl\s+class="crole__mode"/); // the Button's Color / Glass / Transparent: the editor's .seg
+  assert.match(panel, /<SegmentedControl\s+class="crole__mode"/); // the Button's Color / Glass / Transparent: the editor's .segmented-control
   // theme.json is IN_PLACE: an edit rewrites #role-colors and theme-vars, no reload, no render job
   assert.equal(needsReload([THEME_FILE], { routes: false, site: false }), false);
   assert.match(read('src/editor/main.js'), /if \(files\.every\(\(f\) => f === THEME\)\) return;/);
@@ -29,7 +29,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.doesNotMatch(panel, /Text styles \(|textStylesUnder|HEADING_TEXT/);
   assert.match(panel, /style:--chip-fg=\{p\.title /); // the chip's Aa: Title
   // nothing moves: fixed-size chip,
-  // one control's height per row (the Button's .seg, its swatches under it), the swatches kept
+  // one control's height per row (the Button's .segmented-control, its swatches under it), the swatches kept
   // and greyed out (disabled) while Button isn't Color
   assert.match(panel, /const isOpen = \(name, what\) => !!ui\.sections\[foldKey\(name, what\)\];/);
   assert.match(panel, /\.cchip \{[^}]*width: 64px;[^}]*height: 20px;/);

@@ -68,8 +68,8 @@
 <div
   bind:this={root}
   class={[
-    variant === 'hset' ? 'hset' : 'seg',
-    variant && `seg--${variant}`,
+    variant === 'hset' ? 'segmented-control__hset' : 'segmented-control',
+    variant && `segmented-control--${variant}`,
     disabled && 'is-disabled',
     cls,
   ]}
@@ -92,7 +92,7 @@
       disabled={o.disabled || disabled}
       title={o.title ?? (iconic ? o.text : undefined)}
       class={[
-        variant === 'hset' ? 'hset__btn' : 'seg__btn',
+        variant === 'hset' ? 'segmented-control__hset-btn' : 'segmented-control__btn',
         on && 'is-active',
         o.off && 'is-off',
         o.class,
@@ -103,7 +103,7 @@
       {#if content}{@render content(o)}
       {:else}
         {#if o.icon}<i
-            class={['fa-solid', `fa-${o.icon}`, variant === 'compact' && 'seg__ic']}
+            class={['fa-solid', `fa-${o.icon}`, variant === 'compact' && 'segmented-control__ic']}
             aria-hidden="true"
           ></i>{/if}
         {#if !iconic}{o.text}{/if}
@@ -115,7 +115,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  :global(.seg) {
+  :global(.segmented-control) {
     display: flex;
     border-radius: var(--radius-md);
     background: var(--field-bg);
@@ -123,7 +123,7 @@
     overflow: hidden;
   }
 
-  :global(.seg__btn) {
+  :global(.segmented-control__btn) {
     flex: 1;
     min-width: 0;
     border: 0;
@@ -142,28 +142,28 @@
     line-height: 16px;
   }
 
-  :global(.seg__btn:not(.is-active):hover) {
+  :global(.segmented-control__btn:not(.is-active):hover) {
     background: var(--field-hover);
     color: var(--text-strong);
   }
 
-  :global(.seg__btn.is-active) {
+  :global(.segmented-control__btn.is-active) {
     background: var(--seg-active-bg, var(--selected-bg));
     color: var(--seg-active-color, var(--selected-fg));
   }
 
-  :global(.seg.is-disabled),
+  :global(.segmented-control.is-disabled),
   :global(.is-seg-disabled) {
     --seg-color: var(--c-text-faint);
     --seg-active-bg: var(--field-hover);
     --seg-active-color: var(--c-text-dim);
   }
 
-  :global(.seg.is-disabled .seg__btn) {
+  :global(.segmented-control.is-disabled .segmented-control__btn) {
     cursor: default;
   }
 
-  :global(.seg--thumbs) {
+  :global(.segmented-control--thumbs) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
@@ -173,7 +173,7 @@
     border-radius: 0;
   }
 
-  :global(.seg--thumbs .seg__btn) {
+  :global(.segmented-control--thumbs .segmented-control__btn) {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -185,28 +185,28 @@
     letter-spacing: 0;
   }
 
-  :global(.seg--thumbs .seg__btn.is-active) {
+  :global(.segmented-control--thumbs .segmented-control__btn.is-active) {
     background: var(--field-bg);
     box-shadow: inset 0 0 0 2px var(--c-text);
     color: var(--c-text);
   }
 
-  :global(.seg--thumbs.is-disabled .seg__btn),
-  :global(.seg--thumbs.is-disabled .seg__btn.is-active) {
+  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn),
+  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-active) {
     background: var(--field-bg-dim);
     color: var(--c-text-faint);
   }
 
-  :global(.seg--thumbs.is-disabled .seg__btn.is-active) {
+  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-active) {
     box-shadow: inset 0 0 0 2px var(--c-text-muted);
   }
 
-  :global(.seg__btn.is-off) {
+  :global(.segmented-control__btn.is-off) {
     opacity: var(--o-disabled);
     cursor: not-allowed;
   }
 
-  :global(.seg--icon .seg__btn) {
+  :global(.segmented-control--icon .segmented-control__btn) {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -218,7 +218,7 @@
     line-height: 1;
   }
 
-  :global(.seg--stacked .seg__btn) {
+  :global(.segmented-control--stacked .segmented-control__btn) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -226,7 +226,7 @@
     padding: var(--space-1);
   }
 
-  :global(.seg--compact .seg__btn) {
+  :global(.segmented-control--compact .segmented-control__btn) {
     display: flex;
     flex: 1 1 auto;
     gap: var(--space-1);
@@ -237,11 +237,11 @@
     white-space: nowrap;
   }
 
-  :global(.seg__ic) {
+  :global(.segmented-control__ic) {
     font-size: var(--fs-xs);
   }
 
-  :global(.hset) {
+  :global(.segmented-control__hset) {
     display: flex;
     flex: none;
     height: var(--size-control);
@@ -251,7 +251,7 @@
     justify-self: start;
   }
 
-  :global(.hset__btn) {
+  :global(.segmented-control__hset-btn) {
     display: grid;
     flex: 1;
     place-items: center;
@@ -268,17 +268,17 @@
       background var(--dur-fast);
   }
 
-  :global(.hset__btn:hover) {
+  :global(.segmented-control__hset-btn:hover) {
     color: var(--text-strong);
     background: var(--field-hover);
   }
 
-  :global(.hset__btn.is-active) {
+  :global(.segmented-control__hset-btn.is-active) {
     background: var(--selected-bg);
     color: var(--selected-fg);
   }
 
-  :global(.hset__btn:focus-visible) {
+  :global(.segmented-control__hset-btn:focus-visible) {
     @include focus-ring;
   }
 </style>

@@ -1,5 +1,5 @@
 // One dropdown: Select and the widget toolbar's Style list use Dropdown (Popover
-// shell, tip={false}, width="fit"). Their own place() / .sel__list / Style list
+// shell, tip={false}, width="fit"). Their own place() / .select__list / Style list
 // shells are gone. Behaviour: test/dropdown.test.mjs (keys, tick on the right
 // edge, width="fit", align=end) and the wiring below.
 import test from 'node:test';
@@ -22,7 +22,7 @@ const bar = read(DIR + 'WidgetToolbar.svelte');
 const dd = read(DIR + 'Dropdown.svelte');
 const pop = read(DIR + 'Popover.svelte');
 
-test('Select is a Dropdown: compact align=end, no place() or .sel__list shell', () => {
+test('Select is a Dropdown: compact align=end, no place() or .select__list shell', () => {
   const m = markup(sel);
   assert.match(m, /import Dropdown from '\.\/Dropdown\.svelte'/);
   assert.match(m, /align=\{compact \? 'end' : 'start'\}/);
@@ -31,14 +31,14 @@ test('Select is a Dropdown: compact align=end, no place() or .sel__list shell', 
   assert.doesNotMatch(m, /showPopover/);
   assert.doesNotMatch(m, /hidePopover/);
   assert.doesNotMatch(m, /popover="manual"/);
-  assert.doesNotMatch(m, /class="sel__list"/);
-  assert.doesNotMatch(m, /sel__list--search/);
-  assert.doesNotMatch(styles(sel), /\.sel__list\s*\{/);
+  assert.doesNotMatch(m, /class="select__list"/);
+  assert.doesNotMatch(m, /select__list--search/);
+  assert.doesNotMatch(styles(sel), /\.select__list\s*\{/);
   // combobox, type-ahead, search, groups stay local
   assert.match(m, /role="combobox"/);
   assert.match(m, /function typeAhead/);
   assert.match(m, /search = ''/);
-  assert.match(m, /class="sel__input"/);
+  assert.match(m, /class="select__input"/);
   assert.match(m, /pinned/);
   assert.match(m, /groups=\{rest\}/);
 });
@@ -69,14 +69,14 @@ test('Dropdown measures against the dialog it is in (the pane), not the window',
   assert.doesNotMatch(markup(sel), /innerHeight - r/);
 });
 
-test('no other component writes an option-list shell of its own (place(), .sel__list, a Style listbox pop)', () => {
+test('no other component writes an option-list shell of its own (place(), .select__list, a Style listbox pop)', () => {
   for (const [f, s] of sources) {
     if (f === 'Dropdown.svelte' || f === 'Popover.svelte') continue;
     const m = markup(s);
     const css = styles(s);
-    assert.doesNotMatch(m, /class="sel__list"/, `${f}: .sel__list`);
-    assert.doesNotMatch(m, /class=\{\['sel__list'/, `${f}: .sel__list`);
-    assert.doesNotMatch(css, /\.sel__list\s*\{/, `${f}: a .sel__list rule`);
+    assert.doesNotMatch(m, /class="select__list"/, `${f}: .select__list`);
+    assert.doesNotMatch(m, /class=\{\['select__list'/, `${f}: .select__list`);
+    assert.doesNotMatch(css, /\.select__list\s*\{/, `${f}: a .select__list rule`);
     assert.doesNotMatch(m, /class="widget-toolbar__menu"/, `${f}: .widget-toolbar__menu (the old Style list shell)`);
     // a listbox that places itself (fixed / popover=manual): not an in-flow list such as Add widget
     const lists = /role="listbox"/.test(m);

@@ -38,31 +38,31 @@
     if (to < 0 || to >= items.length) return;
     onmove(j, to);
     await tick();
-    list.querySelector(`:scope > [data-lrow="${to}"] .lf__grip`)?.focus();
+    list.querySelector(`:scope > [data-lrow="${to}"] .list-field__grip`)?.focus();
   }
 </script>
 
-<div class={['lf', cards && 'lf--cards']} role="group" aria-label={ariaLabel || label || undefined}>
+<div class={['list-field', cards && 'list-field--cards']} role="group" aria-label={ariaLabel || label || undefined}>
   <Field {label} bare={!label}>
-    <div class="lf__list" bind:this={list}>
+    <div class="list-field__list" bind:this={list}>
       {#each items as it, i (i)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
-          class={['lf__item', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
+          class={['list-field__item', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
           style:translate={drag?.j === i && drag.moving ? `0 ${drag.dy}px` : null}
           data-lrow={i}
           onkeydown={(e) => nudge(e, i)}
         >
-          <div class="lf__bar">
+          <div class="list-field__bar">
             <button
               type="button"
-              class="lf__grip"
+              class="list-field__grip"
               aria-label="Move: {name(it, i)} (drag, or Alt+↑/↓)"
               title="Drag to move (or Alt+↑/↓)"
               onpointerdown={(e) => grab(e, i)}
               ><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
             >
-            <span class="lf__name">{name(it, i)}</span>
+            <span class="list-field__name">{name(it, i)}</span>
             <Button
               variant="ghost"
               icon="xmark"
@@ -83,7 +83,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .lf {
+  .list-field {
     min-width: 0;
     @include stack(var(--space-2));
     justify-items: start;
@@ -97,11 +97,11 @@
     }
   }
 
-  .lf__list {
+  .list-field__list {
     @include stack(var(--gap-items));
   }
 
-  .lf__item {
+  .list-field__item {
     position: relative;
     min-width: 0;
     @include stack(var(--gap-items));
@@ -110,12 +110,12 @@
     border: 1px solid var(--c-line-strong);
   }
 
-  .lf--cards .lf__item {
+  .list-field--cards .list-field__item {
     background: transparent;
     border-color: var(--c-line-hover);
   }
 
-  .lf__item.is-lifted {
+  .list-field__item.is-lifted {
     z-index: 2;
     background: var(--c-card);
     box-shadow:
@@ -123,11 +123,11 @@
       0 12px 28px -12px var(--c-scrim);
   }
 
-  .lf__item {
+  .list-field__item {
     @include drop-line(var(--gap-items));
   }
 
-  .lf__grip {
+  .list-field__grip {
     display: grid;
     place-items: center;
     width: 24px;
@@ -151,16 +151,16 @@
     }
   }
 
-  .lf__item {
-    @include row-actions('.lf__bar > :global(.btn)');
+  .list-field__item {
+    @include row-actions('.list-field__bar > :global(.btn)');
   }
 
-  .lf__bar {
+  .list-field__bar {
     @include row(var(--space-1));
     min-height: 24px;
   }
 
-  .lf__name {
+  .list-field__name {
     flex: 1;
     min-width: 0;
     @include ellipsis;

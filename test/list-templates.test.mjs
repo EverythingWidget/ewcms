@@ -358,7 +358,7 @@ test("the Template picker groups Built-in presets and the site's templates", () 
   assert.match(read('src/editor/svelte/ListLead.svelte'), /templatePickerGroups\(own\)/);
   assert.match(read('src/editor/svelte/TemplateWidgetFields.svelte'), /templatePickerGroups\(/);
   const dd = read('src/editor/svelte/Dropdown.svelte');
-  assert.match(dd, /class="dd__rule"/);
+  assert.match(dd, /class="dropdown__rule"/);
   assert.match(dd, /g\.rule && gi > 0/);
   assert.match(read('src/editor/svelte/Select.svelte'), /groups=\{rest\}/);
   const field = read('src/editor/svelte/Field.svelte');

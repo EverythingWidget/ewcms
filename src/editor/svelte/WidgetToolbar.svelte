@@ -199,7 +199,7 @@
   $effect(() => {
     if (!open || open === 'style') return;
     const close = (e) => {
-      if (e.target?.closest?.('.widget-toolbar, .pov')) return;
+      if (e.target?.closest?.('.widget-toolbar, .popover')) return;
       if (open === 'link') bridge.releaseRich(e.target);
       open = null;
     };
@@ -524,7 +524,7 @@
         {/snippet}
         {#snippet option(o)}
           <span class={['sty', `sty--${o.value}`]}>{o.label}</span>
-          <span class="dd__hint">{o.value === 'label' ? 'CAPS · P' : o.tag.toUpperCase()}</span>
+          <span class="option-row__hint">{o.value === 'label' ? 'CAPS · P' : o.tag.toUpperCase()}</span>
         {/snippet}
       </Dropdown>
     {:else if open}

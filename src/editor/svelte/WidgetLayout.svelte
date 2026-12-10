@@ -239,7 +239,7 @@
             wholeTrigger
             onclose={() => (open = false)}
           >
-            <span class="pov__head">Ratio (width:height)</span>
+            <span class="popover__head">Ratio (width:height)</span>
             <SegmentedControl
               class="wl__ratios"
               variant="stacked"

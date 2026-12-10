@@ -130,10 +130,10 @@
     role="presentation"
     {onclose}
     {ignore}
-    class={['dd-pov', cls, split && 'is-split']}
+    class={['dropdown__pov', cls, split && 'is-split']}
   >
     <div
-      class="dd"
+      class="dropdown"
       class:is-split={split}
       class:is-mono={mono}
       {style}
@@ -146,20 +146,20 @@
       onpointerdown={holdFocus}
     >
       {#if pinned.length}
-        <div class="dd__pin">
+        <div class="dropdown__pin">
           {#each pinned as o, i (o.value)}
             {@render row(o, i)}
           {/each}
         </div>
       {/if}
       {#if header}
-        <div class="dd__head">{@render header()}</div>
+        <div class="dropdown__head">{@render header()}</div>
       {/if}
-      <div class="dd__scroll">
+      <div class="dropdown__scroll">
         {#if groups}
           {#each groups as g, gi (gi)}
-            {#if g.rule && gi > 0}<div class="dd__rule" role="separator"></div>{/if}
-            {#if g.group}<div class="dd__grp">{g.group}</div>{/if}
+            {#if g.rule && gi > 0}<div class="dropdown__rule" role="separator"></div>{/if}
+            {#if g.group}<div class="dropdown__grp">{g.group}</div>{/if}
             {#each g.options as o (o.value)}
               {@render row(o, atOf(o))}
             {/each}
@@ -189,14 +189,14 @@
 {/snippet}
 
 <style lang="scss">
-  :global(.pov.dd-pov.is-split .pov__body) {
+  :global(.popover.dropdown__pov.is-split .popover__body) {
     overflow: hidden;
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
 
-  .dd {
+  .dropdown {
     min-width: 0;
 
     &.is-mono {
@@ -214,12 +214,12 @@
     }
   }
 
-  .dd__pin,
-  .dd__head {
+  .dropdown__pin,
+  .dropdown__head {
     flex: none;
   }
 
-  .dd__scroll {
+  .dropdown__scroll {
     .is-split > & {
       flex: 1 1 auto;
       min-height: 0;
@@ -228,14 +228,14 @@
     }
   }
 
-  .dd__grp {
+  .dropdown__grp {
     display: block;
     padding: var(--space-1) var(--space-2);
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
   }
 
-  .dd__rule {
+  .dropdown__rule {
     margin: var(--space-1) 0;
     border: 0;
     border-top: 1px solid var(--c-line);

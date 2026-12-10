@@ -41,7 +41,7 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /'Escape'/);
   assert.match(pov, /addEventListener\('scroll', follow, true\)/);
   assert.match(tokens, /--c-popover-ring: #262626;/);
-  assert.doesNotMatch(pov, /:global\(\.seg|:global\(input/);
+  assert.doesNotMatch(pov, /:global\(\.segmented-control|:global\(input/);
   assert.doesNotMatch(pov + pos, /accent|cyan|green/);
 });
 
@@ -135,11 +135,11 @@ test('popover side: below if it fits, else above, else the side with more room, 
 
 test('popover: the tip is never dropped; the content scrolls in its own body, the tip outside it', () => {
   assert.doesNotMatch(pov, /showTip|no tip \(it would/);
-  assert.match(pov, /<div class="pov__body" bind:this=\{inner\}/);
+  assert.match(pov, /<div class="popover__body" bind:this=\{inner\}/);
   assert.match(pov, /style:max-height=\{pos\.max \? `\$\{pos\.max\}px` : null\}/);
-  assert.match(pov, /\.pov__body \{[^}]*overflow-y: auto;/);
-  // not on .pov itself: overflow would clip the tip (outside its box)
-  assert.doesNotMatch(pov.match(/\n {2}\.pov \{[^}]*\}/)[0], /overflow/);
+  assert.match(pov, /\.popover__body \{[^}]*overflow-y: auto;/);
+  // not on .popover itself: overflow would clip the tip (outside its box)
+  assert.doesNotMatch(pov.match(/\n {2}\.popover \{[^}]*\}/)[0], /overflow/);
   assert.match(
     pov,
     /top = above \? r\.top - gap - h : below|const top = above \? r\.top - gap - h : below;/,

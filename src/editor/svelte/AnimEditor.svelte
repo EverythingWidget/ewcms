@@ -203,7 +203,7 @@
       text-transform: none;
     }
 
-    :global(.seg) {
+    :global(.segmented-control) {
       margin-bottom: var(--space-2);
     }
   }

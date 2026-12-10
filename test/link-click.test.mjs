@@ -40,7 +40,7 @@ test('F108: the link box address field has the focus (its address selected) when
   assert.match(open, /tick\(\)\.then\(\(\) => linkField\?\.focus\(\)\);/);
   assert.match(tb, /bind:this=\{linkField\}/);
   const lf = read('editor/svelte/LinkField.svelte');
-  assert.match(lf, /export function focus\(\) \{[^}]*input\.tf__input[^}]*button\.sel[^}]*\.select\?\.\(\)/s);
+  assert.match(lf, /export function focus\(\) \{[^}]*input\.tf__input[^}]*button\.select[^}]*\.select\?\.\(\)/s);
 });
 
 test('F109: while a Text is edited its handles and resize edges are gone: nothing covers its links', () => {

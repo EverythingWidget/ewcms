@@ -68,7 +68,7 @@ test('radio (the default): a radiogroup of radios, the picked one active, one ta
   const s = setup({ value: 'b' });
   assert.equal(s.group.getAttribute('role'), 'radiogroup');
   assert.equal(s.group.getAttribute('aria-label'), 'Pick');
-  assert.ok(s.group.classList.contains('seg'));
+  assert.ok(s.group.classList.contains('segmented-control'));
   assert.deepEqual(
     s.buttons().map((b) => b.getAttribute('role')),
     ['radio', 'radio', 'radio'],
@@ -204,11 +204,11 @@ test('icon and hset variants: the text is the aria-label and the title; the cont
   assert.equal(d.getAttribute('title'), 'Desktop');
   assert.equal(d.textContent.trim(), '');
   assert.ok(d.querySelector('i.fa-desktop'));
-  assert.ok(s.group.classList.contains('seg--icon'));
+  assert.ok(s.group.classList.contains('segmented-control--icon'));
   s.done();
   const h = setup({ variant: 'hset', value: 'a' });
-  assert.ok(h.group.classList.contains('hset'));
-  assert.ok(!h.group.classList.contains('seg'));
-  assert.ok(h.buttons().every((b) => b.classList.contains('hset__btn')));
+  assert.ok(h.group.classList.contains('segmented-control__hset'));
+  assert.ok(!h.group.classList.contains('segmented-control'));
+  assert.ok(h.buttons().every((b) => b.classList.contains('segmented-control__hset-btn')));
   h.done();
 });

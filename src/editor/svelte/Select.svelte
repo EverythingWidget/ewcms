@@ -77,7 +77,7 @@
     const first = top.reduce((n, g) => n + g.options.length, 0);
     const at = q ? (first < flat.length ? first : -1) : flat.indexOf(current);
     active = at >= 0 || q ? at : nextOption(flat, -1, 1);
-    const scroll = document.getElementById(listId)?.querySelector('.dd__scroll');
+    const scroll = document.getElementById(listId)?.querySelector('.dropdown__scroll');
     if (scroll) scroll.scrollTop = 0;
   }
 
@@ -148,7 +148,7 @@
 
 <button
   type="button"
-  class={['sel', compact && 'is-compact']}
+  class={['select', compact && 'is-compact']}
   {id}
   role="combobox"
   aria-label={ariaLabel}
@@ -162,35 +162,35 @@
   {onkeydown}
   onblur={search ? blur : () => close()}
 >
-  <span class={['sel__value', !current && 'is-placeholder']}>
+  <span class={['select__value', !current && 'is-placeholder']}>
     {#if current && selectedSnippet}{@render selectedSnippet(current)}{:else}{current?.label ??
         placeholder}{/if}
   </span>
-  <i class="fa-solid fa-chevron-down sel__caret" aria-hidden="true"></i>
+  <i class="fa-solid fa-chevron-down select__caret" aria-hidden="true"></i>
 </button>
 
 {#snippet marked(text)}
-  {#each cut(text) as part, k (k)}{#if k === 1}<mark class="sel__mark">{part}</mark
+  {#each cut(text) as part, k (k)}{#if k === 1}<mark class="select__mark">{part}</mark
       >{:else}{part}{/if}{/each}
 {/snippet}
 
 {#snippet option(o)}
   {#if optionSnippet}{@render optionSnippet(o)}{:else if search}
-    <span class="sel__title">{@render marked(o.label)}</span>{#if o.hint}<span class="sel__path"
+    <span class="select__title">{@render marked(o.label)}</span>{#if o.hint}<span class="select__path"
         >{@render marked(o.hint)}</span
       >{/if}
   {:else}
-    <span class="dd__text">{o.label}</span>{#if o.hint}<span class="dd__hint">{o.hint}</span>{/if}
+    <span class="option-row__text">{o.label}</span>{#if o.hint}<span class="option-row__hint">{o.hint}</span>{/if}
   {/if}
-  {#if o.note}<span class="sel__note">{o.note}</span>{/if}
+  {#if o.note}<span class="select__note">{o.note}</span>{/if}
 {/snippet}
 
 {#snippet header()}
-  <label class="sel__search">
+  <label class="select__search">
     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
     <input
       type="text"
-      class="sel__input"
+      class="select__input"
       placeholder={search}
       aria-label={search}
       aria-controls={listId}
@@ -207,7 +207,7 @@
 {/snippet}
 
 {#snippet empty()}
-  {#if q && !rest.length}<div class="sel__none">Nothing matches</div>{/if}
+  {#if q && !rest.length}<div class="select__none">Nothing matches</div>{/if}
 {/snippet}
 
 {#if open && button}
@@ -234,7 +234,7 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .sel {
+  .select {
     flex: 1 1 auto;
     width: 100%;
     min-width: 0;
@@ -265,17 +265,17 @@
       color: inherit;
       font-size: var(--fs-sm);
 
-      .sel__value {
+      .select__value {
         flex: 0 1 auto;
       }
 
-      .sel__caret {
+      .select__caret {
         font-size: var(--fs-2xs);
       }
     }
   }
 
-  .sel__value {
+  .select__value {
     flex: 1;
     min-width: 0;
     @include ellipsis;
@@ -285,13 +285,13 @@
     }
   }
 
-  .sel__caret {
+  .select__caret {
     flex: none;
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
   }
 
-  .sel__search {
+  .select__search {
     @include row(var(--space-2));
     height: var(--size-control);
     margin: var(--space-2) 0;
@@ -302,7 +302,7 @@
     cursor: text;
   }
 
-  .sel__input {
+  .select__input {
     flex: 1;
     min-width: 0;
     padding: 0;
@@ -317,28 +317,28 @@
     }
   }
 
-  .sel__title,
-  .sel__path {
+  .select__title,
+  .select__path {
     @include ellipsis;
   }
 
-  .sel__path {
+  .select__path {
     color: var(--c-text-muted);
     font-size: var(--fs-xs);
     line-height: 16px;
   }
 
-  .sel__mark {
+  .select__mark {
     background: none;
     color: var(--c-accent);
   }
 
-  .sel__none {
+  .select__none {
     padding: var(--space-2) var(--space-3);
     color: var(--c-text-muted);
   }
 
-  .sel__note {
+  .select__note {
     flex-basis: 100%;
     color: var(--c-text-muted);
     font-size: var(--fs-xs);

@@ -1,5 +1,5 @@
 // One segmented control: SegmentedControl.svelte is the only place a joined group of buttons (a
-// value picker: .seg, or the icon variant .hset) is made, with its look and its keys. No component
+// value picker: .segmented-control, or the icon variant .segmented-control__hset) is made, with its look and its keys. No component
 // writes seg / hset markup or gives the group a look of its own. Behaviour: segmented-control.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,11 +17,11 @@ const styles = (s) => (s.match(/<style[\s\S]*?<\/style>/) || [''])[0];
 test('no component but SegmentedControl makes seg / hset markup', () => {
   for (const [f, s] of others) {
     const m = markup(s);
-    assert.doesNotMatch(m, /class="[^"]*\b(?:seg|hset)(?:__btn)?\b/, `${f}: class="seg…"`);
+    assert.doesNotMatch(m, /class="[^"]*\b(?:seg|hset)(?:__btn)?\b/, `${f}: class="segmented-control…"`);
     assert.doesNotMatch(
       m,
       /class=\{\[[^\]]*['"](?:seg|hset)(?:__btn)?\b/,
-      `${f}: class={['seg…']}`,
+      `${f}: class={['segmented-control…']}`,
     );
     // a group of radios made by hand (the colour swatches and the Position grid are other controls)
     assert.doesNotMatch(
@@ -64,7 +64,7 @@ test('every segmented group is a SegmentedControl', () => {
   assert.match(read(DIR + 'Field.svelte'), /<SegmentedControl\s+\{label\}/);
 });
 
-test('SegmentedControl: radio by default, arrow keys, a buttons mode, the .seg look once', () => {
+test('SegmentedControl: radio by default, arrow keys, a buttons mode, the .segmented-control look once', () => {
   const s = read(DIR + 'SegmentedControl.svelte');
   assert.match(s, /mode = 'radio'/);
   assert.match(s, /role=\{radio \? 'radiogroup' : 'group'\}/);
@@ -73,7 +73,7 @@ test('SegmentedControl: radio by default, arrow keys, a buttons mode, the .seg l
   for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
     assert.match(s, new RegExp(k), k);
   assert.match(s, /tabindex=\{radio \? \(i === stop \? 0 : -1\) : undefined\}/);
-  for (const sel of ['.seg', '.seg__btn', '.hset', '.hset__btn', '.seg--icon .seg__btn'])
+  for (const sel of ['.segmented-control', '.segmented-control__btn', '.segmented-control__hset', '.segmented-control__hset-btn', '.segmented-control--icon .segmented-control__btn'])
     assert.equal(s.split(`:global(${sel}) {`).length - 1, 1, `${sel} is styled once, here`);
-  assert.doesNotMatch(read('src/editor/styles/editor.scss'), /^\.seg\b/m);
+  assert.doesNotMatch(read('src/editor/styles/editor.scss'), /^\.segmented-control\b/m);
 });

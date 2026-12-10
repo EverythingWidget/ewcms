@@ -242,7 +242,7 @@
     ui.focusParam = null;
     tick().then(() => {
       const row = at.param && el.querySelector(`[data-param="${CSS.escape(at.param)}"]`);
-      const target = row?.querySelector('.sel') || el.querySelector('.seg__btn.is-active');
+      const target = row?.querySelector('.select') || el.querySelector('.segmented-control__btn.is-active');
       (row || el).scrollIntoView({ block: 'center', behavior: 'smooth' });
       target?.focus({ preventScroll: true });
     });
@@ -415,7 +415,7 @@
     &.is-missing {
       color: var(--c-error);
 
-      :global(.sel) {
+      :global(.select) {
         box-shadow: inset 0 0 0 1px var(--c-error);
       }
     }

@@ -113,7 +113,7 @@ kbd {
   }
 }
 
-:where(.spop, .pov) ::placeholder {
+:where(.spop, .popover) ::placeholder {
   color: var(--text-quiet);
 }
 

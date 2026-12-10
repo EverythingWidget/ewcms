@@ -72,7 +72,7 @@
 </button>
 
 <Popover {open} anchor={btn} {label} onclose={() => (open = false)}>
-  <span class="pov__head">{label}</span>
+  <span class="popover__head">{label}</span>
   <div
     class="pos__grid"
     style:--cols={cols}

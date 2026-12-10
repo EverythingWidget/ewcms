@@ -176,7 +176,7 @@
 </div>
 
 <style lang="scss">
-  .bd--off :global(:is(.field__label, .seg__btn)) {
+  .bd--off :global(:is(.field__label, .segmented-control__btn)) {
     color: var(--c-text-faint);
   }
 

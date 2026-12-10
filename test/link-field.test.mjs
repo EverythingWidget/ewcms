@@ -125,7 +125,7 @@ test('four tabs, over the one input: Page | Phone | Email | URL', () => {
     ['Page', 'Phone', 'Email', 'URL'],
   );
   assert.deepEqual(f.picked(), ['Page']);
-  assert.ok(f.target.querySelector('button.sel'), 'Page: the searchable list');
+  assert.ok(f.target.querySelector('button.select'), 'Page: the searchable list');
   assert.equal(f.input(), null);
   unmount(f.app);
 });
@@ -134,7 +134,7 @@ test("a new Button with no link opens on Page; the toolbar's new link opens on U
   // a new Button stores { href: '' } (src/widgets/button: defaults)
   const button = setup({ href: '' });
   assert.deepEqual(button.picked(), ['Page']);
-  assert.ok(button.target.querySelector('button.sel'), 'Page: the searchable list');
+  assert.ok(button.target.querySelector('button.select'), 'Page: the searchable list');
   unmount(button.app);
   // the toolbar's box asks for URL when empty (a new link, and a draft preview address)
   const toolbar = setup(undefined, { apply: 'Link', emptyMode: 'url', empty: 'No link' });
@@ -257,7 +257,7 @@ test('the hint wraps the tabs and the input row: it comes after the row', () => 
   const help = f.target.querySelector('.tf__help');
   assert.ok(help, 'a hint under Phone');
   assert.match(help.textContent, /tel:/);
-  const row = f.target.querySelector('.lf__row');
+  const row = f.target.querySelector('.link-field__row');
   const order = [...f.target.querySelectorAll('*')];
   assert.ok(order.indexOf(help) > order.indexOf(row), 'the hint follows the row');
   assert.ok(!row.contains(help), 'and is not beside the Link button, inside the row');
