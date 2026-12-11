@@ -134,7 +134,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
      full diff against origin/main, new files (fixture JSON) included; the patch holds only the
      mockup. It refuses binary files: fixtures use media already in the repo.
   2. Save each shot's exact `editor:shot` command (URL, size, dpr, steps, `--crop`) in a
-     `shots.txt` next to the patch, one per line, so it can be redone in one run.
+     `shots.txt` next to the patch, one per line, `<port>` and `<out>`.
   3. Post `mock.patch` and `shots.txt` on the ticket, each in a collapsed block, next to the shots:
      `<details><summary>Mockup patch</summary>` then a ```diff fence with the patch, then
      `</details>`; the same with `<summary>shots.txt</summary>` and a plain fence.
@@ -143,7 +143,8 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
      `bun run mock:copy -- <dir> --reset` (undoes `src/`, fixture and generated changes), and stop
      your own dev server (`kill <pid>`, §1).
 - **Redo, or build from an approved mockup:** `bun run mock:copy -- <dir> --apply <patch file>`
-  (save the ticket's patch to a file). It resets the copy to origin/main, then applies the patch. Then run `shots.txt`: no crop guessing.
+  (save the ticket's patch to a file). It resets the copy to origin/main, then applies the patch.
+  Then run `shots.txt`: fill `<port>`, `<out>` = new path, keep first shots.
 
 ## 4. Kit
 

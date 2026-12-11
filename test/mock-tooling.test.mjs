@@ -65,13 +65,17 @@ function mockWorld() {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
   );
-  const git = (cwd, ...a) => execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', env }).trim();
+  const git = (cwd, ...a) =>
+    execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', env }).trim();
   execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin], { env });
   fs.mkdirSync(repo);
   git(repo, 'init', '-q', '-b', 'main');
   git(repo, 'config', 'user.email', 't@t');
   git(repo, 'config', 'user.name', 't');
-  fs.writeFileSync(path.join(repo, 'package.json'), fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  fs.writeFileSync(
+    path.join(repo, 'package.json'),
+    fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
+  );
   fs.copyFileSync(path.join(root, 'bun.lock'), path.join(repo, 'bun.lock'));
   fs.writeFileSync(path.join(repo, 'file.txt'), 'one\n');
   fs.mkdirSync(path.join(repo, 'scripts'));
@@ -108,7 +112,10 @@ test('mock:copy makes a standing clone of origin/main that cannot push, and --ch
   assert.equal(fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'), 'one\n');
   assert.ok(fs.existsSync(path.join(clone, 'node_modules')), 'installed the first time');
   assert.equal(w.git(clone, 'remote', 'get-url', '--push', 'origin'), 'no-push');
-  const push = spawnSync('git', ['-C', clone, 'push', 'origin', 'HEAD:main'], { encoding: 'utf8', env: w.env });
+  const push = spawnSync('git', ['-C', clone, 'push', 'origin', 'HEAD:main'], {
+    encoding: 'utf8',
+    env: w.env,
+  });
   assert.notEqual(push.status, 0, 'git push from the clone fails');
 
   assert.equal(w.run(clone, '--check').code, 0);
@@ -139,11 +146,17 @@ test('mock:copy reuses the standing clone: no new clone, no install; --reset res
   const reset = w.run(clone, '--reset');
   assert.equal(reset.code, 0, reset.out);
   assert.equal(w.git(clone, 'rev-parse', 'HEAD'), main);
-  assert.equal(fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'), fs.readFileSync(path.join(w.repo, 'file.txt'), 'utf8'));
+  assert.equal(
+    fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'),
+    fs.readFileSync(path.join(w.repo, 'file.txt'), 'utf8'),
+  );
   assert.ok(!fs.existsSync(path.join(clone, 'scratch.txt')), 'new untracked file gone');
   assert.ok(fs.existsSync(path.join(clone, '.git', 'marker')), 'not cloned again');
   assert.equal(fs.readFileSync(path.join(clone, 'node_modules', 'marker'), 'utf8'), 'same install');
-  assert.ok(fs.existsSync(path.join(clone, 'sandbox', 'mocks', 'my-mock.svelte')), 'sandbox/mocks kept');
+  assert.ok(
+    fs.existsSync(path.join(clone, 'sandbox', 'mocks', 'my-mock.svelte')),
+    'sandbox/mocks kept',
+  );
   assert.doesNotMatch(reset.out, /bun install/);
   // the reminder lists the leftover mock and keeps it
   assert.match(reset.out, /my-mock\.svelte/);
@@ -302,7 +315,10 @@ test('--patch prints the edits and new files of a copy; --apply on a clean copy 
   const applied = w.run(clone, '--apply', file);
   assert.equal(applied.code, 0, applied.out);
   assert.equal(fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'), 'edited\n');
-  assert.equal(fs.readFileSync(path.join(clone, 'test/fixtures/x/new.json'), 'utf8'), '{"new": true}\n');
+  assert.equal(
+    fs.readFileSync(path.join(clone, 'test/fixtures/x/new.json'), 'utf8'),
+    '{"new": true}\n',
+  );
   // applying again starts from origin/main, so the same result
   assert.equal(w.run(clone, '--apply', file).code, 0);
   assert.equal(w.run(clone, '--patch').out, patch.out);
@@ -332,86 +348,292 @@ afterAll(() => {
   }
 });
 
-test('after bun run dev touches .generated/, --patch has no .generated/ path, and --apply on a clean copy renders the same shot', { timeout: 240000 }, async () => {
-  const { spawn } = await import('node:child_process');
-  const tmp = tempDir('mock-generated-');
-  const copy = path.join(tmp, 'copy');
-  // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the copy's git
-  // commands would change the repo being pushed
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
-  execFileSync('git', ['clone', '-q', '--no-hardlinks', root, copy], { env });
-  // the copy runs the code under test, committed or not
-  for (const f of ['src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs'])
-    fs.copyFileSync(path.join(root, f), path.join(copy, f));
-  // the checkout's packages, linked one by one: a symlink to the whole folder would also share its
-  // .vite folder, and two dev servers on one dependency cache re-optimize over each other
-  fs.mkdirSync(path.join(copy, 'node_modules'));
-  for (const name of fs.readdirSync(path.join(root, 'node_modules')))
-    if (name !== '.vite') fs.symlinkSync(path.join(root, 'node_modules', name), path.join(copy, 'node_modules', name));
-  const git = (...a) => execFileSync('git', ['-C', copy, ...a], { encoding: 'utf8', env }).trim();
-  git('add', 'src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs');
-  git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'under test', '--no-verify');
-  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-  // --reset fetches origin: point it at the copy itself, so the code under test stays origin/main
-  git('remote', 'set-url', 'origin', copy);
-  git('update-ref', `refs/remotes/origin/${git('branch', '--show-current')}`, 'HEAD');
-  const run = (...a) => {
-    const r = spawnSync(process.execPath, [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a], { encoding: 'utf8', env });
-    return { code: r.status, out: r.stdout, err: r.stderr };
-  };
+test(
+  'after bun run dev touches .generated/, --patch has no .generated/ path, and --apply on a clean copy renders the same shot',
+  { timeout: 240000 },
+  async () => {
+    const { spawn } = await import('node:child_process');
+    const tmp = tempDir('mock-generated-');
+    const copy = path.join(tmp, 'copy');
+    // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the copy's git
+    // commands would change the repo being pushed
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+    );
+    execFileSync('git', ['clone', '-q', '--no-hardlinks', root, copy], { env });
+    // the copy runs the code under test, committed or not
+    for (const f of ['src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs'])
+      fs.copyFileSync(path.join(root, f), path.join(copy, f));
+    // the checkout's packages, linked one by one: a symlink to the whole folder would also share its
+    // .vite folder, and two dev servers on one dependency cache re-optimize over each other
+    fs.mkdirSync(path.join(copy, 'node_modules'));
+    for (const name of fs.readdirSync(path.join(root, 'node_modules')))
+      if (name !== '.vite')
+        fs.symlinkSync(
+          path.join(root, 'node_modules', name),
+          path.join(copy, 'node_modules', name),
+        );
+    const git = (...a) => execFileSync('git', ['-C', copy, ...a], { encoding: 'utf8', env }).trim();
+    git('add', 'src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs');
+    git(
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@t',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'under test',
+      '--no-verify',
+    );
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    // --reset fetches origin: point it at the copy itself, so the code under test stays origin/main
+    git('remote', 'set-url', 'origin', copy);
+    git('update-ref', `refs/remotes/origin/${git('branch', '--show-current')}`, 'HEAD');
+    const run = (...a) => {
+      const r = spawnSync(
+        process.execPath,
+        [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a],
+        { encoding: 'utf8', env },
+      );
+      return { code: r.status, out: r.stdout, err: r.stderr };
+    };
 
-  // a free port, so the test never meets another test's server when files run in parallel
-  const port = await new Promise((done) => {
-    const probe = createServer();
-    probe.listen(0, '127.0.0.1', () => {
-      const { port } = probe.address();
-      probe.close(() => done(port));
+    // a free port, so the test never meets another test's server when files run in parallel
+    const port = await new Promise((done) => {
+      const probe = createServer();
+      probe.listen(0, '127.0.0.1', () => {
+        const { port } = probe.address();
+        probe.close(() => done(port));
+      });
     });
-  });
-  const dev = spawn('bun', ['run', 'dev', '--', '--port', String(port)], { cwd: copy, stdio: 'ignore', detached: true, env });
-  devServers.add(dev.pid);
-  const shotFile = (name) => path.join(tmp, name);
-  const shoot = async (name) => {
-    // async spawn, so the test keeps answering while the shot runs
-    const r = await new Promise((done) => {
-      const child = spawn('bun', ['scripts/editor-shot.mjs', `http://localhost:${port}/404/?edit&at=page`, '--out', shotFile(name)], { cwd: copy, env });
-      let stderr = '';
-      child.stderr.on('data', (d) => (stderr += d));
-      child.on('close', (status) => done({ status, stderr }));
+    const dev = spawn('bun', ['run', 'dev', '--', '--port', String(port)], {
+      cwd: copy,
+      stdio: 'ignore',
+      detached: true,
+      env,
     });
-    assert.equal(r.status, 0, r.stderr);
-    return fs.readFileSync(shotFile(name));
-  };
-  try {
-    for (let i = 0; i < 120; i++) {
-      try {
-        if ((await fetch(`http://localhost:${port}/`)).ok) break;
-      } catch {
-        // not up yet
-      }
-      await new Promise((r) => setTimeout(r, 500));
-    }
-    // a mockup: one visible change in the editor
-    const file = path.join(copy, 'src/editor/styles/editor.scss');
-    fs.appendFileSync(file, '\n.section-card__widgets { outline: 2px solid red; }\n');
-    const before = await shoot('before.png');
-
-    const patch = run('--patch');
-    assert.equal(patch.code, 0, patch.err);
-    assert.match(patch.out, /editor\.scss/);
-    assert.doesNotMatch(patch.out, /\.generated\//);
-    const patchFile = path.join(tmp, 'mock.patch');
-    fs.writeFileSync(patchFile, patch.out);
-
-    assert.equal(run('--reset').code, 0);
-    const applied = run('--apply', patchFile);
-    assert.equal(applied.code, 0, applied.err);
-    assert.deepEqual(await shoot('after.png'), before, 'the same shot after --apply');
-  } finally {
+    devServers.add(dev.pid);
+    const shotFile = (name) => path.join(tmp, name);
+    const shoot = async (name) => {
+      // async spawn, so the test keeps answering while the shot runs
+      const r = await new Promise((done) => {
+        const child = spawn(
+          'bun',
+          [
+            'scripts/editor-shot.mjs',
+            `http://localhost:${port}/404/?edit&at=page`,
+            '--out',
+            shotFile(name),
+          ],
+          { cwd: copy, env },
+        );
+        let stderr = '';
+        child.stderr.on('data', (d) => (stderr += d));
+        child.on('close', (status) => done({ status, stderr }));
+      });
+      assert.equal(r.status, 0, r.stderr);
+      return fs.readFileSync(shotFile(name));
+    };
     try {
-      process.kill(-dev.pid, 'SIGTERM');
-    } catch {
-      // already stopped
+      for (let i = 0; i < 120; i++) {
+        try {
+          if ((await fetch(`http://localhost:${port}/`)).ok) break;
+        } catch {
+          // not up yet
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      // a mockup: one visible change in the editor
+      const file = path.join(copy, 'src/editor/styles/editor.scss');
+      fs.appendFileSync(file, '\n.section-card__widgets { outline: 2px solid red; }\n');
+      const before = await shoot('before.png');
+
+      const patch = run('--patch');
+      assert.equal(patch.code, 0, patch.err);
+      assert.match(patch.out, /editor\.scss/);
+      assert.doesNotMatch(patch.out, /\.generated\//);
+      const patchFile = path.join(tmp, 'mock.patch');
+      fs.writeFileSync(patchFile, patch.out);
+
+      assert.equal(run('--reset').code, 0);
+      const applied = run('--apply', patchFile);
+      assert.equal(applied.code, 0, applied.err);
+      assert.deepEqual(await shoot('after.png'), before, 'the same shot after --apply');
+    } finally {
+      try {
+        process.kill(-dev.pid, 'SIGTERM');
+      } catch {
+        // already stopped
+      }
     }
-  }
-});
+  },
+);
+
+test(
+  'with the dev server running, --apply and --reset write a watched .svelte and .js file in place, so the served code follows without a restart',
+  { timeout: 90000 },
+  async () => {
+    const { spawn } = await import('node:child_process');
+    const tmp = tempDir('mock-inplace-');
+    const copy = path.join(tmp, 'copy');
+    // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the copy's git
+    // commands would change the repo being pushed
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+    );
+    execFileSync('git', ['clone', '-q', '--no-hardlinks', root, copy], { env });
+    // the copy runs the code under test, committed or not
+    for (const f of ['src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs'])
+      fs.copyFileSync(path.join(root, f), path.join(copy, f));
+    // the checkout's packages, linked one by one: a symlink to the whole folder would also share its
+    // .vite folder, and two dev servers on one dependency cache re-optimize over each other
+    fs.mkdirSync(path.join(copy, 'node_modules'));
+    for (const name of fs.readdirSync(path.join(root, 'node_modules')))
+      if (name !== '.vite')
+        fs.symlinkSync(
+          path.join(root, 'node_modules', name),
+          path.join(copy, 'node_modules', name),
+        );
+    const git = (...a) => execFileSync('git', ['-C', copy, ...a], { encoding: 'utf8', env }).trim();
+    git('add', 'src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs');
+    git(
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@t',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'under test',
+      '--no-verify',
+    );
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    git('remote', 'set-url', 'origin', copy);
+    git('update-ref', `refs/remotes/origin/${git('branch', '--show-current')}`, 'HEAD');
+    const run = (...a) => {
+      const r = spawnSync(
+        process.execPath,
+        [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a],
+        { encoding: 'utf8', env },
+      );
+      return { code: r.status, out: r.stdout, err: r.stderr };
+    };
+
+    const own = `/@fs${fs.realpathSync(copy)}/`;
+    const files = {
+      svelte: 'src/editor/svelte/SectionCard.svelte',
+      js: 'src/render/layout/grid.js',
+    };
+    const served = async (port, f) =>
+      (await fetch(`http://localhost:${port}/@fs${fs.realpathSync(path.join(copy, f))}`)).text();
+    const ino = (f) => fs.statSync(path.join(copy, f)).ino;
+    const stop = (dev) => {
+      if (!dev?.pid) return;
+      try {
+        process.kill(-dev.pid, 'SIGTERM');
+      } catch {
+        // already stopped
+      }
+    };
+
+    // an explicit free port (strictPort: the server exits if the port was taken meanwhile, and the
+    // next free port is tried); ready once that port answers with this copy's own editor
+    let dev;
+    let port;
+    for (let attempt = 0; attempt < 5 && !port; attempt++) {
+      const tried = await new Promise((done) => {
+        const probe = createServer();
+        probe.listen(0, '127.0.0.1', () => {
+          const { port } = probe.address();
+          probe.close(() => done(port));
+        });
+      });
+      const started = spawn('bun', ['run', 'dev', '--', '--port', String(tried)], {
+        cwd: copy,
+        stdio: 'ignore',
+        detached: true,
+        env,
+      });
+      devServers.add(started.pid);
+      let exited = false;
+      started.on('exit', () => (exited = true));
+      for (let i = 0; i < 240 && !exited; i++) {
+        try {
+          const html = await (await fetch(`http://localhost:${tried}/404/?edit&at=page`)).text();
+          if (html.includes(own)) {
+            dev = started;
+            port = tried;
+            break;
+          }
+        } catch {
+          // not up yet
+        }
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      if (!port) stop(started);
+    }
+    assert.ok(port, 'the dev server started on a free port and serves this copy');
+
+    try {
+      // load both, so the server watches them
+      for (const f of Object.values(files)) await served(port, f);
+
+      // a mockup: a class added in the .svelte file, a marker in the .js file
+      const svelte = path.join(copy, files.svelte);
+      const original = fs.readFileSync(svelte, 'utf8');
+      const edited = original.replace(
+        'class="section-card__widgets',
+        'class="section-card__widgets mockInplaceMark',
+      );
+      assert.notEqual(edited, original, 'the .svelte file has the class to edit');
+      fs.writeFileSync(svelte, edited);
+      fs.appendFileSync(path.join(copy, files.js), '\nexport const MOCK_INPLACE = true;\n');
+      const patch = run('--patch');
+      assert.equal(patch.code, 0, patch.err);
+      const patchFile = path.join(tmp, 'mock.patch');
+      fs.writeFileSync(patchFile, patch.out);
+      assert.equal(run('--reset').code, 0);
+      const before = { svelte: ino(files.svelte), js: ino(files.js) };
+
+      // the redo: --apply while the server keeps running
+      const applied = run('--apply', patchFile);
+      assert.equal(applied.code, 0, applied.err);
+      assert.deepEqual(
+        { svelte: ino(files.svelte), js: ino(files.js) },
+        before,
+        'same files, written in place',
+      );
+      await new Promise((r) => setTimeout(r, 500));
+      assert.match(
+        await served(port, files.svelte),
+        /mockInplaceMark/,
+        'the served .svelte shows the patch',
+      );
+      assert.match(await served(port, files.js), /MOCK_INPLACE/, 'the served .js shows the patch');
+
+      // --reset takes the mockup away again, in place too
+      assert.equal(run('--reset').code, 0);
+      assert.deepEqual(
+        { svelte: ino(files.svelte), js: ino(files.js) },
+        before,
+        'same files after --reset',
+      );
+      await new Promise((r) => setTimeout(r, 500));
+      assert.doesNotMatch(
+        await served(port, files.svelte),
+        /mockInplaceMark/,
+        'the served .svelte is back to origin/main',
+      );
+      assert.doesNotMatch(
+        await served(port, files.js),
+        /MOCK_INPLACE/,
+        'the served .js is back to origin/main',
+      );
+    } finally {
+      stop(dev);
+    }
+  },
+);

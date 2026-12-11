@@ -12,12 +12,29 @@
  *   bun run mock:copy -- <dir> --apply <file>
  *                                       reset to origin/main, then apply a saved patch
  *
+ * --reset and --apply write changed files in place (truncate and write, never replace or
+ * unlink and re-create), so a running dev server's watcher keeps seeing them (#91).
+ *
  * Each agent uses its own <dir>. The clone's push URL is disabled (no-push), and the clone is
  * never deleted, re-cloned or reinstalled from scratch. Plain Node + git, no shell.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -68,7 +85,9 @@ if (patch) {
     encoding: 'utf8',
     maxBuffer: 1 << 28,
   });
-  const untracked = git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
+  const untracked = git('ls-files', '--others', '--exclude-standard', '-z')
+    .split('\0')
+    .filter(Boolean);
   let out = tracked;
   const binary = [];
   const isBinary = (file) => readFileSync(resolve(root, file)).subarray(0, 8000).includes(0);
@@ -123,10 +142,100 @@ if (!reset && !applyPath) {
   process.exit(0);
 }
 
+const kind = (p) => {
+  try {
+    const st = lstatSync(p);
+    return st.isSymbolicLink() ? 'link' : st.isDirectory() ? 'dir' : 'file';
+  } catch {
+    return null;
+  }
+};
+
+/** Every file and symlink under dir, as paths relative to dir. */
+function walk(dir, base = '') {
+  const out = [];
+  for (const name of readdirSync(join(dir, base))) {
+    const rel = base ? `${base}/${name}` : name;
+    if (kind(join(dir, rel)) === 'dir') out.push(...walk(dir, rel));
+    else out.push(rel);
+  }
+  return out;
+}
+
+/** Remove empty parent folders of a removed file, up to (not including) root. */
+function pruneDirs(file) {
+  for (let d = dirname(join(root, file)); d !== root && d.startsWith(root); d = dirname(d)) {
+    try {
+      if (readdirSync(d).length) break;
+      rmSync(d, { recursive: true });
+    } catch {
+      break;
+    }
+  }
+}
+
+/**
+ * Make the working tree's files (tracked, or untracked and not ignored) the same as the tree in
+ * `from`, writing changed files in place: an existing file is truncated and written, so it keeps
+ * its inode and a watcher on it sees the change. Only files that go away are unlinked.
+ */
+function syncInPlace(from) {
+  const want = new Map(walk(from).map((f) => [f, true]));
+  const have = git('ls-files', '-c', '-o', '--exclude-standard', '-z').split('\0').filter(Boolean);
+  for (const file of have)
+    if (!want.has(file) && kind(join(root, file)) && kind(join(root, file)) !== 'dir') {
+      unlinkSync(join(root, file));
+      pruneDirs(file);
+    }
+  for (const file of want.keys()) {
+    const src = join(from, file);
+    const dst = join(root, file);
+    const srcKind = kind(src);
+    let dstKind = kind(dst);
+    // a folder where a file goes, or a file where a folder goes
+    if (dstKind === 'dir') {
+      rmSync(dst, { recursive: true, force: true });
+      dstKind = null;
+    }
+    if (dstKind && dstKind !== srcKind) {
+      unlinkSync(dst);
+      dstKind = null;
+    }
+    mkdirSync(dirname(dst), { recursive: true });
+    if (srcKind === 'link') {
+      const target = readlinkSync(src);
+      if (dstKind === 'link' && readlinkSync(dst) === target) continue;
+      if (dstKind) unlinkSync(dst);
+      symlinkSync(target, dst);
+      continue;
+    }
+    const content = readFileSync(src);
+    const mode = lstatSync(src).mode & 0o777;
+    if (dstKind === 'file') {
+      if (!readFileSync(dst).equals(content)) writeFileSync(dst, content); // 'w': truncate in place
+    } else writeFileSync(dst, content);
+    if ((lstatSync(dst).mode & 0o777) !== mode) chmodSync(dst, mode);
+  }
+}
+
+/** Run fn with a temp folder holding the index's files (origin/main after the reset). */
+function withIndexTree(fn) {
+  const tmp = mkdtempSync(join(tmpdir(), 'mock-copy-tree-'));
+  try {
+    execFileSync('git', ['-C', root, 'checkout-index', '-a', '-f', `--prefix=${tmp}/`]);
+    return fn(tmp);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 const lock = resolve(root, 'bun.lock');
 const lockBefore = existsSync(lock) ? readFileSync(lock, 'utf8') : '';
 git('fetch', '-q', 'origin');
-git('reset', '-q', '--hard', 'origin/main');
+// --mixed, not --hard: HEAD and the index move to origin/main, the files stay and are then
+// written in place below
+git('reset', '-q', '--mixed', 'origin/main');
+withIndexTree((tree) => syncInPlace(tree));
 // -fd, not -fdx: ignored files stay (node_modules, sandbox/mocks/, shots)
 git('clean', '-q', '-fd');
 const lockAfter = existsSync(lock) ? readFileSync(lock, 'utf8') : '';
@@ -138,10 +247,21 @@ console.log(
 );
 if (applyPath) {
   try {
-    execFileSync('git', ['-C', root, 'apply', '--whitespace=nowarn', applyPath], { stdio: 'inherit' });
+    // the patch goes onto a temp copy of origin/main; its result is then written in place
+    withIndexTree((tree) => {
+      // run inside the temp copy: git apply works on its current folder, not on --work-tree
+      execFileSync('git', ['apply', '--unsafe-paths', '--whitespace=nowarn', applyPath], {
+        cwd: tree,
+        env: { ...process.env, GIT_DIR: resolve(root, '.git') },
+        stdio: 'inherit',
+      });
+      syncInPlace(tree);
+    });
     console.log(`${root}: applied ${applyPath}`);
   } catch {
-    console.error(`mock:copy --apply: ${applyPath} did not apply; the copy is reset to origin/main`);
+    console.error(
+      `mock:copy --apply: ${applyPath} did not apply; the copy is reset to origin/main`,
+    );
     process.exit(1);
   }
 }
