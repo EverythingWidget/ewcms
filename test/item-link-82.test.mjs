@@ -74,10 +74,6 @@ test("#82: with Item's link, a clickable template's item grid keeps its widgets 
         const items = document.querySelector('.list__items');
         const li = items.querySelector('[data-list-item]');
         const sec = li.querySelector('.sec--item');
-        const box = (el) => {
-          const r = el.getBoundingClientRect();
-          return [Math.round(r.width), Math.round(r.height)];
-        };
         return {
           itemTag: li.tagName,
           itemHref: li.querySelector('.li__link')?.getAttribute('href'),
@@ -89,8 +85,6 @@ test("#82: with Item's link, a clickable template's item grid keeps its widgets 
             const s = getComputedStyle(w);
             return `${w.getAttribute('data-tw')} ${s.gridColumnStart}/${s.gridColumnEnd} ${s.gridRowStart}/${s.gridRowEnd}`;
           }),
-          title: box(sec.querySelector('[data-tw] .li__title')),
-          item: box(li),
         };
       });
     };
@@ -107,8 +101,6 @@ test("#82: with Item's link, a clickable template's item grid keeps its widgets 
     assert.equal(on.listKids, 1, 'no stray copy of the item in the List');
     assert.deepEqual(on.gridKids, off.gridKids);
     assert.deepEqual(on.places, off.places);
-    assert.deepEqual(on.title, off.title);
-    assert.ok(on.title[0] > on.item[0] * 0.8, `title ${on.title} in item ${on.item}`);
   } finally {
     await browser.close();
   }

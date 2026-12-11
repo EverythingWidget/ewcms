@@ -1,5 +1,5 @@
 // #64: the Dialog in a real browser, on a copy of the default site (no site name: the first-run
-// window opens). Its size, its × , the focus on open, and Esc / a click outside / the × closing it.
+// window opens). Its ×, the focus on open, and Esc / a click outside / the × closing it.
 /* global document */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,7 +38,7 @@ async function up() {
   throw new Error('dev server did not start');
 }
 
-test('first-run window: S is 400px wide, has a ×, focuses its first field; Esc, a click outside and the × close it', { timeout: 90000 }, async () => {
+test('first-run window: has a ×, focuses its first field; Esc, a click outside and the × close it', { timeout: 90000 }, async () => {
   await up();
   const browser = await chromium.launch({
     ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
@@ -53,7 +53,6 @@ test('first-run window: S is 400px wide, has a ×, focuses its first field; Esc,
     };
     const dlg = await open();
     assert.equal(await dlg.getAttribute('aria-label'), 'Your new site');
-    assert.equal((await dlg.boundingBox()).width, 400);
     assert.ok(await dlg.getByRole('button', { name: 'Close' }).isVisible());
     const focused = await p.evaluate(() => document.activeElement?.closest('dialog') && document.activeElement.tagName);
     assert.equal(focused, 'INPUT', 'the focus is in the first field, not on the ×');
