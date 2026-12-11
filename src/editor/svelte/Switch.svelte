@@ -57,7 +57,7 @@
 
   :global(.pane__head .switch),
   :global(.field__label > .switch) {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   :global(.field__inherit + .switch) {

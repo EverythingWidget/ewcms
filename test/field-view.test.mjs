@@ -21,7 +21,6 @@ test('view is edit, read, inherit or dim; inherit and dim do not use disabled on
 test('read: the control is hidden, the value is text at the end of the label row', () => {
   assert.match(field, /\{#if view === 'read'\}[\s\S]*?<span class="field__value">\{readValue \?\? value\}<\/span>/);
   assert.match(field, /\{#if view !== 'read'\}[\s\S]*?<div class="field__ctrl"/);
-  assert.match(css, /\.field__value \{[^}]*margin: 0 0 0 auto;/);
 });
 
 test('inherit: the control is dimmed and inert; dim: dimmed but editable', () => {

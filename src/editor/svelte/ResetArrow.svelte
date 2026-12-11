@@ -27,7 +27,7 @@
     flex: none;
     width: var(--reset-size, 16px);
     height: var(--reset-size, 16px);
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0;
     border: 0;
     border-radius: var(--reset-radius, 0);

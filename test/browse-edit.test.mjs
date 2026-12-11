@@ -80,7 +80,6 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
   const order = [
     'label="About Desktop and Phone"',
     'label="Preview size"',
-    'app__foot-gap',
     '{#if editing}',
     'icon="rotate-left"',
     'icon="rotate-right"',
@@ -96,8 +95,6 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
   );
   // Sources and Media open from the areas' list only (AreaList.svelte), not from here
   assert.doesNotMatch(foot, /label="Sources"|label="Media"|openSources|openMedia/);
-  // no update pill: the update is in About (an area, AboutModal.svelte); the gap stays empty
-  assert.match(foot, /<span class="app__foot-gap"><\/span>/);
 });
 
 test('pages list: no edit pens (their 24px slot kept), the page in the preview is the active row (A2)', () => {

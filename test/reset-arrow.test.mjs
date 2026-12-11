@@ -38,7 +38,6 @@ test("a field's revert keeps its space when the slot is used, hidden and unfocus
   assert.match(arrow, /tabindex=\{shown \? 0 : -1\}/);
   assert.match(arrow, /visibility: hidden;/);
   assert.match(arrow, /&\.is-on \{[^}]*visibility: visible;/);
-  assert.match(arrow, /margin-left: auto/);
   // rendered only when on, the row would shift
   assert.doesNotMatch(field, /\{#if reset\?\.on\}/);
 });

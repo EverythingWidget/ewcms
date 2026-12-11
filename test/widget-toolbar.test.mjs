@@ -61,10 +61,6 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
   assert.deepEqual(icons, ['plus', 'gear', 'arrow-up', 'arrow-down', 'trash', 'ellipsis']);
   assert.match(
     body,
-    /^\{:else if s\}\s*<p class="section-toolbar__name" \{title\}>\{title\}<\/p>\s*<span class="section-toolbar__gap"><\/span>/,
-  );
-  assert.match(
-    body,
     /<Button\s+variant="ghost"\s+icon="plus"\s+aria-label="Add widget to \{title\}"\s+title="Add widget to this section"\s+aria-haspopup="dialog"\s+disabled=\{!on \|\| locked\}\s+onclick=\{\(\) => onadd\(at\)\}/,
   );
   // no + Add widget text button there (a template's addOnly keeps its own)

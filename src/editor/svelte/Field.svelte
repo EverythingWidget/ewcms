@@ -497,7 +497,7 @@
     flex: none;
     justify-content: flex-end;
     max-width: 70%;
-    margin-left: auto;
+    margin-inline-start: auto;
     border-radius: var(--radius-md);
     background: var(--field-bg);
     color: var(--c-text-quiet);

@@ -204,7 +204,7 @@ kbd {
 }
 
 .field__value {
-  margin: 0 0 0 auto;
+  margin-inline-start: auto;
   color: var(--c-text);
   text-align: right;
 }
@@ -215,7 +215,7 @@ kbd {
 }
 
 .field__inherit {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--c-text-faint);
   font-size: var(--fs-sm);
   line-height: var(--lh-20);
@@ -408,7 +408,7 @@ kbd {
 }
 
 .field > .field__label > .button {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .field__input {

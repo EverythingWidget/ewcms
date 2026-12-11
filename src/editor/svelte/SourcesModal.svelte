@@ -584,7 +584,7 @@
     .sources-modal__list-add {
       display: flex;
       gap: var(--space-2);
-      margin-left: auto;
+      margin-inline-start: auto;
     }
     padding: 0 var(--space-2) var(--space-3);
     @include muted;

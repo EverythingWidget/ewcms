@@ -76,7 +76,7 @@
   }
 
   .pub-files__file-stat {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-size: var(--fs-sm);
 
     .pub-files__add {

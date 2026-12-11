@@ -517,7 +517,7 @@
     box-sizing: border-box;
     width: 64px;
     height: 20px;
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0 var(--space-1);
     border-radius: var(--radius-sm);
     background: var(--chip-bg);
@@ -601,7 +601,7 @@
     flex: none;
     align-items: stretch;
     height: var(--size-label);
-    margin-left: auto;
+    margin-inline-start: auto;
     overflow: hidden;
     border-radius: var(--radius-sm);
     background: var(--field-bg);

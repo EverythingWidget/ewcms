@@ -153,7 +153,6 @@
 
   .widgets-modal__tile-name {
     @include row(var(--space-2));
-    margin-top: var(--space-1);
     font-weight: var(--fw-medium);
 
     i {

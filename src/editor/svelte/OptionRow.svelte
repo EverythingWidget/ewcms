@@ -113,7 +113,7 @@
 
   .option-row__hint {
     flex: none;
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--c-text-quiet);
     font-size: var(--fs-xs);
   }

@@ -90,7 +90,6 @@
 >
   {#if group}
     <p class="section-toolbar__count">{one ? oneLabel : `${group.ids.length} widgets`}</p>
-    <span class="section-toolbar__gap"></span>
     {#if one}
       <Button
         variant="ghost"
@@ -139,7 +138,6 @@
     <Button variant="ghost" icon="trash" aria-label="Delete {them}" onclick={removeGroup} />
   {:else if addOnly}
     <p class="section-toolbar__name">{cardName || 'Card'}</p>
-    <span class="section-toolbar__gap"></span>
     <Button
       variant="ghost"
       icon="plus"
@@ -150,7 +148,6 @@
     />
   {:else if many.length > 1 && !group}
     <p class="section-toolbar__count">{many.length} sections</p>
-    <span class="section-toolbar__gap"></span>
     <Button
       variant="ghost"
       icon="trash"
@@ -159,7 +156,6 @@
     />
   {:else if s}
     <p class="section-toolbar__name" {title}>{title}</p>
-    <span class="section-toolbar__gap"></span>
     <Button
       variant="ghost"
       icon="plus"
@@ -285,8 +281,10 @@
     line-height: var(--lh-24);
   }
 
-  .section-toolbar__gap {
-    flex: 1;
+  // the buttons after the name / count sit at the end of the toolbar
+  .section-toolbar__name + :global(*),
+  .section-toolbar__count + :global(*) {
+    margin-inline-start: auto;
   }
 
   .section-toolbar__hint {

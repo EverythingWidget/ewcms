@@ -191,7 +191,7 @@
   }
 
   .widget-inspector__badge {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     color: var(--c-widget-accent);

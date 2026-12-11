@@ -207,7 +207,6 @@
         value={ui.viewport}
         onchange={(v) => (ui.viewport = v)}
       />
-      <span class="app__foot-gap"></span>
       {#if editing}
         <Button
           variant="ghost"
@@ -365,11 +364,11 @@
     > :global(.info-help) {
       margin: 0;
     }
-  }
 
-  .app__foot-gap {
-    flex: 1 !important;
-    min-width: 0;
+    // Undo / Redo sit at the end of the foot
+    > :global(.segmented-control + .button) {
+      margin-inline-start: auto;
+    }
   }
 
   .app__pending {
