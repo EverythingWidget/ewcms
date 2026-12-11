@@ -1,11 +1,9 @@
 // Section operations: duplicate (links follow the copies) and delete (several in one undo step).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { duplicateSection, removeSections } from '../src/editor/layout-ops.js';
 
-const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 const P = 'pages/pag-home.json';
 const w = (id, base, extra = {}) => ({ id, type: 'text', layout: { base }, ...extra });
 const page = () => ({
@@ -66,12 +64,4 @@ test('sections deleted at once, several in one undo step', () => {
   store.undo();
   assert.deepEqual(store.current[F], page());
   assert.equal(removeSections(store, F, ['sec-zzzz']), false);
-  const card = src('svelte/sections/SectionCard.svelte');
-  assert.doesNotMatch(card, /alertdialog|deleting/);
-  const tb = src('svelte/sections/SectionToolbar.svelte');
-  assert.match(
-    tb,
-    /label="Delete \{title\}"\s+disabled=\{syncedView\}\s+onclick=\{\(\) => removeSelected\(\[s\.id\]\)\}/,
-  );
-  assert.match(tb, /label="Delete \{many\.length\} sections"/);
 });

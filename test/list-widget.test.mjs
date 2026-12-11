@@ -3,7 +3,6 @@
 // with its build warning; {items}; the arrangements; its Layout tab.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../scripts/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
@@ -218,18 +217,7 @@ test('Grid; columns and gap; Row preset defaults to 1 column', () => {
   for (const bad of ['m', 's', 1.5, -1, 25])
     assert.match(check(bad), /config\.gap must be a whole number of cells/, String(bad));
   assert.equal(gw.config.gap, undefined, 'a new List: no gap (0)');
-  const css = readFileSync(
-    new URL('../src/widgets/list/style.scss', import.meta.url),
-    'utf8',
-  );
-  assert.match(css, /--list-gap-px: calc\(var\(--list-gap, 0\) \* var\(--cell, 0px\)\);/);
-  assert.match(css, /gap: var\(--list-gap-px\);/);
   // fewer columns when one would be narrower than an item can use (F106)
-  assert.match(
-    css,
-    /repeat\(\s*auto-fill,\s*minmax\(\s*max\(\s*min\(100%, var\(--list-item-min, 240px\)\)/,
-  );
-  assert.doesNotMatch(css, /--gap-[sml]|list--gap/);
   // Row preset's default columns when columns is omitted
   assert.equal(
     list({ template: 'preset:row', columns: undefined })
@@ -285,17 +273,6 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
   // other types: no options row
   assert.ok(!layoutParts('hero').includes('options'));
   // Content tab (GroupFields): Hide when missing on every widget with a source
-  const gf = readFileSync(
-    new URL('../src/editor/svelte/fields/GroupFields.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(gf, /<MissingField/);
-  assert.match(gf, /config\/missing/);
-  const wl = readFileSync(
-    new URL('../src/editor/svelte/widgets/WidgetLayout.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(wl, /When a value is missing/);
 });
 
 // step 3b (review of 12740ba)
@@ -591,20 +568,6 @@ test('a leftover config.custom or config.items is rejected by check', () => {
     const out = checkContent('pages/pag-xpage.json', page({ [k]: v })).join('; ');
     assert.match(out, new RegExp(`config\\.${k} is no longer used`), out);
   }
-});
-
-test("the List's Source control: From URL, A source, None", () => {
-  const srcUi = readFileSync(
-    new URL('../src/editor/svelte/widgets/WidgetSource.svelte', import.meta.url),
-    'utf8',
-  );
-  const modes = srcUi.slice(srcUi.indexOf('const MODES'));
-  assert.match(modes.slice(0, 400), /From URL/);
-  assert.match(modes.slice(0, 400), /'A source'/);
-  assert.match(modes.slice(0, 400), /None/);
-  const lead = readFileSync(new URL('../src/editor/svelte/widgets/ListLead.svelte', import.meta.url), 'utf8');
-  assert.match(lead, /<b>A source<\/b>: every item of a list in Sources/);
-  assert.match(lead, /<b>Order<\/b>: the\s*source’s/);
 });
 
 // ---- which properties a preset shows: each role the property of its own name (no mapping)

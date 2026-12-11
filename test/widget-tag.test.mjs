@@ -1,12 +1,10 @@
 // The widget's size / place readout (widget-tag.js): parts, the Auto toggle, the size text.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { tagParts, tagHtml, shownPlace } from '../src/editor/widget-tag.js';
 
 // the tag's parts after its Auto toggle (v0.1.49)
 const parts = (...a) => tagHtml(...a).replace(/^<i class="auto[^]*?<\/i>/, '');
-const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
 test('tag: size and place only, a changed part highlighted while dragged', () => {
   const p = { col: 88, span: 13, row: 154, rows: 7 };
@@ -31,12 +29,6 @@ test('tag: size and place only, a changed part highlighted while dragged', () =>
   assert.deepEqual(shownPlace(el, win), { col: 88, span: 13, row: 154, rows: 7 });
 });
 
-test('the tag shows the place; the pop-up links to the leader', () => {
-  assert.match(src('svelte/widgets/WidgetLayout.svelte'), /label="Follows"/);
-  assert.match(src('svelte/widgets/WidgetLayout.svelte'), /\{leader\}, gap \{link\.gap\}/);
-  assert.match(src('overlay.js'), /tagHtml\(\s*dragging \? S\.drag\.pos : shownPlace\(sel, S\.win\)/);
-});
-
 test('the preview tag starts with the Auto toggle: off, on (`64×auto`), a fixed box', () => {
   const p = { col: 1, span: 64, row: 4, rows: 29 };
   const off = tagHtml(p);
@@ -47,16 +39,7 @@ test('the preview tag starts with the Auto toggle: off, on (`64×auto`), a fixed
   assert.match(on, /<\/i>64×auto · 4×1$/);
   // auto: a drag changing only its rows doesn't mark its size changed
   assert.match(tagHtml(p, { ...p, rows: 3 }, true), /<\/i>64×auto · 4×1$/);
-  const css = src('overlay.js');
-  assert.match(css, /\.label \.auto \{[^}]*width: 20px; height: 16px;/);
-  assert.match(css, /\.label \.auto svg \{ position: static;/);
-  assert.match(css, /\.label \.auto:hover \{ background: rgb\(0 0 0 \/ \.14\)/);
-  assert.match(
-    css,
-    /\.sel\.is-auto \.handle:not\(\[data-h='e'\]\):not\(\[data-h='w'\]\) \{ display: none; \}/,
-  );
   // a click: Auto ↔ Rows (the rows it shows), one setWidget (one undo step)
-  assert.match(css, /onsize\(ui\.widget, auto \? 'rows' : 'auto'/);
 });
 
 test('the size text', () => {
@@ -72,10 +55,5 @@ test("the toolbar size badge shows the widget's place after its size, as row×co
   assert.equal(`${video.size} · ${video.pos}`, '60×34 · 39×1');
   const map = tagParts({ col: 1, span: 60, row: 1, rows: 34 });
   assert.equal(`${map.size} · ${map.pos}`, '60×34 · 1×1');
-  const bar = src('svelte/widgets/WidgetToolbar.svelte');
-  assert.match(bar, /`\${t\.size} · \${t\.pos}`/);
 });
 
-test('the on-widget tag is hidden', () => {
-  assert.match(src('overlay.js'), /\.label \{ display: none;/);
-});

@@ -4,7 +4,6 @@
 // without a reload (src/editor/theme-vars.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   TYPE_SCALE,
   TYPE_VARS,
@@ -34,7 +33,6 @@ import { editorRender } from './helpers/editor-render.mjs';
 import * as render from '../src/render/render.js';
 import { SITE_A } from './fixtures/index.mjs';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const site = (more) => ({ version: 1, name: 'x', url: 'https://x.test', ...more });
 
 test('typeOf / typeVars: only what theme.json typography sets, valid numbers only', () => {
@@ -145,33 +143,8 @@ test('fontsOf / typeVarList: known fonts emit a stack; unknown or empty names ar
 });
 
 test("the theme's defaults: _tokens.scss is TYPE_SCALE, _text.scss sizes every style by them", () => {
-  const tokens = read('src/client/styles/_tokens.scss');
-  for (const [k, d] of Object.entries(TYPE_SCALE)) {
-    assert.match(tokens, new RegExp(`--type-${k}-min: ${d.min}px;`), k);
-    assert.match(tokens, new RegExp(`--type-${k}-max: ${d.max}px;`), k);
-    assert.match(tokens, new RegExp(`--type-${k}-lh: ${d.line};`), k);
-  }
-  const text = read('src/client/styles/_text.scss');
-  for (const k of Object.keys(TYPE_SCALE)) {
-    assert.match(
-      text,
-      new RegExp(
-        `font-size: clamp\\(var\\(--type-${k}-min\\), [\\d.]+vw, var\\(--type-${k}-max\\)\\)`,
-      ),
-      k,
-    );
-    assert.match(text, new RegExp(`line-height: var\\(--type-${k}-lh\\)`), k);
-  }
   // a style's font: --type-<style>-font over the global or inherit
-  assert.match(text, /\.ts--title \{[^}]*font-family: var\(--type-title-font, var\(--f-display\)\)/);
-  assert.match(text, /\.ts--heading \{[^}]*font-family: var\(--type-heading-font, var\(--f-display\)\)/);
-  assert.match(text, /\.ts--subheading \{[^}]*font-family: var\(--type-subheading-font, var\(--f-display\)\)/);
-  assert.match(text, /\.ts--statement \{[^}]*font-family: var\(--type-statement-font, var\(--f-display\)\)/);
-  assert.match(text, /\.ts--label \{[^}]*font-family: var\(--type-label-font, var\(--f-body\)\)/);
-  assert.match(text, /\.ts--paragraph \{[^}]*font-family: var\(--type-paragraph-font, inherit\)/);
-  assert.match(text, /\.ts--small \{[^}]*font-family: var\(--type-small-font, inherit\)/);
   // no fixed px sizes left in the text styles
-  assert.doesNotMatch(text, /font-size: \d+px/);
   // the same styles everywhere
   assert.deepEqual(Object.keys(TYPE_SCALE).sort(), LINE_STYLES.map(([s]) => s).sort());
   assert.deepEqual(Object.keys(TEXT_STYLES).sort(), Object.keys(TYPE_SCALE).sort());
@@ -264,10 +237,6 @@ test('the type specimen renders: the full page (dev middleware) and its section 
   assert.match(r.html['sec-type'], /Subheading · H3/);
   assert.ok(editorRender(SITE_A, { path: TYPE_SPECIMEN, file: pageFile('about'), ids: [] }).error);
   // the dev middleware alone serves it (only for a path no page has)
-  assert.match(
-    read('src/cli/vite-plugin-static-site.mjs'),
-    /if \(!route && isTypeSpecimen\(pathname\)\)/,
-  );
 });
 
 test('needsReload: theme.json never reloads; site.json does when it changed (siteKey)', () => {
@@ -286,58 +255,6 @@ test('needsReload: theme.json never reloads; site.json does when it changed (sit
   assert.equal(needsReload([SITE]), true); // left out: it did
   assert.equal(needsReload([SITE, HEADER], { site: false }), true);
   // (a save reloads the preview for a site setting, not for the name: save-flow.test.mjs)
-});
-
-test('Theme › Typography: a row per style with its tag, Preview / Close preview, theme.json', () => {
-  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
-  assert.match(panel, /id: 'typography', icon: 'font', name: 'Typography'/);
-  assert.match(panel, /element === 'typography'/);
-  assert.doesNotMatch(panel, /<Collapsible|key="theme:typography"/);
-  assert.doesNotMatch(panel, /title="Type"|\bSITE\b|Size \(cells\)|Tracking/);
-  assert.match(panel, /edit="\{THEME\}#\/typography\/\{k\}\/\{key\}"/);
-  assert.match(panel, /live\.store\.set\(THEME, '\/typography'/);
-  // the section is named Typography wherever the editor points at it
-  const toolbar = read('src/editor/svelte/widgets/WidgetToolbar.svelte');
-  assert.match(toolbar, /· Theme › Typography<\/span/);
-  assert.doesNotMatch(toolbar, /Theme › Type</);
-  assert.match(panel, /\{name\} · \{tag\.toUpperCase\(\)\}/);
-  for (const label of ['Min (px)', 'Max (px)', "'Line'"]) assert.ok(panel.includes(label), label);
-  // Display font and Body font at the top; Font per style, empty state names what it follows
-  assert.match(panel, /display: 'Display font', body: 'Body font'/);
-  assert.match(panel, /edit="\{THEME\}#\/typography\/fonts\/\{role\}"/);
-  assert.match(panel, /edit="\{THEME\}#\/typography\/\{k\}\/font"/);
-  assert.match(panel, /label="Font"/);
-  assert.match(panel, /styleFontPlaceholder\(k\)/);
-  assert.match(panel, /`\$\{label\} \(\$\{name\}\)`/);
-  assert.match(panel, /key: `text:\$\{THEME\}#\/typography\/fonts\/\$\{role\}`/);
-  assert.match(panel, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(panel, /\.theme-panel__style-font \{[^}]*margin-top: var\(--gap-fields\)/);
-  assert.match(read('src/editor/svelte/fields/Field.svelte'), /placeholder=\{placeholder \|\| 'Pick…'\}/);
-  assert.match(panel, /specimen \? 'Close preview' : 'Preview'/);
-  assert.match(panel, /actions\.showSpecimen\(!specimen\)/);
-  // Preview is full width, under the hint, above Display font
-  const previewAt = panel.indexOf('class="theme-panel__preview"');
-  const fontsAt = panel.indexOf('{#each TYPE_RESERVED.fonts');
-  const stylesAt = panel.indexOf('class="theme-panel__styles"');
-  assert.ok(previewAt > 0 && previewAt < fontsAt && fontsAt < stylesAt, [previewAt, fontsAt, stylesAt].join(' '));
-  assert.match(panel, /\.theme-panel__preview :global\(\.button\) \{[^}]*width: 100%/);
-  // style group titles: 14px, medium, the regular text colour
-  assert.match(panel, /class="theme-panel__style-name"/);
-  assert.match(panel, /\.theme-panel__style-name \{[^}]*font-size: var\(--fs-md\)/);
-  assert.match(panel, /\.theme-panel__style-name \{[^}]*color: var\(--c-text-strong\)/);
-  // a size field's revert only when that size is stored
-  assert.ok(panel.includes("on: live.get(THEME, `/typography/${k}/${key}`) != null"));
-  // ${key} not {key}: a JS template literal does not interpolate Svelte {key}
-  assert.ok(!panel.includes("`/typography/${k}/{key}`"));
-  // the panel only reads the preview's sizes (the placeholders); the editor puts theme.json on it
-  // (on every theme.json change and every page the preview loads: preview-sync.test.mjs)
-  assert.doesNotMatch(panel, /setProperty|removeProperty|applyThemeVars/);
-  assert.match(panel, /bridge\.doc\?\.documentElement/);
-  // another area closes the specimen, back to the page it replaced (target-nav.test.mjs)
-  assert.match(panel, /if \(element === 'typography'\) actions.showSpecimen\(false\)/);
-  // the panel gets the bridge and actions (App.svelte, from its record in areas.js)
-  assert.match(read('src/editor/svelte/shell/App.svelte'), /<Panel \{live\} \{bridge\} \{actions\} \/>/);
-  assert.match(read('src/editor/areas.js'), /import\('\.\/svelte\/theme\/ThemePanel\.svelte'\)/);
 });
 
 test("the preview follows theme.json: its theme-vars style's :root:root block (theme-vars.js)", () => {

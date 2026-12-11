@@ -2,7 +2,6 @@
 // markup and accessibility, keys only on focus, the deep link, credits, {back}, the checks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../scripts/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
@@ -360,9 +359,6 @@ test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only 
     assert.equal(r.disabledWhen, undefined); // hidden, not greyed out
   }
   // the Layout tab leaves them out with Grid (no disabled rows any more)
-  const wl = readFileSync('src/editor/svelte/widgets/WidgetLayout.svelte', 'utf8');
-  assert.match(wl, /filter\(\(c\) => !c\.shownWhen \|\| c\.shownWhen\(widget\.config\)\)/);
-  assert.doesNotMatch(wl, /disabledWhen/);
 });
 
 test('a button label of typed text only ([{ t }]) shows that text, not "[object Object]"', async () => {

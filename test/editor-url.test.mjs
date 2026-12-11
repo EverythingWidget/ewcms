@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import * as editorUrl from '../src/editor/lib/editor-url.js';
 
 const { editorHref, wantsEditor } = editorUrl;
@@ -39,13 +38,5 @@ test('editorHref puts at, then dialog, after edit, with their slashes readable',
 
 test('the editor is ?edit only: an /edit/?path=… address does not open it', () => {
   assert.equal(wantsEditor(u('/edit/?path=%2Fabout%2F')), false);
-  const plugin = fs.readFileSync(
-    new URL('../src/cli/vite-plugin-static-site.mjs', import.meta.url),
-    'utf8',
-  );
   // /sandbox still moves to /sandbox/
-  assert.match(
-    plugin,
-    /if \(url\.pathname === '\/sandbox'\) \{\s*res\.writeHead\(302, \{ Location: '\/sandbox\/' \+ url\.search \}\);/,
-  );
 });

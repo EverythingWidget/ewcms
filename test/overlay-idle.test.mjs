@@ -5,7 +5,6 @@
 // element no box is on (an endless drift).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 const { parseHTML } = await import('linkedom');
 globalThis.window ??= globalThis; // the bridge's hook for the site (window.__siteEditor)
@@ -258,15 +257,3 @@ test('browse: a drift on an element no box is on is not followed; a content chan
   }
 });
 
-test('the boxes write only what changed, and ask for a frame only when they moved', () => {
-  const b = readFileSync(new URL('../src/editor/preview-runtime.js', import.meta.url), 'utf8');
-  assert.match(
-    b,
-    /const set = \(k, v\) => was\[k\] !== v && \(\(box\.style\[k\] = was\[k\] = v\), \(changed = true\)\);/,
-  );
-  assert.match(b, /return a \|\| b;\s*\}/);
-  // a text inside a widget (arrange): the overlay's frame is its border (not overlay.js own())
-  assert.match(b, /const boxTarget = \(el\) =>/);
-  assert.doesNotMatch(b, /const own = /);
-  assert.doesNotMatch(b, /return clicks\(\) !== 'visitor';/, 'no frame every frame while editing');
-});

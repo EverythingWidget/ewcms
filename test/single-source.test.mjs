@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { svelteNames } from './helpers/svelte-files.mjs';
+import { BUILTIN_WIDGETS, TEMPLATE_WIDGETS } from '../src/widgets/index.js';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
@@ -196,6 +197,16 @@ const RULES = [
       'animations/EntranceCurtain.svelte',
     ],
     markup: [/fa-chevron-right/],
+  },
+  {
+    name: 'a slider is the shared Slider: no hand-written range input or role="slider"',
+    owners: ['controls/Slider.svelte', 'fields/ColorPicker.svelte', 'animations/EntranceCurtainTimeline.svelte'],
+    check: ({ raw }) =>
+      raw
+        .split('\n')
+        .some((line) => /type=["'{]?\s*["']?range\b|role=["']slider["']/.test(line) && !/\[type="range"\]/.test(line))
+        ? 'a hand-written slider: use Field type="slider"'
+        : undefined,
   },
 ];
 
@@ -505,3 +516,185 @@ test('no hand-written row-action button color outside the mixin', () => {
   assert.deepEqual(copies, []);
 });
 }
+
+test('re-render decisions live in renderOnChange only: no editor file renders a field by itself', () => {
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory()
+        ? walk(`${dir}/${e.name}`)
+        : /\.(m?js|svelte)$/.test(e.name)
+          ? [`${dir}/${e.name}`]
+          : [],
+    );
+  const editor = walk('src/editor').filter((f) => !f.includes('/server/'));
+  assert.ok(editor.length > 100, `only ${editor.length} editor files scanned`);
+  for (const f of editor) {
+    const src = noComments(read(f));
+    // no hand-written field list: a render is decided by renderKeyOf (widgets/index.js)
+    if (f !== 'src/editor/layout-sync.js')
+      assert.doesNotMatch(src, /\bkindOf\b|\brenderKeyOf\b/, f);
+  }
+  // the widgets' own render keys are the one list: layout-sync asks for them, nothing else does
+  const sync = noComments(read('src/editor/layout-sync.js'));
+  assert.match(sync, /renderKeyOf\(widget\)/);
+  assert.doesNotMatch(sync, /widget\.(label|title|src|caption|body|fields|images)\b/);
+  // a field is never named in a render call anywhere in the editor
+  for (const f of editor)
+    assert.doesNotMatch(read(f), /renderSections\([^)]*(label|src|href|url|caption|title)\b/, f);
+});
+
+test('no selection or hover field is written outside ui.svelte.js', () => {
+  const fields =
+    'picked|hoverEl|anim|selection|widget|multi|popup|section|selSections?|peek|hot|link|anchor|mod|secRows';
+  const write = new RegExp(`\\bui\\.(${fields})\\s*=[^=]`);
+  const files = readdirSync('src/editor', { recursive: true })
+    .map((f) => f.replaceAll('\\', '/'))
+    .filter((f) => /\.(js|mjs|svelte)$/.test(f) && f !== 'svelte/state/ui.svelte.js');
+  assert.ok(files.length > 100, `only ${files.length} editor files scanned`);
+  // App.svelte keeps one on purpose: a widget opened anywhere drops the several selected
+  const kept = /if \(ui\.widget && untrack\(\(\) => ui\.multi\.length\)\) ui\.multi = \[\];/;
+  for (const f of files) assert.doesNotMatch(read(`src/editor/${f}`).replace(kept, ''), write, f);
+});
+
+// Files that must not contain a pattern: each rule scans a folder (or named files) and fails on an
+// empty scan, so a moved folder cannot turn it into a pass that checks nothing.
+const WIDGET_NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type).join('|');
+const WIDGET_NAME_CHECK = new RegExp(
+  `(===|!==)\\s*'(${WIDGET_NAMES})'|'(${WIDGET_NAMES})'\\s*(===|!==)|\\[\\s*'(${WIDGET_NAMES})'\\s*,[^\\]]*\\]\\s*\\.includes`,
+);
+const codeOnly = (s) =>
+  s
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
+const under = (dir, ext) =>
+  readdirSync(dir, { recursive: true })
+    .map((f) => `${dir}/${f.replaceAll('\\', '/')}`)
+    .filter((f) => ext.test(f));
+const NOT_IN = [
+  {
+    name: 'auto-follow is written only by the editor place / move, never when a page loads',
+    files: under('src', /\.(m?js|svelte)$/).filter(
+      (f) =>
+        !['src/render/layout/auto-follow.js', 'src/render/layout/index.js', 'src/editor/layout-ops.js'].includes(f),
+    ),
+    forbid: /autoFollowLink|autoFollowUnder|applyAutoFollow|from ['"].*auto-follow/,
+    min: 100,
+  },
+  {
+    name: 'only ExplorerSplit and explorer-split.js write .explorer-split',
+    files: under('src', /\.(svelte|m?js|scss)$/).filter(
+      (f) => !f.endsWith('dialogs/ExplorerSplit.svelte') && !f.endsWith('explorer-split.js'),
+    ),
+    forbid: /(?:^|\n)\s*\.explorer-split/,
+    min: 100,
+  },
+  {
+    name: 'the renderer does not pick a role-colours class itself: roleColorsClass is not called there',
+    files: ['src/render/layout/index.js', 'src/render/shell/header.js'],
+    forbid: /roleColorsClass\(/,
+    min: 2,
+  },
+  {
+    name: 'one fill name: no --item-fill anywhere',
+    files: ['src/widgets/list/style.scss', 'src/widgets/list/item-style.js', 'src/render/colors.js'],
+    forbid: /--item-fill/,
+    min: 3,
+  },
+  {
+    name: 'the places that checked a widget name ask its declaration instead',
+    files: [
+      'src/editor/svelte/widgets/WidgetInspector.svelte',
+      'src/editor/svelte/dialogs/WidgetsDialog.svelte',
+      'src/render/routes.js',
+      'src/render/defaults.js',
+      'src/editor/layout-ops.js',
+      'src/editor/svelte/templates/TemplatePanel.svelte',
+      'src/editor/svelte/widgets/WidgetLayout.svelte',
+    ],
+    forbid: WIDGET_NAME_CHECK,
+    stripComments: true,
+    min: 7,
+  },
+  {
+    name: 'the editor loads, saves, checks the status and publishes only through the data layer',
+    files: under('src/editor', /\.(m?js|svelte)$/).filter(
+      (f) => !f.startsWith('src/editor/data/') && !f.startsWith('src/editor/server/'),
+    ),
+    forbid:
+      /fetch\([^)]*__editor\/(content|save|status|publish)|json\(\s*['"`]\/__editor\/(content|save|status|publish)|\bsource\.(load|saveDev|status|publish)\(|\bsaveDev\b/,
+    min: 100,
+  },
+];
+for (const rule of NOT_IN)
+  test(rule.name, () => {
+    assert.ok(rule.files.length >= rule.min, `only ${rule.files.length} files scanned`);
+    const hits = rule.files.filter((f) =>
+      rule.forbid.test(rule.stripComments ? codeOnly(read(f)) : read(f)),
+    );
+    assert.deepEqual(hits, []);
+  });
+
+test('the publish and template dialogs reach the data layer through data/index.js', () => {
+  for (const f of [
+    'src/editor/svelte/dialogs/PublishDialog.svelte',
+    'src/editor/svelte/templates/TemplateActions.svelte',
+  ])
+    assert.match(read(f), /import \{ dataLayer \} from '(\.\.?\/)+data\/index\.js'/, f);
+});
+
+// Files that alone hold a pattern: the scan must find exactly them.
+const ONLY_IN = [
+  {
+    name: 'the handles, size tag, drag and grid lines exist once, in the overlay (the menu has no copy)',
+    checks: [
+      [/class="handle"|data-h=|\.handle\b/, ['src/editor/overlay.js']],
+      [/tagHtml\(/, ['src/editor/overlay.js', 'src/editor/widget-tag.js']],
+      [
+        /import \{[^}]*\b(nearest|linesOf)\b[^}]*\} from '[^']*geometry/,
+        ['src/editor/overlay-drag.js', 'src/editor/overlay-rows.js', 'src/editor/overlay-select.js'],
+      ],
+      [
+        /data-header-menu|data-header-grid/,
+        ['src/editor/header-menu.js', 'src/editor/overlay.js', 'src/editor/theme-vars.js'],
+      ],
+      [/['"`]--re['"`:]/, ['src/editor/overlay-drag.js']],
+      [/HEADER, ['"`]\/menu['"`]/, ['src/editor/header-menu.js']],
+    ],
+    dir: 'src/editor',
+  },
+];
+for (const rule of ONLY_IN)
+  test(rule.name, () => {
+    const files = under(rule.dir, /\.(js|svelte)$/);
+    assert.ok(files.length > 100, `only ${files.length} files scanned`);
+    for (const [re, owners] of rule.checks)
+      assert.deepEqual(files.filter((f) => re.test(read(f))).sort(), owners, String(re));
+  });
+
+test('iframe markup is written only by the embed widget renderer', () => {
+  const files = under('src/widgets', /\.(js|scss)$/).filter((f) => !/\/embed\/(render|parse)\.js$/.test(f));
+  assert.ok(files.length >= 10, `only ${files.length} files scanned`);
+  assert.deepEqual(files.filter((f) => /<iframe\b/.test(read(f))), []);
+});
+
+test('Publish never forces, skips hooks, stashes, resets or cleans', () => {
+  const files = ['src/editor/server/site-git.mjs', 'src/editor/server/local-data-layer.mjs'];
+  for (const rel of files) {
+    const code = noComments(read(rel));
+    for (const bad of [/--force/, /--no-verify/, /--tags/, /'--hard'/, /'clean'/, /'stash'/, /'-f'/, /'checkout'/, /'--autostash'/])
+      assert.doesNotMatch(code, bad, rel);
+  }
+});
+
+test('only the data layer commits, pushes, fetches or rebases in the editor', () => {
+  const files = under('src/editor', /\.(m?js|svelte)$/).filter(
+    (f) => !f.endsWith('server/local-data-layer.mjs') && !f.endsWith('server/site-git.mjs'),
+  );
+  assert.ok(files.length > 100, `only ${files.length} files scanned`);
+  for (const f of files) {
+    const src = read(f);
+    assert.doesNotMatch(src, /\bgit\(\s*\w+,\s*\[\s*'(commit|push|fetch|rebase|add|reset)'/, f);
+    assert.doesNotMatch(src, /\b(execFile|spawn|exec)(Sync)?\(\s*['"]git['"]/, f);
+  }
+});

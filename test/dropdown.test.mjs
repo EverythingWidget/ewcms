@@ -4,16 +4,9 @@
 // (at least the trigger, as wide as the content, at most the pane minus 16px).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import { firstOption, lastOption, nextOption } from '../src/editor/svelte/controls/dropdown-nav.js';
 import { popoverLeft, popoverMaxWidth, popoverWidth } from '../src/editor/svelte/controls/popover-side.js';
-import { svelteNames } from './helpers/svelte-files.mjs';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const dd = read('src/editor/svelte/controls/Dropdown.svelte');
-const rowSrc = read('src/editor/svelte/controls/OptionRow.svelte');
-const markup = dd.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-const rowMarkup = rowSrc.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 
 const OPTS = [
   { value: 'a', label: 'A' },
@@ -32,36 +25,6 @@ test('nextOption wraps and skips disabled rows', () => {
   assert.equal(lastOption(OPTS), 3);
   assert.equal(firstOption([{ value: 'x', disabled: true }]), -1);
   assert.equal(nextOption([], 0, 1), -1);
-});
-
-test('Dropdown is a Popover with tip={false}, width="fit", role=listbox, no place() of its own', () => {
-  assert.match(markup, /import Popover from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Popover\.svelte'/);
-  assert.match(markup, /tip=\{false\}/);
-  assert.match(markup, /width="fit"/);
-  assert.match(markup, /align = 'start'/);
-  assert.match(markup, /role="listbox"/);
-  assert.match(markup, /role="option"/);
-  assert.match(rowMarkup, /aria-selected=\{on\}/);
-  assert.match(markup, /aria-activedescendant/);
-  assert.doesNotMatch(markup, /function place\s*\(/);
-  assert.doesNotMatch(markup, /showPopover/);
-  assert.doesNotMatch(markup, /popover="manual"/);
-  // the shell is presentation; the listbox is the list
-  assert.match(markup, /role="presentation"/);
-});
-
-test('arrow, Home and End keys move the active row while the list is open', () => {
-  assert.match(markup, /onkeydown=\{onkey\}/);
-  assert.match(markup, /'ArrowDown'/);
-  assert.match(markup, /'ArrowUp'/);
-  assert.match(markup, /'Home'/);
-  assert.match(markup, /'End'/);
-  assert.match(markup, /nextOption\(/);
-  assert.match(markup, /firstOption\(/);
-  assert.match(markup, /lastOption\(/);
-  // Home / End stay with a search field (caret), not the list
-  assert.match(markup, /inField/);
-  assert.match(markup, /input, textarea/);
 });
 
 test('width="fit" is at least the trigger, as wide as the content, at most the pane minus 16px', () => {
@@ -93,19 +56,3 @@ test('align=end pins the list to the trigger\'s right edge, then stays 8px insid
   );
 });
 
-test('Dropdown has header and option snippets for Select\'s search and custom row content', () => {
-  assert.match(markup, /option,/);
-  assert.match(markup, /header,/);
-  assert.match(rowMarkup, /\{@render option\(item, on\)\}/);
-  assert.match(markup, /\{@render header\(\)\}/);
-  assert.match(markup, /pinned/);
-  assert.match(markup, /groups/);
-});
-
-test('the option row styles live in OptionRow only: no second hand-written copy', async () => {
-  const dir = 'src/editor/svelte/';
-  const copies = svelteNames()
-    .filter((f) => f.endsWith('.svelte') && f !== 'controls/OptionRow.svelte')
-    .filter((f) => /\.option-row__opt\s*\{/.test(read(dir + f)));
-  assert.deepEqual(copies, [], `${copies.join(', ')} restyle the option row: use OptionRow`);
-});

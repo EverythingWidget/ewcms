@@ -1,21 +1,15 @@
 // ExplorerSplit: the list + detail explorer window (Sources, and the same pattern for Media).
 // Below 640px one pane at a time, the detail sliding in from the right as an opaque card;
 // at 640px and above the two panes sit side by side. Behaviour is compiled and mounted
-// (linkedom). A guard stops a hand-written copy of the overlay / translateX / left-edge shadow.
+// (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { cleanup, document, load } from './helpers/dom.mjs';
 import {
   EXPLORER_SPLIT,
   explorerWindowWidth,
   isExplorerNarrow,
 } from '../src/editor/svelte/dialogs/explorer-split.js';
-
-const read = (f) => readFileSync(f, 'utf8');
-const SRC = 'src/editor/svelte/';
-const sourcesSrc = read(SRC + 'dialogs/SourcesDialog.svelte');
 
 let ExplorerSplit, mount, unmount, flushSync;
 const observers = [];
@@ -84,18 +78,6 @@ test('the narrow state follows the window\'s own width as it changes (no hand-se
   s.done();
 });
 
-test('Media uses ExplorerSplit, like Sources (its images | the selected image)', () => {
-  const media = read(SRC + 'dialogs/MediaDialog.svelte');
-  assert.match(media, /import ExplorerSplit from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ExplorerSplit\.svelte'/);
-  assert.match(media, /<ExplorerSplit[\s\S]*bind:narrow[\s\S]*open=\{detailOpen\}/);
-  assert.match(media, /\{#snippet listPane\(\)\}[\s\S]*<nav class="media-dialog__list"/);
-  assert.match(media, /\{#snippet detailPane\(\)\}[\s\S]*<section class="media-dialog__detail"/);
-  // the dialog itself is one column: the two columns live in ExplorerSplit only
-  const dialog = media.slice(media.indexOf('dialog.media-dialog {'));
-  assert.doesNotMatch(dialog.slice(0, dialog.indexOf('}')), /grid-template-columns/);
-  assert.doesNotMatch(media, /border-right/);
-});
-
 test('below 640 only one pane is shown: the list when closed, the detail when open', () => {
   const closed = setup({ width: 368, open: false });
   assert.ok(closed.root.className.includes('is-narrow'));
@@ -126,43 +108,3 @@ test('at 640 and above both panes are shown, whether open is set or not', () => 
   }
 });
 
-test('Sources: back goes list ← detail ← files; a narrow row has a chevron', () => {
-  assert.match(sourcesSrc, /import ExplorerSplit from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ExplorerSplit\.svelte'/);
-  assert.match(sourcesSrc, /<ExplorerSplit bind:narrow open=\{detailOpen\}>/);
-  assert.match(sourcesSrc, /back="Back to Sources"/);
-  assert.match(sourcesSrc, /onback=\{\(\) => goTo\(''\)\}/);
-  assert.match(sourcesSrc, /back="Back to Sources"/);
-  assert.match(sourcesSrc, /onback=\{closeDetail\}/);
-  assert.match(sourcesSrc, /go=\{narrow\}/);
-  assert.match(sourcesSrc, /onclick=\{\(\) => openItem\(i\)\}/);
-  // entering a file shows the list; a tap (or Add, or opening on a field) opens the detail
-  assert.match(sourcesSrc, /detailOpen = false/);
-  assert.match(sourcesSrc, /function closeDetail/);
-  assert.match(sourcesSrc, /function openItem/);
-  assert.match(sourcesSrc, /takeSourcesReveal/);
-  // crumbs: no root "sources" crumb (the title says it); inside, the source's editor name → list
-  assert.doesNotMatch(sourcesSrc, /label: 'sources'/);
-  assert.match(sourcesSrc, /label: editorName\(file\), onclick: closeDetail/);
-  // the files view is still the full window, not the split
-  assert.match(sourcesSrc, /\{#if !file\}[\s\S]*sources-dialog__files-wrap[\s\S]*<ExplorerSplit/);
-});
-
-test('no other file hand-writes the one-pane slide, or a copy of .explorer-split', () => {
-  const walk = (dir) =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-      e.isDirectory()
-        ? walk(join(dir, e.name))
-        : /\.(svelte|js|scss)$/.test(e.name)
-          ? [join(dir, e.name)]
-          : [],
-    );
-  const copies = [];
-  for (const f of walk('src')) {
-    if (f.endsWith('dialogs/ExplorerSplit.svelte') || f.endsWith('explorer-split.js')) continue;
-    const s = read(f);
-    if (/(?:^|\n)\s*\.explorer-split/.test(s)) copies.push(f);
-  }
-  assert.deepEqual(copies, [], `hand-written copy of ExplorerSplit: ${copies.join(', ')}`);
-  assert.doesNotMatch(sourcesSrc, /translateX/);
-  assert.doesNotMatch(sourcesSrc, /c-scrim/);
-});

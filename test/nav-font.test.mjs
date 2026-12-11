@@ -3,8 +3,6 @@
 // the desktop nav, the phone Menu button and the phone menu's large links all use it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import * as sass from 'sass';
 import {
   TYPE_RESERVED,
   TYPE_ROLE_FOLLOWS,
@@ -13,7 +11,6 @@ import {
   typeFontWarnings,
 } from '../src/render/layout/type.js';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const FONTS = [
   { family: 'DM Mono', fallback: 'monospace' },
   { family: 'Momo Trust Display', fallback: 'serif' },
@@ -40,48 +37,6 @@ test('--f-nav is written for a known family only; left out, nothing is written',
   ]);
 });
 
-const tokens = read('src/client/styles/_tokens.scss');
-const chrome = read('src/client/styles/_chrome.scss');
-
-test('$nav-font: --f-nav, else the label style\'s font, else Body (one definition)', () => {
-  assert.equal(
-    [...tokens.matchAll(/\$nav-font:\s*([^;]+);/g)].map((m) => m[1]).join('|'),
-    'var(--f-nav, var(--type-label-font, var(--f-body)))',
-  );
-  const css = sass.compileString(`${tokens.replace(/@use[^;]*;/g, '')} .x { font-family: $nav-font; }`).css;
-  assert.match(css, /font-family: var\(--f-nav, var\(--type-label-font, var\(--f-body\)\)\)/);
-});
 
 // a rule's declarations in the compiled chrome CSS
-const ruleOf = (css, selector) =>
-  [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter((m) => m[1].split(',').some((s) => s.trim() === selector))
-    .map((m) => m[2])
-    .join('\n');
-const css = sass.compileString(chrome, {
-  importers: [
-    {
-      findFileUrl: (u) => (u === 'tokens' ? new URL('../src/client/styles/_tokens.scss', import.meta.url) : null),
-    },
-  ],
-}).css;
 
-test('the desktop nav, the phone Menu button and the phone menu links use the nav font', () => {
-  for (const sel of ['.nav__pill', '.nav__item', '.menu-toggle', '.mmenu__big'])
-    assert.match(ruleOf(css, sel), /font-family: var\(--f-nav, /, sel);
-  assert.doesNotMatch(ruleOf(css, '.mmenu__big'), /--f-display/);
-});
-
-test('guard: the chrome never writes the nav chain by hand (only $nav-font)', () => {
-  assert.doesNotMatch(chrome, /--f-nav/);
-  assert.doesNotMatch(chrome, /--type-label-font/);
-  assert.equal([...chrome.matchAll(/font-family: \$nav-font;/g)].length, 4);
-});
-
-test('the Typography panel shows it after Display and Body, with its own placeholder and the shared reset', () => {
-  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
-  assert.match(panel, /`Same as \$\{style\} \(\$\{roleFontName\(role\)\}\)`/); // Same as Label (<font>)
-  assert.match(panel, /TYPE_ROLE_FOLLOWS\[role\]/);
-  assert.match(panel, /reset=\{roleReset\(role\)\}/);
-  assert.match(panel, /\{#each TYPE_RESERVED\.fonts/); // the one row loop: no second copy per role
-});

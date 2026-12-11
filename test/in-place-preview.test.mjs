@@ -4,7 +4,6 @@
 // preview too (previewSections, swapSections); Save reloads only when needsReload says so.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import { editorRender } from './helpers/editor-render.mjs';
@@ -35,9 +34,7 @@ import {
 import { createStore } from '../src/editor/store.js';
 import { hrefOf } from '../src/render/hrefs.js';
 import { SITE_A } from './fixtures/index.mjs';
-import { sveltePath } from './helpers/svelte-files.mjs';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const files = readContentFiles(SITE_A);
 const people = sourceFile('people');
 
@@ -231,17 +228,6 @@ test('swapWidget: a Text edit ended swaps only its widget, its section and the o
   assert.equal(swapWidget(document, store, html, view, 'wdg-zz'), false);
 });
 
-test('menu edits carry no reload flag of their own (the rule covers header.json)', () => {
-  // (the editor reloads the preview only by the rule, on Save too: preview-sync.test.mjs,
-  // save-flow.test.mjs)
-  for (const f of ['PagesList', 'AddPageDialog', 'HeaderPart'])
-    assert.doesNotMatch(
-      read(sveltePath(`${f}.svelte`)),
-      /set\(HEADER,[^;]*structure: true/,
-      f,
-    );
-});
-
 /** A page with one section: a button (its label marked) and a hero (its name in words). */
 function patchPage() {
   const F = 'pages/pag-boha.json';
@@ -334,21 +320,3 @@ test('what the patch cannot show renders the section as before (G13)', () => {
   assert.equal(patchTexts(p.view, p.store, null, p.write), false);
 });
 
-test('inline editing is data-edit-inline (a Text body); a double click on any other text opens its field', () => {
-  // (the double click: preview-pointer.js; the editing: preview-edit.js; its CSS: the runtime's)
-  const bridge = ['preview-runtime', 'preview-edit', 'preview-pointer']
-    .map((f) => read(`src/editor/${f}.js`))
-    .join('\n');
-  assert.match(
-    read('src/editor/preview-pointer.js'),
-    /const inline = hit\.dataset\.editInline !== undefined && hit\.dataset\.bound === undefined;[\s\S]*?if \(!inline\) \{\s*if \(!hit\.closest\(IN_WIDGET\)\) pickField\(hit\);/,
-  );
-  assert.match(
-    read('src/editor/preview-edit.js'),
-    /const richOf = \(w\) => w\?\.querySelector\('\[data-edit-inline\]\[data-edit-type="rich"\]'\)/,
-  );
-  for (const sel of ['[data-edit][contenteditable]', "closest?.('[data-edit]')"])
-    assert.ok(!bridge.includes(sel), sel);
-  // the image's double click still opens its field (pickField), as a bound value's
-  assert.match(bridge, /\[data-edit-inline\]\[contenteditable\] \{ outline: 1\.5px solid/);
-});

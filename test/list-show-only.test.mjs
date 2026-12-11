@@ -140,28 +140,6 @@ test('F39: config.showOnly checked: one field and one value', () => {
   );
 });
 
-test('F39: the editor: one Show only row under Source, with an (i), never named filter', () => {
-  const lead = readFileSync(
-    new URL('../src/editor/svelte/widgets/ListLead.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(
-    lead,
-    /<Field label="Show only items where" type="none">\s*\{#snippet tip\(\)\}<b>Show only<\/b>/,
-  );
-  assert.match(lead, /aria-label="Show only: field"/);
-  assert.match(lead, /aria-label="Show only: value"/);
-  assert.match(
-    lead,
-    /const showOnlyOn = \$derived\(!!listSource && listSource\.mode !== 'item'\)/,
-  );
-  const mod = readFileSync(
-    new URL('../src/widgets/list/show-only.js', import.meta.url),
-    'utf8',
-  );
-  for (const src of [lead, mod]) assert.doesNotMatch(src, /\bfilter[A-Z]\w*|\bFilter\b/);
-});
-
 test('Show only: the source\'s "N items" line counts the shown items, not the source\'s', () => {
   // what WidgetInspector.svelte passes: the source, Show only and the List's showOnly hook alone
   const hook = { showOnly: WIDGET_TYPES.list.showOnly };

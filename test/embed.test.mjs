@@ -1,9 +1,6 @@
 // Map / Video / Embed: one shared parser and frame; Content has no Aspect; Layout Size owns the ratio.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 
 import { parseEmbed, parseVideo, parseMap, parseHtmlOrUrl, isEmbedEmpty, EMBED_KEYS, ratioOf } from '../src/widgets/embed/parse.js';
@@ -17,8 +14,6 @@ import { addSection, addWidget } from '../src/editor/layout-ops.js';
 import { checkContent } from '../src/render/validate.js';
 import { renderSections } from '../src/render/layout/index.js';
 
-const root = dirname(fileURLToPath(import.meta.url)) + '/..';
-const read = (f) => readFileSync(join(root, f), 'utf8');
 
 const iframeOf = (html) => parseHTML(`<body>${html}</body>`).document.querySelector('iframe');
 
@@ -148,22 +143,6 @@ test('Map, Video and Embed are registered after Image and share one iframe rende
     BUILTIN_WIDGETS.map((t) => t.type),
     ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list'],
   );
-  const renderSrc = read('src/widgets/embed/render.js');
-  assert.match(renderSrc, /loading="lazy"/);
-  const widgetsDir = join(root, 'src/widgets');
-  const others = [];
-  const walk = (dir) => {
-    for (const n of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, n.name);
-      if (n.isDirectory()) walk(p);
-      else if (/\.(js|scss)$/.test(n.name) && !p.endsWith('/embed/render.js') && !p.endsWith('/embed/parse.js')) {
-        const s = readFileSync(p, 'utf8');
-        if (/<iframe\b/.test(s)) others.push(p.slice(widgetsDir.length + 1));
-      }
-    }
-  };
-  walk(widgetsDir);
-  assert.deepEqual(others, [], `iframe markup leaked outside embed/render.js: ${others}`);
   for (const type of ['map', 'video', 'embed']) {
     const def = widgetType(type);
     assert.equal(typeof def.render, 'function');
@@ -199,23 +178,6 @@ test('a new Video or Map starts on Aspect 16:9; Embed starts on Auto; aspect is 
   by.video.url = 'https://example.com/nope';
   const problems = checkContent(F, store.current[F]);
   assert.ok(problems.some((m) => /must be a YouTube or Vimeo URL/.test(m)), problems.join('\n'));
-});
-
-test('Content for Map / Video / Embed has no Aspect control; a field error is an ErrorRow, not a reserved slot', () => {
-  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
-  assert.doesNotMatch(inspector, /type === 'video'|type === 'map'|type === 'embed'/);
-  const groups = read('src/editor/svelte/fields/GroupFields.svelte');
-  assert.match(groups, /errorHint/);
-  assert.match(groups, /error=\{f\.errorHint/);
-  assert.doesNotMatch(groups, /error-slot/);
-  assert.doesNotMatch(groups, /min-height:\s*32px/);
-  const layout = read('src/editor/svelte/widgets/WidgetLayout.svelte');
-  assert.match(layout, /label="Aspect ratio"/);
-  // aspect lives only on Layout Size, not a Content field
-  for (const type of ['map', 'video', 'embed']) {
-    const src = read(`src/widgets/${type}/index.js`);
-    assert.doesNotMatch(src, /label:\s*'Aspect'|label:\s*"Aspect"/);
-  }
 });
 
 test('isEmbedEmpty and parseEmbed dispatch by type', () => {

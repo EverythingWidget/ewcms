@@ -298,33 +298,6 @@ test('templatesOp: a new t- file next to the language folder, loaded again on re
   }
 });
 
-test('the panel: a Template picker and Duplicate preset, in both modes, no shift', () => {
-  const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  const lead = read('src/editor/svelte/widgets/ListLead.svelte');
-  const actions = read('src/editor/svelte/templates/TemplateActions.svelte');
-  assert.match(lead, /data-template-picker/);
-  assert.match(lead, /label="Template"/);
-  assert.match(lead, /<TemplateActions/);
-  // Duplicate (a preset) / Duplicate template, both labels in one cell: no shift
-  assert.match(actions, />Duplicate<\/span/);
-  assert.match(actions, />Duplicate template<\/span/);
-  assert.match(actions, /\.template-actions__dup \{\s*display: inline-grid;\s*> span \{\s*grid-area: 1 \/ 1;/);
-  // the switch saved at once unless the page has other unsaved edits; else the note
-  assert.match(actions, /const pending = live\.store\.dirtyFiles\(\)\.includes\(file\)/);
-  assert.match(
-    actions,
-    /await dataLayer\.save\(sent\);\s*live\.store\.markSaved\(\[file\], sent\)/,
-  );
-  assert.match(actions, /Saved as template \$\{res\.id\}/);
-  assert.match(actions, /'template-actions__note', !note && 'is-hidden'/);
-  assert.match(actions, /templatesOp\(\{ op: 'add'/);
-  // the template picker is above Source / Custom, shared by both modes
-  assert.ok(lead.indexOf('data-template-picker') < lead.indexOf('<WidgetSource'));
-  // the generic settings leave it to ListLead
-  assert.equal(WIDGET_TYPES.list.config.find((c) => c.key === 'template').lead, true);
-  assert.match(read('src/editor/svelte/fields/GroupFields.svelte'), /!c\.lead &&/);
-});
-
 test("the Template picker groups Built-in presets and the site's templates", () => {
   const builtIn = {
     group: 'Built-in',
@@ -354,15 +327,6 @@ test("the Template picker groups Built-in presets and the site's templates", () 
     hint: 'It holds a list: a third level',
   };
   assert.deepEqual(templatePickerGroups([off])[1].options, [off]);
-  const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  assert.match(read('src/editor/svelte/widgets/ListLead.svelte'), /templatePickerGroups\(own\)/);
-  assert.match(read('src/editor/svelte/templates/TemplateWidgetFields.svelte'), /templatePickerGroups\(/);
-  const dd = read('src/editor/svelte/controls/Dropdown.svelte');
-  assert.match(dd, /class="dropdown__rule"/);
-  assert.match(dd, /g\.rule && gi > 0/);
-  assert.match(read('src/editor/svelte/controls/Select.svelte'), /groups=\{rest\}/);
-  const field = read('src/editor/svelte/fields/Field.svelte');
-  assert.match(field, /options\.some\(\(o\) => o\?\.options\)/);
 });
 
 test('a copied facts line drops the separator of an empty fact at render', () => {

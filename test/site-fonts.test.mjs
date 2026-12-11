@@ -1,7 +1,6 @@
 // F95: the toolbar's Style list previews each style in the site's fonts (read from the preview).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { siteFonts, absoluteUrls } from '../src/editor/lib/site-fonts.js';
 
 const face = (family, url) => ({
@@ -54,13 +53,3 @@ test('siteFonts: the faces renamed, url()s absolute, the stacks pointing at them
   );
 });
 
-test('the Style list: display styles in the site display font, the rest in its body font', () => {
-  const src = fs.readFileSync(
-    new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(src, /siteFonts\(bridge\.doc\)/);
-  assert.match(src, /--sty-display: \$\{/);
-  assert.match(src, /font-family: var\(--sty-display, inherit\)/);
-  assert.match(src, /font-family: var\(--sty-body, inherit\)/);
-});

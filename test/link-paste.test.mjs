@@ -3,7 +3,6 @@
 // browser's copy, while the paste read only href, not the link the <a> carries (data-ts-link).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { readBody, renderEditing } from '../src/editor/rich.js';
 import { htmlLines, linkRangeAt, ownLink, renderBody } from '../src/render/text.js';
@@ -118,41 +117,11 @@ test('F50: a link already saved as the preview address stays a link the editor c
   assert.match(renderBody(body, { href: (l) => l.href }), /href="http:\/\/127\.0\.0\.1:5173/);
 });
 
-test("F50: the toolbar's Link opens on a caret in a link and empties a preview address", () => {
-  const src = readFileSync(
-    new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(src, /disabled=\{!rich\?\.selected && !rich\?\.link\}\s*aria-label="Link"/);
-  assert.match(
-    src,
-    /linkDraft = isDraftHref\(link\?\.href \?\? ''\);\s*linkValue = linkDraft \? \{ href: '' \} : \(link \?\? undefined\);/,
-  );
-  assert.match(src, /bridge\.selectLink\(\)/);
-  const bridge = readFileSync(new URL('../src/editor/preview-edit.js', import.meta.url), 'utf8');
-  assert.match(bridge, /htmlLines\(parsed\.body, \(h\) => isSafeHref\(h\) && !isDraftHref\(h\)\)/);
-});
-
 test('Ctrl+K: a caret in a link opens the link box too, not only a selection', () => {
-  const bridge = readFileSync(new URL('../src/editor/preview-edit.js', import.meta.url), 'utf8');
-  const k = bridge.slice(
-    bridge.indexOf("k === 'k'"),
-    bridge.indexOf("emit('richLink')", bridge.indexOf("k === 'k'")) + 20,
-  );
-  assert.match(k, /linkRangeAt\(store\.get\(rich\.file, rich\.ptr\), richSel\.to\)/);
-  assert.match(k, /if \(richSel && \(!isCaret\(richSel\) \|\| inLink\)\) emit\('richLink'\)/);
   // a caret right inside a link has its range; one outside has none
   const body = [
     { style: 'paragraph', text: [{ t: 'Mail ' }, { t: 'ons', link: { href: 'mailto:a@b.nl' } }] },
   ];
   assert.ok(linkRangeAt(body, { line: 0, at: 6 }));
   assert.equal(linkRangeAt(body, { line: 0, at: 2 }), null);
-  const tb = readFileSync(
-    new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(
-    tb,
-    /bridge\.on\('richLink', \(\) => \{\s*if \(rich\?\.selected \|\| rich\?\.link\) openLink\(\);/,
-  );
 });

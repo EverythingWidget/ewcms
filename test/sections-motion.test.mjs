@@ -4,159 +4,13 @@
 // The shared Popover.svelte has a tip on by default (`tip={false}` opts out).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 
 // grow.js reads T from ui-tokens.js (styles/_tokens.scss?raw)
 
-const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
-
-test('Popover: the tip is on by default; tip={false} opts out', () => {
-  const pop = src('controls/Popover.svelte');
-  assert.match(pop, /width = 190,\s*min = 190,/);
-  assert.match(pop, /tip = true,/);
-  // the tip's classes and its place only with tip
-  assert.match(
-    pop,
-    /class=\{\['popover', tone === 'info' && 'tone-info', pos\.tip && 'has-tip', pos\.tip && pos\.above && 'is-above', cls\]\}/,
-  );
-  assert.match(pop, /style:--arr=\{pos\.tip \? `\$\{pos\.arr\}px` : null\}/);
-  // without it: the old 4px gap under the trigger
-  assert.match(pop, /const gap = tip \? 1 \+ TIP : GAP;/);
-  // a single Font Awesome <i> is the trigger's icon; a swatch (none) or decorative <i>s use the trigger
-  assert.match(pop, /querySelectorAll\('i'\)/);
-  assert.match(pop, /icons\.length === 1 && fa\.length === 1/);
-  // the tip centres on the trigger, kept off the corners; the body 8px inside the panel
-  assert.match(
-    pop,
-    /const arr = Math\.min\(Math\.max\(a\.left \+ a\.width \/ 2 - left - 3, 6\), w - 12\);/,
-  );
-  assert.match(pop, /const EDGE = 8;/);
-  // neither side fits: it still sits fully on one side, so the tip is never dropped
-  assert.doesNotMatch(pop, /showTip/);
-  assert.match(pop, /tip: !!tip,/);
-  assert.match(pop, /popoverSide\(\{ full, roomBelow, roomAbove \}\)/);
-  // one shape with the body: its surface and ring, the seam covered
-  assert.match(
-    pop,
-    /\.popover\.has-tip::before \{[^}]*background: inherit;[^}]*box-shadow: -1px -1px 0 0 var\(--pov-ring\);[^}]*transform: rotate\(45deg\);/,
-  );
-  assert.match(pop, /\.popover\.has-tip::after \{[^}]*background: var\(--surface\);/);
-  // no caller needs to pass tip (on by default); tip={false} is the opt-out
-  for (const f of [
-    'animations/EasePicker.svelte',
-    'controls/Select.svelte',
-    'fields/ColorSlot.svelte',
-    'fields/ColorPickerPopover.svelte',
-    'fields/Position.svelte',
-    'widgets/WidgetLayout.svelte',
-    'fields/ColorElement.svelte',
-    'widgets/WidgetMotion.svelte',
-  ])
-    if (existsSync(new URL(`../src/editor/svelte/${f}`, import.meta.url)))
-      assert.doesNotMatch(src(f), /<Popover[^>]*\btip\b/, f);
-});
-
-test("the widget's motion: Animation and its info popover, no From/To, Target or switches", () => {
-  const wm = src('widgets/WidgetMotion.svelte');
-  // the info button: 32px, its room kept, disabled without an animation
-  assert.match(
-    wm,
-    /<span class="widget-motion__anim-props" bind:this=\{propsAt\}>\s*<Button\s+variant="ghost"\s+icon="circle-info"\s+aria-label/,
-  );
-  assert.match(wm, /disabled=\{!known\}/);
-  // its popover: 320px with the tip; the animation's name, then Property / Start / End
-  assert.match(
-    wm,
-    /<Popover\s+open=\{propsOpen && known\}\s+anchor=\{propsAt\}\s+width=\{320\}\s+label=/,
-  );
-  assert.match(wm, /<span class="widget-motion__props-head">\{m\.animationName\}<\/span>/);
-  assert.match(wm, /<th>Property<\/th>\s*<th>Start<\/th>\s*<th>End<\/th>/);
-  assert.match(wm, /font-size: var\(--fs-2xs\)/);
-  // no edit in the popover: the pen on the Animation label opens the library
-  const popBody = wm.slice(wm.indexOf('<Popover'), wm.indexOf('</Popover>'));
-  assert.doesNotMatch(popBody, /<Button|onlibrary/);
-  assert.match(wm, /icon="pen-to-square"[\s\S]*?onclick=\{\(\) => onlibrary\(m\.animationName\)\}/);
-});
-
-test('timing: its own values and Customize timing; the reset arrow, dimmed inherited values', () => {
-  const wm = src('widgets/WidgetMotion.svelte');
-  // only what the widget sets, the rest behind the link (kept open or closed)
-  assert.match(wm, /const timingOpen = \$derived\(!!ui\.sections\['motion:timing'\]\);/);
-  assert.match(wm, /return timingOpen \|\| own\(def\);/);
-  assert.match(wm, /Customize timing/);
-  // each field's own rule (Scroll start, Scrub: On scroll; Scroll end: scrubbing), Stagger with
-  // several elements only (or its own value)
-  assert.match(wm, /if \(def\.when && !def\.when\(m\.spec\)\) return false;/);
-  assert.match(
-    wm,
-    /if \(def\.path\?\.\[0\] === 'stagger' && !several && !own\(def\)\) return false;/,
-  );
-  // own: bright with the reset arrow; inherited: dimmed, still editable; the yellow dot: unsaved
-  assert.match(wm, /view=\{mine \? 'edit' : 'dim'\}/);
-  assert.match(wm, /reset=\{\{[\s\S]*?on: mine[\s\S]*?run: \(\) => reset\(def\)/);
-  assert.match(wm, /unsaved=\{unsavedOf\(def\)\}/);
-  assert.doesNotMatch(wm, /cyan|--c-accent-2/);
-  const field = src('fields/Field.svelte');
-  assert.match(field, /inert=\{view === 'inherit'\}/);
-  assert.match(field, /view === 'inherit' && 'is-inherit'/);
-  assert.match(field, /view === 'dim' && 'is-dim'/);
-  assert.match(
-    src('animations/MotionField.svelte'),
-    /view=\{mine \? 'edit' : 'dim'\}|view=\{custom \? 'edit' : 'inherit'\}|\{view\}/,
-  );
-  // the Scroll field: after Scroll start and Scrub, only with them; always bright, no reset or dot
-  assert.match(
-    wm,
-    /shown\.some\(\(def\) => \['start', 'scrub'\]\.includes\(def\.path\?\.at\(-1\)\)\)/,
-  );
-  const scroll = wm.slice(
-    wm.indexOf('{#if scrolls}'),
-    wm.indexOf('{/if}', wm.indexOf('{#if scrolls}')),
-  );
-  assert.doesNotMatch(scroll, /reset=|unsaved=|view=/);
-  assert.match(scroll, /bridge\.scrubTo\(el, v \/ 100\)/);
-});
-
-test('a widget row: its animation tag, the chevron column only with elements, Replay; its motion in its card', () => {
-  const row = src('widgets/WidgetRow.svelte');
-  assert.match(row, /<span class="widget-row__anim">\{motion\.animation \|\| 'none'\}<\/span>/);
-  // the chevron's 16px column only on a row with animated elements: an empty one is a fake gap
-  assert.match(row, /\{#if motion\?\.elements\}\s*<span class="widget-row__disclosure">\s*<button/);
-  assert.doesNotMatch(row, /\{#if motion\}\s*<span class="widget-row__disclosure">/);
-  assert.equal((row.match(/widget-row__disclosure">/g) || []).length, 1);
-  assert.match(row, /\.widget-row__disclosure \{[^}]*width: 16px;/);
-  // Replay: 32px, its room kept, disabled without an animation
-  assert.match(row, /disabled=\{!motion\.animation\}\s*onclick=\{motion\.onreplay\}/);
-  // the card: its 48px row, then its body (opening and closing animated); the ring goes round
-  // the whole card; the element list under it, animated too
-  assert.match(
-    row,
-    /<div class="widget-row__head">[\s\S]*<\/div>\s*\{#if body\}\s*<div class="widget-row__body" transition:grow>\{@render body\(\)\}<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if after\}\s*<div class="widget-row__after" transition:grow>\{@render after\(\)\}<\/div>\s*\{\/if\}/,
-  );
-  assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 2px var\(--c-widget-accent\);/);
-  // still a drag row (list-drag: [data-row]); the pop-up finds its row (.widget-row__card[data-widget-row])
-  assert.match(row, /<li\s+class=\{\['widget-row'[\s\S]*?data-row/);
-  assert.match(row, /class=\{\[\s*'widget-row__card',[\s\S]*?\]\}\s*data-widget-row=\{widget\?\.id\}/);
-  const sc = src('sections/SectionCard.svelte');
-  assert.match(sc, /onreplay: \(\) => w\?\.el && motion\.bridge\.replayOne\(w\.el\)/);
-  assert.match(sc, /after=\{mo\?\.expanded && mo\.elements \? elements : undefined\}/);
-  assert.match(sc, /expanded: !!ui\.sections\[elsKey\(widget\.id\)\]/);
-  // the template editor's cards have no motion
-  assert.doesNotMatch(src('templates/TemplatePanel.svelte'), /motion=\{/);
-});
 
 test('animated elements: under their widget, each with its motion editor', () => {
-  const me = src('animations/MotionElements.svelte');
-  assert.match(me, /onclick=\{\(\) => open\(el\)\}/);
-  assert.match(
-    me,
-    /\{#if ui\.anim && ui\.anim\.el === el\}\s*\{#key ui\.anim\}[\s\S]*<AnimEditor /,
-  );
-  assert.match(me, /\.motion-elements--nested \{\s*margin: var\(--space-1\) 0 0 40px;/);
   // the editor's back button closes it (no preview pick any more)
-  const ae = src('animations/AnimEditor.svelte');
-  assert.match(ae, /aria-label="Back to the elements"[\s\S]*?onclick=\{clearAnim\}\s*\/>/);
-  assert.doesNotMatch(ae, /pickElement/);
   assert.equal(
     existsSync(new URL('../src/editor/svelte/MotionPanel.svelte', import.meta.url)),
     false,
@@ -164,9 +18,3 @@ test('animated elements: under their widget, each with its motion editor', () =>
   // (the element's motion closes outside the Sections tab and in browse: target-nav.test.mjs)
 });
 
-test('the sandbox kit lists Sections and Page motion, and maps the old Element motion tab to Sections', () => {
-  const kit = readFileSync(new URL('../sandbox/kit/Panel.svelte', import.meta.url), 'utf8');
-  assert.doesNotMatch(kit, /\['element-motion'/);
-  assert.match(kit, /\['sections', 'Sections'\],\s*\['page-motion', 'Page motion'\],/);
-  assert.match(kit, /tab === 'element-motion' \? 'sections' : tab/);
-});

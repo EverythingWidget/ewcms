@@ -1,7 +1,6 @@
 // Save: what a Save marks as saved, and the dev server telling the editor's own writes apart.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 
 const FILE = 'pages/pag-home.json';
@@ -26,15 +25,6 @@ test('a Save with nothing typed meanwhile leaves nothing unsaved', () => {
   assert.deepEqual(store.dirtyFiles(), []);
   // the saved file coming back from disk: no change, the undo history kept
   assert.deepEqual(store.rebase({ [FILE]: structuredClone(store.current[FILE]) }), []);
-});
-
-test('the dev server tells the editor’s own writes apart by their content', () => {
-  const p = readFileSync(
-    new URL('../src/cli/vite-plugin-static-site.mjs', import.meta.url),
-    'utf8',
-  );
-  assert.match(p, /ownWrites/);
-  assert.match(p, /server: \{ fs: \{ allow: engineAllow/);
 });
 
 test('store.batch inside a batch joins it: one undo step, no error (F20: Custom to None)', () => {

@@ -3,10 +3,8 @@
 // html keeps the bar's room until the window has moved on. A page that doesn't loop never has it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createGutterGuard, FLIPS, WINDOW_MS } from '../src/client/modules/gutter.js';
 
-const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const at = (iw, ih, cw, now) => ({ iw, ih, cw, now });
 
 /** Feed a window that stays at 840 x 800 while the page's width flips 825 / 840, one frame apart. */
@@ -61,13 +59,3 @@ test('it is let go when the window has moved on (more than two bars wide), not b
   assert.equal(h.step(at(840, 930, 825, 500)), 'unlock');
 });
 
-test('the main entry watches it; the site\'s styles never set the gutter themselves', () => {
-  assert.match(read('client/main.js'), /import \{ watchGutter \} from '\.\/modules\/gutter\.js';/);
-  assert.match(read('client/main.js'), /\n {2}watchGutter\(\);/);
-  // it is set on the html from the watcher, only while the loop is on: a short page keeps its
-  // full width (and test/preview-scrollbar.test.mjs: _base.scss has no scrollbar rules)
-  const js = read('client/modules/gutter.js');
-  assert.match(js, /root\.style\.scrollbarGutter = 'stable'/);
-  assert.match(js, /root\.style\.removeProperty\('scrollbar-gutter'\)/);
-  assert.doesNotMatch(read('client/styles/_base.scss'), /scrollbar-gutter/);
-});

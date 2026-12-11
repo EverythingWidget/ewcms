@@ -1,9 +1,8 @@
 // The shared Slider field (Slider.svelte, a Field of type="slider"): its numbers (svelte/controls/slider.js),
-// its one-row, fixed-box look, and the guard: no hand-written range input or role="slider"
-// anywhere in the editor but the two sliders that keep their own (docs/building-blocks.md).
+// and the docs entry (the no-hand-written-slider guard is in single-source.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import {
   decimalsOf,
   formatValue,
@@ -63,44 +62,8 @@ test('typed text: a number (comma or %), snapped; anything else nothing', () => 
   assert.equal(typedValue('abc', shade), null);
 });
 
-// every .svelte / .js file under src/editor
-const files = (dir) =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory()
-      ? files(`${dir}${e.name}/`)
-      : /\.(svelte|js)$/.test(e.name)
-        ? [[dir + e.name, read(dir + e.name)]]
-        : [],
-  );
-
-test('guard: no hand-written slider but the shared one, the color picker and the curtain timeline', () => {
-  const OWN = [
-    'src/editor/svelte/controls/Slider.svelte',
-    'src/editor/svelte/fields/ColorPicker.svelte',
-    'src/editor/svelte/animations/EntranceCurtainTimeline.svelte',
-  ];
-  const range = /type=["'{]?\s*["']?range\b|role=["']slider["']/;
-  const found = files('src/editor/')
-    .filter(([f]) => !OWN.includes(f))
-    // a selector that skips range inputs (keys.js) is not one
-    .filter(([, s]) =>
-      s
-        .split('\n')
-        .some((line) => range.test(line) && !/\[type="range"\]/.test(line)),
-    )
-    .map(([f]) => f);
-  assert.deepEqual(
-    found,
-    [],
-    `a hand-written slider: use Field type="slider" (Slider.svelte, docs/building-blocks.md): ${found.join(', ')}`,
-  );
-  // the pattern still sees the ones it allows
-  assert.ok(OWN.every((f) => range.test(read(f))), 'the guard pattern broke');
-});
-
 test('docs: the Slider entry, the in-progress line done', () => {
   const d = read('docs/building-blocks.md');
   assert.match(d, /\*\*A number on a range\*\*: `Slider\.svelte`/);
-  assert.doesNotMatch(d, /wait for the shared one/);
   assert.match(d, /~~\*\*Sliders and numbers\.\*\*~~ Done/);
 });

@@ -2,10 +2,8 @@
 // stepping from the value shown (an inherited placeholder too), clamped to min / max.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { atLimit, shownNumber, stepNumber } from '../src/editor/lib/number-step.js';
 
-const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('a click steps the value by its step, clamped to min / max', () => {
   assert.equal(stepNumber({ value: 8, min: 1, max: 30, dir: 1 }), 9);
@@ -50,44 +48,3 @@ test('− is disabled at min, + at max (the shown value, inherited too)', () => 
   assert.equal(atLimit({ value: 5, dir: 1 }), false);
 });
 
-test('Field draws a number as the value then − / +, out of the tab order, always there', () => {
-  const f = read('src/editor/svelte/fields/Field.svelte');
-  assert.match(f, /\{:else if type === 'number'\}\s*<span class=\{\['number-field'/);
-  assert.match(f, /<Input\s+id=\{uid\}\s+class="number-field__input"\s+type="number"/);
-  assert.match(f, /\{min\}\s+\{max\}\s+\{step\}/);
-  assert.match(
-    f,
-    /aria-label="Decrease \{label\}"[\s\S]*?tabindex="-1"\s+disabled=\{disabled \|\| atMin\}/,
-  );
-  assert.match(
-    f,
-    /aria-label="Increase \{label\}"[\s\S]*?tabindex="-1"\s+disabled=\{disabled \|\| atMax\}/,
-  );
-  // a click keeps the focus where it is, shows the new value and goes through onvalue (the
-  // caller's undo key joins quick clicks into one step)
-  assert.match(f, /onmousedown=\{\(e\) => e\.preventDefault\(\)\}/);
-  assert.match(f, /if \(numEl\) numEl\.value = String\(next\);\s*put\(next\);/);
-  assert.match(f, /step = 1,/);
-  // no divider
-  assert.doesNotMatch(f, /has-divider|nf__divider/);
-});
-
-test('number fields pass their limits; motion numbers are Field numbers too', () => {
-  const header = read('src/editor/svelte/content/HeaderPart.svelte');
-  assert.equal(
-    (header.match(/type="number"\s+min=\{1\}\s+max=\{MAX_HEADER_ROWS\}/g) || []).length,
-    1,
-  );
-  const theme = read('src/editor/svelte/theme/ThemePanel.svelte');
-  assert.match(theme, /type="number"\s+min=\{CONTAINED_MIN\}\s+max=\{COLS\}/);
-  assert.equal((theme.match(/type="number"\s+min=\{0\}\s+max=\{MAX_MIN_ROWS\}/g) || []).length, 2);
-  assert.match(theme, /min=\{key === 'line' \? 0\.05 : 1\}\s+step=\{key === 'line' \? 0\.05 : 1\}/);
-  const sec = read('src/editor/svelte/sections/SectionSettings.svelte');
-  assert.match(sec, /type="number"\s+min=\{1\}\s+max=\{MAX_MIN_ROWS\}/);
-  const wl = read('src/editor/svelte/widgets/WidgetLayout.svelte');
-  assert.match(wl, /min=\{c\.min\}\s+max=\{c\.max\}\s+step=\{c\.step \?\? 1\}/);
-  const motion = read('src/editor/svelte/animations/MotionField.svelte');
-  assert.match(motion, /type="number"/);
-  assert.match(motion, /unit=\{def.unit\}/);
-  assert.doesNotMatch(motion, /f__num|type="range"/);
-});

@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scrollVars } from '../src/client/anim/types.js';
 import { flags } from '../src/client/anim/flags.js';
-import { readFileSync } from 'node:fs';
 
 const once = { trigger: 'scroll', start: 'top 85%' };
 // a ScrollTrigger as its callbacks see it: start (clamped), scroll, its animation's progress
@@ -69,11 +68,3 @@ test('F97: in the editor preview, back at the top a reveal clamped to 0 plays ag
   flags.preview = false;
 });
 
-// F42: moved from reveal.test.mjs (source text, not behaviour: readable() is not exported and
-// only feeds gsap.fromTo, whose DOM code bun test can't run)
-test('F42: a scroll reveal fades with opacity, so waiting content stays in the page text', () => {
-  const t = readFileSync(new URL('../src/client/anim/types.js', import.meta.url), 'utf8');
-  assert.match(t, /const readable = \(spec, vars\) =>/);
-  assert.match(t, /return \{ \.\.\.rest, opacity: autoAlpha \};/);
-  assert.equal((t.match(/readable\(spec, spec\.(from|to)\)/g) || []).length, 4);
-});

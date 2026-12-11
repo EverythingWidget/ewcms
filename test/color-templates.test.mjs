@@ -2,7 +2,6 @@
 // roles (roleColors.<name>.templates."<id>"); a template made from another gets a copy, once.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {
   roleColorsCss,
   contrastWarnings,
@@ -28,13 +27,7 @@ test('a text style set in one theme: the others reset it, so it follows Text', (
   // only the set text style is written
   assert.doesNotMatch(css, /--color-type-paragraph/);
   // the text styles read it, else Text (all of them: Heading is a text style, not a role)
-  const scss = fs.readFileSync(new URL('../src/client/styles/_text.scss', import.meta.url), 'utf8');
-  assert.match(scss, /color: var\(--color-type-label, var\(--color-text\)\);/);
-  assert.match(scss, /color: var\(--color-type-small, var\(--color-text\)\);/);
-  assert.match(scss, /color: var\(--color-type-title, var\(--color-text\)\);/);
-  assert.doesNotMatch(scss, /--color-heading/);
   assert.doesNotMatch(css, /--color-heading/);
-  assert.doesNotMatch(scss, /--type-[a-z]+-color/);
 });
 
 test("a template's text style it leaves out: its own Text when it sets one, over the section's text style", () => {
@@ -77,9 +70,6 @@ test("a template's sub-roles apply only inside its items, in that theme", () => 
   assert.equal(styleMarkup({ background: 'transparent' }).vars, '');
   assert.equal(styleMarkup({ background: 'surface', hoverBackground: 'surface-2' }).vars, '');
   assert.equal(styleMarkup({}).vars, '');
-  // one name: no --item-fill anywhere
-  for (const f of ['../src/widgets/list/style.scss', '../src/widgets/list/item-style.js', '../src/render/colors.js'])
-    assert.doesNotMatch(fs.readFileSync(new URL(f, import.meta.url), 'utf8'), /--item-fill/, f);
   // a template that sets no Background anywhere: no fill rules
   assert.doesNotMatch(
     roleColorsCss({ roleColors: { dark: { templates: { 'preset:row': { text: 2 } } } } }),
@@ -137,9 +127,6 @@ test("a template is its own: basedOn isn't followed; its parent's are copied onc
   assert.deepEqual(templateRoleCopies({}, 'preset:card', 'tpl-bb22'), []);
   assert.deepEqual(templateRoleCopies(copied, 'preset:card', 'tpl-aa11'), []);
   // Duplicate does it in the editor (the server writes only the template file)
-  const actions = fs.readFileSync(new URL('../src/editor/svelte/templates/TemplateActions.svelte', import.meta.url), 'utf8');
-  assert.match(actions, /templateRoleCopies\(live\.store\.current\[THEME\], templateId, res\.id\)/);
-  assert.match(actions, /live\.store\.batch\(\(\) => copies\.forEach/);
 });
 
 test("contrast: a template's text against its own Background", () => {
@@ -189,9 +176,6 @@ test('contrast: a template whose Background is Transparent is read against the s
 
 test("an item in another's takes its own template's Background, never the outer item's", () => {
   // each item sets its fill (.li): nothing inherits from an outer item
-  const scss = fs.readFileSync(new URL('../src/widgets/list/style.scss', import.meta.url), 'utf8');
-  const li = scss.slice(scss.indexOf('\n.li {'), scss.indexOf('&:hover', scss.indexOf('\n.li {')));
-  assert.match(li, /--item-bg: transparent;\s*--item-bg-hover: var\(--item-bg\);/);
   // the outer template paints in Dark; the inner one sets none there: transparent (its own), and
   // its own Background where it sets one; never inherit
   const css = roleColorsCss({

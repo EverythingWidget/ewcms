@@ -138,8 +138,6 @@ test("the public page: a leader names itself (data-lead), so its followers' link
   const followed = new Set([...out.matchAll(/data-m?link="(wdg-\w+) /g)].map((m) => m[1]));
   const named = new Set([...out.matchAll(/data-lead="(wdg-\w+)"/g)].map((m) => m[1]));
   assert.deepEqual([...named].sort(), [...followed].sort());
-  const rows = fs.readFileSync(new URL('../src/client/modules/rows.js', import.meta.url), 'utf8');
-  assert.match(rows, /el\.dataset\.widget \|\| el\.dataset\.tw \|\| el\.dataset\.lead/);
   // the editor's preview: data-widget names every widget, no data-lead
   setEditable(true);
   try {

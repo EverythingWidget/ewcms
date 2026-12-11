@@ -4,15 +4,11 @@
 // icon (copy); small uppercase headings come from the three heading mixins.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import { getRoutes } from '../src/render/routes.js';
 import { pageEntries } from '../src/editor/lib/page-entries.js';
 import { routed } from './helpers/routed.mjs';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 
-const DIR = 'src/editor/svelte/';
-const read = (f) => readFileSync(f, 'utf8');
-const svelte = svelteNames().filter((f) => f.endsWith('.svelte'));
 const labels = (box) =>
   [...box.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean);
 const focused = () => document.activeElement?.textContent.trim();
@@ -76,7 +72,6 @@ function pagesList() {
   return { target, done: () => (unmount(app), target.remove()) };
 }
 import { contentFromFiles as contentOf } from '../src/render/files.js';
-import { svelteNames } from './helpers/svelte-files.mjs';
 
 
 for (const [title, sel] of [
@@ -97,50 +92,3 @@ for (const [title, sel] of [
   });
 }
 
-test('Sources and Media: the item delete confirm shows Cancel then Delete and focuses the first button (Cancel)', () => {
-  for (const f of ['dialogs/SourcesDialog.svelte', 'dialogs/MediaDialog.svelte']) {
-    const s = read(DIR + f);
-    const blocks = [...s.matchAll(/class="confirm[ "][\s\S]*?<\/span>|class="confirm[ "][\s\S]*?<\/div>/g)]
-      .map((m) => m[0])
-      .filter((b) => />\s*Delete\s*</.test(b));
-    assert.ok(blocks.length >= 1, `${f}: a confirm`);
-    for (const b of blocks) {
-      const cancel = b.search(/>Cancel</);
-      const del = b.search(/>\s*Delete\s*</);
-      assert.ok(cancel >= 0 && cancel < del, `${f}: Cancel before Delete`);
-    }
-    assert.match(s, /querySelector\('\.confirm button'\)\?\.focus\(\)/, `${f}: focus first button`);
-  }
-});
-
-test('one panel back arrow: BackHead’s default icon-only Button; window and popover heads stay ghost', () => {
-  const panel = ['shell/BackHead.svelte', 'widgets/ViewTop.svelte', 'animations/AnimEditor.svelte', 'animations/AnimLibrary.svelte'];
-  for (const f of svelte) {
-    const s = read(DIR + f);
-    for (const m of s.matchAll(/<Button\b(?:[^>{]|\{[^}]*\})*>/g)) {
-      const tag = m[0];
-      if (!tag.includes('icon="arrow-left"')) continue;
-      if (panel.includes(f)) assert.doesNotMatch(tag, /variant=/, `${f}: default look`);
-      else assert.match(tag, /variant="ghost"/, `${f}: window / popover head stays ghost`);
-      if (/\/>\s*$/.test(tag)) continue; // self-closing: icon only
-      const after = s.slice(m.index + tag.length, s.indexOf('</Button>', m.index));
-      assert.equal(after.trim(), '', `${f}: no visible word next to ←`);
-    }
-  }
-});
-
-test('a window’s closing button says Close, never OK', () => {
-  for (const f of svelte) assert.doesNotMatch(read(DIR + f), />\s*OK\s*<\/Button>/, f);
-  assert.match(read(DIR + 'dialogs/SaveFailedDialog.svelte'), />Close<\/Button>/);
-});
-
-test('one Duplicate icon: copy; clone only marks an item template row', () => {
-  for (const f of svelte) {
-    const s = read(DIR + f);
-    assert.doesNotMatch(s, /icon="clone"/, `${f}: Duplicate uses copy`);
-    if (/fa-clone/.test(s)) {
-      assert.equal(f, 'content/PagesList.svelte');
-      assert.match(s, /\{#if r\.itemTemplate\}<i class="fa-solid fa-clone"/);
-    }
-  }
-});

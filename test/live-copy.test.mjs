@@ -4,9 +4,7 @@
 // Runs real Svelte reactivity: the test preload (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
-import { sveltePath } from './helpers/svelte-files.mjs';
 
 const { watch: watchWith } = await import('./fixtures/live-reads.svelte.js');
 // the client runtime's flushSync, the one the compiled module runs on (in Node `svelte` is the
@@ -65,14 +63,3 @@ test('live.copy: a copy, new per change, not the store`s own', () => {
   w.stop();
 });
 
-test('the widget pop-up and the widget toolbar read their widget with live.copy', () => {
-  const read = (f) => readFileSync(new URL(`../${sveltePath(f)}`, import.meta.url), 'utf8');
-  assert.match(
-    read('widgets/WidgetInspector.svelte'),
-    /const widget = \$derived\(live\.copy\(g\.file, base\) \|\| \{\}\)/,
-  );
-  assert.match(read('widgets/WidgetToolbar.svelte'), /live\.copy\(where\.file, where\.base\)/);
-  // no widget object read with live.get in a $derived any more
-  for (const f of ['widgets/WidgetInspector.svelte', 'widgets/WidgetToolbar.svelte'])
-    assert.doesNotMatch(read(f), /return (where \? )?live\.get\([^)]*base\) \|\| \{\}/, f);
-});

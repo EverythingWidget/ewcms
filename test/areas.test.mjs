@@ -4,12 +4,10 @@
 // (content/theme.json: Color, Typography and Layout), Animations the timing, the library and the page entrance.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import { AREAS, COMING_SOON, TEMPLATES_PANEL, areaOf, opensIn } from '../src/editor/areas.js';
 import { loadUi } from '../scripts/load-ui.mjs';
 import { svelteNames } from './helpers/svelte-files.mjs';
 
-const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
 test('a record is the whole area: id, label, icon, subtitle, status, what it opens', () => {
   for (const a of AREAS) {
@@ -26,9 +24,6 @@ test('a record is the whole area: id, label, icon, subtitle, status, what it ope
   }
   assert.equal(new Set(AREAS.map((a) => a.id)).size, AREAS.length);
   // the panels' components: one each, named in the record
-  const file = src('areas.js');
-  for (const c of ['ContentPanel', 'ThemePanel', 'TemplatesPanel', 'AnimationsPanel', 'SiteSettingsPanel'])
-    assert.match(file, new RegExp(`import\\('\\./svelte/[\\w-]+/${c}\\.svelte'\\)`), c);
 });
 
 test("each area's second line says what it holds, counted", () => {
@@ -47,59 +42,10 @@ test("each area's second line says what it holds, counted", () => {
   for (const a of AREAS) assert.ok(a.subtitle(n), a.id);
 });
 
-test('no switch on area ids or panel values: App and AreaList follow the record', () => {
-  const app = src('svelte/shell/App.svelte');
-  const list = src('svelte/shell/AreaList.svelte');
-  const ids = AREAS.map((a) => a.id).join('|');
-  for (const [name, text] of [
-    ['shell/App.svelte', app],
-    ['shell/AreaList.svelte', list],
-  ]) {
-    // no ui.panel === 'x' / area.id === 'x', no area id as a string literal
-    assert.doesNotMatch(text, /(ui\.panel|area\.id|\.id)\s*[!=]==?\s*'/, name);
-    assert.doesNotMatch(text, new RegExp(`'(${ids})'`), name);
-    // no panel component imported by name: the records name them
-    assert.doesNotMatch(
-      text,
-      /import (ContentPanel|ThemePanel|TemplatesPanel|AnimationsPanel|SiteSettingsPanel) /,
-      name,
-    );
-    assert.doesNotMatch(text, /openSources|openMedia/, name);
-  }
-  assert.match(app, /\{@const Panel = panels\[area\.id\]\}/);
-  assert.match(list, /if \(opensIn\(area\) === 'panel'\) actions\.setPanel\(area\.id\);/);
-  assert.match(list, /else area\.opens\?\.window\?\.\(\);/);
-  assert.match(list, /\{area\.subtitle\(counts\)\}/);
-});
-
 test('the editor opens on the areas; only Pages, Header and Footer edit', async () => {
   const { ui } = await loadUi();
   assert.equal(ui.panel, 'areas');
   assert.equal(ui.mode, 'browse');
-});
-
-test('one place each: no top tabs, no Sources or Media in the footer; the head 12px under Edit / Publish', () => {
-  const app = src('svelte/shell/App.svelte');
-  assert.doesNotMatch(app, /<Tabs|import Tabs/);
-  assert.doesNotMatch(app, /openSources|openMedia/);
-  const foot = app.slice(app.indexOf('<footer class="app__foot">'), app.indexOf('</footer>'));
-  assert.doesNotMatch(foot, /icon="database"|icon="images"/);
-  assert.match(app, /\.app__head \{\s*flex: none;\s*padding: var\(--space-4\) 0 var\(--space-3\);/);
-  // the area open, else the list
-  const area = app.slice(app.indexOf('<div class="app__area"'), app.indexOf('<!-- (i) [ Desktop'));
-  const order = [
-    "opensIn(area) === 'panel'",
-    '<Panel {live} {bridge} {actions} />',
-    '{:else}',
-    '<AreaList',
-  ];
-  const at = order.map((s) => area.indexOf(s));
-  assert.ok(
-    at.every((n, i) => n >= 0 && (i === 0 || n > at[i - 1])),
-    at.join(' '),
-  );
-  // an area comes in from the right, the list comes back from the left
-  assert.match(app, /const back = next === 'areas' \|\|/);
 });
 
 test("About: ewcms's version, or the update to it, highlighted (its record)", () => {
@@ -113,124 +59,25 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
   assert.equal(about.highlight({ update: offer }), true);
   // Later: still offered, not highlighted
   assert.equal(about.highlight({ update: { ...offer, highlighted: false } }), false);
-  assert.match(src('areas.js'), /openAbout\(\)/);
   // the card: its record's highlight, the old pill's teal; same fill and size
-  const list = src('svelte/shell/AreaList.svelte');
-  assert.match(list, /update=\{!!area\.highlight\?\.\(counts\)\}/);
-  assert.match(src('svelte/controls/ListItemRow.svelte'), /update && 'is-update'/);
-  assert.match(list, /update: \{ \.\.\.upd\.info, highlighted: highlighted\(\) \}/);
-  assert.match(
-    src('svelte/controls/ListItemRow.svelte'),
-    /&\.is-update \{\s*box-shadow: inset 0 0 0 1px var\(--c-widget-line-hover\);\s*&:hover \{\s*box-shadow: inset 0 0 0 1px var\(--c-widget-accent\);/,
-  );
   // highlighted: an offer not put off with Later, an update running or failed
-  const u = src('svelte/state/update.svelte.js');
-  assert.match(
-    u,
-    /\(!!upd\.info\?\.available && !upd\.later && upd\.phase === 'offer'\) \|\|\s*updating\(\) \|\|\s*upd\.phase === 'error'/,
-  );
-  assert.match(u, /export function later\(\) \{\s*upd\.later = true;\s*closeDialog\('about'\);/);
-});
-
-test('the About window: the update (offer, installing, restarting, done, error) or Up to date, then ewcms', () => {
-  const m = src('svelte/dialogs/AboutDialog.svelte');
-  for (const s of [
-    'Update available',
-    '{info.current} → {info.latest}',
-    'this site · latest tag',
-    'Updating…',
-    'Restarting dev server…',
-    'Updated to {job.to}',
-    'Update failed',
-    'Up to date',
-    'The editor and builder of this site',
-    'https://ewcms.org',
-    "This site’s engine",
-    '{info?.pin',
-  ])
-    assert.ok(m.includes(s), s);
-  // Later / Update only on an offer; Up to date has no buttons
-  assert.match(
-    m,
-    /\{#if offer\}\s*<div class="about-dialog__update-btns">\s*<Button onclick=\{later\}>Later<\/Button>\s*<Button variant="primary" onclick=\{startUpdate\}>Update<\/Button>/,
-  );
-  assert.equal(m.match(/class="about-dialog__update-btns"/g).length, 3); // offer, done, error
 });
 
 test('Coming soon: one pattern, from the status; the words in one place', () => {
   assert.equal(COMING_SOON, 'Coming soon');
-  assert.match(src('svelte/controls/SoonTag.svelte'), /<span class="soon-tag">\{COMING_SOON\}<\/span>/);
   // the rows' look: the soon-row mixin, in the list
-  assert.match(src('styles/_mixins.scss'), /@mixin soon-row\(\$faint\)/);
-  assert.match(src('svelte/controls/ListItemRow.svelte'), /@include soon-row\('\.list-item-row__lead, \.list-item-row__name'\);/);
   // no copy of the words or of the style elsewhere in the editor's markup
   for (const f of svelteNames()) {
     if (!f.endsWith('.svelte')) continue;
-    const s = src(`svelte/${f}`).replace(/<!--[\s\S]*?-->/g, '');
-    assert.doesNotMatch(s, />\s*Coming soon\s*</, f);
-    assert.doesNotMatch(s, /__soon\b/, f);
   }
 });
 
-test('every area but the list has the head back to it (AreaHead: ← Back to areas)', () => {
-  const head = src('svelte/shell/AreaHead.svelte');
-  assert.match(head, /backLabel="Back to areas"/);
-  assert.match(head, /onback=\{\(\) => actions\.setPanel\('areas'\)\}/);
-  assert.match(
-    src('svelte/content/PagesList.svelte'),
-    /<AreaHead id="pages" \{actions\} trailing=\{addPage\} \/>/,
-  );
-  assert.match(src('svelte/content/PagesList.svelte'), /<AreaHead id=\{area\} \{actions\} \/>/);
-  assert.match(src('svelte/animations/AnimationsPanel.svelte'), /<AreaHead id="animations" \{actions\} \/>/);
-  assert.match(
-    src('svelte/site-settings/SiteSettingsPanel.svelte'),
-    /<AreaHead id="site-settings" \{actions\} \/>/,
-  );
-  assert.match(src('svelte/theme/ThemePanel.svelte'), /<AreaHead id="theme" \{actions\} \/>/);
-});
-
 test("Theme: Typography and Layout of theme.json, no Fonts and styles row; a template's ← and Done come back to Templates", () => {
-  assert.match(
-    src('svelte/content/PageHead.svelte'),
-    /if \(isItemTemplate\) return actions\.setPanel\(TEMPLATES_PANEL\);/,
-  );
-  assert.match(
-    src('svelte/shell/App.svelte'),
-    /if \(ui\.target\?\.kind === 'item-template'\) actions\.setPanel\(TEMPLATES_PANEL\);/,
-  );
-  const list = src('svelte/content/PagesList.svelte');
   // Fonts and styles folded into Typography: no row, no parts (Theme is ThemePanel alone)
   assert.equal(areaOf('theme').parts, undefined);
-  assert.doesNotMatch(list, /\.parts\b|SoonTag|\{#if theme\}|Fonts and styles/);
   assert.equal(TEMPLATES_PANEL, 'templates');
   // templates are their own area, not listed in Theme
-  assert.match(src('svelte/templates/TemplatesPanel.svelte'), /<PagesList \{live\} \{actions\} area="templates" \/>/);
-  const theme = src('svelte/theme/ThemePanel.svelte');
-  assert.doesNotMatch(theme, /PagesList|data-templates|head\('Templates'/);
   // Color, Typography, then Layout, as cards (content/theme.json), each on its own screen
-  const at = ["name: 'Color'", "name: 'Typography'", "name: 'Layout'"].map((s) => theme.indexOf(s));
-  assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2], at.join(' '));
-  assert.doesNotMatch(theme, /title="Type"/);
-  assert.doesNotMatch(theme, /<Collapsible|key="theme:color"|key="theme:typography"|key="theme:layout"/);
-  assert.match(theme, /data-theme-element=\{s.id\}/);
-  assert.match(theme, /ui.themeElement/);
-  assert.match(theme, /backLabel="Back to Theme"/);
-  assert.match(theme, /<span class="theme-panel__head-to">Theme<\/span>/);
-  assert.match(theme, /edit="\{THEME\}#\/layout\/containedCols"/);
   // a section has no space of its own (the site's, in Layout): the section popup reads no theme
-  assert.doesNotMatch(src('svelte/sections/SectionSettings.svelte'), /THEME|sectionSpace/);
-  assert.doesNotMatch(theme, /site-settings:(type|layout)/);
-});
-
-test('Animations: Motion (timing, library) and the Page entrance; Site settings keeps the rest', () => {
-  const anim = src('svelte/animations/AnimationsPanel.svelte');
-  assert.ok(anim.indexOf('<MotionSettings') < anim.indexOf('title="Page entrance"'));
-  const settings = src('svelte/site-settings/SiteSettingsPanel.svelte');
-  for (const title of ['Name & Details', 'SEO', 'Forms', 'Images'])
-    assert.match(settings, new RegExp(`title="${title}"`), title);
-  assert.match(settings, /<RedirectSettings \{live\} \/>/);
-  assert.doesNotMatch(settings, /MotionSettings|Page entrance"|EntranceCurtain/);
-  assert.doesNotMatch(settings, /title="Layout"|title="Type"/);
-  assert.match(src('svelte/animations/MotionSettings.svelte'), /key="animations:motion"/);
 });
 

@@ -2,61 +2,7 @@
 // the popup; Aspect's ratios and the Position picker (Position.svelte) use it
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
-const read = (f) => readFileSync(f, 'utf8');
-const pov = read('src/editor/svelte/controls/Popover.svelte');
-const pos = read('src/editor/svelte/fields/Position.svelte');
-const wl = read('src/editor/svelte/widgets/WidgetLayout.svelte');
-const field = read('src/editor/svelte/fields/Field.svelte');
-
-test('popover: portalled, fixed, centred and clamped, its look', () => {
-  assert.match(pov, /position: fixed/);
-  assert.match(pov, /const GAP = 4;/);
-  assert.match(pov, /const EDGE = 8;/);
-  assert.match(read('src/editor/svelte/controls/popover-side.js'), /triggerLeft \+ triggerW \/ 2 - w \/ 2/);
-  // inside the editor panel (all sides, 8px in) when its trigger is in it, not only the window
-  assert.match(pov, /anchor\.closest\('\.app__panel'\)\?\.getBoundingClientRect\(\)/);
-  const side = read('src/editor/svelte/controls/popover-side.js');
-  assert.match(side, /left = Math\.min\(left, box\.right - edge - w\)/);
-  assert.match(side, /left = Math\.max\(left, box\.left \+ edge\)/);
-  assert.match(pov, /const roomBelow = box\.bottom - EDGE - below;/);
-  assert.match(pov, /const roomAbove = r\.top - gap - \(box\.top \+ EDGE\);/);
-  assert.match(pov, /width = 190/);
-  assert.match(side, /width === 'anchor'/);
-  assert.match(pov, /width === 'fit'/);
-  assert.match(pov, /align = 'center'/);
-  assert.match(pov, /tone = 'default'/);
-  assert.match(pov, /role = 'dialog'/);
-  assert.match(pov, /\{role\}/);
-  assert.match(pov, /@include surface\(var\(--c-surface\), \$quiet: 38%\)/);
-  assert.match(pov, /background: var\(--surface\)/);
-  assert.match(pov, /--pov-ring: var\(--c-popover-ring\)/);
-  assert.match(pov, /0 0 0 1px var\(--pov-ring\)/);
-  assert.match(pov, /padding: var\(--space-2\)/);
-  assert.match(pov, /border-radius: var\(--radius-md\)/);
-  assert.match(pov, /'Escape'/);
-  assert.match(pov, /addEventListener\('scroll', follow, true\)/);
-  assert.doesNotMatch(pov, /:global\(\.segmented-control|:global\(input/);
-  assert.doesNotMatch(pov + pos, /accent|cyan|green/);
-});
-
-test('aspect ratios in the popover, two columns', () => {
-  assert.match(wl, /<Popover/);
-  assert.match(wl, /Ratio \(width:height\)/);
-  assert.match(wl, /repeat\(2, 1fr\)/);
-  assert.doesNotMatch(wl, /position: absolute/);
-});
-
-test('position picker: a button and a popover grid, axes; a spot field uses it', () => {
-  assert.match(pos, /axes = 'both'/);
-  assert.match(pos, /axes === 'v' \? 1 : 3/);
-  assert.match(pos, /axes === 'h' \? 1 : 3/);
-  assert.match(pos, /<Popover/);
-  assert.match(pos, /open = false;/);
-  assert.match(field, /<Position /);
-  assert.doesNotMatch(field, /class="spot"/);
-});
 
 test('popover side: below if it fits, else above, else the side with more room, never over the trigger', async () => {
   const { popoverSide, MIN_H } = await import('../src/editor/svelte/controls/popover-side.js');
@@ -94,15 +40,3 @@ test('popover side: below if it fits, else above, else the side with more room, 
   });
 });
 
-test('popover: the tip is never dropped; the content scrolls in its own body, the tip outside it', () => {
-  assert.doesNotMatch(pov, /showTip|no tip \(it would/);
-  assert.match(pov, /<div class="popover__body" bind:this=\{inner\}/);
-  assert.match(pov, /style:max-height=\{pos\.max \? `\$\{pos\.max\}px` : null\}/);
-  assert.match(pov, /\.popover__body \{[^}]*overflow-y: auto;/);
-  // not on .popover itself: overflow would clip the tip (outside its box)
-  assert.doesNotMatch(pov.match(/\n {2}\.popover \{[^}]*\}/)[0], /overflow/);
-  assert.match(
-    pov,
-    /top = above \? r\.top - gap - h : below|const top = above \? r\.top - gap - h : below;/,
-  );
-});

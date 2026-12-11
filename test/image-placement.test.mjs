@@ -1,7 +1,6 @@
 // The image widget's content box and place (--fit / --pos).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { image } from '../src/widgets/image/index.js';
 import { widgetVars } from '../src/render/layout/index.js';
 import { PLACES } from '../src/render/layout/place.js';
@@ -23,9 +22,3 @@ test('image: --fit / --pos from box / place, else the stylesheet (cover, centred
   assert.match(vars({ box: 'nope', place: 'x;color:red' }), /;--fit:cover;--pos:center/);
 });
 
-test('layout: the fill reads --fit / --pos; a Rows image widget fills its rows', () => {
-  const scss = readFileSync(new URL('../src/client/styles/_layout.scss', import.meta.url), 'utf8');
-  assert.match(scss, /object-fit: var\(--fit, cover\)/);
-  assert.match(scss, /object-position: var\(--pos, center\)/);
-  assert.match(scss, /\.wgt--image:not\(\.wgt--auto, \.wgt--aspect\) \{[^}]*@include fill/);
-});

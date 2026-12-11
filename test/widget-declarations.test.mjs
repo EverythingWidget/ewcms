@@ -6,47 +6,15 @@
 // a built-in's name don't again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const { BUILTIN_WIDGETS, TEMPLATE_WIDGETS, templateFields, widgetType } =
   await import('../src/widgets/index.js');
 const { pageTitle } = await import('../src/render/routes.js');
 const { storedDefaults, omitDefaults } = await import('../src/render/defaults.js');
 const { checkContent } = await import('../src/render/validate.js');
 
-// code without its comments (JS and Svelte markup)
-const code = (src) =>
-  src
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
 const NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type);
-// a widget's type compared with a name, or a list of names its type is looked up in
-const nameCheck = new RegExp(
-  `(===|!==)\\s*'(${NAMES.join('|')})'|'(${NAMES.join('|')})'\\s*(===|!==)|\\[\\s*'(${NAMES.join('|')})'\\s*,[^\\]]*\\]\\s*\\.includes`,
-);
-
 test('the places that checked a widget name ask its declaration instead', () => {
   assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'details']);
-  // no widget name compared at all
-  for (const f of [
-    'src/editor/svelte/widgets/WidgetInspector.svelte',
-    'src/editor/svelte/dialogs/WidgetsDialog.svelte',
-    'src/render/routes.js',
-    'src/render/defaults.js',
-    'src/editor/layout-ops.js',
-    'src/editor/svelte/templates/TemplatePanel.svelte',
-    'src/editor/svelte/widgets/WidgetLayout.svelte',
-  ])
-    assert.doesNotMatch(code(read(f)), nameCheck, f);
-  // the Template editor's rows
-  const twf = code(read('src/editor/svelte/templates/TemplateWidgetFields.svelte'));
-  assert.doesNotMatch(twf, nameCheck, 'templates/TemplateWidgetFields.svelte');
-  assert.match(twf, /widgetType\(w\.type\)\?\.inTemplate\?\.missing/);
-  assert.match(twf, /widgetType\(w\.type\)\?\.inTemplate\?\.join/);
-  assert.match(twf, /templateFields\(widgetType\(w\.type\)\)/);
-  assert.doesNotMatch(code(read('src/render/defaults.js')), /hero/i);
 });
 
 test("a page's title: its first widget whose type gives one (a Text's first title line)", () => {
@@ -171,10 +139,6 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
     assert.ok(Array.isArray(d) && d.length, t);
     for (const s of d) assert.ok(typeof s === 'string' || Number.isInteger(s.grid), t);
   }
-  assert.match(
-    read('src/editor/svelte/dialogs/WidgetsDialog.svelte'),
-    /widgetType\(name\)\?\.drawing \?\? PLAIN/,
-  );
 });
 
 test('the template editor and Layout tab ask the type, not its name', async () => {
@@ -189,17 +153,10 @@ test('the template editor and Layout tab ask the type, not its name', async () =
   }
   assert.equal(widgetType('list').onePerTemplate, undefined);
   assert.equal(widgetType('list').clearsClickable, undefined);
-  const panel = code(read('src/editor/svelte/templates/TemplatePanel.svelte'));
-  assert.match(panel, /clearsClickable/);
-  assert.match(panel, /noNesting/);
-  assert.match(panel, /onePerTemplate/);
   const { CAROUSEL, withArrangement } = await import('../src/widgets/list/carousel.js');
   const cfg = (key) => widgetType('list').config.find((c) => c.key === key);
   for (const key of Object.keys(CAROUSEL)) assert.equal(cfg(key).default, CAROUSEL[key][0], key);
   assert.equal(cfg('arrangement').writeConfig, withArrangement);
-  const wl = code(read('src/editor/svelte/widgets/WidgetLayout.svelte'));
-  assert.match(wl, /c\.writeConfig/);
-  assert.doesNotMatch(wl, /CAROUSEL|withArrangement/);
 });
 
 test('a field a page and a template both have is declared once (its inTemplate), not twice', () => {

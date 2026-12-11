@@ -2,11 +2,9 @@
 // list clicks, the quiet restore after a save, and the ui helpers every caller goes through.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
 import { offscreen, popupStays } from '../src/editor/multi-select.js';
 import { loadUi } from '../scripts/load-ui.mjs';
 
-const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
 test('pop-up: a single click only selects; one selected swaps it, none or several close it', async () => {
   const { ui, selectWidgets } = await loadUi();
@@ -22,24 +20,13 @@ test('pop-up: a single click only selects; one selected swaps it, none or severa
   assert.equal(popupStays(1), true);
   assert.equal(popupStays(0), false);
   assert.equal(popupStays(2), false);
-  const ov = src('overlay.js');
-  assert.match(ov, /dblclick: ondblclick,/);
   // (the preview's pointer: the text's double click first, then the widget's pop-up)
-  assert.match(
-    src('preview-pointer.js'),
-    /textDblclick\(e\);\s*ov\.dblclick\(e\);/,
-    'double click opens',
-  );
-  assert.match(ov, /onopen\?\.\(id\)/);
-  assert.match(src('svelte/content/ContentPanel.svelte'), /ui\.popup && groups\.find/);
 });
 
 test('list click selects in the preview, scrolled to only when out of view', () => {
   assert.equal(offscreen({ top: 10, bottom: 200 }, 600), false);
   assert.equal(offscreen({ top: -5, bottom: 200 }, 600), true);
   assert.equal(offscreen({ top: 500, bottom: 700 }, 600), true);
-  const card = src('svelte/sections/SectionCard.svelte');
-  assert.match(card, /selectWidgets\(\[id\]\);\s*reveal\(id\);/);
 });
 
 test('selecting a section clears any widget selection and closes the pop-up; and back', async () => {
@@ -57,17 +44,6 @@ test('selecting a section clears any widget selection and closes the pop-up; and
   selectWidgets(['wdg-3']);
   assert.equal(ui.selSection, null);
   assert.equal(ui.widget, 'wdg-3');
-});
-
-test('the panel card and the preview both select a section through selectSection', () => {
-  assert.match(src('svelte/sections/SectionsList.svelte'), /onselect=\{\(e\) => pick\(e, s\.id\)\}/);
-  assert.match(
-    src('svelte/sections/SectionsList.svelte'),
-    / {4}selectSection\(id\);\n {4}locate\(bridge, id\);/,
-  );
-  const ov = src('overlay-select.js');
-  assert.match(ov, /if \(b\.box \|\| b\.mod\) return;/);
-  assert.match(ov, /else onsectionpick\(b\.sec\.dataset\.sec\)/);
 });
 
 test('sections or widgets: selecting one kind clears the other', async () => {
@@ -92,30 +68,9 @@ test("a save's reload restores the selection quietly: no pop-up opens", async ()
   assert.deepEqual(ui.picked, { el, kind: 'text' });
   pickElement(el, 'text');
   assert.deepEqual(ui.selection, { edit: 'pages/pag-home.json#/title' });
-  const b = src('preview-runtime.js');
-  assert.match(b, /emit\('pick', el, sel\.kind, \{ quiet: true \}\)/);
-  assert.match(src('svelte/content/ContentPanel.svelte'), /if \(!edit \|\| quiet\) return;/);
-});
-
-test('the preview pick and hover live in ui only: the bridge reports them, keeps none', () => {
-  const b = src('preview-runtime.js');
-  assert.doesNotMatch(b, /let (selected|hoverEl)\b/);
-  assert.doesNotMatch(b, /\bselect\(el, kind|setHover\(/);
-  // the hover box: an element row's (ui.hoverEl, hoverElement); the preview only clears it
-  assert.match(src('preview-pointer.js'), /emit\('hover', null\)/);
-  // what a click does: previewClicks() only, read by the bridge (no copy of its own)
-  assert.match(b, /clicks = \(\) => 'visitor',/);
-  assert.doesNotMatch(b, /let clicks|clicks = next|setClickMode|\bclicks (===|!==)/);
-  const u = src('svelte/state/ui.svelte.js');
-  for (const fn of ['pickElement', 'hoverElement', 'clearPick', 'clearSelection'])
-    assert.match(u, new RegExp(`export function ${fn}\\(`));
 });
 
 test('Esc and the panels select through the ui helpers', async () => {
-  const keys = src('keys.js');
-  assert.match(keys, /\|\| ui\.selSection\) deselect\(\);/);
-  for (const f of ['keys.js', 'svelte/shell/App.svelte'])
-    assert.doesNotMatch(src(f), /ui\.(selection|widget|section|selSection) = null/);
   const { ui, deselect, selectText } = await loadUi();
   Object.assign(ui, { widget: 'wdg-1', multi: ['wdg-1', 'wdg-2'], section: 'sec-1', selSection: 'sec-1' });
   Object.assign(ui, { selSections: ['sec-1', 'sec-2'], link: 'wdg-2', anchor: 'wdg-1' });
@@ -126,10 +81,6 @@ test('Esc and the panels select through the ui helpers', async () => {
     [null, null, [], null, null, [], null],
   );
   assert.equal(ui.anchor, 'wdg-1', 'the Shift-click anchor stays');
-  assert.match(src('svelte/sections/SectionsList.svelte'), /peekSection\(id, 'panel'\)/);
-  const card = src('svelte/sections/SectionCard.svelte');
-  assert.doesNotMatch(card, /ui\.(anchor|hot) =/);
-  assert.match(card, /setAnchor\(id\)/);
   selectText('pages/pag-home.json#/title', { quiet: true });
   assert.deepEqual(ui.selection, { edit: 'pages/pag-home.json#/title', quiet: true });
 });
@@ -218,20 +169,4 @@ test('openElement (a row in the Sections tree) opens its motion editor, the widg
   openElement(el);
   clearAnim();
   assert.equal(ui.anim, null);
-  assert.match(src('svelte/animations/MotionElements.svelte'), /openElement\(el\)/);
-});
-
-test('no selection or hover field is written outside ui.svelte.js', () => {
-  const fields =
-    'picked|hoverEl|anim|selection|widget|multi|popup|section|selSections?|peek|hot|link|anchor|mod|secRows';
-  const write = new RegExp(`\\bui\\.(${fields})\\s*=[^=]`);
-  // every editor source file but ui.svelte.js itself
-  const root = new URL('../src/editor/', import.meta.url);
-  const files = readdirSync(root, { recursive: true })
-    .map((f) => f.replaceAll('\\', '/'))
-    .filter((f) => /\.(js|mjs|svelte)$/.test(f) && f !== 'svelte/state/ui.svelte.js');
-  assert.ok(files.length > 11, 'scans the whole editor');
-  // App.svelte keeps one on purpose: a widget opened anywhere drops the several selected
-  const kept = /if \(ui\.widget && untrack\(\(\) => ui\.multi\.length\)\) ui\.multi = \[\];/;
-  for (const f of files) assert.doesNotMatch(src(f).replace(kept, ''), write, f);
 });

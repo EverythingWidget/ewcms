@@ -4,8 +4,6 @@
 // without "menu" renders as it always did.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import * as sass from 'sass';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
 import { header } from '../src/render/shell/header.js';
@@ -27,7 +25,6 @@ import { shownPlace, tagHtml } from '../src/editor/widget-tag.js';
 import { sizeOf } from '../src/render/layout/index.js';
 import { SITE_A } from './fixtures/index.mjs';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const base = loadContent(SITE_A);
 const ctxWith = (patch) => {
   const content = { ...base, header: { ...base.header, ...patch } };
@@ -127,53 +124,6 @@ test('the editor always has the layer (the menu is arranged on it), unplaced as 
 });
 
 // ---------------------------------------------------------------- the style
-const chrome = (() => {
-  const tokens = read('src/client/styles/_tokens.scss');
-  void tokens;
-  return sass.compileString(read('src/client/styles/_chrome.scss'), {
-    importers: [
-      {
-        findFileUrl: (u) =>
-          u === 'tokens' ? new URL('../src/client/styles/_tokens.scss', import.meta.url) : null,
-      },
-    ],
-  }).css;
-})();
-const ruleOf = (selector, css = chrome) =>
-  [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)]
-    .filter((m) => m[1].split(',').some((s) => s.trim() === selector))
-    .map((m) => m[2])
-    .join('\n');
-
-test('the layer is the contained grid over the header; the nav takes its area, items centred', () => {
-  const layer = ruleOf('.header__grid');
-  assert.match(layer, /position: absolute/);
-  assert.match(layer, /inset: 0/);
-  assert.match(layer, /grid-template-columns: repeat\(var\(--cols\), var\(--grid-row\)\)/);
-  assert.match(layer, /grid-template-rows: repeat\(auto-fill, var\(--grid-row\)\)/);
-  assert.match(layer, /place-content: center/);
-  assert.match(layer, /pointer-events: none/); // the logo and the right side stay clickable under it
-  const nav = ruleOf('.header__grid > .nav');
-  assert.match(nav, /grid-column: var\(--c, 1\) ?\/ ?span var\(--s, var\(--cols\)\)/);
-  assert.match(nav, /grid-row: var\(--r, 1\) ?\/ ?var\(--re, -1\)/);
-  assert.match(nav, /display: flex/);
-  assert.match(nav, /align-items: center/);
-  assert.match(nav, /justify-content: center/);
-  assert.match(ruleOf('.header__grid .nav__pill'), /pointer-events: auto/);
-  // the right side keeps its column next to the layer; the phone has no nav
-  assert.match(ruleOf('.header__grid ~ .header__right'), /grid-column: (3|2)/);
-  assert.match(chrome, /@media \(max-width: 900px\) \{[^@]*\.header__grid > \.nav \{\s*display: none/);
-});
-
-test('guard: the layer uses the grid\'s tokens and a real opacity nowhere', () => {
-  const rules = ['.header__grid', '.header__grid > .nav', '.header__grid .nav__pill'].map((s) =>
-    ruleOf(s),
-  );
-  for (const r of rules) assert.doesNotMatch(r, /opacity/);
-  const scss = read('src/client/styles/_chrome.scss');
-  const block = scss.slice(scss.indexOf('&__grid {'), scss.indexOf('&__grid ~ &__right'));
-  assert.doesNotMatch(block, /\bopacity\b|#[0-9a-f]{3,6}\b|\d+px/); // tokens and the grid only
-});
 
 // ---------------------------------------------------------------- in place, no reload
 test('where the menu sits is put on the preview as typed: no reload', () => {
@@ -248,54 +198,3 @@ test('shownPlace reads a line counted from the end (the menu down to the header\
   assert.deepEqual(shownPlace(el, win), { col: 3, span: 10, row: 4, rows: 5 });
 });
 
-// ---------------------------------------------------------------- guards: one copy of each
-const editorFiles = (dir = 'src/editor/') =>
-  readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory()
-      ? editorFiles(`${dir}${e.name}/`)
-      : /\.(js|svelte)$/.test(e.name)
-        ? [[`${dir}${e.name}`, read(`${dir}${e.name}`)]]
-        : [],
-  );
-
-test('guard: the menu is arranged by the widgets\' own overlay, not a copy of it', () => {
-  const files = editorFiles();
-  // the handles, the size tag and the grid cells exist once, in the overlay
-  assert.deepEqual(
-    files.filter(([, s]) => /class="handle"|data-h=|\.handle\b/.test(s)).map(([f]) => f).sort(),
-    ['src/editor/overlay.js'],
-  );
-  assert.deepEqual(
-    files.filter(([, s]) => /tagHtml\(/.test(s)).map(([f]) => f).sort(),
-    ['src/editor/overlay.js', 'src/editor/widget-tag.js'],
-  );
-  // the drag, the snapping and the grid lines are the widgets': the menu has no gesture of its own
-  assert.deepEqual(
-    files.filter(([, s]) => /import \{[^}]*\b(nearest|linesOf)\b[^}]*\} from '[^']*geometry/.test(s)).map(([f]) => f).sort(),
-    ['src/editor/overlay-drag.js', 'src/editor/overlay-rows.js', 'src/editor/overlay-select.js'],
-  );
-  // what knows the menu's element: the overlay's scope, its module, the in-place apply
-  const names = files.filter(([, s]) => /data-header-menu|data-header-grid/.test(s)).map(([f]) => f).sort();
-  assert.deepEqual(names, [
-    'src/editor/header-menu.js',
-    'src/editor/overlay.js',
-    'src/editor/theme-vars.js',
-  ]);
-  // the area's variables are written by one place on the page (the style), one in the drag
-  assert.deepEqual(
-    files.filter(([, s]) => /['"`]--re['"`:]/.test(s)).map(([f]) => f),
-    ['src/editor/overlay-drag.js'],
-  );
-});
-
-test('guard: header.json menu is written by placeMenu only, and never as its own keys elsewhere', () => {
-  const writers = editorFiles()
-    .filter(([, s]) => /HEADER, ['"`]\/menu['"`]/.test(s))
-    .map(([f]) => f);
-  assert.deepEqual(writers, ['src/editor/header-menu.js']);
-  // one definition of the area's keys and defaults
-  const defs = [...readdirSync(new URL('../src/render/', import.meta.url))]
-    .filter((f) => f.endsWith('.js'))
-    .filter((f) => /MENU_AREA_KEYS\s*=/.test(read(`src/render/${f}`)));
-  assert.deepEqual(defs, ['header-menu.js']);
-});

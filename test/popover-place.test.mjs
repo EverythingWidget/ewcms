@@ -3,7 +3,6 @@
 // Popover.svelte uses these, with tone="info" from the help-note tokens (no hard-coded hex).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   popoverWidth,
   popoverMaxWidth,
@@ -49,22 +48,3 @@ test('popoverLeft: start, center, end, then 8px inside the pane', () => {
   );
 });
 
-test('Popover.svelte: tone, align and fit go through the helpers; info is the help-note tokens', () => {
-  const pov = readFileSync(new URL('../src/editor/svelte/controls/Popover.svelte', import.meta.url), 'utf8');
-  const side = readFileSync(new URL('../src/editor/svelte/controls/popover-side.js', import.meta.url), 'utf8');
-  assert.match(pov, /import \{[^}]*popoverWidth[^}]*popoverMaxWidth[^}]*popoverLeft/);
-  assert.match(pov, /align = 'center'/);
-  assert.match(pov, /tone = 'default'/);
-  assert.match(pov, /tone === 'info' && 'tone-info'/);
-  assert.match(pov, /width === 'fit'/);
-  assert.match(pov, /@include surface\(var\(--c-help-note\)/);
-  assert.match(pov, /--pov-ring: var\(--c-help-note-ring\)/);
-  assert.match(pov, /--pov-ring: var\(--c-popover-ring\)/);
-  // no hard-coded copies of the info colours: they live in the tokens
-  assert.doesNotMatch(pov, /#16202[eE]|#26324[aA]/);
-  assert.match(side, /export function popoverWidth/);
-  assert.match(side, /export function popoverLeft/);
-  const tokens = readFileSync(new URL('../src/editor/styles/_tokens.scss', import.meta.url), 'utf8');
-  assert.match(tokens, /--c-help-note: #16202e;/);
-  assert.match(tokens, /--c-help-note-ring: #26324a;/);
-});

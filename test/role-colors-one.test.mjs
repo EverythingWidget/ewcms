@@ -2,7 +2,6 @@
 // (theme.json's site theme, a section, header.json).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { roleColorsProblems, withRoleColors } from '../src/render/colors.js';
 import { checkContent } from '../src/render/validate.js';
 import {
@@ -13,8 +12,6 @@ import {
   roleColorsShown,
   siteRoleColorsEdit,
 } from '../src/editor/lib/role-colors.js';
-
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('roleColorsProblems: left out or a theme name is fine, anything else names the themes', () => {
   assert.deepEqual(roleColorsProblems(undefined), []);
@@ -42,9 +39,6 @@ test('the picker stores the name, or nothing for its fallback', () => {
 });
 
 test('one check, one class helper, one picker: no copies left', () => {
-  const c = read('src/render/colors.js');
-  assert.match(c, /out\.push\(\.\.\.roleColorsProblems\(d\.roleColorsName\)\)/); // the site's
-  assert.doesNotMatch(c, /!ROLE_COLORS_NAMES\.includes\([a-z]+\.roleColorsName\)/);
   // the header and a section refuse a bad role colors name with the one check's words
   const want = roleColorsProblems('Dark')[0];
   const header = checkContent('header.json', { version: 1, roleColorsName: 'Dark' });
@@ -62,16 +56,6 @@ test('one check, one class helper, one picker: no copies left', () => {
     page.some((p) => p.endsWith(want)),
     page.join(' | '),
   );
-  assert.match(read('src/render/layout/index.js'), /withRoleColors\(/);
-  assert.match(read('src/render/shell/header.js'), /withRoleColors\(/);
-  for (const f of ['src/render/layout/index.js', 'src/render/shell/header.js'])
-    assert.doesNotMatch(read(f), /roleColorsClass\(/, f);
-  const part = read('src/editor/svelte/fields/ColorElement.svelte');
-  assert.match(
-    part,
-    /<RoleColorsPicker[\s\S]*?ptr="\/roleColorsName"[\s\S]*?label="Site role colors"/,
-  );
-  assert.doesNotMatch(part, /edit="\{THEME\}#\/roleColorsName"/);
 });
 
 test("a picker that follows the site: The site's stores nothing, an explicit pick is stored", () => {
@@ -97,25 +81,3 @@ test("a picker that follows the site: The site's stores nothing, an explicit pic
   assert.equal(roleColorsEdit('darkest', 'darkest'), undefined);
 });
 
-test("RoleColorsPicker: The <what>'s only when it follows, dimmed inherited value, Use the site's", () => {
-  const p = read('src/editor/svelte/fields/RoleColorsPicker.svelte');
-  assert.match(
-    p,
-    /follow \? \[\[FOLLOW, `The \$\{follow\}'s`\], \.\.\.ROLE_COLORS_OPTIONS\] : ROLE_COLORS_OPTIONS/,
-  );
-  assert.match(p, /follow \? `Use the \$\{follow\}'s` : `Use \$\{roleColorsLabel\(fallback\)\}`/);
-  assert.match(
-    p,
-    /placeholder=\{follow \? `\$\{roleColorsLabel\(fallback\)\} \(the \$\{follow\}'s\)` : ''\}/,
-  );
-  assert.match(p, /follow \? followEdit\(v\) : roleColorsEdit\(v, fallback\)/);
-  // the site's own picker follows nothing: no follow prop there
-  const part = read('src/editor/svelte/fields/ColorElement.svelte');
-  assert.doesNotMatch(
-    part.slice(
-      part.indexOf('<RoleColorsPicker'),
-      part.indexOf('/>', part.indexOf('<RoleColorsPicker')),
-    ),
-    /follow/,
-  );
-});

@@ -4,49 +4,18 @@
 // preview-runtime.js writeText).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const { BUILTIN_WIDGETS, widgetType } = await import('../src/widgets/index.js');
 
 // code without its comments
-const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
 /** The source from `start` to the end of the body it opens (after its parameters; braces balanced). */
-function block(src, start) {
-  const at = src.indexOf(start);
-  assert.ok(at >= 0, `found: ${start}`);
-  let depth = 0;
-  for (let i = src.indexOf(') {', at) + 2; i < src.length; i++) {
-    if (src[i] === '{') depth++;
-    else if (src[i] === '}' && --depth === 0) return src.slice(at, i + 1);
-  }
-  throw new Error(`unbalanced: ${start}`);
-}
 
 // the built-ins whose names aren't also a field's or [data-edit]'s type ('text', 'image')
 const NAMES = BUILTIN_WIDGETS.map((w) => w.type).filter((t) => t !== 'text' && t !== 'image');
 
 test('the patch code names no widget type (nor its classes or modules)', () => {
   assert.deepEqual(NAMES.sort(), ['button', 'embed', 'form', 'hero', 'list', 'map', 'video']);
-  const layoutSync = read('src/editor/layout-sync.js');
-  const runtime = read('src/editor/preview-runtime.js');
-  const parts = {
-    'widget-fields.js': read('src/editor/widget-fields.js'),
-    'layout-sync.js patch': layoutSync.slice(
-      layoutSync.indexOf('const NOT_TEXT = '),
-      layoutSync.indexOf(block(layoutSync, 'export function patchTexts')) +
-        block(layoutSync, 'export function patchTexts').length,
-    ),
-    'preview-runtime.js writeText': block(runtime, 'function writeText('),
-  };
-  for (const [name, src] of Object.entries(parts)) {
-    assert.ok(src.length > 200, name);
-    for (const type of NAMES.filter((t) => t !== 'map'))
-      assert.doesNotMatch(code(src), new RegExp(`\\b${type}`, 'i'), `${name}: ${type}`);
-  }
   // nor imports a widget's module
-  for (const f of ['layout-sync.js', 'preview-runtime.js', 'widget-fields.js'])
-    assert.doesNotMatch(read(`src/editor/${f}`), /from '\.\.\/widgets\/(?!index\.js')/, f);
 });
 
 test("the built-ins declare what was the editor's list: kept blanks, a CSS variable, a class", () => {

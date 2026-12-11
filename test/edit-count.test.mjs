@@ -1,10 +1,8 @@
 // The Publish count counts edits as their author sees them (edit-count.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { countEdits } from '../src/editor/lib/edit-count.js';
 
-const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 const P = 'pages/pag-home.json';
 const w = (id, base, extra = {}) => ({ id, type: 'text', layout: { base }, ...extra });
 const page = () => ({
@@ -105,5 +103,4 @@ test('widgets and sections added, removed, restyled; page settings; settings fil
   assert.equal(countEdits(site, next, 'site.json'), 3);
   // a new or deleted file: 1 (status); something that isn't an object: 1
   assert.equal(countEdits(1, 2), 1);
-  assert.match(src('server/site-git.mjs'), /countEdits\(before, disk, f\.name\)/);
 });

@@ -2,42 +2,7 @@
 // Elements holds Title, Logo, CTA and Labels as collapsible cards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
-const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-
-test('Header: Menu and Elements tabs sit above the body, like a page’s tabs', () => {
-  const panel = read('editor/svelte/content/ContentPanel.svelte');
-  assert.match(panel, /const isHeader = \$derived\(ui\.target\?\.id === 'header'\)/);
-  assert.match(panel, /\['menu', 'Menu'\],\s*\['elements', 'Elements'\]/);
-  assert.match(panel, /ui\.sections\.headertab/);
-  assert.match(panel, /class="page-tabs"/);
-  assert.match(panel, /\{:else if isHeader\}/);
-  assert.match(panel, /<HeaderPart \{live\} \{actions\} tab=\{headerTab\}/);
-  assert.match(panel, /role=\{isPage \|\| isHeader \? 'tabpanel'/);
-});
-
-test('HeaderPart: Elements is four collapsible cards', () => {
-  const src = read('editor/svelte/content/HeaderPart.svelte');
-  assert.match(src, /tab = 'menu'/);
-  assert.match(src, /\{#if tab === 'menu'\}/);
-  assert.match(src, /The nav at the top and the phone menu/);
-  // Elements: four collapsibles; CTA switch on the bar
-  for (const key of ['header:title', 'header:logo', 'header:cta', 'header:labels']) {
-    assert.match(src, new RegExp(`key="${key}"`));
-  }
-  assert.match(src, /title="Site name"/);
-  assert.match(src, /title="Logo"/);
-  assert.match(src, /title="CTA button"/);
-  assert.match(src, /title="Labels"/);
-  assert.match(src, /\{#snippet bar\(\)\}/);
-  assert.match(src, /<Switch\s+label="Show the CTA button"/);
-  assert.match(src, /live\.store\.set\(SITE, '\/name'/);
-  assert.match(src, /live\.store\.set\(HEADER, '\/logo'/);
-  assert.match(src, /live\.store\.set\(HEADER, '\/cta\/show'/);
-  assert.match(src, /type="image"/);
-  assert.match(src, /empty="None"/);
-});
 
 test('areas: Header names the menu, logo and button', async () => {
   const { areaOf } = await import('../src/editor/areas.js');

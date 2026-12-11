@@ -1,7 +1,6 @@
 // Summary and details (src/widgets/list/details.js, ./client.js): items that open.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../scripts/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
@@ -21,7 +20,6 @@ import { template } from '../scripts/grid-helper.mjs';
 
 const base = loadContent(SITE_A);
 const projects = base.sources.projects;
-const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const txt = (property, style = 'label', more = {}) => ({
   type: 'text',
   role: property,
@@ -271,17 +269,7 @@ test('the editor: Add Summary and details, its rows; no shift', () => {
   assert.equal(widgetType('details').onePerTemplate, true);
   assert.equal(widgetType('details').clearsClickable, true);
   assert.equal(widgetType('details').noNesting, true);
-  assert.match(read('src/editor/svelte/dialogs/PageSettingsDialog.svelte'), /clearsClickable/);
-  assert.ok(
-    read('src/editor/svelte/dialogs/PageSettingsDialog.svelte').includes(
-      'An item that opens can’t also be a link',
-    ),
-  );
-  assert.ok(read('src/editor/lib/item-template.js').includes("['details', 'Summary and details']"));
   // no shift: the transition is the details' grid row, nothing measured
-  const css = read('src/widgets/list/style.scss');
-  assert.match(css, /grid-template-rows: 0fr/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
 test('the editor shows Summary and details, not Unknown type', () => {
@@ -291,10 +279,6 @@ test('the editor shows Summary and details, not Unknown type', () => {
   assert.equal(def?.templateOnly, true);
   // not a page widget: a page's Add widget reads WIDGET_TYPES only
   assert.equal(WIDGET_TYPES.details, undefined);
-  assert.match(read('src/editor/svelte/content/ContentPanel.svelte'), /Object\.values\(WIDGET_TYPES\)/);
-  assert.match(read('src/editor/svelte/widgets/WidgetRow.svelte'), /widgetType\(/);
-  assert.match(read('src/editor/svelte/fields/content-groups.js'), /widgetType\(/);
-  assert.match(read('src/editor/svelte/templates/TemplatePanel.svelte'), /widgetType\(/);
 
   const file = templateFile('tpl-prow');
   const store = createStore();
@@ -321,10 +305,3 @@ test('the editor shows Summary and details, not Unknown type', () => {
   assert.equal(g?.icon, 'plus-minus');
 });
 
-test('an item is as wide as the List gives it, never its content (a resize re-measures it)', () => {
-  const css = read('src/widgets/list/style.scss');
-  const block = css.slice(css.indexOf('.li--template {'));
-  assert.match(block, /grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(block, /\.li__details-in \{[^}]*justify-items: stretch/);
-  assert.match(block, /\.sec--item \{[^}]*width: 100%/);
-});

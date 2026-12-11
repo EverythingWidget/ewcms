@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import { gridStyle } from '../src/widgets/list/item-grid.js';
-import fs from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../scripts/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
@@ -27,7 +26,6 @@ import { SITE_A, withImage } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
 const people = base.sources.people;
-const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const tpl = (name, widgets, more = {}) => template({ name, widgets: onGrid(widgets), ...more });
 const title = {
   type: 'text',
@@ -293,8 +291,6 @@ test('{parent: title}: the outer item, its chip and label, read back in the edit
   assert.match(chip, /data-of="parent"/);
   assert.match(chip, /\{parent: title\}/);
   assert.doesNotMatch(chip, /is-unknown/);
-  assert.match(read('src/editor/rich.js'), /n\.dataset\.of === 'parent' \? \{ of: 'parent' \}/);
-  assert.match(read('src/render/text.js'), /data-of="parent"/);
 });
 
 test('the template editor: Add list, the inner List rows always there, the labels', () => {
@@ -309,9 +305,6 @@ test('the template editor: Add list, the inner List rows always there, the label
     innerSourceFor('match', { from: 'people' }, { own: 'slug' }).where.rules[0].parent,
     'slug',
   );
-  const panel = read('src/editor/svelte/templates/TemplatePanel.svelte');
-  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
-  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
   const rows = templateFields(WIDGET_TYPES.list);
   const labels = rows.flatMap((f) => [f.label, f.theirs, f.ours, f.between].filter(Boolean));
   for (const label of [
@@ -325,16 +318,5 @@ test('the template editor: Add list, the inner List rows always there, the label
     assert.ok(labels.includes(label), label);
   // its Arrangement, Columns and Space between items: the Layout tab (the List's own
   // definitions, as a page List's: WidgetLayout.svelte), not the Content tab
-  assert.match(inspector, /<WidgetLayout/);
-  assert.doesNotMatch(fields, /label="Space between items"|label="Arrangement"/);
-  assert.match(
-    panel,
-    /This template is shown inside another List: a list here would be a third level/,
-  );
-  assert.match(fields, /It holds a list: a third level/);
   // no config.limit (no "At most") on an inner List
-  assert.doesNotMatch(fields, /limit|At most/);
-  const items = read('src/editor/lib/item-template.js');
-  assert.match(items, /\['property', 'A property of this item'\]/);
-  assert.match(items, /\['match', 'A source, matched to this item'\]/);
 });

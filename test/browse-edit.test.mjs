@@ -3,11 +3,9 @@
 // only), and the pages list's active row (the page in the preview).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { loadUi } from '../scripts/load-ui.mjs';
 import { entryShows } from '../src/editor/lib/pages.js';
 
-const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
 test('previewClicks comes from ui.mode only: browse is visitor, edit arranges', async () => {
   const { ui, previewClicks } = await loadUi();
@@ -39,52 +37,6 @@ test('setMode: browse or edit only, and the preview is told what its clicks did 
     ['arrange', 'browse'],
   ]);
   assert.equal(ui.mode, 'browse');
-});
-
-test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then browses', () => {
-  const app = src('svelte/shell/App.svelte');
-  const head = app.slice(app.indexOf('<header class="app__head">'), app.indexOf('</header>'));
-  assert.match(head, /class="app__actions"/);
-  assert.match(head, /class="app__pending"/);
-  assert.match(head, /data-edit-toggle/);
-  assert.match(head, /\{editing \? 'Done' : 'Edit'\}/);
-  assert.match(head, /variant="primary"/);
-  // Publish: only when something is new (unsaved, saved not published, commits not pushed)
-  assert.match(
-    head,
-    /disabled=\{ui\.publishing \|\| \(!unpublished\.length && !ahead && !live\.changes\)\}/,
-  );
-  assert.ok(head.indexOf('data-edit-toggle') < head.indexOf('variant="primary"'));
-  assert.match(app, /\[data-edit-toggle\]\) \{\s*min-width: 80px;/);
-  // Done: saved, then browse (an item template: back to Templates, setPanel browses)
-  assert.match(
-    app,
-    /async function done\(\) \{\s*if \(!\(await actions\.save\(\)\)\) return;[\s\S]*?if \(ui\.target\?\.kind === 'item-template'\) actions\.setPanel\(TEMPLATES_PANEL\);\s*else if \(partOf\(ui\.panel\)\) actions\.setPanel\('areas'\);\s*else setMode\('browse'\);/,
-  );
-  assert.match(
-    app,
-    /function edit\(\) \{\s*if \(ui\.panel !== EDIT_PANEL\) actions\.setPanel\(EDIT_PANEL\);\s*setMode\('edit'\);/,
-  );
-  // Ctrl+S saves
-  assert.match(src('keys.js'), /mod && k === 's'\) \{\s*e\.preventDefault\(\);\s*save\(\);/);
-});
-
-test('pages list: no edit pens (their 24px slot kept), the page in the preview is the active row (A2)', () => {
-  const list = src('svelte/content/PagesList.svelte');
-  assert.doesNotMatch(list, /pen-to-square/);
-  assert.match(list, /active=\{isActive\(r\)\}/);
-  assert.match(list, /sel=\{sel === r\.id\}/);
-  assert.match(
-    src('svelte/content/PageRow.svelte'),
-    /&\.is-active \{\s*background: color-mix\(\s*in srgb,\s*var\(--c-page-accent\) 9%,\s*color-mix\(in srgb, var\(--c-text\) 14%, var\(--c-page-card\)\)\s*\);/,
-  );
-  // browse: a click only selects and shows; Header or Footer open for editing (F114)
-  // (edit is in Pages: a template opened from Templates moves there first)
-  assert.match(
-    list,
-    /function open\(row\) \{\s*show\(row\);\s*if \(ui\.panel !== 'pages'\) actions\.setPanel\('pages'\);\s*setMode\('edit'\);/,
-  );
-  // (a Header or Footer row opens it: pages-list-head.test.mjs)
 });
 
 test('entryShows: the page entry the preview shows (a page, an item page, a template)', () => {

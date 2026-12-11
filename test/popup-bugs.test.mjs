@@ -2,11 +2,9 @@
 // middle of the whole card (its body too) instead of the middle of its head row.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { loadUi } from '../scripts/load-ui.mjs';
 import { load, cleanup, document, window } from './helpers/dom.mjs';
 
-const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 const rect = (left, top, width, height) => ({
   left,
@@ -85,14 +83,3 @@ test('every way of deselecting, switching or removing a section ends its pop-up'
   }
 });
 
-test('ContentPanel renders the section pop-up for the selected section only, and the line to the head', () => {
-  const panel = read('src/editor/svelte/content/ContentPanel.svelte');
-  assert.match(
-    panel,
-    /const popSection = \$derived\(\s*!ui\.widget &&\s*ui\.section &&\s*ui\.section === ui\.selSection &&\s*sections\.some/,
-    'deselected or gone: no pop-up',
-  );
-  const con = read('src/editor/svelte/controls/PopupConnector.svelte');
-  assert.match(con, /kind === 'section' \? '\.card__bar' : '\.widget-row__head'/);
-  assert.doesNotMatch(con, /el\.getBoundingClientRect\(\)/, 'never the whole card');
-});

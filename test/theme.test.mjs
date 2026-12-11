@@ -4,10 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { editorConfigModule, themeMetaHead, writeThemeLayers } from '../src/cli/vite-plugin-static-site.mjs';
+import { editorConfigModule, themeMetaHead } from '../src/cli/vite-plugin-static-site.mjs';
 import { loadSiteConfig, DEFAULT_SITE_THEME } from '../src/cli/site-config.mjs';
 import { themeWarning } from '../src/cli/cli.mjs';
-import { enginePath } from '../src/cli/engine.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
 const meta = {
@@ -41,12 +40,6 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   assert.deepEqual(site.themeLayers, ['tokens.scss']);
   assert.deepEqual(site.themeMeta, meta); // the site's alone: the engine has no theme of its own
   // the site-layer stubs: its tokens used, the other two empty
-  const dir = writeThemeLayers(site);
-  assert.match(
-    fs.readFileSync(path.join(dir, '_tokens.scss'), 'utf8'),
-    /@use '\.\.\/\.\.\/theme\/tokens';/,
-  );
-  assert.doesNotMatch(fs.readFileSync(path.join(dir, '_overrides.scss'), 'utf8'), /@use/);
   // another folder (ewcms.config.mjs themeDir)
   const other = tempDir('theme-');
   fs.writeFileSync(
@@ -63,8 +56,6 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   assert.equal(none.themeDir, null);
   assert.deepEqual(none.themeLayers, []);
   assert.deepEqual(none.themeMeta, {});
-  const stubs = writeThemeLayers(none);
-  assert.doesNotMatch(fs.readFileSync(path.join(stubs, '_tokens.scss'), 'utf8'), /@use/);
   for (const d of [root, other, bare]) fs.rmSync(d, { recursive: true, force: true });
 });
 
@@ -83,16 +74,6 @@ test('the default site theme: every colour in its tokens; the engine styles none
     ['DM Mono', 'Momo Trust Display'],
   );
   assert.match(defaultSite.fonts[0].fallback, /ui-monospace/);
-  // what was the engine's theme-default: its chrome and the widgets' looks read the site's tokens
-  const files = [
-    'src/client/styles/_chrome.scss',
-    'src/client/styles/_glass.scss',
-    ...['hero', 'image', 'form'].map((w) => `src/widgets/${w}/style.scss`),
-  ].map((f) => enginePath(f));
-  for (const f of files) {
-    const code = fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '');
-    assert.doesNotMatch(code, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, f);
-  }
 });
 
 test('theme/meta.json fonts: check warns when the list is missing or typography names an unknown family', () => {

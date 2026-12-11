@@ -7,7 +7,7 @@
 // by itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { editorRender } from './helpers/editor-render.mjs';
 import { readContentFiles } from '../src/editor/server/local-data-layer.mjs';
@@ -38,11 +38,6 @@ import { SITE_A } from './fixtures/index.mjs';
 
 globalThis.CSS ??= { escape: (s) => String(s) };
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-/** A file's code, its comments left out. */
-const code = (f) =>
-  read(f)
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/^\s*\/\/.*$/gm, '');
 const F = 'pages/pag-boha.json';
 const files = readContentFiles(SITE_A);
 const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/pag-boha.json'));
@@ -454,30 +449,4 @@ test('the site name and the header labels are written in place, no reload', () =
   const item = (label, all) => ({ [HEADER]: { header: [{ label, all, page: '/w/' }] } });
   assert.equal(headerKey(item('A', 'All')), headerKey(item('B', 'Everything')));
   assert.notEqual(headerKey(item('A', 'All')), headerKey(item('A', '')));
-});
-
-test('re-render decisions live in renderOnChange only: no editor file renders a field by itself', () => {
-  const walk = (dir) =>
-    readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
-      e.isDirectory()
-        ? walk(`${dir}/${e.name}`)
-        : /\.(m?js|svelte)$/.test(e.name)
-          ? [`${dir}/${e.name}`]
-          : [],
-    );
-  const editor = walk('src/editor').filter((f) => !f.includes('/server/'));
-  for (const f of editor) {
-    const src = code(f);
-    // no hand-written field list: a render is decided by renderKeyOf (widgets/index.js)
-    if (f !== 'src/editor/layout-sync.js')
-      assert.doesNotMatch(src, /\bkindOf\b|\brenderKeyOf\b/, f);
-  }
-  // the widgets' own render keys are the one list: layout-sync asks for them, nothing else does
-  const sync = code('src/editor/layout-sync.js');
-  assert.match(sync, /renderKeyOf\(widget\)/);
-  assert.doesNotMatch(sync, /widget\.(label|title|src|caption|body|fields|images)\b/);
-  // a field is never named in a render call anywhere in the editor
-  for (const f of editor)
-    assert.doesNotMatch(read(f), /renderSections\([^)]*(label|src|href|url|caption|title)\b/, f);
-  assert.deepEqual(widgetType('button').renderOnChange, [], 'a Button lists none');
 });

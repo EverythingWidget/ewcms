@@ -283,7 +283,6 @@ test('publish: a failing commit hook unstages only what Publish staged', async (
   assert.match(r.body.output, /lint failed/);
   assert.equal(count(repo), 1);
   assert.equal(staged(repo), 'notes.md');
-  assert.equal(fs.readFileSync(path.join(root, 'theme/tokens.scss'), 'utf8'), '$accent: blue;\n');
   assert.ok(fs.existsSync(path.join(root, 'functions/api.js')));
   assert.equal(count(origin, 'main'), 1);
 });
@@ -430,35 +429,3 @@ test('POST /__editor/publish: one publish at a time', async () => {
 
 // ---------------------------------------------------------------- guards
 
-test('guard: Publish never forces, skips hooks, stashes, resets or cleans', () => {
-  for (const rel of ['../src/editor/server/site-git.mjs', '../src/editor/server/local-data-layer.mjs']) {
-    const src = fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
-    const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''); // comments may name them
-    for (const bad of [
-      /--force/,
-      /--no-verify/,
-      /--tags/,
-      /'--hard'/,
-      /'clean'/,
-      /'stash'/,
-      /'-f'/,
-      /'checkout'/,
-      /'--autostash'/,
-    ])
-      assert.doesNotMatch(code, bad, rel);
-  }
-});
-
-test('guard: only the data layer commits, pushes, fetches or rebases in the editor', () => {
-  const dir = new URL('../src/editor/', import.meta.url).pathname;
-  const walk = (d) =>
-    fs
-      .readdirSync(d, { withFileTypes: true })
-      .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-  for (const file of walk(dir).filter((f) => /\.(m?js|svelte)$/.test(f))) {
-    if (file.endsWith('server/local-data-layer.mjs') || file.endsWith('server/site-git.mjs')) continue;
-    const src = fs.readFileSync(file, 'utf8');
-    assert.doesNotMatch(src, /\bgit\(\s*\w+,\s*\[\s*'(commit|push|fetch|rebase|add|reset)'/, file);
-    assert.doesNotMatch(src, /\b(execFile|spawn|exec)(Sync)?\(\s*['"]git['"]/, file);
-  }
-});

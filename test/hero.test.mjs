@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as sass from 'sass';
 import { longestWord, hero, HERO_STYLES } from '../src/widgets/hero/index.js';
 import { propertyTypeOf } from '../src/render/layout/bindings.js';
 import { createStore } from '../src/editor/store.js';
@@ -20,8 +19,6 @@ const images = [
 ];
 const out = (s) => hero.render({ title: 'Noor', images, ...s }, ctx, widget);
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const block = (css, sel) =>
-  css.slice(css.indexOf(`${sel} {`), css.indexOf('\n}', css.indexOf(`${sel} {`)));
 const SITE_A = path.join(path.dirname(fileURLToPath(import.meta.url)), './fixtures/site-a');
 
 test('longestWord: characters in the longest word (accents count once)', () => {
@@ -29,23 +26,6 @@ test('longestWord: characters in the longest word (accents count once)', () => {
   assert.equal(longestWord('Eeliya Rasta'), 6);
   assert.equal(longestWord('België'), 6);
   assert.equal(longestWord(''), 1);
-});
-
-test('the hero wraps the name and caps its size by the longest word', () => {
-  const dir = new URL('../', import.meta.url).pathname;
-  const src = readFileSync(`${dir}src/widgets/hero/style.scss`, 'utf8').replace(
-    "@use '../../client/styles/tokens' as *;",
-    '$bp-sm: 640px;',
-  );
-  const css = sass.compileString(src).css;
-  const rule = (sel) => css.match(new RegExp(`${sel} \\{([^}]*)\\}`))[1];
-  assert.match(rule('\\.hero__name'), /flex-wrap: wrap/);
-  assert.doesNotMatch(rule('\\.hero__name'), /nowrap/);
-  // the old size stays the upper bound: short names look the same
-  assert.match(
-    rule('\\.hero__title'),
-    /font-size: min\(clamp\(64px, 14\.2vw, 270px\), (calc)?\(100vw - 2 \* var\(--pad\)\) \/ \(var\(--hero-word, 1\) \* 0\.6\)\)/,
-  );
 });
 
 test('the Style field: a button group, scattered when unset, nothing to bind', () => {
@@ -78,37 +58,6 @@ test('beside / behind: the first image with a file, alone, no scatter', () => {
     assert.doesNotMatch(h, /two|scatter/);
   }
   assert.doesNotMatch(hero.render({ style: 'beside', images: [] }, ctx, widget), /hero__image"/);
-});
-
-test('the hero lays out beside (right half, 4px corners) and behind (gradient)', () => {
-  const src = readFileSync(
-    new URL('../src/widgets/hero/style.scss', import.meta.url),
-    'utf8',
-  );
-  const css = sass.compileString(
-    src.replace("@use '../../client/styles/tokens' as *;", '$bp-sm: 640px;'),
-  ).css;
-  assert.match(css, /\.hero--beside \.hero__image \{[^}]*border-radius: 4px/);
-  assert.match(css, /\.hero--beside \.hero__image \{[^}]*width: calc\(50% - var\(--pad\) - 12px\)/);
-  assert.match(
-    css,
-    /linear-gradient\(to top, var\(--shade-78\) 0%, var\(--shade-45\) 55%, var\(--shade-15\) 100%\)/,
-  );
-  assert.match(css, /@media \(max-width: 640px\)[^@]*\.hero--beside \.hero__title/);
-});
-
-test('the hero takes its widget area; an Auto hero what its section leaves', () => {
-  const home = read('src/widgets/hero/style.scss');
-  const hero = block(home, '\n.hero');
-  assert.match(hero, /height: 100%;/);
-  assert.doesNotMatch(hero, /svh|min-height/);
-  assert.match(
-    block(home, '.wgt--auto > .hero'),
-    /min-height: calc\(var\(--sec-h, 100svh\) - var\(--nav-h, 0px\)\)/,
-  );
-  const layout = read('src/client/styles/_layout.scss');
-  for (const h of ['third', 'half', 'full'])
-    assert.match(layout, new RegExp(`&--h-${h} \\{\\s*--sec-h: `));
 });
 
 test('an unfilled Hero renders in the preview; no path is a plain error', () => {

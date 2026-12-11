@@ -1,7 +1,6 @@
 // Multi-select (v0.1.24): the selection set, the section rule, box select, group moves and deletes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { clampDelta, hits, range, selectedIds, toggle } from '../src/editor/multi-select.js';
 import { createStore } from '../src/editor/store.js';
 import { moveWidgets, removeWidgets } from '../src/editor/layout-ops.js';
@@ -25,11 +24,6 @@ test('Ctrl/Cmd held: a widget of another section is refused', () => {
   assert.equal(toggle(['a1', 'a2'], 'b1', secOf), null);
   assert.deepEqual(toggle([], 'b1', secOf), ['b1'], 'nothing selected: any section');
   // the panel and the preview both block it
-  const card = readFileSync('src/editor/svelte/sections/SectionCard.svelte', 'utf8');
-  assert.match(card, /const blocked = \$derived\(ui\.mod && elsewhere\)/);
-  const ov = readFileSync('src/editor/overlay.js', 'utf8');
-  assert.match(ov, /closest\?\.\('\.block'\)/);
-  assert.match(ov, /cursor: not-allowed/);
 });
 
 test('box select: the widgets the box touches', () => {

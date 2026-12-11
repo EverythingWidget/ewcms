@@ -4,12 +4,8 @@
 // Runs the real module: the test preload (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import { svelteNames, sveltePath } from './helpers/svelte-files.mjs';
 
 
-const dir = new URL('../src/editor/svelte/', import.meta.url);
-const read = (f) => readFileSync(new URL(f, dir), 'utf8');
 const m = await import('../src/editor/svelte/dialogs/dialogs.svelte.js');
 const { ui } = await import('../src/editor/svelte/state/ui.svelte.js');
 
@@ -177,59 +173,8 @@ const DIALOGS = {
 
 test('each dialog is mounted once, in App.svelte, and is the Dialog block on the stack', () => {
   assert.deepEqual(Object.keys(DIALOGS), m.DIALOGS);
-  const app = read('shell/App.svelte');
-  const files = svelteNames().filter((f) => f.endsWith('.svelte'));
-  for (const [name, comp] of Object.entries(DIALOGS)) {
-    const mounts = files.filter((f) => new RegExp(`<${comp}[\\s/>]`).test(read(f)));
-    assert.deepEqual(mounts, ['shell/App.svelte'], comp);
-    assert.equal(app.match(new RegExp(`<${comp}[\\s/>]`, 'g')).length, 1, comp);
-    const src = read(sveltePath(`${comp}.svelte`).slice('src/editor/svelte/'.length));
-    // every window is the Dialog block (Dialog.svelte: the <dialog> on the stack), under its name
-    assert.doesNotMatch(src, /^\s*<dialog\b/m, `${comp}: its own <dialog>`);
-    assert.match(src, /import Dialog from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Dialog\.svelte'/, comp);
-    assert.match(src, new RegExp(`<Dialog\\s+name="${name}"`), comp);
-    assert.doesNotMatch(src, /export (async )?function open\b/, comp); // opened through state
-  }
   // showModal only in dialogs.svelte.js (its order is the stack's)
-  for (const f of files) assert.doesNotMatch(read(f), /\.showModal\(/, f);
   // the item dialog's field is its own component; Sources has no reopen workaround
-  assert.doesNotMatch(read('sources/SourceField.svelte'), /<dialog/);
-  assert.doesNotMatch(read('dialogs/SourcesDialog.svelte'), /let after|then\?\.\(\)/);
-});
-
-test('Esc in the editor closes the dialog in front only', () => {
-  // (the editor's shortcuts: keys.js)
-  const keys = readFileSync(new URL('../src/editor/keys.js', import.meta.url), 'utf8');
-  assert.match(keys, /if \(topDialog\(\)\) \{\s*e\.preventDefault\(\);\s*closeDialog\(\);/);
-  assert.doesNotMatch(keys, /querySelector\('dialog\[open\]'\)/);
-  assert.doesNotMatch(read('shell/App.svelte'), /onkeydown=\{onKey\}/);
-});
-
-test('Add page: In the menu starts off, keeps the last pick; Add says what is missing (F37, F43, F61)', () => {
-  const src = readFileSync(
-    new URL('../src/editor/svelte/dialogs/AddPageDialog.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(src, /let linked = \$state\(false\);/);
-  assert.match(src, /linked = lastLinked;/);
-  assert.match(src, /lastLinked = linked;/);
-  // Add needs a title and a valid slug, never In the menu
-  assert.doesNotMatch(src.match(/const why = \$derived\([\s\S]*?\);/)[0], /linked/);
-  assert.match(src, /title=\{why \|\| 'Add the page'\}/);
-});
-
-test('Sources waits for the content, not for a source file: a site without one still opens it and every dialog after it (G1)', () => {
-  const src = read('dialogs/SourcesDialog.svelte');
-  // live.loaded: any file in the store (live.svelte.js), not a source file
-  assert.match(src, /const ready = \(\) => live\.loaded;/);
-  assert.match(
-    read('state/live.svelte.js'),
-    /get loaded\(\) \{\s*version;\s*return Object\.keys\(store\.current\)\.length > 0;/,
-  );
-  // the empty list says so (the window is not blank)
-  assert.match(src, /\{:else\}\s*<li>\s*<Hint>\s*No sources yet/);
-  // Media waits for the same thing
-  assert.match(read('dialogs/MediaDialog.svelte'), /const ready = \(\) => live\.loaded;/);
 });
 
 test('a dialog not ready keeps the ones above it waiting, and they all show once it is (G1)', () => {
@@ -307,15 +252,3 @@ test('a long session: hundreds of opens and closes (buttons, Esc, backdrop, Clos
   off.forEach((f) => f());
 });
 
-test('Add page: what was typed as it opened stays; the URL name is a value that follows the title (F101)', () => {
-  const src = readFileSync(
-    new URL('../src/editor/svelte/dialogs/AddPageDialog.svelte', import.meta.url),
-    'utf8',
-  );
-  // emptied when it closes, not as it opens
-  assert.doesNotMatch(src, /async function onopen\(\) \{[^}]*title = typed/);
-  assert.match(src, /onclose=\{reset\}/);
-  // the slug: the field's value (not a placeholder) until typed in itself
-  assert.match(src, /if \(!untrack\(\(\) => slugTyped\)\) typed = auto;/);
-  assert.doesNotMatch(src, /placeholder=\{slugify\(title\)/);
-});

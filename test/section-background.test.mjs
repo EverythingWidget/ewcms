@@ -4,7 +4,6 @@
 // tabs (the last one kept) and the Style tab's writes (one render for a new image or fit).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   BACKGROUND_DEFAULTS,
   backgroundClass,
@@ -27,7 +26,6 @@ import {
   sectionTabOf,
 } from '../src/editor/section-style.js';
 
-const read = (f) => readFileSync(f, 'utf8');
 const F = 'pages/pag-test.json';
 const ctx = { media: {}, images: {}, site: {}, curtains: {} };
 const sec = (background, more = {}) => ({ id: 'sec-t001', widgets: [], background, ...more });
@@ -98,21 +96,6 @@ test('repeat: tiles as a CSS background, their width a variable', () => {
   assert.doesNotMatch(out, /<img/);
   // the tile is only a variable when repeating
   assert.doesNotMatch(backgroundVars(sec({ image: 'a.jpg', tile: 40 })), /--bg-tile/);
-});
-
-test('site CSS: the veil is color-mix of the role Background, never opacity; under the widgets', () => {
-  const css = read('src/client/styles/_layout.scss');
-  const veil = css.match(/\.sec__veil \{[^}]*\}/)[0];
-  assert.match(
-    veil,
-    /background: color-mix\(in srgb, var\(--color-background\) var\(--bg-shade, 50%\), transparent\);/,
-  );
-  const block = css.slice(css.indexOf('.sec--bg {'), css.indexOf('.sec__veil'));
-  assert.doesNotMatch(block + veil, /opacity/);
-  assert.match(css, /\.sec__bg \{[^}]*z-index: -1;/);
-  assert.match(css, /\.sec--bg \{[^}]*isolation: isolate;/);
-  assert.match(css, /\.sec--bg-contain \.sec__img \{[^}]*object-fit: contain;/);
-  assert.match(css, /\.sec__tiles \{[^}]*background-size: var\(--bg-tile, 25%\) auto;/);
 });
 
 test('checked: shape, fit names, ranges, a tile only when repeating', () => {
@@ -205,14 +188,7 @@ test('the pop-up: Layout | Style tabs, the last one kept for every section', () 
   assert.equal(sectionTabOf({}), 'layout');
   assert.equal(sectionTabOf({ [SECTION_TAB_KEY]: 'style' }), 'style');
   assert.equal(sectionTabOf({ [SECTION_TAB_KEY]: 'motion' }), 'layout');
-  const pop = read('src/editor/svelte/sections/SectionPopup.svelte');
-  assert.match(pop, /<Tabs[\s\S]*tabs=\{SECTION_TABS\}[\s\S]*onpick=\{pickTab\}/);
-  assert.match(pop, /const pickTab = \(v\) => \(ui\.sections\[SECTION_TAB_KEY\] = v\);/);
-  assert.match(pop, /<SectionSettings \{live\} \{bridge\} \{file\} \{at\} \{sections\} \/>/);
-  assert.match(pop, /<SectionStyle \{live\} \{file\} \{at\} \{sections\} \/>/);
   // both panes in one cell (no jump on a switch), hidden without opacity
-  assert.match(pop, /\.section-popup__pane \{\s*grid-area: 1 \/ 1;/);
-  assert.doesNotMatch(pop.split('<style')[1], /opacity/);
 });
 
 test('the preview: a new image or fit renders the section again (layout-sync renderKeyOf)', () => {

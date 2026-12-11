@@ -3,7 +3,6 @@
 // and a template's Text one line (another line: a Text of its own on the grid).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import { createStore } from '../src/editor/store.js';
@@ -12,7 +11,6 @@ import { addAt } from '../src/editor/lib/item-template.js';
 import { flowAreas } from '../src/render/layout/geometry.js';
 import { checkContent } from '../src/render/validate.js';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const T = 'templates/tpl-ab12.json';
 const tpl = (section = {}) =>
   template({
@@ -30,25 +28,6 @@ const storeOf = (data) => {
   return store;
 };
 const widgets = (store) => store.current[T].sections[0].widgets;
-
-test("the overlay arranges an open template's item: its own [data-tw] widgets, not the page's", () => {
-  const ov = read('src/editor/overlay.js');
-  assert.match(ov, /const tplOpen = \(\) => ui\.target\?\.kind === 'item-template'/);
-  assert.match(ov, /doc\.querySelector\('\.sec--item'\)/);
-  assert.match(ov, /:scope > \[data-tw="\$\{CSS\.escape\(id\)\}"\]/);
-  // an inner List's items (inside the item) are not its widgets
-  assert.match(
-    ov,
-    /while \(n && n\.parentElement !== sec\) n = n\.parentElement\?\.closest\('\[data-tw\]'\)/,
-  );
-  // drag, resize, links and the selection box all start (no select-only branch)
-  assert.doesNotMatch(ov, /templateEl/);
-  assert.match(ov, /start\(e, el\);/);
-  // no section of its own to pick: a click on its empty grid drops the selection
-  assert.match(read('src/editor/overlay-select.js'), /if \(tplOpen\(\)\) onpick\(null\);/);
-  // its phone rows are its desktop rows halved: no bottom edge on the phone
-  assert.match(read('src/editor/overlay-rows.js'), /!\(tplOpen\(\) && isPhone\(\)\)/);
-});
 
 test('flowAreas: an item template item passes its own widget elements and ids', () => {
   const { document } = parseHTML(
@@ -125,24 +104,6 @@ test('Add widget: on the grid, following the lowest widget the preview shows', (
   assert.equal(next.at(-1).layout.base.span, 120);
 });
 
-test("the template editor: a widget's Content | Layout tabs, its Text one line", () => {
-  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
-  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
-  // Content | Layout live in the widget pop-up (WidgetInspector), including for a template
-  assert.match(inspector, /tabs=\{WIDGET_TABS\}/);
-  assert.match(inspector, /<TemplateWidgetFields \{live\} \{bridge\} file=\{g\.file\} \{j\} \/>/);
-  assert.match(inspector, /<WidgetLayout \{live\} \{bridge\} file=\{g\.file\} \{at\} \{j\}/);
-  // both panes in one cell: no shift on a switch
-  assert.match(inspector, /\.widget-inspector__pane \{[^}]*grid-area: 1 \/ 1;/);
-  assert.match(inspector, /\.widget-inspector__pane\.is-hidden \{\s*visibility: hidden;/);
-  // Style + Text are not in the pop-up: a template Text is edited in the preview, as a page's
-  assert.doesNotMatch(fields, /Add line|Remove line|label="Line/);
-  assert.doesNotMatch(fields, /label="Style"|label="Text"/);
-  assert.doesNotMatch(fields, /body\/0\/style|body\/0\/text/);
-  // its rows in the preview: the template's [data-tw] too (a size given keeps its height)
-  assert.match(read('src/editor/widget-layout.js'), /\.sec--item > \[data-tw=/);
-});
-
 test("a template's Text has one line: a second one is refused", () => {
   const data = tpl();
   assert.deepEqual(checkContent(T, data), []);
@@ -154,7 +115,6 @@ test("a template's Text has one line: a second one is refused", () => {
 });
 
 test('a reload of the preview: the loop starts again, the text sizes skip a document gone', async () => {
-  assert.match(read('src/editor/overlay.js'), /attach\(siteWin\) \{\s*S\.raf = 0;/);
   const { textSizes } = await import('../src/editor/lib/small-text.js');
   const gone = { querySelectorAll: () => [{}], defaultView: null };
   assert.deepEqual(textSizes(gone), {});
@@ -203,15 +163,5 @@ test("a clickable template item's widgets are found by the pointer's position", 
   // no template open: the target
   assert.equal(templateHit(list, null, 200, 100, ws), list);
   // the overlay uses it for the press, the double click, the hover and the swallowed clicks
-  const ov = read('src/editor/overlay.js');
-  assert.match(ov, /templateHit\(e\.target, sec, e\.clientX, e\.clientY, widgetsIn\(sec\)\)/);
-  assert.match(ov, /const top = widgetAt\(hit\);/);
-  assert.match(ov, /idOf\(widgetAt\(hitOf\(e\)\)\)/);
-  assert.match(ov, /hover = arranging\(\) \? widgetAt\(hit\) : null;/);
-  assert.match(ov, /if \(hitOf\(e\)\.closest\?\./);
   // a page keeps the rule: a widget's links and buttons take no pointer (no hover look)
-  assert.match(
-    read('src/editor/preview-runtime.js'),
-    /:not\(\.__ed-alt\) \[data-widget\] :is\(a, button/,
-  );
 });

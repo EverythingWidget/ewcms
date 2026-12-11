@@ -1,11 +1,11 @@
 // Add widget: where a new widget goes and its size (Auto or rows); the add waits for the preview.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget, duplicateWidgets } from '../src/editor/layout-ops.js';
 import { COLS, baseOf, settledAreas } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
+import { cleanup, loadModule } from './helpers/dom.mjs';
 
 const F = 'pages/pag-home.json';
 const fresh = () => {
@@ -13,7 +13,6 @@ const fresh = () => {
   store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t145', sections: [] } });
   return store;
 };
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const FT = 'content/pages/t.json';
 
 test('an added Hero: all columns, 68 rows (Rows); other widgets still 40 × 6', () => {
@@ -73,36 +72,12 @@ test('added text, button, form, lists: Auto (no rows); image and hero as before'
   assert.deepEqual(checkContent(FT, store.current[FT]), []);
 });
 
-test('Add widget waits for the preview to settle; Auto measured, not its stored --rs', () => {
-  const panel = read('src/editor/svelte/content/ContentPanel.svelte');
-  assert.match(panel, /await hooks\.settled\(\);\s*selectWidgets\(\[addWidget\(/);
-  const shown = read('src/editor/shown-rows.js'); // (the Duplicate button's too)
-  assert.match(panel, /shownRowsIn\(/);
-  assert.match(shown, /classList\.contains\('wgt--auto'\)\s*\?\s*0/);
-  assert.match(shown, /getBoundingClientRect\(\)\.height \/ cell/);
-});
-
 test('a new List starts on None (its empty state); a default source only when the site has it (F20)', () => {
   const store = fresh();
   addSection(store, F);
   assert.equal(addWidget(store, F, 0, 'list').source, undefined);
   store.load({ ...store.current, 'sources/people.json': { version: 1, items: [] } });
   assert.equal(addWidget(store, F, 0, 'list').source, undefined);
-});
-
-test('the widget pop-up stays closed after the user closes it (F14, F30)', () => {
-  const ui = readFileSync(new URL('../src/editor/svelte/state/ui.svelte.js', import.meta.url), 'utf8');
-  assert.match(ui, /export function autoPopup\(\) \{[\s\S]*?if \(!ui\.popupShut\)[\s\S]*?ui\.popup = true;/);
-  assert.match(ui, /export function openPopup\(\) \{[\s\S]*?ui\.popup = true;\s*ui\.popupShut = false;/);
-  assert.match(
-    ui,
-    /export function dismissWidgetPopup\(\) \{\s*closeWidgetPopup\(\);\s*ui\.popupShut = true;/,
-  );
-  const cp = readFileSync(
-    new URL('../src/editor/svelte/content/ContentPanel.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(cp, /onclose=\{dismissWidgetPopup\}/);
 });
 
 test('a duplicate is offset from the original as shown, not stacked below the section (F45)', () => {
@@ -179,4 +154,24 @@ test("a duplicate with a phone area of its own is offset on the phone grid too (
     shownPhone: { [id]: { row: 12, rows: 20 }, [copy]: { row: 14, rows: 30 } },
   });
   assert.equal(phone(again).row, 14);
+});
+
+test('the widget pop-up stays closed after the user closes it (F14, F30)', async () => {
+  const { ui, autoPopup, openPopup, dismissWidgetPopup } = await loadModule('state/ui.svelte.js');
+  try {
+    autoPopup();
+    assert.equal(ui.popup, true, 'a selection opens it by itself');
+    dismissWidgetPopup();
+    assert.equal(ui.popup, false);
+    autoPopup();
+    assert.equal(ui.popup, false, 'the next selection leaves it closed');
+    openPopup();
+    assert.equal(ui.popup, true, 'the user asking for it opens it again');
+    dismissWidgetPopup();
+    openPopup();
+    autoPopup();
+    assert.equal(ui.popup, true);
+  } finally {
+    cleanup();
+  }
 });

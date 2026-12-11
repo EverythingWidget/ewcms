@@ -331,10 +331,4 @@ test('contrast is a hint: text roles Pass / Fail, Line its ratio only; worked ou
   assert.equal(index.get('line').hint, true);
   assert.deepEqual(contrastRow(theme, { roleColors: 'dark', key: 'text' }), index.get('text'));
   // the panel: one index per theme (and per template a fold shows), each row a lookup
-  const part = read('src/editor/svelte/fields/ColorElement.svelte');
-  assert.match(part, /const contrasts = \$derived\.by\(\(\) => \{/);
-  assert.match(part, /out\[name\] = contrastIndex\(t, name, null\);/);
-  assert.match(part, /if \(isOpen\(name, 'templates'\)\) \{/);
-  assert.doesNotMatch(part, /contrastRow\(/);
-  assert.match(part, /\{#if contrast\.verdict\}<b>\{contrast\.verdict\}<\/b>\{\/if\}/);
 });

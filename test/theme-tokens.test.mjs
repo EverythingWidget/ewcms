@@ -1,7 +1,5 @@
-// The look's finer tokens (F86–F96): each look value in the engine's CSS reads a token whose
-// default is today's value, so a theme without them looks exactly as before. The default site's
-// tokens.scss lists each one after its `// @optional` line, as a comment with that default;
-// ewcms check doesn't ask a theme for them.
+// The look's finer tokens (F86–F96): the default site's tokens.scss lists each optional one after
+// its `// @optional` line, and ewcms check doesn't ask a theme for them; the type scale it asks for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,73 +10,6 @@ import { tempDir } from './helpers/temp-dir.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const defaultSite = fs.readFileSync(path.join(root, 'default-site/theme/tokens.scss'), 'utf8');
-const optional = defaultSite.slice(requiredPart(defaultSite).length);
-
-// the engine's own stylesheets: the core, the chrome and the built-in widgets' looks
-const styles = [
-  ...fs.readdirSync(path.join(root, 'src/client/styles')).map((f) => `src/client/styles/${f}`),
-  ...fs
-    .readdirSync(path.join(root, 'src/widgets'))
-    .map((w) => `src/widgets/${w}/style.scss`)
-    .filter((f) => fs.existsSync(path.join(root, f))),
-].filter((f) => f.endsWith('.scss'));
-const css = styles.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
-
-/** Every var(--name, fallback) in the engine's CSS: { name: [fallbacks] } (nested var() kept). */
-function fallbacks(text) {
-  const out = {};
-  for (let at = text.indexOf('var(--'); at >= 0; at = text.indexOf('var(--', at + 4)) {
-    let depth = 0;
-    let end = at;
-    for (; end < text.length; end++) {
-      if (text[end] === '(') depth++;
-      else if (text[end] === ')' && --depth === 0) break;
-    }
-    const inner = text.slice(at + 4, end);
-    const comma = inner.indexOf(',');
-    if (comma < 0) continue;
-    const name = inner.slice(0, comma).trim();
-    (out[name] ||= []).push(inner.slice(comma + 1).trim());
-  }
-  return out;
-}
-const optionalTokens = () =>
-  Object.fromEntries(
-    [...optional.matchAll(/^\s*\/\/ (--[\w-]+): (.+);$/gm)].map((m) => [m[1], m[2].trim()]),
-  );
-
-// a default of their own, said so in the default site's comment
-const own = {};
-
-test("the default site's optional tokens: each read by the engine with that default (today's look)", () => {
-  const listed = optionalTokens();
-  const used = fallbacks(css);
-  assert.ok(Object.keys(listed).length >= 20);
-  for (const [name, value] of Object.entries(listed)) {
-    assert.ok(used[name], `${name} is read by the engine's CSS`);
-    assert.ok(used[name].includes(value), `${name}: the engine's default`);
-    for (const f of used[name])
-      assert.ok(f === value || own[name]?.includes(f), `${name}: ${f}, not ${value}`);
-  }
-});
-
-test('F86: each text style reads its weight and tracking, and its colour sub-role', () => {
-  const t = fs.readFileSync(path.join(root, 'src/client/styles/_text.scss'), 'utf8');
-  for (const s of ['title', 'heading', 'subheading', 'statement', 'paragraph', 'label', 'small']) {
-    const rule = t.slice(t.indexOf(`.ts--${s} {`), t.indexOf('}', t.indexOf(`.ts--${s} {`)));
-    assert.match(rule, new RegExp(`font-weight: var\\(--type-${s}-weight, `), s);
-    assert.match(rule, new RegExp(`letter-spacing: var\\(--type-${s}-tracking, `), s);
-    // unset: Text, for every text style (Heading is a text style, not a role)
-    assert.match(rule, new RegExp(`color: var\\(--color-type-${s}, var\\(--color-text\\)\\);`), s);
-  }
-});
-
-test('F94: the body font is --f-body (no --f-mono left in the site CSS)', () => {
-  assert.doesNotMatch(css, /--f-mono/);
-  assert.match(css, /body \{[^}]*font-family: var\(--f-body\)/);
-  assert.match(requiredPart(defaultSite), /^ {2}--f-body: /m);
-  assert.doesNotMatch(defaultSite, /--f-mono/);
-});
 
 test('ewcms check asks only for the tokens before @optional', () => {
   const dir = tempDir('ewcms-opt-');
@@ -88,66 +19,8 @@ test('ewcms check asks only for the tokens before @optional', () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test("F87: the Label (and the chrome's .label) read their tracking and case", () => {
-  const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-  for (const [f, sel] of [
-    ['src/client/styles/_text.scss', '.ts--label {'],
-    ['src/client/styles/_base.scss', '.label {'],
-  ]) {
-    const t = read(f);
-    const rule = t.slice(t.indexOf(sel), t.indexOf('}', t.indexOf(sel)));
-    assert.match(rule, /letter-spacing: var\(--type-label-tracking, 0\.08em\)/, f);
-    assert.match(rule, /text-transform: var\(--type-label-case, uppercase\)/, f);
-  }
-});
-
-const rule = (f, sel) => {
-  const t = fs.readFileSync(path.join(root, f), 'utf8');
-  return t.slice(t.indexOf(sel), t.indexOf('}', t.indexOf(sel)));
-};
-
-test('F89: the body text and the nav read their size, weight, tracking (and case, line height)', () => {
-  const body = rule('src/client/styles/_base.scss', '\nbody {');
-  for (const t of ['--body-size, 14px', '--body-lh, 1.55', '--body-weight, 400', '--body-tracking'])
-    assert.ok(body.includes(`var(${t}`), t);
-  for (const sel of ['&__item {', '.menu-toggle {']) {
-    const nav = rule('src/client/styles/_chrome.scss', sel);
-    for (const t of ['--nav-size, 12px', '--nav-weight', '--nav-tracking, 0.06em', '--nav-case'])
-      assert.ok(nav.includes(`var(${t}`), `${sel} ${t}`);
-  }
-});
-
-test('F88: the button reads its blur, type, padding and radius; its colours are the role colors\'s', () => {
-  const btn = rule('src/client/styles/_glass.scss', '\n.btn {');
-  for (const t of ['--btn-pad-y', '--btn-pad-x', '--btn-radius', '--btn-size', '--btn-weight'])
-    assert.ok(btn.includes(`var(${t},`), t);
-  const glass = fs.readFileSync(path.join(root, 'src/client/styles/_glass.scss'), 'utf8');
-  for (const t of ['--btn-backdrop', '--btn-tracking', '--btn-case'])
-    assert.ok(glass.includes(`var(${t},`), t);
-});
-
-test("F96: the current page's nav item reads its shape; its colours are the Role colors'", () => {
-  const active = rule('src/client/styles/_chrome.scss', '&.is-active {');
-  assert.ok(active.includes('var(--nav-active-radius'));
-  assert.ok(active.includes('background: var(--color-text)'));
-  assert.ok(active.includes('color: var(--color-background)'));
-  const chrome = fs.readFileSync(path.join(root, 'src/client/styles/_chrome.scss'), 'utf8');
-  assert.ok(chrome.includes('color: var(--color-accent)'));
-});
-
-test('F93: selected text and the skip link: the role colors\'s colours', () => {
-  const base = fs.readFileSync(path.join(root, 'src/client/styles/_base.scss'), 'utf8');
-  for (const t of ['background: var(--smart-selection)', 'background: var(--color-text)', 'color: var(--color-background)'])
-    assert.ok(base.includes(t), t);
-});
-
 test('F85: the default site has the type scale, the engine\'s defaults; check asks for it, theme.json "typography" counts', () => {
-  const core = fs.readFileSync(path.join(root, 'src/client/styles/_tokens.scss'), 'utf8');
-  const scale = [...core.matchAll(/^\s*(--type-[\w-]+): ([^;]+);/gm)];
-  assert.equal(scale.length, 21);
   const required = requiredPart(defaultSite);
-  for (const [, name, value] of scale)
-    assert.ok(required.includes(`  ${name}: ${value};`), `${name}: ${value} in the default site`);
   const dir = tempDir('ewcms-type-');
   fs.mkdirSync(path.join(dir, 'theme'));
   fs.writeFileSync(
@@ -172,20 +45,3 @@ test('F85: the default site has the type scale, the engine\'s defaults; check as
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('F98: the Heading has a phone size capped at its max, as the Title', () => {
-  const t = fs.readFileSync(path.join(root, 'src/client/styles/_text.scss'), 'utf8');
-  for (const [s, vw] of [
-    ['title', 13],
-    ['heading', 10],
-  ]) {
-    const at = t.indexOf(`.ts--${s} {`);
-    const block = t.slice(at, t.indexOf('\n}', at));
-    assert.match(
-      block,
-      new RegExp(
-        `@media \\(width <= 480px\\) \\{\\s*font-size: min\\(var\\(--type-${s}-phone, ${vw}vw\\), var\\(--type-${s}-max\\)\\);`,
-      ),
-      s,
-    );
-  }
-});

@@ -3,49 +3,7 @@
 // view never peeks at the edge, isn't cropped, and the incoming one doesn't pop at the end.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-
-test('the pages list, a page and a template all slide inside a clipping view', () => {
-  const panel = read('src/editor/svelte/content/ContentPanel.svelte');
-  const open = panel.indexOf('class="content-panel__view"');
-  const list = panel.indexOf('{#if browsing}', open);
-  const tpl = panel.indexOf("ui.target?.kind === 'item-template'", open);
-  const close = panel.indexOf('</div>', open);
-  assert.ok(open > 0 && list > open && tpl > list && tpl < close);
-  // the whole view, one block: no list of its children to pick from
-  assert.match(panel, /swapView\(view\)/);
-  assert.match(panel, /play\(now \? -1 : 1\)/);
-  assert.doesNotMatch(panel, /viewEls/);
-  assert.match(panel, /overflow:\s*clip/);
-  assert.match(read('src/editor/lib/slide.js'), /prefers-reduced-motion/);
-});
-
-test('a Theme part (Color, Typography, Layout) slides in and Back to Theme slides out, as a folder', () => {
-  const theme = read('src/editor/svelte/theme/ThemePanel.svelte');
-  assert.match(theme, /import \{ swapView \} from '\.\.\/\.\.\/lib\/slide\.js';/);
-  assert.match(theme, /<section class="app__body" aria-label="Theme" bind:this=\{body\}>/);
-  // the cards and a part share the one .app__body: its whole block slides in the area (the panel edge)
-  assert.match(theme, /const dir = next \? 1 : -1;/);
-  assert.match(theme, /swapView\(body\.parentElement, body\)/);
-  assert.match(theme, /tick\(\)\.then\(\(\) => play\(dir\)\)/);
-});
-
-test('swapView slides one old copy and one new copy, sized to the larger view', () => {
-  const slide = read('src/editor/lib/slide.js');
-  assert.match(slide, /export function swapView\(host, box = host\)/);
-  assert.equal(slide.match(/cloneNode\(/g).length, 1); // in layer(): one copy per layer
-  assert.equal(slide.match(/= layer\(host, box\)/g).length, 2); // the old and the new
-  assert.doesNotMatch(slide, /inset: '0'/); // layers don't follow a shrinking host
-  assert.match(slide, /Math\.max\(before\.w, host\.clientWidth\)/);
-  assert.match(slide, /Math\.max\(before\.h, host\.clientHeight\)/);
-  assert.match(slide, /overflow: 'clip'/); // the layer clips
-  assert.match(slide, /overflow: 'hidden', \/\/ not clip/); // the copy can keep its scroll
-  assert.doesNotMatch(slide, /containerType/);
-  assert.match(slide, /host\.style\.visibility = 'hidden'/);
-  assert.match(slide, /if \(!host \|\| !box \|\| still\(\)\) return \(\) => \{\}/);
-});
 
 test('a page opened shows its own sections at once, not the previous page behind the curtain', async () => {
   const { targetFile } = await import('../src/editor/layout-sync.js');

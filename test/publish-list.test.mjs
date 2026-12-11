@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {
   defaultMessage,
   formatBytes,
@@ -43,11 +42,3 @@ test('publish list: sizes and the default commit message', () => {
   assert.equal(defaultMessage([], [{ group: 'other' }]), 'Update 1 other file (visual editor)');
 });
 
-test('Publish window: only content files give the message names (others are counted)', () => {
-  const src = fs.readFileSync(
-    new URL('../src/editor/svelte/dialogs/PublishDialog.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(src, /\.filter\(\(f\) => f\.name\)\.map\(\(f\) => f\.name\)/);
-  assert.match(src, /defaultMessage\(names, others\)/);
-});

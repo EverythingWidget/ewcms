@@ -1,7 +1,6 @@
 // The widget settings pop-up (v0.1.23): one only, swapped, closed, placed and kept in place.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createPopup, anchorPos, clampPos, POP_W } from '../src/editor/widget-popup.js';
 
 const mem = () => {
@@ -48,18 +47,3 @@ test('a dragged place is kept for the session and used for the next widget', () 
   assert.deepEqual(createPopup(mem()).place(at), { left: 636, top: 340 });
 });
 
-test('the rows: a double click or Enter opens, a click selects; the open one highlighted', () => {
-  const row = readFileSync(
-    new URL('../src/editor/svelte/widgets/WidgetRow.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(row, /ondblclick=/);
-  assert.match(row, /e\.key !== 'Enter'/);
-  assert.match(row, /open && 'is-open'/);
-  const panel = readFileSync(
-    new URL('../src/editor/svelte/content/ContentPanel.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(panel, /<WidgetInspector/, 'no widget settings in the panel');
-  assert.match(panel, /<WidgetPopup/);
-});

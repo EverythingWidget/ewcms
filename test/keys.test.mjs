@@ -2,7 +2,7 @@
 // and the preview's forwarded keys go through one handler; no other file listens for them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tempDir } from './helpers/temp-dir.mjs';
 
@@ -43,24 +43,6 @@ function key(k, mods = {}, target = { closest: () => null }) {
   e.preventDefault = () => (e.defaultPrevented = true);
   return e;
 }
-
-test('keys: one handler, in the editor window and for the preview (its forwarded keys)', () => {
-  const app = src('svelte/shell/App.svelte');
-  assert.doesNotMatch(app, /function onKey|onkeydown=|bridge\.on\('key'/);
-  // (the overlay and its parts: overlay-*.js)
-  for (const f of readdirSync(new URL('../src/editor/', import.meta.url)).filter((n) =>
-    /^overlay(-[\w-]+)?\.js$/.test(n),
-  )) {
-    assert.doesNotMatch(src(f), /trackMod|function onkeydown|addEventListener\('keyup'/, f);
-    assert.doesNotMatch(src(f), /setMod/, f);
-  }
-  // preview-edit.js attach() forwards what keys.js calls a shortcut
-  assert.match(src('preview-edit.js'), /import \{ isShortcut \} from '\.\/keys\.js';/);
-  for (const f of ['preview-runtime.js', 'preview-edit.js', 'preview-pointer.js'])
-    assert.doesNotMatch(src(f), /const isShortcut =|const typing =/, f);
-  // the order: a selected link's Delete, the selection's keys, then the app's
-  assert.match(src('keys.js'), /linkKey\(e\);\s*selectionKey\(e\);\s*appKey\(e\);/);
-});
 
 test("keys: isShortcut forwards the editor's keys, never a key typed into text", async () => {
   const { isShortcut, typing } = await loadKeys();

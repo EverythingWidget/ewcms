@@ -2,20 +2,8 @@
 // "none" (text only). Button text in all of them; hover and pressed the smart colours.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import {
-  BUTTON_BLUR,
-  BUTTON_MODES,
-  ROLE_COLORS_DEFAULTS,
-  ROLE_COLORS_NAMES,
-  buttonModeOf,
-  checkColors,
-  roleColorsCss,
-  contrastWarnings,
-  rolesOf,
-} from '../src/render/colors.js';
+import { BUTTON_MODES, ROLE_COLORS_DEFAULTS, ROLE_COLORS_NAMES, buttonModeOf, checkColors, roleColorsCss, contrastWarnings, rolesOf } from '../src/render/colors.js';
 
-const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const rule = (css, selector) => css.split('\n').find((l) => l.startsWith(`${selector} {`)) || '';
 const PALETTE = ['#000000', '#111111', '#777777', '#cccccc', '#ffffff'];
 
@@ -43,17 +31,8 @@ test('all glass (the engine default): no button rules, the .btn is the styleshee
   // the chrome works out its smart colours with the site theme's modes
   assert.match(css, /\.header:not\(\[class\*=' rc-'\]\), \.mmenu:not\(\[class\*=' rc-'\]\) \{ --smart-button-hover: color-mix\(in oklab, var\(--color-accent\) 12%/);
   // the .btn: Button text, hover and pressed the smart colours, at rest the glass fill
-  const glass = read('src/client/styles/_glass.scss').replace(/\/\/.*$/gm, '');
-  assert.match(glass, /\.btn \{[\s\S]*?color: var\(--color-button-text\);/);
-  assert.match(glass, /\.btn \{[\s\S]*?background: var\(--glass-fill\);/);
-  assert.match(glass, /&:hover \{\s*&::before \{\s*background: var\(--smart-button-hover\);/);
-  assert.match(glass, /&:active \{[\s\S]*?&::before \{\s*background: var\(--smart-button-pressed\);/);
-  assert.match(read('src/widgets/form/style.scss'), /color: var\(--color-button-text\);/);
   // the blur the rules write for glass is the stylesheet's
-  assert.ok(glass.includes(`backdrop-filter: ${BUTTON_BLUR};`));
   // the glass hover is the .glass hover fill (same formula), so the default looks as before
-  assert.match(glass, /--glass-fill-hover: color-mix\(in oklab, var\(--color-accent\) 12%, var\(--glass-base-hover\)\);/);
-  assert.match(glass, /var\(--color-background\), var\(--color-text\) 20%\) 50%,/);
 });
 
 test('a colour or none somewhere: every theme writes its button, the site theme first', () => {

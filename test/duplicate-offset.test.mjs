@@ -2,7 +2,6 @@
 // left at the right edge), stays selected, and does not move the others (F34, F43, F45).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import {
   addSection,
@@ -163,21 +162,6 @@ test('duplicateWidget is the same path as duplicateWidgets, and the copy is free
   assert.equal(baseOf(copy).row, 14);
   assert.ok(!('link' in baseOf(copy)));
   assert.deepEqual(baseOf(byId(store, follower.id)).link, { to: leader.id, gap: 8 });
-});
-
-test('the toolbar selects the copies after duplicating', () => {
-  const src = readFileSync(
-    new URL('../src/editor/svelte/sections/SectionToolbar.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(src, /const copies = run\(duplicateWidgets, \{ shown, shownPhone \}\);/);
-  assert.match(src, /if \(copies\?\.length\) selectWidgets\(copies\);/);
-  // one shared function: the single-widget helper calls the same one
-  const ops = readFileSync(new URL('../src/editor/layout-ops.js', import.meta.url), 'utf8');
-  assert.match(
-    ops,
-    /export function duplicateWidget\([\s\S]*?const \[copyId\] = duplicateWidgets\(store, file, at, \[id\]\);/,
-  );
 });
 
 test('a duplicated group keeps follows between its members; a follow of someone outside is dropped', () => {

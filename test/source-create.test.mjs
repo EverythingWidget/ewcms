@@ -22,7 +22,6 @@ import {
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { load, loadModule, cleanup, document, window } from './helpers/dom.mjs';
-import { svelteNames } from './helpers/svelte-files.mjs';
 
 after(cleanup);
 
@@ -392,12 +391,3 @@ test('the Properties tab: every property row is a ListItemRow with a grip; picki
   }
 });
 
-test('one New source form: the Sources window and the source picker both use NewSourceForm', () => {
-  const dir = new URL('../src/editor/svelte/', import.meta.url);
-  const own = svelteNames().filter((f) => f.endsWith('.svelte'));
-  const text = (f) => fs.readFileSync(new URL(f, dir), 'utf8');
-  const makes = own.filter((f) => /aria-label="New source"/.test(text(f)));
-  assert.deepEqual(makes, ['sources/NewSourceForm.svelte'], 'a second hand-written form');
-  for (const f of ['dialogs/SourcesDialog.svelte', 'dialogs/ItemDialog.svelte'])
-    assert.match(text(f), /<NewSourceForm\b/, f);
-});

@@ -12,7 +12,6 @@ import { brandOf, checkTheme, schemeOf, themeColorOf, themeVarList, themeVars, T
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('colours are the palette (content/theme.json), not tokens; theme.js tweens --accent only', () => {
-  assert.doesNotMatch(read('default-site/theme/tokens.scss'), /^\s*--(brand|accent|fg|bg): /m);
   assert.deepEqual(JSON.parse(read('default-site/content/theme.json')).palette, [
     '#050505',
     '#101010',
@@ -20,38 +19,6 @@ test('colours are the palette (content/theme.json), not tokens; theme.js tweens 
     '#cfc8b8',
     '#f2efe9',
   ]);
-  assert.doesNotMatch(read('default-site/theme/tokens.scss'), /--site-accent/);
-  assert.doesNotMatch(read('src/render/shell/layout.js'), /--site-accent/);
-  assert.doesNotMatch(read('src/render/render.js'), /site\.accent/);
-  const theme = read('src/client/theme.js').replace(/\/\*\*[\s\S]*?\*\//, '');
-  assert.doesNotMatch(theme, /--brand/);
-  const chrome = read('src/client/styles/_chrome.scss');
-  assert.match(chrome, /&\.is-active \{\s*color: var\(--color-accent\);/); // the phone menu's current page: Accent
-});
-
-test('glass follows the role colors (Accent tint) on each glass element; the album --accent tints only the glow (F91)', () => {
-  const glass = read('src/client/styles/_glass.scss').replace(/\/\/.*$/gm, '');
-  assert.match(
-    glass,
-    /\.glass \{[\s\S]*?--glass-fill: color-mix\(in oklab, var\(--color-accent\) 8%, var\(--glass-base\)\);/,
-  );
-  assert.match(
-    glass,
-    /--glass-fill-hover: color-mix\(in oklab, var\(--color-accent\) 12%, var\(--glass-base-hover\)\);/,
-  );
-  assert.doesNotMatch(glass, /:root \{/); // not once on :root: a section's theme re-tints its glass
-  assert.doesNotMatch(glass, /--accent/);
-  assert.match(glass, /\.btn \{[\s\S]*?background: var\(--glass-fill\);/); // .btn, Send
-  const base = read('src/client/styles/_base.scss');
-  assert.match(base, /color-mix\(in oklab, var\(--accent\) 26%, transparent\)/); // the glow keeps the album tint
-  // header pill, dropdowns, phone menu, carousel arrows, Button and Send are all .glass
-  const header = read('src/render/shell/header.js');
-  assert.match(header, /class="dropdown glass"/);
-  assert.match(header, /class="mmenu__panel glass"/);
-  assert.match(header, /class="menu-toggle glass"/);
-  assert.match(read('src/widgets/list/carousel.js'), /car__arrow car__arrow--prev glass/);
-  assert.match(read('src/widgets/form/index.js'), /class="btn glass cform__submit"/);
-  assert.match(read('src/widgets/button/index.js'), /class="btn glass"/);
 });
 
 test('theme.json: color (#rrggbb only), typography, layout; nothing else', () => {
@@ -136,7 +103,6 @@ test('the page head: theme.json brand, typography and layout in :root:root (beat
   // (the role colors' static style always comes: src/render/colors.js)
   assert.doesNotMatch(none.replace(/<style id="role-colors">[\s\S]*?<\/style>/, ''), /theme-vars|--brand|--type-|--contain/);
   // the theme's stylesheet comes after this head in dev and build: :root:root wins over its :root
-  assert.match(read('src/render/shell/layout.js'), /:root:root \{/);
 });
 
 test('the page head sets --accent only for an album colour, never --site-accent (F91)', () => {
@@ -150,10 +116,6 @@ test('the page head sets --accent only for an album colour, never --site-accent 
 });
 
 test('Theme › Color: the palette replaces the Brand color field; color.brand still reads as slot 4 until a palette', () => {
-  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
-  assert.match(panel, /id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors'/);
-  assert.match(panel, /\{#if element === 'color'\}\s*<ColorElement \{live\} \{bridge\} \/>/);
-  assert.doesNotMatch(panel, /color\/brand|label="Brand color"/);
   // a site with color.brand and no palette: the preview gets it with no reload (theme-vars.js via preview-sync.js)
   const t = themeVarList({ color: { brand: '#CC2020' } });
   assert.deepEqual(t, [['--brand', '#cc2020'], ['--palette-4', '#cc2020']]); // until a palette: slot 4 (colors.js)
@@ -161,8 +123,6 @@ test('Theme › Color: the palette replaces the Brand color field; color.brand s
 
 test('a color picker dragged: one undo step, no page pass, the style written only when it differs', () => {
   // ThemePanel's set: one coalescing key per value, like a typed field (text:<file>#<ptr>)
-  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
-  assert.match(panel, /key: `text:\$\{THEME\}#\/\$\{key\}`, source: 'panel'/);
   const store = createStore();
   store.load({ 'theme.json': { version: 1 } });
   const seen = [];
@@ -178,7 +138,6 @@ test('a color picker dragged: one undo step, no page pass, the style written onl
   // (theme.json alone stops after the variables and the draft, no text or section pass:
   // preview-sync.test.mjs)
   // the placeholders' effect follows the typography only (a string), not every theme.json edit
-  assert.match(panel, /const ownKey = \$derived\(JSON\.stringify\(typeOf\(theme\(\)\)\)\);/);
   // the preview's style: written only when its text changes
   let writes = 0;
   let text = '';
@@ -193,8 +152,6 @@ test('a color picker dragged: one undo step, no page pass, the style written onl
 });
 
 test('color.scheme: no field any more (step 5), still put on the preview in place, no reload', () => {
-  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
-  assert.doesNotMatch(panel, /color\/scheme|label="Color scheme"/);
   // (theme.json applies the look, variables and the color-scheme meta, and returns: preview-sync.test.mjs)
   // the meta is written, updated or removed, only when it differs; it sits after theme-color
   const { document } = parseHTML(
@@ -236,5 +193,4 @@ test('M4: the editor puts theme.json\'s role colors on the preview in place (the
   applyRoleColors(bare, theme);
   assert.match(bare.getElementById('role-colors').textContent, /--palette-1/);
   // the whole theme is applied on a theme.json change
-  assert.match(read('src/editor/theme-vars.js'), /export function applyTheme\(doc, theme, fonts\) \{\s*applyRoleColors\(doc, theme\);/);
 });

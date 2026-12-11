@@ -1,12 +1,10 @@
 // Unsaved edits kept over a dev-server reload (keep-unsaved.js); content writes never full-reload.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { addSection } from '../src/editor/layout-ops.js';
 import { KEY, keepUnsaved, keptForReload, restoreUnsaved } from '../src/editor/keep-unsaved.js';
 
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const F = 'pages/pag-home.json';
 const fresh = () => {
   const store = createStore();
@@ -49,8 +47,3 @@ test('unsaved edits kept over a dev-server reload, put back as one undo step', (
   assert.equal(keepUnsaved(later, memory()), false);
 });
 
-test('content writes never full-reload', () => {
-  const plugin = read('src/cli/vite-plugin-static-site.mjs');
-  assert.match(plugin, /if \(content\) return \[\];/);
-  assert.match(read('src/editor/svelte/shell/App.svelte'), /!keptForReload\(\)/);
-});

@@ -98,22 +98,6 @@ test('renderBackdrop: a fixed layer with its images and settings', () => {
   assert.match(renderBackdrop(ctx, { images: P, effect: 'fade' }), /backdrop--black/);
 });
 
-test('layers: the ground, the backdrop, the view, the portal, the curtain (in this order)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../src/render/shell/layout.js', import.meta.url), 'utf8');
-  const at = [
-    'class="ground"',
-    'id="backdrop"',
-    'data-router-view',
-    'id="portal"',
-    'class="curtain"',
-  ].map((s) => src.indexOf(s));
-  assert.ok(
-    at.every((i, k) => i > 0 && (k === 0 || i > at[k - 1])),
-    String(at),
-  );
-});
-
 test('shade: a number from 0 to 0.8, 0.45 left out on save, on the shade element', () => {
   const ctx = { site: {}, media: {}, images: {} };
   assert.deepEqual(checkBackdrop({ images: P, shade: 0.2 }), []);

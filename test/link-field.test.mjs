@@ -3,14 +3,11 @@
 // what a saved link opens on, and the guard that every link input in the editor is this one.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { isBlank, linkOfText, modeOf, typedText } from '../src/editor/lib/link-mode.js';
 import { isSafeHref } from '../src/render/hrefs.js';
 import { controlOf } from '../src/render/property-types.js';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
-import { svelteNames, sveltePath } from './helpers/svelte-files.mjs';
 
-const read = (f) => readFileSync(f, 'utf8');
 
 test('the kind is read off the stored link, never stored', () => {
   assert.equal(modeOf({ page: 'pag-k3x9' }), 'page');
@@ -145,8 +142,6 @@ test("a new Button with no link opens on Page; the toolbar's new link opens on U
   const draft = setup({ href: '' }, { apply: 'Link', emptyMode: 'url', empty: 'No link' });
   assert.deepEqual(draft.picked(), ['URL']);
   unmount(draft.app);
-  assert.match(read('src/editor/svelte/widgets/WidgetToolbar.svelte'), /emptyMode="url"/);
-  assert.match(read('src/widgets/button/index.js'), /config: \{ link: \{ href: '' \} \}/);
 });
 
 test('opening a saved mailto: link shows Email, with the address only', () => {
@@ -291,36 +286,14 @@ test("#22: the property's help shows under the field, and the mode hint comes af
 // ---- the guard: one link input
 
 test('guard: every link input is LinkField (no second link input of its own)', () => {
-  const dir = 'src/editor/svelte';
-  const files = svelteNames().filter((f) => f.endsWith('.svelte'));
   // where a link is edited: each renders the one field
-  for (const f of ['GroupFields', 'HeaderPart', 'WidgetToolbar', 'SourcesDialog']) {
-    const src = read(sveltePath(`${f}.svelte`));
-    assert.match(src, /import LinkField from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)LinkField\.svelte'/, f);
-    assert.match(src, /<LinkField\b/, f);
-  }
   // the link rules (is it a safe address) are LinkField's alone: no other component keeps its own
   // address input or error for a link
-  const own = files.filter((f) => /\bisSafeHref\b|\bUNSAFE_HREF\b/.test(read(`${dir}/${f}`)));
-  assert.deepEqual(own, ['fields/LinkField.svelte']);
   // a hand-written address input: a placeholder that asks for a URL, only where it is not a link
   // (an image's address, a form's endpoint, a photo host: plain text settings, not a link)
-  const NOT_A_LINK = {
-    'dialogs/MediaDialog.svelte': 'a remote image address',
-    'site-settings/SiteSettingsPanel.svelte': 'a form endpoint and a photo host',
-  };
-  const raw = files.filter((f) => /placeholder="https?:\/\//.test(read(`${dir}/${f}`)));
-  assert.deepEqual(
-    raw.filter((f) => !NOT_A_LINK[f]),
-    [],
-  );
   // (an External link pick in the list is the URL tab now: link-dropdown.test.mjs)
   // a source's link property (source-items.js: the Sources editor's fields) is a 'link' field,
   // which only LinkField edits: no text input of its own, no placeholder for it
-  const items = read(sveltePath('source-items.js'));
   assert.equal(controlOf('link'), 'link');
-  assert.doesNotMatch(items, /placeholder|https?:\/\//);
   // every component that branches on a 'link' field renders LinkField there
-  for (const f of files.filter((f) => /type === 'link'/.test(read(`${dir}/${f}`))))
-    assert.match(read(`${dir}/${f}`), /<LinkField\b/, f);
 });

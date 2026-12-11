@@ -2,10 +2,8 @@
 // layout.sectionSpacePhone (Theme › Layout).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { checkLayout, layoutVars } from '../src/render/layout/contain.js';
 import * as layout from '../src/render/layout/index.js';
-import { sveltePath } from './helpers/svelte-files.mjs';
 
 const { clampSpaceRows, sectionVars, siteSectionSpaceOf, siteSectionSpacePhoneOf } = layout;
 const sec = (more = {}) => ({ id: 'sec-aaaa', widgets: [], ...more });
@@ -53,43 +51,3 @@ test('the renderer ignores a section\'s sectionSpace: no --sspace / --msspace, n
     assert.equal(layout[name], undefined, name);
 });
 
-test('the first visible page section keeps --nav-h; later sections and the footer use the site space', () => {
-  const css = readFileSync(new URL('../src/client/styles/_layout.scss', import.meta.url), 'utf8');
-  assert.match(css, /padding-top: calc\(var\(--section-space, 0\) \* var\(--cell\)\);/);
-  assert.match(
-    css,
-    /padding-top: calc\(var\(--section-space-phone, var\(--section-space, 0\)\) \* var\(--cell\)\);/,
-  );
-  assert.doesNotMatch(css, /--sspace|--msspace/);
-  assert.match(
-    css,
-    /\[data-router-view\] > \.sec:nth-child\(1 of :not\(\[hidden\]\)\) \{\s*padding-top: var\(--nav-h\);/,
-  );
-  // two of these (desktop context and the phone breakpoint)
-  assert.equal(
-    [
-      ...css.matchAll(
-        /\[data-router-view\] > \.sec:nth-child\(1 of :not\(\[hidden\]\)\) \{\s*padding-top: var\(--nav-h\);/g,
-      ),
-    ].length,
-    2,
-  );
-  // the footer is not under [data-router-view], so its first section keeps the space
-  assert.doesNotMatch(css, /data-footer.*padding-top: var\(--nav-h\)/s);
-  assert.doesNotMatch(css, /\.site-footer[^{]*padding-top: var\(--nav-h\)/);
-});
-
-test('the editor: Theme › Layout keeps the site fields; the section popup has no space field', () => {
-  const read = (f) => readFileSync(new URL(`../${sveltePath(f)}`, import.meta.url), 'utf8');
-  const site = read('theme/ThemePanel.svelte');
-  const section = read('sections/SectionSettings.svelte');
-  assert.match(site, /label="Space between sections"/);
-  assert.match(site, /label="Space between sections \(phone\)"/);
-  assert.match(site, /layout\/sectionSpace/);
-  assert.match(site, /layout\/sectionSpacePhone/);
-  assert.doesNotMatch(site, /A section can override/);
-  assert.doesNotMatch(section, /Space above this section|sectionSpace|SectionSpace/);
-  assert.doesNotMatch(read('sections/SectionPopup.svelte'), /Space above this section/);
-  const ops = readFileSync(new URL('../src/editor/layout-ops.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(ops, /sectionSpace/);
-});

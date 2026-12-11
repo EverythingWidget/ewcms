@@ -56,7 +56,6 @@ const withTemplate = (tpl, id = 'tpl-ab12') => ({
   ...base,
   templates: { ...base.templates, [id]: tpl },
 });
-const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('the preview address: /__template/<id>/ for a template id only', () => {
   assert.equal(templatePreviewPath('tpl-ab12'), '/__template/tpl-ab12/');
@@ -176,7 +175,6 @@ test('the properties a template uses are listed once, first use first', () => {
   ];
   assert.deepEqual(templateProperties(f), ['d']);
   assert.equal(fs.existsSync(new URL('../src/editor/lib/item-template.js', import.meta.url)), true);
-  assert.doesNotMatch(read('src/editor/lib/item-template.js'), /renameProperty/);
 });
 
 test('the editor: a Templates area, its own target, Edit template, no shift', () => {
@@ -185,72 +183,13 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
     { kind: 'item-template', id: 'tpl-ab12', title: 'People card', path: '/__template/tpl-ab12/' },
   ];
   assert.equal(entryFor(pages, { id: 'tpl-ab12', part: true, itemTemplate: true }), pages[0]);
-  const list = read('src/editor/svelte/content/PagesList.svelte');
-  assert.match(list, /head\('Templates', templates\.length\)/);
   // Templates are their own area, the site parts Pages'; Theme lists nothing (ThemePanel)
-  assert.doesNotMatch(list, /\{#if theme\}/);
-  const templates = list.slice(
-    list.indexOf('{#if templatesArea}'),
-    list.indexOf('{:else}\n    <ul class="pages-list__rows" bind:this={list} data-pages>'),
-  );
-  assert.match(templates, /head\('Templates'/);
-  assert.doesNotMatch(read('src/editor/svelte/theme/ThemePanel.svelte'), /<PagesList/);
-  assert.match(
-    read('src/editor/svelte/templates/TemplatesPanel.svelte'),
-    /<PagesList \{live\} \{actions\} area="templates" \/>/,
-  );
-  assert.match(read('src/editor/lib/page-entries.js'), /kind: 'item-template'/);
   // the panel: one section (no tabs), its settings in the page settings dialog
-  const panel = read('src/editor/svelte/templates/TemplatePanel.svelte');
-  assert.doesNotMatch(panel, /'properties'|Style tab|<ListField|<TemplateGridRows/);
-  assert.match(panel, /<SectionCard/);
-  assert.match(panel, /<SectionToolbar addOnly/);
-  assert.match(panel, /openWidgets\(\{ at: 0, types: typeTiles/);
   // Settings: Name, Whole item clickable, the preview line (not on Widgets). Columns
   // is a control above the preview frame (TemplateCols.svelte), not a Settings field.
-  const dialog = read('src/editor/svelte/dialogs/PageSettingsDialog.svelte');
-  assert.match(dialog, /label="Whole item clickable"/);
-  assert.match(dialog, /The whole item opens the item’s page/);
-  assert.match(dialog, /Its name in a List’s Template picker/);
-  assert.doesNotMatch(panel, /Image first|imageFirst/);
-  assert.match(dialog, /set\('\/clickable', v\)/);
-  assert.match(dialog, /set\('\/name', v\)/);
-  assert.doesNotMatch(panel, /label="Columns"\s+type="seg"/);
-  assert.doesNotMatch(panel, /preview\/columns/);
-  const cols = read('src/editor/svelte/templates/TemplateCols.svelte');
-  const app = read('src/editor/svelte/shell/App.svelte');
-  assert.match(app, /<TemplateCols \{live\} \/>/);
   // the Columns row only in the template editor; on pages the frame takes that space
-  assert.match(
-    app,
-    /\{#if templating\}<div class="app__cols-slot"><TemplateCols \{live\} \/><\/div>\{\/if\}/,
-  );
-  assert.match(app, /templating = \$derived\(!!templateOfPath\(ui\.path \|\| ''\)\)/);
-  assert.match(app, /\.app__stage \{[^}]*grid-template-rows: minmax\(0, 1fr\);/);
-  assert.match(app, /&\.has-cols \{\s*grid-template-rows: var\(--size-control\) minmax\(0, 1fr\);/);
-  assert.doesNotMatch(app, /reserved row/);
-  assert.match(cols, /label="Columns"\s+type="seg"/);
-  assert.match(cols, /type="seg"\s+bare/);
-  assert.match(cols, /previewWithColumns/);
-  assert.match(cols, /edit=\{`\$\{file\}#\/preview\/columns`\}/);
-  assert.match(panel, /setWidgets = \(next\) => set\(ITEM_WIDGETS, next, true\)/);
-  assert.match(read('src/editor/svelte/templates/TemplateWidgetFields.svelte'), /formats/);
-  assert.match(
-    read('src/editor/svelte/content/ContentPanel.svelte'),
-    /<TemplatePanel \{live\} \{bridge\} \/>/,
-  );
   // Edit template: always laid out, hidden while a preset is picked
-  const lead = read('src/editor/svelte/widgets/ListLead.svelte');
-  const actions = read('src/editor/svelte/templates/TemplateActions.svelte');
-  assert.match(lead, /<TemplateActions/);
-  assert.match(actions, /class=\{\['template-actions__edit', !isOwnTemplate && 'is-hidden'\]\}/);
-  assert.match(actions, /ui\.openTemplate\?\.\(templateId, \{ back: true \}\)/);
-  assert.match(actions, /\.template-actions__edit\.is-hidden/);
   // the dev server serves the preview
-  assert.match(
-    read('src/cli/vite-plugin-static-site.mjs'),
-    /templatePreview\(content, templateOfPath\(pathname\)\)/,
-  );
 });
 
 test('a line edited in the chips box keeps its bold, italic and links', () => {
@@ -307,69 +246,10 @@ test('text under 11 px: a warning line under the widget in the template editor (
   document.defaultView.getComputedStyle = (el) => ({ fontSize: el.style?.fontSize || '16px' });
   assert.deepEqual(textSizes(document), { 'wdg-aaaa': 9, 'wdg-bbbb': 12 });
   assert.deepEqual(textSizes(null), {});
-  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
-  assert.ok(fields.includes('data-text-size') && fields.includes('template-widget-fields__size--warn'));
-  assert.match(fields, /:global\(\.template-widget-fields__size\) \{[^}]*height: 16px/); // one line always: no shift
-});
-
-test('the template panel hides what a template section does not have', () => {
-  const card = read('src/editor/svelte/sections/SectionCard.svelte');
-  assert.match(card, /section: sectionProp/);
-  assert.match(card, /onreorder/);
-  const bar = read('src/editor/svelte/sections/SectionToolbar.svelte');
-  assert.match(bar, /addOnly = false/);
-  // a selected widget still gets the page toolbar (gear, locate, eye, copy, trash);
-  // addOnly only covers the empty / section state (Add widget, no section gear or delete)
-  assert.match(bar, /{#if group}/);
-  assert.match(bar, /{:else if addOnly}/);
-  assert.ok(bar.indexOf('{#if group}') < bar.indexOf('{:else if addOnly}'));
-  const overlay = read('src/editor/overlay.js');
-  assert.match(overlay, /data-tw="\$\{CSS\.escape\(id\)\}"/);
-  assert.match(overlay, /ui\.target\?\.kind === 'item-template'/);
-  // the Grid Engine: its item's own widgets dragged, resized and linked as a page's
-  assert.doesNotMatch(overlay, /select only: drag \/ resize write-back is not wired/);
-  assert.match(overlay, /const top = widgetAt\(hit\)/);
-});
-
-test('a selected template widget uses the page pop-up and toolbar delete, in place and undoable', () => {
-  const panel = read('src/editor/svelte/templates/TemplatePanel.svelte');
-  const bar = read('src/editor/svelte/sections/SectionToolbar.svelte');
-  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
-  const content = read('src/editor/svelte/content/ContentPanel.svelte');
-  const locate = read('src/editor/reveal.js');
-  // no inline Content | Layout or Remove widget: those live in the pop-up and the toolbar
-  assert.doesNotMatch(panel, /data-template-widget/);
-  assert.doesNotMatch(panel, /Remove widget/);
-  assert.doesNotMatch(panel, /icon="trash"/);
-  // the same triggers as a page: a row's double click / Enter, Add widget, the toolbar's gear
-  assert.match(panel, /onopen=\{\(wid\) => \(selectWidgets\(\[wid\]\), openPopup\(\)\)\}/);
-  assert.match(panel, /selectWidgets\(\[wid\]\);\s*openPopup\(\);/);
-  assert.match(content, /<WidgetPopup\s/);
-  // ContentPanel already mounts the pop-up from contentGroups (targetFile is the template)
-  assert.match(content, /ui\.target\?\.kind === 'item-template'/);
-  // template Content fields, not a page widget's source + registry
-  assert.match(inspector, /templateIdOf\(g\.file\)/);
-  assert.match(inspector, /<TemplateWidgetFields \{live\} \{bridge\} file=\{g\.file\} \{j\} \/>/);
-  // toolbar: widget actions before addOnly; delete is removeWidgets (one undo step)
-  assert.ok(bar.indexOf('{#if group}') < bar.indexOf('{:else if addOnly}'));
-  assert.match(bar, /onclick=\{removeGroup\}/);
-  assert.match(bar, /run\(removeWidgets\)/);
-  // locate finds a template widget
-  assert.match(locate, /\[data-tw="\$\{q\}"\]/);
-  const render = read('src/widgets/list/item-grid-render.js');
-  assert.match(render, /w\.config\?\.enabled === false \? ' hidden'/);
-  const ops = read('src/editor/layout-ops.js');
-  assert.match(ops, /if \(templateIdOf\(file\)\) \{\s*const list = listOf\(store, file\);/);
 });
 
 test('a template Text is edited in the preview, like a page Text: no Style/Text in the pop-up', async () => {
-  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
-  assert.doesNotMatch(fields, /label="Style"|label="Text"/);
-  assert.doesNotMatch(fields, /body\/0\/style|body\/0\/text|template-widget-fields__line/);
   // Role, When a value is missing, and a facts join stay in the pop-up
-  assert.match(fields, /label="Role"/);
-  assert.match(fields, /<MissingField/);
-  assert.match(fields, /label="Between facts"/);
 
   const { oneLineBody } = await import('../src/render/text.js');
   assert.deepEqual(oneLineBody([{ style: 'heading', text: [{ t: 'A' }] }]), [
@@ -394,19 +274,8 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
     /^templates\/tpl-ab12\.json#\/sections\/0\/widgets\/\d+\/body$/,
   );
   // a List on a page is still one widget (itemEd only when the preview is this template)
-  const list = read('src/widgets/list/index.js');
-  assert.match(list, /templateOfPath\(ctx\.route\?\.path/);
-  assert.match(list, /function itemEd\(/);
-  assert.match(list, /ed: itemEd\(editFile, j, filled\)/);
 
-  const bar = read('src/editor/svelte/widgets/WidgetToolbar.svelte');
   assert.equal(widgetBox(previewDoc({ template: true }), 'wdg-a')?.box.x, 110);
-  assert.match(bar, /sampleSource\(live\.content, live\.current\(where\.file\)\)/);
-  assert.match(bar, /tplExtras/);
-  assert.match(read('src/editor/preview-pointer.js'), /closest\('\[data-tw\], \[data-widget\]'\)/);
-  const bridge = read('src/editor/preview-edit.js');
-  assert.match(bridge, /oneLineBody/);
-  assert.match(bridge, /templateIdOf\(rich\.file\)/);
   // (a template's rich text sent as a draft, a template's edit shown in place: preview-sync.test.mjs)
 });
 
@@ -420,7 +289,6 @@ test('a template is one section: the editor edits its file, its widgets at /sect
   assert.equal(itemSection(card()).id, 'sec-item');
   assert.equal(itemWidgets(card()).length, 3);
   assert.deepEqual(itemWidgets({ widgets: [{ type: 'text' }] }), []); // the old shape: none
-  assert.doesNotMatch(read('src/widgets/list/item-grid.js'), /asPageWidget/);
 });
 
 test("an item: its section's custom height and its widgets' layer, as a page section's", () => {

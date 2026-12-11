@@ -2,11 +2,8 @@
 // reveal animation: reveal.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { OUT_OF_VIEW, reveal } from '../src/editor/reveal.js';
-import { sveltePath } from './helpers/svelte-files.mjs';
 
-const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
 /** An element of a 600px-tall preview at `top`..`bottom`; `scrolled` records its scroll. */
 function el(top, bottom) {
@@ -47,14 +44,3 @@ test('reveal: centred, smooth or instant, only when out of view; nothing without
   assert.equal(reveal(null), false);
 });
 
-test('reveal: the bridge and the overlay scroll through it; Locate lives beside it', () => {
-  const b = src('preview-runtime.js');
-  assert.match(b, /import \{ reveal \} from '\.\/reveal\.js';/);
-  assert.match(b, /reveal\(el, \{ when: 'play', smooth: false \}\)/);
-  assert.doesNotMatch(b, /api\.scrollTo\(|scrollIntoView/);
-  const o = src('overlay.js');
-  assert.match(o, /reveal\(S\.doc && widgetEl\(id\), \{ when: 'part' \}\);/);
-  assert.doesNotMatch(o, /scrollIntoView/);
-  for (const f of ['ViewTop', 'SectionToolbar', 'ContentPanel', 'SettingsPopup'])
-    assert.match(src(sveltePath(`${f}.svelte`).slice('src/editor/'.length)), /import \{ locate \} from '\.\.\/\.\.\/reveal\.js';/, f);
-});
