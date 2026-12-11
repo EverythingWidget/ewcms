@@ -1,0 +1,281 @@
+<script>
+  import Field from './Field.svelte';
+  import LinkField from './LinkField.svelte';
+  import ListField from './ListField.svelte';
+  import { undoToast } from '../state/toasts.svelte.js';
+  import MissingField from './MissingField.svelte';
+  import ImageList from './ImageList.svelte';
+  import { ui } from '../state/ui.svelte.js';
+  import { runsOf, isSource } from './content-groups.js';
+  import { parse } from '../../lib/pointer.js';
+  import { openMedia } from '../state/media.svelte.js';
+  import { pairedHalves } from '../sources/source-items.js';
+  import SourceField from '../sources/SourceField.svelte';
+  import { sourceFile } from '../../../render/files.js';
+  import { isSegments } from '../../../render/layout/segments.js';
+  import { presetOf } from '../../../widgets/list/presets.js';
+
+  let { g, live, bridge, sourceIds, onsource, bindings = null, lead } = $props();
+
+  function setConfig(c, value) {
+    live.store.set(g.file, c.ptr, value, {
+      key: `config:${g.file}${c.ptr}`,
+      source: 'panel',
+      structure: true,
+    });
+  }
+
+  const listOf = (f) => [...(live.get(f.file, f.ptr) || [])];
+  const setList = (f, list) =>
+    live.store.set(f.file, f.ptr, list, { source: 'panel', structure: true });
+
+  function moveItem(f, from, to) {
+    const list = listOf(f);
+    list.splice(to, 0, ...list.splice(from, 1));
+    setList(f, list);
+  }
+
+  function removeItem(f, i) {
+    const list = listOf(f);
+    list.splice(i, 1);
+    setList(f, list);
+    undoToast(live.store, 'Item removed');
+  }
+
+  function addItem(f) {
+    if (f.image !== null)
+      return openMedia({ multi: { list: f.edit, item: f.item, image: f.image || '' } });
+    setList(f, [...listOf(f), structuredClone(f.item)]);
+  }
+
+  const imageList = (f) => f.image !== null && f.items.every((fs) => fs.some(isImage));
+  const isImage = (sub) => sub.type === 'image';
+
+  function itemName(f, fields, i) {
+    const own = fields.find((sub) => /\/(label|title)$/.test(sub.ptr));
+    const text = own && live.get(own.file, own.ptr);
+    return typeof text === 'string' && text.trim() ? text : `${f.label} ${i + 1}`;
+  }
+
+  function setValue(f, value) {
+    const structure =
+      f.type === 'image' ||
+      f.type === 'boolean' ||
+      f.type === 'select' ||
+      f.type === 'seg' ||
+      f.type === 'spot' ||
+      isSegments(value) ||
+      isSegments(live.get(f.file, f.ptr));
+    const typed =
+      !['boolean', 'select', 'seg', 'spot', 'image'].includes(f.type) && typeof value !== 'object';
+    live.store.set(f.file, f.ptr, value, {
+      source: 'panel',
+      structure,
+      ...(typed ? { key: `text:${f.edit}` } : {}),
+    });
+    if (
+      typeof f.ptr === 'string' &&
+      f.ptr.endsWith('/config/template') &&
+      typeof value === 'string'
+    ) {
+      const cols = presetOf(value)?.columns;
+      if (cols)
+        live.store.set(f.file, f.ptr.replace(/\/template$/, '/columns'), cols, {
+          source: 'panel',
+          structure: true,
+        });
+    }
+  }
+
+  const itemsOf = (id) => {
+    const list = live.get(sourceFile(id), '/items');
+    return Array.isArray(list) ? list : [];
+  };
+  const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
+  const fields = $derived(g.fields.filter((f) => f.type !== 'rich'));
+  const settings = $derived(
+    g.config?.filter(
+      (c) =>
+        c.tab !== 'layout' &&
+        c.key !== 'custom' &&
+        c.key !== 'items' &&
+        !c.lead &&
+        !c.list &&
+        (c.type === 'source' || c.type === 'link' || c.options || c.type === 'boolean'),
+    ) ?? [],
+  );
+  const missingPtr = $derived(
+    g.widget ? `/sections/${g.widget.at}/widgets/${g.widget.j}/config/missing` : '',
+  );
+  const setMissing = (v) =>
+    live.store.set(g.file, missingPtr, v === 'hide' ? undefined : v, {
+      key: `config:${g.file}${missingPtr}`,
+      source: 'panel',
+      structure: true,
+    });
+</script>
+
+{#snippet field(f, half, extra = {})}
+  {#if f.type === 'source'}
+    <SourceField
+      store={live.store}
+      mode="source"
+      value={live.get(f.file, f.ptr)}
+      unsaved={live.changed(f.file, f.ptr)}
+      none={null}
+      {sourceIds}
+      {itemsOf}
+      {onsource}
+      onpick={(v) => live.store.set(f.file, f.ptr, v, { source: 'panel', structure: true })}
+      onclear={() => live.store.remove(f.file, f.ptr, { source: 'panel', structure: true })}
+    />
+  {:else if f.type === 'link'}
+    <LinkField
+      {live}
+      edit={f.edit}
+      label={f.label}
+      value={live.get(f.file, f.ptr)}
+      unsaved={live.changed(f.file, f.ptr)}
+      empty="No link"
+      help={f.help}
+      inline={!!extra.inline}
+      properties={bindings ? bindings.properties('link') : null}
+      onfocus={() => bridge.focusEdit(f.edit)}
+      onvalue={(value) =>
+        live.store.set(f.file, f.ptr, value, { source: 'panel', structure: true })}
+    />
+  {:else}
+    <Field
+      {...f}
+      {half}
+      value={live.get(f.file, f.ptr)}
+      unsaved={live.changed(f.file, f.ptr)}
+      selected={ui.selection?.edit === f.edit}
+      source={isSource(f.file) ? f.file : ''}
+      onsource={() => onsource(f.file, itemOf(f), f.edit)}
+      onfocus={() => bridge.focusEdit(f.edit)}
+      onvalue={(value) => setValue(f, value)}
+      properties={bindings && f.propertyType && f.type !== 'boolean' ? bindings.properties(f.propertyType) : null}
+      itemLabel={bindings?.itemLabel ?? ''}
+      formats={!!bindings && f.textual}
+      resolved={bindings?.resolved(f) ?? ''}
+      lists={bindings?.lists ?? []}
+      listItems={bindings?.listItems ?? null}
+      names={bindings?.names ?? null}
+      error={f.errorHint ? f.errorHint(live.get(f.file, f.ptr)) : ''}
+      {...extra}
+    />
+  {/if}
+{/snippet}
+
+{#snippet rows(fields, extra = {})}
+  {@const halves = pairedHalves(fields)}
+  <div class="group-fields">
+    {#each fields as f (f.edit)}{@render field(
+        f,
+        halves.has(f.edit),
+        f.type === 'link' ? extra : {},
+      )}{/each}
+  </div>
+{/snippet}
+
+{#snippet option(c)}
+  {@const value = live.get(g.file, c.ptr)}
+  {#if c.type === 'source'}
+    <SourceField
+      store={live.store}
+      mode="source"
+      label={c.label}
+      {value}
+      unsaved={live.changed(g.file, c.ptr)}
+      none={c.empty ?? null}
+      {sourceIds}
+      {itemsOf}
+      {onsource}
+      onpick={(v) => setConfig(c, v ?? '')}
+      onclear={() => setConfig(c, undefined)}
+    />
+  {:else if c.type === 'link'}
+    <LinkField
+      {live}
+      edit="{g.file}#{c.ptr}"
+      label={c.label}
+      {value}
+      unsaved={live.changed(g.file, c.ptr)}
+      empty="No link"
+      help={c.help}
+      properties={bindings ? bindings.properties('link') : null}
+      onvalue={(v) => setConfig(c, v)}
+    />
+  {:else}
+    <Field
+      edit="{g.file}#{c.ptr}"
+      label={c.label}
+      type={c.type === 'boolean' ? 'boolean' : 'select'}
+      value={c.type === 'boolean' ? !!value : (value ?? '')}
+      options={c.options ?? []}
+      unsaved={live.changed(g.file, c.ptr)}
+      onvalue={(v) => setConfig(c, v)}
+    />
+  {/if}
+{/snippet}
+
+<div class="group-fields">
+  {@render lead?.()}
+  {#each settings as c (c.key)}{@render option(c)}{/each}
+  {#if (lead || settings.length) && fields.length}<hr class="group-fields__line" />{/if}
+  {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
+    {#if run.fields}
+      {#each run.fields as f (f.edit)}{@render field(f, false)}{/each}
+    {:else}
+      {@const f = run.list}
+      {#if imageList(f)}
+        <ImageList
+          label={f.label}
+          items={f.items}
+          addLabel="Add image"
+          onmove={(from, to) => moveItem(f, from, to)}
+          onremove={(i) => removeItem(f, i)}
+          onadd={() => addItem(f)}
+        >
+          {#snippet row(fields, i, ctl)}
+            {@render field(fields.find(isImage), false, { ...ctl, label: `${f.label} ${i + 1}` })}
+            {#if fields.some((sub) => !isImage(sub))}{@render rows(
+                fields.filter((sub) => !isImage(sub)),
+                { inline: true },
+              )}{/if}
+          {/snippet}
+        </ImageList>
+      {:else}
+        <ListField
+          label={f.label}
+          items={f.items}
+          name={(fields, i) => itemName(f, fields, i)}
+          addLabel={f.image === null ? 'Add' : 'Add image'}
+          onmove={(from, to) => moveItem(f, from, to)}
+          onremove={(i) => removeItem(f, i)}
+          onadd={() => addItem(f)}
+        >
+          {#snippet item(fields)}{@render rows(fields)}{/snippet}
+        </ListField>
+      {/if}
+    {/if}
+  {/each}
+  {#if g.widget && bindings}
+    <MissingField
+      edit="{g.file}#{missingPtr}"
+      value={live.get(g.file, missingPtr) ?? 'hide'}
+      unsaved={live.changed(g.file, missingPtr)}
+      onvalue={setMissing}
+    />
+  {/if}
+</div>
+
+<style lang="scss">
+  .group-fields__line {
+    margin: var(--space-1) 0;
+    border: 0;
+    border-top: 1px solid transparent;
+  }
+
+</style>

@@ -185,7 +185,7 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
     { kind: 'item-template', id: 'tpl-ab12', title: 'People card', path: '/__template/tpl-ab12/' },
   ];
   assert.equal(entryFor(pages, { id: 'tpl-ab12', part: true, itemTemplate: true }), pages[0]);
-  const list = read('src/editor/svelte/PagesList.svelte');
+  const list = read('src/editor/svelte/content/PagesList.svelte');
   assert.match(list, /head\('Templates', templates\.length\)/);
   // Templates are their own area, the site parts Pages'; Theme lists nothing (ThemePanel)
   assert.doesNotMatch(list, /\{#if theme\}/);
@@ -194,21 +194,21 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
     list.indexOf('{:else}\n    <ul class="pages-list__rows" bind:this={list} data-pages>'),
   );
   assert.match(templates, /head\('Templates'/);
-  assert.doesNotMatch(read('src/editor/svelte/ThemePanel.svelte'), /<PagesList/);
+  assert.doesNotMatch(read('src/editor/svelte/theme/ThemePanel.svelte'), /<PagesList/);
   assert.match(
-    read('src/editor/svelte/TemplatesPanel.svelte'),
+    read('src/editor/svelte/templates/TemplatesPanel.svelte'),
     /<PagesList \{live\} \{actions\} area="templates" \/>/,
   );
   assert.match(read('src/editor/lib/page-entries.js'), /kind: 'item-template'/);
   // the panel: one section (no tabs), its settings in the page settings dialog
-  const panel = read('src/editor/svelte/TemplatePanel.svelte');
+  const panel = read('src/editor/svelte/templates/TemplatePanel.svelte');
   assert.doesNotMatch(panel, /'properties'|Style tab|<ListField|<TemplateGridRows/);
   assert.match(panel, /<SectionCard/);
   assert.match(panel, /<SectionToolbar addOnly/);
   assert.match(panel, /openWidgets\(\{ at: 0, types: typeTiles/);
   // Settings: Name, Whole item clickable, the preview line (not on Widgets). Columns
   // is a control above the preview frame (TemplateCols.svelte), not a Settings field.
-  const dialog = read('src/editor/svelte/PageSettingsDialog.svelte');
+  const dialog = read('src/editor/svelte/dialogs/PageSettingsDialog.svelte');
   assert.match(dialog, /label="Whole item clickable"/);
   assert.match(dialog, /The whole item opens the item’s page/);
   assert.match(dialog, /Its name in a List’s Template picker/);
@@ -217,8 +217,8 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.match(dialog, /set\('\/name', v\)/);
   assert.doesNotMatch(panel, /label="Columns"\s+type="seg"/);
   assert.doesNotMatch(panel, /preview\/columns/);
-  const cols = read('src/editor/svelte/TemplateCols.svelte');
-  const app = read('src/editor/svelte/App.svelte');
+  const cols = read('src/editor/svelte/templates/TemplateCols.svelte');
+  const app = read('src/editor/svelte/shell/App.svelte');
   assert.match(app, /<TemplateCols \{live\} \/>/);
   // the Columns row only in the template editor; on pages the frame takes that space
   assert.match(
@@ -234,14 +234,14 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.match(cols, /previewWithColumns/);
   assert.match(cols, /edit=\{`\$\{file\}#\/preview\/columns`\}/);
   assert.match(panel, /setWidgets = \(next\) => set\(ITEM_WIDGETS, next, true\)/);
-  assert.match(read('src/editor/svelte/TemplateWidgetFields.svelte'), /formats/);
+  assert.match(read('src/editor/svelte/templates/TemplateWidgetFields.svelte'), /formats/);
   assert.match(
-    read('src/editor/svelte/ContentPanel.svelte'),
+    read('src/editor/svelte/content/ContentPanel.svelte'),
     /<TemplatePanel \{live\} \{bridge\} \/>/,
   );
   // Edit template: always laid out, hidden while a preset is picked
-  const lead = read('src/editor/svelte/ListLead.svelte');
-  const actions = read('src/editor/svelte/TemplateActions.svelte');
+  const lead = read('src/editor/svelte/widgets/ListLead.svelte');
+  const actions = read('src/editor/svelte/templates/TemplateActions.svelte');
   assert.match(lead, /<TemplateActions/);
   assert.match(actions, /class=\{\['template-actions__edit', !isOwnTemplate && 'is-hidden'\]\}/);
   assert.match(actions, /ui\.openTemplate\?\.\(templateId, \{ back: true \}\)/);
@@ -307,16 +307,16 @@ test('text under 11 px: a warning line under the widget in the template editor (
   document.defaultView.getComputedStyle = (el) => ({ fontSize: el.style?.fontSize || '16px' });
   assert.deepEqual(textSizes(document), { 'wdg-aaaa': 9, 'wdg-bbbb': 12 });
   assert.deepEqual(textSizes(null), {});
-  const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
+  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
   assert.ok(fields.includes('data-text-size') && fields.includes('template-widget-fields__size--warn'));
   assert.match(fields, /:global\(\.template-widget-fields__size\) \{[^}]*height: 16px/); // one line always: no shift
 });
 
 test('the template panel hides what a template section does not have', () => {
-  const card = read('src/editor/svelte/SectionCard.svelte');
+  const card = read('src/editor/svelte/sections/SectionCard.svelte');
   assert.match(card, /section: sectionProp/);
   assert.match(card, /onreorder/);
-  const bar = read('src/editor/svelte/SectionToolbar.svelte');
+  const bar = read('src/editor/svelte/sections/SectionToolbar.svelte');
   assert.match(bar, /addOnly = false/);
   // a selected widget still gets the page toolbar (gear, locate, eye, copy, trash);
   // addOnly only covers the empty / section state (Add widget, no section gear or delete)
@@ -332,10 +332,10 @@ test('the template panel hides what a template section does not have', () => {
 });
 
 test('a selected template widget uses the page pop-up and toolbar delete, in place and undoable', () => {
-  const panel = read('src/editor/svelte/TemplatePanel.svelte');
-  const bar = read('src/editor/svelte/SectionToolbar.svelte');
-  const inspector = read('src/editor/svelte/WidgetInspector.svelte');
-  const content = read('src/editor/svelte/ContentPanel.svelte');
+  const panel = read('src/editor/svelte/templates/TemplatePanel.svelte');
+  const bar = read('src/editor/svelte/sections/SectionToolbar.svelte');
+  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
+  const content = read('src/editor/svelte/content/ContentPanel.svelte');
   const locate = read('src/editor/reveal.js');
   // no inline Content | Layout or Remove widget: those live in the pop-up and the toolbar
   assert.doesNotMatch(panel, /data-template-widget/);
@@ -363,7 +363,7 @@ test('a selected template widget uses the page pop-up and toolbar delete, in pla
 });
 
 test('a template Text is edited in the preview, like a page Text: no Style/Text in the pop-up', async () => {
-  const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
+  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
   assert.doesNotMatch(fields, /label="Style"|label="Text"/);
   assert.doesNotMatch(fields, /body\/0\/style|body\/0\/text|template-widget-fields__line/);
   // Role, When a value is missing, and a facts join stay in the pop-up
@@ -399,7 +399,7 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
   assert.match(list, /function itemEd\(/);
   assert.match(list, /ed: itemEd\(editFile, j, filled\)/);
 
-  const bar = read('src/editor/svelte/WidgetToolbar.svelte');
+  const bar = read('src/editor/svelte/widgets/WidgetToolbar.svelte');
   assert.equal(widgetBox(previewDoc({ template: true }), 'wdg-a')?.box.x, 110);
   assert.match(bar, /sampleSource\(live\.content, live\.current\(where\.file\)\)/);
   assert.match(bar, /tplExtras/);

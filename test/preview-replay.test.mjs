@@ -96,6 +96,6 @@ test('an edit in place stops the animations first; the motion views settle when 
   const pe = read('preview-edit.js');
   assert.match(pe, /function settled\(el\) \{/);
   assert.match(pe, /function startEdit\(el[^)]*\) \{\s*el = settled\(el\);/);
-  for (const f of ['svelte/WidgetMotion.svelte', 'svelte/AnimEditor.svelte'])
+  for (const f of ['svelte/widgets/WidgetMotion.svelte', 'svelte/animations/AnimEditor.svelte'])
     assert.match(read(f), /\$effect\(\(\) => \(\) => bridge\.settle\?\.\(\)\);/, f);
 });

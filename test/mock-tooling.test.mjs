@@ -524,7 +524,7 @@ test(
 
     const own = `/@fs${fs.realpathSync(copy)}/`;
     const files = {
-      svelte: 'src/editor/svelte/SectionCard.svelte',
+      svelte: 'src/editor/svelte/sections/SectionCard.svelte',
       js: 'src/render/layout/grid.js',
     };
     const served = async (port, f) =>

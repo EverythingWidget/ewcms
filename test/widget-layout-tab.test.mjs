@@ -26,7 +26,7 @@ test('the widget pop-up: Content | Layout, the last tab kept once for every widg
   assert.equal(widgetTabOf({ [WIDGET_TAB_KEY]: 'layout' }), 'layout');
   assert.equal(widgetTabOf({ [WIDGET_TAB_KEY]: 'motion' }), 'content'); // unknown
   // kept in ui.sections (editor:ui, as the page tabs), not per widget
-  const wi = readFileSync('src/editor/svelte/WidgetInspector.svelte', 'utf8');
+  const wi = readFileSync('src/editor/svelte/widgets/WidgetInspector.svelte', 'utf8');
   assert.match(wi, /widgetTabOf\(ui\.sections\)/);
   assert.match(wi, /ui\.sections\[WIDGET_TAB_KEY\] = v/);
   // both tabs in one cell: the taller one's height
@@ -81,7 +81,7 @@ test('Content box labels; one patch for each home of a setting', () => {
   assert.deepEqual(scalePatch(false), { scale: undefined });
   assert.doesNotMatch(scaleHint(true) + scaleHint(false), /image/);
   // the toolbar's shortcuts write through the same functions
-  const tb = readFileSync('src/editor/svelte/WidgetToolbar.svelte', 'utf8');
+  const tb = readFileSync('src/editor/svelte/widgets/WidgetToolbar.svelte', 'utf8');
   assert.match(tb, /autoPatch\(!auto, rows\)/);
   assert.match(tb, /scalePatch\(!isScaled\)/);
   assert.doesNotMatch(tb, /widget\?\.type === 'text'/);

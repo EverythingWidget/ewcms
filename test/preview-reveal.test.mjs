@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OUT_OF_VIEW, reveal } from '../src/editor/reveal.js';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
@@ -55,5 +56,5 @@ test('reveal: the bridge and the overlay scroll through it; Locate lives beside 
   assert.match(o, /reveal\(S\.doc && widgetEl\(id\), \{ when: 'part' \}\);/);
   assert.doesNotMatch(o, /scrollIntoView/);
   for (const f of ['ViewTop', 'SectionToolbar', 'ContentPanel', 'SettingsPopup'])
-    assert.match(src(`svelte/${f}.svelte`), /import \{ locate \} from '\.\.\/reveal\.js';/, f);
+    assert.match(src(sveltePath(`${f}.svelte`).slice('src/editor/'.length)), /import \{ locate \} from '\.\.\/\.\.\/reveal\.js';/, f);
 });

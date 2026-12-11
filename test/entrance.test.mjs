@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { curtainFor, curtainMode } from '../src/client/anim/curtain.js';
 import { checkContent } from '../src/render/validate.js';
 import { createStore } from '../src/editor/store.js';
-import { setCurtainMode } from '../src/editor/svelte/entrance-curtain.js';
+import { setCurtainMode } from '../src/editor/svelte/animations/entrance-curtain.js';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
 const site = { label: true, in: { duration: 0.3, ease: 'power4.out' }, total: 1.1 };
 const esrc = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
@@ -35,7 +36,7 @@ test('page entrance: validation and the editor modes', () => {
 });
 
 test('Page entrance: one Animations section (curtain, page fade); the page card links to it', () => {
-  const sp = esrc('svelte/AnimationsPanel.svelte');
+  const sp = esrc('svelte/animations/AnimationsPanel.svelte');
   assert.match(
     sp,
     /key="animations:entrance"[\s\S]*?id="page-entrance"[\s\S]*?title="Page entrance"/,
@@ -46,27 +47,27 @@ test('Page entrance: one Animations section (curtain, page fade); the page card 
     ['EntranceFade', 'pane__head', 'Page fade'],
     ['EntrancePageCurtain', 'grp__title', 'Curtain'],
   ]) {
-    const s = esrc(`svelte/${f}.svelte`);
+    const s = esrc(sveltePath(`${f}.svelte`).slice('src/editor/'.length));
     assert.doesNotMatch(s, /<Collapsible|title="Transition: /);
     assert.match(s, new RegExp(`<h3 class="${cls}">${head}</h3>`));
   }
-  const pc = esrc('svelte/EntrancePageCurtain.svelte');
+  const pc = esrc('svelte/animations/EntrancePageCurtain.svelte');
   assert.match(pc, /global: 'Site default', off: 'Off'/);
   assert.match(pc, /onclick=\{onsettings\}>Page entrance settings<\/Button>/);
   assert.match(
-    esrc('svelte/EntranceCard.svelte'),
+    esrc('svelte/animations/EntranceCard.svelte'),
     /title="Page entrance"\s*name=\{curtain === 'off' \? 'Off \(page fade\)' : 'Site default'\}/,
   );
-  assert.doesNotMatch(esrc('svelte/EntranceCard.svelte'), /<ScrollBackdrop|Backdrop:/);
+  assert.doesNotMatch(esrc('svelte/animations/EntranceCard.svelte'), /<ScrollBackdrop|Backdrop:/);
   assert.match(
-    esrc('svelte/ScrollBackdropCard.svelte'),
+    esrc('svelte/content/ScrollBackdropCard.svelte'),
     /title="Scroll backdrop"\s*name=\{backdrop\}/,
   );
   assert.match(
-    esrc('svelte/PageMotionPanel.svelte'),
+    esrc('svelte/content/PageMotionPanel.svelte'),
     /<ScrollBackdropCard \{live\} \{file\} \/>\s*<EntranceCard /,
   );
-  const mp = esrc('svelte/PageMotionPanel.svelte');
+  const mp = esrc('svelte/content/PageMotionPanel.svelte');
   assert.match(
     mp,
     /ui\.sections\['animations:entrance'\] = true;\s*actions\.setPanel\('animations'\);/,

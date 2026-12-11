@@ -1,13 +1,13 @@
 // The change count and the dirty files (src/editor/store.js): each file is compared and counted
 // again only after a change to it, so a keystroke doesn't re-serialize every file; live.changes
-// (src/editor/svelte/live.svelte.js) counts once per store change however often it is read.
+// (src/editor/svelte/state/live.svelte.js) counts once per store change however often it is read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { formatJSON } from '../src/editor/lib/json-format.js';
 import { omitDefaults } from '../src/render/defaults.js';
 
-const { createLive } = await import('../src/editor/svelte/live.svelte.js');
+const { createLive } = await import('../src/editor/svelte/state/live.svelte.js');
 
 const page = (id) => ({
   version: 1,

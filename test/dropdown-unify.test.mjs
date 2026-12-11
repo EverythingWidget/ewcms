@@ -4,11 +4,12 @@
 // edge, width="fit", align=end) and the wiring below.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const sources = readdirSync(DIR)
+const sources = svelteNames()
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => [f, read(DIR + f)]);
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
@@ -17,14 +18,14 @@ const styles = (s) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
 
-const sel = read(DIR + 'Select.svelte');
-const bar = read(DIR + 'WidgetToolbar.svelte');
-const dd = read(DIR + 'Dropdown.svelte');
-const pop = read(DIR + 'Popover.svelte');
+const sel = read(DIR + 'controls/Select.svelte');
+const bar = read(DIR + 'widgets/WidgetToolbar.svelte');
+const dd = read(DIR + 'controls/Dropdown.svelte');
+const pop = read(DIR + 'controls/Popover.svelte');
 
 test('Select is a Dropdown: compact align=end, no place() or .select__list shell', () => {
   const m = markup(sel);
-  assert.match(m, /import Dropdown from '\.\/Dropdown\.svelte'/);
+  assert.match(m, /import Dropdown from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Dropdown\.svelte'/);
   assert.match(m, /align=\{compact \? 'end' : 'start'\}/);
   assert.doesNotMatch(m, /function place\s*\(/);
   assert.doesNotMatch(m, /function show\s*\(/);
@@ -45,7 +46,7 @@ test('Select is a Dropdown: compact align=end, no place() or .select__list shell
 
 test("the Style list is a Dropdown: typography in the option snippet, tick on the right edge, no list shell", () => {
   const m = markup(bar);
-  assert.match(m, /import Dropdown from '\.\/Dropdown\.svelte'/);
+  assert.match(m, /import Dropdown from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Dropdown\.svelte'/);
   assert.match(m, /options=\{styleOptions\}/);
   assert.match(m, /\{#snippet option\(o\)\}/);
   assert.match(m, /widget-toolbar__style--\$\{o\.value\}/);
@@ -71,7 +72,7 @@ test('Dropdown measures against the dialog it is in (the pane), not the window',
 
 test('no other component writes an option-list shell of its own (place(), .select__list, a Style listbox pop)', () => {
   for (const [f, s] of sources) {
-    if (f === 'Dropdown.svelte' || f === 'Popover.svelte') continue;
+    if (f === 'controls/Dropdown.svelte' || f === 'controls/Popover.svelte') continue;
     const m = markup(s);
     const css = styles(s);
     assert.doesNotMatch(m, /class="select__list"/, `${f}: .select__list`);

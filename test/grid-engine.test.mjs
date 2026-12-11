@@ -126,8 +126,8 @@ test('Add widget: on the grid, following the lowest widget the preview shows', (
 });
 
 test("the template editor: a widget's Content | Layout tabs, its Text one line", () => {
-  const inspector = read('src/editor/svelte/WidgetInspector.svelte');
-  const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
+  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
+  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
   // Content | Layout live in the widget pop-up (WidgetInspector), including for a template
   assert.match(inspector, /tabs=\{WIDGET_TABS\}/);
   assert.match(inspector, /<TemplateWidgetFields \{live\} \{bridge\} file=\{g\.file\} \{j\} \/>/);

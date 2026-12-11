@@ -2,7 +2,7 @@
 // image, in the order picked, each with that image.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { itemsFromImages, imagePropertyOf } from '../src/editor/svelte/source-items.js';
+import { itemsFromImages, imagePropertyOf } from '../src/editor/svelte/sources/source-items.js';
 
 const TOPICS = {
   title: 'title',

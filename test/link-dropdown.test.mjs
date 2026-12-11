@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sel = readFileSync('src/editor/svelte/Select.svelte', 'utf8');
-const lf = readFileSync('src/editor/svelte/LinkField.svelte', 'utf8');
+const sel = readFileSync('src/editor/svelte/controls/Select.svelte', 'utf8');
+const lf = readFileSync('src/editor/svelte/fields/LinkField.svelte', 'utf8');
 
 test('link dropdown: grouped, pinned, searchable', () => {
   assert.match(lf, /pinned: true/);
@@ -15,7 +15,7 @@ test('link dropdown: grouped, pinned, searchable', () => {
   assert.equal((lf.match(/search=\{SEARCH\}/g) || []).length, 1);
   assert.match(sel, /search = ''/);
   assert.match(sel, /class="select__input"/);
-  assert.match(readFileSync('src/editor/svelte/Dropdown.svelte', 'utf8'), /dropdown__scroll/);
+  assert.match(readFileSync('src/editor/svelte/controls/Dropdown.svelte', 'utf8'), /dropdown__scroll/);
   assert.match(sel, /select__mark/);
   assert.doesNotMatch(sel, /var\(--c-fill\)/);
 });

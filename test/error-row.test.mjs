@@ -15,7 +15,7 @@ let flushSync;
 let ErrorRow;
 
 before(async () => {
-  ({ Component: ErrorRow, mount, unmount, flushSync } = await load('ErrorRow.svelte'));
+  ({ Component: ErrorRow, mount, unmount, flushSync } = await load('controls/ErrorRow.svelte'));
 });
 
 after(cleanup);
@@ -57,7 +57,7 @@ test('a message is a Hint error (role alert)', () => {
 });
 
 test('ErrorRow uses the shared grow transition, flow-root, and reduced motion is 0', async () => {
-  const src = read('src/editor/svelte/ErrorRow.svelte');
+  const src = read('src/editor/svelte/controls/ErrorRow.svelte');
   assert.match(src, /transition:grow/);
   assert.match(src, /display: flow-root/);
   assert.match(src, /padding-top: var\(--space-2\)/);

@@ -66,9 +66,9 @@ test('sections deleted at once, several in one undo step', () => {
   store.undo();
   assert.deepEqual(store.current[F], page());
   assert.equal(removeSections(store, F, ['sec-zzzz']), false);
-  const card = src('svelte/SectionCard.svelte');
+  const card = src('svelte/sections/SectionCard.svelte');
   assert.doesNotMatch(card, /alertdialog|deleting/);
-  const tb = src('svelte/SectionToolbar.svelte');
+  const tb = src('svelte/sections/SectionToolbar.svelte');
   assert.match(
     tb,
     /label="Delete \{title\}"\s+disabled=\{syncedView\}\s+onclick=\{\(\) => removeSelected\(\[s\.id\]\)\}/,

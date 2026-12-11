@@ -120,7 +120,7 @@ test('F50: a link already saved as the preview address stays a link the editor c
 
 test("F50: the toolbar's Link opens on a caret in a link and empties a preview address", () => {
   const src = readFileSync(
-    new URL('../src/editor/svelte/WidgetToolbar.svelte', import.meta.url),
+    new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
     'utf8',
   );
   assert.match(src, /disabled=\{!rich\?\.selected && !rich\?\.link\}\s*aria-label="Link"/);
@@ -148,7 +148,7 @@ test('Ctrl+K: a caret in a link opens the link box too, not only a selection', (
   assert.ok(linkRangeAt(body, { line: 0, at: 6 }));
   assert.equal(linkRangeAt(body, { line: 0, at: 2 }), null);
   const tb = readFileSync(
-    new URL('../src/editor/svelte/WidgetToolbar.svelte', import.meta.url),
+    new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
     'utf8',
   );
   assert.match(

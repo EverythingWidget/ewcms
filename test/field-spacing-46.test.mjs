@@ -4,8 +4,9 @@
 // --gap-label are aliases of --space-* tokens.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 import { cleanup, document, load } from './helpers/dom.mjs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const DIR = 'src/editor/svelte/';
 const read = (f) => readFileSync(f, 'utf8');
@@ -35,18 +36,18 @@ test('gap tokens: --gap-fields and --gap-label are aliases of --space-* tokens, 
 
 test('one label class: .field__label; no .tf__label, .sc__label or .image__label left', () => {
   const all = [
-    ...readdirSync(DIR).filter((f) => f.endsWith('.svelte')).map((f) => DIR + f),
+    ...svelteNames().filter((f) => f.endsWith('.svelte')).map((f) => DIR + f),
     'src/editor/styles/editor.scss',
   ];
   for (const f of all) {
     assert.doesNotMatch(read(f), /(?<![\w-])(tf|sc|image)__label(?![\w-])/, f);
   }
-  assert.match(read(DIR + 'SourceField.svelte'), /class="field__label source-field__label"/);
-  assert.match(read(DIR + 'Field.svelte'), /class="field__label"/);
+  assert.match(read(DIR + 'sources/SourceField.svelte'), /class="field__label source-field__label"/);
+  assert.match(read(DIR + 'fields/Field.svelte'), /class="field__label"/);
 });
 
 test('a Hint has no margin of its own', () => {
-  const hint = read(DIR + 'Hint.svelte');
+  const hint = read(DIR + 'controls/Hint.svelte');
   const css = hint.slice(hint.indexOf('<style'));
   for (const m of css.matchAll(/margin[^:]*:\s*([^;]+);/g)) assert.equal(m[1].trim(), '0');
 });
@@ -54,7 +55,7 @@ test('a Hint has no margin of its own', () => {
 let Field;
 let mount;
 let flushSync;
-before(async () => ({ Component: Field, mount, flushSync } = await load('Field.svelte')));
+before(async () => ({ Component: Field, mount, flushSync } = await load('fields/Field.svelte')));
 after(cleanup);
 
 test('a text field with help and an error: label, control, help and error are the field’s children, in that order', () => {

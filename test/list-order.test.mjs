@@ -12,8 +12,9 @@ import { newWidget, newSection, renderSections } from '../src/render/layout/inde
 import { moveAt, movedIndex } from '../src/editor/lib/reorder.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
-const src = (f) => fs.readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
+const src = (f) => fs.readFileSync(new URL(`../${sveltePath(f)}`, import.meta.url), 'utf8');
 
 /** A List's item titles, rendered on /about/ of `content`. */
 function titles(content, config, more = {}) {
@@ -68,18 +69,18 @@ test('source reorder: Save writes the new order to sources/<id>.json; every List
 });
 
 test('Sources dialog: a grip per item row (list-drag), the order tip, no shift', () => {
-  const s = src('SourcesDialog.svelte');
-  assert.match(s, /import \{ listDrag, rowsOf \} from '\.\/list-drag\.svelte\.js'/);
+  const s = src('dialogs/SourcesDialog.svelte');
+  assert.match(s, /import \{ listDrag, rowsOf \} from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)list-drag\.svelte\.js'/);
   assert.match(s, /rowsOf\(itemsEl, '\.list-item-row'\)/);
   assert.match(s, /grip[\s\S]*ongrab=\{\(e\) => ld\.grab\(e, \{ j: i \}\)\}/);
   assert.match(s, /live\.store\.set\(file, '\/items', next, \{ source: 'panel' \}\)/);
   assert.match(s, /<InfoHelp label="About the order"/);
   // the same cursors as the other lists: grab on the grip, grabbing while it moves
-  assert.match(src('ListItemRow.svelte'), /\.list-item-row__grip \{[\s\S]*cursor: grab;/);
+  assert.match(src('controls/ListItemRow.svelte'), /\.list-item-row__grip \{[\s\S]*cursor: grab;/);
   assert.match(s, /grabbing: true/);
   // lifted: no size change (a translate, a shadow)
   assert.match(s, /dragY=\{lifted \? drag\.dy : null\}/);
-  assert.match(src('ListItemRow.svelte'), /style:translate=\{dragY != null \? `0 \$\{dragY\}px` : null\}/);
+  assert.match(src('controls/ListItemRow.svelte'), /style:translate=\{dragY != null \? `0 \$\{dragY\}px` : null\}/);
   // the List's Source tip says where the order comes from
-  assert.match(src('ListLead.svelte'), /<b>Order<\/b>: the\s*source’s/);
+  assert.match(src('widgets/ListLead.svelte'), /<b>Order<\/b>: the\s*source’s/);
 });

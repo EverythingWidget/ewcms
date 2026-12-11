@@ -203,9 +203,9 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
     "all the site's: left out",
   );
   assert.equal(pagePaletteEdit({}, 1, 'red'), null);
-  const c = read('editor/svelte/ContentPanel.svelte');
+  const c = read('editor/svelte/content/ContentPanel.svelte');
   assert.match(c, /shownTab === 'style'\}\s*<PageStylePanel \{live\} \{file\} \/>/);
-  const s = read('editor/svelte/PageStylePanel.svelte');
+  const s = read('editor/svelte/content/PageStylePanel.svelte');
   // each slot is a card (ColorSlot.svelte): follows the site = "Site color · #hex", else "Custom · #hex"
   assert.match(s, /<ColorSlot\s+\{live\}\s+edit="\{file\}#\/palette\/\{i\}"/);
   assert.match(s, /follows=\{!slots\[i\]\.own\}/);
@@ -216,7 +216,7 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
     s,
     /\(live\.get\(file, ptr\(i\)\) \?\? null\) !== \(live\.store\.getBase\(file, ptr\(i\)\) \?\? null\)/,
   );
-  const slot = read('editor/svelte/ColorSlot.svelte');
+  const slot = read('editor/svelte/fields/ColorSlot.svelte');
   assert.match(
     slot,
     /follows === true \? `Site color · \$\{hex\}` : follows === false \? `Custom · \$\{hex\}` : hex/,
@@ -229,9 +229,9 @@ test("the page's Style tab: five full-width rows, the site's dimmed, its own bri
 });
 
 test("the Header's Style tab: one Rows field, desktop and phone by the editor's view", () => {
-  const c = read('editor/svelte/ContentPanel.svelte');
+  const c = read('editor/svelte/content/ContentPanel.svelte');
   assert.match(c, /\['elements', 'Elements'\],\s*\['style', 'Style'\],/);
-  const h = read('editor/svelte/HeaderPart.svelte');
+  const h = read('editor/svelte/content/HeaderPart.svelte');
   assert.match(h, /\{:else if tab === 'style'\}/);
   assert.match(h, /const phoneView = \$derived\(ui\.viewport === 'phone'\)/);
   assert.match(h, /const rowsKey = \$derived\(phoneView \? 'rowsPhone' : 'rows'\)/);

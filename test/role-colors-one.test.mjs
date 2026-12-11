@@ -66,7 +66,7 @@ test('one check, one class helper, one picker: no copies left', () => {
   assert.match(read('src/render/shell/header.js'), /withRoleColors\(/);
   for (const f of ['src/render/layout/index.js', 'src/render/shell/header.js'])
     assert.doesNotMatch(read(f), /roleColorsClass\(/, f);
-  const part = read('src/editor/svelte/ColorElement.svelte');
+  const part = read('src/editor/svelte/fields/ColorElement.svelte');
   assert.match(
     part,
     /<RoleColorsPicker[\s\S]*?ptr="\/roleColorsName"[\s\S]*?label="Site role colors"/,
@@ -98,7 +98,7 @@ test("a picker that follows the site: The site's stores nothing, an explicit pic
 });
 
 test("RoleColorsPicker: The <what>'s only when it follows, dimmed inherited value, Use the site's", () => {
-  const p = read('src/editor/svelte/RoleColorsPicker.svelte');
+  const p = read('src/editor/svelte/fields/RoleColorsPicker.svelte');
   assert.match(
     p,
     /follow \? \[\[FOLLOW, `The \$\{follow\}'s`\], \.\.\.ROLE_COLORS_OPTIONS\] : ROLE_COLORS_OPTIONS/,
@@ -110,7 +110,7 @@ test("RoleColorsPicker: The <what>'s only when it follows, dimmed inherited valu
   );
   assert.match(p, /follow \? followEdit\(v\) : roleColorsEdit\(v, fallback\)/);
   // the site's own picker follows nothing: no follow prop there
-  const part = read('src/editor/svelte/ColorElement.svelte');
+  const part = read('src/editor/svelte/fields/ColorElement.svelte');
   assert.doesNotMatch(
     part.slice(
       part.indexOf('<RoleColorsPicker'),

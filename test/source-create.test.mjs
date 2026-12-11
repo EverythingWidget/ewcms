@@ -22,6 +22,7 @@ import {
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { load, loadModule, cleanup, document, window } from './helpers/dom.mjs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 after(cleanup);
 
@@ -160,10 +161,10 @@ async function sourcesWindow() {
   const root = copyOfSite();
   const store = createStore();
   store.load(readContentDir(root));
-  const { createLive } = await loadModule('live.svelte.js');
+  const { createLive } = await loadModule('state/live.svelte.js');
   const live = createLive(store);
-  const ui = (await loadModule('ui.svelte.js')).ui;
-  const dialogs = await loadModule('dialogs.svelte.js');
+  const ui = (await loadModule('state/ui.svelte.js')).ui;
+  const dialogs = await loadModule('dialogs/dialogs.svelte.js');
   Object.assign(globalThis, {
     innerWidth: 1280,
     innerHeight: 844,
@@ -175,7 +176,7 @@ async function sourcesWindow() {
     },
   });
   globalThis.CSS = { escape: (s) => s };
-  const { Component, mount, unmount, flushSync } = await load('SourcesDialog.svelte');
+  const { Component, mount, unmount, flushSync } = await load('dialogs/SourcesDialog.svelte');
   ui.sources = { file: 'sources/people.json', index: 0, property: '', edit: null };
   dialogs.openSources({ file: 'sources/people.json' });
   const target = document.createElement('div');
@@ -337,7 +338,7 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
 });
 
 test('the New source form: asks only for a name, creates on submit, Esc cancels', async () => {
-  const { Component, mount, unmount, flushSync } = await load('NewSourceForm.svelte');
+  const { Component, mount, unmount, flushSync } = await load('sources/NewSourceForm.svelte');
   const target = document.createElement('div');
   document.body.append(target);
   const made = [];
@@ -393,10 +394,10 @@ test('the Properties tab: every property row is a ListItemRow with a grip; picki
 
 test('one New source form: the Sources window and the source picker both use NewSourceForm', () => {
   const dir = new URL('../src/editor/svelte/', import.meta.url);
-  const own = fs.readdirSync(dir).filter((f) => f.endsWith('.svelte'));
+  const own = svelteNames().filter((f) => f.endsWith('.svelte'));
   const text = (f) => fs.readFileSync(new URL(f, dir), 'utf8');
   const makes = own.filter((f) => /aria-label="New source"/.test(text(f)));
-  assert.deepEqual(makes, ['NewSourceForm.svelte'], 'a second hand-written form');
-  for (const f of ['SourcesDialog.svelte', 'ItemDialog.svelte'])
+  assert.deepEqual(makes, ['sources/NewSourceForm.svelte'], 'a second hand-written form');
+  for (const f of ['dialogs/SourcesDialog.svelte', 'dialogs/ItemDialog.svelte'])
     assert.match(text(f), /<NewSourceForm\b/, f);
 });

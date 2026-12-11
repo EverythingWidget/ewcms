@@ -11,12 +11,12 @@ import {
   EXPLORER_SPLIT,
   explorerWindowWidth,
   isExplorerNarrow,
-} from '../src/editor/lib/explorer-split.js';
+} from '../src/editor/svelte/dialogs/explorer-split.js';
 
 const read = (f) => readFileSync(f, 'utf8');
 const SRC = 'src/editor/svelte/';
-const splitSrc = read(SRC + 'ExplorerSplit.svelte');
-const sourcesSrc = read(SRC + 'SourcesDialog.svelte');
+const splitSrc = read(SRC + 'dialogs/ExplorerSplit.svelte');
+const sourcesSrc = read(SRC + 'dialogs/SourcesDialog.svelte');
 const style = splitSrc.slice(splitSrc.indexOf('<style'));
 
 let ExplorerSplit, mount, unmount, flushSync;
@@ -34,7 +34,7 @@ before(async () => {
     disconnect() {}
     unobserve() {}
   };
-  ({ Component: ExplorerSplit, mount, unmount, flushSync } = await load('ExplorerSplit.svelte'));
+  ({ Component: ExplorerSplit, mount, unmount, flushSync } = await load('dialogs/ExplorerSplit.svelte'));
 });
 
 after(cleanup);
@@ -87,8 +87,8 @@ test('the narrow state follows the window\'s own width as it changes (no hand-se
 });
 
 test('Media uses ExplorerSplit, like Sources (its images | the selected image)', () => {
-  const media = read(SRC + 'MediaDialog.svelte');
-  assert.match(media, /import ExplorerSplit from '\.\/ExplorerSplit\.svelte'/);
+  const media = read(SRC + 'dialogs/MediaDialog.svelte');
+  assert.match(media, /import ExplorerSplit from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ExplorerSplit\.svelte'/);
   assert.match(media, /<ExplorerSplit[\s\S]*bind:narrow[\s\S]*open=\{detailOpen\}/);
   assert.match(media, /\{#snippet listPane\(\)\}[\s\S]*<nav class="media-dialog__list"/);
   assert.match(media, /\{#snippet detailPane\(\)\}[\s\S]*<section class="media-dialog__detail"/);
@@ -129,7 +129,7 @@ test('at 640 and above both panes are shown, whether open is set or not', () => 
 });
 
 test('Sources: back goes list ← detail ← files; a narrow row has a chevron', () => {
-  assert.match(sourcesSrc, /import ExplorerSplit from '\.\/ExplorerSplit\.svelte'/);
+  assert.match(sourcesSrc, /import ExplorerSplit from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ExplorerSplit\.svelte'/);
   assert.match(sourcesSrc, /<ExplorerSplit bind:narrow open=\{detailOpen\}>/);
   assert.match(sourcesSrc, /back="Back to Sources"/);
   assert.match(sourcesSrc, /onback=\{\(\) => goTo\(''\)\}/);
@@ -170,7 +170,7 @@ test('no other file hand-writes the one-pane slide, or a copy of .explorer-split
     );
   const copies = [];
   for (const f of walk('src')) {
-    if (f.endsWith('ExplorerSplit.svelte') || f.endsWith('explorer-split.js')) continue;
+    if (f.endsWith('dialogs/ExplorerSplit.svelte') || f.endsWith('explorer-split.js')) continue;
     const s = read(f);
     if (/(?:^|\n)\s*\.explorer-split/.test(s)) copies.push(f);
   }

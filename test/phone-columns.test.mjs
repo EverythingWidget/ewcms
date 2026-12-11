@@ -65,7 +65,7 @@ test('the editor: the Columns row per layout, in the same place (no shift)', () 
     ],
     default: '1',
   });
-  const wl = read('src/editor/svelte/WidgetLayout.svelte');
+  const wl = read('src/editor/svelte/widgets/WidgetLayout.svelte');
   assert.match(wl, /phoneView && row\.phone \? \{ \.\.\.row, \.\.\.row\.phone \} : row/);
   assert.match(wl, /#each options as row \(row\.key\)/); // keyed by the row: swapped, not moved
 });

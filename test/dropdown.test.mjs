@@ -4,13 +4,14 @@
 // (at least the trigger, as wide as the content, at most the pane minus 16px).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { firstOption, lastOption, nextOption } from '../src/editor/lib/dropdown-nav.js';
-import { popoverLeft, popoverMaxWidth, popoverWidth } from '../src/editor/lib/popover-side.js';
+import {readFileSync} from 'node:fs';
+import { firstOption, lastOption, nextOption } from '../src/editor/svelte/controls/dropdown-nav.js';
+import { popoverLeft, popoverMaxWidth, popoverWidth } from '../src/editor/svelte/controls/popover-side.js';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const dd = read('src/editor/svelte/Dropdown.svelte');
-const rowSrc = read('src/editor/svelte/OptionRow.svelte');
+const dd = read('src/editor/svelte/controls/Dropdown.svelte');
+const rowSrc = read('src/editor/svelte/controls/OptionRow.svelte');
 const markup = dd.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const styles = (rowSrc.match(/<style[\s\S]*?<\/style>/) || [''])[0];
 const rowMarkup = rowSrc.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
@@ -36,7 +37,7 @@ test('nextOption wraps and skips disabled rows', () => {
 });
 
 test('Dropdown is a Popover with tip={false}, width="fit", role=listbox, no place() of its own', () => {
-  assert.match(markup, /import Popover from '\.\/Popover\.svelte'/);
+  assert.match(markup, /import Popover from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Popover\.svelte'/);
   assert.match(markup, /tip=\{false\}/);
   assert.match(markup, /width="fit"/);
   assert.match(markup, /align = 'start'/);
@@ -128,10 +129,9 @@ test('Dropdown has header and option snippets for Select\'s search and custom ro
 });
 
 test('the option row styles live in OptionRow only: no second hand-written copy', async () => {
-  const { readdirSync } = await import('node:fs');
   const dir = 'src/editor/svelte/';
-  const copies = readdirSync(dir)
-    .filter((f) => f.endsWith('.svelte') && f !== 'OptionRow.svelte')
+  const copies = svelteNames()
+    .filter((f) => f.endsWith('.svelte') && f !== 'controls/OptionRow.svelte')
     .filter((f) => /\.option-row__opt\s*\{/.test(read(dir + f)));
   assert.deepEqual(copies, [], `${copies.join(', ')} restyle the option row: use OptionRow`);
 });

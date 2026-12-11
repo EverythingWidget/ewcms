@@ -137,7 +137,7 @@ test("a template is its own: basedOn isn't followed; its parent's are copied onc
   assert.deepEqual(templateRoleCopies({}, 'preset:card', 'tpl-bb22'), []);
   assert.deepEqual(templateRoleCopies(copied, 'preset:card', 'tpl-aa11'), []);
   // Duplicate does it in the editor (the server writes only the template file)
-  const actions = fs.readFileSync(new URL('../src/editor/svelte/TemplateActions.svelte', import.meta.url), 'utf8');
+  const actions = fs.readFileSync(new URL('../src/editor/svelte/templates/TemplateActions.svelte', import.meta.url), 'utf8');
   assert.match(actions, /templateRoleCopies\(live\.store\.current\[THEME\], templateId, res\.id\)/);
   assert.match(actions, /live\.store\.batch\(\(\) => copies\.forEach/);
 });

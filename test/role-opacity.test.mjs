@@ -283,7 +283,7 @@ test('the editor: a fill row has an opacity (empty: 100, a template the sectionâ
 });
 
 test('ColorElement: the opacity in a fill rowâ€™s label row, its reset slot kept, a contrast line always there', () => {
-  const part = read('src/editor/svelte/ColorElement.svelte');
+  const part = read('src/editor/svelte/fields/ColorElement.svelte');
   assert.match(part, /\{@const op = opacityRow\(theme\(\), spec\)\}/);
   assert.match(part, /\{#if op\}\{@render opacity\(spec, row, op\)\}\{\/if\}/);
   assert.match(part, /<span class="color-element__role-end">\{@render reset\(spec, row, resettable\)\}<\/span>/);
@@ -344,7 +344,7 @@ test('contrast is a hint: text roles Pass / Fail, Line its ratio only; worked ou
   assert.equal(index.get('line').hint, true);
   assert.deepEqual(contrastRow(theme, { roleColors: 'dark', key: 'text' }), index.get('text'));
   // the panel: one index per theme (and per template a fold shows), each row a lookup
-  const part = read('src/editor/svelte/ColorElement.svelte');
+  const part = read('src/editor/svelte/fields/ColorElement.svelte');
   assert.match(part, /const contrasts = \$derived\.by\(\(\) => \{/);
   assert.match(part, /out\[name\] = contrastIndex\(t, name, null\);/);
   assert.match(part, /if \(isOpen\(name, 'templates'\)\) \{/);

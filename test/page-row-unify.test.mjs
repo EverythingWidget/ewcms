@@ -2,11 +2,12 @@
 // component makes the .page-row element or gives its parts (lead, open, title, path) their look.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const DIR = 'src/editor/svelte/';
 const read = (f) => readFileSync(DIR + f, 'utf8');
-const others = readdirSync(DIR).filter((f) => f.endsWith('.svelte') && f !== 'PageRow.svelte');
+const others = svelteNames().filter((f) => f.endsWith('.svelte') && f !== 'content/PageRow.svelte');
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const styles = (s) => (s.match(/<style[\s\S]*?<\/style>/) || [''])[0].replace(/\/\/.*$/gm, '');
 
@@ -23,14 +24,14 @@ test('no component but PageRow makes a page row or styles its parts', () => {
 });
 
 test('the Pages list and the header menu draw their rows with PageRow', () => {
-  for (const f of ['PagesList.svelte', 'HeaderPart.svelte']) {
-    assert.match(read(f), /import PageRow from '\.\/PageRow\.svelte'/, f);
+  for (const f of ['content/PagesList.svelte', 'content/HeaderPart.svelte']) {
+    assert.match(read(f), /import PageRow from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)PageRow\.svelte'/, f);
     assert.match(markup(read(f)), /<PageRow\b/, f);
   }
 });
 
 test("a list's drop line is the drop-line mixin, not a hand-written rule", () => {
-  for (const f of readdirSync(DIR).filter((x) => x.endsWith('.svelte')))
+  for (const f of svelteNames().filter((x) => x.endsWith('.svelte')))
     assert.doesNotMatch(styles(read(f)), /is-drop-(before|after)::(before|after)/, f);
   assert.match(readFileSync('src/editor/styles/_mixins.scss', 'utf8'), /@mixin drop-line\(/);
 });

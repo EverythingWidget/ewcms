@@ -1,4 +1,4 @@
-# Mockup protocol (for any agent or bot)
+# Mockup protocol
 
 **Hard rules.** Read these, then start.
 
@@ -47,9 +47,9 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 <!-- mock: Content box: segmented row vs popover list -->
 <script>
   import { Compare, Variant, OpenPopup } from '../kit/index.js';
-  import Field from '../../src/editor/svelte/Field.svelte';
-  import SegmentedControl from '../../src/editor/svelte/SegmentedControl.svelte';
-  import OptionRow from '../../src/editor/svelte/OptionRow.svelte';
+  import Field from '../../src/editor/svelte/fields/Field.svelte';
+  import SegmentedControl from '../../src/editor/svelte/controls/SegmentedControl.svelte';
+  import OptionRow from '../../src/editor/svelte/controls/OptionRow.svelte';
   const OPTIONS = [
     { value: 'cover', label: 'Cover' },
     { value: 'fill', label: 'Fill' },
@@ -148,11 +148,11 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 
 ## 4. Kit
 
-Import from `'../kit/index.js'`; each piece's props are in its header comment.
+Import from `'../kit/index.js'`; props in each header comment.
 `Compare`, `Variant`, `OpenPopup`, `Panel`, `SectionCard`, `WidgetCard`, `Dialog`, `EditorState`
 (pass `files={SAMPLE_FILES}`), `sampleLive('short' | 'full' | 'states')`, `widget(…)`,
-`hold(promise)`. `kit-demo` shows every piece. A real editor component the kit lacks:
-`'../../src/editor/svelte/<Name>.svelte'`. Name a mock `<area>-<topic>.svelte`.
+`hold(promise)`. `kit-demo` shows every piece. A real editor component not in the kit:
+`'../../src/editor/svelte/<folder>/<Name>.svelte'`. Name a mock `<area>-<topic>.svelte`.
 
 ## 5. Push to a PC
 

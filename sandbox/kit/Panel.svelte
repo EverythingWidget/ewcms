@@ -13,9 +13,9 @@
     phone    the Phone cell on                       children the body
 -->
 <script>
-  import Button from '../../src/editor/svelte/Button.svelte';
-  import Tabs from '../../src/editor/svelte/Tabs.svelte';
-  import SegmentedControl from '../../src/editor/svelte/SegmentedControl.svelte';
+  import Button from '../../src/editor/svelte/controls/Button.svelte';
+  import Tabs from '../../src/editor/svelte/controls/Tabs.svelte';
+  import SegmentedControl from '../../src/editor/svelte/controls/SegmentedControl.svelte';
   import { APP } from './styles.js';
 
   let {

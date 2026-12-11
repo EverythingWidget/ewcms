@@ -4,14 +4,15 @@
 // tip, reset). Motion fields use Field too (motion-field-unify.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const sources = readdirSync(DIR)
+const sources = svelteNames()
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => [f, read(DIR + f)]);
-const others = sources.filter(([f]) => f !== 'Field.svelte');
+const others = sources.filter(([f]) => f !== 'fields/Field.svelte');
 const editor = read('src/editor/styles/editor.scss');
 // the markup part of a component (its <style> block is checked separately)
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
@@ -22,7 +23,7 @@ test('no component but Field makes a .field group or a .field__label row', () =>
     assert.doesNotMatch(m, /class="[^"]*(?<![\w-])field(?![\w-])[^"]*"/, `${f}: class="field"`);
     assert.doesNotMatch(m, /class=\{\[[^\]]*['"]field['"]/, `${f}: class={['field', …]}`);
     // #46: the label inside an image or source card is the same .field__label
-    if (f === 'SourceField.svelte') return;
+    if (f === 'sources/SourceField.svelte') return;
     assert.doesNotMatch(m, /class="[^"]*\bfield__label\b/, `${f}: class="field__label"`);
     assert.doesNotMatch(m, /['"]field__label['"]/, `${f}: 'field__label'`);
     assert.doesNotMatch(m, /class="[^"]*\btf__(?:name|lead)\b/, `${f}: a label part`);
@@ -59,7 +60,7 @@ test('no component styles a label row of its own: its margin, its dot, a reset b
 });
 
 test('Field owns the label row: the gap, the dot, the focus colour, and the slots a caller fills', () => {
-  const field = read(DIR + 'Field.svelte');
+  const field = read(DIR + 'fields/Field.svelte');
   for (const prop of [
     'children',
     'actions',

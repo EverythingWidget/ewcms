@@ -8,7 +8,7 @@ const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta
 test("a Text's Content tab says its words are typed in the preview (F06, F15)", () => {
   // the Text type's hint (its declaration), shown first in the Content tab
   assert.match(
-    src('WidgetInspector.svelte'),
+    src('widgets/WidgetInspector.svelte'),
     /\{#if type\.hint\}\s*<Hint data-text-hint>\{type\.hint\}<\/Hint>/,
   );
   const textType = readFileSync(new URL('../src/widgets/text/index.js', import.meta.url), 'utf8');
@@ -16,8 +16,8 @@ test("a Text's Content tab says its words are typed in the preview (F06, F15)", 
     textType,
     /hint:\s*'Type the text in the preview: with the widget picked, just type/,
   );
-  assert.match(src('WidgetSource.svelte'), /<b>None<\/b>: only\s+what you type/);
-  assert.match(src('MissingField.svelte'), /<b>Hide when missing<\/b>: on the published page, leave this widget out/);
+  assert.match(src('widgets/WidgetSource.svelte'), /<b>None<\/b>: only\s+what you type/);
+  assert.match(src('fields/MissingField.svelte'), /<b>Hide when missing<\/b>: on the published page, leave this widget out/);
 });
 
 test('a picked Text widget: Enter or a character typed edits its text (F45, F54)', () => {
@@ -33,7 +33,7 @@ test('a picked Text widget: Enter or a character typed edits its text (F45, F54)
 });
 
 test('a picked widget has Add widget (to its section) next to its actions (F59)', () => {
-  const t = src('SectionToolbar.svelte');
+  const t = src('sections/SectionToolbar.svelte');
   assert.match(
     t,
     /label="Add widget to this section"[\s\S]*onclick=\{\(\) => onadd\(addOnly \? 0 : group\.at\)\}/,
@@ -42,8 +42,8 @@ test('a picked widget has Add widget (to its section) next to its actions (F59)'
 
 test('an image picked renders its widget again: its <img> shows at once (F75)', () => {
   assert.match(
-    src('MediaDialog.svelte'),
+    src('dialogs/MediaDialog.svelte'),
     /live\.store\.set\(pick\.file, pick\.ptr, key, \{ source: 'panel', structure: true \}\);/,
   );
-  assert.match(src('GroupFields.svelte'), /const structure =\s+f\.type === 'image' \|\|/);
+  assert.match(src('fields/GroupFields.svelte'), /const structure =\s+f\.type === 'image' \|\|/);
 });

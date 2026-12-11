@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 
-const col = readFileSync(new URL('../src/editor/svelte/Collapsible.svelte', import.meta.url), 'utf8');
-const card = readFileSync(new URL('../src/editor/svelte/Card.svelte', import.meta.url), 'utf8');
+const col = readFileSync(new URL('../src/editor/svelte/controls/Collapsible.svelte', import.meta.url), 'utf8');
+const card = readFileSync(new URL('../src/editor/svelte/controls/Card.svelte', import.meta.url), 'utf8');
 
 /** The component's bar click handler, run as is on a stand-in bar. */
 function barHandler() {

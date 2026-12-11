@@ -9,7 +9,7 @@
 -->
 <script>
   import { hold } from './ready.js';
-  import Hint from '../../src/editor/svelte/Hint.svelte';
+  import Hint from '../../src/editor/svelte/controls/Hint.svelte';
   import { editorState, siteFiles } from './state.js';
 
   let { children, files = null, ...opts } = $props();

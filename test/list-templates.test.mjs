@@ -300,8 +300,8 @@ test('templatesOp: a new t- file next to the language folder, loaded again on re
 
 test('the panel: a Template picker and Duplicate preset, in both modes, no shift', () => {
   const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  const lead = read('src/editor/svelte/ListLead.svelte');
-  const actions = read('src/editor/svelte/TemplateActions.svelte');
+  const lead = read('src/editor/svelte/widgets/ListLead.svelte');
+  const actions = read('src/editor/svelte/templates/TemplateActions.svelte');
   assert.match(lead, /data-template-picker/);
   assert.match(lead, /label="Template"/);
   assert.match(lead, /<TemplateActions/);
@@ -322,7 +322,7 @@ test('the panel: a Template picker and Duplicate preset, in both modes, no shift
   assert.ok(lead.indexOf('data-template-picker') < lead.indexOf('<WidgetSource'));
   // the generic settings leave it to ListLead
   assert.equal(WIDGET_TYPES.list.config.find((c) => c.key === 'template').lead, true);
-  assert.match(read('src/editor/svelte/GroupFields.svelte'), /!c\.lead &&/);
+  assert.match(read('src/editor/svelte/fields/GroupFields.svelte'), /!c\.lead &&/);
 });
 
 test("the Template picker groups Built-in presets and the site's templates", () => {
@@ -355,13 +355,13 @@ test("the Template picker groups Built-in presets and the site's templates", () 
   };
   assert.deepEqual(templatePickerGroups([off])[1].options, [off]);
   const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  assert.match(read('src/editor/svelte/ListLead.svelte'), /templatePickerGroups\(own\)/);
-  assert.match(read('src/editor/svelte/TemplateWidgetFields.svelte'), /templatePickerGroups\(/);
-  const dd = read('src/editor/svelte/Dropdown.svelte');
+  assert.match(read('src/editor/svelte/widgets/ListLead.svelte'), /templatePickerGroups\(own\)/);
+  assert.match(read('src/editor/svelte/templates/TemplateWidgetFields.svelte'), /templatePickerGroups\(/);
+  const dd = read('src/editor/svelte/controls/Dropdown.svelte');
   assert.match(dd, /class="dropdown__rule"/);
   assert.match(dd, /g\.rule && gi > 0/);
-  assert.match(read('src/editor/svelte/Select.svelte'), /groups=\{rest\}/);
-  const field = read('src/editor/svelte/Field.svelte');
+  assert.match(read('src/editor/svelte/controls/Select.svelte'), /groups=\{rest\}/);
+  const field = read('src/editor/svelte/fields/Field.svelte');
   assert.match(field, /options\.some\(\(o\) => o\?\.options\)/);
 });
 

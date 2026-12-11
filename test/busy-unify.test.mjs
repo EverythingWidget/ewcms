@@ -3,12 +3,13 @@
 // one word for this concept: the image state is media.busy.
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const others = readdirSync(DIR)
-  .filter((f) => f.endsWith('.svelte') && f !== 'BusyIndicator.svelte')
+const others = svelteNames()
+  .filter((f) => f.endsWith('.svelte') && f !== 'shell/BusyIndicator.svelte')
   .map((f) => [f, read(DIR + f)]);
 
 test('no component but BusyIndicator draws the busy spinner markup', () => {
@@ -24,10 +25,10 @@ test('the busy spinner look lives in _busy.scss only', () => {
     const css = (s.match(/<style[\s\S]*?<\/style>/) || [''])[0];
     assert.doesNotMatch(css, /\.busy\b|busy-spin/, `${f}: busy spinner styles`);
   }
-  assert.doesNotMatch(read(DIR + 'BusyIndicator.svelte'), /<style/);
+  assert.doesNotMatch(read(DIR + 'shell/BusyIndicator.svelte'), /<style/);
   assert.match(read('src/editor/styles/_busy.scss'), /@keyframes busy-spin/);
 });
 
 test('the image state for sizes still being made is media.busy', () => {
-  assert.match(read(DIR + 'media.svelte.js'), /busy: \{\}/);
+  assert.match(read(DIR + 'state/media.svelte.js'), /busy: \{\}/);
 });

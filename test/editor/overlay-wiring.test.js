@@ -6,7 +6,7 @@ import { parseHTML } from 'linkedom';
 import { createStore } from '../../src/editor/store.js';
 import { createOverlayWiring } from '../../src/editor/overlay-wiring.js';
 import { MENU_ID } from '../../src/editor/header-menu.js';
-import { ui, selectWidgets } from '../../src/editor/svelte/ui.svelte.js';
+import { ui, selectWidgets } from '../../src/editor/svelte/state/ui.svelte.js';
 import { fakeBridge } from '../helpers/editor-fakes.mjs';
 
 const P = 'pages/pag-home.json';

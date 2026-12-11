@@ -4,7 +4,7 @@
     cols    columns (default 3)            width  a column's width (default the panel's)
 -->
 <script>
-  import Hint from '../../src/editor/svelte/Hint.svelte';
+  import Hint from '../../src/editor/svelte/controls/Hint.svelte';
   let { title = '', note = '', cols = 3, width = 'var(--panel-w)', children } = $props();
 </script>
 

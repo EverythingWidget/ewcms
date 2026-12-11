@@ -31,7 +31,7 @@ function add(parent, cls, attrs = {}) {
 after(cleanup);
 
 test("PopupConnector: a widget row's line starts at the middle of its head, not of the whole card", async () => {
-  const { Component, mount, unmount, flushSync } = await load('PopupConnector.svelte');
+  const { Component, mount, unmount, flushSync } = await load('controls/PopupConnector.svelte');
   globalThis.ResizeObserver ??= class {
     observe() {}
     disconnect() {}
@@ -86,13 +86,13 @@ test('every way of deselecting, switching or removing a section ends its pop-up'
 });
 
 test('ContentPanel renders the section pop-up for the selected section only, and the line to the head', () => {
-  const panel = read('src/editor/svelte/ContentPanel.svelte');
+  const panel = read('src/editor/svelte/content/ContentPanel.svelte');
   assert.match(
     panel,
     /const popSection = \$derived\(\s*!ui\.widget &&\s*ui\.section &&\s*ui\.section === ui\.selSection &&\s*sections\.some/,
     'deselected or gone: no pop-up',
   );
-  const con = read('src/editor/svelte/PopupConnector.svelte');
+  const con = read('src/editor/svelte/controls/PopupConnector.svelte');
   assert.match(con, /kind === 'section' \? '\.card__bar' : '\.widget-row__head'/);
   assert.doesNotMatch(con, /el\.getBoundingClientRect\(\)/, 'never the whole card');
 });

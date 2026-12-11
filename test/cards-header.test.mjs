@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
-const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
+const src = (f) => readFileSync(new URL(`../${sveltePath(f)}`, import.meta.url), 'utf8');
 const css = (s) => s.slice(s.indexOf('<style')).replace(/\/\/[^\n]*/g, '');
 const rule = (s, sel) => {
   const i = s.indexOf(sel);
@@ -13,7 +14,7 @@ const rule = (s, sel) => {
 };
 
 test('a widget row has the chevron column only when it has animated elements', () => {
-  const row = src('WidgetRow.svelte');
+  const row = src('widgets/WidgetRow.svelte');
   const markup = row.slice(0, row.indexOf('<style')).replace(/<!--[\s\S]*?-->/, '');
   // the span is inside the elements check and nowhere else: no elements, no column, no gap
   const at = markup.indexOf('<span class="widget-row__disclosure">');
@@ -29,22 +30,22 @@ test('a widget row has the chevron column only when it has animated elements', (
 });
 
 test("a section card's header bar is 48px like a widget's row, the title centred", () => {
-  const card = css(src('SectionCard.svelte'));
+  const card = css(src('sections/SectionCard.svelte'));
   const bar = rule(card, ':global(.card[data-card] > .card__bar) {');
   assert.match(bar, /align-items: center;/);
   assert.match(bar, /padding: 0 var\(--space-3\);/);
 });
 
 test("the 48px is the section card's alone: the default bar and the panels' sticky bars stay", () => {
-  const chrome = css(src('Card.svelte'));
+  const chrome = css(src('controls/Card.svelte'));
   assert.doesNotMatch(rule(chrome, '.card__bar {'), /min-height/);
   // the sticky bar of a panel's own section (Settings, Content) keeps its padding; a card's is its own
-  const col = css(src('Collapsible.svelte'));
+  const col = css(src('controls/Collapsible.svelte'));
   const sticky = rule(col, ':global(.app__body > .collapsible > .card__bar) {');
   assert.match(sticky, /padding: var\(--space-3\) var\(--space-2\) var\(--space-2\);/);
   assert.match(sticky, /margin-bottom: -8px;/);
   assert.match(sticky, /position: sticky;/);
   // no other file sizes a card's bar
-  for (const f of ['TemplatePanel.svelte', 'SectionsList.svelte', 'ContentPanel.svelte'])
+  for (const f of ['templates/TemplatePanel.svelte', 'sections/SectionsList.svelte', 'content/ContentPanel.svelte'])
     assert.doesNotMatch(src(f), /card__bar|collapsible__bar/, f);
 });

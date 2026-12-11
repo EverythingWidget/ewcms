@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { compile, compileModule } from 'svelte/compiler';
+import { sveltePath } from './svelte-files.mjs';
 
 export const { window, document } = parseHTML('<!doctype html><html><body></body></html>');
 
@@ -89,7 +90,11 @@ const built = new Map();
 /** Compile src/editor/svelte/<name> (or a repo path such as sandbox/kit/Variant.svelte) (and the components it imports) to a module file. */
 async function build(name) {
   if (built.has(name)) return built.get(name);
-  const path = name.includes('/') ? name : `src/editor/svelte/${name}`;
+  const path = name.startsWith('/') || /^(src|sandbox)\//.test(name)
+    ? name
+    : name.includes('/')
+      ? `src/editor/svelte/${name}`
+      : sveltePath(name);
   const base = path.split('/').pop();
   const source = (await readFile(path, 'utf8')).replace(
     /<style[\s\S]*<\/style>/,
@@ -115,7 +120,7 @@ async function relink(code, from) {
     const [whole, kw, rel] = m;
     const abs = resolve(from, rel);
     let target = pathToFileURL(abs).href;
-    if (abs.endsWith('.svelte')) target = pathToFileURL(await build(abs.split('/').pop())).href;
+    if (abs.endsWith('.svelte')) target = pathToFileURL(await build(abs)).href;
     else if (abs.endsWith('.svelte.js')) target = pathToFileURL(await buildModule(abs)).href;
     out.push(code.slice(last, m.index), `${kw}'${target}'`);
     last = m.index + whole.length;
@@ -151,7 +156,7 @@ export async function load(name) {
 /** The compiled .svelte.js module src/editor/svelte/<name> (its runes run): the same instance a loaded component imports. */
 export async function loadModule(name) {
   await boot();
-  return import(pathToFileURL(await buildModule(resolve('src/editor/svelte', name))).href);
+  return import(pathToFileURL(await buildModule(resolve(sveltePath(name)))).href);
 }
 
 /** Remove the compiled copies. */

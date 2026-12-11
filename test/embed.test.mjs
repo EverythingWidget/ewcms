@@ -12,7 +12,7 @@ import { commitDelay } from '../src/editor/lib/commit-delay.js';
 import { setEditable } from '../src/render/helpers.js';
 import { BUILTIN_WIDGETS, widgetType } from '../src/widgets/index.js';
 import { createStore } from '../src/editor/store.js';
-import { contentGroups } from '../src/editor/svelte/content-groups.js';
+import { contentGroups } from '../src/editor/svelte/fields/content-groups.js';
 import { addSection, addWidget } from '../src/editor/layout-ops.js';
 import { checkContent } from '../src/render/validate.js';
 import { renderSections } from '../src/render/layout/index.js';
@@ -202,14 +202,14 @@ test('a new Video or Map starts on Aspect 16:9; Embed starts on Auto; aspect is 
 });
 
 test('Content for Map / Video / Embed has no Aspect control; a field error is an ErrorRow, not a reserved slot', () => {
-  const inspector = read('src/editor/svelte/WidgetInspector.svelte');
+  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
   assert.doesNotMatch(inspector, /type === 'video'|type === 'map'|type === 'embed'/);
-  const groups = read('src/editor/svelte/GroupFields.svelte');
+  const groups = read('src/editor/svelte/fields/GroupFields.svelte');
   assert.match(groups, /errorHint/);
   assert.match(groups, /error=\{f\.errorHint/);
   assert.doesNotMatch(groups, /error-slot/);
   assert.doesNotMatch(groups, /min-height:\s*32px/);
-  const layout = read('src/editor/svelte/WidgetLayout.svelte');
+  const layout = read('src/editor/svelte/widgets/WidgetLayout.svelte');
   assert.match(layout, /label="Aspect ratio"/);
   // aspect lives only on Layout Size, not a Content field
   for (const type of ['map', 'video', 'embed']) {

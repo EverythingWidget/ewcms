@@ -6,9 +6,9 @@ import {
   selectWidgets,
   deselect,
   setMod,
-} from './svelte/ui.svelte.js';
-import { closeDialog, topDialog } from './svelte/dialogs.svelte.js';
-import { undoToast } from './svelte/toasts.svelte.js';
+} from './svelte/state/ui.svelte.js';
+import { closeDialog, topDialog } from './svelte/dialogs/dialogs.svelte.js';
+import { undoToast } from './svelte/state/toasts.svelte.js';
 import { layerWidget, removeWidgets } from './layout-ops.js';
 import { targetFile } from './layout-sync.js';
 import { nudgeStep, selectedIds } from './multi-select.js';

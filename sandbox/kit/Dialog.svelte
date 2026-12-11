@@ -5,7 +5,7 @@
     children  the body            foot  snippet: the footer's content (hint, buttons)
 -->
 <script>
-  import ExplorerHead from '../../src/editor/svelte/ExplorerHead.svelte';
+  import ExplorerHead from '../../src/editor/svelte/dialogs/ExplorerHead.svelte';
 
   let {
     title,

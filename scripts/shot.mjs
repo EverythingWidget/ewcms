@@ -251,7 +251,7 @@ export function textArg(flag, value) {
 }
 
 /**
- * The preview iframe of the real editor (src/editor/svelte/App.svelte, class "app__frame").
+ * The preview iframe of the real editor (src/editor/svelte/shell/App.svelte, class "app__frame").
  */
 export const PREVIEW_FRAME = 'iframe.app__frame';
 

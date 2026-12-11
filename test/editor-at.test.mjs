@@ -1,17 +1,17 @@
-// The editor's address: `at` (the place) and `dialog` (what is open on top), src/editor/svelte/at.js.
+// The editor's address: `at` (the place) and `dialog` (what is open on top), src/editor/svelte/state/at.js.
 // Areas and dialogs declare their own names (areas.js `at`, dialogs.svelte.js URL_DIALOGS), so
 // the router has no case per area. Runs the real modules (the test preload compiles the runes).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, areaOf, opensIn } from '../src/editor/areas.js';
-import { ui } from '../src/editor/svelte/ui.svelte.js';
+import { ui } from '../src/editor/svelte/state/ui.svelte.js';
 import {
   URL_DIALOGS,
   argsOf,
   closeDialog,
   openDialog,
   openPageSettings,
-} from '../src/editor/svelte/dialogs.svelte.js';
+} from '../src/editor/svelte/dialogs/dialogs.svelte.js';
 import {
   applyPlace,
   dialogNow,
@@ -22,7 +22,7 @@ import {
   parseDialog,
   placeOf,
   writeAt,
-} from '../src/editor/svelte/at.js';
+} from '../src/editor/svelte/state/at.js';
 
 const people = { items: [{ id: 'noor' }, { id: 'sam' }, { id: 'a b/c' }] };
 const live = { current: (file) => (file === 'sources/people.json' ? people : null) };

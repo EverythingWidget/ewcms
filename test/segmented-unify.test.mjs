@@ -3,14 +3,15 @@
 // writes seg / hset markup or gives the group a look of its own. Behaviour: segmented-control.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const sources = readdirSync(DIR)
+const sources = svelteNames()
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => [f, read(DIR + f)]);
-const others = sources.filter(([f]) => f !== 'SegmentedControl.svelte');
+const others = sources.filter(([f]) => f !== 'controls/SegmentedControl.svelte');
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const styles = (s) => (s.match(/<style[\s\S]*?<\/style>/) || [''])[0];
 
@@ -47,25 +48,25 @@ test('no component styles the look of a segmented group: its fill, ring, padding
 
 test('every segmented group is a SegmentedControl', () => {
   const uses = {
-    'Field.svelte': 1, // type="seg": the Source / Style / Transition choices, ColorPicker, TemplateCols
-    'AnimEditor.svelte': 1,
-    'App.svelte': 1,
-    'ColorElement.svelte': 1,
-    'EntrancePageCurtain.svelte': 1,
-    'MotionField.svelte': 1,
-    'SectionSettings.svelte': 1,
-    'WidgetLayout.svelte': 4, // Layer (buttons), Size, the ratios, Content box
-    'WidgetSource.svelte': 1,
+    'fields/Field.svelte': 1, // type="seg": the Source / Style / Transition choices, ColorPicker, TemplateCols
+    'animations/AnimEditor.svelte': 1,
+    'shell/App.svelte': 1,
+    'fields/ColorElement.svelte': 1,
+    'animations/EntrancePageCurtain.svelte': 1,
+    'animations/MotionField.svelte': 1,
+    'sections/SectionSettings.svelte': 1,
+    'widgets/WidgetLayout.svelte': 4, // Layer (buttons), Size, the ratios, Content box
+    'widgets/WidgetSource.svelte': 1,
   };
   for (const [f, n] of Object.entries(uses)) {
     const count = (read(DIR + f).match(/<SegmentedControl[\s>]/g) || []).length;
     assert.equal(count, n, `${f}: ${count} <SegmentedControl>, expected ${n}`);
   }
-  assert.match(read(DIR + 'Field.svelte'), /<SegmentedControl\s+\{label\}/);
+  assert.match(read(DIR + 'fields/Field.svelte'), /<SegmentedControl\s+\{label\}/);
 });
 
 test('SegmentedControl: radio by default, arrow keys, a buttons mode, the .segmented-control look once', () => {
-  const s = read(DIR + 'SegmentedControl.svelte');
+  const s = read(DIR + 'controls/SegmentedControl.svelte');
   assert.match(s, /mode = 'radio'/);
   assert.match(s, /role=\{radio \? 'radiogroup' : 'group'\}/);
   assert.match(s, /role=\{radio \? 'radio' : undefined\}/);

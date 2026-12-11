@@ -20,7 +20,7 @@ test('label row is exactly --size-label and sets the button-height context', () 
 });
 
 test('Button reads --btn-height for its height and icon-only width; no size prop', () => {
-  const btn = read('src/editor/svelte/Button.svelte');
+  const btn = read('src/editor/svelte/controls/Button.svelte');
   assert.match(btn, /\.button \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\);/);
   assert.match(btn, /\.button--solo \{[^}]*width:\s*var\(--btn-height, var\(--size-control\)\);/);
   assert.match(btn, /\.button--ghost\.button--solo \{[^}]*width:\s*var\(--btn-height, var\(--size-control\)\);/);
@@ -32,8 +32,8 @@ test('Button reads --btn-height for its height and icon-only width; no size prop
 });
 
 test('label-row reset is a 24×24 ghost; its slot is reserved; card-bar reset stays 16px', () => {
-  const field = read('src/editor/svelte/Field.svelte');
-  const arrow = read('src/editor/svelte/ResetArrow.svelte');
+  const field = read('src/editor/svelte/fields/Field.svelte');
+  const arrow = read('src/editor/svelte/controls/ResetArrow.svelte');
   const editor = read('src/editor/styles/editor.scss');
   assert.match(field, /<ResetArrow/);
   assert.match(arrow, /width:\s*var\(--reset-size, 16px\);/);
@@ -50,7 +50,7 @@ test('label-row reset is a 24×24 ghost; its slot is reserved; card-bar reset st
   assert.match(block, /--reset-radius:\s*var\(--radius-md\);/);
   assert.match(block, /--reset-hover-bg:\s*var\(--field-hover\);/);
 
-  const color = read('src/editor/svelte/ColorElement.svelte');
+  const color = read('src/editor/svelte/fields/ColorElement.svelte');
   assert.match(color, /<ResetArrow/);
   // fill slot reserved, sized by the same context variable (16px outside a label)
   assert.match(color, /<span class="color-element__role-end">/);
@@ -58,17 +58,17 @@ test('label-row reset is a 24×24 ghost; its slot is reserved; card-bar reset st
 });
 
 test('opacity stepper and compact Select in a label are --size-label; (i), dot, Switch unchanged', () => {
-  const color = read('src/editor/svelte/ColorElement.svelte');
+  const color = read('src/editor/svelte/fields/ColorElement.svelte');
   assert.match(color, /\.color-element__opacity \{[^}]*height:\s*var\(--size-label\);/);
   assert.match(color, /\.color-element__opacity-step \{[^}]*width:\s*var\(--size-label\);/);
 
-  const sel = read('src/editor/svelte/Select.svelte');
+  const sel = read('src/editor/svelte/controls/Select.svelte');
   assert.match(sel, /&\.is-compact \{[\s\S]*?height:\s*var\(--size-label\);/);
 
-  const info = read('src/editor/svelte/InfoHelp.svelte');
+  const info = read('src/editor/svelte/controls/InfoHelp.svelte');
   assert.match(info, /width:\s*16px;\s*height:\s*16px;/);
 
-  const sw = read('src/editor/svelte/Switch.svelte');
+  const sw = read('src/editor/svelte/controls/Switch.svelte');
   assert.match(sw, /height:\s*20px;/);
 
   const tokens = read('src/editor/styles/_tokens.scss');

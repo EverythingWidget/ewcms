@@ -1,7 +1,7 @@
 <!-- mock: the kit itself: the panel with real section cards, the card's states, a delete confirm, and a dialog -->
 <script>
   import { Compare, Variant, Panel, SectionCard, Dialog, sampleLive } from './index.js';
-  import Hint from '../../src/editor/svelte/Hint.svelte';
+  import Hint from '../../src/editor/svelte/controls/Hint.svelte';
   const live = sampleLive('full');
 </script>
 

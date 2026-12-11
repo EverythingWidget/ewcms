@@ -9,8 +9,8 @@ import { THEME as THEME_FILE } from '../src/render/files.js';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('the card: Theme › Color reads its labels from colors.js and writes through the store (no render job)', () => {
-  const panel = read('src/editor/svelte/ColorElement.svelte');
-  assert.match(panel, /from '\.\.\/lib\/role-colors\.js'/);
+  const panel = read('src/editor/svelte/fields/ColorElement.svelte');
+  assert.match(panel, /from '\.\.\/\.\.\/lib\/role-colors\.js'/);
   assert.match(panel, /ROLES/);
   assert.doesNotMatch(panel, /'Background'|'Button text'/); // labels: ROLES'
   assert.match(panel, /live\.store\.set\(THEME/);
@@ -71,7 +71,7 @@ test('the card: Theme › Color reads its labels from colors.js and writes throu
   assert.match(panel, /unsaved=\{live\.changed\(THEME, `\/roleColors\/\$\{name\}`\)\}/);
   // the dot is Field's: no colour-role copy of it
   assert.doesNotMatch(read('src/editor/styles/editor.scss'), /\.color-element__role\.is-unsaved/);
-  const themePanel = read('src/editor/svelte/ThemePanel.svelte');
+  const themePanel = read('src/editor/svelte/theme/ThemePanel.svelte');
   assert.match(themePanel, /sub: 'Palette and role colors'/);
   assert.doesNotMatch(themePanel, /label="Brand color"|label="Color scheme"/);
 });

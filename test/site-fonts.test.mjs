@@ -56,7 +56,7 @@ test('siteFonts: the faces renamed, url()s absolute, the stacks pointing at them
 
 test('the Style list: display styles in the site display font, the rest in its body font', () => {
   const src = fs.readFileSync(
-    new URL('../src/editor/svelte/WidgetToolbar.svelte', import.meta.url),
+    new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
     'utf8',
   );
   assert.match(src, /siteFonts\(bridge\.doc\)/);

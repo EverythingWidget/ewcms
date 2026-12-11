@@ -289,7 +289,7 @@ test('needsReload: theme.json never reloads; site.json does when it changed (sit
 });
 
 test('Theme › Typography: a row per style with its tag, Preview / Close preview, theme.json', () => {
-  const panel = read('src/editor/svelte/ThemePanel.svelte');
+  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
   assert.match(panel, /id: 'typography', icon: 'font', name: 'Typography'/);
   assert.match(panel, /element === 'typography'/);
   assert.doesNotMatch(panel, /<Collapsible|key="theme:typography"/);
@@ -297,7 +297,7 @@ test('Theme › Typography: a row per style with its tag, Preview / Close previe
   assert.match(panel, /edit="\{THEME\}#\/typography\/\{k\}\/\{key\}"/);
   assert.match(panel, /live\.store\.set\(THEME, '\/typography'/);
   // the section is named Typography wherever the editor points at it
-  const toolbar = read('src/editor/svelte/WidgetToolbar.svelte');
+  const toolbar = read('src/editor/svelte/widgets/WidgetToolbar.svelte');
   assert.match(toolbar, /· Theme › Typography<\/span/);
   assert.doesNotMatch(toolbar, /Theme › Type</);
   assert.match(panel, /\{name\} · \{tag\.toUpperCase\(\)\}/);
@@ -312,7 +312,7 @@ test('Theme › Typography: a row per style with its tag, Preview / Close previe
   assert.match(panel, /key: `text:\$\{THEME\}#\/typography\/fonts\/\$\{role\}`/);
   assert.match(panel, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(panel, /\.theme-panel__style-font \{[^}]*margin-top: var\(--gap-fields\)/);
-  assert.match(read('src/editor/svelte/Field.svelte'), /placeholder=\{placeholder \|\| 'Pick…'\}/);
+  assert.match(read('src/editor/svelte/fields/Field.svelte'), /placeholder=\{placeholder \|\| 'Pick…'\}/);
   assert.match(panel, /specimen \? 'Close preview' : 'Preview'/);
   assert.match(panel, /actions\.showSpecimen\(!specimen\)/);
   // Preview is full width, under the hint, above Display font
@@ -336,8 +336,8 @@ test('Theme › Typography: a row per style with its tag, Preview / Close previe
   // another area closes the specimen, back to the page it replaced (target-nav.test.mjs)
   assert.match(panel, /if \(element === 'typography'\) actions.showSpecimen\(false\)/);
   // the panel gets the bridge and actions (App.svelte, from its record in areas.js)
-  assert.match(read('src/editor/svelte/App.svelte'), /<Panel \{live\} \{bridge\} \{actions\} \/>/);
-  assert.match(read('src/editor/areas.js'), /import\('\.\/svelte\/ThemePanel\.svelte'\)/);
+  assert.match(read('src/editor/svelte/shell/App.svelte'), /<Panel \{live\} \{bridge\} \{actions\} \/>/);
+  assert.match(read('src/editor/areas.js'), /import\('\.\/svelte\/theme\/ThemePanel\.svelte'\)/);
 });
 
 test("the preview follows theme.json: its theme-vars style's :root:root block (theme-vars.js)", () => {

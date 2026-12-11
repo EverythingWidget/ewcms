@@ -100,8 +100,8 @@ test('Used in N lists: Lists on pages, the header, the footer and in templates; 
 
 test('wired: the head shows where Back goes and what the template is used by', () => {
   // (Edit template pushes, Back pops, going elsewhere clears: target-nav.test.mjs)
-  assert.match(read('src/editor/svelte/ui.svelte.js'), /originStack: \[\],/);
-  const head = read('src/editor/svelte/PageHead.svelte');
+  assert.match(read('src/editor/svelte/state/ui.svelte.js'), /originStack: \[\],/);
+  const head = read('src/editor/svelte/content/PageHead.svelte');
   assert.match(head, /actions\.returnToOrigin\?\.\(\)\)\s*\|\|\s*list\(\)/);
   assert.match(
     head,
@@ -109,7 +109,7 @@ test('wired: the head shows where Back goes and what the template is used by', (
   );
   assert.match(head, /aria-label="Where you came from"/);
   assert.match(head, /usesLabel\(listUses\(files, t\.id\)\)/);
-  const bh = read('src/editor/svelte/BackHead.svelte');
+  const bh = read('src/editor/svelte/shell/BackHead.svelte');
   assert.match(bh, /<span class="back-head__uses">\{uses\}<\/span>/);
   assert.match(bh, /\.back-head__row \{[^}]*height: 20px;/);
 });
@@ -119,11 +119,11 @@ test('a List inside a template gets Edit template; Back returns to that template
   const field = (type, key) => templateFields(widgetType(type)).find((f) => f.key === key);
   assert.equal(field('list', 'config/template').editTemplate, true);
   assert.equal(field('details', 'config/template').editTemplate, true);
-  const twf = read('src/editor/svelte/TemplateWidgetFields.svelte');
+  const twf = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
   assert.match(twf, /f\.editTemplate/);
   assert.match(twf, /<TemplateActions/);
   assert.match(twf, /withFile="template"/);
-  const actions = read('src/editor/svelte/TemplateActions.svelte');
+  const actions = read('src/editor/svelte/templates/TemplateActions.svelte');
   assert.match(actions, /ui\.openTemplate\?\.\(templateId, \{ back: true \}\)/);
   // (Back pops onto the template it was opened from, not Templates or the page above it:
   // target-nav.test.mjs)
@@ -138,7 +138,7 @@ test('a List inside a template gets Edit template; Back returns to that template
 });
 
 test('the Columns control above the preview: no pill around the segment', () => {
-  const cols = read('src/editor/svelte/TemplateCols.svelte');
+  const cols = read('src/editor/svelte/templates/TemplateCols.svelte');
   const block = cols.match(/\.template-cols \{[^}]*\}/)[0];
   assert.doesNotMatch(block, /border-radius|background|box-shadow/);
   assert.match(block, /height: var\(--size-control\);/);

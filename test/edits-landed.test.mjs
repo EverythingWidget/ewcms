@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 
-const { editComing, editsLanded } = await import('../src/editor/svelte/ui.svelte.js');
+const { editComing, editsLanded } = await import('../src/editor/svelte/state/ui.svelte.js');
 const read = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
 test('editsLanded waits for every edit on its way, also one started while it waits', async () => {
@@ -37,7 +37,7 @@ test('a failed edit on its way doesn\'t block a save', async () => {
 
 test('Add widget is an edit on its way, so a save waits for it (F103)', () => {
   // (a save waits for edits on their way: save-flow.test.mjs)
-  const panel = read('svelte/ContentPanel.svelte');
+  const panel = read('svelte/content/ContentPanel.svelte');
   assert.match(
     panel,
     /const addTo = \(at, type\) =>\s*editComing\(async \(\) => \{\s*await hooks\.settled\(\);\s*selectWidgets\(\[addWidget\(/,
@@ -46,9 +46,9 @@ test('Add widget is an edit on its way, so a save waits for it (F103)', () => {
 
 
 test('G17: Add widget closes the picker and focuses the preview, so Enter edits the new widget', () => {
-  const dialog = read('svelte/WidgetsDialog.svelte');
+  const dialog = read('svelte/dialogs/WidgetsDialog.svelte');
   assert.match(dialog, /closeDialog\('widgets'\)/);
   assert.doesNotMatch(dialog, /widgets-search/);
-  const panel = read('svelte/ContentPanel.svelte');
+  const panel = read('svelte/content/ContentPanel.svelte');
   assert.match(panel, /bridge\?\.doc\?\.defaultView\?\.focus\(\)/);
 });

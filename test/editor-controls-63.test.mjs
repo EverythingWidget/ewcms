@@ -4,7 +4,7 @@
 // icon (copy); small uppercase headings come from the three heading mixins.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 import { getRoutes } from '../src/render/routes.js';
 import { pageEntries } from '../src/editor/lib/page-entries.js';
 import { routed } from './helpers/routed.mjs';
@@ -12,7 +12,7 @@ import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 
 const DIR = 'src/editor/svelte/';
 const read = (f) => readFileSync(f, 'utf8');
-const svelte = readdirSync(DIR).filter((f) => f.endsWith('.svelte'));
+const svelte = svelteNames().filter((f) => f.endsWith('.svelte'));
 const labels = (box) =>
   [...box.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean);
 const focused = () => document.activeElement?.textContent.trim();
@@ -23,8 +23,8 @@ let flushSync;
 let PagesList;
 let ui;
 before(async () => {
-  ({ Component: PagesList, mount, unmount, flushSync } = await load('PagesList.svelte'));
-  ({ ui } = await loadModule('ui.svelte.js'));
+  ({ Component: PagesList, mount, unmount, flushSync } = await load('content/PagesList.svelte'));
+  ({ ui } = await loadModule('state/ui.svelte.js'));
   globalThis.CSS ??= { escape: (s) => String(s).replace(/["\\]/g, '\\$&') };
   globalThis.ResizeObserver ??= class {
     observe() {}
@@ -76,6 +76,7 @@ function pagesList() {
   return { target, done: () => (unmount(app), target.remove()) };
 }
 import { contentFromFiles as contentOf } from '../src/render/files.js';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 
 for (const [title, sel] of [
@@ -97,7 +98,7 @@ for (const [title, sel] of [
 }
 
 test('Sources and Media: the item delete confirm shows Cancel then Delete and focuses the first button (Cancel)', () => {
-  for (const f of ['SourcesDialog.svelte', 'MediaDialog.svelte']) {
+  for (const f of ['dialogs/SourcesDialog.svelte', 'dialogs/MediaDialog.svelte']) {
     const s = read(DIR + f);
     const blocks = [...s.matchAll(/class="confirm[ "][\s\S]*?<\/span>|class="confirm[ "][\s\S]*?<\/div>/g)]
       .map((m) => m[0])
@@ -113,7 +114,7 @@ test('Sources and Media: the item delete confirm shows Cancel then Delete and fo
 });
 
 test('one panel back arrow: BackHead’s default icon-only Button; window and popover heads stay ghost', () => {
-  const panel = ['BackHead.svelte', 'ViewTop.svelte', 'AnimEditor.svelte', 'AnimLibrary.svelte'];
+  const panel = ['shell/BackHead.svelte', 'widgets/ViewTop.svelte', 'animations/AnimEditor.svelte', 'animations/AnimLibrary.svelte'];
   for (const f of svelte) {
     const s = read(DIR + f);
     for (const m of s.matchAll(/<Button\b(?:[^>{]|\{[^}]*\})*>/g)) {
@@ -130,7 +131,7 @@ test('one panel back arrow: BackHead’s default icon-only Button; window and po
 
 test('a window’s closing button says Close, never OK', () => {
   for (const f of svelte) assert.doesNotMatch(read(DIR + f), />\s*OK\s*<\/Button>/, f);
-  assert.match(read(DIR + 'SaveFailedDialog.svelte'), />Close<\/Button>/);
+  assert.match(read(DIR + 'dialogs/SaveFailedDialog.svelte'), />Close<\/Button>/);
 });
 
 test('one Duplicate icon: copy; clone only marks an item template row', () => {
@@ -138,7 +139,7 @@ test('one Duplicate icon: copy; clone only marks an item template row', () => {
     const s = read(DIR + f);
     assert.doesNotMatch(s, /icon="clone"/, `${f}: Duplicate uses copy`);
     if (/fa-clone/.test(s)) {
-      assert.equal(f, 'PagesList.svelte');
+      assert.equal(f, 'content/PagesList.svelte');
       assert.match(s, /\{#if r\.itemTemplate\}<i class="fa-solid fa-clone"/);
     }
   }
@@ -151,13 +152,13 @@ test('small uppercase headings: three mixins, no hand-written copies; tabs, segm
   assert.match(body('label-caps'), /font-size: var\(--fs-xs\);[\s\S]*text-transform: uppercase;/);
   assert.match(body('micro-caps'), /font-size: var\(--fs-2xs\);[\s\S]*text-transform: uppercase;/);
   const files = [...svelte.map((f) => DIR + f), 'src/editor/styles/editor.scss'];
-  const keep = ['Tabs.svelte', 'SegmentedControl.svelte', 'Button.svelte'];
+  const keep = ['controls/Tabs.svelte', 'controls/SegmentedControl.svelte', 'controls/Button.svelte'];
   for (const f of files) {
     const s = read(f).replace(/<script[\s\S]*?<\/script>/g, '');
     // each uppercase rule uses a mixin, except tabs / segments / buttons and the hex input
     for (const m of s.matchAll(/([^{}]+)\{([^{}]*text-transform: uppercase;[^{}]*)\}/g)) {
       const base = f.split('/').pop();
-      if (keep.includes(base) || /color-picker__hex/.test(m[1]) || base === '_mixins.scss') continue;
+      if (keep.includes(f.slice(DIR.length)) || /color-picker__hex/.test(m[1]) || base === '_mixins.scss') continue;
       assert.fail(`${f}: hand-written uppercase heading "${m[1].trim().slice(-50)}"`);
     }
   }

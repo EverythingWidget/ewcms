@@ -70,7 +70,7 @@ test('editing one channel keeps the others exact, clamps, and a grey keeps its h
 });
 
 test('a slot is a card: swatch, name, hex or "Site color · #hex" / "Custom · #hex", droplet, reset; the popover is 288px', () => {
-  const s = read('ColorSlot.svelte');
+  const s = read('fields/ColorSlot.svelte');
   assert.match(s, /class="color-slot__thumb"[\s\S]*?aria-haspopup="dialog"/);
   assert.match(s, /icon="droplet"/);
   assert.match(
@@ -95,11 +95,11 @@ test('a slot is a card: swatch, name, hex or "Site color · #hex" / "Custom · #
 });
 
 test('the picker: square, hue, four tabs, one 32px values row, no opacity, the last tab kept', () => {
-  const p = read('ColorPicker.svelte');
+  const p = read('fields/ColorPicker.svelte');
   for (const t of ["['hex', 'Hex']", "['rgb', 'RGB']", "['hsl', 'HSL']", "['hsb', 'HSB']"])
     assert.ok(p.includes(t), t);
   assert.match(p, /onvalue=\{\(v\) => \(ui\.colorFormat = v\)\}/);
-  assert.match(read('ui.svelte.js'), /colorFormat: 'hex'/);
+  assert.match(read('state/ui.svelte.js'), /colorFormat: 'hex'/);
   // the eyedropper only where the browser has one; its 32px stay
   assert.match(p, /'EyeDropper' in window/);
   assert.match(p, /<span class="color-picker__eye" inert=\{!dropper\}/);
@@ -111,10 +111,10 @@ test('the picker: square, hue, four tabs, one 32px values row, no opacity, the l
 });
 
 test("no native color input is left; a role's custom colour uses ColorPickerPopover", () => {
-  assert.doesNotMatch(read('PageStylePanel.svelte'), /type="color"/);
-  const color = read('ColorElement.svelte');
+  assert.doesNotMatch(read('content/PageStylePanel.svelte'), /type="color"/);
+  const color = read('fields/ColorElement.svelte');
   assert.doesNotMatch(color, /type="color"/);
-  assert.match(color, /import ColorPickerPopover from '\.\/ColorPickerPopover\.svelte';/);
+  assert.match(color, /import ColorPickerPopover from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ColorPickerPopover\.svelte';/);
   assert.doesNotMatch(color, /import ColorPicker from |import Popover from /);
   assert.match(color, /<ColorPickerPopover[\s\S]*?open=\{!!custom\}/);
   assert.match(color, /label=\{customRow\?\.label \|\| 'Custom color'\}/);
@@ -169,12 +169,12 @@ test('a colour picker session is one undo step: open, drags and typed values, cl
   assert.equal(store.get(file, '/palette/1'), '#2a241e');
 
   // ColorSlot opens ColorPickerPopover with holdKey color:<edit>
-  const slot = read('ColorSlot.svelte');
+  const slot = read('fields/ColorSlot.svelte');
   assert.match(slot, /holdKey=\{edit && `color:\$\{edit\}`\}/);
   assert.doesNotMatch(slot, /live\.store\.hold|live\.store\.release|function show/);
   assert.match(slot, /onclose=\{\(\) => \(open = false\)\}/);
-  assert.match(read('PageStylePanel.svelte'), /<ColorSlot\s+\{live\}/);
-  assert.match(read('ColorElement.svelte'), /<ColorSlot\s+\{live\}/);
+  assert.match(read('content/PageStylePanel.svelte'), /<ColorSlot\s+\{live\}/);
+  assert.match(read('fields/ColorElement.svelte'), /<ColorSlot\s+\{live\}/);
 });
 
 test('palette slots are named by position, not Slot N', () => {
@@ -183,8 +183,8 @@ test('palette slots are named by position, not Slot N', () => {
     ['Background end', 'Near background', 'Middle', 'Near text', 'Text end'],
   );
   assert.equal(PALETTE_SLOT_NAMES.length, 5);
-  const page = read('PageStylePanel.svelte');
-  const color = read('ColorElement.svelte');
+  const page = read('content/PageStylePanel.svelte');
+  const color = read('fields/ColorElement.svelte');
   for (const src of [page, color]) {
     assert.match(src, /name=\{PALETTE_SLOT_NAMES\[i\]\}/);
     assert.doesNotMatch(src, /name="Slot |Slot \{slot\}/);

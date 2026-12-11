@@ -4,7 +4,7 @@ import { EDIT_PARAM } from './lib/editor-url.js';
 import { splitEdit, words } from '../render/helpers.js';
 import { ANIMATIONS } from '../render/files.js';
 import { settingAt } from './widget-fields.js';
-import { imageSrcset, imageUrl } from './svelte/media.svelte.js';
+import { imageSrcset, imageUrl } from './svelte/state/media.svelte.js';
 import { T } from './ui-tokens.js';
 import { reveal } from './reveal.js';
 import { createEdit } from './preview-edit.js';

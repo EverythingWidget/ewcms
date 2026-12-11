@@ -4,21 +4,22 @@
 // segmented-unify, switch-unify, hint-unify.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 import { POP_W } from '../src/editor/widget-popup.js';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const dir = new URL('../src/editor/svelte/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, dir), 'utf8');
-const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'));
-const CALLERS = ['WidgetPopup.svelte', 'SectionPopup.svelte', 'CustomCodeSlots.svelte'];
-const shell = read('SettingsPopup.svelte');
+const files = svelteNames().filter((f) => f.endsWith('.svelte'));
+const CALLERS = ['widgets/WidgetPopup.svelte', 'sections/SectionPopup.svelte', 'site-settings/CustomCodeSlots.svelte'];
+const shell = read('controls/SettingsPopup.svelte');
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '');
 const style = (s) => s.slice(s.indexOf('<style')).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
 
 test('all settings pop-ups are SettingsPopup, one tone each', () => {
-  assert.match(code(read('WidgetPopup.svelte')), /<SettingsPopup\s+tone="widget"/);
-  assert.match(code(read('SectionPopup.svelte')), /<SettingsPopup\s+tone="section"/);
-  assert.match(code(read('HeaderPart.svelte')), /<SettingsPopup\s+tone="page"/);
+  assert.match(code(read('widgets/WidgetPopup.svelte')), /<SettingsPopup\s+tone="widget"/);
+  assert.match(code(read('sections/SectionPopup.svelte')), /<SettingsPopup\s+tone="section"/);
+  assert.match(code(read('content/HeaderPart.svelte')), /<SettingsPopup\s+tone="page"/);
   assert.equal(
     files.filter((f) => /<SettingsPopup[\s>]/.test(code(read(f)))).length,
     CALLERS.length + 1,
@@ -50,12 +51,12 @@ test('no second drag, placement, header, Locate or close: the callers only suppl
   ])
     assert.ok(shell.includes(needle), `SettingsPopup has ${needle}`);
   // and nobody else places or drags a pop-up (the panel only makes the state)
-  for (const f of files.filter((f) => f !== 'SettingsPopup.svelte'))
+  for (const f of files.filter((f) => f !== 'controls/SettingsPopup.svelte'))
     assert.doesNotMatch(code(read(f)), /popup\.(place|drag)\(/, f);
 });
 
 test('no hand-written colour in the pop-up chrome: surfaces and tokens only', () => {
-  for (const f of ['SettingsPopup.svelte', ...CALLERS])
+  for (const f of ['controls/SettingsPopup.svelte', ...CALLERS])
     assert.doesNotMatch(read(f), /#[0-9a-fA-F]{3,8}\b/, `${f}: a hex colour`);
   const css = style(shell);
   assert.doesNotMatch(css, /rgba?\(|opacity/, 'no raw colour, no real opacity');

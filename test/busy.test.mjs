@@ -2,7 +2,7 @@
 // over such an image in the preview, and the Media window's Delete disabled meanwhile.
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { media, sizeLater } from '../src/editor/svelte/media.svelte.js';
+import { media, sizeLater } from '../src/editor/svelte/state/media.svelte.js';
 
 test('an upload is busy from the upload until its sizes arrive', async () => {
   let done;

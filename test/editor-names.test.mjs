@@ -2,11 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
+import { sveltePath } from './helpers/svelte-files.mjs';
+const src = (f) => readFileSync(new URL(`../${sveltePath(f)}`, import.meta.url), 'utf8');
 
 test('names: Auto height in both places, Edit text on the widget, Templates', () => {
-  assert.match(src('WidgetLayout.svelte'), /text: 'Auto height',\s*icon: 'up-down'/);
-  assert.match(src('WidgetToolbar.svelte'), /label="Auto height"/);
-  assert.match(src('WidgetToolbar.svelte'), /<span>Edit text<\/span>/);
-  assert.match(src('TemplateActions.svelte'), /template editor \(Templates\)/);
+  assert.match(src('widgets/WidgetLayout.svelte'), /text: 'Auto height',\s*icon: 'up-down'/);
+  assert.match(src('widgets/WidgetToolbar.svelte'), /label="Auto height"/);
+  assert.match(src('widgets/WidgetToolbar.svelte'), /<span>Edit text<\/span>/);
+  assert.match(src('templates/TemplateActions.svelte'), /template editor \(Templates\)/);
 });

@@ -52,7 +52,7 @@ test('Sources window: the (i) note opens above the window and sits 8px from the 
     await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
     await p.evaluate(() => {
       const main = [...document.scripts].map((s) => s.src).find((s) => s.endsWith('/src/editor/main.js'));
-      return import(main.replace(/main\.js$/, 'svelte/dialogs.svelte.js')).then((m) => m.openSources({}));
+      return import(main.replace(/main\.js$/, 'svelte/dialogs/dialogs.svelte.js')).then((m) => m.openSources({}));
     });
     const info = p.locator('dialog.sources-dialog [aria-label="About Sources"]');
     await info.waitFor();

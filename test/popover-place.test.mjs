@@ -8,7 +8,7 @@ import {
   popoverWidth,
   popoverMaxWidth,
   popoverLeft,
-} from '../src/editor/lib/popover-side.js';
+} from '../src/editor/svelte/controls/popover-side.js';
 
 const EDGE = 8;
 const box = { left: 0, right: 400, width: 400 };
@@ -50,8 +50,8 @@ test('popoverLeft: start, center, end, then 8px inside the pane', () => {
 });
 
 test('Popover.svelte: tone, align and fit go through the helpers; info is the help-note tokens', () => {
-  const pov = readFileSync(new URL('../src/editor/svelte/Popover.svelte', import.meta.url), 'utf8');
-  const side = readFileSync(new URL('../src/editor/lib/popover-side.js', import.meta.url), 'utf8');
+  const pov = readFileSync(new URL('../src/editor/svelte/controls/Popover.svelte', import.meta.url), 'utf8');
+  const side = readFileSync(new URL('../src/editor/svelte/controls/popover-side.js', import.meta.url), 'utf8');
   assert.match(pov, /import \{[^}]*popoverWidth[^}]*popoverMaxWidth[^}]*popoverLeft/);
   assert.match(pov, /align = 'center'/);
   assert.match(pov, /tone = 'default'/);

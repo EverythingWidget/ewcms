@@ -4,7 +4,7 @@
     widget   { id, type, title?, config? }   config.enabled === false: hidden (faint, eye-slash)
 -->
 <script>
-  import WidgetRow from '../../src/editor/svelte/WidgetRow.svelte';
+  import WidgetRow from '../../src/editor/svelte/widgets/WidgetRow.svelte';
 
   let { widget } = $props();
 </script>

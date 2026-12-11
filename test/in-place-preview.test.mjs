@@ -35,6 +35,7 @@ import {
 import { createStore } from '../src/editor/store.js';
 import { hrefOf } from '../src/render/hrefs.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const files = readContentFiles(SITE_A);
@@ -235,7 +236,7 @@ test('menu edits carry no reload flag of their own (the rule covers header.json)
   // save-flow.test.mjs)
   for (const f of ['PagesList', 'AddPageDialog', 'HeaderPart'])
     assert.doesNotMatch(
-      read(`src/editor/svelte/${f}.svelte`),
+      read(sveltePath(`${f}.svelte`)),
       /set\(HEADER,[^;]*structure: true/,
       f,
     );

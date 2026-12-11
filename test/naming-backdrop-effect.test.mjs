@@ -10,7 +10,7 @@ import {
   BACKDROP_DEFAULTS,
   EFFECTS,
 } from '../src/render/backdrop.js';
-import { closeOnOutsideClick } from '../src/editor/lib/dialog.js';
+import { closeOnOutsideClick } from '../src/editor/svelte/dialogs/dialog.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const P = ['a.jpg', 'b.jpg'];
@@ -32,7 +32,7 @@ test('a backdrop stores "effect"; the old "transition" key is not a backdrop set
   const opts = JSON.parse(out.match(/data-backdrop="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   assert.equal(opts.effect, 'fade');
   assert.match(
-    read('src/editor/svelte/ScrollBackdrop.svelte'),
+    read('src/editor/svelte/content/ScrollBackdrop.svelte'),
     /choice\('effect', 'Effect', options\(EFFECTS\), effect\)/,
   );
 });

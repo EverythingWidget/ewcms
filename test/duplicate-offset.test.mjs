@@ -167,7 +167,7 @@ test('duplicateWidget is the same path as duplicateWidgets, and the copy is free
 
 test('the toolbar selects the copies after duplicating', () => {
   const src = readFileSync(
-    new URL('../src/editor/svelte/SectionToolbar.svelte', import.meta.url),
+    new URL('../src/editor/svelte/sections/SectionToolbar.svelte', import.meta.url),
     'utf8',
   );
   assert.match(src, /const copies = run\(duplicateWidgets, \{ shown, shownPhone \}\);/);

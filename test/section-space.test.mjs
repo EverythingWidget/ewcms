@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkLayout, layoutVars } from '../src/render/layout/contain.js';
 import * as layout from '../src/render/layout/index.js';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
 const { clampSpaceRows, sectionVars, siteSectionSpaceOf, siteSectionSpacePhoneOf } = layout;
 const sec = (more = {}) => ({ id: 'sec-aaaa', widgets: [], ...more });
@@ -79,16 +80,16 @@ test('the first visible page section keeps --nav-h; later sections and the foote
 });
 
 test('the editor: Theme › Layout keeps the site fields; the section popup has no space field', () => {
-  const read = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
-  const site = read('ThemePanel.svelte');
-  const section = read('SectionSettings.svelte');
+  const read = (f) => readFileSync(new URL(`../${sveltePath(f)}`, import.meta.url), 'utf8');
+  const site = read('theme/ThemePanel.svelte');
+  const section = read('sections/SectionSettings.svelte');
   assert.match(site, /label="Space between sections"/);
   assert.match(site, /label="Space between sections \(phone\)"/);
   assert.match(site, /layout\/sectionSpace/);
   assert.match(site, /layout\/sectionSpacePhone/);
   assert.doesNotMatch(site, /A section can override/);
   assert.doesNotMatch(section, /Space above this section|sectionSpace|SectionSpace/);
-  assert.doesNotMatch(read('SectionPopup.svelte'), /Space above this section/);
+  assert.doesNotMatch(read('sections/SectionPopup.svelte'), /Space above this section/);
   const ops = readFileSync(new URL('../src/editor/layout-ops.js', import.meta.url), 'utf8');
   assert.doesNotMatch(ops, /sectionSpace/);
 });

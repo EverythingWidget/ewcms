@@ -360,7 +360,7 @@ test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only 
     assert.equal(r.disabledWhen, undefined); // hidden, not greyed out
   }
   // the Layout tab leaves them out with Grid (no disabled rows any more)
-  const wl = readFileSync('src/editor/svelte/WidgetLayout.svelte', 'utf8');
+  const wl = readFileSync('src/editor/svelte/widgets/WidgetLayout.svelte', 'utf8');
   assert.match(wl, /filter\(\(c\) => !c\.shownWhen \|\| c\.shownWhen\(widget\.config\)\)/);
   assert.doesNotMatch(wl, /disabledWhen/);
 });

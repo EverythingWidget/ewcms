@@ -55,8 +55,8 @@ test('guard: applyAutoFollow is only called from layout-ops place and move, neve
 });
 
 test('guard: Layout tab Detach is a Button in a Field; overlay join styles have no opacity', () => {
-  const layout = read('src/editor/svelte/WidgetLayout.svelte');
-  assert.match(layout, /import Button from '\.\/Button\.svelte'/);
+  const layout = read('src/editor/svelte/widgets/WidgetLayout.svelte');
+  assert.match(layout, /import Button from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Button\.svelte'/);
   assert.match(layout, /<Field type="none" label="Follows">/);
   assert.match(
     layout,

@@ -286,13 +286,13 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
   assert.ok(!layoutParts('hero').includes('options'));
   // Content tab (GroupFields): Hide when missing on every widget with a source
   const gf = readFileSync(
-    new URL('../src/editor/svelte/GroupFields.svelte', import.meta.url),
+    new URL('../src/editor/svelte/fields/GroupFields.svelte', import.meta.url),
     'utf8',
   );
   assert.match(gf, /<MissingField/);
   assert.match(gf, /config\/missing/);
   const wl = readFileSync(
-    new URL('../src/editor/svelte/WidgetLayout.svelte', import.meta.url),
+    new URL('../src/editor/svelte/widgets/WidgetLayout.svelte', import.meta.url),
     'utf8',
   );
   assert.doesNotMatch(wl, /When a value is missing/);
@@ -595,14 +595,14 @@ test('a leftover config.custom or config.items is rejected by check', () => {
 
 test("the List's Source control: From URL, A source, None", () => {
   const srcUi = readFileSync(
-    new URL('../src/editor/svelte/WidgetSource.svelte', import.meta.url),
+    new URL('../src/editor/svelte/widgets/WidgetSource.svelte', import.meta.url),
     'utf8',
   );
   const modes = srcUi.slice(srcUi.indexOf('const MODES'));
   assert.match(modes.slice(0, 400), /From URL/);
   assert.match(modes.slice(0, 400), /'A source'/);
   assert.match(modes.slice(0, 400), /None/);
-  const lead = readFileSync(new URL('../src/editor/svelte/ListLead.svelte', import.meta.url), 'utf8');
+  const lead = readFileSync(new URL('../src/editor/svelte/widgets/ListLead.svelte', import.meta.url), 'utf8');
   assert.match(lead, /<b>A source<\/b>: every item of a list in Sources/);
   assert.match(lead, /<b>Order<\/b>: the\s*source’s/);
 });

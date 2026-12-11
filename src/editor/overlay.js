@@ -15,7 +15,7 @@ import { createOverlayRows } from './overlay-rows.js';
 import { createOverlaySelect } from './overlay-select.js';
 import { reveal } from './reveal.js';
 import { T } from './ui-tokens.js';
-import { hotWidget, peekSection, selectLink, setAnchor } from './svelte/ui.svelte.js';
+import { hotWidget, peekSection, selectLink, setAnchor } from './svelte/state/ui.svelte.js';
 import { shownPlace, tagHtml } from './widget-tag.js';
 import { editorWhere } from './lib/editor-name.js';
 import { HEADER } from '../render/files.js';

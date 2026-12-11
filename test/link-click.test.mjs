@@ -32,12 +32,12 @@ test('F108: a click on a link in the selected Text edits it there and opens its 
 });
 
 test('F108: the link box address field has the focus (its address selected) when it opens', () => {
-  const tb = read('editor/svelte/WidgetToolbar.svelte');
+  const tb = read('editor/svelte/widgets/WidgetToolbar.svelte');
   // (LinkField.focus(): the input with its text selected, else the page list's button)
   const open = tb.slice(tb.indexOf('function openLink('), tb.indexOf('function saveLink'));
   assert.match(open, /tick\(\)\.then\(\(\) => linkField\?\.focus\(\)\);/);
   assert.match(tb, /bind:this=\{linkField\}/);
-  const lf = read('editor/svelte/LinkField.svelte');
+  const lf = read('editor/svelte/fields/LinkField.svelte');
   assert.match(lf, /export function focus\(\) \{[^}]*input\.field__input[^}]*button\.select[^}]*\.select\?\.\(\)/s);
 });
 
@@ -68,7 +68,7 @@ test("F107: a link saved as the editor's preview address is marked, and one clic
     read('editor/preview-pointer.js'),
     /return body && id && !moved \? \{ a, body \} : null;/,
   );
-  const tb = read('editor/svelte/WidgetToolbar.svelte');
+  const tb = read('editor/svelte/widgets/WidgetToolbar.svelte');
   // (its box empties a preview address: link-paste.test.mjs F50)
   // (an unsafe address is LinkField's own error row: link-field.test.mjs)
   assert.match(
@@ -98,7 +98,7 @@ test('G12: a locked Header or Footer takes no click; it opens from the pages lis
   const b = read('editor/preview-runtime.js');
   assert.doesNotMatch(b, /__ed-part-open/);
   // nor Esc: Done is the way out
-  assert.doesNotMatch(read('editor/svelte/App.svelte'), /lockPart/);
+  assert.doesNotMatch(read('editor/svelte/shell/App.svelte'), /lockPart/);
   // open: a click outside it does nothing (Done locks it)
   assert.match(
     read('editor/preview-pointer.js'),
@@ -114,7 +114,7 @@ test('F115: Ctrl+K opens the link box from the editor window too, every rich-tex
   // the preview forwards Ctrl+K (keys.js isShortcut, used by preview-edit.js attach())
   assert.match(read('editor/keys.js'), /\^\[sezyk\]\$/);
   assert.match(read('editor/preview-edit.js'), /import \{ isShortcut \} from '\.\/keys\.js';/);
-  const tb = read('editor/svelte/WidgetToolbar.svelte');
+  const tb = read('editor/svelte/widgets/WidgetToolbar.svelte');
   assert.match(tb, /window\.addEventListener\('keydown', onKey, true\)/);
   assert.match(tb, /e\.key\.toLowerCase\(\) !== 'k'/);
 });

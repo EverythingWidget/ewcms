@@ -1,6 +1,6 @@
 // For test/live-copy.test.mjs: a widget read the way the widget pop-up reads it, in a $derived,
 // and what a field shows from inside it (its config.columns), run by real Svelte reactivity.
-import { createLive } from '../../src/editor/svelte/live.svelte.js';
+import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 
 /**
  * read(live): the widget object. flush: the client runtime's (svelte's own entry is its server

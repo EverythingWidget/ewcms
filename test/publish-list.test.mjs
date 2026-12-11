@@ -45,7 +45,7 @@ test('publish list: sizes and the default commit message', () => {
 
 test('Publish window: only content files give the message names (others are counted)', () => {
   const src = fs.readFileSync(
-    new URL('../src/editor/svelte/PublishDialog.svelte', import.meta.url),
+    new URL('../src/editor/svelte/dialogs/PublishDialog.svelte', import.meta.url),
     'utf8',
   );
   assert.match(src, /\.filter\(\(f\) => f\.name\)\.map\(\(f\) => f\.name\)/);

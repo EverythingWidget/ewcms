@@ -3,9 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { svelteNames, sveltePath } from './helpers/svelte-files.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const svelte = (n) => read(`src/editor/svelte/${n}.svelte`);
+const svelte = (n) => read(sveltePath(`${n}.svelte`));
 const scss = read('src/editor/styles/editor.scss');
 
 test('the dot is unsaved: yellow (the top bar\'s), the prop and class named unsaved', () => {
@@ -14,7 +15,7 @@ test('the dot is unsaved: yellow (the top bar\'s), the prop and class named unsa
   for (const n of ['Field', 'Collapsible', 'LinkField', 'SourceField', 'ListItemRow', 'SectionCard'])
     assert.match(svelte(n), /^\s+unsaved = (false|undefined),$/m, n);
   const dir = new URL('../src/editor/svelte/', import.meta.url);
-  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.svelte'))) {
+  for (const f of svelteNames().filter((f) => f.endsWith('.svelte'))) {
     const src = fs.readFileSync(new URL(f, dir), 'utf8');
     assert.doesNotMatch(src, /\bchanged=\{|is-changed|changed-dot/, f);
   }

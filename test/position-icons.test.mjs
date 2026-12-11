@@ -20,7 +20,7 @@ test('the text widget stays editable in the preview (inline)', () => {
 });
 
 test('Position: bars for one axis (trigger and cells), the dot grid for both', () => {
-  const src = read('src/editor/svelte/Position.svelte');
+  const src = read('src/editor/svelte/fields/Position.svelte');
   assert.match(src, /\{#snippet bars\(i, size\)\}/);
   assert.match(src, /\{@render bars\(at, 12\)\}/);
   assert.match(src, /\{@render bars\(/);

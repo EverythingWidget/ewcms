@@ -49,7 +49,7 @@ test("a List's items rendered with a context with routes: no false warning", () 
 test('#81: a page whose folder has ownPage:false resolves the same in the Inspector context (live.ctx) as in the render context', async () => {
   const { readContentDir } = await import('../src/cli/content.mjs');
   const { createStore } = await import('../src/editor/store.js');
-  const { createLive } = await import('../src/editor/svelte/live.svelte.js');
+  const { createLive } = await import('../src/editor/svelte/state/live.svelte.js');
   const files = readContentDir(new URL('./fixtures/site-b', import.meta.url).pathname);
   files['pages/pag-evsk.json'] = { ...files['pages/pag-evsk.json'], ownPage: false };
   const store = createStore();

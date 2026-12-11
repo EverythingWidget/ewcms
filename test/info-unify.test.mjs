@@ -4,14 +4,15 @@
 // (tone, align, width).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const sources = readdirSync(DIR)
+const sources = svelteNames()
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => [f, read(DIR + f)]);
-const others = sources.filter(([f]) => f !== 'InfoHelp.svelte' && f !== 'Popover.svelte');
+const others = sources.filter(([f]) => f !== 'controls/InfoHelp.svelte' && f !== 'controls/Popover.svelte');
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const styles = (s) =>
   (s.match(/<style[\s\S]*?<\/style>/) || [''])[0]
@@ -19,9 +20,9 @@ const styles = (s) =>
     .replace(/^\s*\/\/.*$/gm, '');
 
 test('InfoHelp uses Popover tone="info"; its own place() and .info-help__note shell are gone', () => {
-  const s = read(DIR + 'InfoHelp.svelte');
+  const s = read(DIR + 'controls/InfoHelp.svelte');
   const m = markup(s);
-  assert.match(m, /import Popover from '\.\/Popover\.svelte'/);
+  assert.match(m, /import Popover from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Popover\.svelte'/);
   assert.match(m, /tone="info"/);
   assert.match(m, /width=\{232\}/);
   assert.doesNotMatch(m, /function place\s*\(/);

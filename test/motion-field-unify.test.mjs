@@ -8,19 +8,19 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
 const FILES = [
-  'MotionField.svelte',
-  'WidgetMotion.svelte',
-  'AnimEditor.svelte',
-  'MotionGroups.svelte',
-  'EntranceCurtain.svelte',
-  'EntranceFade.svelte',
-  'EntrancePageCurtain.svelte',
-  'EntranceCard.svelte',
-  'EntranceCurtainTimeline.svelte',
-  'ScrollBackdrop.svelte',
-  'ScrollBackdropCard.svelte',
-  'PageMotionPanel.svelte',
-  'AnimationsPanel.svelte',
+  'animations/MotionField.svelte',
+  'widgets/WidgetMotion.svelte',
+  'animations/AnimEditor.svelte',
+  'animations/MotionGroups.svelte',
+  'animations/EntranceCurtain.svelte',
+  'animations/EntranceFade.svelte',
+  'animations/EntrancePageCurtain.svelte',
+  'animations/EntranceCard.svelte',
+  'animations/EntranceCurtainTimeline.svelte',
+  'content/ScrollBackdrop.svelte',
+  'content/ScrollBackdropCard.svelte',
+  'content/PageMotionPanel.svelte',
+  'animations/AnimationsPanel.svelte',
 ];
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 
@@ -44,8 +44,8 @@ test('no motion, entrance or backdrop component writes .f chrome or a type=range
 });
 
 test('MotionField is a Field caller: kinds map onto Field, EasePicker and SegmentedControl', () => {
-  const mf = read(DIR + 'MotionField.svelte');
-  assert.match(mf, /import Field from '\.\/Field\.svelte'/);
+  const mf = read(DIR + 'animations/MotionField.svelte');
+  assert.match(mf, /import Field from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Field\.svelte'/);
   assert.match(mf, /type="number"/);
   assert.match(mf, /class="field__pair"/);
   assert.match(mf, /<EasePicker/);
@@ -61,7 +61,7 @@ test('the duration + ease pair is one grid, 1fr 2fr, Field number with steppers 
     /\.field__pair \{[^}]*display: grid;[^}]*grid-template-columns: 1fr 2fr;[^}]*gap: var\(--space-2\);/,
   );
   assert.doesNotMatch(css, /\.f__pair\b/);
-  const mf = read(DIR + 'MotionField.svelte');
+  const mf = read(DIR + 'animations/MotionField.svelte');
   assert.match(mf, /<div class="field__pair">[\s\S]*?type="number"[\s\S]*?<EasePicker/);
   // steppers stay (1/4 was too small); the inner Field is a number, not a bare text input
   assert.doesNotMatch(mf, /nf__steps[\s\S]{0,40}display:\s*none/);

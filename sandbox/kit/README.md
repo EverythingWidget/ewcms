@@ -42,13 +42,13 @@ widget rows), that component's own styles, read from its source and compiled in 
 
 The real components that read the editor's state (the pages list, the About card, the
 section cards' selection) draw made-up state from `EditorState`. It sets the real `ui` and
-update state (`src/editor/svelte/ui.svelte.js`, `update.svelte.js`) and builds the page menu
+update state (`src/editor/svelte/state/ui.svelte.js`, `update.svelte.js`) and builds the page menu
 with the editor's own `src/editor/lib/page-entries.js`, so nothing is copied:
 
 ```svelte
 <script>
   import { EditorState } from '../kit/index.js';
-  import PagesList from '../../src/editor/svelte/PagesList.svelte';
+  import PagesList from '../../src/editor/svelte/content/PagesList.svelte';
   const actions = { pickTarget() {}, setPanel() {}, pagesOp: async () => ({}) };
 </script>
 

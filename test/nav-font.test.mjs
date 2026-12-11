@@ -79,7 +79,7 @@ test('guard: the chrome never writes the nav chain by hand (only $nav-font)', ()
 });
 
 test('the Typography panel shows it after Display and Body, with its own placeholder and the shared reset', () => {
-  const panel = read('src/editor/svelte/ThemePanel.svelte');
+  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
   assert.match(panel, /`Same as \$\{style\} \(\$\{roleFontName\(role\)\}\)`/); // Same as Label (<font>)
   assert.match(panel, /TYPE_ROLE_FOLLOWS\[role\]/);
   assert.match(panel, /reset=\{roleReset\(role\)\}/);

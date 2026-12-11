@@ -1,4 +1,4 @@
-// The shared Slider field (Slider.svelte, a Field of type="slider"): its numbers (lib/slider.js),
+// The shared Slider field (Slider.svelte, a Field of type="slider"): its numbers (svelte/controls/slider.js),
 // its one-row, fixed-box look, and the guard: no hand-written range input or role="slider"
 // anywhere in the editor but the two sliders that keep their own (docs/building-blocks.md).
 import { test } from 'node:test';
@@ -12,7 +12,7 @@ import {
   snap,
   typedValue,
   valueAt,
-} from '../src/editor/lib/slider.js';
+} from '../src/editor/svelte/controls/slider.js';
 
 const read = (f) => readFileSync(f, 'utf8');
 const shade = { min: 0, max: 100, step: 1 };
@@ -64,7 +64,7 @@ test('typed text: a number (comma or %), snapped; anything else nothing', () => 
 });
 
 test('the look: a track, a 4-character mono box, the unit outside it; no opacity', () => {
-  const s = read('src/editor/svelte/Slider.svelte');
+  const s = read('src/editor/svelte/controls/Slider.svelte');
   assert.match(s, /role="slider"/);
   assert.match(s, /grid-template-columns: minmax\(0, 1fr\) auto auto;/);
   const box = s.match(/:global\(\.slider__box\) \{[^}]*\}/)[0];
@@ -76,7 +76,7 @@ test('the look: a track, a 4-character mono box, the unit outside it; no opacity
   // hex only in the token file
   assert.doesNotMatch(s.split('<style')[1], /#[0-9a-f]{3,8}\b/i);
   // Field renders it, never as a half row's label element
-  const f = read('src/editor/svelte/Field.svelte');
+  const f = read('src/editor/svelte/fields/Field.svelte');
   assert.match(f, /\{:else if type === 'slider'\}\s*<Slider /);
   assert.match(f, /type !== 'slider' && disabled && 'is-disabled'/);
 });
@@ -93,9 +93,9 @@ const files = (dir) =>
 
 test('guard: no hand-written slider but the shared one, the color picker and the curtain timeline', () => {
   const OWN = [
-    'src/editor/svelte/Slider.svelte',
-    'src/editor/svelte/ColorPicker.svelte',
-    'src/editor/svelte/EntranceCurtainTimeline.svelte',
+    'src/editor/svelte/controls/Slider.svelte',
+    'src/editor/svelte/fields/ColorPicker.svelte',
+    'src/editor/svelte/animations/EntranceCurtainTimeline.svelte',
   ];
   const range = /type=["'{]?\s*["']?range\b|role=["']slider["']/;
   const found = files('src/editor/')

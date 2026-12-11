@@ -2,20 +2,21 @@
 // hand-written error line under a field. Behaviour: error-row.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const files = readdirSync(DIR).filter((f) => f.endsWith('.svelte'));
+const files = svelteNames().filter((f) => f.endsWith('.svelte'));
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 
 // (the toolbar's link box shows its error through LinkField, a Field)
-const CALLERS = ['Field.svelte', 'WidgetSource.svelte'];
+const CALLERS = ['fields/Field.svelte', 'widgets/WidgetSource.svelte'];
 
 test('ErrorRow is the one field-error row: callers import it, and it is the Hint + grow', () => {
-  const row = read(DIR + 'ErrorRow.svelte');
-  assert.match(row, /import Hint from '\.\/Hint\.svelte'/);
-  assert.match(row, /import \{ grow \} from '\.\.\/lib\/grow\.js'/);
+  const row = read(DIR + 'controls/ErrorRow.svelte');
+  assert.match(row, /import Hint from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Hint\.svelte'/);
+  assert.match(row, /import \{ grow \} from '\.\.\/\.\.\/lib\/grow\.js'/);
   assert.match(row, /transition:grow/);
   assert.match(row, /<Hint tone="error" flush>/);
   assert.match(row, /display: flow-root/);
@@ -23,7 +24,7 @@ test('ErrorRow is the one field-error row: callers import it, and it is the Hint
   assert.match(row, /\{#if text\}/);
   for (const f of CALLERS) {
     const s = read(DIR + f);
-    assert.match(s, /import ErrorRow from '\.\/ErrorRow\.svelte'/, f);
+    assert.match(s, /import ErrorRow from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ErrorRow\.svelte'/, f);
     assert.match(s, /<ErrorRow\b/, f);
   }
 });
@@ -37,13 +38,13 @@ test('no reserved error slot, no hand-written field-error line', () => {
     assert.doesNotMatch(s, /\.error-slot\b/, `${f}: .error-slot rule`);
     assert.doesNotMatch(s, /\.widget-toolbar__err\b/, `${f}: .widget-toolbar__err rule`);
   }
-  assert.doesNotMatch(read(DIR + 'GroupFields.svelte'), /min-height:\s*32px/);
+  assert.doesNotMatch(read(DIR + 'fields/GroupFields.svelte'), /min-height:\s*32px/);
 });
 
 test('every field errorHint is Field’s error prop (ErrorRow), not a sibling Hint', () => {
-  const groups = read(DIR + 'GroupFields.svelte');
+  const groups = read(DIR + 'fields/GroupFields.svelte');
   assert.match(groups, /error=\{f\.errorHint \? f\.errorHint\(/);
   assert.doesNotMatch(code(groups), /<Hint\b/);
-  assert.match(read(DIR + 'Field.svelte'), /error = ''/);
-  assert.match(read(DIR + 'Field.svelte'), /<ErrorRow message=\{error\} \/>/);
+  assert.match(read(DIR + 'fields/Field.svelte'), /error = ''/);
+  assert.match(read(DIR + 'fields/Field.svelte'), /<ErrorRow message=\{error\} \/>/);
 });

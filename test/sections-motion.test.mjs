@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const src = (f) => readFileSync(new URL(`../src/editor/svelte/${f}`, import.meta.url), 'utf8');
 
 test('Popover: the tip is on by default; tip={false} opts out', () => {
-  const pop = src('Popover.svelte');
+  const pop = src('controls/Popover.svelte');
   assert.match(pop, /width = 190,\s*min = 190,/);
   assert.match(pop, /tip = true,/);
   // the tip's classes and its place only with tip
@@ -43,21 +43,21 @@ test('Popover: the tip is on by default; tip={false} opts out', () => {
   assert.match(pop, /\.popover\.has-tip::after \{[^}]*background: var\(--surface\);/);
   // no caller needs to pass tip (on by default); tip={false} is the opt-out
   for (const f of [
-    'EasePicker.svelte',
-    'Select.svelte',
-    'ColorSlot.svelte',
-    'ColorPickerPopover.svelte',
-    'Position.svelte',
-    'WidgetLayout.svelte',
-    'ColorElement.svelte',
-    'WidgetMotion.svelte',
+    'animations/EasePicker.svelte',
+    'controls/Select.svelte',
+    'fields/ColorSlot.svelte',
+    'fields/ColorPickerPopover.svelte',
+    'fields/Position.svelte',
+    'widgets/WidgetLayout.svelte',
+    'fields/ColorElement.svelte',
+    'widgets/WidgetMotion.svelte',
   ])
     if (existsSync(new URL(`../src/editor/svelte/${f}`, import.meta.url)))
       assert.doesNotMatch(src(f), /<Popover[^>]*\btip\b/, f);
 });
 
 test("the widget's motion: Animation and its info popover, no From/To, Target or switches", () => {
-  const wm = src('WidgetMotion.svelte');
+  const wm = src('widgets/WidgetMotion.svelte');
   // the info button: 32px, its room kept, disabled without an animation
   assert.match(
     wm,
@@ -79,7 +79,7 @@ test("the widget's motion: Animation and its info popover, no From/To, Target or
 });
 
 test('timing: its own values and Customize timing; the reset arrow, dimmed inherited values', () => {
-  const wm = src('WidgetMotion.svelte');
+  const wm = src('widgets/WidgetMotion.svelte');
   // only what the widget sets, the rest behind the link (kept open or closed)
   assert.match(wm, /const timingOpen = \$derived\(!!ui\.sections\['motion:timing'\]\);/);
   assert.match(wm, /return timingOpen \|\| own\(def\);/);
@@ -96,12 +96,12 @@ test('timing: its own values and Customize timing; the reset arrow, dimmed inher
   assert.match(wm, /reset=\{\{[\s\S]*?on: mine[\s\S]*?run: \(\) => reset\(def\)/);
   assert.match(wm, /unsaved=\{unsavedOf\(def\)\}/);
   assert.doesNotMatch(wm, /cyan|--c-accent-2/);
-  const field = src('Field.svelte');
+  const field = src('fields/Field.svelte');
   assert.match(field, /inert=\{view === 'inherit'\}/);
   assert.match(field, /view === 'inherit' && 'is-inherit'/);
   assert.match(field, /view === 'dim' && 'is-dim'/);
   assert.match(
-    src('MotionField.svelte'),
+    src('animations/MotionField.svelte'),
     /view=\{mine \? 'edit' : 'dim'\}|view=\{custom \? 'edit' : 'inherit'\}|\{view\}/,
   );
   // the Scroll field: after Scroll start and Scrub, only with them; always bright, no reset or dot
@@ -118,7 +118,7 @@ test('timing: its own values and Customize timing; the reset arrow, dimmed inher
 });
 
 test('a widget row: its animation tag, the chevron column only with elements, Replay; its motion in its card', () => {
-  const row = src('WidgetRow.svelte');
+  const row = src('widgets/WidgetRow.svelte');
   assert.match(row, /<span class="widget-row__anim">\{motion\.animation \|\| 'none'\}<\/span>/);
   // the chevron's 16px column only on a row with animated elements: an empty one is a fake gap
   assert.match(row, /\{#if motion\?\.elements\}\s*<span class="widget-row__disclosure">\s*<button/);
@@ -137,16 +137,16 @@ test('a widget row: its animation tag, the chevron column only with elements, Re
   // still a drag row (list-drag: [data-row]); the pop-up finds its row (.widget-row__card[data-widget-row])
   assert.match(row, /<li\s+class=\{\['widget-row'[\s\S]*?data-row/);
   assert.match(row, /class=\{\[\s*'widget-row__card',[\s\S]*?\]\}\s*data-widget-row=\{widget\?\.id\}/);
-  const sc = src('SectionCard.svelte');
+  const sc = src('sections/SectionCard.svelte');
   assert.match(sc, /onreplay: \(\) => w\?\.el && motion\.bridge\.replayOne\(w\.el\)/);
   assert.match(sc, /after=\{mo\?\.expanded && mo\.elements \? elements : undefined\}/);
   assert.match(sc, /expanded: !!ui\.sections\[elsKey\(widget\.id\)\]/);
   // the template editor's cards have no motion
-  assert.doesNotMatch(src('TemplatePanel.svelte'), /motion=\{/);
+  assert.doesNotMatch(src('templates/TemplatePanel.svelte'), /motion=\{/);
 });
 
 test('animated elements: under their widget, each with its motion editor', () => {
-  const me = src('MotionElements.svelte');
+  const me = src('animations/MotionElements.svelte');
   assert.match(me, /onclick=\{\(\) => open\(el\)\}/);
   assert.match(
     me,
@@ -154,7 +154,7 @@ test('animated elements: under their widget, each with its motion editor', () =>
   );
   assert.match(me, /\.motion-elements--nested \{\s*margin: var\(--space-1\) 0 0 40px;/);
   // the editor's back button closes it (no preview pick any more)
-  const ae = src('AnimEditor.svelte');
+  const ae = src('animations/AnimEditor.svelte');
   assert.match(ae, /aria-label="Back to the elements"[\s\S]*?onclick=\{clearAnim\}\s*\/>/);
   assert.doesNotMatch(ae, /pickElement/);
   assert.equal(
@@ -166,7 +166,7 @@ test('animated elements: under their widget, each with its motion editor', () =>
 
 test("a widget card's motion: 4px under its row, 12px at the sides and below", () => {
   assert.match(
-    src('WidgetMotion.svelte'),
+    src('widgets/WidgetMotion.svelte'),
     /\.widget-motion \{[^}]*padding: var\(--space-1\) var\(--space-3\) var\(--space-3\);/,
   );
 });
@@ -179,11 +179,11 @@ test("opening and closing a widget card and its element list: the Collapsible's 
   );
   assert.match(g, /import \{ T \} from '\.\.\/ui-tokens\.js';/);
   assert.match(g, /import \{ cubicOut \} from 'svelte\/easing';/); // power2.out's curve
-  assert.match(src('Collapsible.svelte'), /gsap\.fromTo\([\s\S]{0,200}\.\.\.OPEN,/);
-  assert.doesNotMatch(src('Collapsible.svelte'), /duration: 0\.25/);
+  assert.match(src('controls/Collapsible.svelte'), /gsap\.fromTo\([\s\S]{0,200}\.\.\.OPEN,/);
+  assert.doesNotMatch(src('controls/Collapsible.svelte'), /duration: 0\.25/);
   // only its own height moves (a flow-root body: its margins inside, measured whole)
-  assert.match(src('WidgetRow.svelte'), /import \{ grow \} from '\.\.\/lib\/grow\.js';/);
-  assert.match(src('WidgetRow.svelte'), /\.widget-row__body,\s*\.widget-row__after \{[^}]*display: flow-root;/);
+  assert.match(src('widgets/WidgetRow.svelte'), /import \{ grow \} from '\.\.\/\.\.\/lib\/grow\.js';/);
+  assert.match(src('widgets/WidgetRow.svelte'), /\.widget-row__body,\s*\.widget-row__after \{[^}]*display: flow-root;/);
   const realMatch = globalThis.matchMedia;
   try {
     const { grow, OPEN } = await import('../src/editor/lib/grow.js');

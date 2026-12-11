@@ -2,7 +2,7 @@ import { COLS, MCOLS } from '../render/layout/index.js';
 import { resolveRows } from '../render/layout/flow.js';
 import { boxOf, linesOf, rectOf } from '../render/layout/geometry.js';
 import { clampDelta, hits, selectedIds } from './multi-select.js';
-import { setAnchor } from './svelte/ui.svelte.js';
+import { setAnchor } from './svelte/state/ui.svelte.js';
 
 export function createOverlaySelect(ctx) {
   const {

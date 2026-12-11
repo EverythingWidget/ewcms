@@ -52,5 +52,5 @@ test('unsaved edits kept over a dev-server reload, put back as one undo step', (
 test('content writes never full-reload', () => {
   const plugin = read('src/cli/vite-plugin-static-site.mjs');
   assert.match(plugin, /if \(content\) return \[\];/);
-  assert.match(read('src/editor/svelte/App.svelte'), /!keptForReload\(\)/);
+  assert.match(read('src/editor/svelte/shell/App.svelte'), /!keptForReload\(\)/);
 });

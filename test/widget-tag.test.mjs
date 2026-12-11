@@ -32,8 +32,8 @@ test('tag: size and place only, a changed part highlighted while dragged', () =>
 });
 
 test('the tag shows the place; the pop-up links to the leader', () => {
-  assert.match(src('svelte/WidgetLayout.svelte'), /label="Follows"/);
-  assert.match(src('svelte/WidgetLayout.svelte'), /\{leader\}, gap \{link\.gap\}/);
+  assert.match(src('svelte/widgets/WidgetLayout.svelte'), /label="Follows"/);
+  assert.match(src('svelte/widgets/WidgetLayout.svelte'), /\{leader\}, gap \{link\.gap\}/);
   assert.match(src('overlay.js'), /tagHtml\(\s*dragging \? S\.drag\.pos : shownPlace\(sel, S\.win\)/);
 });
 
@@ -72,7 +72,7 @@ test("the toolbar size badge shows the widget's place after its size, as row×co
   assert.equal(`${video.size} · ${video.pos}`, '60×34 · 39×1');
   const map = tagParts({ col: 1, span: 60, row: 1, rows: 34 });
   assert.equal(`${map.size} · ${map.pos}`, '60×34 · 1×1');
-  const bar = src('svelte/WidgetToolbar.svelte');
+  const bar = src('svelte/widgets/WidgetToolbar.svelte');
   assert.match(bar, /`\${t\.size} · \${t\.pos}`/);
 });
 

@@ -180,22 +180,22 @@ test('editor: Inherit is the left-out missing option; Also needs is not in the p
   assert.deepEqual(TEMPLATE_MISSING[0], ['', 'Inherit']);
   assert.deepEqual(TEMPLATE_MISSING[1], ['hide', 'Hide']);
   assert.deepEqual(TEMPLATE_MISSING[2], ['show', 'Show empty']);
-  const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
+  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
   assert.match(fields, /<MissingField/);
   assert.match(fields, /options=\{TEMPLATE_MISSING\}/);
   assert.doesNotMatch(fields, /Also needs|needsValue|needsFrom|config\/needs/);
   assert.doesNotMatch(
-    read('src/editor/svelte/TemplatePanel.svelte'),
+    read('src/editor/svelte/templates/TemplatePanel.svelte'),
     /Also needs|needsValue|needsFrom|config\/needs/,
   );
-  const gf = read('src/editor/svelte/GroupFields.svelte');
+  const gf = read('src/editor/svelte/fields/GroupFields.svelte');
   assert.doesNotMatch(gf, /Also needs|needsValue|needsFrom|needsPtr/);
   assert.doesNotMatch(read('src/editor/lib/item-template.js'), /needsValue|needsFrom/);
 });
 
 test('a text line with no property shows its text in the chips box (was empty)', async () => {
   const { parseHTML: ph } = await import('linkedom');
-  const { renderSegments } = await import('../src/editor/lib/segments-input.js');
+  const { renderSegments } = await import('../src/editor/svelte/fields/segments-input.js');
   const { document } = ph('<div id="x"></div>');
   const el = document.getElementById('x');
   renderSegments(el, [{ t: 'Placeholder' }], new Set());

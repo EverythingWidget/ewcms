@@ -31,10 +31,10 @@ test('a typed Custom row count applies (no clamp to the old value)', () => {
 });
 
 test('Custom starts from the rows the preview shows (--frows), not the stored guess', () => {
-  const s = src('svelte/SectionSettings.svelte');
+  const s = src('svelte/sections/SectionSettings.svelte');
   assert.match(s, /--frows/);
   assert.match(s, /min: s\.rows\?\.min \|\| shownRows\(s, false\) \|\| rowsOf\(s\)/);
-  assert.match(src('svelte/SectionPopup.svelte'), /<SectionSettings \{live\} \{bridge\}/);
+  assert.match(src('svelte/sections/SectionPopup.svelte'), /<SectionSettings \{live\} \{bridge\}/);
 });
 
 test('a fixed-rows widget whose text spills: the section (not custom) reaches it', () => {

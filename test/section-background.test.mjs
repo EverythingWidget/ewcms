@@ -205,7 +205,7 @@ test('the pop-up: Layout | Style tabs, the last one kept for every section', () 
   assert.equal(sectionTabOf({}), 'layout');
   assert.equal(sectionTabOf({ [SECTION_TAB_KEY]: 'style' }), 'style');
   assert.equal(sectionTabOf({ [SECTION_TAB_KEY]: 'motion' }), 'layout');
-  const pop = read('src/editor/svelte/SectionPopup.svelte');
+  const pop = read('src/editor/svelte/sections/SectionPopup.svelte');
   assert.match(pop, /<Tabs[\s\S]*tabs=\{SECTION_TABS\}[\s\S]*onpick=\{pickTab\}/);
   assert.match(pop, /const pickTab = \(v\) => \(ui\.sections\[SECTION_TAB_KEY\] = v\);/);
   assert.match(pop, /<SectionSettings \{live\} \{bridge\} \{file\} \{at\} \{sections\} \/>/);

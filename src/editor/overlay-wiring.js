@@ -7,8 +7,8 @@ import {
   selectSection,
   closePopup,
   openPopup,
-} from './svelte/ui.svelte.js';
-import { undoToast, toast } from './svelte/toasts.svelte.js';
+} from './svelte/state/ui.svelte.js';
+import { undoToast, toast } from './svelte/state/toasts.svelte.js';
 import { COLS } from '../render/layout/grid.js';
 import { MENU_ID, headerRowsOf, placeMenu } from './header-menu.js';
 import { targetFile } from './layout-sync.js';

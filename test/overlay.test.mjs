@@ -252,7 +252,7 @@ test('a section card hovered keeps the selected widget\'s box, handles and grid'
   assert.match(ov, /const arrange = arranging\(\);/);
   assert.doesNotMatch(ov, /arranging\(\) && !peeking/);
   assert.doesNotMatch(ov, /is-peeking/);
-  const bar = read('src/editor/svelte/WidgetToolbar.svelte');
+  const bar = read('src/editor/svelte/widgets/WidgetToolbar.svelte');
   assert.match(bar, /const shown = \$derived\(!!\(where && widget && pos\)\)/);
   assert.doesNotMatch(bar, /!peeking/);
 });

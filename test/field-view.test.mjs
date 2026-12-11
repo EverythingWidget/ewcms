@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { atLimit, stepNumber } from '../src/editor/lib/number-step.js';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const field = read('src/editor/svelte/Field.svelte');
+const field = read('src/editor/svelte/fields/Field.svelte');
 const css = read('src/editor/styles/editor.scss');
 
 test('view is edit, read, inherit or dim; inherit and dim do not use disabled on the field', () => {

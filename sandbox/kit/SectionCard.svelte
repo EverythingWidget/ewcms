@@ -11,7 +11,7 @@
   Buttons rest at 30% (a hidden widget's eye-slash 100%, ⋯ while its menu is open), as built.
 -->
 <script>
-  import RealCard from '../../src/editor/svelte/SectionCard.svelte';
+  import RealCard from '../../src/editor/svelte/sections/SectionCard.svelte';
   import { FILE } from './sample.js';
 
   let {

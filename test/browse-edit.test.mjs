@@ -42,7 +42,7 @@ test('setMode: browse or edit only, and the preview is told what its clicks did 
 });
 
 test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then browses', () => {
-  const app = src('svelte/App.svelte');
+  const app = src('svelte/shell/App.svelte');
   const head = app.slice(app.indexOf('<header class="app__head">'), app.indexOf('</header>'));
   assert.match(head, /class="app__actions"/);
   assert.match(head, /class="app__pending"/);
@@ -70,7 +70,7 @@ test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then b
 });
 
 test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo / redo only in edit, last', () => {
-  const app = src('svelte/App.svelte');
+  const app = src('svelte/shell/App.svelte');
   const foot = app.slice(app.indexOf('<footer class="app__foot">'), app.indexOf('</footer>'));
   assert.match(app, /\['desktop', 'Desktop', 'desktop'\]/);
   assert.match(app, /\['phone', 'Phone', 'mobile-screen-button'\]/);
@@ -90,7 +90,7 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
     at.join(' '),
   );
   assert.match(
-    src('svelte/SegmentedControl.svelte'),
+    src('svelte/controls/SegmentedControl.svelte'),
     /\.segmented-control--icon \.segmented-control__btn\)? \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
   );
   // Sources and Media open from the areas' list only (AreaList.svelte), not from here
@@ -98,12 +98,12 @@ test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo /
 });
 
 test('pages list: no edit pens (their 24px slot kept), the page in the preview is the active row (A2)', () => {
-  const list = src('svelte/PagesList.svelte');
+  const list = src('svelte/content/PagesList.svelte');
   assert.doesNotMatch(list, /pen-to-square/);
   assert.match(list, /active=\{isActive\(r\)\}/);
   assert.match(list, /sel=\{sel === r\.id\}/);
   assert.match(
-    src('svelte/PageRow.svelte'),
+    src('svelte/content/PageRow.svelte'),
     /&\.is-active \{\s*background: color-mix\(\s*in srgb,\s*var\(--c-page-accent\) 9%,\s*color-mix\(in srgb, var\(--c-text\) 14%, var\(--c-page-card\)\)\s*\);/,
   );
   // browse: a click only selects and shows; Header or Footer open for editing (F114)

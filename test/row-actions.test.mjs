@@ -5,15 +5,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const mixin = read('src/editor/styles/_mixins.scss');
 const rows = [
-  'src/editor/svelte/PageRow.svelte',
-  'src/editor/svelte/WidgetRow.svelte',
-  'src/editor/svelte/ListItemRow.svelte',
-  'src/editor/svelte/ListField.svelte',
-  'src/editor/svelte/ImageList.svelte',
+  'src/editor/svelte/content/PageRow.svelte',
+  'src/editor/svelte/widgets/WidgetRow.svelte',
+  'src/editor/svelte/controls/ListItemRow.svelte',
+  'src/editor/svelte/fields/ListField.svelte',
+  'src/editor/svelte/fields/ImageList.svelte',
 ];
 
 test('row-actions is the one mixin for resting row action buttons', () => {
@@ -27,7 +28,7 @@ test('row-actions is the one mixin for resting row action buttons', () => {
 
 test('no hand-written row-action button color outside the mixin', () => {
   const files = [
-    ...readdirSync('src/editor/svelte')
+    ...svelteNames()
       .filter((f) => f.endsWith('.svelte'))
       .map((f) => 'src/editor/svelte/' + f),
     ...readdirSync('src/editor/styles')

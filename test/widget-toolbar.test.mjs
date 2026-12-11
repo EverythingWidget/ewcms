@@ -7,13 +7,13 @@ import { previewDoc } from './helpers/toolbar-preview.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 const bar = readFileSync(
-  new URL('../src/editor/svelte/WidgetToolbar.svelte', import.meta.url),
+  new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
   'utf8',
 );
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('one widget selected: the section toolbar has its actions and a gear; rows have none', () => {
-  const st = src('svelte/SectionToolbar.svelte');
+  const st = src('svelte/sections/SectionToolbar.svelte');
   for (const s of [
     'location-crosshairs',
     'copy',
@@ -23,7 +23,7 @@ test('one widget selected: the section toolbar has its actions and a gear; rows 
     'onclick={openPopup}',
   ])
     assert.ok(st.includes(s), s);
-  const row = src('svelte/WidgetRow.svelte');
+  const row = src('svelte/widgets/WidgetRow.svelte');
   // the row's one button is Replay (its motion, a page's Sections tab): no row actions
   assert.doesNotMatch(row, /onduplicate|ondelete|onshow/);
   assert.equal((row.match(/<Button/g) || []).length, 1);
@@ -31,7 +31,7 @@ test('one widget selected: the section toolbar has its actions and a gear; rows 
 });
 
 test('one widget: toolbar order add, gear, locate, eye, copy, trash; layers only for several', () => {
-  const st = src('svelte/SectionToolbar.svelte');
+  const st = src('svelte/sections/SectionToolbar.svelte');
   const body = st.slice(st.indexOf('{#if group}'), st.indexOf('{:else if addOnly}'));
   const icons = [...body.matchAll(/icon=(?:"([a-z-]+)"|\{allOff \? 'eye-slash' : '(eye)'\})/g)].map(
     (m) => m[2] || m[1],
@@ -50,7 +50,7 @@ test('one widget: toolbar order add, gear, locate, eye, copy, trash; layers only
 });
 
 test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (the + where a widget has it)', () => {
-  const st = src('svelte/SectionToolbar.svelte');
+  const st = src('svelte/sections/SectionToolbar.svelte');
   const body = st.slice(
     st.indexOf('{:else if s}'),
     st.indexOf('{:else}', st.indexOf('{:else if s}')),
@@ -78,12 +78,12 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
 });
 
 test("a section card's title in its own casing; its bar's size, colour and tracking stay", () => {
-  const card = src('svelte/SectionCard.svelte');
+  const card = src('svelte/sections/SectionCard.svelte');
   assert.match(
     card,
     /:global\(\.card\[data-section\^='sec-'\] > \.card__bar\) \{\s*text-transform: none;\s*\}/,
   );
-  const col = src('svelte/Card.svelte');
+  const col = src('svelte/controls/Card.svelte');
   const bar = col.slice(
     col.indexOf('.card__bar {'),
     col.indexOf('> :global(*)', col.indexOf('.card__bar {')),
@@ -96,13 +96,13 @@ test("a section card's title in its own casing; its bar's size, colour and track
 });
 
 test('the marks go into … by the frame width only', () => {
-  const s = src('svelte/WidgetToolbar.svelte');
+  const s = src('svelte/widgets/WidgetToolbar.svelte');
   assert.match(s, /const room = box\.frameRight - box\.frameLeft - 16;/);
   assert.doesNotMatch(s, /Math\.max\(box\.w, 280\)/);
 });
 
 test('every widget gets the toolbar: divider (text only), Auto, its size', () => {
-  const s = src('svelte/WidgetToolbar.svelte');
+  const s = src('svelte/widgets/WidgetToolbar.svelte');
   assert.match(s, /const shown = \$derived\(!!\(where && widget && pos\)\)/);
   assert.match(s, /\{#if hasText\}<span class="widget-toolbar__div"/);
   assert.match(s, /icon="up-down"/);
@@ -138,7 +138,7 @@ test('a pick in the Style dropdown closes it (G4)', () => {
 });
 
 test('the text toolbar menu: out of the flow, over the bar when there is no room under it', () => {
-  const bar = read('src/editor/svelte/WidgetToolbar.svelte');
+  const bar = read('src/editor/svelte/widgets/WidgetToolbar.svelte');
   assert.match(bar, /popUp = need > below && above > below/);
   assert.match(bar, /Math\.min\(stage\.bottom, innerHeight\)/);
   assert.match(bar, /\.widget-toolbar__pop \{[^}]*position: absolute;/);
@@ -150,7 +150,7 @@ test('the widget pop-up: a 2px accent ring in front of a deep drop shadow (its o
     'utf8',
   );
   const pop = readFileSync(
-    new URL('../src/editor/svelte/SettingsPopup.svelte', import.meta.url),
+    new URL('../src/editor/svelte/controls/SettingsPopup.svelte', import.meta.url),
     'utf8',
   );
   assert.match(

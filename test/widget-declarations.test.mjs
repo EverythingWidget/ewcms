@@ -31,18 +31,18 @@ test('the places that checked a widget name ask its declaration instead', () => 
   assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'details']);
   // no widget name compared at all
   for (const f of [
-    'src/editor/svelte/WidgetInspector.svelte',
-    'src/editor/svelte/WidgetsDialog.svelte',
+    'src/editor/svelte/widgets/WidgetInspector.svelte',
+    'src/editor/svelte/dialogs/WidgetsDialog.svelte',
     'src/render/routes.js',
     'src/render/defaults.js',
     'src/editor/layout-ops.js',
-    'src/editor/svelte/TemplatePanel.svelte',
-    'src/editor/svelte/WidgetLayout.svelte',
+    'src/editor/svelte/templates/TemplatePanel.svelte',
+    'src/editor/svelte/widgets/WidgetLayout.svelte',
   ])
     assert.doesNotMatch(code(read(f)), nameCheck, f);
   // the Template editor's rows
-  const twf = code(read('src/editor/svelte/TemplateWidgetFields.svelte'));
-  assert.doesNotMatch(twf, nameCheck, 'TemplateWidgetFields.svelte');
+  const twf = code(read('src/editor/svelte/templates/TemplateWidgetFields.svelte'));
+  assert.doesNotMatch(twf, nameCheck, 'templates/TemplateWidgetFields.svelte');
   assert.match(twf, /widgetType\(w\.type\)\?\.inTemplate\?\.missing/);
   assert.match(twf, /widgetType\(w\.type\)\?\.inTemplate\?\.join/);
   assert.match(twf, /templateFields\(widgetType\(w\.type\)\)/);
@@ -172,7 +172,7 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
     for (const s of d) assert.ok(typeof s === 'string' || Number.isInteger(s.grid), t);
   }
   assert.match(
-    read('src/editor/svelte/WidgetsDialog.svelte'),
+    read('src/editor/svelte/dialogs/WidgetsDialog.svelte'),
     /widgetType\(name\)\?\.drawing \?\? PLAIN/,
   );
 });
@@ -189,7 +189,7 @@ test('the template editor and Layout tab ask the type, not its name', async () =
   }
   assert.equal(widgetType('list').onePerTemplate, undefined);
   assert.equal(widgetType('list').clearsClickable, undefined);
-  const panel = code(read('src/editor/svelte/TemplatePanel.svelte'));
+  const panel = code(read('src/editor/svelte/templates/TemplatePanel.svelte'));
   assert.match(panel, /clearsClickable/);
   assert.match(panel, /noNesting/);
   assert.match(panel, /onePerTemplate/);
@@ -197,7 +197,7 @@ test('the template editor and Layout tab ask the type, not its name', async () =
   const cfg = (key) => widgetType('list').config.find((c) => c.key === key);
   for (const key of Object.keys(CAROUSEL)) assert.equal(cfg(key).default, CAROUSEL[key][0], key);
   assert.equal(cfg('arrangement').writeConfig, withArrangement);
-  const wl = code(read('src/editor/svelte/WidgetLayout.svelte'));
+  const wl = code(read('src/editor/svelte/widgets/WidgetLayout.svelte'));
   assert.match(wl, /c\.writeConfig/);
   assert.doesNotMatch(wl, /CAROUSEL|withArrangement/);
 });

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const app = readFileSync(new URL('../src/editor/svelte/App.svelte', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../src/editor/svelte/shell/App.svelte', import.meta.url), 'utf8');
 
 test('header: Edit / Done and Publish are 32px (--size-control); the row keeps 40px', () => {
   assert.match(app, /<Button\s+data-edit-toggle/);

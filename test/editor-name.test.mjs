@@ -17,7 +17,7 @@ import {
 
 // file → why a storage path is allowed in its visible text
 const ALLOW = {
-  'src/editor/svelte/PubFiles.svelte': 'Publish: the repo paths of the files in the commit',
+  'src/editor/svelte/dialogs/PubFiles.svelte': 'Publish: the repo paths of the files in the commit',
   'src/editor/lib/editor-name.js': 'the naming helper itself (its doc comment and key parsing)',
   'src/editor/server/editor-server.mjs': 'a server console log line, not shown in the editor',
 };

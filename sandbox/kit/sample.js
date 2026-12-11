@@ -4,7 +4,7 @@
  * components that read it (SectionSettings, …).
  */
 import { createStore } from '../../src/editor/store.js';
-import { createLive } from '../../src/editor/svelte/live.svelte.js';
+import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 import { WIDGET_TYPES } from '../../src/widgets/index.js';
 
 export const FILE = 'pages/pag-smph.json';

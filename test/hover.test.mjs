@@ -10,10 +10,10 @@ test('row hover outlines the widget in the preview, and the preview lights the r
   const ov = src('overlay.js');
   assert.match(ov, /ui\.hot\?\.from === 'panel' \? widgetEl\(ui\.hot\.id\)/);
   assert.match(ov, /hotWidget\(id, 'preview'\)/);
-  assert.match(src('svelte/ui.svelte.js'), /ui\.hot = \{ id, from \}/);
-  const card = src('svelte/SectionCard.svelte');
+  assert.match(src('svelte/state/ui.svelte.js'), /ui\.hot = \{ id, from \}/);
+  const card = src('svelte/sections/SectionCard.svelte');
   assert.match(card, /hotWidget\(widget\.id, 'panel'\)/);
-  assert.match(src('svelte/WidgetRow.svelte'), /hot && 'is-hot'/);
+  assert.match(src('svelte/widgets/WidgetRow.svelte'), /hot && 'is-hot'/);
 });
 
 test('a hovered row: no dimming boxes, its outline only; the Ctrl dimming stays', () => {

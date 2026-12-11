@@ -8,7 +8,7 @@ import { loadContent } from '../src/cli/content.mjs';
 import { renderRoute, getRoutes } from '../src/render/render.js';
 import { pageFile } from '../src/render/files.js';
 import { targetFile } from '../src/editor/layout-sync.js';
-import { contentGroups } from '../src/editor/svelte/content-groups.js';
+import { contentGroups } from '../src/editor/svelte/fields/content-groups.js';
 import { createStore } from '../src/editor/store.js';
 import { createLocalDataLayer } from '../src/editor/server/local-data-layer.mjs';
 import { SITE_A } from './fixtures/index.mjs';

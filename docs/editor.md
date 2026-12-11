@@ -173,7 +173,7 @@ panel footer sums up what's left in one line (`Unsaved changes`, `2 changes to p
 ## Refresh and URLs
 
 The URL says where the editor is, so a copied link opens the same screen. The page is the URL's
-path; two params say the rest (`src/editor/svelte/at.js`):
+path; two params say the rest (`src/editor/svelte/state/at.js`):
 
 - `at` is the place underneath: an area and its sub-place. No `at` is the Areas list.
 - `dialog` is the window open on top of it (only the top one).
@@ -205,7 +205,7 @@ An unknown `at` or `dialog` opens the Areas list or nothing, with an error toast
 
 Each area declares its names and sub-places in `areas.js` (`at`), each dialog its own in
 `dialogs.svelte.js` (`URL_DIALOGS`); the router names neither. The URL beats the session. The
-session (sessionStorage, `src/editor/svelte/persist.js`) keeps only small in-place state: scroll
+session (sessionStorage, `src/editor/svelte/state/persist.js`) keeps only small in-place state: scroll
 positions, the selected field, the open sections and the Media filter.
 
 ## Screens and URLs
@@ -218,34 +218,34 @@ synced section editors: that fixture has no templates or synced sections.
 
 | Screen (UI label) | URL (after `/<page>/?edit`) | Main files |
 |---|---|---|
-| Areas list | (none) | `src/editor/areas.js`, `src/editor/svelte/AreaList.svelte` |
-| Pages list | `&at=pages` | `src/editor/svelte/ContentPanel.svelte`, `src/editor/svelte/PagesList.svelte`, `src/editor/svelte/PageRow.svelte` |
-| Page › Sections | `&at=page` | `src/editor/svelte/PageHead.svelte`, `src/editor/svelte/SectionToolbar.svelte`, `src/editor/svelte/SectionsList.svelte`, `src/editor/svelte/SectionCard.svelte`, `src/editor/svelte/WidgetRow.svelte` |
-| Page › Page motion | `&at=page/motion` | `src/editor/svelte/PageMotionPanel.svelte` |
-| Page › Style | `&at=page/style` | `src/editor/svelte/PageStylePanel.svelte` |
-| Header › Menu / Elements / Style | `&at=header` (Menu), `&at=header/elements`, `&at=header/style` | `src/editor/svelte/HeaderPart.svelte`, `src/editor/svelte/ContentPanel.svelte` |
-| Footer | `&at=footer` | `src/editor/svelte/ContentPanel.svelte`, `src/editor/svelte/SectionsList.svelte` |
-| Theme | `&at=theme` | `src/editor/svelte/ThemePanel.svelte` |
-| Theme › Color / Typography / Layout | `&at=theme/color`, `&at=theme/typography`, `&at=theme/layout` | `src/editor/svelte/ThemePanel.svelte`, `src/editor/svelte/ColorElement.svelte` |
-| Theme › Typography › Preview | path `/__type/?edit&at=theme/typography` | `src/editor/svelte/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
-| Templates | `&at=templates` | `src/editor/svelte/TemplatesPanel.svelte`, `src/editor/svelte/PagesList.svelte` |
-| Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/TemplatePanel.svelte`, `src/editor/svelte/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |
-| Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/ContentPanel.svelte`, `src/render/synced-preview.js` |
-| Animations | `&at=animations` | `src/editor/svelte/AnimationsPanel.svelte`, `src/editor/svelte/MotionSettings.svelte`, `src/editor/svelte/EntranceCard.svelte` |
-| Animations › library animation | `&at=animations/<name>` (e.g. `fade-up`) | `src/editor/svelte/AnimLibrary.svelte`, `src/editor/svelte/MotionGroups.svelte` |
-| Site settings | `&at=site-settings` | `src/editor/svelte/SiteSettingsPanel.svelte`, `src/editor/svelte/RedirectSettings.svelte`, `src/editor/svelte/CustomCodeSlots.svelte` |
-| Media window | `&dialog=media`, `&dialog=media/<key>` | `src/editor/svelte/MediaDialog.svelte`, `src/editor/svelte/media.svelte.js` |
-| Sources window | `&dialog=sources`, `&dialog=sources/<source>` | `src/editor/svelte/SourcesDialog.svelte`, `src/editor/svelte/ExplorerSplit.svelte` |
-| Sources › item, › property | `&dialog=sources/<source>/<item>`, `&dialog=sources/<source>/<item>/<property>` | `src/editor/svelte/SourcesDialog.svelte` |
-| About window | `&dialog=about` | `src/editor/svelte/AboutDialog.svelte` |
-| Page settings | `&at=page&dialog=page-settings` (the page in the path) | `src/editor/svelte/PageSettingsDialog.svelte` |
-| Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/FirstRunDialog.svelte` |
-| Publish to GitHub | no URL; click Publish | `src/editor/svelte/PublishDialog.svelte`, `src/editor/svelte/PubFiles.svelte` |
-| Widget types (Add widget), Preview item | `&dialog=widgets`, `&dialog=preview` stay in the URL while open, but a link does not reopen them; open them by their action | `src/editor/svelte/WidgetsDialog.svelte`, `src/editor/svelte/PreviewDialog.svelte` |
-| Add page, Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/AddPageDialog.svelte`, `src/editor/svelte/MakeSyncedDialog.svelte`, `src/editor/svelte/ItemDialog.svelte`, `src/editor/svelte/SaveFailedDialog.svelte`, `src/editor/svelte/UnsavedEditsDialog.svelte` |
-| Widget popup (Content / Layout) | no URL yet; `--preview-dblclick <widget id>` in Edit mode | `src/editor/svelte/WidgetPopup.svelte`, `src/editor/svelte/WidgetInspector.svelte`, `src/editor/svelte/WidgetLayout.svelte` |
-| Section popup (Layout / Style) | no URL yet | `src/editor/svelte/SectionPopup.svelte`, `src/editor/svelte/SectionSettings.svelte`, `src/editor/svelte/SectionStyle.svelte` |
-| Phone preview, Sources › Properties tab | no URL yet (not in #89) | `src/editor/svelte/App.svelte`, `src/editor/svelte/SourceProperties.svelte` |
+| Areas list | (none) | `src/editor/areas.js`, `src/editor/svelte/shell/AreaList.svelte` |
+| Pages list | `&at=pages` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/content/PagesList.svelte`, `src/editor/svelte/content/PageRow.svelte` |
+| Page › Sections | `&at=page` | `src/editor/svelte/content/PageHead.svelte`, `src/editor/svelte/sections/SectionToolbar.svelte`, `src/editor/svelte/sections/SectionsList.svelte`, `src/editor/svelte/sections/SectionCard.svelte`, `src/editor/svelte/widgets/WidgetRow.svelte` |
+| Page › Page motion | `&at=page/motion` | `src/editor/svelte/content/PageMotionPanel.svelte` |
+| Page › Style | `&at=page/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
+| Header › Menu / Elements / Style | `&at=header` (Menu), `&at=header/elements`, `&at=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
+| Footer | `&at=footer` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/sections/SectionsList.svelte` |
+| Theme | `&at=theme` | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Theme › Color / Typography / Layout | `&at=theme/color`, `&at=theme/typography`, `&at=theme/layout` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
+| Theme › Typography › Preview | path `/__type/?edit&at=theme/typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
+| Templates | `&at=templates` | `src/editor/svelte/templates/TemplatesPanel.svelte`, `src/editor/svelte/content/PagesList.svelte` |
+| Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/templates/TemplatePanel.svelte`, `src/editor/svelte/templates/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |
+| Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/content/ContentPanel.svelte`, `src/render/synced-preview.js` |
+| Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/svelte/animations/MotionSettings.svelte`, `src/editor/svelte/animations/EntranceCard.svelte` |
+| Animations › library animation | `&at=animations/<name>` (e.g. `fade-up`) | `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
+| Site settings | `&at=site-settings` | `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
+| Media window | `&dialog=media`, `&dialog=media/<key>` | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
+| Sources window | `&dialog=sources`, `&dialog=sources/<source>` | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
+| Sources › item, › property | `&dialog=sources/<source>/<item>`, `&dialog=sources/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
+| About window | `&dialog=about` | `src/editor/svelte/dialogs/AboutDialog.svelte` |
+| Page settings | `&at=page&dialog=page-settings` (the page in the path) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
+| Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/dialogs/FirstRunDialog.svelte` |
+| Publish to GitHub | no URL; click Publish | `src/editor/svelte/dialogs/PublishDialog.svelte`, `src/editor/svelte/dialogs/PubFiles.svelte` |
+| Widget types (Add widget), Preview item | `&dialog=widgets`, `&dialog=preview` stay in the URL while open, but a link does not reopen them; open them by their action | `src/editor/svelte/dialogs/WidgetsDialog.svelte`, `src/editor/svelte/dialogs/PreviewDialog.svelte` |
+| Add page, Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/dialogs/AddPageDialog.svelte`, `src/editor/svelte/dialogs/MakeSyncedDialog.svelte`, `src/editor/svelte/dialogs/ItemDialog.svelte`, `src/editor/svelte/dialogs/SaveFailedDialog.svelte`, `src/editor/svelte/dialogs/UnsavedEditsDialog.svelte` |
+| Widget popup (Content / Layout) | no URL yet; `--preview-dblclick <widget id>` in Edit mode | `src/editor/svelte/widgets/WidgetPopup.svelte`, `src/editor/svelte/widgets/WidgetInspector.svelte`, `src/editor/svelte/widgets/WidgetLayout.svelte` |
+| Section popup (Layout / Style) | no URL yet | `src/editor/svelte/sections/SectionPopup.svelte`, `src/editor/svelte/sections/SectionSettings.svelte`, `src/editor/svelte/sections/SectionStyle.svelte` |
+| Phone preview, Sources › Properties tab | no URL yet (not in #89) | `src/editor/svelte/shell/App.svelte`, `src/editor/svelte/sources/SourceProperties.svelte` |
 | History | disabled (Coming soon) | none |
 
 ## How text maps to JSON

@@ -92,7 +92,7 @@ test('stylesheet and the editor form', () => {
   assert.match(scss, /\.wgt--placed \{[^}]*place-items: var\(--pv, start\) var\(--ph, start\)/);
   assert.match(scss, /\.wgt--placed\.wgt--fill \{[^}]*place-items: stretch/);
   assert.match(scss, /\.wgt--place-v \{[^}]*justify-items: stretch/);
-  const form = readFileSync('src/editor/svelte/WidgetLayout.svelte', 'utf8');
+  const form = readFileSync('src/editor/svelte/widgets/WidgetLayout.svelte', 'utf8');
   assert.match(form, /\{:else if part === 'box'\}/);
   assert.match(form, /<Position/);
   assert.match(form, /axes=\{placement\.axes\}/);
@@ -178,6 +178,6 @@ test('Button Text: Clip, the default, writes no textOverflow (Wrap writes wrap)'
     for (const c of layoutOptions(type).filter((o) => o.type === 'seg' && o.default))
       assert.equal(choiceValue(c, c.default), undefined, `${type} ${c.key}`);
   assert.equal(choiceValue({ type: 'select', default: '1' }, '1'), '1'); // a select: as before
-  const wl = readFileSync('src/editor/svelte/WidgetLayout.svelte', 'utf8');
+  const wl = readFileSync('src/editor/svelte/widgets/WidgetLayout.svelte', 'utf8');
   assert.match(wl, /live\.store\.set\(file, optionPtr\(c\), choiceValue\(c, v\), \{/);
 });

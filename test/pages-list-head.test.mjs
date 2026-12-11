@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync(new URL('../src/editor/svelte/PagesList.svelte', import.meta.url), 'utf8');
-const head = readFileSync(new URL('../src/editor/svelte/BackHead.svelte', import.meta.url), 'utf8');
-const page = readFileSync(new URL('../src/editor/svelte/PageHead.svelte', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../src/editor/svelte/content/PagesList.svelte', import.meta.url), 'utf8');
+const head = readFileSync(new URL('../src/editor/svelte/shell/BackHead.svelte', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../src/editor/svelte/content/PageHead.svelte', import.meta.url), 'utf8');
 
 test("the list's head: the area's head (Back to areas, Pages) holding the one +", () => {
   assert.match(src, /icon="plus" aria-label="Add page"/);

@@ -142,7 +142,7 @@ test('F39: config.showOnly checked: one field and one value', () => {
 
 test('F39: the editor: one Show only row under Source, with an (i), never named filter', () => {
   const lead = readFileSync(
-    new URL('../src/editor/svelte/ListLead.svelte', import.meta.url),
+    new URL('../src/editor/svelte/widgets/ListLead.svelte', import.meta.url),
     'utf8',
   );
   assert.match(

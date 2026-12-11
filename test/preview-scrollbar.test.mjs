@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 
 test('the preview frame has no border radius (the phone frame keeps its own)', () => {
-  const app = read('editor/svelte/App.svelte');
+  const app = read('editor/svelte/shell/App.svelte');
   const frame = app.slice(
     app.indexOf('  .app__frame {'),
     app.indexOf('  .app__stage.is-phone .app__frame'),

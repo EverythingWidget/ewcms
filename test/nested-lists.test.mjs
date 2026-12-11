@@ -21,7 +21,7 @@ import {
 import { presetOf, cloneTemplate } from '../src/widgets/list/presets.js';
 import { PRESET_STYLES, styleProblems } from '../src/widgets/list/item-style.js';
 import { segmentLabel, segmentText } from '../src/render/layout/segments.js';
-import { chipHtml, segmentOfName } from '../src/editor/lib/segments-input.js';
+import { chipHtml, segmentOfName } from '../src/editor/svelte/fields/segments-input.js';
 import { innerSourceFor, newStackWidget } from '../src/editor/lib/item-template.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
 
@@ -309,9 +309,9 @@ test('the template editor: Add list, the inner List rows always there, the label
     innerSourceFor('match', { from: 'people' }, { own: 'slug' }).where.rules[0].parent,
     'slug',
   );
-  const panel = read('src/editor/svelte/TemplatePanel.svelte');
-  const fields = read('src/editor/svelte/TemplateWidgetFields.svelte');
-  const inspector = read('src/editor/svelte/WidgetInspector.svelte');
+  const panel = read('src/editor/svelte/templates/TemplatePanel.svelte');
+  const fields = read('src/editor/svelte/templates/TemplateWidgetFields.svelte');
+  const inspector = read('src/editor/svelte/widgets/WidgetInspector.svelte');
   const rows = templateFields(WIDGET_TYPES.list);
   const labels = rows.flatMap((f) => [f.label, f.theirs, f.ours, f.between].filter(Boolean));
   for (const label of [

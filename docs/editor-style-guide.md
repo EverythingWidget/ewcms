@@ -127,7 +127,7 @@ the app shell's are `.app__body`, `.app__view`, `.app__foot`. A part of a part i
 (`.color-element__role-hex`), never `a__b__c`. A SCSS `&-x` / `&__x` under a part follows the same rule.
 
 - **Checked by stylelint** (`local/block-is-file-name`, `scripts/stylelint-editor-rules.mjs`): in
-  `src/editor/svelte/*.svelte` every class selector in a `<style>` block must start with the file's own
+  `src/editor/svelte/**/*.svelte` every class selector in a `<style>` block must start with the file's own
   block. Skipped: selectors inside `:global(...)`, `@keyframes`, and the state classes `is-*`, `has-*`,
   `tone-*`. `scripts/block-allow.mjs` is the allow-list for a component that must keep a foreign block; it
   is empty.

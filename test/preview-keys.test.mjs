@@ -11,7 +11,7 @@ globalThis.Element ??= class {};
 globalThis.document ??= {};
 const { createEdit } = await import('../src/editor/preview-edit.js');
 const { createKeys } = await import('../src/editor/keys.js');
-const { ui } = await import('../src/editor/svelte/ui.svelte.js');
+const { ui } = await import('../src/editor/svelte/state/ui.svelte.js');
 
 /** The preview's editing attached to a stand-in document, its forwarded keys into keys.js. */
 function preview() {

@@ -1,7 +1,7 @@
 import { COLS, MCOLS, ratioOf, sizeOf } from '../render/layout/index.js';
 import { aspectRows, resolveRows } from '../render/layout/flow.js';
 import { linesOf, nearest } from '../render/layout/geometry.js';
-import { selectLink, setAnchor } from './svelte/ui.svelte.js';
+import { selectLink, setAnchor } from './svelte/state/ui.svelte.js';
 
 const STRAY_ROWS = 2;
 

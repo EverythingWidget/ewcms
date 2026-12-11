@@ -35,7 +35,7 @@ test('a section height is auto by default; "fit" is no height', () => {
   // the default is left out on save
   assert.equal('height' in omitDefaults(F, page({ height: 'auto' })).sections[0], false);
   const settings = readFileSync(
-    new URL('../src/editor/svelte/SectionSettings.svelte', import.meta.url),
+    new URL('../src/editor/svelte/sections/SectionSettings.svelte', import.meta.url),
     'utf8',
   );
   assert.match(settings, /\['auto', 'Auto: as tall as its widgets', 0\]/);

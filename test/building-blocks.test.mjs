@@ -22,12 +22,17 @@ const files = (dir) =>
 const sources = files(DIR);
 // a building block: a component that this many other editor files import
 const SHARED = 3;
-const importers = (name) =>
-  sources.filter(([f, s]) => !f.endsWith('/' + name) && s.includes(`/${name}'`)).length;
+const importers = (name) => {
+  const base = name.split('/').pop();
+  return sources.filter(
+    ([f, s]) => !f.endsWith('/' + base) && (s.includes(`/${base}'`) || s.includes(`'./${base}'`)),
+  ).length;
+};
 
 test('every shared component (3+ importers) is named in docs/building-blocks.md', () => {
-  const shared = readdirSync(SVELTE)
+  const shared = svelteNames()
     .filter((f) => f.endsWith('.svelte') && importers(f) >= SHARED)
+    .map((f) => f.split('/').pop())
     .sort();
   assert.ok(shared.length >= 15, `found ${shared.length} shared components: the rule broke`);
   const missing = shared.filter((f) => !docs.includes(f));
@@ -41,7 +46,7 @@ test('every shared component (3+ importers) is named in docs/building-blocks.md'
 test('every component the docs name exists', () => {
   const named = [...docs.matchAll(/`([A-Za-z][\w-]*\.svelte(?:\.js)?)`/g)].map((m) => m[1]);
   assert.ok(named.length >= 20, 'the docs name no components: the pattern broke');
-  const gone = named.filter((f) => !readdirSync(SVELTE).includes(f));
+  const gone = named.filter((f) => !svelteNames().some((n) => n.split('/').pop() === f));
   assert.deepEqual(gone, [], `named in docs/building-blocks.md but gone: ${gone.join(', ')}`);
 });
 
@@ -57,6 +62,7 @@ test('the docs keep the rules, the in-progress list, and README links to them', 
 import { parse } from 'svelte/compiler';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const SECTION = docs.slice(
   docs.indexOf('## One system: use it'),
@@ -74,7 +80,7 @@ const NO_EXAMPLE = ['A font role in Theme', 'Something in the preview that is se
 
 const tokens = read(DIR + 'styles/_tokens.scss');
 const mixins = read(DIR + 'styles/_mixins.scss');
-const dialogs = read(SVELTE + 'dialogs.svelte.js');
+const dialogs = read(SVELTE + 'dialogs/dialogs.svelte.js');
 
 /** The props a component declares: the keys of its `let { … } = $props()`. */
 function propsOf(file) {
@@ -184,7 +190,7 @@ test('every usage example is real: imports resolve, props are declared by the co
 
 test('the example check catches a wrong prop, a wrong path and a missing export', () => {
   const field = (attrs) =>
-    `<script>import Field from './Field.svelte';</script>\n<Field ${attrs} />`;
+    `<script>import Field from './fields/Field.svelte';</script>\n<Field ${attrs} />`;
   assert.deepEqual(problems('svelte', field('label="x" onvalue={f}')), []);
   assert.match(problems('svelte', field('lable="x"')).join(), /no prop lable/);
   assert.match(problems('svelte', field('label="x" bind:nope')).join(), /no prop nope/);
@@ -193,7 +199,7 @@ test('the example check catches a wrong prop, a wrong path and a missing export'
     /not a file/,
   );
   assert.match(
-    problems('js', "import { nope } from './toasts.svelte.js';").join(),
+    problems('js', "import { nope } from './state/toasts.svelte.js';").join(),
     /does not export nope/,
   );
   assert.match(problems('scss', '.a { z-index: var(--z-nope); }').join(), /--z-nope/);

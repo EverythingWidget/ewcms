@@ -45,7 +45,7 @@ function key(k, mods = {}, target = { closest: () => null }) {
 }
 
 test('keys: one handler, in the editor window and for the preview (its forwarded keys)', () => {
-  const app = src('svelte/App.svelte');
+  const app = src('svelte/shell/App.svelte');
   assert.doesNotMatch(app, /function onKey|onkeydown=|bridge\.on\('key'/);
   // (the overlay and its parts: overlay-*.js)
   for (const f of readdirSync(new URL('../src/editor/', import.meta.url)).filter((n) =>

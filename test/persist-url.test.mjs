@@ -1,17 +1,17 @@
 // A reload: the URL (path, `at`, `dialog`) says where the editor is, the session keeps only small
-// in-place state (src/editor/svelte/persist.js, at.js). Runs the real modules: the test preload
+// in-place state (src/editor/svelte/state/persist.js, at.js). Runs the real modules: the test preload
 // (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules with Svelte's compileModule.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { restoreUi, restorePlace, writeUrl } from '../src/editor/svelte/persist.js';
-import { ui } from '../src/editor/svelte/ui.svelte.js';
-import { toasts } from '../src/editor/svelte/toasts.svelte.js';
+import { restoreUi, restorePlace, writeUrl } from '../src/editor/svelte/state/persist.js';
+import { ui } from '../src/editor/svelte/state/ui.svelte.js';
+import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
 import {
   argsOf,
   closeDialog,
   openDialog,
   openPageSettings,
-} from '../src/editor/svelte/dialogs.svelte.js';
+} from '../src/editor/svelte/dialogs/dialogs.svelte.js';
 
 const people = {
   items: [

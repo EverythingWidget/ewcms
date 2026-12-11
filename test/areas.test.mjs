@@ -4,7 +4,7 @@
 // (content/theme.json: Color, Typography and Layout), Animations the timing, the library and the page entrance.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {
   AREAS,
   COMING_SOON,
@@ -15,6 +15,7 @@ import {
   opensIn,
 } from '../src/editor/areas.js';
 import { loadUi } from '../scripts/load-ui.mjs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
@@ -74,7 +75,7 @@ test('a record is the whole area: id, label, icon, subtitle, status, what it ope
   // the panels' components: one each, named in the record
   const file = src('areas.js');
   for (const c of ['ContentPanel', 'ThemePanel', 'TemplatesPanel', 'AnimationsPanel', 'SiteSettingsPanel'])
-    assert.match(file, new RegExp(`import\\('\\./svelte/${c}\\.svelte'\\)`), c);
+    assert.match(file, new RegExp(`import\\('\\./svelte/[\\w-]+/${c}\\.svelte'\\)`), c);
 });
 
 test("each area's second line says what it holds, counted", () => {
@@ -94,12 +95,12 @@ test("each area's second line says what it holds, counted", () => {
 });
 
 test('no switch on area ids or panel values: App and AreaList follow the record', () => {
-  const app = src('svelte/App.svelte');
-  const list = src('svelte/AreaList.svelte');
+  const app = src('svelte/shell/App.svelte');
+  const list = src('svelte/shell/AreaList.svelte');
   const ids = AREAS.map((a) => a.id).join('|');
   for (const [name, text] of [
-    ['App.svelte', app],
-    ['AreaList.svelte', list],
+    ['shell/App.svelte', app],
+    ['shell/AreaList.svelte', list],
   ]) {
     // no ui.panel === 'x' / area.id === 'x', no area id as a string literal
     assert.doesNotMatch(text, /(ui\.panel|area\.id|\.id)\s*[!=]==?\s*'/, name);
@@ -125,14 +126,14 @@ test('the editor opens on the areas; only Pages, Header and Footer edit', async 
 });
 
 test('AreaList: a card per area (20px icon in a 36px column), Coming soon disabled', () => {
-  const list = src('svelte/AreaList.svelte');
+  const list = src('svelte/shell/AreaList.svelte');
   assert.match(
     list,
     /\{#each rows as area \(area\.id\)\}<li>\{@render card\(area\)\}<\/li>\{\/each\}/,
   );
   // the card (ListItemRow.svelte, shared with the pages list's site parts)
   assert.match(list, /soon=\{area\.status === 'soon'\}/);
-  const card = src('svelte/ListItemRow.svelte');
+  const card = src('svelte/controls/ListItemRow.svelte');
   assert.match(card, /disabled=\{soon\}/);
   assert.match(card, /\{#if soon\}\s*<SoonTag \/>/);
   assert.match(card, /width: 36px;/);
@@ -141,7 +142,7 @@ test('AreaList: a card per area (20px icon in a 36px column), Coming soon disabl
 });
 
 test('one place each: no top tabs, no Sources or Media in the footer; the head 12px under Edit / Publish', () => {
-  const app = src('svelte/App.svelte');
+  const app = src('svelte/shell/App.svelte');
   assert.doesNotMatch(app, /<Tabs|import Tabs/);
   assert.doesNotMatch(app, /openSources|openMedia/);
   const foot = app.slice(app.indexOf('<footer class="app__foot">'), app.indexOf('</footer>'));
@@ -165,14 +166,14 @@ test('one place each: no top tabs, no Sources or Media in the footer; the head 1
 });
 
 test('the windows (a record that opens one): half-width cards under the list, two a row, no ›', () => {
-  const list = src('svelte/AreaList.svelte');
+  const list = src('svelte/shell/AreaList.svelte');
   // the record decides: opensIn, no ids
   assert.match(list, /const rows = AREAS\.filter\(\(a\) => opensIn\(a\) !== 'window'\);/);
   assert.match(list, /const windows = AREAS\.filter\(\(a\) => opensIn\(a\) === 'window'\);/);
   assert.match(list, /<ul class="area-list__window">\s*\{#each windows as area \(area\.id\)\}/);
   // the same card as a row (its icon column, label, subtitle), without the ›
   assert.match(list, /<ListItemRow[\s\S]*?go=\{!win\}/);
-  assert.match(src('svelte/ListItemRow.svelte'), /\{:else if go\}\s*<span class="list-item-row__go"/);
+  assert.match(src('svelte/controls/ListItemRow.svelte'), /\{:else if go\}\s*<span class="list-item-row__go"/);
   assert.deepEqual(
     AREAS.filter((a) => opensIn(a) === 'window').map((a) => a.id),
     ['media', 'sources', 'about'],
@@ -192,16 +193,16 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
   assert.equal(about.highlight({ update: { ...offer, highlighted: false } }), false);
   assert.match(src('areas.js'), /openAbout\(\)/);
   // the card: its record's highlight, the old pill's teal; same fill and size
-  const list = src('svelte/AreaList.svelte');
+  const list = src('svelte/shell/AreaList.svelte');
   assert.match(list, /update=\{!!area\.highlight\?\.\(counts\)\}/);
-  assert.match(src('svelte/ListItemRow.svelte'), /update && 'is-update'/);
+  assert.match(src('svelte/controls/ListItemRow.svelte'), /update && 'is-update'/);
   assert.match(list, /update: \{ \.\.\.upd\.info, highlighted: highlighted\(\) \}/);
   assert.match(
-    src('svelte/ListItemRow.svelte'),
+    src('svelte/controls/ListItemRow.svelte'),
     /&\.is-update \{\s*box-shadow: inset 0 0 0 1px var\(--c-widget-line-hover\);\s*&:hover \{\s*box-shadow: inset 0 0 0 1px var\(--c-widget-accent\);/,
   );
   // highlighted: an offer not put off with Later, an update running or failed
-  const u = src('svelte/update.svelte.js');
+  const u = src('svelte/state/update.svelte.js');
   assert.match(
     u,
     /\(!!upd\.info\?\.available && !upd\.later && upd\.phase === 'offer'\) \|\|\s*updating\(\) \|\|\s*upd\.phase === 'error'/,
@@ -210,7 +211,7 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
 });
 
 test('the About window: the update (offer, installing, restarting, done, error) or Up to date, then ewcms', () => {
-  const m = src('svelte/AboutDialog.svelte');
+  const m = src('svelte/dialogs/AboutDialog.svelte');
   for (const s of [
     'Update available',
     '{info.current} → {info.latest}',
@@ -236,12 +237,12 @@ test('the About window: the update (offer, installing, restarting, done, error) 
 
 test('Coming soon: one pattern, from the status; the words in one place', () => {
   assert.equal(COMING_SOON, 'Coming soon');
-  assert.match(src('svelte/SoonTag.svelte'), /<span class="soon-tag">\{COMING_SOON\}<\/span>/);
+  assert.match(src('svelte/controls/SoonTag.svelte'), /<span class="soon-tag">\{COMING_SOON\}<\/span>/);
   // the rows' look: the soon-row mixin, in the list
   assert.match(src('styles/_mixins.scss'), /@mixin soon-row\(\$faint\)/);
-  assert.match(src('svelte/ListItemRow.svelte'), /@include soon-row\('\.list-item-row__lead, \.list-item-row__name'\);/);
+  assert.match(src('svelte/controls/ListItemRow.svelte'), /@include soon-row\('\.list-item-row__lead, \.list-item-row__name'\);/);
   // no copy of the words or of the style elsewhere in the editor's markup
-  for (const f of readdirSync(new URL('../src/editor/svelte/', import.meta.url))) {
+  for (const f of svelteNames()) {
     if (!f.endsWith('.svelte')) continue;
     const s = src(`svelte/${f}`).replace(/<!--[\s\S]*?-->/g, '');
     assert.doesNotMatch(s, />\s*Coming soon\s*</, f);
@@ -250,24 +251,24 @@ test('Coming soon: one pattern, from the status; the words in one place', () => 
 });
 
 test('every area but the list has the head back to it (AreaHead: ← Back to areas)', () => {
-  const head = src('svelte/AreaHead.svelte');
+  const head = src('svelte/shell/AreaHead.svelte');
   assert.match(head, /backLabel="Back to areas"/);
   assert.match(head, /onback=\{\(\) => actions\.setPanel\('areas'\)\}/);
   assert.match(
-    src('svelte/PagesList.svelte'),
+    src('svelte/content/PagesList.svelte'),
     /<AreaHead id="pages" \{actions\} trailing=\{addPage\} \/>/,
   );
-  assert.match(src('svelte/PagesList.svelte'), /<AreaHead id=\{area\} \{actions\} \/>/);
-  assert.match(src('svelte/AnimationsPanel.svelte'), /<AreaHead id="animations" \{actions\} \/>/);
+  assert.match(src('svelte/content/PagesList.svelte'), /<AreaHead id=\{area\} \{actions\} \/>/);
+  assert.match(src('svelte/animations/AnimationsPanel.svelte'), /<AreaHead id="animations" \{actions\} \/>/);
   assert.match(
-    src('svelte/SiteSettingsPanel.svelte'),
+    src('svelte/site-settings/SiteSettingsPanel.svelte'),
     /<AreaHead id="site-settings" \{actions\} \/>/,
   );
-  assert.match(src('svelte/ThemePanel.svelte'), /<AreaHead id="theme" \{actions\} \/>/);
+  assert.match(src('svelte/theme/ThemePanel.svelte'), /<AreaHead id="theme" \{actions\} \/>/);
 });
 
 test('Pages: the flat page list, then Synced sections; no empty icon column', () => {
-  const list = src('svelte/PagesList.svelte');
+  const list = src('svelte/content/PagesList.svelte');
   const pages = list.slice(list.indexOf('{:else}\n    <ul class="pages-list__rows" bind:this={list} data-pages>'));
   const at = ['bind:this={list}', "head('Synced sections'"].map(
     (s) => pages.indexOf(s),
@@ -280,28 +281,28 @@ test('Pages: the flat page list, then Synced sections; no empty icon column', ()
   // no empty lead: only a grip or a lock has one; the text starts 12px in without
   assert.doesNotMatch(list, /<span class="page-row__lead" aria-hidden="true"><\/span>/);
   assert.match(
-    src('svelte/PageRow.svelte'),
+    src('svelte/content/PageRow.svelte'),
     /\.page-row:not\(:has\(\.page-row__lead\)\) \.page-row__open \{\s*padding-left: var\(--space-3\);/,
   );
 });
 
 test("Theme: Typography and Layout of theme.json, no Fonts and styles row; a template's ← and Done come back to Templates", () => {
   assert.match(
-    src('svelte/PageHead.svelte'),
+    src('svelte/content/PageHead.svelte'),
     /if \(isItemTemplate\) return actions\.setPanel\(TEMPLATES_PANEL\);/,
   );
   assert.match(
-    src('svelte/App.svelte'),
+    src('svelte/shell/App.svelte'),
     /if \(ui\.target\?\.kind === 'item-template'\) actions\.setPanel\(TEMPLATES_PANEL\);/,
   );
-  const list = src('svelte/PagesList.svelte');
+  const list = src('svelte/content/PagesList.svelte');
   // Fonts and styles folded into Typography: no row, no parts (Theme is ThemePanel alone)
   assert.equal(areaOf('theme').parts, undefined);
   assert.doesNotMatch(list, /\.parts\b|SoonTag|\{#if theme\}|Fonts and styles/);
   assert.equal(TEMPLATES_PANEL, 'templates');
   // templates are their own area, not listed in Theme
-  assert.match(src('svelte/TemplatesPanel.svelte'), /<PagesList \{live\} \{actions\} area="templates" \/>/);
-  const theme = src('svelte/ThemePanel.svelte');
+  assert.match(src('svelte/templates/TemplatesPanel.svelte'), /<PagesList \{live\} \{actions\} area="templates" \/>/);
+  const theme = src('svelte/theme/ThemePanel.svelte');
   assert.doesNotMatch(theme, /PagesList|data-templates|head\('Templates'/);
   // Color, Typography, then Layout, as cards (content/theme.json), each on its own screen
   const at = ["name: 'Color'", "name: 'Typography'", "name: 'Layout'"].map((s) => theme.indexOf(s));
@@ -314,24 +315,24 @@ test("Theme: Typography and Layout of theme.json, no Fonts and styles row; a tem
   assert.match(theme, /<span class="theme-panel__head-to">Theme<\/span>/);
   assert.match(theme, /edit="\{THEME\}#\/layout\/containedCols"/);
   // a section has no space of its own (the site's, in Layout): the section popup reads no theme
-  assert.doesNotMatch(src('svelte/SectionSettings.svelte'), /THEME|sectionSpace/);
+  assert.doesNotMatch(src('svelte/sections/SectionSettings.svelte'), /THEME|sectionSpace/);
   assert.doesNotMatch(theme, /site-settings:(type|layout)/);
 });
 
 test('Animations: Motion (timing, library) and the Page entrance; Site settings keeps the rest', () => {
-  const anim = src('svelte/AnimationsPanel.svelte');
+  const anim = src('svelte/animations/AnimationsPanel.svelte');
   assert.ok(anim.indexOf('<MotionSettings') < anim.indexOf('title="Page entrance"'));
-  const settings = src('svelte/SiteSettingsPanel.svelte');
+  const settings = src('svelte/site-settings/SiteSettingsPanel.svelte');
   for (const title of ['Name & Details', 'SEO', 'Forms', 'Images'])
     assert.match(settings, new RegExp(`title="${title}"`), title);
   assert.match(settings, /<RedirectSettings \{live\} \/>/);
   assert.doesNotMatch(settings, /MotionSettings|Page entrance"|EntranceCurtain/);
   assert.doesNotMatch(settings, /title="Layout"|title="Type"/);
-  assert.match(src('svelte/MotionSettings.svelte'), /key="animations:motion"/);
+  assert.match(src('svelte/animations/MotionSettings.svelte'), /key="animations:motion"/);
 });
 
 test("Pages: the synced sections are full-length page rows (.page-row, the row snippet), not half-width cards", () => {
-  const list = src('svelte/PagesList.svelte');
+  const list = src('svelte/content/PagesList.svelte');
   // no second copy of the card pattern: no ListItemRow, no two-a-row grid
   assert.doesNotMatch(list, /<ListItemRow|<\/ListItemRow|\.pages-list__parts\b/);
   assert.doesNotMatch(list, /import ListItemRow/);

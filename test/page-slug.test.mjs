@@ -12,7 +12,7 @@ let unmount;
 let flushSync;
 before(
   async () =>
-    ({ Component: SlugField, mount, unmount, flushSync } = await load('SlugField.svelte')),
+    ({ Component: SlugField, mount, unmount, flushSync } = await load('fields/SlugField.svelte')),
 );
 after(cleanup);
 
@@ -89,7 +89,7 @@ test('slugProblem: slashes and [params] fine; a [param] not first, once, last; u
 });
 
 test('page settings: "Has its own page" shows for a page with pages under its slug, and off writes ownPage:false', async () => {
-  const { Component: PageSlug, mount, unmount, flushSync } = await load('PageSlug.svelte');
+  const { Component: PageSlug, mount, unmount, flushSync } = await load('content/PageSlug.svelte');
   const { routed } = await import('./helpers/routed.mjs');
   const page = (id) => ({ version: 1, kind: 'page', id, sections: [] });
   const files = routed({
@@ -131,7 +131,7 @@ test('page settings: "Has its own page" shows for a page with pages under its sl
 });
 
 test('page settings: the slug is saved with an icon-only tick named Change slug', async () => {
-  const { Component: PageSlug, mount, unmount, flushSync } = await load('PageSlug.svelte');
+  const { Component: PageSlug, mount, unmount, flushSync } = await load('content/PageSlug.svelte');
   const { routed } = await import('./helpers/routed.mjs');
   const page = (id) => ({ version: 1, kind: 'page', id, sections: [] });
   const files = routed({ home: page('pag-home'), about: page('pag-abou') });
@@ -175,7 +175,7 @@ test('slug note or error: no note line when empty (no reserved space); shown whe
 });
 
 test('slug note opens and closes with the shared grow transition (height + opacity, --dur-base)', async () => {
-  const src = (await import('node:fs')).readFileSync('src/editor/svelte/SlugField.svelte', 'utf8');
+  const src = (await import('node:fs')).readFileSync('src/editor/svelte/fields/SlugField.svelte', 'utf8');
   assert.match(src, /class="slug-field__note-wrap" transition:grow/);
   const realMatch = globalThis.matchMedia;
   try {

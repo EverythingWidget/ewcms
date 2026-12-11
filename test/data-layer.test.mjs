@@ -51,8 +51,8 @@ test('the editor loads, saves, checks the status and publishes only through the 
   for (const name of ['load', 'saveDev', 'status', 'publish'])
     assert.doesNotMatch(source, new RegExp(`export (const|async function|function) ${name}\\b`));
   for (const f of [
-    'src/editor/svelte/PublishDialog.svelte',
-    'src/editor/svelte/TemplateActions.svelte',
+    'src/editor/svelte/dialogs/PublishDialog.svelte',
+    'src/editor/svelte/templates/TemplateActions.svelte',
   ])
     assert.match(read(f), /import \{ dataLayer \} from '(\.\.?\/)+data\/index\.js'/, f);
 });

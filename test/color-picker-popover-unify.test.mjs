@@ -3,38 +3,39 @@
 // there and nowhere else.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 import { createStore } from '../src/editor/store.js';
-import { bindColorHold } from '../src/editor/lib/color-picker-hold.js';
+import { bindColorHold } from '../src/editor/svelte/fields/color-picker-hold.js';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const dir = new URL('../src/editor/svelte/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, dir), 'utf8');
-const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'));
+const files = svelteNames().filter((f) => f.endsWith('.svelte'));
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '');
-const pop = read('ColorPickerPopover.svelte');
+const pop = read('fields/ColorPickerPopover.svelte');
 
 test('no file other than ColorPickerPopover opens ColorPicker in a Popover or renders it by hand', () => {
-  assert.match(pop, /import ColorPicker from '\.\/ColorPicker\.svelte'/);
-  assert.match(pop, /import Popover from '\.\/Popover\.svelte'/);
-  const users = files.filter((f) => f !== 'ColorPickerPopover.svelte' && /<ColorPicker[\s>]/.test(code(read(f))));
+  assert.match(pop, /import ColorPicker from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ColorPicker\.svelte'/);
+  assert.match(pop, /import Popover from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Popover\.svelte'/);
+  const users = files.filter((f) => f !== 'fields/ColorPickerPopover.svelte' && /<ColorPicker[\s>]/.test(code(read(f))));
   assert.deepEqual(users, [], `hand-written ColorPicker: ${users.join(', ')}`);
   for (const f of files) {
-    if (f === 'ColorPickerPopover.svelte') continue;
+    if (f === 'fields/ColorPickerPopover.svelte') continue;
     const s = code(read(f));
-    const hasPicker = /import ColorPicker from '\.\/ColorPicker\.svelte'/.test(s);
-    const hasPopover = /import Popover from '\.\/Popover\.svelte'/.test(s);
+    const hasPicker = /import ColorPicker from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ColorPicker\.svelte'/.test(s);
+    const hasPopover = /import Popover from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Popover\.svelte'/.test(s);
     assert.ok(!(hasPicker && hasPopover), `${f} imports ColorPicker and Popover`);
   }
-  assert.match(code(read('ColorSlot.svelte')), /<ColorPickerPopover\b/);
-  assert.match(code(read('ColorElement.svelte')), /<ColorPickerPopover\b/);
+  assert.match(code(read('fields/ColorSlot.svelte')), /<ColorPickerPopover\b/);
+  assert.match(code(read('fields/ColorElement.svelte')), /<ColorPickerPopover\b/);
   const callers = files.filter(
-    (f) => f !== 'ColorPickerPopover.svelte' && /<ColorPickerPopover[\s>]/.test(code(read(f))),
+    (f) => f !== 'fields/ColorPickerPopover.svelte' && /<ColorPickerPopover[\s>]/.test(code(read(f))),
   );
-  assert.deepEqual(callers.sort(), ['ColorElement.svelte', 'ColorSlot.svelte']);
+  assert.deepEqual(callers.sort(), ['fields/ColorElement.svelte', 'fields/ColorSlot.svelte']);
 });
 
 test('ColorSlot and ColorElement do not hold or release colour keys themselves', () => {
-  for (const f of ['ColorSlot.svelte', 'ColorElement.svelte']) {
+  for (const f of ['fields/ColorSlot.svelte', 'fields/ColorElement.svelte']) {
     const s = code(read(f));
     assert.doesNotMatch(s, /store\?\.hold|store\.hold\(/, f);
     assert.doesNotMatch(s, /store\?\.release|store\.release\(/, f);

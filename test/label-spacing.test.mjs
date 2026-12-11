@@ -2,11 +2,12 @@
 // the List's Source label inside its field
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const sources = readdirSync(DIR)
+const sources = svelteNames()
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => [f, read(DIR + f)]);
 const tokens = read('src/editor/styles/_tokens.scss');
@@ -32,14 +33,14 @@ test('the label gap is one token: a label row → its control, the same everywhe
     }
   }
   // the Scroll backdrop's switches are label-row actions of a Field: no taller row of their own
-  assert.doesNotMatch(read(DIR + 'ScrollBackdrop.svelte'), /min-height: calc\(24px/);
-  assert.doesNotMatch(read(DIR + 'ColorElement.svelte'), /\.field__label \{/);
+  assert.doesNotMatch(read(DIR + 'content/ScrollBackdrop.svelte'), /min-height: calc\(24px/);
+  assert.doesNotMatch(read(DIR + 'fields/ColorElement.svelte'), /\.field__label \{/);
 });
 
 test("a hidden pane that stays laid out hides all of it: an unsaved dot's visible can't show through", () => {
   // .field.is-unsaved > .field__label::after sets visibility: visible, which beats a parent's hidden
   // (the Layout tab's dots appeared over the Content tab)
-  const insp = read(DIR + 'WidgetInspector.svelte');
+  const insp = read(DIR + 'widgets/WidgetInspector.svelte');
   const rule = insp.match(/\.widget-inspector__pane\.is-hidden \{([^}]*)\}/)?.[1] || '';
   assert.match(rule, /visibility: hidden;/);
   assert.match(rule, /opacity: 0;/);
@@ -48,8 +49,8 @@ test("a hidden pane that stays laid out hides all of it: an unsaved dot's visibl
 });
 
 test("the List's Source label is its field's own: one label-to-buttons gap", () => {
-  const ws = read(DIR + 'WidgetSource.svelte');
-  const lead = read(DIR + 'ListLead.svelte');
+  const ws = read(DIR + 'widgets/WidgetSource.svelte');
+  const lead = read(DIR + 'widgets/ListLead.svelte');
   // the label inside the .field, before the buttons, whatever the caller (the List passes its tip)
   assert.match(ws, /<Field label="Source">\s*\{#snippet tip\(\)\}/);
   assert.ok(ws.indexOf('<Field label="Source">') < ws.indexOf('<SegmentedControl'));

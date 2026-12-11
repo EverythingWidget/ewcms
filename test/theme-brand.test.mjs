@@ -150,7 +150,7 @@ test('the page head sets --accent only for an album colour, never --site-accent 
 });
 
 test('Theme › Color: the palette replaces the Brand color field; color.brand still reads as slot 4 until a palette', () => {
-  const panel = read('src/editor/svelte/ThemePanel.svelte');
+  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
   assert.match(panel, /id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors'/);
   assert.match(panel, /\{#if element === 'color'\}\s*<ColorElement \{live\} \{bridge\} \/>/);
   assert.doesNotMatch(panel, /color\/brand|label="Brand color"/);
@@ -161,7 +161,7 @@ test('Theme › Color: the palette replaces the Brand color field; color.brand s
 
 test('a color picker dragged: one undo step, no page pass, the style written only when it differs', () => {
   // ThemePanel's set: one coalescing key per value, like a typed field (text:<file>#<ptr>)
-  const panel = read('src/editor/svelte/ThemePanel.svelte');
+  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
   assert.match(panel, /key: `text:\$\{THEME\}#\/\$\{key\}`, source: 'panel'/);
   const store = createStore();
   store.load({ 'theme.json': { version: 1 } });
@@ -193,7 +193,7 @@ test('a color picker dragged: one undo step, no page pass, the style written onl
 });
 
 test('color.scheme: no field any more (step 5), still put on the preview in place, no reload', () => {
-  const panel = read('src/editor/svelte/ThemePanel.svelte');
+  const panel = read('src/editor/svelte/theme/ThemePanel.svelte');
   assert.doesNotMatch(panel, /color\/scheme|label="Color scheme"/);
   // (theme.json applies the look, variables and the color-scheme meta, and returns: preview-sync.test.mjs)
   // the meta is written, updated or removed, only when it differs; it sits after theme-color

@@ -3,22 +3,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
-const pov = read('src/editor/svelte/Popover.svelte');
-const pos = read('src/editor/svelte/Position.svelte');
-const wl = read('src/editor/svelte/WidgetLayout.svelte');
-const field = read('src/editor/svelte/Field.svelte');
+const pov = read('src/editor/svelte/controls/Popover.svelte');
+const pos = read('src/editor/svelte/fields/Position.svelte');
+const wl = read('src/editor/svelte/widgets/WidgetLayout.svelte');
+const field = read('src/editor/svelte/fields/Field.svelte');
 const tokens = read('src/editor/styles/_tokens.scss');
 
 test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /position: fixed/);
   assert.match(pov, /const GAP = 4;/);
   assert.match(pov, /const EDGE = 8;/);
-  assert.match(read('src/editor/lib/popover-side.js'), /triggerLeft \+ triggerW \/ 2 - w \/ 2/);
+  assert.match(read('src/editor/svelte/controls/popover-side.js'), /triggerLeft \+ triggerW \/ 2 - w \/ 2/);
   // inside the editor panel (all sides, 8px in) when its trigger is in it, not only the window
   assert.match(pov, /anchor\.closest\('\.app__panel'\)\?\.getBoundingClientRect\(\)/);
-  const side = read('src/editor/lib/popover-side.js');
+  const side = read('src/editor/svelte/controls/popover-side.js');
   assert.match(side, /left = Math\.min\(left, box\.right - edge - w\)/);
   assert.match(side, /left = Math\.max\(left, box\.left \+ edge\)/);
   assert.match(pov, /const roomBelow = box\.bottom - EDGE - below;/);
@@ -74,10 +75,10 @@ test('surfaces: one mixin derives the role colours, solid, from --surface', () =
       new RegExp(`--${role}: color-mix\\(in srgb, var\\(--white\\) ${n}%, var\\(--surface\\)\\);`),
     );
   assert.match(s, /\$quiet: 35%/);
-  assert.match(read('src/editor/svelte/Popover.svelte'), /\$quiet: 38%/);
+  assert.match(read('src/editor/svelte/controls/Popover.svelte'), /\$quiet: 38%/);
   assert.match(s, /--focus-ring: inset 0 0 0 1px var\(--focus-line\);/);
   for (const f of ['SettingsPopup', 'Popover'])
-    assert.match(read(`src/editor/svelte/${f}.svelte`), /@include surface\(/, f);
+    assert.match(read(sveltePath(`${f}.svelte`)), /@include surface\(/, f);
 });
 
 test('focus: one whitish 1px inset ring, no accent glow; the label whitish while typing', () => {
@@ -90,7 +91,7 @@ test('focus: one whitish 1px inset ring, no accent glow; the label whitish while
 });
 
 test('popover side: below if it fits, else above, else the side with more room, never over the trigger', async () => {
-  const { popoverSide, MIN_H } = await import('../src/editor/lib/popover-side.js');
+  const { popoverSide, MIN_H } = await import('../src/editor/svelte/controls/popover-side.js');
   // fits below: below, as tall as it is
   assert.deepEqual(popoverSide({ full: 200, roomBelow: 300, roomAbove: 500 }), {
     above: false,

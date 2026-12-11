@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 
 test('Header: Menu and Elements tabs sit above the body, like a page’s tabs', () => {
-  const panel = read('editor/svelte/ContentPanel.svelte');
+  const panel = read('editor/svelte/content/ContentPanel.svelte');
   assert.match(panel, /const isHeader = \$derived\(ui\.target\?\.id === 'header'\)/);
   assert.match(panel, /\['menu', 'Menu'\],\s*\['elements', 'Elements'\]/);
   assert.match(panel, /ui\.sections\.headertab/);
@@ -18,7 +18,7 @@ test('Header: Menu and Elements tabs sit above the body, like a page’s tabs', 
 });
 
 test('HeaderPart: Elements is four collapsible cards', () => {
-  const src = read('editor/svelte/HeaderPart.svelte');
+  const src = read('editor/svelte/content/HeaderPart.svelte');
   assert.match(src, /tab = 'menu'/);
   assert.match(src, /\{#if tab === 'menu'\}/);
   assert.match(src, /The nav at the top and the phone menu/);

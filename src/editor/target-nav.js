@@ -14,10 +14,10 @@ import {
   clearAnim,
   setMode,
   deselect,
-} from './svelte/ui.svelte.js';
+} from './svelte/state/ui.svelte.js';
 import { WIDGET_TAB_KEY, widgetTabOf } from './widget-layout.js';
 import { popOrigin, pushOrigin } from './lib/template-origin.js';
-import { toast } from './svelte/toasts.svelte.js';
+import { toast } from './svelte/state/toasts.svelte.js';
 import * as source from './source.js';
 import { oneAtATime } from './lib/one-at-a-time.js';
 import { pageMenu } from './lib/page-entries.js';

@@ -12,9 +12,9 @@ test('the panels a step apart; an image row link without a label above', () => {
   assert.match(tokens, /--space-4: 16px;/);
   assert.match(tokens, /--gap-label: var\(--space-2\);/);
   assert.match(read('src/editor/styles/editor.scss'), /gap: var\(--gap-fields\);/);
-  const link = read('src/editor/svelte/LinkField.svelte');
+  const link = read('src/editor/svelte/fields/LinkField.svelte');
   // (an image row's link: no label above, the list names itself)
   assert.match(link, /<Field[^>]*bare=\{inline \|\| !!apply\}/);
   assert.match(link, /<Select[^>]*placeholder=\{inline \? label : 'Pick…'\}\s+aria-label=\{label\}/);
-  assert.match(read('src/editor/svelte/GroupFields.svelte'), /\{ inline: true \}/);
+  assert.match(read('src/editor/svelte/fields/GroupFields.svelte'), /\{ inline: true \}/);
 });

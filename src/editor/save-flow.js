@@ -1,8 +1,8 @@
 // Saving and what goes with it: Save, the renamed-item follow, the content on disk (loading it
 // again, changes made outside the editor) and the local copy of unsaved edits.
-import { editsLanded, ui } from './svelte/ui.svelte.js';
-import { toast } from './svelte/toasts.svelte.js';
-import { media } from './svelte/media.svelte.js';
+import { editsLanded, ui } from './svelte/state/ui.svelte.js';
+import { toast } from './svelte/state/toasts.svelte.js';
+import { media } from './svelte/state/media.svelte.js';
 import { plural } from './lib/format.js';
 import { ROUTES, SITE, sourceIdOf } from '../render/files.js';
 import {
@@ -16,7 +16,7 @@ import {
 import { compile } from './lib/pointer.js';
 import { needsReload, routesFile, routesKey, siteKey } from './lib/needs-reload.js';
 import { applyDraft, clearDraft, draftKey, readDraft, writeDraft } from './draft-copy.js';
-import { closeDialog, isOpen, openSaveFailed, openUnsavedEdits } from './svelte/dialogs.svelte.js';
+import { closeDialog, isOpen, openSaveFailed, openUnsavedEdits } from './svelte/dialogs/dialogs.svelte.js';
 
 /**
  * `data` is the data layer (load, status, save); `storage` the browser's localStorage, where the

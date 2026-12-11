@@ -14,7 +14,7 @@ import listClient, { setOpen, opensKey } from '../src/widgets/list/client.js';
 import { addAt, newStackWidget } from '../src/editor/lib/item-template.js';
 import { WIDGET_TYPES, widgetType } from '../src/widgets/index.js';
 import { createStore } from '../src/editor/store.js';
-import { contentGroups } from '../src/editor/svelte/content-groups.js';
+import { contentGroups } from '../src/editor/svelte/fields/content-groups.js';
 import { templateFile } from '../src/render/files.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { template } from '../scripts/grid-helper.mjs';
@@ -271,9 +271,9 @@ test('the editor: Add Summary and details, its rows; no shift', () => {
   assert.equal(widgetType('details').onePerTemplate, true);
   assert.equal(widgetType('details').clearsClickable, true);
   assert.equal(widgetType('details').noNesting, true);
-  assert.match(read('src/editor/svelte/PageSettingsDialog.svelte'), /clearsClickable/);
+  assert.match(read('src/editor/svelte/dialogs/PageSettingsDialog.svelte'), /clearsClickable/);
   assert.ok(
-    read('src/editor/svelte/PageSettingsDialog.svelte').includes(
+    read('src/editor/svelte/dialogs/PageSettingsDialog.svelte').includes(
       'An item that opens can’t also be a link',
     ),
   );
@@ -291,10 +291,10 @@ test('the editor shows Summary and details, not Unknown type', () => {
   assert.equal(def?.templateOnly, true);
   // not a page widget: a page's Add widget reads WIDGET_TYPES only
   assert.equal(WIDGET_TYPES.details, undefined);
-  assert.match(read('src/editor/svelte/ContentPanel.svelte'), /Object\.values\(WIDGET_TYPES\)/);
-  assert.match(read('src/editor/svelte/WidgetRow.svelte'), /widgetType\(/);
-  assert.match(read('src/editor/svelte/content-groups.js'), /widgetType\(/);
-  assert.match(read('src/editor/svelte/TemplatePanel.svelte'), /widgetType\(/);
+  assert.match(read('src/editor/svelte/content/ContentPanel.svelte'), /Object\.values\(WIDGET_TYPES\)/);
+  assert.match(read('src/editor/svelte/widgets/WidgetRow.svelte'), /widgetType\(/);
+  assert.match(read('src/editor/svelte/fields/content-groups.js'), /widgetType\(/);
+  assert.match(read('src/editor/svelte/templates/TemplatePanel.svelte'), /widgetType\(/);
 
   const file = templateFile('tpl-prow');
   const store = createStore();

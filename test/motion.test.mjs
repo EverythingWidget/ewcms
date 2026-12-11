@@ -14,7 +14,7 @@ import {
   motionAttrs,
   motionProblems,
 } from '../src/render/layout/motion.js';
-import { widgetModel, inherited, keepFor } from '../src/editor/svelte/motion.js';
+import { widgetModel, inherited, keepFor } from '../src/editor/svelte/animations/motion.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 

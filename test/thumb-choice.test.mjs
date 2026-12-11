@@ -4,22 +4,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
-const read = (f) => readFileSync(`src/editor/svelte/${f}`, 'utf8');
+const read = (f) => readFileSync(sveltePath(f), 'utf8');
 
 test('ThumbChoice is a SegmentedControl of variant thumbs; each tile is the thumb snippet and the label', () => {
-  const t = read('ThumbChoice.svelte');
-  assert.match(t, /import SegmentedControl from '\.\/SegmentedControl\.svelte'/);
+  const t = read('controls/ThumbChoice.svelte');
+  assert.match(t, /import SegmentedControl from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)SegmentedControl\.svelte'/);
   assert.match(t, /<SegmentedControl\s+variant="thumbs"/);
   assert.match(t, /\{@render thumb\?\.\(o\)\}/);
   assert.match(t, /<span class="thumb-choice__label">\{o\.text\}<\/span>/);
 });
 
 test('ThumbChoice disabled: inert and in quiet colours', () => {
-  const t = read('ThumbChoice.svelte');
+  const t = read('controls/ThumbChoice.svelte');
   // the disabled look and behaviour are SegmentedControl's
   assert.match(t, /<SegmentedControl[\s\S]*?\{disabled\}/);
-  const seg = read('SegmentedControl.svelte');
+  const seg = read('controls/SegmentedControl.svelte');
   assert.match(seg, /inert=\{disabled\}/);
   assert.match(seg, /disabled=\{o\.disabled \|\| disabled\}/);
   const styles = t.slice(t.indexOf('<style'));
@@ -27,15 +28,15 @@ test('ThumbChoice disabled: inert and in quiet colours', () => {
 });
 
 test("the cookie banner's Style is a ThumbChoice in a Field; the on/off switch is in the card's bar", () => {
-  const p = read('SiteSettingsPanel.svelte');
-  assert.match(p, /import ThumbChoice from '\.\/ThumbChoice\.svelte'/);
+  const p = read('site-settings/SiteSettingsPanel.svelte');
+  assert.match(p, /import ThumbChoice from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ThumbChoice\.svelte'/);
   assert.match(p, /<Field label="Style"[^>]*>\s*<ThumbChoice/);
   const card = p.slice(p.indexOf('key="site-settings:cookies"'));
   assert.match(card, /^[\s\S]*?\{#snippet bar\(\)\}\s*<Switch\s+label="Cookie banner"/);
 });
 
 test('the Style thumbnails follow Place (top or bottom) and, for the pill, Side (left or right)', () => {
-  const p = read('SiteSettingsPanel.svelte');
+  const p = read('site-settings/SiteSettingsPanel.svelte');
   assert.match(p, /const BAR_Y = \$derived\(atTop \? 1 : 58\);/);
   assert.match(
     p,

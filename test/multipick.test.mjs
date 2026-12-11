@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 
-import { appendImages } from '../src/editor/lib/image-list.js';
+import { appendImages } from '../src/editor/svelte/fields/image-list.js';
 
 test('multi-pick: images appended in pick order, as items or keys; one undo step', () => {
   assert.deepEqual(appendImages(['a'], ['c', 'b']), ['a', 'c', 'b']);

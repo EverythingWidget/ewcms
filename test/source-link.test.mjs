@@ -9,7 +9,7 @@ import { asText, isEmpty } from '../src/render/layout/segments.js';
 import { missingOf, resolveWidget } from '../src/render/layout/bindings.js';
 import { newWidget } from '../src/render/layout/index.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
-import { itemFields, itemMeta, linkText } from '../src/editor/svelte/source-items.js';
+import { itemFields, itemMeta, linkText } from '../src/editor/svelte/sources/source-items.js';
 
 const SCHEMA = {
   title: 'name',

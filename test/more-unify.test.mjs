@@ -10,7 +10,7 @@ const DIR = 'src/editor/svelte/';
 const sources = readdirSync(DIR)
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => [f, read(DIR + f)]);
-const others = sources.filter(([f]) => f !== 'SectionToolbar.svelte' && f !== 'Popover.svelte');
+const others = sources.filter(([f]) => f !== 'sections/SectionToolbar.svelte' && f !== 'controls/Popover.svelte');
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const styles = (s) =>
   (s.match(/<style[\s\S]*?<\/style>/) || [''])[0]
@@ -18,9 +18,9 @@ const styles = (s) =>
     .replace(/^\s*\/\/.*$/gm, '');
 
 test('SectionToolbar\'s ⋯ menu is a Popover: tip, align=end, width 200, role=menu', () => {
-  const s = read(DIR + 'SectionToolbar.svelte');
+  const s = read(DIR + 'sections/SectionToolbar.svelte');
   const m = markup(s);
-  assert.match(m, /import Popover from '\.\/Popover\.svelte'/);
+  assert.match(m, /import Popover from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)Popover\.svelte'/);
   assert.match(m, /\btip\b/);
   assert.match(m, /align="end"/);
   assert.match(m, /width=\{200\}/);
@@ -39,7 +39,7 @@ test('SectionToolbar\'s ⋯ menu is a Popover: tip, align=end, width 200, role=m
 });
 
 test('Popover can be role=menu (the ⋯ menu); it is role=dialog by default', () => {
-  const s = read(DIR + 'Popover.svelte');
+  const s = read(DIR + 'controls/Popover.svelte');
   assert.match(s, /role = 'dialog'/);
   assert.match(s, /\{role\}/);
   assert.match(markup(s), /\{role\}/);

@@ -107,7 +107,7 @@ const kebab = (name) =>
 const block = createPlugin(BLOCK, (on, options = {}) => (root, result) => {
   if (!on) return;
   const file = (root.source?.input?.file || '').replaceAll('\\', '/');
-  const m = file.match(/(?:^|\/)src\/editor\/svelte\/([^/]+\.svelte)$/);
+  const m = file.match(/(?:^|\/)src\/editor\/svelte\/(?:[^/]+\/)?([^/]+\.svelte)$/);
   if (!m) return;
   const own = kebab(m[1]);
   const allowed = new Set(options.allow?.[m[1]] || []);

@@ -10,33 +10,33 @@ const DIR = 'src/editor/svelte';
 
 // file → why a raw <button> is allowed there
 const ALLOW = {
-  'Button.svelte': 'the primitive: its root is the native button',
-  'ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
-  'PageRow.svelte': 'the page row: its open button and grip',
-  'AnimLibrary.svelte': 'animations section, later pass',
-  'WidgetRow.svelte': 'widget list row (.widget-row__card), out of scope',
-  'Tabs.svelte': 'inner parts of the tab list',
-  'SegmentedControl.svelte': 'inner segment options',
-  'Select.svelte': 'the combobox trigger, inner control chrome',
-  'Card.svelte': 'title bar toggle when a Collapsible passes toggle',
-  'Collapsible.svelte': 'the open/close caret',
-  'ListItemRow.svelte': 'the row main button and its grip',
-  'ListField.svelte': 'the row grip',
-  'InfoHelp.svelte': 'the help trigger that opens the note, inner control',
-  'ColorElement.svelte':
+  'controls/Button.svelte': 'the primitive: its root is the native button',
+  'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
+  'content/PageRow.svelte': 'the page row: its open button and grip',
+  'animations/AnimLibrary.svelte': 'animations section, later pass',
+  'widgets/WidgetRow.svelte': 'widget list row (.widget-row__card), out of scope',
+  'controls/Tabs.svelte': 'inner parts of the tab list',
+  'controls/SegmentedControl.svelte': 'inner segment options',
+  'controls/Select.svelte': 'the combobox trigger, inner control chrome',
+  'controls/Card.svelte': 'title bar toggle when a Collapsible passes toggle',
+  'controls/Collapsible.svelte': 'the open/close caret',
+  'controls/ListItemRow.svelte': 'the row main button and its grip',
+  'fields/ListField.svelte': 'the row grip',
+  'controls/InfoHelp.svelte': 'the help trigger that opens the note, inner control',
+  'fields/ColorElement.svelte':
     'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
-  'ColorSlot.svelte': 'the colour well / picker thumb',
-  'Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
-  'Position.svelte': 'the position picker toggle and its grid cells',
-  'EasePicker.svelte': 'the ease picker toggle and its option cells',
-  'MediaDialog.svelte': 'media picker tiles',
-  'WidgetsDialog.svelte': 'widget-type picker tiles',
-  'SourceField.svelte': 'the field trigger, like Select’s combobox',
-  'EntranceCurtainTimeline.svelte': 'the timeline drag handle',
-  'EntranceCurtain.svelte': 'the disclosure toggle, like Collapsible',
-  'PageHead.svelte': 'crumbs and the preview picker (unique typography chrome, not a generic action)',
-  'ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
-  'MotionElements.svelte': 'list rows and a 16px field-style reset',
+  'fields/ColorSlot.svelte': 'the colour well / picker thumb',
+  'fields/Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
+  'fields/Position.svelte': 'the position picker toggle and its grid cells',
+  'animations/EasePicker.svelte': 'the ease picker toggle and its option cells',
+  'dialogs/MediaDialog.svelte': 'media picker tiles',
+  'dialogs/WidgetsDialog.svelte': 'widget-type picker tiles',
+  'sources/SourceField.svelte': 'the field trigger, like Select’s combobox',
+  'animations/EntranceCurtainTimeline.svelte': 'the timeline drag handle',
+  'animations/EntranceCurtain.svelte': 'the disclosure toggle, like Collapsible',
+  'content/PageHead.svelte': 'crumbs and the preview picker (unique typography chrome, not a generic action)',
+  'dialogs/ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
+  'animations/MotionElements.svelte': 'list rows and a 16px field-style reset',
 };
 
 const markup = (s) =>
@@ -69,7 +69,7 @@ test('every raw <button> is inside an allowlisted control, each with a reason', 
 });
 
 test('Button has exactly five looks: default, primary, danger, ghost, link; no size', () => {
-  const s = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
+  const s = readFileSync(join(DIR, 'controls/Button.svelte'), 'utf8');
   const looks = [...new Set([...s.matchAll(/\.button--([a-z-]+)/g)].map((m) => m[1]))]
     .filter((n) => !['solo', 'wide', 'start'].includes(n))
     .sort();
@@ -80,7 +80,7 @@ test('Button has exactly five looks: default, primary, danger, ghost, link; no s
 });
 
 test('an icon with no visible text is a 32×32 square in any look; wide is full width', () => {
-  const s = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
+  const s = readFileSync(join(DIR, 'controls/Button.svelte'), 'utf8');
   assert.match(s, /const solo = \$derived\(!!icon && !children && !label\)/);
   assert.match(s, /solo && 'button--solo'/);
   assert.match(s, /\.button--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);/);
@@ -92,7 +92,7 @@ test('an icon with no visible text is a 32×32 square in any look; wide is full 
 });
 
 test('ghost: no fill and normal text at rest; hover --field-hover and white text; 32px, 8px', () => {
-  const s = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
+  const s = readFileSync(join(DIR, 'controls/Button.svelte'), 'utf8');
   const ghost = s.slice(s.indexOf('.button--ghost {'), s.indexOf('.button--start'));
   assert.match(ghost, /background: none;/);
   assert.match(ghost, /color: var\(--c-text\);/);
@@ -100,12 +100,12 @@ test('ghost: no fill and normal text at rest; hover --field-hover and white text
 });
 
 test('default Button height is --size-control', () => {
-  const btn = readFileSync(join(DIR, 'Button.svelte'), 'utf8');
+  const btn = readFileSync(join(DIR, 'controls/Button.svelte'), 'utf8');
   assert.match(btn, /\.button \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\)/);
 });
 
 test('a source-backed field uses variant="link", as written', () => {
-  const field = readFileSync(join(DIR, 'Field.svelte'), 'utf8');
+  const field = readFileSync(join(DIR, 'fields/Field.svelte'), 'utf8');
   assert.match(field, /\{#if source\}\s*<Button variant="link"/);
 });
 
@@ -127,18 +127,18 @@ const LOOK_ALLOW = {
   'src/editor/styles/editor.scss': {
     button: 'the base reset (button, input, textarea): font and color from the parent',
   },
-  'src/editor/svelte/ListItemRow.svelte': {
+  'src/editor/svelte/controls/ListItemRow.svelte': {
     '.list-item-row :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
     '.list-item-row :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
   },
-  'src/editor/svelte/PageRow.svelte': {
+  'src/editor/svelte/content/PageRow.svelte': {
     '> :global(.button)': 'page rows (.page-row): the row\'s buttons show with the row, as its grip',
   },
   'sandbox/kit/SectionCard.svelte': {
     '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
     '.kit-card :global(.widget-row__card.kit-hover > .button)': 'sandbox kit: draws a widget row hovered',
   },
-  'src/editor/svelte/WidgetToolbar.svelte': {
+  'src/editor/svelte/widgets/WidgetToolbar.svelte': {
     '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
     '.widget-toolbar__auto.is-on': 'toolbar toggle on-state (Auto height): kept as it was',
   },
@@ -155,7 +155,7 @@ test('no hand-written button look outside Button.svelte', () => {
   const hits = [];
   const used = new Set();
   for (const p of [...walkFiles('src/editor'), ...walkFiles('sandbox/kit')]) {
-    if (p.endsWith('Button.svelte')) continue;
+    if (p.endsWith('controls/Button.svelte')) continue;
     const s = readFileSync(p, 'utf8');
     const styles = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
     if (p.endsWith('.scss') || p.endsWith('.css')) styles.push(s);
@@ -186,7 +186,7 @@ test('no hand-written button look outside Button.svelte', () => {
 test('a card or row delete confirm is a labelled danger Button; no hand-written .pages-list__ask-btns button styles', () => {
   const scss = readFileSync('src/editor/styles/editor.scss', 'utf8');
   assert.doesNotMatch(scss, /\.pages-list__ask-btns/);
-  const pages = readFileSync(join(DIR, 'PagesList.svelte'), 'utf8');
+  const pages = readFileSync(join(DIR, 'content/PagesList.svelte'), 'utf8');
   const blocks = [...pages.matchAll(/<span class="pages-list__ask-btns">([\s\S]*?)<\/span>/g)].map((m) => m[1]);
   assert.equal(blocks.length, 2);
   for (const b of blocks) {

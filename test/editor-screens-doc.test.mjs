@@ -10,8 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { ownViteCache } from './helpers/vite-cache.mjs';
 import { AREAS, opensIn } from '../src/editor/areas.js';
-import { URL_DIALOGS } from '../src/editor/svelte/dialogs.svelte.js';
-import { formatAt, formatDialog, parseAt, parseDialog } from '../src/editor/svelte/at.js';
+import { URL_DIALOGS } from '../src/editor/svelte/dialogs/dialogs.svelte.js';
+import { formatAt, formatDialog, parseAt, parseDialog } from '../src/editor/svelte/state/at.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const doc = readFileSync(path.join(root, 'docs/editor.md'), 'utf8');

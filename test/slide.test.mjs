@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('the pages list, a page and a template all slide inside a clipping view', () => {
-  const panel = read('src/editor/svelte/ContentPanel.svelte');
+  const panel = read('src/editor/svelte/content/ContentPanel.svelte');
   const open = panel.indexOf('class="content-panel__view"');
   const list = panel.indexOf('{#if browsing}', open);
   const tpl = panel.indexOf("ui.target?.kind === 'item-template'", open);
@@ -23,8 +23,8 @@ test('the pages list, a page and a template all slide inside a clipping view', (
 });
 
 test('a Theme part (Color, Typography, Layout) slides in and Back to Theme slides out, as a folder', () => {
-  const theme = read('src/editor/svelte/ThemePanel.svelte');
-  assert.match(theme, /import \{ swapView \} from '\.\.\/lib\/slide\.js';/);
+  const theme = read('src/editor/svelte/theme/ThemePanel.svelte');
+  assert.match(theme, /import \{ swapView \} from '\.\.\/\.\.\/lib\/slide\.js';/);
   assert.match(theme, /<section class="app__body" aria-label="Theme" bind:this=\{body\}>/);
   // the cards and a part share the one .app__body: its whole block slides in the area (the panel edge)
   assert.match(theme, /const dir = next \? 1 : -1;/);

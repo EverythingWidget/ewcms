@@ -9,8 +9,8 @@
  *   LIST  '.kit-list'  SectionsList.svelte: .widgets, .widget, .widget__*, .add, .confirm…
  */
 import * as sass from 'sass';
-import appSrc from '../../src/editor/svelte/App.svelte?raw';
-import listSrc from '../../src/editor/svelte/SectionsList.svelte?raw';
+import appSrc from '../../src/editor/svelte/shell/App.svelte?raw';
+import listSrc from '../../src/editor/svelte/sections/SectionsList.svelte?raw';
 import mixins from '../../src/editor/styles/_mixins.scss?raw';
 
 const styleOf = (src) => src.match(/<style lang="scss">([\s\S]*?)<\/style>/)?.[1] || '';

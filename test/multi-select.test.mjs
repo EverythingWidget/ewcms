@@ -25,7 +25,7 @@ test('Ctrl/Cmd held: a widget of another section is refused', () => {
   assert.equal(toggle(['a1', 'a2'], 'b1', secOf), null);
   assert.deepEqual(toggle([], 'b1', secOf), ['b1'], 'nothing selected: any section');
   // the panel and the preview both block it
-  const card = readFileSync('src/editor/svelte/SectionCard.svelte', 'utf8');
+  const card = readFileSync('src/editor/svelte/sections/SectionCard.svelte', 'utf8');
   assert.match(card, /const blocked = \$derived\(ui\.mod && elsewhere\)/);
   const ov = readFileSync('src/editor/overlay.js', 'utf8');
   assert.match(ov, /closest\?\.\('\.block'\)/);

@@ -9,7 +9,7 @@ import { ASPECTS, ASPECT_PRESETS, ratioOf } from '../src/render/layout/index.js'
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget, setWidget } from '../src/editor/layout-ops.js';
 import { ratioShape } from '../src/editor/lib/ratio-shape.js';
-import { popoverTarget } from '../src/editor/lib/popover-side.js';
+import { popoverTarget } from '../src/editor/svelte/controls/popover-side.js';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
 
 const VALUES = ['1:1', '4:5', '5:4', '3:4', '4:3', '2:3', '3:2', '9:16', '16:9', '21:9'];
@@ -61,7 +61,7 @@ let mount;
 let flushSync;
 let WidgetLayout;
 before(async () => {
-  ({ Component: WidgetLayout, mount, flushSync } = await load('WidgetLayout.svelte'));
+  ({ Component: WidgetLayout, mount, flushSync } = await load('widgets/WidgetLayout.svelte'));
   // (linkedom has no layout: the Popover's placement reads a window size and boxes)
   Object.assign(globalThis, {
     innerWidth: 1024,

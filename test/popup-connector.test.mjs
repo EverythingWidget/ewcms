@@ -1,5 +1,5 @@
 // The line from an open widget row or section card to its settings pop-up
-// (lib/popup-connector.js, PopupConnector.svelte): side choice, stubs, straight vs curve, tokens.
+// (svelte/controls/popup-connector.js, PopupConnector.svelte): side choice, stubs, straight vs curve, tokens.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ import {
   rectsOverlap,
   pathFromPair,
   connectorPath,
-} from '../src/editor/lib/popup-connector.js';
+} from '../src/editor/svelte/controls/popup-connector.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
@@ -177,12 +177,12 @@ test('widget and section cards use the same geometry; only the attach box and co
   assert.equal(a.straight, false);
   assert.match(a.d, /C/);
   // the module has no kind switch: colour and the attach element live in the component
-  const mod = read('src/editor/lib/popup-connector.js');
+  const mod = read('src/editor/svelte/controls/popup-connector.js');
   assert.doesNotMatch(
     mod,
     /\bkind\b|--c-section-ring|--c-widget-accent|card__bar|data-widget-row/,
   );
-  const srcs = read('src/editor/svelte/PopupConnector.svelte');
+  const srcs = read('src/editor/svelte/controls/PopupConnector.svelte');
   assert.match(
     srcs,
     /kind === 'widget' \? 'var\(--c-widget-accent\)' : 'var\(--c-section-ring\)'/,
@@ -222,7 +222,7 @@ test('the section ring is a solid #bcbcbc, peek white over the card, no opacity'
 });
 
 test('the open card and the pop-up share a 2px ring in the same colour (shadows, no layout shift)', () => {
-  const row = read('src/editor/svelte/WidgetRow.svelte');
+  const row = read('src/editor/svelte/widgets/WidgetRow.svelte');
   assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 2px var\(--c-widget-accent\);/);
   assert.match(row, /box-shadow: inset 0 0 0 1px var\(--c-widget-line-hover\);/);
   const css = read('src/editor/styles/editor.scss');
@@ -230,13 +230,13 @@ test('the open card and the pop-up share a 2px ring in the same colour (shadows,
     css,
     /\.card\[data-section\^='sec-'\]\.is-selected:not\(\.is-danger\) \{\s*border-color: transparent;\s*&::after \{\s*inset: 0;\s*border-width: 2px;\s*border-color: var\(--c-section-ring\);/,
   );
-  const pop = read('src/editor/svelte/SettingsPopup.svelte');
+  const pop = read('src/editor/svelte/controls/SettingsPopup.svelte');
   assert.match(pop, /\.settings-popup--widget \{[\s\S]*?box-shadow: var\(--shadow-pop-widget\);/);
   assert.match(pop, /\.settings-popup--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
 });
 
 test('PopupConnector is one fixed SVG under the pop-up, pointer-events none, rAF and ResizeObserver', () => {
-  const src = read('src/editor/svelte/PopupConnector.svelte');
+  const src = read('src/editor/svelte/controls/PopupConnector.svelte');
   assert.match(src, /document\.body\.appendChild/);
   assert.match(src, /z-index: var\(--z-connector\);/);
   assert.match(src, /pointer-events: none;/);
@@ -250,12 +250,12 @@ test('PopupConnector is one fixed SVG under the pop-up, pointer-events none, rAF
   assert.doesNotMatch(src, /opacity/, 'no real opacity on the line');
   // the pop-up draws it (one place), for both tones; the panel does not
   assert.match(
-    read('src/editor/svelte/SettingsPopup.svelte'),
+    read('src/editor/svelte/controls/SettingsPopup.svelte'),
     /<PopupConnector kind=\{tone\} \{id\} \/>/,
   );
-  assert.doesNotMatch(read('src/editor/svelte/ContentPanel.svelte'), /PopupConnector/);
+  assert.doesNotMatch(read('src/editor/svelte/content/ContentPanel.svelte'), /PopupConnector/);
   // the template editor uses the same widget pop-up path; its section card opens no section pop-up
-  const tpl = read('src/editor/svelte/TemplatePanel.svelte');
+  const tpl = read('src/editor/svelte/templates/TemplatePanel.svelte');
   assert.match(tpl, /onopen=\{\(wid\) => \(selectWidgets\(\[wid\]\), openPopup\(\)\)\}/);
   assert.match(tpl, /onsection=\{\(\) => \{\}\}/);
   assert.doesNotMatch(tpl, /PopupConnector|SectionPopup/);

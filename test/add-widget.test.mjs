@@ -74,7 +74,7 @@ test('added text, button, form, lists: Auto (no rows); image and hero as before'
 });
 
 test('Add widget waits for the preview to settle; Auto measured, not its stored --rs', () => {
-  const panel = read('src/editor/svelte/ContentPanel.svelte');
+  const panel = read('src/editor/svelte/content/ContentPanel.svelte');
   assert.match(panel, /await hooks\.settled\(\);\s*selectWidgets\(\[addWidget\(/);
   const shown = read('src/editor/shown-rows.js'); // (the Duplicate button's too)
   assert.match(panel, /shownRowsIn\(/);
@@ -91,7 +91,7 @@ test('a new List starts on None (its empty state); a default source only when th
 });
 
 test('the widget pop-up stays closed after the user closes it (F14, F30)', () => {
-  const ui = readFileSync(new URL('../src/editor/svelte/ui.svelte.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/editor/svelte/state/ui.svelte.js', import.meta.url), 'utf8');
   assert.match(ui, /export function autoPopup\(\) \{[\s\S]*?if \(!ui\.popupShut\)[\s\S]*?ui\.popup = true;/);
   assert.match(ui, /export function openPopup\(\) \{[\s\S]*?ui\.popup = true;\s*ui\.popupShut = false;/);
   assert.match(
@@ -99,7 +99,7 @@ test('the widget pop-up stays closed after the user closes it (F14, F30)', () =>
     /export function dismissWidgetPopup\(\) \{\s*closeWidgetPopup\(\);\s*ui\.popupShut = true;/,
   );
   const cp = readFileSync(
-    new URL('../src/editor/svelte/ContentPanel.svelte', import.meta.url),
+    new URL('../src/editor/svelte/content/ContentPanel.svelte', import.meta.url),
     'utf8',
   );
   assert.match(cp, /onclose=\{dismissWidgetPopup\}/);

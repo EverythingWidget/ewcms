@@ -51,7 +51,7 @@ test('− is disabled at min, + at max (the shown value, inherited too)', () => 
 });
 
 test('Field draws a number as the value then − / +, out of the tab order, always there', () => {
-  const f = read('src/editor/svelte/Field.svelte');
+  const f = read('src/editor/svelte/fields/Field.svelte');
   assert.match(f, /\{:else if type === 'number'\}\s*<span class=\{\['number-field'/);
   assert.match(f, /<Input\s+id=\{uid\}\s+class="number-field__input"\s+type="number"/);
   assert.match(f, /\{min\}\s+\{max\}\s+\{step\}/);
@@ -94,20 +94,20 @@ test('the number field CSS: line over the hover fill, ring around it all, no spi
 });
 
 test('number fields pass their limits; motion numbers are Field numbers too', () => {
-  const header = read('src/editor/svelte/HeaderPart.svelte');
+  const header = read('src/editor/svelte/content/HeaderPart.svelte');
   assert.equal(
     (header.match(/type="number"\s+min=\{1\}\s+max=\{MAX_HEADER_ROWS\}/g) || []).length,
     1,
   );
-  const theme = read('src/editor/svelte/ThemePanel.svelte');
+  const theme = read('src/editor/svelte/theme/ThemePanel.svelte');
   assert.match(theme, /type="number"\s+min=\{CONTAINED_MIN\}\s+max=\{COLS\}/);
   assert.equal((theme.match(/type="number"\s+min=\{0\}\s+max=\{MAX_MIN_ROWS\}/g) || []).length, 2);
   assert.match(theme, /min=\{key === 'line' \? 0\.05 : 1\}\s+step=\{key === 'line' \? 0\.05 : 1\}/);
-  const sec = read('src/editor/svelte/SectionSettings.svelte');
+  const sec = read('src/editor/svelte/sections/SectionSettings.svelte');
   assert.match(sec, /type="number"\s+min=\{1\}\s+max=\{MAX_MIN_ROWS\}/);
-  const wl = read('src/editor/svelte/WidgetLayout.svelte');
+  const wl = read('src/editor/svelte/widgets/WidgetLayout.svelte');
   assert.match(wl, /min=\{c\.min\}\s+max=\{c\.max\}\s+step=\{c\.step \?\? 1\}/);
-  const motion = read('src/editor/svelte/MotionField.svelte');
+  const motion = read('src/editor/svelte/animations/MotionField.svelte');
   assert.match(motion, /type="number"/);
   assert.match(motion, /unit=\{def.unit\}/);
   assert.doesNotMatch(motion, /f__num|type="range"/);

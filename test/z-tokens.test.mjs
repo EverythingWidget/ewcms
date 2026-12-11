@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { sveltePath } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 
@@ -67,7 +68,7 @@ test('the preview overlay reads --z-overlay and --z-overlay-box through T', () =
     'Popover.svelte': '--z-popover',
   };
   for (const [file, token] of Object.entries(css)) {
-    const src = read(join('src/editor/svelte', file));
+    const src = read(sveltePath(file));
     assert.match(src, new RegExp(`z-index:\\s*var\\(${token}\\)`));
   }
 });

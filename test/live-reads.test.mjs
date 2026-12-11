@@ -1,12 +1,12 @@
-// What panels read from live (src/editor/svelte/live.svelte.js): a file, a value, the routes,
+// What panels read from live (src/editor/svelte/state/live.svelte.js): a file, a value, the routes,
 // the sources, a schema, or read(fn) for what follows the files. Only live.svelte.js reads its
 // change counter, so one place decides what wakes a panel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
-import { schemaFor } from '../src/editor/svelte/source-items.js';
+import { schemaFor } from '../src/editor/svelte/sources/source-items.js';
 
-const { createLive } = await import('../src/editor/svelte/live.svelte.js');
+const { createLive } = await import('../src/editor/svelte/state/live.svelte.js');
 
 const PEOPLE = 'sources/people.json';
 const load = () => {
@@ -74,7 +74,7 @@ test('only live.svelte.js reads the change counter: no live.version anywhere els
     DIRS.map((d) => join(root, d))
       .filter((d) => existsSync(d))
       .flatMap(walk);
-  const live = join(root, 'src/editor/svelte/live.svelte.js');
+  const live = join(root, 'src/editor/svelte/state/live.svelte.js');
   assert.ok(files.includes(live));
   const readers = files.filter(
     (f) => f !== live && /\blive\??\.version\b/.test(readFileSync(f, 'utf8')),

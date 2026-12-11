@@ -50,14 +50,14 @@ test('a dragged place is kept for the session and used for the next widget', () 
 
 test('the rows: a double click or Enter opens, a click selects; the open one highlighted', () => {
   const row = readFileSync(
-    new URL('../src/editor/svelte/WidgetRow.svelte', import.meta.url),
+    new URL('../src/editor/svelte/widgets/WidgetRow.svelte', import.meta.url),
     'utf8',
   );
   assert.match(row, /ondblclick=/);
   assert.match(row, /e\.key !== 'Enter'/);
   assert.match(row, /open && 'is-open'/);
   const panel = readFileSync(
-    new URL('../src/editor/svelte/ContentPanel.svelte', import.meta.url),
+    new URL('../src/editor/svelte/content/ContentPanel.svelte', import.meta.url),
     'utf8',
   );
   assert.doesNotMatch(panel, /<WidgetInspector/, 'no widget settings in the panel');
@@ -66,7 +66,7 @@ test('the rows: a double click or Enter opens, a click selects; the open one hig
 
 test('the pop-up body scrolls vertically only (no horizontal bar from a vertical scrollbar)', () => {
   const pop = readFileSync(
-    new URL('../src/editor/svelte/SettingsPopup.svelte', import.meta.url),
+    new URL('../src/editor/svelte/controls/SettingsPopup.svelte', import.meta.url),
     'utf8',
   );
   const body = pop.match(/\n {2}\.settings-popup__body \{[\s\S]*?\n {2}\}/)[0];

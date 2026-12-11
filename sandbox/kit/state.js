@@ -17,9 +17,9 @@
  * set wins).
  */
 import { createStore } from '../../src/editor/store.js';
-import { createLive } from '../../src/editor/svelte/live.svelte.js';
-import { selectWidgets, setMode, ui } from '../../src/editor/svelte/ui.svelte.js';
-import { upd } from '../../src/editor/svelte/update.svelte.js';
+import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
+import { selectWidgets, setMode, ui } from '../../src/editor/svelte/state/ui.svelte.js';
+import { upd } from '../../src/editor/svelte/state/update.svelte.js';
 import { pageMenu } from '../../src/editor/lib/page-entries.js';
 import pkg from '../../package.json';
 

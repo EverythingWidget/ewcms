@@ -51,7 +51,7 @@ test('grow and Collapsible read --dur-base in seconds through T / OPEN', () => {
   assert.match(grow, /export const OPEN = \{ duration: parseFloat\(T\.durBase\), ease: 'power2\.out' \};/);
   assert.match(grow, /duration: OPEN\.duration \* 1000/);
   assert.match(grow, /prefers-reduced-motion: reduce/);
-  const coll = read('src/editor/svelte/Collapsible.svelte');
+  const coll = read('src/editor/svelte/controls/Collapsible.svelte');
   assert.match(coll, /\.\.\.OPEN,/);
   assert.doesNotMatch(coll, /duration:\s*0\.25/);
 });
@@ -64,7 +64,7 @@ test('editor GSAP motion (slide.js, grow.js) reads the --dur-* tokens, no raw se
   // JS motion code in the editor: a raw `duration: 0.35` or a raw time string is a hit.
   // WidgetMotion's GSAP is GSAP's own default for the site's animations (shown as a placeholder
   // in the website's Animations area), not editor chrome motion.
-  const SITE_ANIMATION_DEFAULTS = ['src/editor/svelte/WidgetMotion.svelte'];
+  const SITE_ANIMATION_DEFAULTS = ['src/editor/svelte/widgets/WidgetMotion.svelte'];
   const hits = [];
   for (const f of files('src/editor', /\.(js|svelte)$/)) {
     if (SITE_ANIMATION_DEFAULTS.includes(f)) continue;

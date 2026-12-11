@@ -7,8 +7,8 @@
     label, width, align, tip, wholeTrigger   as on Popover (Dropdown: label, align)
 -->
 <script>
-  import Popover from '../../src/editor/svelte/Popover.svelte';
-  import Dropdown from '../../src/editor/svelte/Dropdown.svelte';
+  import Popover from '../../src/editor/svelte/controls/Popover.svelte';
+  import Dropdown from '../../src/editor/svelte/controls/Dropdown.svelte';
   let {
     children,
     popup,

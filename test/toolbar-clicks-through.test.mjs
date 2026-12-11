@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 
 // the toolbar's stylesheet as the dev server builds it (SCSS preprocessed, Svelte scoping)
 async function toolbarCss() {
-  const filename = resolve('src/editor/svelte/WidgetToolbar.svelte');
+  const filename = resolve('src/editor/svelte/widgets/WidgetToolbar.svelte');
   const scss = {
     style: ({ content, attributes, filename }) =>
       attributes.lang === 'scss'

@@ -22,7 +22,7 @@ export const AREAS = [
       start: 'sections',
     },
     status: 'ready',
-    opens: { panel: () => import('./svelte/ContentPanel.svelte') },
+    opens: { panel: () => import('./svelte/content/ContentPanel.svelte') },
   },
   {
     id: 'header',
@@ -37,7 +37,7 @@ export const AREAS = [
     },
     status: 'ready',
     part: 'header',
-    opens: { panel: () => import('./svelte/ContentPanel.svelte') },
+    opens: { panel: () => import('./svelte/content/ContentPanel.svelte') },
   },
   {
     id: 'footer',
@@ -47,7 +47,7 @@ export const AREAS = [
     at: { name: 'footer' },
     status: 'ready',
     part: 'footer',
-    opens: { panel: () => import('./svelte/ContentPanel.svelte') },
+    opens: { panel: () => import('./svelte/content/ContentPanel.svelte') },
   },
   {
     id: 'media',
@@ -58,8 +58,8 @@ export const AREAS = [
     opens: {
       window: async () => {
         const [{ openMedia }, { ui }] = await Promise.all([
-          import('./svelte/media.svelte.js'),
-          import('./svelte/ui.svelte.js'),
+          import('./svelte/state/media.svelte.js'),
+          import('./svelte/state/ui.svelte.js'),
         ]);
         openMedia({ key: ui.media.key });
       },
@@ -71,7 +71,7 @@ export const AREAS = [
     icon: 'database',
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
     status: 'ready',
-    opens: { window: async () => (await import('./svelte/dialogs.svelte.js')).openSources() },
+    opens: { window: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openSources() },
   },
   {
     id: 'theme',
@@ -80,7 +80,7 @@ export const AREAS = [
     subtitle: () => 'Color, typography and layout',
     at: { name: 'theme', field: 'themeElement', subs: ['color', 'typography', 'layout'] },
     status: 'ready',
-    opens: { panel: () => import('./svelte/ThemePanel.svelte') },
+    opens: { panel: () => import('./svelte/theme/ThemePanel.svelte') },
   },
   {
     id: 'templates',
@@ -89,7 +89,7 @@ export const AREAS = [
     subtitle: (n) => plural(n.templates ?? 0, 'template'),
     at: { name: 'templates' },
     status: 'ready',
-    opens: { panel: () => import('./svelte/TemplatesPanel.svelte') },
+    opens: { panel: () => import('./svelte/templates/TemplatesPanel.svelte') },
   },
   {
     id: 'animations',
@@ -98,7 +98,7 @@ export const AREAS = [
     subtitle: () => 'Timing, library and page entrance',
     at: { name: 'animations', field: 'library.name', free: true },
     status: 'ready',
-    opens: { panel: () => import('./svelte/AnimationsPanel.svelte') },
+    opens: { panel: () => import('./svelte/animations/AnimationsPanel.svelte') },
   },
   {
     id: 'site-settings',
@@ -107,7 +107,7 @@ export const AREAS = [
     subtitle: () => 'Name, SEO, forms and redirects',
     at: { name: 'site-settings' },
     status: 'ready',
-    opens: { panel: () => import('./svelte/SiteSettingsPanel.svelte') },
+    opens: { panel: () => import('./svelte/site-settings/SiteSettingsPanel.svelte') },
   },
   {
     id: 'history',
@@ -125,7 +125,7 @@ export const AREAS = [
       u?.available ? `Update to ${u.latest}` : u?.current ? `ewcms ${u.current}` : 'ewcms',
     highlight: (n) => !!n.update?.highlighted,
     status: 'ready',
-    opens: { window: async () => (await import('./svelte/dialogs.svelte.js')).openAbout() },
+    opens: { window: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openAbout() },
   },
 ];
 

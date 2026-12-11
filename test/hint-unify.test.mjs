@@ -3,14 +3,15 @@
 // Behaviour: hint.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import { svelteNames } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const DIR = 'src/editor/svelte/';
-const sources = readdirSync(DIR)
+const sources = svelteNames()
   .filter((f) => f.endsWith('.svelte'))
   .map((f) => [f, read(DIR + f)]);
-const others = sources.filter(([f]) => f !== 'Hint.svelte');
+const others = sources.filter(([f]) => f !== 'controls/Hint.svelte');
 const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const styles = (s) =>
   (s.match(/<style[\s\S]*?<\/style>/) || [''])[0]
@@ -36,19 +37,19 @@ test('no .hint rules outside Hint: not in editor.scss, not in a component', () =
   ]) {
     assert.doesNotMatch(css, /\.hint\b/, `${f}: a .hint rule`);
   }
-  assert.match(styles(read(DIR + 'Hint.svelte')), /:global\(:where\(\.hint\)\)/);
+  assert.match(styles(read(DIR + 'controls/Hint.svelte')), /:global\(:where\(\.hint\)\)/);
 });
 
 test('warnings and errors use Hint with its warn / error tone', () => {
   const tone = (f) => [...read(DIR + f).matchAll(/<Hint[^>]*\btone="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(tone('RedirectSettings.svelte'), ['warn']);
-  assert.deepEqual(tone('PageHead.svelte'), ['warn']);
-  assert.deepEqual(tone('WidgetSource.svelte'), []); // its field error is ErrorRow
-  assert.deepEqual(tone('PublishDialog.svelte'), ['error', 'error', 'error']);
+  assert.deepEqual(tone('site-settings/RedirectSettings.svelte'), ['warn']);
+  assert.deepEqual(tone('content/PageHead.svelte'), ['warn']);
+  assert.deepEqual(tone('widgets/WidgetSource.svelte'), []); // its field error is ErrorRow
+  assert.deepEqual(tone('dialogs/PublishDialog.svelte'), ['error', 'error', 'error']);
 });
 
 test('Hint has one size and the tones default, warn and error, with their roles', () => {
-  const s = read(DIR + 'Hint.svelte');
+  const s = read(DIR + 'controls/Hint.svelte');
   const props = s.match(/let \{([^}]*)\} = \$props\(\)/)[1];
   assert.doesNotMatch(props, /\bsmall\b/);
   for (const p of ['tone', 'flush', 'class: cls', 'children']) assert.match(props, new RegExp(p));

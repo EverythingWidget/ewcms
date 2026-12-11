@@ -265,7 +265,7 @@ test('save: a source that breaks its schema is not written', () => {
 });
 
 test('editor: half fields pair with the next half; a lone half takes the row', async () => {
-  const { pairedHalves, itemFields } = await import('../src/editor/svelte/source-items.js');
+  const { pairedHalves, itemFields } = await import('../src/editor/svelte/sources/source-items.js');
   const f = (edit, half) => ({ edit, half });
   const set = pairedHalves([
     f('a', true),

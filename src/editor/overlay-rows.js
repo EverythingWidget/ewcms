@@ -1,6 +1,6 @@
 import { MAX_MIN_ROWS } from '../render/layout/index.js';
 import { linesOf } from '../render/layout/geometry.js';
-import { setSecRows } from './svelte/ui.svelte.js';
+import { setSecRows } from './svelte/state/ui.svelte.js';
 
 export function createOverlayRows(ctx) {
   const { S, ui, tplOpen, isPhone, secOf, widgetEl, flowOf, secKey, kick, onrows, escKeys } = ctx;

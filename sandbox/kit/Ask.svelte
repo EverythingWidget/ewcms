@@ -6,7 +6,7 @@
     question  the line at the top (default 'Delete this section?')
 -->
 <script>
-  import Button from '../../src/editor/svelte/Button.svelte';
+  import Button from '../../src/editor/svelte/controls/Button.svelte';
 
   let { question = 'Delete this section?' } = $props();
 </script>
