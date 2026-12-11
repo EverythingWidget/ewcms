@@ -54,7 +54,7 @@ test('N items: N item roots, each with its own item’s values, in order', () =>
     people.map((p) => p.title),
   );
   // each copy links to its own item's page
-  const hrefs = [...items].map((a) => a.getAttribute('href'));
+  const hrefs = [...items].map((a) => a.querySelector('.li__link')?.getAttribute('href'));
   assert.equal(new Set(hrefs).size, people.length);
   // From URL / a filtered source: only the items it shows
   const one = list({}, { source: { mode: 'item', from: 'people', id: people[1].id } });
@@ -83,12 +83,13 @@ test('each preset renders its own shape', () => {
   assert.equal(image.querySelectorAll('.ts').length, 0);
   // Card: a link, image on top, then title and facts (the source's list properties)
   const card = shape('preset:card').first;
-  assert.equal(card.tagName, 'A');
+  assert.equal(card.tagName, 'DIV');
+  assert.ok(card.classList.contains('li--link'));
   assert.ok(card.classList.contains('li--card'));
   assert.equal(card.firstElementChild.className, 'li__w li__image');
   assert.deepEqual(
     [...card.querySelector('.li__text').children].map((c) => c.className),
-    ['li__w li__title', 'li__w li__facts'],
+    ['li__link li__w li__title', 'li__w li__facts'],
   );
   assert.ok(card.querySelector('.li__image img'));
   const p0 = people[0];
@@ -102,7 +103,7 @@ test('each preset renders its own shape', () => {
   );
   assert.equal(
     plain.querySelector('.li__button a').getAttribute('href'),
-    card.getAttribute('href'),
+    card.querySelector('.li__link').getAttribute('href'),
   );
   assert.equal(plain.querySelector('.li__body').textContent.trim(), p0.body);
   // Panel: image, title and its image count over it
@@ -345,8 +346,8 @@ test('presets are data: link and imageFirst on the entry decide the item', () =>
   try {
     plain.link = true; // Plain as a link: the entry decides, not its name
     assert.equal(
-      list({ template: 'preset:plain' }).el.querySelector('[data-list-item]').tagName,
-      'A',
+      list({ template: 'preset:plain' }).el.querySelector('[data-list-item]').classList.contains('li--link'),
+      true,
     );
     card.imageFirst = false; // the image inside the text stack
     const first = list({ template: 'preset:card' }).el.querySelector('[data-list-item]');
@@ -530,8 +531,8 @@ test('Photography panels from the "topics" source: titles, count + unit, own ima
   // the source's own count and unit
   assert.deepEqual(texts(el, '[data-list-item] .li__count'), ['04 models', '02 places']);
   // each item's link property (topics has no page of its own)
-  assert.ok(items[0].getAttribute('href')?.includes('people'), items[0].outerHTML);
-  assert.ok(items[1].getAttribute('href')?.includes('places'), items[1].outerHTML);
+  assert.ok(items[0].querySelector('.li__link')?.getAttribute('href')?.includes('people'), items[0].outerHTML);
+  assert.ok(items[1].querySelector('.li__link')?.getAttribute('href')?.includes('places'), items[1].outerHTML);
   // images: each item's own
   assert.ok(items[0].querySelector('img, picture'));
   assert.ok(items[1].querySelector('img, picture'));
@@ -568,7 +569,7 @@ test('an item link property: used only when the source has no page of its own', 
     },
   };
   const { el } = list({ template: 'preset:panel' }, { source: { mode: 'all', from: 'people' } }, content);
-  const hrefs = [...el.querySelectorAll('[data-list-item]')].map((i) => i.getAttribute('href'));
+  const hrefs = [...el.querySelectorAll('[data-list-item]')].map((i) => i.querySelector('.li__link')?.getAttribute('href'));
   assert.ok(hrefs.length >= 1);
   for (const h of hrefs) assert.ok(h && !h.includes('example.com'), h);
 });
@@ -662,7 +663,7 @@ test('a source whose image is "cover": Card without an image, its items still wh
   assert.deepEqual(srcs(el), []);
   assert.equal(el.querySelectorAll('[data-list-item] img').length, 0);
   // each item still links to its page and shows its title
-  for (const it of items) assert.ok(it.getAttribute('href'), it.outerHTML);
+  for (const it of items) assert.ok(it.querySelector('.li__link')?.getAttribute('href'), it.outerHTML);
   assert.ok(!seen.some((w) => /have no \{/.test(w)), seen.join());
 });
 

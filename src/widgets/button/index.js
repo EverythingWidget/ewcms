@@ -82,7 +82,7 @@ export const button = {
     const wrap = s.config?.textOverflow === 'wrap' ? ' buttonwidget--wrap' : '';
     return html` <div class="buttonwidget${wrap}">
       ${
-        href && !widget?.inLink
+        href
           ? html`<a class="btn glass" href="${esc(href)}" ${extAttrs(href)}>${label}</a>`
           : html`<span class="btn glass">${label}</span>`
       }

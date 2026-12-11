@@ -453,7 +453,9 @@ export const list = {
         : itemHrefLink
           ? itemHref(ctx, source, item)
           : '';
-      const tag = link && url ? 'a' : 'div';
+      // the stretched link (#83): the item is a div; one real <a class="li__link"> inside it
+      // covers the whole item, so a Button inside keeps its own link
+      const linked = !!(link && url);
       const one = (w, cls = '', j = -1) => {
         // off: not on the public page; in the editor the item grid renders it hidden
         if (w?.config?.enabled === false && !editable) return { html: '', missing: [] };
@@ -464,7 +466,7 @@ export const list = {
         const hide = filled.config?.missing !== undefined ? hideMissing(filled.config) : listHide;
         return itemWidget(filled, ctx, scope, {
           hide,
-          api: { ...api, ed: itemEd(editFile, j, filled), inLink: tag === 'a' },
+          api: { ...api, ed: itemEd(editFile, j, filled) },
           cls,
         });
       };
@@ -491,11 +493,23 @@ export const list = {
           : imageFirst
             ? `${first}<div class="li__text">${rest.join('')}</div>`
             : `<div class="li__text">${parts.join('')}</div>`;
-      const ref = tag === 'a' ? ` href="${esc(url)}"` : '';
+      // the item link: on the title (its .li__w becomes the <a>), else an empty <a class="li__link">
+      let body = inner;
+      if (linked) {
+        const href = ` href="${esc(url)}"`;
+        const title = /<div class="li__w li__(?:title|name)[^"]*"[^>]*>(?:(?!<a[\s>])[\s\S])*?<\/div>\s*<\/div>\s*<\/div>/.exec(body);
+        if (title) {
+          const t = title[0];
+          const open = t.indexOf('>') + 1;
+          const attrs = t.slice(4, open - 1).replace('class="', 'class="li__link ');
+          const a = `<a${attrs}${href}>` + t.slice(open, t.lastIndexOf('</div>')) + '</a>';
+          body = body.slice(0, title.index) + a + body.slice(title.index + t.length);
+        } else body += `<a class="li__link li__link--cover" aria-label="${esc(nameOf(dw?.config?.screenReaderName, numbered) || '')}"${href}></a>`;
+      }
       const opensAttr = opens
         ? ` data-opens${open ? ' data-open' : ''}${item?.id ? ` data-item="${esc(item.id)}"` : ''}`
         : '';
-      return `<${tag} class="${liClass}${opens ? ' li--opens' : ''}"${liStyle}${ref}${opensAttr} data-list-item data-anim-item>${inner}</${tag}>`;
+      return `<div class="${liClass}${linked ? ' li--link' : ''}${opens ? ' li--opens' : ''}"${liStyle}${opensAttr} data-list-item data-anim-item>${body}</div>`;
     });
     if (!editable)
       for (const [name, n] of missing)

@@ -60,7 +60,7 @@ export default function listClient(el) {
   if (!list) return cars.length ? () => cars.forEach((f) => f()) : undefined;
   // its items' links, or their summaries (items that open)
   const links = () => [
-    ...list.querySelectorAll(':scope > a.li, :scope > .li > .li__opens > .li__summary'),
+    ...list.querySelectorAll(':scope > .li--link .li__link, :scope > .li > .li__opens > .li__summary'),
   ];
   const colsOf = () => Math.max(1, Number(list.dataset.cols) || 1);
   const onkey = (e) => {

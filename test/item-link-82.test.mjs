@@ -80,7 +80,8 @@ test("#82: with Item's link, a clickable template's item grid keeps its widgets 
         };
         return {
           itemTag: li.tagName,
-          itemHref: li.getAttribute('href'),
+          itemHref: li.querySelector('.li__link')?.getAttribute('href'),
+          nested: [...li.querySelectorAll('a')].some((a) => a.parentElement.closest('a')),
           listKids: items.children.length,
           // what the item's grid lays out: its direct children
           gridKids: [...sec.children].map((k) => k.getAttribute('data-tw')),
@@ -96,10 +97,12 @@ test("#82: with Item's link, a clickable template's item grid keeps its widgets 
     const off = await look();
     write(true);
     const on = await look();
-    assert.equal(off.itemTag, 'A');
+    assert.equal(off.itemTag, 'DIV');
+    assert.ok(off.itemHref);
     assert.equal(off.gridKids.length, 3);
     assert.ok(off.gridKids.every(Boolean));
-    assert.equal(on.itemTag, 'A', 'the item stays a link (Whole item clickable)');
+    assert.equal(on.itemTag, 'DIV', 'the item stays a div (Whole item clickable: its stretched link)');
+    assert.equal(on.nested, false, 'no nested <a>');
     assert.equal(on.itemHref, off.itemHref);
     assert.equal(on.listKids, 1, 'no stray copy of the item in the List');
     assert.deepEqual(on.gridKids, off.gridKids);
@@ -155,8 +158,8 @@ test("#82: the template Button has no \"Opens the item's page\" switch; the Link
 
     await pick('Item’s link');
     assert.equal((await linkField()).text, 'Link Item’s link It opens the item’s page');
-    // picked again: the item (Whole item clickable) is the link, the Button itself is no <a>
-    assert.equal(await shown(), 'SPAN');
+    // picked again: the Button is a real link to the item's page, above the item's stretched link
+    assert.equal(await shown(), 'A');
   } finally {
     await browser.close();
   }

@@ -140,7 +140,8 @@
 }
 
 // ---- hoverEffect: every one but none turns a linked item's title the accent (the theme's too)
-a.li:not(.li--hover-none):hover .li__title .ts {
+.li--link:not(.li--hover-none):hover .li__title .ts,
+.li--link:not(.li--hover-none):hover .li__name .ts {
   color: var(--accent);
 }
 
@@ -257,7 +258,8 @@ a.li:not(.li--hover-none):hover .li__title .ts {
     transform: none;
   }
 
-  a.li:not(:hover) .li__title .ts {
+  .li--link:not(:hover) .li__title .ts,
+  .li--link:not(:hover) .li__name .ts {
     color: inherit;
   }
 }
@@ -638,4 +640,32 @@ a.li:not(.li--hover-none):hover .li__title .ts {
     --cell: calc(100cqw / var(--mcols));
     --tcell: calc(var(--cell) / 2);
   }
+}
+
+// ---- stretched link (#83): the item is a div; its one <a class="li__link"> (the title, or an
+// empty cover) lays a ::after over the whole item. Links and buttons inside sit above it.
+.li__link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+}
+
+.li__link--cover {
+  position: absolute;
+  inset: 0;
+}
+
+.li--link :is(a, button):not(.li__link) {
+  position: relative;
+  z-index: 1;
+}
+
+.li--link:focus-within {
+  outline: auto;
 }
