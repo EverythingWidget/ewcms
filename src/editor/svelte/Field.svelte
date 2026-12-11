@@ -3,9 +3,9 @@
   import ResetArrow from './ResetArrow.svelte';
   import { onDestroy } from 'svelte';
   import { parseInput as parseValue } from '../../render/property-types.js';
-  import { isElements, isWhole } from '../../render/layout/elements.js';
-  import ElementsInput from './ElementsInput.svelte';
-  import { elementOfName } from '../lib/elements-input.js';
+  import { isSegments, isWhole } from '../../render/layout/segments.js';
+  import SegmentsInput from './SegmentsInput.svelte';
+  import { segmentOfName } from '../lib/segments-input.js';
   import { showValue } from '../lib/show-value.js';
   import { atLimit, stepNumber } from '../lib/number-step.js';
   import { commitDelay } from '../lib/commit-delay.js';
@@ -124,7 +124,7 @@
     put(next);
   }
 
-  const withElements = $derived(isElements(value));
+  const withSegments = $derived(isSegments(value));
   const whole = $derived(
     isWhole(value) ? (value[0].of === 'parent' ? 'parent:' : '') + value[0].property : null,
   );
@@ -138,16 +138,16 @@
   const own = $derived(asDefault ? value[0].default : value);
   function put(next) {
     if (!asDefault) return onvalue(next);
-    const element = { ...value[0], default: next };
-    if (next === '' || next === undefined) delete element.default;
-    onvalue([element]);
+    const segment = { ...value[0], default: next };
+    if (next === '' || next === undefined) delete segment.default;
+    onvalue([segment]);
   }
   const defaultHelp = $derived(asDefault ? `Default: used when {${whole}} is empty` : '');
   const placeholder = $derived(
     asDefault && type !== 'number' ? `Default, used when {${whole}} is empty` : ownPlaceholder,
   );
   const chips = $derived(!!properties && formats && !asDefault);
-  const bound = $derived(withElements && !properties);
+  const bound = $derived(withSegments && !properties);
   const propertyOptions = $derived.by(() => {
     const list = properties || [];
     return whole &&
@@ -160,7 +160,7 @@
   const CUSTOM = '';
   const MIXED = '\u0000mixed';
   const pickValue = $derived(
-    withElements && !whole ? MIXED : mixed && chips ? MIXED : whole ? `p:${whole}` : CUSTOM,
+    withSegments && !whole ? MIXED : mixed && chips ? MIXED : whole ? `p:${whole}` : CUSTOM,
   );
   const pickOptions = $derived([
     { group: '', options: [{ value: CUSTOM, label: 'None', hint: 'only the value below' }] },
@@ -189,10 +189,10 @@
   function pick(v) {
     mixed = v === MIXED;
     if (v === MIXED) return;
-    if (v === CUSTOM) return onvalue(asDefault ? (own ?? '') : withElements ? '' : (value ?? ''));
-    const kept = asDefault ? own : withElements ? undefined : value;
-    const element = elementOfName(v.slice(2));
-    onvalue([kept === '' || kept === undefined || element.of ? element : { ...element, default: kept }]);
+    if (v === CUSTOM) return onvalue(asDefault ? (own ?? '') : withSegments ? '' : (value ?? ''));
+    const kept = asDefault ? own : withSegments ? undefined : value;
+    const segment = segmentOfName(v.slice(2));
+    onvalue([kept === '' || kept === undefined || segment.of ? segment : { ...segment, default: kept }]);
   }
   const add = { insert: null };
   const addOptions = $derived([
@@ -254,7 +254,7 @@
         <Switch {label} checked={!!value} {disabled} {onfocus} onchange={onvalue} />
       {/if}
       {#if properties}
-        <span class={['field__pick', withElements && 'is-bound']}>
+        <span class={['field__pick', withSegments && 'is-bound']}>
           <Select
             compact
             aria-label="{label}: its value"
@@ -299,7 +299,7 @@
       <i class="fa-solid fa-lock" aria-hidden="true"></i>
     </div>
   {:else if chips}
-    <ElementsInput
+    <SegmentsInput
       id={uid}
       {value}
       {names}

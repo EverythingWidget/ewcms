@@ -11,7 +11,7 @@ import { checkBody, typedProperty } from '../src/render/text.js';
 import { widgetProblems } from '../src/widgets/index.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { resolve } from '../src/render/layout/bindings.js';
-import { isEmpty, elementEmpty, propertyValue } from '../src/render/layout/elements.js';
+import { isEmpty, segmentEmpty, propertyValue } from '../src/render/layout/segments.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 const content = loadContent(SITE_A);
@@ -70,7 +70,7 @@ test('same name: a schema property never falls back to a source', () => {
   const own = { item: {}, keys: new Set(['projects']), sources };
   assert.equal(propertyValue('projects', own), undefined);
   assert.equal(resolve([{ t: 'n=' }, { property: 'projects' }], own), 'n=');
-  assert.ok(elementEmpty({ property: 'projects' }, own));
+  assert.ok(segmentEmpty({ property: 'projects' }, own));
   // not a property: the source (a list in a text: its length)
   const none = { item: {}, keys: new Set(['title']), sources };
   assert.deepEqual(propertyValue('projects', none), sources.projects);

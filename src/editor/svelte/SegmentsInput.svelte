@@ -1,6 +1,6 @@
 <script>
   import Input from './Input.svelte';
-  import { insertChip, readElements, renderElements, typedChip } from '../lib/elements-input.js';
+  import { insertChip, readSegments, renderSegments, typedChip } from '../lib/segments-input.js';
 
   let {
     id,
@@ -21,12 +21,12 @@
   $effect(() => {
     const v = value ?? '';
     if (!el || JSON.stringify(v) === JSON.stringify(last)) return;
-    renderElements(el, v, names);
+    renderSegments(el, v, names);
     last = v;
   });
 
   const send = () => {
-    last = readElements(el);
+    last = readSegments(el);
     onvalue(last);
   };
 

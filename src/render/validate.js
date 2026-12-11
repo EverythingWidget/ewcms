@@ -42,7 +42,7 @@ import { checkMotion } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
 import { backgroundProblems } from './layout/background.js';
 import { propertyTypeOf } from './layout/bindings.js';
-import { isPropertyElement, isElements, isWhole, NAME } from './layout/elements.js';
+import { isPropertySegment, isSegments, isWhole, NAME } from './layout/segments.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
 import { isObject } from './is.js';
 import { checkPagePalette, roleColorsProblems } from './colors.js';
@@ -279,7 +279,7 @@ function checkSection(s, at) {
   ];
 }
 
-/** Does a property element's default fit its setting's bind type (propertyTypeOf)? */
+/** Does a property segment's default fit its setting's bind type (propertyTypeOf)? */
 const defaultFits = (d, type) =>
   type === 'images'
     ? Array.isArray(d) && d.every((x) => typeof x === 'string')
@@ -342,13 +342,13 @@ function checkWidget(widget, where) {
   if (widget.item !== undefined) bad('item', 'left out: its "source" says which item');
   if (widget.source !== undefined)
     out.push(...sourceProblems(widget.source, t).map((p) => `${name}: ${p}`));
-  // a value can show the item's properties, as elements (../layout/elements.js): [{ t } | { property, format? }]
-  const elementsShape = (key, v, type) => {
+  // a value can show the item's properties, as segments (../layout/segments.js): [{ t } | { property, format? }]
+  const segmentsShape = (key, v, type) => {
     v.forEach((p, k) => {
       const extra = Object.keys(p).filter((x) =>
-        isPropertyElement(p) ? !['property', 'format', 'default'].includes(x) : x !== 't',
+        isPropertySegment(p) ? !['property', 'format', 'default'].includes(x) : x !== 't',
       );
-      if (extra.length || (isPropertyElement(p) && !NAME.test(p.property)))
+      if (extra.length || (isPropertySegment(p) && !NAME.test(p.property)))
         bad(
           `${key}.${k}`,
           '{ "t": "<text>" } or { "property": "<name>", "format"?: "… {value} …", "default"?: <value> }',
@@ -368,13 +368,13 @@ function checkWidget(widget, where) {
         'one property ([{ "property": "<name>" }]): only a text can mix text and properties',
       );
   };
-  // the old { "bind": "<name>", "format" } (before elements) and elements' old { "field" }: the
+  // the old { "bind": "<name>", "format" } (before segments) and segments' old { "field" }: the
   // new shape instead
   const oldBind = (v, key) => {
     if (isObject(v) && typeof v.bind === 'string') {
       bad(
         key,
-        `elements now: [{ "property": "${v.bind}"${v.format ? `, "format": ${JSON.stringify(v.format)}` : ''} }] (not { "bind" })`,
+        `segments now: [{ "property": "${v.bind}"${v.format ? `, "format": ${JSON.stringify(v.format)}` : ''} }] (not { "bind" })`,
       );
       return true;
     }
@@ -399,13 +399,13 @@ function checkWidget(widget, where) {
   ]);
   for (const c of t.config || []) {
     const v = widget.config?.[c.key];
-    if (isElements(v)) elementsShape(`config.${c.key}`, v, propertyTypeOf(c, { config: true }));
+    if (isSegments(v)) segmentsShape(`config.${c.key}`, v, propertyTypeOf(c, { config: true }));
   }
   for (const f of t.settings || []) {
     const v = widget[f.key];
     if (v === undefined || old.has(f.key)) continue;
-    if (isElements(v)) {
-      elementsShape(f.key, v, propertyTypeOf(f));
+    if (isSegments(v)) {
+      segmentsShape(f.key, v, propertyTypeOf(f));
       continue;
     }
     if (Array.isArray(v) && isObject(f.list))
@@ -413,8 +413,8 @@ function checkWidget(widget, where) {
         Object.entries(isObject(e) ? e : {}).forEach(([k, sv]) => {
           const sub = f.list[k];
           const type = (isObject(sub) ? sub.type : sub) || 'text';
-          if (isElements(sv))
-            elementsShape(`${f.key}.${i}.${k}`, sv, FORMAT_TYPES.includes(type) ? type : null);
+          if (isSegments(sv))
+            segmentsShape(`${f.key}.${i}.${k}`, sv, FORMAT_TYPES.includes(type) ? type : null);
           else if (type === 'link' && sv !== undefined && linkProblem(sv))
             bad(`${f.key}.${i}.${k}`, linkProblem(sv));
         }),
@@ -444,7 +444,7 @@ function checkWidget(widget, where) {
     if (pv !== undefined && !c.phone.options.some(([o]) => o === pv))
       bad(`config.${c.phone.key}`, `one of ${c.phone.options.map(([o]) => o).join(', ')}`);
     const v = widget.config[c.key];
-    if (v === undefined || (c.empty && v === '') || isElements(v) || old.has(`config.${c.key}`))
+    if (v === undefined || (c.empty && v === '') || isSegments(v) || old.has(`config.${c.key}`))
       continue;
     // a list in config (List custom items): shape is the type's check(), not a string
     if (c.list) continue;

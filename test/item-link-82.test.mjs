@@ -124,7 +124,7 @@ test("#82: the template Button has no \"Opens the item's page\" switch; the Link
     const frame = () => page.frames().find((f) => f.url().includes('draft='));
     await frame().waitForSelector('[data-tw="wdg-view"]');
     await frame().click('[data-tw="wdg-view"]');
-    await page.locator('button[aria-label="Section settings of Button"]').click();
+    await page.locator('button[aria-label="Widget settings of Button"]').click();
     const picker = page.locator('[role=combobox][aria-label="Link: its value"]');
     await picker.waitFor();
     const linkField = () =>

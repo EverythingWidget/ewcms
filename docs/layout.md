@@ -64,9 +64,9 @@ edge (`padding-top: var(--nav-h)`). `--nav-h` is the header's real height, measu
   hidden.
 - **No space of its own** above or below: the space between sections is the site's (below).
   More above one section is empty rows.
-- **Background image** (`"background": { "image": "places/x/01.jpg", "fit": "contain",
+- **Background image** (`"background": { "image": "places/x/01.jpg", "size": "contain",
 "shade": 30, "place": "left top" }`, section pop-up Style tab;
-  `src/render/layout/background.js`): `fit` is `cover` (default), `contain` or `repeat` (tiles
+  `src/render/layout/background.js`): `size` is `cover` (default), `contain` or `repeat` (tiles
   of `tile` % of the width, 5–100, default 25). `shade` (0–100, default 50) veils it with the
   section's role Background (`color-mix`, so widgets keep full strength). `place` is one of
   nine places, default `center`. Defaults, and a background without an image, are left out.

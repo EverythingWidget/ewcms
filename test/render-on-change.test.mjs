@@ -173,7 +173,7 @@ test('what each built-in lists in renderOnChange (what truly needs the server)',
     ],
   });
   assert.deepEqual(ALWAYS_RENDER_ON_CHANGE, ['type', 'source', 'config.missing']);
-  assert.deepEqual(SECTION_RENDER_ON_CHANGE, ['background.image', 'background.fit']);
+  assert.deepEqual(SECTION_RENDER_ON_CHANGE, ['background.image', 'background.size']);
 });
 
 test('every built-in and template-only type declares renderOnChange (an empty list is valid)', () => {
@@ -291,15 +291,15 @@ test('renderKeyOf: only what is listed, or bound to an item, changes it', () => 
 
 test('a section: its background image and fit render, its shade, place and tile do not', () => {
   const s = (background) => ({ id: 'sec-x', background, widgets: [] });
-  const bg = { image: 'a.jpg', fit: 'contain', shade: 50, place: 'center', tile: 25 };
+  const bg = { image: 'a.jpg', size: 'contain', shade: 50, place: 'center', tile: 25 };
   const key = sectionRenderKey(s(bg));
   assert.equal(sectionRenderKey(s({ ...bg, shade: 80, place: 'top', tile: 40 })), key);
   assert.notEqual(sectionRenderKey(s({ ...bg, image: 'b.jpg' })), key);
-  assert.notEqual(sectionRenderKey(s({ ...bg, fit: 'repeat' })), key);
+  assert.notEqual(sectionRenderKey(s({ ...bg, size: 'repeat' })), key);
   assert.notEqual(sectionRenderKey(s(undefined)), key);
   assert.equal(
-    sectionRenderKey(s({ ...bg, fit: undefined })),
-    sectionRenderKey(s({ ...bg, fit: 'cover' })),
+    sectionRenderKey(s({ ...bg, size: undefined })),
+    sectionRenderKey(s({ ...bg, size: 'cover' })),
   );
 });
 

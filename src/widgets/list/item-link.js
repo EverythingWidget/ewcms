@@ -2,7 +2,7 @@
  * A List item's link (#50): where the item leads, and whether its template shows that link.
  */
 import { schemaOf } from '../../render/schemas.js';
-import { isElements } from '../../render/layout/elements.js';
+import { isSegments } from '../../render/layout/segments.js';
 import { isObject } from '../../render/is.js';
 import { itemWidgets } from './item-grid.js';
 import { presetOf, presetWidgets, templateOf } from './presets.js';
@@ -28,7 +28,7 @@ export function itemLinkOf(ctx, source, item) {
 /** Does a List's template show its items' link? The item itself is a link (clickable, the
  * preset's link), or one of its Buttons uses the item's link (itemLink) or is bound to a link. */
 export function templateShowsLink(ctx, id, source) {
-  const bound = (w) => w?.type === 'button' && (w.itemLink === true || isElements(w.config?.link));
+  const bound = (w) => w?.type === 'button' && (w.itemLink === true || isSegments(w.config?.link));
   const siteTpl = templateOf(ctx, id);
   if (siteTpl) return siteTpl.clickable !== false || itemWidgets(siteTpl).some(bound);
   const preset = presetOf(id);

@@ -11,7 +11,7 @@ import { MAX_MIN_ROWS } from '../../render/layout/index.js';
 import { isId } from '../../render/layout/ids.js';
 import { isTemplateRef, PRESET_FROM } from '../../render/files.js';
 import { widgetType } from '../index.js';
-import { isElements } from '../../render/layout/elements.js';
+import { isSegments } from '../../render/layout/segments.js';
 import { linkProblem } from '../../render/hrefs.js';
 import { isObject } from '../../render/is.js';
 import { gridProblems, unknownType, needsProblem, whole, warnings } from '../../render/check-helpers.js';
@@ -134,9 +134,9 @@ function templateLinkProblems(w, def, at) {
   for (const c of def.config || []) {
     if (c.type !== 'link') continue;
     const link = isObject(w.config) ? w.config[c.key] : undefined;
-    if (link === undefined || isElements(link)) continue;
+    if (link === undefined || isSegments(link)) continue;
     const key = `${at}.config.${c.key}`;
-    if (isObject(link) && (isElements(link.href) || isObject(link.href)))
+    if (isObject(link) && (isSegments(link.href) || isObject(link.href)))
       out.push(
         `${key}: a property goes in the link itself: write "${c.key}": [{ "property": "url" }], not { "href": … }`,
       );

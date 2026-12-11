@@ -195,10 +195,10 @@ test('editor: Inherit is the left-out missing option; Also needs is not in the p
 
 test('a text line with no property shows its text in the chips box (was empty)', async () => {
   const { parseHTML: ph } = await import('linkedom');
-  const { renderElements } = await import('../src/editor/lib/elements-input.js');
+  const { renderSegments } = await import('../src/editor/lib/segments-input.js');
   const { document } = ph('<div id="x"></div>');
   const el = document.getElementById('x');
-  renderElements(el, [{ t: 'Placeholder' }], new Set());
+  renderSegments(el, [{ t: 'Placeholder' }], new Set());
   assert.equal(el.textContent, 'Placeholder');
 });
 

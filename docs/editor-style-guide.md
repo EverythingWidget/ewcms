@@ -189,7 +189,7 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
   the `.field__input` look; `as="textarea"` and `as="div"` for the other shapes) is used by Field and
   by every former bare `<input class="field__input">` (`AddPageDialog`, `MakeSyncedDialog`,
   `FirstRunDialog`, Media, Sources, Items, Preview and Publish dialogs, ColorPicker, WidgetLayout,
-  Slider, SlugField, ElementsInput). A guard test fails if anything else makes a `.field__input`
+  Slider, SlugField, SegmentsInput). A guard test fails if anything else makes a `.field__input`
   element.
 - **Slug note (#45 follow-up):** `SlugField` renders its note line only when there is an error
   or a note. It opens and closes with the shared `grow` transition (height and opacity,

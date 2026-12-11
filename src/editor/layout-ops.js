@@ -254,7 +254,7 @@ export function setSectionBackground(store, file, at, patch, key) {
   for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
   const s = { background: next };
   tidyBackground(s);
-  const markup = (b) => JSON.stringify([b?.image ?? null, b?.fit ?? null]);
+  const markup = (b) => JSON.stringify([b?.image ?? null, b?.size ?? null]);
   return store.set(file, `/sections/${at}/background`, s.background, {
     source: 'panel',
     key,

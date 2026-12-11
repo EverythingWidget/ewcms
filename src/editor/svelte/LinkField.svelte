@@ -1,6 +1,6 @@
 <script>
   import { untrack } from 'svelte';
-  import { isWhole } from '../../render/layout/elements.js';
+  import { isWhole } from '../../render/layout/segments.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import SegmentedControl from './SegmentedControl.svelte';

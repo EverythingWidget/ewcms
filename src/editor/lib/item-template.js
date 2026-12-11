@@ -1,6 +1,6 @@
 import { isObject } from '../../render/is.js';
 import { widgetType } from '../../widgets/index.js';
-import { isPropertyElement } from '../../render/layout/elements.js';
+import { isPropertySegment } from '../../render/layout/segments.js';
 import { newId } from '../../render/layout/ids.js';
 import { STACK_ROWS_GAP } from '../../widgets/list/item-grid.js';
 
@@ -32,7 +32,7 @@ export const stackName = (w) => [typeLabel(w?.type), w?.role].filter(Boolean).jo
 const walk = (v, fn) =>
   Array.isArray(v)
     ? v.map((x) => walk(x, fn))
-    : isPropertyElement(v)
+    : isPropertySegment(v)
       ? fn(v)
       : isObject(v)
         ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, fn)]))
@@ -61,7 +61,7 @@ const attrsOf = (run) => {
 };
 const tokensOf = (runs) =>
   runs.flatMap((r) =>
-    isPropertyElement(r)
+    isPropertySegment(r)
       ? [{ key: `\u0000${r.property}\u0000${r.format ?? ''}`, run: r, attrs: attrsOf(r) }]
       : [...String(r.t ?? '')].map((c) => ({ key: c, c, attrs: attrsOf(r) })),
   );

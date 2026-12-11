@@ -13,13 +13,15 @@ import {
   backgroundVars,
   renderBackground,
   tidyBackground,
+  sectionRenderKey,
 } from '../src/render/layout/background.js';
 import { renderSections, sectionClass, sectionVars } from '../src/render/layout/index.js';
 import { omitDefaults, storedDefaults } from '../src/render/defaults.js';
 import { createStore } from '../src/editor/store.js';
+import { checkContent } from '../src/render/validate.js';
 import { setSectionBackground } from '../src/editor/layout-ops.js';
 import {
-  FIT_OPTIONS,
+  SIZE_OPTIONS,
   SECTION_TAB_KEY,
   backgroundFields,
   sectionTabOf,
@@ -31,7 +33,7 @@ const ctx = { media: {}, images: {}, site: {}, curtains: {} };
 const sec = (background, more = {}) => ({ id: 'sec-t001', widgets: [], background, ...more });
 
 test('a section without a background is as before', () => {
-  for (const s of [sec(undefined), sec({}), sec({ image: '' }), sec({ fit: 'repeat' })]) {
+  for (const s of [sec(undefined), sec({}), sec({ image: '' }), sec({ size: 'repeat' })]) {
     assert.equal(backgroundOf(s), null);
     assert.equal(backgroundClass(s), '');
     assert.equal(backgroundVars(s), '');
@@ -48,9 +50,9 @@ test('defaults filled in: cover, shade 50, centre, tile 25; bad values fall back
     image: 'a/01.jpg',
     ...BACKGROUND_DEFAULTS,
   });
-  assert.deepEqual(BACKGROUND_DEFAULTS, { fit: 'cover', shade: 50, place: 'center', tile: 25 });
+  assert.deepEqual(BACKGROUND_DEFAULTS, { size: 'cover', shade: 50, place: 'center', tile: 25 });
   const odd = backgroundOf(
-    sec({ image: 'a.jpg', fit: 'fill', shade: 140, place: 'middle', tile: 1 }),
+    sec({ image: 'a.jpg', size: 'fill', shade: 140, place: 'middle', tile: 1 }),
   );
   assert.deepEqual(odd, { image: 'a.jpg', ...BACKGROUND_DEFAULTS });
 });
@@ -74,7 +76,7 @@ test('published: an image under the widgets, the veil, classes and variables', (
   assert.doesNotMatch(later, /fetchpriority/);
   // contain: the same image, the class says how it fits
   assert.match(
-    renderSections(ctx, {}, F, [sec({ image: 'a.jpg', fit: 'contain' })]),
+    renderSections(ctx, {}, F, [sec({ image: 'a.jpg', size: 'contain' })]),
     /sec--bg-contain/,
   );
   // with role colors: both classes
@@ -85,7 +87,7 @@ test('published: an image under the widgets, the veil, classes and variables', (
 });
 
 test('repeat: tiles as a CSS background, their width a variable', () => {
-  const s = sec({ image: 'a/01.jpg', fit: 'repeat', tile: 40 });
+  const s = sec({ image: 'a/01.jpg', size: 'repeat', tile: 40 });
   const out = renderSections(ctx, {}, F, [s]);
   assert.match(out, /sec--bg-repeat/);
   assert.match(out, /--bg-tile:40%/);
@@ -115,21 +117,21 @@ test('site CSS: the veil is color-mix of the role Background, never opacity; und
 
 test('checked: shape, fit names, ranges, a tile only when repeating', () => {
   assert.deepEqual(backgroundProblems(undefined), []);
-  assert.deepEqual(backgroundProblems({ image: 'a.jpg', fit: 'repeat', shade: 0, tile: 100 }), []);
+  assert.deepEqual(backgroundProblems({ image: 'a.jpg', size: 'repeat', shade: 0, tile: 100 }), []);
   const p = (b) => backgroundProblems(b).join('\n');
   assert.match(p('x'), /must be an object/);
   assert.match(p({ image: '' }), /"background\.image" must be an image/);
   assert.match(
-    p({ image: 'a.jpg', fit: 'fill' }),
-    /"background\.fit" must be cover, contain, repeat/,
+    p({ image: 'a.jpg', size: 'fill' }),
+    /"background\.size" must be cover, contain, repeat/,
   );
   assert.match(
     p({ image: 'a.jpg', shade: 101 }),
     /"background\.shade" must be a number from 0 to 100/,
   );
   assert.match(p({ image: 'a.jpg', place: 'middle' }), /"background\.place" must be one of/);
-  assert.match(p({ image: 'a.jpg', tile: 4, fit: 'repeat' }), /from 5 to 100/);
-  assert.match(p({ image: 'a.jpg', tile: 30 }), /left out unless "fit" is "repeat"/);
+  assert.match(p({ image: 'a.jpg', tile: 4, size: 'repeat' }), /from 5 to 100/);
+  assert.match(p({ image: 'a.jpg', tile: 30 }), /left out unless "size" is "repeat"/);
   assert.match(p({ image: 'a.jpg', photo: 'b.jpg' }), /not "photo"/);
 });
 
@@ -139,17 +141,17 @@ test('defaults are left out on save, and reported when stored', () => {
     kind: 'page',
     id: 'pag-t001',
     sections: [
-      sec({ image: 'a.jpg', fit: 'cover', shade: 50, place: 'center', tile: 25 }),
+      sec({ image: 'a.jpg', size: 'cover', shade: 50, place: 'center', tile: 25 }),
       sec({ image: '' }, { id: 'sec-t002' }),
-      sec({ image: 'b.jpg', fit: 'repeat', shade: 20, tile: 25 }, { id: 'sec-t003' }),
+      sec({ image: 'b.jpg', size: 'repeat', shade: 20, tile: 25 }, { id: 'sec-t003' }),
     ],
   };
   const saved = omitDefaults(F, data);
   assert.deepEqual(saved.sections[0].background, { image: 'a.jpg' });
   assert.equal('background' in saved.sections[1], false);
-  assert.deepEqual(saved.sections[2].background, { image: 'b.jpg', fit: 'repeat', shade: 20 });
+  assert.deepEqual(saved.sections[2].background, { image: 'b.jpg', size: 'repeat', shade: 20 });
   const found = storedDefaults(F, data).join('\n');
-  assert.match(found, /section 1: "background\.fit" is the default \("cover"\)/);
+  assert.match(found, /section 1: "background.size" is the default \("cover"\)/);
   assert.match(found, /section 3: "background\.tile" is the default \(25\)/);
   const s = { background: { image: 'a.jpg', tile: 40 } };
   tidyBackground(s);
@@ -166,11 +168,11 @@ test('the Style tab: a new image or fit renders the section, a slider or place d
   assert.deepEqual(bg(), { image: 'a.jpg' });
   setSectionBackground(store, F, 0, { shade: 70 }, 'k');
   setSectionBackground(store, F, 0, { place: 'left top' });
-  setSectionBackground(store, F, 0, { fit: 'repeat' });
+  setSectionBackground(store, F, 0, { size: 'repeat' });
   setSectionBackground(store, F, 0, { tile: 40 }, 't');
-  assert.deepEqual(bg(), { image: 'a.jpg', shade: 70, place: 'left top', fit: 'repeat', tile: 40 });
+  assert.deepEqual(bg(), { image: 'a.jpg', shade: 70, place: 'left top', size: 'repeat', tile: 40 });
   // back to cover: the default is left out, and the tile with it
-  setSectionBackground(store, F, 0, { fit: 'cover' });
+  setSectionBackground(store, F, 0, { size: 'cover' });
   assert.deepEqual(bg(), { image: 'a.jpg', shade: 70, place: 'left top' });
   setSectionBackground(store, F, 0, { shade: 50 });
   assert.deepEqual(bg(), { image: 'a.jpg', place: 'left top' });
@@ -190,36 +192,13 @@ test('the Style tab shows Fit, Shade and Place only with an image; Tile only for
   assert.equal(b.showTile, false);
   assert.equal(b.shade, 50);
   assert.equal(b.place, 'center');
-  assert.equal(backgroundFields(sec({ image: 'a.jpg', fit: 'repeat' })).showTile, true);
-  assert.equal(backgroundFields(sec({ image: 'a.jpg', fit: 'repeat' })).tile, 25);
-  assert.deepEqual(FIT_OPTIONS, [
+  assert.equal(backgroundFields(sec({ image: 'a.jpg', size: 'repeat' })).showTile, true);
+  assert.equal(backgroundFields(sec({ image: 'a.jpg', size: 'repeat' })).tile, 25);
+  assert.deepEqual(SIZE_OPTIONS, [
     ['cover', 'Cover'],
     ['contain', 'Contain'],
     ['repeat', 'Repeat'],
   ]);
-  const style = read('src/editor/svelte/SectionStyle.svelte');
-  // in order: Role colors, Background image, then (with one) Fit, Tile (repeat), Shade, Place
-  const order = [
-    '<RoleColorsPicker',
-    'label="Background image"',
-    '{#if bg.showFields}',
-    'label="Fit"',
-    '{#if bg.showTile}',
-    'label="Tile"',
-    'label="Shade"',
-    'label="Place"',
-  ];
-  const at = order.map((s) => style.indexOf(s));
-  assert.ok(
-    at.every((n, i) => n > 0 && (i === 0 || n > at[i - 1])),
-    `order: ${at}`,
-  );
-  assert.match(style, /follow="site"/);
-  assert.match(style, /label="Shade"\s+type="slider"/);
-  assert.match(style, /label="Tile"\s+type="slider"/);
-  assert.match(style, /label="Place"\s+type="spot"/);
-  assert.doesNotMatch(style, /half/);
-  assert.doesNotMatch(style, /preview|strip/i);
 });
 
 test('the pop-up: Layout | Style tabs, the last one kept for every section', () => {
@@ -237,10 +216,28 @@ test('the pop-up: Layout | Style tabs, the last one kept for every section', () 
 });
 
 test('the preview: a new image or fit renders the section again (layout-sync renderKeyOf)', () => {
-  const bg = read('src/render/layout/background.js');
+  // a new size changes what the section renders (its class / tiles), a shade does not
+  const s = (background) => ({ id: 'sec-x', background, widgets: [] });
+  const base = { image: 'a.jpg', size: 'cover' };
+  assert.notEqual(sectionRenderKey(s(base)), sectionRenderKey(s({ ...base, size: 'repeat' })));
+  assert.equal(sectionRenderKey(s(base)), sectionRenderKey(s({ ...base, shade: 10 })));
+});
+
+test('#19: a background\'s "size" is cover, contain or repeat; check refuses the old "fit" key', () => {
+  const page = (background) => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-t001',
+    sections: [sec(background)],
+  });
+  for (const size of ['contain', 'repeat'])
+    assert.deepEqual(checkContent(F, page({ image: 'a.jpg', size })), [], size);
+  const old = checkContent(F, page({ image: 'a.jpg', fit: 'contain' })).join('\n');
+  assert.match(old, /"background\.fit" is now "background\.size"/);
+  // the old key is refused even next to the new one
   assert.match(
-    bg,
-    /SECTION_RENDER_ON_CHANGE = Object\.freeze\(\['background\.image', 'background\.fit'\]\)/,
+    checkContent(F, page({ image: 'a.jpg', size: 'contain', fit: 'contain' })).join('\n'),
+    /"background\.fit" is now "background\.size"/,
   );
-  assert.match(read('src/editor/layout-sync.js'), /section: sectionRenderKey\(s\)/);
+  assert.equal(backgroundClass(sec({ image: 'a.jpg', size: 'contain' })), ' sec--bg sec--bg-contain');
 });

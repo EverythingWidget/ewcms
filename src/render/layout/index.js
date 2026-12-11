@@ -13,7 +13,7 @@ import { newId } from './ids.js';
 import { motionAttrs } from './motion.js';
 import { keysOf, missingOf, resolveWidget } from './bindings.js';
 import { hideMissing, missingState } from './missing.js';
-import { isElements } from './elements.js';
+import { isSegments } from './segments.js';
 import { widgetItems } from './source.js';
 import { COLS, baseOf, phoneAreaOf, placeOf, setBase } from './grid.js';
 import { linkOf, settledAreas } from './links.js';
@@ -291,10 +291,10 @@ function renderWidget(ctx, route, file, at, j, widget, siblings) {
     warnOnce(`${where}: a "${t.type}" widget shows an item: it has none: skipped`, 'layout');
     return '';
   }
-  // {items} (./elements.js): a list widget's own items
+  // {items} (./segments.js): a list widget's own items
   const items = t.list ? shown.items || [] : undefined;
   const scope = { item, keys: keysOf(ctx, shown.source), sources: ctx.sources, items };
-  // every property element empty (./elements.js): Hide leaves it out of the published page; Show empty
+  // every property element empty (./segments.js): Hide leaves it out of the published page; Show empty
   // keeps it. The editor shows it dimmed either way, with a tag and "No value for {name}"
   // (config.missing on every widget; default Hide: ./missing.js)
   const gone = missingState(ctx, widget, t, scope, { hide: hideMissing(widget.config) });
@@ -317,7 +317,7 @@ function renderWidget(ctx, route, file, at, j, widget, siblings) {
     scopeItems: items,
     ed: (path, type, opts) => {
       const value = [path].flat().reduce((v, k) => v?.[k], widget);
-      if (!isElements(value)) return ed(file, parts(path), type, opts);
+      if (!isSegments(value)) return ed(file, parts(path), type, opts);
       return editable ? bound(value, path) : '';
     },
   };

@@ -1,35 +1,35 @@
 import { esc } from '../../render/helpers.js';
-import { isPropertyElement, isElements, elementLabel } from '../../render/layout/elements.js';
+import { isPropertySegment, isSegments, segmentLabel } from '../../render/layout/segments.js';
 
 const unknown = (names, name) => !!names && !names.has(name);
 
 export const chipHtml = (p, names) => {
   const parent = p.of === 'parent';
   const bad = !parent && unknown(names, p.property);
-  return `<span class="pin__chip${bad ? ' is-unknown' : ''}" data-property="${esc(p.property)}"${p.format ? ` data-format="${esc(p.format)}"` : ''}${parent ? ' data-of="parent"' : ''} contenteditable="false"${bad ? ` title="No property or source “${esc(p.property)}”"` : ''}>${esc(elementLabel(p))}</span>`;
+  return `<span class="pin__chip${bad ? ' is-unknown' : ''}" data-property="${esc(p.property)}"${p.format ? ` data-format="${esc(p.format)}"` : ''}${parent ? ' data-of="parent"' : ''} contenteditable="false"${bad ? ` title="No property or source “${esc(p.property)}”"` : ''}>${esc(segmentLabel(p))}</span>`;
 };
 
-export const elementOfName = (name) =>
+export const segmentOfName = (name) =>
   /^parent:\s*/.test(name)
     ? { property: name.replace(/^parent:\s*/, ''), of: 'parent' }
     : { property: name };
 
-const elementsOf = (v) =>
-  isElements(v)
+const segmentsOf = (v) =>
+  isSegments(v)
     ? v
     : Array.isArray(v)
-      ? v.filter((p) => isPropertyElement(p) || typeof p?.t === 'string')
+      ? v.filter((p) => isPropertySegment(p) || typeof p?.t === 'string')
       : typeof v === 'string' && v
         ? [{ t: v }]
         : [];
 
-export function renderElements(el, v, names) {
-  el.innerHTML = elementsOf(v)
-    .map((p) => (isPropertyElement(p) ? chipHtml(p, names) : esc(p.t).replace(/\n/g, '<br>')))
+export function renderSegments(el, v, names) {
+  el.innerHTML = segmentsOf(v)
+    .map((p) => (isPropertySegment(p) ? chipHtml(p, names) : esc(p.t).replace(/\n/g, '<br>')))
     .join('');
 }
 
-export function readElements(el) {
+export function readSegments(el) {
   const out = [];
   const text = (t) => {
     const z = out.at(-1);
@@ -50,12 +50,12 @@ export function readElements(el) {
     n.childNodes.forEach(walk);
   };
   el.childNodes.forEach(walk);
-  return out.some(isPropertyElement) ? out : out.map((p) => p.t).join('');
+  return out.some(isPropertySegment) ? out : out.map((p) => p.t).join('');
 }
 
 const chipNode = (doc, name, names) => {
   const tmp = doc.createElement('span');
-  tmp.innerHTML = chipHtml(elementOfName(name), names);
+  tmp.innerHTML = chipHtml(segmentOfName(name), names);
   return tmp.firstChild;
 };
 

@@ -1,17 +1,16 @@
 // #19 naming: "part" is only the site shell (the Header and the Footer). The footer file has no
-// "kind"; an item's properties in a value are "elements" (src/render/layout/elements.js), and so
-// are the Theme area's Color, Typography and Layout screens (ui.themeElement, ColorElement).
+// "kind"; an item's properties in a value are "segments" (src/render/layout/segments.js), and "elements" stays for the Theme area's Color, Typography and Layout screens (ui.themeElement, ColorElement).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FOOTER, contentFromFiles, docKindOf } from '../src/render/files.js';
 import { checkContent } from '../src/render/validate.js';
 import {
-  elementText,
-  isElements,
-  isPropertyElement,
+  segmentText,
+  isSegments,
+  isPropertySegment,
   parseTyped,
-} from '../src/render/layout/elements.js';
+} from '../src/render/layout/segments.js';
 
 test('the footer: { version, sections }, no "kind"; a page file keeps kind "page"', () => {
   assert.equal(docKindOf(FOOTER), 'footer');
@@ -28,10 +27,10 @@ test('the footer: { version, sections }, no "kind"; a page file keeps kind "page
   }
 });
 
-test("a value's properties are elements: parsed, recognised and shown", () => {
+test("a value's properties are segments: parsed, recognised and shown", () => {
   const v = parseTyped('{role} in Amsterdam');
   assert.deepEqual(v, [{ property: 'role' }, { t: ' in Amsterdam' }]);
-  assert.ok(isElements(v));
-  assert.ok(isPropertyElement(v[0]));
-  assert.equal(elementText(v[0], { item: { role: 'Model' } }), 'Model');
+  assert.ok(isSegments(v));
+  assert.ok(isPropertySegment(v[0]));
+  assert.equal(segmentText(v[0], { item: { role: 'Model' } }), 'Model');
 });

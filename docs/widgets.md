@@ -175,7 +175,7 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
 ## Properties
 
 Any text, long text, image or link setting of a widget with a source (and a link in its config)
-can show **properties** of a **source item** as **elements** (`src/render/layout/elements.js`,
+can show **properties** of a **source item** as **segments** (`src/render/layout/segments.js`,
 `src/render/layout/bindings.js`):
 
 ```json
@@ -187,10 +187,10 @@ can show **properties** of a **source item** as **elements** (`src/render/layout
 }
 ```
 
-- **None** (no property picked): a plain string. **Elements:** a list of `{ "t": "<text>" }` and
+- **None** (no property picked): a plain string. **Segments:** a list of `{ "t": "<text>" }` and
   `{ "property": "<name>", "format"?: "… {value} …", "default"?: <value> }` with at least one
   property.
-- **Default:** a property element's `default` (a value of its setting's type: a text, an image
+- **Default:** a property segment's `default` (a value of its setting's type: a text, an image
   path, a link, a list of image paths) shows when the item's property is empty. A Text
   widget's lines hold the same `{ property }` runs.
 - **One property alone** is the item's whole value. Its type must fit the setting's

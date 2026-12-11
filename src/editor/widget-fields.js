@@ -1,6 +1,6 @@
 import { widgetType } from '../widgets/index.js';
 import { splitEdit, isExternal } from '../render/helpers.js';
-import { isElements } from '../render/layout/elements.js';
+import { isSegments } from '../render/layout/segments.js';
 
 const WIDGET = /^\/sections\/(\d+)\/widgets\/(\d+)\/([^/]+)/;
 
@@ -57,7 +57,7 @@ export function configStep(node, widget, key, { href } = {}) {
   const config = widget.config || {};
   const [el] = els;
   if (inPlace.href) {
-    if (!href || isElements(config[key])) return null;
+    if (!href || isSegments(config[key])) return null;
     return () => setLink(el, href(config[key]));
   }
   const value = inPlace.value ? inPlace.value(config) : config[key];

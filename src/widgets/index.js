@@ -15,7 +15,7 @@ import form from './form/index.js';
 import hero from './hero/index.js';
 import list from './list/index.js';
 import { details } from './list/details.js';
-import { isElements } from '../render/layout/elements.js';
+import { isSegments } from '../render/layout/segments.js';
 
 /** The built-in widgets, always on, in the order the editor offers them. */
 export const BUILTIN_WIDGETS = Object.freeze([
@@ -174,7 +174,7 @@ export function renderKeyOf(widget) {
     ...Object.entries(widget || {}),
     ...Object.entries(widget?.config || {}).map(([k, v]) => [`config.${k}`, v]),
   ]
-    .filter(([k, v]) => !listed.includes(k) && isElements(v))
+    .filter(([k, v]) => !listed.includes(k) && isSegments(v))
     .sort(([a], [b]) => (a < b ? -1 : 1));
   // a setting that shows the site's name while left out: taken out or put back renders
   const standIn = (widgetType(widget?.type)?.settings || [])

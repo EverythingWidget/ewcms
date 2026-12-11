@@ -12,7 +12,7 @@
   import { pairedHalves } from './source-items.js';
   import SourceField from './SourceField.svelte';
   import { sourceFile } from '../../render/files.js';
-  import { isElements } from '../../render/layout/elements.js';
+  import { isSegments } from '../../render/layout/segments.js';
   import { presetOf } from '../../widgets/list/presets.js';
 
   let { g, live, bridge, sourceIds, onsource, bindings = null, lead } = $props();
@@ -64,8 +64,8 @@
       f.type === 'select' ||
       f.type === 'seg' ||
       f.type === 'spot' ||
-      isElements(value) ||
-      isElements(live.get(f.file, f.ptr));
+      isSegments(value) ||
+      isSegments(live.get(f.file, f.ptr));
     const typed =
       !['boolean', 'select', 'seg', 'spot', 'image'].includes(f.type) && typeof value !== 'object';
     live.store.set(f.file, f.ptr, value, {

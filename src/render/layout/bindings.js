@@ -1,6 +1,6 @@
 /**
  * Bindings: a widget's setting can show an item's properties instead of its own value, as
- * elements (./elements.js has the format):
+ * segments (./segments.js has the format):
  *
  *   "title": "Models"                              custom: the widget's own value
  *   "title": [{ "property": "name" }]              the item's whole value (any property type:
@@ -13,7 +13,7 @@
  * ones From URL matches). A name that is no property of the item's schema but a source's id is
  * that source's list (its length as text). A name that is neither is an 'error'
  * (bindingProblems: Save refuses it, the build stops). A property the item has empty (missing,
- * null, '') leaves its element empty; every property element of a widget empty: the widget isn't on
+ * null, '') leaves its segment empty; every property segment of a widget empty: the widget isn't on
  * the published page (./index.js). Values are escaped by the widgets as before: the resolver
  * only swaps values (resolveWidget, applied to every widget before it renders).
  *
@@ -33,15 +33,15 @@ import { flatWidgets, nestingProblems } from '../../widgets/list/nested.js';
 import { detailsWarnings } from '../../widgets/list/details.js';
 import {
   ITEMS,
-  isPropertyElement,
-  isElements,
-  isTextElements,
+  isPropertySegment,
+  isSegments,
+  isTextSegments,
   isWhole,
-  elementEmpty,
-  elementLabel,
-  elementText,
-  elementValue,
-} from './elements.js';
+  segmentEmpty,
+  segmentLabel,
+  segmentText,
+  segmentValue,
+} from './segments.js';
 
 /**
  * The bind type of a setting's definition: its type, 'link' for a config link,
@@ -64,24 +64,24 @@ const empty = (def) => (def?.list ? [] : def?.type === 'number' ? undefined : ''
 
 /**
  * `value` of a setting (def: its registry definition) with the item's properties in it (scope:
- * { item, keys, sources }). placeholders (the editor's preview): an empty element of a text shows
+ * { item, keys, sources }). placeholders (the editor's preview): an empty segment of a text shows
  * {name}.
  */
 export function resolve(value, { def, placeholders = false, ...scope } = {}) {
   const text = TEXT_TYPES.includes(def?.type || 'text') && !def?.list;
   // typed text only (no property): a text setting's value is that text (was "[object Object]")
-  if (text && isTextElements(value)) return value.map((p) => p.t).join('');
-  if (isElements(value)) {
+  if (text && isTextSegments(value)) return value.map((p) => p.t).join('');
+  if (isSegments(value)) {
     if (isWhole(value) && !text) {
-      const v = elementEmpty(value[0], scope) ? empty(def) : elementValue(value[0], scope);
+      const v = segmentEmpty(value[0], scope) ? empty(def) : segmentValue(value[0], scope);
       if (v === undefined) return empty(def);
       // an item's image paths in a list of { src } (e.g. the hero's placed images)
       return Array.isArray(v) && isObject(def?.list) ? v.map((src) => ({ src })) : v;
     }
     return value
       .map((p) =>
-        isPropertyElement(p)
-          ? elementText(p, scope) || (placeholders && text ? elementLabel(p) : '')
+        isPropertySegment(p)
+          ? segmentText(p, scope) || (placeholders && text ? segmentLabel(p) : '')
           : p.t,
       )
       .join('');
@@ -102,20 +102,20 @@ export function resolve(value, { def, placeholders = false, ...scope } = {}) {
 }
 
 /**
- * Every property element of a widget: [{ path, element, type, whole }], path from the widget (['title'],
+ * Every property segment of a widget: [{ path, segment, type, whole }], path from the widget (['title'],
  * ['config', 'link'], ['meta', 0, 'value'], ['body', 1, 'text', 2] for a Text line's run),
- * type: the bind type of a whole value (propertyTypeOf), 'text' for a element of a text.
+ * type: the bind type of a whole value (propertyTypeOf), 'text' for a segment of a text.
  */
-export function propertyElementsOf(widget, t) {
+export function propertySegmentsOf(widget, t) {
   const out = [];
   const add = (path, v, type) => {
-    if (!isElements(v)) return;
+    if (!isSegments(v)) return;
     const whole = isWhole(v);
-    v.forEach((element, k) => {
-      if (isPropertyElement(element))
+    v.forEach((segment, k) => {
+      if (isPropertySegment(segment))
         out.push({
           path: whole ? path : [...path, k],
-          element,
+          segment,
           type: whole ? type : 'text',
           whole,
         });
@@ -127,8 +127,8 @@ export function propertyElementsOf(widget, t) {
     if (f.type === 'rich' && Array.isArray(v)) {
       v.forEach((line, i) =>
         (Array.isArray(line?.text) ? line.text : []).forEach((r, k) => {
-          if (isPropertyElement(r))
-            out.push({ path: [f.key, i, 'text', k], element: r, type: 'text' });
+          if (isPropertySegment(r))
+            out.push({ path: [f.key, i, 'text', k], segment: r, type: 'text' });
         }),
       );
       continue;
@@ -148,25 +148,25 @@ export function propertyElementsOf(widget, t) {
 }
 
 /**
- * The names of a widget's property elements that are empty (missing, null, '': ./elements.js isEmpty;
- * scope: { item, keys, sources }): { elements, all, missing } (how many property elements it has,
+ * The names of a widget's property segments that are empty (missing, null, '': ./segments.js isEmpty;
+ * scope: { item, keys, sources }): { segments, all, missing } (how many property segments it has,
  * whether all are empty, the empty names in order, each once). All empty: the widget isn't on
  * the published page; the editor dims it.
  */
 export function missingOf(widget, t, scope) {
-  const uses = propertyElementsOf(widget, t);
+  const uses = propertySegmentsOf(widget, t);
   const missing = [
-    ...new Set(uses.filter((u) => elementEmpty(u.element, scope)).map((u) => u.element.property)),
+    ...new Set(uses.filter((u) => segmentEmpty(u.segment, scope)).map((u) => u.segment.property)),
   ];
   return {
-    elements: uses.length,
-    all: uses.length > 0 && uses.every((u) => elementEmpty(u.element, scope)),
+    segments: uses.length,
+    all: uses.length > 0 && uses.every((u) => segmentEmpty(u.segment, scope)),
     missing,
   };
 }
 
 /**
- * A widget with its settings' and config links' elements resolved (scope: { item, keys, sources }; the
+ * A widget with its settings' and config links' segments resolved (scope: { item, keys, sources }; the
  * widget as it is when nothing is bound, so widgets without bindings render exactly as before).
  */
 export function resolveWidget(widget, t, { placeholders = false, ...scope }) {
@@ -176,9 +176,9 @@ export function resolveWidget(widget, t, { placeholders = false, ...scope }) {
   ];
   const has = values.some(
     (v) =>
-      isElements(v) ||
-      isTextElements(v) ||
-      (Array.isArray(v) && v.some((e) => isObject(e) && Object.values(e).some(isElements))),
+      isSegments(v) ||
+      isTextSegments(v) ||
+      (Array.isArray(v) && v.some((e) => isObject(e) && Object.values(e).some(isSegments))),
   );
   if (!has) return widget;
   const out = { ...widget };
@@ -197,7 +197,7 @@ export function resolveWidget(widget, t, { placeholders = false, ...scope }) {
 /**
  * Schema-aware checks of every page's widgets' sources and bindings (content:
  * contentFromFiles()): [{ level, message }]. 'error' (Save refuses, the build stops): a widget's
- * source that isn't a source, a property element whose name is neither a property of its source
+ * source that isn't a source, a property segment whose name is neither a property of its source
  * nor a source (with or without a source), a whole value of a type that doesn't fit. 'warn': a
  * widget's item that isn't in its source. files: only pages of these files (all: null).
  */
@@ -232,14 +232,14 @@ export function bindingProblems(content, { types, files = null }) {
           problem('warn', `source: "${s.id}" is not in ${from}: its bound settings are empty`);
       }
       t.checkBindings?.(content, widget, problem, deep);
-      const uses = propertyElementsOf(widget, t);
+      const uses = propertySegmentsOf(widget, t);
       const props = s ? schemaOf(content, from)?.properties || [] : [];
       for (const u of uses) {
         const name = u.path.join('.');
-        const key = u.element.property;
+        const key = u.segment.property;
         const f = props.find((x) => x.key === key);
         // not a property of its item: a source's list (its length: text only), else unknown
-        // {items}: a list widget's own items (./elements.js), a list: text only
+        // {items}: a list widget's own items (./segments.js), a list: text only
         if (!f && key === ITEMS && t.list) {
           if (u.type !== 'text' && !TEXT_TYPES.includes(u.type))
             problem('error', `${name}: {items} (a list) only fits a text setting`);

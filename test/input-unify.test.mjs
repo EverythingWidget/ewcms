@@ -22,25 +22,20 @@ test('only Input.svelte makes a .field__input element', () => {
   assert.match(input, /<textarea bind:this=\{element\} bind:value/);
 });
 
-test('Field and the bare inputs use Input', () => {
-  for (const f of [
-    'Field.svelte',
-    'AddPageDialog.svelte',
-    'FirstRunDialog.svelte',
-    'MakeSyncedDialog.svelte',
-    'PublishDialog.svelte',
-    'SourcesDialog.svelte',
-    'ItemDialog.svelte',
-    'PreviewDialog.svelte',
-    'ColorPicker.svelte',
-    'MediaDialog.svelte',
-    'WidgetLayout.svelte',
-    'Slider.svelte',
-    'SlugField.svelte',
-    'ElementsInput.svelte',
-  ]) {
-    const s = read(DIR + f);
-    assert.match(s, /import Input from '\.\/Input\.svelte';/, f);
-    assert.match(markup(s), /<Input\b/, f);
+test('every component that imports Input renders it, and every contenteditable box is an Input', async () => {
+  const users = files.filter((f) => /import Input from '\.\/Input\.svelte';/.test(read(DIR + f)));
+  assert.ok(users.length >= 10, `only ${users.length} components import Input: the pattern broke`);
+  for (const f of users) assert.match(markup(read(DIR + f)), /<Input\b/, f);
+  // the segments box (chips in a contenteditable) is the one contenteditable field
+  const { parseHTML } = await import('linkedom');
+  const { renderSegments } = await import('../src/editor/lib/segments-input.js');
+  const { document } = parseHTML('<div id="x"></div>');
+  const el = document.getElementById('x');
+  renderSegments(el, [{ property: 'role' }, { t: ' here' }], new Set(['role']));
+  assert.equal(el.querySelector('[data-property="role"]').textContent, '{role}');
+  assert.match(el.textContent, / here$/);
+  for (const f of files) {
+    if (f === 'Input.svelte') continue;
+    assert.doesNotMatch(markup(read(DIR + f)), /<(div|span)\b[^>]*contenteditable[^>]*field__input/, f);
   }
 });

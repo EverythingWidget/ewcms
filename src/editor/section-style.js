@@ -12,7 +12,7 @@ export function sectionTabOf(sections) {
   return SECTION_TABS.some(([t]) => t === v) ? v : 'layout';
 }
 
-export const FIT_OPTIONS = [
+export const SIZE_OPTIONS = [
   ['cover', 'Cover'],
   ['contain', 'Contain'],
   ['repeat', 'Repeat'],
@@ -24,5 +24,5 @@ export const TILE_RANGE = { min: TILE_MIN, max: TILE_MAX, step: 1, unit: '%' };
 export function backgroundFields(section) {
   const b = backgroundOf(section);
   if (!b) return { image: '', ...BACKGROUND_DEFAULTS, showFields: false, showTile: false };
-  return { ...b, showFields: true, showTile: b.fit === 'repeat' };
+  return { ...b, showFields: true, showTile: b.size === 'repeat' };
 }

@@ -4,7 +4,7 @@ import { TEMPLATE_WIDGETS, WIDGET_TYPES } from '../widgets/index.js';
 import { COLS, MCOLS, SIZES, ratioOf } from './layout/index.js';
 import { checkScale } from './layout/type.js';
 import { checkPlacement } from './layout/place.js';
-import { NAME } from './layout/elements.js';
+import { NAME } from './layout/segments.js';
 import { isObject } from './is.js';
 
 export const whole = (v, min) => Number.isInteger(v) && v >= min;

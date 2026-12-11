@@ -3,7 +3,7 @@
  *
  *   "background": {
  *     "image": "places/x/01.jpg",     media/ path or R2 key (helpers.js mediaUrl); none: no background
- *     "fit":   "cover" | "contain" | "repeat",   default "cover" (the editor's Fill / Fit / Repeat)
+ *     "size":  "cover" | "contain" | "repeat",   default "cover" (the editor's Size: Cover / Contain / Repeat)
  *     "shade": 50,                     the veil over the image, 0 to 100 (%), default 50
  *     "place": "center",               one of PLACES (./place.js), default "center"
  *     "tile":  25                      repeat only: each copy's width, 5 to 100 (% of the section), default 25
@@ -15,18 +15,18 @@
  * under the section's widgets (.sec__bg, src/client/styles/_layout.scss): the image (cover /
  * contain: an <img>; repeat: a tiled CSS background) and the veil. The shade, place and tile are
  * CSS variables of the section (sectionVars), so the editor changes them without a render; a
- * new image or fit is rendered again (src/editor/layout-sync.js keyOf).
+ * new image or size is rendered again (src/editor/layout-sync.js keyOf).
  *
  * Defaults are left out on save (BACKGROUND_DEFAULTS, src/render/defaults.js), and so is a
- * background without an image, and a tile when the fit isn't repeat. A section without a
+ * background without an image, and a tile when the size isn't repeat. A section without a
  * background is as before.
  */
 import { esc, html, img, mediaUrl } from '../helpers.js';
 import { isObject } from '../is.js';
 import { PLACES } from './place.js';
 
-export const FITS = ['cover', 'contain', 'repeat'];
-export const BACKGROUND_DEFAULTS = { fit: 'cover', shade: 50, place: 'center', tile: 25 };
+export const BG_SIZES = ['cover', 'contain', 'repeat'];
+export const BACKGROUND_DEFAULTS = { size: 'cover', shade: 50, place: 'center', tile: 25 };
 export const TILE_MIN = 5;
 export const TILE_MAX = 100;
 const PLACE_VALUES = PLACES.map(([v]) => v);
@@ -41,7 +41,7 @@ export function backgroundOf(s) {
   const d = BACKGROUND_DEFAULTS;
   return {
     image: b.image,
-    fit: FITS.includes(b.fit) ? b.fit : d.fit,
+    size: BG_SIZES.includes(b.size) ? b.size : d.size,
     shade: num(b.shade, 0, 100) ? b.shade : d.shade,
     place: PLACE_VALUES.includes(b.place) ? b.place : d.place,
     tile: num(b.tile, TILE_MIN, TILE_MAX) ? b.tile : d.tile,
@@ -50,10 +50,10 @@ export function backgroundOf(s) {
 
 /**
  * The section's own keys whose change needs a render, like a widget type's renderOnChange
- * (src/widgets/index.js): the image and the fit are markup (an <img>, a tiled CSS background);
+ * (src/widgets/index.js): the image and the size are markup (an <img>, a tiled CSS background);
  * the shade, place and tile are CSS variables the editor writes in place (sectionVars).
  */
-export const SECTION_RENDER_ON_CHANGE = Object.freeze(['background.image', 'background.fit']);
+export const SECTION_RENDER_ON_CHANGE = Object.freeze(['background.image', 'background.size']);
 
 /** The section's values at SECTION_RENDER_ON_CHANGE, as one string: equal, no render needed. */
 export const sectionRenderKey = (s) => {
@@ -63,7 +63,7 @@ export const sectionRenderKey = (s) => {
   );
 };
 
-/** Problems of a section's "background" (validate.js): ['"background.fit" must be …']. */
+/** Problems of a section's "background" (validate.js): ['"background.size" must be …'].. */
 export function backgroundProblems(b) {
   if (b === undefined) return [];
   const shape = `"background" must be an object { ${KEYS.join(', ')} }`;
@@ -74,13 +74,15 @@ export function backgroundProblems(b) {
   if (extra.length) out.push(`${shape}, not ${extra.map((k) => JSON.stringify(k)).join(', ')}`);
   if (typeof b.image !== 'string' || !b.image)
     bad('image', 'an image (a media/ path or R2 key); no image: leave "background" out');
-  if (b.fit !== undefined && !FITS.includes(b.fit)) bad('fit', FITS.join(', ') + ' or left out');
+  if (b.fit !== undefined)
+    out.push('"background.fit" is now "background.size" (cover, contain or repeat): rename it');
+  if (b.size !== undefined && !BG_SIZES.includes(b.size)) bad('size', BG_SIZES.join(', ') + ' or left out');
   if (b.shade !== undefined && !num(b.shade, 0, 100)) bad('shade', 'a number from 0 to 100');
   if (b.place !== undefined && !PLACE_VALUES.includes(b.place))
     bad('place', `one of ${PLACE_VALUES.map((p) => JSON.stringify(p)).join(', ')}`);
   if (b.tile !== undefined && !num(b.tile, TILE_MIN, TILE_MAX))
     bad('tile', `a number from ${TILE_MIN} to ${TILE_MAX}`);
-  else if (b.tile !== undefined && b.fit !== 'repeat') bad('tile', 'left out unless "fit" is "repeat"');
+  else if (b.tile !== undefined && b.size !== 'repeat') bad('tile', 'left out unless "size" is "repeat"');
   return out;
 }
 
@@ -97,21 +99,21 @@ export function tidyBackground(s, found = () => {}) {
       found(`"background.${k}" is the default (${JSON.stringify(v)}): leave it out`);
       delete b[k];
     }
-  if (b.tile !== undefined && b.fit !== 'repeat') delete b.tile;
+  if (b.tile !== undefined && b.size !== 'repeat') delete b.tile;
   if (typeof b.image !== 'string' || !b.image) delete s.background;
 }
 
 /** The section classes of its background: ' sec--bg sec--bg-cover' (none: ''). */
 export function backgroundClass(s) {
   const b = backgroundOf(s);
-  return b ? ` sec--bg sec--bg-${b.fit}` : '';
+  return b ? ` sec--bg sec--bg-${b.size}` : '';
 }
 
 /** The section CSS variables of its background (none: ''): its shade, place and tile. */
 export function backgroundVars(s) {
   const b = backgroundOf(s);
   if (!b) return '';
-  return `;--bg-shade:${b.shade}%;--bg-place:${b.place}` + (b.fit === 'repeat' ? `;--bg-tile:${b.tile}%` : '');
+  return `;--bg-shade:${b.shade}%;--bg-place:${b.place}` + (b.size === 'repeat' ? `;--bg-tile:${b.tile}%` : '');
 }
 
 /**
@@ -123,7 +125,7 @@ export function renderBackground(ctx, s, { top = false } = {}) {
   const b = backgroundOf(s);
   if (!b) return '';
   const image =
-    b.fit === 'repeat'
+    b.size === 'repeat'
       ? html`<div class="sec__tiles" style="background-image:url(&quot;${esc(mediaUrl(ctx, b.image))}&quot;)"></div>`
       : img(ctx, b.image, {
           decorative: true,

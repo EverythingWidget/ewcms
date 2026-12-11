@@ -103,10 +103,10 @@ export const toggleHtml = (w) =>
     : `<div class="li__w li__toggle" aria-hidden="true"><i></i><i></i></div>`;
 
 /** A screen reader name's text from the item ("" when none). */
-export function nameOf(elements, item) {
-  if (typeof elements === 'string') return elements;
-  if (!Array.isArray(elements)) return '';
-  return elements
+export function nameOf(segments, item) {
+  if (typeof segments === 'string') return segments;
+  if (!Array.isArray(segments)) return '';
+  return segments
     .map((p) =>
       typeof p === 'string'
         ? p
@@ -133,7 +133,7 @@ export function opensHtml(id, summary, details, open, name = '') {
   );
 }
 
-const isElements = (v) => Array.isArray(v) && v.every((p) => typeof p === 'string' || isObject(p));
+const isSegments = (v) => Array.isArray(v) && v.every((p) => typeof p === 'string' || isObject(p));
 
 /** A "details" widget's own problems (its config), at `at`. */
 export function detailsWidgetProblems(w, at) {
@@ -156,10 +156,10 @@ export function detailsWidgetProblems(w, at) {
   if (
     c.screenReaderName !== undefined &&
     typeof c.screenReaderName !== 'string' &&
-    !isElements(c.screenReaderName)
+    !isSegments(c.screenReaderName)
   )
     out.push(
-      `${at}.config.screenReaderName must be a text or elements ([{ "property": "title" }])`,
+      `${at}.config.screenReaderName must be a text or segments ([{ "property": "title" }])`,
     );
   if (c.label !== undefined) out.push(`${at}.config.label is "screenReaderName"`);
   return out;
@@ -185,13 +185,13 @@ export function detailsProblems(d) {
   return out;
 }
 
-const hasElements = (v) =>
+const hasSegments = (v) =>
   Array.isArray(v)
     ? v.some(
-        (x) => (x && typeof x === 'object' && typeof x.property === 'string') || hasElements(x),
+        (x) => (x && typeof x === 'object' && typeof x.property === 'string') || hasSegments(x),
       )
     : isObject(v)
-      ? Object.values(v).some(hasElements)
+      ? Object.values(v).some(hasSegments)
       : false;
 
 /** Can Hide leave this summary widget out (it shows a property, or needs one)? */
@@ -199,7 +199,7 @@ const canHide = (w) =>
   !(w?.type === 'details' && w.config?.icon !== 'none') &&
   w?.config?.missing !== 'show' &&
   (w?.type === 'details' ||
-    hasElements(w) ||
+    hasSegments(w) ||
     (Array.isArray(w?.config?.needs) && w.config.needs.length > 0));
 
 /**

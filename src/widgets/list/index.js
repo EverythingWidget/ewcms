@@ -21,7 +21,7 @@ import { isObject } from '../../render/is.js';
 import { t } from '../../render/strings.js';
 import { keysOf, resolveWidget } from '../../render/layout/bindings.js';
 import { hideMissing, missingState } from '../../render/layout/missing.js';
-import { isElements, elementEmpty } from '../../render/layout/elements.js';
+import { isSegments, segmentEmpty } from '../../render/layout/segments.js';
 import { WIDGET_TYPES } from '../index.js';
 import { sourcePage } from '../data.js';
 import {
@@ -102,7 +102,7 @@ function itemEd(file, j, widget) {
     const keys = [path].flat();
     const value = keys.reduce((v, k) => v?.[k], widget);
     const parts = ['sections', 0, 'widgets', j, ...keys];
-    if (!isElements(value)) return ed(file, parts, type, opts);
+    if (!isSegments(value)) return ed(file, parts, type, opts);
     if (!editable) return '';
     return ` data-bound="${esc(editRef(file, parts))}"`;
   };
@@ -158,7 +158,7 @@ function forItem(w, scope, link, sep) {
   if (w.facts)
     return {
       ...w,
-      body: [{ ...w.body[0], text: factsRuns(w.facts, (p) => elementEmpty(p, scope), sep) }],
+      body: [{ ...w.body[0], text: factsRuns(w.facts, (p) => segmentEmpty(p, scope), sep) }],
     };
   // a template's joined line ("join": " · "): its properties with a value and the text typed
   // between them (none typed: the join); an empty one takes no separator with it
@@ -167,7 +167,7 @@ function forItem(w, scope, link, sep) {
     return {
       ...rest,
       body: [
-        { ...w.body[0], text: joinedRuns(w.body[0].text, (p) => elementEmpty(p, scope), join) },
+        { ...w.body[0], text: joinedRuns(w.body[0].text, (p) => segmentEmpty(p, scope), join) },
         ...w.body.slice(1),
       ],
     };

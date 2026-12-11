@@ -1,4 +1,4 @@
-import { isWhole } from '../../render/layout/elements.js';
+import { isWhole } from '../../render/layout/segments.js';
 import { linkKind } from '../../render/hrefs.js';
 
 export const LINK_MODES = [

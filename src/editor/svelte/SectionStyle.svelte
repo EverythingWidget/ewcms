@@ -2,7 +2,7 @@
   import Field from './Field.svelte';
   import RoleColorsPicker from './RoleColorsPicker.svelte';
   import { setSectionBackground } from '../layout-ops.js';
-  import { FIT_OPTIONS, SHADE_RANGE, TILE_RANGE, backgroundFields } from '../section-style.js';
+  import { SIZE_OPTIONS, SHADE_RANGE, TILE_RANGE, backgroundFields } from '../section-style.js';
   import { PLACES } from '../../render/layout/place.js';
   import { siteRoleColorsOf } from '../../render/colors.js';
   import { THEME } from '../../render/files.js';
@@ -43,13 +43,13 @@
 
   {#if bg.showFields}
     <Field
-      edit="{file}#{ptr('fit')}"
-      label="Fit"
+      edit="{file}#{ptr('size')}"
+      label="Size"
       type="seg"
-      options={FIT_OPTIONS}
-      value={bg.fit}
-      unsaved={changed('fit')}
-      onvalue={(fit) => set({ fit })}
+      options={SIZE_OPTIONS}
+      value={bg.size}
+      unsaved={changed('size')}
+      onvalue={(size) => set({ size })}
     >
       {#snippet tip()}<b>Cover</b> fills the section, cropping the image. <b>Contain</b> shows all
         of it (the role colors' Background fills the rest). <b>Repeat</b> tiles it.{/snippet}
@@ -92,9 +92,9 @@
       unsaved={changed('place')}
       onvalue={(place) => set({ place })}
     >
-      {#snippet tip()}<b>Place</b>: {bg.fit === 'repeat'
+      {#snippet tip()}<b>Place</b>: {bg.size === 'repeat'
           ? 'where the tiles start from'
-          : bg.fit === 'contain'
+          : bg.size === 'contain'
             ? 'where the image sits in the section'
             : 'which part of the image stays in view when it is cropped'}.{/snippet}
     </Field>

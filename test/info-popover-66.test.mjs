@@ -91,7 +91,7 @@ test('Layout tab: the Hint (i) and a field label (i) sit 8px from their text, sp
     await p.getByText('Edit', { exact: true }).click();
     const frame = p.frameLocator('iframe[title="Site preview"]');
     await frame.locator('[data-widget].wgt--text').first().click();
-    await p.locator('button[aria-label="Section settings of Text"]').click();
+    await p.locator('button[aria-label="Widget settings of Text"]').click();
     await p.getByRole('tab', { name: 'Layout' }).click();
     await p.locator('[aria-label="About links"]').waitFor();
     const gaps = await p.evaluate(() =>

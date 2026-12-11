@@ -7,7 +7,7 @@
  *
  * So renaming or moving a page, or changing an item's id, never breaks a link (redirects, the
  * one place paths stay, are for the outside world). A link setting bound to an item's link
- * property ([{ "property" }], layout/elements.js) resolves to that property's link: a source's
+ * property ([{ "property" }], layout/segments.js) resolves to that property's link: a source's
  * "link" property stores one of these three (or '' for none).
  * Menu items (header.json) are links too: { label, page | item | href, ... }.
  */

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HEIGHTS, heightOf, phoneHeightOf, sectionClass } from '../src/render/layout/index.js';
-import { FITS } from '../src/render/layout/background.js';
+import { BG_SIZES } from '../src/render/layout/background.js';
 import { checkContent } from '../src/render/validate.js';
 import { omitDefaults } from '../src/render/defaults.js';
 
@@ -44,5 +44,5 @@ test('a section height is auto by default; "fit" is no height', () => {
 });
 
 test("a background image's placement: cover, contain or repeat", () => {
-  assert.deepEqual(FITS, ['cover', 'contain', 'repeat']);
+  assert.deepEqual(BG_SIZES, ['cover', 'contain', 'repeat']);
 });

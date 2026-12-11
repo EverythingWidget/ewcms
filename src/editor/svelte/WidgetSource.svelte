@@ -15,7 +15,7 @@
     urlSource,
     widgetFromOf,
   } from '../../render/layout/source.js';
-  import { isPropertyElement, isElements, elementText } from '../../render/layout/elements.js';
+  import { isPropertySegment, isSegments, segmentText } from '../../render/layout/segments.js';
   import { defaultProperty, hasProperty, ruleOf, ID } from '../../render/query.js';
   import { MATCH_TYPES } from '../../render/property-types.js';
   import SegmentedControl from './SegmentedControl.svelte';
@@ -120,14 +120,14 @@
     const keys = new Set((schema?.properties || []).map((f) => f.key));
     const scope = { item: shown?.item, keys, sources };
     const own = (v, key) => {
-      if (isElements(v)) {
+      if (isSegments(v)) {
         const parts = v.map((p) =>
-          isPropertyElement(p) && !Array.isArray(sources[p.property])
-            ? { ...(p.marks ? { marks: p.marks } : {}), t: elementText(p, scope) }
+          isPropertySegment(p) && !Array.isArray(sources[p.property])
+            ? { ...(p.marks ? { marks: p.marks } : {}), t: segmentText(p, scope) }
             : p,
         );
         if (key === 'text') return parts.filter((p) => !('t' in p) || p.t);
-        return parts.some(isPropertyElement) ? parts : parts.map((p) => p.t).join('');
+        return parts.some(isPropertySegment) ? parts : parts.map((p) => p.t).join('');
       }
       if (Array.isArray(v)) return v.map((x) => own(x));
       if (v && typeof v === 'object')

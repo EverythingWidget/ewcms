@@ -1,5 +1,5 @@
 /**
- * Elements: one way to put an item's properties into any widget value (a Button's label, a
+ * Segments: one way to put an item's properties into any widget value (a Button's label, a
  * Image's caption, a link, the Text widget's lines: ../text.js).
  *
  *   "label": "Models"                                   its own text (Custom)
@@ -8,11 +8,11 @@
  *   "label": [{ "property": "count" }, { "t": " images in " }, { "property": "city" }]
  *                                                       text with properties
  *   { "property": "count", "format": "{value} images" } a property with a text around it (an
- *                                                       empty value leaves the element empty)
+ *                                                       empty value leaves the segment empty)
  *   { "property": "cover", "default": "x100v.jpg" }     its default: used when the item's
  *                                                       property is empty (any type that fits)
  *
- * A value is elements when it is a list of { t } and { property } with at least one property (a
+ * A value is segments when it is a list of { t } and { property } with at least one property (a
  * value of only text is a plain string). Typed, `{name}` is a property, `{{` a literal `{`
  * and `}}` a literal `}` (parseTyped, typedText).
  *
@@ -27,37 +27,37 @@
  * "items". Order: item property > schema property (missing) > {items} > a source.
  *
  * Empty: missing, null or '' (0, false and an empty list are values). An empty property shows its
- * element's default; with no default the element is empty, the rest shows; when every property
- * element of a widget is empty Hide when missing leaves it out of the published page
+ * segment's default; with no default the segment is empty, the rest shows; when every property
+ * segment of a widget is empty Hide when missing leaves it out of the published page
  * (./missing.js; the editor shows it dimmed: "No value for …").
  */
 import { isObject } from '../is.js';
 
-const isTextElement = (p) => isObject(p) && typeof p.t === 'string';
-/** Elements with no property: typed text only ([{ "t": "← People" }]); their value is that text. */
-export const isTextElements = (v) => Array.isArray(v) && v.length > 0 && v.every(isTextElement);
-export const isPropertyElement = (p) => isObject(p) && typeof p.property === 'string';
-/** A list of elements with a property in it. */
-export const isElements = (v) =>
+const isTextSegment = (p) => isObject(p) && typeof p.t === 'string';
+/** Segments with no property: typed text only ([{ "t": "← People" }]); their value is that text. */
+export const isTextSegments = (v) => Array.isArray(v) && v.length > 0 && v.every(isTextSegment);
+export const isPropertySegment = (p) => isObject(p) && typeof p.property === 'string';
+/** A list of segments with a property in it. */
+export const isSegments = (v) =>
   Array.isArray(v) &&
   v.length > 0 &&
-  v.every((p) => isTextElement(p) || isPropertyElement(p)) &&
-  v.some(isPropertyElement);
+  v.every((p) => isTextSegment(p) || isPropertySegment(p)) &&
+  v.some(isPropertySegment);
 /** A single property, no format: the item's value as a whole (any type). */
-export const isWhole = (v) => isElements(v) && v.length === 1 && v[0].format === undefined;
+export const isWhole = (v) => isSegments(v) && v.length === 1 && v[0].format === undefined;
 
 export const NAME = /^[\w-]+$/;
 
 /** The reserved name of a widget's own items ({items}: how many it shows). */
 export const ITEMS = 'items';
 
-/** Typed text as elements ({name}: a property, {{ a literal {, }} a literal }); only text: a string. */
+/** Typed text as segments ({name}: a property, {{ a literal {, }} a literal }); only text: a string. */
 export function parseTyped(s) {
   const str = String(s ?? '');
   const out = [];
   const text = (t) => {
     const z = out.at(-1);
-    if (isTextElement(z)) z.t += t;
+    if (isTextSegment(z)) z.t += t;
     else if (t) out.push({ t });
   };
   const re = /\{\{|\}\}|\{([\w-]+)\}/g;
@@ -70,16 +70,16 @@ export function parseTyped(s) {
     at = m.index + m[0].length;
   }
   text(str.slice(at));
-  return out.some(isPropertyElement) ? out : out.map((p) => p.t).join('');
+  return out.some(isPropertySegment) ? out : out.map((p) => p.t).join('');
 }
 
 const escText = (t) => String(t ?? '').replace(/[{}]/g, (c) => c + c);
-/** Elements (or a string) as typed text: the inverse of parseTyped. */
+/** Segments (or a string) as typed text: the inverse of parseTyped. */
 export const typedText = (v) =>
   typeof v === 'string'
     ? escText(v)
     : (Array.isArray(v) ? v : [])
-        .map((p) => (isPropertyElement(p) ? `{${p.property}}` : escText(p.t)))
+        .map((p) => (isPropertySegment(p) ? `{${p.property}}` : escText(p.t)))
         .join('');
 
 /** Is a name known: a property of the item (keys: its schema's) or a source? */
@@ -119,28 +119,28 @@ export const asText = (v) =>
         : String(v);
 
 /**
- * The scope a element reads: its own, or the outer item's for { "of": "parent" } (an inner List's
+ * The scope a segment reads: its own, or the outer item's for { "of": "parent" } (an inner List's
  * widget reaching the item its List sits in: widgets/list/nested.js).
  */
-export const scopeFor = (element, scope = {}) =>
-  element?.of === 'parent' ? { item: scope.parent ?? null, sources: scope.sources } : scope;
+export const scopeFor = (segment, scope = {}) =>
+  segment?.of === 'parent' ? { item: scope.parent ?? null, sources: scope.sources } : scope;
 
-/** A element's label: {title}, an outer item's {parent: title}. */
-export const elementLabel = (p) =>
+/** A segment's label: {title}, an outer item's {parent: title}. */
+export const segmentLabel = (p) =>
   p?.of === 'parent' ? `{parent: ${p.property}}` : `{${p.property}}`;
 
-/** A property element's value: the item's property, its default when that is empty. */
-export function elementValue(element, scope) {
-  const v = propertyValue(element.property, scopeFor(element, scope));
-  return isEmpty(v) && element.default !== undefined ? element.default : v;
+/** A property segment's value: the item's property, its default when that is empty. */
+export function segmentValue(segment, scope) {
+  const v = propertyValue(segment.property, scopeFor(segment, scope));
+  return isEmpty(v) && segment.default !== undefined ? segment.default : v;
 }
 
-/** A property element's text ('' when empty), in its format. */
-export function elementText(element, scope) {
-  const v = asText(elementValue(element, scope));
+/** A property segment's text ('' when empty), in its format. */
+export function segmentText(segment, scope) {
+  const v = asText(segmentValue(segment, scope));
   if (v === '') return '';
-  return typeof element.format === 'string' ? element.format.replaceAll('{value}', v) : v;
+  return typeof segment.format === 'string' ? segment.format.replaceAll('{value}', v) : v;
 }
 
-/** Is a property element empty (its property and its default missing, null or '')? */
-export const elementEmpty = (element, scope) => isEmpty(elementValue(element, scope));
+/** Is a property segment empty (its property and its default missing, null or '')? */
+export const segmentEmpty = (segment, scope) => isEmpty(segmentValue(segment, scope));

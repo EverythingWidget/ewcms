@@ -1,7 +1,7 @@
 /**
  * The List widget's presets (./index.js): ready-made item templates, in code. A preset is a
  * column of ordinary widgets (Image, Text, Button) whose values are elements
- * (../../layout/elements.js), so each copy fills from its own item. Each role shows the source's
+ * (../../layout/segments.js), so each copy fills from its own item. Each role shows the source's
  * property of the role's own name, when it has a type the role takes (a source naming it
  * otherwise, "cover" for an image, gets a copy of the template that says {cover}: Duplicate):
  *

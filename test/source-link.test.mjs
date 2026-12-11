@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { checkItems, checkSources, newItemOf } from '../src/render/schemas.js';
 import { asLink } from '../src/render/hrefs.js';
 import { contentFromFiles } from '../src/render/files.js';
-import { asText, isEmpty } from '../src/render/layout/elements.js';
+import { asText, isEmpty } from '../src/render/layout/segments.js';
 import { missingOf, resolveWidget } from '../src/render/layout/bindings.js';
 import { newWidget } from '../src/render/layout/index.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
