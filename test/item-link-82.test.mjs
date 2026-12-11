@@ -111,7 +111,7 @@ test("#82: with Item's link, a clickable template's item grid keeps its widgets 
   }
 });
 
-test("#82: the template Button has no \"Opens the item's page\" switch; the Link picker offers Item's link and the help follows it", async () => {
+test("#82: the template Button has no \"Opens the item's page\" switch; the Link picker offers Item's link and the help follows it", { timeout: 60000 }, async () => {
   await up();
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   try {
@@ -160,4 +160,4 @@ test("#82: the template Button has no \"Opens the item's page\" switch; the Link
   } finally {
     await browser.close();
   }
-}, 60000);
+});
