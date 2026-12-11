@@ -21,3 +21,5 @@ sandbox/thumbs/
 !test/fixtures/*/.generated
 sandbox/.mock-server.pid
 .mock-base
+# ...and not the theme layers the dev server writes next to it
+test/fixtures/*/.generated/theme-layers/

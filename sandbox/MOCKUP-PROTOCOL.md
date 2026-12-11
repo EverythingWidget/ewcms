@@ -9,8 +9,7 @@
    each component you use. Props are also in the header comment of `sandbox/kit/<Name>.svelte`.
 4. **Use the kit helpers** (`import … from '../kit/index.js'`): `Compare`, `Variant`,
    `OpenPopup` (a popup open under a field), `Panel`, `SectionCard`, …. No wrapper divs to
-   anchor a popup, no `surface()` wrapper: a mock page has the editor's surface, and the shot
-   includes open popups by itself.
+   anchor a popup, no `surface()` wrapper: the shot includes open popups by itself.
 5. **Fixed mock data** (`SAMPLE_FILES`, `sampleLive(…)`, inline values), varied if needed. Real
    site data only when Eeliya asks.
 6. **DPR 1** (the default); `--dpr N` only on request.
@@ -37,8 +36,8 @@
   is for brand-new UI.
 - **Server.** `bun run mock` starts one if needed and writes its PID to `sandbox/.mock-server.pid`;
   for `bun run mock:serve` or `bun run dev` note the PID of the real Vite process
-  (`ss -ltnp` on its port), not the `bun run` wrapper. Keep it through all rounds, then
-  `kill <pid>`. Never `pkill` / `killall`.
+  (`ss -ltnp` on its port), not the wrapper. Keep it through all rounds, then `kill <pid>`.
+  Never `pkill`.
 
 ## 2. Recipe: a setting as variants side by side, with a popup open
 
@@ -83,13 +82,13 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 </Compare>
 ```
 
-- **`OpenPopup`**: the trigger is its children; `popup` snippet = what a real `Popover` holds
-  (`label`, `width`, `align`, `tip`, `wholeTrigger`). With `options` it opens a `Dropdown` list.
+- **`OpenPopup`**: the trigger is its children; its `popup` snippet is what a real `Popover`
+  holds. With `options` it opens a `Dropdown` list.
 - **A plain Select with its list open**: `<Select open options={…} value="cover" />`, or
   `<Field type="select" open … />`. No anchor needed.
 - **Dropdown-style rows in a Popover**: `OptionRow` (`item`, `on`, `active`, `option` snippet,
   `center`). Never copy its styles.
-- Pictures: inline `data:image/svg+xml,…` or `sampleLive` data; nothing to fetch.
+- Pictures: inline `data:image/svg+xml,…` or `sampleLive` data.
 - **Kit photos** (only when a mockup needs photos): `portrait.webp`, `landscape.webp`,
   `square.webp` in `sandbox/kit/assets/`. A sandbox mock imports one:
   `import portrait from '../kit/assets/portrait.webp';`. For the real editor (Media window,
@@ -102,11 +101,10 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
     bun run mock:serve          # Vite on port 5199 (MOCK_PORT), HMR; new mocks appear by themselves
     bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N]
 
-- Output: `--out`, else `$MOCK_DIR/<name>.png`.
-- Browser: `http://localhost:5199/sandbox/?mock=<name>` (stacked `?mock=a,b`, `&variant=x`).
-  Send Eeliya those links.
+- Browser: `http://localhost:5199/sandbox/?mock=<name>` (stacked `?mock=a,b`, `&variant=x`);
+  send Eeliya those links.
 - **Ready flag.** `#sandbox` (a mock) and `#editor` get `data-ready="ok"` once drawn with fonts
-  in; the shot waits for it with no time limit. `data-ready="failed"` means it can't be shot:
+  in; the shot waits for it, no time limit. `data-ready="failed"` means it can't be shot:
   `bun run mock` exits non-zero and saves no PNG.
 - Open `Popover`/`Dropdown` popups are measured and included. Scrollbars are hidden
   (`--scrollbars`).
@@ -119,35 +117,37 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   ready flag again.
 - **Open the screen by its URL** from the "Screens and URLs" table in `docs/editor.md`, with the
   **full `at` path** (`at=theme/typography`, not `at=theme`; a window on top is `dialog=…`).
-  Never `--click` to reach a screen, no probe scripts.
+  Never `--click` to reach a screen, no probe scripts. `editor:shot` moves the mouse off the
+  page before shooting, so no hover outline shows; a popover opens with
+  `--js "document.querySelector('<selector>').click()"`.
 - **`--crop x,y,w,h`**: that rectangle of the viewport (CSS px); outside it exits non-zero.
-- **Next to each attached shot, put the exact `editor:shot` command** (URL, size, dpr, steps,
-  `--crop`), so it can be redone in one run.
 - `--preview-click` / `--preview-dblclick` click inside the preview iframe, by widget id
   (`wdg-ab7l`), section id or selector; only in Edit mode (`--click "[data-edit-toggle]"` first).
   A double-click on a widget opens its popup.
-- **No hover in shots:** after the last step `editor:shot` moves the mouse off the page, so no
-  hover outline shows. A popover opens fine with `--js "document.querySelector('<selector>').click()"`.
 - **Chrome profile.** Each mockup copy has its own Chrome profile (`<tmp>/ewcms-shot-job-<hash>/`,
-  by the folder the shot runs in, or `EWCMS_SHOT_JOB`), so agents never share one. Shots of one
-  job share it: pass `--keep-profile` on the job's first shot, later shots join it by themselves.
+  by the folder the shot runs in, or `EWCMS_SHOT_JOB`). Shots of one job share it: pass
+  `--keep-profile` on the job's first shot, later shots join it by themselves.
   A one-off shot removes its profile when it exits.
-- **Last step, once Eeliya picks a variant:** save the mockup as a patch and post it on the
-  ticket, so a redo or the coder's build starts from it:
+- **Last step, once Eeliya picks a variant:** save the mockup as a patch on the ticket, so a
+  redo or the coder's build starts from it:
   1. In your standing clone: `bun run mock:copy -- <dir> --patch > mock.patch` prints the copy's
-     full diff against origin/main, new files (fixture JSON) included. It refuses binary files:
-     mockup fixtures use media already in the repo.
-  2. Post `mock.patch` on the ticket in a collapsed block, next to the shots and their exact
-     `editor:shot` commands:
-     `<details><summary>Mockup patch</summary>` then a ```diff fence with the patch, then `</details>`.
-  3. `bun run shot:clean` removes your own profile, then delete that mockup's files from
-     `sandbox/mocks/` (`<name>.svelte` / `.html`, its history and thumbnails).
+     full diff against origin/main, new files (fixture JSON) included; the patch holds only the
+     mockup. It refuses binary files: fixtures use media already in the repo.
+  2. Save each shot's exact `editor:shot` command (URL, size, dpr, steps, `--crop`) in a
+     `shots.txt` next to the patch, one per line, so it can be redone in one run.
+  3. Post `mock.patch` and `shots.txt` on the ticket, each in a collapsed block, next to the shots:
+     `<details><summary>Mockup patch</summary>` then a ```diff fence with the patch, then
+     `</details>`; the same with `<summary>shots.txt</summary>` and a plain fence.
+  4. **Cleanup:** `bun run shot:clean` removes your own profile, delete that mockup's files from
+     `sandbox/mocks/` (`<name>.svelte` / `.html`, its history and thumbnails), run
+     `bun run mock:copy -- <dir> --reset` (undoes `src/`, fixture and generated changes), and stop
+     your own dev server (`kill <pid>`, §1).
 - **Redo, or build from an approved mockup:** `bun run mock:copy -- <dir> --apply <patch file>`
-  (save the ticket's patch to a file first). It resets the copy to origin/main, then applies the patch.
+  (save the ticket's patch to a file). It resets the copy to origin/main, then applies the patch. Then run `shots.txt`: no crop guessing.
 
 ## 4. Kit
 
-Import everything from `'../kit/index.js'`; each piece's props are in its header comment.
+Import from `'../kit/index.js'`; each piece's props are in its header comment.
 `Compare`, `Variant`, `OpenPopup`, `Panel`, `SectionCard`, `WidgetCard`, `Dialog`, `EditorState`
 (pass `files={SAMPLE_FILES}`), `sampleLive('short' | 'full' | 'states')`, `widget(…)`,
 `hold(promise)`. `kit-demo` shows every piece. A real editor component the kit lacks:

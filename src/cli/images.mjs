@@ -46,6 +46,9 @@ export async function buildImages(root = process.cwd()) {
   const sharp = await loadSharp();
   if (!sharp) console.warn('[images] sharp not available: copying originals without resizing.');
 
+  // no media/ folder but a manifest: the manifest is the site's own (a test fixture keeps its
+  // media manifest in git, its image files aren't there), so it is left as it is
+  if (!fs.existsSync(SRC) && fs.existsSync(MANIFEST)) return { files: [], built: 0 };
   const prev = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : {};
   const manifest = {};
   // by path, so the manifest is the same on every runtime and machine

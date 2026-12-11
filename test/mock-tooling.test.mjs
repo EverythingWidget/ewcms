@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createServer } from 'node:net';
 import { hold, settled, loadState } from '../sandbox/kit/ready.js';
 import { withPopups } from '../sandbox/kit/popups.js';
 import { MOCK_PORT, PID_FILE } from '../scripts/mock-api.mjs';
@@ -315,4 +316,83 @@ test('--patch refuses a binary file with a clear message', () => {
   assert.notEqual(patch.code, 0);
   assert.match(patch.out, /binary/i);
   assert.match(patch.out, /photo\.png/);
+});
+
+test('after bun run dev touches .generated/, --patch has no .generated/ path, and --apply on a clean copy renders the same shot', { timeout: 240000 }, async () => {
+  const { spawn } = await import('node:child_process');
+  const tmp = tempDir('mock-generated-');
+  const copy = path.join(tmp, 'copy');
+  // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the copy's git
+  // commands would change the repo being pushed
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+  execFileSync('git', ['clone', '-q', '--no-hardlinks', root, copy], { env });
+  // the copy runs the code under test, committed or not
+  for (const f of ['src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs'])
+    fs.copyFileSync(path.join(root, f), path.join(copy, f));
+  fs.symlinkSync(path.join(root, 'node_modules'), path.join(copy, 'node_modules'));
+  const git = (...a) => execFileSync('git', ['-C', copy, ...a], { encoding: 'utf8', env }).trim();
+  git('add', 'src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs');
+  git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'under test', '--no-verify');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  // --reset fetches origin: point it at the copy itself, so the code under test stays origin/main
+  git('remote', 'set-url', 'origin', copy);
+  git('update-ref', `refs/remotes/origin/${git('branch', '--show-current')}`, 'HEAD');
+  const run = (...a) => {
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a], { encoding: 'utf8', env });
+    return { code: r.status, out: r.stdout, err: r.stderr };
+  };
+
+  // a free port, so the test never meets another test's server when files run in parallel
+  const port = await new Promise((done) => {
+    const probe = createServer();
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => done(port));
+    });
+  });
+  const dev = spawn('bun', ['run', 'dev', '--', '--port', String(port)], { cwd: copy, stdio: 'ignore', detached: true, env });
+  const shotFile = (name) => path.join(tmp, name);
+  const shoot = async (name) => {
+    // async spawn, so the test keeps answering while the shot runs
+    const r = await new Promise((done) => {
+      const child = spawn('bun', ['scripts/editor-shot.mjs', `http://localhost:${port}/404/?edit&at=page`, '--out', shotFile(name)], { cwd: copy, env });
+      let stderr = '';
+      child.stderr.on('data', (d) => (stderr += d));
+      child.on('close', (status) => done({ status, stderr }));
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return fs.readFileSync(shotFile(name));
+  };
+  try {
+    for (let i = 0; i < 120; i++) {
+      try {
+        if ((await fetch(`http://localhost:${port}/`)).ok) break;
+      } catch {
+        // not up yet
+      }
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    // a mockup: one visible change in the editor
+    const file = path.join(copy, 'src/editor/styles/editor.scss');
+    fs.appendFileSync(file, '\n.section-card__widgets { outline: 2px solid red; }\n');
+    const before = await shoot('before.png');
+
+    const patch = run('--patch');
+    assert.equal(patch.code, 0, patch.err);
+    assert.match(patch.out, /editor\.scss/);
+    assert.doesNotMatch(patch.out, /\.generated\//);
+    const patchFile = path.join(tmp, 'mock.patch');
+    fs.writeFileSync(patchFile, patch.out);
+
+    assert.equal(run('--reset').code, 0);
+    const applied = run('--apply', patchFile);
+    assert.equal(applied.code, 0, applied.err);
+    assert.deepEqual(await shoot('after.png'), before, 'the same shot after --apply');
+  } finally {
+    try {
+      process.kill(-dev.pid, 'SIGTERM');
+    } catch {
+      // already stopped
+    }
+  }
 });
