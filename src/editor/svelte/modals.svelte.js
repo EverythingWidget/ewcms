@@ -1,5 +1,6 @@
 import { tick, untrack } from 'svelte';
 import { ui } from './ui.svelte.js';
+import { pageFileOf, sourceIdOf, templateFile } from '../../render/files.js';
 
 export const MODALS = [
   'publish',
@@ -127,3 +128,66 @@ export function arrange(names, all) {
     if (fresh && onopen) tick().then(() => dialog.open && onopen(dialog));
   }
 }
+
+export const itemId = (it, index) => it?.id || String(index + 1);
+
+const targetFile = (t) =>
+  t?.kind === 'page' && t.pid
+    ? pageFileOf(t.pid)
+    : t?.kind === 'item-template'
+      ? templateFile(t.id)
+      : '';
+
+/**
+ * The dialogs that show something have a URL: `?edit&at=<place>&dialog=<at>[/<param>…]`, read by
+ * src/editor/svelte/at.js. A dialog that confirms or runs an action (Publish, Add page, Make synced,
+ * Unsaved edits, Save failed, First run, a delete confirm) has none, so a reload never reopens a
+ * half-done action. Each entry declares its own:
+ *   modal   its name in the open list above (the URL shows the top one that has an entry)
+ *   at      its name in the URL; `rest`: one param taking all the rest of the path (slashes and all)
+ *   read    (live) its params now, as a list; null when this one can't be told in a URL
+ *   open    (params, live) opens it again from its params; false when it can't be opened here.
+ *           Left out: a dialog that needs the code that opened it (a picker's callback) is
+ *           named in the URL but not reopened from it
+ */
+export const URL_DIALOGS = [
+  {
+    modal: 'sources',
+    at: 'sources',
+    read(live) {
+      const { file, index, property } = ui.sources;
+      if (!file) return [];
+      const list = live.current(file)?.items;
+      const item = Array.isArray(list) && list[index];
+      return item ? [sourceIdOf(file), itemId(item, index), property] : [sourceIdOf(file)];
+    },
+    open([source = '', item = '', property = ''], live) {
+      const file = source && `sources/${source}.json`;
+      const list = file && live.current(file)?.items;
+      const at = Array.isArray(list) ? list.findIndex((it, i) => itemId(it, i) === item) : -1;
+      openModal('sources', { file, index: Math.max(at, 0), property, edit: null });
+    },
+  },
+  {
+    modal: 'media',
+    at: 'media',
+    rest: true,
+    read: () => [ui.media.key],
+    open: ([key = '']) => openModal('media', { ...ui.media, key, pick: '', multi: null }),
+  },
+  { modal: 'about', at: 'about', read: () => [], open: () => openModal('about') },
+  {
+    modal: 'pageSettings',
+    at: 'page-settings',
+    // the settings of the page in the path; one opened from another row of the Pages list is not
+    read: () => (args.pageSettings?.file === targetFile(ui.target) ? [] : null),
+    open() {
+      const { target } = ui;
+      const file = targetFile(target);
+      if (!file) return false;
+      openModal('pageSettings', target.kind === 'page' ? { file, title: target.title } : { file });
+    },
+  },
+  { modal: 'widgets', at: 'widgets', read: () => [] },
+  { modal: 'previewModal', at: 'preview', read: () => [] },
+];

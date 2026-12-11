@@ -133,12 +133,3 @@ test('entryShows: the page entry the preview shows (a page, an item page, a temp
   assert.equal(entryShows({ kind: 'part', id: 'header', path: '---' }, '---'), false);
   assert.equal(entryShows(undefined, '/'), false);
 });
-
-test('persist: the URL keeps browse (&pages=) or edit (tab=pages without it); other tabs browse', () => {
-  const p = src('svelte/persist.js');
-  assert.match(p, /if \(q\.has\('pages'\)\) \{\s*if \(!q\.has\('tab'\)\) state\.panel = 'pages';\s*state\.mode = 'browse';/);
-  assert.match(p, /else if \(q\.get\('tab'\) === 'pages' \|\| state\.part \|\| partOf\(state\.panel\)\) state\.mode = 'edit';/);
-  assert.match(p, /if \(state\.panel && !EDIT_PANELS\.includes\(state\.panel\)\) state\.mode = 'browse';/);
-  assert.match(p, /ui\.panel === 'pages' &&\s*ui\.mode === 'browse' &&/);
-  assert.match(p, /mode: ui\.mode,/);
-});

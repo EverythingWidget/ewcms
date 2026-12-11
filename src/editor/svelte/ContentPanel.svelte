@@ -79,7 +79,7 @@
 
   const TABS = [
     ['sections', 'Sections'],
-    ['page-motion', 'Page motion'],
+    ['motion', 'Page motion'],
     ['style', 'Style'],
   ];
   const isPage = $derived(!!file && ui.target.kind === 'page');
@@ -106,7 +106,7 @@
     ui.sections[`pagetab:${file}`] = v;
     actions.setPageTab(v);
   }
-  const MOTION_TABS = ['page-motion'];
+  const MOTION_TABS = ['motion'];
   $effect(() => {
     const listing = ui.mode === 'browse' || ui.target.kind !== 'page';
     const f = file;
@@ -277,7 +277,7 @@
           />
         </div>
       {:else}
-        {#if isPage && shownTab === 'page-motion'}
+        {#if isPage && shownTab === 'motion'}
           <PageMotionPanel {live} {actions} {file} />
         {:else if isPage && shownTab === 'style'}
           <PageStylePanel {live} {file} />

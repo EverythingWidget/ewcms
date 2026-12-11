@@ -130,10 +130,6 @@ test('Esc and the panels select through the ui helpers', async () => {
   const card = src('svelte/SectionCard.svelte');
   assert.doesNotMatch(card, /ui\.(anchor|hot) =/);
   assert.match(card, /setAnchor\(id\)/);
-  const persist = src('svelte/persist.js');
-  assert.doesNotMatch(persist, /ui\.selection =/);
-  // visitor clicks: no pick, the text field still restored (quietly)
-  assert.match(persist, /if \(el\) selectText\(edit, \{ quiet: true \}\);/);
   selectText('pages/pag-home.json#/title', { quiet: true });
   assert.deepEqual(ui.selection, { edit: 'pages/pag-home.json#/title', quiet: true });
 });

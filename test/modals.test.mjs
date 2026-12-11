@@ -60,7 +60,7 @@ test('openModal and closeModal: the top one closes first, one of each, parameter
   // the item modal's parameters are kept as given (the store is not made reactive)
   assert.equal(m.argsOf('itemModal').store, store);
   assert.equal(m.argsOf('itemModal').onpick, onpick);
-  // Media's and Sources' are in ui (persist.js keeps them)
+  // Media's and Sources' are in ui (at.js puts the top one in the URL)
   assert.equal(ui.sources.file, 'sources/people.json');
   assert.equal(ui.sources.index, 2);
   m.openSources({ file: 'sources/places.json' }); // open already: stays one, on top

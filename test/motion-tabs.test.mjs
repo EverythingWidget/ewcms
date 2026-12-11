@@ -46,15 +46,10 @@ test('no top tabs (the areas instead); page tabs Sections | Page motion | Style'
   assert.doesNotMatch(app, /<Tabs|TABS/);
   assert.doesNotMatch(app, /MotionPanel/);
   const c = read('editor/svelte/ContentPanel.svelte');
-  assert.match(
-    c,
-    /const TABS = \[\s*\['sections', 'Sections'\],\s*\['page-motion', 'Page motion'\],\s*\['style', 'Style'\],\s*\];/,
-  );
   // Element motion is in Sections now: no tab, no panel, no Colors tab
   assert.doesNotMatch(c, /element-motion|\bMotionPanel|'colors'/);
   assert.match(c, /<SectionsList[^>]*motion=\{isPage\}\s*onlibrary=\{openLibrary\}/);
-  assert.match(c, /shownTab === 'page-motion'\}\s*<PageMotionPanel /);
-  assert.match(c, /const MOTION_TABS = \['page-motion'\];/);
+  assert.match(c, /<PageMotionPanel /);
   assert.match(read('editor/svelte/PageHead.svelte'), /: 'Back to pages',?\s*\)?;/);
   // the Animations library: in Animations (its own area), not Site settings
   assert.match(
@@ -72,26 +67,15 @@ test('no top tabs (the areas instead); page tabs Sections | Page motion | Style'
   assert.match(read('editor/svelte/MotionSettings.svelte'), /<AnimLibrary /);
 });
 
-test('URL tabs are ui.panel: areas, pages, theme, animations, site-settings; clicks: arrange, visitor', () => {
-  const p = read('editor/svelte/persist.js');
-  assert.match(p, /import \{ EDIT_PANELS, MOVED_OUT, PANELS, areaOf, panelOf, partOf, sectionKeyOf \} from '\.\.\/areas\.js';/);
-  assert.match(p, /set\('tab', ui\.panel\)/);
-  const u = read('editor/svelte/ui.svelte.js');
-  // browse or edit (ui.mode) is the one source: browse is visitor clicks
+test('browse is visitor clicks, edit arranges, and ui.mode has one writer', async () => {
+  const { ui, previewClicks, setMode } = await import('../src/editor/svelte/ui.svelte.js');
+  setMode('browse');
+  assert.equal(previewClicks(), 'visitor');
   // edit always arranges (an element's motion opens from the Sections tree, not a click)
-  assert.match(u, /return ui\.mode === 'edit' \? 'arrange' : 'visitor';/);
-  assert.match(p, /PAGE_TABS = \['sections', 'page-motion', 'style'\]/);
-  // a saved Element motion tab opens Sections
-  assert.match(p, /function pageTabOf\(tab\) \{/);
-  assert.match(p, /if \(tab === 'element-motion'\) return 'sections';/);
-  assert.match(p, /PAGE_TABS\.includes\(pageTabOf\(saved\.pageTab\)\)/);
-  assert.match(p, /key\.startsWith\('pagetab:'\) \? pageTabOf\(v\) : v/);
-  // the page tab is editor state (sessionStorage), never content
-  assert.match(p, /sessionStorage\.setItem\(/);
-  assert.match(
-    read('editor/svelte/ContentPanel.svelte'),
-    /ui\.sections\[`pagetab:\$\{file\}`\] = v;/,
-  );
+  setMode('edit');
+  assert.equal(previewClicks(), 'arrange');
+  setMode('browse');
+  assert.equal(ui.mode, 'browse');
   // ui.mode is written only through setMode (ui.svelte.js); setPanel routes another
   // panel than Pages through setMode('browse'); never a second flag beside it
   // (the overlay and its parts: overlay-*.js)
@@ -138,14 +122,11 @@ test('+ Property: source counts are "Count of a source", not properties; Sources
   assert.equal(field.match(/countGroups\(/g).length, 2);
   assert.doesNotMatch(field, /How many/);
   assert.match(read('editor/property-groups.js'), /SOURCE_COUNTS = 'Count of a source'/);
-  // Sources: ui.sources.property, &property= in the URL
+  // Sources: ui.sources.property (in the URL: persist-url.test.mjs)
   assert.match(
     read('editor/svelte/ui.svelte.js'),
     /sources: \{ file: '', index: 0, property: '', edit: null \}/,
   );
-  const persist = read('editor/svelte/persist.js');
-  assert.match(persist, /property: q\.get\('property'\)/);
-  assert.match(persist, /set\('property', /);
   assert.doesNotMatch(read('editor/svelte/SourcesModal.svelte'), /explorer\.field/);
 });
 

@@ -1,9 +1,17 @@
-// The editor's URL keeps Sources' open property (&property=): writeUrl puts it in,
-// restoreUi + restorePlace read it back (src/editor/svelte/persist.js). Runs the real module:
-// the test preload (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules with Svelte's compileModule.
-import { test } from 'node:test';
+// A reload: the URL (path, `at`, `dialog`) says where the editor is, the session keeps only small
+// in-place state (src/editor/svelte/persist.js, at.js). Runs the real modules: the test preload
+// (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules with Svelte's compileModule.
+import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-
+import { restoreUi, restorePlace, writeUrl } from '../src/editor/svelte/persist.js';
+import { ui } from '../src/editor/svelte/ui.svelte.js';
+import { toasts } from '../src/editor/svelte/toasts.svelte.js';
+import {
+  argsOf,
+  closeModal,
+  openModal,
+  openPageSettings,
+} from '../src/editor/svelte/modals.svelte.js';
 
 const people = {
   items: [
@@ -11,16 +19,23 @@ const people = {
     { id: 'sam', title: 'Sam' },
   ],
 };
-const live = { current: (file) => (file === 'sources/people.json' ? people : null) };
-const bridge = {
-  path: () => '/x/',
-  api: { scrollTop: () => 0 },
-  doc: { querySelector: () => null },
+const routes = { '/x/': { pid: 'pag-xxxx' }, '/new/': { pid: 'pag-aaaa' } };
+const live = {
+  current: (file) => (file === 'sources/people.json' ? people : null),
+  routeOf: (path) => routes[path],
 };
+let scrolled = [];
+const doc = { querySelector: () => null };
+const bridgeAt = (path) => ({
+  path: () => path,
+  api: { scrollTop: (y) => y !== undefined && scrolled.push(y) },
+  doc,
+});
 
+let handlers, url, store;
 function browser(href) {
-  let url = new URL(href, 'http://localhost');
-  const store = new Map();
+  url = new URL(href, 'http://localhost');
+  handlers = {};
   Object.assign(globalThis, {
     location: {
       get href() {
@@ -38,195 +53,280 @@ function browser(href) {
     },
     history: { state: null, replaceState: (_s, _t, h) => (url = new URL(h, url)) },
     sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
-    addEventListener: () => {},
+    addEventListener: (type, fn) => (handlers[type] = fn),
     document: { querySelector: () => null },
     requestAnimationFrame: (f) => f(),
+    CSS: { escape: (s) => s },
   });
-  return () => url;
+}
+const search = () => decodeURIComponent(url.search);
+
+beforeEach(() => {
+  store = new Map();
+  scrolled = [];
+  toasts.length = 0;
+  Object.assign(ui, {
+    panel: 'areas',
+    mode: 'browse',
+    pageTab: null,
+    themeElement: '',
+    modals: [],
+    sources: { file: '', index: 0, property: '', edit: null },
+    media: { key: '', filter: 'all', pick: '', multi: null },
+    target: { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' },
+  });
+  ui.library = { name: '' };
+  ui.sections = {};
+});
+
+async function open(href, path = '/x/') {
+  ui.modals = []; // a fresh page
+  browser(href);
+  const bridge = bridgeAt(path);
+  restoreUi(bridge, live);
+  await restorePlace();
 }
 
-test('&property= in the editor URL is written and read back', async () => {
-  const urlNow = browser('/x/?edit&tab=pages&source=people&item=sam&property=title');
-  const { restoreUi, restorePlace, writeUrl } = await import('../src/editor/svelte/persist.js');
-  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
+test('the address opens the screen it names: panel, tab, sub-panel', async () => {
+  await open('/x/?edit&at=page/motion');
+  assert.deepEqual([ui.panel, ui.mode, ui.pageTab], ['pages', 'edit', 'motion']);
+  assert.equal(ui.sections['pagetab:pages/pag-xxxx.json'], 'motion', "the page's own tab");
 
-  restoreUi(bridge, live);
-  await restorePlace();
-  assert.deepEqual(ui.modals, ['sources']);
-  assert.equal(ui.sources.file, 'sources/people.json');
-  assert.equal(ui.sources.index, 1);
-  assert.equal(ui.sources.property, 'title');
-
-  ui.sources = { ...ui.sources, property: 'slug' };
-  writeUrl();
-  assert.equal(urlNow().searchParams.get('property'), 'slug');
-  assert.equal(urlNow().searchParams.get('item'), 'sam');
-
-  ui.sources = { ...ui.sources, property: '' };
-  writeUrl();
-  assert.equal(urlNow().searchParams.has('property'), false);
-});
-
-test('an old ?tab=nav falls back to the areas', async () => {
-  const urlNow = browser('/x/?edit&tab=nav');
-  const { restoreUi, writeUrl } = await import('../src/editor/svelte/persist.js');
-  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
-
-  restoreUi(bridge, live);
-  assert.equal(ui.panel, 'areas');
-  writeUrl();
-  assert.equal(urlNow().searchParams.get('tab'), 'areas');
-});
-
-test('Media over Sources comes back in that order after a refresh, and in the URL', async () => {
-  const urlNow = browser('/x/?edit&tab=pages&source=people&item=noor&media=photos/a.webp');
-  const { restoreUi, restorePlace, writeUrl } = await import('../src/editor/svelte/persist.js');
-  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
-
-  ui.modals = [];
-  restoreUi(bridge, live);
-  assert.deepEqual(ui.modals, ['media']); // Media at once, Sources once the page shows
-  assert.equal(ui.media.key, 'photos/a.webp');
-  assert.equal('open' in ui.media, false);
-  await restorePlace();
-  assert.deepEqual(ui.modals, ['sources', 'media']); // Sources under Media
-  assert.equal(ui.sources.index, 0);
-  writeUrl();
-  assert.equal(urlNow().searchParams.get('media'), 'photos/a.webp');
-  assert.equal(urlNow().searchParams.get('source'), 'people');
-  ui.modals = ['sources'];
-  writeUrl();
-  assert.equal(urlNow().searchParams.has('media'), false);
-  ui.modals = [];
-  writeUrl();
-  assert.equal(urlNow().searchParams.has('source'), false);
-});
-
-test('areas in the URL: a library link from before them opens Animations, a site part its own area', async () => {
-  const { restoreUi, writeUrl } = await import('../src/editor/svelte/persist.js');
-  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
-
-  // the Animations library was in Site settings: its old links open it in Animations
-  let urlNow = browser('/x/?edit&tab=settings&animation=fade-up');
-  restoreUi(bridge, live);
-  assert.equal(ui.panel, 'animations');
-  assert.equal(ui.library.name, 'fade-up');
-  writeUrl();
-  assert.equal(urlNow().searchParams.get('tab'), 'animations');
-  assert.equal(urlNow().searchParams.get('animation'), 'fade-up');
-
-  // an old Site settings link (tab=settings) is site-settings now, in the URL too
-  urlNow = browser('/x/?edit&tab=settings');
-  restoreUi(bridge, live);
-  assert.equal(ui.panel, 'site-settings');
-  writeUrl();
-  assert.equal(urlNow().searchParams.get('tab'), 'site-settings');
-  assert.equal(urlNow().searchParams.has('animation'), false);
-
-  // a Header link from before it was an area (view=header, with or without tab=pages): the Header area, edit
-  for (const search of ['?edit&view=header', '?edit&tab=pages&view=header']) {
-    browser(`/x/${search}`);
-    restoreUi(bridge, live);
-    assert.equal(ui.panel, 'header', search);
-    assert.equal(ui.mode, 'edit');
-    assert.equal(ui.target?.id, 'header');
-  }
-  // a saved session of the same: panel pages with the Footer open
-  browser('/x/?edit');
-  sessionStorage.setItem(
-    'editor:ui',
-    JSON.stringify({ panel: 'pages', mode: 'edit', part: { kind: 'part', id: 'footer', title: 'Footer' } }),
+  await open('/x/?edit&at=header/elements');
+  assert.deepEqual(
+    [ui.panel, ui.mode, ui.target.id, ui.sections.headertab],
+    ['header', 'edit', 'header', 'elements'],
   );
-  restoreUi(bridge, live);
-  assert.equal(ui.panel, 'footer');
-  assert.equal(ui.target?.id, 'footer');
-  sessionStorage.setItem('editor:ui', '{}');
 
-  // the Header area's own link: edit, the part open, and the URL says tab=header
-  urlNow = browser('/x/?edit&tab=header');
-  restoreUi(bridge, live);
-  assert.equal(ui.panel, 'header');
-  assert.equal(ui.mode, 'edit');
-  assert.equal(ui.target?.id, 'header');
-  writeUrl();
-  assert.equal(urlNow().searchParams.get('tab'), 'header');
+  await open('/__type/?edit&at=theme/typography', '/__type/');
+  assert.deepEqual([ui.panel, ui.mode, ui.themeElement], ['theme', 'browse', 'typography']);
 
-  for (const tab of ['areas', 'theme', 'templates', 'animations']) {
-    browser(`/x/?edit&tab=${tab}`);
-    restoreUi(bridge, live);
-    assert.equal(ui.panel, tab);
-  }
+  await open('/x/?edit&at=animations/fade-up');
+  assert.deepEqual([ui.panel, ui.library.name], ['animations', 'fade-up']);
+
+  await open('/x/?edit&at=pages');
+  assert.deepEqual([ui.panel, ui.mode], ['pages', 'browse']);
+
+  await open('/x/?edit');
+  assert.deepEqual([ui.panel, ui.mode], ['areas', 'browse'], 'no at: the Areas list');
 });
 
-test("a session from before the rename: panel 'settings' and its sections open as site-settings", async () => {
-  const urlNow = browser('/x/?edit');
-  sessionStorage.setItem(
-    'editor:ui',
-    JSON.stringify({ panel: 'settings', sections: { 'settings:seo': true, 'text:hero': false } }),
-  );
-  const { restoreUi, writeUrl } = await import('../src/editor/svelte/persist.js');
-  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
-  restoreUi(bridge, live);
-  assert.equal(ui.panel, 'site-settings');
-  assert.deepEqual({ ...ui.sections }, { 'site-settings:seo': true, 'text:hero': false });
-  writeUrl();
-  assert.equal(urlNow().searchParams.get('tab'), 'site-settings');
-});
-
-test('Theme: the open part comes back from the session (the card list if none)', async () => {
-  browser('/x/?edit&tab=theme');
-  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themeElement: 'typography' }));
-  const { restoreUi } = await import('../src/editor/svelte/persist.js');
-  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
-  restoreUi(bridge, live);
-  assert.equal(ui.panel, 'theme');
-  assert.equal(ui.themeElement, 'typography');
-  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themeElement: '' }));
-  restoreUi(bridge, live);
-  assert.equal(ui.themeElement, '');
-  sessionStorage.setItem('editor:ui', JSON.stringify({ panel: 'theme', themeElement: 'nope' }));
-  restoreUi(bridge, live);
-  assert.equal(ui.themeElement, '');
-});
-
-test("a saved page tab 'element-motion' still opens Sections", async () => {
-  browser('/x/?edit&tab=pages');
-  sessionStorage.setItem(
-    'editor:ui',
-    JSON.stringify({
-      panel: 'pages',
-      pageTab: 'element-motion',
-      sections: { 'pagetab:content/en/pages/index/index.json': 'element-motion' },
-    }),
-  );
-  const { restoreUi } = await import('../src/editor/svelte/persist.js');
-  const { ui } = await import('../src/editor/svelte/ui.svelte.js');
-  restoreUi(bridge, live);
-  assert.equal(ui.pageTab, 'sections');
-  assert.equal(ui.sections['pagetab:content/en/pages/index/index.json'], 'sections');
-});
-
-test("a saved session finds its page by id: the scroll comes back though the page's slug changed", async () => {
-  browser('/new/?edit');
-  const { restoreUi, restorePlace } = await import('../src/editor/svelte/persist.js');
-  const scrolled = [];
-  const moved = {
-    path: () => '/new/',
-    api: { scrollTop: (y) => scrolled.push(y) },
-    doc: { querySelector: () => null },
+test('the URL beats the session', async () => {
+  const session = {
+    panel: 'theme',
+    pageTab: 'style',
+    themeElement: 'layout',
+    mode: 'edit',
+    part: { kind: 'part', id: 'footer', title: 'Footer' },
+    sources: { file: 'sources/people.json', index: 1, property: 'title' },
+    modals: ['sources', 'media'],
   };
-  const here = { current: () => null, routeOf: (path) => (path === '/new/' ? { pid: 'pag-aaaa' } : undefined) };
-  const saved = (page) =>
-    sessionStorage.setItem('editor:ui', JSON.stringify({ path: '/old/', page, previewY: 240 }));
+  store.set('editor:ui', JSON.stringify(session));
+  await open('/x/?edit&at=header/style');
+  assert.deepEqual(
+    [ui.panel, ui.mode, ui.target.id, ui.sections.headertab],
+    ['header', 'edit', 'header', 'style'],
+  );
+  assert.deepEqual([ui.pageTab, ui.themeElement, ui.modals], [null, '', []]);
 
-  saved('pag-aaaa');
-  restoreUi(moved, here);
-  await restorePlace();
+  store.set('editor:ui', JSON.stringify(session));
+  await open('/x/?edit');
+  assert.deepEqual(
+    [ui.panel, ui.mode, ui.modals],
+    ['areas', 'browse', []],
+    'no at: not the last panel',
+  );
+});
+
+test('a bad at opens the Areas list with an error toast; old tab= and view= links open it too', async () => {
+  await open('/x/?edit&at=pagess');
+  assert.equal(ui.panel, 'areas');
+  assert.equal(toasts.length, 1);
+  assert.equal(toasts[0].kind, 'error');
+  assert.match(toasts[0].text, /pagess/);
+
+  toasts.length = 0;
+  for (const old of [
+    '?edit&tab=theme',
+    '?edit&view=header',
+    '?edit&tab=pages&pages=/',
+    '?edit&tab=nav',
+  ]) {
+    await open(`/x/${old}`);
+    assert.deepEqual([ui.panel, ui.mode], ['areas', 'browse'], old);
+  }
+  assert.equal(toasts.length, 0);
+});
+
+test('moving updates the URL, and the path follows the page', async () => {
+  await open('/x/?edit');
+  const at = () => url.searchParams.get('at');
+  const go = (changes) => {
+    Object.assign(ui, changes);
+    writeUrl();
+    return search();
+  };
+  assert.equal(go({}), '?edit');
+  assert.equal(go({ panel: 'pages' }), '?edit&at=pages');
+  assert.equal(go({ mode: 'edit', pageTab: 'sections' }), '?edit&at=page');
+  assert.equal(go({ pageTab: 'motion' }), '?edit&at=page/motion');
+  assert.equal(go({ pageTab: 'style' }), '?edit&at=page/style');
+  url = new URL('/about/?edit&at=page/style', url); // the preview moved to another page
+  assert.equal(go({}), '?edit&at=page/style');
+  assert.equal(url.pathname, '/about/');
+  assert.equal(go({ panel: 'theme', mode: 'browse', pageTab: null }), '?edit&at=theme');
+  assert.equal(go({ themeElement: 'typography' }), '?edit&at=theme/typography');
+  assert.equal(go({ themeElement: '' }), '?edit&at=theme');
+  ui.sections.headertab = 'elements';
+  assert.equal(go({ panel: 'header', mode: 'edit' }), '?edit&at=header/elements');
+  assert.equal(go({ panel: 'animations', mode: 'browse' }), '?edit&at=animations');
+  ui.library = { name: 'fade up' };
+  writeUrl();
+  assert.equal(at(), 'animations/fade%20up');
+  assert.equal(go({ panel: 'areas' }), '?edit');
+});
+
+test('a Sources item and its property are the dialog over the place; closing leaves the place', async () => {
+  await open('/x/?edit&at=pages');
+  openModal('sources', { file: 'sources/people.json', index: 1, property: '', edit: null });
+  writeUrl();
+  assert.equal(search(), '?edit&at=pages&dialog=sources/people/sam');
+  ui.sources = { ...ui.sources, property: 'title' };
+  writeUrl();
+  assert.equal(search(), '?edit&at=pages&dialog=sources/people/sam/title');
+  closeModal();
+  writeUrl();
+  assert.equal(search(), '?edit&at=pages');
+});
+
+test('a reload comes back to the same screen: place, then the dialog over it', async () => {
+  await open('/x/?edit&at=page/style');
+  openModal('media', { ...ui.media, key: 'photos/a b.webp' });
+  writeUrl();
+  assert.equal(search(), '?edit&at=page/style&dialog=media/photos/a b.webp');
+
+  const shown = url.href;
+  Object.assign(ui, { panel: 'areas', mode: 'browse', pageTab: null, modals: [] });
+  ui.media = { key: '', filter: 'all', pick: '', multi: null };
+  await open(shown);
+  assert.deepEqual([ui.panel, ui.mode, ui.pageTab], ['pages', 'edit', 'style']);
+  assert.deepEqual(ui.modals, ['media']);
+  assert.equal(ui.media.key, 'photos/a b.webp');
+
+  await open('/x/?edit&at=pages&dialog=sources/people/sam/title');
+  assert.deepEqual(ui.modals, ['sources']);
+  assert.deepEqual(
+    [ui.sources.file, ui.sources.index, ui.sources.property],
+    ['sources/people.json', 1, 'title'],
+  );
+});
+
+test('dialog=page-settings reopens Page settings for the page in the path', async () => {
+  ui.target = { kind: 'page', pid: 'pag-aaaa', path: '/new/', title: 'New' };
+  await open('/new/?edit&at=page/sections&dialog=page-settings', '/new/');
+  assert.equal(ui.panel, 'pages');
+  assert.deepEqual(ui.modals, ['pageSettings']);
+  assert.deepEqual({ ...argsOf('pageSettings') }, { file: 'pages/pag-aaaa.json', title: 'New' });
+  writeUrl();
+  assert.equal(search(), '?edit&at=page&dialog=page-settings');
+});
+
+test('an action dialog is never in the URL: after a reload the address has no dialog, and nothing reopens', async () => {
+  await open('/x/?edit&at=pages');
+  for (const name of [
+    'publish',
+    'addPage',
+    'makeSynced',
+    'unsavedEdits',
+    'saveFailed',
+    'firstRun',
+  ]) {
+    ui.modals = [];
+    openModal(name);
+    writeUrl();
+    assert.equal(search(), '?edit&at=pages', name);
+  }
+  openPageSettings({ file: 'pages/pag-other.json', title: 'Other' });
+  writeUrl();
+  assert.equal(search(), '?edit&at=pages', "another page's settings");
+  await open('/x/?edit&at=pages&dialog=publish');
+  assert.deepEqual(ui.modals, []);
+  assert.equal(toasts.length, 1, 'a dialog no address can name: an error toast');
+});
+
+test('the session keeps only small state: scroll, the selected text, open accordions, the Media filter', async () => {
+  await open('/x/?edit&at=pages');
+  ui.selection = { edit: 'pages/pag-xxxx.json#/title' };
+  ui.sections = {
+    'header:logo': true,
+    'pagetab:pages/pag-xxxx.json': 'motion',
+    headertab: 'elements',
+  };
+  ui.media = { key: 'photos/a.webp', filter: 'r2', pick: 'x', multi: null };
+  ui.sources = { file: 'sources/people.json', index: 1, property: 'title', edit: null };
+  ui.modals = ['media'];
+  ui.themeElement = 'layout';
+  handlers.pagehide();
+  const kept = JSON.parse(store.get('editor:ui'));
+  assert.deepEqual(Object.keys(kept).sort(), [
+    'edit',
+    'media',
+    'page',
+    'panelY',
+    'path',
+    'previewY',
+    'sections',
+  ]);
+  assert.deepEqual(kept.sections, { 'header:logo': true });
+  assert.deepEqual(kept.media, { filter: 'r2' });
+
+  await open('/x/?edit');
+  assert.deepEqual({ ...ui.sections }, { 'header:logo': true });
+  assert.equal(ui.media.filter, 'r2');
+});
+
+test('a saved session finds its page by id: the scroll and the selected text come back', async () => {
+  const kept = (page) =>
+    store.set(
+      'editor:ui',
+      JSON.stringify({ path: '/old/', page, previewY: 240, edit: 'pages/pag-aaaa.json#/title' }),
+    );
+  const el = { dataset: { edit: 'pages/pag-aaaa.json#/title' } };
+  const bridge = {
+    ...bridgeAt('/new/'),
+    doc: { querySelector: (sel) => (sel.includes('pag-aaaa') ? el : null) },
+  };
+  const reload = async () => {
+    browser('/new/?edit&at=page');
+    restoreUi(bridge, live);
+    await restorePlace();
+  };
+
+  kept('pag-aaaa');
+  await reload();
   assert.deepEqual(scrolled, [240]);
+  assert.deepEqual(ui.selection, { edit: 'pages/pag-aaaa.json#/title', quiet: true });
+  assert.equal(ui.picked?.el.dataset.edit, el.dataset.edit, 'edit mode: the text is picked too');
 
   // another page at that path now: not its place
-  saved('pag-bbbb');
-  restoreUi(moved, here);
-  await restorePlace();
+  ui.selection = null;
+  ui.picked = null;
+  kept('pag-bbbb');
+  await reload();
   assert.deepEqual(scrolled, [240]);
+  assert.equal(ui.selection, null);
+});
+
+test('visitor clicks (browse): the text field comes back, nothing is picked', async () => {
+  store.set(
+    'editor:ui',
+    JSON.stringify({ path: '/new/', page: 'pag-aaaa', edit: 'pages/pag-aaaa.json#/title' }),
+  );
+  const el = { dataset: { edit: 'pages/pag-aaaa.json#/title' } };
+  browser('/new/?edit&at=pages');
+  ui.picked = null;
+  restoreUi({ ...bridgeAt('/new/'), doc: { querySelector: () => el } }, live);
+  await restorePlace();
+  assert.deepEqual(ui.selection, { edit: 'pages/pag-aaaa.json#/title', quiet: true });
+  assert.equal(ui.picked, null);
 });

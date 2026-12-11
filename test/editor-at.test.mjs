@@ -1,0 +1,300 @@
+// The editor's address: `at` (the place) and `dialog` (what is open on top), src/editor/svelte/at.js.
+// Areas and dialogs declare their own names (areas.js `at`, modals.svelte.js URL_DIALOGS), so
+// the router has no case per area. Runs the real modules (the test preload compiles the runes).
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { AREAS, areaOf, opensIn } from '../src/editor/areas.js';
+import { ui } from '../src/editor/svelte/ui.svelte.js';
+import {
+  URL_DIALOGS,
+  argsOf,
+  closeModal,
+  openModal,
+  openPageSettings,
+} from '../src/editor/svelte/modals.svelte.js';
+import {
+  applyPlace,
+  dialogNow,
+  formatAt,
+  formatDialog,
+  openDialogAt,
+  parseAt,
+  parseDialog,
+  placeOf,
+  writeAt,
+} from '../src/editor/svelte/at.js';
+
+const people = { items: [{ id: 'noor' }, { id: 'sam' }, { id: 'a b/c' }] };
+const live = { current: (file) => (file === 'sources/people.json' ? people : null) };
+
+beforeEach(() => {
+  Object.assign(ui, {
+    panel: 'areas',
+    mode: 'browse',
+    pageTab: null,
+    themeElement: '',
+    modals: [],
+    sources: { file: '', index: 0, property: '', edit: null },
+    media: { key: '', filter: 'all', pick: '', multi: null },
+    target: { kind: 'page', pid: 'pag-aaaa', path: '/about/', title: 'About' },
+  });
+  ui.library = { name: '' };
+  ui.sections = {};
+});
+
+const ROWS = [
+  '',
+  'pages',
+  'page',
+  'page/motion',
+  'page/style',
+  'header',
+  'header/elements',
+  'header/style',
+  'footer',
+  'theme',
+  'theme/color',
+  'theme/typography',
+  'theme/layout',
+  'templates',
+  'animations',
+  'animations/fade-up',
+  'animations/a%20b%2Fc',
+  'site-settings',
+];
+
+test('every row of the grammar: at in, the same at out', () => {
+  for (const row of ROWS) assert.equal(formatAt(parseAt(row)), row, row);
+  // the tab an area starts on is left out
+  assert.equal(formatAt(parseAt('page/sections')), 'page');
+  assert.equal(formatAt(parseAt('header/menu')), 'header');
+  assert.deepEqual(parseAt('animations/a%20b%2Fc'), {
+    panel: 'animations',
+    edit: false,
+    sub: 'a b/c',
+  });
+});
+
+test('a name that is no place is null, never a wrong screen', () => {
+  for (const bad of [
+    'pagess',
+    'theme/nope',
+    'pages/motion',
+    'header/menu/x',
+    'sources',
+    'media/x',
+    'about',
+    'history',
+    'page/%E0',
+  ])
+    assert.equal(parseAt(bad), null, bad);
+});
+
+test('every area that opens in the panel has an at, and each of its sub-places opens', () => {
+  for (const area of AREAS) {
+    if (opensIn(area) !== 'panel') {
+      assert.equal(area.at, undefined, `${area.id} is a window or not built: no place`);
+      continue;
+    }
+    assert.equal(parseAt(area.at.name).panel, area.id, area.id);
+    for (const sub of area.at.subs ?? []) {
+      const place = parseAt(`${area.at.edit ?? area.at.name}/${sub}`);
+      assert.equal(place.panel, area.id, `${area.id}/${sub}`);
+      assert.equal(place.sub, sub === area.at.start ? '' : sub, `${area.id}/${sub}`);
+    }
+  }
+});
+
+test('a new area works with no router change', () => {
+  const areas = [
+    ...AREAS,
+    {
+      id: 'reports',
+      at: { name: 'reports', field: 'themeElement', subs: ['daily', 'weekly'] },
+      opens: { panel() {} },
+    },
+  ];
+  assert.deepEqual(parseAt('reports/weekly', areas), {
+    panel: 'reports',
+    edit: false,
+    sub: 'weekly',
+  });
+  assert.equal(parseAt('reports/monthly', areas), null);
+  applyPlace(parseAt('reports/weekly', areas), areas);
+  assert.equal(ui.themeElement, 'weekly');
+  assert.equal(formatAt(placeOf(ui, areas), areas), 'reports/weekly');
+});
+
+test('opening an at sets the panel, the mode and the sub-place; the ui gives the same at back', () => {
+  const opened = (at) => {
+    applyPlace(parseAt(at));
+    return {
+      panel: ui.panel,
+      mode: ui.mode,
+      pageTab: ui.pageTab,
+      header: ui.sections.headertab,
+      theme: ui.themeElement,
+      lib: ui.library.name,
+      target: ui.target.id,
+    };
+  };
+  assert.deepEqual(opened('pages'), {
+    panel: 'pages',
+    mode: 'browse',
+    pageTab: null,
+    header: undefined,
+    theme: '',
+    lib: '',
+    target: undefined,
+  });
+  assert.equal(opened('page/motion').pageTab, 'motion');
+  assert.equal(opened('page/motion').mode, 'edit');
+  assert.equal(opened('page').pageTab, 'sections');
+  assert.deepEqual(
+    [
+      opened('header/style').panel,
+      opened('header/style').mode,
+      opened('header/style').header,
+      opened('header/style').target,
+    ],
+    ['header', 'edit', 'style', 'header'],
+  );
+  assert.equal(opened('footer').target, 'footer');
+  assert.equal(opened('theme/typography').theme, 'typography');
+  assert.equal(opened('theme').theme, '');
+  assert.equal(opened('animations/fade-up').lib, 'fade-up');
+  assert.equal(opened('templates').mode, 'browse');
+  for (const row of ROWS) {
+    applyPlace(parseAt(row));
+    assert.equal(formatAt(placeOf()), row, row);
+  }
+});
+
+test('the session never decides: a page tab only shows where the place is a page', () => {
+  ui.pageTab = 'style';
+  applyPlace(parseAt('theme'));
+  assert.equal(formatAt(placeOf()), 'theme');
+  ui.panel = 'pages';
+  ui.mode = 'browse';
+  assert.equal(formatAt(placeOf()), 'pages', 'the Pages list has no tab');
+  ui.mode = 'edit';
+  ui.pageTab = null;
+  assert.equal(formatAt(placeOf()), 'page', 'a template or synced section has no tab');
+});
+
+test('dialogs: dialog in, the same dialog out; a Media key keeps its slashes, an item id any character', () => {
+  const rows = [
+    'sources',
+    'sources/people',
+    'sources/people/sam',
+    'sources/people/sam/title',
+    'media',
+    'media/photos/a b.webp',
+    'about',
+    'page-settings',
+  ];
+  for (const row of rows) {
+    const { entry, params } = parseDialog(row);
+    assert.equal(formatDialog(entry, params), row, row);
+  }
+  const { entry, params } = parseDialog('sources/people/a%20b%2Fc/title');
+  assert.deepEqual(params, ['people', 'a b/c', 'title']);
+  assert.equal(formatDialog(entry, params), 'sources/people/a%20b%2Fc/title');
+  assert.deepEqual(parseDialog('media/photos/a b.webp').params, ['photos/a b.webp']);
+  assert.equal(parseDialog('publish'), null);
+  assert.equal(parseDialog('nope'), null);
+});
+
+test('only dialogs that show something have a URL', () => {
+  assert.deepEqual(
+    URL_DIALOGS.map((d) => d.modal),
+    ['sources', 'media', 'about', 'pageSettings', 'widgets', 'previewModal'],
+  );
+  for (const name of [
+    'publish',
+    'addPage',
+    'makeSynced',
+    'unsavedEdits',
+    'saveFailed',
+    'firstRun',
+    'itemModal',
+  ]) {
+    ui.modals = [];
+    openModal(name);
+    assert.equal(dialogNow(live), '', name);
+  }
+  // an action over a window leaves the window in the URL
+  ui.modals = ['about'];
+  openModal('publish');
+  assert.equal(dialogNow(live), 'about');
+});
+
+test('each URL dialog opens from its address, and closing it leaves at and drops dialog', () => {
+  const q = () => {
+    const p = new URLSearchParams();
+    writeAt(p, live);
+    return Object.fromEntries(p);
+  };
+  applyPlace(parseAt('pages'));
+
+  assert.equal(openDialogAt('sources/people/sam/title', live), 'opened');
+  assert.deepEqual(ui.modals, ['sources']);
+  assert.deepEqual(
+    { ...ui.sources },
+    { file: 'sources/people.json', index: 1, property: 'title', edit: null },
+  );
+  assert.deepEqual(q(), { at: 'pages', dialog: 'sources/people/sam/title' });
+  closeModal();
+  assert.deepEqual(q(), { at: 'pages' });
+
+  assert.equal(openDialogAt('sources/people/a%20b%2Fc', live), 'opened');
+  assert.equal(ui.sources.index, 2);
+  assert.equal(q().dialog, 'sources/people/a%20b%2Fc');
+  closeModal();
+
+  assert.equal(openDialogAt('media/photos/a.webp', live), 'opened');
+  assert.equal(ui.media.key, 'photos/a.webp');
+  assert.deepEqual(q(), { at: 'pages', dialog: 'media/photos/a.webp' });
+  closeModal();
+
+  assert.equal(openDialogAt('about', live), 'opened');
+  assert.deepEqual(q(), { at: 'pages', dialog: 'about' });
+  closeModal();
+  assert.deepEqual(q(), { at: 'pages' });
+
+  // a dialog over the Areas list: no at, only the dialog
+  applyPlace(parseAt(''));
+  openDialogAt('about', live);
+  assert.deepEqual(q(), { dialog: 'about' });
+});
+
+test('Page settings: opens for the page in the path; one opened from another row is not in the URL', () => {
+  assert.equal(openDialogAt('page-settings', live), 'opened');
+  assert.deepEqual(ui.modals, ['pageSettings']);
+  assert.deepEqual({ ...argsOf('pageSettings') }, { file: 'pages/pag-aaaa.json', title: 'About' });
+  assert.equal(dialogNow(live), 'page-settings');
+  closeModal();
+  openPageSettings({ file: 'pages/pag-bbbb.json', title: 'Other' });
+  assert.equal(dialogNow(live), '');
+  closeModal();
+
+  ui.target = { kind: 'item-template', id: 'tpl-x', path: '/__template/tpl-x/', title: 'T' };
+  assert.equal(openDialogAt('page-settings', live), 'opened');
+  assert.equal(argsOf('pageSettings').file, 'templates/tpl-x.json');
+  closeModal();
+
+  ui.target = { kind: 'part', id: 'header', title: 'Header' };
+  assert.equal(openDialogAt('page-settings', live), 'unavailable');
+  assert.deepEqual(ui.modals, []);
+});
+
+test('a picker that needs the code that opened it is named in the URL but not reopened from it', () => {
+  openModal('widgets', { at: 0, types: [], onpick() {} });
+  assert.equal(dialogNow(live), 'widgets');
+  closeModal();
+  assert.equal(openDialogAt('widgets', live), 'skipped');
+  assert.equal(openDialogAt('preview', live), 'skipped');
+  assert.deepEqual(ui.modals, []);
+  assert.equal(openDialogAt('nope', live), 'unknown');
+  assert.equal(areaOf('media').at, undefined);
+});

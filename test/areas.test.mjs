@@ -9,14 +9,10 @@ import {
   AREAS,
   COMING_SOON,
   EDIT_PANEL,
-  MOVED_OUT,
-  PANEL_ALIASES,
   PANELS,
   TEMPLATES_PANEL,
   areaOf,
   opensIn,
-  panelOf,
-  sectionKeyOf,
 } from '../src/editor/areas.js';
 import { loadUi } from '../scripts/load-ui.mjs';
 
@@ -58,28 +54,13 @@ test('the areas, in order: Pages, Header, Footer, Media, Sources, Theme, Templat
   assert.deepEqual(PANELS, ['areas', 'pages', 'header', 'footer', 'theme', 'templates', 'animations', 'site-settings']);
   assert.ok(PANELS.includes(EDIT_PANEL) && PANELS.includes(TEMPLATES_PANEL));
   assert.equal(areaOf('site-settings').label, 'Site settings');
-  // an old 'settings' (a link, a session) is site-settings
-  assert.equal(panelOf('settings'), 'site-settings');
-  // the one table of old names: section keys and what moved out follow it
-  assert.equal(sectionKeyOf('settings:seo'), 'site-settings:seo');
-  assert.equal(sectionKeyOf('site-settings:seo'), 'site-settings:seo');
-  assert.equal(sectionKeyOf('animations:entrance'), 'animations:entrance');
-  assert.equal(sectionKeyOf('settings'), 'settings');
-  // Type and Layout moved from Site settings to Theme, Type is Typography (an old session key follows)
-  assert.equal(sectionKeyOf('site-settings:type'), 'theme:typography');
-  assert.equal(sectionKeyOf('site-settings:layout'), 'theme:layout');
-  assert.equal(sectionKeyOf('settings:type'), 'theme:typography');
-  assert.equal(sectionKeyOf('theme:type'), 'theme:typography');
-  assert.equal(sectionKeyOf('theme:typography'), 'theme:typography');
-  for (const old of Object.keys(MOVED_OUT)) assert.ok(PANEL_ALIASES[old], old);
-  assert.equal(panelOf('pages'), 'pages');
   assert.equal(areaOf('nope'), undefined);
 });
 
 test('a record is the whole area: id, label, icon, subtitle, status, what it opens', () => {
   for (const a of AREAS) {
     assert.deepEqual(
-      Object.keys(a).filter((k) => k !== 'highlight' && k !== 'part'),
+      Object.keys(a).filter((k) => !['highlight', 'part', 'at'].includes(k)),
       ['id', 'label', 'icon', 'subtitle', 'status', 'opens'],
       a.id,
     );

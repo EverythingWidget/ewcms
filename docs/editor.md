@@ -6,7 +6,7 @@ site to the editor sits behind `import.meta.env.DEV`).
 
 **Open it:** add `?edit` to any page of the dev site (`http://localhost:5173/?edit`). The URL's
 path is the page in the preview and follows it as you browse; other editor params come after it
-(`/about/?edit&tab=motion`). **Ctrl/⌘ + Shift + E** on a dev-site page opens that page in the
+(`/about/?edit&at=page/motion`). **Ctrl/⌘ + Shift + E** on a dev-site page opens that page in the
 editor, and from the editor goes back to the page. The dev server serves the editor for `?edit`
 only to a top-level page, so the preview iframe (which loads pages with `?draft=…`) never
 opens the editor inside itself (`src/editor/lib/editor-url.js`).
@@ -21,10 +21,8 @@ part of the site: **Pages**, **Header**, **Footer**, **Media**, **Sources**, **T
 Theme, Templates, Animations and Site settings open in the panel, under a head with
 ← **Back to areas**; **Header** and **Footer** open the part itself for editing (the Header's
 tabs are Menu, Elements and Style, the Footer's its sections), so the menu is one click from
-the list; **Done** saves and goes back to the list. Their panel ids are `header` and `footer`
-(`?tab=header`); an older `?view=header`, or a saved `pages` panel with a Header open, opens
-the Header area. Media, Sources and About
-open a window over the editor. History is disabled (**Coming soon**). About shows ewcms's
+the list; **Done** saves and goes back to the list. Their places are `header` and `footer`
+(`?edit&at=header`). Media, Sources and About open a window over the editor. History is disabled (**Coming soon**). About shows ewcms's
 version for the site or its update.
 
 ## Page head
@@ -174,10 +172,41 @@ panel footer sums up what's left in one line (`Unsaved changes`, `2 changes to p
 
 ## Refresh and URLs
 
-The URL holds the page (its path), the area, and the open Sources item, so a shared link opens
-the same view (`/photography/people/?edit&source=people&item=noor-vermeer`). The page's own
-tab, open sections, the selected field and scroll positions are kept per browser tab in
-sessionStorage (`src/editor/svelte/persist.js`).
+The URL says where the editor is, so a copied link opens the same screen. The page is the URL's
+path; two params say the rest (`src/editor/svelte/at.js`):
+
+- `at` is the place underneath: an area and its sub-place. No `at` is the Areas list.
+- `dialog` is the window open on top of it (only the top one).
+
+| `at` | Opens |
+|---|---|
+| (none) | Areas list |
+| `pages` | Pages list |
+| `page`, `page/motion`, `page/style` | the page at the URL path, edit mode: Sections (the start), Page motion or Style tab. An item template (`/__template/<id>/`) or a synced section (`/__synced/<id>/`) has no tabs |
+| `header`, `header/elements`, `header/style` | Header: Menu (the start), Elements or Style tab |
+| `footer` | Footer |
+| `theme`, `theme/color`, `theme/typography`, `theme/layout` | Theme list, or one of its panels (Typography's preview is the path `/__type/`) |
+| `templates`, `site-settings` | that area |
+| `animations`, `animations/<name>` | Animations, with that library animation open |
+
+| `dialog` | Opens |
+|---|---|
+| `sources`, `sources/<source>`, `sources/<source>/<item>`, `sources/<source>/<item>/<property>` | the Sources window, down to the property |
+| `media`, `media/<key>` | the Media window at that folder or image (the key keeps its slashes) |
+| `about` | About |
+| `page-settings` | the settings of the page in the path |
+| `widgets`, `preview` | named in the URL, but not reopened from a link: they need the code that opened them |
+
+Dialogs that show something get a URL; dialogs that confirm or run an action (Publish, Add page,
+Make synced, Unsaved edits, Save failed, First run, a delete) don't, so a reload never reopens a
+half-done action. Closing a dialog leaves `at` alone, so you are back where it was opened.
+An unknown `at` or `dialog` opens the Areas list or nothing, with an error toast naming it. Old
+`?tab=`, `?view=`, `?pages=`, `source=`, `media=` links open the Areas list.
+
+Each area declares its names and sub-places in `areas.js` (`at`), each dialog its own in
+`modals.svelte.js` (`URL_DIALOGS`); the router names neither. The URL beats the session. The
+session (sessionStorage, `src/editor/svelte/persist.js`) keeps only small in-place state: scroll
+positions, the selected field, the open sections and the Media filter.
 
 ## How text maps to JSON
 
