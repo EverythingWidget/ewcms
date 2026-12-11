@@ -76,19 +76,49 @@ test('the shots of a mockup job share one profile until shot:clean removes it', 
     assert.equal(r.status, 0, r.stderr);
   };
   run('job');
-  const job = path.join(tmp, 'ewcms-shot-job');
-  assert.deepEqual(profileDirs(tmp), ['ewcms-shot-job']);
+  const jobs = () => profileDirs(tmp).filter((n) => n.startsWith('ewcms-shot-job-'));
+  assert.equal(jobs().length, 1);
+  const job = path.join(tmp, jobs()[0]);
   const marker = path.join(job, 'profile', 'shot-profile-test-marker');
   fs.writeFileSync(marker, 'warm');
   run();
   assert.ok(fs.existsSync(marker), 'the next shot reused the job profile');
-  assert.deepEqual(profileDirs(tmp), ['ewcms-shot-job']);
+  assert.equal(jobs().length, 1);
 
   const clean = spawnSync(process.execPath, [path.join(root, 'scripts/shot-clean.mjs')], {
     encoding: 'utf8',
     env: env(tmp),
   });
   assert.equal(clean.status, 0, clean.stderr);
-  assert.match(clean.stdout, /ewcms-shot-job/);
+  assert.match(clean.stdout, /ewcms-shot-job-/);
   assert.deepEqual(profileDirs(tmp), []);
+});
+
+test("two shot jobs from two different copies get different profile folders, and shot:clean in one leaves the other's alone", () => {
+  const tmp = tempDir('shot-profile-test-');
+  const copyA = fs.mkdtempSync(path.join(tmp, 'copy-a-'));
+  const copyB = fs.mkdtempSync(path.join(tmp, 'copy-b-'));
+  const file = script(tmp, 'await shot.close();');
+  const runIn = (cwd) => {
+    const r = spawnSync(process.execPath, [file, 'job'], { encoding: 'utf8', env: env(tmp), cwd });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  runIn(copyA);
+  runIn(copyB);
+  const jobs = profileDirs(tmp).filter((n) => n.startsWith('ewcms-shot-job-'));
+  assert.equal(jobs.length, 2, jobs.join(' '));
+  const [first, second] = jobs;
+
+  const clean = spawnSync(process.execPath, [path.join(root, 'scripts/shot-clean.mjs')], {
+    encoding: 'utf8',
+    env: env(tmp),
+    cwd: copyA,
+  });
+  assert.equal(clean.status, 0, clean.stderr);
+  const left = profileDirs(tmp).filter((n) => n.startsWith('ewcms-shot-job-'));
+  assert.equal(left.length, 1, "one job's profile is gone, the other's stays");
+  // and cleaning the other copy removes that one too
+  spawnSync(process.execPath, [path.join(root, 'scripts/shot-clean.mjs')], { encoding: 'utf8', env: env(tmp), cwd: copyB });
+  assert.deepEqual(profileDirs(tmp).filter((n) => n.startsWith('ewcms-shot-job-')), []);
+  assert.ok(first && second);
 });

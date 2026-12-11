@@ -1,5 +1,6 @@
 /**
- * End of a mockup job: remove the Chrome profile that the job's shots shared
+ * End of a mockup job: remove the Chrome profile that this job's shots shared (its own folder,
+ * by the folder it runs in or EWCMS_SHOT_JOB; other jobs' profiles stay)
  * (bun run mock / bun run editor:shot --keep-profile), and one-off shot roots left by shots that
  * were killed. See scripts/shot.mjs "Chrome profiles".
  *

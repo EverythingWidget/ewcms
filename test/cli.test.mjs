@@ -267,3 +267,15 @@ test('the pin of a new site: the running engine (a checkout, a bun install), els
   const pkg = JSON.parse(fs.readFileSync(path.join(site, 'package.json'), 'utf8'));
   assert.equal(pkg.dependencies.ewcms, `github:EverythingWidget/ewcms#${sha}`);
 });
+
+test('ewcms dev --help prints the help, exits 0, opens no port and creates no files in the cwd', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const bin = enginePath('bin', 'ewcms.mjs');
+  for (const flag of ['--help', '-h']) {
+    const dir = tempDir('cli-help-test-');
+    const r = spawnSync(process.execPath, [bin, 'dev', flag], { cwd: dir, encoding: 'utf8', timeout: 20000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /usage: ewcms dev/);
+    assert.deepEqual(fs.readdirSync(dir), [], 'nothing written');
+  }
+});

@@ -103,6 +103,8 @@ if (import.meta.main) {
       else await shot.page.evaluate(step.js);
       failed(await recheckReady(shot.page));
     }
+    // a --click leaves the pointer on the element, and its hover outline would show in the shot
+    await shot.page.mouse.move(-1, -1);
     const out = resolve(opt.out);
     mkdirSync(dirname(out), { recursive: true });
     await shot.png(out, cropClip(opt.crop, opt));

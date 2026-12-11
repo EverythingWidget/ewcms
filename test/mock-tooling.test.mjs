@@ -279,3 +279,40 @@ test('the protocol stays short and its recipe is a real mock: it compiles and im
         assert.match(kit, new RegExp(`\\b${name}\\b`), `the kit does not export ${name}`);
   }
 });
+
+test('--patch prints the edits and new files of a copy; --apply on a clean copy recreates both', () => {
+  const w = mockWorld();
+  const clone = path.join(w.tmp, 'agent-a');
+  assert.equal(w.run(clone).code, 0);
+  fs.writeFileSync(path.join(clone, 'file.txt'), 'edited\n');
+  fs.mkdirSync(path.join(clone, 'test/fixtures/x'), { recursive: true });
+  fs.writeFileSync(path.join(clone, 'test/fixtures/x/new.json'), '{"new": true}\n');
+  const patch = w.run(clone, '--patch');
+  assert.equal(patch.code, 0, patch.out);
+  assert.match(patch.out, /^diff --git a\/file\.txt/m);
+  assert.match(patch.out, /new\.json/);
+  const file = path.join(w.tmp, 'mock.patch');
+  fs.writeFileSync(file, patch.out);
+
+  assert.equal(w.run(clone, '--reset').code, 0);
+  assert.equal(fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'), 'one\n');
+  assert.equal(fs.existsSync(path.join(clone, 'test/fixtures/x/new.json')), false);
+  const applied = w.run(clone, '--apply', file);
+  assert.equal(applied.code, 0, applied.out);
+  assert.equal(fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'), 'edited\n');
+  assert.equal(fs.readFileSync(path.join(clone, 'test/fixtures/x/new.json'), 'utf8'), '{"new": true}\n');
+  // applying again starts from origin/main, so the same result
+  assert.equal(w.run(clone, '--apply', file).code, 0);
+  assert.equal(w.run(clone, '--patch').out, patch.out);
+});
+
+test('--patch refuses a binary file with a clear message', () => {
+  const w = mockWorld();
+  const clone = path.join(w.tmp, 'agent-a');
+  assert.equal(w.run(clone).code, 0);
+  fs.writeFileSync(path.join(clone, 'photo.png'), Buffer.from([0x89, 0x50, 0x00, 0x01, 0x02]));
+  const patch = w.run(clone, '--patch');
+  assert.notEqual(patch.code, 0);
+  assert.match(patch.out, /binary/i);
+  assert.match(patch.out, /photo\.png/);
+});

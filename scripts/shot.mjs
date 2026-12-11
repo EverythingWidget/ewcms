@@ -9,6 +9,7 @@
  * Chrome: CHROME, else Playwright's "chrome" channel (the installed Google Chrome).
  */
 import { chromium } from 'playwright-core';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,13 +22,18 @@ export const READY = '[data-ready]';
  * folder and a TMPDIR of its own, both inside one "shot root":
  *
  *   one-off shot   <tmp>/ewcms-shot-once-<pid>-XXXXXX/   removed when the shot closes
- *   mockup job     <tmp>/ewcms-shot-job/                 kept and reused by every later shot until
+ *   mockup job     <tmp>/ewcms-shot-job-<name>-<hash>/   kept and reused by every later shot until
  *                                                        `bun run shot:clean`
  *
  * A shot is part of the mockup job when it gets --keep-profile or the job root already exists.
  */
 export const ONCE_PREFIX = 'ewcms-shot-once-';
-export const jobRoot = () => path.join(os.tmpdir(), 'ewcms-shot-job');
+// One job folder per mockup copy or agent: named by EWCMS_SHOT_JOB, else by the folder the shot
+// runs in (its standing clone), so two agents never share or delete each other's profile or tmp.
+export const jobRoot = () => {
+  const key = process.env.EWCMS_SHOT_JOB || fs.realpathSync(process.cwd());
+  return path.join(os.tmpdir(), `ewcms-shot-job-${createHash('sha1').update(key).digest('hex').slice(0, 8)}`);
+};
 
 export const pidAlive = (pid) => {
   try {

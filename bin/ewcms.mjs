@@ -94,6 +94,22 @@ async function main() {
   }
   const root = path.resolve(opts.root || process.cwd());
 
+  // `<command> --help` / `-h`: that command's help, and nothing runs or is written
+  const COMMAND_HELP = {
+    dev: 'usage: ewcms dev [--port N] [--host] [--no-images]   (in an empty folder: a new site first)',
+    build: 'usage: ewcms build [--no-images]',
+    preview: 'usage: ewcms preview [--port N]',
+    check: 'usage: ewcms check [--links] [--no-lint]',
+    images: 'usage: ewcms images',
+    'publish-media': 'usage: ewcms publish-media',
+  };
+  const COMMANDS = Object.keys(COMMAND_HELP);
+  if (COMMANDS.includes(command) && rest.some((a) => a === '--help' || a === '-h')) {
+    const lines = COMMAND_HELP[command];
+    console.log(`ewcms ${ENGINE_VERSION}\n${lines}\n\n--root <dir> runs it for another site's folder.`);
+    return;
+  }
+
   const USAGE = `ewcms ${ENGINE_VERSION}
 usage: ewcms <dev | build | preview | check | images | publish-media> [options]`;
 
