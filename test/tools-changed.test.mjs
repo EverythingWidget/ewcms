@@ -6,15 +6,18 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { testEnv } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
 const script = path.resolve(import.meta.dirname, '../scripts/tools-changed.mjs');
 const ZERO = '0'.repeat(40);
+// the pre-push hook sets GIT_DIR: the temporary repos must not commit into the repo being pushed
+const env = testEnv();
 
 function repo() {
   const dir = tempDir('ewcms-tools-changed-');
   const git = (...args) => {
-    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' });
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     return r.stdout.trim();
   };
@@ -31,6 +34,7 @@ function repo() {
     const local = git('rev-parse', 'HEAD');
     const r = spawnSync('bun', [script], {
       cwd: dir,
+      env,
       input: `refs/heads/main ${local} refs/heads/main ${remote}\n`,
       encoding: 'utf8',
     });
@@ -64,6 +68,6 @@ test('sandbox/ and bin/ run the tool tests too; a push of only older commits doe
 test('a deleted branch pushes nothing', () => {
   const { commit } = repo();
   commit('scripts/a.mjs');
-  const r = spawnSync('bun', [script], { input: `(delete) ${ZERO} refs/heads/x ${'1'.repeat(40)}\n`, encoding: 'utf8' });
+  const r = spawnSync('bun', [script], { env, input: `(delete) ${ZERO} refs/heads/x ${'1'.repeat(40)}\n`, encoding: 'utf8' });
   assert.equal(r.status, 1);
 });
