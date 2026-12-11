@@ -84,7 +84,10 @@ async function main() {
   const args = [];
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
-    if (a === '--port') opts.port = Number(rest[++i]);
+    if (a === '--port') {
+      const v = rest[++i];
+      opts.port = v === 'auto' ? 'auto' : Number(v); // auto: a free port from 5300 (#95)
+    }
     else if (a === '--root') opts.root = rest[++i];
     else if (a === '--host') opts.host = true;
     else if (a === '--no-images') opts.images = false;

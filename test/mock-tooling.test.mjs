@@ -637,3 +637,75 @@ test(
     }
   },
 );
+
+test('mock:copy --shots fills <port> and the <out> prefix in a shots.txt with two shots, so each shot gets its own file, and stops at a failing line', () => {
+  const tmp = tempDir('mock-shots-');
+  const shots = path.join(tmp, 'shots.txt');
+  const prefix = path.join(tmp, 'redo');
+  const run = (...a) =>
+    spawnSync(process.execPath, [path.join(root, 'scripts/mock-copy.mjs'), tmp, ...a], {
+      encoding: 'utf8',
+    });
+
+  fs.writeFileSync(
+    shots,
+    'printf "closed <port>" > <out>-closed.txt\nprintf "open <port>" > <out>-open.txt\n',
+  );
+  const ok = run('--shots', shots, '--port', '5301', '--out', prefix);
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(fs.readFileSync(`${prefix}-closed.txt`, 'utf8'), 'closed 5301');
+  assert.equal(fs.readFileSync(`${prefix}-open.txt`, 'utf8'), 'open 5301');
+
+  const again = path.join(tmp, 'again');
+  fs.writeFileSync(shots, 'printf x > <out>-closed.txt\nfalse\nprintf y > <out>-open.txt\n');
+  const failed = run('--shots', shots, '--port', '5301', '--out', again);
+  assert.notEqual(failed.status, 0, 'a failing line fails --shots');
+  assert.equal(fs.existsSync(`${again}-closed.txt`), true);
+  assert.equal(fs.existsSync(`${again}-open.txt`), false, 'lines after the failure do not run');
+});
+
+test(
+  'ewcms dev --port auto with 5300 taken serves on a later free port and prints that URL',
+  { timeout: 60000 },
+  async () => {
+    const { spawn } = await import('node:child_process');
+    const net = await import('node:net');
+    // hold 5300 (or, if something else already holds it, it is taken anyway)
+    const holder = net.createServer();
+    await new Promise((done) => {
+      holder.once('error', () => done());
+      holder.listen(5300, () => done());
+    });
+    const dev = spawn(
+      'bun',
+      ['bin/ewcms.mjs', 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto'],
+      {
+        cwd: root,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        detached: true,
+      },
+    );
+    devServers.add(dev.pid);
+    let out = '';
+    dev.stdout.on('data', (d) => (out += d));
+    dev.stderr.on('data', (d) => (out += d));
+    try {
+      let port;
+      for (let i = 0; i < 200 && !port; i++) {
+        port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
+        if (!port) await new Promise((r) => setTimeout(r, 250));
+      }
+      assert.ok(port, `the dev server printed its URL:\n${out}`);
+      assert.ok(Number(port) > 5300, `a free port after 5300, got ${port}`);
+      const res = await fetch(`http://localhost:${port}/`);
+      assert.equal(res.ok, true, 'the printed URL serves the site');
+    } finally {
+      try {
+        process.kill(-dev.pid, 'SIGTERM');
+      } catch {
+        // already stopped
+      }
+      holder.close();
+    }
+  },
+);

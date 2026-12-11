@@ -11,6 +11,9 @@
  *                                       files included (fixture JSON too); refuses binary files
  *   bun run mock:copy -- <dir> --apply <file>
  *                                       reset to origin/main, then apply a saved patch
+ *   bun run mock:copy -- <dir> --shots <file> --port N --out <prefix>
+ *                                       fill <port> and <out> in each line of a shots.txt and run
+ *                                       the lines with bash in <dir>; stops at the first failure
  *
  * --reset and --apply write changed files in place (truncate and write, never replace or
  * unlink and re-create), so a running dev server's watcher keeps seeing them (#91).
@@ -18,7 +21,7 @@
  * Each agent uses its own <dir>. The clone's push URL is disabled (no-push), and the clone is
  * never deleted, re-cloned or reinstalled from scratch. Plain Node + git, no shell.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   existsSync,
@@ -47,12 +50,50 @@ if (applyAt >= 0 && (!applyFile || applyFile.startsWith('--'))) {
   process.exit(1);
 }
 const applyPath = applyFile && resolve(applyFile);
-const dir = args.find((a, i) => !a.startsWith('--') && !(applyAt >= 0 && i === applyAt + 1));
+const shotsAt = args.indexOf('--shots');
+const valueFlags = new Set(['--apply', '--shots', '--port', '--out']);
+const flagValue = (name) => {
+  const at = args.indexOf(name);
+  if (at < 0) return undefined;
+  const v = args[at + 1];
+  if (v === undefined || v.startsWith('--')) {
+    console.error(`usage: bun run mock:copy -- <dir> --shots <file> --port N --out <prefix>`);
+    process.exit(1);
+  }
+  return v;
+};
+const shotsFile = shotsAt >= 0 ? flagValue('--shots') : undefined;
+const shotsPort = flagValue('--port');
+const shotsOut = flagValue('--out');
+const dir = args.find((a, i) => !a.startsWith('--') && !(valueFlags.has(args[i - 1]) && i > 0));
 if (!dir) {
-  console.error('usage: bun run mock:copy -- <dir> [--reset] [--check] [--patch] [--apply <file>]');
+  console.error(
+    'usage: bun run mock:copy -- <dir> [--reset] [--check] [--patch] [--apply <file>] [--shots <file> --port N --out <prefix>]',
+  );
   process.exit(1);
 }
 const root = resolve(dir);
+
+if (shotsAt >= 0) {
+  if (!shotsPort || !shotsOut) {
+    console.error('usage: bun run mock:copy -- <dir> --shots <file> --port N --out <prefix>');
+    process.exit(1);
+  }
+  if (!existsSync(resolve(shotsFile))) {
+    console.error(`mock:copy --shots: no such file: ${resolve(shotsFile)}`);
+    process.exit(1);
+  }
+  const lines = readFileSync(resolve(shotsFile), 'utf8')
+    .replaceAll('<port>', shotsPort)
+    .replaceAll('<out>', shotsOut);
+  const r = spawnSync('bash', ['-e', '-o', 'pipefail'], {
+    cwd: root,
+    input: lines,
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
+  process.exit(r.status ?? 1);
+}
+
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).trim();
 const short = (h) => h.slice(0, 7);
 const isClone = existsSync(resolve(root, '.git'));

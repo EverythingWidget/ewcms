@@ -47,6 +47,23 @@ function warnLang(root) {
   if (lang) console.warn(`! ${lang}`);
 }
 
+/** The first port from `start` up that nothing listens on (localhost, IPv4 and IPv6). */
+async function freePort(start) {
+  const net = await import('node:net');
+  const busy = (port, host) =>
+    new Promise((done) => {
+      const sock = net.connect({ port, host });
+      sock.once('connect', () => {
+        sock.destroy();
+        done(true);
+      });
+      sock.once('error', () => done(false));
+    });
+  for (let port = start; port < start + 1000; port++)
+    if (!(await busy(port, '127.0.0.1')) && !(await busy(port, '::1'))) return port;
+  throw new Error(`no free port from ${start} to ${start + 999}`);
+}
+
 export async function dev(root, opts = {}) {
   // the first run in a folder with no site: the default site (the editor asks for the name, language, look)
   if (!isSiteFolder(root)) {
@@ -62,10 +79,11 @@ export async function dev(root, opts = {}) {
   }
   warnLang(root);
   await images(root, opts);
+  const port = opts.port === 'auto' ? await freePort(5300) : opts.port;
   const { createServer } = await import('vite');
   const server = await createServer(
     await viteConfig(root, {
-      server: { ...(opts.port && { port: opts.port, strictPort: true }), host: opts.host },
+      server: { ...(port && { port, strictPort: true }), host: opts.host },
     }),
   );
   await server.listen();
