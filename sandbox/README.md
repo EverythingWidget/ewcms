@@ -2,7 +2,7 @@
 
 **Making mocks (any agent or bot): start with [MOCKUP-PROTOCOL.md](MOCKUP-PROTOCOL.md)**: rules, the
 one-command push, the kit's every prop, a template and reference screenshots (`docs/`). The
-protocol also says which way to mock: by default the real editor in a throwaway copy, and this
+protocol also says which way to mock: by default the real editor in the agent's standing clone, and this
 sandbox kit for brand-new UI that has no real home yet.
 
 Dev-only page for trying editor UI fast, with the editor's real styles (`editor.scss`, tokens,
