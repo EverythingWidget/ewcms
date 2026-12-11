@@ -98,7 +98,7 @@ test("scaffold (dev's first run): the default site in a folder with no site, a s
     fs.readFileSync(enginePath('default-site/theme/tokens.scss'), 'utf8'),
   );
   assert.equal(themeWarning(loadSiteConfig(dir)), '');
-  // no name yet: the editor asks for it (FirstRunModal.svelte)
+  // no name yet: the editor asks for it (FirstRunDialog.svelte)
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'content/site.json'), 'utf8')).name, '');
   // again: nothing left to make
   assert.deepEqual(scaffoldSite(dir), []);

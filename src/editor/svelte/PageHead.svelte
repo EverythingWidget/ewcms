@@ -1,7 +1,7 @@
 <script>
   import { ui, closeSectionPopup, showWidget, setMode } from './ui.svelte.js';
   import BackHead from './BackHead.svelte';
-  import { openPreviewModal, openPageSettings } from './modals.svelte.js';
+  import { openPreviewDialog, openPageSettings } from './dialogs.svelte.js';
   import Button from './Button.svelte';
   import { pathOfId } from '../../render/routes.js';
   import { titleOf } from '../lib/pages.js';
@@ -125,7 +125,7 @@
       title="The page every tab and the preview show: pick another"
       aria-haspopup="dialog"
       onclick={() =>
-        openPreviewModal({ id: slug, onpick: (path) => actions.pickTarget(entry(), path) })}
+        openPreviewDialog({ id: slug, onpick: (path) => actions.pickTarget(entry(), path) })}
     >
       <span class="page-head__label">Preview</span>
       {#each values as v, i (i)}{#if i}<span class="page-head__sep">/</span>{/if}<span class="page-head__val"

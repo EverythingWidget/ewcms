@@ -97,7 +97,7 @@ for (const [title, sel] of [
 }
 
 test('Sources and Media: the item delete confirm shows Cancel then Delete and focuses the first button (Cancel)', () => {
-  for (const f of ['SourcesModal.svelte', 'MediaModal.svelte']) {
+  for (const f of ['SourcesDialog.svelte', 'MediaDialog.svelte']) {
     const s = read(DIR + f);
     const blocks = [...s.matchAll(/class="confirm[ "][\s\S]*?<\/span>|class="confirm[ "][\s\S]*?<\/div>/g)]
       .map((m) => m[0])
@@ -130,7 +130,7 @@ test('one panel back arrow: BackHead’s default icon-only Button; window and po
 
 test('a window’s closing button says Close, never OK', () => {
   for (const f of svelte) assert.doesNotMatch(read(DIR + f), />\s*OK\s*<\/Button>/, f);
-  assert.match(read(DIR + 'SaveFailedModal.svelte'), />Close<\/Button>/);
+  assert.match(read(DIR + 'SaveFailedDialog.svelte'), />Close<\/Button>/);
 });
 
 test('one Duplicate icon: copy; clone only marks an item template row', () => {

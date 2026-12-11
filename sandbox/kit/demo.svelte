@@ -1,13 +1,13 @@
-<!-- mock: the kit itself: the panel with real section cards, the card's states, a delete confirm, and a modal -->
+<!-- mock: the kit itself: the panel with real section cards, the card's states, a delete confirm, and a dialog -->
 <script>
-  import { Compare, Variant, Panel, SectionCard, Modal, sampleLive } from './index.js';
+  import { Compare, Variant, Panel, SectionCard, Dialog, sampleLive } from './index.js';
   import Hint from '../../src/editor/svelte/Hint.svelte';
   const live = sampleLive('full');
 </script>
 
 <Compare
   title="Mock kit"
-  note="Panel, SectionCard (as built: the real SectionCard.svelte), Modal on sampleLive('full')"
+  note="Panel, SectionCard (as built: the real SectionCard.svelte), Dialog on sampleLive('full')"
   cols={3}
 >
   <Variant label="Panel" note="Toolbar, a page open in Pages (head, tabs), body, footer">
@@ -23,8 +23,8 @@
     <SectionCard {live} at={3} open />
     <SectionCard {live} at={1} red />
   </Variant>
-  <Variant label="Modal" note="ExplorerHead and .modal__box">
-    <Modal
+  <Variant label="Dialog" note="ExplorerHead and .dialog__box">
+    <Dialog
       title="Add widget to Work"
       icon="fa-plus"
       crumbs={[{ label: 'after its last widget' }]}
@@ -33,6 +33,6 @@
     >
       <Hint>The body.</Hint>
       {#snippet foot()}<Hint flush>A hint</Hint>{/snippet}
-    </Modal>
+    </Dialog>
   </Variant>
 </Compare>

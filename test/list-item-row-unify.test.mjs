@@ -16,10 +16,10 @@ const row = read('ListItemRow.svelte');
 const CALLERS = [
   'AreaList.svelte',
   'ThemePanel.svelte',
-  'SourcesModal.svelte',
-  'MediaModal.svelte',
-  'ItemModal.svelte',
-  'PreviewModal.svelte',
+  'SourcesDialog.svelte',
+  'MediaDialog.svelte',
+  'ItemDialog.svelte',
+  'PreviewDialog.svelte',
   'CustomCodeSlots.svelte',
 ];
 
@@ -80,14 +80,14 @@ test('no second click-to-open row, no hand-written icon-name-chevron row', () =>
 
 test('the ListItemRow call sites use it; Sources items have its grip', () => {
   for (const f of CALLERS) assert.match(code(read(f)), /<ListItemRow\b/, f);
-  const sources = read('SourcesModal.svelte');
+  const sources = read('SourcesDialog.svelte');
   assert.match(sources, /rowsOf\(itemsEl, '\.list-item-row'\)/);
   assert.match(sources, /\bgrip[\s\S]*ongrab=\{\(e\) => ld\.grab\(e, \{ j: i \}\)\}/);
   assert.match(sources, /onmove=\{move\}/);
   assert.doesNotMatch(sources, /async function nudge/);
   assert.match(code(read('AreaList.svelte')), /go=\{!win\}/);
-  assert.match(code(read('MediaModal.svelte')), /\bgo\b/);
-  assert.match(code(read('PreviewModal.svelte')), /go=\{!last\}/);
+  assert.match(code(read('MediaDialog.svelte')), /\bgo\b/);
+  assert.match(code(read('PreviewDialog.svelte')), /go=\{!last\}/);
 });
 
 test('buttons sit in the box, the › is last, focus rings the whole box', () => {
@@ -102,7 +102,7 @@ test('buttons sit in the box, the › is last, focus rings the whole box', () =>
   assert.ok(actions.indexOf('{#if onremove}') < actions.indexOf('{:else if go}'));
   assert.match(actions, /\{:else if go\}\s*<span class="list-item-row__go"/);
   assert.match(row, /&:focus-within:has\(:focus-visible\) \{\s*@include focus-ring;/);
-  // no hex, no real opacity in the component (solid tokens for modal hover / selected)
+  // no hex, no real opacity in the component (solid tokens for dialog hover / selected)
   assert.doesNotMatch(row, /#[0-9a-fA-F]{3,8}\b/);
   assert.doesNotMatch(row.slice(row.indexOf('<style')), /\bopacity\s*:/);
   const tokens = readFileSync(new URL('../src/editor/styles/_tokens.scss', import.meta.url), 'utf8');
@@ -123,6 +123,6 @@ test('Alt+↑/↓ nudges only when the grip has focus, then keeps focus on the m
   assert.match(row, /if \(!e\.target\.closest\?\.\('\.list-item-row__grip'\)\) return;/);
   assert.match(row, /data-lirow=\{grip \? index : undefined\}/);
   // Sources defers to it (no local nudge)
-  assert.doesNotMatch(read('SourcesModal.svelte'), /function nudge/);
-  assert.match(read('SourcesModal.svelte'), /onmove=\{move\}/);
+  assert.doesNotMatch(read('SourcesDialog.svelte'), /function nudge/);
+  assert.match(read('SourcesDialog.svelte'), /onmove=\{move\}/);
 });

@@ -16,7 +16,7 @@ import {
 import { compile } from './lib/pointer.js';
 import { needsReload, routesFile, routesKey, siteKey } from './lib/needs-reload.js';
 import { applyDraft, clearDraft, draftKey, readDraft, writeDraft } from './draft-copy.js';
-import { closeModal, isOpen, openSaveFailed, openUnsavedEdits } from './svelte/modals.svelte.js';
+import { closeDialog, isOpen, openSaveFailed, openUnsavedEdits } from './svelte/dialogs.svelte.js';
 
 /**
  * `data` is the data layer (load, status, save); `storage` the browser's localStorage, where the
@@ -103,7 +103,7 @@ export function createSaveFlow({
       store.markSaved(dirty, sent);
       saves++;
       ui.saved = !store.dirtyFiles().length;
-      if (isOpen('saveFailed')) closeModal('saveFailed');
+      if (isOpen('saveFailed')) closeDialog('saveFailed');
       flushDraft();
       const moved = followed?.moves.get(ui.path);
       if (moved) bridge.navigate(moved);

@@ -4,7 +4,7 @@
  * `ewcms dev` runs it in a folder with no site files yet (isSiteFolder): the first run makes
  * the site. Only what is missing is copied, nothing is overwritten (a package.json or README
  * already there stays as it is). The editor then asks once for the name, language and look
- * (FirstRunModal.svelte): default-site/content/site.json has no name until then.
+ * (FirstRunDialog.svelte): default-site/content/site.json has no name until then.
  */
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,6 +1,6 @@
 <script>
   import Input from './Input.svelte';
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import { contentPath } from '../../render/files.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
@@ -8,7 +8,7 @@
   import PubFiles from './PubFiles.svelte';
   import { ui } from './ui.svelte.js';
   import { toast } from './toasts.svelte.js';
-  import { closeModal } from './modals.svelte.js';
+  import { closeDialog } from './dialogs.svelte.js';
   import { dataLayer } from '../data/index.js';
   import { plural } from '../lib/format.js';
   import { defaultMessage, groupOfName } from '../lib/publish-list.js';
@@ -118,7 +118,7 @@
   }
 </script>
 
-<Modal name="publish" title="Publish to GitHub" class="publish-modal" {onopen}>
+<Dialog name="publish" title="Publish to GitHub" class="publish-dialog" {onopen}>
   {#if pub}
     <Hint>
       Commits the saved changes in the site folder in <b>one commit</b>, brings in new commits from
@@ -126,7 +126,7 @@
       <code>.gitignore</code> are left out.
     </Hint>
     {#if blocked.length && !published}
-      <Hint tone="error" class="publish-modal__files">
+      <Hint tone="error" class="publish-dialog__files">
         <p>
           Not published: {blocked.length === 1 ? 'this file' : 'these files'} must not go to GitHub.
         </p>
@@ -138,7 +138,7 @@
 
     {#if !published}
       {#if dirty.length}
-        <label class="publish-modal__save">
+        <label class="publish-dialog__save">
           <input type="checkbox" bind:checked={saveFirst} onchange={onSaveFirst} />
           Save my {plural(edits, 'unsaved edit')} first and include {edits === 1 ? 'it' : 'them'}
         </label>
@@ -149,7 +149,7 @@
           Also pushes {plural(pub.ahead, 'earlier commit')} not on {pub.upstream ||
             `origin/${branch}`} yet:
         </Hint>
-        <ul class="list publish-modal__commits">
+        <ul class="list publish-dialog__commits">
           {#each pub.unpushed || [] as c (c.hash)}<li><code>{c.hash}</code> {c.subject}</li>{/each}
         </ul>
       {/if}
@@ -166,7 +166,7 @@
 
     {#if result?.ok}
       {@const res = result.ok}
-      <p class="publish-modal__ok">
+      <p class="publish-dialog__ok">
         <i class="fa-solid fa-check" aria-hidden="true"></i> Published
         <a href={res.url} target="_blank" rel="noopener">
           <code>{res.short}</code>
@@ -175,7 +175,7 @@
         to origin/{res.branch}
       </p>
       <Hint>
-        <a href={res.url} target="_blank" rel="noopener" class="publish-modal__url">{res.url}</a>
+        <a href={res.url} target="_blank" rel="noopener" class="publish-dialog__url">{res.url}</a>
       </Hint>
       <Hint>
         {res.files?.length
@@ -185,7 +185,7 @@
       </Hint>
     {:else if result?.error}
       {@const err = result.error}
-      <Hint flush tone="error" class="publish-modal__note">
+      <Hint flush tone="error" class="publish-dialog__note">
         {err.kept ? `Commit ${err.short} is on your machine but not pushed.` : err.message}
       </Hint>
       {#if err.kept}
@@ -197,17 +197,17 @@
         </Hint>
       {/if}
       {#if err.conflicts?.length}
-        <ul class="list publish-modal__commits">
+        <ul class="list publish-dialog__commits">
           {#each err.conflicts as c (c)}<li><code>{c}</code></li>{/each}
         </ul>
       {/if}
-      {#if err.hint}<Hint flush tone="error" class="publish-modal__note">{err.hint}</Hint>{/if}
-      {#if err.output}<pre class="publish-modal__out">{err.output}</pre>{/if}
+      {#if err.hint}<Hint flush tone="error" class="publish-dialog__note">{err.hint}</Hint>{/if}
+      {#if err.output}<pre class="publish-dialog__out">{err.output}</pre>{/if}
     {/if}
   {/if}
 
   {#snippet actions()}
-    <Button onclick={() => closeModal('publish')}>
+    <Button onclick={() => closeDialog('publish')}>
       {published ? 'Close' : 'Cancel'}
     </Button>
     {#if pub && !published}
@@ -220,12 +220,12 @@
       </Button>
     {/if}
   {/snippet}
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .publish-modal__save {
+  .publish-dialog__save {
     @include row(var(--space-3));
     padding: var(--space-3);
     border-radius: var(--radius-lg);
@@ -238,7 +238,7 @@
     }
   }
 
-  .publish-modal__commits {
+  .publish-dialog__commits {
     margin: -4px 0 var(--space-3);
     gap: var(--space-1);
     @include muted;
@@ -248,7 +248,7 @@
     }
   }
 
-  .publish-modal__ok {
+  .publish-dialog__ok {
     font-size: var(--fs-lg);
     margin: 0;
     color: var(--c-success);
@@ -263,11 +263,11 @@
     }
   }
 
-  .publish-modal__url {
+  .publish-dialog__url {
     word-break: break-all;
   }
 
-  :global(.publish-modal__files) {
+  :global(.publish-dialog__files) {
 
     p {
       margin: 0 0 var(--space-2);
@@ -278,7 +278,7 @@
     }
   }
 
-  .publish-modal__out {
+  .publish-dialog__out {
     padding: var(--space-3);
     max-height: 180px;
     overflow: auto;

@@ -1,28 +1,28 @@
 // Page settings and template settings are one dialog, opened by a gear on a Pages / Templates row
 // and by the gear at the end of the page's header. The real PagesList, PageHead, SectionToolbar
-// and PageSettingsModal mounted (linkedom).
+// and PageSettingsDialog mounted (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { routed } from './helpers/routed.mjs';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 
 let PagesList;
-let PageSettingsModal;
+let PageSettingsDialog;
 let PageHead;
 let SectionToolbar;
 let mount;
 let unmount;
 let flushSync;
 let ui;
-let modals;
+let dialogs;
 
 before(async () => {
   ({ Component: PagesList, mount, unmount, flushSync } = await load('PagesList.svelte'));
-  ({ Component: PageSettingsModal } = await load('PageSettingsModal.svelte'));
+  ({ Component: PageSettingsDialog } = await load('PageSettingsDialog.svelte'));
   ({ Component: PageHead } = await load('PageHead.svelte'));
   ({ Component: SectionToolbar } = await load('SectionToolbar.svelte'));
   ({ ui } = await loadModule('ui.svelte.js'));
-  modals = await loadModule('modals.svelte.js');
+  dialogs = await loadModule('dialogs.svelte.js');
   globalThis.CSS ??= { escape: (s) => String(s).replace(/["\\]/g, '\\$&') };
   globalThis.ResizeObserver ??= class {
     observe() {}
@@ -88,8 +88,8 @@ const mountIn = (Component, props) => {
   return { target, app };
 };
 const dialogOf = (file, title, l = live) => {
-  modals.openPageSettings({ file, title });
-  return mountIn(PageSettingsModal, { live: l, actions: {} });
+  dialogs.openPageSettings({ file, title });
+  return mountIn(PageSettingsDialog, { live: l, actions: {} });
 };
 
 test('a page row has a gear that opens that page’s settings; buttons are packed right, gear last', () => {
@@ -101,9 +101,9 @@ test('a page row has a gear that opens that page’s settings; buttons are packe
   const buttons = [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
   assert.equal(buttons.at(-1), 'Settings of About');
   row.querySelector('[aria-label="Settings of About"]').click();
-  assert.ok(modals.isOpen('pageSettings'));
-  assert.deepEqual(modals.argsOf('pageSettings'), { file: 'pages/pag-abou.json', title: 'About' });
-  modals.closeModal('pageSettings');
+  assert.ok(dialogs.isOpen('pageSettings'));
+  assert.deepEqual(dialogs.argsOf('pageSettings'), { file: 'pages/pag-abou.json', title: 'About' });
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });
 
@@ -116,11 +116,11 @@ test('a template row has a gear that opens that template’s settings', () => {
   assert.ok(gear);
   assert.equal(gear.getAttribute('title'), 'Template settings');
   gear.click();
-  assert.deepEqual(modals.argsOf('pageSettings'), {
+  assert.deepEqual(dialogs.argsOf('pageSettings'), {
     file: 'templates/tpl-card.json',
     title: 'Card',
   });
-  modals.closeModal('pageSettings');
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });
 
@@ -131,8 +131,8 @@ test('the page’s header ends with a gear that opens the page settings', () => 
   const gear = target.querySelector('[aria-label="Page settings"]');
   assert.ok(gear, 'a gear in the header');
   gear.click();
-  assert.deepEqual(modals.argsOf('pageSettings'), { file: 'pages/pag-abou.json', title: 'About' });
-  modals.closeModal('pageSettings');
+  assert.deepEqual(dialogs.argsOf('pageSettings'), { file: 'pages/pag-abou.json', title: 'About' });
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });
 
@@ -145,8 +145,8 @@ test('a template’s header has the same gear, which opens the template settings
   const gear = target.querySelector('[aria-label="Template settings"]');
   assert.ok(gear);
   gear.click();
-  assert.equal(modals.argsOf('pageSettings').file, 'templates/tpl-card.json');
-  modals.closeModal('pageSettings');
+  assert.equal(dialogs.argsOf('pageSettings').file, 'templates/tpl-card.json');
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });
 
@@ -198,7 +198,7 @@ test('page settings: Slug first, then SEO (Title, Description, Social image, the
   );
   assert.ok(!/Share image|Share card/.test(dialog.textContent), 'Social image, Social card');
   assert.ok(!/Its URL:/.test(dialog.textContent), 'no note repeating the URL under the slug');
-  modals.closeModal('pageSettings');
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });
 
@@ -211,7 +211,7 @@ test('page settings: an empty Title, Description and Social image show what they
   assert.ok(placeholders.includes('Using the site’s description (Site settings › SEO)'));
   assert.match(target.textContent, /Using the site’s image \(Site settings › SEO\)/);
   assert.ok(target.querySelector('.field__image-fallback'), 'the site image shows dimmed in the thumb');
-  modals.closeModal('pageSettings');
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });
 
@@ -227,7 +227,7 @@ test('page settings: a field that is set shows its own value, not the fallback',
   assert.ok([...target.querySelectorAll('input')].some((i) => i.value === 'About us'));
   assert.ok(!target.querySelector('.field__image-fallback'));
   assert.ok(!/Using the site’s image/.test(target.textContent));
-  modals.closeModal('pageSettings');
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });
 
@@ -238,6 +238,6 @@ test('template settings: Name and Whole item clickable, nothing of SEO', () => {
   assert.match(dialog.textContent, /Name/);
   assert.match(dialog.textContent, /Whole item clickable/);
   assert.ok(!/SEO|Slug|Social image/.test(dialog.textContent));
-  modals.closeModal('pageSettings');
+  dialogs.closeDialog('pageSettings');
   unmount(app);
 });

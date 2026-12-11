@@ -23,7 +23,7 @@ export const details = {
   icon: 'plus-minus',
   line: 'An item that opens, with its details below',
   sketch: 'details',
-  // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there
+  // the Add widget dialog's drawing of it (WidgetsDialog.svelte): grey shapes, classes there
   drawing: ['width-70 height-8', 'pill'],
   templateOnly: true,
   // opening, its icon and the details' template change the item's HTML

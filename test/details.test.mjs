@@ -271,9 +271,9 @@ test('the editor: Add Summary and details, its rows; no shift', () => {
   assert.equal(widgetType('details').onePerTemplate, true);
   assert.equal(widgetType('details').clearsClickable, true);
   assert.equal(widgetType('details').noNesting, true);
-  assert.match(read('src/editor/svelte/PageSettingsModal.svelte'), /clearsClickable/);
+  assert.match(read('src/editor/svelte/PageSettingsDialog.svelte'), /clearsClickable/);
   assert.ok(
-    read('src/editor/svelte/PageSettingsModal.svelte').includes(
+    read('src/editor/svelte/PageSettingsDialog.svelte').includes(
       'An item that opens can’t also be a link',
     ),
   );

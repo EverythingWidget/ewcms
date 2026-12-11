@@ -42,7 +42,7 @@ test('a picked widget has Add widget (to its section) next to its actions (F59)'
 
 test('an image picked renders its widget again: its <img> shows at once (F75)', () => {
   assert.match(
-    src('MediaModal.svelte'),
+    src('MediaDialog.svelte'),
     /live\.store\.set\(pick\.file, pick\.ptr, key, \{ source: 'panel', structure: true \}\);/,
   );
   assert.match(src('GroupFields.svelte'), /const structure =\s+f\.type === 'image' \|\|/);

@@ -46,9 +46,9 @@ test('Add widget is an edit on its way, so a save waits for it (F103)', () => {
 
 
 test('G17: Add widget closes the picker and focuses the preview, so Enter edits the new widget', () => {
-  const modal = read('svelte/WidgetsModal.svelte');
-  assert.match(modal, /closeModal\('widgets'\)/);
-  assert.doesNotMatch(modal, /widgets-search/);
+  const dialog = read('svelte/WidgetsDialog.svelte');
+  assert.match(dialog, /closeDialog\('widgets'\)/);
+  assert.doesNotMatch(dialog, /widgets-search/);
   const panel = read('svelte/ContentPanel.svelte');
   assert.match(panel, /bridge\?\.doc\?\.defaultView\?\.focus\(\)/);
 });

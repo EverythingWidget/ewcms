@@ -1,4 +1,4 @@
-// #64: the Modal in a real browser, on a copy of the default site (no site name: the first-run
+// #64: the Dialog in a real browser, on a copy of the default site (no site name: the first-run
 // window opens). Its size, its × , the focus on open, and Esc / a click outside / the × closing it.
 /* global document */
 import { test, after } from 'node:test';
@@ -47,7 +47,7 @@ test('first-run window: S is 400px wide, has a ×, focuses its first field; Esc,
     const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     const open = async () => {
       await p.goto(`http://localhost:${PORT}/?edit`);
-      const dlg = p.locator('dialog.first-run-modal');
+      const dlg = p.locator('dialog.first-run-dialog');
       await dlg.waitFor({ state: 'visible' });
       return dlg;
     };

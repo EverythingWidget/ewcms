@@ -7,7 +7,7 @@
   import { shownRows } from '../shown-rows.js';
   import { widgetType } from '../../widgets/index.js';
   import { docKindOf, syncedFile } from '../../render/files.js';
-  import { openMakeSynced } from './modals.svelte.js';
+  import { openMakeSynced } from './dialogs.svelte.js';
   import {
     duplicateSection,
     duplicateWidgets,

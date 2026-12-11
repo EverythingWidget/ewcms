@@ -2,13 +2,13 @@
 //   at      the place underneath: an area and its sub-place (`page/motion`, `theme/typography`)
 //   dialog  what is open on top: a window that shows something (`sources/people/noor/title`)
 // The page itself is the path, so there is no page param; no `at` is the Areas list.
-// Each area (areas.js `at`) and each dialog (modals.svelte.js URL_DIALOGS) declares its own names,
+// Each area (areas.js `at`) and each dialog (dialogs.svelte.js URL_DIALOGS) declares its own names,
 // so nothing here names one. A pure part (parse and format a string) and a part that reads and
 // writes the ui state; the clicks and this go through the same ui fields, so a URL and a click
 // can't end in different states.
 import { AREAS, areaOf } from '../areas.js';
 import { ui } from './ui.svelte.js';
-import { URL_DIALOGS } from './modals.svelte.js';
+import { URL_DIALOGS } from './dialogs.svelte.js';
 
 const encode = (s) => encodeURIComponent(s);
 const decode = (parts) => {
@@ -78,7 +78,7 @@ export function applyPlace({ panel, edit, sub }, areas = AREAS) {
   if (at?.field) write(at.field, edit || !at.edit ? sub || at.start || '' : null);
 }
 
-const dialogOf = (name) => URL_DIALOGS.find((d) => d.modal === name);
+const dialogOf = (name) => URL_DIALOGS.find((d) => d.dialog === name);
 
 /** `dialog` in, { entry, params } out; null for a name no dialog has. */
 export function parseDialog(value, dialogs = URL_DIALOGS) {
@@ -107,7 +107,7 @@ export function openDialogAt(value, live) {
 }
 
 /** The dialog the URL shows: the top open one that has an address and can be told in it. */
-export function dialogNow(live, stack = ui.modals) {
+export function dialogNow(live, stack = ui.dialogs) {
   for (const name of [...stack].reverse()) {
     const entry = dialogOf(name);
     const params = entry?.read(live);

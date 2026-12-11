@@ -1,6 +1,6 @@
 // #61 (F1): in the first-run dialog "Your new site", the Language dropdown's last options
 // ("Nederlands" and below) were covered by the dialog: the popover was moved to <body>, and a
-// modal <dialog> is in the top layer, above the body. In a real browser, on a copy of the
+// dialog <dialog> is in the top layer, above the body. In a real browser, on a copy of the
 // default site (no site name: the first-run dialog opens): what a click on each option lands on.
 /* global document */
 import { test, after } from 'node:test';
@@ -48,7 +48,7 @@ test('first-run dialog: every Language option, "Nederlands" too, takes the click
   try {
     const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await p.goto(`http://localhost:${PORT}/?edit`);
-    const dlg = p.locator('dialog.first-run-modal');
+    const dlg = p.locator('dialog.first-run-dialog');
     await dlg.waitFor({ state: 'visible' });
     await dlg.getByRole('combobox').first().click();
     await p.locator('.popover [role=option]').first().waitFor();

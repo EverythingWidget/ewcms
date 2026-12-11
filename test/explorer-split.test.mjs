@@ -16,7 +16,7 @@ import {
 const read = (f) => readFileSync(f, 'utf8');
 const SRC = 'src/editor/svelte/';
 const splitSrc = read(SRC + 'ExplorerSplit.svelte');
-const sourcesSrc = read(SRC + 'SourcesModal.svelte');
+const sourcesSrc = read(SRC + 'SourcesDialog.svelte');
 const style = splitSrc.slice(splitSrc.indexOf('<style'));
 
 let ExplorerSplit, mount, unmount, flushSync;
@@ -87,13 +87,13 @@ test('the narrow state follows the window\'s own width as it changes (no hand-se
 });
 
 test('Media uses ExplorerSplit, like Sources (its images | the selected image)', () => {
-  const media = read(SRC + 'MediaModal.svelte');
+  const media = read(SRC + 'MediaDialog.svelte');
   assert.match(media, /import ExplorerSplit from '\.\/ExplorerSplit\.svelte'/);
   assert.match(media, /<ExplorerSplit[\s\S]*bind:narrow[\s\S]*open=\{detailOpen\}/);
-  assert.match(media, /\{#snippet listPane\(\)\}[\s\S]*<nav class="media-modal__list"/);
-  assert.match(media, /\{#snippet detailPane\(\)\}[\s\S]*<section class="media-modal__detail"/);
+  assert.match(media, /\{#snippet listPane\(\)\}[\s\S]*<nav class="media-dialog__list"/);
+  assert.match(media, /\{#snippet detailPane\(\)\}[\s\S]*<section class="media-dialog__detail"/);
   // the dialog itself is one column: the two columns live in ExplorerSplit only
-  const dialog = media.slice(media.indexOf('dialog.media-modal {'));
+  const dialog = media.slice(media.indexOf('dialog.media-dialog {'));
   assert.doesNotMatch(dialog.slice(0, dialog.indexOf('}')), /grid-template-columns/);
   assert.doesNotMatch(media, /border-right/);
 });
@@ -146,7 +146,7 @@ test('Sources: back goes list ← detail ← files; a narrow row has a chevron',
   assert.doesNotMatch(sourcesSrc, /label: 'sources'/);
   assert.match(sourcesSrc, /label: editorName\(file\), onclick: closeDetail/);
   // the files view is still the full window, not the split
-  assert.match(sourcesSrc, /\{#if !file\}[\s\S]*sources-modal__files-wrap[\s\S]*<ExplorerSplit/);
+  assert.match(sourcesSrc, /\{#if !file\}[\s\S]*sources-dialog__files-wrap[\s\S]*<ExplorerSplit/);
 });
 
 test('the slide uses tokens, no fade, and respects prefers-reduced-motion', () => {

@@ -2,7 +2,7 @@ import { tick, untrack } from 'svelte';
 import { ui } from './ui.svelte.js';
 import { pageFileOf, sourceIdOf, templateFile } from '../../render/files.js';
 
-export const MODALS = [
+export const DIALOGS = [
   'publish',
   'media',
   'sources',
@@ -10,8 +10,8 @@ export const MODALS = [
   'addPage',
   'makeSynced',
   'pageSettings',
-  'itemModal',
-  'previewModal',
+  'itemDialog',
+  'previewDialog',
   'saveFailed',
   'unsavedEdits',
   'firstRun',
@@ -28,31 +28,31 @@ export function popped(stack, name) {
   return at < 0 ? stack : stack.slice(0, at);
 }
 
-export const isOpen = (name) => ui.modals.includes(name);
+export const isOpen = (name) => ui.dialogs.includes(name);
 
-export const topModal = () => ui.modals.at(-1) ?? null;
+export const topDialog = () => ui.dialogs.at(-1) ?? null;
 
 const IN_UI = ['media', 'sources'];
 let args = $state.raw({});
 
 export const argsOf = (name) => args[name] ?? null;
 
-export function openModal(name, params) {
-  if (!MODALS.includes(name)) throw new Error(`Unknown modal: ${name}`);
+export function openDialog(name, params) {
+  if (!DIALOGS.includes(name)) throw new Error(`Unknown dialog: ${name}`);
   if (params !== undefined) {
     if (IN_UI.includes(name)) ui[name] = params;
     else args = { ...args, [name]: params };
   }
-  ui.modals = pushed(ui.modals, name);
+  ui.dialogs = pushed(ui.dialogs, name);
 }
 
-export function closeModal(name = topModal()) {
-  if (name) ui.modals = popped(ui.modals, name);
+export function closeDialog(name = topDialog()) {
+  if (name) ui.dialogs = popped(ui.dialogs, name);
 }
 
-export const openPublish = () => openModal('publish');
-export const openFirstRun = () => openModal('firstRun');
-export const openAbout = () => openModal('about');
+export const openPublish = () => openDialog('publish');
+export const openFirstRun = () => openDialog('firstRun');
+export const openAbout = () => openDialog('about');
 
 let sourcesReveal = false;
 export const takeSourcesReveal = () => {
@@ -63,35 +63,35 @@ export const takeSourcesReveal = () => {
 
 export const openSources = ({ file = '', index = 0, edit = null } = {}) => {
   sourcesReveal = Boolean(file);
-  return openModal('sources', { file, index, property: '', edit });
+  return openDialog('sources', { file, index, property: '', edit });
 };
 
 export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
-  openModal('widgets', { at, types, onpick, ...rest });
+  openDialog('widgets', { at, types, onpick, ...rest });
 
-export const openAddPage = () => openModal('addPage', {});
+export const openAddPage = () => openDialog('addPage', {});
 
-export const openPageSettings = (params) => openModal('pageSettings', params);
-export const openMakeSynced = ({ file, at }) => openModal('makeSynced', { file, at });
+export const openPageSettings = (params) => openDialog('pageSettings', params);
+export const openMakeSynced = ({ file, at }) => openDialog('makeSynced', { file, at });
 
-export const openItemModal = (params) =>
-  openModal('itemModal', { at: undefined, id: '', ...params });
+export const openItemDialog = (params) =>
+  openDialog('itemDialog', { at: undefined, id: '', ...params });
 
-export const openPreviewModal = ({ id, onpick }) => openModal('previewModal', { id, onpick });
+export const openPreviewDialog = ({ id, onpick }) => openDialog('previewDialog', { id, onpick });
 
 export const openSaveFailed = ({ message, files = [] }) =>
-  openModal('saveFailed', { message, files });
+  openDialog('saveFailed', { message, files });
 
 export const openUnsavedEdits = ({ t, page = '', files = [], onrestore, ondiscard }) =>
-  openModal('unsavedEdits', { t, page, files, onrestore, ondiscard });
+  openDialog('unsavedEdits', { t, page, files, onrestore, ondiscard });
 
 const dialogs = {};
 let mounted = $state(0);
 
-export function modal(name, { onopen = null, ready = null } = {}) {
+export function attachDialog(name, { onopen = null, ready = null } = {}) {
   return (dialog) => {
     dialogs[name] = { dialog, onopen, ready };
-    const onclose = () => !dialog.open && closeModal(name);
+    const onclose = () => !dialog.open && closeDialog(name);
     dialog.addEventListener('close', onclose);
     const bump = () => untrack(() => mounted++);
     bump();
@@ -103,10 +103,10 @@ export function modal(name, { onopen = null, ready = null } = {}) {
   };
 }
 
-export function syncModals() {
+export function syncDialogs() {
   mounted;
   const shown = [];
-  for (const name of ui.modals) {
+  for (const name of ui.dialogs) {
     const d = dialogs[name];
     if (!d || (d.ready && !d.ready())) break;
     shown.push(name);
@@ -143,7 +143,7 @@ const targetFile = (t) =>
  * src/editor/svelte/at.js. A dialog that confirms or runs an action (Publish, Add page, Make synced,
  * Unsaved edits, Save failed, First run, a delete confirm) has none, so a reload never reopens a
  * half-done action. Each entry declares its own:
- *   modal   its name in the open list above (the URL shows the top one that has an entry)
+ *   dialog   its name in the open list above (the URL shows the top one that has an entry)
  *   at      its name in the URL; `rest`: one param taking all the rest of the path (slashes and all)
  *   read    (live) its params now, as a list; null when this one can't be told in a URL
  *   open    (params, live) opens it again from its params; false when it can't be opened here.
@@ -152,7 +152,7 @@ const targetFile = (t) =>
  */
 export const URL_DIALOGS = [
   {
-    modal: 'sources',
+    dialog: 'sources',
     at: 'sources',
     read(live) {
       const { file, index, property } = ui.sources;
@@ -165,19 +165,19 @@ export const URL_DIALOGS = [
       const file = source && `sources/${source}.json`;
       const list = file && live.current(file)?.items;
       const at = Array.isArray(list) ? list.findIndex((it, i) => itemId(it, i) === item) : -1;
-      openModal('sources', { file, index: Math.max(at, 0), property, edit: null });
+      openDialog('sources', { file, index: Math.max(at, 0), property, edit: null });
     },
   },
   {
-    modal: 'media',
+    dialog: 'media',
     at: 'media',
     rest: true,
     read: () => [ui.media.key],
-    open: ([key = '']) => openModal('media', { ...ui.media, key, pick: '', multi: null }),
+    open: ([key = '']) => openDialog('media', { ...ui.media, key, pick: '', multi: null }),
   },
-  { modal: 'about', at: 'about', read: () => [], open: () => openModal('about') },
+  { dialog: 'about', at: 'about', read: () => [], open: () => openDialog('about') },
   {
-    modal: 'pageSettings',
+    dialog: 'pageSettings',
     at: 'page-settings',
     // the settings of the page in the path; one opened from another row of the Pages list is not
     read: () => (args.pageSettings?.file === targetFile(ui.target) ? [] : null),
@@ -185,9 +185,9 @@ export const URL_DIALOGS = [
       const { target } = ui;
       const file = targetFile(target);
       if (!file) return false;
-      openModal('pageSettings', target.kind === 'page' ? { file, title: target.title } : { file });
+      openDialog('pageSettings', target.kind === 'page' ? { file, title: target.title } : { file });
     },
   },
-  { modal: 'widgets', at: 'widgets', read: () => [] },
-  { modal: 'previewModal', at: 'preview', read: () => [] },
+  { dialog: 'widgets', at: 'widgets', read: () => [] },
+  { dialog: 'previewDialog', at: 'preview', read: () => [] },
 ];

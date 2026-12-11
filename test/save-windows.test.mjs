@@ -16,7 +16,7 @@ proto.close ??= function () {
 
 async function mountWindow(file) {
   const { Component, mount, flushSync } = await load(file);
-  const stack = await loadModule('modals.svelte.js');
+  const stack = await loadModule('dialogs.svelte.js');
   const target = document.createElement('div');
   document.body.append(target);
   mount(Component, { target });
@@ -28,7 +28,7 @@ const button = (dialog, text) =>
   [...dialog.querySelectorAll('button')].find((b) => b.textContent.trim() === text);
 
 test('Not saved: an alert dialog with the message and the unsaved files; Close dismisses it', async () => {
-  const w = await mountWindow('SaveFailedModal.svelte');
+  const w = await mountWindow('SaveFailedDialog.svelte');
   w.stack.openSaveFailed({ message: 'Disk full', files: [] });
   w.flushSync();
   assert.equal(w.dialog.getAttribute('role'), 'alertdialog');
@@ -45,7 +45,7 @@ test('Unsaved edits from before: Restore and Discard each close it and run their
     ['Restore', 'onrestore'],
     ['Discard', 'ondiscard'],
   ]) {
-    const w = await mountWindow('UnsavedEditsModal.svelte');
+    const w = await mountWindow('UnsavedEditsDialog.svelte');
     const ran = [];
     w.stack.openUnsavedEdits({
       t: Date.now(),
@@ -63,7 +63,7 @@ test('Unsaved edits from before: Restore and Discard each close it and run their
 });
 
 test('Unsaved edits from before: Esc does not dismiss it, so it is answered', async () => {
-  const w = await mountWindow('UnsavedEditsModal.svelte');
+  const w = await mountWindow('UnsavedEditsDialog.svelte');
   w.stack.openUnsavedEdits({ t: Date.now(), page: '', files: [], onrestore() {}, ondiscard() {} });
   w.flushSync();
   const esc = new window.Event('cancel', { cancelable: true });
@@ -74,10 +74,10 @@ test('Unsaved edits from before: Esc does not dismiss it, so it is answered', as
 });
 
 test('Not saved: the title shows the warning triangle', async () => {
-  const w = await mountWindow('SaveFailedModal.svelte');
+  const w = await mountWindow('SaveFailedDialog.svelte');
   w.stack.openSaveFailed({ message: 'Disk full', files: [] });
   w.flushSync();
-  const title = w.dialog.querySelector('.modal__head h3');
+  const title = w.dialog.querySelector('.dialog__head h3');
   assert.match(title.textContent.trim(), /Not saved$/);
   const icon = title.querySelector('i');
   assert.ok(icon, 'the title has an icon');

@@ -6,8 +6,8 @@
 <script>
   import { tick } from 'svelte';
   import Button from './Button.svelte';
-  import Modal from './Modal.svelte';
-  import { argsOf, closeModal } from './modals.svelte.js';
+  import Dialog from './Dialog.svelte';
+  import { argsOf, closeDialog } from './dialogs.svelte.js';
   import { widgetType } from '../../widgets/index.js';
   import Hint from './Hint.svelte';
 
@@ -24,18 +24,18 @@
   async function onopen() {
     active = 0;
     await tick();
-    dialog.querySelectorAll('.widgets-modal__tile')[0]?.focus();
+    dialog.querySelectorAll('.widgets-dialog__tile')[0]?.focus();
   }
 
   function pick(t) {
     const { onpick } = args;
-    closeModal('widgets');
+    closeDialog('widgets');
     onpick(t.value, at);
   }
 
   async function focusTile() {
     await tick();
-    dialog.querySelectorAll('.widgets-modal__tile')[active]?.focus();
+    dialog.querySelectorAll('.widgets-dialog__tile')[active]?.focus();
   }
 
   function onkeydown(e) {
@@ -50,11 +50,11 @@
       focusTile();
     }
   }
-  const shapeClasses = (tokens) => tokens.split(' ').map((t) => `widgets-modal__shape--${t}`);
+  const shapeClasses = (tokens) => tokens.split(' ').map((t) => `widgets-dialog__shape--${t}`);
 </script>
 
 {#snippet sketch(name)}
-  <span class="widgets-modal__sketch widgets-modal__sketch--{name}" aria-hidden="true">
+  <span class="widgets-dialog__sketch widgets-dialog__sketch--{name}" aria-hidden="true">
     {#each widgetType(name)?.drawing ?? PLAIN as shape, i (i)}
       {#if typeof shape === 'string'}<b class={shapeClasses(shape)}></b>
       {:else}<span class={shapeClasses(`row row-${shape.grid}`)}
@@ -65,10 +65,10 @@
   </span>
 {/snippet}
 
-<Modal
+<Dialog
   name="widgets"
   size="l"
-  class="widgets-modal"
+  class="widgets-dialog"
   flush
   bind:dialog
   {onopen}
@@ -77,25 +77,25 @@
   icon="fa-plus"
   crumbs={[{ label: crumb }]}
 >
-  <div class="widgets-modal__body">
-    <ul class="widgets-modal__tiles" role="listbox" aria-label="Widget types">
+  <div class="widgets-dialog__body">
+    <ul class="widgets-dialog__tiles" role="listbox" aria-label="Widget types">
       {#each types as t, i (t.value)}
         <li role="presentation">
           <button
             type="button"
             role="option"
             aria-selected={i === active}
-            class={['widgets-modal__tile', i === active && 'is-active']}
+            class={['widgets-dialog__tile', i === active && 'is-active']}
             tabindex={i === active ? 0 : -1}
             onpointerenter={() => (active = i)}
             onfocus={() => (active = i)}
             onclick={() => pick(t)}
           >
             {#if thumbs}{@render sketch(t.sketch)}{/if}
-            <span class="widgets-modal__tile-name"
+            <span class="widgets-dialog__tile-name"
               ><i class="fa-solid fa-{t.icon}" aria-hidden="true"></i>{t.label}</span
             >
-            <span class="widgets-modal__tile-line">{t.line || ''}</span>
+            <span class="widgets-dialog__tile-line">{t.line || ''}</span>
           </button>
         </li>
       {/each}
@@ -103,25 +103,25 @@
   </div>
   {#snippet note()}<Hint flush>{hint}</Hint>{/snippet}
   {#snippet actions()}
-    <Button onclick={() => closeModal('widgets')}>Cancel</Button>
+    <Button onclick={() => closeDialog('widgets')}>Cancel</Button>
   {/snippet}
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  :global(dialog.widgets-modal) {
+  :global(dialog.widgets-dialog) {
     height: min(540px, calc(100vh - var(--size-row)));
   }
 
-  .widgets-modal__body {
+  .widgets-dialog__body {
     @include stack(var(--space-3));
     align-content: start;
     padding: var(--space-4);
     overflow: auto;
   }
 
-  .widgets-modal__tiles {
+  .widgets-dialog__tiles {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-3);
@@ -130,7 +130,7 @@
     list-style: none;
   }
 
-  .widgets-modal__tile {
+  .widgets-dialog__tile {
     @include stack(var(--space-1));
     width: 100%;
     padding: var(--space-2) var(--space-2) var(--space-3);
@@ -151,7 +151,7 @@
     }
   }
 
-  .widgets-modal__tile-name {
+  .widgets-dialog__tile-name {
     @include row(var(--space-2));
     font-weight: var(--fw-medium);
 
@@ -162,13 +162,13 @@
     }
   }
 
-  .widgets-modal__tile-line {
+  .widgets-dialog__tile-line {
     min-height: var(--size-control);
     @include muted;
     line-height: var(--lh-16);
   }
 
-  .widgets-modal__sketch {
+  .widgets-dialog__sketch {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -186,52 +186,52 @@
       background: var(--c-fill-active);
     }
 
-    .widgets-modal__shape--width-40 {
+    .widgets-dialog__shape--width-40 {
       width: 40%;
     }
-    .widgets-modal__shape--width-50 {
+    .widgets-dialog__shape--width-50 {
       width: 50%;
     }
-    .widgets-modal__shape--width-60 {
+    .widgets-dialog__shape--width-60 {
       width: 60%;
     }
-    .widgets-modal__shape--width-70 {
+    .widgets-dialog__shape--width-70 {
       width: 70%;
     }
-    .widgets-modal__shape--width-90 {
+    .widgets-dialog__shape--width-90 {
       width: 90%;
     }
-    .widgets-modal__shape--height-4 {
+    .widgets-dialog__shape--height-4 {
       height: 4px;
     }
-    .widgets-modal__shape--height-8 {
+    .widgets-dialog__shape--height-8 {
       height: 8px;
     }
-    .widgets-modal__shape--height-12 {
+    .widgets-dialog__shape--height-12 {
       height: 12px;
     }
-    .widgets-modal__shape--height-16 {
+    .widgets-dialog__shape--height-16 {
       height: 16px;
     }
 
-    .widgets-modal__shape--image {
+    .widgets-dialog__shape--image {
       flex: 1;
       width: 100%;
     }
 
-    .widgets-modal__shape--box {
+    .widgets-dialog__shape--box {
       background: none;
       box-shadow: inset 0 0 0 1px var(--c-fill-active);
     }
 
-    .widgets-modal__shape--pill {
+    .widgets-dialog__shape--pill {
       align-self: center;
       width: 40%;
       height: 16px;
       border-radius: 999px;
     }
 
-    .widgets-modal__shape--row {
+    .widgets-dialog__shape--row {
       @include stack(4px);
       height: 100%;
 
@@ -240,30 +240,30 @@
       }
     }
 
-    .widgets-modal__shape--row-3 {
+    .widgets-dialog__shape--row-3 {
       grid-template-columns: repeat(3, 1fr);
     }
 
-    .widgets-modal__shape--scatter {
+    .widgets-dialog__shape--scatter {
       position: absolute;
       width: 16%;
       aspect-ratio: 3 / 4;
     }
 
-    .widgets-modal__shape--scatter-1 {
+    .widgets-dialog__shape--scatter-1 {
       top: 12%;
       left: 8%;
     }
-    .widgets-modal__shape--scatter-2 {
+    .widgets-dialog__shape--scatter-2 {
       top: 8%;
       right: 10%;
     }
-    .widgets-modal__shape--scatter-3 {
+    .widgets-dialog__shape--scatter-3 {
       bottom: 8%;
       left: 40%;
     }
 
-    .widgets-modal__shape--centered {
+    .widgets-dialog__shape--centered {
       position: relative;
       align-self: center;
       background: var(--c-text-faint);

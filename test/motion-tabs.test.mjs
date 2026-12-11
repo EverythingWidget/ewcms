@@ -127,7 +127,7 @@ test('+ Property: source counts are "Count of a source", not properties; Sources
     read('editor/svelte/ui.svelte.js'),
     /sources: \{ file: '', index: 0, property: '', edit: null \}/,
   );
-  assert.doesNotMatch(read('editor/svelte/SourcesModal.svelte'), /explorer\.field/);
+  assert.doesNotMatch(read('editor/svelte/SourcesDialog.svelte'), /explorer\.field/);
 });
 
 test('PageHead: Templates and site-part lines come from the areas', () => {

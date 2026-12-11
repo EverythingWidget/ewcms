@@ -44,7 +44,7 @@ test('warnings and errors use Hint with its warn / error tone', () => {
   assert.deepEqual(tone('RedirectSettings.svelte'), ['warn']);
   assert.deepEqual(tone('PageHead.svelte'), ['warn']);
   assert.deepEqual(tone('WidgetSource.svelte'), []); // its field error is ErrorRow
-  assert.deepEqual(tone('PublishModal.svelte'), ['error', 'error', 'error']);
+  assert.deepEqual(tone('PublishDialog.svelte'), ['error', 'error', 'error']);
 });
 
 test('Hint has one size and the tones default, warn and error, with their roles', () => {

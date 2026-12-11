@@ -22,7 +22,7 @@ test('the page, the panel, the cards and the dialogs are surfaces', () => {
   );
   assert.match(
     read('styles/editor.scss'),
-    /\.modal__box \{[^}]*@include surface\(var\(--c-card\), \$quiet: 45%\);/,
+    /\.dialog__box \{[^}]*@include surface\(var\(--c-card\), \$quiet: 45%\);/,
   );
   assert.match(read('svelte/App.svelte'), /@include surface\(var\(--c-surface\), \$quiet: 50%\);/);
   assert.match(

@@ -1,5 +1,5 @@
 // #66: the (i) next to the Sources window's "4 sources" count opened its note under the window
-// (a popover was moved to <body>, and a modal <dialog> is in the top layer, above the body),
+// (a popover was moved to <body>, and a dialog <dialog> is in the top layer, above the body),
 // and sat 4px from the text on InfoHelp's own margin. In a real browser, on a copy of fixture site-b:
 // the topmost element at the note's centre is the note, and the count spaces its (i) with 8px.
 /* global document */
@@ -52,9 +52,9 @@ test('Sources window: the (i) note opens above the window and sits 8px from the 
     await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
     await p.evaluate(() => {
       const main = [...document.scripts].map((s) => s.src).find((s) => s.endsWith('/src/editor/main.js'));
-      return import(main.replace(/main\.js$/, 'svelte/modals.svelte.js')).then((m) => m.openSources({}));
+      return import(main.replace(/main\.js$/, 'svelte/dialogs.svelte.js')).then((m) => m.openSources({}));
     });
-    const info = p.locator('dialog.sources-modal [aria-label="About Sources"]');
+    const info = p.locator('dialog.sources-dialog [aria-label="About Sources"]');
     await info.waitFor();
     await info.click();
     const pop = p.locator('.popover');
@@ -63,7 +63,7 @@ test('Sources window: the (i) note opens above the window and sits 8px from the 
       const note = document.querySelector('.popover');
       const r = note.getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      const i = document.querySelector('dialog.sources-modal [aria-label="About Sources"]');
+      const i = document.querySelector('dialog.sources-dialog [aria-label="About Sources"]');
       const text = [...i.parentElement.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
       const range = document.createRange();
       range.selectNodeContents(text);

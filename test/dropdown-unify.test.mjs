@@ -60,7 +60,7 @@ test("the Style list is a Dropdown: typography in the option snippet, tick on th
 });
 
 test('Dropdown measures against the dialog it is in (the pane), not the window', () => {
-  // Select in a modal: the Popover already takes the anchor's [role="dialog"] as
+  // Select in a dialog: the Popover already takes the anchor's [role="dialog"] as
   // the left/right pane; Select no longer places against innerWidth / innerHeight
   assert.match(pop, /closest\('\[role="dialog"\]'\)/);
   assert.match(markup(dd), /width="fit"/);

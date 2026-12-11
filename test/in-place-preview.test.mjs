@@ -233,7 +233,7 @@ test('swapWidget: a Text edit ended swaps only its widget, its section and the o
 test('menu edits carry no reload flag of their own (the rule covers header.json)', () => {
   // (the editor reloads the preview only by the rule, on Save too: preview-sync.test.mjs,
   // save-flow.test.mjs)
-  for (const f of ['PagesList', 'AddPageModal', 'HeaderPart'])
+  for (const f of ['PagesList', 'AddPageDialog', 'HeaderPart'])
     assert.doesNotMatch(
       read(`src/editor/svelte/${f}.svelte`),
       /set\(HEADER,[^;]*structure: true/,

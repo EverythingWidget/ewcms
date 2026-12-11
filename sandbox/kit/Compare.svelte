@@ -9,7 +9,7 @@
 </script>
 
 <div class="kit-compare">
-  {#if title}<h3 class="modal__title kit-compare__title">{title}</h3>{/if}
+  {#if title}<h3 class="dialog__title kit-compare__title">{title}</h3>{/if}
   {#if note}<Hint flush>{note}</Hint>{/if}
   <div class="kit-compare__grid" style:--cols={cols} style:--col-w={width}>
     {@render children?.()}

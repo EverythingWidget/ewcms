@@ -8,7 +8,7 @@
     <Button variant="ghost" icon="arrow-left" aria-label={back} onclick={onback} />
   {/if}
   <div class="explorer-head__main">
-    <h3 class={['modal__title', 'explorer-head__title']}>
+    <h3 class={['dialog__title', 'explorer-head__title']}>
       {#if icon && !crumbs.length}<i class={['fa-solid', icon, 'explorer-head__icon']} aria-hidden="true"></i>{/if}{title}
     </h3>
     {#if crumbs.length}<nav class="explorer-head__path" aria-label="Where you are">

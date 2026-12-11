@@ -4,7 +4,7 @@
   import SourceField from './SourceField.svelte';
   import Select from './Select.svelte';
   import { ui } from './ui.svelte.js';
-  import { openItemModal } from './modals.svelte.js';
+  import { openItemDialog } from './dialogs.svelte.js';
   import { schemaFor, itemName } from './source-items.js';
   import { plural } from '../lib/format.js';
   import { isTemplate, pageIdOf, paramsOf, sourceFile } from '../../render/files.js';
@@ -102,7 +102,7 @@
     const run = (from) => apply(from);
     // no source yet: the picker offers New source, and the List shows the one made
     if (m === 'all' && !firstFrom())
-      return openItemModal({
+      return openItemDialog({
         mode: 'source',
         value: '',
         none: null,

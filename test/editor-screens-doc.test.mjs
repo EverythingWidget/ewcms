@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { AREAS, opensIn } from '../src/editor/areas.js';
-import { URL_DIALOGS } from '../src/editor/svelte/modals.svelte.js';
+import { URL_DIALOGS } from '../src/editor/svelte/dialogs.svelte.js';
 import { formatAt, formatDialog, parseAt, parseDialog } from '../src/editor/svelte/at.js';
 
 const root = new URL('..', import.meta.url).pathname;

@@ -6,13 +6,13 @@
   import Field from './Field.svelte';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
   import ListItemRow from './ListItemRow.svelte';
   import Tabs from './Tabs.svelte';
   import { ui, selectText } from './ui.svelte.js';
-  import { closeModal, openModal } from './modals.svelte.js';
+  import { closeDialog, openDialog } from './dialogs.svelte.js';
   import {
     media,
     fallback,
@@ -109,14 +109,14 @@
     picked = [];
     select(ui.media.key);
     await tick();
-    const tile = dialog.querySelector('.media-modal__tile.is-selected') || dialog.querySelector('.media-modal__tile');
+    const tile = dialog.querySelector('.media-dialog__tile.is-selected') || dialog.querySelector('.media-dialog__tile');
     tile?.focus({ preventScroll: true });
     tile?.scrollIntoView({ block: 'nearest' });
   }
 
   const ready = () => live.loaded;
 
-  const close = () => closeModal('media');
+  const close = () => closeDialog('media');
 
   let narrow = $state(isExplorerNarrow(explorerWindowWidth(1040)));
   let detailOpen = $state(false);
@@ -131,7 +131,7 @@
     if (!detailOpen) return;
     detailOpen = false;
     tick().then(() =>
-      dialog?.querySelector('.media-modal__list .media-modal__tile.is-selected, .media-modal__list .media-modal__tile')?.focus(),
+      dialog?.querySelector('.media-dialog__list .media-dialog__tile.is-selected, .media-dialog__list .media-dialog__tile')?.focus(),
     );
   }
 
@@ -318,10 +318,10 @@
   const where = (u) => editorWhere(u.file, u.ptr, live.files);
 
   function go(u) {
-    closeModal(ui.modals[0]);
+    closeDialog(ui.dialogs[0]);
     const parts = parse(u.ptr);
     if (sourceIdOf(u.file))
-      return openModal('sources', {
+      return openDialog('sources', {
         file: u.file,
         index: Number(parts[1]) || 0,
         property: parts.slice(2).join('.'),
@@ -390,12 +390,12 @@
   </Button>
 {/snippet}
 
-<Modal
+<Dialog
   name="media"
   size="l"
   label="Media"
   flush
-  class={['media-modal', dropping && 'is-drop']}
+  class={['media-dialog', dropping && 'is-drop']}
   bind:dialog
   {onopen}
   {ready}
@@ -412,8 +412,8 @@
     {#snippet listHead()}{@render mediaHead()}{/snippet}
     {#snippet detailHead()}{@render mediaHead('Back to images')}{/snippet}
     {#snippet listPane()}
-  <nav class="media-modal__list" aria-label="Images">
-    <div class="row media-modal__list-head">
+  <nav class="media-dialog__list" aria-label="Images">
+    <div class="row media-dialog__list-head">
       <Tabs
         class="media-filter"
         role="group"
@@ -433,26 +433,26 @@
       </Button>
     </div>
     {#if setUpR2}
-      <div class="media-modal__setup">
-        <i class="fa-solid fa-cloud media-modal__setup-icon" aria-hidden="true"></i>
-        <b class="media-modal__setup-title">R2 isn’t set up yet</b>
+      <div class="media-dialog__setup">
+        <i class="fa-solid fa-cloud media-dialog__setup-icon" aria-hidden="true"></i>
+        <b class="media-dialog__setup-title">R2 isn’t set up yet</b>
         <span>
           Images on Cloudflare R2 load from your own image domain. Add these keys to
           <code>.env.local</code> in your site, then restart <code>bun run dev</code>:
         </span>
-        <span class="media-modal__setup-keys">
+        <span class="media-dialog__setup-keys">
           <code>R2_ACCOUNT_ID</code> <code>R2_ACCESS_KEY_ID</code>
           <code>R2_SECRET_ACCESS_KEY</code> <code>R2_BUCKET</code>
         </span>
         <span>Until then, Upload saves the images locally (Local).</span>
-        <a class="media-modal__setup-link" href={R2_HELP} target="_blank" rel="noopener">
+        <a class="media-dialog__setup-link" href={R2_HELP} target="_blank" rel="noopener">
           How to set up R2 ›
         </a>
       </div>
     {/if}
-    <ul class="media-modal__grid">
+    <ul class="media-dialog__grid">
       {#each busyUploads as job (job.id)}
-        <li class="media-modal__tile media-modal__tile--busy">
+        <li class="media-dialog__tile media-dialog__tile--busy">
           <img src={job.url} alt="" />
           <BusyIndicator overlay size="lg" />
         </li>
@@ -462,7 +462,7 @@
           <button
             type="button"
             class={[
-              'media-modal__tile',
+              'media-dialog__tile',
               (multi ? picked.includes(k) : k === key) && 'is-selected',
               k === current && 'is-current',
             ]}
@@ -482,12 +482,12 @@
             {#if media.busy[k] !== undefined}
               <BusyIndicator overlay size="lg" />
             {/if}
-            <span class="media-modal__tile-name" aria-hidden="true"
-              >{#if imageParts(k).prefix}<span class="media-modal__tile-dir">{imageParts(k).prefix}</span
+            <span class="media-dialog__tile-name" aria-hidden="true"
+              >{#if imageParts(k).prefix}<span class="media-dialog__tile-dir">{imageParts(k).prefix}</span
                 >{/if}<span>{imageParts(k).base}</span></span
             >
             {#if multi && picked.includes(k)}
-              <span class="media-modal__tile-num">{picked.indexOf(k) + 1}</span>
+              <span class="media-dialog__tile-num">{picked.indexOf(k) + 1}</span>
             {/if}
           </button>
         </li>
@@ -499,11 +499,11 @@
   </nav>
     {/snippet}
     {#snippet detailPane()}
-  <section class="media-modal__detail">
+  <section class="media-dialog__detail">
     {#if key && known}
       {@const info = imageInfo(key)}
-      <header class="media-modal__detail-head">
-        <h4 class="media-modal__detail-title">{imageLabel(key)}</h4>
+      <header class="media-dialog__detail-head">
+        <h4 class="media-dialog__detail-title">{imageLabel(key)}</h4>
         {#if pick}
           <Button
             variant="primary"
@@ -515,11 +515,11 @@
           </Button>
         {/if}
       </header>
-      <img class="media-modal__preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
+      <img class="media-dialog__preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
       <Hint flush>{imageLine(key)}</Hint>
 
       <Field label="Alt text (what the image shows, for screen readers)" wrap>
-        {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-modal__alt-missing"
+        {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
               >No alt text yet: add one</b
             >{/if}{/snippet}
         <Input
@@ -529,7 +529,7 @@
           bind:value={alt}
           onchange={saveAlt} />
       </Field>
-      <div class="media-modal__credit">
+      <div class="media-dialog__credit">
         <Field label="Credit (photographer)" wrap>
           <Input
             id="{uid}-credit"
@@ -553,7 +553,7 @@
           {#each uses as u (`${u.file}#${u.ptr}`)}
             <li>
               <ListItemRow
-                tone="modal"
+                tone="dialog"
                 icon="file-lines"
                 go
                 name={where(u)}
@@ -566,7 +566,7 @@
 
       {#if !uses.length}
         {#if confirming}
-          <div class="confirm media-modal__confirm">
+          <div class="confirm media-dialog__confirm">
             Delete {imageLabel(key)}{info.storage === 'R2'
               ? ' and all its sizes from R2'
               : ''}?
@@ -603,31 +603,31 @@
   </section>
     {/snippet}
   </ExplorerSplit>
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  :global(dialog.media-modal) {
+  :global(dialog.media-dialog) {
     height: min(720px, calc(100vh - 64px));
   }
 
-  :global(dialog.media-modal.is-drop) {
+  :global(dialog.media-dialog.is-drop) {
     box-shadow: inset 0 0 0 2px var(--c-accent);
   }
 
-  .media-modal__list {
+  .media-dialog__list {
     overflow: auto;
     scrollbar-gutter: stable; // the R2 set-up note, short, must not move Upload
     padding: var(--space-4) var(--space-4) var(--space-5);
   }
 
-  .media-modal__list-head {
+  .media-dialog__list-head {
     justify-content: space-between;
     padding: 0 0 var(--space-3);
   }
 
-  .media-modal__setup {
+  .media-dialog__setup {
     @include stack(var(--space-3));
     align-items: flex-start;
     margin: var(--space-2) 0;
@@ -645,21 +645,21 @@
     }
   }
 
-  .media-modal__setup-icon {
+  .media-dialog__setup-icon {
     font-size: var(--fs-lg);
   }
 
-  .media-modal__setup-title {
+  .media-dialog__setup-title {
     font-size: var(--fs-base);
     font-weight: var(--fw-medium);
     color: var(--c-text);
   }
 
-  .media-modal__setup-keys {
+  .media-dialog__setup-keys {
     line-height: var(--lh-24);
   }
 
-  .media-modal__setup-link {
+  .media-dialog__setup-link {
     color: var(--c-link);
     text-decoration: none;
 
@@ -668,7 +668,7 @@
     }
   }
 
-  .media-modal__grid {
+  .media-dialog__grid {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -677,7 +677,7 @@
     gap: var(--space-2);
   }
 
-  .media-modal__tile {
+  .media-dialog__tile {
     position: relative;
     display: block;
     width: 100%;
@@ -722,12 +722,12 @@
     }
   }
 
-  .media-modal__alt-missing {
+  .media-dialog__alt-missing {
     font-weight: var(--fw-regular);
     color: var(--c-warning);
   }
 
-  .media-modal__tile-name {
+  .media-dialog__tile-name {
     position: absolute;
     inset: auto 0 0;
     padding: var(--space-4) var(--space-2) var(--space-1);
@@ -741,14 +741,14 @@
     pointer-events: none;
     display: flex;
 
-    .media-modal__tile-dir {
+    .media-dialog__tile-dir {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
   }
 
-  .media-modal__tile-num {
+  .media-dialog__tile-num {
     position: absolute;
     left: 4px;
     top: 4px;
@@ -764,7 +764,7 @@
     background: var(--c-accent);
   }
 
-  .media-modal__tile--busy {
+  .media-dialog__tile--busy {
     cursor: default;
 
     img {
@@ -773,7 +773,7 @@
   }
 
 
-  .media-modal__detail {
+  .media-dialog__detail {
     min-width: 0;
     overflow: hidden auto;
     padding: 0 var(--space-5) var(--space-5);
@@ -786,7 +786,7 @@
     }
   }
 
-  .media-modal__detail-head {
+  .media-dialog__detail-head {
     @include row(var(--space-3));
     position: sticky;
     top: 0;
@@ -801,7 +801,7 @@
     }
   }
 
-  .media-modal__detail-title {
+  .media-dialog__detail-title {
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -810,7 +810,7 @@
     color: var(--c-text);
   }
 
-  .media-modal__preview {
+  .media-dialog__preview {
     width: 100%;
     max-height: 320px;
     object-fit: contain;
@@ -818,11 +818,11 @@
     background: var(--c-surface);
   }
 
-  .media-modal__confirm {
+  .media-dialog__confirm {
     flex-wrap: wrap;
   }
 
-  .media-modal__credit {
+  .media-dialog__credit {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);

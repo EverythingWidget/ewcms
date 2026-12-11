@@ -84,7 +84,7 @@ export const hero = {
   icon: 'star',
   line: 'Your name with an image beside or behind it, or images scattered around',
   sketch: 'hero',
-  // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there
+  // the Add widget dialog's drawing of it (WidgetsDialog.svelte): grey shapes, classes there
   drawing: ['scatter scatter-1', 'scatter scatter-2', 'scatter scatter-3', 'width-70 height-12 centered'],
   settings: [
     { key: 'style', label: 'Style', type: 'seg', options: HERO_STYLES, unset: 'scattered' },

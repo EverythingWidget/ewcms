@@ -1,7 +1,7 @@
 import { mediaUrl } from '../../render/helpers.js';
 import { SITE } from '../../render/files.js';
 import { ui } from './ui.svelte.js';
-import { openModal } from './modals.svelte.js';
+import { openDialog } from './dialogs.svelte.js';
 
 export const media = $state({ manifest: {}, images: {}, blobs: {}, busy: {}, r2: false });
 let live = null;
@@ -70,5 +70,5 @@ export const fallback = (key) => (img) => {
 };
 
 export function openMedia({ key = '', pick = '', multi = null } = {}) {
-  openModal('media', { ...ui.media, key, pick: multi ? '' : pick, multi });
+  openDialog('media', { ...ui.media, key, pick: multi ? '' : pick, multi });
 }

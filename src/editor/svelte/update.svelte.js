@@ -1,4 +1,4 @@
-import { closeModal, openModal } from './modals.svelte.js';
+import { closeDialog, openDialog } from './dialogs.svelte.js';
 
 const KEY = 'ewcms-update';
 
@@ -35,7 +35,7 @@ export function loadUpdate() {
         upd.phase = 'done';
         upd.pct = 100;
         sessionStorage.removeItem(KEY);
-        openModal('about');
+        openDialog('about');
       } else if (pending) follow(pending.boot);
     })
     .catch(() => {});
@@ -103,11 +103,11 @@ export async function startUpdate() {
 
 export function later() {
   upd.later = true;
-  closeModal('about');
+  closeDialog('about');
 }
 
 export function finishUpdate() {
   upd.phase = 'offer';
   upd.info = { ...upd.info, current: upd.job.to || upd.info?.current, available: false };
-  closeModal('about');
+  closeDialog('about');
 }

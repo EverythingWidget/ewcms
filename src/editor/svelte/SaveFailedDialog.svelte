@@ -1,16 +1,16 @@
 <script>
   import Button from './Button.svelte';
-  import Modal from './Modal.svelte';
-  import { argsOf, closeModal } from './modals.svelte.js';
+  import Dialog from './Dialog.svelte';
+  import { argsOf, closeDialog } from './dialogs.svelte.js';
   import Hint from './Hint.svelte';
   import { editorNames } from '../lib/editor-name.js';
 
   const args = $derived(argsOf('saveFailed'));
 </script>
 
-<Modal name="saveFailed" size="s" title="Not saved" icon="fa-triangle-exclamation" role="alertdialog" class="save-failed-modal">
+<Dialog name="saveFailed" size="s" title="Not saved" icon="fa-triangle-exclamation" role="alertdialog" class="save-failed-dialog">
   {#if args}
-    <p class="save-failed-modal__msg">{args.message}</p>
+    <p class="save-failed-dialog__msg">{args.message}</p>
     <Hint>
       Your edits are still here, unsaved{args.files?.length ? ':' : '.'}
       {editorNames(args.files)}
@@ -18,12 +18,12 @@
     <Hint>Fix what it says, then save again (Ctrl+S).</Hint>
   {/if}
   {#snippet actions()}
-    <Button variant="primary" onclick={() => closeModal('saveFailed')}>Close</Button>
+    <Button variant="primary" onclick={() => closeDialog('saveFailed')}>Close</Button>
   {/snippet}
-</Modal>
+</Dialog>
 
 <style>
-  .save-failed-modal__msg {
+  .save-failed-dialog__msg {
     margin: 0;
     overflow-wrap: anywhere;
   }

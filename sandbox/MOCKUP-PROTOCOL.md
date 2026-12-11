@@ -143,7 +143,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 
 Import everything from `'../kit/index.js'`; each piece's props are in its header comment.
 `Compare` (`title`, `note`, `cols`, `width`), `Variant` (`label`, `note`), `OpenPopup`,
-`Panel` (the side panel), `SectionCard`, `WidgetCard`, `Modal`, `EditorState` (made-up editor
+`Panel` (the side panel), `SectionCard`, `WidgetCard`, `Dialog`, `EditorState` (made-up editor
 state; pass `files={SAMPLE_FILES}`), `sampleLive('short' | 'full' | 'states')` (ready pages),
 `widget(id, type, title?)`, `hold(promise)` (hold the shot). `kit-demo` shows every piece. A real
 editor component the kit lacks: `'../../src/editor/svelte/<Name>.svelte'`. Name a mock

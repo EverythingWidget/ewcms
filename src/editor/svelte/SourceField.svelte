@@ -5,7 +5,7 @@
   import { editorName, itemCount } from '../lib/editor-name.js';
   import { sourceFile } from '../../render/files.js';
   import { fallback, thumbUrl } from './media.svelte.js';
-  import { openItemModal } from './modals.svelte.js';
+  import { openItemDialog } from './dialogs.svelte.js';
 
   let {
     mode = 'item',
@@ -51,7 +51,7 @@
   );
 
   const open = () =>
-    openItemModal({ mode, value, none, sourceIds, itemsOf, nameOf, onpick, onsource, label });
+    openItemDialog({ mode, value, none, sourceIds, itemsOf, nameOf, onpick, onsource, label });
 </script>
 
 <Field {label} {unsaved} bare>

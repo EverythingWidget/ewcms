@@ -293,7 +293,7 @@ test('guard: every link input is LinkField (no second link input of its own)', (
   const dir = 'src/editor/svelte';
   const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'));
   // where a link is edited: each renders the one field
-  for (const f of ['GroupFields', 'HeaderPart', 'WidgetToolbar', 'SourcesModal']) {
+  for (const f of ['GroupFields', 'HeaderPart', 'WidgetToolbar', 'SourcesDialog']) {
     const src = read(`${dir}/${f}.svelte`);
     assert.match(src, /import LinkField from '\.\/LinkField\.svelte'/, f);
     assert.match(src, /<LinkField\b/, f);
@@ -305,7 +305,7 @@ test('guard: every link input is LinkField (no second link input of its own)', (
   // a hand-written address input: a placeholder that asks for a URL, only where it is not a link
   // (an image's address, a form's endpoint, a photo host: plain text settings, not a link)
   const NOT_A_LINK = {
-    'MediaModal.svelte': 'a remote image address',
+    'MediaDialog.svelte': 'a remote image address',
     'SiteSettingsPanel.svelte': 'a form endpoint and a photo host',
   };
   const raw = files.filter((f) => /placeholder="https?:\/\//.test(read(`${dir}/${f}`)));

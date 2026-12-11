@@ -8,10 +8,10 @@ import { ui } from '../src/editor/svelte/ui.svelte.js';
 import { toasts } from '../src/editor/svelte/toasts.svelte.js';
 import {
   argsOf,
-  closeModal,
-  openModal,
+  closeDialog,
+  openDialog,
   openPageSettings,
-} from '../src/editor/svelte/modals.svelte.js';
+} from '../src/editor/svelte/dialogs.svelte.js';
 
 const people = {
   items: [
@@ -70,7 +70,7 @@ beforeEach(() => {
     mode: 'browse',
     pageTab: null,
     themeElement: '',
-    modals: [],
+    dialogs: [],
     sources: { file: '', index: 0, property: '', edit: null },
     media: { key: '', filter: 'all', pick: '', multi: null },
     target: { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' },
@@ -80,7 +80,7 @@ beforeEach(() => {
 });
 
 async function open(href, path = '/x/') {
-  ui.modals = []; // a fresh page
+  ui.dialogs = []; // a fresh page
   browser(href);
   const bridge = bridgeAt(path);
   restoreUi(bridge, live);
@@ -119,7 +119,7 @@ test('the URL beats the session', async () => {
     mode: 'edit',
     part: { kind: 'part', id: 'footer', title: 'Footer' },
     sources: { file: 'sources/people.json', index: 1, property: 'title' },
-    modals: ['sources', 'media'],
+    dialogs: ['sources', 'media'],
   };
   store.set('editor:ui', JSON.stringify(session));
   await open('/x/?edit&at=header/style');
@@ -127,12 +127,12 @@ test('the URL beats the session', async () => {
     [ui.panel, ui.mode, ui.target.id, ui.sections.headertab],
     ['header', 'edit', 'header', 'style'],
   );
-  assert.deepEqual([ui.pageTab, ui.themeElement, ui.modals], [null, '', []]);
+  assert.deepEqual([ui.pageTab, ui.themeElement, ui.dialogs], [null, '', []]);
 
   store.set('editor:ui', JSON.stringify(session));
   await open('/x/?edit');
   assert.deepEqual(
-    [ui.panel, ui.mode, ui.modals],
+    [ui.panel, ui.mode, ui.dialogs],
     ['areas', 'browse', []],
     'no at: not the last panel',
   );
@@ -188,33 +188,33 @@ test('moving updates the URL, and the path follows the page', async () => {
 
 test('a Sources item and its property are the dialog over the place; closing leaves the place', async () => {
   await open('/x/?edit&at=pages');
-  openModal('sources', { file: 'sources/people.json', index: 1, property: '', edit: null });
+  openDialog('sources', { file: 'sources/people.json', index: 1, property: '', edit: null });
   writeUrl();
   assert.equal(search(), '?edit&at=pages&dialog=sources/people/sam');
   ui.sources = { ...ui.sources, property: 'title' };
   writeUrl();
   assert.equal(search(), '?edit&at=pages&dialog=sources/people/sam/title');
-  closeModal();
+  closeDialog();
   writeUrl();
   assert.equal(search(), '?edit&at=pages');
 });
 
 test('a reload comes back to the same screen: place, then the dialog over it', async () => {
   await open('/x/?edit&at=page/style');
-  openModal('media', { ...ui.media, key: 'photos/a b.webp' });
+  openDialog('media', { ...ui.media, key: 'photos/a b.webp' });
   writeUrl();
   assert.equal(search(), '?edit&at=page/style&dialog=media/photos/a b.webp');
 
   const shown = url.href;
-  Object.assign(ui, { panel: 'areas', mode: 'browse', pageTab: null, modals: [] });
+  Object.assign(ui, { panel: 'areas', mode: 'browse', pageTab: null, dialogs: [] });
   ui.media = { key: '', filter: 'all', pick: '', multi: null };
   await open(shown);
   assert.deepEqual([ui.panel, ui.mode, ui.pageTab], ['pages', 'edit', 'style']);
-  assert.deepEqual(ui.modals, ['media']);
+  assert.deepEqual(ui.dialogs, ['media']);
   assert.equal(ui.media.key, 'photos/a b.webp');
 
   await open('/x/?edit&at=pages&dialog=sources/people/sam/title');
-  assert.deepEqual(ui.modals, ['sources']);
+  assert.deepEqual(ui.dialogs, ['sources']);
   assert.deepEqual(
     [ui.sources.file, ui.sources.index, ui.sources.property],
     ['sources/people.json', 1, 'title'],
@@ -225,7 +225,7 @@ test('dialog=page-settings reopens Page settings for the page in the path', asyn
   ui.target = { kind: 'page', pid: 'pag-aaaa', path: '/new/', title: 'New' };
   await open('/new/?edit&at=page/sections&dialog=page-settings', '/new/');
   assert.equal(ui.panel, 'pages');
-  assert.deepEqual(ui.modals, ['pageSettings']);
+  assert.deepEqual(ui.dialogs, ['pageSettings']);
   assert.deepEqual({ ...argsOf('pageSettings') }, { file: 'pages/pag-aaaa.json', title: 'New' });
   writeUrl();
   assert.equal(search(), '?edit&at=page&dialog=page-settings');
@@ -241,8 +241,8 @@ test('an action dialog is never in the URL: after a reload the address has no di
     'saveFailed',
     'firstRun',
   ]) {
-    ui.modals = [];
-    openModal(name);
+    ui.dialogs = [];
+    openDialog(name);
     writeUrl();
     assert.equal(search(), '?edit&at=pages', name);
   }
@@ -250,7 +250,7 @@ test('an action dialog is never in the URL: after a reload the address has no di
   writeUrl();
   assert.equal(search(), '?edit&at=pages', "another page's settings");
   await open('/x/?edit&at=pages&dialog=publish');
-  assert.deepEqual(ui.modals, []);
+  assert.deepEqual(ui.dialogs, []);
   assert.equal(toasts.length, 1, 'a dialog no address can name: an error toast');
 });
 
@@ -264,7 +264,7 @@ test('the session keeps only small state: scroll, the selected text, open accord
   };
   ui.media = { key: 'photos/a.webp', filter: 'r2', pick: 'x', multi: null };
   ui.sources = { file: 'sources/people.json', index: 1, property: 'title', edit: null };
-  ui.modals = ['media'];
+  ui.dialogs = ['media'];
   ui.themeElement = 'layout';
   handlers.pagehide();
   const kept = JSON.parse(store.get('editor:ui'));

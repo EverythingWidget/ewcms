@@ -1,7 +1,7 @@
 <script>
   import Input from './Input.svelte';
-  import Modal from './Modal.svelte';
-  import { closeModal } from './modals.svelte.js';
+  import Dialog from './Dialog.svelte';
+  import { closeDialog } from './dialogs.svelte.js';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import Select from './Select.svelte';
@@ -30,11 +30,11 @@
     busy = true;
     const saved = await actions.save();
     busy = false;
-    if (saved) closeModal('firstRun');
+    if (saved) closeDialog('firstRun');
   }
 </script>
 
-<Modal name="firstRun" size="s" title="Your new site" class="first-run-modal" {onopen} onsubmit={start}>
+<Dialog name="firstRun" size="s" title="Your new site" class="first-run-dialog" {onopen} onsubmit={start}>
   <Hint flush>
     A name and a language to start with. Both can be changed later in Site settings; the brand color lives in the theme.
   </Hint>
@@ -43,10 +43,10 @@
   </Field>
   <Field label="Language" labelFor="{uid}-lang">
     <Select id="{uid}-lang" bind:value={lang} options={languageOptions()} />
-    <Hint class="first-run-modal__note">{hint}</Hint>
+    <Hint class="first-run-dialog__note">{hint}</Hint>
   </Field>
   {#snippet actions()}
-    <Button onclick={() => closeModal('firstRun')}>Later</Button>
+    <Button onclick={() => closeDialog('firstRun')}>Later</Button>
     <Button
       type="submit"
       variant="primary"
@@ -55,10 +55,10 @@
       >Start</Button
     >
   {/snippet}
-</Modal>
+</Dialog>
 
 <style lang="scss">
-  :global(.first-run-modal__note) {
+  :global(.first-run-dialog__note) {
     min-height: var(--size-control);
   }
 </style>

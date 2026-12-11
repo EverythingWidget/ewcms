@@ -160,7 +160,7 @@
               {#each props as f, i (f.key)}
                 {@const lifted = pdrag?.moving && pdrag.j === i}
                 <ListItemRow
-                  tone="modal"
+                  tone="dialog"
                   role="listitem"
                   grip
                   go={narrow}

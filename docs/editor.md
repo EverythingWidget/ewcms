@@ -29,14 +29,14 @@ version for the site or its update.
 
 The page (or site part) being edited is named over its page tabs (`PageHead.svelte`): a 32×32
 ← (**Back to pages**; a site part: **Back to areas**; a template: **Back to theme**), its name, then its slug as a path. A `[param]` page has a **Preview** line under it
-(`Preview noor-vermeer / 2018 ▾`) that opens the item selector (`PreviewModal.svelte`), one
+(`Preview noor-vermeer / 2018 ▾`) that opens the item selector (`PreviewDialog.svelte`), one
 step per param, each listing only the values under the ones picked before it. The page shown
 is remembered per page (`ui.previewAt`, editor state only). When its main widget can't decide
 its pages, a warning line follows; a click opens the main widget on that param's row. In the
 editor such a page still has `unbuilt` routes to edit it on. The pages list and a page's view
 swap with a slide (`src/editor/lib/slide.js`).
 
-A page's tabs: **Sections**, **Page motion**, **Style**. Its settings (Slug, then SEO) open in a dialog from the gear on its Pages row and at the end of its header (`PageSettingsModal.svelte`); a template's (Name, Whole item clickable) from its Templates row and its header the same way.
+A page's tabs: **Sections**, **Page motion**, **Style**. Its settings (Slug, then SEO) open in a dialog from the gear on its Pages row and at the end of its header (`PageSettingsDialog.svelte`); a template's (Name, Whole item clickable) from its Templates row and its header the same way.
 
 ## Pages list
 
@@ -204,7 +204,7 @@ An unknown `at` or `dialog` opens the Areas list or nothing, with an error toast
 `?tab=`, `?view=`, `?pages=`, `source=`, `media=` links open the Areas list.
 
 Each area declares its names and sub-places in `areas.js` (`at`), each dialog its own in
-`modals.svelte.js` (`URL_DIALOGS`); the router names neither. The URL beats the session. The
+`dialogs.svelte.js` (`URL_DIALOGS`); the router names neither. The URL beats the session. The
 session (sessionStorage, `src/editor/svelte/persist.js`) keeps only small in-place state: scroll
 positions, the selected field, the open sections and the Media filter.
 
@@ -234,15 +234,15 @@ synced section editors: that fixture has no templates or synced sections.
 | Animations | `&at=animations` | `src/editor/svelte/AnimationsPanel.svelte`, `src/editor/svelte/MotionSettings.svelte`, `src/editor/svelte/EntranceCard.svelte` |
 | Animations › library animation | `&at=animations/<name>` (e.g. `fade-up`) | `src/editor/svelte/AnimLibrary.svelte`, `src/editor/svelte/MotionGroups.svelte` |
 | Site settings | `&at=site-settings` | `src/editor/svelte/SiteSettingsPanel.svelte`, `src/editor/svelte/RedirectSettings.svelte`, `src/editor/svelte/CustomCodeSlots.svelte` |
-| Media window | `&dialog=media`, `&dialog=media/<key>` | `src/editor/svelte/MediaModal.svelte`, `src/editor/svelte/media.svelte.js` |
-| Sources window | `&dialog=sources`, `&dialog=sources/<source>` | `src/editor/svelte/SourcesModal.svelte`, `src/editor/svelte/ExplorerSplit.svelte` |
-| Sources › item, › property | `&dialog=sources/<source>/<item>`, `&dialog=sources/<source>/<item>/<property>` | `src/editor/svelte/SourcesModal.svelte` |
-| About window | `&dialog=about` | `src/editor/svelte/AboutModal.svelte` |
-| Page settings | `&at=page&dialog=page-settings` (the page in the path) | `src/editor/svelte/PageSettingsModal.svelte` |
-| Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/FirstRunModal.svelte` |
-| Publish to GitHub | no URL; click Publish | `src/editor/svelte/PublishModal.svelte`, `src/editor/svelte/PubFiles.svelte` |
-| Widget types (Add widget), Preview item | `&dialog=widgets`, `&dialog=preview` stay in the URL while open, but a link does not reopen them; open them by their action | `src/editor/svelte/WidgetsModal.svelte`, `src/editor/svelte/PreviewModal.svelte` |
-| Add page, Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/AddPageModal.svelte`, `src/editor/svelte/MakeSyncedModal.svelte`, `src/editor/svelte/ItemModal.svelte`, `src/editor/svelte/SaveFailedModal.svelte`, `src/editor/svelte/UnsavedEditsModal.svelte` |
+| Media window | `&dialog=media`, `&dialog=media/<key>` | `src/editor/svelte/MediaDialog.svelte`, `src/editor/svelte/media.svelte.js` |
+| Sources window | `&dialog=sources`, `&dialog=sources/<source>` | `src/editor/svelte/SourcesDialog.svelte`, `src/editor/svelte/ExplorerSplit.svelte` |
+| Sources › item, › property | `&dialog=sources/<source>/<item>`, `&dialog=sources/<source>/<item>/<property>` | `src/editor/svelte/SourcesDialog.svelte` |
+| About window | `&dialog=about` | `src/editor/svelte/AboutDialog.svelte` |
+| Page settings | `&at=page&dialog=page-settings` (the page in the path) | `src/editor/svelte/PageSettingsDialog.svelte` |
+| Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/FirstRunDialog.svelte` |
+| Publish to GitHub | no URL; click Publish | `src/editor/svelte/PublishDialog.svelte`, `src/editor/svelte/PubFiles.svelte` |
+| Widget types (Add widget), Preview item | `&dialog=widgets`, `&dialog=preview` stay in the URL while open, but a link does not reopen them; open them by their action | `src/editor/svelte/WidgetsDialog.svelte`, `src/editor/svelte/PreviewDialog.svelte` |
+| Add page, Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/AddPageDialog.svelte`, `src/editor/svelte/MakeSyncedDialog.svelte`, `src/editor/svelte/ItemDialog.svelte`, `src/editor/svelte/SaveFailedDialog.svelte`, `src/editor/svelte/UnsavedEditsDialog.svelte` |
 | Widget popup (Content / Layout) | no URL yet; `--preview-dblclick <widget id>` in Edit mode | `src/editor/svelte/WidgetPopup.svelte`, `src/editor/svelte/WidgetInspector.svelte`, `src/editor/svelte/WidgetLayout.svelte` |
 | Section popup (Layout / Style) | no URL yet | `src/editor/svelte/SectionPopup.svelte`, `src/editor/svelte/SectionSettings.svelte`, `src/editor/svelte/SectionStyle.svelte` |
 | Phone preview, Sources › Properties tab | no URL yet (not in #89) | `src/editor/svelte/App.svelte`, `src/editor/svelte/SourceProperties.svelte` |

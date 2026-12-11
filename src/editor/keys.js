@@ -7,7 +7,7 @@ import {
   deselect,
   setMod,
 } from './svelte/ui.svelte.js';
-import { closeModal, topModal } from './svelte/modals.svelte.js';
+import { closeDialog, topDialog } from './svelte/dialogs.svelte.js';
 import { undoToast } from './svelte/toasts.svelte.js';
 import { layerWidget, removeWidgets } from './layout-ops.js';
 import { targetFile } from './layout-sync.js';
@@ -105,9 +105,9 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
       }
     } else if (e.key === 'Escape') {
       if (e.target instanceof Element && e.target.closest('.settings-popup')) return;
-      if (topModal()) {
+      if (topDialog()) {
         e.preventDefault();
-        closeModal();
+        closeDialog();
       } else {
         if (ui.picked) pickElement(null);
         if (previewClicks() === 'arrange' && !inField) {

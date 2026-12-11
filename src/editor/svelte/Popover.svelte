@@ -31,7 +31,7 @@
   let inner = $state();
   let pos = $state({ left: 0, top: 0, w: 0, arr: 0, above: false, tip: false, max: null });
 
-  // to the top level: no ancestor's overflow or transform reaches it. Inside a modal <dialog>
+  // to the top level: no ancestor's overflow or transform reaches it. Inside a dialog <dialog>
   // (the top layer, above the body) it goes into that dialog, else the dialog covers it (#61)
   function portal(node) {
     (anchor?.closest?.('dialog[open]') || document.body).appendChild(node);

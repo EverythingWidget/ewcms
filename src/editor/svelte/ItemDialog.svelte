@@ -1,15 +1,15 @@
 <script>
   import Input from './Input.svelte';
   import { tick } from 'svelte';
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import ListItemRow from './ListItemRow.svelte';
   import NewSourceForm from './NewSourceForm.svelte';
   import { ui } from './ui.svelte.js';
-  import { argsOf, closeModal } from './modals.svelte.js';
+  import { argsOf, closeDialog } from './dialogs.svelte.js';
   import Hint from './Hint.svelte';
   import { editorName, itemCount } from '../lib/editor-name.js';
 
-  const args = $derived(argsOf('itemModal') || {});
+  const args = $derived(argsOf('itemDialog') || {});
   const items_ = $derived((args.mode ?? 'item') === 'item');
   const value = $derived(args.value);
   const none = $derived(args.none === undefined ? 'None' : args.none);
@@ -41,7 +41,7 @@
     (
       row ||
       dialog.querySelector('.list-item-row.is-selected .list-item-row__main') ||
-      dialog.querySelector('.item-modal__search')
+      dialog.querySelector('.item-dialog__search')
     )?.focus();
   }
   function onopen() {
@@ -58,7 +58,7 @@
   }
   function pick(next) {
     const { onpick } = args;
-    closeModal('itemModal');
+    closeDialog('itemDialog');
     onpick(next);
   }
   // New source (picking a list): made on disk, then picked
@@ -73,13 +73,13 @@
 </script>
 
 {#snippet row(props, editLabel, onedit)}
-  <ListItemRow tone="modal" {...props} {editLabel} onedit={onsource ? onedit : undefined} />
+  <ListItemRow tone="dialog" {...props} {editLabel} onedit={onsource ? onedit : undefined} />
 {/snippet}
 
-<Modal
-  name="itemModal"
+<Dialog
+  name="itemDialog"
   size="m"
-  class="item-modal"
+  class="item-dialog"
   flush
   bind:dialog
   {onopen}
@@ -90,21 +90,21 @@
   back={source ? 'Back to sources' : ''}
   onback={() => enter('')}
 >
-  <div class="item-modal__body">
+  <div class="item-dialog__body">
     {#if source || !noSources}
       <Input
-        class="item-modal__search"
+        class="item-dialog__search"
         type="search"
         placeholder={source ? 'Search items' : 'Search sources'}
         aria-label="Search"
         bind:value={query}
       />
     {/if}
-    <div class="item-modal__list">
+    <div class="item-dialog__list">
       {#if !source}
         {#if none !== null}
           <ListItemRow
-            tone="modal"
+            tone="dialog"
             icon="ban"
             name={none}
             meta={items_ ? 'No item: the widget settings show their own text' : 'No source'}
@@ -133,7 +133,7 @@
             <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
           {:else}
             <ListItemRow
-              tone="modal"
+              tone="dialog"
               icon="plus"
               name="New source"
               meta="An empty list you fill in Sources"
@@ -160,12 +160,12 @@
       {/if}
     </div>
   </div>
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .item-modal__body {
+  .item-dialog__body {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -173,13 +173,13 @@
     padding: var(--space-4) var(--space-3);
   }
 
-  :global(.item-modal__search) {
+  :global(.item-dialog__search) {
     box-sizing: border-box;
     width: 100%;
     height: var(--size-control);
   }
 
-  .item-modal__list {
+  .item-dialog__list {
     @include stack(var(--space-1));
     overflow: auto;
   }

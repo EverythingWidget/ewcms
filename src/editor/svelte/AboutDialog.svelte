@@ -1,6 +1,6 @@
 <script>
   import Button from './Button.svelte';
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import { finishUpdate, later, startUpdate, upd, updating } from './update.svelte.js';
 
   const info = $derived(upd.info);
@@ -10,40 +10,40 @@
   const offer = $derived(phase === 'offer' && !!info?.available);
 </script>
 
-<Modal name="about" title="About" icon="fa-circle-info" crumbs={[{ label: 'ewcms' }]} class="about-modal">
-  <div class="about-modal__body">
-    <section class="about-modal__update" aria-label="Update" aria-live="polite">
+<Dialog name="about" title="About" icon="fa-circle-info" crumbs={[{ label: 'ewcms' }]} class="about-dialog">
+  <div class="about-dialog__body">
+    <section class="about-dialog__update" aria-label="Update" aria-live="polite">
       {#if offer}
-        <p class="about-modal__update-kicker">Update available</p>
-        <p class="about-modal__update-title">{info.current} → {info.latest}</p>
-        <p class="about-modal__update-muted">this site · latest tag</p>
+        <p class="about-dialog__update-kicker">Update available</p>
+        <p class="about-dialog__update-title">{info.current} → {info.latest}</p>
+        <p class="about-dialog__update-muted">this site · latest tag</p>
       {:else if phase === 'installing'}
-        <p class="about-modal__update-kicker">Updating…</p>
-        <p class="about-modal__update-muted">bun add ewcms@{job.to.replace(/^v/, '')}</p>
+        <p class="about-dialog__update-kicker">Updating…</p>
+        <p class="about-dialog__update-muted">bun add ewcms@{job.to.replace(/^v/, '')}</p>
       {:else if phase === 'restarting'}
-        <p class="about-modal__update-kicker">Restarting dev server…</p>
-        <p class="about-modal__update-muted">editor reconnects automatically</p>
+        <p class="about-dialog__update-kicker">Restarting dev server…</p>
+        <p class="about-dialog__update-muted">editor reconnects automatically</p>
       {:else if phase === 'done'}
-        <p class="about-modal__update-kicker">Updated to {job.to}</p>
-        <p class="about-modal__update-muted">package.json + lockfile changed — commit when ready</p>
+        <p class="about-dialog__update-kicker">Updated to {job.to}</p>
+        <p class="about-dialog__update-muted">package.json + lockfile changed — commit when ready</p>
       {:else if phase === 'error'}
-        <p class="about-modal__update-kicker is-error">Update failed</p>
-        <p class="about-modal__update-muted">still on {job.from} · nothing changed</p>
+        <p class="about-dialog__update-kicker is-error">Update failed</p>
+        <p class="about-dialog__update-muted">still on {job.from} · nothing changed</p>
       {:else if info?.latest === 'unknown'}
-        <p class="about-modal__update-kicker is-quiet">Can’t check for updates</p>
-        <p class="about-modal__update-title">{info.current}</p>
-        <p class="about-modal__update-muted">offline, or GitHub didn’t answer</p>
+        <p class="about-dialog__update-kicker is-quiet">Can’t check for updates</p>
+        <p class="about-dialog__update-title">{info.current}</p>
+        <p class="about-dialog__update-muted">offline, or GitHub didn’t answer</p>
       {:else}
-        <p class="about-modal__update-kicker is-quiet">Up to date</p>
-        <p class="about-modal__update-title">{info?.current || 'ewcms'}</p>
-        <p class="about-modal__update-muted">
+        <p class="about-dialog__update-kicker is-quiet">Up to date</p>
+        <p class="about-dialog__update-title">{info?.current || 'ewcms'}</p>
+        <p class="about-dialog__update-muted">
           {info?.pin ? 'this site · the latest tag' : 'a linked engine: no updates'}
         </p>
       {/if}
 
       {#if updating()}
         <div
-          class="about-modal__update-bar"
+          class="about-dialog__update-bar"
           role="progressbar"
           aria-valuenow={upd.pct}
           aria-valuemin="0"
@@ -55,27 +55,27 @@
 
       {#if offer || phase === 'done'}
         {#if changes.length}
-          <ul class="about-modal__update-list">
+          <ul class="about-dialog__update-list">
             {#each changes as c (c.ref + c.text)}
-              <li><span class="about-modal__update-ref">{c.ref}</span>{c.text}</li>
+              <li><span class="about-dialog__update-ref">{c.ref}</span>{c.text}</li>
             {/each}
           </ul>
         {/if}
       {:else if (updating() || phase === 'error') && job.log}
-        <pre class="about-modal__update-log">{job.log}</pre>
+        <pre class="about-dialog__update-log">{job.log}</pre>
       {/if}
 
       {#if offer}
-        <div class="about-modal__update-btns">
+        <div class="about-dialog__update-btns">
           <Button onclick={later}>Later</Button>
           <Button variant="primary" onclick={startUpdate}>Update</Button>
         </div>
       {:else if phase === 'done'}
-        <div class="about-modal__update-btns">
+        <div class="about-dialog__update-btns">
           <Button variant="primary" onclick={finishUpdate}>Done</Button>
         </div>
       {:else if phase === 'error'}
-        <div class="about-modal__update-btns">
+        <div class="about-dialog__update-btns">
           <Button onclick={() => navigator.clipboard?.writeText(job.log)}
             >Copy log</Button
           >
@@ -84,7 +84,7 @@
       {/if}
     </section>
 
-    <dl class="about-modal__info">
+    <dl class="about-dialog__info">
       <dt>ewcms</dt>
       <dd>The editor and builder of this site</dd>
       <dt>Website</dt>
@@ -93,18 +93,18 @@
       <dd>{info?.pin || 'not pinned in package.json'}</dd>
     </dl>
   </div>
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .about-modal__body {
+  .about-dialog__body {
     display: grid;
     align-content: start;
     gap: var(--space-4);
   }
 
-  .about-modal__update {
+  .about-dialog__update {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -118,7 +118,7 @@
     }
   }
 
-  .about-modal__update-kicker {
+  .about-dialog__update-kicker {
     color: var(--c-widget-accent);
     font-size: var(--fs-sm);
 
@@ -131,17 +131,17 @@
     }
   }
 
-  .about-modal__update-title {
+  .about-dialog__update-title {
     color: var(--c-text-strong);
     font-size: var(--fs-md);
   }
 
-  .about-modal__update-muted {
+  .about-dialog__update-muted {
     color: var(--c-text-quiet);
     font-size: var(--fs-sm);
   }
 
-  .about-modal__update-bar {
+  .about-dialog__update-bar {
     height: 4px;
     border-radius: var(--radius-pill);
     background: var(--field-bg);
@@ -156,15 +156,15 @@
     }
   }
 
-  .about-modal__update-list,
-  .about-modal__update-log {
+  .about-dialog__update-list,
+  .about-dialog__update-log {
     padding: var(--space-3);
     border-radius: var(--radius-md);
     background: var(--field-bg);
     font-size: var(--fs-sm);
   }
 
-  .about-modal__update-list {
+  .about-dialog__update-list {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -177,20 +177,20 @@
     }
   }
 
-  .about-modal__update-ref {
+  .about-dialog__update-ref {
     flex: none;
     width: 52px;
     color: var(--c-widget-accent);
   }
 
-  .about-modal__update-log {
+  .about-dialog__update-log {
     color: var(--c-text-quiet);
     font-family: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  .about-modal__update-btns {
+  .about-dialog__update-btns {
     display: flex;
     gap: var(--space-1);
 
@@ -199,7 +199,7 @@
     }
   }
 
-  .about-modal__info {
+  .about-dialog__info {
     display: grid;
     grid-template-columns: 128px minmax(0, 1fr);
     gap: var(--space-2) var(--space-3);

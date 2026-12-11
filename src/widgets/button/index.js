@@ -18,7 +18,7 @@ export const button = {
   icon: 'arrow-right',
   line: 'A link to a page or a site',
   sketch: 'button',
-  // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there
+  // the Add widget dialog's drawing of it (WidgetsDialog.svelte): grey shapes, classes there
   drawing: ['pill'],
   // in an item template (the Template editor): When a value is missing, its label (its
   // setting's inTemplate) and its link (its config entry's inTemplate), whose picker offers

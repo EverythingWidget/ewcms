@@ -96,7 +96,7 @@
 <div
   class={[
     'list-item-row',
-    tone === 'modal' && 'list-item-row--modal',
+    tone === 'dialog' && 'list-item-row--dialog',
     selected && 'is-selected',
     active && 'is-active',
     update && 'is-update',
@@ -377,7 +377,7 @@
     left: calc(var(--space-1) + 24px + (var(--space-2) - var(--size-unsaved)) / 2);
   }
 
-  .list-item-row--modal {
+  .list-item-row--dialog {
     min-height: 0;
     padding: 0;
     background: none;

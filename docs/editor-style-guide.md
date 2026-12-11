@@ -54,15 +54,15 @@ All in `_tokens.scss` (`:root`). Hex, rgb()/hsl() colours and px font sizes appe
 | Group | Tokens | Used for |
 | --- | --- | --- |
 | Raw palette | `--gray-*`, `--white-a*`, `--black-a*`, `--red-*`, `--amber-300`, `--teal-*`, `--sand-*`, `--cyan-400`… | Only to define the `--c-*` roles below |
-| Surfaces | `--c-bg` (page), `--c-surface`, `--c-surface-2/3`, `--c-card`, `--c-panel-head`, `--c-panel-bar` | Panel, cards, modals |
+| Surfaces | `--c-bg` (page), `--c-surface`, `--c-surface-2/3`, `--c-card`, `--c-panel-head`, `--c-panel-bar` | Panel, cards, dialogs |
 | Tinted cards | `--c-page-card` + `--c-page-accent` (sand), `--c-widget-card` + `--c-widget-accent` (teal) | Page rows / page-tone rows; widget rows and the widget popup |
 | Text | `--c-text-strong` (white), `--c-text`, `--c-text-soft`, `--c-text-dim`, `--c-text-quiet`, `--c-text-faint` | One scale, strongest to faintest. `--c-text-quiet` is `--gray-86`; inside a `surface()` it is re-derived from that surface |
 | Status | `--c-accent` (#3cf), `--c-link`, `--c-danger(-hover)`, `--c-error(-strong)`, `--c-warning` (amber, unsaved), `--c-notice` (orange, warn hints), `--c-success` | |
 | Surface-relative (set by `surface()` mixin) | `--field-bg`, `--field-bg-dim`, `--field-tile`, `--field-hover`, `--c-text-quiet`, `--c-text-strong`, `--selected-bg/-fg`, `--focus-ring` | Every control reads these, so a control looks right on any surface |
 | Space | `--space-1…6` = 4, 8, 12, 16, 24, 32px | Gaps, padding, margins |
 | Named gaps | `--gap-fields` 16, `--gap-label` 8 (both aliases of `--space-*`) | The only named gaps (#65); other spacing uses `--space-*`, inside building blocks. No new named gap tokens |
-| Radius | `--radius-xs` 2, `sm` 4, `md` 8, `lg` 12, `xl` 16, `2xl` 20, `3xl` 28, `pill`, `round` | `md`: controls, nested rows. `lg`: top-level cards and rows. `2xl`: modals |
-| Type | `--fs-2xs` 9 … `--fs-3xl` 26; `--f-mono` (DM Mono, the UI font), `--f-display` (modal and AnimEditor titles) | |
+| Radius | `--radius-xs` 2, `sm` 4, `md` 8, `lg` 12, `xl` 16, `2xl` 20, `3xl` 28, `pill`, `round` | `md`: controls, nested rows. `lg`: top-level cards and rows. `2xl`: dialogs |
+| Type | `--fs-2xs` 9 … `--fs-3xl` 26; `--f-mono` (DM Mono, the UI font), `--f-display` (dialog and AnimEditor titles) | |
 | Line height, tracking, weight | `--lh-12/16/18/20/24` (px); `--ls-02/04/06/08/10` (0.02em … 0.1em); `--fw-light` 300, `--fw-regular` 400, `--fw-medium` 500, `--fw-semibold` 600 | Unitless line heights (1, 1.05, 1.25, 1.5) and `letter-spacing: 0` stay as they are |
 | Sizes | `--size-control` 32, `--size-row` 48, `--size-label` 24, `--size-unsaved` 6, `--panel-w` 400 | |
 | Opacity | `--o-disabled` 0.35, `--o-dim` 0.55 | The only mid opacities (guard test) |
@@ -106,7 +106,7 @@ All in `_tokens.scss` (`:root`). Hex, rgb()/hsl() colours and px font sizes appe
 
 **⚑ Variants: gap vs margin.** There are 79 `gap` declarations and 155 `margin` declarations in
 editor svelte/scss. 52 component files use a non-zero margin for spacing. Most margins are in
-`PublishModal`, `ColorElement`, `ThemePanel`, `AnimEditor`, `AboutModal`, `WidgetSource`,
+`PublishDialog`, `ColorElement`, `ThemePanel`, `AnimEditor`, `AboutDialog`, `WidgetSource`,
 `MotionElements`, `EntranceCurtain` and `HeaderPart`. The common margin forms are `margin: 0`
 (43, resets), `margin-left: auto` (10, pushing to the end), `margin-top: var(--space-1)` (5) and
 `margin-bottom: var(--space-3/-4)` (5 each). #46 "Later" covers sweeping them.
@@ -122,7 +122,7 @@ and `.app__foot-gap` (`App.svelte`).
 Class names are BEM: `block`, `block__part`, `block--modifier`, plus state classes `is-*` and `has-*`.
 **Settled in #47:** the block is the component's file name in kebab-case (`BackHead.svelte` →
 `.back-head`, `WidgetToolbar.svelte` → `.widget-toolbar`). Everything a component draws is a part of its
-block: a modal's sub-areas are `.media-modal__detail`, `.publish-modal__row`, `.about-modal__update-btns`;
+block: a dialog's sub-areas are `.media-dialog__detail`, `.publish-dialog__row`, `.about-dialog__update-btns`;
 the app shell's are `.app__body`, `.app__view`, `.app__foot`. A part of a part is flattened with a hyphen
 (`.color-element__role-hex`), never `a__b__c`. A SCSS `&-x` / `&__x` under a part follows the same rule.
 
@@ -132,16 +132,16 @@ the app shell's are `.app__body`, `.app__view`, `.app__foot`. A part of a part i
   `tone-*`. `scripts/block-allow.mjs` is the allow-list for a component that must keep a foreign block; it
   is empty.
 - **Another component's class:** a scoped rule never styles a class it doesn't own. Either wrap it in
-  `:global(...)`, or give the element its own class next to the shared one (`class="modal__title
+  `:global(...)`, or give the element its own class next to the shared one (`class="dialog__title
   explorer-head__title"`).
 - **Shared global classes** live in `styles/editor.scss` and keep their own names: `.field` (with
-  `.field__label`, `.field__image-*`), `.number-field`, `.fields`, `.pane`, `.modal`, `.card`,
+  `.field__label`, `.field__image-*`), `.number-field`, `.fields`, `.pane`, `.dialog`, `.card`,
   `.confirm`, `.ease`, `.entrance-curtain`… The rule doesn't cover that file.
 - **Not renamed:** Prism's token classes in `CodeEditor` (under `:global`), and the preview overlay's
   `.sel`, `.link.is-sel` (`overlay.js`, in a shadow DOM of its own).
 - **States:** `is-selected` is the chosen item (`is-sel` is gone), `is-off`, `is-hidden`, `is-disabled` as
   before. `is-active` stays only where it does not mean "chosen": `ListItemRow` and `PageRow` (the row
-  that is open or focused, next to `is-selected`), `OptionRow` and `WidgetsModal`'s tile (the keyboard
+  that is open or focused, next to `is-selected`), `OptionRow` and `WidgetsDialog`'s tile (the keyboard
   highlight, next to `is-on` / the choice), and `EntranceCurtainTimeline`'s handle (being dragged). The
   site's own `is-active` (carousel, menu) is outside the editor.
 
@@ -187,8 +187,8 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
   `+ add property`, `Search items`).
 - **⚑ Variants: hand-made inputs outside Field.** ✓ settled (#46): one `Input.svelte` (with
   the `.field__input` look; `as="textarea"` and `as="div"` for the other shapes) is used by Field and
-  by every former bare `<input class="field__input">` (`AddPageModal`, `MakeSyncedModal`,
-  `FirstRunModal`, Media, Sources, Items, Preview and Publish dialogs, ColorPicker, WidgetLayout,
+  by every former bare `<input class="field__input">` (`AddPageDialog`, `MakeSyncedDialog`,
+  `FirstRunDialog`, Media, Sources, Items, Preview and Publish dialogs, ColorPicker, WidgetLayout,
   Slider, SlugField, ElementsInput). A guard test fails if anything else makes a `.field__input`
   element.
 - **Slug note (#45 follow-up):** `SlugField` renders its note line only when there is an error
@@ -216,7 +216,7 @@ caret, crumbs…, 26 files).
   `wide` is full width (Add section, the ⋯ menu items).
 - **Hover and press:** fill changes only, nothing moves. Pressed is `--selected-bg` with a glow.
   Disabled is `--o-disabled`.
-- **Button rows in a window:** `Modal`'s footer (`.modal__foot`, `actions`) is one 56px bar with a top
+- **Button rows in a window:** `Dialog`'s footer (`.dialog__foot`, `actions`) is one 56px bar with a top
   line, the buttons right-aligned, 12px apart; a Hint (`note`) sits at its start (Widgets' hint,
   Media's "N picked"). The order is secondary first, then primary (Cancel · Add; Later · Start;
   Discard · Restore). A footer keeps only real actions: Page settings has none.
@@ -232,7 +232,7 @@ caret, crumbs…, 26 files).
   the gear there; the mockup feedback moved the gear to the top bar, and v3 was approved that way.)
 - **Delete confirm (#63, settled):** over the row or in the window header, the question, then
   **Cancel** (default) and the danger **Delete** (with trash icon), in that order everywhere
-  (`PagesList` both row confirms, `SourcesModal`, `MediaModal`). It opens with the keyboard focus
+  (`PagesList` both row confirms, `SourcesDialog`, `MediaDialog`). It opens with the keyboard focus
   on **Cancel**. Guard: `test/editor-controls-63.test.mjs`.
 - **Delete policy (#63):** by default a delete shows an **Undo toast** (sections and widgets
   already did; ListField items, redirects, backdrop images and menu links now do too). A confirm
@@ -258,8 +258,8 @@ caret, crumbs…, 26 files).
 
 - **Panel head** `BackHead` (`.back-head`, used by PageHead, AreaHead, ThemePanel): ← back, title
   (`--fs-base` 500, `--c-text-strong`) and its sub line, then `trailing` (the gear). Min height 32px.
-- **Window head** `ExplorerHead` (`.explorer-head`, drawn by `Modal` for every window, or by
-  Media and Sources inside their panes): optional ghost ←, `.modal__title` (display font:
+- **Window head** `ExplorerHead` (`.explorer-head`, drawn by `Dialog` for every window, or by
+  Media and Sources inside their panes): optional ghost ←, `.dialog__title` (display font:
   `--f-display`, `--fs-3xl`, 400 weight) with crumbs and an icon, ghost ×. Every window has the ×.
 - **Tabs** (`Tabs.svelte`): uppercase `--fs-sm` 600, 0.06em, quiet; the active tab has a 2px
   underline. Page tabs are Sections · Page motion · Style. The Header has Menu · Elements · Style,
@@ -275,7 +275,7 @@ caret, crumbs…, 26 files).
 
 | Mixin | Size | Tracking | Weight | Used by |
 | --- | --- | --- | --- | --- |
-| `heading-caps` | `--fs-sm` | `--ls-10` (0.1em) | `--fw-medium` (500) | `.pane__head`, `Card` bar, `.section-toolbar__count`, `.section-toolbar__hint`, `.pages-list__head-title`, `.media-modal__detail-title`, `.sources-modal__item-title`, `.sources-modal__list-head`, `.seo__head` |
+| `heading-caps` | `--fs-sm` | `--ls-10` (0.1em) | `--fw-medium` (500) | `.pane__head`, `Card` bar, `.section-toolbar__count`, `.section-toolbar__hint`, `.pages-list__head-title`, `.media-dialog__detail-title`, `.sources-dialog__item-title`, `.sources-dialog__list-head`, `.seo__head` |
 | `label-caps` | `--fs-xs` | `--ls-08` (0.08em) | — | `.page-head__label`, `.widget-source__title`, `.widget-source__and`, `.entrance-curtain-timeline__name`, `.anim-editor__src` |
 | `micro-caps` | `--fs-2xs` | `--ls-08` (0.08em) | — | `.popover__head`, `.widget-toolbar__grp`, `.widget-toolbar__style--label`, `.widget-motion__props-head`, WidgetMotion `thead th` |
 
@@ -293,7 +293,7 @@ Before #63 there were 11+ combinations:
 - `.seo__head`: `fs-xs`, 0.08em, 400 (Search result, Social card, Advanced)
 - `.page-head__label`, `.widget-source__title`: `fs-xs`, 0.08em
 - `.popover__head`, `.widget-toolbar__grp`, `.widget-toolbar__style--label`, `.widget-motion__props-head`: `fs-2xs`, 0.08em
-- `.media-modal__detail-title`, `.sources-modal__item-title`: `fs-base`, 0.1em, 500
+- `.media-dialog__detail-title`, `.sources-dialog__item-title`: `fs-base`, 0.1em, 500
 - Tabs and segments: 0.06em
 - `.entrance-curtain-timeline__name`: `fs-xs`, 0.06em
 
@@ -307,7 +307,7 @@ Before #63 there were 11+ combinations:
 | Row | Component | Height | Radius | Fill |
 | --- | --- | --- | --- | --- |
 | Page / template / synced row | `PageRow` (in `PagesList`) | min 48px | `lg` | `--c-page-card` |
-| Click-to-open row (areas, Sources, Media, Theme, Custom code, item and preview pickers) | `ListItemRow` (`tone` area / modal) | min 48px | `lg` | `--c-page-card` (area tone) |
+| Click-to-open row (areas, Sources, Media, Theme, Custom code, item and preview pickers) | `ListItemRow` (`tone` area / dialog) | min 48px | `lg` | `--c-page-card` (area tone) |
 | Widget row in a section card | `WidgetRow` (`.widget-row__card`) | min 48px | `md` | `--c-widget-card` |
 | Value list (links, menu, items) | `ListField` | — | `md` (item card, #63; was `xl`) | — |
 | Image list | `ImageList` | — | — | — |
@@ -330,8 +330,8 @@ Before #63 there were 11+ combinations:
 
 ## Dialogs, popups and popovers
 
-**Modals** (the stack in `modals.svelte.js`, mounted once in `App.svelte`, Esc closes the top one):
-one `Modal.svelte`: `<dialog class="modal__box">`, `--c-card`, `--radius-2xl`, `::backdrop`
+**Dialogs** (the stack in `dialogs.svelte.js`, mounted once in `App.svelte`, Esc closes the top one):
+one `Dialog.svelte`: `<dialog class="dialog__box">`, `--c-card`, `--radius-2xl`, `::backdrop`
 `--black-a82`, fade in `--dur-base`; head, body, footer. One width formula,
 `min(size, calc(100vw - 32px))`.
 
@@ -348,7 +348,7 @@ SectionPopup, HeaderPart and CustomCodeSlots.
 **Popovers:** `Popover.svelte` (anchored, has a tip by default, `tone="info"` for help notes,
 default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` opens one.
 
-**Page and template settings (#45):** a dialog (`PageSettingsModal`, built on `Modal`).
+**Page and template settings (#45):** a dialog (`PageSettingsDialog`, built on `Dialog`).
 - **Page:** `SeoSection` owns all of it: the Slug, then one Collapsible "SEO" that holds Title,
   Description, Social image, the Search result and Social card previews, and the "Advanced" part
   (Hide from search, Canonical URL) at its end.
@@ -379,8 +379,8 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
 - **⚑ Variants: a Hint's spacing.** ✓ settled (#46): a Hint has no margin of its own (default
   flush); the container's gap spaces it. `flush` is still accepted from callers and changes
   nothing. Containers without a gap are part of the #46 "Later" margin sweep.
-- **⚑ Variants: a failure message.** A toast (`kind: 'error'`, 11 in main.js), a modal
-  (SaveFailedModal), an `ErrorRow` (fields), and a `Hint tone="error"`.
+- **⚑ Variants: a failure message.** A toast (`kind: 'error'`, 11 in main.js), a dialog
+  (SaveFailedDialog), an `ErrorRow` (fields), and a `Hint tone="error"`.
 
 ---
 
@@ -388,7 +388,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
 
 - **Busy (#33):** `BusyIndicator.svelte` (spinner only, no text; `size` `sm` (default) or `lg`;
   `overlay` covers its parent). It is shared with the preview iframe through `_busy.scss`. Used
-  in ContentPanel, AnimationsPanel, Field (an image still being sized) and MediaModal tiles.
+  in ContentPanel, AnimationsPanel, Field (an image still being sized) and MediaDialog tiles.
   Actions that would fail meanwhile are disabled.
 - **Unsaved:** the 6px amber dot (`unsaved-dot` mixin, `--c-warning`), after a label or title,
   its room always kept. Used by Field labels, `sc`/`image` labels, `.pane__head`, Card titles,
@@ -422,7 +422,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
   EasePicker and WidgetLayout.
 
 - **⚑ Variants: how an icon name is passed.** `Button icon="plus"` (no prefix) vs `ExplorerHead`
-  and `WidgetsModal` `icon="fa-database"` / `icon="fa-plus"` (with the prefix).
+  and `WidgetsDialog` `icon="fa-database"` / `icon="fa-plus"` (with the prefix).
 
 ---
 
@@ -482,7 +482,7 @@ Gaps listed in the `docs/design-system` draft (4 Dec) that **no longer hold on m
 
 Still true: some controls are not 32px (Switch 32×20, ColorElement steppers 20px, compact
 Select 24px, label-row buttons 24px, ListField grip 24px, timeline track 28px, ease preview
-36/52px, SectionToolbar 40px row, media-modal__foot and widgets-modal__foot 56px).
+36/52px, SectionToolbar 40px row, media-dialog__foot and widgets-dialog__foot 56px).
 
 ---
 
@@ -506,7 +506,7 @@ spacing. Item 1 (named gap vs space token) is partly settled by #46: `--gap-labe
 | 8 | ~~Field label class `tf` / `sc` / `image`~~ ✓ settled (#46) | Fields |
 | 9 | Explaining a field: help, tip, a Hint after it, placeholder | Fields |
 | 10 | Placeholder wording | Fields |
-| 11 | ~~Hand-made `tf__input` in modals~~ ✓ settled (#46) | Fields |
+| 11 | ~~Hand-made `tf__input` in dialogs~~ ✓ settled (#46) | Fields |
 | 12 | ~~Back arrow: default, ghost, labelled~~ ✓ settled (#63) | Buttons |
 | 13 | Gear: default vs ghost | Buttons |
 | 14 | ~~Close: ×, Close, OK~~ ✓ settled (#63) | Buttons |
@@ -516,12 +516,12 @@ spacing. Item 1 (named gap vs space token) is partly settled by #46: `--gap-labe
 | 18 | Five row components | Lists |
 | 19 | Row radius `lg` vs `md` | Lists |
 | 20 | Colour well: `ColorSlot` 64px card vs `ColorElement` compact swatches | Lists |
-| 21 | Window built with Modal vs own `<dialog>` | Dialogs |
+| 21 | Window built with Dialog vs own `<dialog>` | Dialogs |
 | 22 | Nine window widths, two width formulas | Dialogs |
 | 23 | Window header: title only vs ExplorerHead | Dialogs |
 | 24 | Empty-state wording | Hints |
 | 25 | ~~Hint spacing: margin vs flush~~ ✓ settled (#46) | Hints |
-| 26 | Failure message: toast, modal, ErrorRow, Hint | Hints |
+| 26 | Failure message: toast, dialog, ErrorRow, Hint | Hints |
 | 27 | Busy: spinner vs text, "busy" vs "pending" | States |
 | 28 | Icon name with or without `fa-` | Icons |
 | 29 | Apostrophes, "empty means" wording, colour/color | Words |

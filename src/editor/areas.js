@@ -7,7 +7,7 @@ export const COMING_SOON = 'Coming soon';
 //   edit   a second name for the same panel in edit mode (a page open: `page`)
 //   field  the ui state its sub-place lives in (a path into `ui`), subs the names it takes
 //   start  the sub-place shown when `at` names none (never written), free: any one name (a library animation)
-// Media, Sources and About are windows, not places: the dialogs of modals.svelte.js name those.
+// Media, Sources and About are windows, not places: the dialogs of dialogs.svelte.js name those.
 export const AREAS = [
   {
     id: 'pages',
@@ -71,7 +71,7 @@ export const AREAS = [
     icon: 'database',
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
     status: 'ready',
-    opens: { window: async () => (await import('./svelte/modals.svelte.js')).openSources() },
+    opens: { window: async () => (await import('./svelte/dialogs.svelte.js')).openSources() },
   },
   {
     id: 'theme',
@@ -125,7 +125,7 @@ export const AREAS = [
       u?.available ? `Update to ${u.latest}` : u?.current ? `ewcms ${u.current}` : 'ewcms',
     highlight: (n) => !!n.update?.highlighted,
     status: 'ready',
-    opens: { window: async () => (await import('./svelte/modals.svelte.js')).openAbout() },
+    opens: { window: async () => (await import('./svelte/dialogs.svelte.js')).openAbout() },
   },
 ];
 

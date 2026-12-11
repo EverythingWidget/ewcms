@@ -1,5 +1,5 @@
 <!--
-  A modal's shell, drawn in place (not on the top layer): the real .modal__box with the real
+  A dialog's shell, drawn in place (not on the top layer): the real .dialog__box with the real
   ExplorerHead, a body and an optional footer.
     title, icon ('fa-…'), crumbs   ExplorerHead's      width, height   the box (default 720 × 480)
     children  the body            foot  snippet: the footer's content (hint, buttons)
@@ -18,14 +18,14 @@
   } = $props();
 </script>
 
-<div class="modal__box kit-modal" role="dialog" aria-label={title} style:width style:height>
+<div class="dialog__box kit-dialog" role="dialog" aria-label={title} style:width style:height>
   <ExplorerHead {title} {icon} {crumbs} onclose={() => {}} />
-  <div class="kit-modal__body">{@render children?.()}</div>
-  {#if foot}<footer class="kit-modal__foot">{@render foot()}</footer>{/if}
+  <div class="kit-dialog__body">{@render children?.()}</div>
+  {#if foot}<footer class="kit-dialog__foot">{@render foot()}</footer>{/if}
 </div>
 
 <style lang="scss">
-  .kit-modal.kit-modal {
+  .kit-dialog.kit-dialog {
     position: relative;
     inset: auto;
     transform: none;
@@ -38,12 +38,12 @@
     overflow: hidden;
   }
 
-  .kit-modal__body {
+  .kit-dialog__body {
     padding: var(--space-4);
     overflow: auto;
   }
 
-  .kit-modal__foot {
+  .kit-dialog__foot {
     display: flex;
     align-items: center;
     justify-content: space-between;

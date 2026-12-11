@@ -1,5 +1,5 @@
 // The editor's address: `at` (the place) and `dialog` (what is open on top), src/editor/svelte/at.js.
-// Areas and dialogs declare their own names (areas.js `at`, modals.svelte.js URL_DIALOGS), so
+// Areas and dialogs declare their own names (areas.js `at`, dialogs.svelte.js URL_DIALOGS), so
 // the router has no case per area. Runs the real modules (the test preload compiles the runes).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,10 +8,10 @@ import { ui } from '../src/editor/svelte/ui.svelte.js';
 import {
   URL_DIALOGS,
   argsOf,
-  closeModal,
-  openModal,
+  closeDialog,
+  openDialog,
   openPageSettings,
-} from '../src/editor/svelte/modals.svelte.js';
+} from '../src/editor/svelte/dialogs.svelte.js';
 import {
   applyPlace,
   dialogNow,
@@ -33,7 +33,7 @@ beforeEach(() => {
     mode: 'browse',
     pageTab: null,
     themeElement: '',
-    modals: [],
+    dialogs: [],
     sources: { file: '', index: 0, property: '', edit: null },
     media: { key: '', filter: 'all', pick: '', multi: null },
     target: { kind: 'page', pid: 'pag-aaaa', path: '/about/', title: 'About' },
@@ -207,8 +207,8 @@ test('dialogs: dialog in, the same dialog out; a Media key keeps its slashes, an
 
 test('only dialogs that show something have a URL', () => {
   assert.deepEqual(
-    URL_DIALOGS.map((d) => d.modal),
-    ['sources', 'media', 'about', 'pageSettings', 'widgets', 'previewModal'],
+    URL_DIALOGS.map((d) => d.dialog),
+    ['sources', 'media', 'about', 'pageSettings', 'widgets', 'previewDialog'],
   );
   for (const name of [
     'publish',
@@ -217,15 +217,15 @@ test('only dialogs that show something have a URL', () => {
     'unsavedEdits',
     'saveFailed',
     'firstRun',
-    'itemModal',
+    'itemDialog',
   ]) {
-    ui.modals = [];
-    openModal(name);
+    ui.dialogs = [];
+    openDialog(name);
     assert.equal(dialogNow(live), '', name);
   }
   // an action over a window leaves the window in the URL
-  ui.modals = ['about'];
-  openModal('publish');
+  ui.dialogs = ['about'];
+  openDialog('publish');
   assert.equal(dialogNow(live), 'about');
 });
 
@@ -238,28 +238,28 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
   applyPlace(parseAt('pages'));
 
   assert.equal(openDialogAt('sources/people/sam/title', live), 'opened');
-  assert.deepEqual(ui.modals, ['sources']);
+  assert.deepEqual(ui.dialogs, ['sources']);
   assert.deepEqual(
     { ...ui.sources },
     { file: 'sources/people.json', index: 1, property: 'title', edit: null },
   );
   assert.deepEqual(q(), { at: 'pages', dialog: 'sources/people/sam/title' });
-  closeModal();
+  closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
 
   assert.equal(openDialogAt('sources/people/a%20b%2Fc', live), 'opened');
   assert.equal(ui.sources.index, 2);
   assert.equal(q().dialog, 'sources/people/a%20b%2Fc');
-  closeModal();
+  closeDialog();
 
   assert.equal(openDialogAt('media/photos/a.webp', live), 'opened');
   assert.equal(ui.media.key, 'photos/a.webp');
   assert.deepEqual(q(), { at: 'pages', dialog: 'media/photos/a.webp' });
-  closeModal();
+  closeDialog();
 
   assert.equal(openDialogAt('about', live), 'opened');
   assert.deepEqual(q(), { at: 'pages', dialog: 'about' });
-  closeModal();
+  closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
 
   // a dialog over the Areas list: no at, only the dialog
@@ -270,31 +270,31 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
 
 test('Page settings: opens for the page in the path; one opened from another row is not in the URL', () => {
   assert.equal(openDialogAt('page-settings', live), 'opened');
-  assert.deepEqual(ui.modals, ['pageSettings']);
+  assert.deepEqual(ui.dialogs, ['pageSettings']);
   assert.deepEqual({ ...argsOf('pageSettings') }, { file: 'pages/pag-aaaa.json', title: 'About' });
   assert.equal(dialogNow(live), 'page-settings');
-  closeModal();
+  closeDialog();
   openPageSettings({ file: 'pages/pag-bbbb.json', title: 'Other' });
   assert.equal(dialogNow(live), '');
-  closeModal();
+  closeDialog();
 
   ui.target = { kind: 'item-template', id: 'tpl-x', path: '/__template/tpl-x/', title: 'T' };
   assert.equal(openDialogAt('page-settings', live), 'opened');
   assert.equal(argsOf('pageSettings').file, 'templates/tpl-x.json');
-  closeModal();
+  closeDialog();
 
   ui.target = { kind: 'part', id: 'header', title: 'Header' };
   assert.equal(openDialogAt('page-settings', live), 'unavailable');
-  assert.deepEqual(ui.modals, []);
+  assert.deepEqual(ui.dialogs, []);
 });
 
 test('a picker that needs the code that opened it is named in the URL but not reopened from it', () => {
-  openModal('widgets', { at: 0, types: [], onpick() {} });
+  openDialog('widgets', { at: 0, types: [], onpick() {} });
   assert.equal(dialogNow(live), 'widgets');
-  closeModal();
+  closeDialog();
   assert.equal(openDialogAt('widgets', live), 'skipped');
   assert.equal(openDialogAt('preview', live), 'skipped');
-  assert.deepEqual(ui.modals, []);
+  assert.deepEqual(ui.dialogs, []);
   assert.equal(openDialogAt('nope', live), 'unknown');
   assert.equal(areaOf('media').at, undefined);
 });

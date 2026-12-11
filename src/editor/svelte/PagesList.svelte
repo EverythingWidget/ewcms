@@ -4,7 +4,7 @@
   import PageRow from './PageRow.svelte';
   import AreaHead from './AreaHead.svelte';
   import Field from './Field.svelte';
-  import { openAddPage, openPageSettings } from './modals.svelte.js';
+  import { openAddPage, openPageSettings } from './dialogs.svelte.js';
   import { ui, setMode } from './ui.svelte.js';
   import { toast } from './toasts.svelte.js';
   import { listDrag, rowsOf } from './list-drag.svelte.js';

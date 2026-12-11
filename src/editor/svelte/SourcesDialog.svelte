@@ -9,7 +9,7 @@
   import NewSourceForm from './NewSourceForm.svelte';
   import Tabs from './Tabs.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
   import ListItemRow from './ListItemRow.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from '../lib/explorer-split.js';
@@ -17,7 +17,7 @@
   import InfoHelp from './InfoHelp.svelte';
   import { listDrag, rowsOf } from './list-drag.svelte.js';
   import { moveAt, movedIndex } from '../lib/reorder.js';
-  import { closeModal, takeSourcesReveal } from './modals.svelte.js';
+  import { closeDialog, takeSourcesReveal } from './dialogs.svelte.js';
   import { isSource } from './content-groups.js';
   import { editorName, itemCount } from '../lib/editor-name.js';
   import { asLink } from '../../render/hrefs.js';
@@ -197,7 +197,7 @@
     detailOpen = false;
     tick().then(() =>
       dialog
-        ?.querySelector('.sources-modal__list .list-item-row.is-selected .list-item-row__main, .sources-modal__list .list-item-row__main')
+        ?.querySelector('.sources-dialog__list .list-item-row.is-selected .list-item-row__main, .sources-dialog__list .list-item-row__main')
         ?.focus(),
     );
   }
@@ -231,7 +231,7 @@
     const at = fields.find((f) => f.key === ui.sources.property);
     const field = at && dialog.querySelector(`[data-edit="${CSS.escape(at.edit)}"]`);
     if (!field) return void (file || dialog.querySelector('.list-item-row__main')?.focus());
-    const pane = field.closest('.sources-modal__detail');
+    const pane = field.closest('.sources-dialog__detail');
     if (pane) {
       const top =
         field.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
@@ -242,12 +242,12 @@
   const ready = () => live.loaded;
 </script>
 
-<Modal
+<Dialog
   name="sources"
   size="l"
   label="Sources"
   flush
-  class="sources-modal"
+  class="sources-dialog"
   title={file ? '' : 'Sources'}
   icon="fa-database"
   sep="/"
@@ -256,9 +256,9 @@
   {ready}
 >
   {#if !file}
-    <div class="sources-modal__files-wrap">
-      <header class="row sources-modal__files-head">
-        <span class="sources-modal__count"
+    <div class="sources-dialog__files-wrap">
+      <header class="row sources-dialog__files-head">
+        <span class="sources-dialog__count"
           >{plural(files.length, 'source')}<InfoHelp label="About Sources"
             >Each source holds items, such as people or places. Every item has one key, its
             <b>id</b> like <code>noor-vermeer</code>: its page address and what links point at. It
@@ -270,16 +270,16 @@
         >
       </header>
       {#if creating}
-        <div class="sources-modal__files-new">
+        <div class="sources-dialog__files-new">
           <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
         </div>
       {/if}
-      <ul class="list sources-modal__files" aria-label="Sources">
+      <ul class="list sources-dialog__files" aria-label="Sources">
         {#each files as f (f)}
           {@const items = live.current(f)?.items}
           <li>
             <ListItemRow
-              tone="modal"
+              tone="dialog"
               icon="file-lines"
               name={editorName(f)}
               meta={Array.isArray(items) ? itemCount(items.length) : 'not a list'}
@@ -308,7 +308,7 @@
           ]}
           back="Back to Sources"
           onback={() => goTo('')}
-          onclose={() => closeModal('sources')}
+          onclose={() => closeDialog('sources')}
         />
       {/snippet}
       {#snippet listHead()}
@@ -319,7 +319,7 @@
           crumbs={[{ label: editorName(file) }]}
           back="Back to Sources"
           onback={() => goTo('')}
-          onclose={() => closeModal('sources')}
+          onclose={() => closeDialog('sources')}
         />
       {/snippet}
       {#snippet detailHead()}
@@ -333,11 +333,11 @@
           ]}
           back="Back to Sources"
           onback={closeDetail}
-          onclose={() => closeModal('sources')}
+          onclose={() => closeDialog('sources')}
         />
       {/snippet}
       {#snippet listPane()}
-        <nav class="sources-modal__list" aria-label={tab === 'items' ? 'Items' : 'Properties'}>
+        <nav class="sources-dialog__list" aria-label={tab === 'items' ? 'Items' : 'Properties'}>
           <Tabs
             tabs={TABS}
             value={tab}
@@ -361,14 +361,14 @@
               bind:confirmingProp
             />
           {:else if isList}
-            <header class="row sources-modal__list-head">
-              <span class="sources-modal__count"
+            <header class="row sources-dialog__list-head">
+              <span class="sources-dialog__count"
                 >{plural(list.length, 'item')}<InfoHelp label="About the order"
                   ><b>Order</b>: every List of this source shows its items in this order. Drag a
                   row’s grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
                 ></span
               >
-              <span class="sources-modal__list-add">
+              <span class="sources-dialog__list-add">
                 <Button icon="plus" onclick={add}>Add</Button>
                 {#if imagePropertyOf(schema)}
                   <Button
@@ -379,11 +379,11 @@
                 {/if}
               </span>
             </header>
-            <div class="list sources-modal__list-items" role="list" bind:this={itemsEl}>
+            <div class="list sources-dialog__list-items" role="list" bind:this={itemsEl}>
               {#each list as it, i (i)}
                 {@const lifted = drag?.moving && drag.j === i}
                 <ListItemRow
-                  tone="modal"
+                  tone="dialog"
                   role="listitem"
                   grip
                   go={narrow}
@@ -405,7 +405,7 @@
               {/each}
             </div>
             {#if list.length !== base.length}
-              <Hint class="sources-modal__list-note">
+              <Hint class="sources-dialog__list-note">
                 Added and deleted items show in the preview after Save.
               </Hint>
             {/if}
@@ -415,7 +415,7 @@
         </nav>
       {/snippet}
       {#snippet detailPane()}
-        <section class="sources-modal__detail">
+        <section class="sources-dialog__detail">
           {#if tab === 'properties'}
             <SourceProperties
               pane="detail"
@@ -435,8 +435,8 @@
           {:else if !item}
             <Hint>No items yet: add one with Add on the left.</Hint>
           {:else}
-            <header class="sources-modal__detail-head">
-              <h4 class="sources-modal__item-title">{itemName(item, schema)}</h4>
+            <header class="sources-dialog__detail-head">
+              <h4 class="sources-dialog__item-title">{itemName(item, schema)}</h4>
               {#if confirming}
                 <span class="confirm">
                   Delete {itemName(item, schema)}?
@@ -518,24 +518,24 @@
       {/snippet}
     </ExplorerSplit>
   {/if}
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  :global(dialog.sources-modal) {
+  :global(dialog.sources-dialog) {
     height: calc(100vh - 64px);
     max-height: 900px;
   }
 
-  .sources-modal__files-wrap {
+  .sources-dialog__files-wrap {
     grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
 
-  .sources-modal__files-head {
+  .sources-dialog__files-head {
     justify-content: space-between;
     padding: var(--space-4) var(--space-4) 0;
     @include muted;
@@ -543,19 +543,19 @@
   }
 
   // the count and its (i): the row spaces them (8px), not a margin on the (i)
-  .sources-modal__count {
+  .sources-dialog__count {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
 
   }
 
-  .sources-modal__files-new {
+  .sources-dialog__files-new {
     padding: var(--space-3) var(--space-3) 0;
   }
 
 
-  .sources-modal__files {
+  .sources-dialog__files {
     flex: 1;
     min-height: 0;
     align-content: start;
@@ -564,24 +564,24 @@
     padding: var(--space-4) var(--space-3) 20px;
   }
 
-  .sources-modal__list {
+  .sources-dialog__list {
     overflow: auto;
     padding: var(--space-4) var(--space-3) 20px;
   }
 
-  .sources-modal__list-head {
+  .sources-dialog__list-head {
     flex-wrap: wrap;
     justify-content: space-between;
     row-gap: var(--space-2);
 
     // the count ("5 items" and its (i)) stays on one line; the buttons wrap below it (#60)
-    > .sources-modal__count {
+    > .sources-dialog__count {
       flex: none;
       white-space: nowrap;
     }
 
     // the buttons together at the end, on their own line when the row is too narrow
-    .sources-modal__list-add {
+    .sources-dialog__list-add {
       display: flex;
       gap: var(--space-2);
       margin-inline-start: auto;
@@ -591,14 +591,14 @@
     @include heading-caps;
   }
 
-  .sources-modal__list-items {
+  .sources-dialog__list-items {
     gap: var(--space-1);
   }
-  :global(.sources-modal__list-note) {
+  :global(.sources-dialog__list-note) {
     margin: var(--space-3) var(--space-2) 0;
   }
 
-  .sources-modal__detail {
+  .sources-dialog__detail {
     container-type: inline-size;
     overflow: auto;
     padding: var(--space-4) var(--space-5) var(--space-5);
@@ -606,23 +606,23 @@
     align-content: start;
   }
 
-  .sources-modal__detail-head {
+  .sources-dialog__detail-head {
     @include row(var(--space-3));
     min-height: var(--size-control);
 
-    .sources-modal__item-title {
+    .sources-dialog__item-title {
       flex: 1;
       min-width: 0;
       @include heading-caps;
     }
   }
 
-  .sources-modal__detail :global(.field__input:disabled) {
+  .sources-dialog__detail :global(.field__input:disabled) {
     color: var(--c-text-quiet);
     cursor: not-allowed;
   }
 
-  .sources-modal__item-title {
+  .sources-dialog__item-title {
     margin: 0;
     @include heading-caps;
     color: var(--c-text);

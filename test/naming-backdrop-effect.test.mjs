@@ -10,7 +10,7 @@ import {
   BACKDROP_DEFAULTS,
   EFFECTS,
 } from '../src/render/backdrop.js';
-import { closeOnOutsideClick } from '../src/editor/lib/modal.js';
+import { closeOnOutsideClick } from '../src/editor/lib/dialog.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const P = ['a.jpg', 'b.jpg'];

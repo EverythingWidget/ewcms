@@ -163,7 +163,7 @@ async function sourcesWindow() {
   const { createLive } = await loadModule('live.svelte.js');
   const live = createLive(store);
   const ui = (await loadModule('ui.svelte.js')).ui;
-  const modals = await loadModule('modals.svelte.js');
+  const dialogs = await loadModule('dialogs.svelte.js');
   Object.assign(globalThis, {
     innerWidth: 1280,
     innerHeight: 844,
@@ -175,9 +175,9 @@ async function sourcesWindow() {
     },
   });
   globalThis.CSS = { escape: (s) => s };
-  const { Component, mount, unmount, flushSync } = await load('SourcesModal.svelte');
+  const { Component, mount, unmount, flushSync } = await load('SourcesDialog.svelte');
   ui.sources = { file: 'sources/people.json', index: 0, property: '', edit: null };
-  modals.openSources({ file: 'sources/people.json' });
+  dialogs.openSources({ file: 'sources/people.json' });
   const target = document.createElement('div');
   document.body.append(target);
   const app = mount(Component, { target, props: { live, bridge: {} } });
@@ -234,9 +234,9 @@ test('the Properties tab: Add property shows the key before it is fixed, adds it
     const added = w.live.schema('sources/people.json').properties.at(-1);
     assert.deepEqual(added, { key: 'openingHours', label: 'Opening hours', type: 'text' });
     // its key is fixed: shown, not an input
-    assert.match(w.q('.sources-modal__detail').textContent, /openingHours/);
+    assert.match(w.q('.sources-dialog__detail').textContent, /openingHours/);
     assert.equal(
-      [...w.q('.sources-modal__detail').querySelectorAll('input')].some((i) => i.value === 'openingHours'),
+      [...w.q('.sources-dialog__detail').querySelectorAll('input')].some((i) => i.value === 'openingHours'),
       false,
     );
   } finally {
@@ -310,7 +310,7 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
       ],
       { source: 'panel' },
     );
-    const idInput = () => w.q('.sources-modal__detail input');
+    const idInput = () => w.q('.sources-dialog__detail input');
     assert.equal(idInput().value, first.id);
     const edit = (value, event) => {
       idInput().value = value;
@@ -319,7 +319,7 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
     };
     edit(second.id, 'input');
     edit(second.id, 'change');
-    assert.match(w.q('.sources-modal__detail').textContent, /Another item has this id/);
+    assert.match(w.q('.sources-dialog__detail').textContent, /Another item has this id/);
     assert.equal(items()[0].id, first.id, 'a taken id changes nothing');
     edit('first-renamed', 'input');
     edit('first-renamed', 'change');
@@ -383,7 +383,7 @@ test('the Properties tab: every property row is a ListItemRow with a grip; picki
     assert.ok(rows().every((r) => r.querySelector('button.list-item-row__grip')), 'a grip per property row');
     w.click(rows()[1].querySelector('.list-item-row__main'));
     const name = rows()[1].querySelector('.list-item-row__name').textContent.trim();
-    assert.equal(w.q('.sources-modal__detail .source-properties__item-title').textContent.trim(), name);
+    assert.equal(w.q('.sources-dialog__detail .source-properties__item-title').textContent.trim(), name);
     assert.ok(rows()[1].classList.contains('is-selected'));
     assert.ok(!rows()[0].classList.contains('is-selected'));
   } finally {
@@ -397,6 +397,6 @@ test('one New source form: the Sources window and the source picker both use New
   const text = (f) => fs.readFileSync(new URL(f, dir), 'utf8');
   const makes = own.filter((f) => /aria-label="New source"/.test(text(f)));
   assert.deepEqual(makes, ['NewSourceForm.svelte'], 'a second hand-written form');
-  for (const f of ['SourcesModal.svelte', 'ItemModal.svelte'])
+  for (const f of ['SourcesDialog.svelte', 'ItemDialog.svelte'])
     assert.match(text(f), /<NewSourceForm\b/, f);
 });

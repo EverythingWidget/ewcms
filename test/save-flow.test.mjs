@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { createSaveFlow } from '../src/editor/save-flow.js';
 import { editComing, ui } from '../src/editor/svelte/ui.svelte.js';
-import { closeModal, isOpen, argsOf } from '../src/editor/svelte/modals.svelte.js';
+import { closeDialog, isOpen, argsOf } from '../src/editor/svelte/dialogs.svelte.js';
 import { toasts } from '../src/editor/svelte/toasts.svelte.js';
 import { SITE } from '../src/render/files.js';
 import { draftKey, readDraft } from '../src/editor/draft-copy.js';
@@ -35,7 +35,7 @@ function setup({ fail = null, storage = memoryStorage() } = {}) {
   });
   Object.assign(ui, { saving: false, saved: false, path: '/', status: '' });
   toasts.length = 0;
-  while (isOpen('saveFailed')) closeModal('saveFailed');
+  while (isOpen('saveFailed')) closeDialog('saveFailed');
   return { store, bridge, data, storage, flow };
 }
 
@@ -174,14 +174,14 @@ test('a copy left by an earlier session is offered; Restore puts the edits back,
   assert.equal(restore.store.current[PAGE].title, 'Unsaved title');
   assert.equal(restored, 1);
   assert.equal(toasts.at(-1).text, 'Unsaved edits restored');
-  closeModal('unsavedEdits');
+  closeDialog('unsavedEdits');
 
   const discard = setup({ storage });
   discard.flow.offerDraft([]);
   argsOf('unsavedEdits').ondiscard();
   assert.equal(readDraft(storage, key), null);
   assert.equal(discard.store.current[PAGE].title, 'Home');
-  closeModal('unsavedEdits');
+  closeDialog('unsavedEdits');
 });
 
 test('edits the dev server kept across a reload: no copy is offered on top of them', () => {

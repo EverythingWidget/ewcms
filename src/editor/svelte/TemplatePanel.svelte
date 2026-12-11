@@ -2,7 +2,7 @@
   import { ui, selectWidgets, openPopup } from './ui.svelte.js';
   import SectionCard from './SectionCard.svelte';
   import SectionToolbar from './SectionToolbar.svelte';
-  import { openWidgets } from './modals.svelte.js';
+  import { openWidgets } from './dialogs.svelte.js';
   import { templateFile } from '../../render/files.js';
   import { schemaOf } from '../../render/schemas.js';
   import { sampleSource } from '../../widgets/list/template-preview.js';

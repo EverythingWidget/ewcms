@@ -23,7 +23,7 @@ the markup again.
    and every prop it uses is one the component declares, so a renamed or removed prop turns it red
    until the example is fixed.
 7. **Class names: the block is the component's file name** (`Field.svelte` → `.field`, `.field__label`;
-   `MediaModal.svelte` → `.media-modal__detail`). A stylelint rule (`local/block-is-file-name`) fails a
+   `MediaDialog.svelte` → `.media-dialog__detail`). A stylelint rule (`local/block-is-file-name`) fails a
    scoped selector that starts with another block; style another component's class only inside
    `:global(...)`, or give the element its own class. See "Class names" in the style guide.
 
@@ -36,7 +36,7 @@ the markup again.
   ```
 
 - **A text input with the field look (#46)**: `Input.svelte`. The one `.field__input` element: Field's
-  own text, multiline and number inputs, and every bare input (modals, search boxes, the colour
+  own text, multiline and number inputs, and every bare input (dialogs, search boxes, the colour
   picker's hex and channels, the slider's number box, the slug, the properties input). `as` is
   `input` (default), `textarea` or `div` (contenteditable). `invalid` marks it, `bind:value` and
   `bind:element` bind the value and the element, `attach={[…]}` takes the attachments a caller
@@ -153,15 +153,15 @@ the markup again.
   ```scss
   .pop { z-index: var(--z-popover); }
   ```
-- **Editor chrome duration**: the `--dur-*` tokens in `styles/_tokens.scss`: `--dur-fast` (0.2s: hovers, focus, chevron/caret, timeline bars, Position arrow), `--dur-base` (0.3s: card open/close, fades, the selected slide), `--dur-slow` (0.5s: App preview resize, AboutModal bar). GSAP `grow` / Collapsible read `--dur-base` in seconds through `T` (`OPEN.duration`); the sideways slide (`lib/slide.js`) reads `--dur-base` and `OPEN.ease`, its end crossfade `--dur-fast`. A new editor transition uses a token, not a raw time.
+- **Editor chrome duration**: the `--dur-*` tokens in `styles/_tokens.scss`: `--dur-fast` (0.2s: hovers, focus, chevron/caret, timeline bars, Position arrow), `--dur-base` (0.3s: card open/close, fades, the selected slide), `--dur-slow` (0.5s: App preview resize, AboutDialog bar). GSAP `grow` / Collapsible read `--dur-base` in seconds through `T` (`OPEN.duration`); the sideways slide (`lib/slide.js`) reads `--dur-base` and `OPEN.ease`, its end crossfade `--dur-fast`. A new editor transition uses a token, not a raw time.
   ```scss
   .row { transition: background-color var(--dur-fast); }
   ```
-- **A window that blocks the editor**: the modal stack, `modals.svelte.js`, and **one** `Modal.svelte` for every window (#64): the `<dialog class="modal__box">` on the stack, its head, body and footer. Add the name to `MODALS`, open with `openModal('name', params)` or its `openX()` helper. Never your own `<dialog>` logic. `size` `s` (400px: Add page, Make synced, First run, Save failed, Unsaved edits, Preview), `m` (520px, the default: Publish, About, Item, Page settings) or `l` (1040px: Sources, Media, Widgets); all of them at most the window minus 32px, one formula. Head: `ExplorerHead.svelte` (the window's title, crumbs and ×: `<ExplorerHead title="Media" icon="fa-images" crumbs={crumbs} onclose={close} />`), which Modal draws from `title`, `icon`, `crumbs`, `sep`, `back` / `onback`: an × in every window; a window that draws its own heads inside (Media, Sources) passes none. `head` replaces it. Body: `children` (`flush`: no padding, for a window with its own layout). Footer: `actions` (buttons at its end; only real actions: no lone Close) and `note` (a Hint at its start); one 56px bar. `onsubmit` makes body and footer one form. `forced`: Esc and a click outside do nothing (Unsaved edits). Esc, a click outside and the × close it; on open the focus is on the first control (or `onopen`'s). `PageSettingsModal.svelte` is opened with `openPageSettings({ file, title })` from the gear on a Pages / Templates row and in the header (`.back-head`); it holds the settings of a page or a template, never a tab. Guard: `test/modal.test.mjs`.
+- **A window that blocks the editor**: the dialog stack, `dialogs.svelte.js`, and **one** `Dialog.svelte` for every window (#64): the `<dialog class="dialog__box">` on the stack, its head, body and footer. Add the name to `DIALOGS`, open with `openDialog('name', params)` or its `openX()` helper. Never your own `<dialog>` logic. `size` `s` (400px: Add page, Make synced, First run, Save failed, Unsaved edits, Preview), `m` (520px, the default: Publish, About, Item, Page settings) or `l` (1040px: Sources, Media, Widgets); all of them at most the window minus 32px, one formula. Head: `ExplorerHead.svelte` (the window's title, crumbs and ×: `<ExplorerHead title="Media" icon="fa-images" crumbs={crumbs} onclose={close} />`), which Dialog draws from `title`, `icon`, `crumbs`, `sep`, `back` / `onback`: an × in every window; a window that draws its own heads inside (Media, Sources) passes none. `head` replaces it. Body: `children` (`flush`: no padding, for a window with its own layout). Footer: `actions` (buttons at its end; only real actions: no lone Close) and `note` (a Hint at its start); one 56px bar. `onsubmit` makes body and footer one form. `forced`: Esc and a click outside do nothing (Unsaved edits). Esc, a click outside and the × close it; on open the focus is on the first control (or `onopen`'s). `PageSettingsDialog.svelte` is opened with `openPageSettings({ file, title })` from the gear on a Pages / Templates row and in the header (`.back-head`); it holds the settings of a page or a template, never a tab. Guard: `test/dialog.test.mjs`.
   ```svelte
-  <script>import Modal from './Modal.svelte'; import { openModal } from './modals.svelte.js';</script>
-  <Modal name="addPage" size="s" title="Add page" onsubmit={add}><p>The form.</p></Modal>
-  <button onclick={() => openModal('addPage')}>Add page</button>
+  <script>import Dialog from './Dialog.svelte'; import { openDialog } from './dialogs.svelte.js';</script>
+  <Dialog name="addPage" size="s" title="Add page" onsubmit={add}><p>The form.</p></Dialog>
+  <button onclick={() => openDialog('addPage')}>Add page</button>
   ```
 - **A list + detail explorer window** (Sources, and the same pattern for Media): `ExplorerSplit.svelte` (`src/editor/lib/explorer-split.js`). Below 640px (the window's own width) one pane at a time: the list fills, the detail slides in from the right as an opaque card with a left-edge shadow (no fade, no opacity). At 640px and above the two panes sit side by side. The header is per pane on a narrow window, so it slides with the detail. `prefers-reduced-motion`: no slide. Do not hand-write a second copy of the overlay / `translateX` / left-edge shadow.
   ```svelte
@@ -184,12 +184,12 @@ the markup again.
     {#snippet item(it, i)}<span>{nameOf(it)}</span>{/snippet}
   </ListField>
   ```
-- **A click-to-open row**: `ListItemRow.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `modal` (a window: Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are ListItemRows; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
+- **A click-to-open row**: `ListItemRow.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `dialog` (a window: Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are ListItemRows; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
   ```svelte
   <script>import ListItemRow from './ListItemRow.svelte';</script>
   <ListItemRow tone="area" icon="palette" name="Theme" meta="Colors and type" go />
   ```
-- **A "New source" form**: `NewSourceForm.svelte`. A name and Create source / Cancel (Esc cancels); `oncreate(name)` and `oncancel`. The Sources window and the source picker (`ItemModal`) both show it, so a source is made one way: `ui.createSource(name)` → `POST /__editor/sources` (`sourcesOp`, `src/editor/lib/source-edit.js`).
+- **A "New source" form**: `NewSourceForm.svelte`. A name and Create source / Cancel (Esc cancels); `oncreate(name)` and `oncancel`. The Sources window and the source picker (`ItemDialog`) both show it, so a source is made one way: `ui.createSource(name)` → `POST /__editor/sources` (`sourcesOp`, `src/editor/lib/source-edit.js`).
   ```svelte
   <script>import NewSourceForm from './NewSourceForm.svelte';</script>
   <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
@@ -275,7 +275,7 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
   isn't a range (Rows, Scroll, the motion numbers until they move). The curtain timeline and the
   color picker keep their own sliders (the hue bar could take the shared track once it has a
   vertical, boxless form).
-- ~~**List rows.**~~ A click-to-open row is `ListItemRow` (`tone` area or modal); `ExplorerRow`,
+- ~~**List rows.**~~ A click-to-open row is `ListItemRow` (`tone` area or dialog); `ExplorerRow`,
   `AreaCard` and Sources' `.srow` are gone. A new value list is still `ListField`. ListField
   can use the same chrome later (not this change).
 - **Color wells.** `ColorSlot` (a 64px card) and `ColorElement`'s role swatches (compact) both open
@@ -285,4 +285,4 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
 
 ## Glossary
 
-Theme: the site's whole look. Palette: its 5 colors. Roles: the 11 jobs a color does. Role colors: one mapping of the 11 roles to colors; the site and each section or header pick one. Embed frame: the one lazy iframe that Map, Video and Embed share. Synced section: one section shown on many pages (content/en/synced/), a locked Card on a page, edited in its own view; Add section uses WidgetsModal (title, crumb, hint, `thumbs: false`).
+Theme: the site's whole look. Palette: its 5 colors. Roles: the 11 jobs a color does. Role colors: one mapping of the 11 roles to colors; the site and each section or header pick one. Embed frame: the one lazy iframe that Map, Video and Embed share. Synced section: one section shown on many pages (content/en/synced/), a locked Card on a page, edited in its own view; Add section uses WidgetsDialog (title, crumb, hint, `thumbs: false`).

@@ -1,5 +1,5 @@
 // Add page: submitting the dialog's form (the + Add button or Enter) must reach actions.pagesOp.
-// Regression: Modal caught the submit, prevented the default and called AddPageModal's add()
+// Regression: Dialog caught the submit, prevented the default and called AddPageDialog's add()
 // without the event, so add()'s e.preventDefault() threw and no page op was sent.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ dialogProto.close ??= function () {
 };
 
 test('Add page: submitting the form sends the add op', async () => {
-  const { Component, mount, flushSync } = await load('AddPageModal.svelte');
+  const { Component, mount, flushSync } = await load('AddPageDialog.svelte');
   const ops = [];
   const live = {
     files: { 'pages/pag-home.json': { version: 1, kind: 'page', id: 'pag-home', sections: [] } },

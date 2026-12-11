@@ -1,11 +1,11 @@
 <script>
   import Input from './Input.svelte';
   import { tick } from 'svelte';
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import Field from './Field.svelte';
   import Button from './Button.svelte';
   import Hint from './Hint.svelte';
-  import { argsOf, closeModal } from './modals.svelte.js';
+  import { argsOf, closeDialog } from './dialogs.svelte.js';
   import { toast } from './toasts.svelte.js';
   import { syncedOp } from '../source.js';
   import { makeSynced, syncedDocOf } from '../layout-ops.js';
@@ -33,7 +33,7 @@
       live.store.files({ [res.file]: res.data });
       makeSynced(live.store, file, at, res.id);
       live.store.seal();
-      closeModal('makeSynced');
+      closeDialog('makeSynced');
       toast(`Synced section “${clean}” made`, { kind: 'ok' });
     } catch (err) {
       toast(err.message, { kind: 'error', timeout: 0 });
@@ -42,11 +42,11 @@
   }
 </script>
 
-<Modal
+<Dialog
   name="makeSynced"
   size="s"
   title="Make synced"
-  class="make-synced-modal"
+  class="make-synced-dialog"
   bind:dialog
   {onopen}
   onsubmit={make}
@@ -56,9 +56,9 @@
   </Field>
   <Hint flush>Shown on this page in its place; add it to other pages with Add section.</Hint>
   {#snippet actions()}
-    <Button onclick={() => closeModal('makeSynced')}>Cancel</Button>
+    <Button onclick={() => closeDialog('makeSynced')}>Cancel</Button>
     <Button type="submit" variant="primary" icon="link" disabled={!name.trim() || busy}
       >Make synced</Button
     >
   {/snippet}
-</Modal>
+</Dialog>

@@ -7,7 +7,7 @@
   import { ANIMATIONS, docKindOf, syncedFile } from '../../render/files.js';
   import { ui, selectSection, selectSections, peekSection } from './ui.svelte.js';
   import { addSection, addSyncedSection, detachSynced } from '../layout-ops.js';
-  import { openWidgets } from './modals.svelte.js';
+  import { openWidgets } from './dialogs.svelte.js';
   import { undoToast } from './toasts.svelte.js';
   import { syncedUsesLabel } from '../lib/page-entries.js';
   import { locate } from '../reveal.js';

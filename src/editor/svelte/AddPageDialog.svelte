@@ -1,8 +1,8 @@
 <script>
   import Input from './Input.svelte';
   import { tick, untrack } from 'svelte';
-  import { closeModal } from './modals.svelte.js';
-  import Modal from './Modal.svelte';
+  import { closeDialog } from './dialogs.svelte.js';
+  import Dialog from './Dialog.svelte';
   import Button from './Button.svelte';
   import Field from './Field.svelte';
   import SlugField from './SlugField.svelte';
@@ -80,21 +80,21 @@
         linkPage(live.current(HEADER) || {}, res.id, title.trim()).header,
         { source: 'panel' },
       );
-    closeModal('addPage');
+    closeDialog('addPage');
   }
 </script>
 
-<Modal
+<Dialog
   name="addPage"
   size="s"
   title="Add page"
-  class="add-page-modal"
+  class="add-page-dialog"
   bind:dialog
   {onopen}
   onclose={reset}
   onsubmit={add}
 >
-  <div class="add-page-modal__fields">
+  <div class="add-page-dialog__fields">
     {#if !param}
       <Field label="Title" wrap>
         <Input bind:value={title} placeholder="My page" />
@@ -115,7 +115,7 @@
   </div>
 
   {#snippet actions()}
-    <Button onclick={() => closeModal('addPage')}>Cancel</Button>
+    <Button onclick={() => closeDialog('addPage')}>Cancel</Button>
     <Button
       type="submit"
       variant="primary"
@@ -124,12 +124,12 @@
       title={why || 'Add the page'}>Add</Button
     >
   {/snippet}
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .add-page-modal__fields {
+  .add-page-dialog__fields {
     @include stack(var(--space-3));
     align-content: start;
     min-height: 216px;

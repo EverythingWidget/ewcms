@@ -110,7 +110,7 @@ export const form = {
   icon: 'envelope',
   line: 'Name, email and a message',
   sketch: 'form',
-  // the Add widget modal's drawing of it (WidgetsModal.svelte): grey shapes, classes there
+  // the Add widget dialog's drawing of it (WidgetsDialog.svelte): grey shapes, classes there
   drawing: ['width-90 height-8 box', 'width-90 height-8 box', 'width-90 height-16 box'],
   settings: [
     { key: 'title', label: 'Title (empty: none)' },

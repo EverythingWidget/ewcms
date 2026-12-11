@@ -100,7 +100,7 @@ async function build(name) {
   built.set(name, file);
   // a relative import is resolved against the component's own folder (a lib/ module); a
   // sibling component is compiled the same way, and so is a .svelte.js module (runes in a
-  // module: ui.svelte.js, modals.svelte.js)
+  // module: ui.svelte.js, dialogs.svelte.js)
   await writeFile(file, await relink(js.code, resolve(path, '..')));
   return file;
 }

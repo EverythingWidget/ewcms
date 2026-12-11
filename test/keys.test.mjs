@@ -14,15 +14,15 @@ async function loadKeys() {
   const stubs = `
     export const calls = [];
     export const ui = { mod: false, link: null, widget: null, multi: [], picked: null, section: null, selSection: null, target: null, viewport: 'desktop' };
-    export const state = { clicks: 'arrange', modal: null };
+    export const state = { clicks: 'arrange', dialog: null };
     const previewClicks = () => state.clicks;
     const pickElement = (el) => calls.push(['pick', el]);
     const selectLink = (id) => calls.push(['selectLink', id]);
     const selectWidgets = (ids) => calls.push(['selectWidgets', ids]);
     const deselect = () => calls.push(['deselect']);
     const setMod = (on) => ((ui.mod = on), calls.push(['mod', on]));
-    const closeModal = () => calls.push(['closeModal']);
-    const topModal = () => state.modal;
+    const closeDialog = () => calls.push(['closeDialog']);
+    const topDialog = () => state.dialog;
     const undoToast = (s, msg) => calls.push(['toast', msg]);
     const layerWidget = (s, f, at, j, d) => calls.push(['layer', d]);
     const removeWidgets = (s, f, at, ids) => (calls.push(['remove', ids]), true);
@@ -98,7 +98,7 @@ test('keys: Delete removes the selected link (here or in the preview), then noth
   assert.equal(deleted, 1);
 });
 
-test('keys: Esc closes the modal in front, else drops the selection; a Header stays open', async () => {
+test('keys: Esc closes the dialog in front, else drops the selection; a Header stays open', async () => {
   const { createKeys, ui, state, calls } = await loadKeys();
   const onKey = createKeys({
     store: {},
@@ -107,10 +107,10 @@ test('keys: Esc closes the modal in front, else drops the selection; a Header st
     save: () => {},
     widgetAt: () => null,
   });
-  state.modal = 'media';
+  state.dialog = 'media';
   onKey(key('Escape'));
-  assert.deepEqual(calls.splice(0), [['closeModal']]);
-  state.modal = null;
+  assert.deepEqual(calls.splice(0), [['closeDialog']]);
+  state.dialog = null;
   Object.assign(ui, { widget: 'wdg-1', picked: { el: {} } });
   onKey(key('Escape'));
   assert.deepEqual(calls.splice(0), [['pick', null], ['deselect']]);

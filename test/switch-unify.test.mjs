@@ -67,8 +67,8 @@ test('every switch is a Switch, with a name (label or labelledby)', () => {
 test('no other component is given a switch: no checkbox used as one', () => {
   for (const [f, s] of others) {
     const m = markup(s);
-    // a plain checkbox beside a sentence (PublishModal's Save first) is a form checkbox
-    if (f === 'PublishModal.svelte') continue;
+    // a plain checkbox beside a sentence (PublishDialog's Save first) is a form checkbox
+    if (f === 'PublishDialog.svelte') continue;
     assert.doesNotMatch(m, /type="checkbox"/, `${f}: a checkbox`);
   }
 });

@@ -6,22 +6,22 @@
   import { SITE } from '../../render/files.js';
   import AreaList from './AreaList.svelte';
   import { AREAS, EDIT_PANEL, TEMPLATES_PANEL, areaOf, opensIn, partOf } from '../areas.js';
-  import PublishModal from './PublishModal.svelte';
-  import MediaModal from './MediaModal.svelte';
-  import SourcesModal from './SourcesModal.svelte';
-  import WidgetsModal from './WidgetsModal.svelte';
-  import AddPageModal from './AddPageModal.svelte';
-  import MakeSyncedModal from './MakeSyncedModal.svelte';
-  import PageSettingsModal from './PageSettingsModal.svelte';
-  import ItemModal from './ItemModal.svelte';
-  import PreviewModal from './PreviewModal.svelte';
-  import { isOpen, openFirstRun, openPublish, syncModals } from './modals.svelte.js';
+  import PublishDialog from './PublishDialog.svelte';
+  import MediaDialog from './MediaDialog.svelte';
+  import SourcesDialog from './SourcesDialog.svelte';
+  import WidgetsDialog from './WidgetsDialog.svelte';
+  import AddPageDialog from './AddPageDialog.svelte';
+  import MakeSyncedDialog from './MakeSyncedDialog.svelte';
+  import PageSettingsDialog from './PageSettingsDialog.svelte';
+  import ItemDialog from './ItemDialog.svelte';
+  import PreviewDialog from './PreviewDialog.svelte';
+  import { isOpen, openFirstRun, openPublish, syncDialogs } from './dialogs.svelte.js';
   import { toast } from './toasts.svelte.js';
   import Toasts from './Toasts.svelte';
-  import SaveFailedModal from './SaveFailedModal.svelte';
-  import UnsavedEditsModal from './UnsavedEditsModal.svelte';
-  import FirstRunModal from './FirstRunModal.svelte';
-  import AboutModal from './AboutModal.svelte';
+  import SaveFailedDialog from './SaveFailedDialog.svelte';
+  import UnsavedEditsDialog from './UnsavedEditsDialog.svelte';
+  import FirstRunDialog from './FirstRunDialog.svelte';
+  import AboutDialog from './AboutDialog.svelte';
   import { loadUpdate } from './update.svelte.js';
   import WidgetToolbar from './WidgetToolbar.svelte';
   import TemplateCols from './TemplateCols.svelte';
@@ -41,7 +41,7 @@
       return toast(`Can’t publish: ${ui.pub.error}`, { kind: 'error', timeout: 0 });
     openPublish();
   }
-  $effect(syncModals);
+  $effect(syncDialogs);
   loadUpdate();
 
   const area = $derived(areaOf(ui.panel));
@@ -226,19 +226,19 @@
     </footer>
   </aside>
 
-  <PublishModal {live} {actions} />
-  <MediaModal {live} {bridge} {actions} />
-  <SourcesModal {live} {bridge} />
-  <WidgetsModal />
-  <AddPageModal {live} {actions} />
-  <MakeSyncedModal {live} />
-  <PageSettingsModal {live} {actions} />
-  <ItemModal />
-  <PreviewModal {live} />
-  <SaveFailedModal />
-  <UnsavedEditsModal />
-  <FirstRunModal {live} {actions} />
-  <AboutModal />
+  <PublishDialog {live} {actions} />
+  <MediaDialog {live} {bridge} {actions} />
+  <SourcesDialog {live} {bridge} />
+  <WidgetsDialog />
+  <AddPageDialog {live} {actions} />
+  <MakeSyncedDialog {live} />
+  <PageSettingsDialog {live} {actions} />
+  <ItemDialog />
+  <PreviewDialog {live} />
+  <SaveFailedDialog />
+  <UnsavedEditsDialog />
+  <FirstRunDialog {live} {actions} />
+  <AboutDialog />
   <Toasts />
 {/if}
 

@@ -206,11 +206,11 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
     u,
     /\(!!upd\.info\?\.available && !upd\.later && upd\.phase === 'offer'\) \|\|\s*updating\(\) \|\|\s*upd\.phase === 'error'/,
   );
-  assert.match(u, /export function later\(\) \{\s*upd\.later = true;\s*closeModal\('about'\);/);
+  assert.match(u, /export function later\(\) \{\s*upd\.later = true;\s*closeDialog\('about'\);/);
 });
 
 test('the About window: the update (offer, installing, restarting, done, error) or Up to date, then ewcms', () => {
-  const m = src('svelte/AboutModal.svelte');
+  const m = src('svelte/AboutDialog.svelte');
   for (const s of [
     'Update available',
     '{info.current} → {info.latest}',
@@ -229,9 +229,9 @@ test('the About window: the update (offer, installing, restarting, done, error) 
   // Later / Update only on an offer; Up to date has no buttons
   assert.match(
     m,
-    /\{#if offer\}\s*<div class="about-modal__update-btns">\s*<Button onclick=\{later\}>Later<\/Button>\s*<Button variant="primary" onclick=\{startUpdate\}>Update<\/Button>/,
+    /\{#if offer\}\s*<div class="about-dialog__update-btns">\s*<Button onclick=\{later\}>Later<\/Button>\s*<Button variant="primary" onclick=\{startUpdate\}>Update<\/Button>/,
   );
-  assert.equal(m.match(/class="about-modal__update-btns"/g).length, 3); // offer, done, error
+  assert.equal(m.match(/class="about-dialog__update-btns"/g).length, 3); // offer, done, error
 });
 
 test('Coming soon: one pattern, from the status; the words in one place', () => {

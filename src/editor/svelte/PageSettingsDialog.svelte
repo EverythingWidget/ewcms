@@ -1,10 +1,10 @@
 <script>
   // Page settings (slug + SEO) and template settings (name, whole item clickable) in a dialog,
   // opened by the gear on a Pages / Templates row and in the .back-head (openPageSettings({ file, title })).
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import Field from './Field.svelte';
   import SeoSection from './SeoSection.svelte';
-  import { argsOf } from './modals.svelte.js';
+  import { argsOf } from './dialogs.svelte.js';
   import { templateIdOf } from '../../render/files.js';
   import { widgetType } from '../../widgets/index.js';
   import { itemSection } from '../../widgets/list/item-grid.js';
@@ -26,10 +26,10 @@
   const set = (ptr, value) => live.store.set(file, ptr, value, { source: 'panel' });
 </script>
 
-<Modal
+<Dialog
   name="pageSettings"
   title={template ? `Template settings · ${name}` : `Page settings · ${name}`}
-  class="page-settings-modal"
+  class="page-settings-dialog"
   bind:dialog
 >
   {#if template && tpl}
@@ -56,4 +56,4 @@
   {:else if file}
     <SeoSection {live} {file} actions={editor} />
   {/if}
-</Modal>
+</Dialog>

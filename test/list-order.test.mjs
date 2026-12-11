@@ -1,4 +1,4 @@
-// List order: a source owns it (the Sources modal's grips, written on Save), every List of it
+// List order: a source owns it (the Sources dialog's grips, written on Save), every List of it
 // follows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -67,8 +67,8 @@ test('source reorder: Save writes the new order to sources/<id>.json; every List
   );
 });
 
-test('Sources modal: a grip per item row (list-drag), the order tip, no shift', () => {
-  const s = src('SourcesModal.svelte');
+test('Sources dialog: a grip per item row (list-drag), the order tip, no shift', () => {
+  const s = src('SourcesDialog.svelte');
   assert.match(s, /import \{ listDrag, rowsOf \} from '\.\/list-drag\.svelte\.js'/);
   assert.match(s, /rowsOf\(itemsEl, '\.list-item-row'\)/);
   assert.match(s, /grip[\s\S]*ongrab=\{\(e\) => ld\.grab\(e, \{ j: i \}\)\}/);

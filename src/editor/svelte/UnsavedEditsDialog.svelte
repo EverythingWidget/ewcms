@@ -1,21 +1,21 @@
 <script>
   import Button from './Button.svelte';
-  import Modal from './Modal.svelte';
-  import { argsOf, closeModal } from './modals.svelte.js';
+  import Dialog from './Dialog.svelte';
+  import { argsOf, closeDialog } from './dialogs.svelte.js';
   import Hint from './Hint.svelte';
   import { editorNames } from '../lib/editor-name.js';
 
   const args = $derived(argsOf('unsavedEdits'));
   const when = (t) => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
   const pick = (fn) => {
-    closeModal('unsavedEdits');
+    closeDialog('unsavedEdits');
     fn?.();
   };
 </script>
 
-<Modal name="unsavedEdits" size="s" title="Unsaved edits from before" forced class="unsaved-edits-modal">
+<Dialog name="unsavedEdits" size="s" title="Unsaved edits from before" forced class="unsaved-edits-dialog">
   {#if args}
-    <p class="unsaved-edits-modal__msg">
+    <p class="unsaved-edits-dialog__msg">
       Edits from {when(args.t)}{args.page ? ` (on ${args.page})` : ''} were never saved:
       {editorNames(args.files)}
     </p>
@@ -27,10 +27,10 @@
     <Button variant="danger" onclick={() => pick(args?.ondiscard)}>Discard</Button>
     <Button variant="primary" onclick={() => pick(args?.onrestore)}>Restore</Button>
   {/snippet}
-</Modal>
+</Dialog>
 
 <style>
-  .unsaved-edits-modal__msg {
+  .unsaved-edits-dialog__msg {
     margin: 0;
     overflow-wrap: anywhere;
   }

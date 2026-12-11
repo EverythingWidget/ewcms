@@ -74,7 +74,7 @@ const NO_EXAMPLE = ['A font role in Theme', 'Something in the preview that is se
 
 const tokens = read(DIR + 'styles/_tokens.scss');
 const mixins = read(DIR + 'styles/_mixins.scss');
-const modals = read(SVELTE + 'modals.svelte.js');
+const dialogs = read(SVELTE + 'dialogs.svelte.js');
 
 /** The props a component declares: the keys of its `let { … } = $props()`. */
 function propsOf(file) {
@@ -123,9 +123,9 @@ function problems(lang, code) {
       .trim();
     if (def && file.endsWith('.svelte')) comps.set(def, file);
   }
-  for (const m of code.matchAll(/\b(?:openModal|modal)\('([^']+)'/g))
-    if (!new RegExp(`'${m[1]}'`).test(modals.slice(modals.indexOf('MODALS'), modals.indexOf('];'))))
-      out.push(`'${m[1]}' is not in MODALS`);
+  for (const m of code.matchAll(/\b(?:openDialog|dialog)\('([^']+)'/g))
+    if (!new RegExp(`'${m[1]}'`).test(dialogs.slice(dialogs.indexOf('DIALOGS'), dialogs.indexOf('];'))))
+      out.push(`'${m[1]}' is not in DIALOGS`);
   if (lang === 'scss') {
     for (const m of code.matchAll(/var\((--[\w-]+)/g))
       if (!tokens.includes(`${m[1]}:`)) out.push(`token ${m[1]} is not in _tokens.scss`);

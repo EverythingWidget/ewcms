@@ -1,18 +1,18 @@
 <script>
   import Input from './Input.svelte';
   import { tick } from 'svelte';
-  import Modal from './Modal.svelte';
+  import Dialog from './Dialog.svelte';
   import ListItemRow from './ListItemRow.svelte';
   import { plural } from '../lib/format.js';
   import { isParam, paramsOf } from '../../render/files.js';
   import { mainProblem } from '../../render/layout/source.js';
   import { ui } from './ui.svelte.js';
-  import { argsOf, closeModal } from './modals.svelte.js';
+  import { argsOf, closeDialog } from './dialogs.svelte.js';
   import Hint from './Hint.svelte';
 
   let { live } = $props();
 
-  const id = $derived(argsOf('previewModal')?.id || '');
+  const id = $derived(argsOf('previewDialog')?.id || '');
   const path = $derived(ui.path);
 
   let dialog = $state();
@@ -56,7 +56,7 @@
 
   async function focus() {
     await tick();
-    (dialog.querySelector('.list-item-row.is-selected .list-item-row__main') || dialog.querySelector('.preview-modal__search'))?.focus();
+    (dialog.querySelector('.list-item-row.is-selected .list-item-row__main') || dialog.querySelector('.preview-dialog__search'))?.focus();
   }
   function onopen() {
     picks = [];
@@ -74,16 +74,16 @@
       query = '';
       return focus();
     }
-    const { onpick } = argsOf('previewModal');
-    closeModal('previewModal');
+    const { onpick } = argsOf('previewDialog');
+    closeDialog('previewDialog');
     onpick(r.path);
   }
 </script>
 
-<Modal
-  name="previewModal"
+<Dialog
+  name="previewDialog"
   size="s"
-  class="preview-modal"
+  class="preview-dialog"
   flush
   bind:dialog
   {onopen}
@@ -101,24 +101,24 @@
   onback={() => back()}
 >
   {#if id}
-    <div class="preview-modal__body">
+    <div class="preview-dialog__body">
       <Input
-        class="preview-modal__search"
+        class="preview-dialog__search"
         type="search"
         placeholder="Search items"
         aria-label="Search"
         bind:value={query}
       />
       {#if step}
-        <Hint flush class="preview-modal__hint">
+        <Hint flush class="preview-dialog__hint">
           <i class="fa-solid fa-filter" aria-hidden="true"></i>
           Only under [{params[step - 1]}] {picks[step - 1]} · {found} of {total}
         </Hint>
       {/if}
-      <div class="preview-modal__list">
+      <div class="preview-dialog__list">
         {#each rows as r, i (r.path)}
           <ListItemRow
-            tone="modal"
+            tone="dialog"
             lead={String(i + 1).padStart(2, '0')}
             name={r.params[param]}
             meta={last
@@ -129,7 +129,7 @@
             onclick={() => pick(r)}
           />
         {:else}
-          <p class="preview-modal__none">
+          <p class="preview-dialog__none">
             <strong>Nothing found</strong>
             <span>{why}</span>
           </p>
@@ -137,24 +137,24 @@
       </div>
     </div>
   {/if}
-</Modal>
+</Dialog>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .preview-modal__body {
+  .preview-dialog__body {
     @include stack(var(--space-3));
     min-height: 0;
     padding: var(--space-4) var(--space-3);
   }
 
-  :global(.preview-modal__search) {
+  :global(.preview-dialog__search) {
     box-sizing: border-box;
     width: 100%;
     height: var(--size-control);
   }
 
-  :global(.preview-modal__hint) {
+  :global(.preview-dialog__hint) {
     @include row(var(--space-1));
     color: var(--c-widget-accent);
 
@@ -163,12 +163,12 @@
     }
   }
 
-  .preview-modal__list {
+  .preview-dialog__list {
     @include stack(var(--space-1));
     overflow: auto;
   }
 
-  .preview-modal__none {
+  .preview-dialog__none {
     @include stack(var(--space-1));
     @include muted;
     margin: 0;

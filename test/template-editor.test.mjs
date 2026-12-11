@@ -208,7 +208,7 @@ test('the editor: a Templates area, its own target, Edit template, no shift', ()
   assert.match(panel, /openWidgets\(\{ at: 0, types: typeTiles/);
   // Settings: Name, Whole item clickable, the preview line (not on Widgets). Columns
   // is a control above the preview frame (TemplateCols.svelte), not a Settings field.
-  const dialog = read('src/editor/svelte/PageSettingsModal.svelte');
+  const dialog = read('src/editor/svelte/PageSettingsDialog.svelte');
   assert.match(dialog, /label="Whole item clickable"/);
   assert.match(dialog, /The whole item opens the item’s page/);
   assert.match(dialog, /Its name in a List’s Template picker/);

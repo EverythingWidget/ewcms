@@ -557,7 +557,7 @@ textarea.field__input {
   }
 }
 
-dialog.modal__box {
+dialog.dialog__box {
   border: 0;
   color: var(--c-text);
 
@@ -570,7 +570,7 @@ dialog.modal__box {
   }
 }
 
-.modal__box {
+.dialog__box {
   padding: 0;
   border-radius: var(--radius-2xl);
   @include surface(var(--c-card), $quiet: 45%);
@@ -580,7 +580,7 @@ dialog.modal__box {
     0 24px 60px -20px var(--c-scrim);
 }
 
-.modal__title {
+.dialog__title {
   margin: 0;
   font-family: var(--f-display);
   font-weight: var(--fw-regular);

@@ -32,7 +32,7 @@ test('the places that checked a widget name ask its declaration instead', () => 
   // no widget name compared at all
   for (const f of [
     'src/editor/svelte/WidgetInspector.svelte',
-    'src/editor/svelte/WidgetsModal.svelte',
+    'src/editor/svelte/WidgetsDialog.svelte',
     'src/render/routes.js',
     'src/render/defaults.js',
     'src/editor/layout-ops.js',
@@ -172,7 +172,7 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
     for (const s of d) assert.ok(typeof s === 'string' || Number.isInteger(s.grid), t);
   }
   assert.match(
-    read('src/editor/svelte/WidgetsModal.svelte'),
+    read('src/editor/svelte/WidgetsDialog.svelte'),
     /widgetType\(name\)\?\.drawing \?\? PLAIN/,
   );
 });

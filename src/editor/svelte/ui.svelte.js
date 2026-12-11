@@ -1,6 +1,6 @@
 import { popupStays } from '../multi-select.js';
 // The place the editor is in (panel, mode, pageTab, themeElement, library.name, sections.headertab,
-// and the open modals) lives in the URL (at.js); a click and a link set the same fields.
+// and the open dialogs) lives in the URL (at.js); a click and a link set the same fields.
 export const ui = $state({
   loadError: '',
   mode: 'browse',
@@ -40,7 +40,7 @@ export const ui = $state({
   picked: null,
   hoverEl: null,
   sections: {},
-  modals: [],
+  dialogs: [],
   sources: { file: '', index: 0, property: '', edit: null },
   media: { key: '', filter: 'all', pick: '', multi: null },
   library: { name: '' },

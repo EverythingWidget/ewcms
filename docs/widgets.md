@@ -46,7 +46,7 @@ registry; `widgetProblems()` there checks a definition). Paths below are from `s
 | Key | Meaning |
 | --- | ------- |
 | `type`, `label`, `icon`, `line` | its name in the content; its name and icon (Font Awesome, no `fa-`) in the editor; one line under the name in Add widget |
-| `sketch`, `drawing` | the Add widget modal's drawing: a type's name (or another's), and the shapes themselves (`WidgetsModal.svelte`) |
+| `sketch`, `drawing` | the Add widget dialog's drawing: a type's name (or another's), and the shapes themselves (`WidgetsDialog.svelte`) |
 | `placement` | optional `{ axes, box, fill, place, media }`: its content box's Fit / Fill and place (`render/layout/place.js`) |
 | `fitWidth`, `scaleToFit` | optional true: its text lines can each fill its width (a line's `fit`, `render/text.js`); its whole text can scale down to fit (`scale`, `render/layout/type.js`) |
 | `size` | optional false: no Size (Auto / Rows / Aspect) |
@@ -115,7 +115,7 @@ export default {
   type: 'quote', // a-z, 0-9, -; not a built-in's
   label: 'Quote',
   icon: 'quote-left', // Font Awesome name
-  line: 'A pull quote and who said it', // the Add widget modal's description
+  line: 'A pull quote and who said it', // the Add widget dialog's description
   settings: [{ key: 'quote', label: 'Quote', type: 'multiline' }],
   renderOnChange: ['quote', 'config.size'],
   config: [{ key: 'size', label: 'Size', type: 'select', options: [['', 'Normal'], ['large', 'Large']] }],
