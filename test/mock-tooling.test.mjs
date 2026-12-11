@@ -1,6 +1,6 @@
 // Mock tooling (sandbox/MOCKUP-PROTOCOL.md): a failed hold or a "Failed to fetch" in the mock
 // fails the shot, one default port (5199) for every mock script, the PID of a server mock.mjs
-// started is recorded, the git-archive copy records origin/main's hash, and a fixed site
+// started is recorded, mock:copy keeps one standing git clone per agent, and a fixed site
 // fixture for mocks that need no site data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,55 +53,131 @@ test('mock.mjs records the PID of the dev server it starts, in a git-ignored fil
   assert.match(read('.gitignore'), /^sandbox\/\.mock-server\.pid$/m);
 });
 
-test('mock:copy makes a git-archive copy of origin/main with .mock-base, and --check sees main move', () => {
+// #85: one standing git clone per agent. A local bare "origin" with main, and clones made by mock-copy.
+function mockWorld() {
   const tmp = tempDir('mock-copy-');
+  const origin = path.join(tmp, 'origin.git');
   const repo = path.join(tmp, 'repo');
-  const copy = path.join(tmp, 'copy');
   // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the temp repo's
   // commits would land on the branch being pushed
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
   );
-  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', env }).trim();
+  const git = (cwd, ...a) => execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', env }).trim();
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin], { env });
   fs.mkdirSync(repo);
-  git('init', '-q', '-b', 'main');
-  git('config', 'user.email', 't@t');
-  git('config', 'user.name', 't');
-  fs.writeFileSync(path.join(repo, 'package.json'), '{}');
-  git('add', '.');
-  git('commit', '-qm', 'one');
-  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-  const copyRun = (...a) => {
-    const r = spawnSync(process.execPath, [path.join(root, 'scripts/mock-copy.mjs'), copy, ...a], {
+  git(repo, 'init', '-q', '-b', 'main');
+  git(repo, 'config', 'user.email', 't@t');
+  git(repo, 'config', 'user.name', 't');
+  fs.writeFileSync(path.join(repo, 'package.json'), fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  fs.copyFileSync(path.join(root, 'bun.lock'), path.join(repo, 'bun.lock'));
+  fs.writeFileSync(path.join(repo, 'file.txt'), 'one\n');
+  fs.mkdirSync(path.join(repo, 'scripts'));
+  fs.copyFileSync(path.join(root, 'scripts/hooks.mjs'), path.join(repo, 'scripts/hooks.mjs'));
+  fs.writeFileSync(path.join(repo, '.gitignore'), 'node_modules\nsandbox/mocks/\n');
+  git(repo, 'add', '.');
+  git(repo, 'commit', '-qm', 'one');
+  git(repo, 'remote', 'add', 'origin', origin);
+  git(repo, 'push', '-q', 'origin', 'main');
+  const run = (dir, ...a) => {
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts/mock-copy.mjs'), dir, ...a], {
       cwd: repo,
       encoding: 'utf8',
       env,
     });
     return { code: r.status, out: r.stdout + r.stderr };
   };
+  const advance = (lock) => {
+    fs.writeFileSync(path.join(repo, 'file.txt'), `next ${Math.random()}\n`);
+    if (lock) fs.appendFileSync(path.join(repo, 'bun.lock'), lock);
+    git(repo, 'commit', '-qam', 'next');
+    git(repo, 'push', '-q', 'origin', 'main');
+    return git(repo, 'rev-parse', 'HEAD');
+  };
+  return { tmp, origin, repo, env, git, run, advance };
+}
 
-  copyRun();
-  const first = git('rev-parse', 'origin/main');
-  assert.equal(fs.readFileSync(path.join(copy, '.mock-base'), 'utf8').trim(), first);
-  assert.ok(fs.existsSync(path.join(copy, 'package.json')));
-  assert.equal(copyRun('--check').code, 0);
-  assert.match(copyRun('--check').out, /up to date/);
+test('mock:copy makes a standing clone of origin/main that cannot push, and --check sees main move', () => {
+  const w = mockWorld();
+  const clone = path.join(w.tmp, 'agent-a');
+  const made = w.run(clone);
+  assert.equal(made.code, 0, made.out);
+  assert.ok(fs.existsSync(path.join(clone, '.git')), 'a git clone');
+  assert.equal(fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'), 'one\n');
+  assert.ok(fs.existsSync(path.join(clone, 'node_modules')), 'installed the first time');
+  assert.equal(w.git(clone, 'remote', 'get-url', '--push', 'origin'), 'no-push');
+  const push = spawnSync('git', ['-C', clone, 'push', 'origin', 'HEAD:main'], { encoding: 'utf8', env: w.env });
+  assert.notEqual(push.status, 0, 'git push from the clone fails');
 
-  // local things in the copy survive a refresh
-  fs.mkdirSync(path.join(copy, 'node_modules'));
-  fs.writeFileSync(path.join(repo, 'new.txt'), 'x');
-  git('add', '.');
-  git('commit', '-qm', 'two');
-  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-  assert.equal(copyRun('--check').code, 1);
-  assert.match(copyRun('--check').out, /origin\/main moved/);
-  copyRun();
-  assert.equal(
-    fs.readFileSync(path.join(copy, '.mock-base'), 'utf8').trim(),
-    git('rev-parse', 'origin/main'),
-  );
-  assert.ok(fs.existsSync(path.join(copy, 'new.txt')));
-  assert.ok(fs.existsSync(path.join(copy, 'node_modules')));
+  assert.equal(w.run(clone, '--check').code, 0);
+  assert.match(w.run(clone, '--check').out, /up to date/);
+  w.advance();
+  assert.equal(w.run(clone, '--check').code, 1);
+  assert.match(w.run(clone, '--check').out, /origin\/main moved/);
+});
+
+test('mock:copy reuses the standing clone: no new clone, no install; --reset restores origin/main and keeps node_modules and sandbox/mocks/', () => {
+  const w = mockWorld();
+  const clone = path.join(w.tmp, 'agent-a');
+  assert.equal(w.run(clone).code, 0);
+  // marks that a re-clone or a fresh install would lose
+  fs.writeFileSync(path.join(clone, '.git', 'marker'), 'same clone');
+  fs.writeFileSync(path.join(clone, 'node_modules', 'marker'), 'same install');
+  fs.mkdirSync(path.join(clone, 'sandbox', 'mocks'), { recursive: true });
+  fs.writeFileSync(path.join(clone, 'sandbox', 'mocks', 'my-mock.svelte'), '<p>mock</p>');
+
+  const again = w.run(clone);
+  assert.equal(again.code, 0, again.out);
+  assert.match(again.out, /reused/);
+  assert.ok(fs.existsSync(path.join(clone, '.git', 'marker')), 'not cloned again');
+
+  const main = w.advance();
+  fs.writeFileSync(path.join(clone, 'file.txt'), 'edited\n');
+  fs.writeFileSync(path.join(clone, 'scratch.txt'), 'new');
+  const reset = w.run(clone, '--reset');
+  assert.equal(reset.code, 0, reset.out);
+  assert.equal(w.git(clone, 'rev-parse', 'HEAD'), main);
+  assert.equal(fs.readFileSync(path.join(clone, 'file.txt'), 'utf8'), fs.readFileSync(path.join(w.repo, 'file.txt'), 'utf8'));
+  assert.ok(!fs.existsSync(path.join(clone, 'scratch.txt')), 'new untracked file gone');
+  assert.ok(fs.existsSync(path.join(clone, '.git', 'marker')), 'not cloned again');
+  assert.equal(fs.readFileSync(path.join(clone, 'node_modules', 'marker'), 'utf8'), 'same install');
+  assert.ok(fs.existsSync(path.join(clone, 'sandbox', 'mocks', 'my-mock.svelte')), 'sandbox/mocks kept');
+  assert.doesNotMatch(reset.out, /bun install/);
+  // the reminder lists the leftover mock and keeps it
+  assert.match(reset.out, /my-mock\.svelte/);
+  assert.ok(fs.existsSync(path.join(clone, 'sandbox', 'mocks', 'my-mock.svelte')));
+
+  // bun install only when the lockfile changed
+  w.advance('\n// changed\n');
+  const changed = w.run(clone, '--reset');
+  assert.equal(changed.code, 0, changed.out);
+  assert.match(changed.out, /bun install: lockfile changed/);
+});
+
+test('two standing clones are independent: resetting one leaves the other edits alone', () => {
+  const w = mockWorld();
+  const a = path.join(w.tmp, 'agent-a');
+  const b = path.join(w.tmp, 'agent-b');
+  assert.equal(w.run(a).code, 0);
+  assert.equal(w.run(b).code, 0);
+  fs.writeFileSync(path.join(a, 'file.txt'), 'edit a\n');
+  fs.writeFileSync(path.join(b, 'file.txt'), 'edit b\n');
+  fs.writeFileSync(path.join(b, 'new-b.txt'), 'b');
+  assert.equal(w.run(a, '--reset').code, 0);
+  assert.equal(fs.readFileSync(path.join(a, 'file.txt'), 'utf8'), 'one\n');
+  assert.equal(fs.readFileSync(path.join(b, 'file.txt'), 'utf8'), 'edit b\n');
+  assert.ok(fs.existsSync(path.join(b, 'new-b.txt')));
+});
+
+test('mock:copy leaves an existing folder that is not a git clone alone', () => {
+  const w = mockWorld();
+  const old = path.join(w.tmp, 'old-archive-copy');
+  fs.mkdirSync(old);
+  fs.writeFileSync(path.join(old, 'file.txt'), 'old copy\n');
+  const r = w.run(old);
+  assert.notEqual(r.code, 0);
+  assert.equal(fs.readFileSync(path.join(old, 'file.txt'), 'utf8'), 'old copy\n');
+  assert.ok(!fs.existsSync(path.join(old, '.git')));
 });
 
 test('SAMPLE_FILES: a fixed site fixture, so <EditorState files={SAMPLE_FILES}> never fetches', () => {

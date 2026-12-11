@@ -1,18 +1,17 @@
 # Mockup protocol (for any agent or bot)
 
-**Hard rules.** Read these, then start; don't read source to find out how.
+**Hard rules.** Read these, then start.
 
 1. **One sheet, all likely variants.** Put every variant Eeliya might pick side by side in the
    first screenshot; label the current one "(current)". Show only the setting being changed, not
    the panel around it.
-2. **At most one crop per screenshot, no zooms** unless something looks wrong. Keep only the
-   delivered sheet: no crops, no intermediate shots.
+2. **At most one crop per screenshot, no zooms** unless something looks wrong. Keep only the delivered sheet.
 3. **Skip `sandbox/README.md`.** Read this file, plus only the `docs/building-blocks.md` entry of
    each component you use (`rg -n -A10 "^- \*\*.*Popover" docs/building-blocks.md`) and use its
    example. Component props are also in the header comment of `sandbox/kit/<Name>.svelte`.
 4. **Use the kit helpers** (`import … from '../kit/index.js'`): `Compare`, `Variant`,
    `OpenPopup` (a popup open under a field), `Panel`, `SectionCard`, …. No wrapper divs to
-   anchor a popup, no spacers for popups, no `surface()` wrapper: a mock page already has the
+   anchor a popup, no `surface()` wrapper: a mock page already has the
    editor's surface, and the shot includes open popups by itself.
 5. **Fixed mock data** (`SAMPLE_FILES`, `sampleLive(…)`, inline values), with variations if the
    comparison needs them. Real site data only when Eeliya asks.
@@ -25,20 +24,20 @@
 
 ## 1. Where to make a mock
 
-Both are fine; use whichever machine you are on. Don't touch Eeliya's uncommitted work.
+Don't touch Eeliya's uncommitted work.
 
-- **The box (or any computer of your own), the default for a bot.** Work in the standing ewcms
-  checkout, or make one throwaway copy: `bun run mock:copy -- <dir>` (a `git archive` of
-  origin/main, hash in `<dir>/.mock-base`, keeps `node_modules` and `sandbox/mocks/`).
-  Keep that one copy through all feedback rounds; `bun run mock:copy -- <dir> --check` says
-  whether origin/main moved, refresh only then. Put mocks in `<dir>/sandbox/mocks/`, run
-  `bun install` once.
+- **The box (or any computer of your own), the default for a bot: one standing clone per agent.**
+  `bun run mock:copy -- <dir>` clones origin/main at your own `<dir>` (+ `bun install`) the first
+  time, and reuses it later. New mockup: `bun run mock:copy -- <dir> --reset` (fetch,
+  `reset --hard origin/main`, `clean -fd`; keeps `node_modules`, `sandbox/mocks/` and shots;
+  `bun install` only if `bun.lock` changed). `--check` says whether origin/main moved. Push is
+  disabled in the clone. Never delete, re-clone or reinstall it from scratch.
 - **Eeliya's PCs.** Home PC (Windows): `S:\eeliyarasta-website\sandbox\mocks\`. Work PC (WSL):
   `~/work/eeliyarasta-website/sandbox/mocks/` (commands start in PowerShell). Push files with §5.
-- **A change to an existing editor part: use the real editor** in a throwaway copy. Edit the real
+- **A change to an existing editor part: use the real editor** in your standing clone. Edit the real
   components there, `bun run dev` (serves `test/fixtures/site-b`), shoot
   `bun run editor:shot -- "http://localhost:5173/?edit" --out <file.png>` (`--click "<selector>"`
-  to open the part first). Never commit from that copy. The sandbox kit is for brand-new UI.
+  to open the part first). Never commit or push from that clone. The sandbox kit is for brand-new UI.
 - **Server.** `bun run mock` starts one if needed and writes its PID to
   `sandbox/.mock-server.pid`; for `bun run mock:serve` or `bun run dev` note the PID of the real
   Vite process (`ss -ltnp` on port 5199, or `lsof -i :5199`), not the `bun run` wrapper. Keep it
@@ -96,7 +95,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 - **Dropdown-style rows in a Popover**: `OptionRow` (`item`, `on`, `active`, `option` snippet,
   `center` to middle-align a picture and a label). Never copy its styles.
 - Pictures: inline `data:image/svg+xml,…` or `sampleLive` data; nothing to fetch.
-- **Kit photos** (only when a mockup needs photos; nothing adds them by itself): three tiny
+- **Kit photos** (only when a mockup needs photos): three tiny
   generated pictures in `sandbox/kit/assets/`: `portrait.webp` (240×300), `landscape.webp`
   (320×213), `square.webp` (240×240). A sandbox mock imports one:
   `import portrait from '../kit/assets/portrait.webp';` then `<img src={portrait} />`. For the
@@ -112,7 +111,6 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
     bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N]
 
 - Output: `--out`, else `$MOCK_DIR/<name>.png` (default `../mocks/` next to the checkout).
-  Playwright on the installed Chrome (`CHROME` overrides). Several names stack in one PNG.
 - Browser: `http://localhost:5199/sandbox/?mock=<name>` (stacked `?mock=a,b`, `&width=N`,
   `&bare=1`, `&variant=x`); the list is `/__mocks/list`. Send Eeliya those links.
 - **Ready flag.** `#sandbox` (a mock) and `#editor` get `data-ready="ok"` once drawn with fonts in;
@@ -134,8 +132,9 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   `--preview-dblclick` on a widget selects it and opens its popup.
 - **Chrome profile.** Shots of one mockup job share one Chrome profile (kept in
   `<tmp>/ewcms-shot-job/`): pass `--keep-profile` on the job's first shot, later shots join it by
-  themselves. **Last step of a mockup job, once the mockup is decided:** `bun run shot:clean`
-  removes it. A one-off shot (no job open) removes its profile when it exits.
+  themselves. **Last step, once the mockup is decided** and the shots are on the ticket:
+  `bun run shot:clean` removes the profile, then delete that mockup's files from `sandbox/mocks/`
+  (`<name>.svelte` / `.html`, its history and thumbnails). `--reset` keeps `sandbox/mocks/`. A one-off shot (no job open) removes its profile when it exits.
 
 ## 4. Kit
 

@@ -1,53 +1,90 @@
 /**
- * A working copy of origin/main on your own computer, for mocks (sandbox/MOCKUP-PROTOCOL.md §1):
+ * An agent's standing mockup clone of origin/main (sandbox/MOCKUP-PROTOCOL.md §1):
  *
- *   bun run mock:copy -- <dir>          make <dir> from origin/main (git archive), or refresh it
- *                                       when origin/main moved; writes <dir>/.mock-base (the hash)
- *   bun run mock:copy -- <dir> --check  say whether origin/main moved since <dir> was made
- *   (add --fetch to fetch origin first)
+ *   bun run mock:copy -- <dir>          the first time: git clone origin/main at <dir> and bun install;
+ *                                       after that: reuse it (no clone, no install)
+ *   bun run mock:copy -- <dir> --reset  start a new mockup: fetch, reset --hard origin/main, clean -fd;
+ *                                       keeps node_modules, sandbox/mocks/ and shots; bun install only
+ *                                       when bun.lock changed
+ *   bun run mock:copy -- <dir> --check  say whether origin/main moved since the clone was last reset
  *
- * One copy through all feedback rounds: refreshing replaces the tracked files in place and
- * keeps node_modules, sandbox/mocks/ and anything else local. Plain Node + git, no shell.
+ * Each agent uses its own <dir>. The clone's push URL is disabled (no-push), and the clone is
+ * never deleted, re-cloned or reinstalled from scratch. Plain Node + git, no shell.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
+const reset = args.includes('--reset');
 const dir = args.find((a) => !a.startsWith('--'));
 if (!dir) {
-  console.error('usage: bun run mock:copy -- <dir> [--check] [--fetch]');
+  console.error('usage: bun run mock:copy -- <dir> [--reset] [--check]');
   process.exit(1);
 }
 const root = resolve(dir);
-const baseFile = resolve(root, '.mock-base');
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
-if (args.includes('--fetch')) git('fetch', '-q', 'origin');
-const main = git('rev-parse', 'origin/main');
-const base = existsSync(baseFile) ? readFileSync(baseFile, 'utf8').trim() : '';
+const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).trim();
+const short = (h) => h.slice(0, 7);
+const isClone = existsSync(resolve(root, '.git'));
 
-if (check) {
-  if (!base) console.log(`${root}: no .mock-base (make it with bun run mock:copy -- ${dir})`);
-  else if (base === main) console.log(`up to date: origin/main is ${main.slice(0, 7)}`);
-  else
-    console.log(
-      `origin/main moved: ${base.slice(0, 7)} → ${main.slice(0, 7)} (refresh: bun run mock:copy -- ${dir})`,
+if (!isClone) {
+  if (existsSync(root) && readdirSync(root).length) {
+    console.error(
+      `${root}: exists but is not a git clone (an old git-archive copy?). Not touched: pick your own <dir>, or move this one away yourself.`,
     );
-  process.exit(base === main ? 0 : 1);
-}
-
-if (base === main && existsSync(resolve(root, 'package.json'))) {
-  console.log(`${root}: up to date (origin/main ${main.slice(0, 7)}), kept`);
+    process.exit(1);
+  }
+  if (check || reset) {
+    console.error(`${root}: no clone yet (make it with bun run mock:copy -- ${dir})`);
+    process.exit(1);
+  }
+  const url = execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim();
+  execFileSync('git', ['clone', '-q', '--branch', 'main', url, root], { stdio: 'inherit' });
+  git('remote', 'set-url', '--push', 'origin', 'no-push');
+  execFileSync('bun', ['install'], { cwd: root, stdio: 'inherit' });
+  console.log(`${root}: cloned origin/main ${short(git('rev-parse', 'HEAD'))}, push disabled`);
   process.exit(0);
 }
-mkdirSync(root, { recursive: true });
-const tar = execFileSync('git', ['archive', '--format=tar', main], { maxBuffer: 1 << 30 });
-execFileSync('tar', ['-x', '-C', root], { input: tar });
-writeFileSync(baseFile, `${main}\n`);
+
+// a clone made before this rule, or by hand: push stays disabled
+if (git('remote', 'get-url', '--push', 'origin') !== 'no-push')
+  git('remote', 'set-url', '--push', 'origin', 'no-push');
+
+if (check) {
+  git('fetch', '-q', 'origin');
+  const head = git('rev-parse', 'HEAD');
+  const main = git('rev-parse', 'origin/main');
+  if (head === main) console.log(`up to date: origin/main is ${short(main)}`);
+  else
+    console.log(
+      `origin/main moved: ${short(head)} → ${short(main)} (update: bun run mock:copy -- ${dir} --reset)`,
+    );
+  process.exit(head === main ? 0 : 1);
+}
+
+if (!reset) {
+  console.log(`${root}: standing clone reused (HEAD ${short(git('rev-parse', 'HEAD'))})`);
+  process.exit(0);
+}
+
+const lock = resolve(root, 'bun.lock');
+const lockBefore = existsSync(lock) ? readFileSync(lock, 'utf8') : '';
+git('fetch', '-q', 'origin');
+git('reset', '-q', '--hard', 'origin/main');
+// -fd, not -fdx: ignored files stay (node_modules, sandbox/mocks/, shots)
+git('clean', '-q', '-fd');
+const lockAfter = existsSync(lock) ? readFileSync(lock, 'utf8') : '';
+const installed = lockBefore !== lockAfter || !existsSync(resolve(root, 'node_modules'));
+if (installed) execFileSync('bun', ['install'], { cwd: root, stdio: 'inherit' });
 console.log(
-  `${root}: ${base ? `refreshed ${base.slice(0, 7)} →` : 'made from'} origin/main ${main.slice(0, 7)}` +
-    (existsSync(resolve(root, 'node_modules'))
-      ? ' (node_modules kept)'
-      : ' (run bun install there)'),
+  `${root}: reset to origin/main ${short(git('rev-parse', 'HEAD'))}` +
+    (installed ? ' (bun install: lockfile changed)' : ''),
 );
+const mocks = resolve(root, 'sandbox/mocks');
+const left = existsSync(mocks) ? readdirSync(mocks).filter((n) => n !== '.gitkeep') : [];
+if (left.length)
+  console.log(
+    `sandbox/mocks/ still has ${left.length} file(s), kept: ${left.join(', ')}\n` +
+      'Once a mockup is decided, delete its files from sandbox/mocks/ (MOCKUP-PROTOCOL.md §3).',
+  );
