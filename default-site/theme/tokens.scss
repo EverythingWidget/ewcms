@@ -1,6 +1,6 @@
 // Colours a site's CSS may use (--palette-*, the --color-* roles, the --smart-* colours, the
 // Button modes): ewcms docs/COLORS.md. Prefer roles over palette slots; overriding is the exception.
-// This site's design tokens, its look: fonts, radius, easing and the header's height.
+// This site's design tokens, its look: fonts, radius and easing. The header's height comes from header.json's grid rows (src/render/header-rows.js).
 // The engine's chrome and widgets read them (the engine's grid, breakpoints and text styles:
 // site-core/_tokens.scss). The site owns this copy: change any value.
 
@@ -30,7 +30,6 @@
   // the body and UI text (the body, a Label, the chrome): any font, here a mono one
   --f-body: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --header-h: 76px;
   --radius: 6px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -84,10 +83,6 @@
   --type-small-min: 12px;
   --type-small-max: 12px;
   --type-small-lh: 1.5;
-
-  @media (width <= $bp-sm) {
-    --header-h: 64px;
-  }
 
   // @optional: the look's finer tokens. Each has the engine's default, shown here as a comment
   // (today's look: a theme without them looks as before); uncomment a line to change it. ewcms

@@ -73,19 +73,24 @@ test('ewcms check: a page palette and the header rows', () => {
   assert.match(checkHeaderRows({ rowsPhone: 0 }).join(''), /"rowsPhone"/);
 });
 
-test('the header rows: --header-h in grid rows; the phone follows desktop; none: the theme', () => {
-  assert.equal(headerRowsCss({}), '');
-  assert.equal(headerRowsCss(undefined), '');
-  assert.deepEqual(headerRowsOf({ rows: 8 }), { rows: 8, rowsPhone: 8 });
-  assert.equal(headerRowsCss({ rows: 8 }), ':root:root { --header-h: calc(8 * var(--grid-row)); }');
+const D8 = ':root:root { --header-h: calc(8 * var(--grid-row)); }';
+const PHONE11 = '@media (width <= 760px) { :root:root { --header-h: calc(11 * var(--grid-row)); } }';
+
+test('#79: the header rows: --header-h always in grid rows; none set: 8 on desktop, 11 on phone', () => {
+  // no rows: the defaults, 8 on desktop and 11 on phone
+  assert.equal(headerRowsCss({}), `${D8} ${PHONE11}`);
+  assert.equal(headerRowsCss(undefined), `${D8} ${PHONE11}`);
+  // only the phone's: desktop still 8
+  assert.equal(headerRowsCss({ rowsPhone: 11 }), `${D8} ${PHONE11}`);
+  assert.equal(headerRowsCss({ rowsPhone: 14 }), `${D8} @media (width <= 760px) { :root:root { --header-h: calc(14 * var(--grid-row)); } }`);
+  // only desktop's: phone still 11
+  assert.deepEqual(headerRowsOf({ rows: 8 }), { rows: 8, rowsPhone: 11 });
+  assert.equal(headerRowsCss({ rows: 6 }), `:root:root { --header-h: calc(6 * var(--grid-row)); } ${PHONE11}`);
+  // both set the same: one rule for both
+  assert.equal(headerRowsCss({ rows: 8, rowsPhone: 8 }), D8);
   assert.equal(
     headerRowsCss({ rows: 8, rowsPhone: 11 }),
     ':root:root { --header-h: calc(8 * var(--grid-row)); } @media (width <= 760px) { :root:root { --header-h: calc(11 * var(--grid-row)); } }',
-  );
-  // only the phone's: the desktop keeps the theme's height
-  assert.equal(
-    headerRowsCss({ rowsPhone: 11 }),
-    '@media (width <= 760px) { :root:root { --header-h: calc(11 * var(--grid-row)); } }',
   );
   // the phone breakpoint is $bp-sm; --grid-row is a contained section's cell
   const tokens = read('client/styles/_tokens.scss');
@@ -104,9 +109,10 @@ const content = (page = {}, header = { header: [] }) => ({
   pages: { home: { sections: [], ...page } },
 });
 
-test('the render: nothing new when unset (a site renders as before); else the head and the view', () => {
+test('the render: no palette when unset; the header rows always in the head (8 and 11 by default)', () => {
   const plain = renderRoute(route, content());
-  assert.doesNotMatch(plain.head, /page-palette|header-rows/);
+  assert.doesNotMatch(plain.head, /page-palette/);
+  assert.ok(plain.head.includes(`<style id="header-rows">\n      ${D8} ${PHONE11}\n`), plain.head);
   assert.doesNotMatch(plain.body, /data-palette/);
   const a = renderRoute(route, content({ palette: OWN }, { header: [], rows: 8, rowsPhone: 11 }));
   assert.match(
@@ -154,8 +160,8 @@ test("the editor's preview: a page's palette and the header's rows in place, no 
     document.getElementById('header-rows').textContent,
     /calc\(8 \* var\(--grid-row\)\)/,
   );
-  applyHeaderRows(document, {});
-  assert.equal(document.getElementById('header-rows'), null);
+  applyHeaderRows(document, {}); // no rows: back to the defaults, 8 and 11
+  assert.equal(document.getElementById('header-rows').textContent, `${D8} ${PHONE11}`);
   // header.json: a rows edit doesn't reload the preview, a menu edit does
   const a = { [HEADER]: { header: [{ label: 'A' }] } };
   assert.equal(
