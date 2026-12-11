@@ -1,44 +1,40 @@
-// One reset arrow: ResetArrow.svelte. Field and ColorElement use it. A hand-written
-// rotate-left reset button, or a second copy of its look (.field__reset / .color-element__role-reset), fails.
-import { test } from 'node:test';
+// ResetArrow: the one reset button. Its slot is always there, so turning a reset on or off never
+// shifts its row: off it is hidden from the keyboard and screen readers, on it is a button that
+// reverts.
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import { svelteNames } from './helpers/svelte-files.mjs';
+import { cleanup, document, load, window } from './helpers/dom.mjs';
 
-const read = (f) => readFileSync(f, 'utf8');
-const dir = 'src/editor/svelte/';
+let mount;
+let flushSync;
+let ResetArrow;
 
-test('the reset arrow is ResetArrow.svelte; Field and ColorElement use it', () => {
-  const arrow = read(dir + 'controls/ResetArrow.svelte');
-  assert.match(arrow, /class=\{\['reset-arrow', shown && 'is-on'\]\}/);
-  assert.match(arrow, /fa-rotate-left/);
-  assert.match(arrow, /width:\s*var\(--reset-size, 16px\);/);
-  assert.match(read(dir + 'fields/Field.svelte'), /import ResetArrow from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ResetArrow\.svelte'/);
-  assert.match(read(dir + 'fields/ColorElement.svelte'), /import ResetArrow from '(?:\.\/|\.\.\/(?:[\w-]+\/)*)ResetArrow\.svelte'/);
+before(async () => {
+  ({ Component: ResetArrow, mount, flushSync } = await load('ResetArrow.svelte'));
+});
+after(cleanup);
+
+function setup(props) {
+  const target = document.createElement('div');
+  document.body.append(target);
+  const clicks = [];
+  mount(ResetArrow, { target, props: { label: 'Reset size', onclick: () => clicks.push('reset'), ...props } });
+  flushSync();
+  return { button: target.querySelector('button'), clicks };
+}
+
+test('on: a focusable button that reverts when clicked', () => {
+  const { button, clicks } = setup({ shown: true });
+  assert.equal(button.getAttribute('tabindex'), '0');
+  assert.equal(button.getAttribute('aria-hidden'), null);
+  assert.equal(button.getAttribute('aria-label'), 'Reset size');
+  button.dispatchEvent(new window.Event('click', { bubbles: true }));
+  assert.deepEqual(clicks, ['reset']);
 });
 
-test('no hand-written reset copy outside ResetArrow', () => {
-  const files = svelteNames().filter((f) => f.endsWith('.svelte') && f !== 'controls/ResetArrow.svelte');
-  const copies = [];
-  for (const f of files) {
-    const s = read(dir + f);
-    if (/\.field__reset\b|\.color-element__role-reset\b/.test(s)) copies.push(f + ' styles');
-    // a raw button whose icon is rotate-left, the reset arrow
-    if (/<button[\s\S]{0,400}fa-rotate-left/.test(s)) copies.push(f + ' markup');
-  }
-  assert.deepEqual(copies, []);
-});
-
-// from field-reset.test.mjs: the reset slot's 24px is always reserved at the end of the label
-// row, hidden when off, so turning the reset on or off doesn't shift the row
-test("a field's revert keeps its space when the slot is used, hidden and unfocusable when off", () => {
-  const field = read(dir + 'fields/Field.svelte');
-  const arrow = read(dir + 'controls/ResetArrow.svelte');
-  assert.match(field, /\{#if reset\}/);
-  assert.match(field, /<ResetArrow\n\s+shown=\{reset\.on\}/);
-  assert.match(arrow, /tabindex=\{shown \? 0 : -1\}/);
-  assert.match(arrow, /visibility: hidden;/);
-  assert.match(arrow, /&\.is-on \{[^}]*visibility: visible;/);
-  // rendered only when on, the row would shift
-  assert.doesNotMatch(field, /\{#if reset\?\.on\}/);
+test('off: still in the row, but out of the tab order and hidden from screen readers', () => {
+  const { button } = setup({ shown: false });
+  assert.ok(button, 'the slot stays in the row');
+  assert.equal(button.getAttribute('tabindex'), '-1');
+  assert.equal(button.getAttribute('aria-hidden'), 'true');
 });

@@ -1,0 +1,507 @@
+// Single-source guards: each editor building block is written in one place. Outside its owner no
+// component (and not editor.scss) writes its markup, its styles or a second copy of its behaviour.
+// One table of rules, scanned over every .svelte file under src/editor/svelte (all area folders),
+// then the guards that need their own scan: raw <button>s, button looks, raw durations and
+// opacities, row-action colours, switch names. A scan that finds no file fails, so a moved folder
+// cannot turn a guard into a pass that checks nothing.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { svelteNames } from './helpers/svelte-files.mjs';
+
+const read = (f) => readFileSync(f, 'utf8');
+const DIR = 'src/editor/svelte/';
+const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const markup = (s) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+const styles = (s) => noComments((s.match(/<style[\s\S]*?<\/style>/) || [''])[0]);
+
+const FILES = svelteNames().filter((f) => f.endsWith('.svelte'));
+const SOURCES = FILES.map((f) => ({ name: f, text: read(DIR + f) }));
+const EDITOR_SCSS = noComments(read('src/editor/styles/editor.scss'));
+
+test('the scan sees the editor components, in every area folder', () => {
+  assert.ok(FILES.length > 100, `only ${FILES.length} .svelte files under ${DIR}`);
+  const folders = new Set(FILES.map((f) => f.split('/')[0]));
+  assert.ok(folders.size >= 10, `only ${folders.size} area folders: ${[...folders].join(', ')}`);
+});
+
+// owners: the files that may write it. in: scan only these files. markup / style / raw: patterns
+// that must not match outside the owners (markup and style are the file's template and <style>
+// block, raw the whole file); scss: patterns that must not match editor.scss.
+const RULES = [
+  {
+    name: 'the busy spinner is drawn by BusyIndicator only',
+    owners: ['shell/BusyIndicator.svelte'],
+    markup: [/busy__spinner/, /fa-spinner/],
+    style: [/\.busy\b|busy-spin/],
+  },
+  {
+    name: 'the colour picker opens through ColorPickerPopover only',
+    owners: ['fields/ColorPickerPopover.svelte'],
+    markup: [/<ColorPicker[\s>]/],
+  },
+  {
+    name: 'ColorSlot and ColorElement leave the colour undo hold to ColorPickerPopover',
+    in: ['fields/ColorSlot.svelte', 'fields/ColorElement.svelte'],
+    raw: [/store\?\.hold|store\.hold\(/, /store\?\.release|store\.release\(/],
+  },
+  {
+    name: 'option lists are Dropdown: no .select__list, Style list shell or self-placed listbox',
+    owners: ['controls/Dropdown.svelte', 'controls/Popover.svelte'],
+    markup: [/class="select__list"/, /class=\{\['select__list'/, /class="widget-toolbar__menu"/],
+    style: [/\.select__list\s*\{/],
+    check: ({ markup: m, style: css }) =>
+      /role="listbox"/.test(m) && (/popover="manual"/.test(m) || /position:\s*fixed/.test(css))
+        ? 'a hand-written floating listbox shell'
+        : undefined,
+  },
+  {
+    name: 'a field error is ErrorRow: no reserved error slot, no hand-written error line',
+    markup: [/error-slot/, /class="[^"]*widget-toolbar__err/],
+    style: [/\.error-slot\b/, /\.widget-toolbar__err\b/],
+  },
+  {
+    name: 'a .field group is made by Field only',
+    owners: ['fields/Field.svelte'],
+    markup: [
+      /class="[^"]*(?<![\w-])field(?![\w-])[^"]*"/,
+      /class=\{\[[^\]]*['"]field['"]/,
+      /class="[^"]*\btf__(?:name|lead)\b/,
+    ],
+  },
+  {
+    name: 'a .field__label row is made by Field only (and the Source card)',
+    owners: ['fields/Field.svelte', 'sources/SourceField.svelte'],
+    markup: [/class="[^"]*\bfield__label\b/, /['"]field__label['"]/],
+  },
+  {
+    name: 'no component styles a Field label row of its own',
+    owners: ['fields/Field.svelte'],
+    // (the Scroll backdrop's off state only dims its labels' colour)
+    style: [/\.field(?:__label|__lead|__name)?\s*[{,]/],
+    prepare: (css) => css.replace(/\.scroll-backdrop--off :global\([^{]*\{/g, ''),
+  },
+  {
+    name: 'hint markup and .hint rules are Hint only',
+    owners: ['controls/Hint.svelte'],
+    markup: [/class="(?:[^"]* )?hint(?![\w-])/, /class=\{\[[^\]]*['"](?:[^'"]* )?hint(?![\w-])/],
+    style: [/\.hint\b/],
+    scss: [/\.hint\b/],
+  },
+  {
+    name: 'the help note shell is InfoHelp on Popover only',
+    owners: ['controls/InfoHelp.svelte', 'controls/Popover.svelte'],
+    markup: [/class="info-help__note"/],
+    style: [/\.info-help__note\b/, /--c-help-note/],
+    raw: [/const W = 232/],
+  },
+  {
+    name: 'a .field__input element is made by Input only',
+    owners: ['controls/Input.svelte'],
+    check: ({ markup: m }) => {
+      for (const t of m.matchAll(/<(input|textarea|div)\b([^>]*?)\/?>/gs))
+        if (/\btf__input\b/.test(t[2])) return `a hand-written <${t[1]}> with tf__input`;
+      if (/<(div|span)\b[^>]*contenteditable[^>]*field__input/.test(m)) return 'a contenteditable field__input';
+    },
+  },
+  {
+    name: 'the ⋯ menu is a Popover: no placeMenu(), no .more shell',
+    owners: ['sections/SectionToolbar.svelte', 'controls/Popover.svelte'],
+    markup: [/function placeMenu\s*\(/, /r\.bottom \+ 4/],
+    style: [/\.more\s*\{/],
+  },
+  {
+    name: 'a page row and its parts are PageRow only',
+    owners: ['content/PageRow.svelte'],
+    markup: [/class="page-row"|['"]prow['"]|class="page-row__(lead|open|title|path)/],
+    style: [/\.page-row(__lead|__open|__title|__path|__grip|__pin|__dot)?\s*\{/],
+  },
+  {
+    name: "a list's drop line is the drop-line mixin",
+    style: [/is-drop-(before|after)::(before|after)/],
+  },
+  {
+    name: 'the reset arrow is ResetArrow only',
+    owners: ['controls/ResetArrow.svelte'],
+    raw: [/\.field__reset\b|\.color-element__role-reset\b/, /<button[\s\S]{0,400}fa-rotate-left/],
+  },
+  {
+    name: 'segmented groups are SegmentedControl: no seg / hset markup, no look of their own',
+    owners: ['controls/SegmentedControl.svelte'],
+    markup: [
+      /class="[^"]*\b(?:seg|hset)(?:__btn)?\b/,
+      /class=\{\[[^\]]*['"](?:seg|hset)(?:__btn)?\b/,
+    ],
+    scss: [],
+    check: ({ style: css }) => {
+      const LOOK = /\b(?:background|box-shadow|border|padding|color|height|width|font-size)\b/;
+      const clean = css.replace(/\.scroll-backdrop--off :global\([^{]*\{[^}]*\}/g, '');
+      for (const m of clean.matchAll(/([^{}]*\.(?:seg|hset)(?:__btn|--\w+)?\b[^{}]*)\{([^}]*)\}/g))
+        if (LOOK.test(m[2])) return `a look for ${m[1].trim()}`;
+    },
+  },
+  {
+    name: 'a switch is Switch only: no switch markup or .switch rules, no checkbox used as one',
+    owners: ['controls/Switch.svelte'],
+    markup: [/<input[^>]*role="switch"/, /class="[^"]*\bswitch\b/, /class=\{\[[^\]]*['"]switch\b/],
+    style: [/\.switch\b/],
+    scss: [/\.switch\b/],
+  },
+  {
+    name: 'a checkbox is not used as a switch',
+    owners: ['dialogs/PublishDialog.svelte', 'controls/Switch.svelte'],
+    markup: [/type="checkbox"/],
+  },
+  {
+    name: 'card chrome markup (bar, body, foot) is Card only',
+    owners: ['controls/Card.svelte'],
+    markup: [
+      /class=\{\['(?:card|collapsible)__(?:bar|clip|inner|foot|toggle|title|head)/,
+      /class="(?:card|collapsible)__(?:bar|clip|inner|foot|toggle|title|head)/,
+    ],
+  },
+  {
+    name: 'motion, entrance and backdrop components use Field: no .f chrome, no type="range"',
+    in: [
+      'animations/MotionField.svelte',
+      'widgets/WidgetMotion.svelte',
+      'animations/AnimEditor.svelte',
+      'animations/MotionGroups.svelte',
+      'animations/EntranceCurtain.svelte',
+      'animations/EntranceFade.svelte',
+      'animations/EntrancePageCurtain.svelte',
+      'animations/EntranceCard.svelte',
+      'animations/EntranceCurtainTimeline.svelte',
+      'content/ScrollBackdrop.svelte',
+      'content/ScrollBackdropCard.svelte',
+      'content/PageMotionPanel.svelte',
+      'animations/AnimationsPanel.svelte',
+    ],
+    markup: [/class="[^"]*\bf\b[^"]*"/, /class=\{\[[^\]]*['"]f['"]/, /\bf__[a-z]/, /type="range"/],
+  },
+  {
+    name: 'a settings pop-up is SettingsPopup: no drag, placement, header, Locate or close of its own',
+    owners: ['controls/SettingsPopup.svelte'],
+    raw: [/popup\.(place|drag)\(/],
+  },
+  {
+    name: 'a click-to-open row with a chevron is ListItemRow (or one of the rows that stay their own)',
+    owners: [
+      'controls/ListItemRow.svelte',
+      'widgets/WidgetRow.svelte',
+      'content/PagesList.svelte',
+      'controls/Collapsible.svelte',
+      'fields/ColorElement.svelte',
+      'animations/EntranceCurtain.svelte',
+    ],
+    markup: [/fa-chevron-right/],
+  },
+];
+
+for (const rule of RULES)
+  test(rule.name, () => {
+    const scope = SOURCES.filter((s) => (rule.in ? rule.in.includes(s.name) : !rule.owners?.includes(s.name)));
+    if (rule.in) assert.equal(scope.length, rule.in.length, 'a file the rule names is gone');
+    for (const o of rule.owners ?? []) assert.ok(FILES.includes(o), `owner ${o} is gone: fix the rule`);
+    assert.ok(scope.length > 0, 'the rule scanned no file');
+    const problems = [];
+    for (const { name, text } of scope) {
+      const parts = { markup: markup(text), style: (rule.prepare ?? ((x) => x))(styles(text)), raw: text };
+      for (const kind of ['markup', 'style', 'raw'])
+        for (const re of rule[kind] ?? []) if (re.test(parts[kind])) problems.push(`${name}: ${kind} ${re}`);
+      const why = rule.check?.(parts);
+      if (why) problems.push(`${name}: ${why}`);
+    }
+    for (const re of rule.scss ?? []) if (re.test(EDITOR_SCSS)) problems.push(`editor.scss: ${re}`);
+    assert.deepEqual(problems, []);
+  });
+
+test('every <Switch> has a name: a label or labelledby', () => {
+  let seen = 0;
+  for (const { name, text } of SOURCES)
+    for (const tag of markup(text).match(/<Switch\b[^>]*>/g) ?? []) {
+      seen++;
+      assert.match(tag, /(?:\{label\}|\blabel=|\blabelledby=)/, `${name}: ${tag} has no name`);
+    }
+  assert.ok(seen >= 6, `only ${seen} <Switch> found: the pattern broke`);
+});
+
+// Raw <button>: only inside another control, each file with a reason.
+{
+const DIR = 'src/editor/svelte';
+// file → why a raw <button> is allowed there
+const RAW_BUTTON_ALLOW = {
+  'controls/Button.svelte': 'the primitive: its root is the native button',
+  'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
+  'content/PageRow.svelte': 'the page row: its open button and grip',
+  'animations/AnimLibrary.svelte': 'animations section, later pass',
+  'widgets/WidgetRow.svelte': 'widget list row (.widget-row__card), out of scope',
+  'controls/Tabs.svelte': 'inner parts of the tab list',
+  'controls/SegmentedControl.svelte': 'inner segment options',
+  'controls/Select.svelte': 'the combobox trigger, inner control chrome',
+  'controls/Card.svelte': 'title bar toggle when a Collapsible passes toggle',
+  'controls/Collapsible.svelte': 'the open/close caret',
+  'controls/ListItemRow.svelte': 'the row main button and its grip',
+  'fields/ListField.svelte': 'the row grip',
+  'controls/InfoHelp.svelte': 'the help trigger that opens the note, inner control',
+  'fields/ColorElement.svelte':
+    'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
+  'fields/ColorSlot.svelte': 'the colour well / picker thumb',
+  'fields/Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
+  'fields/Position.svelte': 'the position picker toggle and its grid cells',
+  'animations/EasePicker.svelte': 'the ease picker toggle and its option cells',
+  'dialogs/MediaDialog.svelte': 'media picker tiles',
+  'dialogs/WidgetsDialog.svelte': 'widget-type picker tiles',
+  'sources/SourceField.svelte': 'the field trigger, like Select’s combobox',
+  'animations/EntranceCurtainTimeline.svelte': 'the timeline drag handle',
+  'animations/EntranceCurtain.svelte': 'the disclosure toggle, like Collapsible',
+  'content/PageHead.svelte': 'crumbs and the preview picker (unique typography chrome, not a generic action)',
+  'dialogs/ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
+  'animations/MotionElements.svelte': 'list rows and a 16px field-style reset',
+};
+
+
+function files(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) return files(p);
+    return e.name.endsWith('.svelte') ? [p] : [];
+  });
+}
+
+
+test('every raw <button> is inside an allowlisted control, each with a reason', () => {
+  const hits = [];
+  const seen = new Set();
+  for (const p of files(DIR)) {
+    const name = p.slice(DIR.length + 1);
+    const n = (markup(readFileSync(p, 'utf8')).match(/<button\b/g) || []).length;
+    if (!n) continue;
+    seen.add(name);
+    if (!RAW_BUTTON_ALLOW[name]) hits.push(`${name}: ${n} raw <button> (not allowlisted)`);
+  }
+  assert.deepEqual(hits, []);
+  const missing = Object.keys(RAW_BUTTON_ALLOW).filter((f) => !seen.has(f));
+  assert.deepEqual(missing, [], 'allowlist entry with no raw <button> (drop it or fix the scan)');
+  for (const [f, reason] of Object.entries(RAW_BUTTON_ALLOW)) {
+    assert.ok(typeof reason === 'string' && reason.trim(), `${f}: needs a one-line reason`);
+  }
+});
+}
+
+// Button looks (fill, colour, border, radius, height, font) are written in Button.svelte only.
+{
+// Styles outside Button.svelte that reach a .button but are not a button look: row reveal
+// (the row's buttons fade in with the row, shared with its grip) and focus rings of a row box.
+// file → selector fragment → why
+function walkFiles(dir, out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === 'node_modules' || e.name === 'mocks') continue;
+      walkFiles(p, out);
+    } else if (/\.(svelte|scss|css|js|mjs|md)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+const LOOK_ALLOW = {
+  'src/editor/styles/editor.scss': {
+    button: 'the base reset (button, input, textarea): font and color from the parent',
+  },
+  'src/editor/svelte/controls/ListItemRow.svelte': {
+    '.list-item-row :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item-row :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
+  },
+  'src/editor/svelte/content/PageRow.svelte': {
+    '> :global(.button)': 'page rows (.page-row): the row\'s buttons show with the row, as its grip',
+  },
+  'sandbox/kit/SectionCard.svelte': {
+    '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
+    '.kit-card :global(.widget-row__card.kit-hover > .button)': 'sandbox kit: draws a widget row hovered',
+  },
+  'src/editor/svelte/widgets/WidgetToolbar.svelte': {
+    '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
+    '.widget-toolbar__auto.is-on': 'toolbar toggle on-state (Auto height): kept as it was',
+  },
+};
+
+
+test('no hand-written button look outside Button.svelte', () => {
+  // placement (margin, flex, position, align, width) may live with the caller; a look
+  // (fill, text color, border, shadow, radius, height, opacity, font) belongs to Button.
+  // Also a raw `button {` rule (a hand-written pill the .button scan missed).
+  const look =
+    /(?:^|[\s;{])(background(?:-color)?|color|border(?:-[a-z]+)?|box-shadow|border-radius|height|min-height|opacity|font(?:-[a-z]+)?|text-transform|letter-spacing|padding(?:-[a-z]+)?)\s*:/;
+  const isBtn = (sel) =>
+    /\.button\b/.test(sel) || /(?:^|[\s>+~])button(?:$|[\s.:#[>+~])/.test(sel);
+  const hits = [];
+  const used = new Set();
+  for (const p of [...walkFiles('src/editor'), ...walkFiles('sandbox/kit')]) {
+    if (p.endsWith('controls/Button.svelte')) continue;
+    const s = readFileSync(p, 'utf8');
+    const styles = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
+    if (p.endsWith('.scss') || p.endsWith('.css')) styles.push(s);
+    for (const css of styles) {
+      const clean = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+      // innermost blocks only: a selector list is the text between the previous brace and this one
+      for (const m of clean.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+        const selectors = m[1]
+          .split(',')
+          .map((x) => x.trim().replace(/\s+/g, ' '))
+          .filter(isBtn);
+        if (!selectors.length || !look.test(m[2])) continue;
+        for (const sel of selectors) {
+          const allowed = Object.keys(LOOK_ALLOW[p] || {}).find((k) => sel.includes(k));
+          if (allowed) used.add(`${p}|${allowed}`);
+          else hits.push(`${p}: ${sel}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(hits, []);
+  const stale = [];
+  for (const [p, sels] of Object.entries(LOOK_ALLOW))
+    for (const k of Object.keys(sels)) if (!used.has(`${p}|${k}`)) stale.push(`${p}: ${k}`);
+  assert.deepEqual(stale, [], 'allowlist entry no longer matches a rule');
+});
+}
+
+// Raw opacity values in the editor styles are 0, 1, --o-disabled or --o-dim.
+{
+const read = (f) => readFileSync(f, 'utf8');
+
+function files(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) return files(p);
+    return /\.(svelte|scss)$/.test(e.name) ? [p] : [];
+  });
+}
+
+function noComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+}
+
+function styleOf(src, file) {
+  if (file.endsWith('.scss')) return src;
+  return [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+}
+
+const ALLOWED = new Set(['0', '1', 'var(--o-disabled)', 'var(--o-dim)']);
+
+// file, a fragment of the innermost selector, the value, why
+const ALLOW = [];
+
+const PROP = /(?:^|[\s;{])opacity\s*:\s*([^;}]+)/g;
+
+
+test('no raw opacity in src/editor svelte/scss other than 0, 1, --o-disabled or --o-dim', () => {
+  const hits = [];
+  const used = new Set();
+  for (const f of files('src/editor')) {
+    const css = noComments(styleOf(read(f), f));
+    for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+      const sel = m[1].replace(/\s+/g, ' ').trim();
+      const body = m[2];
+      for (const p of body.matchAll(PROP)) {
+        const value = p[1].trim();
+        if (ALLOWED.has(value)) continue;
+        const allow = ALLOW.find((a) => a.file === f && a.value === value && sel.includes(a.sel));
+        if (allow) {
+          used.add(`${allow.file}|${allow.sel}|${allow.value}`);
+          continue;
+        }
+        hits.push(`${f}: ${sel || '(block)'} { opacity: ${value} }`);
+      }
+    }
+  }
+  assert.deepEqual(hits, []);
+  const stale = ALLOW.filter((a) => !used.has(`${a.file}|${a.sel}|${a.value}`)).map(
+    (a) => `${a.file}: ${a.sel} ${a.value}`,
+  );
+  assert.deepEqual(stale, [], 'allowlist entry no longer matches a rule');
+  for (const a of ALLOW) {
+    assert.ok(typeof a.why === 'string' && a.why.trim(), `${a.file}: needs a one-line reason`);
+  }
+});
+}
+
+// Durations in the editor styles and motion code are the --dur-* tokens.
+{
+
+const read = (f) => readFileSync(f, 'utf8');
+
+function files(dir, ext) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) return files(p, ext);
+    return ext.test(e.name) ? [p] : [];
+  });
+}
+
+/** Strip // and /* * / comments so a tick-mark comment's 0.5s is not a hit. */
+function noComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+}
+
+function styleOf(src, file) {
+  if (file.endsWith('.scss')) return src;
+  return [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+}
+
+const RAW = /(?:^|[^\w-])(?:transition|animation)(?:-duration)?\s*:[^;{}]*?(?<![\w-])(\d*\.?\d+)s\b/gi;
+
+test('no raw <n>s duration in a transition or animation in src/editor svelte/scss', () => {
+  const hits = [];
+  for (const f of files('src/editor', /\.(svelte|scss)$/)) {
+    if (f === 'src/editor/styles/_tokens.scss') continue;
+    const css = noComments(styleOf(read(f), f));
+    for (const m of css.matchAll(RAW)) hits.push(`${f}: ${m[0].trim().slice(0, 80)}`);
+  }
+  assert.deepEqual(hits, []);
+});
+
+test('no raw duration in the editor motion code (GSAP: duration: 0.35)', () => {
+  // WidgetMotion's GSAP is GSAP's own default for the site's animations, not editor chrome motion
+  const SITE_ANIMATION_DEFAULTS = ['src/editor/svelte/widgets/WidgetMotion.svelte'];
+  const hits = [];
+  for (const f of files('src/editor', /\.(js|svelte)$/)) {
+    if (SITE_ANIMATION_DEFAULTS.includes(f)) continue;
+    let src = noComments(read(f));
+    if (f.endsWith('.svelte')) src = src.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '');
+    for (const m of src.matchAll(/\bduration:\s*(?:(?!0\b)\d*\.?\d+\b|['"]\d*\.?\d+m?s['"])/g)) hits.push(`${f}: ${m[0]}`);
+  }
+  assert.deepEqual(hits, []);
+});
+}
+
+// A list row's action buttons rest faint through the row-actions mixin; no copy of its colour.
+{
+test('no hand-written row-action button color outside the mixin', () => {
+  const files = [
+    ...svelteNames()
+      .filter((f) => f.endsWith('.svelte'))
+      .map((f) => 'src/editor/svelte/' + f),
+    ...readdirSync('src/editor/styles')
+      .filter((f) => f.endsWith('.scss') && f !== '_mixins.scss')
+      .map((f) => 'src/editor/styles/' + f),
+  ];
+  const copies = [];
+  for (const f of files) {
+    const css = read(f)
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '')
+      .replace(/@include row-actions\([^)]*\)/g, '');
+    for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+      const sel = m[1];
+      const body = m[2];
+      if (!/\.button\b/.test(sel)) continue;
+      if (!/color\s*:\s*var\(--c-text-faint\)/.test(body)) continue;
+      copies.push(`${f}: ${sel.trim().replace(/\s+/g, ' ').slice(0, 120)}`);
+    }
+  }
+  assert.deepEqual(copies, []);
+});
+}

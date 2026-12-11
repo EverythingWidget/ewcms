@@ -2,7 +2,7 @@ import { plural } from './lib/format.js';
 
 export const COMING_SOON = 'Coming soon';
 
-// `at` is how an area is named in the editor's URL (?edit&at=<name>[/<sub>], src/editor/svelte/at.js):
+// `at` is how an area is named in the editor's URL (?edit&at=<name>[/<sub>], src/editor/svelte/state/at.js):
 //   name   the `at` of the area (the Pages list)
 //   edit   a second name for the same panel in edit mode (a page open: `page`)
 //   field  the ui state its sub-place lives in (a path into `ui`), subs the names it takes

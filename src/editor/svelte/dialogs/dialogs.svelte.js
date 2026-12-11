@@ -140,7 +140,7 @@ const targetFile = (t) =>
 
 /**
  * The dialogs that show something have a URL: `?edit&at=<place>&dialog=<at>[/<param>…]`, read by
- * src/editor/svelte/at.js. A dialog that confirms or runs an action (Publish, Add page, Make synced,
+ * src/editor/svelte/state/at.js. A dialog that confirms or runs an action (Publish, Add page, Make synced,
  * Unsaved edits, Save failed, First run, a delete confirm) has none, so a reload never reopens a
  * half-done action. Each entry declares its own:
  *   dialog   its name in the open list above (the URL shows the top one that has an entry)
