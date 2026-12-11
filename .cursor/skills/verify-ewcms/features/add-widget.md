@@ -18,7 +18,7 @@ A user adds a widget to a section from the picker dialog. It appears in the pane
 Preconditions: `doctor.mjs` says `READY`; the About page has no `map` widget.
 
 - **Pick a widget.** `bun .cursor/skills/verify-ewcms/scripts/drive.mjs add-widget` opens About, clicks the panel row `Quote` (`button.widget-row__open`). The `Add widget to this section` button appears.
-- **Open the picker.** Click it. `dialog[aria-label^="Add widget"]` lists the tiles (`.widgets-modal__tile`).
+- **Open the picker.** Click it. `dialog[aria-label^="Add widget"]` lists the tiles (`.widgets-dialog__tile`).
 - **Add.** Click the `Map` tile. The dialog closes; the status line reads `Unsaved changes`.
 - **Save and proof.** Control+S, wait for the toast. `after-en_pages_pag-lyos.json` has one more widget than `before-…` (10 → 11 across all sections), the last one with `"type": "map"`.
 

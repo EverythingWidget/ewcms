@@ -141,7 +141,7 @@ const JOURNEYS = {
     const dlg = t.page.locator('dialog[aria-label^="Add widget"]');
     await t.shoot('add-widget-dialog');
     t.before(file);
-    await dlg.locator('.widgets-modal__tile', { hasText: 'Map' }).click();
+    await dlg.locator('.widgets-dialog__tile', { hasText: 'Map' }).click();
     await dlg.waitFor({ state: 'hidden' });
     await t.shoot('map-added-unsaved');
     await t.page.keyboard.press('Control+s');
