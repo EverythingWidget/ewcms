@@ -190,7 +190,7 @@ kbd {
 
 .grp__title {
   @include row(var(--space-2));
-  margin: 0 0 var(--space-3);
+  margin: 0;
   min-height: 24px;
   color: var(--c-text-quiet);
   font-size: var(--fs-sm);
@@ -337,7 +337,6 @@ kbd {
 .ease__custom {
   grid-column: 1 / -1;
   min-width: 0;
-  margin-top: var(--space-1);
   background: var(--field-bg);
   border: 0;
   border-radius: var(--radius-md);
@@ -582,7 +581,7 @@ dialog.modal__box {
 }
 
 .modal__title {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   font-family: var(--f-display);
   font-weight: var(--fw-regular);
   font-size: var(--fs-3xl);

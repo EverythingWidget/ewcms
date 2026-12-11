@@ -473,7 +473,7 @@
 
   .header-part__heights {
     @include stack(var(--space-1));
-    margin: var(--space-3) 0 0;
+    margin: 0;
     padding: 0;
     @include muted;
     list-style: none;

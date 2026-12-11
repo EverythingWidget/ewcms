@@ -149,7 +149,7 @@
   @use '../styles/mixins' as *;
 
   .page-head {
-    @include stack(0);
+    @include stack(var(--space-1));
     flex: none;
     padding: var(--space-3) var(--space-3) var(--space-2);
   }
@@ -205,7 +205,6 @@
     align-self: start;
     max-width: 100%;
     height: 24px;
-    margin-top: var(--space-1);
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
@@ -258,7 +257,4 @@
     }
   }
 
-  :global(.page-head__problem) {
-    margin: var(--space-1) 0 0;
-  }
 </style>

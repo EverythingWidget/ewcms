@@ -35,10 +35,6 @@
 </div>
 
 <style lang="scss">
-  .pub-files {
-    margin-bottom: var(--space-4);
-  }
-
   .pub-files__group {
     margin: var(--space-3) 0 var(--space-1);
     font-weight: var(--fw-medium);

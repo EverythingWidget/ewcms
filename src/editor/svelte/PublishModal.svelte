@@ -227,7 +227,6 @@
 
   .publish-modal__save {
     @include row(var(--space-3));
-    margin: 0 0 var(--space-4);
     padding: var(--space-3);
     border-radius: var(--radius-lg);
     background: var(--amber-300-a08);
@@ -251,7 +250,7 @@
 
   .publish-modal__ok {
     font-size: var(--fs-lg);
-    margin: var(--space-3) 0 var(--space-2);
+    margin: 0;
     color: var(--c-success);
 
     a {
@@ -268,12 +267,7 @@
     word-break: break-all;
   }
 
-  :global(.publish-modal__note) {
-    margin-top: var(--space-2);
-  }
-
   :global(.publish-modal__files) {
-    margin: 0 0 var(--space-4);
 
     p {
       margin: 0 0 var(--space-2);
@@ -285,7 +279,6 @@
   }
 
   .publish-modal__out {
-    margin: var(--space-2) 0 0;
     padding: var(--space-3);
     max-height: 180px;
     overflow: auto;

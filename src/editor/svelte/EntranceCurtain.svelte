@@ -142,13 +142,8 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  :global(.entrance-curtain__note) {
-    margin: var(--space-2) 0 0;
-  }
-
   .entrance-curtain__box {
     position: relative;
-    margin: 0 0 var(--space-4);
     padding: var(--space-2) 0 0;
     border-radius: var(--radius-lg);
     @include surface(var(--c-card), $quiet: 45%);

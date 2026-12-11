@@ -143,7 +143,6 @@
 
   .about-modal__update-bar {
     height: 4px;
-    margin-top: var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--field-bg);
     overflow: hidden;
@@ -159,7 +158,6 @@
 
   .about-modal__update-list,
   .about-modal__update-log {
-    margin: var(--space-2) 0 0;
     padding: var(--space-3);
     border-radius: var(--radius-md);
     background: var(--field-bg);
@@ -195,7 +193,6 @@
   .about-modal__update-btns {
     display: flex;
     gap: var(--space-1);
-    margin-top: var(--space-3);
 
     :global(.button) {
       flex: 1;

@@ -151,13 +151,13 @@
   @use '../styles/mixins' as *;
 
   .anim-editor__head {
-    @include stack(var(--space-1));
+    @include stack(var(--space-3));
     margin-bottom: var(--space-3);
     justify-items: start;
   }
 
   .anim-editor__title {
-    margin: var(--space-2) 0 0;
+    margin: 0;
     font-family: var(--f-display);
     font-weight: var(--fw-regular);
     font-size: var(--fs-3xl);

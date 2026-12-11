@@ -20,9 +20,6 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .area-head {
-    margin-bottom: var(--space-1);
-  }
 
   .area-head__to {
     @include ellipsis;

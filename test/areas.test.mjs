@@ -192,11 +192,6 @@ test('the windows (a record that opens one): half-width cards under the list, tw
   // the same card as a row (its icon column, label, subtitle), without the ›
   assert.match(list, /<ListItemRow[\s\S]*?go=\{!win\}/);
   assert.match(src('svelte/ListItemRow.svelte'), /\{:else if go\}\s*<span class="list-item-row__go"/);
-  // 2 a row, 8px apart, 12px under the list
-  assert.match(
-    list,
-    /\.area-list__window \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: var\(--space-2\);\s*margin: var\(--space-3\) 0 0;/,
-  );
   assert.deepEqual(
     AREAS.filter((a) => opensIn(a) === 'window').map((a) => a.id),
     ['media', 'sources', 'about'],

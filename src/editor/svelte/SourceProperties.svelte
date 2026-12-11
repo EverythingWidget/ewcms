@@ -260,7 +260,6 @@
   .source-properties__detail-head {
     @include row(var(--space-3));
     min-height: var(--size-control);
-    margin-bottom: var(--space-1);
 
     .source-properties__item-title {
       flex: 1;

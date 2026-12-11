@@ -416,7 +416,6 @@
 
   .theme-panel__styles {
     @include stack(var(--space-5));
-    margin-top: var(--space-3);
   }
 
   .theme-panel__style-name {
@@ -442,7 +441,7 @@
 
   .theme-panel__widths {
     @include stack(var(--space-1));
-    margin: var(--space-3) 0 0;
+    margin: 0;
     padding: 0;
     @include muted;
     list-style: none;

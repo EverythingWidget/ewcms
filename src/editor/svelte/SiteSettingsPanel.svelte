@@ -261,7 +261,6 @@
 <style lang="scss">
   :global(.lang-note) {
     min-height: var(--size-row);
-    margin: var(--space-1) 0 0;
   }
 
   .site-settings-panel__cookie-fields {

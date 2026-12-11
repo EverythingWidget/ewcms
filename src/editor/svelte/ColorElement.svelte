@@ -557,6 +557,7 @@
   }
 
   .color-element__role {
+    @include stack(var(--space-1));
     position: relative;
     padding-left: var(--space-3);
   }
@@ -690,7 +691,7 @@
 
   .color-element__role-contrast {
     @include ellipsis;
-    margin: var(--space-1) 0 0;
+    margin: 0;
     color: var(--c-text-faint);
     font-size: var(--fs-xs);
     line-height: var(--lh-16);
@@ -724,7 +725,6 @@
   .color-element__role-ctl {
     display: flex;
     height: var(--size-control);
-    margin-bottom: var(--space-1);
   }
 
   .color-element__role-ctl > :global(.color-element__role-mode) {

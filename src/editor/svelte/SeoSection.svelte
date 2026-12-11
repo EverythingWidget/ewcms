@@ -189,7 +189,6 @@
   .seo-section__img {
     width: 100%;
     aspect-ratio: 1.91;
-    margin-bottom: var(--space-2);
     object-fit: cover;
   }
 

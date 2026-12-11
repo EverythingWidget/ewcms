@@ -438,7 +438,6 @@
   .pages-list__head {
     @include row(var(--space-2));
     height: var(--size-control);
-    margin-top: var(--space-2);
     padding-right: var(--space-1);
   }
 

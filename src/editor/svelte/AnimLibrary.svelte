@@ -94,6 +94,10 @@
 <style lang="scss">
   @use '../styles/mixins' as *;
 
+  .anim-library {
+    @include stack(var(--space-3));
+  }
+
   .anim-library__head {
     display: grid;
     align-items: center;
@@ -102,7 +106,6 @@
       '. title'
       '. path';
     gap: var(--space-1) var(--space-2);
-    margin-bottom: var(--space-3);
   }
 
   .anim-library__title {

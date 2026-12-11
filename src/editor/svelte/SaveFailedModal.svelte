@@ -24,7 +24,7 @@
 
 <style>
   .save-failed-modal__msg {
-    margin: 0 0 var(--space-2);
+    margin: 0;
     overflow-wrap: anywhere;
   }
 </style>
