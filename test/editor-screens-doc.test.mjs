@@ -81,7 +81,7 @@ test('--crop 1080,0,360,900 on a 1440×900 shot gives a 360×900 PNG (times dpr)
   const dir = mkdtempSync(path.join(os.tmpdir(), 'ewcms-crop-test-'));
   const { createServer } = await import('vite');
   const { siteConfig } = await import('../vite.js');
-  const server = await createServer({ ...siteConfig(path.join(root, 'test/fixtures/site-b')), server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+  const server = await createServer({ ...siteConfig({ root: path.join(root, 'test/fixtures/site-b') }), server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
   await server.listen();
   const base = `http://localhost:${server.httpServer.address().port}`;
   const size = (file) => {
