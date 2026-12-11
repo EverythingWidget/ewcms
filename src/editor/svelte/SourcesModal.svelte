@@ -619,7 +619,7 @@
   }
 
   .sources-modal__detail :global(.field__input:disabled) {
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     cursor: not-allowed;
   }
 

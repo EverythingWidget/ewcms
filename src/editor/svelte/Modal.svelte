@@ -93,7 +93,7 @@
 
   .modal__box {
     --modal-width: 520px;
-    width: min(var(--modal-width), calc(100vw - 32px));
+    width: min(var(--modal-width), calc(100vw - var(--size-control)));
     max-height: calc(100vh - 64px);
     overflow: hidden;
   }
@@ -145,7 +145,7 @@
     justify-content: flex-end;
     height: 56px;
     padding: 0 var(--space-4);
-    border-top: 1px solid var(--c-line);
+    border-top: 1px solid transparent;
 
     .modal__note {
       margin-right: auto;

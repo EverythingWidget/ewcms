@@ -59,7 +59,7 @@
 
 <style lang="scss">
   :global(.first-run-modal__note) {
-    min-height: 32px;
+    min-height: var(--size-control);
     margin: var(--space-1) 0 0;
   }
 </style>

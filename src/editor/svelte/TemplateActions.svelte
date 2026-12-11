@@ -93,7 +93,7 @@
   @use '../styles/mixins' as *;
 
   .template-actions {
-    @include stack(var(--gap-rows));
+    @include stack(var(--space-2));
     min-width: 0;
   }
 
@@ -113,7 +113,7 @@
   .template-actions__note {
     min-height: 16px;
     margin: 0;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .template-actions__dup .is-hidden,

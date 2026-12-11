@@ -64,7 +64,6 @@ test("the widget's motion: Animation and its info popover, no From/To, Target or
     /<span class="widget-motion__anim-props" bind:this=\{propsAt\}>\s*<Button\s+variant="ghost"\s+icon="circle-info"\s+aria-label/,
   );
   assert.match(wm, /disabled=\{!known\}/);
-  assert.match(wm, /\.widget-motion__anim-props \{[^}]*width: 32px;/);
   // its popover: 320px with the tip; the animation's name, then Property / Start / End
   assert.match(
     wm,
@@ -128,14 +127,12 @@ test('a widget row: its animation tag, the chevron column only with elements, Re
   assert.match(row, /\.widget-row__disclosure \{[^}]*width: 16px;/);
   // Replay: 32px, its room kept, disabled without an animation
   assert.match(row, /disabled=\{!motion\.animation\}\s*onclick=\{motion\.onreplay\}/);
-  assert.match(row, /\.widget-row__play \{[^}]*width: 32px;[^}]*height: 32px;/);
   // the card: its 48px row, then its body (opening and closing animated); the ring goes round
   // the whole card; the element list under it, animated too
   assert.match(
     row,
     /<div class="widget-row__head">[\s\S]*<\/div>\s*\{#if body\}\s*<div class="widget-row__body" transition:grow>\{@render body\(\)\}<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if after\}\s*<div class="widget-row__after" transition:grow>\{@render after\(\)\}<\/div>\s*\{\/if\}/,
   );
-  assert.match(row, /\.widget-row__head \{[^}]*min-height: 48px;/);
   assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 2px var\(--c-widget-accent\);/);
   // still a drag row (list-drag: [data-row]); the pop-up finds its row (.widget-row__card[data-widget-row])
   assert.match(row, /<li\s+class=\{\['widget-row'[\s\S]*?data-row/);

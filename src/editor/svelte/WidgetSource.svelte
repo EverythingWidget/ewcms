@@ -406,7 +406,7 @@
   .widget-source__property {
     flex: 1;
     min-width: 0;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
 
     &.is-param {
       color: var(--c-widget-accent);
@@ -434,7 +434,7 @@
   .widget-source__shows {
     @include row(var(--space-2));
     @include muted;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     margin: 0;
     font-size: var(--fs-sm);
 
@@ -456,7 +456,7 @@
     width: 100%;
     margin: 0;
     border: 0;
-    border-top: 1px solid var(--c-line);
+    border-top: 1px solid transparent;
   }
 
   .widget-source__main {

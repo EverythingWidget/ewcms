@@ -63,12 +63,12 @@
   }
 
   .image-list__list {
-    @include stack(var(--gap-cards));
+    @include stack(var(--space-5));
   }
 
   .image-list__row {
     position: relative;
-    @include stack(var(--gap-items));
+    @include stack(var(--space-3));
     border-radius: var(--radius-md);
 
     &.is-lifted {
@@ -78,7 +78,7 @@
         0 12px 28px -12px var(--c-scrim);
     }
 
-    @include drop-line(var(--gap-cards));
+    @include drop-line(var(--space-5));
 
     @include row-actions(':global(.field__image > .button)');
   }

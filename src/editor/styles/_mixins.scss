@@ -10,7 +10,7 @@
 }
 
 @mixin muted {
-  color: var(--c-text-muted);
+  color: var(--c-text-quiet);
   font-size: var(--fs-sm);
 }
 
@@ -75,8 +75,8 @@
   --field-bg-dim: color-mix(in srgb, var(--white) 7%, var(--surface));
   --field-tile: color-mix(in srgb, var(--white) 12%, var(--surface));
   --field-hover: color-mix(in srgb, var(--white) 23%, var(--surface));
-  --text-quiet: color-mix(in srgb, var(--white) #{$quiet}, var(--surface));
-  --text-strong: var(--white);
+  --c-text-quiet: color-mix(in srgb, var(--white) #{$quiet}, var(--surface));
+  --c-text-strong: var(--white);
   --selected-bg: var(--c-text);
   --selected-fg: var(--c-on-light);
   --focus-line: color-mix(in srgb, var(--white) 60%, var(--surface));
@@ -107,19 +107,19 @@
 // Tabs, segments and buttons keep their own 0.06em.
 @mixin heading-caps {
   font-size: var(--fs-sm);
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-10);
   text-transform: uppercase;
 }
 
 @mixin label-caps {
   font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-08);
   text-transform: uppercase;
 }
 
 @mixin micro-caps {
   font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-08);
   text-transform: uppercase;
 }

@@ -291,10 +291,9 @@
     overflow: auto;
     border-radius: var(--radius-lg);
     background: var(--black-a50);
-    box-shadow: inset 0 0 0 1px var(--c-line);
     font-family: var(--f-mono);
     font-size: var(--fs-sm);
-    font-weight: 400;
+    font-weight: var(--fw-regular);
     line-height: 1.5;
     color: var(--c-error-strong);
     white-space: pre-wrap;

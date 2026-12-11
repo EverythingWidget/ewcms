@@ -174,7 +174,7 @@
 
   :global(.card[data-card] > .card__bar) {
     align-items: center;
-    min-height: 48px;
+    min-height: var(--size-row);
     padding: 0 var(--space-3);
   }
 
@@ -202,7 +202,7 @@
   }
 
   .section-card__widgets {
-    @include stack(var(--gap-rows));
+    @include stack(var(--space-2));
     margin: 0;
     padding: 0;
     list-style: none;

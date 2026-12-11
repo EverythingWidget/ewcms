@@ -500,7 +500,7 @@
     margin-left: auto;
     border-radius: var(--radius-md);
     background: var(--field-bg);
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
 
     &.is-bound {
       color: var(--c-widget-accent);
@@ -519,7 +519,6 @@
     padding: 0 var(--space-2);
     border-radius: var(--radius-md);
     background: var(--field-bg);
-    box-shadow: inset 0 0 0 1px var(--c-line);
     cursor: default;
 
     span {
@@ -555,7 +554,6 @@
     border-radius: var(--radius-md);
     overflow: hidden;
     background: var(--field-bg);
-    box-shadow: inset 0 0 0 1px var(--c-line);
   }
 
   .field__image-thumb {
@@ -570,7 +568,7 @@
     border-radius: var(--radius-md) 0 0 var(--radius-md);
     overflow: hidden;
     cursor: pointer;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     background: var(--field-tile);
     font-size: var(--fs-lg);
     transition: background var(--dur-fast);
@@ -606,13 +604,13 @@
     min-width: 0;
     display: grid;
     font-size: var(--fs-base);
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 
   .field__label {
     @include row(var(--space-2));
     @include muted;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
   }
 
   .field__label,
@@ -629,11 +627,11 @@
 
   .field__image-name {
     color: var(--c-text-strong);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
 
     .is-empty & {
-      color: var(--c-text-muted);
-      font-weight: 400;
+      color: var(--c-text-quiet);
+      font-weight: var(--fw-regular);
     }
   }
 
@@ -646,7 +644,7 @@
 
   .field__image-meta {
     @include muted;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
   }
 
   .field__image.is-default :is(.field__image-thumb img, .field__image-name) {

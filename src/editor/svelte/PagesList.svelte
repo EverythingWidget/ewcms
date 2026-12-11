@@ -466,7 +466,7 @@
 
   .pages-list__slot {
     @include row(var(--space-2));
-    min-height: 48px;
+    min-height: var(--size-row);
     padding: 0 var(--space-3);
     border: 1px dashed var(--c-page-accent);
     border-radius: var(--radius-lg);
@@ -535,13 +535,13 @@
       @include ellipsis;
       margin: 0;
       color: var(--c-text-strong);
-      font-weight: 500;
-      line-height: 20px;
+      font-weight: var(--fw-medium);
+      line-height: var(--lh-20);
     }
 
     span {
       @include muted;
-      line-height: 20px;
+      line-height: var(--lh-20);
     }
   }
 </style>

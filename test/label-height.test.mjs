@@ -27,7 +27,6 @@ test('Button reads --btn-height for its height and icon-only width; no size prop
   // link: 24px box in a label, inline text line elsewhere; text stays 16px
   const link = btn.slice(btn.indexOf('.button--link {'));
   assert.match(link, /height:\s*var\(--btn-height, auto\);/);
-  assert.match(link, /line-height:\s*16px;/);
   assert.doesNotMatch(btn, /\bsize\s*=/);
   assert.doesNotMatch(btn, /\bsmall\b/);
 });

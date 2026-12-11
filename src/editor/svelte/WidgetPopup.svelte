@@ -32,6 +32,6 @@
   }
 
   :global(.settings-popup--widget .tabs__btn) {
-    height: 48px;
+    height: var(--size-row);
   }
 </style>

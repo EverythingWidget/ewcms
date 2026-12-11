@@ -153,17 +153,17 @@
   @use '../styles/mixins' as *;
 
   .list-lead {
-    @include stack(var(--gap-items));
+    @include stack(var(--space-3));
     min-width: 0;
   }
 
   .list-lead__template {
-    @include stack(var(--gap-rows));
+    @include stack(var(--space-2));
     min-width: 0;
   }
 
   .list-lead__show-only {
-    @include stack(var(--gap-rows));
+    @include stack(var(--space-2));
     min-width: 0;
   }
 
@@ -175,6 +175,6 @@
   }
 
   .list-lead__is {
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 </style>

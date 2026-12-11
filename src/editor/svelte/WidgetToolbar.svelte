@@ -596,7 +596,6 @@
     background: var(--c-card);
     color: var(--c-text);
     box-shadow:
-      inset 0 0 0 1px var(--c-line),
       0 8px 24px var(--black-a40);
   }
 
@@ -682,7 +681,6 @@
     border-radius: var(--radius-md);
     background: var(--c-card);
     box-shadow:
-      inset 0 0 0 1px var(--c-line),
       0 8px 24px var(--black-a40);
 
     &.is-link {
@@ -702,7 +700,7 @@
   }
 
   .widget-toolbar__hint {
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-xs);
   }
 
@@ -739,16 +737,16 @@
 
   .widget-toolbar__style--title {
     font-size: var(--fs-xl);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
 
   .widget-toolbar__style--heading {
     font-size: var(--fs-lg);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
 
   .widget-toolbar__style--subheading {
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
 
   .widget-toolbar__style--statement {

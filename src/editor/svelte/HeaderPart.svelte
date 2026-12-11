@@ -485,7 +485,7 @@
 
     strong {
       color: var(--c-text);
-      font-weight: 400;
+      font-weight: var(--fw-regular);
     }
   }
 

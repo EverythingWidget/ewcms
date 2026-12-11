@@ -64,10 +64,10 @@
       inset 0 1px 0 var(--white-a08),
       inset 0 0 0 1px var(--white-a04);
     font-size: var(--fs-sm);
-    line-height: 16px;
-    letter-spacing: 0.06em;
+    line-height: var(--lh-16);
+    letter-spacing: var(--ls-06);
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     white-space: nowrap;
     text-decoration: none;
     transition:
@@ -154,14 +154,14 @@
     color: var(--c-text);
     font-family: inherit;
     font-size: var(--fs-base);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     letter-spacing: 0;
     text-transform: none;
 
     &:hover:not(:disabled, [aria-disabled]),
     &:active:not(:disabled, [aria-disabled]) {
       background: var(--field-hover);
-      color: var(--text-strong);
+      color: var(--c-text-strong);
       box-shadow: none;
     }
 
@@ -170,7 +170,7 @@
     &[aria-pressed='true'],
     &[aria-expanded='true'] {
       background: var(--field-hover);
-      color: var(--text-strong);
+      color: var(--c-text-strong);
       box-shadow: none;
     }
   }
@@ -191,12 +191,12 @@
     border-radius: 0;
     background: none;
     box-shadow: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font: inherit;
     font-size: inherit;
     font-weight: inherit;
     letter-spacing: 0;
-    line-height: 16px;
+    line-height: var(--lh-16);
     text-transform: none;
     text-decoration: underline;
     text-decoration-color: var(--c-text-faint);

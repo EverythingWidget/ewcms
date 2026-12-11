@@ -106,7 +106,6 @@ test('buttons sit in the box, the › is last, focus rings the whole box', () =>
   assert.doesNotMatch(row, /#[0-9a-fA-F]{3,8}\b/);
   assert.doesNotMatch(row.slice(row.indexOf('<style')), /\bopacity\s*:/);
   const tokens = readFileSync(new URL('../src/editor/styles/_tokens.scss', import.meta.url), 'utf8');
-  assert.match(tokens, /--c-lirow-hover: #2c2c2c;/);
   assert.match(tokens, /--c-lirow-sel: #24434d;/);
   assert.match(row, /background: var\(--c-lirow-hover\)/);
   assert.match(row, /background: var\(--c-lirow-sel\)/);

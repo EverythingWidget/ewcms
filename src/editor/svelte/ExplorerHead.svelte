@@ -35,7 +35,7 @@
     grid-column: 1 / -1;
     @include row(var(--space-3));
     padding: 20px var(--space-5) var(--space-4);
-    border-bottom: 1px solid var(--c-line);
+    border-bottom: 1px solid transparent;
   }
 
   .explorer-head__icon {
@@ -62,7 +62,7 @@
     align-items: baseline;
     gap: 0 var(--space-1);
     @include muted;
-    line-height: 16px;
+    line-height: var(--lh-16);
 
     > i {
       margin-right: var(--space-1);
@@ -73,7 +73,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
 
     &.is-current {
       color: var(--c-text);

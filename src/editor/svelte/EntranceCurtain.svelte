@@ -164,7 +164,6 @@
     margin: 0;
     padding: 0;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-    box-shadow: inset 0 1px 0 var(--c-line);
     background: var(--black-a18);
   }
 
@@ -177,8 +176,8 @@
     background: none;
     font: inherit;
     @include muted;
-    line-height: 16px;
-    letter-spacing: 0.04em;
+    line-height: var(--lh-16);
+    letter-spacing: var(--ls-04);
     text-align: left;
     cursor: pointer;
     user-select: none;

@@ -98,16 +98,16 @@
   }
 
   .list-field__list {
-    @include stack(var(--gap-items));
+    @include stack(var(--space-3));
   }
 
   .list-field__item {
     position: relative;
     min-width: 0;
-    @include stack(var(--gap-items));
+    @include stack(var(--space-3));
     padding: var(--space-2);
     border-radius: var(--radius-md);
-    border: 1px solid var(--c-line-strong);
+    border: 1px solid transparent;
   }
 
   .list-field--cards .list-field__item {
@@ -124,7 +124,7 @@
   }
 
   .list-field__item {
-    @include drop-line(var(--gap-items));
+    @include drop-line(var(--space-3));
   }
 
   .list-field__grip {

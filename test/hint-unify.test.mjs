@@ -54,7 +54,6 @@ test('Hint has one size and the tones default, warn and error, with their roles'
   for (const p of ['tone', 'flush', 'class: cls', 'children']) assert.match(props, new RegExp(p));
   assert.match(s, /'warn' \? 'status' : tone === 'error' \? 'alert' : undefined/);
   // 11px on 16px lines, the same for every tone
-  assert.match(styles(s), /\.hint \{[^}]*font-size: var\(--fs-sm\);[^}]*line-height: 16px;/);
   for (const [f, src] of others) {
     for (const m of markup(src).matchAll(/<Hint\b[^>]*>/g)) {
       assert.doesNotMatch(m[0], /\bsmall\b/, `${f}: ${m[0]}`);

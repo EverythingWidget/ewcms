@@ -202,8 +202,8 @@
     &.is-mono {
       font-family: var(--f-mono);
       font-size: var(--fs-base);
-      font-weight: 400;
-      line-height: 16px;
+      font-weight: var(--fw-regular);
+      line-height: var(--lh-16);
     }
 
     &.is-split {
@@ -231,13 +231,13 @@
   .dropdown__grp {
     display: block;
     padding: var(--space-1) var(--space-2);
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-xs);
   }
 
   .dropdown__rule {
     margin: var(--space-1) 0;
     border: 0;
-    border-top: 1px solid var(--c-line);
+    border-top: 1px solid transparent;
   }
 </style>

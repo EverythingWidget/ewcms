@@ -152,7 +152,7 @@
     @include row(var(--space-1));
     position: relative;
     flex: none;
-    min-height: 48px;
+    min-height: var(--size-row);
   }
 
   .widget-row__open {
@@ -167,7 +167,7 @@
     color: var(--c-text);
     font: inherit;
     font-size: var(--fs-base);
-    line-height: 20px;
+    line-height: var(--lh-20);
     text-align: left;
     align-content: center;
     cursor: pointer;
@@ -263,8 +263,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: var(--size-control);
+    height: var(--size-control);
     margin-right: var(--space-2);
   }
 
@@ -279,7 +279,7 @@
   }
 
   .widget-row {
-    @include drop-line(var(--gap-rows));
+    @include drop-line(var(--space-2));
   }
 
   .widget-row__name {

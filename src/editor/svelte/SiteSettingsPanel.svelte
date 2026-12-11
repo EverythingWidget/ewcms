@@ -260,7 +260,7 @@
 
 <style lang="scss">
   :global(.lang-note) {
-    min-height: 48px;
+    min-height: var(--size-row);
     margin: var(--space-1) 0 0;
   }
 
@@ -283,7 +283,7 @@
 
   .site-settings-panel__mini-page {
     fill: none;
-    stroke: var(--c-text-muted);
+    stroke: var(--c-text-quiet);
     stroke-width: 1.5;
   }
 
@@ -303,6 +303,6 @@
   }
 
   .site-settings-panel__cookie-fields.is-disabled .site-settings-panel__mini-banner {
-    fill: var(--c-text-muted);
+    fill: var(--c-text-quiet);
   }
 </style>

@@ -36,13 +36,13 @@
     height: 16px;
     vertical-align: top;
     border-radius: 50%;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     font-size: var(--fs-sm);
     line-height: 1;
     cursor: pointer;
     &:hover,
     &.is-open {
-      color: var(--text-strong);
+      color: var(--c-text-strong);
       background: var(--field-hover);
     }
     &:focus-visible {
@@ -52,14 +52,14 @@
   }
 
   .info-help__body {
-    font: 400 var(--fs-base) / 18px var(--f-mono);
+    font: var(--fw-regular) var(--fs-base) / var(--lh-18) var(--f-mono);
     letter-spacing: 0;
     text-transform: none;
     text-align: left;
     white-space: normal;
     :global(b) {
-      color: var(--text-strong);
-      font-weight: 500;
+      color: var(--c-text-strong);
+      font-weight: var(--fw-medium);
     }
   }
 </style>

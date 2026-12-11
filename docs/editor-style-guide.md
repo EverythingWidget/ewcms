@@ -40,8 +40,7 @@ From building-blocks.md, DESIGN.md, the design-system draft and Eeliya's decisio
 - **One component per job.** A second copy is extracted first ([building-blocks.md](building-blocks.md) rules 1–6).
 - **Nothing jumps.** A hint, marker or dot that appears must not push anything. Reserve its room
   (hidden while off), or open it smoothly from height 0 (ErrorRow). Smooth open/close is fine.
-- **Calm, dark, quiet chrome.** Parts are told apart by shade, not lines (`--c-line` is
-  `transparent`). Surfaces are solid, never translucent or blurred.
+- **Calm, dark, quiet chrome.** Parts are told apart by shade, not lines. Surfaces are solid, never translucent or blurred.
 - **No storage paths in the chrome** (`content/…`, `media/…`): the user never needs to know where
   content lives (draft "Purpose").
 - **4px grid**, 32px controls, real tokens only (lint-enforced, see [Tokens](#tokens)).
@@ -50,21 +49,22 @@ From building-blocks.md, DESIGN.md, the design-system draft and Eeliya's decisio
 
 ## Tokens
 
-All in `_tokens.scss` (`:root`). Hex and px font sizes appear only there (lint `local/no-raw-tokens`).
+All in `_tokens.scss` (`:root`). Hex, rgb()/hsl() colours and px font sizes appear only there (lint `local/no-raw-tokens`).
 
 | Group | Tokens | Used for |
 | --- | --- | --- |
 | Raw palette | `--gray-*`, `--white-a*`, `--black-a*`, `--red-*`, `--amber-300`, `--teal-*`, `--sand-*`, `--cyan-400`… | Only to define the `--c-*` roles below |
 | Surfaces | `--c-bg` (page), `--c-surface`, `--c-surface-2/3`, `--c-card`, `--c-panel-head`, `--c-panel-bar` | Panel, cards, modals |
 | Tinted cards | `--c-page-card` + `--c-page-accent` (sand), `--c-widget-card` + `--c-widget-accent` (teal) | Page rows / page-tone rows; widget rows and the widget popup |
-| Text | `--c-text`, `--c-text-strong`, `--c-text-dim`, `--c-text-soft`, `--c-text-muted`, `--c-text-faint` | Strongest to quietest |
+| Text | `--c-text-strong` (white), `--c-text`, `--c-text-soft`, `--c-text-dim`, `--c-text-quiet`, `--c-text-faint` | One scale, strongest to faintest. `--c-text-quiet` is `--gray-86`; inside a `surface()` it is re-derived from that surface |
 | Status | `--c-accent` (#3cf), `--c-link`, `--c-danger(-hover)`, `--c-error(-strong)`, `--c-warning` (amber, unsaved), `--c-notice` (orange, warn hints), `--c-success` | |
-| Surface-relative (set by `surface()` mixin) | `--field-bg`, `--field-bg-dim`, `--field-tile`, `--field-hover`, `--text-quiet`, `--selected-bg/-fg`, `--focus-ring` | Every control reads these, so a control looks right on any surface |
+| Surface-relative (set by `surface()` mixin) | `--field-bg`, `--field-bg-dim`, `--field-tile`, `--field-hover`, `--c-text-quiet`, `--c-text-strong`, `--selected-bg/-fg`, `--focus-ring` | Every control reads these, so a control looks right on any surface |
 | Space | `--space-1…6` = 4, 8, 12, 16, 24, 32px | Gaps, padding, margins |
-| Named gaps | `--gap-fields` 16, `--gap-rows` 8, `--gap-label` 8, `--gap-items` 12, `--gap-cards` 20 | See ⚑ below |
+| Named gaps | `--gap-fields` 16, `--gap-label` 8 (both aliases of `--space-*`) | The only named gaps (#65); other spacing uses `--space-*`, inside building blocks. No new named gap tokens |
 | Radius | `--radius-xs` 2, `sm` 4, `md` 8, `lg` 12, `xl` 16, `2xl` 20, `3xl` 28, `pill`, `round` | `md`: controls, nested rows. `lg`: top-level cards and rows. `2xl`: modals |
 | Type | `--fs-2xs` 9 … `--fs-3xl` 26; `--f-mono` (DM Mono, the UI font), `--f-display` (modal and AnimEditor titles) | |
-| Sizes | `--size-control` 32, `--size-label` 24, `--size-unsaved` 6, `--panel-w` 400 | |
+| Line height, tracking, weight | `--lh-12/16/18/20/24` (px); `--ls-02/04/06/08/10` (0.02em … 0.1em); `--fw-light` 300, `--fw-regular` 400, `--fw-medium` 500, `--fw-semibold` 600 | Unitless line heights (1, 1.05, 1.25, 1.5) and `letter-spacing: 0` stay as they are |
+| Sizes | `--size-control` 32, `--size-row` 48, `--size-label` 24, `--size-unsaved` 6, `--panel-w` 400 | |
 | Opacity | `--o-disabled` 0.35, `--o-dim` 0.55 | The only mid opacities (guard test) |
 | Layers | `--z-toolbar`, `--z-connector`, `--z-popup`, `--z-popover`, `--z-overlay(-box)` | Editor-wide stacking |
 | Time | `--dur-fast` 0.2s, `--dur-base` 0.3s, `--dur-slow` 0.5s, `--ease-out` | Every transition |
@@ -72,19 +72,15 @@ All in `_tokens.scss` (`:root`). Hex and px font sizes appear only there (lint `
 **Lint (editor files only):** `local/grid-4px` (sizes and gaps in multiples of 4px; 0, 1px and
 999px+ allowed), `local/no-alpha-text-color` (solid text colours only), `local/no-raw-tokens`.
 
-**Usage today** (`var(--…)` counts in `src/editor`): `space-2` 171, `space-3` 139, `space-1` 118,
-`space-4` 39, `space-5` 13, `space-6` 1. Named gaps: `gap-rows` 7, `gap-items` 6, `gap-fields` 4,
-`gap-cards` 2, `gap-label` 1. Radius: `md` 52, `lg` 21, `sm` 20, `pill` 9. Type: `fs-sm` 38,
+**Usage today** (`var(--…)` counts in `src/editor`, after #65 part 1): `space-2` 187, `space-3` 149,
+`space-1` 119, `space-4` 38, `space-5` 13, `space-6` 1. Named gaps: `gap-fields` 4, `gap-label` 1. Radius: `md` 52, `lg` 21, `sm` 20, `pill` 9. Type: `fs-sm` 38,
 `fs-xs` 32, `fs-base` 29, `fs-2xs` 20.
 
 - **⚑ Variants: named gap vs space token for the same job.** `--gap-*` tokens exist, but most
-  gaps use `--space-*` directly (27× `gap: var(--space-2)`, 18× `space-1`, 12× `space-3`, against
-  14 uses of all `--gap-*` together). Fields are spaced by `--gap-fields` in `.fields`,
+  gaps use `--space-*` directly (`gap: var(--space-2)` 35, `space-1` 22, `space-3` 13, against
+  4 uses of all `--gap-*` together), and the `stack()`/`row()` mixins add more (`space-2` 55,
+  `space-3` 36, `space-1` 21, `space-5` 2). Fields are spaced by `--gap-fields` in `.fields`,
   `ThemePanel`, `SectionSettings`, and by raw `--space-*` elsewhere.
-- **⚑ Variants: raw px sizes next to tokens.** For example, `Tabs.svelte` `.tabs__btn`
-  `height: 32px` and `.pane__head` `height: 32px`, against `--size-control`. Also row heights
-  of `48px` in 11 files (`PageRow`, `ListItemRow`, `WidgetRow`, `SectionCard`, `SettingsPopup`,
-  `SectionPopup`, `SourceField`…), with no token.
 - **⚑ Variants: three text sizes for mono UI copy.** `--fs-sm` (labels, hints, buttons),
   `--fs-base` (inputs, row titles, card bar), `--fs-xs` (sub-labels such as `.seo__head` and
   `.page-head__label`).
@@ -94,7 +90,7 @@ All in `_tokens.scss` (`:root`). Hex and px font sizes appear only there (lint `
 ## Layout and spacing
 
 - **Panel:** `--panel-w` 400px on the right. Below 900px the editor stacks the preview above the
-  panel (`App.svelte`). `.app__body` pads 12/12/24 with `gap: var(--gap-items)`.
+  panel (`App.svelte`). `.app__body` pads 12/12/24 with `gap: var(--space-3)`.
 - **Field lists:** `.fields` is a 2-column grid with `gap: var(--gap-fields)`. Children span both
   columns, `.is-half` takes one, and below a 308px container a half takes the full row
   (`editor.scss`).
@@ -158,7 +154,7 @@ props and types).
 
 Anatomy, top to bottom:
 
-1. **Label row** `.field__label`, 24px (`--size-label`), muted `--text-quiet`, `--fs-sm`. In order:
+1. **Label row** `.field__label`, 24px (`--size-label`), muted `--c-text-quiet`, `--fs-sm`. In order:
    the label (sentence case), (i) `InfoHelp` from `tip`, the unsaved dot (`::after`, room always
    kept), the `ResetArrow` from `reset` (24px reserved), and `actions` at the end
    (`margin-left: auto`). Buttons in the row are 24px (`--btn-height: var(--size-label)`).
@@ -169,7 +165,7 @@ Anatomy, top to bottom:
 4. **Error** `ErrorRow` (from `error`): opens from height 0, takes no room when empty.
 
 States: `is-unsaved` (dot visible, label brighter `--c-text`), `is-selected` and `:focus-within`
-(label `--text-strong`, input ring), `view` = `read` / `inherit` (control at `--o-disabled`, inert)
+(label `--c-text-strong`, input ring), `view` = `read` / `inherit` (control at `--o-disabled`, inert)
 / `dim`.
 
 **Fallback inside the field (#45).** When a field is empty and something else is used instead,
@@ -279,13 +275,14 @@ caret, crumbs…, 26 files).
 
 | Mixin | Size | Tracking | Weight | Used by |
 | --- | --- | --- | --- | --- |
-| `heading-caps` | `--fs-sm` | 0.1em | 500 | `.pane__head`, `Card` bar, `.section-toolbar__count`, `.section-toolbar__hint`, `.pages-list__head-title`, `.media-modal__detail-title`, `.sources-modal__item-title`, `.sources-modal__list-head`, `.seo__head` |
-| `label-caps` | `--fs-xs` | 0.08em | — | `.page-head__label`, `.widget-source__title`, `.widget-source__and`, `.entrance-curtain-timeline__name`, `.anim-editor__src` |
-| `micro-caps` | `--fs-2xs` | 0.08em | — | `.popover__head`, `.widget-toolbar__grp`, `.widget-toolbar__style--label`, `.widget-motion__props-head`, WidgetMotion `thead th` |
+| `heading-caps` | `--fs-sm` | `--ls-10` (0.1em) | `--fw-medium` (500) | `.pane__head`, `Card` bar, `.section-toolbar__count`, `.section-toolbar__hint`, `.pages-list__head-title`, `.media-modal__detail-title`, `.sources-modal__item-title`, `.sources-modal__list-head`, `.seo__head` |
+| `label-caps` | `--fs-xs` | `--ls-08` (0.08em) | — | `.page-head__label`, `.widget-source__title`, `.widget-source__and`, `.entrance-curtain-timeline__name`, `.anim-editor__src` |
+| `micro-caps` | `--fs-2xs` | `--ls-08` (0.08em) | — | `.popover__head`, `.widget-toolbar__grp`, `.widget-toolbar__style--label`, `.widget-motion__props-head`, WidgetMotion `thead th` |
 
-Tabs, segments and buttons keep their own uppercase with 0.06em. Not headings, left as they are:
-the Position picker's control (0.04em), the hex input's uppercase, and small non-uppercase
-letter-spacing (0.04em, 0.02em). Guard: `test/editor-controls-63.test.mjs`.
+Five letter-spacing values are in use: 0.02em, 0.04em, 0.06em, 0.08em and 0.1em (`--ls-*`).
+Tabs, segments and buttons keep their own uppercase with `--ls-06` (0.06em). Not headings, left as
+they are: the Position picker's control (`--ls-04`), the hex input's uppercase, and small
+non-uppercase letter-spacing (`--ls-04`, `--ls-02`). Guard: `test/editor-controls-63.test.mjs`.
 
 Before #63 there were 11+ combinations:
 
@@ -499,8 +496,8 @@ spacing. Item 1 (named gap vs space token) is partly settled by #46: `--gap-labe
 
 | # | Topic | Section |
 | --- | --- | --- |
-| 1 | Named gap vs space token (gap tokens are aliases since #46) | Tokens |
-| 2 | Raw px sizes (32px, 48px) next to tokens | Tokens |
+| 1 | Named gap vs space token (#65: only `--gap-fields` and `--gap-label` stay, both aliases) | Tokens |
+| 2 | ~~Raw px sizes (32px, 48px) next to tokens~~ ✓ settled (#65: `--size-control`, `--size-row`) | Tokens |
 | 3 | Three text sizes for UI copy | Tokens |
 | 4 | Gap vs margin for spacing (52 files with margins) | Layout |
 | 5 | Pushing to the row end (auto margin vs spacer spans) | Layout |

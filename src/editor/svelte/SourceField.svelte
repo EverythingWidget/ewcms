@@ -105,7 +105,6 @@
     padding: var(--space-2);
     border-radius: var(--radius-md);
     background: var(--field-bg);
-    box-shadow: inset 0 0 0 1px var(--c-line);
     cursor: pointer;
 
     &:hover {
@@ -135,8 +134,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: var(--size-row);
+    height: var(--size-row);
     border-radius: var(--radius-md);
     background: var(--field-tile);
     color: var(--c-accent);
@@ -151,13 +150,13 @@
   .source-field__text {
     display: grid;
     min-width: 0;
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 
   .source-field__label {
     @include row(var(--space-2));
     @include muted;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
   }
 
   .source-field__label,
@@ -169,17 +168,17 @@
   .source-field__name {
     color: var(--c-text-strong);
     font-size: var(--fs-base);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
 
     .is-empty & {
-      color: var(--c-text-muted);
-      font-weight: 400;
+      color: var(--c-text-quiet);
+      font-weight: var(--fw-regular);
     }
   }
 
   .source-field__meta {
     @include muted;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
 
     .is-empty & {
       white-space: normal;

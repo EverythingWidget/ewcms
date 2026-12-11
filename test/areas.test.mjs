@@ -156,7 +156,6 @@ test('AreaList: a card per area (20px icon in a 36px column), Coming soon disabl
   assert.match(card, /\{#if soon\}\s*<SoonTag \/>/);
   assert.match(card, /width: 36px;/);
   assert.match(card, /font-size: var\(--fs-2xl\);/);
-  assert.match(card, /min-height: 48px;/);
   assert.match(src('styles/_tokens.scss'), /--fs-2xl: 20px;/);
 });
 

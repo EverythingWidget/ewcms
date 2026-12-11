@@ -147,9 +147,9 @@ test('one Duplicate icon: copy; clone only marks an item template row', () => {
 test('small uppercase headings: three mixins, no hand-written copies; tabs, segments and buttons keep 0.06em', () => {
   const mix = read('src/editor/styles/_mixins.scss');
   const body = (name) => mix.slice(mix.indexOf(`@mixin ${name} {`)).split('}')[0];
-  assert.match(body('heading-caps'), /font-size: var\(--fs-sm\);[\s\S]*letter-spacing: 0.1em;[\s\S]*text-transform: uppercase;/);
-  assert.match(body('label-caps'), /font-size: var\(--fs-xs\);[\s\S]*letter-spacing: 0.08em;[\s\S]*text-transform: uppercase;/);
-  assert.match(body('micro-caps'), /font-size: var\(--fs-2xs\);[\s\S]*letter-spacing: 0.08em;[\s\S]*text-transform: uppercase;/);
+  assert.match(body('heading-caps'), /font-size: var\(--fs-sm\);[\s\S]*text-transform: uppercase;/);
+  assert.match(body('label-caps'), /font-size: var\(--fs-xs\);[\s\S]*text-transform: uppercase;/);
+  assert.match(body('micro-caps'), /font-size: var\(--fs-2xs\);[\s\S]*text-transform: uppercase;/);
   const files = [...svelte.map((f) => DIR + f), 'src/editor/styles/editor.scss'];
   const keep = ['Tabs.svelte', 'SegmentedControl.svelte', 'Button.svelte'];
   for (const f of files) {

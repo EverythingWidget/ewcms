@@ -51,7 +51,7 @@
     color: var(--c-text);
     font-family: var(--f-mono);
     font-size: var(--fs-base);
-    line-height: 18px;
+    line-height: var(--lh-18);
     --pce-bg: var(--c-control-hover);
     --pce-cursor: var(--c-accent);
     --pce-selection: var(--c-lirow-sel);
@@ -66,7 +66,7 @@
   .code-editor :global(.token.comment),
   .code-editor :global(.token.prolog),
   .code-editor :global(.token.doctype) {
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .code-editor :global(.token.tag) {

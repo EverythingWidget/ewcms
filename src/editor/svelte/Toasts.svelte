@@ -83,14 +83,14 @@
     &--ok {
       box-shadow:
         inset 3px 0 0 var(--c-success),
-        inset 0 0 0 1px var(--c-line),
+        
         0 20px 40px -16px var(--black);
     }
 
     &--error {
       box-shadow:
         inset 3px 0 0 var(--c-error),
-        inset 0 0 0 1px var(--c-line),
+        
         0 20px 40px -16px var(--black);
     }
   }

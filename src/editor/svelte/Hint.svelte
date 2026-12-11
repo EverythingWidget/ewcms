@@ -19,7 +19,7 @@
 <style lang="scss">
   :global(:where(.hint)) {
     margin: 0;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .hint {
@@ -28,7 +28,7 @@
     align-items: center;
     gap: var(--space-2);
     font-size: var(--fs-sm);
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 
   .hint--warn,

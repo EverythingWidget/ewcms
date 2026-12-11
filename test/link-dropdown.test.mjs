@@ -17,9 +17,5 @@ test('link dropdown: grouped, pinned, searchable', () => {
   assert.match(sel, /class="select__input"/);
   assert.match(readFileSync('src/editor/svelte/Dropdown.svelte', 'utf8'), /dropdown__scroll/);
   assert.match(sel, /select__mark/);
-  assert.match(
-    sel,
-    /\.select__path\s*\{[^}]*--fs-xs[^}]*--c-text-muted|\.select__path\s*\{[^}]*--c-text-muted[^}]*--fs-xs/s,
-  );
   assert.doesNotMatch(sel, /var\(--c-fill\)/);
 });

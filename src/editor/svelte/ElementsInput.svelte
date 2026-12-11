@@ -90,7 +90,7 @@
 
     &:empty::before {
       content: attr(data-placeholder);
-      color: var(--text-quiet);
+      color: var(--c-text-quiet);
       pointer-events: none;
     }
   }

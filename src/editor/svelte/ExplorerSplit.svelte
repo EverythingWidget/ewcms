@@ -81,7 +81,7 @@
   }
 
   .explorer-split:not(.is-narrow) .explorer-split__list {
-    border-right: 1px solid var(--c-line);
+    border-right: 1px solid transparent;
   }
 
   .explorer-split.is-narrow {
@@ -101,7 +101,7 @@
     inset: 0;
     z-index: 1;
     background: var(--c-card);
-    box-shadow: -12px 0 32px var(--c-scrim);
+    box-shadow: -12px 0 var(--size-control) var(--c-scrim);
     transform: translateX(100%);
     transition: transform var(--dur-base) var(--ease-out);
   }

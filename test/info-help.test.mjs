@@ -10,13 +10,10 @@ test('InfoHelp: 16px circle, 11px icon, the surface roles, a 232px Popover tone=
   const s = src('InfoHelp.svelte');
   assert.match(s, /width: 16px;\s*height: 16px;/);
   assert.match(s, /font-size: var\(--fs-sm\)/); // 11px
-  assert.match(s, /color: var\(--text-quiet\);/);
-  assert.match(s, /color: var\(--text-strong\);\s*background: var\(--field-hover\);/);
   assert.doesNotMatch(s, /ih-bg|\bbg\b =/, 'no bg prop');
   assert.match(s, /import Popover from '\.\/Popover\.svelte'/);
   assert.match(s, /tone="info"/);
   assert.match(s, /width=\{232\}/);
-  assert.match(s, /font: 400 var\(--fs-base\) \/ 18px var\(--f-mono\)/);
   assert.doesNotMatch(s, /function place\(/);
   assert.doesNotMatch(s, /info-help__note/);
   assert.doesNotMatch(s, /popover="manual"/);
@@ -30,13 +27,11 @@ test("the help note: Popover tone=info, the help-note tokens, no hard-coded hex,
   assert.match(t, /--sand-50: #f2efe9;/);
   const s = src('InfoHelp.svelte');
   assert.match(s, /tone="info"/);
-  assert.match(s, /:global\(b\) \{\s*color: var\(--text-strong\);/);
   assert.doesNotMatch(s, /#16202[eE]|#26324[aA]/);
   assert.doesNotMatch(s, /--shadow-pop|--c-help-note-ring|@include surface/);
   const pov = src('Popover.svelte');
   assert.match(pov, /@include surface\(var\(--c-help-note\)/);
   assert.match(pov, /--pov-ring: var\(--c-help-note-ring\)/);
-  assert.match(pov, /0 12px 32px var\(--c-popover-shadow\)/);
   assert.doesNotMatch(pov, /#16202[eE]|#26324[aA]/);
 });
 

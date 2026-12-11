@@ -104,14 +104,14 @@
   .entrance-page-curtain__row {
     @include row;
     justify-content: space-between;
-    height: 32px;
+    height: var(--size-control);
   }
 
   .entrance-page-curtain__none {
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   :global(.entrance-page-curtain__note) {
-    min-height: 32px;
+    min-height: var(--size-control);
   }
 </style>

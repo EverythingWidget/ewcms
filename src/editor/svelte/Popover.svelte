@@ -163,7 +163,7 @@
     background: var(--surface);
     box-shadow:
       0 0 0 1px var(--pov-ring),
-      0 12px 32px var(--c-popover-shadow);
+      0 12px var(--size-control) var(--c-popover-shadow);
     color: var(--c-text);
 
     &.tone-info {

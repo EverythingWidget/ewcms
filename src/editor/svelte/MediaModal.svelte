@@ -634,7 +634,7 @@
     padding: var(--space-6) var(--space-5);
     border-radius: var(--radius-md);
     font-size: var(--fs-sm);
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     background: color-mix(in srgb, var(--c-text) 4%, transparent);
 
     code {
@@ -651,12 +651,12 @@
 
   .media-modal__setup-title {
     font-size: var(--fs-base);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--c-text);
   }
 
   .media-modal__setup-keys {
-    line-height: var(--space-5);
+    line-height: var(--lh-24);
   }
 
   .media-modal__setup-link {
@@ -688,7 +688,6 @@
     overflow: hidden;
     cursor: pointer;
     background: var(--c-control);
-    box-shadow: inset 0 0 0 1px var(--c-line);
 
     img {
       width: 100%;
@@ -717,14 +716,14 @@
       padding: 0 var(--space-2);
       border-radius: var(--radius-pill);
       font-size: var(--fs-xs);
-      line-height: 16px;
+      line-height: var(--lh-16);
       color: var(--c-on-light);
       background: var(--c-text);
     }
   }
 
   .media-modal__alt-missing {
-    font-weight: 400;
+    font-weight: var(--fw-regular);
     color: var(--c-warning);
   }
 
@@ -734,11 +733,11 @@
     padding: var(--space-4) var(--space-2) var(--space-1);
     overflow: hidden;
     font-size: var(--fs-xs);
-    line-height: 16px;
+    line-height: var(--lh-16);
     text-align: start;
     white-space: nowrap;
     color: var(--c-text);
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+    background: linear-gradient(transparent, var(--black-a70));
     pointer-events: none;
     display: flex;
 
@@ -759,7 +758,7 @@
     place-items: center;
     border-radius: var(--radius-pill);
     font-size: var(--fs-sm);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
     color: var(--c-on-accent);
     background: var(--c-accent);

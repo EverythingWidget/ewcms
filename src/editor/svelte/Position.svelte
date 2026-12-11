@@ -115,7 +115,7 @@
     color: var(--c-text);
     font: inherit;
     font-size: var(--fs-xs);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--ls-04);
     text-transform: uppercase;
     cursor: pointer;
 
@@ -171,8 +171,8 @@
 
   .position__grid {
     display: grid;
-    grid-template-columns: repeat(var(--cols), 32px);
-    grid-auto-rows: 32px;
+    grid-template-columns: repeat(var(--cols), var(--size-control));
+    grid-auto-rows: var(--size-control);
     place-self: center;
     overflow: hidden;
     border-radius: var(--radius-md);
@@ -185,12 +185,12 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     cursor: pointer;
 
     &:hover:not(.is-selected) {
       background: var(--field-tile);
-      color: var(--text-strong);
+      color: var(--c-text-strong);
     }
 
     &.is-selected {

@@ -123,7 +123,7 @@
     font-size: var(--fs-sm);
 
     &.is-quiet {
-      color: var(--text-quiet);
+      color: var(--c-text-quiet);
     }
 
     &.is-error {
@@ -137,7 +137,7 @@
   }
 
   .about-modal__update-muted {
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     font-size: var(--fs-sm);
   }
 
@@ -186,7 +186,7 @@
   }
 
   .about-modal__update-log {
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     font-family: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -208,10 +208,10 @@
     gap: var(--space-2) var(--space-3);
     margin: 0;
     font-size: var(--fs-sm);
-    line-height: 16px;
+    line-height: var(--lh-16);
 
     dt {
-      color: var(--text-quiet);
+      color: var(--c-text-quiet);
     }
 
     dd {

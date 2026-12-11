@@ -111,7 +111,7 @@
   @use '../styles/mixins' as *;
 
   :global(dialog.widgets-modal) {
-    height: min(540px, calc(100vh - 48px));
+    height: min(540px, calc(100vh - var(--size-row)));
   }
 
   .widgets-modal__body {
@@ -137,7 +137,6 @@
     border: 0;
     border-radius: var(--radius-md);
     background: var(--c-control);
-    box-shadow: inset 0 0 0 1px var(--c-line);
     color: var(--c-text);
     font: inherit;
     text-align: left;
@@ -155,7 +154,7 @@
   .widgets-modal__tile-name {
     @include row(var(--space-2));
     margin-top: var(--space-1);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
 
     i {
       width: 16px;
@@ -165,9 +164,9 @@
   }
 
   .widgets-modal__tile-line {
-    min-height: 32px;
+    min-height: var(--size-control);
     @include muted;
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 
   .widgets-modal__sketch {

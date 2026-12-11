@@ -377,7 +377,7 @@
     margin: 0;
     @include row(var(--space-2));
     @include muted;
-    line-height: 16px;
+    line-height: var(--lh-16);
 
     span {
       @include ellipsis;

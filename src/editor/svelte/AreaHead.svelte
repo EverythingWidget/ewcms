@@ -26,6 +26,6 @@
 
   .area-head__to {
     @include ellipsis;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 </style>

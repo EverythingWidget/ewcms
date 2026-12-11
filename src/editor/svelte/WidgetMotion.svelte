@@ -255,8 +255,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: var(--size-control);
+    height: var(--size-control);
   }
 
   :global(.widget-motion__props-pop) .widget-motion__props-head {
@@ -264,7 +264,7 @@
     padding: 0;
     color: var(--c-text-soft);
     @include micro-caps;
-    line-height: 12px;
+    line-height: var(--lh-12);
     white-space: nowrap;
   }
 
@@ -272,12 +272,12 @@
     width: 100%;
     border-collapse: collapse;
     font-size: var(--fs-2xs);
-    line-height: 12px;
+    line-height: var(--lh-12);
 
     th,
     td {
       padding: var(--space-1) 0;
-      font-weight: 400;
+      font-weight: var(--fw-regular);
       text-align: left;
       vertical-align: baseline;
     }
@@ -286,7 +286,7 @@
       padding-top: 0;
       color: var(--c-text-soft);
       @include micro-caps;
-      border-bottom: 1px solid var(--c-line);
+      border-bottom: 1px solid transparent;
     }
 
     tbody tr:last-child th,

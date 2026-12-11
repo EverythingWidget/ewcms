@@ -49,6 +49,6 @@
   .thumb-choice__label {
     text-align: center;
     font-size: var(--fs-sm);
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 </style>

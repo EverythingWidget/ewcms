@@ -402,7 +402,7 @@
 
   .theme-panel__head-to {
     @include ellipsis;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .theme-panel__element {
@@ -426,8 +426,8 @@
     color: var(--c-text-strong);
     font-family: var(--f-mono);
     font-size: var(--fs-md);
-    font-weight: 500;
-    line-height: 16px;
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-16);
   }
 
   .theme-panel__style-font {
@@ -454,7 +454,7 @@
 
     strong {
       color: var(--c-text);
-      font-weight: 400;
+      font-weight: var(--fw-regular);
     }
   }
 </style>

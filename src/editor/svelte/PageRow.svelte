@@ -83,7 +83,7 @@
   .page-row {
     @include row(0);
     position: relative;
-    min-height: 48px;
+    min-height: var(--size-row);
     padding-right: var(--space-1);
     border-radius: var(--radius-lg);
     background: var(--c-page-card);
@@ -123,7 +123,7 @@
     }
 
     &:is(:hover, :focus-within, .is-selected, .is-lifted) > .page-row__grip {
-      color: var(--c-text-muted);
+      color: var(--c-text-quiet);
     }
   }
 
@@ -145,7 +145,7 @@
     border: 0;
     border-radius: var(--radius-lg) 0 0 var(--radius-lg);
     background: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-sm);
   }
 
@@ -175,7 +175,7 @@
     color: var(--c-text);
     font: inherit;
     font-size: var(--fs-base);
-    line-height: 20px;
+    line-height: var(--lh-20);
     text-align: left;
     cursor: pointer;
 
@@ -194,7 +194,7 @@
 
     :global(i) {
       flex: none;
-      color: var(--c-text-muted);
+      color: var(--c-text-quiet);
       font-size: var(--fs-sm);
     }
 
@@ -239,7 +239,7 @@
     }
 
     .page-row__open {
-      line-height: var(--space-3);
+      line-height: var(--lh-12);
     }
 
     .page-row__title {

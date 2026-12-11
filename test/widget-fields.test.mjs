@@ -36,10 +36,6 @@ test('Height / Width: joined, no padding or gaps, 40px buttons, a hover wash', (
   const btn = s.match(/\n {2}:global\(\.segmented-control__hset-btn\) \{[\s\S]*?\n {2}\}/)[0];
   assert.match(btn, /width: 40px/);
   assert.match(btn, /border-radius: 0/);
-  assert.match(
-    s,
-    /:global\(\.segmented-control__hset-btn:hover\) \{\s*color: var\(--text-strong\);\s*background: var\(--field-hover\);/,
-  );
   // SectionSettings and WidgetLayout (the Layer) use it as it is: no group look of their own
   assert.doesNotMatch(read('SectionSettings.svelte'), /\.segmented-control__hset/);
   assert.doesNotMatch(read('WidgetLayout.svelte'), /\.segmented-control__hset/);

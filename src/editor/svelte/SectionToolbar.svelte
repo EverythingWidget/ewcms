@@ -272,7 +272,7 @@
     margin: 0;
     color: var(--c-widget-accent);
     @include heading-caps;
-    line-height: 24px;
+    line-height: var(--lh-24);
   }
 
   .section-toolbar__name {
@@ -281,8 +281,8 @@
     margin: 0;
     color: var(--c-widget-accent);
     font-size: var(--fs-sm);
-    letter-spacing: 0.1em;
-    line-height: 24px;
+    letter-spacing: var(--ls-10);
+    line-height: var(--lh-24);
   }
 
   .section-toolbar__gap {
@@ -293,7 +293,7 @@
     @include muted;
     margin: 0;
     @include heading-caps;
-    line-height: 24px;
+    line-height: var(--lh-24);
   }
 
   .section-toolbar__more {

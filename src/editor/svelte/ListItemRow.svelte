@@ -175,7 +175,7 @@
     align-items: stretch;
     width: 100%;
     min-width: 0;
-    min-height: 48px;
+    min-height: var(--size-row);
     padding: 0 var(--space-1) 0 0;
     border-radius: var(--radius-lg);
     background: var(--c-page-card);
@@ -275,7 +275,7 @@
     @include row(0);
     flex: 1;
     min-width: 0;
-    min-height: 48px;
+    min-height: var(--size-row);
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -303,7 +303,7 @@
     place-items: center;
     align-self: stretch;
     width: 36px;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-2xl);
     line-height: 1;
   }
@@ -316,13 +316,13 @@
     min-width: 0;
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
     font-size: var(--fs-base);
-    line-height: 20px;
+    line-height: var(--lh-20);
   }
 
   .list-item-row__name {
     @include ellipsis;
     color: var(--c-text-strong);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
   }
 
   .list-item-row__meta {
@@ -336,7 +336,7 @@
     place-items: center;
     align-self: stretch;
     width: 24px;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-2xs);
   }
 
@@ -408,7 +408,7 @@
       gap: var(--space-1) var(--space-3);
       min-height: 36px;
       padding: var(--space-2) var(--space-3);
-      line-height: 16px;
+      line-height: var(--lh-16);
       background: none;
       box-shadow: none;
       color: var(--c-text);
@@ -441,7 +441,7 @@
       grid-column: 2;
       font-size: inherit;
       font-weight: inherit;
-      line-height: 16px;
+      line-height: var(--lh-16);
       color: inherit;
     }
 

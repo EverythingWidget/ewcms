@@ -49,13 +49,13 @@
     height: var(--size-control);
     max-width: 100%;
     padding: 0 var(--space-3);
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .template-cols__label {
     flex: none;
     font-size: var(--fs-sm);
-    line-height: 16px;
+    line-height: var(--lh-16);
     white-space: nowrap;
   }
 

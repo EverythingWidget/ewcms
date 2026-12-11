@@ -316,7 +316,7 @@
   .template-widget-fields__is {
     height: var(--size-control);
     line-height: var(--size-control);
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   :global(.template-widget-fields__size) {
@@ -331,7 +331,7 @@
   }
 
   .template-widget-fields__template {
-    @include stack(var(--gap-rows));
+    @include stack(var(--space-2));
     min-width: 0;
   }
 </style>

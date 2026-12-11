@@ -183,7 +183,7 @@
   .scroll-backdrop__line {
     margin: var(--space-1) 0;
     border: 0;
-    border-top: 1px solid var(--c-line);
+    border-top: 1px solid transparent;
   }
 
   .scroll-backdrop__slot {

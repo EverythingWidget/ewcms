@@ -182,7 +182,7 @@
 
 <style lang="scss">
   .sections-list__synced-lock {
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-sm);
   }
 </style>

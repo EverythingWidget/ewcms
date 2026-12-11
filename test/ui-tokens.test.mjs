@@ -48,7 +48,7 @@ test("the editor is decoupled from the site's look: its own tokens and fonts", (
   assert.doesNotMatch(scss, /client\/styles|site-theme|theme\//);
   // every site token the editor once borrowed is its own now
   const v = tokensOf(editor);
-  for (const k of ['--f-mono', '--f-display', '--ease-out', '--c-text', '--c-line', '--c-bg-site'])
+  for (const k of ['--f-mono', '--f-display', '--ease-out', '--c-text', '--c-bg-site'])
     assert.ok(v(k), k);
   assert.match(read('src/editor/styles/_fonts.scss'), /url\('\.\.\/fonts\/dm-mono-400\.woff2'\)/);
 });

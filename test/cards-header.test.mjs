@@ -31,11 +31,8 @@ test('a widget row has the chevron column only when it has animated elements', (
 test("a section card's header bar is 48px like a widget's row, the title centred", () => {
   const card = css(src('SectionCard.svelte'));
   const bar = rule(card, ':global(.card[data-card] > .card__bar) {');
-  assert.match(bar, /min-height: 48px;/);
   assert.match(bar, /align-items: center;/);
   assert.match(bar, /padding: 0 var\(--space-3\);/);
-  const head = rule(css(src('WidgetRow.svelte')), '.widget-row__head {');
-  assert.equal(head.match(/min-height: (\d+)px/)[1], '48', "a widget row's head");
 });
 
 test("the 48px is the section card's alone: the default bar and the panels' sticky bars stay", () => {

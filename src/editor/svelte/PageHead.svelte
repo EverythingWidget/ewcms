@@ -156,14 +156,14 @@
 
   .page-head__sub {
     @include ellipsis;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .page-head__path {
     @include row(0);
     overflow: hidden;
     font-size: var(--fs-base);
-    line-height: 20px;
+    line-height: var(--lh-20);
   }
 
   .page-head__crumb {
@@ -195,9 +195,9 @@
 
   .page-head__slug {
     @include ellipsis;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-base);
-    line-height: 20px;
+    line-height: var(--lh-20);
   }
 
   .page-head__preview {
@@ -225,7 +225,7 @@
 
     i {
       flex: none;
-      color: var(--c-text-muted);
+      color: var(--c-text-quiet);
       font-size: var(--fs-2xs);
     }
   }

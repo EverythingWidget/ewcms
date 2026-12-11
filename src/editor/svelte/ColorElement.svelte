@@ -505,7 +505,7 @@
     @include ellipsis;
     min-width: 0;
     color: var(--c-text-strong);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
   }
 
   .color-element__chip {
@@ -523,19 +523,18 @@
     background: var(--chip-bg);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
     font-size: var(--fs-sm);
-    line-height: 20px;
+    line-height: var(--lh-20);
     letter-spacing: 0;
     text-transform: none;
 
     &.is-transparent {
-      box-shadow: inset 0 0 0 1px var(--c-line);
       outline: 1px dashed var(--c-text-faint);
       outline-offset: -1px;
     }
 
     b {
       color: var(--chip-fg);
-      font-weight: 500;
+      font-weight: var(--fw-medium);
     }
   }
 
@@ -615,7 +614,6 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      box-shadow: inset 0 0 0 1px var(--c-line);
       pointer-events: none;
       z-index: 1;
     }
@@ -625,7 +623,7 @@
     }
 
     &.is-inherited .color-element__opacity-pct {
-      color: var(--text-quiet);
+      color: var(--c-text-quiet);
     }
 
     &.is-off {
@@ -643,7 +641,7 @@
     color: inherit;
     font: inherit;
     font-variant-numeric: tabular-nums;
-    line-height: var(--size-label);
+    line-height: var(--lh-24);
     text-align: right;
     outline: none;
     appearance: textfield;
@@ -655,13 +653,13 @@
     }
 
     &::placeholder {
-      color: var(--text-quiet);
+      color: var(--c-text-quiet);
     }
   }
 
   .color-element__opacity-pct {
     padding: 0 var(--space-1) 0 1px;
-    line-height: var(--size-label);
+    line-height: var(--lh-24);
   }
 
   .color-element__opacity-step {
@@ -671,7 +669,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-2xs);
     cursor: pointer;
 
@@ -695,11 +693,11 @@
     margin: var(--space-1) 0 0;
     color: var(--c-text-faint);
     font-size: var(--fs-xs);
-    line-height: 16px;
+    line-height: var(--lh-16);
 
     b {
       margin-right: var(--space-1);
-      font-weight: 500;
+      font-weight: var(--fw-medium);
     }
 
     &.is-pass b {
@@ -753,8 +751,7 @@
     border: 0;
     border-radius: var(--radius-md);
     background: var(--swatch, var(--field-bg));
-    box-shadow: inset 0 0 0 1px var(--c-line);
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-sm);
     transition: box-shadow var(--dur-fast);
     cursor: pointer;
@@ -799,8 +796,8 @@
     background: none;
     font: inherit;
     @include muted;
-    line-height: 16px;
-    letter-spacing: 0.04em;
+    line-height: var(--lh-16);
+    letter-spacing: var(--ls-04);
     text-align: left;
     cursor: pointer;
     user-select: none;

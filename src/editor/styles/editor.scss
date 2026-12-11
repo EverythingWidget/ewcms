@@ -20,7 +20,7 @@ body {
 body {
   font-family: var(--f-mono);
   font-size: var(--fs-base);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
@@ -44,14 +44,14 @@ kbd {
 }
 
 .muted {
-  color: var(--c-text-muted);
+  color: var(--c-text-quiet);
 }
 
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  @include stack(var(--gap-rows));
+  @include stack(var(--space-2));
 }
 
 .row {
@@ -64,7 +64,7 @@ kbd {
 
 .ed-boot {
   padding: 40px;
-  color: var(--c-text-muted);
+  color: var(--c-text-quiet);
 }
 
 .ed {
@@ -102,11 +102,10 @@ kbd {
   background: var(--field-bg);
   border: 0;
   border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 1px var(--c-line);
   padding: var(--space-2);
   outline: none;
   transition: box-shadow var(--dur-fast);
-  line-height: 16px;
+  line-height: var(--lh-16);
 
   &:focus {
     box-shadow: var(--focus-ring);
@@ -114,7 +113,7 @@ kbd {
 }
 
 :where(.settings-popup, .popover) ::placeholder {
-  color: var(--text-quiet);
+  color: var(--c-text-quiet);
 }
 
 .app__body {
@@ -123,7 +122,7 @@ kbd {
   padding: var(--space-3) var(--space-3) var(--space-5);
   overscroll-behavior: contain;
   container-type: inline-size;
-  gap: var(--gap-items);
+  gap: var(--space-3);
   display: flex;
   flex-direction: column;
 }
@@ -160,7 +159,7 @@ kbd {
 
 .pane__head {
   @include row(var(--space-2));
-  height: 32px;
+  height: var(--size-control);
   margin: 0;
   color: var(--c-text-strong);
   @include heading-caps;
@@ -176,12 +175,12 @@ kbd {
   width: 100%;
   margin: var(--space-3) 0;
   border: 0;
-  border-top: 1px solid var(--c-line);
+  border-top: 1px solid transparent;
 }
 
 .grp {
   padding: var(--space-4) 0;
-  border-top: 1px solid var(--c-line);
+  border-top: 1px solid transparent;
 
   &:first-child {
     border-top: 0;
@@ -193,10 +192,10 @@ kbd {
   @include row(var(--space-2));
   margin: 0 0 var(--space-3);
   min-height: 24px;
-  color: var(--text-quiet);
+  color: var(--c-text-quiet);
   font-size: var(--fs-sm);
-  font-weight: 500;
-  line-height: 16px;
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-16);
 }
 
 
@@ -219,7 +218,7 @@ kbd {
   margin-left: auto;
   color: var(--c-text-faint);
   font-size: var(--fs-sm);
-  line-height: 20px;
+  line-height: var(--lh-20);
 }
 .field__inherit.is-off {
   visibility: hidden;
@@ -231,7 +230,7 @@ kbd {
   padding-right: var(--space-2);
   color: var(--c-text-faint);
   font-size: var(--fs-sm);
-  line-height: 16px;
+  line-height: var(--lh-16);
 }
 
 
@@ -244,7 +243,6 @@ kbd {
   cursor: pointer;
   text-align: left;
   background: var(--field-bg);
-  box-shadow: inset 0 0 0 1px var(--c-line);
 
   &:hover,
   &[aria-expanded='true'] {
@@ -302,8 +300,8 @@ kbd {
 
   span {
     font-size: var(--fs-2xs);
-    line-height: 12px;
-    color: var(--text-quiet);
+    line-height: var(--lh-12);
+    color: var(--c-text-quiet);
   }
 
   svg {
@@ -315,7 +313,7 @@ kbd {
     background: var(--field-hover);
 
     span {
-      color: var(--text-strong);
+      color: var(--c-text-strong);
     }
   }
 
@@ -343,9 +341,8 @@ kbd {
   background: var(--field-bg);
   border: 0;
   border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 1px var(--c-line);
   padding: var(--space-2) var(--space-3);
-  line-height: 16px;
+  line-height: var(--lh-16);
   outline: none;
 
   &:focus-visible {
@@ -376,7 +373,7 @@ kbd {
 
 .field.is-selected {
   .field__label {
-    color: var(--text-strong);
+    color: var(--c-text-strong);
   }
 
   .field__input {
@@ -392,12 +389,12 @@ kbd {
   --reset-size: var(--size-label);
   --reset-radius: var(--radius-md);
   --reset-hover-bg: var(--field-hover);
-  --reset-hover-color: var(--text-strong);
+  --reset-hover-color: var(--c-text-strong);
   height: var(--size-label);
   box-sizing: border-box;
   @include muted;
-  color: var(--text-quiet);
-  line-height: 16px;
+  color: var(--c-text-quiet);
+  line-height: var(--lh-16);
   transition: color var(--dur-fast);
 }
 
@@ -407,7 +404,7 @@ kbd {
 }
 
 .field:focus-within > .field__label {
-  color: var(--text-strong);
+  color: var(--c-text-strong);
 }
 
 .field > .field__label > .button {
@@ -429,8 +426,8 @@ kbd {
 .field__help {
   display: block;
   @include muted;
-  color: var(--text-quiet);
-  line-height: 16px;
+  color: var(--c-text-quiet);
+  line-height: var(--lh-16);
 }
 
 .fields {
@@ -477,7 +474,6 @@ textarea.field__input {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1px var(--c-line);
     pointer-events: none;
     z-index: 1;
     transition: box-shadow var(--dur-fast);
@@ -529,7 +525,7 @@ textarea.field__input {
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--c-text-muted);
+  color: var(--c-text-quiet);
   font-size: var(--fs-xs);
   cursor: pointer;
   transition:
@@ -588,7 +584,7 @@ dialog.modal__box {
 .modal__title {
   margin: 0 0 var(--space-3);
   font-family: var(--f-display);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
   font-size: var(--fs-3xl);
   line-height: 1.05;
 }
@@ -625,10 +621,10 @@ dialog.modal__box {
   }
 
   .ease--compact .ease__big {
-    width: 48px;
+    width: var(--size-row);
 
     svg {
-      width: 48px;
+      width: var(--size-row);
       height: 20px;
     }
   }
@@ -636,7 +632,7 @@ dialog.modal__box {
 }
 
 .ease.is-empty .ease__name {
-  color: var(--c-text-muted);
+  color: var(--c-text-quiet);
   font-style: italic;
 }
 

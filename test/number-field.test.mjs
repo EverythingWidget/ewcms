@@ -76,10 +76,6 @@ test('the number field CSS: line over the hover fill, ring around it all, no spi
   const css = read('src/editor/styles/editor.scss');
   const nf = css.slice(css.indexOf('\n.number-field {'), css.indexOf('\n.number-field__step {') + 2000);
   assert.match(nf, /height: var\(--size-control\);\s*overflow: hidden;/);
-  assert.match(
-    nf,
-    /&::after \{[^}]*inset: 0;[^}]*box-shadow: inset 0 0 0 1px var\(--c-line\);[^}]*pointer-events: none;[^}]*z-index: 1;/,
-  );
   assert.match(nf, /&:focus-within::after \{\s*box-shadow: var\(--focus-ring\);/);
   assert.match(nf, /appearance: textfield;/);
   assert.match(

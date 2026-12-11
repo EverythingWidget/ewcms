@@ -3,7 +3,7 @@
 //   local/no-alpha-text-color  text colors without transparency (rgba, / alpha, #rrggbbaa)
 //   local/block-is-file-name   a component's own classes are its file name in kebab-case (.link-field,
 //                              .link-field__row, .link-field--wide); other blocks only inside :global()
-//   local/no-raw-tokens        no raw hex colours or px font sizes outside token files
+//   local/no-raw-tokens        no raw hex, rgb()/hsl() colours or px font sizes outside token files
 //                              (_tokens.scss): use the tokens (--c-*, --fs-*)
 import stylelint from 'stylelint';
 
@@ -71,6 +71,7 @@ const alpha = createPlugin(ALPHA, (on) => (root, result) => {
 
 const RAW = 'local/no-raw-tokens';
 const HEX = /#[0-9a-f]{3,8}\b/i;
+const FUNC = /\b(rgba?|hsla?)\(/i;
 
 const raw = createPlugin(RAW, (on) => (root, result) => {
   if (!on) return;
@@ -79,12 +80,16 @@ const raw = createPlugin(RAW, (on) => (root, result) => {
   if (/(^|\/)_tokens\.scss$/.test(file)) return;
   const messages = ruleMessages(RAW, {
     hex: (prop) => `${prop}: no raw hex colour, use a colour token (--c-*)`,
+    func: (prop, fn) => `${prop}: no raw ${fn}() colour, use a colour token (--c-*, --black-a*, --white-a*)`,
     size: () => 'font-size: no px size, use a type size token (--fs-*)',
   });
   root.walkDecls((decl) => {
     const prop = decl.prop.toLowerCase();
     if (HEX.test(decl.value))
       report({ ruleName: RAW, result, node: decl, message: messages.hex(prop) });
+    const fn = decl.value.match(FUNC);
+    if (fn)
+      report({ ruleName: RAW, result, node: decl, message: messages.func(prop, fn[1].toLowerCase()) });
     if ((prop === 'font-size' || prop === 'font') && /\d*\.?\d+px/.test(decl.value.split('/')[0]))
       report({ ruleName: RAW, result, node: decl, message: messages.size() });
   });

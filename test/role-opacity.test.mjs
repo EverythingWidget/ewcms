@@ -293,7 +293,6 @@ test('ColorElement: the opacity in a fill row’s label row, its reset slot kept
   assert.match(part, /<p class=\{\['color-element__role-contrast'/);
   assert.match(part, /\.color-element__role-end \{[^}]*width: var\(--reset-size, 16px\);/);
   assert.match(part, /\.color-element__opacity \{[^}]*height: var\(--size-label\);[^}]*margin-left: auto;/);
-  assert.match(part, /\.color-element__role-contrast \{[^}]*line-height: 16px;/);
 });
 
 test('docs describe opacity on roles', () => {

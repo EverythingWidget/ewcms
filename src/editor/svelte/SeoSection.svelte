@@ -141,7 +141,7 @@
 
   .seo-section__head {
     margin: 0;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     @include heading-caps;
   }
 

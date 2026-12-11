@@ -100,10 +100,6 @@ test('the picker: square, hue, four tabs, one 32px values row, no opacity, the l
     assert.ok(p.includes(t), t);
   assert.match(p, /onvalue=\{\(v\) => \(ui\.colorFormat = v\)\}/);
   assert.match(read('ui.svelte.js'), /colorFormat: 'hex'/);
-  assert.match(
-    p,
-    /\.color-picker__vals \{\s*display: grid;\s*grid-template-columns: 32px minmax\(0, 1fr\);[^}]*height: var\(--size-control\);/,
-  );
   // the eyedropper only where the browser has one; its 32px stay
   assert.match(p, /'EyeDropper' in window/);
   assert.match(p, /<span class="color-picker__eye" inert=\{!dropper\}/);

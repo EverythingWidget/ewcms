@@ -158,7 +158,7 @@
     top: 0;
     bottom: 0;
     border-radius: inherit;
-    background: var(--c-text-muted);
+    background: var(--c-text-quiet);
     transition: background-color var(--dur-fast);
   }
 
@@ -170,7 +170,7 @@
     box-sizing: border-box;
     border: 2px solid var(--white);
     border-radius: var(--radius-round);
-    background: var(--c-text-muted);
+    background: var(--c-text-quiet);
     box-shadow:
       0 0 0 1px var(--black-a35),
       0 1px 2px var(--black-a40);
@@ -209,7 +209,7 @@
   .slider__unit {
     color: var(--c-text-faint);
     font-size: var(--fs-sm);
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 
   .slider.is-disabled {
@@ -223,7 +223,7 @@
     }
 
     .slider__handle {
-      border-color: var(--c-text-muted);
+      border-color: var(--c-text-quiet);
     }
 
     :global(.slider__box) {

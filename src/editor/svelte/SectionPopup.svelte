@@ -71,7 +71,7 @@
   }
 
   :global(.settings-popup--section .section-popup__tabs .tabs__btn) {
-    height: 48px;
+    height: var(--size-row);
   }
 
   .section-popup__panes {

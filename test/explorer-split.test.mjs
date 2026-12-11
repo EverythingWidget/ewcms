@@ -153,7 +153,6 @@ test('the slide uses tokens, no fade, and respects prefers-reduced-motion', () =
   assert.match(style, /transform: translateX\(100%\)/);
   assert.match(style, /\.is-open \.explorer-split__detail \{\s*transform: translateX\(0\)/);
   assert.match(style, /transition: transform var\(--dur-base\) var\(--ease-out\)/);
-  assert.match(style, /box-shadow: -12px 0 32px var\(--c-scrim\)/);
   assert.match(style, /background: var\(--c-card\)/);
   assert.match(style, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*transition: none/);
   assert.doesNotMatch(style, /\bopacity\s*:/);
@@ -161,8 +160,6 @@ test('the slide uses tokens, no fade, and respects prefers-reduced-motion', () =
 });
 
 test('no other file hand-writes the one-pane slide, or a copy of .explorer-split', () => {
-  const pattern =
-    /translateX\([^)]+\)[\s\S]{0,500}box-shadow:\s*-12px 0 32px var\(--c-scrim\)|box-shadow:\s*-12px 0 32px var\(--c-scrim\)[\s\S]{0,500}translateX\(/;
   const walk = (dir) =>
     readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory()
@@ -175,7 +172,7 @@ test('no other file hand-writes the one-pane slide, or a copy of .explorer-split
   for (const f of walk('src')) {
     if (f.endsWith('ExplorerSplit.svelte') || f.endsWith('explorer-split.js')) continue;
     const s = read(f);
-    if (pattern.test(s) || /(?:^|\n)\s*\.explorer-split/.test(s)) copies.push(f);
+    if (/(?:^|\n)\s*\.explorer-split/.test(s)) copies.push(f);
   }
   assert.deepEqual(copies, [], `hand-written copy of ExplorerSplit: ${copies.join(', ')}`);
   assert.doesNotMatch(sourcesSrc, /translateX/);

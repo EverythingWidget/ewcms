@@ -41,7 +41,7 @@
 
   .pub-files__group {
     margin: var(--space-3) 0 var(--space-1);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
 
     &:first-child {
       margin-top: 0;
@@ -63,7 +63,7 @@
   .pub-files__file-st {
     width: 16px;
     flex: none;
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--c-warning);
 
     &.is-new {

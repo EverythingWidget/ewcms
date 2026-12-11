@@ -32,7 +32,7 @@
     border: 0;
     border-radius: var(--reset-radius, 0);
     background: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-xs);
     visibility: hidden;
     pointer-events: none;

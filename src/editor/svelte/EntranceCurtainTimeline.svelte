@@ -306,7 +306,7 @@
 
   .entrance-curtain-timeline__name {
     @include label-caps;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .entrance-curtain-timeline__track {
@@ -348,7 +348,7 @@
   .entrance-curtain-timeline__len {
     font-size: var(--fs-2xs);
     line-height: 1;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--ls-02);
     font-variant-numeric: tabular-nums;
     color: var(--c-on-bar);
     pointer-events: none;

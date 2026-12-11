@@ -186,7 +186,7 @@
     strong {
       @include ellipsis;
       color: var(--c-link);
-      font-weight: 400;
+      font-weight: var(--fw-regular);
     }
   }
 
@@ -196,7 +196,7 @@
     border-radius: var(--radius-pill);
     color: var(--c-widget-accent);
     font-size: var(--fs-xs);
-    line-height: 16px;
+    line-height: var(--lh-16);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-widget-accent) 45%, transparent);
   }
 

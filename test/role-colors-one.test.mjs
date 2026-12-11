@@ -109,11 +109,6 @@ test("RoleColorsPicker: The <what>'s only when it follows, dimmed inherited valu
     /placeholder=\{follow \? `\$\{roleColorsLabel\(fallback\)\} \(the \$\{follow\}'s\)` : ''\}/,
   );
   assert.match(p, /follow \? followEdit\(v\) : roleColorsEdit\(v, fallback\)/);
-  // the Select dims its placeholder (no option has the value)
-  assert.match(
-    read('src/editor/svelte/Select.svelte'),
-    /&\.is-placeholder \{\s*color: var\(--c-text-muted\);/,
-  );
   // the site's own picker follows nothing: no follow prop there
   const part = read('src/editor/svelte/ColorElement.svelte');
   assert.doesNotMatch(

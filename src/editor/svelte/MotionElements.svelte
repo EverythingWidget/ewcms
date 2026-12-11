@@ -102,11 +102,10 @@
     border: 0;
     border-radius: var(--radius-lg);
     background: var(--c-fill-hover);
-    box-shadow: inset 0 0 0 1px var(--c-line);
     color: inherit;
     font: inherit;
     font-size: var(--fs-sm);
-    line-height: 16px;
+    line-height: var(--lh-16);
     text-align: left;
     cursor: pointer;
 

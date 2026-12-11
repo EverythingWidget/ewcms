@@ -29,11 +29,11 @@
     flex: none;
     appearance: none;
     margin: 0;
-    width: 32px;
+    width: var(--size-control);
     height: 20px;
     border-radius: var(--radius-pill);
     cursor: pointer;
-    background: radial-gradient(circle, var(--c-text-muted) 6px, transparent 7px) 0 0 / 20px 20px
+    background: radial-gradient(circle, var(--c-text-quiet) 6px, transparent 7px) 0 0 / 20px 20px
       no-repeat var(--c-switch);
     box-shadow: inset 0 0 0 1px var(--c-switch-line);
     transition:

@@ -242,8 +242,8 @@
     border: 2px solid var(--white);
     border-radius: var(--radius-round);
     box-shadow:
-      0 0 0 1px rgb(0 0 0 / 0.35),
-      0 1px 2px rgb(0 0 0 / 0.4);
+      0 0 0 1px var(--black-a35),
+      0 1px 2px var(--black-a40);
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
@@ -254,7 +254,7 @@
 
   .color-picker__vals {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-columns: var(--size-control) minmax(0, 1fr);
     gap: var(--space-2);
     height: var(--size-control);
   }
@@ -299,7 +299,7 @@
     bottom: 0;
     left: var(--space-2);
     @include row;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     font-family: var(--f-mono);
     font-size: var(--fs-sm);
     pointer-events: none;

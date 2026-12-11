@@ -74,7 +74,6 @@
     border-radius: var(--radius-md);
     overflow: hidden;
     background: var(--field-bg);
-    box-shadow: inset 0 0 0 1px var(--c-line);
   }
 
   .color-slot__thumb {
@@ -108,7 +107,7 @@
     min-width: 0;
     display: grid;
     font-size: var(--fs-base);
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 
   .color-slot__name,
@@ -119,7 +118,7 @@
   .color-slot__name {
     @include row(var(--space-2));
     color: var(--c-text-strong);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
   }
 
   .color-slot__dot {
@@ -133,7 +132,7 @@
 
   .color-slot__meta {
     @include muted;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     font-variant-numeric: tabular-nums;
   }
 

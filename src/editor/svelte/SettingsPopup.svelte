@@ -180,7 +180,7 @@
   .settings-popup__head {
     @include row(var(--space-2));
     flex: none;
-    height: 48px;
+    height: var(--size-row);
     padding: 0 var(--space-2) 0 var(--space-3);
     background: var(--surface-head);
     cursor: move;
@@ -195,7 +195,7 @@
   .settings-popup__icon {
     flex: none;
     width: 16px;
-    color: var(--text-quiet);
+    color: var(--c-text-quiet);
     text-align: center;
   }
 

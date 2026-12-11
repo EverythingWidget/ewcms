@@ -367,7 +367,7 @@
   }
 
   :global(.widget-layout__scale-hint) {
-    min-height: 32px;
+    min-height: var(--size-control);
   }
 
   .widget-layout__hint {
@@ -379,6 +379,6 @@
   :global(.widget-layout__input) {
     flex: 1;
     min-width: 0;
-    height: 32px;
+    height: var(--size-control);
   }
 </style>

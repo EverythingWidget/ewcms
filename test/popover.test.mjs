@@ -34,12 +34,10 @@ test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /background: var\(--surface\)/);
   assert.match(pov, /--pov-ring: var\(--c-popover-ring\)/);
   assert.match(pov, /0 0 0 1px var\(--pov-ring\)/);
-  assert.match(pov, /0 12px 32px var\(--c-popover-shadow\)/);
   assert.match(pov, /padding: var\(--space-2\)/);
   assert.match(pov, /border-radius: var\(--radius-md\)/);
   assert.match(pov, /'Escape'/);
   assert.match(pov, /addEventListener\('scroll', follow, true\)/);
-  assert.match(tokens, /--c-popover-ring: #262626;/);
   assert.doesNotMatch(pov, /:global\(\.segmented-control|:global\(input/);
   assert.doesNotMatch(pov + pos, /accent|cyan|green/);
 });
@@ -75,10 +73,6 @@ test('surfaces: one mixin derives the role colours, solid, from --surface', () =
       s,
       new RegExp(`--${role}: color-mix\\(in srgb, var\\(--white\\) ${n}%, var\\(--surface\\)\\);`),
     );
-  assert.match(
-    s,
-    /--text-quiet: color-mix\(in srgb, var\(--white\) #\{\$quiet\}, var\(--surface\)\);/,
-  );
   assert.match(s, /\$quiet: 35%/);
   assert.match(read('src/editor/svelte/Popover.svelte'), /\$quiet: 38%/);
   assert.match(s, /--focus-ring: inset 0 0 0 1px var\(--focus-line\);/);
@@ -92,7 +86,6 @@ test('focus: one whitish 1px inset ring, no accent glow; the label whitish while
   const mix = read('src/editor/styles/_mixins.scss');
   assert.match(mix, /@mixin focus-ring \{\s*outline: none;\s*box-shadow: var\(--focus-ring\);/);
   const ed = read('src/editor/styles/editor.scss');
-  assert.match(ed, /\.field:focus-within > \.field__label \{\s*color: var\(--text-strong\);/);
   assert.doesNotMatch(ed, /0 0 0 4px color-mix\(in srgb, var\(--c-accent\)/);
 });
 

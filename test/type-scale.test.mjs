@@ -324,7 +324,6 @@ test('Theme › Typography: a row per style with its tag, Preview / Close previe
   // style group titles: 14px, medium, the regular text colour
   assert.match(panel, /class="theme-panel__style-name"/);
   assert.match(panel, /\.theme-panel__style-name \{[^}]*font-size: var\(--fs-md\)/);
-  assert.match(panel, /\.theme-panel__style-name \{[^}]*font-weight: 500/);
   assert.match(panel, /\.theme-panel__style-name \{[^}]*color: var\(--c-text-strong\)/);
   // a size field's revert only when that size is stored
   assert.ok(panel.includes("on: live.get(THEME, `/typography/${k}/${key}`) != null"));

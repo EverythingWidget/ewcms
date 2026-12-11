@@ -242,11 +242,10 @@
     padding: var(--space-2) var(--space-3);
     border: 0;
     border-radius: var(--radius-md);
-    line-height: 16px;
+    line-height: var(--lh-16);
     text-align: left;
     cursor: pointer;
     background: var(--field-bg);
-    box-shadow: inset 0 0 0 1px var(--c-line);
     outline: none;
     transition: box-shadow var(--dur-fast);
 
@@ -281,13 +280,13 @@
     @include ellipsis;
 
     &.is-placeholder {
-      color: var(--c-text-muted);
+      color: var(--c-text-quiet);
     }
   }
 
   .select__caret {
     flex: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-xs);
   }
 
@@ -298,7 +297,7 @@
     padding: 0 var(--space-3);
     border-radius: var(--radius-md);
     background: var(--c-fill-active);
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     cursor: text;
   }
 
@@ -313,7 +312,7 @@
     font: inherit;
 
     &::placeholder {
-      color: var(--c-text-muted);
+      color: var(--c-text-quiet);
     }
   }
 
@@ -323,9 +322,9 @@
   }
 
   .select__path {
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-xs);
-    line-height: 16px;
+    line-height: var(--lh-16);
   }
 
   .select__mark {
@@ -335,12 +334,12 @@
 
   .select__none {
     padding: var(--space-2) var(--space-3);
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
   }
 
   .select__note {
     flex-basis: 100%;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-xs);
     white-space: normal;
   }

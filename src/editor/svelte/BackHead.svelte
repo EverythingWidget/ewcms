@@ -35,7 +35,7 @@
     flex: 1;
     min-width: 0;
     font-size: var(--fs-base);
-    line-height: 20px;
+    line-height: var(--lh-20);
   }
 
   .back-head__row {
@@ -51,9 +51,9 @@
 
   .back-head__uses {
     flex: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-base);
-    line-height: 20px;
+    line-height: var(--lh-20);
     white-space: nowrap;
   }
 
@@ -62,7 +62,7 @@
     margin: 0;
     color: var(--c-text-strong);
     font-size: var(--fs-base);
-    font-weight: 500;
-    line-height: 20px;
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-20);
   }
 </style>

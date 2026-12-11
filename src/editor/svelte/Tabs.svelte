@@ -65,16 +65,16 @@
   }
 
   .tabs__btn {
-    height: 32px;
+    height: var(--size-control);
     padding: 0 var(--space-3);
     border: 0;
     background: none;
     cursor: pointer;
     @include muted;
-    color: var(--text-quiet);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    line-height: 16px;
+    color: var(--c-text-quiet);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-06);
+    line-height: var(--lh-16);
     text-transform: uppercase;
     white-space: nowrap;
     transition:
@@ -82,12 +82,12 @@
       box-shadow var(--dur-fast);
 
     &:hover {
-      color: var(--text-strong);
+      color: var(--c-text-strong);
     }
 
     &:focus-visible {
       @include focus-ring;
-      color: var(--text-strong);
+      color: var(--c-text-strong);
     }
 
     &.is-selected {

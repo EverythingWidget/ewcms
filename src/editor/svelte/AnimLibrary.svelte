@@ -109,8 +109,8 @@
     grid-area: title;
     margin: 0;
     font-size: var(--fs-xl);
-    font-weight: 500;
-    line-height: 24px;
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-24);
   }
 
   .anim-library__path {
@@ -125,18 +125,17 @@
     align-items: center;
     gap: var(--space-1) var(--space-3);
     padding: var(--space-2) var(--space-3);
-    line-height: 16px;
+    line-height: var(--lh-16);
     border: 0;
     border-radius: var(--radius-lg);
     background: var(--c-fill-hover);
-    box-shadow: inset 0 0 0 1px var(--c-line);
     text-align: left;
     cursor: pointer;
     color: var(--c-text);
 
     i {
       grid-row: 1 / 3;
-      color: var(--c-text-muted);
+      color: var(--c-text-quiet);
     }
 
     &:hover {

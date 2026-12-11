@@ -45,7 +45,7 @@ reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`
     multiples of 4px (0, 1px and 999px pills are fine; font sizes, line heights, borders and
     %/em/vw are not checked).
   - `local/no-alpha-text-color`: no transparent text colors.
-  - `local/no-raw-tokens`: no raw hex colors or px font sizes outside the token files.
+  - `local/no-raw-tokens`: no raw hex or rgb()/hsl() colors, or px font sizes, outside the token files.
 - Prettier owns formatting.
 - Disable a rule only inline, for one line, with the reason:
   `// eslint-disable-next-line no-console -- why` or

@@ -159,7 +159,7 @@
   .anim-editor__title {
     margin: var(--space-2) 0 0;
     font-family: var(--f-display);
-    font-weight: 400;
+    font-weight: var(--fw-regular);
     font-size: var(--fs-3xl);
     line-height: 1;
   }
@@ -178,11 +178,10 @@
 
   .anim-editor__src {
     @include label-caps;
-    line-height: 12px;
+    line-height: var(--lh-12);
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-pill);
     color: var(--c-text-faint);
-    box-shadow: inset 0 0 0 1px var(--c-line);
 
     &[data-src='element'] {
       color: var(--c-on-light);

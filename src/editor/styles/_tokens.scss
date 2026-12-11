@@ -81,10 +81,10 @@
   --c-bg: var(--gray-03);
   --c-bg-site: var(--gray-05);
   --c-surface: var(--gray-10);
-  --c-popover-ring: #262626;
+  --c-popover-ring: var(--gray-26);
   --c-popover-shadow: var(--black-a60);
   --c-dropdown-on: #14272d;
-  --c-lirow-hover: #2c2c2c;
+  --c-lirow-hover: var(--gray-2b);
   --c-lirow-sel: #24434d;
   --c-code-row: var(--gray-2a);
   --c-surface-2: var(--gray-14);
@@ -112,11 +112,10 @@
   --c-switch: var(--gray-26);
   --c-switch-line: var(--gray-3a);
   --c-text: var(--sand-50);
-  --c-text-muted: var(--gray-86);
+  --c-text-quiet: var(--gray-86);
   --c-text-faint: var(--gray-4f);
   --c-text-dim: var(--gray-aa);
   --c-text-soft: var(--gray-c1);
-  --c-line: transparent;
   --c-tab-line: var(--white-a10);
   --c-panel-head: var(--gray-16);
   --c-panel-bar: var(--gray-13);
@@ -139,7 +138,6 @@
   --c-notice: var(--orange-400);
   --c-on-light: var(--black);
   --c-text-strong: var(--white);
-  --c-line-strong: transparent;
   --c-on-bar: var(--gray-2b);
   --c-on-bar-active: var(--slate-800);
   --c-fill-hover: var(--white-a03);
@@ -157,10 +155,7 @@
   --space-5: 24px;
   --space-6: 32px;
   --gap-fields: var(--space-4);
-  --gap-rows: 8px;
   --gap-label: var(--space-2);
-  --gap-items: 12px;
-  --gap-cards: 20px;
 
   --radius-xs: 2px;
   --radius-sm: 4px;
@@ -183,7 +178,25 @@
   --fs-2xl: 20px;
   --fs-3xl: 26px;
 
+  --lh-12: 12px;
+  --lh-16: 16px;
+  --lh-18: 18px;
+  --lh-20: 20px;
+  --lh-24: 24px;
+
+  --ls-02: 0.02em;
+  --ls-04: 0.04em;
+  --ls-06: 0.06em;
+  --ls-08: 0.08em;
+  --ls-10: 0.1em;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
   --size-control: 32px;
+  --size-row: 48px;
   --size-label: 24px;
   --panel-w: 400px;
 

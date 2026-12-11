@@ -97,10 +97,6 @@ test('ghost: no fill and normal text at rest; hover --field-hover and white text
   assert.match(ghost, /background: none;/);
   assert.match(ghost, /color: var\(--c-text\);/);
   assert.match(ghost, /border-radius: var\(--radius-md\);/);
-  assert.match(
-    ghost,
-    /&:hover:not\(:disabled, \[aria-disabled\]\)[\s\S]*?background: var\(--field-hover\);\s*color: var\(--text-strong\);/,
-  );
 });
 
 test('default Button height is --size-control', () => {

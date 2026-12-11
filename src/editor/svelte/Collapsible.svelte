@@ -117,7 +117,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--c-text-muted);
+    color: var(--c-text-quiet);
     font-size: var(--fs-xs);
     cursor: pointer;
 

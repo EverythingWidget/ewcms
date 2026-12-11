@@ -124,7 +124,7 @@
     align-items: flex-start;
     gap: var(--space-1);
     @include heading-caps;
-    line-height: 20px;
+    line-height: var(--lh-20);
     color: var(--c-text-dim);
     background: inherit;
     border-start-start-radius: var(--radius-lg);
@@ -152,7 +152,7 @@
     cursor: default;
 
     strong {
-      font-weight: 400;
+      font-weight: var(--fw-regular);
       color: var(--c-brand);
     }
   }
@@ -221,7 +221,7 @@
 
   .card.is-off {
     .card__head {
-      color: var(--c-text-muted);
+      color: var(--c-text-quiet);
     }
 
     &:not([data-card]) .card__body {
