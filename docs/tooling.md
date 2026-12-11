@@ -15,6 +15,7 @@ make Sass load its browser build in the next. `bunfig.toml` preloads
 `test/helpers/svelte-plugin.mjs`, which compiles the editor's `*.svelte.js` runes modules and
 reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`.
 `bun run test:quiet` is the same run showing only failures and the totals (agents use it).
+`bun run test` leaves out `test/tools/` (tests of our own tools: mock, shot and editor:shot). `bun run test:tools` runs them; the pre-push hook does too, only when the push changes `scripts/`, `sandbox/` or `bin/` (`scripts/tools-changed.mjs`).
 
 - **Bulk edits:** do renames and formatting with a script, `bun run lint:fix` or prettier, not by hand.
 - **Tests while working:** run only the test files for the change. The whole suite runs once,

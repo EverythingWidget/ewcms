@@ -9,15 +9,15 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createServer } from 'node:net';
-import { hold, settled, loadState } from '../sandbox/kit/ready.js';
-import { withPopups } from '../sandbox/kit/popups.js';
-import { MOCK_PORT, PID_FILE } from '../scripts/mock-api.mjs';
-import { numberArg } from '../scripts/shot.mjs';
-import { parseArgs } from '../scripts/editor-shot.mjs';
-import { SAMPLE_FILES } from '../sandbox/kit/sample.js';
-import { tempDir } from './helpers/temp-dir.mjs';
+import { hold, settled, loadState } from '../../sandbox/kit/ready.js';
+import { withPopups } from '../../sandbox/kit/popups.js';
+import { MOCK_PORT, PID_FILE } from '../../scripts/mock-api.mjs';
+import { numberArg } from '../../scripts/shot.mjs';
+import { parseArgs } from '../../scripts/editor-shot.mjs';
+import { SAMPLE_FILES } from '../../sandbox/kit/sample.js';
+import { tempDir } from '../helpers/temp-dir.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname, '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 test('a held promise that failed makes settled() fail (so the mock is loaded again, not shot)', async () => {

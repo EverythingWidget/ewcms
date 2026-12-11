@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { tempDir } from './helpers/temp-dir.mjs';
+import { tempDir } from '../helpers/temp-dir.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname, '../..');
 const shotModule = path.join(root, 'scripts/shot.mjs');
 
 const PROFILE_DIRS = /^(ewcms-shot-|com\.google\.Chrome|playwright[-_]|mock-chrome-)/;

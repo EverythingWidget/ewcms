@@ -66,6 +66,7 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-10: Tests check behaviour (what the user sees or can do). A test that only reads source text becomes a behaviour test, or is deleted. Why: source-text tests break on moves and prove nothing. (#70)
 - 2026-12-10: Tickets name the exact files to touch. While working, the coder runs only the related tests and the full suite once before pushing; `editor:shot` only on UI tickets. Why: save usage.
 - 2026-12-11: Any change or decision not already in its ticket is added to the ticket first, before work starts. When a ticket changes, agents say only "re-read #N". Why: the ticket is the one source of truth.
+- 2026-12-11: No visual tests (pixel, spacing, colour or class assertions). Looks are checked by mockup shots on UI tickets; browser tests check behaviour only. Why: looks change on purpose, and those tests broke on every redesign without catching bugs. (#94)
 - 2026-12-11: Before ticketing a fix, check for sibling tickets, settle the rule once, then ticket one sweep. Why: piecemeal tickets caused rework.
 - Before v1: breaking content changes need no migration; fix the site content directly. Warn first.
 

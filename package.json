@@ -29,8 +29,9 @@
     "stylelint.config.mjs"
   ],
   "scripts": {
-    "test": "bun test --parallel",
-    "test:quiet": "bun test --parallel --only-failures",
+    "test": "bun test --parallel --path-ignore-patterns 'test/tools/**'",
+    "test:tools": "bun test --parallel test/tools/",
+    "test:quiet": "bun test --parallel --only-failures --path-ignore-patterns 'test/tools/**'",
     "lint": "bunx --bun eslint . && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\"",
     "lint:fix": "bunx --bun eslint . --fix && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\" --fix",
     "postinstall": "bun scripts/hooks.mjs",

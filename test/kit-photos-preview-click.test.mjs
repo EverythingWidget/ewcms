@@ -1,7 +1,6 @@
 // #35: the mockup kit's fake photos (sandbox/kit/assets, opt-in with EWCMS_KIT_PHOTOS=1 in the
-// dev server) and editor:shot's clicks inside the preview iframe (--preview-click /
-// --preview-dblclick).
-import { afterAll, beforeAll, setDefaultTimeout, test } from 'bun:test';
+// dev server) and the --preview-click step parser of editor:shot.
+import { setDefaultTimeout, test } from 'bun:test';
 
 setDefaultTimeout(120000);
 import assert from 'node:assert/strict';
@@ -9,9 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { KIT_PHOTOS, kitPhotoFor } from '../sandbox/kit/photos.js';
 import { parseArgs } from '../scripts/editor-shot.mjs';
-import { clickInPreview, openShot, previewSelector, waitReady } from '../scripts/shot.mjs';
+import { previewSelector } from '../scripts/shot.mjs';
 import { SITE_B } from './fixtures/index.mjs';
-import { ownViteCache } from './helpers/vite-cache.mjs';
+import { devServer } from './helpers/dev-server.mjs';
 
 test('each kit photo is a small webp of its shape', async () => {
   const sharp = (await import('sharp')).default;
@@ -52,29 +51,6 @@ test('the preview-click steps parse in order with the other steps', () => {
   assert.equal(previewSelector('img.hero'), 'img.hero');
 });
 
-// The dev server on the fixture site, with and without the kit photos.
-async function devServer(kitPhotos) {
-  const { createServer } = await import('vite');
-  const { siteConfig } = await import('../vite.js');
-  const before = process.env.EWCMS_KIT_PHOTOS;
-  if (kitPhotos) process.env.EWCMS_KIT_PHOTOS = '1';
-  else delete process.env.EWCMS_KIT_PHOTOS;
-  try {
-    const server = await createServer({
-      ...(await siteConfig({ root: SITE_B })),
-      configFile: false,
-      cacheDir: ownViteCache(),
-      logLevel: 'error',
-      server: { port: 0, host: '127.0.0.1' },
-    });
-    await server.listen();
-    return server;
-  } finally {
-    if (before === undefined) delete process.env.EWCMS_KIT_PHOTOS;
-    else process.env.EWCMS_KIT_PHOTOS = before;
-  }
-}
-
 const manifest = JSON.parse(fs.readFileSync(path.join(SITE_B, '.generated/media.json'), 'utf8'));
 const urlOf = (key, w) => manifest[key].srcset.find((s) => s.w === w).url;
 
@@ -107,55 +83,5 @@ test('with EWCMS_KIT_PHOTOS=1 a missing /media/ size is the kit photo of its sha
     assert.equal((await fetch(base + portrait)).status, 404);
   } finally {
     await off.close();
-  }
-});
-
-let server;
-let base;
-beforeAll(async () => {
-  server = await devServer(false);
-  base = `http://127.0.0.1:${server.httpServer.address().port}`;
-});
-afterAll(async () => {
-  await server?.close();
-});
-
-test('editor:shot --preview-click selects a widget in the preview; --preview-dblclick opens its popup', async () => {
-  const shot = await openShot({ width: 1440, height: 900 });
-  try {
-    const page = shot.page;
-    await page.goto(`${base}/?edit`, { waitUntil: 'commit' });
-    assert.equal((await waitReady(page)).state, 'ok');
-    await page.click('[data-edit-toggle]'); // Edit mode: preview clicks select
-    await waitReady(page);
-    const frame = page.frames().find((f) => f !== page.mainFrame());
-    const widget = await frame.evaluate(
-      () => globalThis.document.querySelector('[data-widget]').dataset.widget,
-    );
-    const selected = () =>
-      frame.evaluate(() => {
-        const box = globalThis.document
-          .getElementById('__ed-layout')
-          ?.shadowRoot?.querySelector('.box.sel');
-        return !!box && !box.hidden;
-      });
-    const popups = () => page.locator('.settings-popup').count();
-
-    await clickInPreview(page, widget);
-    // the selection box is drawn a moment after the click
-    await frame.waitForFunction(() => {
-      const box = globalThis.document
-        .getElementById('__ed-layout')
-        ?.shadowRoot?.querySelector('.box.sel');
-      return !!box && !box.hidden;
-    });
-    assert.equal(await selected(), true, 'the widget is selected in the preview');
-    assert.equal(await popups(), 0, 'a single click does not open the popup');
-
-    await clickInPreview(page, widget, { double: true });
-    await page.locator('.settings-popup').first().waitFor();
-    assert.equal(await popups(), 1, 'a double-click opens the widget popup');
-  } finally {
-    await shot.close();
   }
 });

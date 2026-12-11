@@ -1,4 +1,7 @@
 #!/bin/sh
 # Before every push: lint and tests (enabled by `bun install`, see docs/tooling.md "Linting").
-# Skip once with git push --no-verify.
-bun run lint && bun run test
+# The tool tests (test/tools: mock, shot and editor:shot) run too, only when the push changes
+# scripts/, sandbox/ or bin/. Skip once with git push --no-verify.
+lines=$(cat)
+bun run lint && bun run test || exit 1
+if printf '%s\n' "$lines" | bun scripts/tools-changed.mjs; then bun run test:tools; fi

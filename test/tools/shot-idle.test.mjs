@@ -4,11 +4,11 @@ import { afterAll, setDefaultTimeout, test } from 'bun:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { openShot, waitReady } from '../scripts/shot.mjs';
+import { openShot, waitReady } from '../../scripts/shot.mjs';
 
 setDefaultTimeout(60000);
 
-const root = new URL('..', import.meta.url).pathname;
+const root = new URL('../..', import.meta.url).pathname;
 const page = (script) => `<!doctype html><div id="editor"></div><script>${script}</script>`;
 const pages = {
   // an error, a missing file, and no ready flag
