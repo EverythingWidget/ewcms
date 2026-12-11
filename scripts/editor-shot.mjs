@@ -51,11 +51,25 @@ export function cropClip(crop, { width, height }) {
 
 /** The command line: { url, opt: { out, width, height, dpr }, steps: [{ click } | { js }] }. */
 export function parseArgs(args) {
-  const opt = { out: 'editor.png', width: 1440, height: 900, dpr: 1, keepProfile: false, crop: null };
-  const steps = [];
+  const shots = [];
+  let steps = [];
   let url = '';
+  let opt;
+  const fresh = () => ({ out: 'editor.png', width: 1440, height: 900, dpr: 1, keepProfile: false, crop: null });
+  opt = fresh();
+  const finish = () => {
+    if (!url) throw new Error(USAGE);
+    shots.push({ url, opt, steps });
+    url = '';
+    steps = [];
+    opt = fresh();
+  };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
+    if (a === '--then') {
+      finish();
+      continue;
+    }
     if (a === '--out') opt.out = textArg(a, args[++i]);
     else if (a === '--width') opt.width = numberArg(a, args[++i]);
     else if (a === '--height') opt.height = numberArg(a, args[++i]);
@@ -71,46 +85,46 @@ export function parseArgs(args) {
     else if (url) throw new Error(`one URL only, got "${url}" and "${a}"\n${USAGE}`);
     else url = a;
   }
-  if (!url) throw new Error(USAGE);
-  return { url, opt, steps };
+  finish();
+  const keepProfile = shots.some((s) => s.opt.keepProfile);
+  for (const s of shots) s.opt.keepProfile = keepProfile;
+  return { url: shots[0].url, opt: shots[0].opt, steps: shots[0].steps, shots };
 }
 
 if (import.meta.main) {
   let parsed;
   try {
     parsed = parseArgs(process.argv.slice(2));
+    for (const s of parsed.shots) cropClip(s.opt.crop, s.opt);
   } catch (err) {
-    console.error(`editor-shot: ${err.message}`);
+    console.error(`editor-shot: ${err.message}${/reaches outside/.test(err.message) ? '; no PNG saved' : ''}`);
     process.exit(1);
   }
-  const { url, opt, steps } = parsed;
-  try {
-    cropClip(opt.crop, opt);
-  } catch (err) {
-    console.error(`editor-shot: ${err.message}; no PNG saved`);
-    process.exit(1);
-  }
-  const shot = await openShot(opt);
+  const { shots } = parsed;
+  const shot = await openShot({ ...shots[0].opt, keepChrome: true });
   let code = 0;
   try {
     const failed = (r) => {
       if (r.state !== 'ok') throw new Error(`The editor is not ready: ${r.error}`);
     };
-    await shot.page.goto(url, { waitUntil: 'commit' });
-    failed(await waitReady(shot.page));
-    for (const step of steps) {
-      if (step.click) await shot.page.click(step.click);
-      else if (step.previewClick)
-        await clickInPreview(shot.page, step.previewClick, { double: step.double });
-      else await shot.page.evaluate(step.js);
-      failed(await recheckReady(shot.page));
+    for (const { url, opt, steps } of shots) {
+      await shot.viewport(opt.width, opt.height);
+      await shot.page.goto(url, { waitUntil: 'commit' });
+      failed(await waitReady(shot.page));
+      for (const step of steps) {
+        if (step.click) await shot.page.click(step.click);
+        else if (step.previewClick)
+          await clickInPreview(shot.page, step.previewClick, { double: step.double });
+        else await shot.page.evaluate(step.js);
+        failed(await recheckReady(shot.page));
+      }
+      // a --click leaves the pointer on the element, and its hover outline would show in the shot
+      await shot.page.mouse.move(-1, -1);
+      const out = resolve(opt.out);
+      mkdirSync(dirname(out), { recursive: true });
+      await shot.png(out, cropClip(opt.crop, opt));
+      console.log(out);
     }
-    // a --click leaves the pointer on the element, and its hover outline would show in the shot
-    await shot.page.mouse.move(-1, -1);
-    const out = resolve(opt.out);
-    mkdirSync(dirname(out), { recursive: true });
-    await shot.png(out, cropClip(opt.crop, opt));
-    console.log(out);
   } catch (err) {
     console.error(`editor-shot: ${err.message}; no PNG saved`);
     code = 1;

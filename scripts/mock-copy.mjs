@@ -15,8 +15,8 @@
  *                                       fill <port> and <out> in each line of a shots.txt and run
  *                                       the lines with bash in <dir>; stops at the first failure.
  *                                       --port auto: the port of the dev server running in <dir>.
- *                                       Before the first line it loads the server's editor page
- *                                       once, so a cold Vite optimises its dependencies first (#96)
+ *                                       Before the first line it loads the editor page once
+ *                                       in the shot browser, so a cold Vite optimises its dependencies first (#96)
  *
  * --reset and --apply write changed files in place (truncate and write, never replace or
  * unlink and re-create), so a running dev server's watcher keeps seeing them (#91).
@@ -144,13 +144,33 @@ if (shotsAt >= 0) {
     process.exit(1);
   }
   const port = shotsPort === 'auto' ? runningPort() : shotsPort;
-  // warm-up: a cold Vite optimises dependencies on its first page load, which slowed round 5's
-  // first shots; load the editor page once before the first shot
+  // warm-up: a cold Vite optimises dependencies when the browser loads the editor's scripts, not
+  // its HTML, which slowed round 5's first shots; load the editor page once in the shot browser,
+  // until its network is idle, before the first shot
   if (/^\d+$/.test(port)) {
+    const url = `http://localhost:${port}/?edit`;
+    let answering = false;
     try {
-      await fetch(`http://localhost:${port}/?edit`);
+      answering = (await fetch(url)).ok;
     } catch {
       // not answering: the shots report it themselves
+    }
+    if (answering) {
+      const { openShot } = await import('./shot.mjs');
+      const cwd = process.cwd();
+      process.chdir(root); // the shot browser profile of the copy's mockup job
+      let shot;
+      try {
+        shot = await openShot({ width: 1280, height: 800 });
+        // network idle, not the ready flag: the scripts (and Vite's optimise) are loaded by then,
+        // and a page that never gets ready must not hold the shots
+        await shot.page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+      } catch {
+        // the shots report a page that does not get ready themselves
+      } finally {
+        await shot?.close();
+        process.chdir(cwd);
+      }
     }
   }
   const lines = readFileSync(resolve(shotsFile), 'utf8')

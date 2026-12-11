@@ -6,7 +6,7 @@
    first screenshot; label the current one "(current)". Show only the changed setting.
 2. **At most one crop per screenshot, no zooms** unless something looks wrong.
 3. **Skip `sandbox/README.md`.** Read this file, plus the `docs/building-blocks.md` entry of
-   each component you use (props are also in the kit components' headers).
+   each component you use (props are in the kit headers too).
 4. **Use the kit helpers** (`import … from '../kit/index.js'`): `Compare`, `Variant`,
    `OpenPopup` (a popup open under a field), `Panel`, `SectionCard`, …. No wrapper divs to
    anchor a popup, no `surface()` wrapper: the shot includes open popups.
@@ -29,10 +29,10 @@
   `~/work/eeliyarasta-website/sandbox/mocks/`. Push files: §5.
 - **A change to an existing editor part: use the real editor** in your standing clone. Edit the
   real components there. `bun run dev -- --port auto` starts the dev server on the first free
-  port from 5300 (another site's server may hold 5173) and prints its URL (serves
+  port from 5300 (another server may hold 5173) and prints its URL (serves
   `test/fixtures/site-b`; run it in the clone, it needs no `--root`). Shoot
   `bun run editor:shot -- "http://localhost:<port>/?edit" --out <file.png>`, with that port
-  (open the screen by its `at` URL, §3). Never commit or push from that clone. The sandbox kit
+  (open it by its `at` URL, §3). Never commit or push from that clone. The sandbox kit
   is for brand-new UI.
 - **Server.** `bun run mock` starts one if needed, writing its PID to `sandbox/.mock-server.pid`;
   for `bun run mock:serve`/`bun run dev` note the real Vite process's PID
@@ -89,7 +89,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 - **Dropdown-style rows in a Popover**: `OptionRow` (`item`, `on`, `active`, `option` snippet,
   `center`); never copy its styles.
 - Pictures: inline `data:image/svg+xml,…` or `sampleLive` data.
-- **Kit photos** (if a mockup needs photos): `portrait.webp`, `landscape.webp`,
+- **Kit photos** (if needed): `portrait.webp`, `landscape.webp`,
   `square.webp` in `sandbox/kit/assets/`. A sandbox mock imports one:
   `import portrait from '../kit/assets/portrait.webp';`. For the real editor (Media window,
   fixture pages), start the dev server with `EWCMS_KIT_PHOTOS=1`: a `/media/…` size missing on
@@ -106,7 +106,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 - **Ready flag.** `#sandbox` (a mock) and `#editor` get `data-ready="ok"` once drawn with fonts;
   the shot waits for it.
   `data-ready="failed"`: `bun run mock` exits non-zero, no PNG saved.
-- Open `Popover`/`Dropdown` popups are measured and included; scrollbars hidden (`--scrollbars`).
+- Open popups are included; scrollbars hidden (`--scrollbars`).
 - **Variants of one mock** (several states, one PNG each): in `<script module>` export
   `variants = [{ name: 'few', props: {} }, …]`, taken with `$props()` →
   `<name>-few.png`; `--variant few` shoots one.
@@ -116,15 +116,15 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   ready flag again.
 - **Open the screen by its URL** from the "Screens and URLs" table in `docs/editor.md`, with the
   **full `at` path** (`at=theme/typography`, not `at=theme`; a window on top is `dialog=…`).
-  Never `--click` to reach a screen. `editor:shot` moves the mouse off the page before
+  Never `--click` to reach a screen, no probe scripts. `editor:shot` moves the mouse off the page before
   shooting, so no hover outline shows; a popover opens with
   `--js "document.querySelector('<selector>').click()"`.
-- **`--crop x,y,w,h`**: that viewport rectangle (CSS px); outside it exits non-zero.
+- **`--crop x,y,w,h`**: that viewport rectangle, in viewport px (1440 wide), not preview px; outside it exits non-zero.
 - `--preview-click` / `--preview-dblclick` click inside the preview iframe, by widget id
-  (`wdg-ab7l`), section id or selector; Edit mode only.
+  (`wdg-ab7l`), section id or selector; only in Edit mode (`--click "[data-edit-toggle]"` first).
   A double-click on a widget opens its popup.
 - **Chrome profile.** Each mockup copy has its own Chrome profile (`<tmp>/ewcms-shot-job-<hash>/`,
-  by the folder the shot runs in, or `EWCMS_SHOT_JOB`). Shots of one job share it: pass
+  by its folder, or `EWCMS_SHOT_JOB`). Shots of one job share it: pass
   `--keep-profile` on the job's first shot, later shots join it. A one-off shot removes its
   profile on exit.
 - **Last step, once Eeliya picks a variant:** save the mockup as a patch on the ticket, for a redo

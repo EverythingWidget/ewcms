@@ -1,5 +1,5 @@
 // The preview overlay: boxes around what shows, the edge handles and drags.
-/* global document */
+/* global document, getComputedStyle */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -114,9 +114,25 @@ test('in the browser: a drag moves the selected widget, its edge resizes it, Esc
     const start = await place();
     assert.deepEqual(start, { span: 50, col: 60 }, 'the Text is selected');
 
-    // drag it to the left by its body
+    // drag it to the left by its body: while it moves, its handles are hidden; afterwards they show again
+    const handlesShown = () =>
+      frame().evaluate(() => {
+        for (const h of document.querySelectorAll('*'))
+          if (h.shadowRoot) {
+            const handles = [...h.shadowRoot.querySelectorAll('.box.sel .handle')].filter(
+              (x) => getComputedStyle(x).display !== 'none',
+            );
+            return handles.length > 0 && handles.some((x) => x.checkVisibility({ visibilityProperty: true }));
+          }
+        return false;
+      });
+    assert.equal(await handlesShown(), true, 'the selected widget shows its handles');
     r = await rect();
-    await drag(r.l + r.w / 2, r.t + r.h / 2, -60);
+    await drag(r.l + r.w / 2, r.t + r.h / 2, -60, async () => {
+      await p.waitForTimeout(200);
+      assert.equal(await handlesShown(), false, 'handles hide while the widget moves');
+    });
+    assert.equal(await handlesShown(), true, 'handles show again after the move');
     const moved = await place();
     assert.ok(moved.col < start.col, `dragged left: column ${start.col} → ${moved.col}`);
     assert.equal(moved.span, start.span, 'a move keeps its width');

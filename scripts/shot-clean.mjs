@@ -10,9 +10,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { jobRoot, ONCE_PREFIX, pidAlive } from './shot.mjs';
+import { stopKeptChrome } from '../test/helpers/browser-server.mjs';
 
 const removed = [];
 const job = jobRoot();
+await stopKeptChrome(path.join(job, 'chrome'));
 if (fs.existsSync(job)) {
   fs.rmSync(job, { recursive: true, force: true, maxRetries: 5 });
   removed.push(job);

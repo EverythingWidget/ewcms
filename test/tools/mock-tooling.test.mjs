@@ -705,6 +705,17 @@ test(
       } catch {
         // already stopped
       }
+      // SIGTERM returns before the server has stopped listening, and `bun` is a shell wrapper whose
+      // exit does not mean its bun.exe child (the one listening on 5300) is gone: wait for the group
+      const alive = () => {
+        try {
+          process.kill(-dev.pid, 0);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      for (let i = 0; i < 300 && alive(); i++) await new Promise((r) => setTimeout(r, 100));
     }
   },
 );
@@ -715,12 +726,18 @@ test(
   async () => {
     const { spawn } = await import('node:child_process');
     const net = await import('node:net');
-    // hold 5300 (or, if something else already holds it, it is taken anyway)
-    const holder = net.createServer();
-    await new Promise((done) => {
-      holder.once('error', () => done());
-      holder.listen(5300, () => done());
-    });
+    // hold 5300 ourselves; if another server is still stopping on it, wait until it is free
+    let holder;
+    for (let i = 0; i < 200 && !holder; i++) {
+      const candidate = net.createServer();
+      const bound = await new Promise((done) => {
+        candidate.once('error', () => done(false));
+        candidate.listen(5300, () => done(true));
+      });
+      if (bound) holder = candidate;
+      else await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.ok(holder, 'the test holds 5300');
     const dev = spawn(
       'bun',
       ['bin/ewcms.mjs', 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto'],
@@ -751,6 +768,46 @@ test(
         // already stopped
       }
       holder.close();
+    }
+  },
+);
+
+test(
+  'mock:copy --shots warms the server in a browser: before the first line, the editor page and its scripts are loaded, not only the HTML',
+  { timeout: 60000 },
+  async () => {
+    const http = await import('node:http');
+    const tmp = tempDir('mock-shots-warm-');
+    const log = path.join(tmp, 'requests.txt');
+    fs.writeFileSync(log, '');
+    const server = http.createServer((req, res) => {
+      fs.appendFileSync(log, `${req.url} `);
+      if (req.url.startsWith('/warm.js')) {
+        res.setHeader('content-type', 'text/javascript');
+        res.end('document.getElementById("editor").dataset.ready = "ok";');
+      } else {
+        res.setHeader('content-type', 'text/html');
+        res.end('<!doctype html><div id="editor"></div><script src="/warm.js"></script>');
+      }
+    });
+    await new Promise((done) => server.listen(0, 'localhost', done));
+    try {
+      const shots = path.join(tmp, 'shots.txt');
+      // the first line saves the requests the server has had so far
+      fs.writeFileSync(shots, `cp ${log} <out>.txt\n`);
+      // async, not spawnSync: this process serves the page, so it must keep answering while --shots runs
+      const { spawn } = await import('node:child_process');
+      const child = spawn(process.execPath, [
+        path.join(root, 'scripts/mock-copy.mjs'), tmp, '--shots', shots, '--port', String(server.address().port), '--out', path.join(tmp, 'warm'),
+      ]);
+      let stderr = '';
+      child.stderr.on('data', (d) => (stderr += d));
+      const r = { status: await new Promise((done) => child.on('exit', done)), stderr };
+      assert.equal(r.status, 0, r.stderr);
+      const before = fs.readFileSync(path.join(tmp, 'warm.txt'), 'utf8');
+      assert.match(before, /\/warm\.js/, `the warm-up loaded the page's scripts before the first line; requests: ${before}`);
+    } finally {
+      server.close();
     }
   },
 );

@@ -71,7 +71,7 @@ for (const [signal, code] of [
   });
 
 /** Open a headless Chrome page of `width`×`height` CSS px at `dpr` (1: normal resolution). */
-export async function openShot({ width, height, dpr = 1, keepProfile = false }) {
+export async function openShot({ width, height, dpr = 1, keepProfile = false, keepChrome = false }) {
   removeOrphanRoots();
   const job = jobRoot();
   const inJob = keepProfile || fs.existsSync(job);
@@ -87,21 +87,38 @@ export async function openShot({ width, height, dpr = 1, keepProfile = false }) 
   const shot = { discard: inJob ? [tmp] : [root] };
   openShots.add(shot);
   let context;
+  let browser;
+  const kept = path.join(root, 'chrome');
   try {
-    context = await chromium.launchPersistentContext(profile, {
-      headless: true,
-      ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-      viewport: { width, height },
-      deviceScaleFactor: dpr,
-      artifactsDir: tmp,
-      env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp },
-    });
+    if (keepChrome && inJob) {
+      // a mockup job's Chrome stays up between runs (#96): connect to the kept one, or start it
+      const { keptChrome } = await import('../test/helpers/browser-server.mjs');
+      for (let attempt = 0; !browser && attempt < 2; attempt++) {
+        try {
+          browser = await chromium.connectOverCDP(await keptChrome(kept));
+        } catch (err) {
+          if (attempt) throw err;
+          const { stopKeptChrome } = await import('../test/helpers/browser-server.mjs');
+          await stopKeptChrome(kept); // gone or stale: start a new one
+        }
+      }
+      // a fresh context per run: nothing from the run before carries over
+      context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
+    } else
+      context = await chromium.launchPersistentContext(profile, {
+        headless: true,
+        ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+        viewport: { width, height },
+        deviceScaleFactor: dpr,
+        artifactsDir: tmp,
+        env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp },
+      });
   } catch (err) {
     openShots.delete(shot);
     rmAll(shot.discard);
     throw err;
   }
-  const page = context.pages()[0] || (await context.newPage());
+  const page = (browser ? null : context.pages()[0]) || (await context.newPage());
   watchPage(page);
   let closing;
   const close = () =>

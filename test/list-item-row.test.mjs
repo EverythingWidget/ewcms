@@ -35,39 +35,45 @@ function setup(props) {
   return { rows, moves, press };
 }
 
+/** A row's grip: the button labelled "Move: <name> …". */
+const gripOf = (row) => [...row.querySelectorAll('button')].find((b) => b.getAttribute('aria-label')?.startsWith('Move:'));
+/** A row's main button: the one named by the row's name, not by a Move / Edit / Remove label. */
+const mainOf = (row, i) =>
+  [...row.querySelectorAll('button')].find((b) => !b.hasAttribute('aria-label') && b.textContent.includes(`Row ${i}`));
+
 test('Alt+↓ on a row’s grip moves it down one; Alt+↑ on the first row does nothing', () => {
   const { rows, moves, press } = setup({ grip: true });
-  const ev = press(rows[0].querySelector('.list-item-row__grip'), 'ArrowDown', { altKey: true });
+  const ev = press(gripOf(rows[0]), 'ArrowDown', { altKey: true });
   assert.deepEqual(moves, [[0, 1]]);
   assert.equal(ev.defaultPrevented, true);
-  press(rows[0].querySelector('.list-item-row__grip'), 'ArrowUp', { altKey: true });
+  press(gripOf(rows[0]), 'ArrowUp', { altKey: true });
   assert.deepEqual(moves, [[0, 1]], 'no row above the first');
 });
 
 test('after Alt+↓ on a grip, focus follows it to the moved row’s grip', async () => {
   const { rows, moves, press } = setup({ grip: true });
-  const grip = rows[0].querySelector('.list-item-row__grip');
+  const grip = gripOf(rows[0]);
   grip.focus();
   press(grip, 'ArrowDown', { altKey: true });
   await new Promise((r) => setTimeout(r, 0));
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(moves, [[0, 1]]);
-  assert.equal(document.activeElement, rows[1].querySelector('.list-item-row__grip'));
+  assert.equal(document.activeElement, gripOf(rows[1]));
 });
 
 test('Alt+↓ nudges only from the grip: not from the row’s main button, not on a row without a grip', () => {
   const withGrip = setup({ grip: true });
-  withGrip.press(withGrip.rows[0].querySelector('.list-item-row__main'), 'ArrowDown', { altKey: true });
+  withGrip.press(mainOf(withGrip.rows[0], 0), 'ArrowDown', { altKey: true });
   assert.deepEqual(withGrip.moves, []);
   const noGrip = setup({ grip: false });
-  noGrip.press(noGrip.rows[0].querySelector('.list-item-row__main'), 'ArrowDown', { altKey: true });
+  noGrip.press(mainOf(noGrip.rows[0], 0), 'ArrowDown', { altKey: true });
   assert.deepEqual(noGrip.moves, []);
 });
 
 test('↓ moves focus to the next row’s main button', () => {
   const { rows, press } = setup({});
-  press(rows[0].querySelector('.list-item-row__main'), 'ArrowDown');
-  assert.equal(document.activeElement, rows[1].querySelector('.list-item-row__main'));
+  press(mainOf(rows[0], 0), 'ArrowDown');
+  assert.equal(document.activeElement, mainOf(rows[1], 1));
 });
 
 test('grip, main button and the edit / remove buttons are siblings in the row, the › comes last', () => {
@@ -76,8 +82,8 @@ test('grip, main button and the edit / remove buttons are siblings in the row, t
   assert.equal(row.querySelectorAll('button button').length, 0, 'no button inside a button');
   const buttons = [...row.querySelectorAll('button')];
   assert.equal(buttons.length, 4);
-  assert.equal(buttons[0], row.querySelector('.list-item-row__grip'), 'the grip comes first');
-  assert.equal(buttons[1], row.querySelector('.list-item-row__main'), 'then the main button');
+  assert.equal(buttons[0], gripOf(row), 'the grip comes first');
+  assert.equal(buttons[1], mainOf(row, 0), 'then the main button');
   assert.match(buttons[2].getAttribute('aria-label'), /^Edit/);
   assert.match(buttons[3].getAttribute('aria-label'), /^Remove/);
   const go = setup({ go: true }).rows[0];

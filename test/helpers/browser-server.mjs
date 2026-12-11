@@ -77,7 +77,7 @@ const runPid = keeperRun ?? (process.env.BUN_TEST_WORKER_ID ? process.ppid : pro
 const runDir = path.join(os.tmpdir(), `ewcms-browser-run-${runPid}`);
 let browser;
 
-async function keepChrome(run) {
+async function keepChrome(run, untilGone) {
   // `bun test` sends SIGTERM to the processes it started when a worker ends; ignoring it keeps
   // Chrome up for the next file. The keeper ends itself once the run's process is gone.
   for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => {});
@@ -111,15 +111,15 @@ async function keepChrome(run) {
     if (!port) await sleep(100);
   }
   if (!port) throw new Error('Chrome did not start');
-  fs.writeFileSync(path.join(runDir, 'ws'), port);
+  fs.writeFileSync(path.join(untilGone ?? runDir, 'ws'), port);
   for (;;) {
     await sleep(300);
-    if (!alive(run)) break;
+    if (untilGone ? !fs.existsSync(untilGone) : !alive(run)) break;
   }
   chrome.kill('SIGTERM');
   await sleep(300);
   fs.rmSync(profile, { recursive: true, force: true });
-  fs.rmSync(runDir, { recursive: true, force: true });
+  fs.rmSync(untilGone ?? runDir, { recursive: true, force: true });
   process.exit(0);
 }
 
@@ -192,8 +192,15 @@ export async function devServer(root) {
 
 // not in the keeper process, which is no test run (bun:test's afterAll throws there)
 if (!(process.argv[1] && path.resolve(process.argv[1]) === self)) {
-  const { afterAll } = await import('bun:test');
-  afterAll(async () => {
+  // imported by a script (editor:shot's kept Chrome, #96) there is no test run to end
+  let afterAll;
+  try {
+    ({ afterAll } = await import('bun:test'));
+    afterAll(() => {});
+  } catch {
+    afterAll = undefined; // not a test run
+  }
+  afterAll?.(async () => {
     releaseLock();
     // never browser.close(): on a connected browser that closes the shared Chrome for every file
   });
@@ -205,3 +212,63 @@ if (
   process.argv[2] === '--keep-chrome'
 )
   await keepChrome(Number(process.argv[3]));
+
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === self &&
+  process.argv[2] === '--keep-chrome-in'
+)
+  await keepChrome(0, process.argv[3]);
+
+/**
+ * A Chrome kept alive between runs of a script (#96: editor:shot), held by the same keeper and
+ * recorded in `dir` (ws: its DevTools address, keeper: the keeper's pid). It ends when `dir` is
+ * removed. Returns the address to connect to.
+ */
+export async function keptChrome(dir) {
+  const wsFile = path.join(dir, 'ws');
+  const read = () => (fs.existsSync(wsFile) ? fs.readFileSync(wsFile, 'utf8').trim() : '');
+  if (!read()) {
+    fs.mkdirSync(dir, { recursive: true });
+    const keeperFile = path.join(dir, 'keeper');
+    let starter = false;
+    try {
+      fs.writeFileSync(keeperFile, '', { flag: 'wx' });
+      starter = true;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      // a keeper that died before writing the address (killed, say): start a new one
+      const pid = Number(fs.readFileSync(keeperFile, 'utf8').trim() || 0);
+      if (pid && !alive(pid) && Date.now() - fs.statSync(keeperFile).mtimeMs > 1000) {
+        fs.rmSync(keeperFile, { force: true });
+        return keptChrome(dir);
+      }
+    }
+    if (starter) {
+      const keeper = spawn(process.execPath, [self, '--keep-chrome-in', dir], {
+        detached: true,
+        stdio: 'ignore',
+      });
+      keeper.unref();
+      fs.writeFileSync(path.join(dir, 'keeper'), String(keeper.pid));
+    }
+  }
+  for (let i = 0; i < 600; i++) {
+    if (read()) return read();
+    await sleep(100);
+  }
+  throw new Error('the kept Chrome did not start');
+}
+
+/** Stops the Chrome kept in `dir`, if any, and removes `dir`. */
+export async function stopKeptChrome(dir) {
+  let pid;
+  try {
+    pid = Number(fs.readFileSync(path.join(dir, 'keeper'), 'utf8').trim() || 0);
+  } catch {
+    return;
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+  for (let i = 0; pid && i < 50 && alive(pid); i++) await sleep(100);
+  if (pid && alive(pid)) process.kill(pid, 'SIGKILL');
+}
