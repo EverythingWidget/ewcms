@@ -79,7 +79,7 @@ cold dev server is simply waited for; on `"failed"` it exits non-zero and saves 
 
 ```bash
 bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N] [--keep-profile]
-bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--keep-profile]
+bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h] [--keep-profile]
 bun run shot:clean
 ```
 
@@ -88,6 +88,9 @@ bun run shot:clean
 - `bun run editor:shot` shoots the real editor; after each `--click` / `--js` step it waits for
   the ready flag again. `--preview-click` / `--preview-dblclick` click inside the preview iframe
   (widget id, section id or selector); in Edit mode a double-click on a widget opens its popup.
+  Open the screen by its `at` URL (the "Screens and URLs" table in `docs/editor.md`); never
+  `--click` to reach a screen, and no probe scripts. `--crop x,y,w,h` (CSS px of the viewport)
+  keeps only that rectangle; a crop outside the viewport exits non-zero.
 - DPR 1 unless `--dpr`.
 
 **Chrome profile.** Every shot gives Chrome a profile folder of its own. A one-off shot removes

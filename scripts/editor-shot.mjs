@@ -6,7 +6,12 @@
  *   bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1]
  *                         [--click "<css selector>"]... [--js "<expression>"]...
  *                         [--preview-click "<widget id | selector>"]...
- *                         [--preview-dblclick "<widget id | selector>"]...
+ *                         [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h]
+ *
+ * Open the screen by its URL (`at`, and `dialog` for a window on top), from the "Screens and URLs"
+ * table in docs/editor.md: never --click to reach a screen, and no probe scripts. --click stays
+ * for things with no URL (a popup, a button). --crop x,y,w,h keeps only that rectangle of the
+ * viewport (CSS px), and exits non-zero when it reaches outside the viewport.
  *
  * Ready = the editor's panel is drawn, the preview has rendered its page, and the fonts are in.
  * --click / --js run in order after that; after each, the editor checks its flag again (a
@@ -21,11 +26,30 @@ import { dirname, resolve } from 'node:path';
 import { clickInPreview, numberArg, openShot, recheckReady, textArg, waitReady } from './shot.mjs';
 
 const USAGE =
-  'usage: bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--keep-profile]';
+  'usage: bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h] [--keep-profile]\nOpen the screen by its at URL (the "Screens and URLs" table in docs/editor.md); never --click to reach a screen, no probe scripts.';
+
+/** `--crop x,y,w,h`: the rectangle in CSS px of the viewport. */
+export function cropArg(value) {
+  const n = value.split(',').map(Number);
+  if (n.length !== 4 || n.some((v) => !Number.isFinite(v)) || n[0] < 0 || n[1] < 0 || n[2] <= 0 || n[3] <= 0)
+    throw new Error(`--crop needs x,y,w,h in CSS px (x and y 0 or more, w and h above 0), got "${value}"`);
+  const [x, y, width, height] = n;
+  return { x, y, width, height };
+}
+
+/** The crop as a clip, or an error when it reaches outside the viewport. */
+export function cropClip(crop, { width, height }) {
+  if (!crop) return undefined;
+  if (crop.x + crop.width > width || crop.y + crop.height > height)
+    throw new Error(
+      `--crop ${crop.x},${crop.y},${crop.width},${crop.height} reaches outside the ${width}×${height} viewport`,
+    );
+  return crop;
+}
 
 /** The command line: { url, opt: { out, width, height, dpr }, steps: [{ click } | { js }] }. */
 export function parseArgs(args) {
-  const opt = { out: 'editor.png', width: 1440, height: 900, dpr: 1, keepProfile: false };
+  const opt = { out: 'editor.png', width: 1440, height: 900, dpr: 1, keepProfile: false, crop: null };
   const steps = [];
   let url = '';
   for (let i = 0; i < args.length; i++) {
@@ -34,6 +58,7 @@ export function parseArgs(args) {
     else if (a === '--width') opt.width = numberArg(a, args[++i]);
     else if (a === '--height') opt.height = numberArg(a, args[++i]);
     else if (a === '--dpr') opt.dpr = numberArg(a, args[++i]);
+    else if (a === '--crop') opt.crop = cropArg(textArg(a, args[++i]));
     else if (a === '--keep-profile') opt.keepProfile = true;
     else if (a === '--click') steps.push({ click: textArg(a, args[++i]) });
     else if (a === '--js') steps.push({ js: textArg(a, args[++i]) });
@@ -57,6 +82,12 @@ if (import.meta.main) {
     process.exit(1);
   }
   const { url, opt, steps } = parsed;
+  try {
+    cropClip(opt.crop, opt);
+  } catch (err) {
+    console.error(`editor-shot: ${err.message}; no PNG saved`);
+    process.exit(1);
+  }
   const shot = await openShot(opt);
   let code = 0;
   try {
@@ -74,7 +105,7 @@ if (import.meta.main) {
     }
     const out = resolve(opt.out);
     mkdirSync(dirname(out), { recursive: true });
-    await shot.png(out);
+    await shot.png(out, cropClip(opt.crop, opt));
     console.log(out);
   } catch (err) {
     console.error(`editor-shot: ${err.message}; no PNG saved`);

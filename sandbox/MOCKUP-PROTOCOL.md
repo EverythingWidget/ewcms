@@ -3,21 +3,19 @@
 **Hard rules.** Read these, then start.
 
 1. **One sheet, all likely variants.** Put every variant Eeliya might pick side by side in the
-   first screenshot; label the current one "(current)". Show only the setting being changed, not
-   the panel around it.
-2. **At most one crop per screenshot, no zooms** unless something looks wrong. Keep only the delivered sheet.
+   first screenshot; label the current one "(current)". Show only the setting being changed.
+2. **At most one crop per screenshot, no zooms** unless something looks wrong.
 3. **Skip `sandbox/README.md`.** Read this file, plus only the `docs/building-blocks.md` entry of
-   each component you use (`rg -n -A10 "^- \*\*.*Popover" docs/building-blocks.md`) and use its
-   example. Component props are also in the header comment of `sandbox/kit/<Name>.svelte`.
+   each component you use (`rg -n -A10 "^- \*\*.*Popover" docs/building-blocks.md`). Props are
+   also in the header comment of `sandbox/kit/<Name>.svelte`.
 4. **Use the kit helpers** (`import … from '../kit/index.js'`): `Compare`, `Variant`,
    `OpenPopup` (a popup open under a field), `Panel`, `SectionCard`, …. No wrapper divs to
    anchor a popup, no `surface()` wrapper: a mock page already has the
-   editor's surface, and the shot includes open popups by itself.
-5. **Fixed mock data** (`SAMPLE_FILES`, `sampleLive(…)`, inline values), with variations if the
-   comparison needs them. Real site data only when Eeliya asks.
+   editor's surface; the shot includes open popups by itself.
+5. **Fixed mock data** (`SAMPLE_FILES`, `sampleLive(…)`, inline values), varied if needed. Real
+   site data only when Eeliya asks.
 6. **DPR 1** (the default); `--dpr N` only on request.
-7. **"mup" = mockup only**: never build in `src/` until Eeliya approves a variant. "jex" = explain
-   only, build nothing.
+7. **"mup" = mockup only**: never build in `src/` until Eeliya approves. "jex" = explain only.
 8. **Mocks are local**: `sandbox/mocks/<name>.svelte` is git-ignored; never commit them.
 9. Real editor styles, tokens, icons only; 4px grid; no layout shifts. Restyling something:
    read `sandbox/docs/DESIGN.md` first.
@@ -31,17 +29,16 @@ Don't touch Eeliya's uncommitted work.
   time, and reuses it later. New mockup: `bun run mock:copy -- <dir> --reset` (fetch,
   `reset --hard origin/main`, `clean -fd`; keeps `node_modules`, `sandbox/mocks/` and shots;
   `bun install` only if `bun.lock` changed). `--check` says whether origin/main moved. Push is
-  disabled in the clone. Never delete, re-clone or reinstall it from scratch.
+  disabled in the clone. Never delete or re-clone it.
 - **Eeliya's PCs.** Home PC (Windows): `S:\eeliyarasta-website\sandbox\mocks\`. Work PC (WSL):
-  `~/work/eeliyarasta-website/sandbox/mocks/` (commands start in PowerShell). Push files with §5.
+  `~/work/eeliyarasta-website/sandbox/mocks/`. Push files with §5.
 - **A change to an existing editor part: use the real editor** in your standing clone. Edit the real
   components there, `bun run dev` (serves `test/fixtures/site-b`), shoot
-  `bun run editor:shot -- "http://localhost:5173/?edit" --out <file.png>` (`--click "<selector>"`
-  to open the part first). Never commit or push from that clone. The sandbox kit is for brand-new UI.
+  `bun run editor:shot -- "http://localhost:5173/?edit" --out <file.png>` (open the screen by its `at` URL, §3). Never commit or push from that clone. The sandbox kit is for brand-new UI.
 - **Server.** `bun run mock` starts one if needed and writes its PID to
   `sandbox/.mock-server.pid`; for `bun run mock:serve` or `bun run dev` note the PID of the real
-  Vite process (`ss -ltnp` on port 5199, or `lsof -i :5199`), not the `bun run` wrapper. Keep it
-  through all rounds, then `kill <pid>` (PowerShell: `Get-NetTCPConnection -LocalPort 5199`,
+  Vite process (`ss -ltnp` on port 5199), not the `bun run` wrapper. Keep it through all rounds,
+  then `kill <pid>` (PowerShell: `Get-NetTCPConnection -LocalPort 5199`,
   `Stop-Process -Id <pid>`). Never `pkill` / `killall`.
 
 ## 2. Recipe: a setting as variants side by side, with a popup open
@@ -110,7 +107,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
     bun run mock:serve          # Vite on port 5199 (MOCK_PORT), HMR; new mocks appear by themselves
     bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N]
 
-- Output: `--out`, else `$MOCK_DIR/<name>.png` (default `../mocks/` next to the checkout).
+- Output: `--out`, else `$MOCK_DIR/<name>.png`.
 - Browser: `http://localhost:5199/sandbox/?mock=<name>` (stacked `?mock=a,b`, `&width=N`,
   `&bare=1`, `&variant=x`); the list is `/__mocks/list`. Send Eeliya those links.
 - **Ready flag.** `#sandbox` (a mock) and `#editor` get `data-ready="ok"` once drawn with fonts in;
@@ -125,16 +122,22 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   the props with `$props()` → `<name>-few.png`; `--variant many` shoots one.
 - The real editor: `bun run editor:shot -- <url?edit> [--out f.png] [--width N] [--height N]
 [--dpr N] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]...
-[--preview-dblclick "<widget id | selector>"]...`; after each step it waits for the
-  ready flag again. `--click` clicks in the editor chrome; `--preview-click` clicks inside the
-  preview iframe, by widget id (`wdg-ab7l`), section id (`sec-…`) or a CSS selector there.
-  A preview click selects only in Edit mode (click Edit first: `--click "[data-edit-toggle]"`);
+[--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h]`; after each step it waits for the
+  ready flag again.
+- **Open the screen by its URL** from the "Screens and URLs" table in `docs/editor.md`, with the
+  **full `at` path** (`at=theme/typography`, not `at=theme`; a window on top is `dialog=…`).
+  Never `--click` to reach a screen, no probe scripts.
+- **`--crop x,y,w,h`**: that rectangle of the viewport (CSS px); outside it exits non-zero.
+- **Next to each attached shot, put the exact `editor:shot` command** (URL, size, dpr, steps,
+  `--crop`), so it can be redone in one run.
+- `--preview-click` clicks inside the preview iframe, by widget id (`wdg-ab7l`), section id
+  (`sec-…`) or a CSS selector there.
+  A preview click selects only in Edit mode (`--click "[data-edit-toggle]"` first);
   `--preview-dblclick` on a widget selects it and opens its popup.
-- **Chrome profile.** Shots of one mockup job share one Chrome profile (kept in
-  `<tmp>/ewcms-shot-job/`): pass `--keep-profile` on the job's first shot, later shots join it by
-  themselves. **Last step, once the mockup is decided** and the shots are on the ticket:
+- **Chrome profile.** Shots of one mockup job share one Chrome profile (`<tmp>/ewcms-shot-job/`):
+  pass `--keep-profile` on the job's first shot, later shots join it by themselves. **Last step, once the mockup is decided** and the shots are on the ticket:
   `bun run shot:clean` removes the profile, then delete that mockup's files from `sandbox/mocks/`
-  (`<name>.svelte` / `.html`, its history and thumbnails). `--reset` keeps `sandbox/mocks/`. A one-off shot (no job open) removes its profile when it exits.
+  (`<name>.svelte` / `.html`, its history and thumbnails). A one-off shot removes its profile when it exits.
 
 ## 4. Kit
 
@@ -144,17 +147,17 @@ Import everything from `'../kit/index.js'`; each piece's props are in its header
 state; pass `files={SAMPLE_FILES}`), `sampleLive('short' | 'full' | 'states')` (ready pages),
 `widget(id, type, title?)`, `hold(promise)` (hold the shot). `kit-demo` shows every piece. A real
 editor component the kit lacks: `'../../src/editor/svelte/<Name>.svelte'`. Name a mock
-`<area>-<topic>.svelte`, first line `<!-- mock: what it compares -->`.
+`<area>-<topic>.svelte`.
 
 ## 5. Push to a PC
 
 Pack the mock files as base64 and send them in one command (PowerShell mangles `$` and `"`, base64
-has neither; wrap in single quotes):
+has neither):
 
     tar czf - a.svelte b.svelte | base64 -w0
 
 **Work PC**, in the ewcms checkout: `'<b64>' | bun scripts/mock-push.mjs [--rm old-a,old-b]`
 (prints `wrote:`, `deleted:`, `server: all listed`). **Windows PC**: per file,
 `[IO.File]::WriteAllBytes("$d\a.svelte",[Convert]::FromBase64String('<b64>'))` with
-`$d='S:\eeliyarasta-website\sandbox\mocks'`. Overwriting a same-named mock is fine. Reply with the
+`$d='S:\eeliyarasta-website\sandbox\mocks'`. Reply with the
 viewer links and one line per variant.

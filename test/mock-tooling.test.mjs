@@ -213,6 +213,7 @@ test('bad size and scale flags fail with a clear message', () => {
     height: 900,
     dpr: 1,
     keepProfile: false,
+    crop: null,
   });
   assert.deepEqual(steps, [{ click: '[data-area=pages]' }, { js: '1 + 1' }]);
 });
