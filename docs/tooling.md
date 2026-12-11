@@ -74,8 +74,10 @@ reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`
 `scripts/shot.mjs` takes screenshots with `playwright-core` on the installed Chrome (`CHROME`
 overrides). Both pages set a ready flag, `data-ready` on their root
 (`src/editor/lib/page-ready.js`): `"ok"` once drawn with the fonts in, `"failed"` (with
-`data-ready-error`) when they can't be shot. The shot waits for it with no time limit, so a
-cold dev server is simply waited for; on `"failed"` it exits non-zero and saves no PNG.
+`data-ready-error`) when they can't be shot. The shot waits for it while the page is loading, so a
+cold dev server is simply waited for; a page that loads nothing for a minute (`EWCMS_SHOT_IDLE_MS`)
+and still has no flag exits non-zero with its console errors and failed requests. On `"failed"` it
+exits non-zero and saves no PNG.
 
 ```bash
 bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N] [--keep-profile]

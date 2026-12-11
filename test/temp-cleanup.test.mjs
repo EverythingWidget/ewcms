@@ -1,5 +1,5 @@
 // Tests clean up their temp folders: a run of test files that make temp folders (sites, git
-// repos, compiled editor modules) leaves no new folder in os.tmpdir().
+// repos, compiled editor modules) leaves nothing behind in the temp folder it ran with.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,32 +10,33 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-test('a run of test files that make temp folders leaves none behind in os.tmpdir()', () => {
-  const before = new Set(fs.readdirSync(os.tmpdir()));
-  const files = [
-    'test/keys.test.mjs', // compiled keys.mjs in a temp folder
-    'test/selection.test.mjs', // scripts/load-ui.mjs: compiled ui.svelte.js
-    'test/publish-site.test.mjs', // git repos
-    'test/redirects.test.mjs',
-    'test/pages.test.mjs',
-    'test/content.test.mjs',
-    'test/cli.test.mjs',
-  ];
-  const r = spawnSync('bun', ['test', '--parallel', ...files], { cwd: root, encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  // only folders with a prefix a test uses (tempDir('<prefix>')), so other programs' temp files
-  // made meanwhile do not count
-  const prefixes = new Set();
-  for (const dir of ['test', 'scripts'])
-    for (const name of fs.readdirSync(path.join(root, dir)))
-      if (name.endsWith('.mjs'))
-        for (const m of fs
-          .readFileSync(path.join(root, dir, name), 'utf8')
-          .matchAll(/tempDir\('([^']+)'\)/g))
-          prefixes.add(m[1]);
-  assert.ok(prefixes.size > 10, 'the prefixes are found');
-  const added = fs
-    .readdirSync(os.tmpdir())
-    .filter((n) => !before.has(n) && [...prefixes].some((p) => n.startsWith(p)));
-  assert.deepEqual(added, []);
-});
+// The nested run has a TMPDIR of its own, so test files running beside this one in the full suite
+// cannot add folders to what is checked. Slow under a full run (it starts a second bun test run),
+// hence the explicit time limit.
+test(
+  'a run of test files that make temp folders leaves none behind in its TMPDIR',
+  { timeout: 180000 },
+  () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-temp-cleanup-'));
+    try {
+      const files = [
+        'test/keys.test.mjs', // compiled keys.mjs in a temp folder
+        'test/selection.test.mjs', // scripts/load-ui.mjs: compiled ui.svelte.js
+        'test/publish-site.test.mjs', // git repos
+        'test/redirects.test.mjs',
+        'test/pages.test.mjs',
+        'test/content.test.mjs',
+        'test/cli.test.mjs',
+      ];
+      const r = spawnSync('bun', ['test', '--parallel', ...files], {
+        cwd: root,
+        encoding: 'utf8',
+        env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp },
+      });
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      assert.deepEqual(fs.readdirSync(tmp), []);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  },
+);

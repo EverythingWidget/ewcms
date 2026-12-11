@@ -3,6 +3,7 @@
 // started is recorded, mock:copy keeps one standing git clone per agent, and a fixed site
 // fixture for mocks that need no site data.
 import { test } from 'node:test';
+import { afterAll } from 'bun:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -318,6 +319,19 @@ test('--patch refuses a binary file with a clear message', () => {
   assert.match(patch.out, /photo\.png/);
 });
 
+// Dev servers this file started: stopped when the file is done, also when a test timed out and its
+// own finally never ran (Bun does not run it), so a failed run leaves no server or Chrome behind.
+const devServers = new Set();
+afterAll(() => {
+  for (const pid of devServers) {
+    try {
+      process.kill(-pid, 'SIGTERM');
+    } catch {
+      // already stopped
+    }
+  }
+});
+
 test('after bun run dev touches .generated/, --patch has no .generated/ path, and --apply on a clean copy renders the same shot', { timeout: 240000 }, async () => {
   const { spawn } = await import('node:child_process');
   const tmp = tempDir('mock-generated-');
@@ -329,7 +343,11 @@ test('after bun run dev touches .generated/, --patch has no .generated/ path, an
   // the copy runs the code under test, committed or not
   for (const f of ['src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs'])
     fs.copyFileSync(path.join(root, f), path.join(copy, f));
-  fs.symlinkSync(path.join(root, 'node_modules'), path.join(copy, 'node_modules'));
+  // the checkout's packages, linked one by one: a symlink to the whole folder would also share its
+  // .vite folder, and two dev servers on one dependency cache re-optimize over each other
+  fs.mkdirSync(path.join(copy, 'node_modules'));
+  for (const name of fs.readdirSync(path.join(root, 'node_modules')))
+    if (name !== '.vite') fs.symlinkSync(path.join(root, 'node_modules', name), path.join(copy, 'node_modules', name));
   const git = (...a) => execFileSync('git', ['-C', copy, ...a], { encoding: 'utf8', env }).trim();
   git('add', 'src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs');
   git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'under test', '--no-verify');
@@ -351,6 +369,7 @@ test('after bun run dev touches .generated/, --patch has no .generated/ path, an
     });
   });
   const dev = spawn('bun', ['run', 'dev', '--', '--port', String(port)], { cwd: copy, stdio: 'ignore', detached: true, env });
+  devServers.add(dev.pid);
   const shotFile = (name) => path.join(tmp, name);
   const shoot = async (name) => {
     // async spawn, so the test keeps answering while the shot runs

@@ -11,6 +11,7 @@ import { KIT_PHOTOS, kitPhotoFor } from '../sandbox/kit/photos.js';
 import { parseArgs } from '../scripts/editor-shot.mjs';
 import { clickInPreview, openShot, previewSelector, waitReady } from '../scripts/shot.mjs';
 import { SITE_B } from './fixtures/index.mjs';
+import { ownViteCache } from './helpers/vite-cache.mjs';
 
 test('each kit photo is a small webp of its shape', async () => {
   const sharp = (await import('sharp')).default;
@@ -62,6 +63,7 @@ async function devServer(kitPhotos) {
     const server = await createServer({
       ...(await siteConfig({ root: SITE_B })),
       configFile: false,
+      cacheDir: ownViteCache(),
       logLevel: 'error',
       server: { port: 0, host: '127.0.0.1' },
     });

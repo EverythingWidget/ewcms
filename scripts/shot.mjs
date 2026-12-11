@@ -4,8 +4,9 @@
  * editor) share.
  *
  * Both pages set a ready flag, `data-ready` on their root (src/editor/lib/page-ready.js): "ok"
- * once drawn with the fonts in, "failed" when they can't be shot. waitReady() waits for it, with
- * no time limit: a cold dev server that compiles for a minute is simply waited for.
+ * once drawn with the fonts in, "failed" when they can't be shot. waitReady() waits for it while
+ * the page is loading (a cold dev server that compiles for a minute is simply waited for), and
+ * throws, naming the page's console errors, when nothing has loaded for a minute.
  * Chrome: CHROME, else Playwright's "chrome" channel (the installed Google Chrome).
  */
 import { chromium } from 'playwright-core';
@@ -101,6 +102,7 @@ export async function openShot({ width, height, dpr = 1, keepProfile = false }) 
     throw err;
   }
   const page = context.pages()[0] || (await context.newPage());
+  watchPage(page);
   let closing;
   const close = () =>
     (closing ??= (async () => {
@@ -119,10 +121,79 @@ export async function openShot({ width, height, dpr = 1, keepProfile = false }) 
 }
 
 /**
- * Resolves when the page's ready flag is set: 'ok', or 'failed' with its reason. `failed` is
- * also a page that drew but shows "Failed to fetch" (a part of it didn't load). No time limit.
+ * What the page does while it loads: requests in flight, the time of the last request or
+ * answer, and its console errors, so a page that never sets its ready flag can be told from one
+ * that is still compiling.
  */
-export async function waitReady(page) {
+const activity = new WeakMap();
+function watchPage(page) {
+  let a = activity.get(page);
+  if (a) return a;
+  a = { inflight: 0, last: Date.now(), notes: [] };
+  activity.set(page, a);
+  const touch = (delta) => () => {
+    a.inflight = Math.max(0, a.inflight + delta);
+    a.last = Date.now();
+  };
+  page.on('request', touch(1));
+  page.on('requestfinished', touch(-1));
+  page.on('requestfailed', (req) => {
+    touch(-1)();
+    a.notes.push(`request failed: ${req.url()} (${req.failure()?.errorText})`);
+  });
+  page.on('response', (res) => {
+    if (res.status() >= 400) a.notes.push(`HTTP ${res.status()}: ${res.url()}`);
+  });
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') a.notes.push(`console error: ${msg.text()}`);
+  });
+  page.on('pageerror', (err) => a.notes.push(`page error: ${err.message}`));
+  return a;
+}
+
+/** How long a page may sit with nothing loading and no ready flag before waitReady gives up. */
+export const IDLE_MS = 60000;
+
+/** Rejects with what the page did when nothing has loaded for `idleMs`; `stop()` ends the watch. */
+function idleWatch(page, idleMs) {
+  const a = watchPage(page);
+  a.last = Date.now(); // the wait starts now, not at the page's last request
+  let timer;
+  const promise = new Promise((_, reject) => {
+    timer = setInterval(
+      () => {
+        if (a.inflight > 0 || Date.now() - a.last < idleMs) return;
+        const notes = a.notes.length ? a.notes.slice(-10).join('\n  ') : 'no console errors or failed requests';
+        reject(
+          new Error(
+            `The editor never set its ready flag: ${page.url()} loaded nothing for ${Math.round(idleMs / 1000)} s.\n  ${notes}`,
+          ),
+        );
+      },
+      Math.min(1000, Math.max(50, idleMs / 4)),
+    );
+  });
+  promise.catch(() => {}); // a rejection after stop() is not an error
+  return { promise, stop: () => clearInterval(timer) };
+}
+
+/**
+ * Resolves when the page's ready flag is set: 'ok', or 'failed' with its reason. `failed` is
+ * also a page that drew but shows "Failed to fetch" (a part of it didn't load). No time limit
+ * on a page that is still loading (a cold dev server that compiles for a minute is waited for);
+ * a page with nothing loading for `idleMs` and still no flag throws, naming its console errors
+ * and failed requests.
+ */
+export async function waitReady(page, { idleMs = Number(process.env.EWCMS_SHOT_IDLE_MS) || IDLE_MS } = {}) {
+  const idle = idleWatch(page, idleMs);
+  try {
+    return await Promise.race([waitFlag(page), idle.promise]);
+  } finally {
+    idle.stop();
+  }
+}
+
+async function waitFlag(page) {
   for (;;) {
     try {
       const flag = await page.waitForSelector(READY, { state: 'attached', timeout: 0 });

@@ -17,9 +17,11 @@
  * --click / --js run in order after that; after each, the editor checks its flag again (a
  * preview that loads another page takes the flag away until it is drawn). --preview-click /
  * --preview-dblclick click inside the preview iframe (a widget id such as wdg-ab7l, or a
- * selector); a double-click on a widget selects it and opens its popup. No time limit: a cold
- * dev server is simply waited for. Exits non-zero, with no PNG, when the flag says "failed"
- * (content that didn't load, "Failed to fetch"). DPR 1 unless --dpr.
+ * selector); a double-click on a widget selects it and opens its popup. While the page is
+ * loading there is no time limit (a cold dev server is simply waited for); a page that loads
+ * nothing for a minute and still has no flag exits non-zero with its console errors and failed
+ * requests (EWCMS_SHOT_IDLE_MS changes the minute). Exits non-zero, with no PNG, when the flag
+ * says "failed" (content that didn't load, "Failed to fetch"). DPR 1 unless --dpr.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

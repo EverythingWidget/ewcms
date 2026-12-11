@@ -104,7 +104,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 - Browser: `http://localhost:5199/sandbox/?mock=<name>` (stacked `?mock=a,b`, `&variant=x`);
   send Eeliya those links.
 - **Ready flag.** `#sandbox` (a mock) and `#editor` get `data-ready="ok"` once drawn with fonts
-  in; the shot waits for it, no time limit. `data-ready="failed"` means it can't be shot:
+  in; the shot waits for it while the page loads. `data-ready="failed"` means it can't be shot:
   `bun run mock` exits non-zero and saves no PNG.
 - Open `Popover`/`Dropdown` popups are measured and included. Scrollbars are hidden
   (`--scrollbars`).
