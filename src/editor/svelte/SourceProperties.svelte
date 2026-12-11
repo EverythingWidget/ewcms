@@ -109,7 +109,7 @@
 
 {#if pane === 'list'}
             <header class="row source-properties__list-head">
-              <span
+              <span class="source-properties__count"
                 >{props.length}
                 {props.length === 1 ? 'property' : 'properties'}<InfoHelp label="About properties"
                   ><b>Properties</b>: what every item of this source has, such as a title, an image
@@ -237,6 +237,13 @@
   .source-properties__add-actions {
     @include row(var(--space-2));
     justify-content: flex-end;
+  }
+
+  // the count and its (i): the row spaces them (8px)
+  .source-properties__count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .source-properties__list-head {

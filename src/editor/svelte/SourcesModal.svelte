@@ -548,9 +548,6 @@
     align-items: center;
     gap: var(--space-2);
 
-    > :global(.info-help) {
-      margin: 0;
-    }
   }
 
   .sources-modal__files-new {

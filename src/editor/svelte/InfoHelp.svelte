@@ -34,7 +34,6 @@
     justify-content: center;
     width: 16px;
     height: 16px;
-    margin: 0 0 0 4px;
     vertical-align: top;
     border-radius: 50%;
     color: var(--text-quiet);

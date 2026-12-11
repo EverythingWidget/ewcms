@@ -23,6 +23,10 @@
   }
 
   .hint {
+    // a trailing (i) is spaced by the row's gap, as a field label spaces its own
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     font-size: var(--fs-sm);
     line-height: 16px;
   }

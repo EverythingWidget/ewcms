@@ -78,3 +78,35 @@ test('Sources window: the (i) note opens above the window and sits 8px from the 
     await browser.close();
   }
 });
+
+test('Layout tab: the Hint (i) and a field label (i) sit 8px from their text, spaced by their row', { timeout: 90000 }, async () => {
+  await up();
+  const browser = await chromium.launch({
+    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+  });
+  try {
+    const p = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    await p.goto(`http://localhost:${PORT}/?edit`);
+    await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
+    await p.getByText('Edit', { exact: true }).click();
+    const frame = p.frameLocator('iframe[title="Site preview"]');
+    await frame.locator('[data-widget].wgt--text').first().click();
+    await p.locator('button[aria-label="Section settings of Text"]').click();
+    await p.getByRole('tab', { name: 'Layout' }).click();
+    await p.locator('[aria-label="About links"]').waitFor();
+    const gaps = await p.evaluate(() =>
+      ['About links', 'About Placement'].map((label) => {
+        const i = [...document.querySelectorAll(`[aria-label="${label}"]`)].find((e) => e.offsetParent);
+        const prevs = [];
+        for (let n = i.previousSibling; n; n = n.previousSibling) prevs.unshift(n);
+        const range = document.createRange();
+        range.setStartBefore(prevs[0]);
+        range.setEndAfter(prevs[prevs.length - 1]);
+        return Math.round(i.getBoundingClientRect().left - range.getBoundingClientRect().right);
+      }),
+    );
+    assert.deepEqual(gaps, [8, 8]);
+  } finally {
+    await browser.close();
+  }
+});
