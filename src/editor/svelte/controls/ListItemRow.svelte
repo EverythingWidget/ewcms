@@ -76,8 +76,9 @@
       const to = index + (e.key === 'ArrowUp' ? -1 : 1);
       if (to < 0 || to >= length) return;
       onmove(index, to);
+      const row = e.currentTarget; // null once the event is done, so keep it before the await
       await tick();
-      listRoot(e.currentTarget)?.querySelector(`[data-lirow="${to}"] .list-item-row__grip`)?.focus();
+      listRoot(row)?.querySelector(`[data-lirow="${to}"] .list-item-row__grip`)?.focus();
       return;
     }
     if (e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;

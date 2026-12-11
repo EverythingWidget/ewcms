@@ -124,12 +124,10 @@ function pointer(el, type, x, y) {
   el.dispatchEvent(e);
 }
 
-test('tones: widget and section are one component, two looks (the classes the CSS keys on)', async () => {
+test('tones: widget and section pop-ups are one dialog, named after what it edits, with its title and content', async () => {
   for (const tone of ['widget', 'section']) {
     const p = await open(tone);
     const r = p.root();
-    assert.ok(r.classList.contains('settings-popup'));
-    assert.ok(r.classList.contains(`settings-popup--${tone}`));
     assert.equal(document.querySelectorAll('.settings-popup').length, 1);
     assert.equal(r.getAttribute('role'), 'dialog');
     assert.equal(r.getAttribute('aria-label'), 'Hero settings');

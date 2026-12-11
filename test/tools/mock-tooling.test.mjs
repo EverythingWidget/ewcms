@@ -665,6 +665,51 @@ test('mock:copy --shots fills <port> and the <out> prefix in a shots.txt with tw
 });
 
 test(
+  'mock:copy --shots --port auto uses the port of the dev server running in the copy, and runs with the printed port',
+  { timeout: 60000 },
+  async () => {
+    const { spawn } = await import('node:child_process');
+    const tmp = tempDir('mock-shots-auto-');
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
+    const dev = spawn(
+      'bun',
+      [path.join(root, 'bin/ewcms.mjs'), 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto'],
+      { cwd: tmp, stdio: ['ignore', 'pipe', 'pipe'], detached: true },
+    );
+    devServers.add(dev.pid);
+    let out = '';
+    dev.stdout.on('data', (d) => (out += d));
+    dev.stderr.on('data', (d) => (out += d));
+    try {
+      let port;
+      for (let i = 0; i < 200 && !port; i++) {
+        port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
+        if (!port) await new Promise((r) => setTimeout(r, 250));
+      }
+      assert.ok(port, `the dev server printed its URL:\n${out}`);
+      const shots = path.join(tmp, 'shots.txt');
+      fs.writeFileSync(shots, 'printf "<port>" > <out>.txt\n');
+      const run = (...a) =>
+        spawnSync(process.execPath, [path.join(root, 'scripts/mock-copy.mjs'), tmp, '--shots', shots, ...a], {
+          encoding: 'utf8',
+        });
+      const auto = run('--port', 'auto', '--out', path.join(tmp, 'auto'));
+      assert.equal(auto.status, 0, auto.stderr);
+      assert.equal(fs.readFileSync(path.join(tmp, 'auto.txt'), 'utf8'), port, 'auto: the port the server printed');
+      const printed = run('--port', port, '--out', path.join(tmp, 'printed'));
+      assert.equal(printed.status, 0, printed.stderr);
+      assert.equal(fs.readFileSync(path.join(tmp, 'printed.txt'), 'utf8'), port);
+    } finally {
+      try {
+        process.kill(-dev.pid, 'SIGTERM');
+      } catch {
+        // already stopped
+      }
+    }
+  },
+);
+
+test(
   'ewcms dev --port auto with 5300 taken serves on a later free port and prints that URL',
   { timeout: 60000 },
   async () => {

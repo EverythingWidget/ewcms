@@ -11,9 +11,12 @@
  *                                       files included (fixture JSON too); refuses binary files
  *   bun run mock:copy -- <dir> --apply <file>
  *                                       reset to origin/main, then apply a saved patch
- *   bun run mock:copy -- <dir> --shots <file> --port N --out <prefix>
+ *   bun run mock:copy -- <dir> --shots <file> --port N|auto --out <prefix>
  *                                       fill <port> and <out> in each line of a shots.txt and run
- *                                       the lines with bash in <dir>; stops at the first failure
+ *                                       the lines with bash in <dir>; stops at the first failure.
+ *                                       --port auto: the port of the dev server running in <dir>.
+ *                                       Before the first line it loads the server's editor page
+ *                                       once, so a cold Vite optimises its dependencies first (#96)
  *
  * --reset and --apply write changed files in place (truncate and write, never replace or
  * unlink and re-create), so a running dev server's watcher keeps seeing them (#91).
@@ -74,17 +77,84 @@ if (!dir) {
 }
 const root = resolve(dir);
 
+/** The ports a process listens on (Linux: its socket fds, looked up in /proc/net/tcp{,6}). */
+function listeningPorts(pid) {
+  const listening = new Map();
+  for (const f of ['/proc/net/tcp', '/proc/net/tcp6']) {
+    let text;
+    try {
+      text = readFileSync(f, 'utf8');
+    } catch {
+      continue;
+    }
+    for (const line of text.split('\n').slice(1)) {
+      const c = line.trim().split(/\s+/);
+      if (c[3] === '0A') listening.set(c[9], parseInt(c[1].split(':')[1], 16));
+    }
+  }
+  const ports = new Set();
+  let fds;
+  try {
+    fds = readdirSync(`/proc/${pid}/fd`);
+  } catch {
+    return ports;
+  }
+  for (const fd of fds) {
+    try {
+      const m = /^socket:\[(\d+)\]$/.exec(readlinkSync(`/proc/${pid}/fd/${fd}`));
+      if (m && listening.has(m[1])) ports.add(listening.get(m[1]));
+    } catch {
+      // fd gone
+    }
+  }
+  return ports;
+}
+
+/** The port of the `ewcms dev` server whose working folder is the copy at root (#96). */
+function runningPort() {
+  const found = new Set();
+  for (const pid of readdirSync('/proc').filter((n) => /^\d+$/.test(n))) {
+    let cwd;
+    let cmd;
+    try {
+      cwd = readlinkSync(`/proc/${pid}/cwd`);
+      cmd = readFileSync(`/proc/${pid}/cmdline`, 'utf8').replaceAll('\0', ' ');
+    } catch {
+      continue;
+    }
+    if (cwd !== root || !/ewcms\.mjs\s+dev\b/.test(cmd)) continue;
+    for (const port of listeningPorts(pid)) found.add(port);
+  }
+  if (found.size === 1) return String([...found][0]);
+  console.error(
+    found.size === 0
+      ? `mock:copy --shots --port auto: no dev server is running in ${root}; start one there (bun run dev -- --port auto), or pass the port it printed`
+      : `mock:copy --shots --port auto: ${found.size} dev servers are running in ${root} (ports ${[...found].join(', ')}); pass the printed port number`,
+  );
+  process.exit(1);
+}
+
 if (shotsAt >= 0) {
   if (!shotsPort || !shotsOut) {
-    console.error('usage: bun run mock:copy -- <dir> --shots <file> --port N --out <prefix>');
+    console.error('usage: bun run mock:copy -- <dir> --shots <file> --port N|auto --out <prefix>');
     process.exit(1);
   }
   if (!existsSync(resolve(shotsFile))) {
     console.error(`mock:copy --shots: no such file: ${resolve(shotsFile)}`);
     process.exit(1);
   }
+  const port = shotsPort === 'auto' ? runningPort() : shotsPort;
+  // warm-up: a cold Vite optimises dependencies on its first page load, which slowed round 5's
+  // first shots; load the editor page once before the first shot
+  if (/^\d+$/.test(port)) {
+    try {
+      await fetch(`http://localhost:${port}/?edit`);
+    } catch {
+      // not answering: the shots report it themselves
+    }
+  }
   const lines = readFileSync(resolve(shotsFile), 'utf8')
-    .replaceAll('<port>', shotsPort)
+    .replaceAll('<port>', port)
     .replaceAll('<out>', shotsOut);
   const r = spawnSync('bash', ['-e', '-o', 'pipefail'], {
     cwd: root,

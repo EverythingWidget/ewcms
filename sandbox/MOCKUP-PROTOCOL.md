@@ -1,32 +1,32 @@
-# Mockup protocol
+# Mockup protocol (for any agent or bot)
 
-**Hard rules.** Read these first.
+**Hard rules.** Read first.
 
 1. **One sheet, all likely variants.** Put every variant Eeliya might pick side by side in the
    first screenshot; label the current one "(current)". Show only the changed setting.
 2. **At most one crop per screenshot, no zooms** unless something looks wrong.
-3. **Skip `sandbox/README.md`.** Read this file, plus only the `docs/building-blocks.md` entry of
-   each component you use. Props are also in the kit components' headers.
+3. **Skip `sandbox/README.md`.** Read this file, plus the `docs/building-blocks.md` entry of
+   each component you use (props are also in the kit components' headers).
 4. **Use the kit helpers** (`import … from '../kit/index.js'`): `Compare`, `Variant`,
    `OpenPopup` (a popup open under a field), `Panel`, `SectionCard`, …. No wrapper divs to
-   anchor a popup, no `surface()` wrapper: the shot includes open popups itself.
+   anchor a popup, no `surface()` wrapper: the shot includes open popups.
 5. **Fixed mock data** (`SAMPLE_FILES`, `sampleLive(…)`, inline values), varied if needed. Real
-   site data only when Eeliya asks.
+   site data only if Eeliya asks.
 6. **DPR 1** (the default); `--dpr N` only on request.
 7. **"mup" = mockup only**: never build in `src/` until Eeliya approves. "jex" = explain only.
 8. **Mocks are local**: `sandbox/mocks/<name>.svelte` is git-ignored; never commit them.
-9. Real editor styles, tokens, icons only; 4px grid; no layout shifts. Restyling something:
+9. Real editor styles, tokens, icons; 4px grid; no layout shifts. Restyling something:
    read `sandbox/docs/DESIGN.md` first.
 
 ## 1. Where to make a mock
 
-- **One standing clone per agent** (the default for a bot). `bun run mock:copy -- <dir>` clones
-  origin/main at your own `<dir>` (+ `bun install`) the first time, reuses it later. New
+- **One standing clone per agent** (default for a bot). `bun run mock:copy -- <dir>` clones
+  origin/main at your own `<dir>` (+ `bun install`) first, reuses it later. New
   mockup: `bun run mock:copy -- <dir> --reset` (origin/main, keeps `node_modules`,
-  `sandbox/mocks/` and shots). `--check` says whether origin/main moved. Push is disabled in the
+  `sandbox/mocks/` and shots). `--check` says if origin/main moved. Push is disabled in the
   clone; never delete or re-clone it. Don't touch Eeliya's uncommitted work.
 - **Eeliya's PCs.** Home (Windows): `S:\eeliyarasta-website\sandbox\mocks\`. Work PC (WSL):
-  `~/work/eeliyarasta-website/sandbox/mocks/`. Push files with §5.
+  `~/work/eeliyarasta-website/sandbox/mocks/`. Push files: §5.
 - **A change to an existing editor part: use the real editor** in your standing clone. Edit the
   real components there. `bun run dev -- --port auto` starts the dev server on the first free
   port from 5300 (another site's server may hold 5173) and prints its URL (serves
@@ -87,9 +87,9 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 - **A plain Select with its list open**: `<Select open options={…} value="cover" />`, or
   `<Field type="select" open … />`. No anchor needed.
 - **Dropdown-style rows in a Popover**: `OptionRow` (`item`, `on`, `active`, `option` snippet,
-  `center`). Never copy its styles.
+  `center`); never copy its styles.
 - Pictures: inline `data:image/svg+xml,…` or `sampleLive` data.
-- **Kit photos** (only if a mockup needs photos): `portrait.webp`, `landscape.webp`,
+- **Kit photos** (if a mockup needs photos): `portrait.webp`, `landscape.webp`,
   `square.webp` in `sandbox/kit/assets/`. A sandbox mock imports one:
   `import portrait from '../kit/assets/portrait.webp';`. For the real editor (Media window,
   fixture pages), start the dev server with `EWCMS_KIT_PHOTOS=1`: a `/media/…` size missing on
@@ -103,11 +103,11 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 
 - Browser: `http://localhost:5199/sandbox/?mock=<name>` (stacked `?mock=a,b`, `&variant=x`);
   send Eeliya those links.
-- **Ready flag.** `#sandbox` (a mock) and `#editor` get `data-ready="ok"` once drawn with fonts
-  in; the shot waits for it. `data-ready="failed"` means it can't be shot:
-  `bun run mock` exits non-zero, no PNG saved.
-- Open `Popover`/`Dropdown` popups are measured and included. Scrollbars are hidden (`--scrollbars`).
-- **Variants of one mock** (one file, several states, one PNG each): in `<script module>` export
+- **Ready flag.** `#sandbox` (a mock) and `#editor` get `data-ready="ok"` once drawn with fonts;
+  the shot waits for it.
+  `data-ready="failed"`: `bun run mock` exits non-zero, no PNG saved.
+- Open `Popover`/`Dropdown` popups are measured and included; scrollbars hidden (`--scrollbars`).
+- **Variants of one mock** (several states, one PNG each): in `<script module>` export
   `variants = [{ name: 'few', props: {} }, …]`, taken with `$props()` →
   `<name>-few.png`; `--variant few` shoots one.
 - The real editor: `bun run editor:shot -- <url?edit> [--out f.png] [--width N] [--height N]
@@ -116,22 +116,22 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   ready flag again.
 - **Open the screen by its URL** from the "Screens and URLs" table in `docs/editor.md`, with the
   **full `at` path** (`at=theme/typography`, not `at=theme`; a window on top is `dialog=…`).
-  Never `--click` to reach a screen, no probe scripts. `editor:shot` moves the mouse off the
-  page before shooting, so no hover outline shows; a popover opens with
+  Never `--click` to reach a screen. `editor:shot` moves the mouse off the page before
+  shooting, so no hover outline shows; a popover opens with
   `--js "document.querySelector('<selector>').click()"`.
 - **`--crop x,y,w,h`**: that viewport rectangle (CSS px); outside it exits non-zero.
 - `--preview-click` / `--preview-dblclick` click inside the preview iframe, by widget id
-  (`wdg-ab7l`), section id or selector; only in Edit mode (`--click "[data-edit-toggle]"` first).
+  (`wdg-ab7l`), section id or selector; Edit mode only.
   A double-click on a widget opens its popup.
 - **Chrome profile.** Each mockup copy has its own Chrome profile (`<tmp>/ewcms-shot-job-<hash>/`,
   by the folder the shot runs in, or `EWCMS_SHOT_JOB`). Shots of one job share it: pass
-  `--keep-profile` on the job's first shot, later shots join it.
-  A one-off shot removes its profile on exit.
-- **Last step, once Eeliya picks a variant:** save the mockup as a patch on the ticket, so a
-  redo or the build starts from it. Save both in `/workspace/ewcms-shots/<name>/` (not in the clone):
-  1. `bun run mock:copy -- <dir> --patch > mock.patch` prints the copy's full diff against
-     origin/main, new files (fixture JSON) included; the patch holds only the mockup; no binary
-     files (fixtures use media already in the repo).
+  `--keep-profile` on the job's first shot, later shots join it. A one-off shot removes its
+  profile on exit.
+- **Last step, once Eeliya picks a variant:** save the mockup as a patch on the ticket, for a redo
+  or the build. Save both in `/workspace/ewcms-shots/<name>/` (not the clone):
+  1. `bun run mock:copy -- <dir> --patch > /workspace/ewcms-shots/<name>/mock.patch` prints the copy's full diff
+     against origin/main, new files (fixture JSON) included; no binary files (fixtures use media
+     already in the repo).
   2. Save each shot's exact `editor:shot` command (URL, size, dpr, steps, `--crop`) in
      `shots.txt`, one per line, with `<port>` and `<out>`: `<out>` is a path prefix, each line
      adds its suffix (`--out <out>-open.png`).
@@ -144,20 +144,22 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
      your own dev server (`kill <pid>`, §1).
 - **Redo, or build from an approved mockup:** `bun run mock:copy -- <dir> --apply <patch file>`
   (save the ticket's patch to a file). It resets the copy to origin/main, then applies the patch.
-  Then, in the clone, `bun run mock:copy -- <dir> --shots shots.txt --port N --out <prefix>`
-  fills `<port>` and `<out>` in `shots.txt` and runs its lines. Keep the first shots.
+  Then `bun run mock:copy -- <dir> --shots /workspace/ewcms-shots/<name>/shots.txt --port auto
+  --out /workspace/ewcms-shots/<name>/<prefix>` fills `<port>` (auto: the dev server running in
+  `<dir>`; or the printed number) and `<out>`, warms the server (loads the editor once), and runs
+  the lines. Keep the first shots.
 
 ## 4. Kit
 
-Import from `'../kit/index.js'`; props in each header comment.
+Import from `'../kit/index.js'`; props in each header.
 `Compare`, `Variant`, `OpenPopup`, `Panel`, `SectionCard`, `WidgetCard`, `Dialog`, `EditorState`
-(pass `files={SAMPLE_FILES}`), `sampleLive('short' | 'full' | 'states')`, `widget(…)`,
-`hold(promise)`. `kit-demo` shows every piece. A real editor component not in the kit:
+(pass `files={SAMPLE_FILES}`), `sampleLive('short' | 'full' | 'states')`, `widget(…)`, `hold(promise)`.
+`kit-demo` shows every piece. An editor component not in the kit:
 `'../../src/editor/svelte/<folder>/<Name>.svelte'`. Name a mock `<area>-<topic>.svelte`.
 
 ## 5. Push to a PC
 
-Pack the mock files as base64 in one command:
+Pack the mock files as base64:
 
     tar czf - a.svelte b.svelte | base64 -w0
 

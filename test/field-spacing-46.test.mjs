@@ -12,7 +12,7 @@ let flushSync;
 before(async () => ({ Component: Field, mount, flushSync } = await load('fields/Field.svelte')));
 after(cleanup);
 
-test('a text field with help and an error: label, control, help and error are the field’s children, in that order', () => {
+test('a text field with help and an error: label, control, help and error come in that order, and the label names the control', () => {
   const target = document.createElement('div');
   document.body.append(target);
   mount(Field, {
@@ -21,9 +21,18 @@ test('a text field with help and an error: label, control, help and error are th
   });
   flushSync();
   const tf = target.querySelector('.field');
-  const kids = [...tf.children].map((c) => c.className.split(' ')[0]);
-  assert.deepEqual(kids, ['field__label', 'field__ctrl', 'field__help', 'error-row']);
-  assert.equal(tf.querySelector('.field__ctrl input').classList.contains('field__input'), true);
+  const input = tf.querySelector('input');
+  const label = tf.querySelector('.field__label');
+  assert.equal(tf.tagName, 'LABEL', 'the field is a label');
+  assert.equal(tf.getAttribute('for'), input.id, 'so a click on it reaches the input');
+  assert.match(label.textContent, /Title/);
+  const order = [label, input, tf.querySelector('.field__help'), tf.querySelector('.error-row')];
+  const all = [...tf.querySelectorAll('*')];
+  for (let i = 1; i < order.length; i++)
+    assert.ok(
+      all.indexOf(order[i - 1]) < all.indexOf(order[i]),
+      'read in order: label, control, help, error',
+    );
   assert.match(tf.querySelector('.field__help').textContent, /Shown in search results/);
   assert.match(tf.querySelector('.error-row').textContent, /Too long/);
 });

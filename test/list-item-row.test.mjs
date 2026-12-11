@@ -9,12 +9,7 @@ let mount;
 let flushSync;
 let Row;
 
-// after a move the row looks its list up again from the event, a tick later, when the event's
-// currentTarget is the document (as in a browser, once Svelte's own handling is done)
-
 before(async () => {
-  window.document.closest = () => null;
-  Object.defineProperty(window.Event.prototype, 'currentTarget', { configurable: true, get: () => window.document, set() {} });
   ({ Component: Row, mount, flushSync } = await load('ListItemRow.svelte'));
 });
 after(cleanup);
@@ -34,7 +29,6 @@ function setup(props) {
   // linkedom has no KeyboardEvent
   const press = (el, key, extra = {}) => {
     const ev = Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key, ...extra });
-    Object.defineProperty(ev, 'currentTarget', { configurable: true, writable: true, value: null });
     el.dispatchEvent(ev);
     return ev;
   };
@@ -48,6 +42,17 @@ test('Alt+↓ on a row’s grip moves it down one; Alt+↑ on the first row does
   assert.equal(ev.defaultPrevented, true);
   press(rows[0].querySelector('.list-item-row__grip'), 'ArrowUp', { altKey: true });
   assert.deepEqual(moves, [[0, 1]], 'no row above the first');
+});
+
+test('after Alt+↓ on a grip, focus follows it to the moved row’s grip', async () => {
+  const { rows, moves, press } = setup({ grip: true });
+  const grip = rows[0].querySelector('.list-item-row__grip');
+  grip.focus();
+  press(grip, 'ArrowDown', { altKey: true });
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(moves, [[0, 1]]);
+  assert.equal(document.activeElement, rows[1].querySelector('.list-item-row__grip'));
 });
 
 test('Alt+↓ nudges only from the grip: not from the row’s main button, not on a row without a grip', () => {
@@ -69,9 +74,13 @@ test('grip, main button and the edit / remove buttons are siblings in the row, t
   const { rows } = setup({ grip: true, onedit: () => {}, onremove: () => {} });
   const row = rows[0];
   assert.equal(row.querySelectorAll('button button').length, 0, 'no button inside a button');
-  const kids = [...row.children].map((c) => c.className.split(' ')[0]);
-  assert.deepEqual(kids, ['list-item-row__grip', 'list-item-row__main', 'list-item-row__actions']);
-  assert.equal(row.querySelectorAll('.list-item-row__actions button').length, 2);
+  const buttons = [...row.querySelectorAll('button')];
+  assert.equal(buttons.length, 4);
+  assert.equal(buttons[0], row.querySelector('.list-item-row__grip'), 'the grip comes first');
+  assert.equal(buttons[1], row.querySelector('.list-item-row__main'), 'then the main button');
+  assert.match(buttons[2].getAttribute('aria-label'), /^Edit/);
+  assert.match(buttons[3].getAttribute('aria-label'), /^Remove/);
   const go = setup({ go: true }).rows[0];
-  assert.ok(go.querySelector('.list-item-row__actions .list-item-row__go'), 'the › shows when there is nothing else');
+  assert.equal(go.querySelectorAll('button').length, 1, 'the › is no button: only the main button');
+  assert.ok(go.querySelector('.list-item-row__go'), 'the › shows when there is nothing else');
 });
