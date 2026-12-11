@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { compile, preprocess } from 'svelte/compiler';
 import * as sass from 'sass';
-import { chromium } from 'playwright-core';
+import { browserFile, sharedBrowser } from './helpers/browser-server.mjs';
 
 // the toolbar's stylesheet as the dev server builds it (SCSS preprocessed, Svelte scoping)
 async function toolbarCss() {
@@ -41,33 +41,38 @@ body{margin:0}
   </div>
 </div>`;
 
-test('the floating toolbar lets a press on its background through to the widget under it, its controls still take it', async () => {
-  const css = await toolbarCss();
-  const scope = css.match(/\.(svelte-\w+)/)?.[1] ?? '';
-  const browser = await chromium.launch({
-    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  });
-  try {
-    const p = await browser.newPage();
-    await p.setContent(page(css, scope));
-    const hits = await p.evaluate(() => {
-      const at = (x, y) => {
-        const el = document.elementFromPoint(x, y);
-        return el?.id || el?.className?.baseVal || el?.className || '';
-      };
-      const bar = document.querySelector('.widget-toolbar__bar').getBoundingClientRect();
-      const c = (sel) => {
-        const r = document.querySelector(sel).getBoundingClientRect();
-        return at(r.left + r.width / 2, r.top + r.height / 2);
-      };
-      return {
-        padding: at(bar.left + 3, bar.top + 3),
-        btn: c('#btn'),
-      };
-    });
-    assert.equal(hits.padding, 'under', 'the bar background lets the press through');
-    assert.equal(hits.btn, 'btn', "the bar's button still takes the press");
-  } finally {
-    await browser.close();
-  }
-});
+await browserFile();
+
+test(
+  'the floating toolbar lets a press on its background through to the widget under it, its controls still take it',
+  { timeout: 60000 },
+  async () => {
+    const css = await toolbarCss();
+    const scope = css.match(/\.(svelte-\w+)/)?.[1] ?? '';
+    const browser = await sharedBrowser();
+    const context = await browser.newContext();
+    try {
+      const p = await context.newPage();
+      await p.setContent(page(css, scope));
+      const hits = await p.evaluate(() => {
+        const at = (x, y) => {
+          const el = document.elementFromPoint(x, y);
+          return el?.id || el?.className?.baseVal || el?.className || '';
+        };
+        const bar = document.querySelector('.widget-toolbar__bar').getBoundingClientRect();
+        const c = (sel) => {
+          const r = document.querySelector(sel).getBoundingClientRect();
+          return at(r.left + r.width / 2, r.top + r.height / 2);
+        };
+        return {
+          padding: at(bar.left + 3, bar.top + 3),
+          btn: c('#btn'),
+        };
+      });
+      assert.equal(hits.padding, 'under', 'the bar background lets the press through');
+      assert.equal(hits.btn, 'btn', "the bar's button still takes the press");
+    } finally {
+      await context.close();
+    }
+  },
+);

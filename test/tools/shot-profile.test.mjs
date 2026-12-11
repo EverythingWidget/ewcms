@@ -33,7 +33,7 @@ ${body}
 
 const env = (tmp) => ({ ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp });
 
-test('a one-off shot leaves no profile folder in os.tmpdir(), also after an error', () => {
+test('a one-off shot leaves no profile folder in os.tmpdir(), also after an error', { timeout: 60000 }, () => {
   const tmp = tempDir('shot-profile-test-');
   const file = script(
     tmp,
@@ -51,7 +51,7 @@ test('a one-off shot leaves no profile folder in os.tmpdir(), also after an erro
   assert.deepEqual(profileDirs(tmp), []);
 });
 
-test('a one-off shot stopped by SIGTERM leaves no profile folder', async () => {
+test('a one-off shot stopped by SIGTERM leaves no profile folder', { timeout: 60000 }, async () => {
   const tmp = tempDir('shot-profile-test-');
   const file = script(tmp, `console.log('open');\nsetInterval(() => {}, 1000);`);
   const child = spawn(process.execPath, [file], {
@@ -68,7 +68,7 @@ test('a one-off shot stopped by SIGTERM leaves no profile folder', async () => {
   assert.deepEqual(profileDirs(tmp), []);
 });
 
-test('the shots of a mockup job share one profile until shot:clean removes it', () => {
+test('the shots of a mockup job share one profile until shot:clean removes it', { timeout: 60000 }, () => {
   const tmp = tempDir('shot-profile-test-');
   const file = script(tmp, 'await shot.close();');
   const run = (...args) => {
@@ -94,7 +94,7 @@ test('the shots of a mockup job share one profile until shot:clean removes it', 
   assert.deepEqual(profileDirs(tmp), []);
 });
 
-test("two shot jobs from two different copies get different profile folders, and shot:clean in one leaves the other's alone", () => {
+test("two shot jobs from two different copies get different profile folders, and shot:clean in one leaves the other's alone", { timeout: 60000 }, () => {
   const tmp = tempDir('shot-profile-test-');
   const copyA = fs.mkdtempSync(path.join(tmp, 'copy-a-'));
   const copyB = fs.mkdtempSync(path.join(tmp, 'copy-b-'));

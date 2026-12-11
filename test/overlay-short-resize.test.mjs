@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium } from 'playwright-core';
+import { browserFile, sharedBrowser } from './helpers/browser-server.mjs';
 
 // the overlay's own stylesheet, as overlay.js puts it in its shadow root
 const style = readFileSync(new URL('../src/editor/overlay.js', import.meta.url), 'utf8').match(
@@ -33,27 +33,32 @@ async function strips(p, w, h, axis) {
   }, axis);
 }
 
-test('a 24px-tall Auto widget: its middle moves it, its bottom edge still resizes', async () => {
-  const browser = await chromium.launch({
-    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  });
-  try {
-    const p = await browser.newPage();
-    const col = await strips(p, 200, 24, 'y');
-    assert.equal(col.length, 24);
-    // its middle (and its lower third, from 16px) is no resize strip: a press there moves it
-    assert.equal(col[12], '');
-    assert.deepEqual(col.slice(8, 16), Array(8).fill(''));
-    // the bottom edge itself still resizes
-    assert.equal(col.at(-1), 's');
+await browserFile();
 
-    // a narrow widget: across its middle, the left and right strips leave the middle to move it
-    const row = await strips(p, 20, 100, 'x');
-    assert.equal(row.length, 20);
-    assert.deepEqual(row.slice(6, 13), Array(7).fill(''));
-    assert.equal(row[0], 'w');
-    assert.equal(row.at(-1), 'e');
-  } finally {
-    await browser.close();
-  }
-});
+test(
+  'a 24px-tall Auto widget: its middle moves it, its bottom edge still resizes',
+  { timeout: 60000 },
+  async () => {
+    const browser = await sharedBrowser();
+    const context = await browser.newContext();
+    try {
+      const p = await context.newPage();
+      const col = await strips(p, 200, 24, 'y');
+      assert.equal(col.length, 24);
+      // its middle (and its lower third, from 16px) is no resize strip: a press there moves it
+      assert.equal(col[12], '');
+      assert.deepEqual(col.slice(8, 16), Array(8).fill(''));
+      // the bottom edge itself still resizes
+      assert.equal(col.at(-1), 's');
+
+      // a narrow widget: across its middle, the left and right strips leave the middle to move it
+      const row = await strips(p, 20, 100, 'x');
+      assert.equal(row.length, 20);
+      assert.deepEqual(row.slice(6, 13), Array(7).fill(''));
+      assert.equal(row[0], 'w');
+      assert.equal(row.at(-1), 'e');
+    } finally {
+      await context.close();
+    }
+  },
+);

@@ -7,14 +7,13 @@
 /* global document */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
+import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { cloneTemplate } from '../src/widgets/list/presets.js';
 
-const PORT = 5483;
+await browserFile();
 const root = mkdtempSync(new URL('../node_modules/.ewcms-83-', import.meta.url).pathname);
 cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, root, { recursive: true });
 const tpl = cloneTemplate(loadContent(root), 'people', 'preset:card');
@@ -49,36 +48,16 @@ const write = (mode) => {
   writeFileSync(join(root, 'content/templates/tpl-card.json'), JSON.stringify(t, null, 2));
 };
 write('own');
-const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', String(PORT)], {
-  cwd: new URL('..', import.meta.url).pathname,
-  stdio: 'ignore',
-  detached: true,
-});
+const dev = await devServer(root);
 after(() => {
-  try {
-    process.kill(-dev.pid);
-  } catch {
-    // already gone
-  }
+  dev.stop();
   rmSync(root, { recursive: true, force: true });
 });
 
-async function up() {
-  for (let i = 0; i < 60; i++) {
-    try {
-      if ((await fetch(`http://localhost:${PORT}/`)).ok) return;
-    } catch {
-      // not up yet
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error('dev server did not start');
-}
-
 const LIST = '/photography/people/';
-async function open(browser) {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
-  await page.goto(`http://localhost:${PORT}${LIST}`, { waitUntil: 'networkidle' });
+async function open(context) {
+  const page = await context.newPage();
+  await page.goto(`${dev.url}${LIST}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-list-item]');
   return page;
 }
@@ -96,57 +75,65 @@ const shape = (page) =>
     };
   });
 
-test('#83: a Button with its own URL in a clickable item keeps it; the card opens the item', { timeout: 90000 }, async () => {
-  await up();
-  write('own');
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  try {
-    const page = await open(browser);
-    const s = await shape(page);
-    assert.equal(s.tag, 'DIV');
-    assert.equal(s.nested, false, 'no nested <a>');
-    assert.match(s.itemHref, /^\/photography\/people\/[^/]+\/$/);
-    assert.equal(s.btnTag, 'A', 'the Button is a real link');
-    assert.equal(s.btnHref, '/about/');
+test(
+  '#83: a Button with its own URL in a clickable item keeps it; the card opens the item',
+  { timeout: 90000 },
+  async () => {
+    write('own');
+    const browser = await sharedBrowser();
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    try {
+      const page = await open(context);
+      const s = await shape(page);
+      assert.equal(s.tag, 'DIV');
+      assert.equal(s.nested, false, 'no nested <a>');
+      assert.match(s.itemHref, /^\/photography\/people\/[^/]+\/$/);
+      assert.equal(s.btnTag, 'A', 'the Button is a real link');
+      assert.equal(s.btnHref, '/about/');
 
-    // empty space in the card (its bottom-left corner, away from the Button) opens the item
-    // a point in the first card that is not on the Button or another link of its own
-    const at = await page.evaluate(() => {
-      const li = document.querySelector('[data-list-item]');
-      const r = li.getBoundingClientRect();
-      for (let y = r.top + 4; y < r.bottom - 4; y += 4)
-        for (let x = r.left + 4; x < r.right - 4; x += 4) {
-          const e = document.elementFromPoint(x, y);
-          if (li.contains(e) && !e.closest('a:not(.li__link), button')) return { x, y };
-        }
-      return null;
-    });
-    assert.ok(at, 'the card has empty space');
-    await page.mouse.click(at.x, at.y);
-    await page.waitForURL((u) => u.pathname === s.itemHref, { timeout: 10000 });
+      // empty space in the card (its bottom-left corner, away from the Button) opens the item
+      // a point in the first card that is not on the Button or another link of its own
+      const at = await page.evaluate(() => {
+        const li = document.querySelector('[data-list-item]');
+        const r = li.getBoundingClientRect();
+        for (let y = r.top + 4; y < r.bottom - 4; y += 4)
+          for (let x = r.left + 4; x < r.right - 4; x += 4) {
+            const e = document.elementFromPoint(x, y);
+            if (li.contains(e) && !e.closest('a:not(.li__link), button')) return { x, y };
+          }
+        return null;
+      });
+      assert.ok(at, 'the card has empty space');
+      await page.mouse.click(at.x, at.y);
+      await page.waitForURL((u) => u.pathname === s.itemHref, { timeout: 10000 });
 
-    const again = await open(browser);
-    await again.locator('[data-list-item]').first().locator('.btn').click();
-    await again.waitForURL((u) => u.pathname === '/about/', { timeout: 10000 });
-  } finally {
-    await browser.close();
-  }
-});
+      const again = await open(context);
+      await again.locator('[data-list-item]').first().locator('.btn').click();
+      await again.waitForURL((u) => u.pathname === '/about/', { timeout: 10000 });
+    } finally {
+      await context.close();
+    }
+  },
+);
 
-test("#83: an \"Item's link\" Button in a clickable item links to the item's page, no nested <a>", { timeout: 90000 }, async () => {
-  await up();
-  write('item');
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  try {
-    const page = await open(browser);
-    const s = await shape(page);
-    assert.equal(s.tag, 'DIV');
-    assert.equal(s.nested, false, 'no nested <a>');
-    assert.equal(s.btnTag, 'A');
-    assert.equal(s.btnHref, s.itemHref);
-    await page.locator('[data-list-item]').first().locator('.btn').click();
-    await page.waitForURL((u) => u.pathname === s.itemHref, { timeout: 10000 });
-  } finally {
-    await browser.close();
-  }
-});
+test(
+  '#83: an "Item\'s link" Button in a clickable item links to the item\'s page, no nested <a>',
+  { timeout: 90000 },
+  async () => {
+    write('item');
+    const browser = await sharedBrowser();
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    try {
+      const page = await open(context);
+      const s = await shape(page);
+      assert.equal(s.tag, 'DIV');
+      assert.equal(s.nested, false, 'no nested <a>');
+      assert.equal(s.btnTag, 'A');
+      assert.equal(s.btnHref, s.itemHref);
+      await page.locator('[data-list-item]').first().locator('.btn').click();
+      await page.waitForURL((u) => u.pathname === s.itemHref, { timeout: 10000 });
+    } finally {
+      await context.close();
+    }
+  },
+);

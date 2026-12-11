@@ -1,0 +1,207 @@
+// #88: what the browser tests share.
+// - browserFile(): the file takes the serial lock, so only one browser test file of this checkout
+//   has its dev server and Chrome up at a time (the rest of the suite stays parallel). The lock is
+//   released when the file is done, and a lock whose holder died is taken over.
+// - devServer(root): the site's dev server (`ewcms dev`, which builds its images first) on a free
+//   port (--port auto). It waits for the line that server prints itself, so it never mistakes
+//   another server for it.
+// - sharedBrowser(): one Chrome per test run. Under `bun test --parallel` each file is its own
+//   process, so the first file starts a small keeper process that launches Chrome once; every
+//   file connects to it and opens its own context or page. The keeper closes Chrome when the
+//   run's process is gone.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const self = fileURLToPath(import.meta.url);
+const repo = path.resolve(self, '../../..');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+};
+
+// ---- serial lock, per checkout ----
+const lockDir = path.join(os.tmpdir(), `ewcms-browser-lock-${repo.replace(/[^a-zA-Z0-9]+/g, '_')}`);
+let locked = false;
+
+async function takeLock() {
+  if (locked) return;
+  for (;;) {
+    try {
+      fs.mkdirSync(lockDir);
+      fs.writeFileSync(path.join(lockDir, 'pid'), String(process.pid));
+      locked = true;
+      return;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    let holder;
+    let age;
+    try {
+      holder = Number(fs.readFileSync(path.join(lockDir, 'pid'), 'utf8').trim() || 0);
+      age = Date.now() - fs.statSync(lockDir).mtimeMs;
+    } catch {
+      continue; // released meanwhile
+    }
+    if (!holder) {
+      // made, but its pid is not written yet (or its holder died before writing it)
+      if (age > 10000) fs.rmSync(lockDir, { recursive: true, force: true });
+      await sleep(50);
+      continue;
+    }
+    if (!alive(holder)) {
+      fs.rmSync(lockDir, { recursive: true, force: true });
+      continue;
+    }
+    await sleep(100);
+  }
+}
+
+function releaseLock() {
+  if (!locked) return;
+  locked = false;
+  fs.rmSync(lockDir, { recursive: true, force: true });
+}
+
+// ---- one Chrome per run ----
+const keeperRun = process.argv[2] === '--keep-chrome' ? process.argv[3] : null;
+const runPid = keeperRun ?? (process.env.BUN_TEST_WORKER_ID ? process.ppid : process.pid);
+const runDir = path.join(os.tmpdir(), `ewcms-browser-run-${runPid}`);
+let browser;
+
+async function keepChrome(run) {
+  // `bun test` sends SIGTERM to the processes it started when a worker ends; ignoring it keeps
+  // Chrome up for the next file. The keeper ends itself once the run's process is gone.
+  for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => {});
+  // Chrome itself, with a DevTools port, rather than Playwright's browser server: that server
+  // closes Chrome when the client that started it is gone.
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-browser-profile-'));
+  const chrome = spawn(
+    process.env.CHROME || '/usr/bin/google-chrome',
+    [
+      '--headless=new',
+      '--remote-debugging-port=0',
+      `--user-data-dir=${profile}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      'about:blank',
+    ],
+    { stdio: 'ignore' },
+  );
+  let port;
+  const portFile = path.join(profile, 'DevToolsActivePort');
+  for (let i = 0; i < 300 && !port; i++) {
+    if (fs.existsSync(portFile)) {
+      const n = fs.readFileSync(portFile, 'utf8').split('\n')[0].trim();
+      try {
+        const v = await (await fetch(`http://127.0.0.1:${n}/json/version`)).json();
+        port = v.webSocketDebuggerUrl;
+      } catch {
+        // not ready yet
+      }
+    }
+    if (!port) await sleep(100);
+  }
+  if (!port) throw new Error('Chrome did not start');
+  fs.writeFileSync(path.join(runDir, 'ws'), port);
+  for (;;) {
+    await sleep(300);
+    if (!alive(run)) break;
+  }
+  chrome.kill('SIGTERM');
+  await sleep(300);
+  fs.rmSync(profile, { recursive: true, force: true });
+  fs.rmSync(runDir, { recursive: true, force: true });
+  process.exit(0);
+}
+
+async function sharedBrowser() {
+  if (browser?.isConnected()) return browser;
+  fs.mkdirSync(runDir, { recursive: true });
+  const wsFile = path.join(runDir, 'ws');
+  // only one file starts the keeper
+  let starter = false;
+  try {
+    fs.writeFileSync(path.join(runDir, 'keeper'), String(process.pid), { flag: 'wx' });
+    starter = true;
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+  }
+  if (starter) {
+    const keeper = spawn(process.execPath, [self, '--keep-chrome', String(runPid)], {
+      detached: true,
+      stdio: 'ignore',
+    });
+    keeper.unref();
+  }
+  for (let i = 0; i < 600; i++) {
+    const ws = fs.existsSync(wsFile) ? fs.readFileSync(wsFile, 'utf8').trim() : '';
+    if (ws) {
+      browser = await chromium.connectOverCDP(ws);
+      return browser;
+    }
+    await sleep(100);
+  }
+  throw new Error('the shared Chrome did not start');
+}
+
+/** Call at the top of a browser test file: takes the serial lock until the file is done. */
+export async function browserFile() {
+  await takeLock();
+}
+
+/** The run's Chrome. Use browser.newContext()/newPage() and close those, never the browser. */
+export { sharedBrowser };
+
+/** Starts `ewcms dev` on `root` on a free port. Returns { url, stop }. */
+export async function devServer(root) {
+  const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', 'auto'], {
+    cwd: repo,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true,
+  });
+  let out = '';
+  dev.stdout.on('data', (d) => (out += d));
+  dev.stderr.on('data', (d) => (out += d));
+  let exited = false;
+  dev.on('exit', () => (exited = true));
+  const stop = () => {
+    try {
+      process.kill(-dev.pid, 'SIGTERM');
+    } catch {
+      // already gone
+    }
+  };
+  for (let i = 0; i < 600; i++) {
+    const port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
+    if (port) return { url: `http://localhost:${port}`, stop };
+    if (exited) break;
+    await sleep(100);
+  }
+  stop();
+  throw new Error(`dev server did not start:\n${out}`);
+}
+
+// not in the keeper process, which is no test run (bun:test's afterAll throws there)
+if (!(process.argv[1] && path.resolve(process.argv[1]) === self)) {
+  const { afterAll } = await import('bun:test');
+  afterAll(async () => {
+    releaseLock();
+    // never browser.close(): on a connected browser that closes the shared Chrome for every file
+  });
+}
+
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === self &&
+  process.argv[2] === '--keep-chrome'
+)
+  await keepChrome(Number(process.argv[3]));

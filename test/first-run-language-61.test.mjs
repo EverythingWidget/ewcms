@@ -5,68 +5,52 @@
 /* global document */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
+import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
 
-const PORT = 5391;
+await browserFile();
 const root = mkdtempSync(join(tmpdir(), 'ewcms-61-'));
 cpSync(new URL('../default-site/', import.meta.url).pathname, root, { recursive: true });
-const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', String(PORT)], {
-  cwd: new URL('..', import.meta.url).pathname,
-  stdio: 'ignore',
-  detached: true,
-});
+const dev = await devServer(root);
 after(() => {
-  try {
-    process.kill(-dev.pid);
-  } catch {
-    // already gone
-  }
+  dev.stop();
   rmSync(root, { recursive: true, force: true });
 });
 
-async function up() {
-  for (let i = 0; i < 60; i++) {
+test(
+  'first-run dialog: every Language option, "Nederlands" too, takes the click',
+  { timeout: 60000 },
+  async () => {
+    const browser = await sharedBrowser();
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     try {
-      if ((await fetch(`http://localhost:${PORT}/?edit`)).ok) return;
-    } catch {
-      // not up yet
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error('dev server did not start');
-}
-
-test('first-run dialog: every Language option, "Nederlands" too, takes the click', { timeout: 60000 }, async () => {
-  await up();
-  const browser = await chromium.launch({
-    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  });
-  try {
-    const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await p.goto(`http://localhost:${PORT}/?edit`);
-    const dlg = p.locator('dialog.first-run-dialog');
-    await dlg.waitFor({ state: 'visible' });
-    await dlg.getByRole('combobox').first().click();
-    await p.locator('.popover [role=option]').first().waitFor();
-    const hits = await p.evaluate(() => {
-      const pop = document.querySelector('.popover');
-      return [...pop.querySelectorAll('[role=option]')].map((o) => {
-        const r = o.getBoundingClientRect();
-        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return [o.textContent.trim(), !!hit && pop.contains(hit)];
+      const p = await context.newPage();
+      await p.goto(`${dev.url}/?edit`);
+      const dlg = p.locator('dialog.first-run-dialog');
+      await dlg.waitFor({ state: 'visible' });
+      await dlg.getByRole('combobox').first().click();
+      await p.locator('.popover [role=option]').first().waitFor();
+      const hits = await p.evaluate(() => {
+        const pop = document.querySelector('.popover');
+        return [...pop.querySelectorAll('[role=option]')].map((o) => {
+          const r = o.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return [o.textContent.trim(), !!hit && pop.contains(hit)];
+        });
       });
-    });
-    assert.ok(hits.some(([t]) => /Nederlands/.test(t)), JSON.stringify(hits));
-    assert.deepEqual(
-      hits.filter(([, ok]) => !ok),
-      [],
-      'options covered by the dialog',
-    );
-  } finally {
-    await browser.close();
-  }
-});
+      assert.ok(
+        hits.some(([t]) => /Nederlands/.test(t)),
+        JSON.stringify(hits),
+      );
+      assert.deepEqual(
+        hits.filter(([, ok]) => !ok),
+        [],
+        'options covered by the dialog',
+      );
+    } finally {
+      await context.close();
+    }
+  },
+);
