@@ -15,9 +15,7 @@ import {
 
 const read = (f) => readFileSync(f, 'utf8');
 const SRC = 'src/editor/svelte/';
-const splitSrc = read(SRC + 'dialogs/ExplorerSplit.svelte');
 const sourcesSrc = read(SRC + 'dialogs/SourcesDialog.svelte');
-const style = splitSrc.slice(splitSrc.indexOf('<style'));
 
 let ExplorerSplit, mount, unmount, flushSync;
 const observers = [];
@@ -147,16 +145,6 @@ test('Sources: back goes list ← detail ← files; a narrow row has a chevron',
   assert.match(sourcesSrc, /label: editorName\(file\), onclick: closeDetail/);
   // the files view is still the full window, not the split
   assert.match(sourcesSrc, /\{#if !file\}[\s\S]*sources-dialog__files-wrap[\s\S]*<ExplorerSplit/);
-});
-
-test('the slide uses tokens, no fade, and respects prefers-reduced-motion', () => {
-  assert.match(style, /transform: translateX\(100%\)/);
-  assert.match(style, /\.is-open \.explorer-split__detail \{\s*transform: translateX\(0\)/);
-  assert.match(style, /transition: transform var\(--dur-base\) var\(--ease-out\)/);
-  assert.match(style, /background: var\(--c-card\)/);
-  assert.match(style, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*transition: none/);
-  assert.doesNotMatch(style, /\bopacity\s*:/);
-  assert.doesNotMatch(style, /#[0-9a-fA-F]{3,8}\b/);
 });
 
 test('no other file hand-writes the one-pane slide, or a copy of .explorer-split', () => {

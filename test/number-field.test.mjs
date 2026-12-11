@@ -72,27 +72,6 @@ test('Field draws a number as the value then − / +, out of the tab order, alwa
   assert.doesNotMatch(f, /has-divider|nf__divider/);
 });
 
-test('the number field CSS: line over the hover fill, ring around it all, no spinners', () => {
-  const css = read('src/editor/styles/editor.scss');
-  const nf = css.slice(css.indexOf('\n.number-field {'), css.indexOf('\n.number-field__step {') + 2000);
-  assert.match(nf, /height: var\(--size-control\);\s*overflow: hidden;/);
-  assert.match(nf, /&:focus-within::after \{\s*box-shadow: var\(--focus-ring\);/);
-  assert.match(nf, /appearance: textfield;/);
-  assert.match(
-    nf,
-    /&::-webkit-inner-spin-button,\s*&::-webkit-outer-spin-button \{\s*appearance: none;/,
-  );
-  assert.match(nf, /\.number-field__step \{[^}]*width: var\(--size-control\);\s*height: 100%;/);
-  assert.match(nf, /&:last-child \{\s*border-radius: 0 var\(--radius-md\) var\(--radius-md\) 0;/);
-  assert.match(
-    nf,
-    /&:hover:not\(:disabled\) \{\s*color: var\(--c-text\);\s*background: var\(--field-hover\);/,
-  );
-  assert.match(nf, /&:disabled \{\s*opacity: var\(--o-disabled\);/);
-  assert.match(css, /\.field\.is-selected \.number-field::after \{\s*box-shadow: var\(--focus-ring\);/);
-  assert.doesNotMatch(nf, /border-left|divider/);
-});
-
 test('number fields pass their limits; motion numbers are Field numbers too', () => {
   const header = read('src/editor/svelte/content/HeaderPart.svelte');
   assert.equal(

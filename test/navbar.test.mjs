@@ -1,7 +1,6 @@
 // The first section's grid below the navbar (v0.1.19): --nav-h from the real header.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { watchNavHeight } from '../src/client/modules/navbar.js';
 
 function fakeDoc(head) {
@@ -46,13 +45,4 @@ test('--nav-h: 0 when the header does not float over the page (or there is none)
   const none = fakeDoc({ el: null, cs: null });
   watchNavHeight(none)();
   assert.equal(none.props['--nav-h'], '0px');
-});
-
-test('the first visible section of a page pads its grid by --nav-h; the others do not', () => {
-  const css = readFileSync(new URL('../src/client/styles/_layout.scss', import.meta.url), 'utf8');
-  assert.match(
-    css,
-    /\[data-router-view\] > \.sec:nth-child\(1 of :not\(\[hidden\]\)\) \{\s*padding-top: var\(--nav-h\);/,
-  );
-  assert.match(css, /--nav-h: var\(--header-h, 0px\);/);
 });

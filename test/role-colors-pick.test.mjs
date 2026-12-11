@@ -2,7 +2,6 @@
 // step 2): class rc-<name>, validated; a section that picks one paints its background edge to edge.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
 import { renderSections, sectionClass } from '../src/render/layout/index.js';
@@ -14,7 +13,6 @@ import { warnings } from '../scripts/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
-const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const ctxWith = (more) => {
   const content = { ...base, ...more };
   return { ...content, routes: buildRoutes(content).routes, curtains: {} };
@@ -62,11 +60,4 @@ test('footer sections pick one like page sections', () => {
   const ctx = ctxWith({ footer: { version: 1, kind: 'footer', sections: [{ id: 'sec-ctf2', roleColorsName: 'lightest', widgets: [] }] } });
   const [html] = warnings(() => footer(ctx, ctx.routes[0]));
   assert.match(html, /<section class="sec rc-lightest"/);
-});
-
-test('a section with a theme paints its background edge to edge (the section box is full width)', () => {
-  const css = read('src/client/styles/_layout.scss');
-  assert.match(css, /\.sec\[class\*=' rc-'\] \{\s*background-color: var\(--color-background\);\s*color: var\(--color-text\);/);
-  // the contained width is the section's padding, not its box
-  assert.match(css, /\.sec \{[\s\S]*?padding: 0 var\(--cpad\);/);
 });

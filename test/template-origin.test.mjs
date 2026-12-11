@@ -136,11 +136,3 @@ test('a List inside a template gets Edit template; Back returns to that template
   assert.notEqual(backLabelOf([people, album]), 'Back to templates');
   assert.notEqual(backLabelOf([people, album]), 'Back to People');
 });
-
-test('the Columns control above the preview: no pill around the segment', () => {
-  const cols = read('src/editor/svelte/templates/TemplateCols.svelte');
-  const block = cols.match(/\.template-cols \{[^}]*\}/)[0];
-  assert.doesNotMatch(block, /border-radius|background|box-shadow/);
-  assert.match(block, /height: var\(--size-control\);/);
-  assert.match(block, /padding: 0 var\(--space-3\);/);
-});

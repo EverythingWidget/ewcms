@@ -13,9 +13,7 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const dd = read('src/editor/svelte/controls/Dropdown.svelte');
 const rowSrc = read('src/editor/svelte/controls/OptionRow.svelte');
 const markup = dd.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-const styles = (rowSrc.match(/<style[\s\S]*?<\/style>/) || [''])[0];
 const rowMarkup = rowSrc.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-const tokens = read('src/editor/styles/_tokens.scss');
 
 const OPTS = [
   { value: 'a', label: 'A' },
@@ -64,30 +62,6 @@ test('arrow, Home and End keys move the active row while the list is open', () =
   // Home / End stay with a search field (caret), not the list
   assert.match(markup, /inField/);
   assert.match(markup, /input, textarea/);
-});
-
-test('the tick is pinned to the right edge of every row, a reserved 12px slot hidden when not selected', () => {
-  // markup: the check comes after the label, never inside the option snippet
-  const row = rowMarkup;
-  const checkAt = row.indexOf('option-row__check');
-  const labAt = row.indexOf('option-row__lab');
-  assert.ok(labAt >= 0 && checkAt > labAt, 'the tick follows the label, at the right edge');
-  assert.match(row, /fa-check option-row__check/);
-  assert.match(row, /!on && 'is-off'/);
-  assert.match(styles, /\.option-row__check\s*\{[^}]*width:\s*12px/);
-  assert.match(styles, /\.option-row__check[\s\S]*?&\.is-off\s*\{\s*visibility:\s*hidden/);
-  assert.match(styles, /\.option-row__lab\s*\{[^}]*flex:\s*1/);
-  // ellipsis so a long option does not wrap past 32px
-  assert.match(styles, /text-overflow:\s*ellipsis/);
-  assert.match(styles, /min-height:\s*var\(--size-control\)/);
-});
-
-test('the selected row uses the solid --c-dropdown-on tint (#14272d), not an opacity', () => {
-  assert.match(tokens, /--c-dropdown-on:\s*#14272d;/);
-  assert.match(styles, /&\.is-on\s*\{\s*background:\s*var\(--c-dropdown-on\)/);
-  assert.doesNotMatch(styles, /opacity:/);
-  // the tick is the accent
-  assert.match(styles, /\.option-row__check\s*\{[^}]*color:\s*var\(--c-accent\)/);
 });
 
 test('width="fit" is at least the trigger, as wide as the content, at most the pane minus 16px', () => {

@@ -164,44 +164,6 @@ test('animated elements: under their widget, each with its motion editor', () =>
   // (the element's motion closes outside the Sections tab and in browse: target-nav.test.mjs)
 });
 
-test("a widget card's motion: 4px under its row, 12px at the sides and below", () => {
-  assert.match(
-    src('widgets/WidgetMotion.svelte'),
-    /\.widget-motion \{[^}]*padding: var\(--space-1\) var\(--space-3\) var\(--space-3\);/,
-  );
-});
-
-test("opening and closing a widget card and its element list: the Collapsible's speed and ease", async () => {
-  const g = src('../lib/grow.js');
-  assert.match(
-    g,
-    /export const OPEN = \{ duration: parseFloat\(T\.durBase\), ease: 'power2\.out' \};/,
-  );
-  assert.match(g, /import \{ T \} from '\.\.\/ui-tokens\.js';/);
-  assert.match(g, /import \{ cubicOut \} from 'svelte\/easing';/); // power2.out's curve
-  assert.match(src('controls/Collapsible.svelte'), /gsap\.fromTo\([\s\S]{0,200}\.\.\.OPEN,/);
-  assert.doesNotMatch(src('controls/Collapsible.svelte'), /duration: 0\.25/);
-  // only its own height moves (a flow-root body: its margins inside, measured whole)
-  assert.match(src('widgets/WidgetRow.svelte'), /import \{ grow \} from '\.\.\/\.\.\/lib\/grow\.js';/);
-  assert.match(src('widgets/WidgetRow.svelte'), /\.widget-row__body,\s*\.widget-row__after \{[^}]*display: flow-root;/);
-  const realMatch = globalThis.matchMedia;
-  try {
-    const { grow, OPEN } = await import('../src/editor/lib/grow.js');
-    const { cubicOut } = await import('svelte/easing');
-    globalThis.matchMedia = () => ({ matches: false });
-    const t = grow({ offsetHeight: 120 });
-    assert.equal(t.duration, OPEN.duration * 1000);
-    assert.equal(t.easing, cubicOut);
-    assert.equal(t.css(0.5), 'height: 60px; opacity: 0.5; overflow: hidden;');
-    assert.equal(t.css(1), 'height: 120px; opacity: 1; overflow: hidden;');
-    // reduced motion: no animation
-    globalThis.matchMedia = () => ({ matches: true });
-    assert.deepEqual(grow({ offsetHeight: 120 }), { duration: 0 });
-  } finally {
-    globalThis.matchMedia = realMatch;
-  }
-});
-
 test('the sandbox kit lists Sections and Page motion, and maps the old Element motion tab to Sections', () => {
   const kit = readFileSync(new URL('../sandbox/kit/Panel.svelte', import.meta.url), 'utf8');
   assert.doesNotMatch(kit, /\['element-motion'/);

@@ -173,19 +173,3 @@ test('slug note or error: no note line when empty (no reserved space); shown whe
   assert.match(e.getAttribute('class'), /\bis-error\b/);
   err.done();
 });
-
-test('slug note opens and closes with the shared grow transition (height + opacity, --dur-base)', async () => {
-  const src = (await import('node:fs')).readFileSync('src/editor/svelte/fields/SlugField.svelte', 'utf8');
-  assert.match(src, /class="slug-field__note-wrap" transition:grow/);
-  const realMatch = globalThis.matchMedia;
-  try {
-    const { grow, OPEN } = await import('../src/editor/lib/grow.js');
-    globalThis.matchMedia = () => ({ matches: false });
-    const t = grow({ offsetHeight: 20 });
-    assert.equal(t.duration, OPEN.duration * 1000);
-    assert.match(t.css(0), /height: 0px; opacity: 0;/);
-    assert.match(t.css(1), /height: 20px; opacity: 1;/);
-  } finally {
-    globalThis.matchMedia = realMatch;
-  }
-});

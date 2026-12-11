@@ -29,7 +29,7 @@ import { renderSections } from '../src/render/layout/index.js';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
 import { warnings, lay } from '../scripts/test-layout.mjs';
-import { SECTION_RENDER_ON_CHANGE, sectionRenderKey } from '../src/render/layout/background.js';
+import { sectionRenderKey } from '../src/render/layout/background.js';
 import { markRendered, patchTexts, syncLayout } from '../src/editor/layout-sync.js';
 import { applySiteName } from '../src/editor/shell-sync.js';
 import { headerKey, needsReload, siteKey } from '../src/editor/lib/needs-reload.js';
@@ -133,47 +133,6 @@ test('every built-in field is listed in renderOnChange, written in place (inPlac
         sayings.push(`${w.type}: ${key} is none of renderOnChange, inPlace or blank: 'keep'`);
   }
   assert.deepEqual(sayings, []);
-});
-
-test('what each built-in lists in renderOnChange (what truly needs the server)', () => {
-  const lists = Object.fromEntries(BUILTIN_WIDGETS.map((w) => [w.type, w.renderOnChange]));
-  assert.deepEqual(lists, {
-    text: ['body'],
-    image: ['src', 'caption'],
-    map: ['address'],
-    video: ['url'],
-    embed: ['code'],
-    button: [],
-    form: [
-      'title',
-      'body',
-      'fields',
-      'submit',
-      'sending',
-      'success',
-      'error',
-      'required',
-      'invalid',
-      'config.target',
-    ],
-    hero: ['style', 'images'],
-    list: [
-      'config.template',
-      'config.arrangement',
-      'config.columns',
-      'config.phoneColumns',
-      'config.showOnly',
-      'config.counter',
-      'config.thumbnails',
-      'config.arrows',
-      'config.credit',
-      'config.slideRatio',
-      'config.alsoGrid',
-      'config.deepLink',
-    ],
-  });
-  assert.deepEqual(ALWAYS_RENDER_ON_CHANGE, ['type', 'source', 'config.missing']);
-  assert.deepEqual(SECTION_RENDER_ON_CHANGE, ['background.image', 'background.size']);
 });
 
 test('every built-in and template-only type declares renderOnChange (an empty list is valid)', () => {

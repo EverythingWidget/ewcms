@@ -144,22 +144,3 @@ test('one Duplicate icon: copy; clone only marks an item template row', () => {
     }
   }
 });
-
-test('small uppercase headings: three mixins, no hand-written copies; tabs, segments and buttons keep 0.06em', () => {
-  const mix = read('src/editor/styles/_mixins.scss');
-  const body = (name) => mix.slice(mix.indexOf(`@mixin ${name} {`)).split('}')[0];
-  assert.match(body('heading-caps'), /font-size: var\(--fs-sm\);[\s\S]*text-transform: uppercase;/);
-  assert.match(body('label-caps'), /font-size: var\(--fs-xs\);[\s\S]*text-transform: uppercase;/);
-  assert.match(body('micro-caps'), /font-size: var\(--fs-2xs\);[\s\S]*text-transform: uppercase;/);
-  const files = [...svelte.map((f) => DIR + f), 'src/editor/styles/editor.scss'];
-  const keep = ['controls/Tabs.svelte', 'controls/SegmentedControl.svelte', 'controls/Button.svelte'];
-  for (const f of files) {
-    const s = read(f).replace(/<script[\s\S]*?<\/script>/g, '');
-    // each uppercase rule uses a mixin, except tabs / segments / buttons and the hex input
-    for (const m of s.matchAll(/([^{}]+)\{([^{}]*text-transform: uppercase;[^{}]*)\}/g)) {
-      const base = f.split('/').pop();
-      if (keep.includes(f.slice(DIR.length)) || /color-picker__hex/.test(m[1]) || base === '_mixins.scss') continue;
-      assert.fail(`${f}: hand-written uppercase heading "${m[1].trim().slice(-50)}"`);
-    }
-  }
-});

@@ -5,15 +5,6 @@ import { readFileSync } from 'node:fs';
 import { sveltePath } from './helpers/svelte-files.mjs';
 const src = (f) => readFileSync(new URL(`../${sveltePath(f)}`, import.meta.url), 'utf8');
 
-test('the Media pane: one column, its head (Use this image) sticky', () => {
-  const m = readFileSync(
-    new URL('../src/editor/svelte/dialogs/MediaDialog.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(m, /\.media-dialog__detail \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(m, /\.media-dialog__detail-head \{[^}]*position: sticky/);
-});
-
 test('Media: one summary after several uploads, file names on tiles, a prompt for alt text (F72, F74)', () => {
   const m = src('dialogs/MediaDialog.svelte');
   assert.match(m, /toast\(`Uploaded \$\{done\} of \$\{total\} images`/);

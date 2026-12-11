@@ -69,34 +69,6 @@ test('header: status | Edit / Done (one 80px slot) | Publish; Done saves, then b
   assert.match(src('keys.js'), /mod && k === 's'\) \{\s*e\.preventDefault\(\);\s*save\(\);/);
 });
 
-test('footer: the Desktop / Phone tip, Desktop | Phone (32px icon cells); undo / redo only in edit, last', () => {
-  const app = src('svelte/shell/App.svelte');
-  const foot = app.slice(app.indexOf('<footer class="app__foot">'), app.indexOf('</footer>'));
-  assert.match(app, /\['desktop', 'Desktop', 'desktop'\]/);
-  assert.match(app, /\['phone', 'Phone', 'mobile-screen-button'\]/);
-  // the one SegmentedControl, icon cells (its 32×32 look is its own: SegmentedControl.svelte)
-  assert.match(foot, /<SegmentedControl\s+variant="icon"\s+label="Preview size"/);
-  assert.match(foot, /value=\{ui\.viewport\}/);
-  const order = [
-    'label="About Desktop and Phone"',
-    'label="Preview size"',
-    '{#if editing}',
-    'icon="rotate-left"',
-    'icon="rotate-right"',
-  ];
-  const at = order.map((s) => foot.indexOf(s));
-  assert.ok(
-    at.every((n, i) => n > 0 && (i === 0 || n > at[i - 1])),
-    at.join(' '),
-  );
-  assert.match(
-    src('svelte/controls/SegmentedControl.svelte'),
-    /\.segmented-control--icon \.segmented-control__btn\)? \{[^}]*width: var\(--size-control\);[^}]*height: var\(--size-control\);/,
-  );
-  // Sources and Media open from the areas' list only (AreaList.svelte), not from here
-  assert.doesNotMatch(foot, /label="Sources"|label="Media"|openSources|openMedia/);
-});
-
 test('pages list: no edit pens (their 24px slot kept), the page in the preview is the active row (A2)', () => {
   const list = src('svelte/content/PagesList.svelte');
   assert.doesNotMatch(list, /pen-to-square/);

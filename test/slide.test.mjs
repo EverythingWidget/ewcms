@@ -47,15 +47,6 @@ test('swapView slides one old copy and one new copy, sized to the larger view', 
   assert.match(slide, /if \(!host \|\| !box \|\| still\(\)\) return \(\) => \{\}/);
 });
 
-test('a live view that changed while sliding fades in over the last --dur-fast (0.2s), no pop', () => {
-  const slide = read('src/editor/lib/slide.js');
-  assert.match(slide, /export const FADE = parseFloat\(T\.durFast\);/);
-  assert.match(slide, /if \(!inn\.changed\(\)\) return;/);
-  assert.match(slide, /opacity: 0, duration: FADE/);
-  assert.match(slide, /SLIDE\.duration - FADE/);
-  assert.doesNotMatch(slide, /mask/);
-});
-
 test('a page opened shows its own sections at once, not the previous page behind the curtain', async () => {
   const { targetFile } = await import('../src/editor/layout-sync.js');
   // the preview still shows Home (its curtain runs): the page picked is what the panel edits

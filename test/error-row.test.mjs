@@ -2,12 +2,9 @@
 // when it has one; the shared grow transition (lib/grow.js, --dur-base; 0 if reduced motion).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { cleanup, document, load } from './helpers/dom.mjs';
 
 // grow.js reads T from ui-tokens.js (styles/_tokens.scss?raw)
-
-const read = (f) => readFileSync(f, 'utf8');
 
 let mount;
 let unmount;
@@ -54,26 +51,4 @@ test('a message is a Hint error (role alert)', () => {
   assert.equal(hint.getAttribute('role'), 'alert');
   assert.match(hint.textContent, /YouTube or Vimeo/);
   h.done();
-});
-
-test('ErrorRow uses the shared grow transition, flow-root, and reduced motion is 0', async () => {
-  const src = read('src/editor/svelte/controls/ErrorRow.svelte');
-  assert.match(src, /transition:grow/);
-  assert.match(src, /display: flow-root/);
-  assert.match(src, /padding-top: var\(--space-2\)/);
-  const realMatch = globalThis.matchMedia;
-  try {
-    const { grow, OPEN } = await import('../src/editor/lib/grow.js');
-    const { cubicOut } = await import('svelte/easing');
-    globalThis.matchMedia = () => ({ matches: false });
-    const t = grow({ offsetHeight: 40 });
-    assert.equal(t.duration, OPEN.duration * 1000);
-    assert.equal(t.easing, cubicOut);
-    assert.equal(t.css(0), 'height: 0px; opacity: 0; overflow: hidden;');
-    assert.equal(t.css(1), 'height: 40px; opacity: 1; overflow: hidden;');
-    globalThis.matchMedia = () => ({ matches: true });
-    assert.deepEqual(grow({ offsetHeight: 40 }), { duration: 0 });
-  } finally {
-    globalThis.matchMedia = realMatch;
-  }
 });

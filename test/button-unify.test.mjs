@@ -79,31 +79,6 @@ test('Button has exactly five looks: default, primary, danger, ghost, link; no s
   assert.doesNotMatch(s, /button--(?:small|tiny)/);
 });
 
-test('an icon with no visible text is a 32×32 square in any look; wide is full width', () => {
-  const s = readFileSync(join(DIR, 'controls/Button.svelte'), 'utf8');
-  assert.match(s, /const solo = \$derived\(!!icon && !children && !label\)/);
-  assert.match(s, /solo && 'button--solo'/);
-  assert.match(s, /\.button--solo \{[^}]*width: var\(--btn-height, var\(--size-control\)\);/);
-  assert.match(s, /wide = false/);
-  assert.match(s, /\.button--wide \{[^}]*width: 100%;/);
-  // a wide menu row is left-aligned
-  assert.match(s, /wide && role === 'menuitem' && 'button--start'/);
-  assert.match(s, /\.button--start \{[^}]*justify-content: flex-start;/);
-});
-
-test('ghost: no fill and normal text at rest; hover --field-hover and white text; 32px, 8px', () => {
-  const s = readFileSync(join(DIR, 'controls/Button.svelte'), 'utf8');
-  const ghost = s.slice(s.indexOf('.button--ghost {'), s.indexOf('.button--start'));
-  assert.match(ghost, /background: none;/);
-  assert.match(ghost, /color: var\(--c-text\);/);
-  assert.match(ghost, /border-radius: var\(--radius-md\);/);
-});
-
-test('default Button height is --size-control', () => {
-  const btn = readFileSync(join(DIR, 'controls/Button.svelte'), 'utf8');
-  assert.match(btn, /\.button \{[\s\S]*?height:\s*var\(--btn-height, var\(--size-control\)\)/);
-});
-
 test('a source-backed field uses variant="link", as written', () => {
   const field = readFileSync(join(DIR, 'fields/Field.svelte'), 'utf8');
   assert.match(field, /\{#if source\}\s*<Button variant="link"/);

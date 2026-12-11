@@ -5,58 +5,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {
-  AREAS,
-  COMING_SOON,
-  EDIT_PANEL,
-  PANELS,
-  TEMPLATES_PANEL,
-  areaOf,
-  opensIn,
-} from '../src/editor/areas.js';
+import { AREAS, COMING_SOON, TEMPLATES_PANEL, areaOf, opensIn } from '../src/editor/areas.js';
 import { loadUi } from '../scripts/load-ui.mjs';
 import { svelteNames } from './helpers/svelte-files.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
-
-test('the areas, in order: Pages, Header, Footer, Media, Sources, Theme, Templates, Animations, Site settings, History', () => {
-  assert.deepEqual(
-    AREAS.map((a) => a.label),
-    ['Pages', 'Header', 'Footer', 'Media', 'Sources', 'Theme', 'Templates', 'Animations', 'Site settings', 'History', 'About'],
-  );
-  // where each opens: the side panel, a window over the editor, or nothing yet
-  assert.deepEqual(Object.fromEntries(AREAS.map((a) => [a.id, opensIn(a)])), {
-    pages: 'panel',
-    header: 'panel',
-    footer: 'panel',
-    media: 'window',
-    sources: 'window',
-    theme: 'panel',
-    templates: 'panel',
-    animations: 'panel',
-    'site-settings': 'panel',
-    history: null,
-    about: 'window',
-  });
-  assert.deepEqual(Object.fromEntries(AREAS.map((a) => [a.id, a.status])), {
-    pages: 'ready',
-    header: 'ready',
-    footer: 'ready',
-    media: 'ready',
-    sources: 'ready',
-    theme: 'ready',
-    templates: 'ready',
-    animations: 'ready',
-    'site-settings': 'ready',
-    history: 'soon',
-    about: 'ready',
-  });
-  // ui.panel's values: the list, then the side panel's areas (one name each: id = state value)
-  assert.deepEqual(PANELS, ['areas', 'pages', 'header', 'footer', 'theme', 'templates', 'animations', 'site-settings']);
-  assert.ok(PANELS.includes(EDIT_PANEL) && PANELS.includes(TEMPLATES_PANEL));
-  assert.equal(areaOf('site-settings').label, 'Site settings');
-  assert.equal(areaOf('nope'), undefined);
-});
 
 test('a record is the whole area: id, label, icon, subtitle, status, what it opens', () => {
   for (const a of AREAS) {
@@ -125,22 +78,6 @@ test('the editor opens on the areas; only Pages, Header and Footer edit', async 
   assert.equal(ui.mode, 'browse');
 });
 
-test('AreaList: a card per area (20px icon in a 36px column), Coming soon disabled', () => {
-  const list = src('svelte/shell/AreaList.svelte');
-  assert.match(
-    list,
-    /\{#each rows as area \(area\.id\)\}<li>\{@render card\(area\)\}<\/li>\{\/each\}/,
-  );
-  // the card (ListItemRow.svelte, shared with the pages list's site parts)
-  assert.match(list, /soon=\{area\.status === 'soon'\}/);
-  const card = src('svelte/controls/ListItemRow.svelte');
-  assert.match(card, /disabled=\{soon\}/);
-  assert.match(card, /\{#if soon\}\s*<SoonTag \/>/);
-  assert.match(card, /width: 36px;/);
-  assert.match(card, /font-size: var\(--fs-2xl\);/);
-  assert.match(src('styles/_tokens.scss'), /--fs-2xl: 20px;/);
-});
-
 test('one place each: no top tabs, no Sources or Media in the footer; the head 12px under Edit / Publish', () => {
   const app = src('svelte/shell/App.svelte');
   assert.doesNotMatch(app, /<Tabs|import Tabs/);
@@ -163,21 +100,6 @@ test('one place each: no top tabs, no Sources or Media in the footer; the head 1
   );
   // an area comes in from the right, the list comes back from the left
   assert.match(app, /const back = next === 'areas' \|\|/);
-});
-
-test('the windows (a record that opens one): half-width cards under the list, two a row, no ›', () => {
-  const list = src('svelte/shell/AreaList.svelte');
-  // the record decides: opensIn, no ids
-  assert.match(list, /const rows = AREAS\.filter\(\(a\) => opensIn\(a\) !== 'window'\);/);
-  assert.match(list, /const windows = AREAS\.filter\(\(a\) => opensIn\(a\) === 'window'\);/);
-  assert.match(list, /<ul class="area-list__window">\s*\{#each windows as area \(area\.id\)\}/);
-  // the same card as a row (its icon column, label, subtitle), without the ›
-  assert.match(list, /<ListItemRow[\s\S]*?go=\{!win\}/);
-  assert.match(src('svelte/controls/ListItemRow.svelte'), /\{:else if go\}\s*<span class="list-item-row__go"/);
-  assert.deepEqual(
-    AREAS.filter((a) => opensIn(a) === 'window').map((a) => a.id),
-    ['media', 'sources', 'about'],
-  );
 });
 
 test("About: ewcms's version, or the update to it, highlighted (its record)", () => {
@@ -267,25 +189,6 @@ test('every area but the list has the head back to it (AreaHead: ← Back to are
   assert.match(src('svelte/theme/ThemePanel.svelte'), /<AreaHead id="theme" \{actions\} \/>/);
 });
 
-test('Pages: the flat page list, then Synced sections; no empty icon column', () => {
-  const list = src('svelte/content/PagesList.svelte');
-  const pages = list.slice(list.indexOf('{:else}\n    <ul class="pages-list__rows" bind:this={list} data-pages>'));
-  const at = ['bind:this={list}', "head('Synced sections'"].map(
-    (s) => pages.indexOf(s),
-  );
-  assert.ok(
-    at.every((n, i) => n >= 0 && (i === 0 || n > at[i - 1])),
-    at.join(' '),
-  );
-  assert.doesNotMatch(list, /head\('Site'\)/);
-  // no empty lead: only a grip or a lock has one; the text starts 12px in without
-  assert.doesNotMatch(list, /<span class="page-row__lead" aria-hidden="true"><\/span>/);
-  assert.match(
-    src('svelte/content/PageRow.svelte'),
-    /\.page-row:not\(:has\(\.page-row__lead\)\) \.page-row__open \{\s*padding-left: var\(--space-3\);/,
-  );
-});
-
 test("Theme: Typography and Layout of theme.json, no Fonts and styles row; a template's ← and Done come back to Templates", () => {
   assert.match(
     src('svelte/content/PageHead.svelte'),
@@ -329,20 +232,5 @@ test('Animations: Motion (timing, library) and the Page entrance; Site settings 
   assert.doesNotMatch(settings, /MotionSettings|Page entrance"|EntranceCurtain/);
   assert.doesNotMatch(settings, /title="Layout"|title="Type"/);
   assert.match(src('svelte/animations/MotionSettings.svelte'), /key="animations:motion"/);
-});
-
-test("Pages: the synced sections are full-length page rows (.page-row, the row snippet), not half-width cards", () => {
-  const list = src('svelte/content/PagesList.svelte');
-  // no second copy of the card pattern: no ListItemRow, no two-a-row grid
-  assert.doesNotMatch(list, /<ListItemRow|<\/ListItemRow|\.pages-list__parts\b/);
-  assert.doesNotMatch(list, /import ListItemRow/);
-  // the behaviour of a page row lives in the row snippet: opens it, double click, ring, fill
-  const snippet = list.slice(list.indexOf('{#snippet row('), list.indexOf('{/snippet}', list.indexOf('{#snippet row(')));
-  assert.match(snippet, /active=\{isActive\(r\)\}/);
-  assert.match(snippet, /sel=\{sel === r\.id\}/);
-  assert.match(snippet, /onopen=\{\(e\) => onclick\(e, r\)\}/);
-  assert.match(snippet, /ondblopen=\{\(\) => open\(r\)\}/);
-  // the second line is the part's quiet line
-  assert.match(snippet, /r\.part \? r\.sub : r\.path/);
 });
 

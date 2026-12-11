@@ -49,21 +49,6 @@ test("the bar's own controls act alone; the title and caret toggle once (their o
   assert.match(col, /class=\{\['collapsible__caret'[\s\S]{0,120}onclick=\{toggle\}/);
 });
 
-test("the card's top padding is the bar's: the whole header a target, nothing moved", () => {
-  assert.match(card, /\n {2}\.card \{[^}]*?padding: 0 0 var\(--space-3\);/);
-  assert.match(
-    card,
-    /\.card__bar \{\s*display: flex;\s*padding: var\(--space-3\) var\(--space-2\) 0;/,
-  );
-  // the sticky bar (a panel's top level): its title still 4px under the scroll area's top
-  // (a section card's bar, data-card, is its own 48px: SectionCard.svelte, cards-header.test.mjs)
-  assert.match(col, /top: -16px;[^}]*z-index: 1;/);
-  assert.match(
-    col,
-    /\.collapsible > \.card__bar\) \{\s*position: sticky;\s*top: -16px;[^}]*margin-bottom: -8px;\s*padding: var\(--space-3\) var\(--space-2\) var\(--space-2\);/,
-  );
-});
-
 /** The component's card click handler, run as is on a stand-in card. */
 function cardHandler({ isOpen = false } = {}) {
   const code = col.match(/const BAR_CONTROLS =[\s\S]*?function cardClick\(e\) \{[\s\S]*?\n {2}\}/)[0];

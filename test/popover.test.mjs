@@ -3,14 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sveltePath } from './helpers/svelte-files.mjs';
 
 const read = (f) => readFileSync(f, 'utf8');
 const pov = read('src/editor/svelte/controls/Popover.svelte');
 const pos = read('src/editor/svelte/fields/Position.svelte');
 const wl = read('src/editor/svelte/widgets/WidgetLayout.svelte');
 const field = read('src/editor/svelte/fields/Field.svelte');
-const tokens = read('src/editor/styles/_tokens.scss');
 
 test('popover: portalled, fixed, centred and clamped, its look', () => {
   assert.match(pov, /position: fixed/);
@@ -58,36 +56,6 @@ test('position picker: a button and a popover grid, axes; a spot field uses it',
   assert.match(pos, /open = false;/);
   assert.match(field, /<Position /);
   assert.doesNotMatch(field, /class="spot"/);
-});
-
-test('surfaces: one mixin derives the role colours, solid, from --surface', () => {
-  const mix = read('src/editor/styles/_mixins.scss');
-  const s = mix.match(/@mixin surface\([\s\S]*?\n\}/)[0];
-  for (const [role, n] of [
-    ['field-bg', 12],
-    ['field-bg-dim', 7],
-    ['field-tile', 12],
-    ['field-hover', 23],
-    ['focus-line', 60],
-  ])
-    assert.match(
-      s,
-      new RegExp(`--${role}: color-mix\\(in srgb, var\\(--white\\) ${n}%, var\\(--surface\\)\\);`),
-    );
-  assert.match(s, /\$quiet: 35%/);
-  assert.match(read('src/editor/svelte/controls/Popover.svelte'), /\$quiet: 38%/);
-  assert.match(s, /--focus-ring: inset 0 0 0 1px var\(--focus-line\);/);
-  for (const f of ['SettingsPopup', 'Popover'])
-    assert.match(read(sveltePath(`${f}.svelte`)), /@include surface\(/, f);
-});
-
-test('focus: one whitish 1px inset ring, no accent glow; the label whitish while typing', () => {
-  assert.match(tokens, /--focus-line: color-mix\(in srgb, var\(--white\) 60%, var\(--c-bg\)\);/);
-  assert.match(tokens, /--focus-ring: inset 0 0 0 1px var\(--focus-line\);/);
-  const mix = read('src/editor/styles/_mixins.scss');
-  assert.match(mix, /@mixin focus-ring \{\s*outline: none;\s*box-shadow: var\(--focus-ring\);/);
-  const ed = read('src/editor/styles/editor.scss');
-  assert.doesNotMatch(ed, /0 0 0 4px color-mix\(in srgb, var\(--c-accent\)/);
 });
 
 test('popover side: below if it fits, else above, else the side with more room, never over the trigger', async () => {

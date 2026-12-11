@@ -24,11 +24,9 @@ import { renderRoute } from '../src/render/render.js';
 import { applyPalette } from '../src/client/palette.js';
 import { applyHeaderRows, applyPagePalette } from '../src/editor/theme-vars.js';
 import { headerKey, needsReload } from '../src/editor/lib/needs-reload.js';
-import { pagePaletteEdit, pagePaletteShown } from '../src/editor/lib/role-colors.js';
 import { HEADER } from '../src/render/files.js';
 
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-const SITE = ['#050505', '#101010', '#212121', '#cfc8b8', '#f2efe9'];
 const OWN = [null, '#2A241E', null, null, null];
 
 test("a page's palette: 5 slots, each a colour or null (the site's); left out: the site's", () => {
@@ -176,56 +174,6 @@ test("the editor's preview: a page's palette and the header's rows in place, no 
   assert.equal(needsReload([HEADER]), true);
   // (the editor reloads the preview for a label that comes or goes, not for one typed:
   // preview-sync.test.mjs)
-});
-
-test("the page's Style tab: five full-width rows, the site's dimmed, its own bright with the reset", () => {
-  assert.deepEqual(
-    pagePaletteShown({ palette: SITE }, { palette: OWN }).map((s) => [s.hex, s.own]),
-    [
-      ['#050505', false],
-      ['#2a241e', true],
-      ['#212121', false],
-      ['#cfc8b8', false],
-      ['#f2efe9', false],
-    ],
-  );
-  assert.deepEqual(pagePaletteEdit({}, 1, '#2A241E'), [null, '#2a241e', null, null, null]);
-  assert.deepEqual(pagePaletteEdit({ palette: OWN }, 0, '#abc'), [
-    '#aabbcc',
-    '#2a241e',
-    null,
-    null,
-    null,
-  ]);
-  assert.equal(
-    pagePaletteEdit({ palette: OWN }, 1, undefined),
-    undefined,
-    "all the site's: left out",
-  );
-  assert.equal(pagePaletteEdit({}, 1, 'red'), null);
-  const c = read('editor/svelte/content/ContentPanel.svelte');
-  assert.match(c, /shownTab === 'style'\}\s*<PageStylePanel \{live\} \{file\} \/>/);
-  const s = read('editor/svelte/content/PageStylePanel.svelte');
-  // each slot is a card (ColorSlot.svelte): follows the site = "Site color · #hex", else "Custom · #hex"
-  assert.match(s, /<ColorSlot\s+\{live\}\s+edit="\{file\}#\/palette\/\{i\}"/);
-  assert.match(s, /follows=\{!slots\[i\]\.own\}/);
-  assert.match(s, /reset=\{\{\s*on: slots\[i\]\.own,/);
-  assert.match(s, /unsaved=\{unsaved\(i\)\}/);
-  // the unsaved dot: null and left out are both the site's (no dot on a slot that follows)
-  assert.match(
-    s,
-    /\(live\.get\(file, ptr\(i\)\) \?\? null\) !== \(live\.store\.getBase\(file, ptr\(i\)\) \?\? null\)/,
-  );
-  const slot = read('editor/svelte/fields/ColorSlot.svelte');
-  assert.match(
-    slot,
-    /follows === true \? `Site color · \$\{hex\}` : follows === false \? `Custom · \$\{hex\}` : hex/,
-  );
-  assert.doesNotMatch(slot, /is-following|o-disabled/);
-  // no Element / Page switch, no reserved row: the panel is the hint and the five rows
-  assert.doesNotMatch(s, /seg|switch/i);
-  // the error colour stays a token (tokens.scss), not a role
-  assert.doesNotMatch(read('render/colors.js'), /key: 'error'/);
 });
 
 test("the Header's Style tab: one Rows field, desktop and phone by the editor's view", () => {

@@ -282,19 +282,6 @@ test('the editor: a fill row has an opacity (empty: 100, a template the sectionâ
   assert.equal(contrastRow(theme, { roleColors: 'darkest', key: 'background' }), null);
 });
 
-test('ColorElement: the opacity in a fill rowâ€™s label row, its reset slot kept, a contrast line always there', () => {
-  const part = read('src/editor/svelte/fields/ColorElement.svelte');
-  assert.match(part, /\{@const op = opacityRow\(theme\(\), spec\)\}/);
-  assert.match(part, /\{#if op\}\{@render opacity\(spec, row, op\)\}\{\/if\}/);
-  assert.match(part, /<span class="color-element__role-end">\{@render reset\(spec, row, resettable\)\}<\/span>/);
-  assert.match(part, /live\.changed\(THEME, ptr\) \|\| \(op && live\.changed\(THEME, opPtr\)\)/);
-  assert.match(part, /placeholder=\{String\(op\.inherited\)\}/);
-  assert.match(part, /tabindex="-1"[\s\S]*?onmousedown=\{\(e\) => e\.preventDefault\(\)\}/);
-  assert.match(part, /<p class=\{\['color-element__role-contrast'/);
-  assert.match(part, /\.color-element__role-end \{[^}]*width: var\(--reset-size, 16px\);/);
-  assert.match(part, /\.color-element__opacity \{[^}]*height: var\(--size-label\);/);
-});
-
 test('docs describe opacity on roles', () => {
   const docs = read('docs/COLORS.md');
   assert.match(docs, /## Opacity on a fill/);

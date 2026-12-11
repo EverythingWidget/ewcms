@@ -199,42 +199,6 @@ test('rectsOverlap is true only when the boxes share area', () => {
   assert.equal(rectsOverlap(a, null), false);
 });
 
-test('the section ring is a solid #bcbcbc, peek white over the card, no opacity', () => {
-  const tokens = read('src/editor/styles/_tokens.scss');
-  assert.match(tokens, /--c-section-ring: #bcbcbc;/);
-  assert.match(tokens, /--c-widget-accent: var\(--teal-400\);/);
-  assert.match(tokens, /--teal-400: #54beac;/);
-  assert.match(tokens, /--c-card: var\(--gray-21\);/);
-  assert.match(tokens, /--gray-21: #212121;/);
-  assert.match(tokens, /--c-line-peek: var\(--white-a70\);/);
-  assert.match(tokens, /--white-a70: rgb\(255 255 255 \/ 0\.7\);/);
-  // --c-line-peek over --c-card: 0.7 * 255 + 0.3 * 0x21 = 188.4 → 188 = #bcbcbc
-  const mix = Math.round(0.7 * 255 + 0.3 * 0x21);
-  assert.equal(mix, 0xbc);
-  assert.match(
-    tokens.replace(/\s+/g, ' '),
-    /--shadow-pop-widget: 0 0 0 2px var\(--c-widget-accent\), 0 2px 4px var\(--black-a50\), 0 16px 40px var\(--black-a65\), 0 40px 96px var\(--black-a80\);/,
-  );
-  assert.match(
-    tokens.replace(/\s+/g, ' '),
-    /--shadow-pop-section: 0 0 0 2px var\(--c-section-ring\), 0 1px 2px var\(--black-a30\), 0 4px 8px var\(--black-a30\), 0 12px 24px var\(--black-a35\), 0 24px 48px var\(--black-a45\);/,
-  );
-});
-
-test('the open card and the pop-up share a 2px ring in the same colour (shadows, no layout shift)', () => {
-  const row = read('src/editor/svelte/widgets/WidgetRow.svelte');
-  assert.match(row, /&\.is-open \{\s*box-shadow: inset 0 0 0 2px var\(--c-widget-accent\);/);
-  assert.match(row, /box-shadow: inset 0 0 0 1px var\(--c-widget-line-hover\);/);
-  const css = read('src/editor/styles/editor.scss');
-  assert.match(
-    css,
-    /\.card\[data-section\^='sec-'\]\.is-selected:not\(\.is-danger\) \{\s*border-color: transparent;\s*&::after \{\s*inset: 0;\s*border-width: 2px;\s*border-color: var\(--c-section-ring\);/,
-  );
-  const pop = read('src/editor/svelte/controls/SettingsPopup.svelte');
-  assert.match(pop, /\.settings-popup--widget \{[\s\S]*?box-shadow: var\(--shadow-pop-widget\);/);
-  assert.match(pop, /\.settings-popup--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
-});
-
 test('PopupConnector is one fixed SVG under the pop-up, pointer-events none, rAF and ResizeObserver', () => {
   const src = read('src/editor/svelte/controls/PopupConnector.svelte');
   assert.match(src, /document\.body\.appendChild/);

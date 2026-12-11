@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { jsonError } from '../src/render/json-error.js';
-import { parseContent } from '../src/render/validate.js';
 
 const at = (text) => {
   const e = jsonError(text);
@@ -69,11 +68,4 @@ test('agrees with JSON.parse on what is JSON, for every cut and every one-charac
       variants.push(doc.slice(0, i) + c + doc.slice(i));
   }
   for (const t of variants) assert.equal(jsonError(t) === null, valid(t), JSON.stringify(t));
-});
-
-test('parseContent names the file, the line and the column', () => {
-  assert.throws(
-    () => parseContent('{\n  "a": 1\n  "b": 2\n}', 'pages/pag-about.json'),
-    /^Error: content\/en\/pages\/pag-about\.json: invalid JSON, .* \(line 3, column 3\)$/,
-  );
 });

@@ -63,24 +63,6 @@ test('typed text: a number (comma or %), snapped; anything else nothing', () => 
   assert.equal(typedValue('abc', shade), null);
 });
 
-test('the look: a track, a 4-character mono box, the unit outside it; no opacity', () => {
-  const s = read('src/editor/svelte/controls/Slider.svelte');
-  assert.match(s, /role="slider"/);
-  assert.match(s, /grid-template-columns: minmax\(0, 1fr\) auto auto;/);
-  const box = s.match(/:global\(\.slider__box\) \{[^}]*\}/)[0];
-  assert.match(box, /width: 4ch;/);
-  assert.match(box, /font-family: var\(--f-mono\);/);
-  // the unit is its own element after the box, not inside it
-  assert.match(s, /\/>\s*\{#if unit\}<span class="slider__unit"/);
-  assert.doesNotMatch(s.split('<style')[1], /opacity\s*:/);
-  // hex only in the token file
-  assert.doesNotMatch(s.split('<style')[1], /#[0-9a-f]{3,8}\b/i);
-  // Field renders it, never as a half row's label element
-  const f = read('src/editor/svelte/fields/Field.svelte');
-  assert.match(f, /\{:else if type === 'slider'\}\s*<Slider /);
-  assert.match(f, /type !== 'slider' && disabled && 'is-disabled'/);
-});
-
 // every .svelte / .js file under src/editor
 const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

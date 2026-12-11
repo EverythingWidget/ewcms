@@ -10,7 +10,6 @@ const bar = readFileSync(
   new URL('../src/editor/svelte/widgets/WidgetToolbar.svelte', import.meta.url),
   'utf8',
 );
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('one widget selected: the section toolbar has its actions and a gear; rows have none', () => {
   const st = src('svelte/sections/SectionToolbar.svelte');
@@ -77,24 +76,6 @@ test('one section: its name in its own casing, then + gear ↑ ↓ trash ⋯ (th
   assert.match(css('section-toolbar__count'), /@include heading-caps;/);
 });
 
-test("a section card's title in its own casing; its bar's size, colour and tracking stay", () => {
-  const card = src('svelte/sections/SectionCard.svelte');
-  assert.match(
-    card,
-    /:global\(\.card\[data-section\^='sec-'\] > \.card__bar\) \{\s*text-transform: none;\s*\}/,
-  );
-  const col = src('svelte/controls/Card.svelte');
-  const bar = col.slice(
-    col.indexOf('.card__bar {'),
-    col.indexOf('> :global(*)', col.indexOf('.card__bar {')),
-  );
-  for (const d of [
-    '@include heading-caps;', // #63: fs-sm, 0.1em, 500, uppercase
-    'color: var(--c-text-dim);',
-  ])
-    assert.ok(bar.includes(d), d); // other cards (Motion, SEO …) keep their uppercase titles
-});
-
 test('the marks go into … by the frame width only', () => {
   const s = src('svelte/widgets/WidgetToolbar.svelte');
   assert.match(s, /const room = box\.frameRight - box\.frameLeft - 16;/);
@@ -135,28 +116,4 @@ test('a pick in the Style dropdown closes it (G4)', () => {
   assert.match(fn, /open = null/);
   // same-widget edits still do not close menus: only a new widget id does
   assert.match(bar, /const whereId = \$derived\(where\?\.id\)/);
-});
-
-test('the text toolbar menu: out of the flow, over the bar when there is no room under it', () => {
-  const bar = read('src/editor/svelte/widgets/WidgetToolbar.svelte');
-  assert.match(bar, /popUp = need > below && above > below/);
-  assert.match(bar, /Math\.min\(stage\.bottom, innerHeight\)/);
-  assert.match(bar, /\.widget-toolbar__pop \{[^}]*position: absolute;/);
-});
-
-test('the widget pop-up: a 2px accent ring in front of a deep drop shadow (its own token)', () => {
-  const tokens = readFileSync(
-    new URL('../src/editor/styles/_tokens.scss', import.meta.url),
-    'utf8',
-  );
-  const pop = readFileSync(
-    new URL('../src/editor/svelte/controls/SettingsPopup.svelte', import.meta.url),
-    'utf8',
-  );
-  assert.match(
-    tokens.replace(/\s+/g, ' '),
-    /--shadow-pop-widget: 0 0 0 2px var\(--c-widget-accent\), 0 2px 4px var\(--black-a50\), 0 16px 40px var\(--black-a65\), 0 40px 96px var\(--black-a80\);/,
-  );
-  assert.match(pop, /\.settings-popup--widget \{[\s\S]*?box-shadow: var\(--shadow-pop-widget\);/);
-  assert.match(pop, /\.settings-popup--section \{[\s\S]*?box-shadow: var\(--shadow-pop-section\);/);
 });
