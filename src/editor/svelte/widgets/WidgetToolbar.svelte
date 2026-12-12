@@ -2,6 +2,7 @@
   import { PROPERTY_FITS } from '../../../render/property-types.js';
   import Hint from '../controls/Hint.svelte';
   import Button from '../controls/Button.svelte';
+  import ListItemRow from '../controls/ListItemRow.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import Dropdown from '../controls/Dropdown.svelte';
   import LinkField from '../fields/LinkField.svelte';
@@ -263,6 +264,22 @@
   $effect(() => {
     if (open !== 'property') trail = [];
   });
+  // the Property menu can take focus (Tab, arrows, Enter): hold the text edit meanwhile, so the
+  // caret leaving the preview doesn't end the edit and close the menu
+  $effect(() => {
+    if (open !== 'property') return;
+    bridge.holdRich(true);
+    return () => bridge.holdRich(false);
+  });
+  // ↑/↓ move between the Property menu's rows (field rows, drill-in rows and the back row)
+  function menuKeys(e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = [...e.currentTarget.querySelectorAll('button:not(:disabled)')];
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    items[i + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
+  }
   const tplExtras = $derived.by(() => {
     if (!itemTpl) return [];
     const extras = [
@@ -475,6 +492,7 @@
         {/snippet}
       </Dropdown>
     {:else if open}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         bind:this={popEl}
         class={[
@@ -483,6 +501,7 @@
           open === 'link' && 'is-link',
           popUp && 'is-up',
         ]}
+        onkeydown={open === 'property' ? menuKeys : undefined}
         style="{open === 'property' && trail.length === 2 ? 'width: 360px; ' : ''}left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
         {#if open === 'link'}
@@ -521,12 +540,14 @@
             >
           {/snippet}
           {#snippet go(name, hint, to)}
-            <Button variant="ghost" wide role="menuitem" onclick={() => (trail = to)}
-              ><span>{name}</span><span class="widget-toolbar__hint">{hint}</span><i
-                class="fa-solid fa-chevron-right widget-toolbar__go"
-                aria-hidden="true"
-              ></i></Button
-            >
+            <ListItemRow
+              tone="menu"
+              {name}
+              meta={hint}
+              go
+              role="menuitem"
+              onclick={() => (trail = to)}
+            />
           {/snippet}
           {#if trail.length === 0}
             {#if itemTpl || pageItem}
@@ -726,12 +747,6 @@
 
   .widget-toolbar__pop :global(.widget-toolbar__back) {
     justify-content: flex-start;
-  }
-
-  .widget-toolbar__go {
-    margin-left: auto;
-    color: var(--c-text-quiet);
-    font-size: var(--fs-xs);
   }
 
   .widget-toolbar__hint {

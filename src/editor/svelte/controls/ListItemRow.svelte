@@ -31,6 +31,10 @@
     ...rest
   } = $props();
 
+  const menu = $derived(tone === 'menu');
+  // in a menu the focused control is the menu item, so screen readers announce it as one
+  const menuRole = $derived(menu ? role : undefined);
+
   const fa = $derived(icon ? (icon.startsWith('fa-') ? icon : `fa-${icon}`) : '');
   const dropClass = $derived(
     drop === 'before' || drop === 'is-drop-before'
@@ -81,6 +85,7 @@
       listRoot(row)?.querySelector(`[data-lirow="${to}"] .list-item-row__grip`)?.focus();
       return;
     }
+    if (menu) return; // a menu moves between its own items (the menu's arrow keys)
     if (e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     const row = e.currentTarget;
     const list = listRoot(row);
@@ -104,11 +109,12 @@
     unsaved && 'is-unsaved',
     soon && 'is-soon-row',
     lifted && 'is-lifted',
+    menu && 'list-item-row--menu',
     dropClass,
   ]}
   style:translate={dragY != null ? `0 ${dragY}px` : null}
   data-lirow={grip ? index : undefined}
-  {role}
+  role={menu ? undefined : role}
   onkeydown={onKey}
 >
   {#if unsaved}<span class="list-item-row__dot" aria-hidden="true"></span>{/if}
@@ -124,12 +130,12 @@
     >
   {/if}
 
-  <button type="button" class="list-item-row__main" disabled={soon} {...rest}>
+  <button type="button" class="list-item-row__main" disabled={soon} role={menuRole} {...rest}>
     {#if fa}
       <span class="list-item-row__lead list-item-row__lead--icon"
         ><i class="fa-solid {fa}" aria-hidden="true"></i></span
       >
-    {:else}
+    {:else if !menu || lead}
       <span class="list-item-row__lead">{lead}</span>
     {/if}
     <span class="list-item-row__text">
@@ -452,6 +458,66 @@
 
     .list-item-row__meta {
       @include muted;
+    }
+  }
+
+  // a row of a popover menu: the ghost menu Button's look (size, padding, tone), name and meta side by side
+  .list-item-row--menu {
+    min-height: 0;
+    padding: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    box-shadow: none;
+    color: var(--c-text);
+
+    &:hover:not(.is-soon-row) {
+      background: var(--field-hover);
+      box-shadow: none;
+      color: var(--c-text-strong);
+    }
+
+    .list-item-row__main {
+      @include row(var(--space-2));
+      box-sizing: border-box;
+      height: var(--size-control);
+      min-height: 0;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-md);
+      color: inherit;
+      font-family: inherit;
+      font-size: var(--fs-base);
+      font-weight: var(--fw-medium);
+      line-height: var(--lh-16);
+    }
+
+    .list-item-row__text {
+      @include row(var(--space-2));
+      padding: 0;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    .list-item-row__name {
+      color: inherit;
+      font-weight: inherit;
+    }
+
+    .list-item-row__meta {
+      font-size: var(--fs-xs);
+    }
+
+    .list-item-row__actions {
+      position: absolute;
+      top: 0;
+      right: var(--space-2);
+      bottom: 0;
+      margin-left: 0;
+      pointer-events: none;
+    }
+
+    .list-item-row__go {
+      width: auto;
+      font-size: var(--fs-xs);
     }
   }
 </style>

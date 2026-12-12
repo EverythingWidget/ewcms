@@ -195,7 +195,6 @@ const RULES = [
       'controls/Collapsible.svelte',
       'fields/ColorElement.svelte',
       'animations/EntranceCurtain.svelte',
-      'widgets/WidgetToolbar.svelte', // the Property menu's drill-in rows: menu rows, not list rows
     ],
     markup: [/fa-chevron-right/],
   },
