@@ -113,7 +113,7 @@ with it. A follower stores **only its link and gap, never a `row`** (desktop and
 phone follower's area may omit `row` too), so moving a leader writes nothing to its followers and
 a desktop edit never touches phone rows. A `row` found on a follower is ignored and dropped on the
 next save. Detach (and removing a leader) saves the widget's current row at that moment, so it
-doesn't move. One leader per widget, any number of followers, chains; no loops and no links to
+doesn't move, on desktop and on phones alike, whichever view the preview shows. One leader per widget, any number of followers, chains; no loops and no links to
 another section (validation rejects both).
 
 A new widget starts out following the widget it lands flush under; with nothing flush above it,

@@ -4,7 +4,7 @@
   import { undoToast } from '../state/toasts.svelte.js';
   import { ui, selectWidgets, selectSection, openPopup } from '../state/ui.svelte.js';
   import { locate } from '../../reveal.js';
-  import { shownRows } from '../../shown-rows.js';
+  import { shownRows, shownRowsBoth } from '../../shown-rows.js';
   import { widgetType } from '../../../widgets/index.js';
   import { docKindOf, syncedFile } from '../../../render/files.js';
   import { openMakeSynced } from '../dialogs/dialogs.svelte.js';
@@ -62,13 +62,11 @@
   });
   const allOff = $derived(!!group?.widgets.every((widget) => widget?.config?.enabled === false));
   const run = (fn, ...rest) => group && fn(live.store, file, group.at, group.ids, ...rest);
-  function removeGroup() {
+  async function removeGroup() {
     const what = one ? `${oneLabel} deleted` : `${group?.ids.length} widgets deleted`;
     const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
-    const shown = {
-      shown: shownRows(bridge?.doc, ids),
-      shownPhone: shownRows(bridge?.doc, ids, { phone: true }),
-    };
+    // both views' rows as shown, also the view not on screen (#101)
+    const shown = await shownRowsBoth(bridge?.doc, ids);
     if (!run(removeWidgets, shown)) return;
     selectWidgets([]);
     undoToast(live.store, what);

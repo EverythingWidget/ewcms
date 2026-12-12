@@ -3,6 +3,7 @@ import { widgetType } from '../../widgets/index.js';
 import { isPropertySegment } from '../../render/layout/segments.js';
 import { newId } from '../../render/layout/ids.js';
 import { STACK_ROWS_GAP } from '../../widgets/list/item-grid.js';
+import { lowestShown } from '../lowest-shown.js';
 
 export const STACK_TYPES = [
   ['text', 'Text'],
@@ -116,14 +117,11 @@ export function innerSourceFor(
 export function addAt(widgets, w, shown = {}) {
   const taken = new Set(widgets.map((x) => x?.id));
   const at = widgets.length;
-  const bottom = (x) => {
-    const s = shown[x?.id];
-    return Number.isInteger(s?.row) && Number.isInteger(s?.rows) ? s.row + s.rows : -1;
-  };
-  const prev = widgets.reduce(
-    (best, x) => (x?.id && bottom(x) >= 0 && bottom(x) >= bottom(best) ? x : best),
-    widgets[at - 1],
-  )?.id;
+  const prev = lowestShown(
+    widgets.flatMap((x) => (x?.id ? [x.id] : [])),
+    shown,
+    widgets[at - 1]?.id,
+  );
   const placed = {
     id: newId('wdg', taken),
     ...w,

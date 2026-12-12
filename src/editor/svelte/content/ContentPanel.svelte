@@ -34,8 +34,8 @@
   import { parse } from '../../lib/pointer.js';
   import { targetFile } from '../../layout-sync.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
-  import { addWidget } from '../../layout-ops.js';
-  import { shownRows as shownRowsIn } from '../../shown-rows.js';
+  import { addWidget, ownPhoneLayoutOf } from '../../layout-ops.js';
+  import { shownRowsBoth } from '../../shown-rows.js';
   import { swapView } from '../../lib/slide.js';
   import { partOf } from '../../areas.js';
   import Hint from '../controls/Hint.svelte';
@@ -153,16 +153,17 @@
       sketch,
     })),
   );
-  const shownRows = (at) =>
-    shownRowsIn(
-      bridge?.doc,
-      (live.store.current[file]?.sections?.[at]?.widgets || []).map((widget) => widget.id),
-    );
   // first the preview catches up with the last edits, so the new widget goes below their rendered height, not a stale one
   const addTo = (at, type) =>
     editComing(async () => {
       await hooks.settled();
-      selectWidgets([addWidget(live.store, file, at, type, { shown: shownRows(at) }).id]);
+      const section = live.store.current[file]?.sections?.[at];
+      const measured = await shownRowsBoth(
+        bridge?.doc,
+        (section?.widgets || []).map((widget) => widget.id),
+        { phoneToo: ownPhoneLayoutOf(section) },
+      );
+      selectWidgets([addWidget(live.store, file, at, type, measured).id]);
       autoPopup();
       // the picker's search must not keep the keys: Enter starts Edit text (G17)
       bridge?.doc?.defaultView?.focus();

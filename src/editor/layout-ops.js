@@ -31,6 +31,7 @@ import {
   storesRows,
 } from '../render/layout/index.js';
 import { resolveRows } from '../render/layout/flow.js';
+import { lowestShown } from './lowest-shown.js';
 import { idsOf, newId } from '../render/layout/ids.js';
 import { fitSource, pageSourceOf } from '../render/layout/source.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
@@ -353,6 +354,54 @@ function shownAreas(section, shown = {}) {
 const below = (section, shown = {}) =>
   Math.max(0, ...shownAreas(section, shown).map((a) => a.row + a.rows - 1)) + 1;
 
+const idsIn = (widgets) => (widgets || []).flatMap((w) => (w?.id ? [w.id] : []));
+
+/** Whether a section has a phone layout of its own: a widget placed or linked on phones. */
+export const ownPhoneLayoutOf = (section) =>
+  (section?.widgets || []).some((w) => {
+    const m = phoneOf(w);
+    return m === null || hasPhoneArea(m) || !!m?.link;
+  });
+
+/** The widget ending lowest on the phone grid, from settled phone rows (nothing measured). */
+function lowestPhone(section) {
+  const phone = settledAreas(section.widgets, true);
+  let best = null;
+  let low = 0;
+  for (const id of idsIn(section.widgets)) {
+    const a = phone.get(id);
+    if (a && a.row + a.rows >= low) {
+      best = id;
+      low = a.row + a.rows;
+    }
+  }
+  return best;
+}
+
+/**
+ * Place `widget`, added at the end of `section`'s list, below the lowest widget as shown (#102):
+ * on desktop under the lowest desktop widget, and, when the section has a phone layout of its
+ * own, on phones under the lowest phone widget. Otherwise phones stack in reading order, so the
+ * end of the list is last there too.
+ */
+function placeAtEnd(section, widget, { shown = {}, shownPhone = {} } = {}) {
+  const ids = idsIn(section.widgets);
+  const areas = shownAreas(section, shown);
+  const deskBottom = Math.max(0, ...areas.map((a) => a.row + a.rows - 1));
+  const deskFallback =
+    areas.filter((a) => a.row + a.rows - 1 === deskBottom).at(-1)?.id ?? ids.at(-1) ?? null;
+  const to = lowestShown(ids, shown, deskFallback);
+  if (to) setBase(widget, { link: { to, gap: 0 }, row: undefined });
+  if (!ownPhoneLayoutOf(section)) return;
+  const phoneTo = lowestShown(ids, shownPhone, lowestPhone(section));
+  if (phoneTo)
+    setPhone(widget, {
+      ...halfArea(baseOf(widget)),
+      row: undefined,
+      link: { to: phoneTo, gap: 0 },
+    });
+}
+
 function flushLink(section, widget, shown) {
   const to = pickFlushLeader(
     widget.id,
@@ -363,7 +412,7 @@ function flushLink(section, widget, shown) {
   return to ? { to, gap: 0 } : undefined;
 }
 
-export function addWidget(store, file, at, type, { shown } = {}) {
+export function addWidget(store, file, at, type, { shown, shownPhone } = {}) {
   const list = listOf(store, file);
   const section = list[at];
   const first = !section.widgets?.length;
@@ -388,8 +437,8 @@ export function addWidget(store, file, at, type, { shown } = {}) {
     if (fit) widget.source = fit;
     else delete widget.source;
   }
-  const link = flushLink(section, widget, shown);
-  if (link) setBase(widget, { link, row: undefined });
+  if (!first) placeAtEnd(section, widget, { shown, shownPhone });
+
   section.widgets = [...(section.widgets || []), widget];
   write(store, file, list);
   return widget;
@@ -425,9 +474,9 @@ export function moveWidgetTo(store, file, at, from, toAt, to, shown) {
   if (!source?.widgets?.[from] || !target) return false;
   freeFollowersOf(source, [source.widgets[from].id], shown);
   const [widget] = source.widgets.splice(from, 1);
-  setBase(widget, { row: below(target), link: undefined });
+  setBase(widget, { row: below(target, shown?.shown), link: undefined });
   if (phoneOf(widget)) setPhone(widget, { link: undefined });
-  const flush = flushLink(target, widget);
+  const flush = flushLink(target, widget, shown?.shown);
   if (flush) setBase(widget, { link: flush, row: undefined });
   target.widgets = target.widgets || [];
   target.widgets.splice(Math.max(0, Math.min(to, target.widgets.length)), 0, widget);

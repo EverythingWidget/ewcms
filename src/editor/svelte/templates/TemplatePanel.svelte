@@ -17,6 +17,7 @@
     templateProperties,
   } from '../../lib/item-template.js';
   import Hint from '../controls/Hint.svelte';
+  import { shownRowsIn } from '../../shown-rows.js';
 
   let { live, bridge = null } = $props();
 
@@ -52,19 +53,16 @@
       'View',
       listProps[0]?.[0] || 'images',
     );
-  const shownRows = () =>
-    Object.fromEntries(
-      [...(bridge?.doc?.querySelectorAll('.sec--item > [data-tw]') || [])].map((el) => [
-        el.dataset.tw,
-        {
-          row: parseInt(el.style.getPropertyValue('--fr'), 10),
-          rows: parseInt(el.style.getPropertyValue('--frs'), 10),
-        },
-      ]),
+  // desktop rows as shown, measured even while the preview is on Phone (#102)
+  const shownRows = async () =>
+    shownRowsIn(
+      bridge?.doc,
+      widgets.map((w) => w?.id).filter(Boolean),
     );
-  const add = (type) => {
+  const add = async (type) => {
     if (widgetType(type)?.clearsClickable) set('/clickable', false);
-    const next = addAt(widgets, fresh(type), shownRows());
+    const measured = await shownRows();
+    const next = addAt(widgets, fresh(type), measured);
     setWidgets(next);
     const wid = next[next.length - 1]?.id;
     if (wid) {
