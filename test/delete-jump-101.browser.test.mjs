@@ -1,8 +1,9 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// #101: deleting a widget never moves any other widget, in either view. The rules (which widget
-// is freed at which row, desktop and phone, Delete key, Undo) are in test/follower-rows.test.mjs;
-// this one check needs a browser: with the preview on Phone, the Desktop rows are read from the
-// hidden copy of the page, and they come out right (nothing jumps after a delete).
+// #101, #104: deleting or duplicating a widget never moves any other widget, in either view. The
+// rules (which widget is freed at which row, where a copy goes, desktop and phone) are in
+// test/follower-rows.test.mjs and test/add-widget.test.mjs; these checks need a browser: with the
+// preview on Phone, the Desktop rows are read from the hidden copy of the page, and they come out
+// right (nothing jumps after a delete, a duplicate lands beside its original on both views).
 /* global document, getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ const SECTION = ['wdg-ab7l', 'wdg-ab0h', 'wdg-ab1t', 'wdg-ab2f', 'wdg-ab3f', 'wd
 const previewFrame = (p) => p.frames().find((f) => f.url().includes('draft='));
 
 // where each widget of the section shows in the preview: its grid row
-async function shownRows(p) {
+async function shownRows(p, ids = SECTION) {
   const frame = previewFrame(p);
   await frame.waitForSelector('[data-widget="wdg-ab7l"]');
   return frame.evaluate((ids) => {
@@ -35,7 +36,7 @@ async function shownRows(p) {
       out[id] = parseInt(el.style.getPropertyValue('--fr') || st.getPropertyValue('--r'), 10);
     }
     return out;
-  }, SECTION);
+  }, ids);
 }
 
 // the preview is on the view once the radio is checked and the page in the frame is that wide
@@ -56,14 +57,14 @@ async function switchView(p, view) {
 }
 
 // the rows once the preview has measured them: the same twice in a row (or, with `want`, equal to it)
-async function settledRows(p, want) {
+async function settledRows(p, want, ids) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  let last = await shownRows(p);
+  let last = await shownRows(p, ids);
   const end = Date.now() + 10000;
   for (;;) {
     if (want ? same(last, want) : false) return last;
     await p.waitForTimeout(100); // polling interval, not a wait for a result
-    const next = await shownRows(p);
+    const next = await shownRows(p, ids);
     if (!want && same(next, last)) return last;
     last = next;
     if (Date.now() > end) return last;
@@ -72,12 +73,12 @@ async function settledRows(p, want) {
 
 // the section's rows as shown in both views, ending on the view `start`; with `want`, each view
 // is read until it shows what `want` says (or ten seconds)
-async function bothViews(p, start, want) {
+async function bothViews(p, start, want, ids) {
   const other = start === 'Phone' ? 'Desktop' : 'Phone';
   await switchView(p, start);
-  const rows = { [start]: await settledRows(p, want?.[start]) };
+  const rows = { [start]: await settledRows(p, want?.[start], ids) };
   await switchView(p, other);
-  rows[other] = await settledRows(p, want?.[other]);
+  rows[other] = await settledRows(p, want?.[other], ids);
   await switchView(p, start);
   return rows;
 }
@@ -108,6 +109,38 @@ test('deleting a leader with the preview on Phone: every remaining widget stays 
         if (id === 'wdg-ab0h') assert.equal(id in after[view], false, 'it is deleted');
         else assert.equal(after[view][id], before[view][id], `${id} stays where it was shown (${view})`);
       }
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+test('duplicating a widget with the preview on Phone: the copy is 2 rows below its original on Desktop and on Phone, no other widget moves', { timeout: 120000 }, async () => {
+  const browser = await sharedBrowser();
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1500 } });
+  const p = await context.newPage();
+  try {
+    await p.goto(dev.url + '/about/?edit&at=page');
+    await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
+    await p.locator('[data-widget-row="wdg-ab0h"]').waitFor();
+    const before = await bothViews(p, 'Phone');
+    const known = await previewFrame(p).evaluate(() => [...document.querySelectorAll('[data-widget]')].map((el) => el.dataset.widget));
+    await p.locator('[data-widget-row="wdg-ab0h"] button').first().click();
+    await p.locator('button[aria-label^="Duplicate"]').first().click();
+    // the preview draws the copy: a widget it didn't have
+    let copy;
+    for (const end = Date.now() + 15000; !copy && Date.now() < end; ) {
+      const ids = await previewFrame(p)
+        .evaluate(() => [...document.querySelectorAll('[data-widget]')].map((el) => el.dataset.widget))
+        .catch(() => known);
+      copy = ids.find((id) => !known.includes(id));
+      if (!copy) await p.waitForTimeout(100); // polling interval, not a wait for a result
+    }
+    assert.ok(copy, 'the copy is in the preview');
+    const after = await bothViews(p, 'Phone', undefined, [...SECTION, copy]);
+    for (const view of ['Desktop', 'Phone']) {
+      for (const id of SECTION) assert.equal(after[view][id], before[view][id], `${id} stays where it was shown (${view})`);
+      assert.equal(after[view][copy], before[view]['wdg-ab0h'] + 2, `the copy is 2 rows below its original (${view})`);
     }
   } finally {
     await context.close();

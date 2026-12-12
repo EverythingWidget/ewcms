@@ -250,3 +250,73 @@ test('adding a widget in a template while the preview is on Phone: it follows th
   assert.deepEqual(baseOf(added).link, { to: 'wdg-t1a2', gap: 0 });
   assert.deepEqual(list.slice(0, -1), before, 'no other widget changes');
 });
+
+// #104: the template add on Phone and in the reading list; adding on Desktop where the section has
+// a phone layout of its own; duplicating with both views' rows.
+test('adding a widget in a template whose widgets have a phone layout: last in the list, below the lowest widget on Phone as shown', () => {
+  const file = templateFile('tpl-t104');
+  const store = createStore();
+  const text = (id, extra) => ({ id, type: 'text', body: [{ style: 'paragraph', text: [{ t: id }] }], ...extra });
+  store.load({
+    [file]: {
+      version: 1,
+      kind: 'template',
+      name: 'Card',
+      sections: [
+        {
+          id: 'sec-t104',
+          widgets: [
+            text('wdg-t4a1', { layout: { base: { col: 1, span: 120, row: 1 }, phone: { col: 1, span: 60, row: 1 } } }),
+            text('wdg-t4a2', {
+              layout: {
+                base: { col: 1, span: 120, link: { to: 'wdg-t4a1', gap: 2 } },
+                phone: { col: 1, span: 60, link: { to: 'wdg-t4a1', gap: 1 } },
+              },
+            }),
+          ],
+        },
+      ],
+    },
+  });
+  const before = structuredClone(store.current[file].sections[0].widgets);
+  // Phone: the second is the lowest (it grew); Desktop: the first is, by a lot
+  const shown = { 'wdg-t4a1': { row: 1, rows: 30 }, 'wdg-t4a2': { row: 33, rows: 3 } };
+  const shownPhone = { 'wdg-t4a1': { row: 1, rows: 4 }, 'wdg-t4a2': { row: 6, rows: 20 } };
+  const added = addWidget(store, file, 0, 'text', { shown, shownPhone });
+  const list = store.current[file].sections[0].widgets;
+  assert.equal(list.at(-1).id, added.id, 'last in the reading list');
+  assert.deepEqual(baseOf(added).link, { to: 'wdg-t4a2', gap: 0 }, 'below the lowest on Desktop');
+  assert.deepEqual(added.layout.phone.link, { to: 'wdg-t4a2', gap: 0 }, 'below the lowest on Phone');
+  assert.deepEqual(list.slice(0, -1), before, 'no other widget changes');
+});
+
+test('adding on Desktop in a section that has a phone layout of its own: the new widget is last on Phone too, nothing else moves', () => {
+  const store = loadPage('pag-lyos');
+  const before = structuredClone(sectionOf(store).widgets);
+  const others = before.map((w) => w.id);
+  // only Desktop was measured (the preview is on Desktop): the Phone rows are the stored ones
+  const shown = { 'wdg-ab5i': { row: 40, rows: 30 } };
+  const added = addWidget(store, F, 0, 'text', { shown });
+  const list = sectionOf(store).widgets;
+  assert.equal(list.at(-1).id, added.id, 'last in the section list');
+  assert.deepEqual(baseOf(added).link, { to: 'wdg-ab5i', gap: 0 }, 'below the lowest widget on Desktop as shown');
+  const phone = rowsOf(store, 0, true);
+  for (const id of others) assert.ok(phone[added.id].row >= phone[id].row + phone[id].rows, `${added.id} is below ${id} on Phone`);
+  assert.deepEqual(list.slice(0, -1), before, 'no other widget changes');
+  assert.deepEqual(checkContent(F, store.current[F]), []);
+});
+
+test('duplicating with both views measured: the copy is 2 rows below its original on Desktop and on Phone, and nothing else moves', () => {
+  const store = loadPage('pag-lyos');
+  const before = structuredClone(sectionOf(store).widgets);
+  // as the preview shows them (not as stored): the original is lower on both views
+  const shown = { 'wdg-ab0h': { row: 20, rows: 5 } };
+  const shownPhone = { 'wdg-ab0h': { row: 50, rows: 7 } };
+  const [copy] = duplicateWidgets(store, F, 0, ['wdg-ab0h'], { shown, shownPhone });
+  const list = sectionOf(store).widgets;
+  const made = list.find((w) => w.id === copy);
+  assert.equal(baseOf(made).row, 22, 'Desktop: shown row 20 + 2');
+  assert.equal(made.layout.phone.row, 52, 'Phone: shown row 50 + 2');
+  assert.deepEqual(list.filter((w) => w.id !== copy), before, 'no other widget changes');
+  assert.deepEqual(checkContent(F, store.current[F]), []);
+});

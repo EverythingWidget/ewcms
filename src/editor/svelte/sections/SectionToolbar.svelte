@@ -4,7 +4,7 @@
   import { undoToast } from '../state/toasts.svelte.js';
   import { ui, selectWidgets, selectSection, openPopup } from '../state/ui.svelte.js';
   import { locate } from '../../reveal.js';
-  import { shownRows, shownRowsBoth } from '../../shown-rows.js';
+  import { shownRowsBoth } from '../../shown-rows.js';
   import { widgetType } from '../../../widgets/index.js';
   import { docKindOf, syncedFile } from '../../../render/files.js';
   import { openMakeSynced } from '../dialogs/dialogs.svelte.js';
@@ -76,12 +76,12 @@
     one ? widgetType(group.widgets[0]?.type)?.label || group.widgets[0]?.type || 'Widget' : '',
   );
   const them = $derived(one ? 'it' : 'them');
-  function duplicateGroup() {
+  async function duplicateGroup() {
     if (!group) return;
     const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
-    const shown = shownRows(bridge?.doc, ids);
-    const shownPhone = shownRows(bridge?.doc, ids, { phone: true });
-    const copies = run(duplicateWidgets, { shown, shownPhone });
+    // both views' rows as shown, also the view not on screen (#104)
+    const shown = await shownRowsBoth(bridge?.doc, ids);
+    const copies = run(duplicateWidgets, shown);
     if (copies?.length) selectWidgets(copies);
   }
 </script>

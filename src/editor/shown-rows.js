@@ -1,6 +1,5 @@
-import { COLS, MCOLS, PHONE_MQ, cellOf } from '../render/layout/grid.js';
-import { resolveRows, rowsFor } from '../render/layout/flow.js';
-import { areaOfEl, linkOfEl, widthOf } from '../render/layout/geometry.js';
+import { PHONE_MQ } from '../render/layout/grid.js';
+import { flowSections } from '../client/modules/flow-sections.js';
 
 const selectorOf = (id) => `[data-widget="${CSS.escape(id)}"], [data-tw="${CSS.escape(id)}"]`;
 
@@ -43,63 +42,11 @@ function desktopSize(frame) {
   };
 }
 
-
-/**
- * Flow the sections of a script-less copy of the preview as the page's rows module does
- * (src/client/modules/rows.js flowAll): cells, measure each widget as tall as its content, then
- * resolve links and write --fr / --frs.
- */
-function flowCopy(doc, phone) {
-  const win = doc.defaultView;
-  const css = (el) => win.getComputedStyle(el);
-  const secs = [...doc.querySelectorAll('.sec')].filter((sec) => !sec.hidden);
-  const cells = secs.map((sec) => cellOf(widthOf(css(sec)), phone ? MCOLS : COLS));
-  secs.forEach((sec, i) => cells[i] && sec.style.setProperty('--cell', `${cells[i]}px`));
-  for (const sec of secs) sec.classList.add('sec--measure');
-  const reads = secs.map((sec, i) => {
-    const cs = css(sec);
-    const min = parseFloat(cs.minHeight);
-    const avail =
-      min > 0 ? min - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) : Infinity;
-    const row = cells[i] || parseFloat(cs.getPropertyValue('--cell')) || 8;
-    const cap = Math.floor(avail / row + 0.01);
-    const items = [];
-    const els = new Map();
-    for (const el of [...sec.children].filter((n) => n.matches('.wgt'))) {
-      if (el.hidden) continue;
-      const area = areaOfEl(el, phone);
-      const id = el.dataset.widget || el.dataset.tw || el.dataset.lead || `b${els.size}`;
-      const kind = el.classList.contains('wgt--aspect')
-        ? 'aspect'
-        : el.classList.contains('wgt--auto')
-          ? 'auto'
-          : 'rows';
-      const h = el.getBoundingClientRect().height;
-      let fit = rowsFor(h, row);
-      if (h <= avail + 0.5) fit = Math.min(fit, Math.max(1, cap - area.row + 1));
-      items.push({ id, ...area, need: kind === 'rows' ? null : fit, link: linkOfEl(el, phone) });
-      els.set(id, el);
-    }
-    return { items, els };
-  });
-  for (const sec of secs) sec.classList.remove('sec--measure');
-  secs.forEach((sec, i) => {
-    const min = parseInt(sec.style.getPropertyValue(phone ? '--mminrows' : '--minrows'), 10) || 0;
-    const stored = min
-      ? 1
-      : parseInt(sec.style.getPropertyValue(phone ? '--mrows' : '--rows'), 10) || 1;
-    const { at } = resolveRows(reads[i].items, stored);
-    for (const [id, el] of reads[i].els) {
-      el.style.setProperty('--fr', String(at[id].row));
-      el.style.setProperty('--frs', String(at[id].rows));
-    }
-  });
-}
-
 /**
  * The rows `ids` show in the view `phone` (true: the phone layout, false: desktop), measured in
- * the preview when it shows that view, else in a hidden copy of the preview at that view's size
- * (#102): adding a widget measures both views whichever view the preview is in.
+ * the preview when it shows that view, else in a hidden copy of the preview at that view's size,
+ * flowed by the page's own rows engine (src/client/modules/flow-sections.js; #102, #104): adding a
+ * widget measures both views whichever view the preview is in.
  */
 export async function shownRowsIn(doc, ids, phone = false) {
   const win = doc?.defaultView;
@@ -128,8 +75,8 @@ export async function shownRowsIn(doc, ids, phone = false) {
     await inner.fonts?.ready;
     const view = copy.contentWindow;
     await new Promise((r) => view.requestAnimationFrame(() => view.requestAnimationFrame(r)));
-    await new Promise((r) => setTimeout(r, 250));
-    flowCopy(inner, phone);
+    // laid out: fonts ready (the load event has the images and styles), two frames drawn
+    flowSections(inner, phone);
     return shownRows(inner, ids, { phone });
   } finally {
     copy.remove();
