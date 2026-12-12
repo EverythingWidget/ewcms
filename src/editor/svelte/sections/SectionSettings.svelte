@@ -18,7 +18,7 @@
   const s = $derived(sections[at] || {});
 
   const HEIGHTS = [
-    ['custom', 'Custom: a number of rows (space below the widgets)', 'rows'],
+    ['custom', 'At least a number of rows', 'rows'],
     ['auto', 'Auto: as tall as its widgets', 0],
     ['third', 'At least 1/3 of the screen', 1 / 3],
     ['half', 'At least 1/2 of the screen', 1 / 2],

@@ -75,8 +75,8 @@ function readSection(sec, phone, row, css) {
 
 /**
  * The row a section's fixed-rows widgets' content reaches when it spills out of their rows
- * (text longer than they hold; 0 when none does): a section that isn't custom (that's its rows)
- * reaches down to it, so it never runs over the next section. The widget keeps its rows.
+ * (text longer than they hold; 0 when none does): a section reaches down to it, so it never runs
+ * over the next section. The widget keeps its rows.
  */
 function spilt(els, at, row, css) {
   let end = 0;
@@ -91,7 +91,7 @@ function spilt(els, at, row, css) {
 
 /** Write a section's resolved rows; true when something moved. */
 function writeSection(sec, phone, { items, els, row }, css) {
-  // a custom height: exactly its rows, or its content's when that needs more (the empty rows
+  // a custom height: at least its rows, or its content's when that needs more (the empty rows
   // below its last widget don't stack on top of a grown widget's)
   const min = parseInt(sec.style.getPropertyValue(phone ? '--mminrows' : '--minrows'), 10) || 0;
   const stored = min
@@ -105,7 +105,7 @@ function writeSection(sec, phone, { items, els, row }, css) {
     if (set(el, '--fr', a.row)) changed = true;
     if (set(el, '--frs', a.rows)) changed = true;
   }
-  const rows = Math.max(resolved.rows, min, min ? 0 : spilt(els, at, row, css));
+  const rows = Math.max(resolved.rows, min, spilt(els, at, row, css));
   if (set(sec, '--frows', rows)) changed = true;
   return changed;
 }

@@ -51,7 +51,7 @@ edge (`padding-top: var(--nav-h)`). `--nav-h` is the header's real height, measu
 ## Sections
 
 - **Height** (`height`):
-  - `custom`: exactly `rows.min` rows (1–999), widgets placed from the top; never shorter than
+  - `custom`: at least `rows.min` rows (1–999), widgets placed from the top; never shorter than
     its content. Phones can have `phone.height` of their own (editor's phone preview only);
     unset, the desktop's. A custom phone height uses `phone.rows.min`, else half the desktop
     rows, rounded up.

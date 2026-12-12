@@ -79,3 +79,109 @@ test('text spilling out of a fixed-rows widget makes its section reach down to i
   assert.deepEqual(at(doc, 'fixed'), [1, 6]);
   assert.equal(Number(doc.getElementById('main').style.getPropertyValue('--frows')), 80);
 });
+
+// #126: a Custom height is a minimum, like Third/Half/Full: at least rows.min rows, more when its
+// content needs more. Its widgets stay placed from the top.
+function customPage({ min, spill = 0, textRows = 6 }) {
+  const { window, document } = parseHTML(`<!doctype html><html><body>
+    <section class="sec" id="custom" style="--rows:${min}; --mrows:${min}; --minrows:${min}; --mminrows:${min}">
+      <div class="wgt" data-widget="text" style="--c:1;--s:60;--r:1;--rs:${textRows};--mc:1;--ms:${MCOLS};--mr:1;--mrs:${textRows}"></div>
+    </section>
+    <section class="sec" id="next" style="--rows:5; --mrows:5"></section>
+  </body></html>`);
+  const cell = 1200 / COLS;
+  for (const el of document.querySelectorAll('[data-widget]')) {
+    el.getBoundingClientRect = () => ({ height: textRows * cell });
+    Object.defineProperty(el, 'clientHeight', { value: textRows * cell, configurable: true });
+    el.scrollHeight = (spill || textRows) * cell; // text longer than its rows spills out
+  }
+  window.getComputedStyle = () => ({
+    width: '1200px',
+    boxSizing: 'border-box',
+    paddingLeft: '0',
+    paddingRight: '0',
+    paddingTop: '0',
+    paddingBottom: '0',
+    borderLeftWidth: '0',
+    borderRightWidth: '0',
+    minHeight: 'auto',
+    overflowY: 'visible',
+    getPropertyValue: () => '',
+  });
+  return document;
+}
+const frows = (doc, id) => Number(doc.getElementById(id).style.getPropertyValue('--frows'));
+
+test('#126 Custom section with 10 rows whose Rows widget text needs 15 rows: at least 15 rows tall', () => {
+  const doc = customPage({ min: 10, spill: 15 });
+  flowSections(doc, false);
+  assert.deepEqual(at(doc, 'text'), [1, 6], 'the widget keeps its rows');
+  assert.ok(frows(doc, 'custom') >= 15, `section reaches down to the text (${frows(doc, 'custom')})`);
+});
+
+test('#126 Custom section with 30 rows and small content: still 30 rows, the widget at the top', () => {
+  const doc = customPage({ min: 30 });
+  flowSections(doc, false);
+  assert.equal(frows(doc, 'custom'), 30);
+  assert.equal(at(doc, 'text')[0], 1, 'placed from the top');
+});
+
+test('#126 a widget in a Custom section resized past the section bottom is kept, and the section grows', async () => {
+  const { createStore } = await import('../src/editor/store.js');
+  const { placeWidget } = await import('../src/editor/layout-ops.js');
+  const F = 'pages/pag-home.json';
+  const store = createStore();
+  store.load({
+    [F]: {
+      version: 1,
+      kind: 'page',
+      id: 'pag-home',
+      meta: { title: 'H', description: 'x' },
+      sections: [
+        {
+          id: 'sec-a',
+          height: 'custom',
+          rows: { min: 10 },
+          widgets: [
+            { id: 'wdg-a', type: 'text', size: 'rows', layout: { base: { col: 1, span: 60, row: 1, rows: 4 } } },
+          ],
+        },
+      ],
+    },
+  });
+  placeWidget(store, F, 0, 0, { col: 1, span: 60, row: 1, rows: 16 });
+  const s = store.current[F].sections[0];
+  assert.equal(s.widgets[0].layout.base.rows, 16, 'the widget keeps the 16 rows it was resized to');
+  const { sectionVars } = await import('../src/render/layout/index.js');
+  const min = Number(/--minrows:(\d+)/.exec(sectionVars(s))?.[1] ?? 0);
+  const doc = customPage({ min: Math.max(min, 10), textRows: 16 });
+  flowSections(doc, false);
+  assert.ok(frows(doc, 'custom') >= 16, `the section grows to the widget (${frows(doc, 'custom')})`);
+});
+
+test('#126 the Height picker names Custom "At least a number of rows"', async () => {
+  const { load, loadModule, cleanup, document } = await import('./helpers/dom.mjs');
+  const { createStore } = await import('../src/editor/store.js');
+  const F = 'pages/pag-home.json';
+  const store = createStore();
+  store.load({
+    [F]: {
+      version: 1,
+      kind: 'page',
+      id: 'pag-home',
+      meta: { title: 'H', description: 'x' },
+      sections: [{ id: 'sec-a', height: 'custom', rows: { min: 10 }, widgets: [] }],
+    },
+  });
+  const { createLive } = await loadModule('state/live.svelte.js');
+  const live = createLive(store);
+  const { Component, mount, flushSync } = await load('sections/SectionSettings.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  mount(Component, { target, props: { live, file: F, at: 0, sections: store.current[F].sections } });
+  flushSync();
+  const names = [...target.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
+  await cleanup();
+  assert.ok(names.includes('At least a number of rows'), names.join(' | '));
+  assert.ok(names.includes('At least the full screen'), 'beside the other minimums');
+});

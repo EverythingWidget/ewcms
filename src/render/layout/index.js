@@ -154,7 +154,7 @@ export function phoneRowsOf(section) {
 
 /** The CSS variables of a section's element. */
 export function sectionVars(s) {
-  // custom: that many rows, its widgets where they are from the top, the rows below the last
+  // custom: at least that many rows, its widgets where they are from the top, the rows below the last
   // one empty space (more when its content needs more); on phones its phone height's (its own
   // or the desktop's): its own phone rows, or the desktop's halved, like a widget's area there.
   // rows.js keeps it so as the content grows (--minrows / --mminrows)
