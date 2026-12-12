@@ -17,7 +17,6 @@ import { isSegments } from './segments.js';
 import { widgetItems } from './source.js';
 import { COLS, baseOf, phoneAreaOf, placeOf, setBase } from './grid.js';
 import { linkOf, settledAreas } from './links.js';
-import { scaledToFit } from './type.js';
 import { placeClass, placeVars } from './place.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
 import { contentPath, FOOTER } from '../files.js';
@@ -219,7 +218,7 @@ export function sectionAnchor(s) {
 
 /**
  * The classes of a widget's element: its type, size mode (wgt--aspect, wgt--auto; fixed rows:
- * neither), Shrink to fit (wgt--scale), hidden on phones.
+ * neither), hidden on phones.
  */
 export function widgetClass(widget) {
   const size = sizeOf(widget);
@@ -227,7 +226,6 @@ export function widgetClass(widget) {
   return (
     `wgt wgt--${widget?.type}` +
     (aspect ? ' wgt--aspect' : size === 'auto' || size === 'aspect' ? ' wgt--auto' : '') +
-    (scaledToFit(widget) ? ' wgt--scale' : '') +
     placeClass(widget) +
     (widget?.layout?.phone === null ? ' wgt--m-hidden' : '')
   );

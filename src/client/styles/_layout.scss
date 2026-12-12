@@ -277,14 +277,12 @@
 /*
  * A Text widget's live sizes (src/client/modules/fit.js, src/render/layout/type.js).
  * Full-width line: a fit line ([data-fit]) in its style's size in cells × its own --tkf, on one line,
- * filling the widget's width; ÷ --tks so it still fills it under Shrink to fit. A style's size,
+ * filling the widget's width. A style's size,
  * line height (× the size) and tracking (em) are --ts-<style>, -lh, -tr (defaults in
  * _tokens.scss, site.json typography in the page's head).
- * Shrink to fit (.wgt--scale): the text body at its normal sizes, kept at the width it was laid
- * out at (--tkw), zoomed down as one (--tks); a word wider than the widget doesn't break.
  */
 @mixin fitted($style) {
-  font-size: calc(var(--tcell) * var(--ts-#{$style}) * var(--tkf, 1) / var(--tks, 1));
+  font-size: calc(var(--tcell) * var(--ts-#{$style}) * var(--tkf, 1));
   line-height: var(--ts-#{$style}-lh);
   letter-spacing: var(--ts-#{$style}-tr);
 }
@@ -312,9 +310,4 @@
   &.ts--label {
     @include fitted('label');
   }
-}
-.wgt--scale .text__body {
-  width: var(--tkw, auto);
-  zoom: var(--tks, 1);
-  overflow-wrap: normal;
 }

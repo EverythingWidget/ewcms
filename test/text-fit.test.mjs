@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkBody, renderBody, splitLine, tidyBody, toggleFit } from '../src/render/text.js';
-import { scaleFactor } from '../src/client/modules/fit.js';
 
 const L = (t, style = 'title', more = {}) => ({ style, ...more, text: [{ t }] });
 
@@ -29,13 +28,3 @@ test('Full-width line: a line\'s "fit" (any style), toggled on the caret\'s line
   assert.equal(e[1].fit, undefined);
 });
 
-test('Shrink to fit: shrink only, by width and (a fixed height) height', () => {
-  assert.equal(scaleFactor(400, 300, 100), 1); // fits: its normal size
-  assert.equal(scaleFactor(400, 800, 100), 0.497); // twice too wide: half, a hair under
-  assert.equal(scaleFactor(400, 400, 400, 200), 0.497); // twice too tall in a fixed height
-  assert.equal(scaleFactor(400, 400, 100, 200), 1);
-  // a fit line's height doesn't scale: only the rest has to fit
-  assert.equal(scaleFactor(400, 400, 300, 200, 100), 0.497);
-  assert.equal(scaleFactor(0, 400, 100), 1);
-  assert.equal(scaleFactor(10, 100000, 10), 0.05); // never below
-});

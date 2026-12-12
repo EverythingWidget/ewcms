@@ -26,7 +26,6 @@ grid of **widgets** (`src/render/layout/`):
         "base": { "col": 61, "span": 40, "link": { "to": "wdg-2fq0", "gap": 1 } },
         "phone": null
       },
-      "scale": true
     }
   ]
 }
@@ -91,7 +90,7 @@ widgets keep their columns. Default 115. On the page it is `--contain` on `:root
 ## Widgets
 
 A widget has its `type` and content, `layout`, `layer` (a whole number: higher in front when
-widgets overlap; `z` is refused), `size`, `scale` (Text widgets) and an optional `motion`
+widgets overlap; `z` is refused), `size` and an optional `motion`
 ([animations](animations.md)).
 
 **Size** (`size`): `auto` (default: as tall as its content), `aspect` (its width × `aspect`: a
@@ -141,18 +140,13 @@ stacks: a widget without a phone area shows its **desktop area halved** (columns
 
 ## Text sizes
 
-By default each line of a Text widget has its style's normal size (`_text.scss`). Two things
-change that, both live (`src/client/modules/fit.js`):
+By default each line of a Text widget has its style's normal size (`_text.scss`). One thing changes
+that, live (`src/client/modules/fit.js`):
 
 - **Full-width line**, a line's `"fit": true` (`[data-fit]`): that line alone fills the widget's
   width, on one line. It starts from its style's size in cells (`--ts-<style>`).
-- **Shrink to fit**, the widget's `"scale": true` (off by default; `.wgt--scale`): the whole
-  text is laid out at its normal sizes, then scaled down as one to fit the widget's width and,
-  with a fixed height, its height. Shrink only.
-
-A type opts in through its definition: `fitWidth: true`, `scaleToFit: true` (the Text widget).
-In the editor: the toolbar's **Full-width line** icon and the **Shrink to fit** switch
-(widget pop-up, Layout tab).
+A type opts in through its definition: `fitWidth: true` (the Text widget).
+In the editor: the toolbar's **Full-width line** icon.
 
 **Type scale** (`content/theme.json` `typography`, Theme › **Typography**;
 `src/render/layout/type.js`): each style's size grows with the window between `min` and `max`
@@ -167,8 +161,8 @@ max. **Preview** shows the type specimen (`/__type/`, dev only).
 ## The widget pop-up
 
 Two tabs, the same for every widget: **Content** (source, settings, texts) and **Layout**
-(what its type supports: Size Auto / Rows / Aspect, Layer, what it follows, the **Content
-box**, Placement, Shrink to fit; `src/editor/widget-layout.js` `layoutParts`). Settings marked
+(what its type supports: Size (Rows: Auto or a fixed number, or Aspect ratio), Position, what it follows, the **Content
+box**, Placement, Layer; `src/editor/widget-layout.js` `layoutParts`). Settings marked
 `tab: 'layout'` in a definition show in Layout (`layoutOptions()`). The Content box is
 **Contain / Cover** on an image and **Fit / Fill** on a button (saved as `box`: `fit` / `fill`).
 
@@ -177,14 +171,14 @@ box**, Placement, Shrink to fit; `src/editor/widget-layout.js` `layoutParts`). S
 Positions are CSS variables on the elements (`--rows --mrows` on a section; its height preset a
 class `.sec--h-third`, `.sec--h-half`, `.sec--h-full`, `.sec--h-custom`; `--c --s --r --rs --z
 --ar --tk` and `--mc --ms --mr --mrs` on a widget), links as `data-link` / `data-mlink`, size
-and scaled text as classes (`.wgt--aspect`, `.wgt--auto`, `.wgt--scale`), laid out by
+as classes (`.wgt--aspect`, `.wgt--auto`), laid out by
 `src/client/styles/_layout.scss`. Widgets and sections carry no outer spacing: empty rows are
 the space.
 
 ## Validation
 
 Save and the build check ids, enums, whole numbers, a widget ending by column 120 (60 on the
-phone), links within their section without loops, `scale` on Text widgets only (a widget's
+phone), links within their section without loops, no widget `scale` (Shrink to fit is gone) (a widget's
 `fit` is refused: it is a line's), type scale min not over max, no id twice on a page, section
 names, and each widget against its type. An unknown widget type logs a build warning and is
 skipped. Keys that are gone (`sectionSpace` on a section, a section's `aspect` / `spacing` /

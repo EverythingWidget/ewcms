@@ -41,9 +41,8 @@ export const text = {
   drawing: ['width-40 height-4', 'width-70 height-12', 'width-90 height-4', 'width-60 height-4'],
   // always full width: no Fit / Fill, only where it sits top to bottom
   placement: { axes: 'v', box: false, place: 'top' },
-  // its lines can each fill its width (Full-width line), its whole text scale down (Shrink to fit)
+  // its lines can each fill its width (Full-width line)
   fitWidth: true,
-  scaleToFit: true,
   settings: [{ key: 'body', label: 'Text', type: 'rich' }],
   // in an item template (the Template editor): When a value is missing, and Between facts
   inTemplate: {

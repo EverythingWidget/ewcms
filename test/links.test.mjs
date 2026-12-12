@@ -3,9 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveRows } from '../src/render/layout/flow.js';
 import {
-  widgetClass,
   widgetLinks,
-  widgetVars,
   linkOf,
   linkProblems,
   makesLoop,
@@ -253,25 +251,9 @@ test('editor: phone links are separate; the first phone move brings the desktop 
 });
 
 test('fit text: per widget, one boolean', () => {
-  const t = (more) => ({
-    id: 'wdg-aaaa',
-    type: 'text',
-    layout: { base: { col: 1, span: 120, row: 1, rows: 1 } },
-    ...more,
-  });
-  assert.doesNotMatch(widgetClass(t()), /scale/);
-  assert.match(widgetClass(t({ scale: true })), / wgt--scale$/);
-  assert.doesNotMatch(widgetClass(t({ scale: false })), /scale/);
-  assert.doesNotMatch(widgetVars(t({ scale: true })), /--tk/);
-  // only text widgets scale
-  assert.doesNotMatch(widgetClass({ ...t({ scale: true }), type: 'image' }), /scale/);
-  assert.deepEqual(checkScale({ type: 'image', scale: true }), [
-    '"scale" is for text widgets (text)',
-  ]);
-  assert.deepEqual(checkScale({ type: 'text', scale: 'yes' }), [
-    '"scale" must be true (or left out: off)',
-  ]);
-  assert.deepEqual(checkScale({ type: 'text', scale: true }), []);
+  const gone = ['"scale" (Shrink to fit) was removed: delete "scale" from this widget'];
+  assert.deepEqual(checkScale({ type: 'text', scale: true }), gone);
+  assert.deepEqual(checkScale({ type: 'image', scale: true }), gone);
   assert.deepEqual(checkScale({ type: 'text' }), []);
   assert.equal(checkScale({ type: 'text', fit: true }).length, 1);
   assert.match(checkScale({ type: 'text', fit: true })[0], /a line's now/);

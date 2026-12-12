@@ -3,8 +3,8 @@
  * src/render/text.js). Their sizes are the type scale (--type-<style>-min, -max, -lh: defaults in
  * _tokens.scss, site.json "type" in the page's head): between min and max with the window, the
  * same at any widget width; a fit line (Full-width line)
- * and Shrink to fit: _layout.scss ([data-fit], .wgt--scale). A word longer than the line still
- * breaks rather than spill out of the widget (not under Shrink to fit: it scales down instead).
+ * _layout.scss ([data-fit]). A word longer than the line still
+ * breaks rather than spill out of the widget.
  * Each style's weight and tracking are tokens too (--type-<style>-weight, -tracking; the Label's
  * case: --type-label-case): unset, the fallback here is today's look (inherit: what is around the
  * line, as before). A theme sets them (ewcms default-site/theme/tokens.scss). Its color is its

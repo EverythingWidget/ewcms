@@ -31,8 +31,8 @@ const BAD = [
   [image({ box: 'stretch' }), '"box" must be fit or fill'],
   [text({ box: 'fill' }), '"box": this widget has no Fit / Fill'],
   [image({ place: 'nowhere' }), /^"place" must be one of /],
-  [image({ scale: true }), /^"scale" is for text widgets/],
-  [text({ scale: 'yes' }), '"scale" must be true (or left out: off)'],
+  [image({ scale: true }), '"scale" (Shrink to fit) was removed: delete "scale" from this widget'],
+  [text({ scale: 'yes' }), '"scale" (Shrink to fit) was removed: delete "scale" from this widget'],
   [text({ size: 'tall' }), /^"size" must be /],
   [text({ size: 'aspect' }), '"aspect" must be a ratio like "4:5"'],
   [text({ layer: 1.5 }), '"layer" must be a whole number'],
@@ -48,7 +48,7 @@ test('a page widget and a template widget get the same place problems', () => {
     assert.ok(has(t), `template ${JSON.stringify(w)}: ${t.join(' | ')}`);
   }
   // the good ones pass in both
-  for (const w of [image({ box: 'fill', place: 'center' }), text({ scale: true, layer: 2 })]) {
+  for (const w of [image({ box: 'fill', place: 'center' }), text({ layer: 2 })]) {
     assert.deepEqual(onPage(w), []);
     assert.deepEqual(inTemplate(w), []);
   }

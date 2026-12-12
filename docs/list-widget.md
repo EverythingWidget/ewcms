@@ -105,8 +105,7 @@ of its `preview.from`, else a sample item), as wide as in a List of `preview.col
 - **Widgets**: a section card of its widgets. **Add widget** offers the types a template can
   hold (text, image, button, list, summary and details). A selected widget shows its two tabs:
   **Content** (its text size in the preview, under 11 px a warning; its **Role**; the type's
-  fields; **Remove widget**) and **Layout** (height, Layer, Follows, content box, placement,
-  Shrink to fit; an inner List's Arrangement, Columns and gap). The widgets are dragged,
+  fields; **Remove widget**) and **Layout** (height, Layer, Follows, content box, placement; an inner List's Arrangement, Columns and gap). The widgets are dragged,
   resized and linked on the preview grid exactly as a page's, and in the phone preview a drag
   edits the phone areas. Only in the template's own editor: on a page a List is one widget. A
   clickable item takes no pointer in arrange mode; its widgets are found by pointer position

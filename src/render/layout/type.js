@@ -1,14 +1,10 @@
 /**
  * A Text widget's sizes and fonts. By default each line has its style's size (the site's
- * stylesheets, src/client/styles/_text.scss). Two things change the size, both worked out live
+ * stylesheets, src/client/styles/_text.scss). One thing changes the size, both worked out live
  * in the page (src/client/modules/fit.js):
  *
  *   a line's "fit": true    Full-width line (src/render/text.js): that line alone fills the widget's
  *                           WIDTH, on one line (its own --tkf); the other lines keep theirs
- *   the widget's "scale"    Shrink to fit (the popup's switch, off by default): the whole text
- *                           at its styles' normal sizes, scaled down as one,
- *                           until it fits the widget's width and (a fixed height) its height
- *                           (the widget's --tks, never above 1); a fit line still fills the width
  *
  * Each style's usual size is the site's type scale (content/theme.json "typography"; TYPE_SCALE
  * are the defaults, the same as the theme's in src/client/styles/_tokens.scss):
@@ -134,16 +130,9 @@ export function typeFontWarnings(typography, fonts) {
   return out;
 }
 
-/** Can a type's text scale to fit (its definition's `scaleToFit`: Shrink to fit)? */
-export const hasScaleToFit = (type) =>
-  (typeof type === 'string' ? WIDGET_TYPES[type] : type)?.scaleToFit === true;
-
 /** Can a type's lines each fill its width (its definition's `fitWidth`: Full-width line)? */
 export const hasFitWidth = (type) =>
   (typeof type === 'string' ? WIDGET_TYPES[type] : type)?.fitWidth === true;
-
-/** Does a widget's text scale down to fit it (Shrink to fit)? */
-export const scaledToFit = (widget) => hasScaleToFit(widget?.type) && widget?.scale === true;
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -245,17 +234,12 @@ export function checkType(t) {
   return out;
 }
 
-/** Problems of a widget's "scale" (and the whole-widget "fit" a line's "fit" replaced). */
+/** Problems of a widget's "scale" (Shrink to fit, removed: #103) and the whole-widget "fit" a line's "fit" replaced. */
 export function checkScale(widget) {
   const out = [];
   if (widget?.fit !== undefined)
-    out.push(
-      '"fit" is a line\'s now (a line\'s "fit": true for Full-width line); for Shrink to fit on the whole widget write "scale": true',
-    );
-  if (widget?.scale === undefined) return out;
-  if (!hasScaleToFit(widget.type)) {
-    const types = Object.values(WIDGET_TYPES).filter(hasScaleToFit);
-    out.push(`"scale" is for text widgets (${types.map((t) => t.type).join(', ')})`);
-  } else if (widget.scale !== true) out.push('"scale" must be true (or left out: off)');
+    out.push('"fit" is a line\'s now (a line\'s "fit": true for Full-width line)');
+  if (widget?.scale !== undefined)
+    out.push('"scale" (Shrink to fit) was removed: delete "scale" from this widget');
   return out;
 }

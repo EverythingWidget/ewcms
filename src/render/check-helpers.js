@@ -83,7 +83,7 @@ export const unknownType = (at, type) =>
 
 /**
  * A widget's place on the grid and its content box, one check for every widget (a page's or a
- * footer's, a template's, a details widget): its layout, size, aspect, layer, box, place, scale
+ * footer's, a template's, a details widget): its layout, size, aspect, layer, box, place, a left-over scale
  * and its on / off switch (config.enabled). Problems without a prefix: the caller names it.
  */
 export function gridProblems(w) {

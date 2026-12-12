@@ -1,6 +1,5 @@
 import { WIDGET_TYPES } from '../widgets/index.js';
 import { placementOf } from '../render/layout/place.js';
-import { hasScaleToFit } from '../render/layout/type.js';
 import { baseOf } from '../render/layout/index.js';
 
 export const WIDGET_TABS = [
@@ -27,13 +26,12 @@ export function layoutParts(type) {
   const p = placementOf(def);
   return [
     ...(def?.size === false ? [] : ['size']),
-    'layer',
     'position',
     'link',
     ...(layoutOptions(def).length ? ['options'] : []),
     ...(p?.box ? ['box'] : []),
     ...(p ? ['placement'] : []),
-    ...(hasScaleToFit(def) ? ['scale'] : []),
+    'layer',
   ];
 }
 
@@ -67,10 +65,3 @@ export function sizePatch(next, { rows, ratio }) {
 }
 
 export const autoPatch = (on, rows) => sizePatch(on ? 'auto' : 'rows', { rows });
-
-export const scalePatch = (on) => ({ scale: on ? true : undefined });
-
-export const scaleHint = (on) =>
-  on
-    ? 'On: the whole text shrinks to fit the widget.'
-    : 'Off: each style keeps its own size at any width.';

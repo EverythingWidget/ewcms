@@ -74,6 +74,9 @@
   } = $props();
 
   const uid = $props.id();
+  // no control under the label: type none / boolean (the switch is in the label row) or a
+  // choice that is no property, and no children passed
+  const hasCtrl = $derived(!!children || !(type === 'none' || type === 'boolean' || wholeChoice?.choice));
 
   const delayed = commitDelay(() => Number(debounce) || 0, (v) => put(v));
   function commitTyped(next) {
@@ -276,7 +279,7 @@
       {/if}
       {@render actions?.()}
     </svelte:element>{/if}
-  {#if view !== 'read'}
+  {#if view !== 'read' && hasCtrl}
   <div class="field__ctrl" inert={view === 'inherit'}>
   {#if children}
     {@render children()}

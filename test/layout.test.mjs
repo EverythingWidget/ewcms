@@ -201,14 +201,13 @@ test('render: sections are grids, widgets carry their area; off is left out (the
       widget('text', {
         id: 'wdg-foll',
         link: { to: 'wdg-lead', gap: -3 },
-        scale: true,
       }),
     ]),
   ];
   const lo = renderSections(ctxOf(page), page, F, linked);
   assert.match(
     lo,
-    /class="wgt wgt--text wgt--auto wgt--scale"[^>]*" data-link="wdg-lead -3" data-mlink="wdg-lead -2"/,
+    /class="wgt wgt--text wgt--auto"[^>]*" data-link="wdg-lead -3" data-mlink="wdg-lead -2"/,
   );
   // a widget can't run past column 120
   const wide = [

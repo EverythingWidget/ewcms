@@ -48,7 +48,7 @@ registry; `widgetProblems()` there checks a definition). Paths below are from `s
 | `type`, `label`, `icon`, `line` | its name in the content; its name and icon (Font Awesome, no `fa-`) in the editor; one line under the name in Add widget |
 | `sketch`, `drawing` | the Add widget dialog's drawing: a type's name (or another's), and the shapes themselves (`WidgetsDialog.svelte`) |
 | `placement` | optional `{ axes, box, fill, place, media }`: its content box's Fit / Fill and place (`render/layout/place.js`) |
-| `fitWidth`, `scaleToFit` | optional true: its text lines can each fill its width (a line's `fit`, `render/text.js`); its whole text can scale down to fit (`scale`, `render/layout/type.js`) |
+| `fitWidth` | optional true: its text lines can each fill its width (a line's `fit`, `render/text.js`) |
 | `size` | optional false: no Size (Auto / Rows / Aspect) |
 | `settings` | its content settings, each one field in the editor: `[{ key, label, type?, width?, list?, item?, blank?, inPlace? }]`, see below |
 | `renderOnChange` | **required** `[key]`: the keys whose change needs a new render of the widget (a setting's key, or `config.<key>`); `[]` is valid. Left out, the type is not registered |

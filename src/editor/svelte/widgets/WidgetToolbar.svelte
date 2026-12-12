@@ -30,8 +30,8 @@
   import { MOD } from '../../lib/format.js';
   import { siteFonts } from '../../lib/site-fonts.js';
   import { sizeOf } from '../../../render/layout/index.js';
-  import { hasFitWidth, hasScaleToFit, scaledToFit } from '../../../render/layout/type.js';
-  import { autoPatch, scaleHint, scalePatch, shownRows } from '../../widget-layout.js';
+  import { hasFitWidth } from '../../../render/layout/type.js';
+  import { autoPatch, shownRows } from '../../widget-layout.js';
   import { tagParts } from '../../widget-tag.js';
   import { barPlace, trackWidget } from '../../toolbar-place.svelte.js';
 
@@ -57,10 +57,6 @@
   const style = $derived(rich ? rich.style : widget?.body?.[0]?.style || 'paragraph');
   const canFit = $derived(hasFitWidth(widget?.type));
   const isFit = $derived(!!rich && widget?.body?.[rich.line]?.fit === true);
-  const canScaleFit = $derived(hasScaleToFit(widget?.type));
-  const isScaled = $derived(scaledToFit(widget));
-  const toggleScale = () =>
-    where && setWidget(live.store, where.file, where.at, where.j, scalePatch(!isScaled));
   const bodyRef = $derived(where ? { file: where.file, ptr: `${where.base}/body` } : null);
 
   const track = trackWidget(() => bridge, () => where?.id);
@@ -72,7 +68,7 @@
 
   let barW = $state(0);
   const TEXT_W = 464;
-  const LAYOUT_W = $derived(13 + 32 + 4 + 136 + (canScaleFit ? 36 : 0));
+  const LAYOUT_W = 13 + 32 + 4 + 136;
   const level = $derived.by(() => {
     if (!box) return 0;
     const room = box.frameRight - box.frameLeft - 16;
@@ -415,7 +411,7 @@
             aria-pressed={isFit}
             title={isFit
               ? "Full-width line on: this line’s text is sized to fill the widget’s width. Click: its style’s size"
-              : "Full-width line: size this line’s text to fill the widget’s width (the whole text: Shrink to fit)"}
+              : "Full-width line: size this line’s text to fill the widget’s width"}
             onclick={fitLine}
           />
         {/if}
@@ -449,17 +445,6 @@
         ratio). Auto height and Aspect widgets resize only from their sides. A widget that grows
         covers the ones under it unless they are linked to it.</InfoHelp
       >
-      {#if canScaleFit}
-        <Button
-          variant="ghost"
-          icon="compress"
-          class={['widget-toolbar__scale', isScaled && 'is-on']}
-          aria-label="Shrink to fit"
-          aria-pressed={isScaled}
-          title={`Shrink to fit. ${scaleHint(isScaled)} (Click: ${isScaled ? 'off' : 'on'})`}
-          onclick={toggleScale}
-        />
-      {/if}
       <span class="widget-toolbar__size">{sizeText}</span>
       <InfoHelp label="About the grid"
         ><b>The grid</b>: a section is 120 columns wide on Desktop, 60 on Phone; rows are cells as

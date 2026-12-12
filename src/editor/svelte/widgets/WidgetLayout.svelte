@@ -11,26 +11,21 @@
   import Popover from '../controls/Popover.svelte';
   import Position from '../fields/Position.svelte';
   import { fillOf, placeOfBox, placementOf, placesOf } from '../../../render/layout/place.js';
-  import { scaledToFit } from '../../../render/layout/type.js';
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
-  import Switch from '../controls/Switch.svelte';
   import {
     boxLabels,
     choiceValue,
     layoutOptions,
     layoutParts,
-    scaleHint,
-    scalePatch,
     shownRows as rowsShown,
     sizePatch,
   } from '../../widget-layout.js';
   import Hint from '../controls/Hint.svelte';
 
   let { live, bridge, file, at, j, id, widget } = $props();
-  const uid = $props.id();
 
   const size = $derived(sizeOf(widget));
   const ratio = $derived(widget.aspect || '4:5');
@@ -173,7 +168,6 @@
             source: 'panel',
             structure: true,
           });
-  const isScaled = $derived(scaledToFit(widget));
 
   const RATIO_OPTIONS = ASPECT_PRESETS.map((p) => ({
     value: p.value,
@@ -277,39 +271,32 @@
         />
       {/each}
     {:else if part === 'size'}
-      <div class="widget-layout__row">
-        <div class="widget-layout__size">
+      <Field label="Size">
+        {#snippet tip()}<b>Size</b>: Rows: its height in rows, Auto (as tall as its content) or
+          Rows (a fixed number). Aspect ratio: its width × a ratio.{/snippet}
+        <div class="widget-layout__size" bind:this={sizeSeg}>
           <SegmentedControl
-            bind:this={sizeSeg}
-            variant="compact"
             label="Size"
             options={[
-              {
-                value: 'auto',
-                text: 'Auto height',
-                icon: 'up-down',
-                title: 'Auto height: as tall as its content',
-              },
               {
                 value: 'rows',
                 text: 'Rows',
                 icon: 'grip-lines',
-                title: 'Size: a fixed number of rows',
+                title: 'Rows: Auto height or a fixed number of rows',
               },
               {
                 value: 'aspect',
-                text: size === 'aspect' ? `Aspect ${ratio}` : 'Aspect none',
+                text: 'Aspect ratio',
                 icon: 'crop-simple',
-                title: 'Size: its width × a ratio',
-                style: 'width: 40%',
+                title: 'Aspect ratio: its width × a ratio',
               },
             ]}
-            value={size}
-            onchange={setSize}
+            value={size === 'aspect' ? 'aspect' : 'rows'}
+            onchange={(v) => (v === 'aspect' || v !== (size === 'aspect' ? 'aspect' : 'rows')) && setSize(v)}
           />
           <Popover
             open={open && size === 'aspect'}
-            anchor={sizeSeg?.buttonOf('aspect')}
+            anchor={sizeSeg?.querySelector('.segmented-control')}
             label="Aspect ratio"
             class="widget-layout__pop"
             wholeTrigger
@@ -338,10 +325,36 @@
             </label>
           </Popover>
         </div>
-        {#if parts.includes('layer')}{@render layerSet()}{/if}
-      </div>
+      </Field>
+      {#if size !== 'aspect'}
+        <Field bare half>
+          <SegmentedControl
+            variant="compact"
+            label="Rows"
+            options={[
+              { value: 'auto', text: 'Auto', title: 'Auto height: as tall as its content' },
+              { value: 'rows', text: 'Rows', title: 'Rows: a fixed number of rows' },
+            ]}
+            value={size === 'rows' ? 'rows' : 'auto'}
+            onchange={(v) => v !== (size === 'rows' ? 'rows' : 'auto') && setSize(v)}
+          />
+        </Field>
+        {#if size === 'rows'}
+          <Field
+            bare
+            label="Rows"
+            type="number"
+            half
+            min={1}
+            value={shownRows()}
+            onvalue={(v) => Number.isInteger(v) && v > 0 && set({ rows: v })}
+          />
+        {/if}
+      {/if}
     {:else if part === 'layer'}
-      {#if !parts.includes('size')}<div class="widget-layout__row">{@render layerSet()}</div>{/if}
+      <Field label="Layer" half={parts.includes('placement')}>
+        <div class="widget-layout__row">{@render layerSet()}</div>
+      </Field>
     {:else if part === 'position'}
       <Field label="Position" type="none">
         <div class="fields">
@@ -369,24 +382,22 @@
         </div>
       </Field>
     {:else if part === 'link'}
-      {#if link}
-        <Field type="none" label="Follows">
-          {#snippet actions()}
-            <Button variant="ghost" onclick={detach}>Detach</Button>
-          {/snippet}
-        </Field>
-      {/if}
-      <Hint>
-        {#if link}{leader}, gap {link.gap}{#if link.gap === 0}
-            · edges touching{/if}{:else}Free (not linked){/if}{#if link} · typing a row unlinks it{/if}<InfoHelp label="About links"
-          ><b>Linked</b>: a widget that follows another sits under it, a gap of rows apart (gap 0:
-          their edges touch), and moves when it grows or moves. Leave one immediately under another
-          and it is linked automatically. To link with a gap, drag the filled circle above the
-          selected widget onto the empty circle under another. To unlink, use Detach on the joined
-          edge or here (it stays where it is), drop the filled circle anywhere else, or click the
-          line and press Delete. Desktop and Phone have their own links.</InfoHelp
-        >
-      </Hint>
+      <Field label="Follows">
+        {#snippet actions()}
+          {#if link}<Button variant="ghost" onclick={detach}>Detach</Button>{/if}
+        {/snippet}
+        <Hint flush>
+          {#if link}{leader}, gap {link.gap}{#if link.gap === 0}
+              · edges touching{/if}{:else}Free (not linked){/if}{#if link} · typing a row unlinks it{/if}<InfoHelp label="About links"
+            ><b>Linked</b>: a widget that follows another sits under it, a gap of rows apart (gap 0:
+            their edges touch), and moves when it grows or moves. Leave one immediately under another
+            and it is linked automatically. To link with a gap, drag the filled circle above the
+            selected widget onto the empty circle under another. To unlink, use Detach on the joined
+            edge or here (it stays where it is), drop the filled circle anywhere else, or click the
+            line and press Delete. Desktop and Phone have their own links.</InfoHelp
+          >
+        </Hint>
+      </Field>
     {:else if part === 'box'}
       <Field label="Content box" half>
         <SegmentedControl
@@ -397,7 +408,7 @@
         />
       </Field>
     {:else if part === 'placement'}
-      <Field label="Placement" half={placement.box}>
+      <Field label="Placement" half>
         {#snippet tip()}<b>Placement</b>: where the content sits inside the widget’s box. To move
           the widget itself, drag it in the preview; drag a side handle to make it wider or narrower
           (it snaps to the grid’s 120 columns); arrow keys nudge it (Shift: 5). Side by side: narrow
@@ -410,18 +421,6 @@
           disabled={fill && !placement.media}
           onchange={(place) => set({ place })}
         />
-      </Field>
-    {:else if part === 'scale'}
-      <Field label="Shrink to fit" labelId="{uid}-scale">
-        {#snippet actions()}
-          <Switch
-            labelledby="{uid}-scale"
-            title="Shrink the whole text to fit the widget"
-            checked={isScaled}
-            onchange={(on) => set(scalePatch(on))}
-          />
-        {/snippet}
-        <Hint flush class="widget-layout__scale-hint">{scaleHint(isScaled)}</Hint>
       </Field>
     {/if}
   {/each}
@@ -466,10 +465,6 @@
 
   .widget-layout__line {
     @include row(var(--space-2));
-  }
-
-  :global(.widget-layout__scale-hint) {
-    min-height: var(--size-control);
   }
 
   .widget-layout__hint {
