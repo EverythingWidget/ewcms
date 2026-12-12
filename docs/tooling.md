@@ -104,7 +104,7 @@ bun run shot:clean
 - DPR 1 unless `--dpr`.
 
 **Chrome profile.** Every shot gives Chrome a profile folder of its own. A one-off shot removes
-its folder (`<tmp>/ewcms-shot-once-<pid>-…/`) when it exits. Shots of one mockup job share one
+its folder (`<tmp>/ewcms-once-…/`) when it exits. Shots of one mockup job share one
 profile (`<tmp>/ewcms-shot-job/`): pass `--keep-profile` on the job's first shot, later shots
 join it by themselves. **Last step of a mockup job, once the mockup is decided:**
 `bun run shot:clean` removes it.

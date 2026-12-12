@@ -23,13 +23,16 @@ export const READY = '[data-ready]';
  * com.google.Chrome.chrome_chrome_url_fetcher_.* folders), so every shot gives Chrome a profile
  * folder and a TMPDIR of its own, both inside one "shot root":
  *
- *   one-off shot   <tmp>/ewcms-shot-once-<pid>-XXXXXX/   removed when the shot closes
+ *   one-off shot   <tmp>/ewcms-once-XXXXXX/   removed when the shot closes; its pid is in
+ *                                             the file pid inside it
  *   mockup job     <tmp>/ewcms-shot-job-<name>-<hash>/   kept and reused by every later shot until
  *                                                        `bun run shot:clean`
  *
  * A shot is part of the mockup job when it gets --keep-profile or the job root already exists.
  */
-export const ONCE_PREFIX = 'ewcms-shot-once-';
+// Short names keep Chrome's connection file (<root>/t/org.chromium.Chromium.XXXXXX/SingletonSocket) under the socket path limit (108 characters on Linux, 104 on a Mac).
+export const ONCE_PREFIX = 'ewcms-once-';
+const OLD_ONCE_PREFIX = 'ewcms-shot-once-';
 // One job folder per mockup copy or agent: named by EWCMS_SHOT_JOB, else by the folder the shot
 // runs in (its standing clone), so two agents never share or delete each other's profile or tmp.
 export const jobRoot = () => {
@@ -47,13 +50,29 @@ export const pidAlive = (pid) => {
 };
 
 /** One-off roots of shots whose process is gone (killed with SIGKILL, say). */
-function removeOrphanRoots() {
+/** The one-off roots in os.tmpdir() whose shot is gone: [folder, name]. An old-style
+ * ewcms-shot-once-<pid>-… root carries its pid in its name; a new one in its pid file. A new
+ * root with no pid file is gone too. */
+export function orphanRoots() {
+  const found = [];
   for (const name of fs.readdirSync(os.tmpdir())) {
-    if (!name.startsWith(ONCE_PREFIX)) continue;
-    const pid = Number(name.slice(ONCE_PREFIX.length).split('-')[0]);
-    if (pid && !pidAlive(pid))
-      fs.rmSync(path.join(os.tmpdir(), name), { recursive: true, force: true });
+    const dir = path.join(os.tmpdir(), name);
+    let pid;
+    if (name.startsWith(OLD_ONCE_PREFIX)) pid = Number(name.slice(OLD_ONCE_PREFIX.length).split('-')[0]);
+    else if (name.startsWith(ONCE_PREFIX)) {
+      try {
+        pid = Number(fs.readFileSync(path.join(dir, 'pid'), 'utf8'));
+      } catch {
+        pid = 0;
+      }
+    } else continue;
+    if (!pid || !pidAlive(pid)) found.push([dir, name]);
   }
+  return found;
+}
+
+function removeOrphanRoots() {
+  for (const [dir] of orphanRoots()) fs.rmSync(dir, { recursive: true, force: true });
 }
 
 const rmAll = (dirs) => {
@@ -78,9 +97,10 @@ export async function openShot({ width, height, dpr = 1, keepProfile = false, ke
   const inJob = keepProfile || fs.existsSync(job);
   const root = inJob
     ? job
-    : fs.mkdtempSync(path.join(os.tmpdir(), `${ONCE_PREFIX}${process.pid}-`));
+    : fs.mkdtempSync(path.join(os.tmpdir(), ONCE_PREFIX));
+  if (!inJob) fs.writeFileSync(path.join(root, 'pid'), String(process.pid));
   const profile = path.join(root, 'profile');
-  const tmp = path.join(root, 'tmp');
+  const tmp = path.join(root, 't');
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(profile, { recursive: true });
   fs.mkdirSync(tmp, { recursive: true });

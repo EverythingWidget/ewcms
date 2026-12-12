@@ -7,9 +7,8 @@
  *   bun run shot:clean
  */
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { jobRoot, ONCE_PREFIX, pidAlive } from './shot.mjs';
+import { jobRoot, orphanRoots } from './shot.mjs';
 import { stopKeptChrome } from '../test/helpers/browser-server.mjs';
 
 const removed = [];
@@ -19,13 +18,8 @@ if (fs.existsSync(job)) {
   fs.rmSync(job, { recursive: true, force: true, maxRetries: 5 });
   removed.push(job);
 }
-for (const name of fs.readdirSync(os.tmpdir())) {
-  if (!name.startsWith(ONCE_PREFIX)) continue;
-  const pid = Number(name.slice(ONCE_PREFIX.length).split('-')[0]);
-  if (!pid || !pidAlive(pid)) {
-    const dir = path.join(os.tmpdir(), name);
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
-    removed.push(dir);
-  }
+for (const [dir] of orphanRoots()) {
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  removed.push(dir);
 }
 console.log(removed.length ? `removed:\n${removed.join('\n')}` : 'nothing to clean');

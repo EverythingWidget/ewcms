@@ -12,7 +12,7 @@ import { tempDir } from '../helpers/temp-dir.mjs';
 const root = path.resolve(import.meta.dirname, '../..');
 const shotModule = path.join(root, 'scripts/shot.mjs');
 
-const PROFILE_DIRS = /^(ewcms-shot-|com\.google\.Chrome|playwright[-_]|mock-chrome-)/;
+const PROFILE_DIRS = /^(ewcms-shot-|ewcms-once-|com\.google\.Chrome|playwright[-_]|mock-chrome-)/;
 const profileDirs = (tmp) =>
   fs
     .readdirSync(tmp)
