@@ -209,12 +209,22 @@ export async function browserFile() {
 /** The run's Chrome. Use browser.newContext()/newPage() and close those, never the browser. */
 export { sharedBrowser };
 
+/**
+ * The port from the dev server's "Local: http://localhost:<port>/" line, or undefined. Colour
+ * codes are stripped first: on Windows, Vite colours its output even when it is piped (#115).
+ */
+export function portFromOutput(out) {
+  const plain = out.replace(new RegExp(`${String.fromCharCode(27)}[[0-9;]*m`, 'g'), '');
+  return /Local:\s+http:\/\/localhost:(\d+)\//.exec(plain)?.[1];
+}
+
 /** Starts `ewcms dev` on `root` on a free port. Returns { url, stop }. */
 export async function devServer(root) {
   const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', 'auto'], {
     cwd: repo,
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
+    env: { ...process.env, NO_COLOR: '1' }, // #115: no colour codes around the URL
   });
   let out = '';
   dev.stdout.on('data', (d) => (out += d));
@@ -223,7 +233,7 @@ export async function devServer(root) {
   dev.on('exit', () => (exited = true));
   const stop = () => stopTree(dev.pid);
   for (let i = 0; i < 600; i++) {
-    const port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
+    const port = portFromOutput(out);
     if (port) return { url: `http://localhost:${port}`, stop };
     if (exited) break;
     await sleep(100);

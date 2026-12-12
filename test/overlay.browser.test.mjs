@@ -3,12 +3,11 @@
 /* global document, getComputedStyle */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { browserPath } from '../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
-import { stopTree } from './helpers/browser-server.mjs';
+import { devServer } from './helpers/browser-server.mjs';
 
 // In a real browser, on a copy of fixture site-b: the About page's Text wdg-ab0h (column 60,
 // span 50). The selection label reads "<span>×<height> · <row>×<column>", the grid placement.
@@ -18,23 +17,12 @@ let port;
 before(async () => {
   rmSync(SITE, { recursive: true, force: true });
   cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
-  dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', SITE, '--port', 'auto'], {
-    cwd: fileURLToPath(new URL('..', import.meta.url)),
-    stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true,
-  });
-  let out = '';
-  dev.stdout.on('data', (d) => (out += d));
-  dev.stderr.on('data', (d) => (out += d));
-  for (let i = 0; i < 240 && !port; i++) {
-    port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
-    if (!port) await new Promise((r) => setTimeout(r, 250));
-  }
-  if (!port) throw new Error(`dev server did not start:\n${out}`);
+  dev = await devServer(SITE); // #115: colours off, colour codes stripped before the port is read
+  port = new URL(dev.url).port;
 });
 after(() => {
   try {
-    stopTree(dev.pid);
+    dev.stop();
   } catch {
     // already gone
   }

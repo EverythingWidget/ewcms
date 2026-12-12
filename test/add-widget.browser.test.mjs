@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { browserPath } from '../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
-import { stopTree } from './helpers/browser-server.mjs';
+import { devServer } from './helpers/browser-server.mjs';
 
 // In a real browser, on a copy of fixture site-b: on the About page, right after a Text is made
 // taller (so the preview still has to catch up), a Button is added to its section. It goes below
@@ -12,27 +12,14 @@ import { stopTree } from './helpers/browser-server.mjs';
 const SITE = fileURLToPath(new URL('../node_modules/.ewcms-96-add-site/', import.meta.url));
 
 test('in the browser: a widget added right after an edit goes below the widgets as they show now', { timeout: 90000 }, async () => {
-  const { spawn } = await import('node:child_process');
   const { cpSync, rmSync } = await import('node:fs');
   const { chromium } = await import('playwright');
   rmSync(SITE, { recursive: true, force: true });
   cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
-  const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', SITE, '--port', 'auto'], {
-    cwd: fileURLToPath(new URL('..', import.meta.url)),
-    stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true,
-  });
-  let out = '';
-  dev.stdout.on('data', (d) => (out += d));
-  dev.stderr.on('data', (d) => (out += d));
+  const dev = await devServer(SITE); // #115: colours off, colour codes stripped before the port is read
   let browser;
   try {
-    let port;
-    for (let i = 0; i < 240 && !port; i++) {
-      port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
-      if (!port) await new Promise((r) => setTimeout(r, 250));
-    }
-    if (!port) throw new Error(`dev server did not start:\n${out}`);
+    const port = new URL(dev.url).port;
     browser = await chromium.launch({
       executablePath: browserPath(),
     });
@@ -86,7 +73,7 @@ test('in the browser: a widget added right after an edit goes below the widgets 
   } finally {
     await browser?.close();
     try {
-      stopTree(dev.pid);
+      dev.stop();
     } catch {
       // already gone
     }

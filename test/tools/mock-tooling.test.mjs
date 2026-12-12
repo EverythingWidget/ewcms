@@ -16,7 +16,7 @@ import { numberArg } from '../../scripts/shot.mjs';
 import { parseArgs } from '../../scripts/editor-shot.mjs';
 import { SAMPLE_FILES } from '../../sandbox/kit/sample.js';
 import { tempDir } from '../helpers/temp-dir.mjs';
-import { stopTree } from '../helpers/browser-server.mjs';
+import { portFromOutput, stopTree } from '../helpers/browser-server.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -675,7 +675,7 @@ test(
     const dev = spawn(
       'bun',
       [path.join(root, 'bin/ewcms.mjs'), 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto'],
-      { cwd: tmp, stdio: ['ignore', 'pipe', 'pipe'], detached: true },
+      { cwd: tmp, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, NO_COLOR: '1' } }, // #115
     );
     devServers.add(dev.pid);
     let out = '';
@@ -684,7 +684,7 @@ test(
     try {
       let port;
       for (let i = 0; i < 200 && !port; i++) {
-        port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
+        port = portFromOutput(out);
         if (!port) await new Promise((r) => setTimeout(r, 250));
       }
       assert.ok(port, `the dev server printed its URL:\n${out}`);
@@ -746,6 +746,7 @@ test(
         cwd: root,
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true,
+        env: { ...process.env, NO_COLOR: '1' }, // #115: no colour codes around the URL
       },
     );
     devServers.add(dev.pid);
@@ -755,7 +756,7 @@ test(
     try {
       let port;
       for (let i = 0; i < 200 && !port; i++) {
-        port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
+        port = portFromOutput(out);
         if (!port) await new Promise((r) => setTimeout(r, 250));
       }
       assert.ok(port, `the dev server printed its URL:\n${out}`);
