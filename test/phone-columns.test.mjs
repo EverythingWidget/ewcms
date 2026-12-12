@@ -10,6 +10,7 @@ import { newWidget, newSection, renderSections } from '../src/render/layout/inde
 import { checkContent } from '../src/render/validate.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { browserPath } from '../scripts/browser-path.mjs';
 
 const base = loadContent(SITE_A);
 
@@ -72,7 +73,7 @@ const LIST_PAGE = 'content/en/pages/pag-yzuw.json';
 test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 3 shows 3', { timeout: 90000 }, async () => {
   const { spawn } = await import('node:child_process');
   const { cpSync, rmSync, readFileSync, writeFileSync } = await import('node:fs');
-  const { chromium } = await import('playwright-core');
+  const { chromium } = await import('playwright');
   rmSync(SITE, { recursive: true, force: true });
   cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, SITE, { recursive: true });
   const setPhone = (pc) => {
@@ -100,7 +101,7 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
     }
     if (!port) throw new Error(`dev server did not start:\n${out}`);
     browser = await chromium.launch({
-      ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+      executablePath: browserPath(),
     });
     const columns = async (pc, width) => {
       setPhone(pc);

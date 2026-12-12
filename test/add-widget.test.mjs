@@ -6,6 +6,7 @@ import { addSection, addWidget, duplicateWidgets } from '../src/editor/layout-op
 import { COLS, baseOf, settledAreas } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
 import { cleanup, loadModule } from './helpers/dom.mjs';
+import { browserPath } from '../scripts/browser-path.mjs';
 
 const F = 'pages/pag-home.json';
 const fresh = () => {
@@ -184,7 +185,7 @@ const SITE = new URL('../node_modules/.ewcms-96-add-site/', import.meta.url).pat
 test('in the browser: a widget added right after an edit goes below the widgets as they show now', { timeout: 90000 }, async () => {
   const { spawn } = await import('node:child_process');
   const { cpSync, rmSync } = await import('node:fs');
-  const { chromium } = await import('playwright-core');
+  const { chromium } = await import('playwright');
   rmSync(SITE, { recursive: true, force: true });
   cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, SITE, { recursive: true });
   const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', SITE, '--port', 'auto'], {
@@ -204,7 +205,7 @@ test('in the browser: a widget added right after an edit goes below the widgets 
     }
     if (!port) throw new Error(`dev server did not start:\n${out}`);
     browser = await chromium.launch({
-      ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+      executablePath: browserPath(),
     });
     const p = await browser.newPage({ viewport: { width: 1400, height: 900 } });
     await p.goto(`http://localhost:${port}/about/?edit`, { waitUntil: 'networkidle' });

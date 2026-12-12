@@ -1,5 +1,5 @@
 /**
- * Screenshots with the Playwright library on the installed Chrome (#30): the one launch, wait
+ * Screenshots with the Playwright library on its bundled Chromium (#30, #109): the one launch, wait
  * and capture that scripts/mock.mjs (sandbox mocks) and scripts/editor-shot.mjs (the real
  * editor) share.
  *
@@ -7,9 +7,10 @@
  * once drawn with the fonts in, "failed" when they can't be shot. waitReady() waits for it while
  * the page is loading (a cold dev server that compiles for a minute is simply waited for), and
  * throws, naming the page's console errors, when nothing has loaded for a minute.
- * Chrome: CHROME, else Playwright's "chrome" channel (the installed Google Chrome).
+ * Browser: CHROME, else Playwright's bundled Chromium (scripts/browser-path.mjs).
  */
-import { chromium } from 'playwright-core';
+import { chromium } from 'playwright';
+import { browserPath } from './browser-path.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -107,7 +108,7 @@ export async function openShot({ width, height, dpr = 1, keepProfile = false, ke
     } else
       context = await chromium.launchPersistentContext(profile, {
         headless: true,
-        ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+        executablePath: browserPath(),
         viewport: { width, height },
         deviceScaleFactor: dpr,
         artifactsDir: tmp,

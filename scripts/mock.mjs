@@ -7,7 +7,7 @@
  * One name: <MOCK_DIR>/<name>.png (MOCK_DIR: default ../mocks, next to the checkout). Several:
  * stacked with their names in one PNG (<MOCK_DIR>/<first>+N.png, or --out). It reuses the dev server on MOCK_PORT (mock-api.mjs MOCK_PORT, 5199) or
  * starts one (left running for the next call), opens it in headless Chrome through the
- * Playwright library (scripts/shot.mjs; CHROME, else the installed Google Chrome), waits for the
+ * Playwright library (scripts/shot.mjs; CHROME, else Playwright's bundled Chromium), waits for the
  * mock's ready flag (#sandbox[data-ready], src/editor/lib/page-ready.js) and prints the PNG's path.
  * Scrollbars are hidden (they take no room) unless --scrollbars, or the mock exports
  * `scrollbars = true` from its <script module> (sandbox/main.js). A mock that exports

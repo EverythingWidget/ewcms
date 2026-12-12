@@ -74,6 +74,7 @@ moves its pin to `#vX.Y.Z` and runs `bun install`.
 
 ```bash
 bun install             # once; also turns on the pre-push hook (bun run lint && bun run test)
+                        # and downloads Playwright's Chromium, the browser for tests and shots (CHROME overrides)
 bun run test            # bun test --parallel (one file: bun test test/foo.test.mjs)
 bun run lint            # ESLint + Stylelint (bun run lint:fix fixes what it can)
 bun run dev             # ewcms dev for test/fixtures/site-b

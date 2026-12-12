@@ -73,8 +73,12 @@ Don't run the full suite yourself: the pre-push hook runs it. While working, run
 
 ## Screenshots
 
-`scripts/shot.mjs` takes screenshots with `playwright-core` on the installed Chrome (`CHROME`
-overrides). Both pages set a ready flag, `data-ready` on their root
+`scripts/shot.mjs` takes screenshots with `playwright` on its bundled Chromium, which
+`bun install` downloads (`playwright install chromium` in postinstall, kept in Playwright's
+cache). Tests and shots pick the browser in one place, `scripts/browser-path.mjs`: `CHROME` if
+set (an override only), else that Chromium. So every machine runs the same browser. If the
+browser can't start, the browser tests fail at once with a message naming its path. Shots taken
+with Chromium may differ by a few pixels from older shots taken with Chrome. Both pages set a ready flag, `data-ready` on their root
 (`src/editor/lib/page-ready.js`): `"ok"` once drawn with the fonts in, `"failed"` (with
 `data-ready-error`) when they can't be shot. The shot waits for it while the page is loading, so a
 cold dev server is simply waited for; a page that loads nothing for a minute (`EWCMS_SHOT_IDLE_MS`)

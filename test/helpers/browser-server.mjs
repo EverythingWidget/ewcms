@@ -14,7 +14,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { chromium } from 'playwright';
+import { browserPath, checkBrowser } from '../../scripts/browser-path.mjs';
 
 const self = fileURLToPath(import.meta.url);
 const repo = path.resolve(self, '../../..');
@@ -84,8 +85,16 @@ async function keepChrome(run, untilGone) {
   // Chrome itself, with a DevTools port, rather than Playwright's browser server: that server
   // closes Chrome when the client that started it is gone.
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-browser-profile-'));
+  const exe = browserPath();
+  const dir = untilGone ?? runDir;
+  let startError;
+  try {
+    checkBrowser(exe);
+  } catch (e) {
+    startError = e.message;
+  }
   const chrome = spawn(
-    process.env.CHROME || '/usr/bin/google-chrome',
+    exe,
     [
       '--headless=new',
       '--remote-debugging-port=0',
@@ -95,6 +104,11 @@ async function keepChrome(run, untilGone) {
       'about:blank',
     ],
     { stdio: 'ignore' },
+  );
+  chrome.on('error', (e) => (startError = `browser did not start: ${exe}: ${e.message}`));
+  chrome.on(
+    'exit',
+    (code) => (startError ??= `browser exited before it was ready (${code}): ${exe}`),
   );
   let port;
   const portFile = path.join(profile, 'DevToolsActivePort');
@@ -108,10 +122,18 @@ async function keepChrome(run, untilGone) {
         // not ready yet
       }
     }
+    if (startError) break;
     if (!port) await sleep(100);
   }
-  if (!port) throw new Error('Chrome did not start');
-  fs.writeFileSync(path.join(untilGone ?? runDir, 'ws'), port);
+  if (!port) {
+    // #109: tell the waiting file at once, with the reason
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'error'), startError ?? `browser did not start: ${exe}`);
+    chrome.kill('SIGTERM');
+    fs.rmSync(profile, { recursive: true, force: true });
+    process.exit(1);
+  }
+  fs.writeFileSync(path.join(dir, 'ws'), port);
   for (;;) {
     await sleep(300);
     if (untilGone ? !fs.existsSync(untilGone) : !alive(run)) break;
@@ -127,11 +149,13 @@ async function sharedBrowser() {
   if (browser?.isConnected()) return browser;
   fs.mkdirSync(runDir, { recursive: true });
   const wsFile = path.join(runDir, 'ws');
+  const errFile = path.join(runDir, 'error');
   // only one file starts the keeper
   let starter = false;
   try {
     fs.writeFileSync(path.join(runDir, 'keeper'), String(process.pid), { flag: 'wx' });
     starter = true;
+    fs.rmSync(errFile, { force: true }); // left by an earlier run with the same pid
   } catch (e) {
     if (e.code !== 'EEXIST') throw e;
   }
@@ -148,6 +172,7 @@ async function sharedBrowser() {
       browser = await chromium.connectOverCDP(ws);
       return browser;
     }
+    if (fs.existsSync(errFile)) throw new Error(fs.readFileSync(errFile, 'utf8').trim());
     await sleep(100);
   }
   throw new Error('the shared Chrome did not start');
@@ -227,8 +252,10 @@ if (
  */
 export async function keptChrome(dir) {
   const wsFile = path.join(dir, 'ws');
+  const errFile = path.join(dir, 'error');
   const read = () => (fs.existsSync(wsFile) ? fs.readFileSync(wsFile, 'utf8').trim() : '');
   if (!read()) {
+    fs.rmSync(errFile, { force: true });
     fs.mkdirSync(dir, { recursive: true });
     const keeperFile = path.join(dir, 'keeper');
     let starter = false;
@@ -255,6 +282,11 @@ export async function keptChrome(dir) {
   }
   for (let i = 0; i < 600; i++) {
     if (read()) return read();
+    if (fs.existsSync(errFile)) {
+      const msg = fs.readFileSync(errFile, 'utf8').trim();
+      fs.rmSync(dir, { recursive: true, force: true });
+      throw new Error(msg);
+    }
     await sleep(100);
   }
   throw new Error('the kept Chrome did not start');
