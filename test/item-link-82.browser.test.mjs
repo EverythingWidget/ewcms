@@ -5,6 +5,7 @@
 // letter per line. In a real browser (Chrome), on a copy of fixture site-b with a Card template
 // (clickable) holding a title, facts and a View button: with Item's link the item's grid holds the
 // same widgets, at the same places, as without it, and the title is as wide as the item.
+// (The Button's settings, the Link picker and its help are in test/item-link-82.test.mjs.)
 /* global document, getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -89,61 +90,6 @@ test(
       assert.equal(on.listKids, 1, 'no stray copy of the item in the List');
       assert.deepEqual(on.gridKids, off.gridKids);
       assert.deepEqual(on.places, off.places);
-    } finally {
-      await context.close();
-    }
-  },
-);
-
-test(
-  '#82: the template Button has no "Opens the item\'s page" switch; the Link picker offers Item\'s link and the help follows it',
-  { timeout: 60000 },
-  async () => {
-    const browser = await sharedBrowser();
-    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
-    try {
-      const page = await context.newPage();
-      await page.goto(`${dev.url}/__template/tpl-card/?edit`, { waitUntil: 'networkidle' });
-      await page.getByText('Edit', { exact: true }).click();
-      const frame = () => page.frames().find((f) => f.url().includes('draft='));
-      await frame().waitForSelector('[data-tw="wdg-view"]');
-      await frame().click('[data-tw="wdg-view"]');
-      await page.locator('button[aria-label="Widget settings of Button"]').click();
-      const picker = page.locator('[role=combobox][aria-label="Link: its value"]');
-      await picker.waitFor();
-      const linkField = () =>
-        picker.evaluate((c) => {
-          const f = c.closest('.field');
-          return {
-            text: f.innerText.replace(/\s+/g, ' ').trim(),
-            disabled: c.disabled || c.getAttribute('aria-disabled') === 'true',
-            switches: [...f.parentElement.querySelectorAll('[role=switch], input[type=checkbox]')]
-              .length,
-          };
-        });
-      const pick = async (label) => {
-        await picker.click();
-        await page.locator('[role=option]').filter({ hasText: label }).first().click();
-        await page.waitForTimeout(400);
-      };
-      const shown = async () =>
-        frame().evaluate(() => {
-          const btn = document.querySelector('[data-tw="wdg-view"] .btn');
-          return btn?.tagName;
-        });
-
-      const start = await linkField();
-      assert.equal(start.switches, 0, 'no switch in the Button settings');
-      assert.equal(start.disabled, false, 'the Link picker stays on');
-      assert.equal(start.text, 'Link Item’s link It opens the item’s page');
-
-      await pick('None');
-      assert.equal((await linkField()).text, 'Link Property A property: {url}');
-
-      await pick('Item’s link');
-      assert.equal((await linkField()).text, 'Link Item’s link It opens the item’s page');
-      // picked again: the Button is a real link to the item's page, above the item's stretched link
-      assert.equal(await shown(), 'A');
     } finally {
       await context.close();
     }

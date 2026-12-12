@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget, setWidget } from '../src/editor/layout-ops.js';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
+import { mountToolbar } from './helpers/toolbar-mount.mjs';
 
 let mount, flushSync, WidgetLayout;
 before(async () => {
@@ -107,4 +108,37 @@ test('the Layout tab offers no Shrink to fit', () => {
   const { target } = setup();
   assert.doesNotMatch(target.textContent, /Shrink to fit/);
   assert.equal(target.querySelector('[aria-label="Shrink to fit"]'), null);
+});
+
+// #103 (moved from size-toolbar-103.browser): the toolbar of a Text being edited
+test('the text toolbar of a Text being edited offers these buttons: Full-width line and Auto height among them', async () => {
+  const t = await mountToolbar({ path: '/about/', id: 'wdg-ab7l', rich: {} });
+  const labels = [...t.target.querySelectorAll('.widget-toolbar__bar button')].map(
+    (b) => b.getAttribute('aria-label') || b.textContent.trim(),
+  );
+  assert.deepEqual(labels, [
+    'Style: Paragraph',
+    'Full-width line',
+    'Bulleted list',
+    'Numbered list',
+    'Bold',
+    'Italic',
+    'Link',
+    'Property',
+    'Auto height',
+    'About Size',
+    'About the grid',
+  ]);
+});
+
+test('Full-width line turns the caret’s line into a line that fills the width, and back', async () => {
+  const t = await mountToolbar({ path: '/about/', id: 'wdg-ab7l', rich: {} });
+  const fit = () => t.q('[aria-label="Full-width line"]');
+  assert.equal(fit().getAttribute('aria-pressed'), 'false');
+  t.click(fit());
+  assert.equal(t.bodyOf()[0].fit, true, 'the line is a full-width line');
+  assert.equal(fit().getAttribute('aria-pressed'), 'true');
+  t.click(fit());
+  assert.notEqual(t.bodyOf()[0].fit, true, 'and the next click puts it back');
+  assert.equal(fit().getAttribute('aria-pressed'), 'false');
 });

@@ -1,6 +1,6 @@
 // #97: a Text's tokens name their own data. {title} is a field of the page's item, {people.@count}
 // is how many items a data set has, {people.noor-vermeer.role} is a field of one named item.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
@@ -11,6 +11,7 @@ import { newSourceId } from '../src/editor/lib/source-edit.js';
 import { knownName, parseTyped, typedText } from '../src/render/layout/segments.js';
 import { typedProperty } from '../src/render/text.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { cleanup, mountInspector, mountToolbar } from './helpers/toolbar-mount.mjs';
 
 const content = loadContent(SITE_A);
 const { routes } = buildRoutes(content);
@@ -104,3 +105,79 @@ test('an item id or a data set id can never contain @', () => {
   assert.equal(newItemId('Noor@Vermeer'), 'noor-vermeer');
   assert.equal(newSourceId('Peo@ple'), 'peo-ple');
 });
+
+// #97 (moved from text-tokens-97.browser): the Property menu of the text toolbar and the Content
+// tab of a Text, mounted from the real components.
+const PAGE_ITEM = '/photography/people/noor-vermeer/';
+const hello404 = {
+  'pages/pag-078h.json': {
+    version: 1,
+    kind: 'page',
+    id: 'pag-078h',
+    meta: { title: 'Not found', description: 'Page not found.' },
+    sections: [{ id: 'sec-tk01', widgets: [{ id: 'wdg-tk01', type: 'text', body: [{ style: 'paragraph', text: [{ t: 'Hello' }] }] }] }],
+  },
+};
+const menu = async (opts) => {
+  const t = await mountToolbar({ ...opts, rich: {} });
+  t.click(t.q('.widget-toolbar__property'));
+  const pop = t.q('.widget-toolbar__pop');
+  const rows = (text) =>
+    [...pop.querySelectorAll('[role=menuitem]')].filter((r) => r.textContent.includes(text));
+  const back = (text) => [...pop.querySelectorAll('.widget-toolbar__back')].find((b) => b.textContent.trim() === text);
+  const pieces = () => t.bodyOf().flatMap((line) => line.text).filter((run) => run.property).map((run) => run.property);
+  return { ...t, pop, rows, back, pieces };
+};
+
+test('the Property menu on a page with an item: its fields, then Data sets; a data set opens to its count and items, an item to its fields; back rows go up', async () => {
+  const m = await menu({ path: PAGE_ITEM, id: 'wdg-uzz2' });
+  try {
+    assert.match(m.pop.textContent, /This page’s item · Noor Vermeer/i);
+    assert.equal(m.rows('{title}').length, 1);
+    assert.match(m.pop.textContent, /Data sets/i);
+    assert.equal(m.rows('people').length, 1);
+
+    m.click(m.rows('people')[0]);
+    assert.equal(m.rows('{people.@count}').length, 1);
+    assert.equal(m.rows('noor-vermeer').length, 1);
+    assert.match(m.pop.textContent, /Noor Vermeer/);
+
+    m.click(m.rows('noor-vermeer')[0]);
+    assert.equal(m.rows('{people.noor-vermeer.title}').length, 1);
+    assert.match(m.pop.textContent, /A property of Noor Vermeer/i);
+
+    // the back row goes up one level, twice back to the top
+    m.click(m.back('people › Noor Vermeer'));
+    assert.equal(m.rows('{people.@count}').length, 1);
+    m.click(m.back('people'));
+    assert.equal(m.rows('{title}').length, 1);
+
+    // picking a field puts it in the text as one property piece
+    const had = m.pieces().filter((p) => p === 'role').length;
+    m.click(m.rows('{role}')[0]);
+    assert.equal(m.pieces().filter((p) => p === 'role').length, had + 1);
+  } finally {
+    m.flushSync();
+  }
+});
+
+test('the Property menu on a page without an item: only the data sets; a data set count goes in as one property piece', async () => {
+  const m = await menu({ path: '/404/', id: 'wdg-tk01', files: hello404 });
+  assert.doesNotMatch(m.pop.textContent, /This page’s item/i);
+  assert.match(m.pop.textContent, /Data sets/i);
+  assert.equal(m.rows('people').length, 1);
+  m.click(m.rows('people')[0]);
+  m.click(m.rows('{people.@count}')[0]);
+  assert.deepEqual(m.pieces(), ['people.@count']);
+});
+
+test('the Content tab of a Text has no Source row; a List keeps its own', async () => {
+  const sourceRows = (t) =>
+    [...t.target.querySelectorAll('.field__label, label')].filter((l) => l.textContent.trim() === 'Source').length;
+  const text = await mountInspector({ path: PAGE_ITEM, id: 'wdg-uzz2' });
+  assert.equal(sourceRows(text), 0);
+  const list = await mountInspector({ path: PAGE_ITEM, id: 'wdg-j8hg' });
+  assert.ok(sourceRows(list) > 0, 'the List has a Source row');
+});
+
+after(cleanup);

@@ -1,5 +1,6 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// The preview overlay, in a real browser (moved out of overlay.test.mjs, #110).
+// The preview overlay, in a real browser (moved out of overlay.test.mjs, #110). (#109, CHROME
+// pointing to a missing file, is in test/browser-missing-109.test.mjs.)
 /* global document, getComputedStyle */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,19 +62,27 @@ test(
         const m = /^(\d+)×\S+ · \d+×(\d+)$/.exec(label ?? '');
         return m ? { span: +m[1], col: +m[2] } : null;
       };
+      // read `read` until `ok` likes it (the overlay redraws after each step), up to ten seconds
+      const until = async (read, ok) => {
+        let last;
+        for (const end = Date.now() + 10000; Date.now() < end; ) {
+          last = await read();
+          if (ok(last)) return last;
+          await p.waitForTimeout(50); // polling interval, not a wait for a result
+        }
+        return last;
+      };
       const drag = async (x, y, dx, during) => {
         await p.mouse.move(off.x + x, off.y + y);
         await p.mouse.down();
         for (let i = 1; i <= 10; i++) await p.mouse.move(off.x + x + (dx * i) / 10, off.y + y);
         if (during) await during();
         await p.mouse.up();
-        await p.waitForTimeout(600);
       };
 
       let r = await rect();
       await p.mouse.click(off.x + r.l + r.w / 2, off.y + r.t + r.h / 2);
-      await p.waitForTimeout(400);
-      const start = await place();
+      const start = await until(place, Boolean);
       assert.deepEqual(start, { span: 50, col: 60 }, 'the Text is selected');
 
       // drag it to the left by its body: while it moves, its handles are hidden; afterwards they show again
@@ -94,18 +103,21 @@ test(
       assert.equal(await handlesShown(), true, 'the selected widget shows its handles');
       r = await rect();
       await drag(r.l + r.w / 2, r.t + r.h / 2, -60, async () => {
-        await p.waitForTimeout(200);
-        assert.equal(await handlesShown(), false, 'handles hide while the widget moves');
+        assert.equal(
+          await until(handlesShown, (shown) => !shown),
+          false,
+          'handles hide while the widget moves',
+        );
       });
-      assert.equal(await handlesShown(), true, 'handles show again after the move');
-      const moved = await place();
+      assert.equal(await until(handlesShown, Boolean), true, 'handles show again after the move');
+      const moved = await until(place, (now) => now.col < start.col);
       assert.ok(moved.col < start.col, `dragged left: column ${start.col} → ${moved.col}`);
       assert.equal(moved.span, start.span, 'a move keeps its width');
 
       // drag its left edge further left: it grows to the left
       r = await rect();
       await drag(r.l + 1, r.t + r.h / 2, -60);
-      const resized = await place();
+      const resized = await until(place, (now) => now.span > moved.span);
       assert.ok(
         resized.span > moved.span,
         `left edge dragged: span ${moved.span} → ${resized.span}`,
@@ -115,39 +127,17 @@ test(
       // Esc during a drag puts it back where the drag started; the widget stays selected
       r = await rect();
       await drag(r.l + r.w / 2, r.t + r.h / 2, 60, async () => {
-        await p.waitForTimeout(200);
-        assert.notDeepEqual(await place(), resized, 'the drag is under way');
+        const under = await until(place, (now) => JSON.stringify(now) !== JSON.stringify(resized));
+        assert.notDeepEqual(under, resized, 'the drag is under way');
         await p.keyboard.press('Escape');
       });
-      assert.deepEqual(await place(), resized, 'Esc cancelled the drag');
+      assert.deepEqual(
+        await until(place, (now) => JSON.stringify(now) === JSON.stringify(resized)),
+        resized,
+        'Esc cancelled the drag',
+      );
     } finally {
       await browser.close();
     }
-  },
-);
-
-// #109: CHROME pointing to a missing file: the shared browser fails within seconds, naming the path.
-test(
-  '#109: with CHROME pointing to a missing file, the shared browser fails within seconds and names the path',
-  { timeout: 30000 },
-  async () => {
-    const { spawnSync } = await import('node:child_process');
-    const { fileURLToPath } = await import('node:url');
-    const missing = fileURLToPath(
-      new URL(`../node_modules/.ewcms-109-missing-chrome-${process.pid}`, import.meta.url),
-    );
-    const helper = new URL('./helpers/browser-server.mjs', import.meta.url).href;
-    const code = `const { sharedBrowser } = await import(${JSON.stringify(helper)}); try { await sharedBrowser(); console.log('STARTED'); } catch (e) { console.error('FAILED: ' + e.message); } process.exit(0);`;
-    const t0 = Date.now();
-    const r = spawnSync(process.execPath, ['-e', code], {
-      cwd: fileURLToPath(new URL('..', import.meta.url)),
-      env: { ...process.env, CHROME: missing },
-      encoding: 'utf8',
-      timeout: 25000,
-    });
-    const secs = (Date.now() - t0) / 1000;
-    assert.doesNotMatch(r.stdout, /STARTED/, 'no browser starts');
-    assert.ok(r.stderr.includes(missing), `the message names the path:\n${r.stderr}`);
-    assert.ok(secs < 10, `failed within seconds, took ${secs}s`);
   },
 );

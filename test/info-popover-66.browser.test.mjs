@@ -32,14 +32,8 @@ test(
       const p = await context.newPage();
       await p.goto(`${dev.url}/?edit`);
       await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-      await p.evaluate(() => {
-        const main = [...document.scripts]
-          .map((s) => s.src)
-          .find((s) => s.endsWith('/src/editor/main.js'));
-        return import(main.replace(/main\.js$/, 'svelte/dialogs/dialogs.svelte.js')).then((m) =>
-          m.openSources({}),
-        );
-      });
+      // open the Sources window from the Areas list, as a user does
+      await p.locator('.list-item-row__main', { hasText: 'Sources' }).first().click();
       const info = p.locator('dialog.sources-dialog [aria-label="About Sources"]');
       await info.waitFor();
       await info.click();

@@ -1,10 +1,12 @@
 // Add widget: where a new widget goes and its size (Auto or rows); the add waits for the preview.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget, duplicateWidgets } from '../src/editor/layout-ops.js';
 import { COLS, baseOf, settledAreas } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
+import { templateFile } from '../src/render/files.js';
 import { cleanup, loadModule } from './helpers/dom.mjs';
 
 const F = 'pages/pag-home.json';
@@ -174,4 +176,77 @@ test('the widget pop-up stays closed after the user closes it (F14, F30)', async
   } finally {
     cleanup();
   }
+});
+
+// #102 (moved from add-end-102.browser): a new widget is added at the end of the reading list,
+// below the lowest widget as shown on Desktop, whichever view the preview is in; on phones, below
+// the lowest phone widget when the section has a phone layout of its own. No other widget changes.
+const fixturePage = (name) =>
+  JSON.parse(readFileSync(new URL(`./fixtures/site-b/content/en/pages/${name}.json`, import.meta.url), 'utf8'));
+const loadPage = (name) => {
+  const store = createStore();
+  store.load({ [F]: fixturePage(name) });
+  return store;
+};
+const sectionOf = (store, at = 0) => store.current[F].sections[at];
+const rowsOf = (store, at, phone) =>
+  Object.fromEntries([...settledAreas(sectionOf(store, at).widgets, phone).entries()].map(([id, a]) => [id, a]));
+
+test('adding a Text while the preview is on Phone: it follows the lowest widget as shown on Desktop and on Phone, last in the list', () => {
+  const store = loadPage('pag-lyos');
+  const before = structuredClone(sectionOf(store).widgets);
+  // as the preview shows them: a Button much taller than stored is the lowest on Desktop, another on Phone
+  const shown = { 'wdg-ab5i': { row: 40, rows: 30 }, 'wdg-ab2f': { row: 30, rows: 5 }, 'wdg-ab6y': { row: 38, rows: 2 } };
+  const shownPhone = { 'wdg-ab4e': { row: 90, rows: 12 }, 'wdg-ab6y': { row: 60, rows: 4 } };
+  const added = addWidget(store, F, 0, 'text', { shown, shownPhone });
+  const list = sectionOf(store).widgets;
+  assert.equal(list.at(-1).id, added.id, 'last in the section list');
+  assert.deepEqual(baseOf(added).link, { to: 'wdg-ab5i', gap: 0 }, 'directly below the lowest widget on Desktop');
+  assert.deepEqual(added.layout.phone.link, { to: 'wdg-ab4e', gap: 0 }, 'and below the lowest on Phone');
+  assert.deepEqual(list.slice(0, -1), before, 'no other widget changes');
+  assert.deepEqual(checkContent(F, store.current[F]), []);
+});
+
+test('adding on Desktop in a section without a phone layout of its own: the new widget is last on Phone too', () => {
+  const store = loadPage('pag-boha');
+  const at = 1; // the section with wdg-9phu
+  const others = sectionOf(store, at).widgets.map((w) => w.id);
+  const before = structuredClone(sectionOf(store, at).widgets);
+  const added = addWidget(store, F, at, 'text', { shown: { 'wdg-9phu': { row: 1, rows: 6 } } });
+  const list = sectionOf(store, at).widgets;
+  assert.equal(list.at(-1).id, added.id, 'last in the section list');
+  assert.equal(added.layout.phone, undefined, 'it has no phone layout of its own either');
+  const phone = rowsOf(store, at, true);
+  for (const id of others) assert.ok(phone[added.id].row > phone[id].row, `${added.id} is below ${id} on Phone`);
+  assert.deepEqual(list.slice(0, -1), before, 'no other widget changes');
+});
+
+test('adding a widget in a template while the preview is on Phone: it follows the lowest widget as shown on Desktop', () => {
+  const file = templateFile('tpl-t102');
+  const store = createStore();
+  const text = (id, extra) => ({ id, type: 'text', body: [{ style: 'paragraph', text: [{ t: id }] }], ...extra });
+  store.load({
+    [file]: {
+      version: 1,
+      kind: 'template',
+      name: 'Card',
+      sections: [
+        {
+          id: 'sec-t102',
+          widgets: [
+            text('wdg-t1a1', { layout: { base: { col: 1, span: 120, row: 1 } } }),
+            text('wdg-t1a2', { layout: { base: { col: 1, span: 120, link: { to: 'wdg-t1a1', gap: 2 } } } }),
+          ],
+        },
+      ],
+    },
+  });
+  const before = structuredClone(store.current[file].sections[0].widgets);
+  const shown = { 'wdg-t1a1': { row: 1, rows: 4 }, 'wdg-t1a2': { row: 7, rows: 3 } };
+  const shownPhone = { 'wdg-t1a1': { row: 1, rows: 9 }, 'wdg-t1a2': { row: 12, rows: 6 } };
+  const added = addWidget(store, file, 0, 'text', { shown, shownPhone });
+  const list = store.current[file].sections[0].widgets;
+  assert.equal(list.at(-1).id, added.id);
+  assert.deepEqual(baseOf(added).link, { to: 'wdg-t1a2', gap: 0 });
+  assert.deepEqual(list.slice(0, -1), before, 'no other widget changes');
 });

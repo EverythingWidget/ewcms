@@ -3,8 +3,9 @@
 // the row it sits at, and a row an old file still holds on a follower is ignored.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
-import { linkWidget, placeWidget, removeWidget } from '../src/editor/layout-ops.js';
+import { linkWidget, placeWidget, removeWidget, removeWidgets } from '../src/editor/layout-ops.js';
 import { rowsOf, settledAreas, widgetVars } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
 
@@ -121,4 +122,78 @@ test('removing a leader frees its followers where they are', () => {
   assert.equal('link' in b.layout.base, false);
   assert.equal(b.layout.base.row, at);
   assert.equal(rowOf(store, 'wdg-bbbb'), at);
+});
+
+// #101 (moved from delete-jump-101.browser): deleting never moves another widget, in either view.
+// The About section of fixture site-b; `shown` hands the
+// editor the rows the preview shows, for Desktop and for Phone, whichever view is open.
+const aboutWidgets = () => {
+  const page = JSON.parse(
+    readFileSync(new URL('./fixtures/site-b/content/en/pages/pag-lyos.json', import.meta.url), 'utf8'),
+  );
+  return page.sections[0].widgets;
+};
+// the preview shows every widget a few rows lower than its stored heights settle them
+const shownOf = (store, phone) =>
+  Object.fromEntries(
+    [...settledAreas(widgets(store), phone).entries()].map(([id, a]) => [id, { row: a.row + (phone ? 2 : 3), rows: a.rows }]),
+  );
+const rowsIn = (store, phone) =>
+  Object.fromEntries([...settledAreas(widgets(store), phone).entries()].map(([id, a]) => [id, a.row]));
+
+const CASES = [
+  ['a leader', ['wdg-ab0h']],
+  ['two selected widgets, one following the other', ['wdg-ab0h', 'wdg-ab1t']],
+  ['a widget in the middle of a chain', ['wdg-ab1t']],
+];
+for (const [name, gone] of CASES) {
+  test(`deleting ${name}: every remaining widget stays where it was shown, on Desktop and on Phone`, () => {
+    const store = load(aboutWidgets());
+    const shown = { shown: shownOf(store, false), shownPhone: shownOf(store, true) };
+    const desktop = rowsIn(store, false);
+    const beforeLayout = Object.fromEntries(widgets(store).map((w) => [w.id, structuredClone(w.layout)]));
+    if (gone.length === 1) removeWidget(store, F, 0, widgets(store).findIndex((w) => w.id === gone[0]), shown);
+    else removeWidgets(store, F, 0, gone, shown);
+    for (const id of Object.keys(desktop)) {
+      if (gone.includes(id)) {
+        assert.equal(byId(store, id), undefined, `${id} is deleted`);
+        continue;
+      }
+      // the editor stores what keeps it still: a freed follower the row the preview shows (no
+      // link), every other widget its link and place as they were
+      for (const [view, shownRows] of [['base', shown.shown], ['phone', shown.shownPhone]]) {
+        const was = beforeLayout[id][view];
+        const now = byId(store, id).layout[view];
+        const freed = gone.includes(was.link?.to);
+        assert.equal(now.link?.to, freed ? undefined : was.link?.to, `${id} link (${view})`);
+        assert.equal(now.col, was.col, `${id} column (${view})`);
+        if (freed) assert.equal(now.row, shownRows[id].row, `${id} stays at its shown row (${view})`);
+        else if (!was.link) assert.equal(now.row, was.row, `${id} row (${view})`);
+      }
+    }
+    assert.deepEqual(checkContent(F, store.current[F]), []);
+  });
+}
+
+test('a follower freed by a delete takes the row the preview shows, not the row it was stored at', () => {
+  const store = load(aboutWidgets());
+  const stored = rowsIn(store, false)['wdg-ab1t'];
+  const shown = { shown: { 'wdg-ab1t': { row: stored + 7, rows: 9 } }, shownPhone: { 'wdg-ab1t': { row: 31, rows: 9 } } };
+  removeWidget(store, F, 0, widgets(store).findIndex((w) => w.id === 'wdg-ab0h'), shown);
+  const freed = byId(store, 'wdg-ab1t').layout;
+  assert.equal(freed.base.row, stored + 7);
+  assert.equal(freed.base.link, undefined);
+  assert.equal(freed.phone.row, 31);
+});
+
+test('Undo of a delete brings the widget back and its follower is linked to it again', () => {
+  const store = load(aboutWidgets());
+  const before = structuredClone(widgets(store));
+  const shown = { shown: shownOf(store, false), shownPhone: shownOf(store, true) };
+  removeWidget(store, F, 0, widgets(store).findIndex((w) => w.id === 'wdg-ab0h'), shown);
+  assert.equal(byId(store, 'wdg-ab0h'), undefined);
+  assert.equal(store.undo(), true);
+  assert.ok(byId(store, 'wdg-ab0h'), 'the widget is back');
+  assert.deepEqual(byId(store, 'wdg-ab1t').layout.base.link, { to: 'wdg-ab0h', gap: 3 });
+  assert.deepEqual(widgets(store), before);
 });
