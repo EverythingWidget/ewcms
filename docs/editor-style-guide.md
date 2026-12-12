@@ -281,7 +281,7 @@ caret, crumbs…, 26 files).
 
 Five letter-spacing values are in use: 0.02em, 0.04em, 0.06em, 0.08em and 0.1em (`--ls-*`).
 Tabs, segments and buttons keep their own uppercase with `--ls-06` (0.06em). Not headings, left as
-they are: the Position picker's control (`--ls-04`), the hex input's uppercase, and small
+they are: the Placement picker's control (`--ls-04`), the hex input's uppercase, and small
 non-uppercase letter-spacing (`--ls-04`, `--ls-02`). Guard: `test/editor-controls-63.test.mjs`.
 
 Before #63 there were 11+ combinations:
@@ -418,7 +418,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
   (back), `xmark` (close), `rotate-left` (reset, undo), `chevron-right` (caret, open row),
   `grip-vertical` (drag), `eye` / `eye-slash`, `lock`, `location-crosshairs` (locate), `ellipsis`
   (more), `circle-info` (i).
-- Six components draw inline `<svg>`: Position, PopupConnector, SectionIcon, SiteSettingsPanel,
+- Six components draw inline `<svg>`: PlacementPicker, PopupConnector, SectionIcon, SiteSettingsPanel,
   EasePicker and WidgetLayout.
 
 - **⚑ Variants: how an icon name is passed.** `Button icon="plus"` (no prefix) vs `ExplorerHead`

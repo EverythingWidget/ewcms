@@ -15,7 +15,7 @@
   import Select from '../controls/Select.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { countGroups } from '../../property-groups.js';
-  import Position from './Position.svelte';
+  import PlacementPicker from './PlacementPicker.svelte';
   import Slider from '../controls/Slider.svelte';
   import { fallback, openMedia, imageLine, thumbUrl, media } from '../state/media.svelte.js';
   import { editorName, imageKeys, imageName } from '../../lib/editor-name.js';
@@ -386,7 +386,7 @@
       onchange={put}
     />
   {:else if type === 'spot'}
-    <Position {options} value={own} {unset} {label} id={uid} {onfocus} onchange={put} />
+    <PlacementPicker {options} value={own} {unset} {label} id={uid} {onfocus} onchange={put} />
   {:else if type === 'slider'}
     <Slider value={own} {min} {max} {step} {unit} {label} id={uid} {disabled} {onfocus} onvalue={put} />
   {:else if type === 'select'}

@@ -92,8 +92,9 @@ export async function mountToolbar({ path, id, files = {}, rich = null }) {
 }
 
 /** The widget's settings (the Content tab and the Layout tab) of widget `id`, as the popup shows them. */
-export async function mountInspector({ path, id, files = {} }) {
+export async function mountInspector({ path, id, files = {}, doc = null }) {
   const { store, live, file, bridge } = await site({ path, id, files });
+  bridge.doc = doc;
   const { ui } = await loadModule('state/ui.svelte.js');
   Object.assign(globalThis, {
     innerWidth: 1280,
@@ -114,5 +115,5 @@ export async function mountInspector({ path, id, files = {} }) {
   document.body.append(target);
   mount(Component, { target, props: { bare: true, g, live, bridge, sourceIds: [], onsource: () => {}, onback: () => {} } });
   flushSync();
-  return { target, store, live, ui, flushSync };
+  return { target, store, live, ui, bridge, flushSync };
 }

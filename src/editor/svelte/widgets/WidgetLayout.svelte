@@ -9,7 +9,7 @@
   import { nameOf } from '../fields/content-groups.js';
   import { ui } from '../state/ui.svelte.js';
   import Popover from '../controls/Popover.svelte';
-  import Position from '../fields/Position.svelte';
+  import PlacementPicker from '../fields/PlacementPicker.svelte';
   import { fillOf, placeOfBox, placementOf, placesOf } from '../../../render/layout/place.js';
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
@@ -17,6 +17,7 @@
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import {
     boxLabels,
+    widgetTabOf,
     choiceValue,
     layoutOptions,
     layoutParts,
@@ -42,12 +43,18 @@
   });
 
   const phoneView = $derived(ui.viewport === 'phone');
+  // frames in a row with the same shown row before the re-measure loop stops
+  const SETTLED_FRAMES = 10;
   // the preview flows its rows a moment after it loads, changes or is resized (switching to
   // Phone), so what it shows is re-read when a shown row (--fr) is written (#100)
   let flowed = $state(0);
+  // only while the Layout tab shows: the Content tab keeps this pane mounted but hidden (#106)
+  const layoutShown = $derived(widgetTabOf(ui.sections) === 'layout');
+  const phoneNow = () => ui.viewport === 'phone';
   $effect(() => {
     void ui.previewVersion;
     void ui.viewport;
+    if (!layoutShown) return;
     const doc = bridge?.doc;
     if (!doc?.documentElement) return;
     let queued = false;
@@ -75,14 +82,21 @@
       childList: true,
       subtree: true,
     });
+    // shown again, or the preview reloaded or switched view: re-read once
     untrack(() => flowed++);
-    // a view switch resizes the preview over a short animation, and its rows flow after that
+    // a view switch resizes the preview over a short animation, and its rows flow after that:
+    // re-read each frame until the shown row has stayed the same for a few frames (#106)
     const win = doc.defaultView;
     let frames = 0;
     let raf = 0;
+    let last = null;
+    let same = 0;
     const again = () => {
-      untrack(() => flowed++);
-      if (++frames < 90) raf = win.requestAnimationFrame(again);
+      const row = shownRowsIn(doc, [id], { phone: phoneNow() })[id]?.row ?? 0;
+      same = row === last ? same + 1 : 0;
+      last = row;
+      if (same === 0) untrack(() => flowed++);
+      if (same < SETTLED_FRAMES && ++frames < 90) raf = win.requestAnimationFrame(again);
     };
     raf = win.requestAnimationFrame(again);
     return () => {
@@ -413,7 +427,7 @@
           the widget itself, drag it in the preview; drag a side handle to make it wider or narrower
           (it snaps to the grid’s 120 columns); arrow keys nudge it (Shift: 5). Side by side: narrow
           each one, then drag them next to each other.{/snippet}
-        <Position
+        <PlacementPicker
           label="Placement"
           options={placesOf(placement)}
           value={placeOfBox(widget)}

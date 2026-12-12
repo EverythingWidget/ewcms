@@ -1,5 +1,5 @@
 // The shared popover (Popover.svelte): portalled, fixed, centred 4px under its trigger, 8px inside
-// the popup; Aspect's ratios and the Position picker (Position.svelte) use it
+// the popup; Aspect's ratios and the Placement picker (PlacementPicker.svelte) use it
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
