@@ -64,7 +64,12 @@
   const run = (fn, ...rest) => group && fn(live.store, file, group.at, group.ids, ...rest);
   function removeGroup() {
     const what = one ? `${oneLabel} deleted` : `${group?.ids.length} widgets deleted`;
-    if (!run(removeWidgets)) return;
+    const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
+    const shown = {
+      shown: shownRows(bridge?.doc, ids),
+      shownPhone: shownRows(bridge?.doc, ids, { phone: true }),
+    };
+    if (!run(removeWidgets, shown)) return;
     selectWidgets([]);
     undoToast(live.store, what);
   }

@@ -97,19 +97,25 @@ function dropFollowerRows(section) {
 }
 
 /**
- * Take the widgets in `ids` off their leaders, each keeping the row it sits at now (the section's
- * settled rows, before the leader goes): what a follower needs once it follows no one.
+ * Take the widgets in `ids` off their leaders, each keeping the row it sits at now (the row the
+ * preview shows, else the section's settled row, before the leader goes; #101): what a follower
+ * needs once it follows no one.
  */
-function freeFollowersOf(section, ids) {
+function freeFollowersOf(section, ids, { shown, shownPhone } = {}) {
   const desk = settledAreas(section.widgets);
   const phone = settledAreas(section.widgets, true);
   for (const widget of section.widgets || []) {
     if (ids.includes(baseOf(widget).link?.to))
-      setBase(widget, { link: undefined, row: desk.get(widget.id)?.row });
+      setBase(widget, {
+        link: undefined,
+        row: shownRow(widget.id, desk.get(widget.id)?.row, shown),
+      });
     if (ids.includes(phoneOf(widget)?.link?.to))
       setPhone(widget, {
         link: undefined,
-        ...(hasPhoneArea(phoneOf(widget)) && { row: phone.get(widget.id)?.row }),
+        ...(hasPhoneArea(phoneOf(widget)) && {
+          row: shownRow(widget.id, phone.get(widget.id)?.row, shownPhone),
+        }),
       });
   }
 }
@@ -404,7 +410,7 @@ export function moveWidget(store, file, at, from, to) {
   return write(store, file, list);
 }
 
-export function moveWidgetTo(store, file, at, from, toAt, to) {
+export function moveWidgetTo(store, file, at, from, toAt, to, shown) {
   if (toAt === at)
     return moveWidget(
       store,
@@ -417,7 +423,7 @@ export function moveWidgetTo(store, file, at, from, toAt, to) {
   const source = list[at];
   const target = list[toAt];
   if (!source?.widgets?.[from] || !target) return false;
-  freeFollowersOf(source, [source.widgets[from].id]);
+  freeFollowersOf(source, [source.widgets[from].id], shown);
   const [widget] = source.widgets.splice(from, 1);
   setBase(widget, { row: below(target), link: undefined });
   if (phoneOf(widget)) setPhone(widget, { link: undefined });
@@ -428,9 +434,9 @@ export function moveWidgetTo(store, file, at, from, toAt, to) {
   return write(store, file, list);
 }
 
-export function removeWidget(store, file, at, j) {
+export function removeWidget(store, file, at, j, shown) {
   const list = listOf(store, file);
-  freeFollowersOf(list[at], [list[at].widgets[j]?.id]);
+  freeFollowersOf(list[at], [list[at].widgets[j]?.id], shown);
   const [gone] = list[at].widgets.splice(j, 1);
   return writeDropMain(store, file, list, [gone?.id]);
 }
@@ -648,11 +654,11 @@ export function moveWidgets(
   return writeSection(store, file, at, section);
 }
 
-export function removeWidgets(store, file, at, ids) {
+export function removeWidgets(store, file, at, ids, shown) {
   const list = listOf(store, file);
   const section = list[at];
   if (!indexesOf(section, ids).length) return false;
-  freeFollowersOf(section, ids);
+  freeFollowersOf(section, ids, shown);
   section.widgets = section.widgets.filter((widget) => !ids.includes(widget.id));
   return writeDropMain(store, file, list, ids);
 }

@@ -10,6 +10,7 @@ import {
 import { closeDialog, topDialog } from './svelte/dialogs/dialogs.svelte.js';
 import { undoToast } from './svelte/state/toasts.svelte.js';
 import { layerWidget, removeWidgets } from './layout-ops.js';
+import { shownRows } from './shown-rows.js';
 import { targetFile } from './layout-sync.js';
 import { nudgeStep, selectedIds } from './multi-select.js';
 
@@ -66,7 +67,12 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
       if (!found) return;
       e.preventDefault();
       const n = ui.multi.length;
-      if (!removeWidgets(store, found.file, found.at, ui.multi)) return;
+      const ids = store.get(found.file, '/sections')?.[found.at]?.widgets?.map((w) => w?.id) || [];
+      const shown = {
+        shown: shownRows(bridge.doc, ids),
+        shownPhone: shownRows(bridge.doc, ids, { phone: true }),
+      };
+      if (!removeWidgets(store, found.file, found.at, ui.multi, shown)) return;
       selectWidgets([]);
       undoToast(store, `${n} widgets deleted`);
     }
