@@ -13,7 +13,7 @@ const { createOverlay } = await import('../src/editor/overlay.js');
 const { createBridge } = await import('../src/editor/preview-runtime.js');
 
 const FRAME = 16; // ms a frame takes on the stand-in clock
-const tick = () => new Promise((r) => setTimeout(r, 0)); // mutation records delivered
+const tick = () => new Promise((r) => queueMicrotask(r)); // mutation records delivered (in a microtask, by linkedom)
 
 /**
  * A stand-in preview: a page (one section, two widgets), the editor's bridge connected to it
@@ -74,7 +74,8 @@ async function preview({ mode = 'arrange' } = {}) {
   };
   const p = { win, doc, ui, picked: null, hovered: null };
   const realNow = performance.now;
-  performance.now = () => clock;
+  const ownNow = () => clock;
+  performance.now = ownNow;
   let overlay = null;
   const bridge = createBridge({
     store: { current: {} },
@@ -119,7 +120,10 @@ async function preview({ mode = 'arrange' } = {}) {
     await tick();
     return n;
   };
-  p.restore = () => (performance.now = realNow);
+  // only if it is still this test's own clock (a late test must not undo another test's)
+  p.restore = () => {
+    if (performance.now === ownNow) performance.now = realNow;
+  };
   p.queued = () => queued.length;
   p.overlay = overlay;
   p.bridge = bridge;

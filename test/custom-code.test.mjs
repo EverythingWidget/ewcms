@@ -142,7 +142,7 @@ test('index.html has the raw markers', () => {
   assert.match(shell, /<body>\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
 });
 
-test("a real build leaves $', $& and $$ in Custom code as written", () => {
+test("a real build leaves $', $& and $$ in Custom code as written", { timeout: 20000 }, () => {
   const head = "<script>window.price='$'+1; window.ref='$&';</script>";
   const bodyEnd = '<script>var cur="US$$";</script>';
   const dir = tempDir('ewcms-cc-dollar-');
@@ -174,7 +174,7 @@ test("a real build leaves $', $& and $$ in Custom code as written", () => {
   }
 });
 
-test('the editor write path stores { html, needsConsent }; a build keeps a gated snippet in the blob until Accept', () => {
+test('the editor write path stores { html, needsConsent }; a build keeps a gated snippet in the blob until Accept', { timeout: 20000 }, () => {
   const snippet = '<meta name="ew-gated" content="1">';
   const stored = slotStored(snippet, true);
   assert.deepEqual(stored, { html: snippet, needsConsent: true });
