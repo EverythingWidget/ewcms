@@ -3,6 +3,9 @@
   import { ui, selectWidgets, reveal, setAnchor, hotWidget } from '../state/ui.svelte.js';
   import { range, selectedIds, toggle } from '../../multi-select.js';
   import Card from '../controls/Card.svelte';
+  import InfoHelp from '../controls/InfoHelp.svelte';
+  import { readingOrder } from '../../../render/layout/grid.js';
+  import { widgetType } from '../../../widgets/index.js';
   import WidgetRow from '../widgets/WidgetRow.svelte';
   import WidgetMotion from '../widgets/WidgetMotion.svelte';
   import MotionElements from '../animations/MotionElements.svelte';
@@ -68,6 +71,23 @@
   const sel = $derived(selectedIds(ui));
   const elsewhere = $derived(sel.length > 0 && !sel.some((id) => ids.includes(id)));
   const blocked = $derived(ui.mod && elsewhere);
+
+  // a widget listed after one it shows above on the page: the nearest such one listed before it
+  const marks = $derived.by(() => {
+    const order = readingOrder(widgets).map((w) => w.id);
+    const out = {};
+    widgets.forEach((w, j) => {
+      const r = order.indexOf(w.id);
+      if (r < 0) return;
+      for (let k = j - 1; k >= 0; k--) {
+        if (order.indexOf(widgets[k].id) > r) {
+          out[w.id] = widgetType(widgets[k].type)?.label || widgets[k].type;
+          break;
+        }
+      }
+    });
+    return out;
+  });
   function pick(e, id) {
     if (e.ctrlKey || e.metaKey) {
       if (elsewhere) return;
@@ -95,7 +115,15 @@
   {selected}
   {onselect}
   onenter={onsection}
+  end={n > 1 ? info : undefined}
 ></Card>
+
+{#snippet info()}
+  <InfoHelp label="About this section"
+    >Widgets are listed in reading order: the order screen readers and search engines read. Where
+    they show is set on the page.</InfoHelp
+  >
+{/snippet}
 
 {#snippet empty()}
   <Button
@@ -111,7 +139,11 @@
 {/snippet}
 
 {#snippet list()}
-  <ul class="section-card__widgets" aria-label="Widgets of {title}" bind:this={listEl}>
+  <ul
+    class="section-card__widgets"
+    aria-label="Reading order of widgets of {title}"
+    bind:this={listEl}
+  >
     {#each widgets as widget, j (widget.id)}
       {@const mo = motion ? motionOf(widget, j) : null}
       <WidgetRow
@@ -128,6 +160,7 @@
         dy={drag?.dy ?? 0}
         drop={ld.dropAt(j)}
         motion={mo}
+        note={marks[widget.id]}
         body={mo && ui.widget === widget.id && !ui.multi.length ? motionBody : undefined}
         after={mo?.expanded && mo.elements ? elements : undefined}
       />

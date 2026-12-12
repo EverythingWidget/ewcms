@@ -105,32 +105,10 @@ export function phoneStack(widgets) {
       widget.config?.enabled !== false &&
       !ownPhone(widget),
   );
-  // the desktop top: a linked widget's from its leader's (stored rows), the stored row else
-  const byId = new Map(list.map((widget) => [widget.id, widget]));
-  const desk = settledDesktop(widgets);
-  const tops = new Map();
-  const topOf = (widget, seen = new Set()) => {
-    if (tops.has(widget.id)) return tops.get(widget.id);
-    const p = placeOf(baseOf(widget));
-    const l = baseOf(widget).link;
-    const lead = isObject(l) && byId.get(l.to);
-    // a follower's own row is ignored: it sits under its leader (even one outside the stack)
-    let top = isObject(l) && l.to ? (desk.get(widget.id)?.row ?? p.row) : p.row;
-    if (lead && !seen.has(widget.id)) {
-      seen.add(widget.id);
-      const at = topOf(lead, seen);
-      // after its leader in reading order, even overlapping it (a negative gap)
-      top = Math.max(at + placeOf(baseOf(lead)).rows + (Number(l.gap) || 0), at + 0.5);
-    }
-    tops.set(widget.id, top);
-    return top;
-  };
-  const order = list
-    .map((widget, i) => ({ widget, i, top: topOf(widget), col: placeOf(baseOf(widget)).col }))
-    .sort((x, y) => x.top - y.top || x.col - y.col || x.i - y.i);
+  const order = readingOrder(list, widgets);
   const out = new Map();
   let prev = null;
-  for (const { widget } of order) {
+  for (const widget of order) {
     const p = placeOf(baseOf(widget));
     const rows =
       widget.size === 'rows'
@@ -151,6 +129,39 @@ export function phoneStack(widgets) {
     out.set(widget.id, (prev = { area, link: prev ? { to: prev.id, gap } : null, id: widget.id }));
   }
   return out;
+}
+
+/**
+ * `list` (a section's widgets, or the part of them phoneStack stacks) in reading order: by
+ * desktop top (a follower's from its leader), then left, then list order. `widgets`: the
+ * section's widgets, for the settled desktop rows (default `list`).
+ */
+export function readingOrder(list, widgets = list) {
+  list = (Array.isArray(list) ? list : []).filter((widget) => widget?.id);
+  // the desktop top: a linked widget's from its leader's (stored rows), the stored row else
+  const byId = new Map(list.map((widget) => [widget.id, widget]));
+  const desk = settledDesktop(widgets);
+  const tops = new Map();
+  const topOf = (widget, seen = new Set()) => {
+    if (tops.has(widget.id)) return tops.get(widget.id);
+    const p = placeOf(baseOf(widget));
+    const l = baseOf(widget).link;
+    const lead = isObject(l) && byId.get(l.to);
+    // a follower's own row is ignored: it sits under its leader (even one outside the stack)
+    let top = isObject(l) && l.to ? (desk.get(widget.id)?.row ?? p.row) : p.row;
+    if (lead && !seen.has(widget.id)) {
+      seen.add(widget.id);
+      const at = topOf(lead, seen);
+      // after its leader in reading order, even overlapping it (a negative gap)
+      top = Math.max(at + placeOf(baseOf(lead)).rows + (Number(l.gap) || 0), at + 0.5);
+    }
+    tops.set(widget.id, top);
+    return top;
+  };
+  return list
+    .map((widget, i) => ({ widget, i, top: topOf(widget), col: placeOf(baseOf(widget)).col }))
+    .sort((x, y) => x.top - y.top || x.col - y.col || x.i - y.i)
+    .map((x) => x.widget);
 }
 
 /**

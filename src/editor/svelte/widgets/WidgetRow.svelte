@@ -19,6 +19,7 @@
     motion = null,
     body = undefined,
     after = undefined,
+    note = undefined,
   } = $props();
 
   const label = $derived(widgetType(widget?.type)?.label || `Unknown type "${widget?.type}"`);
@@ -45,8 +46,11 @@
     data-widget-row={widget?.id}
   >
     <div class="widget-row__head">
-      <span class="widget-row__grip" title="Drag to reorder" aria-hidden="true" onpointerdown={ongrab}
-        ><i class="fa-solid fa-grip-vertical"></i></span
+      <span
+        class="widget-row__grip"
+        title="Drag to change reading order"
+        aria-hidden="true"
+        onpointerdown={ongrab}><i class="fa-solid fa-grip-vertical"></i></span
       >
       {#if motion?.elements}
         <span class="widget-row__disclosure">
@@ -98,6 +102,9 @@
         </span>
       {/if}
     </div>
+    {#if note}<span class="widget-row__note"
+        ><i class="fa-solid fa-up-down" aria-hidden="true"></i>Shown above the {note} on the page</span
+      >{/if}
     {#if body}
       <div class="widget-row__body" transition:grow>{@render body()}</div>
     {/if}
@@ -280,6 +287,18 @@
 
   .widget-row {
     @include drop-line(var(--space-2));
+  }
+
+  .widget-row__note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    // 30px: lines the note up with the row name, as in the approved mockup
+    // stylelint-disable-next-line local/grid-4px
+    margin: calc(-1 * var(--space-1)) var(--space-2) calc(var(--space-2) - 1px) 30px;
+    color: var(--c-text-quiet);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-18);
   }
 
   .widget-row__name {
