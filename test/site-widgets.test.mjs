@@ -96,7 +96,7 @@ test('editor: Add widget makes a quote with its defaults, which validates', () =
 
 test('virtual modules: the definitions for the editor, the styles and clients for the page', async () => {
   const defs = widgetsModule(SITE_B);
-  assert.match(defs, new RegExp(`import w0 from ${JSON.stringify(path.join(QUOTE, 'index.js'))}`));
+  assert.match(defs, new RegExp(`import w0 from ${JSON.stringify(path.join(QUOTE, 'index.js').split(path.sep).join('/'))}`));
   assert.match(defs, /export default \[w0\]/);
   assert.equal(widgetsModule(SITE_A).trim(), 'export default [];');
   const clients = await widgetClientsModule(SITE_B);

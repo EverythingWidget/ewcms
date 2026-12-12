@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { ENGINE, enginePath, ENGINE_VERSION } from './engine.mjs';
+import { ENGINE, enginePath, ENGINE_VERSION, sameFile } from './engine.mjs';
 import { CONFIG_FILE, DEFAULTS } from './site-config.mjs';
 import { repoEnv } from '../editor/server/git-env.mjs';
 import { listDir } from './list-dir.mjs';
@@ -98,10 +98,14 @@ export function enginePin(
   { tagCommit = remoteTagCommit } = {},
 ) {
   const tag = `v${version}`;
-  if (git(engine, 'rev-parse', '--show-toplevel') === engine) {
-    const tags = git(engine, 'tag', '--points-at', 'HEAD').split('\n');
+  // git writes the top folder with /, Windows paths come with \ (#111). git -C also takes
+  // the folder written with /, on Windows too.
+  const dir = engine.replaceAll('\\', '/');
+  const top = git(dir, 'rev-parse', '--show-toplevel');
+  if (top && sameFile(top, dir)) {
+    const tags = git(dir, 'tag', '--points-at', 'HEAD').split('\n');
     if (tags.includes(tag)) return { ref: tag, exact: true };
-    const head = git(engine, 'rev-parse', 'HEAD');
+    const head = git(dir, 'rev-parse', 'HEAD');
     if (SHA.test(head)) return { ref: head, exact: true };
   }
   const sha = installedCommit(engine);

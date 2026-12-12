@@ -86,7 +86,7 @@ test('check offers the newest tag, update bumps package.json and installs', asyn
 
 test('a failed install puts package.json and the lockfile back', async () => {
   process.env.EWCMS_UPDATE_NO_RESTART = '1';
-  process.env.EWCMS_UPDATE_INSTALL = 'echo "error: 401" >&2; exit 1';
+  process.env.EWCMS_UPDATE_INSTALL = `bun -e "console.error('error: 401'); process.exit(1)"`;
   const root = site('github:EverythingWidget/ewcms#v0.1.36');
   const before = fs.readFileSync(path.join(root, 'package.json'), 'utf8');
   const u = createUpdater({ root, logger: quiet, fetchJSON });

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { enginePin } from '../src/cli/scaffold.mjs';
 import { ENGINE, enginePath, fsUrl, posixPath, sameFile } from '../src/cli/engine.mjs';
 import { isVirtualShell } from '../src/cli/vite-plugin-static-site.mjs';
 import { workspaceEngine, preferredEngine } from '../src/cli/locate.mjs';
@@ -39,8 +40,10 @@ test('Windows: the entry index.html in every spelling Vite and Rolldown use', ()
 test('POSIX: the entry is case-sensitive and needs the exact folder', () => {
   const root = tempDir('ewcms-shell-');
   assert.ok(isVirtualShell(path.join(root, 'index.html'), root));
-  assert.ok(isVirtualShell(`/@fs${root}/index.html`, root));
-  assert.ok(!isVirtualShell(path.join(root, 'INDEX.html'), root));
+  assert.ok(isVirtualShell(`${fsUrl(root)}/index.html`, root));
+  // Windows file names are case-insensitive: INDEX.html is the same entry there
+  if (process.platform !== 'win32')
+    assert.ok(!isVirtualShell(path.join(root, 'INDEX.html'), root));
   // a site with its own index.html: Vite reads it, no stand-in
   fs.writeFileSync(path.join(root, 'index.html'), '<!doctype html>');
   assert.ok(!isVirtualShell(path.join(root, 'index.html'), root));
@@ -184,4 +187,11 @@ test('console text is ASCII on Windows when output is piped', () => {
   assert.equal(wantsAscii({}, 'linux', { isTTY: false }), false);
   assert.equal(wantsAscii({ EWCMS_ASCII: '1' }, 'linux', {}), true);
   assert.equal(wantsAscii({ EWCMS_ASCII: '0' }, 'win32', {}), false);
+});
+
+test('a checkout is recognised when its path is written with the other kind of slash (#111)', () => {
+  const otherSlash = ENGINE.includes('\\') ? ENGINE.replaceAll('\\', '/') : ENGINE.replaceAll('/', '\\');
+  const pin = enginePin(otherSlash);
+  assert.deepEqual(pin, enginePin(ENGINE));
+  assert.ok(pin.exact);
 });

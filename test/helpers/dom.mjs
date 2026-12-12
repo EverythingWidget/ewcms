@@ -1,7 +1,7 @@
 // Mounts one real Svelte component (compiled, no hand-made copy of its logic) in linkedom, for the
 // behaviour tests of the editor's small controls (SegmentedControl, Switch).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, resolve } from 'node:path';
+import { basename, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { compile, compileModule } from 'svelte/compiler';
@@ -94,12 +94,12 @@ const built = new Map();
 /** Compile src/editor/svelte/<name> (or a repo path such as sandbox/kit/Variant.svelte) (and the components it imports) to a module file. */
 async function build(name) {
   if (built.has(name)) return built.get(name);
-  const path = name.startsWith('/') || /^(src|sandbox)\//.test(name)
+  const path = isAbsolute(name) || /^(src|sandbox)\//.test(name)
     ? name
     : name.includes('/')
       ? `src/editor/svelte/${name}`
       : sveltePath(name);
-  const base = path.split('/').pop();
+  const base = basename(path);
   const abs = inRepo(path);
   const source = (await readFile(abs, 'utf8')).replace(
     /<style[\s\S]*<\/style>/,
@@ -107,11 +107,12 @@ async function build(name) {
   );
   const { js } = compile(source, { filename: name, generate: 'client', runes: true });
   const file = join(dir, `${base}.mjs`);
-  built.set(name, file);
   // a relative import is resolved against the component's own folder (a lib/ module); a
   // sibling component is compiled the same way, and so is a .svelte.js module (runes in a
   // module: ui.svelte.js, dialogs.svelte.js)
   await writeFile(file, await relink(js.code, resolve(abs, '..')));
+  // cached only once the compiled copy is written, so a failed build isn't kept (#111)
+  built.set(name, file);
   return file;
 }
 
@@ -136,7 +137,7 @@ async function relink(code, from) {
 /** Compile a .svelte.js module (its runes) to a module file. */
 async function buildModule(abs) {
   if (built.has(abs)) return built.get(abs);
-  const file = join(dir, `${abs.split('/').pop()}-${built.size}.mjs`);
+  const file = join(dir, `${basename(abs)}-${built.size}.mjs`);
   built.set(abs, file);
   const { js } = compileModule(await readFile(abs, 'utf8'), { filename: abs, generate: 'client' });
   await writeFile(file, await relink(js.code, resolve(abs, '..')));

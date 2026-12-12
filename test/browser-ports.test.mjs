@@ -10,7 +10,7 @@ import path from 'node:path';
 const dir = import.meta.dirname;
 const files = fs
   .readdirSync(dir, { recursive: true })
-  .map(String)
+  .map((f) => String(f).split('\\').join('/'))
   .filter(
     (f) =>
       /\.test\.(m?js)$/.test(f) &&

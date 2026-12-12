@@ -286,7 +286,7 @@ test('every raw <button> is inside an allowlisted control, each with a reason', 
   const hits = [];
   const seen = new Set();
   for (const p of files(DIR)) {
-    const name = p.slice(DIR.length + 1);
+    const name = p.slice(DIR.length + 1).split('\\').join('/');
     const n = (markup(readFileSync(p, 'utf8')).match(/<button\b/g) || []).length;
     if (!n) continue;
     seen.add(name);
@@ -349,7 +349,7 @@ test('no hand-written button look outside Button.svelte', () => {
     /\.button\b/.test(sel) || /(?:^|[\s>+~])button(?:$|[\s.:#[>+~])/.test(sel);
   const hits = [];
   const used = new Set();
-  for (const p of [...walkFiles('src/editor'), ...walkFiles('sandbox/kit')]) {
+  for (const p of [...walkFiles('src/editor'), ...walkFiles('sandbox/kit')].map((f) => f.split('\\').join('/'))) {
     if (p.endsWith('controls/Button.svelte')) continue;
     const s = readFileSync(p, 'utf8');
     const styles = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);

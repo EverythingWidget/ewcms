@@ -49,7 +49,7 @@ const FILE_TALK =
 test('no storage paths in visible editor text (Publish allowlisted)', () => {
   const bad = [];
   for (const file of filesIn('src/editor')) {
-    const rel = relative('.', file);
+    const rel = relative('.', file).split('\\').join('/');
     if (ALLOW[rel]) continue;
     const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
     lines.forEach((line, i) => {
@@ -109,7 +109,7 @@ test('itemCount', () => {
 test('no file talk about sources in visible editor text', () => {
   const bad = [];
   for (const file of filesIn('src/editor')) {
-    const rel = relative('.', file);
+    const rel = relative('.', file).split('\\').join('/');
     const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
     lines.forEach((line, i) => {
       if (FILE_TALK.test(line)) bad.push(`${rel}:${i + 1}: ${line.trim()}`);
@@ -124,7 +124,7 @@ const POINTER_TALK = /\b(sections|widgets|header) \/ #/;
 test('no raw content pointers ("sections / #", "widgets / #", "header / #") in visible editor text', () => {
   const bad = [];
   for (const file of filesIn('src/editor')) {
-    const rel = relative('.', file);
+    const rel = relative('.', file).split('\\').join('/');
     const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
     lines.forEach((line, i) => {
       if (POINTER_TALK.test(line)) bad.push(`${rel}:${i + 1}: ${line.trim()}`);
