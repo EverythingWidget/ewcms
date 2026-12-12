@@ -55,6 +55,7 @@ reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`
 **Pre-push hook:** `.githooks/pre-push` runs `bun run lint && bun run test` before every
 `git push`. `bun install` turns it on (`postinstall`: `scripts/hooks.mjs` sets
 `git config core.hooksPath .githooks`, only in a git checkout of ewcms itself).
+Don't run the full suite yourself: the pre-push hook runs it. While working, run only the related test files (`bun test test/foo.test.mjs`). If the push fails on a test, rerun only that file, fix it or confirm it's a flake, then push again.
 
 ## Workflow for coding jobs
 
