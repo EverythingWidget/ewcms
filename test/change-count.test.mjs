@@ -93,3 +93,35 @@ test('live.changes counts once per store change, however often it is read', () =
   store.undo();
   assert.equal(live.changes, 0);
 });
+
+// #124: the unsaved check compares the tidied data instead of formatting both copies to text.
+test('typed, then typed back: unsaved while different, saved once it is back; a default-only change is saved', () => {
+  const store = loaded();
+  const f = FILES[3];
+  const w = `/${'sections'}/0/widgets/0`;
+  for (const body of ['a', 'ab', 'abc']) {
+    store.set(f, `${w}/body`, body, { key: 'text:b' });
+    assert.deepEqual(store.dirtyFiles(), [f], `typed ${body}`);
+  }
+  for (const body of ['ab', 'a', undefined]) {
+    store.set(f, `${w}/body`, body, { key: 'text:b' });
+  }
+  assert.deepEqual(store.dirtyFiles(), [], 'typed back to the original');
+  // size "auto" is the default: setting it is no change
+  store.set(f, `${w}/size`, 'auto');
+  store.set(f, `${w}/size`, 'rows');
+  assert.deepEqual(store.dirtyFiles(), [f]);
+});
+
+test('after Save, one more keystroke marks the file unsaved again', () => {
+  const store = loaded();
+  const f = FILES[5];
+  store.set(f, '/title', 'saved text', { key: 'text:t' });
+  assert.deepEqual(store.dirtyFiles(), [f]);
+  store.markSaved([f]);
+  assert.deepEqual(store.dirtyFiles(), []);
+  store.set(f, '/title', 'saved text!', { key: 'text:t' });
+  assert.deepEqual(store.dirtyFiles(), [f]);
+  store.set(f, '/title', 'saved text', { key: 'text:t' });
+  assert.deepEqual(store.dirtyFiles(), [], 'back to what was saved');
+});

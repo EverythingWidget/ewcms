@@ -1,6 +1,5 @@
 import { get, set, remove } from './lib/pointer.js';
 import { clone, equal, diff, patch } from './lib/diff.js';
-import { formatJSON } from './lib/json-format.js';
 import { omitDefaults } from '../render/defaults.js';
 
 export function createStore() {
@@ -25,11 +24,22 @@ export function createStore() {
     if (!k) known.set(f, (k = {}));
     return k;
   };
+  // The saved copy's comparable form: tidied once per file while it is the saved copy (it only
+  // changes on save, load, rebase or a file change), not on every keystroke. A file is unsaved
+  // when its tidied current copy differs from it, compared as data (same meaning as the saved
+  // text: changed-and-back and default-only differences are clean).
+  const savedForms = new WeakMap();
+  const savedForm = (f) => {
+    const b = base[f];
+    if (!b || typeof b !== 'object') return tidy(f, b);
+    if (!savedForms.has(b)) savedForms.set(b, tidy(f, b));
+    return savedForms.get(b);
+  };
   const isDirty = (f) => {
     const k = facts(f);
     if (k.dirty === undefined) {
       stats.compared++;
-      k.dirty = formatJSON(tidy(f, current[f])) !== formatJSON(tidy(f, base[f]));
+      k.dirty = !equal(tidy(f, current[f]), savedForm(f));
     }
     return k.dirty;
   };
@@ -38,7 +48,6 @@ export function createStore() {
     for (const f of names) {
       known.delete(f);
       if (current[f] && typeof current[f] === 'object') tidied.delete(current[f]);
-      if (base[f] && typeof base[f] === 'object') tidied.delete(base[f]);
     }
     listeners.forEach((fn) => fn({ files: names, source, structure, edits }));
   };

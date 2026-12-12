@@ -261,3 +261,81 @@ test('browse: a drift on an element no box is on is not followed; a content chan
   }
 });
 
+// #124: typing in a Text re-measures the selection but doesn't redraw links, unless the typing
+// changes the section's size (an Auto Text growing moves what is below).
+test('typing in a Text leaves the links alone; a grown section, a scroll or a pointer move redraws them', async () => {
+  const p = await preview();
+  try {
+    const sec = p.doc.querySelector('.sec');
+    const a = p.doc.querySelector('[data-widget="a"]');
+    const b = p.doc.querySelector('[data-widget="b"]');
+    b.dataset.link = 'a 10';
+    const text = a.querySelector('p');
+    text.setAttribute('contenteditable', 'plaintext-only');
+    p.ui.widget = 'a';
+    p.overlay.refresh();
+    await p.run(1000);
+    const links = () => p.doc.getElementById('__ed-layout').shadowRoot.querySelector('.links');
+    const lines = () => links().querySelectorAll('path').length;
+    assert.equal(lines(), 2, 'the link line and its hit area are drawn');
+    const line = () => links().querySelector('path').getAttribute('d');
+    // b moves with no event of its own: only a redraw of the links would show it
+    const typed = async (s) => {
+      text.textContent = s;
+      text.dispatchEvent(new p.win.Event('input', { bubbles: true }));
+      await tick();
+      await p.run(1000);
+    };
+    b.style.translate = '0 30px';
+    await tick();
+    await p.run(1000);
+    const was = line();
+    await typed('Hello!');
+    assert.equal(line(), was, 'typing: the link is not redrawn');
+    b.style.translate = '0 60px';
+    await tick();
+    await p.run(1000);
+    p.win.dispatchEvent(new p.win.Event('scroll'));
+    await p.run(1000);
+    assert.notEqual(line(), was, 'a scroll redraws the links');
+    // the section grows while typing (an Auto Text): links follow
+    const drawn = line();
+    const rect = sec.getBoundingClientRect;
+    sec.getBoundingClientRect = function () {
+      return { ...rect.call(this), height: 20 + this.textContent.length };
+    };
+    b.style.translate = '0 90px';
+    await typed('Hello! more');
+    assert.notEqual(line(), drawn, 'a section grown by typing redraws');
+  } finally {
+    p.restore();
+  }
+});
+
+test('a Text with Auto height that grows while typing: the selection box grows with it', async () => {
+  const p = await preview();
+  try {
+    const a = p.doc.querySelector('[data-widget="a"]');
+    const text = a.querySelector('p');
+    text.setAttribute('contenteditable', 'plaintext-only');
+    const rect = a.getBoundingClientRect;
+    a.getBoundingClientRect = function () {
+      const r = rect.call(this);
+      const h = 20 + 10 * this.textContent.length;
+      return { ...r, height: h, bottom: r.top + h };
+    };
+    p.ui.widget = 'a';
+    p.overlay.refresh();
+    await p.run(1000);
+    const sel = () => p.doc.getElementById('__ed-layout').shadowRoot.querySelector('.sel');
+    const before = sel().style.height;
+    text.textContent = 'Hello there, a longer text';
+    text.dispatchEvent(new p.win.Event('input', { bubbles: true }));
+    await tick();
+    await p.run(1000);
+    assert.notEqual(sel().style.height, before, 'the selection box followed the grown Text');
+    assert.equal(parseFloat(sel().style.height) > parseFloat(before), true);
+  } finally {
+    p.restore();
+  }
+});

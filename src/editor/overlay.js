@@ -152,11 +152,25 @@ export function createOverlay({
   function wake() {
     if (!S.raf && S.win && S.root) S.raf = S.win.requestAnimationFrame(frame);
   }
-  function kick() {
+  // What woke the loop since its last layout: a text edit alone (typing in a Text) changes no
+  // links or grids unless the edited section changes size; anything else lays them out again.
+  let full = true;
+  // the frames after the last wake that follow motion: only a text edit woke it, and nothing
+  // else has since
+  let textRun = false;
+  const editingIn = (t) => !!t?.closest?.('[contenteditable]');
+  const textMutation = (r) =>
+    editingIn(r.target.nodeType === 1 ? r.target : r.target.parentElement);
+  function kick(text = false) {
     S.idleUntil = now() + IDLE;
+    if (!S.due) full = false;
+    if (text !== true) full = true;
+    textRun = !full;
     S.due = true;
     wake();
   }
+  const kickEvent = (e) =>
+    kick(['input', 'keydown', 'keyup'].includes(e.type) && editingIn(e.target));
   const inMotion = () =>
     !!(
       S.drag ||
@@ -424,10 +438,27 @@ export function createOverlay({
     if (S.host.style.height !== h) S.host.style.height = h;
   }
 
+  // the selected widget's section box as links and grids were last drawn for it: a text edit
+  // that changes it (an Auto Text growing) moves what is below, so links and grids follow
+  let laidOut = '';
+  const sectionShape = () => {
+    const sec = secOf(widgetEl(ui.widget));
+    if (!sec) return '';
+    const r = rectOf(sec, S.win);
+    return `${secKey(sec)}:${r.x},${r.y},${r.w},${r.h}`;
+  };
+
   function layout() {
     clipHost();
-    drawGrids();
-    drawLinks();
+    const busy = S.drag || S.group || S.boxing || S.sizing || S.linking || S.anims > 0;
+    const textOnly = textRun && !busy;
+    full = true;
+    const shape = textOnly ? sectionShape() : '';
+    if (!textOnly || shape !== laidOut) {
+      drawGrids();
+      drawLinks();
+      laidOut = textOnly ? shape : sectionShape();
+    }
     const arrange = arranging();
     S.root.classList.toggle('is-linking', !!S.linking);
     const sel = arrange ? widgetEl(ui.widget) : null;
@@ -640,7 +671,7 @@ export function createOverlay({
         'wheel',
         'input',
       ])
-        S.doc.addEventListener(t, kick, opts);
+        S.doc.addEventListener(t, kickEvent, opts);
       S.win.addEventListener('scroll', kick, opts);
       S.win.addEventListener('resize', kick, opts);
       // an endless one (a pulse) is followed by neither: the loop would never idle
@@ -655,7 +686,10 @@ export function createOverlay({
           (e) => own(e.target) || (endless(e) || (S.anims = Math.max(0, S.anims - 1)), kick()),
           opts,
         );
-      new S.win.MutationObserver((rs) => rs.some(pageMutation) && kick()).observe(
+      new S.win.MutationObserver((rs) => {
+        const page = rs.filter(pageMutation);
+        if (page.length) kick(page.every(textMutation));
+      }).observe(
         S.doc.documentElement,
         {
           subtree: true,
