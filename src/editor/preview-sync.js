@@ -79,10 +79,10 @@ export function createPreviewSync({
   });
 
   function syncSections(
-    { structure = false, only = null } = {},
+    { structure = false, only = null, force = null } = {},
     root = bridge.doc?.querySelector('[data-router-view]'),
   ) {
-    const stale = syncLayout(bridge.doc, store, { structure, root, href: linkHref });
+    const stale = syncLayout(bridge.doc, store, { structure, root, href: linkHref, force });
     if (stale.remount && !stale.length) bridge.api?.remountView();
     else if (!stale.length) for (const el of stale.motion) bridge.replayOne(el);
     if (stale.layout) {
@@ -292,6 +292,12 @@ export function createPreviewSync({
     if (files.some((f) => templateIdOf(f) || syncedIdOf(f))) updatePages();
     if (src === 'saved') return;
     const textChanged = files.some((f) => f !== ANIMATIONS);
+    // an undo, redo, rebase or restore while a Text is being typed: what the Text shows was typed,
+    // and the snapshot still has the text from before typing, so the Text is redrawn from the content
+    const redraw =
+      ['undo', 'redo', 'rebase', 'restore'].includes(src) && bridge.richEditing
+        ? bridge.rich?.widget || null
+        : null;
     if ((src === 'undo' || src === 'redo') && bridge.richEditing) bridge.endRich();
     const patched =
       !typed &&
@@ -304,7 +310,7 @@ export function createPreviewSync({
         if (files.includes(root.dataset.pageFile))
           // content or config too (keyOf), not only a flagged structure edit: else the preview
           // can stay stale until a reload (G13). Not while a Text is being typed (that would end it).
-          syncSections({ structure: !typed }, root);
+          syncSections({ structure: !typed, force: redraw }, root);
     if (files.includes(page)) syncBackdrop();
     if (textChanged) {
       pushCurtains();

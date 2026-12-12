@@ -221,7 +221,11 @@ function moveWidgets(el, file, was, now) {
   return removed;
 }
 
-export function syncLayout(doc, store, { structure = false, root = pageView(doc), href } = {}) {
+export function syncLayout(
+  doc,
+  store,
+  { structure = false, root = pageView(doc), href, force = null } = {},
+) {
   const view = root;
   const sections = store.current[view?.dataset.pageFile]?.sections;
   if (!view || !Array.isArray(sections)) return Object.assign([], { motion: [] });
@@ -247,6 +251,12 @@ export function syncLayout(doc, store, { structure = false, root = pageView(doc)
     const el = els.get(s?.id);
     if (el && applyLayout(el, s, stale.motion, touched, { href })) stale.remount = true;
     if (!el) return stale.push(s.id);
+    // `force`: the section holding this widget is rendered again whatever the snapshot says (a
+    // Text being typed leaves the snapshot behind, so it can't tell that the preview is stale)
+    if (force && (s.widgets || []).some((w) => w?.id === force)) {
+      rendered.set(el, shapeOf(s, at));
+      return stale.push(s.id);
+    }
     if (!structure) return;
     const was = rendered.get(el);
     const now = shapeOf(s, at);

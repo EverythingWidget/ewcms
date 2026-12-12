@@ -146,3 +146,48 @@ test('duplicating a widget with the preview on Phone: the copy is 2 rows below i
     await context.close();
   }
 });
+
+// #123: a widget deleted, then a Text typed in one burst, then Ctrl+Z once: the preview shows the
+// Text as it was before typing, and the deleted widget stays deleted (the undo is the typing's).
+test('Ctrl+Z once after typing in a Text in one burst puts the old text back on screen; the widget deleted before stays deleted', { timeout: 120000 }, async () => {
+  const browser = await sharedBrowser();
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1500 } });
+  const p = await context.newPage();
+  try {
+    await p.goto(dev.url + '/about/?edit&at=page');
+    await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
+    await p.locator('[data-widget-row="wdg-ab0h"]').waitFor();
+    await previewFrame(p).waitForSelector('[data-widget="wdg-ab1t"]');
+    const textOf = () =>
+      previewFrame(p).$eval('[data-widget="wdg-ab1t"]', (el) => el.textContent.replace(/\s+/g, ' ').trim());
+    const original = await textOf();
+
+    await p.locator('[data-widget-row="wdg-ab0h"] button').first().click();
+    await p.locator('button[aria-label^="Delete"]').first().click();
+    await previewFrame(p).waitForSelector('[data-widget="wdg-ab0h"]', { state: 'detached' });
+
+    await previewFrame(p).dblclick('[data-widget="wdg-ab1t"]');
+    await previewFrame(p).waitForSelector('[data-widget="wdg-ab1t"] [contenteditable="true"]');
+    await p.keyboard.press('Control+End');
+    await p.keyboard.type(' Typed in one burst.');
+    await previewFrame(p).waitForFunction(() =>
+      document.querySelector('[data-widget="wdg-ab1t"]').textContent.includes('Typed in one burst.'),
+    );
+
+    await p.keyboard.press('Control+z');
+    let shown = '';
+    for (const end = Date.now() + 3000; Date.now() < end; ) {
+      shown = await textOf().catch(() => '');
+      if (shown === original) break;
+      await p.waitForTimeout(100); // polling interval, not a wait for a result
+    }
+    assert.equal(shown, original, 'the preview shows the text as it was before typing');
+    assert.equal(
+      await previewFrame(p).$('[data-widget="wdg-ab0h"]'),
+      null,
+      'the widget deleted before the typing stays deleted',
+    );
+  } finally {
+    await context.close();
+  }
+});

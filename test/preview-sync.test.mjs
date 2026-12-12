@@ -54,6 +54,12 @@ const page = () => ({
           eyebrow: 'Hi',
           layout: { base: { col: 31, span: 60, row: 1 } },
         },
+        {
+          id: 'wdg-text',
+          type: 'text',
+          body: [{ style: 'paragraph', text: [{ t: 'Original words' }] }],
+          layout: { base: { col: 1, span: 60, row: 3 } },
+        },
       ],
     },
   ],
@@ -380,4 +386,44 @@ test('Add widget waits for the preview to settle, even when the preview never dr
   bridge.doc = null;
   await sync.settled();
   assert.equal(bridge.called('reflow').length, 2);
+});
+
+// #123: typing in a Text leaves the snapshot at the text before typing; an undo (or redo) that ends
+// the typing redraws the Text from the content, even when the content is back at that snapshot.
+function typedText() {
+  const s = setup();
+  const el = s.view.querySelector('[data-widget="wdg-text"] [data-edit]');
+  Object.defineProperty(el, 'isContentEditable', { value: true });
+  s.bridge.richEditing = true;
+  s.bridge.rich = { widget: 'wdg-text' };
+  s.bridge.endRich = () => {
+    s.bridge.calls.push(['endRich']);
+    s.bridge.richEditing = false;
+    s.bridge.rich = null;
+  };
+  // one burst of typing: the store gets the typed words, the preview shows them as typed
+  s.store.set(
+    PAGE,
+    '/sections/0/widgets/2/body',
+    [{ style: 'paragraph', text: [{ t: 'Original words plus typed' }] }],
+    { source: el, key: 'text:t' },
+  );
+  el.textContent = 'Original words plus typed';
+  return { ...s, shown: () => s.view.querySelector('[data-widget="wdg-text"]').textContent };
+}
+
+test('a Text typed in, then undone to before the first keystroke: the preview shows the original text', () => {
+  const { store, shown } = typedText();
+  assert.match(shown(), /plus typed/);
+  store.undo();
+  assert.match(shown(), /Original words/);
+  assert.doesNotMatch(shown(), /plus typed/);
+});
+
+test('a Text typed in, undone, then redone: the preview shows the typed text', () => {
+  const { store, bridge, shown } = typedText();
+  store.undo();
+  bridge.richEditing = false;
+  store.redo();
+  assert.match(shown(), /Original words plus typed/);
 });
