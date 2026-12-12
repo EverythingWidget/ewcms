@@ -580,6 +580,55 @@ export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size
   return writeSection(store, file, at, section, key);
 }
 
+/**
+ * Type a widget's place (#100): `col` and/or `row` (the grid column and row it starts at), on the
+ * desktop grid or the phone grid (`phone`). The column keeps the widget's span inside the grid;
+ * the row is at least 1. A typed row on a widget that follows another unlinks it and puts it at
+ * that row (as dragging it away does); a typed column alone keeps its link. One undo step.
+ */
+export function placeAt(store, file, at, j, { col, row } = {}, { phone = false, flow = {}, rows = 0, key } = {}) {
+  const list = listOf(store, file);
+  const section = list[at];
+  const widget = section?.widgets?.[j];
+  if (!widget) return false;
+  const cols = phone ? MCOLS : COLS;
+  if (phone) {
+    ownPhoneLayout(section, file);
+    if (!hasPhoneArea(phoneOf(widget))) setPhone(widget, phoneAreaOf(widget, section.widgets));
+  }
+  const now =
+    flow[widget.id] ||
+    settledAreas(section.widgets, phone).get(widget.id) ||
+    (phone ? phoneAreaOf(widget, section.widgets) : placeOf(baseOf(widget)));
+  const span = Math.min(now.span, cols);
+  const nextCol = Number.isFinite(col)
+    ? Math.min(Math.max(1, Math.round(col)), cols - span + 1)
+    : now.col;
+  const typedRow = Number.isFinite(row);
+  const nextRow = typedRow ? Math.max(1, Math.round(row)) : now.row;
+  const linked = !!linkOf(widget, phone, section.widgets);
+  const pos = { col: nextCol, span, row: nextRow, rows: now.rows };
+  if (linked && typedRow) {
+    storeFlow(section, j, flow, phone);
+    if (phone) setPhone(widget, { ...placeOf(pos, MCOLS), link: undefined });
+    else setBase(widget, { ...placeOf(pos), link: undefined });
+    if (phone) grow(section, Math.max(rows, phoneRowsOf(section)), true, file);
+    else grow(section, Math.max(rows, rowsOf(section)));
+    return writeSection(store, file, at, section, key);
+  }
+  if (linked) {
+    // only the column: it stays under its leader
+    if (nextCol === now.col) return false;
+    if (phone) setPhone(widget, { col: nextCol });
+    else setBase(widget, { col: nextCol });
+    return writeSection(store, file, at, section, key);
+  }
+  if (nextCol === now.col && nextRow === now.row) return false;
+  return phone
+    ? placePhone(store, file, at, j, pos, { key, flow, rows })
+    : placeWidget(store, file, at, j, pos, key, { flow, rows });
+}
+
 export function linkWidget(store, file, at, j, to, gap = 0, { phone = false, row } = {}) {
   const section = listOf(store, file)[at];
   const widget = section.widgets[j];

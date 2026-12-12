@@ -427,6 +427,12 @@
         bind:element={numEl}
         attach={[show(own)]}
         {onfocus}
+        onblur={(e) => {
+          flushTyped();
+          // a typed value the field limited (e.g. past max) shows as the value kept (#100)
+          const text = String(own ?? '');
+          if (e.currentTarget.value !== text && !e.currentTarget.validity?.badInput) e.currentTarget.value = text;
+        }}
         {oninput}
       />
       {#if unit}<span class="number-field__unit">{unit}</span>{/if}

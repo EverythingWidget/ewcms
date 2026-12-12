@@ -1,7 +1,9 @@
 <script>
+  import { untrack } from 'svelte';
   import Input from '../controls/Input.svelte';
-  import { NEW_ROWS, layerWidget, linkWidget, setWidget } from '../../layout-ops.js';
-  import { ASPECT_PRESETS, ASPECTS, linkOf, ratioOf, sizeOf } from '../../../render/layout/index.js';
+  import { NEW_ROWS, layerWidget, linkWidget, placeAt, setWidget } from '../../layout-ops.js';
+  import { shownRows as shownRowsIn } from '../../shown-rows.js';
+  import { ASPECT_PRESETS, ASPECTS, COLS, MCOLS, linkOf, ratioOf, sizeOf } from '../../../render/layout/index.js';
   import { SHAPE_BOX, ratioShape } from '../../lib/ratio-shape.js';
   import { widgetType } from '../../../widgets/index.js';
   import { nameOf } from '../fields/content-groups.js';
@@ -45,6 +47,80 @@
   });
 
   const phoneView = $derived(ui.viewport === 'phone');
+  // the preview flows its rows a moment after it loads, changes or is resized (switching to
+  // Phone), so what it shows is re-read when a shown row (--fr) is written (#100)
+  let flowed = $state(0);
+  $effect(() => {
+    void ui.previewVersion;
+    void ui.viewport;
+    const doc = bridge?.doc;
+    if (!doc?.documentElement) return;
+    let queued = false;
+    const seen = new WeakMap();
+    const rowOf = (el) =>
+      el.style.getPropertyValue('--fr') + '/' + el.style.getPropertyValue('--frs');
+    for (const el of doc.querySelectorAll('[style*="--fr"]')) seen.set(el, rowOf(el));
+    const mo = new MutationObserver((records) => {
+      let changed = false;
+      for (const r of records) {
+        const now = rowOf(r.target);
+        if (seen.get(r.target) !== now) changed = true;
+        seen.set(r.target, now);
+      }
+      if (queued || !changed) return;
+      queued = true;
+      queueMicrotask(() => {
+        queued = false;
+        untrack(() => flowed++);
+      });
+    });
+    mo.observe(doc.documentElement, {
+      attributes: true,
+      attributeFilter: ['style'],
+      childList: true,
+      subtree: true,
+    });
+    untrack(() => flowed++);
+    // a view switch resizes the preview over a short animation, and its rows flow after that
+    const win = doc.defaultView;
+    let frames = 0;
+    let raf = 0;
+    const again = () => {
+      untrack(() => flowed++);
+      if (++frames < 90) raf = win.requestAnimationFrame(again);
+    };
+    raf = win.requestAnimationFrame(again);
+    return () => {
+      mo.disconnect();
+      win.cancelAnimationFrame(raf);
+    };
+  });
+  // where the widget shows in the preview now (#100): its column and row, and its span for the
+  // column limit
+  const shownPlace = $derived.by(() => {
+    void live.content;
+    void flowed;
+    const doc = bridge?.doc;
+    const el =
+      doc?.querySelector(`[data-widget="${CSS.escape(id)}"]`) ||
+      doc?.querySelector(`.sec--item > [data-tw="${CSS.escape(id)}"]`);
+    const cols = phoneView ? MCOLS : COLS;
+    const st = el && doc.defaultView.getComputedStyle(el);
+    const col = st ? parseInt(st.getPropertyValue(phoneView ? '--mc' : '--c'), 10) : NaN;
+    const span = st ? parseInt(st.getPropertyValue(phoneView ? '--ms' : '--s'), 10) : NaN;
+    const row = shownRowsIn(doc, [id], { phone: phoneView })[id]?.row;
+    return {
+      col: Number.isInteger(col) && col > 0 ? col : 1,
+      span: Number.isInteger(span) && span > 0 ? span : 1,
+      row: row || 1,
+      cols,
+    };
+  });
+  const typePlace = (next) =>
+    placeAt(live.store, file, at, j, next, {
+      phone: phoneView,
+      key: `position:${file}#${id}`,
+    });
   function shownStart() {
     const el = bridge.doc?.querySelector?.(`[data-id="${CSS.escape(id)}"]`);
     const n = parseInt(el?.style.getPropertyValue('--fr') ?? '', 10);
@@ -266,6 +342,32 @@
       </div>
     {:else if part === 'layer'}
       {#if !parts.includes('size')}<div class="widget-layout__row">{@render layerSet()}</div>{/if}
+    {:else if part === 'position'}
+      <Field label="Position" type="none">
+        <div class="fields">
+          <Field
+            bare
+            half
+            type="number"
+            label="Column"
+            unit="Column"
+            min={1}
+            max={shownPlace.cols - shownPlace.span + 1}
+            value={shownPlace.col}
+            onvalue={(v) => typePlace({ col: v })}
+          />
+          <Field
+            bare
+            half
+            type="number"
+            label="Row"
+            unit="Row"
+            min={1}
+            value={shownPlace.row}
+            onvalue={(v) => typePlace({ row: v })}
+          />
+        </div>
+      </Field>
     {:else if part === 'link'}
       {#if link}
         <Field type="none" label="Follows">
@@ -276,7 +378,7 @@
       {/if}
       <Hint>
         {#if link}{leader}, gap {link.gap}{#if link.gap === 0}
-            · edges touching{/if}{:else}Free (not linked){/if}<InfoHelp label="About links"
+            · edges touching{/if}{:else}Free (not linked){/if}{#if link} · typing a row unlinks it{/if}<InfoHelp label="About links"
           ><b>Linked</b>: a widget that follows another sits under it, a gap of rows apart (gap 0:
           their edges touch), and moves when it grows or moves. Leave one immediately under another
           and it is linked automatically. To link with a gap, drag the filled circle above the

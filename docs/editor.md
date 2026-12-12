@@ -103,8 +103,8 @@ While the **Sections** tab is open the preview is a layout canvas:
 - In the **phone preview** a drag edits the widget's phone area on the 60-column grid, and links
   are the phone's.
 
-The **Layout** tab holds only what can't be dragged, for the layout the preview shows: where
-it is in cells (`col 61 · row 12 · 40 × 18`, read only) and its link, then **Size** (Auto |
+The **Layout** tab holds only what can't be dragged, for the layout the preview shows: its **Position** (Column and Row, typed: typing a row on a widget that follows
+another unlinks it and puts it there) and its link, then **Size** (Auto |
 Aspect | Rows), Layer, and in the phone preview **Reset phone**.
 
 ## Preview updates

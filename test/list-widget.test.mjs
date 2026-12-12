@@ -257,7 +257,7 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
       'deepLink',
     ],
   );
-  assert.deepEqual(layoutParts('list'), ['size', 'layer', 'link', 'options']);
+  assert.deepEqual(layoutParts('list'), ['size', 'layer', 'position', 'link', 'options']);
   assert.ok(!layoutParts('button').includes('missing'));
   // a Button's Layout options: its Text (Wrap | Clip) only
   assert.ok(layoutParts('button').includes('options'));

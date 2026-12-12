@@ -30,15 +30,15 @@ test('the widget pop-up: Content | Layout, the last tab kept once for every widg
 
 test('each type: what its Layout tab shows (its definition)', () => {
   const want = {
-    text: ['size', 'layer', 'link', 'placement', 'scale'],
-    button: ['size', 'layer', 'link', 'options', 'box', 'placement'],
-    image: ['size', 'layer', 'link', 'box', 'placement'],
-    hero: ['size', 'layer', 'link'],
-    form: ['size', 'layer', 'link'],
-    map: ['size', 'layer', 'link'],
-    video: ['size', 'layer', 'link'],
-    embed: ['size', 'layer', 'link'],
-    list: ['size', 'layer', 'link', 'options'],
+    text: ['size', 'layer', 'position', 'link', 'placement', 'scale'],
+    button: ['size', 'layer', 'position', 'link', 'options', 'box', 'placement'],
+    image: ['size', 'layer', 'position', 'link', 'box', 'placement'],
+    hero: ['size', 'layer', 'position', 'link'],
+    form: ['size', 'layer', 'position', 'link'],
+    map: ['size', 'layer', 'position', 'link'],
+    video: ['size', 'layer', 'position', 'link'],
+    embed: ['size', 'layer', 'position', 'link'],
+    list: ['size', 'layer', 'position', 'link', 'options'],
   };
   assert.deepEqual(Object.keys(WIDGET_TYPES).sort(), Object.keys(want).sort());
   for (const [type, parts] of Object.entries(want))
@@ -46,6 +46,7 @@ test('each type: what its Layout tab shows (its definition)', () => {
   // read from the definition, not the type's name
   assert.deepEqual(layoutParts({ type: 'mine', scaleToFit: true, size: false }), [
     'layer',
+    'position',
     'link',
     'scale',
   ]);

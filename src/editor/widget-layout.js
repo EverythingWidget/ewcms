@@ -28,6 +28,7 @@ export function layoutParts(type) {
   return [
     ...(def?.size === false ? [] : ['size']),
     'layer',
+    'position',
     'link',
     ...(layoutOptions(def).length ? ['options'] : []),
     ...(p?.box ? ['box'] : []),
