@@ -34,6 +34,7 @@ function preview(id, { col = 1, row = 1 } = {}) {
   }
   const style = (vars) => ({ getPropertyValue: (k) => vars[k] ?? '' });
   globalThis.MutationObserver = MO;
+  let measures = 0;
   const win = {
     MutationObserver: MO,
     matchMedia: () => ({ matches: false }),
@@ -42,8 +43,10 @@ function preview(id, { col = 1, row = 1 } = {}) {
       return next++;
     },
     cancelAnimationFrame: (h) => frames.delete(h),
-    getComputedStyle: (el) =>
-      el.hasAttribute?.('data-widget') ? style({ '--c': String(col), '--s': '40', '--r': '1' }) : style({ '--cell': '10' }),
+    getComputedStyle: (el) => {
+      if (el.hasAttribute?.('data-widget')) measures++;
+      return el.hasAttribute?.('data-widget') ? style({ '--c': String(col), '--s': '40', '--r': '1' }) : style({ '--cell': '10' });
+    },
   };
   Object.defineProperty(document, 'defaultView', { value: win, configurable: true });
   const el = document.querySelector(`[data-widget="${id}"]`);
@@ -51,6 +54,9 @@ function preview(id, { col = 1, row = 1 } = {}) {
   return {
     document,
     el,
+    /** How often the preview widget's computed style was read. */
+    measures: () => measures,
+    resetMeasures: () => (measures = 0),
     pending: () => frames.size,
     /** Run the frames queued now, once. */
     frame() {
@@ -158,6 +164,48 @@ test('the re-measure loop stops once the shown row stays the same', async () => 
   await runFrames(p, m, 40);
   assert.equal(field(m, 'Row'), '4');
   assert.equal(p.pending(), 0, 'the loop stopped before its 90 frames');
+});
+
+
+// #122: the hidden Layout pane does not measure the widget's place on content changes; it reads
+// the preview once the Layout tab shows.
+const typeText = async (m, values) => {
+  const inp = [...m.target.querySelectorAll('input[type="text"]')][1];
+  assert.ok(inp, 'a text field on the Content tab');
+  for (const v of values) {
+    inp.value = v;
+    inp.dispatchEvent(new m.target.ownerDocument.defaultView.Event('input', { bubbles: true }));
+    await settle(m);
+  }
+};
+
+test('typing on the Content tab does not measure the preview; the Layout tab then shows the real Column and Row', async () => {
+  const p = preview('wdg-ab4e', { col: 60, row: 7 });
+  const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e', doc: p.document });
+  m.ui.sections.widgettab = 'content';
+  await settle(m);
+  p.resetMeasures();
+  await typeText(m, ['Email m', 'Email', 'Emai', 'Email me']);
+  assert.equal(p.measures(), 0, 'typing while the Layout tab is hidden measures nothing');
+  await tab(m, 'Layout');
+  assert.ok(p.measures() > 0, 'showing the Layout tab measures the preview');
+  assert.equal(field(m, 'Column'), '60');
+  assert.equal(field(m, 'Row'), '7');
+});
+
+test('a widget moved while the Content tab shows: switching to Layout shows the new Column and Row', async () => {
+  const p = preview('wdg-ab4e', { col: 60, row: 7 });
+  const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e', doc: p.document });
+  m.ui.sections.widgettab = 'content';
+  await settle(m);
+  await typeText(m, ['Email m']);
+  // the widget moves in the preview while the Layout tab is hidden
+  p.col = 25;
+  p.flowTo(11);
+  await typeText(m, ['Email']);
+  await tab(m, 'Layout');
+  assert.equal(field(m, 'Column'), '25');
+  assert.equal(field(m, 'Row'), '11');
 });
 
 after(cleanup);

@@ -109,11 +109,14 @@
   const shownPlace = $derived.by(() => {
     void live.content;
     void flowed;
+    const cols = phoneView ? MCOLS : COLS;
+    // the hidden Layout pane stays mounted: don't measure the preview while it is hidden; showing
+    // it re-reads once (#122)
+    if (!layoutShown) return { col: 1, span: 1, row: 1, cols };
     const doc = bridge?.doc;
     const el =
       doc?.querySelector(`[data-widget="${CSS.escape(id)}"]`) ||
       doc?.querySelector(`.sec--item > [data-tw="${CSS.escape(id)}"]`);
-    const cols = phoneView ? MCOLS : COLS;
     const st = el && doc.defaultView.getComputedStyle(el);
     const col = st ? parseInt(st.getPropertyValue(phoneView ? '--mc' : '--c'), 10) : NaN;
     const span = st ? parseInt(st.getPropertyValue(phoneView ? '--ms' : '--s'), 10) : NaN;
