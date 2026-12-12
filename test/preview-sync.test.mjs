@@ -239,6 +239,33 @@ test('edits come as one draft, sent after a pause, for every file edited', async
   assert.deepEqual(drafts[0].sort(), [HEADER, PAGE].sort());
 });
 
+test('opening the editor sends no draft and does not reload the preview', async () => {
+  const { store, drafts, bridge } = setup();
+  store.load(FILES());
+  await settle();
+  assert.deepEqual(drafts, []);
+  assert.equal(bridge.called('reload').length, 0);
+});
+
+test('unsaved edits restored on open are sent to the preview', async () => {
+  const { store, drafts } = setup();
+  store.batch(() => store.set(PAGE, '/sections/0/widgets/0/label', 'Back', {}), {
+    source: 'restore',
+  });
+  await settle();
+  assert.equal(drafts.length, 1);
+  assert.deepEqual(drafts[0], [PAGE]);
+});
+
+test('an edit after the editor opened still sends the draft', async () => {
+  const { store, drafts } = setup();
+  store.load(FILES());
+  store.set(PAGE, '/sections/0/widgets/0/label', 'After', { source: 'panel', key: 'text:a' });
+  await settle();
+  assert.equal(drafts.length, 1);
+  assert.deepEqual(drafts[0], [PAGE]);
+});
+
 test('a change the preview needs a reload for reloads it after the draft; an in-place one does not', async () => {
   const { store, bridge, drafts } = setup();
   store.set(PAGE, '/sections/0/widgets/0/label', 'A', { source: 'panel', key: 'text:a' });

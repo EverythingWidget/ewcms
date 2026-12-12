@@ -281,7 +281,8 @@ export function createPreviewSync({
     if (files.includes(page) || files.includes(HEADER)) applyLook();
     if (files.includes(SITE)) applySiteName(bridge.doc, store, live.content, bridge.patchText);
     if (src === 'saved' || src === 'rebase') pushDraft();
-    else if (files.some((f) => f !== ANIMATIONS))
+    // the boot load is no edit: nothing to send, and a draft push would reload the preview for nothing
+    else if (src !== 'load' && files.some((f) => f !== ANIMATIONS))
       pushDraft({
         reload: needsReload(files, { routes, site, header }),
         templates: typed ? [] : files.map(templateIdOf).filter(Boolean),
