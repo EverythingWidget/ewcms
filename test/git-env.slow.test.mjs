@@ -1,3 +1,4 @@
+// covers: src/editor/server/git-env.mjs, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
 /**
  * Regression: tests that run git (publish.test.mjs) and the editor's git never touch the repo a
  * hook points at.
