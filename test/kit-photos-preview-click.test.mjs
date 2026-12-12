@@ -11,7 +11,6 @@ import { parseArgs } from '../scripts/editor-shot.mjs';
 import { previewSelector } from '../scripts/shot.mjs';
 import { SITE_B } from './fixtures/index.mjs';
 import { devServer } from './helpers/dev-server.mjs';
-import { browserFile } from './helpers/browser-server.mjs';
 
 test('each kit photo is a small webp of its shape', async () => {
   const sharp = (await import('sharp')).default;
@@ -57,7 +56,6 @@ const urlOf = (key, w) => manifest[key].srcset.find((s) => s.w === w).url;
 
 test('with EWCMS_KIT_PHOTOS=1 a missing /media/ size is the kit photo of its shape; without it, 404', async () => {
   const portrait = urlOf('people/daan-okafor/01.jpg', 480); // 1280×1600
-  await browserFile(); // one browser test file's dev servers at a time (#88)
   const landscape = urlOf('about/x100v.jpg', 480); // 1600×1067
   const on = await devServer(true);
   try {

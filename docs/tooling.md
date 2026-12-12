@@ -15,7 +15,7 @@ make Sass load its browser build in the next. `bunfig.toml` preloads
 `test/helpers/svelte-plugin.mjs`, which compiles the editor's `*.svelte.js` runes modules and
 reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`.
 `bun run test:quiet` is the same run showing only failures and the totals (agents use it).
-`bun run test` leaves out `test/tools/` (tests of our own tools: mock, shot and editor:shot). `bun run test:tools` runs them; the pre-push hook does too, only when the push changes `scripts/`, `sandbox/` or `bin/` (`scripts/tools-changed.mjs`).
+`bun run test` leaves out `test/tools/` (tests of our own tools: mock, shot and editor:shot) and the browser tests (`*.browser.test.mjs`, see below). `bun run test:tools` runs them; the pre-push hook does too, only when the push changes `scripts/`, `sandbox/` or `bin/` (`scripts/tools-changed.mjs`).
 
 - **Bulk edits:** do renames and formatting with a script, `bun run lint:fix` or prettier, not by hand.
 - **Tests while working:** run only the test files for the change. The whole suite runs once,
@@ -56,6 +56,8 @@ reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`
 `git push`. `bun install` turns it on (`postinstall`: `scripts/hooks.mjs` sets
 `git config core.hooksPath .githooks`, only in a git checkout of ewcms itself).
 Don't run the full suite yourself: the pre-push hook runs it. While working, run only the related test files (`bun test test/foo.test.mjs`). If the push fails on a test, rerun only that file, fix it or confirm it's a flake, then push again.
+
+Pushing runs the fast tests only. Browser tests live in `test/*.browser.test.mjs`; `bun run test` and `bun run test:quiet` leave them out. `bun run test:browser` runs the browser tests, one file at a time, and is never a push blocker. A new browser test needs Eeliya's OK.
 
 ## Workflow for coding jobs
 
