@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 // #109: the one place that picks the browser for tests and shots. CHROME if set (an override
 // only), else Playwright's bundled Chromium, which `bun install` downloads (postinstall), so
@@ -21,9 +22,16 @@ export function checkBrowser(exe = browserPath()) {
   return exe;
 }
 
+/** Playwright's CLI, found the way `import 'playwright'` finds the package (#119): the lookup
+ * walks up the folders, because Playwright can be installed in a folder above the repo. */
+export function playwrightCli() {
+  const require = createRequire(import.meta.url);
+  return path.join(path.dirname(require.resolve('playwright/package.json')), 'cli.js');
+}
+
 /** Runs `playwright install chromium` with this Playwright's own CLI. Throws when it fails. */
 function installChromium() {
-  const cli = path.join(repo, 'node_modules', 'playwright', 'cli.js');
+  const cli = playwrightCli();
   const r = spawnSync(process.execPath, [cli, 'install', 'chromium'], {
     cwd: repo,
     encoding: 'utf8',

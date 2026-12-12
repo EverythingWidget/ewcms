@@ -91,3 +91,38 @@ test('#118: when the download fails, the error says it could not download the br
   assert.match(r.error, /bunx playwright install chromium/);
   assert.equal(r.installs, 1);
 });
+
+// #119: the download runs Playwright's CLI, which can be installed in a folder above the repo (as
+// on Eeliya's PC). The CLI is found with the same lookup imports use.
+import { playwrightCli } from '../scripts/browser-path.mjs';
+
+test('#119: the Playwright CLI lookup finds a CLI file that exists', () => {
+  const cli = playwrightCli();
+  assert.equal(fs.existsSync(cli), true, `CLI not found: ${cli}`);
+});
+
+test('#119: the Playwright CLI lookup finds the CLI when Playwright is installed above the repo', () => {
+  // A copy of the repo's scripts folder in a folder with no node_modules of its own, and
+  // Playwright one folder up.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-119-'));
+  fs.mkdirSync(path.join(dir, 'node_modules'));
+  for (const pkg of ['playwright', 'playwright-core']) {
+    const src = path.join(repo, 'node_modules', pkg);
+    if (fs.existsSync(src))
+      fs.symlinkSync(fs.realpathSync(src), path.join(dir, 'node_modules', pkg), 'junction');
+  }
+  fs.mkdirSync(path.join(dir, 'repo', 'scripts'), { recursive: true });
+  const copy = path.join(dir, 'repo', 'scripts', 'browser-path.mjs');
+  fs.copyFileSync(path.join(repo, 'scripts', 'browser-path.mjs'), copy);
+  const r = spawnSync(
+    process.execPath,
+    ['--input-type=module', '-e', `const m = await import(${JSON.stringify(new URL(`file://${copy}`).href)}); console.log(m.playwrightCli());`],
+    { cwd: path.join(dir, 'repo'), encoding: 'utf8' },
+  );
+  const cli = r.stdout.trim();
+  const ok = r.status === 0 && !!cli && fs.existsSync(cli);
+  const real = ok ? fs.realpathSync(cli) : '';
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.equal(ok, true, `CLI not found: ${cli} ${r.stderr}`);
+  assert.equal(real, fs.realpathSync(path.join(repo, 'node_modules', 'playwright', 'cli.js')));
+});
