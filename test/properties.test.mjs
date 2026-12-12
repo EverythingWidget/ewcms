@@ -59,7 +59,7 @@ test('old "field" keys: rejected, the message says what to write now', () => {
   );
 });
 
-test('same name: a schema property never falls back to a source', () => {
+test('same name: a field never falls back to a data set; {set.@count} is the count', () => {
   const sources = { projects: [{ id: 'a' }, { id: 'b' }] };
   // the item's own value
   assert.equal(
@@ -71,10 +71,19 @@ test('same name: a schema property never falls back to a source', () => {
   assert.equal(propertyValue('projects', own), undefined);
   assert.equal(resolve([{ t: 'n=' }, { property: 'projects' }], own), 'n=');
   assert.ok(segmentEmpty({ property: 'projects' }, own));
-  // not a property: the source (a list in a text: its length)
+  // not a property: still not the data set (a bare name is only ever a field)
   const none = { item: {}, keys: new Set(['title']), sources };
-  assert.deepEqual(propertyValue('projects', none), sources.projects);
-  assert.equal(resolve([{ t: 'n=' }, { property: 'projects' }], none), 'n=2');
+  assert.equal(propertyValue('projects', none), undefined);
+  // the count of the data set, with or without an item, also when the item has a field of that name
+  assert.equal(resolve([{ t: 'n=' }, { property: 'projects.@count' }], none), 'n=2');
+  assert.equal(
+    resolve([{ t: 'n=' }, { property: 'projects.@count' }], { ...none, item: null }),
+    'n=2',
+  );
+  assert.equal(
+    resolve([{ property: 'projects.@count' }], { ...own, item: { projects: 'X' } }),
+    '2',
+  );
 });
 
 test('{{ and }}: typed in a Text line they stay literal braces', () => {
@@ -104,11 +113,12 @@ test('hide rule: all bound properties empty (undefined, null, "") hides; 0 and [
           { style: 'label', text: [{ t: 'Own' }] },
           { style: 'paragraph', text },
         ],
-        source: { mode: 'item', from: 'people', id: 'z' },
       },
     ]),
   ];
-  const html = (text) => renderSections(c, { id: 'x' }, 'pages/pag-xpage.json', page(text));
+  // the Text shows its page's item
+  const route = { id: 'x', album: item, source: 'people' };
+  const html = (text) => renderSections(c, route, 'pages/pag-xpage.json', page(text));
   const shown = (text) => /wgt--text/.test(html(text));
   assert.ok(shown([{ property: 'zero' }]));
   assert.match(html([{ t: 'n=' }, { property: 'zero' }]), /n=<span[^>]*>0<\/span>/);

@@ -53,7 +53,7 @@ test('resolve: custom values stay, [{ field }] takes the whole value, a format w
   assert.equal(resolve([{ property: 'title' }], { item: { title: '<b>' }, def: {} }), '<b>');
 });
 
-test('resolve: a missing field is empty ({name} in the editor preview); a source name is its length', () => {
+test('resolve: a missing field is empty ({name} in the editor preview); a data set counts with {set.@count}', () => {
   const o = { item: noor, def: { type: 'text' } };
   assert.equal(resolve([{ property: 'nope' }], o), '');
   assert.equal(resolve([{ property: 'title' }], { ...o, item: null }), '');
@@ -69,19 +69,27 @@ test('resolve: a missing field is empty ({name} in the editor preview); a source
   // several fields in one text; a list is its length, an empty list 0
   const sources = { people: Array(12).fill({}), none: [] };
   assert.equal(
-    resolve([{ property: 'people' }, { t: ' people, ' }, { property: 'none' }, { t: ' places' }], {
-      ...o,
-      item: null,
-      sources,
-    }),
+    resolve(
+      [
+        { property: 'people.@count' },
+        { t: ' people, ' },
+        { property: 'none.@count' },
+        { t: ' places' },
+      ],
+      { ...o, item: null, sources },
+    ),
     '12 people, 0 places',
   );
+  // a bare name is never a data set: {people} is the item's field, empty when it has none
+  assert.equal(resolve([{ property: 'people' }], { ...o, item: null, sources }), '');
   assert.equal(
     resolve([{ property: 'images' }, { t: ' images' }], o),
     `${noor.images.length} images`,
   );
-  // the item's field wins over a source of the same name
-  assert.equal(resolve([{ property: 'people' }], { ...o, item: { people: 'x' }, sources }), 'x');
+  // an item's field named like a data set: {people} is the field, {people.@count} the count
+  const both = { ...o, item: { people: 'x' }, sources };
+  assert.equal(resolve([{ property: 'people' }], both), 'x');
+  assert.equal(resolve([{ property: 'people.@count' }], both), '12');
 });
 
 test('parts: typed {name} and a picked property are the same parts; {{ and }} are literal braces', () => {
@@ -121,11 +129,17 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
   assert.equal(out.config.link, noor.id);
   assert.deepEqual(bound.title, [{ property: 'title' }]); // not changed in place
   assert.equal(propertyTypeOf(t.settings[0]), 'text');
-  assert.equal(propertyTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')), 'images');
+  assert.equal(
+    propertyTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')),
+    'images',
+  );
   assert.equal(propertyTypeOf(WIDGET_TYPES.form.settings.find((f) => f.key === 'fields')), null);
   assert.equal(propertyTypeOf({ key: 'link', type: 'link' }, { config: true }), 'link');
   assert.ok(
-    isSegments([{ property: 'a' }]) && !isSegments('{a}') && !isSegments([{ t: 'a' }]) && !isSegments([]),
+    isSegments([{ property: 'a' }]) &&
+      !isSegments('{a}') &&
+      !isSegments([{ t: 'a' }]) &&
+      !isSegments([]),
   );
   assert.ok(isWhole([{ property: 'a' }]) && !isWhole([{ property: 'a', format: '{value}!' }]));
 });
@@ -152,12 +166,16 @@ test("item resolution: Item picks one, From URL the page's matches, None nothing
   assert.equal(widgetItems(content, {}, {}).source, null);
 });
 
-test('[param] templates: a From URL List shows each item\'s title and body', () => {
+test("[param] templates: a From URL List shows each item's title and body", () => {
   for (const route of routes.filter((r) => r.album)) {
     const html = render.renderRoute(route, content).body;
     const a = route.album;
     assert.match(html, /class="list/);
-    assert.match(html, new RegExp(a.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;')), route.path);
+    assert.match(
+      html,
+      new RegExp(a.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;')),
+      route.path,
+    );
     if (a.body) {
       const snippet = a.body.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       assert.match(html, new RegExp(snippet), route.path);
@@ -185,26 +203,24 @@ test('a normal page: a widget with an item; without one its bound fields are emp
       { style: 'title', text: [{ property: 'title', format: '{value}, model' }] },
       { style: 'paragraph', text: [{ property: 'body' }] },
     ],
-    source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
   };
   const page = [newSection(ids, [heading])];
-  const html = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
+  // a Text shows the item its page shows (no source of its own)
+  const withItem = { id: 'x', album: noor, source: 'people' };
+  const html = renderSections(content, withItem, 'pages/pag-xpage.json', page);
   assert.match(html, /Noor Vermeer, model/);
   assert.match(html, new RegExp(noor.body.slice(0, 20)));
-  delete heading.source;
   const empty = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
   assert.doesNotMatch(empty, /Noor/);
   // every field part missing: the widget isn't on the site (its own text "Featured" too)
   assert.doesNotMatch(empty, /Featured|wgt--text/);
   // one of two missing: the rest shows, the missing part is empty
-  heading.source = { mode: 'item', from: 'people', id: 'noor-vermeer' };
   heading.body[2].text = [{ t: 'Agent: ' }, { property: 'zz' }, { t: '.' }];
-  const some = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
+  const some = renderSections(content, withItem, 'pages/pag-xpage.json', page);
   assert.match(some, /Noor Vermeer, model/);
   assert.match(some, /Agent: \./);
   assert.doesNotMatch(some, /data-no-value/);
   heading.body[2].text = [{ property: 'body' }];
-  delete heading.source;
   setEditable(true);
   try {
     const ed = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
@@ -236,51 +252,74 @@ test('bindingProblems: schema-aware errors and warnings', () => {
     ],
     ...patch,
   });
+  // a Text shows its page's item: on the people [person] page {title} is the person's, on a plain page there is none
+  const person = 'photography/people/[person]';
   const c = {
     ...content,
     pages: {
+      ...content.pages,
+      [person]: {
+        ...content.pages[person],
+        sections: [
+          newSection(ids, [
+            widget({ title: [{ property: 'title' }] }),
+            widget({ title: [{ property: 'nope' }] }),
+            widget({ title: [{ property: 'images' }] }), // a list in a text: its length
+            widget({ title: [{ property: 'title', format: '{value}!' }] }),
+            // a leftover source on a Text is ignored
+            widget({
+              title: [{ property: 'title' }],
+              source: { mode: 'item', from: 'nope', id: 'x-y' },
+            }),
+            widget({ title: [{ property: 'people.@count' }] }),
+            widget({ title: [{ property: 'people.noor-vermeer.role' }] }),
+            widget({ title: [{ property: 'people.nobody.role' }] }),
+            widget({ title: [{ property: 'people.noor-vermeer.nope' }] }),
+            widget({ title: [{ property: 'nowhere.@count' }] }),
+            widget({ title: [{ property: 'people.@total' }] }),
+            widget({ title: [{ property: 'people' }] }), // no longer a count: a field the person lacks
+          ]),
+        ],
+      },
       x: {
         sections: [
           newSection(ids, [
-            widget({
-              title: [{ property: 'title' }],
-              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
-            }),
-            widget({
-              title: [{ property: 'nope' }],
-              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
-            }),
-            widget({
-              title: [{ property: 'images' }],
-              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
-            }),
-            widget({
-              title: [{ property: 'title', format: '{value}!' }],
-              source: { mode: 'item', from: 'people', id: 'noor-vermeer' },
-            }),
             widget({ title: [{ property: 'title' }] }),
-            widget({ title: 'x', source: { mode: 'item', from: 'nope', id: 'itm-aaaa' } }),
-            widget({
-              title: [{ property: 'title' }],
-              source: { mode: 'item', from: 'people', id: 'itm-zzzz' },
-            }),
+            widget({ title: [{ property: 'people.@count' }] }),
           ]),
         ],
       },
     },
   };
   const out = bindingProblems(c, { types: WIDGET_TYPES });
-  const at = (j) => out.filter((p) => p.message.includes(`widgets/${j})`)).map((p) => p.level);
-  assert.deepEqual(at(0), []);
-  assert.deepEqual(at(1), ['error']);
-  assert.deepEqual(at(2), []); // a list in a text: its length
-  assert.deepEqual(at(3), []);
-  assert.deepEqual(at(4), ['error']); // no source: "title" is no source either
-  assert.deepEqual(at(5), ['error']);
-  assert.deepEqual(at(6), ['warn']);
+  const at = (j, page) =>
+    out
+      .filter(
+        (p) =>
+          p.message.includes(`widgets/${j})`) &&
+          (page === 'x') === p.message.includes('pages/x.json'),
+      )
+      .map((p) => p.level);
+  const levels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((j) => at(j, person));
+  assert.deepEqual(levels, [
+    [],
+    ['error'],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ['error'],
+    ['error'],
+    ['error'],
+    ['error'],
+    ['error'],
+  ]);
+  assert.deepEqual(at(0, 'x'), ['error']); // no item on this page: {title} has nothing
+  assert.deepEqual(at(1, 'x'), []); // a count needs no item
   assert.match(
-    out.find((p) => p.message.includes('widgets/4)')).message,
-    /"title" is not a source/,
+    out.find((p) => p.message.includes('pages/x.json') && p.message.includes('widgets/0)')).message,
+    /page shows none/,
   );
   // the site's own pages: nothing wrong
   assert.deepEqual(render.bindingChecks(content), []);

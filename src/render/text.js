@@ -7,6 +7,7 @@
  */
 import { esc } from './helpers.js';
 import { isObject } from './is.js';
+import { NAME, TOKEN } from './layout/segments.js';
 import { linkProblem } from './hrefs.js';
 
 /** The styles a line can have, in the editor's picker order: [style, label, tag]. */
@@ -71,7 +72,7 @@ export function checkBody(body, key = 'body') {
           if (bad) out.push(`"${rat}.link": ${bad}`);
         }
       } else if (isProperty(r)) {
-        if (!/^[\w-]+$/.test(r.property)) out.push(`"${rat}.property" must be a property name`);
+        if (!NAME.test(r.property)) out.push(`"${rat}.property" must be a property name`);
         if (
           r.format !== undefined &&
           !(typeof r.format === 'string' && r.format.includes('{value}'))
@@ -434,7 +435,7 @@ export function typedProperty(body, pos) {
         );
         return { body: out, at: { line: pos.line, at: pos.at - 1 } };
       }
-      const m = before.match(/(\{+)([\w-]+)\}$/);
+      const m = before.match(new RegExp(`(\\{+)(${TOKEN})\\}$`));
       if (!m) return null;
       const braces = m[1].length;
       const lit = '{'.repeat(Math.floor(braces / 2));

@@ -33,6 +33,7 @@ import { flatWidgets, nestingProblems } from '../../widgets/list/nested.js';
 import { detailsWarnings } from '../../widgets/list/details.js';
 import {
   ITEMS,
+  dotted,
   isPropertySegment,
   isSegments,
   isTextSegments,
@@ -54,6 +55,18 @@ export function propertyTypeOf(def, { config = false } = {}) {
   if (!def.list) return def.type || 'text';
   if (def.list === 'image') return 'images';
   return def.list.src === 'image' ? 'images' : null;
+}
+
+/** What is wrong with a dotted token (segments.js dotted): '' when nothing. */
+function dottedProblem(content, d) {
+  const list = content.sources?.[d.set];
+  if (!Array.isArray(list)) return `names "${d.set}", which is not a source`;
+  if (d.engine !== undefined)
+    return d.engine === 'count' ? '' : `has no engine value "@${d.engine}" (only @count)`;
+  if (!list.some((it) => it?.id === d.id))
+    return `names "${d.id}", which is not an item of ${d.set}`;
+  const keys = keysOf(content, d.set);
+  return keys?.has(d.field) ? '' : `${d.set} has no property "${d.field}"`;
 }
 
 /** The property keys of a source (its schema), null without a source. */
@@ -212,15 +225,16 @@ export function bindingProblems(content, { types, files = null }) {
       if (!t || !isObject(widget)) continue;
       const where = `${contentPath(file)} (sections/${at}/widgets/${j})`;
       const problem = (level, msg) => out.push({ level, message: `${where}: ${msg}` });
-      const s = sourceOf(widget);
-      if (widget.source !== undefined && !s) {
+      // a Text has no source: its page's item and its tokens say what it shows (./source.js)
+      const s = t.pageItem ? null : sourceOf(widget);
+      if (!t.pageItem && widget.source !== undefined && !s) {
         problem(
           'error',
           `source: { "mode": ${MODES.map((m) => `"${m}"`).join(' | ')}, "from": "<source>" }`,
         );
         continue;
       }
-      const from = fromOf(s, pageSourceOf(content, id));
+      const from = t.pageItem ? pageSourceOf(content, id) : fromOf(s, pageSourceOf(content, id));
       if (s) {
         const list = content.sources?.[from];
         if (!Array.isArray(list)) {
@@ -233,10 +247,18 @@ export function bindingProblems(content, { types, files = null }) {
       }
       t.checkBindings?.(content, widget, problem, deep);
       const uses = propertySegmentsOf(widget, t);
-      const props = s ? schemaOf(content, from)?.properties || [] : [];
+      const props = s || t.pageItem ? schemaOf(content, from)?.properties || [] : [];
       for (const u of uses) {
         const name = u.path.join('.');
         const key = u.segment.property;
+        const dot = dotted(key);
+        if (dot) {
+          const why = dottedProblem(content, dot);
+          if (why) problem('error', `${name}: {${key}} ${why}`);
+          else if (dot.engine !== undefined && u.type !== 'text' && !TEXT_TYPES.includes(u.type))
+            problem('error', `${name}: {${key}} (a number) only fits a text setting`);
+          continue;
+        }
         const f = props.find((x) => x.key === key);
         // not a property of its item: a source's list (its length: text only), else unknown
         // {items}: a list widget's own items (./segments.js), a list: text only
@@ -244,15 +266,14 @@ export function bindingProblems(content, { types, files = null }) {
           if (u.type !== 'text' && !TEXT_TYPES.includes(u.type))
             problem('error', `${name}: {items} (a list) only fits a text setting`);
         } else if (!f) {
-          if (!Array.isArray(content.sources?.[key]))
-            problem(
-              'error',
-              s
-                ? `${name}: ${from} has no property "${key}" (and there is no source "${key}")`
-                : `${name}: "${key}" is not a source (and the widget has no source for its properties: pick one in its Content tab)`,
-            );
-          else if (u.type !== 'text' && !TEXT_TYPES.includes(u.type))
-            problem('error', `${name}: the source ${key} (a list) only fits a text setting`);
+          problem(
+            'error',
+            s || (t.pageItem && from)
+              ? `${name}: ${from} has no property "${key}"`
+              : t.pageItem
+                ? `${name}: "${key}" is a field of the page's item, and this page shows none`
+                : `${name}: "${key}" is not a property (the widget has no source for its properties: pick one in its Content tab)`,
+          );
         } else if (u.whole && !(PROPERTY_FITS[u.type] || []).includes(f.type))
           problem(
             'error',

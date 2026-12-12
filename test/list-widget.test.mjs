@@ -323,7 +323,9 @@ test('presets are data: link and imageFirst on the entry decide the item', () =>
   try {
     plain.link = true; // Plain as a link: the entry decides, not its name
     assert.equal(
-      list({ template: 'preset:plain' }).el.querySelector('[data-list-item]').classList.contains('li--link'),
+      list({ template: 'preset:plain' })
+        .el.querySelector('[data-list-item]')
+        .classList.contains('li--link'),
       true,
     );
     card.imageFirst = false; // the image inside the text stack
@@ -369,11 +371,11 @@ test('{items} is offered under Count of this List, only on a List', () => {
   const groups = (o) => countGroups(o).map((g) => [g.group, g.options.map((x) => x.value)]);
   assert.deepEqual(groups({ lists: ['people'], listItems: 4, prefix: 'p:' }), [
     [THIS_LIST, ['p:items']],
-    ['Count of a source', ['p:people']],
+    ['Count of a source', ['p:people.@count']],
   ]);
   assert.equal(countGroups({ listItems: 1 })[0].options[0].hint, '1 item it shows');
   assert.deepEqual(groups({ lists: ['people'], listItems: null }), [
-    ['Count of a source', ['people']],
+    ['Count of a source', ['people.@count']],
   ]);
   assert.deepEqual(groups({}), []);
 });
@@ -501,15 +503,24 @@ const topics = (content = base, items) => ({
 const topicItems = () => structuredClone(base.sources.topics);
 
 test('Photography panels from the "topics" source: titles, count + unit, own images, own links', () => {
-  const { el } = list({ template: 'preset:panel', columns: '2' }, { source: { mode: 'all', from: 'topics' } });
+  const { el } = list(
+    { template: 'preset:panel', columns: '2' },
+    { source: { mode: 'all', from: 'topics' } },
+  );
   const items = [...el.querySelectorAll('[data-list-item]')];
   assert.equal(items.length, 2);
   assert.deepEqual(texts(el, '[data-list-item] .li__title'), ['People', 'Places']);
   // the source's own count and unit
   assert.deepEqual(texts(el, '[data-list-item] .li__count'), ['04 models', '02 places']);
   // each item's link property (topics has no page of its own)
-  assert.ok(items[0].querySelector('.li__link')?.getAttribute('href')?.includes('people'), items[0].outerHTML);
-  assert.ok(items[1].querySelector('.li__link')?.getAttribute('href')?.includes('places'), items[1].outerHTML);
+  assert.ok(
+    items[0].querySelector('.li__link')?.getAttribute('href')?.includes('people'),
+    items[0].outerHTML,
+  );
+  assert.ok(
+    items[1].querySelector('.li__link')?.getAttribute('href')?.includes('places'),
+    items[1].outerHTML,
+  );
   // images: each item's own
   assert.ok(items[0].querySelector('img, picture'));
   assert.ok(items[1].querySelector('img, picture'));
@@ -519,7 +530,11 @@ test("order comes from the source: reordering the source's items reorders the Li
   const items = topicItems();
   const order = (list_) =>
     texts(
-      list({ template: 'preset:panel' }, { source: { mode: 'all', from: 'topics' } }, topics(base, list_)).el,
+      list(
+        { template: 'preset:panel' },
+        { source: { mode: 'all', from: 'topics' } },
+        topics(base, list_),
+      ).el,
       '[data-list-item] .li__title',
     );
   assert.deepEqual(order(items), ['People', 'Places']);
@@ -532,7 +547,11 @@ test('an item link property: used only when the source has no page of its own', 
     ...base,
     sources: {
       ...base.sources,
-      people: people.map((p) => ({ ...p, image: p.cover, link: { href: 'https://example.com/x' } })),
+      people: people.map((p) => ({
+        ...p,
+        image: p.cover,
+        link: { href: 'https://example.com/x' },
+      })),
     },
     schemas: {
       ...base.schemas,
@@ -545,8 +564,14 @@ test('an item link property: used only when the source has no page of its own', 
       },
     },
   };
-  const { el } = list({ template: 'preset:panel' }, { source: { mode: 'all', from: 'people' } }, content);
-  const hrefs = [...el.querySelectorAll('[data-list-item]')].map((i) => i.querySelector('.li__link')?.getAttribute('href'));
+  const { el } = list(
+    { template: 'preset:panel' },
+    { source: { mode: 'all', from: 'people' } },
+    content,
+  );
+  const hrefs = [...el.querySelectorAll('[data-list-item]')].map((i) =>
+    i.querySelector('.li__link')?.getAttribute('href'),
+  );
   assert.ok(hrefs.length >= 1);
   for (const h of hrefs) assert.ok(h && !h.includes('example.com'), h);
 });
@@ -559,12 +584,20 @@ test('a leftover config.custom or config.items is rejected by check', () => {
     id: 'pag-hand',
     sections: [
       newSection(ids, [
-        { ...newWidget('list', ids), id: 'wdg-hand1', source: { mode: 'all', from: 'people' }, config },
+        {
+          ...newWidget('list', ids),
+          id: 'wdg-hand1',
+          source: { mode: 'all', from: 'people' },
+          config,
+        },
       ]),
     ],
   });
   assert.deepEqual(checkContent('pages/pag-xpage.json', page({ template: 'preset:card' })), []);
-  for (const [k, v] of [['custom', true], ['items', [{ title: 'A' }]]]) {
+  for (const [k, v] of [
+    ['custom', true],
+    ['items', [{ title: 'A' }]],
+  ]) {
     const out = checkContent('pages/pag-xpage.json', page({ [k]: v })).join('; ');
     assert.match(out, new RegExp(`config\\.${k} is no longer used`), out);
   }
@@ -626,7 +659,8 @@ test('a source whose image is "cover": Card without an image, its items still wh
   assert.deepEqual(srcs(el), []);
   assert.equal(el.querySelectorAll('[data-list-item] img').length, 0);
   // each item still links to its page and shows its title
-  for (const it of items) assert.ok(it.querySelector('.li__link')?.getAttribute('href'), it.outerHTML);
+  for (const it of items)
+    assert.ok(it.querySelector('.li__link')?.getAttribute('href'), it.outerHTML);
   assert.ok(!seen.some((w) => /have no \{/.test(w)), seen.join());
 });
 

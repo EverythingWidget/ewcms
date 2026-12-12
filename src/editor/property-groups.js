@@ -25,8 +25,8 @@ export function countGroups({ lists = [], listItems = null, prefix = '' } = {}) 
           {
             group: SOURCE_COUNTS,
             options: lists.map((id) => ({
-              value: `${prefix}${id}`,
-              label: `{${id}}`,
+              value: `${prefix}${id}.@count`,
+              label: `{${id}.@count}`,
               hint: `items in ${id}`,
             })),
           },

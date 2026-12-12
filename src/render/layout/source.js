@@ -10,7 +10,7 @@
  *                                                          address (src/render/query.js)
  *   no "source"                                            None: the widget's own texts
  *
- * Item widgets (a type without `list`) offer Item / From URL / None, list widgets (`list: true`: the List) A source / From URL / None. From URL only on a [param] page:
+ * Item widgets (a type without `list`) offer Item / From URL / None, list widgets (`list: true`: the List) A source / From URL / None. A type with `pageItem` (Text) has no source: it shows the item its page shows (its tokens name other data: segments.js). From URL only on a [param] page:
  * every param of its address has a row (a rule) or is Any (no rule).
  *
  * The main widget of a [param] page ("main": "<widget id>" in its page file) decides which pages
@@ -41,8 +41,7 @@ export const pageSourceOf = (content, id) => routeByKey(content, id)?.source ?? 
 export const hasItems = (ctx, widget) => !!sourceOf(widget);
 
 /** The list a source reads: its own `from`; From URL the page route's (routeSource). */
-export const fromOf = (s, routeSource) =>
-  (s?.mode === 'url' ? routeSource : s?.from) || null;
+export const fromOf = (s, routeSource) => (s?.mode === 'url' ? routeSource : s?.from) || null;
 
 /** The list `widget` of page file `file` reads (content: contentFromFiles()). */
 export const widgetFromOf = (content, file, widget) =>
@@ -60,6 +59,19 @@ const listOf = (ctx, from) => (Array.isArray(ctx?.sources?.[from]) ? ctx.sources
  * `source`: the list From URL reads).
  */
 export function widgetItems(ctx, route, widget, type) {
+  // a Text has no source of its own: it shows the item its page shows (route.album), if any
+  if (type?.pageItem) {
+    const item = route?.album ?? null;
+    const source = item ? (route?.source ?? null) : null;
+    return {
+      source,
+      items: item ? [item] : [],
+      item,
+      index: item ? (route?.index ?? -1) : -1,
+      indexOf: (it) =>
+        Array.isArray(ctx?.sources?.[source]) ? ctx.sources[source].indexOf(it) : -1,
+    };
+  }
   const s = sourceOf(widget);
   if (!s) return { source: null, items: [], item: null, index: -1, indexOf: () => -1 };
   const from = fromOf(s, route?.source);

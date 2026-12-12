@@ -16,15 +16,15 @@
  * value of only text is a plain string). Typed, `{name}` is a property, `{{` a literal `{`
  * and `}}` a literal `}` (parseTyped, typedText).
  *
- * A name is a property of the item (keys: its source's schema). A name that isn't one but is
- * a source's id (content/en/sources) is that source's list: `{people}` with no item shows how
- * many people there are. A schema property never falls back to a source of the same name: an
- * item without it is missing. A list shows its length (an empty list "0").
+ * A bare name is a property of the item (keys: its source's schema); an item without it is
+ * missing. A name with a dot starts with a data set (a source's id) and never points into a
+ * property: `{people.@count}` is how many items people has (`@` marks an engine value, so it
+ * never clashes with a slug or a field) and `{people.noor-vermeer.title}` is a field of one
+ * item, named by its slug (never by position). A list shows its length (an empty list "0").
  *
- * `items` is a reserved name: the widget's own items (scope.items: a List's, or a list widget's
- * source items), a list, so it shows how many. The same A1 rule: the item's own `items`
- * property (or one its schema names) wins, then the widget's items, then a source called
- * "items". Order: item property > schema property (missing) > {items} > a source.
+ * `items` is a reserved bare name: the widget's own items (scope.items: a List's, or a list
+ * widget's source items), a list, so it shows how many. The item's own `items` property (or
+ * one its schema names) wins, then the widget's items.
  *
  * Empty: missing, null or '' (0, false and an empty list are values). An empty property shows its
  * segment's default; with no default the segment is empty, the rest shows; when every property
@@ -46,7 +46,24 @@ export const isSegments = (v) =>
 /** A single property, no format: the item's value as a whole (any type). */
 export const isWhole = (v) => isSegments(v) && v.length === 1 && v[0].format === undefined;
 
-export const NAME = /^[\w-]+$/;
+/** A token's name: a field `title`, an engine value `people.@count`, an item's field `people.noor-vermeer.title`. */
+export const TOKEN = '[\\w-]+(?:\\.@[\\w-]+|\\.[\\w-]+\\.[\\w-]+)?';
+export const NAME = new RegExp(`^${TOKEN}$`);
+
+/** The engine value that counts a data set's items. */
+export const COUNT = '@count';
+
+/**
+ * A name with a dot as its parts: { set, engine } (`people.@count`: engine "count") or
+ * { set, id, field } (`people.noor-vermeer.title`); null for a bare name.
+ */
+export function dotted(name) {
+  const [set, a, b] = String(name ?? '').split('.');
+  if (a === undefined) return null;
+  return b === undefined
+    ? { set, engine: a.startsWith('@') ? a.slice(1) : null }
+    : { set, id: a, field: b };
+}
 
 /** The reserved name of a widget's own items ({items}: how many it shows). */
 export const ITEMS = 'items';
@@ -60,7 +77,7 @@ export function parseTyped(s) {
     if (isTextSegment(z)) z.t += t;
     else if (t) out.push({ t });
   };
-  const re = /\{\{|\}\}|\{([\w-]+)\}/g;
+  const re = new RegExp(`\\{\\{|\\}\\}|\\{(${TOKEN})\\}`, 'g');
   let at = 0;
   for (const m of str.matchAll(re)) {
     text(str.slice(at, m.index));
@@ -82,24 +99,37 @@ export const typedText = (v) =>
         .map((p) => (isPropertySegment(p) ? `{${p.property}}` : escText(p.t)))
         .join('');
 
-/** Is a name known: a property of the item (keys: its schema's) or a source? */
-export const knownName = (name, { keys, item, sources, items } = {}) =>
-  !!(
-    keys?.has(name) ||
-    (item && name in item) ||
-    (name === ITEMS && Array.isArray(items)) ||
-    Array.isArray(sources?.[name])
-  );
+/** Is a name known: a property of the item (keys: its schema's), a data set's count or one of its items' fields (keysOfSet: a set's schema keys)? */
+export function knownName(name, { keys, item, sources, items, keysOfSet } = {}) {
+  const d = dotted(name);
+  if (!d)
+    return !!(
+      keys?.has(name) ||
+      (item && name in item) ||
+      (name === ITEMS && Array.isArray(items))
+    );
+  const list = sources?.[d.set];
+  if (!Array.isArray(list)) return false;
+  if (d.engine !== undefined) return d.engine === 'count';
+  const it = list.find((x) => x?.id === d.id);
+  return !!it && (d.field in it || !!keysOfSet?.(d.set)?.has(d.field));
+}
 
 /**
- * A name's value: the item's property, else a source's list; undefined when neither. A name
- * the item's schema has (keys) or the item has is never a source's.
+ * A name's value: the item's property; a data set's count or one item's field (a dotted name);
+ * undefined when it has none.
  */
 export function propertyValue(name, { item, keys, sources, items } = {}) {
+  const d = dotted(name);
+  if (d) {
+    const list = sources?.[d.set];
+    if (!Array.isArray(list)) return undefined;
+    if (d.engine !== undefined) return d.engine === 'count' ? list.length : undefined;
+    return list.find((x) => x?.id === d.id)?.[d.field];
+  }
   if (isObject(item) && name in item) return item[name];
   if (keys?.has(name)) return undefined;
-  if (name === ITEMS && Array.isArray(items)) return items;
-  return Array.isArray(sources?.[name]) ? sources[name] : undefined;
+  return name === ITEMS && Array.isArray(items) ? items : undefined;
 }
 
 /** An href link with no address ({ href: '' }): no link. */

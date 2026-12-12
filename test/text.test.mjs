@@ -99,17 +99,17 @@ test('text: rendered safe; chips show values, or their names while editing', () 
   // an unknown style renders as a paragraph; no body: one empty paragraph
   assert.match(renderBody([{ style: 'x', text: [] }]), /ts--paragraph/);
   assert.match(renderBody(undefined), /^<p class="ts ts--paragraph"/);
-  // a missing field: nothing on the site; a source's list: its length, in the plain look
+  // a missing field: nothing on the site; a data set's count: its length, in the plain look
   assert.doesNotMatch(
     renderBody([{ style: 'title', text: [{ property: 'n' }] }], { value }),
     /chip/,
   );
   const sources = { projects: Array(7).fill({}) };
   assert.match(
-    renderBody([{ style: 'title', text: [{ t: 'Projects ' }, { property: 'projects' }] }], {
+    renderBody([{ style: 'title', text: [{ t: 'Projects ' }, { property: 'projects.@count' }] }], {
       value: (r) => segmentText(r, { sources }),
     }),
-    /Projects <span class="ts__chip" data-property="projects">7<\/span>/,
+    /Projects <span class="ts__chip" data-property="projects.@count">7<\/span>/,
   );
 });
 

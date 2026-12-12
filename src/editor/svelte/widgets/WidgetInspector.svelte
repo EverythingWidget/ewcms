@@ -82,7 +82,6 @@
       ...(schema?.properties || []).map((f) => f.key),
       ...Object.keys(item || {}),
       ...(type.list ? ['items'] : []),
-      ...Object.keys(live.content?.sources || {}),
     ]),
     itemLabel: item && schema ? (schema.title && line(item[schema.title])) || from : from,
     item,
@@ -140,11 +139,12 @@
           {sourceIds}
           {onsource}
           bindings={sourced ? bindings : null}
-          lead={type.list ||
-          type.item ||
-          type.listLead ||
-          g.fields.some((f) => f.propertyType) ||
-          widget.source
+          lead={!type.pageItem &&
+          (type.list ||
+            type.item ||
+            type.listLead ||
+            g.fields.some((f) => f.propertyType) ||
+            widget.source)
             ? lead
             : undefined}
         />

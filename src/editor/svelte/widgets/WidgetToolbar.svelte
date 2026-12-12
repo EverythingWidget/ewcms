@@ -8,12 +8,10 @@
   import { ui, previewClicks } from '../state/ui.svelte.js';
   import { targetFile } from '../../layout-sync.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
-  import { countGroups } from '../../property-groups.js';
   import { sourceFile, templateIdOf } from '../../../render/files.js';
-  import { widgetFromOf } from '../../../render/layout/source.js';
   import { sampleSource } from '../../../widgets/list/template-preview.js';
   import { innerTemplates } from '../../../widgets/list/nested.js';
-  import { schemaOf } from '../../../render/schemas.js';
+  import { itemTitle, schemaOf } from '../../../render/schemas.js';
   import { tick, untrack } from 'svelte';
   import { NEW_ROWS, setWidget } from '../../layout-ops.js';
   import { DRAFT_HREF, isDraftHref } from '../../../render/hrefs.js';
@@ -247,17 +245,23 @@
   }
 
   const itemTpl = $derived(where ? templateIdOf(where.file) : null);
+  // the item whose fields a bare {field} is: the page's (a Text has no source), in a template the sample
+  const route = $derived(itemTpl ? null : live.routeOf(ui.path));
+  const pageItem = $derived(route?.album ?? null);
   const from = $derived(
-    itemTpl
-      ? sampleSource(live.content, live.current(where.file))
-      : widgetFromOf(live.content, where.file, widget),
+    itemTpl ? sampleSource(live.content, live.current(where.file)) : pageItem ? route.source : '',
   );
-  const properties = $derived.by(() => {
-    return from
-      ? (live.schema(sourceFile(from))?.properties || []).filter((f) =>
-          [...PROPERTY_FITS.multiline, 'images'].includes(f.type),
-        )
-      : [];
+  const fieldsOf = (set) =>
+    (live.schema(sourceFile(set))?.properties || []).filter((f) =>
+      [...PROPERTY_FITS.multiline, 'images'].includes(f.type),
+    );
+  const properties = $derived(from ? fieldsOf(from) : []);
+  const itemsOf = (set) => live.content?.sources?.[set] || [];
+  const nameOf = (set, item) => itemTitle(item, live.schema(sourceFile(set))) ?? item.id;
+  // where the Property menu is drilled to: [] | [set] | [set, item id]
+  let trail = $state([]);
+  $effect(() => {
+    if (open !== 'property') trail = [];
   });
   const tplExtras = $derived.by(() => {
     if (!itemTpl) return [];
@@ -479,7 +483,7 @@
           open === 'link' && 'is-link',
           popUp && 'is-up',
         ]}
-        style="left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
+        style="{open === 'property' && trail.length === 2 ? 'width: 360px; ' : ''}left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
         {#if open === 'link'}
           <div class="widget-toolbar__link">
@@ -500,43 +504,64 @@
             {/if}
           </div>
         {:else if open === 'property'}
-          <span class="widget-toolbar__grp"
-            >{from
-              ? `A property of ${from}`
-              : itemTpl
-                ? 'This item'
-                : 'No source, so no properties'}</span
-          >
-          {#each properties as f (f.key)}
-            <Button variant="ghost" onclick={() => insert({ property: f.key })} wide role="menuitem"
-              ><span class="widget-toolbar__chip">{`{${f.key}}`}</span><span class="widget-toolbar__hint"
-                >{f.label || f.type}</span
-              ></Button
-            >
-          {/each}
-          {#each tplExtras as f (f.value)}
+          {#snippet back(label, up)}
             <Button
               variant="ghost"
-              onclick={() => insert({ property: f.value })}
+              icon="chevron-left"
               wide
-              role="menuitem"
-              ><span class="widget-toolbar__chip">{f.label}</span><span class="widget-toolbar__hint">{f.hint}</span
+              class="widget-toolbar__back"
+              onclick={() => (trail = up)}>{label}</Button
+            >
+          {/snippet}
+          {#snippet row(name, hint)}
+            <Button variant="ghost" onclick={() => insert({ property: name })} wide role="menuitem"
+              ><span class="widget-toolbar__chip">{`{${name}}`}</span><span class="widget-toolbar__hint"
+                >{hint}</span
               ></Button
             >
-          {/each}
-          {#each countGroups({ lists: sources, listItems: type.list ? true : null }) as g (g.group)}
-            <span class="widget-toolbar__grp">{g.group}</span>
-            {#each g.options as o (o.value)}
-              <Button
-                variant="ghost"
-                onclick={() => insert({ property: o.value })}
-                wide
-                role="menuitem"
-                ><span class="widget-toolbar__chip">{o.label}</span><span class="widget-toolbar__hint">{o.hint}</span
-                ></Button
+          {/snippet}
+          {#snippet go(name, hint, to)}
+            <Button variant="ghost" wide role="menuitem" onclick={() => (trail = to)}
+              ><span>{name}</span><span class="widget-toolbar__hint">{hint}</span><i
+                class="fa-solid fa-chevron-right widget-toolbar__go"
+                aria-hidden="true"
+              ></i></Button
+            >
+          {/snippet}
+          {#if trail.length === 0}
+            {#if itemTpl || pageItem}
+              <span class="widget-toolbar__grp"
+                >{itemTpl ? 'This item' : `This page’s item · ${nameOf(from, pageItem)}`}</span
               >
+              {#each properties as f (f.key)}
+                {@render row(f.key, f.label || f.type)}
+              {/each}
+              {#each tplExtras as f (f.value)}
+                {@render row(f.value, f.hint)}
+              {/each}
+            {/if}
+            <span class="widget-toolbar__grp">Data sets</span>
+            {#each sources as id (id)}
+              {@render go(id, String(itemsOf(id).length), [id])}
             {/each}
-          {/each}
+          {:else if trail.length === 1}
+            {@render back(trail[0], [])}
+            <span class="widget-toolbar__grp">How many</span>
+            {@render row(`${trail[0]}.@count`, `Count · ${itemsOf(trail[0]).length}`)}
+            <span class="widget-toolbar__grp">Items</span>
+            {#each itemsOf(trail[0]) as item (item.id)}
+              {@render go(nameOf(trail[0], item), item.id, [trail[0], item.id])}
+            {/each}
+          {:else}
+            {@const item = itemsOf(trail[0]).find((it) => it.id === trail[1])}
+            {@render back(`${trail[0]} › ${item ? nameOf(trail[0], item) : trail[1]}`, [trail[0]])}
+            <span class="widget-toolbar__grp"
+              >A property of {item ? nameOf(trail[0], item) : trail[1]}</span
+            >
+            {#each fieldsOf(trail[0]) as f (f.key)}
+              {@render row(`${trail[0]}.${trail[1]}.${f.key}`, f.label || f.type)}
+            {/each}
+          {/if}
         {:else if open === 'more'}
           <div class="widget-toolbar__bar widget-toolbar__bar--inner">{@render marks()}</div>
         {/if}
@@ -697,6 +722,16 @@
     padding: var(--space-2) var(--space-2) var(--space-1);
     color: var(--c-text-soft);
     @include micro-caps;
+  }
+
+  .widget-toolbar__pop :global(.widget-toolbar__back) {
+    justify-content: flex-start;
+  }
+
+  .widget-toolbar__go {
+    margin-left: auto;
+    color: var(--c-text-quiet);
+    font-size: var(--fs-xs);
   }
 
   .widget-toolbar__hint {

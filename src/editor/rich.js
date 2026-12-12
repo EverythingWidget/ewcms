@@ -1,5 +1,6 @@
 import { MARKS, PLACEHOLDER, lineLength, ownLink, renderBody, tidyBody } from '../render/text.js';
 import { isDraftHref, isSafeHref } from '../render/hrefs.js';
+import { knownName } from '../render/layout/segments.js';
 
 const LINE = '[data-line]';
 const isChip = (n) => n.nodeType === 1 && n.dataset.property !== undefined;
@@ -184,9 +185,17 @@ export function select(root, win, { from, to }) {
 
 export function renderEditing(root, body) {
   const names = root.dataset.names === undefined ? null : new Set(root.dataset.names.split(' '));
+  // the data sets a token can name (the Text widget's data-sets: their item ids and fields)
+  const sets = JSON.parse(root.dataset.sets || '{}');
+  const scope = {
+    sources: Object.fromEntries(
+      Object.entries(sets).map(([k, s]) => [k, s.ids.map((id) => ({ id }))]),
+    ),
+    keysOfSet: (set) => new Set(sets[set]?.keys),
+  };
   root.innerHTML = renderBody(body, {
     editing: true,
-    known: names && ((n) => names.has(n)),
+    known: names && ((n) => (n.includes('.') ? knownName(n, scope) : names.has(n))),
     placeholder: PLACEHOLDER,
   });
 }

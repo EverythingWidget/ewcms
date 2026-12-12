@@ -152,7 +152,7 @@
     const list = properties || [];
     return whole &&
       !list.some((o) => o.value === whole) &&
-      !lists.includes(whole) &&
+      !lists.some((id) => whole === `${id}.@count`) &&
       !(listItems !== null && whole === 'items')
       ? [...list, { value: whole, label: `{${whole}} (missing)` }]
       : list;

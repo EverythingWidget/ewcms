@@ -1,7 +1,13 @@
 import { esc } from '../../../render/helpers.js';
-import { isPropertySegment, isSegments, segmentLabel } from '../../../render/layout/segments.js';
+import {
+  TOKEN,
+  isPropertySegment,
+  isSegments,
+  segmentLabel,
+} from '../../../render/layout/segments.js';
 
-const unknown = (names, name) => !!names && !names.has(name);
+// a dotted name ({people.@count}) is checked on Save (bindingProblems), not while typing
+const unknown = (names, name) => !!names && !name.includes('.') && !names.has(name);
 
 export const chipHtml = (p, names) => {
   const parent = p.of === 'parent';
@@ -74,7 +80,7 @@ export function typedChip(el, names) {
     sel.addRange(r);
     return true;
   }
-  const m = before.match(/(\{+)((?:parent:\s*)?[\w-]+)\}$/);
+  const m = before.match(new RegExp(`(\\{+)((?:parent:\\s*)?${TOKEN})\\}$`));
   if (!m) return false;
   const braces = m[1].length;
   const start = sel.anchorOffset - m[0].length;

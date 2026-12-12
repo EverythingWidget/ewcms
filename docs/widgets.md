@@ -195,11 +195,15 @@ can show **properties** of a **source item** as **segments** (`src/render/layout
   widget's lines hold the same `{ property }` runs.
 - **One property alone** is the item's whole value. Its type must fit the setting's
   (`PROPERTY_FITS` in `src/render/property-types.js`). Only text settings mix text and properties.
-- **A name** is a property of the item (when the schema has it, never a source of the same
-  name); a name that isn't one but is a source's id is that source's list, shown as its length
-  (`{people}`: "12"). A name that is neither is an error. On a List (and the widgets inside its
-  items) `{items}` is the List's own items; an item property `items` wins, then a source
-  `items`.
+- **A name** is a bare field of the item (`{title}`; a Text has no source: its item is the one its
+  page shows, and a List's item widgets read the current list item), or starts with a data set (a
+  source's id) and has a dot: `{people.@count}` is how many items it has ("12"; `@` marks an engine
+  value, so it never clashes with a slug or a field) and `{people.noor-vermeer.title}` is a field of
+  one item, named by its slug (never by position, so reordering can't repoint it). A bare name is
+  never a data set: `{people}` is the item's own `people` field. A name that points at nothing is an
+  error. On a List (and the widgets inside its items) `{items}` is the List's own items; an item
+  property `items` wins. Ids (an item's, a data set's) are lowercase words with dashes, so they
+  never contain `@` or a dot.
 - **`{value}`** is only the placeholder of a `format`. **Typed:** `{name}` is a property, `{{`
   a literal `{` and `}}` a literal `}`.
 - **The item:** the first item of the widget's source: the one picked, or the first matching
