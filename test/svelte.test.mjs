@@ -6,13 +6,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compile, compileModule, preprocess } from 'svelte/compiler';
 import * as sass from 'sass';
 
-const files = (await readdir('src/editor', { recursive: true }))
+// from this file's location, not the folder the tests run from
+const editorDir = fileURLToPath(new URL('../src/editor', import.meta.url));
+const files = (await readdir(editorDir, { recursive: true }))
   .filter((f) => /\.svelte(\.js)?$/.test(f))
-  .map((f) => join('src/editor', f));
+  .map((f) => join(editorDir, f));
 
 // url: so a style widget's relative @use (../styles/mixins) resolves, as in Vite
 const scss = {
@@ -32,7 +34,8 @@ async function build(filename) {
   return compile(code, { ...options, css: 'external' });
 }
 
-test('editor Svelte files compile (runes mode) without errors or warnings', async () => {
+// compiles every editor Svelte file: about 20 s, since it can pass 5 s under load
+test('editor Svelte files compile (runes mode) without errors or warnings', { timeout: 20000 }, async () => {
   assert.ok(files.length > 0, 'no editor Svelte files found');
   const problems = [];
   for (const file of files.sort()) {

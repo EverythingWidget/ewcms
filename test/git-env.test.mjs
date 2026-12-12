@@ -28,7 +28,8 @@ test('repoEnv / testEnv drop the variables that choose a repo', () => {
   assert.equal(t.GIT_AUTHOR_NAME, 'Test');
 });
 
-test('git run as tests and Publish run it, under a hook environment, leaves the hook repo untouched', () => {
+// several git runs: about 20 s, since it can pass 5 s under load on Windows
+test('git run as tests and Publish run it, under a hook environment, leaves the hook repo untouched', { timeout: 20000 }, () => {
   const dir = tempDir('sentinel-');
   git(dir, 'init', '-q', '-b', 'main');
   fs.writeFileSync(path.join(dir, 'keep.txt'), 'sentinel\n');

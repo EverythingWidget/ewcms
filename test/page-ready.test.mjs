@@ -13,7 +13,12 @@ mock.module('../src/editor/lib/font-ready.js', () => ({
 }));
 const { readyFlag } = await import('../src/editor/lib/page-ready.js');
 
-const tick = () => new Promise((r) => setTimeout(r, 30));
+// wait until the flag shows the expected value (about 2 s at most), so a loaded machine
+// doesn't fail the test; if it never gets there, the assertion after it fails
+const until = async (read, expected) => {
+  const began = Date.now();
+  while (read() !== expected && Date.now() - began < 2000) await new Promise((r) => setTimeout(r, 10));
+};
 
 test('ready flag: ok once drawn, gone while drawing again, failed when it cannot be shot', async () => {
   const root = document.getElementById('root');
@@ -23,13 +28,13 @@ test('ready flag: ok once drawn, gone while drawing again, failed when it cannot
   assert.equal(value(), null, 'nothing before the first render');
   flag.drawn();
   assert.equal(value(), null, 'not ok before the fonts are checked');
-  await tick();
+  await until(value, 'ok');
   assert.equal(value(), 'ok');
 
   flag.reset(); // the preview loads another page
   assert.equal(value(), null);
   flag.drawn();
-  await tick();
+  await until(value, 'ok');
   assert.equal(value(), 'ok');
 
   const again = flag.check(); // a click step: checked again
@@ -41,6 +46,7 @@ test('ready flag: ok once drawn, gone while drawing again, failed when it cannot
   assert.equal(value(), 'failed');
   assert.equal(root.getAttribute('data-ready-error'), 'Could not load content: boom');
   flag.drawn();
-  await tick();
+  // a failure stays: give the same time, then it must still say failed
+  await new Promise((r) => setTimeout(r, 30));
   assert.equal(value(), 'failed', 'a failure stays');
 });
