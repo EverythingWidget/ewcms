@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { browserPath, checkBrowser } from '../../scripts/browser-path.mjs';
+import { browserPath, checkBrowser, ensureBrowser } from '../../scripts/browser-path.mjs';
 
 const self = fileURLToPath(import.meta.url);
 const repo = path.resolve(self, '../../..');
@@ -183,11 +183,23 @@ async function sharedBrowser() {
     if (e.code !== 'EEXIST') throw e;
   }
   if (starter) {
-    const keeper = spawn(process.execPath, [self, '--keep-chrome', String(runPid)], {
-      detached: true,
-      stdio: 'ignore',
-    });
-    keeper.unref();
+    // #118: the starter downloads the browser once when it is missing; the other files wait for
+    // the address or the error like they do now
+    let downloadError;
+    try {
+      await ensureBrowser();
+    } catch (e) {
+      downloadError = e.message;
+    }
+    if (downloadError) {
+      fs.writeFileSync(errFile, downloadError);
+    } else {
+      const keeper = spawn(process.execPath, [self, '--keep-chrome', String(runPid)], {
+        detached: true,
+        stdio: 'ignore',
+      });
+      keeper.unref();
+    }
   }
   for (let i = 0; i < 600; i++) {
     const ws = fs.existsSync(wsFile) ? fs.readFileSync(wsFile, 'utf8').trim() : '';
@@ -299,12 +311,23 @@ export async function keptChrome(dir) {
       }
     }
     if (starter) {
-      const keeper = spawn(process.execPath, [self, '--keep-chrome-in', dir], {
-        detached: true,
-        stdio: 'ignore',
-      });
-      keeper.unref();
-      fs.writeFileSync(path.join(dir, 'keeper'), String(keeper.pid));
+      // #118: download the browser once when it is missing (shots keep this Chrome, #96)
+      let downloadError;
+      try {
+        await ensureBrowser();
+      } catch (e) {
+        downloadError = e.message;
+      }
+      if (downloadError) {
+        fs.writeFileSync(errFile, downloadError);
+      } else {
+        const keeper = spawn(process.execPath, [self, '--keep-chrome-in', dir], {
+          detached: true,
+          stdio: 'ignore',
+        });
+        keeper.unref();
+        fs.writeFileSync(path.join(dir, 'keeper'), String(keeper.pid));
+      }
     }
   }
   for (let i = 0; i < 600; i++) {

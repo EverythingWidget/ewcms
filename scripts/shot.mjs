@@ -10,7 +10,7 @@
  * Browser: CHROME, else Playwright's bundled Chromium (scripts/browser-path.mjs).
  */
 import { chromium } from 'playwright';
-import { browserPath } from './browser-path.mjs';
+import { ensureBrowser } from './browser-path.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -128,7 +128,7 @@ export async function openShot({ width, height, dpr = 1, keepProfile = false, ke
     } else
       context = await chromium.launchPersistentContext(profile, {
         headless: true,
-        executablePath: browserPath(),
+        executablePath: await ensureBrowser(), // #118: downloads it when missing
         viewport: { width, height },
         deviceScaleFactor: dpr,
         artifactsDir: tmp,

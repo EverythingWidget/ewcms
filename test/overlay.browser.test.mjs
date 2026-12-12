@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, rmSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { browserPath } from '../scripts/browser-path.mjs';
+import { ensureBrowser } from '../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
 import { devServer } from './helpers/browser-server.mjs';
 
@@ -34,7 +34,7 @@ test(
   { timeout: 90000 },
   async () => {
     const browser = await chromium.launch({
-      executablePath: browserPath(),
+      executablePath: await ensureBrowser(),
     });
     try {
       const p = await browser.newPage({ viewport: { width: 1400, height: 900 } });

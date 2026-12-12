@@ -3,7 +3,7 @@
 /* global document */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { browserPath } from '../scripts/browser-path.mjs';
+import { ensureBrowser } from '../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
 import { devServer } from './helpers/browser-server.mjs';
 
@@ -31,7 +31,7 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
   try {
     const port = new URL(dev.url).port;
     browser = await chromium.launch({
-      executablePath: browserPath(),
+      executablePath: await ensureBrowser(),
     });
     const columns = async (pc, width) => {
       setPhone(pc);

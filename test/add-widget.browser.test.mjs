@@ -2,7 +2,7 @@
 // Add widget, in a real browser (moved out of add-widget.test.mjs, #110).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { browserPath } from '../scripts/browser-path.mjs';
+import { ensureBrowser } from '../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
 import { devServer } from './helpers/browser-server.mjs';
 
@@ -21,7 +21,7 @@ test('in the browser: a widget added right after an edit goes below the widgets 
   try {
     const port = new URL(dev.url).port;
     browser = await chromium.launch({
-      executablePath: browserPath(),
+      executablePath: await ensureBrowser(),
     });
     const p = await browser.newPage({ viewport: { width: 1400, height: 900 } });
     await p.goto(`http://localhost:${port}/about/?edit`, { waitUntil: 'networkidle' });
