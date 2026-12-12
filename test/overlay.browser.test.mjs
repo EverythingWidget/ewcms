@@ -6,17 +6,19 @@ import { spawn } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { browserPath } from '../scripts/browser-path.mjs';
+import { fileURLToPath } from 'node:url';
+import { stopTree } from './helpers/browser-server.mjs';
 
 // In a real browser, on a copy of fixture site-b: the About page's Text wdg-ab0h (column 60,
 // span 50). The selection label reads "<span>×<height> · <row>×<column>", the grid placement.
-const SITE = new URL('../node_modules/.ewcms-96-overlay-site/', import.meta.url).pathname;
+const SITE = fileURLToPath(new URL('../node_modules/.ewcms-96-overlay-site/', import.meta.url));
 let dev;
 let port;
 before(async () => {
   rmSync(SITE, { recursive: true, force: true });
-  cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, SITE, { recursive: true });
+  cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
   dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', SITE, '--port', 'auto'], {
-    cwd: new URL('..', import.meta.url).pathname,
+    cwd: fileURLToPath(new URL('..', import.meta.url)),
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
   });
@@ -31,7 +33,7 @@ before(async () => {
 });
 after(() => {
   try {
-    process.kill(-dev.pid);
+    stopTree(dev.pid);
   } catch {
     // already gone
   }

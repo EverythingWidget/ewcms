@@ -9,7 +9,7 @@
 //   process, so the first file starts a small keeper process that launches Chrome once; every
 //   file connects to it and opens its own context or page. The keeper closes Chrome when the
 //   run's process is gone.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +19,20 @@ import { browserPath, checkBrowser } from '../../scripts/browser-path.mjs';
 
 const self = fileURLToPath(import.meta.url);
 const repo = path.resolve(self, '../../..');
+/**
+ * Stops a detached server and its children. process.kill(-pid) signals a process group, which
+ * Windows does not have (#108): there, taskkill /T ends the whole tree.
+ */
+export function stopTree(pid) {
+  try {
+    if (process.platform === 'win32')
+      spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
+    else process.kill(-pid, 'SIGTERM');
+  } catch {
+    // already gone
+  }
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const alive = (pid) => {
   try {
@@ -33,8 +47,13 @@ const alive = (pid) => {
 const lockDir = path.join(os.tmpdir(), `ewcms-browser-lock-${repo.replace(/[^a-zA-Z0-9]+/g, '_')}`);
 let locked = false;
 
+// #108: waiting for the lock gives up after this long, instead of waiting forever behind a
+// hung browser test. (A test may shorten it with EWCMS_BROWSER_LOCK_WAIT_MS.)
+const lockWaitMs = Number(process.env.EWCMS_BROWSER_LOCK_WAIT_MS) || 120000;
+
 async function takeLock() {
   if (locked) return;
+  const deadline = Date.now() + lockWaitMs;
   for (;;) {
     try {
       fs.mkdirSync(lockDir);
@@ -62,6 +81,10 @@ async function takeLock() {
       fs.rmSync(lockDir, { recursive: true, force: true });
       continue;
     }
+    if (Date.now() > deadline)
+      throw new Error(
+        `waited ${Math.round(lockWaitMs / 1000)} s for the shared test browser, which test process ${holder} still holds; is that run hung?`,
+      );
     await sleep(100);
   }
 }
@@ -198,13 +221,7 @@ export async function devServer(root) {
   dev.stderr.on('data', (d) => (out += d));
   let exited = false;
   dev.on('exit', () => (exited = true));
-  const stop = () => {
-    try {
-      process.kill(-dev.pid, 'SIGTERM');
-    } catch {
-      // already gone
-    }
-  };
+  const stop = () => stopTree(dev.pid);
   for (let i = 0; i < 600; i++) {
     const port = /Local:\s+http:\/\/localhost:(\d+)\//.exec(out)?.[1];
     if (port) return { url: `http://localhost:${port}`, stop };

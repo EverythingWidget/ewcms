@@ -7,8 +7,9 @@ import path from 'node:path';
 import { requiredPart, themeWarning } from '../src/cli/cli.mjs';
 import { loadSiteConfig } from '../src/cli/site-config.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const defaultSite = fs.readFileSync(path.join(root, 'default-site/theme/tokens.scss'), 'utf8');
 
 test('ewcms check asks only for the tokens before @optional', () => {

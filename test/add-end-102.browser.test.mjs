@@ -6,10 +6,11 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
+import { fileURLToPath } from 'node:url';
 
 await browserFile();
-const root = mkdtempSync(new URL('../node_modules/.ewcms-102-', import.meta.url).pathname);
-cpSync(new URL('./fixtures/site-b/', import.meta.url).pathname, root, { recursive: true });
+const root = mkdtempSync(fileURLToPath(new URL('../node_modules/.ewcms-102-', import.meta.url)));
+cpSync(fileURLToPath(new URL('./fixtures/site-b/', import.meta.url)), root, { recursive: true });
 mkdirSync(root + '/content/templates', { recursive: true });
 writeFileSync(
   root + '/content/templates/tpl-t102.json',

@@ -7,10 +7,11 @@ import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
+import { fileURLToPath } from 'node:url';
 
 await browserFile();
 const root = mkdtempSync(join(tmpdir(), 'ewcms-64-'));
-cpSync(new URL('../default-site/', import.meta.url).pathname, root, { recursive: true });
+cpSync(fileURLToPath(new URL('../default-site/', import.meta.url)), root, { recursive: true });
 const dev = await devServer(root);
 after(() => {
   dev.stop();

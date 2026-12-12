@@ -2,8 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as sass from 'sass';
+import { fileURLToPath } from 'node:url';
 
-const dir = (p) => new URL(p, import.meta.url).pathname;
+const dir = (p) => fileURLToPath(new URL(p, import.meta.url));
 const css = sass.compileString("@use 'tokens';", {
   loadPaths: [dir('../default-site/theme/')],
   importers: [

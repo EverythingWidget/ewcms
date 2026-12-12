@@ -7,8 +7,9 @@ import path from 'node:path';
 import { AREAS, opensIn } from '../src/editor/areas.js';
 import { URL_DIALOGS } from '../src/editor/svelte/dialogs/dialogs.svelte.js';
 import { formatAt, formatDialog, parseAt, parseDialog } from '../src/editor/svelte/state/at.js';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const doc = readFileSync(path.join(root, 'docs/editor.md'), 'utf8');
 const section = doc.slice(doc.indexOf('## Screens and URLs'), doc.indexOf('## How text maps to JSON'));
 const rows = section

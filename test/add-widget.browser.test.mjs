@@ -2,20 +2,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { browserPath } from '../scripts/browser-path.mjs';
+import { fileURLToPath } from 'node:url';
+import { stopTree } from './helpers/browser-server.mjs';
 
 // In a real browser, on a copy of fixture site-b: on the About page, right after a Text is made
 // taller (so the preview still has to catch up), a Button is added to its section. It goes below
 // the Text as it shows now, not where the Text ended before.
-const SITE = new URL('../node_modules/.ewcms-96-add-site/', import.meta.url).pathname;
+const SITE = fileURLToPath(new URL('../node_modules/.ewcms-96-add-site/', import.meta.url));
 
 test('in the browser: a widget added right after an edit goes below the widgets as they show now', { timeout: 90000 }, async () => {
   const { spawn } = await import('node:child_process');
   const { cpSync, rmSync } = await import('node:fs');
   const { chromium } = await import('playwright');
   rmSync(SITE, { recursive: true, force: true });
-  cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, SITE, { recursive: true });
+  cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
   const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', SITE, '--port', 'auto'], {
-    cwd: new URL('..', import.meta.url).pathname,
+    cwd: fileURLToPath(new URL('..', import.meta.url)),
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
   });
@@ -83,7 +85,7 @@ test('in the browser: a widget added right after an edit goes below the widgets 
   } finally {
     await browser?.close();
     try {
-      process.kill(-dev.pid);
+      stopTree(dev.pid);
     } catch {
       // already gone
     }

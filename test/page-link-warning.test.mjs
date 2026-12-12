@@ -7,8 +7,9 @@ import { hrefOf } from '../src/render/hrefs.js';
 import { contextOf } from '../src/render/preview-sections.js';
 import { renderSection } from '../src/render/layout/index.js';
 import { getRoutes } from '../src/render/routes.js';
+import { fileURLToPath } from 'node:url';
 
-const content = loadContent(new URL('./fixtures/site-b', import.meta.url).pathname);
+const content = loadContent(fileURLToPath(new URL('./fixtures/site-b', import.meta.url)));
 const capture = (fn) => {
   const seen = [];
   const warn = console.warn;
@@ -50,7 +51,7 @@ test('#81: a page whose folder has ownPage:false resolves the same in the Inspec
   const { readContentDir } = await import('../src/cli/content.mjs');
   const { createStore } = await import('../src/editor/store.js');
   const { createLive } = await import('../src/editor/svelte/state/live.svelte.js');
-  const files = readContentDir(new URL('./fixtures/site-b', import.meta.url).pathname);
+  const files = readContentDir(fileURLToPath(new URL('./fixtures/site-b', import.meta.url)));
   files['pages/pag-evsk.json'] = { ...files['pages/pag-evsk.json'], ownPage: false };
   const store = createStore();
   store.load(files);

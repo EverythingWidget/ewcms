@@ -12,10 +12,11 @@ import { join } from 'node:path';
 import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { cloneTemplate } from '../src/widgets/list/presets.js';
+import { fileURLToPath } from 'node:url';
 
 await browserFile();
-const root = mkdtempSync(new URL('../node_modules/.ewcms-82-', import.meta.url).pathname);
-cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, root, { recursive: true });
+const root = mkdtempSync(fileURLToPath(new URL('../node_modules/.ewcms-82-', import.meta.url)));
+cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), root, { recursive: true });
 const tpl = cloneTemplate(loadContent(root), 'people', 'preset:card');
 const ws = tpl.sections[0].widgets;
 ws.push({

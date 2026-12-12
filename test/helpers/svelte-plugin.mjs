@@ -3,6 +3,7 @@
 //   *.svelte.js    compiled by Svelte, so the editor's runes modules ($state, $derived, $effect) run
 //   x.scss?raw     a stylesheet imported as its source text
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { plugin } from 'bun';
 import { compileModule } from 'svelte/compiler';
 
@@ -18,7 +19,7 @@ plugin({
       return { contents: js.code, loader: 'js' };
     });
     build.onResolve({ filter: /\.scss\?raw$/ }, ({ path, importer }) => ({
-      path: new URL(path.replace(/\?raw$/, ''), `file://${importer}`).pathname,
+      path: resolve(dirname(importer), path.replace(/\?raw$/, '')),
       namespace: 'scss-raw',
     }));
     build.onLoad({ filter: /.*/, namespace: 'scss-raw' }, ({ path }) => ({

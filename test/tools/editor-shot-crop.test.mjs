@@ -8,8 +8,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ownViteCache } from '../helpers/vite-cache.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../..', import.meta.url));
 
 const shot = (args) =>
   spawnSync('bun', ['scripts/editor-shot.mjs', ...args], { cwd: root, encoding: 'utf8', timeout: 150000 });

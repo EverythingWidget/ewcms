@@ -7,13 +7,14 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
+import { fileURLToPath } from 'node:url';
 
 await browserFile();
 // a copy of site-b: the dev server rewrites .generated/media.json, and a shared fixture
 // emptied under the other tests makes them fail
 // (inside node_modules: gitignored, and the site's own widgets resolve the ewcms package from there)
-const root = mkdtempSync(new URL('../node_modules/.ewcms-66-', import.meta.url).pathname);
-cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, root, { recursive: true });
+const root = mkdtempSync(fileURLToPath(new URL('../node_modules/.ewcms-66-', import.meta.url)));
+cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), root, { recursive: true });
 const dev = await devServer(root);
 after(() => {
   dev.stop();

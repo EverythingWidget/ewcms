@@ -16,6 +16,7 @@ import { numberArg } from '../../scripts/shot.mjs';
 import { parseArgs } from '../../scripts/editor-shot.mjs';
 import { SAMPLE_FILES } from '../../sandbox/kit/sample.js';
 import { tempDir } from '../helpers/temp-dir.mjs';
+import { stopTree } from '../helpers/browser-server.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -341,7 +342,7 @@ const devServers = new Set();
 afterAll(() => {
   for (const pid of devServers) {
     try {
-      process.kill(-pid, 'SIGTERM');
+      stopTree(pid);
     } catch {
       // already stopped
     }
@@ -463,7 +464,7 @@ test(
       assert.deepEqual(await shoot('after.png'), before, 'the same shot after --apply');
     } finally {
       try {
-        process.kill(-dev.pid, 'SIGTERM');
+        stopTree(dev.pid);
       } catch {
         // already stopped
       }
@@ -533,7 +534,7 @@ test(
     const stop = (dev) => {
       if (!dev?.pid) return;
       try {
-        process.kill(-dev.pid, 'SIGTERM');
+        stopTree(dev.pid);
       } catch {
         // already stopped
       }
@@ -701,7 +702,7 @@ test(
       assert.equal(fs.readFileSync(path.join(tmp, 'printed.txt'), 'utf8'), port);
     } finally {
       try {
-        process.kill(-dev.pid, 'SIGTERM');
+        stopTree(dev.pid);
       } catch {
         // already stopped
       }
@@ -709,7 +710,7 @@ test(
       // exit does not mean its bun.exe child (the one listening on 5300) is gone: wait for the group
       const alive = () => {
         try {
-          process.kill(-dev.pid, 0);
+          process.kill(process.platform === 'win32' ? dev.pid : -dev.pid, 0);
           return true;
         } catch {
           return false;
@@ -763,7 +764,7 @@ test(
       assert.equal(res.ok, true, 'the printed URL serves the site');
     } finally {
       try {
-        process.kill(-dev.pid, 'SIGTERM');
+        stopTree(dev.pid);
       } catch {
         // already stopped
       }

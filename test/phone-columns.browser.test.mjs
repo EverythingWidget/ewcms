@@ -3,11 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { browserPath } from '../scripts/browser-path.mjs';
+import { fileURLToPath } from 'node:url';
+import { stopTree } from './helpers/browser-server.mjs';
 
 // In a real browser, on a copy of fixture site-b: the people List wdg-grz4 (3 columns), whose
 // phoneColumns is set per case. The columns are counted by how many different left edges the
 // items have.
-const SITE = new URL('../node_modules/.ewcms-96-phone-site/', import.meta.url).pathname;
+const SITE = fileURLToPath(new URL('../node_modules/.ewcms-96-phone-site/', import.meta.url));
 const LIST_PAGE = 'content/en/pages/pag-yzuw.json';
 
 test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 3 shows 3', { timeout: 90000 }, async () => {
@@ -15,7 +17,7 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
   const { cpSync, rmSync, readFileSync, writeFileSync } = await import('node:fs');
   const { chromium } = await import('playwright');
   rmSync(SITE, { recursive: true, force: true });
-  cpSync(new URL('../test/fixtures/site-b/', import.meta.url).pathname, SITE, { recursive: true });
+  cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
   const setPhone = (pc) => {
     const d = JSON.parse(readFileSync(`${SITE}${LIST_PAGE}`, 'utf8'));
     const w = d.sections.flatMap((s) => s.widgets).find((x) => x.id === 'wdg-grz4');
@@ -25,7 +27,7 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
   };
   setPhone();
   const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', SITE, '--port', 'auto'], {
-    cwd: new URL('..', import.meta.url).pathname,
+    cwd: fileURLToPath(new URL('..', import.meta.url)),
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
   });
@@ -64,7 +66,7 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
   } finally {
     await browser?.close();
     try {
-      process.kill(-dev.pid);
+      stopTree(dev.pid);
     } catch {
       // already gone
     }

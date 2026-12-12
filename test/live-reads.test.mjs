@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { schemaFor } from '../src/editor/svelte/sources/source-items.js';
+import { fileURLToPath } from 'node:url';
 
 const { createLive } = await import('../src/editor/svelte/state/live.svelte.js');
 
@@ -39,7 +40,7 @@ test('only live.svelte.js reads the change counter: no live.version anywhere els
   const { readFileSync, readdirSync, existsSync } = await import('node:fs');
   const { execFileSync } = await import('node:child_process');
   const { join, resolve } = await import('node:path');
-  const root = resolve(new URL('..', import.meta.url).pathname);
+  const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const DIRS = ['src', 'sandbox', 'default-site'];
   const code = (f) => /\.(svelte|js|mjs)$/.test(f);
   /** The repository's own files (not another checkout's work in progress), or null without git. */

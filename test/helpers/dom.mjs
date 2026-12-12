@@ -1,13 +1,17 @@
 // Mounts one real Svelte component (compiled, no hand-made copy of its logic) in linkedom, for the
 // behaviour tests of the editor's small controls (SegmentedControl, Switch).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isAbsolute, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { compile, compileModule } from 'svelte/compiler';
 import { sveltePath } from './svelte-files.mjs';
 
 export const { window, document } = parseHTML('<!doctype html><html><body></body></html>');
+
+// Paths are found from this file's place in the repo, not the folder the tests run from (#108).
+const repo = fileURLToPath(new URL('../..', import.meta.url));
+const inRepo = (p) => (isAbsolute(p) ? p : resolve(repo, p));
 
 let dir;
 let svelte;
@@ -80,7 +84,7 @@ async function boot() {
     globalThis[k] ??= window[k] ?? class {};
   globalThis.requestAnimationFrame ??= (f) => setTimeout(f, 0);
   globalThis.cancelAnimationFrame ??= (id) => clearTimeout(id);
-  dir = await mkdtemp(join('node_modules', '.dom-test-'));
+  dir = await mkdtemp(join(repo, 'node_modules', '.dom-test-'));
   // the client build (a plain import of 'svelte' is the server's under Node)
   svelte = await import(clientUrl);
 }
@@ -96,7 +100,8 @@ async function build(name) {
       ? `src/editor/svelte/${name}`
       : sveltePath(name);
   const base = path.split('/').pop();
-  const source = (await readFile(path, 'utf8')).replace(
+  const abs = inRepo(path);
+  const source = (await readFile(abs, 'utf8')).replace(
     /<style[\s\S]*<\/style>/,
     '',
   );
@@ -106,7 +111,7 @@ async function build(name) {
   // a relative import is resolved against the component's own folder (a lib/ module); a
   // sibling component is compiled the same way, and so is a .svelte.js module (runes in a
   // module: ui.svelte.js, dialogs.svelte.js)
-  await writeFile(file, await relink(js.code, resolve(path, '..')));
+  await writeFile(file, await relink(js.code, resolve(abs, '..')));
   return file;
 }
 
@@ -156,7 +161,7 @@ export async function load(name) {
 /** The compiled .svelte.js module src/editor/svelte/<name> (its runes run): the same instance a loaded component imports. */
 export async function loadModule(name) {
   await boot();
-  return import(pathToFileURL(await buildModule(resolve(sveltePath(name)))).href);
+  return import(pathToFileURL(await buildModule(inRepo(sveltePath(name)))).href);
 }
 
 /** Remove the compiled copies. */

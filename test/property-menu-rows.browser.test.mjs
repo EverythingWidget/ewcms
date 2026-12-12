@@ -7,10 +7,11 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
 import { PREVIEW_FRAME } from '../scripts/shot.mjs';
+import { fileURLToPath } from 'node:url';
 
 await browserFile();
-const root = mkdtempSync(new URL('../node_modules/.ewcms-99-', import.meta.url).pathname);
-cpSync(new URL('./fixtures/site-b/', import.meta.url).pathname, root, { recursive: true });
+const root = mkdtempSync(fileURLToPath(new URL('../node_modules/.ewcms-99-', import.meta.url)));
+cpSync(fileURLToPath(new URL('./fixtures/site-b/', import.meta.url)), root, { recursive: true });
 const dev = await devServer(root);
 after(() => {
   dev.stop();

@@ -4,6 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
+import { fileURLToPath } from 'node:url';
 
 const text = (id, t, base) => ({
   id,
@@ -20,8 +21,8 @@ const button = (id, label, base) => ({
 });
 
 await browserFile();
-const root = mkdtempSync(new URL('../node_modules/.ewcms-86-', import.meta.url).pathname);
-cpSync(new URL('./fixtures/site-b/', import.meta.url).pathname, root, { recursive: true });
+const root = mkdtempSync(fileURLToPath(new URL('../node_modules/.ewcms-86-', import.meta.url)));
+cpSync(fileURLToPath(new URL('./fixtures/site-b/', import.meta.url)), root, { recursive: true });
 writeFileSync(
   root + '/content/en/pages/pag-078h.json',
   JSON.stringify({
