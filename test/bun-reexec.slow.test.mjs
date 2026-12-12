@@ -1,3 +1,4 @@
+// covers: bin/ewcms.mjs, src/cli/engine.mjs, test/helpers/temp-dir.mjs
 // bin/ewcms.mjs started by Node (a `node …/ewcms` call, or a script runner that picks Node): it
 // runs itself again with bun, the same arguments, stdio and exit code, before anything loads the
 // 'bun' module. Without bun on PATH it says to install Bun.

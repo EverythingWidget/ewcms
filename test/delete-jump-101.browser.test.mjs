@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // #101: deleting a widget never moves any other widget, in either view (desktop and phone),
 // whichever view the preview shows. Its followers become free at the row they are shown at.
 /* global document, getComputedStyle */

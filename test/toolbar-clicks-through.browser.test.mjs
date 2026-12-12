@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/svelte/widgets/WidgetToolbar.svelte
 // #59 (F10): the floating toolbar of a selected widget sat over the next widget and blocked
 // clicks and drags on it until you clicked empty space. In a real browser, with the toolbar's
 // own compiled stylesheet: what a press lands on in the bar's padding, and on its controls.

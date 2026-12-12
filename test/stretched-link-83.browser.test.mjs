@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // #83: a clickable List item is a <div class="li li--link"> with one stretched link (the title's
 // <a class="li__link">, whose ::after covers the item). A Button inside keeps its own link and sits
 // above the covering link. In Chrome, on a copy of fixture site-b whose people List uses a Card

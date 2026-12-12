@@ -1,3 +1,4 @@
+// covers: src/editor/server/, src/editor/lib/, src/cli/, src/render/, src/widgets/index.js, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

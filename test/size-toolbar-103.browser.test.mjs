@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // #103: a selected text widget's toolbar offers Full-width line and Auto height, and no longer
 // Shrink to fit. Full-width line still turns the caret's line into a line that fills the width.
 import { test, after } from 'node:test';

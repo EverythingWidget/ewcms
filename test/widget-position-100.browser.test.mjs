@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // #100: the Layout tab's Position (Column and Row) types a widget's exact place in the preview.
 // A free widget moves there, one undo step per typed value. A typed row on a widget that follows
 // another unlinks it and puts it at that row, and its own followers stay with it. In Phone view

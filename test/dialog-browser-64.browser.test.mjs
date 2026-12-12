@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, default-site/
 // #64: the Dialog in a real browser, on a copy of the default site (no site name: the first-run
 // window opens). Its ×, the focus on open, and Esc / a click outside / the × closing it.
 /* global document */

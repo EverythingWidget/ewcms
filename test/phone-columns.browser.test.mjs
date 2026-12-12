@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // A List's phone columns, in a real browser (moved out of phone-columns.test.mjs, #110).
 /* global document */
 import { test } from 'node:test';

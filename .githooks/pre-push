@@ -1,7 +1,12 @@
 #!/bin/sh
-# Before every push: lint and tests (enabled by `bun install`, see docs/tooling.md "Linting").
-# The tool tests (test/tools: mock, shot and editor:shot) run too, only when the push changes
-# scripts/, sandbox/ or bin/. Skip once with git push --no-verify.
+# Before every push: lint and the fast tests (enabled by `bun install`, see docs/tooling.md
+# "Linting"). Then the slow, browser and tool tests that the push needs: the ones whose "// covers:"
+# line names a changed file, or that changed themselves (scripts/tests-for-push.mjs); test/tools
+# when the push changes scripts/, sandbox/ or bin/. Skip once with git push --no-verify.
 lines=$(cat)
 bun run lint && bun run test || exit 1
-if printf '%s\n' "$lines" | bun scripts/tools-changed.mjs; then bun run test:tools; fi
+tests=$(printf '%s\n' "$lines" | bun scripts/tests-for-push.mjs) || exit 1
+if [ -n "$tests" ]; then
+  # ./ makes each path an exact file, not a name filter; one bun run, one file at a time
+  bun test $(printf '%s\n' "$tests" | sed 's|^|./|')
+fi

@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, test/fixtures/site-b/
 // #66: the (i) next to the Sources window's "4 sources" count opened its note under the window
 // (a popover was moved to <body>, and a dialog <dialog> is in the top layer, above the body).
 // In a real browser, on a copy of fixture site-b: clicking (i) opens the note on top of the

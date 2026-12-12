@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // #86: the widget list is the reading order, in a real browser (moved out of reading-order-86.test.mjs, #110).
 /* global document */
 import { test, after } from 'node:test';

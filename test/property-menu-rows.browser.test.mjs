@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, scripts/shot.mjs, test/fixtures/site-b/
 // #99: the Property menu's drill-in rows (a Data sets row, an item row) are ListItemRows with the
 // menu look. They still open the next level by click and by Enter, stay menu items, and ↑/↓ move
 /* global document */

@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // #102: a new widget is added at the end of the reading list, below the lowest widget as shown
 // on desktop, measured whichever view the preview is in; on phones, below the lowest phone
 // widget when the section has a phone layout of its own. No other widget changes row.

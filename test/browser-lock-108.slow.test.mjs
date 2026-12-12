@@ -1,3 +1,4 @@
+// covers: test/helpers/browser-server.mjs, scripts/browser-path.mjs
 // #108: a browser test that can't get the shared browser's lock within the limit fails with a
 // clear message instead of hanging, and a lock left by a test process that no longer runs is cleared.
 import { test } from 'node:test';

@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, scripts/shot.mjs, test/fixtures/site-b/
 // #97: a Text has no source picker; its Property menu is a tree (the page's item, then data sets,
 // each with its count and its items) and inserts tokens that name their own data.
 /* global document */

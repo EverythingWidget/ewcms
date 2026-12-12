@@ -1,3 +1,4 @@
+// covers: src/editor/server/, src/editor/lib/, src/cli/, src/render/, src/widgets/index.js, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
 /**
  * The local data layer's git side on temp repos with a bare "origin": status lists every
  * changed file in the site folder, and Publish commits and pushes them safely

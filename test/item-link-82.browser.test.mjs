@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // #82: in a List template that is "Whole item clickable", a Button set to "Item's link" (itemLink)
 // made the item's <a> hold the Button's <a>. The browser splits nested <a>s and moves copies of
 // the item's <a> into the item's grid, where they take one column: the title squeezed to one

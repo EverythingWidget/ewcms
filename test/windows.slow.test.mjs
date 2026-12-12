@@ -1,3 +1,4 @@
+// covers: bin/, src/cli/, src/widgets/widget-api.js, test/helpers/temp-dir.mjs
 // Windows paths (path.win32), checked on any machine: the build's entry, /@fs/ URLs, and which
 // ewcms runs a site in a workspace (src/cli/locate.mjs, src/cli/resolve-plugin.mjs).
 import { test } from 'node:test';

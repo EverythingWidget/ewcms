@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // Add widget, in a real browser (moved out of add-widget.test.mjs, #110).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

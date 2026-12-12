@@ -1,3 +1,4 @@
+// covers: src/cli/, bin/ewcms.mjs, default-site/, test/helpers/temp-dir.mjs
 // The ewcms command's pieces (src/cli/cli.mjs) and the engine paths (src/cli/engine.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

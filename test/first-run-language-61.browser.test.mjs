@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, default-site/
 // #61 (F1): in the first-run dialog "Your new site", the Language dropdown's last options
 // ("Nederlands" and below) were covered by the dialog: the popover was moved to <body>, and a
 // dialog <dialog> is in the top layer, above the body. In a real browser, on a copy of the

@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 // The preview overlay, in a real browser (moved out of overlay.test.mjs, #110).
 /* global document, getComputedStyle */
 import { test, before, after } from 'node:test';

@@ -1,3 +1,4 @@
+// covers: test/helpers/, scripts/test-layout.mjs, scripts/load-ui.mjs, test/keys.test.mjs, test/selection.test.mjs, test/redirects.test.mjs, test/pages.test.mjs, test/content.test.mjs
 // Tests clean up their temp folders: a run of test files that make temp folders (sites, git
 // repos, compiled editor modules) leaves nothing behind in the temp folder it ran with.
 import { test } from 'node:test';
@@ -22,11 +23,11 @@ test(
       const files = [
         'test/keys.test.mjs', // compiled keys.mjs in a temp folder
         'test/selection.test.mjs', // scripts/load-ui.mjs: compiled ui.svelte.js
-        'test/publish-site.test.mjs', // git repos
+        'test/publish-site.slow.test.mjs', // git repos
         'test/redirects.test.mjs',
         'test/pages.test.mjs',
         'test/content.test.mjs',
-        'test/cli.test.mjs',
+        'test/cli.slow.test.mjs',
       ];
       const r = spawnSync('bun', ['test', '--parallel', ...files], {
         cwd: root,

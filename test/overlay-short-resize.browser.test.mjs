@@ -1,3 +1,4 @@
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/overlay.js
 // #67: a short Auto widget dragged in its middle moved nothing and resized instead, because the
 // 8px top and bottom resize strips (inside the widget) covered most of a one-line text. In a real
 // browser: which resize strip a press lands on, down the middle of a short widget.
