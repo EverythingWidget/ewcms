@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseHTML } from 'linkedom';
-import { lineToSelect, readBody, renderEditing } from '../src/editor/rich.js';
+import { readBody, renderEditing, styleAfterReplace } from '../src/editor/rich.js';
+import { typeOver } from '../src/render/text.js';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { titleOf } from '../src/editor/lib/pages.js';
 import { checkContent } from '../src/render/validate.js';
@@ -17,24 +18,55 @@ const heading = [
   { style: 'label', text: [{ t: 'Contact' }] },
   { style: 'title', text: [{ t: 'Contact' }] },
 ];
-const caret = (line, at) => ({ from: { line, at }, to: { line, at } });
 
-test('F56: Ctrl+A selects the caret line first, then (selected already) every line', () => {
-  // a caret in the Title: the Title line
-  assert.deepEqual(lineToSelect(caret(1, 3), heading), {
-    from: { line: 1, at: 0 },
-    to: { line: 1, at: 7 },
-  });
-  // part of it selected (either way round): still the whole line
-  assert.deepEqual(lineToSelect({ from: { line: 1, at: 5 }, to: { line: 1, at: 2 } }, heading), {
-    from: { line: 1, at: 0 },
-    to: { line: 1, at: 7 },
-  });
-  // the line selected already, a selection over lines, or a text of one line: the browser's
-  assert.equal(lineToSelect({ from: { line: 1, at: 0 }, to: { line: 1, at: 7 } }, heading), null);
-  assert.equal(lineToSelect({ from: { line: 0, at: 2 }, to: { line: 1, at: 1 } }, heading), null);
-  assert.equal(lineToSelect(caret(0, 1), [heading[1]]), null);
-  assert.equal(lineToSelect(null, heading), null);
+/** Ctrl+A (the whole text selected) and `text` typed over it, the caret on line `caretLine`. */
+function typeOverAll(body, caretLine, text) {
+  const all = typeOver(
+    body,
+    { line: 0, at: 0 },
+    { line: body.length - 1, at: lineEnd(body) },
+    text,
+  );
+  return styleAfterReplace(body, all.body, all.at.line, caretLine);
+}
+const four = [
+  { style: 'label', text: [{ t: 'Based in' }] },
+  { style: 'paragraph', text: [{ t: 'Netherlands' }] },
+  { style: 'label', text: [{ t: 'Shoots' }] },
+  { style: 'paragraph', text: [{ t: 'Architecture' }] },
+];
+const lineEnd = (body) => body.at(-1).text.reduce((n, r) => n + (r.t?.length ?? 1), 0);
+
+test('#125 F56: caret on the Title line, Ctrl+A and typing leaves one Title line with the typed text', () => {
+  assert.deepEqual(typeOverAll(heading, 1, 'Hello'), [{ style: 'title', text: [{ t: 'Hello' }] }]);
+});
+
+test('#125: caret on the Label line, Ctrl+A and typing leaves one Label line', () => {
+  assert.deepEqual(typeOverAll(heading, 0, 'Hello'), [{ style: 'label', text: [{ t: 'Hello' }] }]);
+});
+
+test('#125: no caret line (selected across lines with the mouse): the typed-over lines become one Paragraph', () => {
+  // a Label line dragged over into the Paragraph under it, and typed over
+  assert.deepEqual(
+    styleAfterReplace(
+      four,
+      typeOver(four, { line: 2, at: 2 }, { line: 3, at: 4 }, 'X').body,
+      2,
+      null,
+    ),
+    [four[0], four[1], { style: 'paragraph', text: [{ t: 'ShXitecture' }] }],
+  );
+  const body = [
+    { style: 'title', text: [{ t: 'Head' }] },
+    { style: 'heading', text: [{ t: 'Sub' }] },
+    { style: 'small', text: [{ t: 'Fine' }] },
+  ];
+  const drag = typeOver(body, { line: 0, at: 2 }, { line: 2, at: 2 }, 'x');
+  assert.deepEqual(styleAfterReplace(body, drag.body, drag.at.line, null), [
+    { style: 'paragraph', text: [{ t: 'Hexne' }] },
+  ]);
+  // the caret line gone: a paragraph too
+  assert.deepEqual(styleAfterReplace(body, drag.body, drag.at.line, 7)[0].style, 'paragraph');
 });
 
 test('F56: the Title line selected and typed over stays a Title', () => {

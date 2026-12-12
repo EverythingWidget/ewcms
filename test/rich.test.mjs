@@ -9,6 +9,7 @@ import {
   pointOf,
   isCaret,
   oneLineSelection,
+  styleAfterReplace,
 } from '../src/editor/rich.js';
 import { htmlLines, renderBody } from '../src/render/text.js';
 import { isSafeHref } from '../src/render/hrefs.js';
@@ -134,4 +135,20 @@ test('rich: a triple click (to the next line, offset 0) stays on its own line (F
   assert.deepEqual(oneLineSelection({ from: sel.to, to: sel.from }, body).to, { line: 0, at: 8 });
   assert.equal(oneLineSelection({ from: { line: 0, at: 0 }, to: { line: 1, at: 2 } }, body), null);
   assert.equal(oneLineSelection({ from: { line: 0, at: 1 }, to: { line: 0, at: 4 } }, body), null);
+});
+
+test("#125: typing over several lines keeps the caret line's style, with its list", () => {
+  const body = [
+    { style: 'paragraph', text: [{ t: 'Intro' }] },
+    { style: 'paragraph', list: 'bullet', text: [{ t: 'One' }] },
+    { style: 'title', text: [{ t: 'End' }] },
+  ];
+  const left = [{ style: 'paragraph', text: [{ t: 'X' }] }];
+  assert.deepEqual(styleAfterReplace(body, left, 0, 1), [
+    { style: 'paragraph', list: 'bullet', text: [{ t: 'X' }] },
+  ]);
+  assert.deepEqual(
+    styleAfterReplace(body, [{ style: 'paragraph', list: 'bullet', text: [{ t: 'X' }] }], 0, 2),
+    [{ style: 'title', text: [{ t: 'X' }] }],
+  );
 });

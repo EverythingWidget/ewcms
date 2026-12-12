@@ -4,7 +4,7 @@ import { isShortcut } from './keys.js';
 import {
   isCaret,
   oneLineSelection,
-  lineToSelect,
+  styleAfterReplace,
   posOf,
   readBody,
   renderEditing,
@@ -224,6 +224,8 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
         ? { from: at, to: at }
         : { from: end, to: end };
     selectAt(el, win, richSel);
+    rich.caretLine = isCaret(richSel) ? richSel.to.line : null;
+    rich.mouseSel = false;
     emit('pick', el, 'text');
     emit('rich', richState());
   }
@@ -292,14 +294,12 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
       return true;
     }
     if (mod && !e.altKey && !e.shiftKey && k === 'a') {
-      const line = lineToSelect(selectionOf(rich.el, win), store.get(rich.file, rich.ptr));
-      if (!line) return false;
-      e.preventDefault();
-      e.stopPropagation();
-      selectAt(rich.el, win, line);
-      richSel = line;
-      emit('rich', richState());
-      return true;
+      // the browser selects the whole Text; the line the caret (a selection's moving end) was on
+      // gives the style when typing replaces everything
+      const s = selectionOf(rich.el, win) || richSel;
+      rich.caretLine = s ? s.to.line : rich.caretLine;
+      rich.mouseSel = false;
+      return false;
     }
     if (mod && !e.altKey && k === 'k') {
       e.preventDefault();
@@ -461,12 +461,24 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
         e.preventDefault();
         richApply((body, at) => {
           const out = typeOver(body, (at || sel).from, (at || sel).to, e.data);
-          return out && { body: out.body, sel: { from: out.at, to: out.at } };
+          if (!out) return null;
+          const caretLine = rich.mouseSel ? null : rich.caretLine;
+          const styled = styleAfterReplace(body, out.body, out.at.line, caretLine);
+          return { body: styled, sel: { from: out.at, to: out.at } };
         });
       },
       true,
     );
+    doc.addEventListener('mousedown', (e) => {
+      if (rich && rich.el.contains(e.target)) rich.mouseDown = true;
+    });
     doc.addEventListener('mouseup', (e) => {
+      if (rich?.mouseDown) {
+        rich.mouseDown = false;
+        const s = selectionOf(rich.el, win);
+        // dragged (or shift-clicked) across lines with the mouse: no caret line to keep
+        if (s && s.from.line !== s.to.line) rich.mouseSel = true;
+      }
       if (!rich || e.detail !== 3 || !rich.el.contains(e.target)) return;
       const one = oneLineSelection(selectionOf(rich.el, win), store.get(rich.file, rich.ptr));
       if (!one) return;
@@ -478,6 +490,10 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
       if (!rich) return;
       const s = selectionOf(rich.el, win);
       if (s) richSel = s;
+      if (s && isCaret(s)) {
+        rich.caretLine = s.to.line;
+        rich.mouseSel = false;
+      }
       emit('rich', richState());
     });
 

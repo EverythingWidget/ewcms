@@ -64,13 +64,30 @@ function readRuns(node, marks = [], link = null, self = false) {
   return out.map((r) => (r.marks ? { ...r, marks: MARKS.filter((x) => r.marks.includes(x)) } : r));
 }
 
-export function lineToSelect(sel, body) {
-  if (!sel || !Array.isArray(body) || body.length < 2) return null;
-  if (sel.from.line !== sel.to.line || !body[sel.to.line]) return null;
-  const len = lineLength(body[sel.to.line]);
-  const [a, b] = sel.from.at <= sel.to.at ? [sel.from.at, sel.to.at] : [sel.to.at, sel.from.at];
-  if (a === 0 && b === len) return null;
-  return { from: { line: sel.to.line, at: 0 }, to: { line: sel.to.line, at: len } };
+/**
+ * Text typed over a selection of several lines (Ctrl+A, a drag across lines): the one line left
+ * (at `line` of `after`, typeOver's result for `body`) takes the style of the line the caret was
+ * on when the selection was made (`caretLine`, with its list and fit), or becomes a paragraph
+ * when there was no caret line (a selection dragged across lines with the mouse) or that line
+ * is gone. Returns the body.
+ */
+export function styleAfterReplace(body, after, line, caretLine) {
+  const kept = Number.isInteger(caretLine) ? body?.[caretLine] : null;
+  const target = after?.[line];
+  if (!target) return after;
+  const rest = { ...target };
+  delete rest.style;
+  delete rest.list;
+  delete rest.fit;
+  const styled = kept
+    ? {
+        ...rest,
+        style: kept.style,
+        ...(kept.list ? { list: kept.list } : {}),
+        ...(kept.fit === true ? { fit: true } : {}),
+      }
+    : { ...rest, style: 'paragraph' };
+  return after.map((l, i) => (i === line ? styled : l));
 }
 
 const linesOf = (root) => [...root.children].filter((n) => n.matches(LINE));
