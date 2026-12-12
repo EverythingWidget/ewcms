@@ -45,8 +45,6 @@ export async function mountToolbar({ path, id, files = {}, rich = null }) {
       disconnect() {}
     },
     CSS: { escape: (s) => s },
-    // the Property button's title has `{name}` in it: Svelte reads it as the browser's window.name
-    name: '',
   });
   Object.assign(ui, {
     mode: 'edit',
@@ -107,7 +105,6 @@ export async function mountInspector({ path, id, files = {} }) {
       disconnect() {}
     },
     CSS: { escape: (s) => s },
-    name: '',
   });
   Object.assign(ui, { mode: 'edit', path, widget: id, target: { kind: 'page', path, file } });
   const { contentGroups } = await import('../../src/editor/svelte/fields/content-groups.js');

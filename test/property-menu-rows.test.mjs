@@ -70,3 +70,10 @@ test('arrow keys move between the field rows and the drill-in rows', async () =>
   m.press(document.activeElement, 'ArrowUp');
   assert.match(m.focused(), /^\{people\.@count\}/);
 });
+
+test('#121: the Property button\'s tooltip ends with "or type {name}", and the toolbar mounts without a global name', async () => {
+  assert.equal(Object.hasOwn(globalThis, 'name'), false, 'no test helper sets a global name');
+  const t = await mountToolbar({ path: '/photography/people/noor-vermeer/', id: 'wdg-uzz2', rich: {} });
+  const tip = t.q('.widget-toolbar__property').getAttribute('title');
+  assert.ok(tip.endsWith('or type {name}'), 'tooltip reads: ' + tip);
+});

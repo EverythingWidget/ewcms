@@ -362,7 +362,7 @@
     icon="plus"
     class={['widget-toolbar__property', open === 'property' && 'is-open']}
     disabled={!editing}
-    title="A property of the item it shows, or how many a source has, at the caret: or type {name}"
+    title={"A property of the item it shows, or how many a source has, at the caret: or type {name}"}
     onclick={(e) => toggle('property', e)}><span>Property</span></Button
   >
 {/snippet}
