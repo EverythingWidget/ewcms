@@ -4,7 +4,7 @@
  * Every page is its file's list of sections of widgets (layout/index.js); a [param] page's are
  * in its template file, rendered for the route's item.
  */
-import { accentOf, setEditable, warnOnce } from './helpers.js';
+import { accentOf, withEditable, warnOnce } from './helpers.js';
 import { schemeOf, themeColorOf } from './theme.js';
 import { head, body } from './shell/layout.js';
 import { slotValue } from './custom-code.js';
@@ -52,31 +52,32 @@ export const EMPTY_ROUTE = {
  * editable: render the editor's markers (the dev server), see setEditable in helpers.js.
  * No route (a site with no pages yet, and no 404): the empty placeholder, no crash. */
 export function renderRoute(route, content, { editable = false, unbuilt = false } = {}) {
-  setEditable(editable);
-  // no matching page and no 404 page: an empty placeholder (dev: a site with no pages yet)
-  route ||= EMPTY_ROUTE;
-  // site.json may still be missing on a brand-new site; the header reads site.name
-  const site = content.site || { name: '', title: '', url: '', lang: 'en' };
-  const shown = content.site ? content : { ...content, site };
-  const ctx = contextOf(route, shown, unbuilt);
-  // route.file: a page whose sections are another file's (a synced section's view, synced-preview.js)
-  const file = route.file || pageFile(route.id, shown);
-  const page = shown.pages?.[route.id];
-  const view =
-    renderBackdrop(ctx, page?.backdrop) + renderSections(ctx, route, file, page?.sections);
-  const accent = route.album ? accentOf(ctx, route.album) || '' : '';
-  const html = body(ctx, route, accent, view, file, page);
-  anchorClashes(route, page?.sections, html);
-  return {
-    head: head(ctx, route, accent, page),
-    body: html,
-    lang: site.lang || 'en',
-    themeColor: themeColorOf(shown.theme),
-    scheme: schemeOf(shown.theme),
-    customCode: {
-      bodyEnd: slotValue(site, 'bodyEnd', { editable }),
-    },
-  };
+  return withEditable(editable, () => {
+    // no matching page and no 404 page: an empty placeholder (dev: a site with no pages yet)
+    route ||= EMPTY_ROUTE;
+    // site.json may still be missing on a brand-new site; the header reads site.name
+    const site = content.site || { name: '', title: '', url: '', lang: 'en' };
+    const shown = content.site ? content : { ...content, site };
+    const ctx = contextOf(route, shown, unbuilt);
+    // route.file: a page whose sections are another file's (a synced section's view, synced-preview.js)
+    const file = route.file || pageFile(route.id, shown);
+    const page = shown.pages?.[route.id];
+    const view =
+      renderBackdrop(ctx, page?.backdrop) + renderSections(ctx, route, file, page?.sections);
+    const accent = route.album ? accentOf(ctx, route.album) || '' : '';
+    const html = body(ctx, route, accent, view, file, page);
+    anchorClashes(route, page?.sections, html);
+    return {
+      head: head(ctx, route, accent, page),
+      body: html,
+      lang: site.lang || 'en',
+      themeColor: themeColorOf(shown.theme),
+      scheme: schemeOf(shown.theme),
+      customCode: {
+        bodyEnd: slotValue(site, 'bodyEnd', { editable }),
+      },
+    };
+  });
 }
 
 /**

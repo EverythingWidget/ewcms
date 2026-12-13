@@ -9,7 +9,8 @@ import { editorRender } from './helpers/editor-render.mjs';
 import { save } from '../src/editor/server/local-data-layer.mjs';
 import * as render from '../src/render/render.js';
 import { buildRoutes } from '../src/render/routes.js';
-import { setEditable } from '../src/render/helpers.js';
+import { editable, setEditable } from '../src/render/helpers.js';
+import { previewSections } from '../src/render/preview-sections.js';
 import { checkContent } from '../src/render/validate.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 import {
@@ -518,4 +519,37 @@ test('add widget: a List and a Text start with no source; removing the main widg
   store.undo();
   assert.equal(store.get(P, '/main'), main);
   assert.equal(store.get(P, '/sections/0/widgets/0/id'), main);
+});
+
+const MARKERS = /data-edit|data-sec=|data-widget=/;
+
+test('render: a public render after an editor render has no editor markers', () => {
+  const before = render.renderRoute(page, content);
+  const ed = render.renderRoute(page, content, { editable: true });
+  assert.match(ed.body, MARKERS);
+  assert.equal(editable, false);
+  const after = render.renderRoute(page, content);
+  assert.doesNotMatch(after.body, MARKERS);
+  assert.equal(after.body, before.body);
+});
+
+test('render: a public render after previewSections has no editor markers', () => {
+  const before = render.renderRoute(page, content);
+  const file = 'pages/pag-lyos.json';
+  const [s] = content.pages.about.sections;
+  const r = previewSections(content, { path: '/about/', file, data: structuredClone(content.pages.about), ids: [s.id] });
+  assert.equal(r.error, undefined);
+  assert.match(r.html[s.id], /data-sec=/);
+  assert.equal(editable, false);
+  const after = render.renderRoute(page, content);
+  assert.doesNotMatch(after.body, MARKERS);
+  assert.equal(after.body, before.body);
+});
+
+test('render: an editor render that throws puts the marker switch back', () => {
+  assert.throws(() =>
+    render.renderRoute(page, { ...content, get pages() { throw new Error('boom'); } }, { editable: true }),
+  );
+  assert.equal(editable, false);
+  assert.doesNotMatch(render.renderRoute(page, content).body, MARKERS);
 });

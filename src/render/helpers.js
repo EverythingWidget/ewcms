@@ -66,6 +66,16 @@ export function splitEdit(edit) {
  */
 export let editable = false;
 export const setEditable = (on) => (editable = !!on);
+/** Runs fn with the editor-marker switch set to `on`, then puts the old value back (even if fn throws). */
+export function withEditable(on, fn) {
+  const was = editable;
+  editable = !!on;
+  try {
+    return fn();
+  } finally {
+    editable = was;
+  }
+}
 
 /**
  * Visual-editor marker: maps an element's text to a value in a content file (content/<folder>/<name>.json).

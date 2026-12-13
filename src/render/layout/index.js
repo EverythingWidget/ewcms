@@ -357,6 +357,7 @@ export function renderSection(ctx, route, file, section, at) {
   if (section?.missing) return ''; // a synced section that is gone (files.js resolveSynced)
   const list = Array.isArray(section?.widgets) ? section.widgets : [];
   const locked = editable && typeof section?.synced === 'string';
+  const was = editable;
   if (locked) setEditable(false);
   let widgets;
   try {
@@ -365,7 +366,7 @@ export function renderSection(ctx, route, file, section, at) {
       .map((widget, j) => renderWidget(ctx, route, file, at, j, widget, list, leads))
       .join('');
   } finally {
-    if (locked) setEditable(true);
+    if (locked) setEditable(was);
   }
   const marker = editable
     ? ` data-sec="${esc(section?.id ?? '')}"${locked ? ` data-synced="${esc(section.synced)}"` : ''}`

@@ -5,7 +5,7 @@
  * file's own data. The id BACKDROP is the page's backdrop ('' without one, ./backdrop.js).
  * { html } or { error }.
  */
-import { setEditable } from './helpers.js';
+import { withEditable } from './helpers.js';
 import { renderSection } from './layout/index.js';
 import { docKindOf, docOf, pageFile } from './files.js';
 import { BACKDROP, renderBackdrop } from './backdrop.js';
@@ -22,15 +22,16 @@ export function contextOf(route, content, unbuilt = false) {
 }
 
 function sectionsOf(route, content, ids, file, doc = docOf(content, file)) {
-  setEditable(true);
-  const ctx = contextOf(route, content, true);
-  const out = {};
-  (doc?.sections || []).forEach((s, at) => {
-    if (ids.includes(s?.id)) out[s.id] = renderSection(ctx, route, file, s, at);
+  return withEditable(true, () => {
+    const ctx = contextOf(route, content, true);
+    const out = {};
+    (doc?.sections || []).forEach((s, at) => {
+      if (ids.includes(s?.id)) out[s.id] = renderSection(ctx, route, file, s, at);
+    });
+    if (ids.includes(BACKDROP) && docKindOf(file) === 'page')
+      out[BACKDROP] = renderBackdrop(ctx, doc?.backdrop);
+    return out;
   });
-  if (ids.includes(BACKDROP) && docKindOf(file) === 'page')
-    out[BACKDROP] = renderBackdrop(ctx, doc?.backdrop);
-  return out;
 }
 
 export function previewSections(content, { path, file, data, ids } = {}) {
