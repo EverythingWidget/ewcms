@@ -10,7 +10,8 @@ import { consentMarkup, consentModeScript } from '../consent.js';
 import { slotValue } from '../custom-code.js';
 
 // CSS inside a <style> in the head: "<" as the CSS escape \3c , so no value (a theme font's
-// fallback, a palette value) can close the element (as roleColorsCss does for the role colors)
+// fallback, a palette value) can close the element (as roleColorsCss does for the role colors).
+// Not header-rows: only checked whole numbers, and its phone query has its own "<"
 const cssInStyle = (css) => String(css).replace(/</g, '\\3c ');
 
 /** <head> contents injected into index.html at <!--ssr-head--> (meta: src/render/seo.js); page: its page file */
@@ -108,7 +109,7 @@ export function head(ctx, route, accent, page) {
       rows
         ? `
     <style id="header-rows">
-      ${cssInStyle(rows)}
+      ${rows}
     </style>`
         : ''
     }
