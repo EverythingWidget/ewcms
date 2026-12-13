@@ -67,6 +67,25 @@ test('the content check refuses an image value with a quote, a space or <', () =
   assert.deepEqual(checkItems([{ id: 'a', name: 'A', image: 'https://x.test/a.jpg' }], schema), []);
 });
 
+test('the content check refuses an Image widget src with a quote, a space or <', () => {
+  const page = (src) => {
+    const w = { ...newWidget('image'), src };
+    return checkContent('pages/pag-home.json', {
+      version: 1,
+      kind: 'page',
+      id: 'pag-home',
+      sections: [newSection(new Set(), [w])],
+    });
+  };
+  for (const bad of [HOSTILE, 'a.jpg"onerror="x', 'media/a b.jpg', 'media/<a.jpg']) {
+    const problems = page(bad);
+    assert.equal(problems.length, 1, bad + ' ' + JSON.stringify(problems));
+    assert.match(problems[0], /widget 1 \(Image\): "src" must be an image path/);
+  }
+  for (const good of ['https://x.test/a.jpg', 'media/a.jpg', ''])
+    assert.deepEqual(page(good), [], good);
+});
+
 test('social links: an unsafe URL renders as # and the content check reports it', () => {
   const content = {
     ...base,

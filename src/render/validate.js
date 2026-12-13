@@ -44,7 +44,7 @@ import { backgroundProblems } from './layout/background.js';
 import { propertyTypeOf } from './layout/bindings.js';
 import { isPropertySegment, isSegments, isWhole, NAME } from './layout/segments.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
-import { isObject } from './is.js';
+import { isObject, unsafeImageValue } from './is.js';
 import { checkPagePalette, roleColorsProblems } from './colors.js';
 import { jsonError } from './json-error.js';
 import {
@@ -295,6 +295,8 @@ const defaultFits = (d, type) =>
       ? typeof d === 'string' || (isObject(d) && !linkProblem(d))
       : typeof d === storedAs(type);
 
+const IMAGE_VALUE = 'an image path or URL without quotes, spaces or "<"';
+
 /** A widget's "source" (layout/source.js) against its type: list widgets All, others Item. */
 function sourceProblems(src, t) {
   const SHAPE =
@@ -425,11 +427,16 @@ function checkWidget(widget, where) {
             segmentsShape(`${f.key}.${i}.${k}`, sv, FORMAT_TYPES.includes(type) ? type : null);
           else if (type === 'link' && sv !== undefined && linkProblem(sv))
             bad(`${f.key}.${i}.${k}`, linkProblem(sv));
+          // an image value is written into <img src/srcset>, like a source item's image
+          else if (type === 'image' && typeof sv === 'string' && unsafeImageValue(sv))
+            bad(`${f.key}.${i}.${k}`, IMAGE_VALUE);
         }),
       );
     if (f.type === 'rich') continue; // a Text widget's body: its type's check (../text.js)
     if (!f.list) {
       if (typeof v !== storedAs(f.type)) bad(f.key, `a ${storedAs(f.type)}`);
+      // an image value is written into <img src/srcset>, like a source item's image
+      else if (f.type === 'image' && unsafeImageValue(v)) bad(f.key, IMAGE_VALUE);
     } else if (!Array.isArray(v)) bad(f.key, 'a list');
     else if (
       typeof f.list === 'string' ? !v.every((x) => typeof x === 'string') : !v.every(isObject)

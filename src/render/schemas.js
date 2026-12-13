@@ -27,7 +27,7 @@
 import { IMAGES, contentPath, isSlug, sourceFile } from './files.js';
 import { newId } from './layout/ids.js';
 import { slugify } from './helpers.js';
-import { isObject, isExternal } from './is.js';
+import { isObject, isExternal, unsafeImageValue } from './is.js';
 import { SOURCE_PROPERTY_TYPES, blankOf } from './property-types.js';
 import { asLink, linkProblem } from './hrefs.js';
 
@@ -177,7 +177,7 @@ function checkValue(f, v, imageExists) {
   if (f.key === 'accent' && f.type === 'text' && !/^#[0-9a-f]{6}$/i.test(v))
     return want('a color "#rrggbb"');
   // an image value is written into <img src/srcset>: no quotes, spaces or <
-  if (f.type === 'image' && /["'\s<]/.test(v))
+  if (f.type === 'image' && unsafeImageValue(v))
     return want('an image path or URL without quotes, spaces or "<"');
   if (f.type === 'image' && imageExists && !isExternal(v) && !imageExists(v))
     return [`"${v}" is not an image in media/ or ${contentPath(IMAGES)}`];

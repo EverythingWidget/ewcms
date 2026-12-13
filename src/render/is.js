@@ -8,3 +8,6 @@ export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isA
 
 /** An absolute http(s) URL (a link or image off the site). */
 export const isExternal = (url = '') => /^https?:\/\//.test(url);
+
+/** Is an image value (a path or URL) unsafe to write into <img src/srcset>? It has a quote, a space or <. */
+export const unsafeImageValue = (v) => /["'\s<]/.test(v);
