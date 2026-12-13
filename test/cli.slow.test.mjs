@@ -33,8 +33,10 @@ test('check: a broken content file is named', async () => {
   fs.cpSync(path.join(FIXTURE, 'content'), path.join(root, 'content'), { recursive: true });
   fs.writeFileSync(path.join(root, 'content', 'site.json'), '{ "version": 1,');
   const problems = await checkContentOf(root);
-  assert.equal(problems.length, 1);
+  // the broken file, then the one note that the checks across files wait (#155)
+  assert.equal(problems.length, 2);
   assert.match(problems[0], /content\/site\.json/);
+  assert.match(problems[1], /Checks across files .* run once these are fixed/);
 });
 
 test('check: a leftover content/en/settings/ folder is an error that says where its files go', async () => {
