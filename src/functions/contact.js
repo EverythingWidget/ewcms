@@ -54,7 +54,7 @@ async function readBody(request) {
 function answer(request, body, status, { message, page }) {
   if ((request.headers.get('accept') || '').includes('application/json'))
     return Response.json(body, { status });
-  const back = /^\/(?!\/)/.test(page || '') ? page : '/';
+  const back = /^\/(?![\\/])/.test(page || '') ? page : '/';
   const text =
     message || (body.ok ? 'Thank you, your message was sent.' : 'Your message could not be sent.');
   return new Response(

@@ -443,6 +443,7 @@ export default function staticSite() {
         bindingChecks,
         motionChecks,
         seoWarnings,
+        siteBase,
         sitemapXml,
       } = await import(pathToFileURL(RENDER_FILE).href + `?t=${Date.now()}`);
       await widgetsReady;
@@ -483,7 +484,7 @@ export default function staticSite() {
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml(routes, content.site.url));
       fs.writeFileSync(
         path.join(outDir, 'robots.txt'),
-        `User-agent: *\nAllow: /\nSitemap: ${content.site.url}/sitemap.xml\n`,
+        `User-agent: *\nAllow: /\nSitemap: ${siteBase(content.site)}/sitemap.xml\n`,
       );
       // Cloudflare Pages / Netlify: "from to status" per line
       const redirects = buildRedirects(content.redirects, pathsOf(content));

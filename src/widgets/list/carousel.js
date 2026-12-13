@@ -20,6 +20,7 @@
  * motion: no fade. The grid and the carousel are both rendered: switching moves nothing else.
  */
 import { esc, img, pad, ratio } from '../../render/helpers.js';
+import { isSafeHref } from '../../render/hrefs.js';
 import { isObject } from '../../render/is.js';
 
 export const CAROUSEL = {
@@ -79,7 +80,11 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
   const n = slides.length;
   const ratioCss = slideRatioOf(ctx, set.slideRatio, items);
   const credit = (it) => String(it?.credit ?? '');
-  const creditUrl = (it) => String(it?.creditUrl ?? '');
+  // a credit link is a URL from images.json: an unsafe one (javascript:, …) is no link
+  const creditUrl = (it) => {
+    const url = String(it?.creditUrl ?? '');
+    return url && isSafeHref(url) ? url : '';
+  };
   const slide = (html, i) =>
     `<div class="car__slide${i ? '' : ' is-active'}" id="${id}-s${i + 1}" role="group" aria-roledescription="${esc(t('carousel.slide'))}" aria-label="${esc(t('carousel.of', { n: i + 1, total: n }))}" data-slide="${i}" data-credit="${esc(credit(items[i]))}" data-credit-url="${esc(creditUrl(items[i]))}"${i ? ' inert' : ''}>${html}</div>`;
   const arrows = set.arrows

@@ -6,6 +6,8 @@
  * (on load and on a hash change) and moving writes it back. Reduced motion: no fade (CSS).
  */
 
+import { isSafeHref } from '../../render/hrefs.js';
+
 /** What a key does in a carousel of `n` slides at `at`: a slide index, 'grid', or null. */
 export function carouselKey(key, at, n, { alsoGrid = false, mode = 'carousel' } = {}) {
   if (alsoGrid && (key === 'g' || key === 'G')) return 'grid';
@@ -44,7 +46,8 @@ export function showSlide(root, i) {
   const credit = root.querySelector(':scope > .car__bar [data-car-credit]');
   const s = slides[i];
   if (credit && s) {
-    const url = s.dataset.creditUrl || '';
+    const raw = s.dataset.creditUrl || '';
+    const url = isSafeHref(raw) ? raw : '';
     credit.textContent = s.dataset.credit || '';
     credit.setAttribute('href', url || '#');
     if (url) {

@@ -18,9 +18,9 @@ import {
 // (pathOfId and parentId live in files.js, which widgets can import without a cycle: routes.js
 // asks the widget registry for a page's title)
 export { parentId, pathOfId };
-import { coverOf, editRef } from './helpers.js';
+import { coverOf, editRef, esc } from './helpers.js';
 import { itemTitle, schemaOf } from './schemas.js';
-import { fillTitle } from './seo.js';
+import { fillTitle, siteBase } from './seo.js';
 import { curtainMode } from '../client/anim/curtain.js';
 import { onWidgetsOf } from './layout/ids.js';
 import { widgetType } from '../widgets/index.js';
@@ -338,7 +338,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
 export function sitemapXml(routes, siteUrl) {
   const urls = routes
     .filter((r) => !r.noindex)
-    .map((r) => `  <url><loc>${siteUrl}${r.path}</loc></url>`);
+    .map((r) => `  <url><loc>${esc(siteBase({ url: siteUrl }) + r.path)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 

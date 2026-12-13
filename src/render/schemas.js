@@ -176,6 +176,9 @@ function checkValue(f, v, imageExists) {
   // an album's accent is written into the page's <style>: a color only (#rrggbb, as theme colors)
   if (f.key === 'accent' && f.type === 'text' && !/^#[0-9a-f]{6}$/i.test(v))
     return want('a color "#rrggbb"');
+  // an image value is written into <img src/srcset>: no quotes, spaces or <
+  if (f.type === 'image' && /["'\s<]/.test(v))
+    return want('an image path or URL without quotes, spaces or "<"');
   if (f.type === 'image' && imageExists && !isExternal(v) && !imageExists(v))
     return [`"${v}" is not an image in media/ or ${contentPath(IMAGES)}`];
   return [];

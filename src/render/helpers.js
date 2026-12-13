@@ -217,11 +217,11 @@ export function img(
   const url = m?.src || mediaUrl(ctx, src);
   const srcset = m && m.srcset.length > 1 ? m.srcset.map((s) => `${s.url} ${s.w}w`).join(', ') : '';
   const dims = m && m.width ? ` width="${m.width}" height="${m.height}"` : '';
-  const lqip = m?.lqip ? ` style="background-image:url(${m.lqip})"` : '';
+  const lqip = m?.lqip ? ` style="${esc(`background-image:url(${m.lqip})`)}"` : '';
   return html`<img
     class="${esc(cls)}"
-    src="${url}"
-    ${srcset ? ` srcset="${srcset}" sizes="${esc(sizes)}"` : ''}${dims}
+    src="${esc(url)}"
+    ${srcset ? ` srcset="${esc(srcset)}" sizes="${esc(sizes)}"` : ''}${dims}
     alt="${esc(alt)}"
     loading="${priority ? 'eager' : loading}"
     decoding="async"

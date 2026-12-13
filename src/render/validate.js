@@ -79,13 +79,21 @@ export function parseContent(text, file) {
 /** A page's search and share meta (src/render/seo.js). */
 function checkMeta(meta) {
   if (!isObject(meta)) return [];
-  return optional(meta, {
+  return [
+    ...optional(meta, {
     title: 'string',
     description: 'string',
     socialImage: 'string',
     canonical: 'string',
     noindex: 'boolean',
-  }).map((p) => `meta: ${p}`);
+  }).map((p) => `meta: ${p}`),
+    // a path or URL (docs/seo.md): anything else would be glued onto the site URL
+    ...(typeof meta.canonical === 'string' &&
+    meta.canonical &&
+    !/^(\/(?!\/)|https:\/\/)/.test(meta.canonical)
+      ? ['meta: "canonical" must be a path starting with "/" or an https:// URL']
+      : []),
+  ];
 }
 
 /**

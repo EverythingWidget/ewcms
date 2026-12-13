@@ -19,7 +19,7 @@ import { checkMenu } from './header-menu.js';
 import { roleColorsProblems } from './colors.js';
 import { BANNER_LOOK } from './consent.js';
 import { SITE_SLOTS } from './custom-code.js';
-import { linkProblem } from './hrefs.js';
+import { UNSAFE_HREF, isSafeHref, linkProblem } from './hrefs.js';
 import { defaultsProblems } from './layout/motion.js';
 import { isId } from './layout/ids.js';
 import { keyOfPath, routeOf, tableOf } from './route-table.js';
@@ -79,6 +79,14 @@ function checkSite(d) {
       ? []
       : ['"robots" must be "index" or "noindex"']),
     ...(d.cookieBannerText === '' ? ['"cookieBannerText" must be left out when empty'] : []),
+    // social links are written into the phone menu's <a href>
+    ...(Array.isArray(d.social)
+      ? d.social.flatMap((s, i) =>
+          isObject(s) && typeof s.url === 'string' && s.url && !isSafeHref(s.url)
+            ? [`social ${i + 1}: ${UNSAFE_HREF}`]
+            : [],
+        )
+      : []),
   ];
 }
 
@@ -314,6 +322,9 @@ function checkImages(d) {
       )
     )
       out.push(`image "${k}": "credit" must be { "name", "url"?, "source"?, "license"? } (texts)`);
+    // the credit's source is the carousel credit line's link
+    else if (typeof v.credit?.source === 'string' && v.credit.source && !isSafeHref(v.credit.source))
+      out.push(`image "${k}": credit "source": ${UNSAFE_HREF}`);
     const pct = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
     if (v.focal !== undefined && !(isObject(v.focal) && pct(v.focal.x) && pct(v.focal.y)))
       out.push(`image "${k}": "focal" must be { "x", "y" } (0 to 100)`);
