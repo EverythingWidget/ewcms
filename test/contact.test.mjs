@@ -233,7 +233,7 @@ test('the widget: where it sends, its form, its validation', () => {
     checkContent('site.json', {
       version: 1,
       name: 'x',
-      url: 'y',
+      url: 'https://example.com',
       forms: { target: 'fax', endpoint: 'http://x' },
     }),
     [

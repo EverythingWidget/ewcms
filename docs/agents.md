@@ -53,8 +53,13 @@ Run the check after each step.
 
 - **Every file** is a JSON object whose first key is `"version": 1`. No comments: keys
   starting with `_` are refused. JSON has no trailing commas.
-- **Unknown keys are refused.** A key a page, section, widget, social link, theme.json or routes.json
-  doesn't know (a misspelled `titel` for `title`) is a check error: remove it, or rename it.
+- **Unknown keys are refused.** A key a page, section, widget, text line or run, form field, hero
+  image, social link, site.json, header.json, theme.json, routes.json or (with a schema file) a
+  source item doesn't know (a misspelled `titel` for `title`, `rol` for `role`) is a check
+  error: remove it, or rename it.
+- **Values that reach the page are checked.** `site.url` is a full https:// address, `lang` a
+  language code (`en`, `nl`), a link `href` starts with `/`, `#` or `?` (or is a full address),
+  `row` and `rows` stay at 999 or less, an `aspect` between 1:20 and 20:1, type sizes 4 to 500 px.
 - **No stored defaults.** Leave out a value that equals its default: a section's
   `enabled: true`, `width: "contained"`, `height: "auto"`; a widget's `size: "auto"` and
   `config.enabled: true`. The check reports a stored default

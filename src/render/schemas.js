@@ -27,6 +27,7 @@
 import { IMAGES, contentPath, isSlug, sourceFile } from './files.js';
 import { newId } from './layout/ids.js';
 import { slugify } from './helpers.js';
+import { nearestKey } from './unknown-keys.js';
 import { isObject, isExternal, unsafeImageValue } from './is.js';
 import { SOURCE_PROPERTY_TYPES, blankOf } from './property-types.js';
 import { asLink, linkProblem } from './hrefs.js';
@@ -188,11 +189,29 @@ function checkValue(f, v, imageExists) {
 }
 
 /**
+ * An item's keys its schema doesn't name (only for a source with a schema file: an inferred
+ * schema names whatever the items have). A key one or two letters off a named property: "did
+ * you mean". `id` and the `cover` of an images property are the item's own.
+ */
+function itemKeyProblems(item, schema) {
+  const props = (schema.properties || []).map((f) => f.key);
+  const hasImages = (schema.properties || []).some((f) => f.type === 'images');
+  const known = ['id', ...props, ...(hasImages ? ['cover'] : [])];
+  return Object.keys(item)
+    .filter((k) => !known.includes(k))
+    .map((k) => {
+      const near = nearestKey(k, props);
+      const fix = near ? `did you mean "${near}"? Otherwise remove it` : 'remove it, or add it to its schema';
+      return `"${k}" is not a property of this source (${known.join(', ')}): ${fix}`;
+    });
+}
+
+/**
  * Problems of a source's items against its schema ([] when fine): required values, types,
  * choice options, images that exist (imageExists(key), when given), valid unique ids.
  * "item 2 (Noor Vermeer): "Year" must be a number".
  */
-export function checkItems(list, schema, { imageExists } = {}) {
+export function checkItems(list, schema, { imageExists, own = false } = {}) {
   if (!Array.isArray(list)) return [];
   const out = [];
   const ids = new Set();
@@ -205,6 +224,7 @@ export function checkItems(list, schema, { imageExists } = {}) {
       out.push(`${name}: "id" must be lowercase words with dashes ("noor-vermeer")`);
     else if (ids.has(item.id)) out.push(`${name}: another item has the id "${item.id}"`);
     ids.add(item.id);
+    if (own) out.push(...itemKeyProblems(item, schema).map((p) => `${name}: ${p}`));
     for (const f of schema.properties || []) {
       const v = item[f.key];
       const label = `"${f.label || labelOf(f.key)}"`;
@@ -231,7 +251,10 @@ export const imageChecker = (media, images) => (key) => !!(media?.[key] || image
 export function checkSources(content) {
   const imageExists = imageChecker(content.media, content.images);
   return Object.keys(content.sources || {}).flatMap((id) =>
-    checkItems(content.sources[id], schemaOf(content, id), { imageExists }).map(
+    checkItems(content.sources[id], schemaOf(content, id), {
+      imageExists,
+      own: isObject(content.schemas?.[id]),
+    }).map(
       (p) => `${contentPath(sourceFile(id))}: ${p}`,
     ),
   );

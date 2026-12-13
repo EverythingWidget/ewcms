@@ -94,7 +94,7 @@ test('a hero image with a script in depth or a quote in x fails the check and ne
     [{ ...good, x: '1%" onmouseover="alert(1)' }, /images\.0\.x" must be a number/],
     [{ ...good, phone: { w: '1" onclick="x' } }, /images\.0\.phone\.w" must be a number/],
     [{ ...good, layer: 'middle' }, /images\.0\.layer" must be "front" or "back"/],
-    [{ ...good, onclick: 'x' }, /images\.0\.onclick" is not an image key/],
+    [{ ...good, onclick: 'x' }, /images\.0: "onclick" is not a hero image key/],
   ];
   for (const [image, want] of attacks)
     assert.match(checkContent('pages/pag-t001.json', page(image)).join('\n'), want);

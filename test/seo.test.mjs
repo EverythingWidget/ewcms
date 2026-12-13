@@ -209,7 +209,7 @@ test('validation: page meta and site defaults', () => {
     }),
     ['meta: "noindex" must be a boolean, not a string'],
   );
-  const s = (more) => checkContent('site.json', { version: 1, name: 'S', url: 'u', ...more });
+  const s = (more) => checkContent('site.json', { version: 1, name: 'S', url: 'https://example.com', ...more });
   assert.deepEqual(s({ robots: 'index', titleTemplate: '{page}', lang: 'en' }), []);
   assert.deepEqual(s({ robots: 'nofollow' }), ['"robots" must be "index" or "noindex"']);
 });

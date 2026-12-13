@@ -80,7 +80,7 @@ of its own (not JSON Schema), shaped like the widget registry's settings
   widget's setting types (`src/render/property-types.js`).
 - `width: "half"`: two half properties share a row in the editor. `required`, `help` (a hint
   under the field), `list` (shown under the name in Sources' item list).
-- Keys a schema doesn't name are kept as they are, not edited or checked.
+- Keys a schema file doesn't name are refused by `ewcms check` ("did you mean `role`?"). A source without a schema file has its schema inferred from its items, so nothing is refused.
 
 **Checks.** Save and the build check every source against its schema: required values, types,
 choice options, links, dates, valid unique ids, and images that exist (in `media/` or

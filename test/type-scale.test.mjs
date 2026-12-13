@@ -77,11 +77,6 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
     checkContent(THEME, theme({ paragraph: { min: -1 } })).join(),
     /must be more than 0/,
   );
-  // site.json's are leftovers: ignored, only warnings
-  assert.deepEqual(
-    checkContent(SITE, site({ type: { paragraph: { min: -1 } }, typography: {} })),
-    [],
-  );
   // fonts is reserved (TYPE_RESERVED), not a style; font is a string on a style
   assert.deepEqual(TYPE_RESERVED.fonts, ['display', 'body', 'nav']);
   assert.deepEqual(checkType({ fonts: { display: 'DM Mono', body: 'Momo Trust Display' } }), []);

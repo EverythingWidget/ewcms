@@ -17,6 +17,7 @@
  */
 import { html, esc, warnProblem } from '../../render/helpers.js';
 import { t } from '../../render/strings.js';
+import { unknownKeyProblems } from '../../render/unknown-keys.js';
 
 export const FIELD_TYPES = [
   ['text', 'Text'],
@@ -31,6 +32,9 @@ export const TARGETS = [
   ['endpoint', 'External endpoint (a URL)'],
   ['email', 'Email link (mailto)'],
 ];
+
+/** A field's keys (the header comment above). */
+const FIELD_KEYS = ['name', 'type', 'label', 'placeholder', 'required', 'options'];
 
 const AUTOCOMPLETE = { name: 'name', email: 'email', phone: 'tel' };
 
@@ -195,6 +199,9 @@ export const form = {
     const seen = new Set();
     list.forEach((f, i) => {
       const where = `field ${i + 1}`;
+      out.push(
+        ...unknownKeyProblems(f, FIELD_KEYS, 'form field key').map((p) => `${where}: ${p}`),
+      );
       if (typeof f.name !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(f.name))
         out.push(`${where}: "name" must be lowercase letters, digits, - or _ (e.g. "phone")`);
       else if (f.name === 'website') out.push(`${where}: "website" is taken (the spam trap)`);

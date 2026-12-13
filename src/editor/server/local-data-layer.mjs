@@ -98,11 +98,9 @@ function sourceProblems(root, files, disk) {
   const imageExists = imageChecker(readMediaManifest(root), images);
   return [...ids].flatMap((id) => {
     const list = itemsOf(read(sourceFile(id)));
-    const schema = schemaOf(
-      { sources: { [id]: list }, schemas: { [id]: read(schemaFile(id)) } },
-      id,
-    );
-    return checkItems(list, schema, { imageExists }).map(
+    const own = read(schemaFile(id));
+    const schema = schemaOf({ sources: { [id]: list }, schemas: { [id]: own } }, id);
+    return checkItems(list, schema, { imageExists, own: !!own && typeof own === 'object' }).map(
       (p) => `${contentRel(root)}/${sourceFile(id)}: ${p}`,
     );
   });

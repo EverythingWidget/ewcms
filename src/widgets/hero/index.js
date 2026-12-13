@@ -6,6 +6,7 @@ import { html, esc, img, lines, words, firstImages, sizes } from '../../render/h
 import { t } from '../../render/strings.js';
 import { isObject } from '../../render/is.js';
 import { hrefOf } from '../../render/hrefs.js';
+import { unknownKeyProblems } from '../../render/unknown-keys.js';
 
 const heroImage = (ctx, widget, p, i) => {
   // phone: its own x / y / w over the desktop's (partly or all); null: hidden on phones
@@ -53,9 +54,9 @@ const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
 const imageProblems = (images) =>
   (Array.isArray(images) ? images : []).flatMap((p, i) => {
     if (!isObject(p)) return [];
-    const out = Object.keys(p)
-      .filter((k) => !IMAGE_KEYS.includes(k))
-      .map((k) => `"images.${i}.${k}" is not an image key (${IMAGE_KEYS.join(', ')})`);
+    const out = unknownKeyProblems(p, IMAGE_KEYS, 'hero image key').map(
+      (m) => `images.${i}: ${m}`,
+    );
     for (const k of ['x', 'y', 'w', 'depth'])
       if (p[k] !== undefined && !isNumber(p[k])) out.push(`"images.${i}.${k}" must be a number`);
     if (p.layer !== undefined && p.layer !== 'front' && p.layer !== 'back')

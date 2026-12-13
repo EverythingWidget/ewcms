@@ -55,11 +55,6 @@ test('contained width: validated in theme.json, and on the page as --contain', (
   assert.deepEqual(content.theme.layout, { containedCols: 96 }); // content/theme.json
   const bad = { version: 1, layout: { containedCols: 121 } };
   assert.match(checkContent('theme.json', bad).join('\n'), /layout.containedCols/);
-  // site.json's layout is a leftover: ignored, a warning only
-  assert.deepEqual(
-    checkContent('site.json', { ...content.site, layout: { containedCols: 100 } }),
-    [],
-  );
   const { routes } = buildRoutes(content);
   const about = routes.find((r) => r.path === '/about/');
   const head = (theme, site = content.site) => renderRoute(about, { ...content, site, theme }).head;

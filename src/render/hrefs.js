@@ -31,6 +31,17 @@ export function isSafeHref(href) {
   return !scheme || ['http', 'https', 'mailto', 'tel'].includes(scheme[1].toLowerCase());
 }
 /**
+ * Is `href` a bare word ("people", "about.html"): no scheme, and not a path (/), #anchor or ?query?
+ * It would be tried from the page it is on, so on /people/noor/ it is /people/noor/people.
+ */
+export const isRelativeHref = (href) => {
+  const s = typeof href === 'string' ? href.trim() : '';
+  return s !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^[/#?]/.test(s);
+};
+export const RELATIVE_HREF =
+  'a link path starts with / (/people/) or is an #anchor: a path without one is tried from the page it is on';
+
+/**
  * Is `href` the editor's own preview address (http://localhost:5173/contact/?draft=<session>#):
  * what a copied editor link resolves to (its rendered href="#" made absolute by the browser),
  * never a link anyone meant. A paste drops it; a link already saved as one stays editable (the
@@ -67,6 +78,7 @@ export function linkProblem(v, extra = []) {
     return '"item" must be { "source": "<source>", "id": "<item id>" }';
   if (kinds[0] === 'href' && typeof v.href !== 'string') return '"href" must be a text';
   if (kinds[0] === 'href' && !isSafeHref(v.href)) return UNSAFE_HREF;
+  if (kinds[0] === 'href' && isRelativeHref(v.href)) return RELATIVE_HREF;
   return null;
 }
 

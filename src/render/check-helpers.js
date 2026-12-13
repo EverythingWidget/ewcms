@@ -6,8 +6,14 @@ import { checkScale } from './layout/type.js';
 import { checkPlacement } from './layout/place.js';
 import { NAME } from './layout/segments.js';
 import { isObject } from './is.js';
+import { unknownKeyProblems } from './unknown-keys.js';
 
 export const whole = (v, min) => Number.isInteger(v) && v >= min;
+
+/** The largest row and rows count a widget may have (the same 999 as a section's min rows). */
+export const MAX_ROWS = 999;
+/** An aspect ratio may be at most this many times wider than tall, or taller than wide. */
+export const MAX_RATIO = 20;
 
 /**
  * A grid area { col, span, row, rows? } of a widget (its base, or its phone area); rows: does
@@ -20,7 +26,9 @@ function checkArea(p, key, cols = COLS, rows = true, defaults = false) {
   for (const k of ['col', 'span', 'row'])
     if (!(defaults && p[k] === undefined) && !(follows && k === 'row') && !whole(p[k], 1))
       out.push(`"${key}.${k}" must be a whole number from 1`);
+  if (whole(p.row, 1) && p.row > MAX_ROWS) out.push(`"${key}.row" must be ${MAX_ROWS} or less`);
   if (rows && !whole(p.rows, 1)) out.push(`"${key}.rows" must be a whole number from 1`);
+  else if (rows && p.rows > MAX_ROWS) out.push(`"${key}.rows" must be ${MAX_ROWS} or less`);
   if (!rows && p.rows !== undefined)
     out.push(`"${key}.rows" must be left out: an auto widget's rows are measured on the page`);
   const col = p.col ?? 1;
@@ -62,6 +70,10 @@ function checkWidgetLayout(widget) {
 }
 
 const isRatio = (v) => typeof v === 'string' && ratioOf(v) !== null;
+const ratioInRange = (v) => {
+  const [w, h] = ratioOf(v);
+  return w / h <= MAX_RATIO && h / w <= MAX_RATIO;
+};
 
 /**
  * The last checkContent's warnings: things to tell, not problems (a widget type's `warn`,
@@ -117,6 +129,8 @@ export function gridProblems(w) {
     out.push(`"size" must be ${SIZES.join(', ')}`);
   if ((w.size === 'aspect' || w.aspect !== undefined) && !isRatio(w.aspect))
     out.push('"aspect" must be a ratio like "4:5"');
+  else if (w.aspect !== undefined && !ratioInRange(w.aspect))
+    out.push(`"aspect" can be at most ${MAX_RATIO} times wider than tall, or taller than wide`);
   if (w.layer !== undefined && !Number.isInteger(w.layer))
     out.push('"layer" must be a whole number');
   out.push(...checkScale(w), ...checkPlacement(w));
@@ -134,20 +148,7 @@ export function needsProblem(v) {
   return null;
 }
 
-/**
- * Keys an object has that "known" doesn't list: "<key>" is not a <what> (<known>): remove it,
- * or rename it to one of those (theme.json, routes.json, pages, sections, widgets, social links).
- */
-export function unknownKeyProblems(obj, known, what) {
-  if (!isObject(obj)) return [];
-  const list = [...known].join(', ');
-  return Object.keys(obj)
-    .filter((k) => !known.includes(k))
-    .map(
-      (k) =>
-        '"' + k + '" is not a ' + what + ' (' + list + '): remove it, or rename it to one of those',
-    );
-}
+export { unknownKeyProblems };
 
 /** The keys every widget has beside its type's settings: its grid place and box, motion, source. */
 const SHARED_WIDGET_KEYS = [

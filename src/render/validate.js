@@ -41,7 +41,7 @@ import { isId } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
 import { checkMotion } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
-import { backgroundProblems } from './layout/background.js';
+import { backgroundOf, backgroundProblems } from './layout/background.js';
 import { propertyTypeOf } from './layout/bindings.js';
 import { isPropertySegment, isSegments, isWhole, NAME } from './layout/segments.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
@@ -389,6 +389,14 @@ function checkSection(s, at) {
     ).map((p) => `${where}: ${p}`),
   );
   if (!Array.isArray(s.widgets)) return [...out, `${where}: "widgets" must be a list`];
+  // a negative layer (the editor's Send to back) sits under the section's background layer
+  if (backgroundOf(s))
+    s.widgets.forEach((w, j) => {
+      if (Number.isInteger(w?.layer) && w.layer < 0)
+        out.push(
+          `${where}, widget ${j + 1}: "layer" ${w.layer} puts the widget behind the section's background: use 0 or more`,
+        );
+    });
   return [
     ...out,
     ...s.widgets.flatMap((widget, j) => checkWidget(widget, `${where}, widget ${j + 1}`)),

@@ -15,7 +15,7 @@ import {
   pidOfFile,
   contentPath,
 } from './files.js';
-import { checkHeaderRows } from './header-rows.js';
+import { checkHeaderRows, HEADER_ROW_KEYS } from './header-rows.js';
 import { checkMenu } from './header-menu.js';
 import { roleColorsProblems } from './colors.js';
 import { BANNER_LOOK } from './consent.js';
@@ -55,22 +55,52 @@ const required = (data, keys, kind) =>
     .filter((k) => (kind === 'object' ? !isObject(data[k]) : typeof data[k] !== kind))
     .map((k) => `"${k}" must be ${kind === 'object' ? 'an object' : `a ${kind}`}`);
 
+/**
+ * site.json's keys beside the required name and url, each its kind: the one declaration of what
+ * the file may have (the unknown-key check and the kind check both read it). The banner look
+ * keys (BANNER_LOOK) have their own choices below; robots too.
+ */
+const SITE_KINDS = {
+  title: 'string',
+  titleTemplate: 'string',
+  description: 'string',
+  socialImage: 'string',
+  lang: 'string',
+  entityType: 'string',
+  email: 'string',
+  jobTitle: 'string',
+  country: 'string',
+  mediaUrl: 'string',
+  robots: 'string',
+  social: 'array',
+  forms: 'object',
+  customCode: 'object',
+  cookieBanner: 'boolean',
+  cookieBannerText: 'string',
+};
+const SITE_KEYS = ['name', 'url', ...Object.keys(SITE_KINDS), ...Object.keys(BANNER_LOOK)];
+/** A language code: "en", "nl", "pt-BR" (it is written as <html lang>). */
+const LANG_CODE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+
+const isHttpsUrl = (v) => {
+  try {
+    return new URL(v).protocol === 'https:' && !/\s/.test(v);
+  } catch {
+    return false;
+  }
+};
+
 function checkSite(d) {
   return [
+    ...unknownKeyProblems(d, SITE_KEYS, 'site.json key'),
     ...required(d, ['name', 'url'], 'string'),
-    ...optional(d, {
-      title: 'string',
-      titleTemplate: 'string',
-      description: 'string',
-      socialImage: 'string',
-      lang: 'string',
-      entityType: 'string',
-      social: 'array',
-      forms: 'object',
-      customCode: 'object',
-      cookieBanner: 'boolean',
-      cookieBannerText: 'string',
-    }),
+    ...optional(d, SITE_KINDS),
+    ...(typeof d.url === 'string' && !isHttpsUrl(d.url)
+      ? ['"url" must be the full address of the site, starting with https:// (https://example.com)']
+      : []),
+    ...(typeof d.lang === 'string' && !LANG_CODE.test(d.lang)
+      ? [`"lang" must be a language code like "en" or "nl", not "${d.lang}"`]
+      : []),
     ...Object.entries(BANNER_LOOK)
       .filter(([key, choices]) => d[key] !== undefined && !choices.includes(d[key]))
       .map(([key, choices]) => `"${key}" must be ${choices.map((c) => `"${c}"`).join(' or ')}`),
@@ -86,6 +116,11 @@ function checkSite(d) {
           ...unknownKeyProblems(s, ['label', 'url'], 'social link key').map(
             (p) => `social ${i + 1}: ${p}`,
           ),
+          ...(isObject(s)
+            ? ['label', 'url']
+                .filter((k) => typeof s[k] !== 'string' || !s[k].trim())
+                .map((k) => `social ${i + 1}: needs a non-empty "${k}"`)
+            : [`social ${i + 1} must be an object { label, url }`]),
           ...(isObject(s) && typeof s.url === 'string' && s.url && !isSafeHref(s.url)
             ? [`social ${i + 1}: ${UNSAFE_HREF}`]
             : []),
@@ -94,10 +129,15 @@ function checkSite(d) {
   ];
 }
 
+const FORMS_KEYS = ['target', 'endpoint', 'turnstileSiteKey'];
+
 /** site.json "forms": where contact forms send (src/widgets/form/index.js). */
 function checkForms(f) {
   if (!isObject(f)) return [];
-  const out = optional(f, { target: 'string', endpoint: 'string', turnstileSiteKey: 'string' });
+  const out = [
+    ...unknownKeyProblems(f, FORMS_KEYS, 'forms key'),
+    ...optional(f, { target: 'string', endpoint: 'string', turnstileSiteKey: 'string' }),
+  ];
   if (f.target !== undefined && !['function', 'endpoint', 'email'].includes(f.target))
     out.push('"target" must be "function", "endpoint" or "email"');
   if (f.endpoint && !/^https:\/\/\S+$/.test(f.endpoint))
@@ -140,6 +180,9 @@ function checkCustomCodeSlot(v, at) {
   return out;
 }
 
+/** header.json's keys: its menu items, logo and cta, the role colors, its rows and the menu's place. */
+const HEADER_KEYS = ['header', 'logo', 'cta', 'roleColorsName', ...HEADER_ROW_KEYS, 'menu'];
+
 /**
  * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, all?, items?,
  * children? }. Items can have one level of children. Whether a page exists needs the routes: the
@@ -147,7 +190,10 @@ function checkCustomCodeSlot(v, at) {
  * { show?, label?, page | item | href } — a button at the end of the menu.
  */
 function checkHeader(d) {
-  const out = optional(d, { header: 'array', logo: 'string', cta: 'object' });
+  const out = [
+    ...unknownKeyProblems(d, HEADER_KEYS, 'header.json key'),
+    ...optional(d, { header: 'array', logo: 'string', cta: 'object' }),
+  ];
   // its role colors (left out: the site's); the header's background options come later
   out.push(...roleColorsProblems(d.roleColorsName));
   // its height in grid rows (the Header's Style tab: header-rows.js); left out, the theme's

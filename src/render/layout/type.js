@@ -55,6 +55,9 @@ export const TYPE_KEYS = [
   ['line', 'lh', ''],
 ];
 
+/** What the check accepts for each setting: [lowest, highest] (font sizes in px, line height × the size). */
+const TYPE_RANGE = { min: [4, 500], max: [4, 500], line: [0.5, 4] };
+
 /**
  * typography keys that are not a text style. checkType uses this table; add a reserved
  * name here only (not as a scattered special case). The value is the object's allowed keys.
@@ -226,6 +229,10 @@ export function checkType(t) {
       if (!keys.includes(key)) out.push(`typography.${k}: unknown key "${key}"`);
       else if (!isNum(v)) out.push(`typography.${k}.${key} must be a number`);
       else if (v <= 0) out.push(`typography.${k}.${key} must be more than 0`);
+      else if (v < TYPE_RANGE[key][0] || v > TYPE_RANGE[key][1])
+        out.push(
+          `typography.${k}.${key} must be from ${TYPE_RANGE[key][0]} to ${TYPE_RANGE[key][1]}${key === 'line' ? '' : ' (px)'}`,
+        );
     }
     const min = isNum(s.min) ? s.min : TYPE_SCALE[k].min;
     const max = isNum(s.max) ? s.max : TYPE_SCALE[k].max;

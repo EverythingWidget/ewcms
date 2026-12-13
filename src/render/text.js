@@ -7,6 +7,7 @@
  */
 import { esc } from './helpers.js';
 import { isObject } from './is.js';
+import { unknownKeyProblems } from './unknown-keys.js';
 import { NAME, TOKEN } from './layout/segments.js';
 import { linkProblem } from './hrefs.js';
 
@@ -26,6 +27,10 @@ export const styleLabel = (style) => LINE_STYLES.find(([s]) => s === style)?.[1]
 export const MARKS = ['b', 'i'];
 /** A line's list kinds: a bulleted or a numbered list item. */
 export const LISTS = ['bullet', 'number'];
+/** The keys a line, a text run and a chip (property run) may have: what the renderer reads. */
+const LINE_KEYS = ['style', 'list', 'fit', 'text'];
+const TEXT_RUN_KEYS = ['t', 'marks', 'link'];
+const PROPERTY_RUN_KEYS = ['property', 'format'];
 const listOf = (line) => (LISTS.includes(line?.list) ? line.list : undefined);
 /** Is a line fitted to the widget's width ("fit": true, the toolbar's Full-width line)? */
 export const fitOf = (line) => line?.fit === true;
@@ -52,6 +57,7 @@ export function checkBody(body, key = 'body') {
   body.forEach((line, i) => {
     const at = `${key}.${i}`;
     if (!isObject(line)) return void out.push(`"${at}" must be an object { style, text }`);
+    out.push(...unknownKeyProblems(line, LINE_KEYS, 'line key').map((p) => `"${at}": ${p}`));
     if (!STYLE_IDS.includes(line.style))
       out.push(`"${at}.style" must be one of ${STYLE_IDS.join(', ')}`);
     if (line.list !== undefined && !LISTS.includes(line.list))
@@ -61,6 +67,14 @@ export function checkBody(body, key = 'body') {
     if (!Array.isArray(line.text)) return void out.push(`"${at}.text" must be a list of runs`);
     line.text.forEach((r, j) => {
       const rat = `${at}.text.${j}`;
+      if (isText(r) || isProperty(r))
+        out.push(
+          ...unknownKeyProblems(
+            r,
+            isText(r) ? TEXT_RUN_KEYS : PROPERTY_RUN_KEYS,
+            'text run key',
+          ).map((p) => `"${rat}": ${p}`),
+        );
       if (isText(r)) {
         if (
           r.marks !== undefined &&

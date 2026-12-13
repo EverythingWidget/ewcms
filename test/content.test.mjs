@@ -104,7 +104,7 @@ test('save: a shared file is written at the content root, never under en/', () =
 
 test('checkContent per kind', () => {
   assert.deepEqual(checkContent('site.json', site), []);
-  assert.deepEqual(checkContent('site.json', { version: 1, url: 'u' }), [
+  assert.deepEqual(checkContent('site.json', { version: 1, url: 'https://example.com' }), [
     '"name" must be a string',
   ]);
   assert.deepEqual(checkContent('animations.json', { version: 1, ...animations, animations: [] }), [
