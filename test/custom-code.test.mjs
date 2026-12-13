@@ -137,3 +137,22 @@ test('SITE_SLOTS are headEnd and bodyEnd; bodyStart and PAGE_SLOTS are gone', ()
   assert.equal('bodyStart' in SLOT_LABELS, false);
 });
 
+test('Custom code with an open comment, script, style or noscript fails the check with the slot name; balanced code passes (#150)', () => {
+  const check = (slot, html) =>
+    checkContent('site.json', {
+      version: 1,
+      name: 'S',
+      url: 'https://x.com',
+      customCode: { [slot]: slotStored(html) },
+    }).join('\n');
+  assert.equal(check('headEnd', GA4), '');
+  assert.equal(check('bodyEnd', '<noscript><img src="a.gif"></noscript><style>a{}</style><!-- ok -->'), '');
+  // a script's text may hold tags and comment marks: it is raw text up to its closing tag
+  assert.equal(check('headEnd', '<script>var a = "<style><!--"; </script>'), '');
+  assert.match(check('headEnd', '<!-- Google tag\n<script></script>'), /customCode\.headEnd\.html has an open comment/);
+  assert.match(check('bodyEnd', '<script async src="https://x/gtag.js">'), /customCode\.bodyEnd\.html has an open <script>/);
+  assert.match(check('headEnd', '<script async src="https://x/gtag.js"'), /unfinished <script tag/);
+  assert.match(check('headEnd', '<style>a{}'), /open <style>/);
+  assert.match(check('headEnd', '<noscript><img src="a.gif">'), /open <noscript>/);
+  assert.match(check('headEnd', '<div></script>'), /closing <\/script> without its opening tag/);
+});

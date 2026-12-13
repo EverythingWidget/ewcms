@@ -8,6 +8,7 @@ import { longestWord, hero, HERO_STYLES } from '../src/widgets/hero/index.js';
 import { propertyTypeOf } from '../src/render/layout/bindings.js';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget } from '../src/editor/layout-ops.js';
+import { checkContent } from '../src/render/validate.js';
 import { editorRender } from './helpers/editor-render.mjs';
 
 const ctx = { site: { name: 'Site' }, media: {}, strings: {}, lang: 'en' };
@@ -75,4 +76,35 @@ test('an unfilled Hero renders in the preview; no path is a plain error', () => 
   const none = editorRender(SITE_A, { path: null, file, data: store.current[file], ids: [s.id] });
   assert.equal(none.error, 'No page path');
   // (the editor doesn't ask while the preview has no page, reloading: preview-sync.test.mjs)
+});
+
+test('a hero image with a script in depth or a quote in x fails the check and never reaches the HTML (#150)', () => {
+  const page = (image) => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-t001',
+    sections: [
+      { id: 'sec-t001', widgets: [{ id: 'wdg-h001', type: 'hero', title: 'Noor', images: [image] }] },
+    ],
+  });
+  const good = { src: 'a/one.jpg', x: 10, y: 10, w: 16, depth: 1, layer: 'front', phone: { x: 5 } };
+  assert.deepEqual(checkContent('pages/pag-t001.json', page(good)), []);
+  const attacks = [
+    [{ ...good, depth: '1"><script>alert(1)</script>' }, /images\.0\.depth" must be a number/],
+    [{ ...good, x: '1%" onmouseover="alert(1)' }, /images\.0\.x" must be a number/],
+    [{ ...good, phone: { w: '1" onclick="x' } }, /images\.0\.phone\.w" must be a number/],
+    [{ ...good, layer: 'middle' }, /images\.0\.layer" must be "front" or "back"/],
+    [{ ...good, onclick: 'x' }, /images\.0\.onclick" is not an image key/],
+  ];
+  for (const [image, want] of attacks)
+    assert.match(checkContent('pages/pag-t001.json', page(image)).join('\n'), want);
+  // stored data that skipped the check still can't break out of the attributes
+  const markup = hero.render(
+    { title: 'Noor', images: [attacks[0][0], attacks[1][0]].map((p) => ({ ...good, ...p })) },
+    ctx,
+    widget,
+  );
+  assert.doesNotMatch(markup, /<script/);
+  assert.equal((markup.match(/<a\b[^>]*>/g) || []).length, 2);
+  for (const tag of markup.match(/<a\b[^>]*>/g)) assert.doesNotMatch(tag, /"\s+onmouseover=/);
 });

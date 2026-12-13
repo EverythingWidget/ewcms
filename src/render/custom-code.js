@@ -48,6 +48,48 @@ const ELEMENT = /<script\b[\s\S]*?<\/script\s*>|<noscript\b[\s\S]*?<\/noscript\s
 const GOOGLE_TAG =
   /googletagmanager\.com|google-analytics\.com|\bgtag\s*\(|\bGTM-[A-Z0-9]+|\bgoogle_tag_manager\b/i;
 
+/**
+ * What is unbalanced in a slot's HTML (the check refuses it): a comment without its end, a
+ * script, style or noscript without its closing tag (or an opening tag cut off before its >),
+ * or a closing tag with no opening one. Each swallows the markup written after it.
+ * Returns the problems, [] when balanced.
+ */
+export function unbalancedProblems(html) {
+  const out = [];
+  const re = /<!--|<(script|style|noscript)\b|<\/(script|style|noscript)\s*>/gi;
+  let at = 0;
+  for (;;) {
+    re.lastIndex = at;
+    const m = re.exec(html);
+    if (!m) break;
+    if (m[0] === '<!--') {
+      const end = html.indexOf('-->', m.index + 4);
+      if (end < 0) {
+        out.push('an open comment (<!-- without -->)');
+        break;
+      }
+      at = end + 3;
+    } else if (m[2]) {
+      out.push(`a closing </${m[2].toLowerCase()}> without its opening tag`);
+      at = m.index + m[0].length;
+    } else {
+      const name = m[1].toLowerCase();
+      const gt = html.indexOf('>', m.index);
+      if (gt < 0) {
+        out.push(`an unfinished <${name} tag (no ">")`);
+        break;
+      }
+      const close = new RegExp(`</${name}\\s*>`, 'i').exec(html.slice(gt + 1));
+      if (!close) {
+        out.push(`an open <${name}> (no </${name}>)`);
+        break;
+      }
+      at = gt + 1 + close.index + close[0].length;
+    }
+  }
+  return out;
+}
+
 /** Is this one element a Google tag (it understands Consent Mode)? */
 export const isGoogleTag = (element) => GOOGLE_TAG.test(element);
 

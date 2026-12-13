@@ -15,6 +15,10 @@ export const esc = (value = '') =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 
+/** A CSS string token ("..." with quotes, backslashes and line breaks escaped): safe inside url(). */
+export const cssString = (value = '') =>
+  '"' + String(value ?? '').replace(/[\\"\n\r\f]/g, (c) => '\\' + c.charCodeAt(0).toString(16) + ' ') + '"';
+
 /** Join template parts: arrays are concatenated, null/false/undefined are dropped. */
 const part = (v) =>
   Array.isArray(v)

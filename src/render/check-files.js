@@ -19,7 +19,7 @@ import { checkHeaderRows } from './header-rows.js';
 import { checkMenu } from './header-menu.js';
 import { roleColorsProblems } from './colors.js';
 import { BANNER_LOOK } from './consent.js';
-import { SITE_SLOTS } from './custom-code.js';
+import { SITE_SLOTS, unbalancedProblems } from './custom-code.js';
 import { UNSAFE_HREF, isSafeHref, linkProblem } from './hrefs.js';
 import { defaultsProblems } from './layout/motion.js';
 import { isId } from './layout/ids.js';
@@ -129,6 +129,7 @@ function checkCustomCodeSlot(v, at) {
   const out = [];
   if (typeof v.html !== 'string') out.push(`${at}.html must be a string`);
   else if (v.html === '') out.push(`${at} must be left out when empty`);
+  else out.push(...unbalancedProblems(v.html).map((p) => `${at}.html has ${p}`));
   if (typeof v.needsConsent !== 'boolean') {
     out.push(`${at}.needsConsent must be true or false`);
   }

@@ -217,3 +217,18 @@ test('#19: a background\'s "size" is cover, contain or repeat; check refuses the
   );
   assert.equal(backgroundClass(sec({ image: 'a.jpg', size: 'contain' })), ' sec--bg sec--bg-contain');
 });
+
+test('a background image that closes the url() fails the check and renders one url() only (#150)', () => {
+  const evil = 'a.jpg");background:url("https://evil.example/t.gif';
+  const page = {
+    version: 1,
+    kind: 'page',
+    id: 'pag-t001',
+    sections: [sec({ image: evil })],
+  };
+  assert.match(checkContent(F, page).join('\n'), /"background\.image" must be an image path or URL without quotes/);
+  // stored data that skipped the check: the tiles' style has a single url(), the quote escaped
+  const out = renderBackground(ctx, sec({ image: evil, size: 'repeat' }));
+  const style = out.match(/style="([^"]*)"/)[1].replace(/&quot;/g, '"');
+  assert.match(style, /^background-image:url\("(?:[^"\\]|\\.)*"\)$/);
+});

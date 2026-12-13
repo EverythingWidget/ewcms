@@ -14,5 +14,8 @@ snippet's Google tags load under Consent Mode and the rest runs only after the v
 With the banner off, it loads as written. Site code runs once per visit: it lives outside
 `<main>`, which is all the client router swaps.
 
+Unbalanced code is a check error: an open `<!--`, `<script>`, `<style>` or `<noscript>` (or a closing
+tag with no opening one) would swallow the rest of the page.
+
 A leftover `head` key is a check error (rename it to `headEnd`). A leftover plain string is a
 check error (store `{ html, needsConsent }`).

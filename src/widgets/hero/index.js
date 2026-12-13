@@ -11,13 +11,14 @@ const heroImage = (ctx, widget, p, i) => {
   // phone: its own x / y / w over the desktop's (partly or all); null: hidden on phones
   const phone = p.phone !== null;
   const ph = { x: p.x, y: p.y, w: p.w, ...(p.phone || {}) };
-  const style = `--x:${p.x}%;--y:${p.y}%;--w:${p.w}vw;${phone ? `--mx:${ph.x}%;--my:${ph.y}%;--mw:${ph.w}vw;` : ''}`;
+  // (esc: stored values are checked, but a bad one still can't break out of the attribute)
+  const style = esc(`--x:${p.x}%;--y:${p.y}%;--w:${p.w}vw;${phone ? `--mx:${ph.x}%;--my:${ph.y}%;--mw:${ph.w}vw;` : ''}`);
   if (!p.src) return '';
   return html` <a
     class="scatter scatter--${p.layer === 'front' ? 'front' : 'back'}${phone ? '' : ' scatter--desktop'}"
     href="${esc(hrefOf(ctx, p.link, 'a hero image'))}"
     style="${style}"
-    data-depth="${p.depth}"
+    data-depth="${esc(p.depth)}"
     aria-label="${esc(p.label)}"
   >
     <span class="scatter__drift"
@@ -42,16 +43,33 @@ export const longestWord = (text) =>
       .map((w) => [...w].length),
   );
 
-/** Each image's phone place: null (hidden on phones) or { x?, y?, w? } numbers (validate.js). */
+const IMAGE_KEYS = ['src', 'link', 'label', 'x', 'y', 'w', 'depth', 'layer', 'phone'];
+const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * Each image's values (validate.js): x, y, w and depth numbers, layer front or back, no other
+ * key; the phone place null (hidden on phones) or { x?, y?, w? } numbers.
+ */
 const imageProblems = (images) =>
   (Array.isArray(images) ? images : []).flatMap((p, i) => {
-    const ph = p?.phone;
-    if (ph === undefined || ph === null) return [];
+    if (!isObject(p)) return [];
+    const out = Object.keys(p)
+      .filter((k) => !IMAGE_KEYS.includes(k))
+      .map((k) => `"images.${i}.${k}" is not an image key (${IMAGE_KEYS.join(', ')})`);
+    for (const k of ['x', 'y', 'w', 'depth'])
+      if (p[k] !== undefined && !isNumber(p[k])) out.push(`"images.${i}.${k}" must be a number`);
+    if (p.layer !== undefined && p.layer !== 'front' && p.layer !== 'back')
+      out.push(`"images.${i}.layer" must be "front" or "back"`);
+    const ph = p.phone;
+    if (ph === undefined || ph === null) return out;
     if (!isObject(ph) || Object.keys(ph).some((k) => !['x', 'y', 'w'].includes(k)))
-      return [`"images.${i}.phone" must be null (hidden on phones) or { x?, y?, w? }`];
-    return Object.entries(ph)
-      .filter(([, v]) => typeof v !== 'number')
-      .map(([k]) => `"images.${i}.phone.${k}" must be a number`);
+      return [...out, `"images.${i}.phone" must be null (hidden on phones) or { x?, y?, w? }`];
+    return [
+      ...out,
+      ...Object.entries(ph)
+        .filter(([, v]) => !isNumber(v))
+        .map(([k]) => `"images.${i}.phone.${k}" must be a number`),
+    ];
   });
 
 /** The name written in place in the editor: the title's --hero-word with it. */

@@ -21,8 +21,8 @@
  * background without an image, and a tile when the size isn't repeat. A section without a
  * background is as before.
  */
-import { esc, html, img, mediaUrl } from '../helpers.js';
-import { isObject } from '../is.js';
+import { esc, html, img, mediaUrl, cssString } from '../helpers.js';
+import { isObject, unsafeImageValue } from '../is.js';
 import { PLACES } from './place.js';
 
 export const BG_SIZES = ['cover', 'contain', 'repeat'];
@@ -74,6 +74,7 @@ export function backgroundProblems(b) {
   if (extra.length) out.push(`${shape}, not ${extra.map((k) => JSON.stringify(k)).join(', ')}`);
   if (typeof b.image !== 'string' || !b.image)
     bad('image', 'an image (a media/ path or R2 key); no image: leave "background" out');
+  else if (unsafeImageValue(b.image)) bad('image', 'an image path or URL without quotes, spaces or "<"');
   if (b.fit !== undefined)
     out.push('"background.fit" is now "background.size" (cover, contain or repeat): rename it');
   if (b.size !== undefined && !BG_SIZES.includes(b.size)) bad('size', BG_SIZES.join(', ') + ' or left out');
@@ -126,7 +127,7 @@ export function renderBackground(ctx, s, { top = false } = {}) {
   if (!b) return '';
   const image =
     b.size === 'repeat'
-      ? html`<div class="sec__tiles" style="background-image:url(&quot;${esc(mediaUrl(ctx, b.image))}&quot;)"></div>`
+      ? html`<div class="sec__tiles" style="background-image:url(${esc(cssString(mediaUrl(ctx, b.image)))})"></div>`
       : img(ctx, b.image, {
           decorative: true,
           cls: 'sec__img',
