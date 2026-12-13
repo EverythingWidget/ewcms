@@ -337,17 +337,162 @@ and its text shows the item's properties:
 }
 ```
 
-### Footer, map, form, hero
+### Map, hero, form, image and a filtered List
 
-One of each common widget, in a page's `widgets` list:
+One of each common widget, each as a whole page file:
 
-| Widget | Example |
-| ------ | ------- |
-| Map | `{ "id": "wdg-map1", "type": "map", "address": "Dam 1, Amsterdam" }` (`address` is an address or a Google Maps link) |
-| Hero | `{ "id": "wdg-hero", "type": "hero", "title": "North Studio", "eyebrow": "Design studio" }` |
-| Form | `{ "id": "wdg-form", "type": "form", "fields": [{ "name": "email", "type": "email", "label": "Email", "required": true }], "submit": "Send" }` (field types: `text`, `email`, `tel`, `textarea`, `select`) |
-| Image | `{ "id": "wdg-img1", "type": "image", "src": "studio/01.jpg" }` |
-| List, some items only | `"config": { "showOnly": { "property": "role", "value": "Designer" } }` on a List with `"source": { "mode": "all", "from": "people" }` |
+| Widget | Note | Example |
+| ------ | ---- | ------- |
+| Map | `address` is an address or a Google Maps link | [Map](#map) |
+| Hero |  | [Hero](#hero) |
+| Form | field types: `text`, `email`, `tel`, `textarea`, `select` | [Form](#form) |
+| Image | `src` is a path inside `media/` | [Image](#image) |
+| List, some items only | `config.showOnly` on a List with `"source": { "mode": "all", "from": "people" }` | [List, some items only](#list-some-items-only) |
+
+#### Map
+
+A map of an address:
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {"id": "wdg-map1", "type": "map", "address": "Dam 1, Amsterdam"}
+      ]
+    }
+  ]
+}
+```
+
+#### Hero
+
+A hero with a title and a small line above it:
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {"id": "wdg-hero", "type": "hero", "title": "North Studio", "eyebrow": "Design studio"}
+      ]
+    }
+  ]
+}
+```
+
+#### Form
+
+A form with one required email field:
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {
+          "id": "wdg-form",
+          "type": "form",
+          "fields": [
+            {"name": "email", "type": "email", "label": "Email", "required": true}
+          ],
+          "submit": "Send"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Image
+
+An image from `media/studio/01.jpg`:
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {"id": "wdg-img1", "type": "image", "src": "studio/01.jpg"}
+      ]
+    }
+  ]
+}
+```
+
+#### List, some items only
+
+The people page's List, showing only the people whose `role` is Designer:
+
+`content/en/pages/pag-peop.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-peop",
+  "curtainText": "People",
+  "meta": {"title": "People", "description": "The people of North Studio."},
+  "sections": [
+    {
+      "id": "sec-head",
+      "widgets": [
+        {
+          "id": "wdg-titl",
+          "type": "text",
+          "body": [
+            {
+              "style": "title",
+              "text": [
+                {"t": "People"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-list",
+      "widgets": [
+        {
+          "id": "wdg-list",
+          "type": "list",
+          "source": {"mode": "all", "from": "people"},
+          "config": {
+            "template": "preset:card",
+            "columns": "3",
+            "showOnly": {"property": "role", "value": "Designer"}
+          }
+        }
+      ]
+    }
+  ]
+}
+```
 
 A section's background image: `"background": { "image": "studio/01.jpg" }` on the section
 ([layout.md](layout.md)).
@@ -362,7 +507,7 @@ A section's background image: `"background": { "image": "studio/01.jpg" }` on th
   "images": {
     "studio/01.jpg": {
       "alt": "The studio from the street",
-      "credit": { "name": "A. Photographer", "license": "Unsplash License" }
+      "credit": { "name": "A. Photographer", "license": "Unsplash License"}
     }
   }
 }
