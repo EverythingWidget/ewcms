@@ -7,6 +7,7 @@ lines=$(cat)
 bun run lint && bun run test || exit 1
 tests=$(printf '%s\n' "$lines" | bun scripts/tests-for-push.mjs) || exit 1
 if [ -n "$tests" ]; then
-  # ./ makes each path an exact file, not a name filter; one bun run, one file at a time
-  bun test $(printf '%s\n' "$tests" | sed 's|^|./|')
+  # ./ makes each path an exact file, not a name filter
+  # --parallel: one process per file, so globals don't leak between files
+  bun test --parallel $(printf '%s\n' "$tests" | sed 's|^|./|')
 fi

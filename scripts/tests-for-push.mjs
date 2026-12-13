@@ -13,20 +13,34 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TOOL_DIRS = ['scripts/', 'sandbox/', 'bin/'];
+// a change to these can change how any test runs, so every gated test runs
+const RUN_ALL = new Set(['package.json', 'bun.lock', 'bunfig.toml']);
 const ZERO = /^0+$/;
 const repo = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
-const git = (args) => spawnSync('git', args, { encoding: 'utf8' }).stdout ?? '';
+// a git command that failed, or a base that can't be found: the caller runs every gated test
+const UNKNOWN = Symbol('unknown changed files');
 
-/** The files a push changes: for each pushed ref, its commits that the remote does not have yet. */
+const git = (args) => {
+  const r = spawnSync('git', args, { encoding: 'utf8' });
+  return r.status === 0 ? (r.stdout ?? '') : null;
+};
+
+/**
+ * The files a push changes: for each pushed ref, its commits that the remote does not have yet.
+ * Both names of a renamed file count (--no-renames). null when git fails or the base can't be
+ * found, so the caller runs every gated test instead of none.
+ */
 export function pushedFiles(lines) {
   const files = new Set();
   for (const line of lines) {
     const [, local, , remote] = line.trim().split(/\s+/);
     if (!local || ZERO.test(local)) continue; // a deleted branch pushes nothing
-    const base = ZERO.test(remote) ? git(['merge-base', local, 'origin/main']).trim() : remote;
-    const range = base ? `${base}..${local}` : local;
-    for (const f of git(['diff', '--name-only', range]).split('\n')) if (f) files.add(f);
+    const base = ZERO.test(remote ?? '') ? git(['merge-base', local, 'origin/main'])?.trim() : remote;
+    if (!base) return UNKNOWN;
+    const out = git(['diff', '--name-only', '--no-renames', `${base}..${local}`]);
+    if (out === null) return UNKNOWN;
+    for (const f of out.split('\n')) if (f) files.add(f);
   }
   return [...files];
 }
@@ -46,6 +60,10 @@ const isGated = (name) => /\.(slow|browser)\.test\.mjs$/.test(name);
  * `tools` lists the files in test/tools; `changed` is the pushed files.
  */
 export function testsFor(changed, tests, tools) {
+  const gated = Object.entries(tests)
+    .filter(([file]) => isGated(file))
+    .map(([file]) => file);
+  if (changed === null || changed.some((f) => RUN_ALL.has(f))) return [...gated, ...tools].sort();
   const run = Object.entries(tests)
     .filter(([file, text]) => {
       if (!isGated(file)) return false;
@@ -69,6 +87,7 @@ export function readTests(root = repo) {
 if (import.meta.main) {
   const input = readFileSync(0, 'utf8');
   const { tests, tools } = readTests(process.cwd());
-  const run = testsFor(pushedFiles(input.split('\n').filter(Boolean)), tests, tools);
+  const changed = pushedFiles(input.split('\n').filter(Boolean));
+  const run = testsFor(changed === UNKNOWN ? null : changed, tests, tools);
   if (run.length) console.log(run.join('\n'));
 }

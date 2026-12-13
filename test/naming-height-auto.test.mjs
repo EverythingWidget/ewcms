@@ -3,7 +3,9 @@
 // Fit / Fill). The section background image's fit is cover | contain | repeat.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { after } from 'node:test';
+import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
+import { createStore } from '../src/editor/store.js';
 import { HEIGHTS, heightOf, phoneHeightOf, sectionClass } from '../src/render/layout/index.js';
 import { BG_SIZES } from '../src/render/layout/background.js';
 import { checkContent } from '../src/render/validate.js';
@@ -17,7 +19,7 @@ const page = (s) => ({
   sections: [{ id: 'sec-t001', widgets: [], ...s }],
 });
 
-test('a section height is auto by default; "fit" is no height', () => {
+test('a section height is auto by default; "fit" is no height', async () => {
   assert.deepEqual(HEIGHTS, ['custom', 'auto', 'third', 'half', 'full']);
   assert.equal(heightOf({}), 'auto');
   assert.equal(heightOf({ height: 'fit' }), 'auto');
@@ -34,14 +36,23 @@ test('a section height is auto by default; "fit" is no height', () => {
   );
   // the default is left out on save
   assert.equal('height' in omitDefaults(F, page({ height: 'auto' })).sections[0], false);
-  const settings = readFileSync(
-    new URL('../src/editor/svelte/sections/SectionSettings.svelte', import.meta.url),
-    'utf8',
+  // the shown option: mount the real section settings and read its buttons' labels
+  const store = createStore();
+  store.load({ [F]: page({}) });
+  const { createLive } = await loadModule('state/live.svelte.js');
+  const live = createLive(store);
+  const { Component, mount, flushSync } = await load('sections/SectionSettings.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  mount(Component, { target, props: { live, file: F, at: 0, sections: store.current[F].sections } });
+  flushSync();
+  const labels = [...target.querySelectorAll('button')].map(
+    (b) => b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent.trim(),
   );
-  assert.match(settings, /\['auto', 'Auto: as tall as its widgets', 0\]/);
-  const css = readFileSync(new URL('../src/client/styles/_layout.scss', import.meta.url), 'utf8');
-  assert.match(css, /\.sec--mh-auto,/);
+  assert.ok(labels.includes('Auto: as tall as its widgets'), labels.join(' | '));
 });
+
+after(cleanup);
 
 test("a background image's placement: cover, contain or repeat", () => {
   assert.deepEqual(BG_SIZES, ['cover', 'contain', 'repeat']);
