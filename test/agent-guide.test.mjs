@@ -1,6 +1,7 @@
-// The agent guide (#146, docs/agents.md): its examples are the site in
-// test/fixtures/agent-guide, which passes the content check, and each common mistake an agent
-// makes gets a message that names the file, the place inside it and the fix.
+// The agent guide (#146, docs/agents.md): the site in test/fixtures/agent-guide passes the
+// content check, every JSON example in the guide passes the content check as the file it
+// represents, and each common mistake an agent makes gets a message that names the file, the
+// place inside it and the fix.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,15 +28,26 @@ test('agent guide: the example site passes the content check', async () => {
   assert.deepEqual(await checkContentOf(GUIDE), []);
 });
 
-test('agent guide: every JSON example in docs/agents.md is one of the checked files', () => {
+/** The JSON blocks of the guide, each with the file path on the line that names it. */
+function guideExamples() {
   const doc = fs.readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8');
-  const blocks = [...doc.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
-  const files = fs
-    .readdirSync(GUIDE, { recursive: true })
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => JSON.stringify(read(GUIDE, f)));
-  assert.ok(blocks.length >= 8, 'the guide shows its examples');
-  for (const b of blocks) assert.ok(files.includes(JSON.stringify(b)), 'example is a checked file');
+  return [...doc.matchAll(/`(content\/[^`\n]+\.json)`:\s*\n\s*```json\n([\s\S]*?)```/g)].map(
+    (m) => ({ file: m[1], json: m[2] }),
+  );
+}
+
+test('agent guide: every JSON example in docs/agents.md passes the content check as its file', async () => {
+  const examples = guideExamples();
+  const blocks = fs.readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8').match(/```json\n/g);
+  assert.ok(examples.length >= 8, 'the guide shows its examples');
+  assert.equal(examples.length, blocks.length, 'every JSON block names its file');
+  for (const { file, json } of examples) {
+    const root = tempDir('agent-guide-');
+    fs.cpSync(GUIDE, root, { recursive: true });
+    JSON.parse(json);
+    fs.writeFileSync(path.join(root, file), json);
+    assert.deepEqual(await checkContentOf(root), [], `${file} as shown in the guide`);
+  }
 });
 
 const HOME = 'content/en/pages/pag-home.json';
