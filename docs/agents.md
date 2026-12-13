@@ -775,7 +775,13 @@ after each page change (the site moves between pages without a reload; the page 
 
 The script, in `customCode.bodyEnd` of `content/site.json`: find `#reviews`; if it is
 there and still empty, add the vendor's element and script to it. Run this on load and on
-`router:navigated`.
+`router:navigated`. Leave this code without **Needs consent**: consent code runs only
+after the visitor accepts, which can be after the page has loaded and after
+`router:navigated` has fired, so a listener added then misses them and the script never runs.
+The script finds its section by the id made from the section's `name`, so renaming the
+section breaks it without an error: renaming "Reviews" to "Reviews & ratings" builds
+`id="reviews-ratings"`, the script finds no `#reviews`, and `ewcms check` still passes. Keep
+the name, or change the id in the script to match.
 
 ## Common problems and their fixes
 

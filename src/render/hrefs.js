@@ -11,7 +11,7 @@
  * "link" property stores one of these three (or '' for none).
  * Menu items (header.json) are links too: { label, page | item | href, ... }.
  */
-import { isId } from './layout/ids.js';
+import { idWant, isId } from './layout/ids.js';
 import { isSlug } from './files.js';
 import { itemHref, warnOnce, warnProblem } from './helpers.js';
 import { isObject } from './is.js';
@@ -73,7 +73,7 @@ export function linkProblem(v, extra = []) {
   if (kinds.length !== 1) return 'one of "page" (a page id), "item" ({ source, id }) or "href"';
   const others = Object.keys(v).filter((k) => !KINDS.includes(k) && !extra.includes(k));
   if (others.length) return `a link has no "${others[0]}"`;
-  if (kinds[0] === 'page' && !isId(v.page, 'pag')) return `"page" must be a page id ("pag-k3x9")`;
+  if (kinds[0] === 'page' && !isId(v.page, 'pag')) return `"page" must be ${idWant('pag', v.page)}`;
   if (kinds[0] === 'item' && !(isObject(v.item) && isSlug(v.item.source) && isSlug(v.item.id)))
     return '"item" must be { "source": "<source>", "id": "<item id>" }';
   if (kinds[0] === 'href' && typeof v.href !== 'string') return '"href" must be a text';

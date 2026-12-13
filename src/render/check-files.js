@@ -23,7 +23,7 @@ import { BANNER_LOOK } from './consent.js';
 import { SITE_SLOTS, unbalancedProblems } from './custom-code.js';
 import { UNSAFE_HREF, isSafeHref, linkProblem } from './hrefs.js';
 import { defaultsProblems } from './layout/motion.js';
-import { isId } from './layout/ids.js';
+import { idWant, isId } from './layout/ids.js';
 import { keyOfPath, routeOf, tableOf } from './route-table.js';
 
 const typeOf = (v) =>
@@ -275,7 +275,7 @@ function checkRoutes(d) {
     else if (path !== '/' && parts.length === 1 && isReserved('', parts[0]) && parts[0] !== '404')
       out.push(`route ${path}: "${parts[0]}" is reserved`);
     const { page, source, ...rest } = routeOf(value);
-    if (!isId(page, 'pag')) out.push(`route ${path}: its page must be a page id like "pag-k3x9"`);
+    if (!isId(page, 'pag')) out.push(`route ${path}: its page must be ${idWant('pag', page)}`);
     if (Object.keys(rest).length || (typeof value !== 'string' && !isObject(value)))
       out.push(`route ${path}: a route is a page id or { "page", "source" }`);
     const pattern = isTemplate(keyOfPath(path));

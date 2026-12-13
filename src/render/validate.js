@@ -162,7 +162,7 @@ function checkDoc(file, d) {
   if (t !== undefined && !(isObject(t) && t.curtain === 'off' && Object.keys(t).length === 1))
     out.push('"transition" must be { "curtain": "off" } or left out (the site\'s curtain)');
   if (d.main !== undefined && !isId(d.main, 'wdg'))
-    out.push('"main" must be the id of one of its widgets ("wdg-7qpa")');
+    out.push(`"main" must be the id of one of its widgets, ${idWant('wdg', d.main)}`);
   if (d.ownPage !== undefined && d.ownPage !== false)
     out.push('"ownPage" must be false (its URL opens its first sub page) or left out');
   return [...out, ...checkSections(d.sections)];
@@ -196,7 +196,7 @@ function checkSyncedRef(s, at) {
   const out = [];
   if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be ${idWant('sec', s.id)}`);
   if (!isSyncedId(s.synced))
-    out.push(`${where}: "synced" must be a synced section id like "sy-k3x9"`);
+    out.push(`${where}: "synced" must be ${idWant('sy', s.synced)}`);
   if (s.enabled !== undefined && s.enabled !== false)
     out.push(`${where}: "enabled" must be false (hidden on this page) or left out`);
   for (const k of Object.keys(s))
