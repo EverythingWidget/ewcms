@@ -134,10 +134,7 @@ export function newSection(taken, widgets = []) {
 /** The rows a section has: down to its lowest widget (1 when it has none). */
 export function rowsOf(section) {
   const widgets = Array.isArray(section?.widgets) ? section.widgets : [];
-  return Math.max(
-    1,
-    ...[...settledAreas(widgets).values()].map((p) => p.row + p.rows - 1),
-  );
+  return Math.max(1, ...[...settledAreas(widgets).values()].map((p) => p.row + p.rows - 1));
 }
 
 /**
@@ -271,7 +268,7 @@ const linkAttrs = (widget, widgets) =>
     .join('');
 
 /** One widget of section `at` (its index `j`), rendered with its grid area. */
-function renderWidget(ctx, route, file, at, j, widget, siblings) {
+function renderWidget(ctx, route, file, at, j, widget, siblings, leads) {
   // off (config.enabled false): not on the public page, as a section that is off; the editor's
   // preview renders it hidden (so it can be turned on live)
   if (widget?.config?.enabled === false && !editable) return '';
@@ -326,18 +323,27 @@ function renderWidget(ctx, route, file, at, j, widget, siblings) {
   const marker = editable ? ` data-widget="${esc(widget.id)}"` : '';
   // the public page has no data-widget: a widget others follow (their data-link / data-mlink)
   // still names itself, so rows.js can resolve the links
-  const lead =
-    !editable &&
-    (siblings || []).some(
-      (s) =>
-        s !== widget &&
-        Object.values(widgetLinks(s, siblings)).some((v) => v?.split(' ')[0] === widget.id),
-    )
-      ? ` data-lead="${esc(widget.id)}"`
-      : '';
+  const lead = !editable && leads?.has(widget) ? ` data-lead="${esc(widget.id)}"` : '';
   // only in the editor (off is left out of the public page above)
   const hidden = widget.config?.enabled === false ? ' hidden' : '';
   return `<div class="${widgetClass(widget)}"${marker}${lead} style="${widgetVars(widget, siblings)}"${linkAttrs(widget, siblings)}${motionAttrs(widget)}${noValue}${hidden}>${t.render(data, ctx, api)}</div>`;
+}
+
+/**
+ * The widgets of a section that another widget of it follows (their data-link / data-mlink), for
+ * data-lead: each widget's links read once, not once per pair of widgets. A widget following
+ * itself is not led by another.
+ */
+function followedWidgets(list) {
+  const byId = new Map(list.filter((w) => w?.id).map((w) => [w.id, w]));
+  const out = new Set();
+  for (const s of list) {
+    for (const v of Object.values(widgetLinks(s, list))) {
+      const to = byId.get(v?.split(' ')[0]);
+      if (to && to !== s) out.add(to);
+    }
+  }
+  return out;
 }
 
 /**
@@ -354,7 +360,10 @@ export function renderSection(ctx, route, file, section, at) {
   if (locked) setEditable(false);
   let widgets;
   try {
-    widgets = list.map((widget, j) => renderWidget(ctx, route, file, at, j, widget, list)).join('');
+    const leads = editable ? null : followedWidgets(list);
+    widgets = list
+      .map((widget, j) => renderWidget(ctx, route, file, at, j, widget, list, leads))
+      .join('');
   } finally {
     if (locked) setEditable(true);
   }

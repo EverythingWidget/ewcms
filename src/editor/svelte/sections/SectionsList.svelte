@@ -160,6 +160,7 @@
       {live}
       {file}
       {at}
+      section={s}
       peek={ui.peek?.from === 'preview' && ui.peek.id === s.id}
       selected={ui.selSections.length ? ui.selSections.includes(s.id) : ui.selSection === s.id}
       onselect={(e) => pick(e, s.id)}

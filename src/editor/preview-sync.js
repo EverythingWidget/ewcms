@@ -27,7 +27,13 @@ import {
   syncedIdOf,
   templateIdOf,
 } from '../render/files.js';
-import { applyHeaderMenu, applyHeaderRoleColors, applyHeaderRows, applyPagePalette, applyTheme } from './theme-vars.js';
+import {
+  applyHeaderMenu,
+  applyHeaderRoleColors,
+  applyHeaderRows,
+  applyPagePalette,
+  applyTheme,
+} from './theme-vars.js';
 import { markRendered, patchTexts, previewFile, syncLayout, syncRoots } from './layout-sync.js';
 import { previewHtml, renderPreview } from './preview-render.js';
 import { applySiteName } from './shell-sync.js';
@@ -61,6 +67,27 @@ export function createPreviewSync({
   function pushCurtains() {
     bridge.api?.setPageCurtains?.(curtainOverrides(live.routes));
   }
+
+  // a text typed into a widget or a field (a string, or a rich text body: lines of runs) can't
+  // change a page's transition or its route, so the curtains stay as they were pushed
+  const isText = (v) =>
+    typeof v === 'string' ||
+    (Array.isArray(v) &&
+      v.every(
+        (line) =>
+          typeof line === 'string' ||
+          (line && typeof line === 'object' && ('text' in line || 't' in line)),
+      ));
+  const textOnlyEdit = (files, edits) =>
+    Array.isArray(edits) &&
+    edits.length > 0 &&
+    !files.some((f) => f === 'routes.json' || sourceIdOf(f) || schemaIdOf(f)) &&
+    edits.every(
+      (e) =>
+        e.ptr !== '' &&
+        !/^\/(transition|sections)$/.test(e.ptr) &&
+        (isText(e.after) || (e.after === undefined && isText(e.before))),
+    );
 
   bridge.on('connect', () => {
     ready.reset();
@@ -274,7 +301,8 @@ export function createPreviewSync({
   store.on(({ files, source: src, structure: _structure, edits }) => {
     const page = previewFile(bridge.doc);
     const roots = syncRoots(bridge.doc);
-    const routes = files.some(routesFile) && routesMoved();
+    // a text-only edit moves no route: no need to work the routes out to see it
+    const routes = files.some(routesFile) && !textOnlyEdit(files, edits) && routesMoved();
     const site = files.includes(SITE) && siteMoved();
     const header = files.includes(HEADER) && headerMoved();
     const typed = src?.nodeType === 1 && src.isContentEditable;
@@ -314,7 +342,7 @@ export function createPreviewSync({
           syncSections({ structure: !typed, force: redraw }, root);
     if (files.includes(page)) syncBackdrop();
     if (textChanged) {
-      pushCurtains();
+      if (!textOnlyEdit(files, edits)) pushCurtains();
       const fromPreview = src && src.nodeType === 1;
       if (patched) bridge.applyCurtain();
       else

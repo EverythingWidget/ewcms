@@ -9,6 +9,8 @@ import {
   LANG_FILES,
   ROOT_FILES,
   ROUTES,
+  contentFromFiles,
+  setContentDir,
   THEME,
   itemsOf,
   schemaFile,
@@ -21,11 +23,11 @@ import {
 import { checkItems, imageChecker, schemaOf } from '../../render/schemas.js';
 import { r2Config } from '../../cli/r2.mjs';
 import {
-  loadContent,
   assertNoSettingsFolder,
   contentFilePath,
   templateFiles,
   readContentFile,
+  readContentDir,
   walkJson,
   writeFileAtomic,
 } from '../../cli/content.mjs';
@@ -81,15 +83,17 @@ export const readMediaManifest = (root) =>
 export const readImages = (root) =>
   fs.existsSync(contentFilePath(root, IMAGES)) ? readContentFile(root, IMAGES).images || {} : {};
 
-function sourceProblems(root, files) {
+function sourceProblems(root, files, disk) {
   const names = Object.keys(files);
   const ids = new Set([...names.map(sourceIdOf), ...names.map(schemaIdOf)].filter(Boolean));
   const read = (file) =>
     file in files
       ? files[file]
-      : fs.existsSync(contentFilePath(root, file))
-        ? readContentFile(root, file, { check: false })
-        : undefined;
+      : file in disk
+        ? disk[file]
+        : fs.existsSync(contentFilePath(root, file))
+          ? readContentFile(root, file, { check: false })
+          : undefined;
   const images = read(IMAGES)?.images || {};
   const imageExists = imageChecker(readMediaManifest(root), images);
   return [...ids].flatMap((id) => {
@@ -104,16 +108,14 @@ function sourceProblems(root, files) {
   });
 }
 
-function motionErrors(root, files) {
+function motionErrors(root, files, content) {
   const names = Object.keys(files);
-  const content = loadContent(root, files);
   return motionProblems(content, { files: names.includes(ANIMATIONS) ? null : new Set(names) });
 }
 
-function bindingErrors(root, files) {
+function bindingErrors(root, files, content) {
   const names = Object.keys(files);
   const all = names.some((n) => sourceIdOf(n) || schemaIdOf(n));
-  const content = loadContent(root, files);
   return bindingProblems(content, {
     types: WIDGET_TYPES,
     files: all ? null : new Set(names),
@@ -122,10 +124,34 @@ function bindingErrors(root, files) {
     .map((p) => p.message);
 }
 
-function routeErrors(root, files) {
+function routeErrors(root, files, disk) {
   const names = Object.keys(files);
   if (!names.includes(ROUTES)) return [];
-  return routeChecks({ ...readContentFiles(root), ...files }).problems;
+  return routeChecks({ ...editableOf(root, disk), ...files }).problems;
+}
+
+function savedContent(root, files, disk) {
+  const site = loadSiteConfig(root);
+  setContentDir(site.contentRel);
+  return {
+    ...contentFromFiles({ ...disk, ...files }),
+    media: readMediaManifest(root),
+    fonts: site.themeMeta?.fonts,
+  };
+}
+
+/** The editable files among the content folder read once (readContentFiles without reading again). */
+function editableOf(root, disk) {
+  return Object.fromEntries(
+    [...editableFiles(root)].map((f) => [
+      f,
+      f in disk
+        ? disk[f]
+        : CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f))
+          ? { version: VERSION }
+          : readContentFile(root, f, { check: false }),
+    ]),
+  );
 }
 
 export function save(root, files, onWrite = () => {}) {
@@ -133,21 +159,25 @@ export function save(root, files, onWrite = () => {}) {
   const editable = editableFiles(root);
   const bad = names.filter((n) => !editable.has(n));
   if (!names.length || bad.length)
-    return { status: 400, body: { error: `Not writable: ${bad.join(', ') || '(nothing)'}` } };
+    return { status: 400, body: { error: 'Not writable: ' + (bad.join(', ') || '(nothing)') } };
   for (const n of names) files[n] = omitDefaults(n, files[n]);
   const shape = names.flatMap((n) =>
-    checkContent(n, files[n]).map((p) => `${diskRel(root, n)}: ${p}`),
+    checkContent(n, files[n]).map((p) => diskRel(root, n) + ': ' + p),
   );
-  const problems = shape.length
-    ? shape
-    : [
-        ...routeErrors(root, files),
-        ...sourceProblems(root, files),
-        ...bindingErrors(root, files),
-        ...motionErrors(root, files),
-      ];
+  let problems = shape;
+  if (!shape.length) {
+    // one read of the content folder for every check
+    const disk = readContentDir(root);
+    const content = savedContent(root, files, disk);
+    problems = [
+      ...routeErrors(root, files, disk),
+      ...sourceProblems(root, files, disk),
+      ...bindingErrors(root, files, content),
+      ...motionErrors(root, files, content),
+    ];
+  }
   if (problems.length)
-    return { status: 400, body: { error: `Not saved. ${problems.join('; ')}`, problems } };
+    return { status: 400, body: { error: 'Not saved. ' + problems.join('; '), problems } };
   const texts = new Map(names.map((n) => [contentFilePath(root, n), formatJSON(files[n])]));
   onWrite(texts);
   for (const [file, text] of texts) writeFileAtomic(file, text);

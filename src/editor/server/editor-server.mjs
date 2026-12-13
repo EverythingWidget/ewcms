@@ -12,6 +12,7 @@ import {
   diskRel,
   mediaFile,
   readContentFiles,
+  editableFiles,
   readMediaManifest,
   readImages,
 } from './local-data-layer.mjs';
@@ -156,7 +157,7 @@ export function draftOp(root, drafts, files, session) {
   if (!isSession(session)) return { status: 400, body: { error: 'No draft session' } };
   if (!files || typeof files !== 'object' || Array.isArray(files))
     return { status: 400, body: { error: 'No files' } };
-  const known = new Set(Object.keys(readContentFiles(root)));
+  const known = editableFiles(root);
   const kept = Object.fromEntries(
     Object.entries(files).filter(([f, data]) => known.has(f) && checkContent(f, data).length === 0),
   );

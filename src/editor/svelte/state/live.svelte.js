@@ -40,6 +40,20 @@ export function createLive(store) {
   let files = {};
   let changesAt = -1;
   let changes = 0;
+  // one copy of each file per version, shared by every reader (live.current, live.base)
+  let copiesAt = -1;
+  let currents = {};
+  let bases = {};
+  const shared = (map, from, file) => {
+    if (copiesAt !== version) {
+      currents = {};
+      bases = {};
+      copiesAt = version;
+    }
+    const copies = map();
+    if (!Object.hasOwn(copies, file)) copies[file] = copy(from[file]);
+    return copies[file];
+  };
 
   return {
     store,
@@ -68,13 +82,15 @@ export function createLive(store) {
     routeOf(path) {
       return this.routes.find((r) => r.path === path);
     },
+    /** The edited file, a copy shared by every reader of this version. Don't change it. */
     current(file) {
       version;
-      return copy(store.current[file]);
+      return shared(() => currents, store.current, file);
     },
+    /** The saved file, a copy shared by every reader of this version. Don't change it. */
     base(file) {
       version;
-      return copy(store.base[file]);
+      return shared(() => bases, store.base, file);
     },
     /** One edited value, e.g. get('pages/pag-boha.json', '/sections/0/title'). Don't change it in place. */
     get(file, ptr) {
