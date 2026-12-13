@@ -27,6 +27,7 @@ import {
   wait,
 } from './helpers/editor-fakes.mjs';
 
+globalThis.CSS ??= { escape: (s) => String(s) };
 globalThis.location = { href: 'http://test/about/?edit', pathname: '/about/' };
 globalThis.history = { replaceState: (_s, _t, url) => (globalThis.history.url = url) };
 
@@ -390,8 +391,13 @@ test('Add widget waits for the preview to settle, even when the preview never dr
 
 // #123: typing in a Text leaves the snapshot at the text before typing; an undo (or redo) that ends
 // the typing redraws the Text from the content, even when the content is back at that snapshot.
-function typedText() {
+function typedText({ deleteFirst = false } = {}) {
   const s = setup();
+  // a widget deleted before the typing (the widgets after it move up one place in the list)
+  if (deleteFirst) {
+    const widgets = s.store.current[PAGE].sections[0].widgets.filter((w) => w.id !== 'wdg-bbbb');
+    s.store.set(PAGE, '/sections/0/widgets', widgets);
+  }
   const el = s.view.querySelector('[data-widget="wdg-text"] [data-edit]');
   Object.defineProperty(el, 'isContentEditable', { value: true });
   s.bridge.richEditing = true;
@@ -404,7 +410,7 @@ function typedText() {
   // one burst of typing: the store gets the typed words, the preview shows them as typed
   s.store.set(
     PAGE,
-    '/sections/0/widgets/2/body',
+    `/sections/0/widgets/${s.store.current[PAGE].sections[0].widgets.findIndex((w) => w.id === 'wdg-text')}/body`,
     [{ style: 'paragraph', text: [{ t: 'Original words plus typed' }] }],
     { source: el, key: 'text:t' },
   );
@@ -426,4 +432,20 @@ test('a Text typed in, undone, then redone: the preview shows the typed text', (
   bridge.richEditing = false;
   store.redo();
   assert.match(shown(), /Original words plus typed/);
+});
+
+// #123: a widget deleted, then a Text typed in one burst, then one undo: the undo is the typing's,
+// so the Text shows its old words again and the deleted widget stays deleted.
+test('a widget deleted, then a Text typed in, then one undo: the old text is back and the widget stays deleted', () => {
+  const { store, view, shown } = typedText({ deleteFirst: true });
+  assert.match(shown(), /plus typed/);
+  store.undo();
+  assert.match(shown(), /Original words/);
+  assert.doesNotMatch(shown(), /plus typed/);
+  assert.equal(
+    store.current[PAGE].sections[0].widgets.some((w) => w.id === 'wdg-bbbb'),
+    false,
+    'the content still has no deleted widget',
+  );
+  assert.equal(view.querySelector('[data-widget="wdg-bbbb"]'), null, 'the preview shows none');
 });

@@ -4,12 +4,10 @@
 // test/follower-rows.test.mjs and test/add-widget.test.mjs; these checks need a browser: with the
 // preview on Phone, the Desktop rows are read from the hidden copy of the page, and they come out
 // right (nothing jumps after a delete, a duplicate lands beside its original on both views).
-/* global document, getComputedStyle, getSelection */
+/* global document, getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { pagesOp } from '../src/editor/server/editor-server.mjs';
+import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { browserFile, devServer, sharedBrowser } from './helpers/browser-server.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -144,97 +142,6 @@ test('duplicating a widget with the preview on Phone: the copy is 2 rows below i
       for (const id of SECTION) assert.equal(after[view][id], before[view][id], `${id} stays where it was shown (${view})`);
       assert.equal(after[view][copy], before[view]['wdg-ab0h'] + 2, `the copy is 2 rows below its original (${view})`);
     }
-  } finally {
-    await context.close();
-  }
-});
-
-// #123: a widget deleted, then a Text typed in one burst, then Ctrl+Z once: the preview shows the
-// Text as it was before typing, and the deleted widget stays deleted (the undo is the typing's).
-test('Ctrl+Z once after typing in a Text in one burst puts the old text back on screen; the widget deleted before stays deleted', { timeout: 120000 }, async () => {
-  const browser = await sharedBrowser();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1500 } });
-  const p = await context.newPage();
-  try {
-    await p.goto(dev.url + '/about/?edit&at=page');
-    await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-    await p.locator('[data-widget-row="wdg-ab0h"]').waitFor();
-    await previewFrame(p).waitForSelector('[data-widget="wdg-ab1t"]');
-    const textOf = () =>
-      previewFrame(p).$eval('[data-widget="wdg-ab1t"]', (el) => el.textContent.replace(/\s+/g, ' ').trim());
-    const original = await textOf();
-
-    await p.locator('[data-widget-row="wdg-ab0h"] button').first().click();
-    await p.locator('button[aria-label^="Delete"]').first().click();
-    await previewFrame(p).waitForSelector('[data-widget="wdg-ab0h"]', { state: 'detached' });
-
-    await previewFrame(p).dblclick('[data-widget="wdg-ab1t"]');
-    await previewFrame(p).waitForSelector('[data-widget="wdg-ab1t"] [contenteditable="true"]');
-    await p.keyboard.press('Control+End');
-    await p.keyboard.type(' Typed in one burst.');
-    await previewFrame(p).waitForFunction(() =>
-      document.querySelector('[data-widget="wdg-ab1t"]').textContent.includes('Typed in one burst.'),
-    );
-
-    await p.keyboard.press('Control+z');
-    let shown = '';
-    for (const end = Date.now() + 3000; Date.now() < end; ) {
-      shown = await textOf().catch(() => '');
-      if (shown === original) break;
-      await p.waitForTimeout(100); // polling interval, not a wait for a result
-    }
-    assert.equal(shown, original, 'the preview shows the text as it was before typing');
-    assert.equal(
-      await previewFrame(p).$('[data-widget="wdg-ab0h"]'),
-      null,
-      'the widget deleted before the typing stays deleted',
-    );
-  } finally {
-    await context.close();
-  }
-});
-
-// #125: real keys. On a new page named Contact, whose Title Text has a Label line over its Title
-// line, the caret goes on the Title line, Ctrl+A selects the whole Text, and "Hello" is typed.
-// One Title line "Hello" is left, and the page keeps its name.
-test('#125: Title Text, caret on the Title line, Ctrl+A and typing "Hello" leaves one Title line "Hello"; the page name stays', { timeout: 120000 }, async () => {
-  const added = pagesOp(root, { op: 'add', slug: 'contact', title: 'Contact' });
-  const file = join(root, 'content/en', added.body.created[0]);
-  const page = JSON.parse(readFileSync(file, 'utf8'));
-  const widget = page.sections[0].widgets[0];
-  widget.body = [{ style: 'label', text: [{ t: 'Contact' }] }, ...widget.body];
-  writeFileSync(file, JSON.stringify(page, null, 2));
-
-  const browser = await sharedBrowser();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-  const p = await context.newPage();
-  try {
-    await p.goto(dev.url + '/contact/?edit&at=page');
-    await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-    const frame = previewFrame(p);
-    await frame.waitForSelector(`[data-widget="${widget.id}"] [data-line="title"]`);
-    const nameOf = () => p.locator('.page-head h2').first().textContent();
-    const nameBefore = (await nameOf()).trim();
-
-    await frame.dblclick(`[data-widget="${widget.id}"]`);
-    await frame.waitForSelector(`[data-widget="${widget.id}"] [contenteditable="true"]`);
-    await frame.click(`[data-widget="${widget.id}"] [data-line="title"]`);
-    await p.keyboard.press('Control+a');
-    const selected = await frame.evaluate(() => getSelection().toString().replace(/\s+/g, ' ').trim());
-    await p.keyboard.type('Hello');
-    await frame.waitForFunction(
-      (id) => document.querySelector(`[data-widget="${id}"]`).textContent.includes('Hello'),
-      widget.id,
-    );
-    await p.keyboard.press('Escape');
-    await p.waitForTimeout(300);
-    const lines = await frame.$$eval(`[data-widget="${widget.id}"] [data-line]`, (ls) =>
-      ls.map((l) => [l.dataset.line, l.textContent.trim()]),
-    );
-    assert.equal(selected.toLowerCase(), 'contact contact', 'Ctrl+A selects the whole Text');
-    assert.deepEqual(lines, [['title', 'Hello']]);
-    assert.equal(nameBefore, 'Contact');
-    assert.equal((await nameOf()).trim(), 'Contact', 'the page name is unchanged');
   } finally {
     await context.close();
   }

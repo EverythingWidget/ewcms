@@ -3,14 +3,15 @@
 //   has its dev server and Chrome up at a time (the rest of the suite stays parallel). The lock is
 //   released when the file is done, and a lock whose holder died is taken over.
 // - devServer(root): the site's dev server (`ewcms dev`, which builds its images first) on a free
-//   port (--port auto). It waits for the line that server prints itself, so it never mistakes
-//   another server for it.
+//   port the OS picked (#127). It waits for the line that server prints itself, so it never
+//   mistakes another server for it.
 // - sharedBrowser(): one Chrome per test run. Under `bun test --parallel` each file is its own
 //   process, so the first file starts a small keeper process that launches Chrome once; every
 //   file connects to it and opens its own context or page. The keeper closes Chrome when the
 //   run's process is gone.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -230,9 +231,27 @@ export function portFromOutput(out) {
   return /Local:\s+http:\/\/localhost:(\d+)\//.exec(plain)?.[1];
 }
 
-/** Starts `ewcms dev` on `root` on a free port. Returns { url, stop }. */
+/** A port the operating system says is free, on the address the dev server listens on. */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+/**
+ * Starts `ewcms dev` on `root`. Returns { url, stop }. The port comes from the OS, not from
+ * `--port auto` (a scan from 5300 that every mock, shot and test server shares): two servers
+ * started together both took 5300, one on 127.0.0.1 and one on ::1, so the browser reached
+ * whichever answered first, and ERR_CONNECTION_REFUSED when that one had stopped (#127).
+ */
 export async function devServer(root) {
-  const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', 'auto'], {
+  const port = await freePort();
+  const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', String(port)], {
     cwd: repo,
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
@@ -245,8 +264,7 @@ export async function devServer(root) {
   dev.on('exit', () => (exited = true));
   const stop = () => stopTree(dev.pid);
   for (let i = 0; i < 600; i++) {
-    const port = portFromOutput(out);
-    if (port) return { url: `http://localhost:${port}`, stop };
+    if (portFromOutput(out) === String(port)) return { url: `http://localhost:${port}`, stop };
     if (exited) break;
     await sleep(100);
   }

@@ -114,3 +114,74 @@ test('F56: a new page has its own name (meta.title): typing its heading does not
     [],
   );
 });
+
+// #125 in the editor's wiring (preview-edit.js): the caret line is kept when Ctrl+A is pressed,
+// and the typed text takes its style. A stand-in selection plays the browser: it holds the
+// anchor and focus the page leaves, and "Ctrl+A" sets it over the whole Text, as the browser's own
+// select-all does after the key's handler has run.
+test('#125: Text open on its Title line, Ctrl+A and typing "Hello" in the editor leaves one Title line "Hello"', async () => {
+  globalThis.Element ??= class {};
+  globalThis.document ??= {};
+  globalThis.CSS ??= { escape: (s) => String(s) };
+  const { createEdit } = await import('../src/editor/preview-edit.js');
+  const { document } = parseHTML(
+    '<!doctype html><html><body><div data-widget="wdg-1"><div id="t" data-edit="page.json#/body" data-edit-inline data-edit-type="rich"></div></div></body></html>',
+  );
+  const el = document.getElementById('t');
+  el.focus = () => {};
+  let body = structuredClone(heading);
+  const store = {
+    get: () => body,
+    set: (_file, _ptr, next) => (body = next),
+  };
+  const sel = {
+    anchorNode: null,
+    anchorOffset: 0,
+    focusNode: null,
+    focusOffset: 0,
+    get rangeCount() {
+      return this.anchorNode ? 1 : 0;
+    },
+    setBaseAndExtent(an, ao, fn, fo) {
+      Object.assign(this, { anchorNode: an, anchorOffset: ao, focusNode: fn, focusOffset: fo });
+    },
+  };
+  const on = {};
+  const doc = {
+    addEventListener: (type, fn) => ((on[type] ??= []), on[type].push(fn)),
+    createElement: (t) => document.createElement(t),
+    querySelector: (q) => document.querySelector(q),
+  };
+  const fire = (type, e) => {
+    const event = {
+      target: el,
+      preventDefault() {},
+      stopPropagation() {},
+      stopImmediatePropagation() {},
+      ...e,
+    };
+    for (const fn of on[type] ?? []) fn(event);
+    return event;
+  };
+  const edit = createEdit({
+    store,
+    emit: () => {},
+    clicks: () => 'arrange',
+    reveal: () => {},
+    markApplied: () => {},
+  });
+  edit.connect(doc, { getSelection: () => sel });
+  edit.attach();
+
+  edit.startRich(el); // the caret goes to the end of the Text: the Title line
+  fire('selectionchange');
+  fire('keydown', { key: 'a', ctrlKey: true });
+  // the browser's select-all, from the start of the first line to the end of the last
+  const first = el.querySelector('[data-line]').firstChild;
+  const last = [...el.querySelectorAll('[data-line]')].at(-1).lastChild;
+  sel.setBaseAndExtent(first, 0, last, last.textContent.length);
+  fire('selectionchange');
+  fire('beforeinput', { inputType: 'insertText', data: 'Hello' });
+
+  assert.deepEqual(body, [{ style: 'title', text: [{ t: 'Hello' }] }]);
+});
