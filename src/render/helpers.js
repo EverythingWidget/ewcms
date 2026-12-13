@@ -6,7 +6,6 @@
 import { PHONE_MQ } from './layout/grid.js';
 import { isExternal } from './is.js';
 import { IMAGES, contentPath } from './files.js';
-import { isThemeColor } from './theme.js';
 
 /** Escape text for HTML text/attribute context. Always use for content values. */
 
@@ -292,8 +291,9 @@ const hsl = (h, s, l) => {
  * the theme (theme/tokens.scss).
  */
 export function accentOf(ctx, album) {
-  // only a color (#rrggbb, as theme colors): anything else is ignored, the cover's color is used
-  if (isThemeColor(album?.accent)) return album.accent;
+  // only a color (#rrggbb, the same rule as theme colors, isThemeColor in ./theme.js; not
+  // imported here, theme.js leads back to this file): anything else is ignored, the cover's color is used
+  if (typeof album?.accent === 'string' && /^#[0-9a-f]{6}$/i.test(album.accent)) return album.accent;
   const cover = coverOf(album);
   const color = cover && imageOf(ctx, cover)?.color;
   if (!color) return '';

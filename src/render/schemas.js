@@ -28,7 +28,6 @@ import { IMAGES, contentPath, isSlug, sourceFile } from './files.js';
 import { newId } from './layout/ids.js';
 import { slugify } from './helpers.js';
 import { isObject, isExternal } from './is.js';
-import { isThemeColor } from './theme.js';
 import { SOURCE_PROPERTY_TYPES, blankOf } from './property-types.js';
 import { asLink, linkProblem } from './hrefs.js';
 
@@ -174,8 +173,8 @@ function checkValue(f, v, imageExists) {
   if (f.type === 'date' && !DATE.test(v)) return want('a date (YYYY-MM-DD)');
   if (f.type === 'choice' && !f.options?.includes(v))
     return want(`one of ${f.options?.join(', ')}`);
-  // an album's accent is written into the page's <style>: a color only
-  if (f.key === 'accent' && f.type === 'text' && !isThemeColor(v))
+  // an album's accent is written into the page's <style>: a color only (#rrggbb, as theme colors)
+  if (f.key === 'accent' && f.type === 'text' && !/^#[0-9a-f]{6}$/i.test(v))
     return want('a color "#rrggbb"');
   if (f.type === 'image' && imageExists && !isExternal(v) && !imageExists(v))
     return [`"${v}" is not an image in media/ or ${contentPath(IMAGES)}`];
