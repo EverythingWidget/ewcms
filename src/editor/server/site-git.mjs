@@ -309,7 +309,14 @@ export async function publish(root, message) {
         await git(root, ['reset', '-q', '--', ...ours.map((p) => `:(top,literal)${p}`)]);
     };
     // Only the files status() listed and checked, by literal path: a file that appears after the list is not committed.
-    const add = await run(['add', '--', ...s.files.map((f) => `:(literal)${f.path}`)]);
+    // A rename already staged with git mv: its old path is neither on disk nor in the index, and git add
+    // fails on it; the staged rename is committed as it is.
+    const listed = s.files.map((f) => `:(literal)${f.path}`);
+    const inIndex = new Set(split0((await git(root, ['ls-files', '-z', '--', ...listed])).stdout));
+    const toAdd = s.files
+      .filter((f) => fs.existsSync(path.join(root, f.path)) || inIndex.has(f.path))
+      .map((f) => `:(literal)${f.path}`);
+    const add = toAdd.length ? await run(['add', '--', ...toAdd]) : { ok: true };
     if (!add.ok) {
       await unstage();
       return { status: 500, body: { error: 'git add failed', output: add.output, steps } };
