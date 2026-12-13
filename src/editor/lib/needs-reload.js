@@ -18,7 +18,7 @@ import { isObject } from '../../render/is.js';
 import { HEADER_ROW_KEYS } from '../../render/header-rows.js';
 import { MENU_KEY } from '../../render/header-menu.js';
 
-export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, MENU_KEY];
+export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, MENU_KEY, 'roleColorsName'];
 
 export const IN_PLACE = [FOOTER, ANIMATIONS, THEME];
 export const RELOADS = [HEADER, SITE, IMAGES, STRINGS];

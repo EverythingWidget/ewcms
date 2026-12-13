@@ -1,5 +1,5 @@
 import { schemeOf, themeVars } from '../render/theme.js';
-import { roleColorsStyle, pagePaletteAttr } from '../render/colors.js';
+import { roleColorsStyle, pagePaletteAttr, roleColorsClass } from '../render/colors.js';
 import { headerRowsCss } from '../render/header-rows.js';
 import { menuOf, menuStyle } from '../render/header-menu.js';
 import { applyPalette } from '../client/palette.js';
@@ -88,4 +88,13 @@ export function applyHeaderMenu(doc, header) {
   if (!nav) return;
   const style = menuStyle(menuOf(header));
   if (nav.style.cssText !== style) nav.style.cssText = style;
+}
+
+/** The header (and its phone menu) wear header.json's role colors class (rc-<name>), swapped in place; none picked: no class. */
+export function applyHeaderRoleColors(doc, header) {
+  const next = roleColorsClass(header?.roleColorsName);
+  for (const el of doc?.querySelectorAll?.('[data-header], [data-phone-menu]') || []) {
+    for (const c of [...el.classList]) if (c.startsWith('rc-') && c !== next) el.classList.remove(c);
+    if (next) el.classList.add(next);
+  }
 }

@@ -27,7 +27,7 @@ import {
   syncedIdOf,
   templateIdOf,
 } from '../render/files.js';
-import { applyHeaderMenu, applyHeaderRows, applyPagePalette, applyTheme } from './theme-vars.js';
+import { applyHeaderMenu, applyHeaderRoleColors, applyHeaderRows, applyPagePalette, applyTheme } from './theme-vars.js';
 import { markRendered, patchTexts, previewFile, syncLayout, syncRoots } from './layout-sync.js';
 import { previewHtml, renderPreview } from './preview-render.js';
 import { applySiteName } from './shell-sync.js';
@@ -232,6 +232,7 @@ export function createPreviewSync({
     if (page) applyPagePalette(bridge.doc, store.current[page]);
     applyHeaderRows(bridge.doc, store.current[HEADER]);
     applyHeaderMenu(bridge.doc, store.current[HEADER]);
+    applyHeaderRoleColors(bridge.doc, store.current[HEADER]);
   }
 
   let headerSeen = null;

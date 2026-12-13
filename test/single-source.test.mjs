@@ -260,6 +260,7 @@ const RAW_BUTTON_ALLOW = {
     'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
   'fields/ColorSlot.svelte': 'the colour well / picker thumb',
   'fields/Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
+  'fields/RoleColorsPicker.svelte': 'the role rows of the radio group, picker cells',
   'fields/PlacementPicker.svelte': 'the placement picker toggle and its grid cells',
   'animations/EasePicker.svelte': 'the ease picker toggle and its option cells',
   'dialogs/MediaDialog.svelte': 'media picker tiles',

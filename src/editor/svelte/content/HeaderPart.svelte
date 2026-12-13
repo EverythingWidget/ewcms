@@ -15,6 +15,8 @@
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Switch from '../controls/Switch.svelte';
   import Hint from '../controls/Hint.svelte';
+  import RoleColorsPicker from '../fields/RoleColorsPicker.svelte';
+  import { siteRoleColorsOf } from '../../../render/colors.js';
 
   let { live, actions, tab = 'menu' } = $props();
 
@@ -66,6 +68,7 @@
   const phoneView = $derived(ui.viewport === 'phone');
   const rowsKey = $derived(phoneView ? 'rowsPhone' : 'rows');
   const contained = $derived(containedOf(live.get(THEME, '') || {}));
+  const site = $derived(siteRoleColorsOf(live.current(THEME)));
   const px = (n, phone) => Math.round(n * gridRowPx(phone ? 390 : 1440, contained, phone));
   function setRows(key, value) {
     if (value !== undefined && !Number.isFinite(value)) return;
@@ -367,6 +370,15 @@
 {:else if tab === 'style'}
   <Hint>The header on every page. Its height is rows of the grid.</Hint>
   <div class="fields">
+    <RoleColorsPicker
+      {live}
+      file={HEADER}
+      ptr="/roleColorsName"
+      fallback={site}
+      follow="site"
+      label="Role colors"
+      help="Text, buttons and the background color of the header"
+    />
     <Field
       edit="{HEADER}#/{rowsKey}"
       label="Rows"

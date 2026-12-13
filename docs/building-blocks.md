@@ -209,7 +209,7 @@ the markup again.
   <script>import LinkField from './fields/LinkField.svelte';</script>
   <LinkField {live} label="Link" value={link} onvalue={setLink} />
   ```
-- **A color from the palette or one of the role colors**: `ColorSlot.svelte` (a palette card), `ColorPickerPopover.svelte` (the only place that opens `ColorPicker` in a `Popover`; 288px, optional `head`), `ColorPicker.svelte` (the picker itself), `RoleColorsPicker.svelte` (the role colors' name, a Field select). One undo step while the popover is open: `holdKey` (`live.store.hold` / `release` in that one component). `<ColorPickerPopover {open} anchor={thumb} ignore={[droplet]} label="{name}: color picker" value={hex} onchange={onpick} onclose={() => (open = false)} {live} holdKey={edit && `color:${edit}`} />`
+- **A color from the palette or one of the role colors**: `ColorSlot.svelte` (a palette card), `ColorPickerPopover.svelte` (the only place that opens `ColorPicker` in a `Popover`; 288px, optional `head`), `ColorPicker.svelte` (the picker itself), `RoleColorsPicker.svelte` (the role colors' name: all 5 as radio rows, each with its `RoleBadge.svelte`; `follow` makes unset follow the site's; used by Header › Style, the Section popup and Theme › Colors). One undo step while the popover is open: `holdKey` (`live.store.hold` / `release` in that one component). `<ColorPickerPopover {open} anchor={thumb} ignore={[droplet]} label="{name}: color picker" value={hex} onchange={onpick} onclose={() => (open = false)} {live} holdKey={edit && `color:${edit}`} />`
   ```svelte
   <script>import ColorPickerPopover from './fields/ColorPickerPopover.svelte';</script>
   <ColorPickerPopover {open} anchor={thumb} label="Brand: color picker" value={hex} {live}

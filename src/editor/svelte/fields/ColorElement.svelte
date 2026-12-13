@@ -3,6 +3,7 @@
   import { untrack } from 'svelte';
   import Field from './Field.svelte';
   import RoleColorsPicker from './RoleColorsPicker.svelte';
+  import RoleBadge from './RoleBadge.svelte';
   import Collapsible from '../controls/Collapsible.svelte';
   import ColorSlot from './ColorSlot.svelte';
   import Button from '../controls/Button.svelte';
@@ -36,7 +37,6 @@
     opacityRow,
     paletteEdit,
     paletteShown,
-    previewOf,
     roleEdit,
     roleResetEdit,
     roleRow,
@@ -337,20 +337,6 @@
   </div>
 {/snippet}
 
-{#snippet chip(name)}
-  {@const p = previewOf(theme(), name)}
-  <span
-    class={['color-element__chip', !p.background && 'is-transparent']}
-    style:--chip-bg={p.background || 'transparent'}
-    style:--chip-fg={p.title || 'currentColor'}
-    style:--tx={p.text || 'currentColor'}
-    style:--ac={p.accent || 'currentColor'}
-    aria-hidden="true"
-  >
-    <b>Aa</b><span class="color-element__chip-line"></span><span class="color-element__chip-dot"></span>
-  </span>
-{/snippet}
-
 <div class="color-element">
   <Hint flush>
     The site’s 5 colors and the 5 role colors that give them jobs. A section, the header and the
@@ -398,7 +384,7 @@
             />
           {/if}
         </span>
-        {@render chip(name)}
+        <RoleBadge theme={theme()} {name} />
       {/snippet}
       <div class="color-element__roles" data-role-colors={name}>
         {#each ROLES as r (r.key)}
@@ -506,50 +492,6 @@
     min-width: 0;
     color: var(--c-text-strong);
     font-weight: var(--fw-medium);
-  }
-
-  .color-element__chip {
-    position: relative;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-1);
-    box-sizing: border-box;
-    width: 64px;
-    height: 20px;
-    margin-inline-start: auto;
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-sm);
-    background: var(--chip-bg);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
-    font-size: var(--fs-sm);
-    line-height: var(--lh-20);
-    letter-spacing: 0;
-    text-transform: none;
-
-    &.is-transparent {
-      outline: 1px dashed var(--c-text-faint);
-      outline-offset: -1px;
-    }
-
-    b {
-      color: var(--chip-fg);
-      font-weight: var(--fw-medium);
-    }
-  }
-
-  .color-element__chip-line {
-    flex: 1;
-    height: 1px;
-    background: color-mix(in srgb, var(--tx) 70%, transparent);
-  }
-
-  .color-element__chip-dot {
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: var(--radius-round);
-    background: var(--ac);
   }
 
   .color-element__roles {
