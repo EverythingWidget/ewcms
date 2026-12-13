@@ -41,11 +41,11 @@ test('#144: a template whose widget stores size "auto" or config.enabled true is
 test('#144: saving a template removes its stored defaults', () => {
   const saved = omitDefaults(
     T,
-    tpl({ size: 'auto', config: { enabled: true, align: 'center' } }, { height: 'auto' }),
+    tpl({ size: 'auto', config: { enabled: true, missing: 'show' } }, { height: 'auto' }),
   );
   const [w] = saved.sections[0].widgets;
   assert.equal(w.size, undefined);
-  assert.deepEqual(w.config, { align: 'center' });
+  assert.deepEqual(w.config, { missing: 'show' });
   assert.equal(saved.sections[0].height, undefined);
   assert.deepEqual(checkContent(T, saved), []);
 });

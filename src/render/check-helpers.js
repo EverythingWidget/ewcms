@@ -169,6 +169,8 @@ export function widgetKeyProblems(w, template = false) {
       cfg.push(c.key);
       if (c.phone) cfg.push(c.phone.key);
     }
+    // config keys the type declares only in renderOnChange (a List's config.showOnly)
+    for (const k of t.renderOnChange || []) if (k.startsWith('config.')) cfg.push(k.slice(7));
     for (const f of t.inTemplate?.fields || [])
       if (typeof f?.key === 'string' && f.key.startsWith('config/')) cfg.push(f.key.slice(7));
     out.push(

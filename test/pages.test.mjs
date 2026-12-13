@@ -30,15 +30,15 @@ function site() {
     {
       home: { version: 1, kind: 'page', id: 'pag-t035' },
       404: { version: 1, kind: 'page', id: 'pag-t036' },
-      about: { version: 1, kind: 'page', id: 'pag-t037', title: 'About' },
-      people: { version: 1, kind: 'page', id: 'pag-t038', title: 'People' },
+      about: { version: 1, kind: 'page', id: 'pag-t037' },
+      people: { version: 1, kind: 'page', id: 'pag-t038' },
       'people/[person]': {
         version: 1,
         kind: 'page',
         id: 'pag-t039',
         ...paramPage('people/[person]', 'people'),
       },
-      'people/team': { version: 1, kind: 'page', id: 'pag-t040', title: 'Team' },
+      'people/team': { version: 1, kind: 'page', id: 'pag-t040' },
     },
     { 'sources/people.json': { version: 1, items: [{ id: 'noor' }] } },
   );

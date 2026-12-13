@@ -126,6 +126,7 @@ function checkDoc(file, d) {
         'kind',
         'id',
         'curtainText',
+        'view',
         'meta',
         'backdrop',
         'transition',
