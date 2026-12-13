@@ -377,6 +377,13 @@ export function themeWarning(site) {
     listed.forEach((item, i) => {
       if (!item || typeof item !== 'object' || typeof item.family !== 'string' || !item.family.trim())
         out.push(`[check] ${rel}/meta.json fonts[${i}] needs a "family" string.`);
+      if (!item || typeof item !== 'object') return;
+      // family and fallback are written into the page's <style>: no CSS or element break-out
+      for (const key of ['family', 'fallback'])
+        if (typeof item[key] === 'string' && /[<{};]/.test(item[key]))
+          out.push(
+            `[check] ${rel}/meta.json fonts[${i}] "${key}" must not contain <, {, } or ;, not ${JSON.stringify(item[key])}.`,
+          );
     });
   try {
     const theme = JSON.parse(fs.readFileSync(path.join(site.contentRootDir || '', 'theme.json'), 'utf8'));

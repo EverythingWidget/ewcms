@@ -9,6 +9,10 @@ import { t } from '../strings.js';
 import { consentMarkup, consentModeScript } from '../consent.js';
 import { slotValue } from '../custom-code.js';
 
+// CSS inside a <style> in the head: "<" as the CSS escape \3c , so no value (a theme font's
+// fallback, a palette value) can close the element (as roleColorsCss does for the role colors)
+const cssInStyle = (css) => String(css).replace(/</g, '\\3c ');
+
 /** <head> contents injected into index.html at <!--ssr-head--> (meta: src/render/seo.js); page: its page file */
 export function head(ctx, route, accent, page) {
   const { site } = ctx;
@@ -78,14 +82,14 @@ export function head(ctx, route, accent, page) {
       ${
         accent
           ? `:root {
-        --accent: ${accent};
+        --accent: ${cssInStyle(accent)};
       }`
           : ''
       }${
         type
           ? `
       :root:root {
-        ${type};
+        ${cssInStyle(type)};
       }`
           : ''
       }
@@ -96,7 +100,7 @@ export function head(ctx, route, accent, page) {
         ? `
     <style id="page-palette">
       :root:root:root {
-        ${own};
+        ${cssInStyle(own)};
       }
     </style>`
         : ''
@@ -104,7 +108,7 @@ export function head(ctx, route, accent, page) {
       rows
         ? `
     <style id="header-rows">
-      ${rows}
+      ${cssInStyle(rows)}
     </style>`
         : ''
     }
