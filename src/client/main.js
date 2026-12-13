@@ -90,8 +90,8 @@ function mount(view, { first = false } = {}) {
   // real rows first (modules/rows.js): animations measure the page as it is laid out
   const onchange = () => keepScroll(() => ScrollTrigger.refresh());
   const foot = footerEl();
-  const rows = watchRows(view, { onchange });
-  const footRows = foot ? watchRows(foot, { onchange }) : null;
+  const rows = watchRows(view, { onchange, measured: import.meta.env.DEV });
+  const footRows = foot ? watchRows(foot, { onchange, measured: import.meta.env.DEV }) : null;
   const anim = startAnimations(view, portal);
   const cleanups = [
     ...pageModules.map((m) => m(view)),

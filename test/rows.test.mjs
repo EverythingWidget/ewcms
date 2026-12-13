@@ -133,3 +133,98 @@ test('aspectRows: an Aspect widget dragged by a corner needs the rows its width 
   assert.equal(aspectRows(268, [3, 2], 6.6875), 27);
   assert.equal(aspectRows(100, [1, 1], 10), 10);
 });
+
+// #137: the row watcher (src/client/modules/rows.js) in linkedom: stop() ends its font listening,
+// and the measured signal (data-measured, #133) is only for a view that asks for it (dev).
+{
+  const { parseHTML } = await import('linkedom');
+  const { window, document } = parseHTML(`<!doctype html><html><body>
+    <main id="view"><section class="sec" style="--rows:10"><div class="wgt wgt--auto" data-widget="a" style="--c:1;--s:24;--r:1"><p>a</p></div></section></main>
+  </body></html>`);
+  // a plain font set: other test files swap the global Event, which a Node EventTarget refuses
+  const fontListeners = {};
+  const fonts = {
+    addEventListener: (t, fn) => (fontListeners[t] ??= new Set()).add(fn),
+    removeEventListener: (t, fn) => fontListeners[t]?.delete(fn),
+    dispatch: (t) => {
+      for (const fn of [...(fontListeners[t] ?? [])]) fn({ type: t });
+    },
+  };
+  let fontsReady;
+  fonts.ready = new Promise((r) => (fontsReady = r));
+  Object.defineProperty(document, 'fonts', { value: fonts });
+  const frames = new Map();
+  let frameId = 0;
+  Object.assign(globalThis, {
+    window,
+    document,
+    matchMedia: () => ({ matches: false }),
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+    requestAnimationFrame: (fn) => (frames.set(++frameId, fn), frameId),
+    cancelAnimationFrame: (id) => frames.delete(id),
+  });
+  window.getComputedStyle = () => ({
+    width: '1200px',
+    boxSizing: 'border-box',
+    paddingLeft: '0',
+    paddingRight: '0',
+    paddingTop: '0',
+    paddingBottom: '0',
+    borderLeftWidth: '0',
+    borderRightWidth: '0',
+    minHeight: 'auto',
+    overflowY: 'visible',
+    getPropertyValue: () => '',
+  });
+  const view = document.getElementById('view');
+  view.getBoundingClientRect = () => ({ width: 1200 });
+  const wgt = view.querySelector('.wgt');
+  wgt.getBoundingClientRect = () => ({ height: 50 });
+  wgt.scrollHeight = wgt.clientHeight = 0;
+  const nextFrame = async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    const due = [...frames.values()];
+    frames.clear();
+    for (const fn of due) fn();
+  };
+  const { watchRows } = await import('../src/client/modules/rows.js');
+
+  test('watchRows: after stop(), a font that finishes loading flows nothing and calls no onchange', async () => {
+    let changes = 0;
+    const rows = watchRows(view, { onchange: () => changes++, measured: true });
+    fontsReady();
+    await nextFrame();
+    rows.stop();
+    changes = 0;
+    fonts.dispatch('loadingdone');
+    await nextFrame();
+    assert.equal(frames.size, 0, 'no flow scheduled');
+    assert.equal(changes, 0);
+  });
+
+  test('watchRows: the fonts being ready after stop() flows nothing', async () => {
+    fonts.ready = new Promise((r) => (fontsReady = r));
+    let changes = 0;
+    const rows = watchRows(view, { onchange: () => changes++, measured: true });
+    rows.stop();
+    fontsReady();
+    await nextFrame();
+    assert.equal(frames.size, 0, 'no flow scheduled');
+    assert.equal(changes, 0);
+  });
+
+  test('watchRows: without the dev option the view never gets data-measured; with it, after a flow', async () => {
+    fonts.ready = Promise.resolve();
+    const plain = watchRows(view, {});
+    await nextFrame();
+    assert.equal(view.hasAttribute('data-measured'), false);
+    plain.stop();
+    const dev = watchRows(view, { measured: true });
+    await nextFrame();
+    assert.equal(view.hasAttribute('data-measured'), true);
+    dev.stop();
+  });
+}

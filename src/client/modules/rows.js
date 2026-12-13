@@ -42,16 +42,20 @@ function flowAll(root = document) {
 
 /**
  * Keep the view's sections flowed while it is mounted. onchange: called after a change that
- * wasn't a window resize (ScrollTrigger.refresh: positions moved). Returns { reflow, stop }.
+ * wasn't a window resize (ScrollTrigger.refresh: positions moved). measured: the view carries
+ * the measured signal (data-measured, #133), for the editor preview's tests: the dev server only
+ * (main.js), never a built page. Returns { reflow, stop }.
  */
-export function watchRows(view, { onchange = () => {} } = {}) {
+export function watchRows(view, { onchange = () => {}, measured: signal = false } = {}) {
   let raf = 0;
+  let stopped = false;
   // #133: the view says it is measured (data-measured, its width) once its rows are flowed
   // after the fonts loaded; a flow still to come takes that back
   const fonts = document.fonts;
   let fontsDone = !fonts;
   const width = () => String(Math.round(view.getBoundingClientRect().width));
   const measured = (on) => {
+    if (!signal) return;
     if (on && fontsDone) view.setAttribute('data-measured', width());
     else view.removeAttribute('data-measured');
   };
@@ -80,19 +84,23 @@ export function watchRows(view, { onchange = () => {} } = {}) {
   measured(true);
   observe();
   window.addEventListener('resize', onresize);
-  fonts?.ready.then(() => {
+  const onready = () => {
+    if (stopped) return; // #137: stopped views flow no more
     fontsDone = true;
     later();
-  });
+  };
+  fonts?.ready.then(onready);
   // a font that starts loading later (a style the editor switches to) is measured again
-  fonts?.addEventListener('loading', () => {
+  const onloading = () => {
     fontsDone = false;
     measured(false);
-  });
-  fonts?.addEventListener('loadingdone', () => {
+  };
+  const onloadingdone = () => {
     fontsDone = true;
     later();
-  });
+  };
+  fonts?.addEventListener('loading', onloading);
+  fonts?.addEventListener('loadingdone', onloadingdone);
   return {
     /** The editor changed sections: flow them now (and watch their new widgets). */
     reflow() {
@@ -102,6 +110,9 @@ export function watchRows(view, { onchange = () => {} } = {}) {
       return changed;
     },
     stop() {
+      stopped = true;
+      fonts?.removeEventListener('loading', onloading);
+      fonts?.removeEventListener('loadingdone', onloadingdone);
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener('resize', onresize);
