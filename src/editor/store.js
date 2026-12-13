@@ -1,5 +1,5 @@
 import { get, set, remove } from './lib/pointer.js';
-import { clone, equal, diff, patch } from './lib/diff.js';
+import { clone, equal, diff, merge } from './lib/diff.js';
 import { omitDefaults } from '../render/defaults.js';
 
 export function createStore() {
@@ -81,6 +81,13 @@ export function createStore() {
       entry.changes.map(({ file, ptr, before, after }) => ({ file, ptr, before, after })),
     );
   }
+
+  // the undo and redo steps that touch the files in `names` are dropped: those files changed under them
+  const dropHistory = (names) => {
+    const touches = (entry) => entry.changes.some((c) => names.includes(c.file));
+    history = history.filter((e) => !touches(e));
+    future = future.filter((e) => !touches(e));
+  };
 
   const store = {
     base,
@@ -187,30 +194,45 @@ export function createStore() {
       for (const f of files) base[f] = clone(sent[f]);
       emit(files, 'saved');
     },
-    rebase(remote) {
+    // New copies from disk under the unsaved edits. `complete`: `remote` holds every file, so a
+    // file missing from it was deleted on disk. History is dropped for the files that changed (its
+    // positions may not fit any more) and kept for the others. `conflicts`: edits that had no clear
+    // place (the disk version stayed); `gone`: files deleted on disk, `unsaved` if they had edits.
+    rebase(remote, { complete = false } = {}) {
       const moved = [];
+      const conflicts = [];
+      const gone = [];
+      if (complete)
+        for (const f of Object.keys(base)) {
+          if (f in remote) continue;
+          gone.push({ file: f, unsaved: isDirty(f) });
+          delete base[f];
+          delete current[f];
+        }
       for (const [f, data] of Object.entries(remote)) {
         if (equal(data, base[f]) || equal(tidy(f, data), tidy(f, base[f]))) continue;
         moved.push(f);
-        const ops = diff(base[f], current[f]);
+        const found = [];
+        const merged = merge(base[f], current[f], data, [], found);
+        found.forEach((at) => conflicts.push({ file: f, at }));
         base[f] = clone(data);
-        current[f] = patch(data, ops);
+        current[f] = merged;
       }
-      if (moved.length) {
-        history = [];
-        future = [];
-        emit(moved, 'rebase');
-      }
-      return moved;
+      dropHistory([...moved, ...gone.map((g) => g.file)]);
+      if (moved.length) emit(moved, 'rebase');
+      if (gone.length)
+        emit(
+          gone.map((g) => g.file),
+          'files',
+        );
+      return { moved, conflicts, gone };
     },
     files(files = {}, removed = []) {
       for (const f of removed) {
         delete base[f];
         delete current[f];
       }
-      const touches = (entry) => entry.changes.some((c) => removed.includes(c.file));
-      history = history.filter((e) => !touches(e));
-      future = future.filter((e) => !touches(e));
+      dropHistory([...removed, ...Object.keys(files)]);
       for (const [f, data] of Object.entries(files)) {
         base[f] = clone(data);
         current[f] = clone(data);

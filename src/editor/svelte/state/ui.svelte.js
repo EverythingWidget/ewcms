@@ -1,4 +1,5 @@
 import { popupStays } from '../../multi-select.js';
+import { flushPendingCommits } from '../../lib/commit-delay.js';
 // The place the editor is in (panel, mode, pageTab, themeElement, library.name, sections.headertab,
 // and the open dialogs) lives in the URL (at.js); a click and a link set the same fields.
 export const ui = $state({
@@ -237,6 +238,7 @@ export function editComing(edit) {
   return p;
 }
 export async function editsLanded() {
+  flushPendingCommits();
   while (coming.length) await Promise.allSettled(coming);
 }
 export const reveal = (id) => hooks.reveal(id);

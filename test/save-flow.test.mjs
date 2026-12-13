@@ -11,6 +11,7 @@ import { SITE } from '../src/render/files.js';
 import { draftKey, readDraft } from '../src/editor/draft-copy.js';
 import { paramPage } from '../scripts/test-layout.mjs';
 import { routed } from './helpers/routed.mjs';
+import { commitDelay } from '../src/editor/lib/commit-delay.js';
 import { fakeBridge, fakeData, memoryStorage, wait } from './helpers/editor-fakes.mjs';
 
 const PAGE = 'pages/pag-home.json';
@@ -260,4 +261,38 @@ test('an item renamed while its page is shown: the preview follows it to the new
     { from: '/people/noor/', to: '/people/noor-v/' },
   ]);
   assert.ok(toasts.some((t) => /1 redirect added/.test(t.text)));
+});
+
+test('a site renamed and saved: the copy of later edits is kept under the new name, found on restart', async () => {
+  const { store, storage, flow } = setup();
+  flow.offerDraft([]);
+  await flow.save();
+  store.set(SITE, '/name', 'Renamed');
+  await flow.save();
+  store.set(PAGE, '/title', 'After the rename');
+  flow.flushDraft();
+  assert.deepEqual(Object.keys(readDraft(storage, draftKey('http://test', 'Renamed')).files), [
+    PAGE,
+  ]);
+  assert.equal(readDraft(storage, draftKey('http://test', 'Site')), null);
+});
+
+test('a save sends what a delayed field was still waiting to commit', async () => {
+  const { store, data, flow } = setup();
+  const typing = commitDelay(600, (v) => store.set(PAGE, '/title', v));
+  typing.push('Typed just now');
+  assert.equal(await flow.save(), true);
+  assert.equal(data.saved[0][PAGE].title, 'Typed just now');
+});
+
+test('a file deleted on disk while it had unsaved edits is dropped from the editor, with a warning', async () => {
+  const { store, data, flow } = setup();
+  store.set(PAGE, '/title', 'My edit');
+  data.load = async () => ({ files: { [SITE]: files()[SITE] }, from: 'test' });
+  flow.onDiskChange({ content: true, external: true });
+  await wait(60);
+  assert.equal(PAGE in store.current, false);
+  assert.deepEqual(store.dirtyFiles(), []);
+  assert.equal(toasts.at(-1).text, 'Deleted on disk');
+  assert.deepEqual(toasts.at(-1).files, [PAGE]);
 });

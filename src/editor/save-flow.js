@@ -14,9 +14,15 @@ import {
   sitePaths,
 } from '../render/redirects.js';
 import { compile } from './lib/pointer.js';
+import { flushPendingCommits } from './lib/commit-delay.js';
 import { needsReload, routesFile, routesKey, siteKey } from './lib/needs-reload.js';
 import { applyDraft, clearDraft, draftKey, readDraft, writeDraft } from './draft-copy.js';
-import { closeDialog, isOpen, openSaveFailed, openUnsavedEdits } from './svelte/dialogs/dialogs.svelte.js';
+import {
+  closeDialog,
+  isOpen,
+  openSaveFailed,
+  openUnsavedEdits,
+} from './svelte/dialogs/dialogs.svelte.js';
 
 /**
  * `data` is the data layer (load, status, save); `storage` the browser's localStorage, where the
@@ -141,9 +147,27 @@ export function createSaveFlow({
             if (before === saves && !ui.saving) files = loaded;
             else await new Promise((r) => setTimeout(r, 300));
           }
-          const moved = files ? store.rebase(files) : [];
+          const { moved, conflicts, gone } = files
+            ? store.rebase(files, { complete: true })
+            : { moved: [], conflicts: [], gone: [] };
           if (moved.length)
             toast('Changed on disk', { files: moved, note: 'unsaved edits kept on top' });
+          // No dialog asks yet which version to keep (needs a design): the disk version stays
+          if (conflicts.length)
+            toast('Edit not kept: changed on disk', {
+              kind: 'error',
+              timeout: 0,
+              files: [...new Set(conflicts.map((c) => c.file))],
+              note: 'the version on disk was kept',
+            });
+          const lost = gone.filter((g) => g.unsaved).map((g) => g.file);
+          if (lost.length)
+            toast('Deleted on disk', {
+              kind: 'error',
+              timeout: 0,
+              files: lost,
+              note: 'its unsaved edits are gone',
+            });
           refreshStatus();
         } catch (err) {
           toast(`Could not reload content: ${err.message}`, { kind: 'error' });
@@ -159,6 +183,13 @@ export function createSaveFlow({
   function flushDraft() {
     clearTimeout(copyTimer);
     if (!draftAt || offering) return;
+    flushPendingCommits();
+    // the key follows the site's name: a renamed site is looked up under its new name on restart
+    const key = draftKey(origin, store.base[SITE]?.name);
+    if (key !== draftAt) {
+      clearDraft(storage, draftAt);
+      draftAt = key;
+    }
     writeDraft(store, storage, draftAt, { page: ui.path || '' });
   }
   function keepCopy() {

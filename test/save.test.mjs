@@ -24,7 +24,7 @@ test('a Save with nothing typed meanwhile leaves nothing unsaved', () => {
   store.markSaved([FILE], { [FILE]: structuredClone(store.current[FILE]) });
   assert.deepEqual(store.dirtyFiles(), []);
   // the saved file coming back from disk: no change, the undo history kept
-  assert.deepEqual(store.rebase({ [FILE]: structuredClone(store.current[FILE]) }), []);
+  assert.deepEqual(store.rebase({ [FILE]: structuredClone(store.current[FILE]) }).moved, []);
 });
 
 test('store.batch inside a batch joins it: one undo step, no error (F20: Custom to None)', () => {
