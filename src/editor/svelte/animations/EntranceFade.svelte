@@ -2,7 +2,8 @@
   import EasePicker from './EasePicker.svelte';
   import Field from '../fields/Field.svelte';
   import { ANIMATIONS } from '../../../render/files.js';
-  import Hint from '../controls/Hint.svelte';
+  import InfoHelp from '../controls/InfoHelp.svelte';
+  import { helpId } from '../../lib/help-texts.js';
 
   let { live, gsap } = $props();
 
@@ -23,11 +24,7 @@
     live.changed(ANIMATIONS, ptr(step, 'duration')) || live.changed(ANIMATIONS, ptr(step, 'ease'));
 </script>
 
-<h3 class="pane__head">Page fade</h3>
-<Hint>
-  The old page fades out, the new one fades in: the whole page change when a page’s curtain is Off,
-  behind the curtain otherwise. Duration and ease.
-</Hint>
+<h3 class="pane__head">Page fade <InfoHelp label="About Page fade" help="pageFade" describedby={helpId('pageFade')} /></h3>
 {#each ROWS as [step, label] (step)}
   <Field {label} unsaved={changed(step)}>
     <div class="field__pair">
@@ -39,6 +36,7 @@
         max={MAX}
         step={0.05}
         value={get(step, 'duration')}
+        describedby={helpId('pageFade')}
         onvalue={(v) => set(step, 'duration', v)}
       />
       <EasePicker {gsap} value={get(step, 'ease')} compact onpick={(v) => set(step, 'ease', v)} />

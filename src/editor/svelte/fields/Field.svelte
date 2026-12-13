@@ -35,6 +35,8 @@
     help = '',
     error = '',
     tip = null,
+    describedby = undefined, // the id of the group's hidden help text (#136)
+    helpVars = {},
     half = false,
     options = [],
     unset = '',
@@ -74,6 +76,20 @@
   } = $props();
 
   const uid = $props.id();
+  let rootEl = $state();
+  // the help text describes the field's controls (what takes focus), not the (i) or the buttons
+  $effect(() => {
+    const id = describedby;
+    const root = rootEl;
+    if (!root) return;
+    for (const c of root.querySelectorAll(
+      'input, textarea, select, [contenteditable], [role="combobox"], [role="radiogroup"], [role="slider"], [role="radio"], [aria-haspopup]',
+    )) {
+      if (c.closest('.field') !== root) continue;
+      if (id) c.setAttribute('aria-describedby', id);
+      else if (c.getAttribute('aria-describedby')?.startsWith('help-')) c.removeAttribute('aria-describedby');
+    }
+  });
   // no control under the label: type none / boolean (the switch is in the label row) or a
   // choice that is no property, and no children passed
   const hasCtrl = $derived(!!children || !(type === 'none' || type === 'boolean' || wholeChoice?.choice));
@@ -232,6 +248,7 @@
     view === 'read' && 'is-read',
   ]}
   data-edit={edit}
+  bind:this={rootEl}
 >
   {#if !bare && !inner}<svelte:element
       this={labelFor ? 'label' : 'span'}
@@ -241,7 +258,9 @@
     >
       {#if labelContent}<span class="field__lead">{@render labelContent()}</span>{:else if properties}<span
           class="field__name">{label}</span
-        >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}">{@render tip()}</InfoHelp>{/if}
+        >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}" help={typeof tip === 'string' ? tip : ''} vars={helpVars} describedby={describedby}
+          >{#if typeof tip !== 'string'}{@render tip()}{/if}</InfoHelp
+        >{/if}
       {#if reset}
         <ResetArrow
           shown={reset.on}

@@ -7,7 +7,8 @@
   import { targetFile } from '../../layout-sync.js';
   import { ANIMATIONS } from '../../../render/files.js';
   import { DEFAULT_TIMING } from '../../../render/layout/motion.js';
-  import Hint from '../controls/Hint.svelte';
+  import InfoHelp from '../controls/InfoHelp.svelte';
+  import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge, gsap } = $props();
 
@@ -49,7 +50,7 @@
 </script>
 
 <Collapsible key="animations:motion" title="Motion" open={false}>
-  <Hint>Used on every page: the default timing and the animations every widget can use</Hint>
+  {#snippet bar()}<InfoHelp label="About Motion" help="motion" describedby={helpId('motion')} />{/snippet}
   {#each FIELDS as [key, label, placeholder] (key)}
     <Field
       edit="{ANIMATIONS}#/defaults/{key}"
@@ -57,6 +58,7 @@
       {placeholder}
       value={valueOf(key)}
       unsaved={live.changed(ANIMATIONS, `/defaults/${key}`)}
+      describedby={helpId('motion')}
       onvalue={(v) => set(key, v)}
     />
   {/each}

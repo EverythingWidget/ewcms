@@ -7,28 +7,12 @@ const EASE_PTRS = ['/in/ease', '/labelIn/ease', '/labelOut/ease', '/out/ease'];
 
 export const CURTAIN_ROWS = [
   { pair: '/in', label: 'Curtain in (s)' },
-  {
-    rel: '/textDelay',
-    label: 'Text in starts (s)',
-    hint: 'Absolute start of the text-in bar from t=0.',
-  },
+  { rel: '/textDelay', label: 'Text in starts (s)' },
   { pair: '/labelIn', label: 'Text in (s)' },
-  {
-    rel: '/stay',
-    label: 'Text stays (s)',
-    hint: 'Gap between text-in and text-out on the timeline. Drag either facing edge, or set it here.',
-  },
-  {
-    rel: '/textOutStart',
-    label: 'Text out starts (s)',
-    hint: 'Absolute start of the text-out bar. The gap before it is how long the text stays.',
-  },
+  { rel: '/stay', label: 'Text stays (s)' },
+  { rel: '/textOutStart', label: 'Text out starts (s)' },
   { pair: '/labelOut', label: 'Text out (s)' },
-  {
-    rel: '/outStart',
-    label: 'Curtain out starts (s)',
-    hint: 'Absolute time from the start of the transition. The curtain-out bar runs from here to total.',
-  },
+  { rel: '/outStart', label: 'Curtain out starts (s)' },
   { pair: '/out', label: 'Curtain out (s)' },
 ];
 

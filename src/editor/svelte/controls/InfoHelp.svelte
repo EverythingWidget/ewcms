@@ -1,7 +1,10 @@
 <script>
   import Popover from './Popover.svelte';
+  import { helpId, helpText } from '../../lib/help-texts.js';
 
-  let { label = 'Help', children } = $props();
+  // help: a group of src/editor/lib/help-texts.js, shown instead of children. describedby: the id of
+  // the hidden description (always in the page), which the group's fields name in aria-describedby.
+  let { label = 'Help', help = '', vars = {}, describedby = undefined, children } = $props();
 
   let open = $state(false);
   let btn = $state();
@@ -20,11 +23,23 @@
 >
 <Popover {open} onclose={() => (open = false)} anchor={btn} tone="info" tip width={232} {label}>
   <div class="info-help__body">
-    {@render children?.()}
+    {#if help}{helpText(help, vars)}{:else}{@render children?.()}{/if}
   </div>
 </Popover>
+{#if help}<span class="info-help__describedby" id={describedby ?? helpId(help)}>{helpText(help, vars)}</span
+  >{/if}
 
 <style lang="scss">
+  // in the page for screen readers and LLM agents, never drawn
+  .info-help__describedby {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .info-help {
     all: unset;
     box-sizing: border-box;

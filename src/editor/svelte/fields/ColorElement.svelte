@@ -41,12 +41,12 @@
     roleResetEdit,
     roleRow,
     rolePointer,
+    roleColorsLabel,
     siteRoleColorsOf,
     swatchOf,
     TEXT_STYLE_ROWS,
-    roleColorsLabel,
   } from '../../lib/role-colors.js';
-  import Hint from '../controls/Hint.svelte';
+  import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge } = $props();
 
@@ -338,12 +338,6 @@
 {/snippet}
 
 <div class="color-element">
-  <Hint flush>
-    The site’s 5 colors and the 5 role colors that give them jobs. A section, the header and the
-    footer use one; the rest of the page uses the site’s. A reset arrow marks a color of its own
-    (not the default).
-  </Hint>
-
   <Collapsible key="theme-color:palette" title="Palette" unsaved={live.changed(THEME, '/palette')}>
     <div class="fields">
       {#each SLOTS as slot, i (slot)}
@@ -438,7 +432,9 @@
     ptr="/roleColorsName"
     fallback={DEFAULT_ROLE_COLORS}
     label="Site role colors"
-    help={`The page, the header and every section that picks none. ${roleColorsLabel(DEFAULT_ROLE_COLORS)} by default.`}
+    tip="roleColors"
+    describedby={helpId('roleColors')}
+    helpVars={{ default: roleColorsLabel(DEFAULT_ROLE_COLORS) }}
   />
 </div>
 

@@ -6,7 +6,8 @@
   import { ui } from '../state/ui.svelte.js';
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/files.js';
-  import Hint from '../controls/Hint.svelte';
+  import InfoHelp from '../controls/InfoHelp.svelte';
+  import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge, gsap } = $props();
 
@@ -27,12 +28,7 @@
   const advancedId = $props.id();
 </script>
 
-<h3 class="grp__title">Curtain</h3>
-<Hint>
-  The curtain every page uses, unless a page turns it off (a page’s Page motion tab: Page entrance).
-  Drag the bar ends or type the values. Changes apply to the next page change in the preview.
-</Hint>
-
+<h3 class="grp__title">Curtain <InfoHelp label="About Curtain" help="curtain" describedby={helpId('curtain')} /></h3>
 <div class="entrance-curtain__box">
   <Field label="Total duration (s)" unsaved={changed('/total')}>
     {#snippet actions()}
@@ -52,17 +48,14 @@
       max={TOTAL_MAX}
       step={0.05}
       value={value('/total')}
+      describedby={helpId('curtain')}
       onvalue={(v) => edit.setField('total', v)}
     />
-    <Hint class="entrance-curtain__note">
-      Fixed length of the timeline. The curtain-out bar is pinned to the end. Dragging bars will not
-      grow this.
-    </Hint>
   </Field>
 
   <EntranceCurtainTimeline {plan} {edit} />
 
-  <Field label="Ease" bare class={individual && 'is-individual'}>
+  <Field label="Ease" bare class={individual && 'is-individual'} describedby={helpId('curtain')}>
     <EasePicker
       {gsap}
       value={shared}
@@ -70,11 +63,6 @@
       empty={individual ? 'Individual' : null}
       onpick={edit.setSharedEase}
     />
-    <Hint class="entrance-curtain__note">
-      {individual
-        ? 'Per-step eases in Advanced. Pick an ease here to use one for all.'
-        : 'One ease for every step. Set a step ease in Advanced to use separate eases.'}
-    </Hint>
   </Field>
 
   <div class="entrance-curtain__advanced">
@@ -88,6 +76,7 @@
       <i class="fa-solid fa-chevron-right entrance-curtain__caret" aria-hidden="true"></i>
       Advanced
     </button>
+    <InfoHelp label="About Advanced" help="curtainSteps" describedby={helpId('curtainSteps')} />
     <div class="entrance-curtain__advanced-body" id="{advancedId}-advanced" hidden={!advanced}>
       {#each CURTAIN_ROWS as row (row.label)}
         {#if row.pair}
@@ -106,6 +95,7 @@
                 max={TOTAL_MAX}
                 step={0.05}
                 value={value(row.pair + '/duration')}
+                describedby={helpId('curtainSteps')}
                 onvalue={(v) => edit.setField(row.pair.slice(1) + '/duration', v)}
               />
               <EasePicker
@@ -129,9 +119,9 @@
               max={TOTAL_MAX}
               step={0.05}
               value={value(row.rel)}
+              describedby={helpId('curtainSteps')}
               onvalue={(v) => edit.setField(row.rel.slice(1), v)}
             />
-            {#if row.hint}<Hint class="entrance-curtain__note">{row.hint}</Hint>{/if}
           </Field>
         {/if}
       {/each}

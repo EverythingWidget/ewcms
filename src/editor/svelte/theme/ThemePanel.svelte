@@ -24,7 +24,6 @@
   import { isObject } from '../../../render/is.js';
   import { swapView } from '../../lib/slide.js';
   import {
-    CONTAINED,
     CONTAINED_MIN,
     containedOf,
     containedWidth,
@@ -33,7 +32,8 @@
     clampSpaceRows,
     spaceRows,
   } from '../../../render/layout/space.js';
-  import Hint from '../controls/Hint.svelte';
+  import InfoHelp from '../controls/InfoHelp.svelte';
+  import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge, actions } = $props();
 
@@ -74,7 +74,7 @@
   const TYPE_FIELDS = [
     ['min', 'Min (px)'],
     ['max', 'Max (px)'],
-    ['line', 'Line'],
+    ['line', 'Line height'],
   ];
   const ownKey = $derived(JSON.stringify(typeOf(theme())));
   let themeType = $state(structuredClone(TYPE_SCALE));
@@ -200,16 +200,6 @@
   }
 </script>
 
-{#snippet spaceTip()}<b>Space between sections</b>: a number of grid rows of padding above every
-  section except the first visible one of a page (that one already starts under the header).
-  The first footer section uses it too. Empty or 0: none, so existing pages stay as they are.
-  It is the same for every section: for more above one, leave empty rows above its
-  widgets.{/snippet}
-
-{#snippet spacePhoneTip()}<b>Space between sections (phone)</b>: the same setting below 760px.
-  (empty: the same number of rows as desktop) 0 means none on phones, even when the desktop
-  value is set.{/snippet}
-
 <section class="app__body" aria-label="Theme" bind:this={body}>
   {#if !element}
     <AreaHead id="theme" {actions} />
@@ -236,6 +226,13 @@
         onback={backToTheme}
       >
         <span class="theme-panel__head-to">Theme</span>
+        {#snippet trailing()}
+          {#if element === 'color'}
+            <InfoHelp label="About Color" help="color" />
+          {:else if element === 'typography'}
+            <InfoHelp label="About Typography" help="typography" />
+          {/if}
+        {/snippet}
       </BackHead>
     </div>
 
@@ -243,12 +240,6 @@
       <ColorElement {live} {bridge} />
     {:else if element === 'typography'}
       <div class="theme-panel__element">
-        <Hint flush>
-          The usual size of each text style, in pixels: it grows with the window between Min and Max.
-          When they are the same, the size is fixed. (empty: the theme’s, shown greyed) Font (empty: the Display or Body font, the
-          theme’s, shown greyed). Navigation font (the menu in the
-          header and on phones) (empty: Same as Label).
-        </Hint>
         <div class="theme-panel__preview">
           <Button
             label={specimen ? 'Close preview' : 'Preview'}
@@ -269,6 +260,8 @@
               value={live.get(THEME, `/typography/fonts/${role}`)}
               unsaved={live.changed(THEME, `/typography/fonts/${role}`)}
               reset={roleReset(role)}
+              tip={role === TYPE_RESERVED.fonts[0] ? 'fonts' : null}
+              describedby={helpId('fonts')}
               onvalue={(value) => setFontRole(role, value)}
             />
           {/each}
@@ -276,7 +269,10 @@
         <div class="theme-panel__styles">
           {#each LINE_STYLES as [k, name, tag] (k)}
             <div class="style-row">
-              <p class="theme-panel__style-name">{name} · {tag.toUpperCase()}</p>
+              <p class="theme-panel__style-name">
+                {name} · {tag.toUpperCase()}
+                <InfoHelp label="About {name}" help="typeStyle" describedby={helpId('typeStyle', k)} />
+              </p>
               <div class="theme-panel__scale">
                 {#each TYPE_FIELDS as [key, label] (key)}
                   <Field
@@ -295,6 +291,7 @@
                       title: `Use the theme’s (${themeType[k][key]})`,
                       run: () => setType(k, key, undefined),
                     }}
+                    describedby={helpId('typeStyle', k)}
                     onvalue={(value) => setType(k, key, value)}
                   />
                 {/each}
@@ -315,6 +312,7 @@
                     title: styleFontPlaceholder(k),
                     run: () => setType(k, 'font', undefined),
                   }}
+                  describedby={helpId('typeStyle', k)}
                   onvalue={(value) => setType(k, 'font', value)}
                 />
               </div>
@@ -324,11 +322,6 @@
       </div>
     {:else if element === 'layout'}
       <div class="theme-panel__element">
-        <Hint flush>
-          How wide a contained section is: columns of the {COLS}-column grid ({CONTAINED_MIN}–{COLS};
-          {CONTAINED} by default), centred and never nearer the edges than the side margins. Its widgets keep
-          their columns: they scale with it. Phones: the full width inside the margins.
-        </Hint>
         <div class="fields">
           <Field
             edit="{THEME}#/layout/containedCols"
@@ -338,6 +331,8 @@
             max={COLS}
             value={contained}
             unsaved={live.changed(THEME, '/layout/containedCols')}
+            tip="contained"
+            describedby={helpId('contained')}
             onvalue={setContained}
           />
           <Field
@@ -350,8 +345,8 @@
             empty
             placeholder="0"
             value={siteSpace ?? undefined}
-            help="Rows of the grid between sections. Empty or 0: none. The first section of a page starts under the header and does not use this."
-            tip={spaceTip}
+            tip="sectionSpace"
+            describedby={helpId('sectionSpace')}
             unsaved={live.changed(THEME, '/layout/sectionSpace')}
             onvalue={(value) => setSiteSpace('sectionSpace', value)}
           />
@@ -365,8 +360,7 @@
             empty
             placeholder={String(siteSpace ?? 0)}
             value={siteSpacePhone ?? undefined}
-            help="On phones. (empty: the same number of rows as desktop)"
-            tip={spacePhoneTip}
+            describedby={helpId('sectionSpace')}
             unsaved={live.changed(THEME, '/layout/sectionSpacePhone')}
             onvalue={(value) => setSiteSpace('sectionSpacePhone', value, true)}
           />
