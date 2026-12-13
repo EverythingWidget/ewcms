@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "label": "People",
+  "title": "name",
+  "properties": [
+    { "key": "name", "label": "Name", "type": "text", "required": true },
+    { "key": "role", "label": "Role", "type": "text", "width": "half", "list": true }
+  ]
+}

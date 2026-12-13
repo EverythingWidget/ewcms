@@ -206,7 +206,7 @@ function checkRoutes(d) {
   const out = [];
   for (const k of Object.keys(d))
     if (!['routes', 'redirects'].includes(k))
-      out.push(`"${k}" is not a routes.json key (routes, redirects)`);
+      out.push(`"${k}" is not a routes.json key (routes, redirects): remove it, or rename it to one of those`);
   if (!isObject(d.routes)) return [...out, '"routes" must be an object of "/path/": page id'];
   for (const [path, value] of Object.entries(d.routes)) {
     const parts = path.slice(1, -1).split('/');

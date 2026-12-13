@@ -103,7 +103,7 @@ export function checkTheme(d) {
   const out = [];
   for (const k of Object.keys(d)) {
     if (THEME_KEYS.includes(k)) continue;
-    out.push(`"${k}" is not a theme setting (${THEME_KEYS.join(', ')})`);
+    out.push(`"${k}" is not a theme setting (${THEME_KEYS.join(', ')}): remove it, or rename it to one of those`);
   }
   if (d.color !== undefined) {
     if (!isObject(d.color)) out.push(`"color" must be an object { ${COLOR_SHAPE} }`);

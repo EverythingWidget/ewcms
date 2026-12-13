@@ -91,7 +91,7 @@ Rules for coding jobs (tests, servers, the board) and the screenshot tools:
 
 The reference is split by topic in [docs/](docs/README.md):
 [architecture](docs/architecture.md) · [build and SPA](docs/build.md) ·
-[content and schemas](docs/content.md) · [layout](docs/layout.md) · [widgets](docs/widgets.md) ·
+[agent guide](docs/agents.md) · [content and schemas](docs/content.md) · [layout](docs/layout.md) · [widgets](docs/widgets.md) ·
 [list widget](docs/list-widget.md) · [menu and footer](docs/menu-and-footer.md) ·
 [synced sections](docs/synced-sections.md) · [links](docs/links.md) ·
 [pages and URLs](docs/pages-and-urls.md) · [redirects](docs/redirects.md) ·

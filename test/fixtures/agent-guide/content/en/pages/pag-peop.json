@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-peop",
+  "curtainText": "People",
+  "meta": { "title": "People", "description": "The people of North Studio." },
+  "sections": [
+    {
+      "id": "sec-head",
+      "widgets": [
+        {
+          "id": "wdg-titl",
+          "type": "text",
+          "body": [{ "style": "title", "text": [{ "t": "People" }] }]
+        }
+      ]
+    },
+    {
+      "id": "sec-list",
+      "widgets": [
+        {
+          "id": "wdg-list",
+          "type": "list",
+          "source": { "mode": "all", "from": "people" },
+          "config": { "template": "preset:card", "columns": "3" }
+        }
+      ]
+    }
+  ]
+}

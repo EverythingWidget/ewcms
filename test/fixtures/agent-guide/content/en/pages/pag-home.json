@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "curtainText": "Home",
+  "meta": { "description": "North Studio, a small design studio." },
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {
+          "id": "wdg-intr",
+          "type": "text",
+          "body": [
+            { "style": "title", "text": [{ "t": "North Studio" }] },
+            { "style": "paragraph", "text": [{ "t": "We design simple, fast websites." }] }
+          ],
+          "layout": { "base": { "span": 64 } }
+        },
+        {
+          "id": "wdg-more",
+          "type": "button",
+          "label": "Meet the people",
+          "config": { "link": { "page": "pag-peop" } },
+          "layout": { "base": { "span": 30, "link": { "to": "wdg-intr", "gap": 2 } } }
+        }
+      ]
+    }
+  ]
+}

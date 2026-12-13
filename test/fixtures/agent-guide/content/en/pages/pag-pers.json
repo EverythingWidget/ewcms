@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-pers",
+  "main": "wdg-name",
+  "sections": [
+    {
+      "id": "sec-pers",
+      "widgets": [
+        {
+          "id": "wdg-name",
+          "type": "text",
+          "source": {
+            "mode": "url",
+            "where": { "op": "and", "rules": [{ "param": "person", "property": "id" }] }
+          },
+          "body": [
+            { "style": "title", "text": [{ "property": "name" }] },
+            { "style": "paragraph", "text": [{ "property": "role" }] }
+          ]
+        }
+      ]
+    }
+  ]
+}

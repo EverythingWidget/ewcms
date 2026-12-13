@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-4040",
+  "curtainText": "Not found",
+  "meta": {
+    "title": "Not found",
+    "description": "Page not found."
+  },
+  "sections": [
+    {
+      "id": "sec-nfnd",
+      "height": "full",
+      "widgets": [
+        {
+          "id": "wdg-nfd1",
+          "type": "text",
+          "body": [
+            {
+              "style": "label",
+              "text": [
+                {
+                  "t": "Error 404"
+                }
+              ]
+            },
+            {
+              "style": "title",
+              "text": [
+                {
+                  "t": "Not found"
+                }
+              ]
+            },
+            {
+              "style": "paragraph",
+              "text": [
+                {
+                  "t": "This page doesn’t exist (yet)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wdg-nfd2",
+          "type": "button",
+          "label": "Back home",
+          "config": {
+            "link": {
+              "page": "pag-home"
+            }
+          },
+          "layout": {
+            "base": {
+              "link": {
+                "to": "wdg-nfd1",
+                "gap": 2
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

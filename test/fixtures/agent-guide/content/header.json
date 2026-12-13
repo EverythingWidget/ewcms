@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "header": [
+    { "label": "Home", "page": "pag-home" },
+    { "label": "People", "page": "pag-peop" }
+  ]
+}

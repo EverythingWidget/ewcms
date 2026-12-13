@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "routes": {
+    "/": "pag-home",
+    "/people/": "pag-peop",
+    "/people/[person]/": { "page": "pag-pers", "source": "people" },
+    "/404/": "pag-4040"
+  },
+  "redirects": []
+}
