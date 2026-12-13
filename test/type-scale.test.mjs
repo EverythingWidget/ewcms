@@ -176,9 +176,12 @@ test("the page's head: theme.json typography as :root variables", () => {
       fonts: FONTS,
     }).content,
   );
-  // the head escapes quotes in the stack (&#39;), so a stack is not a single ;-terminated run
-  assert.match(withFonts.head, /--f-body:.*DM Mono.*ui-monospace/s);
-  assert.match(withFonts.head, /--type-heading-font:.*Momo Trust Display/s);
+  // the font stacks appear as they are, with their quotes (not &#39;, which would end the CSS value)
+  assert.match(withFonts.head, /--f-body: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;/)
+  assert.match(
+    withFonts.head,
+    /--type-heading-font: 'Momo Trust Display', 'Didot', 'Times New Roman', serif;/,
+  )
   const unknown = render.renderRoute(
     route,
     render.typeSpecimen({

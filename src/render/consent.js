@@ -9,7 +9,7 @@
  * Look: `cookieBannerStyle` "bar" (default) or "pill", `cookieBannerPlace` "top" or
  * "bottom" (default), and for a pill `cookieBannerSide` "left" or "right" (default).
  */
-import { esc } from './helpers.js';
+import { esc, jsonInScript } from './helpers.js';
 import { consentCode, hasGoogleTag, needsConsentCode } from './custom-code.js';
 import { t, CORE_STRINGS } from './strings.js';
 
@@ -80,7 +80,7 @@ export function consentMarkup(ctx, { editable = false } = {}) {
   if (!cookieBannerOn(site)) return '';
   const gated = consentCode(site);
   const blob = gated
-    ? `<script type="application/json" id="${CONSENT_CODE_ID}">${JSON.stringify(gated).replace(/</g, '\\u003c')}</script>`
+    ? `<script type="application/json" id="${CONSENT_CODE_ID}">${jsonInScript(gated)}</script>`
     : '';
   const text = bannerText(view);
   const style = bannerLook(site, 'cookieBannerStyle');

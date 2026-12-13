@@ -1,4 +1,4 @@
-import { html, esc, editable } from '../helpers.js';
+import { html, esc, editable, jsonInScript } from '../helpers.js';
 import { seoOf } from '../seo.js';
 import { header, phoneMenu } from './header.js';
 import { themeVars } from '../theme.js';
@@ -23,14 +23,14 @@ export function head(ctx, route, accent, page) {
   // the page's own palette slots (../colors.js pagePaletteOf): over theme.json's (:root:root),
   // until the client puts the view's data-palette on <html> (client/palette.js); none: nothing
   const own = pagePaletteVarList(page)
-    .map(([name, value]) => `${name}: ${esc(value)}`)
+    .map(([name, value]) => `${name}: ${value}`)
     .join('; ');
   // header.json rows: the header's height in grid rows (../header-rows.js); none: the theme's
   const rows = headerRowsCss(ctx.header);
   const ld =
     route.page === 'home'
       ? html`<script type="application/ld+json">
-          ${JSON.stringify({
+          ${jsonInScript({
             '@context': 'https://schema.org',
             '@type': site.entityType || 'Person',
             name: site.name,
@@ -78,14 +78,14 @@ export function head(ctx, route, accent, page) {
       ${
         accent
           ? `:root {
-        --accent: ${esc(accent)};
+        --accent: ${accent};
       }`
           : ''
       }${
         type
           ? `
       :root:root {
-        ${esc(type)};
+        ${type};
       }`
           : ''
       }
@@ -117,7 +117,7 @@ export function head(ctx, route, accent, page) {
  */
 function pageCurtains(curtains) {
   if (!Object.keys(curtains || {}).length) return '';
-  const json = JSON.stringify(curtains).replace(/</g, '\\u003c');
+  const json = jsonInScript(curtains);
   return `<script type="application/json" id="page-curtains">${json}</script>`;
 }
 

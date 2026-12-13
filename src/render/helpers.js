@@ -6,6 +6,7 @@
 import { PHONE_MQ } from './layout/grid.js';
 import { isExternal } from './is.js';
 import { IMAGES, contentPath } from './files.js';
+import { isThemeColor } from './theme.js';
 
 /** Escape text for HTML text/attribute context. Always use for content values. */
 
@@ -26,6 +27,9 @@ const part = (v) =>
 /** Tagged template literal: html`<p>${esc(text)}</p>` (does NOT auto-escape). */
 export const html = (strings, ...values) =>
   strings.reduce((out, s, i) => out + s + (i < values.length ? part(values[i]) : ''), '');
+
+/** JSON written inside a <script>: "<" as \u003c, so a value can't close the script. */
+export const jsonInScript = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 export const lines = (text) => esc(text).replace(/\r?\n/g, '<br>');
 
@@ -282,13 +286,14 @@ const hsl = (h, s, l) => {
 };
 
 /**
- * Accent color for an album: explicit `accent` wins, otherwise the dominant
+ * Accent color for an album: explicit `accent` (#rrggbb) wins, otherwise the dominant
  * color of the cover image (from the image pipeline), normalised so it works
  * as a soft tint on black. Greyscale covers (or no color) leave --accent to
  * the theme (theme/tokens.scss).
  */
 export function accentOf(ctx, album) {
-  if (album?.accent) return album.accent;
+  // only a color (#rrggbb, as theme colors): anything else is ignored, the cover's color is used
+  if (isThemeColor(album?.accent)) return album.accent;
   const cover = coverOf(album);
   const color = cover && imageOf(ctx, cover)?.color;
   if (!color) return '';
