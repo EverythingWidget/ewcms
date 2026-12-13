@@ -83,7 +83,7 @@
     const root = rootEl;
     if (!root) return;
     for (const c of root.querySelectorAll(
-      'input, textarea, select, [contenteditable], [role="combobox"], [role="radiogroup"], [role="slider"], [role="radio"], [aria-haspopup]',
+      'input, textarea, select, [contenteditable], [role="combobox"], [role="radiogroup"], [role="radio"], [aria-haspopup]',
     )) {
       if (c.closest('.field') !== root) continue;
       if (id) c.setAttribute('aria-describedby', id);
