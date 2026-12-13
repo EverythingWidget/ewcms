@@ -193,10 +193,10 @@ test('a partial list of files never deletes the ones it leaves out', () => {
 
 test('a value cleared and typed back is not unsaved, whatever the key order', () => {
   const store = loaded({
-    [P]: { version: 1, kind: 'page', id: 'pag-home', title: 'Home', sections: [] },
+    [P]: { version: 1, kind: 'page', id: 'pag-home', curtainText: 'Home', sections: [] },
   });
-  store.remove(P, '/title');
-  store.set(P, '/title', 'Home');
+  store.remove(P, '/curtainText');
+  store.set(P, '/curtainText', 'Home');
   assert.deepEqual(store.dirtyFiles(), []);
   assert.equal(store.changeCount(), 0);
   assert.deepEqual(store.changes(P), []);

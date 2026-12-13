@@ -154,7 +154,7 @@ test('save: rejects bad shapes and writes nothing', () => {
   const root = tree();
   const before = read(root, 'pages/pag-t041.json');
   const r = save(root, {
-    'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041', title: 'New' },
+    'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041' },
     'animations.json': [],
   });
   assert.equal(r.status, 400);
@@ -171,7 +171,7 @@ test('save: writes every file, formatted, with no temporary files left', () => {
   let writes = 0;
   const r = save(
     root,
-    { 'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041', title: 'New' } },
+    { 'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041' } },
     () => writes++,
   );
   assert.equal(r.status, 200);
@@ -179,7 +179,7 @@ test('save: writes every file, formatted, with no temporary files left', () => {
   assert.equal(writes, 1);
   assert.equal(
     read(root, 'pages/pag-t041.json'),
-    '{ "version": 1, "kind": "page", "id": "pag-t041", "title": "New" }\n',
+    '{ "version": 1, "kind": "page", "id": "pag-t041" }\n',
   );
   assert.deepEqual(fs.readdirSync(path.join(root, 'content/en', 'pages')), ['pag-t041.json']);
 });
@@ -396,7 +396,7 @@ test('draft: pages render the unsaved edits; only existing, valid files; {} clea
               {
                 id: 'wdg-aaaa',
                 type: 'text',
-                text: 'Draft',
+                body: [{ style: 'paragraph', text: [{ t: 'Draft' }] }],
                 layout: { base: { col: 1, span: 24, row: 1 } },
               },
             ],
@@ -412,14 +412,14 @@ test('draft: pages render the unsaved edits; only existing, valid files; {} clea
   assert.deepEqual(r.body.files, ['pages/pag-t041.json']);
   assert.deepEqual(r.body.skipped, ['animations.json', 'pages/pag-nope.json']);
   const home = (session) => loadContent(root, draftsFor(drafts, session)).pages.home;
-  assert.equal(home('tab-a').sections[0].widgets[0].text, 'Draft');
+  assert.equal(home('tab-a').sections[0].widgets[0].body[0].text[0].t, 'Draft');
   // only that session's preview: no marker, another tab or an unknown one get the saved file
   const saved = { version: 1, kind: 'page', id: 'pag-t041' };
   for (const s of [null, undefined, 'tab-b', '__proto__', 'constructor'])
     assert.deepEqual(home(s), saved);
   // another tab's drafts leave tab-a's alone
   draftOp(root, drafts, {}, 'tab-b');
-  assert.equal(home('tab-a').sections[0].widgets[0].text, 'Draft');
+  assert.equal(home('tab-a').sections[0].widgets[0].body[0].text[0].t, 'Draft');
   draftOp(root, drafts, {}, 'tab-a');
   assert.deepEqual(drafts, {});
   assert.equal(draftOp(root, drafts, null, 'tab-a').status, 400);

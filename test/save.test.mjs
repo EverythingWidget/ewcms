@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 
 const FILE = 'pages/pag-home.json';
-const page = () => ({ version: 1, kind: 'page', id: 'pag-a', title: 'A', sections: [] });
+const page = () => ({ version: 1, kind: 'page', id: 'pag-a', sections: [] });
 
 test('an edit made while a Save runs stays unsaved', () => {
   const store = createStore();

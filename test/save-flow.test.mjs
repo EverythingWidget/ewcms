@@ -17,7 +17,7 @@ import { fakeBridge, fakeData, memoryStorage, wait } from './helpers/editor-fake
 const PAGE = 'pages/pag-home.json';
 const files = () => ({
   [SITE]: { version: 1, name: 'Site', email: 'a@example.com' },
-  [PAGE]: { version: 1, kind: 'page', id: 'pag-home', title: 'Home', sections: [] },
+  [PAGE]: { version: 1, kind: 'page', id: 'pag-home', curtainText: 'Home', sections: [] },
 });
 
 function setup({ fail = null, storage = memoryStorage() } = {}) {
@@ -42,10 +42,10 @@ function setup({ fail = null, storage = memoryStorage() } = {}) {
 
 test('a save sends the unsaved files, marks them saved, and says so', async () => {
   const { store, data, flow } = setup();
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   assert.equal(await flow.save(), true);
   assert.deepEqual(Object.keys(data.saved[0]), [PAGE]);
-  assert.equal(data.saved[0][PAGE].title, 'Welcome');
+  assert.equal(data.saved[0][PAGE].curtainText, 'Welcome');
   assert.deepEqual(store.dirtyFiles(), []);
   assert.equal(ui.saving, false);
   assert.match(ui.status, /^Saved 1 file · /);
@@ -59,7 +59,7 @@ test('nothing unsaved: a save is a no-op that succeeds; a quiet save shows no to
   const { store, data, flow } = setup();
   assert.equal(await flow.save(), true);
   assert.deepEqual(data.saved, []);
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   await flow.save({ quiet: true });
   assert.equal(data.saved.length, 1);
   assert.deepEqual(toasts, []);
@@ -69,7 +69,7 @@ test('the badge: Saved is set before the store announces the save, and follows w
   const { store, flow } = setup();
   const seen = [];
   store.on(() => seen.push(ui.saved));
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   seen.length = 0;
   ui.saved = false;
   await flow.save();
@@ -84,19 +84,19 @@ test('a save waits for edits on their way to the store (Add widget is one), and 
   const slow = new Promise((r) => (release = r));
   editComing(async () => {
     await slow;
-    store.set(PAGE, '/title', 'Added late');
+    store.set(PAGE, '/curtainText', 'Added late');
   });
   const saving = flow.save();
   await wait(10);
   assert.equal(data.saved.length, 0, 'nothing sent while the edit is on its way');
   release();
   await saving;
-  assert.equal(data.saved[0][PAGE].title, 'Added late');
+  assert.equal(data.saved[0][PAGE].curtainText, 'Added late');
 });
 
 test('a failed save opens the Save failed window (no toast) and keeps the edits unsaved', async () => {
   const { store, flow } = setup({ fail: 'disk full' });
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   assert.equal(await flow.save(), false);
   assert.equal(isOpen('saveFailed'), true);
   assert.deepEqual(argsOf('saveFailed'), { message: 'disk full', files: [PAGE] });
@@ -107,7 +107,7 @@ test('a failed save opens the Save failed window (no toast) and keeps the edits 
 
 test('a save while another runs does nothing; a good save closes the failed window', async () => {
   const { store, data, flow } = setup({ fail: 'offline' });
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   await flow.save();
   assert.equal(isOpen('saveFailed'), true);
   data.fail = null;
@@ -142,7 +142,7 @@ test('the copy of unsaved edits: written after an edit, gone after a save that l
   const key = draftKey('http://test', 'Site');
   flow.offerDraft([]);
   flow.keepCopy();
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   await wait(20);
   assert.deepEqual(Object.keys(readDraft(storage, key).files), [PAGE]);
   await flow.save();
@@ -153,7 +153,7 @@ test('a failed save keeps the copy, so a reload cannot lose the edits', async ()
   const { store, storage, flow } = setup({ fail: 'offline' });
   const key = draftKey('http://test', 'Site');
   flow.offerDraft([]);
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   await flow.save();
   assert.deepEqual(Object.keys(readDraft(storage, key).files), [PAGE]);
 });
@@ -163,7 +163,7 @@ test('a copy left by an earlier session is offered; Restore puts the edits back,
   const key = draftKey('http://test', 'Site');
   const first = setup({ storage });
   first.flow.offerDraft([]);
-  first.store.set(PAGE, '/title', 'Unsaved title');
+  first.store.set(PAGE, '/curtainText', 'Unsaved title');
   first.flow.flushDraft();
   assert.ok(readDraft(storage, key));
 
@@ -172,7 +172,7 @@ test('a copy left by an earlier session is offered; Restore puts the edits back,
   restore.flow.offerDraft([], { afterRestore: () => restored++ });
   assert.equal(isOpen('unsavedEdits'), true);
   argsOf('unsavedEdits').onrestore();
-  assert.equal(restore.store.current[PAGE].title, 'Unsaved title');
+  assert.equal(restore.store.current[PAGE].curtainText, 'Unsaved title');
   assert.equal(restored, 1);
   assert.equal(toasts.at(-1).text, 'Unsaved edits restored');
   closeDialog('unsavedEdits');
@@ -181,7 +181,7 @@ test('a copy left by an earlier session is offered; Restore puts the edits back,
   discard.flow.offerDraft([]);
   argsOf('unsavedEdits').ondiscard();
   assert.equal(readDraft(storage, key), null);
-  assert.equal(discard.store.current[PAGE].title, 'Home');
+  assert.equal(discard.store.current[PAGE].curtainText, 'Home');
   closeDialog('unsavedEdits');
 });
 
@@ -196,15 +196,15 @@ test('edits the dev server kept across a reload: no copy is offered on top of th
 
 test('a change on disk made outside the editor reloads the content; unsaved edits stay on top', async () => {
   const { store, bridge, data, flow } = setup();
-  store.set(PAGE, '/title', 'My edit');
+  store.set(PAGE, '/curtainText', 'My edit');
   data.load = async () => ({
-    files: { ...files(), [PAGE]: { ...files()[PAGE], subtitle: 'Changed on disk' } },
+    files: { ...files(), [PAGE]: { ...files()[PAGE], view: 'album' } },
     from: 'test',
   });
   flow.onDiskChange({ content: true, external: true });
   await wait(60);
-  assert.equal(store.current[PAGE].title, 'My edit');
-  assert.equal(store.current[PAGE].subtitle, 'Changed on disk');
+  assert.equal(store.current[PAGE].curtainText, 'My edit');
+  assert.equal(store.current[PAGE].view, 'album');
   assert.equal(toasts.at(-1).text, 'Changed on disk');
   assert.equal(bridge.called('reload').length, 1);
 });
@@ -218,7 +218,7 @@ test("the editor's own writes to disk are not a change: nothing reloads", async 
 
 test('only save sends content: the other calls the editor makes read', async () => {
   const { store, data, flow } = setup();
-  store.set(PAGE, '/title', 'Welcome');
+  store.set(PAGE, '/curtainText', 'Welcome');
   await flow.loadSite();
   await flow.refreshStatus();
   assert.deepEqual(data.saved, []);
@@ -269,7 +269,7 @@ test('a site renamed and saved: the copy of later edits is kept under the new na
   await flow.save();
   store.set(SITE, '/name', 'Renamed');
   await flow.save();
-  store.set(PAGE, '/title', 'After the rename');
+  store.set(PAGE, '/curtainText', 'After the rename');
   flow.flushDraft();
   assert.deepEqual(Object.keys(readDraft(storage, draftKey('http://test', 'Renamed')).files), [
     PAGE,
@@ -279,15 +279,15 @@ test('a site renamed and saved: the copy of later edits is kept under the new na
 
 test('a save sends what a delayed field was still waiting to commit', async () => {
   const { store, data, flow } = setup();
-  const typing = commitDelay(600, (v) => store.set(PAGE, '/title', v));
+  const typing = commitDelay(600, (v) => store.set(PAGE, '/curtainText', v));
   typing.push('Typed just now');
   assert.equal(await flow.save(), true);
-  assert.equal(data.saved[0][PAGE].title, 'Typed just now');
+  assert.equal(data.saved[0][PAGE].curtainText, 'Typed just now');
 });
 
 test('a file deleted on disk while it had unsaved edits is dropped from the editor, with a warning', async () => {
   const { store, data, flow } = setup();
-  store.set(PAGE, '/title', 'My edit');
+  store.set(PAGE, '/curtainText', 'My edit');
   data.load = async () => ({ files: { [SITE]: files()[SITE] }, from: 'test' });
   flow.onDiskChange({ content: true, external: true });
   await wait(60);
