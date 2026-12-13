@@ -152,3 +152,79 @@ test('publish: a file created after the checked list was taken is not in the com
   );
   assert.equal(git(repo, 'status', '--porcelain'), '?? late-file.txt');
 });
+
+// #152: publish refuses content that fails `ewcms check`, before anything is staged or committed.
+const page = (id, extra = {}) =>
+  JSON.stringify({ version: 1, kind: 'page', id, sections: [], ...extra }) + '\n';
+
+function contentRepo() {
+  const dir = tempDir('publish-check-');
+  const origin = path.join(dir, 'origin.git');
+  const repo = path.join(dir, 'repo');
+  git(dir, 'init', '-q', '--bare', '-b', 'main', origin);
+  git(dir, 'init', '-q', '-b', 'main', repo);
+  write(repo, 'content/en/pages/pag-home.json', page('pag-home'));
+  write(repo, 'content/en/pages/pag-about.json', page('pag-about'));
+  write(repo, 'content/en/pages/pag-nfnd.json', page('pag-nfnd'));
+  write(
+    repo,
+    'content/routes.json',
+    '{ "version": 1, "routes": { "/": "pag-home", "/about/": "pag-about", "/404/": "pag-nfnd" }, "redirects": [] }\n',
+  );
+  write(repo, 'theme/tokens.scss', '$accent: red;\n');
+  git(repo, 'add', '.');
+  git(repo, 'commit', '-qm', 'init');
+  git(repo, 'remote', 'add', 'origin', origin);
+  git(repo, 'push', '-q', '-u', 'origin', 'main');
+  return { repo, origin, head: git(origin, 'rev-parse', 'main') };
+}
+
+const unchanged = (repo, origin, head) => {
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), head, 'nothing committed');
+  assert.equal(git(repo, 'diff', '--cached', '--name-only'), '', 'nothing staged');
+  assert.equal(git(origin, 'rev-parse', 'main'), head, 'remote unchanged');
+};
+
+test('publish: an unparsable page is refused, naming the file; nothing committed or pushed', async () => {
+  const { repo, origin, head } = contentRepo();
+  write(repo, 'content/en/pages/pag-about.json', '{ "version": 1, "sections": [,,');
+  write(repo, 'theme/tokens.scss', '$accent: blue;\n');
+  const r = await publish(repo, 'Broken page');
+  assert.equal(r.status, 409, JSON.stringify(r.body));
+  assert.match(r.body.error, /^Not published: /);
+  assert.match(r.body.error, /content\/en\/pages\/pag-about\.json: invalid JSON/);
+  unchanged(repo, origin, head);
+});
+
+test('publish: a content problem is refused with the check message', async () => {
+  const { repo, origin, head } = contentRepo();
+  write(
+    repo,
+    'content/en/pages/pag-about.json',
+    JSON.stringify({
+      version: 1,
+      kind: 'page',
+      id: 'pag-about',
+      sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'text', body: [], colour: 'red' }] }],
+    }),
+  );
+  const r = await publish(repo, 'Unknown key');
+  assert.equal(r.status, 409, JSON.stringify(r.body));
+  assert.match(r.body.error, /^Not published: /);
+  assert.match(r.body.error, /content\/en\/pages\/pag-about\.json: .*"colour" is not a Text setting/);
+  unchanged(repo, origin, head);
+});
+
+test('publish: clean content publishes, and only the changed files are committed', async () => {
+  const { repo, origin, head } = contentRepo();
+  write(repo, 'content/en/pages/pag-about.json', page('pag-about', { curtainText: 'About us' }));
+  write(repo, 'theme/tokens.scss', '$accent: blue;\n');
+  const r = await publish(repo, 'Clean');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.notEqual(git(origin, 'rev-parse', 'main'), head);
+  assert.deepEqual(git(origin, 'show', '--name-only', '--format=', 'main').split('\n').sort(), [
+    'content/en/pages/pag-about.json',
+    'theme/tokens.scss',
+  ]);
+  assert.match(git(origin, 'show', 'main:content/en/pages/pag-about.json'), /About us/);
+});
