@@ -147,4 +147,5 @@ export {
   LINE_CONTRAST,
   contrastResults,
   contrastWarnings,
+  usedRoleColors,
 } from './contrast.js';

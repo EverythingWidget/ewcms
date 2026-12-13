@@ -8,7 +8,7 @@ import { detailsProblems } from './details.js';
 import { styleProblems } from './item-style.js';
 import { linkProblems } from '../../render/layout/links.js';
 import { MAX_MIN_ROWS } from '../../render/layout/index.js';
-import { isId } from '../../render/layout/ids.js';
+import { isId, idWant } from '../../render/layout/ids.js';
 import { isTemplateRef, PRESET_FROM } from '../../render/files.js';
 import { widgetType } from '../index.js';
 import { isSegments } from '../../render/layout/segments.js';
@@ -102,7 +102,7 @@ function previewProblems(p) {
 function itemSectionProblems(s) {
   const out = [];
   const at = 'sections.0';
-  if (!isId(s.id, 'sec')) out.push(`${at}.id must be a section id like "sec-k3x9"`);
+  if (!isId(s.id, 'sec')) out.push(`${at}.id must be ${idWant('sec', s.id)}`);
   for (const k of Object.keys(s))
     if (!['id', 'height', 'rows', 'widgets'].includes(k))
       out.push(
@@ -186,7 +186,7 @@ function checkTemplateWidget(w, at) {
   const def = widgetType(w.type);
   if (def?.templateOnly) {
     out.push(...(def.check?.(w, at) || []));
-    if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be a widget id like "wdg-7qpa"`);
+    if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be ${idWant('wdg', w.id)}`);
     // its place has a height as any widget's (Rows: an item at least that tall): the one check
     out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
     const keys = def.inTemplate?.keys || [];
@@ -208,7 +208,7 @@ function checkTemplateWidget(w, at) {
   out.push(...(def.inTemplate?.check?.(w, at) || []));
   // on the grid, as a page's widget: the one grid check (layout, size, aspect, layer, box,
   // place, scale, config.enabled)
-  if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be a widget id like "wdg-7qpa"`);
+  if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be ${idWant('wdg', w.id)}`);
   out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
   if (w.role !== undefined && (typeof w.role !== 'string' || !ROLE.test(w.role)))
     out.push(`${at}.role must be a name in lowercase letters, digits and "-"`);

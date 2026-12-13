@@ -450,7 +450,7 @@ export const list = {
       // or the browser splits the nested <a> and breaks the item's grid (#82)
       const url = ownLink
         ? hrefOf(ctx, ownLink, 'a List item') || ''
-        : itemHrefLink
+        : link && itemHrefLink
           ? itemHref(ctx, source, item)
           : '';
       // the stretched link (#83): the item is a div; one real <a class="li__link"> inside it

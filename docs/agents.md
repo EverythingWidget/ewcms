@@ -536,7 +536,7 @@ when the page copies another) ([seo.md](seo.md)).
 | `"x" is not a theme setting (...)`                                   | remove the key, or rename it to one of the listed keys        |
 | `"enabled" is the default (true): leave it out`                      | delete that key                                               |
 | `"config.link" must be a link: { "page" }, { "item" } or { "href" }` | write the link as an object                                   |
-| `"id" must be a widget id like "wdg-7qpa"`                           | give it an id: `wdg-` and 4 to 12 lowercase letters or digits |
+| `"id" must be a widget id like "wdg-7qpa": it is too short (3, needs 4 to 12)` | give it an id: `wdg-` and 4 to 12 lowercase letters or digits; after the colon the message says why: missing, wrong prefix, too short, too long or bad characters |
 | `"name" must be a string`                                            | write the value as text in quotes                             |
 | `[{ "property": "name" }] now (not { "field" })`                     | replace `field` with `property`                               |
 | `"x" is not a ... setting (...): did you mean "y"?`                  | rename the key to `y`                                         |

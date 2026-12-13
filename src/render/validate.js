@@ -37,7 +37,7 @@ import { checkSchema } from './schemas.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
 import { COLS, HEIGHTS, MAX_MIN_ROWS, WIDTHS, nameProblems, sectionAnchor } from './layout/index.js';
 import { linkProblems } from './layout/links.js';
-import { isId } from './layout/ids.js';
+import { isId, idWant } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
 import { checkMotion } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
@@ -154,7 +154,7 @@ function checkDoc(file, d) {
   // its own palette (the page's Style tab: colors.js pagePaletteOf); left out, the site's
   out.push(...checkPagePalette(d.palette));
   // its stable id: what links point at (its folder, the URL, can change)
-  if (!isId(d.id, 'pag')) out.push('"id" must be a page id like "pag-k3x9"');
+  if (!isId(d.id, 'pag')) out.push(`"id" must be ${idWant('pag', d.id)}`);
   // the grid is always COLS (120) columns: not stored
   if (d.grid !== undefined) out.push(`"grid" must be left out: the page grid is always ${COLS}`);
   // its page transition: none (the site's curtain) or { curtain: "off" } (no curtain)
@@ -194,7 +194,7 @@ function checkSynced(d) {
 function checkSyncedRef(s, at) {
   const where = `section ${at + 1}`;
   const out = [];
-  if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be a section id like "sec-k3x9"`);
+  if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be ${idWant('sec', s.id)}`);
   if (!isSyncedId(s.synced))
     out.push(`${where}: "synced" must be a synced section id like "sy-k3x9"`);
   if (s.enabled !== undefined && s.enabled !== false)
@@ -333,7 +333,7 @@ function checkSection(s, at) {
   if (!isObject(s)) return [`${where} must be an object`];
   const out = [];
   const bad = (key, want) => out.push(`${where}: "${key}" must be ${want}`);
-  if (!isId(s.id, 'sec')) bad('id', 'a section id like "sec-k3x9"');
+  if (!isId(s.id, 'sec')) bad('id', idWant('sec', s.id));
   if (s.height !== undefined && !HEIGHTS.includes(s.height))
     bad('height', `one of ${HEIGHTS.join(', ')}`);
   // custom: its minimum rows (only there)
@@ -460,7 +460,7 @@ function checkWidget(widget, where) {
   const name = t ? `${where} (${t.label})` : where;
   const out = [];
   const bad = (key, want) => out.push(`${name}: "${key}" must be ${want}`);
-  if (!isId(widget.id, 'wdg')) bad('id', 'a widget id like "wdg-7qpa"');
+  if (!isId(widget.id, 'wdg')) bad('id', idWant('wdg', widget.id));
   out.push(...gridProblems(widget).map((p) => `${name}: ${p}`));
   out.push(...widgetKeyProblems(widget).map((p) => `${name}: ${p}`));
   // a setting's own check of its value (its declaration's check(value); the Hero's images)

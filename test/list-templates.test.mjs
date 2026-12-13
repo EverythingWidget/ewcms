@@ -386,3 +386,22 @@ test('templatesOp delete: an unused template goes; one a List uses stays (G10)',
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+// a source of its own with no [param] page: the "links go nowhere" warning is said once per source
+const nowhere = (tpl) => ({ ...withTemplate(tpl), sources: { ...base.sources, nowhere: base.sources.projects } });
+
+test('a List whose template is not clickable gives no "links go nowhere" warning for a source with no [param] page; a clickable one does (#157)', () => {
+  const goes = (seen) => seen.some((w) => /no \[param\] page shows source "nowhere": its links go nowhere/.test(w));
+  const quiet = list(
+    { template: 'tpl-ab12' },
+    { source: { mode: 'all', from: 'nowhere' } },
+    nowhere(card({ clickable: false })),
+  );
+  assert.equal(goes(quiet.seen), false, quiet.seen.join('\n'));
+  const loud = list(
+    { template: 'tpl-ab12' },
+    { source: { mode: 'all', from: 'nowhere' } },
+    nowhere(card({ clickable: true })),
+  );
+  assert.equal(goes(loud.seen), true, loud.seen.join('\n'));
+});

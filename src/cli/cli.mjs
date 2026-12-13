@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { ENGINE, enginePath, posixPath, ENGINE_VERSION } from './engine.mjs';
 import { loadSiteConfig, CONFIG_FILE, DEFAULT_SITE_THEME, THEME_META } from './site-config.mjs';
 import { typeFontWarnings } from '../render/layout/type.js';
-import { contrastWarnings } from '../render/colors.js';
+import { contrastWarnings, usedRoleColors } from '../render/colors.js';
 import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
@@ -130,9 +130,10 @@ export async function preview(root, opts = {}) {
 
 /**
  * The site's content checked like the build does: a list of problems ([] = fine). `warnings`
- * collects what isn't a problem (e.g. an unknown widget type).
+ * collects what isn't a problem (e.g. an unknown widget type); `notes` what the check says
+ * beside the problems without counting it (the stage 1 of 2 note).
  */
-export async function checkContentOf(root, { warnings = [] } = {}) {
+export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   const site = loadSiteConfig(root);
   const problems = [];
   // the render module as Node loads it (the registry its checks use) + the site's widgets
@@ -193,11 +194,13 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
       problems.push(err.message);
     }
   }
-  if (problems.length)
-    return [
-      ...problems,
-      'Checks across files (routes, sources, links, properties, animations) run once these are fixed: run the check again then.',
-    ];
+  if (problems.length) {
+    // not a problem: the check shows it as a note and doesn't count it (#157)
+    notes.push(
+      'Stage 1 of 2: checks across files (routes, sources, links, properties, animations) run once these are fixed: run the check again then.',
+    );
+    return problems;
+  }
   const files = readContentDir(root);
   problems.push(...syncedRefProblems(files), ...idClashes(files));
   const routing = routeChecks(files, { complete: true });
@@ -322,7 +325,7 @@ export async function lintSite(root, log = console) {
   if (!stylelint) {
     if (code.scss.length)
       log.warn(
-        `[check] Stylelint is not installed: the theme's SCSS is not linted (${code.scss.length} file${code.scss.length === 1 ? '' : 's'})`,
+        `[check] Stylelint is not installed: the theme's SCSS is not linted (${code.scss.length} file${code.scss.length === 1 ? '' : 's'}); --no-lint skips linting`,
       );
   } else {
     const { default: config } = await import(
@@ -407,7 +410,17 @@ export function themeWarning(site) {
     for (const w of typeFontWarnings(theme.typography, listed))
       out.push(`[check] ${rootRel}/theme.json ${w}`);
     // colors: text against its nearest real background (src/render/colors.js)
-    for (const w of contrastWarnings(theme))
+    // only the role-colour sets the site, header, footer or a section uses (#157)
+    const contentFiles = [];
+    for (const rel of walkJson(site.contentRootDir || '')) {
+      if (rel === 'theme.json') continue;
+      try {
+        contentFiles.push(JSON.parse(fs.readFileSync(path.join(site.contentRootDir, rel), 'utf8')));
+      } catch {
+        // not JSON: the content check names the file
+      }
+    }
+    for (const w of contrastWarnings(theme, usedRoleColors(theme, contentFiles)))
       out.push(`[check] ${rootRel}/theme.json ${w}`);
   } catch {
     // no content/theme.json, or it isn't JSON: checkContent names the file
@@ -456,8 +469,10 @@ export async function check(root, opts = {}) {
     } else console.log(`✓ ${what}`);
   };
   const warnings = [];
-  report('content', await checkContentOf(root, { warnings }));
+  const notes = [];
+  report('content', await checkContentOf(root, { warnings, notes }));
   for (const w of warnings) console.warn(`! ${w}`);
+  for (const n of notes) console.warn(`note: ${n}`);
   const warning = themeWarning(loadSiteConfig(root));
   if (warning) console.warn(warning);
   if (opts.lint !== false) report('lint', await lintSite(root));

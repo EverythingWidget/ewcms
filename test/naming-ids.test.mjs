@@ -46,3 +46,21 @@ test('ids: a page with old-prefix ids fails its check; three-letter ids pass', (
   assert.match(old, /"id" must be a widget id like "wdg-7qpa"/);
 });
 
+
+test('ids: a bad id says why it is wrong (#157)', () => {
+  const page = (pid, sid, wid) => ({
+    version: 1,
+    kind: 'page',
+    id: pid,
+    sections: [{ id: sid, widgets: [lay({ id: wid, type: 'text', body: [] })] }],
+  });
+  const widgetId = (id) => {
+    const p = page('pag-ab12', 'sec-ab12', id);
+    return checkContent('pages/pag-ab12.json', p).join('\n');
+  };
+  assert.match(widgetId('wdg-wkh'), /"id" must be a widget id like "wdg-7qpa": it is too short \(3, needs 4 to 12\)/);
+  assert.match(widgetId('wdg-abcdefghijklm'), /it is too long \(13, needs 4 to 12\)/);
+  assert.match(widgetId('wdg-ab_C'), /it has "_", "C": only lowercase letters and digits/);
+  assert.match(widgetId('btn-abcd'), /it starts with "btn-", not "wdg-"/);
+  assert.deepEqual(checkContent('pages/pag-ab12.json', page('pag-ab12', 'sec-ab12', 'wdg-abcd')), []);
+});

@@ -15,13 +15,13 @@ const read = (root, f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')
 const write = (root, f, d) => fs.writeFileSync(path.join(root, f), JSON.stringify(d, null, 2));
 
 /** A scratch copy of the guide's site with one file changed. */
-async function broken(file, change) {
+async function broken(file, change, opts) {
   const root = tempDir('agent-guide-');
   fs.cpSync(GUIDE, root, { recursive: true });
   const d = read(root, file);
   change(d);
   write(root, file, d);
-  return checkContentOf(root);
+  return checkContentOf(root, opts);
 }
 
 test('agent guide: the example site passes the content check', async () => {
@@ -74,7 +74,7 @@ const mistakes = [
     'missing id',
     HOME,
     (d) => delete d.sections[0].id,
-    /^content\/en\/pages\/pag-home\.json: section 1: "id" must be a section id like "sec-k3x9"$/,
+    /^content\/en\/pages\/pag-home\.json: section 1: "id" must be a section id like "sec-k3x9": it is missing$/,
   ],
   [
     'wrong type',
@@ -186,14 +186,13 @@ for (const [name, file, change, expected, refused] of cases)
   });
 
 test('agent guide: a stored default does not hide the other problems in its file', async () => {
+  const notes = [];
   const problems = await broken(HOME, (d) => {
     d.sections[0].enabled = true;
     d.sections[0].widgets[0].titel = 'x';
-  });
+  }, { notes });
   assert.ok(problems.some((p) => /section 1: "enabled" is the default/.test(p)), problems.join('\n'));
   assert.ok(problems.some((p) => /"titel" is not a Text setting/.test(p)), problems.join('\n'));
-  assert.ok(
-    problems.some((p) => /Checks across files .* run once these are fixed/.test(p)),
-    'says once that the checks across files wait',
-  );
+  assert.equal(notes.length, 1, 'says once, as a note, that the checks across files wait');
+  assert.match(notes[0], /Stage 1 of 2: checks across files .* run once these are fixed/);
 });

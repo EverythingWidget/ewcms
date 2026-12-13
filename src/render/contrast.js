@@ -141,7 +141,7 @@ export function contrastResults(theme, name, { template = null } = {}) {
  * it sets (all its text when it sets a Background: its items' one fill), not for what it leaves
  * to the section.
  */
-export function contrastWarnings(theme) {
+export function contrastWarnings(theme, used = null) {
   if (!ownPaletteOf(theme) && !isObject(theme?.roleColors)) return [];
   const out = [];
   const label = (k) => roleOf(k)?.label || k;
@@ -155,7 +155,9 @@ export function contrastWarnings(theme) {
       );
     }
   };
+  // only the role-colour sets something uses, when the caller knows them (#157)
   for (const name of ROLE_COLORS_NAMES) {
+    if (used && !used.has(name)) continue;
     const where = `roleColors.${name}`;
     say(where, contrastResults(theme, name));
     for (const id of templateIds(theme)) {
@@ -170,4 +172,22 @@ export function contrastWarnings(theme) {
     }
   }
   return out;
+}
+
+/**
+ * The role-colour sets a site uses (#157): the site's own (theme.json roleColorsName), and every
+ * "roleColorsName" in its content files (the header, and sections of pages, the footer, synced
+ * sections and templates). files: the parsed content files.
+ */
+export function usedRoleColors(theme, files = []) {
+  const used = new Set([siteRoleColorsOf(theme)]);
+  const visit = (v) => {
+    if (Array.isArray(v)) v.forEach(visit);
+    else if (isObject(v)) {
+      if (ROLE_COLORS_NAMES.includes(v.roleColorsName)) used.add(v.roleColorsName);
+      Object.values(v).forEach(visit);
+    }
+  };
+  files.forEach(visit);
+  return used;
 }

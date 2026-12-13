@@ -183,3 +183,34 @@ test('one name per concept: every --color-* and --smart-* in the engine comes fr
   const css = roleColorsCss({ roleColors: { dark: { textStyles: { label: 4 } } } });
   for (const m of css.matchAll(/--(?:color|smart)-[a-z-]+(?=:)/g)) assert.ok(known.has(m[0]), m[0]);
 });
+
+test('check: contrast warnings only for role-colour sets the site, header or a section uses (#157)', async () => {
+  const { themeWarning } = await import('../src/cli/cli.mjs');
+  const { loadSiteConfig } = await import('../src/cli/site-config.mjs');
+  const { tempDir } = await import('./helpers/temp-dir.mjs');
+  const fs = (await import('node:fs')).default;
+  const path = (await import('node:path')).default;
+  const root = tempDir('contrast-used-');
+  const guide = new URL('./fixtures/agent-guide/', import.meta.url).pathname;
+  fs.cpSync(guide, root, { recursive: true });
+  const rd = (f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+  const wr = (f, d) => fs.writeFileSync(path.join(root, f), JSON.stringify(d, null, 2));
+  // dark (the site's) and light (a section's) fail; accent is used by nothing
+  wr('content/theme.json', {
+    ...rd('content/theme.json'),
+    roleColorsName: 'dark',
+    roleColors: {
+      dark: { background: 5, text: 4 },
+      light: { background: 5, text: 4 },
+      accent: { background: 5, text: 4 },
+    },
+  });
+  const home = rd('content/en/pages/pag-home.json');
+  home.sections[0].roleColorsName = 'light';
+  wr('content/en/pages/pag-home.json', home);
+  const said = String(themeWarning(loadSiteConfig(root))).split('\n');
+  const sets = said.filter((m) => /has contrast/.test(m)).map((m) => /roleColors\.(\w+)/.exec(m)?.[1]);
+  assert.ok(sets.includes('dark'), said.join('\n'));
+  assert.ok(sets.includes('light'), said.join('\n'));
+  assert.ok(!sets.includes('accent'), said.join('\n'));
+});

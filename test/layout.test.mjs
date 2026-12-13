@@ -291,7 +291,7 @@ test('validation: the layout, then each widget against its type', () => {
   assert.deepEqual(problems([3]), ['section 1 must be an object']);
   assert.deepEqual(problems([{ id: 'sec-aaaa' }]), ['section 1: "widgets" must be a list']);
   assert.deepEqual(problems([{ id: 'x', widgets: [] }]), [
-    'section 1: "id" must be a section id like "sec-k3x9"',
+    'section 1: "id" must be a section id like "sec-k3x9": it has no "sec-" prefix',
   ]);
   assert.deepEqual(problems([ok({ height: 'tall', width: 'wide' })]), [
     'section 1: "height" must be one of custom, auto, third, half, full',
