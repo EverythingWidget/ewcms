@@ -56,13 +56,16 @@ const require = createRequire(import.meta.url);
 const cache = new Map();
 // what the answer depends on besides ewcms.config.mjs: site.json lang and which language
 // folders exist, so a running dev server follows a renamed folder or a changed lang (#159)
-const text = (file) => {
+// site.json's stat (mtime, ctime, size, inode): a changed lang changes it, and no read is added
+// to a save (test/save-reads.test.mjs)
+function siteStat(file) {
   try {
-    return fs.readFileSync(file, 'utf8');
+    const st = fs.statSync(file);
+    return [st.mtimeMs, st.ctimeMs, st.size, st.ino].join(':');
   } catch {
     return '';
   }
-};
+}
 function langStamp(root) {
   const contentRoot = path.join(root, path.dirname(DEFAULTS.contentDir));
   let dirs = [];
@@ -71,7 +74,7 @@ function langStamp(root) {
   } catch {
     // no content folder yet
   }
-  return text(path.join(contentRoot, 'site.json')) + '|' + dirs.join(',');
+  return siteStat(path.join(contentRoot, 'site.json')) + '|' + dirs.join(',');
 }
 const posix = (p) => p.split(path.sep).join('/');
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
