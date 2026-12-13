@@ -1,9 +1,8 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// #101, #104: deleting or duplicating a widget never moves any other widget, in either view. The
-// rules (which widget is freed at which row, where a copy goes, desktop and phone) are in
-// test/follower-rows.test.mjs and test/add-widget.test.mjs; these checks need a browser: with the
-// preview on Phone, the Desktop rows are read from the hidden copy of the page, and they come out
-// right (nothing jumps after a delete, a duplicate lands beside its original on both views).
+// #101, #104: deleting a widget never moves any other widget, in either view. The rules (which
+// widget is freed at which row, where a copy goes, desktop and phone) are in
+// test/follower-rows.test.mjs and test/auto-follow.test.mjs; this check needs a browser: with the
+// preview on Phone, every remaining widget is shown where it was, on Desktop and on Phone.
 /* global document, getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,8 +55,21 @@ async function switchView(p, view) {
   );
 }
 
+// the preview has finished measuring (rows.js data-measured: fonts loaded, rows flowed at this
+// width; #133), so a "before" reading is never taken while it still measures
+async function measured(p) {
+  await previewFrame(p).waitForFunction(() => {
+    const view = document.querySelector('[data-router-view]');
+    return (
+      !!view &&
+      view.getAttribute('data-measured') === String(Math.round(view.getBoundingClientRect().width))
+    );
+  });
+}
+
 // the rows once the preview has measured them: the same twice in a row (or, with `want`, equal to it)
 async function settledRows(p, want, ids) {
+  await measured(p);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   let last = await shownRows(p, ids);
   const end = Date.now() + 10000;
@@ -109,38 +121,6 @@ test('deleting a leader with the preview on Phone: every remaining widget stays 
         if (id === 'wdg-ab0h') assert.equal(id in after[view], false, 'it is deleted');
         else assert.equal(after[view][id], before[view][id], `${id} stays where it was shown (${view})`);
       }
-    }
-  } finally {
-    await context.close();
-  }
-});
-
-test('duplicating a widget with the preview on Phone: the copy is 2 rows below its original on Desktop and on Phone, no other widget moves', { timeout: 120000 }, async () => {
-  const browser = await sharedBrowser();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1500 } });
-  const p = await context.newPage();
-  try {
-    await p.goto(dev.url + '/about/?edit&at=page');
-    await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-    await p.locator('[data-widget-row="wdg-ab0h"]').waitFor();
-    const before = await bothViews(p, 'Phone');
-    const known = await previewFrame(p).evaluate(() => [...document.querySelectorAll('[data-widget]')].map((el) => el.dataset.widget));
-    await p.locator('[data-widget-row="wdg-ab0h"] button').first().click();
-    await p.locator('button[aria-label^="Duplicate"]').first().click();
-    // the preview draws the copy: a widget it didn't have
-    let copy;
-    for (const end = Date.now() + 15000; !copy && Date.now() < end; ) {
-      const ids = await previewFrame(p)
-        .evaluate(() => [...document.querySelectorAll('[data-widget]')].map((el) => el.dataset.widget))
-        .catch(() => known);
-      copy = ids.find((id) => !known.includes(id));
-      if (!copy) await p.waitForTimeout(100); // polling interval, not a wait for a result
-    }
-    assert.ok(copy, 'the copy is in the preview');
-    const after = await bothViews(p, 'Phone', undefined, [...SECTION, copy]);
-    for (const view of ['Desktop', 'Phone']) {
-      for (const id of SECTION) assert.equal(after[view][id], before[view][id], `${id} stays where it was shown (${view})`);
-      assert.equal(after[view][copy], before[view]['wdg-ab0h'] + 2, `the copy is 2 rows below its original (${view})`);
     }
   } finally {
     await context.close();

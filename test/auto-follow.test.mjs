@@ -1,6 +1,7 @@
 /** Auto-follow: a flush drop or resize writes { to, gap: 0 }; never on load (see auto-follow-guard). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   autoFollowLink,
   isFlushUnder,
@@ -12,6 +13,7 @@ import { flat, lay } from '../scripts/test-layout.mjs';
 import { createStore } from '../src/editor/store.js';
 import {
   addWidget,
+  duplicateWidgets,
   linkWidget,
   moveWidgetTo,
   moveWidgets,
@@ -263,4 +265,31 @@ test('moveWidgetTo: a widget moved to another section follows the lowest widget 
   assert.equal(flat(s0.widgets[0]).link, undefined);
   moveWidgetTo(store, F, 1, 1, 2, 0);
   assert.equal(flat(store.current[F].sections[2].widgets[0]).link, undefined);
+});
+
+// #101, #104 (moved from delete-jump-101.browser, #133): duplicating a widget with the preview on
+// Phone puts the copy 2 rows below its original on Desktop and on Phone, and moves no other
+// widget. The About section of fixture site-b; `shown` hands the editor the rows the preview
+// shows, a few rows lower than the stored heights settle them.
+test('duplicating a widget: the copy is 2 rows below where its original is shown, on Desktop and on Phone, and no other widget moves', () => {
+  const page = JSON.parse(
+    readFileSync(new URL('./fixtures/site-b/content/en/pages/pag-lyos.json', import.meta.url), 'utf8'),
+  );
+  const store = load(page.sections[0].widgets);
+  const shownOf = (phone) =>
+    Object.fromEntries(
+      [...settledAreas(widgetsOf(store), phone).entries()].map(([id, a]) => [id, { row: a.row + (phone ? 2 : 3), rows: a.rows }]),
+    );
+  const shown = { shown: shownOf(false), shownPhone: shownOf(true) };
+  const layouts = () => Object.fromEntries(widgetsOf(store).map((w) => [w.id, structuredClone(w.layout)]));
+  const before = layouts();
+  const [copy] = duplicateWidgets(store, F, 0, ['wdg-ab0h'], shown);
+  assert.ok(copy && copy !== 'wdg-ab0h', 'a copy with a new id');
+  const made = widgetsOf(store).find((w) => w.id === copy);
+  assert.equal(flat(made).pos.row, shown.shown['wdg-ab0h'].row + 2, 'the copy is 2 rows below its original (Desktop)');
+  assert.equal(flat(made).phone.row, shown.shownPhone['wdg-ab0h'].row + 2, 'the copy is 2 rows below its original (Phone)');
+  assert.equal(flat(made).link, undefined, 'the copy is free');
+  const after = layouts();
+  delete after[copy];
+  assert.deepEqual(after, before, 'no other widget moves');
 });

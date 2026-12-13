@@ -46,11 +46,23 @@ function flowAll(root = document) {
  */
 export function watchRows(view, { onchange = () => {} } = {}) {
   let raf = 0;
+  // #133: the view says it is measured (data-measured, its width) once its rows are flowed
+  // after the fonts loaded; a flow still to come takes that back
+  const fonts = document.fonts;
+  let fontsDone = !fonts;
+  const width = () => String(Math.round(view.getBoundingClientRect().width));
+  const measured = (on) => {
+    if (on && fontsDone) view.setAttribute('data-measured', width());
+    else view.removeAttribute('data-measured');
+  };
   const later = () => {
+    measured(false);
     if (raf) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
-      if (flowAll(view)) onchange();
+      const changed = flowAll(view);
+      measured(!document.documentElement.hasAttribute('data-flow-hold'));
+      if (changed) onchange();
     });
   };
   const ro = new ResizeObserver(later);
@@ -65,13 +77,27 @@ export function watchRows(view, { onchange = () => {} } = {}) {
   // frame flows the final size
   const onresize = later;
   flowAll(view);
+  measured(true);
   observe();
   window.addEventListener('resize', onresize);
-  document.fonts?.ready.then(later);
+  fonts?.ready.then(() => {
+    fontsDone = true;
+    later();
+  });
+  // a font that starts loading later (a style the editor switches to) is measured again
+  fonts?.addEventListener('loading', () => {
+    fontsDone = false;
+    measured(false);
+  });
+  fonts?.addEventListener('loadingdone', () => {
+    fontsDone = true;
+    later();
+  });
   return {
     /** The editor changed sections: flow them now (and watch their new widgets). */
     reflow() {
       const changed = flowAll(view);
+      measured(!document.documentElement.hasAttribute('data-flow-hold'));
       observe();
       return changed;
     },
