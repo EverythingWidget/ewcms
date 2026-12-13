@@ -57,8 +57,10 @@ test('mock.mjs records the PID of the dev server it starts, in a git-ignored fil
 });
 
 // #85: one standing git clone per agent. A local bare "origin" with main, and clones made by mock-copy.
-function mockWorld() {
+function mockWorld(t) {
   const tmp = tempDir('mock-copy-');
+  // #142: removed when this test ends, also when it fails or times out; afterAll alone misses killed runs
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const origin = path.join(tmp, 'origin.git');
   const repo = path.join(tmp, 'repo');
   // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them, or the temp repo's
@@ -73,11 +75,16 @@ function mockWorld() {
   git(repo, 'init', '-q', '-b', 'main');
   git(repo, 'config', 'user.email', 't@t');
   git(repo, 'config', 'user.name', 't');
+  // #142: a tiny local dependency, so bun install makes node_modules and a bun.lock but the clone
+  // stays a handful of files (the real dependency tree is about 16k files, 248 MB per clone)
   fs.writeFileSync(
     path.join(repo, 'package.json'),
-    fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
+    JSON.stringify({ name: 'mock-world', private: true, dependencies: { 'mock-dep': 'file:./dep' } }),
   );
-  fs.copyFileSync(path.join(root, 'bun.lock'), path.join(repo, 'bun.lock'));
+  fs.mkdirSync(path.join(repo, 'dep'));
+  fs.writeFileSync(path.join(repo, 'dep', 'package.json'), '{ "name": "mock-dep", "version": "1.0.0" }\n');
+  // bun.lock as bun install writes it, so a reset without a lockfile change sees no change
+  execFileSync('bun', ['install'], { cwd: repo, stdio: 'ignore' });
   fs.writeFileSync(path.join(repo, 'file.txt'), 'one\n');
   fs.mkdirSync(path.join(repo, 'scripts'));
   fs.copyFileSync(path.join(root, 'scripts/hooks.mjs'), path.join(repo, 'scripts/hooks.mjs'));
@@ -104,8 +111,8 @@ function mockWorld() {
   return { tmp, origin, repo, env, git, run, advance };
 }
 
-test('mock:copy makes a standing clone of origin/main that cannot push, and --check sees main move', () => {
-  const w = mockWorld();
+test('mock:copy makes a standing clone of origin/main that cannot push, and --check sees main move', (t) => {
+  const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   const made = w.run(clone);
   assert.equal(made.code, 0, made.out);
@@ -126,8 +133,8 @@ test('mock:copy makes a standing clone of origin/main that cannot push, and --ch
   assert.match(w.run(clone, '--check').out, /origin\/main moved/);
 });
 
-test('mock:copy reuses the standing clone: no new clone, no install; --reset restores origin/main and keeps node_modules and sandbox/mocks/', () => {
-  const w = mockWorld();
+test('mock:copy reuses the standing clone: no new clone, no install; --reset restores origin/main and keeps node_modules and sandbox/mocks/', (t) => {
+  const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   assert.equal(w.run(clone).code, 0);
   // marks that a re-clone or a fresh install would lose
@@ -170,8 +177,8 @@ test('mock:copy reuses the standing clone: no new clone, no install; --reset res
   assert.match(changed.out, /bun install: lockfile changed/);
 });
 
-test('two standing clones are independent: resetting one leaves the other edits alone', () => {
-  const w = mockWorld();
+test('two standing clones are independent: resetting one leaves the other edits alone', (t) => {
+  const w = mockWorld(t);
   const a = path.join(w.tmp, 'agent-a');
   const b = path.join(w.tmp, 'agent-b');
   assert.equal(w.run(a).code, 0);
@@ -185,8 +192,8 @@ test('two standing clones are independent: resetting one leaves the other edits 
   assert.ok(fs.existsSync(path.join(b, 'new-b.txt')));
 });
 
-test('mock:copy leaves an existing folder that is not a git clone alone', () => {
-  const w = mockWorld();
+test('mock:copy leaves an existing folder that is not a git clone alone', (t) => {
+  const w = mockWorld(t);
   const old = path.join(w.tmp, 'old-archive-copy');
   fs.mkdirSync(old);
   fs.writeFileSync(path.join(old, 'file.txt'), 'old copy\n');
@@ -296,8 +303,8 @@ test('the protocol stays short and its recipe is a real mock: it compiles and im
   }
 });
 
-test('--patch prints the edits and new files of a copy; --apply on a clean copy recreates both', () => {
-  const w = mockWorld();
+test('--patch prints the edits and new files of a copy; --apply on a clean copy recreates both', (t) => {
+  const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   assert.equal(w.run(clone).code, 0);
   fs.writeFileSync(path.join(clone, 'file.txt'), 'edited\n');
@@ -325,8 +332,8 @@ test('--patch prints the edits and new files of a copy; --apply on a clean copy 
   assert.equal(w.run(clone, '--patch').out, patch.out);
 });
 
-test('--patch refuses a binary file with a clear message', () => {
-  const w = mockWorld();
+test('--patch refuses a binary file with a clear message', (t) => {
+  const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   assert.equal(w.run(clone).code, 0);
   fs.writeFileSync(path.join(clone, 'photo.png'), Buffer.from([0x89, 0x50, 0x00, 0x01, 0x02]));
