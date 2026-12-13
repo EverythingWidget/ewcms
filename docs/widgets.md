@@ -20,7 +20,8 @@ hidden).
 | `form`   | a contact form ([contact form](contact-form.md))                                                                                      |
 | `hero`   | the home hero: `title` (one word per line), `eyebrow`, `body`, scattered `images` (`x/y/w` in %, `phone`, `depth`, `layer`)           |
 | `list`   | a list of items, each with a template ([list widget](list-widget.md))                                                                 |
-| `map`, `video`, `embed` | [embeds](embeds-and-cookie-banner.md)                                                                                  |
+| `map`   | a map of `address`: an address or a Google Maps link ([embeds](embeds-and-cookie-banner.md)) |
+| `video`, `embed` | [embeds](embeds-and-cookie-banner.md)                                                                                  |
 
 **Text widget** (`src/render/text.js`): `body` is a list of lines `{ style, list?, text: [runs] }`;
 a style (title, heading, subheading, statement, paragraph, label, small) is a whole line's.

@@ -133,10 +133,11 @@ the stored `--r` / `--rs` / `--rows`. Links reach the page as `data-link="<id> <
 
 ## Phones
 
-Below 760px every section is a **60-column** square grid (`--cell` = width / 60). Nothing
-stacks: a widget without a phone area shows its **desktop area halved** (columns and rows,
-`grid.js` `halfArea`), and its desktop link comes along with the gap halved. Its own
-`layout.phone` overrides that, with its own phone link. 60 is half of 120, so halving is exact.
+Below 760px every section is a **60-column** square grid (`--cell` = width / 60). Widgets
+without a phone layout of their own **stack** there, full width, in reading order (their desktop
+top, then left), each following the one before with 4 rows between them (`grid.js`
+`phoneStack`). A widget with its own `layout.phone` (an area or a phone link set in the phone
+view) keeps it and stays out of that stack.
 
 ## Text sizes
 

@@ -16,7 +16,7 @@ Images load lazily, except the first ones at the top of a page (`firstImages(i)`
 `loading="eager"`.
 
 **Alt text and credits belong to the image**, not to the page using it: one entry per image in
-`content/images.json` (`alt`, `credit`, `focal`), keyed by its `media/` path or R2 key, edited
+`content/images.json` (`alt`, `credit`, `focal`), keyed by its path inside `media/` (`studio/01.jpg`, without `media/`) or R2 key, edited
 in the editor's Media window. Everything else refers to an image by its path only. Every
 `<img>` takes it from there (`altOf()` / `img()`); thumbnails and repeats are `decorative`
 (`alt=""`). An image without alt text renders `alt=""` and the build warns.

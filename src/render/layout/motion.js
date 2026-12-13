@@ -118,6 +118,12 @@ function timingProblems(t, pre) {
  * Widgets whose animation isn't in the library, or can't play on a widget:
  * messages. content: loadContent()'s; files: only these page files (null: all).
  */
+/** ": use one of ..." with the ids in animations.json ("" when there are none). */
+const idsHint = (animations) => {
+  const ids = Object.keys(animations);
+  return ids.length ? `: use one of ${ids.join(', ')} (content/animations.json)` : '';
+};
+
 export function motionProblems(content, { files = null } = {}) {
   const animations = content.animations?.animations || {};
   const out = [];
@@ -130,11 +136,13 @@ export function motionProblems(content, { files = null } = {}) {
       if (isObject(elements))
         for (const [name, p] of Object.entries(elements))
           if (typeof p?.animation === 'string' && !animations[p.animation])
-            out.push(`${where}: element "${name}" uses unknown animation "${p.animation}"`);
+            out.push(
+              `${where}: element "${name}" uses unknown animation "${p.animation}"${idsHint(animations)}`,
+            );
       const animation = widget?.motion?.animation;
       if (typeof animation !== 'string') continue;
       const p = animations[animation];
-      if (!p) out.push(`${where}: unknown animation "${animation}"`);
+      if (!p) out.push(`${where}: unknown animation "${animation}"${idsHint(animations)}`);
       else if (!WIDGET_ANIM_TYPES.includes(p.type))
         out.push(
           `${where}: the animation "${animation}" (${p.type}) needs its own markup, not a widget`,

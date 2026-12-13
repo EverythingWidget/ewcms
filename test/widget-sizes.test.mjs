@@ -413,7 +413,7 @@ test('layout: phone null hides a widget on phones; no stored grid; auto widgets 
 
 // the Button in Eeliya's report: Auto with a phone area of its own (no rows: an auto widget's
 // are measured), then Rows. Its phone area kept no rows, the page failed its check
-// ('"layout.phone.rows" must be a whole number from 1') and every preview render of it failed:
+// ('"layout.phone.rows" must be a whole number from 1: a widget with "size": "aspect" or "rows" stores its height in rows') and every preview render of it failed:
 // a Text pick (Wrap) never showed
 test('auto to Rows: a phone area of its own gets its rows; the page passes its check', () => {
   const button = (more = {}) => ({
@@ -509,7 +509,7 @@ test('a phone area that leaves its rows out: derived (renders), still checked wh
   assert.match(widgetVars(widget({ col: 1, span: 30, row: 2 })), /--mrs:6$/);
   for (const bad of [0, 1.5, 'x'])
     assert.deepEqual(one({ col: 1, span: 30, row: 1, rows: bad }), [
-      'section 1, widget 1 (Text): "layout.phone.rows" must be a whole number from 1',
+      'section 1, widget 1 (Text): "layout.phone.rows" must be a whole number from 1: a widget with "size": "aspect" or "rows" stores its height in rows',
     ]);
   // the desktop's rows are still needed
   assert.deepEqual(
@@ -519,6 +519,6 @@ test('a phone area that leaves its rows out: derived (renders), still checked wh
       id: 'pag-t092',
       sections: [sec([{ ...widget(), layout: { base: { col: 1, span: 30, row: 1 } } }])],
     }),
-    ['section 1, widget 1 (Text): "layout.base.rows" must be a whole number from 1'],
+    ['section 1, widget 1 (Text): "layout.base.rows" must be a whole number from 1: a widget with "size": "aspect" or "rows" stores its height in rows'],
   );
 });

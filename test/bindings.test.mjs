@@ -296,7 +296,7 @@ test('bindingProblems: schema-aware errors and warnings', () => {
     out
       .filter(
         (p) =>
-          p.message.includes(`widgets/${j})`) &&
+          new RegExp(`widget ${j + 1}\\b`).test(p.message) &&
           (page === 'x') === p.message.includes('pages/x.json'),
       )
       .map((p) => p.level);
@@ -318,7 +318,7 @@ test('bindingProblems: schema-aware errors and warnings', () => {
   assert.deepEqual(at(0, 'x'), ['error']); // no item on this page: {title} has nothing
   assert.deepEqual(at(1, 'x'), []); // a count needs no item
   assert.match(
-    out.find((p) => p.message.includes('pages/x.json') && p.message.includes('widgets/0)')).message,
+    out.find((p) => p.message.includes('pages/x.json') && /widget 1\b/.test(p.message)).message,
     /page shows none/,
   );
   // the site's own pages: nothing wrong

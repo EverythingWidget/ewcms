@@ -33,7 +33,7 @@ test('header.json validation: links, nesting depth', () => {
   assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', href: 'x' }] })[0], /one of/);
   assert.match(problems({ header: [{ label: 'A', page: '/about/' }] })[0], /a page id/);
   assert.match(problems({ header: [{ label: 'A', item: { source: 'people' } }] })[0], /"item"/);
-  assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', x: 1 }] })[0], /no "x"/);
+  assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', x: 1 }] })[0], /"x" is not a header item key/);
   assert.match(problems({ header: [{ page: 'pag-aaaa' }] })[0], /needs a "label"/);
   const deep = {
     label: 'A',

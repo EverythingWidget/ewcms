@@ -279,7 +279,7 @@ function renderWidgetHere(ctx, route, file, at, j, widget, siblings, leads) {
   // preview renders it hidden (so it can be turned on live)
   if (widget?.config?.enabled === false && !editable) return '';
   const t = WIDGET_TYPES[widget?.type];
-  const where = `${contentPath(file)} (sections/${at}/widgets/${j})`;
+  const where = `${contentPath(file)}: section ${at + 1}, widget ${j + 1}`;
   if (!t) {
     warnOnce(`${where}: unknown widget type "${widget?.type}": skipped`, 'layout');
     return '';

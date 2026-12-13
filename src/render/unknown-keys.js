@@ -11,13 +11,16 @@ import { isObject } from './is.js';
  */
 export function unknownKeyProblems(obj, known, what) {
   if (!isObject(obj)) return [];
-  const list = [...known].join(', ');
+  const list = [...new Set(known)].join(', ');
   return Object.keys(obj)
     .filter((k) => !known.includes(k))
-    .map(
-      (k) =>
-        '"' + k + '" is not a ' + what + ' (' + list + '): remove it, or rename it to one of those',
-    );
+    .map((k) => {
+      const near = nearestKey(k, known);
+      const fix = near
+        ? 'did you mean "' + near + '"? Otherwise remove it'
+        : 'remove it, or rename it to one of those';
+      return '"' + k + '" is not a ' + what + ' (' + list + '): ' + fix;
+    });
 }
 
 /** Edit distance between two short words (insert, delete, change one letter each cost 1). */

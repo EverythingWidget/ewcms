@@ -6,7 +6,7 @@ import { checkScale } from './layout/type.js';
 import { checkPlacement } from './layout/place.js';
 import { NAME } from './layout/segments.js';
 import { isObject } from './is.js';
-import { unknownKeyProblems } from './unknown-keys.js';
+import { nearestKey, unknownKeyProblems } from './unknown-keys.js';
 
 export const whole = (v, min) => Number.isInteger(v) && v >= min;
 
@@ -27,7 +27,7 @@ function checkArea(p, key, cols = COLS, rows = true, defaults = false) {
     if (!(defaults && p[k] === undefined) && !(follows && k === 'row') && !whole(p[k], 1))
       out.push(`"${key}.${k}" must be a whole number from 1`);
   if (whole(p.row, 1) && p.row > MAX_ROWS) out.push(`"${key}.row" must be ${MAX_ROWS} or less`);
-  if (rows && !whole(p.rows, 1)) out.push(`"${key}.rows" must be a whole number from 1`);
+  if (rows && !whole(p.rows, 1)) out.push(`"${key}.rows" must be a whole number from 1: a widget with "size": "aspect" or "rows" stores its height in rows`);
   else if (rows && p.rows > MAX_ROWS) out.push(`"${key}.rows" must be ${MAX_ROWS} or less`);
   if (!rows && p.rows !== undefined)
     out.push(`"${key}.rows" must be left out: an auto widget's rows are measured on the page`);
@@ -45,7 +45,12 @@ function checkWidgetLayout(widget) {
   const out = [];
   for (const k of ['pos', 'phone', 'link', 'mobile'])
     if (widget[k] !== undefined)
-      out.push(`"${k}" must be left out: it is in "layout" ({ base, phone })`);
+      // a link written beside the widget: a Button's link is its config.link
+      out.push(
+        k === 'link' && isLinkLike(widget.link)
+          ? '"link" is not where a widget\'s link goes: write "config.link": { "page" }, { "item" } or { "href" }'
+          : `"${k}" must be left out: it is in "layout" ({ base, phone })`,
+      );
   const l = widget.layout;
   if (l === undefined) return out; // full width at row 1
   if (!isObject(l) || Object.keys(l).some((k) => k !== 'base' && k !== 'phone'))
@@ -163,15 +168,16 @@ const SHARED_WIDGET_KEYS = [
   'layer',
   'box',
   'place',
-  // refused with their own message (layout, scale)
-  'pos',
-  'phone',
-  'link',
-  'mobile',
-  'scale',
-  'fit',
-  'item',
 ];
+/**
+ * Keys a widget had before (refused with their own message: layout, scale). Known, so the
+ * unknown-key check leaves them to that message, but not listed as valid keys.
+ */
+const RETIRED_WIDGET_KEYS = ['pos', 'phone', 'link', 'mobile', 'scale', 'fit', 'item'];
+/** A link value: a string, or { page }, { item } or { href }. */
+const isLinkLike = (v) =>
+  typeof v === 'string' ||
+  (isObject(v) && ['page', 'item', 'href'].some((k) => v[k] !== undefined));
 
 /**
  * A widget's unknown keys, on a page or in an item template (template): keys not shared and not
@@ -185,10 +191,29 @@ export function widgetKeyProblems(w, template = false) {
   let known;
   if (t.templateOnly) known = t.inTemplate?.keys || [];
   else {
-    known = [...SHARED_WIDGET_KEYS, ...(t.settings || []).map((f) => f.key)];
+    known = [
+      ...SHARED_WIDGET_KEYS,
+      ...RETIRED_WIDGET_KEYS,
+      ...(t.settings || []).map((f) => f.key),
+    ];
     if (template) known.push('role', 'join', 'itemLink');
   }
-  const out = unknownKeyProblems(w, known, label);
+  const listed = [...new Set(known.filter((k) => !RETIRED_WIDGET_KEYS.includes(k)))].join(', ');
+  const out = unknownKeyProblems(w, known, label).map((m) => {
+    const k = /^"([^"]+)"/.exec(m)[1];
+    // suggest only a valid key, never a retired one
+    const retiredNear = RETIRED_WIDGET_KEYS.find((r) => m.includes('did you mean "' + r + '"'));
+    if (retiredNear) {
+      const near = nearestKey(k, listed.split(', '));
+      m = near
+        ? m.replace('did you mean "' + retiredNear + '"', 'did you mean "' + near + '"')
+        : m.replace(
+            'did you mean "' + retiredNear + '"? Otherwise remove it',
+            'remove it, or rename it to one of those',
+          );
+    }
+    return m.replace('(' + [...new Set(known)].join(', ') + ')', '(' + listed + ')');
+  });
   if (isObject(w.config)) {
     const cfg = ['enabled', 'missing', 'needs'];
     for (const c of t.config || []) {

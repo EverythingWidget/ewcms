@@ -244,6 +244,10 @@ List, or Sources in Areas) to add items. The order is the source's: drag its ite
 change it. No items: "Nothing here yet.". A leftover `config.custom` or `config.items` is rejected
 by `ewcms check`.
 
+**Show only** some items of the source: `"config": { "showOnly": { "property": "role", "value": "Designer" } }`
+keeps the items whose property has that value (one condition; `src/widgets/list/show-only.js`).
+A `where` in an `all` source is refused and points here.
+
 **Panel count and link:** a source with a `count` property shows it (with its `unit` after it)
 instead of {images}. A source without a `[param]` page: an item's `link` property (type link) is
 the item's link.

@@ -10,8 +10,30 @@ This guide is short on purpose. Each section links to the reference doc for deta
 ## The one rule
 
 **Run `ewcms check --no-lint` after every change, and fix every problem before you stop.**
-A problem line names the file and the place inside it, and usually says what to write
-instead. Warnings (lines starting with `!`) are not problems, but read them too.
+A problem line names the file and the place inside it (`section 2, widget 1`, counting from
+1), and usually says what to write instead. A file's problems are all shown at once. Checks
+across files (routes, sources, links, properties, animations) run only once every file's own
+problems are fixed; the check says so. Warnings (lines starting with `!`) are not problems,
+but read them too.
+
+## Start a site
+
+A new site needs the default theme and `public/`, or its pages use fallback fonts and the
+check prints the missing tokens:
+
+1. Run `ewcms dev` once in the site folder: an empty folder becomes a new site, with
+   `theme/` (tokens, fonts, `meta.json`) and `public/` (favicon, fonts) from the default site.
+2. Or copy `default-site/theme/` and `default-site/public/` from the ewcms package into the
+   site.
+
+Pages live per language: `content/en/pages/` and `content/en/sources/` for `site.json`
+`"lang": "en"`.
+
+## After the check: build and read the warnings
+
+When `ewcms check` passes, run `ewcms build` and read the lines starting with `[links]`,
+`[images]`, `[routes]` or `[layout]`: they name things the build skipped or left empty. Then
+`ewcms check --links` checks the links in the built site (`dist/`).
 
 ## Where the files live
 
@@ -78,7 +100,10 @@ Run the check after each step.
   `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. A widget that follows
   another stores `link: { "to": "wdg-…", "gap": 2 }` and no `row`. The grid has 120 columns
   (60 on phones) ([layout.md](layout.md)).
-- **Images** are paths under `media/` (or R2 keys). A source item's image that isn't there is a problem.
+- **Images** are paths inside `media/` (`studio/01.jpg`, not `media/studio/01.jpg`) or R2 keys.
+  An image that isn't in `media/` is a problem. Put a new photo in `media/`; `ewcms images`
+  (also run by `dev` and `build`) makes its sizes. Its alt text and credit are one entry in
+  `content/images.json`, keyed by that path.
 
 ## Examples
 
@@ -130,14 +155,35 @@ check on them, so they always pass.
 }
 ```
 
+The footer has sections and widgets like a page:
+
 `content/footer.json`:
 
 ```json
 {
   "version": 1,
-  "sections": []
+  "sections": [
+    {
+      "id": "sec-foot",
+      "widgets": [
+        {
+          "id": "wdg-copy",
+          "type": "text",
+          "body": [{ "style": "small", "text": [{ "t": "© North Studio" }] }]
+        },
+        {
+          "id": "wdg-mail",
+          "type": "button",
+          "label": "Email us",
+          "config": { "link": { "href": "mailto:hello@example.com" } },
+          "layout": { "base": { "link": { "to": "wdg-copy", "gap": 2 } } }
+        }
+      ]
+    }
+  ]
 }
 ```
+
 
 ### Pages and URLs
 
@@ -291,6 +337,53 @@ and its text shows the item's properties:
 }
 ```
 
+### Footer, map, form, hero
+
+One of each common widget, in a page's `widgets` list:
+
+| Widget | Example |
+| ------ | ------- |
+| Map | `{ "id": "wdg-map1", "type": "map", "address": "Dam 1, Amsterdam" }` (`address` is an address or a Google Maps link) |
+| Hero | `{ "id": "wdg-hero", "type": "hero", "title": "North Studio", "eyebrow": "Design studio" }` |
+| Form | `{ "id": "wdg-form", "type": "form", "fields": [{ "name": "email", "type": "email", "label": "Email", "required": true }], "submit": "Send" }` (field types: `text`, `email`, `tel`, `textarea`, `select`) |
+| Image | `{ "id": "wdg-img1", "type": "image", "src": "studio/01.jpg" }` |
+| List, some items only | `"config": { "showOnly": { "property": "role", "value": "Designer" } }` on a List with `"source": { "mode": "all", "from": "people" }` |
+
+A section's background image: `"background": { "image": "studio/01.jpg" }` on the section
+([layout.md](layout.md)).
+
+### Images: alt text and credits
+
+`content/images.json`:
+
+```json
+{
+  "version": 1,
+  "images": {
+    "studio/01.jpg": {
+      "alt": "The studio from the street",
+      "credit": { "name": "A. Photographer", "license": "Unsplash License" }
+    }
+  }
+}
+```
+
+### Page SEO
+
+A page's `meta` can have `title`, `description`, `socialImage` (the image shown when the page
+is shared), `noindex: true` (keep it out of search engines) and `canonical` (a path or URL,
+when the page copies another) ([seo.md](seo.md)).
+
+### Moving a site from Squarespace
+
+1. Start the site (above), then set `content/site.json` (name, https url, description).
+2. Save each Squarespace image into `media/`, keeping one folder per page or topic.
+3. Make one page file per Squarespace page, and a route for each in `content/routes.json`.
+4. Rebuild each page's sections with widgets: text, images, buttons, lists.
+5. Add old URLs that changed to `redirects` in `content/routes.json`.
+6. Add alt text and credits in `content/images.json`.
+7. Run `ewcms check`, then `ewcms build` and read its warning lines.
+
 ## Common problems and their fixes
 
 | Message says                                                         | Fix                                                           |
@@ -301,3 +394,10 @@ and its text shows the item's properties:
 | `"id" must be a widget id like "wdg-7qpa"`                           | give it an id: `wdg-` and 4 to 12 lowercase letters or digits |
 | `"name" must be a string`                                            | write the value as text in quotes                             |
 | `[{ "property": "name" }] now (not { "field" })`                     | replace `field` with `property`                               |
+| `"x" is not a ... setting (...): did you mean "y"?`                  | rename the key to `y`                                         |
+| `"link" is not where a widget's link goes`                           | write the link as `config.link`                               |
+| `"source.where" is only for "mode": "url"`                           | filter a List with `config.showOnly`                          |
+| `"details" is only for an item template`                             | use `details` only in `content/templates/`                    |
+| `unknown animation "x": use one of ...`                              | use one of the listed ids from `content/animations.json`      |
+| `"x" is a property of an item, and this page shows none`             | give the widget a source, or use the page on a `[param]` route |
+| `"enabled" is the default (true)` beside other problems              | fix all of them; the others are listed too                    |

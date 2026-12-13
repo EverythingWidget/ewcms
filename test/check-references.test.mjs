@@ -208,7 +208,7 @@ const cases = [
   [
     'Show only with a property the source does not have',
     (s) => s.edit(PEOPLE, (d) => (d.sections[1].widgets[0].config.showOnly = { property: 'rol', value: 'Designer' })),
-    /pag-peop\.json \(sections\/1\/widgets\/0\): config\.showOnly\.property: "rol" is not a property of people \(name, role\): use one of them/,
+    /pag-peop\.json: section 2, widget 1: config\.showOnly\.property: "rol" is not a property of people \(name, role\): use one of them/,
     (s) => s.edit(PEOPLE, (d) => (d.sections[1].widgets[0].config.showOnly = { property: 'role', value: 'Designer' })),
   ],
 ];

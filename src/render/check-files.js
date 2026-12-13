@@ -5,6 +5,7 @@
 
 import { isObject } from './is.js';
 import { unknownKeyProblems } from './check-helpers.js';
+import { nearestKey } from './unknown-keys.js';
 import {
   ROUTES,
   isParam,
@@ -211,8 +212,13 @@ function checkHeader(d) {
     if (!isObject(item)) return out.push(`${where} must be an object`);
     const name = `${where}${typeof item.label === 'string' ? ` ("${item.label}")` : ''}`;
     const bad = (msg) => out.push(`${name}: ${msg}`);
-    if (typeof item.label !== 'string') bad('needs a "label"');
-    const link = linkProblem(item, ['label', 'all', 'items', 'children']);
+    const ITEM_KEYS = ['label', 'page', 'item', 'href', 'all', 'items', 'children'];
+    const unknown = isObject(item) ? Object.keys(item).filter((k) => !ITEM_KEYS.includes(k)) : [];
+    out.push(...unknownKeyProblems(item, ITEM_KEYS, 'header item key').map((p) => `${name}: ${p}`));
+    // a misspelled "label" is the unknown key above, not a missing label
+    if (typeof item.label !== 'string' && !unknown.some((k) => nearestKey(k, ['label'])))
+      bad('needs a "label"');
+    const link = linkProblem(item, ['label', 'all', 'items', 'children', ...unknown]);
     if (link) bad(link);
     out.push(...optional(item, { all: 'string', items: 'string' }).map((p) => `${name}: ${p}`));
     if (item.children === undefined) return;

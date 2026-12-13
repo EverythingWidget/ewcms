@@ -420,6 +420,10 @@ function sourceProblems(src, t) {
   if (!isObject(src)) return [SHAPE];
   const keys = { item: ['from', 'id'], all: ['from'], url: ['where'] }[src.mode];
   if (!keys || (src.mode !== 'url' && !isSlug(src.from))) return [SHAPE];
+  if (src.mode === 'all' && src.where !== undefined)
+    return [
+      '"source.where" is only for "mode": "url": to show only some items of the source, write "config.showOnly": { "property": "<name>", "value": "<value>" }',
+    ];
   if (Object.keys(src).some((k) => !['mode', ...keys].includes(k))) return [SHAPE];
   if (src.mode === 'all' && !t.list)
     return ['"source": "all" is for list widgets (Item: one item)'];
@@ -611,8 +615,12 @@ export function checkContent(file, data) {
   if (notes.length)
     return notes.map((k) => `"${k}": no comments in content (docs/content.md documents the shape)`);
   const defaults = storedDefaults(file, data);
-  if (defaults.length) return defaults;
   const { version: _v, ...d } = data; // eslint-disable-line no-unused-vars
+  const rest = checkRest(file, d);
+  return [...defaults, ...rest];
+}
+
+function checkRest(file, d) {
   if (sourceIdOf(file)) {
     if (d.items === undefined) return ['"items" is missing (a list, a JSON array)'];
     if (!Array.isArray(d.items))

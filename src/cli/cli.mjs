@@ -193,7 +193,11 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
       problems.push(err.message);
     }
   }
-  if (problems.length) return problems;
+  if (problems.length)
+    return [
+      ...problems,
+      'Checks across files (routes, sources, links, properties, animations) run once these are fixed: run the check again then.',
+    ];
   const files = readContentDir(root);
   problems.push(...syncedRefProblems(files), ...idClashes(files));
   const routing = routeChecks(files, { complete: true });

@@ -223,7 +223,7 @@ export function bindingProblems(content, { types, files = null }) {
     for (const [widget, , at, j] of eachWidget(page?.sections)) {
       const t = types[widget?.type];
       if (!t || !isObject(widget)) continue;
-      const where = `${contentPath(file)} (sections/${at}/widgets/${j})`;
+      const where = `${contentPath(file)}: section ${at + 1}, widget ${j + 1}`;
       const problem = (level, msg) => out.push({ level, message: `${where}: ${msg}` });
       // a Text has no source: its page's item and its tokens say what it shows (./source.js)
       const s = t.pageItem ? null : sourceOf(widget);
@@ -271,8 +271,8 @@ export function bindingProblems(content, { types, files = null }) {
             s || (t.pageItem && from)
               ? `${name}: ${from} has no property "${key}"`
               : t.pageItem
-                ? `${name}: "${key}" is a field of the page's item, and this page shows none`
-                : `${name}: "${key}" is not a property (the widget has no source for its properties: pick one in its Content tab)`,
+                ? `${name}: "${key}" is a property of an item, and this page shows none: give the widget a source ({ "mode": "item", "from": "<source>", "id": "<item id>" }), or show the page at a [param] route and set its "main" to the widget that finds the item`
+                : `${name}: "${key}" is not a property (the widget has no source for its properties: give it a source, { "mode": "item", "from": "<source>", "id": "<item id>" })`,
           );
         } else if (u.whole && !(PROPERTY_FITS[u.type] || []).includes(f.type))
           problem(

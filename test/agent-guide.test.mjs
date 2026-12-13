@@ -56,7 +56,7 @@ const mistakes = [
     'unknown key',
     'content/theme.json',
     (d) => (d.colours = []),
-    /^content\/theme\.json: "colours" is not a theme setting \(.*\): remove it/,
+    /^content\/theme\.json: "colours" is not a theme setting \(.*\): did you mean "color"\? Otherwise remove it/,
   ],
   [
     'stored default',
@@ -90,3 +90,110 @@ for (const [name, file, change, message] of mistakes)
     assert.ok(problems.length > 0, 'the check refuses it');
     assert.match(problems[0], message);
   });
+
+// #155: each message names the file, the place (counting from 1) and the key to write.
+const PEOPLE = 'content/en/pages/pag-peop.json';
+const cases = [
+  [
+    'a Map with "url"',
+    HOME,
+    (d) => d.sections[0].widgets.push({ id: 'wdg-map1', type: 'map', url: 'https://maps.google.com' }),
+    [/^content\/en\/pages\/pag-home\.json: section 1, widget 3 \(Map\): "url" is not a Map setting \([^)]*\baddress\b[^)]*\)/],
+    /\b(pos|phone|link|mobile|scale|fit|item)\b/,
+  ],
+  [
+    'a List with "limit"',
+    PEOPLE,
+    (d) => (d.sections[1].widgets[0].config.limit = 3),
+    [/^content\/en\/pages\/pag-peop\.json: section 2, widget 1 \(List\): "config\.limit" is not a List setting \(/],
+  ],
+  [
+    'a button link written as widget.link',
+    HOME,
+    (d) => {
+      d.sections[0].widgets[1].link = { page: 'pag-peop' };
+      delete d.sections[0].widgets[1].config.link;
+    },
+    [/section 1, widget 2 \(Button\): .*"config\.link"/],
+    /in "layout"/,
+  ],
+  [
+    '"details" on a page',
+    HOME,
+    (d) => d.sections[0].widgets.push({ id: 'wdg-det1', type: 'details' }),
+    [/section 1, widget 3: "details" is only for an item template/],
+  ],
+  [
+    'a List "all" source with "where"',
+    PEOPLE,
+    (d) =>
+      (d.sections[1].widgets[0].source.where = {
+        op: 'and',
+        rules: [{ property: 'role', eq: 'Designer' }],
+      }),
+    [/section 2, widget 1 \(List\): .*"config\.showOnly"/],
+  ],
+  [
+    '"size": "aspect" without rows',
+    HOME,
+    (d) => {
+      d.sections[0].widgets[0].size = 'aspect';
+      d.sections[0].widgets[0].aspect = '4:5';
+    },
+    [/section 1, widget 1 \(Text\): "layout\.base\.rows" must be .*stores its height in rows/],
+  ],
+  [
+    'a property on a page with no item',
+    HOME,
+    (d) => (d.sections[0].widgets[0].body = [{ style: 'title', text: [{ property: 'name' }] }]),
+    [
+      /^content\/en\/pages\/pag-home\.json: section 1, widget 1: .*page shows none: give the widget a source.*\[param\] route.*"main"/,
+    ],
+  ],
+  [
+    'an unknown animation',
+    HOME,
+    (d) => (d.sections[0].widgets[0].motion = { animation: 'fade-upp' }),
+    [/section 1, widget 1 \(text\): unknown animation "fade-upp": use one of .*\bfade-up\b/],
+  ],
+  [
+    'a header item with "lable"',
+    'content/header.json',
+    (d) => {
+      d.header[0].lable = 'Home';
+      delete d.header[0].label;
+    },
+    [/^content\/header\.json: header item 1: "lable" is not a header item key .*: did you mean "label"\?/],
+    /a link has no/,
+  ],
+  [
+    'a source that is not there (binding check, 1-based place)',
+    PEOPLE,
+    (d) => (d.sections[1].widgets[0].source = { mode: 'all', from: 'peple' }),
+    [/^content\/en\/pages\/pag-peop\.json: section 2, widget 1: source: "peple" is not a source/],
+  ],
+];
+
+for (const [name, file, change, expected, refused] of cases)
+  test(`agent guide: ${name} fails with the file, the 1-based place and the fix`, async () => {
+    const problems = await broken(file, change);
+    for (const re of expected)
+      assert.ok(
+        problems.some((p) => re.test(p)),
+        `${re} in:\n${problems.join('\n')}`,
+      );
+    if (refused) assert.ok(!problems.some((p) => refused.test(p)), `no ${refused}`);
+  });
+
+test('agent guide: a stored default does not hide the other problems in its file', async () => {
+  const problems = await broken(HOME, (d) => {
+    d.sections[0].enabled = true;
+    d.sections[0].widgets[0].titel = 'x';
+  });
+  assert.ok(problems.some((p) => /section 1: "enabled" is the default/.test(p)), problems.join('\n'));
+  assert.ok(problems.some((p) => /"titel" is not a Text setting/.test(p)), problems.join('\n'));
+  assert.ok(
+    problems.some((p) => /Checks across files .* run once these are fixed/.test(p)),
+    'says once that the checks across files wait',
+  );
+});

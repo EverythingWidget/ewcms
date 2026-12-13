@@ -34,7 +34,7 @@ const FILES = [
     SITE,
     (d) => (d.descripton = 'x'),
     (d) => delete d.descripton,
-    /^content\/site\.json: "descripton" is not a site\.json key \(.*\): remove it, or rename it to one of those$/,
+    /^content\/site\.json: "descripton" is not a site\.json key \(.*\): did you mean "description"\? Otherwise remove it$/,
   ],
   [
     'site.json "cookiebanner"',
@@ -55,7 +55,7 @@ const FILES = [
     HEADER,
     (d) => (d.logoo = 'logo.svg'),
     (d) => delete d.logoo,
-    /^content\/header\.json: "logoo" is not a header\.json key \(.*\): remove it, or rename it to one of those$/,
+    /^content\/header\.json: "logoo" is not a header\.json key \(.*\): did you mean "logo"\? Otherwise remove it$/,
   ],
   [
     'a source item with "rol"',
@@ -169,7 +169,7 @@ test('a form field with "requried" fails; a good field passes', () => {
   const form = (f) => ({ id: 'wdg-f001', type: 'form', fields: [f] });
   has(
     problems(page([form(field({ requried: true }))])),
-    /field 1: "requried" is not a form field key \(.*required.*\): remove it/,
+    /field 1: "requried" is not a form field key \(.*required.*\): did you mean "required"\? Otherwise remove it/,
   );
   assert.deepEqual(problems(page([form(field({ required: true }))])), []);
 });
