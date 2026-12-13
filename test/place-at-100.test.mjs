@@ -110,3 +110,61 @@ test('a column past the grid is limited to the last column that fits the widget'
   type(store, id, { col: 200 }, true);
   assert.equal(shown(store, id, true).col, MCOLS - phoneSpan + 1);
 });
+
+// #134: placeAt takes a width (`span`) next to col and row.
+test('Width 80 on a widget at Column 60 moves it left to Column 41 so it stays on the 120-column grid', () => {
+  const store = load();
+  const id = 'wdg-ab7l';
+  assert.equal(shown(store, id).col, 60);
+  type(store, id, { span: 80 });
+  assert.equal(shown(store, id).span, 80);
+  assert.equal(shown(store, id).col, 41);
+  assert.deepEqual(checkContent(F, store.current[F]), []);
+});
+
+test('a Width typed in Phone view writes only the phone value, and creates the phone area when there is none', () => {
+  const store = load();
+  const id = 'wdg-wrvr';
+  const desktop = structuredClone(layoutOf(store, id).base);
+  type(store, id, { span: 30 }, true);
+  assert.equal(layoutOf(store, id).phone.span, 30);
+  assert.equal(shown(store, id, true).span, 30);
+  assert.deepEqual(layoutOf(store, id).base, desktop, 'the desktop layout is untouched');
+
+  // a widget with a desktop layout but no phone area: typing a Phone width creates layout.phone
+  const plain = load();
+  const w = widgets(plain)[indexOf(plain, id)];
+  delete w.layout.phone;
+  const base = structuredClone(w.layout.base);
+  type(plain, id, { span: 25 }, true);
+  assert.equal(layoutOf(plain, id).phone?.span, 25, 'the phone area is created with the typed width');
+  assert.deepEqual(layoutOf(plain, id).base, base, 'desktop untouched');
+  assert.deepEqual(checkContent(F, plain.current[F]), []);
+  assert.deepEqual(checkContent(F, store.current[F]), []);
+});
+
+test('changing the Width of a following widget keeps it following', () => {
+  const store = load();
+  const id = 'wdg-ab0h';
+  const before = { ...shown(store, id) };
+  type(store, id, { span: 30 });
+  assert.equal(shown(store, id).span, 30);
+  assert.deepEqual(layoutOf(store, id).base.link, { to: 'wdg-ab7l', gap: 2 });
+  assert.equal(shown(store, id).row, before.row);
+  assert.deepEqual(checkContent(F, store.current[F]), []);
+});
+
+test('a Width stays between 1 and the column count', () => {
+  const store = load();
+  const id = 'wdg-ab7l';
+  type(store, id, { span: 0 });
+  assert.equal(shown(store, id).span, 1);
+  type(store, id, { span: 500 });
+  assert.equal(shown(store, id).span, COLS);
+  assert.equal(shown(store, id).col, 1);
+  type(store, id, { span: 0 }, true);
+  assert.equal(shown(store, id, true).span, 1);
+  type(store, id, { span: 500 }, true);
+  assert.equal(shown(store, id, true).span, MCOLS);
+  assert.deepEqual(checkContent(F, store.current[F]), []);
+});

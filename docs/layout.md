@@ -98,7 +98,7 @@ preset from `ASPECT_PRESETS` in `src/render/layout/index.js` or any `"w:h"`; ima
 cropped) or `rows` (exactly `layout.base.rows`). Only `aspect` and `rows` widgets store `rows`.
 
 **Layout** (`layout`, `src/render/layout/grid.js`): `{ "base": { col, span, row, rows?, link? },
-"phone"?: { … } | null }`. `base`: first column 1–120, columns, first row (without a layout:
+"phone"?: { … } | null }`. `base`: first column 1–120, columns (`span`; the Layout tab calls it **Width**), first row (without a layout:
 full width in row 1; a follower has none) and its `link`. `phone`: only what changes on phones; `null`: hidden on
 phones.
 

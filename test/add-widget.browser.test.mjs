@@ -52,6 +52,10 @@ test('in the browser: a widget added right after an edit goes below the widgets 
       await p.keyboard.type(`Extra line ${i + 1} to make this text taller.`);
     }
     await p.keyboard.press('Escape');
+    // the Text settings popup stays open after the edit and, since the Width row (#134), covers
+    // the Text: close it as a person would, with its close button
+    await p.locator('.settings-popup button[aria-label="Close"]').click();
+    await p.locator('.settings-popup').waitFor({ state: 'detached' });
     // straight away, while the preview may still be catching up; the section stays picked
     await frame().click('[data-widget="wdg-ab1t"]');
     await p.locator('[title="Add widget to this section"]').click({ timeout: 15000 });

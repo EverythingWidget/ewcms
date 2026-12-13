@@ -586,7 +586,7 @@ export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size
  * the row is at least 1. A typed row on a widget that follows another unlinks it and puts it at
  * that row (as dragging it away does); a typed column alone keeps its link. One undo step.
  */
-export function placeAt(store, file, at, j, { col, row } = {}, { phone = false, flow = {}, rows = 0, key } = {}) {
+export function placeAt(store, file, at, j, { col, row, span: width } = {}, { phone = false, flow = {}, rows = 0, key } = {}) {
   const list = listOf(store, file);
   const section = list[at];
   const widget = section?.widgets?.[j];
@@ -600,10 +600,14 @@ export function placeAt(store, file, at, j, { col, row } = {}, { phone = false, 
     flow[widget.id] ||
     settledAreas(section.widgets, phone).get(widget.id) ||
     (phone ? phoneAreaOf(widget, section.widgets) : placeOf(baseOf(widget)));
-  const span = Math.min(now.span, cols);
-  const nextCol = Number.isFinite(col)
-    ? Math.min(Math.max(1, Math.round(col)), cols - span + 1)
-    : now.col;
+  const span = Number.isFinite(width)
+    ? Math.min(Math.max(1, Math.round(width)), cols)
+    : Math.min(now.span, cols);
+  // a wider widget near the right edge moves left so it stays on the grid
+  const nextCol = Math.min(
+    Number.isFinite(col) ? Math.max(1, Math.round(col)) : now.col,
+    cols - span + 1,
+  );
   const typedRow = Number.isFinite(row);
   const nextRow = typedRow ? Math.max(1, Math.round(row)) : now.row;
   const linked = !!linkOf(widget, phone, section.widgets);
@@ -618,12 +622,12 @@ export function placeAt(store, file, at, j, { col, row } = {}, { phone = false, 
   }
   if (linked) {
     // only the column: it stays under its leader
-    if (nextCol === now.col) return false;
-    if (phone) setPhone(widget, { col: nextCol });
-    else setBase(widget, { col: nextCol });
+    if (nextCol === now.col && span === now.span) return false;
+    if (phone) setPhone(widget, { col: nextCol, span });
+    else setBase(widget, { col: nextCol, span });
     return writeSection(store, file, at, section, key);
   }
-  if (nextCol === now.col && nextRow === now.row) return false;
+  if (nextCol === now.col && nextRow === now.row && span === now.span) return false;
   return phone
     ? placePhone(store, file, at, j, pos, { key, flow, rows })
     : placeWidget(store, file, at, j, pos, key, { flow, rows });

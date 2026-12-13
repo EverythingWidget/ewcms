@@ -25,6 +25,7 @@
     sizePatch,
   } from '../../widget-layout.js';
   import Hint from '../controls/Hint.svelte';
+  import { grow } from '../../lib/grow.js';
 
   let { live, bridge, file, at, j, id, widget } = $props();
 
@@ -133,6 +134,45 @@
       phone: phoneView,
       key: `position:${file}#${id}`,
     });
+  // a typed Column or Row the clamp snapped back (#57): a short hint under Position for a moment
+  const HINT_MS = 4000;
+  let snapHint = $state('');
+  let snapAt = $state('');
+  let hintTimer = 0;
+  function showHint(text, at) {
+    snapHint = text;
+    snapAt = at;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => (snapHint = ''), HINT_MS);
+  }
+  $effect(() => () => clearTimeout(hintTimer));
+  // another widget, or the other view: the hint was about the old one
+  let hintFor = null;
+  $effect(() => {
+    const now = id + (phoneView ? ':phone' : '');
+    if (hintFor !== null && hintFor !== now) snapHint = '';
+    hintFor = now;
+  });
+  function typeColumn(v) {
+    if (!Number.isFinite(v)) return;
+    const max = shownPlace.cols - shownPlace.span + 1;
+    const n = Math.round(v);
+    typePlace({ col: v });
+    if (n > max) showHint(`Too wide to start at ${n}`, 'col');
+    else if (n < 1) showHint('Columns start at 1', 'col');
+    else snapHint = '';
+  }
+  function typeRow(v) {
+    if (!Number.isFinite(v)) return;
+    const n = Math.round(v);
+    typePlace({ row: v });
+    if (n < 1) showHint('Rows start at 1', 'row');
+    else snapHint = '';
+  }
+  function typeWidth(v) {
+    if (!Number.isFinite(v)) return;
+    typePlace({ span: v });
+  }
   function shownStart() {
     const el = bridge.doc?.querySelector?.(`[data-id="${CSS.escape(id)}"]`);
     const n = parseInt(el?.style.getPropertyValue('--fr') ?? '', 10);
@@ -374,27 +414,52 @@
       </Field>
     {:else if part === 'position'}
       <Field label="Position" type="none">
-        <div class="fields">
+        <div class="fields widget-layout__position">
+          <div class="is-half widget-layout__place">
+            <Field
+              bare
+              half
+              type="number"
+              label="Column"
+              unit="Column"
+              min={1}
+              max={shownPlace.cols - shownPlace.span + 1}
+              value={shownPlace.col}
+              onvalue={typeColumn}
+            />
+            {#if snapHint && snapAt === 'col'}
+              <div class="widget-layout__snap-wrap" transition:grow>
+                <span class="field__help widget-layout__snap" aria-live="polite">{snapHint}</span>
+              </div>
+            {/if}
+          </div>
+          <div class="is-half widget-layout__place">
+            <Field
+              bare
+              half
+              type="number"
+              label="Row"
+              unit="Row"
+              min={1}
+              value={shownPlace.row}
+              onvalue={typeRow}
+            />
+            {#if snapHint && snapAt === 'row'}
+              <div class="widget-layout__snap-wrap" transition:grow>
+                <span class="field__help widget-layout__snap" aria-live="polite">{snapHint}</span>
+              </div>
+            {/if}
+          </div>
           <Field
             bare
             half
             type="number"
-            label="Column"
-            unit="Column"
+            label="Width"
+            unit="Width"
             min={1}
-            max={shownPlace.cols - shownPlace.span + 1}
-            value={shownPlace.col}
-            onvalue={(v) => typePlace({ col: v })}
-          />
-          <Field
-            bare
-            half
-            type="number"
-            label="Row"
-            unit="Row"
-            min={1}
-            value={shownPlace.row}
-            onvalue={(v) => typePlace({ row: v })}
+            max={shownPlace.cols}
+            value={shownPlace.span}
+            onvalue={typeWidth}
           />
         </div>
       </Field>
@@ -448,6 +513,19 @@
 
   .widget-layout {
     margin-bottom: var(--space-4);
+  }
+
+  // Column / Row with their snap-back hint under them (#57)
+  .widget-layout__place {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    min-width: 0;
+  }
+
+  // same space as a field's control-to-help gap
+  .widget-layout__snap-wrap {
+    padding-top: var(--gap-label);
   }
 
   .widget-layout__row {
