@@ -218,7 +218,7 @@
             "from": "people"
           },
           "config": {
-            "template": "tpl-acrp",
+            "template": "preset:card",
             "columns": "3",
             "gap": 2,
             "phoneColumns": "1"
@@ -240,7 +240,7 @@
             "from": "places"
           },
           "config": {
-            "template": "tpl-acrl",
+            "template": "preset:card",
             "columns": "2",
             "gap": 2,
             "phoneColumns": "1"
@@ -263,7 +263,7 @@
             "from": "projects"
           },
           "config": {
-            "template": "tpl-prow",
+            "template": "preset:card",
             "columns": "1"
           },
           "motion": {

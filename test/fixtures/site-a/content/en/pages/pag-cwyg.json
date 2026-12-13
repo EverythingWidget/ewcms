@@ -56,7 +56,7 @@
             "from": "projects"
           },
           "config": {
-            "template": "tpl-prow",
+            "template": "preset:card",
             "columns": "1"
           },
           "motion": {
