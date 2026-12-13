@@ -110,6 +110,34 @@ export function readContentDir(root) {
   return files;
 }
 
+const IMAGE_EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
+
+/** Every image file in media/, by its path inside media/ ("people/x/01.jpg"). */
+function mediaFiles(dir, base = '') {
+  if (!fs.existsSync(dir)) return [];
+  return listDir(dir).flatMap((e) => {
+    const rel = base ? `${base}/${e.name}` : e.name;
+    if (e.isDirectory()) return mediaFiles(path.join(dir, e.name), rel);
+    return e.isFile() && IMAGE_EXT.test(e.name) ? [rel] : [];
+  });
+}
+
+/**
+ * The images `ewcms check` looks at (#153): the files in media/ on disk, not the generated list
+ * (.generated/media.json), which is stale until `ewcms images` runs. A file on disk keeps its
+ * list entry (its sizes); a new file gets a plain entry; a file gone from disk is left out.
+ * No media/ folder but a list: the list is the site's own (a test fixture keeps its list in git,
+ * its image files aren't there), as `ewcms images` leaves it.
+ */
+export function mediaOnDisk(root) {
+  const site = loadSiteConfig(root);
+  const manifest = read(site.manifest, {});
+  if (!fs.existsSync(site.mediaDir)) return manifest;
+  const out = {};
+  for (const rel of mediaFiles(site.mediaDir)) out[rel] = manifest[rel] || { srcset: [] };
+  return out;
+}
+
 export function loadContent(root, drafts = {}) {
   const site = loadSiteConfig(root);
   setContentDir(site.contentRel);

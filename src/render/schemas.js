@@ -179,6 +179,9 @@ function checkValue(f, v, imageExists) {
   // an image value is written into <img src/srcset>: no quotes, spaces or <
   if (f.type === 'image' && unsafeImageValue(v))
     return want('an image path or URL without quotes, spaces or "<"');
+  // the path is inside media/: "media/a.jpg" would be looked up as media/media/a.jpg (#153)
+  if (f.type === 'image' && !isExternal(v) && v.startsWith('media/'))
+    return [`"${v}": write the path inside media/ (${v.slice(6)})`];
   if (f.type === 'image' && imageExists && !isExternal(v) && !imageExists(v))
     return [`"${v}" is not an image in media/ or ${contentPath(IMAGES)}`];
   return [];

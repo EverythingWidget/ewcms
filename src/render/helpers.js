@@ -165,6 +165,14 @@ export { warnOnce, warnProblem, atPlace };
  */
 export function imageOf(ctx, src) {
   if (!src || isExternal(src)) return null;
+  // the path is inside media/: "media/a.jpg" would become /media/media/a.jpg (#153)
+  if (src.startsWith('media/')) {
+    warnProblem(
+      `image "${src}": write the path inside media/ (${src.slice(6)})`,
+      'images',
+    );
+    return null;
+  }
   const local = ctx.media?.[src];
   if (local) return local;
   const r2 = ctx.images?.[src];

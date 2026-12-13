@@ -37,6 +37,8 @@ window write it right away (Save never does); Publish commits it. A key missing 
 as a plain `<img>` and the build warns. **Delete** (only for images nothing uses) removes every
 size from R2 and the entry.
 
+An image value is the path inside `media/` (`people/x/01.jpg`), with no `media/` prefix: `media/people/x/01.jpg` is an error, because it would be looked up as `media/media/people/x/01.jpg`. `ewcms check` looks at the files in `media/` on disk, not at the generated list.
+
 The content stores keys, not URLs: `mediaUrl()` / `imageOf()` (`src/render/helpers.js`) turn a
 value into URLs when the page is rendered. A path that is in `media/` stays local, a full
 `https://` URL is used as is, anything else is `site.json` `mediaUrl` + `/` + key (Site

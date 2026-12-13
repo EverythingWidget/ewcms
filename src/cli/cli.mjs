@@ -23,7 +23,7 @@ import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
 import { isSiteFolder, scaffoldSite, enginePin, installSite } from './scaffold.mjs';
-import { assertNoSettingsFolder, walkJson, loadContent, readContentDir } from './content.mjs';
+import { assertNoSettingsFolder, walkJson, loadContent, mediaOnDisk, readContentDir } from './content.mjs';
 import { listDir } from './list-dir.mjs';
 
 const VITE_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts'];
@@ -208,6 +208,8 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
   } catch (err) {
     return [err.message];
   }
+  // images as they are in media/ on disk now, not the generated list (#153)
+  content = { ...content, media: mediaOnDisk(root) };
   problems.push(...checkSources(content));
   const bindings = render.bindingChecks(content);
   problems.push(...bindings.filter((p) => p.level === 'error').map((p) => p.message));

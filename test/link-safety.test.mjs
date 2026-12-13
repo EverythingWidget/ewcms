@@ -26,7 +26,7 @@ test('img: a quote in src, srcset or the placeholder cannot add an attribute', (
   assert.equal(ext.getAttribute('src'), HOSTILE);
   assert.equal(ext.hasAttribute('onerror'), false);
 
-  const src = 'media/a.jpg';
+  const src = 'a.jpg';
   const ctx = {
     media: {
       [src]: {
