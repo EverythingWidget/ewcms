@@ -59,9 +59,15 @@ async function freePort(start) {
       });
       sock.once('error', () => done(false));
     });
-  for (let port = start; port < start + 1000; port++)
-    if (!(await busy(port, '127.0.0.1')) && !(await busy(port, '::1'))) return port;
+  // busy on 127.0.0.1 or on ::1: taken (a listener on a wildcard address answers on both)
+  const taken = async (port) => (await busy(port, '127.0.0.1')) || (await busy(port, '::1'));
+  for (let port = start; port < start + 1000; port++) if (!(await taken(port))) return port;
   throw new Error(`no free port from ${start} to ${start + 999}`);
+}
+
+/** An explicit --port N that something listens on stops the command, naming N (#131). */
+async function assertPortFree(port) {
+  if ((await freePort(port)) !== port) throw new Error(`port ${port} is in use: choose another --port`);
 }
 
 /** What the editor's first open asks for first: its entry module and its root component. */
@@ -85,6 +91,7 @@ export async function dev(root, opts = {}) {
   // no --port: the first port from 5173 free on both 127.0.0.1 and ::1, so two sites never share
   // 5173 on different addresses (#130); auto: from 5300; --port N stays strict
   const port = opts.port === 'auto' ? await freePort(5300) : (opts.port ?? (await freePort(5173)));
+  if (opts.port && opts.port !== 'auto') await assertPortFree(port);
   const { createServer } = await import('vite');
   const server = await createServer(
     await viteConfig(root, {
@@ -114,6 +121,7 @@ export async function build(root, opts = {}) {
 
 export async function preview(root, opts = {}) {
   const { preview: vitePreview } = await import('vite');
+  if (opts.port && opts.port !== 'auto') await assertPortFree(Number(opts.port));
   const server = await vitePreview(
     await viteConfig(root, { preview: { port: opts.port || 4173, strictPort: !!opts.port } }),
   );

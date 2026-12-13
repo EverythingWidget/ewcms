@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import net from 'node:net';
-import { dev } from '../src/cli/cli.mjs';
+import { dev, preview } from '../src/cli/cli.mjs';
 import { enginePath } from '../src/cli/engine.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
@@ -47,4 +47,63 @@ test('#130: without --port, a port busy on ::1 only or on 127.0.0.1 only is skip
       await release(held);
     }
   }
+});
+
+// #131: an explicit --port N that something listens on stops dev and preview, instead of Vite
+// sharing a port held on a wildcard address.
+
+/** Holds `port` on every address (wildcard); resolves to the listening server. */
+const holdAll = (port) =>
+  new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.once('error', reject);
+    s.listen({ port, host: '::', ipv6Only: false }, () => resolve(s));
+  });
+
+/** A port nothing listens on right now, above the dev defaults. */
+async function unusedPort() {
+  const s = await hold(0, '127.0.0.1');
+  const { port } = s.address();
+  await release(s);
+  return port;
+}
+
+const refused = (port) => (err) => err instanceof Error && err.message.includes(String(port)) && /in use/.test(err.message);
+
+for (const [how, holder] of [
+  ['a wildcard address', holdAll],
+  ['::1 only', (port) => hold(port, '::1')],
+]) {
+  test(`#131: dev --port N refuses when N is held on ${how}`, async () => {
+    const port = await unusedPort();
+    const held = await holder(port);
+    try {
+      await assert.rejects(
+        async () => {
+          const server = await dev(site(), { images: false, port });
+          await server.close();
+        },
+        refused(port),
+      );
+    } finally {
+      await release(held);
+    }
+  });
+
+  test(`#131: preview --port N refuses when N is held on ${how}`, async () => {
+    const port = await unusedPort();
+    const held = await holder(port);
+    try {
+      await assert.rejects(() => preview(site(), { port }), refused(port));
+    } finally {
+      await release(held);
+    }
+  });
+}
+
+test('#131: dev --port N on a free port still starts on N', async () => {
+  const port = await unusedPort();
+  const started = await start({ port });
+  await started.stop();
+  assert.equal(started.port, port);
 });
