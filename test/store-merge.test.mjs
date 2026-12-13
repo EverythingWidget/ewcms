@@ -214,3 +214,81 @@ test('typing in a delayed field and saving at once: the value is committed first
   await editsLanded();
   assert.deepEqual(seen, ['https://youtu.be/abc'], 'a cancelled value is not committed');
 });
+
+// Lists with no ids (menus, paragraphs, the palette): when both sides changed one, edits can't be
+// matched to items, so the disk list stays and the list is reported.
+const SITE_FILE = 'site.json';
+const nav = (...labels) => ({
+  version: 1,
+  menu: labels.map((label) => ({ label, href: '/' + label })),
+});
+const labels = (data) => data.menu.map((x) => x.label);
+
+test('a menu relabelled while disk swapped its first two links: the disk list stays, reported', () => {
+  const store = loaded({ [SITE_FILE]: nav('Home', 'About', 'Work') });
+  store.set(SITE_FILE, '/menu/0/label', 'Start');
+  const { conflicts } = store.rebase({ [SITE_FILE]: nav('About', 'Home', 'Work') });
+  assert.deepEqual(labels(store.current[SITE_FILE]), ['About', 'Home', 'Work']);
+  assert.deepEqual(conflicts, [{ file: SITE_FILE, at: ['menu'] }]);
+});
+
+test('a menu relabelled while disk appended a link: the disk list stays, reported', () => {
+  const store = loaded({ [SITE_FILE]: nav('Home', 'About') });
+  store.set(SITE_FILE, '/menu/1/label', 'Us');
+  const { conflicts } = store.rebase({ [SITE_FILE]: nav('Home', 'About', 'Contact') });
+  assert.deepEqual(labels(store.current[SITE_FILE]), ['Home', 'About', 'Contact']);
+  assert.equal(conflicts.length, 1);
+});
+
+test('a link appended in the editor while disk edited another link: the disk list stays, reported', () => {
+  const store = loaded({ [SITE_FILE]: nav('Home', 'About') });
+  store.set(SITE_FILE, '/menu', [...store.current[SITE_FILE].menu, { label: 'Mine', href: '/m' }]);
+  const { conflicts } = store.rebase({ [SITE_FILE]: nav('Home', 'About us') });
+  assert.deepEqual(labels(store.current[SITE_FILE]), ['Home', 'About us']);
+  assert.equal(conflicts.length, 1);
+});
+
+test('paragraphs reversed on disk while one is edited here: the disk order stays, reported', () => {
+  const para = (text) => ({ style: 'body', text: [{ t: text }] });
+  const text = (...t) => ({ version: 1, body: t.map(para) });
+  const store = loaded({ [SITE_FILE]: text('one', 'two', 'three') });
+  store.set(SITE_FILE, '/body/1/text/0/t', 'two typed');
+  const { conflicts } = store.rebase({ [SITE_FILE]: text('three', 'two', 'one') });
+  assert.deepEqual(
+    store.current[SITE_FILE].body.map((p) => p.text[0].t),
+    ['three', 'two', 'one'],
+  );
+  assert.equal(conflicts.length, 1);
+});
+
+test('an unnumbered list both sides changed only inside items, same order: both edits land', () => {
+  const store = loaded({ [SITE_FILE]: nav('Home', 'About', 'Work') });
+  store.set(SITE_FILE, '/menu/0/label', 'Start');
+  const { conflicts } = store.rebase({ [SITE_FILE]: nav('Home', 'About', 'Projects') });
+  assert.deepEqual(labels(store.current[SITE_FILE]), ['Start', 'About', 'Projects']);
+  assert.deepEqual(conflicts, []);
+});
+
+test('a list only disk changed, or only the user changed, is no conflict', () => {
+  const store = loaded({ [SITE_FILE]: nav('Home', 'About'), [P]: page(section('sec-a', 'A')) });
+  store.set(P, '/sections/0/title', 'Mine');
+  const { conflicts } = store.rebase({
+    [SITE_FILE]: nav('About', 'Home'),
+    [P]: page(section('sec-a', 'A')),
+  });
+  assert.deepEqual(labels(store.current[SITE_FILE]), ['About', 'Home']);
+  assert.equal(store.current[P].sections[0].title, 'Mine');
+  assert.deepEqual(conflicts, []);
+});
+
+test('a rebase reports the files whose undo it dropped, and leaves the undo of unchanged files', () => {
+  const store = loaded({ [P]: page(section('sec-a', 'A')), [SITE_FILE]: nav('Home') });
+  store.set(P, '/sections/0/title', 'Mine');
+  const first = store.rebase({ [P]: page(section('sec-a', 'A'), section('sec-b', 'B')) });
+  assert.deepEqual(first.undoReset, [P]);
+  assert.equal(store.canUndo(), false);
+  store.set(SITE_FILE, '/menu/0/label', 'Start');
+  const second = store.rebase({ [P]: page(section('sec-a', 'A'), section('sec-c', 'C')) });
+  assert.deepEqual(second.undoReset, []); // the page has no undo steps left
+  assert.equal(store.canUndo(), true); // the menu edit can still be undone
+});

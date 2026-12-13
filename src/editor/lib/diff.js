@@ -40,7 +40,9 @@ export function patch(obj, ops) {
 // started from, `cur` the edited one, `remote` the new copy. Arrays whose items all carry a
 // string `id` (sections, widgets) or `from` (redirects) are matched by that, not by position.
 // An edit on an item that disk removed, or a removal of an item that disk changed, has no clear
-// place: the disk version stays and the place is added to `conflicts`.
+// place: the disk version stays and the place is added to `conflicts`. Lists without ids (menus,
+// paragraphs, the palette) merge by position only when both sides kept their length and order;
+// when both changed such a list otherwise, the disk list stays and the list is a conflict.
 const IDENTITY = ['id', 'from'];
 function identityOf(...lists) {
   const items = lists.flat();
@@ -107,6 +109,18 @@ function mergeList(b, c, r, key, path, conflicts) {
   return out.map((e) => e.item);
 }
 
+// `b` holds the items of `a` in another order (same length, not equal)
+function moved(a, b) {
+  if (equal(a, b)) return false;
+  const left = [...b];
+  return a.every((x) => {
+    const i = left.findIndex((y) => equal(x, y));
+    if (i < 0) return false;
+    left.splice(i, 1);
+    return true;
+  });
+}
+
 export function merge(base, cur, remote, path = [], conflicts = []) {
   if (equal(cur, base)) return clone(remote);
   if (equal(remote, base) || equal(cur, remote)) return clone(cur);
@@ -121,8 +135,17 @@ export function merge(base, cur, remote, path = [], conflicts = []) {
   if (Array.isArray(base) && Array.isArray(cur) && Array.isArray(remote)) {
     const key = identityOf(base, cur, remote);
     if (key) return mergeList(base, cur, remote, key, path, conflicts);
-    if (base.length === cur.length && cur.length === remote.length)
+    // No ids to match by: items only merge by position while neither side added, removed or
+    // moved an item. Otherwise there is no clear place for the edit: the disk list stays.
+    if (
+      base.length === cur.length &&
+      cur.length === remote.length &&
+      !moved(base, cur) &&
+      !moved(base, remote)
+    )
       return cur.map((x, i) => merge(base[i], x, remote[i], [...path, i], conflicts));
+    conflicts.push(path);
+    return clone(remote);
   }
   return clone(cur); // both changed it, or no way to match: the user's edit stays on top
 }

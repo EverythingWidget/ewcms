@@ -83,10 +83,15 @@ export function createStore() {
   }
 
   // the undo and redo steps that touch the files in `names` are dropped: those files changed under them
+  // and the names of the files whose steps were dropped are returned
   const dropHistory = (names) => {
     const touches = (entry) => entry.changes.some((c) => names.includes(c.file));
+    const reset = new Set(
+      [...history, ...future].filter(touches).flatMap((e) => e.changes.map((c) => c.file)),
+    );
     history = history.filter((e) => !touches(e));
     future = future.filter((e) => !touches(e));
+    return names.filter((n) => reset.has(n));
   };
 
   const store = {
@@ -197,7 +202,8 @@ export function createStore() {
     // New copies from disk under the unsaved edits. `complete`: `remote` holds every file, so a
     // file missing from it was deleted on disk. History is dropped for the files that changed (its
     // positions may not fit any more) and kept for the others. `conflicts`: edits that had no clear
-    // place (the disk version stayed); `gone`: files deleted on disk, `unsaved` if they had edits.
+    // place (the disk version stayed); `gone`: files deleted on disk, `unsaved` if they had edits;
+    // `undoReset`: files that had undo or redo steps, now dropped.
     rebase(remote, { complete = false } = {}) {
       const moved = [];
       const conflicts = [];
@@ -218,14 +224,14 @@ export function createStore() {
         base[f] = clone(data);
         current[f] = merged;
       }
-      dropHistory([...moved, ...gone.map((g) => g.file)]);
+      const undoReset = dropHistory([...moved, ...gone.map((g) => g.file)]);
       if (moved.length) emit(moved, 'rebase');
       if (gone.length)
         emit(
           gone.map((g) => g.file),
           'files',
         );
-      return { moved, conflicts, gone };
+      return { moved, conflicts, gone, undoReset };
     },
     files(files = {}, removed = []) {
       for (const f of removed) {

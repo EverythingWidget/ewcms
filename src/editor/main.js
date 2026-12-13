@@ -22,6 +22,7 @@ import { restoreUi } from './svelte/state/persist.js';
 import editorConfig from 'virtual:editor-config';
 import { setContentDir } from '../render/files.js';
 import { keepUnsaved, restoreUnsaved } from './keep-unsaved.js';
+import { conflictToast } from './lib/conflict-toast.js';
 import { createSaveFlow } from './save-flow.js';
 import { createTargetNav } from './target-nav.js';
 import { createPreviewSync } from './preview-sync.js';
@@ -127,11 +128,12 @@ async function boot() {
     return;
   }
   store.load(loaded.files);
-  const kept = restoreUnsaved(store, sessionStorage);
+  const { touched: kept, conflicts } = restoreUnsaved(store, sessionStorage);
   saveFlow.offerDraft(kept, { afterRestore: nav.updatePages });
   sync.markSeen();
   if (kept.length)
     toast('Unsaved edits kept', { files: kept, note: 'the dev server reloaded the editor' });
+  if (conflicts.length) toast(...conflictToast(conflicts));
   ui.status = `Content: ${loaded.from}`;
   nav.updatePages();
   refreshStatus();

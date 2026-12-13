@@ -14,6 +14,7 @@ import {
   sitePaths,
 } from '../render/redirects.js';
 import { compile } from './lib/pointer.js';
+import { conflictToast } from './lib/conflict-toast.js';
 import { flushPendingCommits } from './lib/commit-delay.js';
 import { needsReload, routesFile, routesKey, siteKey } from './lib/needs-reload.js';
 import { applyDraft, clearDraft, draftKey, readDraft, writeDraft } from './draft-copy.js';
@@ -147,19 +148,14 @@ export function createSaveFlow({
             if (before === saves && !ui.saving) files = loaded;
             else await new Promise((r) => setTimeout(r, 300));
           }
-          const { moved, conflicts, gone } = files
+          const { moved, conflicts, gone, undoReset } = files
             ? store.rebase(files, { complete: true })
-            : { moved: [], conflicts: [], gone: [] };
+            : { moved: [], conflicts: [], gone: [], undoReset: [] };
           if (moved.length)
             toast('Changed on disk', { files: moved, note: 'unsaved edits kept on top' });
-          // No dialog asks yet which version to keep (needs a design): the disk version stays
-          if (conflicts.length)
-            toast('Edit not kept: changed on disk', {
-              kind: 'error',
-              timeout: 0,
-              files: [...new Set(conflicts.map((c) => c.file))],
-              note: 'the version on disk was kept',
-            });
+          if (undoReset.length)
+            toast('Undo was reset', { files: undoReset, note: 'it changed on disk' });
+          if (conflicts.length) toast(...conflictToast(conflicts));
           const lost = gone.filter((g) => g.unsaved).map((g) => g.file);
           if (lost.length)
             toast('Deleted on disk', {

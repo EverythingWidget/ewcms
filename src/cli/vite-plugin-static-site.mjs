@@ -41,6 +41,7 @@ import { THEME_LAYERS, loadSiteConfig } from './site-config.mjs';
 import { kitPhotosMiddleware } from '../../sandbox/kit/photos.js';
 import { fontsOf } from '../render/layout/type.js';
 import { createUpdater } from '../editor/server/update.mjs';
+import { createOwnWrites } from './own-writes.mjs';
 import { registerSiteWidgets, widgetClientsModule, widgetsModule } from './site-widgets.mjs';
 import { ENGINE, enginePath, fsUrl, posixPath, sameFile, withEngineUrls } from './engine.mjs';
 
@@ -203,11 +204,8 @@ function engineAllow(root) {
 
 export default function staticSite() {
   let config;
-  // Until then, content changes come from the editor's own Save (not "external").
-  let editorWriteUntil = 0;
-  // a Save's files and what it wrote (editor-server.mjs save): a change that leaves a file
-  // just so is the editor's own, even when the watcher reports it after those 2s
-  const ownWrites = new Map();
+  // what the editor's own writes left on disk: other changes are "external" (own-writes.mjs)
+  const ownWrites = createOwnWrites();
   // the site's widgets in Node's registry (the build, the editor endpoints, content checks)
   let widgetsReady = Promise.resolve();
   return {
@@ -291,10 +289,8 @@ export default function staticSite() {
           env: loadEnv(config.mode, config.envDir || root, 'R2_'),
           drafts,
           updater: createUpdater({ root, server, logger: config.logger }),
-          onWrite: (texts) => {
-            editorWriteUntil = Date.now() + 2000;
-            for (const [file, text] of texts || []) ownWrites.set(path.resolve(file), text);
-          },
+          onWrite: (texts) =>
+            ownWrites.wrote(texts && [...texts].map(([file, text]) => [path.resolve(file), text])),
         }),
       );
 
@@ -404,17 +400,13 @@ export default function staticSite() {
       const engineRel = posixRel(ENGINE, file);
       const template = engineRel.startsWith('src/render/');
       if (!content && !template) return;
-      const own = ownWrites.get(path.resolve(file));
-      let mine = false;
-      if (own !== undefined) {
-        try {
-          mine = fs.readFileSync(file, 'utf8') === own;
-        } catch {
-          // gone: someone else's change
-        }
-        if (mine) ownWrites.delete(path.resolve(file));
+      let text = null;
+      try {
+        text = fs.readFileSync(file, 'utf8');
+      } catch {
+        // gone
       }
-      const external = !mine && Date.now() >= editorWriteUntil;
+      const external = !ownWrites.isOwn(path.resolve(file), text);
       server.ws.send({
         type: 'custom',
         event: 'site:changed',

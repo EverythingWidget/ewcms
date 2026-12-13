@@ -205,7 +205,8 @@ test('a change on disk made outside the editor reloads the content; unsaved edit
   await wait(60);
   assert.equal(store.current[PAGE].curtainText, 'My edit');
   assert.equal(store.current[PAGE].view, 'album');
-  assert.equal(toasts.at(-1).text, 'Changed on disk');
+  assert.ok(toasts.some((t) => t.text === 'Changed on disk'));
+  assert.deepEqual(toasts.find((t) => t.text === 'Undo was reset').files, [PAGE]);
   assert.equal(bridge.called('reload').length, 1);
 });
 
@@ -295,4 +296,26 @@ test('a file deleted on disk while it had unsaved edits is dropped from the edit
   assert.deepEqual(store.dirtyFiles(), []);
   assert.equal(toasts.at(-1).text, 'Deleted on disk');
   assert.deepEqual(toasts.at(-1).files, [PAGE]);
+});
+
+test('a list changed on both sides shows the edit-not-kept warning for its file', async () => {
+  const { store, data, flow } = setup();
+  await flow.loadSite();
+  store.load({
+    ...files(),
+    [SITE]: { ...files()[SITE], menu: [{ label: 'Home' }, { label: 'About' }] },
+  });
+  store.set(SITE, '/menu/0/label', 'Start');
+  data.load = async () => ({
+    files: {
+      ...files(),
+      [SITE]: { ...files()[SITE], menu: [{ label: 'About' }, { label: 'Home' }] },
+    },
+    from: 'test',
+  });
+  flow.onDiskChange({ content: true, external: true });
+  await wait(60);
+  const warning = toasts.find((t) => t.text === 'Edit not kept: changed on disk');
+  assert.deepEqual(warning.files, [SITE]);
+  assert.deepEqual(store.current[SITE].menu, [{ label: 'About' }, { label: 'Home' }]);
 });
