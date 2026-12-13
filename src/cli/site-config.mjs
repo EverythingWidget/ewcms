@@ -54,6 +54,25 @@ export const DEFAULT_SITE_THEME = enginePath('default-site', 'theme');
 
 const require = createRequire(import.meta.url);
 const cache = new Map();
+// what the answer depends on besides ewcms.config.mjs: site.json lang and which language
+// folders exist, so a running dev server follows a renamed folder or a changed lang (#159)
+const text = (file) => {
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
+};
+function langStamp(root) {
+  const contentRoot = path.join(root, path.dirname(DEFAULTS.contentDir));
+  let dirs = [];
+  try {
+    dirs = fs.readdirSync(contentRoot).sort();
+  } catch {
+    // no content folder yet
+  }
+  return text(path.join(contentRoot, 'site.json')) + '|' + dirs.join(',');
+}
 const posix = (p) => p.split(path.sep).join('/');
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
 
@@ -85,7 +104,9 @@ export function langContentDir(root) {
 /** The site at root (default: the working folder): its config and paths. Cached per root. */
 export function loadSiteConfig(root = process.cwd()) {
   root = path.resolve(root);
-  if (cache.has(root)) return cache.get(root);
+  const key = langStamp(root);
+  const hit = cache.get(root);
+  if (hit && hit.key === key) return hit.site;
   const file = path.join(root, CONFIG_FILE);
   const own = fs.existsSync(file) ? require(file).default || {} : {};
   const lang = own.contentDir ? { warning: '' } : langContentDir(root);
@@ -125,7 +146,7 @@ export function loadSiteConfig(root = process.cwd()) {
     ),
     mediaUrl: `/${posix(path.relative(abs(config.publicDir), abs(config.publicMediaDir)))}`,
   };
-  cache.set(root, site);
+  cache.set(root, { key, site });
   return site;
 }
 

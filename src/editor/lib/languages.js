@@ -19,5 +19,5 @@ export function languageOptions(current = '') {
 export function langHint(lang) {
   const folder = CONTENT_DIR.split('/').pop();
   if (!lang || lang === folder || lang.split('-')[0] === folder) return '';
-  return `Uses ${CONTENT_DIR}/ until ${contentRoot()}/${lang}/ exists and ewcms dev restarts.`;
+  return `Uses ${CONTENT_DIR}/ until ${contentRoot()}/${lang}/ exists; the running ewcms dev then picks it up.`;
 }

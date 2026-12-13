@@ -267,8 +267,32 @@ export default function staticSite() {
         site.contentDir,
         site.templatesDir,
         site.generatedDir,
+        // the content root itself: a language folder renamed or added (#159)
+        site.contentRootDir,
         ...ROOT_FILES.map((f) => path.join(site.contentRootDir, f)),
       ]);
+      // the language folder follows site.json lang and the folders on disk (site-config.mjs):
+      // when it moves, watch the new folder, reload the editor (its config names the folder)
+      // and log the language warning, or that it is gone (#159)
+      let langDir = site.contentDir;
+      let langWarning = site.langWarning;
+      const followLang = () => {
+        const now = loadSiteConfig(root);
+        if (now.contentDir === langDir && now.langWarning === langWarning) return;
+        if (now.contentDir !== langDir) {
+          langDir = now.contentDir;
+          server.watcher.add(langDir);
+          const mod = server.moduleGraph.getModuleById('\0' + EDITOR_CONFIG);
+          if (mod) server.moduleGraph.invalidateModule(mod);
+          server.ws.send({ type: 'full-reload' });
+        }
+        if (now.langWarning !== langWarning) {
+          langWarning = now.langWarning;
+          if (langWarning) config.logger.warn('! ' + langWarning);
+          else config.logger.info('site.json lang: using ' + now.contentRel + '/');
+        }
+      };
+      server.watcher.on('all', followLang);
       // a theme layer added or deleted: the site-layer stubs follow (Vite then rebuilds the CSS)
       if (site.themeDir) {
         server.watcher.add(site.themeDir);

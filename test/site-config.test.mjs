@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as siteConfig from '../src/cli/site-config.mjs';
 import { check } from '../src/cli/cli.mjs';
 import { loadContent } from '../src/cli/content.mjs';
-import { CONTENT_DIR } from '../src/render/files.js';
+import { CONTENT_DIR, setContentDir } from '../src/render/files.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
@@ -80,4 +80,45 @@ test('a leftover site.config.mjs: not read, no warning (ewcms.config.mjs only)',
   } finally {
     fs.rmSync(leftover, { recursive: true, force: true });
   }
+});
+
+test('site.json lang "nl" with content/en: the warning; after the rename to content/nl the cached config follows (#159)', async () => {
+  const root = tempDir('ewcms-lang-rename-');
+  fs.cpSync('default-site/content', path.join(root, 'content'), { recursive: true });
+  const siteFile = path.join(root, 'content/site.json');
+  fs.writeFileSync(
+    siteFile,
+    JSON.stringify({ ...JSON.parse(fs.readFileSync(siteFile, 'utf8')), lang: 'nl' }),
+  );
+  const before = loadSiteConfig(root);
+  assert.equal(before.contentRel, 'content/en');
+  assert.match(before.langWarning, /lang "nl" has no content\/nl\/ folder: using content\/en\//);
+  // the check and the dev server both print it (warnLang)
+  const warned = [];
+  const warn = console.warn;
+  console.warn = (m) => warned.push(String(m));
+  try {
+    await check(root, { lint: false });
+  } finally {
+    console.warn = warn;
+  }
+  assert.ok(
+    warned.some((m) => m.includes('has no content/nl/ folder')),
+    warned.join('\n'),
+  );
+
+  fs.renameSync(path.join(root, 'content/en'), path.join(root, 'content/nl'));
+  const after = loadSiteConfig(root);
+  assert.equal(after.contentRel, 'content/nl');
+  assert.equal(after.langWarning, '');
+  assert.equal(loadContent(root).site.lang, 'nl');
+  assert.equal(CONTENT_DIR, 'content/nl');
+
+  // lang back to en: content/en/
+  fs.writeFileSync(
+    siteFile,
+    JSON.stringify({ ...JSON.parse(fs.readFileSync(siteFile, 'utf8')), lang: 'en' }),
+  );
+  assert.equal(loadSiteConfig(root).contentRel, 'content/en');
+  setContentDir('content/en');
 });

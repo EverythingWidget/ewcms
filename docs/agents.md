@@ -28,7 +28,11 @@ check prints the missing tokens:
    site.
 
 Pages live per language: `content/en/pages/` and `content/en/sources/` for `site.json`
-`"lang": "en"`.
+`"lang": "en"`. A new site starts with `content/en/`. For another language, set `site.json`
+`"lang"` (for example `"nl"`) and rename `content/en/` to `content/nl/`. A running `ewcms dev`
+picks up the renamed folder without a restart. While `lang` has no folder of its own, the site
+uses `content/en/` and `ewcms dev`, `ewcms build` and `ewcms check` warn
+`site.json lang "nl" has no content/nl/ folder: using content/en/`.
 
 ## After the check: build and read the warnings
 

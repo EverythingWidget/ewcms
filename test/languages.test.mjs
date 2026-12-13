@@ -11,6 +11,6 @@ test('languages: one list (with a site own lang), a hint when its folder is not 
   assert.equal(langHint('en-GB'), '');
   assert.match(
     langHint('de'),
-    /^Uses content\/en\/ until content\/de\/ exists and ewcms dev restarts\.$/,
+    /^Uses content\/en\/ until content\/de\/ exists; the running ewcms dev then picks it up\.$/,
   );
 });
