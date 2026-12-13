@@ -7,6 +7,8 @@ and tests. `bin/ewcms.mjs` starts with `#!/usr/bin/env bun`; started by Node, it
 again with bun. There is no `package-lock.json`. Bun does not run a dependency's install script
 unless the project trusts it: `@parcel/watcher`'s is left blocked.
 
+`ewcms dev` without `--port` takes the first port from 5173 that is free on both 127.0.0.1 and ::1 (#130); `--port auto` takes the first free one from 5300, and `--port N` stays on N or fails when it is busy.
+
 ## Tests
 
 `bun run test` is `bun test --parallel`. The flag matters: each test file then gets its own

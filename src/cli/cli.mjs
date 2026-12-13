@@ -82,7 +82,9 @@ export async function dev(root, opts = {}) {
   }
   warnLang(root);
   await images(root, opts);
-  const port = opts.port === 'auto' ? await freePort(5300) : opts.port;
+  // no --port: the first port from 5173 free on both 127.0.0.1 and ::1, so two sites never share
+  // 5173 on different addresses (#130); auto: from 5300; --port N stays strict
+  const port = opts.port === 'auto' ? await freePort(5300) : (opts.port ?? (await freePort(5173)));
   const { createServer } = await import('vite');
   const server = await createServer(
     await viteConfig(root, {
