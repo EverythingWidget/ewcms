@@ -131,7 +131,6 @@ export const AREAS = [
 
 export const opensIn = (a) => (a?.opens?.panel ? 'panel' : a?.opens?.window ? 'window' : null);
 
-export const PANELS = ['areas', ...AREAS.filter((a) => opensIn(a) === 'panel').map((a) => a.id)];
 
 export const EDIT_PANEL = 'pages';
 // a site part (Header, Footer) is an area of its own: its panel is the editor of that part

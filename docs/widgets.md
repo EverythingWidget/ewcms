@@ -199,7 +199,7 @@ can show **properties** of a **source item** as **segments** (`src/render/layout
   page shows, and a List's item widgets read the current list item), or starts with a data set (a
   source's id) and has a dot: `{people.@count}` is how many items it has ("12"; `@` marks an engine
   value, so it never clashes with a slug or a field) and `{people.noor-vermeer.title}` is a field of
-  one item, named by its slug (never by position, so reordering can't repoint it). A bare name is
+  one item, named by its id (never by position, so reordering can't repoint it). A bare name is
   never a data set: `{people}` is the item's own `people` field. A name that points at nothing is an
   error. On a List (and the widgets inside its items) `{items}` is the List's own items; an item
   property `items` wins. Ids (an item's, a data set's) are lowercase words with dashes, so they

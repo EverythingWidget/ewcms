@@ -2,10 +2,8 @@ import {
   ANIMATIONS,
   FOOTER,
   HEADER,
-  IMAGES,
   ROUTES,
   SITE,
-  STRINGS,
   THEME,
   contentFromFiles,
   pidOfFile,
@@ -21,7 +19,6 @@ import { MENU_KEY } from '../../render/header-menu.js';
 export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, MENU_KEY, 'roleColorsName'];
 
 export const IN_PLACE = [FOOTER, ANIMATIONS, THEME];
-export const RELOADS = [HEADER, SITE, IMAGES, STRINGS];
 
 export const routesFile = (file) =>
   file === ROUTES || !!(sourceIdOf(file) || schemaIdOf(file) || pidOfFile(file));

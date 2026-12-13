@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
-import { header } from '../src/render/shell/header.js';
+import { header, phoneMenu } from '../src/render/shell/header.js';
 import { setEditable } from '../src/render/helpers.js';
 import { checkContent } from '../src/render/validate.js';
 import {
@@ -198,3 +198,27 @@ test('shownPlace reads a line counted from the end (the menu down to the header\
   assert.deepEqual(shownPlace(el, win), { col: 3, span: 10, row: 4, rows: 5 });
 });
 
+
+// #144: a source whose title property is not called "title" (here "name") shows its item names in
+// the header dropdown and the phone menu.
+test('#144: the header dropdown and phone menu name items by the schema title property', async () => {
+  const { parseHTML } = await import('linkedom');
+  const schemas = structuredClone(base.schemas);
+  schemas.projects = { ...schemas.projects, title: 'name' };
+  const projects = base.sources.projects.map(({ title, ...it }) => ({ ...it, name: title }));
+  const content = { ...base, schemas, sources: { ...base.sources, projects } };
+  const html = String(header({ ...content, routes: buildRoutes(content).routes }));
+  const doc = parseHTML(html).document;
+  const phoneDoc = parseHTML(
+    String(phoneMenu({ ...content, routes: buildRoutes(content).routes })),
+  ).document;
+  const want = base.sources.projects.map((p) => p.title);
+  const dropdown = [...doc.querySelectorAll('.dd-link--text .dd-link__name')].map((e) =>
+    e.textContent.trim(),
+  );
+  const phone = [...phoneDoc.querySelectorAll('.mmenu__sub--single a')].map((e) =>
+    e.textContent.replace('↗', '').trim(),
+  );
+  assert.deepEqual(dropdown, want);
+  assert.deepEqual(phone, want);
+});

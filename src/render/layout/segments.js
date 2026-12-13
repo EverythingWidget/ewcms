@@ -50,9 +50,6 @@ export const isWhole = (v) => isSegments(v) && v.length === 1 && v[0].format ===
 export const TOKEN = '[\\w-]+(?:\\.@[\\w-]+|\\.[\\w-]+\\.[\\w-]+)?';
 export const NAME = new RegExp(`^${TOKEN}$`);
 
-/** The engine value that counts a data set's items. */
-export const COUNT = '@count';
-
 /**
  * A name with a dot as its parts: { set, engine } (`people.@count`: engine "count") or
  * { set, id, field } (`people.noor-vermeer.title`); null for a bare name.

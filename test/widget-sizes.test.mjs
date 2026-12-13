@@ -25,7 +25,6 @@ import { createStore } from '../src/editor/store.js';
 import {
   placeWidget,
   placePhone,
-  resetPhone,
   setWidget,
   setPhoneHeight,
   setSection,
@@ -195,7 +194,7 @@ test('validation: size, aspect, phone', () => {
   ]);
 });
 
-test('ops: widget settings, a phone area of its own, reset; one undo each', () => {
+test('ops: widget settings, a phone area of its own; one undo each', () => {
   const store = createStore();
   const a = { id: 'wdg-aaaa', type: 'text', layout: { base: { col: 1, span: 24, row: 1 } } };
   const widget = { id: 'wdg-bbbb', type: 'text', layout: { base: { col: 1, span: 24, row: 11 } } };
@@ -219,11 +218,6 @@ test('ops: widget settings, a phone area of its own, reset; one undo each', () =
   placePhone(store, F, 0, 0, { col: 1, span: 30, row: 2, rows: 5 });
   assert.deepEqual(flat(widgets()[0]).pos, { col: 1, span: 24, row: 1 }); // the desktop is untouched
 
-  assert.equal(resetPhone(store, F, 0), true);
-  assert.ok(widgets().every((x) => !('phone' in x.layout)));
-  assert.equal(resetPhone(store, F, 0), false); // nothing to reset
-  store.undo();
-  assert.ok(widgets().every((x) => x.layout.phone));
 
   setSection(store, F, 0, { height: 'third', name: 'Intro' });
   setSection(store, F, 0, { height: 'custom', rows: { min: 24 } });

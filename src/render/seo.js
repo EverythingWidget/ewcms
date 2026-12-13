@@ -52,7 +52,7 @@ export function fillTitle(site, page) {
  * A social image: { url (absolute), width, height, alt } of image `src` (media/ path, R2 key or
  * URL), the size of the file the URL points at (from the image's sizes); null without one.
  */
-export function shareImage(ctx, src) {
+export function socialImage(ctx, src) {
   if (!src) return null;
   const url = absolute(ctx.site, mediaUrl(ctx, src));
   const image = imageOf(ctx, src);
@@ -74,7 +74,7 @@ export function seoOf(ctx, route) {
     title: route.title,
     description: route.description || '',
     url: absolute(site, route.canonical || path),
-    image: shareImage(ctx, route.image || site.socialImage),
+    image: socialImage(ctx, route.image || site.socialImage),
     noindex: !!route.noindex,
   };
 }

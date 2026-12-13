@@ -7,6 +7,8 @@
 import { isObject } from '../../render/is.js';
 import { isTemplateId } from '../../render/files.js';
 import { itemWidgets } from './item-grid.js';
+import { segmentText } from '../../render/layout/segments.js';
+import { esc } from '../../render/helpers.js';
 
 export const DETAILS_KEYS = ['template', 'several', 'icon', 'screenReaderName', 'open'];
 export const ICONS = ['plus', 'none'];
@@ -102,19 +104,17 @@ export const toggleHtml = (w) =>
     ? ''
     : `<div class="li__w li__toggle" aria-hidden="true"><i></i><i></i></div>`;
 
-/** A screen reader name's text from the item ("" when none). */
+/** A screen reader name's text from the item ("" when none): a text, or segments ([{ "t" }, { "property", "format"? }]). */
 export function nameOf(segments, item) {
   if (typeof segments === 'string') return segments;
   if (!Array.isArray(segments)) return '';
   return segments
     .map((p) =>
-      typeof p === 'string'
-        ? p
-        : typeof p?.text === 'string'
-          ? p.text
-          : p?.property && item?.[p.property] != null
-            ? String(item[p.property])
-            : '',
+      typeof p?.t === 'string'
+        ? p.t
+        : typeof p?.property === 'string'
+          ? segmentText(p, { item })
+          : '',
     )
     .join('')
     .trim();
@@ -122,9 +122,7 @@ export function nameOf(segments, item) {
 
 /** One item's summary and details. */
 export function opensHtml(id, summary, details, open, name = '') {
-  const label = name
-    ? ` aria-label="${name.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`
-    : '';
+  const label = name ? ` aria-label="${esc(name)}"` : '';
   return (
     `<div class="li__text li__opens">` +
     `<div class="li__summary" id="${id}-s" role="button" tabindex="0" aria-expanded="${open}" aria-controls="${id}-d"${label}>${summary}</div>` +

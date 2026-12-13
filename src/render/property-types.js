@@ -12,6 +12,8 @@
  *   fits     the property types whose whole value it can show ([{ "property": "<name>" }])
  *   blank    a new source item's value
  *   match    a URL param can be compared with it (a page's From URL rules)
+ *   pickable a List's Show only can filter by it
+ *   label    its name in the Properties tab (left out: not offered there, choice needs options)
  *
  * Widgets also have editor-only kinds that are not values of their own: 'rich' (the Text
  * widget's body, ../text.js), 'select' / 'seg' / 'spot' (one of `options`), 'source' (a
@@ -25,6 +27,8 @@ export const PROPERTY_TYPES = Object.freeze({
     control: 'text',
     format: true,
     match: true,
+    pickable: true,
+    label: 'Text',
     fits: ['text', 'choice', 'number', 'date', 'link'],
     blank: '',
   },
@@ -40,6 +44,7 @@ export const PROPERTY_TYPES = Object.freeze({
     setting: true,
     value: 'string',
     control: 'multiline',
+    label: 'Multiline',
     format: true,
     fits: ['multiline', 'text', 'choice', 'number', 'date'],
     blank: '',
@@ -49,6 +54,8 @@ export const PROPERTY_TYPES = Object.freeze({
     setting: true,
     value: 'number',
     control: 'number',
+    pickable: true,
+    label: 'Number',
     match: true,
     fits: ['number'],
     blank: 0,
@@ -58,21 +65,52 @@ export const PROPERTY_TYPES = Object.freeze({
     setting: true,
     value: 'string',
     control: 'image',
+    label: 'Image',
     fits: ['image'],
     blank: '',
   },
-  images: { source: true, value: 'list', control: 'image', fits: ['images'], blank: [] },
+  images: {
+    source: true,
+    value: 'list',
+    control: 'image',
+    fits: ['images'],
+    blank: [],
+    label: 'Images',
+  },
   link: {
     source: true,
     value: 'link',
     control: 'link',
+    label: 'Link',
     format: true,
     fits: ['link'],
     blank: '',
   },
-  choice: { source: true, value: 'string', control: 'select', match: true, blank: '' },
-  boolean: { source: true, value: 'boolean', control: 'boolean', blank: false },
-  date: { source: true, value: 'string', control: 'date', match: true, blank: '' },
+  choice: {
+    source: true,
+    value: 'string',
+    control: 'select',
+    match: true,
+    blank: '',
+    pickable: true,
+  },
+  boolean: {
+    source: true,
+    value: 'boolean',
+    control: 'boolean',
+    blank: false,
+    pickable: true,
+    label: 'Yes / no',
+  },
+  date: {
+    source: true,
+    value: 'string',
+    control: 'date',
+    match: true,
+    blank: '',
+    pickable: true,
+    label: 'Date',
+  },
 });
 
 const names = (fact) => Object.keys(PROPERTY_TYPES).filter((n) => PROPERTY_TYPES[n][fact]);

@@ -25,15 +25,15 @@ import { createStore } from '../src/editor/store.js';
 import {
   addWidget,
   addSection,
-  duplicateWidget,
+  duplicateWidgets,
   duplicateSection,
   layerWidget,
   moveWidget,
-  moveWidgetTo,
+
   moveSection,
   placeWidget,
-  removeWidget,
-  removeSection,
+  removeWidgets,
+  removeSections,
   setSection,
   toggleSection,
 } from '../src/editor/layout-ops.js';
@@ -370,7 +370,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   moveSection(store, F, 2, 0);
   assert.deepEqual(types(), ['image', 'text', 'text', '']);
   assert.equal(moveSection(store, F, 0, -1), false);
-  removeSection(store, F, 3);
+  removeSections(store, F, [sections()[3].id]);
   assert.deepEqual(types(), ['image', 'text', 'text']);
 
   const w = addWidget(store, F, 0, 'button');
@@ -385,18 +385,12 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   assert.equal(rowsOf(sections()[0]), 7); // an Auto widget: its row (its rows measured on the page)
   assert.equal(sections()[0].rows, undefined); // its rows: down to its lowest widget, not stored
   assert.ok(isId(w.id, 'wdg'));
-  duplicateWidget(store, F, 0, 1);
+  duplicateWidgets(store, F, 0, [sections()[0].widgets[1].id]);
   assert.deepEqual(types()[0], 'image+button+button');
   assert.deepEqual(flat(sections()[0].widgets[2]).pos, { col: 3, span: 40, row: 9 }); // 2 right, 2 down
   moveWidget(store, F, 0, 2, 0);
   assert.deepEqual(types()[0], 'button+image+button');
-  // to another section: free, below its widgets; one undo step
-  moveWidgetTo(store, F, 0, 0, 1, 0);
-  assert.deepEqual(types().slice(0, 2), ['image+button', 'button+text']);
-  assert.ok(flat(sections()[1].widgets[0]).link); // free there? it follows the widget it lands under
-  store.undo();
-  assert.deepEqual(types()[0], 'button+image+button');
-  removeWidget(store, F, 0, 0);
+  removeWidgets(store, F, 0, [sections()[0].widgets[0].id]);
   assert.deepEqual(types()[0], 'image+button');
   placeWidget(store, F, 0, 1, { col: 13, span: 12, row: 30, rows: 4 }, undefined, { size: 'rows' }); // its height dragged
   assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 13, span: 12, row: 30, rows: 4 }); // a Rows widget keeps its rows
@@ -519,7 +513,7 @@ test('add widget: a List and a Text start with no source; removing the main widg
   // the main widget removed: "main" goes with it, one undo step
   const main = store.get(P, '/sections/0/widgets/0/id');
   store.set(P, '/main', main);
-  removeWidget(store, P, 0, 0);
+  removeWidgets(store, P, 0, [main]);
   assert.equal(store.get(P, '/main'), undefined);
   store.undo();
   assert.equal(store.get(P, '/main'), main);

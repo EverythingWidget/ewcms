@@ -22,7 +22,7 @@
   const showOnlyOn = $derived(!!listSource && listSource.mode !== 'item');
   const showOnly = $derived.by(() => {
     const v = live.get(g.file, showOnlyPtr);
-    return { field: typeof v?.field === 'string' ? v.field : '', value: v?.value ?? '' };
+    return { property: typeof v?.property === 'string' ? v.property : '', value: v?.value ?? '' };
   });
   const listFrom = $derived(widgetFromOf(live.content, g.file, { source: listSource }));
   const soSchema = $derived.by(() => {
@@ -31,18 +31,18 @@
   const soItems = $derived(listFrom ? itemsOf(listFrom) : []);
   const soFields = $derived(showOnlyFields(soSchema, soItems));
   const soValues = $derived(
-    showOnly.field ? showOnlyValues(soSchema, soItems, showOnly.field) : [],
+    showOnly.property ? showOnlyValues(soSchema, soItems, showOnly.property) : [],
   );
-  const count = (field, value) => showOnlyItems(soItems, { field, value }).length;
+  const count = (property, value) => showOnlyItems(soItems, { property, value }).length;
   const setShowOnly = (next) =>
     live.store.set(g.file, showOnlyPtr, next, {
       key: `config:${g.file}${showOnlyPtr}`,
       source: 'panel',
       structure: true,
     });
-  const pickShowOnlyField = (field) => setShowOnly(field ? { field } : undefined);
+  const pickShowOnlyProperty = (property) => setShowOnly(property ? { property } : undefined);
   const pickShowOnlyValue = (value) =>
-    showOnly.field && setShowOnly({ field: showOnly.field, value: String(value) });
+    showOnly.property && setShowOnly({ property: showOnly.property, value: String(value) });
 
   const templatePtr = $derived(`${base}/config/template`);
   const templateId = $derived.by(() => {
@@ -116,29 +116,29 @@
   {#if showOnlyOn}
     <div class="list-lead__show-only" data-show-only>
       <Field label="Show only items where" type="none">
-        {#snippet tip()}<b>Show only</b>: of the source’s items, only those whose field has the value
-          you pick (one field, one value). <b>All items</b> shows every item. Changing the items in
+        {#snippet tip()}<b>Show only</b>: of the source’s items, only those whose property has the value
+          you pick (one property, one value). <b>All items</b> shows every item. Changing the items in
           Sources changes what the List shows.{/snippet}
         <div class="list-lead__show-only-row">
           <Select
-            aria-label="Show only: field"
-            value={showOnly.field}
+            aria-label="Show only: property"
+            value={showOnly.property}
             options={[
               { value: '', label: 'All items' },
               ...soFields.map((f) => ({ value: f.key, label: f.label })),
             ]}
-            onchange={pickShowOnlyField}
+            onchange={pickShowOnlyProperty}
           />
           <span class="list-lead__is">is</span>
           <Select
             aria-label="Show only: value"
             value={String(showOnly.value)}
-            placeholder={showOnly.field ? 'Pick a value' : '—'}
-            disabled={!showOnly.field}
+            placeholder={showOnly.property ? 'Pick a value' : '—'}
+            disabled={!showOnly.property}
             options={soValues.map((v) => ({
               value: v,
               label: v,
-              hint: `${count(showOnly.field, v)}`,
+              hint: `${count(showOnly.property, v)}`,
             }))}
             onchange={pickShowOnlyValue}
           />

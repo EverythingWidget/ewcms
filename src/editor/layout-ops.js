@@ -15,7 +15,6 @@ import {
   hasPhoneArea,
   autoFollowLink,
   autoFollowUnder,
-  pickFlushLeader,
   linkOf,
   makesLoop,
   newWidget,
@@ -237,17 +236,6 @@ export function removeSections(store, file, ids) {
   );
 }
 
-export function removeSection(store, file, at) {
-  const list = listOf(store, file);
-  const [gone] = list.splice(at, 1);
-  return writeDropMain(
-    store,
-    file,
-    list,
-    (gone?.widgets || []).map((widget) => widget?.id),
-  );
-}
-
 export function setSection(store, file, at, patch, key) {
   const next = { ...listOf(store, file)[at], ...patch };
   for (const k of Object.keys(patch))
@@ -402,16 +390,6 @@ function placeAtEnd(section, widget, { shown = {}, shownPhone = {} } = {}) {
     });
 }
 
-function flushLink(section, widget, shown) {
-  const to = pickFlushLeader(
-    widget.id,
-    placeOf(baseOf(widget)),
-    shownAreas(section, shown),
-    section.widgets || [],
-  );
-  return to ? { to, gap: 0 } : undefined;
-}
-
 export function addWidget(store, file, at, type, { shown, shownPhone } = {}) {
   const list = listOf(store, file);
   const section = list[at];
@@ -444,50 +422,12 @@ export function addWidget(store, file, at, type, { shown, shownPhone } = {}) {
   return widget;
 }
 
-export function duplicateWidget(store, file, at, j) {
-  const id = listOf(store, file)[at]?.widgets?.[j]?.id;
-  if (!id) return;
-  const [copyId] = duplicateWidgets(store, file, at, [id]);
-  return listOf(store, file)[at].widgets.find((widget) => widget.id === copyId);
-}
-
 export function moveWidget(store, file, at, from, to) {
   const list = listOf(store, file);
   const widgets = list[at].widgets;
   if (to < 0 || to >= widgets.length || from === to) return false;
   widgets.splice(to, 0, ...widgets.splice(from, 1));
   return write(store, file, list);
-}
-
-export function moveWidgetTo(store, file, at, from, toAt, to, shown) {
-  if (toAt === at)
-    return moveWidget(
-      store,
-      file,
-      at,
-      from,
-      Math.min(to, listOf(store, file)[at].widgets.length - 1),
-    );
-  const list = listOf(store, file);
-  const source = list[at];
-  const target = list[toAt];
-  if (!source?.widgets?.[from] || !target) return false;
-  freeFollowersOf(source, [source.widgets[from].id], shown);
-  const [widget] = source.widgets.splice(from, 1);
-  setBase(widget, { row: below(target, shown?.shown), link: undefined });
-  if (phoneOf(widget)) setPhone(widget, { link: undefined });
-  const flush = flushLink(target, widget, shown?.shown);
-  if (flush) setBase(widget, { link: flush, row: undefined });
-  target.widgets = target.widgets || [];
-  target.widgets.splice(Math.max(0, Math.min(to, target.widgets.length)), 0, widget);
-  return write(store, file, list);
-}
-
-export function removeWidget(store, file, at, j, shown) {
-  const list = listOf(store, file);
-  freeFollowersOf(list[at], [list[at].widgets[j]?.id], shown);
-  const [gone] = list[at].widgets.splice(j, 1);
-  return writeDropMain(store, file, list, [gone?.id]);
 }
 
 function writeDropMain(store, file, list, gone) {
@@ -702,13 +642,6 @@ export function placePhone(store, file, at, j, area, { key, flow, rows = 0 } = {
   applyAutoFollow(section, widget, p, { phone: true, flow, prevLink, prevBottom });
   grow(section, Math.max(rows, phoneRowsOf(section)), true, file);
   return writeSection(store, file, at, section, key);
-}
-
-export function resetPhone(store, file, at) {
-  const section = listOf(store, file)[at];
-  if (!section.widgets.some((widget) => widget.layout?.phone !== undefined)) return false;
-  for (const widget of section.widgets) setPhone(widget, null);
-  return writeSection(store, file, at, section);
 }
 
 const indexesOf = (section, ids) =>

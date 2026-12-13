@@ -6,19 +6,9 @@ import { ScrollTrigger, reducedMotion } from './lib/env.js';
 
 /** Native scroll behavior for an animated scroll: none for reduced motion. */
 const behavior = () => (reducedMotion() ? 'instant' : 'smooth');
-/** Space kept above an element scrolled to, for the fixed header. */
-const OFFSET = 120;
 
 export function scrollToTop(instant = true) {
   window.scrollTo({ top: 0, behavior: instant ? 'instant' : behavior() });
-}
-
-export function scrollToEl(el) {
-  if (!el) return;
-  window.scrollTo({
-    top: el.getBoundingClientRect().top + window.scrollY - OFFSET,
-    behavior: behavior(),
-  });
 }
 
 export function lockScroll(locked) {

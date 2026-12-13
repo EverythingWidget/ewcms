@@ -106,7 +106,7 @@
         variant="ghost"
         icon="gear"
         aria-label="Widget settings of {oneLabel}"
-        title="Section settings (or double-click it)"
+        title="Widget settings (or double-click it)"
         onclick={openPopup}
       />
       <Button

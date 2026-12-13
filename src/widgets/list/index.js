@@ -230,7 +230,7 @@ export const list = {
   noNesting: true,
   // Content tab: the template picker, Source and Show only (ListLead.svelte)
   listLead: true,
-  // widgetItems: Show only (config.showOnly), the source's items whose field has its value
+  // widgetItems: Show only (config.showOnly), the source's items whose property has its value
   showOnly: (widget, items) => showOnlyItems(items, showOnlyOf(widget)),
   label: 'List',
   icon: 'table-list',

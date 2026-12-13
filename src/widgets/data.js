@@ -1,22 +1,7 @@
 /** Data helpers shared by widget types. */
-import { warnOnce } from '../render/helpers.js';
-import { isTemplate, paramsOf, parentId, pathOfId, sourceFile } from '../render/files.js';
+import { isTemplate, paramsOf, parentId, pathOfId } from '../render/files.js';
 import { widgetsOf } from '../render/layout/ids.js';
 import { pageSourceOf, sourceOf } from '../render/layout/source.js';
-
-/**
- * The list a widget pulls from: content/en/sources/<source>.json. A missing file or one that
- * isn't a top-level array warns and gives [] (the widget renders empty).
- */
-export function sourceList(ctx, source) {
-  const list = ctx.sources?.[source];
-  if (Array.isArray(list)) return list;
-  warnOnce(
-    `source "content/${sourceFile(source)}" ${list === undefined ? 'is missing' : 'is not a JSON array'}; the widget renders empty.`,
-    'sections',
-  );
-  return [];
-}
 
 /**
  * The page that shows all of a source ("See all" links): the folder of the [param] page whose

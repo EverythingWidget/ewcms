@@ -18,7 +18,7 @@
  * The animation library (animations.json animations) is not covered: each animation carries every
  * value it uses (there is no global layer to fall back on).
  */
-import { THEME, docKindOf } from './files.js';
+import { THEME, docKindOf, templateIdOf } from './files.js';
 import { COLS } from './layout/grid.js';
 import { tidyBackdrop } from './backdrop.js';
 import { tidyBackground } from './layout/background.js';
@@ -33,10 +33,10 @@ export const DEFAULTS = {
 };
 
 /** Every [object, defaults, where] of a page's data that can hold a default. */
-function* places(data) {
+function* places(data, template = false) {
   for (const [at, s] of (Array.isArray(data?.sections) ? data.sections : []).entries()) {
     if (!isObject(s)) continue;
-    yield [s, DEFAULTS.section, `section ${at + 1}`];
+    yield [s, template ? { height: DEFAULTS.section.height } : DEFAULTS.section, `section ${at + 1}`];
     for (const [j, widget] of (Array.isArray(s.widgets) ? s.widgets : []).entries()) {
       if (!isObject(widget)) continue;
       const where = `section ${at + 1}, widget ${j + 1}`;
@@ -56,11 +56,11 @@ function* places(data) {
 const isEmpty = (v) => isObject(v) && !Object.keys(v).length;
 
 /** Strip the DEFAULTS values from a page's `data` in place, calling found(where, message) for each. */
-function strip(data, found) {
-  tidyBackdrop(data, (message) => found('backdrop', message));
+function strip(data, found, template = false) {
+  if (!template) tidyBackdrop(data, (message) => found('backdrop', message));
   for (const [at, s] of (Array.isArray(data?.sections) ? data.sections : []).entries())
     if (isObject(s)) tidyBackground(s, (message) => found(`section ${at + 1}`, message));
-  for (const [obj, defs, where] of places(data))
+  for (const [obj, defs, where] of places(data, template))
     for (const [k, v] of Object.entries(defs))
       if (obj[k] === v) {
         found(where, `"${k}" is the default (${JSON.stringify(v)}): leave it out`);
@@ -108,17 +108,19 @@ function tidyTheme(data) {
 /** A copy of a content file's data without its default values (page files and theme.json). */
 export function omitDefaults(file, data) {
   if (file === THEME && isObject(data)) return tidyTheme(data);
-  if (!docKindOf(file) || !isObject(data)) return data;
+  const template = !!templateIdOf(file);
+  if ((!docKindOf(file) && !template) || !isObject(data)) return data;
   const copy = structuredClone(data);
-  strip(copy, () => {});
+  strip(copy, () => {}, template);
   tidy(copy);
   return copy;
 }
 
 /** Problems for values stored that equal their default: ["section 1: \"enabled\" is the default (true): leave it out"]. */
 export function storedDefaults(file, data) {
-  if (!docKindOf(file) || !isObject(data)) return [];
+  const template = !!templateIdOf(file);
+  if ((!docKindOf(file) && !template) || !isObject(data)) return [];
   const out = [];
-  strip(structuredClone(data), (where, message) => out.push(`${where}: ${message}`));
+  strip(structuredClone(data), (where, message) => out.push(`${where}: ${message}`), template);
   return out;
 }

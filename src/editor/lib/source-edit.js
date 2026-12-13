@@ -9,7 +9,7 @@
  *   renameItemId(files, ...)     every edit that makes the references to an item follow its new id
  */
 import { itemsOf, schemaFile, sourceFile } from '../../render/files.js';
-import { blankOf } from '../../render/property-types.js';
+import { PROPERTY_TYPES, blankOf } from '../../render/property-types.js';
 import { isObject } from '../../render/is.js';
 import { slugify } from '../../render/helpers.js';
 
@@ -129,13 +129,8 @@ export function renameItemId(files, source, from, to) {
 }
 
 /** The types a property can be added with, and their names in the Properties tab (choice needs options: not offered). */
-export const PROPERTY_TYPE_NAMES = {
-  text: 'Text',
-  multiline: 'Multiline',
-  number: 'Number',
-  image: 'Image',
-  images: 'Images',
-  link: 'Link',
-  boolean: 'Yes / no',
-  date: 'Date',
-};
+export const PROPERTY_TYPE_NAMES = Object.fromEntries(
+  Object.entries(PROPERTY_TYPES)
+    .filter(([, t]) => t.label)
+    .map(([name, t]) => [name, t.label]),
+);

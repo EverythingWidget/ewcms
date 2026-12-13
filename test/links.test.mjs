@@ -16,11 +16,11 @@ import { checkContent } from '../src/render/validate.js';
 import { createStore } from '../src/editor/store.js';
 import {
   addWidget,
-  duplicateWidget,
+  duplicateWidgets,
   linkWidget,
   placeWidget,
   placePhone,
-  removeWidget,
+  removeWidgets,
 } from '../src/editor/layout-ops.js';
 
 const it = (id, row, rows, need, link = null) => ({ id, col: 1, span: 120, row, rows, need, link });
@@ -185,11 +185,12 @@ test('editor: link, drag a follower (its gap changes), unlink; a new widget foll
   assert.ok(!('link' in flat(widgets()[1])));
   store.undo();
   assert.ok(flat(widgets()[1]).link);
-  removeWidget(store, F, 0, 0);
+  removeWidgets(store, F, 0, [widgets()[0].id]);
   assert.ok(!('link' in flat(widgets()[0])));
   store.undo();
   // a copy is free; a widget added below the others follows the lowest one, here the copy (gap 0, edges touching)
-  const copy = duplicateWidget(store, F, 0, 2);
+  const [copyId] = duplicateWidgets(store, F, 0, [widgets()[2].id]);
+  const copy = widgets().find((w) => w.id === copyId);
   assert.ok(!('link' in flat(copy)));
   const added = addWidget(store, F, 0, 'image');
   assert.deepEqual(flat(added).link, to(copy.id, 0)); // the copy is the lowest

@@ -305,3 +305,16 @@ test('the editor shows Summary and details, not Unknown type', () => {
   assert.equal(g?.icon, 'plus-minus');
 });
 
+
+// #144: a details screen-reader name from text and properties reads them in order, with formats.
+test('#144: a details screen-reader name built from text and properties reads "Open Noor (2026)"', async () => {
+  const { nameOf } = await import('../src/widgets/list/details.js');
+  const name = [
+    { t: 'Open ' },
+    { property: 'title' },
+    { t: ' (' },
+    { property: 'year', format: '{value}' },
+    { t: ')' },
+  ];
+  assert.equal(nameOf(name, { title: 'Noor', year: 2026 }), 'Open Noor (2026)');
+});

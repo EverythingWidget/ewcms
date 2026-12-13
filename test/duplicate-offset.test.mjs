@@ -6,7 +6,6 @@ import { createStore } from '../src/editor/store.js';
 import {
   addSection,
   addWidget,
-  duplicateWidget,
   duplicateWidgets,
   DUP_SHIFT,
   placeWidget,
@@ -150,14 +149,14 @@ test("a copy uses the original's shown row, and its phone area is offset on the 
   assert.equal(phoneOf(byId(store, again)).row, 7);
 });
 
-test('duplicateWidget is the same path as duplicateWidgets, and the copy is free', () => {
+test('duplicateWidgets: the copy of a follower is free', () => {
   const store = fresh();
   const leader = addWidget(store, F, 0, 'text');
   const follower = addWidget(store, F, 0, 'image');
   place(store, leader.id, { col: 5, span: 40, row: 3 });
   place(store, follower.id, { col: 5, span: 40, rows: 6, link: { to: leader.id, gap: 8 } }); // row 3 + 1 + 8 = 12
-  const j = sec(store).widgets.findIndex((w) => w.id === follower.id);
-  const copy = duplicateWidget(store, F, 0, j);
+  const [copyId] = duplicateWidgets(store, F, 0, [follower.id]);
+  const copy = byId(store, copyId);
   assert.equal(baseOf(copy).col, 7);
   assert.equal(baseOf(copy).row, 14);
   assert.ok(!('link' in baseOf(copy)));

@@ -190,8 +190,6 @@ export const paramsOf = (id) =>
     .split('/')
     .map(paramOf)
     .filter(Boolean);
-/** A new template's id part: param "person" -> "[person]". */
-export const paramFolder = (name) => `[${name}]`;
 /** Is `s` a valid param name ("person")? */
 export const isParamName = (s) => new RegExp(`^${PARAM_NAME}$`).test(String(s ?? ''));
 
@@ -263,8 +261,6 @@ export const schemaIdOf = (file) => SCHEMA.exec(file || '')?.[1] ?? null;
 export const isContentFile = (file) =>
   CONTENT_FILE.test(file || '') || isRootFile(file) || !!templateIdOf(file);
 
-/** Name without the kind folder, for compact labels: "pages/pag-k3x9.json" -> "pag-k3x9.json". */
-export const baseName = (file) => String(file || '').replace(/^(pages|sources)\//, '');
 
 /**
  * Render context from content files keyed by path ({ "pages/pag-boha.json": data, ... }).

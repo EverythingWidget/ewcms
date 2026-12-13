@@ -1,5 +1,5 @@
-// F39: Show only on a List from a source (config.showOnly { field, value }): only the items whose
-// field has that value, compared as text. The fixture is a copy of Unic Derma's behandelingen
+// F39: Show only on a List from a source (config.showOnly { property, value }): only the items whose
+// property has that value, compared as text. The fixture is a copy of Unic Derma's behandelingen
 // source (category: uitstraling / gezichtsbehandeling / laserontharing).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,38 +42,38 @@ const shownBy = (config, source) =>
 const byCategory = (c) => items.filter((it) => it.category === c);
 
 test('F39: Show only uitstraling: the 9 uitstraling items, in the source order', () => {
-  const got = shownBy({ showOnly: { field: 'category', value: 'uitstraling' } });
+  const got = shownBy({ showOnly: { property: 'category', value: 'uitstraling' } });
   assert.equal(got.length, 9);
   assert.deepEqual(got, byCategory('uitstraling'));
   for (const c of ['gezichtsbehandeling', 'laserontharing'])
-    assert.deepEqual(shownBy({ showOnly: { field: 'category', value: c } }), byCategory(c));
+    assert.deepEqual(shownBy({ showOnly: { property: 'category', value: c } }), byCategory(c));
 });
 
 test('F39: without Show only (or half filled in) a List shows every item, as before', () => {
   assert.equal(shownBy({}).length, items.length);
-  assert.equal(shownBy({ showOnly: { field: 'category' } }).length, items.length);
-  assert.equal(shownBy({ showOnly: { field: '', value: 'x' } }).length, items.length);
+  assert.equal(shownBy({ showOnly: { property: 'category' } }).length, items.length);
+  assert.equal(shownBy({ showOnly: { property: '', value: 'x' } }).length, items.length);
   // Item mode: the one item, Show only or not
   const one = { mode: 'item', from: 'behandelingen', id: items[0].id };
-  assert.deepEqual(shownBy({ showOnly: { field: 'category', value: 'laserontharing' } }, one), [
+  assert.deepEqual(shownBy({ showOnly: { property: 'category', value: 'laserontharing' } }, one), [
     items[0],
   ]);
   // a value no item has: none (the List's empty state)
-  assert.deepEqual(shownBy({ showOnly: { field: 'category', value: 'nope' } }), []);
+  assert.deepEqual(shownBy({ showOnly: { property: 'category', value: 'nope' } }), []);
 });
 
-test('F39: values compared as text: a number field matches its picked text', () => {
+test('F39: values compared as text: a number property matches its picked text', () => {
   const price = String(items[0].price);
   const want = items.filter((it) => String(it.price) === price);
-  assert.deepEqual(shownBy({ showOnly: { field: 'price', value: price } }), want);
-  assert.deepEqual(shownBy({ showOnly: { field: 'price', value: Number(price) } }), want);
-  assert.deepEqual(showOnlyOf(listWidget({ showOnly: { field: 'price', value: 13 } })), {
-    field: 'price',
+  assert.deepEqual(shownBy({ showOnly: { property: 'price', value: price } }), want);
+  assert.deepEqual(shownBy({ showOnly: { property: 'price', value: Number(price) } }), want);
+  assert.deepEqual(showOnlyOf(listWidget({ showOnly: { property: 'price', value: 13 } })), {
+    property: 'price',
     value: '13',
   });
   // a list value: one of its values
   assert.deepEqual(
-    showOnlyItems([{ tags: ['a', 'b'] }, { tags: ['c'] }, {}], { field: 'tags', value: 'b' }),
+    showOnlyItems([{ tags: ['a', 'b'] }, { tags: ['c'] }, {}], { property: 'tags', value: 'b' }),
     [{ tags: ['a', 'b'] }],
   );
 });
@@ -93,10 +93,10 @@ test('F39: the build renders only the shown items', () => {
     return document.querySelectorAll('[data-list-item]').length;
   };
   assert.equal(render({}), 36);
-  assert.equal(render({ showOnly: { field: 'category', value: 'gezichtsbehandeling' } }), 13);
+  assert.equal(render({ showOnly: { property: 'category', value: 'gezichtsbehandeling' } }), 13);
 });
 
-test('F39: fields from the schema (pickable kinds), else from the items; values to pick', () => {
+test('F39: properties from the schema (pickable kinds), else from the items; values to pick', () => {
   assert.deepEqual(
     showOnlyFields(schema, items).map((f) => f.key),
     ['name', 'duration', 'price', 'category'], // not the long Note
@@ -117,13 +117,13 @@ test('F39: fields from the schema (pickable kinds), else from the items; values 
   assert.ok(!durations.includes(''));
 });
 
-test('F39: config.showOnly checked: one field and one value', () => {
+test('F39: config.showOnly checked: one property and one value', () => {
   assert.equal(showOnlyProblem(undefined), null);
-  assert.equal(showOnlyProblem({ field: 'category', value: 'uitstraling' }), null);
-  assert.equal(showOnlyProblem({ field: 'category' }), null);
+  assert.equal(showOnlyProblem({ property: 'category', value: 'uitstraling' }), null);
+  assert.equal(showOnlyProblem({ property: 'category' }), null);
   assert.match(showOnlyProblem('category'), /must be \{/);
-  assert.match(showOnlyProblem({ field: 'a', value: 'b', or: {} }), /has no "or"/);
-  assert.match(showOnlyProblem({ field: 'a', value: { x: 1 } }), /text, number or true/);
+  assert.match(showOnlyProblem({ property: 'a', value: 'b', or: {} }), /has no "or"/);
+  assert.match(showOnlyProblem({ property: 'a', value: { x: 1 } }), /text, number or true/);
   const page = (config) => ({
     version: 1,
     kind: 'page',
@@ -131,12 +131,12 @@ test('F39: config.showOnly checked: one field and one value', () => {
     sections: [{ id: 'sec-t039', widgets: [listWidget(config)] }],
   });
   assert.deepEqual(
-    checkContent('pages/pag-xpage.json', page({ showOnly: { field: 'category', value: 'x' } })),
+    checkContent('pages/pag-xpage.json', page({ showOnly: { property: 'category', value: 'x' } })),
     [],
   );
   assert.match(
-    checkContent('pages/pag-xpage.json', page({ showOnly: { field: 1 } })).join(),
-    /showOnly\.field/,
+    checkContent('pages/pag-xpage.json', page({ showOnly: { property: 1 } })).join(),
+    /showOnly\.property/,
   );
 });
 
@@ -146,6 +146,6 @@ test('Show only: the source\'s "N items" line counts the shown items, not the so
   const count = (showOnly) =>
     widgetItems(content, null, { source: from, config: { showOnly } }, hook).items.length;
   assert.equal(count(null), 36);
-  assert.equal(count({ field: 'category', value: 'uitstraling' }), 9);
-  assert.equal(count({ field: 'category', value: 'laserontharing' }), 14);
+  assert.equal(count({ property: 'category', value: 'uitstraling' }), 9);
+  assert.equal(count({ property: 'category', value: 'laserontharing' }), 14);
 });

@@ -558,7 +558,7 @@
                 {@render row(f.value, f.hint)}
               {/each}
             {/if}
-            <span class="widget-toolbar__grp">Data sets</span>
+            <span class="widget-toolbar__grp">Sources</span>
             {#each sources as id (id)}
               {@render go(id, String(itemsOf(id).length), [id])}
             {/each}

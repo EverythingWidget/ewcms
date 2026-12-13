@@ -36,7 +36,7 @@ import {
   slugify,
   warnOnce,
 } from '../helpers.js';
-import { schemaOf } from '../schemas.js';
+import { itemTitle, schemaOf } from '../schemas.js';
 import { HEADER, STRINGS, contentPath } from '../files.js';
 import { t } from '../strings.js';
 import { withRoleColors } from '../colors.js';
@@ -83,7 +83,7 @@ function itemsOf(ctx, item) {
  * a link object), else its spot on the page.
  */
 const spotHref = (ctx, items, p) =>
-  (p.linkOut && hrefOf(ctx, asLink(p.url), `"${p.title}" url`)) ||
+  (p.linkOut && hrefOf(ctx, asLink(p.url), `"${itemTitle(p, schemaOf(ctx, items.source)) ?? p.id}" url`)) ||
   `${items.page}#${p.id}`;
 
 /** Dropdown rows: image, title and image count (items with pages), or title and type. */
@@ -96,7 +96,7 @@ const ddLinks = (ctx, items) =>
           <span class="dd-link__thumb"
             >${coverOf(a) ? img(ctx, coverOf(a), { decorative: true, sizes: '48px' }) : ''}</span
           >
-          <span class="dd-link__name">${esc(a.title)}</span>
+          <span class="dd-link__name">${esc(itemTitle(a, items.schema) ?? '')}</span>
           <span class="dd-link__count">${pad(imagesOf(a).length)}</span>
         </a>
       </li>`,
@@ -105,7 +105,7 @@ const ddLinks = (ctx, items) =>
         const href = spotHref(ctx, items, p);
         return html`<li>
     <a class="dd-link dd-link--text" href="${esc(href)}" ${extAttrs(href)}>
-      <span class="dd-link__name">${esc(p.title)}</span
+      <span class="dd-link__name">${esc(itemTitle(p, items.schema) ?? '')}</span
       ><span class="dd-link__count">${esc(p.type)}${isExternal(href) ? arrowNE : ''}</span>
     </a>
   </li>`;
@@ -115,12 +115,12 @@ const ddLinks = (ctx, items) =>
 const mmLinks = (ctx, items) =>
   items.pages
     ? items.list.map(
-        (p) => html`<a href="${esc(itemHref(ctx, items.source, p))}">${esc(p.title)}</a>`,
+        (p) => html`<a href="${esc(itemHref(ctx, items.source, p))}">${esc(itemTitle(p, items.schema) ?? '')}</a>`,
       )
     : items.list.map((p) => {
         const href = spotHref(ctx, items, p);
         return html`<a href="${esc(href)}" ${extAttrs(href)}
-                >${esc(p.title)}${isExternal(href) ? arrowNE : ''}</a
+                >${esc(itemTitle(p, items.schema) ?? '')}${isExternal(href) ? arrowNE : ''}</a
               >`;
       });
 

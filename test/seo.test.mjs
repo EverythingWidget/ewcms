@@ -5,7 +5,7 @@ import { buildRoutes, sitemapXml } from '../src/render/routes.js';
 import { renderRoute } from '../src/render/render.js';
 import { contentFromFiles } from '../src/render/files.js';
 import { routed } from './helpers/routed.mjs';
-import { seoOf, seoWarnings, shareImage } from '../src/render/seo.js';
+import { seoOf, seoWarnings, socialImage } from '../src/render/seo.js';
 import { checkContent } from '../src/render/validate.js';
 
 const site = {
@@ -163,12 +163,12 @@ test('share image: R2 keys and full URLs', () => {
       'photos/x': { srcset: [{ key: 'photos/x-960.webp', w: 960 }], width: 960, height: 640 },
     },
   };
-  assert.equal(shareImage(ctx, 'photos/x').url, 'https://photos.example.com/photos/x');
+  assert.equal(socialImage(ctx, 'photos/x').url, 'https://photos.example.com/photos/x');
   assert.equal(
-    shareImage(ctx, 'https://cdn.example.com/y.jpg').url,
+    socialImage(ctx, 'https://cdn.example.com/y.jpg').url,
     'https://cdn.example.com/y.jpg',
   );
-  assert.equal(shareImage(ctx, ''), null);
+  assert.equal(socialImage(ctx, ''), null);
 });
 
 test('warnings: indexable pages without a description, long titles and descriptions', () => {

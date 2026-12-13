@@ -105,7 +105,7 @@ While the **Sections** tab is open the preview is a layout canvas:
 
 The **Layout** tab holds only what can't be dragged, for the layout the preview shows: its **Position** (Column and Row, typed: typing a row on a widget that follows
 another unlinks it and puts it there) and its link, then **Size** (Auto |
-Aspect | Rows), Layer, and in the phone preview **Reset phone**.
+Aspect | Rows), Layer, and in the phone preview **Reset phone height**.
 
 ## Preview updates
 

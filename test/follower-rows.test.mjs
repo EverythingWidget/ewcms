@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
-import { linkWidget, placeWidget, removeWidget, removeWidgets } from '../src/editor/layout-ops.js';
+import { linkWidget, placeWidget, removeWidgets } from '../src/editor/layout-ops.js';
 import { rowsOf, settledAreas, widgetVars } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
 
@@ -117,7 +117,7 @@ test('a stale row on a follower is ignored when it loads, and dropped on the nex
 test('removing a leader frees its followers where they are', () => {
   const store = load(chain());
   const at = rowOf(store, 'wdg-bbbb');
-  removeWidget(store, F, 0, 0);
+  removeWidgets(store, F, 0, [widgets(store)[0].id]);
   const b = byId(store, 'wdg-bbbb');
   assert.equal('link' in b.layout.base, false);
   assert.equal(b.layout.base.row, at);
@@ -152,7 +152,7 @@ for (const [name, gone] of CASES) {
     const shown = { shown: shownOf(store, false), shownPhone: shownOf(store, true) };
     const desktop = rowsIn(store, false);
     const beforeLayout = Object.fromEntries(widgets(store).map((w) => [w.id, structuredClone(w.layout)]));
-    if (gone.length === 1) removeWidget(store, F, 0, widgets(store).findIndex((w) => w.id === gone[0]), shown);
+    if (gone.length === 1) removeWidgets(store, F, 0, gone, shown);
     else removeWidgets(store, F, 0, gone, shown);
     for (const id of Object.keys(desktop)) {
       if (gone.includes(id)) {
@@ -179,7 +179,7 @@ test('a follower freed by a delete takes the row the preview shows, not the row 
   const store = load(aboutWidgets());
   const stored = rowsIn(store, false)['wdg-ab1t'];
   const shown = { shown: { 'wdg-ab1t': { row: stored + 7, rows: 9 } }, shownPhone: { 'wdg-ab1t': { row: 31, rows: 9 } } };
-  removeWidget(store, F, 0, widgets(store).findIndex((w) => w.id === 'wdg-ab0h'), shown);
+  removeWidgets(store, F, 0, ['wdg-ab0h'], shown);
   const freed = byId(store, 'wdg-ab1t').layout;
   assert.equal(freed.base.row, stored + 7);
   assert.equal(freed.base.link, undefined);
@@ -190,7 +190,7 @@ test('Undo of a delete brings the widget back and its follower is linked to it a
   const store = load(aboutWidgets());
   const before = structuredClone(widgets(store));
   const shown = { shown: shownOf(store, false), shownPhone: shownOf(store, true) };
-  removeWidget(store, F, 0, widgets(store).findIndex((w) => w.id === 'wdg-ab0h'), shown);
+  removeWidgets(store, F, 0, ['wdg-ab0h'], shown);
   assert.equal(byId(store, 'wdg-ab0h'), undefined);
   assert.equal(store.undo(), true);
   assert.ok(byId(store, 'wdg-ab0h'), 'the widget is back');

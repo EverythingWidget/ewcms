@@ -15,7 +15,6 @@ import {
   addWidget,
   duplicateWidgets,
   linkWidget,
-  moveWidgetTo,
   moveWidgets,
   placePhone,
   placeWidget,
@@ -235,39 +234,6 @@ test('addWidget: other widgets are left as they are, flush pairs included', () =
   assert.equal(linkOfW(store, 0), undefined);
   assert.equal(linkOfW(store, 1), undefined);
 });
-
-test('moveWidgetTo: a widget moved to another section follows the lowest widget there; an empty one leaves it free', () => {
-  const store = createStore();
-  store.load({
-    [F]: {
-      version: 1,
-      kind: 'page',
-      id: 'pag-t040',
-      sections: [
-        {
-          id: 'sec-aaaa',
-          widgets: [
-            at('wdg-aaaa', pos(1, 10)),
-            at('wdg-bbbb', pos(11, 4), { link: to('wdg-aaaa', 0) }),
-          ],
-        },
-        { id: 'sec-bbbb', widgets: [at('wdg-cccc', pos(1, 6))] },
-        { id: 'sec-cccc', widgets: [] },
-      ],
-    },
-  });
-  moveWidgetTo(store, F, 0, 1, 1, 1);
-  const [s0, s1] = store.current[F].sections;
-  const moved = flat(s1.widgets.find((w) => w.id === 'wdg-bbbb'));
-  assert.equal(moved.pos.row, undefined);
-  assert.equal(rowOf(store, 'wdg-bbbb', 1), 7);
-  assert.deepEqual(moved.link, to('wdg-cccc', 0));
-  assert.equal(flat(s0.widgets[0]).link, undefined);
-  moveWidgetTo(store, F, 1, 1, 2, 0);
-  assert.equal(flat(store.current[F].sections[2].widgets[0]).link, undefined);
-});
-
-// #101, #104 (moved from delete-jump-101.browser, #133): duplicating a widget with the preview on
 // Phone puts the copy 2 rows below its original on Desktop and on Phone, and moves no other
 // widget. The About section of fixture site-b; `shown` hands the editor the rows the preview
 // shows, a few rows lower than the stored heights settle them.
