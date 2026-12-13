@@ -83,7 +83,7 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   assert.match(msg({ ...one, widgets: [] }), /"widgets" is not a template key/);
   for (const k of ['label', 'link', 'source'])
     assert.match(msg({ ...one, [k]: 'x' }), new RegExp(`"${k}" is not a template key`));
-  assert.deepEqual(checkContent(T, card({ section: { height: 'auto' } })), []);
+  assert.match(checkContent(T, card({ section: { height: 'auto' } })).join('\n'), /"height" is the default/);
   assert.deepEqual(checkContent(T, card({ section: { height: 'custom', rows: { min: 40 } } })), []);
   assert.match(msg(card({ section: { height: 'half' } })), /height must be "auto" or "custom"/);
   assert.match(msg(card({ section: { height: 'custom' } })), /rows\.min must be a whole number/);

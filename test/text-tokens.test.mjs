@@ -129,12 +129,12 @@ const menu = async (opts) => {
   return { ...t, pop, rows, back, pieces };
 };
 
-test('the Property menu on a page with an item: its fields, then Data sets; a data set opens to its count and items, an item to its fields; back rows go up', async () => {
+test('the Property menu on a page with an item: its fields, then Sources; a data set opens to its count and items, an item to its fields; back rows go up', async () => {
   const m = await menu({ path: PAGE_ITEM, id: 'wdg-uzz2' });
   try {
     assert.match(m.pop.textContent, /This page’s item · Noor Vermeer/i);
     assert.equal(m.rows('{title}').length, 1);
-    assert.match(m.pop.textContent, /Data sets/i);
+    assert.match(m.pop.textContent, /Sources/i);
     assert.equal(m.rows('people').length, 1);
 
     m.click(m.rows('people')[0]);
@@ -164,7 +164,7 @@ test('the Property menu on a page with an item: its fields, then Data sets; a da
 test('the Property menu on a page without an item: only the data sets; a data set count goes in as one property piece', async () => {
   const m = await menu({ path: '/404/', id: 'wdg-tk01', files: hello404 });
   assert.doesNotMatch(m.pop.textContent, /This page’s item/i);
-  assert.match(m.pop.textContent, /Data sets/i);
+  assert.match(m.pop.textContent, /Sources/i);
   assert.equal(m.rows('people').length, 1);
   m.click(m.rows('people')[0]);
   m.click(m.rows('{people.@count}')[0]);
