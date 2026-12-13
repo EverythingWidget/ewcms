@@ -180,6 +180,13 @@
     padding: 0;
   }
 
+  // text buttons (Edit text, the style, + Property): 8px sides, so their first glyph sits about
+  // as far from the bar's edge as an icon button's glyph
+  :global(.widget-toolbar__bar) .button--ghost:not(.button--solo) {
+    padding-inline: var(--space-2);
+  }
+
+
   .button--start {
     justify-content: flex-start;
     padding-inline: var(--space-2);

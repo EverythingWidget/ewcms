@@ -28,7 +28,7 @@ async function site({ path, id, files }) {
   return { store, live: createLive(store), file: fileOf(store, id), bridge: fakeBridge({ path }) };
 }
 
-export async function mountToolbar({ path, id, files = {}, rich = null }) {
+export async function mountToolbar({ path, id, files = {}, rich = null, doc = null }) {
   const store = createStore();
   store.load({ ...readContentDir(SITE_B), ...files });
   const { createLive } = await loadModule('state/live.svelte.js');
@@ -54,6 +54,7 @@ export async function mountToolbar({ path, id, files = {}, rich = null }) {
     rich: rich && { widget: id, line: 0, style: 'paragraph', ...rich },
   });
   const bridge = fakeBridge({ path });
+  bridge.doc = doc;
   const edits = [];
   Object.assign(bridge, {
     onFrame: () => () => {},
@@ -84,9 +85,9 @@ export async function mountToolbar({ path, id, files = {}, rich = null }) {
     flushSync();
   };
   const bodyOf = () => {
-      const sections = store.current[file].sections;
-      const at = sections.findIndex((s) => s.widgets?.some((w) => w.id === id));
-      return sections[at].widgets.find((w) => w.id === id).body;
+    const sections = store.current[file].sections;
+    const at = sections.findIndex((s) => s.widgets?.some((w) => w.id === id));
+    return sections[at].widgets.find((w) => w.id === id).body;
   };
   return { target, store, live, ui, file, edits, q, click, flushSync, bodyOf };
 }
@@ -113,7 +114,10 @@ export async function mountInspector({ path, id, files = {}, doc = null }) {
   const { Component, mount, flushSync } = await load('widgets/WidgetInspector.svelte');
   const target = document.createElement('div');
   document.body.append(target);
-  mount(Component, { target, props: { bare: true, g, live, bridge, sourceIds: [], onsource: () => {}, onback: () => {} } });
+  mount(Component, {
+    target,
+    props: { bare: true, g, live, bridge, sourceIds: [], onsource: () => {}, onback: () => {} },
+  });
   flushSync();
   return { target, store, live, ui, bridge, flushSync };
 }

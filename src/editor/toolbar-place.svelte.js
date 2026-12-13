@@ -16,14 +16,17 @@ export function widgetBox(doc, id) {
   const f = frame.getBoundingClientRect();
   const s = stage.getBoundingClientRect();
   const box = {
-    x: Math.round(f.left - s.left + r.left),
-    y: Math.round(f.top - s.top + r.top),
+    // + the frame's border: r is relative to the frame's content box, f.left/top to its border box
+    x: Math.round(f.left - s.left + (frame.clientLeft || 0) + r.left),
+    y: Math.round(f.top - s.top + (frame.clientTop || 0) + r.top),
     w: Math.round(r.width),
     h: Math.round(r.height),
-    frameTop: Math.round(f.top - s.top),
-    frameBottom: Math.round(f.bottom - s.top),
-    frameLeft: Math.round(f.left - s.left),
-    frameRight: Math.round(f.right - s.left),
+    frameTop: Math.round(f.top - s.top + (frame.clientTop || 0)),
+    frameBottom:
+      Math.round(f.top - s.top + (frame.clientTop || 0)) +
+      (frame.clientHeight ?? f.bottom - f.top - 2 * (frame.clientTop || 0)),
+    frameLeft: Math.round(f.left - s.left + (frame.clientLeft || 0)),
+    frameRight: Math.round(f.right - s.left - (frame.clientLeft || 0)),
   };
   const hold = doc.documentElement.getAttribute('data-flow-hold');
   return {
@@ -38,14 +41,15 @@ const BAR_H = 40;
 const CIRCLE_CLEAR = 24;
 
 /** Where the bar of width `barW` goes for a widget box: above it, below it, or inside it. */
-export function barPlace(box, barW) {
+export function barPlace(box, barW, barH) {
   if (!box) return null;
+  const h = barH || BAR_H;
   const x = Math.min(
     Math.max(box.x, box.frameLeft + 8),
     Math.max(box.frameLeft + 8, box.frameRight - 8 - barW),
   );
   const gap = CIRCLE_CLEAR;
-  const above = box.y - BAR_H - gap;
+  const above = box.y - h - gap;
   const below = box.y + box.h + gap + 4;
   let y;
   let flip = false;
@@ -53,7 +57,7 @@ export function barPlace(box, barW) {
   if (above >= box.frameTop + 8) {
     y = above;
     side = 'above';
-  } else if (below + BAR_H <= box.frameBottom - 8) {
+  } else if (below + h <= box.frameBottom - 8) {
     y = below;
     flip = true;
     side = 'below';

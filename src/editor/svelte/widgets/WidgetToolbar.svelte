@@ -67,6 +67,7 @@
   const shown = $derived(!!(where && widget && pos));
 
   let barW = $state(0);
+  let barH = $state(0);
   const TEXT_W = 464;
   const LAYOUT_W = 13 + 32 + 4 + 136;
   const level = $derived.by(() => {
@@ -86,7 +87,7 @@
     const rows = shownRows(bridge.doc, where.id, widget, ui.viewport === 'phone', NEW_ROWS);
     setWidget(live.store, where.file, where.at, where.j, autoPatch(!auto, rows));
   };
-  const pos = $derived(barPlace(box, barW));
+  const pos = $derived(barPlace(box, barW, barH));
 
   $effect(() => {
     const side = where && widget && pos ? pos.side : null;
@@ -310,7 +311,7 @@
   }
 </script>
 
-{#snippet marks()}
+{#snippet marksText()}
   <Button
     variant="ghost"
     icon="list-ul"
@@ -357,6 +358,9 @@
       onclick={openLink}
     />
   </span>
+{/snippet}
+
+{#snippet marksProperty()}
   <Button
     variant="ghost"
     icon="plus"
@@ -373,12 +377,20 @@
   style:top="{pos?.y ?? 0}px"
   aria-hidden={!shown}
   bind:clientWidth={barW}
+  bind:clientHeight={barH}
   onpointerdown={keepFocus}
   onmousedown={keepFocus}
   role="presentation"
 >
   {#if where && widget}
-    <div class="widget-toolbar__bar" bind:this={barEl} role="toolbar" aria-label="Widget">
+    <div
+      class={['widget-toolbar__bar', level > 0 && 'is-two-rows']}
+      style:max-width={level > 0 && box ? `${box.frameRight - box.frameLeft - 16}px` : null}
+      bind:this={barEl}
+      role="toolbar"
+      aria-label="Widget"
+    >
+      <div class="widget-toolbar__row">
       {#if hasText && !editing}
         <Button
           variant="ghost"
@@ -402,6 +414,9 @@
             ><i class="fa-solid fa-chevron-down widget-toolbar__caret" aria-hidden="true"></i></Button
           >
         </span>
+      {/if}
+      <div class="widget-toolbar__rest">
+        {#if editing}
         {#if canFit}
           <Button
             variant="ghost"
@@ -415,19 +430,14 @@
             onclick={fitLine}
           />
         {/if}
-        {#if level === 0}{@render marks()}{/if}
-      {/if}
-      {#if level > 0}
-        <Button
-          variant="ghost"
-          icon="ellipsis"
-          class={open === 'more' && 'is-open'}
-          aria-label="More"
-          title="More: bold, italic, link, property"
-          onclick={(e) => toggle('more', e)}
-        />
-      {/if}
-      {#if hasText}<span class="widget-toolbar__div" aria-hidden="true"></span>{/if}
+          {@render marksText()}
+        {/if}
+      </div>
+      </div>
+      <div class="widget-toolbar__row">
+      {#if editing}{@render marksProperty()}{/if}
+      <div class="widget-toolbar__rest">
+      {#if hasText && level === 0}<span class="widget-toolbar__div" aria-hidden="true"></span>{/if}
       <Button
         variant="ghost"
         icon="up-down"
@@ -453,6 +463,8 @@
         <b>Shift+Arrow</b> also pushes the linked widgets below: that is how you make room between
         sections. Esc deselects. Here: width × height · row × column.</InfoHelp
       >
+      </div>
+      </div>
     </div>
 
     {#if open === 'style' && styleBtn}
@@ -568,8 +580,6 @@
               {@render row(`${trail[0]}.${trail[1]}.${f.key}`, f.label || f.type)}
             {/each}
           {/if}
-        {:else if open === 'more'}
-          <div class="widget-toolbar__bar widget-toolbar__bar--inner">{@render marks()}</div>
         {/if}
       </div>
     {/if}
@@ -593,7 +603,8 @@
     .widget-toolbar__bar {
       pointer-events: none;
 
-      > :global(*) {
+      > :global(*),
+      .widget-toolbar__row {
         pointer-events: auto;
       }
     }
@@ -630,9 +641,35 @@
       0 8px 24px var(--black-a40);
   }
 
-  .widget-toolbar__bar--inner {
-    padding: 0;
-    box-shadow: none;
+  // one row: the groups run on as one bar
+  .widget-toolbar__row,
+  .widget-toolbar__rest {
+    display: contents;
+  }
+
+  // two rows (the preview is too narrow for one): text controls above, the widget's below
+  .widget-toolbar__bar.is-two-rows {
+    flex-direction: column;
+    align-items: flex-start;
+
+    // two shared columns: the first controls share a width, so the rest line up
+    display: grid;
+    grid-template-columns: max-content max-content;
+    row-gap: var(--space-1);
+
+    .widget-toolbar__row {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: center;
+      column-gap: var(--space-1);
+    }
+
+    .widget-toolbar__rest {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
   }
 
   .widget-toolbar__anchor {
@@ -685,6 +722,12 @@
   .widget-toolbar__style-icon {
     color: var(--c-widget-accent);
     font-size: var(--fs-2xs);
+  }
+
+  // two rows: + Property fills its shared column, so it starts at the left like the style above
+  .widget-toolbar__bar.is-two-rows :global(.widget-toolbar__property) {
+    justify-content: flex-start;
+    width: 100%;
   }
 
   .widget-toolbar__property:not(:disabled) {
