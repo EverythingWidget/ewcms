@@ -151,6 +151,18 @@ export const isVirtualShell = (id, root, paths = path) =>
   !fs.existsSync(path.join(root, 'index.html'));
 
 /**
+ * The request's URL (#129), or null when it isn't one: a request for "//" (or "///", "//?a")
+ * reads as a URL with no host, which throws. Such a request is answered 404, never crashes.
+ */
+export function requestUrl(req) {
+  try {
+    return new URL(req.url, 'http://localhost');
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Whether a GET is for a page: an extensionless path or .html, from a client that takes HTML.
  * No Accept header counts (Windows PowerShell's Invoke-WebRequest, scripts' fetches send none).
  */
@@ -243,6 +255,12 @@ export default function staticSite() {
       // The editor's unsaved edits per editor session (POST /__editor/draft): only its preview's
       // pages (?draft=<session>) render from them, every other request from the saved files
       const drafts = {};
+      // A request whose URL can't be read ("//") gets a 404 before any middleware reads it (#129)
+      server.middlewares.use((req, res, next) => {
+        if (requestUrl(req)) return next();
+        res.statusCode = 404;
+        res.end();
+      });
       // Nothing before the site's widgets are known (content checks need their types)
       server.middlewares.use((req, res, next) => widgetsReady.then(() => next(), next));
       // Content and media manifest changes re-render pages (see handleHotUpdate).
@@ -289,7 +307,7 @@ export default function staticSite() {
 
       server.middlewares.use(async (req, res, next) => {
         if (req.method !== 'GET') return next();
-        const url = new URL(req.url, 'http://localhost');
+        const url = requestUrl(req);
         if (!wantsPage(url.pathname, req.headers.accept)) return next();
         if (url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules'))
           return next();
