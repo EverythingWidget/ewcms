@@ -26,6 +26,7 @@
  *   layout            contained width and space between sections (layout/contain.js, space.js)
  */
 import { isObject } from './is.js';
+import { unknownKeyProblems } from './check-helpers.js';
 import { TYPE_VARS, checkType, typeVarList } from './layout/type.js';
 import { LAYOUT_VARS, checkLayout, layoutVarList } from './layout/contain.js';
 import { PALETTE_VARS, checkColors, paletteVarList } from './colors.js';
@@ -101,10 +102,7 @@ const COLOR_SHAPE = COLOR_KEYS.map(([key]) => key).join(', ');
 /** Problems of theme.json (without "version"). */
 export function checkTheme(d) {
   const out = [];
-  for (const k of Object.keys(d)) {
-    if (THEME_KEYS.includes(k)) continue;
-    out.push(`"${k}" is not a theme setting (${THEME_KEYS.join(', ')}): remove it, or rename it to one of those`);
-  }
+  out.push(...unknownKeyProblems(d, THEME_KEYS, 'theme setting'));
   if (d.color !== undefined) {
     if (!isObject(d.color)) out.push(`"color" must be an object { ${COLOR_SHAPE} }`);
     else

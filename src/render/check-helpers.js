@@ -1,6 +1,6 @@
 /** Checks shared by validate.js and the List's item-template check (widgets/list/template-check.js). */
 import { AREA_KEYS, storesRows } from './layout/grid.js';
-import { TEMPLATE_WIDGETS, WIDGET_TYPES } from '../widgets/index.js';
+import { TEMPLATE_WIDGETS, WIDGET_TYPES, widgetType } from '../widgets/index.js';
 import { COLS, MCOLS, SIZES, ratioOf } from './layout/index.js';
 import { checkScale } from './layout/type.js';
 import { checkPlacement } from './layout/place.js';
@@ -107,4 +107,75 @@ export function needsProblem(v) {
   if (!Array.isArray(v) || !v.every((k) => typeof k === 'string' && NAME.test(k)))
     return 'a list of property names (["placeholder"])';
   return null;
+}
+
+/**
+ * Keys an object has that "known" doesn't list: "<key>" is not a <what> (<known>): remove it,
+ * or rename it to one of those (theme.json, routes.json, pages, sections, widgets, social links).
+ */
+export function unknownKeyProblems(obj, known, what) {
+  if (!isObject(obj)) return [];
+  const list = [...known].join(', ');
+  return Object.keys(obj)
+    .filter((k) => !known.includes(k))
+    .map(
+      (k) =>
+        '"' + k + '" is not a ' + what + ' (' + list + '): remove it, or rename it to one of those',
+    );
+}
+
+/** The keys every widget has beside its type's settings: its grid place and box, motion, source. */
+const SHARED_WIDGET_KEYS = [
+  'id',
+  'type',
+  'layout',
+  'config',
+  'motion',
+  'source',
+  'size',
+  'aspect',
+  'layer',
+  'box',
+  'place',
+  // refused with their own message (layout, scale)
+  'pos',
+  'phone',
+  'link',
+  'mobile',
+  'scale',
+  'fit',
+  'item',
+];
+
+/**
+ * A widget's unknown keys, on a page or in an item template (template): keys not shared and not
+ * one of its type's declared settings, and config keys not one of enabled, missing, needs or its
+ * type's declared config (and phone) keys. A widget of an unknown type isn't checked.
+ */
+export function widgetKeyProblems(w, template = false) {
+  const t = widgetType(w?.type);
+  if (!t || !isObject(w)) return [];
+  const label = t.label + ' setting';
+  let known;
+  if (t.templateOnly) known = t.inTemplate?.keys || [];
+  else {
+    known = [...SHARED_WIDGET_KEYS, ...(t.settings || []).map((f) => f.key)];
+    if (template) known.push('role', 'join', 'itemLink');
+  }
+  const out = unknownKeyProblems(w, known, label);
+  if (isObject(w.config)) {
+    const cfg = ['enabled', 'missing', 'needs'];
+    for (const c of t.config || []) {
+      cfg.push(c.key);
+      if (c.phone) cfg.push(c.phone.key);
+    }
+    for (const f of t.inTemplate?.fields || [])
+      if (typeof f?.key === 'string' && f.key.startsWith('config/')) cfg.push(f.key.slice(7));
+    out.push(
+      ...unknownKeyProblems(w.config, cfg, label).map((m) =>
+        m.replace(/^"([^"]+)"/, '"config.$1"'),
+      ),
+    );
+  }
+  return out;
 }

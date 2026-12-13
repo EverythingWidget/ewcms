@@ -14,7 +14,14 @@ import { widgetType } from '../index.js';
 import { isSegments } from '../../render/layout/segments.js';
 import { linkProblem } from '../../render/hrefs.js';
 import { isObject } from '../../render/is.js';
-import { gridProblems, unknownType, needsProblem, whole, warnings } from '../../render/check-helpers.js';
+import {
+  gridProblems,
+  unknownType,
+  needsProblem,
+  whole,
+  warnings,
+  widgetKeyProblems,
+} from '../../render/check-helpers.js';
 
 const ROLE = /^[a-z][a-z0-9-]*$/;
 
@@ -190,6 +197,7 @@ function checkTemplateWidget(w, at) {
       );
     return out;
   }
+  out.push(...widgetKeyProblems(w, true).map((p) => `${at}: ${p}`));
   if (!def) {
     // only a warning, as on a page and in the footer: the render skips it
     unknownType(at, w.type);

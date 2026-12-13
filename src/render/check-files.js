@@ -4,6 +4,7 @@
  */
 
 import { isObject } from './is.js';
+import { unknownKeyProblems } from './check-helpers.js';
 import {
   ROUTES,
   isParam,
@@ -81,11 +82,14 @@ function checkSite(d) {
     ...(d.cookieBannerText === '' ? ['"cookieBannerText" must be left out when empty'] : []),
     // social links are written into the phone menu's <a href>
     ...(Array.isArray(d.social)
-      ? d.social.flatMap((s, i) =>
-          isObject(s) && typeof s.url === 'string' && s.url && !isSafeHref(s.url)
+      ? d.social.flatMap((s, i) => [
+          ...unknownKeyProblems(s, ['label', 'url'], 'social link key').map(
+            (p) => `social ${i + 1}: ${p}`,
+          ),
+          ...(isObject(s) && typeof s.url === 'string' && s.url && !isSafeHref(s.url)
             ? [`social ${i + 1}: ${UNSAFE_HREF}`]
-            : [],
-        )
+            : []),
+        ])
       : []),
   ];
 }
@@ -206,7 +210,7 @@ function checkRoutes(d) {
   const out = [];
   for (const k of Object.keys(d))
     if (!['routes', 'redirects'].includes(k))
-      out.push(`"${k}" is not a routes.json key (routes, redirects): remove it, or rename it to one of those`);
+      out.push(...unknownKeyProblems({ [k]: d[k] }, ['routes', 'redirects'], 'routes.json key'));
   if (!isObject(d.routes)) return [...out, '"routes" must be an object of "/path/": page id'];
   for (const [path, value] of Object.entries(d.routes)) {
     const parts = path.slice(1, -1).split('/');

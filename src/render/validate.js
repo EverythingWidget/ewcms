@@ -58,7 +58,15 @@ import {
   checkImages,
 } from './check-files.js';
 import { checkItemTemplate } from '../widgets/list/template-check.js';
-import { gridProblems, needsProblem, unknownType, warnings, whole } from './check-helpers.js';
+import {
+  gridProblems,
+  needsProblem,
+  unknownKeyProblems,
+  unknownType,
+  warnings,
+  whole,
+  widgetKeyProblems,
+} from './check-helpers.js';
 
 export { routeChecks, checkItemTemplate };
 
@@ -111,6 +119,27 @@ function checkDoc(file, d) {
       out.push('a synced section goes on a page, not in the footer');
     return [...out, ...checkSections(d.sections)];
   }
+  out.push(
+    ...unknownKeyProblems(
+      d,
+      [
+        'kind',
+        'id',
+        'curtainText',
+        'meta',
+        'backdrop',
+        'transition',
+        'main',
+        'ownPage',
+        'palette',
+        'sections',
+        // refused with their own message
+        'customCode',
+        'grid',
+      ],
+      'page key',
+    ),
+  );
   if (d.kind !== 'page') out.push('"kind" must be "page" (a page file)');
   out.push(...optional(d, { meta: 'object' }), ...checkMeta(d.meta), ...checkBackdrop(d.backdrop));
   if (d.customCode !== undefined)
@@ -280,6 +309,24 @@ function checkSection(s, at) {
   out.push(...roleColorsProblems(s.roleColorsName).map((p) => `${where}: ${p}`));
   out.push(...backgroundProblems(s.background).map((p) => `${where}: ${p}`));
   if (s.enabled !== undefined && typeof s.enabled !== 'boolean') bad('enabled', 'true or false');
+  out.push(
+    ...unknownKeyProblems(
+      s,
+      [
+        'id',
+        'name',
+        'height',
+        'rows',
+        'phone',
+        'width',
+        'roleColorsName',
+        'background',
+        'enabled',
+        'widgets',
+      ],
+      'section setting',
+    ).map((p) => `${where}: ${p}`),
+  );
   if (!Array.isArray(s.widgets)) return [...out, `${where}: "widgets" must be a list`];
   return [
     ...out,
@@ -340,6 +387,7 @@ function checkWidget(widget, where) {
   const bad = (key, want) => out.push(`${name}: "${key}" must be ${want}`);
   if (!isId(widget.id, 'wdg')) bad('id', 'a widget id like "wdg-7qpa"');
   out.push(...gridProblems(widget).map((p) => `${name}: ${p}`));
+  out.push(...widgetKeyProblems(widget).map((p) => `${name}: ${p}`));
   // a setting's own check of its value (its declaration's check(value); the Hero's images)
   for (const f of t?.settings || [])
     if (f?.check) out.push(...f.check(widget[f.key]).map((p) => `${name}: ${p}`));
