@@ -60,7 +60,14 @@ export function fitOne(el) {
   const key = `${room}|${text}`;
   const lines = [...body.querySelectorAll(LINE)];
   const was = cache.get(el);
-  if (was?.key === key) return;
+  // the same size and text, and every fit line is one measured then (a new line made by
+  // entering the edit again has no --tkf yet, #128)
+  if (
+    was?.key === key &&
+    was.lines.length === lines.length &&
+    lines.every((line, i) => line === was.lines[i])
+  )
+    return;
   for (const line of lines) {
     line.style.setProperty('--tkf', '1');
     line.style.setProperty(
@@ -68,7 +75,7 @@ export function fitOne(el) {
       String(fitFactor(room, [lineWidth(line)], [indentOf(line, room)])),
     );
   }
-  cache.set(el, { key });
+  cache.set(el, { key, lines });
 }
 
 export function fitText(view) {
