@@ -7,6 +7,9 @@ import { isTemplateId, isTemplateRef } from '../../render/files.js';
 import { CAROUSEL_KEYS, carouselProblems } from './carousel.js';
 import { detailsOf } from './details.js';
 import { flatWidgets, holdsCarousel, innerSourceProblems } from './nested.js';
+import { schemaOf } from '../../render/schemas.js';
+import { isObject } from '../../render/is.js';
+import { showOnlyItems, showOnlyOf, showOnlyValues } from './show-only.js';
 
 /** A gap's problem (null when fine): passed in, the List's own (./index.js gapProblem). */
 export function innerListProblems(w, at, gapProblem) {
@@ -34,6 +37,39 @@ export function innerListProblems(w, at, gapProblem) {
   const gp = gapProblem(w.config?.gap);
   if (gp) out.push(`${at}.${gp}`);
   return out;
+}
+
+/**
+ * Show only against the source it reads (`from`): a property the source doesn't have is an error
+ * (the List would show "Nothing here yet"); a value no item has is a warning (it is case sensitive).
+ */
+function showOnlyChecks(content, widget, problem, from) {
+  const so = widget.config?.showOnly;
+  if (!from || !isObject(so) || typeof so.property !== 'string' || !so.property) return;
+  const schema = schemaOf(content, from);
+  const keys = (schema?.properties || []).map((p) => p.key);
+  if (so.property !== 'id' && !keys.includes(so.property)) {
+    problem(
+      'error',
+      `config.showOnly.property: "${so.property}" is not a property of ${from} (${keys.join(', ')}): use one of them`,
+    );
+    return;
+  }
+  const items = content.sources?.[from];
+  const wanted = showOnlyOf(widget);
+  if (wanted && Array.isArray(items) && items.length && !showOnlyItems(items, wanted).length) {
+    const values = showOnlyValues(schema, items, so.property);
+    problem(
+      'warn',
+      `config.showOnly.value: no item of ${from} has ${so.property} "${wanted.value}" (case matters${values.length ? `; it has: ${values.join(', ')}` : ''}): the List shows nothing`,
+    );
+  }
+}
+
+/** A List's checks that need the whole content (its checkBindings): show only, then the carousel. */
+export function listChecks(content, widget, problem, deep = null, from = null) {
+  showOnlyChecks(content, widget, problem, from);
+  carouselChecks(content, widget, problem, deep);
 }
 
 /**

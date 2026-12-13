@@ -247,10 +247,11 @@ function checkRoutes(d) {
 /**
  * The checks across routes.json and the page files (`files`: every content file by path):
  * { problems, warnings }. A route to a missing page, one page on two routes, a [param] route's
- * source that isn't there, "main" or "ownPage" on the wrong page are problems; a page with no
- * route is a warning (a draft).
+ * source that isn't there, "main" or "ownPage" on the wrong page are problems (`complete`, the
+ * content check: also a site with no "/" or "/404/" route); a page with no route is a warning
+ * (a draft).
  */
-export function routeChecks(files) {
+export function routeChecks(files, { complete = false } = {}) {
   const problems = [];
   const warnings = [];
   const table = tableOf(files);
@@ -284,6 +285,17 @@ export function routeChecks(files) {
   for (const f of pageFiles)
     if (files[f]?.id !== pidOfFile(f))
       problems.push(`${contentPath(f)}: "id" must be "${pidOfFile(f)}", its file's name`);
+  // `ewcms check` (complete): a site needs its home page and its 404 page; the editor and the
+  // build go on without them (a new site is built up page by page)
+  if (complete && pageFiles.length)
+    for (const [path, what] of [
+      ['/', 'the home page'],
+      ['/404/', 'the 404 page (not found)'],
+    ])
+      if (!table.pages.some((r) => r.path === path))
+        problems.push(
+          `${contentPath(ROUTES)}: no route "${path}": add "${path}": "<page id>" for ${what}`,
+        );
   for (const f of pageFiles)
     if (!table.keyOf.has(pidOfFile(f)))
       warnings.push(`${contentPath(f)}: no route in ${ROUTES}: not on the site`);

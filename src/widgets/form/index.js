@@ -15,7 +15,7 @@
  * A plain <form method="post"> that works without JavaScript; src/client/modules/form.js
  * sends it with fetch and shows the messages in place.
  */
-import { html, esc, warnOnce } from '../../render/helpers.js';
+import { html, esc, warnProblem } from '../../render/helpers.js';
 import { t } from '../../render/strings.js';
 
 export const FIELD_TYPES = [
@@ -34,19 +34,27 @@ export const TARGETS = [
 
 const AUTOCOMPLETE = { name: 'name', email: 'email', phone: 'tel' };
 
+const isEmail = (v) => typeof v === 'string' && /^[^\s@]+@[^\s@]+$/.test(v);
+
 /** Where a form section sends: { mode, action }. Without an endpoint or function: email. */
 export function formTarget(site, s) {
   const forms = site?.forms || {};
   let mode = s.config?.target || forms.target || 'function';
+  const asked = mode;
   if (mode === 'endpoint' && !/^https:\/\//.test(forms.endpoint || '')) {
-    warnOnce(
-      'A form sends to an external endpoint, but site.json forms.endpoint is not set: email link',
+    warnProblem(
+      'a form sends to an external endpoint, but site.json "forms.endpoint" is not set: set it to an https:// URL, or use the Cloudflare function (the form falls back to an email link until then)',
       'form',
     );
     mode = 'email';
   }
   if (mode === 'function') return { mode, action: '/api/contact' };
   if (mode === 'endpoint') return { mode, action: forms.endpoint };
+  if (asked === 'email' && !isEmail(site?.email))
+    warnProblem(
+      'a form sends by email link, but site.json "email" is not set to an address: add "email": "you@example.com" (or use the Cloudflare function: leave "target" out)',
+      'form',
+    );
   return { mode: 'email', action: `mailto:${site?.email || ''}` };
 }
 

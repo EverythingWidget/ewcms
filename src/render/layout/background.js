@@ -21,7 +21,7 @@
  * background without an image, and a tile when the size isn't repeat. A section without a
  * background is as before.
  */
-import { esc, html, img, mediaUrl, cssString } from '../helpers.js';
+import { esc, html, img, imageOf, mediaUrl, cssString } from '../helpers.js';
 import { isObject, unsafeImageValue } from '../is.js';
 import { PLACES } from './place.js';
 
@@ -125,6 +125,8 @@ export function backgroundVars(s) {
 export function renderBackground(ctx, s, { top = false } = {}) {
   const b = backgroundOf(s);
   if (!b) return '';
+  // (a tiled one is a CSS background: the image's own check, as <img> has)
+  if (b.size === 'repeat') imageOf(ctx, b.image);
   const image =
     b.size === 'repeat'
       ? html`<div class="sec__tiles" style="background-image:url(${esc(cssString(mediaUrl(ctx, b.image)))})"></div>`

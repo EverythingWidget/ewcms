@@ -4,6 +4,7 @@
  */
 import { html, esc, extAttrs } from '../../render/helpers.js';
 import { hrefOf } from '../../render/hrefs.js';
+import { hasValue } from '../../render/is.js';
 
 /**
  * A button linking somewhere (config.link: a page, an item or a URL; src/render/hrefs.js). Its
@@ -76,6 +77,9 @@ export const button = {
     config: { link: { href: '' } },
     motion: { animation: 'fade-in' },
   },
+  // ewcms check: a button needs its label (the editor lets it be empty while you type)
+  unfinished: (w) =>
+    hasValue(w.label) ? [] : ['"label" is missing: a button needs its label text'],
   render: (s, ctx, widget) => {
     const href = hrefOf(ctx, s.config?.link, 'a button');
     const label = html`<span${widget?.ed('label') ?? ''}>${esc(s.label)}</span> <span aria-hidden="true">→</span>`;

@@ -34,7 +34,8 @@ import {
   imagesOf,
   itemHref,
   slugify,
-  warnOnce,
+  atPlace,
+  warnProblem,
 } from '../helpers.js';
 import { itemTitle, schemaOf } from '../schemas.js';
 import { HEADER, STRINGS, contentPath } from '../files.js';
@@ -62,8 +63,8 @@ function itemsOf(ctx, item) {
   if (!item.items) return null;
   const list = ctx.sources?.[item.items];
   if (!Array.isArray(list)) {
-    warnOnce(
-      `${contentPath(HEADER)}: "${item.label}" lists source "${item.items}", which is missing`,
+    warnProblem(
+      `${contentPath(HEADER)}: "${item.label}" lists source "${item.items}", which is missing: name a source in content/en/sources, or remove "items"`,
       'nav',
     );
     return { list: [], pages: false };
@@ -185,7 +186,9 @@ function logoMark(ctx) {
   const aria = esc(t(ctx, 'header.home', { name: site.name }));
   const src = ctx.header?.logo;
   const inner = src
-    ? img(ctx, src, { decorative: true, sizes: '200px', cls: 'header__logo-img', loading: 'eager', priority: true })
+    ? atPlace(`${contentPath(HEADER)}: "logo"`, () =>
+        img(ctx, src, { decorative: true, sizes: '200px', cls: 'header__logo-img', loading: 'eager', priority: true }),
+      )
     : esc(site.name);
   return html`<a class="header__logo" href="/" aria-label="${aria}">${inner}</a>`;
 }

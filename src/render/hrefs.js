@@ -13,7 +13,7 @@
  */
 import { isId } from './layout/ids.js';
 import { isSlug } from './files.js';
-import { itemHref, warnOnce } from './helpers.js';
+import { itemHref, warnOnce, warnProblem } from './helpers.js';
 import { isObject } from './is.js';
 
 const KINDS = ['page', 'item', 'href'];
@@ -98,7 +98,10 @@ export function hrefOf(ctx, link, where = 'a link') {
     case 'page': {
       const r = pageRoute(ctx, link.page);
       if (r) return r.redirect || r.path; // a folder without its own page: its first sub page
-      warnOnce(`${where} points at page "${link.page}", which is no page: "#"`, 'links');
+      warnProblem(
+        `${where} points at page "${link.page}", which is no page: link to a page that exists (its "id" in content/en/pages), or remove the link ("#" until then)`,
+        'links',
+      );
       return '#';
     }
     case 'item': {
@@ -106,7 +109,10 @@ export function hrefOf(ctx, link, where = 'a link') {
       const list = ctx.sources?.[source];
       const item = Array.isArray(list) ? list.find((it) => it?.id === id) : null;
       if (item) return itemHref(ctx, source, item);
-      warnOnce(`${where} points at item "${id}" of "${source}", which isn't there: "#"`, 'links');
+      warnProblem(
+        `${where} points at item "${id}" of "${source}", which isn't there: use an item id of that source, or remove the link ("#" until then)`,
+        'links',
+      );
       return '#';
     }
     default:

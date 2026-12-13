@@ -10,7 +10,10 @@ import { head, body } from './shell/layout.js';
 import { slotValue } from './custom-code.js';
 import { renderSections, sectionAnchor } from './layout/index.js';
 import { contextOf } from './preview-sections.js';
-import { pageFile } from './files.js';
+import { contentPath, isTemplate, pageFile } from './files.js';
+import { collectProblems } from './warn.js';
+import { mainProblem } from './layout/source.js';
+import { buildRedirects, pathsOf } from './redirects.js';
 import { bindingProblems } from './layout/bindings.js';
 import { motionProblems } from './layout/motion.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
@@ -32,6 +35,42 @@ export {
 
 /** Schema-aware checks of the pages' bindings: [{ level, message }] (layout/bindings.js). */
 export const bindingChecks = (content) => bindingProblems(content, { types: WIDGET_TYPES });
+
+/**
+ * What `ewcms check` refuses that only the render finds (it copes with each: a link to a page that
+ * isn't there becomes "#", a missing image a plain <img>): the site rendered as the build does it,
+ * with the render's own findings collected (warn.js warnProblem), a [param] page with no main widget
+ * (it builds no pages) and a redirect to nowhere or in a loop. Messages name the file, the place
+ * and what to change; the build's own warnings stay warnings.
+ */
+export function referenceChecks(content) {
+  const problems = [];
+  for (const id of Object.keys(content?.pages || {}).filter(isTemplate)) {
+    const page = content.pages[id];
+    if (mainProblem(content, id)?.kind !== 'none') continue;
+    const file = contentPath(pageFile(id, content));
+    problems.push(
+      typeof page?.main === 'string'
+        ? `${file}: "main" is "${page.main}", which is no widget of this page: no pages are built (set it to the id of the From URL widget that picks the item)`
+        : `${file}: no pages are built: set "main" to the id of the widget that picks the item (a From URL widget)`,
+    );
+  }
+  const { routes } = buildRoutes(content);
+  problems.push(
+    ...collectProblems(() => {
+      for (const route of routes) {
+        if (route.redirect) continue;
+        try {
+          renderRoute(route, content);
+        } catch (err) {
+          problems.push(`${route.path}: the page can't be rendered: ${err.message}`);
+        }
+      }
+    }),
+  );
+  problems.push(...buildRedirects(content?.redirects || [], pathsOf(content)).problems);
+  return problems;
+}
 
 /** Widgets whose animation isn't in the library (or can't play on a widget): messages. */
 export const motionChecks = (content) => motionProblems(content);

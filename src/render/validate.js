@@ -29,12 +29,13 @@ import {
   isSyncedId,
   isSyncedRef,
   syncedFile,
+  FOOTER,
 } from './files.js';
 import { CORE_STRINGS } from './strings.js';
 import { checkTheme } from './theme.js';
 import { checkSchema } from './schemas.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
-import { COLS, HEIGHTS, MAX_MIN_ROWS, WIDTHS, nameProblems } from './layout/index.js';
+import { COLS, HEIGHTS, MAX_MIN_ROWS, WIDTHS, nameProblems, sectionAnchor } from './layout/index.js';
 import { linkProblems } from './layout/links.js';
 import { isId } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
@@ -63,6 +64,9 @@ import {
   needsProblem,
   unknownKeyProblems,
   unknownType,
+  checkOnly,
+  checkProblems,
+  unfinishedProblems,
   warnings,
   whole,
   widgetKeyProblems,
@@ -218,6 +222,62 @@ export function syncedRefProblems(files) {
           `${contentPath(file)}: section ${at + 1}: synced section "${s.synced}" does not exist`,
         );
     });
+  }
+  return out;
+}
+
+/**
+ * Ids and anchors across the files one published page is made of: the page's own, its synced
+ * sections' and the footer's are one HTML document, so a widget id or a section name (its #anchor)
+ * used in two of them clashes (the build only warns for the anchor). Within one file the checks
+ * of its own sections say it. `files`: every content file by path. Messages name the second file.
+ */
+export function idClashes(files) {
+  const out = [];
+  const told = new Set();
+  const footer = files?.[FOOTER];
+  for (const [file, page] of Object.entries(files || {})) {
+    if (docKindOf(file) !== 'page' || !Array.isArray(page?.sections)) continue;
+    // [file, its ids, its anchors]: the page, then each synced section it shows, then the footer
+    const parts = [[file, [], []]];
+    const add = (part, s, own) => {
+      if (own && s?.id) part[1].push(s.id);
+      for (const w of Array.isArray(s?.widgets) ? s.widgets : []) if (w?.id) part[1].push(w.id);
+      const a = sectionAnchor(s);
+      if (a) part[2].push(a);
+    };
+    for (const s of page.sections) {
+      if (!isSyncedRef(s)) add(parts[0], s, true);
+      else {
+        if (s.id) parts[0][1].push(s.id);
+        const sf = syncedFile(s.synced);
+        const own = files[sf]?.sections?.[0];
+        if (own && !parts.some((p) => p[0] === sf)) {
+          parts.push([sf, [], []]);
+          add(parts.at(-1), own, false);
+        }
+      }
+    }
+    if (Array.isArray(footer?.sections)) {
+      parts.push([FOOTER, [], []]);
+      for (const s of footer.sections) add(parts.at(-1), s, true);
+    }
+    const seen = [new Map(), new Map()]; // id -> file, anchor -> file
+    for (const part of parts)
+      [part[1], part[2]].forEach((list, k) => {
+        for (const value of new Set(list)) {
+          const first = seen[k].get(value);
+          if (first === undefined) seen[k].set(value, part[0]);
+          else if (first !== part[0] && !told.has(`${k}|${value}|${first}|${part[0]}`)) {
+            told.add(`${k}|${value}|${first}|${part[0]}`);
+            out.push(
+              k === 0
+                ? `${contentPath(part[0])}: the id "${value}" is also used in ${contentPath(first)}: a page, its synced sections and the footer are one document, so give one of them a new id`
+                : `${contentPath(part[0])}: a section's name makes the anchor #${value}, which ${contentPath(first)} has too (they are on one page): rename one of the sections`,
+            );
+          }
+        }
+      });
   }
   return out;
 }
@@ -379,6 +439,8 @@ function sourceProblems(src, t) {
 }
 
 export const contentWarnings = () => [...warnings];
+/** The last checkContent's problems that only `ewcms check` refuses (check-helpers.js checkProblems). */
+export const checkOnlyProblems = () => [...checkProblems];
 function checkWidget(widget, where) {
   if (!isObject(widget)) return [`${where} must be an object`];
   if (typeof widget.type !== 'string') return [`${where} needs a "type"`];
@@ -395,9 +457,10 @@ function checkWidget(widget, where) {
   if (widget.motion !== undefined)
     out.push(...checkMotion(widget.motion).map((p) => `${name}: ${p}`));
   if (!t) {
-    unknownType(name, widget.type); // an unknown type only warns (render skips it)
+    unknownType(name, widget.type); // the render skips it: only the check refuses it
     return out;
   }
+  checkOnly(name, [...unfinishedProblems(widget), ...(t.unfinished?.(widget) || [])]);
   if (widget.item !== undefined) bad('item', 'left out: its "source" says which item');
   if (widget.source !== undefined)
     out.push(...sourceProblems(widget.source, t).map((p) => `${name}: ${p}`));
@@ -533,6 +596,7 @@ function checkWidget(widget, where) {
  */
 export function checkContent(file, data) {
   warnings.length = 0;
+  checkProblems.length = 0;
   if (!isObject(data)) return [`must be an object, not ${typeOf(data)}`];
   if (data.version !== VERSION) return [`"version" must be ${VERSION} (the content's shape)`];
   const notes = commentKeys(data);

@@ -141,7 +141,15 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
   const { setContentDir, ROOT_FILES } = await import(
     pathToFileURL(enginePath('src/render/files.js')).href
   );
-  const { parseContent, checkContent, contentWarnings, syncedRefProblems, routeChecks } = await import(
+  const {
+    parseContent,
+    checkContent,
+    contentWarnings,
+    checkOnlyProblems,
+    syncedRefProblems,
+    idClashes,
+    routeChecks,
+  } = await import(
     pathToFileURL(enginePath('src/render/validate.js')).href
   );
   setContentDir(site.contentRel);
@@ -158,6 +166,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
       const data = parseContent(fs.readFileSync(abs, 'utf8'), file);
       problems.push(...checkContent(file, data).map((p) => `${site.contentRootRel}/${file}: ${p}`));
       warnings.push(...contentWarnings().map((w) => `${site.contentRootRel}/${file}: ${w}`));
+      problems.push(...checkOnlyProblems().map((p) => `${site.contentRootRel}/${file}: ${p}`));
     } catch (err) {
       problems.push(err.message);
     }
@@ -167,6 +176,7 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
       const data = parseContent(fs.readFileSync(path.join(site.contentDir, file), 'utf8'), file);
       problems.push(...checkContent(file, data).map((p) => `${site.contentRel}/${file}: ${p}`));
       warnings.push(...contentWarnings().map((w) => `${site.contentRel}/${file}: ${w}`));
+      problems.push(...checkOnlyProblems().map((p) => `${site.contentRel}/${file}: ${p}`));
     } catch (err) {
       problems.push(err.message);
     }
@@ -178,14 +188,15 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
       const data = parseContent(fs.readFileSync(path.join(site.templatesDir, name), 'utf8'), file);
       problems.push(...checkContent(file, data).map((p) => `${site.templatesRel}/${name}: ${p}`));
       warnings.push(...contentWarnings().map((w) => `${site.templatesRel}/${name}: ${w}`));
+      problems.push(...checkOnlyProblems().map((p) => `${site.templatesRel}/${name}: ${p}`));
     } catch (err) {
       problems.push(err.message);
     }
   }
   if (problems.length) return problems;
   const files = readContentDir(root);
-  problems.push(...syncedRefProblems(files));
-  const routing = routeChecks(files);
+  problems.push(...syncedRefProblems(files), ...idClashes(files));
+  const routing = routeChecks(files, { complete: true });
   problems.push(...routing.problems);
   warnings.push(...routing.warnings);
   if (problems.length) return problems;
@@ -198,13 +209,12 @@ export async function checkContentOf(root, { warnings = [] } = {}) {
     return [err.message];
   }
   problems.push(...checkSources(content));
-  problems.push(
-    ...render
-      .bindingChecks(content)
-      .filter((p) => p.level === 'error')
-      .map((p) => p.message),
-  );
+  const bindings = render.bindingChecks(content);
+  problems.push(...bindings.filter((p) => p.level === 'error').map((p) => p.message));
+  warnings.push(...bindings.filter((p) => p.level !== 'error').map((p) => p.message));
   problems.push(...render.motionChecks(content));
+  // what only the render finds: dead links, missing images and templates, redirects to nowhere
+  problems.push(...render.referenceChecks(content));
   return problems;
 }
 

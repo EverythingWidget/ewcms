@@ -13,6 +13,7 @@ import {
   itemHref,
   pad,
   warnOnce,
+  warnProblem,
   creditOf,
   creditText,
 } from '../../render/helpers.js';
@@ -43,7 +44,7 @@ import { gridStyle, itemSection, itemWidgets } from './item-grid.js';
 import { templateOfPath } from './template-preview.js';
 import { detailsOf, nameOf, opensHtml, toggleHtml } from './details.js';
 import { innerItems, innerKeys } from './nested.js';
-import { carouselChecks, innerListProblems } from './checks.js';
+import { innerListProblems, listChecks } from './checks.js';
 import {
   CAROUSEL,
   CAROUSEL_KEYS,
@@ -246,8 +247,8 @@ export const list = {
     source: true,
     check: (w, at) => innerListProblems(w, at, gapProblem),
   },
-  // a carousel against its template (../../render/layout/bindings.js)
-  checkBindings: carouselChecks,
+  // show only against its source, a carousel against its template (../../render/layout/bindings.js)
+  checkBindings: listChecks,
   // the items, their template and how they are arranged are the render's (the gap is a CSS
   // variable, written in place)
   renderOnChange: [
@@ -355,9 +356,8 @@ export const list = {
     // config.template: a preset ("preset:card"), or a site template ("tpl-…", content/templates)
     const siteTpl = templateOf(ctx, c.template);
     if (isTemplateId(c.template) && !siteTpl)
-      warnOnce(
-        `${contentPath(widget.file)}: List ${widget.id}: template "${c.template}" is missing (content/templates/${c.template}.json): it shows Card`,
-        'layout',
+      warnProblem(
+        `template "${c.template}" is missing (content/templates/${c.template}.json): pick another template or add that file; until then it shows Card`,
       );
     // a template's look is its own style alone ("basedOn" is only a note); the columns'
     // default and the item class are Card's then

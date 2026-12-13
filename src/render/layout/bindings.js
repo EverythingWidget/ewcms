@@ -245,7 +245,7 @@ export function bindingProblems(content, { types, files = null }) {
         if (s.mode === 'item' && !list.some((it) => it?.id === s.id))
           problem('warn', `source: "${s.id}" is not in ${from}: its bound settings are empty`);
       }
-      t.checkBindings?.(content, widget, problem, deep);
+      t.checkBindings?.(content, widget, problem, deep, s || t.pageItem ? from : null);
       const uses = propertySegmentsOf(widget, t);
       const props = s || t.pageItem ? schemaOf(content, from)?.properties || [] : [];
       for (const u of uses) {

@@ -7,7 +7,7 @@
  * (area, link to another widget, size, layer, motion): docs/layout.md. Positions become CSS
  * variables on the elements; src/client/styles/_layout.scss lays them out.
  */
-import { esc, ed, editRef, editable, setEditable, slugify, warnOnce } from '../helpers.js';
+import { esc, ed, editRef, editable, setEditable, slugify, warnOnce, atPlace } from '../helpers.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import { newId } from './ids.js';
 import { motionAttrs } from './motion.js';
@@ -269,6 +269,12 @@ const linkAttrs = (widget, widgets) =>
 
 /** One widget of section `at` (its index `j`), rendered with its grid area. */
 function renderWidget(ctx, route, file, at, j, widget, siblings, leads) {
+  const label = WIDGET_TYPES[widget?.type]?.label;
+  const here = `${contentPath(file)}: section ${at + 1}, widget ${j + 1}${label ? ` (${label})` : ''}`;
+  return atPlace(here, () => renderWidgetHere(ctx, route, file, at, j, widget, siblings, leads));
+}
+
+function renderWidgetHere(ctx, route, file, at, j, widget, siblings, leads) {
   // off (config.enabled false): not on the public page, as a section that is off; the editor's
   // preview renders it hidden (so it can be turned on live)
   if (widget?.config?.enabled === false && !editable) return '';
@@ -374,7 +380,9 @@ export function renderSection(ctx, route, file, section, at) {
   const anchor = sectionAnchor(section);
   const hidden = section?.enabled === false ? ' hidden' : '';
   // its background image under its widgets (./background.js), the page's first one loaded first
-  const bg = renderBackground(ctx, section, { top: at === 0 && file !== FOOTER });
+  const bg = atPlace(`${contentPath(file)}: section ${at + 1}`, () =>
+    renderBackground(ctx, section, { top: at === 0 && file !== FOOTER }),
+  );
   return `<section${anchor ? ` id="${anchor}"` : ''} class="${sectionClass(section)}"${marker} style="${sectionVars(section)}"${hidden}>${bg}${widgets}</section>`;
 }
 

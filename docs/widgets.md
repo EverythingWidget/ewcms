@@ -55,7 +55,7 @@ registry; `widgetProblems()` there checks a definition). Paths below are from `s
 | `config` | how it works (look, on/off): `[{ key, label, type, options?, empty?, inPlace?, default?, writeConfig? }]`; every widget also has `config.enabled` |
 | `inTemplate` | optional `{ missing?, join?, fields? }`: what the Template editor offers in a List's item template; plus `check`, `source`, `keys` for `ewcms check` |
 | `templateOnly` | optional true: only on an item template |
-| `check(widget)`, `warn(widget)`, `checkBindings(…)` | optional: more problems than the settings' types; things to tell without failing; problems that need the whole content |
+| `check(widget)`, `warn(widget)`, `unfinished(widget)`, `checkBindings(…)` | optional: more problems than the settings' types; things to tell without failing; problems only `ewcms check` refuses (a half-finished widget the editor may hold while you work: a button without its label); problems that need the whole content |
 | `goneIfEmpty` | optional: values ('label', 'config.link') that, bound and empty, leave the widget out (`render/layout/missing.js`) |
 | `templateOf(widget)` | optional: the item template it shows its items with |
 | `hint` | optional: a line the editor shows first in its Content tab |
@@ -122,6 +122,7 @@ export default {
   defaults: { quote: 'Something worth repeating.', config: {} },
   check: (w) => [], // optional: extra content problems
   warn: (w) => [], // optional: things ewcms check tells without failing
+  unfinished: (w) => [], // optional: problems only ewcms check refuses (a half-finished widget)
   render: (data, ctx, widget) => html`<blockquote ${widget.ed('quote', 'multiline')}>${lines(data.quote)}</blockquote>`,
 };
 ```

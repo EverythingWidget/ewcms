@@ -75,11 +75,36 @@ export const warnings = [];
  * problems (a wrong value, a retired widget type, an old shape the renderer can't read) stay
  * problems.
  */
-/** A widget of a type nobody registered: skipped when rendered, so only a warning. */
-export const unknownType = (at, type) =>
-  warnings.push(
-    `${at}: "${type}" is not a widget type, so it is not shown (${[...Object.keys(WIDGET_TYPES), ...TEMPLATE_WIDGETS.map((d) => d.type)].join(', ')})`,
+/**
+ * What only `ewcms check` refuses (checkContent empties it, `checkOnlyProblems` in validate.js has
+ * it): the editor and its preview hold a half-finished page while it is being made (a widget
+ * of a type that isn't there is skipped, a button without a label is left out), the check is
+ * the gate before it goes live.
+ */
+export const checkProblems = [];
+
+/** A widget of a type nobody registered: skipped when rendered, a problem for the check. */
+export const unknownType = (at, type, inTemplate = false) => {
+  const types = Object.keys(WIDGET_TYPES);
+  const templateOnly = TEMPLATE_WIDGETS.map((d) => d.type);
+  const lower = String(type).toLowerCase();
+  const near = [...types, ...(inTemplate ? templateOnly : [])].find((x) => x === lower);
+  const why = templateOnly.includes(type)
+    ? `"${type}" is only for an item template (content/templates), not for a page`
+    : `"${type}" is not a widget type, so it is not shown`;
+  checkProblems.push(
+    `${at}: ${why}: use ${near ? `"${near}" (lower case) or ` : ''}one of ${[...types, ...(inTemplate ? templateOnly : [])].join(', ')}`,
   );
+};
+
+/** A widget as far as every type goes: `aspect` only works with `size: "aspect"` (it would be ignored). */
+export const unfinishedProblems = (w) =>
+  w.aspect !== undefined && w.size !== 'aspect'
+    ? ['"aspect" is only used with "size": "aspect": add it, or remove "aspect"']
+    : [];
+
+/** Record problems only the check refuses (`at`: where). */
+export const checkOnly = (at, list) => checkProblems.push(...list.map((p) => `${at}: ${p}`));
 
 /**
  * A widget's place on the grid and its content box, one check for every widget (a page's or a

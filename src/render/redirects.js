@@ -21,6 +21,7 @@ import {
   PATH_PARAMS,
   ROUTES,
   contentFromFiles,
+  contentPath,
   isPattern,
   isTemplate,
   paramsOf,
@@ -239,6 +240,10 @@ export function redirectsText(list) {
  */
 export function buildRedirects(list, paths) {
   const warnings = [];
+  const problems = [];
+  const at = (r) => `${contentPath(ROUTES)}: redirect ${r.from} -> ${r.to}`;
+  const next = new Map(list.map((r) => [pathKey(r.from), r]));
+  const looped = new Set();
   const kept = list.filter((r) => {
     if (paths.has(pathKey(r.from))) {
       warnings.push(
@@ -246,9 +251,25 @@ export function buildRedirects(list, paths) {
       );
       return false;
     }
-    if (!isExternal(r.to) && !paths.has(pathKey(r.to)))
+    if (!isExternal(r.to) && !paths.has(pathKey(r.to))) {
       warnings.push(`${r.from} -> ${r.to}: there is no page ${r.to}`);
+      // a redirect that leads back to where it started never reaches a page
+      const chain = [];
+      let n = r;
+      while (n && !chain.includes(pathKey(n.from))) {
+        chain.push(pathKey(n.from));
+        n = next.get(pathKey(n.to));
+      }
+      if (n && pathKey(n.from) === chain[0]) {
+        if (!looped.has(chain[0]))
+          problems.push(
+            `${at(r)}: the redirects go round in a loop (${[...chain, chain[0]].join(' -> ')}): point one of them at a page`,
+          );
+        chain.forEach((p) => looped.add(p));
+      } else if (!looped.has(pathKey(r.from)))
+        problems.push(`${at(r)}: there is no page ${r.to}: redirect to a page that exists, or remove it (Site settings > Redirects)`);
+    }
     return true;
   });
-  return { list: kept, warnings };
+  return { list: kept, warnings, problems };
 }

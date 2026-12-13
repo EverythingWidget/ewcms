@@ -17,7 +17,8 @@
  *   title, description, socialImage (an image: media/ path or R2 key), noindex, canonical
  * [param] pages: see routes.js (the item's name, summary and cover, then the template's meta).
  */
-import { altOf, isExternal, mediaUrl, imageOf } from './helpers.js';
+import { altOf, atPlace, isExternal, mediaUrl, imageOf } from './helpers.js';
+import { SITE, contentPath } from './files.js';
 
 /** Search engines show about this much of a title / description. */
 export const TITLE_MAX = 60;
@@ -74,7 +75,12 @@ export function seoOf(ctx, route) {
     title: route.title,
     description: route.description || '',
     url: absolute(site, route.canonical || path),
-    image: socialImage(ctx, route.image || site.socialImage),
+    image: atPlace(
+      route.image
+        ? `${contentPath(route.file || 'routes.json')}: "meta.socialImage"`
+        : `${contentPath(SITE)}: "socialImage"`,
+      () => socialImage(ctx, route.image || site.socialImage),
+    ),
     noindex: !!route.noindex,
   };
 }

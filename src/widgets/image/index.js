@@ -3,6 +3,7 @@
  * the format), its default export the definition.
  */
 import { html, esc, img, sizes } from '../../render/helpers.js';
+import { hasValue } from '../../render/is.js';
 
 /**
  * One image, as wide as the text column, with an optional caption. In an Aspect or Rows widget
@@ -34,6 +35,11 @@ export const image = {
   // the image's markup (srcset, size) and the caption's element, which comes and goes, are the render's
   renderOnChange: ['src', 'caption'],
   defaults: { src: '', caption: '', motion: { animation: 'image-reveal' } },
+  // ewcms check: an image needs an image (a caption alone shows no picture)
+  unfinished: (w) =>
+    hasValue(w.src)
+      ? []
+      : ['"src" is missing: pick an image (a media/ path or R2 key), or bind a property: [{ "property": "image" }]'],
   render: (s, ctx, widget) =>
     html` <div class="imagewidget">
       <figure class="imagewidget__figure">

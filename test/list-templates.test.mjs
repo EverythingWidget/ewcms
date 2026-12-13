@@ -12,7 +12,7 @@ import { editableFiles } from '../src/editor/server/local-data-layer.mjs';
 import { buildRoutes } from '../src/render/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent, checkOnlyProblems } from '../src/render/validate.js';
 import { cloneTemplate, presetWidgets, templatePickerGroups } from '../src/widgets/list/presets.js';
 import { contentPath, isContentFile, templateFile, templateIdOf } from '../src/render/files.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
@@ -117,11 +117,12 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   assert.match(msg(card({ preview: { size: 1 } })), /"preview\.size" is not a preview key/);
   assert.match(msg(card({ clickable: 'yes' })), /"clickable" must be true or false/);
   assert.match(msg(card({ extra: 1 })), /"extra" is not a template key/);
-  // a type nobody registered is not an error, only a warning (as on a page): it is skipped
+  // a type nobody registered is skipped by the render, so the editor's check lets it be (as on a
+  // page); only `ewcms check` refuses it
   assert.deepEqual(checkContent(T, card({ widgets: onGrid([{ type: 'carousel' }]) })), []);
-  assert.match(contentWarnings().join(), /"carousel" is not a widget type, so it is not shown/);
+  assert.match(checkOnlyProblems().join(), /"carousel" is not a widget type, so it is not shown/);
   checkContent(T, card());
-  assert.deepEqual(contentWarnings(), []); // emptied at each check
+  assert.deepEqual(checkOnlyProblems(), []); // emptied at each check
   // no source (the List gives each copy its item), no nested List yet, no page place
   assert.match(
     msg(card({ widgets: [{ type: 'text', source: { mode: 'all', from: 'people' } }] })),

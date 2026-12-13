@@ -154,8 +154,8 @@ export function mediaUrl(ctx, src = '') {
 }
 
 /** Warn once per message (./warn.js: files.js uses it too, without this module's imports). */
-import { warnOnce } from './warn.js';
-export { warnOnce };
+import { warnOnce, warnProblem, atPlace } from './warn.js';
+export { warnOnce, warnProblem, atPlace };
 
 /**
  * Sizes of an image, the same shape for both kinds: { src, srcset: [{ url, w }], width, height,
@@ -169,12 +169,16 @@ export function imageOf(ctx, src) {
   if (local) return local;
   const r2 = ctx.images?.[src];
   if (!r2?.srcset) {
-    warnOnce(`"${src}" is not in media/ or ${contentPath(IMAGES)}: plain <img>, no sizes`);
+    warnProblem(
+      `image "${src}" is not in media/ (run ewcms images after adding a file) or ${contentPath(IMAGES)} (R2): use an image that exists; until then it is a plain <img>, no sizes`,
+      'images',
+    );
     return null;
   }
   if (!ctx.site?.mediaUrl)
-    warnOnce(
-      `"${src}" is in R2, but no Images address is set (Site settings > Images, site.json mediaUrl)`,
+    warnProblem(
+      `image "${src}" is in R2, but no Images address is set: set "mediaUrl" in site.json (Site settings > Images)`,
+      'images',
     );
   return {
     ...r2,

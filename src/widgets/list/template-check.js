@@ -199,8 +199,8 @@ function checkTemplateWidget(w, at) {
   }
   out.push(...widgetKeyProblems(w, true).map((p) => `${at}: ${p}`));
   if (!def) {
-    // only a warning, as on a page and in the footer: the render skips it
-    unknownType(at, w.type);
+    // the render skips it: only the check refuses it, as on a page and in the footer
+    unknownType(at, w.type, true);
     return out;
   }
   if (w.source !== undefined && !def.inTemplate?.source)
