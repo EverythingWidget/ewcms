@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "kind": "template",
+  "name": "Person card",
+  "sections": [
+    {
+      "id": "sec-card",
+      "widgets": [
+        {
+          "id": "wdg-name",
+          "type": "text",
+          "role": "name",
+          "body": [{ "style": "heading", "text": [{ "property": "name" }] }]
+        },
+        {
+          "id": "wdg-role",
+          "type": "text",
+          "role": "role",
+          "body": [{ "style": "small", "text": [{ "property": "role" }] }],
+          "layout": { "base": { "link": { "to": "wdg-name", "gap": 1 } } }
+        }
+      ]
+    }
+  ]
+}

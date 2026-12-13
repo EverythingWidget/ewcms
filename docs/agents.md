@@ -13,7 +13,8 @@ This guide is short on purpose. Each section links to the reference doc for deta
 A problem line names the file and the place inside it (`section 2, widget 1`, counting from
 1), and usually says what to write instead. A file's problems are all shown at once. Checks
 across files (routes, sources, links, properties, animations) run only once every file's own
-problems are fixed; the check says so. Warnings (lines starting with `!`) are not problems,
+problems are fixed; until then it prints the note
+`note: Stage 1 of 2: …`, which is not a problem. Warnings (lines starting with `!`) are not problems,
 but read them too.
 
 ## Start a site
@@ -41,16 +42,16 @@ A site is its own folder. Only these parts are yours to edit:
 
 | Path                                             | What                                                                |
 | ------------------------------------------------ | ------------------------------------------------------------------- |
-| `content/site.json`                              | site name, URL, language, SEO defaults                              |
-| `content/theme.json`                             | theme values: palette, colors, typography, layout                   |
-| `content/header.json`                            | the menu                                                            |
+| `content/site.json`                              | site name, URL, language, SEO defaults, `customCode` ([custom-code.md](custom-code.md)) |
+| `content/theme.json`                             | theme values: palette, colors, typography, layout; `roleColors`, `roleColorsName` ([COLORS.md](COLORS.md)) |
+| `content/header.json`                            | the menu, `logo`, `cta`, `roleColorsName`, height, menu place ([menu-and-footer.md](menu-and-footer.md)) |
 | `content/footer.json`                            | the footer: `{ "version": 1, "sections": [...] }`                   |
 | `content/routes.json`                            | every URL and the page it shows, plus redirects                     |
 | `content/animations.json`, `content/images.json` | animations; the image library (the editor's Media window writes it) |
 | `content/en/pages/pag-<id>.json`                 | one page per file, named by its id                                  |
 | `content/en/sources/<name>.json`                 | a list of items (people, projects, ...)                             |
 | `content/en/sources/<name>.schema.json`          | what an item of that source has                                     |
-| `content/templates/tpl-<id>.json`                | item templates of the List                                          |
+| `content/templates/tpl-<id>.json`                | item templates of the List ([list-widget.md](list-widget.md))       |
 | `media/`                                         | source images                                                       |
 | `theme/`                                         | the site's SCSS and fonts                                           |
 
@@ -97,9 +98,15 @@ Run the check after each step.
   `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`). Never a bare string
   ([links.md](links.md)).
 - **Layout.** A widget without `layout` is full width at row 1. `layout.base` holds `col`,
-  `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. A widget that follows
+  `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. With `size: "rows"`,
+  `rows` is the height. With `size: "aspect"`, the height is the widget's width × `aspect`,
+  worked out on the page; the stored `rows` is only the height used before that (and without
+  JavaScript). The check requires `rows` for both but does not check that an aspect widget's
+  `rows` fits its `aspect`. A widget that follows
   another stores `link: { "to": "wdg-…", "gap": 2 }` and no `row`. The grid has 120 columns
-  (60 on phones) ([layout.md](layout.md)).
+  (60 on phones). On phones, widgets without a `layout.phone` of their own stack full width;
+  a widget with its own phone layout is outside the stack: link everything near it, or check
+  a phone screenshot for overlap ([layout.md](layout.md#phones)).
 - **Images** are paths inside `media/` (`studio/01.jpg`, not `media/studio/01.jpg`) or R2 keys.
   An image that isn't in `media/` is a problem. Put a new photo in `media/`; `ewcms images`
   (also run by `dev` and `build`) makes its sizes. Its alt text and credit are one entry in
@@ -141,6 +148,11 @@ check on them, so they always pass.
 }
 ```
 
+Colors are a `palette` of 5 and `roleColors`: named sets (Lightest, Light, Accent, Dark,
+Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set (left out:
+`"darkest"`); the header and a section can pick their own with `roleColorsName`.
+`roleColors.<name>.templates.<id>` colors one item template's items ([COLORS.md](COLORS.md)).
+
 ### Header and footer
 
 `content/header.json`:
@@ -151,11 +163,20 @@ check on them, so they always pass.
   "header": [
     { "label": "Home", "page": "pag-home" },
     { "label": "People", "page": "pag-peop" }
-  ]
+  ],
+  "logo": "studio/01.jpg",
+  "cta": { "show": true, "label": "Contact", "page": "pag-peop" }
 }
 ```
 
-The footer has sections and widgets like a page:
+Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name),
+`cta` (a button at the end of the menu: `show`, `label` and one link `page`, `item` or
+`href`), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows) and `menu` (where
+the menu sits) ([menu-and-footer.md](menu-and-footer.md)).
+
+The footer has sections and widgets like a page. Ids: `sec-` for a section, `wdg-` for a
+widget, then 4 to 12 lowercase letters or digits (`sec-foot`, `wdg-copy`); pages are `pag-`
+and item templates `tpl-`, the same way.
 
 `content/footer.json`:
 
@@ -202,7 +223,9 @@ The footer has sections and widgets like a page:
 }
 ```
 
-A page with a text and a button. The button follows the text, two rows below it:
+A page with a text and a button. The button follows the text, two rows below it.
+`curtainText` is the name shown on the curtain while the page opens (left out: the page's
+title; `""`: no label).
 
 `content/en/pages/pag-home.json`:
 
@@ -294,7 +317,7 @@ A page with a text and a button. The button follows the text, two rows below it:
           "id": "wdg-list",
           "type": "list",
           "source": { "mode": "all", "from": "people" },
-          "config": { "template": "preset:card", "columns": "3" }
+          "config": { "template": "preset:card", "columns": "3", "phoneColumns": "1", "gap": 2 }
         }
       ]
     }
@@ -494,6 +517,47 @@ The people page's List, showing only the people whose `role` is Designer:
 }
 ```
 
+A List's `config`: `template` (a preset or `tpl-<id>`), `arrangement` (`"grid"` or
+`"carousel"`), `columns` (a string `"1"` to `"6"`), `phoneColumns` (a string `"1"` to `"3"`),
+`gap` (cells between items, 0 to 24), `showOnly` and the carousel keys
+([list-widget.md](list-widget.md)). A List item can show `{number}`, written `{ "property": "number" }`: its
+place in the List as shown (`01`, `02` …), unless the item has its own `number`.
+
+#### An item template
+
+A List's own item design, `content/templates/tpl-<id>.json`: one section whose widgets show
+the item's properties ([list-widget.md](list-widget.md#item-templates)).
+
+`content/templates/tpl-pers.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "template",
+  "name": "Person card",
+  "sections": [
+    {
+      "id": "sec-card",
+      "widgets": [
+        {
+          "id": "wdg-name",
+          "type": "text",
+          "role": "name",
+          "body": [{ "style": "heading", "text": [{ "property": "name" }] }]
+        },
+        {
+          "id": "wdg-role",
+          "type": "text",
+          "role": "role",
+          "body": [{ "style": "small", "text": [{ "property": "role" }] }],
+          "layout": { "base": { "link": { "to": "wdg-name", "gap": 1 } } }
+        }
+      ]
+    }
+  ]
+}
+```
+
 A section's background image: `"background": { "image": "studio/01.jpg" }` on the section
 ([layout.md](layout.md)).
 
@@ -528,6 +592,186 @@ when the page copies another) ([seo.md](seo.md)).
 5. Add old URLs that changed to `redirects` in `content/routes.json`.
 6. Add alt text and credits in `content/images.json`.
 7. Run `ewcms check`, then `ewcms build` and read its warning lines.
+
+Then rebuild what each Squarespace block did:
+
+**Booking button.** A Button that links to the contact page or the booking URL. ewcms has no
+pop-up: a booking form that opened in a pop-up becomes a link to its page, or an Embed of it.
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {
+          "id": "wdg-book",
+          "type": "button",
+          "label": "Book an appointment",
+          "config": { "link": { "href": "https://booking.example.com/north-studio" } }
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Reviews iframe.** An Embed with the review widget's iframe:
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {
+          "id": "wdg-revw",
+          "type": "embed",
+          "code": "<iframe src=\"https://reviews.example.com/north-studio\" title=\"Reviews\" width=\"600\" height=\"400\"></iframe>"
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Tracking and other scripts.** Custom code in `content/site.json`, on every page
+([custom-code.md](custom-code.md)):
+
+`content/site.json`:
+
+```json
+{
+  "version": 1,
+  "name": "North Studio",
+  "url": "https://example.com",
+  "lang": "en",
+  "customCode": {
+    "headEnd": { "html": "<script async src=\"https://analytics.example.com/t.js\"></script>", "needsConsent": true }
+  }
+}
+```
+
+**Gallery.** A List of a source whose items have an image, as a grid or a carousel
+(`"arrangement": "carousel"`), with `"template": "preset:image"`:
+
+`content/en/pages/pag-peop.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-peop",
+  "sections": [
+    {
+      "id": "sec-list",
+      "widgets": [
+        {
+          "id": "wdg-list",
+          "type": "list",
+          "source": { "mode": "all", "from": "people" },
+          "config": { "template": "preset:image", "columns": "3" }
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Price tables and FAQ.** A source of the rows or questions, shown by a List; `showOnly`
+shows one group (here the people whose `role` is Designer):
+
+`content/en/pages/pag-peop.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-peop",
+  "sections": [
+    {
+      "id": "sec-list",
+      "widgets": [
+        {
+          "id": "wdg-list",
+          "type": "list",
+          "source": { "mode": "all", "from": "people" },
+          "config": {
+            "template": "preset:card",
+            "columns": "1",
+            "showOnly": { "property": "role", "value": "Designer" }
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Text over a photo.** A Text over the section's background image:
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "height": "full",
+      "background": { "image": "studio/01.jpg", "shade": 40 },
+      "widgets": [
+        {
+          "id": "wdg-intr",
+          "type": "text",
+          "body": [{ "style": "title", "text": [{ "t": "North Studio" }] }],
+          "layout": { "base": { "span": 64 } }
+        }
+      ]
+    }
+  ]
+}
+```
+
+**A widget script on one page** (Salonized reviews and the like). Custom code runs on every
+page, and an Embed rejects scripts. A section's `name` is the section's HTML `id`
+(`"Reviews"` becomes `id="reviews"`), so it is the mount element on that page. Put the
+vendor's script in `bodyEnd`, and a small script that loads it only into that section, again
+after each page change (the site moves between pages without a reload; the page fires
+`router:navigated` after each):
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-revw",
+      "name": "Reviews",
+      "widgets": []
+    }
+  ]
+}
+```
+
+The script, in `customCode.bodyEnd` of `content/site.json`: find `#reviews`; if it is
+there and still empty, add the vendor's element and script to it. Run this on load and on
+`router:navigated`.
 
 ## Common problems and their fixes
 

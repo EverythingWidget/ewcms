@@ -196,3 +196,10 @@ test('agent guide: a stored default does not hide the other problems in its file
   assert.equal(notes.length, 1, 'says once, as a note, that the checks across files wait');
   assert.match(notes[0], /Stage 1 of 2: checks across files .* run once these are fixed/);
 });
+
+// #158: the guide names the header, color and List keys agents otherwise find only in source.
+test('agent guide: docs/agents.md names the header, role color and List keys', () => {
+  const doc = fs.readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8');
+  for (const key of ['logo', 'cta', 'roleColors', 'roleColorsName', 'phoneColumns', 'gap', '{number}'])
+    assert.ok(doc.includes(key), `the guide mentions ${key}`);
+});
