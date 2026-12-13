@@ -48,7 +48,8 @@ export const GROUPS = ['content', 'sources', 'templates', 'theme', 'media', 'oth
 
 export const MAX_FILE_BYTES = 95 * 1024 * 1024;
 
-const SECRET = /^(\.env|\.env\..*|\.dev\.vars|.*\.pem|.*\.key|id_rsa.*|.*\.p12)$/i;
+const SECRET =
+  /^(\.env|\.env\..*|\.dev\.vars|.*\.pem|.*\.key|id_rsa.*|.*\.p12|\.npmrc|\.netrc|\.pypirc|.*\.env|credentials.*\.json|service-account.*\.json|secrets\..*|.*\.keystore|.*\.jks|.*\.pfx|\.git-credentials|\.htpasswd)$/i;
 
 export function blockedReason(file) {
   const base = file.path.split('/').pop();
@@ -307,7 +308,8 @@ export async function publish(root, message) {
       if (ours.length)
         await git(root, ['reset', '-q', '--', ...ours.map((p) => `:(top,literal)${p}`)]);
     };
-    const add = await run(['add', '-A', '--', '.']);
+    // Only the files status() listed and checked, by literal path: a file that appears after the list is not committed.
+    const add = await run(['add', '--', ...s.files.map((f) => `:(literal)${f.path}`)]);
     if (!add.ok) {
       await unstage();
       return { status: 500, body: { error: 'git add failed', output: add.output, steps } };
