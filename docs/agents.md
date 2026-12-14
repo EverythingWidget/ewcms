@@ -642,7 +642,7 @@ localhost the panel stayed blank in a test ([custom-code.md](custom-code.md)).
   "lang": "en",
   "customCode": {
     "bodyEnd": {
-      "html": "<div class=\"salonized-booking\" data-company=\"north-studio\"></div><script src=\"https://cdn.salonized.com/loader.js\"></script>",
+      "html": "<!-- paste the Salonized booking snippet from the Salonized dashboard here -->",
       "needsConsent": false
     }
   }
