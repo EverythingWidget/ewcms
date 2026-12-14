@@ -36,6 +36,15 @@ and as many rows as the header has; the items are centred in it. In the editor t
 moved and resized in the preview like a widget. Every key is optional (col 1, span 120, row 1,
 no `rows`: down to the header's bottom edge). Desktop only: a phone has the Menu button.
 
+**Beside the menu:**
+
+- `logo`: an image path in `media/`, shown instead of the site name.
+- `cta`: `{ "show", "label" }` plus one of `page`, `item` or `href`. It shows at the end
+  of the nav pill and in the phone menu only when `show` is on and it has a label.
+- `showOnly` on a List: see [list-widget.md](list-widget.md).
+- Social links: `site.json` `social` shows only its first two links, in the phone menu's
+  footer; all of them go into the site's structured data. The desktop menu shows none.
+
 ## Footer
 
 `content/footer.json` is the footer: `{ "version": 1, "sections": [] }`, nothing else (no

@@ -14,7 +14,7 @@ A problem line names the file and the place inside it (`section 2, widget 1`, co
 1), and usually says what to write instead. A file's problems are all shown at once. Checks
 across files (routes, sources, links, properties, animations) run only once every file's own
 problems are fixed; until then it prints the note
-`note: Stage 1 of 2: …`, which is not a problem. Warnings (lines starting with `!`) are not problems,
+`note: Stage 1 of 2: …`, which is not a problem. Warnings (lines starting with `!` or `[check]`) are not problems,
 but read them too.
 
 ## Start a site
@@ -599,8 +599,8 @@ when the page copies another) ([seo.md](seo.md)).
 
 Then rebuild what each Squarespace block did:
 
-**Booking button.** A Button that links to the contact page or the booking URL. ewcms has no
-pop-up: a booking form that opened in a pop-up becomes a link to its page, or an Embed of it.
+**Booking button.** A Button that links to the contact page or the booking URL, for a booking
+provider with no pop-up.
 
 `content/en/pages/pag-home.json`:
 
@@ -622,6 +622,30 @@ pop-up: a booking form that opened in a pop-up becomes a link to its page, or an
       ]
     }
   ]
+}
+```
+
+**Salonized booking pop-up.** Paste the vendor's snippet (its `<div class="salonized-booking" …>`
+plus its `loader.js` script, from the Salonized dashboard) into `site.json`
+`customCode.bodyEnd` with `"needsConsent": false`. Then any Button whose `config.link` is
+`{ "href": "#sz-booking-toggle" }`, or a header `cta` with `"href": "#sz-booking-toggle"`,
+opens the booking panel (`#` links are allowed). Check it once on the live domain: on
+localhost the panel stayed blank in a test ([custom-code.md](custom-code.md)).
+
+`content/site.json`:
+
+```json
+{
+  "version": 1,
+  "name": "North Studio",
+  "url": "https://example.com",
+  "lang": "en",
+  "customCode": {
+    "bodyEnd": {
+      "html": "<div class=\"salonized-booking\" data-company=\"north-studio\"></div><script src=\"https://cdn.salonized.com/loader.js\"></script>",
+      "needsConsent": false
+    }
+  }
 }
 ```
 
@@ -648,6 +672,13 @@ pop-up: a booking form that opened in a pop-up becomes a link to its page, or an
   ]
 }
 ```
+
+**Instagram.** If the provider gives an `<iframe>`, put it in an Embed widget (as for
+reviews). If it gives a script, use the "widget script on one page" recipe below: a script in
+an Embed is rejected, and a site-wide script in Custom code can fill a section whose `name`
+is its id. If neither fits, show a few static photos (Image widgets) with a Button to the
+profile. `site.json` `social` shows only its first two links, in the phone menu's footer;
+all of them go into the site's structured data. The desktop menu shows none.
 
 **Tracking and other scripts.** Custom code in `content/site.json`, on every page
 ([custom-code.md](custom-code.md)):
@@ -749,6 +780,35 @@ shows one group (here the people whose `role` is Designer):
 }
 ```
 
+**Brand font.** To use the brand's font (Montserrat, Poppins, Lora and the like):
+
+1. Put the `.woff2` files in `public/fonts/` (served as `/fonts/<file>`). Google Fonts can be
+   self-hosted.
+2. `theme/fonts.scss`: one `@font-face` per weight, with
+   `src: url('/fonts/<file>.woff2') format('woff2')` and `font-display: swap` (copy the shape
+   of the default site's file).
+3. `theme/meta.json`: add `{ "family": "Montserrat", "fallback": "sans-serif" }` to
+   `"fonts"`, and the main file to `"preloads"` (`"as": "font"`, `"type": "font/woff2"`,
+   `"crossorigin": true`). Without the `fonts` entry the family is kept but not used.
+4. `content/theme.json` `typography.fonts`: `{ "display": "Montserrat", "body": "Montserrat" }`
+   (also `"nav"`). A single text style can take its own `typography.<style>.font`.
+
+`content/theme.json`:
+
+```json
+{
+  "version": 1,
+  "typography": { "fonts": { "display": "Montserrat", "body": "Montserrat" } }
+}
+```
+
+`ewcms check` only warns when the name is not in `theme/meta.json` `fonts`
+(`"typography.fonts.display" "X" is not a font this theme provides`) and still passes, so
+read the warnings ([theme.md](theme.md)).
+
+**An announcement bar** (a strip shown on every page) is a synced section
+([synced-sections.md](synced-sections.md)) placed first on each page.
+
 **A widget script on one page** (Salonized reviews and the like). Custom code runs on every
 page, and an Embed rejects scripts. A section's `name` is the section's HTML `id`
 (`"Reviews"` becomes `id="reviews"`), so it is the mount element on that page. Put the
@@ -775,7 +835,8 @@ after each page change (the site moves between pages without a reload; the page 
 
 The script, in `customCode.bodyEnd` of `content/site.json`: find `#reviews`; if it is
 there and still empty, add the vendor's element and script to it. Run this on load and on
-`router:navigated`. Leave this code without **Needs consent**: consent code runs only
+`router:navigated`. Set `"needsConsent": false` on this slot. The key is required (true or false), and leaving it
+out is a check error. Don't turn on **Needs consent**: consent code runs only
 after the visitor accepts, which can be after the page has loaded and after
 `router:navigated` has fired, so a listener added then misses them and the script never runs.
 The script finds its section by the id made from the section's `name`, so renaming the

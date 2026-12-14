@@ -7,7 +7,8 @@ Custom code is not per page: `ewcms check` rejects a `customCode` key on a page.
 `content/site.json` `customCode`, optional; omit empty slots, and omit the object when nothing
 is set. The keys are `headEnd` (end of `<head>`, after SEO and theme, before the client
 module) and `bodyEnd` (end of `<body>`). Each slot is
-`{ "html": "…", "needsConsent": true or false }`.
+`{ "html": "…", "needsConsent": true or false }`. `needsConsent` is required: leaving it
+out is a check error.
 
 When **Needs consent** is on and the [cookie banner](embeds-and-cookie-banner.md) is on, the
 snippet's Google tags load under Consent Mode and the rest runs only after the visitor accepts.
@@ -29,3 +30,10 @@ can be after the page has loaded and after `router:navigated` has fired. The id 
 the section's `name` (`"Reviews"` is `id="reviews"`, `"Reviews & ratings"` is
 `id="reviews-ratings"`), so renaming the section stops the script without an error, and
 `ewcms check` still passes.
+
+A Salonized booking pop-up: paste the vendor's snippet (its `<div class="salonized-booking" …>`
+plus its `loader.js` script, from the Salonized dashboard) into `bodyEnd` with
+`"needsConsent": false`. Then any Button `config.link` `{ "href": "#sz-booking-toggle" }`, or
+the header `cta` with that `href`, opens the booking panel. Check it once on the live domain:
+on localhost the panel stayed blank in a test
+([agents.md](agents.md#moving-a-site-from-squarespace)).

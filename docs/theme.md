@@ -7,7 +7,7 @@ The look is the site's own `theme/` (`ewcms.config.mjs` `themeDir`), each file o
   `-lh`. After its `// @optional` line, as comments with the engine's defaults, the finer ones:
   each text style's weight, tracking and color, the body text, the logo, the nav, the button,
   selected text and the skip link. Color literals stay out of it ([colors](COLORS.md)).
-- `fonts.scss`: `@font-face`.
+- `fonts.scss`: `@font-face`. To add a brand font: [agents.md](agents.md#moving-a-site-from-squarespace), **Brand font**.
 - `overrides.scss`: rules after the engine's styles.
 - `meta.json`: `preloads`, put in every page's head at `<!--theme-preloads-->` in `index.html`,
   with the theme-color and color-scheme from `content/theme.json` `color.themeColor` and

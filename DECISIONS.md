@@ -43,6 +43,8 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-10: One `Dialog` with three sizes (S 400, M 520, L 1040) and an × in every window head. Why: one place for backdrop, Esc and width. (#64)
 - 2026-12-11: The editor URL is `/<page path>/?edit&at=<place>&dialog=<dialog>`. The page is the URL path, `at` names the place, and `dialog` names a dialog that shows something. Action dialogs (Publish, Add page, confirms) have no URL. The URL wins over the session. Why: every screen can be opened and shared by URL, and closing a dialog returns to the place underneath. (#89)
 - 2026-12-11: With a widget selected, the toolbar button says "Widget settings of {name}"; the section row keeps "Section settings of {name}". Why: one label must not mean two things. (#19)
+- 2026-12-13: Forms unification (#169-#176) is parked until all client sites can be built from content JSON. #177 is independent. Why: agent site building comes first.
+- 2026-12-14: Page Style, Page Motion, the Templates list and the Header tabs (Menu / Elements / Style) stay inline in the right sidebar. The Header gear popup is dropped. Only Delete page (small dialog) and Site settings (medium dialog) leave the sidebar. Why: fewer windows; the sidebar already holds these settings.
 
 ## Naming
 
@@ -54,9 +56,11 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-11: "Dialog" everywhere in code, tests and docs, never "modal" (except the browser's `showModal`). Why: modal is an adjective; dialog matches the HTML element and its role. (#90)
 - 2026-12-10: "Site name" everywhere, Header too. Visible editor text uses curly apostrophes (’). Why: one name per concept. (#62)
 - 2026-12-11: The bound-value pieces are "segments" in code (`segments.js`, `SegmentsInput`, …). Animation `motion.elements` and the Header's Elements tab stay "elements". Why: "element" means only the animated sub-element. No content change. (#19)
+- 2026-12-14: Keep the word "dialog". "Form" means the form schema and the contact-form widget. The `at` and `dialog` URL params (#89, #90) and "@" stay. The URL owns focus; animations never block. Why: one meaning per word.
 
 ## Process
 
+- 2026-12-13: Agents build client sites by editing content JSON; `ewcms check` is the safety net; Eeliya fixes details in the editor; editor polish is paused. "One session" means one editor tab or person: an agent writing files while the editor is open is still the normal workflow. Why: agents can build sites faster and check their own work. (#156)
 - 2026-12-03: Engine work that affects all sites comes before site rebuilds. Why: fixes land once in the engine, not per site.
 - 2026-12-11: Mockups of existing editor parts are made by editing the real editor components in each agent's standing mockup clone (reset between mockups, never deleted or re-cloned), shot with `editor:shot`. Only a brand-new component may be mocked up from scratch (the sandbox kit). The approved mockup's patch and `shots.txt` go on its ticket. Why: kit rebuilds had off spacing, and re-cloning and rebuilding fixtures wasted minutes. (#85, #91)
 - 2026-12-09: Few comments; the code explains itself. Where a comment only explains a vague name, rename it instead. Why: every comment costs agent reads. (#28, #69)
