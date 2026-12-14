@@ -5,7 +5,9 @@
 </script>
 
 <div class="back-head">
-  <Button icon="arrow-left" aria-label={backLabel} title={backTitle} onclick={onback} />
+  {#if onback}
+    <Button icon="arrow-left" aria-label={backLabel} title={backTitle} onclick={onback} />
+  {/if}
   <div class="back-head__main">
     {#if uses}
       <div class="back-head__row">

@@ -256,7 +256,7 @@ caret, crumbs…, 26 files).
 
 ## Headers, tabs and cards
 
-- **Panel head** `BackHead` (`.back-head`, used by PageHead, AreaHead, ThemePanel): ← back, title
+- **Panel head** `BackHead` (`.back-head`, used by PageHead, AreaHead, ThemePanel; PageHead shows no ← for a page): ← back, title
   (`--fs-base` 500, `--c-text-strong`) and its sub line, then `trailing` (the gear). Min height 32px.
 - **Window head** `ExplorerHead` (`.explorer-head`, drawn by `Dialog` for every window, or by
   Media and Sources inside their panes): optional ghost ←, `.dialog__title` (display font:

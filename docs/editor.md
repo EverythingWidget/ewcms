@@ -27,8 +27,9 @@ version for the site or its update.
 
 ## Page head
 
-The page (or site part) being edited is named over its page tabs (`PageHead.svelte`): a 32×32
-← (**Back to pages**; a site part: **Back to areas**; a template: **Back to theme**), its name, then its slug as a path. A `[param]` page has a **Preview** line under it
+The page (or site part) being edited is named over its page tabs (`PageHead.svelte`): its name, then its slug as a path. A page
+has no ← arrow: **Done** is the way out of edit mode. The ← stays for a site part (**Back to areas**),
+a template and a synced section. A `[param]` page has a **Preview** line under it
 (`Preview noor-vermeer / 2018 ▾`) that opens the item selector (`PreviewDialog.svelte`), one
 step per param, each listing only the values under the ones picked before it. The page shown
 is remembered per page (`ui.previewAt`, editor state only). When its main widget can't decide

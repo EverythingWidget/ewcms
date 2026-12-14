@@ -50,6 +50,7 @@
         : '',
   );
   const isPart = $derived(t?.kind === 'part');
+  const isPage = $derived(t?.kind === 'page');
   const backLabel = $derived(
     isItemTemplate
       ? backLabelOf(ui.originStack, nameOf)
@@ -89,7 +90,7 @@
 </script>
 
 <div class="page-head">
-  <BackHead {backLabel} backTitle={backLabel} {title} {uses} onback={back}>
+  <BackHead {backLabel} backTitle={backLabel} {title} {uses} onback={isPage ? undefined : back}>
     {#if origins.length}
       <nav class="page-head__path" aria-label="Where you came from">
         {#each origins as c, i (c.at)}
