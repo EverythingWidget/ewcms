@@ -18,7 +18,6 @@
  *   textOverImage    "none" | "bottom"         the text over the image's foot, a shade under it
  *   hoverEffect      "none" | "accent" | "zoom" | "shift" | "lift"   on hover: the title in the
  *                    accent (a linked item), plus zoom the image, slide the title or lift the item
- *   titleSize        "s" | "m" | "l"           the title's size (Text over image sizes its own)
  *   textBody         "lines" | "prose"         the body text as lines, or a readable paragraph
  *   align            "start" | "center" | "end"   the text
  * An item's fill is not a style key: it is the Background its template sets in the role colors
@@ -39,7 +38,6 @@ export const STYLE_KEYS = {
   spacing: PX(0, 4, 8, 12, 16, 24),
   textOverImage: ['none', 'bottom'],
   hoverEffect: ['none', 'accent', 'zoom', 'shift', 'lift'],
-  titleSize: ['s', 'm', 'l'],
   textBody: ['lines', 'prose'],
   align: ['start', 'center', 'end'],
 };
@@ -50,7 +48,6 @@ export const PRESET_STYLES = {
     imageRatio: '4/5',
     imagePlacement: 'above',
     hoverEffect: 'accent',
-    titleSize: 'm',
     textBody: 'lines',
   },
   'preset:plain': {
@@ -60,7 +57,6 @@ export const PRESET_STYLES = {
     border: 'none',
     shadow: 'none',
     hoverEffect: 'accent',
-    titleSize: 's',
     textBody: 'prose',
   },
   'preset:panel': {
@@ -69,7 +65,6 @@ export const PRESET_STYLES = {
     padding: 0,
     textOverImage: 'bottom',
     hoverEffect: 'zoom',
-    titleSize: 'm',
     textBody: 'lines',
   },
   'preset:row': {
@@ -77,7 +72,6 @@ export const PRESET_STYLES = {
     imagePlacement: 'beside',
     border: 'bottom',
     hoverEffect: 'shift',
-    titleSize: 'l',
     textBody: 'lines',
   },
   'preset:image': {
@@ -90,11 +84,18 @@ export const PRESET_STYLES = {
     shadow: 'none',
     textOverImage: 'none',
     hoverEffect: 'none',
-    titleSize: 's',
     textBody: 'lines',
   },
 };
 export const presetStyle = (id) => ({ ...(PRESET_STYLES[id] || PRESET_STYLES['preset:card']) });
+
+/**
+ * Removed item style keys and what took over each: a leftover one is a warning
+ * (template-check.js), never a problem, and is ignored when rendered.
+ */
+export const REMOVED_STYLE_KEYS = {
+  titleSize: "the title Text widget's text style sizes the title",
+};
 
 /** Problems with a template's "style" ([] when fine). */
 export function styleProblems(style) {
@@ -103,6 +104,7 @@ export function styleProblems(style) {
   const out = [];
   for (const [k, v] of Object.entries(style)) {
     const allowed = STYLE_KEYS[k];
+    if (Object.hasOwn(REMOVED_STYLE_KEYS, k)) continue;
     if (!allowed)
       out.push(`style.${k} is not an item style key (${Object.keys(STYLE_KEYS).join(', ')})`);
     else if (!allowed.includes(v))
@@ -127,11 +129,6 @@ const RING = {
   strong: 'inset 0 0 0 1px var(--smart-faded)',
   bottom: 'inset 0 -1px 0 var(--color-line)',
 };
-const TITLE = {
-  s: 'clamp(28px, 2.6vw, 44px)',
-  m: 'clamp(34px, 3.6vw, 60px)',
-  l: 'clamp(34px, 4.4vw, 76px)', // its minimum Medium's: never smaller than m
-};
 const SHADOW = {
   none: '0 0 0 0 transparent',
   s: 'var(--item-shadow-s)',
@@ -154,7 +151,6 @@ export function styleMarkup(style) {
   put('--item-shadow', s.shadow && SHADOW[s.shadow]);
   put('--item-pad', s.padding !== undefined ? `${s.padding}px` : undefined);
   put('--item-gap', s.spacing !== undefined ? `${s.spacing}px` : undefined);
-  put('--li-title-size', s.titleSize && TITLE[s.titleSize]);
   const cls = [
     s.border === 'bottom' && 'li--border-bottom',
     s.textOverImage === 'bottom' && 'li--over-bottom',

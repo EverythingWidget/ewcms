@@ -5,7 +5,7 @@
  */
 
 import { detailsProblems } from './details.js';
-import { styleProblems } from './item-style.js';
+import { REMOVED_STYLE_KEYS, styleProblems } from './item-style.js';
 import { linkProblems } from '../../render/layout/links.js';
 import { MAX_MIN_ROWS } from '../../render/layout/index.js';
 import { isId, idWant } from '../../render/layout/ids.js';
@@ -48,6 +48,9 @@ export function checkItemTemplate(d) {
     out.push('"clickable" must be true or false');
   out.push(...previewProblems(d.preview));
   out.push(...styleProblems(isObject(d.style) ? d.style : d.style));
+  if (isObject(d.style))
+    for (const [k, now] of Object.entries(REMOVED_STYLE_KEYS))
+      if (Object.hasOwn(d.style, k)) warnings.push(`style.${k} was removed (${now}): delete it`);
   const known = ['kind', 'name', 'basedOn', 'clickable', 'preview', 'style', 'sections'];
   for (const k of Object.keys(d))
     if (!known.includes(k)) out.push(`"${k}" is not a template key (${known.join(', ')})`);

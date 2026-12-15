@@ -42,7 +42,6 @@ export const GRID_STYLE_KEYS = [
   'imagePlacement',
   'textOverImage',
   'align',
-  'titleSize',
 ];
 
 /** Rows between two widgets stacked by stackToGrid (a link's gap). */
