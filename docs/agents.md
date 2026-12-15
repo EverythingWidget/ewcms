@@ -181,7 +181,8 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name),
 `logoSize` (`"small"` 22px, `"medium"` 30px or `"large"` 40px, for the logo image or the site
 name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button at the end of the menu: `show`, `label` and one link `page`, `item` or
-`href`), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows) and `menu` (where
+`href`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
+on desktop; left out, none), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows) and `menu` (where
 the menu sits) ([menu-and-footer.md](menu-and-footer.md)).
 
 The footer has sections and widgets like a page. Ids: `sec-` for a section, `wdg-` for a
@@ -720,8 +721,9 @@ localhost the panel stayed blank in a test ([custom-code.md](custom-code.md)).
 reviews). If it gives a script, use the "widget script on one page" recipe below: a script in
 an Embed is rejected, and a site-wide script in Custom code can fill a section whose `name`
 is its id. If neither fits, show a few static photos (Image widgets) with a Button to the
-profile. `site.json` `social` shows only its first two links, in the phone menu's footer;
-all of them go into the site's structured data. The desktop menu shows none.
+profile. `site.json` `social` shows its first two links in the phone menu's footer; all of
+them go into the site's structured data. The desktop menu shows them as small icons after
+the CTA only with `header.json` `"socialIcons": true`.
 
 **Tracking and other scripts.** Custom code in `content/site.json`, on every page
 ([custom-code.md](custom-code.md)):

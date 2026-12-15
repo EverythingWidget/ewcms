@@ -44,11 +44,18 @@ no `rows`: down to the header's bottom edge). Desktop only: a phone has the Menu
   Left out: the theme's `--logo-size` (22px unless the site's `tokens.scss` sets it).
 - `cta`: `{ "show", "label" }` plus one of `page`, `item` or `href`. It shows at the end
   of the nav pill and in the phone menu only when `show` is on and it has a label.
+- `socialIcons`: `true` shows the `site.json` `social` links (all of them, in order) as small
+  icons after the CTA in the desktop nav pill, each opening in a new tab. The network comes
+  from the URL (instagram.com, facebook.com, linkedin.com, x.com / twitter.com, youtube.com,
+  tiktok.com, pinterest.com, wa.me / whatsapp.com; `src/render/social-icons.js`); any other
+  link shows its label as text. Left out or `false`: none. `ewcms check` warns when it is on
+  and `site.json` has no `social` links.
 - `newTab` on a menu item or the `cta`: `true` opens it in a new tab, `false` never; left
   out, only an external link does ([links](links.md)).
 - `showOnly` on a List: see [list-widget.md](list-widget.md).
-- Social links: `site.json` `social` shows only its first two links, in the phone menu's
-  footer; all of them go into the site's structured data. The desktop menu shows none.
+- Social links: `site.json` `social` shows its first two links in the phone menu's footer;
+  all of them go into the site's structured data. The desktop menu shows them only with
+  `socialIcons` on (above).
 
 ## Footer
 

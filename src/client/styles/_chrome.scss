@@ -101,6 +101,25 @@
     font-size: var(--nav-size, 12px);
   }
 
+  // header.json "socialIcons": site.json "social" links after the CTA (plain; the designer owns the look)
+  &__social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    font-family: $nav-font;
+    font-size: var(--nav-size, 12px);
+    color: var(--color-text);
+
+    .social-icon {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
   &__item {
     display: inline-flex;
     align-items: center;
