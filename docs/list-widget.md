@@ -135,6 +135,13 @@ Layout tab: **Grid** or **Carousel** (`config.arrangement`: `"grid"` default | `
 - **Phone columns** (`config.phoneColumns`: `"1"` default | `"2"` | `"3"`): in the editor's
   phone view the Columns row shows **Phone columns** and sets this key; the desktop's
   `columns` stays.
+- **Click to enlarge** (`config.enlarge`: `false` default | `true`; shown only with Grid):
+  clicking an item's `image` opens it large in a dialog over the page, the Carousel's own
+  viewer (arrows, ← →, swipe; no thumbnails); Escape or **Close** shuts it and focus goes back
+  to the photo. An item without an image isn't clickable; without JavaScript it stays a plain
+  grid. Checks: refused with Carousel, on an inner List, and when the template's items link
+  (a site template: set `"clickable": false` in it; a preset that links: use `preset:image`)
+  or open.
 
 **Carousel** (`src/widgets/list/carousel.js`, `carousel-client.js`): the items one at a time in
 a fixed slide box. Its rows show only with Carousel:

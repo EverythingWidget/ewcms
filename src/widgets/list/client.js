@@ -5,9 +5,9 @@
  * quick to go through by keyboard. Works for every column count (1–6). Items that open
  * (./details.js): a click, Enter or Space on a summary opens or closes it (one open at a time
  * unless data-opens="several"), Esc closes the open one and gives its summary focus back,
- * and "#<id>" opens that item on load.
+ * and "#<id>" opens that item on load. Click to enlarge: ./carousel-client.js enlargeClient.
  */
-import { carouselClient } from './carousel-client.js';
+import { carouselClient, enlargeClient } from './carousel-client.js';
 
 /**
  * The index to move to from `at` for key `key` in a grid of `cols` columns and `length`
@@ -54,13 +54,18 @@ export function opensKey(key, onSummary, isOpen) {
 }
 
 export default function listClient(el) {
-  // carousels (./carousel-client.js), an inner List's too
-  const cars = [...el.querySelectorAll('[data-carousel]')].map(carouselClient);
+  // carousels (./carousel-client.js), an inner List's too; Click to enlarge's own, in its viewer
+  const cars = [...el.querySelectorAll('[data-carousel]')]
+    .filter((c) => !c.closest('[data-enlarge-viewer]'))
+    .map(carouselClient);
+  cars.push(enlargeClient(el));
   const list = el.querySelector('.list__items');
   if (!list) return cars.length ? () => cars.forEach((f) => f()) : undefined;
-  // its items' links, or their summaries (items that open)
+  // its items' links, their summaries (items that open), or their Click to enlarge buttons
   const links = () => [
-    ...list.querySelectorAll(':scope > .li--link .li__link, :scope > .li > .li__opens > .li__summary'),
+    ...list.querySelectorAll(
+      ':scope > .li--link .li__link, :scope > .li > .li__opens > .li__summary, :scope > .li > .li__enlarge',
+    ),
   ];
   const colsOf = () => Math.max(1, Number(list.dataset.cols) || 1);
   const onkey = (e) => {

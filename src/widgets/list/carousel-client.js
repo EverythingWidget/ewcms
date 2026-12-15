@@ -4,6 +4,7 @@
  * is in it (← → one slide, Home / End, G the grid with alsoGrid). The counter, the credit, each
  * thumbnail's aria-current and the hidden slides' inert follow. deepLink: "#3" opens slide 3
  * (on load and on a hash change) and moving writes it back. Reduced motion: no fade (CSS).
+ * Click to enlarge (enlargeClient) opens the same carousel in a dialog.
  */
 
 import { isSafeHref } from '../../render/hrefs.js';
@@ -79,8 +80,13 @@ export function showView(root, mode) {
 }
 
 export function carouselClient(root) {
+  return carouselControl(root).stop;
+}
+
+/** A carousel's client, with `go(i)` to show slide i from outside it (Click to enlarge). */
+export function carouselControl(root) {
   const n = Number(root.dataset.count) || 0;
-  if (!n) return () => {};
+  if (!n) return { go: () => {}, stop: () => {} };
   const alsoGrid = !!root.querySelector(':scope > [data-car-grid]');
   const deep = root.hasAttribute('data-deep-link');
   const off = [];
@@ -166,5 +172,58 @@ export function carouselClient(root) {
     on(window, 'hashchange', fromHash);
     on(window, 'router:hash', fromHash);
   }
+  return { go, stop: () => off.forEach((f) => f()) };
+}
+
+const hasModal = (dlg) => typeof dlg.showModal === 'function';
+
+/**
+ * Click to enlarge (config.enlarge, ./index.js has the markup): a grid's photo buttons open
+ * the viewer, a dialog over the page holding a carousel of the photos, at that photo. The
+ * carousel's own arrows, keys and swipe move it; Escape, Close or a click beside the photo
+ * close it, and focus goes back to the photo that opened it.
+ */
+export function enlargeClient(el) {
+  const dlg = el.querySelector('[data-enlarge-viewer]');
+  const car = dlg?.querySelector('[data-carousel]');
+  if (!car) return () => {};
+  const { go, stop } = carouselControl(car);
+  const off = [stop];
+  const on = (node, ev, fn) => {
+    if (!node) return;
+    node.addEventListener(ev, fn);
+    off.push(() => node.removeEventListener(ev, fn));
+  };
+  let from = null;
+  const open = (tile) => {
+    from = tile;
+    if (hasModal(dlg)) dlg.showModal();
+    else dlg.setAttribute('open', '');
+    go(Number(tile.dataset.enlarge) || 0);
+    car.focus();
+  };
+  const close = () => {
+    if (hasModal(dlg)) dlg.close();
+    else dlg.removeAttribute('open');
+    from?.focus();
+    from = null;
+  };
+  for (const tile of el.querySelectorAll('[data-enlarge]')) {
+    tile.hidden = false;
+    on(tile, 'click', () => open(tile));
+  }
+  on(dlg.querySelector('[data-enlarge-close]'), 'click', close);
+  on(dlg, 'keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    close();
+  });
+  on(dlg, 'cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  on(dlg, 'click', (e) => {
+    if (e.target === dlg) close();
+  });
   return () => off.forEach((f) => f());
 }

@@ -567,8 +567,10 @@ The people page's List, showing only the people whose `role` is Designer:
 
 A List's `config`: `template` (a preset or `tpl-<id>`), `arrangement` (`"grid"` or
 `"carousel"`), `columns` (a string `"1"` to `"6"`), `phoneColumns` (a string `"1"` to `"3"`),
-`gap` (cells between items, 0 to 24), `showOnly` and the carousel keys
-([list-widget.md](list-widget.md)). A List item can show `{number}`, written `{ "property": "number" }`: its
+`gap` (cells between items, 0 to 24), `showOnly`, `enlarge` (`true`: Click to enlarge, a
+grid's photos open large with next / previous; its items must not link: `preset:image`, or a
+site template with `"clickable": false`)
+and the carousel keys ([list-widget.md](list-widget.md)). A List item can show `{number}`, written `{ "property": "number" }`: its
 place in the List as shown (`01`, `02` …), unless the item has its own `number`.
 
 #### An item template
@@ -743,7 +745,8 @@ the CTA only with `header.json` `"socialIcons": true`.
 ```
 
 **Gallery.** A List of a source whose items have an image, as a grid or a carousel
-(`"arrangement": "carousel"`), with `"template": "preset:image"`:
+(`"arrangement": "carousel"`), with `"template": "preset:image"`. On a grid, `"enlarge": true`
+(Click to enlarge) opens a clicked photo large, with next / previous and Escape:
 
 `content/en/pages/pag-peop.json`:
 
@@ -760,7 +763,7 @@ the CTA only with `header.json` `"socialIcons": true`.
           "id": "wdg-list",
           "type": "list",
           "source": { "mode": "all", "from": "people" },
-          "config": { "template": "preset:image", "columns": "3" }
+          "config": { "template": "preset:image", "columns": "3", "enlarge": true }
         }
       ]
     }

@@ -248,6 +248,7 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
       'arrangement',
       'columns',
       'gap',
+      'enlarge',
       'counter',
       'thumbnails',
       'arrows',
