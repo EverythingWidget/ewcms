@@ -8,6 +8,8 @@ import { unknownKeyProblems } from './check-helpers.js';
 import { nearestKey } from './unknown-keys.js';
 import {
   ROUTES,
+  SITE,
+  HEADER,
   isParam,
   isTemplate,
   isSlug,
@@ -182,20 +184,36 @@ function checkCustomCodeSlot(v, at) {
   return out;
 }
 
-/** header.json's keys: its menu items, logo and cta, the role colors, its rows and the menu's place. */
-const HEADER_KEYS = ['header', 'logo', 'logoSize', 'cta', 'roleColorsName', ...HEADER_ROW_KEYS, 'menu'];
+/** header.json's keys: its menu items, logo and cta, social icons, the role colors, its rows and the menu's place. */
+const HEADER_KEYS = [
+  'header',
+  'logo',
+  'logoSize',
+  'cta',
+  'socialIcons',
+  'roleColorsName',
+  ...HEADER_ROW_KEYS,
+  'menu',
+];
 
 /**
- * header.json: { header: [items], logo?, logoSize?, cta?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, newTab?, all?, items?,
+ * header.json: { header: [items], logo?, logoSize?, cta?, socialIcons?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, newTab?, all?, items?,
  * children? }. Items can have one level of children. Whether a page exists needs the routes: the
  * templates warn about that (header.js linkOf). "logo" is an image path, "logoSize" a step
- * (logo-size.js); "cta" is { show?, label?, page | item | href, newTab? } — a button at the end of the menu.
+ * (logo-size.js); "cta" is { show?, label?, page | item | href, newTab? } — a button at the end of the menu;
+ * "socialIcons" true shows site.json "social" as icons after it (shell/header.js). With no links
+ * to show, routeChecks warns (it sees site.json too).
  */
 function checkHeader(d) {
   const out = [
     ...unknownKeyProblems(d, HEADER_KEYS, 'header.json key'),
     ...optional(d, { header: 'array', logo: 'string', cta: 'object' }),
     ...logoSizeProblems(d.logoSize),
+    ...(d.socialIcons === undefined || typeof d.socialIcons === 'boolean'
+      ? []
+      : [
+          `"socialIcons" must be true or false (site.json "social" as icons after the menu's CTA), not ${typeOf(d.socialIcons)}`,
+        ]),
   ];
   // its role colors (left out: the site's); the header's background options come later
   out.push(...roleColorsProblems(d.roleColorsName));
@@ -303,11 +321,16 @@ function checkRoutes(d) {
  * { problems, warnings }. A route to a missing page, one page on two routes, a [param] route's
  * source that isn't there, "main" or "ownPage" on the wrong page are problems (`complete`, the
  * content check: also a site with no "/" or "/404/" route); a page with no route is a warning
- * (a draft).
+ * (a draft). Also header.json "socialIcons" on with no site.json "social" link: a warning.
  */
 export function routeChecks(files, { complete = false } = {}) {
   const problems = [];
   const warnings = [];
+  const social = files?.[SITE]?.social;
+  if (files?.[HEADER]?.socialIcons === true && !(Array.isArray(social) && social.length))
+    warnings.push(
+      `${contentPath(HEADER)}: "socialIcons" is on, but ${contentPath(SITE)} has no "social" links: nothing to show`,
+    );
   const table = tableOf(files);
   const pageFiles = Object.keys(files || {}).filter((f) => pidOfFile(f));
   if (!files?.[ROUTES]) {

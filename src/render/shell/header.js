@@ -18,6 +18,8 @@
  *   "logoSize": "small" | "medium" | "large" (../logo-size.js); left out, the theme's
  *   "cta": { "show", "label", "page" | "item" | "href", "newTab" } — a button at the end of the
  *     nav pill and the phone menu, when show is on and it has a label
+ *   "socialIcons": true — site.json "social" links as small icons after the CTA in the nav pill
+ *     (../social-icons.js); left out or false, none (the phone menu shows its first two either way)
  * A menu item or the CTA with "newTab" true opens in a new tab, false never; left out, only an
  * external link does (../hrefs.js newTabAttrs).
  * The menu and close labels are in strings.json "header". The title text (no logo) is
@@ -46,6 +48,7 @@ import { t } from '../strings.js';
 import { withRoleColors } from '../colors.js';
 import { menuOf, menuStyle } from '../header-menu.js';
 import { logoSizeStyle } from '../logo-size.js';
+import { networkOf, socialIcon } from '../social-icons.js';
 
 /** A class list with header.json's role colors added (none picked: the site's). */
 const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);
@@ -206,6 +209,28 @@ function ctaMark(ctx, cls) {
   return html`<a class="${cls}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}>${label(['cta', 'label'], cta.label)}</a>`;
 }
 
+/**
+ * With header.json "socialIcons" true, site.json "social" links after the CTA: an icon when the URL
+ * is on a known network (named by the link's label), else the label. An unsafe URL is no link.
+ */
+function socialMarks(ctx) {
+  if (ctx.header?.socialIcons !== true) return '';
+  const social = Array.isArray(ctx.site?.social) ? ctx.site.social : [];
+  return social
+    .map((s) => {
+      const href = hrefOf(ctx, String(s?.url ?? ''), 'a social link');
+      if (href === '#') return '';
+      const name = String(s?.label ?? '');
+      const icon = socialIcon(networkOf(href));
+      return icon
+        ? html`<a class="nav__social" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(name)}">${icon}</a>`
+        : html`<a class="nav__social nav__social--text" href="${esc(href)}" target="_blank" rel="noopener">${esc(name)}</a>`;
+    })
+    .filter(Boolean)
+    .map((a) => `\n        ${a}`)
+    .join('');
+}
+
 /** Persistent header: logo, glass nav pill with click-to-open dropdowns, optional CTA, phone menu toggle. */
 export function header(ctx) {
   const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
@@ -216,7 +241,7 @@ export function header(ctx) {
   const style = menuStyle(menu);
   const nav = html`<nav class="nav"${menu || editable ? ` data-header-menu${style ? ` style="${style}"` : ''}` : ''} aria-label="${esc(t(ctx, 'header.main'))}">
       <div class="nav__pill">
-        ${items.map((item, i) => navItem(ctx, item, i)).join('\n        ')}${ctaOf(ctx) ? `\n        ${ctaMark(ctx, 'btn glass nav__cta')}` : ''}
+        ${items.map((item, i) => navItem(ctx, item, i)).join('\n        ')}${ctaOf(ctx) ? `\n        ${ctaMark(ctx, 'btn glass nav__cta')}` : ''}${socialMarks(ctx)}
       </div>
     </nav>`;
   return html`
