@@ -140,7 +140,9 @@ Below 760px every section is a **60-column** square grid (`--cell` = width / 60)
 without a phone layout of their own **stack** there, full width, in reading order (their desktop
 top, then left), each following the one before with 4 rows between them (`grid.js`
 `phoneStack`). A widget with its own `layout.phone` (an area or a phone link set in the phone
-view) keeps it and stays out of that stack.
+view) keeps it and stays out of that stack. Where that order is wrong (two desktop columns of
+buttons interleave), give each widget its own full-width phone area linked to the one before
+it, in the order wanted ([agents.md](agents.md#header-and-footer)).
 
 ## Text sizes
 

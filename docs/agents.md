@@ -113,9 +113,15 @@ Run the check after each step.
   JavaScript). The check requires `rows` for both but does not check that an aspect widget's
   `rows` fits its `aspect`. A widget that follows
   another stores `link: { "to": "wdg-…", "gap": 2 }` and no `row`. The grid has 120 columns
-  (60 on phones). On phones, widgets without a `layout.phone` of their own stack full width;
-  a widget with its own phone layout is outside the stack: link everything near it, or check
-  a phone screenshot for overlap ([layout.md](layout.md#phones)).
+  (60 on phones). On phones, widgets without a `layout.phone` of their own stack full width
+  in their desktop order: top, then left. So two desktop columns of buttons (NL beside EN)
+  interleave on a phone: NL1, EN1, NL2, EN2. Fix that per site with phone layouts: give every
+  widget in that section its own `layout.phone` with `col: 1`, `span: 60` (full width) and,
+  in the order you want, a `link` to the widget before it (`{ "to": "wdg-…", "gap": 2 }`); the
+  first gets a `row` instead of a link. Always give the area too: with a phone `link` alone a
+  widget keeps half its desktop width. A widget with its own phone layout is outside the
+  stack, so the widgets around it need one too; otherwise check a phone screenshot for overlap
+  ([layout.md](layout.md#phones), and the footer example below).
 - **Images** are paths inside `media/` (`studio/01.jpg`, not `media/studio/01.jpg`) or R2 keys.
   An image that isn't in `media/` is a problem. Put a new photo in `media/`; `ewcms images`
   (also run by `dev` and `build`) makes its sizes. Its alt text and credit are one entry in
@@ -209,6 +215,63 @@ and item templates `tpl-`, the same way.
           "label": "Email us",
           "config": { "link": { "href": "mailto:hello@example.com" } },
           "layout": { "base": { "link": { "to": "wdg-copy", "gap": 2 } } }
+        }
+      ]
+    }
+  ]
+}
+```
+
+A footer with two desktop columns of buttons, Dutch on the left and English on the right. On
+a phone they would stack NL, EN, NL, EN (desktop top, then left). Each button's own
+`layout.phone` (full width, each linked to the one before it) keeps both Dutch buttons
+first:
+
+`content/footer.json`:
+
+```json
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "sec-foot",
+      "widgets": [
+        {
+          "id": "wdg-nlbook",
+          "type": "button",
+          "label": "Afspraak maken",
+          "config": { "link": { "page": "pag-peop" } },
+          "layout": { "base": { "span": 50 }, "phone": { "col": 1, "span": 60, "row": 1 } }
+        },
+        {
+          "id": "wdg-nlmail",
+          "type": "button",
+          "label": "Mail ons",
+          "config": { "link": { "href": "mailto:hello@example.com" } },
+          "layout": {
+            "base": { "span": 50, "link": { "to": "wdg-nlbook", "gap": 2 } },
+            "phone": { "col": 1, "span": 60, "link": { "to": "wdg-nlbook", "gap": 2 } }
+          }
+        },
+        {
+          "id": "wdg-enbook",
+          "type": "button",
+          "label": "Book a visit",
+          "config": { "link": { "page": "pag-peop" } },
+          "layout": {
+            "base": { "col": 61, "span": 50 },
+            "phone": { "col": 1, "span": 60, "link": { "to": "wdg-nlmail", "gap": 2 } }
+          }
+        },
+        {
+          "id": "wdg-enmail",
+          "type": "button",
+          "label": "Email us",
+          "config": { "link": { "href": "mailto:hello@example.com" } },
+          "layout": {
+            "base": { "col": 61, "span": 50, "link": { "to": "wdg-enbook", "gap": 2 } },
+            "phone": { "col": 1, "span": 60, "link": { "to": "wdg-enbook", "gap": 2 } }
+          }
         }
       ]
     }

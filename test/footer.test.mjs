@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadContent } from '../src/cli/content.mjs';
 import { editorRender } from './helpers/editor-render.mjs';
 import * as render from '../src/render/render.js';
 import { FOOTER, contentFromFiles } from '../src/render/files.js';
 import { checkContent } from '../src/render/validate.js';
 import { newWidget, newSection } from '../src/render/layout/index.js';
+import { settledAreas } from '../src/render/layout/links.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 const content = loadContent(SITE_A);
@@ -96,4 +98,22 @@ test('a Dutch site labels the footer link Cookie-instellingen', () => {
   const foot = pub.slice(pub.indexOf('<footer class="site-footer"'));
   assert.match(foot, />Cookie-instellingen</);
   assert.doesNotMatch(foot, />Cookie settings</);
+});
+
+test("the guide's phone footer fix: two desktop columns of buttons stay in order on a phone", () => {
+  const guide = fs.readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8');
+  const blocks = [...guide.matchAll(/`content\/footer\.json`:\s*\n\s*```json\n([\s\S]*?)```/g)];
+  const fix = blocks.map((m) => JSON.parse(m[1])).find((d) => d.sections[0].widgets.length === 4);
+  const widgets = fix.sections[0].widgets;
+  const labels = (list) =>
+    [...settledAreas(list, true)]
+      .sort(([, a], [, b]) => a.row - b.row)
+      .map(([id, area]) => {
+        assert.deepEqual([area.col, area.span], [1, 60], `${id} is full width`);
+        return list.find((w) => w.id === id).label;
+      });
+  assert.deepEqual(labels(widgets), ['Afspraak maken', 'Mail ons', 'Book a visit', 'Email us']);
+  // the same buttons without their phone layouts interleave
+  const bare = widgets.map((w) => ({ ...w, layout: { base: w.layout.base } }));
+  assert.deepEqual(labels(bare), ['Afspraak maken', 'Book a visit', 'Mail ons', 'Email us']);
 });
