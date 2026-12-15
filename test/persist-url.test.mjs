@@ -87,6 +87,16 @@ async function open(href, path = '/x/') {
   await restorePlace();
 }
 
+test('at=theme reloads on the main menu: the Theme panel is never the panel, no error toast (#177)', async () => {
+  await open('/x/?edit&at=theme');
+  assert.deepEqual([ui.panel, ui.mode, ui.themeElement], ['areas', 'browse', '']);
+  assert.equal(toasts.length, 0);
+  writeUrl();
+  assert.equal(search(), '?edit');
+  await open('/x/?edit&at=theme/layout');
+  assert.deepEqual([ui.panel, ui.themeElement], ['theme', 'layout']);
+});
+
 test('the address opens the screen it names: panel, tab, sub-panel', async () => {
   await open('/x/?edit&at=page/motion');
   assert.deepEqual([ui.panel, ui.mode, ui.pageTab], ['pages', 'edit', 'motion']);

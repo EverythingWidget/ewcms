@@ -38,9 +38,14 @@ test('every area appears in the table, and every at in it is one the router acce
     assert.ok(place, `at=${at} is not a place the router knows`);
     assert.equal(formatAt(place), at, `at=${at}`);
   }
-  // every panel area's own name is in the table
+  // every panel area's own name is in the table (a subOnly area's: its sub-places, at=theme/color)
   for (const area of AREAS.filter((a) => opensIn(a) === 'panel'))
-    assert.ok(ats.includes(area.at.name), `at=${area.at.name}`);
+    assert.ok(
+      area.at.subOnly
+        ? ats.some((v) => v.startsWith(`${area.at.name}/`))
+        : ats.includes(area.at.name),
+      `at=${area.at.name}`,
+    );
 });
 
 test('every dialog in the table is one the router accepts and writes back', () => {

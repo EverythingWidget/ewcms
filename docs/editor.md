@@ -16,10 +16,13 @@ opens the editor inside itself (`src/editor/lib/editor-url.js`).
 ## Areas
 
 The editor opens on one list of areas (`src/editor/areas.js`, `AreaList.svelte`), a card per
-part of the site: **Pages**, **Header**, **Footer**, **Media**, **Sources**, **Theme**,
-**Templates**, **Animations**, **Site settings**, **History**, **About**. Pages, Header, Footer,
-Theme, Templates, Animations and Site settings open in the panel, under a head with
-← **Back to areas**; **Header** and **Footer** open the part itself for editing (the Header's
+part of the site, under three headings (`GROUPS`): **Theme** (**Color**, **Typography**,
+**Layout**, **Animations**), **Structure** (**Pages**, **Header**, **Footer**, **Templates**) and
+**Site** (**Site settings**, then **Media** and **Sources** side by side), with **History** and
+**About** below them, under no heading. A heading is only a label: it can't be clicked or
+focused, and its group (`role="group"`) is labelled by it. Color, Typography and Layout open the
+Theme panel on that element (`theme/color`); Theme has no screen of its own. Every row but Media,
+Sources, History and About opens in the panel, under a head with ← **Back to areas**; **Header** and **Footer** open the part itself for editing (the Header's
 tabs are Menu, Elements and Style, the Footer's its sections), so the menu is one click from
 the list; **Done** saves and goes back to the list. Their places are `header` and `footer`
 (`?edit&at=header`). Media, Sources and About open a window over the editor. History is disabled (**Coming soon**). About shows ewcms's
@@ -186,7 +189,8 @@ path; two params say the rest (`src/editor/svelte/state/at.js`):
 | `page`, `page/motion`, `page/style` | the page at the URL path, edit mode: Sections (the start), Page motion or Style tab. An item template (`/__template/<id>/`) or a synced section (`/__synced/<id>/`) has no tabs |
 | `header`, `header/elements`, `header/style` | Header: Menu (the start), Elements or Style tab |
 | `footer` | Footer |
-| `theme`, `theme/color`, `theme/typography`, `theme/layout` | Theme list, or one of its panels (Typography's preview is the path `/__type/`) |
+| `theme/color`, `theme/typography`, `theme/layout` | Color, Typography or Layout (Typography's preview is the path `/__type/`) |
+| `theme` | Areas list (Theme is a heading there, not a screen) |
 | `templates`, `site-settings` | that area |
 | `animations`, `animations/<name>` | Animations, with that library animation open |
 
@@ -226,9 +230,11 @@ synced section editors: that fixture has no templates or synced sections.
 | Page › Style | `&at=page/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
 | Header › Menu / Elements / Style | `&at=header` (Menu), `&at=header/elements`, `&at=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
 | Footer | `&at=footer` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/sections/SectionsList.svelte` |
-| Theme | `&at=theme` | `src/editor/svelte/theme/ThemePanel.svelte` |
-| Theme › Color / Typography / Layout | `&at=theme/color`, `&at=theme/typography`, `&at=theme/layout` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
-| Theme › Typography › Preview | path `/__type/?edit&at=theme/typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
+| Theme (a main menu heading, not a screen: `theme` alone opens the Areas list) | none | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Color | `&at=theme/color` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
+| Typography | `&at=theme/typography` | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Layout | `&at=theme/layout` | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Typography › Preview | path `/__type/?edit&at=theme/typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
 | Templates | `&at=templates` | `src/editor/svelte/templates/TemplatesPanel.svelte`, `src/editor/svelte/content/PagesList.svelte` |
 | Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/templates/TemplatePanel.svelte`, `src/editor/svelte/templates/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |
 | Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/content/ContentPanel.svelte`, `src/render/synced-preview.js` |

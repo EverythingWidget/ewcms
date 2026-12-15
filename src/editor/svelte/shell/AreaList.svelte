@@ -1,6 +1,7 @@
 <script>
   import ListItemRow from '../controls/ListItemRow.svelte';
-  import { AREAS, opensIn } from '../../areas.js';
+  import { GROUPS, menuOf, opensIn } from '../../areas.js';
+  import { applyPlace, parseAt } from '../state/at.js';
   import { ui } from '../state/ui.svelte.js';
   import { media, isR2 } from '../state/media.svelte.js';
   import { sourceIdOf } from '../../../render/files.js';
@@ -25,26 +26,46 @@
     };
   });
 
-  const rows = AREAS.filter((a) => opensIn(a) !== 'window');
-  const windows = AREAS.filter((a) => opensIn(a) === 'window');
-
   function open(area) {
     if (area.status !== 'ready') return;
-    if (opensIn(area) === 'panel') actions.setPanel(area.id);
-    else area.opens?.window?.();
+    const how = opensIn(area);
+    if (how === 'panel') actions.setPanel(area.id);
+    else if (how === 'place') {
+      const place = parseAt(area.opens.at);
+      actions.setPanel(place.panel);
+      applyPlace(place);
+    } else area.opens?.window?.();
   }
 </script>
 
 <section class="app__body" aria-label="Areas">
-  <ul class="area-list">
-    {#each rows as area (area.id)}<li>{@render card(area)}</li>{/each}
-  </ul>
-  {#if windows.length}
-    <ul class="area-list__window">
-      {#each windows as area (area.id)}<li>{@render card(area)}</li>{/each}
-    </ul>
-  {/if}
+  <div>
+    {#each GROUPS as group (group.id)}
+      <div class="area-list__group" role="group" aria-labelledby="area-list-{group.id}">
+        <h2 class="area-list__head" id="area-list-{group.id}">{group.label}</h2>
+        {@render list(menuOf(group.id))}
+      </div>
+    {/each}
+    <div class="area-list__group">{@render list(menuOf(null))}</div>
+  </div>
 </section>
+
+{#snippet list(areas)}
+  {@const rows = areas.filter((a) => opensIn(a) !== 'window')}
+  {@const windows = areas.filter((a) => opensIn(a) === 'window')}
+  <div class="area-list__rows">
+    {#if rows.length}
+      <ul class="area-list">
+        {#each rows as area (area.id)}<li>{@render card(area)}</li>{/each}
+      </ul>
+    {/if}
+    {#if windows.length}
+      <ul class="area-list__window">
+        {#each windows as area (area.id)}<li>{@render card(area)}</li>{/each}
+      </ul>
+    {/if}
+  </div>
+{/snippet}
 
 {#snippet card(area)}
   {@const win = opensIn(area) === 'window'}
@@ -63,6 +84,20 @@
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
+
+  .area-list__group {
+    padding-top: var(--space-5);
+  }
+
+  .area-list__head {
+    margin: 0 0 var(--space-2);
+    color: var(--c-text-quiet);
+    @include heading-caps;
+  }
+
+  .area-list__rows {
+    @include stack(var(--space-3));
+  }
 
   .area-list {
     @include stack(var(--space-1));
