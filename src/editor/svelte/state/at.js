@@ -43,7 +43,7 @@ export function parseAt(value, areas = AREAS) {
     const named = rest.length === 1 && (at.free || at.subs?.includes(rest[0]));
     if (!named || (at.edit && !edit)) return null;
     sub = rest[0];
-  }
+  } else if (at.subOnly) return parseAt('');
   return { panel: area.id, edit, sub: sub === at.start ? '' : sub };
 }
 

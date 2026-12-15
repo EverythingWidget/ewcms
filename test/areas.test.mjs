@@ -277,11 +277,17 @@ test('at=theme/color, theme/typography and theme/layout open that element; at=th
     assert.deepEqual(opened, [], `${el} stays open`);
     done();
   }
+  // at=theme is the main menu from the router (editor-at.test.mjs): no Theme panel to open
+  assert.equal(parseAt('theme').panel, 'areas');
+  // and the Theme panel sends nobody anywhere: with no element it shows nothing, no list of its own
+  panelUi.themeElement = '';
   const opened = [];
-  const { target, done } = themeAt('theme', opened);
-  assert.deepEqual(opened, ['areas']);
-  // no list of elements of its own
-  assert.equal(target.querySelector('[data-theme-element], [data-area]'), null);
+  const { target, done } = show(ThemePanel, {
+    bridge: {},
+    actions: { setPanel: (p) => opened.push(p), showSpecimen() {} },
+  });
+  assert.deepEqual(opened, []);
+  assert.equal(target.querySelector('[data-theme-element], [data-area], .back-head'), null);
   done();
 });
 

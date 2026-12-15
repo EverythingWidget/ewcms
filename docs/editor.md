@@ -230,7 +230,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Page › Style | `&at=page/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
 | Header › Menu / Elements / Style | `&at=header` (Menu), `&at=header/elements`, `&at=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
 | Footer | `&at=footer` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/sections/SectionsList.svelte` |
-| Theme (a heading; opens the Areas list) | `&at=theme` | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Theme (a main menu heading, not a screen: `theme` alone opens the Areas list) | none | `src/editor/svelte/theme/ThemePanel.svelte` |
 | Color | `&at=theme/color` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
 | Typography | `&at=theme/typography` | `src/editor/svelte/theme/ThemePanel.svelte` |
 | Layout | `&at=theme/layout` | `src/editor/svelte/theme/ThemePanel.svelte` |

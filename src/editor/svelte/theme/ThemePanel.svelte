@@ -38,10 +38,6 @@
   const element = $derived(
     areaOf('theme').at.subs.includes(ui.themeElement) ? ui.themeElement : '',
   );
-  // Theme is a main menu heading, not a screen: with no element the panel is the main menu
-  $effect.pre(() => {
-    if (!element) untrack(() => actions.setPanel('areas'));
-  });
 
   const theme = () => live.get(THEME, '') || {};
   function set(key, value) {

@@ -52,7 +52,6 @@ const ROWS = [
   'header/elements',
   'header/style',
   'footer',
-  'theme',
   'theme/color',
   'theme/typography',
   'theme/layout',
@@ -73,6 +72,17 @@ test('every row of the grammar: at in, the same at out', () => {
     edit: false,
     sub: 'a b/c',
   });
+});
+
+test('at=theme is the Areas list: Theme is a main menu heading, only its elements are places (#177)', () => {
+  assert.equal(areaOf('theme').at.subOnly, true);
+  assert.deepEqual(parseAt('theme'), parseAt(''));
+  assert.deepEqual(parseAt('theme'), { panel: 'areas', edit: false, sub: '' });
+  applyPlace(parseAt('theme'));
+  assert.deepEqual([ui.panel, ui.mode, ui.themeElement], ['areas', 'browse', '']);
+  // the Areas list opens no panel (App mounts one only for opensIn 'panel')
+  assert.equal(opensIn(areaOf(ui.panel)), null);
+  assert.equal(formatAt(parseAt('theme')), '');
 });
 
 test('a name that is no place is null, never a wrong screen', () => {
@@ -96,7 +106,8 @@ test('every area that opens in the panel has an at, and each of its sub-places o
       assert.equal(area.at, undefined, `${area.id} is a window or not built: no place`);
       continue;
     }
-    assert.equal(parseAt(area.at.name).panel, area.id, area.id);
+    // a subOnly name alone is the Areas list (at=theme)
+    assert.equal(parseAt(area.at.name).panel, area.at.subOnly ? 'areas' : area.id, area.id);
     for (const sub of area.at.subs ?? []) {
       const place = parseAt(`${area.at.edit ?? area.at.name}/${sub}`);
       assert.equal(place.panel, area.id, `${area.id}/${sub}`);
@@ -161,7 +172,7 @@ test('opening an at sets the panel, the mode and the sub-place; the ui gives the
   );
   assert.equal(opened('footer').target, 'footer');
   assert.equal(opened('theme/typography').theme, 'typography');
-  assert.equal(opened('theme').theme, '');
+  assert.equal(opened('theme').panel, 'areas');
   assert.equal(opened('animations/fade-up').lib, 'fade-up');
   assert.equal(opened('templates').mode, 'browse');
   for (const row of ROWS) {
@@ -172,8 +183,8 @@ test('opening an at sets the panel, the mode and the sub-place; the ui gives the
 
 test('the session never decides: a page tab only shows where the place is a page', () => {
   ui.pageTab = 'style';
-  applyPlace(parseAt('theme'));
-  assert.equal(formatAt(placeOf()), 'theme');
+  applyPlace(parseAt('templates'));
+  assert.equal(formatAt(placeOf()), 'templates');
   ui.panel = 'pages';
   ui.mode = 'browse';
   assert.equal(formatAt(placeOf()), 'pages', 'the Pages list has no tab');

@@ -7,6 +7,7 @@ export const COMING_SOON = 'Coming soon';
 //   edit   a second name for the same panel in edit mode (a page open: `page`)
 //   field  the ui state its sub-place lives in (a path into `ui`), subs the names it takes
 //   start  the sub-place shown when `at` names none (never written), free: any one name (a library animation)
+//   subOnly  only its sub-places are places: the name alone opens the Areas list (`theme`)
 // Media, Sources and About are windows, not places: the dialogs of dialogs.svelte.js name those.
 // `group` is the main menu heading an area sits under (GROUPS), null for the rows below the groups.
 // `opens.at` is a place of another area (Color opens the Theme panel on `theme/color`);
@@ -170,7 +171,12 @@ export const AREAS = [
     group: 'theme',
     menu: false,
     status: 'ready',
-    at: { name: 'theme', field: 'themeElement', subs: ['color', 'typography', 'layout'] },
+    at: {
+      name: 'theme',
+      field: 'themeElement',
+      subs: ['color', 'typography', 'layout'],
+      subOnly: true,
+    },
     opens: { panel: () => import('./svelte/theme/ThemePanel.svelte') },
   },
 ];
