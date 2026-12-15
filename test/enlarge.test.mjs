@@ -169,7 +169,9 @@ test('checks: enlarge refused with a Carousel, on an inner List, with items that
   // items that link: a preset that links, a clickable site template
   assert.ok(
     bindings({ template: 'preset:card', enlarge: true }).some((m) =>
-      /config\.enlarge: Click to enlarge can't use items that link/.test(m),
+      /config\.enlarge: Click to enlarge can't use items that link \(Card is clickable\): use "template": "preset:image", or a site template with "clickable": false/.test(
+        m,
+      ),
     ),
   );
   const tile = (extra) =>
@@ -180,7 +182,9 @@ test('checks: enlarge refused with a Carousel, on an inner List, with items that
     });
   assert.ok(
     bindings({ template: 'tpl-tile', enlarge: true }, { 'tpl-tile': tile({}) }).some((m) =>
-      /can't use items that link \(Tile is clickable\)/.test(m),
+      /can't use items that link \(Tile is clickable\): set "clickable": false in templates\/tpl-tile\.json/.test(
+        m,
+      ),
     ),
   );
   assert.deepEqual(

@@ -109,7 +109,9 @@ export function enlargeChecks(content, widget, problem) {
   if (tpl ? tpl.clickable !== false : preset.link)
     problem(
       'error',
-      `config.enlarge: Click to enlarge can't use items that link (${tpl ? tpl.name || c.template : preset.label} is clickable): use a template whose items aren't clickable, like Image`,
+      tpl
+        ? `config.enlarge: Click to enlarge can't use items that link (${tpl.name || c.template} is clickable): set "clickable": false in templates/${c.template}.json`
+        : `config.enlarge: Click to enlarge can't use items that link (${preset.label} is clickable): use "template": "preset:image", or a site template with "clickable": false`,
     );
 }
 

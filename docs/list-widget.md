@@ -140,7 +140,8 @@ Layout tab: **Grid** or **Carousel** (`config.arrangement`: `"grid"` default | `
   viewer (arrows, ← →, swipe; no thumbnails); Escape or **Close** shuts it and focus goes back
   to the photo. An item without an image isn't clickable; without JavaScript it stays a plain
   grid. Checks: refused with Carousel, on an inner List, and when the template's items link
-  (**Whole item clickable**, a preset that links: use Image) or open.
+  (a site template: set `"clickable": false` in it; a preset that links: use `preset:image`)
+  or open.
 
 **Carousel** (`src/widgets/list/carousel.js`, `carousel-client.js`): the items one at a time in
 a fixed slide box. Its rows show only with Carousel:
