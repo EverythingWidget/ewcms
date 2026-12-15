@@ -216,7 +216,6 @@ key is optional; **Theme** leaves the key out. Sizes are px on the 4px grid:
 | `imagePlacement`| `"above"`, `"beside"`                                                                       |
 | `radius`        | 0, 4, 8, 12, 16, 24                                                                         |
 | `border`        | `"none"`, `"line"`, `"strong"`, `"bottom"`                                                  |
-| `shadow`        | `"none"`, `"s"`, `"m"`, `"l"`                                                               |
 | `padding`       | 0, 8, 12, 16, 24, 32                                                                        |
 | `spacing`       | 0, 4, 8, 12, 16, 24                                                                         |
 | `textOverImage` | `"none"`, `"bottom"`                                                                        |

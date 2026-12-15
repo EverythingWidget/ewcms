@@ -30,7 +30,6 @@ test('the keys and their values: sizes on the 4px grid, Fill / Fit, Border as a 
     'imagePlacement',
     'radius',
     'border',
-    'shadow',
     'padding',
     'spacing',
     'textOverImage',
@@ -51,14 +50,14 @@ test('the keys and their values: sizes on the 4px grid, Fill / Fit, Border as a 
 });
 
 test('the validator: a valid style passes, a wrong key or value is named, "theme" is never a value', () => {
-  assert.deepEqual(checkContent(T, tpl({ radius: 8, border: 'line', shadow: 's' })), []);
+  assert.deepEqual(checkContent(T, tpl({ radius: 8, border: 'line', padding: 16 })), []);
   assert.deepEqual(checkContent(T, tpl({})), []);
   const msg = (s) => checkContent(T, tpl(s)).join('; ');
   assert.match(msg({ radius: 6 }), /style\.radius must be one of 0, 4, 8, 12, 16, 24/);
   assert.match(msg({ ring: 'line' }), /style\.ring is not an item style key/);
   assert.match(msg({ gap: 8 }), /style\.gap is not an item style key/);
   // the other keys' "none" stays (an item's fill is not a style key: theme.json's Background)
-  assert.deepEqual(checkContent(T, tpl({ border: 'none', shadow: 'none' })), []);
+  assert.deepEqual(checkContent(T, tpl({ border: 'none', textOverImage: 'none' })), []);
   assert.equal(STYLE_KEYS.hoverBackground, undefined);
   for (const [id, st] of Object.entries(PRESET_STYLES)) {
     assert.equal(st.background, undefined, id);
@@ -125,4 +124,25 @@ test('the title text style: a leftover style.titleSize is a warning, not a probl
   assert.match(left.html, /--item-radius:8px/);
   assert.equal(left.html, items('tpl-ab12', withTpl(tpl({ radius: 8 }))).html);
   assert.doesNotMatch(items('preset:row').html, /--li-title-size/);
+});
+
+test('the shadow: a leftover style.shadow is a warning, not a problem, and changes nothing', () => {
+  assert.equal(STYLE_KEYS.shadow, undefined);
+  for (const value of ['none', 's', 'm', 'l', 'huge']) {
+    assert.deepEqual(checkContent(T, tpl({ shadow: value })), [], value);
+    assert.deepEqual(contentWarnings(), [
+      "style.shadow was removed (items have no shadow setting yet; the theme's --item-shadow applies to every item): delete it",
+    ]);
+    const left = items('tpl-ab12', withTpl(tpl({ radius: 8, shadow: value })));
+    assert.match(left.html, /--item-radius:8px/);
+    assert.doesNotMatch(left.html, /--item-shadow/, value);
+    assert.equal(left.html, items('tpl-ab12', withTpl(tpl({ radius: 8 }))).html, value);
+  }
+});
+
+test("the shadow: every preset shows the theme's --item-shadow (no override in its markup)", () => {
+  for (const [id, st] of Object.entries(PRESET_STYLES)) {
+    assert.equal(st.shadow, undefined, id);
+    assert.doesNotMatch(items(id).html, /--item-shadow/, id);
+  }
 });

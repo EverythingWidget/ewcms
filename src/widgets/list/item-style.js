@@ -12,7 +12,6 @@
  *   border           "none" | "line" | "strong" | "bottom"   an inset ring (no layout shift);
  *                    bottom: a divider line under the item (square corners, 16px more above
  *                    and below)
- *   shadow           "none" | "s" | "m" | "l"
  *   padding          0 | 8 | 12 | 16 | 24 | 32
  *   spacing          0 | 4 | 8 | 12 | 16 | 24  between the item's widgets
  *   textOverImage    "none" | "bottom"         the text over the image's foot, a shade under it
@@ -33,7 +32,6 @@ export const STYLE_KEYS = {
   imagePlacement: ['above', 'beside'],
   radius: PX(0, 4, 8, 12, 16, 24),
   border: ['none', 'line', 'strong', 'bottom'],
-  shadow: ['none', 's', 'm', 'l'],
   padding: PX(0, 8, 12, 16, 24, 32),
   spacing: PX(0, 4, 8, 12, 16, 24),
   textOverImage: ['none', 'bottom'],
@@ -55,7 +53,6 @@ export const PRESET_STYLES = {
     imagePlacement: 'above',
     padding: 0,
     border: 'none',
-    shadow: 'none',
     hoverEffect: 'accent',
     textBody: 'prose',
   },
@@ -81,7 +78,6 @@ export const PRESET_STYLES = {
     padding: 0,
     spacing: 0,
     border: 'none',
-    shadow: 'none',
     textOverImage: 'none',
     hoverEffect: 'none',
     textBody: 'lines',
@@ -95,6 +91,7 @@ export const presetStyle = (id) => ({ ...(PRESET_STYLES[id] || PRESET_STYLES['pr
  */
 export const REMOVED_STYLE_KEYS = {
   titleSize: "the title Text widget's text style sizes the title",
+  shadow: "items have no shadow setting yet; the theme's --item-shadow applies to every item",
 };
 
 /** Problems with a template's "style" ([] when fine). */
@@ -129,12 +126,6 @@ const RING = {
   strong: 'inset 0 0 0 1px var(--smart-faded)',
   bottom: 'inset 0 -1px 0 var(--color-line)',
 };
-const SHADOW = {
-  none: '0 0 0 0 transparent',
-  s: 'var(--item-shadow-s)',
-  m: 'var(--item-shadow-m)',
-  l: 'var(--item-shadow-l)',
-};
 
 /**
  * One item's style as markup: { cls: its modifier classes, vars: its inline --item-*
@@ -148,7 +139,6 @@ export function styleMarkup(style) {
   put('--item-image-fit', s.imageFit && (s.imageFit === 'fit' ? 'contain' : 'cover'));
   put('--item-radius', s.radius !== undefined ? `${s.radius}px` : undefined);
   put('--item-border', s.border && RING[s.border]);
-  put('--item-shadow', s.shadow && SHADOW[s.shadow]);
   put('--item-pad', s.padding !== undefined ? `${s.padding}px` : undefined);
   put('--item-gap', s.spacing !== undefined ? `${s.spacing}px` : undefined);
   const cls = [

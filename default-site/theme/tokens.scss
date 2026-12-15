@@ -42,13 +42,11 @@
   // (Surface, or the Background its role colors sets: Theme › Color), not a token here.
   // --item-border is an inset box-shadow ring (no layout shift) and --item-shadow a shadow:
   // both box-shadow values, never "none" (they are listed together). A template's item style
-  // (ewcms src/widgets/list/item-style.js) overrides them per item.
+  // (ewcms src/widgets/list/item-style.js) overrides --item-border per item; --item-shadow
+  // applies to every item (an item style has no shadow).
   --item-radius: 4px;
   --item-border: inset 0 0 0 0 transparent;
   --item-shadow: 0 0 0 0 transparent;
-  --item-shadow-s: 0 1px 2px var(--shade-15), 0 4px 12px var(--shade-35);
-  --item-shadow-m: 0 2px 4px var(--shade-35), 0 12px 32px var(--shade-45);
-  --item-shadow-l: 0 4px 8px var(--shade-40), 0 24px 64px var(--shade-65);
   --item-pad: 0px; // with its unit: Border bottom adds to it (calc)
   --item-pad-s: 8px;
   --item-pad-m: 16px;
