@@ -45,6 +45,7 @@ import {
   spaceRows,
 } from './layout/index.js';
 import { linkProblems } from './layout/links.js';
+import { overlaps } from './layout/overlap.js';
 import { isId, idWant } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
 import { checkMotion } from './layout/motion.js';
@@ -101,12 +102,12 @@ function checkMeta(meta) {
   if (!isObject(meta)) return [];
   return [
     ...optional(meta, {
-    title: 'string',
-    description: 'string',
-    socialImage: 'string',
-    canonical: 'string',
-    noindex: 'boolean',
-  }).map((p) => `meta: ${p}`),
+      title: 'string',
+      description: 'string',
+      socialImage: 'string',
+      canonical: 'string',
+      noindex: 'boolean',
+    }).map((p) => `meta: ${p}`),
     // a path or URL (docs/seo.md): anything else would be glued onto the site URL
     ...(typeof meta.canonical === 'string' &&
     meta.canonical &&
@@ -203,8 +204,7 @@ function checkSyncedRef(s, at) {
   const where = `section ${at + 1}`;
   const out = [];
   if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be ${idWant('sec', s.id)}`);
-  if (!isSyncedId(s.synced))
-    out.push(`${where}: "synced" must be ${idWant('sy', s.synced)}`);
+  if (!isSyncedId(s.synced)) out.push(`${where}: "synced" must be ${idWant('sy', s.synced)}`);
   if (s.enabled !== undefined && s.enabled !== false)
     out.push(`${where}: "enabled" must be false (hidden on this page) or left out`);
   for (const k of Object.keys(s))
@@ -408,11 +408,20 @@ function checkSection(s, at) {
           `${where}, widget ${j + 1}: "layer" ${w.layer} puts the widget behind the section's background: use 0 or more`,
         );
     });
+  // widgets on the same cells: allowed (layers, a negative gap), so only a warning
+  for (const o of overlaps(s.widgets))
+    warnings.push(
+      `${where}: widgets "${o.a}" and "${o.b}" overlap on the ${o.grid} grid (${span('row', o.rows)}, ${span('column', o.cols)}): move one, or link one under the other`,
+    );
   return [
     ...out,
     ...s.widgets.flatMap((widget, j) => checkWidget(widget, `${where}, widget ${j + 1}`)),
   ];
 }
+
+/** "rows 1–4", or "row 3" for one. */
+const span = (name, [first, last]) =>
+  first === last ? `${name} ${first}` : `${name}s ${first}–${last}`;
 
 /** Does a property segment's default fit its setting's bind type (propertyTypeOf)? */
 const defaultFits = (d, type) =>

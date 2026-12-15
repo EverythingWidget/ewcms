@@ -106,6 +106,10 @@ Run the check after each step.
 - **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0, the same count on
   phones ([layout.md](layout.md#sections)). Use it, never a spacer widget (an empty or
   non-breaking-space Text). The space above stays the site's `layout.sectionSpace`.
+- **Overlap.** `ewcms check` warns when two widgets overlap (an Auto widget counts as its first
+  row; a follower with a negative gap over its leader is meant). On phones it compares only
+  widgets with their own phone area: overlap with the stacked ones shows only on a phone
+  screenshot.
 - **Layout.** A widget without `layout` is full width at row 1. `layout.base` holds `col`,
   `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. With `size: "rows"`,
   `rows` is the height. With `size: "aspect"`, the height is the widget's width × `aspect`,

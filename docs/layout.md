@@ -142,6 +142,9 @@ top, then left), each following the one before with 4 rows between them (`grid.j
 `phoneStack`). A widget with its own `layout.phone` (an area or a phone link set in the phone
 view) keeps it and stays out of that stack.
 
+`ewcms check` warns when two widgets overlap (`src/render/layout/overlap.js`), on phones only
+between widgets with their own phone area: the stack's heights are measured.
+
 ## Text sizes
 
 By default each line of a Text widget has its style's normal size (`_text.scss`). One thing changes
