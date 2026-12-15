@@ -31,7 +31,8 @@ import { presetStyle } from './item-style.js';
  * The presets, in the picker's order. Each is data the List reads (no preset names in its
  * render): `roles` its widgets as a column (top to bottom) (one the source has nothing for is left out),
  * `link` whether the whole item is a link to the item's page (Plain has its own button
- * instead), `imageFirst` whether its image sits apart from the text after it (.li__text).
+ * instead), `imageFirst` whether its image sits apart from the text after it (.li__text),
+ * `titleStyle` its title's text style (the Text widget's line style, as in a site's template).
  */
 export const PRESETS = [
   {
@@ -41,6 +42,7 @@ export const PRESETS = [
     roles: ['image', 'title', 'facts'],
     link: true,
     imageFirst: true,
+    titleStyle: 'heading',
     columns: '3',
   },
   {
@@ -50,6 +52,7 @@ export const PRESETS = [
     roles: ['image', 'title', 'body', 'button'],
     link: false,
     imageFirst: true,
+    titleStyle: 'subheading',
     columns: '3',
   },
   {
@@ -59,6 +62,7 @@ export const PRESETS = [
     roles: ['image', 'title', 'count'],
     link: true,
     imageFirst: true,
+    titleStyle: 'heading',
     columns: '3',
   },
   {
@@ -68,6 +72,7 @@ export const PRESETS = [
     roles: ['image', 'title', 'facts'],
     link: true,
     imageFirst: true,
+    titleStyle: 'heading',
     columns: '1',
   },
   {
@@ -211,9 +216,10 @@ export function joinedRuns(runs, isEmpty = () => false, join = ' · ') {
  */
 export function presetWidgets(id, ctx, source, { open = 'View', propertyItems = false } = {}) {
   const n = namesOf(ctx, source, { propertyItems });
+  const preset = presetOf(id);
   const make = {
     image: () => n.image && { type: 'image', role: 'image', src: [prop(n.image)] },
-    title: () => textW('title', line('heading', [prop(n.title)])),
+    title: () => textW('title', line(preset.titleStyle, [prop(n.title)])),
     facts: () =>
       n.facts.length && { ...textW('facts', line('label', factsRuns(n.facts))), facts: n.facts },
     // a plain bound count ({images})
@@ -226,9 +232,7 @@ export function presetWidgets(id, ctx, source, { open = 'View', propertyItems = 
     body: () => n.body && textW('body', line('paragraph', [prop(n.body)])),
     button: () => ({ type: 'button', role: 'button', label: open, itemLink: true, config: {} }),
   };
-  return presetOf(id)
-    .roles.map((r) => make[r]())
-    .filter(Boolean);
+  return preset.roles.map((r) => make[r]()).filter(Boolean);
 }
 
 /**

@@ -2,12 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
-import { checkContent } from '../src/render/validate.js';
-import {
-  PRESET_STYLES,
-  STYLE_KEYS,
-  styleMarkup,
-} from '../src/widgets/list/item-style.js';
+import { parseHTML } from 'linkedom';
+import { warnings } from '../scripts/test-layout.mjs';
+import { loadContent } from '../src/cli/content.mjs';
+import { buildRoutes } from '../src/render/routes.js';
+import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
+import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { PRESET_STYLES, STYLE_KEYS, styleMarkup } from '../src/widgets/list/item-style.js';
+import { PRESETS, cloneTemplate } from '../src/widgets/list/presets.js';
+import { SITE_A } from './fixtures/index.mjs';
 
 const T = 'templates/tpl-ab12.json';
 const tpl = (style) =>
@@ -32,11 +35,9 @@ test('the keys and their values: sizes on the 4px grid, Fill / Fit, Border as a 
     'spacing',
     'textOverImage',
     'hoverEffect',
-    'titleSize',
     'textBody',
     'align',
   ]);
-  assert.deepEqual(STYLE_KEYS.titleSize, ['s', 'm', 'l']);
   assert.deepEqual(STYLE_KEYS.imagePlacement, ['above', 'beside']);
   assert.deepEqual(STYLE_KEYS.textBody, ['lines', 'prose']);
   for (const k of ['radius', 'padding', 'spacing'])
@@ -63,18 +64,65 @@ test('the validator: a valid style passes, a wrong key or value is named, "theme
     assert.equal(st.background, undefined, id);
     assert.equal(st.hoverBackground, undefined, id);
   }
-  assert.doesNotMatch(styleMarkup({ background: 'surface', hoverBackground: 'surface-2' }).vars, /--item-bg/);
+  assert.doesNotMatch(
+    styleMarkup({ background: 'surface', hoverBackground: 'surface-2' }).vars,
+    /--item-bg/,
+  );
 });
 
-test('Title size: Large is never smaller than Medium, nor Medium than Small, at any width', () => {
-  const size = (k, vw) => {
-    const [, min, v, max] = /clamp\((\d+)px, ([\d.]+)vw, (\d+)px\)/.exec(
-      styleMarkup({ titleSize: k }).vars,
-    );
-    return Math.min(+max, Math.max(+min, (+v * vw) / 100));
+const site = loadContent(SITE_A);
+let n = 0;
+/** A List on /about/ of `content` showing the people with `template`: its rendered items. */
+function items(template, content = site) {
+  const { routes } = buildRoutes(content);
+  const page = routes.find((r) => r.path === '/about/');
+  const ids = new Set();
+  const w = newWidget('list', ids);
+  const widget = { ...w, id: `wdg-is${String(++n).padStart(3, '0')}` };
+  widget.config = { ...w.config, template };
+  const ctx = { ...content, route: page, routes, curtains: {} };
+  const [html] = warnings(() =>
+    renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [widget])]),
+  );
+  const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
+  return { html, title: document.querySelector('[data-list-item] .li__title .ts') };
+}
+const withTpl = (tpl) => ({ ...site, templates: { ...site.templates, 'tpl-ab12': tpl } });
+
+test("the title text style: each preset's title is a heading in its text style, and Duplicate keeps it", () => {
+  const titles = {
+    'preset:card': ['heading', 'H2'],
+    'preset:plain': ['subheading', 'H3'],
+    'preset:panel': ['heading', 'H2'],
+    'preset:row': ['heading', 'H2'],
   };
-  for (let vw = 240; vw <= 3840; vw += 4) {
-    assert.ok(size('l', vw) >= size('m', vw), `l < m at ${vw}px`);
-    assert.ok(size('m', vw) >= size('s', vw), `m < s at ${vw}px`);
+  for (const p of PRESETS.filter((x) => x.roles.includes('title'))) {
+    const [style, tag] = titles[p.id];
+    const { title } = items(p.id);
+    assert.equal(title.tagName, tag, p.id);
+    assert.ok(title.classList.contains(`ts--${style}`), p.id);
+    // Duplicate: the new template's title Text widget has the same text style, and shows it
+    const copy = cloneTemplate(site, 'people', p.id);
+    const text = copy.sections[0].widgets.find((w) => w.role === 'title');
+    assert.equal(text.body[0].style, style, p.id);
+    const copied = items('tpl-ab12', withTpl(copy)).title;
+    assert.equal(copied.tagName, tag, p.id);
+    assert.ok(copied.classList.contains(`ts--${style}`), p.id);
   }
+});
+
+test('the title text style: a leftover style.titleSize is a warning, not a problem, and changes nothing', () => {
+  assert.equal(STYLE_KEYS.titleSize, undefined);
+  for (const st of Object.values(PRESET_STYLES)) assert.equal(st.titleSize, undefined);
+  assert.deepEqual(checkContent(T, tpl({ titleSize: 'm' })), []);
+  assert.deepEqual(contentWarnings(), [
+    "style.titleSize was removed (the title Text widget's text style sizes the title): delete it",
+  ]);
+  checkContent(T, tpl({}));
+  assert.deepEqual(contentWarnings(), []);
+  const left = items('tpl-ab12', withTpl(tpl({ radius: 8, titleSize: 'm' })));
+  assert.equal(left.title.textContent, site.sources.people[0].title);
+  assert.match(left.html, /--item-radius:8px/);
+  assert.equal(left.html, items('tpl-ab12', withTpl(tpl({ radius: 8 }))).html);
+  assert.doesNotMatch(items('preset:row').html, /--li-title-size/);
 });
