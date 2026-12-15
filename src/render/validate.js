@@ -102,12 +102,12 @@ function checkMeta(meta) {
   if (!isObject(meta)) return [];
   return [
     ...optional(meta, {
-      title: 'string',
-      description: 'string',
-      socialImage: 'string',
-      canonical: 'string',
-      noindex: 'boolean',
-    }).map((p) => `meta: ${p}`),
+    title: 'string',
+    description: 'string',
+    socialImage: 'string',
+    canonical: 'string',
+    noindex: 'boolean',
+  }).map((p) => `meta: ${p}`),
     // a path or URL (docs/seo.md): anything else would be glued onto the site URL
     ...(typeof meta.canonical === 'string' &&
     meta.canonical &&
@@ -204,7 +204,8 @@ function checkSyncedRef(s, at) {
   const where = `section ${at + 1}`;
   const out = [];
   if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be ${idWant('sec', s.id)}`);
-  if (!isSyncedId(s.synced)) out.push(`${where}: "synced" must be ${idWant('sy', s.synced)}`);
+  if (!isSyncedId(s.synced))
+    out.push(`${where}: "synced" must be ${idWant('sy', s.synced)}`);
   if (s.enabled !== undefined && s.enabled !== false)
     out.push(`${where}: "enabled" must be false (hidden on this page) or left out`);
   for (const k of Object.keys(s))
