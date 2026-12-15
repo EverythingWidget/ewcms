@@ -70,6 +70,7 @@ const SITE_KINDS = {
   description: 'string',
   socialImage: 'string',
   lang: 'string',
+  languages: 'array',
   entityType: 'string',
   email: 'string',
   jobTitle: 'string',

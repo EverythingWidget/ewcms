@@ -56,14 +56,17 @@ export function pathKey(s) {
 /** An internal link: a path on the site ("/about/", "/projects/#x"), not "//host" or a URL. */
 const isPath = (s) => typeof s === 'string' && s.startsWith('/') && !s.startsWith('//');
 
-/** The pages of the site: every route's path (not 404) and a pattern per [param] page. */
-export function pathsOf(content) {
-  const paths = new Set(
-    getRoutes(content)
-      .filter((r) => r.out !== '404.html')
-      .map((r) => r.path),
-  );
-  for (const id of Object.keys(content.pages)) if (isTemplate(id)) paths.add(itemPattern(id));
+/**
+ * The pages of the site: every route's path (not 404) and a pattern per [param] page, of
+ * `content` and of `others` (the other languages' content: their paths under /<lang>/).
+ */
+export function pathsOf(content, others = []) {
+  const paths = new Set();
+  for (const c of [content, ...others]) {
+    for (const r of getRoutes(c)) if (r.out !== '404.html') paths.add(r.path);
+    for (const id of Object.keys(c.pages))
+      if (isTemplate(id)) paths.add((c.prefix || '') + itemPattern(id));
+  }
   return paths;
 }
 

@@ -13,7 +13,8 @@ export const FOLDERS = ['pages', 'sources', 'synced'];
 
 /**
  * The content folder from the site's root ("content/en", ewcms.config.mjs), for the paths in
- * messages. src/cli/content.mjs sets it when it loads a site, the editor from its config.
+ * messages. src/cli/content.mjs sets it when it loads a site (to the folder of the language it
+ * loads: "content/nl" while the build renders the Dutch pages), the editor from its config.
  */
 export let CONTENT_DIR = 'content/en';
 export const setContentDir = (dir) => {
@@ -96,7 +97,10 @@ export const itemsOf = (data) => (isObject(data) && 'items' in data ? data.items
 /** Content files at the top of the language folder (content/en/strings.json: UI text). */
 export const LANG_FILES = ['strings.json'];
 
-/** A shared (every language's) file at the content root: "site" -> "site.json". */
+/**
+ * A shared file at the content root: "site" -> "site.json". It is the base of every language;
+ * a language folder may override its top-level keys (OVERRIDE_FILES).
+ */
 const rootFile = (id) => `${id}.json`;
 
 export const SITE = rootFile('site');
@@ -119,6 +123,13 @@ export const STRINGS = 'strings.json';
 export const ROOT_FILES = [SITE, THEME, HEADER, FOOTER, ANIMATIONS, IMAGES, ROUTES];
 /** Is `file` one of them? */
 export const isRootFile = (file) => ROOT_FILES.includes(file);
+/**
+ * The shared files a language folder may hold its own of when site.json lists `languages`
+ * (content/en/header.json): each top-level key in it replaces the shared file's for that
+ * language, keys it leaves out stay shared. Its routes.json gives "routes" only: the redirects
+ * stay in the shared one.
+ */
+export const OVERRIDE_FILES = [SITE, HEADER, FOOTER, ROUTES];
 
 export const pageFileOf = (pid) => `pages/${pid}.json`;
 /**

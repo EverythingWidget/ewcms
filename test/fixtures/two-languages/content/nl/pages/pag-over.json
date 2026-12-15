@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-over",
+  "meta": { "title": "Over ons" },
+  "sections": [
+    {
+      "id": "sec-over",
+      "widgets": [
+        { "id": "wdg-over", "type": "text", "body": [{ "style": "title", "text": [{ "t": "Over ons" }] }] }
+      ]
+    }
+  ]
+}

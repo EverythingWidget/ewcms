@@ -187,7 +187,10 @@ function ctaOf(ctx) {
   return { href: hrefOf(ctx, cta, `${contentPath(HEADER)}: CTA`) || '#', label: cta.label };
 }
 
-/** The header logo: an image when header.json "logo" is set, else the site name. */
+/**
+ * The header logo: an image when header.json "logo" is set, else the site name. It links to the
+ * language's home ("/en/" under another language's prefix).
+ */
 function logoMark(ctx) {
   const { site } = ctx;
   const aria = esc(t(ctx, 'header.home', { name: site.name }));
@@ -198,7 +201,7 @@ function logoMark(ctx) {
       )
     : esc(site.name);
   const size = logoSizeStyle(ctx.header?.logoSize);
-  return html`<a class="header__logo" href="/" aria-label="${aria}"${size ? ` style="${size}"` : ''}>${inner}</a>`;
+  return html`<a class="header__logo" href="${esc(`${ctx.prefix || ''}/`)}" aria-label="${aria}"${size ? ` style="${size}"` : ''}>${inner}</a>`;
 }
 
 /** The CTA link at the end of the nav or the phone menu (class is the caller's). */

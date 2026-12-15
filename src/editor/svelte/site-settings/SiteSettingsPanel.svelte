@@ -5,7 +5,7 @@
   import Select from '../controls/Select.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
   import { SEO_SETTINGS, SITE_SETTINGS } from '../fields/content-groups.js';
-  import { languageOptions, langHint } from '../../lib/languages.js';
+  import { languageLabel, languageOptions, langHint } from '../../lib/languages.js';
   import { TARGETS } from '../../../widgets/form/index.js';
   import { SITE } from '../../../render/files.js';
   import Hint from '../controls/Hint.svelte';
@@ -35,6 +35,8 @@
     { value: 'bar', text: 'Bar' },
     { value: 'pill', text: 'Pill' },
   ];
+  // site.json languages: with more than one, Language is the default one of them
+  const languages = $derived(live.get(SITE, '/languages'));
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
   const bannerStyle = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerStyle'));
   const bannerPlace = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerPlace'));
@@ -72,14 +74,14 @@
         onvalue={(value) => set(key, value)}
       />
     {/each}
-    <Field label="Language" labelFor="{uid}-lang" unsaved={live.changed(SITE, '/lang')}>
+    <Field label={languageLabel(languages)} labelFor="{uid}-lang" unsaved={live.changed(SITE, '/lang')}>
       <Select
         id="{uid}-lang"
         value={live.get(SITE, '/lang') || 'en'}
-        options={languageOptions(live.get(SITE, '/lang'))}
+        options={languageOptions(live.get(SITE, '/lang'), languages)}
         onchange={(value) => set('lang', value)}
       />
-      <Hint class="lang-note">{langHint(live.get(SITE, '/lang') || 'en')}</Hint>
+      <Hint class="lang-note">{langHint(live.get(SITE, '/lang') || 'en', languages)}</Hint>
     </Field>
   </Collapsible>
 

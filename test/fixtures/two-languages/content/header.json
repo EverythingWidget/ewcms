@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "header": [
+    { "label": "Home", "page": "pag-home" },
+    { "label": "Over ons", "page": "pag-over" },
+    { "label": "Alleen NL", "page": "pag-alnl" }
+  ],
+  "cta": { "show": true, "label": "Mail", "href": "mailto:hallo@studiotwee.nl" }
+}

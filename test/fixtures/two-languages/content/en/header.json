@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "header": [
+    { "label": "Home", "page": "pag-home" },
+    { "label": "About us", "page": "pag-over" },
+    { "label": "English only", "page": "pag-enly" }
+  ]
+}

@@ -107,12 +107,20 @@ const byTree = (a, b) => {
  * broken one left out); its own param without one, one per page around it at its pattern
  * ("/people/noor/[year]/", its first item); no main widget to go by, one at its pattern
  * ("/people/[person]/", no item).
+ *
+ * content.prefix: another language's URL prefix ("/en", src/cli/content.mjs loadContent), in
+ * front of every path; such a language has no 404 route (the main language's 404.html serves
+ * every URL). Every route carries its `lang` (site.lang).
  */
 export function buildRoutes(content, { unbuilt = false } = {}) {
-  const { site = {}, pages = {}, sources = {}, header = {} } = content;
+  const { site = {}, pages = {}, sources = {}, header = {}, prefix = '' } = content;
   const warnings = [];
   const siteNoindex = site.robots === 'noindex';
-  const ids = Object.keys(pages).sort(byTree);
+  const lang = site.lang || 'en';
+  const pathOf = (id) => prefix + pathOfId(id);
+  const ids = Object.keys(pages)
+    .filter((id) => !(prefix && id === '404'))
+    .sort(byTree);
   const exists = new Set(ids);
   const routes = [];
   const memo = new Map();
@@ -141,7 +149,8 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
         ? meta.title || site.title || site.name || ''
         : fillTitle(site, meta.title || pageTitle(page) || titleCase(segments.at(-1)));
     routes.push({
-      path: pathOfId(id),
+      path: pathOf(id),
+      lang,
       id,
       pid: page.id,
       file: pageFile(id, content),
@@ -190,7 +199,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
     if (problem) warnings.push(`${file}: ${problem.message}`);
     const outer = isTemplate(up)
       ? instancesOf(up)
-      : [{ path: pathOfId(up), params: {}, items: {} }];
+      : [{ path: pathOf(up), params: {}, items: {} }];
     const s = sourceOf(mainOf(pages[id]));
     const from = pageSourceOf(content, id);
     const list = sources[from];
@@ -199,7 +208,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
     const pattern = () => {
       if (!out.length)
         out.push({
-          path: pathOfId(id),
+          path: pathOf(id),
           params: {},
           items: {},
           item: null,
@@ -304,6 +313,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
     return {
       ...(at.unbuilt ? { unbuilt: true } : {}),
       path: at.path,
+      lang,
       id,
       pid: tpl.id,
       page: tpl.view || 'album',
