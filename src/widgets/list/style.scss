@@ -590,6 +590,49 @@
   }
 }
 
+// ---- Click to enlarge (config.enlarge, ./carousel-client.js enlargeClient): a photo's button
+// covers its item; the viewer is a dialog over the page holding the carousel (its own look)
+.li__enlarge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text);
+  }
+}
+
+.list__enlarge {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 56px 16px 16px;
+  border: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+
+  .car__stage {
+    max-height: calc(100svh - 160px);
+  }
+}
+
+.list__enlarge-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  padding: 8px 12px;
+}
+
 // ---- a site template's item: a section grid of its own (./item-grid.js). Its cell is the
 // item's width / 120 (rows.js measures it; the container units are the first guess before
 // that and without JS), so the design scales linearly with the item; the items of one line

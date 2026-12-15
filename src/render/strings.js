@@ -32,6 +32,12 @@ export const CORE_STRINGS = Object.freeze({
     view: 'View mode',
     grid: 'Grid',
   },
+  // a grid List's Click to enlarge (config.enlarge): its photo buttons and the viewer
+  enlarge: {
+    open: 'Enlarge photo {n}',
+    viewer: 'Enlarged photos',
+    close: 'Close',
+  },
   projects: { visit: 'Visit' },
   list: { empty: 'Nothing here yet.', open: 'View', sep: ' · ' },
   // the editor's hint and tag on a widget whose every property is empty (./layout/missing.js)

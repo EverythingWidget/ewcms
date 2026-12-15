@@ -1,7 +1,7 @@
 /**
  * The built-in List widget (list): a widget module like any custom one (../index.js, docs/widgets.md;
  * its look is ./style.scss, its behaviour ./client.js). It repeats an item template once per item
- * of its source. Its config (template, arrangement, columns, showOnly, gap), its empty state and
+ * of its source. Its config (template, arrangement, columns, showOnly, gap, enlarge), its empty state and
  * {items}: docs/list-widget.md.
  */
 import { templateClass } from '../../render/colors.js';
@@ -16,6 +16,7 @@ import {
   warnProblem,
   creditOf,
   creditText,
+  img,
 } from '../../render/helpers.js';
 import { contentPath, templateFile } from '../../render/files.js';
 import { isObject } from '../../render/is.js';
@@ -44,7 +45,7 @@ import { gridStyle, itemSection, itemWidgets } from './item-grid.js';
 import { templateOfPath } from './template-preview.js';
 import { detailsOf, nameOf, opensHtml, toggleHtml } from './details.js';
 import { innerItems, innerKeys } from './nested.js';
-import { innerListProblems, listChecks } from './checks.js';
+import { enlargeProblem, innerListProblems, listChecks } from './checks.js';
 import {
   CAROUSEL,
   CAROUSEL_KEYS,
@@ -79,6 +80,15 @@ const CAROUSEL_ROWS = [
   { key: 'alsoGrid', label: 'Also as a grid', type: 'boolean' },
   { key: 'deepLink', label: 'Open slide from #n', type: 'boolean' },
 ].map((r) => ({ ...r, tab: 'layout', shownWhen: isCarousel, default: CAROUSEL[r.key][0] }));
+// Click to enlarge (Layout tab): shown only with Grid
+const ENLARGE_ROW = {
+  key: 'enlarge',
+  label: 'Click to enlarge',
+  type: 'boolean',
+  tab: 'layout',
+  shownWhen: (config) => !isCarousel(config),
+  default: false,
+};
 
 const COLUMNS = ['1', '2', '3', '4', '5', '6'];
 /** The most cells between a List's items (config.gap). */
@@ -258,6 +268,7 @@ export const list = {
     'config.phoneColumns',
     'config.showOnly',
     ...CAROUSEL_KEYS.map((k) => `config.${k}`),
+    'config.enlarge',
   ],
   // the item template it uses (the editor's template uses: src/editor/lib/template-origin.js)
   templateOf: (w) => w?.config?.template,
@@ -321,6 +332,7 @@ export const list = {
       // the editor writes it in place, as render() does: --list-gap on the grid, none at 0
       inPlace: { on: '.list__items--grid', var: '--list-gap', value: (c) => gapOf(c) || null },
     },
+    ENLARGE_ROW,
     ...CAROUSEL_ROWS,
   ],
   defaults: {
@@ -335,6 +347,8 @@ export const list = {
   check: (widget) => {
     const out = [];
     out.push(...carouselProblems(widget.config));
+    const ep = enlargeProblem(widget.config);
+    if (ep) out.push(ep);
     const gp = gapProblem(widget.config?.gap);
     if (gp) out.push(gp);
     const so = showOnlyProblem(widget.config?.showOnly);
@@ -418,6 +432,18 @@ export const list = {
     const liStyle = look.vars ? ` style="${esc(look.vars)}"` : '';
     const imageFirst = !opens && !siteTpl && preset.imageFirst && template[0]?.type === 'image';
     const siteTemplate = !!siteTpl;
+    // Click to enlarge (config.enlarge): a grid on a page whose items neither link nor open;
+    // each item with an image gets a button to it in the viewer (photoAt: its place there)
+    const wantsEnlarge =
+      c.enlarge === true && c.arrangement !== 'carousel' && (widget.depth || 1) < 2;
+    const enlarge = wantsEnlarge && !opens && !link;
+    if (wantsEnlarge && !enlarge)
+      warnOnce(
+        `${contentPath(widget.file)}: List ${widget.id}: Click to enlarge can't use items that link or open: it shows as a plain grid`,
+        'layout',
+      );
+    let photoCount = 0;
+    const photoAt = items.map((it) => (enlarge && imageOfItem(it) ? photoCount++ : -1));
     // its one section (./item-grid.js): an item's height (fit, or custom: at least its rows)
     const itemSec = siteTpl ? itemSection(siteTpl) : null;
     const detailsSec = detTpl ? itemSection(detTpl) : null;
@@ -509,7 +535,11 @@ export const list = {
       const opensAttr = opens
         ? ` data-opens${open ? ' data-open' : ''}${item?.id ? ` data-item="${esc(item.id)}"` : ''}`
         : '';
-      return `<div class="${liClass}${linked ? ' li--link' : ''}${opens ? ' li--opens' : ''}"${liStyle}${opensAttr} data-list-item data-anim-item>${body}</div>`;
+      // hidden until the client wires it: without JavaScript the grid stays a plain grid
+      const photo = photoAt[i];
+      if (photo >= 0)
+        body += `<button class="li__enlarge" type="button" data-enlarge="${photo}" aria-haspopup="dialog" aria-label="${esc(t(ctx, 'enlarge.open', { n: photo + 1 }))}" hidden></button>`;
+      return `<div class="${liClass}${linked ? ' li--link' : ''}${opens ? ' li--opens' : ''}${photo >= 0 ? ' li--enlarge' : ''}"${liStyle}${opensAttr} data-list-item data-anim-item>${body}</div>`;
     });
     if (!editable)
       for (const [name, n] of missing)
@@ -525,6 +555,26 @@ export const list = {
         'layout',
       );
     const set = carouselOf(c);
+    const photoOf = (o) => {
+      const own = { ...creditsOf(o), ...o };
+      return { image: imageOfItem(o), credit: own.credit, creditUrl: own.creditUrl };
+    };
+    // the viewer: the carousel's own markup in a dialog, each photo at a large size
+    const photos = items.filter((_, i) => photoAt[i] >= 0).map((it) => photoOf(it));
+    const viewer = photos.length
+      ? `<dialog class="list__enlarge" data-enlarge-viewer aria-label="${esc(t(ctx, 'enlarge.viewer'))}"><button class="list__enlarge-close glass" type="button" data-enlarge-close>${esc(t(ctx, 'enlarge.close'))}</button>${carouselHtml(
+          ctx,
+          {
+            id: `${widget.id}-enlarge`,
+            label: t(ctx, 'enlarge.viewer'),
+            slides: photos.map((p) => img(ctx, p.image, { sizes: '100vw' })),
+            items: photos,
+            grid: '',
+            set: { ...carouselOf({}), thumbnails: 'none' },
+            t: (k, v) => t(ctx, k, v),
+          },
+        )}</dialog>`
+      : '';
     const body = !items.length
       ? `<p class="list__empty label muted" data-list-empty>${esc(t(ctx, 'list.empty'))}</p>`
       : carousel
@@ -532,16 +582,12 @@ export const list = {
             id: widget.id,
             label: t(ctx, 'carousel.carousel'),
             slides: out,
-            items: items.map((it) => {
-              const o = isObject(it) ? it : {};
-              const own = { ...creditsOf(o), ...o };
-              return { image: imageOfItem(o), credit: own.credit, creditUrl: own.creditUrl };
-            }),
+            items: items.map((it) => photoOf(isObject(it) ? it : {})),
             grid: set.alsoGrid ? gridHtml : '',
             set,
             t: (k, v) => t(ctx, k, v),
           })
-        : gridHtml;
+        : gridHtml + viewer;
     return `<div class="list list--${shape}" data-arrangement="${carousel ? 'carousel' : 'grid'}" data-cols="${columns}">${body}</div>`;
   },
 };

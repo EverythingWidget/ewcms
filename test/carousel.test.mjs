@@ -339,7 +339,7 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
 
 test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only with Carousel', () => {
   const cfg = WIDGET_TYPES.list.config;
-  const rows = cfg.filter((c) => c.shownWhen);
+  const rows = cfg.filter((c) => c.shownWhen && c.key !== 'enlarge');
   assert.deepEqual(
     rows.map((c) => c.label),
     [

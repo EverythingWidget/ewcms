@@ -121,9 +121,13 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
   );
 }
 
-/** A List's config with Arrangement `value`: Grid drops the carousel settings (refused with it). */
+/**
+ * A List's config with Arrangement `value`: Grid drops the carousel settings, Carousel drops
+ * Click to enlarge (each refused with the other).
+ */
 export function withArrangement(config, value) {
   const next = { ...(isObject(config) ? config : {}), arrangement: value };
   if (value !== 'carousel') for (const k of CAROUSEL_KEYS) delete next[k];
+  else delete next.enlarge;
   return next;
 }

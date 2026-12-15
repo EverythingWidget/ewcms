@@ -6,6 +6,7 @@
 import { isTemplateId, isTemplateRef } from '../../render/files.js';
 import { CAROUSEL_KEYS, carouselProblems } from './carousel.js';
 import { detailsOf } from './details.js';
+import { presetOf } from './presets.js';
 import { flatWidgets, holdsCarousel, innerSourceProblems } from './nested.js';
 import { schemaOf } from '../../render/schemas.js';
 import { isObject } from '../../render/is.js';
@@ -19,7 +20,12 @@ export function innerListProblems(w, at, gapProblem) {
   const tp = w.config?.template;
   if (tp !== undefined && !isTemplateRef(tp))
     out.push(`${at}.config.template must be a preset or a template id ("tpl-…")`);
+  if (w.config?.enlarge !== undefined)
+    out.push(
+      `${at}.config.enlarge: Click to enlarge is for a List on a page, not a List inside an item template`,
+    );
   const allowed = [
+    'enlarge',
     'template',
     'columns',
     'phoneColumns',
@@ -66,10 +72,45 @@ function showOnlyChecks(content, widget, problem, from) {
   }
 }
 
-/** A List's checks that need the whole content (its checkBindings): show only, then the carousel. */
+/** A List's checks that need the whole content (its checkBindings): show only, the carousel, Click to enlarge. */
 export function listChecks(content, widget, problem, deep = null, from = null) {
   showOnlyChecks(content, widget, problem, from);
   carouselChecks(content, widget, problem, deep);
+  enlargeChecks(content, widget, problem);
+}
+
+/** What is wrong with a List's config.enlarge (Click to enlarge), '' when nothing (left out: off). */
+export function enlargeProblem(config, at = 'config') {
+  const v = isObject(config) ? config.enlarge : undefined;
+  if (v === undefined) return '';
+  if (typeof v !== 'boolean') return `${at}.enlarge must be true or false (Click to enlarge)`;
+  if (v && config.arrangement === 'carousel')
+    return `${at}.enlarge: Click to enlarge is for a Grid (a Carousel already shows its photos large)`;
+  return '';
+}
+
+/**
+ * Click to enlarge against the List's template: the click opens the photo, so the items can't
+ * be links themselves (Whole item clickable, a preset that links) nor open.
+ */
+export function enlargeChecks(content, widget, problem) {
+  const c = widget.config;
+  if (c?.enlarge !== true || c.arrangement === 'carousel') return;
+  const tpl = isTemplateId(c.template) ? content?.templates?.[c.template] : null;
+  if (isTemplateId(c.template) && !tpl) return;
+  if (tpl && detailsOf(tpl)) {
+    problem(
+      'error',
+      `config.enlarge: Click to enlarge can't use items that open (${tpl.name || c.template} opens)`,
+    );
+    return;
+  }
+  const preset = tpl ? null : presetOf(c.template);
+  if (tpl ? tpl.clickable !== false : preset.link)
+    problem(
+      'error',
+      `config.enlarge: Click to enlarge can't use items that link (${tpl ? tpl.name || c.template : preset.label} is clickable): use a template whose items aren't clickable, like Image`,
+    );
 }
 
 /**
