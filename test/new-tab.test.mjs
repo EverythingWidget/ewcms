@@ -10,6 +10,7 @@ import { newSection, newWidget, renderSections } from '../src/render/layout/inde
 import { header, phoneMenu } from '../src/render/shell/header.js';
 import { checkContent } from '../src/render/validate.js';
 import { keepNewTab } from '../src/editor/lib/link-mode.js';
+import * as widgetApi from '../src/widgets/widget-api.js';
 import { warnings } from '../scripts/test-layout.mjs';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 import { SITE_A } from './fixtures/index.mjs';
@@ -152,6 +153,17 @@ test("check: newTab anywhere else is refused, since that link's <a> does not rea
     problems.join('\n'),
     /"newTab" works only on a Button's link, a menu item and the CTA/,
   );
+});
+
+test("a site's own widget renders newTab with #widget-api's newTabAttrs", () => {
+  const { newTabAttrs } = widgetApi;
+  assert.equal(
+    newTabAttrs({ page: ABOUT, newTab: true }, '/about/'),
+    ' target="_blank" rel="noopener"',
+  );
+  assert.equal(newTabAttrs({ href: EXTERNAL, newTab: false }, EXTERNAL), '');
+  assert.equal(newTabAttrs({ href: EXTERNAL }, EXTERNAL), widgetApi.extAttrs(EXTERNAL));
+  assert.equal(newTabAttrs({ page: ABOUT }, '/about/'), '');
 });
 
 test('the editor keeps a stored newTab when it rebuilds a link', () => {

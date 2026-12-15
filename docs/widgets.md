@@ -128,6 +128,10 @@ export default {
 };
 ```
 
+A link setting (`type: 'link'`) renders its `<a>` with `hrefOf(ctx, link, where)` and
+`newTabAttrs(link, href)` from `#widget-api`; add `newTab: true` to its config entry so the check
+accepts the link's `newTab` ([links](links.md)).
+
 The registry (`registerWidgets` in `src/widgets/index.js`) adds it next to the built-ins for the
 prerender, validation and, through `virtual:site-widgets`, the editor.
 
