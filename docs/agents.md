@@ -449,8 +449,8 @@ A form with one required email field:
 }
 ```
 
-A booking form with a date, a number, a radio and a consent line. A `select` or `radio` field
-needs `options` (comma-separated). A consent line is a required `checkbox` whose `label` is the
+A booking form with a date, a number, a radio and a consent line. A `select` (Dropdown) or `radio`
+(Radio) field needs `options` (comma-separated). A consent line is a required `checkbox` whose `label` is the
 consent text: write a placeholder, never made-up legal wording. A checked checkbox sends `yes`, a
 radio the chosen option. To send the visitor to a thank-you page after a good send, add
 `"config": {"thankYouPage": {"page": "pag-…"}}` (a page id; not `config.redirect`, which is

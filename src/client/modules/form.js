@@ -10,6 +10,7 @@
  */
 import { CORE_STRINGS } from '../../render/strings.js';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WHOLE_NUMBER = /^-?\d+$/;
 const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let turnstileScript = null;
 
@@ -42,6 +43,8 @@ function problem(form, el) {
   if (el.required && !value) return form.dataset.required || CORE_STRINGS.form.required;
   if (el.type === 'email' && value && !EMAIL.test(value))
     return form.dataset.invalid || CORE_STRINGS.form.invalid;
+  if (el.type === 'number' && value && !WHOLE_NUMBER.test(value))
+    return el.dataset.wholeNumber || CORE_STRINGS.form.wholeNumber;
   return '';
 }
 

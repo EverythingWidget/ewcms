@@ -48,6 +48,7 @@ export const CORE_STRINGS = Object.freeze({
     error: 'Not sent. Please try again.',
     required: 'Please fill this in.',
     invalid: 'Please enter a valid email address.',
+    wholeNumber: 'Please enter a whole number.',
   },
   consent: {
     accept: 'Accept',

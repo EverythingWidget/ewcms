@@ -3,7 +3,7 @@
 A **Contact form** widget (Add widget › Contact form; `src/widgets/form/index.js`): title,
 intro, its fields, the button and the messages are content. Each field: label, placeholder,
 name (what the email calls it; `name`, `email` and `phone` get the browser's autofill), type,
-required, and a `select`'s or `radio`'s options (comma-separated). A form needs a field named
+required, and a `select`'s (Dropdown) or `radio`'s (Radio) options (comma-separated). A form needs a field named
 `email` of type email: replies go there. `checkContent` checks the fields and names an unknown
 type.
 
@@ -13,13 +13,14 @@ type.
 | `email`    | an email address (checked)              | the address                            |
 | `tel`      | a phone number                          | the number                             |
 | `textarea` | long text                               | the text                               |
-| `select`   | a dropdown of `options`                 | the chosen option                      |
+| `select`   | Dropdown: a dropdown of `options`       | the chosen option                      |
 | `date`     | the browser's date picker               | the date as `YYYY-MM-DD`               |
 | `number`   | a number (whole numbers)                | the number                             |
 | `checkbox` | a box with its label beside it          | `yes` when checked; nothing when not   |
-| `radio`    | one button per option, under its label  | the chosen option; nothing when none   |
+| `radio`    | Radio: one button per option            | the chosen option; nothing when none   |
 
-A `date`, `checkbox` or `radio` has no placeholder. A **consent line** is a required `checkbox`
+A `date`, `checkbox` or `radio` has no placeholder. A `number` that isn't whole is refused
+under the field with `strings.json` `form.wholeNumber` ("Please enter a whole number."). A **consent line** is a required `checkbox`
 whose `label` is the consent text; the form can't be sent until it is ticked. Write a placeholder
 label (`"Consent line (placeholder)"`) until the site's own wording is settled; never make up
 legal text. There is no file upload.

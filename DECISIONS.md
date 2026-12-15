@@ -26,7 +26,6 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-10: A followed widget stores only its link and gap, never an absolute `row`. Why: moving a leader must not rewrite followers. (#56)
 - 2026-12-02: Header height is always in grid rows (`rows`, `rowsPhone`), with no px fallback. Why: the header grows with the window like sections do.
 - 2026-12-11: A section background's size is the JSON key `size` (values cover, contain, repeat), and the editor row is labelled "Size". The old key `fit` is refused by `ewcms check`. Why: the key matches the label. Breaks existing content: fix it by hand, no migration before v1. (#19)
-- 2026-12-15: Form field types add `date`, `number`, `checkbox` (a consent line is a required checkbox) and `radio`; the thank-you page after a good send is `config.thankYouPage` (`{ "page" }`), not `config.redirect`. No file upload. Why: client-site forms need them; the key says what it is. (#161)
 
 ## Editor UI
 

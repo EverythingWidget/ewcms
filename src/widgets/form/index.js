@@ -3,11 +3,12 @@
  *
  * Its texts are content (title, body (its intro), each field's label and placeholder, the button, the
  * messages); `fields` is the list of inputs: { name, type, label, placeholder, required,
- * options } (type: FIELD_TYPES; options: a select's or radio's choices, comma-separated). The
+ * options } (type: FIELD_TYPES; options: a select's (Dropdown) or radio's (Radio) choices, comma-separated). The
  * name is what the submission calls the value; "name", "email" and "phone" get the browser's
  * autofill, and "email" is the reply-to address (needed). A checked checkbox sends "yes" (an
- * unchecked one sends nothing), a radio sends the chosen option. A consent line is a required
- * checkbox whose label is the consent text.
+ * unchecked one sends nothing; _checkboxes names them for the function), a radio sends the
+ * chosen option. A number is a whole number: the form script refuses others with strings.json
+ * form.wholeNumber. A consent line is a required checkbox whose label is the consent text.
  *
  * config.thankYouPage ({ "page": "pag-…" }, optional): after a good send the visitor goes to that
  * page instead of seeing `success`. Not in email mode (the mail app sends, not the form).
@@ -30,7 +31,7 @@ export const FIELD_TYPES = [
   ['email', 'Email'],
   ['tel', 'Phone'],
   ['textarea', 'Long text'],
-  ['select', 'Choice'],
+  ['select', 'Dropdown'],
   ['date', 'Date'],
   ['number', 'Number'],
   ['checkbox', 'Checkbox'],
@@ -81,7 +82,7 @@ const choices = (options) =>
     .map((o) => o.trim())
     .filter(Boolean);
 
-function input(f, id) {
+function input(f, id, ctx) {
   const name = esc(f.name);
   const attrs = [
     `id="${id}" name="${name}" class="cform__input"`,
@@ -98,7 +99,9 @@ function input(f, id) {
       <option value="">${esc(f.placeholder || '—')}</option>
       ${choices(f.options).map((o) => html`<option>${esc(o)}</option>`)}
     </select>`;
-  const type = ['email', 'tel', 'date', 'number'].includes(f.type) ? f.type : 'text';
+  if (f.type === 'number')
+    return html`<input type="number" ${attrs} data-whole-number="${esc(t(ctx, 'form.wholeNumber'))}" />`;
+  const type = ['email', 'tel', 'date'].includes(f.type) ? f.type : 'text';
   return html`<input type="${type}" ${attrs} />`;
 }
 
@@ -170,7 +173,7 @@ export const form = {
         name: { type: 'words', label: 'Name (in the email; name, email, phone autofill)' },
         type: { type: 'select', label: 'Type', options: FIELD_TYPES, width: 'half' },
         required: { type: 'boolean', label: 'Required', width: 'half' },
-        options: { type: 'text', label: 'Choices (a Choice or Radio field; comma-separated)' },
+        options: { type: 'text', label: 'Choices (a Dropdown or Radio field; comma-separated)' },
       },
       item: { name: 'subject', type: 'text', label: 'Subject', placeholder: '', required: false },
     },
@@ -254,7 +257,9 @@ export const form = {
         if (f[k] !== undefined && typeof f[k] !== 'string')
           out.push(`${where}: "${k}" must be a string`);
       if (HAS_OPTIONS.includes(f.type) && !choices(f.options).length)
-        out.push(`${where}: a "${f.type}" field needs "options" (comma-separated)`);
+        out.push(
+          `${where}: a "${f.type}" (${FIELD_TYPES.find(([t]) => t === f.type)[1]}) field needs "options" (comma-separated)`,
+        );
     });
     const thanks = s.config?.thankYouPage;
     if (thanks !== undefined && (linkProblem(thanks) || linkKind(thanks) !== 'page'))
@@ -273,6 +278,7 @@ export const form = {
     const turnstile = mode === 'function' && ctx.site?.forms?.turnstileSiteKey;
     const msg = (key) => ` data-${key}="${esc(s[key] ?? '')}"`;
     const thanks = mode === 'email' ? '' : thankYouPath(s, ctx);
+    const checkboxes = fields.filter((f) => f.type === 'checkbox').map((f) => esc(f.name));
     const label = (f, i) =>
       html`<span ${widget.ed(['fields', i, 'label'])}>${esc(f.label || f.name)}</span>${f.required ? html`<span class="cform__req" aria-hidden="true"> *</span>` : ''}`;
     return html` <div class="formwidget">
@@ -284,13 +290,13 @@ export const form = {
             ? radios(f, `${id}-${esc(f.name)}`, label(f, i))
             : f.type === 'checkbox'
               ? html`<div class="cform__field cform__field--checkbox">
-          ${input(f, `${id}-${esc(f.name)}`)}
+          ${input(f, `${id}-${esc(f.name)}`, ctx)}
           <label class="cform__label" for="${id}-${esc(f.name)}">${label(f, i)}</label>
           <p class="cform__error" id="${id}-${esc(f.name)}-error" hidden></p>
         </div>`
               : html`<div class="cform__field">
           <label class="cform__label" for="${id}-${esc(f.name)}">${label(f, i)}</label>
-          ${input(f, `${id}-${esc(f.name)}`)}
+          ${input(f, `${id}-${esc(f.name)}`, ctx)}
           <p class="cform__error" id="${id}-${esc(f.name)}-error" hidden></p>
         </div>`,
         )}
@@ -307,7 +313,8 @@ export const form = {
           mode === 'function'
             ? html`<input type="hidden" name="_success" value="${esc(s.success ?? '')}" />
         <input type="hidden" name="_error" value="${esc(s.error ?? '')}" />${thanks ? html`
-        <input type="hidden" name="_thankYouPage" value="${esc(thanks)}" />` : ''}`
+        <input type="hidden" name="_thankYouPage" value="${esc(thanks)}" />` : ''}${checkboxes.length ? html`
+        <input type="hidden" name="_checkboxes" value="${checkboxes.join(',')}" />` : ''}`
             : ''
         }
         ${turnstile ? html`<div class="cf-turnstile" data-sitekey="${esc(turnstile)}"></div>` : ''}

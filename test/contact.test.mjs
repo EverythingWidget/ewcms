@@ -226,7 +226,7 @@ test('the widget: where it sends, its form, its validation', () => {
     ),
     [
       'section 1, widget 1 (Contact form): field 1: "name" must be lowercase letters, digits, - or _ (e.g. "phone")',
-      'section 1, widget 1 (Contact form): field 2: a "select" field needs "options" (comma-separated)',
+      'section 1, widget 1 (Contact form): field 2: a "select" (Dropdown) field needs "options" (comma-separated)',
       'section 1, widget 1 (Contact form): field 3: another field is called "topic"',
       'section 1, widget 1 (Contact form): field 3: "type" "fax" is not a field type: use one of text, email, tel, textarea, select, date, number, checkbox, radio',
       'section 1, widget 1 (Contact form): field 3: "required" must be true or false',
@@ -286,19 +286,52 @@ test('old forms render exactly as before #161', () => {
   for (const k of Object.keys(before)) assert.equal(now[k], before[k], k);
 });
 
+/** The rendered form, parsed: el(selector), attrs(selector) as { name: value }, text(selector). */
+function parsed(html) {
+  const { document } = parseHTML(`<html><body>${html}</body></html>`);
+  const el = (sel) => document.querySelector(sel);
+  const attrs = (sel) =>
+    Object.fromEntries([...el(sel).attributes].map((a) => [a.name, a.value]));
+  const text = (sel) => el(sel).textContent.trim();
+  return { el, attrs, text, all: (sel) => [...document.querySelectorAll(sel)] };
+}
+
 test('date, number, checkbox and radio fields render their inputs with label and required mark', () => {
-  const html = renderForm({ fields: newFields });
-  assert.match(html, /<input type="date" id="contact-wdg-161-day" name="day" class="cform__input" required autocomplete="off"/);
-  assert.doesNotMatch(html, /placeholder="ignored"/);
-  assert.match(html, /<input type="number" id="contact-wdg-161-guests" name="guests" class="cform__input" placeholder="2"/);
-  assert.match(
-    html,
-    /<input type="checkbox" id="contact-wdg-161-consent" name="consent" class="cform__input" value="yes" required aria-describedby="contact-wdg-161-consent-error" \/>\s*<label class="cform__label" for="contact-wdg-161-consent"><span >Consent line \(placeholder: the site’s own wording\)<\/span><span class="cform__req" aria-hidden="true"> \*<\/span><\/label>/,
+  const page = parsed(renderForm({ fields: newFields }));
+  const day = page.attrs('[name="day"]');
+  assert.equal(day.type, 'date');
+  assert.ok('required' in day);
+  assert.ok(!('placeholder' in day), 'a date has no placeholder');
+  assert.equal(page.text('label[for="contact-wdg-161-day"]'), 'Day *');
+
+  const guests = page.attrs('[name="guests"]');
+  assert.equal(guests.type, 'number');
+  assert.equal(guests.placeholder, '2');
+  assert.ok(!('required' in guests));
+  assert.equal(guests['data-whole-number'], 'Please enter a whole number.');
+  assert.equal(page.text('label[for="contact-wdg-161-guests"]'), 'Guests');
+
+  const consent = page.attrs('[name="consent"]');
+  assert.equal(consent.type, 'checkbox');
+  assert.equal(consent.value, 'yes');
+  assert.ok('required' in consent);
+  assert.equal(page.text(`label[for="${consent.id}"]`), `${CONSENT} *`);
+
+  const radios = page.all('[name="size"]');
+  assert.deepEqual(
+    radios.map((r) => [r.getAttribute('type'), r.getAttribute('value'), r.hasAttribute('required')]),
+    [
+      ['radio', 'Small', true],
+      ['radio', 'Large', true],
+    ],
   );
-  assert.match(html, /<fieldset class="cform__field cform__field--radio">\s*<legend class="cform__label"><span >Size<\/span><span class="cform__req"/);
-  assert.match(html, /<input type="radio" id="contact-wdg-161-size-1" name="size" class="cform__input" value="Small" required aria-describedby="contact-wdg-161-size-error" \/> <span>Small<\/span>/);
-  assert.match(html, /<input type="radio" id="contact-wdg-161-size-2" name="size" class="cform__input" value="Large" required/);
-  assert.match(html, /<p class="cform__error" id="contact-wdg-161-size-error" hidden>/);
+  assert.deepEqual(
+    radios.map((r) => r.closest('label').textContent.trim()),
+    ['Small', 'Large'],
+  );
+  assert.equal(radios[0].closest('fieldset').querySelector('legend').textContent.trim(), 'Size *');
+  // the form tells the function which fields are checkboxes
+  assert.equal(page.attrs('[name="_checkboxes"]').value, 'consent');
 });
 
 test('the check passes the new field types and a consent line', () => {
@@ -321,25 +354,30 @@ test('the check names an unknown or missing field type, and a radio without opti
   assert.deepEqual(problems, [
     `${W}field 2: "type" "upload" is not a field type: use one of ${allowed}`,
     `${W}field 3: "type" is missing: use one of ${allowed}`,
-    `${W}field 4: a "radio" field needs "options" (comma-separated)`,
+    `${W}field 4: a "radio" (Radio) field needs "options" (comma-separated)`,
   ]);
 });
 
 test('thank-you page: config.thankYouPage puts its path on the form; without it nothing changes', () => {
   const thanks = { config: { thankYouPage: { page: 'pag-thks' } } };
-  const html = renderForm(thanks);
-  assert.match(html, /<form class="cform"[^>]* data-thank-you-page="\/thanks\/">/);
-  assert.match(html, /<input type="hidden" name="_thankYouPage" value="\/thanks\/" \/>/);
-  const endpoint = renderForm(thanks, {
-    email: 'hi@example.com',
-    forms: { target: 'endpoint', endpoint: 'https://forms.example.com/x' },
-  });
-  assert.match(endpoint, /data-thank-you-page="\/thanks\/"/);
-  assert.doesNotMatch(endpoint, /_thankYouPage/);
-  // email mode: the mail app sends, so the success message stays
-  const mail = renderForm(thanks, { email: 'hi@example.com', forms: { target: 'email' } });
-  assert.doesNotMatch(mail, /thank-you-page|_thankYouPage/);
-  assert.doesNotMatch(renderForm({}), /thank-you-page|_thankYouPage/);
+  const fn = parsed(renderForm(thanks));
+  assert.equal(fn.attrs('form')['data-thank-you-page'], '/thanks/');
+  assert.equal(fn.attrs('[name="_thankYouPage"]').value, '/thanks/');
+  const endpoint = parsed(
+    renderForm(thanks, {
+      email: 'hi@example.com',
+      forms: { target: 'endpoint', endpoint: 'https://forms.example.com/x' },
+    }),
+  );
+  assert.equal(endpoint.attrs('form')['data-thank-you-page'], '/thanks/');
+  assert.equal(endpoint.el('[name="_thankYouPage"]'), null);
+  // email mode: the mail app sends, so the page stays as before
+  const mail = parsed(renderForm(thanks, { email: 'hi@example.com', forms: { target: 'email' } }));
+  assert.ok(!('data-thank-you-page' in mail.attrs('form')));
+  assert.equal(mail.el('[name="_thankYouPage"]'), null);
+  const none = parsed(renderForm({}));
+  assert.ok(!('data-thank-you-page' in none.attrs('form')));
+  assert.equal(none.el('[name="_thankYouPage"]'), null);
   assert.deepEqual(
     checkContent('pages/pag-t161.json', formPage({ fields: newFields, ...thanks })),
     [],
@@ -392,6 +430,44 @@ test('without JavaScript, a good send goes to the thank-you page; a failed one d
   assert.deepEqual(await res.json(), { ok: true });
 });
 
+test('without JavaScript, a thank-you page or back link that leaves the site is refused', async () => {
+  const { fetch } = mockFetch();
+  for (const path of ['/\t/evil.example', '/\t\t/evil.example', '/\t\\evil.example', '/\\evil.example', '/x\n/y', '/x\r/y', '/x\u0000', '/x\u2028']) {
+    const label = JSON.stringify(path);
+    let res = await handleContact(post({ ...valid, _thankYouPage: path }, { json: false }), ENV, {
+      fetch,
+      now: NOW,
+    });
+    assert.equal(res.status, 200, label);
+    assert.equal(res.headers.get('location'), null, label);
+    assert.match(await res.text(), /href="\/about\/"/, label);
+    res = await handleContact(post({ ...valid, email: 'x', _page: path }, { json: false }), ENV, {
+      fetch,
+      now: NOW,
+    });
+    assert.match(await res.text(), /href="\/"/, label);
+  }
+});
+
+test('a ticked checkbox alone is no message: email plus a ticked consent line is refused', async () => {
+  const { calls, fetch } = mockFetch();
+  let res = await handleContact(
+    post({ email: 'ann@example.com', consent: 'yes', _checkboxes: 'consent' }),
+    ENV,
+    { fetch, now: NOW },
+  );
+  assert.equal(res.status, 400);
+  assert.deepEqual((await res.json()).fields, { _form: 'empty' });
+  assert.equal(calls.length, 0);
+  res = await handleContact(
+    post({ ...valid, consent: 'yes', _checkboxes: 'consent' }),
+    ENV,
+    { fetch, now: NOW },
+  );
+  assert.deepEqual(await res.json(), { ok: true });
+  assert.match(JSON.parse(calls[0].init.body).text, /consent:\nyes\n/);
+});
+
 /** What a browser has and linkedom lacks: required, a form's action and reset(). */
 function browserBits(window) {
   const add = (proto, key, desc) => key in proto || Object.defineProperty(proto, key, desc);
@@ -437,6 +513,25 @@ test('the form script asks for an unchecked required checkbox or radio before se
     await page.submit();
     assert.equal(page.el('#contact-wdg-161-size-error').textContent, '');
     assert.notEqual(page.el('#contact-wdg-161-size-1').getAttribute('aria-invalid'), 'true');
+    assert.match(page.el('.cform__status').textContent, /Thank you!/);
+  } finally {
+    page.restore();
+  }
+});
+
+test('the form script refuses a number that is not whole, with the field’s message', async () => {
+  const page = livePage({ fields: newFields.slice(0, 3) });
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    page.el('[name="day"]').value = '2026-12-31';
+    page.el('[name="guests"]').value = '1.5';
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-guests-error').textContent, 'Please enter a whole number.');
+    assert.equal(page.el('[name="guests"]').getAttribute('aria-invalid'), 'true');
+    assert.equal(page.el('.cform__status').textContent, '', 'nothing sent');
+    page.el('[name="guests"]').value = '2';
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-guests-error').textContent, '');
     assert.match(page.el('.cform__status').textContent, /Thank you!/);
   } finally {
     page.restore();
