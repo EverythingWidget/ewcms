@@ -4,6 +4,10 @@ import { handleContact } from '../src/functions/contact.js';
 import { formTarget, form } from '../src/widgets/form/index.js';
 import { newWidget } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/validate.js';
+import { contactForms } from '../src/client/modules/form.js';
+import fs from 'node:fs';
+import { parseHTML } from 'linkedom';
+import { renderOldForms } from './fixtures/contact-form-old.mjs';
 
 const ENV = {
   RESEND_API_KEY: 're_test',
@@ -217,14 +221,14 @@ test('the widget: where it sends, its form, its validation', () => {
       page([
         { name: 'Email', type: 'email' },
         { name: 'topic', type: 'select', options: '' },
-        { name: 'topic', type: 'date', required: 'yes' },
+        { name: 'topic', type: 'fax', required: 'yes' },
       ]),
     ),
     [
       'section 1, widget 1 (Contact form): field 1: "name" must be lowercase letters, digits, - or _ (e.g. "phone")',
-      'section 1, widget 1 (Contact form): field 2: a Choice field needs "options" (comma-separated)',
+      'section 1, widget 1 (Contact form): field 2: a "select" field needs "options" (comma-separated)',
       'section 1, widget 1 (Contact form): field 3: another field is called "topic"',
-      'section 1, widget 1 (Contact form): field 3: "type" must be one of text, email, tel, textarea, select',
+      'section 1, widget 1 (Contact form): field 3: "type" "fax" is not a field type: use one of text, email, tel, textarea, select, date, number, checkbox, radio',
       'section 1, widget 1 (Contact form): field 3: "required" must be true or false',
       'section 1, widget 1 (Contact form): needs a field named "email" of type email: replies go there',
     ],
@@ -241,4 +245,253 @@ test('the widget: where it sends, its form, its validation', () => {
       'forms: "endpoint" must be an https:// URL',
     ],
   );
+});
+
+// #161: date, number, checkbox (a consent line) and radio fields, and a thank-you page.
+const CONSENT = 'Consent line (placeholder: the site’s own wording)';
+const newFields = [
+  { name: 'email', type: 'email', label: 'Email', required: true },
+  { name: 'day', type: 'date', label: 'Day', placeholder: 'ignored', required: true },
+  { name: 'guests', type: 'number', label: 'Guests', placeholder: '2' },
+  { name: 'size', type: 'radio', label: 'Size', options: 'Small, Large', required: true },
+  { name: 'consent', type: 'checkbox', label: CONSENT, required: true },
+];
+const formPage = (widget) => ({
+  version: 1,
+  kind: 'page',
+  id: 'pag-t161',
+  sections: [
+    {
+      id: 'sec-aaaa',
+      widgets: [
+        { id: 'wdg-aaaa', type: 'form', layout: { base: { col: 1, span: 24, row: 1 } }, ...widget },
+      ],
+    },
+  ],
+});
+const W = 'section 1, widget 1 (Contact form): ';
+const renderForm = (s, site = { email: 'hi@example.com' }) =>
+  form.render(
+    { ...newWidget('form', new Set()), ...s },
+    { site, route: { path: '/book/' }, routes: [{ path: '/thanks/', pid: 'pag-thks' }] },
+    { id: 'wdg-161', ed: () => '' },
+  );
+
+test('old forms render exactly as before #161', () => {
+  const before = JSON.parse(
+    fs.readFileSync(new URL('./fixtures/contact-form-old.json', import.meta.url), 'utf8'),
+  );
+  const now = renderOldForms();
+  assert.deepEqual(Object.keys(now), Object.keys(before));
+  for (const k of Object.keys(before)) assert.equal(now[k], before[k], k);
+});
+
+test('date, number, checkbox and radio fields render their inputs with label and required mark', () => {
+  const html = renderForm({ fields: newFields });
+  assert.match(html, /<input type="date" id="contact-wdg-161-day" name="day" class="cform__input" required autocomplete="off"/);
+  assert.doesNotMatch(html, /placeholder="ignored"/);
+  assert.match(html, /<input type="number" id="contact-wdg-161-guests" name="guests" class="cform__input" placeholder="2"/);
+  assert.match(
+    html,
+    /<input type="checkbox" id="contact-wdg-161-consent" name="consent" class="cform__input" value="yes" required aria-describedby="contact-wdg-161-consent-error" \/>\s*<label class="cform__label" for="contact-wdg-161-consent"><span >Consent line \(placeholder: the site’s own wording\)<\/span><span class="cform__req" aria-hidden="true"> \*<\/span><\/label>/,
+  );
+  assert.match(html, /<fieldset class="cform__field cform__field--radio">\s*<legend class="cform__label"><span >Size<\/span><span class="cform__req"/);
+  assert.match(html, /<input type="radio" id="contact-wdg-161-size-1" name="size" class="cform__input" value="Small" required aria-describedby="contact-wdg-161-size-error" \/> <span>Small<\/span>/);
+  assert.match(html, /<input type="radio" id="contact-wdg-161-size-2" name="size" class="cform__input" value="Large" required/);
+  assert.match(html, /<p class="cform__error" id="contact-wdg-161-size-error" hidden>/);
+});
+
+test('the check passes the new field types and a consent line', () => {
+  assert.deepEqual(checkContent('pages/pag-t161.json', formPage({ fields: newFields })), []);
+});
+
+test('the check names an unknown or missing field type, and a radio without options', () => {
+  const problems = checkContent(
+    'pages/pag-t161.json',
+    formPage({
+      fields: [
+        { name: 'email', type: 'email' },
+        { name: 'file', type: 'upload' },
+        { name: 'note' },
+        { name: 'size', type: 'radio', options: ' , ' },
+      ],
+    }),
+  );
+  const allowed = 'text, email, tel, textarea, select, date, number, checkbox, radio';
+  assert.deepEqual(problems, [
+    `${W}field 2: "type" "upload" is not a field type: use one of ${allowed}`,
+    `${W}field 3: "type" is missing: use one of ${allowed}`,
+    `${W}field 4: a "radio" field needs "options" (comma-separated)`,
+  ]);
+});
+
+test('thank-you page: config.thankYouPage puts its path on the form; without it nothing changes', () => {
+  const thanks = { config: { thankYouPage: { page: 'pag-thks' } } };
+  const html = renderForm(thanks);
+  assert.match(html, /<form class="cform"[^>]* data-thank-you-page="\/thanks\/">/);
+  assert.match(html, /<input type="hidden" name="_thankYouPage" value="\/thanks\/" \/>/);
+  const endpoint = renderForm(thanks, {
+    email: 'hi@example.com',
+    forms: { target: 'endpoint', endpoint: 'https://forms.example.com/x' },
+  });
+  assert.match(endpoint, /data-thank-you-page="\/thanks\/"/);
+  assert.doesNotMatch(endpoint, /_thankYouPage/);
+  // email mode: the mail app sends, so the success message stays
+  const mail = renderForm(thanks, { email: 'hi@example.com', forms: { target: 'email' } });
+  assert.doesNotMatch(mail, /thank-you-page|_thankYouPage/);
+  assert.doesNotMatch(renderForm({}), /thank-you-page|_thankYouPage/);
+  assert.deepEqual(
+    checkContent('pages/pag-t161.json', formPage({ fields: newFields, ...thanks })),
+    [],
+  );
+});
+
+test('the check refuses a thank-you page that is not a page, and config.redirect', () => {
+  const check = (config) => checkContent('pages/pag-t161.json', formPage({ fields: newFields, config }));
+  const want = `${W}"config.thankYouPage" must be a page: { "page": "pag-…" } (the page shown after a good send)`;
+  assert.deepEqual(check({ thankYouPage: '/thanks/' }), [want]);
+  assert.deepEqual(check({ thankYouPage: { href: 'https://example.com/' } }), [want]);
+  const redirect = check({ redirect: { page: 'pag-thks' } });
+  assert.equal(redirect.length, 1);
+  assert.match(redirect[0], /"config\.redirect" is not a Contact form setting \([^)]*\bthankYouPage\b/);
+});
+
+test('a checkbox and a radio reach the email as "yes" and the chosen option', async () => {
+  const { calls, fetch } = mockFetch();
+  await handleContact(post({ ...valid, consent: 'yes', size: 'Large', guests: '3' }), ENV, {
+    fetch,
+    now: NOW,
+  });
+  const { text } = JSON.parse(calls[0].init.body);
+  assert.match(text, /consent:\nyes\n/);
+  assert.match(text, /size:\nLarge\n/);
+  assert.match(text, /guests:\n3\n/);
+});
+
+test('without JavaScript, a good send goes to the thank-you page; a failed one does not', async () => {
+  const { fetch } = mockFetch();
+  let res = await handleContact(post({ ...valid, _thankYouPage: '/thanks/' }, { json: false }), ENV, {
+    fetch,
+    now: NOW,
+  });
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get('location'), '/thanks/');
+  res = await handleContact(post({ ...valid, _thankYouPage: '//evil.example/' }, { json: false }), ENV, {
+    fetch,
+    now: NOW,
+  });
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /Thank you, your message was sent/);
+  res = await handleContact(
+    post({ ...valid, email: 'x', _thankYouPage: '/thanks/' }, { json: false }),
+    ENV,
+    { fetch, now: NOW },
+  );
+  assert.equal(res.status, 400);
+  res = await handleContact(post({ ...valid, _thankYouPage: '/thanks/' }), ENV, { fetch, now: NOW });
+  assert.deepEqual(await res.json(), { ok: true });
+});
+
+/** What a browser has and linkedom lacks: required, a form's action and reset(). */
+function browserBits(window) {
+  const add = (proto, key, desc) => key in proto || Object.defineProperty(proto, key, desc);
+  for (const C of [window.HTMLInputElement, window.HTMLTextAreaElement, window.HTMLSelectElement])
+    add(C.prototype, 'required', { get() { return this.hasAttribute('required'); } });
+  for (const form of window.document.querySelectorAll('form'))
+    Object.assign(form, { action: form.getAttribute('action'), reset() {} });
+}
+
+/** The rendered form in a linkedom page with the form script on it; `fetchOk`: the send's result. */
+function livePage(s, site, fetchOk = true) {
+  const { document, window } = parseHTML(`<html><body><main>${renderForm(s, site)}</main></body></html>`);
+  browserBits(window);
+  const location = { href: '' };
+  const saved = { document: globalThis.document, window: globalThis.window, fetch: globalThis.fetch };
+  globalThis.document = document;
+  globalThis.window = { location };
+  globalThis.fetch = async () => Response.json({ ok: fetchOk });
+  const off = contactForms(document.querySelector('main'));
+  const restore = () => {
+    off?.();
+    Object.assign(globalThis, saved);
+  };
+  const el = (sel) => document.querySelector(sel);
+  const submit = async () => {
+    el('form').dispatchEvent(new window.Event('submit', { cancelable: true }));
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  return { el, location, submit, restore };
+}
+
+test('the form script asks for an unchecked required checkbox or radio before sending', async () => {
+  const page = livePage({ fields: newFields });
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    page.el('[name="day"]').value = '2026-12-31';
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-consent-error').textContent, 'Please fill this in.');
+    assert.equal(page.el('#contact-wdg-161-size-error').textContent, 'Please fill this in.');
+    assert.equal(page.el('#contact-wdg-161-size-2').getAttribute('aria-invalid'), 'true');
+    page.el('#contact-wdg-161-size-2').checked = true;
+    page.el('#contact-wdg-161-consent').checked = true;
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-size-error').textContent, '');
+    assert.notEqual(page.el('#contact-wdg-161-size-1').getAttribute('aria-invalid'), 'true');
+    assert.match(page.el('.cform__status').textContent, /Thank you!/);
+  } finally {
+    page.restore();
+  }
+});
+
+test('the form script goes to the thank-you page after a good send, not after a failed one', async () => {
+  const s = { fields: newFields.slice(0, 1), config: { thankYouPage: { page: 'pag-thks' } } };
+  let page = livePage(s);
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    await page.submit();
+    assert.equal(page.location.href, '/thanks/');
+  } finally {
+    page.restore();
+  }
+  page = livePage(s, undefined, false);
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    await page.submit();
+    assert.equal(page.location.href, '');
+    assert.match(page.el('.cform__status').textContent, /Sorry/);
+  } finally {
+    page.restore();
+  }
+});
+
+test('email mode: the mail app gets one line per field, a radio its choice and a checkbox "yes"', async () => {
+  const site = { email: 'hi@example.com', forms: { target: 'email' } };
+  const page = livePage(
+    { fields: [{ name: 'name', type: 'text', label: 'Name' }, ...newFields] },
+    site,
+  );
+  try {
+    page.el('[name="name"]').value = 'Ann';
+    page.el('[name="email"]').value = 'ann@example.com';
+    page.el('[name="day"]').value = '2026-12-31';
+    page.el('#contact-wdg-161-size-1').checked = true;
+    page.el('#contact-wdg-161-consent').checked = true;
+    await page.submit();
+    const url = new URL(page.location.href);
+    assert.equal(url.protocol, 'mailto:');
+    assert.equal(url.searchParams.get('subject'), 'Ann');
+    assert.equal(
+      url.searchParams.get('body'),
+      [
+        'Name: Ann',
+        'Email: ann@example.com',
+        'Day: 2026-12-31',
+        'Guests: ',
+        'Size: Small',
+        `${CONSENT}: yes`,
+      ].join('\n\n'),
+    );
+  } finally {
+    page.restore();
+  }
 });

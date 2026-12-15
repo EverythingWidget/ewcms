@@ -372,7 +372,7 @@ One of each common widget, each as a whole page file:
 | ------ | ---- | ------- |
 | Map | `address` is an address or a Google Maps link | [Map](#map) |
 | Hero |  | [Hero](#hero) |
-| Form | field types: `text`, `email`, `tel`, `textarea`, `select` | [Form](#form) |
+| Form | field types: `text`, `email`, `tel`, `textarea`, `select`, `date`, `number`, `checkbox`, `radio`; optional `config.thankYouPage` | [Form](#form) |
 | Image | `src` is a path inside `media/` | [Image](#image) |
 | List, some items only | `config.showOnly` on a List with `"source": { "mode": "all", "from": "people" }` | [List, some items only](#list-some-items-only) |
 
@@ -442,6 +442,43 @@ A form with one required email field:
             {"name": "email", "type": "email", "label": "Email", "required": true}
           ],
           "submit": "Send"
+        }
+      ]
+    }
+  ]
+}
+```
+
+A booking form with a date, a number, a radio and a consent line. A `select` or `radio` field
+needs `options` (comma-separated). A consent line is a required `checkbox` whose `label` is the
+consent text: write a placeholder, never made-up legal wording. A checked checkbox sends `yes`, a
+radio the chosen option. To send the visitor to a thank-you page after a good send, add
+`"config": {"thankYouPage": {"page": "pag-…"}}` (a page id; not `config.redirect`, which is
+refused). Without it the `success` message shows. An email-link form ignores it. Details:
+[contact-form.md](contact-form.md).
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {
+          "id": "wdg-form",
+          "type": "form",
+          "fields": [
+            {"name": "email", "type": "email", "label": "Email", "required": true},
+            {"name": "day", "type": "date", "label": "Day", "required": true},
+            {"name": "guests", "type": "number", "label": "Guests"},
+            {"name": "size", "type": "radio", "label": "Size", "options": "Small, Large"},
+            {"name": "consent", "type": "checkbox", "label": "Consent line (placeholder)", "required": true}
+          ],
+          "submit": "Book"
         }
       ]
     }

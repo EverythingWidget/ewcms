@@ -3,9 +3,14 @@
  *
  * Its texts are content (title, body (its intro), each field's label and placeholder, the button, the
  * messages); `fields` is the list of inputs: { name, type, label, placeholder, required,
- * options } (type text | email | tel | textarea | select; options: a select's choices,
- * comma-separated). The name is what the submission calls the value; "name", "email" and
- * "phone" get the browser's autofill, and "email" is the reply-to address (needed).
+ * options } (type: FIELD_TYPES; options: a select's or radio's choices, comma-separated). The
+ * name is what the submission calls the value; "name", "email" and "phone" get the browser's
+ * autofill, and "email" is the reply-to address (needed). A checked checkbox sends "yes" (an
+ * unchecked one sends nothing), a radio sends the chosen option. A consent line is a required
+ * checkbox whose label is the consent text.
+ *
+ * config.thankYouPage ({ "page": "pag-…" }, optional): after a good send the visitor goes to that
+ * page instead of seeing `success`. Not in email mode (the mail app sends, not the form).
  *
  * Where it sends (config.target, else site.json forms.target, see formTarget):
  *   function  POST /api/contact: the Cloudflare Pages Function (src/functions/contact.js)
@@ -18,6 +23,7 @@
 import { html, esc, warnProblem } from '../../render/helpers.js';
 import { t } from '../../render/strings.js';
 import { unknownKeyProblems } from '../../render/unknown-keys.js';
+import { hrefOf, linkKind, linkProblem } from '../../render/hrefs.js';
 
 export const FIELD_TYPES = [
   ['text', 'Text'],
@@ -25,7 +31,13 @@ export const FIELD_TYPES = [
   ['tel', 'Phone'],
   ['textarea', 'Long text'],
   ['select', 'Choice'],
+  ['date', 'Date'],
+  ['number', 'Number'],
+  ['checkbox', 'Checkbox'],
+  ['radio', 'Radio'],
 ];
+const HAS_OPTIONS = ['select', 'radio'];
+const HAS_PLACEHOLDER = ['text', 'email', 'tel', 'textarea', 'number'];
 
 export const TARGETS = [
   ['function', 'Cloudflare function (/api/contact)'],
@@ -74,18 +86,40 @@ function input(f, id) {
   const attrs = [
     `id="${id}" name="${name}" class="cform__input"`,
     f.required ? ' required' : '',
-    f.placeholder && f.type !== 'select' ? ` placeholder="${esc(f.placeholder)}"` : '',
+    f.placeholder && HAS_PLACEHOLDER.includes(f.type) ? ` placeholder="${esc(f.placeholder)}"` : '',
     ` autocomplete="${AUTOCOMPLETE[f.name] || 'off'}"`,
     ` aria-describedby="${id}-error"`,
   ].join('');
+  if (f.type === 'checkbox')
+    return html`<input type="checkbox" id="${id}" name="${name}" class="cform__input" value="yes"${f.required ? ' required' : ''} aria-describedby="${id}-error" />`;
   if (f.type === 'textarea') return html`<textarea ${attrs} rows="6"></textarea>`;
   if (f.type === 'select')
     return html`<select ${attrs}>
       <option value="">${esc(f.placeholder || '—')}</option>
       ${choices(f.options).map((o) => html`<option>${esc(o)}</option>`)}
     </select>`;
-  const type = ['email', 'tel'].includes(f.type) ? f.type : 'text';
+  const type = ['email', 'tel', 'date', 'number'].includes(f.type) ? f.type : 'text';
   return html`<input type="${type}" ${attrs} />`;
+}
+
+/** A radio field: its options as one group under a legend. */
+function radios(f, id, label) {
+  return html`<fieldset class="cform__field cform__field--radio">
+          <legend class="cform__label">${label}</legend>
+          ${choices(f.options).map(
+            (o, j) =>
+              html`<label class="cform__option"><input type="radio" id="${id}-${j + 1}" name="${esc(f.name)}" class="cform__input" value="${esc(o)}"${f.required ? ' required' : ''} aria-describedby="${id}-error" /> <span>${esc(o)}</span></label>`,
+          )}
+          <p class="cform__error" id="${id}-error" hidden></p>
+        </fieldset>`;
+}
+
+/** The thank-you page's path (config.thankYouPage), '' for none. */
+function thankYouPath(s, ctx) {
+  const link = s.config?.thankYouPage;
+  if (linkKind(link) !== 'page') return '';
+  const href = hrefOf(ctx, link, 'a form\'s "config.thankYouPage"');
+  return href === '#' ? '' : href;
 }
 
 export const form = {
@@ -136,7 +170,7 @@ export const form = {
         name: { type: 'words', label: 'Name (in the email; name, email, phone autofill)' },
         type: { type: 'select', label: 'Type', options: FIELD_TYPES, width: 'half' },
         required: { type: 'boolean', label: 'Required', width: 'half' },
-        options: { type: 'text', label: 'Choices (a Choice field; comma-separated)' },
+        options: { type: 'text', label: 'Choices (a Choice or Radio field; comma-separated)' },
       },
       item: { name: 'subject', type: 'text', label: 'Subject', placeholder: '', required: false },
     },
@@ -160,6 +194,7 @@ export const form = {
     'required',
     'invalid',
     'config.target',
+    'config.thankYouPage',
   ],
   config: [
     {
@@ -207,16 +242,25 @@ export const form = {
       else if (f.name === 'website') out.push(`${where}: "website" is taken (the spam trap)`);
       else if (seen.has(f.name)) out.push(`${where}: another field is called "${f.name}"`);
       seen.add(f.name);
-      if (!FIELD_TYPES.some(([t]) => t === f.type))
-        out.push(`${where}: "type" must be one of ${FIELD_TYPES.map(([t]) => t).join(', ')}`);
+      const allowed = FIELD_TYPES.map(([t]) => t).join(', ');
+      if (f.type === undefined) out.push(`${where}: "type" is missing: use one of ${allowed}`);
+      else if (!FIELD_TYPES.some(([t]) => t === f.type))
+        out.push(
+          `${where}: "type" ${JSON.stringify(f.type)} is not a field type: use one of ${allowed}`,
+        );
       if (f.required !== undefined && typeof f.required !== 'boolean')
         out.push(`${where}: "required" must be true or false`);
       for (const k of ['label', 'placeholder', 'options'])
         if (f[k] !== undefined && typeof f[k] !== 'string')
           out.push(`${where}: "${k}" must be a string`);
-      if (f.type === 'select' && !choices(f.options).length)
-        out.push(`${where}: a Choice field needs "options" (comma-separated)`);
+      if (HAS_OPTIONS.includes(f.type) && !choices(f.options).length)
+        out.push(`${where}: a "${f.type}" field needs "options" (comma-separated)`);
     });
+    const thanks = s.config?.thankYouPage;
+    if (thanks !== undefined && (linkProblem(thanks) || linkKind(thanks) !== 'page'))
+      out.push(
+        '"config.thankYouPage" must be a page: { "page": "pag-…" } (the page shown after a good send)',
+      );
     if (!list.some((f) => f.name === 'email' && f.type === 'email'))
       out.push('needs a field named "email" of type email: replies go there');
     return out;
@@ -228,13 +272,24 @@ export const form = {
     const email = ctx.site?.email;
     const turnstile = mode === 'function' && ctx.site?.forms?.turnstileSiteKey;
     const msg = (key) => ` data-${key}="${esc(s[key] ?? '')}"`;
+    const thanks = mode === 'email' ? '' : thankYouPath(s, ctx);
+    const label = (f, i) =>
+      html`<span ${widget.ed(['fields', i, 'label'])}>${esc(f.label || f.name)}</span>${f.required ? html`<span class="cform__req" aria-hidden="true"> *</span>` : ''}`;
     return html` <div class="formwidget">
       ${s.title ? html`<h2 class="formwidget__title" ${widget.ed('title')}>${esc(s.title)}</h2>` : ''}
       ${s.body ? html`<p class="formwidget__intro" ${widget.ed('body', 'multiline')}>${esc(s.body)}</p>` : ''}
-      <form class="cform" id="${id}" method="post" action="${esc(action)}"${mode === 'email' ? ' enctype="text/plain"' : ''} data-contact="${mode}"${msg('success')}${msg('error')}${msg('required')}${msg('invalid')}${msg('sending')}>
-        ${fields.map(
-          (f, i) => html`<div class="cform__field">
-          <label class="cform__label" for="${id}-${esc(f.name)}"><span ${widget.ed(['fields', i, 'label'])}>${esc(f.label || f.name)}</span>${f.required ? html`<span class="cform__req" aria-hidden="true"> *</span>` : ''}</label>
+      <form class="cform" id="${id}" method="post" action="${esc(action)}"${mode === 'email' ? ' enctype="text/plain"' : ''} data-contact="${mode}"${msg('success')}${msg('error')}${msg('required')}${msg('invalid')}${msg('sending')}${thanks ? ` data-thank-you-page="${esc(thanks)}"` : ''}>
+        ${fields.map((f, i) =>
+          f.type === 'radio'
+            ? radios(f, `${id}-${esc(f.name)}`, label(f, i))
+            : f.type === 'checkbox'
+              ? html`<div class="cform__field cform__field--checkbox">
+          ${input(f, `${id}-${esc(f.name)}`)}
+          <label class="cform__label" for="${id}-${esc(f.name)}">${label(f, i)}</label>
+          <p class="cform__error" id="${id}-${esc(f.name)}-error" hidden></p>
+        </div>`
+              : html`<div class="cform__field">
+          <label class="cform__label" for="${id}-${esc(f.name)}">${label(f, i)}</label>
           ${input(f, `${id}-${esc(f.name)}`)}
           <p class="cform__error" id="${id}-${esc(f.name)}-error" hidden></p>
         </div>`,
@@ -251,7 +306,8 @@ export const form = {
         ${
           mode === 'function'
             ? html`<input type="hidden" name="_success" value="${esc(s.success ?? '')}" />
-        <input type="hidden" name="_error" value="${esc(s.error ?? '')}" />`
+        <input type="hidden" name="_error" value="${esc(s.error ?? '')}" />${thanks ? html`
+        <input type="hidden" name="_thankYouPage" value="${esc(thanks)}" />` : ''}`
             : ''
         }
         ${turnstile ? html`<div class="cf-turnstile" data-sitekey="${esc(turnstile)}"></div>` : ''}

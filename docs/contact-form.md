@@ -2,9 +2,34 @@
 
 A **Contact form** widget (Add widget › Contact form; `src/widgets/form/index.js`): title,
 intro, its fields, the button and the messages are content. Each field: label, placeholder,
-name (what the email calls it; `name`, `email` and `phone` get the browser's autofill), type
-(text, email, phone, long text, choice), required, and a choice's options. A form needs a field
-named `email` of type email: replies go there. `checkContent` checks the fields.
+name (what the email calls it; `name`, `email` and `phone` get the browser's autofill), type,
+required, and a `select`'s or `radio`'s options (comma-separated). A form needs a field named
+`email` of type email: replies go there. `checkContent` checks the fields and names an unknown
+type.
+
+| `type`     | Shows                                   | Sends                                  |
+| ---------- | --------------------------------------- | -------------------------------------- |
+| `text`     | one line                                | the text                               |
+| `email`    | an email address (checked)              | the address                            |
+| `tel`      | a phone number                          | the number                             |
+| `textarea` | long text                               | the text                               |
+| `select`   | a dropdown of `options`                 | the chosen option                      |
+| `date`     | the browser's date picker               | the date as `YYYY-MM-DD`               |
+| `number`   | a number (whole numbers)                | the number                             |
+| `checkbox` | a box with its label beside it          | `yes` when checked; nothing when not   |
+| `radio`    | one button per option, under its label  | the chosen option; nothing when none   |
+
+A `date`, `checkbox` or `radio` has no placeholder. A **consent line** is a required `checkbox`
+whose `label` is the consent text; the form can't be sent until it is ticked. Write a placeholder
+label (`"Consent line (placeholder)"`) until the site's own wording is settled; never make up
+legal text. There is no file upload.
+
+**Thank-you page** (optional): `"config": {"thankYouPage": {"page": "pag-…"}}`. After a good
+send the visitor goes to that page instead of seeing the `success` message; without it nothing
+changes. It must be a page id (`config.redirect` is refused: use `config.thankYouPage`). The
+form's script goes there after the send; without JavaScript the function answers with a
+redirect there (an external endpoint without JavaScript shows its own page). An email-link form
+ignores it: the visitor's mail app sends, and the page stays as before.
 
 **Where it sends** (Site settings › Forms, `site.json` `forms`; a form can pick its own under
 "Sends to"):

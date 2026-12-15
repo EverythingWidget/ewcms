@@ -20,7 +20,8 @@
  * nothing, so bots learn nothing.
  *
  * Answers JSON ({ ok, error?, fields? }) to the page's script (Accept: application/json),
- * and a small HTML page to a form sent without JavaScript. The dev server runs the same
+ * and a small HTML page to a form sent without JavaScript; after a good send with
+ * _thankYouPage (a path on the site, the form's config.thankYouPage), a redirect there instead. The dev server runs the same
  * handler (src/functions/contact-dev.mjs), with a fetch that only logs.
  */
 
@@ -50,11 +51,15 @@ async function readBody(request) {
   return out;
 }
 
-/** The answer: JSON for the page's script, else a small page with a link back. */
-function answer(request, body, status, { message, page }) {
+const isSitePath = (p) => /^\/(?![\\/])/.test(p || '');
+
+/** The answer: JSON for the page's script, else the thank-you page or a small page with a link back. */
+function answer(request, body, status, { message, page, thankYouPage }) {
   if ((request.headers.get('accept') || '').includes('application/json'))
     return Response.json(body, { status });
-  const back = /^\/(?![\\/])/.test(page || '') ? page : '/';
+  if (body.ok && isSitePath(thankYouPage))
+    return new Response(null, { status: 303, headers: { location: thankYouPage } });
+  const back = isSitePath(page) ? page : '/';
   const text =
     message || (body.ok ? 'Thank you, your message was sent.' : 'Your message could not be sent.');
   return new Response(
@@ -79,7 +84,7 @@ export async function handleContact(
     return answer(request, { ok: false, error: 'unreadable' }, 400, {});
   }
   const reply = (body, status, message) =>
-    answer(request, body, status, { message, page: data._page });
+    answer(request, body, status, { message, page: data._page, thankYouPage: data._thankYouPage });
   const sent = () => reply({ ok: true }, 200, data._success);
   const failed = (body, status) => reply({ ok: false, ...body }, status, data._error);
 
