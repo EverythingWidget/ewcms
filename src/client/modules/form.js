@@ -5,10 +5,12 @@
  * <form>) without leaving the page. While sending, the button is disabled with a spinner;
  * the result goes to the role="status" line, which gets the focus. An email-link form opens
  * the visitor's mail app with the message filled in. Turnstile (a .cf-turnstile in the form)
- * loads Cloudflare's script on demand.
+ * loads Cloudflare's script on demand. With data-thank-you-page, a good send goes to that page
+ * instead of showing the success message.
  */
 import { CORE_STRINGS } from '../../render/strings.js';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WHOLE_NUMBER = /^-?\d+$/;
 const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let turnstileScript = null;
 
@@ -24,12 +26,25 @@ function loadTurnstile() {
   return turnstileScript;
 }
 
+/** A radio's group: the radios with its name. */
+const group = (form, el) =>
+  [...form.querySelectorAll('input[type="radio"]')].filter((r) => r.name === el.name);
+
+/** What an input sends: a checkbox "yes" when checked, a radio its group's checked option. */
+function valueOf(form, el) {
+  if (el.type === 'checkbox') return el.checked ? el.value : '';
+  if (el.type === 'radio') return group(form, el).find((r) => r.checked)?.value || '';
+  return el.value;
+}
+
 /** The problem with one input ('' when fine), in the section's words. */
 function problem(form, el) {
-  const value = el.value.trim();
+  const value = valueOf(form, el).trim();
   if (el.required && !value) return form.dataset.required || CORE_STRINGS.form.required;
   if (el.type === 'email' && value && !EMAIL.test(value))
     return form.dataset.invalid || CORE_STRINGS.form.invalid;
+  if (el.type === 'number' && value && !WHOLE_NUMBER.test(value))
+    return el.dataset.wholeNumber || CORE_STRINGS.form.wholeNumber;
   return '';
 }
 
@@ -37,7 +52,8 @@ function problem(form, el) {
 function mark(form, el) {
   const msg = problem(form, el);
   const out = document.getElementById(el.getAttribute('aria-describedby'));
-  el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  for (const one of el.type === 'radio' ? group(form, el) : [el])
+    one.setAttribute('aria-invalid', msg ? 'true' : 'false');
   if (out) {
     out.textContent = msg;
     out.hidden = !msg;
@@ -45,16 +61,21 @@ function mark(form, el) {
   return !msg;
 }
 
-/** mailto: with the fields as the body (an email-link form). */
+/** mailto: with the fields as the body (an email-link form), one line per field. */
 function mailto(form) {
-  const data = new FormData(form);
-  const body = [...form.querySelectorAll('.cform__input')]
-    .map(
-      (el) =>
-        `${el.labels?.[0]?.textContent.replace(/\s*\*$/, '') || el.name}: ${data.get(el.name) || ''}`,
-    )
+  const named = new Map();
+  for (const el of form.querySelectorAll('.cform__input'))
+    if (!named.has(el.name)) named.set(el.name, el);
+  const label = (el) =>
+    el
+      .closest('.cform__field')
+      ?.querySelector('.cform__label')
+      ?.textContent.replace(/\s*\*$/, '');
+  const body = [...named.values()]
+    .map((el) => `${label(el) || el.name}: ${valueOf(form, el)}`)
     .join('\n\n');
-  const subject = data.get('subject') || data.get('name') || '';
+  const value = (name) => (named.has(name) ? valueOf(form, named.get(name)) : '');
+  const subject = value('subject') || value('name');
   return `${form.action.split('?')[0]}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
@@ -116,7 +137,8 @@ function enhance(form) {
     }
     busy(false);
     if (widgetId !== null) window.turnstile?.reset(widgetId);
-    if (ok) {
+    if (ok && form.dataset.thankYouPage) window.location.href = form.dataset.thankYouPage;
+    else if (ok) {
       form.reset();
       inputs.forEach((el) => el.removeAttribute('aria-invalid'));
       if (time) time.value = String(Date.now());

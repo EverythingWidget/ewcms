@@ -20,8 +20,10 @@
  * nothing, so bots learn nothing.
  *
  * Answers JSON ({ ok, error?, fields? }) to the page's script (Accept: application/json),
- * and a small HTML page to a form sent without JavaScript. The dev server runs the same
- * handler (src/functions/contact-dev.mjs), with a fetch that only logs.
+ * and a small HTML page to a form sent without JavaScript; after a good send with
+ * _thankYouPage (a path on the site, the form's config.thankYouPage), a redirect there instead.
+ * _checkboxes: the form's checkbox names (a ticked one sends "yes"), which alone are no message.
+ * The dev server runs the same handler (src/functions/contact-dev.mjs), with a fetch that only logs.
  */
 
 export const MIN_SECONDS = 3;
@@ -50,11 +52,25 @@ async function readBody(request) {
   return out;
 }
 
-/** The answer: JSON for the page's script, else a small page with a link back. */
-function answer(request, body, status, { message, page }) {
+/** Is `p` a path on this site: "/…", with no whitespace, control character or backslash. */
+function isSitePath(p, request) {
+  // eslint-disable-next-line no-control-regex -- the characters browsers skip or headers refuse
+  if (typeof p !== 'string' || !/^\/(?![\\/])[^\s\\\u0000-\u001f\u007f-\u009f]*$/.test(p))
+    return false;
+  try {
+    return new URL(p, request.url).origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
+}
+
+/** The answer: JSON for the page's script, else the thank-you page or a small page with a link back. */
+function answer(request, body, status, { message, page, thankYouPage }) {
   if ((request.headers.get('accept') || '').includes('application/json'))
     return Response.json(body, { status });
-  const back = /^\/(?![\\/])/.test(page || '') ? page : '/';
+  if (body.ok && isSitePath(thankYouPage, request))
+    return new Response(null, { status: 303, headers: { location: thankYouPage } });
+  const back = isSitePath(page, request) ? page : '/';
   const text =
     message || (body.ok ? 'Thank you, your message was sent.' : 'Your message could not be sent.');
   return new Response(
@@ -79,7 +95,7 @@ export async function handleContact(
     return answer(request, { ok: false, error: 'unreadable' }, 400, {});
   }
   const reply = (body, status, message) =>
-    answer(request, body, status, { message, page: data._page });
+    answer(request, body, status, { message, page: data._page, thankYouPage: data._thankYouPage });
   const sent = () => reply({ ok: true }, 200, data._success);
   const failed = (body, status) => reply({ ok: false, ...body }, status, data._error);
 
@@ -91,12 +107,14 @@ export async function handleContact(
   }
 
   const fields = Object.entries(data).filter(([k]) => !INTERNAL(k));
+  const checkboxes = String(data._checkboxes || '').split(',');
   const problems = {};
   const email = (data.email || '').trim();
   if (!EMAIL.test(email) || email.length > 254) problems.email = 'invalid';
   if (fields.length > MAX_FIELDS) problems._form = 'too many fields';
   for (const [k, v] of fields) if (v.length > MAX_LENGTH) problems[k] = 'too long';
-  if (!fields.some(([k, v]) => k !== 'email' && v.trim())) problems._form = 'empty';
+  if (!fields.some(([k, v]) => k !== 'email' && !checkboxes.includes(k) && v.trim()))
+    problems._form = 'empty';
   if (Object.keys(problems).length) return failed({ error: 'invalid', fields: problems }, 400);
 
   if (env.TURNSTILE_SECRET_KEY) {
