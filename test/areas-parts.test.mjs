@@ -2,7 +2,7 @@
 // holds only pages. The real AreaList and PagesList mounted (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { AREAS, EDIT_PANELS, areaOf, opensIn, panelForTarget, partOf } from '../src/editor/areas.js';
+import { EDIT_PANELS, areaOf, menuOf, opensIn, panelForTarget, partOf } from '../src/editor/areas.js';
 import { routed } from './helpers/routed.mjs';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 
@@ -60,7 +60,7 @@ function show(Component, actions) {
 }
 
 test('the areas list has Pages, Header and Footer, each a panel; the part areas are the edit panels', () => {
-  const ids = AREAS.map((a) => a.id);
+  const ids = menuOf('structure').map((a) => a.id);
   assert.deepEqual(ids.slice(0, 3), ['pages', 'header', 'footer']);
   for (const id of ['header', 'footer']) {
     assert.equal(opensIn(areaOf(id)), 'panel');

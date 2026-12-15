@@ -1,10 +1,8 @@
 <script>
-  import { tick, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import Field from '../fields/Field.svelte';
   import Button from '../controls/Button.svelte';
-  import ListItemRow from '../controls/ListItemRow.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
-  import BackHead from '../shell/BackHead.svelte';
   import ColorElement from '../fields/ColorElement.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { THEME } from '../../../render/files.js';
@@ -22,7 +20,6 @@
   import { isTypeSpecimen } from '../../../render/layout/type-specimen.js';
   import { LINE_STYLES } from '../../../render/text.js';
   import { isObject } from '../../../render/is.js';
-  import { swapView } from '../../lib/slide.js';
   import {
     CONTAINED_MIN,
     containedOf,
@@ -34,37 +31,17 @@
   } from '../../../render/layout/space.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { helpId } from '../../lib/help-texts.js';
+  import { areaOf } from '../../areas.js';
 
   let { live, bridge, actions } = $props();
 
-  const THEME_ELEMENTS = [
-    { id: 'color', icon: 'droplet', name: 'Color', sub: 'Palette and role colors' },
-    { id: 'typography', icon: 'font', name: 'Typography', sub: 'Fonts and text styles' },
-    { id: 'layout', icon: 'table-columns', name: 'Layout', sub: 'Contained width and section space' },
-  ];
-  const element = $derived(THEME_ELEMENTS.some((p) => p.id === ui.themeElement) ? ui.themeElement : '');
-  const elementInfo = $derived(THEME_ELEMENTS.find((p) => p.id === element));
-  let body = $state();
-  let shownElement = untrack(() => element);
+  const element = $derived(
+    areaOf('theme').at.subs.includes(ui.themeElement) ? ui.themeElement : '',
+  );
+  // Theme is a main menu heading, not a screen: with no element the panel is the main menu
   $effect.pre(() => {
-    const next = element;
-    untrack(() => {
-      if (next === shownElement || !body) return void (shownElement = next);
-      const dir = next ? 1 : -1;
-      shownElement = next;
-      const play = swapView(body.parentElement, body);
-      tick().then(() => play(dir));
-    });
+    if (!element) untrack(() => actions.setPanel('areas'));
   });
-  function showElement(id) {
-    ui.themeElement = id;
-    queueMicrotask(() => document.querySelector('.app__body')?.scrollTo(0, 0));
-  }
-  function backToTheme() {
-    if (element === 'typography') actions.showSpecimen(false);
-    ui.themeElement = '';
-    queueMicrotask(() => document.querySelector('.app__body')?.scrollTo(0, 0));
-  }
 
   const theme = () => live.get(THEME, '') || {};
   function set(key, value) {
@@ -200,32 +177,10 @@
   }
 </script>
 
-<section class="app__body" aria-label="Theme" bind:this={body}>
-  {#if !element}
-    <AreaHead id="theme" {actions} />
-    <ul class="theme-panel__areas">
-      {#each THEME_ELEMENTS as s (s.id)}
-        <li>
-          <ListItemRow
-            icon={s.icon}
-            name={s.name}
-            meta={s.sub}
-            go
-            data-theme-element={s.id}
-            onclick={() => showElement(s.id)}
-          />
-        </li>
-      {/each}
-    </ul>
-  {:else}
+<section class="app__body" aria-label="Theme">
+  {#if element}
     <div class="theme-panel__head">
-      <BackHead
-        backLabel="Back to Theme"
-        backTitle="Back to Theme"
-        title={elementInfo.name}
-        onback={backToTheme}
-      >
-        <span class="theme-panel__head-to">Theme</span>
+      <AreaHead id={element} {actions}>
         {#snippet trailing()}
           {#if element === 'color'}
             <InfoHelp label="About Color" help="color" />
@@ -233,7 +188,7 @@
             <InfoHelp label="About Typography" help="typography" />
           {/if}
         {/snippet}
-      </BackHead>
+      </AreaHead>
     </div>
 
     {#if element === 'color'}
@@ -378,13 +333,6 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .theme-panel__areas {
-    @include stack(var(--space-1));
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .theme-panel__head {
     position: sticky;
     top: -12px;
@@ -392,11 +340,6 @@
     margin: -12px 0 var(--space-1);
     padding: 12px 0 4px;
     background: var(--c-surface);
-  }
-
-  .theme-panel__head-to {
-    @include ellipsis;
-    color: var(--c-text-quiet);
   }
 
   .theme-panel__element {

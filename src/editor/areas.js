@@ -8,7 +8,53 @@ export const COMING_SOON = 'Coming soon';
 //   field  the ui state its sub-place lives in (a path into `ui`), subs the names it takes
 //   start  the sub-place shown when `at` names none (never written), free: any one name (a library animation)
 // Media, Sources and About are windows, not places: the dialogs of dialogs.svelte.js name those.
+// `group` is the main menu heading an area sits under (GROUPS), null for the rows below the groups.
+// `opens.at` is a place of another area (Color opens the Theme panel on `theme/color`);
+// `menu: false` is a panel with no row of its own (Theme: its rows are Color, Typography and Layout).
+export const GROUPS = [
+  { id: 'theme', label: 'Theme' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'site', label: 'Site' },
+];
+
 export const AREAS = [
+  {
+    id: 'color',
+    label: 'Color',
+    icon: 'droplet',
+    subtitle: () => 'Palette and role colors',
+    group: 'theme',
+    status: 'ready',
+    opens: { at: 'theme/color' },
+  },
+  {
+    id: 'typography',
+    label: 'Typography',
+    icon: 'font',
+    subtitle: () => 'Fonts and text styles',
+    group: 'theme',
+    status: 'ready',
+    opens: { at: 'theme/typography' },
+  },
+  {
+    id: 'layout',
+    label: 'Layout',
+    icon: 'table-columns',
+    subtitle: () => 'Contained width and section space',
+    group: 'theme',
+    status: 'ready',
+    opens: { at: 'theme/layout' },
+  },
+  {
+    id: 'animations',
+    label: 'Animations',
+    icon: 'play',
+    subtitle: () => 'Timing, library and page entrance',
+    at: { name: 'animations', field: 'library.name', free: true },
+    group: 'theme',
+    status: 'ready',
+    opens: { panel: () => import('./svelte/animations/AnimationsPanel.svelte') },
+  },
   {
     id: 'pages',
     label: 'Pages',
@@ -21,6 +67,7 @@ export const AREAS = [
       subs: ['sections', 'motion', 'style'],
       start: 'sections',
     },
+    group: 'structure',
     status: 'ready',
     opens: { panel: () => import('./svelte/content/ContentPanel.svelte') },
   },
@@ -35,6 +82,7 @@ export const AREAS = [
       subs: ['menu', 'elements', 'style'],
       start: 'menu',
     },
+    group: 'structure',
     status: 'ready',
     part: 'header',
     opens: { panel: () => import('./svelte/content/ContentPanel.svelte') },
@@ -45,15 +93,37 @@ export const AREAS = [
     icon: 'window-minimize',
     subtitle: () => 'Its sections and widgets',
     at: { name: 'footer' },
+    group: 'structure',
     status: 'ready',
     part: 'footer',
     opens: { panel: () => import('./svelte/content/ContentPanel.svelte') },
+  },
+  {
+    id: 'templates',
+    label: 'Templates',
+    icon: 'table-cells-large',
+    subtitle: (n) => plural(n.templates ?? 0, 'template'),
+    at: { name: 'templates' },
+    group: 'structure',
+    status: 'ready',
+    opens: { panel: () => import('./svelte/templates/TemplatesPanel.svelte') },
+  },
+  {
+    id: 'site-settings',
+    label: 'Site settings',
+    icon: 'gear',
+    subtitle: () => 'Name, SEO, forms and redirects',
+    at: { name: 'site-settings' },
+    group: 'site',
+    status: 'ready',
+    opens: { panel: () => import('./svelte/site-settings/SiteSettingsPanel.svelte') },
   },
   {
     id: 'media',
     label: 'Media',
     icon: 'images',
     subtitle: (n) => plural(n.images ?? 0, 'image'),
+    group: 'site',
     status: 'ready',
     opens: {
       window: async () => {
@@ -70,50 +140,16 @@ export const AREAS = [
     label: 'Sources',
     icon: 'database',
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
+    group: 'site',
     status: 'ready',
     opens: { window: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openSources() },
-  },
-  {
-    id: 'theme',
-    label: 'Theme',
-    icon: 'palette',
-    subtitle: () => 'Color, typography and layout',
-    at: { name: 'theme', field: 'themeElement', subs: ['color', 'typography', 'layout'] },
-    status: 'ready',
-    opens: { panel: () => import('./svelte/theme/ThemePanel.svelte') },
-  },
-  {
-    id: 'templates',
-    label: 'Templates',
-    icon: 'table-cells-large',
-    subtitle: (n) => plural(n.templates ?? 0, 'template'),
-    at: { name: 'templates' },
-    status: 'ready',
-    opens: { panel: () => import('./svelte/templates/TemplatesPanel.svelte') },
-  },
-  {
-    id: 'animations',
-    label: 'Animations',
-    icon: 'play',
-    subtitle: () => 'Timing, library and page entrance',
-    at: { name: 'animations', field: 'library.name', free: true },
-    status: 'ready',
-    opens: { panel: () => import('./svelte/animations/AnimationsPanel.svelte') },
-  },
-  {
-    id: 'site-settings',
-    label: 'Site settings',
-    icon: 'gear',
-    subtitle: () => 'Name, SEO, forms and redirects',
-    at: { name: 'site-settings' },
-    status: 'ready',
-    opens: { panel: () => import('./svelte/site-settings/SiteSettingsPanel.svelte') },
   },
   {
     id: 'history',
     label: 'History',
     icon: 'clock-rotate-left',
     subtitle: () => 'Past publishes',
+    group: null,
     status: 'soon',
     opens: null,
   },
@@ -124,12 +160,25 @@ export const AREAS = [
     subtitle: ({ update: u } = {}) =>
       u?.available ? `Update to ${u.latest}` : u?.current ? `ewcms ${u.current}` : 'ewcms',
     highlight: (n) => !!n.update?.highlighted,
+    group: null,
     status: 'ready',
     opens: { window: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openAbout() },
   },
+  {
+    id: 'theme',
+    label: 'Theme',
+    group: 'theme',
+    menu: false,
+    status: 'ready',
+    at: { name: 'theme', field: 'themeElement', subs: ['color', 'typography', 'layout'] },
+    opens: { panel: () => import('./svelte/theme/ThemePanel.svelte') },
+  },
 ];
 
-export const opensIn = (a) => (a?.opens?.panel ? 'panel' : a?.opens?.window ? 'window' : null);
+export const opensIn = (a) =>
+  a?.opens?.panel ? 'panel' : a?.opens?.window ? 'window' : a?.opens?.at ? 'place' : null;
+
+export const menuOf = (group) => AREAS.filter((a) => a.group === group && a.menu !== false);
 
 
 export const EDIT_PANEL = 'pages';
