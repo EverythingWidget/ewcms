@@ -878,10 +878,13 @@ after each page change (the site moves between pages without a reload; the page 
 
 The script, in `customCode.bodyEnd` of `content/site.json`: find `#reviews`; if it is
 there and still empty, add the vendor's element and script to it. Run this on load and on
-`router:navigated`. Set `"needsConsent": false` on this slot. The key is required (true or false), and leaving it
-out is a check error. Don't turn on **Needs consent**: consent code runs only
-after the visitor accepts, which can be after the page has loaded and after
-`router:navigated` has fired, so a listener added then misses them and the script never runs.
+`router:navigated`. The `needsConsent` key is required (true or false), and leaving it out is
+a check error. Set `"needsConsent": false` only if the widget sets no cookies; if it sets
+cookies, set `"needsConsent": true`. Consent code runs only after the visitor accepts, which
+can be after the page has loaded and after `router:navigated` has fired, so a script that
+waits for either of them misses them and never runs. With **Needs consent** on, the small
+script must therefore look for `#reviews` once when it starts (the page may already be
+showing), not only on `router:navigated`.
 The script finds its section by the id made from the section's `name`, so renaming the
 section breaks it without an error: renaming "Reviews" to "Reviews & ratings" builds
 `id="reviews-ratings"`, the script finds no `#reviews`, and `ewcms check` still passes. Keep
