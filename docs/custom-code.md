@@ -25,8 +25,11 @@ A widget script for one page only (Salonized reviews and the like) goes here too
 site-wide script that fills its mount element only where the page has one: a section's
 `name` is that section's HTML `id` on the published page. The site changes pages without a
 reload, so run it on load and on `router:navigated` ([agents.md](agents.md#moving-a-site-from-squarespace)).
-Leave it without **Needs consent**: consent code runs only after the visitor accepts, which
-can be after the page has loaded and after `router:navigated` has fired. The id is made from
+Leave it without **Needs consent** (`"needsConsent": false`) only if the widget sets no
+cookies; if it sets cookies, turn **Needs consent** on (`"needsConsent": true`). Consent code
+runs only after the visitor accepts, which can be after the page has loaded and after
+`router:navigated` has fired, so the script must then look for its mount element once when it
+starts, not only on `router:navigated`. The id is made from
 the section's `name` (`"Reviews"` is `id="reviews"`, `"Reviews & ratings"` is
 `id="reviews-ratings"`), so renaming the section stops the script without an error, and
 `ewcms check` still passes.
