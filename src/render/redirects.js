@@ -247,7 +247,7 @@ export function buildRedirects(list, paths) {
   const kept = list.filter((r) => {
     if (paths.has(pathKey(r.from))) {
       warnings.push(
-        `${r.from} is a page: its redirect is left out (remove it in Site settings > Redirects)`,
+        `${r.from} is a page: its redirect is left out (remove it in Site settings › Redirects)`,
       );
       return false;
     }
@@ -267,7 +267,7 @@ export function buildRedirects(list, paths) {
           );
         chain.forEach((p) => looped.add(p));
       } else if (!looped.has(pathKey(r.from)))
-        problems.push(`${at(r)}: there is no page ${r.to}: redirect to a page that exists, or remove it (Site settings > Redirects)`);
+        problems.push(`${at(r)}: there is no page ${r.to}: redirect to a page that exists, or remove it (Site settings › Redirects)`);
     }
     return true;
   });

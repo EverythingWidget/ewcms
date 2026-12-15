@@ -185,7 +185,7 @@ export function imageOf(ctx, src) {
   }
   if (!ctx.site?.mediaUrl)
     warnProblem(
-      `image "${src}" is in R2, but no Images address is set: set "mediaUrl" in site.json (Site settings > Images)`,
+      `image "${src}" is in R2, but no Images address is set: set "mediaUrl" in site.json (Site settings › Images)`,
       'images',
     );
   return {

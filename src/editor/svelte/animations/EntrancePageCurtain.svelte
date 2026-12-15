@@ -43,7 +43,7 @@
       unsaved={live.changed(page.file, page.ptr)}
     >
       {#snippet tip()}<b>Curtain</b>: a panel that covers the screen while a visitor goes from one
-        page to the next. <b>Site default</b> uses the site’s curtain (Animations > Page entrance),
+        page to the next. <b>Site default</b> uses the site’s curtain (Animations › Page entrance),
         <b>Off</b> skips it on this page: a page fade instead.{/snippet}
       <SegmentedControl
         label="Curtain on this page"
