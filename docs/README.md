@@ -6,6 +6,7 @@ the commands and the workspace.
 | Doc | What it covers |
 | --- | -------------- |
 | [architecture.md](architecture.md) | How the parts fit, words, site config, file map |
+| [agents.md](agents.md) | The agent guide: build a site by editing the JSON, `ewcms check` |
 | [build.md](build.md) | Dev render, prerender to static HTML, the client router and page transitions |
 | [content.md](content.md) | Content files, content shape, ids, sources and their schemas |
 | [layout.md](layout.md) | Sections, the square grid, free widgets and links, real rows, phones, text sizes, type scale |
