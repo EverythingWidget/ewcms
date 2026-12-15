@@ -11,8 +11,7 @@ the markup again.
    options, a dropdown, a note, a window: it is already a component.
 2. **A second copy of a pattern means extracting it into the component first**, in the same
    change, then using it. Never add a "just this once" copy.
-3. **Every cleanup ships a guard test** (`test/field-unify.test.mjs`, `segmented-unify.test.mjs`,
-   `switch-unify.test.mjs`): no other file makes that markup or styles that look.
+3. **Every cleanup ships a guard test** (`test/single-source.test.mjs`): no other file makes that markup or styles that look.
 4. **Nothing moves.** A migration keeps the look pixel for pixel; screenshot before and after
    (`bun run mock -- <name>`, `sandbox/MOCKUP-PROTOCOL.md`) and say what changed if anything must.
 5. This list can't go stale: `test/building-blocks.test.mjs` fails when a component that three or
@@ -40,7 +39,7 @@ the markup again.
   picker's hex and channels, the slider's number box, the slug, the properties input). `as` is
   `input` (default), `textarea` or `div` (contenteditable). `invalid` marks it, `bind:value` and
   `bind:element` bind the value and the element, `attach={[…]}` takes the attachments a caller
-  would put on the element. Guard: `test/input-unify.test.mjs`.
+  would put on the element. Guard: `test/single-source.test.mjs`.
 
   ```svelte
   <script>import Input from './controls/Input.svelte';</script>
@@ -69,7 +68,7 @@ the markup again.
   <SegmentedControl label="Columns" options={COLUMNS} value={cols} onchange={setCols} />
   <SegmentedControl mode="buttons" variant="hset" label="Layer" options={LAYER_ACTIONS} />
   ```
-- **A choice of 2–5 options, each a thumbnail with its label under it**: `ThumbChoice.svelte`, a Field control (put it in Field's `children`) built on `SegmentedControl` (variant `thumbs`: separate tiles, a ring on the picked one; the same picking, keyboard and radio roles). The caller draws each thumbnail with the `thumb` snippet `(option) => …`. `disabled`: quiet colours, no clicks, no opacity. Used by the cookie banner's Style. Guard: `test/thumb-choice.test.mjs`. `<ThumbChoice label="Style" options={STYLES} value={style} onchange={setStyle}>{#snippet thumb(o)}<svg …>{/snippet}</ThumbChoice>`
+- **A choice of 2–5 options, each a thumbnail with its label under it**: `ThumbChoice.svelte`, a Field control (put it in Field's `children`) built on `SegmentedControl` (variant `thumbs`: separate tiles, a ring on the picked one; the same picking, keyboard and radio roles). The caller draws each thumbnail with the `thumb` snippet `(option) => …`. `disabled`: quiet colours, no clicks, no opacity. Used by the cookie banner's Style. `<ThumbChoice label="Style" options={STYLES} value={style} onchange={setStyle}>{#snippet thumb(o)}<svg …>{/snippet}</ThumbChoice>`
   ```svelte
   <script>import ThumbChoice from './controls/ThumbChoice.svelte';</script>
   <ThumbChoice label="Style" options={STYLES} value={style} onchange={setStyle}>
@@ -116,7 +115,7 @@ the markup again.
   <script>import ErrorRow from './controls/ErrorRow.svelte';</script>
   <ErrorRow message={msg} />
   ```
-- **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.field__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 20px. A card or row delete confirm is a normal Cancel, then the shared danger Button with the text Delete, and it opens with the focus on Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/button-unify.test.mjs`.
+- **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.field__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 20px. A card or row delete confirm is a normal Cancel, then the shared danger Button with the text Delete, and it opens with the focus on Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/single-source.test.mjs`.
   ```svelte
   <script>import Button from './controls/Button.svelte';</script>
   <Button variant="primary" label="Publish" onclick={publish} />
@@ -194,7 +193,7 @@ the markup again.
   <script>import NewSourceForm from './sources/NewSourceForm.svelte';</script>
   <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
   ```
-- **A page row (the flat Pages list, the header menu tree)**: `PageRow.svelte`. The 48px warm row (`--c-page-card`): a lead (`grip` or `pin`), the name over its path, `home` (a house), `unsaved` (the dot), then its buttons (`children`, faded by `row-actions`). `compact` is the 32px row of the menu tree (11/10px text, `--radius-md`). `before` / `after` snippets put an icon or a tag around the name. A list's drop line is the `drop-line` mixin (`drop`: `ld.dropAt(j)`). No other file makes `.page-row` markup or its look (`test/page-row-unify.test.mjs`).
+- **A page row (the flat Pages list, the header menu tree)**: `PageRow.svelte`. The 48px warm row (`--c-page-card`): a lead (`grip` or `pin`), the name over its path, `home` (a house), `unsaved` (the dot), then its buttons (`children`, faded by `row-actions`). `compact` is the 32px row of the menu tree (11/10px text, `--radius-md`). `before` / `after` snippets put an icon or a tag around the name. A list's drop line is the `drop-line` mixin (`drop`: `ld.dropAt(j)`). No other file makes `.page-row` markup or its look (`test/single-source.test.mjs`).
   ```svelte
   <script>import PageRow from './content/PageRow.svelte';</script>
   <PageRow el="div" compact lead="grip" title="About" path="/about/" ondblopen={openIt} />
@@ -223,7 +222,7 @@ the markup again.
   goneIfEmpty: ['label', 'config.link'], // src/widgets/button/index.js
   ```
 
-- **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.page-row`), WidgetRow (`.widget-row__card`, Replay), ListItemRow (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/row-actions.test.mjs`.
+- **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.page-row`), WidgetRow (`.widget-row__card`, Replay), ListItemRow (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/single-source.test.mjs`.
 
   ```scss
   @use '../styles/mixins' as *;
@@ -257,7 +256,7 @@ the markup again.
   imageName(key, imageKeys(media)); // "01.jpg"
   ```
 
-- **Busy: a spinner for something that hasn't taken effect yet** (an upload's sizes being made, the preview still loading): `BusyIndicator.svelte`. Spinner only, no text beside it; a disabled action that depends on it gets its reason as a `title` tooltip. `overlay` puts it over its positioned parent (a Media tile, an image thumbnail), `size="lg"` is 24px (16px by default). Its look is `src/editor/styles/_busy.scss`, which the preview iframe gets too for the spinner over a busy image there. One word for the concept: "busy" (`media.busy`: image keys whose sizes are still being made, with the upload's local copy as the value). Guard: `test/busy-unify.test.mjs`.
+- **Busy: a spinner for something that hasn't taken effect yet** (an upload's sizes being made, the preview still loading): `BusyIndicator.svelte`. Spinner only, no text beside it; a disabled action that depends on it gets its reason as a `title` tooltip. `overlay` puts it over its positioned parent (a Media tile, an image thumbnail), `size="lg"` is 24px (16px by default). Its look is `src/editor/styles/_busy.scss`, which the preview iframe gets too for the spinner over a busy image there. One word for the concept: "busy" (`media.busy`: image keys whose sizes are still being made, with the upload's local copy as the value). Guard: `test/single-source.test.mjs`.
   ```svelte
   import BusyIndicator from './shell/BusyIndicator.svelte';
   <BusyIndicator overlay size="lg" />

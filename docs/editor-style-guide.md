@@ -200,7 +200,7 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
 ## Buttons
 
 `Button.svelte` is every action button. A raw `<button>` is allowed only inside a control
-(allowlist with reasons in `test/button-unify.test.mjs`: tabs, segments, grips, tiles, the
+(allowlist with reasons in `test/single-source.test.mjs`: tabs, segments, grips, tiles, the
 caret, crumbs…, 26 files).
 
 | Look (`variant`) | Look | Where (files) |
@@ -319,7 +319,7 @@ Before #63 there were 11+ combinations:
   dropdown row the solid `--c-dropdown-on`.
 
 - **⚑ Variants: row components.** Five components draw a row (`PageRow`, `ListItemRow`,
-  `WidgetRow`, `ListField`, `ImageList`). `test/button-unify.test.mjs` says WidgetRow is "out of
+  `WidgetRow`, `ListField`, `ImageList`). `test/single-source.test.mjs` says WidgetRow is "out of
   scope", and building-blocks.md says ListField "can use the same chrome later".
 - **⚑ Variants: row radius.** `lg` (page and list rows) vs `md` (widget rows).
 - **⚑ Variants: colour well** (building-blocks, "In progress: two systems still"). `ColorSlot`
@@ -452,7 +452,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
 
 ## Motion
 
-- Every transition uses a `--dur-*` token (guard `test/dur-tokens.test.mjs`). Opening and closing
+- Every transition uses a `--dur-*` token (guard `test/single-source.test.mjs`). Opening and closing
   uses GSAP `grow` with `--dur-base` (Collapsible, ErrorRow, cards).
 - Pane changes slide (`lib/slide.js`, `--dur-base`, with a `--dur-fast` crossfade at the end).
   Lists with details (Sources) slide the detail in below 640px (`ExplorerSplit`).
