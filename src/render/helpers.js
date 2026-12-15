@@ -131,8 +131,9 @@ export const pad = (n, len = 2) => String(n).padStart(len, '0');
 /** Is this an external (absolute http) URL? */
 export { isExternal };
 
+export const NEW_TAB = ' target="_blank" rel="noopener"';
 /** Attributes for links that leave the site. */
-export const extAttrs = (url) => (isExternal(url) ? ' target="_blank" rel="noopener"' : '');
+export const extAttrs = (url) => (isExternal(url) ? NEW_TAB : '');
 
 /**
  * URL of an image in the content. `src` is one of:

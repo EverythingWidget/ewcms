@@ -1,11 +1,15 @@
-// Space between sections, in grid rows (F90): site-wide only, theme.json layout.sectionSpace /
-// layout.sectionSpacePhone (Theme › Layout).
+// Space between sections, in grid rows (F90): above, site-wide only, theme.json
+// layout.sectionSpace / layout.sectionSpacePhone (Theme › Layout); below, a section's own
+// spaceBelow (#160).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkLayout, layoutVars } from '../src/render/layout/contain.js';
 import * as layout from '../src/render/layout/index.js';
+import { parseHTML } from 'linkedom';
+import { checkContent } from '../src/render/validate.js';
 
-const { clampSpaceRows, sectionVars, siteSectionSpaceOf, siteSectionSpacePhoneOf } = layout;
+const { clampSpaceRows, renderSections, sectionVars, siteSectionSpaceOf, siteSectionSpacePhoneOf } =
+  layout;
 const sec = (more = {}) => ({ id: 'sec-aaaa', widgets: [], ...more });
 
 test('unset is 0: a site without sectionSpace adds no space', () => {
@@ -42,12 +46,48 @@ test('layout.sectionSpace is a whole number of rows from 0 to 999', () => {
   assert.equal(clampSpaceRows(undefined), null);
 });
 
-test('the renderer ignores a section\'s sectionSpace: no --sspace / --msspace, nothing else changes', () => {
+test("the renderer ignores a section's sectionSpace: no --sspace / --msspace, nothing else changes", () => {
   assert.equal(sectionVars(sec()), '--rows:1;--mrows:1');
   for (const more of [{ sectionSpace: 8 }, { sectionSpace: 0 }, { sectionSpacePhone: 4 }])
     assert.equal(sectionVars(sec(more)), sectionVars(sec()));
   // the per-section helpers are gone too
-  for (const name of ['sectionSpaceOf', 'phoneSectionSpaceOf', 'hasOwnSectionSpace', 'hasOwnSectionSpacePhone'])
+  for (const name of [
+    'sectionSpaceOf',
+    'phoneSectionSpaceOf',
+    'hasOwnSectionSpace',
+    'hasOwnSectionSpacePhone',
+  ])
     assert.equal(layout[name], undefined, name);
 });
 
+// ---- a section's own space below (#160): section.spaceBelow, rows, default 0
+
+const page = (section) =>
+  checkContent('pages/pag-test.json', {
+    version: 1,
+    id: 'pag-test',
+    kind: 'page',
+    sections: [section],
+  });
+
+test('spaceBelow: that many rows under the section; left out or 0, nothing changes', () => {
+  assert.equal(sectionVars(sec({ spaceBelow: 6 })), '--rows:1;--mrows:1;--space-below:6');
+  assert.equal(sectionVars(sec({ spaceBelow: 0 })), sectionVars(sec()));
+  const { document } = parseHTML(
+    `<!doctype html><html><body>${renderSections({}, {}, 'pages/pag-test.json', [sec({ spaceBelow: 6 }), sec({ id: 'sec-bbbb' })])}</body></html>`,
+  );
+  const [first, second] = document.querySelectorAll('section');
+  assert.match(first.getAttribute('style'), /--space-below:6/);
+  assert.doesNotMatch(second.getAttribute('style'), /--space-below/);
+});
+
+test('check: spaceBelow is a whole number of rows from 0 to 999', () => {
+  assert.deepEqual(page(sec({ spaceBelow: 0 })), []);
+  assert.deepEqual(page(sec({ spaceBelow: 12 })), []);
+  for (const bad of [-1, 2.5, '8', 1000, null])
+    assert.match(
+      page(sec({ spaceBelow: bad })).join('\n'),
+      /section 1: "spaceBelow" must be a whole number of rows from 0 to 999/,
+      JSON.stringify(bad),
+    );
+});

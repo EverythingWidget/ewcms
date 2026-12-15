@@ -61,8 +61,11 @@ edge (`padding-top: var(--nav-h)`). `--nav-h` is the header's real height, measu
 - **Width**: `contained` (inside the side margins, `--pad`) or `full`.
 - **Off**: `enabled: false`: the public page leaves it out, the editor's preview renders it
   hidden.
-- **No space of its own** above or below: the space between sections is the site's (below).
-  More above one section is empty rows.
+- **Space below** (`spaceBelow`, 0–999 grid rows, default 0): padding under the section,
+  that many of its cells, the same count on phones (`--space-below`, `_layout.scss`). Use it
+  for room under a coloured section or above the footer instead of a spacer widget.
+- **No space above of its own**: the space between sections is the site's (below). More above
+  one section is empty rows.
 - **Background image** (`"background": { "image": "places/x/01.jpg", "size": "contain",
 "shade": 30, "place": "left top" }`, section pop-up Style tab;
   `src/render/layout/background.js`): `size` is `cover` (default), `contain` or `repeat` (tiles

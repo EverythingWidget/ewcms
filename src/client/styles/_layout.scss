@@ -34,6 +34,8 @@
   // space between sections: N rows of this section's cells, the site's (on :root).
   // The first visible page section overrides this with --nav-h alone (below).
   padding-top: calc(var(--section-space, 0) * var(--cell));
+  // its own space below (section.spaceBelow): N rows of its cells, on phones too
+  padding-bottom: calc(var(--space-below, 0) * var(--cell));
   scroll-margin-top: var(--header-h);
   &--full {
     --cell: calc(100vw / var(--cols));

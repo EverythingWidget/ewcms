@@ -25,6 +25,7 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-10: One content key name, `socialImage`, at site and page level. Why: match the "Social image" label. (#45)
 - 2026-12-10: A followed widget stores only its link and gap, never an absolute `row`. Why: moving a leader must not rewrite followers. (#56)
 - 2026-12-02: Header height is always in grid rows (`rows`, `rowsPhone`), with no px fallback. Why: the header grows with the window like sections do.
+- 2026-12-15: What an agent places or sizes is a JSON key with a documented default that `ewcms check` names: a section's `spaceBelow` (rows, default 0; the space above stays the site's), header.json `logoSize` (steps, not px) and a link's `newTab` (left out: only external links open in a new tab). No spacer widgets. Why: a fake spacer is content that lies about what it is. (#160)
 - 2026-12-11: A section background's size is the JSON key `size` (values cover, contain, repeat), and the editor row is labelled "Size". The old key `fit` is refused by `ewcms check`. Why: the key matches the label. Breaks existing content: fix it by hand, no migration before v1. (#19)
 
 ## Editor UI

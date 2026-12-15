@@ -100,7 +100,12 @@ Run the check after each step.
 - **Links** are objects that say what they point at: `{ "page": "pag-peop" }`,
   `{ "item": { "source": "people", "id": "noor-vermeer" } }` or
   `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`). Never a bare string
-  ([links.md](links.md)).
+  ([links.md](links.md)). A Button's link, a menu item and the CTA may add `"newTab": true`
+  (always a new tab) or `false` (never); left out, only an external (`http(s)://`) link opens
+  in one. The check refuses `newTab` on any other link.
+- **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0, the same count on
+  phones ([layout.md](layout.md#sections)). Use it, never a spacer widget (an empty or
+  non-breaking-space Text). The space above stays the site's `layout.sectionSpace`.
 - **Layout.** A widget without `layout` is full width at row 1. `layout.base` holds `col`,
   `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. With `size: "rows"`,
   `rows` is the height. With `size: "aspect"`, the height is the widget's width × `aspect`,
@@ -174,7 +179,8 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 ```
 
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name),
-`cta` (a button at the end of the menu: `show`, `label` and one link `page`, `item` or
+`logoSize` (`"small"` 22px, `"medium"` 30px or `"large"` 40px, for the logo image or the site
+name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button at the end of the menu: `show`, `label` and one link `page`, `item` or
 `href`), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows) and `menu` (where
 the menu sits) ([menu-and-footer.md](menu-and-footer.md)).
 
@@ -851,6 +857,9 @@ the name, or change the id in the script to match.
 | `"x" is not a theme setting (...)`                                   | remove the key, or rename it to one of the listed keys        |
 | `"enabled" is the default (true): leave it out`                      | delete that key                                               |
 | `"config.link" must be a link: { "page" }, { "item" } or { "href" }` | write the link as an object                                   |
+| `"newTab" works only on a Button's link, a menu item and the CTA`    | remove `newTab` from that link                                |
+| `"spaceBelow" must be a whole number of rows from 0 to 999 (...)`    | write a whole number, like `"spaceBelow": 6`                  |
+| `"logoSize" must be one of small, medium, large (...)`               | use one of the three steps, not px                            |
 | `"id" must be a widget id like "wdg-7qpa": it is too short (3, needs 4 to 12)` | give it an id: `wdg-` and 4 to 12 lowercase letters or digits; after the colon the message says why: missing, wrong prefix, too short, too long or bad characters |
 | `"name" must be a string`                                            | write the value as text in quotes                             |
 | `[{ "property": "name" }] now (not { "field" })`                     | replace `field` with `property`                               |

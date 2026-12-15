@@ -10,7 +10,14 @@
   import { editorName } from '../../lib/editor-name.js';
   import { sourceFile } from '../../../render/files.js';
   import { isSafeHref, linkKind, UNSAFE_HREF } from '../../../render/hrefs.js';
-  import { isBlank, LINK_MODES, linkOfText, modeOf, typedText } from '../../lib/link-mode.js';
+  import {
+    isBlank,
+    keepNewTab,
+    LINK_MODES,
+    linkOfText,
+    modeOf,
+    typedText,
+  } from '../../lib/link-mode.js';
 
   let {
     live,
@@ -91,7 +98,8 @@
   );
   // the property's help, then the mode's hint
   const help = $derived([ownHelp, modeHint].filter(Boolean).join(' '));
-  const typed = (v) => onvalue(linkOfText(mode, v, !!empty));
+  const store = (link) => onvalue(keepNewTab(link, value));
+  const typed = (v) => store(linkOfText(mode, v, !!empty));
 
   const pages = $derived(
     ui.pages.filter((p) => p.kind === 'page' && !p.items && p.pid && p.path !== '/404/'),
@@ -139,8 +147,8 @@
   function pick(v) {
     if (!v) return onvalue(undefined);
     const [k, a, b] = v.split(':');
-    if (k === 'page') onvalue({ page: a });
-    else if (k === 'item') onvalue({ item: { source: a, id: b } });
+    if (k === 'page') store({ page: a });
+    else if (k === 'item') store({ item: { source: a, id: b } });
     else if (k === 'property') onvalue([{ property: a }]);
   }
 
