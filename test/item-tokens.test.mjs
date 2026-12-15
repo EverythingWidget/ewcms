@@ -53,5 +53,6 @@ test("the defaults are today's cards: no box, 4px radius, 16px gap; paddings on 
 
 test('the shadow is one theme token for every item: no size steps', () => {
   assert.equal(root['--item-shadow'], '0 0 0 0 transparent');
-  for (const k of ['shadow-s', 'shadow-m', 'shadow-l']) assert.equal(root[`--item-${k}`], undefined, k);
+  for (const k of ['shadow-s', 'shadow-m', 'shadow-l'])
+    assert.equal(root[`--item-${k}`], undefined, k);
 });
