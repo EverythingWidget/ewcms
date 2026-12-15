@@ -16,6 +16,7 @@ import { hideMissing, missingState } from './missing.js';
 import { isSegments } from './segments.js';
 import { widgetItems } from './source.js';
 import { COLS, baseOf, phoneAreaOf, placeOf, setBase } from './grid.js';
+import { spaceBelowOf } from './space.js';
 import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
@@ -37,7 +38,13 @@ export {
   setPhone,
   storesRows,
 } from './grid.js';
-export { clampSpaceRows, siteSectionSpaceOf, siteSectionSpacePhoneOf, spaceRows } from './space.js';
+export {
+  clampSpaceRows,
+  siteSectionSpaceOf,
+  siteSectionSpacePhoneOf,
+  spaceBelowOf,
+  spaceRows,
+} from './space.js';
 export { linkOf, linkProblems, makesLoop, settledAreas } from './links.js';
 export {
   autoFollowLink,
@@ -159,10 +166,12 @@ export function sectionVars(s) {
   const m = phoneMinRowsOf(s);
   // (the space above it is the site's: --section-space / --section-space-phone on :root,
   // contain.js layoutVars; a section's old sectionSpace is ignored)
+  const below = spaceBelowOf(s);
   return (
     `--rows:${Math.max(rowsOf(s), min)};--mrows:${Math.max(phoneRowsOf(s), m)}` +
     (min ? `;--minrows:${min}` : '') +
     (m ? `;--mminrows:${m}` : '') +
+    (below ? `;--space-below:${below}` : '') +
     // its background image's shade, place and tile (./background.js)
     backgroundVars(s)
   );

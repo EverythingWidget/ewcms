@@ -18,6 +18,7 @@ import {
 } from './files.js';
 import { checkHeaderRows, HEADER_ROW_KEYS } from './header-rows.js';
 import { checkMenu } from './header-menu.js';
+import { logoSizeProblems } from './logo-size.js';
 import { roleColorsProblems } from './colors.js';
 import { BANNER_LOOK } from './consent.js';
 import { SITE_SLOTS, unbalancedProblems } from './custom-code.js';
@@ -182,18 +183,19 @@ function checkCustomCodeSlot(v, at) {
 }
 
 /** header.json's keys: its menu items, logo and cta, the role colors, its rows and the menu's place. */
-const HEADER_KEYS = ['header', 'logo', 'cta', 'roleColorsName', ...HEADER_ROW_KEYS, 'menu'];
+const HEADER_KEYS = ['header', 'logo', 'logoSize', 'cta', 'roleColorsName', ...HEADER_ROW_KEYS, 'menu'];
 
 /**
- * header.json: { header: [items], logo?, cta?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, all?, items?,
+ * header.json: { header: [items], logo?, logoSize?, cta?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, newTab?, all?, items?,
  * children? }. Items can have one level of children. Whether a page exists needs the routes: the
- * templates warn about that (header.js linkOf). "logo" is an image path; "cta" is
- * { show?, label?, page | item | href } — a button at the end of the menu.
+ * templates warn about that (header.js linkOf). "logo" is an image path, "logoSize" a step
+ * (logo-size.js); "cta" is { show?, label?, page | item | href, newTab? } — a button at the end of the menu.
  */
 function checkHeader(d) {
   const out = [
     ...unknownKeyProblems(d, HEADER_KEYS, 'header.json key'),
     ...optional(d, { header: 'array', logo: 'string', cta: 'object' }),
+    ...logoSizeProblems(d.logoSize),
   ];
   // its role colors (left out: the site's); the header's background options come later
   out.push(...roleColorsProblems(d.roleColorsName));
@@ -204,7 +206,7 @@ function checkHeader(d) {
   if (isObject(d.cta)) {
     out.push(...optional(d.cta, { show: 'boolean', label: 'string' }).map((p) => `cta: ${p}`));
     if (['page', 'item', 'href'].some((k) => d.cta[k] !== undefined)) {
-      const p = linkProblem(d.cta, ['show', 'label']);
+      const p = linkProblem(d.cta, ['show', 'label', 'newTab']);
       if (p) out.push(`cta: ${p}`);
     }
   }
@@ -212,13 +214,13 @@ function checkHeader(d) {
     if (!isObject(item)) return out.push(`${where} must be an object`);
     const name = `${where}${typeof item.label === 'string' ? ` ("${item.label}")` : ''}`;
     const bad = (msg) => out.push(`${name}: ${msg}`);
-    const ITEM_KEYS = ['label', 'page', 'item', 'href', 'all', 'items', 'children'];
+    const ITEM_KEYS = ['label', 'page', 'item', 'href', 'newTab', 'all', 'items', 'children'];
     const unknown = isObject(item) ? Object.keys(item).filter((k) => !ITEM_KEYS.includes(k)) : [];
     out.push(...unknownKeyProblems(item, ITEM_KEYS, 'header item key').map((p) => `${name}: ${p}`));
     // a misspelled "label" is the unknown key above, not a missing label
     if (typeof item.label !== 'string' && !unknown.some((k) => nearestKey(k, ['label'])))
       bad('needs a "label"');
-    const link = linkProblem(item, ['label', 'all', 'items', 'children', ...unknown]);
+    const link = linkProblem(item, ['label', 'newTab', 'all', 'items', 'children', ...unknown]);
     if (link) bad(link);
     out.push(...optional(item, { all: 'string', items: 'string' }).map((p) => `${name}: ${p}`));
     if (item.children === undefined) return;

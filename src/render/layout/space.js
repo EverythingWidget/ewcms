@@ -1,8 +1,9 @@
 /**
  * Space between sections, in grid rows. Not a px/rem token: a whole number of the
- * section's own cells (--cell). Site-wide only: theme.json layout.sectionSpace and
- * layout.sectionSpacePhone (Theme › Layout). A section has no space of its own (more above one section is empty
- * rows above its widgets).
+ * section's own cells (--cell). The space above is site-wide only: theme.json
+ * layout.sectionSpace and layout.sectionSpacePhone (Theme › Layout); more above one section is
+ * empty rows above its widgets. The space below is a section's own: `spaceBelow` (rows,
+ * default 0), the same row count on phones.
  *
  * Unset means 0 (existing pages stay put). On phones, an unset phone value uses the same
  * row count as the desktop value (not half). The first
@@ -20,6 +21,11 @@ export function spaceRows(v) {
 /** The site's desktop space (theme.json layout.sectionSpace), or 0 when unset. */
 export function siteSectionSpaceOf(theme) {
   return spaceRows(theme?.layout?.sectionSpace) ?? 0;
+}
+
+/** A section's space below (its `spaceBelow`), or 0 when unset. */
+export function spaceBelowOf(section) {
+  return spaceRows(section?.spaceBelow) ?? 0;
 }
 
 /**

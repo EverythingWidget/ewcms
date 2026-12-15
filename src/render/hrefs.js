@@ -10,10 +10,11 @@
  * property ([{ "property" }], layout/segments.js) resolves to that property's link: a source's
  * "link" property stores one of these three (or '' for none).
  * Menu items (header.json) are links too: { label, page | item | href, ... }.
+ * A Button's link, a menu item and the CTA may add "newTab" (newTabAttrs).
  */
 import { idWant, isId } from './layout/ids.js';
 import { isSlug } from './files.js';
-import { itemHref, warnOnce, warnProblem } from './helpers.js';
+import { NEW_TAB, extAttrs, itemHref, warnOnce, warnProblem } from './helpers.js';
 import { isObject } from './is.js';
 
 const KINDS = ['page', 'item', 'href'];
@@ -63,16 +64,22 @@ export const UNSAFE_HREF =
 export const linkKind = (v) =>
   isObject(v) ? (KINDS.filter((k) => v[k] !== undefined)[0] ?? null) : null;
 
+export const NEW_TAB_ONLY = '"newTab" works only on a Button\'s link, a menu item and the CTA';
+
 /**
  * What's wrong with the shape of a link (`v`: the link, or a menu item holding one): null when
- * fine. `extra`: other keys `v` may have (a menu item's label, children, ...).
+ * fine. `extra`: other keys `v` may have (a menu item's label, children, ...); "newTab" only where
+ * the link's <a> reads it (newTabAttrs).
  */
 export function linkProblem(v, extra = []) {
   if (!isObject(v)) return 'a link: { "page" }, { "item" } or { "href" }';
   const kinds = KINDS.filter((k) => v[k] !== undefined);
   if (kinds.length !== 1) return 'one of "page" (a page id), "item" ({ source, id }) or "href"';
   const others = Object.keys(v).filter((k) => !KINDS.includes(k) && !extra.includes(k));
+  if (others[0] === 'newTab') return NEW_TAB_ONLY;
   if (others.length) return `a link has no "${others[0]}"`;
+  if (v.newTab !== undefined && typeof v.newTab !== 'boolean')
+    return '"newTab" must be true (always a new tab) or false (never); left out, only an external link opens in one';
   if (kinds[0] === 'page' && !isId(v.page, 'pag')) return `"page" must be ${idWant('pag', v.page)}`;
   if (kinds[0] === 'item' && !(isObject(v.item) && isSlug(v.item.source) && isSlug(v.item.id)))
     return '"item" must be { "source": "<source>", "id": "<item id>" }';
@@ -81,6 +88,13 @@ export function linkProblem(v, extra = []) {
   if (kinds[0] === 'href' && isRelativeHref(v.href)) return RELATIVE_HREF;
   return null;
 }
+
+/**
+ * The target of a link's <a> (`href`: its URL): a new tab when its "newTab" is true, never when
+ * false; left out, only for an external URL.
+ */
+export const newTabAttrs = (link, href) =>
+  link?.newTab === true ? NEW_TAB : link?.newTab === false ? '' : extAttrs(href);
 
 /** A link property's stored value as a link: the link object, undefined for no link ('', null, undefined). */
 export const asLink = (v) => (v === undefined || v === null || v === '' ? undefined : v);

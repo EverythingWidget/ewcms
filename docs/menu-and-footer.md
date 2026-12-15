@@ -39,8 +39,13 @@ no `rows`: down to the header's bottom edge). Desktop only: a phone has the Menu
 **Beside the menu:**
 
 - `logo`: an image path in `media/`, shown instead of the site name.
+- `logoSize`: `"small"` (22px), `"medium"` (30px) or `"large"` (40px), the height of the logo
+  image or the size of the site name (`src/render/logo-size.js`, `--logo-size` on the logo).
+  Left out: the theme's `--logo-size` (22px unless the site's `tokens.scss` sets it).
 - `cta`: `{ "show", "label" }` plus one of `page`, `item` or `href`. It shows at the end
   of the nav pill and in the phone menu only when `show` is on and it has a label.
+- `newTab` on a menu item or the `cta`: `true` opens it in a new tab, `false` never; left
+  out, only an external link does ([links](links.md)).
 - `showOnly` on a List: see [list-widget.md](list-widget.md).
 - Social links: `site.json` `social` shows only its first two links, in the phone menu's
   footer; all of them go into the site's structured data. The desktop menu shows none.

@@ -35,7 +35,15 @@ import { CORE_STRINGS } from './strings.js';
 import { checkTheme } from './theme.js';
 import { checkSchema } from './schemas.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
-import { COLS, HEIGHTS, MAX_MIN_ROWS, WIDTHS, nameProblems, sectionAnchor } from './layout/index.js';
+import {
+  COLS,
+  HEIGHTS,
+  MAX_MIN_ROWS,
+  WIDTHS,
+  nameProblems,
+  sectionAnchor,
+  spaceRows,
+} from './layout/index.js';
 import { linkProblems } from './layout/links.js';
 import { isId, idWant } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
@@ -367,6 +375,8 @@ function checkSection(s, at) {
       bad('phone.rows.min', `a whole number of rows from 1 to ${MAX_MIN_ROWS}`);
   }
   if (s.width !== undefined && !WIDTHS.includes(s.width)) bad('width', WIDTHS.join(' or '));
+  if (s.spaceBelow !== undefined && spaceRows(s.spaceBelow) === null)
+    bad('spaceBelow', 'a whole number of rows from 0 to 999 (the space under the section)');
   out.push(...roleColorsProblems(s.roleColorsName).map((p) => `${where}: ${p}`));
   out.push(...backgroundProblems(s.background).map((p) => `${where}: ${p}`));
   if (s.enabled !== undefined && typeof s.enabled !== 'boolean') bad('enabled', 'true or false');
@@ -380,6 +390,7 @@ function checkSection(s, at) {
         'rows',
         'phone',
         'width',
+        'spaceBelow',
         'roleColorsName',
         'background',
         'enabled',
@@ -588,7 +599,7 @@ function checkWidget(widget, where) {
     // a list in config (List custom items): shape is the type's check(), not a string
     if (c.list) continue;
     if (c.type === 'link') {
-      const p = linkProblem(v);
+      const p = linkProblem(v, c.newTab ? ['newTab'] : []);
       if (p) bad(`config.${c.key}`, p);
       continue;
     }

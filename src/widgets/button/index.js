@@ -2,8 +2,8 @@
  * The built-in Button widget (button): a widget module like any custom one (../index.js has
  * the format), its default export the definition.
  */
-import { html, esc, extAttrs } from '../../render/helpers.js';
-import { hrefOf } from '../../render/hrefs.js';
+import { html, esc } from '../../render/helpers.js';
+import { hrefOf, newTabAttrs } from '../../render/hrefs.js';
 import { hasValue } from '../../render/is.js';
 
 /**
@@ -40,6 +40,8 @@ export const button = {
       key: 'link',
       label: 'Link',
       type: 'link',
+      // its "newTab" (src/render/hrefs.js newTabAttrs): true, false or left out (external only)
+      newTab: true,
       // the editor sets the link on its element as render() does (a span becomes a link and back)
       inPlace: { on: '.buttonwidget .btn', href: true },
       // in a template: a parts field (a property: {url}), off when it opens the item's page
@@ -87,7 +89,7 @@ export const button = {
     return html` <div class="buttonwidget${wrap}">
       ${
         href
-          ? html`<a class="btn glass" href="${esc(href)}" ${extAttrs(href)}>${label}</a>`
+          ? html`<a class="btn glass" href="${esc(href)}" ${newTabAttrs(s.config?.link, href)}>${label}</a>`
           : html`<span class="btn glass">${label}</span>`
       }
     </div>`;

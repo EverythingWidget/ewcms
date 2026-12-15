@@ -15,12 +15,15 @@
  * projects) by title and kind, linking to their spot on the item's page, or to their own site
  * when "linkOut" is on.
  *   "logo": an image path; when set it replaces the site name as the header's logo
- *   "cta": { "show", "label", "page" | "item" | "href" } — a button at the end of the nav pill
- *     and the phone menu, when show is on and it has a label
+ *   "logoSize": "small" | "medium" | "large" (../logo-size.js); left out, the theme's
+ *   "cta": { "show", "label", "page" | "item" | "href", "newTab" } — a button at the end of the
+ *     nav pill and the phone menu, when show is on and it has a label
+ * A menu item or the CTA with "newTab" true opens in a new tab, false never; left out, only an
+ * external link does (../hrefs.js newTabAttrs).
  * The menu and close labels are in strings.json "header". The title text (no logo) is
  * site.json "name".
  */
-import { asLink, hrefOf } from '../hrefs.js';
+import { asLink, hrefOf, newTabAttrs } from '../hrefs.js';
 import {
   html,
   esc,
@@ -42,6 +45,7 @@ import { HEADER, STRINGS, contentPath } from '../files.js';
 import { t } from '../strings.js';
 import { withRoleColors } from '../colors.js';
 import { menuOf, menuStyle } from '../header-menu.js';
+import { logoSizeStyle } from '../logo-size.js';
 
 /** A class list with header.json's role colors added (none picked: the site's). */
 const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);
@@ -128,8 +132,8 @@ const mmLinks = (ctx, items) =>
 /** A label, marked for the editor: path in header.json ['header', 0, 'label']. */
 const label = (path, text) => html`<span${ed(HEADER, path)}>${esc(text)}</span>`;
 
-/** The <a> attributes of a link: href, a new tab for external ones. */
-const hrefAttrs = (href) => `href="${esc(href)}"${extAttrs(href)}`;
+/** The <a> attributes of a link: href, and its target (`link`: its "newTab"; left out, external ones). */
+const hrefAttrs = (href, link) => `href="${esc(href)}"${newTabAttrs(link, href)}`;
 
 /** One top-level item of the nav pill. */
 function navItem(ctx, item, i) {
@@ -139,7 +143,7 @@ function navItem(ctx, item, i) {
   const children = item.children || [];
   const items = itemsOf(ctx, item);
   if (!children.length && !items)
-    return html`<a class="nav__item" ${hrefAttrs(href)}${own}>${label([...at, 'label'], item.label)}</a>`;
+    return html`<a class="nav__item" ${hrefAttrs(href, item)}${own}>${label([...at, 'label'], item.label)}</a>`;
   const id = `dd-${slugify(navPath(ctx, item) || item.label) || i}`;
   const section = [item, ...children]
     .map((c) => navPath(ctx, c))
@@ -147,7 +151,7 @@ function navItem(ctx, item, i) {
     .join(',');
   // "All photography →" at the top of the dropdown
   const all = item.all
-    ? html`<a class="dropdown__all" ${hrefAttrs(href)}>${label([...at, 'all'], item.all)} <span aria-hidden="true">→</span></a>
+    ? html`<a class="dropdown__all" ${hrefAttrs(href, item)}>${label([...at, 'all'], item.all)} <span aria-hidden="true">→</span></a>
             `
     : '';
   const body = children.length
@@ -157,7 +161,7 @@ function navItem(ctx, item, i) {
                 .map((c, j) => {
                   const sub = itemsOf(ctx, c);
                   return html`<div class="dropdown__col">
-                <a class="dropdown__head" ${hrefAttrs(linkOf(ctx, c))}>${label([...at, 'children', j, 'label'], c.label)}${sub ? html` <sup>${pad(sub.list.length)}</sup>` : ''}</a>
+                <a class="dropdown__head" ${hrefAttrs(linkOf(ctx, c), c)}>${label([...at, 'children', j, 'label'], c.label)}${sub ? html` <sup>${pad(sub.list.length)}</sup>` : ''}</a>
                 ${sub ? html`<ul>${ddLinks(ctx, sub)}</ul>` : ''}
               </div>`;
                 })
@@ -190,7 +194,8 @@ function logoMark(ctx) {
         img(ctx, src, { decorative: true, sizes: '200px', cls: 'header__logo-img', loading: 'eager', priority: true }),
       )
     : esc(site.name);
-  return html`<a class="header__logo" href="/" aria-label="${aria}">${inner}</a>`;
+  const size = logoSizeStyle(ctx.header?.logoSize);
+  return html`<a class="header__logo" href="/" aria-label="${aria}"${size ? ` style="${size}"` : ''}>${inner}</a>`;
 }
 
 /** The CTA link at the end of the nav or the phone menu (class is the caller's). */
@@ -198,7 +203,7 @@ function ctaMark(ctx, cls) {
   const cta = ctaOf(ctx);
   if (!cta) return '';
   const own = navPath(ctx, ctx.header.cta) ? ` data-nav="${esc(navPath(ctx, ctx.header.cta))}"` : '';
-  return html`<a class="${cls}" ${hrefAttrs(cta.href)}${own}>${label(['cta', 'label'], cta.label)}</a>`;
+  return html`<a class="${cls}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}>${label(['cta', 'label'], cta.label)}</a>`;
 }
 
 /** Persistent header: logo, glass nav pill with click-to-open dropdowns, optional CTA, phone menu toggle. */
@@ -237,14 +242,14 @@ function mmItem(ctx, item, i) {
   const children = item.children || [];
   const items = itemsOf(ctx, item);
   const big = (attrs) =>
-    html`<a class="mmenu__big" ${hrefAttrs(href)}${own}${attrs}>${label([...at, 'label'], item.label)}</a>`;
+    html`<a class="mmenu__big" ${hrefAttrs(href, item)}${own}${attrs}>${label([...at, 'label'], item.label)}</a>`;
   if (!children.length && !items) return big(' data-mm-item');
   const sub = children.length
     ? html`<div class="mmenu__sub">
             ${children
               .map((c, j) => {
                 const list = itemsOf(ctx, c);
-                return html`<div><a class="mmenu__head" ${hrefAttrs(linkOf(ctx, c))}>${label([...at, 'children', j, 'label'], c.label)}</a>${list ? mmLinks(ctx, list) : ''}</div>`;
+                return html`<div><a class="mmenu__head" ${hrefAttrs(linkOf(ctx, c), c)}>${label([...at, 'children', j, 'label'], c.label)}</a>${list ? mmLinks(ctx, list) : ''}</div>`;
               })
               .join('\n            ')}
           </div>`

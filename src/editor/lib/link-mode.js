@@ -34,6 +34,13 @@ export function typedText(mode, value) {
   return mode === 'url' ? href : href.replace(PREFIX[mode], '').trim();
 }
 
+/** `next` with the stored link's "newTab" kept (the field has no control for it). */
+export function keepNewTab(next, stored) {
+  return linkKind(next) && typeof stored?.newTab === 'boolean'
+    ? { ...next, newTab: stored.newTab }
+    : next;
+}
+
 export function linkOfText(mode, text, empty = false) {
   const t = String(text ?? '').trim();
   const bare = mode === 'url' ? t : t.replace(PREFIX[mode], '').trim();

@@ -148,7 +148,7 @@ function templateLinkProblems(w, def, at) {
         `${key}: a property goes in the link itself: write "${c.key}": [{ "property": "url" }], not { "href": … }`,
       );
     else {
-      const p = linkProblem(link);
+      const p = linkProblem(link, c.newTab ? ['newTab'] : []);
       if (p) out.push(`${key} must be ${p}`);
     }
   }
