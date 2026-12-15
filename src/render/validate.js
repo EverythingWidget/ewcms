@@ -45,6 +45,7 @@ import {
   spaceRows,
 } from './layout/index.js';
 import { linkProblems } from './layout/links.js';
+import { overlaps } from './layout/overlap.js';
 import { isId, idWant } from './layout/ids.js';
 import { linkProblem } from './hrefs.js';
 import { checkMotion } from './layout/motion.js';
@@ -408,11 +409,20 @@ function checkSection(s, at) {
           `${where}, widget ${j + 1}: "layer" ${w.layer} puts the widget behind the section's background: use 0 or more`,
         );
     });
+  // widgets on the same cells: allowed (layers, a negative gap), so only a warning
+  for (const o of overlaps(s.widgets))
+    warnings.push(
+      `${where}: widgets "${o.a}" and "${o.b}" overlap on the ${o.grid} grid (${span('row', o.rows)}, ${span('column', o.cols)}): move one, or link one under the other`,
+    );
   return [
     ...out,
     ...s.widgets.flatMap((widget, j) => checkWidget(widget, `${where}, widget ${j + 1}`)),
   ];
 }
+
+/** "rows 1–4", or "row 3" for one. */
+const span = (name, [first, last]) =>
+  first === last ? `${name} ${first}` : `${name}s ${first}–${last}`;
 
 /** Does a property segment's default fit its setting's bind type (propertyTypeOf)? */
 const defaultFits = (d, type) =>

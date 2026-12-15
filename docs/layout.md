@@ -144,6 +144,9 @@ view) keeps it and stays out of that stack. Where that order is wrong (two deskt
 buttons interleave), give each widget its own full-width phone area linked to the one before
 it, in the order wanted ([agents.md](agents.md#header-and-footer)).
 
+`ewcms check` warns when two widgets overlap (`src/render/layout/overlap.js`), on phones only
+between widgets with their own phone area: the stack's heights are measured.
+
 ## Text sizes
 
 By default each line of a Text widget has its style's normal size (`_text.scss`). One thing changes
