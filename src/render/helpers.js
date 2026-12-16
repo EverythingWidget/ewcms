@@ -108,8 +108,9 @@ export const slugify = (text) =>
 /**
  * URL of a source item's page, from the routes (ctx.routes): the template route of its
  * source (its [param] route's page) or the fixed page that replaced it.
- * itemHref(ctx, 'people', item) -> "/photography/people/noor-vermeer/"; "#" (and a warning) when no
- * template shows that source.
+ * itemHref(ctx, 'people', item) -> "/photography/people/noor-vermeer/"; in another language with
+ * no [param] page for that source, its default-language page (ctx.defaultPaths); "#" (and a
+ * warning) when none shows it.
  */
 export const itemHref = (ctx, source, item) => {
   const routes = (ctx.routes || []).filter((r) => r.source === source && r.template);
@@ -122,6 +123,9 @@ export const itemHref = (ctx, source, item) => {
   // else (a fixed page replaced it): its id under the template's folder, at the top level
   const top = routes.find((r) => Object.keys(r.params || {}).length <= 1);
   if (top) return `${top.parent}${item?.id}/`;
+  // another language with no [param] page for it: the item's default-language page
+  const fallback = item?.id && ctx.defaultPaths?.items?.[source]?.[item.id];
+  if (fallback) return fallback;
   warnOnce(`no [param] page shows source "${source}": its links go nowhere`, 'routes');
   return '#';
 };

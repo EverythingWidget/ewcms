@@ -153,8 +153,8 @@ export function mediaOnDisk(root) {
  * (the default language's files, unsaved) in. Another language's has its URL prefix, "/en"
  * (routes.js buildRoutes puts it in front of every path), and its code as site.lang. With more
  * than one language, `otherPaths`: the other languages' paths (redirects.js pathsOf: a redirect
- * to /en/over-ons/ goes to a page); another language's also `defaultPaths`, the default
- * language's page paths by page id (shell/header.js: a menu item whose page it doesn't have).
+ * to /en/over-ons/ goes to a page); another language's also `defaultPaths` (defaultPathsOf):
+ * where its links to a page or item page it has no file of go (hrefs.js, helpers.js itemHref).
  */
 export function loadContent(root, drafts = {}, lang) {
   const site = loadSiteConfig(root);
@@ -166,16 +166,28 @@ export function loadContent(root, drafts = {}, lang) {
       .filter((l) => l !== lang)
       .flatMap((l) => [...pathsOf(languageContent(root, l, {}))]);
     content.otherPaths = otherPaths;
-    // another language's menu links a page it has no file of to its default-language URL
-    if (lang !== defaultLang)
-      content.defaultPaths = Object.fromEntries(
-        getRoutes(languageContent(root, defaultLang, {}))
-          .filter((r) => r.pid && !r.template)
-          .map((r) => [r.pid, r.redirect || r.path]),
-      );
+    // another language's links to a page or item page it doesn't have: the default language's
+    if (lang !== defaultLang) content.defaultPaths = defaultPathsOf(getRoutes(languageContent(root, defaultLang, {})));
   }
   setContentDir(posixRel(root, contentDirOf(root, lang)));
   return content;
+}
+
+/**
+ * The default language's URLs by what they show: { pages: { "<page id>": path }, items:
+ * { "<source>": { "<item id>": path } } } (an item page's, or the page of the items it is one of).
+ */
+export function defaultPathsOf(routes) {
+  const pages = {};
+  const items = {};
+  for (const r of routes) {
+    if (r.pid && !r.template && !(r.pid in pages)) pages[r.pid] = r.redirect || r.path;
+    if (!r.template || !r.source) continue;
+    const bySource = (items[r.source] ||= {});
+    for (const id of [r.album?.id, ...(r.members || [])])
+      if (typeof id === 'string' && !(id in bySource)) bySource[id] = r.path;
+  }
+  return { pages, items };
 }
 
 /**

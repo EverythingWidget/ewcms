@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
-import { warnings } from '../scripts/test-layout.mjs';
+import { paramPage, warnings } from '../scripts/test-layout.mjs';
 import { contentFilePath, loadContent, readContentDir } from '../src/cli/content.mjs';
 import { contentDirOf, languagesOf } from '../src/cli/site-config.mjs';
 import { checkContentOf } from '../src/cli/cli.mjs';
@@ -46,11 +46,13 @@ const copy = () => {
 };
 const abs = (root, file) => path.join(root, 'content', file);
 const readJson = (root, file) => JSON.parse(fs.readFileSync(abs(root, file), 'utf8'));
-const edit = (root, file, fn) =>
+const edit = (root, file, fn) => (
+  fs.mkdirSync(path.dirname(abs(root, file)), { recursive: true }),
   fs.writeFileSync(
     abs(root, file),
     JSON.stringify(fn(fs.existsSync(abs(root, file)) ? readJson(root, file) : { version: 1 })),
-  );
+  )
+);
 /** fn's result, its console warnings left out (the English menu links to a Dutch-only page). */
 const quietly = (fn) => warnings(fn)[0];
 const routesOf = (root, lang) => quietly(() => buildRoutes(loadContent(root, {}, lang)).routes);
@@ -743,4 +745,214 @@ test('duplicate and Set as home’s old-home slug skip the home page’s own slu
   assert.equal(res.body.oldHome, 'old-home');
   assert.ok(readJson(other, 'routes.json').routes['/old-home-2/'] === 'pag-home');
   assert.deepEqual(await checked(other), []);
+});
+
+// Every link that misses a translation goes to the default language (#164 comments 7771521925,
+// 7771573815): pages, item pages, the form's thank-you page and the logo.
+
+const pageFile = (id, widgets) => ({
+  version: 1,
+  kind: 'page',
+  id,
+  sections: [{ id: `sec-${id.slice(4)}`, widgets }],
+});
+const textLink = (id, page) => ({
+  id,
+  type: 'text',
+  body: [{ style: 'paragraph', text: [{ t: 'Link', link: { page } }] }],
+});
+const form = (id, page) => ({
+  id,
+  type: 'form',
+  config: { thankYouPage: { page } },
+  fields: [{ name: 'email', type: 'email', label: 'Email', required: true }],
+});
+
+/** The two-language site with people (item pages in nl only) and links to what en misses. */
+function probe() {
+  const root = copy();
+  edit(root, 'routes.json', (d) => ({
+    ...d,
+    routes: {
+      ...d.routes,
+      '/mensen/': 'pag-mens',
+      '/mensen/[person]/': { page: 'pag-pers', source: 'people' },
+      '/bedankt/': 'pag-thnk',
+    },
+  }));
+  edit(root, 'header.json', (d) => ({
+    ...d,
+    header: [
+      ...d.header,
+      { id: 'mn-noor', item: { source: 'people', id: 'anna' } },
+      { id: 'mn-peop', page: 'pag-mens', items: 'people' },
+    ],
+    cta: { show: true, page: 'pag-alnl' },
+  }));
+  for (const l of ['nl', 'en'])
+    edit(root, `${l}/header.json`, (d) => ({
+      ...d,
+      labels: { ...d.labels, 'mn-noor': 'Anna', 'mn-peop': 'People' },
+    }));
+  const people = [{ id: 'noor', name: 'Noor' }];
+  edit(root, 'nl/sources/people.json', () => ({
+    version: 1,
+    items: [...people, { id: 'anna', name: 'Anna' }],
+  }));
+  edit(root, 'en/sources/people.json', () => ({ version: 1, items: people }));
+  edit(root, 'nl/pages/pag-mens.json', () => pageFile('pag-mens', []));
+  edit(root, 'en/pages/pag-mens.json', () => pageFile('pag-mens', []));
+  edit(root, 'nl/pages/pag-pers.json', () => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-pers',
+    ...paramPage('mensen/[person]', 'people'),
+  }));
+  edit(root, 'nl/pages/pag-thnk.json', () => pageFile('pag-thnk', []));
+  edit(root, 'en/pages/pag-home.json', (d) => ({
+    ...d,
+    sections: [
+      {
+        ...d.sections[0],
+        widgets: [
+          ...d.sections[0].widgets,
+          textLink('wdg-txt1', 'pag-alnl'),
+          {
+            id: 'wdg-btn2',
+            type: 'button',
+            label: 'Dutch',
+            config: { link: { page: 'pag-alnl' } },
+          },
+          {
+            id: 'wdg-list',
+            type: 'list',
+            source: { mode: 'all', from: 'people' },
+            config: { template: 'preset:card', columns: '3' },
+          },
+          {
+            id: 'wdg-btn3',
+            type: 'button',
+            label: 'Anna',
+            config: { link: { item: { source: 'people', id: 'anna' } } },
+          },
+          form('wdg-frm1', 'pag-thnk'),
+          form('wdg-frm2', 'pag-nope'),
+        ],
+      },
+    ],
+  }));
+  edit(root, 'nl/footer.json', (d) => ({
+    ...d,
+    sections: [
+      {
+        ...d.sections[0],
+        widgets: [
+          ...d.sections[0].widgets,
+          { id: 'wdg-fbtn', type: 'button', label: 'Over', config: { link: { page: 'pag-over' } } },
+        ],
+      },
+    ],
+  }));
+  edit(root, 'en/footer.json', (d) => ({
+    ...d,
+    sections: [
+      {
+        ...d.sections[0],
+        widgets: [
+          ...d.sections[0].widgets,
+          {
+            id: 'wdg-fbtn',
+            type: 'button',
+            label: 'Dutch',
+            config: { link: { page: 'pag-alnl' } },
+          },
+        ],
+      },
+    ],
+  }));
+  return root;
+}
+const rendered = (root, lang, id = 'home') =>
+  warnings(() => {
+    const content = loadContent(root, {}, lang);
+    return renderRoute(
+      buildRoutes(content).routes.find((r) => r.id === id),
+      content,
+    ).body;
+  });
+
+test('another language: every link to a page or item page it misses goes to the default-language URL, with no warning', () => {
+  const root = probe();
+  const [body, seen] = rendered(root, 'en');
+  const links = (re) => [...body.matchAll(re)].map((m) => m[1]);
+  // text link, button, footer button, CTA: the Dutch-only page
+  assert.match(body, /<a href="\/alleen-nl\/"[^>]*>Link<\/a>|href="\/alleen-nl\/"[^>]*>Link</);
+  assert.match(body, /<a class="btn glass" href="\/alleen-nl\/"[^>]*><span>Dutch<\/span>/);
+  assert.match(body, /<footer[\s\S]*href="\/alleen-nl\/"[\s\S]*<\/footer>/);
+  assert.match(body, /class="btn glass nav__cta" href="\/alleen-nl\/"/);
+  // English has no [param] page for people: Noor's item page is the Dutch one
+  assert.ok(links(/class="li__link[^"]*" href="([^"]+)"/g).includes('/mensen/noor/'), body);
+  // Anna is not in the English source: the button and the menu item go to her Dutch page
+  assert.match(body, /href="\/mensen\/anna\/"[^>]*><span>Anna<\/span>/);
+  assert.match(body, /class="nav__item" href="\/mensen\/anna\/"/);
+  // the dropdown of people lists the English items, at their Dutch pages
+  assert.match(body, /class="dd-link" href="\/mensen\/noor\/"/);
+  // the form's thank-you page missing in English: the Dutch one
+  assert.match(body, /data-thank-you-page="\/bedankt\/"/);
+  const missed = seen.filter((w) => /\[links\]|\[routes\]/.test(w) && !/pag-nope/.test(w));
+  assert.deepEqual(missed, []);
+  assert.ok(!body.includes('href="#"'), 'no link to nowhere');
+});
+
+test('a target missing in the default language too: "#" and the warning; a form stays and shows its message', () => {
+  const root = probe();
+  // its own missing page: a warning is said once per run (warnOnce)
+  edit(root, 'en/pages/pag-home.json', (d) =>
+    JSON.parse(JSON.stringify(d).replace('"pag-nope"', '"pag-zero"')),
+  );
+  const [body, seen] = rendered(root, 'en');
+  // the form whose thank-you page is in no language: no data-thank-you-page, so it stays
+  const second = body.slice(body.indexOf('id="contact-wdg-frm2"') - 300);
+  assert.doesNotMatch(second.slice(0, second.indexOf('</form>')), /data-thank-you-page/);
+  assert.match(seen.join('\n'), /\[links\].*config\.thankYouPage.*"pag-zero", which is no page/);
+  // a menu item to an item in no language's source
+  const other = probe();
+  edit(other, 'header.json', (d) => ({
+    ...d,
+    header: [...d.header, { id: 'mn-gone', item: { source: 'people', id: 'nobody' } }],
+  }));
+  edit(other, 'en/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-gone': 'Nobody' } }));
+  const [b2, s2] = rendered(other, 'en');
+  assert.match(b2, /class="nav__item" href="#"[^>]*><span>Nobody/);
+  assert.match(s2.join('\n'), /\[links\].*item "nobody" of "people", which isn't there/);
+});
+
+test('the default language and a one-language site are unchanged: a link to a page only another language has stays "#"', () => {
+  const root = probe();
+  edit(root, 'nl/pages/pag-home.json', (d) => ({
+    ...d,
+    sections: [
+      { ...d.sections[0], widgets: [...d.sections[0].widgets, textLink('wdg-txt9', 'pag-enly')] },
+    ],
+  }));
+  const [body, seen] = rendered(root, 'nl');
+  assert.match(body, /href="#"[^>]*>Link</);
+  assert.match(seen.join('\n'), /\[links\].*points at page "pag-enly", which is no page/);
+  assert.equal(loadContent(root).defaultPaths, undefined);
+  assert.equal(loadContent(SITE_A).defaultPaths, undefined);
+});
+
+test('the logo: another language without a home page goes to the default-language home', () => {
+  const root = copy();
+  fs.rmSync(abs(root, 'en/pages/pag-home.json'));
+  const [body] = rendered(root, 'en', 'over-ons');
+  assert.match(body, /class="header__logo" href="\/"/);
+  // with a home page: its own home; the default language: "/"
+  assert.match(pageOf(TWO, 'en', 'over-ons').body, /class="header__logo" href="\/en\/"/);
+  assert.match(pageOf(TWO, 'nl', 'over-ons').body, /class="header__logo" href="\/"/);
+  // no home page in the default language either: as before, the language's own home
+  const none = copy();
+  fs.rmSync(abs(none, 'en/pages/pag-home.json'));
+  fs.rmSync(abs(none, 'nl/pages/pag-home.json'));
+  assert.match(rendered(none, 'en', 'over-ons')[0], /class="header__logo" href="\/en\/"/);
 });

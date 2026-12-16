@@ -27,7 +27,7 @@
  * The menu and close labels are in strings.json "header". The title text (no logo) is the
  * language's site.json "name".
  */
-import { asLink, hrefOf, newTabAttrs, pageRoute } from '../hrefs.js';
+import { asLink, hrefOf, newTabAttrs } from '../hrefs.js';
 import {
   html,
   esc,
@@ -62,12 +62,7 @@ const arrowNE = '<span class="arrow-ne" aria-hidden="true">↗</span>';
 
 /** Where a menu item links (a link, src/render/hrefs.js): '#' and a warning when nowhere. */
 export function linkOf(ctx, item) {
-  // in another language, a page not translated yet: its default-language URL (no warning)
-  const fallback =
-    typeof item?.page === 'string' && !pageRoute(ctx, item.page)
-      ? ctx.defaultPaths?.[item.page]
-      : undefined;
-  return fallback || hrefOf(ctx, item, `${contentPath(HEADER)}: "${item.label}"`) || '#';
+  return hrefOf(ctx, item, `${contentPath(HEADER)}: "${item.label}"`) || '#';
 }
 
 /** The site path a menu item marks as current (data-nav): its page's or item's; '' for an href. */
@@ -84,7 +79,10 @@ function itemsOf(ctx, item) {
     );
     return { list: [], pages: false };
   }
-  const pages = (ctx.routes || []).some((r) => r.source === item.items && r.template);
+  // pages of their own here, or (another language) in the default language
+  const pages =
+    (ctx.routes || []).some((r) => r.source === item.items && r.template) ||
+    !!ctx.defaultPaths?.items?.[item.items];
   return {
     list,
     pages,
@@ -215,7 +213,11 @@ function logoMark(ctx) {
       )
     : esc(site.name);
   const size = logoSizeStyle(ctx.header?.logoSize);
-  return html`<a class="header__logo" href="${esc(`${ctx.prefix || ''}/`)}" aria-label="${aria}"${size ? ` style="${size}"` : ''}>${inner}</a>`;
+  // another language without a home page: the default language's home, when it has one
+  const own = !ctx.prefix || (ctx.routes || []).some((r) => r.id === 'home');
+  const home =
+    own || !Object.values(ctx.defaultPaths?.pages || {}).includes('/') ? `${ctx.prefix || ''}/` : '/';
+  return html`<a class="header__logo" href="${esc(home)}" aria-label="${aria}"${size ? ` style="${size}"` : ''}>${inner}</a>`;
 }
 
 /** The CTA link at the end of the nav or the phone menu (class is the caller's). */
