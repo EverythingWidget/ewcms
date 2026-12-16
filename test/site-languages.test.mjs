@@ -956,3 +956,24 @@ test('the logo: another language without a home page goes to the default-languag
   fs.rmSync(abs(none, 'nl/pages/pag-home.json'));
   assert.match(rendered(none, 'en', 'over-ons')[0], /class="header__logo" href="\/en\/"/);
 });
+
+// The dropdown rows after the all-links rule (#164 comment 7772692762).
+
+test('a dropdown row for an item only this language has: its spot on the list page, not "#"', () => {
+  const root = probe();
+  edit(root, 'en/sources/people.json', (d) => ({
+    ...d,
+    items: [...d.items, { id: 'only-en', name: 'Only En' }],
+  }));
+  const [body] = rendered(root, 'en');
+  // the dropdown row and the phone menu link of Only En: its spot on the English people page
+  assert.match(body, /<a class="dd-link" href="\/en\/mensen\/#only-en">/);
+  assert.match(body, /<a href="\/en\/mensen\/#only-en">Only En<\/a>/);
+  // an item the default language has: still its default-language page
+  assert.match(body, /<a class="dd-link" href="\/mensen\/noor\/">/);
+  assert.match(body, /<a href="\/mensen\/noor\/">Noor<\/a>/);
+  // the default language: its own item pages, as before
+  const [nl] = rendered(root, 'nl');
+  assert.match(nl, /<a class="dd-link" href="\/mensen\/noor\/">/);
+  assert.match(nl, /<a class="dd-link" href="\/mensen\/anna\/">/);
+});

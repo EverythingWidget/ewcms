@@ -79,13 +79,13 @@ function itemsOf(ctx, item) {
     );
     return { list: [], pages: false };
   }
-  // pages of their own here, or (another language) in the default language
-  const pages =
-    (ctx.routes || []).some((r) => r.source === item.items && r.template) ||
-    !!ctx.defaultPaths?.items?.[item.items];
+  // pages of their own here (own), or (another language) in the default language
+  const own = (ctx.routes || []).some((r) => r.source === item.items && r.template);
+  const pages = own || !!ctx.defaultPaths?.items?.[item.items];
   return {
     list,
     pages,
+    own,
     source: item.items,
     page: linkOf(ctx, item),
     schema: schemaOf(ctx, item.items),
@@ -100,13 +100,23 @@ const spotHref = (ctx, items, p) =>
   (p.linkOut && hrefOf(ctx, asLink(p.url), `"${itemTitle(p, schemaOf(ctx, items.source)) ?? p.id}" url`)) ||
   `${items.page}#${p.id}`;
 
+/**
+ * Where a row of a source with item pages links: the item's page here; in another language
+ * without them, its default-language page, else (an item only this language has) its spot on
+ * the page or its own site, as a source without item pages does.
+ */
+const rowHref = (ctx, items, p) =>
+  items.own
+    ? itemHref(ctx, items.source, p)
+    : (p?.id && ctx.defaultPaths?.items?.[items.source]?.[p.id]) || spotHref(ctx, items, p);
+
 /** Dropdown rows: image, title and image count (items with pages), or title and type. */
 const ddLinks = (ctx, items) =>
   items.pages
     ? items.list.map(
         (a) =>
           html` <li>
-        <a class="dd-link" href="${esc(itemHref(ctx, items.source, a))}">
+        <a class="dd-link" href="${esc(rowHref(ctx, items, a))}"${extAttrs(rowHref(ctx, items, a))}>
           <span class="dd-link__thumb"
             >${coverOf(a) ? img(ctx, coverOf(a), { decorative: true, sizes: '48px' }) : ''}</span
           >
@@ -129,7 +139,7 @@ const ddLinks = (ctx, items) =>
 const mmLinks = (ctx, items) =>
   items.pages
     ? items.list.map(
-        (p) => html`<a href="${esc(itemHref(ctx, items.source, p))}">${esc(itemTitle(p, items.schema) ?? '')}</a>`,
+        (p) => html`<a href="${esc(rowHref(ctx, items, p))}"${extAttrs(rowHref(ctx, items, p))}>${esc(itemTitle(p, items.schema) ?? '')}</a>`,
       )
     : items.list.map((p) => {
         const href = spotHref(ctx, items, p);
