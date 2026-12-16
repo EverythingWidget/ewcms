@@ -7,6 +7,7 @@ import {
   IMAGES,
   isContentFile,
   LANG_FILES,
+  HEADER,
   LANG_HEADER,
   LANG_SITE,
   ROOT_FILES,
@@ -42,6 +43,7 @@ import { bindingProblems } from '../../render/layout/bindings.js';
 import { motionProblems } from '../../render/layout/motion.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import { status, publish, GROUPS, MAX_FILE_BYTES, blockedReason } from './site-git.mjs';
+import { menuIds } from '../lib/pages.js';
 
 export { status, publish, GROUPS, MAX_FILE_BYTES, blockedReason };
 
@@ -160,6 +162,33 @@ function editableOf(root, disk) {
   );
 }
 
+/**
+ * The other languages' header.json without the labels ("<id>", "<id>.all") of menu items that
+ * are not in `menu` (the shared header.json data): [path on disk, data] to write. The default
+ * language's is the editor's own file (its store drops them).
+ */
+export function otherLabelsGone(root, menu) {
+  const ids = menuIds(menu);
+  const [, ...others] = loadSiteConfig(root).languages;
+  return others.flatMap((lang) => {
+    const file = contentFilePath(root, LANG_HEADER, lang);
+    let data;
+    try {
+      data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      return [];
+    }
+    const labels = data?.labels;
+    if (!labels || typeof labels !== 'object') return [];
+    const kept = Object.fromEntries(
+      Object.entries(labels).filter(([k]) => ids.has(k.replace(/\.all$/, ''))),
+    );
+    return Object.keys(kept).length === Object.keys(labels).length
+      ? []
+      : [[file, { ...data, labels: kept }]];
+  });
+}
+
 export function save(root, files, onWrite = () => {}) {
   const names = Object.keys(files && typeof files === 'object' ? files : {});
   const editable = editableFiles(root);
@@ -185,6 +214,8 @@ export function save(root, files, onWrite = () => {}) {
   if (problems.length)
     return { status: 400, body: { error: 'Not saved. ' + problems.join('; '), problems } };
   const texts = new Map(names.map((n) => [contentFilePath(root, n), formatJSON(files[n])]));
+  if (names.includes(HEADER))
+    for (const [file, data] of otherLabelsGone(root, files[HEADER])) texts.set(file, formatJSON(data));
   onWrite(texts);
   for (const [file, text] of texts) writeFileAtomic(file, text);
   return { status: 200, body: { ok: true, written: names } };
@@ -197,7 +228,7 @@ export function createLocalDataLayer(root, { env = {}, onWrite = () => {} } = {}
       files: readContentFiles(root),
       media: readMediaManifest(root),
       images: readImages(root),
-      // the other languages' paths: the redirect list knows them (redirects.js setOtherPaths)
+      // the other languages' paths: the redirect list knows them (save-flow.js ui.otherPaths)
       otherPaths: otherLanguagePaths(root),
       r2: !r2Config(env).missing,
     }),

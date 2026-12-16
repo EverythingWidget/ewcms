@@ -11,6 +11,7 @@
   import { ui } from '../state/ui.svelte.js';
   import { HEADER, LANG_HEADER, LANG_SITE, STRINGS, THEME } from '../../../render/files.js';
   import { newId } from '../../../render/layout/ids.js';
+  import { menuIds } from '../../lib/pages.js';
   import { editorName } from '../../lib/editor-name.js';
   import { MAX_HEADER_ROWS, headerRows } from '../../../render/header-rows.js';
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
@@ -52,8 +53,7 @@
     const key = labelKey(entry, all);
     return key ? live.get(LANG_HEADER, `/labels/${key}`) : undefined;
   };
-  const takenIds = () =>
-    new Set(listOf().flatMap((it) => [it?.id, ...(it?.children || []).map((c) => c?.id)]));
+  const takenIds = () => menuIds({ header: listOf() });
   const remove = (path) =>
     live.store.batch(
       () => {

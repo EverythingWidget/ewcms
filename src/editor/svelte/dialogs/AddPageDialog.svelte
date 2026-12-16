@@ -16,7 +16,7 @@
   } from '../../../render/files.js';
   import { pathOfId } from '../../../render/routes.js';
   import { slugify } from '../../../render/helpers.js';
-  import { linkPage, pageIds } from '../../lib/pages.js';
+  import { linkPage, menuIds, pageIds } from '../../lib/pages.js';
   import { newId } from '../../../render/layout/ids.js';
 
   let { live, actions } = $props();
@@ -77,10 +77,7 @@
     if (!res) return;
     if (!param && linked) {
       const nav = live.current(HEADER) || {};
-      const taken = new Set(
-        (nav.header || []).flatMap((it) => [it?.id, ...(it?.children || []).map((c) => c?.id)]),
-      );
-      const id = newId('mn', taken);
+      const id = newId('mn', menuIds(nav));
       const next = linkPage(nav, res.id, id).header;
       live.store.batch(
         () => {

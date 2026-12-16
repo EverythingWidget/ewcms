@@ -70,6 +70,7 @@ import {
   checkLangRoutes,
   checkRoutes,
   routeChecks,
+  menuLabelProblems,
   checkAnimations,
   checkImages,
 } from './check-files.js';
@@ -87,7 +88,7 @@ import {
   widgetKeyProblems,
 } from './check-helpers.js';
 
-export { routeChecks, checkItemTemplate };
+export { routeChecks, menuLabelProblems, checkItemTemplate };
 
 /**
  * JSON.parse with the file and the line and column of the mistake in the error. The mistake is

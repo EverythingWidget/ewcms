@@ -73,17 +73,11 @@ export function pathsOf(content) {
 }
 
 /**
- * The other languages' paths for sitePaths: set where the default language's files are loaded
- * (src/cli/content.mjs loadContent, the editor's load: save-flow.js).
+ * pathsOf the content files ({ "pages/pag-boha.json": data, ... }) and `otherPaths`, the other
+ * languages' (src/cli/content.mjs otherLanguagePaths; the editor gets them with its load).
  */
-let OTHER_PATHS = [];
-export const setOtherPaths = (list) => {
-  OTHER_PATHS = Array.isArray(list) ? list : [];
-};
-
-/** pathsOf the content files ({ "pages/pag-boha.json": data, ... }), the other languages' too. */
-export const sitePaths = (files) =>
-  pathsOf({ ...contentFromFiles(files), otherPaths: OTHER_PATHS });
+export const sitePaths = (files, otherPaths = []) =>
+  pathsOf({ ...contentFromFiles(files), otherPaths });
 
 /** Every string in data, with its JSON pointer parts: fn(value, parts). */
 function eachString(data, fn, parts = []) {

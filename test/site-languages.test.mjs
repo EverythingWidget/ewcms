@@ -19,12 +19,14 @@ import { createLocalDataLayer, save } from '../src/editor/server/local-data-laye
 import {
   buildRedirects,
   buildRoutes,
+  languagePathProblems,
   pathsOf,
   renderRoute,
   samePathProblems,
   sitemapXml,
 } from '../src/render/render.js';
-import { setOtherPaths, sitePaths } from '../src/render/redirects.js';
+import { sitePaths } from '../src/render/redirects.js';
+import { pagesOp } from '../src/editor/server/pages-ops.mjs';
 import { FOOTER, LANG_HEADER, LANG_SITE, contentFromFiles } from '../src/render/files.js';
 import staticSite from '../src/cli/vite-plugin-static-site.mjs';
 
@@ -214,14 +216,11 @@ test('a redirect to an English page passes ewcms check, and the editor keeps it'
   assert.deepEqual(await quietly(() => checkContentOf(root)), []);
   const loaded = createLocalDataLayer(root).load();
   assert.ok(loaded.otherPaths.includes('/en/over-ons/'));
-  setOtherPaths(loaded.otherPaths);
-  try {
-    const paths = sitePaths(loaded.files);
-    assert.ok(paths.has('/en/over-ons/'));
-    assert.deepEqual(buildRedirects(redirects, paths).warnings, []);
-  } finally {
-    setOtherPaths([]);
-  }
+  // the other languages' paths are passed in, never kept between calls
+  assert.ok(!sitePaths(loaded.files).has('/en/over-ons/'));
+  const paths = sitePaths(loaded.files, loaded.otherPaths);
+  assert.ok(paths.has('/en/over-ons/'));
+  assert.deepEqual(buildRedirects(redirects, paths).warnings, []);
   const saved = save(root, { 'routes.json': readJson(root, 'routes.json') });
   assert.equal(saved.status, 200, JSON.stringify(saved.body));
   assert.deepEqual(readJson(root, 'routes.json').redirects, redirects);
@@ -424,4 +423,215 @@ test('dev server: /en/ pages come from the en folder, with no edit markers', asy
   assert.match(en.body, /<html lang="en"/);
   assert.match(en.body, />About us</);
   assert.equal((await get('/en/alleen-nl/')).statusCode, 404);
+});
+
+// The review of #197 (#164 comment 7768039239) and the menu fallback (comment 7768223138).
+
+const checked = (root) => quietly(() => checkContentOf(root));
+
+test('bug 1: ewcms check refuses a menu item with no label in the default language, or with no id', async () => {
+  const root = copy();
+  edit(root, 'nl/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-over': undefined } }));
+  assert.match(
+    (await checked(root)).join('\n'),
+    /content\/nl\/header\.json: no label for menu item mn-over \(header item 2 of content\/header\.json\)/,
+  );
+  const other = copy();
+  edit(other, 'header.json', (d) => ({
+    ...d,
+    header: [{ page: 'pag-home' }, ...d.header.slice(1)],
+  }));
+  assert.match(
+    (await checked(other)).join('\n'),
+    /content\/header\.json: header item 1 needs an "id"/,
+  );
+});
+
+test('bug 1: in another language a menu item with no label is left out with a warning, never an empty link', () => {
+  const root = copy();
+  edit(root, 'en/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-over': undefined } }));
+  const [out, seen] = warnings(() => {
+    const content = loadContent(root, {}, 'en');
+    return renderRoute(
+      buildRoutes(content).routes.find((r) => r.id === 'home'),
+      content,
+    );
+  });
+  assert.doesNotMatch(out.body, /<span><\/span><\/a>/);
+  assert.doesNotMatch(out.body, /href="\/en\/over-ons\/" data-nav/);
+  assert.match(
+    seen.join('\n'),
+    /content\/en\/header\.json: no label for menu item mn-over: left out of the menu/,
+  );
+});
+
+test('bug 2: a path whose first part is a language code fails ewcms check and the build', async () => {
+  const root = copy();
+  edit(root, 'routes.json', (d) => {
+    delete d.routes['/alleen-nl/'];
+    return { ...d, routes: { ...d.routes, '/en/extra/': 'pag-alnl' } };
+  });
+  const message =
+    /\/en\/extra\/ \(pages\/pag-alnl\.json, nl\): its first part "en" is a language code/;
+  assert.match((await checked(root)).join('\n'), message);
+  await assert.rejects(build(root), message);
+  // a top-level slug "en" is the English home's URL: check says so too, not only the build
+  const top = copy();
+  edit(top, 'routes.json', (d) => {
+    delete d.routes['/alleen-nl/'];
+    return { ...d, routes: { ...d.routes, '/en/': 'pag-alnl' } };
+  });
+  assert.match(
+    (await checked(top)).join('\n'),
+    /\/en\/ is the URL of pages\/pag-alnl\.json \(nl\) and pages\/pag-home\.json \(en\)/,
+  );
+  // a language's own slug too
+  const slug = copy();
+  edit(slug, 'en/routes.json', () => ({ version: 1, slugs: { 'pag-over': 'nl/about' } }));
+  const en = routesOf(slug, 'en');
+  assert.deepEqual(languagePathProblems(en, ['nl', 'en']), [
+    '/en/nl/about/ (pages/pag-over.json, en): its first part "nl" is a language code, the start of that language\'s URLs: give the page another slug',
+  ]);
+  assert.match((await checked(slug)).join('\n'), /\/en\/nl\/about\//);
+  // one language: no language prefixes to clash with
+  assert.deepEqual(languagePathProblems(routesOf(SITE_A), ['en']), []);
+});
+
+test('bug 3: removing a menu item or deleting its page drops its labels from every language', () => {
+  const root = copy();
+  const { files } = createLocalDataLayer(root).load();
+  const header = {
+    ...files['header.json'],
+    header: files['header.json'].header.filter((it) => it.id !== 'mn-alnl'),
+  };
+  const labels = { ...files[LANG_HEADER].labels };
+  delete labels['mn-alnl'];
+  const r = save(root, { 'header.json': header, [LANG_HEADER]: { ...files[LANG_HEADER], labels } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(readJson(root, 'en/header.json').labels['mn-alnl'], undefined);
+  assert.equal(readJson(root, 'en/header.json').labels['mn-over'], 'About us');
+  // a deleted page unlinks its item: its labels go in both languages, its English page file stays
+  const del = copy();
+  edit(del, 'en/header.json', (d) => ({
+    ...d,
+    labels: { ...d.labels, 'mn-over.all': 'All of us' },
+  }));
+  const res = quietly(() => pagesOp(del, { op: 'delete', id: 'pag-over' }));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.ok(!readJson(del, 'header.json').header.some((it) => it.id === 'mn-over'));
+  assert.equal(readJson(del, 'nl/header.json').labels['mn-over'], undefined);
+  assert.equal(readJson(del, 'en/header.json').labels['mn-over'], undefined);
+  assert.equal(readJson(del, 'en/header.json').labels['mn-over.all'], undefined);
+  assert.ok(fs.existsSync(abs(del, 'en/pages/pag-over.json')));
+});
+
+test('bug 4: a text key left in a shared file gives one warning, however many languages', () => {
+  const root = copy();
+  edit(root, 'site.json', (d) => ({ ...d, jobTitle: 'Studio' }));
+  const [, seen] = warnings(() => ['nl', 'en'].forEach((l) => loadContent(root, {}, l)));
+  const stray = seen.filter((w) => /content\/site\.json: "jobTitle"/.test(w));
+  assert.equal(stray.length, 1);
+  assert.match(
+    stray[0],
+    /text goes in each language's own site\.json \(content\/<lang>\/site\.json\); ignored/,
+  );
+});
+
+test('bug 5: renaming a page whose slug is the default language’s own writes that routes.json', () => {
+  const root = copy();
+  edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-over': 'wie-wij-zijn' } }));
+  assert.ok(routesOf(root, 'nl').some((r) => r.path === '/wie-wij-zijn/'));
+  const res = quietly(() => pagesOp(root, { op: 'slug', id: 'pag-over', slug: 'team' }));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(readJson(root, 'nl/routes.json').slugs['pag-over'], 'team');
+  assert.ok(readJson(root, 'routes.json').routes['/over-ons/'], 'the shared slug stays');
+  assert.ok(routesOf(root, 'nl').some((r) => r.path === '/team/' && r.pid === 'pag-over'));
+  assert.ok(
+    routesOf(root, 'en').some((r) => r.path === '/en/over-ons/'),
+    'English keeps its URL',
+  );
+  assert.deepEqual(
+    readJson(root, 'routes.json').redirects.find((r) => r.from === '/wie-wij-zijn/'),
+    { from: '/wie-wij-zijn/', to: '/team/' },
+  );
+});
+
+test('bug 6: a rename moves the other languages’ paths too: their old URLs redirect, redirects to them follow', () => {
+  const root = copy();
+  edit(root, 'routes.json', (d) => ({
+    ...d,
+    redirects: [...d.redirects, { from: '/old-en/', to: '/en/over-ons/' }],
+  }));
+  const res = quietly(() => pagesOp(root, { op: 'slug', id: 'pag-over', slug: 'wie-we-zijn' }));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.ok(routesOf(root, 'en').some((r) => r.path === '/en/wie-we-zijn/'));
+  const redirects = readJson(root, 'routes.json').redirects;
+  assert.ok(redirects.some((r) => r.from === '/over-ons/' && r.to === '/wie-we-zijn/'));
+  assert.ok(redirects.some((r) => r.from === '/en/over-ons/' && r.to === '/en/wie-we-zijn/'));
+  assert.ok(redirects.some((r) => r.from === '/old-en/' && r.to === '/en/wie-we-zijn/'));
+  // the editor's next load has the new paths
+  const loaded = createLocalDataLayer(root).load();
+  assert.ok(loaded.otherPaths.includes('/en/wie-we-zijn/'));
+  assert.ok(!loaded.otherPaths.includes('/en/over-ons/'));
+});
+
+test('bug 7: a one-language site in the new layout renders the pages, menu, footer and head the old default-site did', () => {
+  // test/fixtures/default-site-render.json: main's engine on default-site in the old layout
+  // (shared footer.json, menu labels and site texts), before #164
+  const before = JSON.parse(
+    fs.readFileSync(new URL('./fixtures/default-site-render.json', import.meta.url), 'utf8'),
+  );
+  const root = fileURLToPath(new URL('../default-site', import.meta.url));
+  const content = loadContent(root);
+  const now = {};
+  quietly(() => {
+    for (const r of buildRoutes(content).routes) {
+      if (r.redirect) continue;
+      const { head, body, lang } = renderRoute(r, content);
+      now[r.path] = { head, body, lang };
+    }
+  });
+  assert.deepEqual(Object.keys(now), Object.keys(before));
+  for (const p of Object.keys(before)) assert.deepEqual(now[p], before[p], p);
+});
+
+test('menu: in another language a page it has no file of links to its default-language URL, with no warning', () => {
+  const [out, seen] = warnings(() => {
+    const content = loadContent(TWO, {}, 'en');
+    return renderRoute(
+      buildRoutes(content).routes.find((r) => r.id === 'home'),
+      content,
+    );
+  });
+  // the English label, the Dutch page's URL
+  assert.match(
+    out.body,
+    /<a class="nav__item" href="\/alleen-nl\/" data-nav="\/alleen-nl\/"><span>Dutch only<\/span><\/a>/,
+  );
+  assert.match(
+    out.body,
+    /<a class="mmenu__big" href="\/alleen-nl\/"[^>]*><span>Dutch only<\/span>/,
+  );
+  assert.ok(!seen.some((w) => /\[links\].*pag-alnl/.test(w)), seen.join('\n'));
+});
+
+test('menu: a dropdown link to a page in no language keeps "#" and the warning', () => {
+  const root = copy();
+  edit(root, 'header.json', (d) => ({
+    ...d,
+    header: [
+      ...d.header.slice(0, 2),
+      { ...d.header[2], children: [{ id: 'mn-gone', page: 'pag-gone' }] },
+    ],
+  }));
+  edit(root, 'en/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-gone': 'Gone' } }));
+  const [out, seen] = warnings(() => {
+    const content = loadContent(root, {}, 'en');
+    return renderRoute(
+      buildRoutes(content).routes.find((r) => r.id === 'home'),
+      content,
+    );
+  });
+  assert.match(out.body, /<a class="dropdown__head" href="#"><span>Gone<\/span>/);
+  assert.match(seen.join('\n'), /\[links\].*"Gone" points at page "pag-gone", which is no page/);
 });

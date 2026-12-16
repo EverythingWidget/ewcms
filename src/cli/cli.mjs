@@ -28,6 +28,7 @@ import {
   walkJson,
   loadContent,
   mediaOnDisk,
+  languageRoutes,
   otherPageIds,
   readContentDir,
 } from './content.mjs';
@@ -157,6 +158,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     syncedRefProblems,
     idClashes,
     routeChecks,
+    menuLabelProblems,
   } = await import(
     pathToFileURL(enginePath('src/render/validate.js')).href
   );
@@ -213,7 +215,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   problems.push(...syncedRefProblems(files), ...idClashes(files));
   // a route to a page another language folder holds is that language's page
   const routing = routeChecks(files, { complete: true, elsewhere: otherPageIds(root) });
-  problems.push(...routing.problems);
+  problems.push(...routing.problems, ...menuLabelProblems(files));
   warnings.push(...routing.warnings);
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
@@ -233,6 +235,14 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   problems.push(...render.motionChecks(content));
   // what only the render finds: dead links, missing images and templates, redirects to nowhere
   problems.push(...render.referenceChecks(content));
+  // every language's URLs together: two at one path, or one that starts with a language code
+  if (site.languages.length > 1) {
+    const all = Object.values(languageRoutes(root)).flat();
+    problems.push(
+      ...render.samePathProblems(all),
+      ...render.languagePathProblems(all, site.languages),
+    );
+  }
   return problems;
 }
 

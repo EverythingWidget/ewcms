@@ -302,13 +302,17 @@ function withNav(root) {
   const nav = {
     version: 1,
     header: [
-      { label: 'About', page: 'pag-t037' },
-      { label: 'People', page: 'pag-t038', children: [{ label: 'Team', page: 'pag-t040' }] },
+      { id: 'mn-abou', page: 'pag-t037' },
+      { id: 'mn-peop', page: 'pag-t038', children: [{ id: 'mn-team', page: 'pag-t040' }] },
     ],
   };
+  // its labels are the language's (content/en/header.json), by item id
+  const labels = { 'mn-abou': 'About', 'mn-peop': 'People', 'mn-team': 'Team' };
   const file = path.join(root, 'content/header.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(nav));
+  fs.mkdirSync(path.join(root, 'content/en'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'content/en/header.json'), JSON.stringify({ version: 1, labels }));
   return root;
 }
 
@@ -318,16 +322,19 @@ test('delete without a redirect: its menu item goes (its dropdown moves up); wit
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.ok(r.body.changed.includes('header.json'));
   assert.deepEqual(
-    read(root, 'header.json').header.map((i) => i.label),
-    ['About', 'Team'],
+    read(root, 'header.json').header.map((i) => i.id),
+    ['mn-abou', 'mn-team'],
   );
+  // the deleted page's item takes its label with it
+  const own = JSON.parse(fs.readFileSync(path.join(root, 'content/en/header.json'), 'utf8'));
+  assert.deepEqual(own.labels, { 'mn-abou': 'About', 'mn-team': 'Team' });
   assert.equal(r.body.broken, 0);
 
   const root2 = withNav(site());
   const r2 = pagesOp(root2, { op: 'delete', id: 'people/team', redirect: '/about/' });
   assert.equal(r2.status, 200, JSON.stringify(r2.body));
   assert.deepEqual(read(root2, 'header.json').header[1].children, [
-    { label: 'Team', page: 'pag-t037' },
+    { id: 'mn-team', page: 'pag-t037' },
   ]);
 });
 

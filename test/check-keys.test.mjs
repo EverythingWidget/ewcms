@@ -109,9 +109,9 @@ const FILES = [
   [
     'a menu href "people"',
     HEADER,
-    (d) => d.header.push({ id: 'mn-more', href: 'people' }),
-    (d) => d.header.push({ id: 'mn-more', href: '/people/' }),
-    /header item 3 \(mn-more\): a link path starts with \//,
+    (d) => (delete d.header[0].page, (d.header[0].href = 'people')),
+    (d) => (delete d.header[0].page, (d.header[0].href = '/people/')),
+    /header item 1 \(mn-home\): a link path starts with \//,
   ],
   [
     'a text line with "align"',

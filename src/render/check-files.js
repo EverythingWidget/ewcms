@@ -9,6 +9,7 @@ import {
   ROUTES,
   SITE,
   HEADER,
+  LANG_HEADER,
   SITE_TEXT_KEYS,
   isParam,
   isTemplate,
@@ -365,6 +366,33 @@ function checkRoutes(d) {
  * elsewhere: the page ids another language folder holds; a route to one of them is that
  * language's page (not translated here yet), no problem.
  */
+/**
+ * The menu's items and the default language's labels (`ewcms check`): a menu item of the shared
+ * header.json with no "id", or whose id has no label in the language's header.json, would be an
+ * empty link: a problem.
+ */
+export function menuLabelProblems(files) {
+  const items = Array.isArray(files?.[HEADER]?.header) ? files[HEADER].header : [];
+  const labels = isObject(files?.[LANG_HEADER]?.labels) ? files[LANG_HEADER].labels : {};
+  const out = [];
+  const each = (item, where) => {
+    if (!isObject(item)) return;
+    if (item.id === undefined)
+      out.push(
+        `${contentPath(HEADER)}: ${where} needs an "id" ("mn-…"): its label is each language's header.json "labels" by it`,
+      );
+    else if (typeof item.id === 'string' && !(typeof labels[item.id] === 'string' && labels[item.id].trim()))
+      out.push(
+        `${contentPath(LANG_HEADER)}: no label for menu item ${item.id} (${where} of ${contentPath(HEADER)}): add "labels": { "${item.id}": "…" }`,
+      );
+    (Array.isArray(item.children) ? item.children : []).forEach((c, j) =>
+      each(c, `${where} child ${j + 1}`),
+    );
+  };
+  items.forEach((item, i) => each(item, `header item ${i + 1}`));
+  return out;
+}
+
 export function routeChecks(files, { complete = false, elsewhere = new Set() } = {}) {
   const problems = [];
   const warnings = [];

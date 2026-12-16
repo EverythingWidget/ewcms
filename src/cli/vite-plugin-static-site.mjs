@@ -477,6 +477,7 @@ export default function staticSite() {
         redirectsText,
         renderRoute,
         samePathProblems,
+        languagePathProblems,
         bindingChecks,
         motionChecks,
         seoWarnings,
@@ -516,7 +517,10 @@ export default function staticSite() {
         built.push({ lang, content, routes: own.routes });
       }
       const routes = built.flatMap((b) => b.routes);
-      const clash = samePathProblems(routes);
+      const clash = [
+        ...samePathProblems(routes),
+        ...languagePathProblems(routes, [defaultLang, ...others]),
+      ];
       if (clash.length) throw new Error(`Route problems:\n  ${clash.join('\n  ')}`);
 
       for (const { lang, content, routes: own } of built) {

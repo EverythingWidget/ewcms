@@ -18,9 +18,15 @@ import { bindingProblems } from './layout/bindings.js';
 import { motionProblems } from './layout/motion.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
 import { renderBackdrop } from './backdrop.js';
-import { getRoutes, buildRoutes, samePathProblems, sitemapXml } from './routes.js';
+import {
+  getRoutes,
+  buildRoutes,
+  languagePathProblems,
+  samePathProblems,
+  sitemapXml,
+} from './routes.js';
 
-export { getRoutes, buildRoutes, samePathProblems, sitemapXml };
+export { getRoutes, buildRoutes, languagePathProblems, samePathProblems, sitemapXml };
 export { templatePreview, templateOfPath } from '../widgets/list/template-preview.js';
 export { syncedPreview, syncedOfPath } from './synced-preview.js';
 export { typeSpecimen, isTypeSpecimen } from './layout/type-specimen.js';

@@ -111,6 +111,14 @@ const copy = (nav) => {
   return next;
 };
 
+/** The ids of the menu's items (header.json data), dropdown children too. */
+export const menuIds = (nav) =>
+  new Set(
+    (Array.isArray(nav?.header) ? nav.header : [])
+      .flatMap((it) => [it?.id, ...(Array.isArray(it?.children) ? it.children : []).map((c) => c?.id)])
+      .filter((id) => typeof id === 'string'),
+  );
+
 /**
  * The menu with page `pid` added last, at the top level, as item `id` (once: a linked page stays
  * put). Its label is the language's (header.json "labels" by `id`).

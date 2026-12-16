@@ -311,11 +311,14 @@ export const isContentFile = (file) =>
   isRootFile(file) ||
   !!templateIdOf(file);
 
-/** A shared file's text keys found (they are ignored): one warning per file. */
+/**
+ * A shared file's text keys found (they are ignored): one warning per shared file, the same for
+ * every language (warnOnce), naming each language's own file.
+ */
 function strayText(file, keys) {
   if (keys.length)
     warnOnce(
-      `${contentPath(file)}: ${keys.map((k) => `"${k}"`).join(', ')}: text goes in ${contentPath(file === SITE ? LANG_SITE : LANG_HEADER)}; ignored`,
+      `${contentPath(file)}: ${keys.map((k) => `"${k}"`).join(', ')}: text goes in each language's own ${langFileName(file === SITE ? LANG_SITE : LANG_HEADER)} (${contentRoot()}/<lang>/${langFileName(file === SITE ? LANG_SITE : LANG_HEADER)}); ignored`,
       'languages',
     );
 }

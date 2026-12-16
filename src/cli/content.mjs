@@ -14,7 +14,8 @@ import {
 } from '../render/files.js';
 import { assertContent, parseContent } from '../render/validate.js';
 import { setContentDir } from '../render/files.js';
-import { setOtherPaths, pathsOf } from '../render/redirects.js';
+import { pathsOf } from '../render/redirects.js';
+import { getRoutes } from '../render/routes.js';
 import { contentDirOf, loadSiteConfig, prefixOf } from './site-config.mjs';
 import { listDir } from './list-dir.mjs';
 
@@ -152,7 +153,8 @@ export function mediaOnDisk(root) {
  * (the default language's files, unsaved) in. Another language's has its URL prefix, "/en"
  * (routes.js buildRoutes puts it in front of every path), and its code as site.lang. With more
  * than one language, `otherPaths`: the other languages' paths (redirects.js pathsOf: a redirect
- * to /en/over-ons/ goes to a page).
+ * to /en/over-ons/ goes to a page); another language's also `defaultPaths`, the default
+ * language's page paths by page id (shell/header.js: a menu item whose page it doesn't have).
  */
 export function loadContent(root, drafts = {}, lang) {
   const site = loadSiteConfig(root);
@@ -164,8 +166,14 @@ export function loadContent(root, drafts = {}, lang) {
       .filter((l) => l !== lang)
       .flatMap((l) => [...pathsOf(languageContent(root, l, {}))]);
     content.otherPaths = otherPaths;
-    if (lang === defaultLang) setOtherPaths(otherPaths);
-  } else setOtherPaths([]);
+    // another language's menu links a page it has no file of to its default-language URL
+    if (lang !== defaultLang)
+      content.defaultPaths = Object.fromEntries(
+        getRoutes(languageContent(root, defaultLang, {}))
+          .filter((r) => r.pid && !r.template)
+          .map((r) => [r.pid, r.redirect || r.path]),
+      );
+  }
   setContentDir(posixRel(root, contentDirOf(root, lang)));
   return content;
 }
@@ -194,6 +202,19 @@ export function otherLanguagePaths(root) {
   } catch {
     return [];
   }
+}
+
+/**
+ * Every language's routes ({ nl: [...], en: [...] }, the default language first), as the build
+ * makes them; the message folder is the default language's again after.
+ */
+export function languageRoutes(root) {
+  const { languages } = loadSiteConfig(root);
+  const out = Object.fromEntries(
+    languages.map((l) => [l, getRoutes(languageContent(root, l, {}))]),
+  );
+  setContentDir(posixRel(root, contentDirOf(root, languages[0])));
+  return out;
 }
 
 const posixRel = (root, p) => path.relative(root, p).split(path.sep).join('/');

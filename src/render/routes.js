@@ -378,6 +378,25 @@ export function samePathProblems(routes) {
     );
 }
 
+/**
+ * Paths whose first part (after their language's own prefix) is a listed language code
+ * (`languages`, the default one first): "/en/extra/" of the default language, or an English
+ * slug "nl/x", would be taken for that language's URLs. Messages; none for a one-language site.
+ */
+export function languagePathProblems(routes, languages = []) {
+  if (languages.length < 2) return [];
+  const [defaultLang] = languages;
+  return routes.flatMap((r) => {
+    const own = r.lang && r.lang !== defaultLang ? `/${r.lang}` : '';
+    const first = r.path.slice(own.length).split('/')[1];
+    return first && languages.includes(first)
+      ? [
+          `${r.path} (${r.template || r.file}, ${r.lang}): its first part "${first}" is a language code, the start of that language's URLs: give the page another slug`,
+        ]
+      : [];
+  });
+}
+
 /** sitemap.xml: every route except the noindex ones (404, placeholder items, meta.noindex). */
 export function sitemapXml(routes, siteUrl) {
   const urls = routes

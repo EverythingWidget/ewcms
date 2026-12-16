@@ -27,7 +27,7 @@
  * The menu and close labels are in strings.json "header". The title text (no logo) is the
  * language's site.json "name".
  */
-import { asLink, hrefOf, newTabAttrs } from '../hrefs.js';
+import { asLink, hrefOf, newTabAttrs, pageRoute } from '../hrefs.js';
 import {
   html,
   esc,
@@ -42,6 +42,7 @@ import {
   itemHref,
   slugify,
   atPlace,
+  warnOnce,
   warnProblem,
 } from '../helpers.js';
 import { itemTitle, schemaOf } from '../schemas.js';
@@ -61,7 +62,12 @@ const arrowNE = '<span class="arrow-ne" aria-hidden="true">↗</span>';
 
 /** Where a menu item links (a link, src/render/hrefs.js): '#' and a warning when nowhere. */
 export function linkOf(ctx, item) {
-  return hrefOf(ctx, item, `${contentPath(HEADER)}: "${item.label}"`) || '#';
+  // in another language, a page not translated yet: its default-language URL (no warning)
+  const fallback =
+    typeof item?.page === 'string' && !pageRoute(ctx, item.page)
+      ? ctx.defaultPaths?.[item.page]
+      : undefined;
+  return fallback || hrefOf(ctx, item, `${contentPath(HEADER)}: "${item.label}"`) || '#';
 }
 
 /** The site path a menu item marks as current (data-nav): its page's or item's; '' for an href. */
@@ -242,9 +248,30 @@ function socialMarks(ctx) {
     .join('');
 }
 
+/**
+ * The menu's items in this language: an item or dropdown link with no label (none for its id in
+ * the language's header.json) is left out, with a warning, never an empty link.
+ */
+function menuItems(ctx) {
+  const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
+  const labelled = (it) => {
+    if (typeof it?.label === 'string' && it.label.trim()) return true;
+    warnOnce(
+      `${contentPath(LANG_HEADER)}: no label for menu item ${it?.id ?? '(no "id")'}: left out of the menu (add "labels": { "${it?.id ?? 'mn-…'}": "…" })`,
+      'links',
+    );
+    return false;
+  };
+  return items
+    .filter(labelled)
+    .map((it) =>
+      Array.isArray(it.children) ? { ...it, children: it.children.filter(labelled) } : it,
+    );
+}
+
 /** Persistent header: logo, glass nav pill with click-to-open dropdowns, optional CTA, phone menu toggle. */
 export function header(ctx) {
-  const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
+  const items = menuItems(ctx);
   // header.json "menu" (header-menu.js): the nav is an item of the header's own grid layer; the
   // editor always has the layer (the menu is arranged on it), the published page only with a
   // menu (without one: the nav in the header's grid, as it always was)
@@ -300,7 +327,7 @@ function mmItem(ctx, item) {
 /** Full-screen glass menu used on small screens (opens on click only). */
 export function phoneMenu(ctx) {
   const { site } = ctx;
-  const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
+  const items = menuItems(ctx);
   return html`
   <div class="${themed(ctx, 'mmenu')}" id="phone-menu" data-phone-menu hidden>
     <div class="mmenu__panel glass">

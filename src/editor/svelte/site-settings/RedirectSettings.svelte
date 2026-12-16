@@ -7,6 +7,7 @@
   import { isExternal } from '../../../render/helpers.js';
   import { buildRedirects, redirectsOf, sitePaths } from '../../../render/redirects.js';
   import Hint from '../controls/Hint.svelte';
+  import { ui } from '../state/ui.svelte.js';
 
   let { live } = $props();
 
@@ -19,7 +20,7 @@
   const list = $derived.by(() => {
     return structuredClone(redirectsOf(live.files));
   });
-  const paths = $derived(sitePaths(live.files));
+  const paths = $derived(sitePaths(live.files, ui.otherPaths));
   const warnings = $derived(buildRedirects(list, paths).warnings);
 
   function change(fn) {
