@@ -50,7 +50,7 @@ test('Add page: a slug that starts with a language code, or another page’s own
     files: {
       'site.json': { version: 1, url: 'https://x.nl', lang: 'nl', languages: ['nl', 'en'] },
       'routes.json': { version: 1, routes: { '/': 'pag-home', '/team-x/': 'pag-team' } },
-      'lang/routes.json': { version: 1, slugs: { 'pag-team': 'team' } },
+      'lang/routes.json': { version: 1, slugs: { 'pag-team': 'team', 'pag-home': 'begin' } },
       'pages/pag-home.json': { version: 1, kind: 'page', id: 'pag-home', sections: [] },
       'pages/pag-team.json': { version: 1, kind: 'page', id: 'pag-team', sections: [] },
     },
@@ -60,6 +60,8 @@ test('Add page: a slug that starts with a language code, or another page’s own
   for (const [title, error] of [
     ['En', /"en" is a language code/],
     ['Team', /\/team\/ is taken/],
+    // the home page's own slug: its URL again once another page is home
+    ['Begin', /\/begin\/ is taken/],
   ]) {
     const target = document.createElement('div');
     document.body.append(target);

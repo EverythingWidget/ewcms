@@ -27,7 +27,13 @@ import {
 } from '../src/render/render.js';
 import { sitePaths } from '../src/render/redirects.js';
 import { pagesOp } from '../src/editor/server/pages-ops.mjs';
-import { FOOTER, LANG_HEADER, LANG_SITE, contentFromFiles } from '../src/render/files.js';
+import {
+  FOOTER,
+  LANG_HEADER,
+  LANG_SITE,
+  contentFromFiles,
+  slugOfPage,
+} from '../src/render/files.js';
 import staticSite from '../src/cli/vite-plugin-static-site.mjs';
 
 after(cleanup);
@@ -687,4 +693,54 @@ test('the editor refuses a slug that starts with a language code, or that anothe
   const one = tempDir('one-language-');
   fs.cpSync(SITE_A, one, { recursive: true });
   assert.equal(quietly(() => pagesOp(one, { op: 'add', slug: 'en', title: 'En' })).status, 200);
+});
+
+// The home page's own slug (#164 comment 7770828598): "/" for now, its URL again later.
+
+test('the home page’s own slug stays taken: add and rename refuse it, and check passes after the home page changes', async () => {
+  const root = copy();
+  edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-over': 'wie-wij-zijn' } }));
+  // the fixture's redirect goes to /over-ons/, which its own slug leaves
+  edit(root, 'routes.json', (d) => ({ ...d, redirects: [] }));
+  assert.deepEqual(await checked(root), []);
+  const op = (body) => quietly(() => pagesOp(root, body));
+  assert.equal(op({ op: 'home', id: 'pag-over' }).status, 200);
+  assert.equal(slugOfPage(readContentDir(root), 'pag-over'), 'home', 'it shows "/" while home');
+  assert.match(
+    op({ op: 'add', slug: 'wie-wij-zijn', title: 'X' }).body.error,
+    /\/wie-wij-zijn\/ is taken/,
+  );
+  assert.match(
+    op({ op: 'slug', id: 'pag-alnl', slug: 'wie-wij-zijn' }).body.error,
+    /\/wie-wij-zijn\/ is taken/,
+  );
+  assert.equal(op({ op: 'home', id: 'pag-home' }).status, 200);
+  assert.ok(routesOf(root, 'nl').some((r) => r.path === '/wie-wij-zijn/' && r.pid === 'pag-over'));
+  assert.deepEqual(await checked(root), []);
+});
+
+test('the page that is home from the start: its own slug is refused for add and rename; check passes once it moves there', async () => {
+  const root = copy();
+  edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-home': 'begin' } }));
+  const op = (body) => quietly(() => pagesOp(root, body));
+  assert.match(op({ op: 'add', slug: 'begin', title: 'Begin' }).body.error, /\/begin\/ is taken/);
+  assert.match(op({ op: 'slug', id: 'pag-alnl', slug: 'begin' }).body.error, /\/begin\/ is taken/);
+  assert.equal(op({ op: 'home', id: 'pag-over' }).body.oldHome, 'begin');
+  assert.deepEqual(await checked(root), []);
+});
+
+test('duplicate and Set as home’s old-home slug skip the home page’s own slug', async () => {
+  const root = copy();
+  edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-home': 'over-ons-copy' } }));
+  const op = (body) => quietly(() => pagesOp(root, body));
+  assert.equal(op({ op: 'duplicate', id: 'pag-over' }).body.slug, 'over-ons-copy-2');
+  assert.equal(op({ op: 'home', id: 'pag-alnl' }).status, 200);
+  assert.deepEqual(await checked(root), []);
+  // the old home page's shared slug: "old-home" is the home page's own slug, so the next one
+  const other = copy();
+  edit(other, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-home': 'old-home' } }));
+  const res = quietly(() => pagesOp(other, { op: 'home', id: 'pag-over' }));
+  assert.equal(res.body.oldHome, 'old-home');
+  assert.ok(readJson(other, 'routes.json').routes['/old-home-2/'] === 'pag-home');
+  assert.deepEqual(await checked(other), []);
 });

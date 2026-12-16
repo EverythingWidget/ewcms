@@ -5,6 +5,7 @@
  */
 import {
   HEADER,
+  LANG_ROUTES,
   SITE,
   contentFromFiles,
   isTemplate,
@@ -12,6 +13,7 @@ import {
   pageFileOf,
   slugOfPage,
   slugProblem,
+  slugValue,
 } from '../../render/files.js';
 import { tableOf } from '../../render/route-table.js';
 import { getRoutes, navOrder, pageTitle, pathOfId, titleCase } from '../../render/routes.js';
@@ -32,6 +34,8 @@ export const pageIds = (files) => tableOf(files).pages.map((r) => r.key);
 /**
  * The slugs the pages but those in `except` (page ids) use: routes.json's, and their own in
  * the default language (lang/routes.json "slugs"): a new or renamed slug can't be one of them.
+ * The home (or 404) page's own slug counts too: its URL is "/" for now, but the slug is its
+ * URL again once another page is home.
  */
 export function usedSlugs(files, except = []) {
   const out = new Set();
@@ -39,6 +43,8 @@ export function usedSlugs(files, except = []) {
     if (except.includes(pid)) continue;
     out.add(key);
     out.add(slugOfPage(files, pid));
+    const reserved = isTemplate(key) ? null : slugValue(files?.[LANG_ROUTES]?.slugs?.[pid]);
+    if (reserved) out.add(reserved);
   }
   return [...out];
 }

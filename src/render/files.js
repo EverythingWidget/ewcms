@@ -286,7 +286,13 @@ export function slugProblem(slug, taken = []) {
  * slug that isn't a-z, 0-9, dashes and "/" between parts is left out: routes.js warns).
  */
 export function ownSlugOf(own, key) {
-  if (typeof own !== 'string' || key === 'home' || key === '404' || isTemplate(key)) return null;
+  if (key === 'home' || key === '404' || isTemplate(key)) return null;
+  return slugValue(own);
+}
+
+/** A routes.json "slugs" value tidied; null when it is no slug (a-z, 0-9, dashes, "/" between parts). */
+export function slugValue(own) {
+  if (typeof own !== 'string') return null;
   const slug = cleanSlug(own);
   return slug && slug.split('/').every(isSlug) ? slug : null;
 }

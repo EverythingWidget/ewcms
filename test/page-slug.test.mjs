@@ -192,3 +192,13 @@ test('pageSlugProblem: a language code first (only with more than one language),
   const one = { ...files, 'site.json': { version: 1, url: 'https://x.nl', lang: 'en' } };
   assert.equal(pageSlugProblem('en', one), '');
 });
+
+test('pageSlugProblem: the home page’s own slug is taken, though its URL is "/" for now', () => {
+  const files = {
+    'site.json': { version: 1, url: 'https://x.nl', lang: 'nl', languages: ['nl', 'en'] },
+    'routes.json': { version: 1, routes: { '/': 'pag-home', '/over-ons/': 'pag-over' } },
+    'lang/routes.json': { version: 1, slugs: { 'pag-home': 'begin' } },
+  };
+  assert.equal(pageSlugProblem('begin', files), '/begin/ is taken');
+  assert.equal(pageSlugProblem('begin', files, ['pag-home']), '');
+});
