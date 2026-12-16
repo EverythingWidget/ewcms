@@ -4,19 +4,17 @@ import path from 'node:path';
 import {
   FOLDERS,
   LANG_FILES,
-  OVERRIDE_FILES,
-  ROUTES,
-  SITE,
   TEMPLATES,
   ROOT_FILES,
   contentFromFiles,
   isContentFile,
   isRootFile,
+  langFileName,
   templateIdOf,
 } from '../render/files.js';
-import { assertContent, checkContent, parseContent } from '../render/validate.js';
+import { assertContent, parseContent } from '../render/validate.js';
 import { setContentDir } from '../render/files.js';
-import { isObject } from '../render/is.js';
+import { setOtherPaths, pathsOf } from '../render/redirects.js';
 import { contentDirOf, loadSiteConfig, prefixOf } from './site-config.mjs';
 import { listDir } from './list-dir.mjs';
 
@@ -26,7 +24,7 @@ const read = (file, fallback) =>
 /**
  * One content file ("site.json"), parsed and (unless check is false) checked: a
  * mistake throws an error that names the file (and the line, for broken JSON). lang: the
- * language folder it is in (left out: the main language's).
+ * language folder it is in (left out: the default language's).
  */
 export function readContentFile(root, file, { check = true, lang } = {}) {
   const data = parseContent(fs.readFileSync(contentFilePath(root, file, lang), 'utf8'), file);
@@ -35,16 +33,16 @@ export function readContentFile(root, file, { check = true, lang } = {}) {
 }
 
 /**
- * A content file's path on disk: under the language folder (content/en; lang: another
- * language's, content/<lang>), the shared files ("site.json", ROOT_FILES) and the templates
- * ("templates/tpl-….json") at the content root next to it (content/site.json,
- * content/templates/).
+ * A content file's path on disk: under the language folder (content/en; lang: that language's,
+ * left out the default one's; "lang/site.json" is its site.json), the shared files
+ * ("site.json", ROOT_FILES) and the templates ("templates/tpl-….json") at the content root next
+ * to it (content/site.json, content/templates/).
  */
 export function contentFilePath(root, file, lang) {
   const site = loadSiteConfig(root);
   return isRootFile(file) || templateIdOf(file)
     ? path.join(site.contentRootDir, file)
-    : path.join(contentDirOf(root, lang), file);
+    : path.join(contentDirOf(root, lang), langFileName(file));
 }
 
 /**
@@ -97,8 +95,12 @@ export function walkJson(dir) {
   return out.sort();
 }
 
-/** Language `lang`'s folder files and the shared files, as they are on disk. */
-function filesOf(root, lang) {
+/**
+ * Every content file of language `lang` (left out: the default one) as { "pages/pag-boha.json":
+ * data, "footer.json": data, "lang/site.json": data, "site.json": data, ... }: its folder's files
+ * and the shared ones, as they are on disk.
+ */
+export function readContentDir(root, lang) {
   const dir = contentDirOf(root, lang);
   assertNoSettingsFolder(root);
   const files = {};
@@ -109,57 +111,12 @@ function filesOf(root, lang) {
     }
   }
   for (const file of LANG_FILES)
-    if (fs.existsSync(path.join(dir, file))) files[file] = readContentFile(root, file, { lang });
+    if (fs.existsSync(path.join(dir, langFileName(file))))
+      files[file] = readContentFile(root, file, { lang });
   for (const file of ROOT_FILES)
     if (fs.existsSync(contentFilePath(root, file))) files[file] = readContentFile(root, file);
   for (const file of templateFiles(root)) files[file] = readContentFile(root, file);
   return files;
-}
-
-/**
- * `files` with language `lang`'s overrides of the shared files (files.js OVERRIDE_FILES: its
- * folder's site.json, header.json, footer.json, routes.json), when site.json lists `languages`:
- * each top-level key replaces the shared file's. site.json's lang and languages stay the shared
- * ones, and another language's lang is that language (<html lang>, the built-in UI texts).
- */
-function withOverrides(root, lang, files) {
-  const site = loadSiteConfig(root);
-  if (!site.languagesListed) return files;
-  const dir = contentDirOf(root, lang);
-  const out = { ...files };
-  for (const file of OVERRIDE_FILES) {
-    const abs = path.join(dir, file);
-    if (!fs.existsSync(abs)) continue;
-    const rel = path.relative(root, abs).split(path.sep).join('/');
-    let own;
-    try {
-      own = JSON.parse(fs.readFileSync(abs, 'utf8'));
-    } catch (err) {
-      throw new Error(`${rel}: invalid JSON, ${err.message}`, { cause: err });
-    }
-    if (!isObject(own)) throw new Error(`${rel}: must be an object`);
-    const merged = { ...files[file], ...own };
-    const kept = file === ROUTES ? ['redirects'] : file === SITE ? ['lang', 'languages'] : [];
-    for (const key of kept) {
-      if (files[file]?.[key] === undefined) delete merged[key];
-      else merged[key] = files[file][key];
-    }
-    const problems = checkContent(file, merged);
-    if (problems.length) throw new Error(`${rel}: ${problems.join('; ')}`);
-    out[file] = merged;
-  }
-  if (lang !== site.languages[0] && out[SITE]) out[SITE] = { ...out[SITE], lang };
-  return out;
-}
-
-/**
- * Every content file as { "pages/pag-boha.json": data, "site.json": data, "routes.json": data, ... }.
- * Left out lang: the main language's files as they are on disk (what the editor edits). lang:
- * that language's files as the build reads them, its folder's overrides in (withOverrides).
- */
-export function readContentDir(root, lang) {
-  const files = filesOf(root, lang);
-  return lang === undefined ? files : withOverrides(root, lang, files);
 }
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
@@ -191,18 +148,64 @@ export function mediaOnDisk(root) {
 }
 
 /**
- * The render content of language `lang` (left out: the main one) with the editor's `drafts`
- * (the main language's files, unsaved) in. Another language's has its URL prefix, "/en"
- * (routes.js buildRoutes puts it in front of every path).
+ * The render content of language `lang` (left out: the default one) with the editor's `drafts`
+ * (the default language's files, unsaved) in. Another language's has its URL prefix, "/en"
+ * (routes.js buildRoutes puts it in front of every path), and its code as site.lang. With more
+ * than one language, `otherPaths`: the other languages' paths (redirects.js pathsOf: a redirect
+ * to /en/over-ons/ goes to a page).
  */
 export function loadContent(root, drafts = {}, lang) {
   const site = loadSiteConfig(root);
-  lang ||= site.languages[0];
-  const dir = contentDirOf(root, lang);
-  setContentDir(path.relative(root, dir).split(path.sep).join('/'));
+  const [defaultLang] = site.languages;
+  lang ||= defaultLang;
+  const content = languageContent(root, lang, lang === defaultLang ? drafts : {});
+  if (site.languages.length > 1) {
+    const otherPaths = site.languages
+      .filter((l) => l !== lang)
+      .flatMap((l) => [...pathsOf(languageContent(root, l, {}))]);
+    content.otherPaths = otherPaths;
+    if (lang === defaultLang) setOtherPaths(otherPaths);
+  } else setOtherPaths([]);
+  setContentDir(posixRel(root, contentDirOf(root, lang)));
+  return content;
+}
+
+/**
+ * The page ids the other language folders hold ("pag-enly"): a shared route to a page only
+ * one of them has is fine (routeChecks `elsewhere`). Empty for a one-language site.
+ */
+export function otherPageIds(root) {
+  const [, ...others] = loadSiteConfig(root).languages;
+  return new Set(
+    others.flatMap((l) =>
+      walkJson(path.join(contentDirOf(root, l), 'pages')).map((n) => n.replace(/\.json$/, '')),
+    ),
+  );
+}
+
+/**
+ * The paths of every language but the default one (the editor's redirect list knows them);
+ * none for a one-language site, or while the content can't be read (the check names why).
+ */
+export function otherLanguagePaths(root) {
+  if (loadSiteConfig(root).languages.length < 2) return [];
+  try {
+    return loadContent(root).otherPaths || [];
+  } catch {
+    return [];
+  }
+}
+
+const posixRel = (root, p) => path.relative(root, p).split(path.sep).join('/');
+
+function languageContent(root, lang, drafts) {
+  const site = loadSiteConfig(root);
+  setContentDir(posixRel(root, contentDirOf(root, lang)));
   const prefix = prefixOf(root, lang);
+  const content = contentFromFiles({ ...readContentDir(root, lang), ...drafts });
+  if (prefix && content.site) content.site = { ...content.site, lang };
   return {
-    ...contentFromFiles(withOverrides(root, lang, { ...filesOf(root, lang), ...drafts })),
+    ...content,
     ...(prefix && { prefix }),
     media: read(site.manifest, {}),
     // the theme's provided fonts (theme/meta.json "fonts"): themeVars expands family names

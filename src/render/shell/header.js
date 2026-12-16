@@ -1,13 +1,15 @@
 /**
  * The header (logo, nav pill with click-to-open dropdowns, optional CTA, menu toggle) and
- * the phone menu, from content/header.json:
- *   "header": a list of items
+ * the phone menu. Its structure is the shared content/header.json, its texts the language's
+ * content/<lang>/header.json (files.js headerOf puts them together):
+ *   "header": a list of items, each with its own "id" ("mn-ab12"), the key of its label
  *
- *   { "label": "About", "page": "/about/" }                  a page, by its URL
- *   { "label": "Shop", "href": "https://…" }                 any other link (opens in a new tab)
- *   { "label": "Photography", "page": "/photography/", "all": "All photography",
- *     "children": [{ "label": "People", "page": "/people/", "items": "people" }, …] }
- *   { "label": "Projects", "page": "/projects/", "all": "All projects", "items": "projects" }
+ *   { "id": "mn-ab12", "page": "pag-lyos" }                  a page, by its id
+ *   { "id": "mn-cd34", "href": "https://…" }                 any other link (opens in a new tab)
+ *   { "id": "mn-ef56", "page": "pag-evsk",
+ *     "children": [{ "id": "mn-gh78", "page": "pag-yzuw", "items": "people" }, …] }
+ *   language: { "labels": { "mn-ab12": "About", "mn-ef56": "Photography",
+ *     "mn-ef56.all": "All photography", … }, "cta": { "label": "Email" } }
  *
  * An item with "children" (one level) or "items" (the items of a content/en/sources list) opens a
  * dropdown; "all" labels its link to the item's own page. Items of a source with pages of their
@@ -16,14 +18,14 @@
  * when "linkOut" is on.
  *   "logo": an image path; when set it replaces the site name as the header's logo
  *   "logoSize": "small" | "medium" | "large" (../logo-size.js); left out, the theme's
- *   "cta": { "show", "label", "page" | "item" | "href", "newTab" } — a button at the end of the
- *     nav pill and the phone menu, when show is on and it has a label
+ *   "cta": { "show", "page" | "item" | "href", "newTab" } — a button at the end of the
+ *     nav pill and the phone menu, when show is on and its language gives it a label
  *   "socialIcons": true — site.json "social" links as small icons after the CTA in the nav pill
  *     (../social-icons.js); left out or false, none (the phone menu shows its first two either way)
  * A menu item or the CTA with "newTab" true opens in a new tab, false never; left out, only an
  * external link does (../hrefs.js newTabAttrs).
- * The menu and close labels are in strings.json "header". The title text (no logo) is
- * site.json "name".
+ * The menu and close labels are in strings.json "header". The title text (no logo) is the
+ * language's site.json "name".
  */
 import { asLink, hrefOf, newTabAttrs } from '../hrefs.js';
 import {
@@ -43,7 +45,7 @@ import {
   warnProblem,
 } from '../helpers.js';
 import { itemTitle, schemaOf } from '../schemas.js';
-import { HEADER, STRINGS, contentPath } from '../files.js';
+import { HEADER, LANG_HEADER, STRINGS, contentPath } from '../files.js';
 import { t } from '../strings.js';
 import { withRoleColors } from '../colors.js';
 import { menuOf, menuStyle } from '../header-menu.js';
@@ -132,21 +134,27 @@ const mmLinks = (ctx, items) =>
               >`;
       });
 
-/** A label, marked for the editor: path in header.json ['header', 0, 'label']. */
-const label = (path, text) => html`<span${ed(HEADER, path)}>${esc(text)}</span>`;
+/**
+ * A menu item's label, marked for the editor: the language's header.json "labels" by the item's
+ * id ("<id>.all": a dropdown's top link). An item without an id has no label to edit.
+ */
+const label = (item, text, all = false) => {
+  const id = typeof item?.id === 'string' ? item.id : '';
+  const mark = id ? ed(LANG_HEADER, ['labels', all ? `${id}.all` : id]) : '';
+  return html`<span${mark}>${esc(text ?? '')}</span>`;
+};
 
 /** The <a> attributes of a link: href, and its target (`link`: its "newTab"; left out, external ones). */
 const hrefAttrs = (href, link) => `href="${esc(href)}"${newTabAttrs(link, href)}`;
 
 /** One top-level item of the nav pill. */
 function navItem(ctx, item, i) {
-  const at = ['header', i];
   const href = linkOf(ctx, item);
   const own = navPath(ctx, item) ? ` data-nav="${esc(navPath(ctx, item))}"` : '';
   const children = item.children || [];
   const items = itemsOf(ctx, item);
   if (!children.length && !items)
-    return html`<a class="nav__item" ${hrefAttrs(href, item)}${own}>${label([...at, 'label'], item.label)}</a>`;
+    return html`<a class="nav__item" ${hrefAttrs(href, item)}${own}>${label(item, item.label)}</a>`;
   const id = `dd-${slugify(navPath(ctx, item) || item.label) || i}`;
   const section = [item, ...children]
     .map((c) => navPath(ctx, c))
@@ -154,17 +162,17 @@ function navItem(ctx, item, i) {
     .join(',');
   // "All photography →" at the top of the dropdown
   const all = item.all
-    ? html`<a class="dropdown__all" ${hrefAttrs(href, item)}>${label([...at, 'all'], item.all)} <span aria-hidden="true">→</span></a>
+    ? html`<a class="dropdown__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>
             `
     : '';
   const body = children.length
     ? html`<div class="dropdown glass" id="${id}" data-dropdown hidden>
             ${all}<div class="dropdown__cols">
               ${children
-                .map((c, j) => {
+                .map((c) => {
                   const sub = itemsOf(ctx, c);
                   return html`<div class="dropdown__col">
-                <a class="dropdown__head" ${hrefAttrs(linkOf(ctx, c), c)}>${label([...at, 'children', j, 'label'], c.label)}${sub ? html` <sup>${pad(sub.list.length)}</sup>` : ''}</a>
+                <a class="dropdown__head" ${hrefAttrs(linkOf(ctx, c), c)}>${label(c, c.label)}${sub ? html` <sup>${pad(sub.list.length)}</sup>` : ''}</a>
                 ${sub ? html`<ul>${ddLinks(ctx, sub)}</ul>` : ''}
               </div>`;
                 })
@@ -175,7 +183,7 @@ function navItem(ctx, item, i) {
             ${all}<ul class="dropdown__list">${ddLinks(ctx, items)}</ul>
           </div>`;
   return html`<div class="nav__group">
-          <button class="nav__item" type="button" aria-expanded="false" aria-controls="${id}" data-dropdown-toggle data-nav-section="${esc(section)}">${label([...at, 'label'], item.label)} ${caret}</button>
+          <button class="nav__item" type="button" aria-expanded="false" aria-controls="${id}" data-dropdown-toggle data-nav-section="${esc(section)}">${label(item, item.label)} ${caret}</button>
           ${body}
         </div>`;
 }
@@ -209,7 +217,7 @@ function ctaMark(ctx, cls) {
   const cta = ctaOf(ctx);
   if (!cta) return '';
   const own = navPath(ctx, ctx.header.cta) ? ` data-nav="${esc(navPath(ctx, ctx.header.cta))}"` : '';
-  return html`<a class="${cls}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}>${label(['cta', 'label'], cta.label)}</a>`;
+  return html`<a class="${cls}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}>${html`<span${ed(LANG_HEADER, ['cta', 'label'])}>${esc(cta.label)}</span>`}</a>`;
 }
 
 /**
@@ -263,21 +271,20 @@ export function header(ctx) {
 }
 
 /** One top-level item of the phone menu. */
-function mmItem(ctx, item, i) {
-  const at = ['header', i];
+function mmItem(ctx, item) {
   const href = linkOf(ctx, item);
   const own = navPath(ctx, item) ? ` data-nav="${esc(navPath(ctx, item))}"` : '';
   const children = item.children || [];
   const items = itemsOf(ctx, item);
   const big = (attrs) =>
-    html`<a class="mmenu__big" ${hrefAttrs(href, item)}${own}${attrs}>${label([...at, 'label'], item.label)}</a>`;
+    html`<a class="mmenu__big" ${hrefAttrs(href, item)}${own}${attrs}>${label(item, item.label)}</a>`;
   if (!children.length && !items) return big(' data-mm-item');
   const sub = children.length
     ? html`<div class="mmenu__sub">
             ${children
-              .map((c, j) => {
+              .map((c) => {
                 const list = itemsOf(ctx, c);
-                return html`<div><a class="mmenu__head" ${hrefAttrs(linkOf(ctx, c), c)}>${label([...at, 'children', j, 'label'], c.label)}</a>${list ? mmLinks(ctx, list) : ''}</div>`;
+                return html`<div><a class="mmenu__head" ${hrefAttrs(linkOf(ctx, c), c)}>${label(c, c.label)}</a>${list ? mmLinks(ctx, list) : ''}</div>`;
               })
               .join('\n            ')}
           </div>`
@@ -298,7 +305,7 @@ export function phoneMenu(ctx) {
   <div class="${themed(ctx, 'mmenu')}" id="phone-menu" data-phone-menu hidden>
     <div class="mmenu__panel glass">
       <nav class="mmenu__nav" aria-label="${esc(t(ctx, 'header.phone'))}">
-        ${items.map((item, i) => mmItem(ctx, item, i)).join('\n        ')}${ctaOf(ctx) ? html`\n        ${ctaMark(ctx, 'btn glass mmenu__cta')}` : ''}
+        ${items.map((item) => mmItem(ctx, item)).join('\n        ')}${ctaOf(ctx) ? html`\n        ${ctaMark(ctx, 'btn glass mmenu__cta')}` : ''}
       </nav>
       <div class="mmenu__foot" data-mm-item>
         ${(site.social || []).slice(0, 2).map((s) => html`<a href="${esc(hrefOf(ctx, String(s.url ?? ''), 'a social link'))}" target="_blank" rel="noopener">${esc(s.label)} ${arrowNE}</a>`)}

@@ -15,7 +15,7 @@ const GUIDE = fileURLToPath(new URL('./fixtures/agent-guide', import.meta.url));
 const HOME = 'content/en/pages/pag-home.json';
 const PEOPLE = 'content/en/pages/pag-peop.json';
 const PERSON = 'content/en/pages/pag-pers.json';
-const FOOTER = 'content/footer.json';
+const FOOTER = 'content/en/footer.json';
 
 /** A scratch copy of the guide's site, `edit(change)` changes one JSON file of it. */
 function copy() {
@@ -193,7 +193,7 @@ const cases = [
   [
     'a widget id used on a page and in the footer',
     (s) => s.edit(FOOTER, (d) => d.sections.push({ id: 'sec-foot', widgets: [widget('wdg-intr', 'text', { body: [{ style: 'paragraph', text: [{ t: 'Hi' }] }] })] })),
-    /^content\/footer\.json: the id "wdg-intr" is also used in content\/en\/pages\/pag-home\.json: a page, its synced sections and the footer are one document/,
+    /^content\/en\/footer\.json: the id "wdg-intr" is also used in content\/en\/pages\/pag-home\.json: a page, its synced sections and the footer are one document/,
     (s) => s.edit(FOOTER, (d) => d.sections.push({ id: 'sec-foot', widgets: [widget('wdg-fttr', 'text', { body: [{ style: 'paragraph', text: [{ t: 'Hi' }] }] })] })),
   ],
   [
@@ -202,7 +202,7 @@ const cases = [
       s.edit(HOME, (d) => (d.sections[0].name = 'Contact'));
       s.edit(FOOTER, (d) => d.sections.push({ id: 'sec-foot', name: 'Contact', widgets: [] }));
     },
-    /^content\/footer\.json: a section's name makes the anchor #contact, which content\/en\/pages\/pag-home\.json has too/,
+    /^content\/en\/footer\.json: a section's name makes the anchor #contact, which content\/en\/pages\/pag-home\.json has too/,
     (s) => s.edit(FOOTER, (d) => d.sections.push({ id: 'sec-foot', name: 'Reach us', widgets: [] })),
   ],
   [

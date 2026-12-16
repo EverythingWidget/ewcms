@@ -5,7 +5,7 @@
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import Select from '../controls/Select.svelte';
-  import { SITE } from '../../../render/files.js';
+  import { SITE, siteFileOf } from '../../../render/files.js';
   import { languageOptions, langHint } from '../../lib/languages.js';
   import Hint from '../controls/Hint.svelte';
 
@@ -24,7 +24,7 @@
   async function start(e) {
     e.preventDefault();
     if (!name.trim() || busy) return;
-    const set = (key, value) => live.store.set(SITE, `/${key}`, value, { source: 'panel' });
+    const set = (key, value) => live.store.set(siteFileOf(key), `/${key}`, value, { source: 'panel' });
     set('name', name.trim());
     set('lang', lang);
     busy = true;

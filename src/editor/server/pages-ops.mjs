@@ -3,6 +3,7 @@ import path from 'node:path';
 import { formatJSON } from '../lib/json-format.js';
 import {
   HEADER,
+  LANG_HEADER,
   ROUTES,
   PATH_PARAMS,
   cleanSlug,
@@ -379,6 +380,18 @@ export function pagesOp(
       if (JSON.stringify(next) !== JSON.stringify(nav)) {
         writeData(HEADER, next);
         for (const gonePid of gone) plan.broken -= linksTo({ [HEADER]: nav }, gonePid);
+        // the labels of the items that went (the default language's header.json)
+        const ids = (n) =>
+          new Set((n.header || []).flatMap((it) => [it?.id, ...(it?.children || []).map((c) => c?.id)]));
+        const kept = ids(next);
+        const texts = readJSON(LANG_HEADER);
+        if (texts?.labels) {
+          const labels = Object.fromEntries(
+            Object.entries(texts.labels).filter(([k]) => kept.has(k.replace(/\.all$/, ''))),
+          );
+          if (Object.keys(labels).length !== Object.keys(texts.labels).length)
+            writeData(LANG_HEADER, { ...texts, labels });
+        }
       }
     }
     return done({ id: pid, removed });

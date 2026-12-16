@@ -1,10 +1,7 @@
 {
   "version": 1,
-  "name": "Studio Twee",
   "url": "https://studiotwee.nl",
   "lang": "nl",
   "languages": ["nl", "en"],
-  "title": "Studio Twee: ontwerp",
-  "description": "Een kleine ontwerpstudio.",
   "cookieBanner": true
 }

@@ -1,13 +1,7 @@
 {
   "version": 1,
   "header": [
-    {
-      "label": "Home",
-      "page": "pag-home"
-    },
-    {
-      "label": "About",
-      "page": "pag-about"
-    }
+    { "id": "mn-home", "page": "pag-home" },
+    { "id": "mn-about", "page": "pag-about" }
   ]
 }

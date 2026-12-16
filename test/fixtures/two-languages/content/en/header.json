@@ -1,8 +1,5 @@
 {
   "version": 1,
-  "header": [
-    { "label": "Home", "page": "pag-home" },
-    { "label": "About us", "page": "pag-over" },
-    { "label": "English only", "page": "pag-enly" }
-  ]
+  "labels": { "mn-home": "Home", "mn-over": "About us", "mn-alnl": "Dutch only" },
+  "cta": { "label": "Email" }
 }

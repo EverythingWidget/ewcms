@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "sec-foot",
+      "widgets": [
+        { "id": "wdg-foot", "type": "text", "body": [{ "style": "paragraph", "text": [{ "t": "Get in touch" }] }] }
+      ]
+    }
+  ]
+}

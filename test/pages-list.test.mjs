@@ -140,10 +140,10 @@ test("a row opens its page by id: the page's entry, a [param] page's entry, a si
 });
 
 test('the menu: a page linked once at the top, by id; unlinking promotes its dropdown', () => {
-  const a = linkPage(NAV, 'pag-arch', 'Archive');
-  assert.deepEqual(a.header.at(-1), { label: 'Archive', page: 'pag-arch' });
-  assert.equal(linkPage(a, 'pag-arch', 'Again').header.length, a.header.length);
-  assert.equal(linkPage(NAV, 'pag-peop', 'People').header.length, NAV.header.length); // in a dropdown
+  const a = linkPage(NAV, 'pag-arch', 'mn-arch');
+  assert.deepEqual(a.header.at(-1), { id: 'mn-arch', page: 'pag-arch' });
+  assert.equal(linkPage(a, 'pag-arch', 'mn-agai').header.length, a.header.length);
+  assert.equal(linkPage(NAV, 'pag-peop', 'mn-peop').header.length, NAV.header.length); // in a dropdown
   const u = unlinkPage(NAV, 'pag-phot');
   assert.deepEqual(
     u.header.map((c) => c.page),

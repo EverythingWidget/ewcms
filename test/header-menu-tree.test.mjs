@@ -25,19 +25,28 @@ before(async () => {
 
 after(cleanup);
 
+// the shared header.json's structure; its labels are the language's (lang/header.json, by id)
 const MENU = [
-  { label: 'Home', page: 'pag-home' },
+  { id: 'mn-home', page: 'pag-home' },
   {
-    label: 'Photography',
+    id: 'mn-phot',
     page: 'pag-phot',
     children: [
-      { label: 'People', page: 'pag-peop' },
-      { label: 'Places', page: 'pag-plac' },
+      { id: 'mn-peop', page: 'pag-peop' },
+      { id: 'mn-plac', page: 'pag-plac' },
     ],
   },
-  { label: 'About', page: 'pag-abou' },
-  { label: 'Instagram', href: 'https://instagram.com/eeliya' },
+  { id: 'mn-abou', page: 'pag-abou' },
+  { id: 'mn-inst', href: 'https://instagram.com/eeliya' },
 ];
+const LABELS = {
+  'mn-home': 'Home',
+  'mn-phot': 'Photography',
+  'mn-peop': 'People',
+  'mn-plac': 'Places',
+  'mn-abou': 'About',
+  'mn-inst': 'Instagram',
+};
 const ROUTES = [
   { path: '/', id: 'home', pid: 'pag-home' },
   { path: '/photography/', id: 'photography', pid: 'pag-phot' },
@@ -55,10 +64,20 @@ function setup() {
   const live = {
     sources: [],
     routes: ROUTES,
-    get: (file, ptr) => (ptr === '/header' ? MENU : undefined),
+    get: (file, ptr) =>
+      ptr === '/header'
+        ? MENU
+        : file === 'lang/header.json' && ptr.startsWith('/labels/')
+          ? LABELS[ptr.slice('/labels/'.length)]
+          : undefined,
     changed: () => false,
     schema: () => null,
-    store: { set: (file, ptr, value) => sets.push({ file, ptr, value }), lastStep: () => null },
+    store: {
+      set: (file, ptr, value) => sets.push({ file, ptr, value }),
+      remove: (file, ptr) => sets.push({ file, ptr, value: undefined }),
+      batch: (fn) => fn(),
+      lastStep: () => null,
+    },
   };
   const actions = { pagesOp: async (body) => (ops.push(body), { oldHome: 'old-home' }) };
   const app = mount(HeaderPart, { target, props: { live, actions, tab: 'menu' } });
@@ -141,13 +160,19 @@ test("a dropdown's 'all' link field says where the link is: at the top", () => {
 test('+ on a top row adds a link inside it and opens it; remove takes the link out', () => {
   const f = setup();
   f.fire(f.rowOf('About').querySelector('[aria-label="Add a link inside About"]'), 'click');
-  const added = f.sets.at(-1);
+  const added = f.sets.findLast((s) => s.file === 'header.json');
   assert.equal(added.ptr, '/header');
   assert.equal(added.value[2].children.length, 1);
+  // the new item's id, its label in the language's header.json
+  const { id } = added.value[2].children[0];
+  assert.match(id, /^mn-[a-z0-9]{4}$/);
+  assert.deepEqual(f.sets.at(-1), { file: 'lang/header.json', ptr: `/labels/${id}`, value: 'New link' });
+  f.sets.length = 0;
   f.fire(f.rowOf('Places').querySelector('[aria-label="Remove Places from menu"]'), 'click');
+  assert.deepEqual(f.sets[0], { file: 'lang/header.json', ptr: '/labels/mn-plac', value: undefined });
   assert.deepEqual(
-    f.sets.at(-1).value[1].children.map((c) => c.label),
-    ['People'],
+    f.sets.at(-1).value[1].children.map((c) => c.id),
+    ['mn-peop'],
   );
   unmount(f.app);
 });

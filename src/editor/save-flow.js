@@ -11,6 +11,7 @@ import {
   moveRedirects,
   pruneRedirects,
   redirectsOf,
+  setOtherPaths,
   sitePaths,
 } from '../render/redirects.js';
 import { compile } from './lib/pointer.js';
@@ -44,6 +45,7 @@ export function createSaveFlow({
     media.manifest = loaded.media || {};
     media.images = loaded.images || {};
     media.r2 = !!loaded.r2;
+    setOtherPaths(loaded.otherPaths);
     return loaded;
   }
 

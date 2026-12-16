@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "routes": {
-    "/": "pag-home",
-    "/over-ons/": "pag-over",
-    "/only-english/": "pag-enly",
-    "/404/": "pag-404n"
-  }
-}

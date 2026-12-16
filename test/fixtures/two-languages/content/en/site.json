@@ -1,5 +1,1 @@
-{
-  "version": 1,
-  "title": "Studio Twee: design",
-  "description": "A small design studio."
-}
+{ "version": 1, "name": "Studio Two", "title": "Studio Two: design", "description": "A small design studio." }

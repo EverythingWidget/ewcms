@@ -7,6 +7,8 @@ import {
   IMAGES,
   isContentFile,
   LANG_FILES,
+  LANG_HEADER,
+  LANG_SITE,
   ROOT_FILES,
   ROUTES,
   contentFromFiles,
@@ -19,12 +21,15 @@ import {
   sourceIdOf,
   FOLDERS,
   VERSION,
+  langFileName,
 } from '../../render/files.js';
 import { checkItems, imageChecker, schemaOf } from '../../render/schemas.js';
 import { r2Config } from '../../cli/r2.mjs';
 import {
   assertNoSettingsFolder,
   contentFilePath,
+  otherLanguagePaths,
+  otherPageIds,
   templateFiles,
   readContentFile,
   readContentDir,
@@ -46,7 +51,8 @@ export const contentRel = (root) => loadSiteConfig(root).contentRel;
 export const diskRel = (root, file) =>
   path.relative(root, contentFilePath(root, file)).split(path.sep).join('/');
 
-export const CREATABLE = [THEME];
+// made on the first edit: the theme, and the default language's site and menu texts
+export const CREATABLE = [THEME, LANG_SITE, LANG_HEADER];
 
 export function editableFiles(root) {
   assertNoSettingsFolder(root);
@@ -58,7 +64,8 @@ export function editableFiles(root) {
     }
   }
   for (const file of LANG_FILES)
-    if (fs.existsSync(path.join(contentDirOf(root), file))) files.push(file);
+    if (CREATABLE.includes(file) || fs.existsSync(path.join(contentDirOf(root), langFileName(file))))
+      files.push(file);
   for (const file of ROOT_FILES)
     if (file !== IMAGES && (CREATABLE.includes(file) || fs.existsSync(contentFilePath(root, file))))
       files.push(file);
@@ -125,7 +132,8 @@ function bindingErrors(root, files, content) {
 function routeErrors(root, files, disk) {
   const names = Object.keys(files);
   if (!names.includes(ROUTES)) return [];
-  return routeChecks({ ...editableOf(root, disk), ...files }).problems;
+  return routeChecks({ ...editableOf(root, disk), ...files }, { elsewhere: otherPageIds(root) })
+    .problems;
 }
 
 function savedContent(root, files, disk) {
@@ -189,6 +197,8 @@ export function createLocalDataLayer(root, { env = {}, onWrite = () => {} } = {}
       files: readContentFiles(root),
       media: readMediaManifest(root),
       images: readImages(root),
+      // the other languages' paths: the redirect list knows them (redirects.js setOtherPaths)
+      otherPaths: otherLanguagePaths(root),
       r2: !r2Config(env).missing,
     }),
     save: (files) => save(root, files, onWrite),

@@ -78,9 +78,9 @@ const mistakes = [
   ],
   [
     'wrong type',
-    'content/site.json',
+    'content/en/site.json',
     (d) => (d.name = 5),
-    /^content\/site\.json: "name" must be a string$/,
+    /^content\/en\/site\.json: "name" must be a string/,
   ],
 ];
 
@@ -163,7 +163,7 @@ const cases = [
       d.header[0].lable = 'Home';
       delete d.header[0].label;
     },
-    [/^content\/header\.json: header item 1: "lable" is not a header item key .*: did you mean "label"\?/],
+    [/^content\/header\.json: header item 1 \(mn-home\): "lable" is not a header item key .*: did you mean "label"\?/],
     /a link has no/,
   ],
   [

@@ -1,10 +1,7 @@
 {
   "version": 1,
-  "name": "North Studio",
   "url": "https://example.com",
   "lang": "en",
-  "titleTemplate": "{page} | {site}",
-  "description": "A small design studio.",
   "robots": "index",
   "social": [{ "label": "Instagram", "url": "https://www.instagram.com/example/" }]
 }

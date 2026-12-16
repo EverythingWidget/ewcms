@@ -6,6 +6,9 @@
  * search and share meta: docs/pages-and-urls.md, docs/seo.md.
  */
 import {
+  LANG_ROUTES,
+  cleanSlug,
+  contentPath,
   isParam,
   isSlug,
   isTemplate,
@@ -109,15 +112,27 @@ const byTree = (a, b) => {
  * ("/people/[person]/", no item).
  *
  * content.prefix: another language's URL prefix ("/en", src/cli/content.mjs loadContent), in
- * front of every path; such a language has no 404 route (the main language's 404.html serves
- * every URL). Every route carries its `lang` (site.lang).
+ * front of every path; such a language has no 404 route (the default language's 404.html serves
+ * every URL). content.slugs: the language's own slugs by page id (content/<lang>/routes.json,
+ * "pag-lyos": "about-us"): that page's path, and the pages of a [param] page under it. Every
+ * route carries its `lang` (site.lang).
  */
 export function buildRoutes(content, { unbuilt = false } = {}) {
-  const { site = {}, pages = {}, sources = {}, header = {}, prefix = '' } = content;
+  const { site = {}, pages = {}, sources = {}, header = {}, prefix = '', slugs = {} } = content;
   const warnings = [];
   const siteNoindex = site.robots === 'noindex';
   const lang = site.lang || 'en';
-  const pathOf = (id) => prefix + pathOfId(id);
+  const slugOf = (id) => {
+    const own = slugs[pages[id]?.id];
+    if (own === undefined || id === 'home' || id === '404') return id;
+    const slug = cleanSlug(own);
+    if (slug && slug.split('/').every(isSlug)) return slug;
+    warnings.push(
+      `${contentPath(LANG_ROUTES)}: "${own}" for ${pages[id]?.id} is not a slug (a-z, 0-9, dashes, / between parts): kept ${id}`,
+    );
+    return id;
+  };
+  const pathOf = (id) => prefix + pathOfId(slugOf(id));
   const ids = Object.keys(pages)
     .filter((id) => !(prefix && id === '404'))
     .sort(byTree);
@@ -342,6 +357,25 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       transitionEdit: editRef(file, ['transition']),
     };
   }
+}
+
+/**
+ * Paths that two routes end up at (a default-language slug "en" and the English home, two
+ * slugs alike): messages, one per path. The build stops on them, it never writes one over the
+ * other.
+ */
+export function samePathProblems(routes) {
+  const at = new Map();
+  for (const r of routes) {
+    if (!at.has(r.path)) at.set(r.path, []);
+    at.get(r.path).push(r);
+  }
+  return [...at]
+    .filter(([, list]) => list.length > 1)
+    .map(
+      ([path, list]) =>
+        `${path} is the URL of ${list.map((r) => `${r.template || r.file} (${r.lang})`).join(' and ')}: give one of them another slug`,
+    );
 }
 
 /** sitemap.xml: every route except the noindex ones (404, placeholder items, meta.noindex). */

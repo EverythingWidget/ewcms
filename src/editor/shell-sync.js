@@ -1,10 +1,10 @@
 import { widgetType } from '../widgets/index.js';
 import { t } from '../render/strings.js';
-import { SITE } from '../render/files.js';
+import { LANG_SITE } from '../render/files.js';
 import { syncRoots } from './layout-sync.js';
 
 export function applySiteName(doc, store, ctx, write) {
-  const name = String(store.current[SITE]?.name ?? '');
+  const name = String(store.current[LANG_SITE]?.name ?? '');
   const logo = doc?.querySelector('[data-header] .header__logo');
   if (logo) {
     if (!logo.children.length && logo.textContent !== name) logo.textContent = name;

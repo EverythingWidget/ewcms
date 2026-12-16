@@ -1,11 +1,8 @@
 {
   "version": 1,
-  "name": "",
   "url": "https://example.com",
   "mediaUrl": "",
   "lang": "en",
-  "titleTemplate": "{page} | {site}",
-  "description": "A new site built with ewcms.",
   "robots": "index",
   "social": []
 }

@@ -2,6 +2,9 @@ import {
   ANIMATIONS,
   FOOTER,
   HEADER,
+  LANG_HEADER,
+  LANG_ROUTES,
+  LANG_SITE,
   ROUTES,
   SITE,
   THEME,
@@ -21,7 +24,14 @@ export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, MENU_KEY, 'roleColorsName']
 export const IN_PLACE = [FOOTER, ANIMATIONS, THEME];
 
 export const routesFile = (file) =>
-  file === ROUTES || !!(sourceIdOf(file) || schemaIdOf(file) || pidOfFile(file));
+  file === ROUTES ||
+  file === LANG_ROUTES ||
+  !!(sourceIdOf(file) || schemaIdOf(file) || pidOfFile(file));
+
+/** The site files: the shared site.json and the language's texts (its name is patched in place). */
+export const siteFile = (file) => file === SITE || file === LANG_SITE;
+/** The header files: the shared structure and the language's labels (patched in place). */
+export const headerFile = (file) => file === HEADER || file === LANG_HEADER;
 
 function navSources(nav, out = new Set()) {
   if (Array.isArray(nav)) for (const v of nav) navSources(v, out);
@@ -46,10 +56,14 @@ export function routesKey(files) {
 }
 
 export function siteKey(files) {
-  const site = files?.[SITE];
-  if (!isObject(site)) return JSON.stringify(site ?? null);
-  const rest = Object.fromEntries(Object.entries(site).filter(([k]) => k !== 'name'));
-  return JSON.stringify(rest);
+  const withoutName = (site) =>
+    isObject(site)
+      ? Object.fromEntries(Object.entries(site).filter(([k]) => k !== 'name'))
+      : (site ?? null);
+  const shared = JSON.stringify(withoutName(files?.[SITE]));
+  return files?.[LANG_SITE] === undefined
+    ? shared
+    : `${shared}|${JSON.stringify(withoutName(files[LANG_SITE]))}`;
 }
 
 function withoutLabels(v) {
@@ -65,19 +79,31 @@ function withoutLabels(v) {
 
 export function headerKey(files) {
   const header = files?.[HEADER];
-  if (!isObject(header)) return JSON.stringify(header ?? null);
+  // the language's labels as there or not: a label shows or goes (the CTA), its text is patched
+  const own = files?.[LANG_HEADER];
+  const shown = (x) => typeof x === 'string' && x !== '';
+  const texts = isObject(own)
+    ? {
+        labels: Object.keys(isObject(own.labels) ? own.labels : {})
+          .filter((k) => shown(own.labels[k]))
+          .sort(),
+        cta: shown(own.cta?.label),
+      }
+    : null;
+  const texts_ = texts ? `|${JSON.stringify(texts)}` : '';
+  if (!isObject(header)) return JSON.stringify(header ?? null) + texts_;
   const rest = Object.fromEntries(
     Object.entries(header).filter(([k]) => !HEADER_LIVE_KEYS.includes(k)),
   );
-  return JSON.stringify(withoutLabels(rest));
+  return JSON.stringify(withoutLabels(rest)) + texts_;
 }
 
 export function needsReload(files, { routes = false, site = true, header = true } = {}) {
   return files.some((f) => {
     if (templateIdOf(f) || IN_PLACE.includes(f)) return false;
     if (routesFile(f)) return routes;
-    if (f === SITE) return site;
-    if (f === HEADER) return header;
+    if (siteFile(f)) return site;
+    if (headerFile(f)) return header;
     return true;
   });
 }

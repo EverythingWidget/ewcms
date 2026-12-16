@@ -8,7 +8,7 @@
  *          dist/<route>/index.html, plus 404.html, sitemap.xml, robots.txt and _redirects
  *          (content/routes.json "redirects", src/render/redirects.js). Another language
  *          (site.json languages) goes to dist/<lang>/<route>/index.html; the sitemap lists every
- *          language, 404.html and _redirects are the main language's and shared.
+ *          language, 404.html is the default language's, _redirects shared.
  *
  * index.html is the shell; it contains markers: <!--ssr-head-->, <!--ssr-body-->,
  * and <!--custom-body-end--> (custom code is inserted raw).
@@ -32,13 +32,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { loadEnv, searchForWorkspaceRoot } from 'vite';
-import { loadContent, readContentDir } from './content.mjs';
+import { loadContent, otherPageIds, readContentDir } from './content.mjs';
 import { routeChecks } from '../render/validate.js';
 import { DRAFT_PARAM, draftsFor, editorMiddleware } from '../editor/server/editor-server.mjs';
 import { contactMiddleware } from '../functions/contact-dev.mjs';
 import { EDITOR_HTML, wantsEditor } from '../editor/lib/editor-url.js';
 import { checkSources } from '../render/schemas.js';
-import { FOLDERS, ROOT_FILES } from '../render/files.js';
+import { FOLDERS, ROOT_FILES, setContentDir } from '../render/files.js';
 import { THEME_LAYERS, contentDirOf, loadSiteConfig } from './site-config.mjs';
 import { kitPhotosMiddleware } from '../../sandbox/kit/photos.js';
 import { fontsOf } from '../render/layout/type.js';
@@ -142,7 +142,7 @@ export const SITE_WIDGETS = 'virtual:site-widgets';
 export const SITE_WIDGET_CLIENTS = 'virtual:site-widgets/client';
 
 const posixRel = (root, p) => path.relative(root, p).split(path.sep).join('/');
-/** Every language's folder (the main one's first): the dev server watches them all. */
+/** Every language's folder (the default one's first): the dev server watches them all. */
 const languageDirs = (root) => loadSiteConfig(root).languages.map((l) => contentDirOf(root, l));
 /** The build's entry id: <root>/index.html with "/" (Vite's ids, also on Windows: S:/…). */
 export const siteShellId = (root) => posixPath(path.resolve(root, 'index.html'));
@@ -376,13 +376,13 @@ export default function staticSite() {
           let pathname = url.pathname.replace(/index\.html$/, '');
           if (!pathname.endsWith('/')) pathname += '/';
           // another language's page (/en/...): from its folder, not editable (the editor writes
-          // the main language's files, and the same page file name is the Dutch page's)
-          const [main, ...others] = loadSiteConfig(root).languages;
+          // the default language's files, and the same page file name is the Dutch page's)
+          const [defaultLang, ...others] = loadSiteConfig(root).languages;
           const other = others.find((l) => pathname.startsWith(`/${l}/`));
           const draft = other ? null : url.searchParams.get(DRAFT_PARAM);
           const content = other
             ? loadContent(root, {}, other)
-            : loadContent(root, draftsFor(drafts, draft), main);
+            : loadContent(root, draftsFor(drafts, draft), defaultLang);
           // the editor's preview (a draft session): [param] pages that build none too (routes.js)
           const routes = getRoutes(content, { unbuilt: !!draft });
           let route = routes.find((r) => r.path === pathname);
@@ -402,7 +402,7 @@ export default function staticSite() {
             return res.end();
           }
           const status = route ? 200 : 404;
-          // only the main language has a 404 page (it serves every language's missing URLs)
+          // only the default language has a 404 page (it serves every language's missing URLs)
           if (!route && other) {
             shown = loadContent(root);
             route = getRoutes(shown).find((r) => r.page === 'notFound');
@@ -476,6 +476,7 @@ export default function staticSite() {
         pathsOf,
         redirectsText,
         renderRoute,
+        samePathProblems,
         bindingChecks,
         motionChecks,
         seoWarnings,
@@ -487,15 +488,16 @@ export default function staticSite() {
       // (loaded once, from the engine's own folder) registered in, so the site's widgets join it too
       const { registerWidgets } = await import(pathToFileURL(WIDGETS_FILE).href);
       await registerSiteWidgets(root, { register: registerWidgets });
-      // the main language into outDir, every other one into outDir/<lang>/ (its routes' prefix)
-      const [main, ...others] = loadSiteConfig(root).languages;
-      const contents = [];
-      const routes = [];
-      for (const lang of [main, ...others]) {
+      // the default language into outDir, every other one into outDir/<lang>/ (its routes'
+      // prefix); every language's routes first, so two at one path stop the build before a write
+      const [defaultLang, ...others] = loadSiteConfig(root).languages;
+      const built = [];
+      for (const lang of [defaultLang, ...others]) {
         const content = loadContent(root, {}, lang);
-        contents.push(content);
         const routing =
-          lang === main ? routeChecks(readContentDir(root, main)) : { warnings: [], problems: [] };
+          lang === defaultLang
+            ? routeChecks(readContentDir(root), { elsewhere: otherPageIds(root) })
+            : { warnings: [], problems: [] };
         for (const w of routing.warnings) config.logger.warn(`\x1b[33m[routes]\x1b[0m ${w}`);
         // every source against its schema (required fields, types, images): stop on a mistake
         const problems = [...routing.problems, ...checkSources(content)];
@@ -508,11 +510,18 @@ export default function staticSite() {
         // every widget's animation is in the library
         const motion = motionChecks(content);
         if (motion.length) throw new Error(`Motion problems:\n  ${motion.join('\n  ')}`);
-        const built = buildRoutes(content);
-        for (const w of built.warnings) config.logger.warn(`\x1b[33m[routes]\x1b[0m ${w}`);
-        for (const w of seoWarnings(built.routes)) config.logger.warn(`\x1b[33m[seo]\x1b[0m ${w}`);
+        const own = buildRoutes(content);
+        for (const w of own.warnings) config.logger.warn(`\x1b[33m[routes]\x1b[0m ${w}`);
+        for (const w of seoWarnings(own.routes)) config.logger.warn(`\x1b[33m[seo]\x1b[0m ${w}`);
+        built.push({ lang, content, routes: own.routes });
+      }
+      const routes = built.flatMap((b) => b.routes);
+      const clash = samePathProblems(routes);
+      if (clash.length) throw new Error(`Route problems:\n  ${clash.join('\n  ')}`);
 
-        for (const route of built.routes) {
+      for (const { lang, content, routes: own } of built) {
+        setContentDir(posixRel(root, contentDirOf(root, lang)));
+        for (const route of own) {
           const rel = route.out || path.join(route.path, 'index.html');
           const file = path.join(outDir, rel);
           fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -524,16 +533,17 @@ export default function staticSite() {
               : fill(shell, renderRoute(route, content), loadSiteConfig(root).themeMeta),
           );
         }
-        routes.push(...built.routes);
       }
-      const [content] = contents;
+      const { content } = built[0];
+      setContentDir(posixRel(root, contentDirOf(root, defaultLang)));
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml(routes, content.site.url));
       fs.writeFileSync(
         path.join(outDir, 'robots.txt'),
         `User-agent: *\nAllow: /\nSitemap: ${siteBase(content.site)}/sitemap.xml\n`,
       );
       // Cloudflare Pages / Netlify: "from to status" per line; shared, so once for every language
-      const redirects = buildRedirects(content.redirects, pathsOf(content, contents.slice(1)));
+      // (pathsOf knows the other languages' paths: content.otherPaths)
+      const redirects = buildRedirects(content.redirects, pathsOf(content));
       for (const w of redirects.warnings) config.logger.warn(`\x1b[33m[redirects]\x1b[0m ${w}`);
       const text = redirectsText([...ownPageRedirects(routes), ...redirects.list]);
       fs.writeFileSync(path.join(outDir, '_redirects'), text && `${text}\n`);

@@ -9,7 +9,8 @@
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui } from '../state/ui.svelte.js';
-  import { HEADER, SITE, STRINGS, THEME } from '../../../render/files.js';
+  import { HEADER, LANG_HEADER, LANG_SITE, STRINGS, THEME } from '../../../render/files.js';
+  import { newId } from '../../../render/layout/ids.js';
   import { editorName } from '../../lib/editor-name.js';
   import { MAX_HEADER_ROWS, headerRows } from '../../../render/header-rows.js';
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
@@ -44,14 +45,40 @@
       const sib = siblings(list, path);
       sib.splice(to, 0, ...sib.splice(path.at(-1), 1));
     });
-  const remove = (path) => change((list) => siblings(list, path).splice(path.at(-1), 1));
+  // the menu's structure is the shared header.json, its labels the default language's
+  // header.json "labels" by item id ("<id>.all": a dropdown's top link)
+  const labelKey = (entry, all = false) => (entry?.id ? `${entry.id}${all ? '.all' : ''}` : null);
+  const labelOf = (entry, all = false) => {
+    const key = labelKey(entry, all);
+    return key ? live.get(LANG_HEADER, `/labels/${key}`) : undefined;
+  };
+  const takenIds = () =>
+    new Set(listOf().flatMap((it) => [it?.id, ...(it?.children || []).map((c) => c?.id)]));
+  const remove = (path) =>
+    live.store.batch(
+      () => {
+        const entry = at(listOf(), path);
+        for (const it of [entry, ...(entry?.children || [])])
+          for (const all of [false, true])
+            if (labelOf(it, all) !== undefined)
+              live.store.remove(LANG_HEADER, `/labels/${labelKey(it, all)}`, { keep: 1 });
+        change((list) => siblings(list, path).splice(path.at(-1), 1));
+      },
+      { source: 'panel' },
+    );
   const add = (path) =>
-    change((list) => {
-      const home = ui.pages.find((p) => p.path === '/')?.pid;
-      const item = { label: 'New link', ...(home ? { page: home } : { href: '/' }) };
-      if (path.length) (list[path[0]].children ||= []).push(item);
-      else list.push(item);
-    });
+    live.store.batch(
+      () => {
+        const home = ui.pages.find((p) => p.path === '/')?.pid;
+        const item = { id: newId('mn', takenIds()), ...(home ? { page: home } : { href: '/' }) };
+        change((list) => {
+          if (path.length) (list[path[0]].children ||= []).push(item);
+          else list.push(item);
+        });
+        live.store.set(LANG_HEADER, `/labels/${item.id}`, 'New link', { source: 'panel' });
+      },
+      { source: 'panel' },
+    );
 
   function setLink(path, link) {
     change((list) => {
@@ -84,17 +111,23 @@
       else delete item.items;
     });
 
-  function setText(path, key, value) {
-    const ptr = ptrOf(path, key);
-    const structure = key === 'href';
-    live.store.set(HEADER, ptr, value, {
-      key: `text:${HEADER}#${ptr}`,
+  /** A label of the item at `path` (all: its dropdown's top link); an item without an id gets one. */
+  function setLabel(path, value, all = false) {
+    let entry = at(listOf(), path);
+    if (!entry.id) {
+      const id = newId('mn', takenIds());
+      change((list) => (at(list, path).id = id));
+      entry = { ...entry, id };
+    }
+    const ptr = `/labels/${labelKey(entry, all)}`;
+    live.store.set(LANG_HEADER, ptr, value || undefined, {
+      key: `text:${LANG_HEADER}#${ptr}`,
       source: 'panel',
-      structure,
+      keep: 1,
     });
   }
 
-  const nameOf = (item) => item.label || '(no label)';
+  const nameOf = (item) => labelOf(item) || '(no label)';
 
   const routeOfEntry = (entry) =>
     entry.page ? live.routes.find((r) => r.pid === entry.page && !r.template) : null;
@@ -175,9 +208,10 @@
   }
 
   const cta = $derived(live.get(HEADER, '/cta') || {});
+  const ctaLabel = $derived(live.get(LANG_HEADER, '/cta/label'));
 
   function setName(value) {
-    live.store.set(SITE, '/name', value, { key: `text:${SITE}#/name`, source: 'panel' });
+    live.store.set(LANG_SITE, '/name', value, { key: `text:${LANG_SITE}#/name`, source: 'panel' });
   }
   function setLogo(value) {
     live.store.set(HEADER, '/logo', value || undefined, { source: 'panel' });
@@ -186,9 +220,10 @@
     live.store.set(HEADER, '/cta/show', on, { source: 'panel' });
   }
   function setCtaLabel(value) {
-    live.store.set(HEADER, '/cta/label', value, {
-      key: `text:${HEADER}#/cta/label`,
+    live.store.set(LANG_HEADER, '/cta/label', value || undefined, {
+      key: `text:${LANG_HEADER}#/cta/label`,
       source: 'panel',
+      keep: 1,
     });
   }
   function setCtaLink(link) {
@@ -204,11 +239,11 @@
 {#snippet fields(entry, path)}
   {@const ptr = (key) => ptrOf(path, key)}
   <Field
-    edit="{HEADER}#{ptr('label')}"
+    edit="{LANG_HEADER}#/labels/{labelKey(entry)}"
     label="Label"
-    value={entry.label}
-    unsaved={live.changed(HEADER, ptr('label'))}
-    onvalue={(v) => setText(path, 'label', v)}
+    value={labelOf(entry)}
+    unsaved={!!entry.id && live.changed(LANG_HEADER, `/labels/${labelKey(entry)}`)}
+    onvalue={(v) => setLabel(path, v)}
   />
   <LinkField
     {live}
@@ -232,11 +267,11 @@
   {/if}
   {#if path.length === 1 && (entry.items || entry.children?.length)}
     <Field
-      edit="{HEADER}#{ptr('all')}"
+      edit="{LANG_HEADER}#/labels/{labelKey(entry, true)}"
       label="Link to the page at the top of the dropdown (empty: none)"
-      value={entry.all ?? ''}
-      unsaved={live.changed(HEADER, ptr('all'))}
-      onvalue={(v) => setText(path, 'all', v)}
+      value={labelOf(entry, true) ?? ''}
+      unsaved={!!entry.id && live.changed(LANG_HEADER, `/labels/${labelKey(entry, true)}`)}
+      onvalue={(v) => setLabel(path, v, true)}
     />
   {/if}
   {#if entry.page && routeOfEntry(entry)?.path !== '/'}
@@ -422,11 +457,11 @@
   <Collapsible key="header:title" title="Site name">
     <div class="fields">
       <Field
-        edit="{SITE}#/name"
+        edit="{LANG_SITE}#/name"
         label="Site name"
         tip={titleTip}
-        value={live.get(SITE, '/name')}
-        unsaved={live.changed(SITE, '/name')}
+        value={live.get(LANG_SITE, '/name')}
+        unsaved={live.changed(LANG_SITE, '/name')}
         onvalue={setName}
       />
     </div>
@@ -455,11 +490,11 @@
     {/snippet}
     <div class="fields">
       <Field
-        edit="{HEADER}#/cta/label"
+        edit="{LANG_HEADER}#/cta/label"
         label="Label"
         placeholder="Contact"
-        value={cta.label ?? ''}
-        unsaved={live.changed(HEADER, '/cta/label')}
+        value={ctaLabel ?? ''}
+        unsaved={live.changed(LANG_HEADER, '/cta/label')}
         onvalue={setCtaLabel}
       />
       <LinkField

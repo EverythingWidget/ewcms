@@ -57,21 +57,33 @@ export function pathKey(s) {
 const isPath = (s) => typeof s === 'string' && s.startsWith('/') && !s.startsWith('//');
 
 /**
- * The pages of the site: every route's path (not 404) and a pattern per [param] page, of
- * `content` and of `others` (the other languages' content: their paths under /<lang>/).
+ * The pages of the site: every route's path (not 404) and a pattern per [param] page, plus the
+ * other languages' paths (`content.otherPaths`, src/cli/content.mjs loadContent: "/en/over-ons/").
  */
-export function pathsOf(content, others = []) {
-  const paths = new Set();
-  for (const c of [content, ...others]) {
-    for (const r of getRoutes(c)) if (r.out !== '404.html') paths.add(r.path);
-    for (const id of Object.keys(c.pages))
-      if (isTemplate(id)) paths.add((c.prefix || '') + itemPattern(id));
-  }
+export function pathsOf(content) {
+  const paths = new Set(
+    getRoutes(content)
+      .filter((r) => r.out !== '404.html')
+      .map((r) => r.path),
+  );
+  for (const id of Object.keys(content.pages))
+    if (isTemplate(id)) paths.add((content.prefix || '') + itemPattern(id));
+  for (const p of content.otherPaths || []) paths.add(p);
   return paths;
 }
 
-/** pathsOf the content files ({ "pages/pag-boha.json": data, ... }). */
-export const sitePaths = (files) => pathsOf(contentFromFiles(files));
+/**
+ * The other languages' paths for sitePaths: set where the default language's files are loaded
+ * (src/cli/content.mjs loadContent, the editor's load: save-flow.js).
+ */
+let OTHER_PATHS = [];
+export const setOtherPaths = (list) => {
+  OTHER_PATHS = Array.isArray(list) ? list : [];
+};
+
+/** pathsOf the content files ({ "pages/pag-boha.json": data, ... }), the other languages' too. */
+export const sitePaths = (files) =>
+  pathsOf({ ...contentFromFiles(files), otherPaths: OTHER_PATHS });
 
 /** Every string in data, with its JSON pointer parts: fn(value, parts). */
 function eachString(data, fn, parts = []) {

@@ -4,7 +4,7 @@
   import { ui } from '../state/ui.svelte.js';
   import { imageSrcset, imageUrl, media } from '../state/media.svelte.js';
   import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../../render/seo.js';
-  import { SITE, contentFromFiles, isTemplate, pageIdOf, pidOfFile } from '../../../render/files.js';
+  import { contentFromFiles, siteOf, isTemplate, pageIdOf, pidOfFile } from '../../../render/files.js';
   import { seoFallbacks } from '../../lib/seo-fallback.js';
   import Hint from '../controls/Hint.svelte';
   import Collapsible from '../controls/Collapsible.svelte';
@@ -26,7 +26,7 @@
   const host = $derived(seo ? seo.url.replace(/^\w+:\/\//, '').replace(/\/$/, '') : '');
 
   const added = $derived.by(() => {
-    const site = live.get(SITE, '') || {};
+    const site = siteOf(live.files) || {};
     return site.name ? fillTitle(site, '…') : '';
   });
   const fallbacks = $derived(seoFallbacks(live.files, file));

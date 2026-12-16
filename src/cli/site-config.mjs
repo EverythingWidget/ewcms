@@ -25,7 +25,7 @@
  * plus contentRootDir (the content root: contentDir's parent, the shared files and templates/),
  * contentRel and contentRootRel (contentDir and contentRootDir from the root,
  * with "/": git paths and messages) and mediaUrl (publicMediaDir as a URL: "/media").
- * languages: site.json `languages`, the main language (lang, at the root of the URLs) first;
+ * languages: site.json `languages`, the default language (lang, at the root of the URLs) first;
  * every other one has its folder beside contentDir (contentDirOf) and its URLs under /<lang>/.
  */
 import fs from 'node:fs';
@@ -93,7 +93,7 @@ function siteJson(root) {
 
 /**
  * The site's languages: site.json `languages` (folder names, in any order), else [lang], a
- * one-language site. lang (the main language: at the root of the URLs) comes first.
+ * one-language site. lang (the default language: at the root of the URLs) comes first.
  */
 function languagesFrom(data) {
   const lang = String(data.lang || '').trim() || 'en';
@@ -149,8 +149,6 @@ export function loadSiteConfig(root = process.cwd()) {
     config,
     langWarning: lang.warning,
     languages: languagesFrom(data),
-    // site.json lists its languages: every language folder may override the shared files
-    languagesListed: Array.isArray(data.languages),
     contentDir: abs(config.contentDir),
     // the content root: the shared files (files.js ROOT_FILES), next to the language folders
     contentRootDir: path.dirname(abs(config.contentDir)),
@@ -176,12 +174,12 @@ export function loadSiteConfig(root = process.cwd()) {
   return site;
 }
 
-/** The site's languages (site.json `languages`, else [lang]), the main language first. */
+/** The site's languages (site.json `languages`, else [lang]), the default language first. */
 export const languagesOf = (root) => loadSiteConfig(root).languages;
 
 /**
- * The folder of language `lang` (absolute): the main language's is contentDir (left out: the
- * main one), another's is content/<lang>/ beside it.
+ * The folder of language `lang` (absolute): the default language's is contentDir (left out: the
+ * default one), another's is content/<lang>/ beside it.
  */
 export function contentDirOf(root, lang) {
   const site = loadSiteConfig(root);
@@ -190,7 +188,7 @@ export function contentDirOf(root, lang) {
     : path.join(site.contentRootDir, lang);
 }
 
-/** The URL prefix of language `lang`: "" for the main language, "/en" for another. */
+/** The URL prefix of language `lang`: "" for the default language, "/en" for another. */
 export const prefixOf = (root, lang) => (!lang || lang === languagesOf(root)[0] ? '' : `/${lang}`);
 
 /** https://github.com/<owner>/<repo> from a git remote URL, else from the config's repo, else ''. */

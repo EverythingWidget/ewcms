@@ -10,7 +10,14 @@
  */
 export const isId = (id, kind) => new RegExp(`^${kind}-[a-z0-9]{4,12}$`).test(String(id ?? ''));
 
-const ID_LABEL = { sec: 'section', wdg: 'widget', pag: 'page', tpl: 'item template', sy: 'synced section' };
+const ID_LABEL = {
+  sec: 'section',
+  wdg: 'widget',
+  pag: 'page',
+  tpl: 'item template',
+  sy: 'synced section',
+  mn: 'menu item',
+};
 const ID_EXAMPLE = { wdg: 'wdg-7qpa' };
 
 /**

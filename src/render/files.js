@@ -84,7 +84,9 @@ export const contentRoot = () =>
 
 /** A content file's path from the site's root, for messages: "content/en/pages/pag-boha.json". */
 export const contentPath = (file) =>
-  isRootFile(file) || templateIdOf(file) ? `${contentRoot()}/${file}` : `${CONTENT_DIR}/${file}`;
+  isRootFile(file) || templateIdOf(file)
+    ? `${contentRoot()}/${file}`
+    : `${CONTENT_DIR}/${langFileName(file)}`;
 /**
  * The shape version of every content file: its first key, "version": 1. A file whose top level
  * is a list or a map keeps it under one key next to it: a source's "items", images.json "images".
@@ -94,42 +96,76 @@ export const VERSION = 1;
 /** A source file's list (its "items"); anything else as it is, for the warnings. */
 export const itemsOf = (data) => (isObject(data) && 'items' in data ? data.items : data);
 
-/** Content files at the top of the language folder (content/en/strings.json: UI text). */
-export const LANG_FILES = ['strings.json'];
-
 /**
- * A shared file at the content root: "site" -> "site.json". It is the base of every language;
- * a language folder may override its top-level keys (OVERRIDE_FILES).
+ * A shared file at the content root: "site" -> "site.json". Shared files hold structure only,
+ * never text: the texts are each language's (LANG_FILES).
  */
 const rootFile = (id) => `${id}.json`;
 
 export const SITE = rootFile('site');
-/** The Header part: the menus (shell/header.js). */
+/** The Header part: the menus (shell/header.js), structure only: its items' ids and targets. */
 export const HEADER = rootFile('header');
 export const ANIMATIONS = rootFile('animations');
 export const IMAGES = rootFile('images');
-/**
- * The footer: a site part, rendered under every page, outside the view (shell/footer.js).
- */
-export const FOOTER = rootFile('footer');
 /**
  * The theme's values (Theme area: Color, Typography, Layout): color.brand, color.themeColor,
  * color.scheme, typography, layout. Optional: left out, the theme's tokens.scss defaults apply.
  */
 export const THEME = rootFile('theme');
+
+/**
+ * A language folder's own file named like a shared one (content/en/site.json): in the content
+ * files "lang/site.json", so it never shares a name with content/site.json. langFileName gives
+ * its name in the folder.
+ */
+const langFile = (name) => `lang/${name}`;
+export const langFileName = (file) => String(file).replace(/^lang\//, '');
+/** A language folder file's name ("site.json") as a content file ("lang/site.json"). */
+export const langFileKey = (name) =>
+  ['site.json', 'header.json', 'routes.json'].includes(name) ? `lang/${name}` : name;
+
 export const STRINGS = 'strings.json';
+/**
+ * The footer: a site part, rendered under every page, outside the view (shell/footer.js). Like a
+ * page, each language folder holds its own whole one (content/en/footer.json).
+ */
+export const FOOTER = 'footer.json';
+/**
+ * The language's site texts (content/en/site.json): SITE_TEXT_KEYS only; the rest of site.json
+ * is shared.
+ */
+export const LANG_SITE = langFile('site.json');
+/**
+ * The language's menu texts (content/en/header.json): { labels: { "<item id>": "About us",
+ * "<item id>.all": "All work" }, cta: { label } }.
+ */
+export const LANG_HEADER = langFile('header.json');
+/** The language's own slugs (content/en/routes.json): { slugs: { "<page id>": "about-us" } }. */
+export const LANG_ROUTES = langFile('routes.json');
+
+/**
+ * Content files at the top of the language folder (content/en/): UI text, the footer, the site
+ * and menu texts, the slugs.
+ */
+export const LANG_FILES = [STRINGS, FOOTER, LANG_SITE, LANG_HEADER, LANG_ROUTES];
+
+/** site.json's text keys: in the language's site.json, never in the shared one. */
+export const SITE_TEXT_KEYS = Object.freeze([
+  'name',
+  'title',
+  'titleTemplate',
+  'description',
+  'jobTitle',
+  'cookieBannerText',
+]);
+/** The file a site.json key is stored in: a text key the language's, else the shared one. */
+export const siteFileOf = (key) =>
+  SITE_TEXT_KEYS.includes(String(key).split('/')[0]) ? LANG_SITE : SITE;
 
 /** The shared files at the content root (content/site.json, ...), next to templates/. */
-export const ROOT_FILES = [SITE, THEME, HEADER, FOOTER, ANIMATIONS, IMAGES, ROUTES];
+export const ROOT_FILES = [SITE, THEME, HEADER, ANIMATIONS, IMAGES, ROUTES];
 /** Is `file` one of them? */
 export const isRootFile = (file) => ROOT_FILES.includes(file);
-/**
- * The shared files a language folder may hold its own of when site.json lists `languages`
- * (content/en/header.json): each top-level key in it replaces the shared file's for that
- * language, keys it leaves out stay shared. Its routes.json gives "routes" only: the redirects
- * stay in the shared one.
- */
-export const OVERRIDE_FILES = [SITE, HEADER, FOOTER, ROUTES];
 
 export const pageFileOf = (pid) => `pages/${pid}.json`;
 /**
@@ -270,8 +306,72 @@ export const schemaIdOf = (file) => SCHEMA.exec(file || '')?.[1] ?? null;
  * files pages/pag-<id>.json. Nothing else.
  */
 export const isContentFile = (file) =>
-  CONTENT_FILE.test(file || '') || isRootFile(file) || !!templateIdOf(file);
+  CONTENT_FILE.test(file || '') ||
+  LANG_FILES.includes(file) ||
+  isRootFile(file) ||
+  !!templateIdOf(file);
 
+/** A shared file's text keys found (they are ignored): one warning per file. */
+function strayText(file, keys) {
+  if (keys.length)
+    warnOnce(
+      `${contentPath(file)}: ${keys.map((k) => `"${k}"`).join(', ')}: text goes in ${contentPath(file === SITE ? LANG_SITE : LANG_HEADER)}; ignored`,
+      'languages',
+    );
+}
+
+/**
+ * The site settings of a language: the shared site.json without its text keys, and the
+ * language's texts (its site.json: SITE_TEXT_KEYS). undefined when there is neither.
+ */
+export function siteOf(files) {
+  const shared = files[SITE];
+  const own = files[LANG_SITE];
+  if (!isObject(shared) && !isObject(own)) return undefined;
+  const out = { ...(isObject(shared) ? shared : {}) };
+  strayText(
+    SITE,
+    SITE_TEXT_KEYS.filter((k) => out[k] !== undefined),
+  );
+  for (const k of SITE_TEXT_KEYS) delete out[k];
+  if (isObject(own)) for (const k of SITE_TEXT_KEYS) if (own[k] !== undefined) out[k] = own[k];
+  return out;
+}
+
+/**
+ * The menu of a language: the shared header.json (its structure: items by id) with the
+ * language's labels (its header.json "labels" by item id, "<id>.all" for a dropdown's top
+ * link) and its CTA label. A label in the shared file is ignored.
+ */
+export function headerOf(files) {
+  const shared = isObject(files[HEADER]) ? files[HEADER] : {};
+  const own = isObject(files[LANG_HEADER]) ? files[LANG_HEADER] : {};
+  const labels = isObject(own.labels) ? own.labels : {};
+  const stray = new Set();
+  const item = (it) => {
+    if (!isObject(it)) return it;
+    const { label, all, ...rest } = it;
+    if (label !== undefined) stray.add('label');
+    if (all !== undefined) stray.add('all');
+    const id = typeof rest.id === 'string' ? rest.id : null;
+    return {
+      ...rest,
+      ...(id && typeof labels[id] === 'string' ? { label: labels[id] } : {}),
+      ...(id && typeof labels[`${id}.all`] === 'string' ? { all: labels[`${id}.all`] } : {}),
+      ...(Array.isArray(rest.children) ? { children: rest.children.map(item) } : {}),
+    };
+  };
+  const out = { ...shared };
+  if (Array.isArray(shared.header)) out.header = shared.header.map(item);
+  if (isObject(shared.cta)) {
+    const { label, ...cta } = shared.cta;
+    if (label !== undefined) stray.add('cta.label');
+    const ownLabel = isObject(own.cta) ? own.cta.label : undefined;
+    out.cta = { ...cta, ...(typeof ownLabel === 'string' ? { label: ownLabel } : {}) };
+  }
+  strayText(HEADER, [...stray]);
+  return out;
+}
 
 /**
  * Render context from content files keyed by path ({ "pages/pag-boha.json": data, ... }).
@@ -294,11 +394,14 @@ export function contentFromFiles(files) {
     isObject(d) && Array.isArray(d.sections) && d.sections.some(isSyncedRef)
       ? { ...d, sections: resolveSynced(d.sections, synced, file) }
       : d;
+  const slugs = files[LANG_ROUTES]?.slugs;
   return {
-    site: files[SITE],
+    site: siteOf(files),
     // the theme's values (content/theme.json; {} without: the theme's own defaults)
     theme: files[THEME] || {},
-    header: files[HEADER] || {},
+    header: headerOf(files),
+    // the language's own slugs by page id (content/<lang>/routes.json; routes.js buildRoutes)
+    ...(isObject(slugs) ? { slugs } : {}),
     pages: Object.fromEntries(
       tableOf(files)
         .pages.filter((r) => files[pageFileOf(r.pid)] !== undefined)

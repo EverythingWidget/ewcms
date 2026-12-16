@@ -111,10 +111,13 @@ const copy = (nav) => {
   return next;
 };
 
-/** The menu with page `pid` added last, at the top level (once: a linked page stays put). */
-export function linkPage(nav, pid, label) {
+/**
+ * The menu with page `pid` added last, at the top level, as item `id` (once: a linked page stays
+ * put). Its label is the language's (header.json "labels" by `id`).
+ */
+export function linkPage(nav, pid, id) {
   const next = copy(nav);
-  if (!findItem(next.header, pid)) next.header.push({ label, page: pid });
+  if (!findItem(next.header, pid)) next.header.push({ id, page: pid });
   return next;
 }
 

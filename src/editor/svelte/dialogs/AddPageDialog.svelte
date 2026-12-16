@@ -8,6 +8,7 @@
   import SlugField from '../fields/SlugField.svelte';
   import {
     HEADER,
+    LANG_HEADER,
     cleanSlug,
     isTemplate,
     slugProblem,
@@ -16,6 +17,7 @@
   import { pathOfId } from '../../../render/routes.js';
   import { slugify } from '../../../render/helpers.js';
   import { linkPage, pageIds } from '../../lib/pages.js';
+  import { newId } from '../../../render/layout/ids.js';
 
   let { live, actions } = $props();
 
@@ -73,13 +75,22 @@
     );
     busy = false;
     if (!res) return;
-    if (!param && linked)
-      live.store.set(
-        HEADER,
-        '/header',
-        linkPage(live.current(HEADER) || {}, res.id, title.trim()).header,
+    if (!param && linked) {
+      const nav = live.current(HEADER) || {};
+      const taken = new Set(
+        (nav.header || []).flatMap((it) => [it?.id, ...(it?.children || []).map((c) => c?.id)]),
+      );
+      const id = newId('mn', taken);
+      const next = linkPage(nav, res.id, id).header;
+      live.store.batch(
+        () => {
+          live.store.set(HEADER, '/header', next, { source: 'panel' });
+          if (next.some((it) => it.id === id))
+            live.store.set(LANG_HEADER, `/labels/${id}`, title.trim(), { source: 'panel' });
+        },
         { source: 'panel' },
       );
+    }
     closeDialog('addPage');
   }
 </script>

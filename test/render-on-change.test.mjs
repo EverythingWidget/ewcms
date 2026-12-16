@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { editorRender } from './helpers/editor-render.mjs';
 import { readContentFiles } from '../src/editor/server/local-data-layer.mjs';
-import { contentFromFiles, HEADER, SITE } from '../src/render/files.js';
+import { contentFromFiles, HEADER, LANG_HEADER, LANG_SITE, SITE } from '../src/render/files.js';
 import { getRoutes } from '../src/render/routes.js';
 import { hrefOf } from '../src/render/hrefs.js';
 import {
@@ -402,8 +402,10 @@ test('delete a section: the sections after it point at their new place, no rende
 });
 
 test('the site name and the header labels are written in place, no reload', () => {
+  // the name is the language's site.json's (lang/site.json)
   const files = {
-    [SITE]: { name: 'Noor', lang: 'en' },
+    [SITE]: { lang: 'en' },
+    [LANG_SITE]: { name: 'Noor' },
     [HEADER]: { header: [{ label: 'Work', page: '/work/' }], cta: { show: true, label: 'Book' } },
   };
   const { document } = parseHTML(
@@ -416,7 +418,7 @@ test('the site name and the header labels are written in place, no reload', () =
     ...files,
     [F]: { sections: [{ id: 'sec-a', widgets: [{ id: 'wdg-h', type: 'hero' }] }] },
   });
-  store.set(SITE, '/name', 'Eve Noor', { source: 'panel' });
+  store.set(LANG_SITE, '/name', 'Eve Noor', { source: 'panel' });
   const write = (el, v) => (el.textContent = String(v));
   applySiteName(document, store, contentFromFiles(store.current), write);
   assert.equal(document.querySelector('.header__logo').textContent, 'Eve Noor');
@@ -429,7 +431,7 @@ test('the site name and the header labels are written in place, no reload', () =
   // an image logo keeps its picture
   const logo = document.querySelector('.header__logo');
   logo.innerHTML = '<img src="x.png">';
-  store.set(SITE, '/name', 'Eve', { source: 'panel' });
+  store.set(LANG_SITE, '/name', 'Eve', { source: 'panel' });
   applySiteName(document, store, contentFromFiles(store.current), write);
   assert.ok(logo.querySelector('img'));
   assert.equal(logo.getAttribute('aria-label'), 'Eve, home');
@@ -449,4 +451,13 @@ test('the site name and the header labels are written in place, no reload', () =
   const item = (label, all) => ({ [HEADER]: { header: [{ label, all, page: '/w/' }] } });
   assert.equal(headerKey(item('A', 'All')), headerKey(item('B', 'Everything')));
   assert.notEqual(headerKey(item('A', 'All')), headerKey(item('A', '')));
+  // the language's labels and name: their text is written in place, their coming or going reloads
+  const own = (labels, cta) => ({ [HEADER]: files[HEADER], [LANG_HEADER]: { labels, cta } });
+  assert.equal(headerKey(own({ 'mn-a': 'A' })), headerKey(own({ 'mn-a': 'B' })));
+  assert.notEqual(headerKey(own({ 'mn-a': 'A' })), headerKey(own({ 'mn-a': '' })));
+  assert.notEqual(headerKey(own({}, { label: 'Book' })), headerKey(own({})));
+  const named = (name, title) => ({ [SITE]: { lang: 'en' }, [LANG_SITE]: { name, title } });
+  assert.equal(siteKey(named('a', 't')), siteKey(named('b', 't')));
+  assert.notEqual(siteKey(named('a', 't')), siteKey(named('a', 'u')));
+  assert.equal(needsReload([LANG_HEADER], { header: false }), false);
 });
