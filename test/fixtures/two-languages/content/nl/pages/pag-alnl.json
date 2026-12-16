@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-alnl",
+  "meta": { "title": "Alleen in het Nederlands" },
+  "sections": [
+    {
+      "id": "sec-alnl",
+      "widgets": [
+        { "id": "wdg-alnl", "type": "text", "body": [{ "style": "title", "text": [{ "t": "Alleen in het Nederlands" }] }] }
+      ]
+    }
+  ]
+}

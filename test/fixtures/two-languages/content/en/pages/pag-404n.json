@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-404n",
+  "meta": { "title": "Not found" },
+  "sections": [
+    {
+      "id": "sec-nfnd",
+      "widgets": [
+        { "id": "wdg-nfnd", "type": "text", "body": [{ "style": "title", "text": [{ "t": "Not found" }] }] }
+      ]
+    }
+  ]
+}

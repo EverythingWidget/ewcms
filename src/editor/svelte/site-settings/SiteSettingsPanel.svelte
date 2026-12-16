@@ -5,9 +5,9 @@
   import Select from '../controls/Select.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
   import { SEO_SETTINGS, SITE_SETTINGS } from '../fields/content-groups.js';
-  import { languageOptions, langHint } from '../../lib/languages.js';
+  import { languageLabel, languageOptions, langHint } from '../../lib/languages.js';
   import { TARGETS } from '../../../widgets/form/index.js';
-  import { SITE } from '../../../render/files.js';
+  import { SITE, siteFileOf } from '../../../render/files.js';
   import Hint from '../controls/Hint.svelte';
   import CustomCodeSlots from './CustomCodeSlots.svelte';
   import { SITE_SLOTS } from '../../../render/custom-code.js';
@@ -19,8 +19,10 @@
 
   const uid = $props.id();
 
+  // a text key is the default language's (content/<lang>/site.json), the rest is shared
   function set(key, value) {
-    live.store.set(SITE, `/${key}`, value, { key: `text:${SITE}#/${key}`, source: 'panel' });
+    const file = siteFileOf(key);
+    live.store.set(file, `/${key}`, value, { key: `text:${file}#/${key}`, source: 'panel' });
   }
 
   const PLACE_OPTIONS = [
@@ -35,6 +37,8 @@
     { value: 'bar', text: 'Bar' },
     { value: 'pill', text: 'Pill' },
   ];
+  // site.json languages: with more than one, Language is the default one of them
+  const languages = $derived(live.get(SITE, '/languages'));
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
   const bannerStyle = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerStyle'));
   const bannerPlace = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerPlace'));
@@ -63,23 +67,23 @@
     </Hint>
     {#each SITE_SETTINGS as [key, label, type] (key)}
       <Field
-        edit="{SITE}#/{key}"
+        edit="{siteFileOf(key)}#/{key}"
         {label}
         {type}
         tip={TIPS[key]}
-        value={live.get(SITE, `/${key}`)}
-        unsaved={live.changed(SITE, `/${key}`)}
+        value={live.get(siteFileOf(key), `/${key}`)}
+        unsaved={live.changed(siteFileOf(key), `/${key}`)}
         onvalue={(value) => set(key, value)}
       />
     {/each}
-    <Field label="Language" labelFor="{uid}-lang" unsaved={live.changed(SITE, '/lang')}>
+    <Field label={languageLabel(languages)} labelFor="{uid}-lang" unsaved={live.changed(SITE, '/lang')}>
       <Select
         id="{uid}-lang"
         value={live.get(SITE, '/lang') || 'en'}
-        options={languageOptions(live.get(SITE, '/lang'))}
+        options={languageOptions(live.get(SITE, '/lang'), languages)}
         onchange={(value) => set('lang', value)}
       />
-      <Hint class="lang-note">{langHint(live.get(SITE, '/lang') || 'en')}</Hint>
+      <Hint class="lang-note">{langHint(live.get(SITE, '/lang') || 'en', languages)}</Hint>
     </Field>
   </Collapsible>
 
@@ -90,13 +94,13 @@
     </Hint>
     {#each SEO_SETTINGS as [key, label, type] (key)}
       <Field
-        edit="{SITE}#/{key}"
+        edit="{siteFileOf(key)}#/{key}"
         {label}
         {type}
         tip={TIPS[key]}
-        placeholder={key === 'title' ? live.get(SITE, '/name') || undefined : undefined}
-        value={live.get(SITE, `/${key}`)}
-        unsaved={live.changed(SITE, `/${key}`)}
+        placeholder={key === 'title' ? live.get(siteFileOf('name'), '/name') || undefined : undefined}
+        value={live.get(siteFileOf(key), `/${key}`)}
+        unsaved={live.changed(siteFileOf(key), `/${key}`)}
         onvalue={(value) => set(key, value)}
       />
     {/each}
@@ -170,7 +174,7 @@
     title="Cookie banner"
     unsaved={Object.keys(BANNER_LOOK).some((k) => live.changed(SITE, `/${k}`)) ||
       live.changed(SITE, '/cookieBanner') ||
-      live.changed(SITE, '/cookieBannerText')}
+      live.changed(siteFileOf('cookieBannerText'), '/cookieBannerText')}
   >
     {#snippet bar()}
       <Switch
@@ -191,12 +195,12 @@
       inert={!bannerOn}
     >
       <Field
-        edit="{SITE}#/cookieBannerText"
+        edit="{siteFileOf('cookieBannerText')}#/cookieBannerText"
         label="Banner text"
         type="multiline"
         placeholder={DEFAULT_BANNER_TEXT}
-        value={live.get(SITE, '/cookieBannerText') || ''}
-        unsaved={live.changed(SITE, '/cookieBannerText')}
+        value={live.get(siteFileOf('cookieBannerText'), '/cookieBannerText') || ''}
+        unsaved={live.changed(siteFileOf('cookieBannerText'), '/cookieBannerText')}
         onvalue={(value) => {
           const t = typeof value === 'string' ? value.trim() : '';
           set('cookieBannerText', !t || t === DEFAULT_BANNER_TEXT ? undefined : value);

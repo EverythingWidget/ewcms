@@ -1,4 +1,4 @@
-import { isRootFile } from '../src/render/files.js';
+import { isRootFile, langFileName } from '../src/render/files.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +9,8 @@ import { checkContent, parseContent } from '../src/render/validate.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
-const site = { version: 1, name: 'Site', url: 'https://example.com' };
+const site = { version: 1, url: 'https://example.com' };
+const texts = { version: 1, name: 'Site' };
 const animations = { version: 1, animations: {}, targets: {}, transitions: {} };
 
 /** content/ in a temp dir; files as { "site.json": data or raw text }. */
@@ -17,6 +18,7 @@ function tree(files = {}) {
   const root = tempDir('content-');
   const all = {
     'site.json': site,
+    'lang/site.json': texts,
     'animations.json': animations,
     'pages/pag-t041.json': { version: 1, kind: 'page', id: 'pag-t041' },
     'routes.json': { version: 1, routes: { '/': 'pag-t041' } },
@@ -24,7 +26,7 @@ function tree(files = {}) {
     ...files,
   };
   for (const [f, data] of Object.entries(all)) {
-    const file = path.join(root, isRootFile(f) ? 'content' : 'content/en', f);
+    const file = path.join(root, isRootFile(f) ? 'content' : 'content/en', langFileName(f));
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, typeof data === 'string' ? data : JSON.stringify(data, null, 2));
   }
@@ -57,13 +59,16 @@ test('shapes: the build stops on a wrong shape and names the file', () => {
   assert.equal(loadContent(tree()).site.name, 'Site');
 });
 
-test('root files: the shared files load from the content root; a leftover en/settings/ is refused', () => {
+test('root files: the shared files load from the content root, the texts and footer from the language folder; a leftover en/settings/ is refused', () => {
   const root = tree({
-    'header.json': { version: 1, header: [{ label: 'Me', href: 'https://example.com' }] },
+    'header.json': { version: 1, header: [{ id: 'mn-meme', href: 'https://example.com' }] },
+    'lang/header.json': { version: 1, labels: { 'mn-meme': 'Me' } },
     'footer.json': { version: 1, sections: [] },
   });
   assert.ok(fs.existsSync(path.join(root, 'content/site.json')));
-  assert.ok(!fs.existsSync(path.join(root, 'content/en/site.json')));
+  assert.ok(fs.existsSync(path.join(root, 'content/en/site.json')));
+  assert.ok(fs.existsSync(path.join(root, 'content/en/footer.json')));
+  assert.ok(!fs.existsSync(path.join(root, 'content/footer.json')));
   const content = loadContent(root);
   assert.equal(content.site.name, 'Site');
   assert.equal(content.header.header[0].label, 'Me');
@@ -83,13 +88,13 @@ test('save: a shared file is written at the content root, never under en/', () =
   const routes = { '/': 'pag-t041' };
   const root = tree({ 'routes.json': { version: 1, routes, redirects: [] } });
   const r = save(root, {
-    'site.json': { ...site, name: 'Renamed' },
+    'site.json': { ...site, robots: 'noindex' },
     'routes.json': { version: 1, routes, redirects: [{ from: '/old/', to: '/' }] },
   });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(
-    JSON.parse(fs.readFileSync(path.join(root, 'content/site.json'), 'utf8')).name,
-    'Renamed',
+    JSON.parse(fs.readFileSync(path.join(root, 'content/site.json'), 'utf8')).robots,
+    'noindex',
   );
   assert.equal(
     JSON.parse(fs.readFileSync(path.join(root, 'content/routes.json'), 'utf8')).redirects[0]
@@ -97,15 +102,16 @@ test('save: a shared file is written at the content root, never under en/', () =
     '/old/',
   );
   assert.ok(!fs.existsSync(path.join(root, 'content/en/settings')));
-  assert.ok(!fs.existsSync(path.join(root, 'content/en/site.json')));
   // the old names are no content files
   assert.equal(save(root, { 'settings/site.json': site }).status, 400);
 });
 
 test('checkContent per kind', () => {
   assert.deepEqual(checkContent('site.json', site), []);
-  assert.deepEqual(checkContent('site.json', { version: 1, url: 'https://example.com' }), [
-    '"name" must be a string',
+  // the name is the language's (content/en/site.json), not the shared file's
+  assert.deepEqual(checkContent('site.json', { version: 1, url: 'https://example.com' }), []);
+  assert.deepEqual(checkContent('lang/site.json', { version: 1, name: 5 }), [
+    '"name" must be a string, not a number',
   ]);
   assert.deepEqual(checkContent('animations.json', { version: 1, ...animations, animations: [] }), [
     '"animations" must be an object',

@@ -13,6 +13,9 @@ import { storedDefaults } from './defaults.js';
 import {
   ANIMATIONS,
   HEADER,
+  LANG_HEADER,
+  LANG_ROUTES,
+  LANG_SITE,
   IMAGES,
   ROUTES,
   SITE,
@@ -62,8 +65,12 @@ import {
   optional,
   checkSite,
   checkHeader,
+  checkLangHeader,
+  checkLangSite,
+  checkLangRoutes,
   checkRoutes,
   routeChecks,
+  menuLabelProblems,
   checkAnimations,
   checkImages,
 } from './check-files.js';
@@ -81,7 +88,7 @@ import {
   widgetKeyProblems,
 } from './check-helpers.js';
 
-export { routeChecks, checkItemTemplate };
+export { routeChecks, menuLabelProblems, checkItemTemplate };
 
 /**
  * JSON.parse with the file and the line and column of the mistake in the error. The mistake is
@@ -656,6 +663,9 @@ function checkRest(file, d) {
   if (file === THEME) return checkTheme(d);
   if (file === ANIMATIONS) return checkAnimations(d);
   if (file === HEADER) return checkHeader(d);
+  if (file === LANG_HEADER) return checkLangHeader(d);
+  if (file === LANG_SITE) return checkLangSite(d);
+  if (file === LANG_ROUTES) return checkLangRoutes(d);
   if (file === STRINGS) {
     // the groups of UI text (src/render/strings.js CORE_STRINGS): objects of strings
     return optional(d, Object.fromEntries(Object.keys(CORE_STRINGS).map((g) => [g, 'object'])));

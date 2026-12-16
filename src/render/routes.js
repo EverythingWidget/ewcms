@@ -6,6 +6,9 @@
  * search and share meta: docs/pages-and-urls.md, docs/seo.md.
  */
 import {
+  LANG_ROUTES,
+  contentPath,
+  ownSlugOf,
   isParam,
   isSlug,
   isTemplate,
@@ -107,12 +110,32 @@ const byTree = (a, b) => {
  * broken one left out); its own param without one, one per page around it at its pattern
  * ("/people/noor/[year]/", its first item); no main widget to go by, one at its pattern
  * ("/people/[person]/", no item).
+ *
+ * content.prefix: another language's URL prefix ("/en", src/cli/content.mjs loadContent), in
+ * front of every path; such a language has no 404 route (the default language's 404.html serves
+ * every URL). content.slugs: the language's own slugs by page id (content/<lang>/routes.json,
+ * "pag-lyos": "about-us"): that page's path, and the pages of a [param] page under it. Every
+ * route carries its `lang` (site.lang).
  */
 export function buildRoutes(content, { unbuilt = false } = {}) {
-  const { site = {}, pages = {}, sources = {}, header = {} } = content;
+  const { site = {}, pages = {}, sources = {}, header = {}, prefix = '', slugs = {} } = content;
   const warnings = [];
   const siteNoindex = site.robots === 'noindex';
-  const ids = Object.keys(pages).sort(byTree);
+  const lang = site.lang || 'en';
+  const slugOf = (id) => {
+    const own = slugs[pages[id]?.id];
+    if (own === undefined || id === 'home' || id === '404' || isTemplate(id)) return id;
+    const slug = ownSlugOf(own, id);
+    if (slug) return slug;
+    warnings.push(
+      `${contentPath(LANG_ROUTES)}: "${own}" for ${pages[id]?.id} is not a slug (a-z, 0-9, dashes, / between parts): kept ${id}`,
+    );
+    return id;
+  };
+  const pathOf = (id) => prefix + pathOfId(slugOf(id));
+  const ids = Object.keys(pages)
+    .filter((id) => !(prefix && id === '404'))
+    .sort(byTree);
   const exists = new Set(ids);
   const routes = [];
   const memo = new Map();
@@ -141,7 +164,8 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
         ? meta.title || site.title || site.name || ''
         : fillTitle(site, meta.title || pageTitle(page) || titleCase(segments.at(-1)));
     routes.push({
-      path: pathOfId(id),
+      path: pathOf(id),
+      lang,
       id,
       pid: page.id,
       file: pageFile(id, content),
@@ -190,7 +214,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
     if (problem) warnings.push(`${file}: ${problem.message}`);
     const outer = isTemplate(up)
       ? instancesOf(up)
-      : [{ path: pathOfId(up), params: {}, items: {} }];
+      : [{ path: pathOf(up), params: {}, items: {} }];
     const s = sourceOf(mainOf(pages[id]));
     const from = pageSourceOf(content, id);
     const list = sources[from];
@@ -199,7 +223,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
     const pattern = () => {
       if (!out.length)
         out.push({
-          path: pathOfId(id),
+          path: pathOf(id),
           params: {},
           items: {},
           item: null,
@@ -304,6 +328,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
     return {
       ...(at.unbuilt ? { unbuilt: true } : {}),
       path: at.path,
+      lang,
       id,
       pid: tpl.id,
       page: tpl.view || 'album',
@@ -332,6 +357,44 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       transitionEdit: editRef(file, ['transition']),
     };
   }
+}
+
+/**
+ * Paths that two routes end up at (a default-language slug "en" and the English home, two
+ * slugs alike): messages, one per path. The build stops on them, it never writes one over the
+ * other.
+ */
+export function samePathProblems(routes) {
+  const at = new Map();
+  for (const r of routes) {
+    if (!at.has(r.path)) at.set(r.path, []);
+    at.get(r.path).push(r);
+  }
+  return [...at]
+    .filter(([, list]) => list.length > 1)
+    .map(
+      ([path, list]) =>
+        `${path} is the URL of ${list.map((r) => `${r.template || r.file} (${r.lang})`).join(' and ')}: give one of them another slug`,
+    );
+}
+
+/**
+ * Paths whose first part (after their language's own prefix) is a listed language code
+ * (`languages`, the default one first): "/en/extra/" of the default language, or an English
+ * slug "nl/x", would be taken for that language's URLs. Messages; none for a one-language site.
+ */
+export function languagePathProblems(routes, languages = []) {
+  if (languages.length < 2) return [];
+  const [defaultLang] = languages;
+  return routes.flatMap((r) => {
+    const own = r.lang && r.lang !== defaultLang ? `/${r.lang}` : '';
+    const first = r.path.slice(own.length).split('/')[1];
+    return first && languages.includes(first)
+      ? [
+          `${r.path} (${r.template || r.file}, ${r.lang}): its first part "${first}" is a language code, the start of that language's URLs: give the page another slug`,
+        ]
+      : [];
+  });
 }
 
 /** sitemap.xml: every route except the noindex ones (404, placeholder items, meta.noindex). */

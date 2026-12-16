@@ -7,7 +7,13 @@
   import { titleOf } from '../../lib/pages.js';
   import { tableOf } from '../../../render/route-table.js';
   import { EDIT_PANEL, TEMPLATES_PANEL, areaOf } from '../../areas.js';
-  import { pageFileOf, paramsOf, syncedFile, templateFile } from '../../../render/files.js';
+  import {
+    pageFileOf,
+    paramsOf,
+    slugOfPage,
+    syncedFile,
+    templateFile,
+  } from '../../../render/files.js';
   import { syncedUsesLabel } from '../../lib/page-entries.js';
   import { mainProblem } from '../../../render/layout/source.js';
   import { backLabelOf, listUses, originCrumbs, usesLabel } from '../../lib/template-origin.js';
@@ -20,7 +26,8 @@
   // the page is its id (t.pid); its slug is looked up, so a renamed slug can't leave this stale
   const pid = $derived(t?.kind === 'page' ? (t.pid ?? null) : null);
   const slug = $derived((pid && tableOf(files).keyOf.get(pid)) || null);
-  const path = $derived(slug ? pathOfId(slug) : '');
+  // its URL: its own slug in the default language when it has one
+  const path = $derived(slug ? pathOfId(slugOfPage(files, pid)) : '');
   const isSynced = $derived(t?.kind === 'synced');
   const title = $derived(
     isSynced

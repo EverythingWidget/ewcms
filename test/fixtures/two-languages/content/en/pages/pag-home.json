@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "meta": { "title": "Welcome" },
+  "sections": [
+    {
+      "id": "sec-home",
+      "widgets": [
+        { "id": "wdg-home", "type": "text", "body": [{ "style": "title", "text": [{ "t": "Welcome" }] }] },
+        { "id": "wdg-btn1", "type": "button", "label": "About us", "config": { "link": { "page": "pag-over" } } }
+      ]
+    }
+  ]
+}

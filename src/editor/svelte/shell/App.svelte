@@ -3,7 +3,7 @@
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { tick, untrack } from 'svelte';
   import Button from '../controls/Button.svelte';
-  import { SITE } from '../../../render/files.js';
+  import { LANG_SITE, SITE } from '../../../render/files.js';
   import AreaList from './AreaList.svelte';
   import { AREAS, EDIT_PANEL, TEMPLATES_PANEL, areaOf, opensIn, partOf } from '../../areas.js';
   import PublishDialog from '../dialogs/PublishDialog.svelte';
@@ -113,13 +113,13 @@
   let askedFirstRun = false;
   $effect(() => {
     const site = live.get(SITE, '');
-    if (askedFirstRun || !site || site.name) return;
+    if (askedFirstRun || !site || live.get(LANG_SITE, '/name')) return;
     askedFirstRun = true;
     untrack(openFirstRun);
   });
 
   $effect(() => {
-    const name = live.get(SITE, '/name');
+    const name = live.get(LANG_SITE, '/name');
     document.title = `${live.changes ? '● ' : ''}Editor${name ? ` · ${name}` : ''}`;
   });
 

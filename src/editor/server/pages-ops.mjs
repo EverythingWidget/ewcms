@@ -3,12 +3,15 @@ import path from 'node:path';
 import { formatJSON } from '../lib/json-format.js';
 import {
   HEADER,
+  LANG_HEADER,
+  LANG_ROUTES,
   ROUTES,
   PATH_PARAMS,
   cleanSlug,
   isPattern,
   isTemplate,
   paramsOf,
+  slugOfPage,
   slugProblem,
   VERSION,
   itemsOf,
@@ -29,7 +32,7 @@ import {
   writeFileAtomic,
 } from '../../cli/content.mjs';
 import { set as setAt } from '../lib/pointer.js';
-import { linksTo, titleOf, unlinkPage } from '../lib/pages.js';
+import { linksTo, menuIds, pageSlugProblem, titleOf, unlinkPage } from '../lib/pages.js';
 import {
   moveLinks,
   moveRedirects,
@@ -45,7 +48,9 @@ import { newWidget, newSection } from '../../render/layout/index.js';
 import { eachWidget, newId } from '../../render/layout/ids.js';
 import { sourceOf } from '../../render/layout/source.js';
 import { defaultWhere, rulesOf } from '../../render/query.js';
-import { contentDirOf } from './local-data-layer.mjs';
+import { contentDirOf, otherLabelsGone } from './local-data-layer.mjs';
+import { languageRoutes, otherLanguagePaths } from '../../cli/content.mjs';
+import { loadSiteConfig } from '../../cli/site-config.mjs';
 
 const HEAD_ROW = 17;
 
@@ -67,7 +72,10 @@ export function pagesOp(
     return fail(400, `Fix the content first: ${err.message}`);
   }
   const table = tableOf(before);
-  const taken = () => table.pages.map((r) => r.key);
+  // the other languages' paths before the op: a rename moves them too (redirects follow)
+  const multilingual = loadSiteConfig(root).languages.length > 1;
+  const otherBefore = multilingual ? otherRoutePaths(root) : new Map();
+  const otherPathsBefore = multilingual ? otherLanguagePaths(root) : [];
   const done = (body) => ({
     status: 200,
     body: { ok: true, created: [], removed: [], ...body, ...keepRedirects() },
@@ -132,10 +140,21 @@ export function pagesOp(
       return {};
     }
     const old = redirectsOf(after);
-    const moved = plan
-      ? moveRedirects(old, plan.moves, { add: !plan.noRedirect })
+    // the other languages' pages whose path the op changed: from their old path to the new one
+    const otherMoves = new Map();
+    if (multilingual && ['slug', 'home'].includes(op)) {
+      const now = otherRoutePaths(root);
+      for (const [key, from] of otherBefore) {
+        const to = now.get(key);
+        if (to && to !== from) otherMoves.set(from, to);
+      }
+    }
+    const moves = new Map([...(plan?.moves || []), ...otherMoves]);
+    const moved = moves.size
+      ? moveRedirects(old, moves, { add: !plan?.noRedirect })
       : { list: old, added: [] };
-    const { list, pruned } = pruneRedirects(moved.list, sitePaths(after));
+    const otherPaths = multilingual ? otherLanguagePaths(root) : [];
+    const { list, pruned } = pruneRedirects(moved.list, sitePaths(after, otherPaths));
     if (JSON.stringify(list) !== JSON.stringify(old))
       writeData(ROUTES, withRoutes(after[ROUTES], { redirects: list }));
     return {
@@ -175,7 +194,7 @@ export function pagesOp(
 
   function addOp() {
     const to = cleanSlug(slug);
-    const bad = slugProblem(to, taken());
+    const bad = pageSlugProblem(to, before);
     if (bad) return fail(400, bad);
     const pid = newPageId();
     const file = pageFileOf(pid);
@@ -231,7 +250,7 @@ export function pagesOp(
     const data = readJSON(pageFile(slugNow, before));
     if (!data) return fail(400, `Fix ${pageFile(slugNow, before)} first: it isn’t JSON`);
     let to = `${slugNow}-copy`;
-    for (let n = 2; slugProblem(to, taken()); n++) to = `${slugNow}-copy-${n}`;
+    for (let n = 2; pageSlugProblem(to, before); n++) to = `${slugNow}-copy-${n}`;
     const was = String(data.meta?.title || titleOf(before, slugNow)).trim();
     const copy = newPageId();
     onWrite();
@@ -247,15 +266,19 @@ export function pagesOp(
    */
   function slugOp() {
     const route = own(slugNow);
+    // the default language gives it its own slug (content/<lang>/routes.json): that is its URL
+    const ownSlug = before[LANG_ROUTES]?.slugs?.[route.pid];
+    if (typeof ownSlug === 'string' && !isTemplate(slugNow)) return ownSlugOp(route, ownSlug);
     const to = cleanSlug(slug ?? slugNow);
     const nextSource = isTemplate(to) ? (source ?? route.source) : undefined;
     if (to === slugNow && nextSource === route.source) return fail(400, `Its slug is ${slugNow} already`);
     const group = withNested(slugNow);
     const keyOf = (k) => to + k.slice(slugNow.length);
     if (to !== slugNow) {
-      const bad = slugProblem(
+      const bad = pageSlugProblem(
         to,
-        taken().filter((k) => !group.includes(k)),
+        before,
+        group.map((k) => own(k).pid),
       );
       if (bad) return fail(400, bad);
       if (group.length > 1 && !isTemplate(to))
@@ -321,12 +344,30 @@ export function pagesOp(
     return done({ id: pid, slug: to });
   }
 
+  /** A new slug for a page whose slug is the default language's own: its routes.json changes. */
+  function ownSlugOp(route, was) {
+    const to = cleanSlug(slug ?? was);
+    if (to === was) return fail(400, `Its slug is ${was} already`);
+    if (isTemplate(to)) return fail(400, 'A page with a slug of its own in this language has no [param]');
+    const bad = pageSlugProblem(to, before, [route.pid]);
+    if (bad) return fail(400, bad);
+    const moves = new Map([[pathOfId(was), pathOfId(to)]]);
+    plan = { moves, ...moveLinks(before, moves, { hash: true }) };
+    onWrite();
+    const data = readJSON(LANG_ROUTES) || { version: VERSION };
+    writeData(LANG_ROUTES, { ...data, slugs: { ...data.slugs, [route.pid]: to } });
+    applyPlan();
+    return done({ id: pid, slug: to });
+  }
+
   function homeOp() {
     if (slugNow === 'home') return fail(400, 'It is the home page already');
     if (slugNow === '404' || isTemplate(slugNow)) return fail(400, `${slugNow} can’t be the home page`);
     let name = 'old-home';
-    for (let n = 2; slugProblem(name, taken()); n++) name = `old-home-${n}`;
-    const from = pathOfId(slugNow);
+    for (let n = 2; pageSlugProblem(name, before); n++) name = `old-home-${n}`;
+    // its URL until now: its own slug in the default language when it has one
+    const from = pathOfId(slugOfPage(before, pid));
+    const oldHomePid = own('home')?.pid;
     const moves = new Map([[from, '/']]);
     plan = { moves, ...moveLinks(before, moves, { hash: true }) };
     onWrite();
@@ -337,7 +378,14 @@ export function pagesOp(
     keepView(slugNow, pageFile(slugNow, before));
     keepView('home', pageFile('home', before));
     applyPlan();
-    return done({ id: pid, slug: 'home', from, oldHome: name });
+    // the old home page's URL now: its own slug in the default language, else `name`
+    let oldHome = name;
+    try {
+      oldHome = slugOfPage(readContentDir(root), oldHomePid) ?? name;
+    } catch {
+      // content that can't be read: the shared slug it got
+    }
+    return done({ id: pid, slug: 'home', from, oldHome });
   }
 
   function deleteOp() {
@@ -349,7 +397,7 @@ export function pagesOp(
       const up = typeof target === 'string' && isPattern(target);
       if (
         typeof target !== 'string' ||
-        !sitePaths(before).has(pathKey(target)) ||
+        !sitePaths(before, otherPathsBefore).has(pathKey(target)) ||
         (up && (!pathOfId(slugNow).startsWith(target) || target === pathOfId(slugNow)))
       )
         return fail(400, `No page "${target}" to redirect to`);
@@ -379,10 +427,38 @@ export function pagesOp(
       if (JSON.stringify(next) !== JSON.stringify(nav)) {
         writeData(HEADER, next);
         for (const gonePid of gone) plan.broken -= linksTo({ [HEADER]: nav }, gonePid);
+        // the labels of the items that went, from every language's header.json
+        const kept = menuIds(next);
+        const texts = readJSON(LANG_HEADER);
+        if (texts?.labels) {
+          const labels = Object.fromEntries(
+            Object.entries(texts.labels).filter(([k]) => kept.has(k.replace(/\.all$/, ''))),
+          );
+          if (Object.keys(labels).length !== Object.keys(texts.labels).length)
+            writeData(LANG_HEADER, { ...texts, labels });
+        }
+        for (const [file, data] of otherLabelsGone(root, next))
+          writeFileAtomic(file, formatJSON(data));
       }
     }
     return done({ id: pid, removed });
   }
+}
+
+/** The other languages' page paths, by language, page id and params ("en|pag-over|{}"). */
+function otherRoutePaths(root) {
+  const [, ...others] = loadSiteConfig(root).languages;
+  let all;
+  try {
+    all = languageRoutes(root);
+  } catch {
+    return new Map(); // content that can't be read: the check names why
+  }
+  return new Map(
+    others.flatMap((l) =>
+      all[l].map((r) => [`${l}|${r.pid}|${JSON.stringify(r.params || {})}`, r.path]),
+    ),
+  );
 }
 
 function itemListWidget(root, source, ids, params, key) {

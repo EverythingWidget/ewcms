@@ -177,7 +177,7 @@ test('routes: an item page is its id; its name is the title from the schema', ()
   };
   const c = contentFromFiles({
     ...routed({ 'bands/[band]': paramPage('bands/[band]', 'bands', {}, { section: 'Bands' }) }),
-    'site.json': { name: 'Site', titleTemplate: '{page} | {site}' },
+    'lang/site.json': { name: 'Site', titleTemplate: '{page} | {site}' },
     'sources/bands.json': {
       version: 1,
       kind: 'page',

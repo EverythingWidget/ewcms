@@ -10,20 +10,22 @@
     pageIdOf,
     parentId,
     pidOfFile,
-    slugProblem,
+    slugOfPage,
   } from '../../../render/files.js';
   import { routeByKey } from '../../../render/route-table.js';
   import { pathOfId } from '../../../render/routes.js';
-  import { FIXED, pageIds } from '../../lib/pages.js';
+  import { FIXED, pageIds, pageSlugProblem } from '../../lib/pages.js';
 
   let { live, file, actions } = $props();
 
   const files = $derived(live.files);
   // the page is its id (the file's); its current slug is looked up
   const pid = $derived(pidOfFile(file));
-  const current = $derived(pageIdOf(file, files));
-  const fixed = $derived(FIXED.includes(current));
-  const ownSource = $derived(routeByKey(files, current)?.source ?? '');
+  // its route key (routes.json), and the slug it shows: its own in the default language, if any
+  const key = $derived(pageIdOf(file, files));
+  const current = $derived(pid ? (slugOfPage(files, pid) ?? key) : key);
+  const fixed = $derived(FIXED.includes(key));
+  const ownSource = $derived(routeByKey(files, key)?.source ?? '');
   let draft = $state(null);
   let pickedSource = $state(null);
   let busy = $state(false);
@@ -35,10 +37,7 @@
   const error = $derived(
     slug === current
       ? ''
-      : slugProblem(
-          slug,
-          pageIds(files).filter((k) => k !== current),
-        ),
+      : pageSlugProblem(slug, files, pid ? [pid] : []),
   );
   const note = $derived(
     fixed
@@ -53,8 +52,8 @@
   // a page with pages one level under its slug can step aside: its URL opens the first of them
   const hasSubs = $derived(
     !fixed &&
-      !isTemplate(current ?? '') &&
-      pageIds(files).some((k) => k !== current && !isTemplate(k) && parentId(k) === current),
+      !isTemplate(key ?? '') &&
+      pageIds(files).some((k) => k !== key && !isTemplate(k) && parentId(k) === key),
   );
   const ownPage = $derived(files[file]?.ownPage !== false);
 

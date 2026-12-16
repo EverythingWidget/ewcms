@@ -13,7 +13,7 @@ import {
 } from '../src/editor/lib/pages.js';
 import { buildRoutes } from '../src/render/routes.js';
 import { hrefOf } from '../src/render/hrefs.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { contentFromFiles, slugOfPage } from '../src/render/files.js';
 import { checkContent, routeChecks } from '../src/render/validate.js';
 import { routed } from './helpers/routed.mjs';
 import { ownPageRedirects } from '../src/render/redirects.js';
@@ -140,10 +140,10 @@ test("a row opens its page by id: the page's entry, a [param] page's entry, a si
 });
 
 test('the menu: a page linked once at the top, by id; unlinking promotes its dropdown', () => {
-  const a = linkPage(NAV, 'pag-arch', 'Archive');
-  assert.deepEqual(a.header.at(-1), { label: 'Archive', page: 'pag-arch' });
-  assert.equal(linkPage(a, 'pag-arch', 'Again').header.length, a.header.length);
-  assert.equal(linkPage(NAV, 'pag-peop', 'People').header.length, NAV.header.length); // in a dropdown
+  const a = linkPage(NAV, 'pag-arch', 'mn-arch');
+  assert.deepEqual(a.header.at(-1), { id: 'mn-arch', page: 'pag-arch' });
+  assert.equal(linkPage(a, 'pag-arch', 'mn-agai').header.length, a.header.length);
+  assert.equal(linkPage(NAV, 'pag-peop', 'mn-peop').header.length, NAV.header.length); // in a dropdown
   const u = unlinkPage(NAV, 'pag-phot');
   assert.deepEqual(
     u.header.map((c) => c.page),
@@ -198,4 +198,17 @@ test('the selection holds the page id: a slug change keeps the page selected, no
   assert.equal(pageShowing(entries('/about/'), '/', selected).pid, 'pag-home');
   // nothing selected before and an unknown path: the first page
   assert.equal(pageShowing(entries('/about/'), '/nope/').pid, 'pag-home');
+});
+
+test('a page row shows the default language’s own slug when the page has one (slugOfPage)', () => {
+  const files = {
+    ...routed({ home: page('pag-home', 'Home'), about: page('pag-abou', 'About') }),
+    'lang/routes.json': { version: 1, slugs: { 'pag-abou': 'over-ons', 'pag-home': 'begin' } },
+  };
+  const rows = pageRows(files);
+  assert.equal(rows.find((r) => r.id === 'pag-abou').path, '/over-ons/');
+  // home keeps "/": its own slug counts only once it is no longer home
+  assert.equal(rows.find((r) => r.id === 'pag-home').path, '/');
+  assert.equal(slugOfPage(files, 'pag-abou'), 'over-ons');
+  assert.equal(slugOfPage(files, 'pag-none'), null);
 });

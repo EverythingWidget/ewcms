@@ -23,7 +23,15 @@ import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
 import { isSiteFolder, scaffoldSite, enginePin, installSite } from './scaffold.mjs';
-import { assertNoSettingsFolder, walkJson, loadContent, mediaOnDisk, readContentDir } from './content.mjs';
+import {
+  assertNoSettingsFolder,
+  walkJson,
+  loadContent,
+  mediaOnDisk,
+  languageRoutes,
+  otherPageIds,
+  readContentDir,
+} from './content.mjs';
 import { listDir } from './list-dir.mjs';
 
 const VITE_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts'];
@@ -139,7 +147,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   // the render module as Node loads it (the registry its checks use) + the site's widgets
   const { registerWidgets } = await import(pathToFileURL(enginePath('src/widgets/index.js')).href);
   await registerSiteWidgets(root, { register: registerWidgets });
-  const { setContentDir, ROOT_FILES } = await import(
+  const { setContentDir, ROOT_FILES, langFileKey } = await import(
     pathToFileURL(enginePath('src/render/files.js')).href
   );
   const {
@@ -150,6 +158,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     syncedRefProblems,
     idClashes,
     routeChecks,
+    menuLabelProblems,
   } = await import(
     pathToFileURL(enginePath('src/render/validate.js')).href
   );
@@ -172,12 +181,13 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
       problems.push(err.message);
     }
   }
-  for (const file of walkJson(site.contentDir)) {
+  for (const name of walkJson(site.contentDir)) {
+    const file = langFileKey(name);
     try {
-      const data = parseContent(fs.readFileSync(path.join(site.contentDir, file), 'utf8'), file);
-      problems.push(...checkContent(file, data).map((p) => `${site.contentRel}/${file}: ${p}`));
-      warnings.push(...contentWarnings().map((w) => `${site.contentRel}/${file}: ${w}`));
-      problems.push(...checkOnlyProblems().map((p) => `${site.contentRel}/${file}: ${p}`));
+      const data = parseContent(fs.readFileSync(path.join(site.contentDir, name), 'utf8'), file);
+      problems.push(...checkContent(file, data).map((p) => `${site.contentRel}/${name}: ${p}`));
+      warnings.push(...contentWarnings().map((w) => `${site.contentRel}/${name}: ${w}`));
+      problems.push(...checkOnlyProblems().map((p) => `${site.contentRel}/${name}: ${p}`));
     } catch (err) {
       problems.push(err.message);
     }
@@ -203,8 +213,9 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   }
   const files = readContentDir(root);
   problems.push(...syncedRefProblems(files), ...idClashes(files));
-  const routing = routeChecks(files, { complete: true });
-  problems.push(...routing.problems);
+  // a route to a page another language folder holds is that language's page
+  const routing = routeChecks(files, { complete: true, elsewhere: otherPageIds(root) });
+  problems.push(...routing.problems, ...menuLabelProblems(files));
   warnings.push(...routing.warnings);
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
@@ -224,6 +235,14 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   problems.push(...render.motionChecks(content));
   // what only the render finds: dead links, missing images and templates, redirects to nowhere
   problems.push(...render.referenceChecks(content));
+  // every language's URLs together: two at one path, or one that starts with a language code
+  if (site.languages.length > 1) {
+    const all = Object.values(languageRoutes(root)).flat();
+    problems.push(
+      ...render.samePathProblems(all),
+      ...render.languagePathProblems(all, site.languages),
+    );
+  }
   return problems;
 }
 

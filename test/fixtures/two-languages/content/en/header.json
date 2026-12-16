@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "labels": { "mn-home": "Home", "mn-over": "About us", "mn-alnl": "Dutch only" },
+  "cta": { "label": "Email" }
+}

@@ -30,7 +30,15 @@
   import { parse } from '../../lib/pointer.js';
   import { mediaOp, sizes, upload } from '../../source.js';
   import { toast } from '../state/toasts.svelte.js';
-  import { FOOTER, HEADER, SITE, pageIdOf, pidOfFile, sourceIdOf } from '../../../render/files.js';
+  import {
+    FOOTER,
+    HEADER,
+    SITE,
+    pageIdOf,
+    pidOfFile,
+    slugOfPage,
+    sourceIdOf,
+  } from '../../../render/files.js';
   import { pathOfId } from '../../../render/routes.js';
   import Hint from '../controls/Hint.svelte';
   import { itemsFromImages } from '../sources/source-items.js';
@@ -333,7 +341,8 @@
     actions.setPanel('pages');
     const id = pageIdOf(u.file, live.files);
     if (id === null) return;
-    const path = pathOfId(id);
+    // its URL: its own slug in the default language when it has one
+    const path = pathOfId(slugOfPage(live.files, pidOfFile(u.file)) ?? id);
     const edit = `${u.file}#${u.ptr}`;
     const pickField = () => {
       const el = bridge.doc?.querySelector(`[data-edit="${CSS.escape(edit)}"]`);

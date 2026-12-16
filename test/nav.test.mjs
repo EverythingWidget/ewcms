@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/routes.js';
 import { header, phoneMenu } from '../src/render/shell/header.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent, menuLabelProblems } from '../src/render/validate.js';
 import { setEditable } from '../src/render/helpers.js';
 import { warnings } from '../scripts/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
@@ -34,7 +34,24 @@ test('header.json validation: links, nesting depth', () => {
   assert.match(problems({ header: [{ label: 'A', page: '/about/' }] })[0], /a page id/);
   assert.match(problems({ header: [{ label: 'A', item: { source: 'people' } }] })[0], /"item"/);
   assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', x: 1 }] })[0], /"x" is not a header item key/);
-  assert.match(problems({ header: [{ page: 'pag-aaaa' }] })[0], /needs a "label"/);
+  // the label is the language's (content/<lang>/header.json "labels" by the item's id)
+  assert.deepEqual(problems({ header: [{ id: 'mn-aaaa', page: 'pag-aaaa' }] }), []);
+  assert.match(problems({ header: [{ id: 'menu-1', page: 'pag-aaaa' }] })[0], /"id" must be a menu item id/);
+  // ewcms check: an item needs an id, and its id a label in the default language
+  const labels = (header, own) =>
+    menuLabelProblems({ [NAV]: { version: 1, header }, 'lang/header.json': own });
+  assert.match(labels([{ page: 'pag-aaaa' }])[0], /header item 1 needs an "id"/);
+  assert.match(
+    labels([{ id: 'mn-aaaa', page: 'pag-aaaa', children: [{ id: 'mn-bbbb', page: 'pag-bbbb' }] }], {
+      version: 1,
+      labels: { 'mn-aaaa': 'A' },
+    }).join('\n'),
+    /^content\/en\/header\.json: no label for menu item mn-bbbb \(header item 1 child 1 of content\/header\.json\)/,
+  );
+  assert.deepEqual(
+    labels([{ id: 'mn-aaaa', page: 'pag-aaaa' }], { version: 1, labels: { 'mn-aaaa': 'A' } }),
+    [],
+  );
   const deep = {
     label: 'A',
     page: 'pag-aaaa',
@@ -107,14 +124,27 @@ test('linkOut: the project row links to its url link property; none: its spot', 
   assert.match(row({ href: '' }), /^\/projects\/#/);
 });
 
+test('render: a menu item with no label is left out with a warning, never an empty link', () => {
+  const ctx = ctxWith({
+    header: [
+      { id: 'mn-hole', page: 'pag-lyos' },
+      { id: 'mn-mine', label: 'Me', page: 'pag-lyos' },
+    ],
+  });
+  const [h, seen] = warnings(() => header(ctx));
+  assert.doesNotMatch(h, /<span><\/span><\/a>/);
+  assert.equal((h.match(/class="nav__item"/g) || []).length, 1);
+  assert.match(seen.join('\n'), /no label for menu item mn-hole: left out of the menu/);
+});
+
 test('render: a link to no page warns; labels are marked for the editor', () => {
-  const ctx = ctxWith({ header: [{ label: 'Gone', page: 'pag-gone' }] });
+  const ctx = ctxWith({ header: [{ id: 'mn-gone', label: 'Gone', page: 'pag-gone' }] });
   const [h, seen] = warnings(() => header(ctx));
   assert.match(h, /href="#"/);
   assert.match(seen.join('\n'), /"Gone" points at page "pag-gone", which is no page/);
   setEditable(true);
   try {
-    assert.match(header(ctx), /data-edit="header\.json#\/header\/0\/label"/);
+    assert.match(header(ctx), /data-edit="lang\/header\.json#\/labels\/mn-gone"/);
   } finally {
     setEditable(false);
   }

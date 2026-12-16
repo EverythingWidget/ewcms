@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "routes": {
+    "/": "pag-home",
+    "/over-ons/": "pag-over",
+    "/alleen-nl/": "pag-alnl",
+    "/only-english/": "pag-enly",
+    "/404/": "pag-404n"
+  },
+  "redirects": [{ "from": "/oud/", "to": "/over-ons/" }]
+}

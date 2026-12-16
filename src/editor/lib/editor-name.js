@@ -12,6 +12,9 @@ import {
   schemaIdOf,
   sourceIdOf,
   templateIdOf,
+  LANG_HEADER,
+  LANG_SITE,
+  LANG_ROUTES,
 } from '../../render/files.js';
 import { itemTitle, labelOf, schemaOf } from '../../render/schemas.js';
 import { parse } from './pointer.js';
@@ -27,6 +30,9 @@ const ROOT_NAMES = {
   [SITE]: 'Site settings',
   [THEME]: 'Theme',
   [HEADER]: 'Header',
+  [LANG_HEADER]: 'Header',
+  [LANG_SITE]: 'Site settings',
+  [LANG_ROUTES]: 'URLs',
   [FOOTER]: 'Footer',
   [ANIMATIONS]: 'Animations',
   [IMAGES]: 'Images',
@@ -145,7 +151,10 @@ export function editorWhere(file, ptr, files) {
     }
     return out.filter(Boolean).join(' › ');
   }
-  if (file === HEADER && parts[0] === 'header' && isIndex(parts[1])) {
+  if (
+    (file === HEADER && parts[0] === 'header' && isIndex(parts[1])) ||
+    (file === LANG_HEADER && parts[0] === 'labels')
+  ) {
     out.push('Menu');
     return out.filter(Boolean).join(' › ');
   }

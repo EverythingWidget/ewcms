@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-enly",
+  "meta": { "title": "Only in English" },
+  "sections": [
+    {
+      "id": "sec-enly",
+      "widgets": [
+        { "id": "wdg-enly", "type": "text", "body": [{ "style": "title", "text": [{ "t": "Only in English" }] }] }
+      ]
+    }
+  ]
+}

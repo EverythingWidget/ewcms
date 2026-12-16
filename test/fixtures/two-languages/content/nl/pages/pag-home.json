@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "meta": { "title": "Welkom" },
+  "sections": [
+    {
+      "id": "sec-home",
+      "widgets": [
+        { "id": "wdg-home", "type": "text", "body": [{ "style": "title", "text": [{ "t": "Welkom" }] }] },
+        { "id": "wdg-btn1", "type": "button", "label": "Over ons", "config": { "link": { "page": "pag-over" } } }
+      ]
+    }
+  ]
+}

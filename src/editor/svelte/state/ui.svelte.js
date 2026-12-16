@@ -14,6 +14,8 @@ export const ui = $state({
   pub: null,
   status: '',
   pages: [],
+  // the other languages' paths (/en/over-ons/), from the editor's load: redirects may go there
+  otherPaths: [],
   previewAt: {},
   focusParam: null,
   specimenFrom: '',

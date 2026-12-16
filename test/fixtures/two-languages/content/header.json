@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "header": [
+    { "id": "mn-home", "page": "pag-home" },
+    { "id": "mn-over", "page": "pag-over" },
+    { "id": "mn-alnl", "page": "pag-alnl" }
+  ],
+  "cta": { "show": true, "href": "mailto:hallo@studiotwee.nl" }
+}

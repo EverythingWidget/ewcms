@@ -5,11 +5,12 @@
 
 import { isObject } from './is.js';
 import { unknownKeyProblems } from './check-helpers.js';
-import { nearestKey } from './unknown-keys.js';
 import {
   ROUTES,
   SITE,
   HEADER,
+  LANG_HEADER,
+  SITE_TEXT_KEYS,
   isParam,
   isTemplate,
   isSlug,
@@ -70,6 +71,7 @@ const SITE_KINDS = {
   description: 'string',
   socialImage: 'string',
   lang: 'string',
+  languages: 'array',
   entityType: 'string',
   email: 'string',
   jobTitle: 'string',
@@ -97,7 +99,8 @@ const isHttpsUrl = (v) => {
 function checkSite(d) {
   return [
     ...unknownKeyProblems(d, SITE_KEYS, 'site.json key'),
-    ...required(d, ['name', 'url'], 'string'),
+    ...required(d, ['url'], 'string'),
+    ...optional(d, { name: 'string' }),
     ...optional(d, SITE_KINDS),
     ...(typeof d.url === 'string' && !isHttpsUrl(d.url)
       ? ['"url" must be the full address of the site, starting with https:// (https://example.com)']
@@ -230,15 +233,14 @@ function checkHeader(d) {
   }
   const check = (item, where, { nest }) => {
     if (!isObject(item)) return out.push(`${where} must be an object`);
-    const name = `${where}${typeof item.label === 'string' ? ` ("${item.label}")` : ''}`;
+    const name = `${where}${typeof item.id === 'string' ? ` (${item.id})` : ''}`;
     const bad = (msg) => out.push(`${name}: ${msg}`);
-    const ITEM_KEYS = ['label', 'page', 'item', 'href', 'newTab', 'all', 'items', 'children'];
+    // its label and "all" are the language's (content/<lang>/header.json "labels" by "id")
+    const ITEM_KEYS = ['id', 'label', 'page', 'item', 'href', 'newTab', 'all', 'items', 'children'];
     const unknown = isObject(item) ? Object.keys(item).filter((k) => !ITEM_KEYS.includes(k)) : [];
     out.push(...unknownKeyProblems(item, ITEM_KEYS, 'header item key').map((p) => `${name}: ${p}`));
-    // a misspelled "label" is the unknown key above, not a missing label
-    if (typeof item.label !== 'string' && !unknown.some((k) => nearestKey(k, ['label'])))
-      bad('needs a "label"');
-    const link = linkProblem(item, ['label', 'newTab', 'all', 'items', 'children', ...unknown]);
+    if (item.id !== undefined && !isId(item.id, 'mn')) bad(`"id" must be ${idWant('mn', item.id)}`);
+    const link = linkProblem(item, ['id', 'label', 'newTab', 'all', 'items', 'children', ...unknown]);
     if (link) bad(link);
     out.push(...optional(item, { all: 'string', items: 'string' }).map((p) => `${name}: ${p}`));
     if (item.children === undefined) return;
@@ -249,6 +251,45 @@ function checkHeader(d) {
   };
   if (Array.isArray(d.header))
     d.header.forEach((item, i) => check(item, `header item ${i + 1}`, { nest: true }));
+  return out;
+}
+
+/** A language's header.json: { labels: { "<item id>" | "<item id>.all": text }, cta?: { label } }. */
+function checkLangHeader(d) {
+  const out = [
+    ...unknownKeyProblems(d, ['labels', 'cta'], 'header.json key of a language'),
+    ...optional(d, { labels: 'object', cta: 'object' }),
+  ];
+  if (isObject(d.labels))
+    for (const [k, v] of Object.entries(d.labels))
+      if (typeof v !== 'string') out.push(`labels "${k}" must be a text`);
+  if (isObject(d.cta))
+    out.push(
+      ...unknownKeyProblems(d.cta, ['label'], 'cta key of a language').map((p) => `cta: ${p}`),
+      ...optional(d.cta, { label: 'string' }).map((p) => `cta: ${p}`),
+    );
+  return out;
+}
+
+/** A language's site.json: its texts (SITE_TEXT_KEYS), each a text. */
+function checkLangSite(d) {
+  return [
+    ...unknownKeyProblems(d, SITE_TEXT_KEYS, 'site.json key of a language'),
+    ...optional(d, Object.fromEntries(SITE_TEXT_KEYS.map((k) => [k, 'string']))),
+  ];
+}
+
+/** A language's routes.json: { slugs: { "<page id>": "about-us" } }. */
+function checkLangRoutes(d) {
+  const out = [
+    ...unknownKeyProblems(d, ['slugs'], 'routes.json key of a language'),
+    ...optional(d, { slugs: 'object' }),
+  ];
+  if (isObject(d.slugs))
+    for (const [k, v] of Object.entries(d.slugs)) {
+      if (!isId(k, 'pag')) out.push(`slugs: "${k}" must be ${idWant('pag', k)}`);
+      if (typeof v !== 'string') out.push(`slugs "${k}" must be a text`);
+    }
   return out;
 }
 
@@ -322,8 +363,37 @@ function checkRoutes(d) {
  * source that isn't there, "main" or "ownPage" on the wrong page are problems (`complete`, the
  * content check: also a site with no "/" or "/404/" route); a page with no route is a warning
  * (a draft). Also header.json "socialIcons" on with no site.json "social" link: a warning.
+ * elsewhere: the page ids another language folder holds; a route to one of them is that
+ * language's page (not translated here yet), no problem.
  */
-export function routeChecks(files, { complete = false } = {}) {
+/**
+ * The menu's items and the default language's labels (`ewcms check`): a menu item of the shared
+ * header.json with no "id", or whose id has no label in the language's header.json, would be an
+ * empty link: a problem.
+ */
+export function menuLabelProblems(files) {
+  const items = Array.isArray(files?.[HEADER]?.header) ? files[HEADER].header : [];
+  const labels = isObject(files?.[LANG_HEADER]?.labels) ? files[LANG_HEADER].labels : {};
+  const out = [];
+  const each = (item, where) => {
+    if (!isObject(item)) return;
+    if (item.id === undefined)
+      out.push(
+        `${contentPath(HEADER)}: ${where} needs an "id" ("mn-…"): its label is each language's header.json "labels" by it`,
+      );
+    else if (typeof item.id === 'string' && !(typeof labels[item.id] === 'string' && labels[item.id].trim()))
+      out.push(
+        `${contentPath(LANG_HEADER)}: no label for menu item ${item.id} (${where} of ${contentPath(HEADER)}): add "labels": { "${item.id}": "…" }`,
+      );
+    (Array.isArray(item.children) ? item.children : []).forEach((c, j) =>
+      each(c, `${where} child ${j + 1}`),
+    );
+  };
+  items.forEach((item, i) => each(item, `header item ${i + 1}`));
+  return out;
+}
+
+export function routeChecks(files, { complete = false, elsewhere = new Set() } = {}) {
   const problems = [];
   const warnings = [];
   const social = files?.[SITE]?.social;
@@ -348,7 +418,8 @@ export function routeChecks(files, { complete = false } = {}) {
       );
     seen.set(r.pid, r.path);
     if (!page) {
-      problems.push(`${where(r.path)}: there is no page ${r.pid} (${contentPath(file)})`);
+      if (!elsewhere.has(r.pid))
+        problems.push(`${where(r.path)}: there is no page ${r.pid} (${contentPath(file)})`);
       continue;
     }
     if (r.source && !files[`sources/${r.source}.json`])
@@ -428,4 +499,15 @@ function checkImages(d) {
   });
 }
 
-export { typeOf, optional, checkSite, checkHeader, checkRoutes, checkAnimations, checkImages };
+export {
+  typeOf,
+  optional,
+  checkSite,
+  checkHeader,
+  checkLangHeader,
+  checkLangSite,
+  checkLangRoutes,
+  checkRoutes,
+  checkAnimations,
+  checkImages,
+};

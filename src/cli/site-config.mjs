@@ -25,6 +25,8 @@
  * plus contentRootDir (the content root: contentDir's parent, the shared files and templates/),
  * contentRel and contentRootRel (contentDir and contentRootDir from the root,
  * with "/": git paths and messages) and mediaUrl (publicMediaDir as a URL: "/media").
+ * languages: site.json `languages`, the default language (lang, at the root of the URLs) first;
+ * every other one has its folder beside contentDir (contentDirOf) and its URLs under /<lang>/.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,8 +56,9 @@ export const DEFAULT_SITE_THEME = enginePath('default-site', 'theme');
 
 const require = createRequire(import.meta.url);
 const cache = new Map();
-// what the answer depends on besides ewcms.config.mjs: site.json lang and which language
-// folders exist, so a running dev server follows a renamed folder or a changed lang (#159)
+// what the answer depends on besides ewcms.config.mjs: site.json lang and languages and which
+// language folders exist, so a running dev server follows a renamed folder, a changed lang or a
+// changed languages list (#159)
 // site.json's stat (mtime, ctime, size, inode): a changed lang changes it, and no read is added
 // to a save (test/save-reads.test.mjs)
 function siteStat(file) {
@@ -79,18 +82,34 @@ function langStamp(root) {
 const posix = (p) => p.split(path.sep).join('/');
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
 
+/** The shared site.json's data ({} when missing or broken: ewcms check names the file). */
+function siteJson(root) {
+  try {
+    return readJson(path.join(root, path.dirname(DEFAULTS.contentDir), 'site.json'));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The site's languages: site.json `languages` (folder names, in any order), else [lang], a
+ * one-language site. lang (the default language: at the root of the URLs) comes first.
+ */
+function languagesFrom(data) {
+  const lang = String(data.lang || '').trim() || 'en';
+  const listed = Array.isArray(data.languages)
+    ? data.languages.filter((l) => typeof l === 'string' && l.trim()).map((l) => l.trim())
+    : [];
+  return [...new Set([lang, ...listed])];
+}
+
 /**
  * The language folder for site.json's lang (contentLang): content/<lang>/, or content/<primary>/
  * ("nl" for "nl-BE"), when it exists; else the default, content/en/, and a warning.
  */
-export function langContentDir(root) {
+export function langContentDir(root, data = siteJson(root)) {
   const contentRoot = path.dirname(DEFAULTS.contentDir);
-  let lang = '';
-  try {
-    lang = String(readJson(path.join(root, contentRoot, 'site.json')).lang || '').trim();
-  } catch {
-    // a broken site.json: the default folder (ewcms check names the file)
-  }
+  const lang = String(data.lang || '').trim();
   const fallback = { contentDir: DEFAULTS.contentDir, warning: '' };
   if (!lang) return fallback;
   for (const l of new Set([lang, lang.split('-')[0]])) {
@@ -112,7 +131,8 @@ export function loadSiteConfig(root = process.cwd()) {
   if (hit && hit.key === key) return hit.site;
   const file = path.join(root, CONFIG_FILE);
   const own = fs.existsSync(file) ? require(file).default || {} : {};
-  const lang = own.contentDir ? { warning: '' } : langContentDir(root);
+  const data = siteJson(root);
+  const lang = own.contentDir ? { warning: '' } : langContentDir(root, data);
   const config = {
     ...DEFAULTS,
     ...(lang.contentDir && { contentDir: lang.contentDir }),
@@ -128,6 +148,7 @@ export function loadSiteConfig(root = process.cwd()) {
     root,
     config,
     langWarning: lang.warning,
+    languages: languagesFrom(data),
     contentDir: abs(config.contentDir),
     // the content root: the shared files (files.js ROOT_FILES), next to the language folders
     contentRootDir: path.dirname(abs(config.contentDir)),
@@ -152,6 +173,23 @@ export function loadSiteConfig(root = process.cwd()) {
   cache.set(root, { key, site });
   return site;
 }
+
+/** The site's languages (site.json `languages`, else [lang]), the default language first. */
+export const languagesOf = (root) => loadSiteConfig(root).languages;
+
+/**
+ * The folder of language `lang` (absolute): the default language's is contentDir (left out: the
+ * default one), another's is content/<lang>/ beside it.
+ */
+export function contentDirOf(root, lang) {
+  const site = loadSiteConfig(root);
+  return !lang || lang === site.languages[0]
+    ? site.contentDir
+    : path.join(site.contentRootDir, lang);
+}
+
+/** The URL prefix of language `lang`: "" for the default language, "/en" for another. */
+export const prefixOf = (root, lang) => (!lang || lang === languagesOf(root)[0] ? '' : `/${lang}`);
 
 /** https://github.com/<owner>/<repo> from a git remote URL, else from the config's repo, else ''. */
 export function repoUrl(remote, { repo } = DEFAULTS) {

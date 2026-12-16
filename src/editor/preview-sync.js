@@ -19,7 +19,6 @@ import { BACKDROP } from '../render/backdrop.js';
 import {
   ANIMATIONS,
   HEADER,
-  SITE,
   THEME,
   contentFromFiles,
   schemaIdOf,
@@ -42,7 +41,15 @@ import { watchMod } from './keys.js';
 import { syncedOfPath } from '../render/synced-preview.js';
 import { PREVIEW_PAGE, templateOfPath, templatePreview } from '../widgets/list/template-preview.js';
 import { sectionsUsing } from '../widgets/list/template-uses.js';
-import { headerKey, needsReload, routesFile, routesKey, siteKey } from './lib/needs-reload.js';
+import {
+  headerFile,
+  headerKey,
+  needsReload,
+  routesFile,
+  routesKey,
+  siteFile,
+  siteKey,
+} from './lib/needs-reload.js';
 import { isTypeSpecimen } from '../render/layout/type-specimen.js';
 
 /**
@@ -303,12 +310,12 @@ export function createPreviewSync({
     const roots = syncRoots(bridge.doc);
     // a text-only edit moves no route: no need to work the routes out to see it
     const routes = files.some(routesFile) && !textOnlyEdit(files, edits) && routesMoved();
-    const site = files.includes(SITE) && siteMoved();
-    const header = files.includes(HEADER) && headerMoved();
+    const site = files.some(siteFile) && siteMoved();
+    const header = files.some(headerFile) && headerMoved();
     const typed = src?.nodeType === 1 && src.isContentEditable;
     if (files.includes(THEME)) applyTheme(bridge.doc, store.current[THEME], fonts);
     if (files.includes(page) || files.includes(HEADER)) applyLook();
-    if (files.includes(SITE)) applySiteName(bridge.doc, store, live.content, bridge.patchText);
+    if (files.some(siteFile)) applySiteName(bridge.doc, store, live.content, bridge.patchText);
     if (src === 'saved' || src === 'rebase') pushDraft();
     // the boot load is no edit: nothing to send, and a draft push would reload the preview for nothing
     else if (src !== 'load' && files.some((f) => f !== ANIMATIONS))

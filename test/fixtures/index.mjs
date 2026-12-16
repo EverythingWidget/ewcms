@@ -1,9 +1,10 @@
 /**
  * Test fixtures: small sites the tests read instead of the live site's content.
  *
- *   SITE_A  test/fixtures/site-a: content/ with site.json, header.json, footer.json,
- *           animations.json, images.json and redirects.json at the root, en/ (pages,
- *           sources, strings.json), and .generated/media.json (the media manifest),
+ *   SITE_A  test/fixtures/site-a: content/ with the shared site.json, header.json,
+ *           routes.json, animations.json and images.json at the root, en/ (pages, sources,
+ *           strings.json and its texts: footer.json, header.json labels, site.json), and
+ *           .generated/media.json (the media manifest),
  *           a frozen copy of a real site. Tests that change files copy it to a temp
  *           folder first; it is never written to.
  *   SITE_B  test/fixtures/site-b: site A plus a widget of its own, widgets/quote (index.js,

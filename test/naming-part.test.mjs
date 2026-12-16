@@ -22,7 +22,7 @@ test('the footer: { version, sections }, no "kind"; a page file keeps kind "page
   );
   assert.deepEqual(contentFromFiles({}).footer, { sections: [] });
   for (const f of ['default-site', 'test/fixtures/site-a', 'test/fixtures/site-b']) {
-    const footer = JSON.parse(readFileSync(`${f}/content/footer.json`, 'utf8'));
+    const footer = JSON.parse(readFileSync(`${f}/content/en/footer.json`, 'utf8'));
     assert.equal('kind' in footer, false, f);
   }
 });

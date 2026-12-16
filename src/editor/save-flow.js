@@ -44,6 +44,8 @@ export function createSaveFlow({
     media.manifest = loaded.media || {};
     media.images = loaded.images || {};
     media.r2 = !!loaded.r2;
+    // the other languages' paths, fresh with every load (a slug rename moves them)
+    ui.otherPaths = Array.isArray(loaded.otherPaths) ? loaded.otherPaths : [];
     return loaded;
   }
 
@@ -79,7 +81,7 @@ export function createSaveFlow({
     if (!moves.size) return null;
     const { edits } = moveLinks(store.current, moves);
     const moved = moveRedirects(redirectsOf(store.current), moves);
-    const { list, pruned } = pruneRedirects(moved.list, sitePaths(store.current));
+    const { list, pruned } = pruneRedirects(moved.list, sitePaths(store.current, ui.otherPaths));
     store.batch(
       () => {
         for (const e of edits) store.set(e.file, compile(e.parts), e.value);

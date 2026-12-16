@@ -56,19 +56,28 @@ export function pathKey(s) {
 /** An internal link: a path on the site ("/about/", "/projects/#x"), not "//host" or a URL. */
 const isPath = (s) => typeof s === 'string' && s.startsWith('/') && !s.startsWith('//');
 
-/** The pages of the site: every route's path (not 404) and a pattern per [param] page. */
+/**
+ * The pages of the site: every route's path (not 404) and a pattern per [param] page, plus the
+ * other languages' paths (`content.otherPaths`, src/cli/content.mjs loadContent: "/en/over-ons/").
+ */
 export function pathsOf(content) {
   const paths = new Set(
     getRoutes(content)
       .filter((r) => r.out !== '404.html')
       .map((r) => r.path),
   );
-  for (const id of Object.keys(content.pages)) if (isTemplate(id)) paths.add(itemPattern(id));
+  for (const id of Object.keys(content.pages))
+    if (isTemplate(id)) paths.add((content.prefix || '') + itemPattern(id));
+  for (const p of content.otherPaths || []) paths.add(p);
   return paths;
 }
 
-/** pathsOf the content files ({ "pages/pag-boha.json": data, ... }). */
-export const sitePaths = (files) => pathsOf(contentFromFiles(files));
+/**
+ * pathsOf the content files ({ "pages/pag-boha.json": data, ... }) and `otherPaths`, the other
+ * languages' (src/cli/content.mjs otherLanguagePaths; the editor gets them with its load).
+ */
+export const sitePaths = (files, otherPaths = []) =>
+  pathsOf({ ...contentFromFiles(files), otherPaths });
 
 /** Every string in data, with its JSON pointer parts: fn(value, parts). */
 function eachString(data, fn, parts = []) {
