@@ -635,3 +635,56 @@ test('menu: a dropdown link to a page in no language keeps "#" and the warning',
   assert.match(out.body, /<a class="dropdown__head" href="#"><span>Gone<\/span>/);
   assert.match(seen.join('\n'), /\[links\].*"Gone" points at page "pag-gone", which is no page/);
 });
+
+// The editor problems of the review of #197 (#164 comment 7769171315).
+
+test('Set as home: a redirect from the page’s own slug; the old home page’s own slug is its URL', () => {
+  const root = copy();
+  edit(root, 'nl/routes.json', () => ({
+    version: 1,
+    slugs: { 'pag-over': 'wie-wij-zijn', 'pag-home': 'begin' },
+  }));
+  const res = quietly(() => pagesOp(root, { op: 'home', id: 'pag-over' }));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  const redirects = readJson(root, 'routes.json').redirects;
+  assert.ok(
+    redirects.some((r) => r.from === '/wie-wij-zijn/' && r.to === '/'),
+    JSON.stringify(redirects),
+  );
+  assert.ok(redirects.some((r) => r.from === '/en/over-ons/' && r.to === '/en/'));
+  assert.ok(
+    !redirects.some((r) => r.from === '/over-ons/'),
+    'not from its shared slug: no page was there',
+  );
+  // the old home page: at its own slug, which the toast names
+  assert.equal(res.body.oldHome, 'begin');
+  assert.ok(routesOf(root, 'nl').some((r) => r.path === '/begin/' && r.pid === 'pag-home'));
+});
+
+test('the editor refuses a slug that starts with a language code, or that another page uses as its own', () => {
+  const root = copy();
+  edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-alnl': 'team' } }));
+  const op = (body) => quietly(() => pagesOp(root, body));
+  for (const slug of ['en', 'nl', 'en/extra']) {
+    const r = op({ op: 'slug', id: 'pag-over', slug });
+    assert.equal(r.status, 400, slug);
+    assert.match(r.body.error, /is a language code/, slug);
+    assert.match(op({ op: 'add', slug, title: 'X' }).body.error, /is a language code/, slug);
+  }
+  // a page with its own slug too
+  assert.match(op({ op: 'slug', id: 'pag-alnl', slug: 'en' }).body.error, /is a language code/);
+  // "team" is pag-alnl's own slug: its URL
+  assert.match(op({ op: 'slug', id: 'pag-over', slug: 'team' }).body.error, /\/team\/ is taken/);
+  assert.match(op({ op: 'add', slug: 'team', title: 'Team' }).body.error, /\/team\/ is taken/);
+  // and its shared slug stays taken: the other languages' URLs
+  assert.match(op({ op: 'add', slug: 'alleen-nl', title: 'X' }).body.error, /taken/);
+  // a duplicate skips a slug another page uses as its own
+  edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-alnl': 'over-ons-copy' } }));
+  const dup = op({ op: 'duplicate', id: 'pag-over' });
+  assert.equal(dup.status, 200, JSON.stringify(dup.body));
+  assert.equal(dup.body.slug, 'over-ons-copy-2');
+  // a one-language site may use "en"
+  const one = tempDir('one-language-');
+  fs.cpSync(SITE_A, one, { recursive: true });
+  assert.equal(quietly(() => pagesOp(one, { op: 'add', slug: 'en', title: 'En' })).status, 200);
+});

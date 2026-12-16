@@ -22,8 +22,8 @@ import * as source from './source.js';
 import { oneAtATime } from './lib/one-at-a-time.js';
 import { pageMenu } from './lib/page-entries.js';
 import { pageShowing } from './lib/pages.js';
-import { tableOf } from '../render/route-table.js';
-import { pageFileOf, isPattern, templateFile } from '../render/files.js';
+import { pathOfId } from '../render/routes.js';
+import { pageFileOf, isPattern, slugOfPage, templateFile } from '../render/files.js';
 import { fits } from '../render/redirects.js';
 import { setPartOpen } from './layout-sync.js';
 import { syncedOfPath } from '../render/synced-preview.js';
@@ -209,8 +209,12 @@ export function createTargetNav({
       toast('Save or undo the unsaved changes first', { kind: 'error', files: dirty });
       return null;
     }
-    // a page is its id; its slug (its URL) is looked up, before and after the op
-    const slugPath = (pid) => tableOf(store.current).pages.find((r) => r.pid === pid)?.path;
+    // a page is its id; its slug (its URL: its own in the default language, if any) is looked
+    // up, before and after the op
+    const slugPath = (pid) => {
+      const slug = slugOfPage(store.current, pid);
+      return slug === null ? undefined : pathOfId(slug);
+    };
     const oldPath = body.id && slugPath(body.id);
     let res;
     try {

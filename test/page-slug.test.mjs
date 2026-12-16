@@ -5,6 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanSlug, slugProblem } from '../src/render/files.js';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
+import { pageSlugProblem } from '../src/editor/lib/pages.js';
 
 let SlugField;
 let mount;
@@ -172,4 +173,22 @@ test('slug note or error: no note line when empty (no reserved space); shown whe
   assert.match(e.textContent, /Slug already used/);
   assert.match(e.getAttribute('class'), /\bis-error\b/);
   err.done();
+});
+
+test('pageSlugProblem: a language code first (only with more than one language), or a slug another page uses as its own', () => {
+  const files = {
+    'site.json': { version: 1, url: 'https://x.nl', lang: 'nl', languages: ['nl', 'en'] },
+    'routes.json': { version: 1, routes: { '/': 'pag-home', '/over-ons/': 'pag-over', '/team-x/': 'pag-team' } },
+    'lang/routes.json': { version: 1, slugs: { 'pag-team': 'team' } },
+  };
+  for (const slug of ['en', 'nl', 'en/extra'])
+    assert.match(pageSlugProblem(slug, files), /is a language code: that language's URLs start with/, slug);
+  assert.equal(pageSlugProblem('english', files), '');
+  assert.equal(pageSlugProblem('team', files), '/team/ is taken');
+  assert.equal(pageSlugProblem('team-x', files), '/team-x/ is taken');
+  // the page itself: its own slug is no clash
+  assert.equal(pageSlugProblem('team', files, ['pag-team']), '');
+  // one language: "en" is a slug like any
+  const one = { ...files, 'site.json': { version: 1, url: 'https://x.nl', lang: 'en' } };
+  assert.equal(pageSlugProblem('en', one), '');
 });

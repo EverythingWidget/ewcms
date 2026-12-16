@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { routed } from './helpers/routed.mjs';
-import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
+import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 
 let PagesList;
 let PageSettingsDialog;
@@ -239,5 +239,20 @@ test('template settings: Name and Whole item clickable, nothing of SEO', () => {
   assert.match(dialog.textContent, /Whole item clickable/);
   assert.ok(!/SEO|Slug|Social image/.test(dialog.textContent));
   dialogs.closeDialog('pageSettings');
+  unmount(app);
+});
+
+test('page settings: the slug field holds the default language’s own slug; the note goes from it', () => {
+  const own = liveOf({
+    ...files,
+    'lang/routes.json': { version: 1, slugs: { 'pag-abou': 'over-ons' } },
+  });
+  const { target, app } = dialogOf('pages/pag-abou.json', 'About', own);
+  const input = target.querySelector('dialog input');
+  assert.equal(input.value, 'over-ons');
+  input.value = 'wie-wij-zijn';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  flushSync();
+  assert.match(target.textContent, /\/over-ons\/ → \/wie-wij-zijn\/: links follow, a redirect is added\./);
   unmount(app);
 });

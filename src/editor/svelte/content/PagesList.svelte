@@ -8,7 +8,14 @@
   import { ui, setMode } from '../state/ui.svelte.js';
   import { toast } from '../state/toasts.svelte.js';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
-  import { HEADER, pageFileOf, pageIdOf, syncedFile, templateFile } from '../../../render/files.js';
+  import {
+    HEADER,
+    pageFileOf,
+    pidOfFile,
+    slugOfPage,
+    syncedFile,
+    templateFile,
+  } from '../../../render/files.js';
   import { syncedUsesLabel } from '../../lib/page-entries.js';
   import { syncedCopyOf } from '../../layout-ops.js';
   import { entryFor, entryShows, linksTo, pageRows, tagOf } from '../../lib/pages.js';
@@ -40,7 +47,7 @@
         id: p.id,
         title: p.title,
         sub: syncedUsesLabel(p.uses.length),
-        users: p.uses.map((f) => pathOfId(pageIdOf(f, live.files) || '')),
+        users: p.uses.map((f) => pathOfId(slugOfPage(live.files, pidOfFile(f)) || '')),
         part: true,
         synced: true,
       })),

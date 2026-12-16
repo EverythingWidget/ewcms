@@ -7,8 +7,8 @@
  */
 import {
   LANG_ROUTES,
-  cleanSlug,
   contentPath,
+  ownSlugOf,
   isParam,
   isSlug,
   isTemplate,
@@ -124,9 +124,9 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
   const lang = site.lang || 'en';
   const slugOf = (id) => {
     const own = slugs[pages[id]?.id];
-    if (own === undefined || id === 'home' || id === '404') return id;
-    const slug = cleanSlug(own);
-    if (slug && slug.split('/').every(isSlug)) return slug;
+    if (own === undefined || id === 'home' || id === '404' || isTemplate(id)) return id;
+    const slug = ownSlugOf(own, id);
+    if (slug) return slug;
     warnings.push(
       `${contentPath(LANG_ROUTES)}: "${own}" for ${pages[id]?.id} is not a slug (a-z, 0-9, dashes, / between parts): kept ${id}`,
     );

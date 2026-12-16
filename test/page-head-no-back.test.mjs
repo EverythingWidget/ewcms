@@ -151,3 +151,13 @@ test('an area head still has "Back to areas"', () => {
     unmount(app);
   }
 });
+
+test('a page whose slug is the default language’s own: its header shows that URL, not the shared one', () => {
+  const own = { ...files, 'lang/routes.json': { version: 1, slugs: { 'pag-abou': 'over-ons' } } };
+  ui.originStack = [];
+  ui.pages = [{ kind: 'page', pid: 'pag-abou', title: 'About', path: '/over-ons/' }];
+  ui.target = { kind: 'page', pid: 'pag-abou', title: 'About', path: '/over-ons/' };
+  const { target, app } = mountIn(PageHead, { live: { ...live, files: own }, actions });
+  assert.equal(target.querySelector('.page-head__slug').textContent, '/over-ons/');
+  unmount(app);
+});

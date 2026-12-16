@@ -13,7 +13,7 @@ import {
 } from '../src/editor/lib/pages.js';
 import { buildRoutes } from '../src/render/routes.js';
 import { hrefOf } from '../src/render/hrefs.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { contentFromFiles, slugOfPage } from '../src/render/files.js';
 import { checkContent, routeChecks } from '../src/render/validate.js';
 import { routed } from './helpers/routed.mjs';
 import { ownPageRedirects } from '../src/render/redirects.js';
@@ -198,4 +198,17 @@ test('the selection holds the page id: a slug change keeps the page selected, no
   assert.equal(pageShowing(entries('/about/'), '/', selected).pid, 'pag-home');
   // nothing selected before and an unknown path: the first page
   assert.equal(pageShowing(entries('/about/'), '/nope/').pid, 'pag-home');
+});
+
+test('a page row shows the default language’s own slug when the page has one (slugOfPage)', () => {
+  const files = {
+    ...routed({ home: page('pag-home', 'Home'), about: page('pag-abou', 'About') }),
+    'lang/routes.json': { version: 1, slugs: { 'pag-abou': 'over-ons', 'pag-home': 'begin' } },
+  };
+  const rows = pageRows(files);
+  assert.equal(rows.find((r) => r.id === 'pag-abou').path, '/over-ons/');
+  // home keeps "/": its own slug counts only once it is no longer home
+  assert.equal(rows.find((r) => r.id === 'pag-home').path, '/');
+  assert.equal(slugOfPage(files, 'pag-abou'), 'over-ons');
+  assert.equal(slugOfPage(files, 'pag-none'), null);
 });

@@ -280,6 +280,28 @@ export function slugProblem(slug, taken = []) {
   return '';
 }
 
+/**
+ * A language's own slug for the page at route key `key` (`own`: its routes.json "slugs" value),
+ * tidied; null when it has none or none that counts (home, 404 and [param] pages keep theirs; a
+ * slug that isn't a-z, 0-9, dashes and "/" between parts is left out: routes.js warns).
+ */
+export function ownSlugOf(own, key) {
+  if (typeof own !== 'string' || key === 'home' || key === '404' || isTemplate(key)) return null;
+  const slug = cleanSlug(own);
+  return slug && slug.split('/').every(isSlug) ? slug : null;
+}
+
+/**
+ * Page `pid`'s slug in the language of `files` (the editor's: the default language's): its own
+ * (lang/routes.json "slugs"), else routes.json's. The one place the editor reads a page's slug
+ * to show or change it. null when it has no route.
+ */
+export function slugOfPage(files, pid) {
+  const key = tableOf(files).keyOf.get(pid);
+  if (key === undefined) return null;
+  return ownSlugOf(files?.[LANG_ROUTES]?.slugs?.[pid], key) ?? key;
+}
+
 /** "photography/people" -> "photography", "about" -> "" (the top). */
 export const parentId = (id) => (id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '');
 

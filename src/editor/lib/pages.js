@@ -3,7 +3,16 @@
  * A page is its id ("pag-…"): the editor holds that everywhere (rows, selection, ops, the menu).
  * Its slug ("about", "people/[person]") is only its visible URL.
  */
-import { HEADER, contentFromFiles, isTemplate, pageFile, pageFileOf } from '../../render/files.js';
+import {
+  HEADER,
+  SITE,
+  contentFromFiles,
+  isTemplate,
+  pageFile,
+  pageFileOf,
+  slugOfPage,
+  slugProblem,
+} from '../../render/files.js';
 import { tableOf } from '../../render/route-table.js';
 import { getRoutes, navOrder, pageTitle, pathOfId, titleCase } from '../../render/routes.js';
 
@@ -21,6 +30,37 @@ export function titleOf(files, id) {
 export const pageIds = (files) => tableOf(files).pages.map((r) => r.key);
 
 /**
+ * The slugs the pages but those in `except` (page ids) use: routes.json's, and their own in
+ * the default language (lang/routes.json "slugs"): a new or renamed slug can't be one of them.
+ */
+export function usedSlugs(files, except = []) {
+  const out = new Set();
+  for (const { key, pid } of tableOf(files).pages) {
+    if (except.includes(pid)) continue;
+    out.add(key);
+    out.add(slugOfPage(files, pid));
+  }
+  return [...out];
+}
+
+/**
+ * What is wrong with `slug` as a page's slug ('' when nothing): slugProblem against the slugs
+ * the other pages use (usedSlugs; `except`: the page itself and what moves with it), and, when
+ * site.json lists more than one language, a first part that is a language code: that
+ * language's URLs start with it.
+ */
+export function pageSlugProblem(slug, files, except = []) {
+  const bad = slugProblem(slug, usedSlugs(files, except));
+  if (bad) return bad;
+  const site = files?.[SITE] || {};
+  const languages = Array.isArray(site.languages) ? [...new Set([site.lang, ...site.languages])] : [];
+  const first = String(slug).split('/')[0];
+  return languages.length > 1 && languages.includes(first)
+    ? `"${first}" is a language code: that language's URLs start with /${first}/`
+    : '';
+}
+
+/**
  * The Pages list: one row per page, flat, in routes.json's order, each with its slug's path
  * ("/people/[person]/" for a [param] page; its item pages are not rows). The menu (header.json)
  * is the only tree.
@@ -35,7 +75,8 @@ export function pageRows(files, routes = null) {
       id: pid,
       slug,
       title: titleOf(files, slug),
-      path: pathOfId(slug),
+      // its URL: its own slug in the default language when it has one
+      path: pathOfId(slugOfPage(files, pid)),
       linked: order.includes(pid),
       template,
       count: template ? built.filter((r) => r.pid === pid).length : undefined,

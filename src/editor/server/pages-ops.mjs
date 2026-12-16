@@ -11,6 +11,7 @@ import {
   isPattern,
   isTemplate,
   paramsOf,
+  slugOfPage,
   slugProblem,
   VERSION,
   itemsOf,
@@ -31,7 +32,7 @@ import {
   writeFileAtomic,
 } from '../../cli/content.mjs';
 import { set as setAt } from '../lib/pointer.js';
-import { linksTo, menuIds, titleOf, unlinkPage } from '../lib/pages.js';
+import { linksTo, menuIds, pageSlugProblem, titleOf, unlinkPage } from '../lib/pages.js';
 import {
   moveLinks,
   moveRedirects,
@@ -71,7 +72,6 @@ export function pagesOp(
     return fail(400, `Fix the content first: ${err.message}`);
   }
   const table = tableOf(before);
-  const taken = () => table.pages.map((r) => r.key);
   // the other languages' paths before the op: a rename moves them too (redirects follow)
   const multilingual = loadSiteConfig(root).languages.length > 1;
   const otherBefore = multilingual ? otherRoutePaths(root) : new Map();
@@ -194,7 +194,7 @@ export function pagesOp(
 
   function addOp() {
     const to = cleanSlug(slug);
-    const bad = slugProblem(to, taken());
+    const bad = pageSlugProblem(to, before);
     if (bad) return fail(400, bad);
     const pid = newPageId();
     const file = pageFileOf(pid);
@@ -250,7 +250,7 @@ export function pagesOp(
     const data = readJSON(pageFile(slugNow, before));
     if (!data) return fail(400, `Fix ${pageFile(slugNow, before)} first: it isn’t JSON`);
     let to = `${slugNow}-copy`;
-    for (let n = 2; slugProblem(to, taken()); n++) to = `${slugNow}-copy-${n}`;
+    for (let n = 2; pageSlugProblem(to, before); n++) to = `${slugNow}-copy-${n}`;
     const was = String(data.meta?.title || titleOf(before, slugNow)).trim();
     const copy = newPageId();
     onWrite();
@@ -275,9 +275,10 @@ export function pagesOp(
     const group = withNested(slugNow);
     const keyOf = (k) => to + k.slice(slugNow.length);
     if (to !== slugNow) {
-      const bad = slugProblem(
+      const bad = pageSlugProblem(
         to,
-        taken().filter((k) => !group.includes(k)),
+        before,
+        group.map((k) => own(k).pid),
       );
       if (bad) return fail(400, bad);
       if (group.length > 1 && !isTemplate(to))
@@ -348,10 +349,7 @@ export function pagesOp(
     const to = cleanSlug(slug ?? was);
     if (to === was) return fail(400, `Its slug is ${was} already`);
     if (isTemplate(to)) return fail(400, 'A page with a slug of its own in this language has no [param]');
-    const bad = slugProblem(
-      to,
-      taken().filter((k) => k !== slugNow),
-    );
+    const bad = pageSlugProblem(to, before, [route.pid]);
     if (bad) return fail(400, bad);
     const moves = new Map([[pathOfId(was), pathOfId(to)]]);
     plan = { moves, ...moveLinks(before, moves, { hash: true }) };
@@ -366,8 +364,10 @@ export function pagesOp(
     if (slugNow === 'home') return fail(400, 'It is the home page already');
     if (slugNow === '404' || isTemplate(slugNow)) return fail(400, `${slugNow} can’t be the home page`);
     let name = 'old-home';
-    for (let n = 2; slugProblem(name, taken()); n++) name = `old-home-${n}`;
-    const from = pathOfId(slugNow);
+    for (let n = 2; pageSlugProblem(name, before); n++) name = `old-home-${n}`;
+    // its URL until now: its own slug in the default language when it has one
+    const from = pathOfId(slugOfPage(before, pid));
+    const oldHomePid = own('home')?.pid;
     const moves = new Map([[from, '/']]);
     plan = { moves, ...moveLinks(before, moves, { hash: true }) };
     onWrite();
@@ -378,7 +378,14 @@ export function pagesOp(
     keepView(slugNow, pageFile(slugNow, before));
     keepView('home', pageFile('home', before));
     applyPlan();
-    return done({ id: pid, slug: 'home', from, oldHome: name });
+    // the old home page's URL now: its own slug in the default language, else `name`
+    let oldHome = name;
+    try {
+      oldHome = slugOfPage(readContentDir(root), oldHomePid) ?? name;
+    } catch {
+      // content that can't be read: the shared slug it got
+    }
+    return done({ id: pid, slug: 'home', from, oldHome });
   }
 
   function deleteOp() {

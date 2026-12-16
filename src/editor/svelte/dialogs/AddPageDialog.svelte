@@ -11,12 +11,11 @@
     LANG_HEADER,
     cleanSlug,
     isTemplate,
-    slugProblem,
     sourceIds,
   } from '../../../render/files.js';
   import { pathOfId } from '../../../render/routes.js';
   import { slugify } from '../../../render/helpers.js';
-  import { linkPage, menuIds, pageIds } from '../../lib/pages.js';
+  import { linkPage, menuIds, pageSlugProblem } from '../../lib/pages.js';
   import { newId } from '../../../render/layout/ids.js';
 
   let { live, actions } = $props();
@@ -37,7 +36,7 @@
   });
   const slug = $derived(cleanSlug(typed));
   const param = $derived(isTemplate(slug));
-  const error = $derived(slug ? slugProblem(slug, pageIds(files)) : '');
+  const error = $derived(slug ? pageSlugProblem(slug, files) : '');
   const why = $derived(
     !param && !title.trim()
       ? 'Type a title first'
