@@ -1,6 +1,3 @@
-// Editor help behind the (i) buttons (#136): one text per group of related fields. The group's
-// InfoHelp shows it in its popover and in a hidden element that is always in the page, and every
-// field of the group points to that element with aria-describedby.
 
 export const HELP_TEXTS = {
   color:
@@ -27,10 +24,8 @@ export const HELP_TEXTS = {
     'The old page fades out and the new one fades in, in seconds (up to 5): the whole page change when the curtain is off, behind the curtain otherwise.',
 };
 
-/** The id of a group's hidden description: the (i) that renders it and the group's fields share it. */
 export const helpId = (group, part = '') => `help-${group}${part === '' ? '' : `-${part}`}`;
 
-/** A group's text, with {name} filled from `vars`. */
 export function helpText(group, vars = {}) {
   return HELP_TEXTS[group].replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }

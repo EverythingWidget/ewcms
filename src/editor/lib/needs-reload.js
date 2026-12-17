@@ -28,9 +28,7 @@ export const routesFile = (file) =>
   file === LANG_ROUTES ||
   !!(sourceIdOf(file) || schemaIdOf(file) || pidOfFile(file));
 
-/** The site files: the shared site.json and the language's texts (its name is patched in place). */
 export const siteFile = (file) => file === SITE || file === LANG_SITE;
-/** The header files: the shared structure and the language's labels (patched in place). */
 export const headerFile = (file) => file === HEADER || file === LANG_HEADER;
 
 function navSources(nav, out = new Set()) {

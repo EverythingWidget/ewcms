@@ -1,10 +1,4 @@
-<!--
-  The busy spinner: a spinner only, no text, wherever something hasn't taken effect yet
-  (an upload's sizes being made, the preview still loading). docs/building-blocks.md "busy".
 
-  <BusyIndicator />                          inline, 16px
-  <BusyIndicator overlay size="lg" />        over its positioned parent (a Media tile, a thumbnail)
--->
 <script>
   let { overlay = false, size = 'sm' } = $props();
 </script>

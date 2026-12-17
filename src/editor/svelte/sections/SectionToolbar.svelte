@@ -65,7 +65,7 @@
   async function removeGroup() {
     const what = one ? `${oneLabel} deleted` : `${group?.ids.length} widgets deleted`;
     const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
-    // both views' rows as shown, also the view not on screen (#101)
+    // both views' rows as shown, also the view not on screen
     const shown = await shownRowsBoth(bridge?.doc, ids);
     if (!run(removeWidgets, shown)) return;
     selectWidgets([]);
@@ -79,7 +79,7 @@
   async function duplicateGroup() {
     if (!group) return;
     const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
-    // both views' rows as shown, also the view not on screen (#104)
+    // both views' rows as shown, also the view not on screen
     const shown = await shownRowsBoth(bridge?.doc, ids);
     const copies = run(duplicateWidgets, shown);
     if (copies?.length) selectWidgets(copies);
@@ -284,7 +284,6 @@
     line-height: var(--lh-24);
   }
 
-  // the buttons after the name / count sit at the end of the toolbar
   .section-toolbar__name + :global(*),
   .section-toolbar__count + :global(*) {
     margin-inline-start: auto;

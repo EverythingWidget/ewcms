@@ -64,7 +64,6 @@ export function syncedOp(root, { op, data, id } = {}, onWrite = () => {}, random
   return { status: 200, body: { ok: true, id, created: [], removed: [file] } };
 }
 
-/** A new source: its items file and its schema (a Title and an Image), named after what it is called. */
 export function sourcesOp(root, { op, name } = {}, onWrite = () => {}) {
   if (op !== 'add') return { status: 400, body: { error: `Unknown sources op "${op ?? ''}"` } };
   const made = newSource(name, sourceIds(readContentFiles(root)));

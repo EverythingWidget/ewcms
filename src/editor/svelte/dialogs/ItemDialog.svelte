@@ -61,7 +61,6 @@
     closeDialog('itemDialog');
     onpick(next);
   }
-  // New source (picking a list): made on disk, then picked
   async function createSource(name) {
     const id = await ui.createSource?.(name);
     if (!id) return;

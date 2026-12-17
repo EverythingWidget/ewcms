@@ -15,7 +15,6 @@
   const template = $derived(isTemplate(pageIdOf(file, live.files) || ''));
 
   const seo = $derived.by(() => {
-    // the dialog can open from the Pages list while the preview shows another page: use this file's
     const pid = pidOfFile(file);
     const route = (pid && live.routes.find((r) => r.pid === pid)) || live.routeOf(ui.path);
     if (!route) return null;

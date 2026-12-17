@@ -1,5 +1,3 @@
-// The warning for unsaved edits that had no clear place on a newer copy from disk: the disk
-// version stayed. Arguments for toast().
 export const conflictToast = (conflicts) => [
   'Edit not kept: changed on disk',
   {

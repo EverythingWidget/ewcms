@@ -16,7 +16,6 @@
   import { presetOf } from '../../../widgets/list/presets.js';
   import { asLink } from '../../../render/hrefs.js';
 
-  // oncommit: a form's save hook (#173 Part 4b), told which field is done (its typed value on blur)
   let { g, live, bridge, sourceIds, onsource, bindings = null, lead, oncommit = undefined } = $props();
 
   function setConfig(c, value) {
@@ -94,8 +93,6 @@
     return Array.isArray(list) ? list : [];
   };
   const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
-  // a form's schema (#173 Part 3) brings its content settings among its fields (setting: true),
-  // so they come through this one loop; a group from the content panel still brings g.config
   const fields = $derived(g.fields.filter((f) => f.type !== 'rich' && !f.setting));
   const fromConfig = $derived(
     g.config?.filter(

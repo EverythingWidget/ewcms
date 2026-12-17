@@ -1,6 +1,3 @@
-// Where the editor is looking: the page, template, synced section or Header / Footer it edits,
-// the panel and mode around it, going back to where a template was opened from, and the page
-// operations (add, rename, delete) that move the preview with them.
 import { tick } from 'svelte';
 import {
   ui,
@@ -32,10 +29,6 @@ import { templateOfPath } from '../widgets/list/template-preview.js';
 import { TYPE_SPECIMEN, isTypeSpecimen } from '../render/layout/type-specimen.js';
 import { EDIT_PANEL, panelForTarget, partOf } from './areas.js';
 
-/**
- * `saveFlow` is save-flow.js (loading the content, the status); `startPath` the address the editor
- * opened on; `api` the editor server's page and source operations (source.js).
- */
 export function createTargetNav({
   store,
   live,
@@ -53,7 +46,6 @@ export function createTargetNav({
     if (ui.target?.kind !== 'part') ui.target = shownPage(path, ui.target);
   }
 
-  // New source (the Sources window and the source picker): its files are made on disk, then loaded
   const createSource = oneAtATime(async (name) => {
     try {
       const res = await api.sourcesOp({ op: 'add', name });
@@ -139,7 +131,6 @@ export function createTargetNav({
     returning = null;
     if (!o) return;
     if (!o.widget) return;
-    // the widget's tab is in its form path (ui.form), set before its form draws (#174)
     if (o.widgetTab) setForm(o.widget + '/' + o.widgetTab);
     selectWidgets([o.widget]);
     await tick();
@@ -211,8 +202,6 @@ export function createTargetNav({
       toast('Save or undo the unsaved changes first', { kind: 'error', files: dirty });
       return null;
     }
-    // a page is its id; its slug (its URL: its own in the default language, if any) is looked
-    // up, before and after the op
     const slugPath = (pid) => {
       const slug = slugOfPage(store.current, pid);
       return slug === null ? undefined : pathOfId(slug);
@@ -238,7 +227,6 @@ export function createTargetNav({
     refreshStatus();
     movedToast(res);
     const shown = ui.path;
-    // showing the page (or one of its item pages): follow it to its new URL, or home when it goes
     const showsIt =
       !!oldPath && (shown === oldPath || (isPattern(oldPath) && fits(oldPath, shown)));
     const pathOf = (pid) => live.routes.find((r) => r.pid === pid)?.path ?? slugPath(pid);

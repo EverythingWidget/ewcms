@@ -1,5 +1,3 @@
-<!-- One row of an option list: the label (or your `option` snippet; `center` aligns its parts in the middle), a reserved 12px tick slot.
-  Dropdown draws every row with it; put it in any Popover for a list with your own content. -->
 <script>
   let {
     id,

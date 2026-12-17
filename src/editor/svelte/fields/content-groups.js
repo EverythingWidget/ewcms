@@ -111,10 +111,6 @@ export function registryFields(file, base, s, t) {
   });
 }
 
-/**
- * The config entries the editor's content panel shows for a widget (GroupFields.svelte), in
- * order: not the Layout tab's, and only source, link, choice and boolean rows.
- */
 export const contentSettings = (config) =>
   (Array.isArray(config) ? config : []).filter(
     (c) =>

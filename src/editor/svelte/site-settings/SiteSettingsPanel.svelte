@@ -16,12 +16,6 @@
   import Switch from '../controls/Switch.svelte';
   import ThumbChoice from '../controls/ThumbChoice.svelte';
 
-  /**
-   * Site settings (form=site-settings/<tab>, #175 Part 4a): a medium dialog over the place, on the
-   * one form. Form owns the shell, the tabs, focus and Esc, from the declared schema; each tab's
-   * fields are its children, so Save writes the same site.json as before. The dialog's entry
-   * (dialogs.svelte.js) tells it in the URL as the form, so the Form is transient.
-   */
   let { live } = $props();
 
   const SCHEMA = readFormSchema(siteSettings);

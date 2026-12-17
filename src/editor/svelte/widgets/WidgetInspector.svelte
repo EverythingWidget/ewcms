@@ -15,11 +15,6 @@
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
   import Hint from '../controls/Hint.svelte';
 
-  /**
-   * A widget's form (#173 Part 3): its schema (widgetFormSchema) through the one Form, a popup
-   * on its row when given a popup place (the widget pop-up), inline otherwise. Content goes through the field
-   * loop; Layout (and an item template's Content) are bespoke panes drawn by the form's children.
-   */
   let {
     g,
     live,
@@ -33,7 +28,6 @@
     focus = undefined,
   } = $props();
 
-  // the open tab is in the open form path, so in the URL (#174)
   const tab = $derived(widgetTabOf(ui.form));
   const pickTab = (v) => setForm(g.id + '/' + v);
   const { at, j } = $derived(g.widget);
@@ -72,7 +66,6 @@
       : Array.isArray(v)
         ? `${v.length} items`
         : '';
-  // property pickers only with items to pick from
   const sourced = $derived(hasItems(live.content, { ...widget, source }));
   const bindings = $derived({
     properties: (propertyType) =>

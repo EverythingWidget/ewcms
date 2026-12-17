@@ -236,7 +236,6 @@
         if (ui.media.filter === 'local') ui.media.filter = 'all';
       }
       select(res.key);
-      // opened for one choice: the one uploaded image is the pick (#60)
       if (pick && !multi && batch.total < 2) return use();
       const where = res.local ? 'Local' : 'R2';
       if (batch.total < 2)
@@ -270,8 +269,6 @@
     },
   };
 
-  // the image's alt text and credit are a form (#173 Part 4b): its fields go through the one field
-  // loop, typed into the draft here, and saved on their own when done (blur), as before
   const NO_BRIDGE = { focusEdit() {} };
   const imageForm = $derived({
     id: ['media', key].join('/'),
@@ -378,7 +375,6 @@
     actions.setPanel('pages');
     const id = pageIdOf(u.file, live.files);
     if (id === null) return;
-    // its URL: its own slug in the default language when it has one
     const path = pathOfId(slugOfPage(live.files, pidOfFile(u.file)) ?? id);
     const edit = `${u.file}#${u.ptr}`;
     const pickField = () => {
@@ -519,7 +515,7 @@
             onclick={() => {
               if (multi) return toggle(k);
               select(k);
-              // opened for one choice: picking the image is using it (#60)
+              // opened for one choice: picking the image is using it
               if (pick) return use();
               if (narrow) openDetail();
             }}

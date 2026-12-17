@@ -5,7 +5,6 @@ export const SECTION_TABS = [
   ['style', 'Style'],
 ];
 
-/** The open tab of a section's form, read from the open form path (ui.form: sec-ud3l/style[/field]); Layout when it names none (#174). */
 export function sectionTabOf(form) {
   const [id, tab] = String(form || '').split('/');
   return id.startsWith('sec-') && SECTION_TABS.some(([t]) => t === tab) ? tab : 'layout';

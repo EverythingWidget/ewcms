@@ -268,7 +268,6 @@
     bridge.holdRich(true);
     return () => bridge.holdRich(false);
   });
-  // ↑/↓ move between the Property menu's rows (field rows, drill-in rows and the back row)
   function menuKeys(e) {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const items = [...e.currentTarget.querySelectorAll('button:not(:disabled)')];
@@ -641,18 +640,15 @@
       0 8px 24px var(--black-a40);
   }
 
-  // one row: the groups run on as one bar
   .widget-toolbar__row,
   .widget-toolbar__rest {
     display: contents;
   }
 
-  // two rows (the preview is too narrow for one): text controls above, the widget's below
   .widget-toolbar__bar.is-two-rows {
     flex-direction: column;
     align-items: flex-start;
 
-    // two shared columns: the first controls share a width, so the rest line up
     display: grid;
     grid-template-columns: max-content max-content;
     row-gap: var(--space-1);
@@ -724,7 +720,6 @@
     font-size: var(--fs-2xs);
   }
 
-  // two rows: + Property fills its shared column, so it starts at the left like the style above
   .widget-toolbar__bar.is-two-rows :global(.widget-toolbar__property) {
     justify-content: flex-start;
     width: 100%;

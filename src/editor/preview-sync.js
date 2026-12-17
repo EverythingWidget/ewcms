@@ -1,6 +1,3 @@
-// The preview follows the editor: events from the preview (connect, navigate, pick, hover, rich
-// text), and every change in the store becoming an update of the preview (the theme, the look, the
-// text patched in, the sections rendered again) and a draft sent to the dev server.
 import {
   ui,
   clearAnim,
@@ -52,11 +49,6 @@ import {
 } from './lib/needs-reload.js';
 import { isTypeSpecimen } from '../render/layout/type-specimen.js';
 
-/**
- * `nav` is the target navigation (target-nav.js); `fonts` the editor config's fonts; `sendDraft`
- * hands the unsaved files to the dev server (so the preview renders them); `draftDelay` is the
- * wait before it does.
- */
 export function createPreviewSync({
   store,
   live,
@@ -308,7 +300,6 @@ export function createPreviewSync({
   store.on(({ files, source: src, structure: _structure, edits }) => {
     const page = previewFile(bridge.doc);
     const roots = syncRoots(bridge.doc);
-    // a text-only edit moves no route: no need to work the routes out to see it
     const routes = files.some(routesFile) && !textOnlyEdit(files, edits) && routesMoved();
     const site = files.some(siteFile) && siteMoved();
     const header = files.some(headerFile) && headerMoved();
@@ -345,7 +336,7 @@ export function createPreviewSync({
       for (const root of roots)
         if (files.includes(root.dataset.pageFile))
           // content or config too (keyOf), not only a flagged structure edit: else the preview
-          // can stay stale until a reload (G13). Not while a Text is being typed (that would end it).
+          // can stay stale until a reload. Not while a Text is being typed (that would end it).
           syncSections({ structure: !typed, force: redraw }, root);
     if (files.includes(page)) syncBackdrop();
     if (textChanged) {

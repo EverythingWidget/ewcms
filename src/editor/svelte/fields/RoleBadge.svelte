@@ -1,4 +1,3 @@
-<!-- A role colors' badge: a small box in its background color with "Aa" (the title color), a line (the text color) and a dot (the accent). Theme › Colors and the role colors picker draw it; `theme` is the site's theme, `name` one of the 5 role colors. -->
 <script>
   import { previewOf } from '../../lib/role-colors.js';
 

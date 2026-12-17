@@ -25,10 +25,6 @@ export const thumbUrl = (src) =>
 const sizedListeners = [];
 export const onSized = (fn) => sizedListeners.push(fn);
 
-/**
- * A local upload whose sizes are still being made: shown from `url` (its local copy) until
- * `sizes(key)` answers with the media manifest, then every onSized listener runs.
- */
 export async function sizeLater(key, url, sizes) {
   media.busy[key] = url;
   try {

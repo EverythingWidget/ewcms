@@ -46,7 +46,6 @@
   const file = $derived(ui.sources.file);
   let confirming = $state(false);
   let idError = $state('');
-  // the open tab is in ui.sources, so the URL tells it (form=source/<src>/properties, #175 Part 4c)
   const tab = $derived(ui.sources.tab === 'properties' ? 'properties' : 'items');
   let propAt = $state(0);
   let adding = $state(false);
@@ -76,9 +75,7 @@
     ['properties', 'Properties'],
   ];
   const fields = $derived(item ? itemFields(file, item, index, schema) : []);
-  // the item's fields as one inline form (#173 Part 4a), drawn by the one field loop
   const itemForm = $derived(item ? sourceItemFormSchema(file, item, index, schema) : null);
-  // #50: the item has a link, but a List of its source shows no link
   const linkNote = $derived(noLinkShownNote(live.content, sid, item));
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -239,8 +236,6 @@
     }
     field.querySelector('.field__input, button')?.focus({ preventScroll: true });
   }
-  // the field in focus is the selected one (ui.selection, the highlight); its key stays in
-  // ui.sources.property for the link to it
   function onFieldFocus(e) {
     const edit = e.target?.closest?.('[data-edit]')?.dataset?.edit;
     const f = edit && fields.find((x) => x.edit === edit);
@@ -547,13 +542,11 @@
     justify-content: space-between;
     row-gap: var(--space-2);
 
-    // the count ("5 items" and its (i)) stays on one line; the buttons wrap below it (#60)
     > .sources-dialog__count {
       flex: none;
       white-space: nowrap;
     }
 
-    // the buttons together at the end, on their own line when the row is too narrow
     .sources-dialog__list-add {
       display: flex;
       gap: var(--space-2);
@@ -590,9 +583,9 @@
     }
   }
 
-  // the item's inline form (#173 Part 4a): its fields keep the detail's two columns, so a
+  // the item's inline form: its fields keep the detail's two columns, so a
   // pair of half-width properties sits side by side
-  // the Properties tab's inline form (#175 Part 4c) keeps the detail's stack
+  // the Properties tab's inline form keeps the detail's stack
   .sources-dialog__detail > :global(.form) {
     display: contents;
   }

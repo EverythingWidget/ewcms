@@ -85,7 +85,7 @@
       listRoot(row)?.querySelector(`[data-lirow="${to}"] .list-item-row__grip`)?.focus();
       return;
     }
-    if (menu) return; // a menu moves between its own items (the menu's arrow keys)
+    if (menu) return;
     if (e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     const row = e.currentTarget;
     const list = listRoot(row);
@@ -461,7 +461,6 @@
     }
   }
 
-  // a row of a popover menu: the ghost menu Button's look (size, padding, tone), name and meta side by side
   .list-item-row--menu {
     min-height: 0;
     padding: 0;

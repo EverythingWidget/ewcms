@@ -2,8 +2,6 @@
   import Popover from './Popover.svelte';
   import { helpId, helpText } from '../../lib/help-texts.js';
 
-  // help: a group of src/editor/lib/help-texts.js, shown instead of children. describedby: the id of
-  // the hidden description (always in the page), which the group's fields name in aria-describedby.
   let { label = 'Help', help = '', vars = {}, describedby = undefined, children } = $props();
 
   let open = $state(false);

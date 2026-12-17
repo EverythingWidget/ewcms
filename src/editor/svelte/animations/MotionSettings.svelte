@@ -14,7 +14,7 @@
   let { live, bridge, gsap } = $props();
 
   // landing on a library animation (at=animations&form=animation/<name>) opens the Motion
-  // section, so the animation form is visible instead of hidden in a collapsed section (#202)
+  // section, so the animation form is visible instead of hidden in a collapsed section
   $effect(() => {
     if (ui.library.name) untrack(() => (ui.sections['animations:motion'] = true));
   });

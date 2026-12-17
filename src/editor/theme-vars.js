@@ -90,7 +90,6 @@ export function applyHeaderMenu(doc, header) {
   if (nav.style.cssText !== style) nav.style.cssText = style;
 }
 
-/** The header (and its phone menu) wear header.json's role colors class (rc-<name>), swapped in place; none picked: no class. */
 export function applyHeaderRoleColors(doc, header) {
   const next = roleColorsClass(header?.roleColorsName);
   for (const el of doc?.querySelectorAll?.('[data-header], [data-phone-menu]') || []) {

@@ -3,16 +3,6 @@
   import { attachDialog, closeDialog } from './dialogs.svelte.js';
   import ExplorerHead from './ExplorerHead.svelte';
 
-  /**
-   * The one window that blocks the editor: the `<dialog>` on the dialog stack, its head (title and ×),
-   * its body and its footer.
-   * `size`: s (400px), m (520px, the default) or l (1040px); never wider than the window minus 32px.
-   * `title`, `icon`, `crumbs`, `sep`, `back` and `onback` are the head's (ExplorerHead); `head` is a
-   * snippet that replaces it, and a window with neither (Media, Sources) draws its own heads inside.
-   * `children` is the body (`flush`: no padding of its own); the footer is `note` (a Hint at its
-   * start) and `actions` (buttons at its end). `onsubmit` makes the body and footer one form.
-   * `forced`: Esc and a click outside do nothing (× and the buttons still close it).
-   */
   let {
     name,
     size = 'm',

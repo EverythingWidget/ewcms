@@ -3,7 +3,6 @@
 import { pageIdOf, siteOf } from '../../render/files.js';
 import { pageTitle, titleCase } from '../../render/routes.js';
 
-/** { title, description, image: { src, text } } for the page file `file` in `files`. */
 export function seoFallbacks(files, file) {
   const site = siteOf(files) || {};
   const page = files[file] || {};

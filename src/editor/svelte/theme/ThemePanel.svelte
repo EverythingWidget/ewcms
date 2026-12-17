@@ -33,9 +33,6 @@
 
   let { live, bridge, actions } = $props();
 
-  // Color, Typography and Layout are inline forms on the one Form, from declared schemas; their
-  // bespoke panels are its children, so they save the same theme.json as before (#175 Part 4b).
-  // The place (at=theme, ui.themeElement) tells the form in the URL, so the Form is transient.
   const SCHEMAS = Object.fromEntries(
     [colorForm, typographyForm, layoutForm].map((s) => [s.id, readFormSchema(s)]),
   );

@@ -165,7 +165,7 @@
       );
       selectWidgets([addWidget(live.store, file, at, type, measured).id]);
       autoPopup();
-      // the picker's search must not keep the keys: Enter starts Edit text (G17)
+      // the picker's search must not keep the keys: Enter starts Edit text
       bridge?.doc?.defaultView?.focus();
     });
 

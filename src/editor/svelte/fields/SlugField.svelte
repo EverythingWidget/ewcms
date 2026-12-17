@@ -1,7 +1,5 @@
 <script>
   import Input from '../controls/Input.svelte';
-  // A page's slug, typed whole ("people/anna", "people/[person]"), and, for a slug with a
-  // [param], the source its items come from: the one pair Add page and page settings share.
   import Field from './Field.svelte';
   import Hint from '../controls/Hint.svelte';
   import { grow } from '../../lib/grow.js';
