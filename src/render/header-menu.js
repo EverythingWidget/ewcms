@@ -5,12 +5,20 @@ import { isObject } from './is.js';
 export const MENU_KEY = 'menu';
 export const MENU_AREA_KEYS = ['col', 'span', 'row', 'rows'];
 export const MENU_DEFAULT = Object.freeze({ col: 1, span: COLS, row: 1 });
+export const HEADER_AREAS = Object.freeze({
+  logo: 'logoArea',
+  menu: 'menu',
+  cta: 'ctaArea',
+  social: 'socialArea',
+});
+export const HEADER_AREA_KEYS = Object.values(HEADER_AREAS);
+export const CTA_STYLES = ['primary', 'secondary', 'tertiary'];
 
 const whole = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;
 const MAX = { col: COLS, span: COLS, row: MAX_HEADER_ROWS, rows: MAX_HEADER_ROWS };
 
-export function menuOf(header) {
-  const m = header?.[MENU_KEY];
+export function areaOf(header, key = MENU_KEY) {
+  const m = header?.[key];
   if (!isObject(m)) return null;
   const out = {};
   for (const k of MENU_AREA_KEYS) if (whole(m[k], MAX[k])) out[k] = m[k];
@@ -18,7 +26,9 @@ export function menuOf(header) {
   return Object.keys(out).length ? out : null;
 }
 
-export function menuStored(area, bottom = 0) {
+export const menuOf = (header) => areaOf(header, MENU_KEY);
+
+export function areaStored(area, bottom = 0) {
   const col = Math.min(Math.max(1, area.col), COLS);
   const span = Math.min(Math.max(1, area.span), COLS - col + 1);
   const row = Math.max(1, area.row);
@@ -30,29 +40,38 @@ export function menuStored(area, bottom = 0) {
   return Object.keys(out).length ? out : undefined;
 }
 
-export const menuStyle = (menu) => {
-  if (!menu) return '';
+export const menuStored = areaStored;
+
+export const areaStyle = (area) => {
+  if (!area) return '';
   const vars = [
-    menu.col !== undefined && `--c:${menu.col}`,
-    menu.span !== undefined && `--s:${menu.span}`,
-    menu.row !== undefined && `--r:${menu.row}`,
-    menu.rows !== undefined && `--re:${(menu.row ?? 1) + menu.rows}`,
+    area.col !== undefined && `--c:${area.col}`,
+    area.span !== undefined && `--s:${area.span}`,
+    area.row !== undefined && `--r:${area.row}`,
+    area.rows !== undefined && `--re:${(area.row ?? 1) + area.rows}`,
   ].filter(Boolean);
   return vars.join(';');
 };
 
-export function checkMenu(d) {
-  const m = d?.[MENU_KEY];
+export const menuStyle = areaStyle;
+
+export function checkArea(d, key = MENU_KEY) {
+  const m = d?.[key];
   if (m === undefined) return [];
-  if (!isObject(m)) return [`"menu" must be an object { col, span, row, rows } (the menu's area)`];
+  if (!isObject(m)) return [`"${key}" must be an object { col, span, row, rows } (an area on the header grid)`];
   const out = Object.keys(m)
     .filter((k) => !MENU_AREA_KEYS.includes(k))
-    .map((k) => `menu: unknown key "${k}" (col, span, row, rows)`);
+    .map((k) => `${key}: unknown key "${k}" (col, span, row, rows)`);
   for (const k of MENU_AREA_KEYS)
     if (m[k] !== undefined && !whole(m[k], MAX[k]))
-      out.push(`menu.${k} must be a whole number from 1 to ${MAX[k]}`);
+      out.push(`${key}.${k} must be a whole number from 1 to ${MAX[k]}`);
   const col = whole(m.col, COLS) ? m.col : 1;
   if (whole(m.span, COLS) && col + m.span - 1 > COLS)
-    out.push(`menu: col ${col} and span ${m.span} reach past column ${COLS}`);
+    out.push(`${key}: col ${col} and span ${m.span} reach past column ${COLS}`);
   return out;
 }
+
+export const checkMenu = (d) => checkArea(d, MENU_KEY);
+
+export const ctaStyleOf = (header) =>
+  CTA_STYLES.includes(header?.cta?.style) ? header.cta.style : 'primary';

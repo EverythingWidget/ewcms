@@ -107,7 +107,7 @@ test('the editor always has the layer (the menu is arranged on it), unplaced as 
   setEditable(true);
   try {
     const html = header(ctxWith({ menu: undefined }));
-    assert.match(html, /<div class="header__grid" data-header-grid>\s*<nav class="nav" data-header-menu aria-label=/);
+    assert.match(html, /<div class="header__grid" data-header-grid>\s*<a class="header__logo"[^]*<\/a>\s*<nav class="nav" data-header-menu data-header-item="menu" aria-label=/);
     assert.doesNotMatch(html, /data-header-menu style=/);
   } finally {
     setEditable(false);
@@ -202,4 +202,121 @@ test('#144: the header dropdown and phone menu name items by the schema title pr
   );
   assert.deepEqual(dropdown, want);
   assert.deepEqual(phone, want);
+});
+
+const docOf = async (html) => (await import('linkedom')).parseHTML(html).document;
+
+test('#226: the CTA and social icons are header grid items outside the nav; the phone menu keeps both', async () => {
+  setEditable(false);
+  const cta = { show: true, label: 'Contact', page: 'pag-lyos' };
+  const on = await docOf(header(ctxWith({ cta, socialIcons: true })));
+  const grid = on.querySelector('[data-header-grid]');
+  const kids = [...grid.children].map((e) => e.getAttribute('data-header-item'));
+  assert.deepEqual(kids, ['logo', 'menu', 'cta', 'social']);
+  assert.equal(on.querySelector('nav [data-header-item="cta"], nav .nav__social'), null);
+  const phone = await docOf(phoneMenu(ctxWith({ cta, socialIcons: true })));
+  assert.ok(phone.querySelector('.mmenu__cta'));
+  assert.ok(phone.querySelectorAll('.mmenu__foot a').length > 0);
+  assert.ok(phone.querySelectorAll('.mmenu__nav a').length > 0);
+
+  const off = await docOf(header(ctxWith({ cta: { ...cta, show: false }, socialIcons: false })));
+  assert.equal(off.querySelector('[data-header-item="cta"], [data-header-item="social"]'), null);
+  assert.equal(off.querySelector('[data-header-grid]'), null, 'nothing split: the old header');
+});
+
+test('#226: cta.style picks the button style, primary by default', async () => {
+  setEditable(false);
+  const cta = { show: true, label: 'Contact' };
+  const cls = async (style) =>
+    (await docOf(header(ctxWith({ cta: { ...cta, style } })))).querySelector('.nav__cta').className;
+  assert.equal(await cls(undefined), 'btn glass nav__cta');
+  assert.equal(await cls('secondary'), 'btn glass nav__cta btn--secondary');
+  assert.equal(await cls('tertiary'), 'btn glass nav__cta btn--tertiary');
+});
+
+test('#226: each header item stores its own area; all four area keys are live', async () => {
+  const { areaOf, areaStored, areaStyle } = await import('../src/render/header-menu.js');
+  const { placeHeaderItem } = await import('../src/editor/header-menu.js');
+  const h = { logoArea: { col: 2 }, menu: { col: 30 }, ctaArea: { col: 80 }, socialArea: { col: 100 } };
+  assert.deepEqual(['logoArea', 'menu', 'ctaArea', 'socialArea'].map((k) => areaOf(h, k)), [
+    { col: 2 },
+    { col: 30 },
+    { col: 80 },
+    { col: 100 },
+  ]);
+  assert.deepEqual(areaStored({ col: 3, span: 10, row: 1, rows: 7 }, 7), { col: 3, span: 10 });
+  assert.equal(areaStyle({ col: 3 }), '--c:3');
+  const store = createStore();
+  store.load({ [HEADER]: { version: 1, header: [], menu: { col: 30 } } });
+  placeHeaderItem(store, 'logo', { col: 2, span: 20, row: 1, rows: 7 }, 7);
+  placeHeaderItem(store, 'cta', { col: 80, span: 20, row: 2, rows: 3 }, 7);
+  placeHeaderItem(store, 'social', { col: 100, span: 21, row: 1, rows: 7 }, 7);
+  const saved = store.current[HEADER];
+  assert.deepEqual([saved.logoArea, saved.menu, saved.ctaArea, saved.socialArea], [
+    { col: 2, span: 20 },
+    { col: 30 },
+    { col: 80, span: 20, row: 2, rows: 3 },
+    { col: 100, span: 21 },
+  ]);
+  const a = { header: [] };
+  for (const k of ['logoArea', 'menu', 'ctaArea', 'socialArea'])
+    assert.equal(headerKey({ [HEADER]: { ...a, [k]: { col: 5 } } }), headerKey({ [HEADER]: a }), k);
+});
+
+test('#226: header.json accepts the new optional areas and cta.style, refuses bad ones, keeps legacy files', () => {
+  const check = (more) => checkContent('header.json', { version: 1, header: [], ...more });
+  assert.deepEqual(check({}), []);
+  assert.deepEqual(check({ menu: { col: 3 }, cta: { show: true } }), []);
+  assert.deepEqual(
+    check({ logoArea: { col: 1, span: 20 }, ctaArea: { col: 80 }, socialArea: { row: 2 }, cta: { style: 'tertiary' } }),
+    [],
+  );
+  assert.match(check({ logoArea: { col: 0 } })[0], /logoArea\.col/);
+  assert.match(check({ socialArea: { rows: 31 } })[0], /socialArea\.rows/);
+  assert.match(check({ ctaArea: 'x' })[0], /"ctaArea" must be an object/);
+  assert.match(check({ cta: { style: 'ghost' } })[0], /cta\.style must be one of/);
+  assert.match(check({ ctaAreaX: {} })[0], /not a header.json key/);
+});
+
+test('#226: the Social icons switch and the CTA Style control write header.json', async () => {
+  const { cleanup, document, load, loadModule, window } = await import('./helpers/dom.mjs');
+  const { SITE } = await import('../src/render/files.js');
+  Object.assign(globalThis, {
+    innerWidth: 1024,
+    innerHeight: 768,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  const store = createStore();
+  store.load({ [HEADER]: { version: 1, header: [], cta: { show: true } }, [SITE]: { version: 1, social: [] } });
+  const { createLive } = await loadModule('state/live.svelte.js');
+  const live = createLive(store);
+  const { Component, mount, flushSync } = await load('content/HeaderPart.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  mount(Component, { target, props: { live, actions: {}, tab: 'content' } });
+  flushSync();
+  const click = (el) => el.dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }));
+  const social = target.querySelector('[role="switch"][aria-label="Show social icons"]');
+  const toggle = (el) => {
+    el.checked = !el.checked;
+    el.dispatchEvent(new window.Event('change', { bubbles: true }));
+  };
+  assert.ok(social, 'social switch');
+  toggle(social);
+  flushSync();
+  assert.equal(store.get(HEADER, '/socialIcons'), true);
+  toggle(social);
+  flushSync();
+  assert.notEqual(store.get(HEADER, '/socialIcons'), true);
+  const tertiary = [...target.querySelectorAll('[role="radio"]')].find((e) => e.textContent.trim() === 'Tertiary');
+  assert.ok(tertiary, 'CTA style control');
+  click(tertiary);
+  flushSync();
+  assert.equal(store.get(HEADER, '/cta/style'), 'tertiary');
+  await cleanup();
 });

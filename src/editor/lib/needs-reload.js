@@ -17,9 +17,9 @@ import {
 import { getRoutes } from '../../render/routes.js';
 import { isObject } from '../../render/is.js';
 import { HEADER_ROW_KEYS } from '../../render/header-rows.js';
-import { MENU_KEY } from '../../render/header-menu.js';
+import { HEADER_AREA_KEYS } from '../../render/header-menu.js';
 
-export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, MENU_KEY, 'roleColorsName'];
+export const HEADER_LIVE_KEYS = [...HEADER_ROW_KEYS, ...HEADER_AREA_KEYS, 'roleColorsName'];
 
 export const IN_PLACE = [FOOTER, ANIMATIONS, THEME];
 

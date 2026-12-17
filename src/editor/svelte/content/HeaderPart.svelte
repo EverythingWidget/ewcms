@@ -12,7 +12,7 @@
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';
-  import { HEADER, LANG_HEADER, LANG_SITE, STRINGS, THEME } from '../../../render/files.js';
+  import { HEADER, LANG_HEADER, LANG_SITE, SITE, STRINGS, THEME } from '../../../render/files.js';
   import { newId } from '../../../render/layout/ids.js';
   import { menuIds } from '../../lib/pages.js';
   import { editorName } from '../../lib/editor-name.js';
@@ -249,6 +249,21 @@
     live.store.set(HEADER, '/cta', next, { source: 'panel' });
   }
   const phoneToggle = $derived(phoneToggleOf({ phoneToggle: live.get(HEADER, '/phoneToggle') }));
+  const socialOn = $derived(live.get(HEADER, '/socialIcons') === true);
+  const socialLinks = $derived.by(() => {
+    const list = live.get(SITE, '/social');
+    return Array.isArray(list) ? list : [];
+  });
+  const setSocial = (on) =>
+    live.store.set(HEADER, '/socialIcons', on ? true : undefined, { source: 'panel' });
+  const CTA_STYLES = [
+    { value: 'primary', text: 'Primary' },
+    { value: 'secondary', text: 'Secondary' },
+    { value: 'tertiary', text: 'Tertiary' },
+  ];
+  const setCtaStyle = (v) =>
+    live.store.set(HEADER, '/cta/style', v === 'primary' ? undefined : v, { source: 'panel' });
+
   const PHONE_MODES = [
     { value: 'icon', text: 'Icon' },
     { value: 'text', text: 'Text' },
@@ -484,7 +499,7 @@
     </li>
   </ul>
 {:else}
-  <Hint>The site name, logo and a button in the menu.</Hint>
+  <Hint>The site name, logo, a button and social icons. Each can be moved in the preview.</Hint>
   <Collapsible key="header:title" title="Site name">
     <div class="fields">
       <Field
@@ -514,7 +529,7 @@
     {#snippet bar()}
       <Switch
         label="Show the CTA button"
-        title="Shown at the end of the menu"
+        title="Shown in the header and the phone menu"
         checked={!!cta.show}
         onchange={setCtaShow}
       />
@@ -536,6 +551,30 @@
         unsaved={['page', 'item', 'href'].some((k) => live.changed(HEADER, `/cta/${k}`))}
         onvalue={setCtaLink}
       />
+      <Field label="Style">
+        <SegmentedControl
+          label="Style"
+          options={CTA_STYLES}
+          value={cta.style ?? 'primary'}
+          onchange={setCtaStyle}
+        />
+      </Field>
+    </div>
+  </Collapsible>
+  <Collapsible key="header:social" title="Social icons">
+    {#snippet bar()}
+      <Switch label="Show social icons" checked={socialOn} onchange={setSocial} />
+    {/snippet}
+    <div class="fields">
+      {#if socialLinks.length}
+        <ul class="header-part__social">
+          {#each socialLinks as s, i (i)}
+            <li>{s?.label ?? s?.url}</li>
+          {/each}
+        </ul>
+      {:else}
+        <Hint>No social links yet. Add them to site.json "social".</Hint>
+      {/if}
     </div>
   </Collapsible>
   <Collapsible key="header:labels" title="Phone menu">

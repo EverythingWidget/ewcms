@@ -39,6 +39,14 @@ and as many rows as the header has; the items are centred in it. In the editor t
 moved and resized in the preview like a widget. Every key is optional (col 1, span 120, row 1,
 no `rows`: down to the header's bottom edge). Desktop only: a phone has the Menu button.
 
+**Header items on the grid** (`src/render/header-menu.js`): the Logo, Menu, CTA and Social icons
+are separate items of the header grid in the editor, each moved and resized like the menu.
+Their areas are the optional `"logoArea"`, `"menu"`, `"ctaArea"` and `"socialArea"`, each
+`{ "col", "span", "row", "rows" }`. Left out, the Logo sits left, the Menu in the centre, and
+the CTA and Social icons on the right. `"cta": { "style": "secondary" }` picks the Button style
+(`primary`, `secondary` or `tertiary`; default `primary`). On phones the Menu, CTA and Social
+icons leave the header bar; the phone menu still shows the links, the CTA and the social links.
+
 **Beside the menu:**
 
 - `logo`: an image path in `media/`, shown instead of the site name.

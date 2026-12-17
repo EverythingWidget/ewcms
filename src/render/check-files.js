@@ -18,7 +18,7 @@ import {
   contentPath,
 } from './files.js';
 import { checkHeaderRows, HEADER_ROW_KEYS } from './header-rows.js';
-import { checkMenu } from './header-menu.js';
+import { CTA_STYLES, HEADER_AREA_KEYS, checkArea, checkMenu } from './header-menu.js';
 import { logoSizeProblems } from './logo-size.js';
 import { roleColorsProblems } from './colors.js';
 import { BANNER_LOOK } from './consent.js';
@@ -205,7 +205,7 @@ const HEADER_KEYS = [
   'phoneToggle',
   'roleColorsName',
   ...HEADER_ROW_KEYS,
-  'menu',
+  ...HEADER_AREA_KEYS,
 ];
 
 function phoneToggleProblems(pt) {
@@ -233,13 +233,15 @@ function checkHeader(d) {
   out.push(...phoneToggleProblems(d.phoneToggle));
   out.push(...roleColorsProblems(d.roleColorsName));
   out.push(...checkHeaderRows(d));
-  out.push(...checkMenu(d));
+  out.push(...checkMenu(d), ...['logoArea', 'ctaArea', 'socialArea'].flatMap((k) => checkArea(d, k)));
   const stray = new Set();
   if (isObject(d.cta)) {
     if (d.cta.label !== undefined) stray.add('cta.label');
     out.push(...optional(d.cta, { show: 'boolean', label: 'string' }).map((p) => `cta: ${p}`));
+    if (d.cta.style !== undefined && !CTA_STYLES.includes(d.cta.style))
+      out.push(`cta.style must be one of ${CTA_STYLES.map((v) => `"${v}"`).join(', ')}`);
     if (['page', 'item', 'href'].some((k) => d.cta[k] !== undefined)) {
-      const p = linkProblem(d.cta, ['show', 'label', 'newTab']);
+      const p = linkProblem(d.cta, ['show', 'label', 'style', 'newTab']);
       if (p) out.push(`cta: ${p}`);
     }
   }

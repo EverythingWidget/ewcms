@@ -63,6 +63,52 @@
     .nav__pill {
       pointer-events: auto;
     }
+
+    > [data-header-item] {
+      grid-column: var(--c, 1) / span var(--s, var(--cols));
+      grid-row: var(--r, 1) / var(--re, -1);
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      pointer-events: auto;
+    }
+
+    > [data-header-item='logo'] {
+      justify-self: start;
+      width: max-content;
+    }
+
+    > [data-header-item='logo']:not([data-placed]) {
+      grid-column: 1 / -1;
+      margin-left: calc(var(--pad) - var(--grid-pad));
+    }
+
+    > [data-header-item='menu'] {
+      justify-content: center;
+    }
+
+    > [data-header-item='cta'],
+    > [data-header-item='social'] {
+      gap: 2px;
+      justify-self: end;
+      width: max-content;
+    }
+
+    > [data-header-item='social']:not([data-placed]) {
+      grid-column: 97 / -1;
+      margin-right: calc(var(--pad) - var(--grid-pad));
+    }
+
+    > [data-header-item='cta']:not([data-placed]) {
+      grid-column: 61 / -1;
+      margin-right: calc(var(--pad) - var(--grid-pad));
+    }
+
+    > [data-header-item='cta']:not([data-placed]):has(~ [data-header-item='social']) {
+      grid-column: 61 / 97;
+      margin-right: 0;
+    }
+
   }
 
   &__grid ~ &__right {
@@ -378,7 +424,9 @@
 
 @media (max-width: $bp-md) {
   .nav,
-  .header__grid > .nav {
+  .header__grid > .nav,
+  .header__grid > [data-header-item='cta'],
+  .header__grid > [data-header-item='social'] {
     display: none;
   }
   .header {

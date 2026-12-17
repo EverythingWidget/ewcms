@@ -1,7 +1,7 @@
 import { schemeOf, themeVars } from '../render/theme.js';
 import { roleColorsStyle, pagePaletteAttr, roleColorsClass } from '../render/colors.js';
 import { headerRowsCss } from '../render/header-rows.js';
-import { menuOf, menuStyle } from '../render/header-menu.js';
+import { HEADER_AREAS, areaOf, areaStyle } from '../render/header-menu.js';
 import { applyPalette } from '../client/palette.js';
 
 const ROOT_BLOCK = /\s*:root:root\s*\{[^}]*\}/g;
@@ -85,9 +85,19 @@ export function applyHeaderRows(doc, header) {
 
 export function applyHeaderMenu(doc, header) {
   const nav = doc?.querySelector?.('[data-header-menu]');
-  if (!nav) return;
-  const style = menuStyle(menuOf(header));
-  if (nav.style.cssText !== style) nav.style.cssText = style;
+  if (nav && !nav.hasAttribute?.('data-header-item')) {
+    const style = areaStyle(areaOf(header));
+    if (nav.style.cssText !== style) nav.style.cssText = style;
+  }
+  for (const [id, key] of Object.entries(HEADER_AREAS)) {
+    const el = doc?.querySelector?.(`[data-header-grid] > [data-header-item="${id}"]`);
+    if (!el) continue;
+    const area = areaOf(header, key);
+    const keep = id === 'logo' && header?.logoSize ? el.style.getPropertyValue('--logo-size') : '';
+    const style = [keep && `--logo-size: ${keep}`, areaStyle(area)].filter(Boolean).join(';');
+    if (el.style.cssText !== style) el.style.cssText = style;
+    el.toggleAttribute('data-placed', !!area);
+  }
 }
 
 export function applyHeaderRoleColors(doc, header) {

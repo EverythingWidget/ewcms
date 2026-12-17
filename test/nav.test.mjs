@@ -203,7 +203,7 @@ test('render: a logo replaces the site name; a CTA is at the end of the nav and 
   const on = ctxWith({ ...base.header, cta: { show: true, label: 'Contact', page: 'pag-lyos' } });
   assert.match(
     header(on),
-    /<a class="btn glass nav__cta" href="\/about\/" data-nav="\/about\/"><span>Contact<\/span><\/a>/,
+    /<a class="btn glass nav__cta" href="\/about\/" data-nav="\/about\/"[^]*<span>Contact<\/span><\/a>/,
   );
   assert.match(
     phoneMenu(on),
@@ -211,7 +211,7 @@ test('render: a logo replaces the site name; a CTA is at the end of the nav and 
   );
 
   const noLink = ctxWith({ ...base.header, cta: { show: true, label: 'Hi' } });
-  assert.match(header(noLink), /<a class="btn glass nav__cta" href="#"><span>Hi<\/span><\/a>/);
+  assert.match(header(noLink), /<a class="btn glass nav__cta" href="#"[^]*<span>Hi<\/span><\/a>/);
 });
 
 test('the header renders no clock, even with leftover timezone and header.clock', () => {

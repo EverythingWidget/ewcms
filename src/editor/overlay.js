@@ -19,7 +19,7 @@ import { hotWidget, peekSection, selectLink, setAnchor } from './svelte/state/ui
 import { shownPlace, tagHtml } from './widget-tag.js';
 import { editorWhere } from './lib/editor-name.js';
 import { HEADER } from '../render/files.js';
-import { MENU_ID, headerOpen, layerOf, menuElOf, menuWidget } from './header-menu.js';
+import { HEADER_ITEM_IDS, headerIdOf, headerItemElOf, headerItemOf, headerItemWidget, headerOpen, layerOf } from './header-menu.js';
 
 const PHONE_W = PHONE_MAX;
 const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
@@ -146,7 +146,7 @@ export function createOverlay({
     frames: 0,
     due: false,
   };
-  const widgetOf = (id) => (hdrOpen() ? (id === MENU_ID ? menuWidget() : null) : pageWidgetOf(id));
+  const widgetOf = (id) => (hdrOpen() ? (HEADER_ITEM_IDS.includes(id) ? headerItemWidget(id) : null) : pageWidgetOf(id));
   const IDLE = 500;
   const now = () => performance.now();
   function wake() {
@@ -202,20 +202,21 @@ export function createOverlay({
   const hdrOpen = () => headerOpen(ui);
   const hdrSec = () => (S.doc && hdrOpen() ? layerOf(S.doc) : null);
   const boundedRows = (sec) => !!sec && sec === hdrSec();
-  const WIDGET = () => (hdrOpen() ? '[data-header-menu]' : tplOpen() ? '[data-tw]' : '[data-widget]');
+  const WIDGET = () => (hdrOpen() ? '[data-header-item], [data-header-menu]' : tplOpen() ? '[data-tw]' : '[data-widget]');
   const tplSec = () => (S.doc && tplOpen() ? S.doc.querySelector('.sec--item') : null);
   const idOf = (el) =>
-    el ? (hdrOpen() ? MENU_ID : tplOpen() ? el.dataset.tw : el.dataset.widget) : undefined;
+    el ? (hdrOpen() ? headerIdOf(el) : tplOpen() ? el.dataset.tw : el.dataset.widget) : undefined;
   const widgetEl = (id) => {
     if (!id || !S.doc) return null;
-    if (hdrOpen()) return id === MENU_ID ? menuElOf(S.doc) : null;
+    if (hdrOpen()) return HEADER_ITEM_IDS.includes(id) ? headerItemElOf(S.doc, id) : null;
     if (!tplOpen()) return S.doc.querySelector(`[data-widget="${CSS.escape(id)}"]`);
     return tplSec()?.querySelector(`:scope > [data-tw="${CSS.escape(id)}"]`) || null;
   };
   const widgetAt = (t) => {
     if (hdrOpen()) {
-      const nav = t?.closest?.('[data-header-menu]');
-      return nav && nav === menuElOf(S.doc) ? nav : null;
+      const item = headerItemOf(t);
+      const id = headerIdOf(item);
+      return item && item === headerItemElOf(S.doc, id) ? item : null;
     }
     if (!tplOpen()) return t?.closest?.('[data-widget]') || null;
     const sec = tplSec();

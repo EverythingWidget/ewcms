@@ -7,7 +7,7 @@ import {
 } from './svelte/state/ui.svelte.js';
 import { undoToast, toast } from './svelte/state/toasts.svelte.js';
 import { COLS } from '../render/layout/grid.js';
-import { MENU_ID, headerRowsOf, placeMenu } from './header-menu.js';
+import { HEADER_ITEM_IDS, headerRowsOf, placeHeaderItem } from './header-menu.js';
 import { targetFile } from './layout-sync.js';
 import {
   linkWidget,
@@ -29,12 +29,12 @@ export function createOverlayWiring({ store, ui = uiState, bridge }) {
     return null;
   }
 
-  function nudgeMenu(dc, dr, from) {
+  function nudgeMenu(id, dc, dr, from) {
     const bottom = headerRowsOf(bridge.doc);
     if (!from || !bottom) return;
     const col = Math.min(Math.max(1, from.col + dc), COLS - from.span + 1);
     const row = Math.min(Math.max(1, from.row + dr), bottom - from.rows + 1);
-    placeMenu(store, { ...from, col, row }, bottom);
+    placeHeaderItem(store, id, { ...from, col, row }, bottom);
   }
 
   const overlay = {
@@ -49,19 +49,19 @@ export function createOverlayWiring({ store, ui = uiState, bridge }) {
     },
     onopen(id) {
       selectWidgets([id]);
-      if (id !== MENU_ID) openPopup();
+      if (!HEADER_ITEM_IDS.includes(id)) openPopup();
     },
     onselect(ids) {
       closePopup();
       selectWidgets(ids);
     },
     ongroupmove(ids, dc, dr, { phone = false, flow = {}, rows = 0 } = {}) {
-      if (ids[0] === MENU_ID) return nudgeMenu(dc, dr, flow[MENU_ID]);
+      if (HEADER_ITEM_IDS.includes(ids[0])) return nudgeMenu(ids[0], dc, dr, flow[ids[0]]);
       const found = widgetAt(ids[0]);
       if (found) moveWidgets(store, found.file, found.at, ids, dc, dr, { phone, flow, rows });
     },
     onplace(id, pos, { phone = false, flow = {}, rows = 0, size } = {}) {
-      if (id === MENU_ID) return void (!phone && placeMenu(store, pos, headerRowsOf(bridge.doc)));
+      if (HEADER_ITEM_IDS.includes(id)) return void (!phone && placeHeaderItem(store, id, pos, headerRowsOf(bridge.doc)));
       const found = widgetAt(id);
       if (!found) return;
       if (phone) placePhone(store, found.file, found.at, found.j, pos, { flow, rows });

@@ -216,10 +216,10 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name),
 `logoSize` (`"small"` 22px, `"medium"` 30px or `"large"` 40px, for the logo image or the site
-name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button at the end of the menu: `show` and one link `page`, `item` or
-`href`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
-on desktop; left out, none), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows) and `menu` (where
-the menu sits) ([menu-and-footer.md](menu-and-footer.md)).
+name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button of its own in the header: `show`, one link `page`, `item` or
+`href`, and optional `style` `primary`, `secondary` or `tertiary`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
+on desktop; left out, none), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows), `menu` (where
+the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menu`) ([menu-and-footer.md](menu-and-footer.md)).
 
 The footer has sections and widgets like a page. Ids: `sec-` for a section, `wdg-` for a
 widget, then 4 to 12 lowercase letters or digits (`sec-foot`, `wdg-copy`); pages are `pag-`

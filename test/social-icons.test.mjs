@@ -23,15 +23,13 @@ const ctxOf = (more, social = [{ label: 'Instagram', url: INSTAGRAM }]) => ({
   header: { ...base.header, cta, ...more },
 });
 const pillOf = (ctx) =>
-  parseHTML(`<!doctype html><html><body>${header(ctx)}</body></html>`).document.querySelector('.nav__pill');
+  parseHTML(`<!doctype html><html><body>${header(ctx)}</body></html>`).document.querySelector('[data-header-item="social"]');
 
 test('socialIcons: true shows the Instagram link after the CTA, with a name and an icon', () => {
   const pill = pillOf(ctxOf({ socialIcons: true }));
   const links = [...pill.children];
-  const at = links.findIndex((a) => a.classList.contains('nav__cta'));
-  const after = links.slice(at + 1);
-  assert.equal(after.length, 1, 'one link after the CTA');
-  const [a] = after;
+  assert.equal(links.length, 1, 'one social link');
+  const [a] = links;
   assert.equal(a.getAttribute('href'), INSTAGRAM);
   assert.equal(a.getAttribute('target'), '_blank');
   assert.equal(a.getAttribute('rel'), 'noopener');
@@ -68,8 +66,9 @@ test('socialIcons: a URL on no known network shows its label as text', () => {
 
 test('socialIcons: an unsafe URL is not made a link', () => {
   const pill = pillOf(ctxOf({ socialIcons: true }, [{ label: 'Instagram', url: 'javascript:alert(1)' }]));
-  assert.equal(pill.querySelector('.nav__social'), null);
-  assert.ok(!pill.innerHTML.includes('javascript:'));
+  assert.equal(pill, null, 'no social item without a safe link');
+  const body = header(ctxOf({ socialIcons: true }, [{ label: 'Instagram', url: 'javascript:alert(1)' }]));
+  assert.ok(!body.includes('javascript:'));
 });
 
 test('socialIcons: the phone menu is unchanged (its first two links in the footer)', () => {

@@ -21,7 +21,7 @@ import { HEADER, LANG_HEADER, STRINGS, contentPath } from '../files.js';
 import { t } from '../strings.js';
 import { isObject } from '../is.js';
 import { withRoleColors } from '../colors.js';
-import { menuOf, menuStyle } from '../header-menu.js';
+import { HEADER_AREAS, areaOf, areaStyle, ctaStyleOf } from '../header-menu.js';
 import { logoSizeStyle } from '../logo-size.js';
 import { networkOf, socialIcon } from '../social-icons.js';
 
@@ -180,7 +180,9 @@ function logoMark(ctx) {
     own || !Object.values(ctx.defaultPaths?.pages || {}).includes('/')
       ? `${ctx.prefix || ''}/`
       : '/';
-  return html`<a class="header__logo" href="${esc(home)}" aria-label="${aria}"${size ? ` style="${size}"` : ''}>${inner}</a>`;
+  const style = [size, ctx.headerItem && areaStyle(areaOf(ctx.header, 'logoArea'))].filter(Boolean).join(';');
+  const placed = ctx.headerItem && areaOf(ctx.header, 'logoArea') ? ' data-placed' : '';
+  return html`<a class="header__logo" href="${esc(home)}" aria-label="${aria}"${style ? ` style="${style}"` : ''}${placed}${ctx.headerItem ? ` data-header-item="logo"` : ''}>${inner}</a>`;
 }
 
 function ctaMark(ctx, cls) {
@@ -189,7 +191,9 @@ function ctaMark(ctx, cls) {
   const own = navPath(ctx, ctx.header.cta)
     ? ` data-nav="${esc(navPath(ctx, ctx.header.cta))}"`
     : '';
-  return html`<a class="${cls}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}>${html`<span${ed(LANG_HEADER, ['cta', 'label'])}>${esc(cta.label)}</span>`}</a>`;
+  const style = ctaStyleOf(ctx.header);
+  const cls2 = style === 'primary' ? cls : `${cls} btn--${style}`;
+  return html`<a class="${cls2}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}${ctx.ctaItem ? ' data-header-item="cta"' : ''}>${html`<span${ed(LANG_HEADER, ['cta', 'label'])}>${esc(cta.label)}</span>`}</a>`;
 }
 
 function socialMarks(ctx) {
@@ -249,20 +253,58 @@ function menuToggle(ctx) {
       </button>`;
 }
 
+const areaAttrs = (header, id) => {
+  const area = areaOf(header, HEADER_AREAS[id]);
+  const style = areaStyle(area);
+  return `${style ? ` style="${style}"` : ''}${area ? ' data-placed' : ''}`;
+};
+
 export function header(ctx) {
   const items = menuItems(ctx);
-  const menu = menuOf(ctx.header);
-  const style = menuStyle(menu);
-  const nav = html`<nav class="nav"${menu || editable ? ` data-header-menu${style ? ` style="${style}"` : ''}` : ''} aria-label="${esc(t(ctx, 'header.main'))}">
+  const h = ctx.header;
+  const split =
+    editable ||
+    !!ctaOf(ctx) ||
+    h?.socialIcons === true ||
+    ['logoArea', 'ctaArea', 'socialArea'].some((k) => areaOf(h, k));
+  const links = items.map((item, i) => navItem(ctx, item, i)).join('\n        ');
+  if (!split) {
+    const menu = areaOf(h, 'menu');
+    const style = areaStyle(menu);
+    const nav = html`<nav class="nav"${menu ? ` data-header-menu${style ? ` style="${style}"` : ''}` : ''} aria-label="${esc(t(ctx, 'header.main'))}">
       <div class="nav__pill">
-        ${items.map((item, i) => navItem(ctx, item, i)).join('\n        ')}${ctaOf(ctx) ? `\n        ${ctaMark(ctx, 'btn glass nav__cta')}` : ''}${socialMarks(ctx)}
+        ${links}
       </div>
     </nav>`;
-  return html`
+    return html`
   <header class="${themed(ctx, 'header')}" data-header>
     ${logoMark(ctx)}
 
-    ${menu || editable ? `<div class="header__grid" data-header-grid>\n    ${nav}\n    </div>` : nav}
+    ${menu ? `<div class="header__grid" data-header-grid>\n    ${nav}\n    </div>` : nav}
+
+    <div class="header__right">
+      ${menuToggle(ctx)}
+    </div>
+  </header>`;
+  }
+  const nav = html`<nav class="nav" data-header-menu data-header-item="menu"${areaAttrs(h, 'menu')} aria-label="${esc(t(ctx, 'header.main'))}">
+      <div class="nav__pill">
+        ${links}
+      </div>
+    </nav>`;
+  const cta = ctaOf(ctx) ? ctaMark({ ...ctx, ctaItem: true }, 'btn glass nav__cta') : '';
+  const social = socialMarks(ctx);
+  const socialItem = social
+    ? `<div class="header__social" data-header-item="social"${areaAttrs(h, 'social')}>${social}\n    </div>`
+    : '';
+  const logo = logoMark({ ...ctx, headerItem: true });
+  const ctaItem = cta.replace(' data-header-item="cta"', `${areaAttrs(h, 'cta')} data-header-item="cta"`);
+  return html`
+  <header class="${themed(ctx, 'header')}" data-header>
+    <div class="header__grid" data-header-grid>
+    ${logo}
+    ${nav}${ctaItem ? `\n    ${ctaItem}` : ''}${socialItem ? `\n    ${socialItem}` : ''}
+    </div>
 
     <div class="header__right">
       ${menuToggle(ctx)}
