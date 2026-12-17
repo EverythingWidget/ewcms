@@ -1,21 +1,3 @@
-/**
- * Navigation. Everything opens on CLICK (never hover):
- *  - desktop: glass dropdowns under "Photography" and "Projects"
- *  - phone:  full-screen glass menu behind the "Menu" button
- * Esc, outside click and route changes close them.
- *
- * Animation (GSAP): one timeline per panel. The panel fades in and slides down by `y`
- * as a whole (no per-item stagger); closing plays the same timeline in reverse, so
- * clicking again mid-animation just turns it around smoothly. Timing lives in
- * content/animations.json -> transitions.menu ({ open: { duration, ease, y }, close: { duration } });
- * the close ease is the mirror of the open ease. Reduced motion: a short opacity fade only.
- *
- * Glass blur: in Chrome, opacity < 1 on an element makes it a "backdrop root", which
- * switches off the backdrop-filter of the glass ::before inside it until the fade ends
- * (the blur "pops in"). So the panel itself is never faded: its glass surface fades via
- * --glass-alpha (opacity of the ::before, which owns the backdrop-filter, see _glass.scss),
- * its content fades via its children, and it moves with a transform (not a backdrop root).
- */
 import { gsap, reducedMotion } from '../lib/env.js';
 import { transitions } from '../anim/engine.js';
 import { lockScroll } from '../scroll.js';
@@ -27,13 +9,6 @@ const timing = () => {
   return { open: { ...DEFAULTS.open, ...m.open }, close: { ...DEFAULTS.close, ...m.close } };
 };
 
-/**
- * Interrupt-safe show/hide of one panel.
- *  el     - element toggled with `hidden`
- *  panel  - the glass element that slides and fades (often el itself)
- *  dim    - optional overlay whose background fades in (phone menu)
- *  yScale - multiplier for the configured y offset
- */
 function createReveal({ el, panel, dim = null, yScale = 1 }) {
   let tl = null;
   let isOpen = false;
@@ -70,7 +45,6 @@ function createReveal({ el, panel, dim = null, yScale = 1 }) {
       if (isOpen) return;
       isOpen = true;
       el.hidden = false;
-      // Fully closed: rebuild, so edited timing and reduced-motion changes apply.
       if (!tl || tl.progress() === 0) build();
       tl.timeScale(1).play();
     },
@@ -84,14 +58,12 @@ function createReveal({ el, panel, dim = null, yScale = 1 }) {
         finish();
         return;
       }
-      // Reverse from wherever it is now, at the speed that makes a full close take `duration`.
       tl.timeScale(tl.duration() / duration).reverse();
     },
   };
 }
 
-// ---------------------------------------------------------------- desktop dropdowns
-const dropdowns = new Map(); // toggle -> reveal
+const dropdowns = new Map();
 let openToggle = null;
 
 function dropdownFor(toggle) {
@@ -103,7 +75,6 @@ function dropdownFor(toggle) {
 }
 
 function showDropdown(toggle) {
-  // Switching between dropdowns: the other one goes away at once (they share one spot).
   if (openToggle && openToggle !== toggle) hideDropdown({ instant: true });
   openToggle = toggle;
   toggle.setAttribute('aria-expanded', 'true');
@@ -116,12 +87,10 @@ function hideDropdown({ instant = false, focusToggle = false } = {}) {
   openToggle = null;
   toggle.setAttribute('aria-expanded', 'false');
   const reveal = dropdownFor(toggle);
-  // Don't leave keyboard focus inside a panel that is being hidden.
   if (focusToggle || reveal.el.contains(document.activeElement)) toggle.focus();
   reveal.hide(instant);
 }
 
-// ---------------------------------------------------------------- phone menu
 let phoneMenu = null;
 
 function setPhoneMenu(open, { focusToggle = false } = {}) {
@@ -174,7 +143,6 @@ export function initMenu() {
     ?.addEventListener('click', () => setPhoneMenu(!phoneMenu?.open));
   document.addEventListener('click', (e) => {
     if (openToggle && !dropdownFor(openToggle).el.contains(e.target)) hideDropdown();
-    // Phone: a click on the dimmed area around the panel closes the menu.
     if (phoneMenu?.open && e.target.matches?.('[data-phone-menu]')) setPhoneMenu(false);
   });
   document.addEventListener('keydown', (e) => {
@@ -187,7 +155,6 @@ export function initMenu() {
     .addEventListener('change', (m) => m.matches && setPhoneMenu(false));
 }
 
-/** Highlight the nav item for the current path. */
 export function updateActiveNav(pathname) {
   document.querySelectorAll('[data-nav]').forEach((a) => {
     a.classList.toggle('is-active', a.dataset.nav === pathname);

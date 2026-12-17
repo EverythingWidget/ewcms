@@ -1,25 +1,3 @@
-/**
- * Page entrance curtain timing. Pure (no DOM), shared by the router and the editor.
- *
- * content/animations.json -> transitions.page.curtain
- *   easeMode      shared | individual  (missing = shared)
- *   ease          one ease for every step when easeMode is shared
- *   in            { duration, ease }  curtain comes in (closes)
- *   textDelay     absolute start of text-in (from t=0)
- *   labelIn       { duration, ease }  text comes in
- *   textOutStart  absolute start of text-out (missing => when text-in ends)
- *   labelOut      { duration, ease }  text leaves
- *   outStart      absolute start of curtain-out (missing => when the text is gone)
- *   total         timeline window (missing => outStart + the default curtain-out duration)
- *   out           { ease }  curtain leaves; its duration is total - outStart
- *   label         false hides the text on every page
- *
- * Per page, a "transition" next to the page's curtain text (see src/render/routes.js); the
- * timing is the site's alone:
- *   missing                                   the site-wide curtain above
- *   { curtain: 'off' }                        no curtain when navigating to this page (a page fade)
- * The page you go to decides: leaving a page with its own curtain (or none) changes nothing.
- */
 const CURTAIN_DEFAULTS = {
   in: { duration: 0.7, ease: 'expo.inOut' },
   labelIn: { duration: 0.45, ease: 'expo.out' },
@@ -29,16 +7,13 @@ const CURTAIN_DEFAULTS = {
 
 export const CURTAIN_MODES = ['global', 'off'];
 
-/** A page transition's mode in the editor: 'off' ({ curtain: 'off' }) or 'global'. */
 export const curtainMode = (transition) => (transition?.curtain === 'off' ? 'off' : 'global');
 
-/** The raw curtain for a page (what normalizeCurtain takes): the global one, or null. */
 export const curtainFor = (transition, global) =>
   curtainMode(transition) === 'off' ? null : global;
 
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
-/** Curtain config with every absolute value filled in, or null when the curtain is off. */
 export function normalizeCurtain(raw) {
   if (!raw) return null;
   const c = raw === true ? {} : raw;
@@ -96,11 +71,6 @@ export function normalizeCurtain(raw) {
   };
 }
 
-/**
- * Geometry both the editor timeline and the router use.
- * Ranges are [start, end] in seconds from the moment the curtain starts coming in.
- * shut = closed wait between curtain enter and leave; stay = wait between text enter and leave.
- */
 export function curtainPlan(cc, hasText = true) {
   const total = Math.max(0.01, num(cc.total, cc.outStart + cc.out.duration));
   const cIn1 = Math.max(0, cc.in.duration);

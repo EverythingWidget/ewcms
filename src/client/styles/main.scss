@@ -1,9 +1,3 @@
-// Entry stylesheet: the site's fonts and tokens (its theme folder: site-layer, a stub per file,
-// the site's own or empty: src/cli/vite-plugin-static-site.mjs writeThemeLayers), the core
-// (this folder: tokens, base, backdrop, layout, text), the engine's UI (glass, chrome: header,
-// phone menu, curtain, footer), the built-in widgets' looks (each widget module's style.scss),
-// then the site's overrides.scss. The look itself (colors, fonts) is the site's tokens: a new
-// site gets a copy of ewcms default-site/theme/.
 @use 'site-layer/fonts' as site-fonts;
 @use 'tokens';
 @use 'site-layer/tokens' as site-tokens;
@@ -11,7 +5,6 @@
 @use 'backdrop';
 @use 'layout';
 @use 'text';
-// the built-in widgets' own looks (their widget modules' style.scss) and the chrome
 @use '../../widgets/list/style' as list-widget;
 @use 'glass';
 @use 'chrome';

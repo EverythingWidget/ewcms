@@ -6,8 +6,6 @@
   box-sizing: border-box;
 }
 
-// colors: the Role colors' roles and smart colors only (src/render/colors.js), never a
-// fixed color (test/no-baked-colors.test.mjs); a section, the header or a template re-sets them
 html {
   background: var(--color-background);
   color: var(--color-text);
@@ -15,18 +13,13 @@ html {
   text-rendering: optimizelegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  // nothing wider than the screen widens the page: on a phone, anything past its edge (even
-  // for a moment, as an image sliding in) made the browser zoom out to fit it, and then the
-  // window stayed wider and taller than the screen (scroll animations ended too early).
-  // body's overflow-x alone doesn't stop that; clip (not hidden) keeps sticky working.
+  // clip, not hidden: a momentary overflow on a phone makes the browser zoom the page out and leave it there, and clip keeps position:sticky
   overflow-x: clip;
 }
 html.is-locked {
   overflow: hidden;
 }
 
-// the body text's size, line height, weight and tracking: tokens (a theme's tokens.scss), these
-// defaults; what isn't a Text style (the chrome, widgets' small text) inherits them
 body {
   margin: 0;
   min-height: 100svh;
@@ -36,10 +29,7 @@ body {
   font-weight: var(--body-weight, 400);
   letter-spacing: var(--body-tracking, normal);
   background: transparent;
-  // clip, not hidden: hidden makes overflow-y auto too, so the body became a scroller of its
-  // own, and anything poking out below its last row (a list item's text) gave it a scrollbar
-  // inside the page: 15px narrower, every cell and height changed, the scrollbar went away,
-  // and so on, the whole page shaking (test/body-overflow.test.mjs). The html clips the sides.
+  // clip, not hidden: overflow-x:hidden forces overflow-y:auto, and a line past the last row then loops a scrollbar that resizes the page
   overflow-x: clip;
 }
 
@@ -88,7 +78,6 @@ sup {
   vertical-align: top;
   letter-spacing: 0;
 }
-// selected text and the skip link's colors: tokens (a theme's tokens.scss), these defaults
 ::selection {
   background: var(--smart-selection);
   color: var(--color-text);
@@ -100,7 +89,6 @@ sup {
   border-radius: 4px;
 }
 
-// The page view takes focus after a navigation (router.js) and from the skip link: no ring.
 #main:focus-visible {
   outline: none;
 }
@@ -124,7 +112,6 @@ html.anim-pending [data-motion] > * {
   }
 }
 
-// the chrome's small labels: the Label style's tracking and case (--type-label-tracking, -case)
 .label {
   font-family: var(--f-body);
   font-size: 11px;
@@ -154,7 +141,6 @@ html.anim-pending [data-motion] > * {
   color: var(--smart-faded);
 }
 
-// The ground: fixed accent glow + film grain under everything. Tints with the album accent.
 .ground {
   position: fixed;
   inset: 0;
@@ -201,22 +187,19 @@ html.anim-pending [data-motion] > * {
   }
 }
 
-// SplitText's lines are spans (splitOpts in anim/types.js): a line under the next one, as
-// lines are. Inline, a split heading's lines ran on in one row (the footer's "Let's make" and
-// "something." side by side, past a phone's edge: "makesomethi" cut off).
+// SplitText's line spans stay inline and sit on one row, so a heading's lines run together
 .split-line-mask,
 .split-line {
   display: block;
 }
 
-// SplitText masks clip at the line box; pad it so descenders survive tight line-heights.
+// SplitText masks clip at the line box; the pad keeps descenders
 .split-line,
 .split-word {
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
 }
 
-// floating UI moved out of the view (main.js movePortals): over the view, under the curtain
 #portal {
   position: relative;
   z-index: $z-portal;

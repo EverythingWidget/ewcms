@@ -1,45 +1,30 @@
-// Core design tokens: the breakpoints, the stacking layers, the grid and the text styles the
-// layout code mirrors (src/render/layout/grid.js, type.js, contain.js). The look (colors,
-// fonts, radius, easing, the header's height) is the site's: its theme/tokens.scss.
+// numbers mirrored in src/render/layout must stay equal: grid.js PHONE_MAX ($bp-sm), COLS and MCOLS (--cols, --mcols); type.js TEXT_STYLES (--ts-*) and TYPE_SCALE (--type-*)
 
-// the phone breakpoint: PHONE_MAX in src/render/layout/grid.js (keep the two equal)
 $bp-md: 900px;
 $bp-sm: 760px;
-
-// The site navigation's font (the desktop nav, the phone menu's button and large links):
-// typography.fonts.nav (--f-nav) when set, else Same as Label: Label's font, else Body.
-// The one place this chain is written (src/render/layout/type.js TYPE_ROLE_FOLLOWS).
 $nav-font: var(--f-nav, var(--type-label-font, var(--f-body)));
-
-// Page-level stacking layers, lowest first. Everything inside a layer stacks
-// locally (small numbers in the partials); these order the layers themselves.
-$z-ground: 0; // .ground: the album color wash behind everything
-$z-view: 2; // .view and .site-footer: the page and its widgets
-$z-portal: 3; // #portal: widgets lifted out of the view
-$z-preview: 30; // .preview: the album hover preview
-$z-viewtoggle: 40; // .viewtoggle: the album grid/list switch
-$z-mmenu: 45; // .mmenu: the phone menu, under its header
-$z-header: 50; // .header: the site header and its burger
-$z-consent: 60; // .consent: the cookie banner, over the header, under the curtain
-$z-curtain: 80; // .curtain: the page transition, over all chrome
-$z-skip: 200; // .skip-link: always on top when focused
+$z-ground: 0;
+$z-view: 2;
+$z-portal: 3;
+$z-preview: 30;
+$z-viewtoggle: 40;
+$z-mmenu: 45;
+$z-header: 50;
+$z-consent: 60;
+$z-curtain: 80;
+$z-skip: 200;
 
 :root {
-  // the grid's columns: COLS and MCOLS in src/render/layout/grid.js (keep them equal)
   --cols: 120;
   --mcols: 60;
 
   --pad: clamp(16px, 2.6vw, 40px);
-  // a grid row: a contained section's cell (_layout.scss .sec --cell; phones below). The
-  // header's height is a number of them when header.json sets rows (src/render/header-rows.js)
   --grid-pad: max(
     var(--pad),
     calc((var(--cols) - var(--contain, 115)) * 100vw / (2 * var(--cols)))
   );
   --grid-row: calc((100vw - 2 * var(--grid-pad)) / var(--cols));
   --gap: clamp(12px, 1.4vw, 22px);
-  // a full-width line's starting sizes, in cells (src/render/layout/type.js TEXT_STYLES): its
-  // own --tkf scales them to the widget's width
   --ts-title: 19;
   --ts-title-lh: 0.82;
   --ts-title-tr: -0.02em;
@@ -68,9 +53,6 @@ $z-skip: 200; // .skip-link: always on top when focused
   --ts-small-lh: 1.5;
   --ts-small-tr: 0;
   --ts-small-min: 11px;
-  // the type scale: each text style's font size, px, between min and max (growing with the
-  // window; equal: fixed) and line height (× the size). src/render/layout/type.js TYPE_SCALE
-  // (keep them equal); site.json "type" overrides them in the page's head (_text.scss uses them)
   --type-title-min: 72px;
   --type-title-max: 250px;
   --type-title-lh: 0.82;

@@ -1,16 +1,3 @@
-/**
- * The ewcms command (bin/ewcms.mjs), one function per command; each takes the site's root.
- * Plain Node and Vite's JavaScript API: no shell, the same in PowerShell, cmd, WSL and macOS.
- *
- *   dev            image sizes, then the dev server (pages, the editor at ?edit, /sandbox/); in a
- *                  folder with no site yet, first the default site (scaffold.mjs: only what is missing)
- *   build          image sizes, then the static build (outDir, dist/)
- *   preview        serve the build
- *   check          content (every file, sources, bindings, motion), then lint (the theme's SCSS,
- *                  the site's own JS) when ESLint / Stylelint are installed; --links: the build's links
- *   images         media/ → public/media sizes + .generated/media.json
- *   publish-media  upload media/ images to Cloudflare R2 (.env.local R2_* keys), like the editor
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -36,7 +23,6 @@ import { listDir } from './list-dir.mjs';
 
 const VITE_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts'];
 
-/** Vite's inline config for the site: its own vite.config.* if it has one, else the preset. */
 async function viteConfig(root, extra = {}) {
   const own = VITE_CONFIGS.map((f) => path.join(root, f)).find((f) => fs.existsSync(f));
   if (own) return { configFile: own, root, ...extra };
@@ -50,18 +36,14 @@ const images = async (root, opts) => {
 };
 
 function warnLang(root) {
-  // site.json lang without its language folder: content/en/ (site-config.mjs langContentDir)
   const lang = loadSiteConfig(root).langWarning;
   if (lang) console.warn(`! ${lang}`);
 }
 
-/** The first port from `start` up that nothing listens on (localhost, IPv4 and IPv6). */
 async function freePort(start) {
   const net = await import('node:net');
-  // Listen, don't connect: connecting to an unbound loopback port can hang in SYN-SENT for
-  // ~132 s on WSL2 mirrored networking (#200). A port we can listen on is free.
-  // Not on Windows: there, binding 127.0.0.1 or ::1 succeeds while 0.0.0.0 or :: listens, so a
-  // listen probe misses wildcard listeners (#131). Windows keeps connecting, which is fast there.
+  // listen, don't connect: an unbound loopback connect can sit in SYN-SENT for ~132s on WSL2 mirrored networking
+  // on Windows, binding 127.0.0.1 or ::1 succeeds while 0.0.0.0 or :: listens, so a listen probe misses wildcard listeners
   const connectBusy = (port, host) =>
     new Promise((done) => {
       const sock = net.connect({ port, host });
@@ -75,30 +57,27 @@ async function freePort(start) {
     new Promise((done) => {
       const probe = net.createServer();
       probe.once('error', (err) => {
-        // no IPv6 on this host: nothing can listen on ::1, so it is not taken there
-        const noIpv6 = host === '::1' && (err.code === 'EADDRNOTAVAIL' || err.code === 'EAFNOSUPPORT');
+        const noIpv6 =
+          host === '::1' && (err.code === 'EADDRNOTAVAIL' || err.code === 'EAFNOSUPPORT');
         done(!noIpv6);
       });
       probe.listen({ port, host, ipv6Only: true }, () => probe.close(() => done(false)));
     });
   const windows = process.platform === 'win32';
-  // busy on 127.0.0.1 or on ::1: taken (a listener on a wildcard address answers on both)
   const check = windows ? connectBusy : busy;
   const taken = async (port) => (await check(port, '127.0.0.1')) || (await check(port, '::1'));
   for (let port = start; port < start + 1000; port++) if (!(await taken(port))) return port;
   throw new Error(`no free port from ${start} to ${start + 999}`);
 }
 
-/** An explicit --port N that something listens on stops the command, naming N (#131). */
 async function assertPortFree(port) {
-  if ((await freePort(port)) !== port) throw new Error(`port ${port} is in use: choose another --port`);
+  if ((await freePort(port)) !== port)
+    throw new Error(`port ${port} is in use: choose another --port`);
 }
 
-/** What the editor's first open asks for first: its entry module and its root component. */
 const EDITOR_WARMUP = ['src/editor/main.js', 'src/editor/svelte/shell/App.svelte'];
 
 export async function dev(root, opts = {}) {
-  // the first run in a folder with no site: the default site (the editor asks for the name, language, look)
   if (!isSiteFolder(root)) {
     const pin = enginePin();
     if (!pin.exact)
@@ -107,13 +86,10 @@ export async function dev(root, opts = {}) {
     console.log(
       `New site in ${root}: ${made.length} default-site file(s) (${CONFIG_FILE}, content/, theme/, public/, functions/), ewcms #${pin.ref}`,
     );
-    // its packages, once: only the run that made package.json (later runs find a site)
     if (made.includes('package.json')) installSite(root);
   }
   warnLang(root);
   await images(root, opts);
-  // no --port: the first port from 5173 free on both 127.0.0.1 and ::1, so two sites never share
-  // 5173 on different addresses (#130); auto: from 5300; --port N stays strict
   const port = opts.port === 'auto' ? await freePort(5300) : (opts.port ?? (await freePort(5173)));
   if (opts.port && opts.port !== 'auto') await assertPortFree(port);
   const { createServer } = await import('vite');
@@ -122,7 +98,6 @@ export async function dev(root, opts = {}) {
       server: {
         ...(port && { port, strictPort: true }),
         host: opts.host,
-        // the editor compiles at start, not at the first open (about 1.5 s off a cold first open)
         warmup: { clientFiles: EDITOR_WARMUP.map((f) => enginePath(f)) },
       },
     }),
@@ -152,15 +127,9 @@ export async function preview(root, opts = {}) {
   server.printUrls();
 }
 
-/**
- * The site's content checked like the build does: a list of problems ([] = fine). `warnings`
- * collects what isn't a problem (e.g. an unknown widget type); `notes` what the check says
- * beside the problems without counting it (the stage 1 of 2 note).
- */
 export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   const site = loadSiteConfig(root);
   const problems = [];
-  // the render module as Node loads it (the registry its checks use) + the site's widgets
   const { registerWidgets } = await import(pathToFileURL(enginePath('src/widgets/index.js')).href);
   await registerSiteWidgets(root, { register: registerWidgets });
   const { setContentDir, ROOT_FILES, langFileKey } = await import(
@@ -178,16 +147,13 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     labelIdProblems,
     listedFolderProblems,
     languageFolderWarnings,
-  } = await import(
-    pathToFileURL(enginePath('src/render/validate.js')).href
-  );
+  } = await import(pathToFileURL(enginePath('src/render/validate.js')).href);
   setContentDir(site.contentRel);
   try {
     assertNoSettingsFolder(root);
   } catch (err) {
     return [err.message];
   }
-  // the shared files at the content root (content/site.json, header.json, ...)
   let listedLanguages = null;
   for (const file of ROOT_FILES) {
     const abs = path.join(site.contentRootDir, file);
@@ -207,7 +173,6 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
       fs.existsSync(path.join(site.contentRootDir, lang)),
     ),
   );
-  // every language folder, the same file checks (the folder in use, then each listed one)
   const seenDir = new Set();
   const languageDirs = [];
   const addDir = (abs) => {
@@ -236,7 +201,6 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     }
   }
   setContentDir(site.contentRel);
-  // the site-wide item templates (content/templates/tpl-*.json)
   for (const name of walkJson(site.templatesDir)) {
     const file = `templates/${name}`;
     try {
@@ -249,7 +213,6 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     }
   }
   if (problems.length) {
-    // not a problem: the check shows it as a note and doesn't count it (#157)
     notes.push(
       'Stage 1 of 2: checks across files (routes, sources, links, properties, animations) run once these are fixed: run the check again then.',
     );
@@ -257,7 +220,6 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   }
   const files = readContentDir(root);
   problems.push(...syncedRefProblems(files), ...idClashes(files));
-  // a route to a page another language folder holds is that language's page
   const routing = routeChecks(files, { complete: true, elsewhere: otherPageIds(root) });
   problems.push(...routing.problems, ...menuLabelProblems(files), ...labelIdProblems(files));
   warnings.push(...routing.warnings);
@@ -274,7 +236,9 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
         lang,
         rel,
         files: Object.fromEntries(
-          Object.entries(all).filter(([k]) => !ROOT_FILES.includes(k) && !k.startsWith('templates/')),
+          Object.entries(all).filter(
+            ([k]) => !ROOT_FILES.includes(k) && !k.startsWith('templates/'),
+          ),
         ),
       });
     }
@@ -290,16 +254,13 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   } catch (err) {
     return [err.message];
   }
-  // images as they are in media/ on disk now, not the generated list (#153)
   content = { ...content, media: mediaOnDisk(root) };
   problems.push(...checkSources(content));
   const bindings = render.bindingChecks(content);
   problems.push(...bindings.filter((p) => p.level === 'error').map((p) => p.message));
   warnings.push(...bindings.filter((p) => p.level !== 'error').map((p) => p.message));
   problems.push(...render.motionChecks(content));
-  // what only the render finds: dead links, missing images and templates, redirects to nowhere
   problems.push(...render.referenceChecks(content));
-  // every language's URLs together: two at one path, or one that starts with a language code
   if (site.languages.length > 1) {
     const all = Object.values(languageRoutes(root)).flat();
     problems.push(
@@ -310,7 +271,6 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   return problems;
 }
 
-/** A package the engine can load (ESLint, Stylelint: dev tools), or null when not installed. */
 async function optional(name) {
   try {
     const file = createRequire(enginePath('package.json')).resolve(name);
@@ -320,7 +280,6 @@ async function optional(name) {
   }
 }
 
-/** Folders that hold no code of the site's own (content, built or installed files). */
 const NOT_CODE = new Set([
   'content',
   'public',
@@ -333,7 +292,6 @@ const NOT_CODE = new Set([
   '.cache',
 ]);
 
-/** A folder's files (relative, posix) whose name matches `re`, skipping NOT_CODE folders. */
 function filesIn(root, dir, re, out = []) {
   if (!dir || !fs.existsSync(dir)) return out;
   for (const e of listDir(dir)) {
@@ -345,13 +303,6 @@ function filesIn(root, dir, re, out = []) {
   return out;
 }
 
-/**
- * The site's own code a missing linter would leave unchecked: { js, scss } (relative paths).
- * js: .js / .mjs outside content, public, dist, node_modules, .generated and the like, and
- * not ewcms.config.mjs (settings) or functions/ (the small server functions ewcms scaffolds):
- * those alone are no reason to warn. scss: the theme's and the site's widgets' (what Stylelint
- * lints). ESLint, when installed, still lints them all.
- */
 export function siteCode(root, site = loadSiteConfig(root)) {
   const js = filesIn(root, root, /\.(m?js)$/).filter(
     (f) => f !== 'ewcms.config.mjs' && !f.startsWith('functions/'),
@@ -364,11 +315,6 @@ export function siteCode(root, site = loadSiteConfig(root)) {
   return { js, scss };
 }
 
-/**
- * The site's own code and styles linted with the engine's rules: problems as text lines. A
- * missing linter warns only when the site has files of its kind (siteCode); else it is skipped
- * quietly.
- */
 export async function lintSite(root, log = console) {
   const site = loadSiteConfig(root);
   const out = [];
@@ -432,20 +378,18 @@ export async function lintSite(root, log = console) {
   return out;
 }
 
-/** The default site's tokens.scss up to its `// @optional` line: the tokens a theme must set. */
 export const requiredPart = (scss) => scss.split(/^\s*\/\/ @optional\b/m)[0];
 
-/** The custom properties a stylesheet sets (`--name:`), in order, once each. */
 const tokensSet = (scss) => [...new Set(scss.match(/(?<![\w-])--[\w-]+(?=\s*:)/g) || [])];
 
-/**
- * A warning for a site whose theme misses tokens of the look (ewcms default-site/theme/tokens.scss):
- * the engine has no theme of its own, so the chrome and widgets would read them unset. The
- * site's tokens.scss and overrides.scss count. The type scale (--type-*) on its own line: the
- * engine has defaults for it, and what content/theme.json "typography" sets counts. '' when
- * there is nothing to say.
- * Not a failure.
- */
+const readJsonOrNull = (file) => {
+  try {
+    return { value: JSON.parse(fs.readFileSync(file, 'utf8')) };
+  } catch {
+    return null;
+  }
+};
+
 export function themeWarning(site) {
   const read = (f) =>
     site.themeDir && fs.existsSync(path.join(site.themeDir, f))
@@ -456,14 +400,12 @@ export function themeWarning(site) {
     ...siteTypeTokens(site),
   ]);
   const defaultSite = fs.readFileSync(path.join(DEFAULT_SITE_THEME, 'tokens.scss'), 'utf8');
-  // (the default site's @optional tokens have the engine's defaults: not asked for)
   const missing = tokensSet(requiredPart(defaultSite)).filter((t) => !own.has(t));
   const look = missing.filter((t) => !t.startsWith('--type-'));
   const type = missing.filter((t) => t.startsWith('--type-'));
   const rel =
     posixPath(path.relative(site.root, path.resolve(site.root, site.config.themeDir))) || '.';
   const out = [];
-  // typography fonts: the theme lists the families Theme › Typography can pick
   const metaFile = site.themeDir && path.join(site.themeDir, THEME_META);
   const listed = site.themeMeta?.fonts;
   if (metaFile && fs.existsSync(metaFile) && listed === undefined)
@@ -472,15 +414,18 @@ export function themeWarning(site) {
         `[{ "family", "fallback"? }]).`,
     );
   else if (listed !== undefined && !Array.isArray(listed))
-    out.push(
-      `[check] ${rel}/meta.json "fonts" must be a list of { family, fallback? }.`,
-    );
+    out.push(`[check] ${rel}/meta.json "fonts" must be a list of { family, fallback? }.`);
   else if (Array.isArray(listed))
     listed.forEach((item, i) => {
-      if (!item || typeof item !== 'object' || typeof item.family !== 'string' || !item.family.trim())
+      if (
+        !item ||
+        typeof item !== 'object' ||
+        typeof item.family !== 'string' ||
+        !item.family.trim()
+      )
         out.push(`[check] ${rel}/meta.json fonts[${i}] needs a "family" string.`);
       if (!item || typeof item !== 'object') return;
-      // family and fallback are written into the page's <style>: no CSS or element break-out
+      // family and fallback are interpolated into a style element, so < { } ; would break out
       for (const key of ['family', 'fallback'])
         if (typeof item[key] === 'string' && /[<{};]/.test(item[key]))
           out.push(
@@ -488,25 +433,22 @@ export function themeWarning(site) {
           );
     });
   try {
-    const theme = JSON.parse(fs.readFileSync(path.join(site.contentRootDir || '', 'theme.json'), 'utf8'));
+    const theme = JSON.parse(
+      fs.readFileSync(path.join(site.contentRootDir || '', 'theme.json'), 'utf8'),
+    );
     const rootRel = posixPath(path.relative(site.root, site.contentRootDir || '')) || '.';
     for (const w of typeFontWarnings(theme.typography, listed))
       out.push(`[check] ${rootRel}/theme.json ${w}`);
-    // colors: text against its nearest real background (src/render/colors.js)
-    // only the role-colour sets the site, header, footer or a section uses (#157)
     const contentFiles = [];
     for (const rel of walkJson(site.contentRootDir || '')) {
       if (rel === 'theme.json') continue;
-      try {
-        contentFiles.push(JSON.parse(fs.readFileSync(path.join(site.contentRootDir, rel), 'utf8')));
-      } catch {
-        // not JSON: the content check names the file
-      }
+      const parsed = readJsonOrNull(path.join(site.contentRootDir, rel));
+      if (parsed) contentFiles.push(parsed.value);
     }
     for (const w of contrastWarnings(theme, usedRoleColors(theme, contentFiles)))
       out.push(`[check] ${rootRel}/theme.json ${w}`);
   } catch {
-    // no content/theme.json, or it isn't JSON: checkContent names the file
+    // no content/theme.json, or it isn't JSON: the content check names the file
   }
   if (look.length)
     out.push(
@@ -514,7 +456,6 @@ export function themeWarning(site) {
         `ewcms has no default theme, so its chrome and widgets read them unset. Copy them from ` +
         `ewcms default-site/theme/tokens.scss (and fonts.scss, meta.json) into your site's theme/.`,
     );
-  // the type scale has the engine's defaults (src/client/styles/_tokens.scss): a site sees it, not unset
   if (type.length)
     out.push(
       `[check] ${rel}/tokens.scss doesn't set ${type.length} token(s) of the type scale ` +
@@ -525,7 +466,6 @@ export function themeWarning(site) {
   return out.join('\n');
 }
 
-/** The type scale tokens a site's content/theme.json "typography" sets (--type-<style>-min, -max, -lh). */
 function siteTypeTokens(site) {
   const file = path.join(site.contentRootDir || '', 'theme.json');
   let type;

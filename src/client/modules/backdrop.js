@@ -1,19 +1,7 @@
-/**
- * The page's backdrop (src/render/backdrop.js): its images in a fixed layer under the sections,
- * driven by the page's scroll from its top to its bottom (one ScrollTrigger).
- *   scroll  a strip of them (down or across) moves by its length less one screen: the first in
- *           view at the top, the last fully in view at the end
- *   fade    stacked; each has an equal share of the page; at the end of a share the next one
- *           fades in (directly, or the current out to black, then the next in). scrub: the fades
- *           follow the scroll; else each plays as a short timed fade once its point is passed.
- *           parallax: a slow zoom and drift over the whole page
- * Reduced motion: no movement, each image shows in its share and changes at once.
- * el: the layer (in #backdrop). Returns its cleanup (or null without a backdrop).
- */
 import { gsap, ScrollTrigger, reducedMotion } from '../lib/env.js';
 
-const FADE = 0.8; // s, a timed fade (half of it each way through black)
-const SPAN = 0.5; // of a share, a scrubbed fade
+const FADE = 0.8;
+const SPAN = 0.5;
 
 export function backdrop(el) {
   if (!el) return null;
@@ -21,13 +9,12 @@ export function backdrop(el) {
   try {
     opts = JSON.parse(el.dataset.backdrop || '{}');
   } catch {
-    /* none */
+    // not JSON: no backdrop options
   }
   const track = el.querySelector('.backdrop__track');
   const images = [...el.querySelectorAll('.backdrop__image')];
   const imgs = images.map((p) => p.querySelector('img'));
   const n = images.length;
-  // the rest load once the page is idle (lazy ones far down the strip would show late)
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
   const load = idle(() => imgs.forEach((im) => im && (im.loading = 'eager')));
   imgs.forEach((im) => {
@@ -50,7 +37,6 @@ export function backdrop(el) {
       );
       return;
     }
-    // fade (and scroll with reduced motion: an image per share, changed at once)
     const black = opts.effect === 'fade' && opts.through === 'black';
     gsap.set(images, { autoAlpha: (i) => (i === 0 ? 1 : 0) });
     if (opts.parallax && !still)
@@ -61,9 +47,8 @@ export function backdrop(el) {
       );
     if (n < 2) return;
     if (opts.scrub && !still && opts.effect === 'fade') {
-      // one timeline over the page: 1 per share; fade k at the end of share k-1
       const tl = gsap.timeline({ scrollTrigger: { ...whole, scrub: true } });
-      tl.set({}, {}, n); // its length: n shares
+      tl.set({}, {}, n);
       for (let k = 1; k < n; k++) {
         const at = k - SPAN / 2;
         if (black) {
@@ -76,7 +61,6 @@ export function backdrop(el) {
       }
       return;
     }
-    // timed (or at once): the image of the share the scroll is in
     let now = 0;
     let tl = null;
     const show = (k) => {

@@ -1,5 +1,3 @@
-/** Small page behaviours: image fade-in. */
-
 export function imageFade(view) {
   view.querySelectorAll('img').forEach((img) => {
     const done = () => img.classList.add('is-loaded');

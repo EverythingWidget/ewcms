@@ -1,9 +1,3 @@
-/**
- * Tiny SPA router on top of prerendered pages.
- * Internal link clicks fetch the target's static HTML, swap <main data-router-view>
- * with a GSAP page transition, update title/meta/history and re-mount animations.
- * Without JS (or on any error) links are plain links to real HTML files.
- */
 import { gsap, reducedMotion } from './lib/env.js';
 import { transitions } from './anim/engine.js';
 import { normalizeCurtain, curtainPlan, curtainFor } from './anim/curtain.js';
@@ -15,47 +9,29 @@ import { nextNav, queueNav } from './lib/nav-queue.js';
 
 const cache = new Map();
 let busy = false;
-/** Language codes, default language first (#site-languages). Empty on a one-language site. */
 let languages = [];
-let queued = null; // { url, push }: the next navigation (lib/nav-queue.js)
-let running = null; // the URL of the one that runs
+let queued = null;
+let running = null;
 let hooks = { mount: () => {}, unmount: () => {} };
 
 const normalize = (pathname) =>
   pathname.endsWith('/') || pathname.endsWith('.html') ? pathname : pathname + '/';
 
-/**
- * Pages with their own curtain or none ({ "/about/": { mode: 'off' } }), prerendered into
- * every page as #page-curtains (src/render/shell/layout.js). The router needs the
- * destination's curtain before its HTML arrives, so it is known up front.
- */
 let pageCurtains = {};
 
-/** The editor's preview passes the draft list (src/editor/preview-sync.js calls it through the bridge; src/client/main.js exposes it). */
 export function setPageCurtains(map) {
   pageCurtains = map || {};
 }
 
-/**
- * Curtain timings for navigating to `pathname`: the page's own, the global one from
- * content/animations.json transitions.page.curtain, or null for none
- * (see anim/curtain.js). Read on every navigation, so edits pushed by the editor apply
- * to the next transition.
- */
 const curtainCfg = (pathname = location.pathname) =>
   normalizeCurtain(curtainFor(pageCurtains[normalize(pathname)], transitions.page?.curtain));
 
-/** Label for the curtain: data-curtain on the incoming view, else document title. Empty string = no text. */
 function curtainLabel(incoming, doc) {
   if (incoming && incoming.hasAttribute('data-curtain'))
     return incoming.getAttribute('data-curtain') ?? '';
   return doc.title.split('|')[0].trim();
 }
 
-/**
- * The editor's preview (dev): its pages carry ?draft=<session> (the editor tab's unsaved edits,
- * src/editor/server/editor-server.mjs draftOp); every page it opens keeps it. Never on the public site.
- */
 const draftOf = () => new URLSearchParams(location.search).get('draft');
 function keepDraft(url) {
   const d = draftOf();
@@ -64,11 +40,6 @@ function keepDraft(url) {
   return url;
 }
 
-/**
- * A page's HTML, fetched once: { text, redirected, url } (url: where the fetch ended, when the
- * server redirected it). A redirected page is cached under its final path too, so a link
- * or prefetch there reuses it.
- */
 function getPage(pathname) {
   const key = normalize(pathname);
   if (!cache.has(key)) {
@@ -111,21 +82,9 @@ function isRoutable(a, e) {
   return url;
 }
 
-/** Resolves once timeline `tl` reaches `pos` (immediately if it already has). */
 const until = (tl, pos) =>
   pos <= tl.time() + 1e-3 ? Promise.resolve() : new Promise((r) => tl.call(r, null, pos));
 
-/**
- * The curtain sequence, on one explicit timeline (times from anim/curtain.js curtainPlan):
- *   0                curtain starts coming in (and the old view leaves)
- *   plan.textIn[0]       text-in starts
- *   plan.textOut[0]      text-out starts (gap after text-in is stay)
- *   plan.curtainOut[0]   curtain starts leaving (never before it is fully closed)
- *
- * `ready` resolves to { label, swap } once the next page is loaded. swap() runs as soon as
- * the curtain is fully closed and returns the new view. If the page arrives after the text
- * should have started, the text and everything after it wait for it instead of skipping.
- */
 async function runCurtain(cc, { leaveView = null, ready, onMount }) {
   const t = transitions.page;
   const c = document.querySelector('.curtain');
@@ -192,17 +151,11 @@ async function runCurtain(cc, { leaveView = null, ready, onMount }) {
       Math.max(tl.time(), outAt + outDur - 0.6),
     );
   }
-  // Mount the page's animations just before the curtain starts leaving.
   await until(tl, Math.max(swapAt, outAt - 0.2));
   onMount?.(view);
   await tl;
 }
 
-/**
- * Editor preview (dev only): play the curtain over the current page without navigating,
- * with the current page's curtain text and `curtain` (raw, as in the JSON), else the page's
- * own timings. Nothing when that curtain is off.
- */
 export function replayCurtain(label, curtain) {
   const cc = curtain === undefined ? curtainCfg() : normalizeCurtain(curtain);
   if (!cc || busy) return Promise.resolve(false);
@@ -221,11 +174,6 @@ function parsePage({ text }) {
   return { doc, incoming, label: curtainLabel(incoming, doc) };
 }
 
-/**
- * Replace the old view with the new page's view and update history/head. Returns the new view.
- * `url`: where the navigation ended (a redirect's target): the address bar shows it, also on
- * back/forward (replaced, not pushed), so the page's hash and scroll read the real URL.
- */
 function swapView(oldView, { doc, incoming }, url, push) {
   hooks.unmount(oldView);
   document.documentElement.classList.add('anim-pending');
@@ -272,7 +220,6 @@ export async function navigate(href, { push = true } = {}) {
   const reduced = reducedMotion();
   const cc = reduced ? null : curtainCfg(url.pathname);
   try {
-    // the page, and where it ends: the URL asked for, or a redirect's (else a full load)
     const ready = getPage(url.pathname).then((res) => {
       const to = finalUrl(url, res);
       if (!to) throw new Error(`redirected off the site: ${res.url}`);
@@ -304,14 +251,11 @@ export async function navigate(href, { push = true } = {}) {
             ease: t.enter.ease,
             clearProps: 'transform,opacity,visibility',
           });
-      // Mount animations while the new view fades in.
       await new Promise((r) => setTimeout(r, reduced ? 0 : 450));
       mountView(view);
       await tl;
     }
-    // Screen readers and keyboards go on from the new page, not from the link that was
-    // clicked (after the transition: a hidden view can't take focus). Only when the page has
-    // focus: the editor's preview doesn't take it from the editor.
+    // move focus to the new view only while this document is focused, so the editor preview does not steal it
     if (document.hasFocus())
       document.querySelector('[data-router-view]')?.focus({ preventScroll: true });
   } catch (err) {
@@ -353,7 +297,7 @@ export function initRouter(h) {
     const a = e.target.closest?.('a[href]');
     const url = isRoutable(a, e);
     if (!url) return;
-    // another language: the header, footer and <html lang> are that page's, so load it whole
+    // a full load: the header, footer and html lang belong to the other language
     if (crossesLanguage(location.pathname, url.pathname, languages)) return;
     e.preventDefault();
     if (normalize(url.pathname) === normalize(location.pathname)) {
@@ -367,7 +311,6 @@ export function initRouter(h) {
     navigate(url.href);
   });
 
-  // Prefetch on hover / touch start.
   const prefetch = (e) => {
     const url = isRoutable(e.target.closest?.('a[href]'));
     if (
