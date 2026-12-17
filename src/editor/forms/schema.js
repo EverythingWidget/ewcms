@@ -107,6 +107,7 @@ function configField(c, root, base) {
     label: c.label ?? labelOf(c.key),
     type: c.type || 'text',
     ...pick(c, ['options', 'default', 'help', 'empty']),
+    ...(c.type === 'seg' && c.default !== undefined ? { unset: c.default } : {}),
     ...hintsOf(c),
   };
 }
