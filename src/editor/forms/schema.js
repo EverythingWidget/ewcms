@@ -47,7 +47,8 @@ export function formFields(schema) {
  */
 export function normalizeFormSchema(schema) {
   const declared = Array.isArray(schema?.tabs) ? schema.tabs : [];
-  const { tabs: _drop, ...rest } = schema || {};
+  const rest = { ...(schema || {}) };
+  delete rest.tabs;
   const fields =
     declared.length === 1 && !schema?.fields ? declared[0]?.fields || [] : schema?.fields || [];
   return { ...rest, fields, tabs: formTabs(schema) };
