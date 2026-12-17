@@ -282,6 +282,22 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
 - ~~**Tokens.**~~ Z-indexes are the `--z-*` tokens; durations are `--dur-fast` (0.2s),
   `--dur-base` (0.3s) and `--dur-slow` (0.5s) in `_tokens.scss`. Hex only in `_tokens.scss`.
 
+## Editor forms (#170)
+
+A **form** is a set of fields that edits one thing and saves it to content. It says its fields
+and whether it is `inline`, `popup` or `dialog`; it does not say where it is drawn. Use the one
+component for each way it is drawn:
+
+- **`inline`**: no window of its own; drawn in the screen already open (the right sidebar panel).
+  Its fields are `Field` and the controls above.
+- **`popup`**: a small floating window beside the preview that does not block: `SettingsPopup`
+  (see above). It can have an optional corresponding element, with a line drawn between them
+  (`PopupConnector`).
+- **`dialog`**: a window that blocks the editor: the dialog stack and `Dialog` (see above).
+
+`inline`, `popup` and `dialog` are not URL params; `form` in the URL is the open form. Which form
+is which is in "Editor forms" in [editor.md](editor.md).
+
 ## Glossary
 
 Theme: the site's whole look. Palette: its 5 colors. Roles: the 11 jobs a color does. Role colors: one mapping of the 11 roles to colors; the site and each section or header pick one. Embed frame: the one lazy iframe that Map, Video and Embed share. Synced section: one section shown on many pages (content/en/synced/), a locked Card on a page, edited in its own view; Add section uses WidgetsDialog (title, crumb, hint, `thumbs: false`).

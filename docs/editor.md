@@ -270,6 +270,52 @@ section operations their own files. The editor markers (`data-edit`, `data-edit-
 `data-edit-inline`, `data-sec`, `data-widget`, `data-curtain-edit`) are rendered only by the
 dev server (`renderRoute(route, content, { editable })`).
 
+## Editor forms (#170)
+
+The decided inventory of the editor's forms, in the vocabulary of #169. A **form** is a set of
+fields that edits one thing and saves it to content. It is drawn as `inline` (no window of its
+own, in the screen already open), a `popup` (a small floating window beside the preview that
+does not block) or a `dialog` (a window that blocks the editor). These three say how a form is
+drawn; they are not URL params. `form` in the URL is the open form, down to a tab and a field.
+This is the decided plan (#171–#176 build it); the tables above say what the editor does today.
+
+The language comes from the page path prefix (`/nl/about/?edit&at=page&form=pag-lyos`), never a
+separate `lang` param. The editor resolves `wdg-`, `sec-` and `pag-` ids within that language.
+
+A named form opens by a fixed name:
+
+| Form | `form` | Tabs | Shown as (decided) |
+|---|---|---|---|
+| Color | `color` | | |
+| Typography | `typography` | | |
+| Layout | `layout` | | |
+| Site settings | `site-settings` | | `dialog`, moved out of the sidebar |
+| Animations | `animations` | | |
+| Header | `header` | Menu, Elements, Style | `inline` |
+
+If the thing has an id, its form uses that id. Source items and media images are the exception.
+
+| Form | `form` | Shown as (decided) |
+|---|---|---|
+| Widget | `wdg-ab7l/content` (Content is the default tab) | |
+| Section | `sec-ud3l/layout` (Layout is the default tab) | |
+| Page settings | `pag-lyos` (not `page-settings`) | |
+| Page style | `pag-lyos/style` | `inline` |
+| Page motion | `pag-lyos/motion` | `inline` |
+| Menu item | `mn-about` | |
+| Item template | `tpl-pers` | |
+| Synced section | `sy-…` | |
+| Source item | `source/people/noor-vermeer` (not the item id alone) | `inline` |
+| Media image | `media/<key>` | |
+
+Opening Media itself stays `at=media`.
+
+Not forms: the Pages list, the Templates list, the Sections list, the Footer, Media and Sources
+(Media and Sources are areas, so they open under `at`).
+
+The Templates list stays `inline` in the right sidebar. Forms whose surface is still open from
+the #170 review are not listed here until Eeliya decides them.
+
 ## Save and Publish
 
 - **Content checks** (`src/render/validate.js`): broken JSON stops the build and the dev server
