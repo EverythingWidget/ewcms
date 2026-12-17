@@ -22,7 +22,8 @@
    * section's Layout and Style); the schema keeps their fields, so it stays complete (#171).
    * group: what the field loop knows about the form besides its fields (a widget's id and place).
    * bindings, lead: what the field loop takes for a widget's Content (property pickers, its source).
-   * label, icon, iconTitle, focus: a popup's head, as SettingsPopup takes them.
+   * label, icon, iconTitle, focus, showLocate: a popup's head, as SettingsPopup takes them (a menu
+   * item's popup has no Locate: it is no element of the preview).
    * tabsClass: a class for the tab bar.
    * halves: an inline form's half-width fields (half: true, in pairs) sit side by side.
    * onsave: an optional save hook (#173 Part 4b), told which field is done when its typed value
@@ -53,6 +54,7 @@
     icon = undefined,
     iconTitle = '',
     focus = undefined,
+    showLocate = true,
     tabsClass = '',
     onsave = undefined,
     halves = false,
@@ -137,6 +139,7 @@
     {icon}
     {iconTitle}
     {focus}
+    {showLocate}
     {bridge}
     {popup}
     {onclose}

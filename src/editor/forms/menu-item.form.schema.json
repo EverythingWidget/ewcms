@@ -1,0 +1,7 @@
+{
+  "id": "menu-item",
+  "title": "Menu item",
+  "save": "header.json",
+  "surface": "popup",
+  "fields": []
+}

@@ -51,6 +51,9 @@ export const ui = $state({
   colorFormat: 'hex',
   // the open form's path, with its selected tab when the form has two or more (#173 Part 2)
   form: '',
+  // the open Menu item popup (#175 Part 3): its place in header.json's menu, '1' or '1.0' (a
+  // dropdown's link); null when closed. Its form (form=mn-…) is told in the URL from ui.form
+  menuItem: null,
 });
 
 export function previewClicks() {
@@ -143,6 +146,15 @@ export function openSectionPopup(id) {
 
 export function closeSectionPopup() {
   ui.section = null;
+}
+
+/** Opens a Menu item's popup by its place in the menu: [1] or [1, 0] (a dropdown's link), or '1.0'. */
+export function openMenuItem(path) {
+  ui.menuItem = Array.isArray(path) ? path.join('.') : path || null;
+}
+
+export function closeMenuItem() {
+  ui.menuItem = null;
 }
 
 export function openCustomCode(slot) {

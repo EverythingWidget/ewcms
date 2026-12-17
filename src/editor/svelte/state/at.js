@@ -14,7 +14,7 @@
 // writes the ui state; the clicks and this go through the same ui fields, so a URL and a click
 // can't end in different states.
 import { AREAS, areaOf } from '../../areas.js';
-import { ui, selectWidgets, openPopup, openSectionPopup } from './ui.svelte.js';
+import { ui, selectWidgets, openPopup, openSectionPopup, openMenuItem } from './ui.svelte.js';
 import { URL_DIALOGS } from '../dialogs/dialogs.svelte.js';
 
 const encode = (s) => encodeURIComponent(s);
@@ -112,14 +112,31 @@ export function openDialogForm(form, live) {
   return !!entry?.open && entry.open(entry.fromForm(form), live) !== false;
 }
 
-/** Opens the popup that draws a resolved widget or section form, on its row or card; ui.form keeps its path and tab; false for another form (#174). */
+// a menu item's place in the menu from its parts in header.json: ['header', 1, 'children', 0] is [1, 0]
+function menuPlace(base) {
+  if (base?.[0] !== 'header') return null;
+  const nums = base.filter((p) => typeof p === 'number');
+  return nums.length && nums.length <= 2 ? nums : null;
+}
+
+/**
+ * Opens the popup that draws a resolved widget, section or menu item form, on its row or card;
+ * ui.form keeps its path and tab; false for another form (#174). A menu item's popup is on its
+ * row in Header › Menu, so that opens first (#175 Part 3).
+ */
 export function openPopupForm(form) {
   const t = form?.target;
   if (t?.kind === 'widget') {
     selectWidgets([t.id]);
     openPopup();
   } else if (t?.kind === 'section') openSectionPopup(t.id);
-  else return false;
+  else if (t?.kind === 'menu-item') {
+    const place = menuPlace(t.base);
+    const header = hostOf({ target: { kind: 'named', name: 'header' } });
+    if (!place || !header) return false;
+    applyPlace(header);
+    openMenuItem(place);
+  } else return false;
   return true;
 }
 

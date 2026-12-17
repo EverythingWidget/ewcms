@@ -4,6 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
+import { resolveForm } from '../src/editor/forms/resolve.js';
 
 let HeaderPart;
 let mount;
@@ -175,4 +176,55 @@ test('+ on a top row adds a link inside it and opens it; remove takes the link o
     ['mn-peop'],
   );
   unmount(f.app);
+});
+
+// #175 Part 3: the Menu item popup is a form: its id is the URL's form, and a form link opens it
+const esc = (el) => {
+  const e = new window.Event('keydown', { bubbles: true, cancelable: true });
+  e.key = 'Escape';
+  el.dispatchEvent(e);
+};
+
+test('a menu item popup is the open form (form=mn-…), with no Locate; Esc closes it and the form', () => {
+  const f = setup();
+  f.fire(f.rowOf('People').querySelector('.page-row__open'), 'dblclick');
+  assert.equal(ui.form, 'mn-peop');
+  const pop = document.querySelector('.settings-popup');
+  assert.equal(pop.querySelector('[aria-label="Show it in the preview"]'), null);
+  esc(pop);
+  flushSync();
+  assert.equal(document.querySelector('.settings-popup'), null);
+  assert.equal(ui.menuItem, null);
+  assert.equal(ui.form, '');
+  unmount(f.app);
+});
+
+test("a form=mn-… link opens Header › Menu and that link's popup, a dropdown link too", async () => {
+  const { openPopupForm } = await loadModule('at.js');
+  ui.panel = 'areas';
+  const form = resolveForm('mn-plac', { content: { 'header.json': { version: 1, header: MENU } } });
+  assert.equal(openPopupForm(form), true);
+  assert.equal(ui.panel, 'header');
+  assert.equal(ui.sections.headertab, 'menu');
+  const f = setup();
+  const pop = document.querySelector('.settings-popup');
+  assert.equal(pop.querySelector('.settings-popup__name').textContent, 'Places');
+  assert.ok(f.rowOf('Places').classList.contains('is-selected'));
+  assert.equal(ui.form, 'mn-plac');
+  unmount(f.app);
+  assert.equal(ui.menuItem, null, 'leaving the Header closes it');
+});
+
+test('an old menu item with no id opens its popup but stays out of the URL', () => {
+  MENU.push({ href: '/old/' });
+  try {
+    ui.form = '';
+    const f = setup();
+    f.fire(f.rowOf('(no label)').querySelector('.page-row__open'), 'dblclick');
+    assert.ok(document.querySelector('.settings-popup'), 'its popup');
+    assert.equal(ui.form, '');
+    unmount(f.app);
+  } finally {
+    MENU.pop();
+  }
 });

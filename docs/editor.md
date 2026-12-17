@@ -315,9 +315,9 @@ If the thing has an id, its form uses that id. Source items and media images are
 | Page settings | `pag-lyos` (not `page-settings`) | `dialog` |
 | Page style | `pag-lyos/style` | `inline` |
 | Page motion | `pag-lyos/motion` | `inline` |
-| Menu item | `mn-about` | `popup` |
+| Menu item | `mn-about` (an old item with no id has none until it is first edited) | `popup` |
 | Template settings | `tpl-pers` | `dialog` |
-| Synced section settings | `sy-…` | `dialog` |
+| Synced section settings (reserved: no such dialog yet; it gets its own ticket) | `sy-…` | `dialog` |
 | Source item | `source/people/noor-vermeer` (not the item id alone) | `inline` |
 | Media image | `media/<key>` | |
 

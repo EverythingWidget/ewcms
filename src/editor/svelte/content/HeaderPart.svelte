@@ -4,11 +4,14 @@
   import LinkField from '../fields/LinkField.svelte';
   import Button from '../controls/Button.svelte';
   import PageRow from './PageRow.svelte';
-  import SettingsPopup from '../controls/SettingsPopup.svelte';
+  import Form from '../fields/Form.svelte';
+  import { readFormSchema } from '../../forms/schema.js';
+  import menuItemSchema from '../../forms/menu-item.form.schema.json';
+  import { onDestroy } from 'svelte';
   import { createPopup } from '../../widget-popup.js';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
-  import { ui } from '../state/ui.svelte.js';
+  import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';
   import { HEADER, LANG_HEADER, LANG_SITE, STRINGS, THEME } from '../../../render/files.js';
   import { newId } from '../../../render/layout/ids.js';
   import { menuIds } from '../../lib/pages.js';
@@ -138,7 +141,9 @@
     return entry.children?.length ? 'No page of its own · opens a dropdown' : '';
   }
 
-  let open = $state(null);
+  // the open Menu item popup is shared (ui.menuItem), so a form=mn-… link opens it (#175 Part 3)
+  const open = $derived(ui.menuItem);
+  onDestroy(closeMenuItem);
   const popup = createPopup();
   const keyOf = (path) => path.join('.');
   const openPath = $derived(open ? open.split('.').map(Number) : []);
@@ -148,6 +153,17 @@
     const top = listOf()[i];
     return j === undefined ? top : top?.children?.[j];
   });
+  // the Menu item form (option b): the declared schema is the shell, the link's fields its children;
+  // its id is the item's (form=mn-…), and an old item with no id stays out of the URL (transient)
+  const MENU_ITEM = readFormSchema(menuItemSchema);
+  const itemForm = $derived(
+    openEntry && {
+      ...MENU_ITEM,
+      id: openEntry.id || MENU_ITEM.id,
+      title: nameOf(openEntry),
+      element: 'menu-link:' + open,
+    },
+  );
   const rowEl = () =>
     document.querySelector(`[data-popup-source="menu-link:${CSS.escape(open ?? '')}"]`);
 
@@ -155,10 +171,10 @@
     const list = listOf();
     const at = path.length ? [path[0], list[path[0]].children?.length ?? 0] : [list.length];
     add(path);
-    open = keyOf(at);
+    openMenuItem(at);
   }
   function removeLink(path) {
-    open = null;
+    closeMenuItem();
     remove(path);
     undoToast(live.store, 'Menu item removed');
   }
@@ -169,7 +185,7 @@
     lists: () => [rowsOf(dragList, '.header-part__node')],
     shape: () => JSON.stringify(listOf().map((it) => it.children?.length ?? 0)),
     ondrop: (d) => {
-      open = null;
+      closeMenuItem();
       move(dragParent === null ? [d.j] : [dragParent, d.j], d.over.to);
     },
     grabbing: true,
@@ -296,8 +312,8 @@
     pathMuted={!entry.page && !entry.href}
     home={!!entry.page && routeOfEntry(entry)?.path === '/'}
     openTitle="{nameOf(entry)} · double click: its settings"
-    onopen={(e) => e.detail === 0 && (open = keyOf(path))}
-    ondblopen={() => (open = keyOf(path))}
+    onopen={(e) => e.detail === 0 && openMenuItem(path)}
+    ondblopen={() => openMenuItem(path)}
     lead="grip"
     leadLabel="Move {nameOf(entry)} (drag)"
     leadTitle="Drag to reorder"
@@ -387,20 +403,21 @@
   </div>
 
   {#if open && openEntry}
-    <SettingsPopup
+    <Form
+      schema={itemForm}
+      {live}
       tone="page"
-      id="menu-link:{open}"
-      title={nameOf(openEntry)}
       icon="bars"
       iconTitle="Menu link"
       showLocate={false}
+      transient={!openEntry?.id}
       {popup}
-      onclose={() => (open = null)}
+      onclose={closeMenuItem}
       card={rowEl}
       focus={() => rowEl()?.querySelector('.page-row__open')}
     >
       <div class="fields">{@render fields(openEntry, openPath)}</div>
-    </SettingsPopup>
+    </Form>
   {/if}
 {:else if tab === 'style'}
   <Hint>The header on every page. Its height is rows of the grid.</Hint>
