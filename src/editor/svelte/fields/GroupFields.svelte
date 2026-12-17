@@ -216,7 +216,8 @@
     <Field
       edit="{g.file}#{c.ptr}"
       label={c.label}
-      type={c.type === 'boolean' ? 'boolean' : 'select'}
+      type={c.type === 'boolean' ? 'boolean' : c.type === 'seg' ? 'seg' : 'select'}
+      unset={c.default}
       value={c.type === 'boolean' ? !!value : (value ?? '')}
       options={c.options ?? []}
       unsaved={live.changed(g.file, c.ptr)}

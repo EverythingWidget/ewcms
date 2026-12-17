@@ -495,7 +495,6 @@
   .color-element__role {
     @include stack(var(--space-1));
     position: relative;
-    padding-left: var(--space-3);
   }
 
   .color-element__role-name {
@@ -761,11 +760,11 @@
 
   .color-element__fold-body {
     @include stack(var(--space-2));
-    padding: 0 0 var(--space-2) var(--space-3);
+    padding: 0 0 var(--space-2);
   }
 
   .color-element__smart {
-    padding: var(--space-2) 0 0 var(--space-3);
+    padding: var(--space-2) 0 0;
   }
 
   .color-element__smart-row {

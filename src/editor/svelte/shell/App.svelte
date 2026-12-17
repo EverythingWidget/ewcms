@@ -277,12 +277,14 @@
     min-height: 0;
     border: 2px solid transparent;
     border-radius: 0;
+    place-self: center;
     box-shadow:
       0 0 0 1px var(--c-fill-active),
       0 30px 80px -30px var(--c-scrim);
     transition:
       width var(--dur-slow) var(--ease-out),
-      height var(--dur-slow) var(--ease-out);
+      height var(--dur-slow) var(--ease-out),
+      border-radius var(--dur-slow) var(--ease-out);
     background: var(--c-bg-site);
     &.is-edit {
       border-color: var(--white);
@@ -295,7 +297,6 @@
   .app__stage.is-phone .app__frame {
     width: 392px;
     height: min(844px, 100%);
-    place-self: center;
     border-radius: var(--radius-3xl);
   }
 

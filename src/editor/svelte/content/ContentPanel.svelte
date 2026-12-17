@@ -163,8 +163,11 @@
         (section?.widgets || []).map((widget) => widget.id),
         { phoneToo: ownPhoneLayoutOf(section) },
       );
-      selectWidgets([addWidget(live.store, file, at, type, measured).id]);
+      const id = addWidget(live.store, file, at, type, measured).id;
+      selectWidgets([id]);
       autoPopup();
+      await hooks.settled();
+      hooks.reveal(id);
       // the picker's search must not keep the keys: Enter starts Edit text
       bridge?.doc?.defaultView?.focus();
     });
