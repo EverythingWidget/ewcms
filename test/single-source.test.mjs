@@ -258,6 +258,7 @@ const RAW_BUTTON_ALLOW = {
   'animations/EntranceCurtain.svelte': 'the disclosure toggle, like Collapsible',
   'content/PageHead.svelte': 'crumbs and the preview picker (unique typography chrome, not a generic action)',
   'dialogs/ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
+  'shell/Breadcrumb.svelte': 'breadcrumb path links, same crumb chrome as PageHead',
   'animations/MotionElements.svelte': 'list rows and a 16px field-style reset',
 };
 
