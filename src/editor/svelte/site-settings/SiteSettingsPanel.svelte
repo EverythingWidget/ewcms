@@ -63,7 +63,7 @@
   used as written. (empty: the <b>Site name</b>) Home’s own Title (its page settings) wins over
   both.{/snippet}
 
-<Form schema={SCHEMA} {live} name="siteSettings" {tab} ontab={openSiteSettings} transient>
+<Form schema={SCHEMA} {live} name="siteSettings" size="l" {tab} ontab={openSiteSettings} transient>
   {#snippet children(open)}
     {#if open === 'general'}
       <Hint>

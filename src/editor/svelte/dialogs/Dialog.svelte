@@ -23,6 +23,8 @@
     onclose = null,
     onsubmit = null,
     children,
+    nav = undefined,
+    side = false,
     note,
     actions,
     ...rest
@@ -47,7 +49,13 @@
 </script>
 
 <dialog
-  class={['dialog__box', `dialog__box--${size}`, cls]}
+  class={[
+    'dialog__box',
+    `dialog__box--${size}`,
+    nav && 'dialog__box--tabbed',
+    nav && side && 'dialog__box--side',
+    cls,
+  ]}
   aria-label={label ?? title}
   bind:this={dialog}
   oncancel={forced ? (e) => e.preventDefault() : undefined}
@@ -68,6 +76,7 @@
         <ExplorerHead {title} {icon} {crumbs} {sep} {back} {onback} onclose={close} />
       </div>
     {/if}
+    {#if nav}<div class="dialog__nav">{@render nav()}</div>{/if}
     <div class={['dialog__body', flush && 'dialog__body--flush']}>{@render children?.()}</div>
     {#if note || actions}
       <footer class="dialog__foot">
@@ -93,29 +102,67 @@
   }
 
   .dialog__box--m {
-    --dialog-width: 520px;
+    --dialog-width: 680px;
   }
 
   .dialog__box--l {
     --dialog-width: 1040px;
   }
 
+  .dialog__box--tabbed {
+    height: min(var(--dialog-height, 640px), calc(100vh - 64px));
+  }
+
+  .dialog__box--l.dialog__box--tabbed {
+    --dialog-height: 720px;
+  }
+
   .dialog__inner {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template:
+      'head' auto
+      'body' minmax(0, 1fr)
+      'foot' auto / minmax(0, 1fr);
     height: 100%;
     max-height: inherit;
     min-height: 0;
   }
 
+  .dialog__box--tabbed .dialog__inner {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head' 'nav' 'body' 'foot';
+  }
+
+  .dialog__box--side .dialog__inner {
+    grid-template:
+      'head head' auto
+      'nav body' minmax(0, 1fr)
+      'foot foot' auto / 200px minmax(0, 1fr);
+  }
+
   .dialog__head {
-    grid-row: 1;
+    grid-area: head;
+  }
+
+  .dialog__nav {
+    grid-area: nav;
+    min-width: 0;
+    padding: 0 var(--space-5);
+  }
+
+  .dialog__box--side .dialog__nav {
+    min-height: 0;
+    padding: var(--space-3) 0;
+    overflow: auto;
+    box-shadow: inset -1px 0 0 var(--c-tab-line);
   }
 
   .dialog__body {
-    grid-row: 2;
+    grid-area: body;
     @include stack(var(--space-3));
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
+    min-width: 0;
     min-height: 0;
     padding: var(--space-4) var(--space-5) var(--space-5);
     overflow: auto;
@@ -130,7 +177,7 @@
   }
 
   .dialog__foot {
-    grid-row: 3;
+    grid-area: foot;
     @include row(var(--space-3));
     justify-content: flex-end;
     height: 56px;

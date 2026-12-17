@@ -35,6 +35,7 @@
     onsave = undefined,
     halves = false,
     transient = false,
+    size = 'm',
   } = $props();
 
   const form = $derived(normalizeFormSchema(schema));
@@ -78,16 +79,20 @@
   const element = $derived(surface === 'popup' ? form.element || '' : '');
 </script>
 
-{#snippet body()}
-  {#if tabs.length}
-    <Tabs
-      class={tabsClass}
-      tabs={tabs.map((t) => [t.id, t.label])}
-      value={openTab}
-      onpick={pickTab}
-      label={form.title}
-    />
-  {/if}
+{#snippet tabBar(orientation = 'horizontal')}
+  <Tabs
+    class={tabsClass}
+    tabs={tabs.map((t) => [t.id, t.label])}
+    value={openTab}
+    onpick={pickTab}
+    label={form.title}
+    {orientation}
+  />
+{/snippet}
+
+{#snippet nav()}{@render tabBar(size === 'l' ? 'vertical' : 'horizontal')}{/snippet}
+
+{#snippet fieldsOf()}
   {#if loop}<GroupFields
       {g}
       {live}
@@ -101,9 +106,21 @@
   {@render children?.(openTab)}
 {/snippet}
 
+{#snippet body()}
+  {#if tabs.length}{@render tabBar()}{/if}
+  {@render fieldsOf()}
+{/snippet}
+
 {#if surface === 'dialog'}
-  <Dialog name={name ?? form.id} title={form.title} {onclose}>
-    {@render body()}
+  <Dialog
+    name={name ?? form.id}
+    title={form.title}
+    {size}
+    {onclose}
+    nav={tabs.length ? nav : undefined}
+    side={size === 'l'}
+  >
+    {@render fieldsOf()}
   </Dialog>
 {:else if surface === 'popup'}
   <SettingsPopup

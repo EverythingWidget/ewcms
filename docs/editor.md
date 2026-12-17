@@ -301,7 +301,7 @@ A named form opens by a fixed name:
 | Color | `color` | | |
 | Typography | `typography` | | |
 | Layout | `layout` | | |
-| Site settings | `site-settings` | `general`, `seo`, `forms`, `redirects`, `images`, `cookies`, `custom-code` | `dialog` (medium), moved out of the sidebar |
+| Site settings | `site-settings` | `general`, `seo`, `forms`, `redirects`, `images`, `cookies`, `custom-code` | `dialog` (large, left tab rail), moved out of the sidebar |
 | Animations | `animations` | | |
 | Add page | `add-page` | | `dialog` |
 | Publish | `publish` | | `dialog` |

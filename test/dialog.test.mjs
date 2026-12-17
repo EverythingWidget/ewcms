@@ -4,8 +4,7 @@ import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 
 after(cleanup);
 
-const FIELDS =
-  'input, textarea, select, button, a[href], [tabindex]:not([tabindex="-1"])';
+const FIELDS = 'input, textarea, select, button, a[href], [tabindex]:not([tabindex="-1"])';
 const proto = Object.getPrototypeOf(document.createElement('dialog'));
 Object.defineProperty(proto, 'open', {
   configurable: true,
@@ -28,7 +27,10 @@ const esc = (dialog) => {
   if (!e.defaultPrevented) dialog.close();
 };
 
-async function mountDialog(props = {}, { body = '<input class="in" />', actions = '', note = '' } = {}) {
+async function mountDialog(
+  props = {},
+  { body = '<input class="in" />', actions = '', note = '' } = {},
+) {
   const { Component, mount, flushSync, createRawSnippet } = await load('Dialog.svelte');
   const stack = await loadModule('dialogs.svelte.js');
   const snip = (html) => createRawSnippet(() => ({ render: () => html }));
@@ -113,14 +115,17 @@ test('focus: on open it goes to the first control of the window, not the ×', as
   m.clean();
 });
 
-test('focus: the window\'s own onopen decides, and it runs once the window is open', async () => {
+test("focus: the window's own onopen decides, and it runs once the window is open", async () => {
   const seen = [];
-  const m = await mountDialog({
-    onopen: (el) => {
-      seen.push(el.hasAttribute('open'));
-      el.querySelector('.second').focus();
+  const m = await mountDialog(
+    {
+      onopen: (el) => {
+        seen.push(el.hasAttribute('open'));
+        el.querySelector('.second').focus();
+      },
     },
-  }, { body: '<input class="first" /><input class="second" />' });
+    { body: '<input class="first" /><input class="second" />' },
+  );
   await m.show();
   assert.deepEqual(seen, [true]);
   assert.equal(document.activeElement, m.dialog.querySelector('.second'));
@@ -140,7 +145,10 @@ test('footer: a note at the start and the buttons at the end; none given, none d
 
 test('form: with onsubmit the body and the footer are one form, and Enter or Submit reaches it', async () => {
   const got = [];
-  const m = await mountDialog({ onsubmit: (e) => got.push(e.type) }, { actions: '<button type="submit">Go</button>' });
+  const m = await mountDialog(
+    { onsubmit: (e) => got.push(e.type) },
+    { actions: '<button type="submit">Go</button>' },
+  );
   const form = m.dialog.querySelector('form');
   assert.ok(form.querySelector('.dialog__body') && form.querySelector('.dialog__foot'));
   const ev = new window.Event('submit', { bubbles: true, cancelable: true });
@@ -180,4 +188,132 @@ test('size: s, m (the default) and l are the box’s modifier', async () => {
     m.clean();
   }
   assert.deepEqual(sizes, { default: 'dialog__box--m', s: 'dialog__box--s', l: 'dialog__box--l' });
+});
+
+globalThis.CSS ??= { escape: (v) => String(v).replace(/[^\w-]/g, (c) => '\\' + c) };
+
+const keydown = (key) => Object.assign(new window.Event('keydown', { bubbles: true }), { key });
+
+async function mountTabs(props) {
+  const { Component, mount, unmount, flushSync } = await load('controls/Tabs.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  const picked = [];
+  const state = { value: props.tabs[0][0] };
+  const app = mount(Component, {
+    target,
+    props: {
+      label: 'T',
+      onpick: (v) => picked.push(v),
+      ...props,
+      get value() {
+        return state.value;
+      },
+    },
+  });
+  flushSync();
+  return { target, picked, done: () => (unmount(app), target.remove()) };
+}
+
+test('Tabs vertical: aria-orientation and ArrowDown / ArrowUp / Home / End move the pick', async () => {
+  const m = await mountTabs({
+    tabs: [
+      ['a', 'A'],
+      ['b', 'B'],
+      ['c', 'C'],
+    ],
+    orientation: 'vertical',
+  });
+  const list = m.target.querySelector('[role="tablist"]');
+  assert.equal(list.getAttribute('aria-orientation'), 'vertical');
+  for (const key of ['ArrowDown', 'ArrowUp', 'End', 'Home', 'ArrowRight']) {
+    list.dispatchEvent(keydown(key));
+  }
+  assert.deepEqual(m.picked, ['b', 'c', 'c', 'a', 'b']);
+  m.done();
+  const h = await mountTabs({
+    tabs: [
+      ['a', 'A'],
+      ['b', 'B'],
+    ],
+  });
+  const row = h.target.querySelector('[role="tablist"]');
+  assert.equal(row.getAttribute('aria-orientation'), 'horizontal');
+  row.dispatchEvent(keydown('ArrowDown'));
+  assert.deepEqual(h.picked, []);
+  h.done();
+});
+
+async function mountTabbedForm(extra = {}) {
+  Object.assign(globalThis, { innerWidth: 1280, innerHeight: 844 });
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.addEventListener ??= () => {};
+  globalThis.removeEventListener ??= () => {};
+  const { Component, mount, unmount, flushSync } = await load('fields/Form.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  const live = { get: () => undefined, changed: () => false, store: { set() {} }, files: {} };
+  const schema = {
+    id: 'tabbed',
+    title: 'Tabbed',
+    save: 'site.json',
+    surface: 'dialog',
+    tabs: [
+      { id: 'one', label: 'One', fields: [{ pointer: '/a', label: 'A', type: 'text' }] },
+      { id: 'two', label: 'Two', fields: [{ pointer: '/b', label: 'B', type: 'text' }] },
+    ],
+  };
+  const app = mount(Component, {
+    target,
+    props: { live, bridge: {}, schema, transient: true, ...extra },
+  });
+  flushSync();
+  return { target, done: () => (unmount(app), flushSync(), target.remove()) };
+}
+
+test('tabbed dialog Form: the tabs sit outside the scrolling body; size l makes them a vertical rail', async () => {
+  const m = await mountTabbedForm();
+  const list = m.target.querySelector('dialog [role="tablist"]');
+  assert.ok(list);
+  assert.equal(list.closest('.dialog__body'), null);
+  assert.ok(m.target.querySelector('.dialog__body input'));
+  assert.equal(list.getAttribute('aria-orientation'), 'horizontal');
+  m.done();
+  const l = await mountTabbedForm({ size: 'l' });
+  const rail = l.target.querySelector('dialog [role="tablist"]');
+  assert.equal(rail.getAttribute('aria-orientation'), 'vertical');
+  assert.equal(rail.closest('.dialog__body'), null);
+  l.done();
+});
+
+test('Site settings opens as the large dialog with its tabs as a vertical rail', async () => {
+  window.Element.prototype.scrollIntoView ??= () => {};
+  Object.assign(globalThis, { innerWidth: 1280, innerHeight: 844 });
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.addEventListener ??= () => {};
+  globalThis.removeEventListener ??= () => {};
+  const { Component, mount, unmount, flushSync } = await load('SiteSettingsPanel.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  const live = {
+    get: () => undefined,
+    changed: () => false,
+    store: { set() {} },
+    files: { 'site.json': {} },
+  };
+  const app = mount(Component, { target, props: { live, actions: [] } });
+  flushSync();
+  const dialog = target.querySelector('dialog');
+  const rail = dialog.querySelector('[role="tablist"]');
+  assert.equal(rail.getAttribute('aria-orientation'), 'vertical');
+  assert.equal(rail.closest('.dialog__body'), null);
+  unmount(app);
+  flushSync();
+  target.remove();
 });
