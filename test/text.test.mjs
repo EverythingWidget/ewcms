@@ -177,3 +177,43 @@ test('text: a typed {name} becomes the chip + Field puts in; {{name} stays text'
   assert.equal(typedProperty(line('no field'), at(0, 8)), null);
   assert.equal(typedProperty(line('{a b}'), at(0, 5)), null);
 });
+
+import {
+  setLineAlign as alignLine,
+  checkBody as check,
+  renderBody as render,
+} from '../src/render/text.js';
+
+test('checkBody accepts center/right or omitted align and rejects others', () => {
+  const line = (extra) => [{ style: 'paragraph', ...extra, text: [{ t: 'Hi' }] }];
+  assert.deepEqual(check(line({})), []);
+  assert.deepEqual(check(line({ align: 'center' })), []);
+  assert.deepEqual(check(line({ align: 'right' })), []);
+  assert.equal(check(line({ align: 'left' })).length, 1);
+  assert.equal(check(line({ align: 'middle' })).length, 1);
+});
+
+test('renderBody emits data-align only for center and right', () => {
+  const html = render([
+    { style: 'paragraph', text: [{ t: 'a' }] },
+    { style: 'heading', align: 'center', text: [{ t: 'b' }] },
+    { style: 'paragraph', align: 'right', text: [{ t: 'c' }] },
+  ]);
+  assert.equal((html.match(/data-align/g) || []).length, 2);
+  assert.match(html, /data-align="center"[^>]*>b</);
+  assert.match(html, /data-align="right"[^>]*>c</);
+});
+
+test('setLineAlign changes only its own line and left removes align', () => {
+  const body = [
+    { style: 'paragraph', text: [{ t: 'a' }] },
+    { style: 'paragraph', align: 'right', text: [{ t: 'b' }] },
+  ];
+  const centred = alignLine(body, 0, 'center');
+  assert.deepEqual(centred, [
+    { style: 'paragraph', align: 'center', text: [{ t: 'a' }] },
+    { style: 'paragraph', align: 'right', text: [{ t: 'b' }] },
+  ]);
+  assert.deepEqual(alignLine(centred, 1, 'left')[1], { style: 'paragraph', text: [{ t: 'b' }] });
+  assert.equal(body[0].align, undefined);
+});

@@ -22,6 +22,8 @@
     lineLength,
     setLink,
     setStyle,
+    alignOf,
+    setLineAlign,
     toggleFit,
     toggleList,
     styleLabel,
@@ -57,6 +59,12 @@
   const style = $derived(rich ? rich.style : widget?.body?.[0]?.style || 'paragraph');
   const canFit = $derived(hasFitWidth(widget?.type));
   const isFit = $derived(!!rich && widget?.body?.[rich.line]?.fit === true);
+  const lineAlign = $derived((rich && alignOf(widget?.body?.[rich.line])) || 'left');
+  const ALIGN_BUTTONS = [
+    ['left', 'Align left'],
+    ['center', 'Align centre'],
+    ['right', 'Align right'],
+  ];
   const bodyRef = $derived(where ? { file: where.file, ptr: `${where.base}/body` } : null);
 
   const track = trackWidget(() => bridge, () => where?.id);
@@ -209,6 +217,7 @@
       return { body: toggleList(body, at.from, at.to, kind), sel: sel || undefined };
     });
   const fitLine = () => rich && apply((body) => ({ body: toggleFit(body, rich.line) }));
+  const alignLine = (a) => rich && apply((body) => ({ body: setLineAlign(body, rich.line, a) }));
   const mark = (m) =>
     apply((body, sel) => (sel ? { body: toggleMark(body, sel.from, sel.to, m) } : null));
 
@@ -429,6 +438,17 @@
             onclick={fitLine}
           />
         {/if}
+        {#each ALIGN_BUTTONS as [a, label] (a)}
+          <Button
+            variant="ghost"
+            icon="align-{a}"
+            class={['widget-toolbar__align', lineAlign === a && 'is-on']}
+            aria-label={label}
+            aria-pressed={lineAlign === a}
+            title="{label}: this line"
+            onclick={() => alignLine(a)}
+          />
+        {/each}
           {@render marksText()}
         {/if}
       </div>
@@ -673,7 +693,8 @@
     flex: none;
   }
 
-  :global(.button.button--ghost.widget-toolbar__fit.is-on) {
+  :global(.button.button--ghost.widget-toolbar__fit.is-on),
+  :global(.button.button--ghost.widget-toolbar__align.is-on) {
     background: var(--c-text);
     color: var(--c-on-light);
   }

@@ -18,15 +18,18 @@ export const tagOf = (style) => LINE_STYLES.find(([s]) => s === style)?.[2] || '
 export const styleLabel = (style) => LINE_STYLES.find(([s]) => s === style)?.[1] || style;
 export const MARKS = ['b', 'i'];
 export const LISTS = ['bullet', 'number'];
-const LINE_KEYS = ['style', 'list', 'fit', 'text'];
+export const ALIGNS = ['center', 'right'];
+const LINE_KEYS = ['style', 'list', 'fit', 'align', 'text'];
 const TEXT_RUN_KEYS = ['t', 'marks', 'link'];
 const PROPERTY_RUN_KEYS = ['property', 'format'];
 const listOf = (line) => (LISTS.includes(line?.list) ? line.list : undefined);
 export const fitOf = (line) => line?.fit === true;
+export const alignOf = (line) => (ALIGNS.includes(line?.align) ? line.align : undefined);
 const withText = (line, text) => ({
   style: line.style,
   ...(listOf(line) ? { list: line.list } : {}),
   ...(fitOf(line) ? { fit: true } : {}),
+  ...(alignOf(line) ? { align: line.align } : {}),
   text,
 });
 
@@ -48,6 +51,8 @@ export function checkBody(body, key = 'body') {
       out.push(`"${at}.list" must be one of ${LISTS.join(', ')}`);
     if (line.fit !== undefined && line.fit !== true)
       out.push(`"${at}.fit" must be true (or left out: the style's size)`);
+    if (line.align !== undefined && !ALIGNS.includes(line.align))
+      out.push(`"${at}.align" must be one of ${ALIGNS.join(', ')} (or left out: left)`);
     if (!Array.isArray(line.text)) return void out.push(`"${at}.text" must be a list of runs`);
     line.text.forEach((r, j) => {
       const rat = `${at}.text.${j}`;
@@ -158,7 +163,12 @@ export function renderBody(
       .join('');
     const hint =
       i === 0 && placeholder && isBlankBody(body) ? ` data-placeholder="${esc(placeholder)}"` : '';
-    const data = (list ? ` data-list="${list}"` : '') + (fitOf(line) ? ' data-fit' : '') + hint;
+    const align = alignOf(line);
+    const data =
+      (list ? ` data-list="${list}"` : '') +
+      (fitOf(line) ? ' data-fit' : '') +
+      (align ? ` data-align="${align}"` : '') +
+      hint;
     const inner = `class="ts ts--${style}" data-line="${style}"${data}${attrs(i, style)}>${runs || '<br>'}`;
     if (editing || !list) {
       if (open) out += `</${open}>`;
@@ -323,6 +333,14 @@ export function toggleFit(body, i) {
   return out;
 }
 
+export function setLineAlign(body, i, align) {
+  const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
+  if (!out[i]) return out;
+  if (ALIGNS.includes(align)) out[i].align = align;
+  else delete out[i].align;
+  return out;
+}
+
 export function toggleList(body, from, to, list) {
   const [s, e] = ordered(from, to);
   const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
@@ -435,6 +453,7 @@ export function splitLine(body, pos) {
     style,
     ...(listOf(line) ? { list: line.list } : {}),
     ...(fitOf(line) && style === line.style ? { fit: true } : {}),
+    ...(alignOf(line) ? { align: line.align } : {}),
     text: tidyRuns(b),
   });
   return out;
@@ -445,6 +464,7 @@ export const tidyBody = (body) =>
     style: STYLE_IDS.includes(l?.style) ? l.style : 'paragraph',
     ...(listOf(l) ? { list: l.list } : {}),
     ...(fitOf(l) ? { fit: true } : {}),
+    ...(alignOf(l) ? { align: l.align } : {}),
     text: tidyRuns(Array.isArray(l?.text) ? l.text : []),
   }));
 

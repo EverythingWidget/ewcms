@@ -230,6 +230,12 @@
   line-height: var(--ts-#{$style}-lh);
   letter-spacing: var(--ts-#{$style}-tr);
 }
+.ts[data-align='center'] {
+  text-align: center;
+}
+.ts[data-align='right'] {
+  text-align: right;
+}
 .ts[data-fit] {
   max-width: none;
   white-space: nowrap;

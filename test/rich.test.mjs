@@ -147,3 +147,12 @@ test("#125: typing over several lines keeps the caret line's style, with its lis
     [{ style: 'title', text: [{ t: 'X' }] }],
   );
 });
+
+test('readBody round-trips data-align and omits align for left', () => {
+  const body = [
+    { style: 'paragraph', text: [{ t: 'left' }] },
+    { style: 'heading', align: 'center', text: [{ t: 'mid' }] },
+    { style: 'paragraph', align: 'right', text: [{ t: 'end' }] },
+  ];
+  assert.deepEqual(readBody(dom(renderBody(body, { editing: true }))), body);
+});

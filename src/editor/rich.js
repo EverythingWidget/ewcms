@@ -15,7 +15,8 @@ export function readBody(root) {
       loose = null;
       const list = n.dataset.list ? { list: n.dataset.list } : {};
       const fit = n.dataset.fit !== undefined ? { fit: true } : {};
-      lines.push({ style: n.dataset.line, ...list, ...fit, text: readRuns(n) });
+      const align = n.dataset.align ? { align: n.dataset.align } : {};
+      lines.push({ style: n.dataset.line, ...list, ...fit, ...align, text: readRuns(n) });
     } else if (n !== root && (n.nodeType === 3 ? n.textContent : true)) {
       if (n.nodeType === 1 && n.tagName === 'BR') continue;
       if (!loose) lines.push((loose = { style: 'paragraph', text: [] }));
@@ -72,12 +73,14 @@ export function styleAfterReplace(body, after, line, caretLine) {
   delete rest.style;
   delete rest.list;
   delete rest.fit;
+  delete rest.align;
   const styled = kept
     ? {
         ...rest,
         style: kept.style,
         ...(kept.list ? { list: kept.list } : {}),
         ...(kept.fit === true ? { fit: true } : {}),
+        ...(kept.align ? { align: kept.align } : {}),
       }
     : { ...rest, style: 'paragraph' };
   return after.map((l, i) => (i === line ? styled : l));
