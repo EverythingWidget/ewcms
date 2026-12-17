@@ -82,7 +82,7 @@ export const text = {
   hint:
     'Type the text in the preview: with the widget picked, just type (or press Enter, or ' +
     'double-click it). Styles, bold, links and Full-width line are in its toolbar.',
-  renderOnChange: ['body'],
+  renderOnChange: ['body', 'config.fill', 'config.opacity', 'config.padding', 'config.radius'],
   config: [
     {
       key: 'fill',
@@ -130,10 +130,9 @@ export const text = {
           ? ' data-anim="page.intro"'
           : '';
     const card = cardStyle(s.config);
-    return html`<div
-      class="text${card ? ' text--card' : ''}"
-      ${card ? ` style="${esc(card)}"` : ''}
-    >
+    return html`<div class="text${card ? ' text--card' : ''}"${
+      card ? ` style="${esc(card)}"` : ''
+    }>
       <div class="text__body" ${widget.ed('body', 'rich', { inline: true })}${names}>
         ${renderBody(body, {
           value,
