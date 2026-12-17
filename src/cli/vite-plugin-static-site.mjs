@@ -131,8 +131,15 @@ function engineAllow(root) {
   } catch {
     // not installed: the editor's icons are missing anyway
   }
-  return [searchForWorkspaceRoot(root), ENGINE, ...fa];
+  const svelte = engineSvelteDir();
+  const hoisted = path.relative(ENGINE, svelte).startsWith('..') ? [svelte] : [];
+  return [searchForWorkspaceRoot(root), ENGINE, ...fa, ...hoisted];
 }
+
+const engineSveltePkg = () =>
+  createRequire(enginePath('package.json')).resolve('svelte/package.json');
+const engineSvelteDir = () => path.dirname(engineSveltePkg());
+const isSvelte = (id) => id === 'svelte' || id.startsWith('svelte/');
 
 export default function staticSite() {
   let config;
@@ -161,9 +168,14 @@ export default function staticSite() {
       widgetsReady = registerSiteWidgets(c.root);
       widgetsReady.catch(() => {});
     },
-    resolveId(id) {
-      if ([EDITOR_CONFIG, SITE_WIDGETS, SITE_WIDGET_CLIENTS].includes(id)) return `\0${id}`;
-      if (isVirtualShell(id, config.root)) return siteShellId(config.root);
+    resolveId: {
+      order: 'pre',
+      handler(id) {
+        if (isSvelte(id.split('?')[0]))
+          return this.resolve(id, engineSveltePkg(), { skipSelf: true });
+        if ([EDITOR_CONFIG, SITE_WIDGETS, SITE_WIDGET_CLIENTS].includes(id)) return `\0${id}`;
+        if (isVirtualShell(id, config.root)) return siteShellId(config.root);
+      },
     },
     load(id) {
       if (isVirtualShell(id, config.root)) return readShell(shellFile(config.root));
