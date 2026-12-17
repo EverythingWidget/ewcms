@@ -1,5 +1,3 @@
-// One role colors check, one class helper and one picker for every kind that picks a theme
-// (theme.json's site theme, a section, header.json).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { roleColorsProblems, withRoleColors } from '../src/render/colors.js';
@@ -39,7 +37,6 @@ test('the picker stores the name, or nothing for its fallback', () => {
 });
 
 test('one check, one class helper, one picker: no copies left', () => {
-  // the header and a section refuse a bad role colors name with the one check's words
   const want = roleColorsProblems('Dark')[0];
   const header = checkContent('header.json', { version: 1, roleColorsName: 'Dark' });
   assert.ok(
@@ -59,13 +56,11 @@ test('one check, one class helper, one picker: no copies left', () => {
 });
 
 test("a picker that follows the site: The site's stores nothing, an explicit pick is stored", () => {
-  // a section on a Darkest site: picking Darkest itself is its own (it stays if the site's changes)
   assert.equal(followEdit('darkest'), 'darkest');
   assert.equal(followEdit('light'), 'light');
   assert.equal(followEdit(FOLLOW), undefined);
   assert.equal(followEdit(''), undefined);
   assert.equal(followEdit('nope'), undefined);
-  // left out: no option shown, the inherited theme dimmed (placeholder); stored: its own
   assert.deepEqual(followShown(undefined, 'darkest'), {
     value: '',
     own: false,
@@ -77,7 +72,6 @@ test("a picker that follows the site: The site's stores nothing, an explicit pic
     inherited: 'darkest',
   });
   assert.deepEqual(followShown('bad', 'dark'), { value: '', own: false, inherited: 'dark' });
-  // the site's own picker keeps dropping its fallback (Darkest: the default, left out)
   assert.equal(roleColorsEdit('darkest', 'darkest'), undefined);
 });
 

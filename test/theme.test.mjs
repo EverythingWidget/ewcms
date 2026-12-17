@@ -1,5 +1,3 @@
-// The theme (ewcms.config.mjs themeDir: meta.json, tokens.scss, fonts.scss, overrides.scss): its
-// part of the page head, and where loadSiteConfig finds it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +21,6 @@ test('themeMetaHead: theme-color and color-scheme (theme.json color), preloads',
     preloads:
       '<link rel="preload" href="/fonts/a.woff2" as="font" type="font/woff2" crossorigin />\n    <link rel="preload" href="/img/b.webp" as="image" />',
   });
-  // meta.json's own themeColor and colorScheme are not used: one source (content/theme.json)
   assert.doesNotMatch(themeMetaHead({ ...meta, themeColor: '#123456' }).meta, /theme-color/);
   assert.doesNotMatch(themeMetaHead(meta, '#050505').meta, /color-scheme/);
   assert.deepEqual(themeMetaHead({}), { meta: '', preloads: '' });
@@ -38,9 +35,7 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   const site = loadSiteConfig(root);
   assert.equal(site.themeDir, path.join(root, 'theme'));
   assert.deepEqual(site.themeLayers, ['tokens.scss']);
-  assert.deepEqual(site.themeMeta, meta); // the site's alone: the engine has no theme of its own
-  // the site-layer stubs: its tokens used, the other two empty
-  // another folder (ewcms.config.mjs themeDir)
+  assert.deepEqual(site.themeMeta, meta);
   const other = tempDir('theme-');
   fs.writeFileSync(
     path.join(other, 'ewcms.config.mjs'),
@@ -50,7 +45,6 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   fs.writeFileSync(path.join(other, 'looks/a/fonts.scss'), '');
   assert.equal(loadSiteConfig(other).themeDir, path.join(other, 'looks/a'));
   assert.deepEqual(loadSiteConfig(other).themeLayers, ['fonts.scss']);
-  // no theme folder: no theme, empty stubs
   const bare = tempDir('theme-');
   const none = loadSiteConfig(bare);
   assert.equal(none.themeDir, null);
@@ -81,7 +75,6 @@ test('theme/meta.json fonts: check warns when the list is missing or typography 
   fs.mkdirSync(path.join(root, 'theme'));
   fs.mkdirSync(path.join(root, 'content'));
   fs.writeFileSync(path.join(root, 'theme/tokens.scss'), ':root { --bg: #fff; }\n');
-  // tokens incomplete: look warning, but no fonts warning without meta.json
   assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /"fonts"/);
   fs.writeFileSync(path.join(root, 'theme/meta.json'), JSON.stringify({ name: 'X' }));
   assert.match(
@@ -98,7 +91,6 @@ test('theme/meta.json fonts: check warns when the list is missing or typography 
       ],
     }),
   );
-  // loadSiteConfig caches per root: a new folder for the listed case
   const listed = tempDir('theme-fonts-');
   fs.mkdirSync(path.join(listed, 'theme'));
   fs.mkdirSync(path.join(listed, 'content'));

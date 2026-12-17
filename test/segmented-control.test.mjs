@@ -1,6 +1,3 @@
-// SegmentedControl: the one segmented group. Behaviour: the radio mode (roles, one tab stop, the
-// arrow keys with wrapping, Home / End, a click on the picked one) and the buttons mode. The
-// component is compiled and mounted for real (linkedom), no hand-made copy of its logic.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
@@ -106,9 +103,9 @@ test('radio: Right and Down pick the next, Left and Up the previous, wrapping at
   const s = setup({ value: 'a' });
   s.key(0, 'ArrowRight');
   s.key(1, 'ArrowDown');
-  s.key(2, 'ArrowRight'); // c → a
-  s.key(0, 'ArrowLeft'); // a → c
-  s.key(2, 'ArrowUp'); // c → b
+  s.key(2, 'ArrowRight');
+  s.key(0, 'ArrowLeft');
+  s.key(2, 'ArrowUp');
   assert.deepEqual(s.calls, ['b', 'c', 'a', 'c', 'b']);
   s.done();
 });
@@ -119,7 +116,7 @@ test('radio: Home and End jump to the first and the last; the key is not left to
   const home = s.key(1, 'Home');
   assert.deepEqual(s.calls, ['c', 'a']);
   assert.ok(end.defaultPrevented && home.defaultPrevented);
-  assert.ok(!s.key(1, 'a').defaultPrevented); // other keys are left alone
+  assert.ok(!s.key(1, 'a').defaultPrevented);
   assert.equal(s.calls.length, 2);
   s.done();
 });
@@ -127,7 +124,7 @@ test('radio: Home and End jump to the first and the last; the key is not left to
 test('radio: a click picks, the picked one too; onfocus comes before every pick', () => {
   const s = setup({ value: 'a' });
   s.click(1);
-  s.click(0); // a click on the picked one
+  s.click(0);
   s.key(0, 'ArrowRight');
   assert.deepEqual(s.calls, ['b', 'a', 'b']);
   assert.deepEqual(s.log, ['focus', 'change:b', 'focus', 'change:a', 'focus', 'change:b']);
@@ -175,7 +172,7 @@ test('buttons mode: a role=group of plain buttons, each its own onclick, nothing
   }
   s.click(1);
   s.click(0);
-  s.click(0); // an action again and again: nothing is "picked"
+  s.click(0);
   const arrow = s.key(0, 'ArrowRight');
   assert.deepEqual(hits, ['down', 'up', 'up']);
   assert.ok(!arrow.defaultPrevented);

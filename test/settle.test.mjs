@@ -1,5 +1,3 @@
-// Waits that never hang (src/editor/lib/settle.js): Add widget waits for the preview to settle
-// before it adds the widget; in a background tab (no frames painted) that wait used to never end.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { frameOr, within } from '../src/editor/lib/settle.js';
@@ -14,7 +12,7 @@ test('frameOr: the next frame when there is one', async () => {
 });
 
 test('frameOr: a background tab (no frame ever) still goes on after the time', async () => {
-  const win = { requestAnimationFrame: () => {} }; // never called back
+  const win = { requestAnimationFrame: () => {} };
   const t = Date.now();
   await frameOr(win, 30);
   assert.ok(Date.now() - t >= 25);
@@ -24,7 +22,7 @@ test('within: a render that never answers, or fails, ends the wait', async () =>
   const t = Date.now();
   await within(new Promise(() => {}), 30);
   assert.ok(Date.now() - t >= 25);
-  await within(Promise.reject(new Error('render failed')), 1000); // no throw
+  await within(Promise.reject(new Error('render failed')), 1000);
   assert.equal(await within(Promise.resolve(1), 1000), 1);
 });
 

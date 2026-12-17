@@ -1,11 +1,9 @@
-// The widget toolbar: its buttons and order, collapsing by the preview width, its menus, drags.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { widgetBox } from '../src/editor/toolbar-place.svelte.js';
 import { previewDoc } from './helpers/toolbar-preview.mjs';
 
 test('the toolbar stays mounted while a widget is dragged', () => {
-  // shown hides it with a class (is-hidden), it is not removed
   assert.equal(widgetBox(previewDoc({ hold: 'resize' }), 'wdg-a').dragging, true);
 });
 
@@ -14,7 +12,6 @@ test("a press on a widget's body hides the toolbar in place; a resize keeps it",
   assert.equal(widgetBox(previewDoc({ hold: 'resize' }), 'wdg-a').moving, false);
 });
 
-// #132: in a narrow (phone) frame the widget toolbar wraps to two rows instead of a "…" popup.
 import { mountToolbar, cleanup } from './helpers/toolbar-mount.mjs';
 
 after(cleanup);
@@ -28,7 +25,6 @@ const rect = (left, top, width, height) => ({
   bottom: top + height,
 });
 
-/** The preview of the Text wdg-ab7l, in a frame `frameWidth` wide with a 2px border. */
 function frameDoc(frameWidth) {
   const doc = previewDoc({ widget: rect(0, 200, 300, 100) });
   const frame = doc.defaultView.frameElement;
@@ -48,7 +44,6 @@ const controls = (el) =>
   [...el.querySelectorAll('button, span')]
     .filter((e) => e.tagName === 'BUTTON' || isReadout(e))
     .map(name);
-/** The bar's rows: its child groups that hold controls (the popup is left out). */
 const rowsOf = (bar) =>
   [...bar.children].filter((c) => c.tagName === 'DIV' && c.querySelector('button'));
 

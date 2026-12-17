@@ -1,6 +1,3 @@
-// The one Dialog (#64): its title and ×, open and close (the × , Esc, a click outside), the forced
-// window, the focus on open, the footer, the form, the sizes. A real Dialog mounted in linkedom
-// (which has no <dialog> behaviour: showModal and close are stand-ins, as in a browser).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
@@ -16,7 +13,6 @@ Object.defineProperty(proto, 'open', {
     return this.hasAttribute('open');
   },
 });
-// a browser: showModal opens it and focuses its first control; close fires `close`
 proto.showModal = function () {
   this.setAttribute('open', '');
   this.querySelector(FIELDS)?.focus();
@@ -26,7 +22,6 @@ proto.close = function () {
   this.removeAttribute('open');
   this.dispatchEvent(new window.Event('close'));
 };
-// Esc: the browser asks (cancel), and closes unless that was prevented
 const esc = (dialog) => {
   const e = new window.Event('cancel', { cancelable: true });
   dialog.dispatchEvent(e);
@@ -94,7 +89,7 @@ test('Esc and a click outside close it; a click inside does not', async () => {
   esc(m.dialog);
   assert.equal(m.stack.isOpen('about'), false);
   await m.show();
-  m.dialog.click(); // the backdrop is the dialog itself
+  m.dialog.click();
   assert.equal(m.stack.isOpen('about'), false);
   m.clean();
 });

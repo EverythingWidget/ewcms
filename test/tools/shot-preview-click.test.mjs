@@ -1,4 +1,3 @@
-// editor:shot's clicks inside the preview iframe (--preview-click / --preview-dblclick, #35).
 import { afterAll, beforeAll, setDefaultTimeout, test } from 'bun:test';
 
 setDefaultTimeout(120000);
@@ -22,7 +21,7 @@ test('editor:shot --preview-click selects a widget in the preview; --preview-dbl
     const page = shot.page;
     await page.goto(`${base}/?edit`, { waitUntil: 'commit' });
     assert.equal((await waitReady(page)).state, 'ok');
-    await page.click('[data-edit-toggle]'); // Edit mode: preview clicks select
+    await page.click('[data-edit-toggle]');
     await waitReady(page);
     const frame = page.frames().find((f) => f !== page.mainFrame());
     const widget = await frame.evaluate(
@@ -38,7 +37,6 @@ test('editor:shot --preview-click selects a widget in the preview; --preview-dbl
     const popups = () => page.locator('.settings-popup').count();
 
     await clickInPreview(page, widget);
-    // the selection box is drawn a moment after the click
     await frame.waitForFunction(() => {
       const box = globalThis.document
         .getElementById('__ed-layout')

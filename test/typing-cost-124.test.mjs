@@ -1,6 +1,3 @@
-// #124: typing in a Text doesn't format the saved copy again on every keystroke. The saved
-// copy's comparable form is worked out once (at load or save), so 20 keystrokes format no more
-// than the current copy needs.
 import { test, mock } from 'bun:test';
 import assert from 'node:assert/strict';
 

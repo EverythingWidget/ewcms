@@ -1,4 +1,3 @@
-// List step 9: item style (a template's "style", src/widgets/list/item-style.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
@@ -56,7 +55,6 @@ test('the validator: a valid style passes, a wrong key or value is named, "theme
   assert.match(msg({ radius: 6 }), /style\.radius must be one of 0, 4, 8, 12, 16, 24/);
   assert.match(msg({ ring: 'line' }), /style\.ring is not an item style key/);
   assert.match(msg({ gap: 8 }), /style\.gap is not an item style key/);
-  // the other keys' "none" stays (an item's fill is not a style key: theme.json's Background)
   assert.deepEqual(checkContent(T, tpl({ border: 'none', textOverImage: 'none' })), []);
   assert.equal(STYLE_KEYS.hoverBackground, undefined);
   for (const [id, st] of Object.entries(PRESET_STYLES)) {
@@ -71,7 +69,6 @@ test('the validator: a valid style passes, a wrong key or value is named, "theme
 
 const site = loadContent(SITE_A);
 let n = 0;
-/** A List on /about/ of `content` showing the people with `template`: its rendered items. */
 function items(template, content = site) {
   const { routes } = buildRoutes(content);
   const page = routes.find((r) => r.path === '/about/');
@@ -100,7 +97,6 @@ test("the title text style: each preset's title is a heading in its text style, 
     const { title } = items(p.id);
     assert.equal(title.tagName, tag, p.id);
     assert.ok(title.classList.contains(`ts--${style}`), p.id);
-    // Duplicate: the new template's title Text widget has the same text style, and shows it
     const copy = cloneTemplate(site, 'people', p.id);
     const text = copy.sections[0].widgets.find((w) => w.role === 'title');
     assert.equal(text.body[0].style, style, p.id);

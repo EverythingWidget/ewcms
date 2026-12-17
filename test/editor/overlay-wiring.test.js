@@ -1,5 +1,3 @@
-// The overlay's wiring (src/editor/overlay-wiring.js): what the overlay asks the editor to do
-// (place, size, rows, select) becomes a change in the store or in the editor's selection.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -32,7 +30,6 @@ const page = () => ({
   ],
 });
 
-// a preview with a header grid of `rows` rows
 function previewDoc(rows) {
   const { document } = parseHTML(
     '<html><body><div data-header-grid></div><main data-router-view data-page-file="pages/pag-home.json"></main></body></html>',

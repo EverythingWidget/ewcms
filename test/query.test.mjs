@@ -38,13 +38,12 @@ const names = (list) => list.map((s) => s.id);
 
 test('query: a property as a URL part, id the item’s id', () => {
   assert.equal(valueOf({ id: 'forest-walk' }, 'id'), 'forest-walk');
-  assert.equal(valueOf(shoots[1], 'person', schema), 'noor'); // slugified
-  assert.equal(valueOf(shoots[0], 'year', schema), '2024'); // numbers too
+  assert.equal(valueOf(shoots[1], 'person', schema), 'noor');
+  assert.equal(valueOf(shoots[0], 'year', schema), '2024');
   assert.equal(valueOf(shoots[3], 'person', schema), '');
   assert.ok(
     hasProperty(schema, 'id') && hasProperty(schema, 'year') && !hasProperty(schema, 'when'),
   );
-  // the default: the property of the same name, else the id
   assert.equal(defaultProperty('year', schema), 'year');
   assert.equal(defaultProperty('model', schema), 'id');
   assert.deepEqual(
@@ -60,30 +59,25 @@ test('query: every rule must match; a param without a rule (Any) doesn’t filte
     'sec-2',
   ]);
   assert.deepEqual(names(query(shoots, where, { person: 'noor', year: '2025' }, { schema })), []);
-  // [year] on Any
   const any = and({ param: 'person', property: 'person' });
   assert.deepEqual(names(query(shoots, any, { person: 'noor', year: '1999' }, { schema })), [
     'sec-1',
     'sec-2',
   ]);
   assert.equal(ruleOf(any, 'year'), undefined);
-  // no rules, no where: every item, in order
   assert.deepEqual(names(query(shoots, and(), {}, { schema })), names(shoots));
   assert.deepEqual(names(query(shoots, undefined, {}, { schema })), names(shoots));
-  // a rule for a param the page doesn't have: nothing to match
   assert.deepEqual(names(query(shoots, where, {}, { schema })), names(shoots));
   assert.deepEqual(query('nope', where, {}), []);
 });
 
 test('query: a property holding the id of the param’s item matches (refs); groups nest', () => {
   const where = and({ param: 'person', property: 'person' });
-  // the page's URL part (from another property) is not the id: the item's id still matches
   assert.deepEqual(names(query(shoots, where, { person: 'daan-okafor' }, { schema })), []);
   assert.deepEqual(
     names(query(shoots, where, { person: 'daan-okafor' }, { schema, refs: { person: 'daan' } })),
     ['sec-3'],
   );
-  // groups: room for more kinds of rules
   const or = {
     op: 'or',
     rules: [and({ param: 'year', property: 'year' }), { param: 'person', property: 'person' }],
@@ -93,7 +87,7 @@ test('query: a property holding the id of the param’s item matches (refs); gro
     'sec-2',
     'sec-4',
   ]);
-  assert.equal(matches(shoots[0], and({ param: 'x' }), { x: 'a' }), false); // a broken rule
+  assert.equal(matches(shoots[0], and({ param: 'x' }), { x: 'a' }), false);
 });
 
 test('unmatched: Any and a missing property, per param, in address order', () => {
@@ -108,7 +102,6 @@ test('unmatched: Any and a missing property, per param, in address order', () =>
   );
 });
 
-/** People and shoots, a [person] and a [person]/[year] page. */
 const site = (inner = {}, files = {}) =>
   contentFromFiles({
     ...routed({
@@ -141,11 +134,10 @@ const years = (c) =>
 
 test('main widget: a page per value of its own param among the items the outer params match', () => {
   assert.deepEqual(years(site()), [
-    ['/people/noor/2024/', 2, 'sec-1'], // two shoots, one page: its item the first
-    ['/people/daan/2025/', 1, 'sec-3'], // by id reference
-  ]); // mila: no shoots, no pages; s-4 names no person
+    ['/people/noor/2024/', 2, 'sec-1'],
+    ['/people/daan/2025/', 1, 'sec-3'],
+  ]);
   assert.equal(mainProblem(site(), 'people/[person]/[year]'), null);
-  // a link to the second item of a page goes to that page
   const c = site();
   const ctx = { ...c, routes: buildRoutes(c).routes };
   assert.equal(itemHref(ctx, 'shoots', shoots[1]), '/people/noor/2024/');
@@ -180,7 +172,6 @@ test('main widget: a list widget decides too (a page exists if at least one item
       ['/people/daan/2025/', 1],
     ],
   );
-  // what it shows on its page: every matching item
   const route = buildRoutes(c).routes.find((r) => r.path === '/people/noor/2024/');
   const widget = c.pages['people/[person]/[year]'].sections[0].widgets[0];
   assert.deepEqual(names(widgetItems(c, route, widget).items), ['sec-1', 'sec-2']);
@@ -211,7 +202,6 @@ test('main widget: none, not From URL, Any or a missing property: no pages, says
     'No pages are built: [person] matches no property',
   );
   assert.deepEqual(years(missing), []);
-  // it still saves: a page whose main widget can't decide is valid content
   assert.deepEqual(
     checkContent('pages/pag-lepersonyear.json', {
       version: 1,
@@ -244,5 +234,5 @@ test('source shapes: modes per widget kind, where rules', () => {
     check({ mode: 'url', where: { op: 'or', rules: [] } }).join(),
     /"source.where" must be/,
   );
-  assert.equal(sourceOf({ source: { mode: 'item' } }), null); // no from: None
+  assert.equal(sourceOf({ source: { mode: 'item' } }), null);
 });

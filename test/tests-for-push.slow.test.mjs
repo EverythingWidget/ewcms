@@ -1,8 +1,4 @@
 // covers: scripts/tests-for-push.mjs, .githooks/pre-push
-// The pre-push hook runs the slow, browser and tool tests only when the push changes what they
-// cover (scripts/tests-for-push.mjs): a push of files outside every covers list runs none, a
-// covered file runs its test, a changed test file runs itself, and scripts/, sandbox/ or bin/ run
-// test/tools.
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -34,7 +30,6 @@ function repo() {
     git('commit', '-q', '-m', file);
     return git('rev-parse', 'HEAD');
   };
-  // which tests does pushing everything after `remote` (a sha, or none for a new branch) run?
   const runs = (remote) => {
     const local = git('rev-parse', 'HEAD');
     const r = spawnSync('bun', [script], {
@@ -46,7 +41,6 @@ function repo() {
     assert.equal(r.status, 0, r.stderr);
     return r.stdout.split('\n').filter(Boolean);
   };
-  // git mv, so git sees a rename
   const rename = (from, to) => {
     fs.mkdirSync(path.dirname(path.join(dir, to)), { recursive: true });
     git('mv', from, to);
@@ -55,7 +49,6 @@ function repo() {
   return { commit, runs, git, rename, dir };
 }
 
-// a repo with a slow test, a browser test and a fast test (no covers line), and the first commit
 function withTests() {
   const r = repo();
   r.commit('test/publish.slow.test.mjs', '// covers: src/server/publish.mjs, src/server/save.mjs\n');
@@ -148,8 +141,6 @@ test('a change to package.json, bun.lock or bunfig.toml runs every slow, browser
   }
 });
 
-// the hook's own bun commands are recorded by a stand-in bun on PATH, which answers the picker
-// with two test files, so the recorded commands show how the hook starts the chosen tests
 test('the hook starts the chosen tests with --parallel, one process per file', () => {
   const bin = tempDir('ewcms-fake-bun-');
   const log = path.join(bin, 'calls.txt');

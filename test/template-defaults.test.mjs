@@ -1,5 +1,3 @@
-// #144: item templates follow the "No defaults" rule like pages: a template whose widget stores
-// size "auto" or config.enabled true is refused by the check, and saving (omitDefaults) removes them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkContent } from '../src/render/validate.js';

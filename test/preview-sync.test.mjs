@@ -1,6 +1,3 @@
-// The preview follows the editor (src/editor/preview-sync.js): what the preview's events do to the
-// editor, and what an edit in the store does to the preview (theme and look in place, typed text
-// patched in, sections rendered again, a reload only when the rule says so, the draft sent).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -77,7 +74,6 @@ const FILES = () =>
     about: page(),
   });
 
-/** The editor with a preview showing /about/ as the real render makes it. */
 function setup({ path = '/about/' } = {}) {
   const store = createStore();
   store.load(FILES());
@@ -389,11 +385,8 @@ test('Add widget waits for the preview to settle, even when the preview never dr
   assert.equal(bridge.called('reflow').length, 2);
 });
 
-// #123: typing in a Text leaves the snapshot at the text before typing; an undo (or redo) that ends
-// the typing redraws the Text from the content, even when the content is back at that snapshot.
 function typedText({ deleteFirst = false } = {}) {
   const s = setup();
-  // a widget deleted before the typing (the widgets after it move up one place in the list)
   if (deleteFirst) {
     const widgets = s.store.current[PAGE].sections[0].widgets.filter((w) => w.id !== 'wdg-bbbb');
     s.store.set(PAGE, '/sections/0/widgets', widgets);
@@ -407,7 +400,6 @@ function typedText({ deleteFirst = false } = {}) {
     s.bridge.richEditing = false;
     s.bridge.rich = null;
   };
-  // one burst of typing: the store gets the typed words, the preview shows them as typed
   s.store.set(
     PAGE,
     `/sections/0/widgets/${s.store.current[PAGE].sections[0].widgets.findIndex((w) => w.id === 'wdg-text')}/body`,
@@ -434,8 +426,6 @@ test('a Text typed in, undone, then redone: the preview shows the typed text', (
   assert.match(shown(), /Original words plus typed/);
 });
 
-// #123: a widget deleted, then a Text typed in one burst, then one undo: the undo is the typing's,
-// so the Text shows its old words again and the deleted widget stays deleted.
 test('a widget deleted, then a Text typed in, then one undo: the old text is back and the widget stays deleted', () => {
   const { store, view, shown } = typedText({ deleteFirst: true });
   assert.match(shown(), /plus typed/);

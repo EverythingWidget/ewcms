@@ -10,7 +10,7 @@ test('multi-pick: images appended in pick order, as items or keys; one undo step
   const item = { src: '', layer: 'front' };
   const out = appendImages([{ src: 'a' }], ['c', 'b'], { item, image: 'src' });
   assert.deepEqual(out, [{ src: 'a' }, { src: 'c', layer: 'front' }, { src: 'b', layer: 'front' }]);
-  assert.equal(item.src, ''); // the template untouched
+  assert.equal(item.src, '');
   const store = createStore();
   const F = 'pages/pag-xpage.json';
   store.load({

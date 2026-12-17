@@ -1,6 +1,3 @@
-// Add page: submitting the dialog's form (the + Add button or Enter) must reach actions.pagesOp.
-// Regression: Dialog caught the submit, prevented the default and called AddPageDialog's add()
-// without the event, so add()'s e.preventDefault() threw and no page op was sent.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
@@ -60,7 +57,6 @@ test('Add page: a slug that starts with a language code, or another page’s own
   for (const [title, error] of [
     ['En', /"en" is a language code/],
     ['Team', /\/team\/ is taken/],
-    // the home page's own slug: its URL again once another page is home
     ['Begin', /\/begin\/ is taken/],
   ]) {
     const target = document.createElement('div');

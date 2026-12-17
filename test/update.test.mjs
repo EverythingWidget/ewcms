@@ -1,4 +1,3 @@
-// The editor's update notice (src/editor/server/update.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -68,9 +67,8 @@ test('check offers the newest tag, update bumps package.json and installs', asyn
   assert.equal(c.current, 'v0.1.36');
   assert.equal(c.latest, 'v0.1.38');
   assert.equal(c.available, true);
-  // the pin, for the About window's "This site's engine"
   assert.equal(c.pin, 'github:EverythingWidget/ewcms#v0.1.36');
-  assert.equal('engine' in c, false); // (was `engine`: renamed `pin`)
+  assert.equal('engine' in c, false);
   assert.equal(c.boot, BOOT);
   assert.deepEqual(
     c.changes.map((x) => x.ref),

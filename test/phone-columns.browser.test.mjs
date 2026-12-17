@@ -1,5 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// A List's phone columns, in a real browser (moved out of phone-columns.test.mjs, #110).
 /* global document */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,9 +6,6 @@ import { ensureBrowser } from '../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
 import { devServer } from './helpers/browser-server.mjs';
 
-// In a real browser, on a copy of fixture site-b: the people List wdg-grz4 (3 columns), whose
-// phoneColumns is set per case. The columns are counted by how many different left edges the
-// items have.
 const SITE = fileURLToPath(new URL('../node_modules/.ewcms-96-phone-site/', import.meta.url));
 const LIST_PAGE = 'content/en/pages/pag-yzuw.json';
 
@@ -26,7 +22,7 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
     writeFileSync(`${SITE}${LIST_PAGE}`, JSON.stringify(d, null, 2));
   };
   setPhone();
-  const dev = await devServer(SITE); // #115: colours off, colour codes stripped before the port is read
+  const dev = await devServer(SITE);
   let browser;
   try {
     const port = new URL(dev.url).port;

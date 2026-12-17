@@ -1,9 +1,3 @@
-// What a widget type declares instead of the editor or the renderer checking its name: a page's
-// title (pageTitle), its list items' stored defaults (itemDefaults) and value checks (a
-// setting's check), its Content-tab hint, its rows in an item template (inTemplate), its Add
-// widget drawing, the Template editor's add rules (noNesting, onePerTemplate, clearsClickable)
-// and the Layout tab's option defaults and writes (writeConfig). The places that used to check
-// a built-in's name don't again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 const { BUILTIN_WIDGETS, TEMPLATE_WIDGETS, templateFields, widgetType } =
@@ -26,7 +20,6 @@ test("a page's title: its first widget whose type gives one (a Text's first titl
     pageTitle(page({ id: 'wdg-bbbb', type: 'hero', title: 'X' }, title([{ t: 'Second' }]))),
     'Second',
   );
-  // a Text without a title line: the next one's
   const plain = { id: 'wdg-cccc', type: 'text', body: [{ style: 'paragraph', text: [{ t: 'p' }] }] };
   assert.equal(pageTitle(page(plain, title([{ t: 'Next' }]))), 'Next');
   assert.equal(pageTitle(page(plain)), undefined);
@@ -116,7 +109,6 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
       ],
     },
   });
-  // the same labels and stored values as the rows they replaced
   const field = (type, key) =>
     templateFields(widgetType(type)).find((f) =>
       key === 'match' ? f.type === 'match' : f.key === key,
@@ -133,7 +125,6 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
   assert.deepEqual(field('details', 'config/screenReaderName').write('title'), [
     { property: 'title' },
   ]);
-  // every built-in has a drawing for its sketch
   for (const t of NAMES) {
     const d = widgetType(t).drawing;
     assert.ok(Array.isArray(d) && d.length, t);
@@ -161,7 +152,6 @@ test('the template editor and Layout tab ask the type, not its name', async () =
 
 test('a field a page and a template both have is declared once (its inTemplate), not twice', () => {
   const own = (n) => (widgetType(n).inTemplate?.fields || []).map((f) => f.key);
-  // template-only rows only: no page setting or config entry repeated there
   for (const n of NAMES) {
     const t = widgetType(n);
     const page = [
@@ -172,14 +162,12 @@ test('a field a page and a template both have is declared once (its inTemplate),
   }
   assert.deepEqual(own('image'), []);
   assert.deepEqual(own('button'), []);
-  // the page declaration gives the template row its key and label, its own type
   const row = (n, key) => templateFields(widgetType(n)).find((f) => f.key === key);
   assert.equal(widgetType('image').settings.find((s) => s.key === 'src').type, 'image');
   assert.equal(row('image', 'src').type, undefined);
   assert.equal(row('image', 'src').properties, true);
   assert.equal(row('button', 'label').label, 'Label');
   assert.equal(row('button', 'config/link').label, 'Link');
-  // #82: no "Opens the item's page" switch; the link row's picker offers "Item's link" and stays on
   assert.equal(row('button', 'config/link').itemLinkChoice, true);
   assert.equal(row('button', 'config/link').disabled, undefined);
   assert.equal(row('button', 'config/link').help({ itemLink: true }), 'It opens the item’s page');

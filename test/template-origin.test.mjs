@@ -1,5 +1,3 @@
-// Edit template's way back: the origin stack (push, pop, at most two), the page head's path back
-// and the "Used in N lists" count (src/editor/lib/template-origin.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -39,7 +37,6 @@ test('push and pop: one level, then nested, popped one level at a time', () => {
   out = popOrigin(out.stack);
   assert.equal(out.origin, people);
   assert.deepEqual(out.stack, []);
-  // empty: nothing to go back to (Back goes to the pages list, as before)
   assert.deepEqual(popOrigin([]), { origin: null, stack: [] });
   assert.deepEqual(popOrigin(undefined), { origin: null, stack: [] });
 });
@@ -68,7 +65,6 @@ test('the path back: the origins only (never the template open), a template by i
   assert.deepEqual(originCrumbs([]), []);
   assert.equal(backLabelOf([people]), 'Back to People');
   assert.equal(backLabelOf([people, album]), 'Back to Album card (portrait)');
-  // opened from Templates: back there
   assert.equal(backLabelOf([]), 'Back to templates');
 });
 
@@ -85,7 +81,6 @@ test('Used in N lists: Lists on pages, the header, the footer and in templates; 
       ],
     },
     'templates/tpl-acrp.json': { sections: [{ widgets: [{ type: 'text' }] }] },
-    // not a document: a source never counts
     'sources/people.json': { items: [{ type: 'list', config: { template: 'tpl-acrp' } }] },
   };
   assert.equal(listUses(files, 'tpl-acrp'), 4);
@@ -101,9 +96,6 @@ test('a List inside a template gets Edit template; Back returns to that template
   const field = (type, key) => templateFields(widgetType(type)).find((f) => f.key === key);
   assert.equal(field('list', 'config/template').editTemplate, true);
   assert.equal(field('details', 'config/template').editTemplate, true);
-  // (Back pops onto the template it was opened from, not Templates or the page above it:
-  // target-nav.test.mjs)
-  // the subtitle is only the parent path (never the template open)
   assert.deepEqual(
     originCrumbs([people, album], (id) => ({ 'tpl-acrp': 'Album card' })[id]).map((c) => c.label),
     ['People', 'Album card'],

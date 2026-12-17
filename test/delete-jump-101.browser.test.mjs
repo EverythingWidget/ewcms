@@ -1,8 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// #101, #104: deleting a widget never moves any other widget, in either view. The rules (which
-// widget is freed at which row, where a copy goes, desktop and phone) are in
-// test/follower-rows.test.mjs and test/auto-follow.test.mjs; this check needs a browser: with the
-// preview on Phone, every remaining widget is shown where it was, on Desktop and on Phone.
 /* global document, getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +18,6 @@ after(() => {
 const SECTION = ['wdg-ab7l', 'wdg-ab0h', 'wdg-ab1t', 'wdg-ab2f', 'wdg-ab3f', 'wdg-ab4e', 'wdg-ab5i', 'wdg-ab6y'];
 const previewFrame = (p) => p.frames().find((f) => f.url().includes('draft='));
 
-// where each widget of the section shows in the preview: its grid row
 async function shownRows(p, ids = SECTION) {
   const frame = previewFrame(p);
   await frame.waitForSelector('[data-widget="wdg-ab7l"]');
@@ -38,7 +33,6 @@ async function shownRows(p, ids = SECTION) {
   }, ids);
 }
 
-// the preview is on the view once the radio is checked and the page in the frame is that wide
 async function switchView(p, view) {
   const radio = p.locator('[aria-label="Preview size"]').getByRole('radio', { name: view });
   await radio.click();
@@ -55,8 +49,6 @@ async function switchView(p, view) {
   );
 }
 
-// the preview has finished measuring (rows.js data-measured: fonts loaded, rows flowed at this
-// width; #133), so a "before" reading is never taken while it still measures
 async function measured(p) {
   await previewFrame(p).waitForFunction(() => {
     const view = document.querySelector('[data-router-view]');
@@ -67,7 +59,6 @@ async function measured(p) {
   });
 }
 
-// the rows once the preview has measured them: the same twice in a row (or, with `want`, equal to it)
 async function settledRows(p, want, ids) {
   await measured(p);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -83,8 +74,6 @@ async function settledRows(p, want, ids) {
   }
 }
 
-// the section's rows as shown in both views, ending on the view `start`; with `want`, each view
-// is read until it shows what `want` says (or ten seconds)
 async function bothViews(p, start, want, ids) {
   const other = start === 'Phone' ? 'Desktop' : 'Phone';
   await switchView(p, start);

@@ -1,5 +1,3 @@
-// editor:shot reuses one Chrome (#96): one run can take several shots (--then) in the same Chrome,
-// and a mockup job's Chrome stays up between runs until `bun run shot:clean`.
 import { afterAll, setDefaultTimeout, test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -23,7 +21,6 @@ const tmp = tempDir('shot-reuse-');
 const job = `shot-reuse-${process.pid}`;
 const env = { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp, EWCMS_SHOT_JOB: job };
 
-/** Pids of the main (not child) Chrome processes of kept Chromes. */
 const keptChromes = () =>
   fs
     .readdirSync('/proc')

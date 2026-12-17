@@ -1,6 +1,3 @@
-// #160's keys are optional (section spaceBelow, header.json logoSize, a link's newTab): content
-// without them passes the check and renders as before, on every page of site A and the
-// default site, published and in the editor.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';

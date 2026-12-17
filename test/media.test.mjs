@@ -1,7 +1,3 @@
-/**
- * The Media window's dev-server ops (mediaOp in src/editor/server/editor-server.mjs): alt text in
- * images.json, and deleting unused images (local media/ files, R2 images against a mock).
- */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -40,7 +36,6 @@ const r2Image = {
   ],
 };
 
-/** A project with one used and one unused image of each kind. */
 function project() {
   const root = tempDir('media-');
   const write = (f, data) => {
@@ -162,7 +157,6 @@ test('delete: an R2 image loses every size in R2 and its images.json entry', asy
   ]);
   assert.equal(imagesOf(root)[R2], undefined);
   assert.equal(r.body.images[R2], undefined);
-  // no R2 keys: nothing happens
   const root2 = project();
   assert.equal((await mediaOp(root2, {}, { op: 'delete', key: R2 })).status, 503);
   assert.ok(imagesOf(root2)[R2]);

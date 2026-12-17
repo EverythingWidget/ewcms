@@ -1,6 +1,3 @@
-// LinkField: the one link field (Page | Phone | Email | URL). The pure rules (lib/link-mode.js),
-// the real component compiled and mounted (linkedom): what a pick or a typed address stores,
-// what a saved link opens on, and the guard that every link input in the editor is this one.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { isBlank, linkOfText, modeOf, typedText } from '../src/editor/lib/link-mode.js';
@@ -12,20 +9,17 @@ import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 test('the kind is read off the stored link, never stored', () => {
   assert.equal(modeOf({ page: 'pag-k3x9' }), 'page');
   assert.equal(modeOf({ item: { source: 'people', id: 'itm-k3x9' } }), 'page');
-  assert.equal(modeOf([{ property: 'link' }]), 'page'); // a property of the item
+  assert.equal(modeOf([{ property: 'link' }]), 'page');
   assert.equal(modeOf(undefined), 'page');
   assert.equal(modeOf({ href: 'tel:+31643740408' }), 'phone');
   assert.equal(modeOf({ href: 'TEL:0643740408' }), 'phone');
   assert.equal(modeOf({ href: 'mailto:hello@eeliyarasta.com' }), 'email');
   assert.equal(modeOf({ href: 'https://instagram.com/eeliya' }), 'url');
-  // a path and an #anchor are URLs
   assert.equal(modeOf({ href: '/old-booking/#dates' }), 'url');
   assert.equal(modeOf({ href: '#top' }), 'url');
-  // an empty or missing link is Page (a new Button: { href: '' })
   assert.equal(modeOf({ href: '' }), 'page');
   assert.equal(modeOf({ href: '  ' }), 'page');
   assert.equal(modeOf(null), 'page');
-  // the text toolbar asks for URL for a new link and a draft preview address
   assert.equal(modeOf(undefined, 'url'), 'url');
   assert.equal(modeOf({ href: '' }, 'url'), 'url');
 });
@@ -39,11 +33,9 @@ test('Phone and Email take only the number or address: the prefix is added, neve
   assert.deepEqual(linkOfText('email', 'MAILTO:a@b.nl'), { href: 'mailto:a@b.nl' });
   assert.deepEqual(linkOfText('url', ' https://x.nl/a '), { href: 'https://x.nl/a' });
   assert.deepEqual(linkOfText('url', '/about/#team'), { href: '/about/#team' });
-  // nothing typed: no link where that is allowed, else an empty href (as before)
   assert.equal(linkOfText('phone', '  ', true), undefined);
   assert.deepEqual(linkOfText('url', '', false), { href: '' });
   assert.deepEqual(linkOfText('phone', 'tel:', false), { href: '' });
-  // what is stored is a link the build accepts
   assert.ok(isSafeHref(linkOfText('phone', '0643740408').href));
   assert.ok(isSafeHref(linkOfText('email', 'a@b.nl').href));
 });
@@ -54,7 +46,6 @@ test('the input shows the stored address without its prefix, and only on its own
   assert.equal(typedText('url', { href: '/old-booking/#dates' }), '/old-booking/#dates');
   assert.equal(typedText('email', { href: 'tel:0643740408' }), '');
   assert.equal(typedText('phone', { page: 'pag-k3x9' }), '');
-  // a typed number round-trips
   assert.equal(typedText('phone', linkOfText('phone', '0643740408')), '0643740408');
   assert.equal(isBlank(undefined), true);
   assert.equal(isBlank({ href: '' }), true);
@@ -63,7 +54,6 @@ test('the input shows the stored address without its prefix, and only on its own
   assert.equal(isBlank({ href: '#top' }), false);
 });
 
-// ---- the real component
 
 let mount;
 let unmount;
@@ -129,12 +119,10 @@ test('four tabs, over the one input: Page | Phone | Email | URL', () => {
 });
 
 test("a new Button with no link opens on Page; the toolbar's new link opens on URL", () => {
-  // a new Button stores { href: '' } (src/widgets/button: defaults)
   const button = setup({ href: '' });
   assert.deepEqual(button.picked(), ['Page']);
   assert.ok(button.target.querySelector('button.select'), 'Page: the searchable list');
   unmount(button.app);
-  // the toolbar's box asks for URL when empty (a new link, and a draft preview address)
   const toolbar = setup(undefined, { apply: 'Link', emptyMode: 'url', empty: 'No link' });
   assert.deepEqual(toolbar.picked(), ['URL']);
   assert.ok(toolbar.input(), 'URL: the address field');
@@ -257,7 +245,6 @@ test('the hint wraps the tabs and the input row: it comes after the row', () => 
   const order = [...f.target.querySelectorAll('*')];
   assert.ok(order.indexOf(help) > order.indexOf(row), 'the hint follows the row');
   assert.ok(!row.contains(help), 'and is not beside the Link button, inside the row');
-  // …inside the same field as the tabs: one Field wraps both
   const field = help.parentElement;
   assert.ok(field.contains(row) && field.contains(f.target.querySelector('[role="radiogroup"]')));
   unmount(f.app);
@@ -270,11 +257,9 @@ test("#22: the property's help shows under the field, and the mode hint comes af
   assert.ok(help, 'the help is there');
   assert.equal(help.textContent.trim(), `${own} Only the number is typed. It is stored as tel:…`);
   unmount(f.app);
-  // Page has no mode hint: the property's help alone
   const g = setup({ page: 'pag-home' }, { help: own });
   assert.equal(g.target.querySelector('.field__help').textContent.trim(), own);
   unmount(g.app);
-  // without a property help, the mode hint is as before
   const h = setup({ href: 'tel:0643740408' });
   assert.equal(
     h.target.querySelector('.field__help').textContent.trim(),
@@ -283,17 +268,7 @@ test("#22: the property's help shows under the field, and the mode hint comes af
   unmount(h.app);
 });
 
-// ---- the guard: one link input
 
 test('guard: every link input is LinkField (no second link input of its own)', () => {
-  // where a link is edited: each renders the one field
-  // the link rules (is it a safe address) are LinkField's alone: no other component keeps its own
-  // address input or error for a link
-  // a hand-written address input: a placeholder that asks for a URL, only where it is not a link
-  // (an image's address, a form's endpoint, a photo host: plain text settings, not a link)
-  // (an External link pick in the list is the URL tab now: link-dropdown.test.mjs)
-  // a source's link property (source-items.js: the Sources editor's fields) is a 'link' field,
-  // which only LinkField edits: no text input of its own, no placeholder for it
   assert.equal(controlOf('link'), 'link');
-  // every component that branches on a 'link' field renders LinkField there
 });

@@ -1,7 +1,3 @@
-// Hint: the one note. Behaviour: the default is plain text (no role, no icon, no box); warn and
-// error are a box with the triangle always first (the same place), role status / alert; flush,
-// class and other attributes go on it; a button in it works. The component is compiled and mounted
-// for real (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';

@@ -1,6 +1,3 @@
-// #19: "image", not "photo": the widget type, the library file content/images.json, keys,
-// property types, presets, UI labels and code names. Kept: R2 object keys ("photos/…", already
-// in buckets and content) and site content words ("photography", alt texts, a site's labels).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,7 +21,6 @@ test('image: the widget type is "image" (label Image); "photo" is not a widget t
   assert.ok(!Object.keys(WIDGET_TYPES).some((t) => /photo/i.test(t)));
   assert.deepEqual(checkContent('pages/pag-xpage.json', page({ type: 'image', src: 'a.jpg' })), []);
   assert.equal(widgetType('image').label, 'Image');
-  // an unknown type is only warned about when it renders; the image's own checks apply
   assert.match(
     checkContent('pages/pag-xpage.json', page({ type: 'image', src: 5 })).join('\n'),
     /\(Image\): "src" must be a string/,

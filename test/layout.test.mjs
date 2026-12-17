@@ -48,15 +48,12 @@ const page = routes.find((r) => r.path === '/about/');
 const item = routes.find((r) => r.album);
 const F = 'pages/pag-test.json';
 
-/** A section of widgets (given as [type, fields] or widgets), with fixed ids. */
 let n = 0;
 const id = (kind) => `${kind}-t${String(++n).padStart(3, '0')}`;
 const widget = (type, more = {}) => lay({ id: id('wdg'), type, ...more });
-// a Text widget's body: one paragraph line
 const lines = (t) => [{ style: 'paragraph', text: [{ t }] }];
 const section = (widgets, more = {}) => ({ id: id('sec'), widgets, ...more });
 
-/** Console warnings while fn runs. */
 
 test('ids: s-/b- with 4+ letters or digits, new ones never taken', () => {
   assert.ok(isId('sec-k3x9', 'sec'));
@@ -79,7 +76,6 @@ test('registry: every widget type has a label, an icon and renders its defaults'
     const widget = newWidget(type, ids);
     const list = [newSection(ids, [widget])];
     const out = renderSections(ctxOf(route), route, F, list);
-    // an empty Map / Video / Embed is left out of the published page (skipPublic)
     if (typeof t.skipPublic === 'function' && t.skipPublic(widget)) {
       assert.doesNotMatch(out, new RegExp(`wgt--${type}`), type);
     } else {
@@ -116,7 +112,7 @@ test('a list widget without a source: no link, no items (not a default list)', (
   for (const type of ['list']) {
     const ids = new Set();
     const widget = newWidget(type, ids);
-    delete widget.source; // None
+    delete widget.source;
     const out = renderSections(ctxOf(page), page, F, [newSection(ids, [widget])]);
     assert.doesNotMatch(out, /class="btn|<img/, type);
   }
@@ -134,12 +130,9 @@ test("the public page: a leader names itself (data-lead), so its followers' link
   const out = renderSections(ctxOf(page), page, F, [newSection(ids, [text, button, free])]);
   assert.match(out, /class="wgt wgt--text[^"]*" data-lead="wdg-ld01"/);
   assert.match(out, /data-link="wdg-ld01 2"/);
-  // every widget another follows (data-link, or data-mlink: the phone's default stack) names
-  // itself, and only those
   const followed = new Set([...out.matchAll(/data-m?link="(wdg-\w+) /g)].map((m) => m[1]));
   const named = new Set([...out.matchAll(/data-lead="(wdg-\w+)"/g)].map((m) => m[1]));
   assert.deepEqual([...named].sort(), [...followed].sort());
-  // the editor's preview: data-widget names every widget, no data-lead
   setEditable(true);
   try {
     const ed = renderSections(ctxOf(page), page, F, [newSection(ids, [text, button])]);
@@ -167,35 +160,26 @@ test('render: sections are grids, widgets carry their area; off is left out (the
     section([widget('text', { body: lines('Three') })], { enabled: false }),
   ];
   const out = renderSections(ctxOf(page), page, F, list);
-  // rows: down to the lowest widget; the phone grid's rows: its widgets stacked full width
-  // no space above or below (no --pt / --pb): the rows between sections are the space
   assert.match(out, /<section class="sec" style="--rows:5;--mrows:3">/);
-  // its desktop top halved, rounded up: the gap above it (row 2) stays one on the phone (F49)
   assert.match(
     out,
     /<div class="wgt wgt--text wgt--auto" style="--c:3;--s:10;--r:2;--rs:4;--z:2;--mc:1;--ms:60;--mr:2;--mrs:2">/,
   );
-  // a name: its anchor (id); a height preset: its min-height class
   assert.match(out, /<section id="our-people" class="sec sec--h-full sec--full"/);
-  // a widget that is off (config.enabled false): not on the public page, as a section that is off
   assert.doesNotMatch(out, /Two/);
   assert.doesNotMatch(out, / hidden>/);
-  // a section that is off: not on the public page; in the editor's preview rendered hidden
   assert.doesNotMatch(out, /Three/);
   setEditable(true);
   const ed = renderSections(ctxOf(page), page, F, list);
   setEditable(false);
-  // the editor keeps the widget that is off, hidden (no pos: full width)
   assert.match(ed, /style="--c:1;--s:120;--r:1;--rs:1;--mc:1;--ms:60;--mr:1;--mrs:1" hidden>[\s\S]*Two/);
   assert.match(ed, /data-sec="[^"]+" style="--rows:1;--mrows:1" hidden>[\s\S]*Three/);
   assert.ok(ed.indexOf('One') < ed.indexOf('Two') && ed.indexOf('Two') < ed.indexOf('Three'));
-  // a phone area of its own: on the 60-column phone grid
   const phone = [section([widget('text', { phone: { col: 1, span: 24, row: 1, rows: 2 } })])];
   assert.match(
     renderSections(ctxOf(page), page, F, phone),
     /class="sec"[\s\S]*;--mc:1;--ms:24;--mr:1;--mrs:1"/,
   );
-  // links and fit text on the element
   const linked = [
     section([
       widget('text', { id: 'wdg-lead' }),
@@ -210,7 +194,6 @@ test('render: sections are grids, widgets carry their area; off is left out (the
     lo,
     /class="wgt wgt--text wgt--auto"[^>]*" data-link="wdg-lead -3" data-mlink="wdg-lead -2"/,
   );
-  // a widget can't run past column 120
   const wide = [
     section([widget('text', { layout: { base: { col: 116, span: 10, row: 1, rows: 1 } } })]),
   ];
@@ -236,7 +219,6 @@ test('render: only a Text widget is edited inline (data-edit-inline); the others
     const inline = [...out.matchAll(/data-edit="([^"]+)"[^>]*?data-edit-inline/g)].map((m) => m[1]);
     assert.deepEqual(inline, [`${F}#/sections/0/widgets/0/body`]);
     assert.equal(out.match(/data-edit-inline/g).length, 1);
-    // the button's label: marked, so the editor patches it as it is typed
     assert.match(
       out,
       new RegExp(
@@ -248,7 +230,6 @@ test('render: only a Text widget is edited inline (data-edit-inline); the others
   } finally {
     setEditable(false);
   }
-  // the public page: no markers
   assert.doesNotMatch(renderSections(ctxOf(page), page, F, list), /data-edit/);
 });
 
@@ -329,7 +310,7 @@ test('anchors: a named section renders its id; a clash with another id on the pa
   const projects = routes.find((r) => r.path === '/projects/');
   const data = structuredClone(content);
   const list = data.pages[projects.id].sections;
-  list[0].name = 'Contact wdg-cfrm'; // slug "contact-wdg-cfrm": the form's id below
+  list[0].name = 'Contact wdg-cfrm';
   list[1].name = 'All work';
   list[0].widgets.push({
     id: 'wdg-cfrm',
@@ -358,7 +339,7 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   const types = () => sections().map((s) => s.widgets.map((widget) => widget.type).join('+'));
   addSection(store, F, 'image');
   addSection(store, F, 'text', 0);
-  addSection(store, F); // empty
+  addSection(store, F);
   assert.deepEqual(types(), ['text', 'image', '']);
   assert.ok(
     sections().every((s) => isId(s.id, 'sec') && s.widgets.every((widget) => isId(widget.id, 'wdg'))),
@@ -374,29 +355,27 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   assert.deepEqual(types(), ['image', 'text', 'text']);
 
   const w = addWidget(store, F, 0, 'button');
-  // an added widget: Rows, 6 rows by 40 columns (a new section's too), below the others
   assert.deepEqual(sections()[0].widgets[0].layout.base, { col: 1, span: 40, row: 1, rows: 6 });
-  assert.equal(sections()[0].widgets[0].size, 'rows'); // an image: Rows; text, button: Auto (v0.1.47)
-  // below the image, following it (gap 0): no row of its own (#56); Auto: no rows stored
+  assert.equal(sections()[0].widgets[0].size, 'rows');
   assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 1, span: 40 });
   assert.deepEqual(flat(sections()[0].widgets[1]).link, { to: sections()[0].widgets[0].id, gap: 0 });
   assert.equal(settledAreas(sections()[0].widgets).get(sections()[0].widgets[1].id).row, 7);
-  assert.equal(sections()[0].widgets[1].size, undefined); // Auto: the default
-  assert.equal(rowsOf(sections()[0]), 7); // an Auto widget: its row (its rows measured on the page)
-  assert.equal(sections()[0].rows, undefined); // its rows: down to its lowest widget, not stored
+  assert.equal(sections()[0].widgets[1].size, undefined);
+  assert.equal(rowsOf(sections()[0]), 7);
+  assert.equal(sections()[0].rows, undefined);
   assert.ok(isId(w.id, 'wdg'));
   duplicateWidgets(store, F, 0, [sections()[0].widgets[1].id]);
   assert.deepEqual(types()[0], 'image+button+button');
-  assert.deepEqual(flat(sections()[0].widgets[2]).pos, { col: 3, span: 40, row: 9 }); // 2 right, 2 down
+  assert.deepEqual(flat(sections()[0].widgets[2]).pos, { col: 3, span: 40, row: 9 });
   moveWidget(store, F, 0, 2, 0);
   assert.deepEqual(types()[0], 'button+image+button');
   removeWidgets(store, F, 0, [sections()[0].widgets[0].id]);
   assert.deepEqual(types()[0], 'image+button');
-  placeWidget(store, F, 0, 1, { col: 13, span: 12, row: 30, rows: 4 }, undefined, { size: 'rows' }); // its height dragged
-  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 13, span: 12, row: 30, rows: 4 }); // a Rows widget keeps its rows
-  assert.equal(rowsOf(sections()[0]), 33); // a section grows to fit
+  placeWidget(store, F, 0, 1, { col: 13, span: 12, row: 30, rows: 4 }, undefined, { size: 'rows' });
+  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 13, span: 12, row: 30, rows: 4 });
+  assert.equal(rowsOf(sections()[0]), 33);
   placeWidget(store, F, 0, 1, { col: 13, span: 12, row: 40, rows: 4 });
-  assert.equal(rowsOf(sections()[0]), 43); // grown in the same step
+  assert.equal(rowsOf(sections()[0]), 43);
   layerWidget(store, F, 0, 1, 1);
   assert.equal(sections()[0].widgets[1].layer, 1);
   assert.equal(sections()[0].widgets[1].z, undefined);
@@ -405,23 +384,22 @@ test('ops: sections and widgets added, copied, moved, removed; one undo step eac
   setSection(store, F, 1, { height: 'half', name: 'Our people' });
   assert.deepEqual([sections()[1].height, sections()[1].name], ['half', 'Our people']);
   assert.deepEqual(checkContent(F, store.current[F]), []);
-  // the card's eye: hidden (enabled: false), then visible again (the default, left out)
   assert.equal(toggleSection(store, F, 1), true);
   assert.equal(sections()[1].enabled, false);
   assert.equal(toggleSection(store, F, 1), true);
   assert.equal('enabled' in sections()[1], false);
-  store.undo(); // eye: shown
-  store.undo(); // eye: hidden
+  store.undo();
+  store.undo();
 
-  store.undo(); // section settings
-  store.undo(); // layer down
-  store.undo(); // layer up
-  store.undo(); // the second drag
+  store.undo();
+  store.undo();
+  store.undo();
+  store.undo();
   assert.equal(rowsOf(sections()[0]), 33);
-  store.undo(); // the first drag
-  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 1, span: 40 }); // under the image again
-  assert.equal(rowsOf(sections()[0]), 7); // down to its lowest widget again
-  store.undo(); // remove
+  store.undo();
+  assert.deepEqual(flat(sections()[0].widgets[1]).pos, { col: 1, span: 40 });
+  assert.equal(rowsOf(sections()[0]), 7);
+  store.undo();
   assert.deepEqual(types()[0], 'button+image+button');
   store.redo();
   assert.deepEqual(types()[0], 'image+button');
@@ -467,11 +445,9 @@ test('render endpoint: one section of a page, from the editor copy over the draf
     ),
   );
   assert.match(html, /Edited caption/);
-  // the image keeps its picker; its caption is edited in the popup only (no marker)
   assert.match(html, /data-edit="pages\/pag-lyos\.json#\/sections\/0\/widgets\/0\/src"/);
   assert.doesNotMatch(html, /widgets\/0\/caption"/);
   assert.match(html, /<\/section>$/);
-  // the item of a [param] page
   const slug = routes.find((r) => r.album);
   const tpl = content.pages[slug.id];
   const out = editorRender(SITE_A, {
@@ -481,7 +457,6 @@ test('render endpoint: one section of a page, from the editor copy over the draf
     ids: [tpl.sections[0].id],
   });
   assert.match(Object.values(out.html)[0], /class="list/);
-  // wrong page, bad data, no ids
   assert.ok(editorRender(SITE_A, { path: '/', file, data, ids: [] }).error);
   const bad = { sections: [{ id: 'x', widgets: [] }] };
   assert.ok(editorRender(SITE_A, { path: '/about/', file, data: bad, ids: [] }).error);
@@ -506,11 +481,9 @@ test('add widget: a List and a Text start with no source; removing the main widg
     [A]: page('pag-t301'),
   });
   const widget = (file, type) => addWidget(store, file, 0, type);
-  // a List starts on None, even on a [param] page (F20); a Text has no default source
   assert.equal(widget(P, 'list').source, undefined);
   assert.equal(widget(A, 'list').source, undefined);
   assert.equal(widget(A, 'text').source, undefined);
-  // the main widget removed: "main" goes with it, one undo step
   const main = store.get(P, '/sections/0/widgets/0/id');
   store.set(P, '/main', main);
   removeWidgets(store, P, 0, [main]);

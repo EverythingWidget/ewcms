@@ -1,4 +1,3 @@
-// #142: the mock-tooling tests remove their /tmp/mock-copy-* clones when each test ends, and tempDir removes its own prefix's folders older than a day (left by a killed run).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

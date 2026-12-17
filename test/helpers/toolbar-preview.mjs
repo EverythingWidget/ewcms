@@ -1,4 +1,3 @@
-// A fake preview frame in a stage, for the widget toolbar's placement (toolbar-place.svelte.js).
 globalThis.CSS ??= { escape: (s) => s };
 const rect = (left, top, width, height) => ({
   left,
@@ -9,7 +8,6 @@ const rect = (left, top, width, height) => ({
   bottom: top + height,
 });
 
-/** A preview frame at (100, 50) in a stage at (20, 10), 800×600; a widget at (30, 200) in it. */
 export function previewDoc({ widget = rect(30, 200, 400, 100), hold = null, template = false } = {}) {
   const attrs = { 'data-flow-hold': hold };
   const stage = { parentElement: null, getBoundingClientRect: () => rect(20, 10, 900, 700) };
@@ -37,7 +35,6 @@ export function previewDoc({ widget = rect(30, 200, 400, 100), hold = null, temp
 }
 
 
-/** A widget box in the stage, as widgetBox gives it: overridable per key. */
 export const box = (more = {}) => ({
   x: 110,
   y: 240,

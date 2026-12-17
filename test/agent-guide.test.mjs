@@ -1,7 +1,3 @@
-// The agent guide (#146, docs/agents.md): the site in test/fixtures/agent-guide passes the
-// content check, every JSON example in the guide passes the content check as the file it
-// represents, and each common mistake an agent makes gets a message that names the file, the
-// place inside it and the fix.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +10,6 @@ const GUIDE = fileURLToPath(new URL('./fixtures/agent-guide', import.meta.url));
 const read = (root, f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const write = (root, f, d) => fs.writeFileSync(path.join(root, f), JSON.stringify(d, null, 2));
 
-/** A scratch copy of the guide's site with one file changed. */
 async function broken(file, change, opts) {
   const root = tempDir('agent-guide-');
   fs.cpSync(GUIDE, root, { recursive: true });
@@ -28,7 +23,6 @@ test('agent guide: the example site passes the content check', async () => {
   assert.deepEqual(await checkContentOf(GUIDE), []);
 });
 
-/** The JSON blocks of the guide, each with the file path on the line that names it. */
 function guideExamples() {
   const doc = fs.readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8');
   return [...doc.matchAll(/`(content\/[^`\n]+\.json)`:\s*\n\s*```json\n([\s\S]*?)```/g)].map(
@@ -91,7 +85,6 @@ for (const [name, file, change, message] of mistakes)
     assert.match(problems[0], message);
   });
 
-// #155: each message names the file, the place (counting from 1) and the key to write.
 const PEOPLE = 'content/en/pages/pag-peop.json';
 const cases = [
   [
@@ -197,7 +190,6 @@ test('agent guide: a stored default does not hide the other problems in its file
   assert.match(notes[0], /Stage 1 of 2: checks across files .* run once these are fixed/);
 });
 
-// #158: the guide names the header, color and List keys agents otherwise find only in source.
 test('agent guide: docs/agents.md names the header, role color and List keys', () => {
   const doc = fs.readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8');
   for (const key of ['logo', 'cta', 'roleColors', 'roleColorsName', 'phoneColumns', 'gap', '{number}'])

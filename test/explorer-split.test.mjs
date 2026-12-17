@@ -1,7 +1,3 @@
-// ExplorerSplit: the list + detail explorer window (Sources, and the same pattern for Media).
-// Below 640px one pane at a time, the detail sliding in from the right as an opaque card;
-// at 640px and above the two panes sit side by side. Behaviour is compiled and mounted
-// (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load } from './helpers/dom.mjs';
@@ -15,7 +11,6 @@ let ExplorerSplit, mount, unmount, flushSync;
 const observers = [];
 
 before(async () => {
-  // the component measures its own window: a fake ResizeObserver reports the width we give it
   globalThis.ResizeObserver = class {
     constructor(cb) {
       this.cb = cb;
@@ -31,7 +26,6 @@ before(async () => {
 
 after(cleanup);
 
-/** Mount without a `narrow` prop; `width` is the window's own width the observer reports. */
 function setup({ open = false, width } = {}) {
   const target = document.createElement('div');
   document.body.append(target);
@@ -45,7 +39,6 @@ function setup({ open = false, width } = {}) {
   return { target, root, list, detail, done: () => (unmount(app), target.remove()) };
 }
 
-/** The window's own width changes (a 400px phone, a wide screen): the observer reports it. */
 function resize(width) {
   for (const o of observers) o.cb([{ contentRect: { width } }], null);
   flushSync();
@@ -67,7 +60,7 @@ test('the narrow state follows the window\'s own width as it changes (no hand-se
   assert.ok(observers.length > 0, 'the split observes its own window');
   assert.ok(observers.every((o) => o.el === s.root), 'it measures the split itself');
   assert.ok(!s.root.className.includes('is-narrow'));
-  resize(368); // a 400px phone: the dialog is 92vw = 368px
+  resize(368);
   assert.ok(s.root.className.includes('is-narrow'));
   assert.equal(!!s.list.inert, true);
   assert.equal(!!s.detail.inert, false);

@@ -1,4 +1,3 @@
-// The docs name Card, Collapsible and SectionCard as docs/building-blocks.md describes them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

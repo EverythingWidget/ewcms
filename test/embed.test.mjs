@@ -1,4 +1,3 @@
-// Map / Video / Embed: one shared parser and frame; Content has no Aspect; Layout Size owns the ratio.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';

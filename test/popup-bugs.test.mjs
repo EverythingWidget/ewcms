@@ -1,5 +1,3 @@
-// Two bugs: a deselected section kept its settings pop-up, and a widget row's line went to the
-// middle of the whole card (its body too) instead of the middle of its head row.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadUi } from '../scripts/load-ui.mjs';
@@ -37,7 +35,6 @@ test("PopupConnector: a widget row's line starts at the middle of its head, not 
   globalThis.CSS ??= { escape: (s) => s };
   window.innerWidth = 1000;
   window.innerHeight = 800;
-  // the panel, a row expanded (head 48px, body 88px under it), and the pop-up to its left
   const panel = at(add(document.body, 'app__panel'), rect(600, 0, 400, 800));
   const row = at(add(panel, 'widget-row__card', { 'data-widget-row': 'wdg-1' }), rect(612, 200, 376, 136));
   at(add(row, 'widget-row__head'), rect(612, 200, 376, 48));

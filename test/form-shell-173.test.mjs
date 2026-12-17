@@ -1,5 +1,3 @@
-// Form (#173, Part 1, unwired): the shell from the declared surface, tabs, the screen of an inline
-// form, the popup's line to its element, the popup state, and Esc (popups and dialogs only).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
@@ -166,7 +164,6 @@ test('a popup with a corresponding element draws the line; one without does not'
 
 test('a popup opening animation never delays the state', async () => {
   const f = await mountForm({ schema: schema({ surface: 'popup' }) });
-  // right after the mount, before any animation frame ran
   assert.deepEqual(inputValues(document.body), ['Home', 'Sub']);
   f.done();
 });

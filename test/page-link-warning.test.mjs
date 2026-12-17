@@ -1,5 +1,3 @@
-// #51: a List item (or a menu item) pointing at a page that exists warned "which is no page"
-// when its context had no `routes` (the editor's property panel passes live.content).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
@@ -28,7 +26,6 @@ test('a page link in a context with routes resolves to the page, with no warning
   const [href, seen] = capture(() => hrefOf(withRoutes, { page: 'pag-yzuw' }, 'a List item'));
   assert.equal(href, '/photography/people/');
   assert.deepEqual(seen, []);
-  // the same as with the routes the widgets render with
   const route = getRoutes(content, { unbuilt: true }).find((r) => r.path === '/');
   assert.equal(hrefOf(contextOf(route, content, true), { page: 'pag-yzuw' }, 'a List item'), href);
 });
@@ -62,6 +59,6 @@ test('#81: a page whose folder has ownPage:false resolves the same in the Inspec
   const renderCtx = contextOf(route, renderContent, true);
   const inspector = hrefOf(live.ctx, { page: 'pag-evsk' }, 'a List item');
   const rendered = hrefOf(renderCtx, { page: 'pag-evsk' }, 'a List item');
-  assert.notEqual(rendered, '/photography/'); // the folder has no own page: its first sub page
+  assert.notEqual(rendered, '/photography/');
   assert.equal(inspector, rendered);
 });

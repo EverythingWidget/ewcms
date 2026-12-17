@@ -1,5 +1,3 @@
-// F36: a new Text widget stores no text; "Some text." is the editor's placeholder, drawn while the
-// line is empty. Typing into it gives only what was typed, and the site never shows it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -11,7 +9,6 @@ import { PLACEHOLDER, isBlankBody, isStoredPlaceholder } from '../src/render/tex
 import { readBody, renderEditing } from '../src/editor/rich.js';
 import { SITE_A } from './fixtures/index.mjs';
 
-// preview-edit.js reaches the editor's .svelte.js state: compiled by the test preload (test/helpers/svelte-plugin.mjs)
 globalThis.Element ??= class {};
 globalThis.document ??= {};
 const { createEdit } = await import('../src/editor/preview-edit.js');
@@ -35,14 +32,12 @@ test('the editor draws the placeholder; the site never has it', () => {
   setEditable(true);
   try {
     assert.match(page(w), new RegExp(`data-placeholder="${PLACEHOLDER}"`));
-    // drawn by CSS from the attribute, never as text the user could keep
     assert.doesNotMatch(page(w).replace(/data-placeholder="[^"]*"/g, ''), /Some text/);
   } finally {
     setEditable(false);
   }
   const site = page(w);
   assert.doesNotMatch(site, /Some text|data-placeholder/);
-  // a Text with words never has one, in either mode
   const typed = { ...w, body: [{ style: 'paragraph', text: [{ t: 'PAKKETTEN' }] }] };
   setEditable(true);
   try {
@@ -59,10 +54,8 @@ test('typing into the empty line gives only what was typed (the placeholder is n
   const line = root.querySelector('[data-line]');
   assert.equal(line.getAttribute('data-placeholder'), PLACEHOLDER);
   assert.equal(line.textContent, '', 'no text in the line: the caret has nothing to land behind');
-  // the browser's typing: the line's <br> is replaced by the letters
   line.textContent = 'PAKKETTEN';
   assert.deepEqual(readBody(root), [{ style: 'paragraph', text: [{ t: 'PAKKETTEN' }] }]);
-  // deleted again: the placeholder comes back with the next render
   renderEditing(root, readBody(root).slice(0, 0));
   assert.equal(root.querySelector('[data-line]').getAttribute('data-placeholder'), PLACEHOLDER);
 });
@@ -70,7 +63,6 @@ test('typing into the empty line gives only what was typed (the placeholder is n
 test('a widget made before (the default stored as text): editing it selects it all', () => {
   const old = [{ style: 'paragraph', text: [{ t: 'Some text.' }] }];
   assert.ok(isStoredPlaceholder(old));
-  // typed words, a second line, a bold run or a link are not the default
   for (const body of [
     [{ style: 'paragraph', text: [{ t: 'Some text. More' }] }],
     [{ style: 'title', text: [{ t: 'Some text.' }] }],
@@ -80,7 +72,6 @@ test('a widget made before (the default stored as text): editing it selects it a
   ])
     assert.ok(!isStoredPlaceholder(body), JSON.stringify(body));
 
-  // pick it and type (the preview's key path: editWidget): its text ends up selected
   const { document } = parseHTML(
     '<!doctype html><html><body><div data-widget="wdg-1"><div id="r" data-edit="p#/sections/0/widgets/0/body" data-edit-inline data-edit-type="rich"></div></div></body></html>',
   );

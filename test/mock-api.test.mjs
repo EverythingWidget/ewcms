@@ -1,5 +1,3 @@
-// The mock sandbox's files (scripts/mock-api.mjs): listed newest first, deleted only inside
-// sandbox/mocks/ (no traversal, no other files), and its endpoints.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -75,7 +73,6 @@ test('mocks: delete one by name; older than N days', () => {
   assert.ok(fs.existsSync(path.join(dir, 'notes.txt')));
 });
 
-/** One request through the middleware: { status, body }. */
 function call(mw, { method = 'GET', url, body, headers = {} }) {
   return new Promise((ok) => {
     const req = new (class extends EventTarget {})();

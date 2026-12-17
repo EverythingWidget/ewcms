@@ -1,5 +1,3 @@
-// #86: the widget list is the reading order. A widget listed after one it shows above on the
-// page says so under its name; a section with two or more widgets has the (i) about it.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readingOrder, phoneStack } from '../src/render/layout/grid.js';
@@ -33,7 +31,6 @@ test('readingOrder: by desktop top (a follower from its leader), then left, then
     readingOrder(ws).map((w) => w.id),
     ['wdg-a', 'wdg-c', 'wdg-b', 'wdg-d'],
   );
-  // phoneStack stacks in that order: each follows the one before it there
   const stack = phoneStack(ws);
   assert.equal(stack.get('wdg-a').link, null);
   assert.equal(stack.get('wdg-c').link.to, 'wdg-a');
@@ -41,8 +38,6 @@ test('readingOrder: by desktop top (a follower from its leader), then left, then
   assert.equal(stack.get('wdg-d').link.to, 'wdg-b');
 });
 
-// #86 (moved from reading-order-86.browser): the list of a section's widgets, mounted from the real
-// SectionCard on a page with a widget listed after one it shows above.
 const ro404 = () => ({
   version: 1,
   kind: 'page',
@@ -104,7 +99,6 @@ test('section list: marks a widget shown above one listed before it, and only th
   assert.match(row('wdg-ro03').textContent, /Shown above the Text on the page/);
   assert.equal(row('wdg-ro01').textContent.includes(NOTE), false);
   assert.equal(row('wdg-ro02').textContent.includes(NOTE), false);
-  // a section whose list order matches the page: no mark
   for (const id of ['wdg-ro05', 'wdg-ro06', 'wdg-ro07'])
     assert.equal(row(id).textContent.includes(NOTE), false, id);
 });

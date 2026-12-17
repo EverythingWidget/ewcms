@@ -1,7 +1,3 @@
-// The type scale (src/render/layout/type.js): content/theme.json "typography" over the theme's
-// sizes, as CSS variables on the page's :root; Theme › Typography and its Preview, the type
-// specimen (src/render/layout/type-specimen.js, /__type/); the preview follows theme.json
-// without a reload (src/editor/theme-vars.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -38,7 +34,7 @@ const site = (more) => ({ version: 1, name: 'x', url: 'https://x.test', ...more 
 test('typeOf / typeVars: only what theme.json typography sets, valid numbers only', () => {
   assert.deepEqual(typeOf({}), {});
   assert.equal(typeVars({}), '');
-  assert.deepEqual(typeOf({ type: { heading: { min: 40 } } }), {}); // the old key: not read
+  assert.deepEqual(typeOf({ type: { heading: { min: 40 } } }), {});
   const s = {
     typography: { heading: { min: 40, line: 1.1 }, small: { max: 14 }, huge: { min: 9 } },
   };
@@ -50,7 +46,6 @@ test('typeOf / typeVars: only what theme.json typography sets, valid numbers onl
   assert.deepEqual(typeVarList({ typography: { title: { min: 'big', max: 0, line: 0.9 } } }), [
     ['--type-title-lh', '0.9'],
   ]);
-  // every style has min, max, lh and font, plus the two global font tokens
   assert.equal(TYPE_VARS.length, Object.keys(TYPE_SCALE).length * 4 + TYPE_RESERVED.fonts.length);
   assert.ok(TYPE_VARS.includes('--f-display') && TYPE_VARS.includes('--type-heading-font'));
 });
@@ -67,7 +62,6 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
     'typography.heading: unknown key "tracking"',
     'typography.small must be an object { min, max, line, font }',
   ]);
-  // against the theme's default when only one is set
   assert.deepEqual(checkType({ heading: { max: 20 } }), [
     'typography.heading: min (38px) is more than max (20px)',
   ]);
@@ -77,7 +71,6 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
     checkContent(THEME, theme({ paragraph: { min: -1 } })).join(),
     /must be more than 0/,
   );
-  // fonts is reserved (TYPE_RESERVED), not a style; font is a string on a style
   assert.deepEqual(TYPE_RESERVED.fonts, ['display', 'body', 'nav']);
   assert.deepEqual(checkType({ fonts: { display: 'DM Mono', body: 'Momo Trust Display' } }), []);
   assert.deepEqual(checkType({ fonts: 'DM Mono' }), [
@@ -89,7 +82,6 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
   ]);
   assert.deepEqual(checkType({ heading: { font: 'DM Mono' } }), []);
   assert.deepEqual(checkType({ heading: { font: 3 } }), ['typography.heading.font must be a string']);
-  // an unknown name is kept (not a shape error); typeFontWarnings names it
   assert.deepEqual(checkType({ heading: { font: 'Comic Sans' } }), []);
 });
 
@@ -117,7 +109,6 @@ test('fontsOf / typeVarList: known fonts emit a stack; unknown or empty names ar
       paragraph: { font: '' },
     },
   };
-  // without the catalog, font vars are omitted (call sites that pass only theme.json still work)
   assert.deepEqual(typeVarList(theme), [['--type-heading-min', '40px']]);
   assert.deepEqual(typeVarList(theme, FONTS), [
     ['--type-heading-min', '40px'],
@@ -138,9 +129,6 @@ test('fontsOf / typeVarList: known fonts emit a stack; unknown or empty names ar
 });
 
 test("the theme's defaults: _tokens.scss is TYPE_SCALE, _text.scss sizes every style by them", () => {
-  // a style's font: --type-<style>-font over the global or inherit
-  // no fixed px sizes left in the text styles
-  // the same styles everywhere
   assert.deepEqual(Object.keys(TYPE_SCALE).sort(), LINE_STYLES.map(([s]) => s).sort());
   assert.deepEqual(Object.keys(TEXT_STYLES).sort(), Object.keys(TYPE_SCALE).sort());
 });
@@ -154,9 +142,8 @@ test("the page's head: theme.json typography as :root variables", () => {
   };
   const { route } = render.typeSpecimen(shown);
   const { head } = render.renderRoute(route, render.typeSpecimen(shown).content);
-  // :root:root: over the theme's :root defaults, whichever stylesheet loads later (G11)
   assert.match(head, /:root:root \{[^}]*--type-heading-min: 44px;/);
-  assert.doesNotMatch(head, /99px/); // site.json's type: not read
+  assert.doesNotMatch(head, /99px/);
   const plain = render.renderRoute(
     route,
     render.typeSpecimen({ ...content, site: site() }).content,
@@ -171,7 +158,6 @@ test("the page's head: theme.json typography as :root variables", () => {
       fonts: FONTS,
     }).content,
   );
-  // the font stacks appear as they are, with their quotes (not &#39;, which would end the CSS value)
   assert.match(withFonts.head, /--f-body: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;/)
   assert.match(
     withFonts.head,
@@ -198,7 +184,7 @@ test('the type specimen: one full-width section, a Text widget per style, each f
   assert.equal(page.sections.length, 1);
   const [sec] = page.sections;
   assert.equal(sec.width, 'full');
-  assert.equal(sec.height, undefined); // fit
+  assert.equal(sec.height, undefined);
   assert.deepEqual(
     sec.widgets.map((w) => [w.type, w.body[0].style, w.body[0].text[0].t]),
     LINE_STYLES.map(([s, label, tag]) => ['text', s, `${label} · ${tag.toUpperCase()}`]),
@@ -207,10 +193,9 @@ test('the type specimen: one full-width section, a Text widget per style, each f
   assert.deepEqual(sec.widgets[0].layout.base, { col: 1, span: 120, row: 1 });
   for (const [i, w] of sec.widgets.entries()) {
     assert.equal(w.layout.base.span, 120);
-    assert.equal(w.layout.base.rows, undefined); // auto height
+    assert.equal(w.layout.base.rows, undefined);
     if (i) assert.deepEqual(w.layout.base.link, { to: sec.widgets[i - 1].id, gap: 4 });
   }
-  // a valid page, never a file of the content
   assert.deepEqual(
     checkContent(pageFile(SPECIMEN_PAGE), { version: 1, kind: 'page', ...page }),
     [],
@@ -234,7 +219,6 @@ test('the type specimen renders: the full page (dev middleware) and its section 
   assert.match(r.html['sec-type'], /data-sec="sec-type"/);
   assert.match(r.html['sec-type'], /Subheading · H3/);
   assert.ok(editorRender(SITE_A, { path: TYPE_SPECIMEN, file: pageFile('about'), ids: [] }).error);
-  // the dev middleware alone serves it (only for a path no page has)
 });
 
 test('needsReload: theme.json never reloads; site.json does when it changed (siteKey)', () => {
@@ -244,15 +228,13 @@ test('needsReload: theme.json never reloads; site.json does when it changed (sit
   const a = { [SITE]: site() };
   const b = { [SITE]: site({ name: 'y' }) };
   assert.equal(siteKey(a), siteKey({ [SITE]: site() }));
-  // the name is typed into the preview (shell-sync.js): no reload for it
   assert.equal(siteKey(a), siteKey(b));
   assert.notEqual(siteKey(a), siteKey({ [SITE]: site({ email: 'z@example.com' }) }));
   assert.equal(siteKey({}), 'null');
   assert.equal(needsReload([SITE], { site: false }), false);
   assert.equal(needsReload([SITE], { site: true }), true);
-  assert.equal(needsReload([SITE]), true); // left out: it did
+  assert.equal(needsReload([SITE]), true);
   assert.equal(needsReload([SITE, HEADER], { site: false }), true);
-  // (a save reloads the preview for a site setting, not for the name: save-flow.test.mjs)
 });
 
 test("the preview follows theme.json: its theme-vars style's :root:root block (theme-vars.js)", () => {
@@ -262,21 +244,17 @@ test("the preview follows theme.json: its theme-vars style's :root:root block (t
         --brand: #cc2020; --contain: 80;
       }
     `;
-  // replaced, the album's --accent kept
   const t = themeStyleText(head, { color: { brand: '#00FF00' }, typography: { heading: { min: 40 } } });
   assert.match(t, /:root \{ --accent: #123456; \}/);
   assert.match(t, /:root:root \{\s*--brand: #00ff00; --palette-4: #00ff00; --type-heading-min: 40px;\s*\}/);
   assert.doesNotMatch(t, /#cc2020|--contain/);
   assert.equal(t.match(/:root:root/g).length, 1);
-  // all cleared: no block, so tokens.scss's defaults show
   const none = themeStyleText(head, {});
   assert.doesNotMatch(none, /:root:root|--brand/);
   assert.match(none, /--accent: #123456/);
   assert.equal(themeStyleText(themeStyleText(head, {}), { layout: { containedCols: 80 } }).match(/:root:root/g).length, 1);
-  // applied again and again: the same text (nothing piles up)
   const v = { color: { brand: '#cc2020' } };
   assert.equal(themeStyleText(themeStyleText(head, v), v), themeStyleText(head, v));
-  // on a document: the page's style, or a new one when the page had none
   const els = {};
   const doc = {
     head: { prepend: (el) => (els[el.id] = el) },
@@ -289,8 +267,7 @@ test("the preview follows theme.json: its theme-vars style's :root:root block (t
   assert.match(els['theme-vars'].textContent, /:root:root \{\s*--brand: #cc2020; --palette-4: #cc2020;\s*\}/);
   applyThemeVars(doc, {});
   assert.doesNotMatch(els['theme-vars'].textContent, /--brand/);
-  applyThemeVars(null, {}); // no preview yet: nothing
-  // typography fonts: a known name writes the stack; clearing or an unknown name drops the var
+  applyThemeVars(null, {});
   const fonts = [
     { family: 'DM Mono', fallback: 'monospace' },
     { family: 'Momo Trust Display', fallback: 'serif' },

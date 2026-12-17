@@ -1,9 +1,3 @@
-// #106: the Placement picker (fields/PlacementPicker.svelte) sets a widget's placement, and the
-// Layout tab's Position (Column and Row) shows where the widget is in the preview: after a
-// preview reload, also when the Layout tab is opened after the reload from the Content tab.
-// The Layout tab's re-measure loop runs only while the tab shows, and stops once the shown row
-// stays the same. linkedom has no layout, so the preview is a stand-in document whose widget
-// reports its column and flowed row, with frames and style changes driven by the test.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -11,7 +5,6 @@ import { cleanup, mountInspector } from './helpers/toolbar-mount.mjs';
 
 const PAGE = '/about/';
 
-/** A preview stand-in showing widget `id` at column `col`, flowed to row `row`. */
 function preview(id, { col = 1, row = 1 } = {}) {
   const { document } = parseHTML(
     `<!doctype html><html><body><section class="sec"><div class="wgt" data-widget="${id}" style="--fr:${row};--frs:2"></div></section></body></html>`,
@@ -54,17 +47,14 @@ function preview(id, { col = 1, row = 1 } = {}) {
   return {
     document,
     el,
-    /** How often the preview widget's computed style was read. */
     measures: () => measures,
     resetMeasures: () => (measures = 0),
     pending: () => frames.size,
-    /** Run the frames queued now, once. */
     frame() {
       const now = [...frames.values()];
       frames.clear();
       for (const fn of now) fn();
     },
-    /** The preview flowed the widget to another row: its --fr changes. */
     flowTo(r) {
       const old = el.getAttribute('style');
       el.style.setProperty('--fr', String(r));
@@ -126,7 +116,6 @@ test('after a preview reload the Layout tab shows the right Column and Row', asy
   await settle(m);
   assert.equal(field(m, 'Column'), '60');
   assert.equal(field(m, 'Row'), '7');
-  // the preview reloads and flows the widget to another place
   p.col = 12;
   p.flowTo(3);
   m.ui.previewVersion++;
@@ -157,7 +146,6 @@ test('the re-measure loop stops once the shown row stays the same', async () => 
   m.ui.form = 'wdg-ab4e/layout';
   await settle(m);
   assert.equal(p.pending(), 1, 'the loop starts when the Layout tab shows');
-  // the rows flow a few frames later
   await runFrames(p, m, 3);
   p.flowTo(4);
   await tick();
@@ -167,8 +155,6 @@ test('the re-measure loop stops once the shown row stays the same', async () => 
 });
 
 
-// #122: the hidden Layout pane does not measure the widget's place on content changes; it reads
-// the preview once the Layout tab shows.
 const typeText = async (m, values) => {
   const inp = [...m.target.querySelectorAll('input[type="text"]')][1];
   assert.ok(inp, 'a text field on the Content tab');
@@ -199,7 +185,6 @@ test('a widget moved while the Content tab shows: switching to Layout shows the 
   m.ui.form = 'wdg-ab4e/content';
   await settle(m);
   await typeText(m, ['Email m']);
-  // the widget moves in the preview while the Layout tab is hidden
   p.col = 25;
   p.flowTo(11);
   await typeText(m, ['Email']);

@@ -1,6 +1,3 @@
-// F39: Show only on a List from a source (config.showOnly { property, value }): only the items whose
-// property has that value, compared as text. The fixture is a copy of Unic Derma's behandelingen
-// source (category: uitstraling / gezichtsbehandeling / laserontharing).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -53,12 +50,10 @@ test('F39: without Show only (or half filled in) a List shows every item, as bef
   assert.equal(shownBy({}).length, items.length);
   assert.equal(shownBy({ showOnly: { property: 'category' } }).length, items.length);
   assert.equal(shownBy({ showOnly: { property: '', value: 'x' } }).length, items.length);
-  // Item mode: the one item, Show only or not
   const one = { mode: 'item', from: 'behandelingen', id: items[0].id };
   assert.deepEqual(shownBy({ showOnly: { property: 'category', value: 'laserontharing' } }, one), [
     items[0],
   ]);
-  // a value no item has: none (the List's empty state)
   assert.deepEqual(shownBy({ showOnly: { property: 'category', value: 'nope' } }), []);
 });
 
@@ -71,7 +66,6 @@ test('F39: values compared as text: a number property matches its picked text', 
     property: 'price',
     value: '13',
   });
-  // a list value: one of its values
   assert.deepEqual(
     showOnlyItems([{ tags: ['a', 'b'] }, { tags: ['c'] }, {}], { property: 'tags', value: 'b' }),
     [{ tags: ['a', 'b'] }],
@@ -99,13 +93,12 @@ test('F39: the build renders only the shown items', () => {
 test('F39: properties from the schema (pickable kinds), else from the items; values to pick', () => {
   assert.deepEqual(
     showOnlyFields(schema, items).map((f) => f.key),
-    ['name', 'duration', 'price', 'category'], // not the long Note
+    ['name', 'duration', 'price', 'category'],
   );
   assert.deepEqual(showOnlyFields(null, [{ id: 'itm-a', kind: 'x', n: 2, image: { src: 'a' } }]), [
     { key: 'kind', label: 'kind' },
     { key: 'n', label: 'n' },
   ]);
-  // a choice: its options first, in their order
   assert.deepEqual(showOnlyValues(schema, items, 'category'), [
     'uitstraling',
     'gezichtsbehandeling',
@@ -141,7 +134,6 @@ test('F39: config.showOnly checked: one property and one value', () => {
 });
 
 test('Show only: the source\'s "N items" line counts the shown items, not the source\'s', () => {
-  // what WidgetInspector.svelte passes: the source, Show only and the List's showOnly hook alone
   const hook = { showOnly: WIDGET_TYPES.list.showOnly };
   const count = (showOnly) =>
     widgetItems(content, null, { source: from, config: { showOnly } }, hook).items.length;

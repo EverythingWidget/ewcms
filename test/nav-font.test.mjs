@@ -1,6 +1,3 @@
-// Issue #21: the Navigation font role. typography.fonts.nav -> --f-nav; left out it follows Label
-// (the label style's font, else Body). The chain is written once, as $nav-font (_tokens.scss);
-// the desktop nav, the phone Menu button and the phone menu's large links all use it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -36,7 +33,4 @@ test('--f-nav is written for a known family only; left out, nothing is written',
     '"typography.fonts.nav" "Comic Sans" is not a font this theme provides (DM Mono, Momo Trust Display)',
   ]);
 });
-
-
-// a rule's declarations in the compiled chrome CSS
 

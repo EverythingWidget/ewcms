@@ -1,5 +1,3 @@
-// #19 naming: "part" is only the site shell (the Header and the Footer). The footer file has no
-// "kind"; an item's properties in a value are "segments" (src/render/layout/segments.js), and "elements" stays for the Theme area's Color, Typography and Layout screens (ui.themeElement, ColorElement).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

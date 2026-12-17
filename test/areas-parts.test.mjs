@@ -1,5 +1,3 @@
-// Header and Footer are areas of their own: in the areas list, each opens its part's panel; Pages
-// holds only pages. The real AreaList and PagesList mounted (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { EDIT_PANELS, areaOf, menuOf, opensIn, panelForTarget, partOf } from '../src/editor/areas.js';

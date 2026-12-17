@@ -1,5 +1,3 @@
-// F80: a failed save is a window until dismissed; unsaved edits from a reload are offered back.
-// The two windows, mounted for real (linkedom has no <dialog> behaviour: stand-ins, as in a browser).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';

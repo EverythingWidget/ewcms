@@ -1,6 +1,3 @@
-// Unsaved edits meeting a change on disk (store.rebase) and a file the server rewrote (store.files):
-// where each edit lands, what undo can still do, and what is unsaved. Items are matched by
-// identity (id, from), not by position.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -158,7 +155,6 @@ test('files the server replaced lose their undo steps: a page operation rewrote 
   const store = loaded({ [P]: page(section('sec-a', 'A')), [ROUTES]: routes('/a/', '/b/', '/c/') });
   store.set(ROUTES, '/redirects/2/to', '/e/');
   store.markSaved([ROUTES]);
-  // the server drops the first redirect; an ordinary undo must not write old positions into it
   store.files({ [ROUTES]: routes('/b/', '/c/') });
   assert.equal(store.canUndo(), false);
   assert.equal(store.undo(), false);
@@ -215,8 +211,6 @@ test('typing in a delayed field and saving at once: the value is committed first
   assert.deepEqual(seen, ['https://youtu.be/abc'], 'a cancelled value is not committed');
 });
 
-// Lists with no ids (menus, paragraphs, the palette): when both sides changed one, edits can't be
-// matched to items, so the disk list stays and the list is reported.
 const SITE_FILE = 'site.json';
 const nav = (...labels) => ({
   version: 1,
@@ -289,6 +283,6 @@ test('a rebase reports the files whose undo it dropped, and leaves the undo of u
   assert.equal(store.canUndo(), false);
   store.set(SITE_FILE, '/menu/0/label', 'Start');
   const second = store.rebase({ [P]: page(section('sec-a', 'A'), section('sec-c', 'C')) });
-  assert.deepEqual(second.undoReset, []); // the page has no undo steps left
-  assert.equal(store.canUndo(), true); // the menu edit can still be undone
+  assert.deepEqual(second.undoReset, []);
+  assert.equal(store.canUndo(), true);
 });

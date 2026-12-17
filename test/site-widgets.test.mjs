@@ -1,5 +1,3 @@
-// A site's own widgets (src/cli/site-widgets.mjs, widgets/index.js registerWidgets): loaded from
-// ewcms.config.mjs, rendered, validated and added in the editor like built-ins. test/fixtures/site-b.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

@@ -1,6 +1,3 @@
-// #153: `ewcms check` looks at the images in media/ on disk, not at the generated list
-// (.generated/media.json, stale until `ewcms images` runs), and a leading "media/" on an image
-// value is a problem that says to write the path inside media/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +9,6 @@ import { tempDir } from './helpers/temp-dir.mjs';
 const SITE_A = fileURLToPath(new URL('./fixtures/site-a', import.meta.url));
 const ABOUT = 'content/en/pages/pag-lyos.json';
 
-/** A scratch copy of site A whose media/ holds every image its list (.generated/media.json) names. */
 function copy() {
   const root = tempDir('check-images-');
   fs.cpSync(SITE_A, root, { recursive: true });

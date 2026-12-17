@@ -1,5 +1,3 @@
-// Synced sections (issue #2): one section in content/en/synced/sy-….json, shown on pages by a
-// reference { id, synced, enabled? }; files.js resolveSynced expands the references.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,7 +25,6 @@ const syncedDoc = (text) => ({
 });
 const ID = 'sy-band';
 
-/** The fixture files with synced section ID and a reference to it on home and on about. */
 function siteWith(text = 'Say hello', refs = {}) {
   const files = structuredClone(base);
   files[syncedFile(ID)] = syncedDoc(text);
@@ -73,7 +70,6 @@ test('in the editor a synced section on a page is locked: nothing in it can be p
   assert.match(sec, /data-sec="sec-rhom"/);
   assert.match(sec, /Say hello/);
   assert.doesNotMatch(sec, /data-widget=|data-edit=/);
-  // the page's own sections stay editable
   assert.match(body.slice(0, body.lastIndexOf('<section', at)), /data-widget=/);
 });
 
@@ -126,13 +122,12 @@ test('check: a reference to a synced section that does not exist names the page 
   const { files, homeFile } = siteWith();
   delete files[syncedFile(ID)];
   const problems = syncedRefProblems(files);
-  assert.equal(problems.length, 2); // home and about
+  assert.equal(problems.length, 2);
   assert.ok(
     problems.some((p) => p.startsWith(`content/en/${homeFile}: section `)) &&
       problems.every((p) => /: section \d+: synced section "sy-band" does not exist$/.test(p)),
     problems.join('\n'),
   );
-  // and `ewcms check` reports it
   const root = tempDir('ewcms-synced-');
   fs.cpSync(path.join(SITE_A, 'content'), path.join(root, 'content'), { recursive: true });
   const abs = path.join(root, 'content', 'en', 'pages', 'pag-boha.json');
@@ -159,13 +154,11 @@ test('only files.js resolveSynced expands references (nothing else reads a synce
   for (const f of fs.readdirSync(src, { recursive: true })) {
     if (!/\.(m?js|svelte)$/.test(f) || f === path.join('render', 'files.js')) continue;
     const text = fs.readFileSync(path.join(src, f), 'utf8');
-    // indexing the synced sections by a reference's id: content.synced[ref.synced] and the like
     if (/\bsynced\s*\??\.?\[[^\]]*\.synced\b/.test(text)) offenders.push(f);
   }
   assert.deepEqual(offenders, []);
 });
 
-// ---------------------------------------------------------------- editor actions
 import { createStore } from '../src/editor/store.js';
 import {
   addSyncedSection,
@@ -199,7 +192,7 @@ test('Make synced: the section becomes a reference in its place (Hide kept), one
   store.load({ [P]: pageWith({ id: 'sec-intr', widgets: [] }, band()) });
   const doc = syncedDocOf(store, P, 1, '  Closing band ');
   assert.equal(doc.name, 'Closing band');
-  assert.equal(doc.sections[0].enabled, undefined); // hidden is per page, not the synced section's
+  assert.equal(doc.sections[0].enabled, undefined);
   assert.deepEqual(checkContent(syncedFile('sy-band'), { version: 1, ...doc }), []);
   store.files({ [syncedFile('sy-band')]: { version: 1, ...doc } });
   makeSynced(store, P, 1, 'sy-band');
@@ -265,9 +258,7 @@ test('the server makes synced section files, and deletes one only when no page s
   assert.equal(added.file, syncedFile(added.id));
   assert.ok(fs.existsSync(path.join(root, 'content', 'en', added.file)));
   assert.equal(readContentDir(root)[added.file].name, 'Closing band');
-  // a bad one is not written
   assert.equal(syncedOp(root, { op: 'add', data: { ...doc, sections: [] } }).status, 400);
-  // in use: blocked, naming the page
   const abs = path.join(root, 'content', 'en', 'pages', 'pag-lyos.json');
   const about = JSON.parse(fs.readFileSync(abs, 'utf8'));
   about.sections.push({ id: 'sec-rabt', synced: added.id });
@@ -276,7 +267,6 @@ test('the server makes synced section files, and deletes one only when no page s
   assert.equal(blocked.status, 409);
   assert.match(blocked.body.error, /pages\/pag-lyos\.json/);
   assert.ok(fs.existsSync(path.join(root, 'content', 'en', added.file)));
-  // not in use: gone
   about.sections.pop();
   fs.writeFileSync(abs, JSON.stringify(about));
   assert.deepEqual(syncedOp(root, { op: 'delete', id: added.id }).body.removed, [added.file]);
@@ -293,9 +283,8 @@ test("a synced section's own view: its one section, picked and edited as its own
   const { body } = render.renderRoute(view.route, view.content, { editable: true });
   assert.match(body, /data-page-file="synced\/sy-band\.json"/);
   assert.match(body, /Say hello/);
-  assert.match(body, /data-widget="wdg-/); // editable here, unlike on a page
+  assert.match(body, /data-widget="wdg-/);
   assert.doesNotMatch(body, /data-synced=/);
-  // the editor's section render (POST /__editor/render) from its edited copy
   const data = structuredClone(files[syncedFile(ID)]);
   data.sections[0].widgets[0].body[0].text[0].t = 'Edited';
   const res = editorRender(SITE_A, {
@@ -304,7 +293,6 @@ test("a synced section's own view: its one section, picked and edited as its own
     data,
     ids: [data.sections[0].id],
   });
-  // (the fixture site has no sy-band on disk: the view is made from the edited copy)
   assert.equal(res.error, undefined, res.error);
   assert.match(res.html[data.sections[0].id], /Edited/);
 });

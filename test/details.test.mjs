@@ -1,4 +1,3 @@
-// Summary and details (src/widgets/list/details.js, ./client.js): items that open.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -26,8 +25,6 @@ const txt = (property, style = 'label', more = {}) => ({
   body: [{ style, text: [{ property }] }],
   ...more,
 });
-// the old project row on the template grid: number, title, type, year and the +/× on one
-// line (the summary); the details a template of their own: image and text
 const at = (id, col, span, more = {}) => ({ id, layout: { base: { col, span, row: 1 } }, ...more });
 const dw = (config = {}) => ({
   ...at('wdg-dets', 116, 5),
@@ -89,9 +86,9 @@ test('markup: the summary is a button with aria-expanded / aria-controls, the de
   const items = [...list.children];
   assert.equal(items.length, projects.length);
   items.forEach((li, i) => {
-    assert.equal(li.tagName, 'DIV'); // never a link
+    assert.equal(li.tagName, 'DIV');
     assert.ok(li.hasAttribute('data-opens'));
-    assert.ok(!li.hasAttribute('data-open')); // starts closed
+    assert.ok(!li.hasAttribute('data-open'));
     assert.equal(li.getAttribute('data-item'), projects[i].id);
     const s = li.querySelector('.li__summary');
     const d = li.querySelector('.li__details');
@@ -102,8 +99,6 @@ test('markup: the summary is a button with aria-expanded / aria-controls, the de
     assert.equal(d.getAttribute('role'), 'region');
     assert.equal(d.getAttribute('aria-labelledby'), s.id);
     assert.ok(d.hasAttribute('inert'));
-    // the summary is the item's grid with the +/× at its place; the details the details'
-    // template's grid: image and body, from the same item
     assert.ok(
       s.querySelector('.sec--item > .wgt[data-tw="wdg-dets"] .li__toggle[aria-hidden="true"]'),
     );
@@ -129,7 +124,7 @@ test('click, Enter, Space open and close; one at a time; Esc closes and focuses 
   assert.ok(a.hasAttribute('data-open'));
   assert.equal(sa.getAttribute('aria-expanded'), 'true');
   assert.ok(!a.querySelector('.li__details').hasAttribute('inert'));
-  key(sb, 'Enter'); // opening b closes a
+  key(sb, 'Enter');
   assert.ok(b.hasAttribute('data-open'));
   assert.ok(!a.hasAttribute('data-open'));
   assert.equal(sa.getAttribute('aria-expanded'), 'false');
@@ -142,7 +137,7 @@ test('click, Enter, Space open and close; one at a time; Esc closes and focuses 
   key(b.querySelector('.li__body') || b.querySelector('.li__details'), 'Escape');
   assert.ok(!b.hasAttribute('data-open'));
   assert.equal(focused, sb);
-  assert.equal(opensKey('Enter', false, false), null); // Enter inside the details: its own
+  assert.equal(opensKey('Enter', false, false), null);
   assert.equal(opensKey('Escape', false, false), null);
   delete globalThis.document;
 });
@@ -193,7 +188,6 @@ test('the validator: its settings, one per template, not a link, no button in th
   assert.match(p(tpl({ clickable: true })), /can't also be a link/);
   const { clickable: _l, ...noLink } = tpl(); // eslint-disable-line no-unused-vars
   assert.match(p(noLink), /can't also be a link/);
-  // its place has a height as any widget's: Rows makes the item at least that tall
   assert.deepEqual(
     problems(
       tpl({}, [
@@ -220,7 +214,6 @@ test('the validator: its settings, one per template, not a link, no button in th
     ),
     /no button in the summary/,
   );
-  // across the templates: the details' template exists, one level only
   const msgs = (templates) =>
     bindingProblems({ ...base, templates }, { types: WIDGET_TYPES })
       .map((x) => x.message)
@@ -269,7 +262,6 @@ test('the editor: Add Summary and details, its rows; no shift', () => {
   assert.equal(widgetType('details').onePerTemplate, true);
   assert.equal(widgetType('details').clearsClickable, true);
   assert.equal(widgetType('details').noNesting, true);
-  // no shift: the transition is the details' grid row, nothing measured
 });
 
 test('the editor shows Summary and details, not Unknown type', () => {
@@ -277,7 +269,6 @@ test('the editor shows Summary and details, not Unknown type', () => {
   assert.equal(def?.label, 'Summary and details');
   assert.equal(def?.icon, 'plus-minus');
   assert.equal(def?.templateOnly, true);
-  // not a page widget: a page's Add widget reads WIDGET_TYPES only
   assert.equal(WIDGET_TYPES.details, undefined);
 
   const file = templateFile('tpl-prow');
@@ -306,7 +297,6 @@ test('the editor shows Summary and details, not Unknown type', () => {
 });
 
 
-// #144: a details screen-reader name from text and properties reads them in order, with formats.
 test('#144: a details screen-reader name built from text and properties reads "Open Noor (2026)"', async () => {
   const { nameOf } = await import('../src/widgets/list/details.js');
   const name = [

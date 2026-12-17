@@ -1,9 +1,7 @@
-// The widget's size / place readout (widget-tag.js): parts, the Auto toggle, the size text.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tagParts, tagHtml, shownPlace } from '../src/editor/widget-tag.js';
 
-// the tag's parts after its Auto toggle (v0.1.49)
 const parts = (...a) => tagHtml(...a).replace(/^<i class="auto[^]*?<\/i>/, '');
 
 test('tag: size and place only, a changed part highlighted while dragged', () => {
@@ -37,9 +35,7 @@ test('the preview tag starts with the Auto toggle: off, on (`64×auto`), a fixed
   const on = tagHtml(p, null, true);
   assert.match(on, /^<i class="auto is-on" data-auto /);
   assert.match(on, /<\/i>64×auto · 4×1$/);
-  // auto: a drag changing only its rows doesn't mark its size changed
   assert.match(tagHtml(p, { ...p, rows: 3 }, true), /<\/i>64×auto · 4×1$/);
-  // a click: Auto ↔ Rows (the rows it shows), one setWidget (one undo step)
 });
 
 test('the size text', () => {

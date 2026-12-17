@@ -10,5 +10,4 @@ test('a dev page links its stylesheet in <head>, so it is never shown unstyled (
       `<link rel="stylesheet" id="${DEV_CSS_ID}" href="/@fs/[^"]*src/client/styles/main\\.scss\\?direct" />\\n</head>`,
     ),
   );
-  // the client drops it once Vite's own style (the one HMR updates) is in
 });

@@ -1,5 +1,3 @@
-// List order: a source owns it (the Sources dialog's grips, written on Save), every List of it
-// follows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +12,6 @@ import { SITE_A, withImage } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
 
-/** A List's item titles, rendered on /about/ of `content`. */
 function titles(content, config, more = {}) {
   const { routes } = buildRoutes(content);
   const page = routes.find((r) => r.path === '/about/');
@@ -36,7 +33,6 @@ test('moveAt / movedIndex: an item to its new place; a selection follows its ite
   assert.deepEqual(moveAt(l, 1, 1), l);
   assert.deepEqual(moveAt(l, 1, 9), ['a', 'c', 'd', 'b'], 'clamped');
   assert.deepEqual(l, ['a', 'b', 'c', 'd'], 'a copy: the list itself is untouched');
-  // the moved one, one it passed (shifts back one), one it moved over (shifts on), one apart
   assert.equal(movedIndex(2, 2, 0), 0);
   assert.equal(movedIndex(1, 0, 3), 0);
   assert.equal(movedIndex(0, 2, 0), 1);
@@ -55,7 +51,6 @@ test('source reorder: Save writes the new order to sources/<id>.json; every List
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const written = JSON.parse(fs.readFileSync(file, 'utf8')).items.map((it) => it.id);
   assert.deepEqual(written, [before.at(-1), ...before.slice(0, -1)]);
-  // a List of the source (All) shows them in that order, as does every other
   const content = withImage(loadContent(root));
   const want = content.sources.people.map((p) => p.title);
   assert.equal(want[0], items[0].title);

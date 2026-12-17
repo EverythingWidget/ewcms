@@ -13,7 +13,6 @@ test('publish list: files grouped in status order, empty groups left out', () =>
     { path: 'theme/tokens.scss', group: 'theme' },
     { path: 'media/a.jpg', group: 'media' },
     { path: 'functions/api.js', group: 'other' },
-    // an unsaved-only file from the editor: grouped by its name
     { path: 'content/templates/tpl-x.json', name: 'templates/tpl-x.json' },
   ];
   assert.deepEqual(
@@ -28,7 +27,6 @@ test('publish list: sizes and the default commit message', () => {
   assert.equal(formatBytes(812), '812 B');
   assert.equal(formatBytes(4300), '4.2 KB');
   assert.equal(formatBytes(3_250_000), '3.1 MB');
-  // content only: as before
   assert.equal(
     defaultMessage(['pages/pag-about.json', 'site.json']),
     'Content: update pag-about, site (visual editor)',
@@ -49,7 +47,6 @@ import { useTestEnv } from '../scripts/test-layout.mjs';
 import { blockedReason, publish, status } from '../src/editor/server/site-git.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
-// #148: publish refuses common secret files, and commits only the files it listed and checked.
 useTestEnv();
 
 const SECRET_MSG = 'looks like a secret (keys, passwords): add it to .gitignore or remove it';
@@ -71,10 +68,8 @@ test('blockedReason: common secret files are refused with the secret message, .e
     'cert.pfx',
     '.git-credentials',
     '.htpasswd',
-    // case-insensitive, as the older names are
     '.NPMRC',
     'Secrets.YAML',
-    // the older names still refused
     '.env',
     '.env.production',
     'keys/site.pem',
@@ -114,7 +109,6 @@ test('publish: a file created after the checked list was taken is not in the com
   const listed = (await status(repo)).files.map((f) => f.path).sort();
   assert.deepEqual(listed, ['content/en/pages/pag-home.json', 'notes.txt', 'theme/tokens.scss']);
 
-  // A git wrapper on PATH writes a new file the moment publish runs `git add`, i.e. after its status list.
   const bin = path.join(dir, 'bin');
   fs.mkdirSync(bin);
   const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
@@ -154,7 +148,6 @@ test('publish: a file created after the checked list was taken is not in the com
   assert.equal(git(repo, 'status', '--porcelain'), '?? late-file.txt');
 });
 
-// #152: publish refuses content that fails `ewcms check`, before anything is staged or committed.
 const page = (id, extra = {}) =>
   JSON.stringify({ version: 1, kind: 'page', id, sections: [], ...extra }) + '\n';
 

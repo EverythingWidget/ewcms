@@ -1,5 +1,3 @@
-// Forms made before #161 (only the field types text, email, tel, textarea, select) in each
-// target. contact-form-old.json holds their HTML as rendered before #161.
 import { form } from '../../src/widgets/form/index.js';
 import { newWidget } from '../../src/render/layout/index.js';
 
@@ -18,7 +16,6 @@ const sites = {
   email: { ...site, forms: { target: 'email' } },
 };
 
-/** { "<case>": html } for the default form and a form with every old type, in each target. */
 export function renderOldForms() {
   const widget = { id: 'wdg-old1', ed: () => '' };
   const out = {};

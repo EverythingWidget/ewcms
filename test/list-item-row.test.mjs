@@ -1,6 +1,3 @@
-// ListItemRow (the one click-to-open row): Alt+↑/↓ on its grip reorders, an arrow key moves focus
-// to the next row's matching control, and its buttons are siblings, never a button in a button.
-// The component is compiled and mounted for real (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
@@ -14,7 +11,6 @@ before(async () => {
 });
 after(cleanup);
 
-/** Two rows in a list; `props` apply to both. */
 function setup(props) {
   const list = document.createElement('ul');
   document.body.append(list);
@@ -35,9 +31,7 @@ function setup(props) {
   return { rows, moves, press };
 }
 
-/** A row's grip: the button labelled "Move: <name> …". */
 const gripOf = (row) => [...row.querySelectorAll('button')].find((b) => b.getAttribute('aria-label')?.startsWith('Move:'));
-/** A row's main button: the one named by the row's name, not by a Move / Edit / Remove label. */
 const mainOf = (row, i) =>
   [...row.querySelectorAll('button')].find((b) => !b.hasAttribute('aria-label') && b.textContent.includes(`Row ${i}`));
 

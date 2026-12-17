@@ -1,6 +1,4 @@
 // covers: test/helpers/browser-server.mjs, scripts/browser-path.mjs
-// #108: a browser test that can't get the shared browser's lock within the limit fails with a
-// clear message instead of hanging, and a lock left by a test process that no longer runs is cleared.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +11,6 @@ const repo = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const helper = fileURLToPath(new URL('./helpers/browser-server.mjs', import.meta.url));
 const lockDir = path.join(os.tmpdir(), `ewcms-browser-lock-${repo.replace(/[^a-zA-Z0-9]+/g, '_')}`);
 
-// a process that takes the lock, as a browser test file does
 const taker = () =>
   spawnSync(
     'bun',
@@ -26,8 +23,6 @@ const taker = () =>
     },
   );
 
-// In a parallel run other browser test files hold the real lock too: plant the test's lock only
-// once the lock is free, so those files don't decide the result.
 const alive = (pid) => {
   try {
     process.kill(pid, 0);
@@ -51,7 +46,6 @@ async function plantLock(pid) {
   fs.writeFileSync(path.join(lockDir, 'pid'), String(pid));
 }
 
-// a lock left by a process that is gone is removed; one a live test holds is left alone
 function clearDeadLock() {
   try {
     const holder = Number(fs.readFileSync(path.join(lockDir, 'pid'), 'utf8').trim() || 0);
@@ -65,7 +59,6 @@ test(
   'a browser test that cannot get the shared browser within the limit fails with a clear message',
   { timeout: 60000 },
   async () => {
-    // this process holds the lock, as a hung browser test would
     await plantLock(process.pid);
     try {
       const started = Date.now();
@@ -90,7 +83,6 @@ test(
     try {
       const r = taker();
       const out = r.stdout + r.stderr;
-      // cleared: the taker got the lock, or another live browser test file took it meanwhile
       const holder = () => {
         try {
           return Number(fs.readFileSync(path.join(lockDir, 'pid'), 'utf8').trim() || 0);

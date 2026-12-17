@@ -1,6 +1,3 @@
-// Off counts nowhere in the published output: a widget switched off (config.enabled false), or
-// one in a section that is off, gives the page no title (<title>, the curtain) and, as a
-// [param] page's main widget, builds no item pages (src/render/routes.js, layout/source.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paramPage } from '../scripts/test-layout.mjs';
@@ -106,7 +103,6 @@ test('a [param] page whose main widget is off (or its section) builds no item pa
       warnings.some((w) => /No pages are built: the main widget is hidden \(or its section is\): show it/.test(w)),
       warnings.join('\n'),
     );
-    // the editor still gets its pages to edit on, unbuilt (noindex), as today
     const ed = people(c, { unbuilt: true });
     assert.deepEqual(
       ed.map((r) => [r.path, r.unbuilt]),

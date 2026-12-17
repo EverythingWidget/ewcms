@@ -1,5 +1,3 @@
-// Header (Pages › Header): Menu and Elements tabs (the menu tree: header-menu-tree.test.mjs);
-// Elements holds Title, Logo, CTA and Labels as collapsible cards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

@@ -1,7 +1,3 @@
-// #63: a delete confirm shows Cancel then Delete and opens with the focus on Cancel (a Pages
-// row, a linked page's redirect question, the Sources and Media windows); one panel back arrow
-// (BackHead's default icon-only Button); a window's closing button says Close; one Duplicate
-// icon (copy); small uppercase headings come from the three heading mixins.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getRoutes } from '../src/render/routes.js';

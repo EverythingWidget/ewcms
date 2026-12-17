@@ -1,5 +1,3 @@
-// #135: the header's role colors recolour the preview in place: a roleColorsName change in
-// header.json doesn't reload it, and the header (and phone menu) swap their rc- class.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';

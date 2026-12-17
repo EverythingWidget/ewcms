@@ -1,6 +1,3 @@
-// #103: the Layout tab's Size is Rows | Aspect ratio; under Rows, Auto | Rows, and Rows shows a
-// number that sets the widget's fixed rows. The Follows hint sits inside the Follows field, also
-// when the widget is free.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -104,7 +101,6 @@ test('Follows is shown for a free widget, with "Free (not linked)" inside it', (
   assert.match(follows.textContent, /Free \(not linked\)/);
 });
 
-// #103 (moved from size-toolbar-103.browser): the toolbar of a Text being edited
 test('the text toolbar of a Text being edited offers these buttons: Full-width line and Auto height among them', async () => {
   const t = await mountToolbar({ path: '/about/', id: 'wdg-ab7l', rich: {} });
   const labels = [...t.target.querySelectorAll('.widget-toolbar__bar button')].map(

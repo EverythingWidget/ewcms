@@ -1,4 +1,3 @@
-// List step 8: the template editor (Templates, content/templates/tpl-….json).
 import { widgetBox } from '../src/editor/toolbar-place.svelte.js';
 import { previewDoc } from './helpers/toolbar-preview.mjs';
 import { test } from 'node:test';
@@ -74,22 +73,17 @@ test('the preview: one List of the first item of its source, else a custom sampl
   const items = document.querySelectorAll('.li');
   assert.equal(items.length, 1);
   if (name) assert.match(items[0].textContent, new RegExp(String(name).slice(0, 6)));
-  // no source (or one without items): the custom sample
   for (const tpl of [card(), card({ preview: { from: 'nope' } })]) {
     const p = templatePreview(withTemplate(tpl), 'tpl-ab12');
     const html = renderRoute(p.route, p.content, { editable: true }).body;
     assert.match(html, /Sample item/);
   }
-  // not a template: none (the dev server's 404)
   assert.equal(templatePreview(base, 'tpl-none'), null);
   assert.equal(templatePreview(base, 'about'), null);
-  // the content given isn't changed (the page is the preview's own)
   assert.equal(from.pages.__template, undefined);
-  // its columns: the item as wide as in a List of that many (1 when left out)
   assert.equal(previewColumns(card()), 1);
   assert.equal(previewColumns(card({ preview: { columns: 6 } })), 6);
   assert.equal(previewColumns(card({ preview: { columns: 9 } })), 1);
-  // 1, the default, is left out; an empty preview too
   assert.deepEqual(previewWithColumns({ from: 'people', columns: 3 }, 4), {
     from: 'people',
     columns: 4,
@@ -125,7 +119,6 @@ test('"preview.from" (where its sample comes from) and its columns; Duplicate re
   );
   assert.deepEqual(cloneTemplate(base, 'people', 'preset:card').preview, { from: 'people' });
   assert.equal(cloneTemplate(base, '', 'preset:panel', { custom: true }).preview, undefined);
-  // a copy of a template keeps its preview
   const again = cloneTemplate(
     withTemplate(card({ preview: { from: 'people', columns: 4 } })),
     '',
@@ -141,7 +134,6 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
     ['title', 'facts', 'image'],
   );
   for (const type of ['text', 'image', 'button']) {
-    // Add: on the grid, its own id, full width, following the last widget
     const next = card({ widgets: addAt(w, newStackWidget(type, 'title')) });
     assert.deepEqual(checkContent(T, next), [], type);
     const added = next.sections[0].widgets.at(-1);
@@ -149,10 +141,9 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
     assert.deepEqual(added.layout.base, {
       col: 1,
       span: 120,
-      link: { to: w.at(-1).id, gap: 2 }, // a follower: no row of its own
+      link: { to: w.at(-1).id, gap: 2 },
     });
   }
-  // remove: a widget that followed it follows what it followed
   const gone = removeWidget(w, 1);
   assert.deepEqual(gone[1].layout.base.link, { to: w[0].id, gap: 2 });
   assert.deepEqual(checkContent(T, card({ widgets: gone })), []);
@@ -160,7 +151,6 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
   assert.equal(newStackWidget('button').itemLink, true);
   assert.equal(stackName(w[1]), 'Text · title');
   assert.equal(stackName({ type: 'button' }), 'Button');
-  // a chips field's value as a line's runs
   assert.deepEqual(runsOf('Hi'), [{ t: 'Hi' }]);
   assert.deepEqual(runsOf(''), []);
   assert.deepEqual(runsOf([{ property: 'x' }]), [{ property: 'x' }]);
@@ -169,7 +159,6 @@ test('the stack: add, remove, reorder; every new widget passes the validator', (
 test('the properties a template uses are listed once, first use first', () => {
   const w = card().sections[0].widgets;
   assert.deepEqual(templateProperties(w), ['cover', 'title', 'location']);
-  // a format is just a bind (no property rename in the editor)
   const f = [
     { type: 'text', body: [{ style: 'label', text: [{ property: 'd', format: 'year' }] }] },
   ];
@@ -178,18 +167,10 @@ test('the properties a template uses are listed once, first use first', () => {
 });
 
 test('the editor: a Templates area, its own target, Edit template, no shift', () => {
-  // Templates: an entry per template file, its row opens it (target-nav.test.mjs)
   const pages = [
     { kind: 'item-template', id: 'tpl-ab12', title: 'People card', path: '/__template/tpl-ab12/' },
   ];
   assert.equal(entryFor(pages, { id: 'tpl-ab12', part: true, itemTemplate: true }), pages[0]);
-  // Templates are their own area, the site parts Pages'; Theme lists nothing (ThemePanel)
-  // the panel: one section (no tabs), its settings in the page settings dialog
-  // Settings: Name, Whole item clickable, the preview line (not on Widgets). Columns
-  // is a control above the preview frame (TemplateCols.svelte), not a Settings field.
-  // the Columns row only in the template editor; on pages the frame takes that space
-  // Edit template: always laid out, hidden while a preset is picked
-  // the dev server serves the preview
 });
 
 test('a line edited in the chips box keeps its bold, italic and links', () => {
@@ -201,9 +182,7 @@ test('a line edited in the chips box keeps its bold, italic and links', () => {
     { t: ' now', link: { href: '/about/' } },
   ];
   const plain = (runs) => runs.map(({ t, property }) => (property ? { property } : { t }));
-  // nothing changed: the same runs
   assert.deepEqual(keepMarks(prev, plain(prev)), prev);
-  // text typed inside the bold word: bold too; the rest as it was
   const typed = keepMarks(prev, [
     { t: 'Shot by EeliyaX in ' },
     { property: 'place' },
@@ -216,8 +195,6 @@ test('a line edited in the chips box keeps its bold, italic and links', () => {
     { property: 'place', marks: ['i'] },
     { t: ' now', link: { href: '/about/' } },
   ]);
-  // text typed at the start, then a chip removed: the marks after it kept
-  // (each keystroke is one edit)
   const hi = keepMarks(prev, [
     { t: 'Hi Shot by Eeliya in ' },
     { property: 'place' },
@@ -229,7 +206,6 @@ test('a line edited in the chips box keeps its bold, italic and links', () => {
     { t: 'Eeliya', marks: ['b'] },
   );
   assert.deepEqual(cut.at(-1), { t: ' now', link: { href: '/about/' } });
-  // no marks before: plain runs
   assert.deepEqual(keepMarks([{ t: 'a' }], [{ t: 'ab' }]), [{ t: 'ab' }]);
 });
 
@@ -249,7 +225,6 @@ test('text under 11 px: a warning line under the widget in the template editor (
 });
 
 test('a template Text is edited in the preview, like a page Text: no Style/Text in the pop-up', async () => {
-  // Role, When a value is missing, and a facts join stay in the pop-up
 
   const { oneLineBody } = await import('../src/render/text.js');
   assert.deepEqual(oneLineBody([{ style: 'heading', text: [{ t: 'A' }] }]), [
@@ -263,7 +238,6 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
     [{ style: 'heading', text: [{ property: 'title' }, { t: ' more' }] }],
   );
 
-  // the template editor's preview: the Text has data-edit on the template file (rich)
   const from = withTemplate(card({ preview: { from: 'people' } }));
   const { route, content } = templatePreview(from, 'tpl-ab12');
   const { document } = parseHTML(`<body>${renderRoute(route, content, { editable: true }).body}`);
@@ -273,10 +247,8 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
     title.getAttribute('data-edit'),
     /^templates\/tpl-ab12\.json#\/sections\/0\/widgets\/\d+\/body$/,
   );
-  // a List on a page is still one widget (itemEd only when the preview is this template)
 
   assert.equal(widgetBox(previewDoc({ template: true }), 'wdg-a')?.box.x, 110);
-  // (a template's rich text sent as a draft, a template's edit shown in place: preview-sync.test.mjs)
 });
 
 test('a template is one section: the editor edits its file, its widgets at /sections/0/widgets', async () => {
@@ -288,7 +260,7 @@ test('a template is one section: the editor edits its file, its widgets at /sect
   assert.equal(ITEM_WIDGETS, '/sections/0/widgets');
   assert.equal(itemSection(card()).id, 'sec-item');
   assert.equal(itemWidgets(card()).length, 3);
-  assert.deepEqual(itemWidgets({ widgets: [{ type: 'text' }] }), []); // the old shape: none
+  assert.deepEqual(itemWidgets({ widgets: [{ type: 'text' }] }), []);
 });
 
 test("an item: its section's custom height and its widgets' layer, as a page section's", () => {
@@ -304,7 +276,6 @@ test("an item: its section's custom height and its widgets' layer, as a page sec
   const sec = document.querySelector('.sec--item');
   assert.match(sec.getAttribute('style'), /--rows:300;--mrows:150;--minrows:300;--mminrows:150/);
   assert.match(document.querySelector('[data-tw="wdg-g002"]').getAttribute('style'), /--z:2/);
-  // fit (left out): its rows, no minimum
   const fit = templatePreview(withTemplate(card()), 'tpl-ab12');
   assert.doesNotMatch(renderRoute(fit.route, fit.content, { editable: true }).body, /--minrows/);
 });

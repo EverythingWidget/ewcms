@@ -1,5 +1,3 @@
-// A Select can start open (its list drawn under it), OptionRow is one list row usable in any
-// Popover, and the mock kit's Variant reserves a note line only when it has a note.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';

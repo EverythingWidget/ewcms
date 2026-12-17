@@ -1,6 +1,3 @@
-// The Aspect popup's ratios: one list (ASPECT_PRESETS, src/render/layout/index.js), the popup mounted
-// for real (WidgetLayout, a real store): it offers every preset, a pick is stored as "w:h" and
-// sizes the widget, and no other source file keeps a copy of the list.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -120,7 +117,6 @@ test('the Aspect popup offers every preset; picking 4:3 stores it and sizes the 
   assert.equal(widget().size, 'aspect');
 });
 
-// the list lives in one module: no other source file (or the README) copies it
 function sources(dir) {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);

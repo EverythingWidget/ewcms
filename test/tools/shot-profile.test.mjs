@@ -1,7 +1,3 @@
-// Screenshot tools' Chrome profiles (scripts/shot.mjs): a one-off shot removes its profile when
-// it closes, also on an error or a signal; the shots of a mockup job share one profile until
-// `bun run shot:clean`. Chrome's own temp folders (com.google.Chrome.*) stay inside the shot's
-// folder, so none are left in os.tmpdir().
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -117,7 +113,6 @@ test("two shot jobs from two different copies get different profile folders, and
   assert.equal(clean.status, 0, clean.stderr);
   const left = profileDirs(tmp).filter((n) => n.startsWith('ewcms-shot-job-'));
   assert.equal(left.length, 1, "one job's profile is gone, the other's stays");
-  // and cleaning the other copy removes that one too
   spawnSync(process.execPath, [path.join(root, 'scripts/shot-clean.mjs')], { encoding: 'utf8', env: env(tmp), cwd: copyB });
   assert.deepEqual(profileDirs(tmp).filter((n) => n.startsWith('ewcms-shot-job-')), []);
   assert.ok(first && second);

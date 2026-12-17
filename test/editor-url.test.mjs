@@ -38,7 +38,6 @@ test('editorHref puts at, then dialog, after edit, with their slashes readable',
 
 test('the editor is ?edit only: an /edit/?path=… address does not open it', () => {
   assert.equal(wantsEditor(u('/edit/?path=%2Fabout%2F')), false);
-  // /sandbox still moves to /sandbox/
 });
 
 test('editorHref puts at, form, then dialog after edit, and a form path round-trips (#174)', () => {

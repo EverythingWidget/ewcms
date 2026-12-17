@@ -21,9 +21,8 @@ test('the widget pop-up: Content | Layout, the open tab read from the open form 
   assert.equal(widgetTabOf(undefined), 'content');
   assert.equal(widgetTabOf('wdg-ab7l/layout'), 'layout');
   assert.equal(widgetTabOf('wdg-ab7l/layout/width'), 'layout', 'a field after the tab');
-  assert.equal(widgetTabOf('wdg-ab7l/motion'), 'content'); // unknown
+  assert.equal(widgetTabOf('wdg-ab7l/motion'), 'content');
   assert.equal(widgetTabOf('sec-ud3l/layout'), 'content', "another form's tab");
-  // both tabs in one cell: the taller one's height
 });
 
 test('each type: what its Layout tab shows (its definition)', () => {
@@ -41,7 +40,6 @@ test('each type: what its Layout tab shows (its definition)', () => {
   assert.deepEqual(Object.keys(WIDGET_TYPES).sort(), Object.keys(want).sort());
   for (const [type, parts] of Object.entries(want))
     assert.deepEqual(layoutParts(type), parts, type);
-  // read from the definition, not the type's name
   assert.deepEqual(layoutParts({ type: 'mine', size: false }), ['position', 'link', 'layer']);
   assert.equal(hasFitWidth({ fitWidth: true }), true);
   assert.equal(hasFitWidth('text'), true);
@@ -65,12 +63,8 @@ test('Content box labels; one patch for each home of a setting', () => {
   );
   assert.deepEqual(autoPatch(true, 9), sizePatch('auto', { rows: 9 }));
   assert.deepEqual(autoPatch(false, 9), { size: 'rows', aspect: undefined, rows: 9 });
-  // the toolbar's shortcuts write through the same functions
 });
 
-// #134: the Layout tab's Position has a Width field (the widget's span), and a typed Column or
-// Row that the clamp snaps back shows a short hint under that field (#57). Mounted in linkedom
-// with a preview stand-in, as in placement-106.
 import { after } from 'node:test';
 import { parseHTML } from 'linkedom';
 import { cleanup, mountInspector } from './helpers/toolbar-mount.mjs';
@@ -78,7 +72,6 @@ import { cleanup, mountInspector } from './helpers/toolbar-mount.mjs';
 const PAGE = '/about/';
 const ID = 'wdg-ab4e';
 
-/** A preview stand-in showing widget ID at column `col`, span `span`, row 1. */
 function preview({ col = 60, span = 12 } = {}) {
   const { document } = parseHTML(
     `<!doctype html><html><body><section class="sec"><div class="wgt" data-widget="${ID}" style="--fr:1;--frs:2"></div></section></body></html>`,
@@ -112,7 +105,6 @@ const settle = async (m) => {
 };
 const input = (m, name) => m.target.querySelector(`input[aria-label="${name}"]`);
 const field = (m, name) => input(m, name)?.value;
-/** The Layout tab, with the preview stand-in kept in step with what the content stores. */
 async function layoutTab(p) {
   const m = await mountInspector({ path: PAGE, id: ID, doc: p.document });
   m.ui.form = ID + '/layout';
@@ -132,7 +124,6 @@ const widgetOf = (m) =>
     .flatMap((f) => f?.sections || [])
     .flatMap((s) => s.widgets)
     .find((x) => x.id === ID);
-/** Text shown under the field `name` (its half of the Position row), without the field itself. */
 const under = (m, name) => {
   const el = input(m, name);
   const half = el.closest('.fields > *');

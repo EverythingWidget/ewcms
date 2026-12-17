@@ -37,7 +37,6 @@ test('save tidies a page: no empty config or meta, an area without its defaults'
   assert.deepEqual(a, { id: 'wdg-t101', type: 'heading' });
   assert.deepEqual(b.layout, { base: { col: 13, row: 4 } });
   assert.deepEqual(c.layout, { base: { span: 60 }, phone: null });
-  // tidied is valid, and the whole areas the editor keeps are too (not errors)
   assert.deepEqual(checkContent(F, out), []);
   assert.deepEqual(storedDefaults(F, page), []);
 });

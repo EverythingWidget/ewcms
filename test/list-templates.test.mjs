@@ -1,4 +1,3 @@
-// List step 7: site-wide item templates (content/templates/tpl-….json, config.template "tpl-…").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
@@ -57,7 +56,7 @@ const withTemplate = (tpl, id = 'tpl-ab12') => ({
 test('template files: "templates/t-<id>.json", a content file, its path next to the language folder', () => {
   assert.equal(templateFile('tpl-ab12'), T);
   assert.equal(templateIdOf(T), 'tpl-ab12');
-  assert.equal(templateIdOf('templates/card.json'), null); // no t- prefix
+  assert.equal(templateIdOf('templates/card.json'), null);
   assert.equal(templateIdOf('pages/tpl-ab12.json'), null);
   assert.ok(isContentFile(T));
   assert.match(contentPath(T), /^content\/templates\/tpl-ab12\.json$/);
@@ -73,7 +72,6 @@ test('a valid template passes; an invalid one is rejected with a clear message',
     msg(card({ widgets: onGrid([]) })),
     /sections\.0\.widgets must be a list of widgets/,
   );
-  // one section, exactly; its height fit or custom (rows.min), nothing a page section's else
   const one = card();
   assert.match(msg({ ...one, sections: [] }), /exactly one section/);
   assert.match(
@@ -103,7 +101,6 @@ test('a valid template passes; an invalid one is rejected with a clear message',
       msg(card({ section: { [k]: v } })),
       new RegExp(`sections\\.0\\.${k}: a template's section has only`),
     );
-  // the preview: its source and its columns (1–6)
   assert.deepEqual(checkContent(T, card({ preview: { from: 'people', columns: 6 } })), []);
   assert.match(
     msg(card({ preview: { columns: 7 } })),
@@ -117,13 +114,10 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   assert.match(msg(card({ preview: { size: 1 } })), /"preview\.size" is not a preview key/);
   assert.match(msg(card({ clickable: 'yes' })), /"clickable" must be true or false/);
   assert.match(msg(card({ extra: 1 })), /"extra" is not a template key/);
-  // a type nobody registered is skipped by the render, so the editor's check lets it be (as on a
-  // page); only `ewcms check` refuses it
   assert.deepEqual(checkContent(T, card({ widgets: onGrid([{ type: 'carousel' }]) })), []);
   assert.match(checkOnlyProblems().join(), /"carousel" is not a widget type, so it is not shown/);
   checkContent(T, card());
-  assert.deepEqual(checkOnlyProblems(), []); // emptied at each check
-  // no source (the List gives each copy its item), no nested List yet, no page place
+  assert.deepEqual(checkOnlyProblems(), []);
   assert.match(
     msg(card({ widgets: [{ type: 'text', source: { mode: 'all', from: 'people' } }] })),
     /no "source" in a template/,
@@ -132,7 +126,6 @@ test('a valid template passes; an invalid one is rejected with a clear message',
     msg(card({ widgets: [{ type: 'list' }] })),
     /sections\.0\.widgets\.0\.source must be \{ "mode": "property"/,
   );
-  // on the grid, as a page widget: an id, a layout; its layer is "layer" (as a page widget's)
   assert.match(msg(card({ widgets: [{ type: 'text' }] })), /widgets\.0: "id" must be a widget id/);
   assert.deepEqual(
     checkContent(T, card({ widgets: [{ type: 'text', id: 'wdg-aaaa', layer: 2 }] })),
@@ -174,7 +167,6 @@ test('Duplicate preset: the clone is the preset as it shows now, and keeps "base
   assert.equal(tpl.sections.length, 1);
   assert.deepEqual(tpl.preview, { from: 'people' });
   assert.deepEqual(checkContent(T, tpl), []);
-  // the same widgets as the preset, markers resolved into plain {property} parts
   const preset = presetWidgets('preset:card', withImage(base), 'people');
   assert.deepEqual(
     tpl.sections[0].widgets.map((w) => w.type),
@@ -182,7 +174,6 @@ test('Duplicate preset: the clone is the preset as it shows now, and keeps "base
   );
   assert.deepEqual(tpl.sections[0].widgets[0].src, [{ property: 'image' }]);
   assert.ok(tpl.sections[0].widgets.every((w) => !('facts' in w) && !('customCount' in w)));
-  // a clone of a template keeps that template's id as its from
   const again = cloneTemplate(withTemplate(card()), 'people', 'tpl-ab12');
   assert.equal(again.basedOn, 'tpl-ab12');
   assert.deepEqual(again.sections[0].widgets, card().sections[0].widgets);
@@ -199,15 +190,12 @@ test('a List with config.template "tpl-…" renders the template, from any sourc
     people.map((p) => p.title),
   );
   assert.ok(items[0].querySelector('.li__image img'));
-  // its look is its own style alone: "basedOn" is only a note (a Row basedOn changes nothing)
   assert.ok(items[0].classList.contains('li--template'));
-  // its colours: the role colors' sub-roles of this template (src/render/colors.js)
   assert.ok(items[0].classList.contains('tpl-ab12'));
   const row = list({ template: 'tpl-ab12' }, {}, withTemplate(card({ basedOn: 'preset:row' }))).el;
   assert.ok(!row.querySelector('.li--beside'));
   assert.equal(row.querySelector('.li').getAttribute('style'), null);
   assert.ok(!seen.some((w) => /missing/.test(w)), seen.join());
-  // another source: the same template, one item per item of that source
   const topics = list({ template: 'tpl-ab12' }, { source: { mode: 'all', from: 'topics' } }, ctx).el;
   assert.deepEqual(texts(topics, '[data-list-item] .li__title'), ['People', 'Places']);
 });
@@ -223,14 +211,12 @@ test('no config.template: the preset as now; a missing "tpl-…" warns and shows
     seen.some((w) => /template "tpl-zzzz" is missing/.test(w)),
     seen.join(),
   );
-  // config.template shape: a preset or a t- id
   const w = { ...newWidget('list', new Set()), id: 'wdg-tpl1' };
   assert.deepEqual(WIDGET_TYPES.list.check({ ...w, config: { template: 'tpl-ab12' } }), []);
   assert.match(
     WIDGET_TYPES.list.check({ ...w, config: { template: 'cards' } }).join(),
     /config\.template must be a preset/,
   );
-  // a page with a List on a site template is valid content (the setting takes "tpl-…" too)
   const page = {
     version: 1,
     kind: 'page',
@@ -280,14 +266,12 @@ test('templatesOp: a new t- file next to the language folder, loaded again on re
     const { id, file } = res.body;
     assert.match(id, /^tpl-[a-z0-9]{4}$/);
     assert.ok(fs.existsSync(path.join(root, 'content', 'templates', `${id}.json`)));
-    // a rebuild reads it: the loader, the editor's files, the List
     assert.ok(file in readContentDir(root));
     assert.ok(editableFiles(root).has(file));
     const again = loadContent(root);
     assert.equal(again.templates[id].basedOn, 'preset:card');
     const { el } = list({ template: id }, {}, again);
     assert.equal(el.querySelectorAll('[data-list-item]').length, people.length);
-    // a bad one is not written
     const bad = templatesOp(root, {
       op: 'add',
       data: { ...data, sections: [{ id: 'sec-badd', widgets: [{ type: 'list' }] }] },
@@ -310,7 +294,6 @@ test("the Template picker groups Built-in presets and the site's templates", () 
       { value: 'preset:image', label: 'Image' },
     ],
   };
-  // no site templates: only Built-in, no divider
   assert.deepEqual(templatePickerGroups(), [builtIn]);
   assert.deepEqual(templatePickerGroups([]), [builtIn]);
   const album = { value: 'tpl-acrl', label: 'Album card (landscape)' };
@@ -320,7 +303,6 @@ test("the Template picker groups Built-in presets and the site's templates", () 
   assert.equal(groups[1].group, 'Site templates');
   assert.equal(groups[1].rule, true);
   assert.deepEqual(groups[1].options, [album]);
-  // a disabled inner-template option is kept
   const off = {
     value: 'tpl-deep',
     label: 'Deep',
@@ -335,7 +317,6 @@ test('a copied facts line drops the separator of an empty fact at render', () =>
   const facts = tpl.sections[0].widgets.find((w) => w.role === 'facts');
   assert.equal(facts.join, ' · ');
   assert.deepEqual(checkContent(T, tpl), []);
-  // one person without a role: "Amsterdam", not " · Amsterdam"
   const ctx = withTemplate(tpl);
   const gone = {
     ...ctx,
@@ -364,7 +345,6 @@ test('templatesOp delete: an unused template goes; one a List uses stays (G10)',
     const { version: _v, ...data } = cloneTemplate(base, 'people', 'preset:card'); // eslint-disable-line no-unused-vars
     const { id, file } = templatesOp(root, { op: 'add', data }).body;
     const abs = path.join(root, 'content', 'templates', `${id}.json`);
-    // a page whose List uses it: refused, the file stays
     const user = path.join(root, 'content', 'en', 'pages', 'pag-boha.json');
     const page = JSON.parse(fs.readFileSync(user, 'utf8'));
     const ids = new Set();
@@ -375,7 +355,6 @@ test('templatesOp delete: an unused template goes; one a List uses stays (G10)',
     assert.equal(used.status, 409);
     assert.match(used.body.error, /pages\/pag-boha\.json uses it/);
     assert.ok(fs.existsSync(abs));
-    // unused: deleted
     fs.writeFileSync(user, before);
     const res = templatesOp(root, { op: 'delete', id });
     assert.equal(res.status, 200, JSON.stringify(res.body));
@@ -387,7 +366,6 @@ test('templatesOp delete: an unused template goes; one a List uses stays (G10)',
   }
 });
 
-// a source of its own with no [param] page: the "links go nowhere" warning is said once per source
 const nowhere = (tpl) => ({ ...withTemplate(tpl), sources: { ...base.sources, nowhere: base.sources.projects } });
 
 test('a List whose template is not clickable gives no "links go nowhere" warning for a source with no [param] page; a clickable one does (#157)', () => {

@@ -110,7 +110,6 @@ test('save refuses a widget with an unknown animation', () => {
   assert.equal(res.status, 400);
   assert.match(res.body.error, /unknown animation "no-such-animation"/);
   assert.equal(fs.readFileSync(path.join(root, 'content/en', F), 'utf8'), before);
-  // removing the animation from the library breaks the pages that use it
   const cfg = structuredClone(content.animations);
   const used = page.sections
     .flatMap((s) => s.widgets)

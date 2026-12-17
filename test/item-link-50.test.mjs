@@ -1,7 +1,3 @@
-// #50: a List item's link did nothing when its template has "Whole item clickable" off and its
-// Button has no link. (1) A template Button set to "Item's link" (itemLink) uses the item's own
-// link, its link property when the source has no page of its own. (2) The item's link field in
-// Sources says when a List of its source shows no link.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -16,7 +12,6 @@ const base = loadContent(SITE_A);
 const button = (more = {}) => ({ id: 'wdg-b001', type: 'button', label: 'Go', config: {}, ...more });
 const withTemplate = (tpl) => ({ ...base, templates: { 'tpl-btn1': tpl } });
 
-/** A List of `source` with template tpl-btn1, rendered on /about/: its item roots. */
 function items(content, source) {
   const { routes } = buildRoutes(content);
   const page = routes.find((r) => r.path === '/about/');
@@ -31,7 +26,6 @@ function items(content, source) {
 }
 
 test("a template Button with \"Item's link\": each card's button links where that card's item links", () => {
-  // topics has no page of its own: its items' link property
   const content = withTemplate(
     template({ name: 'B', clickable: false, widgets: [button({ itemLink: true })] }),
   );
@@ -42,7 +36,6 @@ test("a template Button with \"Item's link\": each card's button links where tha
   assert.ok(hrefs[0].includes('people'), hrefs[0]);
   assert.ok(hrefs[1].includes('places'), hrefs[1]);
   assert.equal(own.length, 2);
-  // the item itself stays no link (Whole item clickable off)
   assert.deepEqual(items(content, 'topics').map((li) => li.tagName), ['DIV', 'DIV']);
 });
 
@@ -66,17 +59,14 @@ test("Sources: the note next to an item's link when a List of its source shows n
   off.pages = { ...off.pages, 'pag-note': pageWithList('tpl-btn1') };
   assert.match(noLinkShownNote(off, 'topics', item), /This template shows no link/);
 
-  // the template's Button uses the item's link: the template shows it, no note
   const bound = withTemplate(template({ name: 'B', clickable: false, widgets: [button({ itemLink: true })] }));
   bound.pages = { ...bound.pages, 'pag-note': pageWithList('tpl-btn1') };
   assert.equal(noLinkShownNote(bound, 'topics', item), '');
 
-  // Whole item clickable on: no note
   const on = withTemplate(template({ name: 'B', widgets: [button()] }));
   on.pages = { ...on.pages, 'pag-note': pageWithList('tpl-btn1') };
   assert.equal(noLinkShownNote(on, 'topics', item), '');
 
-  // an item with no link: no note
   assert.equal(noLinkShownNote(off, 'topics', { ...item, link: '' }), '');
 });
 

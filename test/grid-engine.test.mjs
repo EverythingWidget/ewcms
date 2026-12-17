@@ -1,6 +1,3 @@
-// The Grid Engine: an item template's widgets dragged, resized and linked on the template
-// editor's preview grid, as a page's (src/editor/overlay.js), its Layout tab as a page widget's,
-// and a template's Text one line (another line: a Text of its own on the grid).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -58,7 +55,6 @@ test('a template widget placed on the desktop grid: its file, one section, nothi
   const w = widgets(store)[0];
   assert.deepEqual({ col: w.layout.base.col, span: w.layout.base.span }, { col: 61, span: 60 });
   assert.deepEqual(checkContent(T, store.current[T]), []);
-  // a link drawn: it follows (the gap the rows between them)
   linkWidget(store, T, 0, 2, 'wdg-g001', 4);
   assert.deepEqual(widgets(store)[2].layout.base.link, { to: 'wdg-g001', gap: 4 });
   assert.deepEqual(checkContent(T, store.current[T]), []);
@@ -69,7 +65,6 @@ test("a template's phone edit: its widgets keep their desktop area halved, no ph
   const before = widgets(store).map((w) => structuredClone(w.layout.base));
   placePhone(store, T, 0, 1, { col: 1, span: 30, row: 2, rows: 4 });
   const ws = widgets(store);
-  // the others: their desktop area halved (as the item showed them), their link with them
   const half = (b) => ({
     col: Math.floor((b.col - 1) / 2) + 1,
     span: Math.ceil((b.col + b.span - 1) / 2) - Math.floor((b.col - 1) / 2),
@@ -77,23 +72,19 @@ test("a template's phone edit: its widgets keep their desktop area halved, no ph
   assert.deepEqual({ col: ws[0].layout.phone.col, span: ws[0].layout.phone.span }, half(before[0]));
   assert.equal(ws[2].layout.phone.link.to, 'wdg-g002');
   assert.equal(ws[1].layout.phone.span, 30);
-  // the section: no phone key (a template's has none); a taller phone content grows its desktop rows
   const s = store.current[T].sections[0];
   assert.equal(s.phone, undefined);
   assert.deepEqual(checkContent(T, store.current[T]), []);
   placePhone(store, T, 0, 0, { col: 1, span: 60, row: 1, rows: 4 }, { rows: 30 });
   assert.equal(store.current[T].sections[0].rows.min, 60);
   assert.equal(store.current[T].sections[0].phone, undefined);
-  // its bottom edge on the desktop: its rows
   assert.equal(setSectionRows(store, T, 0, 70), true);
   assert.equal(store.current[T].sections[0].rows.min, 70);
 });
 
 test('Add widget: on the grid, following the lowest widget the preview shows', () => {
   const ws = tpl().sections[0].widgets;
-  // nothing measured: the last one
   assert.equal(addAt(ws, { type: 'text', body: [] }).at(-1).layout.base.link.to, 'wdg-g003');
-  // the image shows lowest: under it
   const shown = {
     'wdg-g001': { row: 1, rows: 90 },
     'wdg-g002': { row: 4, rows: 6 },
@@ -120,9 +111,6 @@ test('a reload of the preview: the loop starts again, the text sizes skip a docu
   assert.deepEqual(textSizes(gone), {});
 });
 
-// A clickable template's item (an <a>, details' summary) takes no pointer in arrange mode
-// (preview-runtime.js turns a widget's links and buttons off): the event lands on its List, and the
-// widget under the pointer is found by position (src/editor/lib/template-hit.js).
 test("a clickable template item's widgets are found by the pointer's position", async () => {
   const { templateHit } = await import('../src/editor/lib/template-hit.js');
   const { document } = parseHTML(
@@ -143,25 +131,19 @@ test("a clickable template item's widgets are found by the pointer's position", 
   const sec = $('.sec--item');
   sec.getBoundingClientRect = box(100, 0, 300, 600);
   $('[data-tw="wdg-pho"]').getBoundingClientRect = box(100, 0, 300, 400);
-  $('[data-tw="wdg-nam"]').getBoundingClientRect = box(100, 380, 300, 120); // over the image's foot
-  $('[data-tw="wdg-met"]').getBoundingClientRect = box(100, 480, 300, 40); // a higher layer
+  $('[data-tw="wdg-nam"]').getBoundingClientRect = box(100, 380, 300, 120);
+  $('[data-tw="wdg-met"]').getBoundingClientRect = box(100, 480, 300, 40);
   $('[data-tw="wdg-gone"]').getBoundingClientRect = box(100, 0, 300, 600);
   const ws = [...sec.children];
   const list = $('.list__items');
   const id = (el) => el?.dataset?.tw ?? el?.className;
-  // landed on the List around the item: the widget on top under the pointer
   assert.equal(id(templateHit(list, sec, 200, 100, ws)), 'wdg-pho');
-  assert.equal(id(templateHit(list, sec, 200, 390, ws)), 'wdg-nam'); // the later one
-  assert.equal(id(templateHit(list, sec, 200, 490, ws)), 'wdg-met'); // its layer, over the later
-  // the item's empty grid: the item (a selection box starts there); outside it: the List
+  assert.equal(id(templateHit(list, sec, 200, 390, ws)), 'wdg-nam');
+  assert.equal(id(templateHit(list, sec, 200, 490, ws)), 'wdg-met');
   assert.equal(templateHit(list, sec, 200, 560, ws), sec);
   assert.equal(templateHit(list, sec, 50, 100, ws), list);
-  // an event inside the item, or on something not around it (a header over it): untouched
   const pho = $('[data-tw="wdg-pho"]');
   assert.equal(templateHit(pho, sec, 200, 450, ws), pho);
   assert.equal(templateHit($('#hdr'), sec, 200, 100, ws), $('#hdr'));
-  // no template open: the target
   assert.equal(templateHit(list, null, 200, 100, ws), list);
-  // the overlay uses it for the press, the double click, the hover and the swallowed clicks
-  // a page keeps the rule: a widget's links and buttons take no pointer (no hover look)
 });

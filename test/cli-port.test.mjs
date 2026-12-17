@@ -1,5 +1,3 @@
-// #130: `ewcms dev` without --port takes the first port from 5173 that is free on both
-// 127.0.0.1 and ::1, so two sites never end up on 5173 on different addresses.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,14 +12,12 @@ const site = () => {
   return root;
 };
 
-/** Starts the dev server, returns { port, local, stop }. */
 async function start(opts = {}) {
   const server = await dev(site(), { images: false, ...opts });
   const local = server.resolvedUrls.local[0];
   return { port: Number(new URL(local).port), local, stop: () => server.close() };
 }
 
-/** Holds `port` on one address only; resolves to the listening server. */
 const hold = (port, host) =>
   new Promise((resolve, reject) => {
     const s = net.createServer();
@@ -49,10 +45,7 @@ test('#130: without --port, a port busy on ::1 only or on 127.0.0.1 only is skip
   }
 });
 
-// #131: an explicit --port N that something listens on stops dev and preview, instead of Vite
-// sharing a port held on a wildcard address.
 
-/** Holds `port` on every address (wildcard); resolves to the listening server. */
 const holdAll = (port) =>
   new Promise((resolve, reject) => {
     const s = net.createServer();
@@ -60,7 +53,6 @@ const holdAll = (port) =>
     s.listen({ port, host: '::', ipv6Only: false }, () => resolve(s));
   });
 
-/** A port nothing listens on right now, above the dev defaults. */
 async function unusedPort() {
   const s = await hold(0, '127.0.0.1');
   const { port } = s.address();

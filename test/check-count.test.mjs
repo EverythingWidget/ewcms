@@ -1,6 +1,3 @@
-// #157: check messages tell the truth. What an agent reads from `ewcms check`: the problem
-// count counts only problems (the stage 1 of 2 note is shown beside them, not counted), and a
-// widget id that is too short says so and gives the allowed range.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,7 +15,6 @@ function copy() {
   return root;
 }
 
-/** Everything `ewcms check` prints, as lines. */
 async function output(root, opts) {
   const lines = [];
   const saved = { log: console.log, warn: console.warn, error: console.error };

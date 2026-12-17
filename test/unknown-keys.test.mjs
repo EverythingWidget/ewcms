@@ -1,5 +1,3 @@
-// #149: ewcms check refuses keys a page, section, widget, item template widget or social link
-// doesn't know (a misspelled "titel"), as theme.json and routes.json already do.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -108,7 +106,6 @@ test('the agent-guide fixture site still passes', () => {
   walk(dir);
   assert.ok(files.length > 3);
   for (const f of files) {
-    // a language folder's site.json and header.json are its texts ("lang/site.json")
     const out = checkContent(
       f.startsWith('en/') ? langFileKey(f.slice(3)) : f,
       JSON.parse(readFileSync(join(dir, f), 'utf8')),

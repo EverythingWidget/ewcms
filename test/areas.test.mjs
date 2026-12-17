@@ -1,9 +1,3 @@
-// The editor's areas (src/editor/areas.js, AreaList.svelte): one list, the single place each
-// part of the site opens from, under the headings Theme, Structure and Site (#177); no top tabs,
-// no Sources / Media in the footer; the areas not built yet disabled ("Coming soon"); Templates
-// holds the item templates, Color, Typography and Layout the look (content/theme.json, the Theme
-// panel), Animations the timing, the library and the page entrance.
-// The real AreaList and ThemePanel mounted (linkedom).
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
@@ -25,7 +19,6 @@ import { loadUi } from '../scripts/load-ui.mjs';
 import { svelteNames } from './helpers/svelte-files.mjs';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 
-// ThemePanel imports the editor's settings, a module Vite provides (virtual:editor-config)
 const virtualConfig = fileURLToPath(
   new URL('../node_modules/virtual:editor-config', import.meta.url),
 );
@@ -35,7 +28,6 @@ let ThemePanel;
 let mount;
 let unmount;
 let flushSync;
-// the ui the mounted ThemePanel reads (its compiled copy); at.js writes `ui`
 let panelUi;
 
 before(async () => {
@@ -94,7 +86,6 @@ function show(Component, props) {
   };
 }
 
-/** The Theme panel on the place `at` names. */
 function themeAt(at, opened) {
   const place = parseAt(at);
   assert.equal(place.panel, 'theme', at);
@@ -105,7 +96,6 @@ function themeAt(at, opened) {
   });
 }
 
-/** The main menu as a person reads it: each heading (null: none) and the rows under it. */
 function menu(target) {
   return [...target.querySelectorAll('.area-list__group')].map((g) => [
     g.querySelector('.area-list__head')?.textContent ?? null,
@@ -125,13 +115,11 @@ test('a record is the whole area: id, label, icon, subtitle, status, what it ope
     assert.ok([null, ...GROUPS.map((g) => g.id)].includes(a.group), a.id);
     assert.match(a.id, /^[a-z][a-z-]*$/);
     assert.ok(['ready', 'soon'].includes(a.status), a.id);
-    // a ready area opens something; a panel or a dialog is a function (loaded on demand)
     if (a.status === 'ready') assert.ok(opensIn(a), a.id);
     if (a.opens?.at) assert.ok(parseAt(a.opens.at)?.sub, a.id);
     else if (a.opens) assert.equal(typeof (a.opens.panel || a.opens.dialog), 'function', a.id);
   }
   assert.equal(new Set(AREAS.map((a) => a.id)).size, AREAS.length);
-  // the panels' components: one each, named in the record
 });
 
 test("each area's second line says what it holds, counted", () => {
@@ -167,16 +155,11 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
   const offer = { current: 'v0.9.0', latest: 'v0.10.0', available: true, highlighted: true };
   assert.equal(about.subtitle({ update: offer }), 'Update to v0.10.0');
   assert.equal(about.highlight({ update: offer }), true);
-  // Later: still offered, not highlighted
   assert.equal(about.highlight({ update: { ...offer, highlighted: false } }), false);
-  // the card: its record's highlight, the old pill's teal; same fill and size
-  // highlighted: an offer not put off with Later, an update running or failed
 });
 
 test('Coming soon: one pattern, from the status; the words in one place', () => {
   assert.equal(COMING_SOON, 'Coming soon');
-  // the rows' look: the soon-row mixin, in the list
-  // no copy of the words or of the style elsewhere in the editor's markup
   for (const f of svelteNames()) {
     if (!f.endsWith('.svelte')) continue;
   }
@@ -185,7 +168,6 @@ test('Coming soon: one pattern, from the status; the words in one place', () => 
 test("Templates: their own area; a template's ← and Done come back to Templates", () => {
   assert.equal(TEMPLATES_PANEL, 'templates');
   assert.equal(opensIn(areaOf('templates')), 'panel');
-  // a section has no space of its own (the site's, in Layout): the section popup reads no theme
 });
 
 test('the main menu: Theme, Structure and Site, each over its rows; History and About below, under no heading', () => {
@@ -196,7 +178,6 @@ test('the main menu: Theme, Structure and Site, each over its rows; History and 
     ['Site', ['site-settings', 'media', 'sources']],
     [null, ['history', 'about']],
   ]);
-  // Site: Site settings, Media and Sources, all dialog tiles (Site settings left the sidebar, #175 Part 4a)
   const site = target.querySelectorAll('.area-list__group')[2];
   assert.deepEqual(
     [...site.querySelectorAll('.area-list [data-area]')].map((r) => r.dataset.area),
@@ -206,7 +187,6 @@ test('the main menu: Theme, Structure and Site, each over its rows; History and 
     [...site.querySelectorAll('.area-list__dialog [data-area]')].map((r) => r.dataset.area),
     ['site-settings', 'media', 'sources'],
   );
-  // the Theme panel itself has no row: Color, Typography and Layout are its rows
   assert.equal(target.querySelector('[data-area="theme"]'), null);
   assert.deepEqual(
     menuOf('theme').map((a) => a.label),
@@ -230,7 +210,6 @@ test("a heading can't be clicked or focused; its group is labelled by it", () =>
     head.click();
   }
   assert.deepEqual(opened, []);
-  // History and About: no group, no heading
   const bottom = target.querySelectorAll('.area-list__group')[GROUPS.length];
   assert.equal(bottom.getAttribute('role'), null);
   done();
@@ -276,9 +255,7 @@ test('at=theme/color, theme/typography and theme/layout open that element; at=th
     assert.deepEqual(opened, [], `${el} stays open`);
     done();
   }
-  // at=theme is the main menu from the router (editor-at.test.mjs): no Theme panel to open
   assert.equal(parseAt('theme').panel, 'areas');
-  // and the Theme panel sends nobody anywhere: with no element it shows nothing, no list of its own
   panelUi.themeElement = '';
   const opened = [];
   const { target, done } = show(ThemePanel, {

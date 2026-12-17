@@ -1,6 +1,3 @@
-// The editor's own section render (src/editor/preview-render.js, issue #15 phases 3 and 4):
-// adding a widget shows it with no request to the dev server, and a newly uploaded image shows
-// at once from its local copy while its section is swapped only once its sizes (srcset) exist.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -113,7 +110,6 @@ test('a new image: shown from its upload at once, its section swapped only once 
   assert.equal(img().getAttribute('src'), 'blob:upload-1');
   assert.equal(img().getAttribute('srcset'), null);
   const spinners = () => p.root.querySelectorAll('.busy--preview');
-  // every preview image showing the busy upload gets the spinner, and only those
   const busyImgs = [...p.root.querySelectorAll('img[data-edit-type="image"]')].filter(
     (i) => i.getAttribute('src') === 'blob:upload-1',
   );

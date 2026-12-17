@@ -1,6 +1,3 @@
-// Ids inside, slugs outside: a page is its id ("pag-…") wherever the editor holds it (pages op,
-// rows, selection, session, menu); its slug is only the visible URL. A delete's default
-// redirect is the 404 page. The real pagesOp, PagesList and PageHead.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -71,13 +68,11 @@ test("renaming a slug keeps the page: same id and file, the menu's link, and it 
   assert.equal(routes(root).routes['/studio/about/'], 'pag-abou');
   assert.equal(pidAt(root, 'studio/about'), 'pag-abou');
   assert.ok(fs.existsSync(path.join(root, 'content/en/pages/pag-abou.json')), 'the same file');
-  // the menu holds the id, so it still links the page, now at the new URL
   const menu = JSON.parse(fs.readFileSync(path.join(root, 'content/header.json'), 'utf8'));
   assert.deepEqual(menu.header[1], { label: 'About us', page: 'pag-abou' });
   const content = loadContent(root);
   const at = getRoutes(content).find((x) => x.pid === 'pag-abou');
   assert.equal(at.path, '/studio/about/');
-  // the Pages list row and its entry are the same page under the same id
   const files = readContentDir(root);
   const row = pageRows(files).find((x) => x.id === 'pag-abou');
   assert.deepEqual([row.slug, row.path, row.linked], ['studio/about', '/studio/about/', true]);
@@ -107,7 +102,6 @@ test("a delete's default is the 404 page: no redirect, its URL is gone and its m
     menu.header.map((x) => x.page),
     ['pag-home'],
   );
-  // a redirect is still there to ask for
   assert.equal(pagesOp(root, { op: 'delete', id: 'pag-cont', redirect: '/' }).status, 200);
   assert.equal(routes(root).redirects.find((x) => x.from === '/contact/')?.to, '/');
 });
@@ -178,7 +172,6 @@ test("the page head follows the page by id when its slug changes", () => {
   const head = mounted(PageHead, { live, actions: {} });
   assert.equal(head.target.querySelector('.page-head__slug').textContent, '/about/');
   head.done();
-  // the same target (it holds the id), the slug now another: the head shows the new URL
   const rest = entries();
   delete rest.about;
   const renamed = routed({ ...rest, 'studio/about': page('pag-abou', 'About') });

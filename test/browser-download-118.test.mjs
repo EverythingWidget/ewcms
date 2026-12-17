@@ -1,6 +1,4 @@
 // covers: scripts/browser-path.mjs
-// #118: tests and shots download Playwright's Chromium themselves when it is missing (bun install
-// skipped postinstall). A fake installer stands in for the download; nothing is downloaded here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,9 +10,6 @@ import { fileURLToPath } from 'node:url';
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const mod = new URL('../scripts/browser-path.mjs', import.meta.url).href;
 
-/** Calls ensureBrowser() in a fresh process whose Playwright browsers folder is an empty temp
- * folder. The fake installer appends a line to a calls file and, unless it fails, writes the
- * browser file where Playwright looks for it. */
 function ensure({ chrome, fail = false, present = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-118-'));
   const calls = path.join(dir, 'calls');
@@ -92,8 +87,7 @@ test('#118: when the download fails, the error says it could not download the br
   assert.equal(r.installs, 1);
 });
 
-// #119: the download runs Playwright's CLI, which can be installed in a folder above the repo (as
-// on Eeliya's PC). The CLI is found with the same lookup imports use.
+// Playwright's CLI can live in a folder above the repo. Find it the same way imports do.
 import { playwrightCli } from '../scripts/browser-path.mjs';
 
 test('#119: the Playwright CLI lookup finds a CLI file that exists', () => {
@@ -102,8 +96,6 @@ test('#119: the Playwright CLI lookup finds a CLI file that exists', () => {
 });
 
 test('#119: the Playwright CLI lookup finds the CLI when Playwright is installed above the repo', () => {
-  // A copy of the repo's scripts folder in a folder with no node_modules of its own, and
-  // Playwright one folder up.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ewcms-119-'));
   fs.mkdirSync(path.join(dir, 'node_modules'));
   for (const pkg of ['playwright', 'playwright-core']) {

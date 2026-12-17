@@ -1,4 +1,3 @@
-// Save: what a Save marks as saved, and the dev server telling the editor's own writes apart.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -11,7 +10,7 @@ test('an edit made while a Save runs stays unsaved', () => {
   store.load({ [FILE]: page() });
   store.set(FILE, '/title', 'B');
   const sent = { [FILE]: structuredClone(store.current[FILE]) };
-  store.set(FILE, '/title', 'C'); // typed while the request runs
+  store.set(FILE, '/title', 'C');
   store.markSaved([FILE], sent);
   assert.deepEqual(store.dirtyFiles(), [FILE]);
   assert.equal(store.base[FILE].title, 'B');
@@ -23,7 +22,6 @@ test('a Save with nothing typed meanwhile leaves nothing unsaved', () => {
   store.set(FILE, '/title', 'B');
   store.markSaved([FILE], { [FILE]: structuredClone(store.current[FILE]) });
   assert.deepEqual(store.dirtyFiles(), []);
-  // the saved file coming back from disk: no change, the undo history kept
   assert.deepEqual(store.rebase({ [FILE]: structuredClone(store.current[FILE]) }).moved, []);
 });
 
@@ -47,7 +45,7 @@ test('deleting one section marks no other section changed (F10: the changed dot)
   store.remove(FILE, '/sections/0');
   assert.equal(store.changedItem(FILE, '/sections', 'sec-b'), false);
   assert.equal(store.changedItem(FILE, '/sections', 'sec-c'), false);
-  assert.equal(store.changedAt(FILE, '/sections/0'), true); // by index it would be
+  assert.equal(store.changedAt(FILE, '/sections/0'), true);
   store.set(FILE, '/sections/0/name', 'B');
   assert.equal(store.changedItem(FILE, '/sections', 'sec-b'), true);
 });

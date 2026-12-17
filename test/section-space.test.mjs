@@ -1,6 +1,3 @@
-// Space between sections, in grid rows (F90): above, site-wide only, theme.json
-// layout.sectionSpace / layout.sectionSpacePhone (Theme › Layout); below, a section's own
-// spaceBelow (#160).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkLayout, layoutVars } from '../src/render/layout/contain.js';
@@ -50,7 +47,6 @@ test("the renderer ignores a section's sectionSpace: no --sspace / --msspace, no
   assert.equal(sectionVars(sec()), '--rows:1;--mrows:1');
   for (const more of [{ sectionSpace: 8 }, { sectionSpace: 0 }, { sectionSpacePhone: 4 }])
     assert.equal(sectionVars(sec(more)), sectionVars(sec()));
-  // the per-section helpers are gone too
   for (const name of [
     'sectionSpaceOf',
     'phoneSectionSpaceOf',
@@ -60,7 +56,6 @@ test("the renderer ignores a section's sectionSpace: no --sspace / --msspace, no
     assert.equal(layout[name], undefined, name);
 });
 
-// ---- a section's own space below (#160): section.spaceBelow, rows, default 0
 
 const page = (section) =>
   checkContent('pages/pag-test.json', {

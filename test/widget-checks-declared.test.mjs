@@ -1,6 +1,3 @@
-// #19: each widget type declares its own checks (src/widgets/index.js has the format):
-// validate.js, layout/bindings.js, layout/missing.js and editor/lib/template-origin.js ask the
-// declaration and never name a type, so a site's own widget gets the same checks as a built-in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
@@ -18,7 +15,6 @@ const TPL = 'templates/tpl-card.json';
 const tpl = (widgets) => template({ name: 'Card', widgets: onGrid(widgets) });
 const problems = (widgets) => checkContent(TPL, tpl(widgets));
 
-// a site's own widget declaring every hook
 const quote = {
   type: 'x-quote',
   label: 'Quote',
@@ -60,7 +56,6 @@ test("a site's widget: gone when a goneIfEmpty value comes out empty; its bindin
 });
 
 test('the built-ins keep their checks, now declared on them', () => {
-  // a Text: one line on a template; only it stores "join", only a Button "itemLink"
   const line = (t) => ({ style: 'paragraph', text: [{ t }] });
   assert.match(problems([{ type: 'text', body: [line('a'), line('b')] }]).join(), /has one line/);
   assert.match(problems([{ type: 'image', src: '', join: ', ' }]).join(), /\.join: only a text's/);
@@ -72,7 +67,6 @@ test('the built-ins keep their checks, now declared on them', () => {
     problems([{ type: 'button', label: 'Go', itemLink: true }]).join(),
     /itemLink/,
   );
-  // only an inner List takes a source
   const src = { mode: 'item', from: 'people' };
   assert.match(
     problems([{ type: 'image', src: '', source: src }]).join(),
@@ -82,12 +76,10 @@ test('the built-ins keep their checks, now declared on them', () => {
     problems([{ type: 'list', config: { bogus: 1 } }]).join(),
     /config\.bogus is not an inner List setting/,
   );
-  // Summary and details: its own keys only
   assert.match(
     problems([{ type: 'details', extra: 1 }]).join(),
     /Summary and details has only id, .* and config \(not extra\)/,
   );
-  // a Button: an empty bound label or link is enough to leave it out
   const button = {
     id: 'wdg-b001',
     type: 'button',
@@ -96,7 +88,6 @@ test('the built-ins keep their checks, now declared on them', () => {
   };
   assert.equal(goneOf(button, widgetType('button'), { item: { url: '' } }).all, true);
   assert.equal(goneOf(button, widgetType('button'), { item: { url: '/x/' } }).all, false);
-  // a List: the template it uses counts
   const files = {
     'pages/pag-home.json': {
       sections: [{ widgets: [{ type: 'list', config: { template: 'tpl-card' } }] }],

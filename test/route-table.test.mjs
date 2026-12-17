@@ -1,4 +1,3 @@
-// routes.json (issue #26): every address of the site in one file, "/path/": page id.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readContentDir } from '../src/cli/content.mjs';

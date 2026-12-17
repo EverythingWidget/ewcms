@@ -1,4 +1,3 @@
-// ewcms.config.mjs and its paths (src/cli/site-config.mjs), and the GitHub link from a remote.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,7 +29,6 @@ test('an ewcms.config.mjs moves the folders: content, manifest, media URL, messa
     `export default { contentDir: 'site/nl', generatedDir: 'gen', publicDir: 'static', publicMediaDir: 'static/img', outDir: 'out', repo: { owner: 'o' } };\n`,
   );
   fs.cpSync(path.join(SITE_A, 'content/en'), path.join(root, 'site/nl'), { recursive: true });
-  // the shared files: at the content root, next to the language folder
   for (const f of ['site.json', 'header.json', 'routes.json'])
     fs.copyFileSync(path.join(SITE_A, 'content', f), path.join(root, 'site', f));
   fs.mkdirSync(path.join(root, 'gen'));
@@ -93,7 +91,6 @@ test('site.json lang "nl" with content/en: the warning; after the rename to cont
   const before = loadSiteConfig(root);
   assert.equal(before.contentRel, 'content/en');
   assert.match(before.langWarning, /lang "nl" has no content\/nl\/ folder: using content\/en\//);
-  // the check and the dev server both print it (warnLang)
   const warned = [];
   const warn = console.warn;
   console.warn = (m) => warned.push(String(m));
@@ -114,7 +111,6 @@ test('site.json lang "nl" with content/en: the warning; after the rename to cont
   assert.equal(loadContent(root).site.lang, 'nl');
   assert.equal(CONTENT_DIR, 'content/nl');
 
-  // lang back to en: content/en/
   fs.writeFileSync(
     siteFile,
     JSON.stringify({ ...JSON.parse(fs.readFileSync(siteFile, 'utf8')), lang: 'en' }),

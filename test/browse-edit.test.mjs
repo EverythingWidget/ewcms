@@ -1,6 +1,3 @@
-// Browse and edit (ui.mode): the one source of what a preview click does (previewClicks), Edit
-// / Done in the header (Done saves first), the footer's Desktop | Phone and undo / redo (edit
-// only), and the pages list's active row (the page in the preview).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadUi } from '../scripts/load-ui.mjs';
@@ -17,7 +14,6 @@ test('previewClicks comes from ui.mode only: browse is visitor, edit arranges', 
       ui.mode = 'browse';
       assert.equal(previewClicks(), 'visitor', `${panel} ${tab}`);
       ui.mode = 'edit';
-      // (the old Element motion tab is in Sections: its tree opens the elements, no animate)
       assert.equal(previewClicks(), 'arrange', `${panel} ${tab}`);
     }
   }
@@ -29,8 +25,8 @@ test('setMode: browse or edit only, and the preview is told what its clicks did 
   hooks.clicks = (before) => calls.push([before, ui.mode]);
   ui.pageTab = 'element-motion';
   setMode('edit');
-  setMode('edit'); // no change: no call
-  setMode('arrange'); // not a mode
+  setMode('edit');
+  setMode('arrange');
   setMode('browse');
   assert.deepEqual(calls, [
     ['visitor', 'edit'],

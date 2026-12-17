@@ -1,5 +1,3 @@
-// #35: the mockup kit's fake photos (sandbox/kit/assets, opt-in with EWCMS_KIT_PHOTOS=1 in the
-// dev server) and the --preview-click step parser of editor:shot.
 import { setDefaultTimeout, test } from 'bun:test';
 
 setDefaultTimeout(120000);
@@ -55,8 +53,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(SITE_B, '.generated/media.
 const urlOf = (key, w) => manifest[key].srcset.find((s) => s.w === w).url;
 
 test('with EWCMS_KIT_PHOTOS=1 a missing /media/ size is the kit photo of its shape; without it, 404', async () => {
-  const portrait = urlOf('people/daan-okafor/01.jpg', 480); // 1280×1600
-  const landscape = urlOf('about/x100v.jpg', 480); // 1600×1067
+  const portrait = urlOf('people/daan-okafor/01.jpg', 480);
+  const landscape = urlOf('about/x100v.jpg', 480);
   const on = await devServer(true);
   try {
     const base = `http://127.0.0.1:${on.httpServer.address().port}`;

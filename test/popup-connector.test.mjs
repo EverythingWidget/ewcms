@@ -1,5 +1,3 @@
-// The line from an open widget row or section card to its settings pop-up
-// (svelte/controls/popup-connector.js, PopupConnector.svelte): side choice, stubs, straight vs curve, tokens.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -40,7 +38,6 @@ test('inside is true only when the point is within the box (1px inset on x)', ()
 });
 
 test('a widget-like pair: facing sides (row left, header right); dy = 0 is a plain horizontal line', () => {
-  // pop-up 12px left of the panel; row and header share a mid y
   const row = box(512, 200, 280, 48);
   const head = box(120, 200, 380, 48);
   const pop = box(120, 200, 380, 400);
@@ -87,9 +84,6 @@ test('overlapping horizontally prefers a same-side pair (a C), unless it would b
 });
 
 test("a row under the pop-up attaches on the row's left, never the right", () => {
-  // narrow editor (400px): the pages panel is the bottom half and the pop-up covers it.
-  // The scorer used to pick the row's right, so the line ran across the pop-up and
-  // appeared to end on the right of a Content field row that sits over that card.
   const row = box(8, 600, 384, 48);
   const head = box(10, 400, 380, 48);
   const pop = box(10, 400, 380, 420);
@@ -100,14 +94,9 @@ test("a row under the pop-up attaches on the row's left, never the right", () =>
   const path = pathFromPair(pair);
   assert.equal(path.rs, 'left');
   assert.equal(path.a.x, row.left);
-  // every candidate the scorer may consider is left-sided on the row
-  // (right-right / right-left are not offered)
 });
 
 test('an end hidden under the other box is not chosen when a visible pair exists', () => {
-  // header's right mid sits inside the top of a tall row, so row-left / header-right
-  // would be hidden; the row's left mid is below the pop-up, so row-left / header-left
-  // is visible (the row no longer attaches on the right)
   const row = box(200, 120, 200, 400);
   const head = box(50, 110, 180, 40);
   const pop = box(50, 100, 180, 80);
@@ -164,9 +153,8 @@ test('straight only when dy is 0 (within 0.5px); a small non-zero dy is still a 
 });
 
 test('widget and section cards use the same geometry; only the attach box and colour differ', () => {
-  // the same two boxes (a title bar or a widget row: both are just a rect) yield the same path
   const src = box(512, 200, 280, 48);
-  const head = box(120, 216, 380, 48); // 16px of dy: a curve, not a short slant
+  const head = box(120, 216, 380, 48);
   const pop = box(120, 216, 380, 400);
   const bounds = box(0, 0, 1000, 800);
   const a = connectorPath(src, head, pop, bounds);
@@ -174,7 +162,6 @@ test('widget and section cards use the same geometry; only the attach box and co
   assert.deepEqual(a, b);
   assert.equal(a.straight, false);
   assert.match(a.d, /C/);
-  // the module has no kind switch: colour and the attach element live in the component
 });
 
 test('rectsOverlap is true only when the boxes share area', () => {

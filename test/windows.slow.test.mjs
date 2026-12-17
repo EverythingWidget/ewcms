@@ -1,6 +1,4 @@
 // covers: bin/, src/cli/, src/widgets/widget-api.js, test/helpers/temp-dir.mjs
-// Windows paths (path.win32), checked on any machine: the build's entry, /@fs/ URLs, and which
-// ewcms runs a site in a workspace (src/cli/locate.mjs, src/cli/resolve-plugin.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,7 +43,6 @@ test('POSIX: the entry is case-sensitive and needs the exact folder', () => {
   // Windows file names are case-insensitive: INDEX.html is the same entry there
   if (process.platform !== 'win32')
     assert.ok(!isVirtualShell(path.join(root, 'INDEX.html'), root));
-  // a site with its own index.html: Vite reads it, no stand-in
   fs.writeFileSync(path.join(root, 'index.html'), '<!doctype html>');
   assert.ok(!isVirtualShell(path.join(root, 'index.html'), root));
   assert.ok(sameFile(`${root}//index.html`, path.join(root, 'index.html')));
@@ -60,7 +57,6 @@ test('Windows: /@fs/ URLs and posix paths of S:\\ paths', () => {
   assert.equal(fsUrl('/home/x/ewcms/a.js', path.posix), '/@fs/home/x/ewcms/a.js');
 });
 
-/** ewcms-dev/{package.json, ewcms -> this engine, sites/a, sites/a/node_modules/ewcms (a copy)} */
 function workspace({ workspaces = ['ewcms', 'sites/*'] } = {}) {
   const dir = fs.realpathSync(tempDir('ewcms-ws-'));
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ private: true, workspaces }));
@@ -69,7 +65,6 @@ function workspace({ workspaces = ['ewcms', 'sites/*'] } = {}) {
   const site = path.join(dir, 'sites', 'a');
   fs.mkdirSync(site, { recursive: true });
   fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify({ name: 'a' }));
-  // npm's second copy (a git dependency): just enough of it to start
   const copy = path.join(site, 'node_modules', 'ewcms');
   fs.mkdirSync(path.join(copy, 'bin'), { recursive: true });
   fs.mkdirSync(path.join(copy, 'src', 'cli'), { recursive: true });
@@ -113,7 +108,6 @@ test("resolve plugin: a file of another copy of ewcms stands in as the engine's 
   assert.ok(stand.includes(JSON.stringify(enginePath('src/widgets/widget-api.js'))));
   assert.equal(engineStandIn(ENGINE, '/site/node_modules/vite/index.js'), null);
   assert.equal(engineStandIn(ENGINE, '/site/node_modules/ewcms/src/nothing-here.js'), null);
-  // the engine itself is never swapped for itself
   assert.equal(engineStandIn(ENGINE, enginePath('src/widgets/widget-api.js')), null);
 });
 
@@ -127,7 +121,6 @@ test("resolve plugin: a site's file importing ewcms/… gets the engine's module
   );
   const api = pathToFileURL(enginePath('src/widgets/widget-api.js')).href;
   const plugin = pathToFileURL(enginePath('src/cli/resolve-plugin.mjs')).href;
-  // widgets.mjs is what a site writes; it says which ewcms it got and whether it is the engine's own module
   fs.writeFileSync(
     path.join(site, 'widgets.mjs'),
     `import * as site from 'ewcms/widget-api';
@@ -163,7 +156,6 @@ test('resolve plugin: the engine installed in a site\'s node_modules runs its ow
   assert.equal(out.trim(), JSON.parse(fs.readFileSync(enginePath('package.json'), 'utf8')).version);
 });
 
-// v0.1.2: dev pages for clients without an Accept header, ASCII console text
 import { wantsPage } from '../src/cli/vite-plugin-static-site.mjs';
 import { toAscii, wantsAscii } from '../src/cli/term.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';

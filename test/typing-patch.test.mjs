@@ -1,7 +1,3 @@
-// Typing never renders (layout-sync.js patchTexts, preview-runtime.js patchText): what a typed
-// value is patched into the preview as is what the dev server renders for it. Each case renders
-// a page (editorRender) with the value before, patches the edit in, and compares it with the page
-// rendered with the value after. What the patch can't show the same way still renders.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,14 +30,12 @@ const widgets = () => [
 ];
 const page = (w = widgets()) => ({ ...base, sections: [{ id: 'sec-tst1', widgets: w }] });
 
-/** The section rendered from `data` as the dev server sends it. */
 function rendered(data) {
   const r = editorRender(SITE_A, { path: '/', file: F, data, ids: ['sec-tst1'] });
   assert.equal(r.error, undefined, r.error);
   return r.html['sec-tst1'];
 }
 
-/** A preview of the page as rendered, its store, and set(ptr, value): the edit's patch result. */
 function preview() {
   const { document } = parseHTML(
     `<main data-router-view data-page-file="${F}">${rendered(page())}</main>`,
@@ -49,7 +43,6 @@ function preview() {
   const view = document.querySelector('main');
   const store = createStore();
   store.load({ [F]: page() });
-  // the editor's bridge reads the store (a setting's inPlace.after: widget-fields.js settingAt)
   const bridge = createBridge({ store, labelFor: () => '' });
   markRendered(document, store, view);
   let edits = null;
@@ -64,7 +57,6 @@ function preview() {
 }
 const widgetHtml = (html, id) =>
   parseHTML(`<main>${html}</main>`).document.querySelector(`[data-widget="${id}"]`).outerHTML;
-// (a style written by the DOM: "--x:1", by the render: "--x: 1")
 const norm = (h) =>
   h
     .replace(/\s+/g, ' ')
@@ -72,7 +64,6 @@ const norm = (h) =>
     .replace(/(--[\w-]+): /g, '$1:')
     .trim();
 
-/** Typed `steps` into widget j's `key`: each patched, the widget as the render writes it. */
 function typing(j, key, steps) {
   const p = preview();
   for (const v of steps) {
@@ -97,7 +88,6 @@ test('an emptied text is patched where the widget keeps its element (hero, butto
   typing(0, 'body', ['One', '', 'A\nB']);
   typing(0, 'title', ['', 'Eve']);
   typing(1, 'label', ['', 'G', 'Go on']);
-  // taken out of the file: the same as emptied
   typing(1, 'label', [undefined, 'Go']);
   typing(0, 'eyebrow', [undefined, 'Photographer']);
   typing(0, 'body', [undefined, 'One']);
@@ -109,7 +99,6 @@ test('a List gap typed is patched (--list-gap, left out at 0), the rows flowed a
 });
 
 test("a Button's Text Wrap/Clip is patched (its declared class, buttonwidget--wrap)", () => {
-  // Clip is its default, left out of the file (undefined)
   const p = typing(1, 'config/textOverflow', ['wrap', undefined, 'wrap', 'clip']);
   assert.equal(p.layouts(), 4);
 });
@@ -117,13 +106,10 @@ test("a Button's Text Wrap/Clip is patched (its declared class, buttonwidget--wr
 test("what the render shows differently when emptied still renders: a Form's texts", () => {
   for (const key of ['title', 'body', 'submit', 'fields/0/label']) {
     const p = preview();
-    // typed: patched (the element is there)
     assert.equal(p.set(`2/${key}`, 'Typed'), true, key);
-    // emptied: a Form leaves it out or shows a default (its field's name, "Send")
     assert.equal(p.set(`2/${key}`, ''), false, `${key} emptied`);
     assert.deepEqual(p.stale(), ['sec-tst1']);
   }
-  // and the render does differ from the element emptied
   const html = rendered(
     page(widgets().map((w) => (w.type === 'form' ? { ...w, title: '', submit: '' } : w))),
   );
@@ -132,7 +118,6 @@ test("what the render shows differently when emptied still renders: a Form's tex
 });
 
 test('a patched edit leaves nothing for a section pass to render', () => {
-  // what the skipped syncSections would have found: nothing stale (the patch marked it rendered)
   const p = preview();
   assert.equal(p.set('0/title', 'Eve Noor'), true);
   assert.deepEqual(p.stale(), []);

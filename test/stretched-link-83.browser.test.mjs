@@ -1,10 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// #83: a clickable List item is a <div class="li li--link"> with one stretched link (the title's
-// <a class="li__link">, whose ::after covers the item). A Button inside keeps its own link and sits
-// above the covering link. In Chrome, on a copy of fixture site-b whose people List uses a Card
-// template with a Button: clicking the card's empty space opens the item, clicking a Button with
-// its own URL goes to that URL, an "Item's link" Button goes to the item, no <a> is nested, and the
-// title keeps the item's full width.
 /* global document */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -93,8 +87,6 @@ test(
       assert.equal(s.btnTag, 'A', 'the Button is a real link');
       assert.equal(s.btnHref, '/about/');
 
-      // empty space in the card (its bottom-left corner, away from the Button) opens the item
-      // a point in the first card that is not on the Button or another link of its own
       const at = await page.evaluate(() => {
         const li = document.querySelector('[data-list-item]');
         const r = li.getBoundingClientRect();

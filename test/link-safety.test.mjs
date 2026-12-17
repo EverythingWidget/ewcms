@@ -1,7 +1,3 @@
-// Link and attribute safety in rendered pages (#140): image src/srcset/placeholder style are
-// escaped and odd image values refused; social and credit links go through the safe-link check;
-// meta.canonical is a path or https:// URL; one site base for canonical, sitemap and robots;
-// the no-JS contact answer never links off the site.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -137,7 +133,6 @@ test('credit links: an unsafe source renders as # in the carousel, on slide chan
   assert.equal(credit.getAttribute('href'), '#');
   const slide = car.querySelector('.car__slide');
   assert.equal(slide.dataset.creditUrl, '');
-  // the client sets the link again on slide change, and checks it itself
   slide.dataset.creditUrl = 'javascript:alert(1)';
   carouselClient(car);
   showSlide(car, 0);

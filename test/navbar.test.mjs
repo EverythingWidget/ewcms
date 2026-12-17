@@ -1,4 +1,3 @@
-// The first section's grid below the navbar (v0.1.19): --nav-h from the real header.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { watchNavHeight } from '../src/client/modules/navbar.js';
@@ -28,7 +27,7 @@ test('--nav-h: a fixed header’s height, kept in sync on resize', () => {
   const doc = fakeDoc(head);
   const off = watchNavHeight(doc);
   assert.equal(doc.props['--nav-h'], '76px');
-  head.el.offsetHeight = 64; // the phone breakpoint
+  head.el.offsetHeight = 64;
   doc.on.resize();
   assert.equal(doc.props['--nav-h'], '64px');
   off();

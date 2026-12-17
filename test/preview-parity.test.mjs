@@ -1,8 +1,3 @@
-// The editor renders a section's new HTML itself (src/editor/preview-render.js) with the same
-// renderSection as the dev server's pages (issue #15, phase 3). The guard: for every page of
-// site A, site B (its own widget) and the default site, and a page with every widget type, the
-// HTML the editor makes from what it loads (GET /__editor/content) equals the server's, and is
-// the very markup of that section in the page the dev server sends the preview.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';

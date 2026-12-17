@@ -1,6 +1,3 @@
-// SettingsPopup: the one window for a widget's and a section's settings. Mounted for real
-// (linkedom): its place, drag (moves, clamps, kept), close (×, Esc, focus back), Locate, the
-// tone classes, and the line to its card's head (PopupConnector, drawn by it).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPopup, clampPos, EDGE, GAP, POP_W } from '../src/editor/widget-popup.js';
@@ -18,7 +15,6 @@ const rect = (left, top, width, height) => ({
   right: left + width,
   bottom: top + height,
 });
-// where the boxes are: by class (the real layout is the browser's)
 const BOX = {
   'app__panel': rect(900, 0, 380, 844),
   'widget-row__card': rect(912, 300, 356, 136),
@@ -55,7 +51,6 @@ const memory = () => {
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
 };
 
-/** Mount a pop-up of `tone` with its card, and return what the tests poke. */
 async function open(tone, extra = {}) {
   const { Component, mount, unmount, flushSync, createRawSnippet } = await boot();
   const panel = document.createElement('div');
@@ -70,7 +65,6 @@ async function open(tone, extra = {}) {
   const calls = { close: 0, focus: 0, located: [] };
   card.focus = () => calls.focus++;
   const popup = createPopup(memory());
-  // a mount target of its own: Svelte's delegated listeners are per target
   const target = document.createElement('div');
   document.body.append(target);
   const app = mount(Component, {
@@ -98,7 +92,7 @@ async function open(tone, extra = {}) {
     },
   });
   flushSync();
-  await new Promise((r) => setTimeout(r, 5)); // placed after a tick
+  await new Promise((r) => setTimeout(r, 5));
   flushSync();
   const root = () => document.querySelector('.settings-popup');
   return {
@@ -110,7 +104,7 @@ async function open(tone, extra = {}) {
     head: () => root().querySelector('.settings-popup__head'),
     async done() {
       await unmount(app);
-      await new Promise((r) => setTimeout(r, 5)); // its event listeners are released after
+      await new Promise((r) => setTimeout(r, 5));
       panel.remove();
       card.remove();
       target.remove();

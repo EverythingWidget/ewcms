@@ -1,11 +1,8 @@
-// Scroll into view in the preview, in one place (src/editor/reveal.js; the site's scroll
-// reveal animation: reveal.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { OUT_OF_VIEW, reveal } from '../src/editor/reveal.js';
 
 
-/** An element of a 600px-tall preview at `top`..`bottom`; `scrolled` records its scroll. */
 function el(top, bottom) {
   const e = {
     scrolled: [],
@@ -17,15 +14,12 @@ function el(top, bottom) {
 }
 
 test('reveal: what counts as out of view, by use', () => {
-  // a text: within 60px of leaving
   assert.equal(OUT_OF_VIEW.edge({ top: -100, bottom: 70 }, 600), false);
   assert.equal(OUT_OF_VIEW.edge({ top: -100, bottom: 50 }, 600), true);
   assert.equal(OUT_OF_VIEW.edge({ top: 550, bottom: 700 }, 600), true);
-  // a widget: any of it off-screen
   assert.equal(OUT_OF_VIEW.part({ top: 10, bottom: 200 }, 600), false);
   assert.equal(OUT_OF_VIEW.part({ top: -5, bottom: 200 }, 600), true);
   assert.equal(OUT_OF_VIEW.part({ top: 500, bottom: 700 }, 600), true);
-  // an animation played again: its top below 80%, or above the view
   assert.equal(OUT_OF_VIEW.play({ top: 470, bottom: 700 }, 600), false);
   assert.equal(OUT_OF_VIEW.play({ top: 490, bottom: 700 }, 600), true);
   assert.equal(OUT_OF_VIEW.play({ top: -90, bottom: -1 }, 600), true);

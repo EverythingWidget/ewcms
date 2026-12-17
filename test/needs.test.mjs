@@ -1,5 +1,3 @@
-// Feature 3: When a value is missing + config.needs (src/render/layout/missing.js) in templates
-// and on pages; a button hides on an empty link or label; false is empty for hiding.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
@@ -78,7 +76,6 @@ test('the Visit button: shown only with both {url} and {linkLabel}', () => {
   assert.deepEqual(shown(lis, 'visit'), [true, false, false]);
   assert.equal(lis[0].querySelector('.li__visit a').getAttribute('href'), 'https://x.y/');
   assert.ok(seen.some((m) => /have no \{linkLabel\}/.test(m)));
-  // a fixed label: hidden without its {url} (never a button to "/")
   const fixed = render(tpl([title, { ...visit, label: 'Visit' }])).items;
   assert.deepEqual(shown(fixed, 'visit'), [true, true, false]);
 });
@@ -88,10 +85,8 @@ test('config.needs: the Placeholder tag on placeholder items only (false is empt
   assert.deepEqual(checkContent('templates/tpl-need.json', t), []);
   const { items: lis } = render(t);
   assert.deepEqual(shown(lis, 'tag'), [true, false, false]);
-  // Show empty keeps it
   const keep = render(tpl([title, { ...tag, config: { ...tag.config, missing: 'show' } }])).items;
   assert.deepEqual(shown(keep, 'tag'), [true, true, true]);
-  // the List's Show empty: Inherit follows it
   assert.deepEqual(shown(render(t, { missing: 'show' }).items, 'tag'), [true, true, true]);
 });
 
@@ -170,7 +165,7 @@ test('warning: a summary that can be empty', () => {
     );
   assert.equal(warn(opens([title, dw('none')])).length, 1);
   assert.equal(warn(opens([title, dw('none')]))[0].level, 'warning');
-  assert.equal(warn(opens([title, dw('plus')])).length, 0); // the +/× keeps it
+  assert.equal(warn(opens([title, dw('plus')])).length, 0);
   assert.equal(warn(opens([{ ...title, config: { missing: 'show' } }, dw('none')])).length, 0);
 });
 

@@ -1,6 +1,3 @@
-// Media on the one Form (#173, Part 4b): a field tells the form's save hook when its typed value
-// is done (blur, Enter on one line), and the Media image's alt text and credit are an inline form
-// whose fields save on their own when done, as before.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';

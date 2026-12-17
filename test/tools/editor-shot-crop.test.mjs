@@ -1,4 +1,3 @@
-// editor:shot's own options (scripts/editor-shot.mjs): the usage text, and --crop.
 import { setDefaultTimeout, test } from 'bun:test';
 
 setDefaultTimeout(120000);

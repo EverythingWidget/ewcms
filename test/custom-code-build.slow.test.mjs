@@ -1,6 +1,4 @@
 // covers: bin/, vite.js, index.html, default-site/, src/cli/, src/render/, src/client/, test/helpers/temp-dir.mjs
-// Custom code, a real build (split out of custom-code.test.mjs): $ sequences stay as written, and a
-// snippet that needs consent stays in the page's blob until Accept.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, cpSync, rmSync, writeFileSync } from 'node:fs';

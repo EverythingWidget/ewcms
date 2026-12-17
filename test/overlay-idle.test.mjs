@@ -1,27 +1,15 @@
-// The overlay's one draw loop idles (step A of the preview performance work): on a stand-in page
-// (linkedom) an idle preview runs no frame once it has settled; a pointer move, a scroll, a
-// content change or a running animation wakes it; the editor's own writes (the preview's boxes,
-// the overlay's layer) never do, and without arrange clicks neither does a script's motion on an
-// element no box is on (an endless drift).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const { parseHTML } = await import('linkedom');
 globalThis.window ??= globalThis; // the bridge's hook for the site (window.__siteEditor)
-globalThis.CSS ??= { escape: (s) => String(s) }; // (widgetEl's selectors)
+globalThis.CSS ??= { escape: (s) => String(s) }; // linkedom has no CSS.escape; widgetEl's selectors call it
 const { createOverlay } = await import('../src/editor/overlay.js');
 const { createBridge } = await import('../src/editor/preview-runtime.js');
 
-const FRAME = 16; // ms a frame takes on the stand-in clock
+const STAND_IN_FRAME_MS = 16;
 const tick = () => new Promise((r) => queueMicrotask(r)); // mutation records delivered (in a microtask, by linkedom)
 
-/**
- * A stand-in preview: a page (one section, two widgets), the editor's bridge connected to it
- * (its style and two boxes, drawn by drawBoxes in the overlay's frame, as main.js wires them),
- * the window's frames queued and run by `run`, a clock that only moves with them. An element's
- * box: 100 x 20 at y 40, moved by its own and its parents' `translate` (the motion a script
- * writes). `p.picked` / `p.hovered`: what the boxes are on.
- */
 async function preview({ mode = 'arrange' } = {}) {
   const w = parseHTML(
     `<html><head></head><body>
@@ -103,16 +91,15 @@ async function preview({ mode = 'arrange' } = {}) {
     afterFrame: () => bridge.framed(),
   });
   overlay.attach(win);
-  // linkedom: a shadow root's nodes never connected; the overlay's frame runs while its host is
+  // linkedom never marks a shadow root's nodes connected; the frame runs only while its host is
   const layer = doc.getElementById('__ed-layout').shadowRoot.querySelector('.layer');
   Object.defineProperty(layer, 'isConnected', { get: () => true });
   overlay.kick(); // the first frame (attach asked for it before the stand-in could run it)
-  /** The frames the page asks for, run as the browser would, for `ms` of clock: how many ran. */
   p.run = async (ms) => {
     let n = 0;
     for (const end = clock + ms; clock < end;) {
       await tick();
-      clock += FRAME;
+      clock += STAND_IN_FRAME_MS;
       const fs = queued;
       queued = [];
       for (const f of fs) (n++, f(clock));
@@ -153,7 +140,7 @@ test('a widget selected: the overlay and the widget toolbar (bridge.onFrame) idl
     p.ui.widget = 'a';
     p.overlay.refresh();
     let ticks = 0;
-    const off = p.bridge.onFrame(() => ticks++); // as WidgetToolbar.svelte follows its widget
+    const off = p.bridge.onFrame(() => ticks++);
     const settling = await p.run(1000);
     assert.ok(settling > 0 && settling < 60, `it settles (${settling} frames)`);
     assert.ok(ticks > 0, 'the toolbar placed in its frames');
@@ -200,10 +187,9 @@ test('a pointer move, a scroll, a resize, a key, a content change and an animati
       assert.ok(n > 1, `${what} wakes it (${n} frames)`);
       assert.equal(await p.run(1000), 0, `then it idles again (${what})`);
     }
-    // a running transition: the loop runs until it ends, however long, then idles
     const a = p.doc.querySelector('[data-widget="a"]');
     a.dispatchEvent(new p.win.Event('transitionrun', { bubbles: true }));
-    assert.equal(await p.run(1500), Math.round(1500 / FRAME), 'every frame while it runs');
+    assert.equal(await p.run(1500), Math.round(1500 / STAND_IN_FRAME_MS), 'every frame while it runs');
     a.dispatchEvent(new p.win.Event('transitionend', { bubbles: true }));
     await p.run(1000);
     assert.equal(await p.run(1000), 0, 'it ended: idle');
@@ -246,14 +232,12 @@ test('browse: a drift on an element no box is on is not followed; a content chan
   try {
     await p.run(1000);
     const drift = p.doc.querySelector('.drift');
-    // a script's endless motion elsewhere: a style written every frame, never followed
     let n = 0;
     for (let i = 0; i < 60; i++) {
       drift.style.translate = `0 ${i}px`;
-      n += await p.run(FRAME);
+      n += await p.run(STAND_IN_FRAME_MS);
     }
     assert.equal(n, 0, 'an unrelated drift runs no frame');
-    // a content change is followed whatever it is on
     drift.textContent = '≈';
     assert.ok((await p.run(1000)) >= 1, 'a content change wakes it');
   } finally {
@@ -261,8 +245,6 @@ test('browse: a drift on an element no box is on is not followed; a content chan
   }
 });
 
-// #124: typing in a Text re-measures the selection but doesn't redraw links, unless the typing
-// changes the section's size (an Auto Text growing moves what is below).
 test('typing in a Text leaves the links alone; a grown section, a scroll or a pointer move redraws them', async () => {
   const p = await preview();
   try {
@@ -279,7 +261,6 @@ test('typing in a Text leaves the links alone; a grown section, a scroll or a po
     const lines = () => links().querySelectorAll('path').length;
     assert.equal(lines(), 2, 'the link line and its hit area are drawn');
     const line = () => links().querySelector('path').getAttribute('d');
-    // b moves with no event of its own: only a redraw of the links would show it
     const typed = async (s) => {
       text.textContent = s;
       text.dispatchEvent(new p.win.Event('input', { bubbles: true }));
@@ -298,7 +279,6 @@ test('typing in a Text leaves the links alone; a grown section, a scroll or a po
     p.win.dispatchEvent(new p.win.Event('scroll'));
     await p.run(1000);
     assert.notEqual(line(), was, 'a scroll redraws the links');
-    // the section grows while typing (an Auto Text): links follow
     const drawn = line();
     const rect = sec.getBoundingClientRect;
     sec.getBoundingClientRect = function () {

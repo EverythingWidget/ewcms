@@ -1,6 +1,3 @@
-// #82 (moved from item-link-82.browser): the template Button's settings. There is no "Opens the
-// item's page" switch; the Link picker offers Item's link, and the help under it follows the choice.
-// The real TemplateWidgetFields is mounted on fixture site-b with a Card template.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -56,7 +53,6 @@ async function mountButtonFields() {
 const linkField = (t) => t.target.querySelector('[data-edit$="/config/link"]');
 const picker = (t) => linkField(t).querySelector('[role=combobox]');
 const words = (el) => el.textContent.replace(/\s+/g, ' ').trim();
-// the Link picker opens a list of options; picking one stores it
 const pick = (t, label) => {
   t.click(picker(t));
   const option = [...document.querySelectorAll('[role=option]')].find((o) => words(o).includes(label));

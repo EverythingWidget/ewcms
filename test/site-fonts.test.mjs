@@ -1,4 +1,3 @@
-// F95: the toolbar's Style list previews each style in the site's fonts (read from the preview).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { siteFonts, absoluteUrls } from '../src/editor/lib/site-fonts.js';

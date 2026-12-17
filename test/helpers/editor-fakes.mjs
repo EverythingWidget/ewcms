@@ -1,7 +1,3 @@
-// Test helpers (not tests): stand-ins for the editor's preview bridge, overlay and data layer, so
-// the pieces main.js wires (save-flow.js, target-nav.js, preview-sync.js) run without a browser.
-
-/** The preview bridge: `on` / `emit` like the real one, every other call recorded in `calls`. */
 export function fakeBridge({ doc = null, path = '/' } = {}) {
   const handlers = {};
   const calls = [];
@@ -60,14 +56,12 @@ export const fakeOverlay = () => {
 export const fakePointer = () => ({ attach() {} });
 export const fakeReady = () => ({ reset() {}, drawn() {}, failed() {} });
 
-/** The Live view's routes: what a path shows (null: nothing built). */
 export const fakeLive = ({ routes = [] } = {}) => ({
   routes,
   content: {},
   routeOf: (path) => routes.find((r) => r.path === path) || null,
 });
 
-/** The data layer: saves are recorded, a save can be made to fail. */
 export function fakeData({ files = {}, fail = null } = {}) {
   const saved = [];
   return {
@@ -86,7 +80,6 @@ export function fakeData({ files = {}, fail = null } = {}) {
   };
 }
 
-/** localStorage in memory. */
 export function memoryStorage() {
   const m = new Map();
   return {

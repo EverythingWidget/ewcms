@@ -1,6 +1,3 @@
-// The change count and the dirty files (src/editor/store.js): each file is compared and counted
-// again only after a change to it, so a keystroke doesn't re-serialize every file; live.changes
-// (src/editor/svelte/state/live.svelte.js) counts once per store change however often it is read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -22,7 +19,6 @@ const loaded = () => {
   store.load(Object.fromEntries(FILES.map((f, i) => [f, page(`p${i}`)])));
   return store;
 };
-// what the store counted before (every file serialized, every read)
 const naive = (store) => {
   const t = (f, d) => (d && typeof d === 'object' ? omitDefaults(f, d) : d);
   const dirty = Object.keys(store.current).filter(
@@ -57,7 +53,6 @@ test('the cached count matches a full count after edits, undo, redo, save, rebas
   store.set(FILES[0], '/title', 'A');
   store.set(FILES[1], '/sections/0/widgets/0/col', 3);
   same(store);
-  // a value equal to its default is no change (tidied): col 1 left out
   store.set(FILES[2], '/sections/0/widgets/0/col', 1);
   same(store);
   store.undo();
@@ -94,7 +89,6 @@ test('live.changes counts once per store change, however often it is read', () =
   assert.equal(live.changes, 0);
 });
 
-// #124: the unsaved check compares the tidied data instead of formatting both copies to text.
 test('typed, then typed back: unsaved while different, saved once it is back; a default-only change is saved', () => {
   const store = loaded();
   const f = FILES[3];
@@ -107,7 +101,6 @@ test('typed, then typed back: unsaved while different, saved once it is back; a 
     store.set(f, `${w}/body`, body, { key: 'text:b' });
   }
   assert.deepEqual(store.dirtyFiles(), [], 'typed back to the original');
-  // size "auto" is the default: setting it is no change
   store.set(f, `${w}/size`, 'auto');
   store.set(f, `${w}/size`, 'rows');
   assert.deepEqual(store.dirtyFiles(), [f]);

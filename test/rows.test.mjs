@@ -1,4 +1,3 @@
-/** Real rows: uniform rows per section, widgets spanning whole rows, free widgets (src/render/layout/flow.js). */
 import { lay } from '../scripts/test-layout.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +26,6 @@ test('resolveRows: nothing changes when every widget has the rows it needs', () 
 });
 
 test('resolveRows: free widgets stay where they are when a widget above them grows', () => {
-  // a grows by 5: c and d (below it, free) stay; they overlap it now
   const items = [b('a', 1, 12, 1, 10, 15), b('c', 1, 12, 12, 4, 4), b('d', 1, 24, 20, 2, 2)];
   const { rows, at } = resolveRows(items, 21);
   assert.deepEqual(at.a, { row: 1, rows: 15 });
@@ -37,7 +35,7 @@ test('resolveRows: free widgets stay where they are when a widget above them gro
 });
 
 test('section rows: its lowest widget now, plus the empty rows it had below', () => {
-  const grow = resolveRows([b('a', 1, 24, 1, 20, 30)], 24); // 4 empty rows below
+  const grow = resolveRows([b('a', 1, 24, 1, 20, 30)], 24);
   assert.equal(grow.rows, 34);
   const shrink = resolveRows([b('a', 1, 24, 1, 20, 12), b('c', 1, 24, 2, 4, 4)], 20);
   assert.equal(shrink.rows, 12);
@@ -52,7 +50,7 @@ test('sections count every widget by its stored rows (aspect and auto too)', () 
   });
   assert.equal(rowsOf({ widgets: [wgt('auto', 3, 40)] }), 42);
   assert.equal(rowsOf({ widgets: [wgt('aspect', 1, 12)] }), 12);
-  assert.equal(rowsOf({ rows: 30, widgets: [wgt('aspect', 1, 12)] }), 12); // an old count: ignored
+  assert.equal(rowsOf({ rows: 30, widgets: [wgt('aspect', 1, 12)] }), 12);
   assert.equal(rowsOf({ widgets: [] }), 1);
 });
 
@@ -78,23 +76,21 @@ test("a drag stores where the section's widgets are now (their real rows), one u
   };
   const store = createStore();
   store.load({ [F]: structuredClone(page) });
-  // where rows.js showed them (a needs 10 rows now); c is dragged to row 30
   const flow = { 'wdg-aaaa': pos(1, 10), 'wdg-bbbb': pos(12, 4), 'wdg-cccc': pos(18, 2) };
   placeWidget(store, F, 0, 2, pos(30, 2), undefined, { flow });
   const s = store.current[F].sections[0];
   assert.deepEqual(
     s.widgets.map((x) => [x.layout.base.row, x.layout.base.rows]),
     [
-      [1, undefined], // auto: its row only (its rows are measured on the page)
+      [1, undefined],
       [12, 4],
       [30, undefined],
     ],
   );
-  assert.equal(rowsOf(s), 30); // down to its lowest widget (no rows stored)
+  assert.equal(rowsOf(s), 30);
   assert.equal(s.rows, undefined);
   store.undo();
   assert.deepEqual(store.current[F], page);
-  // on the phone: the other widgets' phone rows
   placePhone(
     store,
     F,
@@ -108,19 +104,16 @@ test("a drag stores where the section's widgets are now (their real rows), one u
       },
     },
   );
-  // a widget with a phone area of its own stores its rows now
   assert.deepEqual(store.current[F].sections[0].widgets[2].layout.phone, {
     col: 1,
     span: 12,
     row: 7,
   });
-  // the section's first phone edit: the others keep their default stacked places as their own
   assert.deepEqual(store.current[F].sections[0].widgets[0].layout.phone, {
     col: 1,
     span: 60,
     row: 1,
   });
-  // a section setting set and removed again
   setSection(store, F, 0, { name: 'Intro' });
   assert.equal(store.current[F].sections[0].name, 'Intro');
   setSection(store, F, 0, { name: undefined });
@@ -128,14 +121,11 @@ test("a drag stores where the section's widgets are now (their real rows), one u
 });
 
 test('aspectRows: an Aspect widget dragged by a corner needs the rows its width × ratio fills (G7)', () => {
-  // 328px wide at 3:2 is 218.7px: 33 rows of 6.6875px (not the 30 the pointer reached)
   assert.equal(aspectRows(328, [3, 2], 6.6875), 33);
   assert.equal(aspectRows(268, [3, 2], 6.6875), 27);
   assert.equal(aspectRows(100, [1, 1], 10), 10);
 });
 
-// #137: the row watcher (src/client/modules/rows.js) in linkedom: stop() ends its font listening,
-// and the measured signal (data-measured, #133) is only for a view that asks for it (dev).
 {
   const { parseHTML } = await import('linkedom');
   const { window, document } = parseHTML(`<!doctype html><html><body>

@@ -1,5 +1,3 @@
-// The List's Carousel arrangement (src/widgets/list/carousel.js, carousel-client.js):
-// markup and accessibility, keys only on focus, the deep link, credits, {back}, the checks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -27,17 +25,14 @@ import { sourcePage } from '../src/widgets/data.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
 import { template } from '../scripts/grid-helper.mjs';
 
-const base = withImage(loadContent(SITE_A)); // people with a "image" (presets: no mapping)
+const base = withImage(loadContent(SITE_A));
 const noor = base.sources.people[0];
 
-// a person-page template: {back}, the title, the images as a carousel beside the body
 const personTpl = (inner = {}) =>
   template({
     name: 'Person',
     preview: { from: 'people' },
     clickable: false,
-    // on the template grid: the back button on top, the title left (columns 1–40), the
-    // carousel beside it (41–120), both following the button
     widgets: [
       {
         id: 'wdg-back',
@@ -129,7 +124,6 @@ test('settings: counter, arrows, thumbnails none, the fixed slide ratio', () => 
   assert.equal(el.querySelector('.car__arrow'), null);
   assert.equal(el.querySelector('.car__thumbs'), null);
   assert.match(el.querySelector('.car__stage').getAttribute('style'), /--car-ratio:3 \/ 2/);
-  // auto: the tallest image's ratio (the smallest width / height), so the box never moves
   const ctx = base;
   const items = noor.images.map((image) => ({ image }));
   assert.match(slideRatioOf(ctx, 'auto', items), /^\d\.\d{4}$/);
@@ -162,7 +156,6 @@ test('keys only when the carousel has focus: ← → Home End, G with alsoGrid',
     e.key = k;
     target.dispatchEvent(e);
   };
-  // a key on the page (not in the carousel) moves nothing: the listener is on the carousel
   key(document.body, 'ArrowRight');
   assert.equal(car.dataset.index ?? '0', '0');
   key(car, 'ArrowRight');
@@ -196,7 +189,6 @@ test('deep link: #3 opens slide 3; moving writes the hash; one deep-linked List 
   assert.deepEqual(written, ['#4']);
   stop();
   delete globalThis.window;
-  // two deep-linked carousels on one page: refused
   const list = (id) => ({
     id,
     type: 'list',
@@ -223,7 +215,6 @@ test('credits: an image item gets {credit} and {creditUrl} from images.json; emp
   assert.equal(slide.dataset.credit, creditText(cr));
   assert.equal(credit.getAttribute('href'), cr.source);
   assert.equal(credit.getAttribute('target'), '_blank');
-  // the client copies a slide's credit; no credit: the line is empty and out of the tab order
   slide.dataset.credit = '';
   slide.dataset.creditUrl = '';
   showSlide(car, 0);
@@ -285,12 +276,10 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
     /a Carousel setting/,
   );
   assert.match(carouselProblems({ counter: true }).join(), /a Carousel setting/);
-  // Grid drops the carousel settings
   assert.deepEqual(withArrangement({ arrangement: 'carousel', counter: false, gap: 1 }, 'grid'), {
     arrangement: 'grid',
     gap: 1,
   });
-  // an inner List takes them too
   assert.match(
     checkContent('templates/tpl-pers.json', personTpl({ slideRatio: '1/1' })).join(),
     /slideRatio must be/,
@@ -306,13 +295,11 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
       { ...base, templates, pages: { x: { sections: [{ id: 'sec-aaaa', widgets: [w] }] } } },
       { types: WIDGET_TYPES },
     ).map((p) => p.message);
-  // a carousel inside a carousel
   assert.ok(
     probs({ 'tpl-pers': personTpl() }, list('tpl-pers')).some((m) =>
       /no carousel inside a carousel/.test(m),
     ),
   );
-  // a template that opens (Summary and details)
   const opens = template({
     name: 'Opens',
     clickable: false,
@@ -321,7 +308,6 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
   assert.ok(
     probs({ 'tpl-open': opens }, list('tpl-open')).some((m) => /can't use items that open/.test(m)),
   );
-  // thumbnails images without an image: a warning
   const noImage = template({
     name: 'No image',
     widgets: [{ type: 'text', body: [{ style: 'label', text: [{ property: 'title' }] }] }],
@@ -354,11 +340,10 @@ test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only 
   );
   for (const r of rows) {
     assert.equal(r.shownWhen({ arrangement: 'grid' }), false);
-    assert.equal(r.shownWhen({}), false); // Grid is the default
+    assert.equal(r.shownWhen({}), false);
     assert.equal(r.shownWhen({ arrangement: 'carousel' }), true);
-    assert.equal(r.disabledWhen, undefined); // hidden, not greyed out
+    assert.equal(r.disabledWhen, undefined);
   }
-  // the Layout tab leaves them out with Grid (no disabled rows any more)
 });
 
 test('a button label of typed text only ([{ t }]) shows that text, not "[object Object]"', async () => {
@@ -369,7 +354,6 @@ test('a button label of typed text only ([{ t }]) shows that text, not "[object 
   assert.doesNotMatch(el.innerHTML, /object Object/);
   const { resolve } = await import('../src/render/layout/bindings.js');
   assert.equal(resolve([{ t: 'a' }, { t: 'b' }], { def: { type: 'text' } }), 'ab');
-  // not a text setting (a list's entries): left as it is
   const list = [{ t: 'x' }];
   assert.deepEqual(resolve(list, { def: { type: 'text', list: { t: 'text' } } }), list);
 });

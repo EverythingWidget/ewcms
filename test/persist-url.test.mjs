@@ -1,6 +1,3 @@
-// A reload: the URL (path, `at`, `dialog`) says where the editor is, the session keeps only small
-// in-place state (src/editor/svelte/state/persist.js, at.js). Runs the real modules: the test preload
-// (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules with Svelte's compileModule.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { restoreUi, restorePlace, writeUrl } from '../src/editor/svelte/state/persist.js';
@@ -86,7 +83,7 @@ beforeEach(() => {
 });
 
 async function open(href, path = '/x/') {
-  ui.dialogs = []; // a fresh page
+  ui.dialogs = [];
   browser(href);
   const bridge = bridgeAt(path);
   restoreUi(bridge, live);
@@ -185,23 +182,20 @@ test('moving updates the URL, and the path follows the page', async () => {
   assert.equal(go({ panel: 'pages' }), '?edit&at=pages');
   ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
   assert.equal(go({ mode: 'edit', pageTab: 'sections' }), '?edit&at=page');
-  // Page motion and Page style are the page's forms, at the page (#174, Part 3)
   assert.equal(go({ pageTab: 'motion' }), '?edit&at=page&form=pag-xxxx/motion');
   assert.equal(go({ pageTab: 'style' }), '?edit&at=page&form=pag-xxxx/style');
-  url = new URL('/about/?edit&at=page&form=pag-xxxx/style', url); // the preview moved to another page
+  url = new URL('/about/?edit&at=page&form=pag-xxxx/style', url);
   assert.equal(go({}), '?edit&at=page&form=pag-xxxx/style');
   assert.equal(url.pathname, '/about/');
   assert.equal(go({ pageTab: 'sections' }), '?edit&at=page');
   assert.equal(go({ panel: 'theme', mode: 'browse', pageTab: null }), '?edit&at=theme');
   assert.equal(go({ themeElement: 'typography' }), '?edit&at=theme&form=typography');
   assert.equal(go({ themeElement: '' }), '?edit&at=theme');
-  // the Header's tab is always in its form, the start one too
   assert.equal(go({ panel: 'header', mode: 'edit' }), '?edit&at=header&form=header/menu');
   ui.sections.headertab = 'elements';
   assert.equal(go({}), '?edit&at=header&form=header/elements');
   assert.equal(go({ panel: 'animations', mode: 'browse' }), '?edit&at=animations');
   ui.library = { name: 'fade up' };
-  // a library animation is its inline form under at=animations (#175 Part 4d)
   assert.equal(go({}), '?edit&at=animations&form=animation/fade%20up');
   assert.equal(go({ panel: 'areas' }), '?edit');
 });
@@ -339,7 +333,7 @@ test('old Theme, Header and Page at= links open the same screen and are written 
     ['page/motion', ['pages', 'edit'], '?edit&at=page&form=pag-xxxx/motion'],
   ];
   for (const [old, screen, now] of rows) {
-    ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' }; // the page the preview shows
+    ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
     await open('/x/?edit&at=' + old);
     assert.deepEqual([ui.panel, ui.mode], screen, old);
     writeUrl();
@@ -357,7 +351,7 @@ test('a new Theme, Header and Page link round-trips (#174)', async () => {
     '?edit&at=page&form=pag-xxxx/style',
     '?edit&at=page&form=pag-xxxx/motion',
   ]) {
-    ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' }; // the page the preview shows
+    ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
     await open('/x/' + link);
     writeUrl();
     assert.equal(search(), link);
@@ -432,7 +426,6 @@ test('a saved session finds its page by id: the scroll and the selected text com
   assert.deepEqual(ui.selection, { edit: 'pages/pag-aaaa.json#/title', quiet: true });
   assert.equal(ui.picked?.el.dataset.edit, el.dataset.edit, 'edit mode: the text is picked too');
 
-  // another page at that path now: not its place
   ui.selection = null;
   ui.picked = null;
   kept('pag-bbbb');
@@ -504,7 +497,6 @@ test('a click sets focus first; the URL write follows and is never awaited (#174
     focusAtWrite.push(document.activeElement);
     replace(...args);
   };
-  // the click: the form opens on its tab and its field gets focus, before any URL write
   setForm('wdg-ab7l/layout');
   document.activeElement = 'width';
   assert.equal(search(), '?edit&at=pages', 'the click itself writes no URL');
@@ -558,7 +550,6 @@ test('a stale form falls back field -> tab -> form -> at -> main sidebar menu, w
     writeUrl();
   };
   try {
-    // missing field -> its tab
     await reopen('/x/?edit&at=page&form=wdg-ab7l/content/gone');
     assert.equal(search(), '?edit&at=page&form=wdg-ab7l/content');
     assert.equal(ui.popup, true, "the widget's popup opens on the tab");
@@ -569,26 +560,22 @@ test('a stale form falls back field -> tab -> form -> at -> main sidebar menu, w
     assert.match(warned[0], /form=wdg-ab7l\/content\/gone/);
     assert.match(warned[0], /form=wdg-ab7l\/content$/);
 
-    // missing tab -> the form (Site settings opens on its first tab)
     await reopen('/x/?edit&at=pages&form=site-settings/gone');
     assert.equal(search(), '?edit&at=pages&form=site-settings/general');
     assert.match(warned[0], /form=site-settings\/gone.*form=site-settings$/);
 
-    // missing form -> at
     await reopen('/x/?edit&at=page&form=wdg-gone/layout');
     assert.equal(search(), '?edit&at=page');
     assert.equal(ui.popup, false);
     assert.equal(toasts.length, 1);
     assert.match(warned[0], /form=wdg-gone\/layout.*at=page$/);
 
-    // missing at -> the main sidebar menu
     await reopen('/x/?edit&at=gone');
     assert.equal(search(), '?edit');
     assert.equal(ui.panel, 'areas');
     assert.equal(toasts.length, 1);
     assert.match(warned[0], /at=gone.*main sidebar menu/);
 
-    // a live path: no toast, no warning
     await reopen('/x/?edit&at=page&form=wdg-ab7l/content/body');
     assert.equal(search(), '?edit&at=page&form=wdg-ab7l/content/body');
     assert.deepEqual([toasts.length, warned.length], [0, 0]);

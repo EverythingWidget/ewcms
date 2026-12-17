@@ -1,8 +1,3 @@
-/**
- * R2 upload (src/cli/r2.mjs) against a local mock S3 endpoint: `bun run test`.
- * The mock checks the requests R2 would get, including their SigV4 signature (computed here
- * independently of aws4fetch); images.json goes to a temp folder.
- */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -17,7 +12,6 @@ const SECRET = 'test-secret-key';
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const hmac = (key, data) => crypto.createHmac('sha256', key).update(data).digest();
 
-/** Is req's Authorization a valid SigV4 signature for SECRET, region auto, service s3? */
 function signatureOk(req, body) {
   const m =
     /^AWS4-HMAC-SHA256 Credential=([^/]+)\/(\d{8})\/auto\/s3\/aws4_request, SignedHeaders=([^,]+), Signature=([0-9a-f]{64})$/.exec(
@@ -47,8 +41,8 @@ function signatureOk(req, body) {
 
 let server;
 let endpoint;
-let puts = []; // the requests the mock got
-let reply = null; // force an answer: { status, body }
+let puts = [];
+let reply = null;
 let dir;
 let imagesFile;
 
@@ -87,7 +81,6 @@ const env = () => ({
 const opts = () => ({ imagesFile });
 const images = () => JSON.parse(fs.readFileSync(imagesFile, 'utf8')).images;
 
-/** A width x height JPEG; orientation 6 = shot in portrait (stored sideways), with GPS-like EXIF. */
 const jpeg = (width, height, orientation = 1) =>
   sharp({ create: { width, height, channels: 3, background: { r: 200, g: 60, b: 40 } } })
     .jpeg()
@@ -118,7 +111,7 @@ test('key base: photos/<slug>-<hash of the bytes>', () => {
 
 test('upload: rotated, metadata stripped, WebP sizes up to the original, images.json entry', async () => {
   puts = [];
-  const body = await jpeg(2000, 1200, 6); // upright: 1200 x 2000
+  const body = await jpeg(2000, 1200, 6);
   const r = await uploadImage(
     env(),
     { name: 'Kasteel de Haar.jpg', type: 'image/jpeg', body },
@@ -126,7 +119,6 @@ test('upload: rotated, metadata stripped, WebP sizes up to the original, images.
   );
   assert.equal(r.status, 200);
   const base = imageBase('Kasteel de Haar.jpg', body);
-  // 1600 is wider than the image: 480 and 960; the content gets the largest
   assert.equal(r.body.key, `${base}-960.webp`);
   assert.deepEqual(puts.map((p) => p.url).sort(), [
     `/images-bucket/${base}-480.webp`,
@@ -249,7 +241,6 @@ test('delete: every size of the image, signed, then its images.json entry', asyn
     opts(),
   );
   const sizes = up.body.image.srcset.map((s) => s.key);
-  // the alt text set in the Media window goes with it
   fs.writeFileSync(
     imagesFile,
     JSON.stringify({

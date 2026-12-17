@@ -1,6 +1,3 @@
-// docs/building-blocks.md is the editor's list of "for this job, use this component". It can't go
-// stale: a component three or more editor files import is a building block and must be named
-// there, and a component the file names must still exist. README points contributors to it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -10,7 +7,6 @@ const DIR = 'src/editor/';
 const SVELTE = DIR + 'svelte/';
 const docs = read('docs/building-blocks.md');
 
-// every .svelte / .js file under src/editor
 const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory()
@@ -20,7 +16,6 @@ const files = (dir) =>
         : [],
   );
 const sources = files(DIR);
-// a building block: a component that this many other editor files import
 const SHARED = 3;
 const importers = (name) => {
   const base = name.split('/').pop();
@@ -57,7 +52,6 @@ test('the docs keep the rules, the in-progress list, and README links to them', 
   assert.match(read('README.md'), /\]\(docs\/building-blocks\.md\)/);
 });
 
-// ---- the usage examples: every entry shows its component in 2–5 lines, and they can't go stale
 
 import { parse } from 'svelte/compiler';
 import { existsSync } from 'node:fs';
@@ -75,14 +69,12 @@ const examplesOf = (b) =>
     lang: m[1],
     code: m[2].replace(/^ {2}/gm, ''),
   }));
-// entries that are a rule about several places, with no call to copy
 const NO_EXAMPLE = ['A font role in Theme', 'Something in the preview that is selected'];
 
 const tokens = read(DIR + 'styles/_tokens.scss');
 const mixins = read(DIR + 'styles/_mixins.scss');
 const dialogs = read(SVELTE + 'dialogs/dialogs.svelte.js');
 
-/** The props a component declares: the keys of its `let { … } = $props()`. */
 function propsOf(file) {
   const src = read(file).replace(/<style[\s\S]*?<\/style>/g, '');
   const ast = parse(src, { modern: true });
@@ -107,10 +99,9 @@ const exportsName = (file, name) =>
     `export\\s+(?:async\\s+)?(?:function\\*?|const|let|class)\\s+${name}\\b|export\\s*\\{[^}]*\\b${name}\\b`,
   ).test(read(file));
 
-/** Everything wrong with one example (a list of sentences); [] when it is right. */
 function problems(lang, code) {
   const out = [];
-  const comps = new Map(); // local name → file
+  const comps = new Map();
   for (const m of code.matchAll(/import\s+(.+?)\s+from\s+(['"])([^'"]+)\2/g)) {
     const file = resolve(SVELTE, m[3]);
     if (!m[3].startsWith('.') || !existsSync(file)) {

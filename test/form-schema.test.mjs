@@ -1,4 +1,3 @@
-// #171: form schemas. Tabs, unknown types, a widget definition's fields, and hints.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -96,7 +95,6 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
       const store = { current: { [file]: data } };
       const bridge = { doc: null, editFields: () => [] };
       const [group] = contentGroups(store, bridge, { kind: 'page', file });
-      // what the Content tab shows: its config rows, then its fields but the rich text
       const shownConfig = contentSettings(group?.config).map((c) => [c.ptr, c.label ?? null]);
       const shownFields = group ? allFields(group).filter((f) => f.type !== 'rich') : [];
 
@@ -121,7 +119,6 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
       );
       const gotFields = flat.filter((f) => !f.pointer.startsWith('/config/'));
       const wantFields = shownFields.filter((f) => f.type !== 'rich');
-      // rich fields are settings the panel leaves to the preview; compare the rest
       assert.deepEqual(
         gotFields.filter((f) => f.type !== 'rich').map((f) => [f.pointer, f.label, f.type]),
         wantFields.map((f) => [f.ptr.slice('/sections/0/widgets/0'.length), f.label, f.type]),

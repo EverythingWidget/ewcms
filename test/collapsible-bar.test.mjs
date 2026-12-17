@@ -1,8 +1,3 @@
-// A Collapsible's whole header opens and closes it: a click on the bar's padding (and on the
-// card's top edge, now the bar's) toggles it, not only one on the title or the caret; the bar's
-// own controls (a switch, a reset button, a count's link) act alone. Closed, a click on the
-// card's leftover padding (below the bar) opens it too, the whole card a pointer target; open,
-// only the bar toggles. The title button keeps the keyboard and aria. Mounted for real (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';

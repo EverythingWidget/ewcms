@@ -1,6 +1,3 @@
-// The ready flag screenshots wait for (#30, src/editor/lib/page-ready.js): data-ready on the
-// page root is "ok" once the page is drawn and its fonts are in, goes while the page draws
-// again (the editor's preview loads a page), and says "failed" when the page can't be shot.
 import { test, mock } from 'bun:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -13,8 +10,6 @@ mock.module('../src/editor/lib/font-ready.js', () => ({
 }));
 const { readyFlag } = await import('../src/editor/lib/page-ready.js');
 
-// wait until the flag shows the expected value (about 2 s at most), so a loaded machine
-// doesn't fail the test; if it never gets there, the assertion after it fails
 const until = async (read, expected) => {
   const began = Date.now();
   while (read() !== expected && Date.now() - began < 2000) await new Promise((r) => setTimeout(r, 10));
@@ -31,13 +26,13 @@ test('ready flag: ok once drawn, gone while drawing again, failed when it cannot
   await until(value, 'ok');
   assert.equal(value(), 'ok');
 
-  flag.reset(); // the preview loads another page
+  flag.reset();
   assert.equal(value(), null);
   flag.drawn();
   await until(value, 'ok');
   assert.equal(value(), 'ok');
 
-  const again = flag.check(); // a click step: checked again
+  const again = flag.check();
   assert.equal(value(), null, 'the check takes the flag away until it is done');
   await again;
   assert.equal(value(), 'ok');
@@ -46,7 +41,6 @@ test('ready flag: ok once drawn, gone while drawing again, failed when it cannot
   assert.equal(value(), 'failed');
   assert.equal(root.getAttribute('data-ready-error'), 'Could not load content: boom');
   flag.drawn();
-  // a failure stays: give the same time, then it must still say failed
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(value(), 'failed', 'a failure stays');
 });

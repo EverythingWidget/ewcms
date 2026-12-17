@@ -13,7 +13,6 @@ const site = { version: 1, url: 'https://example.com' };
 const texts = { version: 1, name: 'Site' };
 const animations = { version: 1, animations: {}, targets: {}, transitions: {} };
 
-/** content/ in a temp dir; files as { "site.json": data or raw text }. */
 function tree(files = {}) {
   const root = tempDir('content-');
   const all = {
@@ -42,7 +41,6 @@ test('broken JSON: the error names the file, line and column', () => {
   );
   const root = tree({ 'sources/places.json': '{ "version": 1, "items": [{ "name": "A" },\n] }' });
   assert.throws(() => loadContent(root), /content\/en\/sources\/places\.json: invalid JSON/);
-  // the editor's GET /content too
   assert.throws(() => readContentFiles(root), /content\/en\/sources\/places\.json: invalid JSON/);
 });
 
@@ -55,7 +53,6 @@ test('shapes: the build stops on a wrong shape and names the file', () => {
     () => loadContent(tree({ 'strings.json': { version: 1, header: 'x' } })),
     /content\/en\/strings\.json: "header" must be an object, not a string/,
   );
-  // optional keys may be missing
   assert.equal(loadContent(tree()).site.name, 'Site');
 });
 
@@ -75,7 +72,6 @@ test('root files: the shared files load from the content root, the texts and foo
   assert.deepEqual(content.footer.sections, []);
   assert.equal('kind' in content.footer, false);
   assert.ok(readContentFiles(root)['header.json'], 'the editor reads it under its name');
-  // the old place: a clear error, not a silently empty site
   fs.mkdirSync(path.join(root, 'content/en/settings'));
   fs.writeFileSync(path.join(root, 'content/en/settings/nav.json'), '{ "version": 1 }');
   const old =
@@ -102,13 +98,11 @@ test('save: a shared file is written at the content root, never under en/', () =
     '/old/',
   );
   assert.ok(!fs.existsSync(path.join(root, 'content/en/settings')));
-  // the old names are no content files
   assert.equal(save(root, { 'settings/site.json': site }).status, 400);
 });
 
 test('checkContent per kind', () => {
   assert.deepEqual(checkContent('site.json', site), []);
-  // the name is the language's (content/en/site.json), not the shared file's
   assert.deepEqual(checkContent('site.json', { version: 1, url: 'https://example.com' }), []);
   assert.deepEqual(checkContent('lang/site.json', { version: 1, name: 5 }), [
     '"name" must be a string, not a number',
@@ -125,7 +119,6 @@ test('checkContent per kind', () => {
   assert.deepEqual(checkContent('sources/people.json', { version: 1, items: [{}, 'x'] }), [
     'item 2 must be an object',
   ]);
-  // every file says its shape's version
   assert.deepEqual(checkContent('sources/people.json', []), ['must be an object, not an array']);
   assert.deepEqual(checkContent('site.json', { name: 'S', url: 'u' }), [
     '"version" must be 1 (the content\'s shape)',
@@ -139,7 +132,6 @@ test('checkContent per kind', () => {
     }),
     ['"sections" must be an array, not an object'],
   );
-  // no main widget: it builds no pages (a warning, routes.js), it still saves
   assert.equal(
     checkContent('pages/pag-gk6t.json', { version: 1, kind: 'page', id: 'pag-t043' })
       .length,
@@ -195,7 +187,6 @@ test('theme.json: read as { "version": 1 } until Save makes it; empty sections l
   const file = path.join(root, 'content/theme.json');
   assert.equal(fs.existsSync(file), false);
   assert.deepEqual(readContentFiles(root)['theme.json'], { version: 1 });
-  // a bad value: nothing written
   assert.equal(save(root, { 'theme.json': { version: 1, color: { brand: 'red' } } }).status, 400);
   assert.equal(fs.existsSync(file), false);
   const r = save(root, {
@@ -204,14 +195,12 @@ test('theme.json: read as { "version": 1 } until Save makes it; empty sections l
   assert.equal(r.status, 200);
   assert.deepEqual(JSON.parse(read(root, 'theme.json')), { version: 1, color: { brand: '#cc2020' } });
   assert.deepEqual(readContentFiles(root)['theme.json'], { version: 1, color: { brand: '#cc2020' } });
-  // saved in the Theme area's order: color, typography, layout
   assert.equal(
     save(root, { 'theme.json': { version: 1, layout: { containedCols: 96 }, color: { brand: '#cc2020' } } })
       .status,
     200,
   );
   assert.deepEqual(Object.keys(JSON.parse(read(root, 'theme.json'))), ['version', 'color', 'layout']);
-  // no other root file is made by Save
   assert.equal(save(root, { 'header.json': { version: 1 } }).status, 400);
   assert.equal(fs.existsSync(path.join(root, 'content/header.json')), false);
 });
@@ -222,7 +211,6 @@ test('writeFileAtomic: replaces the file in one step; a failed write keeps the o
   fs.writeFileSync(file, 'old');
   writeFileAtomic(file, 'new');
   assert.equal(fs.readFileSync(file, 'utf8'), 'new');
-  // the target is a folder: the rename fails, the temp file is cleaned up
   fs.mkdirSync(path.join(dir, 'b.json'));
   fs.writeFileSync(path.join(dir, 'b.json', 'x'), '');
   assert.throws(() => writeFileAtomic(path.join(dir, 'b.json'), 'new'));
@@ -257,7 +245,7 @@ test('formatJSON is Prettier-clean for arrays of every shape (fixtures)', async 
     [],
     [1, 2],
     [{ a: 1 }],
-    [{ from: '/people/x/[person]/', to: '/people/' }], // redirects.json with one redirect
+    [{ from: '/people/x/[person]/', to: '/people/' }],
     [{ a: 1 }, { b: 2 }],
     [
       { a: 1, b: 2 },
@@ -270,7 +258,6 @@ test('formatJSON is Prettier-clean for arrays of every shape (fixtures)', async 
     ],
     { r: [{ from: '/a', to: '/b' }], x: [1, 'b'] },
     [{ a: { b: 1 } }],
-    // at the width: a line of exactly 100 columns fits as the last entry, not with a comma after
     { v: 1, r: [{ from: `/${'x'.repeat(40)}/[person]/`, to: `/${'y'.repeat(17)}/` }] },
     { v: 1, r: [{ from: `/${'x'.repeat(40)}/[person]/`, to: `/${'y'.repeat(17)}/` }], z: 1 },
   ];
@@ -306,7 +293,7 @@ test('editor markers: only when rendering for the editor (dev), never in the bui
   const MARKERS = /data-edit|data-sec|data-widget|data-curtain-edit/;
   const built = renderRoute(home, content);
   assert.doesNotMatch(built.head + built.body, MARKERS);
-  assert.match(built.body, /data-anim="/); // animations keep their hooks
+  assert.match(built.body, /data-anim="/);
   const dev = renderRoute(home, content, { editable: true });
   assert.match(dev.body, /data-edit="pages\/pag-boha\.json#\/sections\/0\/widgets\/0\/title"/);
   assert.match(dev.body, /data-sec="sec-[a-z0-9]+"/);
@@ -419,16 +406,14 @@ test('draft: pages render the unsaved edits; only existing, valid files; {} clea
   assert.deepEqual(r.body.skipped, ['animations.json', 'pages/pag-nope.json']);
   const home = (session) => loadContent(root, draftsFor(drafts, session)).pages.home;
   assert.equal(home('tab-a').sections[0].widgets[0].body[0].text[0].t, 'Draft');
-  // only that session's preview: no marker, another tab or an unknown one get the saved file
   const saved = { version: 1, kind: 'page', id: 'pag-t041' };
   for (const s of [null, undefined, 'tab-b', '__proto__', 'constructor'])
     assert.deepEqual(home(s), saved);
-  // another tab's drafts leave tab-a's alone
   draftOp(root, drafts, {}, 'tab-b');
   assert.equal(home('tab-a').sections[0].widgets[0].body[0].text[0].t, 'Draft');
   draftOp(root, drafts, {}, 'tab-a');
   assert.deepEqual(drafts, {});
   assert.equal(draftOp(root, drafts, null, 'tab-a').status, 400);
-  assert.equal(draftOp(root, drafts, {}).status, 400); // no session
+  assert.equal(draftOp(root, drafts, {}).status, 400);
   assert.equal(draftOp(root, drafts, {}, '../x').status, 400);
 });

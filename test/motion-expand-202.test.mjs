@@ -1,5 +1,3 @@
-// #202: landing on a library animation (at=animations&form=animation/<name>, ui.library.name)
-// opens the Motion section, so the animation form is visible. Mounted for real (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';

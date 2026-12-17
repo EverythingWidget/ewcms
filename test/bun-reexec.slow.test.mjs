@@ -1,7 +1,4 @@
 // covers: bin/ewcms.mjs, src/cli/engine.mjs, test/helpers/temp-dir.mjs
-// bin/ewcms.mjs started by Node (a `node …/ewcms` call, or a script runner that picks Node): it
-// runs itself again with bun, the same arguments, stdio and exit code, before anything loads the
-// 'bun' module. Without bun on PATH it says to install Bun.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,11 +42,6 @@ test(
   },
 );
 
-/**
- * A workspace like ewcms-dev: root package.json with workspaces ["ewcms", "sites/*"], the ewcms
- * folder a copy of this engine, a site whose script is "dev": "ewcms dev". The site's
- * node_modules/ewcms and node_modules/.bin/ewcms link to the workspace's ewcms.
- */
 function workspace() {
   const dir = fs.realpathSync(tempDir('ewcms-ws-'));
   fs.writeFileSync(

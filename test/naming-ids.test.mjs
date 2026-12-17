@@ -1,6 +1,3 @@
-// #19: every stored id has a three-letter prefix: sec- (section), wdg- (widget), tpl- (item
-// template), itm- (source item), pag- (page). The old one- and two-letter prefixes are refused.
-// dd-, rc- and x- aren't stored ids, so they stay as they are.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isId, newId } from '../src/render/layout/ids.js';
@@ -23,11 +20,9 @@ test('ids: new ids get three-letter prefixes; the old prefixes are not ids', () 
     ['pg-k3x9', 'pag'],
   ])
     assert.equal(isId(old, kind), false, old);
-  // an item's id is made from its title; without a title it is random (itm-…)
   assert.match(newItemOf({ properties: [] }, []).id, /^itm-/);
   assert.ok(isTemplateId('tpl-ab12'));
   assert.equal(isTemplateId('t-ab12'), false);
-  // a template's color class keeps one tpl- prefix
   assert.equal(templateClass('tpl-ab12'), 'tpl-ab12');
 });
 
