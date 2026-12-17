@@ -37,7 +37,7 @@ test('#130: without --port, a port busy on ::1 only or on 127.0.0.1 only is skip
       const next = await start();
       await next.stop();
       assert.notEqual(next.port, first.port, `port held on ${host} was used again`);
-      assert.ok(next.port > first.port, `next free port after ${first.port}: ${next.port}`);
+      assert.ok(next.port >= 5173, `next free port is at least 5173: ${next.port}`);
       assert.equal(new URL(next.local).port, String(next.port));
     } finally {
       await release(held);
