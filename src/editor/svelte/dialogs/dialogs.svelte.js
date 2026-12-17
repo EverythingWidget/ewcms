@@ -190,7 +190,7 @@ export const URL_DIALOGS = [
     rest: true,
     // opened as a picker (for a field or a list): transient, so out of the URL (#174)
     read: () => (ui.media.pick || ui.media.multi ? null : [ui.media.key]),
-    place: ([key = '']) => ({ sub: '', form: key ? 'media/' + key : '' }),
+    place: ([key = '']) => ({ sub: '', form: key ? ['media', key].join('/') : '' }),
     fromForm: ({ target }) => [target.key],
     open: ([key = '']) => openDialog('media', { ...ui.media, key, pick: '', multi: null }),
   },
