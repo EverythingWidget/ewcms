@@ -10,8 +10,8 @@ export function wantsEditor(url, headers = {}) {
   );
 }
 
-// `at` and `dialog` come right after the `edit` flag; their slashes stay readable
-const FIRST = ['at', 'dialog'];
+// `at`, `form` and `dialog` come right after the `edit` flag; their slashes stay readable
+const FIRST = ['at', 'form', 'dialog'];
 
 export function editorHref(url) {
   const q = new URLSearchParams(url.search);
