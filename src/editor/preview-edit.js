@@ -29,6 +29,63 @@ import {
   typeOver,
 } from '../render/text.js';
 import { isDraftHref, isSafeHref } from '../render/hrefs.js';
+import { contentFromFiles } from '../render/files.js';
+import { getRoutes } from '../render/routes.js';
+import { keysOf } from '../render/layout/bindings.js';
+import {
+  SAMPLE_ITEM,
+  SAMPLE_SOURCE,
+  sampleSource,
+  templateOfPath,
+} from '../widgets/list/template-preview.js';
+
+const setsOf = (content) =>
+  Object.fromEntries(
+    Object.entries(content.sources || {})
+      .filter(([, list]) => Array.isArray(list))
+      .map(([set, list]) => [
+        set,
+        { ids: list.map((it) => it?.id).filter(Boolean), keys: [...(keysOf(content, set) || [])] },
+      ]),
+  );
+
+const namesOf = (keys, item, items) => [
+  ...new Set([...(keys || []), ...Object.keys(item || {}), ...(items ? ['items'] : [])]),
+];
+
+function templateItem(content, id) {
+  const tpl = content.templates?.[id];
+  const from = sampleSource(content, tpl);
+  const first = from && content.sources[from].find((it) => typeof it?.id === 'string');
+  const sources = from
+    ? content.sources
+    : { ...content.sources, [SAMPLE_SOURCE]: [{ ...SAMPLE_ITEM }] };
+  const source = from || SAMPLE_SOURCE;
+  const item = sources[source].find((it) => it?.id === (from ? first.id : SAMPLE_ITEM.id)) ?? null;
+  const own = item && typeof item === 'object' ? item : {};
+  const keys = new Set([
+    ...(keysOf({ ...content, sources }, source) || []),
+    'number',
+    'back',
+    'credit',
+    'creditUrl',
+  ]);
+  return {
+    names: namesOf(keys, { number: '', back: '', ...own }, [item]),
+    sets: setsOf({ sources }),
+  };
+}
+
+function tokenScopeOf(files, path, el) {
+  if (!files || typeof files !== 'object') return null;
+  const content = contentFromFiles(files);
+  const tpl = templateOfPath(path || '');
+  if (el.closest('[data-tw]') && tpl) return templateItem(content, tpl);
+  const route = getRoutes(content, { unbuilt: true }).find((r) => r.path === path);
+  const item = route?.album ?? null;
+  const source = item ? (route?.source ?? null) : null;
+  return { names: namesOf(keysOf(content, source), item), sets: setsOf(content) };
+}
 
 const LINK_BOX_WAIT = 300;
 
@@ -156,7 +213,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
   }
 
   function renderLines(body) {
-    renderEditing(rich.el, body);
+    renderEditing(rich.el, body, rich.tokens);
   }
 
   function writeRich(body) {
@@ -212,6 +269,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
       widget:
         el.closest('[data-tw]')?.dataset.tw || el.closest('[data-widget]')?.dataset.widget || '',
       hold: false,
+      tokens: tokenScopeOf(store.current, win?.location?.pathname, el),
     };
     el.setAttribute('contenteditable', 'true');
     el.setAttribute('spellcheck', 'true');

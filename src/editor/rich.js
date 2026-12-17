@@ -196,10 +196,9 @@ export function select(root, win, { from, to }) {
   }
 }
 
-export function renderEditing(root, body) {
-  const names = root.dataset.names === undefined ? null : new Set(root.dataset.names.split(' '));
-  // the data sets a token can name (the Text widget's data-sets: their item ids and fields)
-  const sets = JSON.parse(root.dataset.sets || '{}');
+export function renderEditing(root, body, tokens = null) {
+  const names = tokens ? new Set(tokens.names) : null;
+  const sets = tokens?.sets || {};
   const scope = {
     sources: Object.fromEntries(
       Object.entries(sets).map(([k, s]) => [k, s.ids.map((id) => ({ id }))]),

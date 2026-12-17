@@ -6,16 +6,6 @@ import { hrefOf } from '../../render/hrefs.js';
 import { ROLES, roleOf } from '../../render/colors-model.js';
 import { STYLE_KEYS } from '../list/item-style.js';
 
-const setsOf = (ctx) =>
-  Object.fromEntries(
-    Object.entries(ctx.sources || {})
-      .filter(([, list]) => Array.isArray(list))
-      .map(([set, list]) => [
-        set,
-        { ids: list.map((it) => it?.id).filter(Boolean), keys: [...(keysOf(ctx, set) || [])] },
-      ]),
-  );
-
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const GAP = 'gap';
 const px = (list) => list.map((n) => [n, `${n} px`]);
@@ -117,9 +107,6 @@ export const text = {
       keysOfSet: (set) => keysOf(ctx, set),
     };
     const known = editable ? (name) => knownName(name, scope) : null;
-    const names = editable
-      ? ` data-names="${[...new Set([...(scope.keys || []), ...Object.keys(widget.item || {}), ...(widget.scopeItems ? ['items'] : [])])].join(' ')}" data-sets="${esc(JSON.stringify(setsOf(ctx)))}"`
-      : '';
     const value = (r) => segmentText(r, scope) || (editable ? segmentLabel(r) : '');
     const firstTitle = body.findIndex((l) => l?.style === 'title');
     const hasOwnMotion = typeof s.motion?.animation === 'string';
@@ -133,7 +120,7 @@ export const text = {
     return html`<div class="text${card ? ' text--card' : ''}"${
       card ? ` style="${esc(card)}"` : ''
     }>
-      <div class="text__body" ${widget.ed('body', 'rich', { inline: true })}${names}>
+      <div class="text__body" ${widget.ed('body', 'rich', { inline: true })}>
         ${renderBody(body, {
           value,
           known,
