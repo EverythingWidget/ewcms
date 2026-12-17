@@ -668,3 +668,42 @@
 .li--link:focus-within {
   outline: auto;
 }
+
+.car__stage[data-car-many] {
+  --car-n: var(--car-visible, 1);
+  --car-gap-px: calc(var(--list-gap, 0) * var(--cell, 0px));
+
+  display: flex;
+  gap: var(--car-gap-px);
+  aspect-ratio: auto;
+  max-height: none;
+
+  > .car__slide {
+    position: relative;
+    inset: auto;
+    flex: 0 0 calc((100% - (var(--car-n) - 1) * var(--car-gap-px)) / var(--car-n));
+    aspect-ratio: var(--car-ratio, 4 / 5);
+    max-height: calc(100svh - var(--nav-h, 0px) - 160px);
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(
+      calc(-1 * var(--car-at, 0) * (100% + var(--car-gap-px)))
+    );
+    transition: transform 0.6s var(--ease-out, ease);
+
+    &.is-active {
+      transition: transform 0.6s var(--ease-out, ease);
+    }
+  }
+
+  @media (width <= $bp-sm) {
+    --car-n: var(--car-visible-phone, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car__stage[data-car-many] > .car__slide,
+  .car__stage[data-car-many] > .car__slide.is-active {
+    transition: none;
+  }
+}

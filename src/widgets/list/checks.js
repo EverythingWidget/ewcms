@@ -1,5 +1,5 @@
 import { isTemplateId, isTemplateRef } from '../../render/files.js';
-import { CAROUSEL_KEYS, carouselProblems } from './carousel.js';
+import { CAROUSEL_KEYS, VISIBLE_KEYS, carouselProblems } from './carousel.js';
 import { detailsOf } from './details.js';
 import { presetOf } from './presets.js';
 import { flatWidgets, holdsCarousel, innerSourceProblems } from './nested.js';
@@ -26,6 +26,7 @@ export function innerListProblems(w, at, gapProblem) {
     'properties',
     'arrangement',
     ...CAROUSEL_KEYS,
+    ...VISIBLE_KEYS,
   ];
   for (const k of Object.keys(w.config || {}))
     if (!allowed.includes(k))

@@ -43,6 +43,7 @@ import { enlargeProblem, innerListProblems, listChecks } from './checks.js';
 import {
   CAROUSEL,
   CAROUSEL_KEYS,
+  VISIBLE_KEYS,
   carouselHtml,
   carouselOf,
   carouselProblems,
@@ -72,7 +73,14 @@ const CAROUSEL_ROWS = [
   },
   { key: 'alsoGrid', label: 'Also as a grid', type: 'boolean' },
   { key: 'deepLink', label: 'Open slide from #n', type: 'boolean' },
-].map((r) => ({ ...r, tab: 'layout', shownWhen: isCarousel, default: CAROUSEL[r.key][0] }));
+  {
+    key: 'visible',
+    label: 'Visible slides',
+    type: 'number',
+    min: 1,
+  },
+  { key: 'visiblePhone', label: 'Phone visible slides', type: 'number', min: 1 },
+].map((r) => ({ ...r, tab: 'layout', shownWhen: isCarousel, default: r.type === 'number' ? 1 : CAROUSEL[r.key][0] }));
 const ENLARGE_ROW = {
   key: 'enlarge',
   label: 'Click to enlarge',
@@ -246,6 +254,7 @@ export const list = {
     'config.phoneColumns',
     'config.showOnly',
     ...CAROUSEL_KEYS.map((k) => `config.${k}`),
+    ...VISIBLE_KEYS.map((k) => `config.${k}`),
     'config.enlarge',
   ],
   templateOf: (w) => w?.config?.template,
@@ -514,7 +523,7 @@ export const list = {
             slides: out,
             items: items.map((it) => photoOf(isObject(it) ? it : {})),
             grid: set.alsoGrid ? gridHtml : '',
-            set,
+            set: { ...set, visible: c.visible, visiblePhone: c.visiblePhone, gap: gapOf(c) },
             t: (k, v) => t(ctx, k, v),
           })
         : gridHtml + viewer;

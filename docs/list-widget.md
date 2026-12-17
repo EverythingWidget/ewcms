@@ -155,6 +155,14 @@ a fixed slide box. Its rows show only with Carousel:
 | `slideRatio` | `"auto"` / `"4/5"` / `"3/2"` / `"16/9"`    | **Slide ratio** (auto: the tallest) |
 | `alsoGrid`   | `false` / `true`                           | **Also as a grid**                  |
 | `deepLink`   | `false` / `true`                           | **Open slide from #n**              |
+| `visible`    | whole number, 1 or more (1)                | **Visible slides**                  |
+| `visiblePhone` | whole number, 1 or more (1)              | **Phone visible slides**            |
+
+With `visible` or `visiblePhone` above 1 the slides sit side by side in a track, that many
+at once, with the List's `gap` between them; the arrows, keys, swipe and wheel move by one
+item, and near the end the track stops at the last item. Both left out or 1: one slide at a
+time, as before. The stage carries `data-car-many` and `--car-visible` /
+`--car-visible-phone` only then. The Click to enlarge viewer always shows one photo.
 
 Accessibility: `aria-roledescription="carousel"`, each slide `aria-label="3 of 8"`, hidden
 slides `inert`, the current thumbnail `aria-current`, the counter `aria-live="polite"`. Keys

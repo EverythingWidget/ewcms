@@ -236,6 +236,8 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
       'slideRatio',
       'alsoGrid',
       'deepLink',
+      'visible',
+      'visiblePhone',
     ],
   );
   assert.deepEqual(layoutParts('list'), ['size', 'position', 'link', 'options', 'layer']);

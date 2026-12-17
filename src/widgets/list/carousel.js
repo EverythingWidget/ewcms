@@ -13,6 +13,8 @@ export const CAROUSEL = {
 };
 export const CAROUSEL_KEYS = Object.keys(CAROUSEL);
 export const ARRANGEMENTS = ['grid', 'carousel'];
+export const VISIBLE_KEYS = ['visible', 'visiblePhone'];
+const isCount = (v) => Number.isInteger(v) && v >= 1;
 
 export function carouselOf(config) {
   const c = isObject(config) ? config : {};
@@ -37,6 +39,12 @@ export function carouselProblems(config, at = 'config') {
     else if (c.arrangement !== 'carousel')
       out.push(`${at}.${k}: a Carousel setting (its "arrangement" is not "carousel")`);
   }
+  for (const k of VISIBLE_KEYS) {
+    if (c[k] === undefined) continue;
+    if (!isCount(c[k])) out.push(`${at}.${k} must be a whole number of 1 or more`);
+    else if (c.arrangement !== 'carousel')
+      out.push(`${at}.${k}: a Carousel setting (its "arrangement" is not "carousel")`);
+  }
   return out;
 }
 
@@ -57,7 +65,11 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
     return url && isSafeHref(url) ? url : '';
   };
   const slide = (html, i) =>
-    `<div class="car__slide${i ? '' : ' is-active'}" id="${id}-s${i + 1}" role="group" aria-roledescription="${esc(t('carousel.slide'))}" aria-label="${esc(t('carousel.of', { n: i + 1, total: n }))}" data-slide="${i}" data-credit="${esc(credit(items[i]))}" data-credit-url="${esc(creditUrl(items[i]))}"${i ? ' inert' : ''}>${html}</div>`;
+    `<div class="car__slide${shown(i) ? ' is-active' : ''}" id="${id}-s${i + 1}" role="group" aria-roledescription="${esc(t('carousel.slide'))}" aria-label="${esc(t('carousel.of', { n: i + 1, total: n }))}" data-slide="${i}" data-credit="${esc(credit(items[i]))}" data-credit-url="${esc(creditUrl(items[i]))}"${shown(i) ? '' : ' inert'}>${html}</div>`;
+  const visible = isCount(set.visible) ? set.visible : 1;
+  const visiblePhone = isCount(set.visiblePhone) ? set.visiblePhone : 1;
+  const many = visible > 1 || visiblePhone > 1;
+  const shown = (i) => (many ? i < visible : i === 0);
   const arrows = set.arrows
     ? `<button class="car__arrow car__arrow--prev glass" type="button" data-car-prev aria-controls="${id}-stage" aria-label="${esc(t('carousel.prev'))}">←</button><button class="car__arrow car__arrow--next glass" type="button" data-car-next aria-controls="${id}-stage" aria-label="${esc(t('carousel.next'))}">→</button>`
     : '';
@@ -85,7 +97,7 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
     : '';
   return (
     `<div class="car" data-carousel data-view="carousel" data-count="${n}"${set.deepLink ? ' data-deep-link' : ''} tabindex="0" role="region" aria-roledescription="${esc(t('carousel.carousel'))}" aria-label="${esc(label)}">` +
-    `<div class="car__stage" id="${id}-stage" style="--car-ratio:${ratioCss}" data-car-stage>${slides.map(slide).join('')}${arrows}</div>` +
+    `<div class="car__stage" id="${id}-stage" style="--car-ratio:${ratioCss}${many ? `;--car-visible:${visible};--car-visible-phone:${visiblePhone}${set.gap ? ';--list-gap:' + set.gap : ''}` : ''}"${many ? ' data-car-many' : ''} data-car-stage>${slides.map(slide).join('')}${arrows}</div>` +
     `<div class="car__bar">${counter}${creditLine}${thumbs}${views}</div>` +
     (grid ? `<div class="car__grid" data-car-grid hidden>${grid}</div>` : '') +
     `</div>`
@@ -94,7 +106,7 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
 
 export function withArrangement(config, value) {
   const next = { ...(isObject(config) ? config : {}), arrangement: value };
-  if (value !== 'carousel') for (const k of CAROUSEL_KEYS) delete next[k];
+  if (value !== 'carousel') for (const k of [...CAROUSEL_KEYS, ...VISIBLE_KEYS]) delete next[k];
   else delete next.enlarge;
   return next;
 }

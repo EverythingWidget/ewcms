@@ -660,7 +660,7 @@ The people page's List, showing only the people whose `role` is Designer:
 
 A List's `config`: `template` (a preset or `tpl-<id>`), `arrangement` (`"grid"` or
 `"carousel"`), `columns` (a string `"1"` to `"6"`), `phoneColumns` (a string `"1"` to `"3"`),
-`gap` (cells between items, 0 to 24), `showOnly`, `enlarge` (`true`: Click to enlarge, a
+`gap` (cells between items, 0 to 24), `showOnly`, `visible` / `visiblePhone` (a carousel's slides shown at once, whole numbers from 1, left out = 1), `enlarge` (`true`: Click to enlarge, a
 grid's photos open large with next / previous; its items must not link: `preset:image`, or a
 site template with `"clickable": false`)
 and the carousel keys ([list-widget.md](list-widget.md)). A List item can show `{number}`, written `{ "property": "number" }`: its

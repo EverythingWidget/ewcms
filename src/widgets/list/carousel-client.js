@@ -25,11 +25,29 @@ export function slideFromHash(hash, n) {
 
 const pad = (n) => String(n).padStart(2, '0');
 
+const phoneQuery = () =>
+  typeof matchMedia === 'function' ? matchMedia('(width <= 760px)') : null;
+
+export function visibleNow(stage, n) {
+  if (!stage?.hasAttribute('data-car-many')) return 1;
+  const phone = phoneQuery()?.matches;
+  const v = Number(
+    stage.style.getPropertyValue(phone ? '--car-visible-phone' : '--car-visible'),
+  );
+  return Math.max(1, Math.min(Number.isInteger(v) ? v : 1, n));
+}
+
 export function showSlide(root, i) {
+  const stage = root.querySelector(':scope > .car__stage');
   const slides = [...root.querySelectorAll(':scope > .car__stage > .car__slide')];
+  const vis = visibleNow(stage, slides.length);
+  const start = Math.min(i, slides.length - vis);
+  if (vis > 1 || stage?.hasAttribute('data-car-many'))
+    stage.style.setProperty('--car-at', String(start));
   slides.forEach((s, k) => {
-    s.classList.toggle('is-active', k === i);
-    s.toggleAttribute('inert', k !== i);
+    const on = vis > 1 ? k >= start && k < start + vis : k === i;
+    s.classList.toggle('is-active', on);
+    s.toggleAttribute('inert', !on);
   });
   const thumbs = [...root.querySelectorAll(':scope > .car__bar .car__thumb')];
   thumbs.forEach((t, k) => {
@@ -135,6 +153,8 @@ export function carouselControl(root) {
     x0 = null;
     if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1));
   });
+  const many = stage?.hasAttribute('data-car-many') ? phoneQuery() : null;
+  if (many) on(many, 'change', () => showSlide(root, at));
   let wheelLocked = false;
   on(
     stage,

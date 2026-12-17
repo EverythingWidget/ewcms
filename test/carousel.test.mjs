@@ -336,6 +336,8 @@ test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only 
       'Slide ratio',
       'Also as a grid',
       'Open slide from #n',
+      'Visible slides',
+      'Phone visible slides',
     ],
   );
   for (const r of rows) {
@@ -356,4 +358,62 @@ test('a button label of typed text only ([{ t }]) shows that text, not "[object 
   assert.equal(resolve([{ t: 'a' }, { t: 'b' }], { def: { type: 'text' } }), 'ab');
   const list = [{ t: 'x' }];
   assert.deepEqual(resolve(list, { def: { type: 'text', list: { t: 'text' } } }), list);
+});
+
+test('visible slides: the track carries the counts; omitted or 1 keeps today\'s HTML', () => {
+  const ids = (c) => imagesCarousel(c).el.querySelector('[data-carousel]').outerHTML.replace(/wdg-ca\d+/g, 'wdg-ca');
+  const plain = ids({});
+  assert.equal(ids({ visible: 1, visiblePhone: 1 }), plain);
+  assert.ok(!plain.includes('data-car-many'));
+  const car = imagesCarousel({ visible: 3, visiblePhone: 2, gap: 2 }).el.querySelector('[data-carousel]');
+  const stage = car.querySelector('.car__stage');
+  assert.ok(stage.hasAttribute('data-car-many'));
+  const style = stage.getAttribute('style');
+  assert.match(style, /--car-visible:3/);
+  assert.match(style, /--car-visible-phone:2/);
+  assert.match(style, /--list-gap:2/);
+  const slides = [...car.querySelectorAll('.car__slide')];
+  assert.deepEqual(slides.map((s) => s.hasAttribute('inert')), slides.map((_, i) => i >= 3));
+  const phoneOnly = imagesCarousel({ visiblePhone: 2 }).el.querySelector('.car__stage');
+  assert.match(phoneOnly.getAttribute('style'), /--car-visible:1;--car-visible-phone:2/);
+});
+
+test('visible slides: arrows move by one item; the visible slides are not inert; the end stops', () => {
+  const { el, window } = imagesCarousel({ visible: 3 });
+  globalThis.location = { hash: '', pathname: '/about/', search: '' };
+  globalThis.history = { state: null, replaceState() {} };
+  const car = el.querySelector('[data-carousel]');
+  const stop = carouselClient(car);
+  const slides = [...car.querySelectorAll('.car__slide')];
+  const n = slides.length;
+  assert.ok(n >= 4, 'fixture has enough items');
+  const inert = () => slides.map((s) => s.hasAttribute('inert'));
+  const next = () => car.querySelector('[data-car-next]').dispatchEvent(new window.Event('click'));
+  next();
+  assert.equal(car.dataset.index, '1');
+  assert.deepEqual(inert(), slides.map((_, i) => i < 1 || i > 3));
+  assert.equal(car.querySelector('.car__stage').style.getPropertyValue('--car-at'), '1');
+  for (let k = 1; k < n - 1; k++) next();
+  assert.equal(car.dataset.index, String(n - 1));
+  next();
+  assert.equal(car.dataset.index, '0');
+  for (let k = 0; k < n - 1; k++) next();
+  assert.equal(car.dataset.index, String(n - 1));
+  assert.equal(car.querySelector('.car__stage').style.getPropertyValue('--car-at'), String(n - 3));
+  assert.deepEqual(inert(), slides.map((_, i) => i < n - 3));
+  stop();
+});
+
+test('visible slides: check refuses values below 1, non-integers and Grid', () => {
+  assert.deepEqual(carouselProblems({ arrangement: 'carousel', visible: 3, visiblePhone: 2 }), []);
+  for (const bad of [0, -1, 1.5, '3', true]) {
+    assert.match(carouselProblems({ arrangement: 'carousel', visible: bad }).join(), /visible must be a whole number/);
+    assert.match(carouselProblems({ arrangement: 'carousel', visiblePhone: bad }).join(), /visiblePhone must be a whole number/);
+  }
+  assert.match(carouselProblems({ arrangement: 'grid', visible: 2 }).join(), /a Carousel setting/);
+  const w = { id: 'wdg-aaaa', type: 'list', source: { mode: 'all', from: 'people' }, config: { template: 'preset:image', arrangement: 'carousel', visible: 0 } };
+  const page = (config) => ({ version: 1, kind: 'page', id: 'pag-xpage', sections: [{ id: 'sec-aaaa', widgets: [{ ...w, config }] }] });
+  assert.ok(checkContent('pages/pag-xpage.json', page(w.config)).some((m) => /visible must be a whole number/.test(m)));
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page({ ...w.config, visible: 3, visiblePhone: 1 })), []);
+  assert.deepEqual(withArrangement({ arrangement: 'carousel', visible: 3, visiblePhone: 2 }, 'grid'), { arrangement: 'grid' });
 });
