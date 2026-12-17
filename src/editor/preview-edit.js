@@ -352,7 +352,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
       }
       emit('pick', el, 'text');
       emit('textPick', el.dataset.edit);
-      setTimeout(() => reveal(el), 50);
+      win.requestAnimationFrame(() => el.isConnected && reveal(el));
     });
 
     doc.addEventListener('focusout', (e) => {

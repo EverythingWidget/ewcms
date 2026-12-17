@@ -6,6 +6,7 @@ import { scrollToTop } from './scroll.js';
 import { finalUrl } from './lib/final-url.js';
 import { crossesLanguage } from './lib/language.js';
 import { nextNav, queueNav } from './lib/nav-queue.js';
+import { enterView } from './lib/enter-view.js';
 
 const cache = new Map();
 let busy = false;
@@ -241,19 +242,7 @@ export async function navigate(href, { push = true } = {}) {
         : gsap.to(oldView, { ...t.leave.to, duration: t.leave.duration, ease: t.leave.ease });
       const [page] = await Promise.all([ready, leave]);
       const view = swapView(oldView, page, page.url, push);
-      if (!reduced) gsap.set(view, t.enter.from);
-      const tl = reduced
-        ? gsap.fromTo(view, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 })
-        : gsap.fromTo(view, t.enter.from, {
-            autoAlpha: 1,
-            y: 0,
-            duration: t.enter.duration,
-            ease: t.enter.ease,
-            clearProps: 'transform,opacity,visibility',
-          });
-      await new Promise((r) => setTimeout(r, reduced ? 0 : 450));
-      mountView(view);
-      await tl;
+      await enterView(gsap, view, { enter: t.enter, reduced, onMount: mountView });
     }
     // move focus to the new view only while this document is focused, so the editor preview does not steal it
     if (document.hasFocus())

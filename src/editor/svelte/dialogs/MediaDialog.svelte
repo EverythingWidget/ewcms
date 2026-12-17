@@ -384,21 +384,12 @@
       selectText(edit);
     };
     if (bridge.path() === path) return pickField();
-    const shown = ui.previewVersion;
-    actions.pickTarget(
-      ui.pages.find((p) => p.kind === 'page' && p.pid === pidOfFile(u.file)) || {
-        kind: 'page',
-        path,
-        title: id,
-      },
-    );
-    let tries = 0;
-    const wait = () => {
-      if (ui.previewVersion !== shown && bridge.api && bridge.path() === path)
-        setTimeout(pickField, 200);
-      else if (++tries < 50) setTimeout(wait, 100);
+    const page = ui.pages.find((p) => p.kind === 'page' && p.pid === pidOfFile(u.file)) || {
+      kind: 'page',
+      path,
+      title: id,
     };
-    wait();
+    actions.pickTarget(page)?.then((shown) => shown && pickField());
   }
 </script>
 

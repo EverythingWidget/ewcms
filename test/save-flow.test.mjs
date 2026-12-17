@@ -207,6 +207,25 @@ test('a change on disk made outside the editor reloads the content; unsaved edit
   assert.equal(bridge.called('reload').length, 1);
 });
 
+test('a change on disk while a save is running waits for that save, then reloads once', async () => {
+  const { store, data, flow } = setup();
+  let finish;
+  data.save = () => new Promise((r) => (finish = r));
+  let loads = 0;
+  const load = data.load;
+  data.load = async () => (loads++, load());
+  store.set(PAGE, '/curtainText', 'Saving');
+  const saving = flow.save();
+  await wait(0);
+  flow.onDiskChange({ content: true, external: true });
+  await wait(30);
+  assert.equal(loads, 0);
+  finish();
+  await saving;
+  await wait(30);
+  assert.equal(loads, 1);
+});
+
 test("the editor's own writes to disk are not a change: nothing reloads", async () => {
   const { bridge, flow } = setup();
   flow.onDiskChange({ content: true, external: false });

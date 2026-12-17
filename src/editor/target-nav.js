@@ -172,7 +172,26 @@ export function createTargetNav({
     return true;
   }
 
+  let landing = null;
+  bridge.on('navigate', (path) => {
+    if (landing?.path === path) landing.done(true);
+  });
+  function landOn(path) {
+    landing?.done(false);
+    return new Promise((resolve) => {
+      const wait = {
+        path,
+        done: (ok) => {
+          if (landing === wait) landing = null;
+          resolve(ok);
+        },
+      };
+      landing = wait;
+    });
+  }
+
   function pickTarget(item, path) {
+    landing?.done(false);
     if (!item) return;
     ui.originStack = [];
     if (item.kind !== 'page') {
@@ -189,8 +208,13 @@ export function createTargetNav({
     const route = to && live.routeOf(to);
     ui.target = route ? { ...item, file: pageFileOf(route.pid) } : item;
     applyPart();
-    if (to) bridge.navigate(to);
-    else toast(`${item.path} has no pages to show`, { kind: 'error' });
+    if (!to) {
+      toast(`${item.path} has no pages to show`, { kind: 'error' });
+      return;
+    }
+    const shown = landOn(to);
+    bridge.navigate(to);
+    return shown;
   }
 
   function pagesOp(body) {

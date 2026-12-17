@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { createSaveFlow } from '../src/editor/save-flow.js';
 import { createTargetNav } from '../src/editor/target-nav.js';
-import { ui, setMode, selectWidgets, setForm, hooks } from '../src/editor/svelte/state/ui.svelte.js';
+import {
+  ui,
+  setMode,
+  selectWidgets,
+  setForm,
+  hooks,
+} from '../src/editor/svelte/state/ui.svelte.js';
 import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
 import { TYPE_SPECIMEN } from '../src/render/layout/type-specimen.js';
 import { templateFile } from '../src/render/files.js';
@@ -223,7 +229,7 @@ test('Edit template (from a List) opens it for editing; Back returns to the page
   assert.deepEqual(ui.originStack, []);
 });
 
-test("Back from a template reopens the widget it came from on the tab it showed, in the open form path (#174)", () => {
+test('Back from a template reopens the widget it came from on the tab it showed, in the open form path (#174)', () => {
   globalThis.requestAnimationFrame ??= (f) => setTimeout(f, 0);
   const { nav, bridge } = setup({ shown: '/about/' });
   ui.target = ABOUT;
@@ -398,4 +404,21 @@ test('a new source: its files are loaded and its id returned; a failure says why
   });
   assert.equal(await ui.createSource('people'), null);
   assert.equal(toasts.at(-1).text, 'Name taken');
+});
+
+test('picking a page resolves once the preview shows it; a newer pick cancels it', async () => {
+  const { bridge, nav } = setup();
+  const settled = [];
+  nav.pickTarget(ABOUT).then((ok) => settled.push(['about', ok]));
+  bridge.emit('navigate', '/');
+  await Promise.resolve();
+  assert.deepEqual(settled, []);
+  bridge.emit('navigate', '/about/');
+  await Promise.resolve();
+  assert.deepEqual(settled, [['about', true]]);
+  nav.pickTarget(ABOUT).then((ok) => settled.push(['again', ok]));
+  nav.pickTarget(HOME).then((ok) => settled.push(['home', ok]));
+  bridge.emit('navigate', '/about/');
+  await Promise.resolve();
+  assert.deepEqual(settled.slice(1), [['again', false]]);
 });

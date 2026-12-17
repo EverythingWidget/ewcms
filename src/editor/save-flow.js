@@ -91,6 +91,8 @@ export function createSaveFlow({
     if (!dirty.length) return true;
     if (ui.saving) return false;
     ui.saving = true;
+    let settle;
+    saving = new Promise((r) => (settle = r));
     try {
       const sent = Object.fromEntries(dirty.map((f) => [f, structuredClone(store.current[f])]));
       const reload = needsReload(dirty, {
@@ -119,10 +121,12 @@ export function createSaveFlow({
       return false;
     } finally {
       ui.saving = false;
+      settle();
       refreshStatus();
     }
   }
 
+  let saving = Promise.resolve();
   let diskTimer = 0;
   let saves = 0;
   let diskContent = false;
@@ -136,15 +140,13 @@ export function createSaveFlow({
       if (reloadStore) {
         try {
           let files;
-          for (let tries = 0; tries < 3 && !files; tries++) {
+          while (!files) {
+            await saving;
             const before = saves;
             const loaded = (await loadSite()).files;
             if (before === saves && !ui.saving) files = loaded;
-            else await new Promise((r) => setTimeout(r, 300));
           }
-          const { moved, conflicts, gone, undoReset } = files
-            ? store.rebase(files, { complete: true })
-            : { moved: [], conflicts: [], gone: [], undoReset: [] };
+          const { moved, conflicts, gone, undoReset } = store.rebase(files, { complete: true });
           if (moved.length)
             toast('Changed on disk', { files: moved, note: 'unsaved edits kept on top' });
           if (undoReset.length)
