@@ -10,7 +10,7 @@ import { entryShows } from '../src/editor/lib/pages.js';
 test('previewClicks comes from ui.mode only: browse is visitor, edit arranges', async () => {
   const { ui, previewClicks } = await loadUi();
   assert.equal(ui.mode, 'browse', 'the editor opens in browse');
-  for (const panel of ['areas', 'pages', 'theme', 'templates', 'animations', 'site-settings']) {
+  for (const panel of ['areas', 'pages', 'theme', 'templates', 'animations']) {
     ui.panel = panel;
     for (const tab of [null, 'sections', 'element-motion']) {
       ui.pageTab = tab;

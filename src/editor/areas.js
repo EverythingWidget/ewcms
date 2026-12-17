@@ -13,7 +13,9 @@ export const COMING_SOON = 'Coming soon';
 //   form   (sub, ui) the `form` a sub-place is told as (#174, Part 3): written in its place, so
 //          `at` is the area alone (`at=theme&form=color`); '' for a sub-place that is no form
 //   dialog the dialog that draws the area (dialogs.svelte.js URL_DIALOGS): Media and Sources are
-//          areas drawn as a dialog over the editor; their `at` and `form` come from its state
+//          areas drawn as a dialog over the editor; their `at` and `form` come from its state. Site
+//          settings is a dialog told as a form (its entry has `form`): it opens over the place, so
+//          `at` stays the place under it; its own `at` only opens it from old links
 // About opens a dialog (dialogs.svelte.js), not a place.
 // `group` is the main menu heading an area sits under (GROUPS), null for the rows below the groups.
 // `opens.at` is a place of another area (Color opens the Theme panel on `theme/color`);
@@ -129,10 +131,13 @@ export const AREAS = [
     label: 'Site settings',
     icon: 'gear',
     subtitle: () => 'Name, SEO, forms and redirects',
-    at: { name: 'site-settings' },
+    // a dialog over the place (form=site-settings/<tab>, #175 Part 4a); old at=site-settings links open it
+    at: { name: 'site-settings', dialog: 'siteSettings' },
     group: 'site',
     status: 'ready',
-    opens: { panel: () => import('./svelte/site-settings/SiteSettingsPanel.svelte') },
+    opens: {
+      dialog: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openSiteSettings(),
+    },
   },
   {
     id: 'media',

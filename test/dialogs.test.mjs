@@ -163,6 +163,7 @@ const DIALOGS = {
   addPage: 'AddPageDialog',
   makeSynced: 'MakeSyncedDialog',
   pageSettings: 'PageSettingsDialog',
+  siteSettings: 'SiteSettingsPanel',
   itemDialog: 'ItemDialog',
   previewDialog: 'PreviewDialog',
   saveFailed: 'SaveFailedDialog',

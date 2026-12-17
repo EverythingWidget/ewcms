@@ -18,7 +18,7 @@ opens the editor inside itself (`src/editor/lib/editor-url.js`).
 The editor opens on one list of areas (`src/editor/areas.js`, `AreaList.svelte`), a card per
 part of the site, under three headings (`GROUPS`): **Theme** (**Color**, **Typography**,
 **Layout**, **Animations**), **Structure** (**Pages**, **Header**, **Footer**, **Templates**) and
-**Site** (**Site settings**, then **Media** and **Sources** side by side), with **History** and
+**Site** (**Site settings**, **Media** and **Sources**, three dialog cards), with **History** and
 **About** below them, under no heading. A heading is only a label: it can't be clicked or
 focused, and its group (`role="group"`) is labelled by it. Color, Typography and Layout open the
 Theme panel on that element (`at=theme&form=color`); Theme has no screen of its own. Every row but Media,
@@ -200,7 +200,8 @@ is `at=page&form=pag-<id>/style`, `dialog=page-settings` is `form=pag-<id>` (the
 | `header` | Header (`form=header/menu`, `header/elements`, `header/style`: its tab) |
 | `footer` | Footer |
 | `theme` | with `form=color`, `typography` or `layout`: Color, Typography or Layout (Typography's preview is the path `/__type/`); alone the Areas list (Theme is a heading there, not a screen) |
-| `templates`, `site-settings` | that area |
+| `templates` | that area |
+| `site-settings` | an old link: the Areas list, with Site settings open over it (`form=site-settings/general`) |
 | `animations`, `animations/<name>` | Animations, with that library animation open |
 
 | `dialog` | Opens |
@@ -249,7 +250,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/content/ContentPanel.svelte`, `src/render/synced-preview.js` |
 | Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/svelte/animations/MotionSettings.svelte`, `src/editor/svelte/animations/EntranceCard.svelte` |
 | Animations › library animation | `&at=animations/<name>` (e.g. `fade-up`) | `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
-| Site settings | `&at=site-settings` | `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
+| Site settings dialog | `&form=site-settings/general`, `&form=site-settings/<tab>` (tabs `general`, `seo`, `forms`, `redirects`, `images`, `cookies`, `custom-code`; it opens over the place, so `at` stays the place under it; old `&at=site-settings` links still open it) | `src/editor/forms/site-settings.form.schema.json`, `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
 | Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
 | Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
 | Sources › item, › property | `&at=sources&form=source/<source>/<item>`, `&at=sources&form=source/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
@@ -299,7 +300,7 @@ A named form opens by a fixed name:
 | Color | `color` | | |
 | Typography | `typography` | | |
 | Layout | `layout` | | |
-| Site settings | `site-settings` | | `dialog`, moved out of the sidebar |
+| Site settings | `site-settings` | `general`, `seo`, `forms`, `redirects`, `images`, `cookies`, `custom-code` | `dialog` (medium), moved out of the sidebar |
 | Animations | `animations` | | |
 | Add page | `add-page` | | `dialog` |
 | Publish | `publish` | | `dialog` |

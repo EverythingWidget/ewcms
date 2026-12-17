@@ -13,6 +13,7 @@
   import AddPageDialog from '../dialogs/AddPageDialog.svelte';
   import MakeSyncedDialog from '../dialogs/MakeSyncedDialog.svelte';
   import PageSettingsDialog from '../dialogs/PageSettingsDialog.svelte';
+  import SiteSettingsPanel from '../site-settings/SiteSettingsPanel.svelte';
   import ItemDialog from '../dialogs/ItemDialog.svelte';
   import PreviewDialog from '../dialogs/PreviewDialog.svelte';
   import { isOpen, openFirstRun, openPublish, syncDialogs } from '../dialogs/dialogs.svelte.js';
@@ -233,6 +234,7 @@
   <AddPageDialog {live} {actions} />
   <MakeSyncedDialog {live} />
   <PageSettingsDialog {live} {actions} />
+  <SiteSettingsPanel {live} />
   <ItemDialog />
   <PreviewDialog {live} />
   <SaveFailedDialog />

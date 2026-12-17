@@ -8,7 +8,7 @@
  *   wdg-ab7l[/content|layout][/field]   a widget's form (Content is the default tab)
  *   sec-ud3l[/layout|style][/field]     a section's form (Layout is the default tab)
  *   mn-…, tpl-…, sy-…            a menu item, an item template, a synced section
- *   typography (color, layout, site-settings, animations, header[/menu|elements|style],
+ *   typography (color, layout, site-settings[/<tab>], animations, header[/menu|elements|style],
  *               add-page, publish, about)                  a named form
  *   source/<source>/<item>[/<field>]    a source item (old links: sources/…)
  *   media/<key>                  a media image; the key is everything after "media/" (it may
@@ -22,12 +22,19 @@ import { schemaFile } from '../../render/files.js';
 import { schemaOf } from '../../render/schemas.js';
 import { WIDGET_TABS } from '../widget-layout.js';
 import { SECTION_TABS } from '../section-style.js';
+import siteSettings from './site-settings.form.schema.json';
 
 const NAMED = {
   color: { title: 'Color', save: 'theme.json' },
   typography: { title: 'Typography', save: 'theme.json' },
   layout: { title: 'Layout', save: 'theme.json' },
-  'site-settings': { title: 'Site settings', save: 'site.json', surface: 'dialog' },
+  // Site settings is a dialog over the place, its tabs the declared schema's (#175 Part 4a)
+  'site-settings': {
+    title: siteSettings.title,
+    save: siteSettings.save,
+    surface: siteSettings.surface,
+    tabs: siteSettings.tabs.map((t) => [t.id, t.label]),
+  },
   animations: { title: 'Animations', save: 'animations.json' },
   header: {
     title: 'Header',

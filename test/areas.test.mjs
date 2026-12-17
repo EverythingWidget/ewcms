@@ -113,7 +113,6 @@ function menu(target) {
   ]);
 }
 
-
 test('a record is the whole area: id, label, icon, subtitle, status, what it opens', () => {
   for (const a of AREAS) {
     assert.deepEqual(
@@ -197,15 +196,15 @@ test('the main menu: Theme, Structure and Site, each over its rows; History and 
     ['Site', ['site-settings', 'media', 'sources']],
     [null, ['history', 'about']],
   ]);
-  // Site: one full row, then Media and Sources, the two dialog tiles side by side
+  // Site: Site settings, Media and Sources, all dialog tiles (Site settings left the sidebar, #175 Part 4a)
   const site = target.querySelectorAll('.area-list__group')[2];
   assert.deepEqual(
     [...site.querySelectorAll('.area-list [data-area]')].map((r) => r.dataset.area),
-    ['site-settings'],
+    [],
   );
   assert.deepEqual(
     [...site.querySelectorAll('.area-list__dialog [data-area]')].map((r) => r.dataset.area),
-    ['media', 'sources'],
+    ['site-settings', 'media', 'sources'],
   );
   // the Theme panel itself has no row: Color, Typography and Layout are its rows
   assert.equal(target.querySelector('[data-area="theme"]'), null);
@@ -240,7 +239,7 @@ test("a heading can't be clicked or focused; its group is labelled by it", () =>
 test('each row opens what it opens: Color, Typography and Layout their theme element, the rest their panel or dialog', () => {
   const opened = [];
   const dialogs = [];
-  for (const id of ['media', 'sources']) {
+  for (const id of ['site-settings', 'media', 'sources']) {
     const a = areaOf(id);
     a.real = a.opens.dialog;
     a.opens.dialog = () => dialogs.push(id);
@@ -253,15 +252,15 @@ test('each row opens what it opens: Color, Typography and Layout their theme ele
       assert.deepEqual([ui.panel, ui.themeElement, ui.mode], ['theme', el, 'browse'], el);
       assert.equal(opened.pop(), 'theme');
     }
-    for (const id of ['pages', 'header', 'footer', 'templates', 'animations', 'site-settings'])
-      click(id);
-    assert.deepEqual(opened, ['pages', 'header', 'footer', 'templates', 'animations', 'site-settings']);
+    for (const id of ['pages', 'header', 'footer', 'templates', 'animations']) click(id);
+    assert.deepEqual(opened, ['pages', 'header', 'footer', 'templates', 'animations']);
+    click('site-settings');
     click('media');
     click('sources');
-    assert.deepEqual(dialogs, ['media', 'sources']);
+    assert.deepEqual(dialogs, ['site-settings', 'media', 'sources']);
     done();
   } finally {
-    for (const id of ['media', 'sources']) {
+    for (const id of ['site-settings', 'media', 'sources']) {
       const a = areaOf(id);
       a.opens.dialog = a.real;
       delete a.real;

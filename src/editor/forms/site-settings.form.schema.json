@@ -1,0 +1,43 @@
+{
+  "id": "site-settings",
+  "title": "Site settings",
+  "save": "site.json",
+  "surface": "dialog",
+  "tabs": [
+    {
+      "id": "general",
+      "label": "Name & Details",
+      "fields": []
+    },
+    {
+      "id": "seo",
+      "label": "SEO",
+      "fields": []
+    },
+    {
+      "id": "forms",
+      "label": "Forms",
+      "fields": []
+    },
+    {
+      "id": "redirects",
+      "label": "Redirects",
+      "fields": []
+    },
+    {
+      "id": "images",
+      "label": "Images",
+      "fields": []
+    },
+    {
+      "id": "cookies",
+      "label": "Cookies",
+      "fields": []
+    },
+    {
+      "id": "custom-code",
+      "label": "Custom code",
+      "fields": []
+    }
+  ]
+}

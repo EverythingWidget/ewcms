@@ -11,6 +11,7 @@ import {
   closeDialog,
   openDialog,
   openPageSettings,
+  openSiteSettings,
 } from '../src/editor/svelte/dialogs/dialogs.svelte.js';
 import {
   applyPlace,
@@ -18,6 +19,7 @@ import {
   formatAt,
   formatDialog,
   hostOf,
+  openArea,
   openDialogAt,
   openDialogForm,
   parseAt,
@@ -25,6 +27,7 @@ import {
   placeOf,
   writeAt,
 } from '../src/editor/svelte/state/at.js';
+import { resolveForm } from '../src/editor/forms/resolve.js';
 
 const people = { items: [{ id: 'noor' }, { id: 'sam' }, { id: 'a b/c' }] };
 const live = { current: (file) => (file === 'sources/people.json' ? people : null) };
@@ -222,7 +225,17 @@ test('dialogs: dialog in, the same dialog out; a Media key keeps its slashes, an
 test('only dialogs that show something have a URL', () => {
   assert.deepEqual(
     URL_DIALOGS.map((d) => d.dialog),
-    ['sources', 'media', 'addPage', 'publish', 'about', 'pageSettings', 'widgets', 'previewDialog'],
+    [
+      'sources',
+      'media',
+      'addPage',
+      'publish',
+      'about',
+      'pageSettings',
+      'siteSettings',
+      'widgets',
+      'previewDialog',
+    ],
   );
   for (const name of ['makeSynced', 'unsavedEdits', 'saveFailed', 'firstRun', 'itemDialog']) {
     ui.dialogs = [];
@@ -274,6 +287,46 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
   applyPlace(parseAt(''));
   openDialogAt('about', live);
   assert.deepEqual(q(), { form: 'about' });
+});
+
+test('Site settings is a dialog over the place: form=site-settings/<tab>, the default tab too; old at=site-settings links open it on Name & Details (#175 Part 4a)', () => {
+  const q = () => {
+    const p = new URLSearchParams();
+    writeAt(p, live);
+    return Object.fromEntries(p);
+  };
+  ui.dialogs = [];
+  applyPlace(parseAt('pages'));
+  const seo = resolveForm('site-settings/seo');
+  assert.equal(seo.surface, 'dialog');
+  assert.deepEqual(
+    seo.tabs.map((t) => t.id),
+    ['general', 'seo', 'forms', 'redirects', 'images', 'cookies', 'custom-code'],
+  );
+  assert.equal(seo.tab, 'seo');
+  assert.equal(hostOf(seo), null, 'no screen of its own');
+  assert.equal(openDialogForm(seo, live), true);
+  assert.deepEqual(ui.dialogs, ['siteSettings']);
+  // it opens over the place: at stays the place under it, and it is never a dialog=
+  assert.deepEqual(q(), { at: 'pages', form: 'site-settings/seo' });
+  openSiteSettings('custom-code');
+  assert.deepEqual(q(), { at: 'pages', form: 'site-settings/custom-code' });
+  closeDialog();
+  assert.deepEqual(q(), { at: 'pages' });
+
+  // from the Areas list, on its default tab, told too
+  applyPlace(parseAt(''));
+  openSiteSettings();
+  assert.deepEqual(q(), { form: 'site-settings/general' });
+  closeDialog();
+
+  // an old at=site-settings link: the Areas list, Site settings open over it
+  const old = parseAt('site-settings');
+  applyPlace(parseAt(''));
+  assert.equal(openArea(old, null, live), true);
+  assert.deepEqual(ui.dialogs, ['siteSettings']);
+  assert.deepEqual(q(), { form: 'site-settings/general' });
+  closeDialog();
 });
 
 test('Page settings is a form: form=pag-<id> for any page, form=tpl-<id> for a template; old dialog=page-settings is the page in the path (#174)', () => {

@@ -12,7 +12,7 @@
   import ListItemRow from '../controls/ListItemRow.svelte';
   import Tabs from '../controls/Tabs.svelte';
   import { ui, selectText } from '../state/ui.svelte.js';
-  import { closeDialog, openDialog } from './dialogs.svelte.js';
+  import { closeDialog, openDialog, openSiteSettings } from './dialogs.svelte.js';
   import {
     media,
     fallback,
@@ -372,7 +372,7 @@
         property: parts.slice(2).join('.'),
         edit: null,
       });
-    if (u.file === SITE) return actions.setPanel('site-settings');
+    if (u.file === SITE) return openSiteSettings(parts[0] === 'socialImage' ? 'seo' : '');
     if (u.file === HEADER) return actions.setPanel('header');
     if (u.file === FOOTER) return actions.setPanel('footer');
     actions.setPanel('pages');

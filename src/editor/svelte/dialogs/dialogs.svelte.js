@@ -10,6 +10,7 @@ export const DIALOGS = [
   'addPage',
   'makeSynced',
   'pageSettings',
+  'siteSettings',
   'itemDialog',
   'previewDialog',
   'saveFailed',
@@ -72,6 +73,8 @@ export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
 export const openAddPage = () => openDialog('addPage', {});
 
 export const openPageSettings = (params) => openDialog('pageSettings', params);
+// Site settings on a tab ('' the default one, Name & Details)
+export const openSiteSettings = (tab = '') => openDialog('siteSettings', { tab });
 export const openMakeSynced = ({ file, at }) => openDialog('makeSynced', { file, at });
 
 export const openItemDialog = (params) =>
@@ -239,6 +242,16 @@ export const URL_DIALOGS = [
       const title = target?.kind === 'page' && targetFile(target) === file ? target.title : '';
       openDialog('pageSettings', { file, title });
     },
+  },
+  {
+    // Site settings (#175 Part 4a): a dialog over the place, told as form=site-settings/<tab> (the
+    // default tab too); old at=site-settings links open it on Name & Details (areas.js)
+    dialog: 'siteSettings',
+    read: () => [args.siteSettings?.tab || 'general'],
+    form: ([tab]) => ['site-settings', tab || 'general'].join('/'),
+    forms: ['site-settings'],
+    fromForm: ({ tab }) => [tab || ''],
+    open: ([tab = '']) => openSiteSettings(tab),
   },
   { dialog: 'widgets', at: 'widgets', read: () => [] },
   { dialog: 'previewDialog', at: 'preview', read: () => [] },

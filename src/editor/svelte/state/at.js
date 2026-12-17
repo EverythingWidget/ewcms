@@ -161,7 +161,8 @@ function openNow(live, stack, areas) {
     const entry = dialogOf(name);
     const params = entry?.read(live);
     if (!params) continue;
-    const area = withAt(areas).find((a) => a.at.dialog === name);
+    // a dialog told as a form (Site settings) opens over the place: it is no area's place
+    const area = !entry.form && withAt(areas).find((a) => a.at.dialog === name);
     if (area) return { top, area: { id: area.id, entry, params } };
     top ??= { entry, params };
   }
