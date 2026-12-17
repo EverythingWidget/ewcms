@@ -287,6 +287,31 @@ test('dialog=page-settings reopens Page settings for the page in the path', asyn
   );
 });
 
+test('form=wdg-<id>/<tab>[/<field>] and form=sec-<id>/<tab> open that popup on its tab; the tab is in the URL (#174)', async () => {
+  const page = live.files['pages/pag-xxxx.json'];
+  live.files['pages/pag-xxxx.json'] = {
+    sections: [{ id: 'sec-ud3l', widgets: [{ id: 'wdg-ab7l', type: 'text' }] }],
+  };
+  try {
+    await open('/x/?edit&at=page&form=wdg-ab7l/layout/width');
+    assert.equal(ui.widget, 'wdg-ab7l', 'the widget is selected');
+    assert.equal(ui.popup, true, 'its popup is open');
+    assert.equal(ui.form, 'wdg-ab7l/layout/width', 'the form path and its tab stay');
+    writeUrl();
+    assert.equal(search(), '?edit&at=page&form=wdg-ab7l/layout/width');
+
+    ui.popup = false;
+    await open('/x/?edit&at=page&form=sec-ud3l/style');
+    assert.equal(ui.section, 'sec-ud3l', "the section's popup is open");
+    assert.equal(ui.widget, null);
+    assert.equal(ui.form, 'sec-ud3l/style');
+    writeUrl();
+    assert.equal(search(), '?edit&at=page&form=sec-ud3l/style');
+  } finally {
+    live.files['pages/pag-xxxx.json'] = page;
+  }
+});
+
 test('form=pag-<id> opens Page settings for that page, the one in the path or another; closing leaves at (#174)', async () => {
   ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
   await open('/x/?edit&at=page&form=pag-xxxx');

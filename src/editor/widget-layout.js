@@ -7,14 +7,10 @@ export const WIDGET_TABS = [
   ['layout', 'Layout'],
 ];
 
-// The open tab of the widget form: Form keeps it in ui.form and the session key formTab
-// (#173 Part 3); this key and the function below stay as thin wrappers, one tab for every
-// widget, until #174 moves target-nav onto ui.form and removes them.
-export const WIDGET_TAB_KEY = 'widgettab';
-
-export function widgetTabOf(sections) {
-  const v = sections?.[WIDGET_TAB_KEY];
-  return WIDGET_TABS.some(([t]) => t === v) ? v : 'content';
+/** The open tab of a widget's form, read from the open form path (ui.form: wdg-ab7l/layout[/field]); Content when it names none (#174). */
+export function widgetTabOf(form) {
+  const [id, tab] = String(form || '').split('/');
+  return id.startsWith('wdg-') && WIDGET_TABS.some(([t]) => t === tab) ? tab : 'content';
 }
 
 export function layoutOptions(type) {

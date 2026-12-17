@@ -14,8 +14,9 @@ import {
   clearAnim,
   setMode,
   deselect,
+  setForm,
 } from './svelte/state/ui.svelte.js';
-import { WIDGET_TAB_KEY, widgetTabOf } from './widget-layout.js';
+import { widgetTabOf } from './widget-layout.js';
 import { popOrigin, pushOrigin } from './lib/template-origin.js';
 import { toast } from './svelte/state/toasts.svelte.js';
 import * as source from './source.js';
@@ -98,7 +99,7 @@ export function createTargetNav({
       title: title || '',
       widget: ui.widget,
       popup: ui.popup,
-      widgetTab: widgetTabOf(ui.sections),
+      widgetTab: widgetTabOf(ui.form),
       panelY: document.querySelector('.app__panel .app__body')?.scrollTop || 0,
       popupY: document.querySelector('.settings-popup .settings-popup__body')?.scrollTop || 0,
       path: bridge.path() || ui.path,
@@ -137,8 +138,9 @@ export function createTargetNav({
     const o = returning;
     returning = null;
     if (!o) return;
-    if (o.widgetTab) ui.sections[WIDGET_TAB_KEY] = o.widgetTab;
     if (!o.widget) return;
+    // the widget's tab is in its form path (ui.form), set before its form draws (#174)
+    if (o.widgetTab) setForm(o.widget + '/' + o.widgetTab);
     selectWidgets([o.widget]);
     await tick();
     await new Promise((r) => requestAnimationFrame(() => r()));

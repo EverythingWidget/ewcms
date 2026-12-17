@@ -5,14 +5,10 @@ export const SECTION_TABS = [
   ['style', 'Style'],
 ];
 
-// The open tab of the section form: Form keeps it in ui.form and the session key formTab
-// (#173 Part 3); this key and the function below stay as thin wrappers, one tab for every
-// section, until #174 moves target-nav onto ui.form and removes them.
-export const SECTION_TAB_KEY = 'sectiontab';
-
-export function sectionTabOf(sections) {
-  const v = sections?.[SECTION_TAB_KEY];
-  return SECTION_TABS.some(([t]) => t === v) ? v : 'layout';
+/** The open tab of a section's form, read from the open form path (ui.form: sec-ud3l/style[/field]); Layout when it names none (#174). */
+export function sectionTabOf(form) {
+  const [id, tab] = String(form || '').split('/');
+  return id.startsWith('sec-') && SECTION_TABS.some(([t]) => t === tab) ? tab : 'layout';
 }
 
 export const SIZE_OPTIONS = [

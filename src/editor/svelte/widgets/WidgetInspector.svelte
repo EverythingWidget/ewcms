@@ -7,10 +7,10 @@
   import { PROPERTY_FITS } from '../../../render/property-types.js';
   import { hasItems, widgetItems, widgetFromOf } from '../../../render/layout/source.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
-  import { ui } from '../state/ui.svelte.js';
+  import { ui, setForm } from '../state/ui.svelte.js';
   import ViewTop from './ViewTop.svelte';
   import WidgetLayout from './WidgetLayout.svelte';
-  import { WIDGET_TAB_KEY, widgetTabOf } from '../../widget-layout.js';
+  import { widgetTabOf } from '../../widget-layout.js';
   import { widgetFormSchema } from '../../forms/schema.js';
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
   import Hint from '../controls/Hint.svelte';
@@ -33,9 +33,9 @@
     focus = undefined,
   } = $props();
 
-  // the open tab stays one for every widget until #174 moves target-nav onto ui.form
-  const tab = $derived(widgetTabOf(ui.sections));
-  const pickTab = (v) => (ui.sections[WIDGET_TAB_KEY] = v);
+  // the open tab is in the open form path, so in the URL (#174)
+  const tab = $derived(widgetTabOf(ui.form));
+  const pickTab = (v) => setForm(g.id + '/' + v);
   const { at, j } = $derived(g.widget);
   const base = $derived(`/sections/${at}/widgets/${j}`);
   const widget = $derived(live.copy(g.file, base) || {});

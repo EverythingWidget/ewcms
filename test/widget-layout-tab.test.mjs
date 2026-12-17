@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   WIDGET_TABS,
-  WIDGET_TAB_KEY,
   autoPatch,
   boxLabels,
   layoutParts,
@@ -13,16 +12,17 @@ import { WIDGET_TYPES } from '../src/widgets/index.js';
 import { placementOf } from '../src/render/layout/place.js';
 import { hasFitWidth } from '../src/render/layout/type.js';
 
-test('the widget pop-up: Content | Layout, the last tab kept once for every widget', () => {
+test('the widget pop-up: Content | Layout, the open tab read from the open form path (#174)', () => {
   assert.deepEqual(
     WIDGET_TABS.map(([t]) => t),
     ['content', 'layout'],
   );
-  assert.equal(widgetTabOf({}), 'content');
+  assert.equal(widgetTabOf(''), 'content');
   assert.equal(widgetTabOf(undefined), 'content');
-  assert.equal(widgetTabOf({ [WIDGET_TAB_KEY]: 'layout' }), 'layout');
-  assert.equal(widgetTabOf({ [WIDGET_TAB_KEY]: 'motion' }), 'content'); // unknown
-  // kept in ui.sections (editor:ui, as the page tabs), not per widget
+  assert.equal(widgetTabOf('wdg-ab7l/layout'), 'layout');
+  assert.equal(widgetTabOf('wdg-ab7l/layout/width'), 'layout', 'a field after the tab');
+  assert.equal(widgetTabOf('wdg-ab7l/motion'), 'content'); // unknown
+  assert.equal(widgetTabOf('sec-ud3l/layout'), 'content', "another form's tab");
   // both tabs in one cell: the taller one's height
 });
 
@@ -115,7 +115,7 @@ const field = (m, name) => input(m, name)?.value;
 /** The Layout tab, with the preview stand-in kept in step with what the content stores. */
 async function layoutTab(p) {
   const m = await mountInspector({ path: PAGE, id: ID, doc: p.document });
-  m.ui.sections.widgettab = 'layout';
+  m.ui.form = ID + '/layout';
   await settle(m);
   return m;
 }

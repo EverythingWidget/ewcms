@@ -100,7 +100,7 @@ const runFrames = async (p, m, n) => {
 
 test('the Placement picker sets the widget\'s placement', async () => {
   const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e' });
-  m.ui.sections.widgettab = 'layout';
+  m.ui.form = 'wdg-ab4e/layout';
   await settle(m);
   const btn = m.target.querySelector('button.placement-picker');
   assert.ok(btn, 'the Placement picker is in the Layout tab');
@@ -122,7 +122,7 @@ test('the Placement picker sets the widget\'s placement', async () => {
 test('after a preview reload the Layout tab shows the right Column and Row', async () => {
   const p = preview('wdg-ab4e', { col: 60, row: 7 });
   const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e', doc: p.document });
-  m.ui.sections.widgettab = 'layout';
+  m.ui.form = 'wdg-ab4e/layout';
   await settle(m);
   assert.equal(field(m, 'Column'), '60');
   assert.equal(field(m, 'Row'), '7');
@@ -138,7 +138,7 @@ test('after a preview reload the Layout tab shows the right Column and Row', asy
 test('a reload while the Content tab shows: switching to Layout shows the right Column and Row, and nothing re-measures while hidden', async () => {
   const p = preview('wdg-ab4e', { col: 60, row: 7 });
   const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e', doc: p.document });
-  m.ui.sections.widgettab = 'content';
+  m.ui.form = 'wdg-ab4e/content';
   await settle(m);
   assert.equal(p.pending(), 0, 'no frame loop while the Layout tab is hidden');
   p.col = 20;
@@ -154,7 +154,7 @@ test('a reload while the Content tab shows: switching to Layout shows the right 
 test('the re-measure loop stops once the shown row stays the same', async () => {
   const p = preview('wdg-ab4e', { col: 60, row: 7 });
   const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e', doc: p.document });
-  m.ui.sections.widgettab = 'layout';
+  m.ui.form = 'wdg-ab4e/layout';
   await settle(m);
   assert.equal(p.pending(), 1, 'the loop starts when the Layout tab shows');
   // the rows flow a few frames later
@@ -182,7 +182,7 @@ const typeText = async (m, values) => {
 test('typing on the Content tab does not measure the preview; the Layout tab then shows the real Column and Row', async () => {
   const p = preview('wdg-ab4e', { col: 60, row: 7 });
   const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e', doc: p.document });
-  m.ui.sections.widgettab = 'content';
+  m.ui.form = 'wdg-ab4e/content';
   await settle(m);
   p.resetMeasures();
   await typeText(m, ['Email m', 'Email', 'Emai', 'Email me']);
@@ -196,7 +196,7 @@ test('typing on the Content tab does not measure the preview; the Layout tab the
 test('a widget moved while the Content tab shows: switching to Layout shows the new Column and Row', async () => {
   const p = preview('wdg-ab4e', { col: 60, row: 7 });
   const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e', doc: p.document });
-  m.ui.sections.widgettab = 'content';
+  m.ui.form = 'wdg-ab4e/content';
   await settle(m);
   await typeText(m, ['Email m']);
   // the widget moves in the preview while the Layout tab is hidden

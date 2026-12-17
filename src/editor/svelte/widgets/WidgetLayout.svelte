@@ -50,7 +50,7 @@
   // Phone), so what it shows is re-read when a shown row (--fr) is written (#100)
   let flowed = $state(0);
   // only while the Layout tab shows: the Content tab keeps this pane mounted but hidden (#106)
-  const layoutShown = $derived(widgetTabOf(ui.sections) === 'layout');
+  const layoutShown = $derived(widgetTabOf(ui.form) === 'layout');
   const phoneNow = () => ui.viewport === 'phone';
   $effect(() => {
     void ui.previewVersion;

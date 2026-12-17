@@ -13,7 +13,7 @@
 // writes the ui state; the clicks and this go through the same ui fields, so a URL and a click
 // can't end in different states.
 import { AREAS, areaOf } from '../../areas.js';
-import { ui } from './ui.svelte.js';
+import { ui, selectWidgets, openPopup, openSectionPopup } from './ui.svelte.js';
 import { URL_DIALOGS } from '../dialogs/dialogs.svelte.js';
 
 const encode = (s) => encodeURIComponent(s);
@@ -108,6 +108,17 @@ export function openDialogForm(form, live) {
   const kind = form?.target?.kind;
   const entry = kind && URL_DIALOGS.find((d) => d.forms?.includes(kind));
   return !!entry?.open && entry.open(entry.fromForm(form), live) !== false;
+}
+
+/** Opens the popup that draws a resolved widget or section form, on its row or card; ui.form keeps its path and tab; false for another form (#174). */
+export function openPopupForm(form) {
+  const t = form?.target;
+  if (t?.kind === 'widget') {
+    selectWidgets([t.id]);
+    openPopup();
+  } else if (t?.kind === 'section') openSectionPopup(t.id);
+  else return false;
+  return true;
 }
 
 /** The URL_DIALOGS entry of the dialog that draws a place's area (Sources, Media); null for a panel. */

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { createSaveFlow } from '../src/editor/save-flow.js';
 import { createTargetNav } from '../src/editor/target-nav.js';
-import { ui, setMode, selectWidgets, hooks } from '../src/editor/svelte/state/ui.svelte.js';
+import { ui, setMode, selectWidgets, setForm, hooks } from '../src/editor/svelte/state/ui.svelte.js';
 import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
 import { TYPE_SPECIMEN } from '../src/render/layout/type-specimen.js';
 import { templateFile } from '../src/render/files.js';
@@ -224,6 +224,22 @@ test('Edit template (from a List) opens it for editing; Back returns to the page
   assert.equal(ui.target.pid, 'pag-abou');
   assert.deepEqual(bridge.called('navigate').at(-1), ['navigate', '/about/']);
   assert.deepEqual(ui.originStack, []);
+});
+
+test("Back from a template reopens the widget it came from on the tab it showed, in the open form path (#174)", () => {
+  globalThis.requestAnimationFrame ??= (f) => setTimeout(f, 0);
+  const { nav, bridge } = setup({ shown: '/about/' });
+  ui.target = ABOUT;
+  ui.path = '/about/';
+  selectWidgets(['wdg-list']);
+  setForm('wdg-list/layout');
+  ui.openTemplate('tpl-card', { back: true });
+  setForm('wdg-card/content'); // a widget in the template
+
+  bridge.shownPath = '/about/';
+  assert.equal(nav.returnToOrigin(), true);
+  assert.equal(ui.widget, 'wdg-list');
+  assert.equal(ui.form, 'wdg-list/layout');
 });
 
 test('Back from a template opened inside a template returns to that template, under its name', () => {

@@ -45,7 +45,7 @@ test('a widget schema keeps what the field loop needs: property type, list item 
 
 test('the widget form draws only its open tab, and the open form path follows the tab', async () => {
   const m = await mountInspector({ path: PAGE, id: 'wdg-ab4e' });
-  m.ui.sections.widgettab = 'content';
+  m.ui.form = 'wdg-ab4e/content';
   await settle(m);
   assert.equal(m.ui.form, 'wdg-ab4e/content', 'the default tab is in the path');
   assert.ok(!labels(m).includes('Width'), 'Layout is not drawn while Content is open');

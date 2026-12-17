@@ -21,7 +21,6 @@ import { checkContent } from '../src/render/validate.js';
 import { setSectionBackground } from '../src/editor/layout-ops.js';
 import {
   SIZE_OPTIONS,
-  SECTION_TAB_KEY,
   backgroundFields,
   sectionTabOf,
 } from '../src/editor/section-style.js';
@@ -184,10 +183,12 @@ test('the Style tab shows Fit, Shade and Place only with an image; Tile only for
   ]);
 });
 
-test('the pop-up: Layout | Style tabs, the last one kept for every section', () => {
-  assert.equal(sectionTabOf({}), 'layout');
-  assert.equal(sectionTabOf({ [SECTION_TAB_KEY]: 'style' }), 'style');
-  assert.equal(sectionTabOf({ [SECTION_TAB_KEY]: 'motion' }), 'layout');
+test('the pop-up: Layout | Style tabs, the open tab read from the open form path (#174)', () => {
+  assert.equal(sectionTabOf(''), 'layout');
+  assert.equal(sectionTabOf('sec-ud3l/style'), 'style');
+  assert.equal(sectionTabOf('sec-ud3l/style/image'), 'style', 'a field after the tab');
+  assert.equal(sectionTabOf('sec-ud3l/motion'), 'layout');
+  assert.equal(sectionTabOf('wdg-ab7l/style'), 'layout', "another form's tab");
   // both panes in one cell (no jump on a switch), hidden without opacity
 });
 
