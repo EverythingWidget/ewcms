@@ -109,6 +109,9 @@ test('the text toolbar of a Text being edited offers these buttons: Full-width l
   assert.deepEqual(labels, [
     'Style: Paragraph',
     'Full-width line',
+    'Align left',
+    'Align centre',
+    'Align right',
     'Bulleted list',
     'Numbered list',
     'Bold',

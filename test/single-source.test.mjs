@@ -320,6 +320,7 @@ const LOOK_ALLOW = {
   },
   'src/editor/svelte/widgets/WidgetToolbar.svelte': {
     '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
+    '.widget-toolbar__align.is-on': 'toolbar toggle on-state (line alignment): same look as Full-width line',
     '.widget-toolbar__auto.is-on': 'toolbar toggle on-state (Auto height): kept as it was',
   },
 };

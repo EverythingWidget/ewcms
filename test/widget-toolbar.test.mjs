@@ -63,6 +63,9 @@ test('#132 a narrow (phone) frame: every control of the edited Text is in the ba
   for (const want of [
     'Style: Paragraph',
     'Full-width line',
+    'Align left',
+    'Align centre',
+    'Align right',
     'Bulleted list',
     'Numbered list',
     'Bold',
@@ -85,6 +88,9 @@ test('#132 a narrow (phone) frame: row 2 holds + Property, auto height, the size
   assert.deepEqual(controls(rows[0]), [
     'Style: Paragraph',
     'Full-width line',
+    'Align left',
+    'Align centre',
+    'Align right',
     'Bulleted list',
     'Numbered list',
     'Bold',
