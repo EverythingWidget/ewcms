@@ -49,6 +49,8 @@ export const ui = $state({
   library: { name: '' },
   themeElement: '',
   colorFormat: 'hex',
+  // the open form's path, with its selected tab when the form has two or more (#173 Part 2)
+  form: '',
 });
 
 export function previewClicks() {
@@ -244,3 +246,29 @@ export async function editsLanded() {
   while (coming.length) await Promise.allSettled(coming);
 }
 export const reveal = (id) => hooks.reveal(id);
+
+// The open form (#173 Part 2). `ui.form` is its path with the selected tab when it has two or
+// more tabs (wdg-ab7l/content), the bare id otherwise (pag-lyos), '' when closed. The path is
+// kept in the session under the one key `formTab`, so a reload can fall back to it when the
+// address names no form (#174 reads and writes ?form=).
+export const FORM_TAB_KEY = 'formTab';
+
+export function formPath(id, tabs = [], tab = undefined) {
+  if (!id) return '';
+  if (tabs.length < 2) return id;
+  const open = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
+  return id + '/' + open;
+}
+
+export function setForm(path) {
+  ui.form = path || '';
+  try {
+    sessionStorage.setItem(FORM_TAB_KEY, ui.form);
+  } catch {
+    // no session storage (private mode): the state alone holds it
+  }
+}
+
+export function closeForm() {
+  setForm('');
+}

@@ -3,7 +3,7 @@
 // selected text, the open accordion sections and the Media filter.
 import { tick } from 'svelte';
 import { editorHref } from '../../lib/editor-url.js';
-import { ui, previewClicks, pickElement, selectText } from './ui.svelte.js';
+import { ui, FORM_TAB_KEY, previewClicks, pickElement, selectText } from './ui.svelte.js';
 import { pageFileOf } from '../../../render/files.js';
 import { toast } from './toasts.svelte.js';
 import { applyPlace, openDialogAt, parseAt, writeAt } from './at.js';
@@ -39,6 +39,14 @@ export function restoreUi(preview, content) {
     place = parseAt('');
   }
   ui.sections = accordions(saved.sections);
+  // the open form: an explicit form path in the address wins over the session's (#89)
+  const form = q.get('form');
+  try {
+    ui.form = form || sessionStorage.getItem(FORM_TAB_KEY) || '';
+  } catch {
+    // no session storage: only an explicit form path can open a form
+    ui.form = form || '';
+  }
   if (saved.media?.filter) ui.media = { ...ui.media, filter: saved.media.filter };
   applyPlace(place);
   wanted = { dialog: q.get('dialog'), tab: place.edit && place.panel === 'pages' ? place.sub : '' };

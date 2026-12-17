@@ -4,6 +4,8 @@
   import Tabs from '../controls/Tabs.svelte';
   import GroupFields from './GroupFields.svelte';
   import { normalizeFormSchema } from '../../forms/schema.js';
+  import { formPath, setForm, closeForm } from '../state/ui.svelte.js';
+  import { onDestroy, untrack } from 'svelte';
 
   /**
    * The one form (#173, Part 1, not wired yet): a schema in (#171), the shell from the surface it
@@ -12,7 +14,7 @@
    * A form is isolated: it does not choose where it is drawn. An inline form is put in the screen
    * given by at; it has no Esc close (Esc closes popups and dialogs only).
    * live: the editor's live state the fields read and write; bridge: the preview bridge.
-   * tab / ontab: the open tab (Part 2 keeps it in the URL); by default the first tab, kept here.
+   * tab / ontab: the open tab (kept in ui.form, the form path; #174 puts it in the URL); by default the first tab, kept here.
    * popup, card: a popup's place and its card, as SettingsPopup takes them.
    * children: a snippet for bespoke non-field UI a form needs (no custom field type).
    */
@@ -46,6 +48,13 @@
     ownTab = id;
     ontab?.(id);
   }
+
+  // the open form path keeps the open tab, the default one too (#173 Part 2)
+  $effect(() => {
+    const path = formPath(form.id, tabs, openTab);
+    untrack(() => setForm(path));
+  });
+  onDestroy(closeForm);
 
   const save = $derived(String(form.save || ''));
   const file = $derived(save.split('#')[0]);
