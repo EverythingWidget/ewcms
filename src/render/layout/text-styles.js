@@ -1,8 +1,3 @@
-/**
- * The text styles and a full-width line's starting sizes (in cells; at 1440px a cell is ~11.3px).
- * Re-exported by ./type.js; on its own (no imports) so src/render/colors.js can read the style
- * names without the widgets ./type.js imports.
- */
 export const TEXT_STYLES = {
   title: { label: 'Title', size: 19, line: 0.82, tracking: -0.02, min: 40 },
   heading: { label: 'Heading', size: 3, line: 1.1, tracking: -0.01, min: 20 },

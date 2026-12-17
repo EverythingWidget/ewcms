@@ -1,9 +1,3 @@
-/**
- * Render a route to { head, body, customCode } HTML strings.
- * Used by the Vite plugin (dev middleware + build-time prerender).
- * Every page is its file's list of sections of widgets (layout/index.js); a [param] page's are
- * in its template file, rendered for the route's item.
- */
 import { accentOf, withEditable, warnOnce } from './helpers.js';
 import { schemeOf, themeColorOf } from './theme.js';
 import { head, body } from './shell/layout.js';
@@ -40,16 +34,8 @@ export {
   redirectsText,
 } from './redirects.js';
 
-/** Schema-aware checks of the pages' bindings: [{ level, message }] (layout/bindings.js). */
 export const bindingChecks = (content) => bindingProblems(content, { types: WIDGET_TYPES });
 
-/**
- * What `ewcms check` refuses that only the render finds (it copes with each: a link to a page that
- * isn't there becomes "#", a missing image a plain <img>): the site rendered as the build does it,
- * with the render's own findings collected (warn.js warnProblem), a [param] page with no main widget
- * (it builds no pages) and a redirect to nowhere or in a loop. Messages name the file, the place
- * and what to change; the build's own warnings stay warnings.
- */
 export function referenceChecks(content) {
   const problems = [];
   for (const id of Object.keys(content?.pages || {}).filter(isTemplate)) {
@@ -79,10 +65,8 @@ export function referenceChecks(content) {
   return problems;
 }
 
-/** Widgets whose animation isn't in the library (or can't play on a widget): messages. */
 export const motionChecks = (content) => motionProblems(content);
 
-/** An empty placeholder when the site has no pages (and no 404) to show. */
 export const EMPTY_ROUTE = {
   id: 'home',
   path: '/',
@@ -91,21 +75,12 @@ export const EMPTY_ROUTE = {
   noindex: true,
 };
 
-/**
- * { head, body, lang, themeColor, scheme } of a route; lang: <html lang>, themeColor and
- * scheme: its theme-color and color-scheme metas (content/theme.json color.themeColor and
- * color.scheme; empty: the shell's own, none).
- * editable: render the editor's markers (the dev server), see setEditable in helpers.js.
- * No route (a site with no pages yet, and no 404): the empty placeholder, no crash. */
 export function renderRoute(route, content, { editable = false, unbuilt = false } = {}) {
   return withEditable(editable, () => {
-    // no matching page and no 404 page: an empty placeholder (dev: a site with no pages yet)
     route ||= EMPTY_ROUTE;
-    // site.json may still be missing on a brand-new site; the header reads site.name
     const site = content.site || { name: '', title: '', url: '', lang: 'en' };
     const shown = content.site ? content : { ...content, site };
     const ctx = contextOf(route, shown, unbuilt);
-    // route.file: a page whose sections are another file's (a synced section's view, synced-preview.js)
     const file = route.file || pageFile(route.id, shown);
     const page = shown.pages?.[route.id];
     const view =
@@ -126,11 +101,6 @@ export function renderRoute(route, content, { editable = false, unbuilt = false 
   });
 }
 
-/**
- * Warns about a section anchor (its name's id) that another element on the rendered page
- * also uses (a project row's slug, a form): its link would scroll to the first of them.
- * Two sections named alike are a validation error (src/render/validate.js).
- */
 function anchorClashes(route, sections, html) {
   for (const s of Array.isArray(sections) ? sections : []) {
     const a = sectionAnchor(s);

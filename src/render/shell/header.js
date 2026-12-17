@@ -1,32 +1,3 @@
-/**
- * The header (logo, nav pill with click-to-open dropdowns, optional CTA, menu toggle) and
- * the phone menu. Its structure is the shared content/header.json, its texts the language's
- * content/<lang>/header.json (files.js headerOf puts them together):
- *   "header": a list of items, each with its own "id" ("mn-ab12"), the key of its label
- *
- *   { "id": "mn-ab12", "page": "pag-lyos" }                  a page, by its id
- *   { "id": "mn-cd34", "href": "https://…" }                 any other link (opens in a new tab)
- *   { "id": "mn-ef56", "page": "pag-evsk",
- *     "children": [{ "id": "mn-gh78", "page": "pag-yzuw", "items": "people" }, …] }
- *   language: { "labels": { "mn-ab12": "About", "mn-ef56": "Photography",
- *     "mn-ef56.all": "All photography", … }, "cta": { "label": "Email" } }
- *
- * An item with "children" (one level) or "items" (the items of a content/en/sources list) opens a
- * dropdown; "all" labels its link to the item's own page. Items of a source with pages of their
- * own (a [param] page shows it) are listed with an image and their image count; other items (e.g.
- * projects) by title and kind, linking to their spot on the item's page, or to their own site
- * when "linkOut" is on.
- *   "logo": an image path; when set it replaces the site name as the header's logo
- *   "logoSize": "small" | "medium" | "large" (../logo-size.js); left out, the theme's
- *   "cta": { "show", "page" | "item" | "href", "newTab" } — a button at the end of the
- *     nav pill and the phone menu, when show is on and its language gives it a label
- *   "socialIcons": true — site.json "social" links as small icons after the CTA in the nav pill
- *     (../social-icons.js); left out or false, none (the phone menu shows its first two either way)
- * A menu item or the CTA with "newTab" true opens in a new tab, false never; left out, only an
- * external link does (../hrefs.js newTabAttrs).
- * The menu and close labels are in strings.json "header". The title text (no logo) is the
- * language's site.json "name".
- */
 import { asLink, hrefOf, newTabAttrs } from '../hrefs.js';
 import {
   html,
@@ -53,22 +24,18 @@ import { menuOf, menuStyle } from '../header-menu.js';
 import { logoSizeStyle } from '../logo-size.js';
 import { networkOf, socialIcon } from '../social-icons.js';
 
-/** A class list with header.json's role colors added (none picked: the site's). */
 const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);
 
 const caret =
   '<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
 const arrowNE = '<span class="arrow-ne" aria-hidden="true">↗</span>';
 
-/** Where a menu item links (a link, src/render/hrefs.js): '#' and a warning when nowhere. */
 export function linkOf(ctx, item) {
   return hrefOf(ctx, item, `${contentPath(HEADER)}: "${item.label}"`) || '#';
 }
 
-/** The site path a menu item marks as current (data-nav): its page's or item's; '' for an href. */
 const navPath = (ctx, item) => (item.page || item.item ? linkOf(ctx, item) : '');
 
-/** The items of an item's source ("items": "people"), with how to link and show them. */
 function itemsOf(ctx, item) {
   if (!item.items) return null;
   const list = ctx.sources?.[item.items];
@@ -79,7 +46,6 @@ function itemsOf(ctx, item) {
     );
     return { list: [], pages: false };
   }
-  // pages of their own here (own), or (another language) in the default language
   const own = (ctx.routes || []).some((r) => r.source === item.items && r.template);
   const pages = own || !!ctx.defaultPaths?.items?.[item.items];
   return {
@@ -92,25 +58,16 @@ function itemsOf(ctx, item) {
   };
 }
 
-/**
- * A source item without a page of its own: its own site with "linkOut" (its "url" link property:
- * a link object), else its spot on the page.
- */
 const spotHref = (ctx, items, p) =>
-  (p.linkOut && hrefOf(ctx, asLink(p.url), `"${itemTitle(p, schemaOf(ctx, items.source)) ?? p.id}" url`)) ||
+  (p.linkOut &&
+    hrefOf(ctx, asLink(p.url), `"${itemTitle(p, schemaOf(ctx, items.source)) ?? p.id}" url`)) ||
   `${items.page}#${p.id}`;
 
-/**
- * Where a row of a source with item pages links: the item's page here; in another language
- * without them, its default-language page, else (an item only this language has) its spot on
- * the page or its own site, as a source without item pages does.
- */
 const rowHref = (ctx, items, p) =>
   items.own
     ? itemHref(ctx, items.source, p)
     : (p?.id && ctx.defaultPaths?.items?.[items.source]?.[p.id]) || spotHref(ctx, items, p);
 
-/** Dropdown rows: image, title and image count (items with pages), or title and type. */
 const ddLinks = (ctx, items) =>
   items.pages
     ? items.list.map(
@@ -135,11 +92,11 @@ const ddLinks = (ctx, items) =>
   </li>`;
       });
 
-/** Phone menu links of an item's source items. */
 const mmLinks = (ctx, items) =>
   items.pages
     ? items.list.map(
-        (p) => html`<a href="${esc(rowHref(ctx, items, p))}"${extAttrs(rowHref(ctx, items, p))}>${esc(itemTitle(p, items.schema) ?? '')}</a>`,
+        (p) =>
+          html`<a href="${esc(rowHref(ctx, items, p))}"${extAttrs(rowHref(ctx, items, p))}>${esc(itemTitle(p, items.schema) ?? '')}</a>`,
       )
     : items.list.map((p) => {
         const href = spotHref(ctx, items, p);
@@ -148,20 +105,14 @@ const mmLinks = (ctx, items) =>
               >`;
       });
 
-/**
- * A menu item's label, marked for the editor: the language's header.json "labels" by the item's
- * id ("<id>.all": a dropdown's top link). An item without an id has no label to edit.
- */
 const label = (item, text, all = false) => {
   const id = typeof item?.id === 'string' ? item.id : '';
   const mark = id ? ed(LANG_HEADER, ['labels', all ? `${id}.all` : id]) : '';
   return html`<span${mark}>${esc(text ?? '')}</span>`;
 };
 
-/** The <a> attributes of a link: href, and its target (`link`: its "newTab"; left out, external ones). */
 const hrefAttrs = (href, link) => `href="${esc(href)}"${newTabAttrs(link, href)}`;
 
-/** One top-level item of the nav pill. */
 function navItem(ctx, item, i) {
   const href = linkOf(ctx, item);
   const own = navPath(ctx, item) ? ` data-nav="${esc(navPath(ctx, item))}"` : '';
@@ -174,7 +125,6 @@ function navItem(ctx, item, i) {
     .map((c) => navPath(ctx, c))
     .filter(Boolean)
     .join(',');
-  // "All photography →" at the top of the dropdown
   const all = item.all
     ? html`<a class="dropdown__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>
             `
@@ -202,46 +152,45 @@ function navItem(ctx, item, i) {
         </div>`;
 }
 
-/** The CTA when it should show: { href, label }, else null. */
 function ctaOf(ctx) {
   const cta = ctx.header?.cta;
   if (!cta?.show || !cta.label) return null;
   return { href: hrefOf(ctx, cta, `${contentPath(HEADER)}: CTA`) || '#', label: cta.label };
 }
 
-/**
- * The header logo: an image when header.json "logo" is set, else the site name. It links to the
- * language's home ("/en/" under another language's prefix).
- */
 function logoMark(ctx) {
   const { site } = ctx;
   const aria = esc(t(ctx, 'header.home', { name: site.name }));
   const src = ctx.header?.logo;
   const inner = src
     ? atPlace(`${contentPath(HEADER)}: "logo"`, () =>
-        img(ctx, src, { decorative: true, sizes: '200px', cls: 'header__logo-img', loading: 'eager', priority: true }),
+        img(ctx, src, {
+          decorative: true,
+          sizes: '200px',
+          cls: 'header__logo-img',
+          loading: 'eager',
+          priority: true,
+        }),
       )
     : esc(site.name);
   const size = logoSizeStyle(ctx.header?.logoSize);
-  // another language without a home page: the default language's home, when it has one
   const own = !ctx.prefix || (ctx.routes || []).some((r) => r.id === 'home');
   const home =
-    own || !Object.values(ctx.defaultPaths?.pages || {}).includes('/') ? `${ctx.prefix || ''}/` : '/';
+    own || !Object.values(ctx.defaultPaths?.pages || {}).includes('/')
+      ? `${ctx.prefix || ''}/`
+      : '/';
   return html`<a class="header__logo" href="${esc(home)}" aria-label="${aria}"${size ? ` style="${size}"` : ''}>${inner}</a>`;
 }
 
-/** The CTA link at the end of the nav or the phone menu (class is the caller's). */
 function ctaMark(ctx, cls) {
   const cta = ctaOf(ctx);
   if (!cta) return '';
-  const own = navPath(ctx, ctx.header.cta) ? ` data-nav="${esc(navPath(ctx, ctx.header.cta))}"` : '';
+  const own = navPath(ctx, ctx.header.cta)
+    ? ` data-nav="${esc(navPath(ctx, ctx.header.cta))}"`
+    : '';
   return html`<a class="${cls}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}>${html`<span${ed(LANG_HEADER, ['cta', 'label'])}>${esc(cta.label)}</span>`}</a>`;
 }
 
-/**
- * With header.json "socialIcons" true, site.json "social" links after the CTA: an icon when the URL
- * is on a known network (named by the link's label), else the label. An unsafe URL is no link.
- */
 function socialMarks(ctx) {
   if (ctx.header?.socialIcons !== true) return '';
   const social = Array.isArray(ctx.site?.social) ? ctx.site.social : [];
@@ -260,10 +209,6 @@ function socialMarks(ctx) {
     .join('');
 }
 
-/**
- * The menu's items in this language: an item or dropdown link with no label (none for its id in
- * the language's header.json) is left out, with a warning, never an empty link.
- */
 function menuItems(ctx) {
   const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
   const labelled = (it) => {
@@ -281,12 +226,8 @@ function menuItems(ctx) {
     );
 }
 
-/** Persistent header: logo, glass nav pill with click-to-open dropdowns, optional CTA, phone menu toggle. */
 export function header(ctx) {
   const items = menuItems(ctx);
-  // header.json "menu" (header-menu.js): the nav is an item of the header's own grid layer; the
-  // editor always has the layer (the menu is arranged on it), the published page only with a
-  // menu (without one: the nav in the header's grid, as it always was)
   const menu = menuOf(ctx.header);
   const style = menuStyle(menu);
   const nav = html`<nav class="nav"${menu || editable ? ` data-header-menu${style ? ` style="${style}"` : ''}` : ''} aria-label="${esc(t(ctx, 'header.main'))}">
@@ -309,7 +250,6 @@ export function header(ctx) {
   </header>`;
 }
 
-/** One top-level item of the phone menu. */
 function mmItem(ctx, item) {
   const href = linkOf(ctx, item);
   const own = navPath(ctx, item) ? ` data-nav="${esc(navPath(ctx, item))}"` : '';
@@ -336,7 +276,6 @@ function mmItem(ctx, item) {
         </div>`;
 }
 
-/** Full-screen glass menu used on small screens (opens on click only). */
 export function phoneMenu(ctx) {
   const { site } = ctx;
   const items = menuItems(ctx);

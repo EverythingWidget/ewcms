@@ -1,35 +1,8 @@
-/**
- * Widget motion: a widget's `motion` picks an animation of the library
- * (content/animations.json, `animations`) and may set its own timing:
- *
- *   "motion": { "animation": "grid-reveal", "delay": 0.3, "trigger": "load" }
- *
- * The library alone says what an animation does (its type, from / to, split, children, ...);
- * a widget only picks one and may override TIMING (duration, ease, delay, stagger, trigger,
- * start, end, scrub). It is rendered as data-motion (the animation) and data-motion-options
- * (the overrides, JSON) on the widget's element, and played by src/client/anim/engine.js on the
- * widget's content (its children, or the animation's `children` inside it), never on the
- * widget's own element.
- *
- * Animation types a widget can use (WIDGET_ANIM_TYPES): entrances (`reveal`, `split`), and
- * scroll-linked ones (`scroll`, `scrub-words`, `parallax`). The others (scatter, hero-title,
- * hover-preview) need their own markup: they stay on data-anim elements inside a widget type.
- *
- * Elements: those data-anim elements inside a widget may get their own animation or timing for
- * this widget only, under `elements`, keyed by their data-anim name (every element with that name
- * in the widget):
- *
- *   "motion": { "elements": { "hero.title": { "animation": "stagger-up", "delay": 0.2 } } }
- *
- * An element's values go over the name's own (animations.json `targets`). Rendered as
- * data-anim-elements (JSON) on the widget's element. `animation` is left out when only elements are set.
- */
 import { esc } from '../helpers.js';
 import { contentPath, pageFile } from '../files.js';
 import { isObject } from '../is.js';
 import { eachWidget } from './ids.js';
 
-/** The values a widget (or any element) may set for itself: when and how fast, not what. */
 export const TIMING_KEYS = [
   'duration',
   'ease',
@@ -41,14 +14,8 @@ export const TIMING_KEYS = [
   'scrub',
 ];
 
-/**
- * The site's default timing (animations.json `defaults`, Animations > Motion): what an animation
- * plays with when neither it nor its widget or element sets the value (src/client/anim/engine.js
- * merges it first). Left out: GSAP's own (0.5s, no delay, power1.out).
- */
 export const DEFAULT_TIMING = { duration: 'seconds', delay: 'seconds', ease: 'ease' };
 
-/** Shape problems of animations.json `defaults` (undefined: none). */
 export function defaultsProblems(d) {
   if (d === undefined) return [];
   if (!isObject(d)) return ['"defaults" must be an object { duration, delay, ease }, or left out'];
@@ -64,12 +31,10 @@ export function defaultsProblems(d) {
   return out;
 }
 
-/** Animation types that work on any widget. */
 export const WIDGET_ANIM_TYPES = ['reveal', 'split', 'scroll', 'scrub-words', 'parallax'];
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
-/** Shape problems of a widget's `motion` (not whether its animation exists: motionProblems). */
 export function checkMotion(m) {
   if (!isObject(m)) return ['"motion" must be an object { animation, ...timing, elements }'];
   const out = [];
@@ -114,11 +79,6 @@ function timingProblems(t, pre) {
   return out;
 }
 
-/**
- * Widgets whose animation isn't in the library, or can't play on a widget:
- * messages. content: loadContent()'s; files: only these page files (null: all).
- */
-/** ": use one of ..." with the ids in animations.json ("" when there are none). */
 const idsHint = (animations) => {
   const ids = Object.keys(animations);
   return ids.length ? `: use one of ${ids.join(', ')} (content/animations.json)` : '';
@@ -152,7 +112,6 @@ export function motionProblems(content, { files = null } = {}) {
   return out;
 }
 
-/** The motion attributes of a widget's element ('' without motion). */
 export function motionAttrs(widget) {
   const m = widget?.motion;
   if (!isObject(m)) return '';

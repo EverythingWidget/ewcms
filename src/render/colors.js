@@ -14,15 +14,15 @@ import {
   roleColorsProblems,
 } from './colors-model.js';
 
-/* ---------- the check: shape errors, contrast warnings ---------- */
-
 const show = (v) => JSON.stringify(v);
 const SLOT_TEXT = `a palette slot 1-${PALETTE_SIZE} or a color "#rrggbb"`;
 
 function checkValue(where, v, transparent, glass = false) {
   if (isRoleValue(v, transparent, glass)) return [];
   if (v === 'transparent')
-    return [`"${where}" can't be "transparent": only a fill can (Background, Button, Line, Header)`];
+    return [
+      `"${where}" can't be "transparent": only a fill can (Background, Button, Line, Header)`,
+    ];
   if (v === 'glass') return [`"${where}" can't be "glass": only Button can`];
   const more = [glass && '"glass"', transparent && '"transparent"'].filter(Boolean).join(', ');
   return [`"${where}" must be ${SLOT_TEXT}${more ? `, ${more}` : ''}, not ${show(v)}`];
@@ -30,7 +30,8 @@ function checkValue(where, v, transparent, glass = false) {
 
 function checkTextStyles(where, t) {
   if (t === undefined) return [];
-  if (!isObject(t)) return [`"${where}" must be an object of text styles { ${TEXT_STYLE_NAMES.join(', ')} }`];
+  if (!isObject(t))
+    return [`"${where}" must be an object of text styles { ${TEXT_STYLE_NAMES.join(', ')} }`];
   return Object.entries(t).flatMap(([textStyle, v]) =>
     TEXT_STYLE_NAMES.includes(textStyle)
       ? checkValue(`${where}.${textStyle}`, v, false)
@@ -38,8 +39,6 @@ function checkTextStyles(where, t) {
   );
 }
 
-
-/** A role colors' or template entry's "opacity": { fill role: whole percent 0-100 }. */
 function checkOpacity(where, o, keys) {
   const text = `{ "<role>": 0-100 } (a whole percent; the fills ${keys.join(', ')})`;
   if (!isObject(o)) return [`"${where}" must be an object ${text}`];
@@ -59,21 +58,26 @@ function checkRoles(where, t, keys, extra) {
   return Object.entries(t).flatMap(([k, v]) => {
     if (k === 'textStyles') return checkTextStyles(`${where}.textStyles`, v);
     if (k === 'opacity')
-      return checkOpacity(`${where}.opacity`, v, OPACITY_ROLES.filter((r) => keys.includes(r)));
+      return checkOpacity(
+        `${where}.opacity`,
+        v,
+        OPACITY_ROLES.filter((r) => keys.includes(r)),
+      );
     if (k === 'templates' && extra.includes('templates')) {
-      if (!isObject(v)) return [`"${where}.templates" must be an object { "<template id>": { … } }`];
+      if (!isObject(v))
+        return [`"${where}.templates" must be an object { "<template id>": { … } }`];
       return Object.entries(v).flatMap(([id, s]) =>
         isTemplateRef(id)
           ? checkRoles(`${where}.templates.${id}`, s, TEMPLATE_ROLES, ['textStyles'])
           : [`"${where}.templates.${id}" is not a template id ("preset:card", "tpl-…")`],
       );
     }
-    if (!keys.includes(k)) return [`"${where}.${k}" is not a role (${[...keys, ...extra, 'opacity'].join(', ')})`];
+    if (!keys.includes(k))
+      return [`"${where}.${k}" is not a role (${[...keys, ...extra, 'opacity'].join(', ')})`];
     return checkValue(`${where}.${k}`, v, roleOf(k).transparent, roleOf(k).glass);
   });
 }
 
-/** Problems of theme.json's palette, roleColors and roleColorsName (validate.js, ewcms check). */
 export function checkColors(d) {
   const out = [];
   if (d.palette !== undefined && !ownPaletteOf(d))

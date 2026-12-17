@@ -1,17 +1,3 @@
-/**
- * Links in the content point at what they mean, not at a URL: the URL is made at build time.
- *
- *   { "page": "pag-k3x9" }                              a page, by its id (its file's "id")
- *   { "item": { "source": "people", "id": "itm-k3x9" } } a source item's page, by the item's id
- *   { "href": "https://…" }                            anything else: a full URL, mailto:, #anchor
- *
- * So renaming or moving a page, or changing an item's id, never breaks a link (redirects, the
- * one place paths stay, are for the outside world). A link setting bound to an item's link
- * property ([{ "property" }], layout/segments.js) resolves to that property's link: a source's
- * "link" property stores one of these three (or '' for none).
- * Menu items (header.json) are links too: { label, page | item | href, ... }.
- * A Button's link, a menu item and the CTA may add "newTab" (newTabAttrs).
- */
 import { idWant, isId } from './layout/ids.js';
 import { isSlug } from './files.js';
 import { NEW_TAB, extAttrs, itemHref, warnOnce, warnProblem } from './helpers.js';
@@ -19,11 +5,6 @@ import { isObject } from './is.js';
 
 const KINDS = ['page', 'item', 'href'];
 
-/**
- * Is `href` a URL a link may have: http(s):, mailto:, tel:, or one without a scheme (a path,
- * #anchor, ?query). javascript:, data:, vbscript: and the like are not (also hidden behind
- * whitespace, control characters or odd case: browsers ignore those).
- */
 export function isSafeHref(href) {
   if (typeof href !== 'string') return false;
   // eslint-disable-next-line no-control-regex -- the control characters browsers skip
@@ -31,10 +12,6 @@ export function isSafeHref(href) {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(s);
   return !scheme || ['http', 'https', 'mailto', 'tel'].includes(scheme[1].toLowerCase());
 }
-/**
- * Is `href` a bare word ("people", "about.html"): no scheme, and not a path (/), #anchor or ?query?
- * It would be tried from the page it is on, so on /people/noor/ it is /people/noor/people.
- */
 export const isRelativeHref = (href) => {
   const s = typeof href === 'string' ? href.trim() : '';
   return s !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^[/#?]/.test(s);
@@ -42,12 +19,6 @@ export const isRelativeHref = (href) => {
 export const RELATIVE_HREF =
   'a link path starts with / (/people/) or is an #anchor: a path without one is tried from the page it is on';
 
-/**
- * Is `href` the editor's own preview address (http://localhost:5173/contact/?draft=<session>#):
- * what a copied editor link resolves to (its rendered href="#" made absolute by the browser),
- * never a link anyone meant. A paste drops it; a link already saved as one stays editable (the
- * link box opens empty) and the build warns.
- */
 export function isDraftHref(href) {
   return (
     typeof href === 'string' &&
@@ -60,17 +31,11 @@ export const DRAFT_HREF =
 export const UNSAFE_HREF =
   'a link must be a web address (https://…), mailto:, tel:, a path (/about/) or #anchor';
 
-/** Which kind of link `v` holds ('page' | 'item' | 'href'), or null. */
 export const linkKind = (v) =>
   isObject(v) ? (KINDS.filter((k) => v[k] !== undefined)[0] ?? null) : null;
 
 export const NEW_TAB_ONLY = '"newTab" works only on a Button\'s link, a menu item and the CTA';
 
-/**
- * What's wrong with the shape of a link (`v`: the link, or a menu item holding one): null when
- * fine. `extra`: other keys `v` may have (a menu item's label, children, ...); "newTab" only where
- * the link's <a> reads it (newTabAttrs).
- */
 export function linkProblem(v, extra = []) {
   if (!isObject(v)) return 'a link: { "page" }, { "item" } or { "href" }';
   const kinds = KINDS.filter((k) => v[k] !== undefined);
@@ -89,26 +54,14 @@ export function linkProblem(v, extra = []) {
   return null;
 }
 
-/**
- * The target of a link's <a> (`href`: its URL): a new tab when its "newTab" is true, never when
- * false; left out, only for an external URL.
- */
 export const newTabAttrs = (link, href) =>
   link?.newTab === true ? NEW_TAB : link?.newTab === false ? '' : extAttrs(href);
 
-/** A link property's stored value as a link: the link object, undefined for no link ('', null, undefined). */
 export const asLink = (v) => (v === undefined || v === null || v === '' ? undefined : v);
 
-/** The page route of a page id (ctx.routes: fixed pages only; [param] pages have no one URL). */
-export const pageRoute = (ctx, id) =>
-  ctx.routes?.find((r) => r.pid === id && !r.template) || null;
+export const pageRoute = (ctx, id) => ctx.routes?.find((r) => r.pid === id && !r.template) || null;
 
-/**
- * The URL of a link: a page's path, an item page's path, or the href as it is. '' for no
- * link; '#' (and a build warning naming `where`) for a page or item that isn't there.
- */
 export function hrefOf(ctx, link, where = 'a link') {
-  // bound: the item's own link text; never an unsafe URL (javascript:, …)
   const safe = (href) => {
     if (isDraftHref(href))
       warnOnce(`${where} points at the editor's preview: set its link again`, 'links');
@@ -116,15 +69,13 @@ export function hrefOf(ctx, link, where = 'a link') {
     warnOnce(`${where} has an unsafe URL: "#"`, 'links');
     return '#';
   };
-  // a text: a URL worked out at render ({back}, the page around this one), not a stored link
   if (typeof link === 'string') return safe(link);
   switch (linkKind(link)) {
     case 'href':
       return safe(String(link.href));
     case 'page': {
       const r = pageRoute(ctx, link.page);
-      if (r) return r.redirect || r.path; // a folder without its own page: its first sub page
-      // another language without that page: its default-language URL
+      if (r) return r.redirect || r.path;
       const fallback = ctx.defaultPaths?.pages?.[link.page];
       if (fallback) return fallback;
       warnProblem(
@@ -138,7 +89,6 @@ export function hrefOf(ctx, link, where = 'a link') {
       const list = ctx.sources?.[source];
       const item = Array.isArray(list) ? list.find((it) => it?.id === id) : null;
       if (item) return itemHref(ctx, source, item);
-      // another language without that item: its default-language page
       const fallback = ctx.defaultPaths?.items?.[source]?.[id];
       if (fallback) return fallback;
       warnProblem(

@@ -1,44 +1,9 @@
-/**
- * A Text widget's sizes and fonts. By default each line has its style's size (the site's
- * stylesheets, src/client/styles/_text.scss). One thing changes the size, both worked out live
- * in the page (src/client/modules/fit.js):
- *
- *   a line's "fit": true    Full-width line (src/render/text.js): that line alone fills the widget's
- *                           WIDTH, on one line (its own --tkf); the other lines keep theirs
- *
- * Each style's usual size is the site's type scale (content/theme.json "typography"; TYPE_SCALE
- * are the defaults, the same as the theme's in src/client/styles/_tokens.scss):
- *
- *   "typography": {
- *     "fonts": { "display": "Momo Trust Display", "body": "DM Mono" },
- *     "heading": { "min": 38, "max": 104, "line": 0.92, "font": "DM Mono" }
- *   }
- *
- *   min, max  the font size, px: it grows with the window between the two (equal: fixed)
- *   line      line height, × the font size
- *   font      a family name the theme provides (theme/meta.json "fonts"); writes --type-<style>-font
- *   fonts     typography.fonts { display?, body?, nav? }: the global families (--f-display,
- *             --f-body, --f-nav). nav is the site navigation's font (the desktop nav, the phone
- *             menu's button and links); left out it is Same as Label: Label's font, else Body
- *             (_chrome.scss $nav-font). This is a reserved typography key, not a text style:
- *             see TYPE_RESERVED (the one table checkType uses).
- *
- * Each left out is the theme's. They become CSS variables on the page's :root
- * (--type-<style>-min, -max, -lh, -font, and --f-display / --f-body / --f-nav; typeVars), so they change
- * the site, never the editor. A font name the theme does not list is kept but not emitted.
- *
- * Full-width line starts from TEXT_STYLES' size in cells (--ts-<style>, _tokens.scss), only a
- * starting point: the line's own factor (--tkf) scales it to the widget's width.
- * A fit line's size is in cells × its own factor (_layout.scss .ts[data-fit]).
- */
 import { isObject } from '../is.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
-// the text styles: their own module (no imports), so src/render/colors.js reads the same names
 import { TEXT_STYLES } from './text-styles.js';
 
 export { TEXT_STYLES };
 
-/** The type scale's defaults (the theme's: --type-<style>-min, -max, -lh in _tokens.scss). */
 export const TYPE_SCALE = {
   title: { min: 72, max: 250, line: 0.82 },
   heading: { min: 38, max: 104, line: 0.92 },
@@ -48,34 +13,20 @@ export const TYPE_SCALE = {
   label: { min: 11, max: 11, line: 1.55 },
   small: { min: 12, max: 12, line: 1.5 },
 };
-/** A style's settings: [key, CSS variable suffix, unit]. */
 export const TYPE_KEYS = [
   ['min', 'min', 'px'],
   ['max', 'max', 'px'],
   ['line', 'lh', ''],
 ];
 
-/** What the check accepts for each setting: [lowest, highest] (font sizes in px, line height × the size). */
 const TYPE_RANGE = { min: [4, 500], max: [4, 500], line: [0.5, 4] };
 
-/**
- * typography keys that are not a text style. checkType uses this table; add a reserved
- * name here only (not as a scattered special case). The value is the object's allowed keys.
- *
- *   fonts  typography.fonts { display?, body?, nav? }: the global font family names
- */
 export const TYPE_RESERVED = {
   fonts: ['display', 'body', 'nav'],
 };
 
-/**
- * A global font role with no stack of its own in the theme: left out it is the font of this text
- * style (Same as Label: typography.label.font, else the Body font). The CSS side is
- * _chrome.scss $nav-font; the Typography panel reads this to word its placeholder and reset.
- */
 export const TYPE_ROLE_FOLLOWS = { nav: 'label' };
 
-/** The global font a style follows when typography.<style>.font is unset. */
 export const TYPE_FONT_OF = {
   title: 'display',
   heading: 'display',
@@ -88,17 +39,16 @@ export const TYPE_FONT_OF = {
 
 const quoteFamily = (name) => `'${name.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
-/**
- * The theme's provided fonts (theme/meta.json "fonts"): [{ family, fallback, stack }].
- * Invalid entries are left out. `stack` is the CSS font-family value (quoted family + fallback).
- */
 export function fontsOf(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
   const seen = new Set();
   for (const item of list) {
     if (!isObject(item) || typeof item.family !== 'string') continue;
-    const family = item.family.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+    const family = item.family
+      .trim()
+      .replace(/^(['"])(.*)\1$/, '$2')
+      .trim();
     if (!family || seen.has(family)) continue;
     seen.add(family);
     const fallback =
@@ -110,7 +60,6 @@ export function fontsOf(list) {
   return out;
 }
 
-/** Warnings when typography names a font the theme's list does not provide. */
 export function typeFontWarnings(typography, fonts) {
   const names = fontsOf(fonts).map((f) => f.family);
   const listed = names.join(', ') || 'none';
@@ -121,9 +70,7 @@ export function typeFontWarnings(typography, fonts) {
   for (const role of TYPE_RESERVED.fonts) {
     const v = global[role];
     if (typeof v === 'string' && v.trim() && !known.has(v))
-      out.push(
-        `"typography.fonts.${role}" "${v}" is not a font this theme provides (${listed})`,
-      );
+      out.push(`"typography.fonts.${role}" "${v}" is not a font this theme provides (${listed})`);
   }
   for (const k of Object.keys(TYPE_SCALE)) {
     const v = isObject(typo[k]) ? typo[k].font : undefined;
@@ -133,13 +80,11 @@ export function typeFontWarnings(typography, fonts) {
   return out;
 }
 
-/** Can a type's lines each fill its width (its definition's `fitWidth`: Full-width line)? */
 export const hasFitWidth = (type) =>
   (typeof type === 'string' ? WIDGET_TYPES[type] : type)?.fitWidth === true;
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
-/** theme.json's own typography, the valid ones only: { style: { min?, max?, line? } }. */
 export function typeOf(theme) {
   const own = isObject(theme?.typography) ? theme.typography : {};
   const out = {};
@@ -153,14 +98,11 @@ export function typeOf(theme) {
   return out;
 }
 
-/** theme.json typography as CSS variables: [[name, value]] (only those it sets). */
 export function typeVarList(theme, fonts) {
   const out = [];
   for (const [k, s] of Object.entries(typeOf(theme)))
     for (const [key, suffix, unit] of TYPE_KEYS)
       if (s[key] !== undefined) out.push([`--type-${k}-${suffix}`, `${s[key]}${unit}`]);
-  // fonts: only a name the theme lists (fonts: theme/meta.json "fonts"); unknown names are kept
-  // in theme.json but not emitted, so the theme's stack shows
   const known = new Map(fontsOf(fonts).map((f) => [f.family, f.stack]));
   const typo = isObject(theme?.typography) ? theme.typography : {};
   const global = isObject(typo.fonts) ? typo.fonts : {};
@@ -176,7 +118,6 @@ export function typeVarList(theme, fonts) {
   return out;
 }
 
-/** Every typography variable name (the editor's preview clears the ones no longer set). */
 export const TYPE_VARS = [
   ...TYPE_RESERVED.fonts.map((role) => `--f-${role}`),
   ...Object.keys(TYPE_SCALE).flatMap((k) => [
@@ -185,13 +126,11 @@ export const TYPE_VARS = [
   ]),
 ];
 
-/** The :root declarations of theme.json typography ('' when it sets none). */
 export const typeVars = (theme, fonts) =>
   typeVarList(theme, fonts)
     .map(([name, value]) => `${name}: ${value}`)
     .join('; ');
 
-/** Problems of theme.json "typography" (the text styles' sizes and fonts). */
 export function checkType(t) {
   const out = [];
   if (t === undefined) return out;
@@ -222,8 +161,7 @@ export function checkType(t) {
     }
     for (const [key, v] of Object.entries(s)) {
       if (key === 'font') {
-        if (typeof v !== 'string' || !v.trim())
-          out.push(`typography.${k}.font must be a string`);
+        if (typeof v !== 'string' || !v.trim()) out.push(`typography.${k}.font must be a string`);
         continue;
       }
       if (!keys.includes(key)) out.push(`typography.${k}: unknown key "${key}"`);
@@ -241,7 +179,6 @@ export function checkType(t) {
   return out;
 }
 
-/** Problems of a widget's "scale" (Shrink to fit, removed: #103) and the whole-widget "fit" a line's "fit" replaced. */
 export function checkScale(widget) {
   const out = [];
   if (widget?.fit !== undefined)
