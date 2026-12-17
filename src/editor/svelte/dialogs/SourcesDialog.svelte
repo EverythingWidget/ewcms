@@ -5,7 +5,8 @@
   import Button from '../controls/Button.svelte';
   import { tick } from 'svelte';
   import Field from '../fields/Field.svelte';
-  import LinkField from '../fields/LinkField.svelte';
+  import Form from '../fields/Form.svelte';
+  import { sourceItemFormSchema } from '../../forms/schema.js';
   import NewSourceForm from '../sources/NewSourceForm.svelte';
   import Tabs from '../controls/Tabs.svelte';
   import ExplorerHead from './ExplorerHead.svelte';
@@ -13,14 +14,13 @@
   import ExplorerSplit from './ExplorerSplit.svelte';
   import ListItemRow from '../controls/ListItemRow.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from './explorer-split.js';
-  import { ui } from '../state/ui.svelte.js';
+  import { ui, selectText } from '../state/ui.svelte.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { moveAt, movedIndex } from '../../lib/reorder.js';
   import { closeDialog, takeSourcesReveal } from './dialogs.svelte.js';
   import { isSource } from '../fields/content-groups.js';
   import { editorName, itemCount } from '../../lib/editor-name.js';
-  import { asLink } from '../../../render/hrefs.js';
   import { pointer } from '../../../render/helpers.js';
   import { sourceFile, sourceIdOf } from '../../../render/files.js';
   import { itemIdProblem } from '../../../render/schemas.js';
@@ -32,11 +32,9 @@
     itemName,
     itemMeta,
     pad,
-    pairedHalves,
     slugify,
     itemFields,
     newItem,
-    valueAt,
     imagePropertyOf,
   } from '../sources/source-items.js';
   import Hint from '../controls/Hint.svelte';
@@ -79,7 +77,8 @@
     ['properties', 'Properties'],
   ];
   const fields = $derived(item ? itemFields(file, item, index, schema) : []);
-  const halves = $derived(pairedHalves(fields));
+  // the item's fields as one inline form (#173 Part 4a), drawn by the one field loop
+  const itemForm = $derived(item ? sourceItemFormSchema(file, item, index, schema) : null);
   // #50: the item has a link, but a List of its source shows no link
   const linkNote = $derived(noLinkShownNote(live.content, sid, item));
 
@@ -89,13 +88,15 @@
       it,
       base.find((b) => b?.id === it?.id),
     );
-  const fieldChanged = (f) => !same(valueAt(item, f.path), valueAt(base[index], f.path));
   const fileChanged = (f) => !same(live.current(f), live.base(f));
 
   const show = (value) => showValue(String(value ?? ''));
 
   function select(i) {
-    if (i !== ui.sources.index) ui.sources.property = '';
+    if (i !== ui.sources.index) {
+      ui.sources.property = '';
+      if (ui.selection?.edit?.startsWith(file + '#')) ui.selection = null;
+    }
     ui.sources.index = i;
     confirming = false;
     idError = '';
@@ -227,6 +228,8 @@
     await tick();
     if (edit) ui.sources.property = fields.find((f) => f.edit === edit)?.key || '';
     ui.sources.edit = null;
+    const picked = fields.find((f) => f.key === ui.sources.property);
+    if (picked) selectText(picked.edit, { quiet: true });
     await tick();
     const at = fields.find((f) => f.key === ui.sources.property);
     const field = at && dialog.querySelector(`[data-edit="${CSS.escape(at.edit)}"]`);
@@ -238,6 +241,15 @@
       pane.scrollTop = Math.max(0, top - pane.clientHeight / 3);
     }
     field.querySelector('.field__input, button')?.focus({ preventScroll: true });
+  }
+  // the field in focus is the selected one (ui.selection, the highlight); its key stays in
+  // ui.sources.property for the link to it
+  function onFieldFocus(e) {
+    const edit = e.target?.closest?.('[data-edit]')?.dataset?.edit;
+    const f = edit && fields.find((x) => x.edit === edit);
+    if (!f) return;
+    ui.sources.property = f.key;
+    if (ui.selection?.edit !== f.edit) selectText(f.edit, { quiet: true });
   }
   const ready = () => live.loaded;
 </script>
@@ -448,70 +460,29 @@
               {/if}
             </header>
 
-            <div class="fields">
-              <Field
-                label="Id"
-                help="Its page address and what links point at. Changing it updates the links to it."
-                error={idError}
-                wrap
-              >
-                <Input
-                  invalid={!!idError}
-                  spellcheck="false"
-                  aria-label="Id"
-                  attach={[show(item.id)]}
-                  oninput={onIdInput}
-                  onchange={onIdChange}
-                  onblur={(e) => {
-                    e.currentTarget.value = item.id ?? '';
-                    idError = '';
-                  }}
-                />
-              </Field>
-
-              {#each fields as f (f.edit)}
-                {#if f.type === 'link'}
-                  <LinkField
-                    {live}
-                    edit={f.edit}
-                    label={f.label}
-                    value={asLink(valueAt(item, f.path))}
-                    unsaved={fieldChanged(f)}
-                    selected={ui.sources.property === f.key}
-                    empty="No link"
-                    help={f.help}
-                    onfocus={() => {
-                      ui.sources.property = f.key;
-                      bridge.focusEdit(f.edit);
+            <div class="fields" onfocusin={onFieldFocus}>
+              <Form schema={itemForm} {live} {bridge} at="sources" group={{ sourceItem: true }}>
+                <Field
+                  label="Id"
+                  help="Its page address and what links point at. Changing it updates the links to it."
+                  error={idError}
+                  wrap
+                >
+                  <Input
+                    invalid={!!idError}
+                    spellcheck="false"
+                    aria-label="Id"
+                    attach={[show(item.id)]}
+                    oninput={onIdInput}
+                    onchange={onIdChange}
+                    onblur={(e) => {
+                      e.currentTarget.value = item.id ?? '';
+                      idError = '';
                     }}
-                    onvalue={(value) =>
-                      live.store.set(file, f.ptr, value ?? '', {
-                        key: `text:${f.edit}`,
-                        source: 'panel',
-                      })}
                   />
-                  {#if f.key === 'link' && linkNote}
-                    <Hint>{linkNote}</Hint>
-                  {/if}
-                {:else}
-                  <Field
-                    {...f}
-                    half={halves.has(f.edit)}
-                    value={valueAt(item, f.path)}
-                    unsaved={fieldChanged(f)}
-                    selected={ui.sources.property === f.key}
-                    onfocus={() => {
-                      ui.sources.property = f.key;
-                      bridge.focusEdit(f.edit);
-                    }}
-                    onvalue={(value) =>
-                      live.store.set(file, f.ptr, value, {
-                        key: `text:${f.edit}`,
-                        source: 'panel',
-                      })}
-                  />
-                {/if}
-              {/each}
+                </Field>
+                {#if linkNote}<Hint>{linkNote}</Hint>{/if}
+              </Form>
             </div>
           {/if}
         </section>
@@ -614,6 +585,28 @@
       flex: 1;
       min-width: 0;
       @include heading-caps;
+    }
+  }
+
+  // the item's inline form (#173 Part 4a): its fields keep the detail's two columns, so a
+  // pair of half-width properties sits side by side
+  .sources-dialog__detail :global(.fields > .form) {
+    display: contents;
+  }
+
+  .sources-dialog__detail :global(.form > .group-fields) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap-fields);
+
+    > :global(*) {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    > :global(.is-half) {
+      grid-column: auto;
     }
   }
 

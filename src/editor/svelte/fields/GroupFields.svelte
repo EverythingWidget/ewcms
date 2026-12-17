@@ -14,6 +14,7 @@
   import { sourceFile } from '../../../render/files.js';
   import { isSegments } from '../../../render/layout/segments.js';
   import { presetOf } from '../../../widgets/list/presets.js';
+  import { asLink } from '../../../render/hrefs.js';
 
   let { g, live, bridge, sourceIds, onsource, bindings = null, lead } = $props();
 
@@ -137,7 +138,7 @@
       {live}
       edit={f.edit}
       label={f.label}
-      value={live.get(f.file, f.ptr)}
+      value={asLink(live.get(f.file, f.ptr))}
       unsaved={live.changed(f.file, f.ptr)}
       empty="No link"
       help={f.help}
@@ -154,7 +155,7 @@
       value={live.get(f.file, f.ptr)}
       unsaved={live.changed(f.file, f.ptr)}
       selected={ui.selection?.edit === f.edit}
-      source={isSource(f.file) ? f.file : ''}
+      source={isSource(f.file) && !g.sourceItem ? f.file : ''}
       onsource={() => onsource(f.file, itemOf(f), f.edit)}
       onfocus={() => bridge.focusEdit(f.edit)}
       onvalue={(value) => setValue(f, value)}
@@ -229,7 +230,8 @@
   {#if (lead || settings.length) && fields.length}<hr class="group-fields__line" />{/if}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
-      {#each run.fields as f (f.edit)}{@render field(f, false)}{/each}
+      {@const halves = pairedHalves(run.fields)}
+      {#each run.fields as f (f.edit)}{@render field(f, halves.has(f.edit))}{/each}
     {:else}
       {@const f = run.list}
       {#if imageList(f)}

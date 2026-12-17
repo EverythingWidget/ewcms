@@ -25,6 +25,7 @@ import { labelOf } from '../../render/schemas.js';
 import { widgetType } from '../../widgets/index.js';
 import { WIDGET_TABS, layoutOptions } from '../widget-layout.js';
 import { registryFields, contentSettings } from '../svelte/fields/content-groups.js';
+import { itemFields } from '../svelte/sources/source-items.js';
 
 export const FORM_SCHEMA_SUFFIX = '.form.schema.json';
 export const FORM_SURFACES = Object.freeze(['inline', 'popup', 'dialog']);
@@ -167,5 +168,31 @@ export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], f
     title: def?.label || 'Unknown type "' + widget?.type + '"',
     save: (file ? file + '#' : '') + root,
     tabs: WIDGET_TABS.map(([id, label]) => ({ id, label, fields: fields[id] || [] })),
+  });
+}
+
+/**
+ * A source item's form schema (#173 Part 4a), built from the source's schema and the item when
+ * opened (data-driven, like widgetFormSchema): one field per property (an images property one
+ * field per image), saved into the item (file#/items/<index>), drawn inline. key: the property's
+ * key (images.1 for an image of a list).
+ */
+export function sourceItemFormSchema(file, item, index, sourceSchema) {
+  const root = '/items/' + index;
+  const fields = itemFields(file, item, index, sourceSchema || {}).map((f) => ({
+    pointer: f.ptr.slice(root.length),
+    key: f.key,
+    label: f.label,
+    type: f.type,
+    ...pick(f, ['options', 'help']),
+    ...(f.half ? { half: true } : {}),
+  }));
+  const sid = file.replace(/^sources\//, '').replace(/\.json$/, '');
+  return normalizeFormSchema({
+    id: 'source/' + sid + '/' + (item?.id || String(index + 1)),
+    title: 'Source item',
+    save: file + '#' + root,
+    surface: 'inline',
+    fields,
   });
 }

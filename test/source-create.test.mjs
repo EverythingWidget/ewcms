@@ -310,7 +310,7 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
       ],
       { source: 'panel' },
     );
-    const idInput = () => w.q('.sources-dialog__detail input');
+    const idInput = () => w.q('.sources-dialog__detail input[aria-label=Id]');
     assert.equal(idInput().value, first.id);
     const edit = (value, event) => {
       idInput().value = value;

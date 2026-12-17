@@ -17,7 +17,9 @@
  * An id is looked up across all files of the language the page path names (its prefix,
  * "/nl/about/" is Dutch; never a "lang" param). Old "dialog=" links still resolve.
  */
-import { widgetFormSchema } from './schema.js';
+import { widgetFormSchema, sourceItemFormSchema } from './schema.js';
+import { schemaFile } from '../../render/files.js';
+import { schemaOf } from '../../render/schemas.js';
 import { WIDGET_TABS } from '../widget-layout.js';
 import { SECTION_TABS } from '../section-style.js';
 
@@ -140,10 +142,15 @@ export function resolveForm(value, opts = {}) {
     if (index < 0) return null;
     return withTab(
       {
-        ...schema('source/' + source + '/' + item, 'Source item', {
-          save: file + '#/items/' + index,
-          surface: 'inline',
-        }),
+        ...sourceItemFormSchema(
+          file,
+          list[index],
+          index,
+          schemaOf(
+            { sources: { [source]: list }, schemas: { [source]: files[schemaFile(source)] } },
+            source,
+          ),
+        ),
         form: 'source',
         target: { kind: 'source-item', file, source, item, index },
       },
