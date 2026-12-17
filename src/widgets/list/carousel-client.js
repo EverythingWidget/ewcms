@@ -1,15 +1,12 @@
-/**
- * A List's Carousel on the page (./carousel.js has the markup): one slide at a time. The arrows,
- * the thumbnails, swipe and the wheel (one step per gesture) move it; the keys only while focus
- * is in it (← → one slide, Home / End, G the grid with alsoGrid). The counter, the credit, each
- * thumbnail's aria-current and the hidden slides' inert follow. deepLink: "#3" opens slide 3
- * (on load and on a hash change) and moving writes it back. Reduced motion: no fade (CSS).
- * Click to enlarge (enlargeClient) opens the same carousel in a dialog.
- */
-
 import { isSafeHref } from '../../render/hrefs.js';
 
-/** What a key does in a carousel of `n` slides at `at`: a slide index, 'grid', or null. */
+const WHEEL_STEP_PX = 40;
+const WHEEL_STEP_LOCK_MS = 900;
+
+function horizontalWheelStep(e) {
+  return Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= WHEEL_STEP_PX;
+}
+
 export function carouselKey(key, at, n, { alsoGrid = false, mode = 'carousel' } = {}) {
   if (alsoGrid && (key === 'g' || key === 'G')) return 'grid';
   if (mode !== 'carousel') return null;
@@ -20,7 +17,6 @@ export function carouselKey(key, at, n, { alsoGrid = false, mode = 'carousel' } 
   return null;
 }
 
-/** The slide a page hash opens ("#3": 2), or null (not a slide number of `n`). */
 export function slideFromHash(hash, n) {
   const m = /^#(\d+)$/.exec(String(hash || ''));
   const i = m ? Number(m[1]) - 1 : -1;
@@ -29,7 +25,6 @@ export function slideFromHash(hash, n) {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-/** Show slide `i` of carousel `root` (the attributes only: no animation). */
 export function showSlide(root, i) {
   const slides = [...root.querySelectorAll(':scope > .car__stage > .car__slide')];
   slides.forEach((s, k) => {
@@ -65,7 +60,6 @@ export function showSlide(root, i) {
   root.dataset.index = String(i);
 }
 
-/** Show the carousel or the grid (both rendered: the other is hidden). */
 export function showView(root, mode) {
   const grid = root.querySelector(':scope > [data-car-grid]');
   if (!grid) return;
@@ -83,7 +77,6 @@ export function carouselClient(root) {
   return carouselControl(root).stop;
 }
 
-/** A carousel's client, with `go(i)` to show slide i from outside it (Click to enlarge). */
 export function carouselControl(root) {
   const n = Number(root.dataset.count) || 0;
   if (!n) return { go: () => {}, stop: () => {} };
@@ -99,7 +92,6 @@ export function carouselControl(root) {
   const go = (i, { write = true } = {}) => {
     at = ((i % n) + n) % n;
     showSlide(root, at);
-    // warm the neighbours
     for (const k of [at - 1, at + 1]) {
       const im = root.querySelector(`:scope > .car__stage > [data-slide="${(k + n) % n}"] img`);
       if (im) im.loading = 'eager';
@@ -127,7 +119,6 @@ export function carouselControl(root) {
   on(root, 'keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest?.('input, textarea, [contenteditable]')) return;
-    // the carousel's own, not a carousel inside one of its slides
     if (e.target.closest?.('[data-carousel]') !== root) return;
     const what = carouselKey(e.key, at, n, { alsoGrid, mode: mode() });
     if (what === null) return;
@@ -135,7 +126,6 @@ export function carouselControl(root) {
     if (what === 'grid') showView(root, mode() === 'grid' ? 'carousel' : 'grid');
     else go(what);
   });
-  // swipe
   const stage = root.querySelector(':scope > .car__stage');
   let x0 = null;
   on(stage, 'pointerdown', (e) => (x0 = e.clientX));
@@ -145,17 +135,16 @@ export function carouselControl(root) {
     x0 = null;
     if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1));
   });
-  // wheel: one step per gesture (sideways only, so the page still scrolls)
-  let locked = false;
+  let wheelLocked = false;
   on(
     stage,
     'wheel',
     (e) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 40) return;
+      if (!horizontalWheelStep(e)) return;
       e.preventDefault();
-      if (locked) return;
-      locked = true;
-      setTimeout(() => (locked = false), 900);
+      if (wheelLocked) return;
+      wheelLocked = true;
+      setTimeout(() => (wheelLocked = false), WHEEL_STEP_LOCK_MS);
       go(at + (e.deltaX > 0 ? 1 : -1));
     },
     { passive: false },
@@ -177,12 +166,6 @@ export function carouselControl(root) {
 
 const hasModal = (dlg) => typeof dlg.showModal === 'function';
 
-/**
- * Click to enlarge (config.enlarge, ./index.js has the markup): a grid's photo buttons open
- * the viewer, a dialog over the page holding a carousel of the photos, at that photo. The
- * carousel's own arrows, keys and swipe move it; Escape, Close or a click beside the photo
- * close it, and focus goes back to the photo that opened it.
- */
 export function enlargeClient(el) {
   const dlg = el.querySelector('[data-enlarge-viewer]');
   const car = dlg?.querySelector('[data-carousel]');

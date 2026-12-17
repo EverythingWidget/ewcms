@@ -1,9 +1,3 @@
-// The List widget's look (./index.js): Arrangement Grid (columns 1–6; rows here means the
-// lines of that grid), the space between its items (page cells), and each item's style (./item-style.js:
-// the template's or the preset's, as --item-* overrides and li--<style> classes; no rule
-// here names a preset). Items read the theme's --item-*
-// tokens (the site's theme/tokens.scss; ewcms default-site/theme/tokens.scss), so a theme restyles
-// every List at once. Bundled into the site's stylesheet (src/client/styles/main.scss).
 @use '../../client/styles/tokens' as *;
 
 .list {
@@ -11,9 +5,6 @@
   gap: var(--item-pad-l);
 }
 
-// the space between the items: config.gap, a whole number of the cells of the grid the List
-// sits on (inline --list-gap; 0, the default: side by side). An item's own --cell (.sec--item)
-// is set inside it, so this is the page's
 .list__items {
   --list-gap-px: calc(var(--list-gap, 0) * var(--cell, 0px));
 
@@ -21,15 +12,13 @@
   gap: var(--list-gap-px);
   align-items: start;
 
-  // its columns, and fewer when a column would be narrower than an item can use (a List a
-  // third of the page wide in 3 columns: its titles wrapped word by word)
   &--grid {
     grid-template-columns: repeat(
       auto-fill,
       minmax(
         max(
           min(100%, var(--list-item-min, 240px)),
-          // (a hair under: rounding never drops a column that fits)
+          // 0.5px under, so rounding never drops a column that fits.
           calc(
               (100% - (var(--list-cols, 3) - 1) * var(--list-gap-px)) / var(--list-cols, 3) - 0.5px
             )
@@ -38,15 +27,13 @@
       )
     );
 
-    // a tablet: two (one stays one)
     @media (width <= $bp-md) {
       &:not([data-cols='1']) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    // a phone: one, or the List's phone columns (config.phoneColumns); as specific as the
-    // tablet rule above (and after it), so it wins at a phone's width
+    // Same specificity as the tablet rule, and later, so a phone width wins.
     @media (width <= $bp-sm) {
       &,
       &:not([data-cols='1']) {
@@ -60,7 +47,6 @@
   margin: 0;
 }
 
-// one item: its widgets in a column, the item style from the theme (its own: inline --item-*)
 .li {
   position: relative;
   display: grid;
@@ -68,14 +54,11 @@
   align-content: start;
   padding: var(--item-pad);
   border-radius: var(--item-radius);
-  // its fill: the Background its own template sets in the role colors (.rc-<name> .tpl-<id>,
-  // src/render/colors.js), else none. Set on each item, so an item in another's never takes the
-  // outer one's; hover: the same fill
   --item-bg: transparent;
   --item-bg-hover: var(--item-bg);
 
   background: var(--item-bg);
-  // border: an inset ring, no layout shift; then the shadow
+  // An inset ring, then the shadow: a border would shift the layout.
   box-shadow: var(--item-border), var(--item-shadow);
   color: inherit;
   text-decoration: none;
@@ -95,7 +78,6 @@
   justify-items: start;
 }
 
-// the item's widgets: their own look, without the page grid's widget box
 .li__w {
   min-width: 0;
 
@@ -138,7 +120,6 @@
   text-transform: uppercase;
 }
 
-// ---- hoverEffect: every one but none turns a linked item's title the accent (the theme's too)
 .li--link:not(.li--hover-none):hover .li__title .ts,
 .li--link:not(.li--hover-none):hover .li__name .ts {
   color: var(--accent);
@@ -163,7 +144,6 @@
   }
 }
 
-// ---- align: the text
 .li--align-center .li__text {
   justify-items: center;
   text-align: center;
@@ -174,13 +154,11 @@
   text-align: end;
 }
 
-// ---- border bottom: a divider under the item, square, room above and below
 .li--border-bottom {
   padding-block: calc(var(--item-pad) + var(--item-pad-m));
   border-radius: 0;
 }
 
-// ---- textOverImage bottom: a big image, the text over its foot on a shade
 .li--over-bottom {
   overflow: hidden;
   container-type: inline-size;
@@ -205,12 +183,10 @@
   }
 
   .li__title .ts {
-    // sized by the item's own width, so four columns stay legible
     font-size: clamp(24px, 10cqi, 96px);
     line-height: 0.85;
   }
 
-  // one or two columns: big items (the Photography overview), titles by the page's width
   [data-cols='1'] > &,
   [data-cols='2'] > & {
     .li__text {
@@ -231,7 +207,6 @@
   }
 }
 
-// ---- imagePlacement beside: a small image left, the text right
 .li--beside {
   grid-template-columns: minmax(64px, 120px) minmax(0, 1fr);
   align-items: center;
@@ -243,14 +218,12 @@
   }
 }
 
-// ---- textBody prose: the body as a readable paragraph
 .li--prose .li__body .ts {
   max-width: 52ch;
   font-size: 15px;
   line-height: 1.7;
 }
 
-// ---- an inner List (nested.js): the outer item's hover doesn't reach its items
 .li__inner {
   .li:not(:hover) .li__image img,
   .li:not(:hover) .li__title .ts {
@@ -263,9 +236,6 @@
   }
 }
 
-// ---- items that open and close (./opens.js, ./client.js): the summary is the item's button;
-// the details open with their grid row (0fr → 1fr), nothing measured: the summary and the
-// item's width never move
 .li__opens {
   gap: 0;
   justify-items: stretch;
@@ -283,6 +253,7 @@
   }
 }
 
+// 0fr to 1fr opens the details without measuring, so the summary and the width stay put.
 .li__details {
   display: grid;
   grid-template-rows: 0fr;
@@ -321,7 +292,6 @@
   }
 }
 
-// the +/×: two bars, turned (no size change)
 .li__toggle {
   position: relative;
   flex: 0 0 auto;
@@ -353,9 +323,6 @@
   }
 }
 
-// ---- Arrangement Carousel (./carousel.js, ./carousel-client.js): a fixed slide box (its
-// ratio: --car-ratio), the bar's rows reserved (counter, credit, thumbnails), so moving and
-// switching to the grid shift nothing around it
 .car {
   display: grid;
   gap: 16px;
@@ -403,7 +370,6 @@
     transition: opacity 0.6s var(--ease-out, ease);
   }
 
-  // a slide's item fills the box; its image fits in it
   > .li {
     height: 100%;
     min-height: 0;
@@ -589,8 +555,6 @@
   }
 }
 
-// ---- Click to enlarge (config.enlarge, ./carousel-client.js enlargeClient): a photo's button
-// covers its item; the viewer is a dialog over the page holding the carousel (its own look)
 .li__enlarge {
   position: absolute;
   inset: 0;
@@ -632,15 +596,10 @@
   padding: 8px 12px;
 }
 
-// ---- a site template's item: a section grid of its own (./item-grid.js). Its cell is the
-// item's width / 120 (rows.js measures it; the container units are the first guess before
-// that and without JS), so the design scales linearly with the item; the items of one line
-// of the List take the tallest one's height
 .li--template {
   container-type: inline-size;
   align-self: stretch;
-  // the space inside an item is the template's grid; its one column is the item's width,
-  // never its content's (the grid's cells are fixed: a wider track would feed back)
+  // The column is the item's width, not its content: a wider track would feed back into the cell.
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
   padding: 0;
@@ -659,7 +618,6 @@
     min-width: 0;
   }
 
-  // a widget's content fills its area (an Aspect or Rows image: the whole box)
   .wgt > .li__w {
     height: 100%;
   }
@@ -684,8 +642,7 @@
   }
 }
 
-// ---- stretched link (#83): the item is a div; its one <a class="li__link"> (the title, or an
-// empty cover) lays a ::after over the whole item. Links and buttons inside sit above it.
+// The link's ::after covers the item; links and buttons inside sit above it.
 .li__link {
   color: inherit;
   text-decoration: none;

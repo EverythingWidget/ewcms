@@ -1,28 +1,3 @@
-/**
- * Item style: an item template's "style" (content/templates/tpl-….json), how each
- * item looks, over the theme's --item-* tokens (the site's theme/tokens.scss). Every
- * key is optional: left out, the theme's value shows ("Theme" in the editor, never saved).
- * Sizes are px on the 4px grid. The presets are style values too (PRESET_STYLES): a List on
- * a preset shows that preset's style, Duplicate writes it into the new template.
- *
- *   imageRatio       "1/1" | "4/5" | "4/3" | "3/2" | "16/9" | "auto"   the image's shape
- *   imageFit         "fill" | "fit"            fill the shape (cropped) or fit in it
- *   imagePlacement   "above" | "beside"        the image above the text, or a small one left
- *   radius           0 | 4 | 8 | 12 | 16 | 24  the item's and its image's corners
- *   border           "none" | "line" | "strong" | "bottom"   an inset ring (no layout shift);
- *                    bottom: a divider line under the item (square corners, 16px more above
- *                    and below)
- *   padding          0 | 8 | 12 | 16 | 24 | 32
- *   spacing          0 | 4 | 8 | 12 | 16 | 24  between the item's widgets
- *   textOverImage    "none" | "bottom"         the text over the image's foot, a shade under it
- *   hoverEffect      "none" | "accent" | "zoom" | "shift" | "lift"   on hover: the title in the
- *                    accent (a linked item), plus zoom the image, slide the title or lift the item
- *   textBody         "lines" | "prose"         the body text as lines, or a readable paragraph
- *   align            "start" | "center" | "end"   the text
- * An item's fill is not a style key: it is the Background its template sets in the role colors
- * (theme.json roleColors.<theme>.templates.<id>.background; "transparent": see-through; left
- * out: none), the same on hover (src/render/colors.js).
- */
 import { isObject } from '../../render/is.js';
 
 const PX = (...n) => n;
@@ -40,7 +15,6 @@ export const STYLE_KEYS = {
   align: ['start', 'center', 'end'],
 };
 
-/** The presets as style values (their look). */
 export const PRESET_STYLES = {
   'preset:card': {
     imageRatio: '4/5',
@@ -85,16 +59,11 @@ export const PRESET_STYLES = {
 };
 export const presetStyle = (id) => ({ ...(PRESET_STYLES[id] || PRESET_STYLES['preset:card']) });
 
-/**
- * Removed item style keys and what took over each: a leftover one is a warning
- * (template-check.js), never a problem, and is ignored when rendered.
- */
 export const REMOVED_STYLE_KEYS = {
   titleSize: "the title Text widget's text style sizes the title",
   shadow: "items have no shadow setting yet; the theme's --item-shadow applies to every item",
 };
 
-/** Problems with a template's "style" ([] when fine). */
 export function styleProblems(style) {
   if (style === undefined) return [];
   if (!isObject(style)) return ['"style" must be an object of item style keys'];
@@ -112,14 +81,11 @@ export function styleProblems(style) {
   return out;
 }
 
-/** Only the valid keys (a broken one shows the theme's). */
 export const cleanStyle = (style) =>
   isObject(style)
     ? Object.fromEntries(Object.entries(style).filter(([k, v]) => STYLE_KEYS[k]?.includes(v)))
     : {};
 
-// the item's ring: the Role colors' roles (src/render/colors.js). Its fill is not here: the
-// Background its template sets in the role colors (--item-bg, src/render/colors.js)
 const RING = {
   none: 'inset 0 0 0 0 transparent',
   line: 'inset 0 0 0 1px var(--color-line)',
@@ -127,10 +93,6 @@ const RING = {
   bottom: 'inset 0 -1px 0 var(--color-line)',
 };
 
-/**
- * One item's style as markup: { cls: its modifier classes, vars: its inline --item-*
- * overrides ("" when none) }.
- */
 export function styleMarkup(style) {
   const s = cleanStyle(style);
   const v = [];

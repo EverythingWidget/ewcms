@@ -1,9 +1,3 @@
-/**
- * An item template's checks (content/templates/tpl-….json): the List widget's, which owns its
- * details (details.js) and item style (item-style.js). checkContent (src/render/validate.js)
- * calls checkItemTemplate for a template file.
- */
-
 import { detailsProblems } from './details.js';
 import { REMOVED_STYLE_KEYS, styleProblems } from './item-style.js';
 import { linkProblems } from '../../render/layout/links.js';
@@ -25,18 +19,6 @@ import {
 
 const ROLE = /^[a-z][a-z0-9-]*$/;
 
-/**
- * An item template (content/templates/tpl-….json):
- *   { kind: "template", name, basedOn?, clickable?, preview?: { from?, columns? }, style?,
- *     sections: [ { id, height?, rows?, widgets: [...] } ] }
- * name: its name in a List's Template picker; clickable: false, the item is no link to its
- * page (left out: true); preview: the template editor's sample item (from: the source it
- * comes from) and the columns of the List it is previewed in (1–6); style: the item style
- * (widgets/list/item-style.js). Exactly one section (widgets/list/item-grid.js): its widgets
- * on the page grid, as a page section's, their values {property} elements; its height "auto" (left
- * out) or "custom" with rows.min. No "source" on a widget but an inner List's (the List gives
- * each copy its item).
- */
 export function checkItemTemplate(d) {
   const out = [];
   if (d.kind !== 'template') out.push('"kind" must be "template"');
@@ -65,7 +47,6 @@ export function checkItemTemplate(d) {
     return out;
   }
   s.widgets.forEach((w, i) => out.push(...checkTemplateWidget(w, `sections.0.widgets.${i}`)));
-  // the grid (widgets/list/item-grid.js): ids unique, links to a widget of the template, no loops
   const ws = s.widgets.filter(isObject);
   out.push(...linkProblems(ws));
   const seen = new Set([s.id]);
@@ -76,10 +57,8 @@ export function checkItemTemplate(d) {
   return out;
 }
 
-/** The most columns a template is previewed in (a List's most). */
 const PREVIEW_COLUMNS = 6;
 
-/** A template's "preview": { from?: a source, columns?: 1–6 } (the template editor's only). */
 function previewProblems(p) {
   if (p === undefined) return [];
   if (!isObject(p)) return ['"preview" must be an object { from?, columns? }'];
@@ -97,11 +76,6 @@ function previewProblems(p) {
   return out;
 }
 
-/**
- * A template's one section: an id, its height "auto" (left out) or "custom" with rows.min (an
- * item at least that tall); none of a page section's screen heights, width, on/off or phone
- * height (the List places and sizes the item).
- */
 function itemSectionProblems(s) {
   const out = [];
   const at = 'sections.0';
@@ -123,7 +97,6 @@ function itemSectionProblems(s) {
   return out;
 }
 
-/** A template widget's When a value is missing (left out = Inherit) and config.needs. */
 function missingProblems(w, at) {
   const out = [];
   if (!isObject(w.config)) return out;
@@ -135,10 +108,6 @@ function missingProblems(w, at) {
   return out;
 }
 
-/**
- * A template widget's links (its type's config entries of type 'link', a Button's): bound
- * elements, or a fixed link; a property inside "href" is refused.
- */
 function templateLinkProblems(w, def, at) {
   const out = [];
   for (const c of def.config || []) {
@@ -158,10 +127,6 @@ function templateLinkProblems(w, def, at) {
   return out;
 }
 
-/**
- * Keys only some types have on an item template, each declared there: a Text's "join"
- * (inTemplate.join), a Button's "itemLink" (its link picker's "Item's link"). Another type's is a problem.
- */
 const TEMPLATE_ONLY_KEYS = {
   join: {
     takes: (def) => def.inTemplate?.join === true,
@@ -176,13 +141,6 @@ const TEMPLATE_ONLY_KEYS = {
   },
 };
 
-/** Template keys retired by the template grid (step I), and what replaced each. */
-/**
- * One widget of an item template at `at`: its problems. What a type adds is declared on it
- * (src/widgets/index.js): a template-only type's own check and keys (Summary and details), its
- * inTemplate.check (an inner List's source and settings, a Text's one line), whether it takes a
- * source there (inTemplate.source) and its template-only keys (TEMPLATE_ONLY_KEYS).
- */
 function checkTemplateWidget(w, at) {
   const out = [];
   if (!isObject(w)) return [`${at} must be an object`];
@@ -190,7 +148,6 @@ function checkTemplateWidget(w, at) {
   if (def?.templateOnly) {
     out.push(...(def.check?.(w, at) || []));
     if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be ${idWant('wdg', w.id)}`);
-    // its place has a height as any widget's (Rows: an item at least that tall): the one check
     out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
     const keys = def.inTemplate?.keys || [];
     const extra = Object.keys(w).filter((k) => !keys.includes(k));
@@ -202,15 +159,12 @@ function checkTemplateWidget(w, at) {
   }
   out.push(...widgetKeyProblems(w, true).map((p) => `${at}: ${p}`));
   if (!def) {
-    // the render skips it: only the check refuses it, as on a page and in the footer
     unknownType(at, w.type, true);
     return out;
   }
   if (w.source !== undefined && !def.inTemplate?.source)
     out.push(`${at}: no "source" in a template: the List gives each copy its item`);
   out.push(...(def.inTemplate?.check?.(w, at) || []));
-  // on the grid, as a page's widget: the one grid check (layout, size, aspect, layer, box,
-  // place, scale, config.enabled)
   if (!isId(w.id, 'wdg')) out.push(`${at}: "id" must be ${idWant('wdg', w.id)}`);
   out.push(...gridProblems(w).map((p) => `${at}: ${p}`));
   if (w.role !== undefined && (typeof w.role !== 'string' || !ROLE.test(w.role)))

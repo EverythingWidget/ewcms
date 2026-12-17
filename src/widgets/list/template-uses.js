@@ -1,17 +1,6 @@
-/**
- * Which sections of a page (or the footer) show an item template or a source: the editor
- * renders those again in place when the template or the source is edited (src/editor/preview-sync.js),
- * instead of reloading the preview.
- *
- * A section uses template X when one of its Lists has config.template X, or a template it uses
- * does (an inner List's template, a details template: any "template" value in it, at any depth).
- * It uses source S when one of its widgets lists or shows S (a "source" with from S, at any
- * depth), or a template it uses does.
- */
 import { isTemplateId } from '../../render/files.js';
 import { isObject } from '../../render/is.js';
 
-/** The template ids and source ids named in `value` (any depth), into the two sets. */
 function collect(value, out) {
   if (Array.isArray(value)) for (const v of value) collect(v, out);
   else if (isObject(value))
@@ -23,10 +12,6 @@ function collect(value, out) {
     }
 }
 
-/**
- * The templates and sources `value` uses, those of the templates it uses included
- * (`templates`: id → template data). { templates: Set, sources: Set }
- */
 export function usesOf(value, templates = {}) {
   const out = { templates: new Set(), sources: new Set() };
   collect(value, out);
@@ -40,10 +25,6 @@ export function usesOf(value, templates = {}) {
   return out;
 }
 
-/**
- * The ids of `doc`'s sections (a page's or the footer's data) that use any of `templates` or
- * `sources` (ids). `all`: every template, id → its data (for templates used by templates).
- */
 export function sectionsUsing(doc, { templates = [], sources = [] } = {}, all = {}) {
   const t = new Set(templates);
   const s = new Set(sources);

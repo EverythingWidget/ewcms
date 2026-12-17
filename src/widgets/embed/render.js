@@ -1,9 +1,3 @@
-/**
- * The shared Map / Video / Embed frame: one lazy iframe, sized from the widget's
- * `aspect` (Layout Size) or, on Auto, the parsed ratio (an iframe's width/height,
- * else 16:9). Empty or invalid: a short empty state in the editor, nothing on
- * the published page (skipPublic on each type).
- */
 import { html, esc, editable } from '../../render/helpers.js';
 import { t } from '../../render/strings.js';
 import { parseEmbed, embedValue } from './parse.js';
@@ -11,7 +5,7 @@ import { parseEmbed, embedValue } from './parse.js';
 const ALLOW =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
 
-/** CSS `aspect-ratio` from a stored `16:9` (or `16 / 9`) value, clamped to 1:8 … 8:1. */
+// Clamped so a stored aspect cannot reserve a huge box.
 export function cssRatio(aspect) {
   const s = String(aspect || '').trim();
   const m = s.match(/^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/);
@@ -24,7 +18,6 @@ export function cssRatio(aspect) {
   return `${m[1]} / ${m[2]}`;
 }
 
-/** Shared render for the three presets. `type` is the widget's type. */
 export function renderEmbed(type, emptyLine, data, ctx, _widget) {
   const parsed = parseEmbed(type, embedValue(type, data));
   if (!parsed.ok || parsed.empty) {
@@ -47,7 +40,6 @@ export function renderEmbed(type, emptyLine, data, ctx, _widget) {
   </div>`;
 }
 
-/** Leave an empty or invalid embed out of the published page (like an empty Image's box). */
 export function skipPublicEmbed(type, data) {
   return isEmptyOrInvalid(type, embedValue(type, data));
 }

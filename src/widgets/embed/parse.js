@@ -1,9 +1,3 @@
-/**
- * Parse a Map, Video or Embed widget's value: one mechanism, three presets (the type
- * picks the parser). Empty is empty, not invalid. Invalid: the editor shows a Hint,
- * the published page leaves the widget out. Failures carry a `code` so check can
- * branch without matching the human error text.
- */
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const VIMEO_ID = /^\d+$/;
 const VIMEO_HASH = /^[A-Za-z0-9]+$/;
@@ -19,28 +13,20 @@ const YT_HOSTS = new Set([
   'www.youtube-nocookie.com',
 ]);
 
-/** The stored JSON key for each preset's value (Image keeps `src`). Video is `url`, not
- * `link`: a widget's top-level `link` is reserved for layout (layout.base.link). */
+// `url`, not `link`: a widget's top-level `link` is the layout link.
 export const EMBED_KEYS = Object.freeze({ map: 'address', video: 'url', embed: 'code' });
 
-/** The value the parser and renderer read from a widget's data. */
 export function embedValue(type, data) {
   const key = EMBED_KEYS[type];
   return key ? data?.[key] : undefined;
 }
 
-/**
- * @typedef {{ ok: true, empty: true } | { ok: true, url: string, titleKey?: string, title?: string, ratio?: string, start?: number } | { ok: false, code: string, error: string }} Parsed
- */
-
-/** A Video, Map or Embed value. `type` is `video` | `map` | `embed`. */
 export function parseEmbed(type, value) {
   if (type === 'video') return parseVideo(value);
   if (type === 'map') return parseMap(value);
   return parseHtmlOrUrl(value);
 }
 
-/** True when this value should not appear on the published page (empty or invalid). */
 export function isEmbedEmpty(type, value) {
   const r = parseEmbed(type, value);
   return !r.ok || r.empty === true;
@@ -142,12 +128,15 @@ function parseMapPaste(s) {
   }
   if (!isMapsUrl(u)) return fail('invalid', "This isn't an address or a Google Maps link.");
   const ratio = ratioOf(iframe.attrs.width, iframe.attrs.height) || '16:9';
-  // Google's own Embed-a-map URL: use the src as written.
-  if (u.pathname.includes('/maps/embed') || u.searchParams.has('pb')) {
-    const url = u.protocol === 'http:' ? `https:${u.href.slice(u.protocol.length)}` : u.href;
-    return { ok: true, url, titleKey: 'embed.map', ratio };
-  }
+  const embedSrc = googleEmbedSrc(u);
+  if (embedSrc) return { ok: true, url: embedSrc, titleKey: 'embed.map', ratio };
   return parseMap(href);
+}
+
+// Google's embed URL (/maps/embed, or a pb= parameter) is used as written.
+function googleEmbedSrc(u) {
+  if (!u.pathname.includes('/maps/embed') && !u.searchParams.has('pb')) return '';
+  return u.protocol === 'http:' ? `https:${u.href.slice(u.protocol.length)}` : u.href;
 }
 
 function parsePastedHtml(s) {
@@ -161,7 +150,6 @@ function parsePastedHtml(s) {
     .replace(/<blockquote\b[\s\S]*?<\/blockquote>/i, '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .trim();
-  // leftover tags (besides a wrapping blockquote already stripped) are unknown
   if (/<[a-z][\s\S]*>/i.test(rest)) {
     return fail('invalid', "This isn't an iframe, pasted HTML, or a page URL.");
   }
@@ -176,7 +164,6 @@ function parsePastedHtml(s) {
   return { ok: true, url, title, titleKey: 'embed.embed', ratio };
 }
 
-/** Prepend https:// to a bare youtube.com / vimeo.com / youtu.be link. */
 function withHttps(s) {
   if (/^https?:\/\//i.test(s)) return s;
   if (/^\/\//.test(s)) return `https:${s}`;
@@ -190,9 +177,6 @@ function withHttps(s) {
   return s;
 }
 
-/**
- * @returns {'' | 'playlist' | 'channel' | { id: string, list?: string }}
- */
 function youtubeKind(host, u) {
   if (!YT_HOSTS.has(host)) return '';
   const path = u.pathname.replace(/\/+$/, '');
@@ -206,10 +190,9 @@ function youtubeKind(host, u) {
     return '';
   }
 
-  if (parts[0] === 'playlist' || (list && !(v && YT_ID.test(v)) && !parts.some((p) => p === 'embed' || p === 'shorts' || p === 'live' || p === 'v'))) {
-    // a watch or embed URL with v= is a video (list is kept); playlist-only is not
-    if (!(v && YT_ID.test(v))) return 'playlist';
-  }
+  const hasVideoId = v && YT_ID.test(v);
+  const embedPath = parts.some((p) => p === 'embed' || p === 'shorts' || p === 'live' || p === 'v');
+  if (!hasVideoId && (parts[0] === 'playlist' || (list && !embedPath))) return 'playlist';
   if (
     parts[0] === 'channel' ||
     parts[0] === 'c' ||
@@ -239,7 +222,7 @@ function vimeoOf(host, u) {
     if (id && VIMEO_ID.test(id)) return { id, hash: VIMEO_HASH.test(hParam) ? hParam : '' };
     return null;
   }
-  // vimeo.com/channels/<name>/<id> — a video on a channel
+  // vimeo.com/channels/<name>/<id> is a video on that channel.
   if (parts[0] === 'channels') {
     const id = parts.find((p, i) => i > 0 && VIMEO_ID.test(p));
     if (id) return { id, hash: VIMEO_HASH.test(hParam) ? hParam : '' };
@@ -279,7 +262,7 @@ function mapsQuery(s) {
   if (search) return decodeURIComponent(search[1].replace(/\+/g, ' '));
   const at = u.pathname.match(/\/maps\/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
   if (at) return `${at[1]},${at[2]}`;
-  // a short link (maps.app.goo.gl / goo.gl/maps): the URL itself as q
+  // No place, search or coordinates in the path (a short link): the URL itself is the query.
   return s;
 }
 
@@ -313,14 +296,16 @@ function attrsOf(s) {
   return out;
 }
 
-/** Width:height, clamped to 1:8 … 8:1 so a wild paste cannot reserve a huge box. */
+const MAX_EMBED_RATIO = 8;
+
+// Clamped so a pasted width and height cannot reserve a huge box.
 export function ratioOf(w, h) {
   const width = Number(w);
   const height = Number(h);
   if (!width || !height || !Number.isFinite(width) || !Number.isFinite(height)) return '';
   const r = width / height;
-  if (r > 8) return '8:1';
-  if (r < 1 / 8) return '1:8';
+  if (r > MAX_EMBED_RATIO) return `${MAX_EMBED_RATIO}:1`;
+  if (r < 1 / MAX_EMBED_RATIO) return `1:${MAX_EMBED_RATIO}`;
   return `${width}:${height}`;
 }
 

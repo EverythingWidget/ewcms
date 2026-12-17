@@ -1,24 +1,3 @@
-/**
- * The List's Carousel arrangement: config.arrangement "carousel" shows its items one
- * at a time in a fixed slide box, with a counter, thumbnails, arrows and the slide's credit.
- *
- *   "config": { "arrangement": "carousel", "counter": true, "thumbnails": "images",
- *               "arrows": true, "credit": true, "slideRatio": "auto", "alsoGrid": true,
- *               "deepLink": true }
- *
- * counter     true (default) | false   "01 / 08", announced (aria-live polite)
- * thumbnails  "images" (default) | "numbers" | "none"   a strip of buttons to each slide
- * arrows      true (default) | false   previous / next buttons on the slide box
- * credit      true (default) | false   the slide's {credit} under the box ({creditUrl} its link)
- * slideRatio  "auto" (default: the tallest slide's image, so the box never changes height) |
- *             "4/5" | "3/2" | "16/9"; each image fits in it
- * alsoGrid    false (default) | true   a Carousel / Grid switch (the grid: columns, gap)
- * deepLink    false (default) | true   "#3" in the page URL opens slide 3; moving updates it
- *
- * Keys (./client.js) only while the carousel has focus: ← → one slide, Home / End, G the grid.
- * Swipe and the wheel (one step per gesture) too. Slides that aren't shown are inert; reduced
- * motion: no fade. The grid and the carousel are both rendered: switching moves nothing else.
- */
 import { esc, img, pad, ratio } from '../../render/helpers.js';
 import { isSafeHref } from '../../render/hrefs.js';
 import { isObject } from '../../render/is.js';
@@ -35,7 +14,6 @@ export const CAROUSEL = {
 export const CAROUSEL_KEYS = Object.keys(CAROUSEL);
 export const ARRANGEMENTS = ['grid', 'carousel'];
 
-/** The carousel settings of a List's config, each its value or its default. */
 export function carouselOf(config) {
   const c = isObject(config) ? config : {};
   return Object.fromEntries(
@@ -43,7 +21,6 @@ export function carouselOf(config) {
   );
 }
 
-/** Problems with a List's arrangement and carousel settings (at: "config"). */
 export function carouselProblems(config, at = 'config') {
   const out = [];
   const c = isObject(config) ? config : {};
@@ -63,7 +40,6 @@ export function carouselProblems(config, at = 'config') {
   return out;
 }
 
-/** The slide box's ratio: a fixed one, or the tallest of the items' images (width / height). */
 export function slideRatioOf(ctx, setting, items) {
   if (setting !== 'auto') return setting.replace('/', ' / ');
   const rs = items
@@ -72,15 +48,10 @@ export function slideRatioOf(ctx, setting, items) {
   return rs.length ? Math.min(...rs).toFixed(4) : '4 / 5';
 }
 
-/**
- * The carousel's markup: `slides` each item's rendered markup, `items` the items (their
- * {image}, {credit}, {creditUrl}), `grid` the same items as the grid ('' without alsoGrid).
- */
 export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
   const n = slides.length;
   const ratioCss = slideRatioOf(ctx, set.slideRatio, items);
   const credit = (it) => String(it?.credit ?? '');
-  // a credit link is a URL from images.json: an unsafe one (javascript:, …) is no link
   const creditUrl = (it) => {
     const url = String(it?.creditUrl ?? '');
     return url && isSafeHref(url) ? url : '';
@@ -121,10 +92,6 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
   );
 }
 
-/**
- * A List's config with Arrangement `value`: Grid drops the carousel settings, Carousel drops
- * Click to enlarge (each refused with the other).
- */
 export function withArrangement(config, value) {
   const next = { ...(isObject(config) ? config : {}), arrangement: value };
   if (value !== 'carousel') for (const k of CAROUSEL_KEYS) delete next[k];

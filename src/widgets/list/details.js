@@ -1,9 +1,3 @@
-/**
- * Summary and details (the "details" widget, template-only): an item that opens. The item's own
- * template is its summary (always shown); the "details" widget sits on it where its +/× goes and
- * names the template of the details shown below once opened. Its config, keyboard and
- * accessibility, and the open transition: docs/list-widget.md (Summary and details).
- */
 import { isObject } from '../../render/is.js';
 import { isTemplateId } from '../../render/files.js';
 import { itemWidgets } from './item-grid.js';
@@ -14,21 +8,14 @@ export const DETAILS_KEYS = ['template', 'several', 'icon', 'screenReaderName', 
 export const ICONS = ['plus', 'none'];
 export const OPENS = ['none', 'first'];
 
-/**
- * Its type in the editor: template-only (not a page widget; the List renders it). The editor
- * looks it up with widgetType() (../index.js); it is not in WIDGET_TYPES, so Add widget on a
- * page does not offer it.
- */
 export const details = {
   type: 'details',
   label: 'Summary and details',
   icon: 'plus-minus',
   line: 'An item that opens, with its details below',
   sketch: 'details',
-  // the Add widget dialog's drawing of it (WidgetsDialog.svelte): grey shapes, classes there
   drawing: ['width-70 height-8', 'pill'],
   templateOnly: true,
-  // opening, its icon and the details' template change the item's HTML
   renderOnChange: [
     'config.template',
     'config.several',
@@ -36,13 +23,9 @@ export const details = {
     'config.screenReaderName',
     'config.open',
   ],
-  // one per item template; not offered in a template that already sits inside another List
   onePerTemplate: true,
   noNesting: true,
-  // adding it turns off Whole item clickable (the item is the summary, not a link)
   clearsClickable: true,
-  // in an item template (the Template editor): the details' template and how they open
-  // ewcms check on a template (src/render/validate.js): its own check, and only these keys
   check: (w, at) => detailsWidgetProblems(w, at),
   inTemplate: {
     keys: ['id', 'type', 'role', 'layout', 'layer', 'size', 'aspect', 'config'],
@@ -95,16 +78,13 @@ export const details = {
   },
 };
 
-/** The template's "details" widget, or null. */
 export const detailsOf = (tpl) => itemWidgets(tpl).find((w) => w?.type === 'details') || null;
 
-/** The +/× markup: two bars, a + that turns into × when open (CSS); '' for icon "none". */
 export const toggleHtml = (w) =>
   w?.config?.icon === 'none'
     ? ''
     : `<div class="li__w li__toggle" aria-hidden="true"><i></i><i></i></div>`;
 
-/** A screen reader name's text from the item ("" when none): a text, or segments ([{ "t" }, { "property", "format"? }]). */
 export function nameOf(segments, item) {
   if (typeof segments === 'string') return segments;
   if (!Array.isArray(segments)) return '';
@@ -120,7 +100,6 @@ export function nameOf(segments, item) {
     .trim();
 }
 
-/** One item's summary and details. */
 export function opensHtml(id, summary, details, open, name = '') {
   const label = name ? ` aria-label="${esc(name)}"` : '';
   return (
@@ -133,7 +112,6 @@ export function opensHtml(id, summary, details, open, name = '') {
 
 const isSegments = (v) => Array.isArray(v) && v.every((p) => typeof p === 'string' || isObject(p));
 
-/** A "details" widget's own problems (its config), at `at`. */
 export function detailsWidgetProblems(w, at) {
   const out = [];
   const c = w.config;
@@ -163,7 +141,6 @@ export function detailsWidgetProblems(w, at) {
   return out;
 }
 
-/** Problems of one template with a "details" widget ([] when fine). */
 export function detailsProblems(d) {
   const out = [];
   const ws = itemWidgets(d);
@@ -192,7 +169,6 @@ const hasSegments = (v) =>
       ? Object.values(v).some(hasSegments)
       : false;
 
-/** Can Hide leave this summary widget out (it shows a property, or needs one)? */
 const canHide = (w) =>
   !(w?.type === 'details' && w.config?.icon !== 'none') &&
   w?.config?.missing !== 'show' &&
@@ -200,10 +176,6 @@ const canHide = (w) =>
     hasSegments(w) ||
     (Array.isArray(w?.config?.needs) && w.config.needs.length > 0));
 
-/**
- * Across the templates ({ level, message }): each details' template exists and holds no
- * "details"; a warning when every summary widget can be hidden (nothing to click).
- */
 export function detailsWarnings(templates = {}) {
   const out = [];
   for (const [id, tpl] of Object.entries(templates || {})) {
