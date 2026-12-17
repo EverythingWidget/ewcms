@@ -32,6 +32,8 @@ before(async () => {
   } catch (e) {
     if (e.code !== 'EEXIST') throw e;
   }
+  Object.assign(globalThis, { innerWidth: 1440, innerHeight: 900 });
+  globalThis.CSS ??= { escape: (v) => String(v) };
   globalThis.matchMedia ??= () => ({
     matches: true,
     addEventListener() {},
@@ -88,7 +90,7 @@ function theme(element) {
 }
 
 function animations(mode) {
-  ui.sections['curtain:advanced'] = true;
+  ui.sections['curtain:steps'] = true;
   ui.sections['animations:motion'] = true;
   const l = { ...live(), get: (file, ptr) => (ptr === '/transitions/page' ? { mode } : undefined) };
   return show(AnimationsPanel, { live: l, bridge: bridge(), actions: {} });
@@ -102,14 +104,19 @@ function visibleText(target) {
 
 const squash = (s) => s.replace(/\s+/g, ' ').trim();
 
-function controlsOf(target, label, nth = 0) {
-  const fields = [...target.querySelectorAll('.field')].filter((f) => {
+function fieldsOf(target, label) {
+  return [...target.querySelectorAll('.field')].filter((f) => {
     const l = f.querySelector('.field__label')?.cloneNode(true);
     if (!l) return false;
     for (const h of l.querySelectorAll('.info-help, .info-help__describedby')) h.remove();
     return squash(l.textContent) === label;
   });
-  const field = fields[nth];
+}
+
+function controlsOf(target, label, nth = 0) {
+  const fields = fieldsOf(target, label);
+  const field =
+    fields[nth] ?? (target === document.body ? undefined : fieldsOf(document.body, label)[nth]);
   assert.ok(field, `no field labelled ${label}`);
   const controls = [...field.querySelectorAll('[aria-describedby]')];
   return controls.length ? controls : [field];

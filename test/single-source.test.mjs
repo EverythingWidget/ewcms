@@ -255,7 +255,6 @@ const RAW_BUTTON_ALLOW = {
   'dialogs/WidgetsDialog.svelte': 'widget-type picker tiles',
   'sources/SourceField.svelte': 'the field trigger, like Select’s combobox',
   'animations/EntranceCurtainTimeline.svelte': 'the timeline drag handle',
-  'animations/EntranceCurtain.svelte': 'the disclosure toggle, like Collapsible',
   'content/PageHead.svelte': 'crumbs and the preview picker (unique typography chrome, not a generic action)',
   'dialogs/ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
   'shell/Breadcrumb.svelte': 'breadcrumb path links, same crumb chrome as PageHead',

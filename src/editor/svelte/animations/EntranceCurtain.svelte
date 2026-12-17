@@ -7,6 +7,9 @@
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
+  import ListItemRow from '../controls/ListItemRow.svelte';
+  import SettingsPopup from '../controls/SettingsPopup.svelte';
+  import { createPopup } from '../../widget-popup.js';
 
   let { live, bridge, gsap } = $props();
 
@@ -23,12 +26,18 @@
   const value = (rel) => live.read(() => edit.shown(rel));
   const changed = (rel) => rel !== '/stay' && live.changed(edit.file, edit.base + rel);
 
-  const advanced = $derived(ui.sections['curtain:advanced'] ?? false);
-  const advancedId = $props.id();
+  const STEPS_ID = 'curtain:steps';
+  const popup = createPopup();
+  const stepsOpen = $derived(ui.sections[STEPS_ID] ?? false);
+  const toggleSteps = () => (ui.sections[STEPS_ID] = !stepsOpen);
+  const closeSteps = () => (ui.sections[STEPS_ID] = false);
+  const rowEl = () =>
+    document.querySelector(`[data-popup-source="${STEPS_ID}"]`)?.querySelector('.list-item-row') ??
+    null;
 </script>
 
 <h3 class="grp__title">Curtain <InfoHelp label="About Curtain" help="curtain" /></h3>
-<div class="entrance-curtain__box">
+<div class="entrance-curtain__fields">
   <Field label="Total duration (s)" unsaved={changed('/total')}>
     {#snippet actions()}
       <Button
@@ -65,19 +74,32 @@
     />
   </Field>
 
-  <div class="entrance-curtain__advanced">
-    <button
-      type="button"
-      class="entrance-curtain__toggle"
-      aria-expanded={advanced}
-      aria-controls="{advancedId}-advanced"
-      onclick={() => (ui.sections['curtain:advanced'] = !advanced)}
-    >
-      <i class="fa-solid fa-chevron-right entrance-curtain__caret" aria-hidden="true"></i>
-      Advanced
-    </button>
-    <InfoHelp label="About Advanced" help="curtainSteps" />
-    <div class="entrance-curtain__advanced-body" id="{advancedId}-advanced" hidden={!advanced}>
+  <div class="entrance-curtain__steps" data-popup-source={STEPS_ID}>
+    <ListItemRow
+      icon="sliders"
+      name="Step timings"
+      meta={`8 steps · ${individual ? 'individual eases' : 'shared ease'}`}
+      go
+      selected={stepsOpen}
+      aria-expanded={stepsOpen}
+      onclick={toggleSteps}
+    />
+  </div>
+</div>
+
+{#if stepsOpen}
+  <SettingsPopup
+    tone="section"
+    id={STEPS_ID}
+    title="Step timings"
+    icon="sliders"
+    showLocate={false}
+    {popup}
+    onclose={closeSteps}
+    card={rowEl}
+  >
+    <div class="entrance-curtain__steps-body">
+      <InfoHelp label="About Step timings" help="curtainSteps" />
       {#each CURTAIN_ROWS as row (row.label)}
         {#if row.pair}
           {@const ease = row.pair + '/ease'}
@@ -128,71 +150,17 @@
         {/if}
       {/each}
     </div>
-  </div>
-</div>
+  </SettingsPopup>
+{/if}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .entrance-curtain__box {
-    position: relative;
-    padding: var(--space-2) 0 0;
-    border-radius: var(--radius-lg);
-    @include surface(var(--c-card), $quiet: 45%);
-    background: var(--c-card);
+  .entrance-curtain__fields {
     @include stack(var(--space-3));
-
-    > :global(:not(.entrance-curtain__advanced)) {
-      padding-inline: var(--space-2);
-    }
   }
 
-  .entrance-curtain__advanced {
-    margin: 0;
-    padding: 0;
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-    background: var(--black-a18);
-  }
-
-  .entrance-curtain__toggle {
-    display: block;
-    width: 100%;
-    padding: var(--space-3);
-    border: 0;
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-    background: none;
-    font: inherit;
-    @include muted;
-    line-height: var(--lh-16);
-    letter-spacing: var(--ls-04);
-    text-align: left;
-    cursor: pointer;
-    user-select: none;
-
-    &[aria-expanded='true'] {
-      margin-bottom: var(--space-2);
-      color: var(--c-text);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  .entrance-curtain__caret {
-    width: 1em;
-    margin-right: var(--space-1);
-    color: var(--c-text-faint);
-    font-size: 0.95em;
-    transition: rotate var(--dur-fast);
-
-    [aria-expanded='true'] > & {
-      rotate: 90deg;
-    }
-  }
-
-  .entrance-curtain__advanced-body {
+  .entrance-curtain__steps-body {
     @include stack(var(--space-2));
-    padding: 0 var(--space-3) var(--space-3);
   }
 </style>

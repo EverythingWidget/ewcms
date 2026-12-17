@@ -588,7 +588,8 @@ dialog.dialog__box {
   line-height: 1.05;
 }
 
-.entrance-curtain {
+.entrance-curtain,
+.entrance-curtain__steps-body {
   .field__input {
     box-sizing: border-box;
     height: var(--size-control);
@@ -640,11 +641,13 @@ dialog.dialog__box {
   opacity: var(--o-dim);
 }
 
-.entrance-curtain .field.is-ease-inactive .ease {
+.entrance-curtain .field.is-ease-inactive .ease,
+.entrance-curtain__steps-body .field.is-ease-inactive .ease {
   opacity: var(--o-dim);
 }
 
-.entrance-curtain .field.is-ease-inactive .ease__toggle {
+.entrance-curtain .field.is-ease-inactive .ease__toggle,
+.entrance-curtain__steps-body .field.is-ease-inactive .ease__toggle {
   cursor: pointer;
 }
 
