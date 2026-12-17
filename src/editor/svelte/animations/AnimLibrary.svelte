@@ -6,8 +6,16 @@
   import { ui } from '../state/ui.svelte.js';
   import { animationOf, layerPtr, animationModel } from './motion.js';
   import Hint from '../controls/Hint.svelte';
+  import Form from '../fields/Form.svelte';
+  import { readFormSchema } from '../../forms/schema.js';
+  import animationForm from '../../forms/animation.form.schema.json';
 
   let { live, bridge, cfg, items, sections = [], gsap } = $props();
+
+  // one library animation is an inline form on the one Form, from its declared schema; its bespoke
+  // fields are the children, so it saves the same animations.json as before (#175 Part 4d). The
+  // place (at=animations, ui.library.name) tells the form in the URL, so the Form is transient.
+  const SCHEMA = readFormSchema(animationForm);
 
   let root = $state();
   const names = $derived(Object.keys(cfg.animations));
@@ -63,38 +71,41 @@
       {/each}
     </ul>
   {:else}
-    <div class="anim-library__info">
-      <Hint flush class="anim-library__text">
-        Type {m.type}. Used by {count(uses.length, 'widget or element', 'widgets or elements')} on this
-        page and by {targets(name).join(', ') || 'no data-anim name'} on the site. Widgets, elements and
-        names can set their own timing only.
-      </Hint>
-      <Button
-        icon="play"
-        title="Play the page’s animations again"
-        disabled={!uses.length}
-        onclick={replay}
-      >
-        Replay
-      </Button>
-    </div>
-    {#key name}
-      <MotionGroups
-        {live}
-        {gsap}
-        {m}
-        scope="animation"
-        ptr={layerPtr(m, null, 'animation')}
-        key="library"
-      />
-    {/key}
+    <Form schema={SCHEMA} {live} at="animations" transient>
+      <div class="anim-library__info">
+        <Hint flush class="anim-library__text">
+          Type {m.type}. Used by {count(uses.length, 'widget or element', 'widgets or elements')} on this
+          page and by {targets(name).join(', ') || 'no data-anim name'} on the site. Widgets, elements
+          and names can set their own timing only.
+        </Hint>
+        <Button
+          icon="play"
+          title="Play the page’s animations again"
+          disabled={!uses.length}
+          onclick={replay}
+        >
+          Replay
+        </Button>
+      </div>
+      {#key name}
+        <MotionGroups
+          {live}
+          {gsap}
+          {m}
+          scope="animation"
+          ptr={layerPtr(m, null, 'animation')}
+          key="library"
+        />
+      {/key}
+    </Form>
   {/if}
 </div>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .anim-library {
+  .anim-library,
+  .anim-library > :global(.form) {
     @include stack(var(--space-3));
   }
 

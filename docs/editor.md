@@ -202,7 +202,7 @@ is `at=page&form=pag-<id>/style`, `dialog=page-settings` is `form=pag-<id>` (the
 | `theme` | with `form=color`, `typography` or `layout`: Color, Typography or Layout (Typography's preview is the path `/__type/`); alone the Areas list (Theme is a heading there, not a screen) |
 | `templates` | that area |
 | `site-settings` | an old link: the Areas list, with Site settings open over it (`form=site-settings/general`) |
-| `animations`, `animations/<name>` | Animations, with that library animation open |
+| `animations` | Animations (with `form=animation/<name>`: that library animation, inline; old `animations/<name>` links still open it) |
 
 | `dialog` | Opens |
 |---|---|
@@ -241,15 +241,15 @@ synced section editors: that fixture has no templates or synced sections.
 | Header › Menu / Elements / Style | `&at=header&form=header/menu`, `&at=header&form=header/elements`, `&at=header&form=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
 | Footer | `&at=footer` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/sections/SectionsList.svelte` |
 | Theme (a main menu heading, not a screen: `theme` alone opens the Areas list) | none | `src/editor/svelte/theme/ThemePanel.svelte` |
-| Color | `&at=theme&form=color` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
-| Typography | `&at=theme&form=typography` | `src/editor/svelte/theme/ThemePanel.svelte` |
-| Layout | `&at=theme&form=layout` | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Color | `&at=theme&form=color` | `src/editor/forms/color.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
+| Typography | `&at=theme&form=typography` | `src/editor/forms/typography.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte` |
+| Layout | `&at=theme&form=layout` | `src/editor/forms/layout.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte` |
 | Typography › Preview | path `/__type/?edit&at=theme&form=typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
 | Templates | `&at=templates` | `src/editor/svelte/templates/TemplatesPanel.svelte`, `src/editor/svelte/content/PagesList.svelte` |
 | Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/templates/TemplatePanel.svelte`, `src/editor/svelte/templates/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |
 | Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/content/ContentPanel.svelte`, `src/render/synced-preview.js` |
 | Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/svelte/animations/MotionSettings.svelte`, `src/editor/svelte/animations/EntranceCard.svelte` |
-| Animations › library animation | `&at=animations/<name>` (e.g. `fade-up`) | `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
+| Animations › library animation | `&at=animations&form=animation/fade-up` (`animation/<name>`; old `&at=animations/<name>` links still open it) | `src/editor/forms/animation.form.schema.json`, `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
 | Site settings dialog | `&form=site-settings/general`, `&form=site-settings/<tab>` (tabs `general`, `seo`, `forms`, `redirects`, `images`, `cookies`, `custom-code`; it opens over the place, so `at` stays the place under it; old `&at=site-settings` links still open it) | `src/editor/forms/site-settings.form.schema.json`, `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
 | Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
 | Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
@@ -321,6 +321,7 @@ If the thing has an id, its form uses that id. Source items and media images are
 | Template settings | `tpl-pers` | `dialog` |
 | Synced section settings (reserved: no such dialog yet; it gets its own ticket) | `sy-…` | `dialog` |
 | Source item | `source/people/noor-vermeer` (not the item id alone) | `inline` |
+| Library animation | `animation/fade-up` (by its name in `animations.json`) | `inline`, inside Animations |
 | Media image | `media/<key>` | |
 
 Opening Media itself stays `at=media`.

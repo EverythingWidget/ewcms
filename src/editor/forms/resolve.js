@@ -10,6 +10,7 @@
  *   mn-…, tpl-…, sy-…            a menu item, an item template, a synced section
  *   typography (color, layout, site-settings[/<tab>], animations, header[/menu|elements|style],
  *               add-page, publish, about)                  a named form
+ *   animation/<name>             a library animation, inline inside Animations (#175 Part 4d)
  *   source/<source>/<item>[/<field>]    a source item (old links: sources/…)
  *   source/<source>/properties   that source's Properties tab (#175 Part 4c)
  *   media/<key>                  a media image; the key is everything after "media/" (it may
@@ -28,6 +29,7 @@ import color from './color.form.schema.json';
 import typography from './typography.form.schema.json';
 import layout from './layout.form.schema.json';
 import sourceProperties from './source-properties.form.schema.json';
+import animation from './animation.form.schema.json';
 
 const NAMED = {
   // Theme's named forms are inline in the Theme panel, from their declared schemas (#175 Part 4b)
@@ -185,6 +187,20 @@ export function resolveForm(value, opts = {}) {
       '',
       field,
     );
+  }
+  // a library animation: animation/<name>, inline inside Animations, from its declared schema
+  if (head === animation.id) {
+    const [, name = '', ...more] = parts.map(decode);
+    const library = files[animation.save]?.animations;
+    if (!name || more.length || (library && !Object.hasOwn(library, name))) return null;
+    return {
+      ...schema(animation.id, animation.title, {
+        save: animation.save,
+        surface: animation.surface,
+      }),
+      form: animation.id,
+      target: { kind: 'animation', name },
+    };
   }
   if (parts.length > 3) return null;
   const rest = parts.slice(1).map(decode);

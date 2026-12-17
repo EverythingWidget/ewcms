@@ -176,7 +176,6 @@ test('a bad at opens the Areas list with an error toast; old tab= and view= link
 
 test('moving updates the URL, and the path follows the page', async () => {
   await open('/x/?edit');
-  const at = () => url.searchParams.get('at');
   const go = (changes) => {
     Object.assign(ui, changes);
     writeUrl();
@@ -202,8 +201,8 @@ test('moving updates the URL, and the path follows the page', async () => {
   assert.equal(go({}), '?edit&at=header&form=header/elements');
   assert.equal(go({ panel: 'animations', mode: 'browse' }), '?edit&at=animations');
   ui.library = { name: 'fade up' };
-  writeUrl();
-  assert.equal(at(), 'animations/fade%20up');
+  // a library animation is its inline form under at=animations (#175 Part 4d)
+  assert.equal(go({}), '?edit&at=animations&form=animation/fade%20up');
   assert.equal(go({ panel: 'areas' }), '?edit');
 });
 

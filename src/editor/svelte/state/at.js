@@ -98,7 +98,8 @@ export function hostOf(form, areas = AREAS) {
   const area = withAt(areas).find((a) => a.at.forms && Object.hasOwn(a.at.forms, key));
   if (!area) return null;
   const { at } = area;
-  const sub = at.forms[key] || form.tab || '';
+  const named = at.forms[key];
+  const sub = (typeof named === 'function' ? named(form) : named) || form.tab || '';
   return { panel: area.id, edit: !!area.part || !!at.edit, sub: sub === at.start ? '' : sub };
 }
 

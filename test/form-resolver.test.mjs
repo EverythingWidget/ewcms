@@ -166,3 +166,17 @@ test('#175 Part 4c: source/<source>/properties is that source’s Properties for
   const ns = (await import('../src/editor/forms/new-source.form.schema.json')).default;
   assert.deepEqual(formSchemaProblems(ns), []);
 });
+
+test('#175 Part 4d: a library animation is an inline animations.json form from its declared schema', async () => {
+  const declared = (await import('../src/editor/forms/animation.form.schema.json')).default;
+  assert.deepEqual(formSchemaProblems(declared), []);
+  const s = readFormSchema(declared);
+  const content = { 'animations.json': { animations: { 'fade-up': {}, 'a b/c': {} } } };
+  const f = resolveForm('animation/fade-up', { content });
+  assert.equal(f.form, 'animation');
+  assert.deepEqual([f.title, f.save, f.surface], [s.title, 'animations.json', 'inline']);
+  assert.deepEqual(f.target, { kind: 'animation', name: 'fade-up' });
+  assert.equal(resolveForm('animation/a%20b%2Fc', { content }).target.name, 'a b/c');
+  assert.equal(resolveForm('animation/nope', { content }), null, 'not in the library');
+  assert.equal(resolveForm('animation', { content }), null, 'no name');
+});

@@ -9,7 +9,8 @@ export const COMING_SOON = 'Coming soon';
 //   start  the sub-place shown when `at` names none (never written), free: any one name (a library animation)
 //   subOnly  only its sub-places are places: the name alone opens the Areas list (`theme`)
 //   forms  the inline forms drawn in it (#174): a named form's name or a form's target kind, to
-//          the sub-place it shows ('' for the form's own tab); a loaded `form` moves `at` here
+//          the sub-place it shows ('' for the form's own tab, or (form) => sub: a library
+//          animation's name); a loaded `form` moves `at` here
 //   form   (sub, ui) the `form` a sub-place is told as (#174, Part 3): written in its place, so
 //          `at` is the area alone (`at=theme&form=color`); '' for a sub-place that is no form
 //   dialog the dialog that draws the area (dialogs.svelte.js URL_DIALOGS): Media and Sources are
@@ -59,7 +60,14 @@ export const AREAS = [
     label: 'Animations',
     icon: 'play',
     subtitle: () => 'Timing, library and page entrance',
-    at: { name: 'animations', field: 'library.name', free: true, forms: { animations: '' } },
+    at: {
+      name: 'animations',
+      field: 'library.name',
+      free: true,
+      // one library animation is its own inline form (animation/<name>, #175 Part 4d); the list is no form
+      forms: { animations: '', animation: (form) => form.target.name },
+      form: (sub) => (sub ? 'animation/' + encodeURIComponent(sub) : ''),
+    },
     group: 'theme',
     status: 'ready',
     opens: { panel: () => import('./svelte/animations/AnimationsPanel.svelte') },
@@ -162,7 +170,12 @@ export const AREAS = [
     label: 'Sources',
     icon: 'database',
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
-    at: { name: 'sources', dialog: 'sources', free: true, forms: { 'source-item': '', 'source-properties': '' } },
+    at: {
+      name: 'sources',
+      dialog: 'sources',
+      free: true,
+      forms: { 'source-item': '', 'source-properties': '' },
+    },
     group: 'site',
     status: 'ready',
     opens: {

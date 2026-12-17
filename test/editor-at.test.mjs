@@ -445,6 +445,26 @@ test('Theme, Header and Page style/motion are written as at and form; a popup fo
   ui.form = '';
 });
 
+test('a library animation is an inline form under at=animations; old at=animations/<name> links still open it (#175 Part 4d)', () => {
+  const q = () => {
+    const p = new URLSearchParams();
+    writeAt(p, live);
+    return Object.fromEntries(p);
+  };
+  applyPlace(parseAt('animations/fade-up'));
+  assert.equal(ui.library.name, 'fade-up');
+  assert.deepEqual(q(), { at: 'animations', form: 'animation/fade-up' });
+  // a loaded form=animation/<name> opens Animations on that animation, written back the same
+  applyPlace(parseAt(''));
+  applyPlace(hostOf(resolveForm('animation/a%20b%2Fc')));
+  assert.equal(ui.panel, 'animations');
+  assert.equal(ui.library.name, 'a b/c');
+  assert.deepEqual(q(), { at: 'animations', form: 'animation/a%20b%2Fc' });
+  // the list of animations is no form
+  applyPlace(parseAt('animations'));
+  assert.deepEqual(q(), { at: 'animations' });
+});
+
 test('writeAt writes the open form next to the place; a closed form leaves no form param (#174)', () => {
   applyPlace({ panel: 'pages', edit: false, sub: '' });
   ui.form = 'wdg-ab7l/layout';
