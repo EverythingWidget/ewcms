@@ -27,7 +27,7 @@ test('a site with its own strings renders them; without, the English defaults', 
   const en = renderRoute(route, base).body;
   assert.match(en, />Skip to content</);
   assert.match(en, />Scroll</);
-  assert.match(en, />Menu</);
+  assert.match(en, /aria-label="Menu"/);
   assert.match(en, /data-open-label="Close"/);
   const nl = {
     ...base,

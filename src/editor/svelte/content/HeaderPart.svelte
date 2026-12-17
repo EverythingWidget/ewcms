@@ -22,6 +22,8 @@
   import Hint from '../controls/Hint.svelte';
   import RoleColorsPicker from '../fields/RoleColorsPicker.svelte';
   import { siteRoleColorsOf } from '../../../render/colors.js';
+  import SegmentedControl from '../controls/SegmentedControl.svelte';
+  import { phoneToggleOf } from '../../../render/shell/header.js';
 
   let { live, actions, tab = 'menu' } = $props();
 
@@ -246,6 +248,22 @@
     if (link) Object.assign(next, link);
     live.store.set(HEADER, '/cta', next, { source: 'panel' });
   }
+  const phoneToggle = $derived(phoneToggleOf({ phoneToggle: live.get(HEADER, '/phoneToggle') }));
+  const PHONE_MODES = [
+    { value: 'icon', text: 'Icon' },
+    { value: 'text', text: 'Text' },
+  ];
+  const PHONE_ICONS = [
+    { value: 'hamburger', text: 'Hamburger', icon: 'bars' },
+    { value: 'lines', text: 'Two lines', icon: 'grip-lines' },
+    { value: 'plus', text: 'Plus', icon: 'plus' },
+    { value: 'chevron', text: 'Arrow', icon: 'chevron-down' },
+  ];
+  function setPhoneToggle(key, value) {
+    const next = { ...(live.get(HEADER, '/phoneToggle') || {}), [key]: value };
+    live.store.set(HEADER, '/phoneToggle', next, { source: 'panel' });
+  }
+
 </script>
 
 {#snippet fields(entry, path)}
@@ -520,10 +538,30 @@
       />
     </div>
   </Collapsible>
-  <Collapsible key="header:labels" title="Labels">
+  <Collapsible key="header:labels" title="Phone menu">
     <div class="fields">
-      {@render label('menu', 'Menu button (phones)', 'Menu')}
-      {@render label('close', 'Close button (phones)', 'Close')}
+      <Field label="Phone menu button">
+        <SegmentedControl
+          label="Phone menu button"
+          options={PHONE_MODES}
+          value={phoneToggle.mode}
+          onchange={(v) => setPhoneToggle('mode', v)}
+        />
+      </Field>
+      {#if phoneToggle.mode === 'icon'}
+        <Field label="Icon">
+          <SegmentedControl
+            variant="icon"
+            label="Icon"
+            options={PHONE_ICONS}
+            value={phoneToggle.icon}
+            onchange={(v) => setPhoneToggle('icon', v)}
+          />
+        </Field>
+      {:else}
+        {@render label('menu', 'Menu button (phones)', 'Menu')}
+        {@render label('close', 'Close button (phones)', 'Close')}
+      {/if}
     </div>
   </Collapsible>
 {/if}

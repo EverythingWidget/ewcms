@@ -115,6 +115,13 @@ function setPhoneMenu(open, { focusToggle = false } = {}) {
     } else {
       textEl.textContent = label.dataset.closedText || CORE_STRINGS.header.menu;
     }
+  } else if (btn.hasAttribute('aria-label')) {
+    if (open) {
+      btn.dataset.closedLabel = btn.getAttribute('aria-label');
+      btn.setAttribute('aria-label', btn.dataset.openLabel || CORE_STRINGS.header.close);
+    } else {
+      btn.setAttribute('aria-label', btn.dataset.closedLabel || CORE_STRINGS.header.menu);
+    }
   }
   lockScroll(open);
   if (open) {

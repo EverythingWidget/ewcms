@@ -202,10 +202,22 @@ const HEADER_KEYS = [
   'logoSize',
   'cta',
   'socialIcons',
+  'phoneToggle',
   'roleColorsName',
   ...HEADER_ROW_KEYS,
   'menu',
 ];
+
+function phoneToggleProblems(pt) {
+  if (pt === undefined) return [];
+  if (!isObject(pt)) return [`"phoneToggle" must be an object, not ${typeOf(pt)}`];
+  const out = unknownKeyProblems(pt, ['mode', 'icon'], 'phoneToggle key');
+  const one = (key, allowed) =>
+    pt[key] === undefined || allowed.includes(pt[key])
+      ? []
+      : [`phoneToggle.${key} must be one of ${allowed.map((v) => `"${v}"`).join(', ')}`];
+  return [...out, ...one('mode', ['icon', 'text']), ...one('icon', ['hamburger', 'lines', 'plus', 'chevron'])];
+}
 
 function checkHeader(d) {
   const out = [
@@ -218,6 +230,7 @@ function checkHeader(d) {
           `"socialIcons" must be true or false (site.json "social" as icons after the menu's CTA), not ${typeOf(d.socialIcons)}`,
         ]),
   ];
+  out.push(...phoneToggleProblems(d.phoneToggle));
   out.push(...roleColorsProblems(d.roleColorsName));
   out.push(...checkHeaderRows(d));
   out.push(...checkMenu(d));

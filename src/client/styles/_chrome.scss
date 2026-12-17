@@ -305,6 +305,75 @@
   &[aria-expanded='true'] .menu-toggle__icon i:last-child {
     transform: translateY(-2.5px) rotate(-45deg);
   }
+
+  &__icon[data-icon='hamburger'] {
+    i:first-child {
+      top: 8px;
+    }
+
+    i:nth-child(2) {
+      top: 13px;
+    }
+
+    i:last-child {
+      top: 18px;
+    }
+  }
+
+  &[aria-expanded='true'] &__icon[data-icon='hamburger'] {
+    i:first-child {
+      transform: translateY(5px) rotate(45deg);
+    }
+
+    i:nth-child(2) {
+      opacity: 0;
+    }
+
+    i:last-child {
+      transform: translateY(-5px) rotate(-45deg);
+    }
+  }
+
+  &__icon[data-icon='plus'] {
+    transition: transform 0.5s var(--ease-out);
+
+    i:first-child,
+    i:last-child {
+      top: 13px;
+    }
+
+    i:last-child {
+      transform: rotate(90deg);
+    }
+  }
+
+  &[aria-expanded='true'] &__icon[data-icon='plus'] i:first-child {
+    transform: none;
+  }
+
+  &[aria-expanded='true'] &__icon[data-icon='plus'] {
+    transform: rotate(45deg);
+  }
+
+  &__icon[data-icon='chevron'] {
+    transition: transform 0.5s var(--ease-out);
+
+    i:first-child {
+      top: 14px;
+      right: 13px;
+      transform: rotate(40deg);
+    }
+
+    i:last-child {
+      top: 14px;
+      left: 13px;
+      transform: rotate(-40deg);
+    }
+  }
+
+  &[aria-expanded='true'] &__icon[data-icon='chevron'] {
+    transform: scaleY(-1);
+  }
 }
 
 @media (max-width: $bp-md) {

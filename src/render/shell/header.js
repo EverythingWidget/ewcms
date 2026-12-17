@@ -19,6 +19,7 @@ import {
 import { itemTitle, schemaOf } from '../schemas.js';
 import { HEADER, LANG_HEADER, STRINGS, contentPath } from '../files.js';
 import { t } from '../strings.js';
+import { isObject } from '../is.js';
 import { withRoleColors } from '../colors.js';
 import { menuOf, menuStyle } from '../header-menu.js';
 import { logoSizeStyle } from '../logo-size.js';
@@ -226,6 +227,28 @@ function menuItems(ctx) {
     );
 }
 
+const PHONE_ICONS = { hamburger: 3, lines: 2, plus: 2, chevron: 2 };
+
+export function phoneToggleOf(headerJson) {
+  const pt = isObject(headerJson?.phoneToggle) ? headerJson.phoneToggle : {};
+  return {
+    mode: pt.mode === 'text' ? 'text' : 'icon',
+    icon: Object.hasOwn(PHONE_ICONS, pt.icon) ? pt.icon : 'hamburger',
+  };
+}
+
+function menuToggle(ctx) {
+  const { mode, icon } = phoneToggleOf(ctx.header);
+  const open = 'button class="menu-toggle glass" type="button" aria-expanded="false" aria-controls="phone-menu" data-menu-toggle';
+  if (mode === 'text')
+    return `<${open}>
+        <span class="menu-toggle__label" data-open-label="${esc(t(ctx, 'header.close'))}"><span${ed(STRINGS, ['header', 'menu'])}>${esc(t(ctx, 'header.menu'))}</span></span>
+      </button>`;
+  return `<${open} aria-label="${esc(t(ctx, 'header.menu'))}" data-open-label="${esc(t(ctx, 'header.close'))}">
+        <span class="menu-toggle__icon" data-icon="${icon}" aria-hidden="true">${'<i></i>'.repeat(PHONE_ICONS[icon])}</span>
+      </button>`;
+}
+
 export function header(ctx) {
   const items = menuItems(ctx);
   const menu = menuOf(ctx.header);
@@ -242,10 +265,7 @@ export function header(ctx) {
     ${menu || editable ? `<div class="header__grid" data-header-grid>\n    ${nav}\n    </div>` : nav}
 
     <div class="header__right">
-      <button class="menu-toggle glass" type="button" aria-expanded="false" aria-controls="phone-menu" data-menu-toggle>
-        <span class="menu-toggle__label" data-open-label="${esc(t(ctx, 'header.close'))}"><span${ed(STRINGS, ['header', 'menu'])}>${esc(t(ctx, 'header.menu'))}</span></span>
-        <span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span>
-      </button>
+      ${menuToggle(ctx)}
     </div>
   </header>`;
 }
