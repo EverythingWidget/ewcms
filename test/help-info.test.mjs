@@ -87,10 +87,11 @@ function theme(element) {
   return show(ThemePanel, { live: live(), bridge: bridge(), actions: { showSpecimen() {} } });
 }
 
-function animations() {
+function animations(mode) {
   ui.sections['curtain:advanced'] = true;
   ui.sections['animations:motion'] = true;
-  return show(AnimationsPanel, { live: live(), bridge: bridge(), actions: {} });
+  const l = { ...live(), get: (file, ptr) => (ptr === '/transitions/page' ? { mode } : undefined) };
+  return show(AnimationsPanel, { live: l, bridge: bridge(), actions: {} });
 }
 
 function visibleText(target) {
@@ -199,7 +200,7 @@ test('Theme › Color: the Site role colors picker is described by its help text
 });
 
 test('Animations: Motion, Curtain, the Advanced steps and Page fade each describe their fields', () => {
-  const { target, done } = animations();
+  const { target, done } = animations('curtain');
   const motion = ['Default duration (s)', 'Default delay (s)', 'Default ease'].map((l) =>
     expectGroup(target, l, HELP_TEXTS.motion),
   );
@@ -216,11 +217,13 @@ test('Animations: Motion, Curtain, the Advanced steps and Page fade each describ
     'Curtain out (s)',
   ].map((l) => expectGroup(target, l, HELP_TEXTS.curtainSteps));
   for (const s of steps) assert.deepEqual(s, steps[0]);
+  done();
+  const fadePanel = animations('fade');
   const fade = ['Fade out old page (s)', 'Fade in new page (s)'].map((l) =>
-    expectGroup(target, l, HELP_TEXTS.pageFade),
+    expectGroup(fadePanel.target, l, HELP_TEXTS.pageFade),
   );
   assert.deepEqual(fade[1], fade[0]);
-  done();
+  fadePanel.done();
 });
 
 let Field;
