@@ -58,14 +58,17 @@ function warnLang(root) {
 /** The first port from `start` up that nothing listens on (localhost, IPv4 and IPv6). */
 async function freePort(start) {
   const net = await import('node:net');
+  // Listen, don't connect: connecting to an unbound loopback port can hang in SYN-SENT for
+  // ~132 s on WSL2 mirrored networking (#200). A port we can listen on is free.
   const busy = (port, host) =>
     new Promise((done) => {
-      const sock = net.connect({ port, host });
-      sock.once('connect', () => {
-        sock.destroy();
-        done(true);
+      const probe = net.createServer();
+      probe.once('error', (err) => {
+        // no IPv6 on this host: nothing can listen on ::1, so it is not taken there
+        const noIpv6 = host === '::1' && (err.code === 'EADDRNOTAVAIL' || err.code === 'EAFNOSUPPORT');
+        done(!noIpv6);
       });
-      sock.once('error', () => done(false));
+      probe.listen({ port, host, ipv6Only: true }, () => probe.close(() => done(false)));
     });
   // busy on 127.0.0.1 or on ::1: taken (a listener on a wildcard address answers on both)
   const taken = async (port) => (await busy(port, '127.0.0.1')) || (await busy(port, '::1'));
