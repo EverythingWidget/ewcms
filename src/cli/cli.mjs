@@ -175,6 +175,9 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     idClashes,
     routeChecks,
     menuLabelProblems,
+    labelIdProblems,
+    listedFolderProblems,
+    languageFolderWarnings,
   } = await import(
     pathToFileURL(enginePath('src/render/validate.js')).href
   );
@@ -185,11 +188,13 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     return [err.message];
   }
   // the shared files at the content root (content/site.json, header.json, ...)
+  let listedLanguages = null;
   for (const file of ROOT_FILES) {
     const abs = path.join(site.contentRootDir, file);
     if (!fs.existsSync(abs)) continue;
     try {
       const data = parseContent(fs.readFileSync(abs, 'utf8'), file);
+      if (file === 'site.json' && Array.isArray(data.languages)) listedLanguages = data.languages;
       problems.push(...checkContent(file, data).map((p) => `${site.contentRootRel}/${file}: ${p}`));
       warnings.push(...contentWarnings().map((w) => `${site.contentRootRel}/${file}: ${w}`));
       problems.push(...checkOnlyProblems().map((p) => `${site.contentRootRel}/${file}: ${p}`));
@@ -197,17 +202,40 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
       problems.push(err.message);
     }
   }
-  for (const name of walkJson(site.contentDir)) {
-    const file = langFileKey(name);
-    try {
-      const data = parseContent(fs.readFileSync(path.join(site.contentDir, name), 'utf8'), file);
-      problems.push(...checkContent(file, data).map((p) => `${site.contentRel}/${name}: ${p}`));
-      warnings.push(...contentWarnings().map((w) => `${site.contentRel}/${name}: ${w}`));
-      problems.push(...checkOnlyProblems().map((p) => `${site.contentRel}/${name}: ${p}`));
-    } catch (err) {
-      problems.push(err.message);
+  problems.push(
+    ...listedFolderProblems(listedLanguages, (lang) =>
+      fs.existsSync(path.join(site.contentRootDir, lang)),
+    ),
+  );
+  // every language folder, the same file checks (the folder in use, then each listed one)
+  const seenDir = new Set();
+  const languageDirs = [];
+  const addDir = (abs) => {
+    if (!abs || !fs.existsSync(abs)) return;
+    const rel = posixPath(path.relative(root, abs));
+    if (seenDir.has(rel)) return;
+    seenDir.add(rel);
+    languageDirs.push({ abs, rel });
+  };
+  addDir(site.contentDir);
+  for (const lang of site.languages) addDir(path.join(site.contentRootDir, lang));
+  for (const { abs, rel } of languageDirs) {
+    if (!fs.existsSync(path.join(abs, 'footer.json')))
+      problems.push(`${rel}/footer.json is missing`);
+    setContentDir(rel);
+    for (const name of walkJson(abs)) {
+      const file = langFileKey(name);
+      try {
+        const data = parseContent(fs.readFileSync(path.join(abs, name), 'utf8'), file);
+        problems.push(...checkContent(file, data).map((p) => `${rel}/${name}: ${p}`));
+        warnings.push(...contentWarnings().map((w) => `${rel}/${name}: ${w}`));
+        problems.push(...checkOnlyProblems().map((p) => `${rel}/${name}: ${p}`));
+      } catch (err) {
+        problems.push(err.message);
+      }
     }
   }
+  setContentDir(site.contentRel);
   // the site-wide item templates (content/templates/tpl-*.json)
   for (const name of walkJson(site.templatesDir)) {
     const file = `templates/${name}`;
@@ -231,8 +259,28 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   problems.push(...syncedRefProblems(files), ...idClashes(files));
   // a route to a page another language folder holds is that language's page
   const routing = routeChecks(files, { complete: true, elsewhere: otherPageIds(root) });
-  problems.push(...routing.problems, ...menuLabelProblems(files));
+  problems.push(...routing.problems, ...menuLabelProblems(files), ...labelIdProblems(files));
   warnings.push(...routing.warnings);
+  if (site.languages.length > 1) {
+    const langs = [];
+    for (const lang of site.languages) {
+      const abs = path.join(site.contentRootDir, lang);
+      if (!fs.existsSync(abs)) continue;
+      const rel = posixPath(path.relative(root, abs));
+      setContentDir(rel);
+      const all = lang === site.languages[0] ? files : readContentDir(root, lang);
+      if (lang !== site.languages[0]) problems.push(...labelIdProblems(all));
+      langs.push({
+        lang,
+        rel,
+        files: Object.fromEntries(
+          Object.entries(all).filter(([k]) => !ROOT_FILES.includes(k) && !k.startsWith('templates/')),
+        ),
+      });
+    }
+    setContentDir(site.contentRel);
+    warnings.push(...languageFolderWarnings(langs, files['routes.json']));
+  }
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
   const { checkSources } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);

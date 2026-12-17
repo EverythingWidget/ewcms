@@ -2,7 +2,7 @@
 
 Every URL of the site is one line in `content/routes.json`: the page's **slug** as a path, and
 the page it shows. The slug is the page's only URL (the editor's page settings › Slug);
-the menu (`header.json`) links pages by id and never changes a URL. Page files sit side by side in `content/en/pages/`, each named after its stable `"id"`
+the menu (`header.json`) links pages by id and never changes a URL. Page files sit side by side in the default language's folder (`content/<lang>/pages/`, `content/en/pages/` when `lang` is `en`), each named after its stable `"id"`
 (`pages/pag-k3x9.json`, given when the page is made; the file name and `"id"` must match). A
 page file is a document of `"kind": "page"` and holds no URL: changing a slug, or which
 page is home, is a one-line edit of routes.json, and links (by page id) follow.
@@ -64,7 +64,8 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
 - **Checks** (`ewcms check`, the build and the editor's Save): a route to a page file that isn't
   there, one page on two routes (a second URL is a redirect), a pattern route without
   `source` or with a source that isn't there, and two pattern routes at one place are problems.
-  A page file with no route is a warning: it is on no URL (a draft).
+  A page file with no route is a warning: it is on no URL (a draft). With more than one
+  language, the same file checks run on every language folder. See [Languages](#languages).
 - **Views:** a page's view name (`view--<name>` on `<main>`, `data-page` on `<html>`, for
   styles and scripts) is its `view` key, else its own name for the built-in pages (`home`,
   `photography`, `people`, `places`, `projects`, `about`, `404`), else `page`. A pattern
@@ -81,3 +82,33 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
 
 `bun run build` prints every route with its file. `ewcms check --links` (after a build) checks
 that every internal `href` / `src` in `dist/` points at a file.
+
+## Languages
+
+`site.json` `"lang"` is the **default language**. Its pages are at the root of the URLs (`/about/`,
+never `/nl/about/` when `nl` is the default). `"languages"` is the list of codes (`["nl", "en"]`);
+`lang` is one of them. Each other language has the same folders under `content/<code>/` and its
+URLs under `/<code>/`.
+
+A fixed page pairs by file name: `pag-home.json` in `content/nl/pages/` and `content/en/pages/`
+is one page in two languages. There is no pairing key. Item pages (a `[param]` route) are not
+paired. A page file that only one language has is not translated: that language has no URL for
+it, and a menu, CTA, footer or logo link to it goes to the default language's URL.
+
+Only the default language has a `/404/` route. A language's own slugs are
+`content/<lang>/routes.json`: `{ "version": 1, "slugs": { "pag-over": "about-us" } }`, not
+`routes` or `redirects`. A hand-written internal `href` in a non-default language includes its
+prefix (`/en/about/`).
+
+`ewcms check` reads every language folder the same way. It warns, one line per language, when
+pages are not translated (the first five ids), when a page, source or synced section is in only
+one folder, when a footer's section and widget ids differ from the default language, when a
+non-default page file has no route, and when a hand-written internal href in a non-default
+language is missing `/<lang>/`. It is a problem when `languages` is not a list of codes, when
+`lang` is not in that list, when a listed language has no folder, when a text key (`name`,
+`title`, `titleTemplate`, `description`, `jobTitle`, `cookieBannerText`, or a menu `label`,
+`all` or CTA `label`) is left in a shared file, when a menu item has no `id` or two items share
+one, when a language's header.json labels an id the shared menu does not have, when a language
+folder has no `footer.json`, when a language's `routes.json` uses `routes` or `redirects`, and
+when a top-level slug equals a language code. A missing menu label in a non-default language is
+a render warning, not a check problem: the item is left out.

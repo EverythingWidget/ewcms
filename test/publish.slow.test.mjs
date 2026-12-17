@@ -34,6 +34,10 @@ function repo() {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, page(f.slice(0, -5)));
   }
+  fs.writeFileSync(
+    path.join(root, 'content/en/footer.json'),
+    '{ "version": 1, "sections": [] }\n',
+  );
   fs.writeFileSync(path.join(root, 'notes.txt'), 'x\n');
   fs.writeFileSync(
     path.join(root, 'content/routes.json'),
@@ -69,6 +73,7 @@ test('publish: a git mv rename commits the new path and the removal of the old o
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const files = git(origin, 'ls-tree', '-r', '--name-only', 'main').split('\n');
   assert.deepEqual(files, [
+    'content/en/footer.json',
     'content/en/pages/pag-bbbb.json',
     'content/en/pages/pag-home.json',
     'content/en/pages/pag-nfnd.json',
@@ -83,7 +88,10 @@ test('publish: a git mv rename commits the new path and the removal of the old o
 test('status and publish: the shared files at the content root (content/header.json)', async () => {
   const { root, origin } = repo();
   fs.writeFileSync(path.join(root, 'content/header.json'), '{ "version": 1, "header": [] }\n');
-  fs.writeFileSync(path.join(root, 'content/site.json'), '{ "version": 1, "name": "S", "url": "https://example.com" }\n');
+  fs.writeFileSync(
+    path.join(root, 'content/site.json'),
+    '{ "version": 1, "url": "https://example.com" }\n',
+  );
   // not content, a stray file next to them: published too
   fs.writeFileSync(path.join(root, 'content/notes.json'), '{}\n');
   const s = await status(root);

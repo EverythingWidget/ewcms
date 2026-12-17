@@ -48,9 +48,12 @@ export function head(ctx, route, accent, page) {
           })}
         </script>`
       : '';
+  const alternates = (seo.alternates || [])
+    .map((a) => `<link rel="alternate" hreflang="${esc(a.hreflang)}" href="${esc(a.href)}" />`)
+    .join('\n    ');
   return html` <title>${esc(seo.title)}</title>
     <meta name="description" content="${esc(seo.description)}" />
-    <link rel="canonical" href="${esc(seo.url)}" />
+    <link rel="canonical" href="${esc(seo.url)}" />${alternates ? `\n    ${alternates}` : ''}
     ${seo.noindex ? '<meta name="robots" content="noindex">' : ''}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${esc(site.name)}" />
@@ -160,5 +163,19 @@ export function body(ctx, route, accent, view, file, pageDoc) {
       <div class="curtain__panel"></div>
       <span class="curtain__label"></span>
     </div>`;
-  return page + pageCurtains(ctx.curtains) + consentMarkup(ctx, { editable });
+  return (
+    page +
+    pageCurtains(ctx.curtains) +
+    siteLanguages(ctx.languages) +
+    consentMarkup(ctx, { editable })
+  );
+}
+
+/**
+ * The site's languages for the client router (default language first), so a link into another
+ * language does a full page load (router.js). Nothing on a one-language site.
+ */
+function siteLanguages(languages) {
+  if (!Array.isArray(languages) || languages.length < 2) return '';
+  return `<script type="application/json" id="site-languages">${jsonInScript(languages)}</script>`;
 }

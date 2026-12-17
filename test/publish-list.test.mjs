@@ -97,6 +97,7 @@ function siteRepo() {
   git(dir, 'init', '-q', '--bare', '-b', 'main', origin);
   git(dir, 'init', '-q', '-b', 'main', repo);
   write(repo, 'content/en/pages/pag-home.json', '{ "title": "Home" }\n');
+  write(repo, 'content/en/footer.json', '{ "version": 1, "sections": [] }\n');
   write(repo, 'theme/tokens.scss', '$accent: red;\n');
   git(repo, 'add', '.');
   git(repo, 'commit', '-qm', 'init');
@@ -163,6 +164,7 @@ function contentRepo() {
   const repo = path.join(dir, 'repo');
   git(dir, 'init', '-q', '--bare', '-b', 'main', origin);
   git(dir, 'init', '-q', '-b', 'main', repo);
+  write(repo, 'content/en/footer.json', '{ "version": 1, "sections": [] }\n');
   write(repo, 'content/en/pages/pag-home.json', page('pag-home'));
   write(repo, 'content/en/pages/pag-about.json', page('pag-about'));
   write(repo, 'content/en/pages/pag-nfnd.json', page('pag-nfnd'));

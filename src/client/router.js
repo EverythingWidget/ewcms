@@ -10,10 +10,13 @@ import { normalizeCurtain, curtainPlan, curtainFor } from './anim/curtain.js';
 import { closeMenus } from './ui/menu.js';
 import { scrollToTop } from './scroll.js';
 import { finalUrl } from './lib/final-url.js';
+import { crossesLanguage } from './lib/language.js';
 import { nextNav, queueNav } from './lib/nav-queue.js';
 
 const cache = new Map();
 let busy = false;
+/** Language codes, default language first (#site-languages). Empty on a one-language site. */
+let languages = [];
 let queued = null; // { url, push }: the next navigation (lib/nav-queue.js)
 let running = null; // the URL of the one that runs
 let hooks = { mount: () => {}, unmount: () => {} };
@@ -336,10 +339,22 @@ export function initRouter(h) {
   }
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
+  const siteLanguages = document.getElementById('site-languages');
+  if (siteLanguages) {
+    try {
+      const list = JSON.parse(siteLanguages.textContent);
+      if (Array.isArray(list)) languages = list.filter((l) => typeof l === 'string');
+    } catch (err) {
+      console.warn('[router] #site-languages is not JSON', err);
+    }
+  }
+
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
     const url = isRoutable(a, e);
     if (!url) return;
+    // another language: the header, footer and <html lang> are that page's, so load it whole
+    if (crossesLanguage(location.pathname, url.pathname, languages)) return;
     e.preventDefault();
     if (normalize(url.pathname) === normalize(location.pathname)) {
       closeMenus();
@@ -355,7 +370,11 @@ export function initRouter(h) {
   // Prefetch on hover / touch start.
   const prefetch = (e) => {
     const url = isRoutable(e.target.closest?.('a[href]'));
-    if (url && normalize(url.pathname) !== normalize(location.pathname))
+    if (
+      url &&
+      !crossesLanguage(location.pathname, url.pathname, languages) &&
+      normalize(url.pathname) !== normalize(location.pathname)
+    )
       getPage(url.pathname).catch(() => {});
   };
   document.addEventListener('pointerover', prefetch, { passive: true });

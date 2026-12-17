@@ -67,7 +67,22 @@ export function socialImage(ctx, src) {
   };
 }
 
-/** Everything <head> says about `route`: { title, description, url, image, noindex }. */
+/**
+ * hreflang for a translated, indexable page: one { hreflang, href } per alternate (self and
+ * each translation, absolute), then x-default at the default language's own URL. Nothing for
+ * an untranslated page (no alternates) or a noindex page. The canonical URL stays the page's
+ * own (`url` in seoOf): a translation is not canonical for another.
+ */
+function alternateLinks(site, route) {
+  const list = Array.isArray(route.alternates) ? route.alternates : [];
+  if (route.noindex || list.length < 2) return [];
+  const links = list.map((a) => ({ hreflang: a.lang, href: absolute(site, a.path) }));
+  const fallback = list.find((a) => a.xDefault);
+  if (fallback) links.push({ hreflang: 'x-default', href: absolute(site, fallback.path) });
+  return links;
+}
+
+/** Everything <head> says about `route`: { title, description, url, image, noindex, alternates }. */
 export function seoOf(ctx, route) {
   const { site } = ctx;
   const path = route.out === '404.html' ? '/404' : route.path;
@@ -82,6 +97,7 @@ export function seoOf(ctx, route) {
       () => socialImage(ctx, route.image || site.socialImage),
     ),
     noindex: !!route.noindex,
+    alternates: alternateLinks(site, route),
   };
 }
 

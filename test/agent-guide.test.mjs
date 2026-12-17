@@ -42,8 +42,6 @@ test('agent guide: every JSON example in docs/agents.md passes the content check
   assert.ok(examples.length >= 8, 'the guide shows its examples');
   assert.equal(examples.length, blocks.length, 'every JSON block names its file');
   for (const { file, json } of examples) {
-    // the guide's menu example still has labels and no item ids: #164 Part 3 updates the docs
-    if (file === 'content/header.json') continue;
     const root = tempDir('agent-guide-');
     fs.cpSync(GUIDE, root, { recursive: true });
     JSON.parse(json);

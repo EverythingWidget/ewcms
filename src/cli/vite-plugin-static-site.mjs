@@ -360,6 +360,7 @@ export default function staticSite() {
           const {
             getRoutes,
             renderRoute,
+            attachAlternates,
             templatePreview,
             templateOfPath,
             syncedPreview,
@@ -385,6 +386,17 @@ export default function staticSite() {
             : loadContent(root, draftsFor(drafts, draft), defaultLang);
           // the editor's preview (a draft session): [param] pages that build none too (routes.js)
           const routes = getRoutes(content, { unbuilt: !!draft });
+          const current = other || defaultLang;
+          if (loadSiteConfig(root).languages.length > 1) {
+            attachAlternates(
+              loadSiteConfig(root).languages.map((l) => ({
+                lang: l,
+                routes: l === current ? routes : getRoutes(loadContent(root, {}, l)),
+              })),
+              defaultLang,
+            );
+            setContentDir(posixPath(path.relative(root, contentDirOf(root, current))));
+          }
           let route = routes.find((r) => r.path === pathname);
           let shown = content;
           // the template editor's preview (/__template/<id>/): one List, one sample item
@@ -471,6 +483,7 @@ export default function staticSite() {
       const {
         buildRedirects,
         buildRoutes,
+        attachAlternates,
         ownPageRedirects,
         redirectPage,
         pathsOf,
@@ -517,6 +530,10 @@ export default function staticSite() {
         built.push({ lang, content, routes: own.routes });
       }
       const routes = built.flatMap((b) => b.routes);
+      attachAlternates(
+        built.map(({ lang, routes: own }) => ({ lang, routes: own })),
+        defaultLang,
+      );
       const clash = [
         ...samePathProblems(routes),
         ...languagePathProblems(routes, [defaultLang, ...others]),

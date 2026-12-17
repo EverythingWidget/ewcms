@@ -28,11 +28,17 @@ check prints the missing tokens:
    site.
 
 Pages live per language: `content/en/pages/` and `content/en/sources/` for `site.json`
-`"lang": "en"`. A new site starts with `content/en/`. For another language, set `site.json`
-`"lang"` (for example `"nl"`) and rename `content/en/` to `content/nl/`. A running `ewcms dev`
-picks up the renamed folder without a restart. While `lang` has no folder of its own, the site
-uses `content/en/` and `ewcms dev`, `ewcms build` and `ewcms check` warn
-`site.json lang "nl" has no content/nl/ folder: using content/en/`.
+`"lang": "en"` (the default language). A new site starts with `content/en/`. For another
+default language, set `site.json` `"lang"` (for example `"nl"`) and rename `content/en/` to
+`content/nl/`. A running `ewcms dev` picks up the renamed folder without a restart. While
+`lang` has no folder of its own, the site uses `content/en/` and `ewcms dev`, `ewcms build`
+and `ewcms check` warn `site.json lang "nl" has no content/nl/ folder: using content/en/`.
+
+A second language is another folder, `content/en/` beside `content/nl/`, and `"languages":
+["nl", "en"]` in `site.json` (`lang` is one of them). The same page file name in both folders
+is one page. URLs of the other language start with `/en/`. Texts (site name and SEO, menu
+labels, footer, page copy) live in that language's folder; the shared files hold the
+structure. [pages-and-urls.md](pages-and-urls.md#languages).
 
 ## After the check: build and read the warnings
 
@@ -46,10 +52,12 @@ A site is its own folder. Only these parts are yours to edit:
 
 | Path                                             | What                                                                |
 | ------------------------------------------------ | ------------------------------------------------------------------- |
-| `content/site.json`                              | site name, URL, language, SEO defaults, `customCode` ([custom-code.md](custom-code.md)) |
+| `content/site.json`                              | URL, default language, `languages`, `customCode` ([custom-code.md](custom-code.md)). No text |
+| `content/<lang>/site.json`                       | that language's name and SEO texts                                  |
 | `content/theme.json`                             | theme values: palette, colors, typography, layout; `roleColors`, `roleColorsName` ([COLORS.md](COLORS.md)) |
-| `content/header.json`                            | the menu, `logo`, `cta`, `roleColorsName`, height, menu place ([menu-and-footer.md](menu-and-footer.md)) |
-| `content/footer.json`                            | the footer: `{ "version": 1, "sections": [...] }`                   |
+| `content/header.json`                            | the menu's structure: item ids, links, `logo`, `cta` ([menu-and-footer.md](menu-and-footer.md)) |
+| `content/<lang>/header.json`                     | that language's menu labels, by item id, and the CTA label          |
+| `content/<lang>/footer.json`                     | that language's footer: `{ "version": 1, "sections": [...] }`       |
 | `content/routes.json`                            | every URL and the page it shows, plus redirects                     |
 | `content/animations.json`, `content/images.json` | animations; the image library (the editor's Media window writes it) |
 | `content/en/pages/pag-<id>.json`                 | one page per file, named by its id                                  |
@@ -67,8 +75,8 @@ Never edit `node_modules/ewcms`. The full table is in [content.md](content.md#co
 2. **Theme**: `content/theme.json` ([theme.md](theme.md)).
 3. **Pages and URLs**: one file per page in `content/en/pages/`, and one line per URL in
    `content/routes.json` ([pages-and-urls.md](pages-and-urls.md)).
-4. **Header and footer**: `content/header.json` links pages by id
-   ([menu-and-footer.md](menu-and-footer.md)).
+4. **Header and footer**: `content/header.json` links pages by id; labels and the footer are
+   in the language folder ([menu-and-footer.md](menu-and-footer.md)).
 5. **Sections and widgets**: each page's `sections`, each section's `widgets`
    ([layout.md](layout.md), [widgets.md](widgets.md)).
 6. **Lists**: a source, its schema, and a List widget that shows it
@@ -144,13 +152,21 @@ check on them, so they always pass.
 ```json
 {
   "version": 1,
-  "name": "North Studio",
   "url": "https://example.com",
   "lang": "en",
-  "titleTemplate": "{page} | {site}",
-  "description": "A small design studio.",
   "robots": "index",
   "social": [{ "label": "Instagram", "url": "https://www.instagram.com/example/" }]
+}
+```
+
+`content/en/site.json`:
+
+```json
+{
+  "version": 1,
+  "name": "North Studio",
+  "titleTemplate": "{page} | {site}",
+  "description": "A small design studio."
 }
 ```
 
@@ -180,17 +196,27 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 {
   "version": 1,
   "header": [
-    { "label": "Home", "page": "pag-home" },
-    { "label": "People", "page": "pag-peop" }
+    { "id": "mn-home", "page": "pag-home" },
+    { "id": "mn-people", "page": "pag-peop" }
   ],
   "logo": "studio/01.jpg",
-  "cta": { "show": true, "label": "Contact", "page": "pag-peop" }
+  "cta": { "show": true, "page": "pag-peop" }
+}
+```
+
+`content/en/header.json`:
+
+```json
+{
+  "version": 1,
+  "labels": { "mn-home": "Home", "mn-people": "People" },
+  "cta": { "label": "Contact" }
 }
 ```
 
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name),
 `logoSize` (`"small"` 22px, `"medium"` 30px or `"large"` 40px, for the logo image or the site
-name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button at the end of the menu: `show`, `label` and one link `page`, `item` or
+name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button at the end of the menu: `show` and one link `page`, `item` or
 `href`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
 on desktop; left out, none), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows) and `menu` (where
 the menu sits) ([menu-and-footer.md](menu-and-footer.md)).
@@ -199,7 +225,7 @@ The footer has sections and widgets like a page. Ids: `sec-` for a section, `wdg
 widget, then 4 to 12 lowercase letters or digits (`sec-foot`, `wdg-copy`); pages are `pag-`
 and item templates `tpl-`, the same way.
 
-`content/footer.json`:
+`content/en/footer.json`:
 
 ```json
 {
@@ -231,7 +257,7 @@ a phone they would stack NL, EN, NL, EN (desktop top, then left). Each button's 
 `layout.phone` (full width, each linked to the one before it) keeps both Dutch buttons
 first:
 
-`content/footer.json`:
+`content/en/footer.json`:
 
 ```json
 {
@@ -750,7 +776,6 @@ localhost the panel stayed blank in a test ([custom-code.md](custom-code.md)).
 ```json
 {
   "version": 1,
-  "name": "North Studio",
   "url": "https://example.com",
   "lang": "en",
   "customCode": {
@@ -802,7 +827,6 @@ the CTA only with `header.json` `"socialIcons": true`.
 ```json
 {
   "version": 1,
-  "name": "North Studio",
   "url": "https://example.com",
   "lang": "en",
   "customCode": {

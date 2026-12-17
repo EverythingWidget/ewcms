@@ -17,6 +17,7 @@ import { contentDirOf, languagesOf } from '../src/cli/site-config.mjs';
 import { checkContentOf } from '../src/cli/cli.mjs';
 import { createLocalDataLayer, save } from '../src/editor/server/local-data-layer.mjs';
 import {
+  attachAlternates,
   buildRedirects,
   buildRoutes,
   languagePathProblems,
@@ -976,4 +977,214 @@ test('a dropdown row for an item only this language has: its spot on the list pa
   const [nl] = rendered(root, 'nl');
   assert.match(nl, /<a class="dd-link" href="\/mensen\/noor\/">/);
   assert.match(nl, /<a class="dd-link" href="\/mensen\/anna\/">/);
+});
+
+// Pairing and hreflang (#164 Part 2). Fixed pages with the same file name share `alternates`.
+
+const paired = (root) => {
+  const groups = ['nl', 'en'].map((lang) => ({
+    lang,
+    routes: quietly(() => buildRoutes(loadContent(root, {}, lang)).routes),
+  }));
+  attachAlternates(groups, 'nl');
+  return groups;
+};
+
+const headOf = (root, lang, id) => {
+  const route = paired(root)
+    .find((g) => g.lang === lang)
+    .routes.find((r) => r.id === id);
+  return quietly(() => renderRoute(route, loadContent(root, {}, lang)).head);
+};
+
+test('hreflang: self, the translation and x-default; canonical stays the page’s own URL', () => {
+  const nl = headOf(TWO, 'nl', 'over-ons');
+  const en = headOf(TWO, 'en', 'over-ons');
+  for (const head of [nl, en]) {
+    assert.match(head, /<link rel="alternate" hreflang="nl" href="https:\/\/studiotwee\.nl\/over-ons\/" \/>/);
+    assert.match(head, /<link rel="alternate" hreflang="en" href="https:\/\/studiotwee\.nl\/en\/over-ons\/" \/>/);
+    assert.match(
+      head,
+      /<link rel="alternate" hreflang="x-default" href="https:\/\/studiotwee\.nl\/over-ons\/" \/>/,
+    );
+  }
+  assert.match(en, /<link rel="canonical" href="https:\/\/studiotwee\.nl\/en\/over-ons\/" \/>/);
+  assert.doesNotMatch(en, /<link rel="canonical" href="https:\/\/studiotwee\.nl\/over-ons\/" \/>/);
+  assert.match(nl, /<link rel="canonical" href="https:\/\/studiotwee\.nl\/over-ons\/" \/>/);
+});
+
+test('hreflang follows a language’s own slug', () => {
+  const root = copy();
+  edit(root, 'en/routes.json', () => ({ version: 1, slugs: { 'pag-over': 'about-us' } }));
+  const route = paired(root)
+    .find((g) => g.lang === 'en')
+    .routes.find((r) => r.pid === 'pag-over');
+  const en = quietly(() => renderRoute(route, loadContent(root, {}, 'en')).head);
+  assert.equal(route.path, '/en/about-us/');
+  assert.match(en, /hreflang="en" href="https:\/\/studiotwee\.nl\/en\/about-us\/"/);
+  assert.match(en, /rel="canonical" href="https:\/\/studiotwee\.nl\/en\/about-us\/"/);
+  assert.match(en, /hreflang="x-default" href="https:\/\/studiotwee\.nl\/over-ons\/"/);
+});
+
+test('hreflang is left out for an untranslated page, a noindex page and a 404', () => {
+  assert.doesNotMatch(headOf(TWO, 'nl', 'alleen-nl'), /rel="alternate"/);
+  assert.doesNotMatch(headOf(TWO, 'en', 'only-english'), /rel="alternate"/);
+  assert.doesNotMatch(headOf(TWO, 'nl', '404'), /rel="alternate"/);
+  const root = copy();
+  edit(root, 'en/pages/pag-over.json', (d) => ({ ...d, meta: { noindex: true } }));
+  assert.doesNotMatch(headOf(root, 'en', 'over-ons'), /rel="alternate"/);
+  // the indexable page still names both URLs
+  const nl = headOf(root, 'nl', 'over-ons');
+  assert.match(nl, /hreflang="en" href="https:\/\/studiotwee\.nl\/en\/over-ons\/"/);
+  assert.match(nl, /hreflang="x-default"/);
+});
+
+test('item pages are not paired', () => {
+  const groups = [
+    { lang: 'nl', routes: [{ pid: 'pag-item', path: '/mensen/noor/', template: 'people' }] },
+    { lang: 'en', routes: [{ pid: 'pag-item', path: '/en/people/noor/', template: 'people' }] },
+  ];
+  attachAlternates(groups, 'nl');
+  assert.equal(groups[0].routes[0].alternates, undefined);
+  assert.equal(groups[1].routes[0].alternates, undefined);
+});
+
+// ewcms check (#164 Part 3): every language folder, the warnings and problems the issue names.
+
+const report = async (root) => {
+  const warnings = [];
+  const problems = await quietly(() => checkContentOf(root, { warnings }));
+  return { problems, warnings };
+};
+
+test('ewcms check: a clean two-language site has no problems, and names what is not translated', async () => {
+  const { problems, warnings } = await report(TWO);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(
+    warnings.filter((w) => !/overlap/.test(w)),
+    [
+      'content/nl: pages not translated: pag-enly',
+      'content/en: pages not translated: pag-alnl',
+      'content/nl: only in this folder: pages/pag-alnl.json',
+      'content/en: only in this folder: pages/pag-enly.json',
+    ],
+  );
+});
+
+test('ewcms check: languages must be a list of codes, and lang one of them', async () => {
+  const bad = copy();
+  edit(bad, 'site.json', (d) => ({ ...d, languages: 'EN' }));
+  assert.match(
+    (await report(bad)).problems.join('\n'),
+    /content\/site\.json: "languages" must be a list of language codes like "en" or "nl"/,
+  );
+  const caps = copy();
+  edit(caps, 'site.json', (d) => ({ ...d, languages: ['EN'] }));
+  assert.match(
+    (await report(caps)).problems.join('\n'),
+    /"languages" must be a list of language codes like "en" or "nl"/,
+  );
+  const missing = copy();
+  edit(missing, 'site.json', (d) => ({ ...d, languages: ['en'] }));
+  assert.match(
+    (await report(missing)).problems.join('\n'),
+    /content\/site\.json: "lang" must be one of "languages" \("nl" is not listed\)/,
+  );
+});
+
+test('ewcms check: a listed language with no folder is a problem', async () => {
+  const root = copy();
+  edit(root, 'site.json', (d) => ({ ...d, languages: ['nl', 'en', 'de'] }));
+  assert.match(
+    (await report(root)).problems.join('\n'),
+    /content\/de\/: listed language "de" has no folder/,
+  );
+});
+
+test('ewcms check: text keys left in a shared file are a problem', async () => {
+  const site = copy();
+  edit(site, 'site.json', (d) => ({ ...d, name: 'Studio Twee' }));
+  assert.match(
+    (await report(site)).problems.join('\n'),
+    /content\/site\.json: "name": text goes in each language's own site\.json \(content\/<lang>\/site\.json\)/,
+  );
+  const menu = copy();
+  edit(menu, 'header.json', (d) => ({
+    ...d,
+    header: d.header.map((item, i) => (i === 0 ? { ...item, label: 'Home', all: 'Alles' } : item)),
+    cta: { ...d.cta, label: 'Mail' },
+  }));
+  assert.match(
+    (await report(menu)).problems.join('\n'),
+    /content\/header\.json: "label", "all", "cta\.label": text goes in each language's own header\.json/,
+  );
+});
+
+test('ewcms check: a menu id used twice, and a label for an id the menu has not', async () => {
+  const root = copy();
+  edit(root, 'header.json', (d) => ({ ...d, header: [...d.header, { ...d.header[0] }] }));
+  assert.match(
+    (await report(root)).problems.join('\n'),
+    /content\/header\.json: header item 4: "mn-home" is used twice/,
+  );
+  const labels = copy();
+  edit(labels, 'en/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-nope': 'Nope' } }));
+  assert.match(
+    (await report(labels)).problems.join('\n'),
+    /content\/en\/header\.json: labels "mn-nope" is not a menu item id/,
+  );
+});
+
+test('ewcms check: a language folder needs footer.json, and its routes.json has slugs', async () => {
+  const root = copy();
+  fs.rmSync(abs(root, 'en/footer.json'));
+  assert.match((await report(root)).problems.join('\n'), /content\/en\/footer\.json is missing/);
+  const routes = copy();
+  edit(routes, 'en/routes.json', () => ({ version: 1, routes: {}, redirects: [] }));
+  assert.match(
+    (await report(routes)).problems.join('\n'),
+    /content\/en\/routes\.json: a language's routes\.json has "slugs", not "routes" or "redirects"/,
+  );
+});
+
+test('ewcms check: footer ids, a page with no route, and a link missing /<lang>/', async () => {
+  const foot = copy();
+  edit(foot, 'en/footer.json', (d) => {
+    d.sections[0].widgets[0].id = 'wdg-other';
+    return d;
+  });
+  assert.match(
+    (await report(foot)).warnings.join('\n'),
+    /content\/en: footer section and widget ids differ from the default language/,
+  );
+  const lost = copy();
+  edit(lost, 'en/pages/pag-noroute.json', () => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-noroute',
+    sections: [],
+  }));
+  const lostReport = await report(lost);
+  assert.deepEqual(lostReport.problems, []);
+  assert.match(lostReport.warnings.join('\n'), /content\/en: page files with no route: pag-noroute/);
+  assert.match(
+    lostReport.warnings.join('\n'),
+    /content\/en: only in this folder: pages\/pag-enly\.json, pages\/pag-noroute\.json/,
+  );
+  const hrefs = copy();
+  edit(hrefs, 'en/footer.json', (d) => {
+    d.sections[0].widgets[0].body[0].text.push(
+      { t: 'bare', link: { href: '/over-ons/' } },
+      { t: 'root', link: { href: '/' } },
+      { t: 'ok', link: { href: '/en/over-ons/' } },
+      { t: 'mail', link: { href: 'mailto:hallo@studiotwee.nl' } },
+      { t: 'photo', link: { href: '/media/a.jpg' } },
+    );
+    return d;
+  });
+  const line = (await report(hrefs)).warnings.find((w) => /internal links/.test(w));
+  assert.equal(
+    line,
+    'content/en: internal links without the /en/ prefix: "/over-ons/" in footer.json, "/" in footer.json',
+  );
 });
