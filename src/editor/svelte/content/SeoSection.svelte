@@ -7,7 +7,6 @@
   import { contentFromFiles, siteOf, isTemplate, pageIdOf, pidOfFile } from '../../../render/files.js';
   import { seoFallbacks } from '../../lib/seo-fallback.js';
   import Hint from '../controls/Hint.svelte';
-  import Collapsible from '../controls/Collapsible.svelte';
 
   let { live, file, actions } = $props();
 
@@ -40,7 +39,6 @@
 
 <PageSlug {live} {file} {actions} />
 
-<Collapsible key={`page-settings:${file}:seo`} title="SEO">
   {#snippet tip()}<b>Title</b>: the browser tab and search result. The site name is added
     automatically ({added ? `“${added}”` : 'Site settings › Name & Details'}), so leave it out; typed anyway,
     it is not added twice.{/snippet}
@@ -133,7 +131,6 @@
       onvalue={(v) => set('canonical', v.trim())}
     />
   {/if}
-</Collapsible>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

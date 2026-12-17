@@ -78,7 +78,9 @@ export const slugify = (text) =>
     .replace(/^-+|-+$/g, '');
 
 export const itemHref = (ctx, source, item) => {
-  const routes = (ctx.routes || []).filter((r) => r.source === source && r.template);
+  const routes = (ctx.routes || []).filter(
+    (r) => r.source === source && r.template && r.enabled !== false,
+  );
   const own =
     item?.id &&
     (routes.find((r) => r.album?.id === item.id) ||

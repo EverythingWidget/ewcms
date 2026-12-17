@@ -431,6 +431,10 @@ export function routeChecks(files, { complete = false, elsewhere = new Set() } =
     const template = isTemplate(keyOfPath(r.path));
     if (page.main !== undefined && !template)
       problems.push(`${contentPath(file)}: "main" is only for a [param] route's page`);
+    if (page.enabled === false && (r.path === '/' || r.path === '/404/'))
+      problems.push(
+        `${contentPath(file)}: "enabled" must be left out: the home and 404 pages are always enabled`,
+      );
     if (page.ownPage !== undefined && (template || r.path === '/' || r.path === '/404/'))
       problems.push(`${contentPath(file)}: "ownPage" is not for home, 404 or a [param] page`);
   }

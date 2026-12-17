@@ -177,7 +177,6 @@ test('page settings: Slug first, then SEO (Title, Description, Social image, the
   assert.match(dialog.textContent, /Page settings · About/);
   const order = [
     'Slug',
-    'SEO',
     'Title',
     'Description',
     'Social image',
@@ -252,7 +251,7 @@ test('page settings: the slug field holds the default language’s own slug; the
     'lang/routes.json': { version: 1, slugs: { 'pag-abou': 'over-ons' } },
   });
   const { target, app } = dialogOf('pages/pag-abou.json', 'About', own);
-  const input = target.querySelector('dialog input');
+  const input = target.querySelector('dialog input:not([role="switch"])');
   assert.equal(input.value, 'over-ons');
   input.value = 'wie-wij-zijn';
   input.dispatchEvent(new window.Event('input', { bubbles: true }));

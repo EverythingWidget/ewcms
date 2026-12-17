@@ -138,6 +138,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       image: meta.socialImage || undefined,
       canonical: meta.canonical || undefined,
       noindex: siteNoindex || id === '404' || !!meta.noindex,
+      ...(page.enabled === false ? { enabled: false } : {}),
       ...pageCurtain(id, title),
     });
   }
@@ -297,6 +298,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       description: item.body || meta.description || site.description,
       image: coverOf(item) || meta.socialImage || undefined,
       noindex: siteNoindex || !!meta.noindex || !!item.placeholder || !!at.unbuilt,
+      ...(tpl.enabled === false ? { enabled: false } : {}),
       curtain: curtainOf(item.curtainText, title),
       curtainEdit: at.item ? editRef(sourceFile(source), ['items', index, 'curtainText']) : '',
       transition: tpl.transition,
@@ -335,7 +337,7 @@ export function languagePathProblems(routes, languages = []) {
 
 export function sitemapXml(routes, siteUrl) {
   const urls = routes
-    .filter((r) => !r.noindex)
+    .filter((r) => !r.noindex && r.enabled !== false)
     .map((r) => `  <url><loc>${esc(siteBase({ url: siteUrl }) + r.path)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }

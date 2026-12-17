@@ -145,6 +145,7 @@ function checkDoc(file, d) {
         'sections',
         'customCode',
         'grid',
+        'enabled',
       ],
       'page key',
     ),
@@ -158,6 +159,8 @@ function checkDoc(file, d) {
   out.push(...checkPagePalette(d.palette));
   if (!isId(d.id, 'pag')) out.push(`"id" must be ${idWant('pag', d.id)}`);
   if (d.grid !== undefined) out.push(`"grid" must be left out: the page grid is always ${COLS}`);
+  if (d.enabled !== undefined && d.enabled !== false)
+    out.push('"enabled" must be false (left out of the built site) or left out');
   const t = d.transition;
   if (t !== undefined && !(isObject(t) && t.curtain === 'off' && Object.keys(t).length === 1))
     out.push('"transition" must be { "curtain": "off" } or left out (the site\'s curtain)');

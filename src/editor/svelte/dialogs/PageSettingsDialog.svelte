@@ -6,7 +6,8 @@
   import { readFormSchema } from '../../forms/schema.js';
   import pageSettings from '../../forms/page-settings.form.schema.json';
   import templateSettings from '../../forms/template-settings.form.schema.json';
-  import { templateIdOf } from '../../../render/files.js';
+  import { pageIdOf, templateIdOf } from '../../../render/files.js';
+  import { FIXED } from '../../lib/pages.js';
   import { widgetType } from '../../../widgets/index.js';
   import { itemSection } from '../../../widgets/list/item-grid.js';
 
@@ -37,6 +38,8 @@
   );
   const locksClickable = $derived(widgets.some((w) => widgetType(w?.type)?.clearsClickable));
   const set = (ptr, value) => live.store.set(file, ptr, value, { source: 'panel' });
+  const fixed = $derived(FIXED.includes(pageIdOf(file, live.files) || ''));
+  const enabled = $derived(live.current(file)?.enabled !== false);
 </script>
 
 <Form {schema} {live} {bridge} name="pageSettings" transient>
@@ -54,6 +57,18 @@
       onvalue={(v) => set('/clickable', v)}
     />
   {:else if file && !template}
+    <Field
+      edit={`${file}#/enabled`}
+      label="Enabled"
+      type="boolean"
+      value={fixed || enabled}
+      disabled={fixed}
+      hint={fixed
+        ? `The ${pageIdOf(file, live.files) === '404' ? '404' : 'home'} page is always enabled`
+        : ''}
+      unsaved={live.changed(file, '/enabled')}
+      onvalue={(v) => set('/enabled', v ? undefined : false)}
+    />
     <SeoSection {live} {file} actions={editor} />
   {/if}
 </Form>

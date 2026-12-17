@@ -442,6 +442,7 @@ export default function staticSite() {
       for (const { lang, content, routes: own } of built) {
         setContentDir(posixRel(root, contentDirOf(root, lang)));
         for (const route of own) {
+          if (route.enabled === false) continue;
           const rel = route.out || path.join(route.path, 'index.html');
           const file = path.join(outDir, rel);
           fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -71,6 +71,7 @@ export function pageRows(files, routes = null) {
       count: template ? built.filter((r) => r.pid === pid).length : undefined,
       fixed: FIXED.includes(slug),
       noindex: !!d.meta?.noindex,
+      enabled: d.enabled !== false,
     };
   });
 }

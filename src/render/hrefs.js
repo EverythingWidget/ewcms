@@ -75,6 +75,13 @@ export function hrefOf(ctx, link, where = 'a link') {
       return safe(String(link.href));
     case 'page': {
       const r = pageRoute(ctx, link.page);
+      if (r?.enabled === false) {
+        warnProblem(
+          `${where} points at page "${link.page}", which is disabled: enable it in its page settings, or remove the link ("#" until then)`,
+          'links',
+        );
+        return '#';
+      }
       if (r) return r.redirect || r.path;
       const fallback = ctx.defaultPaths?.pages?.[link.page];
       if (fallback) return fallback;

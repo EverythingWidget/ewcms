@@ -252,6 +252,14 @@
         aria-label="Hidden from search engines"
       ></i>
     {/if}
+    {#if r.enabled === false}
+      <i
+        class="fa-solid fa-ban pages-list__flag"
+        role="img"
+        title="Disabled: left out of the built site"
+        aria-label="Disabled"
+      ></i>
+    {/if}
     {#if r.synced}
       <Button
         variant="ghost"
