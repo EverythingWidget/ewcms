@@ -136,14 +136,15 @@ export function runsOf(fields) {
 export const allFields = (g) => g.fields.flatMap((f) => (f.list ? f.items.flat() : [f]));
 
 function widgetGroup(store, file, at, j) {
-  const s = sectionsOf(store, file)[at].widgets[j];
+  const section = sectionsOf(store, file)[at];
+  const s = section.widgets[j];
   const t = widgetType(s?.type);
   const sources = sourceIds(store.current);
-  const base = `/sections/${at}/widgets/${j}`;
+  const base = pointer(['sections', section.id, 'widgets', s.id]);
   return {
     id: s.id,
     type: s?.type,
-    widget: { at, j },
+    widget: { at, j, section: section.id },
     file,
     icon: t?.icon || 'question',
     title: t?.label || `Unknown type "${s?.type}"`,
@@ -162,7 +163,7 @@ function widgetGroup(store, file, at, j) {
             ]
           : c.options,
     })),
-    fields: t ? registryFields(file, ['sections', at, 'widgets', j], s, t) : [],
+    fields: t ? registryFields(file, ['sections', section.id, 'widgets', s.id], s, t) : [],
   };
 }
 
@@ -188,16 +189,17 @@ export function contentGroups(store, bridge, target) {
     return groups.get(group.id);
   };
 
-  const at = {};
+  const place = {};
   sectionsOf(store, file).forEach((s, i) =>
     (Array.isArray(s?.widgets) ? s.widgets : []).forEach((widget, j) => {
-      at[`${i}/${j}`] = add(widgetGroup(store, file, i, j));
+      place[`${s?.id}/${widget?.id}`] = add(widgetGroup(store, file, i, j));
     }),
   );
 
   for (const f of fieldsOf(bridge, file)) {
-    const [, i, , j] = parse(f.ptr);
-    const g = at[`${i}/${j}`];
+    const parts = parse(f.ptr);
+    const g =
+      parts[0] === 'sections' && parts[2] === 'widgets' ? place[`${parts[1]}/${parts[3]}`] : null;
     if (g && !allFields(g).some((x) => x.edit === f.edit)) g.fields.push(described(f));
   }
   return [...groups.values()];

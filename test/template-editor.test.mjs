@@ -225,7 +225,6 @@ test('text under 11 px: a warning line under the widget in the template editor (
 });
 
 test('a template Text is edited in the preview, like a page Text: no Style/Text in the pop-up', async () => {
-
   const { oneLineBody } = await import('../src/render/text.js');
   assert.deepEqual(oneLineBody([{ style: 'heading', text: [{ t: 'A' }] }]), [
     { style: 'heading', text: [{ t: 'A' }] },
@@ -245,7 +244,7 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
   assert.ok(title, 'template Text has a rich data-edit in the preview');
   assert.match(
     title.getAttribute('data-edit'),
-    /^templates\/tpl-ab12\.json#\/sections\/0\/widgets\/\d+\/body$/,
+    /^templates\/tpl-ab12\.json#\/sections\/sec-item\/widgets\/wdg-g\d+\/body$/,
   );
 
   assert.equal(widgetBox(previewDoc({ template: true }), 'wdg-a')?.box.x, 110);

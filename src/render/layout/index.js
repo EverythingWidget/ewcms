@@ -203,13 +203,15 @@ const linkAttrs = (widget, widgets) =>
     .map(([k, v]) => ` ${k}="${esc(v)}"`)
     .join('');
 
-function renderWidget(ctx, route, file, at, j, widget, siblings, leads) {
+function renderWidget(ctx, route, file, section, at, j, widget, siblings, leads) {
   const label = WIDGET_TYPES[widget?.type]?.label;
   const here = `${contentPath(file)}: section ${at + 1}, widget ${j + 1}${label ? ` (${label})` : ''}`;
-  return atPlace(here, () => renderWidgetHere(ctx, route, file, at, j, widget, siblings, leads));
+  return atPlace(here, () =>
+    renderWidgetHere(ctx, route, file, section, at, j, widget, siblings, leads),
+  );
 }
 
-function renderWidgetHere(ctx, route, file, at, j, widget, siblings, leads) {
+function renderWidgetHere(ctx, route, file, section, at, j, widget, siblings, leads) {
   if (widget?.config?.enabled === false && !editable) return '';
   const t = WIDGET_TYPES[widget?.type];
   const where = `${contentPath(file)}: section ${at + 1}, widget ${j + 1}`;
@@ -217,7 +219,7 @@ function renderWidgetHere(ctx, route, file, at, j, widget, siblings, leads) {
     warnOnce(`${where}: unknown widget type "${widget?.type}": skipped`, 'layout');
     return '';
   }
-  const parts = (path) => ['sections', at, 'widgets', j, ...[path].flat()];
+  const parts = (path) => ['sections', section?.id, 'widgets', widget?.id, ...[path].flat()];
   const shown = widgetItems(ctx, route, widget, t);
   const { item } = shown;
   if (t.item && !item) {
@@ -278,7 +280,7 @@ export function renderSection(ctx, route, file, section, at) {
   try {
     const leads = editable ? null : followedWidgets(list);
     widgets = list
-      .map((widget, j) => renderWidget(ctx, route, file, at, j, widget, list, leads))
+      .map((widget, j) => renderWidget(ctx, route, file, section, at, j, widget, list, leads))
       .join('');
   } finally {
     if (locked) setEditable(was);

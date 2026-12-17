@@ -131,13 +131,18 @@ const WHERE_FILES = {
   'routes.json': { version: 1, routes: { '/': 'pag-home', '/about/': 'pag-about' } },
   'pages/pag-about.json': {
     title: 'About',
-    sections: [{ widgets: [{ id: 'wdg-a', type: 'image', src: 'about/x.jpg' }] }],
+    sections: [{ id: 'sec-about', widgets: [{ id: 'wdg-a', type: 'image', src: 'about/x.jpg' }] }],
   },
   'pages/pag-home.json': {
     sections: [
       {
+        id: 'sec-home',
         widgets: [
-          { id: 'wdg-h', type: 'hero', images: [{ src: 'a.jpg' }, { src: 'b.jpg' }, { src: 'c.jpg' }] },
+          {
+            id: 'wdg-h',
+            type: 'hero',
+            images: [{ src: 'a.jpg' }, { src: 'b.jpg' }, { src: 'c.jpg' }],
+          },
         ],
       },
     ],
@@ -154,7 +159,15 @@ test('editorWhere: where a value is, in editor terms', () => {
   const w = (f, p) => editorWhere(f, p, WHERE_FILES);
   assert.equal(w('pages/pag-about.json', '/sections/0/widgets/0/src'), 'About › Section 1 › Image');
   assert.equal(
+    w('pages/pag-about.json', '/sections/sec-about/widgets/wdg-a/src'),
+    'About › Section 1 › Image',
+  );
+  assert.equal(
     w('pages/pag-home.json', '/sections/0/widgets/0/images/2/src'),
+    'Home › Section 1 › Hero › Image 3',
+  );
+  assert.equal(
+    w('pages/pag-home.json', '/sections/sec-home/widgets/wdg-h/images/2/src'),
     'Home › Section 1 › Hero › Image 3',
   );
   assert.equal(w('sources/people.json', '/items/0/cover'), 'People › Noor Vermeer › Cover photo');

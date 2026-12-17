@@ -118,12 +118,12 @@ function linkOnTitleOrCover(body, hrefAttr, coverLabel) {
   return body.slice(0, title.index) + a + body.slice(title.index + t.length);
 }
 
-function itemEd(file, j, widget) {
-  if (!file || j < 0) return () => '';
+function itemEd(file, sectionId, widget) {
+  if (!file || !sectionId || !widget?.id) return () => '';
   return (path, type, opts) => {
     const keys = [path].flat();
     const value = keys.reduce((v, k) => v?.[k], widget);
-    const parts = ['sections', 0, 'widgets', j, ...keys];
+    const parts = ['sections', sectionId, 'widgets', widget.id, ...keys];
     if (!isSegments(value)) return ed(file, parts, type, opts);
     if (!editable) return '';
     return ` data-bound="${esc(editRef(file, parts))}"`;
@@ -430,19 +430,19 @@ export const list = {
           ? itemHref(ctx, source, item)
           : '';
       const linked = !!(link && url);
-      const one = (w, cls = '', j = -1) => {
+      const one = (w, cls = '', sectionId = '') => {
         if (w?.config?.enabled === false && !editable) return { html: '', missing: [] };
         const filled = forItem(w, scope, ownLink ?? itemHrefLink, sep);
         if (!filled) return { html: '', missing: [] };
         const hide = filled.config?.missing !== undefined ? hideMissing(filled.config) : listHide;
         return itemWidget(filled, ctx, scope, {
           hide,
-          api: { ...api, ed: itemEd(editFile, j, filled) },
+          api: { ...api, ed: itemEd(editFile, sectionId, filled) },
           cls,
         });
       };
       const ws = [...template, ...detailsTpl].map((w, j) =>
-        one(w, '', j < template.length ? j : -1),
+        one(w, '', j < template.length ? itemSec?.id || '' : ''),
       );
       ws.forEach((w) => w.missing.forEach((n) => missingCountByName.set(n, (missingCountByName.get(n) || 0) + 1)));
       const all = ws.map((w) => w.html);

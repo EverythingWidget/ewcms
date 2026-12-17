@@ -113,15 +113,16 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
       const gotConfig = content
         .filter((f) => f.pointer.startsWith('/config/'))
         .map((f) => f.pointer);
+      const root = `/sections/${data.sections[0].id}/widgets/${widget.id}`;
       assert.deepEqual(
         gotConfig,
-        shownConfig.map(([ptr]) => ptr.slice('/sections/0/widgets/0'.length)),
+        shownConfig.map(([ptr]) => ptr.slice(root.length)),
       );
       const gotFields = flat.filter((f) => !f.pointer.startsWith('/config/'));
       const wantFields = shownFields.filter((f) => f.type !== 'rich');
       assert.deepEqual(
         gotFields.filter((f) => f.type !== 'rich').map((f) => [f.pointer, f.label, f.type]),
-        wantFields.map((f) => [f.ptr.slice('/sections/0/widgets/0'.length), f.label, f.type]),
+        wantFields.map((f) => [f.ptr.slice(root.length), f.label, f.type]),
       );
       const layout = schema.tabs[1].fields.map((f) => f.pointer);
       assert.deepEqual(

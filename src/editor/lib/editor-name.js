@@ -109,6 +109,12 @@ const SETTING_LABELS = { 'site.json#socialImage': 'Social image' };
 
 const isIndex = (p) => /^\d+$/.test(p ?? '');
 const nth = (p) => Number(p) + 1;
+const idKey = (p) => typeof p === 'string' && (p.startsWith('sec-') || p.startsWith('wdg-'));
+const listAt = (list, key) => {
+  if (isIndex(key)) return Number(key);
+  if (!Array.isArray(list) || !idKey(key)) return -1;
+  return list.findIndex((item) => item?.id === key);
+};
 
 function propertyLabel(id, key, files) {
   const schema = schemaOf(
@@ -127,11 +133,13 @@ export function editorWhere(file, ptr, files) {
   const out = [editorName(file, files)];
   const data = files[file];
   const source = sourceIdOf(file);
-  if (parts[0] === 'sections' && isIndex(parts[1])) {
-    out.push(`Section ${nth(parts[1])}`);
+  if (parts[0] === 'sections' && listAt(data?.sections, parts[1]) >= 0) {
+    const si = listAt(data?.sections, parts[1]);
+    out.push(`Section ${nth(si)}`);
     let rest = parts.slice(2);
-    if (rest[0] === 'widgets' && isIndex(rest[1])) {
-      const widget = data?.sections?.[parts[1]]?.widgets?.[rest[1]];
+    const widgets = data?.sections?.[si]?.widgets;
+    if (rest[0] === 'widgets' && listAt(widgets, rest[1]) >= 0) {
+      const widget = widgets?.[listAt(widgets, rest[1])];
       out.push(widgetType(widget?.type)?.label ?? (widget?.type ? labelOf(widget.type) : 'Widget'));
       rest = rest.slice(2);
     }

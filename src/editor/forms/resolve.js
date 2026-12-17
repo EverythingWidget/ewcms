@@ -58,9 +58,14 @@ export function languageOfPath(pathname = '/', languages = []) {
 
 const schema = (id, title, extra = {}) => ({ id, title, fields: [], tabs: [], ...extra });
 
+function refPart(item, index) {
+  const id = item?.id;
+  return typeof id === 'string' && (id.startsWith('sec-') || id.startsWith('wdg-')) ? id : index;
+}
+
 function* objects(value, parts = []) {
   if (Array.isArray(value)) {
-    for (const [i, v] of value.entries()) yield* objects(v, [...parts, i]);
+    for (const [i, v] of value.entries()) yield* objects(v, [...parts, refPart(v, i)]);
   } else if (value && typeof value === 'object') {
     if (typeof value.id === 'string') yield { value, parts };
     for (const [k, v] of Object.entries(value))

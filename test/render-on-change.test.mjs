@@ -179,10 +179,7 @@ test('an instance of a type with no renderOnChange is skipped on the published s
     assert.doesNotMatch(out, /should not show/);
     assert.match(out, /<p class="ts ts--paragraph" data-line="paragraph">kept<\/p>/);
     assert.match(seen.join('\n'), /unknown widget type "x-nolist"/);
-    assert.deepEqual(
-      checkContent(F, { version: 1, kind: 'page', id: 'pag-tnol', sections }),
-      [],
-    );
+    assert.deepEqual(checkContent(F, { version: 1, kind: 'page', id: 'pag-tnol', sections }), []);
     const ok = { ...missing, renderOnChange: [] };
     registerWidgets([ok], 'ewcms.config.mjs widgets');
     assert.equal(WIDGET_TYPES['x-nolist'], ok);
@@ -343,15 +340,15 @@ test('delete: a widget just goes; the other sections stay untouched and the mark
     [...p.view.querySelector(`[data-widget="${id}"]`).querySelectorAll('[data-edit]')].map((el) =>
       el.getAttribute('data-edit'),
     );
-  assert.deepEqual(marker('wdg-bt03'), [`${F}#/sections/1/widgets/1/label`]);
+  assert.deepEqual(marker('wdg-bt03'), [`${F}#/sections/sec-bbbb/widgets/wdg-bt03/label`]);
   p.store.remove(F, '/sections/1/widgets/0', { source: 'panel' });
   assert.deepEqual(p.sync(), [], 'no render');
   assert.equal(p.view.querySelector('[data-widget="wdg-bt02"]'), null, 'its element is gone');
   assert.equal(p.view.querySelectorAll('[data-sec]')[0], a);
   assert.equal(p.view.querySelectorAll('[data-sec]')[1], b);
   assert.equal(p.view.querySelector('[data-widget="wdg-bt03"]'), second);
-  assert.deepEqual(marker('wdg-bt03'), [`${F}#/sections/1/widgets/0/label`]);
-  assert.deepEqual(marker('wdg-bttn'), [`${F}#/sections/0/widgets/0/label`]);
+  assert.deepEqual(marker('wdg-bt03'), [`${F}#/sections/sec-bbbb/widgets/wdg-bt03/label`]);
+  assert.deepEqual(marker('wdg-bttn'), [`${F}#/sections/sec-aaaa/widgets/wdg-bttn/label`]);
   assert.deepEqual(p.sync(), []);
   assert.equal(p.set('/sections/1/widgets/0/label', 'Three!'), true);
   assert.equal(p.view.querySelector('[data-widget="wdg-bt03"] [data-edit]').textContent, 'Three!');
@@ -369,8 +366,45 @@ test('delete a section: the sections after it point at their new place, no rende
   assert.equal(p.view.querySelector('[data-sec]'), b);
   assert.deepEqual(
     [...b.querySelectorAll('[data-edit]')].map((el) => el.getAttribute('data-edit')),
-    [`${F}#/sections/0/widgets/0/label`, `${F}#/sections/0/widgets/1/label`],
+    [
+      `${F}#/sections/sec-bbbb/widgets/wdg-bt02/label`,
+      `${F}#/sections/sec-bbbb/widgets/wdg-bt03/label`,
+    ],
   );
+});
+
+test('moving a widget or a section keeps data-edit and data-bound', () => {
+  const sections = two();
+  sections[0].widgets[0] = { ...sections[0].widgets[0], label: [{ property: 'title' }] };
+  const p = preview(sections);
+  const refs = () =>
+    [...p.view.querySelectorAll('[data-edit], [data-bound]')]
+      .map(
+        (el) =>
+          `${el.closest('[data-widget]')?.dataset.widget}|${el.getAttribute('data-edit') || ''}|${el.getAttribute('data-bound') || ''}`,
+      )
+      .sort();
+  const before = refs();
+  assert.ok(
+    before.some(
+      (ref) =>
+        ref.startsWith('wdg-bttn|') && ref.includes('/sections/sec-aaaa/widgets/wdg-bttn/label'),
+    ),
+  );
+  const button = p.view.querySelector('[data-widget="wdg-bttn"]');
+  const widgets = p.store.get(F, '/sections/sec-aaaa/widgets');
+  p.store.set(F, '/sections/sec-aaaa/widgets', [...widgets].reverse(), {
+    source: 'panel',
+    structure: true,
+  });
+  assert.deepEqual(p.sync(), []);
+  assert.equal(p.view.querySelector('[data-widget="wdg-bttn"]'), button);
+  assert.deepEqual(refs(), before);
+  const order = p.store.get(F, '/sections');
+  p.store.set(F, '/sections', [...order].reverse(), { source: 'panel', structure: true });
+  assert.deepEqual(p.sync(), []);
+  assert.equal(p.view.querySelector('[data-widget="wdg-bttn"]'), button);
+  assert.deepEqual(refs(), before);
 });
 
 test('the site name and the header labels are written in place, no reload', () => {
@@ -382,7 +416,7 @@ test('the site name and the header labels are written in place, no reload', () =
   const { document } = parseHTML(
     '<header data-header><a class="header__logo" href="/" aria-label="Noor, home">Noor</a></header>' +
       '<main data-router-view data-page-file="pages/pag-boha.json">' +
-      '<section data-sec="sec-a"><div data-widget="wdg-h"><span data-edit="pages/pag-boha.json#/sections/0/widgets/0/title" data-edit-type="words">Noor</span></div></section></main>',
+      '<section data-sec="sec-a"><div data-widget="wdg-h"><span data-edit="pages/pag-boha.json#/sections/sec-a/widgets/wdg-h/title" data-edit-type="words">Noor</span></div></section></main>',
   );
   const store = createStore();
   store.load({

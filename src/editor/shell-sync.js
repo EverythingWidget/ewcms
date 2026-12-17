@@ -15,11 +15,11 @@ export function applySiteName(doc, store, ctx, write) {
     const file = root.dataset.pageFile;
     const sections = store.current[file]?.sections;
     if (!Array.isArray(sections)) continue;
-    sections.forEach((s, at) =>
-      (s?.widgets || []).forEach((widget, j) => {
+    sections.forEach((s) =>
+      (s?.widgets || []).forEach((widget) => {
         for (const setting of widgetType(widget?.type)?.settings || []) {
           if (setting.fallback !== 'site.name' || (widget[setting.key] ?? null) !== null) continue;
-          const edit = `${file}#/sections/${at}/widgets/${j}/${setting.key}`;
+          const edit = `${file}#/sections/${s.id}/widgets/${widget.id}/${setting.key}`;
           for (const el of root.querySelectorAll('[data-edit]'))
             if (el.dataset.edit === edit) write(el, name);
         }

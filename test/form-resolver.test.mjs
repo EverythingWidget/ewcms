@@ -47,7 +47,7 @@ test('#172: a widget id gives its form, with its fields and the default Content 
   const w = resolveForm('wdg-ab7l', one);
   assert.equal(w.target.kind, 'widget');
   assert.equal(w.target.file, 'pages/pag-lyos.json');
-  assert.deepEqual(w.target.base, ['sections', 0, 'widgets', 0]);
+  assert.deepEqual(w.target.base, ['sections', 'sec-ud3l', 'widgets', 'wdg-ab7l']);
   assert.equal(w.tab, 'content');
   assert.deepEqual(
     w.tabs.map((t) => t.id),

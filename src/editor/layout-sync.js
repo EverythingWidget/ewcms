@@ -9,7 +9,7 @@ import {
 import { renderKeyOf } from '../widgets/index.js';
 import { sectionRenderKey } from '../render/layout/background.js';
 import { syncedFile, templateFile } from '../render/files.js';
-import { set } from './lib/pointer.js';
+import { get, set } from './lib/pointer.js';
 import { applyConfig, configStep, settingOf } from './widget-fields.js';
 
 function motionOf(widget) {
@@ -104,12 +104,13 @@ export function patchTexts(root, store, edits, write, { layout, href } = {}) {
   const plan = [];
   let moved = false;
   const touched = new Map();
+  const fieldOf = (ptr) => String(ptr || '').replace(/^\/sections\/[^/]+\/widgets\/[^/]+/, '');
   for (const c of edits) {
-    const m = /^\/sections\/(\d+)\/widgets\/(\d+)\/([^/]+)/.exec(c.ptr);
+    const m = /^\/sections\/([^/]+)\/widgets\/([^/]+)\/([^/]+)/.exec(c.ptr);
     if (!m) return false;
-    const at = Number(m[1]);
-    const s = sections[at];
-    const widget = s?.widgets?.[Number(m[2])];
+    const s = get({ sections }, `/sections/${m[1]}`);
+    const at = sections.indexOf(s);
+    const widget = at < 0 ? undefined : get(s, `/widgets/${m[2]}`);
     const sec = els.get(s?.id);
     const node = sec && widget && sec.querySelector(`[data-widget="${widget.id}"]`);
     if (!node || node.closest('[data-sec]') !== sec) return false;
@@ -125,10 +126,12 @@ export function patchTexts(root, store, edits, write, { layout, href } = {}) {
         c.after == null && setting?.blank === 'keep' && !setting.fallback ? '' : c.after;
       if (NOT_TEXT.has(m[3]) || !isText(after)) return false;
       if (blank(after) && setting?.blank !== 'keep') return false;
-      const edit = `${file}#${c.ptr}`;
-      const targets = [...node.querySelectorAll('[data-edit]')].filter(
-        (el) => el.dataset.edit === edit,
-      );
+      const tail = fieldOf(c.ptr);
+      const targets = [...node.querySelectorAll('[data-edit]')].filter((el) => {
+        if (el.closest('[data-widget]') !== node) return false;
+        const hash = el.dataset.edit.indexOf('#');
+        return hash >= 0 && fieldOf(el.dataset.edit.slice(hash + 1)) === tail;
+      });
       if (!targets.length || targets.some((el) => !PATCHED.has(el.dataset.editType || 'text')))
         return false;
       plan.push(() => targets.forEach((el) => write(el, after)));
@@ -139,7 +142,7 @@ export function patchTexts(root, store, edits, write, { layout, href } = {}) {
   for (const [at, changes] of touched) {
     const was = structuredClone(sections[at]);
     for (const c of [...changes].reverse())
-      set(was, c.ptr.replace(/^\/sections\/\d+/, ''), c.before);
+      set(was, c.ptr.replace(/^\/sections\/[^/]+/, ''), c.before);
     if (!sameShape(rendered.get(els.get(sections[at].id)), shapeOf(was, at))) return false;
   }
   for (const step of plan) step();
@@ -189,7 +192,7 @@ function applyLayout(el, s, moved = [], touched = { layout: false }, { href } = 
   return remount;
 }
 
-function moveWidgets(el, file, was, now) {
+function moveWidgets(el, was, now) {
   let removed = false;
   const own = (id) => {
     const node = el.querySelector(`[data-widget="${CSS.escape(id)}"]`);
@@ -203,21 +206,6 @@ function moveWidgets(el, file, was, now) {
       removed = true;
     }
   }
-  now.order.forEach((id, j) => {
-    const oldAt = was.at;
-    const oldJ = was.order.indexOf(id);
-    if (oldJ < 0 || (oldAt === now.at && oldJ === j)) return;
-    const from = `${file}#/sections/${oldAt}/widgets/${oldJ}`;
-    const to = `${file}#/sections/${now.at}/widgets/${j}`;
-    const node = own(id);
-    if (!node) return;
-    for (const item of [node, ...node.querySelectorAll('[data-edit], [data-bound]')])
-      for (const attr of ['data-edit', 'data-bound']) {
-        const v = item.getAttribute(attr);
-        if (v !== null && (v === from || v.startsWith(`${from}/`)))
-          item.setAttribute(attr, to + v.slice(from.length));
-      }
-  });
   return removed;
 }
 
@@ -246,7 +234,6 @@ export function syncLayout(
   const stale = [];
   stale.motion = [];
   const touched = { layout: false };
-  const file = view.dataset.pageFile;
   sections.forEach((s, at) => {
     const el = els.get(s?.id);
     if (el && applyLayout(el, s, stale.motion, touched, { href })) stale.remount = true;
@@ -262,7 +249,7 @@ export function syncLayout(
     const now = shapeOf(s, at);
     if (needsRender(was, now)) return stale.push(s.id);
     if (!sameShape(was, now)) {
-      if (moveWidgets(el, file, was, now)) touched.layout = true;
+      if (moveWidgets(el, was, now)) touched.layout = true;
       rendered.set(el, now);
     }
   });

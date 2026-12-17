@@ -1,8 +1,9 @@
 import { widgetType } from '../widgets/index.js';
 import { splitEdit, isExternal } from '../render/helpers.js';
 import { isSegments } from '../render/layout/segments.js';
+import { get } from './lib/pointer.js';
 
-const WIDGET = /^\/sections\/(\d+)\/widgets\/(\d+)\/([^/]+)/;
+const WIDGET = /^\/sections\/([^/]+)\/widgets\/([^/]+)\/([^/]+)/;
 
 export const settingOf = (widget, key) =>
   widgetType(widget?.type)?.settings?.find((f) => f?.key === key);
@@ -14,7 +15,7 @@ export function settingAt(store, edit) {
   const { file, ptr } = splitEdit(String(edit || ''));
   const m = WIDGET.exec(ptr || '');
   if (!m) return undefined;
-  const widget = store?.current?.[file]?.sections?.[Number(m[1])]?.widgets?.[Number(m[2])];
+  const widget = get(store?.current?.[file], `/sections/${m[1]}/widgets/${m[2]}`);
   return settingOf(widget, m[3]);
 }
 

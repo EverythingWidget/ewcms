@@ -220,7 +220,8 @@ export function createPreviewSync({
   bridge.on('textPick', selectText);
   bridge.on('rich', (state) => (ui.rich = state));
   bridge.on('richDone', (edit) => {
-    const [, file, ptr] = /^(.*?)#(\/sections\/\d+\/widgets\/\d+)\//.exec(String(edit || '')) || [];
+    const [, file, ptr] =
+      /^(.*?)#(\/sections\/[^/]+\/widgets\/[^/]+)\//.exec(String(edit || '')) || [];
     const only = file ? store.get(file, ptr)?.id : null;
     for (const root of syncRoots(bridge.doc)) syncSections({ structure: true, only }, root);
     const id = templateIdOf(String(edit || '').split('#')[0]);

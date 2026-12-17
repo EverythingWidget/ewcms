@@ -58,7 +58,10 @@ test('footer: its sections render on every page, and the editor renders them on 
     const foot = body.slice(body.indexOf('<footer class="site-footer"'));
     assert.match(foot, new RegExp(`data-sec="${s.id}"`));
     assert.match(foot, /Say hello/);
-    assert.match(foot, /data-edit="footer\.json#\/sections\/0\/widgets\/0\/body"/);
+    assert.match(
+      foot,
+      new RegExp(`data-edit="footer\\.json#/sections/${s.id}/widgets/${widget.id}/body"`),
+    );
   }
   for (const path of ['/', '/about/']) {
     const r = editorRender(SITE_A, { path, file: FOOTER, data, ids: [s.id] });
@@ -77,7 +80,11 @@ test('footer: its sections render on every page, and the editor renders them on 
 
 test('Cookie settings is in the published footer only when the cookie banner is on', () => {
   const [home] = render.getRoutes(content);
-  assert.doesNotMatch(render.renderRoute(home, content).body, /data-consent-settings/, 'banner off');
+  assert.doesNotMatch(
+    render.renderRoute(home, content).body,
+    /data-consent-settings/,
+    'banner off',
+  );
   const on = { ...content, site: { ...content.site, cookieBanner: true } };
   const pub = render.renderRoute(home, on).body;
   const edit = render.renderRoute(home, on, { editable: true }).body;
