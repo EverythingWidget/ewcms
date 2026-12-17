@@ -11,7 +11,8 @@
  *   typography (color, layout, site-settings[/<tab>], animations, header[/menu|elements|style],
  *               add-page, publish, about)                  a named form
  *   animation/<name>             a library animation, inline inside Animations (#175 Part 4d)
- *   source/<source>/<item>[/<field>]    a source item (old links: sources/…)
+ *   source/<source>/items/<item>[/<field>]  a source item (#202; old links: source/<source>/<item>[/<field>],
+ *                                sources/…)
  *   source/<source>/properties   that source's Properties tab (#175 Part 4c)
  *   media/<key>                  a media image; the key is everything after "media/" (it may
  *                                hold "/" and spaces). "media" alone opens the Media area.
@@ -150,13 +151,19 @@ export function resolveForm(value, opts = {}) {
   const parts = raw.split('/');
   const head = decode(parts[0]);
 
-  // sources: source/<source>/<item>[/<field>]; the old plural "sources/" still works
+  // sources: source/<source>/items/<item>[/<field>] (#202); old links source/<source>/<item>[/<field>]
+  // and the old plural "sources/" still resolve (read-only), so existing links don't break
   if (head === 'source' || head === 'sources') {
-    const [, source = '', item = '', field = '', ...more] = parts.map(decode);
+    const decoded = parts.map(decode);
+    const [, source = ''] = decoded;
+    const canonical = decoded[2] === 'items' && decoded.length >= 4;
+    const [, , item = '', field = '', ...more] = canonical
+      ? [decoded[0], decoded[1], decoded[3], decoded[4], ...decoded.slice(5)]
+      : decoded;
     if (!source || !item || more.length) return null;
     const file = 'sources/' + source + '.json';
     // a source's Properties tab, from its declared schema; it edits the source's schema file
-    if (item === 'properties' && !field) {
+    if (!canonical && item === 'properties' && !field) {
       if (!(file in files)) return null;
       return {
         ...schema(sourceProperties.id, sourceProperties.title, {

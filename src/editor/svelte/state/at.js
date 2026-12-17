@@ -5,7 +5,7 @@
 //   dialog  what is open on top: a dialog that shows something and is no form (`preview`); Add page,
 //           Publish and About are forms (`form=about`); old `dialog=about` links still open it
 // Sources and Media are areas drawn as a dialog (areas.js `at.dialog`): open, they are the `at` and
-// `form` (`at=sources&form=source/people/noor/title`, `at=media&form=media/<key>`), told from
+// `form` (`at=sources&form=source/people/items/noor/title`, `at=media&form=media/<key>`), told from
 // the dialog's state; old `dialog=sources…`/`dialog=media…` links still open them. A picker over
 // them (the Media picker) stays out of the URL and leaves the `at` and `form` under it.
 // The page itself is the path, so there is no page param; no `at` is the Areas list.

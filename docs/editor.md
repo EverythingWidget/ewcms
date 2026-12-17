@@ -202,7 +202,7 @@ is `at=page&form=pag-<id>/style`, `dialog=page-settings` is `form=pag-<id>` (the
 | `theme` | with `form=color`, `typography` or `layout`: Color, Typography or Layout (Typography's preview is the path `/__type/`); alone the Areas list (Theme is a heading there, not a screen) |
 | `templates` | that area |
 | `site-settings` | an old link: the Areas list, with Site settings open over it (`form=site-settings/general`) |
-| `animations` | Animations (with `form=animation/<name>`: that library animation, inline; old `animations/<name>` links still open it) |
+| `animations` | Animations (with `form=animation/<name>`: that library animation, inline, with the Motion section opened; old `animations/<name>` links still open it) |
 
 | `dialog` | Opens |
 |---|---|
@@ -253,7 +253,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Site settings dialog | `&form=site-settings/general`, `&form=site-settings/<tab>` (tabs `general`, `seo`, `forms`, `redirects`, `images`, `cookies`, `custom-code`; it opens over the place, so `at` stays the place under it; old `&at=site-settings` links still open it) | `src/editor/forms/site-settings.form.schema.json`, `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
 | Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
 | Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
-| Sources › item, › property | `&at=sources&form=source/<source>/<item>`, `&at=sources&form=source/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
+| Sources › item, › property | `&at=sources&form=source/<source>/items/<item>`, `&at=sources&form=source/<source>/items/<item>/<property>` (old `source/<source>/<item>` and `sources/…` links still open the item) | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
 | Sources › Properties tab | `&at=sources&form=source/<source>/properties`; New source has no URL (transient, in Sources and in the source picker) | `src/editor/svelte/sources/SourceProperties.svelte`, `src/editor/svelte/sources/NewSourceForm.svelte` |
 | About dialog | `&form=about` (old `&dialog=about` links still open it) | `src/editor/svelte/dialogs/AboutDialog.svelte` |
 | Page settings | `&at=page&form=pag-lyos` (any page's id; old `&dialog=page-settings` links open the page in the path's) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
@@ -320,7 +320,7 @@ If the thing has an id, its form uses that id. Source items and media images are
 | Menu item | `mn-about` (an old item with no id has none until it is first edited) | `popup` |
 | Template settings | `tpl-pers` | `dialog` |
 | Synced section settings (reserved: no such dialog yet; it gets its own ticket) | `sy-…` | `dialog` |
-| Source item | `source/people/noor-vermeer` (not the item id alone) | `inline` |
+| Source item | `source/people/items/noor-vermeer` (not the item id alone) | `inline` |
 | Library animation | `animation/fade-up` (by its name in `animations.json`) | `inline`, inside Animations |
 | Media image | `media/<key>` | |
 

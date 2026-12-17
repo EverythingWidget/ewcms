@@ -84,7 +84,11 @@ test('the Sources screen draws the item as an inline form at sources, through th
     const text = w.form().textContent;
     for (const label of ['Name', 'Role', 'Agency', 'Year', 'Summary', 'Id'])
       assert.ok(text.includes(label), label + ' is drawn');
-    assert.equal(w.ui.form, 'source/people/noor-vermeer', 'the open form path names the item');
+    assert.equal(
+      w.ui.form,
+      'source/people/items/noor-vermeer',
+      'the open form path names the item',
+    );
     assert.ok(!/Edit in Sources/.test(w.form().innerHTML), 'no link to Sources from its own form');
 
     const name = w

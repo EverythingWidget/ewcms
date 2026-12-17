@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import AnimLibrary from './AnimLibrary.svelte';
   import Field from '../fields/Field.svelte';
   import Collapsible from '../controls/Collapsible.svelte';
@@ -11,6 +12,12 @@
   import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge, gsap } = $props();
+
+  // landing on a library animation (at=animations&form=animation/<name>) opens the Motion
+  // section, so the animation form is visible instead of hidden in a collapsed section (#202)
+  $effect(() => {
+    if (ui.library.name) untrack(() => (ui.sections['animations:motion'] = true));
+  });
 
   const cfg = $derived(live.current(ANIMATIONS));
   const items = $derived.by(() => {

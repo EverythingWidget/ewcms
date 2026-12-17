@@ -210,10 +210,10 @@ test('a Sources item and its property are the form at the Sources area; closing 
   await open('/x/?edit&at=pages');
   openDialog('sources', { file: 'sources/people.json', index: 1, property: '', edit: null });
   writeUrl();
-  assert.equal(search(), '?edit&at=sources&form=source/people/sam');
+  assert.equal(search(), '?edit&at=sources&form=source/people/items/sam');
   ui.sources = { ...ui.sources, property: 'title' };
   writeUrl();
-  assert.equal(search(), '?edit&at=sources&form=source/people/sam/title');
+  assert.equal(search(), '?edit&at=sources&form=source/people/items/sam/title');
   closeDialog();
   writeUrl();
   assert.equal(search(), '?edit&at=pages');
@@ -241,7 +241,7 @@ test('a Media image and a Sources item round-trip a reload as at and form (#174)
     ['sources/people.json', 1, 'title'],
   );
   writeUrl();
-  assert.equal(search(), '?edit&at=sources&form=source/people/sam/title');
+  assert.equal(search(), '?edit&at=sources&form=source/people/items/sam/title');
 
   await open('/x/?edit&at=sources/people');
   assert.deepEqual([ui.dialogs, ui.sources.file], [['sources'], 'sources/people.json']);
@@ -260,7 +260,7 @@ test('old dialog=sources and dialog=media links open the same screen, now told a
     ['sources/people.json', 1, 'title'],
   );
   writeUrl();
-  assert.equal(search(), '?edit&at=sources&form=source/people/sam/title');
+  assert.equal(search(), '?edit&at=sources&form=source/people/items/sam/title');
   closeDialog();
   writeUrl();
   assert.equal(search(), '?edit&at=pages', 'the old place stays under it');

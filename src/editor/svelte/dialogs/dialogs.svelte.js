@@ -181,7 +181,7 @@ export const URL_DIALOGS = [
         : item
           ? {
               sub: '',
-              form: ['source', source, item, property]
+              form: ['source', source, 'items', item, property]
                 .filter(Boolean)
                 .map(encodeURIComponent)
                 .join('/'),

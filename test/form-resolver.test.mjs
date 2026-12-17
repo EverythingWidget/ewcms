@@ -191,3 +191,42 @@ test('#176: a stale path resolves to its nearest live step: field -> tab -> form
   assert.equal(at('wdg-gone/layout'), null, 'missing form: none');
   assert.equal(at('source/people/gone'), null);
 });
+
+test('#202: source/<source>/items/<item>[/<field>] is the item; items named properties or items open cleanly; old links still resolve', () => {
+  const content = {
+    ...en,
+    'sources/people.json': {
+      version: 1,
+      items: [
+        { id: 'noor-vermeer', title: 'Noor' },
+        { id: 'properties', title: 'Props' },
+        { id: 'items', title: 'Items' },
+      ],
+    },
+  };
+  const o = { content };
+  const item = (p) => {
+    const f = resolveForm(p, o);
+    return f?.target.kind === 'source-item' ? [f.target.item, f.field || ''] : (f?.form ?? null);
+  };
+  assert.deepEqual(item('source/people/items/noor-vermeer'), ['noor-vermeer', '']);
+  assert.deepEqual(item('source/people/items/noor-vermeer/title'), ['noor-vermeer', 'title']);
+  assert.deepEqual(item('source/people/items/properties'), ['properties', '']);
+  assert.deepEqual(item('source/people/items/items'), ['items', '']);
+  assert.deepEqual(item('source/people/items/properties/title'), ['properties', 'title']);
+  assert.equal(resolveForm('source/people/properties', o).form, 'source-properties');
+  // old links, read-only compat
+  assert.deepEqual(item('source/people/noor-vermeer'), ['noor-vermeer', '']);
+  assert.deepEqual(item('source/people/noor-vermeer/title'), ['noor-vermeer', 'title']);
+  assert.deepEqual(
+    item('source/people/items'),
+    ['items', ''],
+    'an old link to the item named items',
+  );
+  assert.equal(
+    resolveForm('sources/people/noor-vermeer', { ...o, param: 'dialog' }).target.item,
+    'noor-vermeer',
+  );
+  assert.equal(resolveForm('source/people/items/nobody', o), null);
+  assert.equal(resolveForm('source/people/items/noor-vermeer/title/x', o), null);
+});

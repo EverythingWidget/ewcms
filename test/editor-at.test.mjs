@@ -263,13 +263,13 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
     { file: 'sources/people.json', index: 1, property: 'title', edit: null, tab: 'items' },
   );
   // Sources is an area: its item is the form, at the Sources area (#174)
-  assert.deepEqual(q(), { at: 'sources', form: 'source/people/sam/title' });
+  assert.deepEqual(q(), { at: 'sources', form: 'source/people/items/sam/title' });
   closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
 
   assert.equal(openDialogAt('sources/people/a%20b%2Fc', live), 'opened');
   assert.equal(ui.sources.index, 2);
-  assert.deepEqual(q(), { at: 'sources', form: 'source/people/a%20b%2Fc' });
+  assert.deepEqual(q(), { at: 'sources', form: 'source/people/items/a%20b%2Fc' });
   closeDialog();
 
   assert.equal(openDialogAt('media/photos/a.webp', live), 'opened');
@@ -516,7 +516,7 @@ test('the Media picker is transient: out of the URL, the at and form under it un
     pick: '',
     multi: { list: 'sources/people.json#/items' },
   });
-  assert.deepEqual(q(), { at: 'sources', form: 'source/people/sam' });
+  assert.deepEqual(q(), { at: 'sources', form: 'source/people/items/sam' });
 });
 
 test('#175 Part 4c: the Properties tab of Sources is at=sources&form=source/<source>/properties, and that link opens it', () => {
@@ -538,6 +538,6 @@ test('#175 Part 4c: the Properties tab of Sources is at=sources&form=source/<sou
   assert.deepEqual(q(), { at: 'sources', form: 'source/people/properties' });
   // back on Items, the item is the form again
   ui.sources.tab = 'items';
-  assert.deepEqual(q(), { at: 'sources', form: 'source/people/noor' });
+  assert.deepEqual(q(), { at: 'sources', form: 'source/people/items/noor' });
   closeDialog();
 });

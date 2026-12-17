@@ -189,7 +189,7 @@ export function sourceItemFormSchema(file, item, index, sourceSchema) {
   }));
   const sid = file.replace(/^sources\//, '').replace(/\.json$/, '');
   return normalizeFormSchema({
-    id: 'source/' + sid + '/' + (item?.id || String(index + 1)),
+    id: 'source/' + sid + '/items/' + (item?.id || String(index + 1)),
     title: 'Source item',
     save: file + '#' + root,
     surface: 'inline',
