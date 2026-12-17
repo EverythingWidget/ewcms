@@ -1,9 +1,9 @@
 <script>
-  import Input from '../controls/Input.svelte';
   import { plural } from '../../lib/format.js';
   import Button from '../controls/Button.svelte';
   import BusyIndicator from '../shell/BusyIndicator.svelte';
   import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
   import { tick } from 'svelte';
   import ExplorerHead from './ExplorerHead.svelte';
   import Dialog from './Dialog.svelte';
@@ -61,7 +61,6 @@
     r2: 'Images uploaded to Cloudflare R2 show here once it is set up. Local images are under Local.',
   };
   const R2_HELP = 'https://github.com/EverythingWidget/ewcms#images-on-cloudflare-r2';
-  const uid = $props.id();
   let dialog = $state();
   let confirming = $state(false);
   let busy = $state(false);
@@ -271,8 +270,46 @@
     },
   };
 
+  // the image's alt text and credit are a form (#173 Part 4b): its fields go through the one field
+  // loop, typed into the draft here, and saved on their own when done (blur), as before
+  const NO_BRIDGE = { focusEdit() {} };
+  const imageForm = $derived({
+    id: 'media/' + key,
+    title: 'Media image',
+    save: 'images.json#/images/' + String(key || '').replace(/~/g, '~0').replace(/\//g, '~1'),
+    surface: 'inline',
+    fields: [
+      {
+        pointer: '/alt',
+        key: 'alt',
+        label: 'Alt text (what the image shows, for screen readers)',
+        type: 'multiline',
+        placeholder: 'A woman in a white shirt on a balcony',
+      },
+      { pointer: '/credit/name', key: 'credit.name', label: 'Credit (photographer)', type: 'text', placeholder: '(empty: none)', half: true },
+      { pointer: '/credit/source', key: 'credit.source', label: 'Credit link', type: 'text', placeholder: 'https://…', half: true },
+    ],
+  });
+  const draftOf = (ptr) =>
+    ptr.endsWith('/alt') ? 'alt' : ptr.endsWith('/credit/name') ? 'name' : ptr.endsWith('/credit/source') ? 'source' : '';
+  const imageLive = {
+    get: (file, ptr) => {
+      const at = draftOf(ptr);
+      return at === 'alt' ? alt : at ? credit[at] : undefined;
+    },
+    changed: () => false,
+    store: {
+      set(file, ptr, value) {
+        const at = draftOf(ptr);
+        const text = value == null ? '' : String(value);
+        if (at === 'alt') alt = text;
+        else if (at) credit = { ...credit, [at]: text };
+      },
+    },
+  };
+
   async function saveAlt() {
-    const text = alt.replace(/\s+/g, ' ').trim();
+    const text = String(alt ?? '').replace(/\s+/g, ' ').trim();
     if (text === (media.images[key]?.alt || '')) return;
     try {
       await mediaOp({ op: 'alt', key, alt: text });
@@ -284,7 +321,7 @@
 
   async function saveCredit() {
     const was = media.images[key]?.credit || {};
-    const next = { ...was, name: credit.name.trim(), source: credit.source.trim() };
+    const next = { ...was, name: String(credit.name ?? '').trim(), source: String(credit.source ?? '').trim() };
     if (next.name === (was.name || '') && next.source === (was.source || '')) return;
     try {
       await mediaOp({ op: 'credit', key, credit: next });
@@ -527,34 +564,19 @@
       <img class="media-dialog__preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
       <Hint flush>{imageLine(key)}</Hint>
 
-      <Field label="Alt text (what the image shows, for screen readers)" wrap>
-        {#snippet actions()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
-              >No alt text yet: add one</b
-            >{/if}{/snippet}
-        <Input
-          as="textarea"
-          id="{uid}-alt"
-          placeholder="A woman in a white shirt on a balcony"
-          bind:value={alt}
-          onchange={saveAlt} />
-      </Field>
-      <div class="media-dialog__credit">
-        <Field label="Credit (photographer)" wrap>
-          <Input
-            id="{uid}-credit"
-            placeholder="(empty: none)"
-            bind:value={credit.name}
-            onchange={saveCredit}
-          />
-        </Field>
-        <Field label="Credit link" wrap>
-          <Input
-            id="{uid}-credit-src"
-            placeholder="https://…"
-            bind:value={credit.source}
-            onchange={saveCredit}
-          />
-        </Field>
+      <div class="media-dialog__image-form">
+        <Form
+          schema={imageForm}
+          live={imageLive}
+          bridge={NO_BRIDGE}
+          at="media"
+          halves
+          onsave={(f) => (f.key === 'alt' ? saveAlt() : saveCredit())}
+        >
+          {#snippet lead()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
+                >No alt text yet: add one</b
+              >{/if}{/snippet}
+        </Form>
       </div>
 
       <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>
@@ -829,11 +851,5 @@
 
   .media-dialog__confirm {
     flex-wrap: wrap;
-  }
-
-  .media-dialog__credit {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
   }
 </style>

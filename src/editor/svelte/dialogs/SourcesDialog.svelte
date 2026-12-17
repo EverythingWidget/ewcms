@@ -458,7 +458,7 @@
             </header>
 
             <div class="fields" onfocusin={onFieldFocus}>
-              <Form schema={itemForm} {live} {bridge} at="sources" group={{ sourceItem: true }}>
+              <Form schema={itemForm} {live} {bridge} at="sources" halves group={{ sourceItem: true }}>
                 <Field
                   label="Id"
                   help="Its page address and what links point at. Changing it updates the links to it."
@@ -592,19 +592,7 @@
   }
 
   .sources-dialog__detail :global(.form > .group-fields) {
-    display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--gap-fields);
-
-    > :global(*) {
-      grid-column: 1 / -1;
-      min-width: 0;
-    }
-
-    > :global(.is-half) {
-      grid-column: auto;
-    }
   }
 
   .sources-dialog__detail :global(.field__input:disabled) {

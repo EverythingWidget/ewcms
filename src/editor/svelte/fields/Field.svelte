@@ -44,6 +44,7 @@
     selected = false,
     onfocus,
     onvalue,
+    oncommit = undefined, // a typed value is done (blur, or Enter on one line): a form's save hook (#173 Part 4b)
     properties = null,
     itemLabel = '',
     formats = false,
@@ -101,9 +102,13 @@
   function flushTyped() {
     delayed.flush();
   }
+  function commitDone() {
+    flushTyped();
+    oncommit?.();
+  }
   onDestroy(flushTyped);
   function onkeydown(e) {
-    if (e.key === 'Enter' && type !== 'multiline') flushTyped();
+    if (e.key === 'Enter' && type !== 'multiline') commitDone();
   }
   let invalid = $state(false);
   const image = $derived(type === 'image');
@@ -431,7 +436,7 @@
       {placeholder}
       attach={[show(own)]}
       {onfocus}
-      onblur={flushTyped}
+      onblur={commitDone}
       {oninput} />
   {:else if type === 'number'}
     <span class={['number-field', invalid && 'is-invalid']}>
@@ -450,7 +455,7 @@
         attach={[show(own)]}
         {onfocus}
         onblur={(e) => {
-          flushTyped();
+          commitDone();
           // a typed value the field limited (e.g. past max) shows as the value kept (#100)
           const text = String(own ?? '');
           if (e.currentTarget.value !== text && !e.currentTarget.validity?.badInput) e.currentTarget.value = text;
@@ -491,7 +496,7 @@
       {placeholder}
       attach={[show(own)]}
       {onfocus}
-      onblur={flushTyped}
+      onblur={commitDone}
       {onkeydown}
       {oninput}
     />

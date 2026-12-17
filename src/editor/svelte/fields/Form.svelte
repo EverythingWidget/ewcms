@@ -24,6 +24,9 @@
    * bindings, lead: what the field loop takes for a widget's Content (property pickers, its source).
    * label, icon, iconTitle, focus: a popup's head, as SettingsPopup takes them.
    * tabsClass: a class for the tab bar.
+   * halves: an inline form's half-width fields (half: true, in pairs) sit side by side.
+   * onsave: an optional save hook (#173 Part 4b), told which field is done when its typed value
+   * is committed (blur, or Enter on one line); a form that saves on its own (Media) uses it.
    */
   let {
     schema,
@@ -49,6 +52,8 @@
     iconTitle = '',
     focus = undefined,
     tabsClass = '',
+    onsave = undefined,
+    halves = false,
   } = $props();
 
   const form = $derived(normalizeFormSchema(schema));
@@ -103,7 +108,16 @@
       label={form.title}
     />
   {/if}
-  {#if loop}<GroupFields {g} {live} {bridge} {sourceIds} {onsource} {bindings} {lead} />{/if}
+  {#if loop}<GroupFields
+      {g}
+      {live}
+      {bridge}
+      {sourceIds}
+      {onsource}
+      {bindings}
+      {lead}
+      oncommit={onsave}
+    />{/if}
   {@render children?.(openTab)}
 {/snippet}
 
@@ -128,7 +142,24 @@
     {@render body()}
   </SettingsPopup>
 {:else}
-  <div class="form" data-at={at || undefined}>
+  <div class={['form', halves && 'form--halves']} data-at={at || undefined}>
     {@render body()}
   </div>
 {/if}
+
+<style lang="scss">
+  .form--halves > :global(.group-fields) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap-fields);
+
+    > :global(*) {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    > :global(.is-half) {
+      grid-column: auto;
+    }
+  }
+</style>

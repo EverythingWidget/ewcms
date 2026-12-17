@@ -16,7 +16,8 @@
   import { presetOf } from '../../../widgets/list/presets.js';
   import { asLink } from '../../../render/hrefs.js';
 
-  let { g, live, bridge, sourceIds, onsource, bindings = null, lead } = $props();
+  // oncommit: a form's save hook (#173 Part 4b), told which field is done (its typed value on blur)
+  let { g, live, bridge, sourceIds, onsource, bindings = null, lead, oncommit = undefined } = $props();
 
   function setConfig(c, value) {
     live.store.set(g.file, c.ptr, value, {
@@ -159,6 +160,7 @@
       onsource={() => onsource(f.file, itemOf(f), f.edit)}
       onfocus={() => bridge.focusEdit(f.edit)}
       onvalue={(value) => setValue(f, value)}
+      oncommit={oncommit ? () => oncommit(f) : undefined}
       properties={bindings && f.propertyType && f.type !== 'boolean' ? bindings.properties(f.propertyType) : null}
       itemLabel={bindings?.itemLabel ?? ''}
       formats={!!bindings && f.textual}
