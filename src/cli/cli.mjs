@@ -60,6 +60,17 @@ async function freePort(start) {
   const net = await import('node:net');
   // Listen, don't connect: connecting to an unbound loopback port can hang in SYN-SENT for
   // ~132 s on WSL2 mirrored networking (#200). A port we can listen on is free.
+  // Not on Windows: there, binding 127.0.0.1 or ::1 succeeds while 0.0.0.0 or :: listens, so a
+  // listen probe misses wildcard listeners (#131). Windows keeps connecting, which is fast there.
+  const connectBusy = (port, host) =>
+    new Promise((done) => {
+      const sock = net.connect({ port, host });
+      sock.once('connect', () => {
+        sock.destroy();
+        done(true);
+      });
+      sock.once('error', () => done(false));
+    });
   const busy = (port, host) =>
     new Promise((done) => {
       const probe = net.createServer();
@@ -70,8 +81,10 @@ async function freePort(start) {
       });
       probe.listen({ port, host, ipv6Only: true }, () => probe.close(() => done(false)));
     });
+  const windows = process.platform === 'win32';
   // busy on 127.0.0.1 or on ::1: taken (a listener on a wildcard address answers on both)
-  const taken = async (port) => (await busy(port, '127.0.0.1')) || (await busy(port, '::1'));
+  const check = windows ? connectBusy : busy;
+  const taken = async (port) => (await check(port, '127.0.0.1')) || (await check(port, '::1'));
   for (let port = start; port < start + 1000; port++) if (!(await taken(port))) return port;
   throw new Error(`no free port from ${start} to ${start + 999}`);
 }
