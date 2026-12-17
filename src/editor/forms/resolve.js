@@ -44,6 +44,7 @@ const NAMED = {
 
 const PREFIX = /^(wdg|sec|pag|mn|tpl|sy)-[a-z0-9]+$/;
 
+const MEDIA = 'media';
 const decode = (s) => {
   try {
     return decodeURIComponent(s);
@@ -115,8 +116,8 @@ export function resolveForm(value, opts = {}) {
 
   // media: the key is everything after "media/"
   if (raw === 'media') return { at: 'media' };
-  if (raw.startsWith('media/')) {
-    const key = decode(raw.slice('media/'.length));
+  if (raw.startsWith(MEDIA + '/')) {
+    const key = decode(raw.slice(MEDIA.length + 1));
     const images = files['images.json']?.images;
     if (!key || (images && !(key in images))) return null;
     return {
