@@ -149,6 +149,8 @@
   {:else}
     <Field
       {...f}
+      hint={f.help}
+      help=""
       {half}
       value={live.get(f.file, f.ptr)}
       unsaved={live.changed(f.file, f.ptr)}
