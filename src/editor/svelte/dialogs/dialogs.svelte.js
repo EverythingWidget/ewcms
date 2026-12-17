@@ -147,6 +147,10 @@ const targetFile = (t) =>
  *   at      its name in the URL; `rest`: one param taking all the rest of the path (slashes and all)
  *   read    (live) its params now, as a list; null when this one can't be told in a URL
  *   open    (params, live) opens it again from its params; false when it can't be opened here.
+ *   An area drawn as a dialog (Sources, Media: areas.js `at.dialog`) is told as `at` and `form`,
+ *   never `dialog` (its `dialog=` name is read from old links only):
+ *   place   (params) its { sub, form }: the sub-place of its `at` and the open form's path
+ *   fromForm (form) the params of a resolved form it draws (forms/resolve.js)
  *           Left out: a dialog that needs the code that opened it (a picker's callback) is
  *           named in the URL but not reopened from it
  */
@@ -161,6 +165,18 @@ export const URL_DIALOGS = [
       const item = Array.isArray(list) && list[index];
       return item ? [sourceIdOf(file), itemId(item, index), property] : [sourceIdOf(file)];
     },
+    // a source list with no item open is `at=sources/<src>`; an item is its form
+    place: ([source = '', item = '', property = '']) =>
+      item
+        ? {
+            sub: '',
+            form: ['source', source, item, property]
+              .filter(Boolean)
+              .map(encodeURIComponent)
+              .join('/'),
+          }
+        : { sub: source, form: '' },
+    fromForm: ({ target, field = '' }) => [target.source, target.item, field],
     open([source = '', item = '', property = ''], live) {
       const file = source && `sources/${source}.json`;
       const list = file && live.current(file)?.items;
@@ -172,7 +188,10 @@ export const URL_DIALOGS = [
     dialog: 'media',
     at: 'media',
     rest: true,
-    read: () => [ui.media.key],
+    // opened as a picker (for a field or a list): transient, so out of the URL (#174)
+    read: () => (ui.media.pick || ui.media.multi ? null : [ui.media.key]),
+    place: ([key = '']) => ({ sub: '', form: key ? 'media/' + key : '' }),
+    fromForm: ({ target }) => [target.key],
     open: ([key = '']) => openDialog('media', { ...ui.media, key, pick: '', multi: null }),
   },
   { dialog: 'about', at: 'about', read: () => [], open: () => openDialog('about') },

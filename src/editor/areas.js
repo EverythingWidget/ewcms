@@ -10,7 +10,9 @@ export const COMING_SOON = 'Coming soon';
 //   subOnly  only its sub-places are places: the name alone opens the Areas list (`theme`)
 //   forms  the inline forms drawn in it (#174): a named form's name or a form's target kind, to
 //          the sub-place it shows ('' for the form's own tab); a loaded `form` moves `at` here
-// Media, Sources and About open a dialog (dialogs.svelte.js), not a place.
+//   dialog the dialog that draws the area (dialogs.svelte.js URL_DIALOGS): Media and Sources are
+//          areas drawn as a dialog over the editor; their `at` and `form` come from its state
+// About opens a dialog (dialogs.svelte.js), not a place.
 // `group` is the main menu heading an area sits under (GROUPS), null for the rows below the groups.
 // `opens.at` is a place of another area (Color opens the Theme panel on `theme/color`);
 // `menu: false` is a panel with no row of its own (Theme: its rows are Color, Typography and Layout).
@@ -128,6 +130,7 @@ export const AREAS = [
     label: 'Media',
     icon: 'images',
     subtitle: (n) => plural(n.images ?? 0, 'image'),
+    at: { name: 'media', dialog: 'media', forms: { media: '' } },
     group: 'site',
     status: 'ready',
     opens: {
@@ -145,6 +148,7 @@ export const AREAS = [
     label: 'Sources',
     icon: 'database',
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
+    at: { name: 'sources', dialog: 'sources', free: true, forms: { 'source-item': '' } },
     group: 'site',
     status: 'ready',
     opens: {

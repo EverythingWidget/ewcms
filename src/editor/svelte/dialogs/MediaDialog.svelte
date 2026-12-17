@@ -571,6 +571,7 @@
           bridge={NO_BRIDGE}
           at="media"
           halves
+          transient={!!(pick || multi)}
           onsave={(f) => (f.key === 'alt' ? saveAlt() : saveCredit())}
         >
           {#snippet lead()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"

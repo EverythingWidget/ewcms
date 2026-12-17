@@ -21,7 +21,11 @@ const people = {
 };
 const routes = { '/x/': { pid: 'pag-xxxx' }, '/new/': { pid: 'pag-aaaa' } };
 const live = {
-  files: { 'site.json': { languages: ['nl', 'en'] }, 'pages/pag-xxxx.json': { sections: [] } },
+  files: {
+    'site.json': { languages: ['nl', 'en'] },
+    'pages/pag-xxxx.json': { sections: [] },
+    'sources/people.json': people,
+  },
   current: (file) => (file === 'sources/people.json' ? people : null),
   routeOf: (path) => routes[path],
 };
@@ -198,39 +202,70 @@ test('moving updates the URL, and the path follows the page', async () => {
   assert.equal(go({ panel: 'areas' }), '?edit');
 });
 
-test('a Sources item and its property are the dialog over the place; closing leaves the place', async () => {
+test('a Sources item and its property are the form at the Sources area; closing leaves the place (#174)', async () => {
   await open('/x/?edit&at=pages');
   openDialog('sources', { file: 'sources/people.json', index: 1, property: '', edit: null });
   writeUrl();
-  assert.equal(search(), '?edit&at=pages&dialog=sources/people/sam');
+  assert.equal(search(), '?edit&at=sources&form=source/people/sam');
   ui.sources = { ...ui.sources, property: 'title' };
   writeUrl();
-  assert.equal(search(), '?edit&at=pages&dialog=sources/people/sam/title');
+  assert.equal(search(), '?edit&at=sources&form=source/people/sam/title');
   closeDialog();
   writeUrl();
   assert.equal(search(), '?edit&at=pages');
 });
 
-test('a reload comes back to the same screen: place, then the dialog over it', async () => {
+test('a Media image and a Sources item round-trip a reload as at and form (#174)', async () => {
   await open('/x/?edit&at=page/style');
   openDialog('media', { ...ui.media, key: 'photos/a b.webp' });
   writeUrl();
-  assert.equal(search(), '?edit&at=page/style&dialog=media/photos/a b.webp');
+  assert.equal(search(), '?edit&at=media&form=media/photos/a b.webp');
 
   const shown = url.href;
-  Object.assign(ui, { panel: 'areas', mode: 'browse', pageTab: null, dialogs: [] });
   ui.media = { key: '', filter: 'all', pick: '', multi: null };
   await open(shown);
-  assert.deepEqual([ui.panel, ui.mode, ui.pageTab], ['pages', 'edit', 'style']);
   assert.deepEqual(ui.dialogs, ['media']);
   assert.equal(ui.media.key, 'photos/a b.webp');
+  assert.equal(ui.form, '', "the image's form is the dialog's, not ui.form");
+  writeUrl();
+  assert.equal(url.href, shown);
 
+  await open('/x/?edit&at=sources&form=source/people/sam/title');
+  assert.deepEqual(ui.dialogs, ['sources']);
+  assert.deepEqual(
+    [ui.sources.file, ui.sources.index, ui.sources.property],
+    ['sources/people.json', 1, 'title'],
+  );
+  writeUrl();
+  assert.equal(search(), '?edit&at=sources&form=source/people/sam/title');
+
+  await open('/x/?edit&at=sources/people');
+  assert.deepEqual([ui.dialogs, ui.sources.file], [['sources'], 'sources/people.json']);
+  assert.equal(ui.panel, 'areas', 'Sources opens over the Areas list');
+
+  await open('/x/?edit&at=media');
+  assert.deepEqual([ui.dialogs, ui.media.key], [['media'], '']);
+  assert.equal(toasts.length, 0);
+});
+
+test('old dialog=sources and dialog=media links open the same screen, now told as at and form (#174)', async () => {
   await open('/x/?edit&at=pages&dialog=sources/people/sam/title');
   assert.deepEqual(ui.dialogs, ['sources']);
   assert.deepEqual(
     [ui.sources.file, ui.sources.index, ui.sources.property],
     ['sources/people.json', 1, 'title'],
   );
+  writeUrl();
+  assert.equal(search(), '?edit&at=sources&form=source/people/sam/title');
+  closeDialog();
+  writeUrl();
+  assert.equal(search(), '?edit&at=pages', 'the old place stays under it');
+
+  await open('/x/?edit&at=page/style&dialog=media/photos/a b.webp');
+  assert.deepEqual([ui.panel, ui.pageTab], ['pages', 'style']);
+  assert.deepEqual([ui.dialogs, ui.media.key], [['media'], 'photos/a b.webp']);
+  writeUrl();
+  assert.equal(search(), '?edit&at=media&form=media/photos/a b.webp');
 });
 
 test('dialog=page-settings reopens Page settings for the page in the path', async () => {

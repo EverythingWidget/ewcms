@@ -92,7 +92,6 @@ test('a name that is no place is null, never a wrong screen', () => {
     'theme/nope',
     'pages/motion',
     'header/menu/x',
-    'sources',
     'media/x',
     'about',
     'history',
@@ -104,7 +103,9 @@ test('a name that is no place is null, never a wrong screen', () => {
 test('every area that opens in the panel has an at, and each of its sub-places opens', () => {
   for (const area of AREAS) {
     if (opensIn(area) !== 'panel') {
-      assert.equal(area.at, undefined, `${area.id} is a window or not built: no place`);
+      // Sources and Media are areas drawn as a dialog: their name is a place, still no panel
+      if (area.at?.dialog) assert.equal(parseAt(area.at.name).panel, area.id, area.id);
+      else assert.equal(area.at, undefined, `${area.id} opens a dialog or is not built: no place`);
       continue;
     }
     // a subOnly name alone is the Areas list (at=theme)
@@ -255,18 +256,19 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
     { ...ui.sources },
     { file: 'sources/people.json', index: 1, property: 'title', edit: null },
   );
-  assert.deepEqual(q(), { at: 'pages', dialog: 'sources/people/sam/title' });
+  // Sources is an area: its item is the form, at the Sources area (#174)
+  assert.deepEqual(q(), { at: 'sources', form: 'source/people/sam/title' });
   closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
 
   assert.equal(openDialogAt('sources/people/a%20b%2Fc', live), 'opened');
   assert.equal(ui.sources.index, 2);
-  assert.equal(q().dialog, 'sources/people/a%20b%2Fc');
+  assert.deepEqual(q(), { at: 'sources', form: 'source/people/a%20b%2Fc' });
   closeDialog();
 
   assert.equal(openDialogAt('media/photos/a.webp', live), 'opened');
   assert.equal(ui.media.key, 'photos/a.webp');
-  assert.deepEqual(q(), { at: 'pages', dialog: 'media/photos/a.webp' });
+  assert.deepEqual(q(), { at: 'media', form: 'media/photos/a.webp' });
   closeDialog();
 
   assert.equal(openDialogAt('about', live), 'opened');
@@ -308,7 +310,6 @@ test('a picker that needs the code that opened it is named in the URL but not re
   assert.equal(openDialogAt('preview', live), 'skipped');
   assert.deepEqual(ui.dialogs, []);
   assert.equal(openDialogAt('nope', live), 'unknown');
-  assert.equal(areaOf('media').at, undefined);
 });
 
 test('an inline form names the area that draws it; a popup or a dialog names none (#174)', () => {
@@ -354,4 +355,47 @@ test('writeAt writes the open form next to the place; a closed form leaves no fo
   ui.form = '';
   writeAt(q, live);
   assert.equal(q.has('form'), false);
+});
+
+test('Sources and Media are areas: their place and form come from the dialog; a source list alone is at=sources/<src> (#174)', () => {
+  const q = () => {
+    const p = new URLSearchParams();
+    writeAt(p, live);
+    return Object.fromEntries(p);
+  };
+  applyPlace(parseAt('pages'));
+  ui.form = 'wdg-ab7l/content';
+  openDialog('sources', { file: 'sources/empty.json', index: 0, property: '', edit: null });
+  assert.deepEqual(q(), { at: 'sources/empty' }, 'a list with no item open has no form');
+  assert.deepEqual(parseAt('sources/empty'), { panel: 'sources', edit: false, sub: 'empty' });
+  closeDialog();
+  assert.deepEqual(q(), { at: 'pages', form: 'wdg-ab7l/content' }, 'the place and form under it');
+
+  // a dialog over an area stays the dialog, the area stays at and form
+  openDialog('media', { ...ui.media, key: 'a.webp' });
+  openDialog('about');
+  assert.deepEqual(q(), { at: 'media', form: 'media/a.webp', dialog: 'about' });
+});
+
+test('the Media picker is transient: out of the URL, the at and form under it untouched (#174)', () => {
+  const q = () => {
+    const p = new URLSearchParams();
+    writeAt(p, live);
+    return Object.fromEntries(p);
+  };
+  applyPlace(parseAt('page'));
+  ui.form = 'wdg-ab7l/content';
+  openDialog('media', { ...ui.media, key: 'a.webp', pick: 'pages/pag-aaaa.json#/image' });
+  assert.deepEqual(q(), { at: 'page', form: 'wdg-ab7l/content' });
+  closeDialog();
+
+  // picking images for a source's list, over Sources: Sources stays the place
+  openDialog('sources', { file: 'sources/people.json', index: 1, property: '', edit: null });
+  openDialog('media', {
+    ...ui.media,
+    key: '',
+    pick: '',
+    multi: { list: 'sources/people.json#/items' },
+  });
+  assert.deepEqual(q(), { at: 'sources', form: 'source/people/sam' });
 });

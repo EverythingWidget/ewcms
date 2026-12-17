@@ -27,6 +27,8 @@
    * halves: an inline form's half-width fields (half: true, in pairs) sit side by side.
    * onsave: an optional save hook (#173 Part 4b), told which field is done when its typed value
    * is committed (blur, or Enter on one line); a form that saves on its own (Media) uses it.
+   * transient: a form in a transient picker (the Media picker) is not the open form: ui.form, so
+   * the URL's form, stays the one under it (#174).
    */
   let {
     schema,
@@ -54,6 +56,7 @@
     tabsClass = '',
     onsave = undefined,
     halves = false,
+    transient = false,
   } = $props();
 
   const form = $derived(normalizeFormSchema(schema));
@@ -73,9 +76,9 @@
   // the open form path keeps the open tab, the default one too (#173 Part 2)
   $effect(() => {
     const path = formPath(form.id, tabs, openTab);
-    untrack(() => setForm(path));
+    if (!transient) untrack(() => setForm(path));
   });
-  onDestroy(closeForm);
+  onDestroy(() => transient || closeForm());
 
   const save = $derived(String(form.save || ''));
   const file = $derived(save.split('#')[0]);

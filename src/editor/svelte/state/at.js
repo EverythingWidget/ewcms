@@ -2,7 +2,11 @@
 //   at      where you are: an area and its sub-place (`pages`, `theme/typography`); never a form
 //   form    the open form, down to its tab and field (`wdg-ab7l/layout/width`, forms/resolve.js);
 //           on a loaded address it wins: an inline form moves `at` to the area that draws it (#174)
-//   dialog  what is open on top: a dialog that shows something (`sources/people/noor/title`)
+//   dialog  what is open on top: a dialog that shows something (`about`)
+// Sources and Media are areas drawn as a dialog (areas.js `at.dialog`): open, they are the `at` and
+// `form` (`at=sources&form=source/people/noor/title`, `at=media&form=media/<key>`), told from
+// the dialog's state; old `dialog=sources…`/`dialog=media…` links still open them. A picker over
+// them (the Media picker) stays out of the URL and leaves the `at` and `form` under it.
 // The page itself is the path, so there is no page param; no `at` is the Areas list.
 // Each area (areas.js `at`) and each dialog (dialogs.svelte.js URL_DIALOGS) declares its own names,
 // so nothing here names one. A pure part (parse and format a string) and a part that reads and
@@ -93,6 +97,34 @@ export function hostOf(form, areas = AREAS) {
 
 const dialogOf = (name) => URL_DIALOGS.find((d) => d.dialog === name);
 
+/** The URL_DIALOGS entry of the dialog that draws a place's area (Sources, Media); null for a panel. */
+export function dialogOfPlace(place, areas = AREAS) {
+  const at = withAt(areas).find((a) => a.id === place?.panel)?.at;
+  return (at?.dialog && dialogOf(at.dialog)) || null;
+}
+
+/** Opens an area drawn as a dialog on its place, or on a resolved form it draws; false for a panel. */
+export function openArea(place, form, live, areas = AREAS) {
+  const entry = dialogOfPlace(place, areas);
+  if (!entry) return false;
+  entry.open(form ? entry.fromForm(form) : place.sub ? [place.sub] : [], live);
+  return true;
+}
+
+// the top open dialog with an address above any area drawn as a dialog, and that area's dialog
+function openNow(live, stack, areas) {
+  let top = null;
+  for (const name of [...stack].reverse()) {
+    const entry = dialogOf(name);
+    const params = entry?.read(live);
+    if (!params) continue;
+    const area = withAt(areas).find((a) => a.at.dialog === name);
+    if (area) return { top, area: { id: area.id, entry, params } };
+    top ??= { entry, params };
+  }
+  return { top, area: null };
+}
+
 /** `dialog` in, { entry, params } out; null for a name no dialog has. */
 export function parseDialog(value, dialogs = URL_DIALOGS) {
   const [head, ...rest] = String(value || '').split('/');
@@ -119,20 +151,18 @@ export function openDialogAt(value, live) {
   return entry.open(params, live) === false ? 'unavailable' : 'opened';
 }
 
-/** The dialog the URL shows: the top open one that has an address and can be told in it. */
-export function dialogNow(live, stack = ui.dialogs) {
-  for (const name of [...stack].reverse()) {
-    const entry = dialogOf(name);
-    const params = entry?.read(live);
-    if (params) return formatDialog(entry, params);
-  }
-  return '';
+/** The dialog the URL shows: the top open one that has an address and can be told in it, above any area drawn as a dialog. */
+export function dialogNow(live, stack = ui.dialogs, areas = AREAS) {
+  const { top } = openNow(live, stack, areas);
+  return top ? formatDialog(top.entry, top.params) : '';
 }
 
 /** Puts the place, the open form and the dialog into the address' params. */
 export function writeAt(q, live) {
   const set = (key, value) => (value ? q.set(key, value) : q.delete(key));
-  set('at', formatAt(placeOf()));
-  set('form', ui.form);
-  set('dialog', dialogNow(live));
+  const { top, area } = openNow(live, ui.dialogs, AREAS);
+  const shown = area && area.entry.place(area.params);
+  set('at', formatAt(shown ? { panel: area.id, edit: false, sub: shown.sub } : placeOf()));
+  set('form', shown ? shown.form : ui.form);
+  set('dialog', top ? formatDialog(top.entry, top.params) : '');
 }

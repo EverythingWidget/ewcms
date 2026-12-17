@@ -241,9 +241,9 @@ synced section editors: that fixture has no templates or synced sections.
 | Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/svelte/animations/MotionSettings.svelte`, `src/editor/svelte/animations/EntranceCard.svelte` |
 | Animations › library animation | `&at=animations/<name>` (e.g. `fade-up`) | `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
 | Site settings | `&at=site-settings` | `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
-| Media dialog | `&dialog=media`, `&dialog=media/<key>` | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
-| Sources dialog | `&dialog=sources`, `&dialog=sources/<source>` | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
-| Sources › item, › property | `&dialog=sources/<source>/<item>`, `&dialog=sources/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
+| Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
+| Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
+| Sources › item, › property | `&at=sources&form=source/<source>/<item>`, `&at=sources&form=source/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
 | About dialog | `&dialog=about` | `src/editor/svelte/dialogs/AboutDialog.svelte` |
 | Page settings | `&at=page&dialog=page-settings` (the page in the path) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
 | Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/dialogs/FirstRunDialog.svelte` |

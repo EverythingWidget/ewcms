@@ -7,7 +7,15 @@ import { ui, FORM_TAB_KEY, previewClicks, pickElement, selectText } from './ui.s
 import { pageFileOf, SITE } from '../../../render/files.js';
 import { resolveForm } from '../../forms/resolve.js';
 import { toast } from './toasts.svelte.js';
-import { applyPlace, hostOf, openDialogAt, parseAt, writeAt } from './at.js';
+import {
+  applyPlace,
+  dialogOfPlace,
+  hostOf,
+  openArea,
+  openDialogAt,
+  parseAt,
+  writeAt,
+} from './at.js';
 
 const KEY = 'editor:ui';
 
@@ -49,9 +57,12 @@ export function restoreUi(preview, content) {
     ui.form = form || '';
   }
   if (saved.media?.filter) ui.media = { ...ui.media, filter: saved.media.filter };
-  applyPlace(place);
+  // Sources and Media are areas drawn as a dialog: it opens once the content is there, over the Areas list
+  const area = dialogOfPlace(place) ? place : null;
+  applyPlace(area ? parseAt('') : place);
   wanted = {
     form,
+    area,
     dialog: q.get('dialog'),
     tab: place.edit && place.panel === 'pages' ? place.sub : '',
   };
@@ -76,25 +87,26 @@ export function restoreUi(preview, content) {
 export async function restorePlace() {
   if (!saved) return;
   const { path, page, edit, panelY, previewY } = saved;
-  const { form, dialog } = wanted;
+  const { form, area, dialog } = wanted;
   let { tab } = wanted;
   saved = wanted = null;
 
   // a loaded form wins over `at`: an inline one moves `at` to the area that draws it; its ids
   // are looked up in the language of the page path, never a lang param (#174)
-  const host =
+  const resolved =
     form &&
-    hostOf(
-      resolveForm(form, {
-        content: live.files,
-        path: location.pathname,
-        languages: live.files?.[SITE]?.languages || [],
-      }),
-    );
-  if (host) {
+    resolveForm(form, {
+      content: live.files,
+      path: location.pathname,
+      languages: live.files?.[SITE]?.languages || [],
+    });
+  const host = hostOf(resolved);
+  // a Sources item or Media image form opens its area's dialog on it; the dialog's state holds it, not ui.form
+  if (host && openArea(host, resolved, live)) ui.form = '';
+  else if (host) {
     applyPlace(host);
     tab = host.edit && host.panel === 'pages' ? host.sub : '';
-  }
+  } else if (area) openArea(area, null, live);
 
   const pid = live.routeOf(bridge.path())?.pid;
   if (tab && pid) ui.sections[`pagetab:${pageFileOf(pid)}`] = tab;
