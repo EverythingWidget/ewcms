@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
+import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 
 let Breadcrumb;
 let mount;
@@ -14,7 +14,22 @@ let showWidget;
 let closeWidgetPopup;
 let deselect;
 
+function fakeWindow() {
+  window.Element.prototype.scrollIntoView ??= () => {};
+  Object.assign(globalThis, {
+    innerWidth: 1024,
+    innerHeight: 768,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+}
+
 before(async () => {
+  fakeWindow();
   ({ Component: Breadcrumb, mount, unmount, flushSync } = await load('Breadcrumb.svelte'));
   ({
     ui,
@@ -112,15 +127,16 @@ function pathText(root) {
     .trim();
 }
 
-function mountBar(live = makeLive()) {
+function mountBar(live = makeLive(), actions = { setPanel() {} }) {
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(Breadcrumb, { target, props: { live, actions: { setPanel() {} } } });
+  const app = mount(Breadcrumb, { target, props: { live, actions } });
   flushSync();
   return {
     target,
     text: () => pathText(target),
     nav: () => target.querySelector('nav[aria-label="Where you are"]'),
+    langButton: () => target.querySelector('[aria-label="Language"]'),
     clean: () => {
       unmount(app);
       target.remove();
@@ -238,14 +254,77 @@ test('renders Header, Footer, Templates, Synced sections, and Theme sub-areas', 
   bar.clean();
 });
 
-test('breadcrumb is disabled and not clickable in edit mode', () => {
+test('browse mode crumbs navigate to Areas, area panel, or close dialog on top', () => {
+  const panels = [];
+  const actions = {
+    setPanel(p) {
+      panels.push(p);
+      ui.panel = p;
+    },
+  };
+  resetUi({
+    mode: 'browse',
+    panel: 'pages',
+    dialogs: ['pageSettings'],
+    target: { kind: 'page', pid: 'pg-about', path: '/about/', title: 'About' },
+  });
+  const bar = mountBar(makeLive(), actions);
+  assert.equal(bar.text(), 'Areas → Pages → About → Page settings');
+
+  const buttons = () => [...bar.nav().querySelectorAll('button')];
+  assert.deepEqual(
+    buttons().map((b) => b.textContent.trim()),
+    ['Areas', 'Pages', 'About'],
+  );
+
+  buttons()[2].click();
+  flushSync();
+  assert.deepEqual(ui.dialogs, []);
+  assert.equal(bar.text(), 'Areas → Pages → About');
+  assert.deepEqual(panels, []);
+
+  buttons()[1].click();
+  flushSync();
+  assert.deepEqual(panels, ['pages']);
+
+  buttons()[0].click();
+  flushSync();
+  assert.deepEqual(panels, ['pages', 'areas']);
+
+  bar.clean();
+});
+
+test('in edit mode the breadcrumb is disabled while the language selector stays enabled', async () => {
   resetUi({
     mode: 'edit',
     panel: 'pages',
     target: { kind: 'page', pid: 'pg-about', path: '/about/', title: 'About' },
   });
-  const bar = mountBar();
-  assert.equal(bar.nav().getAttribute('aria-disabled'), 'true');
+  const live = makeLive({
+    'site.json': { version: 1, lang: 'en', languages: ['en', 'nl', 'de'], url: 'https://example.com' },
+  });
+  const bar = mountBar(live);
+  assert.equal(bar.nav().hasAttribute('data-disabled'), true);
   assert.equal(bar.nav().querySelectorAll('button').length, 0);
+
+  const langBtn = bar.langButton();
+  assert.ok(langBtn);
+  assert.equal(langBtn.disabled, false);
+  assert.equal(langBtn.textContent.trim(), 'EN');
+
+  langBtn.click();
+  flushSync();
+  await new Promise((r) => setTimeout(r, 0));
+  flushSync();
+  const rows = [...document.querySelectorAll('[role="option"]')];
+  assert.deepEqual(
+    rows.map((r) => r.textContent.trim()),
+    ['EN', 'NL', 'DE'],
+  );
+
+  rows[1].click();
+  flushSync();
+  assert.equal(langBtn.textContent.trim(), 'NL');
+
   bar.clean();
 });

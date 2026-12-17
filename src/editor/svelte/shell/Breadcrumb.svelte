@@ -1,7 +1,24 @@
 <script>
-  import { ui } from '../state/ui.svelte.js';
-  import { FOOTER, HEADER, pageFileOf, syncedFile, templateFile } from '../../../render/files.js';
+  import {
+    ui,
+    closePopup,
+    closeSectionPopup,
+    closeCustomCode,
+    closeMenuItem,
+  } from '../state/ui.svelte.js';
+  import { closeDialog } from '../dialogs/dialogs.svelte.js';
+  import { applyPlace, parseAt } from '../state/at.js';
+  import Select from '../controls/Select.svelte';
+  import {
+    FOOTER,
+    HEADER,
+    SITE,
+    pageFileOf,
+    syncedFile,
+    templateFile,
+  } from '../../../render/files.js';
   import { titleOf } from '../../lib/pages.js';
+  import { listedLanguages } from '../../lib/languages.js';
   import { tableOf } from '../../../render/route-table.js';
   import { widgetType } from '../../../widgets/index.js';
   import { labelOf } from '../../../render/schemas.js';
@@ -9,7 +26,7 @@
   import { SECTION_TABS, sectionTabOf } from '../../section-style.js';
   import { WIDGET_TABS, widgetTabOf } from '../../widget-layout.js';
 
-  let { live } = $props();
+  let { live, actions } = $props();
 
   const AREA_DIALOGS = {
     media: () => areaOf('media')?.label ?? 'Media',
@@ -27,9 +44,39 @@
     previewDialog: 'Preview',
   };
 
+  const SEP = ' → ';
   const editing = $derived(ui.mode === 'edit');
   const t = $derived(ui.target);
   const top = $derived(ui.dialogs.at(-1) ?? null);
+
+  function clearOverlays() {
+    if (ui.dialogs.length) closeDialog(ui.dialogs[0]);
+    closePopup();
+    closeSectionPopup();
+    closeCustomCode();
+    closeMenuItem();
+  }
+
+  function goAreas() {
+    clearOverlays();
+    actions?.setPanel('areas');
+  }
+
+  function goArea(id) {
+    clearOverlays();
+    const area = areaOf(id);
+    if (area?.opens?.at) {
+      const place = parseAt(area.opens.at);
+      actions?.setPanel(place.panel);
+      applyPlace(place);
+      return;
+    }
+    actions?.setPanel(id);
+  }
+
+  function closeTopDialog() {
+    if (top) closeDialog(top);
+  }
 
   const pageName = $derived.by(() => {
     if (t?.kind === 'synced') return live.files[syncedFile(t.id)]?.name || t.title || 'Synced section';
@@ -91,14 +138,18 @@
   }
 
   const crumbs = $derived.by(() => {
-    const out = [{ label: 'Areas' }];
+    const out = [{ label: 'Areas', onclick: goAreas }];
     if (top && AREA_DIALOGS[top]) {
       out.push({ label: AREA_DIALOGS[top]() });
       return out;
     }
     const panel = ui.panel;
     if (t?.kind === 'part' && (editing || panel === 'header' || panel === 'footer')) {
-      out.push({ label: areaOf(t.id)?.label || t.title || 'Header' });
+      const partId = t.id === 'footer' ? 'footer' : 'header';
+      out.push({
+        label: areaOf(partId)?.label || t.title || 'Header',
+        onclick: top ? closeTopDialog : () => goArea(partId),
+      });
       if (top && OVERLAY_DIALOGS[top]) {
         out.push({ label: OVERLAY_DIALOGS[top] });
         return out;
@@ -107,8 +158,8 @@
       return out;
     }
     if (t?.kind === 'item-template' && (editing || panel === 'templates')) {
-      out.push({ label: areaOf('templates')?.label ?? 'Templates' });
-      if (pageName) out.push({ label: pageName });
+      out.push({ label: areaOf('templates')?.label ?? 'Templates', onclick: () => goArea('templates') });
+      if (pageName) out.push({ label: pageName, onclick: top ? closeTopDialog : undefined });
       if (top && OVERLAY_DIALOGS[top]) {
         out.push({ label: OVERLAY_DIALOGS[top] });
         return out;
@@ -118,7 +169,7 @@
     }
     if (t?.kind === 'synced' && editing) {
       out.push({ label: 'Synced sections' });
-      if (pageName) out.push({ label: pageName });
+      if (pageName) out.push({ label: pageName, onclick: top ? closeTopDialog : undefined });
       if (top && OVERLAY_DIALOGS[top]) {
         out.push({ label: OVERLAY_DIALOGS[top] });
         return out;
@@ -129,12 +180,12 @@
     const slug = t?.kind === 'page' && t?.pid ? tableOf(live.files).keyOf.get(t.pid) : null;
     const browsedPage = !editing && panel === 'areas' && slug && slug !== 'home';
     if (panel === 'pages' || browsedPage) {
-      out.push({ label: areaOf('pages')?.label ?? 'Pages' });
+      out.push({ label: areaOf('pages')?.label ?? 'Pages', onclick: () => goArea('pages') });
       if (top === 'addPage') {
         out.push({ label: OVERLAY_DIALOGS.addPage });
         return out;
       }
-      if (pageName) out.push({ label: pageName });
+      if (pageName) out.push({ label: pageName, onclick: top ? closeTopDialog : undefined });
       if (top && OVERLAY_DIALOGS[top]) {
         out.push({ label: OVERLAY_DIALOGS[top] });
         return out;
@@ -143,35 +194,64 @@
       return out;
     }
     if (panel === 'theme') {
-      const sub = ui.themeElement && areaOf(ui.themeElement);
-      out.push({ label: sub?.label ?? areaOf('theme')?.label ?? 'Theme' });
+      const subId = ui.themeElement && areaOf(ui.themeElement) ? ui.themeElement : 'theme';
+      out.push({
+        label: areaOf(subId)?.label ?? 'Theme',
+        onclick: top ? closeTopDialog : () => goArea(subId),
+      });
       if (top && OVERLAY_DIALOGS[top]) out.push({ label: OVERLAY_DIALOGS[top] });
       return out;
     }
     if (panel && panel !== 'areas') {
       const label = areaOf(panel)?.label;
-      if (label) out.push({ label });
+      if (label) {
+        out.push({ label, onclick: top ? closeTopDialog : () => goArea(panel) });
+      }
       if (top && OVERLAY_DIALOGS[top]) out.push({ label: OVERLAY_DIALOGS[top] });
     }
     return out;
   });
+
+  const lang = $derived(String(live.get(SITE, '/lang') || 'en'));
+  const languages = $derived(live.get(SITE, '/languages'));
+  const langCodes = $derived.by(() => {
+    const listed = listedLanguages(languages);
+    if (!listed) return [lang];
+    return listed.includes(lang) ? listed : [lang, ...listed];
+  });
+  const langOptions = $derived(
+    langCodes.map((code) => ({ value: code, label: code.toUpperCase(), hint: '' })),
+  );
+  let pickedLang = $state('');
+  const langValue = $derived(pickedLang && langCodes.includes(pickedLang) ? pickedLang : lang);
 </script>
 
 <div class="breadcrumb">
   <nav
     class={['breadcrumb__path', editing && 'is-disabled']}
     aria-label="Where you are"
-    aria-disabled={editing ? 'true' : undefined}
+    data-disabled={editing ? '' : undefined}
   >
     {#each crumbs as c, i (i)}
-      {#if i}<span class="breadcrumb__sep" aria-hidden="true">{' → '}</span>{/if}
+      {#if i}<span class="breadcrumb__sep" aria-hidden="true">{SEP}</span>{/if}
       {#if i === crumbs.length - 1}
         <span class="breadcrumb__crumb is-current" aria-current="location">{c.label}</span>
-      {:else}
+      {:else if editing || !c.onclick}
         <span class="breadcrumb__crumb">{c.label}</span>
+      {:else}
+        <button type="button" class="breadcrumb__crumb" onclick={c.onclick}>{c.label}</button>
       {/if}
     {/each}
   </nav>
+  <div class="breadcrumb__lang">
+    <Select
+      compact
+      aria-label="Language"
+      options={langOptions}
+      value={langValue}
+      onchange={(v) => (pickedLang = v)}
+    />
+  </div>
 </div>
 
 <style lang="scss">
@@ -213,7 +293,29 @@
     }
   }
 
+  button.breadcrumb__crumb {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--c-text-faint);
+    text-underline-offset: 4px;
+
+    &:hover {
+      color: var(--c-text);
+    }
+
+    &:focus-visible {
+      outline: none;
+      color: var(--c-text);
+      box-shadow: 0 1px 0 var(--c-accent);
+    }
+  }
+
   .breadcrumb__sep {
     color: var(--c-text-faint);
+  }
+
+  .breadcrumb__lang {
+    flex: none;
+    display: flex;
   }
 </style>
