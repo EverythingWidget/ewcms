@@ -1,3 +1,4 @@
+import { PAGE_MODES } from '../client/anim/curtain.js';
 import { isObject } from './is.js';
 import { checkProblems, unknownKeyProblems } from './check-helpers.js';
 import {
@@ -464,6 +465,9 @@ function checkAnimations(d) {
   for (const group of ['animations', 'targets'])
     for (const [k, v] of Object.entries(isObject(d[group]) ? d[group] : {}))
       if (!isObject(v)) out.push(`${group}["${k}"] must be an object`);
+  const mode = d.transitions?.page?.mode;
+  if (mode !== undefined && !PAGE_MODES.includes(mode))
+    out.push(`"transitions.page.mode" must be ${PAGE_MODES.map((m) => `"${m}"`).join(', ')}`);
   return out;
 }
 

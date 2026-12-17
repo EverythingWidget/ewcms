@@ -5,6 +5,9 @@
   import EntranceCurtain from './EntranceCurtain.svelte';
   import EntranceFade from './EntranceFade.svelte';
   import MotionSettings from './MotionSettings.svelte';
+  import SegmentedControl from '../controls/SegmentedControl.svelte';
+  import { ANIMATIONS } from '../../../render/files.js';
+  import { PAGE_MODES, pageMode } from '../../../client/anim/curtain.js';
   import { ui } from '../state/ui.svelte.js';
 
   let { live, bridge, actions } = $props();
@@ -13,6 +16,12 @@
     ui.previewVersion;
     return bridge.api?.gsap;
   });
+
+  const PAGE = '/transitions/page';
+  const LABELS = { none: 'None', fade: 'Fade', curtain: 'Curtain' };
+  const mode = $derived(pageMode(live.get(ANIMATIONS, PAGE)));
+  const setMode = (m) =>
+    live.store.set(ANIMATIONS, `${PAGE}/mode`, m, { key: 'entrance:mode', source: 'panel' });
 </script>
 
 <section class="app__body" aria-label="Animations">
@@ -25,8 +34,17 @@
       id="page-entrance"
       title="Page entrance"
     >
-      <EntranceCurtain {live} {bridge} {gsap} />
-      <EntranceFade {live} {gsap} />
+      <SegmentedControl
+        label="Page entrance"
+        options={PAGE_MODES.map((m) => ({ value: m, text: LABELS[m] }))}
+        value={mode}
+        onchange={setMode}
+      />
+      {#if mode === 'curtain'}
+        <EntranceCurtain {live} {bridge} {gsap} />
+      {:else if mode === 'fade'}
+        <EntranceFade {live} {gsap} />
+      {/if}
     </Collapsible>
   {:else}
     <BusyIndicator />

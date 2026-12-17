@@ -1,6 +1,6 @@
 import { gsap, reducedMotion } from './lib/env.js';
 import { transitions } from './anim/engine.js';
-import { normalizeCurtain, curtainPlan, curtainFor } from './anim/curtain.js';
+import { normalizeCurtain, curtainPlan, curtainForMode, pageMode } from './anim/curtain.js';
 import { closeMenus } from './ui/menu.js';
 import { scrollToTop } from './scroll.js';
 import { finalUrl } from './lib/final-url.js';
@@ -25,7 +25,7 @@ export function setPageCurtains(map) {
 }
 
 const curtainCfg = (pathname = location.pathname) =>
-  normalizeCurtain(curtainFor(pageCurtains[normalize(pathname)], transitions.page?.curtain));
+  normalizeCurtain(curtainForMode(transitions.page, pageCurtains[normalize(pathname)]));
 
 function curtainLabel(incoming, doc) {
   if (incoming && incoming.hasAttribute('data-curtain'))
@@ -227,7 +227,10 @@ export async function navigate(href, { push = true } = {}) {
       const page = { ...parsePage(res), url: to };
       return page;
     });
-    if (cc) {
+    if (pageMode(t) === 'none') {
+      const page = await ready;
+      mountView(swapView(oldView, page, page.url, push));
+    } else if (cc) {
       await runCurtain(cc, {
         leaveView: oldView,
         ready: ready.then((page) => ({
