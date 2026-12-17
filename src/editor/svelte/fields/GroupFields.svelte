@@ -92,8 +92,13 @@
     return Array.isArray(list) ? list : [];
   };
   const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
-  const fields = $derived(g.fields.filter((f) => f.type !== 'rich'));
+  // a form's schema (#173 Part 3) brings its content settings among its fields (setting: true),
+  // so they come through this one loop; a group from the content panel still brings g.config
+  const fields = $derived(g.fields.filter((f) => f.type !== 'rich' && !f.setting));
   const settings = $derived(
+    g.config ? fromConfig : g.fields.filter((f) => f.setting),
+  );
+  const fromConfig = $derived(
     g.config?.filter(
       (c) =>
         c.tab !== 'layout' &&
@@ -222,7 +227,7 @@
 
 <div class="group-fields">
   {@render lead?.()}
-  {#each settings as c (c.key)}{@render option(c)}{/each}
+  {#each settings as c (c.ptr)}{@render option(c)}{/each}
   {#if (lead || settings.length) && fields.length}<hr class="group-fields__line" />{/if}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}

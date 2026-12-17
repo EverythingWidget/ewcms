@@ -5,6 +5,9 @@ export const SECTION_TABS = [
   ['style', 'Style'],
 ];
 
+// The open tab of the section form: Form keeps it in ui.form and the session key formTab
+// (#173 Part 3); this key and the function below stay as thin wrappers, one tab for every
+// section, until #174 moves target-nav onto ui.form and removes them.
 export const SECTION_TAB_KEY = 'sectiontab';
 
 export function sectionTabOf(sections) {

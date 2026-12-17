@@ -16,7 +16,14 @@
    * live: the editor's live state the fields read and write; bridge: the preview bridge.
    * tab / ontab: the open tab (kept in ui.form, the form path; #174 puts it in the URL); by default the first tab, kept here.
    * popup, card: a popup's place and its card, as SettingsPopup takes them.
-   * children: a snippet for bespoke non-field UI a form needs (no custom field type).
+   * children: a snippet for bespoke non-field UI a form needs (no custom field type); it gets the
+   * open tab (#173 Part 3), and only the open tab is drawn.
+   * customTabs: tabs whose pane children draws instead of the field loop (a widget's Layout, a
+   * section's Layout and Style); the schema keeps their fields, so it stays complete (#171).
+   * group: what the field loop knows about the form besides its fields (a widget's id and place).
+   * bindings, lead: what the field loop takes for a widget's Content (property pickers, its source).
+   * label, icon, iconTitle, focus: a popup's head, as SettingsPopup takes them.
+   * tabsClass: a class for the tab bar.
    */
   let {
     schema,
@@ -33,6 +40,15 @@
     popup = { place: () => ({ left: 0, top: 0 }), drag: () => {} },
     card = () => null,
     children = undefined,
+    customTabs = [],
+    group = {},
+    bindings = null,
+    lead = undefined,
+    label = undefined,
+    icon = undefined,
+    iconTitle = '',
+    focus = undefined,
+    tabsClass = '',
   } = $props();
 
   const form = $derived(normalizeFormSchema(schema));
@@ -61,9 +77,9 @@
   const base = $derived(save.includes('#') ? save.slice(save.indexOf('#') + 1) : '');
 
   function loopField(f) {
-    if (f.list) return { ...f, items: (f.items || []).map((subs) => subs.map(loopField)) };
     const ptr = base + (f.pointer === '/' ? '' : f.pointer || '');
-    return { ...f, file, ptr, edit: file + '#' + ptr };
+    const at = { ...f, file, ptr, edit: file + '#' + ptr };
+    return f.list ? { ...at, items: (f.items || []).map((subs) => subs.map(loopField)) } : at;
   }
 
   const fields = $derived(
@@ -71,21 +87,24 @@
       loopField,
     ),
   );
-  const g = $derived({ file, fields });
+  const g = $derived({ ...group, file, fields });
+  const custom = $derived(tabs.length > 0 && customTabs.includes(openTab));
+  const loop = $derived(!custom && (fields.length > 0 || !!lead));
   const element = $derived(surface === 'popup' ? form.element || '' : '');
 </script>
 
 {#snippet body()}
   {#if tabs.length}
     <Tabs
+      class={tabsClass}
       tabs={tabs.map((t) => [t.id, t.label])}
       value={openTab}
       onpick={pickTab}
       label={form.title}
     />
   {/if}
-  <GroupFields {g} {live} {bridge} {sourceIds} {onsource} />
-  {@render children?.()}
+  {#if loop}<GroupFields {g} {live} {bridge} {sourceIds} {onsource} {bindings} {lead} />{/if}
+  {@render children?.(openTab)}
 {/snippet}
 
 {#if surface === 'dialog'}
@@ -93,7 +112,19 @@
     {@render body()}
   </Dialog>
 {:else if surface === 'popup'}
-  <SettingsPopup {tone} id={element} title={form.title} {bridge} {popup} {onclose} {card}>
+  <SettingsPopup
+    {tone}
+    id={element}
+    title={form.title}
+    label={label ?? form.title}
+    {icon}
+    {iconTitle}
+    {focus}
+    {bridge}
+    {popup}
+    {onclose}
+    {card}
+  >
     {@render body()}
   </SettingsPopup>
 {:else}

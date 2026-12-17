@@ -1,11 +1,11 @@
 <script>
-  import SettingsPopup from '../controls/SettingsPopup.svelte';
+  import Form from '../fields/Form.svelte';
   import SectionSettings from './SectionSettings.svelte';
   import SectionStyle from './SectionStyle.svelte';
-  import Tabs from '../controls/Tabs.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { SECTION_TABS, SECTION_TAB_KEY, sectionTabOf } from '../../section-style.js';
 
+  // a section's form (#173 Part 3): a popup on its card, Layout | Style, both bespoke panes
   let { live, bridge, file, id, popup, onclose } = $props();
 
   const sections = $derived.by(() => {
@@ -20,41 +20,42 @@
 
   const tab = $derived(sectionTabOf(ui.sections));
   const pickTab = (v) => (ui.sections[SECTION_TAB_KEY] = v);
-  const uid = $props.id();
+  const schema = $derived({
+    id,
+    title,
+    save: file,
+    surface: 'popup',
+    element: id,
+    tabs: SECTION_TABS.map(([t, label]) => ({ id: t, label, fields: [] })),
+  });
 
   const card = () => document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
 </script>
 
 {#if at >= 0}
-  <SettingsPopup
+  <Form
+    {schema}
+    {live}
+    {bridge}
+    {tab}
+    ontab={pickTab}
     tone="section"
-    {id}
-    {title}
     icon="grip-lines"
     iconTitle="Section"
-    {bridge}
     {popup}
     {onclose}
     {card}
+    tabsClass="section-popup__tabs"
+    customTabs={['layout', 'style']}
   >
-    <Tabs
-      class="section-popup__tabs"
-      label="Section"
-      tabs={SECTION_TABS}
-      value={tab}
-      onpick={pickTab}
-      id={uid}
-      panel="{uid}-panel"
-    />
-    <div class="section-popup__panes" id="{uid}-panel" role="tabpanel" aria-labelledby="{uid}-{tab}">
-      <div class={['section-popup__pane', tab !== 'layout' && 'is-hidden']} inert={tab !== 'layout'}>
-        <SectionSettings {live} {bridge} {file} {at} {sections} />
-      </div>
-      <div class={['section-popup__pane', tab !== 'style' && 'is-hidden']} inert={tab !== 'style'}>
+    {#snippet children(open)}
+      {#if open === 'style'}
         <SectionStyle {live} {file} {at} {sections} />
-      </div>
-    </div>
-  </SettingsPopup>
+      {:else}
+        <SectionSettings {live} {bridge} {file} {at} {sections} />
+      {/if}
+    {/snippet}
+  </Form>
 {/if}
 
 <style lang="scss">
@@ -72,20 +73,5 @@
 
   :global(.settings-popup--section .section-popup__tabs .tabs__btn) {
     height: var(--size-row);
-  }
-
-  .section-popup__panes {
-    display: grid;
-  }
-
-  .section-popup__pane {
-    grid-area: 1 / 1;
-    min-width: 0;
-  }
-
-  // visibility hidden: a child that sets visibility: visible would show through over the tab in view
-  .section-popup__pane.is-hidden,
-  .section-popup__pane.is-hidden :global(*) {
-    visibility: hidden !important;
   }
 </style>

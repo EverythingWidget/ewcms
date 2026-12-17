@@ -7,6 +7,9 @@ export const WIDGET_TABS = [
   ['layout', 'Layout'],
 ];
 
+// The open tab of the widget form: Form keeps it in ui.form and the session key formTab
+// (#173 Part 3); this key and the function below stay as thin wrappers, one tab for every
+// widget, until #174 moves target-nav onto ui.form and removes them.
 export const WIDGET_TAB_KEY = 'widgettab';
 
 export function widgetTabOf(sections) {

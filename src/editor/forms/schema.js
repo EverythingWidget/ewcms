@@ -7,6 +7,8 @@
  *   surface   how it is drawn: 'inline', 'popup' or 'dialog' (docs/editor.md "Editor forms")
  *   element   a popup's optional corresponding element
  *   field     { pointer, label, type, options?, help?, default?, hints?, half?, list?, items? }
+ *             a widget's fields also keep what its field loop needs: propertyType, textual,
+ *             errorHint, debounce; a list its item and image; a content setting setting: true
  *   pointer   a JSON pointer into what the form saves
  *   hints     validation hints { min?, max? }: only show a message, never block typing;
  *             ewcms check and Save stay the authority, so a hint carries the same limit the
@@ -110,7 +112,7 @@ function schemaField(f, root) {
     pointer: f.ptr.slice(root.length) || '/',
     label: f.label,
     type: f.type,
-    ...pick(f, ['options', 'unset']),
+    ...pick(f, ['options', 'unset', 'propertyType', 'textual', 'errorHint', 'debounce']),
     ...(f.half ? { half: true } : {}),
   };
 }
@@ -120,6 +122,8 @@ function listField(l, root) {
     pointer: l.ptr.slice(root.length),
     label: l.label,
     list: true,
+    item: l.item,
+    image: l.image,
     items: l.items.map((subs) => subs.map((f) => schemaField(f, root))),
   };
 }
@@ -129,9 +133,14 @@ function configField(c, root, base) {
     pointer: pointer([...base, 'config', c.key]).slice(root.length),
     label: c.label ?? labelOf(c.key),
     type: c.type || 'text',
-    ...pick(c, ['options', 'default', 'help']),
+    ...pick(c, ['options', 'default', 'help', 'empty']),
     ...hintsOf(c),
   };
+}
+
+/** A content setting (contentSettings) as a field: the field loop draws it as a setting row. */
+function settingField(c, root, base) {
+  return { ...configField(c, root, base), setting: true };
 }
 
 /**
@@ -145,7 +154,7 @@ export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], f
   const root = pointer(base);
   const content = def
     ? [
-        ...contentSettings(def.config).map((c) => configField(c, root, base)),
+        ...contentSettings(def.config).map((c) => settingField(c, root, base)),
         ...registryFields(file, base, widget, def).map((f) =>
           f.list ? listField(f, root) : schemaField(f, root),
         ),

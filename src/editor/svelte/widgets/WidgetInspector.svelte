@@ -1,8 +1,7 @@
 <script>
-  import GroupFields from '../fields/GroupFields.svelte';
+  import Form from '../fields/Form.svelte';
   import WidgetSource from './WidgetSource.svelte';
   import ListLead from './ListLead.svelte';
-  import Tabs from '../controls/Tabs.svelte';
   import { isTemplate, pageIdOf, sourceFile, templateIdOf } from '../../../render/files.js';
   import { resolve } from '../../../render/layout/bindings.js';
   import { PROPERTY_FITS } from '../../../render/property-types.js';
@@ -11,12 +10,30 @@
   import { ui } from '../state/ui.svelte.js';
   import ViewTop from './ViewTop.svelte';
   import WidgetLayout from './WidgetLayout.svelte';
-  import { WIDGET_TABS, WIDGET_TAB_KEY, widgetTabOf } from '../../widget-layout.js';
+  import { WIDGET_TAB_KEY, widgetTabOf } from '../../widget-layout.js';
+  import { widgetFormSchema } from '../../forms/schema.js';
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
   import Hint from '../controls/Hint.svelte';
 
-  let { g, live, bridge, sourceIds, onsource, onback, bare = false } = $props();
+  /**
+   * A widget's form (#173 Part 3): its schema (widgetFormSchema) through the one Form, a popup
+   * on its row when given a popup place (the widget pop-up), inline otherwise. Content goes through the field
+   * loop; Layout (and an item template's Content) are bespoke panes drawn by the form's children.
+   */
+  let {
+    g,
+    live,
+    bridge,
+    sourceIds,
+    onsource,
+    onback,
+    bare = false,
+    popup = undefined,
+    card = undefined,
+    focus = undefined,
+  } = $props();
 
+  // the open tab stays one for every widget until #174 moves target-nav onto ui.form
   const tab = $derived(widgetTabOf(ui.sections));
   const pickTab = (v) => (ui.sections[WIDGET_TAB_KEY] = v);
   const { at, j } = $derived(g.widget);
@@ -87,6 +104,22 @@
     item,
     items: shown.items?.length ?? 0,
   });
+  const showLead = $derived(
+    !type.pageItem &&
+      !!(
+        type.list ||
+        type.item ||
+        type.listLead ||
+        g.fields.some((f) => f.propertyType) ||
+        widget.source
+      ),
+  );
+  const formSchema = $derived({
+    ...widgetFormSchema(widget, ['sections', at, 'widgets', j], g.file),
+    title: g.name || g.title,
+    surface: popup ? 'popup' : 'inline',
+    element: g.id,
+  });
 </script>
 
 {#if !bare}<ViewTop {bridge} id={g.id} {onback} />{/if}
@@ -104,54 +137,52 @@
     </div>
   {/if}
 
-  <Tabs class="widget-inspector__tabs" label="Widget" tabs={WIDGET_TABS} value={tab} onpick={pickTab} />
-
-  <div class="widget-inspector__body">
-    <div class={['widget-inspector__pane', tab !== 'layout' && 'is-hidden']} inert={tab !== 'layout'}>
-      <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} />
-    </div>
-    <div class={['widget-inspector__pane', tab !== 'content' && 'is-hidden']} inert={tab !== 'content'}>
-      {#if itemTpl}
-        <TemplateWidgetFields {live} {bridge} file={g.file} {j} />
-      {:else}
-        {#if type.hint}
-          <Hint data-text-hint>{type.hint}</Hint>
+  <Form
+    schema={formSchema}
+    {live}
+    {bridge}
+    {sourceIds}
+    {onsource}
+    {tab}
+    ontab={pickTab}
+    onclose={onback}
+    tone="widget"
+    {popup}
+    {card}
+    {focus}
+    label={g.title}
+    icon={g.icon}
+    iconTitle={g.title}
+    tabsClass="widget-inspector__tabs"
+    customTabs={itemTpl ? ['layout', 'content'] : ['layout']}
+    group={{ id: g.id, type: g.type, widget: g.widget }}
+    bindings={sourced ? bindings : null}
+    lead={showLead || type.hint ? lead : undefined}
+  >
+    {#snippet children(open)}
+      <div class="widget-inspector__body">
+        {#if open === 'layout'}
+          <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} />
+        {:else if itemTpl}
+          <TemplateWidgetFields {live} {bridge} file={g.file} {j} />
         {/if}
-        {#snippet lead()}
-          {#if type.listLead}
-            <ListLead
-              {g}
-              {live}
-              {base}
-              list={!!type.list}
-              {shown}
-              {sourceIds}
-              {onsource}
-            />
-          {:else}
-            <WidgetSource {g} {live} {base} list={!!type.list} {shown} {sourceIds} {onsource} />
-          {/if}
-        {/snippet}
-        <GroupFields
-          {g}
-          {live}
-          {bridge}
-          {sourceIds}
-          {onsource}
-          bindings={sourced ? bindings : null}
-          lead={!type.pageItem &&
-          (type.list ||
-            type.item ||
-            type.listLead ||
-            g.fields.some((f) => f.propertyType) ||
-            widget.source)
-            ? lead
-            : undefined}
-        />
-      {/if}
-    </div>
-  </div>
+      </div>
+    {/snippet}
+  </Form>
 </div>
+
+{#snippet lead()}
+  {#if type.hint}
+    <Hint data-text-hint>{type.hint}</Hint>
+  {/if}
+  {#if showLead}
+    {#if type.listLead}
+      <ListLead {g} {live} {base} list={!!type.list} {shown} {sourceIds} {onsource} />
+    {:else}
+      <WidgetSource {g} {live} {base} list={!!type.list} {shown} {sourceIds} {onsource} />
+    {/if}
+  {/if}
+{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
@@ -205,18 +236,6 @@
   }
 
   .widget-inspector__body {
-    display: grid;
-    padding-inline: var(--space-3);
-  }
-
-  .widget-inspector__pane {
-    grid-area: 1 / 1;
     min-width: 0;
-  }
-
-  // a child that sets visibility: visible would show through the hidden pane
-  .widget-inspector__pane.is-hidden {
-    visibility: hidden;
-    opacity: 0;
   }
 </style>
