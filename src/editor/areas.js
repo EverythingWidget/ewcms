@@ -8,7 +8,7 @@ export const COMING_SOON = 'Coming soon';
 //   field  the ui state its sub-place lives in (a path into `ui`), subs the names it takes
 //   start  the sub-place shown when `at` names none (never written), free: any one name (a library animation)
 //   subOnly  only its sub-places are places: the name alone opens the Areas list (`theme`)
-// Media, Sources and About are windows, not places: the dialogs of dialogs.svelte.js name those.
+// Media, Sources and About open a dialog (dialogs.svelte.js), not a place.
 // `group` is the main menu heading an area sits under (GROUPS), null for the rows below the groups.
 // `opens.at` is a place of another area (Color opens the Theme panel on `theme/color`);
 // `menu: false` is a panel with no row of its own (Theme: its rows are Color, Typography and Layout).
@@ -127,7 +127,7 @@ export const AREAS = [
     group: 'site',
     status: 'ready',
     opens: {
-      window: async () => {
+      dialog: async () => {
         const [{ openMedia }, { ui }] = await Promise.all([
           import('./svelte/state/media.svelte.js'),
           import('./svelte/state/ui.svelte.js'),
@@ -143,7 +143,7 @@ export const AREAS = [
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
     group: 'site',
     status: 'ready',
-    opens: { window: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openSources() },
+    opens: { dialog: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openSources() },
   },
   {
     id: 'history',
@@ -163,7 +163,7 @@ export const AREAS = [
     highlight: (n) => !!n.update?.highlighted,
     group: null,
     status: 'ready',
-    opens: { window: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openAbout() },
+    opens: { dialog: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openAbout() },
   },
   {
     id: 'theme',
@@ -182,7 +182,7 @@ export const AREAS = [
 ];
 
 export const opensIn = (a) =>
-  a?.opens?.panel ? 'panel' : a?.opens?.window ? 'window' : a?.opens?.at ? 'place' : null;
+  a?.opens?.panel ? 'panel' : a?.opens?.dialog ? 'dialog' : a?.opens?.at ? 'place' : null;
 
 export const menuOf = (group) => AREAS.filter((a) => a.group === group && a.menu !== false);
 

@@ -40,11 +40,11 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-10: Page and template settings open in a dialog from a gear. The template editor looks like a page with one section. Why: settings shouldn't need Edit mode, and one way to reach settings. (#45)
 - 2026-12-10: Field spacing uses flex `gap` (`--gap-label`), not margins. Why: one spacing rule per field. (#46)
 - 2026-12-10: Delete gives an Undo toast by default. Confirm only when it can't be undone or affects other pages or URLs. A confirm shows Cancel, then Delete, with focus on Cancel. (#63)
-- 2026-12-10: One `Dialog` with three sizes (S 400, M 520, L 1040) and an × in every window head. Why: one place for backdrop, Esc and width. (#64)
+- 2026-12-10: One `Dialog` with three sizes (S 400, M 520, L 1040) and an × in every dialog head. Why: one place for backdrop, Esc and width. (#64)
 - 2026-12-11: The editor URL is `/<page path>/?edit&at=<place>&dialog=<dialog>`. The page is the URL path, `at` names the place, and `dialog` names a dialog that shows something. Action dialogs (Publish, Add page, confirms) have no URL. The URL wins over the session. Why: every screen can be opened and shared by URL, and closing a dialog returns to the place underneath. (#89)
 - 2026-12-11: With a widget selected, the toolbar button says "Widget settings of {name}"; the section row keeps "Section settings of {name}". Why: one label must not mean two things. (#19)
 - 2026-12-13: Forms unification (#169-#176) is parked until all client sites can be built from content JSON. #177 is independent. Why: agent site building comes first.
-- 2026-12-14: Page Style, Page Motion, the Templates list and the Header tabs (Menu / Elements / Style) stay inline in the right sidebar. The Header gear popup is dropped. Only Delete page (small dialog) and Site settings (medium dialog) leave the sidebar. Why: fewer windows; the sidebar already holds these settings.
+- 2026-12-14: Page Style, Page Motion, the Templates list and the Header tabs (Menu / Elements / Style) stay inline in the right sidebar. The Header gear popup is dropped. Only Delete page (small dialog) and Site settings (medium dialog) leave the sidebar. Why: fewer dialogs; the sidebar already holds these settings.
 
 ## Naming
 
@@ -57,6 +57,7 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-10: "Site name" everywhere, Header too. Visible editor text uses curly apostrophes (’). Why: one name per concept. (#62)
 - 2026-12-11: The bound-value pieces are "segments" in code (`segments.js`, `SegmentsInput`, …). Animation `motion.elements` and the Header's Elements tab stay "elements". Why: "element" means only the animated sub-element. No content change. (#19)
 - 2026-12-14: Keep the word "dialog". "Form" means the form schema and the contact-form widget. The `at` and `dialog` URL params (#89, #90) and "@" stay. The URL owns focus; animations never block. Why: one meaning per word.
+- 2026-12-16: Editor forms vocabulary (#169). A **form** is a set of fields that edits one thing and saves it to content; it says its fields and whether it is `inline`, `popup` or `dialog`, not where it is drawn. A form opened by a fixed name (`typography`) is a named form. **Dialog**: blocks the editor. **Popup**: a small floating window beside the preview that does not block; it can have a corresponding element, with a line drawn between them. **Inline**: no window of its own, drawn in the screen already open. **Field**: one input for one value. **Schema**: the JSON that declares a form's fields. **Tab**: one page of a form. `form` in the URL is the open form; say "form widget" or "form schema" when those are meant. Sources and Media are areas. "Window" is retired as a name for a dialog or popup (the browser window keeps its name). This replaces the 2026-12-14 line above where it says "Form" means the form schema and the contact-form widget. Why: one word per concept. (#169)
 
 ## Process
 

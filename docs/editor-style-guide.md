@@ -206,7 +206,7 @@ caret, crumbs…, 26 files).
 | Look (`variant`) | Look | Where (files) |
 | --- | --- | --- |
 | default | `--field-bg` fill, inset highlight, uppercase `--fs-sm` 500, 0.06em | Edit/Done, Cancel, Close, OK, BackHead ←, the `.back-head` gear, Add, Use the title… |
-| `primary` | `--c-text` fill, dark text | The main action of a window: Publish, Add, Make synced, Start, Restore, OK (9 files, 12 uses) |
+| `primary` | `--c-text` fill, dark text | The main action of a dialog: Publish, Add, Make synced, Start, Restore, OK (9 files, 12 uses) |
 | `danger` | `--c-danger` fill | Delete in confirms, Discard (5 files, 8 uses) |
 | `ghost` | no fill at rest, sentence case `--fs-base`; hover `--field-hover` | Toolbars, row actions, × close, undo/redo, Add section (26 files, 76 uses) |
 | `link` | underlined inline text | Inside hints and fields (3 files) |
@@ -216,7 +216,7 @@ caret, crumbs…, 26 files).
   `wide` is full width (Add section, the ⋯ menu items).
 - **Hover and press:** fill changes only, nothing moves. Pressed is `--selected-bg` with a glow.
   Disabled is `--o-disabled`.
-- **Button rows in a window:** `Dialog`'s footer (`.dialog__foot`, `actions`) is one 56px bar with a top
+- **Button rows in a dialog:** `Dialog`'s footer (`.dialog__foot`, `actions`) is one 56px bar with a top
   line, the buttons right-aligned, 12px apart; a Hint (`note`) sits at its start (Widgets' hint,
   Media's "N picked"). The order is secondary first, then primary (Cancel · Add; Later · Start;
   Discard · Restore). A footer keeps only real actions: Page settings has none.
@@ -230,7 +230,7 @@ caret, crumbs…, 26 files).
   locate · eye · copy · ↓ · ↑ · trash, then ⋯ (Hide section / Show section, Duplicate, Make synced…). In the
   template editor (`addOnly`) it shows only the card name and +. (#45: an earlier comment put + and
   the gear there; the mockup feedback moved the gear to the top bar, and v3 was approved that way.)
-- **Delete confirm (#63, settled):** over the row or in the window header, the question, then
+- **Delete confirm (#63, settled):** over the row or in the dialog header, the question, then
   **Cancel** (default) and the danger **Delete** (with trash icon), in that order everywhere
   (`PagesList` both row confirms, `SourcesDialog`, `MediaDialog`). It opens with the keyboard focus
   on **Cancel**. Guard: `test/editor-controls-63.test.mjs`.
@@ -241,12 +241,12 @@ caret, crumbs…, 26 files).
 
 - **✓ Settled (#63): back arrow.** A **panel head** back arrow is `BackHead`'s: a default
   icon-only Button, its label only as `aria-label` / `title` (`BackHead`, `ViewTop`, `AnimEditor`,
-  `AnimLibrary`). A **window head** (`ExplorerHead`) and a **popover** (`ColorElement`) keep the
+  `AnimLibrary`). A **dialog head** (`ExplorerHead`) and a **popover** (`ColorElement`) keep the
   ghost arrow. Guard: `test/editor-controls-63.test.mjs`.
 - **⚑ Variants: the gear.** Default in the `.back-head` (PageHead); ghost on Pages rows and in the
   section toolbar (twice: group and single).
 - **✓ Settled (#63): close wording.** A labelled closing button says **Close** (Page settings,
-  Publish after publishing, SaveFailed). The ghost × icon in window headers (`ExplorerHead`,
+  Publish after publishing, SaveFailed). The ghost × icon in dialog headers (`ExplorerHead`,
   `Toasts` "Dismiss") is the icon form of the same action.
 - **✓ Settled (#63): duplicate icon.** `copy` everywhere (`PagesList`, `SectionToolbar`,
   `TemplateActions`). `fa-clone` in `PagesList` is not a Duplicate button: it marks an "item
@@ -258,9 +258,9 @@ caret, crumbs…, 26 files).
 
 - **Panel head** `BackHead` (`.back-head`, used by PageHead, AreaHead, ThemePanel; PageHead shows no ← for a page): ← back, title
   (`--fs-base` 500, `--c-text-strong`) and its sub line, then `trailing` (the gear). Min height 32px.
-- **Window head** `ExplorerHead` (`.explorer-head`, drawn by `Dialog` for every window, or by
+- **Dialog head** `ExplorerHead` (`.explorer-head`, drawn by `Dialog` for every dialog, or by
   Media and Sources inside their panes): optional ghost ←, `.dialog__title` (display font:
-  `--f-display`, `--fs-3xl`, 400 weight) with crumbs and an icon, ghost ×. Every window has the ×.
+  `--f-display`, `--fs-3xl`, 400 weight) with crumbs and an icon, ghost ×. Every dialog has the ×.
 - **Tabs** (`Tabs.svelte`): uppercase `--fs-sm` 600, 0.06em, quiet; the active tab has a 2px
   underline. Page tabs are Sections · Page motion · Style. The Header has Menu · Elements · Style,
   the widget popup Content · Layout, a section popup its own, and Media uses Tabs as a filter
@@ -335,7 +335,7 @@ one `Dialog.svelte`: `<dialog class="dialog__box">`, `--c-card`, `--radius-2xl`,
 `--black-a82`, fade in `--dur-base`; head, body, footer. One width formula,
 `min(size, calc(100vw - 32px))`.
 
-| Size | Width | Windows |
+| Size | Width | Dialogs |
 | --- | --- | --- |
 | `s` | 400 | Add page, Make synced, First run, Save failed, Unsaved edits, Preview |
 | `m` | 520 | Publish, About, Item, Page settings |
@@ -489,7 +489,7 @@ Select 24px, label-row buttons 24px, ListField grip 24px, timeline track 28px, e
 ## Variant count
 
 **22 places** still do one thing in more than one way (the ⚑ items above). #63 settled four:
-back arrow (by place: panel head, window head, popover), close wording, duplicate icon, and small
+back arrow (by place: panel head, dialog head, popover), close wording, duplicate icon, and small
 uppercase headings (three mixins). #46 settled three: the label class, hand-made inputs, and Hint
 spacing. Item 1 (named gap vs space token) is partly settled by #46: `--gap-label` and
 `--gap-fields` stay as names, but are now aliases of `--space-*` tokens.
@@ -516,9 +516,9 @@ spacing. Item 1 (named gap vs space token) is partly settled by #46: `--gap-labe
 | 18 | Five row components | Lists |
 | 19 | Row radius `lg` vs `md` | Lists |
 | 20 | Colour well: `ColorSlot` 64px card vs `ColorElement` compact swatches | Lists |
-| 21 | Window built with Dialog vs own `<dialog>` | Dialogs |
-| 22 | Nine window widths, two width formulas | Dialogs |
-| 23 | Window header: title only vs ExplorerHead | Dialogs |
+| 21 | Dialog built with Dialog vs own `<dialog>` | Dialogs |
+| 22 | Nine dialog widths, two width formulas | Dialogs |
+| 23 | Dialog header: title only vs ExplorerHead | Dialogs |
 | 24 | Empty-state wording | Hints |
 | 25 | ~~Hint spacing: margin vs flush~~ ✓ settled (#46) | Hints |
 | 26 | Failure message: toast, dialog, ErrorRow, Hint | Hints |

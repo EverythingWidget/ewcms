@@ -1,6 +1,6 @@
 // Where the editor is, as an address: `/<page path>/?edit&at=<place>&dialog=<dialog>`.
 //   at      the place underneath: an area and its sub-place (`page/motion`, `theme/typography`)
-//   dialog  what is open on top: a window that shows something (`sources/people/noor/title`)
+//   dialog  what is open on top: a dialog that shows something (`sources/people/noor/title`)
 // The page itself is the path, so there is no page param; no `at` is the Areas list.
 // Each area (areas.js `at`) and each dialog (dialogs.svelte.js URL_DIALOGS) declares its own names,
 // so nothing here names one. A pure part (parse and format a string) and a part that reads and

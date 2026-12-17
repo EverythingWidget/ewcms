@@ -25,7 +25,7 @@ Theme panel on that element (`theme/color`); Theme has no screen of its own. Eve
 Sources, History and About opens in the panel, under a head with ← **Back to areas**; **Header** and **Footer** open the part itself for editing (the Header's
 tabs are Menu, Elements and Style, the Footer's its sections), so the menu is one click from
 the list; **Done** saves and goes back to the list. Their places are `header` and `footer`
-(`?edit&at=header`). Media, Sources and About open a window over the editor. History is disabled (**Coming soon**). About shows ewcms's
+(`?edit&at=header`). Media, Sources and About open a dialog over the editor. History is disabled (**Coming soon**). About shows ewcms's
 version for the site or its update.
 
 ## Page head
@@ -75,7 +75,7 @@ Every **section** of the page is a box: ↑ / ↓, **Duplicate**, **Delete** (as
 and a caret to fold it. Under its bar: its section settings (**Name** with the `#anchor` it
 makes, **Height**, **Width**) and its **widgets**, each with ↑ / ↓, Duplicate, Delete and
 on/off. **Add widget** adds one below the others, **Add section** a section. Clicking a widget
-opens the **widget inspector** with **Content** and **Layout** tabs; a list field has its
+opens the **widget popup** with **Content** and **Layout** tabs; a list field has its
 items with ↑ / ↓ / Remove and **Add**. Each is one undo step; typing in a field is one undo
 step until you leave it, press Enter or pause for a second.
 
@@ -151,7 +151,7 @@ to a page that isn't home. That points the `/` route in `routes.json` at the pag
 URL redirects to `/`, and the old home page moves to `/old-home/` (`pages` op `home`). Not
 offered for 404 or a [param] page; pages whose slugs start with its own keep theirs.
 
-**Sources** opens a window on `content/en/sources/`: click one to edit its items. The order is
+**Sources** opens a dialog on `content/en/sources/`: click one to edit its items. The order is
 the source's: drag an item's grip (or Alt+↑/↓) and Save writes the new order; every List of
 that source shows that order. **New source** asks only for a name and writes the source's two
 files at once (`POST /__editor/sources`): items, and a schema that starts with a Title and an
@@ -165,7 +165,7 @@ it is fixed). A property's key never changes after it is added: templates use it
 asks first when items hold a value ("N items have a X. Remove it and its values?", focus on
 Cancel) and takes the values with it.
 
-**Media window** (the images button in the toolbar, or an image field): every image, R2 and
+**Media dialog** (the images button in the toolbar, or an image field): every image, R2 and
 local, filtered All / R2 / Local, with Upload ([images](images.md)). The selected image shows
 its sizes, where the content uses it and its alt text; **Use this image** puts it in the field.
 **Delete** is offered only for images nothing uses.
@@ -180,7 +180,7 @@ The URL says where the editor is, so a copied link opens the same screen. The pa
 path; two params say the rest (`src/editor/svelte/state/at.js`):
 
 - `at` is the place underneath: an area and its sub-place. No `at` is the Areas list.
-- `dialog` is the window open on top of it (only the top one).
+- `dialog` is the dialog open on top of it (only the top one).
 
 | `at` | Opens |
 |---|---|
@@ -196,8 +196,8 @@ path; two params say the rest (`src/editor/svelte/state/at.js`):
 
 | `dialog` | Opens |
 |---|---|
-| `sources`, `sources/<source>`, `sources/<source>/<item>`, `sources/<source>/<item>/<property>` | the Sources window, down to the property |
-| `media`, `media/<key>` | the Media window at that folder or image (the key keeps its slashes) |
+| `sources`, `sources/<source>`, `sources/<source>/<item>`, `sources/<source>/<item>/<property>` | the Sources dialog, down to the property |
+| `media`, `media/<key>` | the Media dialog at that folder or image (the key keeps its slashes) |
 | `about` | About |
 | `page-settings` | the settings of the page in the path |
 | `widgets`, `preview` | named in the URL, but not reopened from a link: they need the code that opened them |
@@ -215,7 +215,7 @@ positions, the selected field, the open sections and the Media filter.
 
 ## Screens and URLs
 
-One row per screen or window: its name as the editor labels it, the URL that opens it (after the
+One row per screen or dialog: its name as the editor labels it, the URL that opens it (after the
 page path, e.g. `/about/?edit&at=page/motion`), and its main component files. Open a screen by
 its URL; `--click` in `editor:shot` is only for things with no URL (a popup, a button). The rows
 were checked against the running editor on `test/fixtures/site-b`, except the item template and
@@ -241,10 +241,10 @@ synced section editors: that fixture has no templates or synced sections.
 | Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/svelte/animations/MotionSettings.svelte`, `src/editor/svelte/animations/EntranceCard.svelte` |
 | Animations › library animation | `&at=animations/<name>` (e.g. `fade-up`) | `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
 | Site settings | `&at=site-settings` | `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
-| Media window | `&dialog=media`, `&dialog=media/<key>` | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
-| Sources window | `&dialog=sources`, `&dialog=sources/<source>` | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
+| Media dialog | `&dialog=media`, `&dialog=media/<key>` | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
+| Sources dialog | `&dialog=sources`, `&dialog=sources/<source>` | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
 | Sources › item, › property | `&dialog=sources/<source>/<item>`, `&dialog=sources/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
-| About window | `&dialog=about` | `src/editor/svelte/dialogs/AboutDialog.svelte` |
+| About dialog | `&dialog=about` | `src/editor/svelte/dialogs/AboutDialog.svelte` |
 | Page settings | `&at=page&dialog=page-settings` (the page in the path) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
 | Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/dialogs/FirstRunDialog.svelte` |
 | Publish to GitHub | no URL; click Publish | `src/editor/svelte/dialogs/PublishDialog.svelte`, `src/editor/svelte/dialogs/PubFiles.svelte` |

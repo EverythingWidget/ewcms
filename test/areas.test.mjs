@@ -126,10 +126,10 @@ test('a record is the whole area: id, label, icon, subtitle, status, what it ope
     assert.ok([null, ...GROUPS.map((g) => g.id)].includes(a.group), a.id);
     assert.match(a.id, /^[a-z][a-z-]*$/);
     assert.ok(['ready', 'soon'].includes(a.status), a.id);
-    // a ready area opens something; a panel or a window is a function (loaded on demand)
+    // a ready area opens something; a panel or a dialog is a function (loaded on demand)
     if (a.status === 'ready') assert.ok(opensIn(a), a.id);
     if (a.opens?.at) assert.ok(parseAt(a.opens.at)?.sub, a.id);
-    else if (a.opens) assert.equal(typeof (a.opens.panel || a.opens.window), 'function', a.id);
+    else if (a.opens) assert.equal(typeof (a.opens.panel || a.opens.dialog), 'function', a.id);
   }
   assert.equal(new Set(AREAS.map((a) => a.id)).size, AREAS.length);
   // the panels' components: one each, named in the record
@@ -197,14 +197,14 @@ test('the main menu: Theme, Structure and Site, each over its rows; History and 
     ['Site', ['site-settings', 'media', 'sources']],
     [null, ['history', 'about']],
   ]);
-  // Site: one full row, then Media and Sources, the two window tiles side by side
+  // Site: one full row, then Media and Sources, the two dialog tiles side by side
   const site = target.querySelectorAll('.area-list__group')[2];
   assert.deepEqual(
     [...site.querySelectorAll('.area-list [data-area]')].map((r) => r.dataset.area),
     ['site-settings'],
   );
   assert.deepEqual(
-    [...site.querySelectorAll('.area-list__window [data-area]')].map((r) => r.dataset.area),
+    [...site.querySelectorAll('.area-list__dialog [data-area]')].map((r) => r.dataset.area),
     ['media', 'sources'],
   );
   // the Theme panel itself has no row: Color, Typography and Layout are its rows
@@ -237,13 +237,13 @@ test("a heading can't be clicked or focused; its group is labelled by it", () =>
   done();
 });
 
-test('each row opens what it opens: Color, Typography and Layout their theme element, the rest their panel or window', () => {
+test('each row opens what it opens: Color, Typography and Layout their theme element, the rest their panel or dialog', () => {
   const opened = [];
-  const windows = [];
+  const dialogs = [];
   for (const id of ['media', 'sources']) {
     const a = areaOf(id);
-    a.real = a.opens.window;
-    a.opens.window = () => windows.push(id);
+    a.real = a.opens.dialog;
+    a.opens.dialog = () => dialogs.push(id);
   }
   try {
     const { target, done } = show(AreaList, { actions: { setPanel: (p) => opened.push(p) } });
@@ -258,12 +258,12 @@ test('each row opens what it opens: Color, Typography and Layout their theme ele
     assert.deepEqual(opened, ['pages', 'header', 'footer', 'templates', 'animations', 'site-settings']);
     click('media');
     click('sources');
-    assert.deepEqual(windows, ['media', 'sources']);
+    assert.deepEqual(dialogs, ['media', 'sources']);
     done();
   } finally {
     for (const id of ['media', 'sources']) {
       const a = areaOf(id);
-      a.opens.window = a.real;
+      a.opens.dialog = a.real;
       delete a.real;
     }
   }

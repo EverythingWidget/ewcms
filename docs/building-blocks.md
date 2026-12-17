@@ -8,7 +8,7 @@ the markup again.
 **The rules**
 
 1. **Before writing markup for a job, look here.** A label + control, a switch, a choice of 2–5
-   options, a dropdown, a note, a window: it is already a component.
+   options, a dropdown, a note, a dialog or popup: it is already a component.
 2. **A second copy of a pattern means extracting it into the component first**, in the same
    change, then using it. Never add a "just this once" copy.
 3. **Every cleanup ships a guard test** (`test/single-source.test.mjs`): no other file makes that markup or styles that look.
@@ -141,7 +141,7 @@ the markup again.
     <p>The body.</p>
   </Collapsible>
   ```
-- **A settings window over the preview (a widget's, a section's, Custom code)**: `SettingsPopup.svelte`. It owns the place (12px left of the panel, `widget-popup.js`), the drag by the header, the header (icon, name, Locate, ×), Esc, the line to the card (`PopupConnector`), 380px and the tone (`widget`: the widgets' card color with the accent; `section`: the cards' grey). A new one is a new caller that supplies the content, not a new window. `showLocate={false}` hides Locate when there is nothing to find in the preview (Custom code). `<SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}><SectionSettings … /></SettingsPopup>` (`SectionPopup`, `WidgetPopup`, `CustomCodeSlots`)
+- **A settings popup over the preview (a widget's, a section's, Custom code)**: `SettingsPopup.svelte`. It owns the place (12px left of the panel, `widget-popup.js`), the drag by the header, the header (icon, name, Locate, ×), Esc, the line to the card (`PopupConnector`), 380px and the tone (`widget`: the widgets' card color with the accent; `section`: the cards' grey). A new one is a new caller that supplies the content, not a new popup. `showLocate={false}` hides Locate when there is nothing to find in the preview (Custom code). `<SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}><SectionSettings … /></SettingsPopup>` (`SectionPopup`, `WidgetPopup`, `CustomCodeSlots`)
   ```svelte
   <script>import SettingsPopup from './controls/SettingsPopup.svelte';</script>
   <SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}>
@@ -156,13 +156,13 @@ the markup again.
   ```scss
   .row { transition: background-color var(--dur-fast); }
   ```
-- **A window that blocks the editor**: the dialog stack, `dialogs.svelte.js`, and **one** `Dialog.svelte` for every window (#64): the `<dialog class="dialog__box">` on the stack, its head, body and footer. Add the name to `DIALOGS`, open with `openDialog('name', params)` or its `openX()` helper. Never your own `<dialog>` logic. `size` `s` (400px: Add page, Make synced, First run, Save failed, Unsaved edits, Preview), `m` (520px, the default: Publish, About, Item, Page settings) or `l` (1040px: Sources, Media, Widgets); all of them at most the window minus 32px, one formula. Head: `ExplorerHead.svelte` (the window's title, crumbs and ×: `<ExplorerHead title="Media" icon="fa-images" crumbs={crumbs} onclose={close} />`), which Dialog draws from `title`, `icon`, `crumbs`, `sep`, `back` / `onback`: an × in every window; a window that draws its own heads inside (Media, Sources) passes none. `head` replaces it. Body: `children` (`flush`: no padding, for a window with its own layout). Footer: `actions` (buttons at its end; only real actions: no lone Close) and `note` (a Hint at its start); one 56px bar. `onsubmit` makes body and footer one form. `forced`: Esc and a click outside do nothing (Unsaved edits). Esc, a click outside and the × close it; on open the focus is on the first control (or `onopen`'s). `PageSettingsDialog.svelte` is opened with `openPageSettings({ file, title })` from the gear on a Pages / Templates row and in the header (`.back-head`); it holds the settings of a page or a template, never a tab. Guard: `test/dialog.test.mjs`.
+- **A dialog (it blocks the editor)**: the dialog stack, `dialogs.svelte.js`, and **one** `Dialog.svelte` for every dialog (#64): the `<dialog class="dialog__box">` on the stack, its head, body and footer. Add the name to `DIALOGS`, open with `openDialog('name', params)` or its `openX()` helper. Never your own `<dialog>` logic. `size` `s` (400px: Add page, Make synced, First run, Save failed, Unsaved edits, Preview), `m` (520px, the default: Publish, About, Item, Page settings) or `l` (1040px: Sources, Media, Widgets); all of them at most the window minus 32px, one formula. Head: `ExplorerHead.svelte` (the dialog's title, crumbs and ×: `<ExplorerHead title="Media" icon="fa-images" crumbs={crumbs} onclose={close} />`), which Dialog draws from `title`, `icon`, `crumbs`, `sep`, `back` / `onback`: an × in every dialog; a dialog that draws its own heads inside (Media, Sources) passes none. `head` replaces it. Body: `children` (`flush`: no padding, for a dialog with its own layout). Footer: `actions` (buttons at its end; only real actions: no lone Close) and `note` (a Hint at its start); one 56px bar. `onsubmit` makes body and footer one form. `forced`: Esc and a click outside do nothing (Unsaved edits). Esc, a click outside and the × close it; on open the focus is on the first control (or `onopen`'s). `PageSettingsDialog.svelte` is opened with `openPageSettings({ file, title })` from the gear on a Pages / Templates row and in the header (`.back-head`); it holds the settings of a page or a template, never a tab. Guard: `test/dialog.test.mjs`.
   ```svelte
   <script>import Dialog from './dialogs/Dialog.svelte'; import { openDialog } from './dialogs/dialogs.svelte.js';</script>
   <Dialog name="addPage" size="s" title="Add page" onsubmit={add}><p>The form.</p></Dialog>
   <button onclick={() => openDialog('addPage')}>Add page</button>
   ```
-- **A list + detail explorer window** (Sources, and the same pattern for Media): `ExplorerSplit.svelte` (`src/editor/svelte/dialogs/explorer-split.js`). Below 640px (the window's own width) one pane at a time: the list fills, the detail slides in from the right as an opaque card with a left-edge shadow (no fade, no opacity). At 640px and above the two panes sit side by side. The header is per pane on a narrow window, so it slides with the detail. `prefers-reduced-motion`: no slide. Do not hand-write a second copy of the overlay / `translateX` / left-edge shadow.
+- **A list + detail explorer dialog** (Sources, and the same pattern for Media): `ExplorerSplit.svelte` (`src/editor/svelte/dialogs/explorer-split.js`). Below 640px (the dialog's own width) one pane at a time: the list fills, the detail slides in from the right as an opaque card with a left-edge shadow (no fade, no opacity). At 640px and above the two panes sit side by side. The header is per pane on a narrow dialog, so it slides with the detail. `prefers-reduced-motion`: no slide. Do not hand-write a second copy of the overlay / `translateX` / left-edge shadow.
   ```svelte
   <script>import ExplorerSplit from './dialogs/ExplorerSplit.svelte';</script>
   <ExplorerSplit open={!!selected}>
@@ -183,12 +183,12 @@ the markup again.
     {#snippet item(it, i)}<span>{nameOf(it)}</span>{/snippet}
   </ListField>
   ```
-- **A click-to-open row**: `ListItemRow.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `dialog` (a window: Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are ListItemRows; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
+- **A click-to-open row**: `ListItemRow.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `dialog` (Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are ListItemRows; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
   ```svelte
   <script>import ListItemRow from './controls/ListItemRow.svelte';</script>
   <ListItemRow tone="area" icon="palette" name="Theme" meta="Colors and type" go />
   ```
-- **A "New source" form**: `NewSourceForm.svelte`. A name and Create source / Cancel (Esc cancels); `oncreate(name)` and `oncancel`. The Sources window and the source picker (`ItemDialog`) both show it, so a source is made one way: `ui.createSource(name)` → `POST /__editor/sources` (`sourcesOp`, `src/editor/lib/source-edit.js`).
+- **A "New source" form**: `NewSourceForm.svelte`. A name and Create source / Cancel (Esc cancels); `oncreate(name)` and `oncancel`. The Sources dialog and the source picker (`ItemDialog`) both show it, so a source is made one way: `ui.createSource(name)` → `POST /__editor/sources` (`sourcesOp`, `src/editor/lib/source-edit.js`).
   ```svelte
   <script>import NewSourceForm from './sources/NewSourceForm.svelte';</script>
   <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
@@ -241,7 +241,7 @@ the markup again.
   ```
 
 - **A panel's back arrow (#63)**: `BackHead.svelte`'s default icon-only `arrow-left` Button, the
-  label only as `aria-label` / `title`. Window heads (`ExplorerHead`) and popovers keep the ghost
+  label only as `aria-label` / `title`. Dialog heads (`ExplorerHead`) and popovers keep the ghost
   arrow. Guard: `test/editor-controls-63.test.mjs`.
 
   ```svelte
