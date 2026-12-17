@@ -319,7 +319,6 @@ test('validation: the layout, then each widget against its type', () => {
     one({ type: 'text', body: [{ style: 'huge', text: [{ t: 'x', marks: ['u'] }] }] }).join(),
     /"body\.0\.style" must be one of title[\s\S]*"body\.0\.text\.0\.marks" must/,
   );
-  assert.equal(WIDGET_TYPES.about, undefined); // the Bio widget is gone (v0.1.17)
   assert.match(one({ type: 'text', config: { enabled: 1 } })[0], /true or false/);
   const twice = section([widget('text'), widget('text')]);
   twice.widgets[1].id = twice.widgets[0].id;

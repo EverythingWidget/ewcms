@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { widgetClass, widgetVars } from '../src/render/layout/index.js';
 import {
+  PLACES,
   alignOf,
   checkPlacement,
   fillOf,
@@ -34,7 +35,14 @@ test('placement per type: button 3 x 3 with Fit | Fill, text one column, image m
     placesOf(t).map(([v]) => v),
     ['top', 'center', 'bottom'],
   );
-  assert.equal(placementOf('image').media, true);
+  const image = placementOf('image');
+  assert.equal(image.media, true);
+  assert.equal(image.fill, true);
+  assert.equal(image.place, 'center');
+  // the nine places, row by row
+  assert.equal(PLACES.length, 9);
+  assert.equal(PLACES[2][0], 'right top');
+  assert.equal(PLACES[4][0], 'center');
   assert.equal(placementOf('list'), null);
 });
 
@@ -74,6 +82,11 @@ test('image: Fill cover, Fit contain, the place its object-position', () => {
     /;--fit:cover;--pos:right center/,
   );
   assert.doesNotMatch(widgetClass(w('image', { box: 'fit' })), /placed/);
+  // a bad box or place cannot inject CSS
+  assert.match(
+    widgetVars(w('image', { box: 'nope', place: 'x;color:red' })),
+    /;--fit:cover;--pos:center/,
+  );
 });
 
 test('align and checks', () => {
