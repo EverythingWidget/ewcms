@@ -95,9 +95,6 @@
   // a form's schema (#173 Part 3) brings its content settings among its fields (setting: true),
   // so they come through this one loop; a group from the content panel still brings g.config
   const fields = $derived(g.fields.filter((f) => f.type !== 'rich' && !f.setting));
-  const settings = $derived(
-    g.config ? fromConfig : g.fields.filter((f) => f.setting),
-  );
   const fromConfig = $derived(
     g.config?.filter(
       (c) =>
@@ -109,6 +106,7 @@
         (c.type === 'source' || c.type === 'link' || c.options || c.type === 'boolean'),
     ) ?? [],
   );
+  const settings = $derived(g.config ? fromConfig : g.fields.filter((f) => f.setting));
   const missingPtr = $derived(
     g.widget ? `/sections/${g.widget.at}/widgets/${g.widget.j}/config/missing` : '',
   );
