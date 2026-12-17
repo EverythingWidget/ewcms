@@ -51,7 +51,8 @@ function setLink(el, url) {
 
 export function configStep(node, widget, key, { href } = {}) {
   const inPlace = configOf(widget, key)?.inPlace;
-  if (!inPlace?.on || (!inPlace.var && !inPlace.class && !inPlace.href)) return null;
+  if (!inPlace?.on || (!inPlace.var && !inPlace.class && !inPlace.classes && !inPlace.href))
+    return null;
   const els = ownElements(node, inPlace.on);
   if (els.length !== 1) return null;
   const config = widget.config || {};
@@ -69,6 +70,7 @@ export function configStep(node, widget, key, { href } = {}) {
       else el.style.setProperty(inPlace.var, String(value));
     }
     if (inPlace.class) el.classList.toggle(inPlace.class, value === inPlace.when);
+    for (const [cls, when] of inPlace.classes || []) el.classList.toggle(cls, value === when);
     return el.className + '|' + el.style.cssText !== was;
   };
 }

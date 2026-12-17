@@ -44,8 +44,15 @@ export const button = {
       options: [
         ['primary', 'Primary'],
         ['secondary', 'Secondary'],
+        ['tertiary', 'Tertiary'],
       ],
-      inPlace: { on: '.buttonwidget .btn', class: 'btn--secondary', when: 'secondary' },
+      inPlace: {
+        on: '.buttonwidget .btn',
+        classes: [
+          ['btn--secondary', 'secondary'],
+          ['btn--tertiary', 'tertiary'],
+        ],
+      },
     },
     {
       key: 'textOverflow',
@@ -71,12 +78,14 @@ export const button = {
     const href = hrefOf(ctx, s.config?.link, 'a button');
     const label = html`<span${widget?.ed('label') ?? ''}>${esc(s.label)}</span> <span aria-hidden="true">→</span>`;
     const wrap = s.config?.textOverflow === 'wrap' ? ' buttonwidget--wrap' : '';
-    const secondary = s.config?.style === 'secondary' ? ' btn--secondary' : '';
+    const style = ['secondary', 'tertiary'].includes(s.config?.style)
+      ? ` btn--${s.config.style}`
+      : '';
     return html` <div class="buttonwidget${wrap}">
       ${
         href
-          ? html`<a class="btn glass${secondary}" href="${esc(href)}" ${newTabAttrs(s.config?.link, href)}>${label}</a>`
-          : html`<span class="btn glass${secondary}">${label}</span>`
+          ? html`<a class="btn glass${style}" href="${esc(href)}" ${newTabAttrs(s.config?.link, href)}>${label}</a>`
+          : html`<span class="btn glass${style}">${label}</span>`
       }
     </div>`;
   },

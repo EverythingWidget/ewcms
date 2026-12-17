@@ -53,8 +53,12 @@ the palette), or `"transparent"` (no fill) on a fill.
 | `--color-text` | Text | text | body text, on Background |
 | `--color-link` | Link | text | on Background |
 | `--color-accent` | Accent | text | highlights, focus, selection; tints the glass |
-| `--color-button` | Button | fill (color, glass or transparent) | see [Button modes](#button-modes) |
-| `--color-button-text` | Button text | text | on Button (glass and transparent: on Background) |
+| `--color-button` | Primary button | fill (color, glass or transparent) | see [Button modes](#button-modes) |
+| `--color-button-text` | Primary button text | text | on Button (glass and transparent: on Background) |
+| `--color-button-secondary` | Secondary button | fill (color, glass or transparent) | Secondary Button; default transparent: outlined in Secondary button text |
+| `--color-button-secondary-text` | Secondary button text | text | on Secondary button (glass and transparent: on Background) |
+| `--color-button-tertiary` | Tertiary button | fill (color, glass or transparent) | Tertiary Button; default transparent: text only, no border |
+| `--color-button-tertiary-text` | Tertiary button text | text | on Tertiary button (glass and transparent: on Background) |
 | `--color-line` | Line | fill (can be transparent) | rules, borders |
 | `--color-header` | Header | fill (can be transparent) | the header bar |
 | `--color-header-text` | Header text | text | on Header |

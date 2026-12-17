@@ -29,16 +29,17 @@ const rule = (css, selector) => {
   return at || '';
 };
 
-test('defaults: every theme gives all 11 roles a slot (Button: glass); the engine palette is the default site', () => {
+test('defaults: every theme gives all 15 roles a slot (Button: glass; Secondary and Tertiary: transparent); the engine palette is the default site', () => {
   assert.deepEqual(DEFAULT_PALETTE, PALETTE);
   assert.deepEqual(ROLE_COLORS_NAMES, ['lightest', 'light', 'accent', 'dark', 'darkest']);
-  assert.equal(ROLES.length, 11);
+  assert.equal(ROLES.length, 15);
   assert.ok(!ROLES.some((r) => r.key === 'heading'));
   assert.ok(Object.values(TEXT_STYLE_PARENT).every((p) => p === 'text'));
   for (const name of ROLE_COLORS_NAMES) {
     assert.deepEqual(Object.keys(ROLE_COLORS_DEFAULTS[name]), ROLES.map((r) => r.key));
     for (const [k, v] of Object.entries(ROLE_COLORS_DEFAULTS[name]))
       if (k === 'button') assert.equal(v, 'glass');
+      else if (k === 'buttonSecondary' || k === 'buttonTertiary') assert.equal(v, 'transparent');
       else assert.ok(v >= 1 && v <= 5);
     assert.equal(ROLE_COLORS_DEFAULTS[name].buttonText, ROLE_COLORS_DEFAULTS[name].text);
   }
@@ -105,8 +106,8 @@ test('check: palette, role colors, roles, slots; "none" only on fills', () => {
   });
   assert.match(checkColors({ roleColors: { dark: { typography: { label: 4 } } } }).join(), /"roleColors\.dark\.typography" is not a role/);
   assert.deepEqual(checkColors({ roleColors: { dark: { heading: 4, templates: { 'preset:card': { heading: 2 } } } } }), [
-    '"roleColors.dark.heading" is not a role (background, text, link, accent, button, buttonText, line, header, headerText, curtain, curtainText, textStyles, templates, opacity)',
-    '"roleColors.dark.templates.preset:card.heading" is not a role (background, text, link, button, buttonText, line, textStyles, opacity)',
+    '"roleColors.dark.heading" is not a role (background, text, link, accent, button, buttonText, buttonSecondary, buttonSecondaryText, buttonTertiary, buttonTertiaryText, line, header, headerText, curtain, curtainText, textStyles, templates, opacity)',
+    '"roleColors.dark.templates.preset:card.heading" is not a role (background, text, link, button, buttonText, buttonSecondary, buttonSecondaryText, buttonTertiary, buttonTertiaryText, line, textStyles, opacity)',
   ]);
   assert.equal(rolesOf({ roleColors: { dark: { button: 'none' } } }, 'dark').button, 'glass');
   assert.deepEqual(bad, [
@@ -115,7 +116,7 @@ test('check: palette, role colors, roles, slots; "none" only on fills', () => {
     `"roleColors.dark.text" can't be "transparent": only a fill can (Background, Button, Line, Header)`,
     `"roleColors.dark.curtain" can't be "transparent": only a fill can (Background, Button, Line, Header)`,
     '"roleColors.dark.link" must be a palette slot 1-5 or a color "#rrggbb", not 6',
-    '"roleColors.dark.glow" is not a role (background, text, link, accent, button, buttonText, line, header, headerText, curtain, curtainText, textStyles, templates, opacity)',
+    '"roleColors.dark.glow" is not a role (background, text, link, accent, button, buttonText, buttonSecondary, buttonSecondaryText, buttonTertiary, buttonTertiaryText, line, header, headerText, curtain, curtainText, textStyles, templates, opacity)',
     `"roleColors.dark.textStyles.label" can't be "transparent": only a fill can (Background, Button, Line, Header)`,
     '"roleColors.dark.textStyles.note" is not a text style (title, heading, paragraph, label, subheading, statement, small)',
     '"roleColors.blue" is not one of the role colors (lightest, light, accent, dark, darkest)',
@@ -138,7 +139,7 @@ test('contrast: text against its nearest real background; "none" sees through; 3
   assert.ok(w.some((m) => /^roleColors\.dark: Text on Background has contrast 1\.\d:1 \(needs 4\.5:1\)/.test(m)), w.join('\n'));
   assert.ok(w.some((m) => /^roleColors\.dark: the title text style on Background has contrast 1\.\d:1 \(needs 3:1\)/.test(m)), w.join('\n'));
   assert.ok(w.some((m) => /^roleColors\.dark: the statement text style on Background has contrast 1\.0:1 \(needs 3:1\)/.test(m)));
-  assert.ok(w.some((m) => /^roleColors\.dark: Button text on Button has contrast 1\.0:1/.test(m)));
+  assert.ok(w.some((m) => /^roleColors\.dark: Primary button text on Primary button has contrast 1\.0:1/.test(m)));
   assert.ok(w.some((m) => /^roleColors\.light: Curtain text on Curtain/.test(m)));
   assert.ok(w.some((m) => /^roleColors\.light: the small text style on Background/.test(m)));
 });

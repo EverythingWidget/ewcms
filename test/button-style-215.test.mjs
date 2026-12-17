@@ -35,12 +35,12 @@ test("config.style 'secondary' renders the secondary class on the link and the p
   assert.match(html({ style: 'secondary' }), /<span class="btn glass btn--secondary">/);
 });
 
-test('check accepts primary and secondary, and rejects an unknown style', () => {
-  for (const style of [undefined, 'primary', 'secondary'])
+test('check accepts primary, secondary and tertiary, and rejects an unknown style', () => {
+  for (const style of [undefined, 'primary', 'secondary', 'tertiary'])
     assert.deepEqual(checkContent('pages/pag-xpage.json', page(style)), [], String(style));
   assert.match(
     checkContent('pages/pag-xpage.json', page('ghost')).join('; '),
-    /config\.style.*one of primary, secondary/,
+    /config\.style.*one of primary, secondary, tertiary/,
   );
 });
 
@@ -57,5 +57,11 @@ test('Style is a Content seg right under Link, showing Primary while unset', () 
   assert.deepEqual(style.options, [
     ['primary', 'Primary'],
     ['secondary', 'Secondary'],
+    ['tertiary', 'Tertiary'],
   ]);
+});
+
+test("config.style 'tertiary' renders the tertiary class on the link and the plain button", () => {
+  assert.match(html({ style: 'tertiary' }, { href: '/x' }), /<a class="btn glass btn--tertiary" href/);
+  assert.match(html({ style: 'tertiary' }), /<span class="btn glass btn--tertiary">/);
 });

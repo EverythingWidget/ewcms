@@ -14,7 +14,7 @@ import {
   textStyleRolesOf,
   templateRolesOf,
 } from './colors-model.js';
-import { templateIds, buttonTextFollows } from './colors-css.js';
+import { templateIds, buttonTextFollows, styleTextFollows, STYLE_BUTTONS } from './colors-css.js';
 
 const rgbOf = (hex) => {
   const h = hex.slice(1);
@@ -65,6 +65,8 @@ function fillsOf(raw, opacity, palette, behind, site) {
   return {
     background,
     button: at('button', background) ?? background,
+    buttonSecondary: at('buttonSecondary', background) ?? background,
+    buttonTertiary: at('buttonTertiary', background) ?? background,
     line: line === undefined ? null : line,
     header: at('header', site) ?? site,
     curtain: at('curtain', site) ?? null,
@@ -91,6 +93,8 @@ export function contrastResults(theme, name, { template = null } = {}) {
     const t = templateRolesOf(theme, name, template);
     const { background, ...set } = t.roles;
     if (buttonTextFollows(theme, name, t.roles)) set.buttonText = set.text;
+    for (const [, f, tx] of STYLE_BUTTONS)
+      if (styleTextFollows(theme, name, t.roles, f, tx)) set[tx] = set.text;
     const shows = background !== undefined || t.opacity.background !== undefined;
     const top = { ...opacity, ...t.opacity };
     if (!shows) delete top.background;
@@ -158,6 +162,8 @@ export function contrastWarnings(theme, used = null) {
       if (!sets.length && !Object.keys(t.textStyles).length) continue;
       const shows = sets.includes('background');
       if (buttonTextFollows(theme, name, t.roles)) sets.push('buttonText');
+      for (const [, f, tx] of STYLE_BUTTONS)
+        if (styleTextFollows(theme, name, t.roles, f, tx)) sets.push(tx);
       const checked = (c) => c.textStyle || shows || sets.includes(c.key) || sets.includes(c.on);
       say(
         `${where}.templates.${id}`,

@@ -48,6 +48,12 @@ export const buttonTextFollows = (theme, name, set) =>
   own(theme, name).buttonText === undefined &&
   buttonModeOf(set.button ?? rolesOf(theme, name).button) !== 'color';
 
+export const styleTextFollows = (theme, name, set, fill, text) =>
+  set[text] === undefined &&
+  set.text !== undefined &&
+  own(theme, name)[text] === undefined &&
+  buttonModeOf(set[fill] ?? rolesOf(theme, name)[fill]) !== 'color';
+
 export const BUTTON_BLUR = 'var(--btn-backdrop, blur(22px) saturate(180%))';
 const buttonRules = (scopes, v) => {
   const at = (el) => scopes.map((sc) => `${sc} ${el}`).join(', ');
@@ -60,6 +66,46 @@ const buttonRules = (scopes, v) => {
     `${at('.btn:active::before')} { background: var(--smart-button-pressed) }`,
   ];
 };
+
+export const STYLE_BUTTONS = [
+  ['secondary', 'buttonSecondary', 'buttonSecondaryText'],
+  ['tertiary', 'buttonTertiary', 'buttonTertiaryText'],
+];
+const styleButtonRules = (scopes, roles) =>
+  STYLE_BUTTONS.flatMap(([style, fillKey, textKey]) => {
+    const at = (el) => scopes.map((sc) => `${sc} .buttonwidget .btn.btn--${style}${el}`).join(', ');
+    const fill = roles[fillKey];
+    const mode = buttonModeOf(fill);
+    const v = (k) => `var(${roleOf(k).css})`;
+    const tint = `color-mix(in oklab, ${v(textKey)} 8%, transparent)`;
+    const look =
+      mode === 'glass'
+        ? {
+            bg: 'var(--glass-fill)',
+            blur: BUTTON_BLUR,
+            hover: 'var(--glass-fill-hover)',
+            pressed: 'var(--glass-fill-hover)',
+          }
+        : mode === 'color'
+          ? {
+              bg: v(fillKey),
+              blur: 'none',
+              hover: `color-mix(in oklab, ${v(fillKey)}, ${v(textKey)} 12%)`,
+              pressed: `color-mix(in oklab, ${v(fillKey)}, var(--color-background) 18%)`,
+            }
+          : { bg: 'transparent', blur: 'none', hover: tint, pressed: tint };
+    const outline =
+      style === 'secondary' && mode === 'transparent'
+        ? `; box-shadow: inset 0 0 0 1px ${v(textKey)}`
+        : '; box-shadow: none';
+    const blur = `-webkit-backdrop-filter: ${look.blur}; backdrop-filter: ${look.blur}`;
+    return [
+      `${at('')} { color: ${v(textKey)} }`,
+      `${at('::before')} { background: ${look.bg}${outline}; ${blur} }`,
+      `${at(':hover::before')} { background: ${look.hover} }`,
+      `${at(':active::before')} { background: ${look.pressed} }`,
+    ];
+  });
 
 export const CHROME_ROLES = Object.freeze([
   [
@@ -152,6 +198,13 @@ function buildCss(theme) {
       );
   // Site first: :root matches everywhere, so a section's later rules win.
   const roleColorsOrder = [site, ...ROLE_COLORS_NAMES.filter((n) => n !== site)];
+  for (const name of roleColorsOrder)
+    out.push(
+      ...styleButtonRules(
+        name === site ? [':root', `.rc-${name}`] : [`.rc-${name}`],
+        rolesOf(theme, name),
+      ),
+    );
   const setsFill = (t, k) => t.roles[k] !== undefined || t.opacity[k] !== undefined;
   const paints = new Set(
     ids.filter((id) =>
@@ -176,7 +229,10 @@ function buildCss(theme) {
             roleOf(k).css,
             setsFill(t, k)
               ? roleCss(roles[k] ?? section[k], t.opacity[k] ?? sectionOpacity[k])
-              : k === 'buttonText' && buttonTextFollows(theme, name, roles)
+              : (k === 'buttonText' && buttonTextFollows(theme, name, roles)) ||
+                  STYLE_BUTTONS.some(
+                    ([, f, t]) => t === k && styleTextFollows(theme, name, roles, f, t),
+                  )
                 ? 'var(--color-text)'
                 : 'inherit',
           ]),
@@ -198,6 +254,13 @@ function buildCss(theme) {
           ...buttonRules(
             name === site ? [`:root .${cls}`, `.rc-${name} .${cls}`] : [`.rc-${name} .${cls}`],
             roles.button,
+          ),
+        );
+      if (STYLE_BUTTONS.some(([, f]) => roles[f] !== undefined))
+        out.push(
+          ...styleButtonRules(
+            name === site ? [`:root .${cls}`, `.rc-${name} .${cls}`] : [`.rc-${name} .${cls}`],
+            all,
           ),
         );
     }

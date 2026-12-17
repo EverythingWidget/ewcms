@@ -24,14 +24,14 @@ test('modes: a slot or hex is a colour; glass is the default everywhere; only Bu
 
 test('all glass (the engine default): no button rules, the .btn is the stylesheet\'s glass pill', () => {
   const css = roleColorsCss({});
-  assert.doesNotMatch(css, /\.btn/);
+  assert.doesNotMatch(css, /\.btn(?![-\w.])/);
   assert.match(rule(css, ':root, .rc-darkest'), /--color-button: transparent;/);
   assert.match(css, /\.header:not\(\[class\*=' rc-'\]\), \.mmenu:not\(\[class\*=' rc-'\]\) \{ --smart-button-hover: color-mix\(in oklab, var\(--color-accent\) 12%/);
 });
 
 test('a colour or none somewhere: every theme writes its button, the site theme first', () => {
   const css = roleColorsCss({ roleColorsName: 'dark', roleColors: { light: { button: 2 }, accent: { button: 'transparent' }, lightest: { button: '#c9a27a' } } });
-  const lines = css.split('\n').filter((l) => l.includes('.btn'));
+  const lines = css.split('\n').filter((l) => /\.btn(?![-\w.])/.test(l));
   assert.equal(lines.length, 15);
   assert.match(lines[0], /^:root \.btn::before, \.rc-dark \.btn::before \{ background: var\(--glass-fill\); -webkit-backdrop-filter: var\(--btn-backdrop, blur\(22px\) saturate\(180%\)\);/);
   assert.match(css, /\.rc-light \.btn::before \{ background: var\(--color-button\); -webkit-backdrop-filter: none; backdrop-filter: none \}/);
@@ -46,12 +46,12 @@ test('a colour or none somewhere: every theme writes its button, the site theme 
 });
 
 test('contrast: Button text on the button colour; glass and none against the section Background', () => {
-  const warn = (t) => contrastWarnings({ palette: PALETTE, roleColors: { dark: t } }).filter((w) => /dark: Button text/.test(w));
+  const warn = (t) => contrastWarnings({ palette: PALETTE, roleColors: { dark: t } }).filter((w) => /dark: Primary button text/.test(w));
   assert.deepEqual(warn({ button: 5, buttonText: 1 }), []);
   assert.equal(warn({ button: 5, buttonText: 5 }).length, 1);
   assert.deepEqual(warn({ button: 'glass' }), []);
   assert.deepEqual(warn({ button: 'transparent', buttonText: 4 }), []);
-  assert.match(warn({ button: 'glass', buttonText: 1 })[0], /Button text on Button has contrast 1\.1:1/);
+  assert.match(warn({ button: 'glass', buttonText: 1 })[0], /Primary button text on Primary button has contrast 1\.1:1/);
   assert.equal(warn({ button: 'transparent', buttonText: 2 }).length, 1);
 });
 

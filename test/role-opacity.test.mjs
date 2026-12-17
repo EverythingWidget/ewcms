@@ -27,8 +27,8 @@ const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const PALETTE = ['#000000', '#101010', '#808080', '#cfc8b8', '#ffffff'];
 
 test('only the fills take an opacity; a whole percent, 100 (or left out) solid', () => {
-  assert.deepEqual(OPACITY_ROLES, ['background', 'button', 'line', 'header', 'curtain']);
-  assert.deepEqual(TEMPLATE_OPACITY_ROLES, ['background', 'button', 'line']);
+  assert.deepEqual(OPACITY_ROLES, ['background', 'button', 'buttonSecondary', 'buttonTertiary', 'line', 'header', 'curtain']);
+  assert.deepEqual(TEMPLATE_OPACITY_ROLES, ['background', 'button', 'buttonSecondary', 'buttonTertiary', 'line']);
   assert.deepEqual(
     opacityOf({ opacity: { line: 20, background: 100, text: 50, header: 1.5, button: -1 } }),
     {
@@ -101,13 +101,13 @@ test('ewcms check: opacity is an object of fills, each a whole percent 0-100', (
       },
     }),
     [
-      '"roleColors.dark.opacity.text": only a fill can have an opacity (background, button, line, header, curtain), not Text',
+      '"roleColors.dark.opacity.text": only a fill can have an opacity (background, button, buttonSecondary, buttonTertiary, line, header, curtain), not Text',
       '"roleColors.dark.opacity.line" must be a whole percent 0-100, not 120',
-      '"roleColors.dark.opacity.glow" is not a role with an opacity (background, button, line, header, curtain)',
+      '"roleColors.dark.opacity.glow" is not a role with an opacity (background, button, buttonSecondary, buttonTertiary, line, header, curtain)',
       '"roleColors.dark.opacity.header" must be a whole percent 0-100, not 12.5',
-      '"roleColors.dark.templates.preset:card.opacity.header": only a fill can have an opacity (background, button, line), not Header',
-      '"roleColors.dark.templates.tpl-aa11.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line)',
-      '"roleColors.light.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, line, header, curtain)',
+      '"roleColors.dark.templates.preset:card.opacity.header": only a fill can have an opacity (background, button, buttonSecondary, buttonTertiary, line), not Header',
+      '"roleColors.dark.templates.tpl-aa11.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, buttonSecondary, buttonTertiary, line)',
+      '"roleColors.light.opacity" must be an object { "<role>": 0-100 } (a whole percent; the fills background, button, buttonSecondary, buttonTertiary, line, header, curtain)',
     ],
   );
 });
