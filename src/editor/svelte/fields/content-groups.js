@@ -115,6 +115,7 @@ export const contentSettings = (config) =>
   (Array.isArray(config) ? config : []).filter(
     (c) =>
       c.tab !== 'layout' &&
+      c.tab !== 'gap' &&
       c.key !== 'custom' &&
       c.key !== 'items' &&
       !c.lead &&

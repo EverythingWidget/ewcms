@@ -106,7 +106,7 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
       assert.deepEqual(formSchemaProblems(schema), []);
       assert.deepEqual(
         schema.tabs.map((t) => t.id),
-        ['content', 'layout'],
+        def.type === 'text' ? ['content', 'layout', 'gap'] : ['content', 'layout'],
       );
       const content = schema.tabs[0].fields;
       const flat = content.flatMap((f) => (f.list ? f.items.flat() : [f]));

@@ -594,7 +594,11 @@ function checkWidget(widget, where) {
       if (p) bad(`config.${c.key}`, p);
       continue;
     }
-    if (typeof v !== (CONFIG_TYPES[c.type] || 'string'))
+    const preset =
+      typeof v === 'number' &&
+      !!c.options?.length &&
+      c.options.every(([o]) => typeof o === 'number');
+    if (!preset && typeof v !== (CONFIG_TYPES[c.type] || 'string'))
       bad(`config.${c.key}`, `a ${CONFIG_TYPES[c.type] || 'string'}`);
     else if (c.options && !c.options.some(([o]) => o === v) && !c.also?.(v))
       bad(`config.${c.key}`, `one of ${c.options.map(([o]) => o).join(', ')}`);

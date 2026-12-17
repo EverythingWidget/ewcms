@@ -7,9 +7,13 @@ export const WIDGET_TABS = [
   ['layout', 'Layout'],
 ];
 
+export const GAP_TAB = ['gap', 'Technical Gap'];
+
 export function widgetTabOf(form) {
   const [id, tab] = String(form || '').split('/');
-  return id.startsWith('wdg-') && WIDGET_TABS.some(([t]) => t === tab) ? tab : 'content';
+  return id.startsWith('wdg-') && [...WIDGET_TABS, GAP_TAB].some(([t]) => t === tab)
+    ? tab
+    : 'content';
 }
 
 export function layoutOptions(type) {

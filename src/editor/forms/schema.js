@@ -4,7 +4,7 @@ import { FORM_FIELD_TYPES } from '../../render/property-types.js';
 import { pointer } from '../../render/helpers.js';
 import { labelOf } from '../../render/schemas.js';
 import { widgetType } from '../../widgets/index.js';
-import { WIDGET_TABS, layoutOptions } from '../widget-layout.js';
+import { WIDGET_TABS, GAP_TAB, layoutOptions } from '../widget-layout.js';
 import { registryFields, contentSettings } from '../svelte/fields/content-groups.js';
 import { itemFields } from '../svelte/sources/source-items.js';
 
@@ -128,12 +128,15 @@ export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], f
       ]
     : [];
   const layout = layoutOptions(def).map((c) => configField(c, root, base));
+  const gap = (def?.config || []).filter((c) => c.tab === GAP_TAB[0]);
   const fields = { content, layout };
+  const tabs = gap.length ? [...WIDGET_TABS, GAP_TAB] : WIDGET_TABS;
+  fields[GAP_TAB[0]] = gap.map((c) => configField(c, root, base));
   return normalizeFormSchema({
     id: widget?.id,
     title: def?.label || 'Unknown type "' + widget?.type + '"',
     save: (file ? file + '#' : '') + root,
-    tabs: WIDGET_TABS.map(([id, label]) => ({ id, label, fields: fields[id] || [] })),
+    tabs: tabs.map(([id, label]) => ({ id, label, fields: fields[id] || [] })),
   });
 }
 

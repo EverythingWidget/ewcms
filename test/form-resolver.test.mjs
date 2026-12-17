@@ -51,7 +51,7 @@ test('#172: a widget id gives its form, with its fields and the default Content 
   assert.equal(w.tab, 'content');
   assert.deepEqual(
     w.tabs.map((t) => t.id),
-    ['content', 'layout'],
+    ['content', 'layout', 'gap'],
   );
   assert.equal(resolveForm('wdg-ab7l/layout/width', one).tab, 'layout');
   assert.equal(resolveForm('wdg-ab7l/layout/width', one).field, 'width');

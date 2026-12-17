@@ -1,7 +1,7 @@
 import { widgetFormSchema, sourceItemFormSchema } from './schema.js';
 import { schemaFile } from '../../render/files.js';
 import { schemaOf } from '../../render/schemas.js';
-import { WIDGET_TABS } from '../widget-layout.js';
+import { WIDGET_TABS, GAP_TAB } from '../widget-layout.js';
 import { SECTION_TABS } from '../section-style.js';
 import siteSettings from './site-settings.form.schema.json';
 import color from './color.form.schema.json';
@@ -248,7 +248,7 @@ export function resolveForm(value, opts = {}) {
   if (kind === 'wdg') {
     const base = hit.parts;
     const s = widgetFormSchema(hit.value, base, file);
-    const { tab, field, extra } = tabAndField(rest, WIDGET_TABS, 'content');
+    const { tab, field, extra } = tabAndField(rest, [...WIDGET_TABS, GAP_TAB], 'content');
     if (extra.length) return null;
     return withTab(
       { ...s, form: head, target: { kind: 'widget', id: head, file, base } },

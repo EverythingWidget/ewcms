@@ -280,3 +280,9 @@
 .divider__line--thick {
   border-top-width: 4px;
 }
+
+.text--card {
+  background: var(--text-card-fill);
+  padding: var(--text-card-pad, 0);
+  border-radius: var(--text-card-radius, 0);
+}
