@@ -1,6 +1,11 @@
 <script>
   import { untrack } from 'svelte';
   import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { readFormSchema } from '../../forms/schema.js';
+  import colorForm from '../../forms/color.form.schema.json';
+  import typographyForm from '../../forms/typography.form.schema.json';
+  import layoutForm from '../../forms/layout.form.schema.json';
   import Button from '../controls/Button.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
   import ColorElement from '../fields/ColorElement.svelte';
@@ -20,20 +25,20 @@
   import { isTypeSpecimen } from '../../../render/layout/type-specimen.js';
   import { LINE_STYLES } from '../../../render/text.js';
   import { isObject } from '../../../render/is.js';
-  import {
-    CONTAINED_MIN,
-    containedOf,
-    containedWidth,
-  } from '../../../render/layout/contain.js';
-  import {
-    clampSpaceRows,
-    spaceRows,
-  } from '../../../render/layout/space.js';
+  import { CONTAINED_MIN, containedOf, containedWidth } from '../../../render/layout/contain.js';
+  import { clampSpaceRows, spaceRows } from '../../../render/layout/space.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { helpId } from '../../lib/help-texts.js';
   import { areaOf } from '../../areas.js';
 
   let { live, bridge, actions } = $props();
+
+  // Color, Typography and Layout are inline forms on the one Form, from declared schemas; their
+  // bespoke panels are its children, so they save the same theme.json as before (#175 Part 4b).
+  // The place (at=theme, ui.themeElement) tells the form in the URL, so the Form is transient.
+  const SCHEMAS = Object.fromEntries(
+    [colorForm, typographyForm, layoutForm].map((s) => [s.id, readFormSchema(s)]),
+  );
 
   const element = $derived(
     areaOf('theme').at.subs.includes(ui.themeElement) ? ui.themeElement : '',
@@ -112,7 +117,7 @@
         ? `Same as ${style} (${roleFontName(role)})`
         : roleFontName(role)
           ? `Use the theme’s (${roleFontName(role)})`
-          : "Use the theme’s",
+          : 'Use the theme’s',
       run: () => setFontRole(role, ''),
     };
   };
@@ -187,142 +192,152 @@
       </AreaHead>
     </div>
 
-    {#if element === 'color'}
-      <ColorElement {live} {bridge} />
-    {:else if element === 'typography'}
-      <div class="theme-panel__element">
-        <div class="theme-panel__preview">
-          <Button
-            label={specimen ? 'Close preview' : 'Preview'}
-            title={specimen ? 'Back to the page you were on' : 'Every text style on a page of its own'}
-            aria-pressed={specimen}
-            onclick={() => actions.showSpecimen(!specimen)}
-          />
-        </div>
-        <div class="fields">
-          {#each TYPE_RESERVED.fonts as role (role)}
-            <Field
-              edit="{THEME}#/typography/fonts/{role}"
-              label={FONT_ROLE_LABEL[role]}
-              type="select"
-              options={fontOptions}
-              placeholder={rolePlaceholder(role)}
-              disabled={!fontOptions.length}
-              value={live.get(THEME, `/typography/fonts/${role}`)}
-              unsaved={live.changed(THEME, `/typography/fonts/${role}`)}
-              reset={roleReset(role)}
-              tip={role === TYPE_RESERVED.fonts[0] ? 'fonts' : null}
-              describedby={helpId('fonts')}
-              onvalue={(value) => setFontRole(role, value)}
+    <Form schema={SCHEMAS[element]} {live} {bridge} at="theme" transient>
+      {#if element === 'color'}
+        <ColorElement {live} {bridge} />
+      {:else if element === 'typography'}
+        <div class="theme-panel__element">
+          <div class="theme-panel__preview">
+            <Button
+              label={specimen ? 'Close preview' : 'Preview'}
+              title={specimen
+                ? 'Back to the page you were on'
+                : 'Every text style on a page of its own'}
+              aria-pressed={specimen}
+              onclick={() => actions.showSpecimen(!specimen)}
             />
-          {/each}
-        </div>
-        <div class="theme-panel__styles">
-          {#each LINE_STYLES as [k, name, tag] (k)}
-            <div class="style-row">
-              <p class="theme-panel__style-name">
-                {name} · {tag.toUpperCase()}
-                <InfoHelp label="About {name}" help="typeStyle" describedby={helpId('typeStyle', k)} />
-              </p>
-              <div class="theme-panel__scale">
-                {#each TYPE_FIELDS as [key, label] (key)}
+          </div>
+          <div class="fields">
+            {#each TYPE_RESERVED.fonts as role (role)}
+              <Field
+                edit="{THEME}#/typography/fonts/{role}"
+                label={FONT_ROLE_LABEL[role]}
+                type="select"
+                options={fontOptions}
+                placeholder={rolePlaceholder(role)}
+                disabled={!fontOptions.length}
+                value={live.get(THEME, `/typography/fonts/${role}`)}
+                unsaved={live.changed(THEME, `/typography/fonts/${role}`)}
+                reset={roleReset(role)}
+                tip={role === TYPE_RESERVED.fonts[0] ? 'fonts' : null}
+                describedby={helpId('fonts')}
+                onvalue={(value) => setFontRole(role, value)}
+              />
+            {/each}
+          </div>
+          <div class="theme-panel__styles">
+            {#each LINE_STYLES as [k, name, tag] (k)}
+              <div class="style-row">
+                <p class="theme-panel__style-name">
+                  {name} · {tag.toUpperCase()}
+                  <InfoHelp
+                    label="About {name}"
+                    help="typeStyle"
+                    describedby={helpId('typeStyle', k)}
+                  />
+                </p>
+                <div class="theme-panel__scale">
+                  {#each TYPE_FIELDS as [key, label] (key)}
+                    <Field
+                      edit="{THEME}#/typography/{k}/{key}"
+                      {label}
+                      type="number"
+                      min={key === 'line' ? 0.05 : 1}
+                      step={key === 'line' ? 0.05 : 1}
+                      empty
+                      placeholder={String(themeType[k][key])}
+                      value={live.get(THEME, `/typography/${k}/${key}`)}
+                      unsaved={live.changed(THEME, `/typography/${k}/${key}`)}
+                      reset={{
+                        on: live.get(THEME, `/typography/${k}/${key}`) != null,
+                        label: 'Use the theme’s',
+                        title: `Use the theme’s (${themeType[k][key]})`,
+                        run: () => setType(k, key, undefined),
+                      }}
+                      describedby={helpId('typeStyle', k)}
+                      onvalue={(value) => setType(k, key, value)}
+                    />
+                  {/each}
+                </div>
+                <div class="theme-panel__style-font">
                   <Field
-                    edit="{THEME}#/typography/{k}/{key}"
-                    {label}
-                    type="number"
-                    min={key === 'line' ? 0.05 : 1}
-                    step={key === 'line' ? 0.05 : 1}
-                    empty
-                    placeholder={String(themeType[k][key])}
-                    value={live.get(THEME, `/typography/${k}/${key}`)}
-                    unsaved={live.changed(THEME, `/typography/${k}/${key}`)}
+                    edit="{THEME}#/typography/{k}/font"
+                    label="Font"
+                    type="select"
+                    options={fontOptions}
+                    placeholder={styleFontPlaceholder(k)}
+                    disabled={!fontOptions.length}
+                    value={live.get(THEME, `/typography/${k}/font`)}
+                    unsaved={live.changed(THEME, `/typography/${k}/font`)}
                     reset={{
-                      on: live.get(THEME, `/typography/${k}/${key}`) != null,
-                      label: "Use the theme’s",
-                      title: `Use the theme’s (${themeType[k][key]})`,
-                      run: () => setType(k, key, undefined),
+                      on: !!live.get(THEME, `/typography/${k}/font`),
+                      label: 'Use the default font for this style',
+                      title: styleFontPlaceholder(k),
+                      run: () => setType(k, 'font', undefined),
                     }}
                     describedby={helpId('typeStyle', k)}
-                    onvalue={(value) => setType(k, key, value)}
+                    onvalue={(value) => setType(k, 'font', value)}
                   />
-                {/each}
+                </div>
               </div>
-              <div class="theme-panel__style-font">
-                <Field
-                  edit="{THEME}#/typography/{k}/font"
-                  label="Font"
-                  type="select"
-                  options={fontOptions}
-                  placeholder={styleFontPlaceholder(k)}
-                  disabled={!fontOptions.length}
-                  value={live.get(THEME, `/typography/${k}/font`)}
-                  unsaved={live.changed(THEME, `/typography/${k}/font`)}
-                  reset={{
-                    on: !!live.get(THEME, `/typography/${k}/font`),
-                    label: 'Use the default font for this style',
-                    title: styleFontPlaceholder(k),
-                    run: () => setType(k, 'font', undefined),
-                  }}
-                  describedby={helpId('typeStyle', k)}
-                  onvalue={(value) => setType(k, 'font', value)}
-                />
-              </div>
-            </div>
-          {/each}
+            {/each}
+          </div>
         </div>
-      </div>
-    {:else if element === 'layout'}
-      <div class="theme-panel__element">
-        <div class="fields">
-          <Field
-            edit="{THEME}#/layout/containedCols"
-            label="Contained width (columns)"
-            type="number"
-            min={CONTAINED_MIN}
-            max={COLS}
-            value={contained}
-            unsaved={live.changed(THEME, '/layout/containedCols')}
-            tip="contained"
-            describedby={helpId('contained')}
-            onvalue={setContained}
-          />
-          <Field
-            edit="{THEME}#/layout/sectionSpace"
-            label="Space between sections"
-            type="number"
-            min={0}
-            max={MAX_MIN_ROWS}
-            half
-            empty
-            placeholder="0"
-            value={siteSpace ?? undefined}
-            tip="sectionSpace"
-            describedby={helpId('sectionSpace')}
-            unsaved={live.changed(THEME, '/layout/sectionSpace')}
-            onvalue={(value) => setSiteSpace('sectionSpace', value)}
-          />
-          <Field
-            edit="{THEME}#/layout/sectionSpacePhone"
-            label="Space between sections (phone)"
-            type="number"
-            min={0}
-            max={MAX_MIN_ROWS}
-            half
-            empty
-            placeholder={String(siteSpace ?? 0)}
-            value={siteSpacePhone ?? undefined}
-            describedby={helpId('sectionSpace')}
-            unsaved={live.changed(THEME, '/layout/sectionSpacePhone')}
-            onvalue={(value) => setSiteSpace('sectionSpacePhone', value, true)}
-          />
+      {:else if element === 'layout'}
+        <div class="theme-panel__element">
+          <div class="fields">
+            <Field
+              edit="{THEME}#/layout/containedCols"
+              label="Contained width (columns)"
+              type="number"
+              min={CONTAINED_MIN}
+              max={COLS}
+              value={contained}
+              unsaved={live.changed(THEME, '/layout/containedCols')}
+              tip="contained"
+              describedby={helpId('contained')}
+              onvalue={setContained}
+            />
+            <Field
+              edit="{THEME}#/layout/sectionSpace"
+              label="Space between sections"
+              type="number"
+              min={0}
+              max={MAX_MIN_ROWS}
+              half
+              empty
+              placeholder="0"
+              value={siteSpace ?? undefined}
+              tip="sectionSpace"
+              describedby={helpId('sectionSpace')}
+              unsaved={live.changed(THEME, '/layout/sectionSpace')}
+              onvalue={(value) => setSiteSpace('sectionSpace', value)}
+            />
+            <Field
+              edit="{THEME}#/layout/sectionSpacePhone"
+              label="Space between sections (phone)"
+              type="number"
+              min={0}
+              max={MAX_MIN_ROWS}
+              half
+              empty
+              placeholder={String(siteSpace ?? 0)}
+              value={siteSpacePhone ?? undefined}
+              describedby={helpId('sectionSpace')}
+              unsaved={live.changed(THEME, '/layout/sectionSpacePhone')}
+              onvalue={(value) => setSiteSpace('sectionSpacePhone', value, true)}
+            />
+          </div>
+          <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
+            {#each WINDOWS as w (w)}
+              <li>
+                <span>{w}</span><strong>{Math.round(containedWidth(w, contained))} px</strong>
+              </li>
+            {/each}
+          </ul>
         </div>
-        <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
-          {#each WINDOWS as w (w)}
-            <li><span>{w}</span><strong>{Math.round(containedWidth(w, contained))} px</strong></li>
-          {/each}
-        </ul>
-      </div>
-    {/if}
+      {/if}
+    </Form>
   {/if}
 </section>
 
@@ -341,7 +356,6 @@
   .theme-panel__element {
     @include stack(var(--space-3));
   }
-
 
   .theme-panel__preview :global(.button) {
     width: 100%;

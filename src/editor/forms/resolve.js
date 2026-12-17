@@ -23,11 +23,18 @@ import { schemaOf } from '../../render/schemas.js';
 import { WIDGET_TABS } from '../widget-layout.js';
 import { SECTION_TABS } from '../section-style.js';
 import siteSettings from './site-settings.form.schema.json';
+import color from './color.form.schema.json';
+import typography from './typography.form.schema.json';
+import layout from './layout.form.schema.json';
 
 const NAMED = {
-  color: { title: 'Color', save: 'theme.json' },
-  typography: { title: 'Typography', save: 'theme.json' },
-  layout: { title: 'Layout', save: 'theme.json' },
+  // Theme's named forms are inline in the Theme panel, from their declared schemas (#175 Part 4b)
+  ...Object.fromEntries(
+    [color, typography, layout].map((s) => [
+      s.id,
+      { title: s.title, save: s.save, surface: s.surface },
+    ]),
+  ),
   // Site settings is a dialog over the place, its tabs the declared schema's (#175 Part 4a)
   'site-settings': {
     title: siteSettings.title,

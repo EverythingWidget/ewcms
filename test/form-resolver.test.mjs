@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveForm, languageOfPath } from '../src/editor/forms/resolve.js';
 import { editorHref } from '../src/editor/lib/editor-url.js';
+import { formSchemaProblems, readFormSchema } from '../src/editor/forms/schema.js';
+import { areaOf } from '../src/editor/areas.js';
 
 const widget = (id, type = 'text') => ({ id, type, body: [] });
 const page = (id, sections) => ({ version: 1, kind: 'page', id, sections });
@@ -131,4 +133,17 @@ test('#172: old dialog= links still resolve', () => {
 test('#172: form stays readable right after edit in editor links', () => {
   const u = new URL('http://x/about/?form=source/people/noor-vermeer&edit&at=page');
   assert.equal(editorHref(u), '/about/?edit&at=page&form=source/people/noor-vermeer');
+});
+
+test('#175 Part 4b: color, typography and layout are inline theme.json forms from their declared schemas', async () => {
+  for (const name of areaOf('theme').at.subs) {
+    const declared = (await import('../src/editor/forms/' + name + '.form.schema.json')).default;
+    assert.deepEqual(formSchemaProblems(declared), [], name);
+    const s = readFormSchema(declared);
+    const f = resolveForm(name, one);
+    assert.equal(f.form, name);
+    assert.deepEqual([f.title, f.save, f.surface], [s.title, 'theme.json', 'inline'], name);
+    assert.deepEqual(f.tabs, [], name + ' has no tabs');
+    assert.deepEqual(f.target, { kind: 'named', name });
+  }
 });

@@ -421,6 +421,12 @@ test('Theme, Header and Page style/motion are written as at and form; a popup fo
   };
   applyPlace(parseAt('theme/color'));
   assert.deepEqual(q(), { at: 'theme', form: 'color' });
+  // old at=theme/<name> links still open the named form under at=theme (#175 Part 4b)
+  for (const name of ['typography', 'layout']) {
+    applyPlace(parseAt('theme/' + name));
+    assert.equal(ui.themeElement, name);
+    assert.deepEqual(q(), { at: 'theme', form: name });
+  }
   applyPlace(parseAt('header'));
   assert.deepEqual(q(), { at: 'header', form: 'header/menu' });
   applyPlace(parseAt('header/style'));

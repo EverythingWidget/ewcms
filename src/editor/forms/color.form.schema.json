@@ -1,0 +1,7 @@
+{
+  "id": "color",
+  "title": "Color",
+  "save": "theme.json",
+  "surface": "inline",
+  "fields": []
+}
