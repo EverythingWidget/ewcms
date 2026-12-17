@@ -1,4 +1,3 @@
-// Unsaved edits kept over a dev-server reload (keep-unsaved.js); content writes never full-reload.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -28,22 +27,20 @@ test('unsaved edits kept over a dev-server reload, put back as one undo step', (
   const s = memory();
   assert.equal(keptForReload(), false);
   assert.equal(keepUnsaved(store, s, 1000), true);
-  assert.equal(keptForReload(), true); // no "Reload site?" prompt now
+  assert.equal(keptForReload(), true);
   const saved = structuredClone(store.base);
   const next = createStore();
   next.load(saved);
   assert.deepEqual(restoreUnsaved(next, s, 2000), { touched: [F], conflicts: [] });
   assert.equal(next.current[F].meta.title, 'Typed, not saved');
   assert.deepEqual(next.dirtyFiles(), [F]);
-  assert.equal(s.getItem(KEY), null); // once
+  assert.equal(s.getItem(KEY), null);
   next.undo();
   assert.equal(next.current[F].meta, undefined);
-  // stale (another visit): dropped
   keepUnsaved(store, s, 0);
   const later = createStore();
   later.load(saved);
   assert.deepEqual(restoreUnsaved(later, s, 120_000).touched, []);
-  // nothing unsaved: nothing kept
   assert.equal(keepUnsaved(later, memory()), false);
 });
 

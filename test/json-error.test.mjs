@@ -1,5 +1,3 @@
-// Broken content JSON reports where it broke, the same on every runtime (JSON.parse's own message
-// has no position under Bun): jsonError finds the first mistake itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { jsonError } from '../src/render/json-error.js';
@@ -10,12 +8,12 @@ const at = (text) => {
 };
 
 test('the line and column of the first mistake, from 1', () => {
-  assert.deepEqual(at('{\n  "a": 1\n  "b": 2\n}'), [3, 3]); // missing comma
-  assert.deepEqual(at('{ "a": 1,\n}'), [2, 1]); // trailing comma
+  assert.deepEqual(at('{\n  "a": 1\n  "b": 2\n}'), [3, 3]);
+  assert.deepEqual(at('{ "a": 1,\n}'), [2, 1]);
   assert.deepEqual(at('[1, 2,, 3]'), [1, 7]);
-  assert.deepEqual(at("{ 'a': 1 }"), [1, 3]); // single quotes
+  assert.deepEqual(at("{ 'a': 1 }"), [1, 3]);
   assert.deepEqual(at('{\n  "a": tru\n}'), [2, 8]);
-  assert.deepEqual(at('{\n  "a": "x\ny"\n}'), [2, 10]); // a raw line break in a string
+  assert.deepEqual(at('{\n  "a": "x\ny"\n}'), [2, 10]);
   assert.deepEqual(at('{"a": 01}'), [1, 8]);
   assert.deepEqual(at('{"a": 1} x'), [1, 10]);
   assert.deepEqual(at('{"a": [1, 2}'), [1, 12]);

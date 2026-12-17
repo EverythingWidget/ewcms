@@ -1,6 +1,3 @@
-// #99 (moved from property-menu-rows.browser): the Property menu's drill-in rows (a Data sets row,
-// an item row) open the next level by click and by Enter, stay menu items, and ↑/↓ move between
-// them and the field rows. The real toolbar is mounted on fixture site-b.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, mountToolbar } from './helpers/toolbar-mount.mjs';
@@ -13,7 +10,6 @@ const open = async () => {
   t.click(t.q('.widget-toolbar__property'));
   const pop = t.q('.widget-toolbar__pop');
   const rows = (text) => [...pop.querySelectorAll('[role=menuitem]')].filter((r) => r.textContent.includes(text));
-  // a key on the element that has focus, as the browser does it: Enter on a button is a click
   const press = (el, key) => {
     const e = new window.Event('keydown', { bubbles: true, cancelable: true });
     e.key = key;
@@ -62,7 +58,6 @@ test('arrow keys move between the field rows and the drill-in rows', async () =>
   m.press(document.activeElement, 'ArrowUp');
   assert.equal(m.focused(), lastText);
 
-  // inside a set: the count row, then the item rows
   m.click(m.rows('people')[0]);
   m.rows('{people.@count}')[0].focus();
   m.press(document.activeElement, 'ArrowDown');

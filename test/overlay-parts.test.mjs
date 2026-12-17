@@ -1,6 +1,3 @@
-// The overlay's parts (src/editor/overlay-*.js) on a stand-in page: each gesture's Esc puts the
-// page back, stops the key (preventDefault, stopPropagation), takes its own listeners off and
-// leaves the overlay's one state (S) idle; no hold on the page or text selection left behind.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -9,7 +6,6 @@ const { createOverlayLinks, DOT } = await import('../src/editor/overlay-links.js
 const { createOverlayDrag } = await import('../src/editor/overlay-drag.js');
 const { createOverlaySelect } = await import('../src/editor/overlay-select.js');
 
-/** A classList: its classes in a Set. */
 function classes() {
   const set = new Set();
   return {
@@ -20,7 +16,6 @@ function classes() {
   };
 }
 
-/** An element's style: its properties, cssText read and written as a whole. */
 function style(css = '') {
   const props = new Map();
   const s = {
@@ -42,7 +37,6 @@ function style(css = '') {
   return s;
 }
 
-/** A stand-in element: a box at (x, y, w, h), a 10 × 10 grid of 8px cells. */
 function el(css = '', [x, y, w, h] = [0, 0, 80, 80]) {
   return {
     style: style(css),
@@ -60,7 +54,6 @@ function el(css = '', [x, y, w, h] = [0, 0, 80, 80]) {
   };
 }
 
-/** The preview's window and document: their listeners and the <html> attributes and style. */
 function page() {
   const on = new Set();
   const docOn = new Set();
@@ -105,13 +98,11 @@ function page() {
       getPropertyValue: (k) => (k === '--cell' ? '8' : ''),
     }),
   };
-  // the editor's window: a gesture's Esc is heard there too (the focus can stay in the editor)
   const edOn = new Set();
   const ed = {
     addEventListener: (t, f) => edOn.add(`${t}:${f.name}`),
     removeEventListener: (t, f) => edOn.delete(`${t}:${f.name}`),
   };
-  // as overlay.js's escKeys: both windows, capture
   const escKeys = (fn, on) => {
     for (const w of [win, ed])
       w[on ? 'addEventListener' : 'removeEventListener']('keydown', fn, true);
@@ -119,17 +110,14 @@ function page() {
   return { win, doc, on, docOn, attrs, ed, edOn, escKeys };
 }
 
-/** A pointer or key event; `e.stopped` and `e.prevented` tell what the handler did. */
 function ev(props = {}) {
   const e = { button: 0, clientX: 0, clientY: 0, pageX: 0, pageY: 0, ...props };
   e.preventDefault = () => (e.prevented = true);
   e.stopPropagation = () => (e.stopped = true);
   return e;
 }
-/** The listener a gesture put on the window for `type`, called as the window would. */
 const fire = (handlers, type, e) => handlers[type]?.(e);
 
-/** The window's listeners, by name, as a gesture adds them (to call them as the page would). */
 function spy(win) {
   const got = {};
   const add = win.addEventListener;
@@ -158,14 +146,14 @@ test("a Custom section's rows: Esc puts its height back, the key stopped, nothin
   assert.equal(rows.customOf(sec), sec);
   assert.equal(rows.minOf(sec, false), 10);
   const h = spy(p.win);
-  const eh = spy(p.ed); // the focus in the editor (a press on the edge keeps it there)
+  const eh = spy(p.ed);
   const before = sec.style.cssText;
   rows.startRows(ev({ clientY: 100 }));
   assert.ok(S.sizing);
   assert.equal(p.attrs.get('data-flow-hold'), '');
-  fire(h, 'pointermove', ev({ clientY: 140 })); // 5 rows down
+  fire(h, 'pointermove', ev({ clientY: 140 }));
   assert.equal(sec.style.getPropertyValue('--frows'), '15');
-  fire(h, 'keydown', ev({ key: 'a' })); // another key: the drag goes on
+  fire(h, 'keydown', ev({ key: 'a' }));
   assert.ok(S.sizing);
   const esc = ev({ key: 'Escape' });
   assert.equal(p.edOn.size, 1, 'its Esc heard in the editor too');
@@ -176,7 +164,6 @@ test("a Custom section's rows: Esc puts its height back, the key stopped, nothin
   assert.equal(p.on.size + p.edOn.size, 0, 'its listeners off');
   assert.equal(p.attrs.has('data-flow-hold'), false);
   assert.deepEqual(calls, []);
-  // a drag released: one onrows
   rows.startRows(ev({ clientY: 100 }));
   fire(h, 'pointermove', ev({ clientY: 116 }));
   fire(h, 'pointerup', ev());
@@ -224,7 +211,7 @@ test("a link's drag: Esc drops it, the key stopped, the targets gone; a drop lin
   });
   const h = spy(p.win);
   const eh = spy(p.ed);
-  const near = ev({ clientX: 40, clientY: 24 + DOT }); // a's bottom circle
+  const near = ev({ clientX: 40, clientY: 24 + DOT });
   links.startLink(ev(), b);
   assert.ok(S.linking);
   assert.equal(targets.length, 2, "a's frame and circle");
@@ -232,7 +219,7 @@ test("a link's drag: Esc drops it, the key stopped, the targets gone; a drop lin
   fire(h, 'pointermove', near);
   assert.equal(S.linking.near?.id, 'a');
   const esc = ev({ key: 'Escape' });
-  fire(eh, 'keydown', esc); // the focus in the editor (a press on the circle keeps it there)
+  fire(eh, 'keydown', esc);
   assert.ok(esc.prevented && esc.stopped);
   assert.equal(S.linking, null);
   assert.deepEqual(targets, []);
@@ -281,7 +268,7 @@ test("a widget's drag: Esc puts the section back, the key stopped, the auto-scro
   assert.deepEqual([...sel.classList.set], ['is-dragging', 'is-moving'], 'a body move');
   assert.equal(p.attrs.get('data-flow-hold'), 'move');
   assert.equal(held, 1);
-  fire(h, 'pointermove', ev({ clientX: 26, clientY: 790 })); // 2 columns right, at the bottom edge
+  fire(h, 'pointermove', ev({ clientX: 26, clientY: 790 }));
   assert.equal(a.style.getPropertyValue('--c'), '3');
   assert.equal(S.drag.raf, 1, "the auto-scroll's frame, on the one state");
   const esc = ev({ key: 'Escape' });
@@ -298,7 +285,6 @@ test("a widget's drag: Esc puts the section back, the key stopped, the auto-scro
   assert.equal(p.on.size + p.edOn.size, 0, 'its listeners off');
   assert.equal(held, 0);
   assert.deepEqual(placed, []);
-  // a resize from a handle keeps the handles (no is-moving); a release places it
   drag.start(ev({ clientX: 30, clientY: 10 }), a, 'e');
   assert.deepEqual([...sel.classList.set], ['is-dragging']);
   assert.equal(p.attrs.get('data-flow-hold'), 'resize');
@@ -310,7 +296,6 @@ test("a widget's drag: Esc puts the section back, the key stopped, the auto-scro
   assert.equal(held, 0);
 });
 
-/** The selection's part on a section of widgets a (cols 1-4) and b (cols 5-8), both selected. */
 function selectPart() {
   const p = page();
   const sec = el('--frows: 10;');
@@ -359,7 +344,7 @@ test('a group move: Esc puts the section back, the key stopped; a release is one
   assert.ok(t.S.group);
   assert.deepEqual([...t.sel.classList.set], ['is-dragging', 'is-moving']);
   assert.equal(t.p.attrs.get('data-flow-hold'), 'move');
-  fire(t.h, 'pointermove', ev({ clientX: 26, clientY: 26 })); // 2 columns, 2 rows
+  fire(t.h, 'pointermove', ev({ clientX: 26, clientY: 26 }));
   assert.equal(t.a.style.getPropertyValue('--c'), '3');
   const esc = ev({ key: 'Escape' });
   fire(t.h, 'keydown', esc);
@@ -380,7 +365,6 @@ test('a group move: Esc puts the section back, the key stopped; a release is one
   assert.deepEqual(t.calls, [['move', ['a', 'b'], 2, 2]]);
   assert.equal(t.p.on.size + t.p.edOn.size, 0);
   assert.equal(t.held, 0);
-  // the arrow keys: one move, clamped to the grid (b ends at column 8 of 120)
   t.calls.length = 0;
   assert.equal(t.part.nudge(-1, 0), true);
   assert.deepEqual(t.calls, [], 'a at column 1: no move left');
@@ -395,10 +379,10 @@ test('a selection box: Esc gives the selection back, the key stopped; a click pi
   t.part.startBox(ev({ pageX: 25, pageY: 70 }), t.sec, []);
   assert.ok(t.S.boxing);
   assert.equal(t.held, 1);
-  fire(t.h, 'pointermove', ev({ pageX: 20, pageY: 20 })); // over a
+  fire(t.h, 'pointermove', ev({ pageX: 20, pageY: 20 }));
   assert.deepEqual(t.calls, [['select', ['a']]]);
   const esc = ev({ key: 'Escape' });
-  fire(t.eh, 'keydown', esc); // the focus in the editor
+  fire(t.eh, 'keydown', esc);
   assert.ok(esc.prevented && esc.stopped);
   assert.deepEqual(t.calls.at(-1), ['select', []]);
   assert.equal(t.S.boxing, null);

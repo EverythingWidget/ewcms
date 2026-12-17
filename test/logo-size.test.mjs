@@ -1,5 +1,3 @@
-// The header logo's size (#160): header.json "logoSize", a step (src/render/logo-size.js), not
-// free px. Left out, the theme's --logo-size, as before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -24,7 +22,6 @@ test('logoSize: small, medium or large sets the logo’s size; left out, the the
   assert.equal(logo({ logoSize: 'large' }).getAttribute('style'), '--logo-size: 40px');
   assert.equal(logo({ logoSize: 'small' }).getAttribute('style'), '--logo-size: 22px');
   assert.equal(logo({}).hasAttribute('style'), false);
-  // an image logo takes it too (it is 1em high)
   const img = logo({ logo: 'people/noor-vermeer/01.jpg', logoSize: 'medium' });
   assert.equal(img.getAttribute('style'), '--logo-size: 30px');
   assert.ok(img.querySelector('img'));

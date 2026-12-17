@@ -1,5 +1,3 @@
-// The look's finer tokens (F86–F96): the default site's tokens.scss lists each optional one after
-// its `// @optional` line, and ewcms check doesn't ask a theme for them; the type scale it asks for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

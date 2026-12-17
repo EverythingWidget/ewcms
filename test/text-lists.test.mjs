@@ -1,4 +1,3 @@
-// Lists in the Text widget (a line's "list"): check, render, edit, paste.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -49,7 +48,6 @@ test('the site renders a run of items as one <ul>/<ol>; the editor keeps lines f
   const edit = renderBody(body, { editing: true });
   assert.ok(!/<[uo]l|<li/.test(edit));
   assert.match(edit, /<h2 class="ts ts--heading" data-line="heading" data-list="bullet">y<\/h2>/);
-  // read back the same body
   const { document } = parseHTML(`<div id="r">${edit}</div>`);
   assert.deepEqual(readBody(document.getElementById('r')), tidyBody(body));
 });
@@ -73,7 +71,6 @@ test('Enter continues a list, ends it on an empty item; Backspace and the button
     toggleList([P('a', 'bullet')], { line: 0, at: 0 }, { line: 0, at: 0 }, 'bullet'),
     [P('a')],
   );
-  // a joined range keeps the first line's list; pasted lines keep theirs
   assert.deepEqual(
     deleteRange([P('ab', 'bullet'), P('cd')], { line: 0, at: 1 }, { line: 1, at: 1 }),
     [P('ad', 'bullet')],

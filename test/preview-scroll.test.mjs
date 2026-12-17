@@ -1,9 +1,7 @@
-// F24/F11: an edit's sections swapped into the preview keep its scroll (layout-sync.js holdScroll).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { holdScroll } from '../src/editor/layout-sync.js';
 
-/** A page scrolled to `y`, `height` tall, whose swap clamps or anchors the scroll elsewhere. */
 function page(y, height) {
   const win = {
     scrollY: y,
@@ -20,7 +18,7 @@ test('holdScroll: height and anchoring held during the swap, the scroll put back
   const release = holdScroll(doc);
   assert.equal(html.style.minHeight, '2400px');
   assert.equal(html.style.overflowAnchor, 'none');
-  win.scrollY = 0; // the swapped section's stored rows, or its anchor gone: the jump
+  win.scrollY = 0;
   release();
   assert.equal(win.scrollY, 500);
   assert.deepEqual(html.style, { minHeight: '', overflowAnchor: '' });

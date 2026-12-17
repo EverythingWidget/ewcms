@@ -1,6 +1,3 @@
-// The editor's address: `at` (the place) and `dialog` (what is open on top), src/editor/svelte/state/at.js.
-// Areas and dialogs declare their own names (areas.js `at`, dialogs.svelte.js URL_DIALOGS), so
-// the router has no case per area. Runs the real modules (the test preload compiles the runes).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, areaOf, opensIn } from '../src/editor/areas.js';
@@ -69,7 +66,6 @@ const ROWS = [
 
 test('every row of the grammar: at in, the same at out', () => {
   for (const row of ROWS) assert.equal(formatAt(parseAt(row)), row, row);
-  // the tab an area starts on is left out
   assert.equal(formatAt(parseAt('page/sections')), 'page');
   assert.equal(formatAt(parseAt('header/menu')), 'header');
   assert.deepEqual(parseAt('animations/a%20b%2Fc'), {
@@ -85,7 +81,6 @@ test('at=theme is the Areas list: Theme is a main menu heading, only its element
   assert.deepEqual(parseAt('theme'), { panel: 'areas', edit: false, sub: '' });
   applyPlace(parseAt('theme'));
   assert.deepEqual([ui.panel, ui.mode, ui.themeElement], ['areas', 'browse', '']);
-  // the Areas list opens no panel (App mounts one only for opensIn 'panel')
   assert.equal(opensIn(areaOf(ui.panel)), null);
   assert.equal(formatAt(parseAt('theme')), '');
 });
@@ -107,12 +102,10 @@ test('a name that is no place is null, never a wrong screen', () => {
 test('every area that opens in the panel has an at, and each of its sub-places opens', () => {
   for (const area of AREAS) {
     if (opensIn(area) !== 'panel') {
-      // Sources and Media are areas drawn as a dialog: their name is a place, still no panel
       if (area.at?.dialog) assert.equal(parseAt(area.at.name).panel, area.id, area.id);
       else assert.equal(area.at, undefined, `${area.id} opens a dialog or is not built: no place`);
       continue;
     }
-    // a subOnly name alone is the Areas list (at=theme)
     assert.equal(parseAt(area.at.name).panel, area.at.subOnly ? 'areas' : area.id, area.id);
     for (const sub of area.at.subs ?? []) {
       const place = parseAt(`${area.at.edit ?? area.at.name}/${sub}`);
@@ -242,7 +235,6 @@ test('only dialogs that show something have a URL', () => {
     openDialog(name);
     assert.equal(dialogNow(live), '', name);
   }
-  // an action over a window leaves the window in the URL
   ui.dialogs = ['widgets'];
   openDialog('makeSynced');
   assert.equal(dialogNow(live), 'widgets');
@@ -262,7 +254,6 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
     { ...ui.sources },
     { file: 'sources/people.json', index: 1, property: 'title', edit: null, tab: 'items' },
   );
-  // Sources is an area: its item is the form, at the Sources area (#174)
   assert.deepEqual(q(), { at: 'sources', form: 'source/people/items/sam/title' });
   closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
@@ -277,13 +268,11 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
   assert.deepEqual(q(), { at: 'media', form: 'media/photos/a.webp' });
   closeDialog();
 
-  // About is a named form (#175 Part 2): an old dialog=about link is written as form=about
   assert.equal(openDialogAt('about', live), 'opened');
   assert.deepEqual(q(), { at: 'pages', form: 'about' });
   closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
 
-  // a dialog over the Areas list: no at, only the dialog
   applyPlace(parseAt(''));
   openDialogAt('about', live);
   assert.deepEqual(q(), { form: 'about' });
@@ -307,20 +296,17 @@ test('Site settings is a dialog over the place: form=site-settings/<tab>, the de
   assert.equal(hostOf(seo), null, 'no screen of its own');
   assert.equal(openDialogForm(seo, live), true);
   assert.deepEqual(ui.dialogs, ['siteSettings']);
-  // it opens over the place: at stays the place under it, and it is never a dialog=
   assert.deepEqual(q(), { at: 'pages', form: 'site-settings/seo' });
   openSiteSettings('custom-code');
   assert.deepEqual(q(), { at: 'pages', form: 'site-settings/custom-code' });
   closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
 
-  // from the Areas list, on its default tab, told too
   applyPlace(parseAt(''));
   openSiteSettings();
   assert.deepEqual(q(), { form: 'site-settings/general' });
   closeDialog();
 
-  // an old at=site-settings link: the Areas list, Site settings open over it
   const old = parseAt('site-settings');
   applyPlace(parseAt(''));
   assert.equal(openArea(old, null, live), true);
@@ -421,7 +407,6 @@ test('Theme, Header and Page style/motion are written as at and form; a popup fo
   };
   applyPlace(parseAt('theme/color'));
   assert.deepEqual(q(), { at: 'theme', form: 'color' });
-  // old at=theme/<name> links still open the named form under at=theme (#175 Part 4b)
   for (const name of ['typography', 'layout']) {
     applyPlace(parseAt('theme/' + name));
     assert.equal(ui.themeElement, name);
@@ -431,7 +416,6 @@ test('Theme, Header and Page style/motion are written as at and form; a popup fo
   assert.deepEqual(q(), { at: 'header', form: 'header/menu' });
   applyPlace(parseAt('header/style'));
   assert.deepEqual(q(), { at: 'header', form: 'header/style' });
-  // a part (the Header) is the target there; a page is again once the preview shows one
   ui.target = { kind: 'page', pid: 'pag-aaaa', path: '/about/', title: 'About' };
   applyPlace(parseAt('page/style'));
   assert.deepEqual(q(), { at: 'page', form: 'pag-aaaa/style' });
@@ -454,13 +438,11 @@ test('a library animation is an inline form under at=animations; old at=animatio
   applyPlace(parseAt('animations/fade-up'));
   assert.equal(ui.library.name, 'fade-up');
   assert.deepEqual(q(), { at: 'animations', form: 'animation/fade-up' });
-  // a loaded form=animation/<name> opens Animations on that animation, written back the same
   applyPlace(parseAt(''));
   applyPlace(hostOf(resolveForm('animation/a%20b%2Fc')));
   assert.equal(ui.panel, 'animations');
   assert.equal(ui.library.name, 'a b/c');
   assert.deepEqual(q(), { at: 'animations', form: 'animation/a%20b%2Fc' });
-  // the list of animations is no form
   applyPlace(parseAt('animations'));
   assert.deepEqual(q(), { at: 'animations' });
 });
@@ -490,7 +472,6 @@ test('Sources and Media are areas: their place and form come from the dialog; a 
   closeDialog();
   assert.deepEqual(q(), { at: 'pages', form: 'wdg-ab7l/content' }, 'the place and form under it');
 
-  // a dialog over an area stays the dialog, the area stays at and form
   openDialog('media', { ...ui.media, key: 'a.webp' });
   openDialog('widgets');
   assert.deepEqual(q(), { at: 'media', form: 'media/a.webp', dialog: 'widgets' });
@@ -508,7 +489,6 @@ test('the Media picker is transient: out of the URL, the at and form under it un
   assert.deepEqual(q(), { at: 'page', form: 'wdg-ab7l/content' });
   closeDialog();
 
-  // picking images for a source's list, over Sources: Sources stays the place
   openDialog('sources', { file: 'sources/people.json', index: 1, property: '', edit: null });
   openDialog('media', {
     ...ui.media,
@@ -536,7 +516,6 @@ test('#175 Part 4c: the Properties tab of Sources is at=sources&form=source/<sou
   assert.equal(ui.sources.file, 'sources/people.json');
   assert.equal(ui.sources.tab, 'properties');
   assert.deepEqual(q(), { at: 'sources', form: 'source/people/properties' });
-  // back on Items, the item is the form again
   ui.sources.tab = 'items';
   assert.deepEqual(q(), { at: 'sources', form: 'source/people/items/noor' });
   closeDialog();

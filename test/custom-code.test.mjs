@@ -1,5 +1,3 @@
-// Custom code: site snippets, raw insertion, preview omit, stored shape, row labels, leftover keys.
-// The real builds (a $ sequence, Needs consent) are in custom-code-build.slow.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -29,7 +27,6 @@ const content = (siteMore = {}, pages = {}) =>
 
 const routeOf = (c, path) => buildRoutes(c).routes.find((r) => r.path === path);
 
-// function replacer: a string replacement would treat $', $&, $$ in the snippet as commands
 const shellOf = ({ head, body, customCode }) =>
   read('index.html')
     .replace('<!--ssr-head-->', () => head)
@@ -71,7 +68,6 @@ test('customCodeMeta is always one line: Empty, or a label and a line count', ()
   );
   assert.equal(customCodeMeta({ html: "fbq('init', '123');\nfbq('track', 'PageView');", needsConsent: false }), 'Meta pixel · 2 lines');
   assert.equal(customCodeMeta({ html: '<div></div>\n<span></span>', needsConsent: false }), 'HTML · 2 lines');
-  // a leftover plain string is not read as HTML
   assert.equal(customCodeMeta(GA4), 'Empty');
 });
 
@@ -147,7 +143,6 @@ test('Custom code with an open comment, script, style or noscript fails the chec
     }).join('\n');
   assert.equal(check('headEnd', GA4), '');
   assert.equal(check('bodyEnd', '<noscript><img src="a.gif"></noscript><style>a{}</style><!-- ok -->'), '');
-  // a script's text may hold tags and comment marks: it is raw text up to its closing tag
   assert.equal(check('headEnd', '<script>var a = "<style><!--"; </script>'), '');
   assert.match(check('headEnd', '<!-- Google tag\n<script></script>'), /customCode\.headEnd\.html has an open comment/);
   assert.match(check('bodyEnd', '<script async src="https://x/gtag.js">'), /customCode\.bodyEnd\.html has an open <script>/);

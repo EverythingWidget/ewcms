@@ -1,7 +1,3 @@
-// No storage paths in the editor's visible text (Eeliya, Dec 8 2026): no "content/" or "media/"
-// in labels, titles, hints, tooltips or toasts. A file is named by editorName() / imageName()
-// (src/editor/lib/editor-name.js). Publish is the one place a repo path stays: its list is what
-// git commits. Comments (for developers) are not checked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -19,7 +15,6 @@ import {
   itemCount,
 } from '../src/editor/lib/editor-name.js';
 
-// file → why a storage path is allowed in its visible text
 const ALLOW = {
   'src/editor/svelte/dialogs/PubFiles.svelte': 'Publish: the repo paths of the files in the commit',
   'src/editor/lib/editor-name.js': 'the naming helper itself (its doc comment and key parsing)',
@@ -36,7 +31,6 @@ function filesIn(dir) {
   return out;
 }
 
-/** Drop HTML, block and line comments (line comments not inside a string or a URL). */
 function stripComments(src) {
   return src
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -45,8 +39,6 @@ function stripComments(src) {
 }
 
 const PATH = /(?<![\w@./-])(content|media)\//;
-// a source is not a "file" and not a "list" (that is the List widget) for the user
-// ...nor a "list" (that is the List widget)
 const FILE_TALK =
   /\bsource files?\b|\bone file each\b|\bback to files\b|\bsource explorer\b|\bno lists yet\b|\bback to list\b/i;
 
@@ -97,7 +89,6 @@ test('imageName: file name, folder only when the file name repeats', () => {
   assert.equal(imageName('projects/arduino.jpg', keys), 'arduino.jpg');
   assert.equal(imageName('people/daan-okafor/01.jpg', keys), 'daan-okafor/01.jpg');
   assert.equal(imageName('people/noor-vermeer/01.jpg', keys), 'noor-vermeer/01.jpg');
-  // split where a narrow tile may cut it: the folders in front, then the file name
   assert.deepEqual(imageNameParts('about/x100v.jpg', keys), { prefix: '', base: 'x100v.jpg' });
   assert.deepEqual(imageNameParts('people/daan-okafor/01.jpg', keys), {
     prefix: 'daan-okafor/',
@@ -122,7 +113,6 @@ test('no file talk about sources in visible editor text', () => {
   assert.deepEqual(bad, [], `file talk about sources in visible editor text:\n${bad.join('\n')}`);
 });
 
-// a content JSON pointer shown as text: "sections / #1 / widgets / #1 / src"
 const POINTER_TALK = /\b(sections|widgets|header) \/ #/;
 
 test('no raw content pointers ("sections / #", "widgets / #", "header / #") in visible editor text', () => {

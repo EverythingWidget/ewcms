@@ -1,6 +1,3 @@
-// #19 naming: a section's content height is "auto" (the editor's Auto: as tall as its widgets),
-// not "fit"; "fit" keeps only its other meanings (a text line's Full-width line, a content box's
-// Fit / Fill). The section background image's fit is cover | contain | repeat.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
@@ -34,9 +31,7 @@ test('a section height is auto by default; "fit" is no height', async () => {
     checkContent(F, page({ height: 'fit' })).join(),
     /"height" must be one of custom, auto, third, half, full/,
   );
-  // the default is left out on save
   assert.equal('height' in omitDefaults(F, page({ height: 'auto' })).sections[0], false);
-  // the shown option: mount the real section settings and read its buttons' labels
   const store = createStore();
   store.load({ [F]: page({}) });
   const { createLive } = await loadModule('state/live.svelte.js');

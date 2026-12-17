@@ -1,5 +1,3 @@
-// The palette slots' color picker: its maths (color-math.js), the slot card and the picker's
-// markup (ColorSlot.svelte, ColorPicker.svelte), and that no native color input is left on them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -45,7 +43,6 @@ test('hex ↔ RGB ↔ HSB ↔ HSL: the known values, and every colour comes back
   assert.deepEqual(channelsOf('hsl', rgbToHsb([255, 0, 0])), [0, 100, 50]);
   assert.deepEqual(channelsOf('hsl', rgbToHsb([255, 255, 255])), [0, 0, 100]);
   assert.deepEqual(channelsOf('hsb', rgbToHsb([0, 0, 0])), [0, 0, 0]);
-  // all of RGB's corners and a spread of steps round-trip through HSB and HSL
   for (let r = 0; r < 256; r += 17)
     for (let g = 0; g < 256; g += 17)
       for (let b = 0; b < 256; b += 17) {
@@ -63,7 +60,6 @@ test('editing one channel keeps the others exact, clamps, and a grey keeps its h
   assert.equal(channelsOf('hsl', lighter)[2], 50);
   assert.deepEqual(channelsOf('rgb', hsbFromChannels('rgb', [300, -5, 12.4])), [255, 0, 12]);
   assert.equal(hsbFromChannels('hsb', [500, 120, -1]).join(), '360,100,0');
-  // no saturation: the hue it was dragged to stays
   assert.equal(hsbFromChannels('hsb', [200, 0, 80])[0], 200);
 });
 
@@ -76,11 +72,11 @@ test('a colour picker session is one undo step: open, drags and typed values, cl
 
   store.hold(key);
   set('#111111');
-  store.seal(); // focus into a field, as main.js does on focusout
+  store.seal();
   set('#222222');
   const now = Date.now();
   const real = Date.now;
-  Date.now = () => now + 2500; // a pause that would start a new step without hold
+  Date.now = () => now + 2500;
   try {
     set('#c0ffee');
   } finally {
@@ -92,7 +88,6 @@ test('a colour picker session is one undo step: open, drags and typed values, cl
   assert.equal(store.get(file, '/palette/1'), '#2a241e');
   assert.equal(store.canUndo(), false);
 
-  // a second session is its own step
   assert.equal(store.redo(), true);
   store.hold(key);
   set('#abcdef');
@@ -102,7 +97,6 @@ test('a colour picker session is one undo step: open, drags and typed values, cl
   assert.equal(store.undo(), true);
   assert.equal(store.get(file, '/palette/1'), '#2a241e');
 
-  // ColorSlot opens ColorPickerPopover with holdKey color:<edit>
 });
 
 test('palette slots are named by position, not Slot N', () => {

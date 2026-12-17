@@ -1,6 +1,3 @@
-// Page settings and template settings are one dialog, opened by a gear on a Pages / Templates row
-// and by the gear at the end of the page's header. The real PagesList, PageHead, SectionToolbar
-// and PageSettingsDialog mounted (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { routed } from './helpers/routed.mjs';

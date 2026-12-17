@@ -1,6 +1,3 @@
-// Page head escaping (#138): theme fonts keep their quotes in <style>, JSON inside a <script>
-// (JSON-LD, page curtains, consent code) can't close the script, and an album's accent is only
-// used when it is a color. Reads the rendered head and body of the site-a fixture.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
@@ -20,7 +17,6 @@ const content = loadContent(SITE_A);
 const { routes } = buildRoutes(content);
 const home = routes.find((r) => r.path === '/');
 
-/** The text inside the first <script ...> whose opening tag matches `open`. */
 const scriptText = (markup, open) => {
   const at = markup.indexOf(open);
   assert.notEqual(at, -1, `${open} is in the markup`);
@@ -84,7 +80,6 @@ test("album accent: an accent with ; } adds no CSS rule, and the cover's color i
   const c = withAccent('noor-vermeer', bad);
   const { head } = render.renderRoute(personRoute(c, 'noor-vermeer'), c);
   assert.ok(!head.includes('evil.test'), 'no injected rule');
-  // same as no accent at all: the cover's color
   const none = withAccent('noor-vermeer', '');
   assert.equal(
     accentIn(head),
@@ -107,7 +102,6 @@ test('content check: an album accent that is not #rrggbb is refused', () => {
   assert.match(bad[0], /"Accent color" must be a color "#rrggbb"/);
 });
 
-// theme/meta.json fonts: family and fallback are free strings written into <style id="theme-vars">
 
 const styleCloses = (markup) => markup.split('</style>').length - 1;
 

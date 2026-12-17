@@ -1,5 +1,3 @@
-// Saving, as the editor does it (src/editor/save-flow.js): what a save sends and when, the badge,
-// a failed save, the reload a save asks for, and the local copy of unsaved edits (F80).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -73,7 +71,6 @@ test('the badge: Saved is set before the store announces the save, and follows w
   seen.length = 0;
   ui.saved = false;
   await flow.save();
-  // the save's own announcement saw Saved already (no flash of "Unsaved changes")
   assert.deepEqual(seen, [true]);
   assert.equal(ui.saved, true);
 });

@@ -1,5 +1,3 @@
-// Widget and section forms on the one Form (#173, Part 3): a widget's schema keeps what its field
-// loop needs, and the widget form shows only its open tab, kept in the open form path.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, mountInspector } from './helpers/toolbar-mount.mjs';

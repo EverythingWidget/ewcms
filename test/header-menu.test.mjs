@@ -1,7 +1,3 @@
-// Issue #21: the header's menu as a widget-like item. header.json "menu" { col, span, row, rows? }
-// is its area on the header's own grid layer: selected, moved and resized in the editor with the
-// widgets' handles and tag (overlay.js), the items centred on both axes, no popup. A site
-// without "menu" renders as it always did.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
@@ -31,7 +27,6 @@ const ctxWith = (patch) => {
   return { ...content, routes: buildRoutes(content).routes };
 };
 
-// ---------------------------------------------------------------- the stored area
 test('menuOf: valid keys only; the span kept inside the grid; none set: null', () => {
   assert.equal(menuOf({}), null);
   assert.equal(menuOf({ menu: 'x' }), null);
@@ -49,8 +44,8 @@ test('menuOf: valid keys only; the span kept inside the grid; none set: null', (
 test('menuStored: defaults are left out; nothing left: undefined (the menu fills the header)', () => {
   assert.deepEqual(MENU_DEFAULT, { col: 1, span: 120, row: 1 });
   const full = { col: 1, span: 120, row: 1, rows: 7 };
-  assert.equal(menuStored(full, 7), undefined); // down to the header's bottom edge: rows left out
-  assert.deepEqual(menuStored(full, 0), { rows: 7 }); // the header's rows unknown: kept
+  assert.equal(menuStored(full, 7), undefined);
+  assert.deepEqual(menuStored(full, 0), { rows: 7 });
   assert.deepEqual(menuStored({ col: 21, span: 60, row: 1, rows: 7 }, 7), { col: 21, span: 60 });
   assert.deepEqual(menuStored({ col: 21, span: 60, row: 2, rows: 3 }, 7), {
     col: 21,
@@ -63,7 +58,6 @@ test('menuStored: defaults are left out; nothing left: undefined (the menu fills
     span: 60,
     row: 3,
   });
-  // kept inside the grid
   assert.deepEqual(menuStored({ col: 110, span: 60, row: 1, rows: 7 }, 7), { col: 110, span: 11 });
 });
 
@@ -89,12 +83,10 @@ test('header.json validation: menu is an area of whole numbers inside the grid',
   assert.deepEqual(checkMenu({ header: [] }), []);
 });
 
-// ---------------------------------------------------------------- the markup
 test('a published page without "menu" renders the header as it always did', () => {
   setEditable(false);
   const html = header(ctxWith({ menu: undefined }));
   assert.doesNotMatch(html, /header__grid|data-header-menu|style="--c/);
-  // the logo, the nav, the right side: the header's own three grid children, in order
   assert.match(
     html,
     /<a class="header__logo"[^>]*>[^]*?<\/a>\s*<nav class="nav" aria-label="[^"]*">[^]*<\/nav>\s*<div class="header__right">/,
@@ -108,7 +100,6 @@ test('with "menu" the nav is an item of the header grid layer, its area on it', 
     html,
     /<a class="header__logo"[^>]*>[^]*?<\/a>\s*<div class="header__grid" data-header-grid>\s*<nav class="nav" data-header-menu style="--c:21;--s:60;--r:2;--re:5" aria-label="[^"]*">[^]*<\/nav>\s*<\/div>\s*<div class="header__right">/,
   );
-  // a menu that sets nothing valid is no menu
   assert.doesNotMatch(header(ctxWith({ menu: { col: 0 } })), /header__grid/);
 });
 
@@ -123,9 +114,7 @@ test('the editor always has the layer (the menu is arranged on it), unplaced as 
   }
 });
 
-// ---------------------------------------------------------------- the style
 
-// ---------------------------------------------------------------- in place, no reload
 test('where the menu sits is put on the preview as typed: no reload', () => {
   const a = { header: [{ label: 'A' }], rows: 7 };
   const files = (h) => ({ [HEADER]: h });
@@ -142,27 +131,22 @@ test('applyHeaderMenu: the nav\'s style is the stored area; a drag\'s leftovers 
   assert.equal(nav.style.cssText, '--c:21;--s:60');
   applyHeaderMenu(doc, {});
   assert.equal(nav.style.cssText, '');
-  applyHeaderMenu({ querySelector: () => null }, { menu: { col: 2 } }); // no nav yet: nothing
+  applyHeaderMenu({ querySelector: () => null }, { menu: { col: 2 } });
   applyHeaderMenu(null, {});
 });
 
-// ---------------------------------------------------------------- the editor
 test('placeMenu: one undo step, the defaults left out, the menu kept in the header', () => {
   const store = createStore();
   store.load({ [HEADER]: { version: 1, header: [] } });
   const menu = () => store.current[HEADER].menu;
   placeMenu(store, { col: 21, span: 60, row: 2, rows: 3 }, 7);
   assert.deepEqual(menu(), { col: 21, span: 60, row: 2, rows: 3 });
-  // reaching the last row: rows left out (down to the bottom edge)
   placeMenu(store, { col: 21, span: 60, row: 2, rows: 6 }, 7);
   assert.deepEqual(menu(), { col: 21, span: 60, row: 2 });
-  // past the header: kept inside it
   placeMenu(store, { col: 21, span: 60, row: 9, rows: 4 }, 7);
   assert.deepEqual(menu(), { col: 21, span: 60, row: 7 });
-  // the whole header again: no menu key at all
   placeMenu(store, { col: 1, span: 120, row: 1, rows: 7 }, 7);
   assert.equal('menu' in store.current[HEADER], false);
-  // undo: the step before
   store.undo();
   assert.deepEqual(menu(), { col: 21, span: 60, row: 7 });
   assert.equal(store.dirtyFiles().includes(HEADER), true);
@@ -193,14 +177,11 @@ test('shownPlace reads a line counted from the end (the menu down to the header\
   assert.deepEqual(shownPlace(el, win), { col: 21, span: 60, row: 2, rows: 6 });
   styles.set(el, { gridColumnStart: '1', gridColumnEnd: 'span 120', gridRowStart: '1', gridRowEnd: '-1' });
   assert.deepEqual(shownPlace(el, win), { col: 1, span: 120, row: 1, rows: 7 });
-  // an ordinary widget's area (no grid to ask: a line counted from the start) is as it was
   styles.set(el, { gridColumnStart: '3', gridColumnEnd: 'span 10', gridRowStart: '4', gridRowEnd: 'span 5' });
   assert.deepEqual(shownPlace(el, win), { col: 3, span: 10, row: 4, rows: 5 });
 });
 
 
-// #144: a source whose title property is not called "title" (here "name") shows its item names in
-// the header dropdown and the phone menu.
 test('#144: the header dropdown and phone menu name items by the schema title property', async () => {
   const { parseHTML } = await import('linkedom');
   const schemas = structuredClone(base.schemas);

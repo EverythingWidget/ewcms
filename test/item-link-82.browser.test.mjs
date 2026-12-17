@@ -1,11 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// #82: in a List template that is "Whole item clickable", a Button set to "Item's link" (itemLink)
-// made the item's <a> hold the Button's <a>. The browser splits nested <a>s and moves copies of
-// the item's <a> into the item's grid, where they take one column: the title squeezed to one
-// letter per line. In a real browser (Chrome), on a copy of fixture site-b with a Card template
-// (clickable) holding a title, facts and a View button: with Item's link the item's grid holds the
-// same widgets, at the same places, as without it, and the title is as wide as the item.
-// (The Button's settings, the Link picker and its help are in test/item-link-82.test.mjs.)
 /* global document, getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -64,7 +57,6 @@ test(
             itemHref: li.querySelector('.li__link')?.getAttribute('href'),
             nested: [...li.querySelectorAll('a')].some((a) => a.parentElement.closest('a')),
             listKids: items.children.length,
-            // what the item's grid lays out: its direct children
             gridKids: [...sec.children].map((k) => k.getAttribute('data-tw')),
             places: [...sec.querySelectorAll(':scope > .wgt')].map((w) => {
               const s = getComputedStyle(w);

@@ -1,6 +1,3 @@
-// What panels read from live (src/editor/svelte/state/live.svelte.js): a file, a value, the routes,
-// the sources, a schema, or read(fn) for what follows the files. Only live.svelte.js reads its
-// change counter, so one place decides what wakes a panel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -43,7 +40,6 @@ test('only live.svelte.js reads the change counter: no live.version anywhere els
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const DIRS = ['src', 'sandbox', 'default-site'];
   const code = (f) => /\.(svelte|js|mjs)$/.test(f);
-  /** The repository's own files (not another checkout's work in progress), or null without git. */
   function tracked() {
     try {
       const top = execFileSync('git', ['rev-parse', '--show-toplevel'], {
@@ -51,17 +47,15 @@ test('only live.svelte.js reads the change counter: no live.version anywhere els
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       }).trim();
-      // (a package inside another repository: not this one's files)
       if (resolve(top) !== root) return null;
       return execFileSync('git', ['ls-files', ...DIRS], { cwd: root, encoding: 'utf8' })
         .split('\n')
         .filter(code)
         .map((f) => join(root, f));
     } catch {
-      return null; // no git, or no .git (a git archive, an installed package)
+      return null;
     }
   }
-  // else the folders walked, without node_modules or the git-ignored sandbox/mocks
   const SKIP = new Set([join(root, 'sandbox/mocks')]);
   const walk = (dir) =>
     readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -81,6 +75,5 @@ test('only live.svelte.js reads the change counter: no live.version anywhere els
     (f) => f !== live && /\blive\??\.version\b/.test(readFileSync(f, 'utf8')),
   );
   assert.deepEqual(readers, []);
-  // and live has no counter to read: panels ask it for what they show
   assert.equal('version' in createLive(createStore()), false);
 });

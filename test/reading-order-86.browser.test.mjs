@@ -1,7 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// #86: the widget list is the reading order. The marks, the (i) and the labels are in
-// test/reading-order-86.test.mjs; this one check needs a browser: dragging a widget by its grip
-// to another place in the list reorders it.
 /* global document */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,7 +65,6 @@ test('dragging a widget by its grip above another in the section list changes th
       );
     assert.deepEqual(await order(), ['wdg-ro01', 'wdg-ro02', 'wdg-ro03']);
 
-    // drag the Button above the Text in the list
     const grip = await row('wdg-ro03').locator('[title="Drag to change reading order"]').boundingBox();
     const target = await row('wdg-ro02').boundingBox();
     await p.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);

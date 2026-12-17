@@ -1,6 +1,3 @@
-// Header › Menu: the menu as a tree of Pages rows (PageRow). The real HeaderPart mounted
-// (linkedom): dropdown links nest under their item, a double click opens that link's settings,
-// and Set as home page asks for the pages op that points "/" at its page.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
@@ -26,7 +23,6 @@ before(async () => {
 
 after(cleanup);
 
-// the shared header.json's structure; its labels are the language's (lang/header.json, by id)
 const MENU = [
   { id: 'mn-home', page: 'pag-home' },
   {
@@ -141,7 +137,6 @@ test('Set as home page: the "home" pages op for its page; not offered on the hom
   f.fire(btn, 'click');
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
-  // pages whose slugs start with its own keep theirs: nothing to move out first
   f.fire(f.rowOf('Photography').querySelector('.page-row__open'), 'dblclick');
   assert.equal(document.querySelector('.settings-popup .header-part__sethome button').disabled, false);
   unmount(f.app);
@@ -164,7 +159,6 @@ test('+ on a top row adds a link inside it and opens it; remove takes the link o
   const added = f.sets.findLast((s) => s.file === 'header.json');
   assert.equal(added.ptr, '/header');
   assert.equal(added.value[2].children.length, 1);
-  // the new item's id, its label in the language's header.json
   const { id } = added.value[2].children[0];
   assert.match(id, /^mn-[a-z0-9]{4}$/);
   assert.deepEqual(f.sets.at(-1), { file: 'lang/header.json', ptr: `/labels/${id}`, value: 'New link' });
@@ -178,7 +172,6 @@ test('+ on a top row adds a link inside it and opens it; remove takes the link o
   unmount(f.app);
 });
 
-// #175 Part 3: the Menu item popup is a form: its id is the URL's form, and a form link opens it
 const esc = (el) => {
   const e = new window.Event('keydown', { bubbles: true, cancelable: true });
   e.key = 'Escape';

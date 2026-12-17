@@ -1,4 +1,3 @@
-// Cookie banner and consented Custom code: storage, injection, banner remember, check errors.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -65,7 +64,6 @@ test('customCodeMeta appends · Needs consent for a gated slot', () => {
   assert.equal(customCodeMeta({ html: GA4 }), 'GA4 · 8 lines');
   assert.equal(customCodeMeta(''), 'Empty');
   assert.equal(slotRecord({ html: GA4, needsConsent: true }).needsConsent, true);
-  // a leftover string is not treated as HTML
   assert.equal(slotRecord(GA4).html, '');
   assert.equal(customCodeMeta(GA4), 'Empty');
 });
@@ -138,10 +136,8 @@ test('banner on: a Google tag loads at once under Consent Mode (default denied),
   assert.match(written, /gtag\('config'/);
   assert.doesNotMatch(written, /fbq/);
   assert.deepEqual(consentCode(site), { headEnd: PIXEL });
-  // the pixel is in the blob, not in the markup the page runs
   assert.match(consentMarkup(site, { editable: false }), /ewcms-consent-code[^>]*>.*fbq/);
 
-  // the defaults come before the tag: denied for all four signals, granted at once only after an earlier Accept
   const script = consentModeScript(site);
   for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage'])
     assert.match(script, new RegExp(`'default',\\{[^}]*${k}:'denied'`));
@@ -150,7 +146,6 @@ test('banner on: a Google tag loads at once under Consent Mode (default denied),
     new RegExp(`localStorage.getItem\\('${CONSENT_KEY}'\\)==='accept'\\)gtag\\('consent','update'`),
   );
   assert.ok(script.indexOf("'default'") < script.indexOf("'update'"));
-  // a Google tag without the box is under Consent Mode too; a site with none has no defaults
   const plain = { cookieBanner: true, customCode: { headEnd: slotStored(GA4) } };
   assert.match(consentModeScript(plain), /'consent','default'/);
   assert.equal(slotValue(plain, 'headEnd'), GA4);
@@ -204,7 +199,6 @@ test('the banner look: a bar (bottom by default) or a pill with a place and a si
     )[1];
   assert.equal(classes({}), 'consent consent--bar consent--bottom');
   assert.equal(classes({ cookieBannerPlace: 'top' }), 'consent consent--bar consent--top');
-  // a bar has no side
   assert.equal(classes({ cookieBannerSide: 'left' }), 'consent consent--bar consent--bottom');
   assert.equal(
     classes({ cookieBannerStyle: 'pill' }),
@@ -284,7 +278,6 @@ test('Accept writes ewcms:consent=accept and injects gated head / bodyEnd once; 
   assert.ok(first.querySelector('meta[name="gated"]'));
   assert.ok(first.getElementById('gated-end'));
   assert.equal(first.getElementById('ewcms-consent').hidden, true);
-  // once
   const before = first.querySelectorAll('meta[name="gated"]').length;
   injectConsentCode(code, first);
   assert.equal(first.querySelectorAll('meta[name="gated"]').length, before);

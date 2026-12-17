@@ -1,5 +1,3 @@
-// Click to enlarge on a List of photos (#13, config.enlarge): the grid's photos open the
-// carousel's viewer in a dialog; arrows move, Escape closes; the checks; the editor's row.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -15,7 +13,7 @@ import { withArrangement } from '../src/widgets/list/carousel.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
 import { template } from '../scripts/grid-helper.mjs';
 
-const base = withImage(loadContent(SITE_A)); // people, each with an "image"
+const base = withImage(loadContent(SITE_A));
 const people = base.sources.people;
 
 function render(config = {}, { content = base, id = 'wdg-enl1' } = {}) {
@@ -46,18 +44,15 @@ test('a gallery with enlarge: one viewer, a slide per photo, a clickable tile pe
   assert.equal(viewer.getAttribute('aria-label'), 'Enlarged photos');
   assert.ok(!viewer.hasAttribute('open'), 'closed until a photo is clicked');
   assert.equal(viewer.querySelector('[data-enlarge-close]').textContent, 'Close');
-  // the carousel's own markup: a slide per photo, arrows, no thumbnails
   const slides = viewer.querySelectorAll('[data-carousel] .car__slide');
   assert.equal(slides.length, people.length);
   assert.equal(viewer.querySelectorAll('.car__arrow').length, 2);
   assert.equal(viewer.querySelector('.car__thumbs'), null);
-  // each slide shows that item's photo, large
   slides.forEach((s, i) => {
     const im = s.querySelector('img');
     assert.ok(im.getAttribute('src'), `slide ${i + 1} has its photo`);
     if (im.hasAttribute('sizes')) assert.equal(im.getAttribute('sizes'), '100vw');
   });
-  // the grid stays, each photo a button to its slide (hidden until the client wires it)
   const tiles = [...el.querySelectorAll('.list__items--grid > .li > button[data-enlarge]')];
   assert.equal(tiles.length, people.length);
   tiles.forEach((b, i) => {
@@ -128,7 +123,6 @@ test('the visitor: clicking photo 3 opens it large, the arrow keys move, Escape 
   key(car, 'Escape');
   assert.ok(!viewer.hasAttribute('open'), 'Escape closes it');
   assert.equal(focused, tiles[2], 'focus goes back to photo 3');
-  // Close does too
   tiles[0].dispatchEvent(new window.Event('click'));
   assert.equal(active(), 0);
   viewer.querySelector('[data-enlarge-close]').dispatchEvent(new window.Event('click'));
@@ -155,18 +149,14 @@ test('checks: enlarge refused with a Carousel, on an inner List, with items that
     )
       .filter((p) => p.level === 'error')
       .map((p) => p.message);
-  // a plain grid of photos passes
   assert.deepEqual(check({ enlarge: true }), []);
   assert.deepEqual(check({ arrangement: 'grid', enlarge: true }), []);
   assert.deepEqual(bindings({ enlarge: true }), []);
-  // a value that is not true or false, named by its key
   assert.match(check({ enlarge: 'yes' }).join(), /config\.enlarge must be true or false/);
-  // with a Carousel
   assert.match(
     check({ arrangement: 'carousel', enlarge: true }).join(),
     /config\.enlarge: Click to enlarge is for a Grid/,
   );
-  // items that link: a preset that links, a clickable site template
   assert.ok(
     bindings({ template: 'preset:card', enlarge: true }).some((m) =>
       /config\.enlarge: Click to enlarge can't use items that link \(Card is clickable\): use "template": "preset:image", or a site template with "clickable": false/.test(
@@ -191,7 +181,6 @@ test('checks: enlarge refused with a Carousel, on an inner List, with items that
     bindings({ template: 'tpl-tile', enlarge: true }, { 'tpl-tile': tile({ clickable: false }) }),
     [],
   );
-  // items that open
   const opens = template({
     name: 'Opens',
     clickable: false,
@@ -203,7 +192,6 @@ test('checks: enlarge refused with a Carousel, on an inner List, with items that
       { 'tpl-open': opens, 'tpl-tile': tile({ clickable: false }) },
     ).some((m) => /can't use items that open/.test(m)),
   );
-  // on an inner List (a List in an item template)
   const outer = template({
     name: 'Person',
     clickable: false,
@@ -234,7 +222,7 @@ test('the editor: the Click to enlarge row, shown only with Grid; Carousel drops
   assert.equal(row.label, 'Click to enlarge');
   assert.equal(row.type, 'boolean');
   assert.equal(row.tab, 'layout');
-  assert.equal(row.shownWhen({}), true); // Grid is the default
+  assert.equal(row.shownWhen({}), true);
   assert.equal(row.shownWhen({ arrangement: 'grid' }), true);
   assert.equal(row.shownWhen({ arrangement: 'carousel' }), false);
   assert.ok(WIDGET_TYPES.list.renderOnChange.includes('config.enlarge'));

@@ -1,4 +1,3 @@
-// What an empty SEO field in page settings says it falls back to.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { seoFallbacks } from '../src/editor/lib/seo-fallback.js';

@@ -1,6 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// The preview overlay, in a real browser (moved out of overlay.test.mjs, #110). (#109, CHROME
-// pointing to a missing file, is in test/browser-missing-109.test.mjs.)
 /* global document, getComputedStyle */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,15 +8,13 @@ import { ensureBrowser } from '../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
 import { devServer } from './helpers/browser-server.mjs';
 
-// In a real browser, on a copy of fixture site-b: the About page's Text wdg-ab0h (column 60,
-// span 50). The selection label reads "<span>×<height> · <row>×<column>", the grid placement.
 const SITE = fileURLToPath(new URL('../node_modules/.ewcms-96-overlay-site/', import.meta.url));
 let dev;
 let port;
 before(async () => {
   rmSync(SITE, { recursive: true, force: true });
   cpSync(fileURLToPath(new URL('../test/fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
-  dev = await devServer(SITE); // #115: colours off, colour codes stripped before the port is read
+  dev = await devServer(SITE);
   port = new URL(dev.url).port;
 });
 after(() => {
@@ -49,7 +45,6 @@ test(
           const r = w.getBoundingClientRect();
           return { l: r.left, t: r.top, w: r.width, h: r.height };
         });
-      /** The selected widget's placement from its label: { span, col }, or null if none is selected. */
       const place = async () => {
         const label = await frame().evaluate(() => {
           for (const h of document.querySelectorAll('*'))
@@ -62,7 +57,6 @@ test(
         const m = /^(\d+)×\S+ · \d+×(\d+)$/.exec(label ?? '');
         return m ? { span: +m[1], col: +m[2] } : null;
       };
-      // read `read` until `ok` likes it (the overlay redraws after each step), up to ten seconds
       const until = async (read, ok) => {
         let last;
         for (const end = Date.now() + 10000; Date.now() < end; ) {
@@ -85,7 +79,6 @@ test(
       const start = await until(place, Boolean);
       assert.deepEqual(start, { span: 50, col: 60 }, 'the Text is selected');
 
-      // drag it to the left by its body: while it moves, its handles are hidden; afterwards they show again
       const handlesShown = () =>
         frame().evaluate(() => {
           for (const h of document.querySelectorAll('*'))
@@ -114,7 +107,6 @@ test(
       assert.ok(moved.col < start.col, `dragged left: column ${start.col} → ${moved.col}`);
       assert.equal(moved.span, start.span, 'a move keeps its width');
 
-      // drag its left edge further left: it grows to the left
       r = await rect();
       await drag(r.l + 1, r.t + r.h / 2, -60);
       const resized = await until(place, (now) => now.span > moved.span);
@@ -124,7 +116,6 @@ test(
       );
       assert.ok(resized.col < moved.col, 'and its left side moved left');
 
-      // Esc during a drag puts it back where the drag started; the widget stays selected
       r = await rect();
       await drag(r.l + r.w / 2, r.t + r.h / 2, 60, async () => {
         const under = await until(place, (now) => JSON.stringify(now) !== JSON.stringify(resized));

@@ -1,7 +1,3 @@
-// Mock tooling (sandbox/MOCKUP-PROTOCOL.md): a failed hold or a "Failed to fetch" in the mock
-// fails the shot, one default port (5199) for every mock script, the PID of a server mock.mjs
-// started is recorded, mock:copy keeps one standing git clone per agent, and a fixed site
-// fixture for mocks that need no site data.
 import { test } from 'node:test';
 import { afterAll } from 'bun:test';
 import assert from 'node:assert/strict';
@@ -25,7 +21,6 @@ test('a held promise that failed makes settled() fail (so the mock is loaded aga
   hold(Promise.resolve('fine'));
   hold(Promise.reject(new Error('Failed to fetch')));
   await assert.rejects(settled(), /Failed to fetch/);
-  // and the next mock page starts clean
   hold(Promise.resolve('fine'));
   await settled();
 });
@@ -56,10 +51,8 @@ test('mock.mjs records the PID of the dev server it starts, in a git-ignored fil
   assert.match(read('.gitignore'), /^sandbox\/\.mock-server\.pid$/m);
 });
 
-// #85: one standing git clone per agent. A local bare "origin" with main, and clones made by mock-copy.
 function mockWorld(t) {
   const tmp = tempDir('mock-copy-');
-  // #142: removed when this test ends, also when it fails or times out; afterAll alone misses killed runs
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const origin = path.join(tmp, 'origin.git');
   const repo = path.join(tmp, 'repo');
@@ -75,15 +68,12 @@ function mockWorld(t) {
   git(repo, 'init', '-q', '-b', 'main');
   git(repo, 'config', 'user.email', 't@t');
   git(repo, 'config', 'user.name', 't');
-  // #142: a tiny local dependency, so bun install makes node_modules and a bun.lock but the clone
-  // stays a handful of files (the real dependency tree is about 16k files, 248 MB per clone)
   fs.writeFileSync(
     path.join(repo, 'package.json'),
     JSON.stringify({ name: 'mock-world', private: true, dependencies: { 'mock-dep': 'file:./dep' } }),
   );
   fs.mkdirSync(path.join(repo, 'dep'));
   fs.writeFileSync(path.join(repo, 'dep', 'package.json'), '{ "name": "mock-dep", "version": "1.0.0" }\n');
-  // bun.lock as bun install writes it, so a reset without a lockfile change sees no change
   execFileSync('bun', ['install'], { cwd: repo, stdio: 'ignore' });
   fs.writeFileSync(path.join(repo, 'file.txt'), 'one\n');
   fs.mkdirSync(path.join(repo, 'scripts'));
@@ -137,7 +127,6 @@ test('mock:copy reuses the standing clone: no new clone, no install; --reset res
   const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   assert.equal(w.run(clone).code, 0);
-  // marks that a re-clone or a fresh install would lose
   fs.writeFileSync(path.join(clone, '.git', 'marker'), 'same clone');
   fs.writeFileSync(path.join(clone, 'node_modules', 'marker'), 'same install');
   fs.mkdirSync(path.join(clone, 'sandbox', 'mocks'), { recursive: true });
@@ -166,11 +155,9 @@ test('mock:copy reuses the standing clone: no new clone, no install; --reset res
     'sandbox/mocks kept',
   );
   assert.doesNotMatch(reset.out, /bun install/);
-  // the reminder lists the leftover mock and keeps it
   assert.match(reset.out, /my-mock\.svelte/);
   assert.ok(fs.existsSync(path.join(clone, 'sandbox', 'mocks', 'my-mock.svelte')));
 
-  // bun install only when the lockfile changed
   w.advance('\n// changed\n');
   const changed = w.run(clone, '--reset');
   assert.equal(changed.code, 0, changed.out);
@@ -216,7 +203,6 @@ test('bad size and scale flags fail with a clear message', () => {
   assert.throws(() => numberArg('--height', '--dpr'), /--height needs a positive number/);
   assert.throws(() => numberArg('--dpr', '0'), /positive number/);
   assert.equal(numberArg('--dpr', '2'), 2);
-  // editor:shot: the same flags as before, checked
   assert.throws(() => parseArgs(['http://x/?edit', '--width']), /--width needs a positive number/);
   assert.throws(() => parseArgs(['http://x/?edit', '--clik', 'a']), /unknown option --clik/);
   assert.throws(() => parseArgs([]), /usage: bun run editor:shot/);
@@ -248,7 +234,6 @@ test('screenshots are DPR 1 by default, in the one shared screenshot module and 
     /export async function openShot\(\{ width, height, dpr = 1\b/,
   );
   assert.equal(parseArgs(['http://x/?edit', '--dpr', '2']).opt.dpr, 2);
-  // bun run mock reads its flags at the top level: its default is 1, --dpr N sets it
   assert.match(read('scripts/mock.mjs'), /\n {2}dpr: 1,\n/);
   assert.match(read('scripts/mock.mjs'), /args\[i\] === '--dpr'\) opt\.dpr = numberArg/);
 });
@@ -257,16 +242,13 @@ test('an open popup (portalled outside #sandbox) widens the shot; with none open
   const box = { x: 0, y: 0, width: 400, height: 300 };
   assert.deepEqual(withPopups(box, []), box);
   assert.equal(withPopups(box, undefined), box);
-  // below and to the right of the area: it grows to hold the popup and its room
   assert.deepEqual(withPopups(box, [{ left: 40, top: 250, right: 500, bottom: 420 }]), {
     x: 0,
     y: 0,
     width: 516,
     height: 436,
   });
-  // inside the area already: nothing changes
   assert.deepEqual(withPopups(box, [{ left: 40, top: 40, right: 200, bottom: 100 }]), box);
-  // above and to the left: the area starts earlier (never off the page)
   const moved = withPopups({ x: 100, y: 100, width: 300, height: 200 }, [
     { left: 30, top: 5, right: 150, bottom: 80 },
   ]);
@@ -327,7 +309,6 @@ test('--patch prints the edits and new files of a copy; --apply on a clean copy 
     fs.readFileSync(path.join(clone, 'test/fixtures/x/new.json'), 'utf8'),
     '{"new": true}\n',
   );
-  // applying again starts from origin/main, so the same result
   assert.equal(w.run(clone, '--apply', file).code, 0);
   assert.equal(w.run(clone, '--patch').out, patch.out);
 });
@@ -343,8 +324,6 @@ test('--patch refuses a binary file with a clear message', (t) => {
   assert.match(patch.out, /photo\.png/);
 });
 
-// Dev servers this file started: stopped when the file is done, also when a test timed out and its
-// own finally never ran (Bun does not run it), so a failed run leaves no server or Chrome behind.
 const devServers = new Set();
 afterAll(() => {
   for (const pid of devServers) {
@@ -369,11 +348,8 @@ test(
       Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
     );
     execFileSync('git', ['clone', '-q', '--no-hardlinks', root, copy], { env });
-    // the copy runs the code under test, committed or not
     for (const f of ['src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs'])
       fs.copyFileSync(path.join(root, f), path.join(copy, f));
-    // the checkout's packages, linked one by one: a symlink to the whole folder would also share its
-    // .vite folder, and two dev servers on one dependency cache re-optimize over each other
     fs.mkdirSync(path.join(copy, 'node_modules'));
     for (const name of fs.readdirSync(path.join(root, 'node_modules')))
       if (name !== '.vite')
@@ -396,7 +372,6 @@ test(
       '--no-verify',
     );
     git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-    // --reset fetches origin: point it at the copy itself, so the code under test stays origin/main
     git('remote', 'set-url', 'origin', copy);
     git('update-ref', `refs/remotes/origin/${git('branch', '--show-current')}`, 'HEAD');
     const run = (...a) => {
@@ -408,7 +383,6 @@ test(
       return { code: r.status, out: r.stdout, err: r.stderr };
     };
 
-    // a free port, so the test never meets another test's server when files run in parallel
     const port = await new Promise((done) => {
       const probe = createServer();
       probe.listen(0, '127.0.0.1', () => {
@@ -425,7 +399,6 @@ test(
     devServers.add(dev.pid);
     const shotFile = (name) => path.join(tmp, name);
     const shoot = async (name) => {
-      // async spawn, so the test keeps answering while the shot runs
       const r = await new Promise((done) => {
         const child = spawn(
           'bun',
@@ -453,7 +426,6 @@ test(
         }
         await new Promise((r) => setTimeout(r, 500));
       }
-      // a mockup: one visible change in the editor
       const file = path.join(copy, 'src/editor/styles/editor.scss');
       fs.appendFileSync(file, '\n.section-card__widgets { outline: 2px solid red; }\n');
       const before = await shoot('before.png');
@@ -492,11 +464,8 @@ test(
       Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
     );
     execFileSync('git', ['clone', '-q', '--no-hardlinks', root, copy], { env });
-    // the copy runs the code under test, committed or not
     for (const f of ['src/cli/images.mjs', '.gitignore', 'scripts/mock-copy.mjs'])
       fs.copyFileSync(path.join(root, f), path.join(copy, f));
-    // the checkout's packages, linked one by one: a symlink to the whole folder would also share its
-    // .vite folder, and two dev servers on one dependency cache re-optimize over each other
     fs.mkdirSync(path.join(copy, 'node_modules'));
     for (const name of fs.readdirSync(path.join(root, 'node_modules')))
       if (name !== '.vite')
@@ -547,8 +516,6 @@ test(
       }
     };
 
-    // an explicit free port (strictPort: the server exits if the port was taken meanwhile, and the
-    // next free port is tried); ready once that port answers with this copy's own editor
     let dev;
     let port;
     for (let attempt = 0; attempt < 5 && !port; attempt++) {
@@ -586,10 +553,8 @@ test(
     assert.ok(port, 'the dev server started on a free port and serves this copy');
 
     try {
-      // load both, so the server watches them
       for (const f of Object.values(files)) await served(port, f);
 
-      // a mockup: a class added in the .svelte file, a marker in the .js file
       const svelte = path.join(copy, files.svelte);
       const original = fs.readFileSync(svelte, 'utf8');
       const edited = original.replace(
@@ -606,7 +571,6 @@ test(
       assert.equal(run('--reset').code, 0);
       const before = { svelte: ino(files.svelte), js: ino(files.js) };
 
-      // the redo: --apply while the server keeps running
       const applied = run('--apply', patchFile);
       assert.equal(applied.code, 0, applied.err);
       assert.deepEqual(
@@ -622,7 +586,6 @@ test(
       );
       assert.match(await served(port, files.js), /MOCK_INPLACE/, 'the served .js shows the patch');
 
-      // --reset takes the mockup away again, in place too
       assert.equal(run('--reset').code, 0);
       assert.deepEqual(
         { svelte: ino(files.svelte), js: ino(files.js) },
@@ -682,7 +645,7 @@ test(
     const dev = spawn(
       'bun',
       [path.join(root, 'bin/ewcms.mjs'), 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto'],
-      { cwd: tmp, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, NO_COLOR: '1' } }, // #115
+      { cwd: tmp, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, NO_COLOR: '1' } }, // Vite colours the Local URL even when stdout is a pipe.
     );
     devServers.add(dev.pid);
     let out = '';
@@ -734,7 +697,6 @@ test(
   async () => {
     const { spawn } = await import('node:child_process');
     const net = await import('node:net');
-    // hold 5300 ourselves; if another server is still stopping on it, wait until it is free
     let holder;
     for (let i = 0; i < 200 && !holder; i++) {
       const candidate = net.createServer();
@@ -753,7 +715,7 @@ test(
         cwd: root,
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true,
-        env: { ...process.env, NO_COLOR: '1' }, // #115: no colour codes around the URL
+        env: { ...process.env, NO_COLOR: '1' }, // Vite colours the Local URL even when stdout is a pipe.
       },
     );
     devServers.add(dev.pid);
@@ -802,9 +764,7 @@ test(
     await new Promise((done) => server.listen(0, 'localhost', done));
     try {
       const shots = path.join(tmp, 'shots.txt');
-      // the first line saves the requests the server has had so far
       fs.writeFileSync(shots, `cp ${log} <out>.txt\n`);
-      // async, not spawnSync: this process serves the page, so it must keep answering while --shots runs
       const { spawn } = await import('node:child_process');
       const child = spawn(process.execPath, [
         path.join(root, 'scripts/mock-copy.mjs'), tmp, '--shots', shots, '--port', String(server.address().port), '--out', path.join(tmp, 'warm'),

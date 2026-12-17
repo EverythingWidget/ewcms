@@ -1,6 +1,3 @@
-// The media manifest (.generated/media.json, src/cli/images.mjs buildImages): its photos come in
-// one order, by path, however the file system or the runtime lists the folders; so the file does
-// not change in git from one run (or one machine) to the next.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

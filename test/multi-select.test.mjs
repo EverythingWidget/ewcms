@@ -1,4 +1,3 @@
-// Multi-select (v0.1.24): the selection set, the section rule, box select, group moves and deletes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clampDelta, hits, range, selectedIds, toggle } from '../src/editor/multi-select.js';
@@ -23,7 +22,6 @@ test('Ctrl/Cmd+click toggles a widget in and out; no primary', () => {
 test('Ctrl/Cmd held: a widget of another section is refused', () => {
   assert.equal(toggle(['a1', 'a2'], 'b1', secOf), null);
   assert.deepEqual(toggle([], 'b1', secOf), ['b1'], 'nothing selected: any section');
-  // the panel and the preview both block it
 });
 
 test('box select: the widgets the box touches', () => {

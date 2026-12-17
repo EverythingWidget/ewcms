@@ -1,6 +1,3 @@
-// A link's "newTab" (#160, src/render/hrefs.js newTabAttrs): true opens a new tab, false never;
-// left out, only an external link does. A Button's link, menu items and the CTA read it; the
-// check refuses it anywhere else, and the editor's LinkField keeps it when it rebuilds a link.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -180,7 +177,6 @@ test('the editor keeps a stored newTab when it rebuilds a link', () => {
   assert.deepEqual(keepNewTab([{ property: 'url' }], { newTab: true }), [{ property: 'url' }]);
 });
 
-// ---- LinkField, the real component: picking or typing a new link keeps the stored newTab
 
 let mount;
 let unmount;
@@ -197,7 +193,6 @@ after(cleanup);
 
 test('LinkField: a typed URL and a picked page keep the link’s newTab on save', () => {
   ui.pages = [{ kind: 'page', pid: ABOUT, title: 'About', path: '/about/' }];
-  // the page list's popover places itself in the window
   Object.assign(globalThis, { innerWidth: 1024, innerHeight: 768 });
   const target = document.createElement('div');
   document.body.append(target);

@@ -1,7 +1,3 @@
-// A section's background image (src/render/layout/background.js): stored as
-// background { image, fit, shade, place, tile }, rendered under its widgets on the published
-// page, checked, its defaults left out; and in the editor, the section pop-up's Layout | Style
-// tabs (the last one kept) and the Style tab's writes (one render for a new image or fit).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -57,7 +53,6 @@ test('defaults filled in: cover, shade 50, centre, tile 25; bad values fall back
 test('published: an image under the widgets, the veil, classes and variables', () => {
   const s = sec({ image: 'a/01.jpg', shade: 30, place: 'left top' });
   const out = renderSections(ctx, {}, F, [s]);
-  // the layer is the section's first child, then its widgets
   assert.match(out, /^<section[^>]* class="sec sec--bg sec--bg-cover"/);
   assert.match(out, /style="[^"]*;--bg-shade:30%;--bg-place:left top"/);
   assert.match(
@@ -66,17 +61,14 @@ test('published: an image under the widgets, the veil, classes and variables', (
   );
   assert.match(out, /alt=""/);
   assert.match(out, /<div class="sec__veil"><\/div><\/div><\/section>$/);
-  // the page's first section loads its image first; later ones lazily
   assert.match(out, /fetchpriority="high"/);
   const later = renderSections(ctx, {}, F, [sec(undefined, { id: 'sec-t002' }), s]);
   assert.match(later, /loading="lazy"/);
   assert.doesNotMatch(later, /fetchpriority/);
-  // contain: the same image, the class says how it fits
   assert.match(
     renderSections(ctx, {}, F, [sec({ image: 'a.jpg', size: 'contain' })]),
     /sec--bg-contain/,
   );
-  // with role colors: both classes
   assert.match(
     sectionClass(sec({ image: 'a.jpg' }, { roleColorsName: 'lightest' })),
     /rc-lightest/,
@@ -93,7 +85,6 @@ test('repeat: tiles as a CSS background, their width a variable', () => {
     /<div class="sec__tiles" style="background-image:url\(&quot;\/media\/a\/01\.jpg&quot;\)"><\/div>/,
   );
   assert.doesNotMatch(out, /<img/);
-  // the tile is only a variable when repeating
   assert.doesNotMatch(backgroundVars(sec({ image: 'a.jpg', tile: 40 })), /--bg-tile/);
 });
 
@@ -153,13 +144,11 @@ test('the Style tab: a new image or fit renders the section, a slider or place d
   setSectionBackground(store, F, 0, { size: 'repeat' });
   setSectionBackground(store, F, 0, { tile: 40 }, 't');
   assert.deepEqual(bg(), { image: 'a.jpg', shade: 70, place: 'left top', size: 'repeat', tile: 40 });
-  // back to cover: the default is left out, and the tile with it
   setSectionBackground(store, F, 0, { size: 'cover' });
   assert.deepEqual(bg(), { image: 'a.jpg', shade: 70, place: 'left top' });
   setSectionBackground(store, F, 0, { shade: 50 });
   assert.deepEqual(bg(), { image: 'a.jpg', place: 'left top' });
   assert.deepEqual(seen, [true, false, false, true, false, true, false]);
-  // the image removed: the whole background goes (the section is as before)
   setSectionBackground(store, F, 0, { image: undefined });
   assert.equal('background' in store.current[F].sections[0], false);
   assert.equal(seen.at(-1), true);
@@ -189,11 +178,9 @@ test('the pop-up: Layout | Style tabs, the open tab read from the open form path
   assert.equal(sectionTabOf('sec-ud3l/style/image'), 'style', 'a field after the tab');
   assert.equal(sectionTabOf('sec-ud3l/motion'), 'layout');
   assert.equal(sectionTabOf('wdg-ab7l/style'), 'layout', "another form's tab");
-  // both panes in one cell (no jump on a switch), hidden without opacity
 });
 
 test('the preview: a new image or fit renders the section again (layout-sync renderKeyOf)', () => {
-  // a new size changes what the section renders (its class / tiles), a shade does not
   const s = (background) => ({ id: 'sec-x', background, widgets: [] });
   const base = { image: 'a.jpg', size: 'cover' };
   assert.notEqual(sectionRenderKey(s(base)), sectionRenderKey(s({ ...base, size: 'repeat' })));
@@ -211,7 +198,6 @@ test('#19: a background\'s "size" is cover, contain or repeat; check refuses the
     assert.deepEqual(checkContent(F, page({ image: 'a.jpg', size })), [], size);
   const old = checkContent(F, page({ image: 'a.jpg', fit: 'contain' })).join('\n');
   assert.match(old, /"background\.fit" is now "background\.size"/);
-  // the old key is refused even next to the new one
   assert.match(
     checkContent(F, page({ image: 'a.jpg', size: 'contain', fit: 'contain' })).join('\n'),
     /"background\.fit" is now "background\.size"/,
@@ -228,7 +214,6 @@ test('a background image that closes the url() fails the check and renders one u
     sections: [sec({ image: evil })],
   };
   assert.match(checkContent(F, page).join('\n'), /"background\.image" must be an image path or URL without quotes/);
-  // stored data that skipped the check: the tiles' style has a single url(), the quote escaped
   const out = renderBackground(ctx, sec({ image: evil, size: 'repeat' }));
   const style = out.match(/style="([^"]*)"/)[1].replace(/&quot;/g, '"');
   assert.match(style, /^background-image:url\("(?:[^"\\]|\\.)*"\)$/);

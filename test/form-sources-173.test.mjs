@@ -1,6 +1,3 @@
-// Sources on the one Form (#173, Part 4a): a source item's fields are an inline form, built from
-// the source's schema (sourceItemFormSchema), drawn by the one field loop in the Sources screen;
-// the field in focus is the selected one (ui.selection).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -28,7 +25,6 @@ test('a source item form path gives its fields from the source schema, inline, s
   );
   assert.ok(byPointer['/images/0'], 'an images property gives one field per image');
   assert.equal(resolveForm('source/people/noor-vermeer/title', { content: files }).field, 'title');
-  // the same schema the Sources screen builds for that item
   const item = files[FILE].items[0];
   const own = sourceItemFormSchema(FILE, item, 0, files['sources/people.schema.json']);
   assert.deepEqual(

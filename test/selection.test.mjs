@@ -1,5 +1,3 @@
-// Selection: one kind at a time (sections or widgets), the pop-up opening on a single pick,
-// list clicks, the quiet restore after a save, and the ui helpers every caller goes through.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { offscreen, popupStays } from '../src/editor/multi-select.js';
@@ -20,7 +18,6 @@ test('pop-up: a single click only selects; one selected swaps it, none or severa
   assert.equal(popupStays(1), true);
   assert.equal(popupStays(0), false);
   assert.equal(popupStays(2), false);
-  // (the preview's pointer: the text's double click first, then the widget's pop-up)
 });
 
 test('list click selects in the preview, scrolled to only when out of view', () => {
@@ -154,7 +151,6 @@ test('openElement (a row in the Sections tree) opens its motion editor, the widg
   ui.mode = 'edit';
   ui.pageTab = 'sections';
   selectWidgets(['wdg-2']);
-  // an element (not a plain object: $state keeps it as it is, as a DOM node)
   const el = new (class {
     dataset = { anim: 'a1', animKey: 'k1' };
     closest = () => ({ dataset: { widget: 'wdg-1' } });
@@ -164,7 +160,7 @@ test('openElement (a row in the Sections tree) opens its motion editor, the widg
   assert.equal(ui.anim.id, 'a1');
   assert.equal(ui.anim.key, 'k1');
   assert.equal(ui.widget, 'wdg-2', 'the widget selection stays');
-  openElement(el); // its row again: closed
+  openElement(el);
   assert.equal(ui.anim, null);
   openElement(el);
   clearAnim();

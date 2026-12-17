@@ -1,5 +1,4 @@
 // covers: src/cli/, bin/ewcms.mjs, default-site/, test/helpers/temp-dir.mjs
-// The ewcms command's pieces (src/cli/cli.mjs) and the engine paths (src/cli/engine.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +33,6 @@ test('check: a broken content file is named', async () => {
   fs.writeFileSync(path.join(root, 'content', 'site.json'), '{ "version": 1,');
   const notes = [];
   const problems = await checkContentOf(root, { notes });
-  // the broken file; the note that the checks across files wait is not a problem (#157)
   assert.equal(problems.length, 1);
   assert.match(problems[0], /content\/site\.json/);
   assert.equal(notes.length, 1);
@@ -81,13 +79,11 @@ test("scaffold (dev's first run): the default site in a folder with no site, a s
     assert.ok(fs.existsSync(path.join(dir, f)), f);
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'my-site');
-  // the engine that runs: this checkout's commit (or its release tag when HEAD is one)
   assert.match(
     pkg.dependencies.ewcms,
     /^github:EverythingWidget\/ewcms#(v\d+\.\d+\.\d+|[0-9a-f]{40})$/,
   );
   assert.deepEqual(await checkContentOf(dir), []);
-  // the theme: the site's own copy of the default site's look (tokens, fonts, meta.json), named
   assert.deepEqual(fs.readdirSync(path.join(dir, 'theme')).sort(), [
     'fonts.scss',
     'meta.json',
@@ -95,13 +91,11 @@ test("scaffold (dev's first run): the default site in a folder with no site, a s
   ]);
   const meta = JSON.parse(fs.readFileSync(path.join(dir, 'theme/meta.json'), 'utf8'));
   assert.equal(meta.name, 'My Site');
-  assert.equal(meta.colorScheme, undefined); // color.scheme is content/theme.json now
+  assert.equal(meta.colorScheme, undefined);
   const theme = JSON.parse(fs.readFileSync(path.join(dir, 'content/theme.json'), 'utf8'));
-  assert.equal(theme.color.scheme, 'dark'); // the default site's
+  assert.equal(theme.color.scheme, 'dark');
   assert.equal(themeWarning(loadSiteConfig(dir)), '');
-  // no name yet: the editor asks for it (FirstRunDialog.svelte)
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'content/en/site.json'), 'utf8')).name, '');
-  // again: nothing left to make
   assert.deepEqual(scaffoldSite(dir), []);
 });
 
@@ -122,13 +116,11 @@ test("scaffold (dev's first run) in a folder with some files: only what is missi
 
 test('check: a warning for a theme that misses tokens of the look, none for a whole one', () => {
   const tmp = () => tempDir('ewcms-theme-');
-  // no theme folder (or an older full copy, styles/_look.scss): every token missing
   const bare = tmp();
   assert.match(
     themeWarning(loadSiteConfig(bare)),
     /theme\/tokens\.scss misses \d+ token\(s\) of the look \(--error, --shade-15, .*default-site\/theme.*into your site's theme\//,
   );
-  // a whole copy of the default site's tokens
   const part = tmp();
   fs.mkdirSync(path.join(part, 'theme'));
   fs.copyFileSync(
@@ -136,7 +128,6 @@ test('check: a warning for a theme that misses tokens of the look, none for a wh
     path.join(part, 'theme/tokens.scss'),
   );
   assert.equal(themeWarning(loadSiteConfig(part)), '');
-  // a partial layer (a site of before: only what differed from the engine's theme)
   const partial = tmp();
   fs.mkdirSync(path.join(partial, 'theme'));
   fs.writeFileSync(
@@ -146,9 +137,7 @@ test('check: a warning for a theme that misses tokens of the look, none for a wh
   const w = themeWarning(loadSiteConfig(partial));
   assert.match(w, /\(--shade-35, --shade-40,/);
   assert.doesNotMatch(w, /--error\b/);
-  // colours are content/theme.json's palette now: never asked for
   assert.doesNotMatch(w, /--bg\b|--fg\b|--brand\b/);
-  // overrides.scss counts too
   fs.writeFileSync(
     path.join(partial, 'theme/overrides.scss'),
     fs.readFileSync(enginePath('default-site/theme/tokens.scss'), 'utf8'),
@@ -188,7 +177,6 @@ test('siteCode: config, functions/ and content are no reason to warn; own JS and
   const a = site(base);
   const b = site({ ...base, 'widgets/quote/index.js': '', 'theme/tokens.scss': ':root {}\n' });
   try {
-    // like eeliyarasta-website: config + one function, no theme of its own: nothing to warn about
     assert.deepEqual(siteCode(a, loadSiteConfig(a)), { js: [], scss: [] });
     const code = siteCode(b, loadSiteConfig(b));
     assert.deepEqual(code.js, ['widgets/quote/index.js']);
@@ -213,17 +201,15 @@ test('site.json lang: its content/<lang>/ folder when there is one, else content
   const missing = site('de');
   assert.equal(missing.contentRel, 'content/en');
   assert.match(missing.langWarning, /lang "de" has no content\/de\/ folder: using content\/en\//);
-  assert.ok(!fs.existsSync(path.join(missing.root, 'content/de'))); // nothing made
+  assert.ok(!fs.existsSync(path.join(missing.root, 'content/de')));
   assert.equal(site('en').langWarning, '');
   assert.equal(site('en-GB').contentRel, 'content/en');
 });
 
 test('the pin of a new site: the running engine (a checkout, a bun install), else its tag', () => {
-  // a checkout: HEAD's commit or its tag
   const here = enginePin();
   assert.ok(here.exact);
   assert.match(here.ref, /^(v\d+\.\d+\.\d+|[0-9a-f]{40})$/);
-  // a bun install: the commit in the project's bun.lock (7 characters long)
   const tmp = tempDir('ewcms-pin-');
   const engine = path.join(tmp, 'node_modules', 'ewcms');
   fs.mkdirSync(engine, { recursive: true });
@@ -257,12 +243,10 @@ test('the pin of a new site: the running engine (a checkout, a bun install), els
 `,
   );
   assert.equal(installedCommit(engine), sha);
-  // the remote's tag: another commit (or offline, ''), the commit; that commit, the tag
   const pin = (tagged) => enginePin(engine, '0.9.0', { tagCommit: () => tagged });
   assert.deepEqual(pin(''), { ref: sha, exact: true });
   assert.deepEqual(pin('b'.repeat(40)), { ref: sha, exact: true });
   assert.deepEqual(pin(`${sha}${'1'.repeat(33)}`), { ref: 'v0.9.0', exact: true });
-  // scaffold writes the pin it is given
   const site = tempDir('ewcms-pinned-');
   scaffoldSite(site, { pin: { ref: sha } });
   const pkg = JSON.parse(fs.readFileSync(path.join(site, 'package.json'), 'utf8'));

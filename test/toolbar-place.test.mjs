@@ -1,5 +1,3 @@
-// Where the widget toolbar goes (src/editor/toolbar-place.svelte.js): it follows the selected widget in
-// the preview and sits above it, below it, or inside it when neither fits.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { barPlace, widgetBox } from '../src/editor/toolbar-place.svelte.js';
@@ -62,15 +60,14 @@ test('no room above or below: inside the widget, near its top', () => {
 });
 
 test('the bar stays inside the frame sideways', () => {
-  assert.equal(barPlace(box({ x: 850 }), 300).x, 572); // 880 - 8 - 300
-  assert.equal(barPlace(box({ x: 10 }), 300).x, 88); // 80 + 8
+  assert.equal(barPlace(box({ x: 850 }), 300).x, 572);
+  assert.equal(barPlace(box({ x: 10 }), 300).x, 88);
 });
 
 test('no box: no place', () => {
   assert.equal(barPlace(null, 300), null);
 });
 
-// #132: a two-row bar on phone is taller; above/below use its real height
 const TALL = 76;
 
 test('#132 a taller bar above the widget uses its real height: it ends above the widget and stays in the frame', () => {
@@ -82,7 +79,6 @@ test('#132 a taller bar above the widget uses its real height: it ends above the
 });
 
 test('#132 a taller bar with no room above goes below the widget, using its real height', () => {
-  // room above for a one-row bar (40), not for a two-row one (76)
   const b = box({ y: 120 });
   assert.equal(barPlace(b, 300).side, 'above');
   const p = barPlace(b, 300, TALL);
@@ -92,7 +88,6 @@ test('#132 a taller bar with no room above goes below the widget, using its real
 });
 
 test('#132 a taller bar with no room above, and no room below for its real height, goes inside', () => {
-  // room below for a one-row bar (40) but not for a two-row one (76): it must not go below and leave the frame
   const b = box({ y: 60, h: 490 });
   assert.equal(barPlace(b, 300).side, 'below');
   const p = barPlace(b, 300, TALL);
@@ -101,7 +96,7 @@ test('#132 a taller bar with no room above, and no room below for its real heigh
 });
 
 test("#132 the bar's left edge equals the widget's left edge, with the frame's border counted", () => {
-  const doc = previewDoc(); // the widget starts 30px into the frame
+  const doc = previewDoc();
   const frame = doc.defaultView.frameElement;
   // a frame with a 2px border: its content box starts 2px inside its border box
   frame.clientLeft = 2;
@@ -109,7 +104,6 @@ test("#132 the bar's left edge equals the widget's left edge, with the frame's b
   frame.clientWidth = 796;
   frame.clientHeight = 596;
   const b = widgetBox(doc, 'wdg-a').box;
-  // stage 20 + frame 80 + border 2 + widget 30
   assert.equal(b.x, 112);
   assert.equal(barPlace(b, 300).x, b.x);
 });

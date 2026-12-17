@@ -1,6 +1,3 @@
-// Properties (step 2b): the old "field" keys rejected with a clear message, a schema's own
-// property never falls back to a source of the same name, and the hide rule (a widget is off the
-// published page when all its bound properties are empty: undefined, null or ''; 0 and [] are values).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
@@ -25,12 +22,10 @@ test('old "field" keys: rejected, the message says what to write now', () => {
     sections: [newSection(ids, [{ ...newWidget(type, ids), ...patch }])],
   });
   const one = (p, type) => checkContent('pages/pag-xpage.json', page(p, type)).join('; ');
-  // a part
   assert.match(
     one({ label: [{ field: 'role' }] }),
     /"label" must be \[\{ "property": "role" \}\] now \(not \{ "field" \}\)/,
   );
-  // a where rule
   assert.match(
     one({
       source: {
@@ -40,18 +35,15 @@ test('old "field" keys: rejected, the message says what to write now', () => {
     }),
     /write "property" now: \{ "param": "person", "property": "slug" \} \(not "field"\)/,
   );
-  // a Text widget's run
   assert.match(
     checkBody([{ style: 'paragraph', text: [{ field: 'title' }] }]).join('; '),
     /write "property" now: \{ "property": "title" \} \(not \{ "field" \}\)/,
   );
-  // a schema
   assert.ok(
     checkSchema({ version: 1, title: 'a', fields: [{ key: 'a', type: 'text' }] }).includes(
       '"fields" is "properties" now: write "properties": [{ "key", "label", "type" }]',
     ),
   );
-  // a widget definition
   assert.ok(
     widgetProblems({ type: 'x', label: 'X', fields: [], render: () => '' }).includes(
       '"fields" is "settings" now: write `settings: [{ key, label, type? }]`',
@@ -61,20 +53,16 @@ test('old "field" keys: rejected, the message says what to write now', () => {
 
 test('same name: a field never falls back to a data set; {set.@count} is the count', () => {
   const sources = { projects: [{ id: 'a' }, { id: 'b' }] };
-  // the item's own value
   assert.equal(
     propertyValue('projects', { item: { projects: 'X' }, keys: new Set(['projects']), sources }),
     'X',
   );
-  // a property of the schema the item leaves empty: empty, not the source
   const own = { item: {}, keys: new Set(['projects']), sources };
   assert.equal(propertyValue('projects', own), undefined);
   assert.equal(resolve([{ t: 'n=' }, { property: 'projects' }], own), 'n=');
   assert.ok(segmentEmpty({ property: 'projects' }, own));
-  // not a property: still not the data set (a bare name is only ever a field)
   const none = { item: {}, keys: new Set(['title']), sources };
   assert.equal(propertyValue('projects', none), undefined);
-  // the count of the data set, with or without an item, also when the item has a field of that name
   assert.equal(resolve([{ t: 'n=' }, { property: 'projects.@count' }], none), 'n=2');
   assert.equal(
     resolve([{ t: 'n=' }, { property: 'projects.@count' }], { ...none, item: null }),
@@ -116,7 +104,6 @@ test('hide rule: all bound properties empty (undefined, null, "") hides; 0 and [
       },
     ]),
   ];
-  // the Text shows its page's item
   const route = { id: 'x', album: item, source: 'people' };
   const html = (text) => renderSections(c, route, 'pages/pag-xpage.json', page(text));
   const shown = (text) => /wgt--text/.test(html(text));
@@ -127,8 +114,7 @@ test('hide rule: all bound properties empty (undefined, null, "") hides; 0 and [
   assert.ok(!shown([{ property: 'blank' }]));
   assert.ok(!shown([{ property: 'missing' }]));
   assert.ok(!shown([{ property: 'nul' }, { property: 'blank' }]));
-  assert.ok(shown([{ property: 'nul' }, { property: 'zero' }])); // one value: shown
-  // the editor dims by the same rule
+  assert.ok(shown([{ property: 'nul' }, { property: 'zero' }]));
   setEditable(true);
   try {
     assert.match(html([{ property: 'nul' }, { property: 'blank' }]), /data-no-value=/);

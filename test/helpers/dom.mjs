@@ -1,5 +1,3 @@
-// Mounts one real Svelte component (compiled, no hand-made copy of its logic) in linkedom, for the
-// behaviour tests of the editor's small controls (SegmentedControl, Switch).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +7,7 @@ import { sveltePath } from './svelte-files.mjs';
 
 export const { window, document } = parseHTML('<!doctype html><html><body></body></html>');
 
-// Paths are found from this file's place in the repo, not the folder the tests run from (#108).
+// Resolve from this file: tests are not always run with the repo as the working directory.
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const inRepo = (p) => (isAbsolute(p) ? p : resolve(repo, p));
 
@@ -17,7 +15,6 @@ let dir;
 let svelte;
 const clientUrl = new URL('src/index-client.js', import.meta.resolve('svelte/package.json')).href;
 
-/** Set the DOM globals up (once) and the client build of Svelte. */
 async function boot() {
   if (svelte) return;
   Object.assign(globalThis, {
@@ -91,7 +88,6 @@ async function boot() {
 
 const built = new Map();
 
-/** Compile src/editor/svelte/<name> (or a repo path such as sandbox/kit/Variant.svelte) (and the components it imports) to a module file. */
 async function build(name) {
   if (built.has(name)) return built.get(name);
   const path = isAbsolute(name) || /^(src|sandbox)\//.test(name)
@@ -107,18 +103,13 @@ async function build(name) {
   );
   const { js } = compile(source, { filename: name, generate: 'client', runes: true });
   const file = join(dir, `${base}.mjs`);
-  // a relative import is resolved against the component's own folder (a lib/ module); a
-  // sibling component is compiled the same way, and so is a .svelte.js module (runes in a
-  // module: ui.svelte.js, dialogs.svelte.js)
   await writeFile(file, await relink(js.code, resolve(abs, '..')));
-  // cached only once the compiled copy is written, so a failed build isn't kept (#111)
+  // Cache only after the compiled copy is written, so a failed build is not kept.
   built.set(name, file);
   return file;
 }
 
-/** Point a compiled file's relative imports at the real files (a rune module and a component: their compiled copies). */
 async function relink(code, from) {
-  // the client build for `import … from 'svelte'` (onDestroy, tick, …) too
   code = code.replace(/(from\s+)'svelte'/g, `$1'${clientUrl}'`);
   const out = [];
   let last = 0;
@@ -134,7 +125,6 @@ async function relink(code, from) {
   return out.join('') + code.slice(last);
 }
 
-/** Compile a .svelte.js module (its runes) to a module file. */
 async function buildModule(abs) {
   if (built.has(abs)) return built.get(abs);
   const file = join(dir, `${basename(abs)}-${built.size}.mjs`);
@@ -144,7 +134,6 @@ async function buildModule(abs) {
   return file;
 }
 
-/** Compile src/editor/svelte/<name> (markup and script only: the scoped styles need Sass) and return its component, mount, unmount, flushSync and createRawSnippet. */
 export async function load(name) {
   await boot();
   const file = await build(name);
@@ -159,13 +148,11 @@ export async function load(name) {
   };
 }
 
-/** The compiled .svelte.js module src/editor/svelte/<name> (its runes run): the same instance a loaded component imports. */
 export async function loadModule(name) {
   await boot();
   return import(pathToFileURL(await buildModule(inRepo(sveltePath(name)))).href);
 }
 
-/** Remove the compiled copies. */
 export async function cleanup() {
   if (dir) await rm(dir, { recursive: true, force: true });
   dir = undefined;

@@ -1,5 +1,3 @@
-// #144: the property types are one list (PROPERTY_TYPES). The "Show only" property choices and the
-// Properties tab's type names are built from it and stay as they were.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { showOnlyFields } from '../src/widgets/list/show-only.js';

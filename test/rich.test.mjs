@@ -1,4 +1,3 @@
-// The Text widget's inline editor (src/editor/rich.js) on a light DOM (linkedom).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -40,7 +39,6 @@ test('rich: rendered for editing and read back: the same body', () => {
   const root = dom();
   renderEditing(root, body);
   assert.deepEqual(readBody(root), body);
-  // chips are atomic and show their name; a link carries itself, not its URL
   assert.match(
     root.innerHTML,
     /data-property="name" data-format="\{value\}!" contenteditable="false">\{name\}</,
@@ -84,14 +82,13 @@ test('rich: DOM points and model positions (a chip counts one, a break one)', ()
   renderEditing(root, body);
   const p = root.children[1];
   const chip = p.querySelector('[data-property]');
-  const after = chip.nextSibling; // " a"
-  assert.deepEqual(posOf(root, after, 1), { line: 1, at: 5 }); // "By " + chip + " "
-  assert.deepEqual(posOf(root, chip.firstChild, 2), { line: 1, at: 4 }); // in a chip: its end
+  const after = chip.nextSibling;
+  assert.deepEqual(posOf(root, after, 1), { line: 1, at: 5 });
+  assert.deepEqual(posOf(root, chip.firstChild, 2), { line: 1, at: 4 });
   const [n, o] = pointOf(root, { line: 1, at: 5 });
   assert.equal(n, after);
   assert.equal(o, 1);
   assert.deepEqual(posOf(root, ...pointOf(root, { line: 0, at: 4 })), { line: 0, at: 4 });
-  // an empty line: its start
   assert.deepEqual(posOf(root, ...pointOf(root, { line: 2, at: 0 })), { line: 2, at: 0 });
   assert.equal(isCaret({ from: { line: 1, at: 2 }, to: { line: 1, at: 2 } }), true);
 });
@@ -123,15 +120,13 @@ test('rich: pasted HTML parsed by a DOM: lines, marks, safe links only', () => {
 test('rich: a triple click (to the next line, offset 0) stays on its own line (F25)', () => {
   const root = dom();
   renderEditing(root, body);
-  // the browser's triple click ends on the next line element itself, offset 0: its start
   assert.deepEqual(posOf(root, root.children[1], 0), { line: 1, at: 0 });
-  assert.deepEqual(posOf(root, root.children[0], 1), { line: 0, at: 3 }); // "Hi "
+  assert.deepEqual(posOf(root, root.children[0], 1), { line: 0, at: 3 });
   const sel = { from: { line: 0, at: 0 }, to: { line: 1, at: 0 } };
   assert.deepEqual(oneLineSelection(sel, body), {
     from: { line: 0, at: 0 },
-    to: { line: 0, at: 8 }, // "Hi there"
+    to: { line: 0, at: 8 },
   });
-  // backwards too; anything else is left alone
   assert.deepEqual(oneLineSelection({ from: sel.to, to: sel.from }, body).to, { line: 0, at: 8 });
   assert.equal(oneLineSelection({ from: { line: 0, at: 0 }, to: { line: 1, at: 2 } }, body), null);
   assert.equal(oneLineSelection({ from: { line: 0, at: 1 }, to: { line: 0, at: 4 } }, body), null);

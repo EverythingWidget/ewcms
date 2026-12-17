@@ -1,7 +1,3 @@
-// #88: a test that starts a server on a fixed numbered port breaks when another server holds
-// that port (or, worse, runs against it). Every test server gets a free port instead: `--port auto`,
-// `--port 0`, `listen(0)` or `port: 0`. This guard runs the test files under test/ (outside
-// test/tools, which run one at a time) and fails when one starts a server on a fixed port.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,15 +16,11 @@ const files = fs
   )
   .map((f) => path.join(dir, f));
 
-/** The fixed ports a test file starts a server on. */
 export function fixedPorts(src) {
   const found = [];
-  // `ewcms dev … --port 5391` or `--port', '5391'`
   for (const m of src.matchAll(/--port['"]?\s*,?\s*['"]?(\d{2,5})\b/g)) found.push(m[1]);
-  // a Vite or node server listening on a numbered port
   for (const m of src.matchAll(/\bport:\s*(\d{2,5})\b/g)) found.push(m[1]);
   for (const m of src.matchAll(/\.listen\(\s*(\d{2,5})\b/g)) found.push(m[1]);
-  // a PORT constant that is a number, used to start a server
   for (const m of src.matchAll(/\b(?:const|let)\s+\w*PORT\w*\s*=\s*(\d{2,5})\b/g)) found.push(m[1]);
   return found;
 }

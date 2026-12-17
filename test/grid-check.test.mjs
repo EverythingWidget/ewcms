@@ -1,6 +1,3 @@
-// One grid check for every widget (src/render/validate.js gridProblems): a page's, a
-// template's and a details widget's layout, size, aspect, layer, box, place, scale and
-// config.enabled are refused alike, so a bad box in a template no longer passes the check.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +45,6 @@ test('a page widget and a template widget get the same place problems', () => {
     assert.ok(has(page), `page ${JSON.stringify(w)}: ${page.join(' | ')}`);
     assert.ok(has(t), `template ${JSON.stringify(w)}: ${t.join(' | ')}`);
   }
-  // the good ones pass in both
   for (const w of [image({ box: 'fill', place: 'center' }), text({ layer: 2 })]) {
     assert.deepEqual(onPage(w), []);
     assert.deepEqual(inTemplate(w), []);
@@ -68,7 +64,6 @@ test('the details widget uses the same check', () => {
   assert.ok(inTemplate(dw({ layer: 'top' })).includes('"layer" must be a whole number'));
 });
 
-// Widgets on the same cells (src/render/layout/overlap.js): a warning, never a problem.
 const box = (id, base, more = {}) => ({
   id,
   type: 'text',
@@ -96,7 +91,6 @@ test('overlap: two widgets on the same cells warn once, naming the section and b
 
 test('overlap: an auto widget counts as its first row only', () => {
   const auto = { size: undefined, layout: { base: { col: 1, span: 60, row: 1 } } };
-  // the stored row under an auto widget's first row: may be a real overlap, but not a certain one
   assert.deepEqual(
     overlapCheck([box('wdg-head', {}, auto), box('wdg-txt2', { col: 1, span: 60, row: 2 })])
       .overlaps,
@@ -136,7 +130,6 @@ test('overlap: a widget switched off or hidden on phones: no warning', () => {
     overlapCheck([box('wdg-one1', at), box('wdg-two2', at, { config: { enabled: false } })]),
     { problems: [], overlaps: [] },
   );
-  // hidden on phones: where its desktop area halved would sit, nothing is compared
   const hidden = { layout: { base: { ...at, rows: 4 }, phone: null } };
   const own = { layout: { base: { col: 61, span: 60, row: 1, rows: 4 }, phone } };
   assert.deepEqual(overlapCheck([box('wdg-one1', {}, hidden), box('wdg-two2', {}, own)]), {
@@ -157,7 +150,6 @@ test('overlap: two widgets with their own phone areas warn on the phone grid', (
   assert.deepEqual(overlaps, [
     'section 1: widgets "wdg-logo" and "wdg-cta1" overlap on the phone grid (rows 3–4, columns 1–30): move one, or link one under the other',
   ]);
-  // a widget without a phone area stacks by its measured height: not compared on the phone
   const stacked = box('wdg-txt3', { col: 61, span: 60, row: 1 });
   assert.deepEqual(overlapCheck([box('wdg-logo', {}, own(1, 1)), stacked]).overlaps, []);
 });

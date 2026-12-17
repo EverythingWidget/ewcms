@@ -1,6 +1,3 @@
-// Where the editor is looking (src/editor/target-nav.js): the page, template, synced section or
-// Header / Footer being edited, the panel and mode, going back to where a template was opened
-// from, and the page operations that move the preview with them.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -234,7 +231,7 @@ test("Back from a template reopens the widget it came from on the tab it showed,
   selectWidgets(['wdg-list']);
   setForm('wdg-list/layout');
   ui.openTemplate('tpl-card', { back: true });
-  setForm('wdg-card/content'); // a widget in the template
+  setForm('wdg-card/content');
 
   bridge.shownPath = '/about/';
   assert.equal(nav.returnToOrigin(), true);

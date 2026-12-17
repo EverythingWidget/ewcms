@@ -1,11 +1,6 @@
 // covers: src/editor/server/git-env.mjs, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
-/**
- * Regression: tests that run git (publish.test.mjs) and the editor's git never touch the repo a
- * hook points at.
- * The pre-push hook runs `bun run test` with GIT_DIR (and GIT_INDEX_FILE, GIT_WORK_TREE) set to the
- * repo being pushed; publish.test.mjs once re-initialised that repo (core.bare=true), set a
- * "Test" identity in its config and committed onto the pushed branch.
- */
+// The pre-push hook sets GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE to the repo being
+// pushed. Git these tests start must not touch that repo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +18,7 @@ test('repoEnv / testEnv drop the variables that choose a repo', () => {
   for (const k of REPO_VARS) env[k] = '/x';
   env.GIT_CONFIG_KEY_0 = 'core.bare';
   const r = repoEnv(env);
-  assert.deepEqual(Object.keys(r).sort(), ['GIT_SSH_COMMAND', 'PATH']); // auth helpers stay
+  assert.deepEqual(Object.keys(r).sort(), ['GIT_SSH_COMMAND', 'PATH']);
   const t = testEnv(env);
   assert.ok(!Object.keys(t).some((k) => /^GIT_(DIR|INDEX|SSH|WORK|COMMON|CONFIG_KEY)/.test(k)));
   assert.equal(t.GIT_AUTHOR_NAME, 'Test');
@@ -56,7 +51,6 @@ test('git run as tests and Publish run it, under a hook environment, leaves the 
   for (const vars of hooks) {
     const hook = { ...process.env, ...vars, GIT_PREFIX: '' };
     const tmp = tempDir('hooked-');
-    // a test's git (testEnv, as publish.test.mjs's useTestEnv): what once rewrote the hook repo
     const t = (...args) =>
       execFileSync('git', args, { cwd: tmp, env: testEnv(hook), encoding: 'utf8' }).trim();
     t('init', '-q', '-b', 'main');
@@ -65,7 +59,6 @@ test('git run as tests and Publish run it, under a hook environment, leaves the 
     t('add', '.');
     t('commit', '-qm', 'x');
     assert.equal(fs.realpathSync(t('rev-parse', '--show-toplevel')), fs.realpathSync(tmp));
-    // the editor's git (repoEnv): the repo of its cwd
     const top = execFileSync('git', ['rev-parse', '--show-toplevel'], {
       cwd: tmp,
       env: repoEnv(hook),

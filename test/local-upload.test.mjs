@@ -1,7 +1,3 @@
-/**
- * Upload without R2 keys (src/editor/server/local-upload.mjs): saved in media/ and answered at
- * once; its sizes are made after (`sized`), and a file that is no image is removed then.
- */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -87,7 +83,6 @@ test('an upload keeps its .jpeg (or .tif): not renamed to .jpg (F73)', () => {
   assert.equal(localName(dir, 'Salon 01.jpeg', 'image/jpeg', body), 'salon-01.jpeg');
   assert.equal(localName(dir, 'Salon 01.JPG', 'image/jpeg', body), 'salon-01.jpg');
   assert.equal(localName(dir, 'scan.TIF', 'image/tiff', body), 'scan.tif');
-  // a name without one of its type's extensions: the type's
   assert.equal(localName(dir, 'odd.png', 'image/jpeg', body), 'odd.jpg');
 });
 

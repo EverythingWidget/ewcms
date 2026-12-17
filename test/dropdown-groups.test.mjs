@@ -1,7 +1,3 @@
-// F17 / Refs #8: a Dropdown whose option groups share a key used to throw (each_key_duplicate)
-// and never open. First two unnamed groups (a template field's "Custom" and "Text with
-// properties"); then two groups with the same non-empty name. The component is compiled and
-// mounted for real (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load } from './helpers/dom.mjs';
@@ -17,8 +13,6 @@ before(async () => {
 
 after(cleanup);
 
-// the groups Field.svelte builds for a template's Link: Custom (unnamed), the item's properties,
-// then another unnamed one
 const unnamed = [
   { group: '', options: [{ value: '', label: 'Custom' }] },
   {

@@ -1,6 +1,3 @@
-// #178: a page open in edit mode has no back arrow in its header; Done is the way out.
-// A template, a site part, a synced section and an area head keep their arrow. The real
-// PageHead and AreaHead mounted (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { routed } from './helpers/routed.mjs';

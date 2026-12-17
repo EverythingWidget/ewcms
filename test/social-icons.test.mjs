@@ -1,5 +1,3 @@
-// #14: header.json "socialIcons" shows site.json "social" as small icons after the CTA in the
-// desktop nav. Left out or false, the header is exactly as before; the phone menu is unchanged.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -81,7 +79,6 @@ test('socialIcons: the phone menu is unchanged (its first two links in the foote
 
 const GUIDE = fileURLToPath(new URL('./fixtures/agent-guide', import.meta.url));
 
-/** A scratch copy of the guide's site with `change` made to one of its JSON files. */
 function siteWith(file, change) {
   const root = tempDir('social-icons-');
   fs.cpSync(GUIDE, root, { recursive: true });

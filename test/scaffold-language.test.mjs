@@ -1,4 +1,3 @@
-// #168: a new site from the scaffold gets its language folder, content/en/ (#159 relies on it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

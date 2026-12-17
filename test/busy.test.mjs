@@ -1,5 +1,3 @@
-// #33: one busy state for images whose sizes are still being made (media.busy), the busy spinner
-// over such an image in the preview, and the Media window's Delete disabled meanwhile.
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { media, sizeLater } from '../src/editor/svelte/state/media.svelte.js';

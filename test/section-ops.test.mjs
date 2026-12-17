@@ -1,4 +1,3 @@
-// Section operations: duplicate (links follow the copies) and delete (several in one undo step).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';

@@ -32,7 +32,6 @@ test('resolve: custom values stay, [{ field }] takes the whole value, a format w
   assert.equal(resolve('Plain text', { ...o, def: { type: 'text' } }), 'Plain text');
   assert.equal(resolve([{ property: 'title' }], { ...o, def: { type: 'text' } }), 'Noor Vermeer');
   assert.equal(resolve([{ property: 'images' }], { ...o, def: { list: 'image' } }), noor.images);
-  // a list of { src } (the hero's placed images) gets the paths as { src }
   assert.deepEqual(
     resolve([{ property: 'images' }], { ...o, def: { list: { src: 'image' } } }),
     noor.images.map((src) => ({ src })),
@@ -41,7 +40,6 @@ test('resolve: custom values stay, [{ field }] takes the whole value, a format w
     resolve([{ property: 'year', format: '({value}) {value}' }], { ...o, def: { type: 'text' } }),
     `(${noor.year}) ${noor.year}`,
   );
-  // a list of objects: each subkey can be bound
   assert.deepEqual(
     resolve([{ label: 'Role', value: [{ property: 'role' }] }], {
       ...o,
@@ -49,7 +47,6 @@ test('resolve: custom values stay, [{ field }] takes the whole value, a format w
     }),
     [{ label: 'Role', value: noor.role }],
   );
-  // HTML stays text: the widgets escape it as before
   assert.equal(resolve([{ property: 'title' }], { item: { title: '<b>' }, def: {} }), '<b>');
 });
 
@@ -57,16 +54,13 @@ test('resolve: a missing field is empty ({name} in the editor preview); a data s
   const o = { item: noor, def: { type: 'text' } };
   assert.equal(resolve([{ property: 'nope' }], o), '');
   assert.equal(resolve([{ property: 'title' }], { ...o, item: null }), '');
-  // an empty value stays empty: no format around nothing
   assert.equal(resolve([{ property: 'nope', format: 'x {value}' }], o), '');
   assert.deepEqual(resolve([{ property: 'images' }], { ...o, item: null, def: { list: {} } }), []);
   assert.equal(resolve([{ property: 'role' }], { item: {}, def: {} }), '');
-  // the editor's preview shows what can't be filled, only in text
   const p = { ...o, placeholders: true };
   assert.equal(resolve([{ property: 'title' }], { ...p, item: null }), '{title}');
   assert.equal(resolve([{ t: 'By ' }, { property: 'x' }], { ...p, item: null }), 'By {x}');
   assert.equal(resolve([{ property: 'x' }], { ...p, item: null, def: { type: 'image' } }), '');
-  // several fields in one text; a list is its length, an empty list 0
   const sources = { people: Array(12).fill({}), none: [] };
   assert.equal(
     resolve(
@@ -80,13 +74,11 @@ test('resolve: a missing field is empty ({name} in the editor preview); a data s
     ),
     '12 people, 0 places',
   );
-  // a bare name is never a data set: {people} is the item's field, empty when it has none
   assert.equal(resolve([{ property: 'people' }], { ...o, item: null, sources }), '');
   assert.equal(
     resolve([{ property: 'images' }, { t: ' images' }], o),
     `${noor.images.length} images`,
   );
-  // an item's field named like a data set: {people} is the field, {people.@count} the count
   const both = { ...o, item: { people: 'x' }, sources };
   assert.equal(resolve([{ property: 'people' }], both), 'x');
   assert.equal(resolve([{ property: 'people.@count' }], both), '12');
@@ -99,10 +91,9 @@ test('parts: typed {name} and a picked property are the same parts; {{ and }} ar
   assert.equal(parseTyped('{{name}'), '{name}');
   assert.equal(parseTyped('{{name}}'), '{name}');
   assert.equal(parseTyped('a }} b'), 'a } b');
-  assert.equal(parseTyped('a } b'), 'a } b'); // a lone } is text
+  assert.equal(parseTyped('a } b'), 'a } b');
   assert.deepEqual(parseTyped('{{{name}}}'), [{ t: '{' }, { property: 'name' }, { t: '}' }]);
   assert.equal(parseTyped('plain'), 'plain');
-  // typed back: every brace of the text doubled, so it reads the same again
   assert.equal(typedText('a {b}'), 'a {{b}}');
   assert.equal(typedText([{ t: '{' }, { property: 'n' }, { t: '}' }]), '{{{n}}}');
   for (const v of ['a {b}', 'x } y {{', [{ t: '} ' }, { property: 'n' }, { t: ' {' }]])
@@ -110,7 +101,6 @@ test('parts: typed {name} and a picked property are the same parts; {{ and }} ar
 });
 
 test('resolveWidget: bound fields and config links resolved; an unbound widget is the same object', () => {
-  // a type with a text, a multi-line text and a link (the registry's have one or two of them)
   const t = {
     settings: [{ key: 'title' }, { key: 'body', type: 'multiline' }],
     config: [{ key: 'link', type: 'link' }],
@@ -127,7 +117,7 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
   assert.equal(out.title, 'Noor Vermeer');
   assert.equal(out.body, `${noor.role} in Amsterdam`);
   assert.equal(out.config.link, noor.id);
-  assert.deepEqual(bound.title, [{ property: 'title' }]); // not changed in place
+  assert.deepEqual(bound.title, [{ property: 'title' }]);
   assert.equal(propertyTypeOf(t.settings[0]), 'text');
   assert.equal(
     propertyTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')),
@@ -155,7 +145,6 @@ test("item resolution: Item picks one, From URL the page's matches, None nothing
       where: { op: 'and', rules: [{ param: 'person', property: 'id' }] },
     },
   };
-  // its list: the page route's source
   const at = (person) => ({ params: { person }, source: 'people' });
   assert.equal(widgetItems(content, at('noor-vermeer'), url).item, noor);
   assert.equal(widgetItems(content, at('nobody'), url).item, null);
@@ -181,7 +170,6 @@ test("[param] templates: a From URL List shows each item's title and body", () =
       assert.match(html, new RegExp(snippet), route.path);
     }
   }
-  // in the editor: the same item title is in the preview (the List's preset fills it)
   setEditable(true);
   try {
     const route = routes.find((r) => r.album);
@@ -195,7 +183,6 @@ test("[param] templates: a From URL List shows each item's title and body", () =
 
 test('a normal page: a widget with an item; without one its bound fields are empty', () => {
   const ids = new Set();
-  // a Text widget's field runs (src/render/text.js): the item's fields in its lines
   const heading = {
     ...newWidget('text', ids),
     body: [
@@ -205,16 +192,13 @@ test('a normal page: a widget with an item; without one its bound fields are emp
     ],
   };
   const page = [newSection(ids, [heading])];
-  // a Text shows the item its page shows (no source of its own)
   const withItem = { id: 'x', album: noor, source: 'people' };
   const html = renderSections(content, withItem, 'pages/pag-xpage.json', page);
   assert.match(html, /Noor Vermeer, model/);
   assert.match(html, new RegExp(noor.body.slice(0, 20)));
   const empty = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
   assert.doesNotMatch(empty, /Noor/);
-  // every field part missing: the widget isn't on the site (its own text "Featured" too)
   assert.doesNotMatch(empty, /Featured|wgt--text/);
-  // one of two missing: the rest shows, the missing part is empty
   heading.body[2].text = [{ t: 'Agent: ' }, { property: 'zz' }, { t: '.' }];
   const some = renderSections(content, withItem, 'pages/pag-xpage.json', page);
   assert.match(some, /Noor Vermeer, model/);
@@ -225,7 +209,6 @@ test('a normal page: a widget with an item; without one its bound fields are emp
   try {
     const ed = renderSections(content, { id: 'x' }, 'pages/pag-xpage.json', page);
     assert.match(ed, /data-property="title" data-format="\{value\}, model" data-unknown>\{title\}/);
-    // every field missing: dimmed in the editor, with the names (no layout change)
     assert.match(ed, /data-no-value="No value for \{title\}, \{body\}"/);
   } finally {
     setEditable(false);
@@ -234,7 +217,6 @@ test('a normal page: a widget with an item; without one its bound fields are emp
 
 test('bindingProblems: schema-aware errors and warnings', () => {
   const ids = new Set();
-  // a Text widget: its title line one field (src/render/text.js), or a text
   const widget = ({ title, ...patch }) => ({
     ...newWidget('text', ids),
     body: [
@@ -252,7 +234,6 @@ test('bindingProblems: schema-aware errors and warnings', () => {
     ],
     ...patch,
   });
-  // a Text shows its page's item: on the people [person] page {title} is the person's, on a plain page there is none
   const person = 'photography/people/[person]';
   const c = {
     ...content,
@@ -264,9 +245,8 @@ test('bindingProblems: schema-aware errors and warnings', () => {
           newSection(ids, [
             widget({ title: [{ property: 'title' }] }),
             widget({ title: [{ property: 'nope' }] }),
-            widget({ title: [{ property: 'images' }] }), // a list in a text: its length
+            widget({ title: [{ property: 'images' }] }),
             widget({ title: [{ property: 'title', format: '{value}!' }] }),
-            // a leftover source on a Text is ignored
             widget({
               title: [{ property: 'title' }],
               source: { mode: 'item', from: 'nope', id: 'x-y' },
@@ -277,7 +257,7 @@ test('bindingProblems: schema-aware errors and warnings', () => {
             widget({ title: [{ property: 'people.noor-vermeer.nope' }] }),
             widget({ title: [{ property: 'nowhere.@count' }] }),
             widget({ title: [{ property: 'people.@total' }] }),
-            widget({ title: [{ property: 'people' }] }), // no longer a count: a field the person lacks
+            widget({ title: [{ property: 'people' }] }),
           ]),
         ],
       },
@@ -315,13 +295,12 @@ test('bindingProblems: schema-aware errors and warnings', () => {
     ['error'],
     ['error'],
   ]);
-  assert.deepEqual(at(0, 'x'), ['error']); // no item on this page: {title} has nothing
-  assert.deepEqual(at(1, 'x'), []); // a count needs no item
+  assert.deepEqual(at(0, 'x'), ['error']);
+  assert.deepEqual(at(1, 'x'), []);
   assert.match(
     out.find((p) => p.message.includes('pages/x.json') && /widget 1\b/.test(p.message)).message,
     /page shows none/,
   );
-  // the site's own pages: nothing wrong
   assert.deepEqual(render.bindingChecks(content), []);
 });
 
@@ -347,7 +326,6 @@ test('validation: the shape of bindings and items', () => {
   const one = (p, type) => checkContent(F, page(p, type)).join('; ');
   assert.match(one({ label: [{ property: '' }] }), /"label.0" must be \{ "t"/);
   assert.match(one({ label: [{ property: 'a', x: 1 }] }), /"label.0" must be \{ "t"/);
-  // the old shape: a clear error, no silent fallback
   assert.match(one({ label: { bind: 'a' } }), /must be segments now: \[\{ "property"/);
   assert.match(one({ item: 'people' }), /"item" must be/);
   assert.match(one({ item: { source: 'People!', id: 'itm-aaaa' } }), /"item" must be/);
@@ -412,7 +390,6 @@ test('Save refuses bindings that do not fit the schema', () => {
   assert.equal(bad.status, 400);
   assert.match(bad.body.error, /people has no property "nope"/);
   assert.equal(save(root, { [F]: page([{ property: 'images' }]) }).status, 400);
-  // a schema change that breaks a saved page's binding is refused too
   const schema = JSON.parse(
     fs.readFileSync(path.join(root, 'content/en/sources/people.schema.json')),
   );
@@ -425,7 +402,7 @@ test('undo: typing in one field is one step until it is left (seal) or a pause',
   const store = createStore();
   store.load({ 'a.json': { n: 1 } });
   for (const n of [4, 40, 401]) store.set('a.json', '/n', n, { key: 'num' });
-  store.seal(); // blur / Enter
+  store.seal();
   for (const n of [5, 50]) store.set('a.json', '/n', n, { key: 'num' });
   store.undo();
   assert.equal(store.get('a.json', '/n'), 401);

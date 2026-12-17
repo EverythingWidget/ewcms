@@ -1,6 +1,3 @@
-// A page's slug (SlugField.svelte, in Add page and page settings): typed whole; a slug with a
-// [param] also picks its source. slugProblem (render/files.js) is the one check, for the editor
-// and the server.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanSlug, slugProblem } from '../src/render/files.js';
@@ -186,9 +183,7 @@ test('pageSlugProblem: a language code first (only with more than one language),
   assert.equal(pageSlugProblem('english', files), '');
   assert.equal(pageSlugProblem('team', files), '/team/ is taken');
   assert.equal(pageSlugProblem('team-x', files), '/team-x/ is taken');
-  // the page itself: its own slug is no clash
   assert.equal(pageSlugProblem('team', files, ['pag-team']), '');
-  // one language: "en" is a slug like any
   const one = { ...files, 'site.json': { version: 1, url: 'https://x.nl', lang: 'en' } };
   assert.equal(pageSlugProblem('en', one), '');
 });

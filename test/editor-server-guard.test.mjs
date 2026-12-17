@@ -1,7 +1,3 @@
-// The editor server only answers requests from this machine's localhost: a foreign Origin, a
-// foreign Host or a request from another address is answered 403, and a POST that is not JSON is
-// answered 415. Requests go through the real editorMiddleware with made-up request and response
-// objects; a refused save must leave the site's files as they were.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

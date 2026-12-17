@@ -1,4 +1,3 @@
-// The Hero widget: its Style, the longest word, its widget area, an empty Hero rendering.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -36,7 +35,7 @@ test('the Style field: a button group, scattered when unset, nothing to bind', (
     HERO_STYLES.map(([v]) => v),
     ['beside', 'behind', 'scattered'],
   );
-  assert.equal(hero.settings[1].key, 'title'); // its own row, above Name
+  assert.equal(hero.settings[1].key, 'title');
   assert.equal(propertyTypeOf(f), null);
   assert.equal(hero.defaults.style, 'scattered');
 });
@@ -75,7 +74,6 @@ test('an unfilled Hero renders in the preview; no path is a plain error', () => 
   assert.match(r.html[s.id], /class="hero hero--scattered"/);
   const none = editorRender(SITE_A, { path: null, file, data: store.current[file], ids: [s.id] });
   assert.equal(none.error, 'No page path');
-  // (the editor doesn't ask while the preview has no page, reloading: preview-sync.test.mjs)
 });
 
 test('a hero image with a script in depth or a quote in x fails the check and never reaches the HTML (#150)', () => {
@@ -98,7 +96,6 @@ test('a hero image with a script in depth or a quote in x fails the check and ne
   ];
   for (const [image, want] of attacks)
     assert.match(checkContent('pages/pag-t001.json', page(image)).join('\n'), want);
-  // stored data that skipped the check still can't break out of the attributes
   const markup = hero.render(
     { title: 'Noor', images: [attacks[0][0], attacks[1][0]].map((p) => ({ ...good, ...p })) },
     ctx,

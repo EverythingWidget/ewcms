@@ -1,5 +1,4 @@
-// #115: on Windows, Vite colours its output even when it is piped, so the dev server's URL has
-// colour codes around it. The port is still found.
+// On Windows, Vite colours its output even when piped, so the dev server URL has colour codes in it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { portFromOutput } from './helpers/browser-server.mjs';

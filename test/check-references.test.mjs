@@ -1,8 +1,3 @@
-// #151: `ewcms check` refuses what the render copes with and the build only warns about: dead
-// links, missing images and templates, no home or 404 page, a widget of an unknown type, half-
-// finished widgets, a form with nowhere to go, clashing ids, a Show only with no such property.
-// Each mistake is made on a copy of the agent guide's site; the message names the file, the place
-// and the fix, and the corrected version passes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,7 +12,6 @@ const PEOPLE = 'content/en/pages/pag-peop.json';
 const PERSON = 'content/en/pages/pag-pers.json';
 const FOOTER = 'content/en/footer.json';
 
-/** A scratch copy of the guide's site, `edit(change)` changes one JSON file of it. */
 function copy() {
   const root = tempDir('check-refs-');
   fs.cpSync(GUIDE, root, { recursive: true });
@@ -43,7 +37,6 @@ const form = (config) =>
   });
 const picture = { id: 'wdg-pict', type: 'image', src: 'https://example.com/a.jpg' };
 
-// [name, the mistake, the message it gets, the corrected version]
 const cases = [
   [
     'a button to a page that is gone',
@@ -222,8 +215,7 @@ for (const [name, mistake, message, fixed] of cases)
       problems.some((p) => message.test(p)),
       `no problem matches ${message}:\n${problems.join('\n')}`,
     );
-    if (!fixed) return; // nothing to correct but the mistake itself
-    // the corrected version passes
+    if (!fixed) return;
     const again = copy();
     fixed(again);
     assert.deepEqual(await checkContentOf(again.root), [], 'the corrected site passes');

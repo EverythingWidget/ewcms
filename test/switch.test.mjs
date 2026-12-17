@@ -1,6 +1,3 @@
-// Switch: the one on/off switch. Behaviour: always a checkbox with role="switch", its name from
-// `label` or `labelledby`, onchange(bool) on a click, disabled and onfocus. The component is
-// compiled and mounted for real (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
@@ -26,7 +23,6 @@ function setup(props) {
   });
   flushSync();
   const input = target.firstElementChild;
-  // a click flips the checkbox, then fires change with the new state
   const click = () => {
     input.checked = !input.checked;
     input.dispatchEvent(new window.Event('change', { bubbles: true }));

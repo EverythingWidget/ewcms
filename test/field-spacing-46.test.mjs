@@ -1,7 +1,3 @@
-// #46: a field is a flex column with one gap (--gap-label) between its label, control, help and
-// error; the help has no smaller gap of its own; one .field__label for the label row and the
-// labels inside an image or source card; a Hint has no margin of its own; --gap-fields and
-// --gap-label are aliases of --space-* tokens.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load } from './helpers/dom.mjs';

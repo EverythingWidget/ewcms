@@ -1,5 +1,3 @@
-// The segments box (a contenteditable field of chips): renderSegments draws a property chip as {name}
-// and typed text after it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';

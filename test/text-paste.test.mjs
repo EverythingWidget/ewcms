@@ -1,4 +1,3 @@
-// Text widget fixes: safe links, paste into lines, fit to widget's search.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isSafeHref, linkProblem, hrefOf, UNSAFE_HREF } from '../src/render/hrefs.js';
@@ -43,7 +42,7 @@ test('links: only safe URLs; checked in a body; never output', () => {
   );
   assert.match(checkBody([{ style: 'paragraph', text: [{ t: 'a', link: 3 }] }])[0], /link/);
   assert.equal(hrefOf({}, { href: 'javascript:alert(1)' }), '#');
-  assert.equal(hrefOf({}, 'javascript:alert(1)'), '#'); // a bound link's text too
+  assert.equal(hrefOf({}, 'javascript:alert(1)'), '#');
   assert.equal(hrefOf({}, { href: '/about/' }), '/about/');
 });
 
@@ -55,7 +54,6 @@ test('paste: plain text: a blank line a new Paragraph line, a newline a break in
   assert.deepEqual(plainLines(' \n '), []);
 });
 
-// a parsed DOM, as much of it as htmlLines reads
 const el = (tag, kids = [], attrs = {}, style = {}) => ({
   nodeType: 1,
   tagName: tag,
@@ -85,7 +83,6 @@ test('paste: HTML: widgets are Paragraph lines; only bold, italic and safe links
         el('A', ['bad'], { href: 'javascript:x' }),
       ]),
     ]),
-    // Google Docs: everything in a <b style="font-weight:normal">
     el('B', [el('P', ['plain'])], {}, { fontWeight: 'normal' }),
     el('UL', [el('LI', ['x']), el('LI', ['y'])]),
     el('P', ['  ']),
@@ -101,7 +98,6 @@ test('paste: HTML: widgets are Paragraph lines; only bold, italic and safe links
       text: [{ t: 'a\nb ' }, { t: 'link', link: { href: 'https://x.nl' } }, { t: ' bad' }],
     },
     { style: 'paragraph', text: [{ t: 'plain' }] },
-    // a list's items: list lines (v0.1.42)
     { style: 'paragraph', list: 'bullet', text: [{ t: 'x' }] },
     { style: 'paragraph', list: 'bullet', text: [{ t: 'y' }] },
   ]);
@@ -124,7 +120,6 @@ test('paste: into a body: one line inline, more lines between the halves', () =>
     body[1],
   ]);
   assert.deepEqual(two.at, { line: 2, at: 1 });
-  // at a line's end: no empty half; over two lines: they join first
   const end = insertLines(body, { line: 0, at: 11 }, { line: 0, at: 11 }, plainLines('A\n\nB'));
   assert.equal(end.body.length, 4);
   assert.deepEqual(deleteRange(body, { line: 1, at: 1 }, { line: 0, at: 5 }), [
@@ -133,13 +128,12 @@ test('paste: into a body: one line inline, more lines between the halves', () =>
 });
 
 test('fit: the longest line fills the width (a hair under), whatever the height', () => {
-  assert.equal(fitFactor(1000, [200, 500, 100]), 1.99); // 1000 / 500, a hair under
-  assert.equal(fitFactor(300, [600]), 0.497); // too wide: smaller
-  assert.equal(fitFactor(1000, []), 1); // nothing measured: as it is
+  assert.equal(fitFactor(1000, [200, 500, 100]), 1.99);
+  assert.equal(fitFactor(300, [600]), 0.497);
+  assert.equal(fitFactor(1000, []), 1);
   assert.equal(fitFactor(0, [100]), 1);
-  assert.equal(fitFactor(100000, [1]), 40); // capped
+  assert.equal(fitFactor(100000, [1]), 40);
   assert.equal(fitFactor(1, [100000]), 0.05);
-  // a fixed indent (a style's text-indent) is taken off its line's room
   assert.equal(fitFactor(1000, [400], [200]), 1.99);
 });
 
@@ -177,9 +171,7 @@ test('typeOver: a letter typed over a Label and a Title is one Title line, not a
   const all = typeOver(body, { line: 0, at: 0 }, { line: 2, at: 5 }, 'N');
   assert.deepEqual(all.body, [{ style: 'title', text: [{ t: 'N' }] }]);
   assert.deepEqual(all.at, { line: 0, at: 1 });
-  // from inside the Label: its text stays, so does its style
   const mid = typeOver(body, { line: 0, at: 3 }, { line: 1, at: 4 }, 'x');
   assert.deepEqual(mid.body[0], { style: 'label', text: [{ t: 'Eyex title' }] });
-  // within one line: the browser's own typing
   assert.equal(typeOver(body, { line: 1, at: 0 }, { line: 1, at: 4 }, 'x'), null);
 });

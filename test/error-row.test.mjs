@@ -1,10 +1,7 @@
-// ErrorRow: nothing in the layout when the message is empty; a Hint (tone error, role alert)
-// when it has one; the shared grow transition (lib/grow.js, --dur-base; 0 if reduced motion).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load } from './helpers/dom.mjs';
 
-// grow.js reads T from ui-tokens.js (styles/_tokens.scss?raw)
 
 let mount;
 let unmount;

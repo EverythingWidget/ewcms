@@ -1,4 +1,3 @@
-// The areas (no top tabs), a page's Sections | Page motion | Style | Settings, and the site's default animation timing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -33,12 +32,9 @@ test('browse is visitor clicks, edit arranges, and ui.mode has one writer', asyn
   const { ui, previewClicks, setMode } = await import('../src/editor/svelte/state/ui.svelte.js');
   setMode('browse');
   assert.equal(previewClicks(), 'visitor');
-  // edit always arranges (an element's motion opens from the Sections tree, not a click)
   setMode('edit');
   assert.equal(previewClicks(), 'arrange');
   setMode('browse');
   assert.equal(ui.mode, 'browse');
-  // ui.mode is written only through setMode (ui.svelte.js); setPanel routes another
-  // panel than Pages through setMode('browse'); never a second flag beside it
 });
 

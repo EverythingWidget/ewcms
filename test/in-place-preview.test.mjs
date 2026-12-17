@@ -1,7 +1,3 @@
-// The preview updates in place: only an edit that changes the routes or the menu reloads it
-// (src/editor/lib/needs-reload.js); an item template's or a source's sections are rendered
-// again where they show (src/widgets/list/template-uses.js), the template editor's
-// preview too (previewSections, swapSections); Save reloads only when needsReload says so.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -39,20 +35,15 @@ const files = readContentFiles(SITE_A);
 const people = sourceFile('people');
 
 test('needsReload: the file decides; a source, schema or page only when the routes changed', () => {
-  // in place, always
   for (const f of [templateFile('tpl-ab12'), FOOTER, ANIMATIONS])
     assert.equal(needsReload([f], { routes: true }), false, f);
-  // the menu and what every page shows around its sections: always
   for (const f of [HEADER, SITE, IMAGES, STRINGS]) assert.equal(needsReload([f]), true, f);
-  // routes files: as the routes say
   for (const f of [people, schemaFile('people'), ROUTES, pageFile('about', files), pageFile('home', files)]) {
     assert.ok(routesFile(f), f);
     assert.equal(needsReload([f]), false, f);
     assert.equal(needsReload([f], { routes: true }), true, f);
   }
-  // a file the rule doesn't know: a reload is always right
   assert.equal(needsReload(['settings/something-new.json']), true);
-  // one of several is enough
   assert.equal(needsReload([templateFile('tpl-ab12'), HEADER]), true);
   assert.equal(needsReload([]), false);
 });
@@ -65,7 +56,6 @@ test("routesKey: items added, removed or moved, ids and the menu's names change 
     return routesKey(next);
   };
   const items = (f) => f[people].items;
-  // a field no route or menu shows: in place
   assert.equal(
     edit((f) => (items(f)[0].body = 'Another text')),
     key,
@@ -74,7 +64,6 @@ test("routesKey: items added, removed or moved, ids and the menu's names change 
     edit((f) => (items(f)[0].role = 'Photographer')),
     key,
   );
-  // an item added or removed, an id, the order
   assert.notEqual(
     edit((f) => items(f).push({ ...items(f)[0], id: 'new-one', title: 'New' })),
     key,
@@ -91,12 +80,10 @@ test("routesKey: items added, removed or moved, ids and the menu's names change 
     edit((f) => items(f).reverse()),
     key,
   );
-  // the menu lists people (its dropdown shows their names and covers): a name is a menu change
   assert.notEqual(
     edit((f) => (items(f)[0].title = 'Noor V.')),
     key,
   );
-  // ... not when the menu doesn't list the source
   const unlisted = structuredClone(files);
   unlisted[HEADER].header = unlisted[HEADER].header.map(
     ({ children: _c, items: _i, ...rest }) => rest,
@@ -104,7 +91,6 @@ test("routesKey: items added, removed or moved, ids and the menu's names change 
   const before = routesKey(unlisted);
   unlisted[people].items[0].title = 'Noor V.';
   assert.equal(routesKey(unlisted), before);
-  // a page that has no page of its own any more (ownPage): its 302 is a route change
   assert.notEqual(
     edit((f) => (f[pageFile('photography', f)].ownPage = false)),
     key,
@@ -126,7 +112,6 @@ const list = (id, config, source) => ({ id, type: 'list', config, ...(source ? {
 test('sectionsUsing: the sections whose Lists use a template (through another template too) or a source', () => {
   const templates = {
     'tpl-ab12': card(),
-    // a template with an inner List of tpl-ab12
     'tpl-cd34': template({ name: 'Group', widgets: [list('wdg-in', { template: 'tpl-ab12' })] }),
   };
   const doc = {
@@ -166,11 +151,9 @@ test("the template editor's preview: its one List rendered again from its edits 
   assert.equal(r.error, undefined, r.error);
   assert.match(r.html['sec-tplp'], /data-sec="sec-tplp"/);
   assert.match(r.html['sec-tplp'], /sec--item/);
-  // the template edited: the render shows the edit
   drafts[session][T] = card({ clickable: false });
   const again = editorRender(SITE_A, { files: drafts[session], path, file, ids: ['sec-tplp'] });
   assert.doesNotMatch(again.html['sec-tplp'], /<a class="li/);
-  // another page's file, a template that doesn't exist: refused
   assert.ok(
     editorRender(SITE_A, { files: drafts[session], path, file: pageFile('about', files), ids: [] }).error,
   );
@@ -223,12 +206,10 @@ test('swapWidget: a Text edit ended swaps only its widget, its section and the o
   assert.equal(view.querySelector('[data-widget="wdg-t"]').style.getPropertyValue('--frs'), '9');
   assert.equal(view.querySelector('[data-sec]'), sec);
   assert.equal(view.querySelector('img'), img);
-  // more than its section, or a widget it doesn't have: no (the sections are swapped instead)
   assert.equal(swapWidget(document, store, { ...html, 'sec-b': '' }, view, 'wdg-t'), false);
   assert.equal(swapWidget(document, store, html, view, 'wdg-zz'), false);
 });
 
-/** A page with one section: a button (its label marked) and a hero (its name in words). */
 function patchPage() {
   const F = 'pages/pag-boha.json';
   const { document } = parseHTML(
@@ -274,49 +255,38 @@ test('a label typed in its popup is patched into its element: no section render'
   );
   assert.equal(patchTexts(view, store, edits, write), true);
   assert.equal(view.querySelector('[data-widget="wdg-b"] span').textContent, 'Go on');
-  assert.deepEqual(stale(), []); // nothing to render
-  // a keystroke more (the same undo step): patched again
+  assert.deepEqual(stale(), []);
   assert.equal(patchTexts(view, store, set('0/label', 'Go on!'), write), true);
   assert.equal(view.querySelector('[data-widget="wdg-b"] span').textContent, 'Go on!');
   assert.deepEqual(stale(), []);
-  // a plain text of another widget too (the hero's eyebrow)
   assert.equal(patchTexts(view, store, set('1/eyebrow', 'Hello'), write), true);
   assert.deepEqual(stale(), []);
 });
 
 test('what the patch cannot show renders the section as before (G13)', () => {
-  // a link is not one: its href is set on its element (renderOnChange lists none of a Button's)
   let p = patchPage();
   const href = (link) => hrefOf({ routes: [] }, link);
   const link = (v) => patchTexts(p.view, p.store, p.set('0/config/link', v), p.write, { href });
   assert.equal(link({ href: '/y' }), true);
   assert.equal(p.view.querySelector('a.btn').getAttribute('href'), '/y');
   assert.deepEqual(p.stale(), []);
-  // a label typed after it: patched too
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', 'Go on'), p.write), true);
   assert.deepEqual(p.stale(), []);
-  // a hero's images are markup: they render
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('1/images', [{ src: 'a.jpg' }]), p.write), false);
   assert.deepEqual(p.stale(), ['sec-a']);
-  // an emptied label: a button keeps its element (patched), a label taken out of the file too
-  // (an emptied Form text, left out or a default: test/typing-patch.test.mjs)
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', ''), p.write), true);
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', undefined), p.write), true);
   assert.deepEqual(p.stale(), []);
-  // the hero's name taken out shows the site's name: rendered (renderKeyOf, `fallback`)
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('1/title', undefined), p.write), false);
   assert.deepEqual(p.stale(), ['sec-a']);
-  // the hero's name (words) is patched (its words and --hero-word: test/typing-patch.test.mjs)
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('1/title', 'Noor V'), p.write), true);
   assert.deepEqual(p.stale(), []);
-  // a text with no element of its own in the widget: rendered
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('1/body', 'More'), p.write), false);
-  // an undo has no edits: the full scan (applyTexts) and the render
   assert.equal(patchTexts(p.view, p.store, null, p.write), false);
 });
 

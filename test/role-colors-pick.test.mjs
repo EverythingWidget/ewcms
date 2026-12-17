@@ -1,5 +1,3 @@
-// Sections (page and footer), the header and the phone menu pick a role colors (colour plan
-// step 2): class rc-<name>, validated; a section that picks one paints its background edge to edge.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
@@ -65,9 +63,6 @@ test('footer sections pick one like page sections', () => {
   assert.match(html, /<section class="sec rc-lightest"/);
 });
 
-// ---------------------------------------------------------------- the picker (editor)
-// The Header's role colors picker: all 5 roles as radio rows, each with its badge; unset shows
-// the site's row; picking writes header.json (never theme.json).
 const mountPicker = async ({ header = {}, theme = {} } = {}) => {
   Object.assign(globalThis, {
     innerWidth: 1024,

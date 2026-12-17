@@ -1,7 +1,3 @@
-// #100 (moved from widget-position-100.browser): typing a widget's place (Column and Row of the
-// Layout tab's Position) goes through placeAt. A free widget moves there, one undo step per typed
-// value; a typed row on a widget that follows another unlinks it and its own followers stay with
-// it; in Phone view only the phone layout changes; a column past the grid is limited to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,11 +19,10 @@ const indexOf = (store, id) => widgets(store).findIndex((w) => w.id === id);
 const layoutOf = (store, id) => widgets(store)[indexOf(store, id)].layout;
 const shown = (store, id, phone = false) => settledAreas(widgets(store), phone).get(id);
 
-// what the Position fields do: the same key for both fields, so a pause under a second is one step
 let now = Date.now();
 const realNow = Date.now;
 const type = (store, id, place, phone = false) => {
-  now += 1200; // past the undo grouping window: each typed value is its own step
+  now += 1200;
   Date.now = () => now;
   try {
     return placeAt(store, F, 0, indexOf(store, id), place, { phone, key: `position:${F}#${id}` });
@@ -111,7 +106,6 @@ test('a column past the grid is limited to the last column that fits the widget'
   assert.equal(shown(store, id, true).col, MCOLS - phoneSpan + 1);
 });
 
-// #134: placeAt takes a width (`span`) next to col and row.
 test('Width 80 on a widget at Column 60 moves it left to Column 41 so it stays on the 120-column grid', () => {
   const store = load();
   const id = 'wdg-ab7l';
@@ -131,7 +125,6 @@ test('a Width typed in Phone view writes only the phone value, and creates the p
   assert.equal(shown(store, id, true).span, 30);
   assert.deepEqual(layoutOf(store, id).base, desktop, 'the desktop layout is untouched');
 
-  // a widget with a desktop layout but no phone area: typing a Phone width creates layout.phone
   const plain = load();
   const w = widgets(plain)[indexOf(plain, id)];
   delete w.layout.phone;

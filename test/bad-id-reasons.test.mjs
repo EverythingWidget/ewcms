@@ -1,5 +1,3 @@
-// #168: the four bad-id messages #157 left say why the id is wrong, with the same reason helper:
-// the route's page (routes.json), a link's "page", a page's "main" and a synced section reference.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkContent } from '../src/render/validate.js';

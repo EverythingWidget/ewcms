@@ -1,6 +1,3 @@
-// #154: unknown keys and bad values, round two. ewcms check refuses unknown keys in site.json,
-// header.json, text runs and lines, form fields, hero images and source items, and values that
-// would reach the page wrong (site url, lang, links, layers, type sizes, rows, aspects).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +13,6 @@ const HEADER = 'content/header.json';
 const PEOPLE = 'content/en/sources/people.json';
 const HOME = 'content/en/pages/pag-home.json';
 
-/** The check of a scratch copy of the agent-guide site with one file changed: its problems. */
 async function checked(file, change) {
   const root = tempDir('check-keys-');
   fs.cpSync(GUIDE, root, { recursive: true });
@@ -27,7 +23,6 @@ async function checked(file, change) {
   return checkContentOf(root);
 }
 
-// each case: [name, file, break it, fix it, what the problem says]
 const FILES = [
   [
     'site.json "descripton"',
@@ -139,7 +134,6 @@ for (const [name, file, breakIt, fixIt, message] of FILES)
     assert.deepEqual(await checked(file, fixIt), []);
   });
 
-// --- values and keys checked on one file's data (checkContent(file, data))
 
 const page = (widgets, section = {}) => ({
   version: 1,

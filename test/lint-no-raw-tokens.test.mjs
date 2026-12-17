@@ -1,5 +1,3 @@
-// The stylelint rule local/no-raw-tokens (#65): a raw rgb() or hsl() colour is flagged outside the
-// token file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import stylelint from 'stylelint';

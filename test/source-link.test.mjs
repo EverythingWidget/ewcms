@@ -1,5 +1,3 @@
-// A source's "link" property (#5): a link object like every other link ({ page } | { item } |
-// { href }); an old text reads as its href, `ewcms check` warns about it, '' is no link.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkItems, checkSources, newItemOf } from '../src/render/schemas.js';
@@ -35,7 +33,7 @@ test('checkItems: a link property is a link object: tel:, #anchor and paths as {
       { href: 'mailto:a@b.nl' },
       { page: 'pag-k3x9' },
       { item: { source: 'people', id: 'itm-k3x9' } },
-      '', // no link
+      '',
       undefined,
     ),
     [],
@@ -83,7 +81,6 @@ test("bound to a Button: the item's link object is the link; no link hides it", 
     assert.equal(missingOf(widget, t, at(url)).all, gone, JSON.stringify(url));
   assert.equal(isEmpty({ href: '' }), true);
   assert.equal(isEmpty({ page: 'pag-k3x9' }), false);
-  // shown as text (a text element reading a link property): its address
   assert.deepEqual([{ href: '/a/' }, { page: 'pag-k3x9' }, ''].map(asText), ['/a/', '', '']);
 });
 

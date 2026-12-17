@@ -1,5 +1,4 @@
 // covers: src/cli/, vite.js, test/helpers/temp-dir.mjs
-// #129: a request whose URL can't be read ("//") is answered 404, and the dev server stays up.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,7 +29,6 @@ after(async () => {
   await server?.close();
 });
 
-// the path is sent as written (fetch would rewrite "//")
 const get = (p) =>
   new Promise((resolve, reject) => {
     const req = http.request({ host: 'localhost', port, path: p }, (res) => {

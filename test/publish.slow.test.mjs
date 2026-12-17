@@ -15,18 +15,15 @@ useTestEnv();
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 const real = (p) => fs.realpathSync(p);
 
-// #152: publish checks the content, so the pages here are valid ones; `text` tells versions apart.
 const page = (id, text = id) =>
   JSON.stringify({ version: 1, kind: 'page', id, curtainText: text, sections: [] }) + '\n';
 
-/** A repo with content/en/pages/pag-aaaa.json and pag-cccc.json, pushed to a bare "origin". */
 function repo() {
   const dir = tempDir('publish-');
   const origin = path.join(dir, 'origin.git');
   const root = path.join(dir, 'site');
   git(dir, 'init', '-q', '--bare', '-b', 'main', origin);
   git(dir, 'init', '-q', '-b', 'main', root);
-  // before any write: git sees the temp repo, nothing else
   assert.equal(real(git(root, 'rev-parse', '--show-toplevel')), real(root));
   assert.equal(real(path.resolve(root, git(root, 'rev-parse', '--git-dir'))), real(`${root}/.git`));
   for (const f of ['pag-aaaa.json', 'pag-cccc.json', 'pag-home.json', 'pag-nfnd.json']) {
@@ -53,7 +50,6 @@ function repo() {
 test('publish: a git mv rename commits the new path and the removal of the old one', async () => {
   const { root, origin } = repo();
   git(root, 'mv', 'content/en/pages/pag-aaaa.json', 'content/en/pages/pag-bbbb.json');
-  // the moved page carries its new id, or the content check refuses it
   fs.writeFileSync(path.join(root, 'content/en/pages/pag-bbbb.json'), page('pag-bbbb', 'pag-aaaa'));
   fs.rmSync(path.join(root, 'content/en/pages/pag-cccc.json'));
   fs.appendFileSync(path.join(root, 'notes.txt'), 'staged, not content\n');
@@ -80,7 +76,6 @@ test('publish: a git mv rename commits the new path and the removal of the old o
     'content/routes.json',
     'notes.txt',
   ]);
-  // the staged change outside content/ is in the commit too: nothing left
   assert.equal(git(root, 'status', '--porcelain'), '');
   assert.match(git(origin, 'show', 'main:notes.txt'), /staged, not content/);
 });
@@ -92,7 +87,6 @@ test('status and publish: the shared files at the content root (content/header.j
     path.join(root, 'content/site.json'),
     '{ "version": 1, "url": "https://example.com" }\n',
   );
-  // not content, a stray file next to them: published too
   fs.writeFileSync(path.join(root, 'content/notes.json'), '{}\n');
   const s = await status(root);
   assert.deepEqual(

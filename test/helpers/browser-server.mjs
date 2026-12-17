@@ -1,14 +1,3 @@
-// #88: what the browser tests share.
-// - browserFile(): the file takes the serial lock, so only one browser test file of this checkout
-//   has its dev server and Chrome up at a time (the rest of the suite stays parallel). The lock is
-//   released when the file is done, and a lock whose holder died is taken over.
-// - devServer(root): the site's dev server (`ewcms dev`, which builds its images first) on a free
-//   port the OS picked (#127). It waits for the line that server prints itself, so it never
-//   mistakes another server for it.
-// - sharedBrowser(): one Chrome per test run. Under `bun test --parallel` each file is its own
-//   process, so the first file starts a small keeper process that launches Chrome once; every
-//   file connects to it and opens its own context or page. The keeper closes Chrome when the
-//   run's process is gone.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -20,10 +9,7 @@ import { browserPath, checkBrowser, ensureBrowser } from '../../scripts/browser-
 
 const self = fileURLToPath(import.meta.url);
 const repo = path.resolve(self, '../../..');
-/**
- * Stops a detached server and its children. process.kill(-pid) signals a process group, which
- * Windows does not have (#108): there, taskkill /T ends the whole tree.
- */
+/** Windows has no process groups, so taskkill /T ends the tree. Elsewhere, signal the group. */
 export function stopTree(pid) {
   try {
     if (process.platform === 'win32')
@@ -44,12 +30,9 @@ const alive = (pid) => {
   }
 };
 
-// ---- serial lock, per checkout ----
 const lockDir = path.join(os.tmpdir(), `ewcms-browser-lock-${repo.replace(/[^a-zA-Z0-9]+/g, '_')}`);
 let locked = false;
 
-// #108: waiting for the lock gives up after this long, instead of waiting forever behind a
-// hung browser test. (A test may shorten it with EWCMS_BROWSER_LOCK_WAIT_MS.)
 const lockWaitMs = Number(process.env.EWCMS_BROWSER_LOCK_WAIT_MS) || 120000;
 
 async function takeLock() {
@@ -73,7 +56,7 @@ async function takeLock() {
       continue; // released meanwhile
     }
     if (!holder) {
-      // made, but its pid is not written yet (or its holder died before writing it)
+      // The lock directory is created before its pid file is written.
       if (age > 10000) fs.rmSync(lockDir, { recursive: true, force: true });
       await sleep(50);
       continue;
@@ -96,7 +79,6 @@ function releaseLock() {
   fs.rmSync(lockDir, { recursive: true, force: true });
 }
 
-// ---- one Chrome per run ----
 const keeperRun = process.argv[2] === '--keep-chrome' ? process.argv[3] : null;
 const runPid = keeperRun ?? (process.env.BUN_TEST_WORKER_ID ? process.ppid : process.pid);
 const runDir = path.join(os.tmpdir(), `ewcms-browser-run-${runPid}`);
@@ -150,7 +132,6 @@ async function keepChrome(run, untilGone) {
     if (!port) await sleep(100);
   }
   if (!port) {
-    // #109: tell the waiting file at once, with the reason
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'error'), startError ?? `browser did not start: ${exe}`);
     chrome.kill('SIGTERM');
@@ -174,7 +155,6 @@ async function sharedBrowser() {
   fs.mkdirSync(runDir, { recursive: true });
   const wsFile = path.join(runDir, 'ws');
   const errFile = path.join(runDir, 'error');
-  // only one file starts the keeper
   let starter = false;
   try {
     fs.writeFileSync(path.join(runDir, 'keeper'), String(process.pid), { flag: 'wx' });
@@ -184,8 +164,6 @@ async function sharedBrowser() {
     if (e.code !== 'EEXIST') throw e;
   }
   if (starter) {
-    // #118: the starter downloads the browser once when it is missing; the other files wait for
-    // the address or the error like they do now
     let downloadError;
     try {
       await ensureBrowser();
@@ -214,24 +192,19 @@ async function sharedBrowser() {
   throw new Error('the shared Chrome did not start');
 }
 
-/** Call at the top of a browser test file: takes the serial lock until the file is done. */
 export async function browserFile() {
   await takeLock();
 }
 
-/** The run's Chrome. Use browser.newContext()/newPage() and close those, never the browser. */
+/** Close the context or page, never this browser. */
 export { sharedBrowser };
 
-/**
- * The port from the dev server's "Local: http://localhost:<port>/" line, or undefined. Colour
- * codes are stripped first: on Windows, Vite colours its output even when it is piped (#115).
- */
+/** On Windows, Vite colours the Local URL even when stdout is a pipe. */
 export function portFromOutput(out) {
   const plain = out.replace(new RegExp(`${String.fromCharCode(27)}[[0-9;]*m`, 'g'), '');
   return /Local:\s+http:\/\/localhost:(\d+)\//.exec(plain)?.[1];
 }
 
-/** A port the operating system says is free, on the address the dev server listens on. */
 function freePort() {
   return new Promise((resolve, reject) => {
     const probe = net.createServer();
@@ -243,19 +216,14 @@ function freePort() {
   });
 }
 
-/**
- * Starts `ewcms dev` on `root`. Returns { url, stop }. The port comes from the OS, not from
- * `--port auto` (a scan from 5300 that every mock, shot and test server shares): two servers
- * started together both took 5300, one on 127.0.0.1 and one on ::1, so the browser reached
- * whichever answered first, and ERR_CONNECTION_REFUSED when that one had stopped (#127).
- */
+/** An OS-assigned port. `--port auto` scans from 5300, and two servers can both take it, one on 127.0.0.1 and one on ::1. */
 export async function devServer(root) {
   const port = await freePort();
   const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', String(port)], {
     cwd: repo,
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
-    env: { ...process.env, NO_COLOR: '1' }, // #115: no colour codes around the URL
+    env: { ...process.env, NO_COLOR: '1' }, // Vite colours the Local URL even when stdout is a pipe.
   });
   let out = '';
   dev.stdout.on('data', (d) => (out += d));
@@ -274,7 +242,6 @@ export async function devServer(root) {
 
 // not in the keeper process, which is no test run (bun:test's afterAll throws there)
 if (!(process.argv[1] && path.resolve(process.argv[1]) === self)) {
-  // imported by a script (editor:shot's kept Chrome, #96) there is no test run to end
   let afterAll;
   try {
     ({ afterAll } = await import('bun:test'));
@@ -302,11 +269,6 @@ if (
 )
   await keepChrome(0, process.argv[3]);
 
-/**
- * A Chrome kept alive between runs of a script (#96: editor:shot), held by the same keeper and
- * recorded in `dir` (ws: its DevTools address, keeper: the keeper's pid). It ends when `dir` is
- * removed. Returns the address to connect to.
- */
 export async function keptChrome(dir) {
   const wsFile = path.join(dir, 'ws');
   const errFile = path.join(dir, 'error');
@@ -321,7 +283,6 @@ export async function keptChrome(dir) {
       starter = true;
     } catch (e) {
       if (e.code !== 'EEXIST') throw e;
-      // a keeper that died before writing the address (killed, say): start a new one
       const pid = Number(fs.readFileSync(keeperFile, 'utf8').trim() || 0);
       if (pid && !alive(pid) && Date.now() - fs.statSync(keeperFile).mtimeMs > 1000) {
         fs.rmSync(keeperFile, { force: true });
@@ -329,7 +290,6 @@ export async function keptChrome(dir) {
       }
     }
     if (starter) {
-      // #118: download the browser once when it is missing (shots keep this Chrome, #96)
       let downloadError;
       try {
         await ensureBrowser();
@@ -360,7 +320,6 @@ export async function keptChrome(dir) {
   throw new Error('the kept Chrome did not start');
 }
 
-/** Stops the Chrome kept in `dir`, if any, and removes `dir`. */
 export async function stopKeptChrome(dir) {
   let pid;
   try {

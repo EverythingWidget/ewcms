@@ -1,5 +1,3 @@
-// A save waits for edits on their way to the store (F103): Add widget waits for the preview to
-// settle before it adds the widget, and a Ctrl+S pressed meanwhile used to find nothing to save.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -13,16 +11,16 @@ test('editsLanded waits for every edit on its way, also one started while it wai
   editComing(async () => {
     await slow;
     store.push('widget');
-    editComing(async () => store.push('follow-up')); // started by the first
+    editComing(async () => store.push('follow-up'));
   });
   let landed = false;
   const waiting = editsLanded().then(() => (landed = true));
   await new Promise((r) => setTimeout(r, 10));
-  assert.equal(landed, false); // the widget isn't in yet: the save waits
+  assert.equal(landed, false);
   release();
   await waiting;
   assert.deepEqual(store, ['widget', 'follow-up']);
-  await editsLanded(); // nothing coming: at once
+  await editsLanded();
 });
 
 test('a failed edit on its way doesn\'t block a save', async () => {
@@ -32,5 +30,4 @@ test('a failed edit on its way doesn\'t block a save', async () => {
   await editsLanded();
   await assert.rejects(failed, /render failed/);
 });
-
 

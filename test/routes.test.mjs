@@ -31,8 +31,8 @@ test('folders mirror URLs, in tree order', () => {
   const r = buildRoutes(c).routes;
   assert.equal(r.find((x) => x.path === '/404/').out, '404.html');
   assert.doesNotMatch(sitemapXml(r, ''), /404/);
-  assert.equal(r.find((x) => x.path === '/about/').page, 'about'); // built-in view
-  assert.equal(r.find((x) => x.path === '/people/').page, 'page'); // a view by id, not by name
+  assert.equal(r.find((x) => x.path === '/about/').page, 'about');
+  assert.equal(r.find((x) => x.path === '/people/').page, 'page');
   assert.equal(r.find((x) => x.path === '/people/whatever/').page, 'page');
   assert.equal(r.find((x) => x.path === '/people/whatever/').title, 'Whatever | Site');
 });
@@ -61,7 +61,7 @@ test('[param] template: a page per item, at its id', () => {
   assert.equal(noor.page, 'album');
   assert.equal(noor.template, pageFile('people/[person]', c));
   assert.equal(noor.section, 'People');
-  assert.ok(!('nextPath' in noor)); // no next link (it comes back as a widget)
+  assert.ok(!('nextPath' in noor));
   assert.equal(noor.title, 'Noor | People | Site');
   assert.equal(
     itemHref({ ...c, routes: r }, 'people', c.sources.people[1]),
@@ -120,7 +120,7 @@ test('missing, invalid and duplicate ids warn and get no page', () => {
 });
 
 test('content file names', () => {
-  assert.ok(isContentFile('pages/pag-k3x9.json')); // a page is pages/<its id>.json
+  assert.ok(isContentFile('pages/pag-k3x9.json'));
   assert.ok(!isContentFile('pages/a/b/index.json'));
   assert.ok(!isContentFile('pages/about.json'));
   assert.ok(!isContentFile('sources/a/b.json'));
@@ -165,7 +165,6 @@ test('an item without an id says so', () => {
   ]);
 });
 
-/** People, and a shoots source whose items name their person (by id) and a year. */
 const nested = (extra = {}) =>
   content({
     people: { title: 'People' },
@@ -210,7 +209,6 @@ test('nested [param] folders: a page per outer page and matching item, named par
       ['people', '/people/'],
       ['people/[person]', '/people/noor/'],
       ['people/[person]', '/people/daan/'],
-      // keyed by year: one page per value (its first item), only the person's items
       ['people/[person]/[year]', '/people/noor/2024/'],
       ['people/[person]/[year]', '/people/daan/2025/'],
     ],
@@ -219,7 +217,7 @@ test('nested [param] folders: a page per outer page and matching item, named par
   assert.deepEqual(year.params, { person: 'noor', year: '2024' });
   assert.equal(year.album.id, 'sec-1');
   assert.equal(year.parent, '/people/noor/');
-  assert.equal(year.section, 'Noor'); // its outer page's name
+  assert.equal(year.section, 'Noor');
   assert.equal(year.template, pageFile('people/[person]/[year]', nested()));
   assert.equal(pathOfId('people/[person]/[year]'), '/people/[person]/[year]/');
   assert.equal(pathOfId('people/[person]'), '/people/[person]/');
@@ -229,7 +227,7 @@ test('nested [param] folders: a fixed page wins, and gets no pages under it', ()
   const r = buildRoutes(nested({ 'people/daan': { title: 'Mine' } })).routes;
   assert.deepEqual(
     r.filter((x) => x.id === 'people/[person]/[year]').map((x) => x.path),
-    ['/people/noor/2024/'], // daan is a fixed page: no items under it
+    ['/people/noor/2024/'],
   );
 });
 
@@ -240,7 +238,6 @@ test('nested [param] folders: Any or a missing property on the main widget build
     return { 'people/[person]/[year]': p };
   };
   const years = (c) => c.routes.filter((x) => x.id === 'people/[person]/[year]');
-  // [person] on Any: every shoot under every person, the same page twice: no pages
   const any = buildRoutes(nested(inner([{ param: 'year', property: 'year' }])));
   assert.deepEqual(years(any), []);
   assert.match(any.warnings.join('\n'), /No pages are built: \[person\] needs a property to match/);
@@ -254,7 +251,6 @@ test('nested [param] folders: Any or a missing property on the main widget build
   );
   assert.deepEqual(years(missing), []);
   assert.match(missing.warnings.join('\n'), /\[year\] matches no property/);
-  // the editor still gets pages to edit it on: the rules that can match, marked unbuilt
   const ed = buildRoutes(
     nested(
       inner([
@@ -266,7 +262,6 @@ test('nested [param] folders: Any or a missing property on the main widget build
   );
   const shown = years(ed);
   assert.ok(shown.length && shown.every((x) => x.unbuilt && x.noindex));
-  // [year] matches nothing: one page per person, at its pattern, its first item
   assert.deepEqual(
     shown.map((x) => [x.path, x.album?.id]),
     [
@@ -274,7 +269,6 @@ test('nested [param] folders: Any or a missing property on the main widget build
       ['/people/daan/[year]/', 'sec-3'],
     ],
   );
-  // without a main widget: one route at its pattern, no item
   const none = nested();
   delete none.pages['people/[person]/[year]'].main;
   assert.deepEqual(years(buildRoutes(none)), []);
@@ -293,6 +287,6 @@ test('nested [param] folders: a page in one is no page; hrefs go to the item pag
   assert.equal(itemHref(ctx, 'people', c.sources.people[1]), '/people/daan/');
   assert.equal(itemHref(ctx, 'shoots', c.sources.shoots[0]), '/people/noor/2024/');
   const table = (path) => ({ version: 1, routes: { [path]: { page: 'pag-t001', source: 's' } } });
-  assert.match(checkContent('routes.json', table('/[a]/[b]/')).join(), /root/); // never at the root
+  assert.match(checkContent('routes.json', table('/[a]/[b]/')).join(), /root/);
   assert.deepEqual(checkContent('routes.json', table('/a/[b]/[c]/')), []);
 });

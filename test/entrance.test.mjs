@@ -1,4 +1,3 @@
-// Page entrance: the curtain or none per page (curtain.js, entrance-curtain.js) and its editor parts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { curtainFor, curtainMode } from '../src/client/anim/curtain.js';
@@ -20,7 +19,7 @@ test('page entrance: validation and the editor modes', () => {
   const of = (transition) =>
     checkContent(F, { version: 1, kind: 'page', id: 'pag-xxxx', transition });
   assert.deepEqual(of({ curtain: 'off' }), []);
-  assert.equal(of({ curtain: 'global', overrides: { total: 2 } }).length, 1); // no per-page timing
+  assert.equal(of({ curtain: 'global', overrides: { total: 2 } }).length, 1);
   assert.equal(of({ mode: 'custom' }).length, 1);
   assert.equal(of({ curtain: 'off', overrides: {} }).length, 1);
   const store = createStore();

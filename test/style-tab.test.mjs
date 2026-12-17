@@ -1,6 +1,3 @@
-// The page's Style tab (its own palette) and the Header's Style tab (its height in grid rows):
-// the content format, ewcms check, the render (nothing when unset: a site renders as before),
-// the client and the editor's preview taking them in place, and the panels.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -55,7 +52,6 @@ test('ewcms check: a page palette and the header rows', () => {
     checkContent('pages/pag-home.json', { ...page, palette: ['#fff'] }).join(''),
     /"palette"/,
   );
-  // the header: whole rows from 1 to the max
   const header = { version: 1, header: [] };
   assert.deepEqual(checkContent(HEADER, { ...header, rows: 8, rowsPhone: 11 }), []);
   assert.equal(MAX_HEADER_ROWS, 30);
@@ -72,23 +68,17 @@ const D8 = ':root:root { --header-h: calc(8 * var(--grid-row)); }';
 const PHONE11 = '@media (width <= 760px) { :root:root { --header-h: calc(11 * var(--grid-row)); } }';
 
 test('#79: the header rows: --header-h always in grid rows; none set: 8 on desktop, 11 on phone', () => {
-  // no rows: the defaults, 8 on desktop and 11 on phone
   assert.equal(headerRowsCss({}), `${D8} ${PHONE11}`);
   assert.equal(headerRowsCss(undefined), `${D8} ${PHONE11}`);
-  // only the phone's: desktop still 8
   assert.equal(headerRowsCss({ rowsPhone: 11 }), `${D8} ${PHONE11}`);
   assert.equal(headerRowsCss({ rowsPhone: 14 }), `${D8} @media (width <= 760px) { :root:root { --header-h: calc(14 * var(--grid-row)); } }`);
-  // only desktop's: phone still 11
   assert.deepEqual(headerRowsOf({ rows: 8 }), { rows: 8, rowsPhone: 11 });
   assert.equal(headerRowsCss({ rows: 6 }), `:root:root { --header-h: calc(6 * var(--grid-row)); } ${PHONE11}`);
-  // both set the same: one rule for both
   assert.equal(headerRowsCss({ rows: 8, rowsPhone: 8 }), D8);
   assert.equal(
     headerRowsCss({ rows: 8, rowsPhone: 11 }),
     ':root:root { --header-h: calc(8 * var(--grid-row)); } @media (width <= 760px) { :root:root { --header-h: calc(11 * var(--grid-row)); } }',
   );
-  // the phone breakpoint is $bp-sm; --grid-row is a contained section's cell
-  // the same row, px (the Header's Style tab): 1440 with 96 contained columns, a 390 phone
   assert.equal(gridRowPx(1440, 96), 9.6);
   assert.equal(Math.round(gridRowPx(390, 96, true) * 100) / 100, 5.97);
 });
@@ -126,7 +116,7 @@ test("the client: the view's palette on <html> on every page change, the head's 
   const st = document.documentElement.style;
   assert.equal(st.getPropertyValue('--palette-2'), '#2a241e');
   assert.equal(st.getPropertyValue('--palette-5'), '#ffffff');
-  applyPalette('', document); // a page without one: the site's again
+  applyPalette('', document);
   assert.equal(st.getPropertyValue('--palette-2'), '');
   assert.equal(st.getPropertyValue('--palette-5'), '');
 });
@@ -137,7 +127,7 @@ test("the editor's preview: a page's palette and the header's rows in place, no 
   );
   applyPagePalette(document, { palette: OWN });
   const view = document.querySelector('[data-router-view]');
-  assert.equal(view.dataset.palette, ',#2a241e,,,'); // a remount (layout-sync) reads the same
+  assert.equal(view.dataset.palette, ',#2a241e,,,');
   assert.equal(document.documentElement.style.getPropertyValue('--palette-2'), '#2a241e');
   applyPagePalette(document, {});
   assert.equal(view.dataset.palette, undefined);
@@ -147,21 +137,17 @@ test("the editor's preview: a page's palette and the header's rows in place, no 
     document.getElementById('header-rows').textContent,
     /calc\(8 \* var\(--grid-row\)\)/,
   );
-  applyHeaderRows(document, {}); // no rows: back to the defaults, 8 and 11
+  applyHeaderRows(document, {});
   assert.equal(document.getElementById('header-rows').textContent, `${D8} ${PHONE11}`);
-  // header.json: a rows edit doesn't reload the preview, a menu edit does
   const a = { [HEADER]: { header: [{ label: 'A' }] } };
   assert.equal(
     headerKey(a),
     headerKey({ [HEADER]: { header: [{ label: 'A' }], rows: 8, rowsPhone: 9 } }),
   );
-  // a label's text is typed into the preview ([data-edit]); a label that comes or goes reloads
   assert.equal(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'B' }] } }));
   assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: '' }] } }));
   assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'A', page: '/x/' }] } }));
   assert.equal(needsReload([HEADER], { header: false }), false);
   assert.equal(needsReload([HEADER]), true);
-  // (the editor reloads the preview for a label that comes or goes, not for one typed:
-  // preview-sync.test.mjs)
 });
 

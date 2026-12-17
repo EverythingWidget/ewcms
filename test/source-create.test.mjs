@@ -1,6 +1,3 @@
-// Creating a source in the editor, and its Properties tab (issue #42): a New source is two files
-// and asks only for a name; properties are added, removed (asking first when they hold data) and
-// their keys are fixed; an item's id is its one key and renaming it moves every reference.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -53,7 +50,6 @@ test('New source: a name makes the items file and a schema that starts with a Ti
   assert.equal(schema.properties[0].required, true);
   assert.ok(sourceIds(files).includes('treatments'));
   assert.deepEqual(checkContent('sources/treatments.schema.json', schema), []);
-  // the site still loads, with the empty source
   assert.deepEqual(loadContent(root).sources.treatments, []);
 });
 
@@ -155,7 +151,6 @@ test('renaming an item id: links, widgets showing it and matching values all fol
   assert.equal(store.current['pages/pag-test.json'].sections[0].widgets[0].source.id, 'noor');
 });
 
-// The Sources window, mounted: its Properties tab and Add property, Remove (asks when there is data)
 async function sourcesWindow() {
   const root = copyOfSite();
   const store = createStore();
@@ -229,11 +224,9 @@ test('the Properties tab: Add property shows the key before it is fixed, adds it
     w.type(label, 'Opening hours');
     assert.match(w.q('form[aria-label="Add property"]').textContent, /openingHours/);
     w.submit(w.q('form[aria-label="Add property"]'));
-    // the list shows it at once (a regression: the list stayed as it was until the window reopened)
     assert.deepEqual(w.names(), [...before, 'Opening hours']);
     const added = w.live.schema('sources/people.json').properties.at(-1);
     assert.deepEqual(added, { key: 'openingHours', label: 'Opening hours', type: 'text' });
-    // its key is fixed: shown, not an input
     assert.match(w.q('.sources-dialog__detail').textContent, /openingHours/);
     assert.equal(
       [...w.q('.sources-dialog__detail').querySelectorAll('input')].some((i) => i.value === 'openingHours'),
@@ -266,7 +259,7 @@ test('Remove property: a property with data asks first (Cancel keeps it); an emp
       w.q('.confirm').textContent.replace(/\s+/g, ' '),
       /\d+ items have a Location\. Remove it and its values\?/,
     );
-    await settle(); // focus goes there after a tick
+    await settle();
     assert.equal(document.activeElement.textContent.trim(), 'Cancel', 'focus starts on Cancel');
     w.click(w.byText('.confirm button', 'Cancel'));
     assert.ok(schemaKeys().includes('location'));
@@ -276,7 +269,6 @@ test('Remove property: a property with data asks first (Cancel keeps it); an emp
     w.click(w.byText('.confirm button', 'Remove'));
     assert.ok(!schemaKeys().includes('location'));
     assert.ok(w.store.current['sources/people.json'].items.every((p) => !('location' in p)));
-    // a property no item holds goes without asking
     w.click(w.byText('button', 'Add'));
     w.type(w.q('form[aria-label="Add property"] input'), 'Empty one');
     w.submit(w.q('form[aria-label="Add property"]'));
@@ -296,7 +288,6 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
     const items = () => w.store.current[FILE].items;
     const PAGE = Object.keys(w.store.current).find((f) => f.startsWith('pages/'));
     const [first, second] = items();
-    // a page that links to the first person, and a widget that shows it
     w.store.set(
       PAGE,
       '/sections',
@@ -327,7 +318,6 @@ test('an item id in the Sources window: a taken id is refused; a new one moves t
     const widgets = w.store.current[PAGE].sections[0].widgets;
     assert.equal(widgets[0].config.link.item.id, 'first-renamed');
     assert.equal(widgets[1].source.id, 'first-renamed');
-    // one undo takes the id and its links back together
     w.store.undo();
     assert.equal(items()[0].id, first.id);
     assert.equal(w.store.current[PAGE].sections[0].widgets[0].config.link.item.id, first.id);

@@ -1,5 +1,3 @@
-// #92: the editor's components live in area folders under src/editor/svelte/. Nothing sits loose
-// in that folder, every dialog is in dialogs/, and a generic control imports no editor area.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';

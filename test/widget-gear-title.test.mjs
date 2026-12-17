@@ -1,5 +1,3 @@
-// #144: the gear on a single selected widget says "Widget settings" on hover (it opens the widget
-// pop-up); the section's own gear keeps "Section settings". The real toolbar mounted (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';

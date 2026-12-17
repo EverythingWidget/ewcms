@@ -1,9 +1,3 @@
-// Single-source guards: each editor building block is written in one place. Outside its owner no
-// component (and not editor.scss) writes its markup, its styles or a second copy of its behaviour.
-// One table of rules, scanned over every .svelte file under src/editor/svelte (all area folders),
-// then the guards that need their own scan: raw <button>s, button looks, raw durations and
-// opacities, row-action colours, switch names. A scan that finds no file fails, so a moved folder
-// cannot turn a guard into a pass that checks nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -27,9 +21,6 @@ test('the scan sees the editor components, in every area folder', () => {
   assert.ok(folders.size >= 10, `only ${folders.size} area folders: ${[...folders].join(', ')}`);
 });
 
-// owners: the files that may write it. in: scan only these files. markup / style / raw: patterns
-// that must not match outside the owners (markup and style are the file's template and <style>
-// block, raw the whole file); scss: patterns that must not match editor.scss.
 const RULES = [
   {
     name: 'the busy spinner is drawn by BusyIndicator only',
@@ -79,7 +70,6 @@ const RULES = [
   {
     name: 'no component styles a Field label row of its own',
     owners: ['fields/Field.svelte'],
-    // (the Scroll backdrop's off state only dims its labels' colour)
     style: [/\.field(?:__label|__lead|__name)?\s*[{,]/],
     prepare: (css) => css.replace(/\.scroll-backdrop--off :global\([^{]*\{/g, ''),
   },
@@ -238,10 +228,8 @@ test('every <Switch> has a name: a label or labelledby', () => {
   assert.ok(seen >= 6, `only ${seen} <Switch> found: the pattern broke`);
 });
 
-// Raw <button>: only inside another control, each file with a reason.
 {
 const DIR = 'src/editor/svelte';
-// file → why a raw <button> is allowed there
 const RAW_BUTTON_ALLOW = {
   'controls/Button.svelte': 'the primitive: its root is the native button',
   'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
@@ -302,11 +290,7 @@ test('every raw <button> is inside an allowlisted control, each with a reason', 
 });
 }
 
-// Button looks (fill, colour, border, radius, height, font) are written in Button.svelte only.
 {
-// Styles outside Button.svelte that reach a .button but are not a button look: row reveal
-// (the row's buttons fade in with the row, shared with its grip) and focus rings of a row box.
-// file → selector fragment → why
 function walkFiles(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
@@ -341,9 +325,6 @@ const LOOK_ALLOW = {
 
 
 test('no hand-written button look outside Button.svelte', () => {
-  // placement (margin, flex, position, align, width) may live with the caller; a look
-  // (fill, text color, border, shadow, radius, height, opacity, font) belongs to Button.
-  // Also a raw `button {` rule (a hand-written pill the .button scan missed).
   const look =
     /(?:^|[\s;{])(background(?:-color)?|color|border(?:-[a-z]+)?|box-shadow|border-radius|height|min-height|opacity|font(?:-[a-z]+)?|text-transform|letter-spacing|padding(?:-[a-z]+)?)\s*:/;
   const isBtn = (sel) =>
@@ -357,7 +338,6 @@ test('no hand-written button look outside Button.svelte', () => {
     if (p.endsWith('.scss') || p.endsWith('.css')) styles.push(s);
     for (const css of styles) {
       const clean = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-      // innermost blocks only: a selector list is the text between the previous brace and this one
       for (const m of clean.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
         const selectors = m[1]
           .split(',')
@@ -380,7 +360,6 @@ test('no hand-written button look outside Button.svelte', () => {
 });
 }
 
-// Raw opacity values in the editor styles are 0, 1, --o-disabled or --o-dim.
 {
 const read = (f) => readFileSync(f, 'utf8');
 
@@ -403,7 +382,6 @@ function styleOf(src, file) {
 
 const ALLOWED = new Set(['0', '1', 'var(--o-disabled)', 'var(--o-dim)']);
 
-// file, a fragment of the innermost selector, the value, why
 const ALLOW = [];
 
 const PROP = /(?:^|[\s;{])opacity\s*:\s*([^;}]+)/g;
@@ -440,7 +418,6 @@ test('no raw opacity in src/editor svelte/scss other than 0, 1, --o-disabled or 
 });
 }
 
-// Durations in the editor styles and motion code are the --dur-* tokens.
 {
 
 const read = (f) => readFileSync(f, 'utf8');
@@ -453,7 +430,6 @@ function files(dir, ext) {
   });
 }
 
-/** Strip // and /* * / comments so a tick-mark comment's 0.5s is not a hit. */
 function noComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 }
@@ -476,7 +452,6 @@ test('no raw <n>s duration in a transition or animation in src/editor svelte/scs
 });
 
 test('no raw duration in the editor motion code (GSAP: duration: 0.35)', () => {
-  // WidgetMotion's GSAP is GSAP's own default for the site's animations, not editor chrome motion
   const SITE_ANIMATION_DEFAULTS = ['src/editor/svelte/widgets/WidgetMotion.svelte'];
   const hits = [];
   for (const f of files('src/editor', /\.(js|svelte)$/)) {
@@ -489,7 +464,6 @@ test('no raw duration in the editor motion code (GSAP: duration: 0.35)', () => {
 });
 }
 
-// A list row's action buttons rest faint through the row-actions mixin; no copy of its colour.
 {
 test('no hand-written row-action button color outside the mixin', () => {
   const files = [
@@ -531,15 +505,12 @@ test('re-render decisions live in renderOnChange only: no editor file renders a 
   assert.ok(editor.length > 100, `only ${editor.length} editor files scanned`);
   for (const f of editor) {
     const src = noComments(read(f));
-    // no hand-written field list: a render is decided by renderKeyOf (widgets/index.js)
     if (f !== 'src/editor/layout-sync.js')
       assert.doesNotMatch(src, /\bkindOf\b|\brenderKeyOf\b/, f);
   }
-  // the widgets' own render keys are the one list: layout-sync asks for them, nothing else does
   const sync = noComments(read('src/editor/layout-sync.js'));
   assert.match(sync, /renderKeyOf\(widget\)/);
   assert.doesNotMatch(sync, /widget\.(label|title|src|caption|body|fields|images)\b/);
-  // a field is never named in a render call anywhere in the editor
   for (const f of editor)
     assert.doesNotMatch(read(f), /renderSections\([^)]*(label|src|href|url|caption|title)\b/, f);
 });
@@ -557,8 +528,6 @@ test('no selection or hover field is written outside ui.svelte.js', () => {
   for (const f of files) assert.doesNotMatch(read(`src/editor/${f}`).replace(kept, ''), write, f);
 });
 
-// Files that must not contain a pattern: each rule scans a folder (or named files) and fails on an
-// empty scan, so a moved folder cannot turn it into a pass that checks nothing.
 const WIDGET_NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type).join('|');
 const WIDGET_NAME_CHECK = new RegExp(
   `(===|!==)\\s*'(${WIDGET_NAMES})'|'(${WIDGET_NAMES})'\\s*(===|!==)|\\[\\s*'(${WIDGET_NAMES})'\\s*,[^\\]]*\\]\\s*\\.includes`,
@@ -644,7 +613,6 @@ test('the publish and template dialogs reach the data layer through data/index.j
     assert.match(read(f), /import \{ dataLayer \} from '(\.\.?\/)+data\/index\.js'/, f);
 });
 
-// Files that alone hold a pattern: the scan must find exactly them.
 const ONLY_IN = [
   {
     name: 'the handles, size tag, drag and grid lines exist once, in the overlay (the menu has no copy)',

@@ -1,6 +1,3 @@
-// #145: one keystroke on a long page copies the page file a small fixed number of times (live
-// shares one copy of a file per version), and a text-only edit doesn't rebuild the routes for the
-// page curtains. Counts copies and route builds, not time.
 import { test, mock } from 'bun:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -66,8 +63,6 @@ test('one keystroke on a 40-section page: the sections list and its cards copy t
   const store = createStore();
   store.load({ [F]: page() });
   const live = createLive(store);
-  // what SectionsList reads, then what each of the 40 cards reads when not given its section,
-  // and the list and cards again as other panels do
   const n = copiesOf(store.current[F], () => {
     store.set(F, '/sections/3/widgets/0/body/0/text/0/t', 'Typed');
     const sections = live.current(F).sections;

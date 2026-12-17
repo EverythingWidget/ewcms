@@ -1,15 +1,9 @@
-// #104: one rows engine. flowSections (src/client/modules/flow-sections.js) is what the page's
-// rows module runs on the live page and what the editor runs on its hidden copy of the preview, so
-// both views' rows come out of the same function. linkedom has no layout: the measures (widths and
-// heights) are given, the engine's rules are the real ones.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { flowSections } from '../src/client/modules/flow-sections.js';
 import { COLS, MCOLS } from '../src/render/layout/grid.js';
 
-// a page: section "main" (a leader, a follower 2 rows below it, a fixed-rows widget), and a
-// hidden section with rows left over from before it was hidden
 function page({ heights, width = 1200 }) {
   const { window, document } = parseHTML(`<!doctype html><html><body>
     <section class="sec" id="main" style="--rows:30; --mrows:40">
@@ -22,7 +16,7 @@ function page({ heights, width = 1200 }) {
   for (const el of document.querySelectorAll('[data-widget]'))
     {
     el.getBoundingClientRect = () => ({ height: heights[el.dataset.widget] ?? 0 });
-    el.scrollHeight = el.clientHeight = 0; // nothing spills out of its box
+    el.scrollHeight = el.clientHeight = 0;
   }
   window.getComputedStyle = () => ({
     width: `${width}px`,
@@ -49,7 +43,7 @@ test('desktop: auto widgets take the rows their content measures, a linked one s
   const doc = page({ heights: { lead: cell * 9 - 1, next: cell * 3 - 1, fixed: 500 } });
   flowSections(doc, false);
   assert.deepEqual(at(doc, 'lead'), [1, 9]);
-  assert.deepEqual(at(doc, 'next'), [1 + 9 + 2, 3]); // below row 9, gap 2
+  assert.deepEqual(at(doc, 'next'), [1 + 9 + 2, 3]);
   assert.deepEqual(at(doc, 'fixed'), [1, 6], 'fixed rows keep their rows');
   assert.ok(Number(doc.getElementById('main').style.getPropertyValue('--frows')) >= 14, 'the section is as tall as its rows');
 });
@@ -74,14 +68,12 @@ test('a hidden section loses the rows it had; the visible one is flowed', () => 
 test('text spilling out of a fixed-rows widget makes its section reach down to it, the widget keeps its rows', () => {
   const doc = page({ heights: { lead: 50, next: 50, fixed: 60 } });
   const fixed = doc.querySelector('[data-widget="fixed"]');
-  fixed.scrollHeight = 800; // 80 rows of 10px of text in a 60px box
+  fixed.scrollHeight = 800;
   flowSections(doc, false);
   assert.deepEqual(at(doc, 'fixed'), [1, 6]);
   assert.equal(Number(doc.getElementById('main').style.getPropertyValue('--frows')), 80);
 });
 
-// #126: a Custom height is a minimum, like Third/Half/Full: at least rows.min rows, more when its
-// content needs more. Its widgets stay placed from the top.
 function customPage({ min, spill = 0, textRows = 6 }) {
   const { window, document } = parseHTML(`<!doctype html><html><body>
     <section class="sec" id="custom" style="--rows:${min}; --mrows:${min}; --minrows:${min}; --mminrows:${min}">
@@ -93,7 +85,7 @@ function customPage({ min, spill = 0, textRows = 6 }) {
   for (const el of document.querySelectorAll('[data-widget]')) {
     el.getBoundingClientRect = () => ({ height: textRows * cell });
     Object.defineProperty(el, 'clientHeight', { value: textRows * cell, configurable: true });
-    el.scrollHeight = (spill || textRows) * cell; // text longer than its rows spills out
+    el.scrollHeight = (spill || textRows) * cell;
   }
   window.getComputedStyle = () => ({
     width: '1200px',

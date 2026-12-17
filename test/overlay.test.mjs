@@ -1,4 +1,3 @@
-// The preview overlay: boxes around what shows, the edge handles and drags.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxOf } from '../src/render/layout/geometry.js';

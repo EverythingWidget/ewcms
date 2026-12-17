@@ -1,5 +1,3 @@
-// A shot of a page that never sets its ready flag fails with what the page did, instead of waiting
-// forever; a page that is still loading is waited for however long that takes (scripts/shot.mjs).
 import { afterAll, setDefaultTimeout, test } from 'bun:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -12,9 +10,7 @@ setDefaultTimeout(60000);
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const page = (script) => `<!doctype html><div id="editor"></div><script>${script}</script>`;
 const pages = {
-  // an error, a missing file, and no ready flag
   '/stuck': page(`console.error('boom'); fetch('/missing.js');`),
-  // still loading for 1.5 s (three times the idle limit), then ready
   '/slow': page(
     `fetch('/slow-part').then(() => document.getElementById('editor').setAttribute('data-ready', 'ok'))`,
   ),

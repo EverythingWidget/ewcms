@@ -1,7 +1,3 @@
-// Editor help behind (i) buttons (#136): Theme › Color, Typography and Layout and the Animations
-// area show no help text while every popover is closed, and every field of a help group is
-// described (aria-describedby) by its group's hidden text, which is in the page while closed.
-// The real panels mounted (linkedom).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
@@ -12,7 +8,6 @@ import { createStore } from '../src/editor/store.js';
 import { HELP_TEXTS, helpText } from '../src/editor/lib/help-texts.js';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 
-// ThemePanel imports the editor's settings, a module Vite provides (virtual:editor-config)
 const virtualConfig = fileURLToPath(
   new URL('../node_modules/virtual:editor-config', import.meta.url),
 );
@@ -97,7 +92,6 @@ function animations() {
   return show(AnimationsPanel, { live: live(), bridge: bridge(), actions: {} });
 }
 
-/** The text a person sees: everything but the hidden help descriptions. */
 function visibleText(target) {
   const clone = target.cloneNode(true);
   for (const h of clone.querySelectorAll('.info-help__describedby')) h.remove();
@@ -106,7 +100,6 @@ function visibleText(target) {
 
 const squash = (s) => s.replace(/\s+/g, ' ').trim();
 
-/** The controls of the field whose label is `label` (the nth one when a label repeats). */
 function controlsOf(target, label, nth = 0) {
   const fields = [...target.querySelectorAll('.field')].filter((f) => {
     const l = f.querySelector('.field__label')?.cloneNode(true);

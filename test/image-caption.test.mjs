@@ -1,4 +1,3 @@
-// The Image caption is edited in the settings popup only; image picking stays.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { image } from '../src/widgets/image/index.js';

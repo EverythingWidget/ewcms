@@ -1,4 +1,3 @@
-// The widget settings pop-up (v0.1.23): one only, swapped, closed, placed and kept in place.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPopup, anchorPos, clampPos, POP_W } from '../src/editor/widget-popup.js';
@@ -24,9 +23,7 @@ test('open, swap, close: one pop-up, its id', () => {
 
 test('placed 12px left of the panel, level with the row, inside the window', () => {
   assert.deepEqual(anchorPos(at), { left: 1028 - 12 - POP_W, top: 340 });
-  // a row near the bottom: the pop-up lifted to fit
   assert.deepEqual(anchorPos({ ...at, row: { top: 800 } }), { left: 636, top: 900 - 12 - 400 });
-  // taller than the window: from its top edge (it scrolls)
   assert.equal(anchorPos({ ...at, h: 2000 }).top, 12);
   assert.deepEqual(clampPos({ left: -50, top: -9 }, { vw: 1440, vh: 900 }), { left: 12, top: 12 });
   assert.deepEqual(clampPos({ left: 5000, top: 0 }, { vw: 1440, vh: 900 }), {
@@ -42,7 +39,7 @@ test('a dragged place is kept for the session and used for the next widget', () 
   p.drag({ left: 240.4, top: 96.6 });
   p.open('wdg-2');
   assert.deepEqual(p.place(at), { left: 240, top: 97 });
-  const again = createPopup(store); // the same tab, the editor reloaded
+  const again = createPopup(store);
   assert.deepEqual(again.place(at), { left: 240, top: 97 });
   assert.deepEqual(createPopup(mem()).place(at), { left: 636, top: 340 });
 });

@@ -1,7 +1,3 @@
-/**
- * Quote: a pull quote with its author, the example of a site's own widget (docs/widgets.md "Custom
- * widgets"). Its look: style.scss; on the page, client.js marks it seen once it scrolls in.
- */
 import { html, esc, lines } from 'ewcms/widget-api';
 
 export default {
@@ -14,7 +10,7 @@ export default {
     { key: 'author', label: 'Author', width: 'half' },
     { key: 'role', label: 'Role', width: 'half' },
   ],
-  // quote and author are written in place; a role appearing, and Size, change the HTML
+  // quote and author update in place; a role appearing, and size, change the HTML
   renderOnChange: ['quote', 'author', 'role', 'config.size'],
   config: [
     {

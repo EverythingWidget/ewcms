@@ -1,5 +1,3 @@
-// The "Screens and URLs" table in docs/editor.md: every file it names exists, every area is in
-// it, and every `at` and `dialog` it lists is one the router (#89) accepts and writes back.
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -52,7 +50,6 @@ test('every area appears in the table, and every at in it is one the router acce
     .filter(([v]) => !v.endsWith('/'));
   const ats = pairs.map(([at]) => at);
   assert.ok(ats.length >= 15, ats.join(' '));
-  // a page form names the page by its id (pag-lyos); the table's Sources and Media forms are checked by their own tests
   const content = { 'pages/pag-lyos.json': {} };
   for (const [at, form] of pairs) {
     if (!form || /^(source|media)\//.test(form)) {
@@ -61,7 +58,6 @@ test('every area appears in the table, and every at in it is one the router acce
       assert.equal(formatAt(place), at, `at=${at}`);
       continue;
     }
-    // at and form: the form is one the resolver knows, drawn under that at (#174)
     const resolved = resolveForm(form, { content });
     assert.ok(resolved, `form=${form} is not a form the resolver knows`);
     const host = hostOf(resolved);
@@ -73,7 +69,6 @@ test('every area appears in the table, and every at in it is one the router acce
     assert.equal(formatAt({ ...host, sub: '' }), at, `at=${at}&form=${form}`);
     assert.equal(formOfPlace(host, { target }), form, `at=${at}&form=${form} is written back`);
   }
-  // every panel area's own name is in the table
   for (const area of AREAS.filter((a) => opensIn(a) === 'panel'))
     assert.ok(ats.includes(area.at.name), `at=${area.at.name}`);
 });
@@ -88,7 +83,6 @@ test('every dialog in the table is one the router accepts and writes back', () =
     assert.ok(parsed, `dialog=${d} is not a dialog the router knows`);
     assert.equal(formatDialog(parsed.entry, parsed.params), d, `dialog=${d}`);
   }
-  // a dialog told only as a form (Add page, Publish) has no dialog= name
   for (const d of URL_DIALOGS.filter((d) => d.at))
     assert.ok(
       dialogs.some((v) => v.split('/')[0] === d.at),

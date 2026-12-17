@@ -1,4 +1,3 @@
-// --brand in the theme is the site's fixed brand colour; theme.js tweens --accent only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -58,7 +57,6 @@ test('theme.json: color (#rrggbb only), typography, layout; nothing else', () =>
     /"color\.scheme" must be/,
   );
   assert.deepEqual(checkTheme({ color: { scheme: 'Light Dark' } }), []);
-  // values
   assert.equal(brandOf(ok), '#cc2020');
   assert.equal(brandOf({ color: { brand: 'red' } }), '');
   assert.equal(themeColorOf(ok), '#050505');
@@ -87,10 +85,8 @@ test('the page head: theme.json brand, typography and layout in :root:root (beat
     h,
     /:root:root \{\s*--brand: #cc2020; --palette-4: #cc2020; --type-title-max: 200px; --contain: 100;\s*\}/,
   );
-  // the block's style is <style id="theme-vars"> (the editor's preview rewrites it: theme-vars.js)
   assert.match(h, /<style id="theme-vars">/);
   assert.doesNotMatch(h, /accent-init/);
-  // nothing from site.json, nothing at all without a theme.json
   const none = head(
     {
       site: { ...site, type: { title: { max: 9 } }, layout: { containedCols: 99 } },
@@ -100,9 +96,7 @@ test('the page head: theme.json brand, typography and layout in :root:root (beat
     { page: 'home' },
     '',
   );
-  // (the role colors' static style always comes: src/render/colors.js)
   assert.doesNotMatch(none.replace(/<style id="role-colors">[\s\S]*?<\/style>/, ''), /theme-vars|--brand|--type-|--contain/);
-  // the theme's stylesheet comes after this head in dev and build: :root:root wins over its :root
 });
 
 test('the page head sets --accent only for an album colour, never --site-accent (F91)', () => {
@@ -116,13 +110,11 @@ test('the page head sets --accent only for an album colour, never --site-accent 
 });
 
 test('Theme › Color: the palette replaces the Brand color field; color.brand still reads as slot 4 until a palette', () => {
-  // a site with color.brand and no palette: the preview gets it with no reload (theme-vars.js via preview-sync.js)
   const t = themeVarList({ color: { brand: '#CC2020' } });
-  assert.deepEqual(t, [['--brand', '#cc2020'], ['--palette-4', '#cc2020']]); // until a palette: slot 4 (colors.js)
+  assert.deepEqual(t, [['--brand', '#cc2020'], ['--palette-4', '#cc2020']]);
 });
 
 test('a color picker dragged: one undo step, no page pass, the style written only when it differs', () => {
-  // ThemePanel's set: one coalescing key per value, like a typed field (text:<file>#<ptr>)
   const store = createStore();
   store.load({ 'theme.json': { version: 1 } });
   const seen = [];
@@ -133,12 +125,8 @@ test('a color picker dragged: one undo step, no page pass, the style written onl
   }
   assert.equal(seen.length, 40);
   assert.ok(store.undo());
-  assert.equal(store.current['theme.json'].color?.brand, undefined); // all 40 in one step
+  assert.equal(store.current['theme.json'].color?.brand, undefined);
   assert.equal(store.canUndo(), false);
-  // (theme.json alone stops after the variables and the draft, no text or section pass:
-  // preview-sync.test.mjs)
-  // the placeholders' effect follows the typography only (a string), not every theme.json edit
-  // the preview's style: written only when its text changes
   let writes = 0;
   let text = '';
   const el = { id: 'theme-vars', get textContent() { return text; }, set textContent(v) { writes++; text = v; } };
@@ -152,8 +140,6 @@ test('a color picker dragged: one undo step, no page pass, the style written onl
 });
 
 test('color.scheme: no field any more (step 5), still put on the preview in place, no reload', () => {
-  // (theme.json applies the look, variables and the color-scheme meta, and returns: preview-sync.test.mjs)
-  // the meta is written, updated or removed, only when it differs; it sits after theme-color
   const { document } = parseHTML(
     '<!doctype html><html><head><meta name="theme-color" content="#050505" /></head><body></body></html>',
   );
@@ -173,7 +159,6 @@ test('M4: the editor puts theme.json\'s role colors on the preview in place (the
   const { parseHTML } = await import('linkedom');
   const { roleColorsCss } = await import('../src/render/colors.js');
   const theme = { roleColors: { dark: { link: '#c9a27a' } } };
-  // the style the head rendered: the same text, nothing written
   const { document } = parseHTML(
     `<!doctype html><html><head><style id="role-colors">\n      ${roleColorsCss({})}\n    </style></head><body></body></html>`,
   );
@@ -181,16 +166,13 @@ test('M4: the editor puts theme.json\'s role colors on the preview in place (the
   const before = el.textContent;
   applyRoleColors(document, {});
   assert.equal(el.textContent, before);
-  // an edit (theme.json changes in place in the editor: not the cached CSS)
   applyRoleColors(document, theme);
   assert.match(el.textContent, /\.rc-dark \{[^}]*--color-link: #c9a27a/);
   theme.roleColors.dark.link = '#333333';
   applyRoleColors(document, theme);
   assert.match(el.textContent, /\.rc-dark \{[^}]*--color-link: #333333/);
   assert.equal(document.querySelectorAll('#role-colors').length, 1);
-  // no style yet: one is made
   const bare = parseHTML('<!doctype html><html><head></head><body></body></html>').document;
   applyRoleColors(bare, theme);
   assert.match(bare.getElementById('role-colors').textContent, /--palette-1/);
-  // the whole theme is applied on a theme.json change
 });

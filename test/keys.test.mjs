@@ -1,5 +1,3 @@
-// The editor's keyboard shortcuts, all in one place (src/editor/keys.js): the editor's window
-// and the preview's forwarded keys go through one handler; no other file listens for them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +6,6 @@ import { tempDir } from './helpers/temp-dir.mjs';
 
 const src = (f) => readFileSync(new URL(`../src/editor/${f}`, import.meta.url), 'utf8');
 
-/** keys.js loaded with its imports stubbed: `calls` records what each key did. */
 async function loadKeys() {
   const code = src('keys.js').replace(/^import [\s\S]*?from '[^']+';\n/gm, '');
   const stubs = `
@@ -37,7 +34,6 @@ async function loadKeys() {
   return import(f);
 }
 
-/** A keydown as the handler sees it (target: a node that is no field). */
 function key(k, mods = {}, target = { closest: () => null }) {
   const e = { key: k, target, defaultPrevented: false, ...mods };
   e.preventDefault = () => (e.defaultPrevented = true);
@@ -74,8 +70,7 @@ test('keys: Delete removes the selected link (here or in the preview), then noth
   onKey(e);
   assert.equal(deleted, 1);
   assert.ok(e.defaultPrevented);
-  assert.deepEqual(calls, []); // the widgets stay
-  // typing in a field: the field's own Delete
+  assert.deepEqual(calls, []);
   onKey(key('Delete', {}, { closest: () => ({}) }));
   assert.equal(deleted, 1);
 });
@@ -96,7 +91,6 @@ test('keys: Esc closes the dialog in front, else drops the selection; a Header s
   Object.assign(ui, { widget: 'wdg-1', picked: { el: {} } });
   onKey(key('Escape'));
   assert.deepEqual(calls.splice(0), [['pick', null], ['deselect']]);
-  // browse clicks: the pick only
   state.clicks = 'visitor';
   onKey(key('Escape'));
   assert.deepEqual(calls.splice(0), [['pick', null]]);

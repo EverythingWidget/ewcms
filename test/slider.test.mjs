@@ -1,5 +1,3 @@
-// The shared Slider field (Slider.svelte, a Field of type="slider"): its numbers (svelte/controls/slider.js),
-// and the docs entry (the no-hand-written-slider guard is in single-source.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,7 +19,6 @@ test('a value snaps to its step and stays in its range', () => {
   assert.equal(snap(-5, shade), 0);
   assert.equal(snap(140, shade), 100);
   assert.equal(snap('x', shade), 0);
-  // steps from min, decimals of the step (no float noise)
   assert.equal(snap(0.33, { min: 0, max: 4, step: 0.05 }), 0.35);
   assert.equal(snap(7, { min: 5, max: 100, step: 2 }), 7);
   assert.equal(decimalsOf(0.005), 3);
@@ -34,7 +31,6 @@ test('the fill and the pointer: the handle stays inside the track', () => {
   assert.equal(shareOf(50, shade), 0.5);
   assert.equal(shareOf(150, shade), 1);
   assert.equal(shareOf(5, { min: 5, max: 5 }), 0);
-  // a 216px track, 8px edges: 200px of travel
   assert.equal(valueAt(8, 216, shade), 0);
   assert.equal(valueAt(0, 216, shade), 0);
   assert.equal(valueAt(108, 216, shade), 50);

@@ -1,12 +1,6 @@
 import { LANG_SITE, SITE, SITE_TEXT_KEYS, pathOfId } from '../../src/render/files.js';
 import { ROUTE_SOURCE } from '../../scripts/test-layout.mjs';
 
-/**
- * Content files with pages at their addresses: routed({ home: page, 'people/[person]': page,
- * 'site.json': … }) gives the files (names ending in .json) plus routes.json and
- * pages/<page id>.json for the pages (keyed by page id; one without an id gets one). site.json's
- * text keys (name, title, ...) go in the language's site.json ("lang/site.json"), as on disk.
- */
 export function routed(entries, rest = {}, redirects = []) {
   const files = { ...rest };
   const routes = {};

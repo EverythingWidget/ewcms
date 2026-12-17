@@ -1,5 +1,3 @@
-// #173 Part 2: the open form path (ui.form) keeps the selected tab, the one session key formTab
-// remembers it, and on reload an explicit form path in the address wins over the session.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
@@ -84,7 +82,6 @@ async function mountForm(schema) {
   };
 }
 
-// the state module a loaded Form.svelte imports
 const state = () => loadModule('state/ui.svelte.js');
 const settled = async (f) => {
   f.flushSync();
@@ -146,7 +143,6 @@ test('a form with one tab puts its bare id in ui.form, with no tab segment', asy
   plain.done();
 });
 
-// reload, as persist-url.test.mjs drives it
 const routes = { '/x/': { pid: 'pag-xxxx' } };
 const live = {
   files: {
@@ -185,7 +181,6 @@ function browser(href) {
 
 test('a reload restores the form from the one session key formTab; an explicit form path wins over it', async () => {
   const { restoreUi, restorePlace } = await import('../src/editor/svelte/state/persist.js');
-  // persist.js imports the source rune module (compiled by the test preload), its own instance
   const { ui, setForm } = await import('../src/editor/svelte/state/ui.svelte.js');
   const bridge = {
     path: () => '/x/',
@@ -193,7 +188,6 @@ test('a reload restores the form from the one session key formTab; an explicit f
     doc: { querySelector: () => null },
   };
 
-  // the session survives the reload: write it after the browser's storage is in place
   browser('/x/?edit&at=page');
   setForm('wdg-ab7l/layout');
   ui.form = '';

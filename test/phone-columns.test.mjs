@@ -1,4 +1,3 @@
-// A List's phone columns (config.phoneColumns: the Columns row per layout, the editor's phone view).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';

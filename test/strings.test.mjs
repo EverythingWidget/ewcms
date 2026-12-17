@@ -1,5 +1,3 @@
-// UI text (src/render/strings.js): core English defaults under the site's strings.json, and the
-// site settings the shell and head take: lang, themeColor, entityType, the editor's title.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CORE_STRINGS, stringsOf, t } from '../src/render/strings.js';
@@ -53,9 +51,9 @@ test('site.json lang and theme.json themeColor and scheme reach the shell, entit
   const theme = { color: { themeColor: '#123456', scheme: 'light' } };
   const r = renderRoute(route, { ...base, site, theme });
   assert.equal(r.lang, 'nl');
-  assert.equal(r.themeColor, '#123456'); // theme.json's; site.json's is a leftover, ignored
+  assert.equal(r.themeColor, '#123456');
   assert.equal(r.scheme, 'light');
-  assert.equal(renderRoute(route, { ...base, site }).themeColor, ''); // none: the shell's own
+  assert.equal(renderRoute(route, { ...base, site }).themeColor, '');
   assert.equal(renderRoute(route, { ...base, site }).scheme, '');
   assert.match(r.head, /"@type":"Organization"/);
   assert.match(renderRoute(route, base).head, /"@type":"Person"/, 'the default');

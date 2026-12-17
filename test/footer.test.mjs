@@ -21,7 +21,6 @@ test("footer.json: only sections (no kind), checked like a page's; a page keeps 
   const s = newSection(taken, [newWidget('text', taken)]);
   const twice = checkContent(FOOTER, { version: 1, sections: [s, { ...s }] });
   assert.ok(twice.includes(`the id "${s.id}" is used twice`));
-  // the footer is the site shell, not a kind of document: a "kind" is left out (old "part" too)
   for (const kind of ['part', 'page', 'footer'])
     assert.match(
       checkContent(FOOTER, { version: 1, kind, sections: [] }).join(),
@@ -29,7 +28,6 @@ test("footer.json: only sections (no kind), checked like a page's; a page keeps 
     );
   const page = { version: 1, kind: 'part', id: 'pag-t300', sections: [] };
   assert.match(checkContent('pages/pag-xpage.json', page).join(), /"kind" must be "page"/);
-  // no footer file: an empty footer
   assert.deepEqual(contentFromFiles({}).footer, { sections: [] });
 });
 
@@ -43,7 +41,6 @@ test('footer: shipped empty, rendered under every page, outside the view', () =>
     assert.match(body, /data-page-file="footer\.json"><\/footer>/);
     assert.doesNotMatch(body, /Let's make|footer__cta|data-to-top/);
   }
-  // public: no editor markers
   const [home] = render.getRoutes(content);
   assert.doesNotMatch(render.renderRoute(home, content).body, /data-page-file="settings/);
 });
@@ -68,7 +65,6 @@ test('footer: its sections render on every page, and the editor renders them on 
     assert.equal(r.error, undefined, path);
     assert.match(r.html[s.id], /Say hello/);
   }
-  // another page's file still only renders on its page
   const about = { ...content.pages.about };
   const bad = editorRender(SITE_A, {
     path: '/',
@@ -113,7 +109,6 @@ test("the guide's phone footer fix: two desktop columns of buttons stay in order
         return list.find((w) => w.id === id).label;
       });
   assert.deepEqual(labels(widgets), ['Afspraak maken', 'Mail ons', 'Book a visit', 'Email us']);
-  // the same buttons without their phone layouts interleave
   const bare = widgets.map((w) => ({ ...w, layout: { base: w.layout.base } }));
   assert.deepEqual(labels(bare), ['Afspraak maken', 'Book a visit', 'Mail ons', 'Email us']);
 });

@@ -1,4 +1,3 @@
-// One name per thing in the editor's labels, read from the labels the real components show.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';

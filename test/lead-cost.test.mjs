@@ -1,6 +1,3 @@
-// #145: on a published page, a widget's data-lead (another widget of its section follows it) comes
-// from each widget's links read once per section, so the link lookups grow in a straight line
-// with the widget count. Counted, not timed.
 import { test, mock } from 'bun:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';

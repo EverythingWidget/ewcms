@@ -1,8 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
-// #100: the Layout tab's Position (Column and Row) types a widget's exact place in the preview.
-// The rules (unlink on a typed row, followers, Phone view, Undo, the column limit) are in
-// test/place-at-100.test.mjs; this one check needs a browser: typing Column and Row shows the
-// widget there in the preview.
 /* global getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +17,6 @@ after(() => {
 
 const frameOf = (p) => p.frames().find((f) => f.url().includes('draft='));
 
-// where a widget shows in the preview: its column and its shown row
 const place = (p, id) =>
   frameOf(p).$eval('[data-widget="' + id + '"]', (e) => {
     const s = getComputedStyle(e);
@@ -31,8 +26,6 @@ const place = (p, id) =>
     };
   });
 
-// read the place until it is the one wanted: the preview redraws after an edit, and may swap its
-// page while it does (a read in between fails and is read again)
 async function showsAt(p, id, want) {
   let last;
   const end = Date.now() + 15000;

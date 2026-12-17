@@ -1,12 +1,9 @@
-// The CSS the editor injects into the preview (overlay.js's Shadow DOM, preview-runtime.js's <style>)
-// gets the editor's 4px-grid and text-colour rules too: Stylelint can't see it inside JS.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import stylelint from 'stylelint';
 import local from '../scripts/stylelint-editor-rules.mjs';
 
-// a widget's border width: a label or box lines up with a 1.5px or 2px border on purpose
 const BORDER = /left: -(1\.5|2)px/g;
 
 function cssOf(file, name) {

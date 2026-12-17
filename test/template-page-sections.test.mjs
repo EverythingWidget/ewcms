@@ -1,6 +1,3 @@
-// A [param] page opened in the editor (#34): the Sections list and a click on a widget in the
-// preview both go by the preview's data-page-file (targetFile, src/editor/layout-sync.js), so it
-// must be the [param] page's own file, not its source's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -24,7 +21,6 @@ test('a [param] page in the editor lists its sections, and its preview widgets a
   const { body } = renderRoute(route, content, { editable: true, unbuilt: true });
   const { document } = parseHTML(`<body>${body}</body>`);
 
-  // the editor's target after opening the page from the list or following the preview
   const target = { kind: 'page', template: ID, path: `/${ID}` };
   const file = targetFile(target, document);
   assert.equal(file, FILE);
@@ -38,7 +34,6 @@ test('a [param] page in the editor lists its sections, and its preview widgets a
   );
   assert.ok(sections.length > 0);
 
-  // clicking a widget in the preview selects it in the panel: the panel's groups hold it
   const groups = contentGroups(store, { doc: document, editFields: () => [] }, target).map(
     (g) => g.id,
   );

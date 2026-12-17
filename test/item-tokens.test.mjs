@@ -1,4 +1,3 @@
-// Item theme tokens (--item-*): what a list's items look like, themeable; today's look by default.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as sass from 'sass';
@@ -43,9 +42,7 @@ test("the defaults are today's cards: no box, 4px radius, 16px gap; paddings on 
     [root['--item-border'], root['--item-shadow'], root['--item-pad']],
     ['inset 0 0 0 0 transparent', '0 0 0 0 transparent', '0px'],
   );
-  // border and shadow are box-shadow values listed together (never "none"); the image 4:5, filled
   assert.deepEqual([root['--item-image-ratio'], root['--item-image-fit']], ['4 / 5', 'cover']);
-  // the fill is no token: each item sets its own (an item in another's, test/color-templates)
   assert.equal(root['--item-bg'], undefined);
   for (const k of ['pad-s', 'pad-m', 'pad-l'])
     assert.equal(parseInt(root[`--item-${k}`]) % 4, 0, k);

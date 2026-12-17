@@ -1,7 +1,3 @@
-// Compiles every editor component and .svelte.js module the way the dev server does
-// (vite.js preset + vite-plugin-svelte: runes mode, SCSS styles preprocessed, client output,
-// dev mode, CSS emitted separately). `bun run build` skips the editor, so this is what
-// catches a broken component before it reaches the editor (?edit). Warnings fail too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -16,7 +12,6 @@ const files = (await readdir(editorDir, { recursive: true }))
   .filter((f) => /\.svelte(\.js)?$/.test(f))
   .map((f) => join(editorDir, f));
 
-// url: so a style widget's relative @use (../styles/mixins) resolves, as in Vite
 const scss = {
   style: ({ content, attributes, filename }) =>
     attributes.lang === 'scss'
@@ -34,7 +29,6 @@ async function build(filename) {
   return compile(code, { ...options, css: 'external' });
 }
 
-// compiles every editor Svelte file: about 20 s, since it can pass 5 s under load
 test('editor Svelte files compile (runes mode) without errors or warnings', { timeout: 20000 }, async () => {
   assert.ok(files.length > 0, 'no editor Svelte files found');
   const problems = [];

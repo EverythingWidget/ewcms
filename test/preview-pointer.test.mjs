@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { createPointer } from '../src/editor/preview-pointer.js';
 
-// The preview's pointer (preview-pointer.js): every click, double click and press in the
-// preview goes to the editing first, then to the overlay, as when each registered its own.
 function setup(clicks = 'arrange') {
   const { window, document } = parseHTML(`<html><body>
     <header data-header data-ed-open><nav data-header-menu><a id="nav" href="/x"><span id="item" data-edit="header.json#/header/2/label">Projects</span></a></nav>
@@ -76,7 +74,7 @@ test('while the Header is open a click outside it does nothing; inside it, it ac
   assert.equal(out.prevented, true);
   assert.deepEqual(log, []);
   const nav = fire('win', 'click', $('#nav'));
-  assert.equal(nav.prevented, true); // a link in it doesn't follow (arrange clicks)
+  assert.equal(nav.prevented, true);
 });
 
 test('arrange clicks: a text outside the widgets opens its field; a double click on it too', () => {
@@ -112,7 +110,6 @@ test('a click on a header menu item in the preview picks no item text: the whole
       `${id}: no item-level pick or edit`,
     );
   }
-  // a text outside the widgets still opens its field
   document.querySelector('header').removeAttribute('data-ed-open');
   log.splice(0);
   fire('win', 'click', $('#h'));

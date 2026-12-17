@@ -15,7 +15,6 @@ const ctxWith = (nav) => {
   return { ...content, routes: buildRoutes(content).routes };
 };
 
-/** Console warnings while fn runs. */
 
 test('header.json: the shipped menus are valid', () => {
   assert.deepEqual(checkContent(NAV, base.header), []);
@@ -34,10 +33,8 @@ test('header.json validation: links, nesting depth', () => {
   assert.match(problems({ header: [{ label: 'A', page: '/about/' }] })[0], /a page id/);
   assert.match(problems({ header: [{ label: 'A', item: { source: 'people' } }] })[0], /"item"/);
   assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', x: 1 }] })[0], /"x" is not a header item key/);
-  // the label is the language's (content/<lang>/header.json "labels" by the item's id)
   assert.deepEqual(problems({ header: [{ id: 'mn-aaaa', page: 'pag-aaaa' }] }), []);
   assert.match(problems({ header: [{ id: 'menu-1', page: 'pag-aaaa' }] })[0], /"id" must be a menu item id/);
-  // ewcms check: an item needs an id, and its id a label in the default language
   const labels = (header, own) =>
     menuLabelProblems({ [NAV]: { version: 1, header }, 'lang/header.json': own });
   assert.match(labels([{ page: 'pag-aaaa' }])[0], /header item 1 needs an "id"/);
@@ -87,8 +84,8 @@ test('render: the header and phone menu follow header.json', () => {
     h,
     /<a class="dropdown__head" href="\/photography\/people\/"><span>Faces<\/span> <sup>04<\/sup><\/a>/,
   );
-  assert.match(h, /class="dd-link" href="\/photography\/people\/noor-vermeer\/"/); // items with pages: image rows
-  assert.match(h, /class="dd-link dd-link--text" href="\/projects\/#/); // without: their spot
+  assert.match(h, /class="dd-link" href="\/photography\/people\/noor-vermeer\/"/);
+  assert.match(h, /class="dd-link dd-link--text" href="\/projects\/#/);
   assert.match(h, /<a class="dropdown__all" href="\/projects\/"><span>Every build<\/span>/);
   assert.match(
     h,
@@ -98,7 +95,6 @@ test('render: the header and phone menu follow header.json', () => {
     h,
     /<a class="nav__item" href="\/about\/" data-nav="\/about\/"><span>Me<\/span><\/a>/,
   );
-  // an item link: the item's page, computed from its id
   assert.match(
     h,
     /<a class="nav__item" href="\/photography\/people\/noor-vermeer\/" data-nav="\/photography\/people\/noor-vermeer\/"><span>Noor/,
@@ -120,7 +116,7 @@ test('linkOut: the project row links to its url link property; none: its spot', 
     return header(ctx).match(/dd-link--text" href="([^"]*)"/)?.[1];
   };
   assert.equal(row({ href: 'https://x.example/' }), 'https://x.example/');
-  assert.match(row(''), /^\/projects\/#/); // no link: its spot on the page
+  assert.match(row(''), /^\/projects\/#/);
   assert.match(row({ href: '' }), /^\/projects\/#/);
 });
 
@@ -159,7 +155,7 @@ test('links: a page by id, an item by id, an href; made into URLs at build time'
     '/photography/people/noor-vermeer/',
   );
   assert.equal(hrefOf(ctx, { href: 'mailto:a@b.c' }), 'mailto:a@b.c');
-  assert.equal(hrefOf(ctx, 'https://bound.example'), 'https://bound.example'); // a URL worked out at render ({back})
+  assert.equal(hrefOf(ctx, 'https://bound.example'), 'https://bound.example');
   assert.equal(hrefOf(ctx, undefined), '');
   const [miss, seen] = warnings(() => hrefOf(ctx, { item: { source: 'people', id: 'itm-none' } }));
   assert.equal(miss, '#');
@@ -179,7 +175,6 @@ test('header.json validation: optional logo and CTA', () => {
     }),
     [],
   );
-  // a CTA with no link yet is fine (still being edited)
   assert.deepEqual(problems({ header: [], cta: { show: true, label: 'Hi' } }), []);
   assert.match(problems({ logo: 1 })[0], /"logo" must be a string/);
   assert.match(problems({ cta: 'x' })[0], /"cta" must be an object/);

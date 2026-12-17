@@ -1,4 +1,3 @@
-// List step 10: nested Lists (two levels; src/widgets/list/nested.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
@@ -87,7 +86,6 @@ test("the plan's test: each person's card shows its own images as an inner grid"
     assert.equal(grid.getAttribute('data-cols'), '4');
     const imgs = grid.querySelectorAll('.li .li__image img');
     assert.equal(imgs.length, people[i].images.length, people[i].title);
-    // the Image preset: an image only, no text
     assert.equal(grid.querySelectorAll('.li .ts').length, 0);
   });
   assert.ok(!seen.some((w) => /two levels/.test(w)), seen.join());
@@ -105,7 +103,6 @@ test('an inner template reads the outer item: {parent: title} and {number}', () 
     assert.equal(grid.getAttribute('data-cols'), '4');
     const imgs = grid.querySelectorAll('.li .li__image img');
     assert.equal(imgs.length, people[i].images.length, people[i].title);
-    // {parent: title} is the outer item's, {number} the image's number
     assert.equal(grid.querySelector('.li__facts').textContent.trim(), `${people[i].title} 01`);
   });
   assert.ok(!seen.some((w) => /two levels/.test(w)), seen.join());
@@ -116,7 +113,6 @@ test('preset:image: an image only, its style spelled out, and Duplicate copies i
   const copy = cloneTemplate(withImage(base), 'people', 'preset:image');
   assert.equal(copy.name, 'Image copy');
   assert.equal(copy.basedOn, 'preset:image');
-  // its style without the keys the template grid took over; the image's ratio is its size
   assert.deepEqual(copy.style, gridStyle(PRESET_STYLES['preset:image']));
   assert.equal(copy.sections[0].widgets[0].size, 'aspect');
   assert.equal(copy.sections[0].widgets[0].aspect, '4:5');
@@ -146,7 +142,6 @@ test('the three source forms: a property, a source, a source matched to this ite
     innerItems(base, { mode: 'all', from: 'places' }, noor).items.length,
     base.sources.places.length,
   );
-  // matched: the people whose location is this item's
   const match = (it) =>
     innerItems(
       base,
@@ -161,7 +156,7 @@ test('the three source forms: a property, a source, a source matched to this ite
     match(noor).map((p) => p.id),
     people.filter((p) => p.location === noor.location).map((p) => p.id),
   );
-  assert.deepEqual(match({}), []); // the outer item has no value: none
+  assert.deepEqual(match({}), []);
 });
 
 test('the validator: inner sources only in templates; the shapes; a page keeps its own modes', () => {
@@ -196,7 +191,6 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
     ).join(),
     /config\.limit is not an inner List setting/,
   );
-  // its gap: a whole number of cells (the item's grid it sits on)
   const gap = (g) =>
     checkContent(
       T,
@@ -205,7 +199,6 @@ test('the validator: inner sources only in templates; the shapes; a page keeps i
   assert.equal(gap(2), '');
   assert.match(gap('m'), /config\.gap must be a whole number of cells/);
   assert.match(gap(-1), /config\.gap must be a whole number of cells/);
-  // on a page: property / match are not a source form there
   const page = {
     version: 1,
     kind: 'page',
@@ -246,7 +239,6 @@ test('two levels at most and no loops: check, Save and the editor', () => {
     ),
   );
   assert.ok(msgs.some((m) => /tpl-cccc.*two levels at most/.test(m)));
-  // check and Save run it (bindingProblems: the 'error' level)
   const content = { ...base, templates };
   assert.ok(
     bindingProblems(content, { types: WIDGET_TYPES }).some(
@@ -260,7 +252,6 @@ test('two levels at most and no loops: check, Save and the editor', () => {
     }).length,
     0,
   );
-  // the editor: a loop not offered, a third level disabled
   assert.equal(innerChoice(templates, 'tpl-aaaa', 'tpl-bbbb'), 'loop');
   assert.equal(
     innerChoice({ ...templates, 'tpl-new0': tpl('New', [title]) }, 'tpl-new0', 'tpl-cccc'),
@@ -316,7 +307,4 @@ test('the template editor: Add list, the inner List rows always there, the label
     'is this item’s',
   ])
     assert.ok(labels.includes(label), label);
-  // its Arrangement, Columns and Space between items: the Layout tab (the List's own
-  // definitions, as a page List's: WidgetLayout.svelte), not the Content tab
-  // no config.limit (no "At most") on an inner List
 });

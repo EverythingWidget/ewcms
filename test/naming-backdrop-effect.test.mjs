@@ -1,6 +1,3 @@
-// #19 naming: the scroll backdrop's "transition" is its "effect" (scroll | fade; a page's
-// "transition" and animations.json "transitions" are the page change, untouched), and the
-// dialogs' helper is closeOnOutsideClick (it was closeOnBackdrop, not the page backdrop).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,7 +24,6 @@ test('a backdrop stores "effect"; the old "transition" key is not a backdrop set
     checkBackdrop({ images: P, effect: 'slide' }).join(),
     /"effect" must be scroll or fade/,
   );
-  // the page script gets the effect
   const out = renderBackdrop({ media: {}, images: {} }, { images: P, effect: 'fade' });
   const opts = JSON.parse(out.match(/data-backdrop="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   assert.equal(opts.effect, 'fade');

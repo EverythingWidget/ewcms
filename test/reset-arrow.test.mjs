@@ -1,6 +1,3 @@
-// ResetArrow: the one reset button. Its slot is always there, so turning a reset on or off never
-// shifts its row: off it is hidden from the keyboard and screen readers, on it is a button that
-// reverts.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from './helpers/dom.mjs';

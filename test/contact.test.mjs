@@ -16,7 +16,6 @@ const ENV = {
 };
 const NOW = 1_000_000;
 
-/** A POST like the page's script sends it (JSON answer), or a plain form post (json: false). */
 function post(fields, { json = true } = {}) {
   return new Request('https://example.com/api/contact', {
     method: 'POST',
@@ -31,7 +30,6 @@ function post(fields, { json = true } = {}) {
 }
 const valid = { name: 'Ann', email: 'ann@example.com', message: 'Hello there' };
 
-/** A fetch that records its calls and answers like Resend (or with `status`). */
 function mockFetch(status = 200) {
   const calls = [];
   const fetch = async (url, init) => {
@@ -60,7 +58,7 @@ test('a valid message is emailed through Resend, replies go to the sender', asyn
   assert.equal(mail.from, 'Site <site@example.com>');
   assert.deepEqual(mail.to, ['me@example.com']);
   assert.equal(mail.reply_to, 'ann@example.com');
-  assert.equal(mail.subject, 'Contact form: Shoot Bcc: x'); // one line
+  assert.equal(mail.subject, 'Contact form: Shoot Bcc: x');
   assert.match(mail.text, /name:\nAnn\n/);
   assert.match(mail.text, /message:\nHello there\n/);
   assert.match(mail.text, /Sent from \/about\//);
@@ -102,7 +100,6 @@ test('spam: the trap field, or sent too fast: "sent", nothing sent', async () =>
   assert.deepEqual(await res.json(), { ok: true });
   assert.equal(calls.length, 0);
   assert.equal(lines.warn.length, 2);
-  // no _t (a form sent without JavaScript): no time check
   res = await handleContact(post({ ...valid, _t: '' }), ENV, { fetch, now: NOW, log });
   assert.deepEqual(await res.json(), { ok: true });
   assert.equal(calls.length, 1);
@@ -137,7 +134,7 @@ test('without JavaScript: a small page with the message and a link back', async 
   assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
   let page = await res.text();
   assert.match(page, /Thanks &#60;3/);
-  assert.match(page, /href="\/"/); // only paths on this site
+  assert.match(page, /href="\/"/);
   res = await handleContact(post({ ...valid, email: 'x', _error: 'Oops' }, { json: false }), ENV, {
     fetch,
     now: NOW,
@@ -181,7 +178,6 @@ test('the widget: where it sends, its form, its validation', () => {
       action: 'https://f.io/x',
     },
   );
-  // an endpoint without a URL: the email link
   assert.equal(formTarget({ ...site, forms: { target: 'endpoint' } }, s).mode, 'email');
   assert.equal(formTarget(site, { config: { target: 'email' } }).action, 'mailto:hi@example.com');
 
@@ -247,7 +243,6 @@ test('the widget: where it sends, its form, its validation', () => {
   );
 });
 
-// #161: date, number, checkbox (a consent line) and radio fields, and a thank-you page.
 const CONSENT = 'Consent line (placeholder: the site’s own wording)';
 const newFields = [
   { name: 'email', type: 'email', label: 'Email', required: true },
@@ -286,7 +281,6 @@ test('old forms render exactly as before #161', () => {
   for (const k of Object.keys(before)) assert.equal(now[k], before[k], k);
 });
 
-/** The rendered form, parsed: el(selector), attrs(selector) as { name: value }, text(selector). */
 function parsed(html) {
   const { document } = parseHTML(`<html><body>${html}</body></html>`);
   const el = (sel) => document.querySelector(sel);
@@ -330,7 +324,6 @@ test('date, number, checkbox and radio fields render their inputs with label and
     ['Small', 'Large'],
   );
   assert.equal(radios[0].closest('fieldset').querySelector('legend').textContent.trim(), 'Size *');
-  // the form tells the function which fields are checkboxes
   assert.equal(page.attrs('[name="_checkboxes"]').value, 'consent');
 });
 
@@ -371,7 +364,6 @@ test('thank-you page: config.thankYouPage puts its path on the form; without it 
   );
   assert.equal(endpoint.attrs('form')['data-thank-you-page'], '/thanks/');
   assert.equal(endpoint.el('[name="_thankYouPage"]'), null);
-  // email mode: the mail app sends, so the page stays as before
   const mail = parsed(renderForm(thanks, { email: 'hi@example.com', forms: { target: 'email' } }));
   assert.ok(!('data-thank-you-page' in mail.attrs('form')));
   assert.equal(mail.el('[name="_thankYouPage"]'), null);
@@ -477,7 +469,6 @@ function browserBits(window) {
     Object.assign(form, { action: form.getAttribute('action'), reset() {} });
 }
 
-/** The rendered form in a linkedom page with the form script on it; `fetchOk`: the send's result. */
 function livePage(s, site, fetchOk = true) {
   const { document, window } = parseHTML(`<html><body><main>${renderForm(s, site)}</main></body></html>`);
   browserBits(window);

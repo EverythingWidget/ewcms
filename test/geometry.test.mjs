@@ -1,7 +1,3 @@
-/**
- * Layout geometry: resolveRows' edge cases, the phone grid's halving, and the pure parts of
- * the site's rows.js and the editor's overlay (fake elements: no browser).
- */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveRows } from '../src/render/layout/flow.js';
@@ -35,7 +31,6 @@ test('resolveRows: loops of two and three, and a self link, count as free (and e
     [it('a', 1, 2, null, { to: 'b', gap: 0 }), it('b', 5, 2, null, { to: 'a', gap: 0 })],
     6,
   );
-  // a is placed first: it waits for b, whose leader a is busy, so b is free; a follows b
   assert.deepEqual(two.at, { a: { row: 7, rows: 2 }, b: { row: 5, rows: 2 } });
   assert.equal(two.rows, 8);
   const three = resolveRows(
@@ -53,7 +48,6 @@ test('resolveRows: loops of two and three, and a self link, count as free (and e
   });
   const self = resolveRows([it('a', 4, 2, null, { to: 'a', gap: 3 })], 5);
   assert.deepEqual(self, { rows: 5, at: { a: { row: 4, rows: 2 } } });
-  // a missing leader: free
   assert.deepEqual(resolveRows([it('a', 3, 2, null, { to: 'zz', gap: 1 })], 4).at.a, {
     row: 3,
     rows: 2,
@@ -68,7 +62,7 @@ test('resolveRows: negative gaps overlap the leader, never above row 1; no gap i
   const none = resolveRows([it('a', 1, 2), it('b', 9, 2, null, { to: 'a' })], 10);
   assert.deepEqual(none.at.b, { row: 3, rows: 2 });
   const odd = resolveRows([it('a', 1, 2), it('b', 9, 2, null, { to: 'a', gap: 1.5 })], 10);
-  assert.deepEqual(odd.at.b, { row: 3, rows: 2 }); // not a whole number: 0
+  assert.deepEqual(odd.at.b, { row: 3, rows: 2 });
 });
 
 test('resolveRows: empty sections keep their rows (at least 1)', () => {
@@ -91,8 +85,7 @@ test('resolveRows: linked chains follow a grown leader; the section keeps its em
     b: { row: 12, rows: 3 },
     c: { row: 15, rows: 5 },
   });
-  assert.equal(r.rows, 19 + (14 - 10)); // lowest now 19, 4 empty rows were below the stored 10 (c sits under b)
-  // a need that isn't a positive whole number: the stored rows
+  assert.equal(r.rows, 19 + (14 - 10));
   assert.deepEqual(resolveRows([it('a', 2, 3, 0), it('b', 2, 3, 2.5)], 1).at, {
     a: { row: 2, rows: 3 },
     b: { row: 2, rows: 3 },
@@ -124,8 +117,8 @@ test('phone grid: 60 columns, desktop areas halved to the cells they cover, link
   const own = {
     layout: { base: { col: 1, span: 120, row: 1 }, phone: { col: 5, span: 70, row: 2 } },
   };
-  assert.deepEqual(phoneAreaOf(own), { col: 5, span: 56, row: 2, rows: 1 }); // cut at column 60
-  assert.equal(linkOf(own, true), null); // its own phone area: its own (no) link
+  assert.deepEqual(phoneAreaOf(own), { col: 5, span: 56, row: 2, rows: 1 });
+  assert.equal(linkOf(own, true), null);
 });
 
 test("rows.js: a widget element's stored area and link on each grid", () => {
@@ -200,7 +193,7 @@ test('overlay: rects in page coordinates, tracks moved by the free space before 
     rows: [10, 10],
   });
   const c = tracksOf(gridCs({ justifyContent: 'center', alignContent: 'end' }), r);
-  assert.deepEqual([c.x, c.y], [5 + 30, 30]); // (100 - 10 - 30) / 2; 50 - 20
+  assert.deepEqual([c.x, c.y], [5 + 30, 30]);
   const g = tracksOf(gridCs({ columnGap: '2px', justifyContent: 'safe center' }), r);
   assert.deepEqual([g.x, g.w], [5 + 28, 34]);
 });
@@ -212,14 +205,14 @@ test('overlay: grid lines and the nearest line, past the end in row steps', () =
   assert.deepEqual(l.rows, { starts: [100, 110], ends: [110, 120] });
   assert.equal(l.row, 10);
   assert.equal(l.rowGap, 0);
-  assert.equal(linesOf(sec, win(gridCs({ getPropertyValue: () => '' }))).row, 8); // no --cell yet
+  assert.equal(linesOf(sec, win(gridCs({ getPropertyValue: () => '' }))).row, 8);
   assert.equal(nearest([0, 10, 20], 4), 1);
   assert.equal(nearest([0, 10, 20], 6), 2);
-  assert.equal(nearest([0, 10, 20], 5), 1); // a tie: the first
+  assert.equal(nearest([0, 10, 20], 5), 1);
   assert.equal(nearest([0, 10, 20], 24, 10), 3);
   assert.equal(nearest([0, 10, 20], 26, 10), 4);
   assert.equal(nearest([0, 10, 20], 41, 10), 5);
-  assert.equal(nearest([0, 10, 20], 99), 3); // no step: the last
+  assert.equal(nearest([0, 10, 20], 99), 3);
 });
 
 test('overlay: where widgets are now, the real rows over the stored area (own section only)', () => {
@@ -234,13 +227,12 @@ test('overlay: where widgets are now, the real rows over the stored area (own se
       vars: { '--fr': 3, '--frs': 9, '--mc': 1, '--ms': 60, '--mr': 1, '--mrs': 2 },
       sec,
     }),
-    // no --frs: stored (the phone's: as rendered, its --m* vars)
     el({
       dataset: { widget: 'b' },
       vars: { '--fr': 2, '--mc': 1, '--ms': 60, '--mr': 7, '--mrs': 3 },
       sec,
     }),
-    el({ dataset: { widget: 'zz' }, sec }), // not a stored widget
+    el({ dataset: { widget: 'zz' }, sec }),
     el({ dataset: { widget: 'c' }, sec: { id: 'nested' } }),
   ];
   sec.querySelectorAll = () => els;

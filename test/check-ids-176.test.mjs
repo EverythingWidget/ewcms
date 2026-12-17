@@ -1,5 +1,3 @@
-// #176: every pag-/sec-/wdg-/tpl-/sy-/mn- id is used once across all files of one language
-// (`ewcms check`); the same id in another language folder is a translation (#164), no clash.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { idClashes } from '../src/render/validate.js';

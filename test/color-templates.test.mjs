@@ -1,5 +1,3 @@
-// Palette step 4: sub-roles. Text styles (roleColors.<name>.textStyles) and each template's
-// roles (roleColors.<name>.templates."<id>"); a template made from another gets a copy, once.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -24,9 +22,7 @@ test('a text style set in one theme: the others reset it, so it follows Text', (
   const css = roleColorsCss({ roleColors: { light: { textStyles: { label: 3 } } } });
   assert.match(rule(css, '.rc-light'), /--color-type-label: var\(--palette-3\)/);
   assert.match(rule(css, '.rc-dark'), /--color-type-label: initial/);
-  // only the set text style is written
   assert.doesNotMatch(css, /--color-type-paragraph/);
-  // the text styles read it, else Text (all of them: Heading is a text style, not a role)
   assert.doesNotMatch(css, /--color-heading/);
 });
 
@@ -40,11 +36,8 @@ test("a template's text style it leaves out: its own Text when it sets one, over
     },
   };
   const css = roleColorsCss(theme);
-  // it sets Text: its Title follows it (the editor shows "follows the template's Text")
   assert.match(rule(css, '.rc-dark .tpl-preset-card'), /--color-type-title: var\(--color-text\);/);
-  // no Text of its own: the section's Title
   assert.match(rule(css, '.rc-dark .tpl-preset-row'), /--color-type-title: inherit;/);
-  // its own Title wins
   assert.match(rule(css, '.rc-dark .tpl-ab12'), /--color-type-title: var\(--palette-1\);/);
 });
 
@@ -58,24 +51,19 @@ test("a template's sub-roles apply only inside its items, in that theme", () => 
   assert.match(dark, /--color-text: #333/);
   assert.match(dark, /--color-link: inherit/);
   assert.doesNotMatch(dark, /--color-heading/);
-  // its item paints the Background it sets (its one fill: no item style fill any more)
   assert.match(dark, /--item-bg: var\(--color-background\);/);
-  assert.doesNotMatch(dark, /--item-bg-hover/); // hover: .li's, its own fill
-  // another theme: inherit all, its own fill (not the site theme's rule, which matches everywhere)
+  assert.doesNotMatch(dark, /--item-bg-hover/);
   const light = rule(css, '.rc-light .tpl-preset-card');
   assert.match(light, /--color-background: inherit/);
   assert.match(light, /--item-bg: transparent;/);
   assert.doesNotMatch(css, /--item-bg: inherit/);
-  // one fill: a leftover style fill writes nothing inline, so the template's Background shows
   assert.equal(styleMarkup({ background: 'transparent' }).vars, '');
   assert.equal(styleMarkup({ background: 'surface', hoverBackground: 'surface-2' }).vars, '');
   assert.equal(styleMarkup({}).vars, '');
-  // a template that sets no Background anywhere: no fill rules
   assert.doesNotMatch(
     roleColorsCss({ roleColors: { dark: { templates: { 'preset:row': { text: 2 } } } } }),
     /--item-/,
   );
-  // the site theme's (darkest) first, as :root: a section's theme comes after it and wins
   const lines = css.split('\n');
   const siteAt = lines.findIndex((l) =>
     l.startsWith(':root .tpl-preset-card, .rc-darkest .tpl-preset-card {'),
@@ -83,7 +71,6 @@ test("a template's sub-roles apply only inside its items, in that theme", () => 
   assert.ok(
     siteAt > 0 && siteAt < lines.findIndex((l) => l.startsWith('.rc-dark .tpl-preset-card {')),
   );
-  // the smart colours are worked out on the item too
   assert.match(css, /, \.tpl-preset-card \{ --smart-/);
   assert.equal(templateClass('preset:card'), 'tpl-preset-card');
   assert.equal(templateClass('tpl-ab12'), 'tpl-ab12');
@@ -96,37 +83,30 @@ test("a template is its own: basedOn isn't followed; its parent's are copied onc
       light: { link: 2 },
     },
   };
-  // a template with no entry of its own: the section's roles (no rules), whatever its basedOn
   assert.deepEqual(templateRolesOf(theme, 'dark', 'tpl-aa11'), { roles: {}, textStyles: {}, opacity: {} });
   assert.doesNotMatch(roleColorsCss(theme), /tpl-aa11/);
-  // copied: its own entry, in each theme that had the parent's, as edits to theme.json
   const copies = templateRoleCopies(theme, 'preset:card', 'tpl-aa11');
   assert.deepEqual(copies, [['/roleColors/dark/templates/tpl-aa11', { background: 3, textStyles: { title: 5 } }]]);
   assert.equal(theme.roleColors.dark.templates['tpl-aa11'], undefined, 'theme.json given is not changed');
-  // the editor applies them to its theme.json, unsaved edits too, as one undo step
   const store = createStore();
   store.load({ 'theme.json': theme });
-  store.set('theme.json', '/roleColors/light/link', 3); // an unsaved edit, before
+  store.set('theme.json', '/roleColors/light/link', 3);
   store.batch(() => copies.forEach(([ptr, v]) => store.set('theme.json', ptr, v)));
   const edited = store.current['theme.json'];
   assert.deepEqual(edited.roleColors.dark.templates['tpl-aa11'], { background: 3, textStyles: { title: 5 } });
   assert.match(rule(roleColorsCss(structuredClone(edited)), '.rc-dark .tpl-aa11'), /--color-background: var\(--palette-3\)/);
-  // then each is its own: the parent's later edit doesn't reach it
   store.set('theme.json', '/roleColors/dark/templates/preset:card/background', 4);
   assert.equal(edited.roleColors.dark.templates['tpl-aa11'].background, 3);
-  // undo: the parent's edit, then the copy (one step), and the edit before stays undoable
   assert.ok(store.undo() && store.undo());
   assert.equal(store.current['theme.json'].roleColors.dark.templates['tpl-aa11'], undefined);
   assert.equal(store.current['theme.json'].roleColors.light.link, 3);
   assert.ok(store.undo());
   assert.equal(store.current['theme.json'].roleColors.light.link, 2);
-  // nothing to copy, or an entry of its own already: none
   const copied = structuredClone(theme);
   copied.roleColors.dark.templates['tpl-aa11'] = {};
   assert.deepEqual(templateRoleCopies(theme, 'preset:row', 'tpl-bb22'), []);
   assert.deepEqual(templateRoleCopies({}, 'preset:card', 'tpl-bb22'), []);
   assert.deepEqual(templateRoleCopies(copied, 'preset:card', 'tpl-aa11'), []);
-  // Duplicate does it in the editor (the server writes only the template file)
 });
 
 test("contrast: a template's text against its own Background", () => {
@@ -138,7 +118,6 @@ test("contrast: a template's text against its own Background", () => {
     },
   });
   assert.ok(!ok.some((w) => /preset:card/.test(w)), ok.join('\n'));
-  // white text on a light card background (the dark theme's text is slot 5)
   const bad = contrastWarnings({
     palette,
     roleColors: { dark: { templates: { 'preset:card': { background: 4 } } } },
@@ -162,22 +141,15 @@ test('one source: the text styles are layout/text-styles.js\'s, a template id a 
 
 test('contrast: a template whose Background is Transparent is read against the section', () => {
   const palette = ['#000000', '#111111', '#777777', '#cccccc', '#ffffff'];
-  // dark text on a light template Background: fine where it shows; Transparent (its one fill:
-  // theme.json, no item style fill any more): over the dark section, a warning
   const theme = { palette, roleColors: { dark: { templates: { 'preset:plain': { background: 'transparent', text: 1 }, 'tpl-ab12': { background: 5, text: 1, heading: 1, link: 1 } } } } };
   const out = contrastWarnings(theme);
   assert.ok(!out.some((w) => /templates\.tpl-ab12: Text/.test(w)), out.join('\n'));
   assert.ok(out.some((w) => /templates\.preset:plain: Text on Background/.test(w)), out.join('\n'));
-  // its Heading it leaves to the section: nothing new to say about it
   assert.ok(!out.some((w) => /templates\.preset:plain: Heading/.test(w)), out.join('\n'));
-  // no seeThrough option any more: the check reads theme.json only
   assert.equal(contrastWarnings.length, 1);
 });
 
 test("an item in another's takes its own template's Background, never the outer item's", () => {
-  // each item sets its fill (.li): nothing inherits from an outer item
-  // the outer template paints in Dark; the inner one sets none there: transparent (its own), and
-  // its own Background where it sets one; never inherit
   const css = roleColorsCss({
     roleColors: {
       dark: { templates: { 'tpl-out1': { background: 4 } } },

@@ -1,5 +1,3 @@
-// Which content changes on disk are the editor's own writes and which are someone else's, such as
-// an agent's (src/cli/own-writes.mjs). The dev server tells the editor only about the latter.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createOwnWrites } from '../src/cli/own-writes.mjs';
@@ -22,7 +20,6 @@ test('a change 100 ms after a save that leaves other content is an agent change'
   own.wrote(new Map([[FILE, '{"a":1}']]));
   time.set(100);
   assert.equal(own.isOwn(FILE, '{"a":2}'), false);
-  // and the editor's old text coming back later is not taken for the editor's own either
   assert.equal(own.isOwn(FILE, '{"a":1}'), false);
 });
 

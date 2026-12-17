@@ -1,5 +1,3 @@
-// #109: CHROME pointing to a missing file: the shared browser fails within seconds, naming the path
-// (moved out of overlay.browser.test.mjs: it starts no browser).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

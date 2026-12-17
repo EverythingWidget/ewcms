@@ -1,5 +1,3 @@
-// #60: picking images took extra steps. "Add from images" in Sources makes one item per picked
-// image, in the order picked, each with that image.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { itemsFromImages, imagePropertyOf } from '../src/editor/svelte/sources/source-items.js';
@@ -21,7 +19,6 @@ test('several picked images: one new item each, in the order picked, each with i
     out.slice(1).map((it) => it.image),
     ['b.jpg', 'a.jpg', 'c.jpg'],
   );
-  // each new item has its own id
   assert.equal(new Set(out.map((it) => it.id)).size, 4);
 });
 

@@ -1,6 +1,3 @@
-// The preview's injected CSS (overlay.js, preview-runtime.js) takes its colours and sizes from the token
-// files (src/editor/ui-tokens.js reads them, lib/css-tokens.js): the values it gets, and every
-// token the injected CSS uses is there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rgbOf, tokensOf } from '../src/editor/lib/css-tokens.js';

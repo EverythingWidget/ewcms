@@ -40,13 +40,10 @@ test('property types: one list; schemas and widget settings use its names', () =
   ]);
   assert.deepEqual(SETTING_TYPES, ['text', 'words', 'multiline', 'number', 'image']);
   assert.deepEqual(FORMAT_TYPES, ['text', 'words', 'multiline', 'link']);
-  // the old names are gone
   for (const old of ['longtext', 'photo', 'photos'])
     assert.match(checkSchema({ title: 'a', properties: [{ key: 'a', type: old }] })[0], /"type"/);
-  // every bind lists source types only
   for (const list of Object.values(PROPERTY_FITS))
     for (const t of list) assert.ok(SOURCE_PROPERTY_TYPES.includes(t), t);
-  // a widget setting's type (not an editor-only kind) is in the list
   const kinds = new Set(['rich', 'select', 'seg', 'spot', 'source']);
   for (const w of Object.values(WIDGET_TYPES))
     for (const f of w.settings || [])
@@ -58,7 +55,7 @@ test('property types: stored value, editor input, blank, parse', () => {
   assert.equal(storedAs('multiline'), 'string');
   assert.equal(storedAs('seg'), 'string');
   assert.equal(controlOf('choice'), 'select');
-  assert.equal(controlOf('link'), 'link'); // LinkField, a link object
+  assert.equal(controlOf('link'), 'link');
   assert.equal(storedAs('link'), 'link');
   assert.equal(controlOf('images'), 'image');
   assert.deepEqual(['text', 'number', 'boolean', 'images', 'x'].map(blankOf), [

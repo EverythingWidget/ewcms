@@ -1,4 +1,3 @@
-// site.json lang in the editor (src/editor/lib/languages.js): one list, the missing-folder hint.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { languageOptions, langHint } from '../src/editor/lib/languages.js';

@@ -1,4 +1,3 @@
-// The Publish count counts edits as their author sees them (edit-count.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { countEdits } from '../src/editor/lib/edit-count.js';
@@ -37,16 +36,14 @@ test('a drag (column, row, width and height at once) is 1; the rows the editor s
   assert.equal(
     edit((p) => {
       Object.assign(W(p, 2).layout.base, { col: 40, row: 3, span: 30, rows: 9 });
-      W(p, 1).layout.base.row = 12; // moved along (flow), tidied
+      W(p, 1).layout.base.row = 12;
     }),
     1,
   );
-  // one widget dragged straight down (its row only): 1
   assert.equal(
     edit((p) => (W(p, 0).layout.base.row = 5)),
     1,
   );
-  // the first phone edit copies the stack: 1, not one per widget
   assert.equal(
     edit((p) => {
       W(p, 0).layout.phone = { col: 1, span: 60, row: 1 };
@@ -55,7 +52,6 @@ test('a drag (column, row, width and height at once) is 1; the rows the editor s
     }),
     1,
   );
-  // a link's gap, the rows a section grows to: tidied (with a real edit: not counted)
   assert.equal(
     edit((p) => {
       W(p, 0).style = 'quote';
@@ -101,6 +97,5 @@ test('widgets and sections added, removed, restyled; page settings; settings fil
   const site = { name: 'A', colors: { bg: '#000', fg: '#fff' }, social: [] };
   const next = { name: 'B', colors: { bg: '#111', fg: '#eee' }, social: [] };
   assert.equal(countEdits(site, next, 'site.json'), 3);
-  // a new or deleted file: 1 (status); something that isn't an object: 1
   assert.equal(countEdits(1, 2), 1);
 });

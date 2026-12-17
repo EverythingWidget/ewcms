@@ -1,7 +1,3 @@
-// F56: typing a Title widget's heading lost its Title (H1) style and renamed the page in the
-// panel. Ctrl+A selected every line (the new page's Label and Title), so the typed text replaced
-// both and was left in the first line, the Label; and a new page had no name of its own, so the
-// panel named it after its first title line, whatever was typed there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +15,6 @@ const heading = [
   { style: 'title', text: [{ t: 'Contact' }] },
 ];
 
-/** Ctrl+A (the whole text selected) and `text` typed over it, the caret on line `caretLine`. */
 function typeOverAll(body, caretLine, text) {
   const all = typeOver(
     body,
@@ -46,7 +41,6 @@ test('#125: caret on the Label line, Ctrl+A and typing leaves one Label line', (
 });
 
 test('#125: no caret line (selected across lines with the mouse): the typed-over lines become one Paragraph', () => {
-  // a Label line dragged over into the Paragraph under it, and typed over
   assert.deepEqual(
     styleAfterReplace(
       four,
@@ -65,7 +59,6 @@ test('#125: no caret line (selected across lines with the mouse): the typed-over
   assert.deepEqual(styleAfterReplace(body, drag.body, drag.at.line, null), [
     { style: 'paragraph', text: [{ t: 'Hexne' }] },
   ]);
-  // the caret line gone: a paragraph too
   assert.deepEqual(styleAfterReplace(body, drag.body, drag.at.line, 7)[0].style, 'paragraph');
 });
 
@@ -73,7 +66,6 @@ test('F56: the Title line selected and typed over stays a Title', () => {
   const { document } = parseHTML('<!doctype html><html><body><div id="r"></div></body></html>');
   const root = document.getElementById('r');
   renderEditing(root, heading);
-  // what the browser leaves after typing over the Title line's whole text: the same <h1>
   root.children[1].textContent = 'Kom langs, ontspan en geniet';
   assert.deepEqual(readBody(root), [
     heading[0],
@@ -99,26 +91,20 @@ test('F56: a new page has its own name (meta.title): typing its heading does not
   assert.deepEqual(page.meta, { title: 'Contact' });
   assert.deepEqual(
     page.sections[0].widgets[0].body.map((l) => [l.style, l.text[0].t]),
-    [['title', 'Contact']], // no Label line over it (F105)
+    [['title', 'Contact']],
   );
-  // the heading typed: the panel and the tab title keep the page's name
   page.sections[0].widgets[0].body[0].text = [{ t: 'Kom langs, ontspan en geniet' }];
   const files = {
     [added.body.created[0]]: page,
     'routes.json': { version: 1, routes: { '/contact/': page.id } },
   };
   assert.equal(titleOf(files, 'contact'), 'Contact');
-  // and the page is valid content
   assert.deepEqual(
     checkContent(added.body.created[0], JSON.parse(fs.readFileSync(file, 'utf8'))),
     [],
   );
 });
 
-// #125 in the editor's wiring (preview-edit.js): the caret line is kept when Ctrl+A is pressed,
-// and the typed text takes its style. A stand-in selection plays the browser: it holds the
-// anchor and focus the page leaves, and "Ctrl+A" sets it over the whole Text, as the browser's own
-// select-all does after the key's handler has run.
 test('#125: Text open on its Title line, Ctrl+A and typing "Hello" in the editor leaves one Title line "Hello"', async () => {
   globalThis.Element ??= class {};
   globalThis.document ??= {};
@@ -173,10 +159,9 @@ test('#125: Text open on its Title line, Ctrl+A and typing "Hello" in the editor
   edit.connect(doc, { getSelection: () => sel });
   edit.attach();
 
-  edit.startRich(el); // the caret goes to the end of the Text: the Title line
+  edit.startRich(el);
   fire('selectionchange');
   fire('keydown', { key: 'a', ctrlKey: true });
-  // the browser's select-all, from the start of the first line to the end of the last
   const first = el.querySelector('[data-line]').firstChild;
   const last = [...el.querySelectorAll('[data-line]')].at(-1).lastChild;
   sel.setBaseAndExtent(first, 0, last, last.textContent.length);

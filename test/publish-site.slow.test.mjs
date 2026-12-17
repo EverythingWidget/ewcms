@@ -1,9 +1,4 @@
 // covers: src/editor/server/, src/editor/lib/, src/cli/, src/render/, src/widgets/index.js, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
-/**
- * The local data layer's git side on temp repos with a bare "origin": status lists every
- * changed file in the site folder, and Publish commits and pushes them safely
- * (src/editor/server/site-git.mjs).
- */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,11 +21,6 @@ const write = (root, file, text = '{}\n') => {
   fs.writeFileSync(path.join(root, file), text);
 };
 
-/**
- * A site (in `sub` of the repo when given) with a page, a theme file, an image and a
- * .gitignore, committed and pushed to a bare origin. Answers { repo, root, origin }.
- */
-// #152: publish checks the content, so the pages here are valid ones; `text` tells versions apart.
 const page = (id, text = id) =>
   JSON.stringify({ version: 1, kind: 'page', id, curtainText: text, sections: [] }) + '\n';
 
@@ -68,7 +58,6 @@ test('status lists every changed site file, grouped; ignored files never show', 
   write(root, 'media/my image.jpg', Buffer.from([0xff, 0xd8, 0, 9, 9, 9]));
   fs.rmSync(path.join(root, 'media/old.jpg'));
   write(root, 'functions/api.js', 'export default 1;\n');
-  // ignored: never listed
   write(root, 'public/media/x.jpg', 'x');
   write(root, '.env', 'R2_SECRET=1\n');
   write(root, 'dist/index.html', '<p>');
@@ -140,7 +129,6 @@ test('status: blocked lists secret-looking files and files over 95 MB, never del
   assert.ok(s.files.some((f) => f.path === '.env.example'));
 });
 
-// ---------------------------------------------------------------- publish
 
 const IDENTITY = [
   'GIT_AUTHOR_NAME',
@@ -149,7 +137,6 @@ const IDENTITY = [
   'GIT_COMMITTER_EMAIL',
 ];
 
-/** Run fn with no identity in the environment (only git config, if any). */
 async function withoutEnvIdentity(fn) {
   const saved = Object.fromEntries(IDENTITY.map((k) => [k, process.env[k]]));
   for (const k of IDENTITY) delete process.env[k];
@@ -165,7 +152,6 @@ const tree = (origin, branch = 'main') =>
 const staged = (repo) => git(repo, 'diff', '--cached', '--name-only');
 const count = (repo, range = 'HEAD') => Number(git(repo, 'rev-list', '--count', range));
 
-/** A second clone of origin that commits `files` and pushes: GitHub moved on. */
 function remoteCommit(origin, files) {
   const other = tempDir('publish-other-');
   git(other, 'clone', '-q', origin, 'c');
@@ -207,7 +193,6 @@ test('publish commits every changed site file in one commit; ignored files stay 
     git(repo, 'log', '-1', '--format=%s %an <%ae>'),
     'Everything Test <test@example.com>',
   );
-  // ignored files untouched, nothing left to publish
   assert.equal(fs.readFileSync(path.join(root, '.env'), 'utf8'), 'R2_SECRET=1\n');
   assert.equal(git(repo, 'status', '--porcelain'), '');
 });
@@ -244,7 +229,6 @@ test('publish in a site in a subfolder: commits only the site folder', async () 
   assert.deepEqual(git(origin, 'show', '--name-only', '--format=', 'main').split('\n'), [
     'site/theme/tokens.scss',
   ]);
-  // outside the site: as it was (modified, and staged)
   assert.equal(git(repo, 'status', '--porcelain'), 'M outside.txt\nA  staged-outside.txt');
 });
 
@@ -305,7 +289,7 @@ test('publish: GitHub has new commits on other files: rebased on them, then push
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.pulled, true);
   assert.equal(git(origin, 'rev-parse', 'main'), git(repo, 'rev-parse', 'HEAD'));
-  assert.equal(git(repo, 'rev-parse', 'HEAD~1'), theirs); // linear: mine on top of theirs
+  assert.equal(git(repo, 'rev-parse', 'HEAD~1'), theirs);
   assert.equal(
     git(origin, 'show', 'main:content/en/pages/pag-about.json'),
     page('pag-about', 'Theirs').trim(),
@@ -323,7 +307,6 @@ test('publish: GitHub changed the same file: the rebase is aborted, the commit k
   assert.equal(r.body.committed, true);
   assert.equal(r.body.kept, true);
   assert.match(r.body.hint, /kept on this machine/);
-  // no rebase left half done, the work tree as committed, origin unchanged
   assert.ok(!fs.existsSync(path.join(repo, '.git/rebase-merge')));
   assert.equal(git(repo, 'status', '--porcelain'), '');
   assert.equal(git(repo, 'log', '-1', '--format=%s'), 'Mine');
@@ -434,6 +417,4 @@ test('POST /__editor/publish: one publish at a time', async () => {
   assert.match(results.find((r) => r.status === 409).body.error, /already running/);
   assert.equal(count(origin, 'main'), 2);
 });
-
-// ---------------------------------------------------------------- guards
 

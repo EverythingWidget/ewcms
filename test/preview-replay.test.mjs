@@ -1,8 +1,3 @@
-// Switching areas (Pages, back to the areas, Theme, ...) tells the preview what its clicks do
-// (target-nav.js setPanel → applyClicks → bridge.clicksChanged). The page's animations stop
-// (api.freeze) only into arrange clicks and play again (api.unfreeze) only out of them: both
-// revert and play the page's animations again, which looked like a reload of the preview on
-// every area switch while the clicks stayed the visitor's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -11,7 +6,6 @@ globalThis.window ??= globalThis; // the bridge's hook for the site (window.__si
 globalThis.CSS ??= { escape: (s) => String(s) };
 const { createBridge } = await import('../src/editor/preview-runtime.js');
 
-/** A stand-in preview connected in `mode` clicks: set(mode) and clicksChanged(), what the site's api was asked. */
 function preview(mode) {
   const { window: win } = parseHTML(
     '<html><head></head><body><main data-router-view><section data-sec="s1"></section></main></body></html>',
@@ -40,18 +34,17 @@ function preview(mode) {
 test('area switches in browse (visitor clicks before and after) never replay the page', () => {
   const p = preview('visitor');
   assert.deepEqual(p.calls.splice(0), []);
-  // Pages, back to the areas, Theme, Animations, ...: each one clicksChanged, the clicks the same
   for (let i = 0; i < 6; i++) assert.deepEqual(p.to('visitor'), [], `switch ${i + 1}`);
 });
 
 test('the animations stop into arrange clicks and play again only out of them', () => {
   const p = preview('visitor');
-  assert.deepEqual(p.to('arrange'), ['freeze']); // Edit: the Sections tab
-  assert.deepEqual(p.to('arrange'), []); // still arranging (another pop-up, a tab of the same)
-  assert.deepEqual(p.to('visitor'), ['unfreeze']); // Done: browse
-  assert.deepEqual(p.to('visitor'), []); // another area: already playing
   assert.deepEqual(p.to('arrange'), ['freeze']);
-  assert.deepEqual(p.to('visitor'), ['unfreeze']); // Done, or another area
+  assert.deepEqual(p.to('arrange'), []);
+  assert.deepEqual(p.to('visitor'), ['unfreeze']);
+  assert.deepEqual(p.to('visitor'), []);
+  assert.deepEqual(p.to('arrange'), ['freeze']);
+  assert.deepEqual(p.to('visitor'), ['unfreeze']);
 });
 
 test('a page connected while arranging starts frozen; leaving arrange plays it once', () => {
@@ -62,28 +55,23 @@ test('a page connected while arranging starts frozen; leaving arrange plays it o
   assert.deepEqual(p.to('visitor'), []);
 });
 
-// The Sections tab is arrange clicks: the page stands still for arranging, yet a widget's Replay
-// and its Scroll field play its animations (thaw: unfreeze once); they stop again (settle:
-// freeze) when its motion closes, an edit in place starts or the clicks change.
 test('arranging: Replay and Scroll play the page once; settle stops it again', () => {
   globalThis.requestAnimationFrame ??= () => 0;
   const p = preview('arrange');
   assert.deepEqual(p.calls.splice(0), ['freeze']);
   p.bridge.replay(null);
   assert.deepEqual(p.calls.splice(0), ['unfreeze']);
-  p.bridge.replay(null); // already playing
+  p.bridge.replay(null);
   p.bridge.scrubTo(null, 0.5);
   assert.deepEqual(p.calls.splice(0), []);
-  assert.equal(p.bridge.settle(), true); // the motion closed
+  assert.equal(p.bridge.settle(), true);
   assert.deepEqual(p.calls.splice(0), ['freeze']);
-  assert.equal(p.bridge.settle(), false); // already still
+  assert.equal(p.bridge.settle(), false);
   assert.deepEqual(p.calls.splice(0), []);
-  p.bridge.scrubTo(null, 0.2); // the Scroll field
+  p.bridge.scrubTo(null, 0.2);
   assert.deepEqual(p.calls.splice(0), ['unfreeze']);
-  // a clicks change while playing: arranging again stops it
   assert.deepEqual(p.to('arrange'), ['freeze']);
   assert.deepEqual(p.to('visitor'), ['unfreeze']);
-  // with visitor clicks the page plays anyway: nothing to thaw or settle
   p.bridge.replay(null);
   assert.equal(p.bridge.settle(), false);
   assert.deepEqual(p.calls.splice(0), []);

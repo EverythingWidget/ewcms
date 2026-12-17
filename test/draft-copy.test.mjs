@@ -1,6 +1,3 @@
-// F80: a failed save went unnoticed and a reload threw the whole List build away. Unsaved edits
-// are copied to localStorage per site and file (draft-copy.js) and offered back on load; a failed
-// save is a window that stays until dismissed. Not autosave: content/ changes only on Ctrl+S.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -44,7 +41,6 @@ test('F80: unsaved edits copied per site and file; nothing unsaved: no copy', ()
   assert.equal(d.page, '/galerij/');
   assert.deepEqual(Object.keys(d.files), [F]);
   assert.equal(d.files[F].base, hashOf(files()[F]));
-  // saved: the copy goes
   store.markSaved([F]);
   writeDraft(store, s, KEY);
   assert.equal(readDraft(s, KEY), null);
@@ -57,14 +53,13 @@ test('F80: a reload offers the copy back; Restore puts it back unsaved, one undo
   before.set(F, '/sections', [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'list' }] }]);
   before.set(H, '/header', [{ label: 'Galerij', page: 'pag-t080' }]);
   writeDraft(before, s, KEY);
-  // the reload: the files from disk, the edits gone from memory
   const store = createStore();
   store.load(files());
   const { restored, skipped } = applyDraft(store, readDraft(s, KEY));
   assert.deepEqual(restored.sort(), [F, H].sort());
   assert.deepEqual(skipped, []);
   assert.deepEqual(store.current[F], before.current[F]);
-  assert.deepEqual(store.dirtyFiles().sort(), [F, H].sort()); // unsaved, not saved
+  assert.deepEqual(store.dirtyFiles().sort(), [F, H].sort());
   store.undo();
   assert.deepEqual(store.dirtyFiles(), []);
 });
@@ -84,7 +79,6 @@ test('F80: a file changed on disk since is not put back; Discard clears the copy
   assert.equal(store.current[F].meta, undefined);
   clearDraft(s, KEY);
   assert.equal(readDraft(s, KEY), null);
-  // a broken copy is no copy
   s.setItem(KEY, '{nope');
   assert.equal(readDraft(s, KEY), null);
 });

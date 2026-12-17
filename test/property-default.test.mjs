@@ -1,6 +1,3 @@
-// #32: fields follow the widget's source. A property element's default stands in for an empty
-// property, Hide when missing only hides a widget with nothing to show, From URL reads the list
-// of its page's route, and the editor offers property pickers only to a widget with items.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
@@ -37,7 +34,6 @@ test('an empty property shows its default; a property with a value ignores it', 
 test('Hide when missing leaves a widget out only when its property is empty and has no default', () => {
   assert.doesNotMatch(html(button([{ property: 'nope' }])), /wgt--button/);
   assert.match(html(button([{ property: 'nope', default: 'Read more' }])), /wgt--button/);
-  // off: it stays, empty
   assert.match(html(button([{ property: 'nope' }], { missing: 'show' })), /wgt--button/);
 });
 

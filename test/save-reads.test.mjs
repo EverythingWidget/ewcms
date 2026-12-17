@@ -1,5 +1,3 @@
-// #145: saving one page reads the content folder once, and a draft push reads no file contents
-// just for the names of the editable files. Counts readFileSync calls on a temp copy of site A.
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -49,7 +47,6 @@ test('saving one page reads each content file at most once', () => {
   for (const [f, n] of Object.entries(times(reads)))
     if (f.startsWith('content/') && f !== 'content/site.json')
       assert.ok(n <= 1, f + ' read ' + n + ' times');
-  // site.json: once as content, and once to find the language folder (site config, cached after)
   assert.ok(times(reads)['content/site.json'] <= 2);
   const saved = JSON.parse(
     fs.readFileSync(path.join(root, 'content/en/pages/pag-boha.json'), 'utf8'),

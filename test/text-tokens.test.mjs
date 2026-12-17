@@ -1,5 +1,3 @@
-// #97: a Text's tokens name their own data. {title} is a field of the page's item, {people.@count}
-// is how many items a data set has, {people.noor-vermeer.role} is a field of one named item.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
@@ -106,8 +104,6 @@ test('an item id or a data set id can never contain @', () => {
   assert.equal(newSourceId('Peo@ple'), 'peo-ple');
 });
 
-// #97 (moved from text-tokens-97.browser): the Property menu of the text toolbar and the Content
-// tab of a Text, mounted from the real components.
 const PAGE_ITEM = '/photography/people/noor-vermeer/';
 const hello404 = {
   'pages/pag-078h.json': {
@@ -146,13 +142,11 @@ test('the Property menu on a page with an item: its fields, then Sources; a data
     assert.equal(m.rows('{people.noor-vermeer.title}').length, 1);
     assert.match(m.pop.textContent, /A property of Noor Vermeer/i);
 
-    // the back row goes up one level, twice back to the top
     m.click(m.back('people › Noor Vermeer'));
     assert.equal(m.rows('{people.@count}').length, 1);
     m.click(m.back('people'));
     assert.equal(m.rows('{title}').length, 1);
 
-    // picking a field puts it in the text as one property piece
     const had = m.pieces().filter((p) => p === 'role').length;
     m.click(m.rows('{role}')[0]);
     assert.equal(m.pieces().filter((p) => p === 'role').length, had + 1);

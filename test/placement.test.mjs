@@ -1,5 +1,3 @@
-// Content-box placement (src/render/layout/place.js): a widget's content box Fit | Fill and its
-// place in the widget; Text: one column, no Fit | Fill; Image: object-fit / object-position.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { widgetClass, widgetVars } from '../src/render/layout/index.js';
@@ -39,7 +37,6 @@ test('placement per type: button 3 x 3 with Fit | Fill, text one column, image m
   assert.equal(image.media, true);
   assert.equal(image.fill, true);
   assert.equal(image.place, 'center');
-  // the nine places, row by row
   assert.equal(PLACES.length, 9);
   assert.equal(PLACES[2][0], 'right top');
   assert.equal(PLACES[4][0], 'center');
@@ -82,7 +79,6 @@ test('image: Fill cover, Fit contain, the place its object-position', () => {
     /;--fit:cover;--pos:right center/,
   );
   assert.doesNotMatch(widgetClass(w('image', { box: 'fit' })), /placed/);
-  // a bad box or place cannot inject CSS
   assert.match(
     widgetVars(w('image', { box: 'nope', place: 'x;color:red' })),
     /;--fit:cover;--pos:center/,
@@ -126,7 +122,6 @@ test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as 
   assert.match(html({ textOverflow: 'wrap' }), /class="buttonwidget buttonwidget--wrap"/);
   for (const config of [{}, { textOverflow: 'clip' }])
     assert.match(html(config), /class="buttonwidget"/);
-  // only its two values pass the content check
   const { newWidget, newSection } = await import('../src/render/layout/index.js');
   const ids = new Set();
   const w = newWidget('button', ids);
@@ -150,9 +145,8 @@ test('Button Text: Clip, the default, writes no textOverflow (Wrap writes wrap)'
   const opt = button.config.find((c) => c.key === 'textOverflow');
   assert.equal(choiceValue(opt, 'clip'), undefined);
   assert.equal(choiceValue(opt, 'wrap'), 'wrap');
-  // every Layout tab choice: its default left out (a number's own rule: wholeIn)
   for (const type of ['button', 'list', 'text', 'image', 'hero', 'form'])
     for (const c of layoutOptions(type).filter((o) => o.type === 'seg' && o.default))
       assert.equal(choiceValue(c, c.default), undefined, `${type} ${c.key}`);
-  assert.equal(choiceValue({ type: 'select', default: '1' }, '1'), '1'); // a select: as before
+  assert.equal(choiceValue({ type: 'select', default: '1' }, '1'), '1');
 });

@@ -1,4 +1,3 @@
-// The Text widget's body (src/render/text.js): checked, rendered, edited as a model.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -57,7 +56,7 @@ test('text: plain text, a page title, a body from text', () => {
   );
   assert.equal(lineText(body, 'title'), 'Hello world');
   assert.equal(lineText(body, 'label'), undefined);
-  assert.equal(lineText(body, 'paragraph'), undefined); // a field in it: no fixed title
+  assert.equal(lineText(body, 'paragraph'), undefined);
   assert.deepEqual(bodyOf('a\n\n b '), [
     { style: 'paragraph', text: [{ t: 'a' }] },
     { style: 'paragraph', text: [{ t: 'b' }] },
@@ -80,13 +79,11 @@ test('text: rendered safe; chips show values, or their names while editing', () 
     ed,
     /data-property="name" data-format="\{value\}!" contenteditable="false">\{name\}</,
   );
-  // an unknown name's chip is marked while editing
   const known = (n) => n !== 'name';
   assert.match(
     renderBody(body, { value, editing: true, known }),
     /data-property="name"[^>]* data-unknown/,
   );
-  // escaped text; a link; an empty line keeps a <br>
   const more = renderBody(
     [
       { style: 'small', text: [{ t: '<b>', link: { href: '/x/' } }] },
@@ -96,10 +93,8 @@ test('text: rendered safe; chips show values, or their names while editing', () 
   );
   assert.match(more, /<p class="ts ts--small"[^>]*><a href="\/x\/"[^>]*>&lt;b&gt;<\/a><\/p>/);
   assert.match(more, /<h2 class="ts ts--heading" data-line="heading"><br><\/h2>/);
-  // an unknown style renders as a paragraph; no body: one empty paragraph
   assert.match(renderBody([{ style: 'x', text: [] }]), /ts--paragraph/);
   assert.match(renderBody(undefined), /^<p class="ts ts--paragraph"/);
-  // a missing field: nothing on the site; a data set's count: its length, in the plain look
   assert.doesNotMatch(
     renderBody([{ style: 'title', text: [{ property: 'n' }] }], { value }),
     /chip/,
@@ -122,10 +117,8 @@ test('text: marks and links over a selection, cut at its ends; tidy runs', () =>
     { t: 'rld', marks: ['b'] },
   ]);
   assert.equal(hasMark(b, at(0, 2), at(0, 6), 'i'), true);
-  assert.equal(hasMark(b, at(0, 2), at(0, 2), 'i'), false); // a caret: nothing
-  // toggled back: as it was
+  assert.equal(hasMark(b, at(0, 2), at(0, 2), 'i'), false);
   assert.deepEqual(toggleMark(b, at(0, 8), at(0, 2), 'i'), body);
-  // across lines; chips untouched
   const l = setLink(body, at(0, 6), at(1, 4), { href: '/a/' });
   assert.deepEqual(l[1].text, [{ t: 'By ', link: { href: '/a/' } }, body[1].text[1]]);
   assert.deepEqual(linkIn(l, at(1, 0), at(1, 1)), { href: '/a/' });
@@ -168,7 +161,6 @@ test('text: Enter at the end of a title-like line starts a Paragraph; mid-line k
     );
   for (const style of ['paragraph', 'small'])
     assert.equal(splitLine([{ style, text: [{ t: 'x' }] }], { line: 0, at: 1 })[1].style, style);
-  // an empty title: Enter pushes it down, both titles
   assert.equal(splitLine([{ style: 'title', text: [] }], { line: 0, at: 0 })[1].style, 'title');
 });
 

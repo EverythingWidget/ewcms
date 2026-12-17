@@ -1,10 +1,3 @@
-// Server renders are opt-in (issue #15, phase 1): a widget type lists the keys whose change needs
-// new HTML (`renderOnChange`, src/widgets/index.js), a section its background image and fit
-// (SECTION_RENDER_ON_CHANGE); nothing else renders. A link, a delete, the header's labels and
-// the site's name are put into the preview in place. The guards: typing a Button's URL renders
-// nothing and the preview shows the last value; a deleted widget's element just goes; every field
-// of a built-in widget is listed, written in place, or kept; and no editor file decides a render
-// by itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,7 +37,6 @@ const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/pag-boha.jso
 const content = contentFromFiles(files);
 const aboutId = Object.values(content.pages).find((p) => p.id && p.id !== base.id)?.id;
 
-/** The editor's link resolver (preview-sync.js linkHref): the site's routes and sources. */
 const href = (link) => hrefOf({ ...content, routes: getRoutes(content, { unbuilt: true }) }, link);
 
 const two = () => [
@@ -66,14 +58,12 @@ const two = () => [
 ];
 const page = (sections = two()) => ({ ...base, sections });
 
-/** The section `id` as the dev server renders it from `data`. */
 function rendered(data, id) {
   const r = editorRender(SITE_A, { path: '/', file: F, data, ids: [id] });
   assert.equal(r.error, undefined, r.error);
   return r.html[id];
 }
 
-/** A preview of the page (a section per render), its store, and `set`: the edit and its patch. */
 function preview(sections = two()) {
   const data = page(sections);
   const html = sections.map((s) => rendered(data, s.id)).join('');
@@ -92,7 +82,6 @@ function preview(sections = two()) {
   const sync = () => [...syncLayout(document, store, { structure: true, root: view, href })];
   return { document, view, store, set, sync, write };
 }
-/** An element's markup with its attributes in a set order and its spaces folded (as rendered). */
 const norm = (el) => {
   const walk = (node) => {
     if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
@@ -112,7 +101,6 @@ test('every built-in field is listed in renderOnChange, written in place (inPlac
   const sayings = [];
   for (const w of BUILTIN_WIDGETS) {
     const listed = new Set([...ALWAYS_RENDER_ON_CHANGE, ...w.renderOnChange]);
-    // a listed key is a field the type has (or one every widget has)
     for (const key of w.renderOnChange) {
       const own = key.startsWith('config.')
         ? (w.config || []).some((c) => `config.${c.key}` === key)
@@ -195,7 +183,6 @@ test('an instance of a type with no renderOnChange is skipped on the published s
       checkContent(F, { version: 1, kind: 'page', id: 'pag-tnol', sections }),
       [],
     );
-    // a reload that drops the list takes a previously registered type out
     const ok = { ...missing, renderOnChange: [] };
     registerWidgets([ok], 'ewcms.config.mjs widgets');
     assert.equal(WIDGET_TYPES['x-nolist'], ok);
@@ -209,7 +196,6 @@ test('an instance of a type with no renderOnChange is skipped on the published s
 test('renderKeyOf: only what is listed, or bound to an item, changes it', () => {
   const key = (w) => renderKeyOf(w);
   const button = { id: 'wdg-a', type: 'button', label: 'Go', config: { link: { href: '/a/' } } };
-  // a link, a label, on/off, where it sits, its size, its motion: no render
   for (const next of [
     { ...button, label: 'Go on' },
     { ...button, label: undefined },
@@ -220,26 +206,21 @@ test('renderKeyOf: only what is listed, or bound to an item, changes it', () => 
     { ...button, layout: { base: { col: 3 } }, size: 'rows', motion: { animation: 'fade-in' } },
   ])
     assert.equal(key(next), key(button), JSON.stringify(next));
-  // a link or label bound to an item's property: the render fills it from the item
   assert.notEqual(key({ ...button, label: [{ property: 'title' }] }), key(button));
   assert.notEqual(key({ ...button, config: { link: [{ property: 'url' }] } }), key(button));
-  // the type and the source always render
   assert.notEqual(key({ ...button, type: 'image' }), key(button));
   assert.notEqual(key({ ...button, source: { mode: 'item' } }), key(button));
-  // a listed key
   const image = { id: 'wdg-i', type: 'image', src: 'a.jpg', caption: 'x' };
   assert.notEqual(key({ ...image, src: 'b.jpg' }), key(image));
   assert.notEqual(key({ ...image, caption: 'y' }), key(image));
   const list = { id: 'wdg-l', type: 'list', source: { mode: 'all', from: 'people' }, config: {} };
   assert.notEqual(key({ ...list, config: { template: 'preset:row' } }), key(list));
-  assert.equal(key({ ...list, config: { gap: 3 } }), key(list)); // a CSS variable
-  // the Hero's name taken out shows the site's name: that renders, typing it does not
+  assert.equal(key({ ...list, config: { gap: 3 } }), key(list));
   const hero = { id: 'wdg-h', type: 'hero', title: 'Noor' };
   assert.equal(key({ ...hero, title: 'Noor V' }), key(hero));
   assert.equal(key({ ...hero, title: '' }), key(hero));
   assert.notEqual(key({ ...hero, title: undefined }), key(hero));
   assert.notEqual(key({ ...hero, images: [{ src: 'a.jpg' }] }), key(hero));
-  // a site's own widget lists its own keys
   assert.equal(key({ type: 'quote', text: 'a' }), key({ type: 'quote', text: 'b' }));
 });
 
@@ -272,7 +253,6 @@ test('typing a Button URL: 28 keys, nothing renders, the link shows the last val
     links,
     [...url.slice(0, 28)].map((_, i) => url.slice(0, i + 1)),
   );
-  // the element is what the server renders for the last value
   const data = p.store.current[F];
   assert.equal(
     norm(p.view.querySelector('[data-widget="wdg-bttn"]')),
@@ -311,7 +291,6 @@ test('an unsafe address is shown as "#" in place (the server refuses to render i
 test('a link set with no edit (undo, redo, a rebase) is put in place too', () => {
   const p = preview();
   p.store.set(F, '/sections/0/widgets/0/config/link', { href: '/changed/' }, { source: 'panel' });
-  // (the patch is skipped: an undo has no edits)
   assert.deepEqual(p.sync(), []);
   assert.equal(
     p.view.querySelector('[data-widget="wdg-bttn"] a').getAttribute('href'),
@@ -335,7 +314,6 @@ test('what is listed still renders: an image, a caption, the hero style, a new w
     'sec-aaaa',
   ]);
   assert.deepEqual(edit('/sections/1/background', { image: 'a.jpg' }), ['sec-bbbb']);
-  // a widget added: its section renders (phase 3 builds the HTML in the browser)
   const p = preview();
   p.store.set(
     F,
@@ -344,7 +322,6 @@ test('what is listed still renders: an image, a caption, the hero style, a new w
     { source: 'panel' },
   );
   assert.deepEqual(p.sync(), ['sec-bbbb']);
-  // and a shade, a place, a name, a layout, a motion, a label: nothing
   const q = preview();
   q.store.set(F, '/sections/1/name', 'Contact', { source: 'panel' });
   q.store.set(F, '/sections/0/widgets/0/label', 'Other', { source: 'panel' });
@@ -367,22 +344,17 @@ test('delete: a widget just goes; the other sections stay untouched and the mark
       el.getAttribute('data-edit'),
     );
   assert.deepEqual(marker('wdg-bt03'), [`${F}#/sections/1/widgets/1/label`]);
-  // delete the first widget of section 2
   p.store.remove(F, '/sections/1/widgets/0', { source: 'panel' });
   assert.deepEqual(p.sync(), [], 'no render');
   assert.equal(p.view.querySelector('[data-widget="wdg-bt02"]'), null, 'its element is gone');
-  // the other section's node is the same node, untouched; so is the other widget's
   assert.equal(p.view.querySelectorAll('[data-sec]')[0], a);
   assert.equal(p.view.querySelectorAll('[data-sec]')[1], b);
   assert.equal(p.view.querySelector('[data-widget="wdg-bt03"]'), second);
-  // the widget left now sits at index 0: its marker says so (a click would edit the wrong one)
   assert.deepEqual(marker('wdg-bt03'), [`${F}#/sections/1/widgets/0/label`]);
   assert.deepEqual(marker('wdg-bttn'), [`${F}#/sections/0/widgets/0/label`]);
   assert.deepEqual(p.sync(), []);
-  // the label typed there patches the right element
   assert.equal(p.set('/sections/1/widgets/0/label', 'Three!'), true);
   assert.equal(p.view.querySelector('[data-widget="wdg-bt03"] [data-edit]').textContent, 'Three!');
-  // undo brings it back: a widget new to the preview renders
   p.store.undo();
   p.store.undo();
   assert.deepEqual(p.sync(), ['sec-bbbb']);
@@ -402,7 +374,6 @@ test('delete a section: the sections after it point at their new place, no rende
 });
 
 test('the site name and the header labels are written in place, no reload', () => {
-  // the name is the language's site.json's (lang/site.json)
   const files = {
     [SITE]: { lang: 'en' },
     [LANG_SITE]: { name: 'Noor' },
@@ -426,16 +397,13 @@ test('the site name and the header labels are written in place, no reload', () =
     document.querySelector('.header__logo').getAttribute('aria-label'),
     'Eve Noor, home',
   );
-  // the Hero's name left out falls back to it
   assert.equal(document.querySelector('[data-widget="wdg-h"] span').textContent, 'Eve Noor');
-  // an image logo keeps its picture
   const logo = document.querySelector('.header__logo');
   logo.innerHTML = '<img src="x.png">';
   store.set(LANG_SITE, '/name', 'Eve', { source: 'panel' });
   applySiteName(document, store, contentFromFiles(store.current), write);
   assert.ok(logo.querySelector('img'));
   assert.equal(logo.getAttribute('aria-label'), 'Eve, home');
-  // no reload for the name or a label's text; one for what changes the markup
   const a = { [SITE]: { name: 'a', lang: 'en' }, [HEADER]: files[HEADER] };
   assert.equal(siteKey(a), siteKey({ ...a, [SITE]: { name: 'b', lang: 'en' } }));
   assert.equal(
@@ -451,7 +419,6 @@ test('the site name and the header labels are written in place, no reload', () =
   const item = (label, all) => ({ [HEADER]: { header: [{ label, all, page: '/w/' }] } });
   assert.equal(headerKey(item('A', 'All')), headerKey(item('B', 'Everything')));
   assert.notEqual(headerKey(item('A', 'All')), headerKey(item('A', '')));
-  // the language's labels and name: their text is written in place, their coming or going reloads
   const own = (labels, cta) => ({ [HEADER]: files[HEADER], [LANG_HEADER]: { labels, cta } });
   assert.equal(headerKey(own({ 'mn-a': 'A' })), headerKey(own({ 'mn-a': 'B' })));
   assert.notEqual(headerKey(own({ 'mn-a': 'A' })), headerKey(own({ 'mn-a': '' })));

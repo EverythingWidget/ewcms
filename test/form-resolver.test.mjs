@@ -1,4 +1,3 @@
-// #172: the form resolver. The `form` query parameter gives the right form JSON.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveForm, resolveFormFallback, languageOfPath } from '../src/editor/forms/resolve.js';
@@ -215,7 +214,6 @@ test('#202: source/<source>/items/<item>[/<field>] is the item; items named prop
   assert.deepEqual(item('source/people/items/items'), ['items', '']);
   assert.deepEqual(item('source/people/items/properties/title'), ['properties', 'title']);
   assert.equal(resolveForm('source/people/properties', o).form, 'source-properties');
-  // old links, read-only compat
   assert.deepEqual(item('source/people/noor-vermeer'), ['noor-vermeer', '']);
   assert.deepEqual(item('source/people/noor-vermeer/title'), ['noor-vermeer', 'title']);
   assert.deepEqual(

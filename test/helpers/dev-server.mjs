@@ -3,7 +3,6 @@ import { siteConfig } from '../../vite.js';
 import { SITE_B } from '../fixtures/index.mjs';
 import { ownViteCache } from './vite-cache.mjs';
 
-/** The dev server on the fixture site, with and without the kit photos (listening on a free port). */
 export async function devServer(kitPhotos) {
   const before = process.env.EWCMS_KIT_PHOTOS;
   if (kitPhotos) process.env.EWCMS_KIT_PHOTOS = '1';

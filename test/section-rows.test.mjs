@@ -1,4 +1,3 @@
-// A section's height: Custom rows, and a fixed-rows widget's spilt text growing its section.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';

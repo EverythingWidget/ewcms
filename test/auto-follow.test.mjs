@@ -1,4 +1,3 @@
-/** Auto-follow: a flush drop or resize writes { to, gap: 0 }; never on load (see auto-follow-guard). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,7 +43,6 @@ function load(widgets) {
 
 const widgetsOf = (store) => store.current[F].sections[0].widgets;
 const linkOfW = (store, i) => flat(widgetsOf(store)[i]).link;
-// where a widget sits: a follower stores no row, its row is its leader's bottom plus the gap (#56)
 const rowOf = (store, id, s = 0) => settledAreas(store.current[F].sections[s].widgets).get(id).row;
 
 test('flush: top on the bottom, overlapping columns; a gap or a miss is not flush', () => {
@@ -151,7 +149,6 @@ test('placeWidget: no auto-link when the leader would loop', () => {
     at('wdg-bbbb', pos(20, 4)),
   ]);
   placeWidget(store, F, 0, 1, pos(1, 10));
-  // B is now above A; A still follows B (gapped/gap-0). B must not follow A.
   assert.equal(linkOfW(store, 1), undefined);
   assert.deepEqual(linkOfW(store, 0), to('wdg-bbbb', 0));
 });
@@ -193,7 +190,6 @@ test('linkWidget Detach: unlinked, it stays on the shown row', () => {
   assert.equal(flat(widgetsOf(store)[1]).pos.row, 11);
 });
 
-// a new widget lands flush under the lowest one: it starts out following it, gap 0 (#4)
 const added = (store, shown) => {
   const w = addWidget(store, F, 0, 'text', { shown });
   return flat(widgetsOf(store).find((x) => x.id === w.id));
@@ -234,9 +230,6 @@ test('addWidget: other widgets are left as they are, flush pairs included', () =
   assert.equal(linkOfW(store, 0), undefined);
   assert.equal(linkOfW(store, 1), undefined);
 });
-// Phone puts the copy 2 rows below its original on Desktop and on Phone, and moves no other
-// widget. The About section of fixture site-b; `shown` hands the editor the rows the preview
-// shows, a few rows lower than the stored heights settle them.
 test('duplicating a widget: the copy is 2 rows below where its original is shown, on Desktop and on Phone, and no other widget moves', () => {
   const page = JSON.parse(
     readFileSync(new URL('./fixtures/site-b/content/en/pages/pag-lyos.json', import.meta.url), 'utf8'),

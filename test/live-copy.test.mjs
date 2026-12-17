@@ -1,14 +1,8 @@
-// The widget pop-up's fields follow every change (live.copy, src/editor/svelte/state/live.svelte.js):
-// the store sets a List's Columns in place (/config/columns), so a $derived of live.get() kept
-// the same object and the Columns select went on showing the old value while the preview changed.
-// Runs real Svelte reactivity: the test preload (test/helpers/svelte-plugin.mjs) compiles the *.svelte.js runes modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 
 const { watch: watchWith } = await import('./fixtures/live-reads.svelte.js');
-// the client runtime's flushSync, the one the compiled module runs on (in Node `svelte` is the
-// server build, where it does nothing)
 const { flushSync: flush } = await import(
   new URL('src/index-client.js', import.meta.resolve('svelte/package.json')).href
 );
@@ -44,10 +38,10 @@ test('why: the store edits in place, so live.get gives the same object and nothi
   const store = storeWith();
   const before = store.get(FILE, BASE);
   setColumns(store, '5');
-  assert.equal(store.get(FILE, BASE), before); // the same object, changed in place
+  assert.equal(store.get(FILE, BASE), before);
   const w = watch(store, (live) => live.get(FILE, BASE));
   setColumns(store, '2');
-  assert.equal(w.columns(), '5'); // the bug: still the value it first read
+  assert.equal(w.columns(), '5');
   w.stop();
 });
 
@@ -55,7 +49,7 @@ test('live.copy: a copy, new per change, not the store`s own', () => {
   const store = storeWith();
   const w = watch(store, (live) => {
     const a = live.copy(FILE, BASE);
-    a.config.columns = '6'; // changing the copy leaves the store alone
+    a.config.columns = '6';
     return live.copy(FILE, BASE);
   });
   assert.equal(w.columns(), '3');

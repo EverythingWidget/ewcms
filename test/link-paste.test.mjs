@@ -1,6 +1,3 @@
-// F50: a link copied in the editor and pasted back was saved as the editor's own preview
-// address (http://127.0.0.1:5173/contact/?draft=…#): the editing <a href="#"> made absolute by the
-// browser's copy, while the paste read only href, not the link the <a> carries (data-ts-link).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -17,7 +14,6 @@ const HREFS = [
   '/about/',
   '#top',
 ];
-// what the bridge's paste allows (preview-runtime.js pastedLines)
 const pasteSafe = (h) => isSafeHref(h) && !isDraftHref(h);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
@@ -34,7 +30,6 @@ test('isDraftHref: the editor preview address only', () => {
 
 test('F50: a copied editor link pastes as the link it is, not as the preview address', () => {
   for (const href of HREFS) {
-    // the clipboard HTML Chrome writes for an editing link: href made absolute, data-ts-link kept
     const html = `<a href="${DRAFT}" data-ts-link="${esc(JSON.stringify({ href }))}" style="color:inherit">WhatsApp</a>`;
     const { document } = parseHTML(`<html><body>${html}</body></html>`);
     assert.deepEqual(
@@ -43,7 +38,6 @@ test('F50: a copied editor link pastes as the link it is, not as the preview add
       href,
     );
   }
-  // a page link too (it has no URL at all while edited)
   const page = { page: 'pag-abcd' };
   const { document } = parseHTML(
     `<html><body><p><a href="${DRAFT}" data-ts-link="${esc(JSON.stringify(page))}">About</a></p></body></html>`,
@@ -59,7 +53,7 @@ test('F50: a pasted preview address without its link is no link; a bad data-ts-l
     { t: 'a ' },
     { t: 'b', link: { href: 'https://wa.me/1' } },
     { t: ' ' },
-    { t: 'c', link: { href: '#' } }, // its own (unsafe) link ignored: the plain href
+    { t: 'c', link: { href: '#' } },
   ]);
   assert.equal(ownLink(document.querySelector('a')), null);
 });
@@ -70,8 +64,6 @@ test('F50: every absolute scheme reads back verbatim from the editing DOM', () =
   const body = HREFS.map((href) => ({ style: 'paragraph', text: [{ t: 'x', link: { href } }] }));
   renderEditing(root, body);
   assert.deepEqual(readBody(root), body);
-  // a link the browser made (no data-ts-link): its attribute as typed, never resolved; the
-  // preview's own address is no link
   root.innerHTML = `<p data-line="paragraph"><a href="https://wa.me/31643740408">w</a> <a href="${DRAFT}">d</a></p>`;
   assert.deepEqual(readBody(root), [
     {
@@ -92,17 +84,14 @@ test('F50: a link already saved as the preview address stays a link the editor c
       ],
     },
   ];
-  // read back unchanged (not dropped), so nothing is lost before it is fixed
   const { document } = parseHTML('<!doctype html><html><body><div id="r"></div></body></html>');
   const root = document.getElementById('r');
   renderEditing(root, body);
   assert.deepEqual(readBody(root), body);
-  // a caret anywhere in it (or at its edges) finds the whole link: the link box edits it
   const whole = { from: { line: 0, at: 5 }, to: { line: 0, at: 18 } };
   for (const at of [5, 9, 13, 18]) assert.deepEqual(linkRangeAt(body, { line: 0, at }), whole, at);
   assert.equal(linkRangeAt(body, { line: 0, at: 2 }), null);
   assert.equal(linkRangeAt(body, { line: 3, at: 0 }), null);
-  // the site keeps its URL but the build says so
   const warns = [];
   const warn = console.warn;
   console.warn = (m) => warns.push(String(m));
@@ -118,7 +107,6 @@ test('F50: a link already saved as the preview address stays a link the editor c
 });
 
 test('Ctrl+K: a caret in a link opens the link box too, not only a selection', () => {
-  // a caret right inside a link has its range; one outside has none
   const body = [
     { style: 'paragraph', text: [{ t: 'Mail ' }, { t: 'ons', link: { href: 'mailto:a@b.nl' } }] },
   ];

@@ -1,7 +1,4 @@
 // covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/svelte/widgets/WidgetToolbar.svelte
-// #59 (F10): the floating toolbar of a selected widget sat over the next widget and blocked
-// clicks and drags on it until you clicked empty space. In a real browser, with the toolbar's
-// own compiled stylesheet: what a press lands on in the bar's padding, and on its controls.
 /* global document */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +9,6 @@ import { compile, preprocess } from 'svelte/compiler';
 import * as sass from 'sass';
 import { browserFile, sharedBrowser } from './helpers/browser-server.mjs';
 
-// the toolbar's stylesheet as the dev server builds it (SCSS preprocessed, Svelte scoping)
 async function toolbarCss() {
   const filename = resolve('src/editor/svelte/widgets/WidgetToolbar.svelte');
   const scss = {
@@ -25,8 +21,6 @@ async function toolbarCss() {
   return compile(code, { filename, generate: 'client', css: 'external' }).css.code;
 }
 
-// a widget underneath (z 0), the toolbar over its top part (z 1): a bar with a 6px padding
-// around a button (another component, so no scope class), a divider span and the size label
 const page = (css, scope) => `<!doctype html><style>${css}
 body{margin:0}
 #under{position:absolute;left:0;top:0;width:400px;height:200px;background:#ddd}

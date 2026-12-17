@@ -1,8 +1,3 @@
-// A second language (#164 Part 1): site.json `languages`; every language folder holds its texts
-// (footer.json, header.json labels by menu item id, site.json texts, routes.json slugs) and the
-// shared files hold the structure; the other languages' URLs under /<lang>/; the default
-// language (site.json lang). Fixture: test/fixtures/two-languages (nl default, en other;
-// pag-home and pag-over in both, pag-alnl only in nl, pag-enly only in en).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -54,7 +49,6 @@ const edit = (root, file, fn) => (
     JSON.stringify(fn(fs.existsSync(abs(root, file)) ? readJson(root, file) : { version: 1 })),
   )
 );
-/** fn's result, its console warnings left out (the English menu links to a Dutch-only page). */
 const quietly = (fn) => warnings(fn)[0];
 const routesOf = (root, lang) => quietly(() => buildRoutes(loadContent(root, {}, lang)).routes);
 const pageOf = (root, lang, id, opts) =>
@@ -64,7 +58,6 @@ const pageOf = (root, lang, id, opts) =>
     return renderRoute(route, content, opts);
   });
 
-/** The build (closeBundle) of `root` into dist/, from a stand-in for Vite's bundled shell. */
 async function build(root) {
   fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
   fs.copyFileSync(new URL('../index.html', import.meta.url), path.join(root, 'dist/index.html'));
@@ -225,7 +218,6 @@ test('a redirect to an English page passes ewcms check, and the editor keeps it'
   assert.deepEqual(await quietly(() => checkContentOf(root)), []);
   const loaded = createLocalDataLayer(root).load();
   assert.ok(loaded.otherPaths.includes('/en/over-ons/'));
-  // the other languages' paths are passed in, never kept between calls
   assert.ok(!sitePaths(loaded.files).has('/en/over-ons/'));
   const paths = sitePaths(loaded.files, loaded.otherPaths);
   assert.ok(paths.has('/en/over-ons/'));
@@ -258,7 +250,6 @@ test('the build: the default language in dist/, the other in dist/en/, one sitem
 
 test('two routes at the same path are a build error, never one written over the other', async () => {
   const root = copy();
-  // the Dutch-only page at slug "en": the English home's URL
   edit(root, 'routes.json', (d) => {
     delete d.routes['/alleen-nl/'];
     return { ...d, routes: { ...d.routes, '/en/': 'pag-alnl' } };
@@ -315,7 +306,6 @@ test('editor: menu labels, the footer and site texts are written to the default 
   assert.deepEqual(readJson(root, 'nl/footer.json').sections, []);
   assert.equal(readJson(root, 'header.json').rows, 2);
   assert.ok(!fs.existsSync(abs(root, 'footer.json')));
-  // the English files stay as they were
   assert.equal(readJson(root, 'en/header.json').labels['mn-over'], 'About us');
 });
 
@@ -434,7 +424,6 @@ test('dev server: /en/ pages come from the en folder, with no edit markers', asy
   assert.equal((await get('/en/alleen-nl/')).statusCode, 404);
 });
 
-// The review of #197 (#164 comment 7768039239) and the menu fallback (comment 7768223138).
 
 const checked = (root) => quietly(() => checkContentOf(root));
 
@@ -484,7 +473,6 @@ test('bug 2: a path whose first part is a language code fails ewcms check and th
     /\/en\/extra\/ \(pages\/pag-alnl\.json, nl\): its first part "en" is a language code/;
   assert.match((await checked(root)).join('\n'), message);
   await assert.rejects(build(root), message);
-  // a top-level slug "en" is the English home's URL: check says so too, not only the build
   const top = copy();
   edit(top, 'routes.json', (d) => {
     delete d.routes['/alleen-nl/'];
@@ -494,7 +482,6 @@ test('bug 2: a path whose first part is a language code fails ewcms check and th
     (await checked(top)).join('\n'),
     /\/en\/ is the URL of pages\/pag-alnl\.json \(nl\) and pages\/pag-home\.json \(en\)/,
   );
-  // a language's own slug too
   const slug = copy();
   edit(slug, 'en/routes.json', () => ({ version: 1, slugs: { 'pag-over': 'nl/about' } }));
   const en = routesOf(slug, 'en');
@@ -502,7 +489,6 @@ test('bug 2: a path whose first part is a language code fails ewcms check and th
     '/en/nl/about/ (pages/pag-over.json, en): its first part "nl" is a language code, the start of that language\'s URLs: give the page another slug',
   ]);
   assert.match((await checked(slug)).join('\n'), /\/en\/nl\/about\//);
-  // one language: no language prefixes to clash with
   assert.deepEqual(languagePathProblems(routesOf(SITE_A), ['en']), []);
 });
 
@@ -519,7 +505,6 @@ test('bug 3: removing a menu item or deleting its page drops its labels from eve
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(readJson(root, 'en/header.json').labels['mn-alnl'], undefined);
   assert.equal(readJson(root, 'en/header.json').labels['mn-over'], 'About us');
-  // a deleted page unlinks its item: its labels go in both languages, its English page file stays
   const del = copy();
   edit(del, 'en/header.json', (d) => ({
     ...d,
@@ -578,15 +563,12 @@ test('bug 6: a rename moves the other languages’ paths too: their old URLs red
   assert.ok(redirects.some((r) => r.from === '/over-ons/' && r.to === '/wie-we-zijn/'));
   assert.ok(redirects.some((r) => r.from === '/en/over-ons/' && r.to === '/en/wie-we-zijn/'));
   assert.ok(redirects.some((r) => r.from === '/old-en/' && r.to === '/en/wie-we-zijn/'));
-  // the editor's next load has the new paths
   const loaded = createLocalDataLayer(root).load();
   assert.ok(loaded.otherPaths.includes('/en/wie-we-zijn/'));
   assert.ok(!loaded.otherPaths.includes('/en/over-ons/'));
 });
 
 test('bug 7: a one-language site in the new layout renders the pages, menu, footer and head the old default-site did', () => {
-  // test/fixtures/default-site-render.json: main's engine on default-site in the old layout
-  // (shared footer.json, menu labels and site texts), before #164
   const before = JSON.parse(
     fs.readFileSync(new URL('./fixtures/default-site-render.json', import.meta.url), 'utf8'),
   );
@@ -612,7 +594,6 @@ test('menu: in another language a page it has no file of links to its default-la
       content,
     );
   });
-  // the English label, the Dutch page's URL
   assert.match(
     out.body,
     /<a class="nav__item" href="\/alleen-nl\/" data-nav="\/alleen-nl\/"><span>Dutch only<\/span><\/a>/,
@@ -645,7 +626,6 @@ test('menu: a dropdown link to a page in no language keeps "#" and the warning',
   assert.match(seen.join('\n'), /\[links\].*"Gone" points at page "pag-gone", which is no page/);
 });
 
-// The editor problems of the review of #197 (#164 comment 7769171315).
 
 test('Set as home: a redirect from the page’s own slug; the old home page’s own slug is its URL', () => {
   const root = copy();
@@ -665,7 +645,6 @@ test('Set as home: a redirect from the page’s own slug; the old home page’s 
     !redirects.some((r) => r.from === '/over-ons/'),
     'not from its shared slug: no page was there',
   );
-  // the old home page: at its own slug, which the toast names
   assert.equal(res.body.oldHome, 'begin');
   assert.ok(routesOf(root, 'nl').some((r) => r.path === '/begin/' && r.pid === 'pag-home'));
 });
@@ -680,30 +659,23 @@ test('the editor refuses a slug that starts with a language code, or that anothe
     assert.match(r.body.error, /is a language code/, slug);
     assert.match(op({ op: 'add', slug, title: 'X' }).body.error, /is a language code/, slug);
   }
-  // a page with its own slug too
   assert.match(op({ op: 'slug', id: 'pag-alnl', slug: 'en' }).body.error, /is a language code/);
-  // "team" is pag-alnl's own slug: its URL
   assert.match(op({ op: 'slug', id: 'pag-over', slug: 'team' }).body.error, /\/team\/ is taken/);
   assert.match(op({ op: 'add', slug: 'team', title: 'Team' }).body.error, /\/team\/ is taken/);
-  // and its shared slug stays taken: the other languages' URLs
   assert.match(op({ op: 'add', slug: 'alleen-nl', title: 'X' }).body.error, /taken/);
-  // a duplicate skips a slug another page uses as its own
   edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-alnl': 'over-ons-copy' } }));
   const dup = op({ op: 'duplicate', id: 'pag-over' });
   assert.equal(dup.status, 200, JSON.stringify(dup.body));
   assert.equal(dup.body.slug, 'over-ons-copy-2');
-  // a one-language site may use "en"
   const one = tempDir('one-language-');
   fs.cpSync(SITE_A, one, { recursive: true });
   assert.equal(quietly(() => pagesOp(one, { op: 'add', slug: 'en', title: 'En' })).status, 200);
 });
 
-// The home page's own slug (#164 comment 7770828598): "/" for now, its URL again later.
 
 test('the home page’s own slug stays taken: add and rename refuse it, and check passes after the home page changes', async () => {
   const root = copy();
   edit(root, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-over': 'wie-wij-zijn' } }));
-  // the fixture's redirect goes to /over-ons/, which its own slug leaves
   edit(root, 'routes.json', (d) => ({ ...d, redirects: [] }));
   assert.deepEqual(await checked(root), []);
   const op = (body) => quietly(() => pagesOp(root, body));
@@ -739,7 +711,6 @@ test('duplicate and Set as home’s old-home slug skip the home page’s own slu
   assert.equal(op({ op: 'duplicate', id: 'pag-over' }).body.slug, 'over-ons-copy-2');
   assert.equal(op({ op: 'home', id: 'pag-alnl' }).status, 200);
   assert.deepEqual(await checked(root), []);
-  // the old home page's shared slug: "old-home" is the home page's own slug, so the next one
   const other = copy();
   edit(other, 'nl/routes.json', () => ({ version: 1, slugs: { 'pag-home': 'old-home' } }));
   const res = quietly(() => pagesOp(other, { op: 'home', id: 'pag-over' }));
@@ -748,8 +719,6 @@ test('duplicate and Set as home’s old-home slug skip the home page’s own slu
   assert.deepEqual(await checked(other), []);
 });
 
-// Every link that misses a translation goes to the default language (#164 comments 7771521925,
-// 7771573815): pages, item pages, the form's thank-you page and the logo.
 
 const pageFile = (id, widgets) => ({
   version: 1,
@@ -769,7 +738,6 @@ const form = (id, page) => ({
   fields: [{ name: 'email', type: 'email', label: 'Email', required: true }],
 });
 
-/** The two-language site with people (item pages in nl only) and links to what en misses. */
 function probe() {
   const root = copy();
   edit(root, 'routes.json', (d) => ({
@@ -886,19 +854,14 @@ test('another language: every link to a page or item page it misses goes to the 
   const root = probe();
   const [body, seen] = rendered(root, 'en');
   const links = (re) => [...body.matchAll(re)].map((m) => m[1]);
-  // text link, button, footer button, CTA: the Dutch-only page
   assert.match(body, /<a href="\/alleen-nl\/"[^>]*>Link<\/a>|href="\/alleen-nl\/"[^>]*>Link</);
   assert.match(body, /<a class="btn glass" href="\/alleen-nl\/"[^>]*><span>Dutch<\/span>/);
   assert.match(body, /<footer[\s\S]*href="\/alleen-nl\/"[\s\S]*<\/footer>/);
   assert.match(body, /class="btn glass nav__cta" href="\/alleen-nl\/"/);
-  // English has no [param] page for people: Noor's item page is the Dutch one
   assert.ok(links(/class="li__link[^"]*" href="([^"]+)"/g).includes('/mensen/noor/'), body);
-  // Anna is not in the English source: the button and the menu item go to her Dutch page
   assert.match(body, /href="\/mensen\/anna\/"[^>]*><span>Anna<\/span>/);
   assert.match(body, /class="nav__item" href="\/mensen\/anna\/"/);
-  // the dropdown of people lists the English items, at their Dutch pages
   assert.match(body, /class="dd-link" href="\/mensen\/noor\/"/);
-  // the form's thank-you page missing in English: the Dutch one
   assert.match(body, /data-thank-you-page="\/bedankt\/"/);
   const missed = seen.filter((w) => /\[links\]|\[routes\]/.test(w) && !/pag-nope/.test(w));
   assert.deepEqual(missed, []);
@@ -907,16 +870,13 @@ test('another language: every link to a page or item page it misses goes to the 
 
 test('a target missing in the default language too: "#" and the warning; a form stays and shows its message', () => {
   const root = probe();
-  // its own missing page: a warning is said once per run (warnOnce)
   edit(root, 'en/pages/pag-home.json', (d) =>
     JSON.parse(JSON.stringify(d).replace('"pag-nope"', '"pag-zero"')),
   );
   const [body, seen] = rendered(root, 'en');
-  // the form whose thank-you page is in no language: no data-thank-you-page, so it stays
   const second = body.slice(body.indexOf('id="contact-wdg-frm2"') - 300);
   assert.doesNotMatch(second.slice(0, second.indexOf('</form>')), /data-thank-you-page/);
   assert.match(seen.join('\n'), /\[links\].*config\.thankYouPage.*"pag-zero", which is no page/);
-  // a menu item to an item in no language's source
   const other = probe();
   edit(other, 'header.json', (d) => ({
     ...d,
@@ -948,17 +908,14 @@ test('the logo: another language without a home page goes to the default-languag
   fs.rmSync(abs(root, 'en/pages/pag-home.json'));
   const [body] = rendered(root, 'en', 'over-ons');
   assert.match(body, /class="header__logo" href="\/"/);
-  // with a home page: its own home; the default language: "/"
   assert.match(pageOf(TWO, 'en', 'over-ons').body, /class="header__logo" href="\/en\/"/);
   assert.match(pageOf(TWO, 'nl', 'over-ons').body, /class="header__logo" href="\/"/);
-  // no home page in the default language either: as before, the language's own home
   const none = copy();
   fs.rmSync(abs(none, 'en/pages/pag-home.json'));
   fs.rmSync(abs(none, 'nl/pages/pag-home.json'));
   assert.match(rendered(none, 'en', 'over-ons')[0], /class="header__logo" href="\/en\/"/);
 });
 
-// The dropdown rows after the all-links rule (#164 comment 7772692762).
 
 test('a dropdown row for an item only this language has: its spot on the list page, not "#"', () => {
   const root = probe();
@@ -967,19 +924,15 @@ test('a dropdown row for an item only this language has: its spot on the list pa
     items: [...d.items, { id: 'only-en', name: 'Only En' }],
   }));
   const [body] = rendered(root, 'en');
-  // the dropdown row and the phone menu link of Only En: its spot on the English people page
   assert.match(body, /<a class="dd-link" href="\/en\/mensen\/#only-en">/);
   assert.match(body, /<a href="\/en\/mensen\/#only-en">Only En<\/a>/);
-  // an item the default language has: still its default-language page
   assert.match(body, /<a class="dd-link" href="\/mensen\/noor\/">/);
   assert.match(body, /<a href="\/mensen\/noor\/">Noor<\/a>/);
-  // the default language: its own item pages, as before
   const [nl] = rendered(root, 'nl');
   assert.match(nl, /<a class="dd-link" href="\/mensen\/noor\/">/);
   assert.match(nl, /<a class="dd-link" href="\/mensen\/anna\/">/);
 });
 
-// Pairing and hreflang (#164 Part 2). Fixed pages with the same file name share `alternates`.
 
 const paired = (root) => {
   const groups = ['nl', 'en'].map((lang) => ({
@@ -1033,7 +986,6 @@ test('hreflang is left out for an untranslated page, a noindex page and a 404', 
   const root = copy();
   edit(root, 'en/pages/pag-over.json', (d) => ({ ...d, meta: { noindex: true } }));
   assert.doesNotMatch(headOf(root, 'en', 'over-ons'), /rel="alternate"/);
-  // the indexable page still names both URLs
   const nl = headOf(root, 'nl', 'over-ons');
   assert.match(nl, /hreflang="en" href="https:\/\/studiotwee\.nl\/en\/over-ons\/"/);
   assert.match(nl, /hreflang="x-default"/);
@@ -1049,7 +1001,6 @@ test('item pages are not paired', () => {
   assert.equal(groups[1].routes[0].alternates, undefined);
 });
 
-// ewcms check (#164 Part 3): every language folder, the warnings and problems the issue names.
 
 const report = async (root) => {
   const warnings = [];
