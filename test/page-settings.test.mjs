@@ -97,7 +97,11 @@ test('a page row has a gear that opens that page’s settings; buttons are packe
   const { target, app } = mountIn(PagesList, { live, actions });
   const row = target.querySelector('.page-row:has([aria-label="Settings of About"])');
   assert.ok(row, 'About has a settings gear');
-  assert.equal(row.querySelectorAll('.page-row__slot').length, 0, 'no empty slots holding the place');
+  assert.equal(
+    row.querySelectorAll('.page-row__slot').length,
+    0,
+    'no empty slots holding the place',
+  );
   const buttons = [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
   assert.equal(buttons.at(-1), 'Settings of About');
   row.querySelector('[aria-label="Settings of About"]').click();
@@ -210,7 +214,10 @@ test('page settings: an empty Title, Description and Social image show what they
   assert.ok(placeholders.includes('Using the page’s heading: “About”'), placeholders.join(' | '));
   assert.ok(placeholders.includes('Using the site’s description (Site settings › SEO)'));
   assert.match(target.textContent, /Using the site’s image \(Site settings › SEO\)/);
-  assert.ok(target.querySelector('.field__image-fallback'), 'the site image shows dimmed in the thumb');
+  assert.ok(
+    target.querySelector('.field__image-fallback'),
+    'the site image shows dimmed in the thumb',
+  );
   dialogs.closeDialog('pageSettings');
   unmount(app);
 });
@@ -253,6 +260,81 @@ test('page settings: the slug field holds the default language’s own slug; the
   input.value = 'wie-wij-zijn';
   input.dispatchEvent(new window.Event('input', { bubbles: true }));
   flushSync();
-  assert.match(target.textContent, /\/over-ons\/ → \/wie-wij-zijn\/: links follow, a redirect is added\./);
+  assert.match(
+    target.textContent,
+    /\/over-ons\/ → \/wie-wij-zijn\/: links follow, a redirect is added\./,
+  );
+  unmount(app);
+});
+
+test('template settings: the Name from its schema and Whole item clickable save the same JSON as before', () => {
+  const sets = [];
+  const l = { ...live, store: { set: (...a) => sets.push(a) } };
+  const { target, app } = dialogOf('templates/tpl-card.json', 'Card', l);
+  const name = target.querySelector('dialog input:not([type="checkbox"])');
+  assert.equal(name.value, 'Card', 'Name holds the template’s name');
+  name.value = 'Tile';
+  name.dispatchEvent(new window.Event('input', { bubbles: true }));
+  flushSync();
+  assert.deepEqual(sets.at(-1).slice(0, 3), ['templates/tpl-card.json', '/name', 'Tile']);
+  const clickable = target.querySelector('dialog input[role="switch"]');
+  clickable.checked = false;
+  clickable.dispatchEvent(new window.Event('change', { bubbles: true }));
+  flushSync();
+  assert.deepEqual(sets.at(-1), [
+    'templates/tpl-card.json',
+    '/clickable',
+    false,
+    { source: 'panel' },
+  ]);
+  dialogs.closeDialog('pageSettings');
+  unmount(app);
+});
+
+test('page settings and template settings open from their form link, and Esc closes them', async () => {
+  const at = await loadModule('at.js');
+  // linkedom has no modal dialogs: open and close as a browser does
+  const proto = Object.getPrototypeOf(document.createElement('dialog'));
+  Object.defineProperty(proto, 'open', {
+    configurable: true,
+    get() {
+      return this.hasAttribute('open');
+    },
+  });
+  proto.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  proto.close = function () {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new window.Event('close'));
+  };
+  const { app } = mountIn(PageSettingsDialog, { live, actions: {} });
+  for (const [id, title] of [
+    ['pag-abou', /Page settings/],
+    ['tpl-card', /Template settings · Card/],
+  ]) {
+    const file = id.startsWith('tpl-') ? 'templates/' + id + '.json' : 'pages/' + id + '.json';
+    assert.ok(
+      at.openDialogForm(
+        {
+          surface: 'dialog',
+          target: { kind: id.startsWith('tpl-') ? 'template' : 'page-settings', id, file },
+        },
+        live,
+      ),
+      id + ' opens',
+    );
+    dialogs.syncDialogs();
+    flushSync();
+    const d = document.body.querySelector('dialog[open]');
+    assert.ok(d, id + ': the dialog is open');
+    assert.match(d.textContent, title);
+    const e = new window.Event('cancel', { cancelable: true });
+    d.dispatchEvent(e);
+    if (!e.defaultPrevented) d.close();
+    flushSync();
+    assert.equal(dialogs.isOpen('pageSettings'), false, id + ': Esc closes it');
+  }
   unmount(app);
 });

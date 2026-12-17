@@ -1,0 +1,7 @@
+{
+  "id": "page-settings",
+  "title": "Page settings",
+  "save": "pages/<pag-id>.json",
+  "surface": "dialog",
+  "fields": []
+}

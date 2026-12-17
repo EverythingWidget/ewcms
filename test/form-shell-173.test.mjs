@@ -202,3 +202,20 @@ test('Esc closes a popup and a dialog, not an inline form', async () => {
   assert.deepEqual(inputValues(inl.target), ['Home', 'Sub'], 'the inline form stays');
   inl.done();
 });
+
+test('a widget and a section popup open from their form link, and Esc closes them (#175)', async () => {
+  const at = await loadModule('at.js');
+  const state = await loadModule('ui.svelte.js');
+  for (const [kind, id, isOpen, close] of [
+    ['widget', 'wdg-1', () => state.ui.popup, state.closeWidgetPopup],
+    ['section', 'sec-1', () => !!state.ui.section, state.closeSectionPopup],
+  ]) {
+    assert.equal(at.openPopupForm({ surface: 'popup', target: { kind, id } }), true);
+    assert.ok(isOpen(), kind + ': its popup is open');
+    const pop = await mountForm({ schema: schema({ id, surface: 'popup' }), onclose: close });
+    key(document.body.querySelector('[aria-label="Page settings settings"]'), 'Escape');
+    pop.flushSync();
+    assert.equal(isOpen(), false, kind + ': Esc closes it');
+    pop.done();
+  }
+});

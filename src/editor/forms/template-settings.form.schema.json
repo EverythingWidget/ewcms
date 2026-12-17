@@ -1,0 +1,14 @@
+{
+  "id": "template-settings",
+  "title": "Template settings",
+  "save": "templates/<tpl-id>.json",
+  "surface": "dialog",
+  "fields": [
+    {
+      "pointer": "/name",
+      "label": "Name",
+      "type": "text",
+      "help": "Its name in a List’s Template picker"
+    }
+  ]
+}

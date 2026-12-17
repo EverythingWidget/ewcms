@@ -299,6 +299,9 @@ A named form opens by a fixed name:
 | Layout | `layout` | | |
 | Site settings | `site-settings` | | `dialog`, moved out of the sidebar |
 | Animations | `animations` | | |
+| Add page | `add-page` | | `dialog` |
+| Publish | `publish` | | `dialog` |
+| About | `about` | | `dialog` |
 | Header | `header` | Menu, Elements, Style | `inline` |
 
 If the thing has an id, its form uses that id. Source items and media images are the exception.
@@ -307,12 +310,12 @@ If the thing has an id, its form uses that id. Source items and media images are
 |---|---|---|
 | Widget | `wdg-ab7l/content` (Content is the default tab) | |
 | Section | `sec-ud3l/layout` (Layout is the default tab) | |
-| Page settings | `pag-lyos` (not `page-settings`) | |
+| Page settings | `pag-lyos` (not `page-settings`) | `dialog` |
 | Page style | `pag-lyos/style` | `inline` |
 | Page motion | `pag-lyos/motion` | `inline` |
-| Menu item | `mn-about` | |
-| Item template | `tpl-pers` | |
-| Synced section | `sy-…` | |
+| Menu item | `mn-about` | `popup` |
+| Template settings | `tpl-pers` | `dialog` |
+| Synced section settings | `sy-…` | `dialog` |
 | Source item | `source/people/noor-vermeer` (not the item id alone) | `inline` |
 | Media image | `media/<key>` | |
 
@@ -321,8 +324,15 @@ Opening Media itself stays `at=media`.
 Not forms: the Pages list, the Templates list, the Sections list, the Footer, Media and Sources
 (Media and Sources are areas, so they open under `at`).
 
-The Templates list stays `inline` in the right sidebar. Forms whose surface is still open from
-the #170 review are not listed here until Eeliya decides them.
+The Templates list stays `inline` in the right sidebar. Source properties and New source are
+`dialog`s; one library animation is `inline` inside Animations; Custom code stays inside the Site
+settings dialog.
+
+**URL rule:** a screen gets a `form=` URL when it is a safe, standalone destination: editing
+content, or a repeatable destination that is safe to reload or share (`add-page`, `publish`,
+`about`). Transient UI stays out of the URL: destructive confirmations (Delete page), one-time
+wizards (First run) and context-bound pickers and actions (Add widget, Make synced, the Item
+picker, the Media picker).
 
 ## Save and Publish
 
