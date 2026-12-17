@@ -132,6 +132,20 @@ export const PROPERTY_FITS = Object.fromEntries(
     .map(([n, t]) => [n, t.fits]),
 );
 
+/**
+ * The field types a form schema (#171, editor/forms/schema.js) can use: the property types,
+ * then the widgets' editor-only kinds named above.
+ */
+export const FORM_FIELD_TYPES = Object.freeze([
+  ...Object.keys(PROPERTY_TYPES),
+  'rich',
+  'select',
+  'seg',
+  'spot',
+  'source',
+  'match',
+]);
+
 /** What a value of `type` is stored as ('string' for types it doesn't know). */
 export const storedAs = (type) => PROPERTY_TYPES[type]?.value ?? 'string';
 
