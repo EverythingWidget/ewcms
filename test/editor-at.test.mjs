@@ -222,25 +222,17 @@ test('dialogs: dialog in, the same dialog out; a Media key keeps its slashes, an
 test('only dialogs that show something have a URL', () => {
   assert.deepEqual(
     URL_DIALOGS.map((d) => d.dialog),
-    ['sources', 'media', 'about', 'pageSettings', 'widgets', 'previewDialog'],
+    ['sources', 'media', 'addPage', 'publish', 'about', 'pageSettings', 'widgets', 'previewDialog'],
   );
-  for (const name of [
-    'publish',
-    'addPage',
-    'makeSynced',
-    'unsavedEdits',
-    'saveFailed',
-    'firstRun',
-    'itemDialog',
-  ]) {
+  for (const name of ['makeSynced', 'unsavedEdits', 'saveFailed', 'firstRun', 'itemDialog']) {
     ui.dialogs = [];
     openDialog(name);
     assert.equal(dialogNow(live), '', name);
   }
   // an action over a window leaves the window in the URL
-  ui.dialogs = ['about'];
-  openDialog('publish');
-  assert.equal(dialogNow(live), 'about');
+  ui.dialogs = ['widgets'];
+  openDialog('makeSynced');
+  assert.equal(dialogNow(live), 'widgets');
 });
 
 test('each URL dialog opens from its address, and closing it leaves at and drops dialog', () => {
@@ -272,15 +264,16 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
   assert.deepEqual(q(), { at: 'media', form: 'media/photos/a.webp' });
   closeDialog();
 
+  // About is a named form (#175 Part 2): an old dialog=about link is written as form=about
   assert.equal(openDialogAt('about', live), 'opened');
-  assert.deepEqual(q(), { at: 'pages', dialog: 'about' });
+  assert.deepEqual(q(), { at: 'pages', form: 'about' });
   closeDialog();
   assert.deepEqual(q(), { at: 'pages' });
 
   // a dialog over the Areas list: no at, only the dialog
   applyPlace(parseAt(''));
   openDialogAt('about', live);
-  assert.deepEqual(q(), { dialog: 'about' });
+  assert.deepEqual(q(), { form: 'about' });
 });
 
 test('Page settings is a form: form=pag-<id> for any page, form=tpl-<id> for a template; old dialog=page-settings is the page in the path (#174)', () => {
@@ -420,8 +413,8 @@ test('Sources and Media are areas: their place and form come from the dialog; a 
 
   // a dialog over an area stays the dialog, the area stays at and form
   openDialog('media', { ...ui.media, key: 'a.webp' });
-  openDialog('about');
-  assert.deepEqual(q(), { at: 'media', form: 'media/a.webp', dialog: 'about' });
+  openDialog('widgets');
+  assert.deepEqual(q(), { at: 'media', form: 'media/a.webp', dialog: 'widgets' });
 });
 
 test('the Media picker is transient: out of the URL, the at and form under it untouched (#174)', () => {

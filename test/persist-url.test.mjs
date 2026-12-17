@@ -368,14 +368,7 @@ test('a new Theme, Header and Page link round-trips (#174)', async () => {
 
 test('an action dialog is never in the URL: after a reload the address has no dialog, and nothing reopens', async () => {
   await open('/x/?edit&at=pages');
-  for (const name of [
-    'publish',
-    'addPage',
-    'makeSynced',
-    'unsavedEdits',
-    'saveFailed',
-    'firstRun',
-  ]) {
+  for (const name of ['makeSynced', 'unsavedEdits', 'saveFailed', 'firstRun']) {
     ui.dialogs = [];
     openDialog(name);
     writeUrl();
@@ -511,4 +504,33 @@ test('a click sets focus first; the URL write follows and is never awaited (#174
   assert.equal(writeUrl(), undefined, 'the write returns nothing to await');
   assert.deepEqual(focusAtWrite, ['width']);
   assert.equal(search(), '?edit&at=pages&form=wdg-ab7l/layout');
+});
+
+test('form=add-page, form=publish and form=about open their dialog and stay in the URL; closing drops the form (#175 Part 2)', async () => {
+  for (const [form, dialog] of [
+    ['add-page', 'addPage'],
+    ['publish', 'publish'],
+    ['about', 'about'],
+  ]) {
+    await open(`/x/?edit&at=pages&form=${form}`);
+    assert.deepEqual(ui.dialogs, [dialog], form);
+    assert.equal(ui.form, '', 'the dialog holds it, not ui.form');
+    writeUrl();
+    assert.equal(search(), `?edit&at=pages&form=${form}`);
+    closeDialog();
+    writeUrl();
+    assert.equal(search(), '?edit&at=pages');
+  }
+  assert.equal(toasts.length, 0);
+});
+
+test('old dialog=about links open About and are written as form=about; opening Publish writes form=publish (#175 Part 2)', async () => {
+  await open('/x/?edit&dialog=about');
+  assert.deepEqual(ui.dialogs, ['about']);
+  writeUrl();
+  assert.equal(search(), '?edit&form=about');
+  closeDialog();
+  openDialog('publish');
+  writeUrl();
+  assert.equal(search(), '?edit&form=publish');
 });

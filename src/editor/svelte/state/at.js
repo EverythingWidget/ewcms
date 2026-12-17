@@ -2,7 +2,8 @@
 //   at      where you are: an area and its sub-place (`pages`, `theme/typography`); never a form
 //   form    the open form, down to its tab and field (`wdg-ab7l/layout/width`, forms/resolve.js);
 //           on a loaded address it wins: an inline form moves `at` to the area that draws it (#174)
-//   dialog  what is open on top: a dialog that shows something (`about`)
+//   dialog  what is open on top: a dialog that shows something and is no form (`preview`); Add page,
+//           Publish and About are forms (`form=about`); old `dialog=about` links still open it
 // Sources and Media are areas drawn as a dialog (areas.js `at.dialog`): open, they are the `at` and
 // `form` (`at=sources&form=source/people/noor/title`, `at=media&form=media/<key>`), told from
 // the dialog's state; old `dialog=sources…`/`dialog=media…` links still open them. A picker over
@@ -103,9 +104,10 @@ export function hostOf(form, areas = AREAS) {
 
 const dialogOf = (name) => URL_DIALOGS.find((d) => d.dialog === name);
 
-/** Opens the dialog that draws a resolved dialog form (URL_DIALOGS `forms`: Page settings); false when none does. */
+/** Opens the dialog that draws a resolved dialog form (URL_DIALOGS `forms`: Page settings, a named one like Add page); false when none does. */
 export function openDialogForm(form, live) {
-  const kind = form?.target?.kind;
+  const t = form?.target;
+  const kind = t?.kind === 'named' ? t.name : t?.kind;
   const entry = kind && URL_DIALOGS.find((d) => d.forms?.includes(kind));
   return !!entry?.open && entry.open(entry.fromForm(form), live) !== false;
 }

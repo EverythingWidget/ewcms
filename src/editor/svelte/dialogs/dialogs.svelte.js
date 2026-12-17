@@ -198,7 +198,22 @@ export const URL_DIALOGS = [
     fromForm: ({ target }) => [target.key],
     open: ([key = '']) => openDialog('media', { ...ui.media, key, pick: '', multi: null }),
   },
-  { dialog: 'about', at: 'about', read: () => [], open: () => openDialog('about') },
+  // the small dialogs that are named forms (Batch A, #175 Part 2): form=add-page, form=publish,
+  // form=about (at: old dialog=about links still open it); Make synced and First run are
+  // transient (they need the code that opened them) and stay out of the URL
+  ...[
+    ['addPage', 'add-page', openAddPage],
+    ['publish', 'publish', openPublish],
+    ['about', 'about', openAbout, 'about'],
+  ].map(([dialog, name, open, at]) => ({
+    dialog,
+    at,
+    read: () => [],
+    form: () => name,
+    forms: [name],
+    fromForm: () => [],
+    open: () => open(),
+  })),
   {
     dialog: 'pageSettings',
     at: 'page-settings',

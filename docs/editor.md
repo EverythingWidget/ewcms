@@ -189,7 +189,8 @@ path; params say the rest (`src/editor/svelte/state/at.js`):
 
 Old links still open the same screen and are written back the new way: `at=theme/color` is
 `at=theme&form=color`, `at=header/elements` is `at=header&form=header/elements`, `at=page/style`
-is `at=page&form=pag-<id>/style`, `dialog=page-settings` is `form=pag-<id>` (the page in the path).
+is `at=page&form=pag-<id>/style`, `dialog=page-settings` is `form=pag-<id>` (the page in the path),
+`dialog=about` is `form=about`.
 
 | `at` | Opens |
 |---|---|
@@ -206,13 +207,13 @@ is `at=page&form=pag-<id>/style`, `dialog=page-settings` is `form=pag-<id>` (the
 |---|---|
 | `sources`, `sources/<source>`, `sources/<source>/<item>`, `sources/<source>/<item>/<property>` | the Sources dialog, down to the property |
 | `media`, `media/<key>` | the Media dialog at that folder or image (the key keeps its slashes) |
-| `about` | About |
+| `about` | old links only: About (written as `form=about`) |
 | `page-settings` | old links only: the settings of the page in the path (written as `form=pag-<id>`) |
 | `widgets`, `preview` | named in the URL, but not reopened from a link: they need the code that opened them |
 
-Dialogs that show something get a URL; dialogs that confirm or run an action (Publish, Add page,
-Make synced, Unsaved edits, Save failed, First run, a delete) don't, so a reload never reopens a
-half-done action. Closing a dialog leaves `at` alone, so you are back where it was opened.
+Add page, Publish and About are named forms: `form=add-page`, `form=publish`, `form=about`.
+Dialogs that confirm or run a half-done action (Make synced, Unsaved edits, Save failed, First run,
+a delete) get no URL, so a reload never reopens them. Closing a dialog leaves `at` alone, so you are back where it was opened.
 An unknown `at` or `dialog` opens the Areas list or nothing, with an error toast naming it. Old
 `?tab=`, `?view=`, `?pages=`, `source=`, `media=` links open the Areas list.
 
@@ -252,12 +253,13 @@ synced section editors: that fixture has no templates or synced sections.
 | Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
 | Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
 | Sources › item, › property | `&at=sources&form=source/<source>/<item>`, `&at=sources&form=source/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
-| About dialog | `&dialog=about` | `src/editor/svelte/dialogs/AboutDialog.svelte` |
+| About dialog | `&form=about` (old `&dialog=about` links still open it) | `src/editor/svelte/dialogs/AboutDialog.svelte` |
 | Page settings | `&at=page&form=pag-lyos` (any page's id; old `&dialog=page-settings` links open the page in the path's) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
 | Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/dialogs/FirstRunDialog.svelte` |
-| Publish to GitHub | no URL; click Publish | `src/editor/svelte/dialogs/PublishDialog.svelte`, `src/editor/svelte/dialogs/PubFiles.svelte` |
+| Publish to GitHub | `&form=publish` | `src/editor/svelte/dialogs/PublishDialog.svelte`, `src/editor/svelte/dialogs/PubFiles.svelte` |
 | Widget types (Add widget), Preview item | `&dialog=widgets`, `&dialog=preview` stay in the URL while open, but a link does not reopen them; open them by their action | `src/editor/svelte/dialogs/WidgetsDialog.svelte`, `src/editor/svelte/dialogs/PreviewDialog.svelte` |
-| Add page, Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/dialogs/AddPageDialog.svelte`, `src/editor/svelte/dialogs/MakeSyncedDialog.svelte`, `src/editor/svelte/dialogs/ItemDialog.svelte`, `src/editor/svelte/dialogs/SaveFailedDialog.svelte`, `src/editor/svelte/dialogs/UnsavedEditsDialog.svelte` |
+| Add page | `&form=add-page` | `src/editor/svelte/dialogs/AddPageDialog.svelte` |
+| Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/dialogs/MakeSyncedDialog.svelte`, `src/editor/svelte/dialogs/ItemDialog.svelte`, `src/editor/svelte/dialogs/SaveFailedDialog.svelte`, `src/editor/svelte/dialogs/UnsavedEditsDialog.svelte` |
 | Widget popup (Content / Layout) | no URL yet; `--preview-dblclick <widget id>` in Edit mode | `src/editor/svelte/widgets/WidgetPopup.svelte`, `src/editor/svelte/widgets/WidgetInspector.svelte`, `src/editor/svelte/widgets/WidgetLayout.svelte` |
 | Section popup (Layout / Style) | no URL yet | `src/editor/svelte/sections/SectionPopup.svelte`, `src/editor/svelte/sections/SectionSettings.svelte`, `src/editor/svelte/sections/SectionStyle.svelte` |
 | Phone preview, Sources › Properties tab | no URL yet (not in #89) | `src/editor/svelte/shell/App.svelte`, `src/editor/svelte/sources/SourceProperties.svelte` |

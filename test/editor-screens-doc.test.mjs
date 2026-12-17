@@ -88,7 +88,8 @@ test('every dialog in the table is one the router accepts and writes back', () =
     assert.ok(parsed, `dialog=${d} is not a dialog the router knows`);
     assert.equal(formatDialog(parsed.entry, parsed.params), d, `dialog=${d}`);
   }
-  for (const d of URL_DIALOGS)
+  // a dialog told only as a form (Add page, Publish) has no dialog= name
+  for (const d of URL_DIALOGS.filter((d) => d.at))
     assert.ok(
       dialogs.some((v) => v.split('/')[0] === d.at),
       `dialog=${d.at}`,
