@@ -239,6 +239,8 @@ function languageContent(root, lang, drafts) {
   if (prefix && content.site) content.site = { ...content.site, lang };
   return {
     ...content,
+    // default language first: the router reads it (shell/layout.js #site-languages)
+    languages: site.languages,
     ...(prefix && { prefix }),
     media: read(site.manifest, {}),
     // the theme's provided fonts (theme/meta.json "fonts"): themeVars expands family names

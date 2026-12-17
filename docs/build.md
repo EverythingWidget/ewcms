@@ -23,7 +23,10 @@ own `theme/` ([theme](theme.md)).
 `src/client/router.js` intercepts internal link clicks, fetches the target's prerendered HTML
 (prefetched on hover), runs the page-leave transition, swaps `<main data-router-view>`, updates
 title, meta and history, scrolls to top and re-mounts animations and page modules. If anything
-fails it falls back to a normal page load.
+fails it falls back to a normal page load. A link that leaves the page's language is a full
+page load too (the header, the footer and `<html lang>` are that language's): the router does
+not intercept it, and it is not prefetched (`src/client/lib/language.js`). A one-language site
+has no language list and every internal link stays in the view swap.
 
 The transition is a curtain showing the destination's name. Its text, `curtainText`, lives in
 the page's file or in the item in `sources/`: missing, the page's title; `""`, no label. The

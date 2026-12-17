@@ -4,7 +4,7 @@
  */
 
 import { isObject } from './is.js';
-import { unknownKeyProblems } from './check-helpers.js';
+import { checkProblems, unknownKeyProblems } from './check-helpers.js';
 import {
   ROUTES,
   SITE,
@@ -17,6 +17,8 @@ import {
   isReserved,
   pageFileOf,
   pidOfFile,
+  sourceIdOf,
+  syncedIdOf,
   contentPath,
 } from './files.js';
 import { checkHeaderRows, HEADER_ROW_KEYS } from './header-rows.js';
@@ -87,6 +89,9 @@ const SITE_KINDS = {
 const SITE_KEYS = ['name', 'url', ...Object.keys(SITE_KINDS), ...Object.keys(BANNER_LOOK)];
 /** A language code: "en", "nl", "pt-BR" (it is written as <html lang>). */
 const LANG_CODE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+/** site.json `languages`: a list of those codes, nothing else. */
+const plainLanguageList = (list) =>
+  Array.isArray(list) && list.every((l) => typeof l === 'string' && LANG_CODE.test(l));
 
 const isHttpsUrl = (v) => {
   try {
@@ -96,12 +101,32 @@ const isHttpsUrl = (v) => {
   }
 };
 
+/** site.json text keys belong in the language's site.json: one check problem, the keys listed. */
+function straySiteText(d) {
+  const keys = SITE_TEXT_KEYS.filter((k) => d[k] !== undefined);
+  if (keys.length)
+    checkProblems.push(
+      `${keys.map((k) => `"${k}"`).join(', ')}: text goes in each language's own site.json (content/<lang>/site.json)`,
+    );
+}
+
 function checkSite(d) {
+  const siteKinds = { ...SITE_KINDS };
+  delete siteKinds.languages;
+  straySiteText(d);
   return [
     ...unknownKeyProblems(d, SITE_KEYS, 'site.json key'),
     ...required(d, ['url'], 'string'),
     ...optional(d, { name: 'string' }),
-    ...optional(d, SITE_KINDS),
+    ...optional(d, siteKinds),
+    ...(d.languages !== undefined && !plainLanguageList(d.languages)
+      ? ['"languages" must be a list of language codes like "en" or "nl"']
+      : []),
+    ...(plainLanguageList(d.languages) &&
+    typeof d.lang === 'string' &&
+    !d.languages.includes(d.lang)
+      ? [`"lang" must be one of "languages" ("${d.lang}" is not listed)`]
+      : []),
     ...(typeof d.url === 'string' && !isHttpsUrl(d.url)
       ? ['"url" must be the full address of the site, starting with https:// (https://example.com)']
       : []),
@@ -224,7 +249,9 @@ function checkHeader(d) {
   out.push(...checkHeaderRows(d));
   // where its menu sits in it (moved in the editor like a widget: header-menu.js)
   out.push(...checkMenu(d));
+  const stray = new Set();
   if (isObject(d.cta)) {
+    if (d.cta.label !== undefined) stray.add('cta.label');
     out.push(...optional(d.cta, { show: 'boolean', label: 'string' }).map((p) => `cta: ${p}`));
     if (['page', 'item', 'href'].some((k) => d.cta[k] !== undefined)) {
       const p = linkProblem(d.cta, ['show', 'label', 'newTab']);
@@ -239,6 +266,8 @@ function checkHeader(d) {
     const ITEM_KEYS = ['id', 'label', 'page', 'item', 'href', 'newTab', 'all', 'items', 'children'];
     const unknown = isObject(item) ? Object.keys(item).filter((k) => !ITEM_KEYS.includes(k)) : [];
     out.push(...unknownKeyProblems(item, ITEM_KEYS, 'header item key').map((p) => `${name}: ${p}`));
+    if (item.label !== undefined) stray.add('label');
+    if (item.all !== undefined) stray.add('all');
     if (item.id !== undefined && !isId(item.id, 'mn')) bad(`"id" must be ${idWant('mn', item.id)}`);
     const link = linkProblem(item, ['id', 'label', 'newTab', 'all', 'items', 'children', ...unknown]);
     if (link) bad(link);
@@ -251,6 +280,11 @@ function checkHeader(d) {
   };
   if (Array.isArray(d.header))
     d.header.forEach((item, i) => check(item, `header item ${i + 1}`, { nest: true }));
+  const text = ['label', 'all', 'cta.label'].filter((k) => stray.has(k));
+  if (text.length)
+    checkProblems.push(
+      `${text.map((k) => `"${k}"`).join(', ')}: text goes in each language's own header.json (content/<lang>/header.json)`,
+    );
   return out;
 }
 
@@ -281,9 +315,15 @@ function checkLangSite(d) {
 
 /** A language's routes.json: { slugs: { "<page id>": "about-us" } }. */
 function checkLangRoutes(d) {
+  const rest = { ...d };
+  delete rest.routes;
+  delete rest.redirects;
   const out = [
-    ...unknownKeyProblems(d, ['slugs'], 'routes.json key of a language'),
-    ...optional(d, { slugs: 'object' }),
+    ...(d.routes !== undefined || d.redirects !== undefined
+      ? ['a language\'s routes.json has "slugs", not "routes" or "redirects"']
+      : []),
+    ...unknownKeyProblems(rest, ['slugs'], 'routes.json key of a language'),
+    ...optional(rest, { slugs: 'object' }),
   ];
   if (isObject(d.slugs))
     for (const [k, v] of Object.entries(d.slugs)) {
@@ -375,16 +415,20 @@ export function menuLabelProblems(files) {
   const items = Array.isArray(files?.[HEADER]?.header) ? files[HEADER].header : [];
   const labels = isObject(files?.[LANG_HEADER]?.labels) ? files[LANG_HEADER].labels : {};
   const out = [];
+  const seen = new Set();
   const each = (item, where) => {
     if (!isObject(item)) return;
     if (item.id === undefined)
       out.push(
         `${contentPath(HEADER)}: ${where} needs an "id" ("mn-…"): its label is each language's header.json "labels" by it`,
       );
+    else if (typeof item.id === 'string' && seen.has(item.id))
+      out.push(`${contentPath(HEADER)}: ${where}: "${item.id}" is used twice`);
     else if (typeof item.id === 'string' && !(typeof labels[item.id] === 'string' && labels[item.id].trim()))
       out.push(
         `${contentPath(LANG_HEADER)}: no label for menu item ${item.id} (${where} of ${contentPath(HEADER)}): add "labels": { "${item.id}": "…" }`,
       );
+    if (typeof item.id === 'string') seen.add(item.id);
     (Array.isArray(item.children) ? item.children : []).forEach((c, j) =>
       each(c, `${where} child ${j + 1}`),
     );
@@ -497,6 +541,163 @@ function checkImages(d) {
       out.push(`image "${k}": every size in "srcset" needs a "key"`);
     return out;
   });
+}
+
+/**
+ * A language's header.json "labels" key that is not a menu item id (or "<id>.all" of one):
+ * the label has nothing to name. `files` includes the shared header.json and that language's.
+ */
+export function labelIdProblems(files) {
+  const ids = new Set();
+  const walk = (item) => {
+    if (!isObject(item)) return;
+    if (typeof item.id === 'string') ids.add(item.id);
+    for (const child of Array.isArray(item.children) ? item.children : []) walk(child);
+  };
+  for (const item of Array.isArray(files?.[HEADER]?.header) ? files[HEADER].header : []) walk(item);
+  const labels = files?.[LANG_HEADER]?.labels;
+  if (!isObject(labels)) return [];
+  return Object.keys(labels).flatMap((key) => {
+    const id = key.endsWith('.all') ? key.slice(0, -'.all'.length) : key;
+    return ids.has(id)
+      ? []
+      : [
+          `${contentPath(LANG_HEADER)}: labels "${key}" is not a menu item id (header.json items are named by "id")`,
+        ];
+  });
+}
+
+/**
+ * Codes in site.json `languages` whose folder is missing. `hasFolder(code)` is the caller's
+ * look at content/<code>/. Invalid entries are checkSite's problem, not this one's.
+ */
+export function listedFolderProblems(languages, hasFolder) {
+  if (!Array.isArray(languages)) return [];
+  const codes = [
+    ...new Set(
+      languages
+        .filter((l) => typeof l === 'string' && LANG_CODE.test(l.trim()))
+        .map((l) => l.trim()),
+    ),
+  ];
+  return codes
+    .filter((lang) => !hasFolder(lang))
+    .map((lang) => `content/${lang}/: listed language "${lang}" has no folder`);
+}
+
+const pageIdsOf = (files) =>
+  Object.keys(files || {})
+    .map(pidOfFile)
+    .filter(Boolean)
+    .sort();
+
+/** pages/, sources/<id>.json and synced sections: the files a language folder can be alone in. */
+const pairedFile = (file) => !!(pidOfFile(file) || sourceIdOf(file) || syncedIdOf(file));
+
+/** Section ids and widget ids, in order: footers of one site share this shape. */
+function footerShape(files) {
+  const sections = files?.['footer.json']?.sections;
+  if (!Array.isArray(sections)) return null;
+  return JSON.stringify(
+    sections.map((s) => ({
+      id: s?.id ?? null,
+      widgets: (Array.isArray(s?.widgets) ? s.widgets : []).map((w) => w?.id ?? null),
+    })),
+  );
+}
+
+const firstFive = (ids) => {
+  const shown = ids.slice(0, 5).join(', ');
+  return ids.length > 5 ? `${shown} and ${ids.length - 5} more` : shown;
+};
+
+/**
+ * A hand-written internal page href in a non-default language that skips /<lang>/.
+ * Assets (/media/, a path ending in a file name) are not pages.
+ */
+function missingPrefix(href, lang) {
+  if (typeof href !== 'string') return false;
+  const s = href.trim();
+  if (!s.startsWith('/') || s.startsWith('//')) return false;
+  const pathOnly = s.split(/[?#]/)[0];
+  const last = pathOnly.split('/').filter(Boolean).at(-1) || '';
+  if (last.includes('.')) return false;
+  if (pathOnly === '/media' || pathOnly.startsWith('/media/')) return false;
+  if (pathOnly === '/assets' || pathOnly.startsWith('/assets/')) return false;
+  if (pathOnly === `/${lang}` || pathOnly.startsWith(`/${lang}/`)) return false;
+  return true;
+}
+
+function hrefsIn(value, file, out) {
+  if (Array.isArray(value)) {
+    for (const v of value) hrefsIn(v, file, out);
+  } else if (isObject(value)) {
+    if (typeof value.href === 'string') out.push({ href: value.href, file });
+    for (const v of Object.values(value)) hrefsIn(v, file, out);
+  }
+}
+
+/**
+ * Cross-language warnings, one line per language that has the gap (#164). `langs` is
+ * [{ lang, rel, files }], the default language first. `routes` is the shared routes.json.
+ *   pages not translated (the first 5)
+ *   a page, source or synced section present in only one folder
+ *   footer section and widget ids that differ from the default language
+ *   a non-default page file with no route
+ *   a hand-written internal href in a non-default language missing /<lang>/
+ */
+export function languageFolderWarnings(langs, routes) {
+  const out = [];
+  if (!Array.isArray(langs) || langs.length < 2) return out;
+  const idsOf = langs.map((l) => new Set(pageIdsOf(l.files)));
+  langs.forEach((lang, i) => {
+    const missing = [...new Set(langs.flatMap((other, j) => (j === i ? [] : pageIdsOf(other.files))))]
+      .filter((id) => !idsOf[i].has(id))
+      .sort();
+    if (missing.length)
+      out.push(`${lang.rel}: pages not translated: ${firstFive(missing)}`);
+  });
+  const counts = new Map();
+  for (const lang of langs)
+    for (const file of Object.keys(lang.files))
+      if (pairedFile(file)) counts.set(file, (counts.get(file) || 0) + 1);
+  for (const lang of langs) {
+    const only = Object.keys(lang.files)
+      .filter((file) => pairedFile(file) && counts.get(file) === 1)
+      .sort();
+    if (only.length) out.push(`${lang.rel}: only in this folder: ${only.join(', ')}`);
+  }
+  const base = footerShape(langs[0].files);
+  if (base !== null)
+    for (const lang of langs.slice(1)) {
+      const shape = footerShape(lang.files);
+      if (shape !== null && shape !== base)
+        out.push(
+          `${lang.rel}: footer section and widget ids differ from the default language`,
+        );
+    }
+  const routed = new Set();
+  if (isObject(routes?.routes))
+    for (const value of Object.values(routes.routes)) {
+      const { page } = routeOf(value);
+      if (typeof page === 'string') routed.add(page);
+    }
+  for (const lang of langs.slice(1)) {
+    const lost = pageIdsOf(lang.files).filter((id) => !routed.has(id));
+    if (lost.length) out.push(`${lang.rel}: page files with no route: ${lost.join(', ')}`);
+  }
+  for (const lang of langs.slice(1)) {
+    const found = [];
+    for (const [file, data] of Object.entries(lang.files)) hrefsIn(data, file, found);
+    const bare = found.filter((h) => missingPrefix(h.href, lang.lang));
+    if (bare.length)
+      out.push(
+        `${lang.rel}: internal links without the /${lang.lang}/ prefix: ${bare
+          .map((h) => `"${h.href}" in ${h.file}`)
+          .join(', ')}`,
+      );
+  }
+  return out;
 }
 
 export {

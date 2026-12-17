@@ -179,8 +179,8 @@ export const schemaFile = (id) => `sources/${id}.schema.json`;
 
 /**
  * Documents: the files of sections and widgets. The file decides which: "page" (a page file,
- * { version, kind: "page", id, sections, meta, backdrop, ... }) or "footer" (content/footer.json,
- * the site shell's footer under every page: { version, sections } and nothing else, no "kind").
+ * { version, kind: "page", id, sections, meta, backdrop, ... }) or "footer" (content/<lang>/footer.json,
+ * that language's footer under every page: { version, sections } and nothing else, no "kind").
  */
 export const docKindOf = (file) =>
   pidOfFile(file) ? 'page' : file === FOOTER ? 'footer' : syncedIdOf(file) ? 'synced' : null;

@@ -71,6 +71,9 @@ import {
   checkRoutes,
   routeChecks,
   menuLabelProblems,
+  labelIdProblems,
+  listedFolderProblems,
+  languageFolderWarnings,
   checkAnimations,
   checkImages,
 } from './check-files.js';
@@ -88,7 +91,14 @@ import {
   widgetKeyProblems,
 } from './check-helpers.js';
 
-export { routeChecks, menuLabelProblems, checkItemTemplate };
+export {
+  routeChecks,
+  menuLabelProblems,
+  labelIdProblems,
+  listedFolderProblems,
+  languageFolderWarnings,
+  checkItemTemplate,
+};
 
 /**
  * JSON.parse with the file and the line and column of the mistake in the error. The mistake is

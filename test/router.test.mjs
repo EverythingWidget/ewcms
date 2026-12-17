@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { finalUrl } from '../src/client/lib/final-url.js';
+import { crossesLanguage } from '../src/client/lib/language.js';
 
 const at = (href) => new URL(href, 'https://site.example');
 
@@ -24,6 +25,18 @@ test('router: a redirected fetch ends at its final URL, with the hash asked for'
   assert.equal(draft.pathname + draft.search, '/new/?draft=x');
   // off the site: null (a full page load)
   assert.equal(finalUrl(asked, { redirected: true, url: 'https://elsewhere.example/' }), null);
+});
+
+test('a link that crosses languages is a full page load', () => {
+  // router.js returns before preventDefault when this is true, so the browser loads the page
+  const langs = ['nl', 'en'];
+  assert.equal(crossesLanguage('/over-ons/', '/en/about/', langs), true);
+  assert.equal(crossesLanguage('/en/about/', '/over-ons/', langs), true);
+  assert.equal(crossesLanguage('/en/about/', '/en/only/', langs), false);
+  assert.equal(crossesLanguage('/over-ons/', '/alleen-nl/', langs), false);
+  assert.equal(crossesLanguage('/', '/en/', langs), true);
+  assert.equal(crossesLanguage('/en/about/', '/en/only/', ['en']), false);
+  assert.equal(crossesLanguage('/a/', '/b/', []), false);
 });
 
 test('router: asking again for the page that is coming plays it once', async () => {

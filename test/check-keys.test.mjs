@@ -101,7 +101,7 @@ const FILES = [
   ],
   [
     'jobTitle 5',
-    SITE,
+    'content/en/site.json',
     (d) => (d.jobTitle = 5),
     (d) => (d.jobTitle = 'Designer'),
     /"jobTitle" must be a string, not a number/,

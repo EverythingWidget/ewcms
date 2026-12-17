@@ -102,7 +102,7 @@ test('a Dutch site labels the footer link Cookie-instellingen', () => {
 
 test("the guide's phone footer fix: two desktop columns of buttons stay in order on a phone", () => {
   const guide = fs.readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8');
-  const blocks = [...guide.matchAll(/`content\/footer\.json`:\s*\n\s*```json\n([\s\S]*?)```/g)];
+  const blocks = [...guide.matchAll(/`content\/en\/footer\.json`:\s*\n\s*```json\n([\s\S]*?)```/g)];
   const fix = blocks.map((m) => JSON.parse(m[1])).find((d) => d.sections[0].widgets.length === 4);
   const widgets = fix.sections[0].widgets;
   const labels = (list) =>

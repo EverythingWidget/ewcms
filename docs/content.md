@@ -6,13 +6,15 @@ Content is split by kind, so a file name never means two things:
 
 | File                                 | What                                                                                      |
 | ------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `content/site.json`                  | name, SEO defaults ([SEO](seo.md)), `customCode` ([custom code](custom-code.md)), `cookieBanner` ([cookie banner](embeds-and-cookie-banner.md)), `forms` ([contact form](contact-form.md)), socials, email, `jobTitle` / `country` (structured data on home) |
-| `content/header.json`                | the menus: the header, its dropdowns, the phone menu ([menu](menu-and-footer.md))         |
-| `content/footer.json`                | the footer: `{ version, sections }`, sections and widgets like a page's                    |
+| `content/site.json`                  | URL, default language (`lang`), `languages`, `customCode` ([custom code](custom-code.md)), `cookieBanner` ([cookie banner](embeds-and-cookie-banner.md)), `forms` ([contact form](contact-form.md)), socials, email, `country`. No text: `name`, `title`, `titleTemplate`, `description`, `jobTitle` and `cookieBannerText` are the language's (`content/<lang>/site.json`) |
+| `content/header.json`                | the menu's structure: item ids and links, logo, CTA link ([menu](menu-and-footer.md)). Labels are the language's (`content/<lang>/header.json`) |
+| `content/<lang>/footer.json`         | that language's footer: `{ version, sections }`, sections and widgets like a page's       |
 | `content/theme.json`                 | the theme's values: `color`, `typography`, `layout`, `palette`, `roleColors` ([theme](theme.md)) |
 | `content/animations.json`            | every animation ([animations](animations.md))                                             |
 | `content/images.json`                | the image library: every image's `alt`, `credit` (`{ name, url?, source?, license? }`) and optional `focal` (`{ x, y }`, 0–100), keyed by `media/` path or R2 key, and the sizes of R2 uploads; written by the editor's Media window |
-| `content/routes.json`                | every URL: `{ version, routes: { "/slug/": page id }, redirects }` ([pages](pages-and-urls.md), [redirects](redirects.md)) |
+| `content/routes.json`                | every URL: `{ version, routes: { "/slug/": page id }, redirects }` ([pages](pages-and-urls.md), [redirects](redirects.md)). A language's own slugs: `content/<lang>/routes.json` `{ version, slugs }` |
+| `content/<lang>/site.json`           | that language's texts: `name`, `title`, `titleTemplate`, `description`, `jobTitle`, `cookieBannerText` ([SEO](seo.md)) |
+| `content/<lang>/header.json`         | that language's menu labels, by the shared menu's item id (`labels`), and the CTA `label` |
 | `content/templates/tpl-<id>.json`    | item templates of the List, site-wide ([list widget](list-widget.md))                     |
 | `content/en/pages/pag-<id>.json`     | one page each, named by its id: `sections` of widgets, `meta`, curtain text ([pages](pages-and-urls.md)) |
 | `content/en/sources/<id>.json`       | a source: `{ version, items: [...] }`                                                     |

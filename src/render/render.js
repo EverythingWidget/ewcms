@@ -27,6 +27,7 @@ import {
 } from './routes.js';
 
 export { getRoutes, buildRoutes, languagePathProblems, samePathProblems, sitemapXml };
+export { attachAlternates } from './translations.js';
 export { templatePreview, templateOfPath } from '../widgets/list/template-preview.js';
 export { syncedPreview, syncedOfPath } from './synced-preview.js';
 export { typeSpecimen, isTypeSpecimen } from './layout/type-specimen.js';

@@ -3,21 +3,24 @@
 ## Menu
 
 `content/header.json` holds the menu (`header`: the nav pill, its dropdowns and the phone
-menu). An item is a [link](links.md) with a label:
+menu). An item is a [link](links.md) with an `id`. Its label is that language's
+`content/<lang>/header.json`, under `labels`, by the same id (and `labels["<id>.all"]` for
+`all`). The shared file holds no label text.
 
 ```json
-{ "label": "About", "page": "pag-lyos" }
-{ "label": "Noor", "item": { "source": "people", "id": "noor-vermeer" } }
-{ "label": "Shop", "href": "https://shop.example.com" }
-{ "label": "Photography", "page": "pag-evsk", "all": "All photography",
-  "children": [{ "label": "People", "page": "pag-yzuw", "items": "people" }] }
-{ "label": "Projects", "page": "pag-cwyg", "all": "All projects", "items": "projects" }
+{ "id": "mn-about", "page": "pag-lyos" }
+{ "id": "mn-noor", "item": { "source": "people", "id": "noor-vermeer" } }
+{ "id": "mn-shop", "href": "https://shop.example.com" }
+{ "id": "mn-photo", "page": "pag-evsk", "children": [{ "id": "mn-peop", "page": "pag-yzuw", "items": "people" }] }
+{ "id": "mn-work", "page": "pag-cwyg", "items": "projects" }
 ```
+
+`content/en/header.json`: `{ "version": 1, "labels": { "mn-about": "About", "mn-photo": "Photography", "mn-photo.all": "All photography" }, "cta": { "label": "Contact" } }`.
 
 A page or item that isn't there gives a `[links]` build warning and `#`.
 
 **Dropdowns:** a header item with `children` (one level) or `items` opens a dropdown on click;
-`all` labels the link to the item's own page, at the top of the dropdown. `items` names a source and lists its
+`all` (the language's `labels["<id>.all"]`) labels the link to the item's own page, at the top of the dropdown. `items` names a source and lists its
 items: with their image and image count when the source has item pages, else by title and
 type, linking to their spot on the item's page (`/projects/#<id>`) or, with `linkOut`, to
 their own site. The menu button labels are in `strings.json` (`header`).
@@ -42,8 +45,9 @@ no `rows`: down to the header's bottom edge). Desktop only: a phone has the Menu
 - `logoSize`: `"small"` (22px), `"medium"` (30px) or `"large"` (40px), the height of the logo
   image or the size of the site name (`src/render/logo-size.js`, `--logo-size` on the logo).
   Left out: the theme's `--logo-size` (22px unless the site's `tokens.scss` sets it).
-- `cta`: `{ "show", "label" }` plus one of `page`, `item` or `href`. It shows at the end
-  of the nav pill and in the phone menu only when `show` is on and it has a label.
+- `cta`: `{ "show" }` plus one of `page`, `item` or `href` in the shared file. Its `label` is
+  the language's `header.json` (`cta.label`). It shows at the end of the nav pill and in the
+  phone menu only when `show` is on and that language has a label.
 - `socialIcons`: `true` shows the `site.json` `social` links (all of them, in order) as small
   icons after the CTA in the desktop nav pill, each opening in a new tab. The network comes
   from the URL (instagram.com, facebook.com, linkedin.com, x.com / twitter.com, youtube.com,
@@ -59,10 +63,15 @@ no `rows`: down to the header's bottom edge). Desktop only: a phone has the Menu
 
 ## Footer
 
-`content/footer.json` is the footer: `{ "version": 1, "sections": [] }`, nothing else (no
+`content/<lang>/footer.json` is that language's footer: `{ "version": 1, "sections": [] }`, nothing else (no
 `"kind"`). Its sections are widgets exactly like a page's (same grid, phone layout and motion;
 validated and tidied like a page's), rendered under every page by
 `src/render/shell/footer.js`. It is part of the site shell with the Header, not a kind of page.
+Every language folder has one. Section and widget ids match the default language's footer
+(the texts differ). `ewcms check` warns when they don't, and it is a problem when a language
+folder has no `footer.json`. A menu item needs an `id`; two items must not share one. A label
+in the default language is required; a missing label in another language leaves that item out
+(a render warning). A label whose id is not in the shared menu is a problem.
 
 It sits outside the page's view, right after `<main>`, so page transitions swap the page and
 leave the footer be (`.site-footer`: z-index 2, between `#backdrop` and `#portal`; the curtain
