@@ -109,12 +109,9 @@
     --dialog-width: 1040px;
   }
 
-  .dialog__box--tabbed {
-    height: min(var(--dialog-height, 640px), calc(100vh - 64px));
-  }
-
-  .dialog__box--l.dialog__box--tabbed {
-    --dialog-height: 720px;
+  .dialog__box--m,
+  .dialog__box--l {
+    height: calc(100vh - 64px);
   }
 
   .dialog__inner {

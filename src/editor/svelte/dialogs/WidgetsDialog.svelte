@@ -110,10 +110,6 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  :global(dialog.widgets-dialog) {
-    height: min(540px, calc(100vh - var(--size-row)));
-  }
-
   .widgets-dialog__body {
     @include stack(var(--space-3));
     align-content: start;

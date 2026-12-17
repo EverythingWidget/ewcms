@@ -493,11 +493,6 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  :global(dialog.sources-dialog) {
-    height: calc(100vh - 64px);
-    max-height: 900px;
-  }
-
   .sources-dialog__files-wrap {
     grid-column: 1 / -1;
     display: flex;

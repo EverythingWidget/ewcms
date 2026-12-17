@@ -335,11 +335,11 @@ one `Dialog.svelte`: `<dialog class="dialog__box">`, `--c-card`, `--radius-2xl`,
 `--black-a82`, fade in `--dur-base`; head, body, footer. One width formula,
 `min(size, calc(100vw - 32px))`.
 
-| Size | Width | Dialogs |
-| --- | --- | --- |
-| `s` | 400 | Add page, Make synced, First run, Save failed, Unsaved edits, Preview |
-| `m` | 520 | Publish, About, Item, Page settings |
-| `l` | 1040 | Sources, Media, Widgets |
+| Size | Width | Height | Dialogs |
+| --- | --- | --- | --- |
+| `s` | 400 | Content (max `100vh - 64px`) | Add page, Make synced, First run, Save failed, Unsaved edits, Preview |
+| `m` | 680 | `100vh - 64px` | Publish, About, Item, Page settings |
+| `l` | 1040 | `100vh - 64px` | Site settings, Sources, Media, Widgets |
 
 **Settings over the preview:** `SettingsPopup.svelte` (380px, draggable header with icon, name,
 Locate and ×; `tone` widget or section; a connector line to its card). Used by WidgetPopup,

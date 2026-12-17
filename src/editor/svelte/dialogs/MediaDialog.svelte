@@ -627,10 +627,6 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  :global(dialog.media-dialog) {
-    height: min(720px, calc(100vh - 64px));
-  }
-
   :global(dialog.media-dialog.is-drop) {
     box-shadow: inset 0 0 0 2px var(--c-accent);
   }

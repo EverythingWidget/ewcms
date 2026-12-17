@@ -1,5 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 
 after(cleanup);
@@ -313,6 +315,50 @@ test('Site settings opens as the large dialog with its tabs as a vertical rail',
   const rail = dialog.querySelector('[role="tablist"]');
   assert.equal(rail.getAttribute('aria-orientation'), 'vertical');
   assert.equal(rail.closest('.dialog__body'), null);
+  unmount(app);
+  flushSync();
+  target.remove();
+});
+
+test('Dialog.svelte is the sole owner of dialog height; m and l fill calc(100vh - 64px)', () => {
+  const dir = join(process.cwd(), 'src/editor/svelte/dialogs');
+  const styleOf = (file) =>
+    readFileSync(join(dir, file), 'utf8').match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? '';
+
+  const dialogCss = styleOf('Dialog.svelte');
+  assert.match(
+    dialogCss,
+    /\.dialog__box--m,\s*\.dialog__box--l\s*\{\s*height:\s*calc\(100vh - 64px\);\s*\}/,
+  );
+  assert.equal(dialogCss.includes('--dialog-height'), false);
+  assert.doesNotMatch(dialogCss, /\.dialog__box--tabbed\s*\{[^}]*height:/);
+
+  for (const file of readdirSync(dir)) {
+    if (!file.endsWith('.svelte') || file === 'Dialog.svelte') continue;
+    const css = styleOf(file);
+    for (const [, body] of css.matchAll(/:global\(dialog[^)]*\)\s*\{([^}]*)\}/g)) {
+      assert.doesNotMatch(body, /\b(?:max-)?height\s*:/, `${file} must not set dialog height`);
+    }
+    assert.equal(css.includes('--dialog-height'), false, `${file} must not set --dialog-height`);
+  }
+});
+
+test('Page settings opens as a full-height medium dialog without tabs', async () => {
+  const { Component, mount, unmount, flushSync } = await load('PageSettingsDialog.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  const live = {
+    get: () => undefined,
+    current: () => ({}),
+    changed: () => false,
+    store: { set() {} },
+    files: { 'pages/home.json': {} },
+  };
+  const app = mount(Component, { target, props: { live, actions: {} } });
+  flushSync();
+  const dialog = target.querySelector('dialog');
+  assert.ok(dialog.classList.contains('dialog__box--m'));
+  assert.equal(dialog.classList.contains('dialog__box--tabbed'), false);
   unmount(app);
   flushSync();
   target.remove();
