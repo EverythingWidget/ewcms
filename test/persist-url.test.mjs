@@ -378,6 +378,7 @@ test('a page form is looked up in the language of the page path (#174)', async (
 test('a click sets focus first; the URL write follows and is never awaited (#174)', async () => {
   await open('/x/?edit&at=pages');
   const focusAtWrite = [];
+  const { history, document } = globalThis;
   const replace = history.replaceState;
   history.replaceState = (...args) => {
     focusAtWrite.push(document.activeElement);
