@@ -1,13 +1,8 @@
-// The Hero widget's look (./index.js): the name with its scattered drifting images, and the
-// image beside / behind styles. Bundled into the site's stylesheet (src/client/styles/main.scss).
 @use '../../client/styles/tokens' as *;
 
-// the display font's widest average glyph, in em: sizes the longest word of the name to fit
+// Widest average glyph of the display font, in em, so the longest word fits.
 $hero-em-per-char: 0.6;
 
-/* ---------------- Hero: name + scattered drifting images ---------------- */
-// An Auto hero has no content height of its own (all of it is positioned): it fills what its
-// section's preset height leaves below the navbar (--sec-h, _layout.scss; the screen without one)
 .wgt--auto > .hero {
   height: auto;
   min-height: calc(var(--sec-h, 100svh) - var(--nav-h, 0px));
@@ -16,7 +11,6 @@ $hero-em-per-char: 0.6;
 .hero {
   position: relative;
   isolation: isolate;
-  // its widget's area (Rows / Aspect: the rows dragged; every Style): the section grows with it
   height: 100%;
   overflow-x: clip;
 
@@ -25,9 +19,9 @@ $hero-em-per-char: 0.6;
     inset: 8px var(--pad) 70px;
   }
 
-  // centred on the whole screen as before (its empty top runs up behind the navbar)
   &__title {
     position: absolute;
+    // The empty top runs up behind the navbar, so the name stays centred on the screen.
     inset: calc(-1 * var(--nav-h, 0px)) 0 0;
     z-index: 2;
     display: flex;
@@ -36,8 +30,6 @@ $hero-em-per-char: 0.6;
     gap: 0.18em;
     font-family: var(--f-display);
     font-weight: 400;
-    // capped so the longest word (--hero-word characters, set by the hero widget) fits the
-    // screen: a long name wraps between words instead of running off both sides
     font-size: min(
       clamp(64px, 14.2vw, 270px),
       calc((100vw - 2 * var(--pad)) / (var(--hero-word, 1) * #{$hero-em-per-char}))
@@ -48,7 +40,6 @@ $hero-em-per-char: 0.6;
     pointer-events: none;
     text-shadow: 0 10px 60px var(--shade-35);
   }
-  // The name (the home page → hero.title), one span per word.
   &__name {
     display: flex;
     flex-wrap: wrap;
@@ -178,9 +169,6 @@ $hero-em-per-char: 0.6;
   }
 }
 
-/* ---------------- Hero styles: image beside / behind (style; scattered is the above) ---------------- */
-// the name's size beside or over one image: smaller than scattered, capped by its longest word
-// (--hero-word) so it fits the width it has (--hero-room)
 @mixin hero-name-size($max) {
   font-size: min(#{$max}, calc(var(--hero-room) / (var(--hero-word, 1) * #{$hero-em-per-char})));
 }
@@ -205,14 +193,13 @@ $hero-em-per-char: 0.6;
     @include hero-name-size(clamp(40px, 6vw, 104px));
   }
   .hero__name {
-    flex-direction: row; // also on phones (scattered stacks the words there)
+    flex-direction: row; // phones too: scattered stacks the words there
     justify-content: flex-start;
     gap: 0 0.18em;
     padding: 0;
   }
 }
 
-// text left, the first image fills the right half (4px corners)
 .hero--beside {
   .hero__image {
     top: 8px;
@@ -227,9 +214,8 @@ $hero-em-per-char: 0.6;
   }
 }
 
-// the first image full-bleed under a dark gradient, the name bottom-left: its text in the
-// fixed colors over an image (--hero-fg, --hero-muted: the theme's), not the Role colors'
 .hero--behind {
+  // Fixed colors over the image, not the Role colors.
   --color-text: var(--hero-fg);
   --smart-faded: var(--hero-muted);
 
@@ -256,7 +242,6 @@ $hero-em-per-char: 0.6;
 }
 
 @media (max-width: $bp-sm) {
-  // phones: the image on top, the name under it
   .hero--beside {
     .hero__image {
       left: var(--pad);

@@ -1,7 +1,3 @@
-// The Form widget's look (./index.js): the contact form. Bundled into the site's stylesheet
-// (src/client/styles/main.scss).
-
-/* ---------------- Contact form (./index.js, src/client/modules/form.js) ---------------- */
 .formwidget {
   display: grid;
   gap: 24px;
@@ -42,7 +38,7 @@
     background: var(--smart-field);
     color: var(--color-text);
     font: inherit;
-    font-size: 16px; // no zoom on focus in iOS Safari
+    font-size: 16px; // iOS Safari zooms a focused input below 16px
     &::placeholder {
       color: var(--smart-disabled);
     }
@@ -54,7 +50,6 @@
       border-color: var(--error);
     }
   }
-  // a checkbox: the box, then its label (a consent line's text) beside it
   &__field--checkbox {
     grid-template-columns: auto 1fr;
     align-items: start;
@@ -69,7 +64,6 @@
       grid-column: 1 / -1;
     }
   }
-  // radio: the options under the field's label, one per line
   &__field--radio {
     margin: 0;
     padding: 0;
@@ -103,7 +97,7 @@
     font-size: 13px;
     color: var(--error);
   }
-  // the spam trap: off screen, not hidden (some bots skip hidden fields)
+  // Off screen, not hidden: some bots skip fields that are display:none or hidden.
   &__hp {
     position: absolute;
     left: -10000px;
@@ -119,7 +113,6 @@
   }
   &__submit {
     border: 0;
-    // the button's text: Button text (the Role colors')
     color: var(--color-button-text);
     font-family: var(--btn-font, inherit);
     cursor: pointer;

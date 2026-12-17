@@ -1,8 +1,3 @@
-/**
- * The List's own checks, declared on it (./index.js; the format: ../index.js) so the shared
- * checks never name it: inner Lists on an item template (inTemplate.check, src/render/validate.js)
- * and its carousel against its template (checkBindings, src/render/layout/bindings.js).
- */
 import { isTemplateId, isTemplateRef } from '../../render/files.js';
 import { CAROUSEL_KEYS, carouselProblems } from './carousel.js';
 import { detailsOf } from './details.js';
@@ -12,10 +7,8 @@ import { schemaOf } from '../../render/schemas.js';
 import { isObject } from '../../render/is.js';
 import { showOnlyItems, showOnlyOf, showOnlyValues } from './show-only.js';
 
-/** A gap's problem (null when fine): passed in, the List's own (./index.js gapProblem). */
 export function innerListProblems(w, at, gapProblem) {
   const out = [];
-  // an inner List (two levels: ./nested.js; loops and depth: bindingProblems)
   out.push(...innerSourceProblems(w.source, at));
   const tp = w.config?.template;
   if (tp !== undefined && !isTemplateRef(tp))
@@ -45,10 +38,6 @@ export function innerListProblems(w, at, gapProblem) {
   return out;
 }
 
-/**
- * Show only against the source it reads (`from`): a property the source doesn't have is an error
- * (the List would show "Nothing here yet"); a value no item has is a warning (it is case sensitive).
- */
 function showOnlyChecks(content, widget, problem, from) {
   const so = widget.config?.showOnly;
   if (!from || !isObject(so) || typeof so.property !== 'string' || !so.property) return;
@@ -72,14 +61,12 @@ function showOnlyChecks(content, widget, problem, from) {
   }
 }
 
-/** A List's checks that need the whole content (its checkBindings): show only, the carousel, Click to enlarge. */
 export function listChecks(content, widget, problem, deep = null, from = null) {
   showOnlyChecks(content, widget, problem, from);
   carouselChecks(content, widget, problem, deep);
   enlargeChecks(content, widget, problem);
 }
 
-/** What is wrong with a List's config.enlarge (Click to enlarge), '' when nothing (left out: off). */
 export function enlargeProblem(config, at = 'config') {
   const v = isObject(config) ? config.enlarge : undefined;
   if (v === undefined) return '';
@@ -89,10 +76,6 @@ export function enlargeProblem(config, at = 'config') {
   return '';
 }
 
-/**
- * Click to enlarge against the List's template: the click opens the photo, so the items can't
- * be links themselves (Whole item clickable, a preset that links) nor open.
- */
 export function enlargeChecks(content, widget, problem) {
   const c = widget.config;
   if (c?.enlarge !== true || c.arrangement === 'carousel') return;
@@ -115,10 +98,6 @@ export function enlargeChecks(content, widget, problem) {
     );
 }
 
-/**
- * A List's checks that need the whole content (its checkBindings, src/render/layout/bindings.js):
- * shown as a carousel (./carousel.js), what its template allows.
- */
 export function carouselChecks(content, widget, problem, deep = null) {
   const c = widget.config;
   if (c?.arrangement !== 'carousel') return;

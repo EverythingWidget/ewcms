@@ -1,6 +1,3 @@
-// The shared Map / Video / Embed frame (./index.js and the map / video presets).
-// Bundled into the site's stylesheet (src/client/styles/main.scss).
-
 .wgt--embed,
 .wgt--map,
 .wgt--video {
@@ -19,7 +16,6 @@
     }
   }
 
-  // Rows / Aspect: fill the widget's box (its ratio or rows already size it)
   &:not(.wgt--auto) .embed {
     height: 100%;
     aspect-ratio: auto;

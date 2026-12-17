@@ -1,8 +1,3 @@
-/**
- * Nested Lists: a List inside an item template, two levels at most. The inner List's "source"
- * takes one of three forms (property, match, all / item), only inside a template; its widgets
- * reach the outer item with { "property": "title", "of": "parent" }. docs/list-widget.md.
- */
 import { isObject } from '../../render/is.js';
 import { isTemplateId } from '../../render/files.js';
 import { detailsOf } from './details.js';
@@ -11,12 +6,10 @@ import { itemWidgets } from './item-grid.js';
 export const INNER_MODES = ['property', 'match', 'all', 'item'];
 const NAME = /^[\w-]+$/;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
-/** The inner List's items for the outer `item` ({ source: its source name or '', items }). */
 export function innerItems(ctx, source, item) {
   const s = isObject(source) ? source : {};
   if (s.mode === 'property') {
     const v = isObject(item) ? item[s.property] : undefined;
-    // {number} is the List's own (every item's, ./index.js)
     const items = (Array.isArray(v) ? v : []).map((e) =>
       isObject(e)
         ? e
@@ -54,11 +47,9 @@ export function innerItems(ctx, source, item) {
   return { source: '', items: [] };
 }
 
-/** The keys an inner List's items have (for its properties): the property form's, else null. */
 export const innerKeys = (source) =>
   source?.mode === 'property' ? new Set(['image', 'title']) : null;
 
-/** Problems with an inner List's source ([] when fine). */
 export function innerSourceProblems(src, at) {
   const shape = `${at}.source must be { "mode": "property", "property" }, { "mode": "match", "from", "where": { "op", "rules": [{ "property", "parent" }] } }, { "mode": "all", "from" } or { "mode": "item", "from", "id" }`;
   if (!isObject(src) || !INNER_MODES.includes(src.mode)) return [shape];
@@ -88,7 +79,6 @@ export function innerSourceProblems(src, at) {
   return ok ? [] : [shape];
 }
 
-/** The templates a template's inner Lists use (their config.template "tpl-…"). */
 export const innerTemplates = (tpl) =>
   flatWidgets(tpl)
     .filter((w) => w?.type === 'list' && isTemplateId(w.config?.template))
@@ -96,24 +86,17 @@ export const innerTemplates = (tpl) =>
 
 export const holdsList = (tpl) => flatWidgets(tpl).some((w) => w?.type === 'list');
 
-/** A template's widgets (all on its grid: none holds others). */
 export const flatWidgets = (tpl) => itemWidgets(tpl);
 
-/** Does a template hold a List shown as a carousel? (no carousel inside a carousel) */
 export const holdsCarousel = (tpl) =>
   flatWidgets(tpl).some((w) => w?.type === 'list' && w.config?.arrangement === 'carousel');
 
 const labelOf = (templates, id) => templates?.[id]?.name || id;
 
-/**
- * Across every template (content.templates): loops (a template its inner List leads back to)
- * and a third level (an inner List whose template holds a List). [{ level, message }]
- */
 export function nestingProblems(templates = {}) {
   const out = [];
   for (const [id, tpl] of Object.entries(templates || {}))
     for (const inner of innerTemplates(tpl)) {
-      // the chain from inner back to id: a loop
       const seen = new Set();
       const leads = (t) => {
         if (t === id) return true;
@@ -140,7 +123,6 @@ export function nestingProblems(templates = {}) {
   return out;
 }
 
-/** Would `inner` in template `id`'s inner List loop ('loop'), open ('opens': not inside a List), go three deep ('deep') or be fine ('')? */
 export function innerChoice(templates, id, inner) {
   if (!isTemplateId(inner)) return '';
   if (

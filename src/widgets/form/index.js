@@ -1,26 +1,3 @@
-/**
- * The contact form widget. A widget module like any custom one (../index.js has the format).
- *
- * Its texts are content (title, body (its intro), each field's label and placeholder, the button, the
- * messages); `fields` is the list of inputs: { name, type, label, placeholder, required,
- * options } (type: FIELD_TYPES; options: a select's (Dropdown) or radio's (Radio) choices, comma-separated). The
- * name is what the submission calls the value; "name", "email" and "phone" get the browser's
- * autofill, and "email" is the reply-to address (needed). A checked checkbox sends "yes" (an
- * unchecked one sends nothing; _checkboxes names them for the function), a radio sends the
- * chosen option. A number is a whole number: the form script refuses others with strings.json
- * form.wholeNumber. A consent line is a required checkbox whose label is the consent text.
- *
- * config.thankYouPage ({ "page": "pag-…" }, optional): after a good send the visitor goes to that
- * page instead of seeing `success`. Not in email mode (the mail app sends, not the form).
- *
- * Where it sends (config.target, else site.json forms.target, see formTarget):
- *   function  POST /api/contact: the Cloudflare Pages Function (src/functions/contact.js)
- *             (the dev server answers it too, src/cli/vite-plugin-static-site.mjs)
- *   endpoint  POST to site.json forms.endpoint (a form service such as Formspree)
- *   email     the visitor's mail app, to site.json email (mailto:); also the fallback
- * A plain <form method="post"> that works without JavaScript; src/client/modules/form.js
- * sends it with fetch and shows the messages in place.
- */
 import { html, esc, warnProblem } from '../../render/helpers.js';
 import { t } from '../../render/strings.js';
 import { unknownKeyProblems } from '../../render/unknown-keys.js';
@@ -46,14 +23,12 @@ export const TARGETS = [
   ['email', 'Email link (mailto)'],
 ];
 
-/** A field's keys (the header comment above). */
 const FIELD_KEYS = ['name', 'type', 'label', 'placeholder', 'required', 'options'];
 
 const AUTOCOMPLETE = { name: 'name', email: 'email', phone: 'tel' };
 
 const isEmail = (v) => typeof v === 'string' && /^[^\s@]+@[^\s@]+$/.test(v);
 
-/** Where a form section sends: { mode, action }. Without an endpoint or function: email. */
 export function formTarget(site, s) {
   const forms = site?.forms || {};
   let mode = s.config?.target || forms.target || 'function';
@@ -75,7 +50,6 @@ export function formTarget(site, s) {
   return { mode: 'email', action: `mailto:${site?.email || ''}` };
 }
 
-/** "A, B , C" -> ['A', 'B', 'C'] */
 const choices = (options) =>
   String(options ?? '')
     .split(',')
@@ -105,7 +79,6 @@ function input(f, id, ctx) {
   return html`<input type="${type}" ${attrs} />`;
 }
 
-/** A radio field: its options as one group under a legend. */
 function radios(f, id, label) {
   return html`<fieldset class="cform__field cform__field--radio">
           <legend class="cform__label">${label}</legend>
@@ -117,7 +90,6 @@ function radios(f, id, label) {
         </fieldset>`;
 }
 
-/** The thank-you page's path (config.thankYouPage), '' for none. */
 function thankYouPath(s, ctx) {
   const link = s.config?.thankYouPage;
   if (linkKind(link) !== 'page') return '';
@@ -127,10 +99,8 @@ function thankYouPath(s, ctx) {
 
 export const form = {
   type: 'form',
-  // added from the editor: Auto, as tall as what it holds
   added: {
     size: 'auto',
-    // its texts in the site's language (site.json "lang"), over the defaults
     lang: {
       nl: {
         title: 'Neem contact op',
@@ -159,7 +129,6 @@ export const form = {
   icon: 'envelope',
   line: 'Name, email and a message',
   sketch: 'form',
-  // the Add widget dialog's drawing of it (WidgetsDialog.svelte): grey shapes, classes there
   drawing: ['width-90 height-8 box', 'width-90 height-8 box', 'width-90 height-16 box'],
   settings: [
     { key: 'title', label: 'Title (empty: none)' },
@@ -184,8 +153,6 @@ export const form = {
     { key: 'required', label: 'Message: a required field is empty' },
     { key: 'invalid', label: 'Message: an email address is not valid' },
   ],
-  // markup the editor can't write in place: a title, intro or send label that comes or goes (an
-  // emptied one shows its default), the inputs, the messages the form carries as data, where it sends
   renderOnChange: [
     'title',
     'body',
@@ -230,7 +197,6 @@ export const form = {
     invalid: 'Please enter a valid email address.',
     config: { target: '' },
   },
-  // its fields: valid names, once each, known types; an email field for the reply
   check: (s) => {
     const out = [];
     const list = Array.isArray(s.fields) ? s.fields.filter((f) => f && typeof f === 'object') : [];

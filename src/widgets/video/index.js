@@ -1,8 +1,3 @@
-/**
- * The built-in Video widget (video): a YouTube or Vimeo URL. A preset on the
- * shared Embed frame (../embed): same renderer, its own parser and default aspect.
- * YouTube is always embedded from youtube-nocookie.com.
- */
 import { parseVideo } from '../embed/parse.js';
 import { embedPreset } from '../embed/preset.js';
 

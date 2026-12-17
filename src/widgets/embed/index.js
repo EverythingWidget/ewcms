@@ -1,7 +1,3 @@
-/**
- * The built-in Embed widget (embed): pasted HTML (an iframe) or a page URL.
- * Map and Video are presets on the same frame (../map, ../video).
- */
 import { parseHtmlOrUrl } from './parse.js';
 import { embedPreset } from './preset.js';
 
