@@ -2,7 +2,7 @@
   import Popover from './Popover.svelte';
   import { helpId, helpText } from '../../lib/help-texts.js';
 
-  let { label = 'Help', help = '', vars = {}, describedby = undefined, children } = $props();
+  let { label = 'Help', help = '', vars = {}, helpPart = '', children } = $props();
 
   let open = $state(false);
   let btn = $state();
@@ -24,7 +24,7 @@
     {#if help}{helpText(help, vars)}{:else}{@render children?.()}{/if}
   </div>
 </Popover>
-{#if help}<span class="info-help__describedby" id={describedby ?? helpId(help)}>{helpText(help, vars)}</span
+{#if help}<span class="info-help__describedby" id={helpId(help, helpPart)}>{helpText(help, vars)}</span
   >{/if}
 
 <style lang="scss">

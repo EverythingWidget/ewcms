@@ -74,7 +74,7 @@
           edit="{siteFileOf(key)}#/{key}"
           {label}
           {type}
-          tip={TIPS[key]}
+          helpContent={TIPS[key]}
           value={live.get(siteFileOf(key), `/${key}`)}
           unsaved={live.changed(siteFileOf(key), `/${key}`)}
           onvalue={(value) => set(key, value)}
@@ -103,7 +103,7 @@
           edit="{siteFileOf(key)}#/{key}"
           {label}
           {type}
-          tip={TIPS[key]}
+          helpContent={TIPS[key]}
           placeholder={key === 'title'
             ? live.get(siteFileOf('name'), '/name') || undefined
             : undefined}

@@ -169,7 +169,7 @@
   {selected}
   bare={inline || !!apply}
   labelFor={mode === 'page' ? uid : undefined}
-  {help}
+  hint={help}
   {error}
 >
   <div class="link-field" bind:this={root} {onkeydown} role="presentation">

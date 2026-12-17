@@ -238,7 +238,7 @@ test('apply: Link saves the draft, nothing is saved before it; Esc cancels', () 
 
 test('the hint wraps the tabs and the input row: it comes after the row', () => {
   const f = setup({ href: 'tel:0643740408' }, { apply: 'Link' });
-  const help = f.target.querySelector('.field__help');
+  const help = f.target.querySelector('.field__hint');
   assert.ok(help, 'a hint under Phone');
   assert.match(help.textContent, /tel:/);
   const row = f.target.querySelector('.link-field__row');
@@ -253,16 +253,16 @@ test('the hint wraps the tabs and the input row: it comes after the row', () => 
 test("#22: the property's help shows under the field, and the mode hint comes after it", () => {
   const own = 'https://…; empty: no link';
   const f = setup({ href: 'tel:0643740408' }, { help: own });
-  const help = f.target.querySelector('.field__help');
+  const help = f.target.querySelector('.field__hint');
   assert.ok(help, 'the help is there');
   assert.equal(help.textContent.trim(), `${own} Only the number is typed. It is stored as tel:…`);
   unmount(f.app);
   const g = setup({ page: 'pag-home' }, { help: own });
-  assert.equal(g.target.querySelector('.field__help').textContent.trim(), own);
+  assert.equal(g.target.querySelector('.field__hint').textContent.trim(), own);
   unmount(g.app);
   const h = setup({ href: 'tel:0643740408' });
   assert.equal(
-    h.target.querySelector('.field__help').textContent.trim(),
+    h.target.querySelector('.field__hint').textContent.trim(),
     'Only the number is typed. It is stored as tel:…',
   );
   unmount(h.app);

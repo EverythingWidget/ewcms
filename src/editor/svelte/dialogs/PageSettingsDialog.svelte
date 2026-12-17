@@ -47,7 +47,7 @@
       type="boolean"
       value={!locksClickable && tpl.clickable !== false}
       disabled={locksClickable}
-      help={locksClickable
+      hint={locksClickable
         ? 'An item that opens can’t also be a link'
         : 'The whole item opens the item’s page.'}
       unsaved={live.changed(file, '/clickable')}

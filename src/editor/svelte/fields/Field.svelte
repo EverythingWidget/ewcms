@@ -21,6 +21,7 @@
   import { editorName, imageKeys, imageName } from '../../lib/editor-name.js';
   import Switch from '../controls/Switch.svelte';
   import ErrorRow from '../controls/ErrorRow.svelte';
+  import { helpId } from '../../lib/help-texts.js';
 
   let {
     edit,
@@ -32,10 +33,12 @@
     placeholder: ownPlaceholder = '',
     fallbackImage = '',
     fallbackNote = '',
-    help = '',
+    hint = '',
     error = '',
-    tip = null,
-    describedby = undefined,
+    help = '',
+    helpPart = '',
+    helpButton = true,
+    helpContent = undefined,
     helpVars = {},
     half = false,
     options = [],
@@ -80,7 +83,7 @@
   let rootEl = $state();
   // the help text describes the field's controls (what takes focus), not the (i) or the buttons
   $effect(() => {
-    const id = describedby;
+    const id = help ? helpId(help, helpPart) : undefined;
     const root = rootEl;
     if (!root) return;
     for (const c of root.querySelectorAll(
@@ -166,7 +169,7 @@
     if (next === '' || next === undefined) delete segment.default;
     onvalue([segment]);
   }
-  const defaultHelp = $derived(asDefault ? `Default: used when {${whole}} is empty` : '');
+  const defaultHint = $derived(asDefault ? `Default: used when {${whole}} is empty` : '');
   const placeholder = $derived(
     asDefault && type !== 'number' ? `Default, used when {${whole}} is empty` : ownPlaceholder,
   );
@@ -263,8 +266,8 @@
     >
       {#if labelContent}<span class="field__lead">{@render labelContent()}</span>{:else if properties}<span
           class="field__name">{label}</span
-        >{:else}{label}{/if}{#if tip}<InfoHelp label="About {label}" help={typeof tip === 'string' ? tip : ''} vars={helpVars} describedby={describedby}
-          >{#if typeof tip !== 'string'}{@render tip()}{/if}</InfoHelp
+        >{:else}{label}{/if}{#if helpContent || (help && helpButton)}<InfoHelp label="About {label}" {help} {helpPart} vars={helpVars}
+          >{#if helpContent}{@render helpContent()}{/if}</InfoHelp
         >{/if}
       {#if reset}
         <ResetArrow
@@ -508,7 +511,7 @@
   {/if}
   </div>
   {/if}
-  {#if help || defaultHelp}<span class="field__help">{defaultHelp || help}</span>{/if}
+  {#if hint || defaultHint}<span class="field__hint">{defaultHint || hint}</span>{/if}
   <ErrorRow message={error} />
 </svelte:element>
 

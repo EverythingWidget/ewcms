@@ -100,7 +100,7 @@
         key: `text:${file}#/ownPage`,
         source: 'panel',
       })}
-    help={ownPage
+    hint={ownPage
       ? undefined
       : `${pathOfId(current)} sends visitors to the first page under it (a 302); it is out of the sitemap.`}
   />

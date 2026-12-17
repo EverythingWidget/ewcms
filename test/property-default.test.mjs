@@ -102,7 +102,7 @@ test('Field: a picked property keeps the typed value as its default', () => {
     properties: [{ value: 'title', label: 'title' }],
   });
   assert.equal(f.target.querySelector('input.field__input').value, 'Untitled');
-  assert.match(f.target.querySelector('.field__help').textContent, /Default: used when \{title\} is empty/);
+  assert.match(f.target.querySelector('.field__hint').textContent, /Default: used when \{title\} is empty/);
   f.type('Unknown');
   f.type('');
   assert.deepEqual(f.calls, [[{ property: 'title', default: 'Unknown' }], [{ property: 'title' }]]);

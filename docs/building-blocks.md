@@ -45,10 +45,10 @@ the markup again.
   <script>import Input from './controls/Input.svelte';</script>
   <Input bind:value={title} aria-label="Title" />
   ```
-- **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `help` (a line under), `error` (a validation ErrorRow under it), `tip` (an (i) after the label), `reset` (when passed, its 24px, `--size-label`, is always reserved, hidden when off), `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
+- **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `hint` (a line under), `error` (a validation ErrorRow under it), `help` (the (i) group key from `help-texts.js`, after the label) with `helpPart`, `helpButton={false}` (shares its group's (i), draws none) and `helpContent` (a snippet for the (i)), `reset` (when passed, its 24px, `--size-label`, is always reserved, hidden when off), `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
   ```svelte
   <script>import Field from './fields/Field.svelte'; import Select from './controls/Select.svelte';</script>
-  <Field label="Language" labelFor="lang" help="The site language.">
+  <Field label="Language" labelFor="lang" hint="The site language.">
     <Select id="lang" value={lang} options={languages} onchange={setLang} />
   </Field>
   ```
@@ -99,12 +99,12 @@ the markup again.
   <script>import Tabs from './controls/Tabs.svelte';</script>
   <Tabs tabs={TABS} value={tab} onpick={pickTab} label="Page" id={tabsId} panel="{tabsId}-panel" />
   ```
-- **A short explanation of a setting**: `InfoHelp.svelte`, or `Field`'s `tip`. The (i) button; its floating note is a `Popover` with `tone="info"`. `<InfoHelp label="About Sources">…</InfoHelp>`; in a Field, `tip={snippet}`. A line of help under a field is `Field`'s `help`.
+- **A short explanation of a setting**: `InfoHelp.svelte`, or `Field`'s `help` / `helpContent`. The (i) button; its floating note is a `Popover` with `tone="info"`. `<InfoHelp label="About Sources">…</InfoHelp>`; in a Field, `helpContent={snippet}`. Both take `helpPart` for a per-part id, `helpId(help, helpPart)`. A line of explanation under a field is `Field`'s `hint`.
   ```svelte
   <script>import InfoHelp from './controls/InfoHelp.svelte';</script>
   <InfoHelp label="About Sources">Sources are lists the site reads.</InfoHelp>
   ```
-- **A line of explanation, an empty state, a warning or an error**: `Hint.svelte`. One size (11px on 16px lines), no `small`. `tone` default (muted text: no box, no icon), `warn` (amber) or `error` (red): a box with a triangle, `role` status / alert; no margin of its own (since #46): the container's gap spaces it. A button inside is a whole-line link. `<Hint>Edits apply to: {scope}.</Hint>`; `<Hint tone="warn">{w}</Hint>`. Next to a field use `Field`'s `help` / `tip` instead. Never `class="hint"`.
+- **A line of explanation, an empty state, a warning or an error**: `Hint.svelte`. One size (11px on 16px lines), no `small`. `tone` default (muted text: no box, no icon), `warn` (amber) or `error` (red): a box with a triangle, `role` status / alert; no margin of its own (since #46): the container's gap spaces it. A button inside is a whole-line link. `<Hint>Edits apply to: {scope}.</Hint>`; `<Hint tone="warn">{w}</Hint>`. Next to a field use `Field`'s `hint` / `help` instead. Never `class="hint"`.
   ```svelte
   <script>import Hint from './controls/Hint.svelte';</script>
   <Hint>Edits apply to: {scope}.</Hint>

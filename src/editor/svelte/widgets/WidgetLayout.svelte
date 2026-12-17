@@ -426,7 +426,7 @@
             />
             {#if snapHint && snapAt === 'col'}
               <div class="widget-layout__snap-wrap" transition:grow>
-                <span class="field__help widget-layout__snap" aria-live="polite">{snapHint}</span>
+                <span class="field__hint widget-layout__snap" aria-live="polite">{snapHint}</span>
               </div>
             {/if}
           </div>
@@ -443,7 +443,7 @@
             />
             {#if snapHint && snapAt === 'row'}
               <div class="widget-layout__snap-wrap" transition:grow>
-                <span class="field__help widget-layout__snap" aria-live="polite">{snapHint}</span>
+                <span class="field__hint widget-layout__snap" aria-live="polite">{snapHint}</span>
               </div>
             {/if}
           </div>

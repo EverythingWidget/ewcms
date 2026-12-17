@@ -425,7 +425,7 @@
       fallback={site}
       follow="site"
       label="Role colors"
-      help="Text, buttons and the background color of the header"
+      hint="Text, buttons and the background color of the header"
     />
     <Field
       edit="{HEADER}#/{rowsKey}"
@@ -436,10 +436,10 @@
       empty
       placeholder={phoneView && rows ? String(rows) : "Theme’s"}
       value={(phoneView ? rowsPhone : rows) ?? undefined}
-      help={phoneView
+      hint={phoneView
         ? 'On phones. (empty: the same rows as desktop)'
         : "Rows of the grid. (empty: the theme’s height)"}
-      tip={phoneView ? rowsPhoneTip : rowsTip}
+      helpContent={phoneView ? rowsPhoneTip : rowsTip}
       unsaved={live.changed(HEADER, `/${rowsKey}`)}
       reset={phoneView
         ? {
@@ -472,7 +472,7 @@
       <Field
         edit="{LANG_SITE}#/name"
         label="Site name"
-        tip={titleTip}
+        helpContent={titleTip}
         value={live.get(LANG_SITE, '/name')}
         unsaved={live.changed(LANG_SITE, '/name')}
         onvalue={setName}
@@ -485,7 +485,7 @@
         edit="{HEADER}#/logo"
         label="Logo"
         type="image"
-        tip={logoTip}
+        helpContent={logoTip}
         value={live.get(HEADER, '/logo')}
         unsaved={live.changed(HEADER, '/logo')}
         onvalue={setLogo}

@@ -422,7 +422,7 @@ kbd {
   }
 }
 
-.field__help {
+.field__hint {
   display: block;
   @include muted;
   color: var(--c-text-quiet);

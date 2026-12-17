@@ -54,7 +54,7 @@
     options={sources.map((s) => ({ value: s, label: editorName(s) }))}
     value={source}
     onvalue={onsource}
-    help={sources.length ? 'The list its [param] is looked up in' : 'Add a list in Sources first'}
+    hint={sources.length ? 'The list its [param] is looked up in' : 'Add a list in Sources first'}
   />
 {/if}
 

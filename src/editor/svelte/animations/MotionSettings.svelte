@@ -9,7 +9,6 @@
   import { ANIMATIONS } from '../../../render/files.js';
   import { DEFAULT_TIMING } from '../../../render/layout/motion.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
-  import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge, gsap } = $props();
 
@@ -57,7 +56,7 @@
 </script>
 
 <Collapsible key="animations:motion" title="Motion" open={false}>
-  {#snippet bar()}<InfoHelp label="About Motion" help="motion" describedby={helpId('motion')} />{/snippet}
+  {#snippet bar()}<InfoHelp label="About Motion" help="motion" />{/snippet}
   {#each FIELDS as [key, label, placeholder] (key)}
     <Field
       edit="{ANIMATIONS}#/defaults/{key}"
@@ -65,7 +64,8 @@
       {placeholder}
       value={valueOf(key)}
       unsaved={live.changed(ANIMATIONS, `/defaults/${key}`)}
-      describedby={helpId('motion')}
+      help="motion"
+      helpButton={false}
       onvalue={(v) => set(key, v)}
     />
   {/each}

@@ -46,7 +46,6 @@
     swatchOf,
     TEXT_STYLE_ROWS,
   } from '../../lib/role-colors.js';
-  import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge } = $props();
 
@@ -432,8 +431,7 @@
     ptr="/roleColorsName"
     fallback={DEFAULT_ROLE_COLORS}
     label="Site role colors"
-    tip="roleColors"
-    describedby={helpId('roleColors')}
+    help="roleColors"
     helpVars={{ default: roleColorsLabel(DEFAULT_ROLE_COLORS) }}
   />
 </div>

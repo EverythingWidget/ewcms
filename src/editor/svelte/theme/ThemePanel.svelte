@@ -28,7 +28,6 @@
   import { CONTAINED_MIN, containedOf, containedWidth } from '../../../render/layout/contain.js';
   import { clampSpaceRows, spaceRows } from '../../../render/layout/space.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
-  import { helpId } from '../../lib/help-texts.js';
   import { areaOf } from '../../areas.js';
 
   let { live, bridge, actions } = $props();
@@ -216,8 +215,8 @@
                 value={live.get(THEME, `/typography/fonts/${role}`)}
                 unsaved={live.changed(THEME, `/typography/fonts/${role}`)}
                 reset={roleReset(role)}
-                tip={role === TYPE_RESERVED.fonts[0] ? 'fonts' : null}
-                describedby={helpId('fonts')}
+                help="fonts"
+                helpButton={role === TYPE_RESERVED.fonts[0]}
                 onvalue={(value) => setFontRole(role, value)}
               />
             {/each}
@@ -230,7 +229,7 @@
                   <InfoHelp
                     label="About {name}"
                     help="typeStyle"
-                    describedby={helpId('typeStyle', k)}
+                    helpPart={k}
                   />
                 </p>
                 <div class="theme-panel__scale">
@@ -251,7 +250,9 @@
                         title: `Use the theme’s (${themeType[k][key]})`,
                         run: () => setType(k, key, undefined),
                       }}
-                      describedby={helpId('typeStyle', k)}
+                      help="typeStyle"
+                      helpPart={k}
+                      helpButton={false}
                       onvalue={(value) => setType(k, key, value)}
                     />
                   {/each}
@@ -272,7 +273,9 @@
                       title: styleFontPlaceholder(k),
                       run: () => setType(k, 'font', undefined),
                     }}
-                    describedby={helpId('typeStyle', k)}
+                    help="typeStyle"
+                    helpPart={k}
+                    helpButton={false}
                     onvalue={(value) => setType(k, 'font', value)}
                   />
                 </div>
@@ -291,8 +294,7 @@
               max={COLS}
               value={contained}
               unsaved={live.changed(THEME, '/layout/containedCols')}
-              tip="contained"
-              describedby={helpId('contained')}
+              help="contained"
               onvalue={setContained}
             />
             <Field
@@ -305,8 +307,7 @@
               empty
               placeholder="0"
               value={siteSpace ?? undefined}
-              tip="sectionSpace"
-              describedby={helpId('sectionSpace')}
+              help="sectionSpace"
               unsaved={live.changed(THEME, '/layout/sectionSpace')}
               onvalue={(value) => setSiteSpace('sectionSpace', value)}
             />
@@ -320,7 +321,8 @@
               empty
               placeholder={String(siteSpace ?? 0)}
               value={siteSpacePhone ?? undefined}
-              describedby={helpId('sectionSpace')}
+              help="sectionSpace"
+              helpButton={false}
               unsaved={live.changed(THEME, '/layout/sectionSpacePhone')}
               onvalue={(value) => setSiteSpace('sectionSpacePhone', value, true)}
             />

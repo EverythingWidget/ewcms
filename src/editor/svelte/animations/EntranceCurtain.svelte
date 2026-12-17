@@ -7,7 +7,6 @@
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
-  import { helpId } from '../../lib/help-texts.js';
 
   let { live, bridge, gsap } = $props();
 
@@ -28,7 +27,7 @@
   const advancedId = $props.id();
 </script>
 
-<h3 class="grp__title">Curtain <InfoHelp label="About Curtain" help="curtain" describedby={helpId('curtain')} /></h3>
+<h3 class="grp__title">Curtain <InfoHelp label="About Curtain" help="curtain" /></h3>
 <div class="entrance-curtain__box">
   <Field label="Total duration (s)" unsaved={changed('/total')}>
     {#snippet actions()}
@@ -48,14 +47,15 @@
       max={TOTAL_MAX}
       step={0.05}
       value={value('/total')}
-      describedby={helpId('curtain')}
+      help="curtain"
+      helpButton={false}
       onvalue={(v) => edit.setField('total', v)}
     />
   </Field>
 
   <EntranceCurtainTimeline {plan} {edit} />
 
-  <Field label="Ease" bare class={individual && 'is-individual'} describedby={helpId('curtain')}>
+  <Field label="Ease" bare class={individual && 'is-individual'} help="curtain" helpButton={false}>
     <EasePicker
       {gsap}
       value={shared}
@@ -76,7 +76,7 @@
       <i class="fa-solid fa-chevron-right entrance-curtain__caret" aria-hidden="true"></i>
       Advanced
     </button>
-    <InfoHelp label="About Advanced" help="curtainSteps" describedby={helpId('curtainSteps')} />
+    <InfoHelp label="About Advanced" help="curtainSteps" />
     <div class="entrance-curtain__advanced-body" id="{advancedId}-advanced" hidden={!advanced}>
       {#each CURTAIN_ROWS as row (row.label)}
         {#if row.pair}
@@ -95,7 +95,8 @@
                 max={TOTAL_MAX}
                 step={0.05}
                 value={value(row.pair + '/duration')}
-                describedby={helpId('curtainSteps')}
+                help="curtainSteps"
+                helpButton={false}
                 onvalue={(v) => edit.setField(row.pair.slice(1) + '/duration', v)}
               />
               <EasePicker
@@ -119,7 +120,8 @@
               max={TOTAL_MAX}
               step={0.05}
               value={value(row.rel)}
-              describedby={helpId('curtainSteps')}
+              help="curtainSteps"
+              helpButton={false}
               onvalue={(v) => edit.setField(row.rel.slice(1), v)}
             />
           </Field>

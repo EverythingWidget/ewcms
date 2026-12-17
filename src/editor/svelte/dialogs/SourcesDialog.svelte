@@ -463,7 +463,7 @@
               >
                 <Field
                   label="Id"
-                  help="Its page address and what links point at. Changing it updates the links to it."
+                  hint="Its page address and what links point at. Changing it updates the links to it."
                   error={idError}
                   wrap
                 >

@@ -50,6 +50,7 @@ before(async () => {
     flushSync,
   } = await load('animations/AnimationsPanel.svelte'));
   ({ Component: ThemePanel } = await load('theme/ThemePanel.svelte'));
+  ({ createRawSnippet } = await load('fields/Field.svelte'));
 });
 
 after(async () => {
@@ -220,4 +221,81 @@ test('Animations: Motion, Curtain, the Advanced steps and Page fade each describ
   );
   assert.deepEqual(fade[1], fade[0]);
   done();
+});
+
+let Field;
+let createRawSnippet;
+before(async () => {
+  ({ Component: Field } = await load('fields/Field.svelte'));
+});
+
+const describedIds = (target) =>
+  [...target.querySelectorAll('[aria-describedby]')].map((c) => c.getAttribute('aria-describedby'));
+
+test('Field: help draws one (i), and helpButton={false} keeps aria-describedby without drawing one', () => {
+  const own = show(Field, {
+    label: 'Contained width',
+    type: 'text',
+    value: '4',
+    help: 'contained',
+  });
+  assert.equal(own.target.querySelectorAll('.info-help').length, 1);
+  expectGroup(own.target, 'Contained width', HELP_TEXTS.contained);
+  own.done();
+  const shared = show(Field, {
+    label: 'Space (phone)',
+    type: 'text',
+    value: '2',
+    help: 'sectionSpace',
+    helpButton: false,
+  });
+  assert.equal(shared.target.querySelectorAll('.info-help').length, 0);
+  const ids = describedIds(shared.target);
+  assert.ok(ids.length, 'the shared field has aria-describedby');
+  assert.deepEqual([...new Set(ids)], ['help-sectionSpace']);
+  shared.done();
+});
+
+test('Field: help and helpPart give each part of a group its own description id', () => {
+  const a = show(Field, {
+    label: 'Min',
+    type: 'text',
+    value: '1',
+    help: 'typeStyle',
+    helpPart: 'h1',
+    helpButton: false,
+  });
+  const b = show(Field, {
+    label: 'Min',
+    type: 'text',
+    value: '1',
+    help: 'typeStyle',
+    helpPart: 'h2',
+    helpButton: false,
+  });
+  assert.deepEqual([...new Set(describedIds(a.target))], ['help-typeStyle-h1']);
+  assert.deepEqual([...new Set(describedIds(b.target))], ['help-typeStyle-h2']);
+  a.done();
+  b.done();
+});
+
+test('Field: helpContent shows its snippet in the (i) note', () => {
+  const helpContent = createRawSnippet(() => ({ render: () => '<span>Rows snippet text</span>' }));
+  const f = show(Field, { label: 'Rows', type: 'text', value: '3', helpContent });
+  assert.equal(f.target.querySelectorAll('.info-help').length, 1);
+  globalThis.innerWidth ??= 1280;
+  globalThis.innerHeight ??= 844;
+  f.target.querySelector('.info-help').click();
+  flushSync();
+  assert.match(document.body.textContent, /Rows snippet text/);
+  f.done();
+});
+
+test('Field: hint shows as the visible line under the field', () => {
+  const f = show(Field, { label: 'Name', type: 'text', value: '', hint: 'Shown under the field' });
+  const line = f.target.querySelector('.field__hint');
+  assert.ok(line, 'the hint line is there');
+  assert.equal(line.textContent.trim(), 'Shown under the field');
+  assert.equal(f.target.querySelectorAll('.info-help').length, 0);
+  f.done();
 });

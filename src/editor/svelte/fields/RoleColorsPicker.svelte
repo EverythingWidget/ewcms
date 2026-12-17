@@ -11,7 +11,7 @@
     roleColorsShown,
   } from '../../lib/role-colors.js';
 
-  let { live, file, ptr, fallback, follow = '', label, help = '', tip = null, describedby = undefined, helpVars = {} } = $props();
+  let { live, file, ptr, fallback, follow = '', label, hint = '', help = '', helpPart = '', helpButton = true, helpVars = {} } = $props();
 
   const opts = () => ({ key: `color:${file}#${ptr}`, source: 'panel' });
   const stored = $derived(live.get(file, ptr));
@@ -50,9 +50,10 @@
   {label}
   type="none"
   unsaved={live.changed(file, ptr)}
+  {hint}
   {help}
-  {tip}
-  {describedby}
+  {helpPart}
+  {helpButton}
   {helpVars}
   reset={{
     on: pick.own,

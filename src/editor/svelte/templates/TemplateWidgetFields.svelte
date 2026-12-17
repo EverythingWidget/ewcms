@@ -196,7 +196,7 @@
     label="Role"
     value={w.role || ''}
     placeholder="none"
-    help="Its class: .li__<role>"
+    hint="Its class: .li__<role>"
     onvalue={(v) => setRole(b, v)}
   >
     {#snippet tip()}<b>Role</b>: this widget’s name in the template, and its style hook (the class
@@ -218,7 +218,7 @@
         edit={`${file}#${b}/join`}
         label="Between facts"
         value={w.join}
-        help="Its first line’s properties joined by it; an empty one takes none"
+        hint="Its first line’s properties joined by it; an empty one takes none"
         onvalue={(v) => set(`${b}/join`, v)}
       />
     {/if}
@@ -258,7 +258,7 @@
           value={tid}
           options={optionsOf(f)}
           disabled={disabledOf(f)}
-          help={helpOf(f)}
+          hint={helpOf(f)}
           onvalue={(v) => {
             note = '';
             writeField(f, v);
@@ -290,7 +290,7 @@
         itemLabel={f.properties ? from : ''}
         options={optionsOf(f)}
         disabled={disabledOf(f)}
-        help={helpOf(f)}
+        hint={helpOf(f)}
         onvalue={(v) => writeField(f, v)}
       />
     {/if}

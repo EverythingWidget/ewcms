@@ -96,7 +96,7 @@ All in `_tokens.scss` (`:root`). Hex, rgb()/hsl() colours and px font sizes appe
   (`editor.scss`).
 - **Stacks and rows:** the `stack($gap)` (grid) and `row($gap)` (flex, centred) mixins.
 - **Inside a field (#46, decided, not built yet):** today the field's own spacing comes from
-  margins: `.field__label { margin-bottom: var(--gap-label) }`, `.field__help { margin-top:
+  margins: `.field__label { margin-bottom: var(--gap-label) }`, `.field__hint { margin-top:
   var(--space-1) }` (`editor.scss`), and `.field__add { margin-top: var(--space-2) }` (`Field.svelte`).
   **#46 decision:** `.field` becomes `flex column` with `gap: var(--gap-label)`; the label and help
   lose their margins, and the help follows the same gap. Outside styles that reach into
@@ -155,13 +155,13 @@ props and types).
 Anatomy, top to bottom:
 
 1. **Label row** `.field__label`, 24px (`--size-label`), muted `--c-text-quiet`, `--fs-sm`. In order:
-   the label (sentence case), (i) `InfoHelp` from `tip`, the unsaved dot (`::after`, room always
+   the label (sentence case), (i) `InfoHelp` from `help` / `helpContent`, the unsaved dot (`::after`, room always
    kept), the `ResetArrow` from `reset` (24px reserved), and `actions` at the end
    (`margin-left: auto`). Buttons in the row are 24px (`--btn-height: var(--size-label)`).
 2. **Control** `.field__ctrl`. Inputs are `.field__input`: `--field-bg`, `--radius-md`, 8px padding, a
    16px line (32px tall), and the focus ring (inset 1px) on focus. An image is a 64px card
    (`.field__image`, `.field__image-thumb`), and so is the colour well (`ColorSlot`).
-3. **Help** `.field__help` (one muted line, from `help`).
+3. **Hint** `.field__hint` (one muted line, from `hint`).
 4. **Error** `ErrorRow` (from `error`): opens from height 0, takes no room when empty.
 
 States: `is-unsaved` (dot visible, label brighter `--c-text`), `is-selected` and `:focus-within`
@@ -178,7 +178,7 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
   Field), and the label rules in `editor.scss` now name only it. A field (`.field`) is a flex column
   with one `gap: var(--gap-label)`, so the label, control, help and error row all have the same
   space; the label and help no longer carry their own margins.
-- **⚑ Variants: explaining a field.** `help` (a line under it, 17 uses), `tip` (an (i) popover, 8),
+- **⚑ Variants: explaining a field.** `hint` (a line under it, 17 uses), `help` / `helpContent` (an (i) popover, 8),
   a `<Hint>` placed after the field by the caller (for example SeoSection's Noindex line and
   SlugField's note), and placeholder text.
 - **⚑ Variants: placeholder wording.** Examples as data (`e.g. Contact`, `my-page`, `5:7`,
@@ -364,7 +364,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
   margin of 12px; `flush` sets the margin to 0. `tone="warn"` (`--c-notice`) and `tone="error"`
   (`--c-error`) are boxed with a triangle icon. It has 78 call sites; `flush` is used 29 times,
   `warn` 3 and `error` 4.
-- **Field-level:** `help`, `tip`, and `ErrorRow` (see [Fields](#fields)).
+- **Field-level:** `hint`, `help` / `helpContent`, and `ErrorRow` (see [Fields](#fields)).
 - **Toasts** (`Toasts.svelte`): bottom-left cards (`--c-card`, `--radius-lg`), kinds `error`,
   `ok` and `info`, with a × Dismiss and an optional action. About 49 `toast()` calls, most from
   `main.js`.

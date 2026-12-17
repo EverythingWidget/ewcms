@@ -120,7 +120,7 @@
     label="Name"
     bare
     value={s.name ?? ''}
-    help={hintOf(s, at)}
+    hint={hintOf(s, at)}
     unsaved={changed(at, 'name')}
     onvalue={(name) => setName(at, name)}
   />
@@ -152,7 +152,7 @@
       max={MAX_MIN_ROWS}
       half
       value={rowsShown(s)}
-      help={phoneView
+      hint={phoneView
         ? 'Phone only; unset: half the desktop rows'
         : 'Rows below the last widget are space (phones: their own, or half)'}
       unsaved={changed(at, phoneView ? 'phone/rows/min' : 'rows/min')}
@@ -164,7 +164,7 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .section-settings__fields > :global(:first-child .field__help) {
+  .section-settings__fields > :global(:first-child .field__hint) {
     text-align: right;
   }
 

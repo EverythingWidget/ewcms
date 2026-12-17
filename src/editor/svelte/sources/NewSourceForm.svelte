@@ -35,7 +35,7 @@
 
 <Form schema={FORM} live={null} transient>
   <form class="new-source-form" aria-label="New source" onsubmit={submit} {@attach focus}>
-    <Field label="Name" help="It starts with a Title and an Image property. Add more after." wrap>
+    <Field label="Name" hint="It starts with a Title and an Image property. Add more after." wrap>
       <Input bind:value={name} placeholder="Treatments" aria-label="Source name" {onkeydown} />
     </Field>
     <div class="new-source-form__actions">

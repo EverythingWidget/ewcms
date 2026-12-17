@@ -25,7 +25,7 @@
     fallback={site}
     follow="site"
     label="Role colors"
-    help="Text, buttons and the background color of this section"
+    hint="Text, buttons and the background color of this section"
   />
 
   <Field
@@ -33,7 +33,7 @@
     label="Background image"
     type="image"
     value={bg.image}
-    help={bg.image ? '' : "Without one, the role colors' Background shows"}
+    hint={bg.image ? '' : "Without one, the role colors' Background shows"}
     unsaved={changed('image')}
     onvalue={(image) => set({ image: image || undefined })}
   >
