@@ -32,6 +32,7 @@
   import { MOD, plural } from '../../lib/format.js';
   import { swapView } from '../../lib/slide.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
+  import Breadcrumb from './Breadcrumb.svelte';
 
   let { live, bridge, actions } = $props();
 
@@ -145,6 +146,7 @@
   <p class="ed-boot">Could not load content: {ui.loadError}</p>
 {:else}
   <main class={['app__stage', phone && 'is-phone', templating && 'has-cols']}>
+    <Breadcrumb {live} {actions} />
     {#if templating}<div class="app__cols-slot"><TemplateCols {live} /></div>{/if}
     <iframe class={['app__frame', editing && 'is-edit']} title="Site preview" {@attach bridge.attach}></iframe>
     <WidgetToolbar {live} {bridge} />
@@ -252,11 +254,11 @@
     inset: 0 calc(var(--panel-w) + 24px) 0 0;
     padding: var(--space-3) 0 var(--space-3) var(--space-3);
     display: grid;
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     place-items: stretch;
     gap: var(--space-2);
     &.has-cols {
-      grid-template-rows: var(--size-control) minmax(0, 1fr);
+      grid-template-rows: auto var(--size-control) minmax(0, 1fr);
     }
   }
 

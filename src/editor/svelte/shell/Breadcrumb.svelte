@@ -1,0 +1,219 @@
+<script>
+  import { ui } from '../state/ui.svelte.js';
+  import { FOOTER, HEADER, pageFileOf, syncedFile, templateFile } from '../../../render/files.js';
+  import { titleOf } from '../../lib/pages.js';
+  import { tableOf } from '../../../render/route-table.js';
+  import { widgetType } from '../../../widgets/index.js';
+  import { labelOf } from '../../../render/schemas.js';
+  import { areaOf } from '../../areas.js';
+  import { SECTION_TABS, sectionTabOf } from '../../section-style.js';
+  import { WIDGET_TABS, widgetTabOf } from '../../widget-layout.js';
+
+  let { live } = $props();
+
+  const AREA_DIALOGS = {
+    media: () => areaOf('media')?.label ?? 'Media',
+    sources: () => areaOf('sources')?.label ?? 'Sources',
+    siteSettings: () => areaOf('site-settings')?.label ?? 'Site settings',
+    about: () => areaOf('about')?.label ?? 'About',
+    publish: () => 'Publish',
+  };
+
+  const OVERLAY_DIALOGS = {
+    pageSettings: 'Page settings',
+    addPage: 'Add page',
+    makeSynced: 'Make synced section',
+    widgets: 'Add widget',
+    previewDialog: 'Preview',
+  };
+
+  const editing = $derived(ui.mode === 'edit');
+  const t = $derived(ui.target);
+  const top = $derived(ui.dialogs.at(-1) ?? null);
+
+  const pageName = $derived.by(() => {
+    if (t?.kind === 'synced') return live.files[syncedFile(t.id)]?.name || t.title || 'Synced section';
+    if (t?.kind === 'item-template') return live.files[templateFile(t.id)]?.name || t.title || 'Template';
+    if (t?.kind === 'part') return areaOf(t.id)?.label || t.title || '';
+    const slug = t?.pid && tableOf(live.files).keyOf.get(t.pid);
+    return slug ? titleOf(live.files, slug) : t?.title || '';
+  });
+
+  const doc = $derived.by(() => {
+    if (t?.kind === 'synced') return live.files[syncedFile(t.id)];
+    if (t?.kind === 'item-template') return live.files[templateFile(t.id)];
+    if (t?.kind === 'part') return live.files[t.id === 'footer' ? FOOTER : HEADER];
+    return t?.pid ? live.files[pageFileOf(t.pid)] : null;
+  });
+
+  const tabLabel = (tabs, id) => tabs.find(([v]) => v === id)?.[1] ?? '';
+
+  function sectionLabel(section, index) {
+    if (typeof section.name === 'string' && section.name.trim()) return section.name.trim();
+    if (section.synced) {
+      const own = live.files[syncedFile(section.synced)]?.name;
+      return (typeof own === 'string' && own.trim()) || section.synced;
+    }
+    return `Section ${index + 1}`;
+  }
+
+  function widgetLabel(w) {
+    const name = typeof w.name === 'string' ? w.name.trim() : '';
+    if (name) return name;
+    return widgetType(w.type)?.label ?? (w.type ? labelOf(w.type) : 'Widget');
+  }
+
+  function appendSelection(out) {
+    const sections = doc?.sections ?? [];
+    let si = -1;
+    let wi = -1;
+    const secId = ui.section || ui.selSection;
+    if (ui.widget) {
+      si = sections.findIndex((s) => s.widgets?.some((w) => w.id === ui.widget));
+      if (si >= 0) wi = sections[si].widgets.findIndex((w) => w.id === ui.widget);
+    } else if (secId) {
+      si = sections.findIndex((s) => s.id === secId);
+    }
+    if (si < 0) return;
+    const s = sections[si];
+    out.push({ label: sectionLabel(s, si) });
+    if (ui.widget && wi >= 0) {
+      out.push({ label: widgetLabel(s.widgets[wi]) });
+      if (ui.popup) {
+        out.push({ label: 'Widget popup' });
+        const tab = tabLabel(WIDGET_TABS, widgetTabOf(ui.form));
+        if (tab) out.push({ label: tab });
+      }
+    } else if (ui.section) {
+      const tab = tabLabel(SECTION_TABS, sectionTabOf(ui.form));
+      if (tab) out.push({ label: tab });
+    }
+  }
+
+  const crumbs = $derived.by(() => {
+    const out = [{ label: 'Areas' }];
+    if (top && AREA_DIALOGS[top]) {
+      out.push({ label: AREA_DIALOGS[top]() });
+      return out;
+    }
+    const panel = ui.panel;
+    if (t?.kind === 'part' && (editing || panel === 'header' || panel === 'footer')) {
+      out.push({ label: areaOf(t.id)?.label || t.title || 'Header' });
+      if (top && OVERLAY_DIALOGS[top]) {
+        out.push({ label: OVERLAY_DIALOGS[top] });
+        return out;
+      }
+      if (editing) appendSelection(out);
+      return out;
+    }
+    if (t?.kind === 'item-template' && (editing || panel === 'templates')) {
+      out.push({ label: areaOf('templates')?.label ?? 'Templates' });
+      if (pageName) out.push({ label: pageName });
+      if (top && OVERLAY_DIALOGS[top]) {
+        out.push({ label: OVERLAY_DIALOGS[top] });
+        return out;
+      }
+      if (editing) appendSelection(out);
+      return out;
+    }
+    if (t?.kind === 'synced' && editing) {
+      out.push({ label: 'Synced sections' });
+      if (pageName) out.push({ label: pageName });
+      if (top && OVERLAY_DIALOGS[top]) {
+        out.push({ label: OVERLAY_DIALOGS[top] });
+        return out;
+      }
+      appendSelection(out);
+      return out;
+    }
+    const slug = t?.kind === 'page' && t?.pid ? tableOf(live.files).keyOf.get(t.pid) : null;
+    const browsedPage = !editing && panel === 'areas' && slug && slug !== 'home';
+    if (panel === 'pages' || browsedPage) {
+      out.push({ label: areaOf('pages')?.label ?? 'Pages' });
+      if (top === 'addPage') {
+        out.push({ label: OVERLAY_DIALOGS.addPage });
+        return out;
+      }
+      if (pageName) out.push({ label: pageName });
+      if (top && OVERLAY_DIALOGS[top]) {
+        out.push({ label: OVERLAY_DIALOGS[top] });
+        return out;
+      }
+      if (editing) appendSelection(out);
+      return out;
+    }
+    if (panel === 'theme') {
+      const sub = ui.themeElement && areaOf(ui.themeElement);
+      out.push({ label: sub?.label ?? areaOf('theme')?.label ?? 'Theme' });
+      if (top && OVERLAY_DIALOGS[top]) out.push({ label: OVERLAY_DIALOGS[top] });
+      return out;
+    }
+    if (panel && panel !== 'areas') {
+      const label = areaOf(panel)?.label;
+      if (label) out.push({ label });
+      if (top && OVERLAY_DIALOGS[top]) out.push({ label: OVERLAY_DIALOGS[top] });
+    }
+    return out;
+  });
+</script>
+
+<div class="breadcrumb">
+  <nav
+    class={['breadcrumb__path', editing && 'is-disabled']}
+    aria-label="Where you are"
+    aria-disabled={editing ? 'true' : undefined}
+  >
+    {#each crumbs as c, i (i)}
+      {#if i}<span class="breadcrumb__sep" aria-hidden="true">{' → '}</span>{/if}
+      {#if i === crumbs.length - 1}
+        <span class="breadcrumb__crumb is-current" aria-current="location">{c.label}</span>
+      {:else}
+        <span class="breadcrumb__crumb">{c.label}</span>
+      {/if}
+    {/each}
+  </nav>
+</div>
+
+<style lang="scss">
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+    height: var(--size-label);
+    padding: 0;
+  }
+
+  .breadcrumb__path {
+    display: flex;
+    align-items: center;
+    gap: 0 var(--space-2);
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-16);
+
+    &.is-disabled {
+      opacity: var(--o-dim);
+    }
+  }
+
+  .breadcrumb__crumb {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-text-quiet);
+    font: inherit;
+    cursor: default;
+
+    &.is-current {
+      color: var(--c-text);
+    }
+  }
+
+  .breadcrumb__sep {
+    color: var(--c-text-faint);
+  }
+</style>
