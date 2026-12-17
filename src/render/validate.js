@@ -109,12 +109,12 @@ function checkMeta(meta) {
   if (!isObject(meta)) return [];
   return [
     ...optional(meta, {
-    title: 'string',
-    description: 'string',
-    socialImage: 'string',
-    canonical: 'string',
-    noindex: 'boolean',
-  }).map((p) => `meta: ${p}`),
+      title: 'string',
+      description: 'string',
+      socialImage: 'string',
+      canonical: 'string',
+      noindex: 'boolean',
+    }).map((p) => `meta: ${p}`),
     // a path or URL (docs/seo.md): anything else would be glued onto the site URL
     ...(typeof meta.canonical === 'string' &&
     meta.canonical &&
@@ -211,8 +211,7 @@ function checkSyncedRef(s, at) {
   const where = `section ${at + 1}`;
   const out = [];
   if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be ${idWant('sec', s.id)}`);
-  if (!isSyncedId(s.synced))
-    out.push(`${where}: "synced" must be ${idWant('sy', s.synced)}`);
+  if (!isSyncedId(s.synced)) out.push(`${where}: "synced" must be ${idWant('sy', s.synced)}`);
   if (s.enabled !== undefined && s.enabled !== false)
     out.push(`${where}: "enabled" must be false (hidden on this page) or left out`);
   for (const k of Object.keys(s))
@@ -251,6 +250,7 @@ export function syncedRefProblems(files) {
 export function idClashes(files) {
   const out = [];
   const told = new Set();
+  const toldIds = new Set();
   const footer = files?.[FOOTER];
   for (const [file, page] of Object.entries(files || {})) {
     if (docKindOf(file) !== 'page' || !Array.isArray(page?.sections)) continue;
@@ -291,9 +291,48 @@ export function idClashes(files) {
                 ? `${contentPath(part[0])}: the id "${value}" is also used in ${contentPath(first)}: a page, its synced sections and the footer are one document, so give one of them a new id`
                 : `${contentPath(part[0])}: a section's name makes the anchor #${value}, which ${contentPath(first)} has too (they are on one page): rename one of the sections`,
             );
+            if (k === 0) toldIds.add(value);
           }
         }
       });
+  }
+  out.push(...languageIdClashes(files, toldIds));
+  return out;
+}
+
+const STORED_ID = /^(pag|sec|wdg|tpl|sy|mn)-[a-z0-9]+$/;
+
+/** Every stored id (an "id" key with a pag-/sec-/wdg-/tpl-/sy-/mn- prefix) anywhere in a file. */
+function storedIds(value, out = new Set()) {
+  if (Array.isArray(value)) for (const v of value) storedIds(v, out);
+  else if (value && typeof value === 'object') {
+    if (typeof value.id === 'string' && STORED_ID.test(value.id)) out.add(value.id);
+    for (const v of Object.values(value)) if (v && typeof v === 'object') storedIds(v, out);
+  }
+  return out;
+}
+
+/**
+ * Ids across every file of one language (#176): a page, section, widget, template, synced section
+ * or menu item id names one thing in the language's pages, footer, header, templates and synced
+ * sections, so the editor's `form=<id>` finds it. `files` is one language's files, so the same id
+ * in another language folder (a translation, #164) is no clash. Ids `skip` names are told already.
+ */
+function languageIdClashes(files, skip = new Set()) {
+  const out = [];
+  const first = new Map();
+  for (const [file, data] of Object.entries(files || {})) {
+    if (file.startsWith('sources/')) continue;
+    for (const id of storedIds(data)) {
+      const was = first.get(id);
+      if (was === undefined) first.set(id, file);
+      else if (!skip.has(id)) {
+        skip.add(id);
+        out.push(
+          `${contentPath(file)}: the id "${id}" is also used in ${contentPath(was)}: an id is used once across all files of a language, so give one of them a new id`,
+        );
+      }
+    }
   }
   return out;
 }

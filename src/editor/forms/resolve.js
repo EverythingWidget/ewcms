@@ -322,6 +322,42 @@ export function resolveForm(value, opts = {}) {
   );
 }
 
+/** Whether a resolved form has the field its path names: a form with tabs only knows its tabs and declared fields. */
+function hasField(form, raw) {
+  if (!form.field) return true;
+  const tabs = form.tabs || [];
+  const tab = tabs.find((t) => t.id === form.tab);
+  const fields = tab ? tab.fields || [] : form.fields || [];
+  const known = fields.some(
+    (f) =>
+      f?.key === form.field ||
+      f?.id === form.field ||
+      String(f?.pointer || '')
+        .split('/')
+        .pop() === form.field,
+  );
+  if (known) return true;
+  // a form whose fields aren't declared keeps the field, unless it stands where a tab would
+  const explicitTab = tabs.length > 0 && raw.split('/').length > 2;
+  return !fields.length && (!tabs.length || explicitTab);
+}
+
+/**
+ * A stale `form` path falls back to its nearest live step (#176): field -> tab -> form. Returns
+ * { form, resolved } for the path that opens (`form` is that path, to write back to the URL), or
+ * null when even the form is gone (the caller drops `form` and stays on `at`).
+ */
+export function resolveFormFallback(value, opts = {}) {
+  if (typeof value !== 'string' || !value) return null;
+  const parts = value.replace(/^\?/, '').split('/');
+  for (let n = parts.length; n > 0; n--) {
+    const path = parts.slice(0, n).join('/');
+    const resolved = resolveForm(path, opts);
+    if (resolved && hasField(resolved, path)) return { form: path, resolved };
+  }
+  return null;
+}
+
 const pick = (n) => ({
   ...(n.save ? { save: n.save } : {}),
   ...(n.surface ? { surface: n.surface } : {}),

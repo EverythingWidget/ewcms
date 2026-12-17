@@ -148,7 +148,15 @@ test('a form with one tab puts its bare id in ui.form, with no tab segment', asy
 
 // reload, as persist-url.test.mjs drives it
 const routes = { '/x/': { pid: 'pag-xxxx' } };
-const live = { current: () => null, routeOf: (path) => routes[path] };
+const live = {
+  files: {
+    'pages/pag-xxxx.json': {
+      sections: [{ id: 'sec-ud3l', widgets: [{ id: 'wdg-ab7l', type: 'text' }] }],
+    },
+  },
+  current: () => null,
+  routeOf: (path) => routes[path],
+};
 let handlers, url;
 function browser(href) {
   url = new URL(href, 'http://localhost');

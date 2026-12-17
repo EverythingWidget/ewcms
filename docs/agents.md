@@ -657,7 +657,7 @@ the item's properties ([list-widget.md](list-widget.md#item-templates)).
       "id": "sec-card",
       "widgets": [
         {
-          "id": "wdg-name",
+          "id": "wdg-tnam",
           "type": "text",
           "role": "name",
           "body": [{ "style": "heading", "text": [{ "property": "name" }] }]
@@ -667,7 +667,7 @@ the item's properties ([list-widget.md](list-widget.md#item-templates)).
           "type": "text",
           "role": "role",
           "body": [{ "style": "small", "text": [{ "property": "role" }] }],
-          "layout": { "base": { "link": { "to": "wdg-name", "gap": 1 } } }
+          "layout": { "base": { "link": { "to": "wdg-tnam", "gap": 1 } } }
         }
       ]
     }

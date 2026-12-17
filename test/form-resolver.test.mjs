@@ -1,7 +1,7 @@
 // #172: the form resolver. The `form` query parameter gives the right form JSON.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveForm, languageOfPath } from '../src/editor/forms/resolve.js';
+import { resolveForm, resolveFormFallback, languageOfPath } from '../src/editor/forms/resolve.js';
 import { editorHref } from '../src/editor/lib/editor-url.js';
 import { formSchemaProblems, readFormSchema } from '../src/editor/forms/schema.js';
 import { areaOf } from '../src/editor/areas.js';
@@ -179,4 +179,15 @@ test('#175 Part 4d: a library animation is an inline animations.json form from i
   assert.equal(resolveForm('animation/a%20b%2Fc', { content }).target.name, 'a b/c');
   assert.equal(resolveForm('animation/nope', { content }), null, 'not in the library');
   assert.equal(resolveForm('animation', { content }), null, 'no name');
+});
+
+test('#176: a stale path resolves to its nearest live step: field -> tab -> form, null when the form is gone', () => {
+  const at = (p) => resolveFormFallback(p, one)?.form ?? null;
+  assert.equal(at('wdg-ab7l/content/gone'), 'wdg-ab7l/content', 'missing field: its tab');
+  assert.equal(at('wdg-ab7l/content/body'), 'wdg-ab7l/content/body', 'a live field stays');
+  assert.equal(at('site-settings/gone'), 'site-settings', 'missing tab: the form');
+  assert.equal(at('header/gone/x'), 'header', 'missing tab and field: the form');
+  assert.equal(at('site-settings/seo'), 'site-settings/seo');
+  assert.equal(at('wdg-gone/layout'), null, 'missing form: none');
+  assert.equal(at('source/people/gone'), null);
 });

@@ -5,7 +5,7 @@ import { tick } from 'svelte';
 import { editorHref } from '../../lib/editor-url.js';
 import { ui, FORM_TAB_KEY, previewClicks, pickElement, selectText } from './ui.svelte.js';
 import { pageFileOf, SITE } from '../../../render/files.js';
-import { resolveForm } from '../../forms/resolve.js';
+import { resolveFormFallback } from '../../forms/resolve.js';
 import { toast } from './toasts.svelte.js';
 import {
   applyPlace,
@@ -47,6 +47,7 @@ export function restoreUi(preview, content) {
   let place = parseAt(q.get('at'));
   if (!place) {
     toast(`There is no place “${q.get('at')}” in the editor`, { kind: 'error' });
+    console.warn(`[ewcms] at=${q.get('at')} is not found; opened the main sidebar menu`);
     place = parseAt('');
   }
   ui.sections = accordions(saved.sections);
@@ -64,6 +65,7 @@ export function restoreUi(preview, content) {
   applyPlace(area ? parseAt('') : place);
   wanted = {
     form,
+    at: place.panel === 'areas' ? '' : q.get('at'),
     area,
     dialog: q.get('dialog'),
     tab: place.edit && place.panel === 'pages' ? place.sub : '',
@@ -89,19 +91,29 @@ export function restoreUi(preview, content) {
 export async function restorePlace() {
   if (!saved) return;
   const { path, page, edit, panelY, previewY } = saved;
-  const { form, area, dialog } = wanted;
+  const { form, area, dialog, at } = wanted;
   let { tab } = wanted;
   saved = wanted = null;
 
   // a loaded form wins over `at`: an inline one moves `at` to the area that draws it; its ids
   // are looked up in the language of the page path, never a lang param (#174)
-  const resolved =
+  // a stale path falls back to its nearest live step: field -> tab -> form -> at (#176)
+  const found =
     form &&
-    resolveForm(form, {
+    resolveFormFallback(form, {
       content: live.files,
       path: location.pathname,
       languages: live.files?.[SITE]?.languages || [],
     });
+  const resolved = found ? found.resolved : null;
+  if (form && found?.form !== form) {
+    const to = found ? `form=${found.form}` : at ? `at=${at}` : 'the main sidebar menu';
+    toast(`There is no “${form}” here; opened ${to.replace(/^form=|^at=/, '')} instead`, {
+      kind: 'error',
+    });
+    console.warn(`[ewcms] form=${form} is not found; opened ${to}`);
+    ui.form = found ? found.form : '';
+  }
   const host = hostOf(resolved);
   // a Sources item or Media image form opens its area's dialog on it; the dialog's state holds it, not ui.form;
   // so does a panel's (Theme, Header, Page style) its place, and Page settings its dialog; a widget's or

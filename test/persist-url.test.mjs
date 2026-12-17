@@ -456,11 +456,19 @@ test('visitor clicks (browse): the text field comes back, nothing is picked', as
 });
 
 test('a new link round-trips: at and form come back as they were written (#174)', async () => {
-  await open('/x/?edit&at=pages&form=wdg-ab7l/layout/width');
-  assert.equal(ui.form, 'wdg-ab7l/layout/width');
-  writeUrl();
-  assert.equal(search(), '?edit&at=pages&form=wdg-ab7l/layout/width');
-  assert.equal(toasts.length, 0);
+  const page = live.files['pages/pag-xxxx.json'];
+  live.files['pages/pag-xxxx.json'] = {
+    sections: [{ id: 'sec-ud3l', widgets: [{ id: 'wdg-ab7l', type: 'text' }] }],
+  };
+  try {
+    await open('/x/?edit&at=pages&form=wdg-ab7l/layout/width');
+    assert.equal(ui.form, 'wdg-ab7l/layout/width');
+    writeUrl();
+    assert.equal(search(), '?edit&at=pages&form=wdg-ab7l/layout/width');
+    assert.equal(toasts.length, 0);
+  } finally {
+    live.files['pages/pag-xxxx.json'] = page;
+  }
 });
 
 test('a loaded inline form wins: at moves to the screen that draws it; a popup leaves at alone (#174)', async () => {
@@ -532,4 +540,60 @@ test('old dialog=about links open About and are written as form=about; opening P
   openDialog('publish');
   writeUrl();
   assert.equal(search(), '?edit&form=publish');
+});
+
+test('a stale form falls back field -> tab -> form -> at -> main sidebar menu, with an error toast and a console.warn; the URL is what opened (#176)', async () => {
+  const page = live.files['pages/pag-xxxx.json'];
+  live.files['pages/pag-xxxx.json'] = {
+    sections: [{ id: 'sec-ud3l', widgets: [{ id: 'wdg-ab7l', type: 'text' }] }],
+  };
+  const warned = [];
+  const warn = console.warn;
+  console.warn = (...args) => warned.push(args.join(' '));
+  const reopen = async (href) => {
+    toasts.length = 0;
+    warned.length = 0;
+    ui.popup = false;
+    await open(href);
+    writeUrl();
+  };
+  try {
+    // missing field -> its tab
+    await reopen('/x/?edit&at=page&form=wdg-ab7l/content/gone');
+    assert.equal(search(), '?edit&at=page&form=wdg-ab7l/content');
+    assert.equal(ui.popup, true, "the widget's popup opens on the tab");
+    assert.equal(toasts.length, 1);
+    assert.equal(toasts[0].kind, 'error');
+    assert.equal(warned.length, 1);
+    assert.match(warned[0], /^\[ewcms\] /);
+    assert.match(warned[0], /form=wdg-ab7l\/content\/gone/);
+    assert.match(warned[0], /form=wdg-ab7l\/content$/);
+
+    // missing tab -> the form (Site settings opens on its first tab)
+    await reopen('/x/?edit&at=pages&form=site-settings/gone');
+    assert.equal(search(), '?edit&at=pages&form=site-settings/general');
+    assert.match(warned[0], /form=site-settings\/gone.*form=site-settings$/);
+
+    // missing form -> at
+    await reopen('/x/?edit&at=page&form=wdg-gone/layout');
+    assert.equal(search(), '?edit&at=page');
+    assert.equal(ui.popup, false);
+    assert.equal(toasts.length, 1);
+    assert.match(warned[0], /form=wdg-gone\/layout.*at=page$/);
+
+    // missing at -> the main sidebar menu
+    await reopen('/x/?edit&at=gone');
+    assert.equal(search(), '?edit');
+    assert.equal(ui.panel, 'areas');
+    assert.equal(toasts.length, 1);
+    assert.match(warned[0], /at=gone.*main sidebar menu/);
+
+    // a live path: no toast, no warning
+    await reopen('/x/?edit&at=page&form=wdg-ab7l/content/body');
+    assert.equal(search(), '?edit&at=page&form=wdg-ab7l/content/body');
+    assert.deepEqual([toasts.length, warned.length], [0, 0]);
+  } finally {
+    console.warn = warn;
+    live.files['pages/pag-xxxx.json'] = page;
+  }
 });
