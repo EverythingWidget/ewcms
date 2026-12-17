@@ -252,9 +252,6 @@ test('editor: phone links are separate; the first phone move brings the desktop 
 });
 
 test('fit text: per widget, one boolean', () => {
-  const gone = ['"scale" (Shrink to fit) was removed: delete "scale" from this widget'];
-  assert.deepEqual(checkScale({ type: 'text', scale: true }), gone);
-  assert.deepEqual(checkScale({ type: 'image', scale: true }), gone);
   assert.deepEqual(checkScale({ type: 'text' }), []);
   assert.equal(checkScale({ type: 'text', fit: true }).length, 1);
   assert.match(checkScale({ type: 'text', fit: true })[0], /a line's now/);

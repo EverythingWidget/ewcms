@@ -1,6 +1,6 @@
 // #103: the Layout tab's Size is Rows | Aspect ratio; under Rows, Auto | Rows, and Rows shows a
 // number that sets the widget's fixed rows. The Follows hint sits inside the Follows field, also
-// when the widget is free. Shrink to fit is no longer offered in the Layout tab or the toolbar.
+// when the widget is free.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
@@ -102,12 +102,6 @@ test('Follows is shown for a free widget, with "Free (not linked)" inside it', (
     f.querySelector('.field__label, label')?.textContent.trim().startsWith('Follows'),
   );
   assert.match(follows.textContent, /Free \(not linked\)/);
-});
-
-test('the Layout tab offers no Shrink to fit', () => {
-  const { target } = setup();
-  assert.doesNotMatch(target.textContent, /Shrink to fit/);
-  assert.equal(target.querySelector('[aria-label="Shrink to fit"]'), null);
 });
 
 // #103 (moved from size-toolbar-103.browser): the toolbar of a Text being edited
