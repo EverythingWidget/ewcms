@@ -9,9 +9,22 @@
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { moveAt, movedIndex } from '../../lib/reorder.js';
   import { schemaFile, sourceIdOf } from '../../../render/files.js';
-  import { PROPERTY_TYPE_NAMES, propertyKeyOf, propertyUses, withoutProperty } from '../../lib/source-edit.js';
+  import {
+    PROPERTY_TYPE_NAMES,
+    propertyKeyOf,
+    propertyUses,
+    withoutProperty,
+  } from '../../lib/source-edit.js';
   import { pad } from './source-items.js';
   import Hint from '../controls/Hint.svelte';
+  import Form from '../fields/Form.svelte';
+  import { readFormSchema } from '../../forms/schema.js';
+  import propertiesForm from '../../forms/source-properties.form.schema.json';
+
+  // the property editor is an inline form on the one Form, from its declared schema (#175 Part 4c);
+  // its bespoke controls stay in children. The Sources dialog tells it in the URL
+  // (form=source/<src>/properties), so the Form is transient.
+  const FORM = readFormSchema(propertiesForm);
 
   let {
     pane,
@@ -108,120 +121,112 @@
 </script>
 
 {#if pane === 'list'}
-            <header class="row source-properties__list-head">
-              <span class="source-properties__count"
-                >{props.length}
-                {props.length === 1 ? 'property' : 'properties'}<InfoHelp label="About properties"
-                  ><b>Properties</b>: what every item of this source has, such as a title, an image
-                  or a price. A property’s key is made from its label when it is added and fixed
-                  after: templates use it. Drag a row’s grip to change the order the editor shows
-                  them in.</InfoHelp
-                ></span
-              >
-              <Button icon="plus" disabled={adding || !hasSchema} onclick={() => (adding = true)}
-                >Add</Button
-              >
-            </header>
-            {#if !hasSchema}
-              <Hint>
-                This source has no schema file: its properties are read from its items. A source
-                made with New source has one.
-              </Hint>
-            {/if}
-            {#if adding}
-              <form class="source-properties__add" aria-label="Add property" onsubmit={addProperty}>
-                <Field label="Label" wrap>
-                  <Input
-                    bind:value={newLabel}
-                    aria-label="Property label"
-                    placeholder="From price"
-                    {@attach (n) => n.focus()}
-                  />
-                </Field>
-                <Field
-                  label="Type"
-                  type="select"
-                  options={typeOptions('')}
-                  value={newType}
-                  onvalue={(v) => (newType = v)}
-                />
-                <Hint>
-                  Key <code>{propertyKeyOf(newLabel, keys)}</code> · fixed once added, templates use it
-                </Hint>
-                <div class="source-properties__add-actions">
-                  <Button onclick={() => ((adding = false), (newLabel = ''))}>Cancel</Button>
-                  <Button type="submit" variant="primary" disabled={!newLabel.trim()}
-                    >Add property</Button
-                  >
-                </div>
-              </form>
-            {/if}
-            <div class="list source-properties__list-items" role="list" bind:this={propsEl}>
-              {#each props as f, i (f.key)}
-                {@const lifted = pdrag?.moving && pdrag.j === i}
-                <ListItemRow
-                  tone="dialog"
-                  role="listitem"
-                  grip
-                  go={narrow}
-                  lead={pad(i)}
-                  name={f.label || f.key}
-                  meta={PROPERTY_TYPE_NAMES[f.type] ?? f.type}
-                  selected={i === propIndex}
-                  unsaved={!same(f, (live.base(schemaFile(sid))?.properties || [])[i])}
-                  index={i}
-                  length={props.length}
-                  {lifted}
-                  drop={pd.dropAt(i)}
-                  dragY={lifted ? pdrag.dy : null}
-                  ongrab={(e) => pd.grab(e, { j: i })}
-                  onmove={movePropertyTo}
-                  aria-current={i === propIndex}
-                  onclick={() => pickProperty(i)}
-                />
-              {/each}
-            </div>
-          {:else}
-            {#if !prop}
-              <Hint>No properties yet. Add one on the left.</Hint>
-            {:else}
-              <header class="source-properties__detail-head">
-                <h4 class="source-properties__item-title">{prop.label || prop.key}</h4>
-                {#if confirmingProp}
-                  <span class="confirm">
-                    {plural(propUses, 'item')}
-                    {propUses === 1 ? 'has' : 'have'} a {prop.label || prop.key}. Remove it and its
-                    values?
-                    <Button onclick={() => (confirmingProp = false)}>Cancel</Button>
-                    <Button variant="danger" icon="trash" onclick={removeProperty}>Remove</Button>
-                  </span>
-                {:else}
-                  <Button
-                    variant="danger"
-                    icon="trash"
-                    disabled={prop.key === schema.title}
-                    title={prop.key === schema.title ? 'It names each item: it stays' : ''}
-                    onclick={askRemove}>Remove</Button
-                  >
-                {/if}
-              </header>
-              <div class="fields">
-                <Field
-                  label="Label"
-                  value={prop.label || ''}
-                  onvalue={(v) => setProp('label', v)}
-                />
-                <Field
-                  label="Type"
-                  type="select"
-                  options={typeOptions(prop.type)}
-                  value={prop.type}
-                  onvalue={(v) => setProp('type', v)}
-                />
-                <Hint>Key <code>{prop.key}</code> · fixed, templates use it</Hint>
-              </div>
-            {/if}
-          {/if}
+  <header class="row source-properties__list-head">
+    <span class="source-properties__count"
+      >{props.length}
+      {props.length === 1 ? 'property' : 'properties'}<InfoHelp label="About properties"
+        ><b>Properties</b>: what every item of this source has, such as a title, an image or a
+        price. A property’s key is made from its label when it is added and fixed after: templates
+        use it. Drag a row’s grip to change the order the editor shows them in.</InfoHelp
+      ></span
+    >
+    <Button icon="plus" disabled={adding || !hasSchema} onclick={() => (adding = true)}>Add</Button>
+  </header>
+  {#if !hasSchema}
+    <Hint>
+      This source has no schema file: its properties are read from its items. A source made with New
+      source has one.
+    </Hint>
+  {/if}
+  {#if adding}
+    <form class="source-properties__add" aria-label="Add property" onsubmit={addProperty}>
+      <Field label="Label" wrap>
+        <Input
+          bind:value={newLabel}
+          aria-label="Property label"
+          placeholder="From price"
+          {@attach (n) => n.focus()}
+        />
+      </Field>
+      <Field
+        label="Type"
+        type="select"
+        options={typeOptions('')}
+        value={newType}
+        onvalue={(v) => (newType = v)}
+      />
+      <Hint>
+        Key <code>{propertyKeyOf(newLabel, keys)}</code> · fixed once added, templates use it
+      </Hint>
+      <div class="source-properties__add-actions">
+        <Button onclick={() => ((adding = false), (newLabel = ''))}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={!newLabel.trim()}>Add property</Button>
+      </div>
+    </form>
+  {/if}
+  <div class="list source-properties__list-items" role="list" bind:this={propsEl}>
+    {#each props as f, i (f.key)}
+      {@const lifted = pdrag?.moving && pdrag.j === i}
+      <ListItemRow
+        tone="dialog"
+        role="listitem"
+        grip
+        go={narrow}
+        lead={pad(i)}
+        name={f.label || f.key}
+        meta={PROPERTY_TYPE_NAMES[f.type] ?? f.type}
+        selected={i === propIndex}
+        unsaved={!same(f, (live.base(schemaFile(sid))?.properties || [])[i])}
+        index={i}
+        length={props.length}
+        {lifted}
+        drop={pd.dropAt(i)}
+        dragY={lifted ? pdrag.dy : null}
+        ongrab={(e) => pd.grab(e, { j: i })}
+        onmove={movePropertyTo}
+        aria-current={i === propIndex}
+        onclick={() => pickProperty(i)}
+      />
+    {/each}
+  </div>
+{:else}
+  <Form schema={FORM} {live} at="sources" transient>
+    {#if !prop}
+      <Hint>No properties yet. Add one on the left.</Hint>
+    {:else}
+      <header class="source-properties__detail-head">
+        <h4 class="source-properties__item-title">{prop.label || prop.key}</h4>
+        {#if confirmingProp}
+          <span class="confirm">
+            {plural(propUses, 'item')}
+            {propUses === 1 ? 'has' : 'have'} a {prop.label || prop.key}. Remove it and its values?
+            <Button onclick={() => (confirmingProp = false)}>Cancel</Button>
+            <Button variant="danger" icon="trash" onclick={removeProperty}>Remove</Button>
+          </span>
+        {:else}
+          <Button
+            variant="danger"
+            icon="trash"
+            disabled={prop.key === schema.title}
+            title={prop.key === schema.title ? 'It names each item: it stays' : ''}
+            onclick={askRemove}>Remove</Button
+          >
+        {/if}
+      </header>
+      <div class="fields">
+        <Field label="Label" value={prop.label || ''} onvalue={(v) => setProp('label', v)} />
+        <Field
+          label="Type"
+          type="select"
+          options={typeOptions(prop.type)}
+          value={prop.type}
+          onvalue={(v) => setProp('type', v)}
+        />
+        <Hint>Key <code>{prop.key}</code> · fixed, templates use it</Hint>
+      </div>
+    {/if}
+  </Form>
+{/if}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

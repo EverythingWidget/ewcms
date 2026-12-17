@@ -11,6 +11,7 @@
  *   typography (color, layout, site-settings[/<tab>], animations, header[/menu|elements|style],
  *               add-page, publish, about)                  a named form
  *   source/<source>/<item>[/<field>]    a source item (old links: sources/…)
+ *   source/<source>/properties   that source's Properties tab (#175 Part 4c)
  *   media/<key>                  a media image; the key is everything after "media/" (it may
  *                                hold "/" and spaces). "media" alone opens the Media area.
  *
@@ -26,6 +27,7 @@ import siteSettings from './site-settings.form.schema.json';
 import color from './color.form.schema.json';
 import typography from './typography.form.schema.json';
 import layout from './layout.form.schema.json';
+import sourceProperties from './source-properties.form.schema.json';
 
 const NAMED = {
   // Theme's named forms are inline in the Theme panel, from their declared schemas (#175 Part 4b)
@@ -151,6 +153,18 @@ export function resolveForm(value, opts = {}) {
     const [, source = '', item = '', field = '', ...more] = parts.map(decode);
     if (!source || !item || more.length) return null;
     const file = 'sources/' + source + '.json';
+    // a source's Properties tab, from its declared schema; it edits the source's schema file
+    if (item === 'properties' && !field) {
+      if (!(file in files)) return null;
+      return {
+        ...schema(sourceProperties.id, sourceProperties.title, {
+          save: schemaFile(source),
+          surface: sourceProperties.surface,
+        }),
+        form: 'source-properties',
+        target: { kind: 'source-properties', file, source },
+      };
+    }
     const list = itemsOf(files[file]);
     const index = list.findIndex((it, i) => itemId(it, i) === item);
     if (index < 0) return null;

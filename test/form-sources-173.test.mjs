@@ -118,3 +118,43 @@ test('the field in focus is the selected one, and its key stays for the link to 
     await w.done();
   }
 });
+
+test('#175 Part 4c: the Properties tab is an inline form at sources, told in the URL; New source never is the open form', async () => {
+  const w = await sourcesWindow();
+  try {
+    const tab = [...w.target.querySelectorAll('[role="tab"]')].find(
+      (t) => t.textContent.trim() === 'Properties',
+    );
+    tab.click();
+    w.flushSync();
+    assert.equal(w.ui.sources.tab, 'properties', 'the open tab is in ui.sources, for the URL');
+    const text = w.form().textContent;
+    assert.ok(
+      text.includes('Label') && text.includes('Type'),
+      'the property is edited in the form',
+    );
+    const label = w.form().querySelector('input');
+    label.value = 'Full name';
+    label.dispatchEvent(new window.Event('input', { bubbles: true }));
+    label.dispatchEvent(new window.Event('change', { bubbles: true }));
+    label.dispatchEvent(new window.Event('blur', { bubbles: true }));
+    w.flushSync();
+    assert.equal(
+      w.store.current['sources/people.schema.json'].properties[0].label,
+      'Full name',
+      'it saves into the source schema as before',
+    );
+
+    w.ui.sources.file = '';
+    w.flushSync();
+    const before = w.ui.form;
+    [...w.target.querySelectorAll('button')]
+      .find((b) => b.textContent.includes('New source'))
+      .click();
+    w.flushSync();
+    assert.ok(w.target.querySelector('form[aria-label="New source"]'), 'New source is open');
+    assert.equal(w.ui.form, before, 'New source is transient: the open form stays');
+  } finally {
+    await w.done();
+  }
+});

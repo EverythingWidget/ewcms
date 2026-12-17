@@ -162,7 +162,7 @@ export const AREAS = [
     label: 'Sources',
     icon: 'database',
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
-    at: { name: 'sources', dialog: 'sources', free: true, forms: { 'source-item': '' } },
+    at: { name: 'sources', dialog: 'sources', free: true, forms: { 'source-item': '', 'source-properties': '' } },
     group: 'site',
     status: 'ready',
     opens: {

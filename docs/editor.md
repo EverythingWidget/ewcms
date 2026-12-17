@@ -254,6 +254,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
 | Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
 | Sources › item, › property | `&at=sources&form=source/<source>/<item>`, `&at=sources&form=source/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
+| Sources › Properties tab | `&at=sources&form=source/<source>/properties`; New source has no URL (transient, in Sources and in the source picker) | `src/editor/svelte/sources/SourceProperties.svelte`, `src/editor/svelte/sources/NewSourceForm.svelte` |
 | About dialog | `&form=about` (old `&dialog=about` links still open it) | `src/editor/svelte/dialogs/AboutDialog.svelte` |
 | Page settings | `&at=page&form=pag-lyos` (any page's id; old `&dialog=page-settings` links open the page in the path's) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
 | Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/dialogs/FirstRunDialog.svelte` |
@@ -263,7 +264,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/dialogs/MakeSyncedDialog.svelte`, `src/editor/svelte/dialogs/ItemDialog.svelte`, `src/editor/svelte/dialogs/SaveFailedDialog.svelte`, `src/editor/svelte/dialogs/UnsavedEditsDialog.svelte` |
 | Widget popup (Content / Layout) | no URL yet; `--preview-dblclick <widget id>` in Edit mode | `src/editor/svelte/widgets/WidgetPopup.svelte`, `src/editor/svelte/widgets/WidgetInspector.svelte`, `src/editor/svelte/widgets/WidgetLayout.svelte` |
 | Section popup (Layout / Style) | no URL yet | `src/editor/svelte/sections/SectionPopup.svelte`, `src/editor/svelte/sections/SectionSettings.svelte`, `src/editor/svelte/sections/SectionStyle.svelte` |
-| Phone preview, Sources › Properties tab | no URL yet (not in #89) | `src/editor/svelte/shell/App.svelte`, `src/editor/svelte/sources/SourceProperties.svelte` |
+| Phone preview | no URL yet (not in #89) | `src/editor/svelte/shell/App.svelte` |
 | History | disabled (Coming soon) | none |
 
 ## How text maps to JSON

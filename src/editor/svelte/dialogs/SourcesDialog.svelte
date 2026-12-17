@@ -24,9 +24,7 @@
   import { pointer } from '../../../render/helpers.js';
   import { sourceFile, sourceIdOf } from '../../../render/files.js';
   import { itemIdProblem } from '../../../render/schemas.js';
-  import {
-    renameItemId,
-  } from '../../lib/source-edit.js';
+  import { renameItemId } from '../../lib/source-edit.js';
   import { toast } from '../state/toasts.svelte.js';
   import {
     itemName,
@@ -48,7 +46,8 @@
   const file = $derived(ui.sources.file);
   let confirming = $state(false);
   let idError = $state('');
-  let tab = $state('items');
+  // the open tab is in ui.sources, so the URL tells it (form=source/<src>/properties, #175 Part 4c)
+  const tab = $derived(ui.sources.tab === 'properties' ? 'properties' : 'items');
   let propAt = $state(0);
   let adding = $state(false);
   let newLabel = $state('');
@@ -176,11 +175,10 @@
     await goTo(sourceFile(id));
   }
 
-
   async function goTo(next) {
     const from = file;
     ui.sources.file = next;
-    tab = 'items';
+    ui.sources.tab = 'items';
     adding = creating = confirmingProp = false;
     propAt = 0;
     select(0);
@@ -195,7 +193,9 @@
     detailOpen = false;
     tick().then(() =>
       dialog
-        ?.querySelector('.sources-dialog__list .list-item-row.is-selected .list-item-row__main, .sources-dialog__list .list-item-row__main')
+        ?.querySelector(
+          '.sources-dialog__list .list-item-row.is-selected .list-item-row__main, .sources-dialog__list .list-item-row__main',
+        )
         ?.focus(),
     );
   }
@@ -350,7 +350,7 @@
           <Tabs
             tabs={TABS}
             value={tab}
-            onpick={(v) => ((tab = v), (confirmingProp = false))}
+            onpick={(v) => ((ui.sources.tab = v), (confirmingProp = false))}
             label="Source"
             id="sources-tabs"
             fill
@@ -458,7 +458,14 @@
             </header>
 
             <div class="fields" onfocusin={onFieldFocus}>
-              <Form schema={itemForm} {live} {bridge} at="sources" halves group={{ sourceItem: true }}>
+              <Form
+                schema={itemForm}
+                {live}
+                {bridge}
+                at="sources"
+                halves
+                group={{ sourceItem: true }}
+              >
                 <Field
                   label="Id"
                   help="Its page address and what links point at. Changing it updates the links to it."
@@ -515,13 +522,11 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-
   }
 
   .sources-dialog__files-new {
     padding: var(--space-3) var(--space-3) 0;
   }
-
 
   .sources-dialog__files {
     flex: 1;
@@ -587,6 +592,11 @@
 
   // the item's inline form (#173 Part 4a): its fields keep the detail's two columns, so a
   // pair of half-width properties sits side by side
+  // the Properties tab's inline form (#175 Part 4c) keeps the detail's stack
+  .sources-dialog__detail > :global(.form) {
+    display: contents;
+  }
+
   .sources-dialog__detail :global(.fields > .form) {
     display: contents;
   }

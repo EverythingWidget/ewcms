@@ -147,3 +147,22 @@ test('#175 Part 4b: color, typography and layout are inline theme.json forms fro
     assert.deepEqual(f.target, { kind: 'named', name });
   }
 });
+
+test('#175 Part 4c: source/<source>/properties is that source’s Properties form, saved into its schema file', async () => {
+  const declared = (await import('../src/editor/forms/source-properties.form.schema.json')).default;
+  assert.deepEqual(formSchemaProblems(declared), []);
+  const f = resolveForm('source/people/properties', one);
+  assert.equal(f.form, 'source-properties');
+  assert.deepEqual(
+    [f.title, f.save, f.surface],
+    ['Properties', 'sources/people.schema.json', 'inline'],
+  );
+  assert.deepEqual(f.target, {
+    kind: 'source-properties',
+    file: 'sources/people.json',
+    source: 'people',
+  });
+  assert.equal(resolveForm('source/nobody/properties', one), null, 'an unknown source has none');
+  const ns = (await import('../src/editor/forms/new-source.form.schema.json')).default;
+  assert.deepEqual(formSchemaProblems(ns), []);
+});

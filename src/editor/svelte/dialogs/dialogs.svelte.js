@@ -64,7 +64,7 @@ export const takeSourcesReveal = () => {
 
 export const openSources = ({ file = '', index = 0, edit = null } = {}) => {
   sourcesReveal = Boolean(file);
-  return openDialog('sources', { file, index, property: '', edit });
+  return openDialog('sources', { file, index, property: '', edit, tab: 'items' });
 };
 
 export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
@@ -166,29 +166,42 @@ export const URL_DIALOGS = [
     dialog: 'sources',
     at: 'sources',
     read(live) {
-      const { file, index, property } = ui.sources;
+      const { file, index, property, tab } = ui.sources;
       if (!file) return [];
+      if (tab === 'properties') return [sourceIdOf(file), '', '', 'properties'];
       const list = live.current(file)?.items;
       const item = Array.isArray(list) && list[index];
       return item ? [sourceIdOf(file), itemId(item, index), property] : [sourceIdOf(file)];
     },
-    // a source list with no item open is `at=sources/<src>`; an item is its form
-    place: ([source = '', item = '', property = '']) =>
-      item
-        ? {
-            sub: '',
-            form: ['source', source, item, property]
-              .filter(Boolean)
-              .map(encodeURIComponent)
-              .join('/'),
-          }
-        : { sub: source, form: '' },
-    fromForm: ({ target, field = '' }) => [target.source, target.item, field],
-    open([source = '', item = '', property = ''], live) {
+    // a source list with no item open is `at=sources/<src>`; an item is its form; the Properties tab is
+    // form=source/<src>/properties (#175 Part 4c); New source is transient, out of the URL
+    place: ([source = '', item = '', property = '', tab = '']) =>
+      tab === 'properties'
+        ? { sub: '', form: ['source', encodeURIComponent(source), 'properties'].join('/') }
+        : item
+          ? {
+              sub: '',
+              form: ['source', source, item, property]
+                .filter(Boolean)
+                .map(encodeURIComponent)
+                .join('/'),
+            }
+          : { sub: source, form: '' },
+    fromForm: ({ target, field = '' }) =>
+      target.kind === 'source-properties'
+        ? [target.source, '', '', 'properties']
+        : [target.source, target.item, field],
+    open([source = '', item = '', property = '', tab = ''], live) {
       const file = source && `sources/${source}.json`;
       const list = file && live.current(file)?.items;
       const at = Array.isArray(list) ? list.findIndex((it, i) => itemId(it, i) === item) : -1;
-      openDialog('sources', { file, index: Math.max(at, 0), property, edit: null });
+      openDialog('sources', {
+        file,
+        index: Math.max(at, 0),
+        property,
+        edit: null,
+        tab: tab === 'properties' ? 'properties' : 'items',
+      });
     },
   },
   {
