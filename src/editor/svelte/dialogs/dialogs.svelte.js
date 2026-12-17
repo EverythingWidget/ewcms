@@ -73,7 +73,6 @@ export const openWidgets = ({ at = 0, types = [], onpick, ...rest }) =>
 export const openAddPage = () => openDialog('addPage', {});
 
 export const openPageSettings = (params) => openDialog('pageSettings', params);
-// Site settings on a tab ('' the default one, Name & Details)
 export const openSiteSettings = (tab = '') => openDialog('siteSettings', { tab });
 export const openMakeSynced = ({ file, at }) => openDialog('makeSynced', { file, at });
 
@@ -144,22 +143,9 @@ const targetFile = (t) =>
       : '';
 
 /**
- * The dialogs that show something have a URL: `?edit&at=<place>&dialog=<at>[/<param>…]`, read by
- * src/editor/svelte/state/at.js. A dialog that confirms or runs an action (Publish, Add page, Make synced,
- * Unsaved edits, Save failed, First run, a delete confirm) has none, so a reload never reopens a
- * half-done action. Each entry declares its own:
- *   dialog   its name in the open list above (the URL shows the top one that has an entry)
- *   at      its name in the URL; `rest`: one param taking all the rest of the path (slashes and all)
- *   read    (live) its params now, as a list; null when this one can't be told in a URL
- *   open    (params, live) opens it again from its params; false when it can't be opened here.
- *   An area drawn as a dialog (Sources, Media: areas.js `at.dialog`) is told as `at` and `form`,
- *   never `dialog` (its `dialog=` name is read from old links only):
- *   place   (params) its { sub, form }: the sub-place of its `at` and the open form's path
- *   fromForm (form) the params of a resolved form it draws (forms/resolve.js)
- *   A dialog that is a form (Page settings) is told as `form` too, never `dialog` (old links only):
- *   form    (params) its `form` value; forms: the resolved form kinds it draws (with fromForm)
- *           Left out: a dialog that needs the code that opened it (a picker's callback) is
- *           named in the URL but not reopened from it
+ * A dialog that confirms or runs an action has no URL, so a reload never reopens it
+ * half-done. One that needs the code that opened it is named but not reopened.
+ * Old `dialog=` links still open.
  */
 export const URL_DIALOGS = [
   {
@@ -173,8 +159,6 @@ export const URL_DIALOGS = [
       const item = Array.isArray(list) && list[index];
       return item ? [sourceIdOf(file), itemId(item, index), property] : [sourceIdOf(file)];
     },
-    // a source list with no item open is `at=sources/<src>`; an item is its form; the Properties tab is
-    // form=source/<src>/properties (#175 Part 4c); New source is transient, out of the URL
     place: ([source = '', item = '', property = '', tab = '']) =>
       tab === 'properties'
         ? { sub: '', form: ['source', encodeURIComponent(source), 'properties'].join('/') }
@@ -208,15 +192,11 @@ export const URL_DIALOGS = [
     dialog: 'media',
     at: 'media',
     rest: true,
-    // opened as a picker (for a field or a list): transient, so out of the URL (#174)
     read: () => (ui.media.pick || ui.media.multi ? null : [ui.media.key]),
     place: ([key = '']) => ({ sub: '', form: key ? ['media', key].join('/') : '' }),
     fromForm: ({ target }) => [target.key],
     open: ([key = '']) => openDialog('media', { ...ui.media, key, pick: '', multi: null }),
   },
-  // the small dialogs that are named forms (Batch A, #175 Part 2): form=add-page, form=publish,
-  // form=about (at: old dialog=about links still open it); Make synced and First run are
-  // transient (they need the code that opened them) and stay out of the URL
   ...[
     ['addPage', 'add-page', openAddPage],
     ['publish', 'publish', openPublish],
@@ -233,8 +213,6 @@ export const URL_DIALOGS = [
   {
     dialog: 'pageSettings',
     at: 'page-settings',
-    // its form is the page's or the template's id (form=pag-lyos, form=tpl-ab12), any row's (#174);
-    // the old dialog=page-settings (no id) is the page in the path
     read: () => {
       const file = args.pageSettings?.file;
       const id = PAGE_FILE.exec(file || '')?.[1] || templateIdOf(file);
@@ -257,8 +235,6 @@ export const URL_DIALOGS = [
     },
   },
   {
-    // Site settings (#175 Part 4a): a dialog over the place, told as form=site-settings/<tab> (the
-    // default tab too); old at=site-settings links open it on Name & Details (areas.js)
     dialog: 'siteSettings',
     read: () => [args.siteSettings?.tab || 'general'],
     form: ([tab]) => ['site-settings', tab || 'general'].join('/'),

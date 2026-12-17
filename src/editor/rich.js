@@ -64,13 +64,6 @@ function readRuns(node, marks = [], link = null, self = false) {
   return out.map((r) => (r.marks ? { ...r, marks: MARKS.filter((x) => r.marks.includes(x)) } : r));
 }
 
-/**
- * Text typed over a selection of several lines (Ctrl+A, a drag across lines): the one line left
- * (at `line` of `after`, typeOver's result for `body`) takes the style of the line the caret was
- * on when the selection was made (`caretLine`, with its list and fit), or becomes a paragraph
- * when there was no caret line (a selection dragged across lines with the mouse) or that line
- * is gone. Returns the body.
- */
 export function styleAfterReplace(body, after, line, caretLine) {
   const kept = Number.isInteger(caretLine) ? body?.[caretLine] : null;
   const target = after?.[line];

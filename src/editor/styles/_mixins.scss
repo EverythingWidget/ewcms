@@ -102,9 +102,6 @@
   }
 }
 
-// Small uppercase headings: three sizes. heading = group / bar headings, label = a
-// small label next to a value, micro = a heading inside a popover or a dense toolbar.
-// Tabs, segments and buttons keep their own 0.06em.
 @mixin heading-caps {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);

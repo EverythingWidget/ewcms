@@ -1,6 +1,4 @@
 <script>
-  // A page's slug, its URL's one source (page settings): typed whole, saved with Change. A
-  // [param] page picks its source here too.
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import SlugField from '../fields/SlugField.svelte';
@@ -19,9 +17,7 @@
   let { live, file, actions } = $props();
 
   const files = $derived(live.files);
-  // the page is its id (the file's); its current slug is looked up
   const pid = $derived(pidOfFile(file));
-  // its route key (routes.json), and the slug it shows: its own in the default language, if any
   const key = $derived(pageIdOf(file, files));
   const current = $derived(pid ? (slugOfPage(files, pid) ?? key) : key);
   const fixed = $derived(FIXED.includes(key));
@@ -49,7 +45,6 @@
           : '',
   );
   const missing = $derived(isTemplate(slug) && !source);
-  // a page with pages one level under its slug can step aside: its URL opens the first of them
   const hasSubs = $derived(
     !fixed &&
       !isTemplate(key ?? '') &&

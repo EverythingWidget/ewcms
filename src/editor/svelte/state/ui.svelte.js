@@ -1,7 +1,5 @@
 import { popupStays } from '../../multi-select.js';
 import { flushPendingCommits } from '../../lib/commit-delay.js';
-// The place the editor is in (panel, mode, pageTab, themeElement, library.name, sections.headertab,
-// and the open dialogs) lives in the URL (at.js); a click and a link set the same fields.
 export const ui = $state({
   loadError: '',
   mode: 'browse',
@@ -49,9 +47,8 @@ export const ui = $state({
   library: { name: '' },
   themeElement: '',
   colorFormat: 'hex',
-  // the open form's path, with its selected tab when the form has two or more (#173 Part 2)
   form: '',
-  // the open Menu item popup (#175 Part 3): its place in header.json's menu, '1' or '1.0' (a
+  // the open Menu item popup: its place in header.json's menu, '1' or '1.0' (a
   // dropdown's link); null when closed. Its form (form=mn-…) is told in the URL from ui.form
   menuItem: null,
 });
@@ -148,7 +145,6 @@ export function closeSectionPopup() {
   ui.section = null;
 }
 
-/** Opens a Menu item's popup by its place in the menu: [1] or [1, 0] (a dropdown's link), or '1.0'. */
 export function openMenuItem(path) {
   ui.menuItem = Array.isArray(path) ? path.join('.') : path || null;
 }
@@ -259,10 +255,7 @@ export async function editsLanded() {
 }
 export const reveal = (id) => hooks.reveal(id);
 
-// The open form (#173 Part 2). `ui.form` is its path with the selected tab when it has two or
-// more tabs (wdg-ab7l/content), the bare id otherwise (pag-lyos), '' when closed. The path is
-// kept in the session under the one key `formTab`, so a reload can fall back to it when the
-// address names no form (#174 reads and writes ?form=).
+// Kept in the session so a reload can fall back to it when the address names no form.
 export const FORM_TAB_KEY = 'formTab';
 
 export function formPath(id, tabs = [], tab = undefined) {

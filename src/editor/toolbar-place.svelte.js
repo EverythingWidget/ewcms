@@ -1,10 +1,5 @@
 import { shownPlace } from './widget-tag.js';
 
-/**
- * Where the selected widget `id` is in the preview, in the stage's pixels (the frame's offset plus
- * the widget's), with the frame's edges, its grid place and whether a drag or move is held.
- * null: the widget or the stage isn't there.
- */
 export function widgetBox(doc, id) {
   const frame = doc?.defaultView?.frameElement;
   const el =
@@ -40,7 +35,6 @@ export function widgetBox(doc, id) {
 const BAR_H = 40;
 const CIRCLE_CLEAR = 24;
 
-/** Where the bar of width `barW` goes for a widget box: above it, below it, or inside it. */
 export function barPlace(box, barW, barH) {
   if (!box) return null;
   const h = barH || BAR_H;
@@ -65,11 +59,6 @@ export function barPlace(box, barW, barH) {
   return { x, y, flip, side };
 }
 
-/**
- * Follows the widget `id()` in the preview `getBridge()` gives, once per preview frame (bridge.onFrame): the
- * toolbar's { box, place, dragging, moving }, each set only when it changed. Call it while a
- * component initialises (it holds an $effect).
- */
 export function trackWidget(getBridge, id) {
   const t = $state({ box: null, place: null, dragging: false, moving: false });
   $effect(() => {

@@ -1,7 +1,4 @@
-/**
- * The widget a new one goes under (#102): the one that ends lowest as shown (ties: the later in
- * the list), or `fallback` when none is measured. Pages and item templates share it.
- */
+// Ties go to the later widget in the list.
 export function lowestShown(ids, shown = {}, fallback = null) {
   let best = null;
   let low = 0;

@@ -82,8 +82,6 @@ export function createStore() {
     );
   }
 
-  // the undo and redo steps that touch the files in `names` are dropped: those files changed under them
-  // and the names of the files whose steps were dropped are returned
   const dropHistory = (names) => {
     const touches = (entry) => entry.changes.some((c) => names.includes(c.file));
     const reset = new Set(

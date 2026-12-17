@@ -12,9 +12,6 @@
 
   let { live, bridge, cfg, items, sections = [], gsap } = $props();
 
-  // one library animation is an inline form on the one Form, from its declared schema; its bespoke
-  // fields are the children, so it saves the same animations.json as before (#175 Part 4d). The
-  // place (at=animations, ui.library.name) tells the form in the URL, so the Form is transient.
   const SCHEMA = readFormSchema(animationForm);
 
   let root = $state();

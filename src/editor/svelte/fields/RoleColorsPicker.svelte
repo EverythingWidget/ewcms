@@ -1,4 +1,3 @@
-<!-- The role colors picker: all 5 role colors as compact rows (label, and the role's badge, as in Theme › Colors), one is picked. A radio group (arrows, Home and End). `follow` ("site", "page"…): unset follows `fallback`, and the reset arrow goes back to it; without it `fallback` is the default. -->
 <script>
   import Field from './Field.svelte';
   import RoleBadge from './RoleBadge.svelte';
@@ -21,7 +20,6 @@
       ? followShown(stored, fallback)
       : { value: roleColorsShown(stored, fallback), own: roleColorsShown(stored, fallback) !== fallback },
   );
-  // the row that is picked: the stored one, or (unset) the one it follows
   const shown = $derived(pick.value || fallback);
   const following = $derived(follow && !pick.own);
   const note = $derived(follow ? `the ${follow}'s` : 'default');

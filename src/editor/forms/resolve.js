@@ -1,25 +1,3 @@
-/**
- * The form resolver (#172): one function in the editor reads the `form` query parameter and
- * splits its path into the form it names. It returns that form's JSON (#171 schema, plus which
- * form it is, its tab and field, and the content it edits), or null for an unknown path.
- *
- *   pag-lyos                     that page's settings      pag-lyos/style   Page style
- *   pag-lyos/motion              Page motion
- *   wdg-ab7l[/content|layout][/field]   a widget's form (Content is the default tab)
- *   sec-ud3l[/layout|style][/field]     a section's form (Layout is the default tab)
- *   mn-…, tpl-…, sy-…            a menu item, an item template, a synced section
- *   typography (color, layout, site-settings[/<tab>], animations, header[/menu|elements|style],
- *               add-page, publish, about)                  a named form
- *   animation/<name>             a library animation, inline inside Animations (#175 Part 4d)
- *   source/<source>/items/<item>[/<field>]  a source item (#202; old links: source/<source>/<item>[/<field>],
- *                                sources/…)
- *   source/<source>/properties   that source's Properties tab (#175 Part 4c)
- *   media/<key>                  a media image; the key is everything after "media/" (it may
- *                                hold "/" and spaces). "media" alone opens the Media area.
- *
- * An id is looked up across all files of the language the page path names (its prefix,
- * "/nl/about/" is Dutch; never a "lang" param). Old "dialog=" links still resolve.
- */
 import { widgetFormSchema, sourceItemFormSchema } from './schema.js';
 import { schemaFile } from '../../render/files.js';
 import { schemaOf } from '../../render/schemas.js';
@@ -33,14 +11,12 @@ import sourceProperties from './source-properties.form.schema.json';
 import animation from './animation.form.schema.json';
 
 const NAMED = {
-  // Theme's named forms are inline in the Theme panel, from their declared schemas (#175 Part 4b)
   ...Object.fromEntries(
     [color, typography, layout].map((s) => [
       s.id,
       { title: s.title, save: s.save, surface: s.surface },
     ]),
   ),
-  // Site settings is a dialog over the place, its tabs the declared schema's (#175 Part 4a)
   'site-settings': {
     title: siteSettings.title,
     save: siteSettings.save,
@@ -74,7 +50,6 @@ const decode = (s) => {
   }
 };
 
-/** The language a page path names: its first part when that is another language, else the default. */
 export function languageOfPath(pathname = '/', languages = []) {
   const [first] = String(pathname).split('/').filter(Boolean);
   const [, ...others] = languages;
@@ -83,7 +58,6 @@ export function languageOfPath(pathname = '/', languages = []) {
 
 const schema = (id, title, extra = {}) => ({ id, title, fields: [], tabs: [], ...extra });
 
-/** Every object with an "id" in a file, with its path parts. */
 function* objects(value, parts = []) {
   if (Array.isArray(value)) {
     for (const [i, v] of value.entries()) yield* objects(v, [...parts, i]);
@@ -106,7 +80,6 @@ const itemsOf = (data) =>
   Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
 const itemId = (it, i) => it?.id || String(i + 1);
 
-/** A tab and a field from the rest of an id's path, for a form with tabs. */
 function tabAndField(rest, tabs, fallback) {
   const ids = tabs.map(([id]) => id);
   if (rest.length && ids.includes(rest[0]))
@@ -118,13 +91,6 @@ function withTab(s, tab, field) {
   return { ...s, ...(tab ? { tab } : {}), ...(field ? { field } : {}) };
 }
 
-/**
- * The form a `form` value names, as JSON; { at: 'media' } for "media" with no key (the Media
- * area); null when nothing matches.
- * opts: content (the files of one language, by content file name), or contents ({ lang: files })
- * with languages ([default, ...others]) and path (the page path) to pick the language;
- * param: 'dialog' when the value is an old `dialog=` link's.
- */
 export function resolveForm(value, opts = {}) {
   if (typeof value !== 'string' || !value) return null;
   const languages = opts.languages || [];
@@ -151,7 +117,7 @@ export function resolveForm(value, opts = {}) {
   const parts = raw.split('/');
   const head = decode(parts[0]);
 
-  // sources: source/<source>/items/<item>[/<field>] (#202); old links source/<source>/<item>[/<field>]
+  // sources: source/<source>/items/<item>[/<field>]; old links source/<source>/<item>[/<field>]
   // and the old plural "sources/" still resolve (read-only), so existing links don't break
   if (head === 'source' || head === 'sources') {
     const decoded = parts.map(decode);
@@ -162,7 +128,6 @@ export function resolveForm(value, opts = {}) {
       : decoded;
     if (!source || !item || more.length) return null;
     const file = 'sources/' + source + '.json';
-    // a source's Properties tab, from its declared schema; it edits the source's schema file
     if (!canonical && item === 'properties' && !field) {
       if (!(file in files)) return null;
       return {
@@ -195,7 +160,6 @@ export function resolveForm(value, opts = {}) {
       field,
     );
   }
-  // a library animation: animation/<name>, inline inside Animations, from its declared schema
   if (head === animation.id) {
     const [, name = '', ...more] = parts.map(decode);
     const library = files[animation.save]?.animations;
@@ -241,7 +205,6 @@ export function resolveForm(value, opts = {}) {
   if (!PREFIX.test(head)) return null;
   const kind = head.slice(0, head.indexOf('-'));
   let hit = findId(files, head);
-  // a template or synced section is its own file, named by its id
   if (!hit && (kind === 'tpl' || kind === 'sy')) {
     const f = (kind === 'tpl' ? 'templates/' : 'synced/') + head + '.json';
     if (f in files) hit = { file: f, value: files[f], parts: [] };
@@ -329,7 +292,6 @@ export function resolveForm(value, opts = {}) {
   );
 }
 
-/** Whether a resolved form has the field its path names: a form with tabs only knows its tabs and declared fields. */
 function hasField(form, raw) {
   if (!form.field) return true;
   const tabs = form.tabs || [];
@@ -344,16 +306,10 @@ function hasField(form, raw) {
         .pop() === form.field,
   );
   if (known) return true;
-  // a form whose fields aren't declared keeps the field, unless it stands where a tab would
   const explicitTab = tabs.length > 0 && raw.split('/').length > 2;
   return !fields.length && (!tabs.length || explicitTab);
 }
 
-/**
- * A stale `form` path falls back to its nearest live step (#176): field -> tab -> form. Returns
- * { form, resolved } for the path that opens (`form` is that path, to write back to the URL), or
- * null when even the form is gone (the caller drops `form` and stays on `at`).
- */
 export function resolveFormFallback(value, opts = {}) {
   if (typeof value !== 'string' || !value) return null;
   const parts = value.replace(/^\?/, '').split('/');
@@ -370,7 +326,6 @@ const pick = (n) => ({
   ...(n.surface ? { surface: n.surface } : {}),
 });
 
-/** An old `dialog=` value as the `form` value it means ('' when it names no form). */
 function oldDialog(raw, files, path, languages) {
   const [head, ...rest] = raw.split('/');
   if (head === 'sources') return rest.length >= 2 ? ['source', ...rest].join('/') : '';
@@ -383,7 +338,6 @@ function oldDialog(raw, files, path, languages) {
   return '';
 }
 
-/** The page a page path shows, from routes.json (a language's own slugs first). */
 export function pageOfPath(files, pathname = '/', languages = []) {
   const lang = languageOfPath(pathname, languages);
   let p = String(pathname || '/');

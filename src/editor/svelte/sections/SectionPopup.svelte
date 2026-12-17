@@ -5,7 +5,6 @@
   import { ui, setForm } from '../state/ui.svelte.js';
   import { SECTION_TABS, sectionTabOf } from '../../section-style.js';
 
-  // a section's form (#173 Part 3): a popup on its card, Layout | Style, both bespoke panes
   let { live, bridge, file, id, popup, onclose } = $props();
 
   const sections = $derived.by(() => {
@@ -18,7 +17,6 @@
     return (typeof n === 'string' && n.trim()) || `Section ${at + 1}`;
   });
 
-  // the open tab is in the open form path, so in the URL (#174)
   const tab = $derived(sectionTabOf(ui.form));
   const pickTab = (v) => setForm(id + '/' + v);
   const schema = $derived({

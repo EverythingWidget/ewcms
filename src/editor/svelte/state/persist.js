@@ -1,6 +1,3 @@
-// What a reload keeps. The URL says where the editor is (the place `at`, the open `form` and
-// the dialog on top, at.js); the session (sessionStorage) keeps only small in-place state: scroll positions, the
-// selected text, the open accordion sections and the Media filter.
 import { tick } from 'svelte';
 import { editorHref } from '../../lib/editor-url.js';
 import { ui, FORM_TAB_KEY, previewClicks, pickElement, selectText } from './ui.svelte.js';
@@ -51,7 +48,6 @@ export function restoreUi(preview, content) {
     place = parseAt('');
   }
   ui.sections = accordions(saved.sections);
-  // the open form: an explicit form path in the address wins over the session's (#89)
   const form = q.get('form');
   try {
     ui.form = form || sessionStorage.getItem(FORM_TAB_KEY) || '';
@@ -87,7 +83,6 @@ export function restoreUi(preview, content) {
   });
 }
 
-// once the page is showing: what needs it (the page's own tab, a dialog over it), then the scroll
 export async function restorePlace() {
   if (!saved) return;
   const { path, page, edit, panelY, previewY } = saved;
@@ -96,8 +91,8 @@ export async function restorePlace() {
   saved = wanted = null;
 
   // a loaded form wins over `at`: an inline one moves `at` to the area that draws it; its ids
-  // are looked up in the language of the page path, never a lang param (#174)
-  // a stale path falls back to its nearest live step: field -> tab -> form -> at (#176)
+  // are looked up in the language of the page path, never a lang param
+  // a stale path falls back to its nearest live step: field -> tab -> form -> at
   const found =
     form &&
     resolveFormFallback(form, {

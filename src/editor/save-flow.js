@@ -1,5 +1,3 @@
-// Saving and what goes with it: Save, the renamed-item follow, the content on disk (loading it
-// again, changes made outside the editor) and the local copy of unsaved edits.
 import { editsLanded, ui } from './svelte/state/ui.svelte.js';
 import { toast } from './svelte/state/toasts.svelte.js';
 import { media } from './svelte/state/media.svelte.js';
@@ -25,11 +23,6 @@ import {
   openUnsavedEdits,
 } from './svelte/dialogs/dialogs.svelte.js';
 
-/**
- * `data` is the data layer (load, status, save); `storage` the browser's localStorage, where the
- * copy of the unsaved edits goes (keyed by `origin` and the site), written again when the browser
- * window `win` is left; `delays` are the debounces.
- */
 export function createSaveFlow({
   store,
   bridge,
@@ -44,7 +37,6 @@ export function createSaveFlow({
     media.manifest = loaded.media || {};
     media.images = loaded.images || {};
     media.r2 = !!loaded.r2;
-    // the other languages' paths, fresh with every load (a slug rename moves them)
     ui.otherPaths = Array.isArray(loaded.otherPaths) ? loaded.otherPaths : [];
     return loaded;
   }
@@ -107,7 +99,7 @@ export function createSaveFlow({
         site: dirty.includes(SITE) && siteKey(store.base) !== siteKey({ ...store.base, ...sent }),
       });
       await data.save(sent);
-      // Saved first: markSaved emits, and the badge must not flash "Unsaved changes" (G16)
+      // Saved first: markSaved emits, and the badge must not flash "Unsaved changes"
       ui.saved = true;
       store.markSaved(dirty, sent);
       saves++;

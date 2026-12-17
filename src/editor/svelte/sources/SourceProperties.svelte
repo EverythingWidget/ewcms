@@ -21,9 +21,6 @@
   import { readFormSchema } from '../../forms/schema.js';
   import propertiesForm from '../../forms/source-properties.form.schema.json';
 
-  // the property editor is an inline form on the one Form, from its declared schema (#175 Part 4c);
-  // its bespoke controls stay in children. The Sources dialog tells it in the URL
-  // (form=source/<src>/properties), so the Form is transient.
   const FORM = readFormSchema(propertiesForm);
 
   let {
@@ -244,7 +241,6 @@
     justify-content: flex-end;
   }
 
-  // the count and its (i): the row spaces them (8px)
   .source-properties__count {
     display: inline-flex;
     align-items: center;

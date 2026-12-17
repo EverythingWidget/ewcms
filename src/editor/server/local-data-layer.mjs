@@ -53,7 +53,6 @@ export const contentRel = (root) => loadSiteConfig(root).contentRel;
 export const diskRel = (root, file) =>
   path.relative(root, contentFilePath(root, file)).split(path.sep).join('/');
 
-// made on the first edit: the theme, and the default language's site and menu texts
 export const CREATABLE = [THEME, LANG_SITE, LANG_HEADER];
 
 export function editableFiles(root) {
@@ -148,7 +147,6 @@ function savedContent(root, files, disk) {
   };
 }
 
-/** The editable files among the content folder read once (readContentFiles without reading again). */
 function editableOf(root, disk) {
   return Object.fromEntries(
     [...editableFiles(root)].map((f) => [
@@ -162,11 +160,6 @@ function editableOf(root, disk) {
   );
 }
 
-/**
- * The other languages' header.json without the labels ("<id>", "<id>.all") of menu items that
- * are not in `menu` (the shared header.json data): [path on disk, data] to write. The default
- * language's is the editor's own file (its store drops them).
- */
 export function otherLabelsGone(root, menu) {
   const ids = menuIds(menu);
   const [, ...others] = loadSiteConfig(root).languages;

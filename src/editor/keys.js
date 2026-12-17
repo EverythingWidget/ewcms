@@ -68,7 +68,7 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
       e.preventDefault();
       const n = ui.multi.length;
       const ids = store.get(found.file, '/sections')?.[found.at]?.widgets?.map((w) => w?.id) || [];
-      // both views' rows as shown, also the view not on screen (#101)
+      // both views' rows as shown, also the view not on screen
       shownRowsBoth(bridge.doc, ids).then((shown) => {
         if (!removeWidgets(store, found.file, found.at, ui.multi, shown)) return;
         selectWidgets([]);

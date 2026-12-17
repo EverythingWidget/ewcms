@@ -1,6 +1,4 @@
 <script>
-  // The one "New source" form: it asks only for a name (the source starts with a Title and an
-  // Image property). The Sources window and the source picker both show it.
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import Input from '../controls/Input.svelte';
@@ -8,8 +6,6 @@
   import { readFormSchema } from '../../forms/schema.js';
   import newSourceForm from '../../forms/new-source.form.schema.json';
 
-  // on the one Form, from its declared schema (#175 Part 4c); transient in both places, so it is
-  // never the open form and never in the URL (#170 Clash #4)
   const FORM = readFormSchema(newSourceForm);
 
   let { oncreate, oncancel } = $props();

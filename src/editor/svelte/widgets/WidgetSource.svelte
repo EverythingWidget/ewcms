@@ -100,7 +100,6 @@
       if (it) set({ mode: 'item', from, id: it.id });
     };
     const run = (from) => apply(from);
-    // no source yet: the picker offers New source, and the List shows the one made
     if (m === 'all' && !firstFrom())
       return openItemDialog({
         mode: 'source',

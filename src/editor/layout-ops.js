@@ -98,7 +98,7 @@ function dropFollowerRows(section) {
 
 /**
  * Take the widgets in `ids` off their leaders, each keeping the row it sits at now (the row the
- * preview shows, else the section's settled row, before the leader goes; #101): what a follower
+ * preview shows, else the section's settled row, before the leader goes): what a follower
  * needs once it follows no one.
  */
 function freeFollowersOf(section, ids, { shown, shownPhone } = {}) {
@@ -317,7 +317,7 @@ function shownAreas(section, shown = {}) {
     return Number.isInteger(s?.row) && Number.isInteger(s?.rows) && s.rows > 0 ? s : null;
   };
   // where each sits: as the preview measured it, else its stored place; a follower is under its
-  // leader (it has no row of its own, #56), an Auto widget at the rows guessed for it
+  // leader (it has no row of its own), an Auto widget at the rows guessed for it
   const items = widgets.map((widget) => {
     const s = measured(widget);
     const p = placeOf(baseOf(widget));
@@ -344,14 +344,12 @@ const below = (section, shown = {}) =>
 
 const idsIn = (widgets) => (widgets || []).flatMap((w) => (w?.id ? [w.id] : []));
 
-/** Whether a section has a phone layout of its own: a widget placed or linked on phones. */
 export const ownPhoneLayoutOf = (section) =>
   (section?.widgets || []).some((w) => {
     const m = phoneOf(w);
     return m === null || hasPhoneArea(m) || !!m?.link;
   });
 
-/** The widget ending lowest on the phone grid, from settled phone rows (nothing measured). */
 function lowestPhone(section) {
   const phone = settledAreas(section.widgets, true);
   let best = null;
@@ -367,7 +365,7 @@ function lowestPhone(section) {
 }
 
 /**
- * Place `widget`, added at the end of `section`'s list, below the lowest widget as shown (#102):
+ * Place `widget`, added at the end of `section`'s list, below the lowest widget as shown:
  * on desktop under the lowest desktop widget, and, when the section has a phone layout of its
  * own, on phones under the lowest phone widget. Otherwise phones stack in reading order, so the
  * end of the list is last there too.
@@ -520,12 +518,6 @@ export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size
   return writeSection(store, file, at, section, key);
 }
 
-/**
- * Type a widget's place (#100): `col` and/or `row` (the grid column and row it starts at), on the
- * desktop grid or the phone grid (`phone`). The column keeps the widget's span inside the grid;
- * the row is at least 1. A typed row on a widget that follows another unlinks it and puts it at
- * that row (as dragging it away does); a typed column alone keeps its link. One undo step.
- */
 export function placeAt(store, file, at, j, { col, row, span: width } = {}, { phone = false, flow = {}, rows = 0, key } = {}) {
   const list = listOf(store, file);
   const section = list[at];
@@ -543,7 +535,6 @@ export function placeAt(store, file, at, j, { col, row, span: width } = {}, { ph
   const span = Number.isFinite(width)
     ? Math.min(Math.max(1, Math.round(width)), cols)
     : Math.min(now.span, cols);
-  // a wider widget near the right edge moves left so it stays on the grid
   const nextCol = Math.min(
     Number.isFinite(col) ? Math.max(1, Math.round(col)) : now.col,
     cols - span + 1,

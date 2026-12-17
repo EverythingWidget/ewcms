@@ -9,18 +9,12 @@ export const LANGUAGES = [
   ['it', 'Italiano'],
 ];
 
-/** site.json `languages` when it lists more than one: lang is then the default of those. */
 export const listedLanguages = (languages) =>
   Array.isArray(languages) && languages.length > 1 ? languages.map(String) : null;
 
-/** The Language field's label: "Default language" when site.json lists more than one. */
 export const languageLabel = (languages) =>
   listedLanguages(languages) ? 'Default language' : 'Language';
 
-/**
- * The Language field's choices: every known language (and the site's own lang); only the listed
- * ones when site.json `languages` lists more than one.
- */
 export function languageOptions(current = '', languages) {
   const listed = listedLanguages(languages);
   if (listed)

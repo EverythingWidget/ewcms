@@ -1,6 +1,3 @@
-// The overlay's wiring: what the overlay asks the editor to do (pick, open, select, place, size,
-// link, rows) becomes a change in the store, and where the overlay reads the preview from the
-// bridge (draw, boxed, afterFrame).
 import {
   ui as uiState,
   selectWidgets,
@@ -21,11 +18,6 @@ import {
   setSectionRows,
 } from './layout-ops.js';
 
-/**
- * Takes the store, the editor ui and the preview bridge; returns `overlay`: the callbacks for
- * createOverlay (overlay.js); and `widgetAt(id)`: where a widget is in the target's
- * file ({ file, at, j }), for the keys too.
- */
 export function createOverlayWiring({ store, ui = uiState, bridge }) {
   function widgetAt(id) {
     const file = targetFile(ui.target, bridge.doc);

@@ -1,5 +1,3 @@
-/* The busy spinner: the one look of BusyIndicator.svelte, also injected into the preview
-   iframe (src/editor/preview-render.js), so both places draw the same spinner. Spinner only. */
 .busy {
   display: inline-grid;
   place-items: center;

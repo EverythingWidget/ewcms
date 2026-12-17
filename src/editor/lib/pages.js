@@ -1,8 +1,4 @@
-/**
- * The pages, flat: their rows in the Pages list and the menu links (header.json, the only tree).
- * A page is its id ("pag-…"): the editor holds that everywhere (rows, selection, ops, the menu).
- * Its slug ("about", "people/[person]") is only its visible URL.
- */
+// A page is its id ("pag-…"). Its slug is only its visible URL. The Pages list is flat; the menu is the only tree.
 import {
   HEADER,
   LANG_ROUTES,
@@ -28,7 +24,6 @@ export function titleOf(files, id) {
   return d.meta?.title || pageTitle(d) || titleCase(nameOf(id));
 }
 
-/** Every page's slug, in routes.json's order. */
 export const pageIds = (files) => tableOf(files).pages.map((r) => r.key);
 
 /**
@@ -49,12 +44,6 @@ export function usedSlugs(files, except = []) {
   return [...out];
 }
 
-/**
- * What is wrong with `slug` as a page's slug ('' when nothing): slugProblem against the slugs
- * the other pages use (usedSlugs; `except`: the page itself and what moves with it), and, when
- * site.json lists more than one language, a first part that is a language code: that
- * language's URLs start with it.
- */
 export function pageSlugProblem(slug, files, except = []) {
   const bad = slugProblem(slug, usedSlugs(files, except));
   if (bad) return bad;
@@ -66,11 +55,6 @@ export function pageSlugProblem(slug, files, except = []) {
     : '';
 }
 
-/**
- * The Pages list: one row per page, flat, in routes.json's order, each with its slug's path
- * ("/people/[person]/" for a [param] page; its item pages are not rows). The menu (header.json)
- * is the only tree.
- */
 export function pageRows(files, routes = null) {
   const built = (routes ?? getRoutes(contentFromFiles(files))).filter((r) => !r.unbuilt);
   const order = navOrder(files[HEADER] || {});
@@ -81,7 +65,6 @@ export function pageRows(files, routes = null) {
       id: pid,
       slug,
       title: titleOf(files, slug),
-      // its URL: its own slug in the default language when it has one
       path: pathOfId(slugOfPage(files, pid)),
       linked: order.includes(pid),
       template,
@@ -92,21 +75,15 @@ export function pageRows(files, routes = null) {
   });
 }
 
-/**
- * The page entry the preview shows at `path`. A path its page just left (the slug changed) still
- * means that page: the selection `was` holds its id. Else the first page.
- */
 export function pageShowing(entries, path, was = null) {
   const pages = entries.filter((e) => e.kind === 'page');
   const shows = (e) => e.path === path || e.items?.some((it) => it.path === path);
   return pages.find(shows) || pages.find((e) => was?.pid && e.pid === was.pid) || pages[0];
 }
 
-/** A [param] page's tag: how many item pages it has ("per item · 3"). */
 export const tagOf = (row) =>
   row.template ? { text: `per item · ${row.count ?? 0}`, warn: !row.count } : null;
 
-/** The editor entry (ui.pages) a row opens. */
 export const entryFor = (pages, row) =>
   pages.find((p) =>
     row.itemTemplate
@@ -120,13 +97,11 @@ export const entryFor = (pages, row) =>
             : p.kind === 'page' && p.pid === row.id && !p.items,
   );
 
-/** Does `entry` show `path` (its own, or one of its item pages)? */
 export const entryShows = (entry, path) =>
   !!entry &&
   entry.kind !== 'part' &&
   (entry.path === path || !!entry.items?.some((it) => it.path === path));
 
-/** How many links to page `pid` the content has ({ page } links; file `own` left out). */
 export function linksTo(files, pid, own = '') {
   let n = 0;
   const walk = (v) => {
@@ -158,7 +133,6 @@ const copy = (nav) => {
   return next;
 };
 
-/** The ids of the menu's items (header.json data), dropdown children too. */
 export const menuIds = (nav) =>
   new Set(
     (Array.isArray(nav?.header) ? nav.header : [])
@@ -166,17 +140,12 @@ export const menuIds = (nav) =>
       .filter((id) => typeof id === 'string'),
   );
 
-/**
- * The menu with page `pid` added last, at the top level, as item `id` (once: a linked page stays
- * put). Its label is the language's (header.json "labels" by `id`).
- */
 export function linkPage(nav, pid, id) {
   const next = copy(nav);
   if (!findItem(next.header, pid)) next.header.push({ id, page: pid });
   return next;
 }
 
-/** The menu without page `pid` (its dropdown's pages take its place). */
 export function unlinkPage(nav, pid) {
   const next = copy(nav);
   const out = [];

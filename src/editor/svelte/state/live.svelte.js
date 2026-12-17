@@ -57,7 +57,7 @@ export function createLive(store) {
 
   return {
     store,
-    /** The edited files ({ name: data }), a new object per change, shared by every reader. Don't change it. */
+    /** Shared by every reader. Don't change it. */
     get files() {
       if (filesAt !== version) {
         files = { ...store.current };
@@ -65,7 +65,7 @@ export function createLive(store) {
       }
       return files;
     },
-    /** The site's content with the edits ({ site, pages, sources, ... }), shared. Don't change it. */
+    /** Shared. Don't change it. */
     get content() {
       version;
       return contentNow();
@@ -74,7 +74,7 @@ export function createLive(store) {
       version;
       return routesNow();
     },
-    /** The content plus its routes ({ ...content, routes }): what link lookups read. Shared; don't change it. */
+    /** Shared. Don't change it. */
     get ctx() {
       version;
       return ctxNow();
@@ -82,17 +82,17 @@ export function createLive(store) {
     routeOf(path) {
       return this.routes.find((r) => r.path === path);
     },
-    /** The edited file, a copy shared by every reader of this version. Don't change it. */
+    /** Shared by every reader of this version. Don't change it. */
     current(file) {
       version;
       return shared(() => currents, store.current, file);
     },
-    /** The saved file, a copy shared by every reader of this version. Don't change it. */
+    /** Shared by every reader of this version. Don't change it. */
     base(file) {
       version;
       return shared(() => bases, store.base, file);
     },
-    /** One edited value, e.g. get('pages/pag-boha.json', '/sections/0/title'). Don't change it in place. */
+    /** Don't change it in place. */
     get(file, ptr) {
       version;
       return store.get(file, ptr);

@@ -7,7 +7,6 @@ export const WIDGET_TABS = [
   ['layout', 'Layout'],
 ];
 
-/** The open tab of a widget's form, read from the open form path (ui.form: wdg-ab7l/layout[/field]); Content when it names none (#174). */
 export function widgetTabOf(form) {
   const [id, tab] = String(form || '').split('/');
   return id.startsWith('wdg-') && WIDGET_TABS.some(([t]) => t === tab) ? tab : 'content';

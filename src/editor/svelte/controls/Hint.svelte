@@ -1,5 +1,4 @@
 <script>
-  // A Hint has no margin of its own; the container's gap spaces it. `flush` adds `hint--flush`.
   let { tone = 'default', flush = false, class: cls, children, ...rest } = $props();
   const boxed = $derived(tone === 'warn' || tone === 'error');
   const role = $derived(tone === 'warn' ? 'status' : tone === 'error' ? 'alert' : undefined);
@@ -23,7 +22,6 @@
   }
 
   .hint {
-    // a trailing (i) is spaced by the row's gap, as a field label spaces its own
     display: flex;
     align-items: center;
     gap: var(--space-2);

@@ -157,12 +157,11 @@
     return empty;
   }
   const isButtonLink = (f) => f.itemLinkChoice;
-  // a Button's link: "Item's link" first, so each card's button uses that card's own link (#50)
+  // a Button's link: "Item's link" first, so each card's button uses that card's own link
   const linkProperties = $derived([
     { value: ITEM_LINK, label: 'Item’s link', choice: true },
     ...allProperties,
   ]);
-  // itemLink on: the picker shows "Item's link"
   const shownValue = (f) =>
     isButtonLink(f) && w.itemLink === true ? [{ property: ITEM_LINK }] : valueOf(f);
   function writeField(f, v) {

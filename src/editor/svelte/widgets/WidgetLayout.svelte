@@ -47,9 +47,9 @@
   // frames in a row with the same shown row before the re-measure loop stops
   const SETTLED_FRAMES = 10;
   // the preview flows its rows a moment after it loads, changes or is resized (switching to
-  // Phone), so what it shows is re-read when a shown row (--fr) is written (#100)
+  // Phone), so what it shows is re-read when a shown row (--fr) is written
   let flowed = $state(0);
-  // only while the Layout tab shows: the Content tab keeps this pane mounted but hidden (#106)
+  // only while the Layout tab shows: the Content tab keeps this pane mounted but hidden
   const layoutShown = $derived(widgetTabOf(ui.form) === 'layout');
   const phoneNow = () => ui.viewport === 'phone';
   $effect(() => {
@@ -86,7 +86,7 @@
     // shown again, or the preview reloaded or switched view: re-read once
     untrack(() => flowed++);
     // a view switch resizes the preview over a short animation, and its rows flow after that:
-    // re-read each frame until the shown row has stayed the same for a few frames (#106)
+    // re-read each frame until the shown row has stayed the same for a few frames
     const win = doc.defaultView;
     let frames = 0;
     let raf = 0;
@@ -105,14 +105,12 @@
       win.cancelAnimationFrame(raf);
     };
   });
-  // where the widget shows in the preview now (#100): its column and row, and its span for the
-  // column limit
   const shownPlace = $derived.by(() => {
     void live.content;
     void flowed;
     const cols = phoneView ? MCOLS : COLS;
     // the hidden Layout pane stays mounted: don't measure the preview while it is hidden; showing
-    // it re-reads once (#122)
+    // it re-reads once
     if (!layoutShown) return { col: 1, span: 1, row: 1, cols };
     const doc = bridge?.doc;
     const el =
@@ -134,7 +132,6 @@
       phone: phoneView,
       key: `position:${file}#${id}`,
     });
-  // a typed Column or Row the clamp snapped back (#57): a short hint under Position for a moment
   const HINT_MS = 4000;
   let snapHint = $state('');
   let snapAt = $state('');
@@ -515,7 +512,6 @@
     margin-bottom: var(--space-4);
   }
 
-  // Column / Row with their snap-back hint under them (#57)
   .widget-layout__place {
     display: flex;
     flex-direction: column;

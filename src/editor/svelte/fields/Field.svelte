@@ -30,12 +30,12 @@
     source = '',
     onsource,
     placeholder: ownPlaceholder = '',
-    fallbackImage = '', // image: the image shown dimmed while the field is empty (what it falls back to)
-    fallbackNote = '', // image: the line saying so
+    fallbackImage = '',
+    fallbackNote = '',
     help = '',
     error = '',
     tip = null,
-    describedby = undefined, // the id of the group's hidden help text (#136)
+    describedby = undefined,
     helpVars = {},
     half = false,
     options = [],
@@ -44,7 +44,7 @@
     selected = false,
     onfocus,
     onvalue,
-    oncommit = undefined, // a typed value is done (blur, or Enter on one line): a form's save hook (#173 Part 4b)
+    oncommit = undefined,
     properties = null,
     itemLabel = '',
     formats = false,
@@ -154,7 +154,7 @@
   );
   // a property picked as a whole: the field's own input is its default (used when it is empty)
   let mixed = $state(false);
-  // a choice that is no property (the Button's "Item's link", #50): no default of its own
+  // a choice that is no property (the Button's "Item's link"): no default of its own
   const wholeChoice = $derived(whole ? (properties || []).find((o) => o.value === whole) : null);
   const asDefault = $derived(
     !!properties && !!whole && !(mixed && formats) && !wholeChoice?.choice,
@@ -456,7 +456,7 @@
         {onfocus}
         onblur={(e) => {
           commitDone();
-          // a typed value the field limited (e.g. past max) shows as the value kept (#100)
+          // a typed value the field limited (e.g. past max) shows as the value kept
           const text = String(own ?? '');
           if (e.currentTarget.value !== text && !e.currentTarget.validity?.badInput) e.currentTarget.value = text;
         }}

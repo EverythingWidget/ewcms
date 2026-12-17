@@ -272,7 +272,7 @@ export async function publish(root, message) {
       status: 400,
       body: { error: 'Nothing to publish: no saved changes and no unpushed commits.' },
     };
-  // #152: what goes live must pass the same content check as `ewcms check` (problems only, not warnings).
+  // what goes live must pass the same content check as `ewcms check` (problems only, not warnings).
   const { checkContentOf } = await import('../../cli/cli.mjs');
   const contentProblems = await checkContentOf(root);
   if (contentProblems.length)

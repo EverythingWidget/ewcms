@@ -30,7 +30,6 @@ export function shownRows(doc, ids, { phone = false } = {}) {
 // The phone preview's frame (App.svelte .app__stage.is-phone .app__frame), less its border.
 const PHONE_FRAME = { width: 388, height: 840 };
 
-/** The size the preview frame has on desktop: the stage's content box, less the frame's border. */
 function desktopSize(frame) {
   const stage = frame.closest('.app__stage') || frame.parentElement;
   const cs = frame.ownerDocument.defaultView.getComputedStyle(stage);
@@ -42,12 +41,7 @@ function desktopSize(frame) {
   };
 }
 
-/**
- * The rows `ids` show in the view `phone` (true: the phone layout, false: desktop), measured in
- * the preview when it shows that view, else in a hidden copy of the preview at that view's size,
- * flowed by the page's own rows engine (src/client/modules/flow-sections.js; #102, #104): adding a
- * widget measures both views whichever view the preview is in.
- */
+// The view the preview is not showing is measured in a hidden copy of this page.
 export async function shownRowsIn(doc, ids, phone = false) {
   const win = doc?.defaultView;
   if (!win) return {};
@@ -83,7 +77,6 @@ export async function shownRowsIn(doc, ids, phone = false) {
   }
 }
 
-/** Both views' shown rows: { shown, shownPhone }. `phoneToo`: also the phone layout. */
 export async function shownRowsBoth(doc, ids, { phoneToo = true } = {}) {
   const shown = await shownRowsIn(doc, ids, false);
   const shownPhone = phoneToo ? await shownRowsIn(doc, ids, true) : {};

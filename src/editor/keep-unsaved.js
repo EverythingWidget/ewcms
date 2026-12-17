@@ -6,7 +6,6 @@ const FRESH = 60_000;
 let leaving = false;
 export const keptForReload = () => leaving;
 
-// each file's edits are kept with the copy they started from (`base`)
 export function keepUnsaved(store, storage, now = Date.now()) {
   const files = {};
   for (const f of store.dirtyFiles())

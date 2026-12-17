@@ -96,7 +96,6 @@
             ? 'Stored as the page’s id, so a rename does not break the link.'
             : '',
   );
-  // the property's help, then the mode's hint
   const help = $derived([ownHelp, modeHint].filter(Boolean).join(' '));
   const store = (link) => onvalue(keepNewTab(link, value));
   const typed = (v) => store(linkOfText(mode, v, !!empty));

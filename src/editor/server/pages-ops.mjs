@@ -80,7 +80,6 @@ export function pagesOp(
     status: 200,
     body: { ok: true, created: [], removed: [], ...body, ...keepRedirects() },
   });
-  // a page is named by its page id (pag-…) on the way in and out; `slugNow` is its slug (route key), for the rest here
   const isPage = (p) =>
     typeof p === 'string' && table.keyOf.has(p) && fs.existsSync(abs(pageFileOf(p)));
   const slugNow = isPage(pid) ? table.keyOf.get(pid) : undefined;
@@ -140,7 +139,6 @@ export function pagesOp(
       return {};
     }
     const old = redirectsOf(after);
-    // the other languages' pages whose path the op changed: from their old path to the new one
     const otherMoves = new Map();
     if (multilingual && ['slug', 'home'].includes(op)) {
       const now = otherRoutePaths(root);
@@ -245,7 +243,7 @@ export function pagesOp(
   }
 
   /**
-   * A duplicated page (#176): its sections and widgets get fresh sec-/wdg- ids, not used in any
+   * A duplicated page: its sections and widgets get fresh sec-/wdg- ids, not used in any
    * file of the language, and the page's references to them (its "main" widget, the widgets
    * others follow: layout base/phone link.to) point at the new ids. A synced section reference
    * keeps its "synced" id and gets a new placement id only.
@@ -389,7 +387,6 @@ export function pagesOp(
     return done({ id: pid, slug: to });
   }
 
-  /** A new slug for a page whose slug is the default language's own: its routes.json changes. */
   function ownSlugOp(route, was) {
     const to = cleanSlug(slug ?? was);
     if (to === was) return fail(400, `Its slug is ${was} already`);
@@ -410,7 +407,6 @@ export function pagesOp(
     if (slugNow === '404' || isTemplate(slugNow)) return fail(400, `${slugNow} can’t be the home page`);
     let name = 'old-home';
     for (let n = 2; pageSlugProblem(name, before); n++) name = `old-home-${n}`;
-    // its URL until now: its own slug in the default language when it has one
     const from = pathOfId(slugOfPage(before, pid));
     const oldHomePid = own('home')?.pid;
     const moves = new Map([[from, '/']]);
@@ -423,7 +419,6 @@ export function pagesOp(
     keepView(slugNow, pageFile(slugNow, before));
     keepView('home', pageFile('home', before));
     applyPlan();
-    // the old home page's URL now: its own slug in the default language, else `name`
     let oldHome = name;
     try {
       oldHome = slugOfPage(readContentDir(root), oldHomePid) ?? name;
@@ -472,7 +467,6 @@ export function pagesOp(
       if (JSON.stringify(next) !== JSON.stringify(nav)) {
         writeData(HEADER, next);
         for (const gonePid of gone) plan.broken -= linksTo({ [HEADER]: nav }, gonePid);
-        // the labels of the items that went, from every language's header.json
         const kept = menuIds(next);
         const texts = readJSON(LANG_HEADER);
         if (texts?.labels) {
@@ -490,7 +484,6 @@ export function pagesOp(
   }
 }
 
-/** The other languages' page paths, by language, page id and params ("en|pag-over|{}"). */
 function otherRoutePaths(root) {
   const [, ...others] = loadSiteConfig(root).languages;
   let all;

@@ -114,7 +114,6 @@
       else delete item.items;
     });
 
-  /** A label of the item at `path` (all: its dropdown's top link); an item without an id gets one. */
   function setLabel(path, value, all = false) {
     let entry = at(listOf(), path);
     if (!entry.id) {
@@ -141,7 +140,6 @@
     return entry.children?.length ? 'No page of its own · opens a dropdown' : '';
   }
 
-  // the open Menu item popup is shared (ui.menuItem), so a form=mn-… link opens it (#175 Part 3)
   const open = $derived(ui.menuItem);
   onDestroy(closeMenuItem);
   const popup = createPopup();
@@ -153,8 +151,6 @@
     const top = listOf()[i];
     return j === undefined ? top : top?.children?.[j];
   });
-  // the Menu item form (option b): the declared schema is the shell, the link's fields its children;
-  // its id is the item's (form=mn-…), and an old item with no id stays out of the URL (transient)
   const MENU_ITEM = readFormSchema(menuItemSchema);
   const itemForm = $derived(
     openEntry && {
