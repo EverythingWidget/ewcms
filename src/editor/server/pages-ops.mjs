@@ -244,6 +244,47 @@ export function pagesOp(
     return done({ id: pid });
   }
 
+  /**
+   * A duplicated page (#176): its sections and widgets get fresh sec-/wdg- ids, not used in any
+   * file of the language, and the page's references to them (its "main" widget, the widgets
+   * others follow: layout base/phone link.to) point at the new ids. A synced section reference
+   * keeps its "synced" id and gets a new placement id only.
+   */
+  function withFreshIds(data) {
+    const copy = structuredClone(data);
+    const taken = new Set();
+    const collect = (v) => {
+      if (Array.isArray(v)) v.forEach(collect);
+      else if (v && typeof v === 'object') {
+        if (typeof v.id === 'string') taken.add(v.id);
+        for (const x of Object.values(v)) collect(x);
+      }
+    };
+    for (const d of Object.values(before)) collect(d);
+    const renamed = new Map();
+    const mint = (kind, was) => {
+      const id = newId(kind, taken);
+      if (typeof was === 'string') renamed.set(was, id);
+      return id;
+    };
+    for (const s of Array.isArray(copy.sections) ? copy.sections : []) {
+      if (!s || typeof s !== 'object') continue;
+      if (s.id) s.id = mint('sec', s.id);
+      if (s.synced) continue;
+      for (const w of Array.isArray(s.widgets) ? s.widgets : [])
+        if (w?.id) w.id = mint('wdg', w.id);
+    }
+    const now = (id) => renamed.get(id) ?? id;
+    if (typeof copy.main === 'string') copy.main = now(copy.main);
+    for (const s of Array.isArray(copy.sections) ? copy.sections : [])
+      for (const w of Array.isArray(s?.widgets) ? s.widgets : [])
+        for (const k of ['base', 'phone']) {
+          const link = w?.layout?.[k]?.link;
+          if (typeof link?.to === 'string') link.to = now(link.to);
+        }
+    return copy;
+  }
+
   function duplicateOp() {
     if (PROTECTED.has(slugNow) || isTemplate(slugNow))
       return fail(400, `${slugNow} can’t be duplicated: add a page instead`);
@@ -254,7 +295,11 @@ export function pagesOp(
     const was = String(data.meta?.title || titleOf(before, slugNow)).trim();
     const copy = newPageId();
     onWrite();
-    writeData(pageFileOf(copy), { ...data, id: copy, meta: { ...data.meta, title: `${was} copy` } });
+    writeData(pageFileOf(copy), {
+      ...withFreshIds(data),
+      id: copy,
+      meta: { ...data.meta, title: `${was} copy` },
+    });
     addRoute({ path: pathOfId(to), key: to, pid: copy });
     return done({ id: copy, slug: to, created: [pageFileOf(copy)] });
   }
