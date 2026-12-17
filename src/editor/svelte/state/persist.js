@@ -12,6 +12,7 @@ import {
   dialogOfPlace,
   hostOf,
   openArea,
+  openDialogForm,
   openDialogAt,
   parseAt,
   writeAt,
@@ -101,12 +102,15 @@ export async function restorePlace() {
       languages: live.files?.[SITE]?.languages || [],
     });
   const host = hostOf(resolved);
-  // a Sources item or Media image form opens its area's dialog on it; the dialog's state holds it, not ui.form
+  // a Sources item or Media image form opens its area's dialog on it; the dialog's state holds it, not ui.form;
+  // so does a panel's (Theme, Header, Page style) its place, and Page settings its dialog
   if (host && openArea(host, resolved, live)) ui.form = '';
   else if (host) {
     applyPlace(host);
+    ui.form = '';
     tab = host.edit && host.panel === 'pages' ? host.sub : '';
-  } else if (area) openArea(area, null, live);
+  } else if (openDialogForm(resolved, live)) ui.form = '';
+  else if (area) openArea(area, null, live);
 
   const pid = live.routeOf(bridge.path())?.pid;
   if (tab && pid) ui.sections[`pagetab:${pageFileOf(pid)}`] = tab;

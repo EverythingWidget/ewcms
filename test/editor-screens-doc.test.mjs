@@ -6,16 +6,32 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { AREAS, opensIn } from '../src/editor/areas.js';
 import { URL_DIALOGS } from '../src/editor/svelte/dialogs/dialogs.svelte.js';
-import { formatAt, formatDialog, parseAt, parseDialog } from '../src/editor/svelte/state/at.js';
+import {
+  formatAt,
+  formatDialog,
+  formOfPlace,
+  hostOf,
+  parseAt,
+  parseDialog,
+} from '../src/editor/svelte/state/at.js';
+import { resolveForm } from '../src/editor/forms/resolve.js';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const doc = readFileSync(path.join(root, 'docs/editor.md'), 'utf8');
-const section = doc.slice(doc.indexOf('## Screens and URLs'), doc.indexOf('## How text maps to JSON'));
+const section = doc.slice(
+  doc.indexOf('## Screens and URLs'),
+  doc.indexOf('## How text maps to JSON'),
+);
 const rows = section
   .split('\n')
   .filter((l) => l.startsWith('| ') && !l.startsWith('| Screen'))
-  .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  .map((l) =>
+    l
+      .split('|')
+      .slice(1, -1)
+      .map((c) => c.trim()),
+  );
 
 test('the table names only files that exist, and names some', () => {
   assert.ok(rows.length > 20, `${rows.length} rows`);
@@ -31,30 +47,50 @@ test('every area appears in the table, and every at in it is one the router acce
       rows.some(([label]) => label.startsWith(area.label)),
       `area ${area.id} (${area.label}) is not in the table`,
     );
-  const ats = [...section.matchAll(/(?<![\w-])at=([\w/%.-]+)/g)].map((m) => m[1]).filter((v) => !v.endsWith('/'));
+  const pairs = [...section.matchAll(/(?<![\w-])at=([\w/%.-]+)(?:&form=([\w/%.-]+))?/g)]
+    .map((m) => [m[1], m[2] || ''])
+    .filter(([v]) => !v.endsWith('/'));
+  const ats = pairs.map(([at]) => at);
   assert.ok(ats.length >= 15, ats.join(' '));
-  for (const at of ats) {
-    const place = parseAt(at);
-    assert.ok(place, `at=${at} is not a place the router knows`);
-    assert.equal(formatAt(place), at, `at=${at}`);
+  // a page form names the page by its id (pag-lyos); the table's Sources and Media forms are checked by their own tests
+  const content = { 'pages/pag-lyos.json': {} };
+  for (const [at, form] of pairs) {
+    if (!form || /^(source|media)\//.test(form)) {
+      const place = parseAt(at);
+      assert.ok(place, `at=${at} is not a place the router knows`);
+      assert.equal(formatAt(place), at, `at=${at}`);
+      continue;
+    }
+    // at and form: the form is one the resolver knows, drawn under that at (#174)
+    const resolved = resolveForm(form, { content });
+    assert.ok(resolved, `form=${form} is not a form the resolver knows`);
+    const host = hostOf(resolved);
+    if (!host) {
+      assert.equal(resolved.surface, 'dialog', `form=${form}: an inline form names its screen`);
+      continue;
+    }
+    const target = { kind: 'page', pid: resolved.target?.id };
+    assert.equal(formatAt({ ...host, sub: '' }), at, `at=${at}&form=${form}`);
+    assert.equal(formOfPlace(host, { target }), form, `at=${at}&form=${form} is written back`);
   }
-  // every panel area's own name is in the table (a subOnly area's: its sub-places, at=theme/color)
+  // every panel area's own name is in the table
   for (const area of AREAS.filter((a) => opensIn(a) === 'panel'))
-    assert.ok(
-      area.at.subOnly
-        ? ats.some((v) => v.startsWith(`${area.at.name}/`))
-        : ats.includes(area.at.name),
-      `at=${area.at.name}`,
-    );
+    assert.ok(ats.includes(area.at.name), `at=${area.at.name}`);
 });
 
 test('every dialog in the table is one the router accepts and writes back', () => {
-  const dialogs = [...section.matchAll(/(?<![\w-])dialog=([\w/%.-]+)/g)].map((m) => m[1]).filter((v) => !v.endsWith('/'));
+  const dialogs = [...section.matchAll(/(?<![\w-])dialog=([\w/%.-]+)/g)]
+    .map((m) => m[1])
+    .filter((v) => !v.endsWith('/'));
   assert.ok(dialogs.length >= 5, dialogs.join(' '));
   for (const d of dialogs) {
     const parsed = parseDialog(d);
     assert.ok(parsed, `dialog=${d} is not a dialog the router knows`);
     assert.equal(formatDialog(parsed.entry, parsed.params), d, `dialog=${d}`);
   }
-  for (const d of URL_DIALOGS) assert.ok(dialogs.some((v) => v.split('/')[0] === d.at), `dialog=${d.at}`);
+  for (const d of URL_DIALOGS)
+    assert.ok(
+      dialogs.some((v) => v.split('/')[0] === d.at),
+      `dialog=${d.at}`,
+    );
 });

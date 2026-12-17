@@ -1,6 +1,6 @@
 import { tick, untrack } from 'svelte';
 import { ui } from '../state/ui.svelte.js';
-import { pageFileOf, sourceIdOf, templateFile } from '../../../render/files.js';
+import { pageFileOf, sourceIdOf, templateFile, templateIdOf } from '../../../render/files.js';
 
 export const DIALOGS = [
   'publish',
@@ -131,6 +131,8 @@ export function arrange(names, all) {
 
 export const itemId = (it, index) => it?.id || String(index + 1);
 
+const PAGE_FILE = /^pages\/(pag-[a-z0-9]+)\.json$/;
+
 const targetFile = (t) =>
   t?.kind === 'page' && t.pid
     ? pageFileOf(t.pid)
@@ -151,6 +153,8 @@ const targetFile = (t) =>
  *   never `dialog` (its `dialog=` name is read from old links only):
  *   place   (params) its { sub, form }: the sub-place of its `at` and the open form's path
  *   fromForm (form) the params of a resolved form it draws (forms/resolve.js)
+ *   A dialog that is a form (Page settings) is told as `form` too, never `dialog` (old links only):
+ *   form    (params) its `form` value; forms: the resolved form kinds it draws (with fromForm)
  *           Left out: a dialog that needs the code that opened it (a picker's callback) is
  *           named in the URL but not reopened from it
  */
@@ -198,13 +202,27 @@ export const URL_DIALOGS = [
   {
     dialog: 'pageSettings',
     at: 'page-settings',
-    // the settings of the page in the path; one opened from another row of the Pages list is not
-    read: () => (args.pageSettings?.file === targetFile(ui.target) ? [] : null),
-    open() {
+    // its form is the page's or the template's id (form=pag-lyos, form=tpl-ab12), any row's (#174);
+    // the old dialog=page-settings (no id) is the page in the path
+    read: () => {
+      const file = args.pageSettings?.file;
+      const id = PAGE_FILE.exec(file || '')?.[1] || templateIdOf(file);
+      return id ? [id] : null;
+    },
+    form: ([id]) => id,
+    forms: ['page-settings', 'template'],
+    fromForm: ({ target }) => [target.id],
+    open([id = '']) {
       const { target } = ui;
-      const file = targetFile(target);
+      const file = id
+        ? templateIdOf(templateFile(id))
+          ? templateFile(id)
+          : pageFileOf(id)
+        : targetFile(target);
       if (!file) return false;
-      openDialog('pageSettings', target.kind === 'page' ? { file, title: target.title } : { file });
+      if (templateIdOf(file)) return openDialog('pageSettings', { file });
+      const title = target?.kind === 'page' && targetFile(target) === file ? target.title : '';
+      openDialog('pageSettings', { file, title });
     },
   },
   { dialog: 'widgets', at: 'widgets', read: () => [] },

@@ -84,6 +84,12 @@ export function applyPlace({ panel, edit, sub }, areas = AREAS) {
   if (at?.field) write(at.field, edit || !at.edit ? sub || at.start || '' : null);
 }
 
+/** The `form` a place is told as (its area's `at.form`); '' for a place that is no form. */
+export function formOfPlace(place, state = ui, areas = AREAS) {
+  const at = withAt(areas).find((a) => a.id === place?.panel)?.at;
+  return (at?.form && at.form(place.sub, state)) || '';
+}
+
 /** The place an inline form is drawn in (the area whose `at.forms` names it); null for a popup, a dialog or a form no area draws. */
 export function hostOf(form, areas = AREAS) {
   if (!form || form.surface === 'popup' || form.surface === 'dialog') return null;
@@ -96,6 +102,13 @@ export function hostOf(form, areas = AREAS) {
 }
 
 const dialogOf = (name) => URL_DIALOGS.find((d) => d.dialog === name);
+
+/** Opens the dialog that draws a resolved dialog form (URL_DIALOGS `forms`: Page settings); false when none does. */
+export function openDialogForm(form, live) {
+  const kind = form?.target?.kind;
+  const entry = kind && URL_DIALOGS.find((d) => d.forms?.includes(kind));
+  return !!entry?.open && entry.open(entry.fromForm(form), live) !== false;
+}
 
 /** The URL_DIALOGS entry of the dialog that draws a place's area (Sources, Media); null for a panel. */
 export function dialogOfPlace(place, areas = AREAS) {
@@ -151,18 +164,27 @@ export function openDialogAt(value, live) {
   return entry.open(params, live) === false ? 'unavailable' : 'opened';
 }
 
-/** The dialog the URL shows: the top open one that has an address and can be told in it, above any area drawn as a dialog. */
+/** The dialog the URL shows: the top open one that has an address and can be told in it, above any area drawn as a dialog; one told as a form is not. */
 export function dialogNow(live, stack = ui.dialogs, areas = AREAS) {
   const { top } = openNow(live, stack, areas);
-  return top ? formatDialog(top.entry, top.params) : '';
+  return top && !top.entry.form ? formatDialog(top.entry, top.params) : '';
 }
 
-/** Puts the place, the open form and the dialog into the address' params. */
+/**
+ * Puts the place, the open form and the dialog into the address' params. A sub-place that is a
+ * form (Theme's elements, Header's tabs, Page style and motion) is written as `form`, `at` the
+ * area alone; a dialog told as a form (Page settings) is the `form`, never `dialog` (#174).
+ * When another form is open over the place (a popup), `at` keeps the sub-place.
+ */
 export function writeAt(q, live) {
   const set = (key, value) => (value ? q.set(key, value) : q.delete(key));
   const { top, area } = openNow(live, ui.dialogs, AREAS);
   const shown = area && area.entry.place(area.params);
-  set('at', formatAt(shown ? { panel: area.id, edit: false, sub: shown.sub } : placeOf()));
-  set('form', shown ? shown.form : ui.form);
-  set('dialog', top ? formatDialog(top.entry, top.params) : '');
+  const place = shown ? { panel: area.id, edit: false, sub: shown.sub } : placeOf();
+  const placed = shown ? '' : formOfPlace(place);
+  const asForm = top?.entry.form ? top.entry.form(top.params) : '';
+  const form = asForm || (shown ? shown.form : ui.form || placed);
+  set('at', formatAt(placed && form === placed ? { ...place, sub: '' } : place));
+  set('form', form);
+  set('dialog', top && !top.entry.form ? formatDialog(top.entry, top.params) : '');
 }

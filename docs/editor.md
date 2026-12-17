@@ -6,7 +6,7 @@ site to the editor sits behind `import.meta.env.DEV`).
 
 **Open it:** add `?edit` to any page of the dev site (`http://localhost:5173/?edit`). The URL's
 path is the page in the preview and follows it as you browse; other editor params come after it
-(`/about/?edit&at=page/motion`). **Ctrl/⌘ + Shift + E** on a dev-site page opens that page in the
+(`/about/?edit&at=page&form=pag-lyos/motion`). **Ctrl/⌘ + Shift + E** on a dev-site page opens that page in the
 editor, and from the editor goes back to the page. The dev server serves the editor for `?edit`
 only to a top-level page, so the preview iframe (which loads pages with `?draft=…`) never
 opens the editor inside itself (`src/editor/lib/editor-url.js`).
@@ -21,7 +21,7 @@ part of the site, under three headings (`GROUPS`): **Theme** (**Color**, **Typog
 **Site** (**Site settings**, then **Media** and **Sources** side by side), with **History** and
 **About** below them, under no heading. A heading is only a label: it can't be clicked or
 focused, and its group (`role="group"`) is labelled by it. Color, Typography and Layout open the
-Theme panel on that element (`theme/color`); Theme has no screen of its own. Every row but Media,
+Theme panel on that element (`at=theme&form=color`); Theme has no screen of its own. Every row but Media,
 Sources, History and About opens in the panel, under a head with ← **Back to areas**; **Header** and **Footer** open the part itself for editing (the Header's
 tabs are Menu, Elements and Style, the Footer's its sections), so the menu is one click from
 the list; **Done** saves and goes back to the list. Their places are `header` and `footer`
@@ -177,20 +177,28 @@ panel footer sums up what's left in one line (`Unsaved changes`, `2 changes to p
 ## Refresh and URLs
 
 The URL says where the editor is, so a copied link opens the same screen. The page is the URL's
-path; two params say the rest (`src/editor/svelte/state/at.js`):
+path; params say the rest (`src/editor/svelte/state/at.js`):
 
-- `at` is the place underneath: an area and its sub-place. No `at` is the Areas list.
-- `dialog` is the dialog open on top of it (only the top one).
+- `at` is where you are: an area (and a sub-place that is no form: a source list, a library
+  animation). No `at` is the Areas list.
+- `form` is the open form, down to its tab (always, the default one too) and field: Theme's
+  `color`, `typography`, `layout`; the Header's `header/menu|elements|style`; a page's
+  `pag-<id>/style` and `pag-<id>/motion` (inline, under `at=page`) and its settings `pag-<id>`
+  (a dialog). A loaded `form` wins: an inline one moves `at` to the screen that draws it (#174).
+- `dialog` is a dialog open on top that is no form (only the top one).
+
+Old links still open the same screen and are written back the new way: `at=theme/color` is
+`at=theme&form=color`, `at=header/elements` is `at=header&form=header/elements`, `at=page/style`
+is `at=page&form=pag-<id>/style`, `dialog=page-settings` is `form=pag-<id>` (the page in the path).
 
 | `at` | Opens |
 |---|---|
 | (none) | Areas list |
 | `pages` | Pages list |
-| `page`, `page/motion`, `page/style` | the page at the URL path, edit mode: Sections (the start), Page motion or Style tab. An item template (`/__template/<id>/`) or a synced section (`/__synced/<id>/`) has no tabs |
-| `header`, `header/elements`, `header/style` | Header: Menu (the start), Elements or Style tab |
+| `page` | the page at the URL path, edit mode, on Sections (`form=pag-<id>/motion` or `/style`: Page motion or Style). An item template (`/__template/<id>/`) or a synced section (`/__synced/<id>/`) has no tabs |
+| `header` | Header (`form=header/menu`, `header/elements`, `header/style`: its tab) |
 | `footer` | Footer |
-| `theme/color`, `theme/typography`, `theme/layout` | Color, Typography or Layout (Typography's preview is the path `/__type/`) |
-| `theme` | Areas list (Theme is a heading there, not a screen) |
+| `theme` | with `form=color`, `typography` or `layout`: Color, Typography or Layout (Typography's preview is the path `/__type/`); alone the Areas list (Theme is a heading there, not a screen) |
 | `templates`, `site-settings` | that area |
 | `animations`, `animations/<name>` | Animations, with that library animation open |
 
@@ -199,7 +207,7 @@ path; two params say the rest (`src/editor/svelte/state/at.js`):
 | `sources`, `sources/<source>`, `sources/<source>/<item>`, `sources/<source>/<item>/<property>` | the Sources dialog, down to the property |
 | `media`, `media/<key>` | the Media dialog at that folder or image (the key keeps its slashes) |
 | `about` | About |
-| `page-settings` | the settings of the page in the path |
+| `page-settings` | old links only: the settings of the page in the path (written as `form=pag-<id>`) |
 | `widgets`, `preview` | named in the URL, but not reopened from a link: they need the code that opened them |
 
 Dialogs that show something get a URL; dialogs that confirm or run an action (Publish, Add page,
@@ -216,7 +224,7 @@ positions, the selected field, the open sections and the Media filter.
 ## Screens and URLs
 
 One row per screen or dialog: its name as the editor labels it, the URL that opens it (after the
-page path, e.g. `/about/?edit&at=page/motion`), and its main component files. Open a screen by
+page path, e.g. `/about/?edit&at=page&form=pag-lyos/motion`), and its main component files. Open a screen by
 its URL; `--click` in `editor:shot` is only for things with no URL (a popup, a button). The rows
 were checked against the running editor on `test/fixtures/site-b`, except the item template and
 synced section editors: that fixture has no templates or synced sections.
@@ -226,15 +234,15 @@ synced section editors: that fixture has no templates or synced sections.
 | Areas list | (none) | `src/editor/areas.js`, `src/editor/svelte/shell/AreaList.svelte` |
 | Pages list | `&at=pages` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/content/PagesList.svelte`, `src/editor/svelte/content/PageRow.svelte` |
 | Page › Sections | `&at=page` | `src/editor/svelte/content/PageHead.svelte`, `src/editor/svelte/sections/SectionToolbar.svelte`, `src/editor/svelte/sections/SectionsList.svelte`, `src/editor/svelte/sections/SectionCard.svelte`, `src/editor/svelte/widgets/WidgetRow.svelte` |
-| Page › Page motion | `&at=page/motion` | `src/editor/svelte/content/PageMotionPanel.svelte` |
-| Page › Style | `&at=page/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
-| Header › Menu / Elements / Style | `&at=header` (Menu), `&at=header/elements`, `&at=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
+| Page › Page motion | `&at=page&form=pag-lyos/motion` | `src/editor/svelte/content/PageMotionPanel.svelte` |
+| Page › Style | `&at=page&form=pag-lyos/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
+| Header › Menu / Elements / Style | `&at=header&form=header/menu`, `&at=header&form=header/elements`, `&at=header&form=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
 | Footer | `&at=footer` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/sections/SectionsList.svelte` |
 | Theme (a main menu heading, not a screen: `theme` alone opens the Areas list) | none | `src/editor/svelte/theme/ThemePanel.svelte` |
-| Color | `&at=theme/color` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
-| Typography | `&at=theme/typography` | `src/editor/svelte/theme/ThemePanel.svelte` |
-| Layout | `&at=theme/layout` | `src/editor/svelte/theme/ThemePanel.svelte` |
-| Typography › Preview | path `/__type/?edit&at=theme/typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
+| Color | `&at=theme&form=color` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
+| Typography | `&at=theme&form=typography` | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Layout | `&at=theme&form=layout` | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Typography › Preview | path `/__type/?edit&at=theme&form=typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
 | Templates | `&at=templates` | `src/editor/svelte/templates/TemplatesPanel.svelte`, `src/editor/svelte/content/PagesList.svelte` |
 | Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/templates/TemplatePanel.svelte`, `src/editor/svelte/templates/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |
 | Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/content/ContentPanel.svelte`, `src/render/synced-preview.js` |
@@ -245,7 +253,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
 | Sources › item, › property | `&at=sources&form=source/<source>/<item>`, `&at=sources&form=source/<source>/<item>/<property>` | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
 | About dialog | `&dialog=about` | `src/editor/svelte/dialogs/AboutDialog.svelte` |
-| Page settings | `&at=page&dialog=page-settings` (the page in the path) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
+| Page settings | `&at=page&form=pag-lyos` (any page's id; old `&dialog=page-settings` links open the page in the path's) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
 | Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/dialogs/FirstRunDialog.svelte` |
 | Publish to GitHub | no URL; click Publish | `src/editor/svelte/dialogs/PublishDialog.svelte`, `src/editor/svelte/dialogs/PubFiles.svelte` |
 | Widget types (Add widget), Preview item | `&dialog=widgets`, `&dialog=preview` stay in the URL while open, but a link does not reopen them; open them by their action | `src/editor/svelte/dialogs/WidgetsDialog.svelte`, `src/editor/svelte/dialogs/PreviewDialog.svelte` |

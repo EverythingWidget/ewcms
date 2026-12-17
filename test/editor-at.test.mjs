@@ -19,6 +19,7 @@ import {
   formatDialog,
   hostOf,
   openDialogAt,
+  openDialogForm,
   parseAt,
   parseDialog,
   placeOf,
@@ -282,20 +283,40 @@ test('each URL dialog opens from its address, and closing it leaves at and drops
   assert.deepEqual(q(), { dialog: 'about' });
 });
 
-test('Page settings: opens for the page in the path; one opened from another row is not in the URL', () => {
+test('Page settings is a form: form=pag-<id> for any page, form=tpl-<id> for a template; old dialog=page-settings is the page in the path (#174)', () => {
+  const q = () => {
+    const p = new URLSearchParams();
+    writeAt(p, live);
+    return Object.fromEntries(p);
+  };
+  applyPlace(parseAt('page'));
   assert.equal(openDialogAt('page-settings', live), 'opened');
   assert.deepEqual(ui.dialogs, ['pageSettings']);
   assert.deepEqual({ ...argsOf('pageSettings') }, { file: 'pages/pag-aaaa.json', title: 'About' });
-  assert.equal(dialogNow(live), 'page-settings');
+  assert.equal(dialogNow(live), '', 'never written as a dialog');
+  assert.deepEqual(q(), { at: 'page', form: 'pag-aaaa' });
   closeDialog();
+  assert.deepEqual(q(), { at: 'page' });
+
   openPageSettings({ file: 'pages/pag-bbbb.json', title: 'Other' });
-  assert.equal(dialogNow(live), '');
+  assert.deepEqual(q(), { at: 'page', form: 'pag-bbbb' });
+  closeDialog();
+  assert.equal(
+    openDialogForm({ surface: 'dialog', target: { kind: 'page-settings', id: 'pag-bbbb' } }, live),
+    true,
+  );
+  assert.equal(argsOf('pageSettings').file, 'pages/pag-bbbb.json');
   closeDialog();
 
-  ui.target = { kind: 'item-template', id: 'tpl-x', path: '/__template/tpl-x/', title: 'T' };
+  ui.target = { kind: 'item-template', id: 'tpl-abcd', path: '/__template/tpl-abcd/', title: 'T' };
   assert.equal(openDialogAt('page-settings', live), 'opened');
-  assert.equal(argsOf('pageSettings').file, 'templates/tpl-x.json');
+  assert.equal(argsOf('pageSettings').file, 'templates/tpl-abcd.json');
+  assert.equal(q().form, 'tpl-abcd');
   closeDialog();
+  assert.equal(
+    openDialogForm({ surface: 'popup', target: { kind: 'widget', id: 'wdg-a' } }, live),
+    false,
+  );
 
   ui.target = { kind: 'part', id: 'header', title: 'Header' };
   assert.equal(openDialogAt('page-settings', live), 'unavailable');
@@ -344,6 +365,32 @@ test('an inline form names the area that draws it; a popup or a dialog names non
   );
   assert.equal(at({ surface: 'dialog', target: { kind: 'page-settings', id: 'pag-x' } }), null);
   assert.equal(at(null), null);
+});
+
+test('Theme, Header and Page style/motion are written as at and form; a popup form over them keeps the sub-place in at (#174)', () => {
+  const q = () => {
+    const p = new URLSearchParams();
+    writeAt(p, live);
+    return Object.fromEntries(p);
+  };
+  applyPlace(parseAt('theme/color'));
+  assert.deepEqual(q(), { at: 'theme', form: 'color' });
+  applyPlace(parseAt('header'));
+  assert.deepEqual(q(), { at: 'header', form: 'header/menu' });
+  applyPlace(parseAt('header/style'));
+  assert.deepEqual(q(), { at: 'header', form: 'header/style' });
+  // a part (the Header) is the target there; a page is again once the preview shows one
+  ui.target = { kind: 'page', pid: 'pag-aaaa', path: '/about/', title: 'About' };
+  applyPlace(parseAt('page/style'));
+  assert.deepEqual(q(), { at: 'page', form: 'pag-aaaa/style' });
+  applyPlace(parseAt('page/motion'));
+  assert.deepEqual(q(), { at: 'page', form: 'pag-aaaa/motion' });
+  applyPlace(parseAt('page'));
+  assert.deepEqual(q(), { at: 'page' });
+  applyPlace(parseAt('header/elements'));
+  ui.form = 'wdg-ab7l/content';
+  assert.deepEqual(q(), { at: 'header/elements', form: 'wdg-ab7l/content' });
+  ui.form = '';
 });
 
 test('writeAt writes the open form next to the place; a closed form leaves no form param (#174)', () => {

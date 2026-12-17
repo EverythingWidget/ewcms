@@ -184,17 +184,22 @@ test('moving updates the URL, and the path follows the page', async () => {
   };
   assert.equal(go({}), '?edit');
   assert.equal(go({ panel: 'pages' }), '?edit&at=pages');
+  ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
   assert.equal(go({ mode: 'edit', pageTab: 'sections' }), '?edit&at=page');
-  assert.equal(go({ pageTab: 'motion' }), '?edit&at=page/motion');
-  assert.equal(go({ pageTab: 'style' }), '?edit&at=page/style');
-  url = new URL('/about/?edit&at=page/style', url); // the preview moved to another page
-  assert.equal(go({}), '?edit&at=page/style');
+  // Page motion and Page style are the page's forms, at the page (#174, Part 3)
+  assert.equal(go({ pageTab: 'motion' }), '?edit&at=page&form=pag-xxxx/motion');
+  assert.equal(go({ pageTab: 'style' }), '?edit&at=page&form=pag-xxxx/style');
+  url = new URL('/about/?edit&at=page&form=pag-xxxx/style', url); // the preview moved to another page
+  assert.equal(go({}), '?edit&at=page&form=pag-xxxx/style');
   assert.equal(url.pathname, '/about/');
+  assert.equal(go({ pageTab: 'sections' }), '?edit&at=page');
   assert.equal(go({ panel: 'theme', mode: 'browse', pageTab: null }), '?edit&at=theme');
-  assert.equal(go({ themeElement: 'typography' }), '?edit&at=theme/typography');
+  assert.equal(go({ themeElement: 'typography' }), '?edit&at=theme&form=typography');
   assert.equal(go({ themeElement: '' }), '?edit&at=theme');
+  // the Header's tab is always in its form, the start one too
+  assert.equal(go({ panel: 'header', mode: 'edit' }), '?edit&at=header&form=header/menu');
   ui.sections.headertab = 'elements';
-  assert.equal(go({ panel: 'header', mode: 'edit' }), '?edit&at=header/elements');
+  assert.equal(go({}), '?edit&at=header&form=header/elements');
   assert.equal(go({ panel: 'animations', mode: 'browse' }), '?edit&at=animations');
   ui.library = { name: 'fade up' };
   writeUrl();
@@ -275,7 +280,65 @@ test('dialog=page-settings reopens Page settings for the page in the path', asyn
   assert.deepEqual(ui.dialogs, ['pageSettings']);
   assert.deepEqual({ ...argsOf('pageSettings') }, { file: 'pages/pag-aaaa.json', title: 'New' });
   writeUrl();
-  assert.equal(search(), '?edit&at=page&dialog=page-settings');
+  assert.equal(
+    search(),
+    '?edit&at=page&form=pag-aaaa',
+    'the old link is written as the form (#174)',
+  );
+});
+
+test('form=pag-<id> opens Page settings for that page, the one in the path or another; closing leaves at (#174)', async () => {
+  ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
+  await open('/x/?edit&at=page&form=pag-xxxx');
+  assert.deepEqual(ui.dialogs, ['pageSettings']);
+  assert.deepEqual({ ...argsOf('pageSettings') }, { file: 'pages/pag-xxxx.json', title: 'X' });
+  writeUrl();
+  assert.equal(search(), '?edit&at=page&form=pag-xxxx');
+  closeDialog();
+  writeUrl();
+  assert.equal(search(), '?edit&at=page');
+
+  openPageSettings({ file: 'pages/pag-other.json', title: 'Other' });
+  writeUrl();
+  assert.equal(search(), '?edit&at=page&form=pag-other', "another page's settings name it");
+});
+
+test('old Theme, Header and Page at= links open the same screen and are written as at and form (#174)', async () => {
+  ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
+  const rows = [
+    ['theme/color', ['theme', 'browse'], '?edit&at=theme&form=color'],
+    ['theme/typography', ['theme', 'browse'], '?edit&at=theme&form=typography'],
+    ['theme/layout', ['theme', 'browse'], '?edit&at=theme&form=layout'],
+    ['header', ['header', 'edit'], '?edit&at=header&form=header/menu'],
+    ['header/style', ['header', 'edit'], '?edit&at=header&form=header/style'],
+    ['page/style', ['pages', 'edit'], '?edit&at=page&form=pag-xxxx/style'],
+    ['page/motion', ['pages', 'edit'], '?edit&at=page&form=pag-xxxx/motion'],
+  ];
+  for (const [old, screen, now] of rows) {
+    ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' }; // the page the preview shows
+    await open('/x/?edit&at=' + old);
+    assert.deepEqual([ui.panel, ui.mode], screen, old);
+    writeUrl();
+    assert.equal(search(), now, old);
+  }
+});
+
+test('a new Theme, Header and Page link round-trips (#174)', async () => {
+  ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' };
+  for (const link of [
+    '?edit&at=theme&form=color',
+    '?edit&at=theme&form=layout',
+    '?edit&at=header&form=header/menu',
+    '?edit&at=header&form=header/elements',
+    '?edit&at=page&form=pag-xxxx/style',
+    '?edit&at=page&form=pag-xxxx/motion',
+  ]) {
+    ui.target = { kind: 'page', pid: 'pag-xxxx', path: '/x/', title: 'X' }; // the page the preview shows
+    await open('/x/' + link);
+    writeUrl();
+    assert.equal(search(), link);
+    assert.equal(ui.form, '', 'the place holds the form, not ui.form: ' + link);
+  }
 });
 
 test('an action dialog is never in the URL: after a reload the address has no dialog, and nothing reopens', async () => {
@@ -293,9 +356,6 @@ test('an action dialog is never in the URL: after a reload the address has no di
     writeUrl();
     assert.equal(search(), '?edit&at=pages', name);
   }
-  openPageSettings({ file: 'pages/pag-other.json', title: 'Other' });
-  writeUrl();
-  assert.equal(search(), '?edit&at=pages', "another page's settings");
   await open('/x/?edit&at=pages&dialog=publish');
   assert.deepEqual(ui.dialogs, []);
   assert.equal(toasts.length, 1, 'a dialog no address can name: an error toast');
@@ -390,7 +450,7 @@ test('a loaded inline form wins: at moves to the screen that draws it; a popup l
   await open('/x/?edit&at=pages&form=header/elements');
   assert.deepEqual([ui.panel, ui.mode, ui.sections.headertab], ['header', 'edit', 'elements']);
   writeUrl();
-  assert.equal(search(), '?edit&at=header/elements&form=header/elements');
+  assert.equal(search(), '?edit&at=header&form=header/elements');
 
   await open('/x/?edit&at=pages&form=typography');
   assert.deepEqual([ui.panel, ui.themeElement], ['theme', 'typography']);

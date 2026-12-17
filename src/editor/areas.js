@@ -10,6 +10,8 @@ export const COMING_SOON = 'Coming soon';
 //   subOnly  only its sub-places are places: the name alone opens the Areas list (`theme`)
 //   forms  the inline forms drawn in it (#174): a named form's name or a form's target kind, to
 //          the sub-place it shows ('' for the form's own tab); a loaded `form` moves `at` here
+//   form   (sub, ui) the `form` a sub-place is told as (#174, Part 3): written in its place, so
+//          `at` is the area alone (`at=theme&form=color`); '' for a sub-place that is no form
 //   dialog the dialog that draws the area (dialogs.svelte.js URL_DIALOGS): Media and Sources are
 //          areas drawn as a dialog over the editor; their `at` and `form` come from its state
 // About opens a dialog (dialogs.svelte.js), not a place.
@@ -72,6 +74,11 @@ export const AREAS = [
       subs: ['sections', 'motion', 'style'],
       start: 'sections',
       forms: { 'page-style': 'style', 'page-motion': 'motion' },
+      // Page style and Page motion are the page's forms (pag-<id>/style); Sections is no form
+      form: (sub, { target }) =>
+        (sub === 'style' || sub === 'motion') && target?.kind === 'page' && target.pid
+          ? [target.pid, sub].join('/')
+          : '',
     },
     group: 'structure',
     status: 'ready',
@@ -88,6 +95,8 @@ export const AREAS = [
       subs: ['menu', 'elements', 'style'],
       start: 'menu',
       forms: { header: '' },
+      // the tab is always in the form, the start one too (header/menu)
+      form: (sub) => ['header', sub || 'menu'].join('/'),
     },
     group: 'structure',
     status: 'ready',
@@ -187,6 +196,7 @@ export const AREAS = [
       subs: ['color', 'typography', 'layout'],
       subOnly: true,
       forms: { color: 'color', typography: 'typography', layout: 'layout' },
+      form: (sub) => sub,
     },
     opens: { panel: () => import('./svelte/theme/ThemePanel.svelte') },
   },
