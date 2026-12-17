@@ -1,5 +1,7 @@
-// Where the editor is, as an address: `/<page path>/?edit&at=<place>&dialog=<dialog>`.
-//   at      the place underneath: an area and its sub-place (`page/motion`, `theme/typography`)
+// Where the editor is, as an address: `/<page path>/?edit&at=<place>&form=<form>&dialog=<dialog>`.
+//   at      where you are: an area and its sub-place (`pages`, `theme/typography`); never a form
+//   form    the open form, down to its tab and field (`wdg-ab7l/layout/width`, forms/resolve.js);
+//           on a loaded address it wins: an inline form moves `at` to the area that draws it (#174)
 //   dialog  what is open on top: a dialog that shows something (`sources/people/noor/title`)
 // The page itself is the path, so there is no page param; no `at` is the Areas list.
 // Each area (areas.js `at`) and each dialog (dialogs.svelte.js URL_DIALOGS) declares its own names,
@@ -78,6 +80,17 @@ export function applyPlace({ panel, edit, sub }, areas = AREAS) {
   if (at?.field) write(at.field, edit || !at.edit ? sub || at.start || '' : null);
 }
 
+/** The place an inline form is drawn in (the area whose `at.forms` names it); null for a popup, a dialog or a form no area draws. */
+export function hostOf(form, areas = AREAS) {
+  if (!form || form.surface === 'popup' || form.surface === 'dialog') return null;
+  const key = form.target?.kind === 'named' ? form.target.name : form.target?.kind;
+  const area = withAt(areas).find((a) => a.at.forms && Object.hasOwn(a.at.forms, key));
+  if (!area) return null;
+  const { at } = area;
+  const sub = at.forms[key] || form.tab || '';
+  return { panel: area.id, edit: !!area.part || !!at.edit, sub: sub === at.start ? '' : sub };
+}
+
 const dialogOf = (name) => URL_DIALOGS.find((d) => d.dialog === name);
 
 /** `dialog` in, { entry, params } out; null for a name no dialog has. */
@@ -116,9 +129,10 @@ export function dialogNow(live, stack = ui.dialogs) {
   return '';
 }
 
-/** Puts the place and the dialog into the address' params. */
+/** Puts the place, the open form and the dialog into the address' params. */
 export function writeAt(q, live) {
   const set = (key, value) => (value ? q.set(key, value) : q.delete(key));
   set('at', formatAt(placeOf()));
+  set('form', ui.form);
   set('dialog', dialogNow(live));
 }

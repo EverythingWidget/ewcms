@@ -45,6 +45,7 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-11: With a widget selected, the toolbar button says "Widget settings of {name}"; the section row keeps "Section settings of {name}". Why: one label must not mean two things. (#19)
 - 2026-12-13: Forms unification (#169-#176) is parked until all client sites can be built from content JSON. #177 is independent. Why: agent site building comes first.
 - 2026-12-14: Page Style, Page Motion, the Templates list and the Header tabs (Menu / Elements / Style) stay inline in the right sidebar. The Header gear popup is dropped. Only Delete page (small dialog) and Site settings (medium dialog) leave the sidebar. Why: fewer dialogs; the sidebar already holds these settings.
+- 2026-12-17: Editor URL (#174). `at` is only where you are; `form` is the open form down to its tab and field (`wdg-ab7l/layout/width`). On a loaded URL `form` wins: an inline form moves `at` to the area that draws it (areas.js `at.forms`); popups and dialogs never move `at`. A click sets focus first; the URL write follows and is never awaited. Language comes from the page path prefix (`/nl/about/?edit&at=page&form=pag-lyos`), never a `lang` param; ids resolve within that language. Old `at` and `dialog` links still open the same screen. Why: one param per meaning, links that land on a field. (#170, #174)
 
 ## Naming
 

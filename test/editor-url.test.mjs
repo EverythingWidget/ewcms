@@ -40,3 +40,14 @@ test('the editor is ?edit only: an /edit/?path=… address does not open it', ()
   assert.equal(wantsEditor(u('/edit/?path=%2Fabout%2F')), false);
   // /sandbox still moves to /sandbox/
 });
+
+test('editorHref puts at, form, then dialog after edit, and a form path round-trips (#174)', () => {
+  assert.equal(
+    editorHref(u('/x/?dialog=about&form=wdg-ab7l%2Flayout%2Fwidth&at=pages&edit')),
+    '/x/?edit&at=pages&form=wdg-ab7l/layout/width&dialog=about',
+  );
+  const url = u('/x/?edit');
+  url.searchParams.set('form', 'source/people/noor vermeer/title');
+  const back = new URL(editorHref(url), 'http://localhost');
+  assert.equal(back.searchParams.get('form'), 'source/people/noor vermeer/title');
+});

@@ -4,7 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { restoreUi, restorePlace, writeUrl } from '../src/editor/svelte/state/persist.js';
-import { ui } from '../src/editor/svelte/state/ui.svelte.js';
+import { ui, setForm } from '../src/editor/svelte/state/ui.svelte.js';
 import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
 import {
   argsOf,
@@ -21,6 +21,7 @@ const people = {
 };
 const routes = { '/x/': { pid: 'pag-xxxx' }, '/new/': { pid: 'pag-aaaa' } };
 const live = {
+  files: { 'site.json': { languages: ['nl', 'en'] }, 'pages/pag-xxxx.json': { sections: [] } },
   current: (file) => (file === 'sources/people.json' ? people : null),
   routeOf: (path) => routes[path],
 };
@@ -77,6 +78,7 @@ beforeEach(() => {
   });
   ui.library = { name: '' };
   ui.sections = {};
+  ui.form = '';
 });
 
 async function open(href, path = '/x/') {
@@ -339,4 +341,53 @@ test('visitor clicks (browse): the text field comes back, nothing is picked', as
   await restorePlace();
   assert.deepEqual(ui.selection, { edit: 'pages/pag-aaaa.json#/title', quiet: true });
   assert.equal(ui.picked, null);
+});
+
+test('a new link round-trips: at and form come back as they were written (#174)', async () => {
+  await open('/x/?edit&at=pages&form=wdg-ab7l/layout/width');
+  assert.equal(ui.form, 'wdg-ab7l/layout/width');
+  writeUrl();
+  assert.equal(search(), '?edit&at=pages&form=wdg-ab7l/layout/width');
+  assert.equal(toasts.length, 0);
+});
+
+test('a loaded inline form wins: at moves to the screen that draws it; a popup leaves at alone (#174)', async () => {
+  await open('/x/?edit&at=pages&form=header/elements');
+  assert.deepEqual([ui.panel, ui.mode, ui.sections.headertab], ['header', 'edit', 'elements']);
+  writeUrl();
+  assert.equal(search(), '?edit&at=header/elements&form=header/elements');
+
+  await open('/x/?edit&at=pages&form=typography');
+  assert.deepEqual([ui.panel, ui.themeElement], ['theme', 'typography']);
+
+  await open('/x/?edit&at=pages&form=pag-xxxx/style');
+  assert.deepEqual([ui.panel, ui.mode, ui.pageTab], ['pages', 'edit', 'style']);
+  assert.equal(ui.sections['pagetab:pages/pag-xxxx.json'], 'style');
+
+  await open('/x/?edit&at=page/motion&form=wdg-ab7l/content');
+  assert.deepEqual([ui.panel, ui.mode, ui.pageTab], ['pages', 'edit', 'motion']);
+});
+
+test('a page form is looked up in the language of the page path (#174)', async () => {
+  await open('/en/x/?edit&at=pages&form=pag-xxxx/motion', '/en/x/');
+  assert.deepEqual([ui.panel, ui.pageTab], ['pages', 'motion']);
+  await open('/en/x/?edit&at=pages&form=pag-zzzz/motion', '/en/x/');
+  assert.deepEqual([ui.panel, ui.mode], ['pages', 'browse'], 'an unknown page leaves at alone');
+});
+
+test('a click sets focus first; the URL write follows and is never awaited (#174)', async () => {
+  await open('/x/?edit&at=pages');
+  const focusAtWrite = [];
+  const replace = history.replaceState;
+  history.replaceState = (...args) => {
+    focusAtWrite.push(document.activeElement);
+    replace(...args);
+  };
+  // the click: the form opens on its tab and its field gets focus, before any URL write
+  setForm('wdg-ab7l/layout');
+  document.activeElement = 'width';
+  assert.equal(search(), '?edit&at=pages', 'the click itself writes no URL');
+  assert.equal(writeUrl(), undefined, 'the write returns nothing to await');
+  assert.deepEqual(focusAtWrite, ['width']);
+  assert.equal(search(), '?edit&at=pages&form=wdg-ab7l/layout');
 });

@@ -8,6 +8,8 @@ export const COMING_SOON = 'Coming soon';
 //   field  the ui state its sub-place lives in (a path into `ui`), subs the names it takes
 //   start  the sub-place shown when `at` names none (never written), free: any one name (a library animation)
 //   subOnly  only its sub-places are places: the name alone opens the Areas list (`theme`)
+//   forms  the inline forms drawn in it (#174): a named form's name or a form's target kind, to
+//          the sub-place it shows ('' for the form's own tab); a loaded `form` moves `at` here
 // Media, Sources and About open a dialog (dialogs.svelte.js), not a place.
 // `group` is the main menu heading an area sits under (GROUPS), null for the rows below the groups.
 // `opens.at` is a place of another area (Color opens the Theme panel on `theme/color`);
@@ -51,7 +53,7 @@ export const AREAS = [
     label: 'Animations',
     icon: 'play',
     subtitle: () => 'Timing, library and page entrance',
-    at: { name: 'animations', field: 'library.name', free: true },
+    at: { name: 'animations', field: 'library.name', free: true, forms: { animations: '' } },
     group: 'theme',
     status: 'ready',
     opens: { panel: () => import('./svelte/animations/AnimationsPanel.svelte') },
@@ -67,6 +69,7 @@ export const AREAS = [
       field: 'pageTab',
       subs: ['sections', 'motion', 'style'],
       start: 'sections',
+      forms: { 'page-style': 'style', 'page-motion': 'motion' },
     },
     group: 'structure',
     status: 'ready',
@@ -82,6 +85,7 @@ export const AREAS = [
       field: 'sections.headertab',
       subs: ['menu', 'elements', 'style'],
       start: 'menu',
+      forms: { header: '' },
     },
     group: 'structure',
     status: 'ready',
@@ -143,7 +147,9 @@ export const AREAS = [
     subtitle: (n) => `${plural(n.sources ?? 0, 'source')}, ${plural(n.items ?? 0, 'item')}`,
     group: 'site',
     status: 'ready',
-    opens: { dialog: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openSources() },
+    opens: {
+      dialog: async () => (await import('./svelte/dialogs/dialogs.svelte.js')).openSources(),
+    },
   },
   {
     id: 'history',
@@ -176,6 +182,7 @@ export const AREAS = [
       field: 'themeElement',
       subs: ['color', 'typography', 'layout'],
       subOnly: true,
+      forms: { color: 'color', typography: 'typography', layout: 'layout' },
     },
     opens: { panel: () => import('./svelte/theme/ThemePanel.svelte') },
   },
@@ -185,7 +192,6 @@ export const opensIn = (a) =>
   a?.opens?.panel ? 'panel' : a?.opens?.dialog ? 'dialog' : a?.opens?.at ? 'place' : null;
 
 export const menuOf = (group) => AREAS.filter((a) => a.group === group && a.menu !== false);
-
 
 export const EDIT_PANEL = 'pages';
 // a site part (Header, Footer) is an area of its own: its panel is the editor of that part

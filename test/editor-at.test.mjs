@@ -17,6 +17,7 @@ import {
   dialogNow,
   formatAt,
   formatDialog,
+  hostOf,
   openDialogAt,
   parseAt,
   parseDialog,
@@ -308,4 +309,49 @@ test('a picker that needs the code that opened it is named in the URL but not re
   assert.deepEqual(ui.dialogs, []);
   assert.equal(openDialogAt('nope', live), 'unknown');
   assert.equal(areaOf('media').at, undefined);
+});
+
+test('an inline form names the area that draws it; a popup or a dialog names none (#174)', () => {
+  const at = (form) => {
+    const host = hostOf(form);
+    return host && formatAt(host);
+  };
+  assert.equal(
+    at({ surface: undefined, target: { kind: 'named', name: 'typography' } }),
+    'theme/typography',
+  );
+  assert.equal(
+    at({ surface: 'inline', tab: 'elements', target: { kind: 'named', name: 'header' } }),
+    'header/elements',
+  );
+  assert.equal(
+    at({ surface: 'inline', tab: 'menu', target: { kind: 'named', name: 'header' } }),
+    'header',
+  );
+  assert.equal(
+    at({ surface: 'inline', target: { kind: 'page-style', id: 'pag-x' } }),
+    'page/style',
+  );
+  assert.equal(
+    at({ surface: 'inline', target: { kind: 'page-motion', id: 'pag-x' } }),
+    'page/motion',
+  );
+  assert.equal(at({ target: { kind: 'named', name: 'animations' } }), 'animations');
+  assert.equal(
+    at({ surface: 'popup', tab: 'layout', target: { kind: 'widget', id: 'wdg-a' } }),
+    null,
+  );
+  assert.equal(at({ surface: 'dialog', target: { kind: 'page-settings', id: 'pag-x' } }), null);
+  assert.equal(at(null), null);
+});
+
+test('writeAt writes the open form next to the place; a closed form leaves no form param (#174)', () => {
+  applyPlace({ panel: 'pages', edit: false, sub: '' });
+  ui.form = 'wdg-ab7l/layout';
+  const q = new URLSearchParams('edit&form=old');
+  writeAt(q, live);
+  assert.deepEqual([q.get('at'), q.get('form')], ['pages', 'wdg-ab7l/layout']);
+  ui.form = '';
+  writeAt(q, live);
+  assert.equal(q.has('form'), false);
 });

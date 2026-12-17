@@ -1,12 +1,13 @@
-// What a reload keeps. The URL says where the editor is (the place `at` and the dialog on top,
-// at.js); the session (sessionStorage) keeps only small in-place state: scroll positions, the
+// What a reload keeps. The URL says where the editor is (the place `at`, the open `form` and
+// the dialog on top, at.js); the session (sessionStorage) keeps only small in-place state: scroll positions, the
 // selected text, the open accordion sections and the Media filter.
 import { tick } from 'svelte';
 import { editorHref } from '../../lib/editor-url.js';
 import { ui, FORM_TAB_KEY, previewClicks, pickElement, selectText } from './ui.svelte.js';
-import { pageFileOf } from '../../../render/files.js';
+import { pageFileOf, SITE } from '../../../render/files.js';
+import { resolveForm } from '../../forms/resolve.js';
 import { toast } from './toasts.svelte.js';
-import { applyPlace, openDialogAt, parseAt, writeAt } from './at.js';
+import { applyPlace, hostOf, openDialogAt, parseAt, writeAt } from './at.js';
 
 const KEY = 'editor:ui';
 
@@ -49,7 +50,11 @@ export function restoreUi(preview, content) {
   }
   if (saved.media?.filter) ui.media = { ...ui.media, filter: saved.media.filter };
   applyPlace(place);
-  wanted = { dialog: q.get('dialog'), tab: place.edit && place.panel === 'pages' ? place.sub : '' };
+  wanted = {
+    form,
+    dialog: q.get('dialog'),
+    tab: place.edit && place.panel === 'pages' ? place.sub : '',
+  };
 
   addEventListener('pagehide', () => {
     sessionStorage.setItem(
@@ -71,8 +76,25 @@ export function restoreUi(preview, content) {
 export async function restorePlace() {
   if (!saved) return;
   const { path, page, edit, panelY, previewY } = saved;
-  const { dialog, tab } = wanted;
+  const { form, dialog } = wanted;
+  let { tab } = wanted;
   saved = wanted = null;
+
+  // a loaded form wins over `at`: an inline one moves `at` to the area that draws it; its ids
+  // are looked up in the language of the page path, never a lang param (#174)
+  const host =
+    form &&
+    hostOf(
+      resolveForm(form, {
+        content: live.files,
+        path: location.pathname,
+        languages: live.files?.[SITE]?.languages || [],
+      }),
+    );
+  if (host) {
+    applyPlace(host);
+    tab = host.edit && host.panel === 'pages' ? host.sub : '';
+  }
 
   const pid = live.routeOf(bridge.path())?.pid;
   if (tab && pid) ui.sections[`pagetab:${pageFileOf(pid)}`] = tab;
