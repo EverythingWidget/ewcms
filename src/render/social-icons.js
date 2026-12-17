@@ -1,11 +1,3 @@
-/**
- * The desktop header's social icons (header.json "socialIcons", src/render/shell/header.js): which
- * network a site.json "social" link is on, from its URL's host, and a small inline icon for it.
- * A link on no known network shows its label instead. Plain shapes in currentColor: the designer
- * owns the look.
- */
-
-/** The networks by the hosts their links are on (a sub domain counts: m.facebook.com). */
 const HOSTS = {
   instagram: ['instagram.com'],
   facebook: ['facebook.com'],
@@ -17,7 +9,8 @@ const HOSTS = {
   whatsapp: ['wa.me', 'whatsapp.com'],
 };
 
-const stroke = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+const stroke =
+  'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 
 const SHAPES = {
   instagram: `<rect x="4" y="4" width="16" height="16" rx="4.5" ${stroke}/><circle cx="12" cy="12" r="3.6" ${stroke}/><circle cx="16.8" cy="7.2" r="1" fill="currentColor"/>`,
@@ -30,7 +23,6 @@ const SHAPES = {
   whatsapp: `<path d="M4.5 19.5l1.2-3.7a7.8 7.8 0 1 1 2.6 2.5z" ${stroke}/><path d="M9.5 9c0 3 2.4 5.5 5.5 5.5" ${stroke}/>`,
 };
 
-/** The network a link is on ('instagram', …), or null (not a URL, or a host none uses). */
 export function networkOf(url) {
   let host;
   try {
@@ -43,7 +35,6 @@ export function networkOf(url) {
   return null;
 }
 
-/** A network's icon (an inline <svg>, hidden from screen readers: the link carries the name). */
 export const socialIcon = (network) =>
   SHAPES[network]
     ? `<svg class="social-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">${SHAPES[network]}</svg>`

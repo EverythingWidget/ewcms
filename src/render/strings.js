@@ -1,13 +1,3 @@
-/**
- * UI text of the public site: the core's English defaults, under the site's own
- * strings.json (content folder). A site sets only what it changes; a missing key falls back
- * to these. Placeholders in braces ("Show image {n}") are filled by t().
- *
- *   t(ctx, 'carousel.prev')            "Previous slide"
- *   t(ctx, 'carousel.show', { n: 3 })  "Show slide 3"
- *
- * Widget content (titles, buttons a widget's settings hold) is not here: it is the page's.
- */
 import { isObject } from './is.js';
 
 export const CORE_STRINGS = Object.freeze({
@@ -21,7 +11,6 @@ export const CORE_STRINGS = Object.freeze({
   },
   tag: { placeholder: 'Placeholder' },
   hero: { scroll: 'Scroll' },
-  // the List's Carousel arrangement (widgets/list/carousel.js)
   carousel: {
     carousel: 'Carousel',
     slide: 'Slide',
@@ -32,7 +21,6 @@ export const CORE_STRINGS = Object.freeze({
     view: 'View mode',
     grid: 'Grid',
   },
-  // a grid List's Click to enlarge (config.enlarge): its photo buttons and the viewer
   enlarge: {
     open: 'Enlarge photo {n}',
     viewer: 'Enlarged photos',
@@ -40,7 +28,6 @@ export const CORE_STRINGS = Object.freeze({
   },
   projects: { visit: 'Visit' },
   list: { empty: 'Nothing here yet.', open: 'View', sep: ' · ' },
-  // the editor's hint and tag on a widget whose every property is empty (./layout/missing.js)
   widget: {
     noValue: 'No value for {names}',
     needs: 'Needs {names}',
@@ -70,7 +57,6 @@ export const CORE_STRINGS = Object.freeze({
   },
 });
 
-/** Built-in translations over CORE_STRINGS when the site's lang is this (e.g. "nl", "nl-BE"). */
 export const CORE_STRINGS_BY_LANG = Object.freeze({
   nl: {
     consent: {
@@ -88,19 +74,18 @@ export const CORE_STRINGS_BY_LANG = Object.freeze({
   },
 });
 
-/** The first tag of a BCP 47 tag ("nl" for "nl-BE"). */
 export function langOf(lang) {
-  return String(lang || 'en').toLowerCase().split(/[-_]/)[0];
+  return String(lang || 'en')
+    .toLowerCase()
+    .split(/[-_]/)[0];
 }
 
-/** The site's strings.json over the core defaults (and a built-in language pack). */
 export function stringsOf(own = {}, lang = 'en') {
   const out = {};
   for (const [group, values] of Object.entries(CORE_STRINGS)) out[group] = { ...values };
   const pack = CORE_STRINGS_BY_LANG[langOf(lang)];
   if (pack) {
-    for (const [group, values] of Object.entries(pack))
-      out[group] = { ...out[group], ...values };
+    for (const [group, values] of Object.entries(pack)) out[group] = { ...out[group], ...values };
   }
   for (const [group, values] of Object.entries(isObject(own) ? own : {}))
     if (isObject(values)) out[group] = { ...out[group], ...values };
@@ -110,7 +95,6 @@ export function stringsOf(own = {}, lang = 'en') {
 const fill = (s, vars) =>
   vars ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : String(s);
 
-/** A string by "group.key" from ctx.strings (else the core default), placeholders filled. */
 export function t(ctx, key, vars) {
   const [group, name] = key.split('.');
   const own = ctx?.strings?.[group]?.[name];

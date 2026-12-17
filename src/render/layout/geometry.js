@@ -1,8 +1,3 @@
-/**
- * Layout geometry shared by the site's rows.js and the editor's overlay: a widget element's
- * stored area and link, where rows.js placed it (--fr / --frs), and a section's grid tracks and
- * lines in page coordinates. Pure reads of elements and computed styles; no layout writes.
- */
 import { COLS, MCOLS, baseOf, halfArea, phoneAreaOf, placeOf } from './grid.js';
 
 export { halfArea, phoneAreaOf };
@@ -12,16 +7,13 @@ const int = (v, fallback) => {
   return Number.isInteger(n) && n > 0 ? n : fallback;
 };
 
-/** A link attribute ("<leader id> <gap>", data-link / data-mlink) as { to, gap }, else null. */
 export function parseLink(v) {
   const m = v && /^(\S+)\s+(-?\d+)$/.exec(v);
   return m ? { to: m[1], gap: Number(m[2]) } : null;
 }
 
-/** The link a widget's element follows on this grid: { to, gap } or null (free). */
 export const linkOfEl = (el, phone) => parseLink(phone ? el.dataset.mlink : el.dataset.link);
 
-/** A widget element's stored area on the layout that applies (the phone grid's, or the desktop's). */
 export function areaOfEl(el, phone) {
   const s = el.style;
   const [c, sp, r, rs] = phone ? ['--mc', '--ms', '--mr', '--mrs'] : ['--c', '--s', '--r', '--rs'];
@@ -33,9 +25,9 @@ export function areaOfEl(el, phone) {
   };
 }
 
-/** A section's content width now (its used width inside padding and border; 0 when hidden). */
 export function widthOf(cs) {
-  let width = parseFloat(cs.width) || 0; // its used width (not transformed, not rounded)
+  // getComputedStyle width ignores transforms and keeps the fraction.
+  let width = parseFloat(cs.width) || 0;
   if (cs.boxSizing === 'border-box')
     width -=
       parseFloat(cs.paddingLeft) +
@@ -45,13 +37,6 @@ export function widthOf(cs) {
   return width;
 }
 
-/**
- * Where the widgets of a section are now, as rows.js placed them (--fr / --frs over the stored
- * area): { id: area } (the phone grid's on the phone: a widget's own phone area, or its place
- * in the default stack). widgetOf(id): the widget's model; els: the widget elements (default:
- * the section's own [data-widget] ones; an item template's item passes its [data-tw] ones), idOf
- * an element's id.
- */
 export function flowAreas(sec, phone, widgetOf, els = null, idOf = (el) => el.dataset.widget) {
   const out = {};
   const list =
@@ -61,7 +46,6 @@ export function flowAreas(sec, phone, widgetOf, els = null, idOf = (el) => el.da
     const id = idOf(el);
     const widget = widgetOf(id);
     if (!widget) continue;
-    // the phone's: as rendered (its own area, or its place in the default stack)
     const stored = phone ? areaOfEl(el, true) : placeOf(baseOf(widget));
     const row = parseInt(el.style.getPropertyValue('--fr'), 10);
     const rows = parseInt(el.style.getPropertyValue('--frs'), 10);
@@ -70,17 +54,11 @@ export function flowAreas(sec, phone, widgetOf, els = null, idOf = (el) => el.da
   return out;
 }
 
-/** The page-relative rect of an element. */
 export function rectOf(el, win) {
   const r = el.getBoundingClientRect();
   return { x: r.left + win.scrollX, y: r.top + win.scrollY, w: r.width, h: r.height };
 }
 
-/**
- * The page-relative rect a widget element shows: its own box joined with what overflows it
- * (a button's pill wider than its grid area: overflow visible), not past an element that clips
- * (overflow other than visible: its box). Hidden and empty boxes add nothing.
- */
 export function boxOf(el, win) {
   const r = el.getBoundingClientRect();
   let l = r.left,
@@ -108,14 +86,8 @@ export function boxOf(el, win) {
 
 const px = (v) => v.split(' ').map(parseFloat).filter(Number.isFinite);
 
-/** Where free space goes before the tracks: 0 (start), 0.5 (center) or 1 (end). */
 const share = (v) => (/center/.test(v) ? 0.5 : /end/.test(v) ? 1 : 0);
 
-/**
- * A section's tracks, relative to its border box: x, y their top left corner (the content box
- * corner, moved by the free space justify-content / align-content give before them: a
- * contained grid centres its columns, a screen section its rows), w, h their size, and the sizes.
- */
 export function tracksOf(cs, r) {
   const cols = px(cs.gridTemplateColumns);
   const rows = px(cs.gridTemplateRows);
@@ -138,7 +110,6 @@ export function tracksOf(cs, r) {
   };
 }
 
-/** Track edges from `start`: starts[k] / ends[k] of track k + 1, `gap` between tracks. */
 export function edgesOf(start, sizes, gap) {
   const starts = [];
   const ends = [];
@@ -151,10 +122,6 @@ export function edgesOf(start, sizes, gap) {
   return { starts, ends };
 }
 
-/**
- * A section's grid lines in page coordinates: cols.starts[k] / cols.ends[k] the left / right
- * edge of column k + 1; rows likewise; row the cell (a row past the last track).
- */
 export function linesOf(sec, win) {
   const cs = win.getComputedStyle(sec);
   const r = rectOf(sec, win);
@@ -167,7 +134,6 @@ export function linesOf(sec, win) {
   return { cols, rows, row, rowGap };
 }
 
-/** The 1-based index of the line in `starts` (or `ends`) nearest to `v`; past the end in steps of `step`. */
 export function nearest(list, v, step) {
   let best = 0;
   list.forEach((p, i) => {

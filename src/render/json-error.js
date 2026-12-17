@@ -1,9 +1,4 @@
-/**
- * Where and why a text is not JSON, the same on every runtime: JSON.parse's own message differs
- * (Node says "at position N", Bun gives no position at all), so the first mistake is found here.
- *   jsonError(text) → null when the text is JSON, else { index, message, line, column }
- * (line and column count from 1, the column in characters).
- */
+// JSON.parse's message differs by runtime, and Bun gives no position.
 const WS = ' \t\n\r';
 const LITERALS = ['true', 'false', 'null'];
 

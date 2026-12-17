@@ -1,8 +1,3 @@
-/**
- * The checks of the site-wide content files: site.json, header.json, routes.json (with its
- * redirects), animations.json and images.json. checkContent (src/render/validate.js) calls them.
- */
-
 import { isObject } from './is.js';
 import { checkProblems, unknownKeyProblems } from './check-helpers.js';
 import {
@@ -41,7 +36,6 @@ const typeOf = (v) =>
         ? 'an object'
         : `a ${typeof v}`;
 
-/** Problems of keys that may be missing but must have this kind when present. */
 function optional(data, kinds) {
   const out = [];
   for (const [key, kind] of Object.entries(kinds)) {
@@ -62,11 +56,6 @@ const required = (data, keys, kind) =>
     .filter((k) => (kind === 'object' ? !isObject(data[k]) : typeof data[k] !== kind))
     .map((k) => `"${k}" must be ${kind === 'object' ? 'an object' : `a ${kind}`}`);
 
-/**
- * site.json's keys beside the required name and url, each its kind: the one declaration of what
- * the file may have (the unknown-key check and the kind check both read it). The banner look
- * keys (BANNER_LOOK) have their own choices below; robots too.
- */
 const SITE_KINDS = {
   title: 'string',
   titleTemplate: 'string',
@@ -87,9 +76,7 @@ const SITE_KINDS = {
   cookieBannerText: 'string',
 };
 const SITE_KEYS = ['name', 'url', ...Object.keys(SITE_KINDS), ...Object.keys(BANNER_LOOK)];
-/** A language code: "en", "nl", "pt-BR" (it is written as <html lang>). */
 const LANG_CODE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
-/** site.json `languages`: a list of those codes, nothing else. */
 const plainLanguageList = (list) =>
   Array.isArray(list) && list.every((l) => typeof l === 'string' && LANG_CODE.test(l));
 
@@ -101,7 +88,6 @@ const isHttpsUrl = (v) => {
   }
 };
 
-/** site.json text keys belong in the language's site.json: one check problem, the keys listed. */
 function straySiteText(d) {
   const keys = SITE_TEXT_KEYS.filter((k) => d[k] !== undefined);
   if (keys.length)
@@ -142,7 +128,6 @@ function checkSite(d) {
       ? []
       : ['"robots" must be "index" or "noindex"']),
     ...(d.cookieBannerText === '' ? ['"cookieBannerText" must be left out when empty'] : []),
-    // social links are written into the phone menu's <a href>
     ...(Array.isArray(d.social)
       ? d.social.flatMap((s, i) => [
           ...unknownKeyProblems(s, ['label', 'url'], 'social link key').map(
@@ -163,7 +148,6 @@ function checkSite(d) {
 
 const FORMS_KEYS = ['target', 'endpoint', 'turnstileSiteKey'];
 
-/** site.json "forms": where contact forms send (src/widgets/form/index.js). */
 function checkForms(f) {
   if (!isObject(f)) return [];
   const out = [
@@ -177,7 +161,6 @@ function checkForms(f) {
   return out.map((p) => `forms: ${p}`);
 }
 
-/** customCode: known slots, each a non-empty `{ html, needsConsent }`. */
 function checkCustomCode(cc, keys) {
   if (cc === undefined) return [];
   if (!isObject(cc)) return ['"customCode" must be an object'];
@@ -212,7 +195,6 @@ function checkCustomCodeSlot(v, at) {
   return out;
 }
 
-/** header.json's keys: its menu items, logo and cta, social icons, the role colors, its rows and the menu's place. */
 const HEADER_KEYS = [
   'header',
   'logo',
@@ -224,14 +206,6 @@ const HEADER_KEYS = [
   'menu',
 ];
 
-/**
- * header.json: { header: [items], logo?, logoSize?, cta?, socialIcons?, roleColorsName?, rows?, rowsPhone?, menu? }, item { label, page | item | href, newTab?, all?, items?,
- * children? }. Items can have one level of children. Whether a page exists needs the routes: the
- * templates warn about that (header.js linkOf). "logo" is an image path, "logoSize" a step
- * (logo-size.js); "cta" is { show?, label?, page | item | href, newTab? } — a button at the end of the menu;
- * "socialIcons" true shows site.json "social" as icons after it (shell/header.js). With no links
- * to show, routeChecks warns (it sees site.json too).
- */
 function checkHeader(d) {
   const out = [
     ...unknownKeyProblems(d, HEADER_KEYS, 'header.json key'),
@@ -243,11 +217,8 @@ function checkHeader(d) {
           `"socialIcons" must be true or false (site.json "social" as icons after the menu's CTA), not ${typeOf(d.socialIcons)}`,
         ]),
   ];
-  // its role colors (left out: the site's); the header's background options come later
   out.push(...roleColorsProblems(d.roleColorsName));
-  // its height in grid rows (the Header's Style tab: header-rows.js); left out, the theme's
   out.push(...checkHeaderRows(d));
-  // where its menu sits in it (moved in the editor like a widget: header-menu.js)
   out.push(...checkMenu(d));
   const stray = new Set();
   if (isObject(d.cta)) {
@@ -262,14 +233,21 @@ function checkHeader(d) {
     if (!isObject(item)) return out.push(`${where} must be an object`);
     const name = `${where}${typeof item.id === 'string' ? ` (${item.id})` : ''}`;
     const bad = (msg) => out.push(`${name}: ${msg}`);
-    // its label and "all" are the language's (content/<lang>/header.json "labels" by "id")
     const ITEM_KEYS = ['id', 'label', 'page', 'item', 'href', 'newTab', 'all', 'items', 'children'];
     const unknown = isObject(item) ? Object.keys(item).filter((k) => !ITEM_KEYS.includes(k)) : [];
     out.push(...unknownKeyProblems(item, ITEM_KEYS, 'header item key').map((p) => `${name}: ${p}`));
     if (item.label !== undefined) stray.add('label');
     if (item.all !== undefined) stray.add('all');
     if (item.id !== undefined && !isId(item.id, 'mn')) bad(`"id" must be ${idWant('mn', item.id)}`);
-    const link = linkProblem(item, ['id', 'label', 'newTab', 'all', 'items', 'children', ...unknown]);
+    const link = linkProblem(item, [
+      'id',
+      'label',
+      'newTab',
+      'all',
+      'items',
+      'children',
+      ...unknown,
+    ]);
     if (link) bad(link);
     out.push(...optional(item, { all: 'string', items: 'string' }).map((p) => `${name}: ${p}`));
     if (item.children === undefined) return;
@@ -288,7 +266,6 @@ function checkHeader(d) {
   return out;
 }
 
-/** A language's header.json: { labels: { "<item id>" | "<item id>.all": text }, cta?: { label } }. */
 function checkLangHeader(d) {
   const out = [
     ...unknownKeyProblems(d, ['labels', 'cta'], 'header.json key of a language'),
@@ -305,7 +282,6 @@ function checkLangHeader(d) {
   return out;
 }
 
-/** A language's site.json: its texts (SITE_TEXT_KEYS), each a text. */
 function checkLangSite(d) {
   return [
     ...unknownKeyProblems(d, SITE_TEXT_KEYS, 'site.json key of a language'),
@@ -313,7 +289,6 @@ function checkLangSite(d) {
   ];
 }
 
-/** A language's routes.json: { slugs: { "<page id>": "about-us" } }. */
 function checkLangRoutes(d) {
   const rest = { ...d };
   delete rest.routes;
@@ -333,10 +308,6 @@ function checkLangRoutes(d) {
   return out;
 }
 
-/**
- * routes.json's redirects (src/render/redirects.js): a list of { from, to, status? }. Whether
- * `to` is a page needs the routes: the build warns about that.
- */
 function checkRedirects(d) {
   if (!Array.isArray(d)) return [`"redirects" must be a list (a JSON array), not ${typeOf(d)}`];
   const out = [];
@@ -359,7 +330,6 @@ function checkRedirects(d) {
 
 const PATH_PART = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|\[[a-z][a-z0-9-]*\])$/;
 
-/** routes.json's shape: { routes: { "/path/": "pag-…" | { page, source? } }, redirects? }. */
 function checkRoutes(d) {
   const out = [];
   for (const k of Object.keys(d))
@@ -397,20 +367,6 @@ function checkRoutes(d) {
   return out;
 }
 
-/**
- * The checks across routes.json and the page files (`files`: every content file by path):
- * { problems, warnings }. A route to a missing page, one page on two routes, a [param] route's
- * source that isn't there, "main" or "ownPage" on the wrong page are problems (`complete`, the
- * content check: also a site with no "/" or "/404/" route); a page with no route is a warning
- * (a draft). Also header.json "socialIcons" on with no site.json "social" link: a warning.
- * elsewhere: the page ids another language folder holds; a route to one of them is that
- * language's page (not translated here yet), no problem.
- */
-/**
- * The menu's items and the default language's labels (`ewcms check`): a menu item of the shared
- * header.json with no "id", or whose id has no label in the language's header.json, would be an
- * empty link: a problem.
- */
 export function menuLabelProblems(files) {
   const items = Array.isArray(files?.[HEADER]?.header) ? files[HEADER].header : [];
   const labels = isObject(files?.[LANG_HEADER]?.labels) ? files[LANG_HEADER].labels : {};
@@ -424,7 +380,10 @@ export function menuLabelProblems(files) {
       );
     else if (typeof item.id === 'string' && seen.has(item.id))
       out.push(`${contentPath(HEADER)}: ${where}: "${item.id}" is used twice`);
-    else if (typeof item.id === 'string' && !(typeof labels[item.id] === 'string' && labels[item.id].trim()))
+    else if (
+      typeof item.id === 'string' &&
+      !(typeof labels[item.id] === 'string' && labels[item.id].trim())
+    )
       out.push(
         `${contentPath(LANG_HEADER)}: no label for menu item ${item.id} (${where} of ${contentPath(HEADER)}): add "labels": { "${item.id}": "…" }`,
       );
@@ -477,8 +436,6 @@ export function routeChecks(files, { complete = false, elsewhere = new Set() } =
   for (const f of pageFiles)
     if (files[f]?.id !== pidOfFile(f))
       problems.push(`${contentPath(f)}: "id" must be "${pidOfFile(f)}", its file's name`);
-  // `ewcms check` (complete): a site needs its home page and its 404 page; the editor and the
-  // build go on without them (a new site is built up page by page)
   if (complete && pageFiles.length)
     for (const [path, what] of [
       ['/', 'the home page'],
@@ -510,11 +467,6 @@ function checkAnimations(d) {
   return out;
 }
 
-/**
- * images.json, the one image library: { alt?, credit?: { name, url?, source?, license? },
- * focal?: { x, y } (0–100, where to keep in view when cropped), and for R2 images
- * srcset: [{ key, w }], width, height, ... } per image. Content refers to images by path only.
- */
 function checkImages(d) {
   return Object.entries(d).flatMap(([k, v]) => {
     if (!isObject(v)) return [`image "${k}" must be an object`];
@@ -531,8 +483,11 @@ function checkImages(d) {
       )
     )
       out.push(`image "${k}": "credit" must be { "name", "url"?, "source"?, "license"? } (texts)`);
-    // the credit's source is the carousel credit line's link
-    else if (typeof v.credit?.source === 'string' && v.credit.source && !isSafeHref(v.credit.source))
+    else if (
+      typeof v.credit?.source === 'string' &&
+      v.credit.source &&
+      !isSafeHref(v.credit.source)
+    )
       out.push(`image "${k}": credit "source": ${UNSAFE_HREF}`);
     const pct = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
     if (v.focal !== undefined && !(isObject(v.focal) && pct(v.focal.x) && pct(v.focal.y)))
@@ -543,10 +498,6 @@ function checkImages(d) {
   });
 }
 
-/**
- * A language's header.json "labels" key that is not a menu item id (or "<id>.all" of one):
- * the label has nothing to name. `files` includes the shared header.json and that language's.
- */
 export function labelIdProblems(files) {
   const ids = new Set();
   const walk = (item) => {
@@ -567,10 +518,6 @@ export function labelIdProblems(files) {
   });
 }
 
-/**
- * Codes in site.json `languages` whose folder is missing. `hasFolder(code)` is the caller's
- * look at content/<code>/. Invalid entries are checkSite's problem, not this one's.
- */
 export function listedFolderProblems(languages, hasFolder) {
   if (!Array.isArray(languages)) return [];
   const codes = [
@@ -591,10 +538,8 @@ const pageIdsOf = (files) =>
     .filter(Boolean)
     .sort();
 
-/** pages/, sources/<id>.json and synced sections: the files a language folder can be alone in. */
 const pairedFile = (file) => !!(pidOfFile(file) || sourceIdOf(file) || syncedIdOf(file));
 
-/** Section ids and widget ids, in order: footers of one site share this shape. */
 function footerShape(files) {
   const sections = files?.['footer.json']?.sections;
   if (!Array.isArray(sections)) return null;
@@ -611,10 +556,6 @@ const firstFive = (ids) => {
   return ids.length > 5 ? `${shown} and ${ids.length - 5} more` : shown;
 };
 
-/**
- * A hand-written internal page href in a non-default language that skips /<lang>/.
- * Assets (/media/, a path ending in a file name) are not pages.
- */
 function missingPrefix(href, lang) {
   if (typeof href !== 'string') return false;
   const s = href.trim();
@@ -637,25 +578,17 @@ function hrefsIn(value, file, out) {
   }
 }
 
-/**
- * Cross-language warnings, one line per language that has the gap (#164). `langs` is
- * [{ lang, rel, files }], the default language first. `routes` is the shared routes.json.
- *   pages not translated (the first 5)
- *   a page, source or synced section present in only one folder
- *   footer section and widget ids that differ from the default language
- *   a non-default page file with no route
- *   a hand-written internal href in a non-default language missing /<lang>/
- */
 export function languageFolderWarnings(langs, routes) {
   const out = [];
   if (!Array.isArray(langs) || langs.length < 2) return out;
   const idsOf = langs.map((l) => new Set(pageIdsOf(l.files)));
   langs.forEach((lang, i) => {
-    const missing = [...new Set(langs.flatMap((other, j) => (j === i ? [] : pageIdsOf(other.files))))]
+    const missing = [
+      ...new Set(langs.flatMap((other, j) => (j === i ? [] : pageIdsOf(other.files)))),
+    ]
       .filter((id) => !idsOf[i].has(id))
       .sort();
-    if (missing.length)
-      out.push(`${lang.rel}: pages not translated: ${firstFive(missing)}`);
+    if (missing.length) out.push(`${lang.rel}: pages not translated: ${firstFive(missing)}`);
   });
   const counts = new Map();
   for (const lang of langs)
@@ -672,9 +605,7 @@ export function languageFolderWarnings(langs, routes) {
     for (const lang of langs.slice(1)) {
       const shape = footerShape(lang.files);
       if (shape !== null && shape !== base)
-        out.push(
-          `${lang.rel}: footer section and widget ids differ from the default language`,
-        );
+        out.push(`${lang.rel}: footer section and widget ids differ from the default language`);
     }
   const routed = new Set();
   if (isObject(routes?.routes))

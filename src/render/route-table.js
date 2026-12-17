@@ -1,25 +1,15 @@
-/**
- * content/routes.json: every URL of the site, to a page id (docs/pages-and-urls.md).
- *   { "version": 1,
- *     "routes": { "/": "pag-boha", "/people/[person]/": { "page": "pag-gk6t", "source": "people" } },
- *     "redirects": [{ "from": "/old/", "to": "/new/", "status": 302 }] }
- * A route's key is its path as the code names pages: "/" -> "home", "/people/[person]/" ->
- * "people/[person]", the page's slug (files.js pathOfId is the way back).
- */
 import { isObject } from './is.js';
 
 export const ROUTES = 'routes.json';
 
 export const keyOfPath = (path) => (path === '/' ? 'home' : path.slice(1, -1));
 
-/** A route's value as { page, source? } ("pag-…" alone is { page }). */
 export const routeOf = (value) =>
   typeof value === 'string' ? { page: value } : isObject(value) ? value : {};
 
 const EMPTY = Object.freeze({ pages: [], redirects: [], pidOf: new Map(), keyOf: new Map() });
 const memo = new WeakMap();
 
-/** { pages: [{ path, key, pid, source? }], redirects, pidOf: key -> pid, keyOf: pid -> key }. */
 export function routeTable(data) {
   if (!isObject(data)) return EMPTY;
   if (memo.has(data)) return memo.get(data);
@@ -41,12 +31,10 @@ export function routeTable(data) {
   return table;
 }
 
-/** The table of content files ({ "routes.json": … }) or of render content (its `routing`). */
 export const tableOf = (at) => routeTable(at?.[ROUTES] ?? at?.routing);
 
 export const routeByKey = (at, key) => tableOf(at).pages.find((r) => r.key === key);
 
-/** routes.json data with its page routes ([{ path, pid, source? }]) and/or redirects replaced. */
 export function withRoutes(data, { pages, redirects } = {}) {
   const base = isObject(data) ? data : {};
   return {

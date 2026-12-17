@@ -1,26 +1,3 @@
-/**
- * A page's backdrop: images behind its sections, one after another, as the page scrolls.
- *
- *   "backdrop": {
- *     "images": ["places/kasteel-de-haar/02.jpg", ...],   media/ paths or R2 keys, in order
- *     "effect": "scroll" | "fade",                        default "scroll"
- *     "direction": "vertical" | "horizontal",             scroll only, default "vertical"
- *     "through": "none" | "black",                        fade only, default "black"
- *     "parallax": true, "scrub": true,                    fade only, default false
- *     "shade": 0.3,                                       the dim over the images, 0 to 0.8, default 0.45
- *     "enabled": false                                    the editor's switch, default true
- *   }
- *
- * The first image shows at the top of the page and the last stays to its end: scroll moves a
- * strip of them by its length less one screen (the last fully in view at the end); fade gives
- * each an equal share of the page and crossfades between them (directly, or through black),
- * tied to the scroll (scrub) or as a short timed fade at each point. Parallax: a slow zoom and
- * drift. Rendered as a fixed layer under the sections (src/client/modules/backdrop.js); the
- * sections have no background of their own, so they show it.
- *
- * Defaults are left out on save (BACKDROP_DEFAULTS, src/render/defaults.js), and so are the
- * other effect's options and a backdrop without images (tidyBackdrop).
- */
 import { esc, html, img } from './helpers.js';
 import { isObject } from './is.js';
 
@@ -36,15 +13,12 @@ export const BACKDROP_DEFAULTS = {
   shade: 0.45,
   enabled: true,
 };
-/** The id the editor renders the page's backdrop by (preview-sections.js). */
 export const BACKDROP = '__backdrop';
 
 export const SHADE_MAX = 0.8;
-// an effect's own options: the other's are left out
 const OWN = { scroll: ['direction'], fade: ['through', 'parallax', 'scrub'] };
 const KEYS = ['images', ...Object.keys(BACKDROP_DEFAULTS)];
 
-/** A backdrop with every value filled in (defaults), or null: none, off, or no images. */
 export function backdropOf(b) {
   if (!isObject(b)) return null;
   const images = Array.isArray(b.images) ? b.images.filter((p) => typeof p === 'string' && p) : [];
@@ -52,7 +26,6 @@ export function backdropOf(b) {
   return v.enabled === false || !images.length ? null : v;
 }
 
-/** Problems of a page's "backdrop": ['backdrop: "effect" must be scroll or fade']. */
 export function checkBackdrop(b) {
   if (b === undefined) return [];
   if (!isObject(b)) return ['"backdrop" must be an object { images, effect, ... }'];
@@ -81,10 +54,6 @@ export function checkBackdrop(b) {
   return out;
 }
 
-/**
- * A backdrop tidied for saving, in place on `page`: its defaults and the other effect's
- * options left out; none at all without images. found(message) for each default left out.
- */
 export function tidyBackdrop(page, found = () => {}) {
   const b = page?.backdrop;
   if (!isObject(b)) return;
@@ -103,12 +72,6 @@ export function tidyBackdrop(page, found = () => {}) {
     }
 }
 
-/**
- * The backdrop's HTML: a fixed layer (rendered in the view; main.js moves it into #backdrop) with its images,
- * cover and centred, and its settings for the script. '' without one. The first image loads
- * first (eager, high priority), the next eagerly too, the rest lazily (the script loads them
- * once the page is idle).
- */
 export function renderBackdrop(ctx, b) {
   const v = backdropOf(b);
   if (!v) return '';

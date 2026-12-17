@@ -1,10 +1,3 @@
-/**
- * The editor preview's HTML of some sections of a page, by section id: the same renderSection
- * the dev server's pages use, run in the editor itself (no server round trip). `content` is the
- * site's content with the editor's edits (src/editor/lib/preview-content.js); `data` the edited
- * file's own data. The id BACKDROP is the page's backdrop ('' without one, ./backdrop.js).
- * { html } or { error }.
- */
 import { withEditable } from './helpers.js';
 import { renderSection } from './layout/index.js';
 import { docKindOf, docOf, pageFile } from './files.js';
@@ -15,7 +8,6 @@ import { syncedOfPath, syncedPreview } from './synced-preview.js';
 import { isTypeSpecimen, typeSpecimen } from './layout/type-specimen.js';
 import { templateOfPath, templatePreview } from '../widgets/list/template-preview.js';
 
-/** What a page's widgets render with. */
 export function contextOf(route, content, unbuilt = false) {
   const routes = getRoutes(content, { unbuilt });
   return { ...content, route, routes, curtains: curtainOverrides(routes) };
@@ -60,6 +52,7 @@ export function previewSections(content, { path, file, data, ids } = {}) {
     return { html: sectionsOf(preview.route, preview.content, ids, file, data) };
   }
   const route = getRoutes(content, { unbuilt: true }).find((r) => r.path === path);
-  if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id, content) !== file)) return notHere;
+  if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id, content) !== file))
+    return notHere;
   return { html: sectionsOf(route, content, ids, file) };
 }

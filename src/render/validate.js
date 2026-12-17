@@ -1,14 +1,3 @@
-/**
- * Content checks, shared by the build, the dev server and the editor's Save (Node and browser).
- * Light on purpose: only the shapes the templates and the client rely on, so one bad value
- * gives a clear error naming the file instead of a broken site.
- *
- *   parseContent(text, file)   JSON.parse, with "content/<file>: invalid JSON … (line L, column C)"
- *   checkContent(file, data)   a list of problems ([] when fine), e.g. "footer must be an object"
- *
- * A source's items against its schema (required properties, types, images) are checked by
- * checkItems (src/render/schemas.js): that needs the schema and the images, not one file.
- */
 import { storedDefaults } from './defaults.js';
 import {
   ANIMATIONS,
@@ -100,10 +89,6 @@ export {
   checkItemTemplate,
 };
 
-/**
- * JSON.parse with the file and the line and column of the mistake in the error. The mistake is
- * found by json-error.js, not read from the engine's message (Node and Bun word it differently).
- */
 export function parseContent(text, file) {
   try {
     return JSON.parse(text);
@@ -114,7 +99,6 @@ export function parseContent(text, file) {
   }
 }
 
-/** A page's search and share meta (src/render/seo.js). */
 function checkMeta(meta) {
   if (!isObject(meta)) return [];
   return [
@@ -125,7 +109,6 @@ function checkMeta(meta) {
       canonical: 'string',
       noindex: 'boolean',
     }).map((p) => `meta: ${p}`),
-    // a path or URL (docs/seo.md): anything else would be glued onto the site URL
     ...(typeof meta.canonical === 'string' &&
     meta.canonical &&
     !/^(\/(?!\/)|https:\/\/)/.test(meta.canonical)
@@ -134,10 +117,6 @@ function checkMeta(meta) {
   ];
 }
 
-/**
- * A document (src/render/files.js docKindOf): its sections, and what its file has: a page its
- * "kind": "page", id, meta, backdrop, transition and main; the footer only sections (no "kind").
- */
 function checkDoc(file, d) {
   const kind = docKindOf(file);
   const out = optional(d, { sections: 'array' });
@@ -164,7 +143,6 @@ function checkDoc(file, d) {
         'ownPage',
         'palette',
         'sections',
-        // refused with their own message
         'customCode',
         'grid',
       ],
@@ -177,13 +155,9 @@ function checkDoc(file, d) {
     out.push(
       '"customCode" must be left out: Custom code is site-wide (Site settings, content/site.json), not per page. Remove "customCode".',
     );
-  // its own palette (the page's Style tab: colors.js pagePaletteOf); left out, the site's
   out.push(...checkPagePalette(d.palette));
-  // its stable id: what links point at (its folder, the URL, can change)
   if (!isId(d.id, 'pag')) out.push(`"id" must be ${idWant('pag', d.id)}`);
-  // the grid is always COLS (120) columns: not stored
   if (d.grid !== undefined) out.push(`"grid" must be left out: the page grid is always ${COLS}`);
-  // its page transition: none (the site's curtain) or { curtain: "off" } (no curtain)
   const t = d.transition;
   if (t !== undefined && !(isObject(t) && t.curtain === 'off' && Object.keys(t).length === 1))
     out.push('"transition" must be { "curtain": "off" } or left out (the site\'s curtain)');
@@ -194,10 +168,6 @@ function checkDoc(file, d) {
   return [...out, ...checkSections(d.sections)];
 }
 
-/**
- * A synced section's file (content/en/synced/sy-….json, files.js): { kind: "synced", name,
- * sections: [ exactly one section ] }, the section checked as a page's (it can't be a reference).
- */
 function checkSynced(d) {
   const out = [];
   if (d.kind !== 'synced') out.push('"kind" must be "synced"');
@@ -213,10 +183,6 @@ function checkSynced(d) {
   return [...out, ...checkSections(d.sections)];
 }
 
-/**
- * A page's reference to a synced section: { id, synced, enabled? } and nothing else (a synced
- * section has no per-page changes but its place and Hide / Show: anything else means Detach).
- */
 function checkSyncedRef(s, at) {
   const where = `section ${at + 1}`;
   const out = [];
@@ -232,11 +198,6 @@ function checkSyncedRef(s, at) {
   return out;
 }
 
-/**
- * The references to synced sections that point at none (`files`: every content file by path, as
- * the store and readContentDir have them): "<page file>: section N: synced section "sy-…" does not
- * exist". The one check that needs more than one file.
- */
 export function syncedRefProblems(files) {
   const out = [];
   for (const [file, d] of Object.entries(files || {})) {
@@ -251,12 +212,6 @@ export function syncedRefProblems(files) {
   return out;
 }
 
-/**
- * Ids and anchors across the files one published page is made of: the page's own, its synced
- * sections' and the footer's are one HTML document, so a widget id or a section name (its #anchor)
- * used in two of them clashes (the build only warns for the anchor). Within one file the checks
- * of its own sections say it. `files`: every content file by path. Messages name the second file.
- */
 export function idClashes(files) {
   const out = [];
   const told = new Set();
@@ -264,7 +219,6 @@ export function idClashes(files) {
   const footer = files?.[FOOTER];
   for (const [file, page] of Object.entries(files || {})) {
     if (docKindOf(file) !== 'page' || !Array.isArray(page?.sections)) continue;
-    // [file, its ids, its anchors]: the page, then each synced section it shows, then the footer
     const parts = [[file, [], []]];
     const add = (part, s, own) => {
       if (own && s?.id) part[1].push(s.id);
@@ -288,7 +242,7 @@ export function idClashes(files) {
       parts.push([FOOTER, [], []]);
       for (const s of footer.sections) add(parts.at(-1), s, true);
     }
-    const seen = [new Map(), new Map()]; // id -> file, anchor -> file
+    const seen = [new Map(), new Map()];
     for (const part of parts)
       [part[1], part[2]].forEach((list, k) => {
         for (const value of new Set(list)) {
@@ -312,7 +266,6 @@ export function idClashes(files) {
 
 const STORED_ID = /^(pag|sec|wdg|tpl|sy|mn)-[a-z0-9]+$/;
 
-/** Every stored id (an "id" key with a pag-/sec-/wdg-/tpl-/sy-/mn- prefix) anywhere in a file. */
 function storedIds(value, out = new Set()) {
   if (Array.isArray(value)) for (const v of value) storedIds(v, out);
   else if (value && typeof value === 'object') {
@@ -322,12 +275,6 @@ function storedIds(value, out = new Set()) {
   return out;
 }
 
-/**
- * Ids across every file of one language (#176): a page, section, widget, template, synced section
- * or menu item id names one thing in the language's pages, footer, header, templates and synced
- * sections, so the editor's `form=<id>` finds it. `files` is one language's files, so the same id
- * in another language folder (a translation, #164) is no clash. Ids `skip` names are told already.
- */
 function languageIdClashes(files, skip = new Set()) {
   const out = [];
   const first = new Map();
@@ -347,7 +294,6 @@ function languageIdClashes(files, skip = new Set()) {
   return out;
 }
 
-/** The pages (their files) that show synced section `id`, sorted. */
 export const syncedUsers = (files, id) =>
   Object.keys(files || {})
     .filter(
@@ -355,14 +301,12 @@ export const syncedUsers = (files, id) =>
     )
     .sort();
 
-/** A document's sections: each one, their names, links and ids. */
 function checkSections(sections) {
   const out = [];
   if (!Array.isArray(sections)) return out;
   out.push(
     ...sections.flatMap((s, at) => (isSyncedRef(s) ? checkSyncedRef(s, at) : checkSection(s, at))),
   );
-  // the same synced section twice on one page: its widget ids and anchor would clash
   const shown = new Set();
   sections.forEach((s, at) => {
     if (!isSyncedRef(s)) return;
@@ -370,9 +314,7 @@ function checkSections(sections) {
       out.push(`section ${at + 1}: synced section "${s.synced}" is on this page twice`);
     shown.add(s.synced);
   });
-  // names: their anchors (ids) unique on the page, and ids at all
   nameProblems(sections).forEach((p, at) => p && out.push(`section ${at + 1}: "name" ${p}`));
-  // links: within their section, to a widget that is there, no loops (layout/links.js)
   const all = new Set(
     sections.flatMap((s) =>
       Array.isArray(s?.widgets) ? s.widgets.map((widget) => widget?.id) : [],
@@ -392,7 +334,7 @@ function checkSections(sections) {
   return out;
 }
 
-const CONFIG_TYPES = { boolean: 'boolean', number: 'number' }; // the other config types are strings
+const CONFIG_TYPES = { boolean: 'boolean', number: 'number' };
 function checkSection(s, at) {
   const where = `section ${at + 1}`;
   if (!isObject(s)) return [`${where} must be an object`];
@@ -401,7 +343,6 @@ function checkSection(s, at) {
   if (!isId(s.id, 'sec')) bad('id', idWant('sec', s.id));
   if (s.height !== undefined && !HEIGHTS.includes(s.height))
     bad('height', `one of ${HEIGHTS.join(', ')}`);
-  // custom: its minimum rows (only there)
   const min = s.rows?.min;
   if (s.rows !== undefined && (!isObject(s.rows) || Object.keys(s.rows).some((k) => k !== 'min')))
     bad('rows', "an object { min } (a custom height's rows)");
@@ -411,7 +352,6 @@ function checkSection(s, at) {
     bad('rows.min', `a whole number of rows from 1 to ${MAX_MIN_ROWS}`);
   else if (s.rows !== undefined && s.height !== 'custom')
     bad('rows', 'left out unless the height is custom');
-  // phones: a height of its own and, custom there, its rows
   if (s.phone !== undefined) {
     const { rows, height, ...rest } = isObject(s.phone) ? s.phone : { x: 1 };
     const minRows = rows?.min;
@@ -457,7 +397,6 @@ function checkSection(s, at) {
     ).map((p) => `${where}: ${p}`),
   );
   if (!Array.isArray(s.widgets)) return [...out, `${where}: "widgets" must be a list`];
-  // a negative layer (the editor's Send to back) sits under the section's background layer
   if (backgroundOf(s))
     s.widgets.forEach((w, j) => {
       if (Number.isInteger(w?.layer) && w.layer < 0)
@@ -465,7 +404,6 @@ function checkSection(s, at) {
           `${where}, widget ${j + 1}: "layer" ${w.layer} puts the widget behind the section's background: use 0 or more`,
         );
     });
-  // widgets on the same cells: allowed (layers, a negative gap), so only a warning
   for (const o of overlaps(s.widgets))
     warnings.push(
       `${where}: widgets "${o.a}" and "${o.b}" overlap on the ${o.grid} grid (${span('row', o.rows)}, ${span('column', o.cols)}): move one, or link one under the other`,
@@ -476,11 +414,9 @@ function checkSection(s, at) {
   ];
 }
 
-/** "rows 1–4", or "row 3" for one. */
 const span = (name, [first, last]) =>
   first === last ? `${name} ${first}` : `${name}s ${first}–${last}`;
 
-/** Does a property segment's default fit its setting's bind type (propertyTypeOf)? */
 const defaultFits = (d, type) =>
   type === 'images'
     ? Array.isArray(d) && d.every((x) => typeof x === 'string')
@@ -490,7 +426,6 @@ const defaultFits = (d, type) =>
 
 const IMAGE_VALUE = 'an image path or URL without quotes, spaces or "<"';
 
-/** A widget's "source" (layout/source.js) against its type: list widgets All, others Item. */
 function sourceProblems(src, t) {
   const SHAPE =
     '"source" must be { "mode": "item", "from", "id" }, { "mode": "all", "from" } or { "mode": "url", "where" } (its list: the route\'s source)';
@@ -528,7 +463,6 @@ function sourceProblems(src, t) {
 }
 
 export const contentWarnings = () => [...warnings];
-/** The last checkContent's problems that only `ewcms check` refuses (check-helpers.js checkProblems). */
 export const checkOnlyProblems = () => [...checkProblems];
 function checkWidget(widget, where) {
   if (!isObject(widget)) return [`${where} must be an object`];
@@ -540,20 +474,18 @@ function checkWidget(widget, where) {
   if (!isId(widget.id, 'wdg')) bad('id', idWant('wdg', widget.id));
   out.push(...gridProblems(widget).map((p) => `${name}: ${p}`));
   out.push(...widgetKeyProblems(widget).map((p) => `${name}: ${p}`));
-  // a setting's own check of its value (its declaration's check(value); the Hero's images)
   for (const f of t?.settings || [])
     if (f?.check) out.push(...f.check(widget[f.key]).map((p) => `${name}: ${p}`));
   if (widget.motion !== undefined)
     out.push(...checkMotion(widget.motion).map((p) => `${name}: ${p}`));
   if (!t) {
-    unknownType(name, widget.type); // the render skips it: only the check refuses it
+    unknownType(name, widget.type);
     return out;
   }
   checkOnly(name, [...unfinishedProblems(widget), ...(t.unfinished?.(widget) || [])]);
   if (widget.item !== undefined) bad('item', 'left out: its "source" says which item');
   if (widget.source !== undefined)
     out.push(...sourceProblems(widget.source, t).map((p) => `${name}: ${p}`));
-  // a value can show the item's properties, as segments (../layout/segments.js): [{ t } | { property, format? }]
   const segmentsShape = (key, v, type) => {
     v.forEach((p, k) => {
       const extra = Object.keys(p).filter((x) =>
@@ -579,8 +511,6 @@ function checkWidget(widget, where) {
         'one property ([{ "property": "<name>" }]): only a text can mix text and properties',
       );
   };
-  // the old { "bind": "<name>", "format" } (before segments) and segments' old { "field" }: the
-  // new shape instead
   const oldBind = (v, key) => {
     if (isObject(v) && typeof v.bind === 'string') {
       bad(
@@ -628,15 +558,13 @@ function checkWidget(widget, where) {
             segmentsShape(`${f.key}.${i}.${k}`, sv, FORMAT_TYPES.includes(type) ? type : null);
           else if (type === 'link' && sv !== undefined && linkProblem(sv))
             bad(`${f.key}.${i}.${k}`, linkProblem(sv));
-          // an image value is written into <img src/srcset>, like a source item's image
           else if (type === 'image' && typeof sv === 'string' && unsafeImageValue(sv))
             bad(`${f.key}.${i}.${k}`, IMAGE_VALUE);
         }),
       );
-    if (f.type === 'rich') continue; // a Text widget's body: its type's check (../text.js)
+    if (f.type === 'rich') continue;
     if (!f.list) {
       if (typeof v !== storedAs(f.type)) bad(f.key, `a ${storedAs(f.type)}`);
-      // an image value is written into <img src/srcset>, like a source item's image
       else if (f.type === 'image' && unsafeImageValue(v)) bad(f.key, IMAGE_VALUE);
     } else if (!Array.isArray(v)) bad(f.key, 'a list');
     else if (
@@ -649,20 +577,17 @@ function checkWidget(widget, where) {
   if (widget.config === undefined) return out;
   if (!isObject(widget.config)) return [...out, `${name}: "config" must be an object`];
   const { missing } = widget.config;
-  // every widget: Hide (default) | Show empty (./layout/missing.js); omitted means Hide
   if (missing !== undefined && missing !== 'hide' && missing !== 'show')
     bad('config.missing', '"hide" or "show"');
   const np = needsProblem(widget.config.needs);
   if (np) bad('config.needs', np);
   for (const c of t.config || []) {
-    // its phone value (per layout: the editor's phone view), under its own key
     const pv = c.phone ? widget.config[c.phone.key] : undefined;
     if (pv !== undefined && !c.phone.options.some(([o]) => o === pv))
       bad(`config.${c.phone.key}`, `one of ${c.phone.options.map(([o]) => o).join(', ')}`);
     const v = widget.config[c.key];
     if (v === undefined || (c.empty && v === '') || isSegments(v) || old.has(`config.${c.key}`))
       continue;
-    // a list in config (List custom items): shape is the type's check(), not a string
     if (c.list) continue;
     if (c.type === 'link') {
       const p = linkProblem(v, c.newTab ? ['newTab'] : []);
@@ -671,18 +596,12 @@ function checkWidget(widget, where) {
     }
     if (typeof v !== (CONFIG_TYPES[c.type] || 'string'))
       bad(`config.${c.key}`, `a ${CONFIG_TYPES[c.type] || 'string'}`);
-    // `also`: values a setting takes besides its options (a List's site templates, "tpl-…")
     else if (c.options && !c.options.some(([o]) => o === v) && !c.also?.(v))
       bad(`config.${c.key}`, `one of ${c.options.map(([o]) => o).join(', ')}`);
   }
   return out;
 }
 
-/**
- * Problems with one content file's data, [] when it's fine. file: "site.json", …
- * Every file is an object with "version": 1 (VERSION, src/render/files.js) first; a source's
- * list is its "items", images.json's map "images".
- */
 export function checkContent(file, data) {
   warnings.length = 0;
   checkProblems.length = 0;
@@ -716,7 +635,6 @@ function checkRest(file, d) {
   if (file === LANG_SITE) return checkLangSite(d);
   if (file === LANG_ROUTES) return checkLangRoutes(d);
   if (file === STRINGS) {
-    // the groups of UI text (src/render/strings.js CORE_STRINGS): objects of strings
     return optional(d, Object.fromEntries(Object.keys(CORE_STRINGS).map((g) => [g, 'object'])));
   }
   if (file === IMAGES)
@@ -726,7 +644,6 @@ function checkRest(file, d) {
   return [];
 }
 
-/** Keys starting with "_" (comments), anywhere in the data: their paths. */
 function commentKeys(v, at = '') {
   if (Array.isArray(v)) return v.flatMap((x, i) => commentKeys(x, `${at}${at ? '.' : ''}${i}`));
   if (!isObject(v)) return [];
@@ -736,7 +653,6 @@ function commentKeys(v, at = '') {
   });
 }
 
-/** Throws "content/<file>: <problems>" when the data doesn't fit. */
 export function assertContent(file, data) {
   const problems = checkContent(file, data);
   if (problems.length) throw new Error(`${contentPath(file)}: ${problems.join('; ')}`);

@@ -1,17 +1,9 @@
-/**
- * Rich text: the Text widget's body (src/widgets/text/index.js), a list of lines, each in one
- * text style, its text a list of runs: { t, marks?, link? } or { property, format? }. A line can
- * be a list item ("list") or fill the widget's width ("fit"). The body format, list lines and
- * fit: docs/widgets.md (Text widget). The plain functions below keep a body normalised and are
- * shared with the editor (positions { line, at }).
- */
 import { esc } from './helpers.js';
 import { isObject } from './is.js';
 import { unknownKeyProblems } from './unknown-keys.js';
 import { NAME, TOKEN } from './layout/segments.js';
 import { linkProblem } from './hrefs.js';
 
-/** The styles a line can have, in the editor's picker order: [style, label, tag]. */
 export const LINE_STYLES = [
   ['title', 'Title', 'h1'],
   ['heading', 'Heading', 'h2'],
@@ -25,16 +17,12 @@ const STYLE_IDS = LINE_STYLES.map(([s]) => s);
 export const tagOf = (style) => LINE_STYLES.find(([s]) => s === style)?.[2] || 'p';
 export const styleLabel = (style) => LINE_STYLES.find(([s]) => s === style)?.[1] || style;
 export const MARKS = ['b', 'i'];
-/** A line's list kinds: a bulleted or a numbered list item. */
 export const LISTS = ['bullet', 'number'];
-/** The keys a line, a text run and a chip (property run) may have: what the renderer reads. */
 const LINE_KEYS = ['style', 'list', 'fit', 'text'];
 const TEXT_RUN_KEYS = ['t', 'marks', 'link'];
 const PROPERTY_RUN_KEYS = ['property', 'format'];
 const listOf = (line) => (LISTS.includes(line?.list) ? line.list : undefined);
-/** Is a line fitted to the widget's width ("fit": true, the toolbar's Full-width line)? */
 export const fitOf = (line) => line?.fit === true;
-/** A line's own keys (style, list, fit) with new text. */
 const withText = (line, text) => ({
   style: line.style,
   ...(listOf(line) ? { list: line.list } : {}),
@@ -44,13 +32,9 @@ const withText = (line, text) => ({
 
 const isText = (r) => isObject(r) && typeof r.t === 'string';
 const isProperty = (r) => isObject(r) && typeof r.property === 'string';
-/** A run's length in positions: its text's, a chip's 1. */
 export const runLength = (r) => (isText(r) ? r.t.length : 1);
 export const lineLength = (line) => (line?.text || []).reduce((n, r) => n + runLength(r), 0);
 
-// ---------------------------------------------------------------- shape
-
-/** Problems of a body (validate.js), each "body…: …". */
 export function checkBody(body, key = 'body') {
   if (!Array.isArray(body)) return [`"${key}" must be a list of lines [{ style, text: [runs] }]`];
   const out = [];
@@ -104,14 +88,12 @@ export function checkBody(body, key = 'body') {
   return out;
 }
 
-/** A body's plain text: its lines joined by "\n" (chips: fill(run) or ''). */
 export function plainText(body, fill = () => '') {
   return (Array.isArray(body) ? body : [])
     .map((l) => (l?.text || []).map((r) => (isText(r) ? r.t : (fill(r) ?? ''))).join(''))
     .join('\n');
 }
 
-/** The plain text of the body's first line of `style` (a page's title), or undefined. */
 export function lineText(body, style) {
   const line = (Array.isArray(body) ? body : []).find((l) => l?.style === style);
   if (!line || (line.text || []).some((r) => !isText(r))) return undefined;
@@ -123,7 +105,6 @@ export function lineText(body, style) {
   );
 }
 
-/** A body from plain text: one line per paragraph (a blank line between them). */
 export const bodyOf = (text, style = 'paragraph') =>
   String(text ?? '')
     .split(/\n\s*\n/)
@@ -131,28 +112,19 @@ export const bodyOf = (text, style = 'paragraph') =>
     .filter(Boolean)
     .map((p) => ({ style, text: [{ t: p }] }));
 
-// ---------------------------------------------------------------- render
-
 const sameLook = (a, b) =>
   isText(a) &&
   isText(b) &&
   JSON.stringify([...(a.marks || [])].sort()) === JSON.stringify([...(b.marks || [])].sort()) &&
   JSON.stringify(a.link ?? null) === JSON.stringify(b.link ?? null);
 
-/** What a new Text widget shows, in the editor only, until it has text (never stored). */
 export const PLACEHOLDER = 'Some text.';
 
-/** A body with no text at all: no line has a run with text or a property. */
 export const isBlankBody = (body) =>
   !(Array.isArray(body) ? body : []).some((l) =>
     (Array.isArray(l?.text) ? l.text : []).some((r) => isProperty(r) || (isText(r) && r.t !== '')),
   );
 
-/**
- * A body that is still the old default, stored as real text: one paragraph, "Some text.". New
- * Text widgets store no text (PLACEHOLDER is drawn, not saved), but those made before still do:
- * starting to edit one selects it, so typing replaces it.
- */
 export const isStoredPlaceholder = (body) =>
   Array.isArray(body) &&
   body.length === 1 &&
@@ -164,17 +136,6 @@ export const isStoredPlaceholder = (body) =>
   !body[0].text[0].marks?.length &&
   !body[0].text[0].link;
 
-/**
- * Render a body. opts:
- *   value(run)  a property run's value (text, '' when it has none)
- *   href(link)  a link's URL
- *   editing     chips show what they are ({name}) and can't be typed into
- *   attrs(i)    extra attributes of line i's element (data-anim)
- *   placeholder  the editor's hint for a body with no text (data-placeholder on its first line,
- *               drawn by the preview's CSS while the line is empty; never given on the site)
- *   known(name) is a property run's name a property or a source (the editor: an unknown one's chip
- *               is marked, data-unknown)
- */
 export function renderBody(
   body,
   {
@@ -188,7 +149,7 @@ export function renderBody(
 ) {
   const lines = Array.isArray(body) && body.length ? body : [{ style: 'paragraph', text: [] }];
   let out = '';
-  let open = ''; // the list being rendered (the site: its <ul> / <ol> still open)
+  let open = '';
   lines.forEach((line, i) => {
     const style = STYLE_IDS.includes(line?.style) ? line.style : 'paragraph';
     const list = listOf(line);
@@ -198,7 +159,6 @@ export function renderBody(
     const hint =
       i === 0 && placeholder && isBlankBody(body) ? ` data-placeholder="${esc(placeholder)}"` : '';
     const data = (list ? ` data-list="${list}"` : '') + (fitOf(line) ? ' data-fit' : '') + hint;
-    // an empty line keeps its height (and a caret) with a <br>
     const inner = `class="ts ts--${style}" data-line="${style}"${data}${attrs(i, style)}>${runs || '<br>'}`;
     if (editing || !list) {
       if (open) out += `</${open}>`;
@@ -225,8 +185,6 @@ function renderRun(r, { value, href, editing, known }) {
     if (marks.includes('i')) out = `<em>${out}</em>`;
     if (marks.includes('b')) out = `<strong>${out}</strong>`;
     if (r.link)
-      // the site: just its URL (made at build time); while edited, the link itself
-      // (data-ts-link: rich.js reads it back), never in the site's HTML
       out = editing
         ? `<a href="#" data-ts-link="${esc(JSON.stringify(r.link))}">${out}</a>`
         : `<a href="${esc(href(r.link))}">${out}</a>`;
@@ -236,7 +194,7 @@ function renderRun(r, { value, href, editing, known }) {
   if (isProperty(r)) {
     const parent = r.of === 'parent';
     const v = editing ? (parent ? `{parent: ${r.property}}` : `{${r.property}}`) : value(r);
-    if (!editing && v === '') return ''; // missing: nothing on the site
+    if (!editing && v === '') return '';
     const fmt = r.format ? ` data-format="${esc(r.format)}"` : '';
     const of = parent ? ' data-of="parent"' : '';
     const unknown = known && !parent && !known(r.property) ? ' data-unknown' : '';
@@ -245,11 +203,8 @@ function renderRun(r, { value, href, editing, known }) {
   return '';
 }
 
-// ---------------------------------------------------------------- model edits
-
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-/** Runs normalised: same-looking text runs merged, empty ones dropped. */
 export function tidyRuns(runs) {
   const out = [];
   for (const r of runs) {
@@ -266,7 +221,6 @@ export function tidyRuns(runs) {
   return out;
 }
 
-/** Line `i`'s runs split at `at`: [before, after]. */
 function splitRuns(runs, at) {
   const a = [];
   const b = [];
@@ -284,14 +238,9 @@ function splitRuns(runs, at) {
   return [a, b];
 }
 
-/** Positions in order (a before b). */
 const ordered = (a, b) =>
   a.line < b.line || (a.line === b.line && a.at <= b.at) ? [a, b] : [b, a];
 
-/**
- * fn(run) over the text runs between `from` and `to` (positions; a collapsed range: none),
- * the runs cut at its ends. Returns the new body.
- */
 function mapRange(body, from, to, fn) {
   const [s, e] = ordered(from, to);
   const out = clone(body);
@@ -309,7 +258,6 @@ function mapRange(body, from, to, fn) {
   return out;
 }
 
-/** The text runs of a range (for the toolbar: is it all bold?). */
 export function runsIn(body, from, to) {
   const [s, e] = ordered(from, to);
   const got = [];
@@ -317,13 +265,11 @@ export function runsIn(body, from, to) {
   return got;
 }
 
-/** Is every text of the range marked `mark`? (false for an empty range) */
 export function hasMark(body, from, to, mark) {
   const runs = runsIn(body, from, to);
   return runs.length > 0 && runs.every((r) => r.marks?.includes(mark));
 }
 
-/** Mark `mark` toggled over a range: all marked already: off, else on. */
 export function toggleMark(body, from, to, mark) {
   const on = !hasMark(body, from, to, mark);
   return mapRange(body, from, to, (r) => {
@@ -335,7 +281,6 @@ export function toggleMark(body, from, to, mark) {
   });
 }
 
-/** A link over a range (null: removed). */
 export function setLink(body, from, to, link) {
   return mapRange(body, from, to, (r) => {
     const { link: _, ...rest } = r; // eslint-disable-line no-unused-vars
@@ -343,17 +288,12 @@ export function setLink(body, from, to, link) {
   });
 }
 
-/** The link of a range's first text run, or null. */
 export const linkIn = (body, from, to) => runsIn(body, from, to).find((r) => r.link)?.link ?? null;
 
-/**
- * The whole link the caret `at` ({ line, at }) is in or at the edge of: { from, to } over its
- * runs (side by side, the same link), or null. The link box edits a link from a caret too.
- */
 export function linkRangeAt(body, at) {
   const runs = body?.[at?.line]?.text || [];
   const same = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
-  const spans = []; // [start, end, link] of each link, its runs joined
+  const spans = [];
   let n = 0;
   for (const r of runs) {
     const len = runLength(r);
@@ -369,14 +309,12 @@ export function linkRangeAt(body, at) {
   return hit ? { from: { line: at.line, at: hit[0] }, to: { line: at.line, at: hit[1] } } : null;
 }
 
-/** Line `i`'s style set (the whole line: a style is a paragraph's). */
 export function setStyle(body, i, style) {
   const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
   if (out[i] && STYLE_IDS.includes(style)) out[i].style = style;
   return out;
 }
 
-/** Line `i` fitted to the widget's width, or its style's size again (a toggle: Full-width line). */
 export function toggleFit(body, i) {
   const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
   if (!out[i]) return out;
@@ -385,7 +323,6 @@ export function toggleFit(body, i) {
   return out;
 }
 
-/** Lines `from`…`to` (positions) as `list` items; all of them that already: no list (a toggle). */
 export function toggleList(body, from, to, list) {
   const [s, e] = ordered(from, to);
   const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
@@ -398,17 +335,12 @@ export function toggleList(body, from, to, list) {
   return out;
 }
 
-/** Line `i` no list item any more (Backspace at its start). */
 export function unlist(body, i) {
   const out = clone(body);
   if (out[i]) delete out[i].list;
   return out;
 }
 
-/**
- * Typed "- " / "* " (a bullet) or "1. " (a number) at the start of a line that is no list
- * item: the line becomes one, the marker typed taken out. { body, at } or null.
- */
 export function autoList(body, pos) {
   const line = body[pos.line];
   if (!line || listOf(line) || !isText(line.text?.[0])) return null;
@@ -423,12 +355,7 @@ export function autoList(body, pos) {
   return { body: out, at: { line: pos.line, at: 0 } };
 }
 
-/**
- * A `}` just typed at `pos` closing `{name}` in a text run: that text a property chip (the same
- * run the + Property menu puts in). `{{` is a literal `{`: `{{name}` stays the text "{name}";
- * `}}` is a literal `}`: a `}` typed right after a `}` leaves one.
- * { body, at } (at: the caret after it), or null when it closes nothing.
- */
+// An odd "{" run before a name becomes a chip. Each pair is a literal "{". "}}" drops one "}".
 export function typedProperty(body, pos) {
   const line = body[pos.line];
   if (!line) return null;
@@ -473,7 +400,6 @@ export function typedProperty(body, pos) {
   return null;
 }
 
-/** A chip run (a property) put in at a position. */
 export function insertRun(body, pos, run) {
   const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
   const line = out[Math.min(pos.line, out.length - 1)];
@@ -482,15 +408,8 @@ export function insertRun(body, pos, run) {
   return out;
 }
 
-// Enter at the end of one of these starts body text (a Paragraph), not another of them
-const LEAD_STYLES = new Set(['title', 'heading', 'subheading', 'statement', 'label']);
+const PARAGRAPH_FOLLOWS = new Set(['title', 'heading', 'subheading', 'statement', 'label']);
 
-/**
- * Line `pos.line` split at `pos.at` (Enter): the new line after it. Mid-line both halves keep
- * the style; at the end of a title, heading, subheading, statement or label the new line is a
- * Paragraph (what follows a heading is text); after a paragraph or small text, the same.
- */
-/** A body kept to one line (a template Text): later lines' runs follow, a space between. */
 export function oneLineBody(body) {
   const lines = Array.isArray(body) && body.length ? body : [{ style: 'paragraph', text: [] }];
   if (lines.length <= 1) return lines;
@@ -504,7 +423,6 @@ export function splitLine(body, pos) {
   const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
   const line = out[pos.line];
   if (!line) return out;
-  // Enter in an empty list item ends the list: the line becomes a paragraph
   if (listOf(line) && !lineLength(line)) {
     delete line.list;
     return out;
@@ -512,8 +430,7 @@ export function splitLine(body, pos) {
   const [a, b] = splitRuns(line.text, pos.at);
   line.text = tidyRuns(a);
   const atEnd = !tidyRuns(b).length && tidyRuns(a).length > 0;
-  const style = atEnd && LEAD_STYLES.has(line.style) ? 'paragraph' : line.style;
-  // a list item's next line: the next item; a fitted line split mid-line: both halves fitted
+  const style = atEnd && PARAGRAPH_FOLLOWS.has(line.style) ? 'paragraph' : line.style;
   out.splice(pos.line + 1, 0, {
     style,
     ...(listOf(line) ? { list: line.list } : {}),
@@ -523,7 +440,6 @@ export function splitLine(body, pos) {
   return out;
 }
 
-/** Lines normalised (validate-clean): a style each, tidy runs. */
 export const tidyBody = (body) =>
   (Array.isArray(body) ? body : []).map((l) => ({
     style: STYLE_IDS.includes(l?.style) ? l.style : 'paragraph',
@@ -532,7 +448,6 @@ export const tidyBody = (body) =>
     text: tidyRuns(Array.isArray(l?.text) ? l.text : []),
   }));
 
-/** The range between two positions taken out (its lines joined): the new body. */
 export function deleteRange(body, from, to) {
   const [s, e] = ordered(from, to);
   const out = clone(body);
@@ -543,14 +458,6 @@ export function deleteRange(body, from, to) {
   return out;
 }
 
-/**
- * Text typed over a selection of several lines (Ctrl+A twice, a drag across lines): the lines
- * joined into one as deleteRange does, with `text` at the selection's start. A first line typed
- * over from its start takes the style of the first selected line that isn't a Label (a Label is
- * a small line over a title: typing over a whole text with one, everything became a Label, G3);
- * else it keeps its own. Returns { body, at } (the caret after the text), or null when the
- * selection is in one line (the browser's own typing does that).
- */
 export function typeOver(body, from, to, text) {
   const [s, e] = ordered(from, to);
   if (s.line === e.line || !body?.[s.line] || !body[e.line]) return null;
@@ -568,11 +475,6 @@ export function typeOver(body, from, to, text) {
   return { body: out, at: { line: s.line, at: s.at + text.length } };
 }
 
-/**
- * Pasted lines ([{ style, text }], pastedLines) put in over a selection: one line goes into
- * the caret's line; more each become their own line between its two halves (an empty half
- * goes). Returns { body, at } (at: the caret after them).
- */
 export function insertLines(body, from, to, lines) {
   const base = deleteRange(body.length ? body : [{ style: 'paragraph', text: [] }], from, to);
   const [s] = ordered(from, to);
@@ -598,10 +500,6 @@ export function insertLines(body, from, to, lines) {
   return { body: base, at: { line: last, at: lineLength(base[last]) } };
 }
 
-/**
- * Plain pasted text as lines: a blank line starts a new Paragraph line, a single newline is a
- * line break in it.
- */
 export function plainLines(text) {
   return String(text ?? '')
     .replace(/\r\n?/g, '\n')
@@ -620,7 +518,6 @@ const SKIP_TAGS = new Set(
   'SCRIPT STYLE META TITLE HEAD LINK NOSCRIPT TEMPLATE IFRAME OBJECT SVG IMG'.split(' '),
 );
 
-/** The link an editor <a data-ts-link> carries (renderRun: editing), or null. */
 export function ownLink(n) {
   let own;
   try {
@@ -631,22 +528,14 @@ export function ownLink(n) {
   return own && !linkProblem(own) ? own : null;
 }
 
-/**
- * Pasted HTML (a parsed DOM tree: any node with nodeType, tagName, childNodes, getAttribute,
- * style) as lines: every block (a paragraph, a heading, a list item, …) its own Paragraph
- * line, <br> a line break in it; only bold, italic and safe links kept (no styles, fonts,
- * colors or sizes). `safe(href)`: is the link allowed (hrefs.js isSafeHref).
- * A link copied from the editor (data-ts-link) is read as itself.
- */
 export function htmlLines(root, safe) {
   const lines = [];
   let cur = null;
   const pre = { on: 0 };
-  const lists = []; // the <ul> / <ol>s we are in
-  let item = null; // the list of the <li> we are in (a line closed in it is its item)
+  const lists = [];
+  let item = null;
   const close = () => {
     if (cur) {
-      // spaces at a line's edges and around its breaks go
       const runs = tidyRuns(cur);
       if (runs.length && isText(runs[0]))
         runs[0] = { ...runs[0], t: runs[0].t.replace(/^\s+/, '') };
@@ -672,10 +561,8 @@ export function htmlLines(root, safe) {
     if (n.nodeType === 3) {
       let t = String(n.textContent ?? n.nodeValue ?? '').replace(/\u00a0/g, ' ');
       if (!pre.on) t = t.replace(/\s+/g, ' ');
-      if (!cur && !t.trim()) return; // whitespace between blocks
+      if (!cur && !t.trim()) return;
       if (!pre.on) return void push(t, marks, link);
-      // kept newlines (<pre>, white-space: pre*, as a code editor or a text field copies):
-      // as plain text, a blank line a new line, a newline a break in it
       t.replace(/\r\n?/g, '\n')
         .split(/\n[ \t]*\n+/)
         .forEach((part, i) => {
@@ -702,19 +589,16 @@ export function htmlLines(root, safe) {
       weight === 'bold' ||
       weight === 'bolder' ||
       Number(weight) >= 600;
-    // a Google Docs paste wraps everything in <b style="font-weight:normal">
-    const notBold = weight === 'normal' || (weight && Number(weight) < 600);
-    if (bold && !notBold && !next.includes('b')) next.push('b');
+    const weightSaysNotBold = weight === 'normal' || (weight && Number(weight) < 600);
+    if (bold && !weightSaysNotBold && !next.includes('b')) next.push('b');
     if ((tag === 'I' || tag === 'EM' || style.fontStyle === 'italic') && !next.includes('i'))
       next.push('i');
     let nl = link;
     if (tag === 'A') {
-      // a link copied from the editor carries itself (data-ts-link): its href is the editor's
-      // "#" made absolute by the copy (http://…/?draft=…#), never the link
+      // data-ts-link is the link. The href is the editor's "#" made absolute by the copy.
       const href = (n.getAttribute?.('href') || '').trim();
       nl = ownLink(n) || (href && safe(href) ? { href } : null);
     }
-    // newlines kept: a <pre>, or an element whose white-space keeps them (pre, pre-wrap, …)
     const keeps =
       tag === 'PRE' || /^(pre|pre-wrap|pre-line|break-spaces)$/.test(style.whiteSpace || '');
     if (keeps) pre.on++;
