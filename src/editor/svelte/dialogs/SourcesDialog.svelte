@@ -93,10 +93,7 @@
   const show = (value) => showValue(String(value ?? ''));
 
   function select(i) {
-    if (i !== ui.sources.index) {
-      ui.sources.property = '';
-      if (ui.selection?.edit?.startsWith(file + '#')) ui.selection = null;
-    }
+    if (i !== ui.sources.index) ui.sources.property = '';
     ui.sources.index = i;
     confirming = false;
     idError = '';
