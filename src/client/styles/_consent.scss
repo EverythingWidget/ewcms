@@ -1,8 +1,3 @@
-// Cookie banner (src/client/consent.js, src/render/consent.js). Role colors:
-// Header (see-through fill), Text (copy and Decline), Line (ring), Accent
-// tints the glass Accept (.btn.glass). Look: a bar across the top or bottom (the default,
-// bottom), or a pill floating in a corner (top or bottom, left or right).
-
 @use 'tokens' as *;
 
 .consent {
@@ -30,7 +25,6 @@
   box-shadow: inset 0 -1px 0 var(--color-line);
 }
 
-// a pill: a fully rounded card floating in a corner, 16px from the edges, its text beside its buttons
 .consent--pill {
   right: auto;
   left: auto;
@@ -60,7 +54,6 @@
   left: 16px;
 }
 
-// a narrow screen: the text on its own line, the buttons under it; rounded ends, not a stadium
 @media (width < 600px) {
   .consent--pill {
     flex-flow: column nowrap;
@@ -105,7 +98,6 @@
   color: var(--color-accent);
 }
 
-// always in the footer's flow when the banner is on (no jump after a choice)
 .site-footer__consent {
   margin: 0;
   padding: 16px 24px 24px;

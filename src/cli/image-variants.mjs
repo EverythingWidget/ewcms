@@ -1,15 +1,7 @@
-/**
- * The responsive sizes of one image, shared by the local pipeline (src/cli/images.mjs: media/
- * -> public/media/) and uploads to Cloudflare R2 (src/cli/r2.mjs), so both get the same
- * treatment: auto-rotated from EXIF, metadata stripped (sharp writes none unless asked: no
- * GPS, no camera data), WebP at WIDTHS (never wider than the original), the size, a tiny
- * blurred placeholder (LQIP) and the most vivid color (album accents).
- */
 export const WIDTHS = [480, 960, 1600];
 const QUALITY = 78;
 export const FORMAT = { ext: 'webp', type: 'image/webp' };
 
-/** sharp, or null when it isn't installed. */
 export async function loadSharp() {
   try {
     return (await import('sharp')).default;
@@ -18,7 +10,6 @@ export async function loadSharp() {
   }
 }
 
-/** The widths to make for an image `width` px wide: WIDTHS up to it, at least one. */
 export function widthsFor(width) {
   const out = [];
   for (const w of WIDTHS) {
@@ -28,10 +19,11 @@ export function widthsFor(width) {
   return out;
 }
 
-/** Upright size of an image (EXIF orientation 5-8 swaps width and height). */
+const EXIF_SWAPS_AXES = 5;
+
 export async function uprightSize(sharp, input) {
   const meta = await sharp(input).metadata();
-  const portrait = (meta.orientation || 1) >= 5;
+  const portrait = (meta.orientation || 1) >= EXIF_SWAPS_AXES;
   return {
     width: portrait ? meta.height : meta.width,
     height: portrait ? meta.width : meta.height,
@@ -41,11 +33,6 @@ export async function uprightSize(sharp, input) {
 const hex = ({ r, g, b }) =>
   '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
 
-/**
- * Most "vivid" color of an image: bucket pixels by hue, weight by saturation ×
- * mid-lightness, return the average color of the strongest bucket. Greyscale
- * images return a grey (templates then leave --accent to the theme).
- */
 async function vividColor(sharp, input) {
   const { data, info } = await sharp(input)
     .resize(32, 32, { fit: 'cover' })
@@ -87,10 +74,6 @@ async function vividColor(sharp, input) {
   return hex({ r: best.r / best.w, g: best.g / best.w, b: best.b / best.w });
 }
 
-/**
- * Every size of an image (`input`: a file path or a Buffer), made one at a time to keep
- * memory low: { width, height, sizes: [{ w, buffer }], color, lqip }.
- */
 export async function makeVariants(sharp, input) {
   const { width, height } = await uprightSize(sharp, input);
   const sizes = [];

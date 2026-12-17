@@ -1,8 +1,4 @@
-// Glass surfaces (the header's pills, dropdowns, the phone menu, buttons, the carousel's arrows):
-// engine UI. The fill is the Role colors' Background a step toward Text, see-through, tinted by its
-// Accent (src/render/colors.js), worked out on each glass element, so glass follows a section's,
-// the header's or a template's theme; the album's --accent tints only the background glow. The blur lives on ::before so a glass element never becomes a
-// "backdrop root": glass inside glass (nav pill > dropdown) still blurs the page.
+// the blur lives on ::before so this element is not a backdrop root and glass inside glass still blurs the page
 @mixin glass-surface {
   content: '';
   position: absolute;
@@ -10,10 +6,8 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  // Fade hook for GSAP (ui/menu.js): fading this ::before, which owns the backdrop-filter,
-  // keeps the blur alive; fading the glass element itself would switch it off in Chrome.
+  // fade this ::before, not the element: Chrome drops backdrop-filter when the element itself fades
   opacity: var(--glass-alpha, 1);
-  // Flat translucent fill (faintly tinted by the brand color) + blur.
   background: var(--glass-fill);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
@@ -42,11 +36,6 @@
   }
 }
 
-// A button (the Button widget, the Form's Send, the header's CTA: .btn.glass). Its colors are the
-// Role colors' Button role: here its default, glass (the glass pill); a color or Transparent: the
-// role-colors style (src/render/colors.js buttonRules) sets its fill. Its text is Button text,
-// hover and pressed the smart colors; shape, type and blur are tokens (--btn-*, a theme's
-// tokens.scss; --btn-backdrop: none, no blur).
 .btn {
   display: inline-flex;
   align-items: center;

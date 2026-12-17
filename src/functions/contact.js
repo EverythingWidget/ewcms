@@ -1,37 +1,8 @@
-/**
- * POST /api/contact: the contact form (src/widgets/form/index.js) on Cloudflare Pages.
- * A Pages Function: Cloudflare runs it for the site's functions/api/contact.js, which is one line:
- *
- *   export { onRequestPost } from 'ewcms/functions/contact';
- *
- * (or `export const onRequestPost = contactHandler({ ... })` for its own fetch/log). Nothing
- * secret is in the site or its content. It checks the submission, drops spam, and emails it through Resend's HTTP API.
- *
- * Environment variables (Cloudflare Pages project > Settings > Variables and Secrets):
- *   RESEND_API_KEY        Resend API key (a secret)
- *   CONTACT_TO            where submissions go (comma-separated for several)
- *   CONTACT_FROM          the sender, an address on a domain verified in Resend,
- *                         e.g. "Website <contact@eeliyarasta.com>"
- *   TURNSTILE_SECRET_KEY  optional: check Cloudflare Turnstile (with site.json
- *                         forms.turnstileSiteKey, which shows the widget)
- *
- * Spam: a hidden field ("website") people leave empty, and a minimum time between showing
- * the form and sending it (_t, set by the page's script). Both answer "sent" and send
- * nothing, so bots learn nothing.
- *
- * Answers JSON ({ ok, error?, fields? }) to the page's script (Accept: application/json),
- * and a small HTML page to a form sent without JavaScript; after a good send with
- * _thankYouPage (a path on the site, the form's config.thankYouPage), a redirect there instead.
- * _checkboxes: the form's checkbox names (a ticked one sends "yes"), which alone are no message.
- * The dev server runs the same handler (src/functions/contact-dev.mjs), with a fetch that only logs.
- */
-
 export const MIN_SECONDS = 3;
 const MAX_FIELDS = 30;
 const MAX_LENGTH = 5000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// form fields that are not the message
-const INTERNAL = (k) => k.startsWith('_') || k === 'website' || k === 'cf-turnstile-response';
+const isMetaField = (k) => k.startsWith('_') || k === 'website' || k === 'cf-turnstile-response';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const oneLine = (s) =>
@@ -39,7 +10,6 @@ const oneLine = (s) =>
     .replace(/[\r\n]+/g, ' ')
     .trim();
 
-/** The submission as { key: value } (a form post or JSON). */
 async function readBody(request) {
   const type = request.headers.get('content-type') || '';
   if (type.includes('application/json')) {
@@ -52,7 +22,6 @@ async function readBody(request) {
   return out;
 }
 
-/** Is `p` a path on this site: "/…", with no whitespace, control character or backslash. */
 function isSitePath(p, request) {
   // eslint-disable-next-line no-control-regex -- the characters browsers skip or headers refuse
   if (typeof p !== 'string' || !/^\/(?![\\/])[^\s\\\u0000-\u001f\u007f-\u009f]*$/.test(p))
@@ -64,7 +33,6 @@ function isSitePath(p, request) {
   }
 }
 
-/** The answer: JSON for the page's script, else the thank-you page or a small page with a link back. */
 function answer(request, body, status, { message, page, thankYouPage }) {
   if ((request.headers.get('accept') || '').includes('application/json'))
     return Response.json(body, { status });
@@ -79,10 +47,6 @@ function answer(request, body, status, { message, page, thankYouPage }) {
   );
 }
 
-/**
- * Handle one submission. env: the variables above; fetch: for Resend and Turnstile (tests
- * and the dev server pass their own); now: the time in ms; log: console.
- */
 export async function handleContact(
   request,
   env = {},
@@ -99,14 +63,15 @@ export async function handleContact(
   const sent = () => reply({ ok: true }, 200, data._success);
   const failed = (body, status) => reply({ ok: false, ...body }, status, data._error);
 
-  // spam: the trap was filled, or it was sent faster than a person can
   const t = Number(data._t);
-  if ((data.website || '').trim() || (t > 0 && now - t < MIN_SECONDS * 1000)) {
+  const honeypotFilled = Boolean((data.website || '').trim());
+  const sentTooFast = t > 0 && now - t < MIN_SECONDS * 1000;
+  if (honeypotFilled || sentTooFast) {
     log.warn('[contact] spam dropped (trap field or too fast)');
     return sent();
   }
 
-  const fields = Object.entries(data).filter(([k]) => !INTERNAL(k));
+  const fields = Object.entries(data).filter(([k]) => !isMetaField(k));
   const checkboxes = String(data._checkboxes || '').split(',');
   const problems = {};
   const email = (data.email || '').trim();
@@ -172,14 +137,9 @@ export async function handleContact(
   return sent();
 }
 
-/**
- * A Pages Function handler for POST /api/contact (other methods get 405 from Pages), with
- * handleContact's options (fetch, now, log) fixed for every request.
- */
 export const contactHandler =
   (options = {}) =>
   ({ request, env }) =>
     handleContact(request, env, options);
 
-/** Cloudflare Pages: POST /api/contact, the default handler. */
 export const onRequestPost = contactHandler();

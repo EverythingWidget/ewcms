@@ -1,7 +1,3 @@
-// The page's backdrop (src/render/backdrop.js, modules/backdrop.js): images in its own fixed
-// layer #backdrop, over the ground (glow and grain) and under the view; the sections have no
-// background of their own. A screen tall (the large viewport: phones' address bar doesn't
-// resize it). Layers (body): .ground 0 < #backdrop 1 < .view 2 < #portal 3 < .curtain 80.
 #backdrop {
   position: fixed;
   inset: 0 0 auto;
@@ -20,14 +16,12 @@
   }
 }
 
-// a dim over the images (above the track, under the view), so the text on them reads; an
-// element of its own, not ::after
 .backdrop__shade {
   position: absolute;
   inset: 0;
   z-index: 1;
   background: #000;
-  opacity: 0.45; // the page's shade (style, src/render/backdrop.js)
+  opacity: 0.45;
 }
 
 .backdrop__image {
@@ -41,7 +35,6 @@
   }
 }
 
-// scroll: a strip of n screens, moved by the script
 .backdrop--scroll .backdrop__track {
   display: flex;
   flex-direction: column;
@@ -61,7 +54,6 @@
   min-height: 0;
 }
 
-// fade: stacked, the first on top until the script takes over
 .backdrop--fade .backdrop__track {
   position: absolute;
   inset: 0;

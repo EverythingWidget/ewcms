@@ -1,10 +1,5 @@
-// The site's chrome, engine UI around every page: the header, the phone menu, the page
-// entrance curtain and the footer. Colors are the Role colors' roles and smart colors
-// (src/render/colors.js): in the header and the phone menu, Background and Text are its Header
-// and Header text (the role-colors style re-sets them there); fonts come from the theme tokens.
 @use 'tokens' as *;
 
-/* ---------------- Header ---------------- */
 .header {
   position: fixed;
   inset: 0 0 auto;
@@ -33,7 +28,6 @@
     font-weight: var(--logo-weight, inherit);
     letter-spacing: var(--logo-tracking, -0.01em);
 
-    // an image logo: the text size, so the header's height does not change
     img {
       display: block;
       height: 1em;
@@ -48,12 +42,6 @@
     gap: 18px;
   }
 
-  // the menu as an item of the header's own grid (header.json "menu", src/render/header-menu.js:
-  // the editor always has this layer, a published page only with a menu): the contained section's
-  // cells across (the grid: src/render/layout/index.js), as many rows as the header holds, over the header and out of its
-  // grid (the logo and the right side keep their columns). The nav takes its area (--c, --s, --r,
-  // --re; left out: the whole header) and its items sit in the middle of it, across and down.
-  // Only the items take the pointer, so the logo and the right side stay clickable under it.
   &__grid {
     position: absolute;
     inset: 0;
@@ -88,7 +76,7 @@
     align-items: center;
     gap: 2px;
     padding: 5px;
-    font-family: $nav-font; // the CTA (a .btn: font inherit) takes it too
+    font-family: $nav-font;
   }
 
   &__group {
@@ -101,7 +89,6 @@
     font-size: var(--nav-size, 12px);
   }
 
-  // header.json "socialIcons": site.json "social" links after the CTA (plain; the designer owns the look)
   &__social {
     display: inline-flex;
     align-items: center;
@@ -127,8 +114,6 @@
     height: 36px;
     padding: 0 16px;
     border-radius: var(--nav-radius, 0);
-    // the nav's type: its font (typography.fonts.nav, $nav-font) and tokens (--nav-size, -weight,
-    // -tracking, -case), the phone's Menu button too
     font-family: $nav-font;
     font-size: var(--nav-size, 12px);
     font-weight: var(--nav-weight, inherit);
@@ -153,7 +138,6 @@
       }
     }
 
-    // the current page's item: its fill, text color and shape are tokens (a pill: 999px)
     &.is-active {
       border-radius: var(--nav-active-radius, var(--nav-radius, 0));
       background: var(--color-text);
@@ -177,7 +161,6 @@
   width: 800px;
   padding: 22px;
   border-radius: 0;
-  // &--narrow { width: 400px; }
   &[hidden] {
     display: none;
   }
@@ -340,7 +323,6 @@
   }
 }
 
-/* ---------------- Phone menu ---------------- */
 .mmenu {
   position: fixed;
   inset: 0;
@@ -423,9 +405,6 @@
   }
 }
 
-/* ---------------- Page entrance curtain ---------------- */
-// The panel scales; the label sits on top of it (not inside), so the text keeps its
-// shape while the curtain comes in / leaves and can be timed independently.
 .curtain {
   position: fixed;
   inset: 0;
@@ -463,9 +442,6 @@
   }
 }
 
-/* ---------------- Footer ---------------- */
-// footer.json's sections (shell/footer.js), under the view: in the view's layer
-// (.view 2), not its own, so a widget's z-index in it stacks like a page's.
 .site-footer {
   position: relative;
   z-index: $z-view;

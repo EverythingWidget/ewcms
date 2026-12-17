@@ -1,13 +1,3 @@
-/**
- * Contact forms (src/widgets/form/index.js): the page works without this (a plain POST);
- * with it, the form checks its fields in place, sends with fetch and shows the section's
- * messages (data-success, data-error, data-required, data-invalid, data-sending on the
- * <form>) without leaving the page. While sending, the button is disabled with a spinner;
- * the result goes to the role="status" line, which gets the focus. An email-link form opens
- * the visitor's mail app with the message filled in. Turnstile (a .cf-turnstile in the form)
- * loads Cloudflare's script on demand. With data-thank-you-page, a good send goes to that page
- * instead of showing the success message.
- */
 import { CORE_STRINGS } from '../../render/strings.js';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WHOLE_NUMBER = /^-?\d+$/;
@@ -26,18 +16,15 @@ function loadTurnstile() {
   return turnstileScript;
 }
 
-/** A radio's group: the radios with its name. */
 const group = (form, el) =>
   [...form.querySelectorAll('input[type="radio"]')].filter((r) => r.name === el.name);
 
-/** What an input sends: a checkbox "yes" when checked, a radio its group's checked option. */
 function valueOf(form, el) {
   if (el.type === 'checkbox') return el.checked ? el.value : '';
   if (el.type === 'radio') return group(form, el).find((r) => r.checked)?.value || '';
   return el.value;
 }
 
-/** The problem with one input ('' when fine), in the section's words. */
 function problem(form, el) {
   const value = valueOf(form, el).trim();
   if (el.required && !value) return form.dataset.required || CORE_STRINGS.form.required;
@@ -48,7 +35,6 @@ function problem(form, el) {
   return '';
 }
 
-/** Show (or clear) an input's problem under it. Returns whether it is fine. */
 function mark(form, el) {
   const msg = problem(form, el);
   const out = document.getElementById(el.getAttribute('aria-describedby'));
@@ -61,7 +47,6 @@ function mark(form, el) {
   return !msg;
 }
 
-/** mailto: with the fields as the body (an email-link form), one line per field. */
 function mailto(form) {
   const named = new Map();
   for (const el of form.querySelectorAll('.cform__input'))
@@ -88,7 +73,7 @@ function enhance(form) {
   const time = form.querySelector('input[name="_t"]');
   const widget = form.querySelector('.cf-turnstile');
   let widgetId = null;
-  form.noValidate = true; // our messages instead of the browser's bubbles
+  form.noValidate = true;
   if (time) time.value = String(Date.now());
   if (widget)
     loadTurnstile()
@@ -107,7 +92,6 @@ function enhance(form) {
     label.textContent = on ? form.dataset.sending || idle : idle;
   };
 
-  // a field's message updates as soon as it was left once
   const onBlur = (e) => inputs.includes(e.target) && mark(form, e.target);
   const onInput = (e) =>
     inputs.includes(e.target) &&

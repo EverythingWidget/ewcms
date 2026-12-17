@@ -1,23 +1,12 @@
 @use 'tokens' as *;
 
-/*
- * The layout engine's CSS (src/render/layout/index.js has the grid): sections are grids of cells
- * (--cell, set by modules/rows.js; the value below is the first guess), widgets placed by their
- * CSS variables (--c / --s columns, --r / --rs rows, --z layer, --ar aspect), settled rows by
- * --fr / --frs / --frows. Section heights, space between sections, the navbar offset, phones'
- * columns and full-width lines: docs/layout.md.
- */
-
-// off (the editor's preview: the switch; the public page leaves them out): their display
-// (grid) would otherwise beat the hidden attribute
+// display:grid on .sec and .wgt beats the hidden attribute
 .sec[hidden],
 .wgt[hidden] {
   display: none;
 }
 
 .sec {
-  // a contained section's side margins: --contain (site.json layout.contained, 115 by default:
-  // src/render/layout/contain.js) columns of the full-width cell, centred, at least --pad
   --cpad: max(var(--pad), calc((var(--cols) - var(--contain, 115)) * 100vw / (2 * var(--cols))));
   --cell: calc((100vw - 2 * var(--cpad)) / var(--cols));
   --tcell: var(--cell);
@@ -26,15 +15,9 @@
   grid-template-columns: repeat(var(--cols), var(--cell));
   grid-template-rows: repeat(var(--frows, var(--rows)), var(--cell));
   gap: 0;
-  // its columns centred (the few px left over); its rows centred when it is taller than them
-  // (a min-height below; modules/rows.js fits a widget that fits to the whole rows the minimum
-  // holds: under a cell is left over)
   place-content: center;
   padding: 0 var(--cpad);
-  // space between sections: N rows of this section's cells, the site's (on :root).
-  // The first visible page section overrides this with --nav-h alone (below).
   padding-top: calc(var(--section-space, 0) * var(--cell));
-  // its own space below (section.spaceBelow): N rows of its cells, on phones too
   padding-bottom: calc(var(--space-below, 0) * var(--cell));
   scroll-margin-top: var(--header-h);
   &--full {
@@ -59,18 +42,11 @@
   }
 }
 
-// a section that picks one of the role colors (class rc-<name>, src/render/colors.js): its background
-// edge to edge (contained or not: the section box is the full width) and its text color
 .sec[class*=' rc-'] {
   background-color: var(--color-background);
   color: var(--color-text);
 }
 
-// a section's background image (section.background, src/render/layout/background.js): a layer
-// under its widgets, edge to edge (the section box is the full width). Cover crops it to the
-// section, contain shows all of it (the role Background fills the bands), repeat tiles it
-// (--bg-tile: a tile's width, a share of the section's). The veil is the role Background mixed
-// with nothing (color-mix: a color, not opacity, so the widgets above stay at full strength).
 .sec--bg {
   position: relative;
   isolation: isolate;
@@ -93,7 +69,6 @@
 .sec__img {
   object-fit: cover;
   object-position: var(--bg-place, center);
-  // the blurred placeholder (helpers.js img) under the image, as large as it
   background-size: cover;
   background-position: var(--bg-place, center);
 }
@@ -112,7 +87,6 @@
   background: color-mix(in srgb, var(--color-background) var(--bg-shade, 50%), transparent);
 }
 
-// a page's first section: its grid below the navbar (see the top)
 :root {
   --nav-h: var(--header-h, 0px);
 }
@@ -120,7 +94,6 @@
   padding-top: var(--nav-h);
 }
 
-// position: relative so widgets paint in their order (and by --z) above a fullscreen widget
 .wgt {
   position: relative;
   grid-column: var(--c) / span var(--s);
@@ -129,25 +102,20 @@
   min-width: 0;
 }
 
-// a widget's text fills the widget's width: its width is the measure the editor sets (the text
-// styles' reading measures, 64ch / 1280px in _text.scss, are for text outside the grid only)
 .wgt .ts {
   max-width: none;
 }
 
-// size: its columns' width × --ar (it spans the rows that holds; auto: its content's)
 .wgt--aspect {
   align-self: start;
   aspect-ratio: var(--ar);
   overflow: hidden;
 }
-// measuring (modules/rows.js): every widget as tall as its content, for one read
 .sec--measure > .wgt {
   align-self: start;
   min-height: 0;
 }
 
-// images fill an aspect (or fullscreen) widget: cover, the caption below
 @mixin fill {
   > * {
     height: 100%;
@@ -157,7 +125,6 @@
     max-width: none;
     grid-template-rows: minmax(0, 1fr) auto;
   }
-  // figure img: outranks a widget's own figure img { height: auto }
   img,
   video,
   figure img,
@@ -165,7 +132,6 @@
     width: 100%;
     height: 100%;
     min-height: 0;
-    // a widget's own fit and position (the image widget's Fit / Position), else cover, centred
     object-fit: var(--fit, cover);
     object-position: var(--pos, center);
   }
@@ -173,35 +139,25 @@
 .wgt--aspect {
   @include fill;
 }
-// an image widget of fixed rows fills them too (its Fit / Position), else it ran past them
 .wgt--image:not(.wgt--auto, .wgt--aspect) {
   overflow: hidden;
   @include fill;
 }
 
-// a widget's content box, placed in it (src/render/layout/place.js): its root in a 1 x 1 grid,
-// at --ph / --pv (Fit: as big as its content) or stretched over it (Fill: rows: the widget's
-// width and height; auto: its width; aspect: the ratio box)
 .wgt--placed {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: var(--pv, start) var(--ph, start);
 }
-// one column (a text): always its full width, placed top to bottom
 .wgt--place-v {
   justify-items: stretch;
 }
-// Fit in an aspect widget: its content's height, not the box's (the fill mixin's)
 .wgt--placed:not(.wgt--fill) > * {
   height: auto;
 }
 .wgt--placed.wgt--fill {
   place-items: stretch;
 }
-// a button narrower or shorter than its label: the pill stays inside the widget and clips
-// the text (nowrap, overflow hidden). Fit still hugs the label until the widget's edge;
-// Fill still stretches. min-width/min-height 0 so a flex or grid item can shrink below
-// its text (the default min-size is min-content).
 .buttonwidget {
   min-width: 0;
   min-height: 0;
@@ -216,8 +172,6 @@
     overflow: hidden;
   }
 }
-// Text: Wrap (config.textOverflow): the label breaks onto more lines and the pill grows taller,
-// still inside the widget's width (a long word breaks too: nothing is cut sideways)
 .buttonwidget--wrap > .btn {
   white-space: normal;
   > span:first-child {
@@ -225,7 +179,6 @@
     overflow-wrap: anywhere;
   }
 }
-// a Fill button: the button over the whole box, its label centred
 .wgt--fill > .buttonwidget {
   display: flex;
   > .btn {
@@ -235,15 +188,13 @@
 }
 
 @media (width <= $bp-sm) {
-  // the phone grid (MCOLS); text scales by the desktop cell (half of one)
   .sec {
-    --cpad: var(--pad); // contained on a phone: the side margins only (no --contain)
+    --cpad: var(--pad);
     --cell: calc((100vw - 2 * var(--pad)) / var(--mcols));
     --tcell: calc(var(--cell) / 2);
 
     grid-template-columns: repeat(var(--mcols), var(--cell));
     grid-template-rows: repeat(var(--frows, var(--mrows)), var(--cell));
-    // same row count as desktop when a phone value is unset
     padding-top: calc(var(--section-space-phone, var(--section-space, 0)) * var(--cell));
     > .wgt {
       grid-column: var(--mc, 1) / span var(--ms, var(--mcols));
@@ -256,7 +207,6 @@
   [data-router-view] > .sec:nth-child(1 of :not([hidden])) {
     padding-top: var(--nav-h);
   }
-  // a phone height of its own (section.phone.height): instead of the desktop's
   .sec--mh-auto,
   .sec--mh-custom {
     min-height: 0;
@@ -270,19 +220,11 @@
   .sec--mh-full {
     min-height: 100svh;
   }
-  // layout.phone: null: not on phones
   .wgt--m-hidden {
     display: none;
   }
 }
 
-/*
- * A Text widget's live sizes (src/client/modules/fit.js, src/render/layout/type.js).
- * Full-width line: a fit line ([data-fit]) in its style's size in cells × its own --tkf, on one line,
- * filling the widget's width. A style's size,
- * line height (× the size) and tracking (em) are --ts-<style>, -lh, -tr (defaults in
- * _tokens.scss, site.json typography in the page's head).
- */
 @mixin fitted($style) {
   font-size: calc(var(--tcell) * var(--ts-#{$style}) * var(--tkf, 1));
   line-height: var(--ts-#{$style}-lh);

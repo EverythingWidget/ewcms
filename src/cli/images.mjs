@@ -1,17 +1,3 @@
-/**
- * Image pipeline (optional, but on by default in `bun run dev` / `bun run build`).
- *
- *   media/<any>/<file>.jpg  ──►  public/media/<any>/<file>-<width>.webp   (responsive sizes)
- *                           ──►  .generated/media.json                    (manifest)
- *
- * The manifest stores, per source image: intrinsic width/height, the generated
- * srcset, a tiny blurred placeholder (LQIP) and the dominant color, which the
- * templates use for album accents when an album has no explicit `accent` (else the theme --accent).
- *
- * If `sharp` isn't installed, originals are copied as-is and the site still works
- * (no srcset / placeholders). Outputs are cached: unchanged images are skipped.
- * Sizes, format and quality: src/cli/image-variants.mjs (shared with uploads to R2).
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,10 +19,6 @@ const walk = (dir) =>
         )
     : [];
 
-/**
- * The site at `root` (default: the working folder): its media/ images → public/media sizes and
- * the manifest (.generated/media.json). Returns { files, built }.
- */
 export async function buildImages(root = process.cwd()) {
   const SITE = loadSiteConfig(root);
   const SRC = SITE.mediaDir;
@@ -46,12 +28,10 @@ export async function buildImages(root = process.cwd()) {
   const sharp = await loadSharp();
   if (!sharp) console.warn('[images] sharp not available: copying originals without resizing.');
 
-  // no media/ folder but a manifest: the manifest is the site's own (a test fixture keeps its
-  // media manifest in git, its image files aren't there), so it is left as it is
-  if (!fs.existsSync(SRC) && fs.existsSync(MANIFEST)) return { files: [], built: 0 };
+  const committedManifestWithoutMedia = !fs.existsSync(SRC) && fs.existsSync(MANIFEST);
+  if (committedManifestWithoutMedia) return { files: [], built: 0 };
   const prev = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : {};
   const manifest = {};
-  // by path, so the manifest is the same on every runtime and machine
   const relOf = (file) => path.relative(SRC, file).split(path.sep).join('/');
   const files = walk(SRC).sort((a, b) => (relOf(a) < relOf(b) ? -1 : relOf(a) > relOf(b) ? 1 : 0));
   let built = 0;
@@ -118,6 +98,5 @@ export async function buildImages(root = process.cwd()) {
   return { files: files.length, built };
 }
 
-// run directly: bun src/cli/images.mjs (the site: the working folder)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
   await buildImages();

@@ -1,7 +1,3 @@
-/**
- * Client entry. The HTML is already prerendered; this file only adds behaviour:
- * menu, router, and per-page mounting (animations + modules).
- */
 import './styles/main.scss';
 import { gsap, ScrollTrigger } from './lib/env.js';
 import {
@@ -26,16 +22,12 @@ import { fitText } from './modules/fit.js';
 import { watchNavHeight } from './modules/navbar.js';
 import { watchGutter } from './modules/gutter.js';
 import { initConsent } from './consent.js';
-// the built-in List widget's client module (its widget module's client.js)
 import listClient from '../widgets/list/client.js';
-// the site's own widgets (ewcms.config.mjs widgets): their styles and client modules
 import siteWidgets from 'virtual:site-widgets/client';
 
-// dev: the page's early stylesheet link (src/cli/vite-plugin-static-site.mjs withDevCss) gives
-// way to Vite's own style, in now (that one gets the HMR updates)
+// the early dev stylesheet gives way to Vite's, which is in now and receives HMR
 if (import.meta.env.DEV) document.getElementById('ew-dev-css')?.remove();
 
-/** A site widget's client module as a page module: run on each of its elements. */
 const widgetModule =
   ({ type, init }) =>
   (root) => {
@@ -45,38 +37,27 @@ const widgetModule =
 const siteModules = [{ type: 'list', init: listClient }, ...siteWidgets].map(widgetModule);
 
 const pageModules = [imageFade, contactForms, anchors, fitText, ...siteModules];
-// the footer's widgets: the modules of widgets it can have (no anchors:
-// those are the page's, once)
 const footerModules = [imageFade, contactForms, fitText, ...siteModules];
-// Editor hooks (see connectEditor below); always empty on the public site.
 const hooks = { beforeMount: new Set(), afterMount: new Set() };
 let current = null;
 let frozen = false;
 
-/** Move [data-portal] elements (fixed UI) out of the view, so page transitions leave them be. */
 function movePortals(view) {
   const portal = document.getElementById('portal');
   view.querySelectorAll('[data-portal]').forEach((el) => portal.appendChild(el));
   return portal;
 }
 
-/**
- * Put the page's backdrop (rendered in the view, or given) in its own fixed layer #backdrop,
- * in place of the last one (none: empty), and run it; the view mounted again keeps its own.
- * Returns its cleanup.
- */
-const backdrops = new WeakMap(); // view -> its backdrop layer, once moved out of it
+const backdrops = new WeakMap();
 function showBackdrop(view, el = view.querySelector('[data-backdrop]') ?? backdrops.get(view)) {
   backdrops.set(view, el || null);
   document.getElementById('backdrop').replaceChildren(...(el ? [el] : []));
   return backdrop(el);
 }
 
-/** The footer (footer.json's sections): under every page, outside the view. */
 const footerEl = () => document.querySelector('[data-footer]');
 
 const noop = { revert() {} };
-// the footer's animations go with each page's: they start (and are measured) on that page
 const startAnimations = (view, portal) =>
   frozen ? noop : mountAnimations(view, { extraRoots: [portal, footerEl()].filter(Boolean) });
 
@@ -87,7 +68,6 @@ function mount(view, { first = false } = {}) {
   applyPalette(view.dataset.palette);
   updateActiveNav(location.pathname);
   document.documentElement.dataset.page = view.dataset.page;
-  // real rows first (modules/rows.js): animations measure the page as it is laid out
   const onchange = () => keepScroll(() => ScrollTrigger.refresh());
   const foot = footerEl();
   const rows = watchRows(view, { onchange, measured: import.meta.env.DEV });
@@ -128,7 +108,6 @@ function unmount() {
   current = null;
 }
 
-/** Revert and re-run only the animations of the current page (modules stay mounted). */
 function remountAnimations() {
   if (!current) return;
   current.anim.revert();
@@ -136,19 +115,12 @@ function remountAnimations() {
   ScrollTrigger.refresh();
 }
 
-/** Run fn, then put the window back where it was scrolled (dev: the editor's refreshes). */
 function keepScroll(fn) {
   const y = window.scrollY;
   fn();
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
 
-/**
- * Dev only (`bun run dev`): connect to the visual editor (src/editor), which loads
- * the site in a same-origin iframe (the editor itself is any page with ?edit). `import.meta.env.DEV` is false in
- * production builds, so this function, the window.__site API and the editor
- * shortcut are dropped from the public bundle entirely.
- */
 function connectEditor() {
   const api = {
     gsap,
@@ -158,28 +130,21 @@ function connectEditor() {
     pageKey,
     hooks,
     navigate,
-    /** Play the page entrance curtain over the current page (no navigation). */
     replayCurtain: (label, curtain) => replayCurtain(label, curtain),
-    /** Pages with their own curtain or none, from the editor's draft content. */
     setPageCurtains,
     view: () => current?.view || null,
-    /** Replace the animation config (in place) with an edited copy. */
     setAnimations: (next) => setConfig(next),
     remount: remountAnimations,
     resolveWidget: resolveWidgetAnimation,
-    /** Play one widget's (or data-anim element's) animation again; false when it has none. */
     replay(el) {
       if (frozen || !current?.anim.replay?.(el)) return false;
       ScrollTrigger.refresh();
       return true;
     },
-    /** The editor changed the layout of the view's sections: flow their rows again (rows.js). */
     reflow() {
       if (current?.rows.reflow()) keepScroll(() => ScrollTrigger.refresh());
     },
-    /** ScrollTrigger.refresh, the scroll position kept (in the editor it could come back stale). */
     refresh: () => keepScroll(() => ScrollTrigger.refresh()),
-    /** The editor changed the page's backdrop: its HTML ('' for none) in place of the old one. */
     setBackdrop(markup) {
       if (!current) return;
       current.backdrop?.();
@@ -188,14 +153,12 @@ function connectEditor() {
       current.backdrop = showBackdrop(current.view, tpl.content.firstElementChild);
       keepScroll(() => ScrollTrigger.refresh());
     },
-    /** The editor swapped sections of the view (src/editor/layout-sync.js): mount it again. */
     remountView() {
       if (!current) return;
       const { view } = current;
       current.revert();
       mount(view);
     },
-    /** Stop all animations and show the page in its final, static state (for text editing). */
     freeze() {
       frozen = true;
       remountAnimations();
@@ -213,7 +176,6 @@ function connectEditor() {
       if (y === undefined) return window.scrollY;
       window.scrollTo(0, y);
     },
-    /** Scroll positions where `el` enters (top hits viewport bottom) and leaves (bottom hits top). */
     scrollRange(el) {
       const st = ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top' });
       const range = { start: st.start, end: st.end, max: ScrollTrigger.maxScroll(window) };
@@ -223,7 +185,6 @@ function connectEditor() {
   };
   window.__site = api;
 
-  // Ctrl/Cmd + Shift + E opens the current page in the editor.
   window.addEventListener('keydown', (e) => {
     if (
       window.parent === window &&
@@ -232,12 +193,10 @@ function connectEditor() {
       e.key.toLowerCase() === 'e'
     ) {
       e.preventDefault();
-      location.href = `${location.pathname}?edit`; // the editor on this page (editor-url.js)
+      location.href = `${location.pathname}?edit`;
     }
   });
 
-  // Content or templates changed on disk (src/cli/vite-plugin-static-site.mjs): show the new
-  // render. In the editor's preview the editor reloads the frame itself.
   import.meta.hot?.on('site:changed', () => {
     if (!flags.preview) location.reload();
   });
@@ -248,9 +207,11 @@ function connectEditor() {
     flags.preview = true;
     host.connect(api, window);
   } catch {
-    /* not inside the editor (or cross-origin parent) */
+    // not inside the editor, or a cross-origin parent
   }
 }
+
+const FONT_WAIT_MS = 1500;
 
 async function start() {
   if (import.meta.env.DEV) connectEditor();
@@ -259,8 +220,7 @@ async function start() {
   initMenu();
   initConsent();
   initRouter({ mount, unmount, prepare: movePortals });
-  // Wait for web fonts so text splitting measures the real glyphs (max 1.5s).
-  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
+  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
   mount(document.querySelector('[data-router-view]'), { first: true });
   document.documentElement.classList.remove('anim-pending');
 }

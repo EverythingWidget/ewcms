@@ -1,17 +1,3 @@
-/**
- * Which ewcms runs a site's commands. A site depends on a tagged ewcms from GitHub; in a
- * workspace (ewcms-dev/: "workspaces": ["ewcms", "sites/*"]) npm may still install that copy in
- * the site's node_modules next to the workspace's link (npm 10, a git dependency). So the
- * command itself prefers, in order:
- *
- *   1. EWCMS_ENGINE (a folder with ewcms's package.json)
- *   2. the workspace's ewcms: the nearest folder above the site whose package.json has
- *      "workspaces" naming a folder whose package.json is "name": "ewcms"
- *   3. itself (node_modules/ewcms: the tag the site pins, what Cloudflare runs)
- *
- * No npm link, no per-site overrides. Kept small and dependency-free: bin/ewcms.mjs loads it
- * before anything else. Plain Node: the same on Windows and Linux.
- */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -24,7 +10,6 @@ const readJson = (file) => {
 };
 const isEngine = (dir) => readJson(path.join(dir, 'package.json'))?.name === 'ewcms';
 
-/** The folders a package.json "workspaces" names (plain folders and "dir/*" patterns). */
 export function workspaceDirs(root) {
   const pkg = readJson(path.join(root, 'package.json'));
   const list = Array.isArray(pkg?.workspaces) ? pkg.workspaces : pkg?.workspaces?.packages;
@@ -44,7 +29,6 @@ export function workspaceDirs(root) {
   return dirs;
 }
 
-/** The workspace's ewcms folder for a site at `site` (its real path), or null. */
 export function workspaceEngine(site) {
   for (let dir = path.resolve(site); ;) {
     const dirs = workspaceDirs(dir);
@@ -58,7 +42,6 @@ export function workspaceEngine(site) {
   }
 }
 
-/** The engine folder a site's commands should run: EWCMS_ENGINE, the workspace's, or null. */
 export function preferredEngine(site, env = process.env) {
   if (env.EWCMS_ENGINE) {
     const dir = path.resolve(env.EWCMS_ENGINE);
