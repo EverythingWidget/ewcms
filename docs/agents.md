@@ -731,7 +731,7 @@ when the page copies another) ([seo.md](seo.md)).
 1. Start the site (above), then set `content/site.json` (name, https url, description).
 2. Save each Squarespace image into `media/`, keeping one folder per page or topic.
 3. Make one page file per Squarespace page, and a route for each in `content/routes.json`.
-4. Rebuild each page's sections with widgets: text, images, buttons, lists.
+4. Rebuild each page's sections with widgets: text, images, buttons, lists, dividers.
 5. Add old URLs that changed to `redirects` in `content/routes.json`.
 6. Add alt text and credits in `content/images.json`.
 7. Run `ewcms check`, then `ewcms build` and read its warning lines.

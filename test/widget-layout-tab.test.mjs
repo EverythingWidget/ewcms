@@ -35,6 +35,7 @@ test('each type: what its Layout tab shows (its definition)', () => {
     map: ['size', 'position', 'link', 'layer'],
     video: ['size', 'position', 'link', 'layer'],
     embed: ['size', 'position', 'link', 'layer'],
+    divider: ['size', 'position', 'link', 'layer'],
     list: ['size', 'position', 'link', 'options', 'layer'],
   };
   assert.deepEqual(Object.keys(WIDGET_TYPES).sort(), Object.keys(want).sort());

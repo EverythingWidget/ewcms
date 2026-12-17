@@ -8,7 +8,7 @@ const { checkContent } = await import('../src/render/validate.js');
 
 const NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type);
 test('the places that checked a widget name ask its declaration instead', () => {
-  assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'details']);
+  assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'divider', 'details']);
 });
 
 test("a page's title: its first widget whose type gives one (a Text's first title line)", () => {
@@ -92,6 +92,7 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
     button: { missing: true, join: false, fields: ['label', 'config/link'] },
     form: null,
     hero: null,
+    divider: null,
     list: {
       missing: false,
       join: false,
