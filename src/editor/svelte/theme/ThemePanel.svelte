@@ -303,7 +303,6 @@
               type="number"
               min={0}
               max={MAX_MIN_ROWS}
-              half
               empty
               placeholder="0"
               value={siteSpace ?? undefined}
@@ -317,7 +316,6 @@
               type="number"
               min={0}
               max={MAX_MIN_ROWS}
-              half
               empty
               placeholder={String(siteSpace ?? 0)}
               value={siteSpacePhone ?? undefined}
