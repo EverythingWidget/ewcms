@@ -274,7 +274,7 @@
   // loop, typed into the draft here, and saved on their own when done (blur), as before
   const NO_BRIDGE = { focusEdit() {} };
   const imageForm = $derived({
-    id: 'media/' + key,
+    id: ['media', key].join('/'),
     title: 'Media image',
     save: 'images.json#/images/' + String(key || '').replace(/~/g, '~0').replace(/\//g, '~1'),
     surface: 'inline',
