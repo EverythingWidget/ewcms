@@ -43,6 +43,7 @@ import { linkProblem } from './hrefs.js';
 import { checkMotion } from './layout/motion.js';
 import { checkBackdrop } from './backdrop.js';
 import { backgroundOf, backgroundProblems } from './layout/background.js';
+import { dividerProblems } from './layout/divider.js';
 import { propertyTypeOf } from './layout/bindings.js';
 import { isPropertySegment, isSegments, isWhole, NAME } from './layout/segments.js';
 import { FORMAT_TYPES, storedAs } from './property-types.js';
@@ -379,6 +380,7 @@ function checkSection(s, at) {
     bad('spaceBelow', 'a whole number of rows from 0 to 999 (the space under the section)');
   out.push(...roleColorsProblems(s.roleColorsName).map((p) => `${where}: ${p}`));
   out.push(...backgroundProblems(s.background).map((p) => `${where}: ${p}`));
+  out.push(...dividerProblems(s.divider).map((p) => `${where}: ${p}`));
   if (s.enabled !== undefined && typeof s.enabled !== 'boolean') bad('enabled', 'true or false');
   out.push(
     ...unknownKeyProblems(
@@ -393,6 +395,7 @@ function checkSection(s, at) {
         'spaceBelow',
         'roleColorsName',
         'background',
+        'divider',
         'enabled',
         'widgets',
       ],

@@ -192,3 +192,22 @@ phone), links within their section without loops, no widget `scale` (Shrink to f
 names, and each widget against its type. An unknown widget type logs a build warning and is
 skipped. Keys that are gone (`sectionSpace` on a section, a section's `aspect` / `spacing` /
 `mobile` / `rows` / `align`) are reported by `ewcms check`.
+
+## Section divider
+
+A section can end in a shaped bottom edge, saved on the section next to `background`:
+`"divider": { "shape": "wave", "height": 3, "repeats": 6 }` (`src/render/layout/divider.js`).
+`shape` is `wave`, `curve`, `slant`, `scallop`, `jagged`, `pointed` or `rounded`; left out, the
+edge stays straight. `height` is whole rows from 1 (default 3), `repeats` how many times the
+shape repeats across the section on a desktop (whole number from 1, default 6). A phone shows
+`max(1, round(repeats / 2))` repeats, so each keeps its desktop proportions. The repeats are
+stretched so a whole number fills the width.
+
+The shape sits on the section's own bottom edge, including its `spaceBelow`. The section below
+is pulled up behind that edge and masked to the shape, so its own background shows through; its
+content stays where it was. Colours come from the two sections' backgrounds. The last page
+section's divider shows the footer's first section. Defaults are left out.
+
+In the editor: section popup, **Style** tab, group **Section divider** under Background image.
+Shape, then Height (rows) and Repeats once a shape is picked. Choosing None removes `divider`.
+Works on page, footer and synced sections; a synced reference on a page stores no divider.

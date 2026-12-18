@@ -8,7 +8,13 @@ import {
 } from '../render/layout/index.js';
 import { renderKeyOf } from '../widgets/index.js';
 import { sectionRenderKey } from '../render/layout/background.js';
-import { syncedFile, templateFile } from '../render/files.js';
+import {
+  lastShownSection,
+  underDividerClass,
+  underDividers,
+  underDividerVars,
+} from '../render/layout/divider.js';
+import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../render/files.js';
 import { get, set } from './lib/pointer.js';
 import { applyConfig, configStep, settingOf } from './widget-fields.js';
 
@@ -152,9 +158,9 @@ export function patchTexts(root, store, edits, write, { layout, href } = {}) {
   return true;
 }
 
-function applyLayout(el, s, moved = [], touched = { layout: false }, { href } = {}) {
+function applyLayout(el, s, moved = [], touched = { layout: false }, { href, under = null } = {}) {
   const was = el.className + '|' + el.style.cssText + el.hidden;
-  el.className = sectionClass(s);
+  el.className = sectionClass(s) + underDividerClass(under);
   const anchor = sectionAnchor(s);
   if (anchor) el.id = anchor;
   else el.removeAttribute('id');
@@ -163,7 +169,7 @@ function applyLayout(el, s, moved = [], touched = { layout: false }, { href } = 
     .filter(([, x]) => x)
     .map(([v, x]) => `;${v}:${x}`)
     .join('');
-  el.style.cssText = sectionVars(s) + kept;
+  el.style.cssText = sectionVars(s) + underDividerVars(under) + kept;
   el.hidden = s.enabled === false;
   if (el.className + '|' + el.style.cssText + el.hidden !== was) touched.layout = true;
   let remount = false;
@@ -215,8 +221,23 @@ export function syncLayout(
   { structure = false, root = pageView(doc), href, force = null } = {},
 ) {
   const view = root;
-  const sections = store.current[view?.dataset.pageFile]?.sections;
+  const file = view?.dataset.pageFile;
+  const sections = store.current[file]?.sections;
   if (!view || !Array.isArray(sections)) return Object.assign([], { motion: [] });
+  const resolved = sections.map((s) => {
+    const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
+    return own ? { ...own, enabled: s.enabled } : s;
+  });
+  const above =
+    file === FOOTER
+      ? lastShownSection(
+          (store.current[previewFile(doc)]?.sections || []).map((s) => {
+            const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
+            return own ? { ...own, enabled: s.enabled } : s;
+          }),
+        )
+      : null;
+  const unders = underDividers(resolved, above);
   const els = sectionsIn(view);
   const ids = new Set(sections.map((s) => s?.id));
   for (const [id, el] of els) if (!ids.has(id)) el.remove();
@@ -236,7 +257,8 @@ export function syncLayout(
   const touched = { layout: false };
   sections.forEach((s, at) => {
     const el = els.get(s?.id);
-    if (el && applyLayout(el, s, stale.motion, touched, { href })) stale.remount = true;
+    if (el && applyLayout(el, s, stale.motion, touched, { href, under: unders[at] }))
+      stale.remount = true;
     if (!el) return stale.push(s.id);
     // `force`: the section holding this widget is rendered again whatever the snapshot says (a
     // Text being typed leaves the snapshot behind, so it can't tell that the preview is stale)

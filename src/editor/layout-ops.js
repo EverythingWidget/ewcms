@@ -1,5 +1,6 @@
 import { DEFAULTS } from '../render/defaults.js';
 import { tidyBackground } from '../render/layout/background.js';
+import { DIVIDER_DEFAULTS, DIVIDER_SHAPES } from '../render/layout/divider.js';
 import {
   MAX_MIN_ROWS,
   COLS,
@@ -257,6 +258,16 @@ export function setSectionBackground(store, file, at, patch, key) {
   });
 }
 
+export function setSectionDivider(store, file, at, patch, key) {
+  const was = store.get(file, `/sections/${at}/divider`);
+  const next = { ...(was && typeof was === 'object' ? was : {}), ...patch };
+  for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+  if (!DIVIDER_SHAPES.includes(next.shape))
+    return store.set(file, `/sections/${at}/divider`, undefined, { source: 'panel', key });
+  for (const [k, v] of Object.entries(DIVIDER_DEFAULTS)) if (next[k] === v) delete next[k];
+  return store.set(file, `/sections/${at}/divider`, next, { source: 'panel', key });
+}
+
 export function toggleSection(store, file, at) {
   const off = listOf(store, file)[at]?.enabled === false;
   return setSection(store, file, at, { enabled: off ? undefined : false });
@@ -465,7 +476,12 @@ function setWidgetLink(widget, phone, next) {
   else setBase(widget, { link: next || undefined });
 }
 
-function applyAutoFollow(section, widget, pos, { phone = false, flow = {}, prevLink, prevBottom, movedIds = [] } = {}) {
+function applyAutoFollow(
+  section,
+  widget,
+  pos,
+  { phone = false, flow = {}, prevLink, prevBottom, movedIds = [] } = {},
+) {
   const group = new Set(movedIds);
   const areas = areasOf(section, flow, phone, { [widget.id]: pos });
   const inGroup = prevLink && group.has(prevLink.to);
@@ -474,7 +490,9 @@ function applyAutoFollow(section, widget, pos, { phone = false, flow = {}, prevL
     // it and its leader move by the same rows: the gap between them stays
     next = prevLink;
   } else {
-    const outside = group.size ? areas.filter((a) => a.id === widget.id || !group.has(a.id)) : areas;
+    const outside = group.size
+      ? areas.filter((a) => a.id === widget.id || !group.has(a.id))
+      : areas;
     next = autoFollowLink(prevLink, widget.id, pos, outside, section.widgets, phone);
   }
   setWidgetLink(widget, phone, next);
@@ -518,7 +536,14 @@ export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size
   return writeSection(store, file, at, section, key);
 }
 
-export function placeAt(store, file, at, j, { col, row, span: width } = {}, { phone = false, flow = {}, rows = 0, key } = {}) {
+export function placeAt(
+  store,
+  file,
+  at,
+  j,
+  { col, row, span: width } = {},
+  { phone = false, flow = {}, rows = 0, key } = {},
+) {
   const list = listOf(store, file);
   const section = list[at];
   const widget = section?.widgets?.[j];

@@ -286,3 +286,34 @@
   padding: var(--text-card-pad, 0);
   border-radius: var(--text-card-radius, 0);
 }
+
+.sec--under-divider {
+  margin-top: calc(-1 * var(--divider-h, 0) * var(--cell));
+  padding-top: calc((var(--section-space, 0) + var(--divider-h, 0)) * var(--cell));
+  -webkit-mask-image: var(--divider-mask), linear-gradient(#000 0 0);
+  -webkit-mask-size:
+    100% calc(var(--divider-h, 0) * var(--cell)),
+    100% calc(100% - var(--divider-h, 0) * var(--cell));
+  -webkit-mask-position:
+    top,
+    bottom;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: var(--divider-mask), linear-gradient(#000 0 0);
+  mask-size:
+    100% calc(var(--divider-h, 0) * var(--cell)),
+    100% calc(100% - var(--divider-h, 0) * var(--cell));
+  mask-position:
+    top,
+    bottom;
+  mask-repeat: no-repeat;
+}
+
+@media (width <= $bp-sm) {
+  .sec--under-divider {
+    padding-top: calc(
+      (var(--section-space-phone, var(--section-space, 0)) + var(--divider-h, 0)) * var(--cell)
+    );
+    -webkit-mask-image: var(--divider-mask-phone), linear-gradient(#000 0 0);
+    mask-image: var(--divider-mask-phone), linear-gradient(#000 0 0);
+  }
+}

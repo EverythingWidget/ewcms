@@ -12,6 +12,12 @@ import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
 import { contentPath, FOOTER } from '../files.js';
+import {
+  lastShownSection,
+  underDividerClass,
+  underDividers,
+  underDividerVars,
+} from './divider.js';
 import { withRoleColors } from '../colors.js';
 
 export {
@@ -269,7 +275,7 @@ function followedWidgets(list) {
   return out;
 }
 
-export function renderSection(ctx, route, file, section, at) {
+export function renderSection(ctx, route, file, section, at, under = null) {
   if (section?.enabled === false && !editable) return '';
   if (section?.missing) return '';
   const list = Array.isArray(section?.widgets) ? section.widgets : [];
@@ -293,10 +299,13 @@ export function renderSection(ctx, route, file, section, at) {
   const bg = atPlace(`${contentPath(file)}: section ${at + 1}`, () =>
     renderBackground(ctx, section, { top: at === 0 && file !== FOOTER }),
   );
-  return `<section${anchor ? ` id="${anchor}"` : ''} class="${sectionClass(section)}"${marker} style="${sectionVars(section)}"${hidden}>${bg}${widgets}</section>`;
+  return `<section${anchor ? ` id="${anchor}"` : ''} class="${sectionClass(section)}${underDividerClass(under)}"${marker} style="${sectionVars(section)}${underDividerVars(under)}"${hidden}>${bg}${widgets}</section>`;
 }
 
-export function renderSections(ctx, route, file, sections) {
+export function renderSections(ctx, route, file, sections, { under = null } = {}) {
   const list = Array.isArray(sections) ? sections : [];
-  return list.map((s, at) => renderSection(ctx, route, file, s, at)).join('');
+  const unders = underDividers(list, under);
+  return list.map((s, at) => renderSection(ctx, route, file, s, at, unders[at])).join('');
 }
+
+export { lastShownSection };

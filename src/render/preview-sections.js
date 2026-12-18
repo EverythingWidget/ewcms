@@ -1,6 +1,7 @@
 import { withEditable } from './helpers.js';
-import { renderSection } from './layout/index.js';
-import { docKindOf, docOf, pageFile } from './files.js';
+import { lastShownSection, renderSection } from './layout/index.js';
+import { underDividers } from './layout/divider.js';
+import { docKindOf, docOf, FOOTER, pageFile } from './files.js';
 import { BACKDROP, renderBackdrop } from './backdrop.js';
 import { curtainOverrides, getRoutes } from './routes.js';
 import { checkContent } from './validate.js';
@@ -17,8 +18,12 @@ function sectionsOf(route, content, ids, file, doc = docOf(content, file)) {
   return withEditable(true, () => {
     const ctx = contextOf(route, content, true);
     const out = {};
+    const unders = underDividers(
+      doc?.sections,
+      file === FOOTER ? lastShownSection(content.pages?.[route.id]?.sections) : null,
+    );
     (doc?.sections || []).forEach((s, at) => {
-      if (ids.includes(s?.id)) out[s.id] = renderSection(ctx, route, file, s, at);
+      if (ids.includes(s?.id)) out[s.id] = renderSection(ctx, route, file, s, at, unders[at]);
     });
     if (ids.includes(BACKDROP) && docKindOf(file) === 'page')
       out[BACKDROP] = renderBackdrop(ctx, doc?.backdrop);
