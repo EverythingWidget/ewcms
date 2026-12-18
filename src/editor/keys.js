@@ -13,6 +13,7 @@ import { layerWidget, removeWidgets } from './layout-ops.js';
 import { shownRowsBoth } from './shown-rows.js';
 import { targetFile } from './layout-sync.js';
 import { nudgeStep, selectedIds } from './multi-select.js';
+import { widgetType } from '../widgets/index.js';
 
 export const typing = (t) => !!t?.closest?.('input, textarea, select, [contenteditable]');
 
@@ -62,17 +63,21 @@ export function createKeys({ store, bridge, overlay, save, widgetAt }) {
     ) {
       const typed = e.key === 'Enter' || e.key === ' ' ? '' : e.key;
       if (bridge.editWidget(selectedIds(ui)[0], typed)) e.preventDefault();
-    } else if (['Delete', 'Backspace'].includes(e.key) && ui.multi.length > 1 && !ui.link) {
-      const found = widgetAt(ui.multi[0]);
+    } else if (['Delete', 'Backspace'].includes(e.key) && selectedIds(ui).length && !ui.link) {
+      const selected = selectedIds(ui);
+      const found = widgetAt(selected[0]);
       if (!found) return;
       e.preventDefault();
-      const n = ui.multi.length;
-      const ids = store.get(found.file, '/sections')?.[found.at]?.widgets?.map((w) => w?.id) || [];
-      // both views' rows as shown, also the view not on screen
+      const widgets = store.get(found.file, '/sections')?.[found.at]?.widgets || [];
+      const ids = widgets.map((w) => w?.id);
+      const only = selected.length === 1 && widgets.find((w) => w?.id === selected[0]);
+      const deleted = only
+        ? `${widgetType(only.type)?.label || only.type || 'Widget'} deleted`
+        : `${selected.length} widgets deleted`;
       shownRowsBoth(bridge.doc, ids).then((shown) => {
-        if (!removeWidgets(store, found.file, found.at, ui.multi, shown)) return;
+        if (!removeWidgets(store, found.file, found.at, selected, shown)) return;
         selectWidgets([]);
-        undoToast(store, `${n} widgets deleted`);
+        undoToast(store, deleted);
       });
     }
   }
