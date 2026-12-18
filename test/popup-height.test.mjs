@@ -1,4 +1,4 @@
-import { test, after, before } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPopup } from '../src/editor/widget-popup.js';
 import { load, cleanup, document, window } from './helpers/dom.mjs';
