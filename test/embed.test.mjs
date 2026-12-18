@@ -140,7 +140,7 @@ test('an invalid or empty widget writes no iframe; the editor shows an empty sta
 test('Map, Video and Embed are registered after Image and share one iframe renderer', () => {
   assert.deepEqual(
     BUILTIN_WIDGETS.map((t) => t.type),
-    ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'divider'],
+    ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'divider', 'social-icons'],
   );
   for (const type of ['map', 'video', 'embed']) {
     const def = widgetType(type);
