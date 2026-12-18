@@ -113,7 +113,7 @@ Run the check after each step.
   in one. The check refuses `newTab` on any other link.
 - **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0, the same count on
   phones ([layout.md](layout.md#sections)). Use it, never a spacer widget (an empty or
-  non-breaking-space Text). The space above stays the site's `layout.sectionSpace`.
+  non-breaking-space Text); `ewcms check` warns about a spacer Text. The space above stays the site's `layout.sectionSpace`.
 - **Overlap.** `ewcms check` warns when two widgets overlap (an Auto widget counts as its first
   row; a follower with a negative gap over its leader is meant). On phones it compares only
   widgets with their own phone area: overlap with the stacked ones shows only on a phone
@@ -131,7 +131,7 @@ Run the check after each step.
   widget in that section its own `layout.phone` with `col: 1`, `span: 60` (full width) and,
   in the order you want, a `link` to the widget before it (`{ "to": "wdg-…", "gap": 2 }`); the
   first gets a `row` instead of a link. Always give the area too: with a phone `link` alone a
-  widget keeps half its desktop width. A widget with its own phone layout is outside the
+  widget keeps half its desktop width. `ewcms check` warns about a phone `link` without a phone area. A widget with its own phone layout is outside the
   stack, so the widgets around it need one too; otherwise check a phone screenshot for overlap
   ([layout.md](layout.md#phones), and the footer example below).
 - **Images** are paths inside `media/` (`studio/01.jpg`, not `media/studio/01.jpg`) or R2 keys.

@@ -32,7 +32,9 @@ import {
   HEIGHTS,
   MAX_MIN_ROWS,
   WIDTHS,
+  hasPhoneArea,
   nameProblems,
+  phoneOf,
   sectionAnchor,
   spaceRows,
 } from './layout/index.js';
@@ -580,6 +582,11 @@ function checkWidget(widget, where) {
   }
   if (t.check) out.push(...t.check(widget).map((p) => `${name}: ${p}`));
   if (t.warn) warnings.push(...t.warn(widget).map((p) => `${name}: ${p}`));
+  const phone = phoneOf(widget);
+  if (phone?.link !== undefined && !hasPhoneArea(phone))
+    warnings.push(
+      `${name}: "layout.phone.link" is set without a phone area, so it keeps half its desktop width on a phone: give it a phone area, including "span"`,
+    );
   if (widget.config === undefined) return out;
   if (!isObject(widget.config)) return [...out, `${name}: "config" must be an object`];
   const { missing } = widget.config;

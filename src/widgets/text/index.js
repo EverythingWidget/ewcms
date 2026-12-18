@@ -46,6 +46,18 @@ function cardStyle(config) {
   return vars.join(';');
 }
 
+const SPACER =
+  'this Text has no visible text, so it only takes up space: use "spaceBelow" on the section instead of a spacer Text';
+
+const blankRun = (r) =>
+  !(r && typeof r === 'object' && 'property' in r) &&
+  !(typeof r?.t === 'string' && /[^ \u00a0]/.test(r.t));
+
+const spacerBody = (body) =>
+  body === undefined ||
+  (Array.isArray(body) &&
+    body.every((line) => !Array.isArray(line?.text) || line.text.every(blankRun)));
+
 export const text = {
   type: 'text',
   pageItem: true,
@@ -87,6 +99,7 @@ export const text = {
     { key: 'radius', label: 'Radius', type: 'select', tab: GAP, options: px(STYLE_KEYS.radius) },
   ],
   defaults: { body: [{ style: 'paragraph', text: [] }], config: {} },
+  warn: (widget) => (spacerBody(widget.body) ? [SPACER] : []),
   check: (widget) => [
     ...(widget.body === undefined ? [] : checkBody(widget.body)),
     ...cardProblems(widget.config),
