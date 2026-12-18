@@ -27,7 +27,8 @@ their own site. The menu button labels are in `strings.json` (`header`).
 `src/render/shell/header.js` renders it; `checkContent` validates its shape.
 
 **Header height** (`src/render/header-rows.js`): `"rows": 8` on desktop and `"rowsPhone": 11`
-on phones (below 760px), whole numbers 1–30 (Header's **Style** tab). A row is a contained
+on phones (below 760px), whole numbers 1–30 (Header's **Style** tab), saved in
+`content/theme.json` `header` ([theme](theme.md#header-look-themejson-header)). A row is a contained
 section's square cell (`--grid-row`), so the header grows with the window. An unset
 `rowsPhone` is the same number as `rows`. They set `--header-h` in the head
 (`<style id="header-rows">`, over the theme's `tokens.scss`). Without them the theme's
@@ -50,9 +51,7 @@ icons leave the header bar; the phone menu still shows the links, the CTA and th
 **Beside the menu:**
 
 - `logo`: an image path in `media/`, shown instead of the site name.
-- `logoSize`: `"small"` (22px), `"medium"` (30px), `"large"` (40px) or a pixel number such as 48, the height of the logo
-  image or the size of the site name (`src/render/logo-size.js`, `--logo-size` on the logo).
-  Left out: the theme's `--logo-size` (22px unless the site's `tokens.scss` sets it).
+- `logoSize` is saved in `content/theme.json` `header`, not here ([theme](theme.md#header-look-themejson-header)).
 - `cta`: `{ "show" }` plus one of `page`, `item` or `href` in the shared file. Its `label` is
   the language's `header.json` (`cta.label`). It shows at the end of the nav pill and in the
   phone menu only when `show` is on and that language has a label.

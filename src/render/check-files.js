@@ -1,6 +1,6 @@
 import { PAGE_MODES } from '../client/anim/curtain.js';
 import { isObject } from './is.js';
-import { checkProblems, unknownKeyProblems } from './check-helpers.js';
+import { checkProblems, unknownKeyProblems, warnings } from './check-helpers.js';
 import {
   ROUTES,
   SITE,
@@ -20,6 +20,7 @@ import {
 import { checkHeaderRows, HEADER_ROW_KEYS } from './header-rows.js';
 import { CTA_STYLES, HEADER_AREA_KEYS, checkArea, checkMenu } from './header-menu.js';
 import { logoSizeProblems } from './logo-size.js';
+import { oldHeaderLookKeys } from './header-look.js';
 import { roleColorsProblems } from './colors.js';
 import { BANNER_LOOK } from './consent.js';
 import { SITE_SLOTS, unbalancedProblems } from './custom-code.js';
@@ -220,6 +221,10 @@ function phoneToggleProblems(pt) {
 }
 
 function checkHeader(d) {
+  for (const key of oldHeaderLookKeys(d))
+    warnings.push(
+      `"${key}" is a header look key: move it to content/theme.json "header" (until then header.json's value is still used unless theme.json "header" sets it)`,
+    );
   const out = [
     ...unknownKeyProblems(d, HEADER_KEYS, 'header.json key'),
     ...optional(d, { header: 'array', logo: 'string', cta: 'object' }),

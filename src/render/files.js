@@ -1,4 +1,5 @@
 import { isObject } from './is.js';
+import { headerLookOf } from './header-look.js';
 import { warnOnce } from './warn.js';
 import { ROUTES, tableOf } from './route-table.js';
 export { ROUTES };
@@ -279,7 +280,7 @@ export function contentFromFiles(files) {
   return {
     site: siteOf(files),
     theme: files[THEME] || {},
-    header: headerOf(files),
+    header: headerLookOf(files[THEME], headerOf(files)),
     ...(isObject(slugs) ? { slugs } : {}),
     pages: Object.fromEntries(
       tableOf(files)

@@ -95,8 +95,9 @@
     });
   }
 
-  const rows = $derived(headerRows(live.get(HEADER, '/rows')));
-  const rowsPhone = $derived(headerRows(live.get(HEADER, '/rowsPhone')));
+  const lookValue = (key) => live.get(THEME, `/header/${key}`) ?? live.get(HEADER, `/${key}`);
+  const rows = $derived(headerRows(lookValue('rows')));
+  const rowsPhone = $derived(headerRows(lookValue('rowsPhone')));
   const phoneView = $derived(ui.viewport === 'phone');
   const rowsKey = $derived(phoneView ? 'rowsPhone' : 'rows');
   const contained = $derived(containedOf(live.get(THEME, '') || {}));
@@ -106,7 +107,13 @@
     if (value !== undefined && !Number.isFinite(value)) return;
     const n =
       value === undefined ? undefined : Math.min(MAX_HEADER_ROWS, Math.max(1, Math.round(value)));
-    live.store.set(HEADER, `/${key}`, n, { key: `text:${HEADER}#/${key}`, source: 'panel' });
+    live.store.batch(
+      () => {
+        live.store.set(THEME, `/header/${key}`, n, { key: `text:${THEME}#/header/${key}`, source: 'panel' });
+        if (live.get(HEADER, `/${key}`) !== undefined) live.store.set(HEADER, `/${key}`, undefined);
+      },
+      { source: 'panel' },
+    );
   }
 
   const setItems = (path, value) =>
@@ -453,15 +460,20 @@
   <div class="fields">
     <RoleColorsPicker
       {live}
-      file={HEADER}
-      ptr="/roleColorsName"
+      file={THEME}
+      ptr="/header/roleColorsName"
+      oldValue={live.get(HEADER, '/roleColorsName')}
+      clearOld={() => {
+        if (live.get(HEADER, '/roleColorsName') !== undefined)
+          live.store.set(HEADER, '/roleColorsName', undefined);
+      }}
       fallback={site}
       follow="site"
       label="Role colors"
       hint="Text, buttons and the background color of the header"
     />
     <Field
-      edit="{HEADER}#/{rowsKey}"
+      edit="{THEME}#/header/{rowsKey}"
       label="Rows"
       type="number"
       min={1}
@@ -473,7 +485,7 @@
         ? 'On phones. (empty: the same rows as desktop)'
         : "Rows of the grid. (empty: the theme’s height)"}
       helpContent={phoneView ? rowsPhoneTip : rowsTip}
-      unsaved={live.changed(HEADER, `/${rowsKey}`)}
+      unsaved={live.changed(THEME, `/header/${rowsKey}`) || live.changed(HEADER, `/${rowsKey}`)}
       reset={phoneView
         ? {
             on: rowsPhone !== null,

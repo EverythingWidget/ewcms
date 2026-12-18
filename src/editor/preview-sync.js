@@ -6,6 +6,7 @@ import {
   selectText,
   hoverElement,
 } from './svelte/state/ui.svelte.js';
+import { headerLookOf } from '../render/header-look.js';
 import { restorePlace } from './svelte/state/persist.js';
 import { toast } from './svelte/state/toasts.svelte.js';
 import { media, onSized } from './svelte/state/media.svelte.js';
@@ -257,9 +258,10 @@ export function createPreviewSync({
   function applyLook() {
     const page = previewFile(bridge.doc);
     if (page) applyPagePalette(bridge.doc, store.current[page]);
-    applyHeaderRows(bridge.doc, store.current[HEADER]);
-    applyHeaderMenu(bridge.doc, store.current[HEADER]);
-    applyHeaderRoleColors(bridge.doc, store.current[HEADER]);
+    const header = headerLookOf(store.current[THEME], store.current[HEADER]);
+    applyHeaderRows(bridge.doc, header);
+    applyHeaderMenu(bridge.doc, header);
+    applyHeaderRoleColors(bridge.doc, header);
   }
 
   let headerSeen = null;
@@ -306,7 +308,7 @@ export function createPreviewSync({
     const header = files.some(headerFile) && headerMoved();
     const typed = src?.nodeType === 1 && src.isContentEditable;
     if (files.includes(THEME)) applyTheme(bridge.doc, store.current[THEME], fonts);
-    if (files.includes(page) || files.includes(HEADER)) applyLook();
+    if (files.includes(page) || files.includes(HEADER) || files.includes(THEME)) applyLook();
     if (files.some(siteFile)) applySiteName(bridge.doc, store, live.content, bridge.patchText);
     if (src === 'saved' || src === 'rebase') pushDraft();
     // the boot load is no edit: nothing to send, and a draft push would reload the preview for nothing

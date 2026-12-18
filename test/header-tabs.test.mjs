@@ -7,7 +7,7 @@ test('areas: Header names the menu, logo and button', async () => {
   assert.equal(areaOf('header').subtitle(), 'The menu, logo and button');
 });
 
-test('Header › Style has the role colors picker; picking writes header.json, not theme.json', async () => {
+test('Header › Style has the role colors picker; picking writes theme.json header, not header.json', async () => {
   const { createStore } = await import('../src/editor/store.js');
   const { HEADER: H, THEME: T } = await import('../src/render/files.js');
   const { cleanup, document, load, loadModule, window } = await import('./helpers/dom.mjs');
@@ -34,7 +34,7 @@ test('Header › Style has the role colors picker; picking writes header.json, n
   assert.equal(rows.length, 5, 'the 5 role colors');
   rows[1].dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }));
   flushSync();
-  assert.equal(store.get(H, '/roleColorsName'), 'light');
-  assert.equal(store.get(T, '/roleColorsName'), undefined);
+  assert.equal(store.get(T, '/header/roleColorsName'), 'light');
+  assert.equal(store.get(H, '/roleColorsName'), undefined);
   await cleanup();
 });

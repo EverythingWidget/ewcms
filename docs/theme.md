@@ -76,6 +76,31 @@ The **Theme** area: **Color**, **Typography** and **Layout**. Optional: left out
   `imageRatio` (`1/1`, `4/5`, `4/3`, `3/2`, `16/9` or `auto`), the site-wide `--item-radius`,
   `--item-pad` and `--item-image-ratio`. A list template's own item style still wins.
 
+## Header look (`theme.json` `header`)
+
+Site-wide look lives in `content/theme.json`; `content/header.json` keeps the header's content
+and arrangement (menu items and links, the `logo` image, `cta`, `socialIcons`, `phoneToggle`,
+and the placement `logoArea`, `menu`, `ctaArea`, `socialArea`). The header's look is the
+optional object `header` in `theme.json`:
+
+- `logoSize`: `"small"` (22px), `"medium"` (30px), `"large"` (40px) or a pixel number such as 48.
+- `rows` and `rowsPhone`: the header's height in grid rows, whole numbers 1 to 30.
+- `roleColorsName`: the header's role colors.
+
+```json
+{ "version": 1, "header": { "logoSize": "large", "rows": 8, "rowsPhone": 11 } }
+```
+
+Logo size, rows and the header's role colors stay on the header panel (Header's **Style** tab);
+those controls save `theme.json` `header`.
+
+An older site may still have these keys in `content/header.json`. While `theme.json` `header`
+lacks a key, the old key in `header.json` is still read, so the look does not change.
+`ewcms check` warns about each old look key left in `header.json`. To move them, copy each value
+into `theme.json` `header` and remove it from `header.json`
+(`rewriteHeaderLook(theme, header)` in `src/render/header-look.js` does this and never drops a
+value: a key whose value differs between the two files stays in `header.json`).
+
 ## Look notes
 
 - Glass UI (`.glass`): blur + saturation backdrop filter, a flat translucent fill, a thin inner

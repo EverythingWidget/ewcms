@@ -1,6 +1,7 @@
 import { schemeOf, themeVars } from '../render/theme.js';
 import { roleColorsStyle, pagePaletteAttr, roleColorsClass } from '../render/colors.js';
 import { headerRowsCss } from '../render/header-rows.js';
+import { logoSizeStyle } from '../render/logo-size.js';
 import { HEADER_AREAS, areaOf, areaStyle } from '../render/header-menu.js';
 import { applyPalette } from '../client/palette.js';
 
@@ -93,8 +94,8 @@ export function applyHeaderMenu(doc, header) {
     const el = doc?.querySelector?.(`[data-header-grid] > [data-header-item="${id}"]`);
     if (!el) continue;
     const area = areaOf(header, key);
-    const keep = id === 'logo' && header?.logoSize ? el.style.getPropertyValue('--logo-size') : '';
-    const style = [keep && `--logo-size: ${keep}`, areaStyle(area)].filter(Boolean).join(';');
+    const size = id === 'logo' ? logoSizeStyle(header?.logoSize) : '';
+    const style = [size, areaStyle(area)].filter(Boolean).join(';');
     if (el.style.cssText !== style) el.style.cssText = style;
     el.toggleAttribute('data-placed', !!area);
   }

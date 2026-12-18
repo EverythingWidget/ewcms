@@ -2,7 +2,10 @@ import { isObject, isThemeColor } from './is.js';
 import { unknownKeyProblems } from './check-helpers.js';
 import { TYPE_VARS, checkType, typeVarList } from './layout/type.js';
 import { LAYOUT_VARS, checkLayout, layoutVarList } from './layout/contain.js';
-import { PALETTE_VARS, checkColors, paletteVarList } from './colors.js';
+import { PALETTE_VARS, checkColors, paletteVarList, roleColorsProblems } from './colors.js';
+import { logoSizeProblems } from './logo-size.js';
+import { checkHeaderRows } from './header-rows.js';
+import { HEADER_LOOK_KEYS } from './header-look.js';
 
 export { isThemeColor };
 
@@ -58,7 +61,7 @@ export const themeVars = (theme, fonts) =>
 
 export const THEME_VARS = ['--brand', ...PALETTE_VARS, ...TYPE_VARS, ...LAYOUT_VARS];
 
-const THEME_KEYS = ['palette', 'roleColors', 'roleColorsName', 'color', 'typography', 'layout'];
+const THEME_KEYS = ['palette', 'roleColors', 'roleColorsName', 'color', 'typography', 'layout', 'header'];
 
 const COLOR_SHAPE = COLOR_KEYS.map(([key]) => key).join(', ');
 
@@ -80,5 +83,24 @@ export function checkTheme(d) {
           out.push(`"color.${k}" must be a hex color #rrggbb, not ${JSON.stringify(v)}`);
       }
   }
-  return [...out, ...checkColors(d), ...checkType(d.typography), ...checkLayout(d.layout)];
+  return [
+    ...out,
+    ...checkColors(d),
+    ...checkType(d.typography),
+    ...checkLayout(d.layout),
+    ...checkThemeHeader(d.header),
+  ];
+}
+
+const THEME_HEADER_SHAPE = HEADER_LOOK_KEYS.join(', ');
+
+function checkThemeHeader(h) {
+  if (h === undefined) return [];
+  if (!isObject(h)) return [`"header" must be an object { ${THEME_HEADER_SHAPE} }`];
+  return [
+    ...unknownKeyProblems(h, HEADER_LOOK_KEYS, 'theme header setting').map((p) => `header: ${p}`),
+    ...logoSizeProblems(h.logoSize).map((p) => `header: ${p}`),
+    ...checkHeaderRows(h).map((p) => `header: ${p}`),
+    ...roleColorsProblems(h.roleColorsName).map((p) => `header: ${p}`),
+  ];
 }

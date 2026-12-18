@@ -185,7 +185,7 @@ check on them, so they always pass.
 
 Colors are a `palette` of 5 and `roleColors`: named sets (Lightest, Light, Accent, Dark,
 Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set (left out:
-`"darkest"`); the header and a section can pick their own with `roleColorsName`.
+`"darkest"`); the header (in `theme.json` `header`) and a section can pick their own with `roleColorsName`.
 `roleColors.<name>.templates.<id>` colors one item template's items ([COLORS.md](COLORS.md)).
 
 ### Header and footer
@@ -214,12 +214,15 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 }
 ```
 
-Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name),
-`logoSize` (`"small"` 22px, `"medium"` 30px, `"large"` 40px, or a pixel number like 48, for the logo image or the site
-name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button of its own in the header: `show`, one link `page`, `item` or
+Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name), `cta` (a button of its own in the header: `show`, one link `page`, `item` or
 `href`, and optional `style` `primary`, `secondary` or `tertiary`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
-on desktop; left out, none), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows), `menu` (where
+on desktop; left out, none), `menu` (where
 the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menu`) ([menu-and-footer.md](menu-and-footer.md)).
+The header's look, `logoSize` (in `theme.json` `header`: `"small"` 22px, `"medium"` 30px, `"large"` 40px, or a pixel
+number like 48, for the logo image or the site name; left out, the theme's size, 22px unless its `tokens.scss` changes
+it), `rows`, `rowsPhone` (its height in grid rows) and `roleColorsName`, is saved in `content/theme.json` `header`.
+A site that still has one of those keys in `header.json` keeps its look (`theme.json` `header` wins per key), and
+`ewcms check` warns about it ([theme.md](theme.md#header-look-themejson-header)).
 
 The footer has sections and widgets like a page. Ids: `sec-` for a section, `wdg-` for a
 widget, then 4 to 12 lowercase letters or digits (`sec-foot`, `wdg-copy`); pages are `pag-`

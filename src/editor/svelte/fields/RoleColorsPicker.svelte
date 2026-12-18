@@ -11,10 +11,10 @@
     roleColorsShown,
   } from '../../lib/role-colors.js';
 
-  let { live, file, ptr, fallback, follow = '', label, hint = '', help = '', helpPart = '', helpButton = true, helpVars = {} } = $props();
+  let { live, file, ptr, fallback, follow = '', label, hint = '', help = '', helpPart = '', helpButton = true, helpVars = {}, oldValue = undefined, clearOld = null } = $props();
 
   const opts = () => ({ key: `color:${file}#${ptr}`, source: 'panel' });
-  const stored = $derived(live.get(file, ptr));
+  const stored = $derived(live.get(file, ptr) ?? oldValue);
   const pick = $derived(
     follow
       ? followShown(stored, fallback)
@@ -25,8 +25,15 @@
   const note = $derived(follow ? `the ${follow}'s` : 'default');
   const resetText = $derived(follow ? `Use the ${follow}'s` : `Use ${roleColorsLabel(fallback)}`);
   const theme = $derived(live.get(THEME, '') || {});
-  const write = (v) =>
-    live.store.set(file, ptr, follow ? followEdit(v) : roleColorsEdit(v, fallback), opts());
+  const save = (value) =>
+    live.store.batch(
+      () => {
+        live.store.set(file, ptr, value, opts());
+        clearOld?.();
+      },
+      { source: 'panel' },
+    );
+  const write = (v) => save(follow ? followEdit(v) : roleColorsEdit(v, fallback));
 
   let group = $state();
   function keydown(e) {
@@ -59,7 +66,7 @@
     on: pick.own,
     label: resetText,
     title: resetText,
-    run: () => live.store.set(file, ptr, undefined, opts()),
+    run: () => save(undefined),
   }}
 >
   <!-- svelte-ignore a11y_interactive_supports_focus -->

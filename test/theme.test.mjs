@@ -465,3 +465,140 @@ test('Theme › Typography shows Navigation text and Theme › Layout Navigation
     if (made) await rm(virtualConfig, { recursive: true, force: true });
   }
 });
+
+import { parseHTML } from 'linkedom';
+import { contentFromFiles, HEADER, THEME as THEME_FILE } from '../src/render/files.js';
+import { header as renderHeader } from '../src/render/shell/header.js';
+import { headerRowsCss } from '../src/render/header-rows.js';
+import { buildRoutes } from '../src/render/routes.js';
+import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { rewriteHeaderLook } from '../src/render/header-look.js';
+import { loadContent } from '../src/cli/content.mjs';
+import { SITE_A } from './fixtures/index.mjs';
+
+const siteA = loadContent(SITE_A);
+const siteARoutes = buildRoutes(siteA).routes;
+
+const loaded = (theme, header) =>
+  contentFromFiles({
+    [THEME_FILE]: { version: 1, ...theme },
+    [HEADER]: { version: 1, header: [], ...header },
+  });
+
+const logoStyle = (content) => {
+  const ctx = { ...siteA, header: content.header, theme: content.theme, routes: siteARoutes };
+  const { document } = parseHTML('<!doctype html><html><body>' + renderHeader(ctx) + '</body></html>');
+  return document.querySelector('a.header__logo').getAttribute('style') || '';
+};
+
+const headerClass = (content) => {
+  const ctx = { ...siteA, header: content.header, theme: content.theme, routes: siteARoutes };
+  const { document } = parseHTML('<!doctype html><html><body>' + renderHeader(ctx) + '</body></html>');
+  return [...document.querySelector('[data-header]').classList].find((c) => c.startsWith('rc-')) || '';
+};
+
+test('theme.json header sets logo size, header rows and the header role colors', () => {
+  const content = loaded(
+    { header: { logoSize: 'large', rows: 5, rowsPhone: 9, roleColorsName: 'light' } },
+    {},
+  );
+  assert.equal(logoStyle(content), '--logo-size: 40px');
+  assert.equal(headerRowsCss(content.header), headerRowsCss({ rows: 5, rowsPhone: 9 }));
+  assert.notEqual(headerRowsCss(content.header), headerRowsCss({}));
+  assert.equal(headerClass(content), 'rc-light');
+});
+
+test('theme.json header logoSize takes the three steps and a pixel number', () => {
+  for (const [size, px] of [['small', 22], ['medium', 30], ['large', 40], [48, 48]])
+    assert.equal(logoStyle(loaded({ header: { logoSize: size } }, {})), '--logo-size: ' + px + 'px');
+  assert.deepEqual(checkContent(THEME_FILE, { version: 1, header: { logoSize: 48 } }), []);
+  assert.deepEqual(checkContent(THEME_FILE, { version: 1, header: { logoSize: 'medium' } }), []);
+  for (const bad of ['48', '48px', 0, 'huge'])
+    assert.ok(
+      checkContent(THEME_FILE, { version: 1, header: { logoSize: bad } }).some((p) => p.includes('"logoSize"')),
+      JSON.stringify(bad),
+    );
+});
+
+test('a site with the look keys only in header.json renders the same look', () => {
+  const old = { logoSize: 'large', rows: 8, rowsPhone: 11, roleColorsName: 'light' };
+  const before = loaded({}, old);
+  const after = loaded({ header: old }, {});
+  assert.equal(logoStyle(before), logoStyle(after));
+  assert.equal(logoStyle(before), '--logo-size: 40px');
+  assert.equal(headerRowsCss(before.header), headerRowsCss(after.header));
+  assert.equal(headerClass(before), headerClass(after));
+  assert.equal(headerClass(before), 'rc-light');
+  const mixed = loaded({ header: { rows: 5 } }, { rows: 8, logoSize: 'small' });
+  assert.equal(mixed.header.rows, 5);
+  assert.equal(mixed.header.logoSize, 'small');
+});
+
+test('check warns about an old look key left in header.json', () => {
+  checkContent(HEADER, { version: 1, header: [], logoSize: 'large', rows: 8 });
+  const warned = contentWarnings().join('\n');
+  assert.match(warned, /"logoSize"/);
+  assert.match(warned, /"rows"/);
+  checkContent(HEADER, { version: 1, header: [] });
+  assert.deepEqual(contentWarnings(), []);
+});
+
+test('the rewrite puts the look values in theme.json header and takes them out of header.json', () => {
+  const theme = { version: 1, color: { scheme: 'dark' } };
+  const header = { version: 1, header: [], logoSize: 'large', rows: 8, rowsPhone: 11, logo: 'a.png' };
+  const out = rewriteHeaderLook(theme, header);
+  assert.deepEqual(out.theme.header, { logoSize: 'large', rows: 8, rowsPhone: 11 });
+  assert.deepEqual(out.theme.color, { scheme: 'dark' });
+  assert.deepEqual(out.header, { version: 1, header: [], logo: 'a.png' });
+  assert.deepEqual(out.conflicts, []);
+  assert.deepEqual(theme, { version: 1, color: { scheme: 'dark' } });
+
+  const clash = rewriteHeaderLook({ version: 1, header: { rows: 5 } }, { version: 1, rows: 8, rowsPhone: 11 });
+  assert.equal(clash.theme.header.rows, 5);
+  assert.equal(clash.header.rows, 8);
+  assert.equal(clash.theme.header.rowsPhone, 11);
+  assert.deepEqual(clash.conflicts, ['rows']);
+});
+
+test('Header › Style: changing rows or the role colors saves theme.json header, not header.json', async () => {
+  const { cleanup, document, load, loadModule, window } = await import('./helpers/dom.mjs');
+  const { createStore } = await import('../src/editor/store.js');
+  Object.assign(globalThis, {
+    innerWidth: 1024,
+    innerHeight: 768,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  try {
+    const store = createStore();
+    store.load({ [HEADER]: { version: 1, header: [], rows: 8 }, [THEME_FILE]: { version: 1 } });
+    const { createLive } = await loadModule('state/live.svelte.js');
+    const live = createLive(store);
+    const { Component, mount, flushSync } = await load('content/HeaderPart.svelte');
+    const target = document.createElement('div');
+    document.body.append(target);
+    mount(Component, { target, props: { live, actions: {}, tab: 'style' } });
+    flushSync();
+    const input = target.querySelector('[data-edit="' + THEME_FILE + '#/header/rows"] input');
+    assert.ok(input, 'the Rows field edits theme.json header');
+    assert.equal(Number(input.value), 8, 'shows the rows still in header.json');
+    input.value = '6';
+    input.dispatchEvent(new window.Event('input', { bubbles: true }));
+    input.dispatchEvent(new window.Event('change', { bubbles: true }));
+    flushSync();
+    assert.equal(store.get(THEME_FILE, '/header/rows'), 6);
+    assert.equal(store.get(HEADER, '/rows'), undefined);
+
+    const roles = [...target.querySelectorAll('[role="radio"]')];
+    roles[1].dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }));
+    flushSync();
+    assert.equal(store.get(THEME_FILE, '/header/roleColorsName'), 'light');
+    assert.equal(store.get(HEADER, '/roleColorsName'), undefined);
+  } finally {
+    await cleanup();
+  }
+});
