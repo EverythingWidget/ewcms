@@ -16,6 +16,7 @@ import { curtainOverrides } from '../render/routes.js';
 import { BACKDROP } from '../render/backdrop.js';
 import {
   ANIMATIONS,
+  FOOTER,
   HEADER,
   THEME,
   contentFromFiles,
@@ -337,7 +338,10 @@ export function createPreviewSync({
       );
     if (!patched)
       for (const root of roots)
-        if (files.includes(root.dataset.pageFile))
+        if (
+          files.includes(root.dataset.pageFile) ||
+          (root.dataset.pageFile === FOOTER && files.includes(page))
+        )
           // content or config too (keyOf), not only a flagged structure edit: else the preview
           // can stay stale until a reload. Not while a Text is being typed (that would end it).
           syncSections({ structure: !typed, force: redraw }, root);

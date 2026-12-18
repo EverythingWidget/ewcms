@@ -203,11 +203,14 @@ shape repeats across the section on a desktop (whole number from 1, default 6). 
 `max(1, round(repeats / 2))` repeats, so each keeps its desktop proportions. The repeats are
 stretched so a whole number fills the width.
 
-The shape sits on the section's own bottom edge, including its `spaceBelow`. The section below
-is pulled up behind that edge and masked to the shape, so its own background shows through; its
-content stays where it was. Colours come from the two sections' backgrounds. The last page
-section's divider shows the footer's first section. Defaults are left out.
+`height` adds that many rows below the section's content, after its `spaceBelow`, so the
+divider never overlaps the content. The section draws the shape itself in that added band: its
+bottom band is masked to the shape. The section below is pulled up behind the band, so its own
+background shows through the shape; its content stays where it was. When nothing follows,
+including an empty footer, what is behind the page shows through, so the last section shows its
+divider too. Colours come from the backgrounds. Defaults are left out.
 
-In the editor: section popup, **Style** tab, group **Section divider** under Background image.
-Shape, then Height (rows) and Repeats once a shape is picked. Choosing None removes `divider`.
+In the editor: section popup, **Divider** tab, beside Layout and Style. Shape is picked with big
+thumbnail tiles: None, Wave, Curve, Slant, Scallop, Jagged, Pointed, Rounded. Height (rows) and
+Repeats appear once a shape is picked. Choosing None removes `divider`.
 Works on page, footer and synced sections; a synced reference on a page stores no divider.

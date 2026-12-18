@@ -3,6 +3,7 @@ import { BACKGROUND_DEFAULTS, TILE_MAX, TILE_MIN, backgroundOf } from '../render
 export const SECTION_TABS = [
   ['layout', 'Layout'],
   ['style', 'Style'],
+  ['divider', 'Divider'],
 ];
 
 export function sectionTabOf(form) {

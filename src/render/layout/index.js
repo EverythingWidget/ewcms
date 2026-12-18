@@ -13,10 +13,11 @@ import { placeClass, placeVars } from './place.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
 import { contentPath, FOOTER } from '../files.js';
 import {
+  dividerClass,
+  dividersOf,
+  dividerVars,
+  followsDivider,
   lastShownSection,
-  underDividerClass,
-  underDividers,
-  underDividerVars,
 } from './divider.js';
 import { withRoleColors } from '../colors.js';
 
@@ -275,7 +276,7 @@ function followedWidgets(list) {
   return out;
 }
 
-export function renderSection(ctx, route, file, section, at, under = null) {
+export function renderSection(ctx, route, file, section, at, divider = null) {
   if (section?.enabled === false && !editable) return '';
   if (section?.missing) return '';
   const list = Array.isArray(section?.widgets) ? section.widgets : [];
@@ -299,13 +300,13 @@ export function renderSection(ctx, route, file, section, at, under = null) {
   const bg = atPlace(`${contentPath(file)}: section ${at + 1}`, () =>
     renderBackground(ctx, section, { top: at === 0 && file !== FOOTER }),
   );
-  return `<section${anchor ? ` id="${anchor}"` : ''} class="${sectionClass(section)}${underDividerClass(under)}"${marker} style="${sectionVars(section)}${underDividerVars(under)}"${hidden}>${bg}${widgets}</section>`;
+  return `<section${anchor ? ` id="${anchor}"` : ''} class="${sectionClass(section)}${dividerClass(divider?.own, divider?.under)}"${marker} style="${sectionVars(section)}${dividerVars(divider?.own, divider?.under, divider?.layer)}"${hidden}>${bg}${widgets}</section>`;
 }
 
-export function renderSections(ctx, route, file, sections, { under = null } = {}) {
+export function renderSections(ctx, route, file, sections, { above = null } = {}) {
   const list = Array.isArray(sections) ? sections : [];
-  const unders = underDividers(list, under);
-  return list.map((s, at) => renderSection(ctx, route, file, s, at, unders[at])).join('');
+  const dividers = dividersOf(list, above);
+  return list.map((s, at) => renderSection(ctx, route, file, s, at, dividers[at])).join('');
 }
 
-export { lastShownSection };
+export { followsDivider, lastShownSection };

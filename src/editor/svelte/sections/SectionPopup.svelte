@@ -2,6 +2,7 @@
   import Form from '../fields/Form.svelte';
   import SectionSettings from './SectionSettings.svelte';
   import SectionStyle from './SectionStyle.svelte';
+  import SectionDivider from './SectionDivider.svelte';
   import { ui, setForm } from '../state/ui.svelte.js';
   import { SECTION_TABS, sectionTabOf } from '../../section-style.js';
 
@@ -45,11 +46,13 @@
     {onclose}
     {card}
     tabsClass="section-popup__tabs"
-    customTabs={['layout', 'style']}
+    customTabs={['layout', 'style', 'divider']}
   >
     {#snippet children(open)}
       {#if open === 'style'}
         <SectionStyle {live} {file} {at} {sections} />
+      {:else if open === 'divider'}
+        <SectionDivider {live} {file} {at} {sections} />
       {:else}
         <SectionSettings {live} {bridge} {file} {at} {sections} />
       {/if}

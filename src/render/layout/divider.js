@@ -5,6 +5,7 @@ export const DIVIDER_SHAPES = ['wave', 'curve', 'slant', 'scallop', 'jagged', 'p
 export const DIVIDER_DEFAULTS = { height: 3, repeats: 6 };
 const KEYS = ['shape', 'height', 'repeats'];
 const PERIOD = 100;
+const WAVE_HANDLE = 18.21;
 
 const whole = (v) => Number.isInteger(v) && v >= 1;
 const n = (v) => Math.round(v * 100) / 100;
@@ -38,16 +39,15 @@ export function dividerProblems(d) {
 function edgeOf(shape, x0) {
   const at = (x, y) => `${n(x0 + x)} ${n(y)}`;
   switch (shape) {
-    case 'wave': {
-      const pts = [];
-      for (let x = 0; x <= PERIOD; x += 5)
-        pts.push(at(x, 50 - 50 * Math.cos((2 * Math.PI * x) / PERIOD)));
-      return `L${pts.join(' L')}`;
-    }
+    case 'wave':
+      return (
+        `C${at(WAVE_HANDLE, 0)} ${at(PERIOD / 2 - WAVE_HANDLE, 100)} ${at(PERIOD / 2, 100)}` +
+        ` C${at(PERIOD / 2 + WAVE_HANDLE, 100)} ${at(PERIOD - WAVE_HANDLE, 0)} ${at(PERIOD, 0)}`
+      );
     case 'curve':
       return `Q${at(PERIOD / 2, 200)} ${at(PERIOD, 0)}`;
     case 'slant':
-      return `L${at(PERIOD, 100)}`;
+      return `L${at(0, 0)} L${at(PERIOD, 100)}`;
     case 'scallop':
       return `A50 50 0 0 0 ${at(PERIOD, 0)}`;
     case 'jagged':
@@ -61,12 +61,16 @@ function edgeOf(shape, x0) {
   }
 }
 
-export function dividerMask(shape, repeats) {
+export function dividerPath(shape, repeats) {
   const width = PERIOD * repeats;
   let edge = 'M0 0';
   for (let k = 0; k < repeats; k++) edge += edgeOf(shape, k * PERIOD);
-  const path = `${edge} L${width} 100 L0 100 Z`;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} 100' preserveAspectRatio='none'><path d='${path}' fill='%23000'/></svg>`;
+  return { d: `${edge} L${width} 100 L0 100 Z`, width };
+}
+
+export function dividerMask(shape, repeats) {
+  const { d, width } = dividerPath(shape, repeats);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} 100' preserveAspectRatio='none'><path d='${d}' fill='%23000'/></svg>`;
   return `url(data:image/svg+xml,${svg
     .replace(/#/g, '%23')
     .replace(/</g, '%3C')
@@ -75,33 +79,42 @@ export function dividerMask(shape, repeats) {
     .replace(/'/g, '%27')})`;
 }
 
-export function underDividerOf(above) {
-  const d = dividerOf(above);
-  if (!d) return null;
-  return {
-    height: d.height,
-    mask: dividerMask(d.shape, d.repeats),
-    phoneMask: dividerMask(d.shape, phoneRepeatsOf(d.repeats)),
-  };
+const masksOf = (d) => ({
+  height: d.height,
+  mask: dividerMask(d.shape, d.repeats),
+  phoneMask: dividerMask(d.shape, phoneRepeatsOf(d.repeats)),
+});
+
+export const dividerClass = (own, under) =>
+  (own ? ' sec--divider' : '') + (under ? ' sec--under-divider' : '');
+
+export function dividerVars(own, under, layer = null) {
+  let out = '';
+  if (own) {
+    const m = masksOf(own);
+    out += `;--divider-h:${m.height};--divider-mask:${m.mask};--divider-mask-phone:${m.phoneMask}`;
+  }
+  if (under) out += `;--under-divider-h:${under.height}`;
+  if (layer !== null && (own || under)) out += `;--divider-z:${layer}`;
+  return out;
 }
-
-export const underDividerClass = (under) => (under ? ' sec--under-divider' : '');
-
-export const underDividerVars = (under) =>
-  under
-    ? `;--divider-h:${under.height};--divider-mask:${under.mask};--divider-mask-phone:${under.phoneMask}`
-    : '';
 
 const shown = (s) => s?.enabled !== false && !s?.missing;
 
-export function underDividers(sections, first = null) {
+export function dividersOf(sections, above = null) {
   const list = Array.isArray(sections) ? sections : [];
-  let above = first;
+  const visible = list.filter(shown);
+  const count = visible.length + (above ? 1 : 0);
+  let previous = above;
+  let order = above ? 1 : 0;
   return list.map((s) => {
-    if (!shown(s)) return null;
-    const under = underDividerOf(above);
-    above = s;
-    return under;
+    if (!shown(s)) return { own: null, under: null, layer: null };
+    const own = dividerOf(s);
+    const under = dividerOf(previous);
+    previous = s;
+    const layer = count - order;
+    order++;
+    return { own, under, layer };
   });
 }
 
@@ -109,3 +122,6 @@ export function lastShownSection(sections) {
   const list = Array.isArray(sections) ? sections : [];
   return list.filter(shown).at(-1) ?? null;
 }
+
+export const followsDivider = (above, sections) =>
+  !!dividerOf(above) && (Array.isArray(sections) ? sections : []).some(shown);

@@ -9,10 +9,11 @@ import {
 import { renderKeyOf } from '../widgets/index.js';
 import { sectionRenderKey } from '../render/layout/background.js';
 import {
+  dividerClass,
+  dividersOf,
+  dividerVars,
+  followsDivider,
   lastShownSection,
-  underDividerClass,
-  underDividers,
-  underDividerVars,
 } from '../render/layout/divider.js';
 import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../render/files.js';
 import { get, set } from './lib/pointer.js';
@@ -158,9 +159,15 @@ export function patchTexts(root, store, edits, write, { layout, href } = {}) {
   return true;
 }
 
-function applyLayout(el, s, moved = [], touched = { layout: false }, { href, under = null } = {}) {
+function applyLayout(
+  el,
+  s,
+  moved = [],
+  touched = { layout: false },
+  { href, divider = null } = {},
+) {
   const was = el.className + '|' + el.style.cssText + el.hidden;
-  el.className = sectionClass(s) + underDividerClass(under);
+  el.className = sectionClass(s) + dividerClass(divider?.own, divider?.under);
   const anchor = sectionAnchor(s);
   if (anchor) el.id = anchor;
   else el.removeAttribute('id');
@@ -169,7 +176,8 @@ function applyLayout(el, s, moved = [], touched = { layout: false }, { href, und
     .filter(([, x]) => x)
     .map(([v, x]) => `;${v}:${x}`)
     .join('');
-  el.style.cssText = sectionVars(s) + underDividerVars(under) + kept;
+  el.style.cssText =
+    sectionVars(s) + dividerVars(divider?.own, divider?.under, divider?.layer) + kept;
   el.hidden = s.enabled === false;
   if (el.className + '|' + el.style.cssText + el.hidden !== was) touched.layout = true;
   let remount = false;
@@ -237,7 +245,9 @@ export function syncLayout(
           }),
         )
       : null;
-  const unders = underDividers(resolved, above);
+  const dividers = dividersOf(resolved, above);
+  if (file === FOOTER)
+    view.classList.toggle('site-footer--under-divider', followsDivider(above, resolved));
   const els = sectionsIn(view);
   const ids = new Set(sections.map((s) => s?.id));
   for (const [id, el] of els) if (!ids.has(id)) el.remove();
@@ -257,7 +267,7 @@ export function syncLayout(
   const touched = { layout: false };
   sections.forEach((s, at) => {
     const el = els.get(s?.id);
-    if (el && applyLayout(el, s, stale.motion, touched, { href, under: unders[at] }))
+    if (el && applyLayout(el, s, stale.motion, touched, { href, divider: dividers[at] }))
       stale.remount = true;
     if (!el) return stale.push(s.id);
     // `force`: the section holding this widget is rendered again whatever the snapshot says (a

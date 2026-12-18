@@ -287,33 +287,68 @@
   border-radius: var(--text-card-radius, 0);
 }
 
+.sec--divider,
 .sec--under-divider {
-  margin-top: calc(-1 * var(--divider-h, 0) * var(--cell));
-  padding-top: calc((var(--section-space, 0) + var(--divider-h, 0)) * var(--cell));
-  -webkit-mask-image: var(--divider-mask), linear-gradient(#000 0 0);
+  position: relative;
+  z-index: var(--divider-z, auto);
+}
+
+.sec--divider {
+  padding-bottom: calc((var(--space-below, 0) + var(--divider-h, 0)) * var(--cell));
+  -webkit-mask-image: linear-gradient(#000 0 0), var(--divider-mask);
   -webkit-mask-size:
-    100% calc(var(--divider-h, 0) * var(--cell)),
-    100% calc(100% - var(--divider-h, 0) * var(--cell));
+    100% calc(100% - var(--divider-h, 0) * var(--cell)),
+    100% calc(var(--divider-h, 0) * var(--cell));
   -webkit-mask-position:
     top,
     bottom;
   -webkit-mask-repeat: no-repeat;
-  mask-image: var(--divider-mask), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), var(--divider-mask);
   mask-size:
-    100% calc(var(--divider-h, 0) * var(--cell)),
-    100% calc(100% - var(--divider-h, 0) * var(--cell));
+    100% calc(100% - var(--divider-h, 0) * var(--cell)),
+    100% calc(var(--divider-h, 0) * var(--cell));
   mask-position:
     top,
     bottom;
   mask-repeat: no-repeat;
 }
 
+.sec--divider.sec--h-third,
+.sec--divider.sec--h-half,
+.sec--divider.sec--h-full {
+  min-height: calc(var(--sec-h) + var(--divider-h, 0) * var(--cell));
+}
+
+.sec--under-divider {
+  margin-top: calc(-1 * var(--under-divider-h, 0) * var(--cell));
+  padding-top: calc((var(--section-space, 0) + var(--under-divider-h, 0)) * var(--cell));
+}
+
+.site-footer--under-divider {
+  z-index: 1;
+}
+
 @media (width <= $bp-sm) {
+  .sec--divider {
+    -webkit-mask-image: linear-gradient(#000 0 0), var(--divider-mask-phone);
+    mask-image: linear-gradient(#000 0 0), var(--divider-mask-phone);
+  }
+
+  .sec--divider.sec--mh-third {
+    min-height: calc(33.333svh + var(--divider-h, 0) * var(--cell));
+  }
+
+  .sec--divider.sec--mh-half {
+    min-height: calc(50svh + var(--divider-h, 0) * var(--cell));
+  }
+
+  .sec--divider.sec--mh-full {
+    min-height: calc(100svh + var(--divider-h, 0) * var(--cell));
+  }
+
   .sec--under-divider {
     padding-top: calc(
-      (var(--section-space-phone, var(--section-space, 0)) + var(--divider-h, 0)) * var(--cell)
+      (var(--section-space-phone, var(--section-space, 0)) + var(--under-divider-h, 0)) * var(--cell)
     );
-    -webkit-mask-image: var(--divider-mask-phone), linear-gradient(#000 0 0);
-    mask-image: var(--divider-mask-phone), linear-gradient(#000 0 0);
   }
 }
