@@ -19,7 +19,8 @@ test('an empty Text warns that it is a spacer', () => {
   assert.equal(spacerWarnings(text(lines([]))).length, 1);
   assert.equal(spacerWarnings(text(lines([{ t: '' }]))).length, 1);
   assert.equal(spacerWarnings(text([])).length, 1);
-  const { body, ...noBody } = text(lines([]));
+  const noBody = text(lines([]));
+  delete noBody.body;
   assert.equal(spacerWarnings(noBody).length, 1);
 });
 
