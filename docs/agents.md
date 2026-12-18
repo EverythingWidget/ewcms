@@ -820,7 +820,9 @@ an Embed is rejected, and a site-wide script in Custom code can fill a section w
 is its id. If neither fits, show a few static photos (Image widgets) with a Button to the
 profile. `site.json` `social` shows its first two links in the phone menu's footer; all of
 them go into the site's structured data. The desktop menu shows them as small icons after
-the CTA only with `header.json` `"socialIcons": true`.
+the CTA only with `header.json` `"socialIcons": true`. A page or footer section can show all
+of them as icons with a Social icons widget (`"type": "social-icons"`), which stores no links
+of its own.
 
 **Tracking and other scripts.** Custom code in `content/site.json`, on every page
 ([custom-code.md](custom-code.md)):

@@ -8,6 +8,7 @@ import form from './form/index.js';
 import hero from './hero/index.js';
 import list from './list/index.js';
 import divider from './divider/index.js';
+import socialIcons from './social-icons/index.js';
 import { details } from './list/details.js';
 import { isSegments } from '../render/layout/segments.js';
 
@@ -22,6 +23,7 @@ export const BUILTIN_WIDGETS = Object.freeze([
   hero,
   list,
   divider,
+  socialIcons,
 ]);
 
 export const WIDGET_TYPES = {};

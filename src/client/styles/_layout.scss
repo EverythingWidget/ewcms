@@ -262,6 +262,27 @@
   }
 }
 
+.social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  color: currentColor;
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+  }
+
+  .social-icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+}
+
 .divider {
   display: flex;
   align-items: center;
