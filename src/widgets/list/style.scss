@@ -622,6 +622,11 @@
     height: 100%;
   }
 
+  .wgt--aspect > .li__w > *,
+  .wgt--image:not(.wgt--auto) > .li__w > * {
+    height: 100%;
+  }
+
   .wgt--aspect .li__image img,
   .wgt:not(.wgt--auto) .li__image img {
     aspect-ratio: auto;
