@@ -27,12 +27,16 @@
 
   const win = () => ({ vw: innerWidth, vh: innerHeight, h: el?.offsetHeight || 0 });
 
+  function place() {
+    const panel = document.querySelector('.app__panel')?.getBoundingClientRect();
+    pos = popup.place({ panel, row: card()?.getBoundingClientRect(), ...win() });
+  }
+
   $effect(() => {
     const now = id;
     tick().then(() => {
       if (now !== id) return;
-      const panel = document.querySelector('.app__panel')?.getBoundingClientRect();
-      pos = popup.place({ panel, row: card()?.getBoundingClientRect(), ...win() });
+      place();
     });
   });
   $effect(() => {
@@ -71,6 +75,7 @@
     el.style.height = '';
     held = Math.max(held, all ? measureTabs() : natural());
     el.style.height = held ? Math.min(held, allowed()) + 'px' : '';
+    if (!dragging) place();
   }
 
   $effect(() => {

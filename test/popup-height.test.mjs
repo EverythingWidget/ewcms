@@ -12,6 +12,8 @@ after(() => {
 
 const HEAD = 40;
 const MAX = Math.min(600, 844 - 24);
+let cardTop = 100;
+let winH = 844;
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
 
 let tabHeights = {};
@@ -21,7 +23,7 @@ async function boot() {
   const mod = await load('SettingsPopup.svelte');
   Object.assign(globalThis, {
     innerWidth: 1280,
-    innerHeight: 844,
+    innerHeight: winH,
     addEventListener: window.addEventListener.bind(window),
     removeEventListener: window.removeEventListener.bind(window),
     ResizeObserver: class {
@@ -31,7 +33,7 @@ async function boot() {
   });
   globalThis.CSS = { escape: (s) => s };
   window.Element.prototype.getBoundingClientRect = function () {
-    return rect(520, 100, 380, 300);
+    return rect(520, cardTop, 380, 300);
   };
   const proto = window.HTMLElement.prototype;
   const has = (el, c) => String(el.getAttribute?.('class') || '').split(/\s+/).includes(c);
@@ -157,4 +159,23 @@ test('a tab taller than the maximum stops at the maximum height', async () => {
   const p = await open(tabsHtml(['Layout', 'Style', 'Divider']));
   assert.equal(p.height(), MAX);
   await p.done();
+});
+
+test('on a short window the popup bottom stays inside the window after it opens', async () => {
+  const savedInner = globalThis.innerHeight;
+  cardTop = 268;
+  try {
+    tabHeights = { Layout: 180, Style: 420, Divider: 300 };
+    winH = 500;
+    const p = await open(tabsHtml(['Layout', 'Style', 'Divider']));
+    const top = parseFloat(p.root.style.top);
+    const bottom = top + p.height();
+    assert.ok(p.height() > HEAD + tabHeights.Layout, 'the popup grew to the tallest tab');
+    assert.ok(bottom <= 500, 'bottom ' + bottom + ' is inside the 500px window');
+    await p.done();
+  } finally {
+    cardTop = 100;
+    winH = 844;
+    globalThis.innerHeight = savedInner;
+  }
 });
