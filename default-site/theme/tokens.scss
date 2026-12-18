@@ -59,7 +59,7 @@
   // equal: a fixed size) and its line height (× the size). These are the engine's defaults
   // (site-core/_tokens.scss); content/theme.json "typography" (Theme › Typography) wins over
   // them per site.
-  // The styles' weight and tracking: below (@optional).
+  // The styles' weight and letter spacing: below (@optional).
   --type-title-min: 72px;
   --type-title-max: 250px;
   --type-title-lh: 0.82;
@@ -92,28 +92,28 @@
   // --type-title-phone: 13vw;
   // --type-heading-phone: 10vw;
 
-  // the text styles' weight and tracking (src/client/styles/_text.scss .ts--<style>; their colour:
+  // the text styles' weight and letter spacing (src/client/styles/_text.scss .ts--<style>; their colour:
   // content/theme.json roleColors textStyles, Theme › Color)
   // --type-title-weight: 400;
-  // --type-title-tracking: -0.02em;
+  // --type-title-letter-spacing: -0.02em;
   // --type-heading-weight: 400;
-  // --type-heading-tracking: inherit;
+  // --type-heading-letter-spacing: inherit;
   // --type-subheading-weight: 400;
-  // --type-subheading-tracking: -0.005em;
+  // --type-subheading-letter-spacing: -0.005em;
   // --type-statement-weight: 400;
-  // --type-statement-tracking: -0.005em;
+  // --type-statement-letter-spacing: -0.005em;
   // --type-paragraph-weight: inherit;
-  // --type-paragraph-tracking: inherit;
+  // --type-paragraph-letter-spacing: inherit;
   // --type-label-weight: 400;
-  // the Label's tracking and case, the chrome's small labels (.label) too: none for as typed
-  // --type-label-tracking: 0.08em;
+  // the Label's letter spacing and case, the chrome's small labels (.label) too: none for as typed
+  // --type-label-letter-spacing: 0.08em;
   // --type-label-case: uppercase;
 
   // the body text (src/client/styles/_base.scss body): what isn't a Text style inherits it
   // --body-size: 14px;
   // --body-lh: 1.55;
   // --body-weight: 400;
-  // --body-tracking: normal;
+  // --body-letter-spacing: normal;
 
   // the header: the logo's size, weight and tracking; the nav items' (and the phone's Menu button's)
   // size, weight, tracking and case (src/client/styles/_chrome.scss)
@@ -144,5 +144,5 @@
   // a .tag's border style (src/client/styles/_base.scss; its colour: the smart Disabled)
   // --tag-border-style: dashed;
   // --type-small-weight: inherit;
-  // --type-small-tracking: inherit;
+  // --type-small-letter-spacing: inherit;
 }

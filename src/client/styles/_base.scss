@@ -27,7 +27,7 @@ body {
   font-size: var(--body-size, 14px);
   line-height: var(--body-lh, 1.55);
   font-weight: var(--body-weight, 400);
-  letter-spacing: var(--body-tracking, normal);
+  letter-spacing: var(--body-letter-spacing, var(--body-tracking, normal));
   background: transparent;
   // clip, not hidden: overflow-x:hidden forces overflow-y:auto, and a line past the last row then loops a scrollbar that resizes the page
   overflow-x: clip;
@@ -116,7 +116,7 @@ html.anim-pending [data-motion] > * {
   font-family: var(--f-body);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: var(--type-label-tracking, 0.08em);
+  letter-spacing: var(--type-label-letter-spacing, var(--type-label-tracking, 0.08em));
   text-transform: var(--type-label-case, uppercase);
   color: var(--smart-faded);
 }

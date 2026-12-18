@@ -19,7 +19,8 @@
   font-weight: var(--type-title-weight, 400);
   font-size: clamp(var(--type-title-min), 15vw, var(--type-title-max));
   line-height: var(--type-title-lh);
-  letter-spacing: var(--type-title-tracking, -0.02em);
+  letter-spacing: var(--type-title-letter-spacing, var(--type-title-tracking, -0.02em));
+  text-transform: var(--type-title-case, none);
   color: var(--color-type-title, var(--color-text));
   @media (width <= 480px) {
     font-size: min(var(--type-title-phone, 13vw), var(--type-title-max));
@@ -30,7 +31,8 @@
   font-weight: var(--type-heading-weight, 400);
   font-size: clamp(var(--type-heading-min), 6vw, var(--type-heading-max));
   line-height: var(--type-heading-lh);
-  letter-spacing: var(--type-heading-tracking, inherit);
+  letter-spacing: var(--type-heading-letter-spacing, var(--type-heading-tracking, inherit));
+  text-transform: var(--type-heading-case, none);
   color: var(--color-type-heading, var(--color-text));
   @media (width <= 480px) {
     font-size: min(var(--type-heading-phone, 10vw), var(--type-heading-max));
@@ -41,7 +43,8 @@
   font-weight: var(--type-subheading-weight, 400);
   font-size: clamp(var(--type-subheading-min), 2.4vw, var(--type-subheading-max));
   line-height: var(--type-subheading-lh);
-  letter-spacing: var(--type-subheading-tracking, -0.005em);
+  letter-spacing: var(--type-subheading-letter-spacing, var(--type-subheading-tracking, -0.005em));
+  text-transform: var(--type-subheading-case, none);
   color: var(--color-type-subheading, var(--color-text));
 }
 .ts--statement {
@@ -50,7 +53,8 @@
   font-weight: var(--type-statement-weight, 400);
   font-size: clamp(var(--type-statement-min), 4.3vw, var(--type-statement-max));
   line-height: var(--type-statement-lh);
-  letter-spacing: var(--type-statement-tracking, -0.005em);
+  letter-spacing: var(--type-statement-letter-spacing, var(--type-statement-tracking, -0.005em));
+  text-transform: var(--type-statement-case, none);
   color: var(--color-type-statement, var(--color-text));
 }
 .ts--paragraph {
@@ -59,7 +63,8 @@
   font-size: clamp(var(--type-paragraph-min), 1.11vw, var(--type-paragraph-max));
   line-height: var(--type-paragraph-lh);
   font-weight: var(--type-paragraph-weight, inherit);
-  letter-spacing: var(--type-paragraph-tracking, inherit);
+  letter-spacing: var(--type-paragraph-letter-spacing, var(--type-paragraph-tracking, inherit));
+  text-transform: var(--type-paragraph-case, none);
   color: var(--color-type-paragraph, var(--color-text));
 }
 .ts--label {
@@ -67,7 +72,7 @@
   font-size: clamp(var(--type-label-min), 0.76vw, var(--type-label-max));
   line-height: var(--type-label-lh);
   font-weight: var(--type-label-weight, 400);
-  letter-spacing: var(--type-label-tracking, 0.08em);
+  letter-spacing: var(--type-label-letter-spacing, var(--type-label-tracking, 0.08em));
   text-transform: var(--type-label-case, uppercase);
   color: var(--color-type-label, var(--color-text));
 }
@@ -77,7 +82,8 @@
   font-size: clamp(var(--type-small-min), 0.83vw, var(--type-small-max));
   line-height: var(--type-small-lh);
   font-weight: var(--type-small-weight, inherit);
-  letter-spacing: var(--type-small-tracking, inherit);
+  letter-spacing: var(--type-small-letter-spacing, var(--type-small-tracking, inherit));
+  text-transform: var(--type-small-case, none);
   color: var(--color-type-small, var(--color-text));
 }
 .text__body a {

@@ -14,8 +14,10 @@
   import { COLS } from '../../../render/layout/grid.js';
   import { MAX_MIN_ROWS } from '../../../render/layout/index.js';
   import {
+    TYPE_CASES,
     TYPE_FONT_OF,
     TYPE_KEYS,
+    TYPE_WEIGHTS,
     TYPE_RESERVED,
     TYPE_ROLE_FOLLOWS,
     TYPE_SCALE,
@@ -140,10 +142,63 @@
     });
   }
 
+  const WEIGHT_OPTIONS = TYPE_WEIGHTS.map((w) => [w, String(w)]);
+  const CASE_OPTIONS = TYPE_CASES.map((c) => [c, c[0].toUpperCase() + c.slice(1)]);
+  const BODY_FIELDS = [
+    ['size', 'Size (px)'],
+    ['line', 'Line height'],
+    ['letterSpacing', 'Letter spacing'],
+  ];
+  const DEFAULT_WEIGHT = {
+    title: 400,
+    heading: 400,
+    subheading: 400,
+    statement: 400,
+    paragraph: undefined,
+    label: 400,
+    small: undefined,
+  };
+  let themeLook = $state({});
+  let themeBody = $state({});
+  $effect(() => {
+    ui.previewVersion;
+    const root = bridge.doc?.documentElement;
+    if (!root) return;
+    const css = root.ownerDocument.defaultView.getComputedStyle(root);
+    const look = {};
+    for (const k of Object.keys(TYPE_SCALE)) {
+      const weight = parseFloat(css.getPropertyValue(`--type-${k}-weight`));
+      const spacing =
+        css.getPropertyValue(`--type-${k}-letter-spacing`).trim() ||
+        css.getPropertyValue(`--type-${k}-tracking`).trim();
+      const textCase = css.getPropertyValue(`--type-${k}-case`).trim();
+      look[k] = {
+        weight: Number.isFinite(weight) ? weight : DEFAULT_WEIGHT[k],
+        letterSpacing: spacing,
+        case: textCase || (k === 'label' ? 'Uppercase' : 'None'),
+      };
+    }
+    themeLook = look;
+    const bodySpacing =
+      css.getPropertyValue('--body-letter-spacing').trim() ||
+      css.getPropertyValue('--body-tracking').trim();
+    themeBody = {
+      size: css.getPropertyValue('--body-size').trim() || '14px',
+      line: css.getPropertyValue('--body-lh').trim() || '1.55',
+      weight: parseFloat(css.getPropertyValue('--body-weight')) || 400,
+      letterSpacing: bodySpacing || 'normal',
+    };
+  });
+  const lookValue = (k, key) => live.get(THEME, `/typography/${k}/${key}`);
+
   function setType(k, key, value) {
-    if (key === 'font') {
+    if (key === 'font' || key === 'case') {
       const v = typeof value === 'string' ? value.trim() : '';
       value = v || undefined;
+    } else if (key === 'weight') {
+      if (value !== undefined && !TYPE_WEIGHTS.includes(value)) return;
+    } else if (key === 'letterSpacing') {
+      if (value !== undefined && !(typeof value === 'number' && Number.isFinite(value))) return;
     } else if (value !== undefined && !(typeof value === 'number' && value > 0)) return;
     const stored = live.get(THEME, '/typography');
     const type = isObject(stored) ? structuredClone($state.snapshot(stored)) : {};
@@ -173,6 +228,8 @@
     set(`layout/${key}`, stored);
   }
 </script>
+
+{#snippet noFontLabel()}{/snippet}
 
 <section class="app__body" aria-label="Theme">
   {#if element}
@@ -257,10 +314,70 @@
                     />
                   {/each}
                 </div>
+                <div class="theme-panel__look">
+                  <Field
+                    edit="{THEME}#/typography/{k}/letterSpacing"
+                    label="Letter spacing"
+                    type="number"
+                    step={0.01}
+                    empty
+                    placeholder={themeLook[k]?.letterSpacing || ''}
+                    value={lookValue(k, 'letterSpacing')}
+                    unsaved={live.changed(THEME, `/typography/${k}/letterSpacing`)}
+                    reset={{
+                      on: lookValue(k, 'letterSpacing') != null,
+                      label: 'Use the theme’s',
+                      title: `Use the theme’s (${themeLook[k]?.letterSpacing || 'the theme’s'})`,
+                      run: () => setType(k, 'letterSpacing', undefined),
+                    }}
+                    help="typeStyle"
+                    helpPart={k}
+                    helpButton={false}
+                    onvalue={(value) => setType(k, 'letterSpacing', value)}
+                  />
+                  <Field
+                    edit="{THEME}#/typography/{k}/weight"
+                    label="Weight"
+                    type="seg"
+                    options={WEIGHT_OPTIONS}
+                    value={lookValue(k, 'weight') ?? themeLook[k]?.weight}
+                    unsaved={live.changed(THEME, `/typography/${k}/weight`)}
+                    reset={{
+                      on: lookValue(k, 'weight') != null,
+                      label: 'Use the theme’s',
+                      title: 'Use the theme’s',
+                      run: () => setType(k, 'weight', undefined),
+                    }}
+                    help="typeStyle"
+                    helpPart={k}
+                    helpButton={false}
+                    onvalue={(value) => setType(k, 'weight', value)}
+                  />
+                  <Field
+                    edit="{THEME}#/typography/{k}/case"
+                    label="Case"
+                    type="select"
+                    options={CASE_OPTIONS}
+                    placeholder={themeLook[k]?.case || 'None'}
+                    value={lookValue(k, 'case')}
+                    unsaved={live.changed(THEME, `/typography/${k}/case`)}
+                    reset={{
+                      on: !!lookValue(k, 'case'),
+                      label: 'Use the theme’s',
+                      title: 'Use the theme’s',
+                      run: () => setType(k, 'case', undefined),
+                    }}
+                    help="typeStyle"
+                    helpPart={k}
+                    helpButton={false}
+                    onvalue={(value) => setType(k, 'case', value)}
+                  />
+                </div>
                 <div class="theme-panel__style-font">
                   <Field
                     edit="{THEME}#/typography/{k}/font"
                     label="Font"
+                    labelContent={noFontLabel}
                     type="select"
                     options={fontOptions}
                     placeholder={styleFontPlaceholder(k)}
@@ -281,6 +398,47 @@
                 </div>
               </div>
             {/each}
+          </div>
+          <div class="style-row theme-panel__body">
+            <p class="theme-panel__style-name">Body</p>
+            <div class="theme-panel__scale">
+              {#each BODY_FIELDS as [key, label] (key)}
+                <Field
+                  edit="{THEME}#/typography/body/{key}"
+                  {label}
+                  type="number"
+                  step={key === 'letterSpacing' ? 0.01 : key === 'line' ? 0.05 : 1}
+                  empty
+                  placeholder={String(themeBody[key] ?? '')}
+                  value={live.get(THEME, `/typography/body/${key}`)}
+                  unsaved={live.changed(THEME, `/typography/body/${key}`)}
+                  reset={{
+                    on: live.get(THEME, `/typography/body/${key}`) != null,
+                    label: 'Use the theme’s',
+                    title: 'Use the theme’s',
+                    run: () => setType('body', key, undefined),
+                  }}
+                  onvalue={(value) => setType('body', key, value)}
+                />
+              {/each}
+            </div>
+            <div class="theme-panel__look">
+              <Field
+                edit="{THEME}#/typography/body/weight"
+                label="Weight"
+                type="seg"
+                options={WEIGHT_OPTIONS}
+                value={live.get(THEME, '/typography/body/weight') ?? themeBody.weight}
+                unsaved={live.changed(THEME, '/typography/body/weight')}
+                reset={{
+                  on: live.get(THEME, '/typography/body/weight') != null,
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('body', 'weight', undefined),
+                }}
+                onvalue={(value) => setType('body', 'weight', value)}
+              />
+            </div>
           </div>
         </div>
       {:else if element === 'layout'}
@@ -374,6 +532,12 @@
   }
 
   .theme-panel__style-font {
+    margin-top: var(--gap-fields);
+  }
+
+  .theme-panel__look {
+    display: grid;
+    gap: var(--gap-fields);
     margin-top: var(--gap-fields);
   }
 

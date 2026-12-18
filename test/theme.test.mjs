@@ -139,3 +139,87 @@ test("editorConfig includes the theme's fonts list (family and stack)", () => {
     /"fonts":\[\]/,
   );
 });
+
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { cleanup, document as dom, load, loadModule } from './helpers/dom.mjs';
+import { createStore } from '../src/editor/store.js';
+import { THEME } from '../src/render/files.js';
+
+test('Theme › Typography: Label has the same controls as Title, weight segmented, case a dropdown, no visible Font label', async () => {
+  const virtualConfig = fileURLToPath(new URL('../node_modules/virtual:editor-config', import.meta.url));
+  let made = false;
+  try {
+    await mkdir(virtualConfig);
+    made = true;
+    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+  }
+  if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
+    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
+  }
+  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  try {
+    const { Component, mount, unmount, flushSync } = await load('theme/ThemePanel.svelte');
+    const { ui } = await loadModule('ui.svelte.js');
+    ui.themeElement = 'typography';
+    const store = createStore();
+    store.load({ [THEME]: { version: 1 } });
+    const { createLive } = await loadModule('state/live.svelte.js');
+    const live = createLive(store);
+    const target = dom.createElement('div');
+    dom.body.append(target);
+    const app = mount(Component, {
+      target,
+      props: { live, bridge: {}, actions: { showSpecimen() {} } },
+    });
+    flushSync();
+    const controlsOf = (style) =>
+      [...target.querySelectorAll(`[data-edit^="${THEME}#/typography/${style}/"]`)].map((f) => [
+        f.getAttribute('data-edit').split('/').pop(),
+        f.querySelector('[role="radiogroup"]')
+          ? 'segmented'
+          : f.querySelector('[aria-haspopup], [role="combobox"]')
+            ? 'dropdown'
+            : f.querySelector('input[type="number"]')
+              ? 'number'
+              : 'other',
+      ]);
+    const title = controlsOf('title');
+    assert.deepEqual(controlsOf('label'), title);
+    assert.deepEqual(
+      title.map(([k]) => k).sort(),
+      ['case', 'font', 'letterSpacing', 'line', 'max', 'min', 'weight'],
+    );
+    assert.equal(title.find(([k]) => k === 'weight')[1], 'segmented');
+    assert.equal(title.find(([k]) => k === 'case')[1], 'dropdown');
+    assert.equal(title.find(([k]) => k === 'letterSpacing')[1], 'number');
+    const weight = target.querySelector(`[data-edit="${THEME}#/typography/label/weight"]`);
+    assert.deepEqual(
+      [...weight.querySelectorAll('[role="radio"]')].map((b) => b.textContent.trim()),
+      ['300', '400', '500', '600', '700'],
+    );
+    for (const style of ['title', 'label']) {
+      const font = target.querySelector(`[data-edit="${THEME}#/typography/${style}/font"]`);
+      const shown = [...font.querySelectorAll('*')]
+        .filter((el) => !el.closest('[aria-haspopup], [role="combobox"], button'))
+        .map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''))
+        .join(' ');
+      assert.doesNotMatch(shown, /Font/);
+      const control = font.querySelector('[aria-haspopup], [role="combobox"]');
+      assert.equal(control.getAttribute('aria-label'), 'Font');
+    }
+    unmount(app);
+  } finally {
+    await cleanup();
+    if (made) await rm(virtualConfig, { recursive: true, force: true });
+  }
+});

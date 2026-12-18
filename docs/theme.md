@@ -5,7 +5,7 @@ The look is the site's own `theme/` (`ewcms.config.mjs` `themeDir`), each file o
 - `tokens.scss`: `:root` tokens: fonts (`--f-display`, `--f-body`, `--f-nav`), radius, easing,
   the header's height, the List's `--item-*` and the type scale `--type-<style>-min`, `-max`,
   `-lh`. After its `// @optional` line, as comments with the engine's defaults, the finer ones:
-  each text style's weight, tracking and color, the body text, the logo, the nav, the button,
+  each text style's weight, letter spacing and color, the body text, the logo, the nav, the button,
   selected text and the skip link. Color literals stay out of it ([colors](COLORS.md)).
 - `fonts.scss`: `@font-face`. To add a brand font: [agents.md](agents.md#moving-a-site-from-squarespace), **Brand font**.
 - `overrides.scss`: rules after the engine's styles.
@@ -39,7 +39,20 @@ The **Theme** area: **Color**, **Typography** and **Layout**. Optional: left out
   saturation / brightness square, a hue slider, Hex / RGB / HSL / HSB tabs and an eyedropper
   where the browser has one. A color is always an opaque `#rrggbb` in the files; opacity
   belongs to the roles.
-- **Typography**: the text styles' sizes ([layout](layout.md#text-sizes)).
+- **Typography**: the text styles' sizes ([layout](layout.md#text-sizes)). Every text style
+  (Title, Heading, Subheading, Statement, Paragraph, Label, Small) takes the same optional keys:
+  `min`, `max`, `line`, `font`, `weight` (300, 400, 500, 600 or 700), `letterSpacing` (em, may be
+  negative) and `case` (`none`, `uppercase`, `lowercase`, `capitalize`). `weight` is
+  `--type-<style>-weight`, `letterSpacing` is `--type-<style>-letter-spacing`, `case` is
+  `--type-<style>-case`. `--type-<style>-letter-spacing` falls back to the old
+  `--type-<style>-tracking`, so a site that sets `--type-*-tracking` in `theme/tokens.scss` keeps
+  its look. An unset `case` keeps today's look: Label stays uppercase, the other styles as typed.
+  `typography.body` (plain body text, not the Paragraph style) takes optional `size` (px),
+  `line`, `weight` and `letterSpacing`, as `--body-size`, `--body-lh`, `--body-weight` and
+  `--body-letter-spacing`; `--body-letter-spacing` falls back to `--body-tracking`. A key in
+  `theme.json` wins over the matching token; an unset key keeps the token or the engine default.
+  In Theme › Typography every style shows the same controls: weight is a segmented control,
+  Case a dropdown, and each style's font dropdown has no visible "Font" label.
 - **Layout**: contained width and space between sections ([layout](layout.md#sections)).
 
 ## Look notes

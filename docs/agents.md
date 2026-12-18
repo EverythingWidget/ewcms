@@ -930,7 +930,7 @@ shows one group (here the people whose `role` is Designer):
    `"fonts"`, and the main file to `"preloads"` (`"as": "font"`, `"type": "font/woff2"`,
    `"crossorigin": true`). Without the `fonts` entry the family is kept but not used.
 4. `content/theme.json` `typography.fonts`: `{ "display": "Montserrat", "body": "Montserrat" }`
-   (also `"nav"`). A single text style can take its own `typography.<style>.font`.
+   (also `"nav"`). A single text style can take its own `typography.<style>.font`. A text style can also take `weight` (300 to 700, step 100), `letterSpacing` (em) and `case` (`none`, `uppercase`, `lowercase`, `capitalize`); `typography.body` takes `size`, `line`, `weight` and `letterSpacing` ([theme.md](theme.md)).
 
 `content/theme.json`:
 

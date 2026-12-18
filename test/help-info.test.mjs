@@ -178,12 +178,27 @@ test('Theme › Typography: the fonts share one help text, and each text style i
   );
   assert.deepEqual(fonts[1], fonts[0]);
   assert.deepEqual(fonts[2], fonts[0]);
-  const styles = [...target.querySelectorAll('.style-row')];
+  const styles = [...target.querySelectorAll('.style-row')].filter((row) =>
+    row.querySelector('[data-edit*="/typography/"][data-edit$="/font"]'),
+  );
   assert.ok(styles.length > 1);
-  const perStyle = styles.map((row, i) => {
-    const ids = ['Min (px)', 'Max (px)', 'Line height', 'Font'].map((l) =>
-      expectGroup(row, l, HELP_TEXTS.typeStyle),
+  const fontIds = (row) => {
+    const font = row.querySelector('[data-edit$="/font"] [aria-label="Font"]');
+    const els = described(row, font);
+    assert.equal(
+      els.map((e) => squash(e.textContent)).join(' '),
+      squash(HELP_TEXTS.typeStyle),
+      'Font is described by its style’s text',
     );
+    return els.map((e) => e.id);
+  };
+  const perStyle = styles.map((row, i) => {
+    const ids = [
+      ...['Min (px)', 'Max (px)', 'Line height', 'Letter spacing', 'Weight', 'Case'].map((l) =>
+        expectGroup(row, l, HELP_TEXTS.typeStyle),
+      ),
+      fontIds(row),
+    ];
     for (const id of ids) assert.deepEqual(id, ids[0], `style ${i}: its fields share one id`);
     return ids[0][0];
   });

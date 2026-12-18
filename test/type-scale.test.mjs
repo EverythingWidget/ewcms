@@ -46,7 +46,7 @@ test('typeOf / typeVars: only what theme.json typography sets, valid numbers onl
   assert.deepEqual(typeVarList({ typography: { title: { min: 'big', max: 0, line: 0.9 } } }), [
     ['--type-title-lh', '0.9'],
   ]);
-  assert.equal(TYPE_VARS.length, Object.keys(TYPE_SCALE).length * 4 + TYPE_RESERVED.fonts.length);
+  assert.equal(TYPE_VARS.length, Object.keys(TYPE_SCALE).length * 7 + TYPE_RESERVED.fonts.length + 4);
   assert.ok(TYPE_VARS.includes('--f-display') && TYPE_VARS.includes('--type-heading-font'));
 });
 
@@ -54,13 +54,13 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
   assert.deepEqual(checkType(undefined), []);
   assert.deepEqual(checkType({ heading: { min: 40, max: 90, line: 1 } }), []);
   assert.deepEqual(checkType(3), [
-    '"typography" must be an object { fonts?, <style>: { min, max, line, font } }',
+    '"typography" must be an object { fonts?, body?, <style>: { min, max, line, font, weight, letterSpacing, case } }',
   ]);
   assert.deepEqual(checkType({ huge: {}, heading: { min: 0, tracking: 1 }, small: 2 }), [
     'typography: unknown style "huge" (title, heading, subheading, statement, paragraph, label, small)',
     'typography.heading.min must be more than 0',
     'typography.heading: unknown key "tracking"',
-    'typography.small must be an object { min, max, line, font }',
+    'typography.small must be an object { min, max, line, font, weight, letterSpacing, case }',
   ]);
   assert.deepEqual(checkType({ heading: { max: 20 } }), [
     'typography.heading: min (38px) is more than max (20px)',
@@ -284,4 +284,96 @@ test("the preview follows theme.json: its theme-vars style's :root:root block (t
   applyThemeVars(doc, { typography: { fonts: { body: 'DM Mono' } } }, fonts);
   applyThemeVars(doc, { typography: {} }, fonts);
   assert.doesNotMatch(els['theme-vars'].textContent, /--f-body/);
+});
+
+test('checkType: weight, letterSpacing and case on every style, and typography.body', () => {
+  for (const k of Object.keys(TYPE_SCALE)) {
+    assert.deepEqual(
+      checkType({ [k]: { weight: 600, letterSpacing: -0.03, case: 'capitalize' } }),
+      [],
+      k,
+    );
+    assert.deepEqual(checkType({ [k]: { letterSpacing: 0 } }), [], k);
+    assert.deepEqual(checkType({ [k]: { weight: 450 } }), [
+      `typography.${k}.weight must be 300, 400, 500, 600, 700`,
+    ]);
+    assert.deepEqual(checkType({ [k]: { case: 'small-caps' } }), [
+      `typography.${k}.case must be none, uppercase, lowercase, capitalize`,
+    ]);
+  }
+  assert.deepEqual(checkType({ title: { weight: '600' } }), [
+    'typography.title.weight must be 300, 400, 500, 600, 700',
+  ]);
+  assert.deepEqual(checkType({ title: { letterSpacing: 'wide' } }), [
+    'typography.title.letterSpacing must be a number (em)',
+  ]);
+  assert.deepEqual(checkType({ label: { spacing: 1 } }), ['typography.label: unknown key "spacing"']);
+  assert.deepEqual(
+    checkType({ body: { size: 16, line: 1.6, weight: 500, letterSpacing: 0.01 } }),
+    [],
+  );
+  assert.deepEqual(checkType({ body: { weight: 800 } }), [
+    'typography.body.weight must be 300, 400, 500, 600, 700',
+  ]);
+  assert.deepEqual(checkType({ body: { case: 'uppercase' } }), [
+    'typography.body: unknown key "case"',
+  ]);
+  assert.deepEqual(checkType({ body: 4 }), [
+    'typography.body must be an object { size, line, weight, letterSpacing }',
+  ]);
+  assert.deepEqual(
+    checkContent(THEME, {
+      version: 1,
+      typography: { body: { size: 16 }, label: { case: 'none', weight: 700 } },
+    }),
+    [],
+  );
+});
+
+test('typeVarList: weight, letterSpacing and case become their CSS variables, body too', () => {
+  assert.deepEqual(
+    typeVarList({
+      typography: {
+        title: { weight: 700, letterSpacing: -0.04, case: 'uppercase' },
+        label: { letterSpacing: 0, case: 'none' },
+        body: { size: 16, line: 1.6, weight: 300, letterSpacing: -0.01 },
+      },
+    }),
+    [
+      ['--type-title-weight', '700'],
+      ['--type-title-letter-spacing', '-0.04em'],
+      ['--type-title-case', 'uppercase'],
+      ['--type-label-letter-spacing', '0em'],
+      ['--type-label-case', 'none'],
+      ['--body-size', '16px'],
+      ['--body-lh', '1.6'],
+      ['--body-weight', '300'],
+      ['--body-letter-spacing', '-0.01em'],
+    ],
+  );
+  for (const v of ['--type-small-letter-spacing', '--type-heading-case', '--body-letter-spacing'])
+    assert.ok(TYPE_VARS.includes(v), v);
+});
+
+test('a style with letterSpacing, weight and case in theme.json reaches the page head as its variables', () => {
+  const content = render.typeSpecimen({}).content;
+  const { route } = render.typeSpecimen(content);
+  const { head } = render.renderRoute(
+    route,
+    render.typeSpecimen({
+      ...content,
+      site: site(),
+      theme: {
+        typography: {
+          title: { letterSpacing: 0.1, weight: 700, case: 'uppercase' },
+          label: { case: 'none' },
+          body: { letterSpacing: 0.05 },
+        },
+      },
+    }).content,
+  );
+  assert.match(
+    head,
+    /:root:root \{[^}]*--type-title-weight: 700; --type-title-letter-spacing: 0\.1em; --type-title-case: uppercase;[^}]*--type-label-case: none;[^}]*--body-letter-spacing: 0\.05em;/,
+  );
 });
