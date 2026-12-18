@@ -26,6 +26,7 @@
     TYPE_WEIGHTS,
     TYPE_RESERVED,
     TYPE_ROLE_FOLLOWS,
+    fontsOf,
     TYPE_SCALE,
     typeOf,
   } from '../../../render/layout/type.js';
@@ -76,7 +77,69 @@
   });
   const specimen = $derived(isTypeSpecimen(ui.path));
 
-  const fontOptions = (editorConfig.fonts || []).map((f) => [f.family, f.family]);
+  const addedFamilies = $derived(
+    fontsOf(live.get(THEME, '/typography/families')).filter(
+      (f) => !(editorConfig.fonts || []).some((m) => m.family === f.family),
+    ),
+  );
+  const fontOptions = $derived(
+    [...(editorConfig.fonts || []), ...addedFamilies].map((f) => [f.family, f.family]),
+  );
+  const families = $derived(
+    Array.isArray(live.get(THEME, '/typography/families'))
+      ? live.get(THEME, '/typography/families')
+      : [],
+  );
+  let newFamily = $state('');
+  let newWeights = $state('');
+
+  function saveFamilies(next) {
+    const stored = live.get(THEME, '/typography');
+    const type = isObject(stored) ? structuredClone($state.snapshot(stored)) : {};
+    if (next.length) type.families = next;
+    else delete type.families;
+    live.store.set(THEME, '/typography', Object.keys(type).length ? type : undefined, {
+      key: `text:${THEME}#/typography/families`,
+      source: 'panel',
+    });
+  }
+  function setFamilyWeights(index, weights) {
+    const next = structuredClone($state.snapshot(families));
+    if (!weights.length) return;
+    next[index] = { ...next[index], weights };
+    saveFamilies(next);
+  }
+  function removeFamily(index) {
+    const next = structuredClone($state.snapshot(families));
+    next.splice(index, 1);
+    saveFamilies(next);
+  }
+  const parseWeights = (text) =>
+    [
+      ...new Set(
+        String(text ?? '')
+          .split(/[\s,]+/)
+          .map(Number)
+          .filter((w) => TYPE_WEIGHTS.includes(w)),
+      ),
+    ].sort((a, b) => a - b);
+  function addFamily() {
+    const family = newFamily.trim();
+    const weights = parseWeights(newWeights);
+    if (!family || !weights.length) return;
+    const next = structuredClone($state.snapshot(families));
+    const at = next.findIndex((f) => f.family === family);
+    if (at >= 0)
+      next[at] = {
+        ...next[at],
+        weights: [...new Set([...(next[at].weights || []), ...weights])].sort((a, b) => a - b),
+      };
+    else next.push({ family, weights });
+    saveFamilies(next);
+    newFamily = '';
+    newWeights = '';
+  }
+
   const FONT_ROLE_LABEL = { display: 'Display font', body: 'Body font', nav: 'Navigation font' };
   const firstFamily = (stack) =>
     (stack || '')
@@ -401,6 +464,44 @@
                 onvalue={(value) => setFontRole(role, value)}
               />
             {/each}
+          </div>
+          <div class="theme-panel__buttons">
+            <p class="theme-panel__style-name">Google Fonts</p>
+            {#each families as item, i (item.family)}
+              <div class="fields">
+                <Field label={item.family} type="none">
+                  {#snippet actions()}
+                    <Button
+                      variant="ghost"
+                      icon="trash"
+                      aria-label="Remove {item.family}"
+                      onclick={() => removeFamily(i)}
+                    />
+                  {/snippet}
+                  <Field
+                    label="Weights"
+                    placeholder="400, 700"
+                    value={(item.weights || []).join(', ')}
+                    onvalue={(value) => setFamilyWeights(i, parseWeights(value))}
+                  />
+                </Field>
+              </div>
+            {/each}
+            <div class="fields">
+              <Field
+                label="Family"
+                placeholder="Montserrat"
+                value={newFamily}
+                onvalue={(value) => (newFamily = typeof value === 'string' ? value : '')}
+              />
+              <Field
+                label="Weights"
+                placeholder="400, 700"
+                value={newWeights}
+                onvalue={(value) => (newWeights = typeof value === 'string' ? value : '')}
+              />
+              <Button label="Add font" onclick={addFamily} />
+            </div>
           </div>
           <div class="theme-panel__buttons">
             <p class="theme-panel__style-name">Navigation text</p>

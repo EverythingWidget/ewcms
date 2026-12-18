@@ -83,8 +83,14 @@ export function fontsOf(list) {
   return out;
 }
 
+export const knownFonts = (fonts, typography) =>
+  fontsOf([
+    ...(Array.isArray(fonts) ? fonts : []),
+    ...(isObject(typography) && Array.isArray(typography.families) ? typography.families : []),
+  ]);
+
 export function typeFontWarnings(typography, fonts) {
-  const names = fontsOf(fonts).map((f) => f.family);
+  const names = knownFonts(fonts, typography).map((f) => f.family);
   const listed = names.join(', ') || 'none';
   const known = new Set(names);
   const typo = isObject(typography) ? typography : {};
@@ -140,7 +146,7 @@ export function typeVarList(theme, fonts) {
   for (const [k, s] of Object.entries(typeOf(theme)))
     for (const [key, suffix, unit] of TYPE_KEYS)
       if (s[key] !== undefined) out.push([`--type-${k}-${suffix}`, `${s[key]}${unit}`]);
-  const known = new Map(fontsOf(fonts).map((f) => [f.family, f.stack]));
+  const known = new Map(knownFonts(fonts, theme?.typography).map((f) => [f.family, f.stack]));
   const typo = isObject(theme?.typography) ? theme.typography : {};
   const global = isObject(typo.fonts) ? typo.fonts : {};
   for (const role of TYPE_RESERVED.fonts) {
@@ -206,6 +212,32 @@ function checkLook(k, key, v) {
   return [];
 }
 
+export const FAMILY_NAME = /^[\w][\w .'-]*$/;
+
+function checkFamilies(list) {
+  if (!Array.isArray(list))
+    return ['typography.families must be a list of { family, weights }'];
+  const out = [];
+  list.forEach((item, i) => {
+    const at = `typography.families[${i}]`;
+    if (!isObject(item)) {
+      out.push(`${at} must be an object { family, weights }`);
+      return;
+    }
+    for (const key of Object.keys(item))
+      if (key !== 'family' && key !== 'weights') out.push(`${at}: unknown key "${key}"`);
+    if (typeof item.family !== 'string' || !FAMILY_NAME.test(item.family.trim()))
+      out.push(`${at}.family must be a Google Fonts family name`);
+    if (
+      !Array.isArray(item.weights) ||
+      !item.weights.length ||
+      !item.weights.every((w) => TYPE_WEIGHTS.includes(w))
+    )
+      out.push(`${at}.weights must be a list of ${TYPE_WEIGHTS.join(', ')}`);
+  });
+  return out;
+}
+
 export function checkType(t) {
   const out = [];
   if (t === undefined) return out;
@@ -213,6 +245,10 @@ export function checkType(t) {
     return ['"typography" must be an object { fonts?, body?, nav?, buttons?, <style>: { min, max, line, font, weight, letterSpacing, case } }'];
   const keys = TYPE_KEYS.map(([key]) => key);
   for (const [k, s] of Object.entries(t)) {
+    if (k === 'families') {
+      out.push(...checkFamilies(s));
+      continue;
+    }
     const reserved = TYPE_RESERVED[k];
     if (reserved) {
       if (!isObject(s)) {

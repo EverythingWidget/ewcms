@@ -13,6 +13,12 @@ import { FOLDERS, ROOT_FILES, setContentDir } from '../render/files.js';
 import { THEME_LAYERS, contentDirOf, loadSiteConfig } from './site-config.mjs';
 import { kitPhotosMiddleware } from '../../sandbox/kit/photos.js';
 import { fontsOf } from '../render/layout/type.js';
+import {
+  copySiteFonts,
+  generatedFontFile,
+  syncSiteFonts,
+  withSiteFonts,
+} from './site-fonts.mjs';
 import { createUpdater } from '../editor/server/update.mjs';
 import { createOwnWrites } from './own-writes.mjs';
 import { registerSiteWidgets, widgetClientsModule, widgetsModule } from './site-widgets.mjs';
@@ -64,8 +70,9 @@ export const editorShell = (shell, site = {}) =>
     () => `<title>${site.name ? `Editor · ${attr(site.name)}` : 'Editor'}</title>`,
   );
 
-const fill = (shell, { head, body, lang, themeColor, scheme, customCode }, themeMeta) => {
+const fill = (shell, { head, body, lang, themeColor, scheme, customCode }, themeMeta, site) => {
   let html = setThemeMeta(setLang(shell, lang), themeMeta, themeColor, scheme);
+  if (site) html = withSiteFonts(html, site);
   html = insert(html, '<!--ssr-head-->', head);
   html = insert(html, '<!--ssr-body-->', body);
   return insert(html, '<!--custom-body-end-->', customCode?.bodyEnd ?? '');
@@ -184,8 +191,46 @@ export default function staticSite() {
       if (id === `\0${SITE_WIDGET_CLIENTS}`) return widgetClientsModule(config.root);
     },
 
+    async buildStart() {
+      if (config.command !== 'build') return;
+      await syncSiteFonts(loadSiteConfig(config.root));
+    },
+
     configureServer(server) {
       const root = config.root;
+      const fontsReady = syncSiteFonts(loadSiteConfig(root), { strict: false }).then(({ failed }) => {
+        for (const f of failed)
+          config.logger.warn(`[fonts] could not download ${f.family} ${f.weight}: ${f.reason}`);
+      });
+      const themeFile = path.join(loadSiteConfig(root).contentRootDir, 'theme.json');
+      let fontsSync = Promise.resolve();
+      const syncFontsOnChange = (file) => {
+        if (path.resolve(file) !== themeFile) return;
+        fontsSync = fontsSync
+          .then(() => syncSiteFonts(loadSiteConfig(root), { strict: false }))
+          .then(({ failed }) => {
+            for (const f of failed)
+              config.logger.warn(`[fonts] could not download ${f.family} ${f.weight}: ${f.reason}`);
+            server.ws.send({ type: 'full-reload' });
+          });
+      };
+      server.watcher.on('change', syncFontsOnChange).on('add', syncFontsOnChange);
+      server.middlewares.use((req, res, next) => {
+        const url = req.method === 'GET' && requestUrl(req);
+        const file = url && generatedFontFile(loadSiteConfig(root), url.pathname);
+        if (!file) return next();
+        fontsReady.then(() => fontsSync).then(
+          () => {
+            if (!fs.existsSync(file)) {
+              res.statusCode = 404;
+              return res.end();
+            }
+            res.setHeader('Content-Type', 'font/woff2');
+            fs.createReadStream(file).pipe(res);
+          },
+          () => next(),
+        );
+      });
       const drafts = {};
       server.middlewares.use((req, res, next) => {
         if (requestUrl(req)) return next();
@@ -337,6 +382,7 @@ export default function staticSite() {
                 shell,
                 renderRoute(route, shown, { editable: !other, unbuilt: !!draft }),
                 loadSiteConfig(root).themeMeta,
+                loadSiteConfig(root),
               ),
             ),
           );
@@ -450,7 +496,7 @@ export default function staticSite() {
             file,
             route.redirect
               ? redirectPage(route.redirect)
-              : fill(shell, renderRoute(route, content), loadSiteConfig(root).themeMeta),
+              : fill(shell, renderRoute(route, content), loadSiteConfig(root).themeMeta, loadSiteConfig(root)),
           );
         }
       }
@@ -465,6 +511,8 @@ export default function staticSite() {
       for (const w of redirects.warnings) config.logger.warn(`\x1b[33m[redirects]\x1b[0m ${w}`);
       const text = redirectsText([...ownPageRedirects(routes), ...redirects.list]);
       fs.writeFileSync(path.join(outDir, '_redirects'), text && `${text}\n`);
+
+      copySiteFonts(loadSiteConfig(root), outDir);
 
       for (const devOnly of ['edit', '404'])
         fs.rmSync(path.join(outDir, devOnly), { recursive: true, force: true });

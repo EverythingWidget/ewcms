@@ -919,7 +919,24 @@ shows one group (here the people whose `role` is Designer):
 }
 ```
 
-**Brand font.** To use the brand's font (Montserrat, Poppins, Lora and the like):
+**Brand font.** The simple way: in Theme › Typography, under Google Fonts, type the family
+name and its weights (300 to 700, separated by commas), or write them in `content/theme.json`:
+
+```json
+{
+  "version": 1,
+  "typography": { "families": [{ "family": "Montserrat", "weights": [400, 700] }] }
+}
+```
+
+The engine downloads the latin `.woff2` files into `.generated/fonts/` (not committed), writes
+their `@font-face` rules and preloads, and the published site serves them, so visitors never
+request Google. The families join `theme/meta.json` `"fonts"` in the font dropdowns. When a
+family or weight leaves `typography.families`, its downloaded file is deleted; files in
+`public/fonts/` stay. A build reuses downloaded files and uses the network only for a missing
+one; if that fails, it names the family.
+
+The manual way, to use the brand's font (Montserrat, Poppins, Lora and the like):
 
 1. Put the `.woff2` files in `public/fonts/` (served as `/fonts/<file>`). Google Fonts can be
    self-hosted.
