@@ -30,8 +30,8 @@
 
   const tab = $derived(widgetTabOf(ui.form));
   const pickTab = (v) => setForm(g.id + '/' + v);
-  const { at, j } = $derived(g.widget);
-  const base = $derived(`/sections/${at}/widgets/${j}`);
+  const { at, j, section } = $derived(g.widget);
+  const base = $derived(`/sections/${section}/widgets/${g.id}`);
   const widget = $derived(live.copy(g.file, base) || {});
   const type = $derived(WIDGET_TYPES[g.type] || {});
   const itemTpl = $derived(!!templateIdOf(g.file));
@@ -108,7 +108,7 @@
       ),
   );
   const formSchema = $derived({
-    ...widgetFormSchema(widget, ['sections', at, 'widgets', j], g.file),
+    ...widgetFormSchema(widget, ['sections', section, 'widgets', g.id], g.file),
     title: g.name || g.title,
     surface: popup ? 'popup' : 'inline',
     element: g.id,

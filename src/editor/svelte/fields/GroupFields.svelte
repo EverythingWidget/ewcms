@@ -107,7 +107,7 @@
   );
   const settings = $derived(g.config ? fromConfig : g.fields.filter((f) => f.setting));
   const missingPtr = $derived(
-    g.widget ? `/sections/${g.widget.at}/widgets/${g.widget.j}/config/missing` : '',
+    g.widget ? `/sections/${g.widget.section}/widgets/${g.id}/config/missing` : '',
   );
   const setMissing = (v) =>
     live.store.set(g.file, missingPtr, v === 'hide' ? undefined : v, {

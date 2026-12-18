@@ -295,7 +295,10 @@ test('editor markers: only when rendering for the editor (dev), never in the bui
   assert.doesNotMatch(built.head + built.body, MARKERS);
   assert.match(built.body, /data-anim="/);
   const dev = renderRoute(home, content, { editable: true });
-  assert.match(dev.body, /data-edit="pages\/pag-boha\.json#\/sections\/0\/widgets\/0\/title"/);
+  assert.match(
+    dev.body,
+    /data-edit="pages\/pag-boha\.json#\/sections\/sec-hjhf\/widgets\/wdg-plp2\/title"/,
+  );
   assert.match(dev.body, /data-sec="sec-[a-z0-9]+"/);
   assert.match(dev.body, /data-widget="wdg-[a-z0-9]+"/);
   assert.match(dev.body, /data-curtain-edit="/);

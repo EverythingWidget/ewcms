@@ -216,17 +216,21 @@ test('render: only a Text widget is edited inline (data-edit-inline); the others
   setEditable(true);
   try {
     const out = renderSections(ctxOf(page), page, F, list);
+    const sec = list[0].id;
+    const ref = (i, rest) => `${F}#/sections/${sec}/widgets/${list[0].widgets[i].id}/${rest}`;
     const inline = [...out.matchAll(/data-edit="([^"]+)"[^>]*?data-edit-inline/g)].map((m) => m[1]);
-    assert.deepEqual(inline, [`${F}#/sections/0/widgets/0/body`]);
+    assert.deepEqual(inline, [ref(0, 'body')]);
     assert.equal(out.match(/data-edit-inline/g).length, 1);
-    assert.match(
-      out,
-      new RegExp(
-        `<span data-edit="${F.replace(/\//g, '\\/').replace(/\./g, '\\.')}#\\/sections\\/0\\/widgets\\/1\\/label">Go</span>`,
-      ),
-    );
-    for (const key of ['2/title', '2/eyebrow', '2/body', '3/title', '3/submit', '3/fields/0/label'])
-      assert.ok(out.includes(`data-edit="${F}#/sections/0/widgets/${key}"`), key);
+    assert.ok(out.includes(`<span data-edit="${ref(1, 'label')}">Go</span>`));
+    for (const [i, key] of [
+      [2, 'title'],
+      [2, 'eyebrow'],
+      [2, 'body'],
+      [3, 'title'],
+      [3, 'submit'],
+      [3, 'fields/0/label'],
+    ])
+      assert.ok(out.includes(`data-edit="${ref(i, key)}"`), key);
   } finally {
     setEditable(false);
   }
@@ -243,7 +247,9 @@ test('render: editor markers point into the widgets, only when editable', () => 
     assert.match(out, new RegExp(`data-widget="${list[0].widgets[1].id}"`));
     assert.match(
       out,
-      /data-edit="pages\/pag-test\.json#\/sections\/0\/widgets\/1\/body" data-edit-type="rich"/,
+      new RegExp(
+        `data-edit="pages/pag-test\\.json#/sections/${list[0].id}/widgets/${list[0].widgets[1].id}/body" data-edit-type="rich"`,
+      ),
     );
   } finally {
     setEditable(false);
@@ -445,8 +451,11 @@ test('render endpoint: one section of a page, from the editor copy over the draf
     ),
   );
   assert.match(html, /Edited caption/);
-  assert.match(html, /data-edit="pages\/pag-lyos\.json#\/sections\/0\/widgets\/0\/src"/);
-  assert.doesNotMatch(html, /widgets\/0\/caption"/);
+  assert.match(
+    html,
+    new RegExp(`data-edit="pages/pag-lyos\\.json#/sections/${s.id}/widgets/${s.widgets[0].id}/src"`),
+  );
+  assert.doesNotMatch(html, new RegExp(`widgets/${s.widgets[0].id}/caption"`));
   assert.match(html, /<\/section>$/);
   const slug = routes.find((r) => r.album);
   const tpl = content.pages[slug.id];
