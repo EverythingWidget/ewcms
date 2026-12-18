@@ -65,7 +65,7 @@ export function dividerPath(shape, repeats) {
   const width = PERIOD * repeats;
   let edge = 'M0 0';
   for (let k = 0; k < repeats; k++) edge += edgeOf(shape, k * PERIOD);
-  return { d: `${edge} L${width} 100 L0 100 Z`, width };
+  return { d: `${edge} L${width} 0 L0 0 Z`, width };
 }
 
 export function dividerMask(shape, repeats) {

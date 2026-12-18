@@ -205,7 +205,8 @@ stretched so a whole number fills the width.
 
 `height` adds that many rows below the section's content, after its `spaceBelow`, so the
 divider never overlaps the content. The section draws the shape itself in that added band: its
-bottom band is masked to the shape. The section below is pulled up behind the band, so its own
+bottom band is masked so the section background forms the shape: the mask keeps
+the side of the band that joins the section and leaves the other side open to what is behind. The section below is pulled up behind the band, so its own
 background shows through the shape; its content stays where it was. When nothing follows,
 including an empty footer, what is behind the page shows through, so the last section shows its
 divider too. Colours come from the backgrounds. Defaults are left out.
