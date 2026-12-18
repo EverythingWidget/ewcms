@@ -16,7 +16,9 @@
   import Hint from '../controls/Hint.svelte';
   import {
     BUTTON_SURFACES,
+    NAV_ACTIVE_STYLES,
   } from '../../../render/layout/contain.js';
+  import { STYLE_KEYS } from '../../../widgets/list/item-style.js';
   import {
     TYPE_CASES,
     TYPE_FONT_OF,
@@ -249,18 +251,62 @@
   const buttonText = (key) => live.get(THEME, `/typography/buttons/${key}`);
   const buttonShape = (key) => live.get(THEME, `/layout/buttons/${key}`);
 
+  const ACTIVE_STYLE_OPTIONS = NAV_ACTIVE_STYLES.map((v) => [v, v[0].toUpperCase() + v.slice(1)]);
+  const NAV_SHAPE_FIELDS = [
+    ['radius', 'Corner radius (px)'],
+    ['activeRadius', 'Active corner radius (px)'],
+  ];
+  const LIST_DEFAULT_FIELDS = [
+    ['radius', 'Corner radius (px)'],
+    ['padding', 'Padding (px)'],
+  ];
+  const IMAGE_RATIO_OPTIONS = STYLE_KEYS.imageRatio.map((r) => [r, r]);
+  let themeNav = $state({});
+  let themeList = $state({});
+  $effect(() => {
+    ui.previewVersion;
+    const root = bridge.doc?.documentElement;
+    if (!root) return;
+    const css = root.ownerDocument.defaultView.getComputedStyle(root);
+    const weight = parseFloat(css.getPropertyValue('--nav-weight'));
+    const textCase = css.getPropertyValue('--nav-case').trim();
+    const radius = css.getPropertyValue('--nav-radius').trim();
+    themeNav = {
+      size: css.getPropertyValue('--nav-size').trim() || '12px',
+      weight: Number.isFinite(weight) ? weight : undefined,
+      letterSpacing:
+        css.getPropertyValue('--nav-letter-spacing').trim() ||
+        css.getPropertyValue('--nav-tracking').trim() ||
+        '0.06em',
+      case: textCase ? textCase[0].toUpperCase() + textCase.slice(1) : 'Uppercase',
+      radius: radius || '0',
+      activeRadius: css.getPropertyValue('--nav-active-radius').trim() || radius || '0',
+      activeStyle:
+        css.getPropertyValue('--nav-active-line').trim() === 'underline' ? 'underline' : 'fill',
+    };
+    themeList = {
+      radius: css.getPropertyValue('--item-radius').trim() || '4px',
+      padding: css.getPropertyValue('--item-pad').trim() || '0px',
+      imageRatio: css.getPropertyValue('--item-image-ratio').trim().replace(/\s*\/\s*/, '/') || '4/5',
+    };
+  });
+  const navText = (key) => live.get(THEME, `/typography/nav/${key}`);
+  const navShape = (key) => live.get(THEME, `/layout/nav/${key}`);
+  const listDefault = (key) => live.get(THEME, `/layout/list/${key}`);
+
   function setLayout(path, value) {
     const stored = live.get(THEME, '/layout');
     const layout = isObject(stored) ? structuredClone($state.snapshot(stored)) : {};
     const parts = path.split('/');
-    const holder =
-      parts.length === 2
-        ? (layout.buttons = { ...(isObject(layout.buttons) ? layout.buttons : {}) })
-        : layout;
+    const group = parts.length === 2 ? parts[0] : '';
+    const holder = group
+      ? (layout[group] = { ...(isObject(layout[group]) ? layout[group] : {}) })
+      : layout;
     const key = parts[parts.length - 1];
     if (value === undefined) delete holder[key];
     else holder[key] = value;
-    if (isObject(layout.buttons) && !Object.keys(layout.buttons).length) delete layout.buttons;
+    for (const g of ['buttons', 'nav', 'list'])
+      if (isObject(layout[g]) && !Object.keys(layout[g]).length) delete layout[g];
     live.store.set(THEME, '/layout', Object.keys(layout).length ? layout : undefined, {
       key: `text:${THEME}#/layout/${path}`,
       source: 'panel',
@@ -269,6 +315,18 @@
   function setRadius(value) {
     if (value !== undefined && !(typeof value === 'number' && value >= 0)) return;
     setLayout('radius', value);
+  }
+  function setNavShape(key, value) {
+    if (key === 'activeStyle') {
+      if (value !== undefined && !NAV_ACTIVE_STYLES.includes(value)) return;
+    } else if (value !== undefined && !(typeof value === 'number' && value >= 0)) return;
+    setLayout(`nav/${key}`, value);
+  }
+  function setListDefault(key, value) {
+    if (key === 'imageRatio') {
+      if (value !== undefined && !STYLE_KEYS.imageRatio.includes(value)) return;
+    } else if (value !== undefined && !(typeof value === 'number' && value >= 0)) return;
+    setLayout(`list/${key}`, value);
   }
   function setButtonShape(key, value) {
     if (key === 'surface') {
@@ -343,6 +401,80 @@
                 onvalue={(value) => setFontRole(role, value)}
               />
             {/each}
+          </div>
+          <div class="theme-panel__buttons">
+            <p class="theme-panel__style-name">Navigation text</p>
+            <div class="fields">
+              <Field
+                edit="{THEME}#/typography/nav/size"
+                label="Size (px)"
+                type="number"
+                min={1}
+                step={1}
+                empty
+                placeholder={themeNav.size ?? ''}
+                value={navText('size')}
+                unsaved={live.changed(THEME, '/typography/nav/size')}
+                reset={{
+                  on: navText('size') != null,
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('nav', 'size', undefined),
+                }}
+                onvalue={(value) => setType('nav', 'size', value)}
+              />
+            </div>
+            <div class="theme-panel__look">
+              <Field
+                edit="{THEME}#/typography/nav/letterSpacing"
+                label="Letter spacing"
+                type="number"
+                step={0.01}
+                empty
+                placeholder={themeNav.letterSpacing ?? ''}
+                value={navText('letterSpacing')}
+                unsaved={live.changed(THEME, '/typography/nav/letterSpacing')}
+                reset={{
+                  on: navText('letterSpacing') != null,
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('nav', 'letterSpacing', undefined),
+                }}
+                onvalue={(value) => setType('nav', 'letterSpacing', value)}
+              />
+              <Field
+                edit="{THEME}#/typography/nav/weight"
+                label="Weight"
+                type="seg"
+                options={WEIGHT_OPTIONS}
+                value={navText('weight') ?? themeNav.weight}
+                unsaved={live.changed(THEME, '/typography/nav/weight')}
+                reset={{
+                  on: navText('weight') != null,
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('nav', 'weight', undefined),
+                }}
+                onvalue={(value) => setType('nav', 'weight', value)}
+              />
+              <Field
+                edit="{THEME}#/typography/nav/case"
+                label="Case"
+                type="select"
+                options={CASE_OPTIONS}
+                placeholder={themeNav.case || 'Uppercase'}
+                value={navText('case')}
+                unsaved={live.changed(THEME, '/typography/nav/case')}
+                reset={{
+                  on: !!navText('case'),
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('nav', 'case', undefined),
+                }}
+                onvalue={(value) => setType('nav', 'case', value)}
+              />
+            </div>
+            <Hint>Navigation shape is in Theme › Layout.</Hint>
           </div>
           <div class="theme-panel__styles">
             {#each LINE_STYLES as [k, name, tag] (k)}
@@ -705,6 +837,88 @@
               />
             </div>
             <Hint>Button text is in Theme › Typography.</Hint>
+          </div>
+          <div class="theme-panel__buttons">
+            <p class="theme-panel__style-name">Navigation shape</p>
+            <div class="fields">
+              {#each NAV_SHAPE_FIELDS as [key, label] (key)}
+                <Field
+                  edit="{THEME}#/layout/nav/{key}"
+                  {label}
+                  type="number"
+                  min={0}
+                  step={1}
+                  empty
+                  placeholder={themeNav[key] ?? ''}
+                  value={navShape(key)}
+                  unsaved={live.changed(THEME, `/layout/nav/${key}`)}
+                  reset={{
+                    on: navShape(key) != null,
+                    label: 'Use the theme’s',
+                    title: 'Use the theme’s',
+                    run: () => setNavShape(key, undefined),
+                  }}
+                  onvalue={(value) => setNavShape(key, value)}
+                />
+              {/each}
+              <Field
+                edit="{THEME}#/layout/nav/activeStyle"
+                label="Active style"
+                type="seg"
+                options={ACTIVE_STYLE_OPTIONS}
+                value={navShape('activeStyle') ?? themeNav.activeStyle}
+                unsaved={live.changed(THEME, '/layout/nav/activeStyle')}
+                reset={{
+                  on: !!navShape('activeStyle'),
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setNavShape('activeStyle', undefined),
+                }}
+                onvalue={(value) => setNavShape('activeStyle', value)}
+              />
+            </div>
+            <Hint>Navigation text is in Theme › Typography.</Hint>
+          </div>
+          <div class="theme-panel__buttons">
+            <p class="theme-panel__style-name">List defaults</p>
+            <div class="fields">
+              {#each LIST_DEFAULT_FIELDS as [key, label] (key)}
+                <Field
+                  edit="{THEME}#/layout/list/{key}"
+                  {label}
+                  type="number"
+                  min={0}
+                  step={1}
+                  empty
+                  placeholder={themeList[key] ?? ''}
+                  value={listDefault(key)}
+                  unsaved={live.changed(THEME, `/layout/list/${key}`)}
+                  reset={{
+                    on: listDefault(key) != null,
+                    label: 'Use the theme’s',
+                    title: 'Use the theme’s',
+                    run: () => setListDefault(key, undefined),
+                  }}
+                  onvalue={(value) => setListDefault(key, value)}
+                />
+              {/each}
+              <Field
+                edit="{THEME}#/layout/list/imageRatio"
+                label="Image ratio"
+                type="select"
+                options={IMAGE_RATIO_OPTIONS}
+                placeholder={themeList.imageRatio || '4/5'}
+                value={listDefault('imageRatio')}
+                unsaved={live.changed(THEME, '/layout/list/imageRatio')}
+                reset={{
+                  on: !!listDefault('imageRatio'),
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setListDefault('imageRatio', undefined),
+                }}
+                onvalue={(value) => setListDefault('imageRatio', value)}
+              />
+            </div>
           </div>
           <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
             {#each WINDOWS as w (w)}

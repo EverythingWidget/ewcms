@@ -47,7 +47,7 @@ test('typeOf / typeVars: only what theme.json typography sets, valid numbers onl
   assert.deepEqual(typeVarList({ typography: { title: { min: 'big', max: 0, line: 0.9 } } }), [
     ['--type-title-lh', '0.9'],
   ]);
-  assert.equal(TYPE_VARS.length, Object.keys(TYPE_SCALE).length * 7 + TYPE_RESERVED.fonts.length + 9);
+  assert.equal(TYPE_VARS.length, Object.keys(TYPE_SCALE).length * 7 + TYPE_RESERVED.fonts.length + 13);
   assert.ok(TYPE_VARS.includes('--f-display') && TYPE_VARS.includes('--type-heading-font'));
 });
 
@@ -55,7 +55,7 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
   assert.deepEqual(checkType(undefined), []);
   assert.deepEqual(checkType({ heading: { min: 40, max: 90, line: 1 } }), []);
   assert.deepEqual(checkType(3), [
-    '"typography" must be an object { fonts?, body?, buttons?, <style>: { min, max, line, font, weight, letterSpacing, case } }',
+    '"typography" must be an object { fonts?, body?, nav?, buttons?, <style>: { min, max, line, font, weight, letterSpacing, case } }',
   ]);
   assert.deepEqual(checkType({ huge: {}, heading: { min: 0, tracking: 1 }, small: 2 }), [
     'typography: unknown style "huge" (title, heading, subheading, statement, paragraph, label, small)',
@@ -462,4 +462,62 @@ test('theme.json button text and shape, and the site radius, reach the page head
     ),
     [['--btn-font', "'DM Mono', monospace"]],
   );
+});
+
+test('checkTheme: layout.nav accepts radius, active radius and fill/underline; unknown active style rejected', () => {
+  assert.deepEqual(
+    checkContent(THEME, {
+      version: 1,
+      layout: { nav: { radius: 999, activeRadius: 0, activeStyle: 'underline' } },
+    }),
+    [],
+  );
+  assert.deepEqual(checkTheme({ layout: { nav: { activeStyle: 'fill' } } }), []);
+  assert.deepEqual(checkTheme({ layout: { nav: { activeStyle: 'outline' } } }), [
+    '"layout.nav.activeStyle" must be fill or underline',
+  ]);
+  assert.deepEqual(checkTheme({ layout: { nav: { radius: -2 } } }), [
+    '"layout.nav.radius" must be a number of px, 0 or more',
+  ]);
+  assert.deepEqual(checkTheme({ layout: { nav: { color: 'red' } } }), [
+    '"layout.nav.color" is not a navigation shape setting',
+  ]);
+  assert.deepEqual(checkTheme({ layout: { list: { imageRatio: '2/1' } } }), [
+    '"layout.list.imageRatio" must be one of "1/1", "4/5", "4/3", "3/2", "16/9", "auto"',
+  ]);
+  assert.deepEqual(checkTheme({ layout: { list: { gap: 2 } } }), [
+    '"layout.list.gap" is not a list default',
+  ]);
+});
+
+test('theme.json nav shape and list defaults reach the page head as their variables', () => {
+  const content = render.typeSpecimen({}).content;
+  const { route } = render.typeSpecimen(content);
+  const headOf = (theme) =>
+    render.renderRoute(route, render.typeSpecimen({ ...content, site: site(), theme }).content).head;
+  const head = headOf({
+    layout: {
+      nav: { radius: 999, activeRadius: 8, activeStyle: 'underline' },
+      list: { radius: 12, padding: 16, imageRatio: '16/9' },
+    },
+    typography: { nav: { size: 16, weight: 700, letterSpacing: 0.01, case: 'none' } },
+  });
+  for (const v of [
+    '--nav-radius: 999px',
+    '--nav-active-radius: 8px',
+    '--nav-active-bg: transparent',
+    '--nav-active-line: underline',
+    '--item-radius: 12px',
+    '--item-pad: 16px',
+    '--item-image-ratio: 16 / 9',
+    '--nav-size: 16px',
+    '--nav-weight: 700',
+    '--nav-letter-spacing: 0.01em',
+    '--nav-case: none',
+  ])
+    assert.ok(head.includes(v), v);
+  const fill = headOf({ layout: { nav: { activeStyle: 'fill' } } });
+  assert.ok(!fill.includes('--nav-active-line'));
+  const plain = headOf({ layout: { containedCols: 96 } });
+  assert.ok(!plain.includes('--nav-') && !plain.includes('--item-'));
 });

@@ -215,7 +215,7 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 ```
 
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name),
-`logoSize` (`"small"` 22px, `"medium"` 30px or `"large"` 40px, for the logo image or the site
+`logoSize` (`"small"` 22px, `"medium"` 30px, `"large"` 40px, or a pixel number like 48, for the logo image or the site
 name; left out, the theme's size, 22px unless its `tokens.scss` changes it), `cta` (a button of its own in the header: `show`, one link `page`, `item` or
 `href`, and optional `style` `primary`, `secondary` or `tertiary`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
 on desktop; left out, none), `roleColorsName`, `rows` and `rowsPhone` (its height in grid rows), `menu` (where
@@ -930,7 +930,7 @@ shows one group (here the people whose `role` is Designer):
    `"fonts"`, and the main file to `"preloads"` (`"as": "font"`, `"type": "font/woff2"`,
    `"crossorigin": true`). Without the `fonts` entry the family is kept but not used.
 4. `content/theme.json` `typography.fonts`: `{ "display": "Montserrat", "body": "Montserrat" }`
-   (also `"nav"`). A single text style can take its own `typography.<style>.font`. A text style can also take `weight` (300 to 700, step 100), `letterSpacing` (em) and `case` (`none`, `uppercase`, `lowercase`, `capitalize`); `typography.body` takes `size`, `line`, `weight` and `letterSpacing`. `typography.buttons` sets the button text (`font`, `size`, `weight`, `letterSpacing`, `case`); `layout.radius` the site corners, and `layout.buttons` the button shape (`radius`, `paddingX`, `paddingY`, `surface` `glass` or `flat`) ([theme.md](theme.md)).
+   (also `"nav"`). A single text style can take its own `typography.<style>.font`. A text style can also take `weight` (300 to 700, step 100), `letterSpacing` (em) and `case` (`none`, `uppercase`, `lowercase`, `capitalize`); `typography.body` takes `size`, `line`, `weight` and `letterSpacing`. `typography.buttons` sets the button text (`font`, `size`, `weight`, `letterSpacing`, `case`); `layout.radius` the site corners, and `layout.buttons` the button shape (`radius`, `paddingX`, `paddingY`, `surface` `glass` or `flat`). `typography.nav` sets the nav text (`size`, `weight`, `letterSpacing`, `case`); `layout.nav` the navigation shape (`radius`, `activeRadius`, `activeStyle` `fill` or `underline`); `layout.list` the list defaults (`radius`, `padding`, `imageRatio`) ([theme.md](theme.md)).
 
 `content/theme.json`:
 
@@ -995,7 +995,7 @@ the name, or change the id in the script to match.
 | `"config.link" must be a link: { "page" }, { "item" } or { "href" }` | write the link as an object                                   |
 | `"newTab" works only on a Button's link, a menu item and the CTA`    | remove `newTab` from that link                                |
 | `"spaceBelow" must be a whole number of rows from 0 to 999 (...)`    | write a whole number, like `"spaceBelow": 6`                  |
-| `"logoSize" must be one of small, medium, large (...)`               | use one of the three steps, not px                            |
+| `"logoSize" must be one of small, medium, large or a pixel number (...)` | use one of the three steps or a pixel number above 0       |
 | `"id" must be a widget id like "wdg-7qpa": it is too short (3, needs 4 to 12)` | give it an id: `wdg-` and 4 to 12 lowercase letters or digits; after the colon the message says why: missing, wrong prefix, too short, too long or bad characters |
 | `"name" must be a string`                                            | write the value as text in quotes                             |
 | `[{ "property": "name" }] now (not { "field" })`                     | replace `field` with `property`                               |

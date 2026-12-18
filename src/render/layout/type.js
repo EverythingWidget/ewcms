@@ -30,6 +30,13 @@ export const BODY_KEYS = [
   ['letterSpacing', 'letter-spacing', 'em'],
 ];
 
+export const NAV_TEXT_KEYS = [
+  ['size', 'size', 'px'],
+  ['weight', 'weight', ''],
+  ['letterSpacing', 'letter-spacing', 'em'],
+  ['case', 'case', ''],
+];
+
 export const BUTTON_TEXT_KEYS = [
   ['size', 'size', 'px'],
   ['weight', 'weight', ''],
@@ -151,6 +158,9 @@ export function typeVarList(theme, fonts) {
   const body = isObject(typo.body) ? typo.body : {};
   for (const [key, suffix, unit] of BODY_KEYS)
     if (lookSet(body, key)) out.push([`--body-${suffix}`, `${body[key]}${unit}`]);
+  const nav = isObject(typo.nav) ? typo.nav : {};
+  for (const [key, suffix, unit] of NAV_TEXT_KEYS)
+    if (lookSet(nav, key)) out.push([`--nav-${suffix}`, `${nav[key]}${unit}`]);
   const buttons = isObject(typo.buttons) ? typo.buttons : {};
   const buttonFont = known.get(typeof buttons.font === 'string' ? buttons.font : '');
   if (buttonFont) out.push(['--btn-font', buttonFont]);
@@ -167,6 +177,7 @@ export const TYPE_VARS = [
     ...LOOK_VARS.map(([, suffix]) => `--type-${k}-${suffix}`),
   ]),
   ...BODY_KEYS.map(([, suffix]) => `--body-${suffix}`),
+  ...NAV_TEXT_KEYS.map(([, suffix]) => `--nav-${suffix}`),
   '--btn-font',
   ...BUTTON_TEXT_KEYS.map(([, suffix]) => `--btn-${suffix}`),
 ];
@@ -190,7 +201,7 @@ function checkLook(k, key, v) {
   if (!isNum(v)) return [`typography.${k}.${key} must be a number`];
   if (v <= 0) return [`typography.${k}.${key} must be more than 0`];
   if (key === 'size' && (v < 4 || v > 500))
-    return [`typography.body.size must be from 4 to 500 (px)`];
+    return [`typography.${k}.size must be from 4 to 500 (px)`];
   if (key === 'line' && (v < 0.5 || v > 4)) return [`typography.body.line must be from 0.5 to 4`];
   return [];
 }
@@ -199,7 +210,7 @@ export function checkType(t) {
   const out = [];
   if (t === undefined) return out;
   if (!isObject(t))
-    return ['"typography" must be an object { fonts?, body?, buttons?, <style>: { min, max, line, font, weight, letterSpacing, case } }'];
+    return ['"typography" must be an object { fonts?, body?, nav?, buttons?, <style>: { min, max, line, font, weight, letterSpacing, case } }'];
   const keys = TYPE_KEYS.map(([key]) => key);
   for (const [k, s] of Object.entries(t)) {
     const reserved = TYPE_RESERVED[k];
@@ -212,6 +223,18 @@ export function checkType(t) {
         if (!reserved.includes(key)) out.push(`typography.${k}: unknown key "${key}"`);
         else if (typeof v !== 'string' || !v.trim())
           out.push(`typography.${k}.${key} must be a string`);
+      }
+      continue;
+    }
+    if (k === 'nav') {
+      if (!isObject(s)) {
+        out.push('typography.nav must be an object { size, weight, letterSpacing, case }');
+        continue;
+      }
+      for (const [key, v] of Object.entries(s)) {
+        if (!NAV_TEXT_KEYS.some(([n]) => n === key))
+          out.push(`typography.nav: unknown key "${key}"`);
+        else out.push(...checkLook('nav', key, v));
       }
       continue;
     }

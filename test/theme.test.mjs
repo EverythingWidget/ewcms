@@ -335,3 +335,133 @@ test('Theme › Typography shows the Button text group and Theme › Layout the 
     if (made) await rm(virtualConfig, { recursive: true, force: true });
   }
 });
+
+test('layout.list sets the site list defaults; a list template’s own item style still sets its own', async () => {
+  const { parseHTML } = await import('linkedom');
+  const { warnings } = await import('../scripts/test-layout.mjs');
+  const { loadContent } = await import('../src/cli/content.mjs');
+  const { buildRoutes } = await import('../src/render/routes.js');
+  const { newWidget, newSection, renderSections } = await import('../src/render/layout/index.js');
+  const { template } = await import('../scripts/grid-helper.mjs');
+  const { SITE_A, withImage } = await import('./fixtures/index.mjs');
+  const { layoutVarList } = await import('../src/render/layout/contain.js');
+  const shown = withImage(loadContent(SITE_A));
+  const theme = { layout: { list: { radius: 12, padding: 16, imageRatio: '16/9' } } };
+  assert.deepEqual(layoutVarList(theme), [
+    ['--item-radius', '12px'],
+    ['--item-pad', '16px'],
+    ['--item-image-ratio', '16 / 9'],
+  ]);
+  const content = {
+    ...shown,
+    theme: { ...shown.theme, ...theme },
+    templates: {
+      ...shown.templates,
+      'tpl-own1': { ...template({ name: 'Own', widgets: [] }), style: { radius: 24 } },
+      'tpl-own2': { ...template({ name: 'Site', widgets: [] }), style: {} },
+    },
+  };
+  const { routes } = buildRoutes(content);
+  const page = routes.find((r) => r.path === '/about/');
+  const itemStyle = (tpl) => {
+    const ids = new Set();
+    const w = newWidget('list', ids);
+    w.config = { ...w.config, template: tpl };
+    const ctx = { ...content, route: page, routes, curtains: {} };
+    const [html] = warnings(() =>
+      renderSections(ctx, page, 'pages/pag-test.json', [newSection(ids, [w])]),
+    );
+    const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
+    return document.querySelector('.li').getAttribute('style') || '';
+  };
+  assert.match(itemStyle('tpl-own1'), /--item-radius:24px/);
+  assert.ok(!itemStyle('tpl-own2').includes('--item-radius'));
+  assert.ok(!itemStyle('tpl-own2').includes('--item-pad'));
+});
+
+test('Theme › Typography shows Navigation text and Theme › Layout Navigation shape and List defaults; each edits theme.json', async () => {
+  const virtualConfig = fileURLToPath(new URL('../node_modules/virtual:editor-config', import.meta.url));
+  let made = false;
+  try {
+    await mkdir(virtualConfig);
+    made = true;
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+  }
+  if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
+    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
+  }
+  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  try {
+    const { Component, mount, unmount, flushSync } = await load('theme/ThemePanel.svelte');
+    const { ui } = await loadModule('ui.svelte.js');
+    const { createLive } = await loadModule('state/live.svelte.js');
+    const open = async (element) => {
+      ui.themeElement = element;
+      const store = createStore();
+      store.load({ [THEME]: { version: 1 } });
+      const live = createLive(store);
+      const target = dom.createElement('div');
+      dom.body.append(target);
+      const app = mount(Component, {
+        target,
+        props: { live, bridge: {}, actions: { showSpecimen() {} } },
+      });
+      flushSync();
+      return { target, live, close: () => unmount(app) };
+    };
+    const keysOf = (target, prefix) =>
+      [...target.querySelectorAll(`[data-edit^="${THEME}#${prefix}"]`)].map((f) =>
+        f.getAttribute('data-edit').slice(`${THEME}#${prefix}`.length),
+      );
+    const names = (target) => [...target.querySelectorAll('p')].map((p) => p.textContent.trim());
+    const type = (input, value) => {
+      input.value = value;
+      input.dispatchEvent(new dom.defaultView.Event('input', { bubbles: true }));
+      input.dispatchEvent(new dom.defaultView.Event('change', { bubbles: true }));
+      flushSync();
+    };
+
+    const typo = await open('typography');
+    assert.deepEqual(keysOf(typo.target, '/typography/nav/').sort(), [
+      'case',
+      'letterSpacing',
+      'size',
+      'weight',
+    ]);
+    assert.ok(names(typo.target).includes('Navigation text'));
+    assert.match(typo.target.textContent, /Navigation shape is in Theme › Layout\./);
+    type(typo.target.querySelector(`[data-edit="${THEME}#/typography/nav/letterSpacing"] input`), '0.03');
+    assert.equal(typo.live.get(THEME, '/typography/nav/letterSpacing'), 0.03);
+    typo.close();
+
+    const layout = await open('layout');
+    assert.deepEqual(keysOf(layout.target, '/layout/nav/').sort(), [
+      'activeRadius',
+      'activeStyle',
+      'radius',
+    ]);
+    assert.deepEqual(keysOf(layout.target, '/layout/list/').sort(), ['imageRatio', 'padding', 'radius']);
+    assert.ok(names(layout.target).includes('Navigation shape'));
+    assert.ok(names(layout.target).includes('List defaults'));
+    assert.match(layout.target.textContent, /Navigation text is in Theme › Typography\./);
+    const underline = [
+      ...layout.target.querySelectorAll(`[data-edit="${THEME}#/layout/nav/activeStyle"] [role="radio"]`),
+    ].find((b) => b.textContent.trim() === 'Underline');
+    underline.click();
+    flushSync();
+    assert.equal(layout.live.get(THEME, '/layout/nav/activeStyle'), 'underline');
+    type(layout.target.querySelector(`[data-edit="${THEME}#/layout/list/padding"] input`), '16');
+    assert.equal(layout.live.get(THEME, '/layout/list/padding'), 16);
+    layout.close();
+  } finally {
+    await cleanup();
+    if (made) await rm(virtualConfig, { recursive: true, force: true });
+  }
+});

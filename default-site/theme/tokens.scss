@@ -41,8 +41,8 @@
   // and -image-fit; the --item-pad-s/-m/-l steps space its text. Its fill is its template's
   // (Surface, or the Background its role colors sets: Theme › Color), not a token here.
   // --item-border is an inset box-shadow ring (no layout shift) and --item-shadow a shadow:
-  // both box-shadow values, never "none" (they are listed together). A template's item style
-  // (ewcms src/widgets/list/item-style.js) overrides --item-border per item; --item-shadow
+  // both box-shadow values, never "none" (they are listed together). theme.json layout.list sets the
+  // site's --item-radius, --item-pad and --item-image-ratio; a template's item style overrides them per item; --item-shadow
   // applies to every item (an item style has no shadow).
   --item-radius: 4px;
   --item-border: inset 0 0 0 0 transparent;
@@ -116,7 +116,7 @@
   // --body-letter-spacing: normal;
 
   // the header: the logo's size, weight and tracking; the nav items' (and the phone's Menu button's)
-  // size, weight, tracking and case (src/client/styles/_chrome.scss)
+  // size, weight, tracking and case (theme.json typography.nav; src/client/styles/_chrome.scss)
   // --logo-size: 22px;
   // --logo-weight: inherit;
   // --logo-tracking: -0.01em;
@@ -124,7 +124,7 @@
   // --nav-weight: inherit;
   // --nav-tracking: 0.06em;
   // --nav-case: uppercase;
-  // the nav items' corners (their hover fill's shape) and the current page's item's (its colours:
+  // the nav items' corners (their hover fill's shape) and the current page's item's (theme.json layout.nav; its colours:
   // the Role colors' Text and Background; the phone menu's current page: Accent)
   // --nav-radius: 0;
   // --nav-active-radius: var(--nav-radius, 0);

@@ -50,7 +50,7 @@ icons leave the header bar; the phone menu still shows the links, the CTA and th
 **Beside the menu:**
 
 - `logo`: an image path in `media/`, shown instead of the site name.
-- `logoSize`: `"small"` (22px), `"medium"` (30px) or `"large"` (40px), the height of the logo
+- `logoSize`: `"small"` (22px), `"medium"` (30px), `"large"` (40px) or a pixel number such as 48, the height of the logo
   image or the size of the site name (`src/render/logo-size.js`, `--logo-size` on the logo).
   Left out: the theme's `--logo-size` (22px unless the site's `tokens.scss` sets it).
 - `cta`: `{ "show" }` plus one of `page`, `item` or `href` in the shared file. Its `label` is

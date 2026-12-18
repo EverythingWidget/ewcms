@@ -163,7 +163,7 @@
     font-family: $nav-font;
     font-size: var(--nav-size, 12px);
     font-weight: var(--nav-weight, inherit);
-    letter-spacing: var(--nav-tracking, 0.06em);
+    letter-spacing: var(--nav-letter-spacing, var(--nav-tracking, 0.06em));
     text-transform: var(--nav-case, uppercase);
     color: color-mix(in oklab, var(--color-text) 78%, var(--color-background));
     transition:
@@ -186,8 +186,10 @@
 
     &.is-active {
       border-radius: var(--nav-active-radius, var(--nav-radius, 0));
-      background: var(--color-text);
-      color: var(--color-background);
+      background-color: var(--nav-active-bg, var(--color-text));
+      color: var(--nav-active-color, var(--color-background));
+      text-decoration-line: var(--nav-active-line, none);
+      text-underline-offset: 0.25em;
     }
   }
 
@@ -316,7 +318,7 @@
   font-family: $nav-font;
   font-size: var(--nav-size, 12px);
   font-weight: var(--nav-weight, inherit);
-  letter-spacing: var(--nav-tracking, 0.06em);
+  letter-spacing: var(--nav-letter-spacing, var(--nav-tracking, 0.06em));
   text-transform: var(--nav-case, uppercase);
 
   &__icon {

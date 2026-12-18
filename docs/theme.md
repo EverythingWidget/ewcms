@@ -57,6 +57,10 @@ The **Theme** area: **Color**, **Typography** and **Layout**. Optional: left out
   family the theme provides), `size` (px), `weight`, `letterSpacing` (em) and `case`, as
   `--btn-font`, `--btn-size`, `--btn-weight`, `--btn-letter-spacing` and `--btn-case`.
   `--btn-letter-spacing` falls back to the old `--btn-tracking`. Button shape is in Layout.
+  `typography.nav` (the Navigation text group under the Navigation font) takes optional `size`
+  (px), `weight`, `letterSpacing` (em) and `case`, as `--nav-size`, `--nav-weight`,
+  `--nav-letter-spacing` and `--nav-case`. `--nav-letter-spacing` falls back to the old
+  `--nav-tracking`. The nav font stays `typography.fonts.nav`. Navigation shape is in Layout.
 - **Layout**: contained width and space between sections ([layout](layout.md#sections)).
   `layout.radius` (px, 0 or more) is the site corners for images and form fields (`--radius`).
   `layout.buttons` (the Button shape group) takes optional `radius`, `paddingX` and `paddingY`
@@ -64,6 +68,13 @@ The **Theme** area: **Color**, **Typography** and **Layout**. Optional: left out
   or `flat` (`--btn-backdrop: none`). The header CTA uses the same button shape. A key in
   `theme.json` wins over the matching token; an unset key keeps the token or the engine default.
   Button text is in Typography.
+  `layout.nav` (the Navigation shape group) takes optional `radius` and `activeRadius` (px, as
+  `--nav-radius` and `--nav-active-radius`) and `activeStyle`: `fill` (today's solid active
+  background) or `underline` (the current page's item underlined in its text colour, no fill).
+  It is saved in `theme.json`, not `header.json`. Navigation text is in Typography.
+  `layout.list` (the List defaults group) takes optional `radius`, `padding` (px) and
+  `imageRatio` (`1/1`, `4/5`, `4/3`, `3/2`, `16/9` or `auto`), the site-wide `--item-radius`,
+  `--item-pad` and `--item-image-ratio`. A list template's own item style still wins.
 
 ## Look notes
 
