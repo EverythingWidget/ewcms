@@ -9,6 +9,7 @@ import { checkContent } from '../src/render/validate.js';
 import { newWidget, newSection } from '../src/render/layout/index.js';
 import { settledAreas } from '../src/render/layout/links.js';
 import { SITE_A } from './fixtures/index.mjs';
+import { footer } from '../src/render/shell/footer.js';
 
 const content = loadContent(SITE_A);
 
@@ -118,4 +119,21 @@ test("the guide's phone footer fix: two desktop columns of buttons stay in order
   assert.deepEqual(labels(widgets), ['Afspraak maken', 'Mail ons', 'Book a visit', 'Email us']);
   const bare = widgets.map((w) => ({ ...w, layout: { base: w.layout.base } }));
   assert.deepEqual(labels(bare), ['Afspraak maken', 'Book a visit', 'Mail ons', 'Email us']);
+});
+
+test('footer cookie settings strip takes the last shown footer section colors', () => {
+  const strip = (sections) => {
+    const route = { id: 'pag-x' };
+    const html = footer({ site: { cookieBanner: true }, footer: { sections }, pages: {} }, route);
+    return html.match(/<p class="([^"]*)"/)[1];
+  };
+  assert.equal(strip([{ id: 'a', roleColorsName: 'darkest' }]), 'site-footer__consent rc-darkest');
+  assert.equal(
+    strip([
+      { id: 'a', roleColorsName: 'accent' },
+      { id: 'b', roleColorsName: 'darkest', enabled: false },
+    ]),
+    'site-footer__consent rc-accent',
+  );
+  assert.equal(strip([{ id: 'a' }, { id: 'b' }]), 'site-footer__consent');
 });
