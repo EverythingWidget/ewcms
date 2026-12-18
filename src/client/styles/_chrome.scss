@@ -78,6 +78,20 @@
       width: max-content;
     }
 
+    > [data-header-item='logo'][data-placed]:has(img) {
+      place-self: stretch;
+      width: auto;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: left center;
+        background-size: contain;
+        background-position: left center;
+      }
+    }
+
     > [data-header-item='logo']:not([data-placed]) {
       grid-column: 1 / -1;
       margin-left: calc(var(--pad) - var(--grid-pad));
