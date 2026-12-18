@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: $z-header;
-  height: var(--header-h);
+  min-height: var(--header-h);
   padding: 0 var(--pad);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -43,8 +43,11 @@
   }
 
   &__grid {
-    position: absolute;
-    inset: 0;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: stretch;
+    min-height: var(--header-h);
+    margin-inline: calc(-1 * var(--pad));
     display: grid;
     grid-template-columns: repeat(var(--cols), var(--grid-row));
     grid-template-rows: repeat(auto-fill, var(--grid-row));
@@ -145,12 +148,14 @@
 
   &__grid ~ &__right {
     grid-column: 3;
+    grid-row: 1;
   }
 }
 
 .nav {
   &__pill {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 2px;
     padding: 5px;
@@ -189,6 +194,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    white-space: nowrap;
     height: 36px;
     padding: 0 16px;
     border-radius: var(--nav-radius, 0);
@@ -234,7 +240,7 @@
 
 .dropdown {
   position: absolute;
-  top: var(--header-h);
+  top: 100%;
   left: calc(50% - 400px);
   right: auto;
   margin-inline: auto;
