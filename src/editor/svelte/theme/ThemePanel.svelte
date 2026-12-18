@@ -1,6 +1,8 @@
 <script>
   import { untrack } from 'svelte';
   import Field from '../fields/Field.svelte';
+  import ResetArrow from '../controls/ResetArrow.svelte';
+  import { expandClip } from '../../lib/grow.js';
   import Form from '../fields/Form.svelte';
   import { readFormSchema } from '../../forms/schema.js';
   import colorForm from '../../forms/color.form.schema.json';
@@ -415,8 +417,6 @@
   }
 </script>
 
-{#snippet noFontLabel()}{/snippet}
-
 <section class="app__body" aria-label="Theme">
   {#if element}
     <div class="theme-panel__head">
@@ -703,24 +703,27 @@
                   <Field
                     edit="{THEME}#/typography/{k}/font"
                     label="Font"
-                    labelContent={noFontLabel}
+                    hideLabel
                     type="select"
                     options={fontOptions}
                     placeholder={styleFontPlaceholder(k)}
                     disabled={!fontOptions.length}
                     value={live.get(THEME, `/typography/${k}/font`)}
                     unsaved={live.changed(THEME, `/typography/${k}/font`)}
-                    reset={{
-                      on: !!live.get(THEME, `/typography/${k}/font`),
-                      label: 'Use the default font for this style',
-                      title: styleFontPlaceholder(k),
-                      run: () => setType(k, 'font', undefined),
-                    }}
                     help="typeStyle"
                     helpPart={k}
                     helpButton={false}
                     onvalue={(value) => setType(k, 'font', value)}
                   />
+                  {#if live.get(THEME, `/typography/${k}/font`)}
+                    <div class="theme-panel__font-reset" transition:expandClip>
+                      <ResetArrow
+                        title={styleFontPlaceholder(k)}
+                        label="Use the default font for this style"
+                        onclick={() => setType(k, 'font', undefined)}
+                      />
+                    </div>
+                  {/if}
                 </div>
               </div>
             {/each}
@@ -844,7 +847,7 @@
               <Field
                 edit="{THEME}#/typography/buttons/font"
                 label="Font"
-                labelContent={noFontLabel}
+                hideLabel
                 type="select"
                 options={fontOptions}
                 placeholder={fontOptions.length
@@ -853,14 +856,17 @@
                 disabled={!fontOptions.length}
                 value={buttonText('font')}
                 unsaved={live.changed(THEME, '/typography/buttons/font')}
-                reset={{
-                  on: !!buttonText('font'),
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('buttons', 'font', undefined),
-                }}
                 onvalue={(value) => setType('buttons', 'font', value)}
               />
+              {#if buttonText('font')}
+                <div class="theme-panel__font-reset" transition:expandClip>
+                  <ResetArrow
+                    title="Use the theme’s"
+                    label="Use the theme’s"
+                    onclick={() => setType('buttons', 'font', undefined)}
+                  />
+                </div>
+              {/if}
             </div>
             <Hint>Button shape is in Theme › Layout.</Hint>
           </div>
@@ -1099,7 +1105,30 @@
   }
 
   .theme-panel__style-font {
+    display: flex;
+    align-items: center;
     margin-top: var(--gap-fields);
+
+    > :global(.field) {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .theme-panel__font-reset {
+    display: flex;
+    flex: none;
+    min-width: 0;
+    padding-inline-start: var(--space-2);
+    overflow: hidden;
+
+    > :global(.reset-arrow) {
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      border-radius: var(--radius-md);
+      --reset-hover-bg: var(--c-fill-hover);
+    }
   }
 
   .theme-panel__spacing {

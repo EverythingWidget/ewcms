@@ -674,3 +674,81 @@ test('Theme › Typography: each text style shows Min and Max, then Line height 
     if (made) await rm(virtualConfig, { recursive: true, force: true });
   }
 });
+
+test('Theme › Typography: a style or Button text with its own font shows a reset beside the Font dropdown, and clicking it clears that font', async () => {
+  const virtualConfig = fileURLToPath(new URL('../node_modules/virtual:editor-config', import.meta.url));
+  let made = false;
+  try {
+    await mkdir(virtualConfig);
+    made = true;
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+  }
+  if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
+    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
+  }
+  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  try {
+    const { Component, mount, unmount, flushSync } = await load('theme/ThemePanel.svelte');
+    const { ui } = await loadModule('ui.svelte.js');
+    const { createLive } = await loadModule('state/live.svelte.js');
+    ui.themeElement = 'typography';
+    const store = createStore();
+    store.load({
+      [THEME]: {
+        version: 1,
+        typography: { title: { font: 'Montserrat' }, buttons: { font: 'Montserrat' } },
+      },
+    });
+    const live = createLive(store);
+    const target = dom.createElement('div');
+    dom.body.append(target);
+    const app = mount(Component, {
+      target,
+      props: { live, bridge: {}, actions: { showSpecimen() {} } },
+    });
+    flushSync();
+    const rowOf = (edit) => target.querySelector(`[data-edit="${edit}"]`).parentElement;
+    const resetIn = (row) =>
+      [...row.querySelectorAll('button')].find((b) => !b.closest('[data-edit]') && b.getAttribute('aria-label'));
+    const tick = async () => {
+      await new Promise((r) => setTimeout(r, 0));
+      flushSync();
+    };
+
+    const titleRow = rowOf(`${THEME}#/typography/title/font`);
+    const headingRow = rowOf(`${THEME}#/typography/heading/font`);
+    const buttonRow = rowOf(`${THEME}#/typography/buttons/font`);
+    for (const row of [titleRow, headingRow, buttonRow]) {
+      assert.equal(
+        row.querySelector('[data-edit] [aria-haspopup], [data-edit] [role="combobox"]').getAttribute('aria-label'),
+        'Font',
+      );
+    }
+    assert.equal(resetIn(headingRow), undefined);
+
+    const titleReset = resetIn(titleRow);
+    assert.ok(titleReset);
+    titleReset.click();
+    await tick();
+    assert.equal(live.get(THEME, '/typography/title/font'), undefined);
+    assert.equal(resetIn(titleRow), undefined);
+
+    const buttonReset = resetIn(buttonRow);
+    assert.ok(buttonReset);
+    buttonReset.click();
+    await tick();
+    assert.equal(live.get(THEME, '/typography/buttons/font'), undefined);
+    assert.equal(resetIn(buttonRow), undefined);
+    unmount(app);
+  } finally {
+    await cleanup();
+    if (made) await rm(virtualConfig, { recursive: true, force: true });
+  }
+});

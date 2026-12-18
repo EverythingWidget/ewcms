@@ -67,6 +67,7 @@
     children,
     actions,
     labelContent,
+    hideLabel = false,
     labelId,
     labelFor,
     wrap = false,
@@ -258,7 +259,7 @@
   data-edit={edit}
   bind:this={rootEl}
 >
-  {#if !bare && !inner}<svelte:element
+  {#if !bare && !inner && !hideLabel}<svelte:element
       this={labelFor ? 'label' : 'span'}
       class="field__label"
       id={labelId}
