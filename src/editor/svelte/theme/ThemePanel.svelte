@@ -13,6 +13,10 @@
   import { THEME } from '../../../render/files.js';
   import { COLS } from '../../../render/layout/grid.js';
   import { MAX_MIN_ROWS } from '../../../render/layout/index.js';
+  import Hint from '../controls/Hint.svelte';
+  import {
+    BUTTON_SURFACES,
+  } from '../../../render/layout/contain.js';
   import {
     TYPE_CASES,
     TYPE_FONT_OF,
@@ -211,6 +215,68 @@
       source: 'panel',
     });
   }
+  const SURFACE_OPTIONS = BUTTON_SURFACES.map((v) => [v, v[0].toUpperCase() + v.slice(1)]);
+  const BUTTON_SHAPE_FIELDS = [
+    ['radius', 'Corner radius (px)'],
+    ['paddingX', 'Padding left/right (px)'],
+    ['paddingY', 'Padding top/bottom (px)'],
+  ];
+  let themeButton = $state({});
+  let themeRadius = $state('');
+  $effect(() => {
+    ui.previewVersion;
+    const root = bridge.doc?.documentElement;
+    if (!root) return;
+    const css = root.ownerDocument.defaultView.getComputedStyle(root);
+    const weight = parseFloat(css.getPropertyValue('--btn-weight'));
+    const textCase = css.getPropertyValue('--btn-case').trim();
+    themeButton = {
+      size: css.getPropertyValue('--btn-size').trim() || '12px',
+      weight: Number.isFinite(weight) ? weight : undefined,
+      letterSpacing:
+        css.getPropertyValue('--btn-letter-spacing').trim() ||
+        css.getPropertyValue('--btn-tracking').trim() ||
+        '0.06em',
+      case: textCase ? textCase[0].toUpperCase() + textCase.slice(1) : 'Uppercase',
+      font: firstFamily(css.getPropertyValue('--btn-font')) || roleFontName('body'),
+      radius: css.getPropertyValue('--btn-radius').trim() || '999px',
+      paddingX: css.getPropertyValue('--btn-pad-x').trim() || '20px',
+      paddingY: css.getPropertyValue('--btn-pad-y').trim() || '12px',
+      surface: css.getPropertyValue('--btn-backdrop').trim() === 'none' ? 'flat' : 'glass',
+    };
+    themeRadius = css.getPropertyValue('--radius').trim() || '6px';
+  });
+  const buttonText = (key) => live.get(THEME, `/typography/buttons/${key}`);
+  const buttonShape = (key) => live.get(THEME, `/layout/buttons/${key}`);
+
+  function setLayout(path, value) {
+    const stored = live.get(THEME, '/layout');
+    const layout = isObject(stored) ? structuredClone($state.snapshot(stored)) : {};
+    const parts = path.split('/');
+    const holder =
+      parts.length === 2
+        ? (layout.buttons = { ...(isObject(layout.buttons) ? layout.buttons : {}) })
+        : layout;
+    const key = parts[parts.length - 1];
+    if (value === undefined) delete holder[key];
+    else holder[key] = value;
+    if (isObject(layout.buttons) && !Object.keys(layout.buttons).length) delete layout.buttons;
+    live.store.set(THEME, '/layout', Object.keys(layout).length ? layout : undefined, {
+      key: `text:${THEME}#/layout/${path}`,
+      source: 'panel',
+    });
+  }
+  function setRadius(value) {
+    if (value !== undefined && !(typeof value === 'number' && value >= 0)) return;
+    setLayout('radius', value);
+  }
+  function setButtonShape(key, value) {
+    if (key === 'surface') {
+      if (value !== undefined && !BUTTON_SURFACES.includes(value)) return;
+    } else if (value !== undefined && !(typeof value === 'number' && value >= 0)) return;
+    setLayout(`buttons/${key}`, value);
+  }
+
   const contained = $derived.by(() => {
     return containedOf(theme());
   });
@@ -440,6 +506,102 @@
               />
             </div>
           </div>
+          <div class="theme-panel__buttons">
+            <p class="theme-panel__style-name">Button text</p>
+            <div class="fields">
+              <Field
+                edit="{THEME}#/typography/buttons/size"
+                label="Size (px)"
+                type="number"
+                min={1}
+                step={1}
+                empty
+                placeholder={themeButton.size ?? ''}
+                value={buttonText('size')}
+                unsaved={live.changed(THEME, '/typography/buttons/size')}
+                reset={{
+                  on: buttonText('size') != null,
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('buttons', 'size', undefined),
+                }}
+                onvalue={(value) => setType('buttons', 'size', value)}
+              />
+            </div>
+            <div class="theme-panel__look">
+              <Field
+                edit="{THEME}#/typography/buttons/letterSpacing"
+                label="Letter spacing"
+                type="number"
+                step={0.01}
+                empty
+                placeholder={themeButton.letterSpacing ?? ''}
+                value={buttonText('letterSpacing')}
+                unsaved={live.changed(THEME, '/typography/buttons/letterSpacing')}
+                reset={{
+                  on: buttonText('letterSpacing') != null,
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('buttons', 'letterSpacing', undefined),
+                }}
+                onvalue={(value) => setType('buttons', 'letterSpacing', value)}
+              />
+              <Field
+                edit="{THEME}#/typography/buttons/weight"
+                label="Weight"
+                type="seg"
+                options={WEIGHT_OPTIONS}
+                value={buttonText('weight') ?? themeButton.weight}
+                unsaved={live.changed(THEME, '/typography/buttons/weight')}
+                reset={{
+                  on: buttonText('weight') != null,
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('buttons', 'weight', undefined),
+                }}
+                onvalue={(value) => setType('buttons', 'weight', value)}
+              />
+              <Field
+                edit="{THEME}#/typography/buttons/case"
+                label="Case"
+                type="select"
+                options={CASE_OPTIONS}
+                placeholder={themeButton.case || 'Uppercase'}
+                value={buttonText('case')}
+                unsaved={live.changed(THEME, '/typography/buttons/case')}
+                reset={{
+                  on: !!buttonText('case'),
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('buttons', 'case', undefined),
+                }}
+                onvalue={(value) => setType('buttons', 'case', value)}
+              />
+            </div>
+            <div class="theme-panel__style-font">
+              <Field
+                edit="{THEME}#/typography/buttons/font"
+                label="Font"
+                labelContent={noFontLabel}
+                type="select"
+                options={fontOptions}
+                placeholder={fontOptions.length
+                  ? themeButton.font || 'The theme’s font'
+                  : 'The theme has none'}
+                disabled={!fontOptions.length}
+                value={buttonText('font')}
+                unsaved={live.changed(THEME, '/typography/buttons/font')}
+                reset={{
+                  on: !!buttonText('font'),
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setType('buttons', 'font', undefined),
+                }}
+                onvalue={(value) => setType('buttons', 'font', value)}
+              />
+            </div>
+            <Hint>Button shape is in Theme › Layout.</Hint>
+          </div>
         </div>
       {:else if element === 'layout'}
         <div class="theme-panel__element">
@@ -482,6 +644,67 @@
               unsaved={live.changed(THEME, '/layout/sectionSpacePhone')}
               onvalue={(value) => setSiteSpace('sectionSpacePhone', value, true)}
             />
+          </div>
+          <div class="fields">
+            <Field
+              edit="{THEME}#/layout/radius"
+              label="Corner radius (px)"
+              type="number"
+              min={0}
+              step={1}
+              empty
+              placeholder={themeRadius}
+              value={live.get(THEME, '/layout/radius')}
+              unsaved={live.changed(THEME, '/layout/radius')}
+              reset={{
+                on: live.get(THEME, '/layout/radius') != null,
+                label: 'Use the theme’s',
+                title: 'Use the theme’s',
+                run: () => setRadius(undefined),
+              }}
+              onvalue={setRadius}
+            />
+          </div>
+          <div class="theme-panel__buttons">
+            <p class="theme-panel__style-name">Button shape</p>
+            <div class="fields">
+              {#each BUTTON_SHAPE_FIELDS as [key, label] (key)}
+                <Field
+                  edit="{THEME}#/layout/buttons/{key}"
+                  {label}
+                  type="number"
+                  min={0}
+                  step={1}
+                  empty
+                  placeholder={themeButton[key] ?? ''}
+                  value={buttonShape(key)}
+                  unsaved={live.changed(THEME, `/layout/buttons/${key}`)}
+                  reset={{
+                    on: buttonShape(key) != null,
+                    label: 'Use the theme’s',
+                    title: 'Use the theme’s',
+                    run: () => setButtonShape(key, undefined),
+                  }}
+                  onvalue={(value) => setButtonShape(key, value)}
+                />
+              {/each}
+              <Field
+                edit="{THEME}#/layout/buttons/surface"
+                label="Surface"
+                type="seg"
+                options={SURFACE_OPTIONS}
+                value={buttonShape('surface') ?? themeButton.surface}
+                unsaved={live.changed(THEME, '/layout/buttons/surface')}
+                reset={{
+                  on: !!buttonShape('surface'),
+                  label: 'Use the theme’s',
+                  title: 'Use the theme’s',
+                  run: () => setButtonShape('surface', undefined),
+                }}
+                onvalue={(value) => setButtonShape('surface', value)}
+              />
+            </div>
+            <Hint>Button text is in Theme › Typography.</Hint>
           </div>
           <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
             {#each WINDOWS as w (w)}

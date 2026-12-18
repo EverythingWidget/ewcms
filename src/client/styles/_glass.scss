@@ -46,7 +46,7 @@
   font-family: var(--btn-font, inherit);
   font-size: var(--btn-size, 12px);
   font-weight: var(--btn-weight, inherit);
-  letter-spacing: var(--btn-tracking, 0.06em);
+  letter-spacing: var(--btn-letter-spacing, var(--btn-tracking, 0.06em));
   text-transform: var(--btn-case, uppercase);
   white-space: nowrap;
   transition: transform 0.5s var(--ease-out);

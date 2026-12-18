@@ -30,6 +30,13 @@ export const BODY_KEYS = [
   ['letterSpacing', 'letter-spacing', 'em'],
 ];
 
+export const BUTTON_TEXT_KEYS = [
+  ['size', 'size', 'px'],
+  ['weight', 'weight', ''],
+  ['letterSpacing', 'letter-spacing', 'em'],
+  ['case', 'case', ''],
+];
+
 export const TYPE_RESERVED = {
   fonts: ['display', 'body', 'nav'],
 };
@@ -81,7 +88,7 @@ export function typeFontWarnings(typography, fonts) {
     if (typeof v === 'string' && v.trim() && !known.has(v))
       out.push(`"typography.fonts.${role}" "${v}" is not a font this theme provides (${listed})`);
   }
-  for (const k of Object.keys(TYPE_SCALE)) {
+  for (const k of [...Object.keys(TYPE_SCALE), 'buttons']) {
     const v = isObject(typo[k]) ? typo[k].font : undefined;
     if (typeof v === 'string' && v.trim() && !known.has(v))
       out.push(`"typography.${k}.font" "${v}" is not a font this theme provides (${listed})`);
@@ -144,6 +151,11 @@ export function typeVarList(theme, fonts) {
   const body = isObject(typo.body) ? typo.body : {};
   for (const [key, suffix, unit] of BODY_KEYS)
     if (lookSet(body, key)) out.push([`--body-${suffix}`, `${body[key]}${unit}`]);
+  const buttons = isObject(typo.buttons) ? typo.buttons : {};
+  const buttonFont = known.get(typeof buttons.font === 'string' ? buttons.font : '');
+  if (buttonFont) out.push(['--btn-font', buttonFont]);
+  for (const [key, suffix, unit] of BUTTON_TEXT_KEYS)
+    if (lookSet(buttons, key)) out.push([`--btn-${suffix}`, `${buttons[key]}${unit}`]);
   return out;
 }
 
@@ -155,6 +167,8 @@ export const TYPE_VARS = [
     ...LOOK_VARS.map(([, suffix]) => `--type-${k}-${suffix}`),
   ]),
   ...BODY_KEYS.map(([, suffix]) => `--body-${suffix}`),
+  '--btn-font',
+  ...BUTTON_TEXT_KEYS.map(([, suffix]) => `--btn-${suffix}`),
 ];
 
 export const typeVars = (theme, fonts) =>
@@ -185,7 +199,7 @@ export function checkType(t) {
   const out = [];
   if (t === undefined) return out;
   if (!isObject(t))
-    return ['"typography" must be an object { fonts?, body?, <style>: { min, max, line, font, weight, letterSpacing, case } }'];
+    return ['"typography" must be an object { fonts?, body?, buttons?, <style>: { min, max, line, font, weight, letterSpacing, case } }'];
   const keys = TYPE_KEYS.map(([key]) => key);
   for (const [k, s] of Object.entries(t)) {
     const reserved = TYPE_RESERVED[k];
@@ -198,6 +212,23 @@ export function checkType(t) {
         if (!reserved.includes(key)) out.push(`typography.${k}: unknown key "${key}"`);
         else if (typeof v !== 'string' || !v.trim())
           out.push(`typography.${k}.${key} must be a string`);
+      }
+      continue;
+    }
+    if (k === 'buttons') {
+      if (!isObject(s)) {
+        out.push(
+          'typography.buttons must be an object { font, size, weight, letterSpacing, case }',
+        );
+        continue;
+      }
+      for (const [key, v] of Object.entries(s)) {
+        if (key === 'font') {
+          if (typeof v !== 'string' || !v.trim())
+            out.push('typography.buttons.font must be a string');
+        } else if (!BUTTON_TEXT_KEYS.some(([b]) => b === key))
+          out.push(`typography.buttons: unknown key "${key}"`);
+        else out.push(...checkLook('buttons', key, v));
       }
       continue;
     }

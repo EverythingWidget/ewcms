@@ -53,7 +53,17 @@ The **Theme** area: **Color**, **Typography** and **Layout**. Optional: left out
   `theme.json` wins over the matching token; an unset key keeps the token or the engine default.
   In Theme › Typography every style shows the same controls: weight is a segmented control,
   Case a dropdown, and each style's font dropdown has no visible "Font" label.
+  `typography.buttons` (the Button text group under the text styles) takes optional `font` (a
+  family the theme provides), `size` (px), `weight`, `letterSpacing` (em) and `case`, as
+  `--btn-font`, `--btn-size`, `--btn-weight`, `--btn-letter-spacing` and `--btn-case`.
+  `--btn-letter-spacing` falls back to the old `--btn-tracking`. Button shape is in Layout.
 - **Layout**: contained width and space between sections ([layout](layout.md#sections)).
+  `layout.radius` (px, 0 or more) is the site corners for images and form fields (`--radius`).
+  `layout.buttons` (the Button shape group) takes optional `radius`, `paddingX` and `paddingY`
+  (px, as `--btn-radius`, `--btn-pad-x`, `--btn-pad-y`) and `surface`: `glass` (today's default)
+  or `flat` (`--btn-backdrop: none`). The header CTA uses the same button shape. A key in
+  `theme.json` wins over the matching token; an unset key keeps the token or the engine default.
+  Button text is in Typography.
 
 ## Look notes
 

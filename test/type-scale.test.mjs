@@ -22,6 +22,7 @@ import {
 } from '../src/render/layout/type-specimen.js';
 import { LINE_STYLES } from '../src/render/text.js';
 import { checkContent } from '../src/render/validate.js';
+import { checkTheme } from '../src/render/theme.js';
 import { IN_PLACE, needsReload, siteKey } from '../src/editor/lib/needs-reload.js';
 import { applyThemeVars, themeStyleText } from '../src/editor/theme-vars.js';
 import { HEADER, SITE, THEME, pageFile } from '../src/render/files.js';
@@ -46,7 +47,7 @@ test('typeOf / typeVars: only what theme.json typography sets, valid numbers onl
   assert.deepEqual(typeVarList({ typography: { title: { min: 'big', max: 0, line: 0.9 } } }), [
     ['--type-title-lh', '0.9'],
   ]);
-  assert.equal(TYPE_VARS.length, Object.keys(TYPE_SCALE).length * 7 + TYPE_RESERVED.fonts.length + 4);
+  assert.equal(TYPE_VARS.length, Object.keys(TYPE_SCALE).length * 7 + TYPE_RESERVED.fonts.length + 9);
   assert.ok(TYPE_VARS.includes('--f-display') && TYPE_VARS.includes('--type-heading-font'));
 });
 
@@ -54,7 +55,7 @@ test('checkType: styles, keys, numbers, min not over max (theme.json typography)
   assert.deepEqual(checkType(undefined), []);
   assert.deepEqual(checkType({ heading: { min: 40, max: 90, line: 1 } }), []);
   assert.deepEqual(checkType(3), [
-    '"typography" must be an object { fonts?, body?, <style>: { min, max, line, font, weight, letterSpacing, case } }',
+    '"typography" must be an object { fonts?, body?, buttons?, <style>: { min, max, line, font, weight, letterSpacing, case } }',
   ]);
   assert.deepEqual(checkType({ huge: {}, heading: { min: 0, tracking: 1 }, small: 2 }), [
     'typography: unknown style "huge" (title, heading, subheading, statement, paragraph, label, small)',
@@ -375,5 +376,90 @@ test('a style with letterSpacing, weight and case in theme.json reaches the page
   assert.match(
     head,
     /:root:root \{[^}]*--type-title-weight: 700; --type-title-letter-spacing: 0\.1em; --type-title-case: uppercase;[^}]*--type-label-case: none;[^}]*--body-letter-spacing: 0\.05em;/,
+  );
+});
+
+test('checkTheme: typography.buttons and layout.radius / layout.buttons, bad values and unknown keys rejected', () => {
+  const ok = {
+    version: 1,
+    typography: {
+      buttons: { font: 'DM Mono', size: 14, weight: 600, letterSpacing: 0.02, case: 'capitalize' },
+    },
+    layout: {
+      containedCols: 96,
+      radius: 0,
+      buttons: { radius: 4, paddingX: 24, paddingY: 0, surface: 'flat' },
+    },
+  };
+  assert.deepEqual(checkContent(THEME, ok), []);
+  assert.deepEqual(checkContent(THEME, { version: 1, layout: { buttons: { surface: 'glass' } } }), []);
+  assert.deepEqual(checkTheme({ layout: { buttons: { surface: 'solid' } } }), [
+    '"layout.buttons.surface" must be glass or flat',
+  ]);
+  assert.deepEqual(checkTheme({ typography: { buttons: { case: 'small-caps' } } }), [
+    'typography.buttons.case must be none, uppercase, lowercase, capitalize',
+  ]);
+  assert.deepEqual(checkTheme({ typography: { buttons: { weight: 450 } } }), [
+    'typography.buttons.weight must be 300, 400, 500, 600, 700',
+  ]);
+  assert.deepEqual(checkTheme({ typography: { buttons: { paddingX: 4 } } }), [
+    'typography.buttons: unknown key "paddingX"',
+  ]);
+  assert.deepEqual(checkTheme({ layout: { buttons: { size: 4 } } }), [
+    '"layout.buttons.size" is not a button shape setting',
+  ]);
+  assert.deepEqual(checkTheme({ layout: { radius: -1 } }), [
+    '"layout.radius" must be a number of px, 0 or more',
+  ]);
+  assert.deepEqual(checkTheme({ layout: { corners: 4 } }), ['"layout.corners" is not a layout setting']);
+  assert.deepEqual(
+    typeFontWarnings({ buttons: { font: 'Nope' } }, [{ family: 'DM Mono' }]),
+    ['"typography.buttons.font" "Nope" is not a font this theme provides (DM Mono)'],
+  );
+});
+
+test('theme.json button text and shape, and the site radius, reach the page head as their variables', () => {
+  const content = render.typeSpecimen({}).content;
+  const { route } = render.typeSpecimen(content);
+  const headOf = (theme) =>
+    render.renderRoute(
+      route,
+      render.typeSpecimen({ ...content, site: site(), theme }).content,
+    ).head;
+  const head = render.renderRoute(
+    route,
+    render.typeSpecimen({
+      ...content,
+      site: site(),
+      theme: {
+        typography: {
+          fonts: {},
+          buttons: { size: 15, weight: 700, letterSpacing: 0.1, case: 'lowercase' },
+        },
+        layout: { radius: 12, buttons: { radius: 2, paddingX: 30, paddingY: 6, surface: 'flat' } },
+      },
+    }).content,
+  ).head;
+  for (const v of [
+    '--btn-size: 15px',
+    '--btn-weight: 700',
+    '--btn-letter-spacing: 0.1em',
+    '--btn-case: lowercase',
+    '--radius: 12px',
+    '--btn-radius: 2px',
+    '--btn-pad-x: 30px',
+    '--btn-pad-y: 6px',
+    '--btn-backdrop: none',
+  ])
+    assert.ok(head.includes(v), v);
+  assert.match(headOf({ layout: { buttons: { surface: 'glass' } } }), /--btn-backdrop: blur\(/);
+  const plain = headOf({ layout: { containedCols: 96 } });
+  assert.doesNotMatch(plain, /--radius:|--btn-/);
+  assert.deepEqual(
+    typeVarList(
+      { typography: { buttons: { font: 'DM Mono' } } },
+      [{ family: 'DM Mono', fallback: 'monospace' }],
+    ),
+    [['--btn-font', "'DM Mono', monospace"]],
   );
 });

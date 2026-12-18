@@ -223,3 +223,115 @@ test('Theme › Typography: Label has the same controls as Title, weight segment
     if (made) await rm(virtualConfig, { recursive: true, force: true });
   }
 });
+
+test('Theme › Typography shows the Button text group and Theme › Layout the site radius and Button shape fields; each edits theme.json', async () => {
+  const virtualConfig = fileURLToPath(new URL('../node_modules/virtual:editor-config', import.meta.url));
+  let made = false;
+  try {
+    await mkdir(virtualConfig);
+    made = true;
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+  }
+  if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
+    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
+  }
+  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  try {
+    const { Component, mount, unmount, flushSync } = await load('theme/ThemePanel.svelte');
+    const { ui } = await loadModule('ui.svelte.js');
+    const { createLive } = await loadModule('state/live.svelte.js');
+    const open = async (element) => {
+      ui.themeElement = element;
+      const store = createStore();
+      store.load({ [THEME]: { version: 1 } });
+      const live = createLive(store);
+      const target = dom.createElement('div');
+      dom.body.append(target);
+      const app = mount(Component, {
+        target,
+        props: { live, bridge: {}, actions: { showSpecimen() {} } },
+      });
+      flushSync();
+      return { target, live, close: () => unmount(app) };
+    };
+    const keysOf = (target, prefix) =>
+      [...target.querySelectorAll(`[data-edit^="${THEME}#${prefix}"]`)].map((f) =>
+        f.getAttribute('data-edit').slice(`${THEME}#${prefix}`.length),
+      );
+    const kindOf = (f) =>
+      f.querySelector('[role="radiogroup"]')
+        ? 'segmented'
+        : f.querySelector('[aria-haspopup], [role="combobox"]')
+          ? 'dropdown'
+          : f.querySelector('input[type="number"]')
+            ? 'number'
+            : 'other';
+
+    const typo = await open('typography');
+    assert.deepEqual(keysOf(typo.target, '/typography/buttons/').sort(), [
+      'case',
+      'font',
+      'letterSpacing',
+      'size',
+      'weight',
+    ]);
+    const buttonField = (k) =>
+      typo.target.querySelector(`[data-edit="${THEME}#/typography/buttons/${k}"]`);
+    assert.equal(kindOf(buttonField('weight')), 'segmented');
+    assert.equal(kindOf(buttonField('case')), 'dropdown');
+    assert.equal(kindOf(buttonField('letterSpacing')), 'number');
+    assert.equal(kindOf(buttonField('font')), 'dropdown');
+    const names = [...typo.target.querySelectorAll('p')].map((p) => p.textContent.trim());
+    assert.ok(names.includes('Button text'));
+    assert.match(typo.target.textContent, /Button shape is in Theme › Layout\./);
+    const spacing = buttonField('letterSpacing').querySelector('input');
+    spacing.value = '0.2';
+    spacing.dispatchEvent(new dom.defaultView.Event('input', { bubbles: true }));
+    spacing.dispatchEvent(new dom.defaultView.Event('change', { bubbles: true }));
+    flushSync();
+    assert.equal(typo.live.get(THEME, '/typography/buttons/letterSpacing'), 0.2);
+    typo.close();
+
+    const layout = await open('layout');
+    assert.ok(layout.target.querySelector(`[data-edit="${THEME}#/layout/radius"]`));
+    assert.deepEqual(keysOf(layout.target, '/layout/buttons/').sort(), [
+      'paddingX',
+      'paddingY',
+      'radius',
+      'surface',
+    ]);
+    assert.equal(
+      kindOf(layout.target.querySelector(`[data-edit="${THEME}#/layout/buttons/surface"]`)),
+      'segmented',
+    );
+    assert.ok(
+      [...layout.target.querySelectorAll('p')].some((p) => p.textContent.trim() === 'Button shape'),
+    );
+    assert.match(layout.target.textContent, /Button text is in Theme › Typography\./);
+    const radius = layout.target.querySelector(`[data-edit="${THEME}#/layout/radius"] input`);
+    radius.value = '10';
+    radius.dispatchEvent(new dom.defaultView.Event('input', { bubbles: true }));
+    radius.dispatchEvent(new dom.defaultView.Event('change', { bubbles: true }));
+    flushSync();
+    assert.equal(layout.live.get(THEME, '/layout/radius'), 10);
+    const flat = [
+      ...layout.target.querySelectorAll(
+        `[data-edit="${THEME}#/layout/buttons/surface"] [role="radio"]`,
+      ),
+    ].find((b) => b.textContent.trim() === 'Flat');
+    flat.click();
+    flushSync();
+    assert.equal(layout.live.get(THEME, '/layout/buttons/surface'), 'flat');
+    layout.close();
+  } finally {
+    await cleanup();
+    if (made) await rm(virtualConfig, { recursive: true, force: true });
+  }
+});
