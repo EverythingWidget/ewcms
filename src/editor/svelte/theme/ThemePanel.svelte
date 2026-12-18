@@ -57,7 +57,6 @@
   const TYPE_FIELDS = [
     ['min', 'Min (px)'],
     ['max', 'Max (px)'],
-    ['line', 'Line height'],
   ];
   const ownKey = $derived(JSON.stringify(typeOf(theme())));
   let themeType = $state(structuredClone(TYPE_SCALE));
@@ -513,6 +512,7 @@
                 min={1}
                 step={1}
                 empty
+                half
                 placeholder={themeNav.size ?? ''}
                 value={navText('size')}
                 unsaved={live.changed(THEME, '/typography/nav/size')}
@@ -524,14 +524,13 @@
                 }}
                 onvalue={(value) => setType('nav', 'size', value)}
               />
-            </div>
-            <div class="theme-panel__look">
               <Field
                 edit="{THEME}#/typography/nav/letterSpacing"
                 label="Letter spacing"
                 type="number"
                 step={0.01}
                 empty
+                half
                 placeholder={themeNav.letterSpacing ?? ''}
                 value={navText('letterSpacing')}
                 unsaved={live.changed(THEME, '/typography/nav/letterSpacing')}
@@ -543,6 +542,8 @@
                 }}
                 onvalue={(value) => setType('nav', 'letterSpacing', value)}
               />
+            </div>
+            <div class="theme-panel__look">
               <Field
                 edit="{THEME}#/typography/nav/weight"
                 label="Weight"
@@ -588,14 +589,15 @@
                     helpPart={k}
                   />
                 </p>
-                <div class="theme-panel__scale">
+                <div class="fields">
                   {#each TYPE_FIELDS as [key, label] (key)}
                     <Field
                       edit="{THEME}#/typography/{k}/{key}"
                       {label}
                       type="number"
-                      min={key === 'line' ? 0.05 : 1}
-                      step={key === 'line' ? 0.05 : 1}
+                      min={1}
+                      step={1}
+                      half
                       empty
                       placeholder={String(themeType[k][key])}
                       value={live.get(THEME, `/typography/${k}/${key}`)}
@@ -613,13 +615,36 @@
                     />
                   {/each}
                 </div>
-                <div class="theme-panel__look">
+                <div class="fields theme-panel__spacing">
+                  <Field
+                    edit="{THEME}#/typography/{k}/line"
+                    label="Line height"
+                    type="number"
+                    min={0.05}
+                    step={0.05}
+                    empty
+                    half
+                    placeholder={String(themeType[k].line)}
+                    value={live.get(THEME, `/typography/${k}/line`)}
+                    unsaved={live.changed(THEME, `/typography/${k}/line`)}
+                    reset={{
+                      on: live.get(THEME, `/typography/${k}/line`) != null,
+                      label: 'Use the theme’s',
+                      title: `Use the theme’s (${themeType[k].line})`,
+                      run: () => setType(k, 'line', undefined),
+                    }}
+                    help="typeStyle"
+                    helpPart={k}
+                    helpButton={false}
+                    onvalue={(value) => setType(k, 'line', value)}
+                  />
                   <Field
                     edit="{THEME}#/typography/{k}/letterSpacing"
                     label="Letter spacing"
                     type="number"
                     step={0.01}
                     empty
+                    half
                     placeholder={themeLook[k]?.letterSpacing || ''}
                     value={lookValue(k, 'letterSpacing')}
                     unsaved={live.changed(THEME, `/typography/${k}/letterSpacing`)}
@@ -634,6 +659,8 @@
                     helpButton={false}
                     onvalue={(value) => setType(k, 'letterSpacing', value)}
                   />
+                </div>
+                <div class="theme-panel__look">
                   <Field
                     edit="{THEME}#/typography/{k}/weight"
                     label="Weight"
@@ -749,6 +776,7 @@
                 min={1}
                 step={1}
                 empty
+                half
                 placeholder={themeButton.size ?? ''}
                 value={buttonText('size')}
                 unsaved={live.changed(THEME, '/typography/buttons/size')}
@@ -760,14 +788,13 @@
                 }}
                 onvalue={(value) => setType('buttons', 'size', value)}
               />
-            </div>
-            <div class="theme-panel__look">
               <Field
                 edit="{THEME}#/typography/buttons/letterSpacing"
                 label="Letter spacing"
                 type="number"
                 step={0.01}
                 empty
+                half
                 placeholder={themeButton.letterSpacing ?? ''}
                 value={buttonText('letterSpacing')}
                 unsaved={live.changed(THEME, '/typography/buttons/letterSpacing')}
@@ -779,6 +806,8 @@
                 }}
                 onvalue={(value) => setType('buttons', 'letterSpacing', value)}
               />
+            </div>
+            <div class="theme-panel__look">
               <Field
                 edit="{THEME}#/typography/buttons/weight"
                 label="Weight"
@@ -1070,6 +1099,10 @@
   }
 
   .theme-panel__style-font {
+    margin-top: var(--gap-fields);
+  }
+
+  .theme-panel__spacing {
     margin-top: var(--gap-fields);
   }
 
