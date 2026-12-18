@@ -39,7 +39,7 @@ test('contained width: validated in theme.json, and on the page as --contain', (
   assert.deepEqual(checkLayout(undefined), []);
   assert.deepEqual(checkLayout({ containedCols: 100 }), []);
   assert.deepEqual(checkLayout(3), [
-    '"layout" must be an object { containedCols, sectionSpace, sectionSpacePhone }',
+    '"layout" must be an object { containedCols, sectionSpace, sectionSpacePhone, radius, buttons }',
   ]);
   assert.deepEqual(checkLayout({ containedCols: 59, gap: 1 }), [
     '"layout.containedCols" must be a whole number of columns from 60 to 120',
