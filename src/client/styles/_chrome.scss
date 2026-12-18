@@ -113,6 +113,24 @@
       margin-right: calc(var(--pad) - var(--grid-pad));
     }
 
+    > [data-header-item='social'][data-placed] {
+      align-self: stretch;
+      height: 100%;
+
+      .nav__social {
+        height: 100%;
+        min-width: 0;
+        padding: 0;
+      }
+
+      .social-icon {
+        width: auto;
+        max-width: 100%;
+        height: 100%;
+        aspect-ratio: 1;
+      }
+    }
+
     > [data-header-item='cta']:not([data-placed]) {
       grid-column: 61 / -1;
       margin-right: calc(var(--pad) - var(--grid-pad));
