@@ -93,13 +93,14 @@ async function main() {
     else if (a === '--no-images') opts.images = false;
     else if (a === '--no-lint') opts.lint = false;
     else if (a === '--links') opts.links = true;
+    else if (a === '--yes' || a === '-y') opts.yes = true;
     else args.push(a);
   }
   const root = path.resolve(opts.root || process.cwd());
 
   // `<command> --help` / `-h`: that command's help, and nothing runs or is written
   const COMMAND_HELP = {
-    dev: 'usage: ewcms dev [--port N] [--host] [--no-images]   (in an empty folder: a new site first)',
+    dev: 'usage: ewcms dev [--port N] [--host] [--no-images] [--yes]   (outside a site: asks before creating one; --yes skips the question)',
     build: 'usage: ewcms build [--no-images]',
     preview: 'usage: ewcms preview [--port N]',
     check: 'usage: ewcms check [--links] [--no-lint]',

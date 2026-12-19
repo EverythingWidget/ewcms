@@ -77,8 +77,33 @@ async function assertPortFree(port) {
 
 const EDITOR_WARMUP = ['src/editor/main.js', 'src/editor/svelte/shell/App.svelte'];
 
+async function askYesNo(question) {
+  const { createInterface } = await import('node:readline/promises');
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await rl.question(question);
+  } catch {
+    return '';
+  } finally {
+    rl.close();
+  }
+}
+
+export async function mayScaffold(root, opts) {
+  if (opts.yes) return true;
+  const interactive = opts.interactive ?? Boolean(process.stdin.isTTY && process.stdout.isTTY);
+  if (!interactive)
+    throw new Error('no ewcms site in ' + root + ': run inside a site folder, or pass --yes to create a new site here');
+  const answer = await (opts.ask ?? askYesNo)('No ewcms site in ' + root + '. Create a new site here? [y/N] ');
+  return /^(y|yes)$/i.test(String(answer ?? '').trim());
+}
+
 export async function dev(root, opts = {}) {
   if (!isSiteFolder(root)) {
+    if (!(await mayScaffold(root, opts))) {
+      console.log('No site created.');
+      return null;
+    }
     const pin = enginePin();
     if (!pin.exact)
       console.warn(`! the running ewcms's commit is unknown: package.json pins #${pin.ref}`);
