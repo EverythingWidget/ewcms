@@ -67,6 +67,10 @@ Pushing runs the fast tests, then only the slow, browser and tool tests the push
 
 ## Workflow for coding jobs
 
+- **`bun run check:changed [--staged]`:** lints (eslint, stylelint) and runs the fast tests
+  that match the changed files (working tree plus untracked, or only staged with `--staged`;
+  never browser tests). `ticket:land` runs it on the staged files before committing and
+  aborts, keeping the branch and index, when it fails.
 - **Pre-v1: no migration paths.** When a format changes, change ewcms and fix the eeliyarasta
   content directly in the same job.
 - **One dev/editor server per job:** start it once and keep it running through all screenshot
