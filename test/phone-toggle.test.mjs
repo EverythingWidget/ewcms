@@ -79,7 +79,7 @@ test('phone toggle: opening the menu gives the close state and the name "Close",
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     matchMedia: () => ({ addEventListener() {}, matches: false }),
   });
-  const { initMenu } = await import('../src/client/ui/menu.js');
+  const { initMenu } = await import('../src/client/modules/menu.js');
   initMenu();
   const btn = document.querySelector('[data-menu-toggle]');
   const click = () => {
