@@ -1,3 +1,5 @@
+import { siteHeaders } from './headers.js';
+
 const TRACKER =
   /googletagmanager\.com|google-analytics\.com|googleadservices\.com|googlesyndication\.com|doubleclick\.net|\bgtag\s*\(|\bGTM-[A-Z0-9]+|\bAW-\d+|\bG-[A-Z0-9]{4,}|\bgoogle_tag_manager\b|salonized\.com/i;
 
@@ -29,7 +31,4 @@ export function previewSite(site) {
 
 export const PREVIEW_ROBOTS = 'User-agent: *\nDisallow: /\n';
 
-export const PREVIEW_HEADERS = '/*\n  X-Robots-Tag: noindex\n';
-
-export const previewHeaders = (existing = '') =>
-  existing.trim() ? `${PREVIEW_HEADERS}\n${existing}` : PREVIEW_HEADERS;
+export const previewHeaders = (existing = '') => siteHeaders({ preview: true, existing });

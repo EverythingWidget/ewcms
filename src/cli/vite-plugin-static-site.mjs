@@ -449,7 +449,7 @@ export default function staticSite() {
         sitemapXml,
         isPreviewTarget,
         PREVIEW_ROBOTS,
-        previewHeaders,
+        siteHeaders,
       } = await import(pathToFileURL(RENDER_FILE).href + `?t=${Date.now()}`);
       await widgetsReady;
       // Node's import of the render module has its own registry, so register the site's widgets there too
@@ -515,11 +515,9 @@ export default function staticSite() {
           ? PREVIEW_ROBOTS
           : `User-agent: *\nAllow: /\nSitemap: ${siteBase(content.site)}/sitemap.xml\n`,
       );
-      if (previewBuild) {
-        const headersFile = path.join(outDir, '_headers');
-        const existing = fs.existsSync(headersFile) ? fs.readFileSync(headersFile, 'utf8') : '';
-        fs.writeFileSync(headersFile, previewHeaders(existing));
-      }
+      const headersFile = path.join(outDir, '_headers');
+      const existingHeaders = fs.existsSync(headersFile) ? fs.readFileSync(headersFile, 'utf8') : '';
+      fs.writeFileSync(headersFile, siteHeaders({ preview: previewBuild, existing: existingHeaders }));
       const redirects = buildRedirects(content.redirects, pathsOf(content));
       for (const w of redirects.warnings) config.logger.warn(`\x1b[33m[redirects]\x1b[0m ${w}`);
       const text = redirectsText([...ownPageRedirects(routes), ...redirects.list]);
