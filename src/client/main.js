@@ -56,6 +56,7 @@ function showBackdrop(view, el = view.querySelector('[data-backdrop]') ?? backdr
 }
 
 const footerEl = () => document.querySelector('[data-footer]');
+const headerEl = () => document.querySelector('header');
 
 const noop = { revert() {} };
 const startAnimations = (view, portal) =>
@@ -70,12 +71,14 @@ function mount(view, { first = false } = {}) {
   document.documentElement.dataset.page = view.dataset.page;
   const onchange = () => keepScroll(() => ScrollTrigger.refresh());
   const foot = footerEl();
+  const head = headerEl();
   const rows = watchRows(view, { onchange, measured: import.meta.env.DEV });
   const footRows = foot ? watchRows(foot, { onchange, measured: import.meta.env.DEV }) : null;
   const anim = startAnimations(view, portal);
   const cleanups = [
     ...pageModules.map((m) => m(view)),
     ...(foot ? footerModules.map((m) => m(foot)) : []),
+    ...(head ? [imageFade(head)] : []),
   ].filter(Boolean);
   current = {
     view,

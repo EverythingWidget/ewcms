@@ -436,3 +436,8 @@ test('pill banner renders both Accept and Decline controls', () => {
   assert.ok(doc.querySelector('.consent--pill .consent__decline'));
 });
 
+
+test('footer consent strip takes the footer theme background', () => {
+  assert.match(consentRule(consentCss, '.site-footer__consent'), /background: var\(--color-background\)/);
+  assert.doesNotMatch(consentCss, /--color-bg\b/);
+});
