@@ -1,15 +1,18 @@
 import { parseIssueNumber, git, gitOrThrow } from './ticket-git.mjs';
+import { checkChanged } from './check-changed.mjs';
 
 const usage = 'Usage: bun run ticket:land <N> "<subject>"';
 const author = 'Eeliya Rasta <eeliya@photo-motion.com>';
 
-export function ticketLand({ cwd = process.cwd(), number, subject, log = () => {} }) {
+export function ticketLand({ cwd = process.cwd(), number, subject, log = () => {}, runCheck = checkChanged }) {
   const issue = parseIssueNumber(number, usage);
   const title = String(subject ?? '').trim();
   if (!title) throw new Error(usage);
   const branch = gitOrThrow(cwd, ['rev-parse', '--abbrev-ref', 'HEAD']);
   if (branch === 'main') throw new Error('Refusing to land from main; run ticket:start first.');
   if (git(cwd, ['diff', '--cached', '--quiet']).ok) throw new Error('Nothing is staged; git add the files to land first.');
+  const check = runCheck({ cwd, staged: true, log });
+  if (!check.ok) throw new Error('check:changed failed (' + check.failed + '); nothing was committed (branch ' + branch + ' and staged files kept).');
   const step = (args) => {
     log('git ' + args.join(' '));
     const result = git(cwd, args);

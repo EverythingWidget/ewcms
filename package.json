@@ -31,6 +31,7 @@
   "scripts": {
     "test": "bun test --parallel --path-ignore-patterns 'test/tools/**' --path-ignore-patterns '**/*.browser.test.mjs' --path-ignore-patterns '**/*.slow.test.mjs'",
     "test:tools": "bun test test/tools/",
+    "check:changed": "bun scripts/check-changed.mjs",
     "test:quiet": "bun test --parallel --only-failures --path-ignore-patterns 'test/tools/**' --path-ignore-patterns '**/*.browser.test.mjs' --path-ignore-patterns '**/*.slow.test.mjs'",
     "test:slow": "bun test '.slow.test.mjs'",
     "test:browser": "bun test '.browser.test.mjs'",

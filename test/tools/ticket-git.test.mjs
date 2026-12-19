@@ -108,3 +108,19 @@ test('ticket:land stops without discarding commits when pre-push fails', () => {
     repo.cleanup();
   }
 });
+
+test('ticket:land aborts before committing when check:changed fails, keeping branch and index', () => {
+  const repo = makeRepo();
+  try {
+    ticketStart({ cwd: repo.work, number: '274', slug: 'x' });
+    fs.writeFileSync(path.join(repo.work, 'c.txt'), 'new\n');
+    gitOrThrow(repo.work, ['add', 'c.txt']);
+    const head = gitOrThrow(repo.work, ['rev-parse', 'HEAD']);
+    assert.throws(() => ticketLand({ cwd: repo.work, number: '274', subject: 'Add c', runCheck: () => ({ ok: false, failed: 'eslint' }) }), /check:changed failed/);
+    assert.equal(gitOrThrow(repo.work, ['rev-parse', 'HEAD']), head);
+    assert.equal(gitOrThrow(repo.work, ['rev-parse', '--abbrev-ref', 'HEAD']), 'ticket-274-x');
+    assert.equal(gitOrThrow(repo.work, ['diff', '--cached', '--name-only']), 'c.txt');
+  } finally {
+    repo.cleanup();
+  }
+});
