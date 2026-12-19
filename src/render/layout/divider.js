@@ -1,7 +1,16 @@
 import { isObject } from '../is.js';
 import { unknownKeyProblems } from '../unknown-keys.js';
 
-export const DIVIDER_SHAPES = ['wave', 'curve', 'slant', 'scallop', 'jagged', 'pointed', 'rounded'];
+export const DIVIDER_SHAPES = [
+  'wave',
+  'curve',
+  'slant',
+  'scallop',
+  'jagged',
+  'pointed',
+  'rounded',
+  'corners',
+];
 export const DIVIDER_DEFAULTS = { height: 3, repeats: 6 };
 const KEYS = ['shape', 'height', 'repeats'];
 const PERIOD = 100;
@@ -86,13 +95,17 @@ const masksOf = (d) => ({
 });
 
 export const dividerClass = (own, under) =>
-  (own ? ' sec--divider' : '') + (under ? ' sec--under-divider' : '');
+  (own ? ' sec--divider' + (own.shape === 'corners' ? ' sec--divider-corners' : '') : '') +
+  (under ? ' sec--under-divider' : '');
 
 export function dividerVars(own, under, layer = null) {
   let out = '';
   if (own) {
-    const m = masksOf(own);
-    out += `;--divider-h:${m.height};--divider-mask:${m.mask};--divider-mask-phone:${m.phoneMask}`;
+    out += `;--divider-h:${own.height}`;
+    if (own.shape !== 'corners') {
+      const m = masksOf(own);
+      out += `;--divider-mask:${m.mask};--divider-mask-phone:${m.phoneMask}`;
+    }
   }
   if (under) out += `;--under-divider-h:${under.height}`;
   if (layer !== null && (own || under)) out += `;--divider-z:${layer}`;

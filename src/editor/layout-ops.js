@@ -264,6 +264,7 @@ export function setSectionDivider(store, file, at, patch, key) {
   for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
   if (!DIVIDER_SHAPES.includes(next.shape))
     return store.set(file, `/sections/${at}/divider`, undefined, { source: 'panel', key });
+  if (next.shape === 'corners') delete next.repeats;
   for (const [k, v] of Object.entries(DIVIDER_DEFAULTS)) if (next[k] === v) delete next[k];
   return store.set(file, `/sections/${at}/divider`, next, { source: 'panel', key });
 }

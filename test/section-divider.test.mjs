@@ -274,7 +274,42 @@ after(cleanup);
 const labelsOf = (target) =>
   [...target.querySelectorAll('.field__label')].map((el) => el.textContent.trim());
 
-test('the section popup has a Divider tab with the shape tiles; Height and Repeats only after a shape', async () => {
+test('corners divider passes check, renders without an SVG mask, and overlaps the next section', () => {
+  assert.deepEqual(
+    checkContent(F, page([sec('sec-aaaa', { divider: { shape: 'corners', height: 3 } }), sec('sec-bbbb')])),
+    [],
+  );
+  const out = sectionsOf(
+    renderSections(ctx, {}, F, [
+      sec('sec-aaaa', { divider: { shape: 'corners', height: 3 } }),
+      sec('sec-bbbb'),
+    ]),
+  );
+  assert.match(out[0], /sec--divider-corners/);
+  assert.match(out[0], /--divider-h:3;/);
+  assert.doesNotMatch(out[0], /--divider-mask/);
+  assert.match(out[1], /sec--under-divider/);
+  assert.match(out[1], /--under-divider-h:3;/);
+
+  for (const shape of ['wave', 'curve', 'slant', 'scallop', 'jagged', 'pointed', 'rounded']) {
+    const rendered = sectionsOf(
+      renderSections(ctx, {}, F, [sec('sec-aaaa', { divider: { shape } }), sec('sec-bbbb')]),
+    );
+    assert.match(rendered[0], /--divider-mask:url/, shape);
+    assert.doesNotMatch(rendered[0], /sec--divider-corners/, shape);
+    assert.match(rendered[1], /--under-divider-h:3;/, shape);
+  }
+});
+
+test('saving corners drops repeats', () => {
+  const store = createStore();
+  store.load({ [F]: page([sec('sec-aaaa', { divider: { shape: 'wave', height: 4, repeats: 2 } })]) });
+  setSectionDivider(store, F, 0, { shape: 'corners' });
+  assert.deepEqual(store.get(F, '/sections/0/divider'), { shape: 'corners', height: 4 });
+  assert.deepEqual(checkContent(F, store.get(F, '')), []);
+});
+
+test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Repeats for Corners', async () => {
   const { SECTION_TABS } = await import('../src/editor/section-style.js');
   assert.deepEqual(
     SECTION_TABS.map(([, label]) => label),
@@ -290,20 +325,11 @@ test('the section popup has a Divider tab with the shape tiles; Height and Repea
     props: { live, file: F, at: 0, sections: live.current(F).sections },
   });
   flushSync();
-  const tiles = [...target.querySelectorAll('[role="radio"]')].map((el) => el.textContent.trim());
-  assert.deepEqual(tiles, [
-    'None',
-    'Wave',
-    'Curve',
-    'Slant',
-    'Scallop',
-    'Jagged',
-    'Pointed',
-    'Rounded',
-  ]);
-  assert.ok(labelsOf(target).includes('Shape'));
-  assert.ok(!labelsOf(target).includes('Height (rows)'));
-  assert.ok(!labelsOf(target).includes('Repeats'));
+  const toggle = target.querySelector('[role="switch"]');
+  assert.ok(toggle);
+  assert.equal(toggle.checked, false);
+  assert.deepEqual(labelsOf(target), ['Divider']);
+  assert.equal(target.querySelectorAll('[role="radio"]').length, 0);
   unmount(app);
 
   store.load({ [F]: page([sec('sec-aaaa', { divider: { shape: 'wave' } })]) });
@@ -313,13 +339,39 @@ test('the section popup has a Divider tab with the shape tiles; Height and Repea
     props: { live: live2, file: F, at: 0, sections: live2.current(F).sections },
   });
   flushSync();
-  assert.ok(labelsOf(target).includes('Height (rows)'));
-  assert.ok(labelsOf(target).includes('Repeats'));
+  assert.equal(target.querySelector('[role="switch"]').checked, true);
+  const tiles = [...target.querySelectorAll('[role="radio"]')].map((el) => el.textContent.trim());
+  assert.deepEqual(tiles, [
+    'Wave',
+    'Curve',
+    'Slant',
+    'Scallop',
+    'Jagged',
+    'Pointed',
+    'Rounded',
+    'Corners',
+  ]);
+  assert.deepEqual(labelsOf(target), ['Divider', 'Height (rows)', 'Repeats']);
   const picked = [...target.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
     el.textContent.trim(),
   );
   assert.deepEqual(picked, ['Wave']);
   unmount(app2);
+
+  store.load({ [F]: page([sec('sec-aaaa', { divider: { shape: 'corners', height: 4 } })]) });
+  const live3 = createLive(store);
+  const app3 = mount(SectionDivider, {
+    target,
+    props: { live: live3, file: F, at: 0, sections: live3.current(F).sections },
+  });
+  flushSync();
+  assert.equal(target.querySelector('[role="switch"]').checked, true);
+  assert.deepEqual(labelsOf(target), ['Divider', 'Height (rows)']);
+  const pickedCorners = [...target.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
+    el.textContent.trim(),
+  );
+  assert.deepEqual(pickedCorners, ['Corners']);
+  unmount(app3);
   target.remove();
 });
 

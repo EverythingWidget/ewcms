@@ -356,6 +356,9 @@
 
 .sec--divider {
   padding-bottom: calc((var(--space-below, 0) + var(--divider-h, 0)) * var(--cell));
+}
+
+.sec--divider:not(.sec--divider-corners) {
   -webkit-mask-image: linear-gradient(#000 0 0), var(--divider-mask);
   -webkit-mask-size:
     100% calc(100% - var(--divider-h, 0) * var(--cell)),
@@ -374,6 +377,15 @@
   mask-repeat: no-repeat;
 }
 
+.sec--divider-corners {
+  border-bottom-left-radius: calc(var(--divider-h, 0) * var(--cell));
+  border-bottom-right-radius: calc(var(--divider-h, 0) * var(--cell));
+
+  > .sec__bg {
+    border-radius: inherit;
+  }
+}
+
 .sec--divider.sec--h-third,
 .sec--divider.sec--h-half,
 .sec--divider.sec--h-full {
@@ -390,7 +402,7 @@
 }
 
 @media (width <= $bp-sm) {
-  .sec--divider {
+  .sec--divider:not(.sec--divider-corners) {
     -webkit-mask-image: linear-gradient(#000 0 0), var(--divider-mask-phone);
     mask-image: linear-gradient(#000 0 0), var(--divider-mask-phone);
   }

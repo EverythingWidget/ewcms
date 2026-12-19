@@ -4,14 +4,12 @@
 
   let { value = '', onpick, labelledby = undefined } = $props();
 
-  const OPTIONS = [
-    { value: '', text: 'None' },
-    ...DIVIDER_SHAPES.map((shape) => ({
-      value: shape,
-      text: shape[0].toUpperCase() + shape.slice(1),
-    })),
-  ];
+  const OPTIONS = DIVIDER_SHAPES.map((shape) => ({
+    value: shape,
+    text: shape[0].toUpperCase() + shape.slice(1),
+  }));
   const TILE_REPEATS = { wave: 2, scallop: 2, jagged: 2 };
+  const CORNERS_PATH = 'M0 0 L0 40 A40 60 0 0 0 40 100 L160 100 A40 60 0 0 0 200 40 L200 0 Z';
   const tileOf = (shape) => dividerPath(shape, TILE_REPEATS[shape] || 1);
 </script>
 
@@ -25,11 +23,11 @@
   >
     {#snippet thumb(o)}
       <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
-        {#if o.value}
+        {#if o.value === 'corners'}
+          <path d={CORNERS_PATH} />
+        {:else}
           {@const tile = tileOf(o.value)}
           <path d={tile.d} transform="scale({200 / tile.width} 1)" />
-        {:else}
-          <rect x="0" y="92" width="200" height="8" />
         {/if}
       </svg>
     {/snippet}
@@ -46,8 +44,7 @@
     height: 24px;
   }
 
-  .divider-shape-picker path,
-  .divider-shape-picker rect {
+  .divider-shape-picker path {
     fill: currentcolor;
   }
 </style>

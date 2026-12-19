@@ -197,21 +197,26 @@ skipped. Keys that are gone (`sectionSpace` on a section, a section's `aspect` /
 
 A section can end in a shaped bottom edge, saved on the section next to `background`:
 `"divider": { "shape": "wave", "height": 3, "repeats": 6 }` (`src/render/layout/divider.js`).
-`shape` is `wave`, `curve`, `slant`, `scallop`, `jagged`, `pointed` or `rounded`; left out, the
-edge stays straight. `height` is whole rows from 1 (default 3), `repeats` how many times the
-shape repeats across the section on a desktop (whole number from 1, default 6). A phone shows
-`max(1, round(repeats / 2))` repeats, so each keeps its desktop proportions. The repeats are
-stretched so a whole number fills the width.
+`shape` is `wave`, `curve`, `slant`, `scallop`, `jagged`, `pointed`, `rounded` or `corners`;
+left out, the edge stays straight. `height` is whole rows from 1 (default 3), `repeats` how many
+times the shape repeats across the section on a desktop (whole number from 1, default 6). A phone
+shows `max(1, round(repeats / 2))` repeats, so each keeps its desktop proportions. The repeats are
+stretched so a whole number fills the width. `corners` ignores `repeats` and rounds the bottom-left
+and bottom-right corners with CSS `border-radius` equal to `height` rows, so the corners stay true
+circular quarter-circles at any screen width.
 
 `height` adds that many rows below the section's content, after its `spaceBelow`, so the
-divider never overlaps the content. The section draws the shape itself in that added band: its
-bottom band is masked so the section background forms the shape: the mask keeps
-the side of the band that joins the section and leaves the other side open to what is behind. The section below is pulled up behind the band, so its own
-background shows through the shape; its content stays where it was. When nothing follows,
-including an empty footer, what is behind the page shows through, so the last section shows its
-divider too. Colours come from the backgrounds. Defaults are left out.
+divider never overlaps the content. For masked shapes, the section draws the shape itself in that
+added band: its bottom band is masked so the section background forms the shape: the mask keeps
+the side of the band that joins the section and leaves the other side open to what is behind. For
+`corners`, CSS bottom corner radii shape the band without a stretched SVG mask. The section below
+is pulled up behind the band, so its own background shows through the shape; its content stays
+where it was. When nothing follows, including an empty footer, what is behind the page shows
+through, so the last section shows its divider too. Colours come from the backgrounds. Defaults are
+left out.
 
-In the editor: section popup, **Divider** tab, beside Layout and Style. Shape is picked with big
-thumbnail tiles: None, Wave, Curve, Slant, Scallop, Jagged, Pointed, Rounded. Height (rows) and
-Repeats appear once a shape is picked. Choosing None removes `divider`.
+In the editor: section popup, **Divider** tab, beside Layout and Style. A **Divider** switch turns
+the divider on or off (turning it off removes `divider`). When on, a 4×2 grid shows the 8 shape
+tiles: Wave, Curve, Slant, Scallop, Jagged, Pointed, Rounded, Corners, followed by **Height (rows)**
+and **Repeats** (**Repeats** is hidden when **Corners** is picked).
 Works on page, footer and synced sections; a synced reference on a page stores no divider.
