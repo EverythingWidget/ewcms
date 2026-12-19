@@ -524,11 +524,11 @@
 </div>
 
 <style lang="scss">
+  @use '../../styles/mixins' as *;
   .widget-layout__show-on {
     padding-top: var(--space-4);
     border-top: 1px solid var(--c-tab-line);
   }
-  @use '../../styles/mixins' as *;
 
   .widget-layout {
     margin-bottom: var(--space-4);
