@@ -1,0 +1,28 @@
+.buttonwidget {
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  > .btn {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+}
+.buttonwidget--wrap > .btn {
+  white-space: normal;
+  > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+.wgt--fill > .buttonwidget {
+  display: flex;
+  > .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

@@ -91,7 +91,8 @@ src/render/           ← isomorphic templates (no server APIs, run at build tim
   theme/              ← theme.json → CSS, colors, contrast, defaults, header look
   layout/             ← sections and widgets on the square grid, links, bindings, type
   shell/              ← the page shell: layout, header/menu/rows, logo size, footer
-src/widgets/          ← the widget registry (index.js) and one folder per built-in type
+src/widgets/          ← the widget registry (index.js) and one folder per built-in type;
+                        style.scss is that type's look (Map and Video share embed/style.scss)
 src/client/           ← browser code
   main.js, router.js  ← boot; SPA navigation over the prerendered HTML
   anim/               ← the animation engine, its types, the curtain

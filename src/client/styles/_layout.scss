@@ -158,34 +158,6 @@
 .wgt--placed.wgt--fill {
   place-items: stretch;
 }
-.buttonwidget {
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  max-height: 100%;
-  overflow: hidden;
-  > .btn {
-    min-width: 0;
-    min-height: 0;
-    max-width: 100%;
-    max-height: 100%;
-    overflow: hidden;
-  }
-}
-.buttonwidget--wrap > .btn {
-  white-space: normal;
-  > span:first-child {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-}
-.wgt--fill > .buttonwidget {
-  display: flex;
-  > .btn {
-    flex: 1;
-    justify-content: center;
-  }
-}
 
 @media (width <= $bp-sm) {
   .sec {
@@ -266,92 +238,6 @@
   &.ts--label {
     @include fitted('label');
   }
-}
-
-.social-icons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-  color: currentcolor;
-
-  &__link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: inherit;
-  }
-
-  .social-icon {
-    display: block;
-    width: 16px;
-    height: 16px;
-  }
-}
-
-.wgt--social-icons:not(.wgt--auto) .social-icons {
-  flex-wrap: nowrap;
-  height: 100%;
-
-  .social-icons__link {
-    height: 100%;
-    min-width: 0;
-  }
-
-  .social-icon {
-    width: auto;
-    max-width: 100%;
-    height: 100%;
-    aspect-ratio: 1;
-  }
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-}
-.divider--vertical {
-  justify-content: center;
-  align-items: stretch;
-}
-.divider__line {
-  --divider-color: var(--color-line);
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-top: 1px solid var(--divider-color);
-}
-.divider__line--medium {
-  border-top-width: 2px;
-}
-.divider__line--thick {
-  border-top-width: 4px;
-}
-.divider__line--text {
-  --divider-color: var(--color-text);
-}
-.divider__line--accent {
-  --divider-color: var(--color-accent);
-}
-.divider--vertical .divider__line {
-  width: 0;
-  height: 100%;
-  border-top: 0;
-  border-left: 1px solid var(--divider-color);
-}
-.divider--vertical .divider__line--medium {
-  border-left-width: 2px;
-}
-.divider--vertical .divider__line--thick {
-  border-left-width: 4px;
-}
-
-.text--card {
-  background: var(--text-card-fill);
-  padding: var(--text-card-pad, 0);
-  border-radius: var(--text-card-radius, 0);
 }
 
 .sec--divider,
