@@ -204,6 +204,10 @@ test('slug: typing a [param] makes the page answer every item URL; its source is
 
 test("a page's new slug: its menu link goes there, and the page opens at it when typed", () => {
   const root = withNav(site());
+  const lh = path.join(root, 'content/en/header.json');
+  const own = JSON.parse(fs.readFileSync(lh, 'utf8'));
+  own.labels['mn-peop.all'] = 'All people';
+  fs.writeFileSync(lh, JSON.stringify(own));
   const html = (url) => {
     const content = loadContent(root);
     const route = getRoutes(content).find((x) => x.path === url);
