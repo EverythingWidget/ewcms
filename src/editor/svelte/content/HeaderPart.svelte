@@ -17,6 +17,11 @@
   import { menuIds } from '../../lib/pages.js';
   import { editorName } from '../../lib/editor-name.js';
   import { MAX_HEADER_ROWS, headerRows } from '../../../render/header-rows.js';
+  import {
+    headerBorderColorOf,
+    headerBorderOf,
+    headerShadowOf,
+  } from '../../../render/header-look.js';
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Switch from '../controls/Switch.svelte';
   import Hint from '../controls/Hint.svelte';
@@ -97,6 +102,38 @@
 
   const lookValue = (key) => live.get(THEME, `/header/${key}`) ?? live.get(HEADER, `/${key}`);
   const rows = $derived(headerRows(lookValue('rows')));
+  const border = $derived(headerBorderOf(lookValue('border')));
+  const borderColor = $derived(headerBorderColorOf(lookValue('borderColor')));
+  const shadow = $derived(headerShadowOf(lookValue('shadow')));
+
+  const BORDER_OPTIONS = [
+    ['none', 'None'],
+    ['thin', 'Thin'],
+    ['medium', 'Medium'],
+    ['thick', 'Thick'],
+  ];
+  const BORDER_COLOR_OPTIONS = [
+    ['line', 'Line'],
+    ['text', 'Text'],
+    ['accent', 'Accent'],
+  ];
+  const SHADOW_OPTIONS = [
+    ['none', 'None'],
+    ['soft', 'Soft'],
+    ['medium', 'Medium'],
+  ];
+
+  function setLook(key, value, fallback) {
+    const next = value === fallback ? undefined : value;
+    live.store.batch(
+      () => {
+        live.store.set(THEME, `/header/${key}`, next, { source: 'panel' });
+        if (live.get(HEADER, `/${key}`) !== undefined)
+          live.store.set(HEADER, `/${key}`, undefined, { source: 'panel' });
+      },
+      { source: 'panel' },
+    );
+  }
   const rowsPhone = $derived(headerRows(lookValue('rowsPhone')));
   const phoneView = $derived(ui.viewport === 'phone');
   const rowsKey = $derived(phoneView ? 'rowsPhone' : 'rows');
@@ -510,6 +547,37 @@
       >
     </li>
   </ul>
+  <div class="fields">
+    <Field
+      edit="{THEME}#/header/border"
+      label="Border"
+      type="seg"
+      options={BORDER_OPTIONS}
+      value={border}
+      unsaved={live.changed(THEME, '/header/border') || live.changed(HEADER, '/border')}
+      onvalue={(v) => setLook('border', v, 'none')}
+    />
+    {#if border !== 'none'}
+      <Field
+        edit="{THEME}#/header/borderColor"
+        label="Border color"
+        type="seg"
+        options={BORDER_COLOR_OPTIONS}
+        value={borderColor}
+        unsaved={live.changed(THEME, '/header/borderColor') || live.changed(HEADER, '/borderColor')}
+        onvalue={(v) => setLook('borderColor', v, 'line')}
+      />
+    {/if}
+    <Field
+      edit="{THEME}#/header/shadow"
+      label="Shadow"
+      type="seg"
+      options={SHADOW_OPTIONS}
+      value={shadow}
+      unsaved={live.changed(THEME, '/header/shadow') || live.changed(HEADER, '/shadow')}
+      onvalue={(v) => setLook('shadow', v, 'none')}
+    />
+  </div>
 {:else}
   <Hint>The site name, logo, a button and social icons. Each can be moved in the preview.</Hint>
   <Collapsible key="header:title" title="Site name">

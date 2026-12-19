@@ -51,7 +51,7 @@ icons leave the header bar; the phone menu still shows the links, the CTA and th
 **Beside the menu:**
 
 - `logo`: an image path in `media/`, shown instead of the site name.
-- `logoSize` is saved in `content/theme.json` `header`, not here ([theme](theme.md#header-look-themejson-header)).
+- `logoSize`, `border`, `borderColor`, and `shadow` are saved in `content/theme.json` `header`, not here ([theme](theme.md#header-look-themejson-header)).
 - `cta`: `{ "show" }` plus one of `page`, `item` or `href` in the shared file. Its `label` is
   the language's `header.json` (`cta.label`). It shows at the end of the nav pill and in the
   phone menu only when `show` is on and that language has a label.

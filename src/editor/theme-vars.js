@@ -4,6 +4,7 @@ import { headerRowsCss } from '../render/header-rows.js';
 import { logoSizeStyle } from '../render/logo-size.js';
 import { HEADER_AREAS, areaOf, areaStyle } from '../render/header-menu.js';
 import { applyPalette } from '../client/palette.js';
+import { headerBorderColorOf, headerBorderOf, headerShadowOf } from '../render/header-look.js';
 
 const ROOT_BLOCK = /\s*:root:root\s*\{[^}]*\}/g;
 
@@ -107,4 +108,22 @@ export function applyHeaderRoleColors(doc, header) {
     for (const c of [...el.classList]) if (c.startsWith('rc-') && c !== next) el.classList.remove(c);
     if (next) el.classList.add(next);
   }
+}
+
+export function applyHeaderSurface(doc, header) {
+  const el = doc?.querySelector?.('[data-header]');
+  if (!el) return;
+  const border = headerBorderOf(header?.border);
+  const borderColor = headerBorderColorOf(header?.borderColor);
+  const shadow = headerShadowOf(header?.shadow);
+  if (border !== 'none') {
+    el.setAttribute('data-border', border);
+    if (borderColor !== 'line') el.setAttribute('data-border-color', borderColor);
+    else el.removeAttribute('data-border-color');
+  } else {
+    el.removeAttribute('data-border');
+    el.removeAttribute('data-border-color');
+  }
+  if (shadow !== 'none') el.setAttribute('data-shadow', shadow);
+  else el.removeAttribute('data-shadow');
 }

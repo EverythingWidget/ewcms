@@ -1,6 +1,52 @@
 import { isObject } from './is.js';
 
-export const HEADER_LOOK_KEYS = ['logoSize', 'rows', 'rowsPhone', 'roleColorsName'];
+export const HEADER_BORDERS = Object.freeze(['none', 'thin', 'medium', 'thick']);
+export const HEADER_BORDER_COLORS = Object.freeze(['line', 'text', 'accent']);
+export const HEADER_SHADOWS = Object.freeze(['none', 'soft', 'medium']);
+
+export const HEADER_LOOK_KEYS = [
+  'logoSize',
+  'rows',
+  'rowsPhone',
+  'roleColorsName',
+  'border',
+  'borderColor',
+  'shadow',
+];
+
+export const headerBorderOf = (v) => (HEADER_BORDERS.includes(v) ? v : 'none');
+export const headerBorderColorOf = (v) => (HEADER_BORDER_COLORS.includes(v) ? v : 'line');
+export const headerShadowOf = (v) => (HEADER_SHADOWS.includes(v) ? v : 'none');
+
+export function checkHeaderSurface(h) {
+  const out = [];
+  if (h?.border !== undefined && !HEADER_BORDERS.includes(h.border))
+    out.push(
+      `"border" must be ${HEADER_BORDERS.map((v) => JSON.stringify(v)).join(', ')}, not ${JSON.stringify(h.border)}`,
+    );
+  if (h?.borderColor !== undefined && !HEADER_BORDER_COLORS.includes(h.borderColor))
+    out.push(
+      `"borderColor" must be ${HEADER_BORDER_COLORS.map((v) => JSON.stringify(v)).join(', ')}, not ${JSON.stringify(h.borderColor)}`,
+    );
+  if (h?.shadow !== undefined && !HEADER_SHADOWS.includes(h.shadow))
+    out.push(
+      `"shadow" must be ${HEADER_SHADOWS.map((v) => JSON.stringify(v)).join(', ')}, not ${JSON.stringify(h.shadow)}`,
+    );
+  return out;
+}
+
+export function headerSurfaceAttrs(header) {
+  const border = headerBorderOf(header?.border);
+  const borderColor = headerBorderColorOf(header?.borderColor);
+  const shadow = headerShadowOf(header?.shadow);
+  const attrs = [];
+  if (border !== 'none') {
+    attrs.push(`data-border="${border}"`);
+    if (borderColor !== 'line') attrs.push(`data-border-color="${borderColor}"`);
+  }
+  if (shadow !== 'none') attrs.push(`data-shadow="${shadow}"`);
+  return attrs.length ? ` ${attrs.join(' ')}` : '';
+}
 
 const themeHeaderOf = (theme) => (isObject(theme?.header) ? theme.header : {});
 

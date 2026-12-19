@@ -5,7 +5,7 @@ import { LAYOUT_VARS, checkLayout, layoutVarList } from './layout/contain.js';
 import { PALETTE_VARS, checkColors, paletteVarList, roleColorsProblems } from './colors.js';
 import { logoSizeProblems } from './logo-size.js';
 import { checkHeaderRows } from './header-rows.js';
-import { HEADER_LOOK_KEYS } from './header-look.js';
+import { HEADER_LOOK_KEYS, checkHeaderSurface } from './header-look.js';
 
 export { isThemeColor };
 
@@ -102,5 +102,6 @@ function checkThemeHeader(h) {
     ...logoSizeProblems(h.logoSize).map((p) => `header: ${p}`),
     ...checkHeaderRows(h).map((p) => `header: ${p}`),
     ...roleColorsProblems(h.roleColorsName).map((p) => `header: ${p}`),
+    ...checkHeaderSurface(h).map((p) => `header: ${p}`),
   ];
 }

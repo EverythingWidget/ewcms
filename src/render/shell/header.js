@@ -23,6 +23,7 @@ import { isObject } from '../is.js';
 import { withRoleColors } from '../colors.js';
 import { HEADER_AREAS, areaOf, areaStyle, ctaStyleOf } from '../header-menu.js';
 import { logoSizeStyle } from '../logo-size.js';
+import { headerSurfaceAttrs } from '../header-look.js';
 import { networkOf, socialIcon } from '../social-icons.js';
 
 const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);
@@ -277,7 +278,7 @@ export function header(ctx) {
       </div>
     </nav>`;
     return html`
-  <header class="${themed(ctx, 'header')}" data-header>
+  <header class="${themed(ctx, 'header')}" data-header${headerSurfaceAttrs(h)}>
     ${logoMark(ctx)}
 
     ${menu ? `<div class="header__grid" data-header-grid>\n    ${nav}\n    </div>` : nav}
@@ -300,7 +301,7 @@ export function header(ctx) {
   const logo = logoMark({ ...ctx, headerItem: true });
   const ctaItem = cta.replace(' data-header-item="cta"', `${areaAttrs(h, 'cta')} data-header-item="cta"`);
   return html`
-  <header class="${themed(ctx, 'header')}" data-header>
+  <header class="${themed(ctx, 'header')}" data-header${headerSurfaceAttrs(h)}>
     <div class="header__grid" data-header-grid>
     ${logo}
     ${nav}${ctaItem ? `\n    ${ctaItem}` : ''}${socialItem ? `\n    ${socialItem}` : ''}

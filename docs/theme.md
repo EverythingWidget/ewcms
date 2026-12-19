@@ -86,6 +86,9 @@ optional object `header` in `theme.json`:
 - `logoSize`: `"small"` (22px), `"medium"` (30px), `"large"` (40px) or a pixel number such as 48.
 - `rows` and `rowsPhone`: the header's height in grid rows, whole numbers 1 to 30.
 - `roleColorsName`: the header's role colors.
+- `border`: bottom border along the header — `"none"` (default), `"thin"` (1px), `"medium"` (2px), or `"thick"` (4px).
+- `borderColor`: bottom border color role — `"line"` (`--color-line`, default), `"text"` (`--color-text`), or `"accent"` (`--color-accent`).
+- `shadow`: drop shadow under the header — `"none"` (default), `"soft"`, or `"medium"`.
 
 ```json
 { "version": 1, "header": { "logoSize": "large", "rows": 8, "rowsPhone": 11 } }

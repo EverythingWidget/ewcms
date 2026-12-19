@@ -29,6 +29,7 @@ import {
   applyHeaderMenu,
   applyHeaderRoleColors,
   applyHeaderRows,
+  applyHeaderSurface,
   applyPagePalette,
   applyTheme,
 } from './theme-vars.js';
@@ -263,6 +264,7 @@ export function createPreviewSync({
     applyHeaderRows(bridge.doc, header);
     applyHeaderMenu(bridge.doc, header);
     applyHeaderRoleColors(bridge.doc, header);
+    applyHeaderSurface(bridge.doc, header);
   }
 
   let headerSeen = null;
