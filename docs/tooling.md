@@ -67,6 +67,9 @@ Pushing runs the fast tests, then only the slow, browser and tool tests the push
 
 ## Workflow for coding jobs
 
+- **`bun run ticket:brief <N>`:** read-only; prints one compact agent brief with the issue
+  title, state, body and comments plus the `## Ticket build workflow` section read from
+  `AGENTS.md` (the single source of truth for the build steps).
 - **`bun run check:changed [--staged]`:** lints (eslint, stylelint) and runs the fast tests
   that match the changed files (working tree plus untracked, or only staged with `--staged`;
   never browser tests). `ticket:land` runs it on the staged files before committing and

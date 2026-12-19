@@ -96,10 +96,15 @@ function readProjectStatus(number) {
   }
 }
 
-export function main(argv = process.argv.slice(2)) {
-  const number = parseIssueNumber(argv[0]);
+export function fetchIssueWithComments(number) {
   const issue = JSON.parse(run('gh', ['api', 'repos/' + repoSlug + '/issues/' + number]));
   const comments = JSON.parse(run('gh', ['api', '--paginate', '--slurp', 'repos/' + repoSlug + '/issues/' + number + '/comments'])).flat();
+  return { issue, comments };
+}
+
+export function main(argv = process.argv.slice(2)) {
+  const number = parseIssueNumber(argv[0]);
+  const { issue, comments } = fetchIssueWithComments(number);
   const report = formatTicketStatus({
     number,
     issue,

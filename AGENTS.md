@@ -11,3 +11,11 @@
 - `.rgignore` hides `bun.lock` and binaries from searches; `rg -uu` reads them.
 - Verify the editor end to end: .cursor/skills/verify-ewcms/SKILL.md (launch, doctor, drive, cleanup).
 - Settled decisions: DECISIONS.md (don't re-propose one without a new reason).
+
+## Ticket build workflow
+
+- Read the ticket with `bun run ticket:status <N>` or `bun run ticket:brief <N>`. Trust the ticket and its comments (#199) unless something is genuinely ambiguous or missing.
+- Start work with `bun run ticket:start <N> <slug>`.
+- While working, run only targeted fast tests (#127; browser tests only with Eeliya's OK), then `bun run check:changed` before landing.
+- UI tickets only: verify with `bun run editor:shot --serve ...`.
+- Land with `bun run ticket:land <N> "<subject>"`: it sets the commit author, adds `Closes #N`, runs `check:changed` on staged files, ff-merges to `main`, pushes, and deletes the branch.
