@@ -3,7 +3,7 @@
   import Input from '../controls/Input.svelte';
   import { NEW_ROWS, layerWidget, linkWidget, placeAt, setWidget } from '../../layout-ops.js';
   import { shownRows as shownRowsIn } from '../../shown-rows.js';
-  import { ASPECT_PRESETS, ASPECTS, COLS, MCOLS, linkOf, ratioOf, sizeOf } from '../../../render/layout/index.js';
+  import { ASPECT_PRESETS, ASPECTS, COLS, MCOLS, SHOW_ON, linkOf, ratioOf, showOnOf, sizeOf } from '../../../render/layout/index.js';
   import { SHAPE_BOX, ratioShape } from '../../lib/ratio-shape.js';
   import { widgetType } from '../../../widgets/index.js';
   import { nameOf } from '../fields/content-groups.js';
@@ -32,6 +32,14 @@
   const size = $derived(sizeOf(widget));
   const ratio = $derived(widget.aspect || '4:5');
   const set = (patch, key) => setWidget(live.store, file, at, j, patch, key);
+  const SHOW_ON_LABELS = { all: 'All', desktop: 'Desktop', phone: 'Phone' };
+  function setShowOn(value) {
+    const { phone, ...layout } = widget.layout || {};
+    set({
+      showOn: value === 'all' ? undefined : value,
+      ...(phone === null && { layout }),
+    });
+  }
   const layer = (dir) => layerWidget(live.store, file, at, j, dir);
   const link = $derived(linkOf(widget, ui.viewport === 'phone'));
   const leader = $derived.by(() => {
@@ -503,9 +511,23 @@
       </Field>
     {/if}
   {/each}
+  <div class="widget-layout__show-on">
+    <Field label="Show on" hint="Hide on phones or on desktop; hidden widgets take no rows">
+      <SegmentedControl
+        label="Show on"
+        options={SHOW_ON.map((value) => ({ value, text: SHOW_ON_LABELS[value] }))}
+        value={showOnOf(widget)}
+        onchange={setShowOn}
+      />
+    </Field>
+  </div>
 </div>
 
 <style lang="scss">
+  .widget-layout__show-on {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--c-tab-line);
+  }
   @use '../../styles/mixins' as *;
 
   .widget-layout {

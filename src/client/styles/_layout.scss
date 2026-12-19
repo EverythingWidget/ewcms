@@ -225,6 +225,12 @@
   }
 }
 
+@media (width > $bp-sm) {
+  .wgt--d-hidden {
+    display: none;
+  }
+}
+
 @mixin fitted($style) {
   font-size: calc(var(--tcell) * var(--ts-#{$style}) * var(--tkf, 1));
   line-height: var(--ts-#{$style}-lh);

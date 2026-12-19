@@ -4,6 +4,15 @@ export const COLS = 120;
 export const MCOLS = 60;
 export const PHONE_MAX = 760;
 export const PHONE_MQ = `(max-width: ${PHONE_MAX}px)`;
+export const SHOW_ON = ['all', 'desktop', 'phone'];
+
+export function showOnOf(widget) {
+  if (widget?.showOn === 'desktop' || widget?.showOn === 'phone') return widget.showOn;
+  return widget?.layout?.phone === null ? 'desktop' : 'all';
+}
+
+export const hiddenOn = (widget, phone) => showOnOf(widget) === (phone ? 'desktop' : 'phone');
+
 export const cellOf = (width, cols = COLS) =>
   width > 0 ? Math.max(1 / 64, Math.floor((width / cols) * 64) / 64) : 0;
 
@@ -61,7 +70,7 @@ export function phoneStack(widgets) {
   const list = (Array.isArray(widgets) ? widgets : []).filter(
     (widget) =>
       widget?.id &&
-      widget.layout?.phone !== null &&
+      showOnOf(widget) !== 'desktop' &&
       widget.config?.enabled !== false &&
       !ownPhone(widget),
   );

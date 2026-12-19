@@ -102,6 +102,8 @@ export function gridProblems(w) {
     out.push(`"aspect" can be at most ${MAX_RATIO} times wider than tall, or taller than wide`);
   if (w.layer !== undefined && !Number.isInteger(w.layer))
     out.push('"layer" must be a whole number');
+  if (w.showOn !== undefined && !['desktop', 'phone'].includes(w.showOn))
+    out.push('"showOn" must be "desktop" or "phone"');
   out.push(...checkScale(w), ...checkPlacement(w));
   const enabled = isObject(w.config) ? w.config.enabled : undefined;
   if (enabled !== undefined && typeof enabled !== 'boolean')
@@ -128,6 +130,7 @@ const SHARED_WIDGET_KEYS = [
   'size',
   'aspect',
   'layer',
+  'showOn',
   'box',
   'place',
 ];

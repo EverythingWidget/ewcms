@@ -2,6 +2,7 @@ import { DEFAULTS } from '../render/defaults.js';
 import { tidyBackground } from '../render/layout/background.js';
 import { DIVIDER_DEFAULTS, DIVIDER_SHAPES } from '../render/layout/divider.js';
 import {
+  showOnOf,
   MAX_MIN_ROWS,
   COLS,
   MCOLS,
@@ -70,7 +71,7 @@ function shownRow(id, stored, shown) {
 function ownPhoneLayout(section, file) {
   if (templateIdOf(file)) {
     for (const widget of section.widgets || []) {
-      if (!widget?.id || widget.layout?.phone === null || hasPhoneArea(phoneOf(widget))) continue;
+      if (!widget?.id || showOnOf(widget) === 'desktop' || hasPhoneArea(phoneOf(widget))) continue;
       const link = linkOf(widget, true);
       setPhone(widget, { ...halfArea(baseOf(widget)), ...(link && { link }) });
     }

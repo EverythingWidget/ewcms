@@ -6,7 +6,7 @@ import { keysOf, missingOf, resolveWidget } from './bindings.js';
 import { hideMissing, missingState } from './missing.js';
 import { isSegments } from './segments.js';
 import { widgetItems } from './source.js';
-import { COLS, baseOf, phoneAreaOf, placeOf, setBase } from './grid.js';
+import { COLS, baseOf, phoneAreaOf, placeOf, setBase, showOnOf } from './grid.js';
 import { spaceBelowOf } from './space.js';
 import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
@@ -29,6 +29,9 @@ export {
   hasPhoneArea,
   phoneAreaOf,
   phoneStack,
+  SHOW_ON,
+  hiddenOn,
+  showOnOf,
   placeOf,
   baseOf,
   phoneOf,
@@ -176,7 +179,7 @@ export function widgetClass(widget) {
     `wgt wgt--${widget?.type}` +
     (aspect ? ' wgt--aspect' : size === 'auto' || size === 'aspect' ? ' wgt--auto' : '') +
     placeClass(widget) +
-    (widget?.layout?.phone === null ? ' wgt--m-hidden' : '')
+    ({ desktop: ' wgt--m-hidden', phone: ' wgt--d-hidden' }[showOnOf(widget)] || '')
   );
 }
 

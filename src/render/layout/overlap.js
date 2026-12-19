@@ -1,4 +1,4 @@
-import { baseOf, hasPhoneArea, linkShape, phoneOf, storesRows } from './grid.js';
+import { baseOf, hasPhoneArea, hiddenOn, linkShape, phoneOf, storesRows } from './grid.js';
 import { settledAreas } from './links.js';
 import { isObject } from '../is.js';
 
@@ -9,7 +9,12 @@ export function overlaps(widgets) {
     (widget) =>
       isObject(widget) && typeof widget.id === 'string' && widget.config?.enabled !== false,
   );
-  return [false, true].flatMap((phone) => gridOverlaps(list, phone));
+  return [false, true].flatMap((phone) =>
+    gridOverlaps(
+      list.filter((widget) => !hiddenOn(widget, phone)),
+      phone,
+    ),
+  );
 }
 
 function gridOverlaps(list, phone) {

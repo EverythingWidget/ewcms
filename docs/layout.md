@@ -105,6 +105,12 @@ cropped) or `rows` (exactly `layout.base.rows`). Only `aspect` and `rows` widget
 full width in row 1; a follower has none) and its `link`. `phone`: only what changes on phones; `null`: hidden on
 phones.
 
+**Show on** (bottom of the Layout tab): optional top-level `showOn` on a widget, `"desktop"` or
+`"phone"`; omitted means all views. `"desktop"` (or the older `layout.phone: null`) adds
+`wgt--m-hidden`, `"phone"` adds `wgt--d-hidden`; each is `display: none` on the other view. A
+hidden widget takes no rows there: row flow, phone stacking and the overlap check skip it. Editing
+Show on writes or clears `showOn` and drops a `layout.phone: null`.
+
 ## Free widgets and links
 
 Widgets are **free**: each stays at its stored row whatever the widgets above it do, and
