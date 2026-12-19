@@ -94,6 +94,7 @@ async function main() {
     else if (a === '--no-lint') opts.lint = false;
     else if (a === '--links') opts.links = true;
     else if (a === '--yes' || a === '-y') opts.yes = true;
+    else if (a === '--preview') opts.preview = true;
     else args.push(a);
   }
   const root = path.resolve(opts.root || process.cwd());
@@ -101,7 +102,7 @@ async function main() {
   // `<command> --help` / `-h`: that command's help, and nothing runs or is written
   const COMMAND_HELP = {
     dev: 'usage: ewcms dev [--port N] [--host] [--no-images] [--yes]   (outside a site: asks before creating one; --yes skips the question)',
-    build: 'usage: ewcms build [--no-images]',
+    build: 'usage: ewcms build [--no-images] [--preview]   (--preview, EWCMS_PREVIEW=1 or a Cloudflare Pages branch other than main: noindex, no trackers, no canonicals)',
     preview: 'usage: ewcms preview [--port N]',
     check: 'usage: ewcms check [--links] [--no-lint]',
     images: 'usage: ewcms images',

@@ -1,3 +1,4 @@
+import { previewSite } from './preview-build.js';
 import { accentOf, withEditable, warnOnce } from './helpers.js';
 import { schemeOf, themeColorOf } from './theme/theme.js';
 import { head, body } from './shell/layout.js';
@@ -26,6 +27,7 @@ export { templatePreview, templateOfPath } from '../widgets/list/template-previe
 export { syncedPreview, syncedOfPath } from './synced-preview.js';
 export { typeSpecimen, isTypeSpecimen } from './layout/type-specimen.js';
 export { seoWarnings, siteBase } from './seo.js';
+export { isPreviewTarget, PREVIEW_ROBOTS, previewHeaders } from './preview-build.js';
 export {
   buildRedirects,
   ownPageRedirects,
@@ -75,11 +77,16 @@ export const EMPTY_ROUTE = {
   noindex: true,
 };
 
-export function renderRoute(route, content, { editable = false, unbuilt = false } = {}) {
+export function renderRoute(
+  route,
+  content,
+  { editable = false, unbuilt = false, preview = false } = {},
+) {
   return withEditable(editable, () => {
     route ||= EMPTY_ROUTE;
-    const site = content.site || { name: '', title: '', url: '', lang: 'en' };
-    const shown = content.site ? content : { ...content, site };
+    const own = content.site || { name: '', title: '', url: '', lang: 'en' };
+    const site = preview ? previewSite(own) : own;
+    const shown = content.site && !preview ? content : { ...content, site };
     const ctx = contextOf(route, shown, unbuilt);
     const file = route.file || pageFile(route.id, shown);
     const page = shown.pages?.[route.id];

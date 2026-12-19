@@ -42,7 +42,7 @@ export function head(ctx, route, accent, page) {
   return (
     html` <title>${esc(seo.title)}</title>
     <meta name="description" content="${esc(seo.description)}" />
-    <link rel="canonical" href="${esc(seo.url)}" />${alternates ? `\n    ${alternates}` : ''}
+    ${seo.canonical ? `<link rel="canonical" href="${esc(seo.url)}" />` : ''}${alternates ? `\n    ${alternates}` : ''}
     ${seo.noindex ? '<meta name="robots" content="noindex">' : ''}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${esc(site.name)}" />

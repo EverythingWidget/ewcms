@@ -114,6 +114,7 @@ export async function dev(root, opts = {}) {
     if (made.includes('package.json')) installSite(root);
   }
   warnLang(root);
+  if (opts.preview) process.env.EWCMS_PREVIEW = '1';
   await images(root, opts);
   const port = opts.port === 'auto' ? await freePort(5300) : (opts.port ?? (await freePort(5173)));
   if (opts.port && opts.port !== 'auto') await assertPortFree(port);

@@ -447,12 +447,18 @@ export default function staticSite() {
         seoWarnings,
         siteBase,
         sitemapXml,
+        isPreviewTarget,
+        PREVIEW_ROBOTS,
+        previewHeaders,
       } = await import(pathToFileURL(RENDER_FILE).href + `?t=${Date.now()}`);
       await widgetsReady;
       // Node's import of the render module has its own registry, so register the site's widgets there too
       const { registerWidgets } = await import(pathToFileURL(WIDGETS_FILE).href);
       await registerSiteWidgets(root, { register: registerWidgets });
       const [defaultLang, ...others] = loadSiteConfig(root).languages;
+      const previewBuild = isPreviewTarget(process.env);
+      if (previewBuild)
+        config.logger.info('ewcms: preview build (noindex, no trackers, no canonicals)');
       const built = [];
       for (const lang of [defaultLang, ...others]) {
         const content = loadContent(root, {}, lang);
@@ -496,7 +502,7 @@ export default function staticSite() {
             file,
             route.redirect
               ? redirectPage(route.redirect)
-              : fill(shell, renderRoute(route, content), loadSiteConfig(root).themeMeta, loadSiteConfig(root)),
+              : fill(shell, renderRoute(route, content, { preview: previewBuild }), loadSiteConfig(root).themeMeta, loadSiteConfig(root)),
           );
         }
       }
@@ -505,8 +511,15 @@ export default function staticSite() {
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml(routes, content.site.url));
       fs.writeFileSync(
         path.join(outDir, 'robots.txt'),
-        `User-agent: *\nAllow: /\nSitemap: ${siteBase(content.site)}/sitemap.xml\n`,
+        previewBuild
+          ? PREVIEW_ROBOTS
+          : `User-agent: *\nAllow: /\nSitemap: ${siteBase(content.site)}/sitemap.xml\n`,
       );
+      if (previewBuild) {
+        const headersFile = path.join(outDir, '_headers');
+        const existing = fs.existsSync(headersFile) ? fs.readFileSync(headersFile, 'utf8') : '';
+        fs.writeFileSync(headersFile, previewHeaders(existing));
+      }
       const redirects = buildRedirects(content.redirects, pathsOf(content));
       for (const w of redirects.warnings) config.logger.warn(`\x1b[33m[redirects]\x1b[0m ${w}`);
       const text = redirectsText([...ownPageRedirects(routes), ...redirects.list]);

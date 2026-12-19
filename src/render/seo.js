@@ -38,7 +38,7 @@ export function socialImage(ctx, src) {
 
 function alternateLinks(site, route) {
   const list = Array.isArray(route.alternates) ? route.alternates : [];
-  if (route.noindex || list.length < 2) return [];
+  if (route.noindex || site?.previewBuild || list.length < 2) return [];
   const links = list.map((a) => ({ hreflang: a.lang, href: absolute(site, a.path) }));
   const fallback = list.find((a) => a.xDefault);
   if (fallback) links.push({ hreflang: 'x-default', href: absolute(site, fallback.path) });
@@ -58,7 +58,8 @@ export function seoOf(ctx, route) {
         : `${contentPath(SITE)}: "socialImage"`,
       () => socialImage(ctx, route.image || site.socialImage),
     ),
-    noindex: !!route.noindex,
+    noindex: !!route.noindex || site?.previewBuild === true,
+    canonical: site?.previewBuild !== true,
     alternates: alternateLinks(site, route),
   };
 }
