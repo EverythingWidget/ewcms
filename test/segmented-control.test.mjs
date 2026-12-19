@@ -213,3 +213,23 @@ test('icon and hset variants: the text is the aria-label and the title; the cont
   assert.deepEqual(h.calls, ['c', 'b'], 'and by the arrow keys');
   h.done();
 });
+
+test('swatch options render decorative swatches beside labels and remain selectable', () => {
+  const s = setup({
+    value: 'line',
+    options: [
+      { value: 'line', text: 'Line', swatch: '#aaaaaa' },
+      { value: 'text', text: 'Text', swatch: '#111111' },
+      { value: 'accent', text: 'Accent', swatch: '#cc5500' },
+    ],
+  });
+  const btns = s.buttons();
+  assert.deepEqual(
+    btns.map((b) => b.textContent.trim()),
+    ['Line', 'Text', 'Accent'],
+  );
+  assert.ok(btns.every((b) => b.querySelector('[aria-hidden="true"]')));
+  s.click(2);
+  assert.deepEqual(s.calls, ['accent']);
+  s.done();
+});

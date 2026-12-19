@@ -160,6 +160,20 @@ export function swatchOf(theme, v) {
   return isHexColor(v) ? longHex(v) : '';
 }
 
+export function roleSwatch(theme, name, key, page = null) {
+  const v = rolesOf(theme, name)[key];
+  if (v === undefined) return '';
+  if (v === 'transparent' || v === 'glass') return 'transparent';
+  const hex = Number.isInteger(v)
+    ? pagePaletteOf(page)?.[v - 1] || paletteOf(theme)[v - 1] || ''
+    : isHexColor(v)
+      ? longHex(v)
+      : '';
+  if (!hex) return '';
+  const pct = opacityOf(own(theme, name))[key];
+  return pct !== undefined && pct < 100 ? `color-mix(in srgb, ${hex} ${pct}%, transparent)` : hex;
+}
+
 export function previewOf(theme, name) {
   const r = rolesOf(theme, name);
   return {

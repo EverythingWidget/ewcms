@@ -106,6 +106,11 @@
             class={['fa-solid', `fa-${o.icon}`, variant === 'compact' && 'segmented-control__ic']}
             aria-hidden="true"
           ></i>{/if}
+        {#if o.swatch}<span
+            class="segmented-control__swatch"
+            style:background={o.swatch}
+            aria-hidden="true"
+          ></span>{/if}
         {#if !iconic}{o.text}{/if}
       {/if}
     </button>
@@ -237,6 +242,16 @@
 
   :global(.segmented-control__ic) {
     font-size: var(--fs-xs);
+  }
+
+  :global(.segmented-control__swatch) {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: var(--space-1);
+    border-radius: var(--radius-round);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 25%, transparent);
+    vertical-align: -1px;
   }
 
   :global(.segmented-control__hset) {

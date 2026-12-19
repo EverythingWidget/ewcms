@@ -11,7 +11,9 @@
   import { openMedia } from '../state/media.svelte.js';
   import { pairedHalves } from '../sources/source-items.js';
   import SourceField from '../sources/SourceField.svelte';
-  import { sourceFile } from '../../../render/files.js';
+  import { sourceFile, THEME } from '../../../render/files.js';
+  import { siteRoleColorsOf } from '../../../render/colors.js';
+  import { roleColorsShown, roleSwatch } from '../../lib/role-colors.js';
   import { isSegments } from '../../../render/layout/segments.js';
   import { presetOf } from '../../../widgets/list/presets.js';
   import { asLink } from '../../../render/hrefs.js';
@@ -106,6 +108,20 @@
     ) ?? [],
   );
   const settings = $derived(g.config ? fromConfig : g.fields.filter((f) => f.setting));
+  const theme = $derived(live.get(THEME, '') || {});
+  const page = $derived(live.current(g.file));
+  const sectionRoleColors = $derived(
+    roleColorsShown(
+      g.widget ? live.get(g.file, `/sections/${g.widget.section}/roleColorsName`) : undefined,
+      siteRoleColorsOf(theme),
+    ),
+  );
+  const optionList = (c) =>
+    (c.options ?? []).map((opt) =>
+      Array.isArray(opt) && opt[2]?.role
+        ? [opt[0], opt[1], { ...opt[2], swatch: roleSwatch(theme, sectionRoleColors, opt[2].role, page) }]
+        : opt,
+    );
   const missingPtr = $derived(
     g.widget ? `/sections/${g.widget.section}/widgets/${g.id}/config/missing` : '',
   );
@@ -219,7 +235,7 @@
       type={c.type === 'boolean' ? 'boolean' : c.type === 'seg' ? 'seg' : 'select'}
       unset={c.default}
       value={c.type === 'boolean' ? !!value : (value ?? '')}
-      options={c.options ?? []}
+      options={optionList(c)}
       unsaved={live.changed(g.file, c.ptr)}
       onvalue={(v) => setConfig(c, v)}
     />
