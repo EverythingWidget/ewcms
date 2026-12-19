@@ -15,7 +15,7 @@ A **site** is only its own things; ewcms is everything else:
 | `public/`, `ewcms.config.mjs`, `package.json`    | `src/cli` (command, Vite plugin, build, images, R2), `src/functions` (contact)  |
 | optional `widgets/`, `functions/api/contact.js`  | `default-site/`, `index.html`, `bin/ewcms.mjs`, `vite.js`, `sandbox/` (mock kit) |
 
-The full file map is in [docs/architecture.md](docs/architecture.md).
+The file map is in [AGENTS.md](AGENTS.md).
 
 ## Getting started
 
@@ -32,7 +32,7 @@ and its scripts call `ewcms`. In a folder with no site, `ewcms dev` first copies
 dependency step does not detect `bun.lock`: set `SKIP_DEPENDENCY_INSTALL=1`, pin Bun with
 `BUN_VERSION` (1.4 or newer) and use `bun install --frozen-lockfile && bun run build`. The build
 machine needs read access to the private `EverythingWidget/ewcms`. Contact form setup:
-[docs/contact-form.md](docs/contact-form.md).
+[docs/agents.md](docs/agents.md).
 
 ## A site's commands
 
@@ -89,15 +89,7 @@ Rules for coding jobs (tests, servers, the board) and the screenshot tools:
 
 ## Docs
 
-The reference is split by topic in [docs/](docs/README.md):
-[architecture](docs/architecture.md) · [build and SPA](docs/build.md) ·
-[agent guide](docs/agents.md) · [content and schemas](docs/content.md) · [layout](docs/layout.md) · [widgets](docs/widgets.md) ·
-[list widget](docs/list-widget.md) · [menu and footer](docs/menu-and-footer.md) ·
-[synced sections](docs/synced-sections.md) · [links](docs/links.md) ·
-[pages and URLs](docs/pages-and-urls.md) · [redirects](docs/redirects.md) ·
-[contact form](docs/contact-form.md) · [SEO](docs/seo.md) ·
-[embeds and cookie banner](docs/embeds-and-cookie-banner.md) · [custom code](docs/custom-code.md) ·
-[images and R2](docs/images.md) · [animations](docs/animations.md) ·
-[visual editor](docs/editor.md) · [theme](docs/theme.md) · [colors](docs/COLORS.md) ·
-[tooling](docs/tooling.md) · [editor building blocks](docs/building-blocks.md).
+Agent docs in `docs/`:
+[agent guide](docs/agents.md) · [colors](docs/COLORS.md) ·
+[editor building blocks](docs/building-blocks.md) · [tooling](docs/tooling.md).
 

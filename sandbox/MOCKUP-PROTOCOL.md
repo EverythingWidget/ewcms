@@ -114,7 +114,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 [--dpr N] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]...
 [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h]`; after each step it waits for the
   ready flag again.
-- **Open the screen by its URL** from the "Screens and URLs" table in `docs/editor.md`, with the
+- **Open the screen by its URL** from the "Screens and URLs" table in `docs/building-blocks.md`, with the
   **full `at` path** (`at=theme/typography`, not `at=theme`; a window on top is `dialog=…`).
   Never `--click` to reach a screen, no probe scripts. `editor:shot` moves the mouse off the page before
   shooting, so no hover outline shows; a popover opens with

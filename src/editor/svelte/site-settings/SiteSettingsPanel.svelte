@@ -127,7 +127,7 @@
       <Hint>
         Where contact forms send (a form can pick its own in Content). The Cloudflare function
         emails through Resend with the keys set in the Cloudflare Pages project, never here (see
-        docs/contact-form.md). In bun run dev it only logs the message.
+        docs/agents.md). In bun run dev it only logs the message.
       </Hint>
       <Field
         label="Forms send to"
@@ -161,7 +161,7 @@
     {:else if open === 'images'}
       <Hint>
         Images you upload in the editor go to Cloudflare R2 (keys in .env.local, see
-        docs/images.md). The site shows them from this address once it is set. Local images keep
+        docs/agents.md). The site shows them from this address once it is set. Local images keep
         working.
       </Hint>
       <Field

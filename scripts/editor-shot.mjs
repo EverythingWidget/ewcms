@@ -9,7 +9,7 @@
  *                         [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h]
  *
  * Open the screen by its URL (`at`, and `dialog` for a window on top), from the "Screens and URLs"
- * table in docs/editor.md: never --click to reach a screen, and no probe scripts. --click stays
+ * table in docs/building-blocks.md: never --click to reach a screen, and no probe scripts. --click stays
  * for things with no URL (a popup, a button). --crop x,y,w,h keeps only that rectangle of the
  * viewport (CSS px), and exits non-zero when it reaches outside the viewport.
  *
@@ -28,7 +28,7 @@ import { dirname, resolve } from 'node:path';
 import { clickInPreview, numberArg, openShot, recheckReady, textArg, waitReady } from './shot.mjs';
 
 const USAGE =
-  'usage: bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h] [--keep-profile]\nOpen the screen by its at URL (the "Screens and URLs" table in docs/editor.md); never --click to reach a screen, no probe scripts.';
+  'usage: bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expression>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h] [--keep-profile]\nOpen the screen by its at URL (the "Screens and URLs" table in docs/building-blocks.md); never --click to reach a screen, no probe scripts.';
 
 /** `--crop x,y,w,h`: the rectangle in CSS px of the viewport. */
 export function cropArg(value) {
