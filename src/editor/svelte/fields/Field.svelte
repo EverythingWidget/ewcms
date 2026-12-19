@@ -408,7 +408,9 @@
   {:else if type === 'seg'}
     <SegmentedControl
       {label}
-      options={options.map(([v, text]) => ({ value: v, text }))}
+      options={options.map(([v, text, look]) =>
+        look?.icon ? { value: v, icon: look.icon, label: text, title: text } : { value: v, text },
+      )}
       value={own || unset}
       {onfocus}
       onchange={put}

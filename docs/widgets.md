@@ -16,7 +16,7 @@ hidden).
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `text`   | rich text: `body` lines (below); `place` top to bottom (`top` / `center` / `bottom`)                                                    |
 | `image`  | one image (`src`) with an optional `caption`; in an Aspect or Rows widget its `box` (`fill` / `fit`) and `place` (one of nine)          |
-| `button` | `label`; config `link` ([links](links.md), with an optional `newTab`), `textOverflow` (`clip` default / `wrap`), `box` (`fit` / `fill`) and `place`               |
+| `button` | `label`; config `link` ([links](links.md), with an optional `newTab`), `icon` (`none` default / `arrow` / `caret`, after the label), `textOverflow` (`clip` default / `wrap`), `box` (`fit` / `fill`) and `place`               |
 | `form`   | a contact form ([contact form](contact-form.md))                                                                                      |
 | `hero`   | the home hero: `title` (one word per line), `eyebrow`, `body`, scattered `images` (`x/y/w` in %, `phone`, `depth`, `layer`)           |
 | `list`   | a list of items, each with a template ([list widget](list-widget.md))                                                                 |

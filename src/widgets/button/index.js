@@ -2,6 +2,12 @@ import { html, esc } from '../../render/helpers.js';
 import { hrefOf, newTabAttrs } from '../../render/hrefs.js';
 import { hasValue } from '../../render/is.js';
 
+const BUTTON_ICONS = {
+  arrow: ' <span aria-hidden="true">→</span>',
+  caret:
+    ' <svg aria-hidden="true" width="6" height="10" viewBox="0 0 6 10"><path d="M1 1l4 4-4 4" fill="none" stroke="currentcolor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
 export const button = {
   type: 'button',
   added: { size: 'auto', lang: { nl: { label: 'Knop' } } },
@@ -55,6 +61,17 @@ export const button = {
       },
     },
     {
+      key: 'icon',
+      label: 'Icon',
+      type: 'seg',
+      default: 'none',
+      options: [
+        ['none', 'None'],
+        ['arrow', 'Arrow', { icon: 'arrow-right' }],
+        ['caret', 'Caret', { icon: 'caret-right' }],
+      ],
+    },
+    {
       key: 'textOverflow',
       label: 'Text',
       type: 'seg',
@@ -76,7 +93,7 @@ export const button = {
     hasValue(w.label) ? [] : ['"label" is missing: a button needs its label text'],
   render: (s, ctx, widget) => {
     const href = hrefOf(ctx, s.config?.link, 'a button');
-    const label = html`<span${widget?.ed('label') ?? ''}>${esc(s.label)}</span> <span aria-hidden="true">→</span>`;
+    const label = html`<span${widget?.ed('label') ?? ''}>${esc(s.label)}</span>${BUTTON_ICONS[s.config?.icon] ?? ''}`;
     const wrap = s.config?.textOverflow === 'wrap' ? ' buttonwidget--wrap' : '';
     const style = ['secondary', 'tertiary'].includes(s.config?.style)
       ? ` btn--${s.config.style}`
