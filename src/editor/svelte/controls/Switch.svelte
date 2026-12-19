@@ -29,6 +29,7 @@
     flex: none;
     appearance: none;
     margin: 0;
+    // stylelint-disable-next-line local/grid-4px
     width: 30px;
     height: 16px;
     border-radius: var(--radius-pill);
