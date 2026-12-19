@@ -1,11 +1,11 @@
-// covers: src/editor/server/, src/editor/lib/, src/cli/, src/render/, src/widgets/index.js, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
+// covers: src/editor/server/, src/editor/lib/, src/cli/, src/render/, src/widgets/index.js, test/helpers/test-layout.mjs, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { useTestEnv } from '../scripts/test-layout.mjs';
+import { useTestEnv } from './helpers/test-layout.mjs';
 import { Readable } from 'node:stream';
 import { MAX_FILE_BYTES, publish, status } from '../src/editor/server/local-data-layer.mjs';
 import { editorMiddleware } from '../src/editor/server/editor-server.mjs';

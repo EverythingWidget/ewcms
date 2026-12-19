@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import { editorRender } from './helpers/editor-render.mjs';
 import { readContentFiles } from '../src/editor/server/local-data-layer.mjs';
 import {

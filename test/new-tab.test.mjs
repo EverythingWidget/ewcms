@@ -8,7 +8,7 @@ import { header, phoneMenu } from '../src/render/shell/header.js';
 import { checkContent } from '../src/render/check/validate.js';
 import { keepNewTab } from '../src/editor/lib/link-mode.js';
 import * as widgetApi from '../src/widgets/widget-api.js';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 

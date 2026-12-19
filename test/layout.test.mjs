@@ -1,5 +1,5 @@
 import { isRootFile } from '../src/render/content/files.js';
-import { flat, lay, warnings } from '../scripts/test-layout.mjs';
+import { flat, lay, warnings } from './helpers/test-layout.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

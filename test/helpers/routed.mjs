@@ -1,5 +1,5 @@
 import { LANG_SITE, SITE, SITE_TEXT_KEYS, pathOfId } from '../../src/render/content/files.js';
-import { ROUTE_SOURCE } from '../../scripts/test-layout.mjs';
+import { ROUTE_SOURCE } from './test-layout.mjs';
 
 export function routed(entries, rest = {}, redirects = []) {
   const files = { ...rest };

@@ -1,4 +1,4 @@
-import { lay } from '../scripts/test-layout.mjs';
+import { lay } from './helpers/test-layout.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aspectRows, resolveRows, rowsFor } from '../src/render/layout/flow.js';

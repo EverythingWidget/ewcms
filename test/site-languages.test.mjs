@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
-import { paramPage, warnings } from '../scripts/test-layout.mjs';
+import { paramPage, warnings } from './helpers/test-layout.mjs';
 import { contentFilePath, loadContent, readContentDir } from '../src/cli/content.mjs';
 import { contentDirOf, languagesOf } from '../src/cli/site-config.mjs';
 import { checkContentOf } from '../src/cli/cli.mjs';

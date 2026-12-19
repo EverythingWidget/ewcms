@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import { parseHTML } from 'linkedom';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';

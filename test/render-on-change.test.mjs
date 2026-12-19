@@ -21,7 +21,7 @@ import { checkContent } from '../src/render/check/validate.js';
 import { renderSections } from '../src/render/layout/index.js';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/content/routes.js';
-import { warnings, lay } from '../scripts/test-layout.mjs';
+import { warnings, lay } from './helpers/test-layout.mjs';
 import { sectionRenderKey } from '../src/render/layout/background.js';
 import { markRendered, patchTexts, syncLayout } from '../src/editor/overlay/layout-sync.js';
 import { applySiteName } from '../src/editor/preview/shell-sync.js';

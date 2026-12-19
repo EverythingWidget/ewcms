@@ -7,7 +7,7 @@ import { renderRoute } from '../src/render/render.js';
 import { getRoutes } from '../src/render/content/routes.js';
 import { checkContent } from '../src/render/check/validate.js';
 import { createLocalDataLayer } from '../src/editor/server/local-data-layer.mjs';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 
 const DEFAULT_SITE = fileURLToPath(new URL('../default-site', import.meta.url));

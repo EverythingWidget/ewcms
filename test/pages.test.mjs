@@ -12,7 +12,7 @@ import { checkContent, routeChecks } from '../src/render/check/validate.js';
 import { loadContent } from '../src/cli/content.mjs';
 import { getRoutes } from '../src/render/content/routes.js';
 import { renderRoute } from '../src/render/render.js';
-import { read, paramPage } from '../scripts/test-layout.mjs';
+import { read, paramPage } from './helpers/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';
 

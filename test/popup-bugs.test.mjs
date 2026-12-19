@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadUi } from '../scripts/load-ui.mjs';
+import { loadUi } from './helpers/load-ui.mjs';
 import { load, cleanup, document, window } from './helpers/dom.mjs';
 
 

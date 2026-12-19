@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
@@ -11,7 +11,7 @@ import { WIDGET_TYPES } from '../src/widgets/index.js';
 import listClient from '../src/widgets/list/client.js';
 import { withArrangement } from '../src/widgets/list/carousel.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
-import { template } from '../scripts/grid-helper.mjs';
+import { template } from './helpers/grid-helper.mjs';
 
 const base = withImage(loadContent(SITE_A));
 const people = base.sources.people;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { paramPage } from '../scripts/test-layout.mjs';
+import { paramPage } from './helpers/test-layout.mjs';
 import {
   entryFor,
   linkPage,

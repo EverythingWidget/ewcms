@@ -1,4 +1,4 @@
-import { flat, lay } from '../scripts/test-layout.mjs';
+import { flat, lay } from './helpers/test-layout.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkContent } from '../src/render/check/validate.js';

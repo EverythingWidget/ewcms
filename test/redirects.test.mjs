@@ -16,7 +16,7 @@ import {
   sitePaths,
 } from '../src/render/content/redirects.js';
 import { checkContent } from '../src/render/check/validate.js';
-import { read, paramPage } from '../scripts/test-layout.mjs';
+import { read, paramPage } from './helpers/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';
 

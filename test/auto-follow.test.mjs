@@ -8,7 +8,7 @@ import {
   settledAreas,
   sharedColumns,
 } from '../src/render/layout/index.js';
-import { flat, lay } from '../scripts/test-layout.mjs';
+import { flat, lay } from './helpers/test-layout.mjs';
 import { createStore } from '../src/editor/store.js';
 import {
   addWidget,

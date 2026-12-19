@@ -338,11 +338,11 @@ test('Theme › Typography shows the Button text group and Theme › Layout the 
 
 test('layout.list sets the site list defaults; a list template’s own item style still sets its own', async () => {
   const { parseHTML } = await import('linkedom');
-  const { warnings } = await import('../scripts/test-layout.mjs');
+  const { warnings } = await import('./helpers/test-layout.mjs');
   const { loadContent } = await import('../src/cli/content.mjs');
   const { buildRoutes } = await import('../src/render/content/routes.js');
   const { newWidget, newSection, renderSections } = await import('../src/render/layout/index.js');
-  const { template } = await import('../scripts/grid-helper.mjs');
+  const { template } = await import('./helpers/grid-helper.mjs');
   const { SITE_A, withImage } = await import('./fixtures/index.mjs');
   const { layoutVarList } = await import('../src/render/layout/contain.js');
   const shown = withImage(loadContent(SITE_A));

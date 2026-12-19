@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
-import { template } from '../scripts/grid-helper.mjs';
+import { template } from './helpers/grid-helper.mjs';
 import { noLinkShownNote, templateShowsLink } from '../src/widgets/list/item-link.js';
 import { SITE_A } from './fixtures/index.mjs';
 

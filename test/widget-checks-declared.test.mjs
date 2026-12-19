@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import { checkContent } from '../src/render/check/validate.js';
 import { bindingProblems } from '../src/render/layout/bindings.js';
 import { goneOf } from '../src/render/layout/missing.js';

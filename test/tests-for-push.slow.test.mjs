@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { testEnv } from '../scripts/test-layout.mjs';
+import { testEnv } from './helpers/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
 const script = fileURLToPath(new URL('../scripts/tests-for-push.mjs', import.meta.url));

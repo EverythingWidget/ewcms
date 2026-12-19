@@ -112,9 +112,9 @@ scripts/              ← this repo's own tooling, not the engine
   mock*.mjs           ← the mock sandbox's server, upload and list/delete API
   stylelint-editor-rules.mjs ← the editor's local stylelint rules
   hooks.mjs           ← postinstall: the git hooks (an ewcms checkout only)
-  test-layout.mjs, grid-helper.mjs, load-ui.mjs ← shared test helpers
 test/                 ← the tests (bun test); helpers/: svelte-plugin.mjs (Bun preload),
-                        temp-dir.mjs (tempDir), dom.mjs; fixtures/: site-a, site-b
+                        temp-dir.mjs (tempDir), test-layout.mjs, grid-helper.mjs,
+                        load-ui.mjs, dom.mjs; fixtures/: site-a, site-b
 sandbox/              ← editor UI mock builder at /sandbox/ (MOCKUP-PROTOCOL.md)
 index.html            ← the page shell (a site may keep its own), with <!--ssr-head--> / <!--ssr-body-->
 ```

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/content/routes.js';
 import { setEditable } from '../src/render/helpers.js';
@@ -16,7 +16,7 @@ import { nextItemIndex } from '../src/widgets/list/client.js';
 import { countGroups, THIS_LIST } from '../src/editor/lib/property-groups.js';
 import { layoutOptions, layoutParts } from '../src/editor/lib/widget-layout.js';
 import { hideMissing } from '../src/render/layout/missing.js';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import { SITE_A, withImage } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
