@@ -1,10 +1,10 @@
-// covers: src/editor/server/, src/editor/lib/, src/cli/, src/render/, src/widgets/index.js, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
+// covers: src/editor/server/, src/editor/lib/, src/cli/, src/render/, src/widgets/index.js, test/helpers/test-layout.mjs, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { useTestEnv } from '../scripts/test-layout.mjs';
+import { useTestEnv } from './helpers/test-layout.mjs';
 import { status, publish } from '../src/editor/server/local-data-layer.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 

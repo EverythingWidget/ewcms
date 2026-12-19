@@ -15,7 +15,7 @@ import {
 import { ui } from '../src/editor/svelte/state/ui.svelte.js';
 import { parseAt } from '../src/editor/svelte/state/at.js';
 import { createStore } from '../src/editor/store.js';
-import { loadUi } from '../scripts/load-ui.mjs';
+import { loadUi } from './helpers/load-ui.mjs';
 import { svelteNames } from './helpers/svelte-files.mjs';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 

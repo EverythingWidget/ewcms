@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';

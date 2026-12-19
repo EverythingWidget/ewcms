@@ -5,7 +5,7 @@ import { WIDGET_TYPES, widgetType } from '../src/widgets/index.js';
 import { IMAGES, PRESET_FROM } from '../src/render/content/files.js';
 import { SETTING_TYPES, SOURCE_PROPERTY_TYPES } from '../src/render/content/property-types.js';
 import { checkContent } from '../src/render/check/validate.js';
-import { lay } from '../scripts/test-layout.mjs';
+import { lay } from './helpers/test-layout.mjs';
 
 
 const page = (widget) => ({

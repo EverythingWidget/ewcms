@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { routed } from './helpers/routed.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
-import { paramPage } from '../scripts/test-layout.mjs';
+import { paramPage } from './helpers/test-layout.mjs';
 import { pageRows } from '../src/editor/lib/pages.js';
 import { buildRoutes, getRoutes, sitemapXml } from '../src/render/content/routes.js';
 import { contentFromFiles } from '../src/render/content/files.js';

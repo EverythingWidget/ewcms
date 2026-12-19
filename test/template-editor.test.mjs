@@ -2,7 +2,7 @@ import { widgetBox } from '../src/editor/overlay/toolbar-place.svelte.js';
 import { previewDoc } from './helpers/toolbar-preview.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import fs from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';

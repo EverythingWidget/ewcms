@@ -1,4 +1,4 @@
-// covers: src/editor/server/git-env.mjs, scripts/test-layout.mjs, test/helpers/temp-dir.mjs
+// covers: src/editor/server/git-env.mjs, test/helpers/test-layout.mjs, test/helpers/temp-dir.mjs
 // The pre-push hook sets GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE to the repo being
 // pushed. Git these tests start must not touch that repo.
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { REPO_VARS, repoEnv } from '../src/editor/server/git-env.mjs';
-import { testEnv } from '../scripts/test-layout.mjs';
+import { testEnv } from './helpers/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
 const git = (cwd, ...args) =>

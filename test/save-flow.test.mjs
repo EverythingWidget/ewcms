@@ -7,7 +7,7 @@ import { closeDialog, isOpen, argsOf } from '../src/editor/svelte/dialogs/dialog
 import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
 import { SITE } from '../src/render/content/files.js';
 import { draftKey, readDraft } from '../src/editor/draft-copy.js';
-import { paramPage } from '../scripts/test-layout.mjs';
+import { paramPage } from './helpers/test-layout.mjs';
 import { routed } from './helpers/routed.mjs';
 import { commitDelay } from '../src/editor/lib/commit-delay.js';
 import { fakeBridge, fakeData, memoryStorage, wait } from './helpers/editor-fakes.mjs';

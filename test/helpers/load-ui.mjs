@@ -4,9 +4,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compileModule } from 'svelte/compiler';
-import { tempDir } from '../test/helpers/temp-dir.mjs';
+import { tempDir } from './temp-dir.mjs';
 
-const dir = new URL('../src/editor/svelte/state/', import.meta.url);
+const dir = new URL('../../src/editor/svelte/state/', import.meta.url);
 
 /** A fresh copy of ui.svelte.js (its own `ui`) on every call. */
 export async function loadUi() {

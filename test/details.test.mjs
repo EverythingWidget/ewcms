@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
 import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
@@ -15,7 +15,7 @@ import { createStore } from '../src/editor/store.js';
 import { contentGroups } from '../src/editor/svelte/fields/content-groups.js';
 import { templateFile } from '../src/render/content/files.js';
 import { SITE_A } from './fixtures/index.mjs';
-import { template } from '../scripts/grid-helper.mjs';
+import { template } from './helpers/grid-helper.mjs';
 
 const base = loadContent(SITE_A);
 const projects = base.sources.projects;

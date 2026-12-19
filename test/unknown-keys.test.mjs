@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import { checkContent } from '../src/render/check/validate.js';
 import { langFileKey } from '../src/render/content/files.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';

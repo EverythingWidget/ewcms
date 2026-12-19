@@ -1,4 +1,4 @@
-// covers: test/helpers/, scripts/test-layout.mjs, scripts/load-ui.mjs, test/keys.test.mjs, test/selection.test.mjs, test/redirects.test.mjs, test/pages.test.mjs, test/content.test.mjs
+// covers: test/helpers/, test/helpers/test-layout.mjs, test/helpers/load-ui.mjs, test/keys.test.mjs, test/selection.test.mjs, test/redirects.test.mjs, test/pages.test.mjs, test/content.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

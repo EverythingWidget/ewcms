@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseHTML } from 'linkedom';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { loadContent, readContentDir } from '../src/cli/content.mjs';
 import { templatesOp } from '../src/editor/server/editor-server.mjs';
 import { editableFiles } from '../src/editor/server/local-data-layer.mjs';

@@ -7,7 +7,7 @@ import { header, phoneMenu } from '../src/render/shell/header.js';
 import { footer } from '../src/render/shell/footer.js';
 import { checkContent } from '../src/render/check/validate.js';
 import { ROLE_COLORS, ROLE_COLORS_NAMES } from '../src/render/theme/colors.js';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 import { createStore } from '../src/editor/store.js';
 import { HEADER, THEME } from '../src/render/content/files.js';

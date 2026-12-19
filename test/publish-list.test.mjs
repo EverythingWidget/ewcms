@@ -43,7 +43,7 @@ test('publish list: sizes and the default commit message', () => {
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { useTestEnv } from '../scripts/test-layout.mjs';
+import { useTestEnv } from './helpers/test-layout.mjs';
 import { blockedReason, publish, status } from '../src/editor/server/site-git.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 

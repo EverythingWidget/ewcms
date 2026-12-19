@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { onGrid, template } from '../scripts/grid-helper.mjs';
+import { onGrid, template } from './helpers/grid-helper.mjs';
 import { createStore } from '../src/editor/store.js';
 import { linkWidget, placePhone, placeWidget, setSectionRows } from '../src/editor/overlay/layout-ops.js';
 import { addAt } from '../src/editor/lib/item-template.js';

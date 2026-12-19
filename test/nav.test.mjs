@@ -5,7 +5,7 @@ import { buildRoutes } from '../src/render/content/routes.js';
 import { header, phoneMenu } from '../src/render/shell/header.js';
 import { checkContent, menuLabelProblems } from '../src/render/check/validate.js';
 import { setEditable } from '../src/render/helpers.js';
-import { warnings } from '../scripts/test-layout.mjs';
+import { warnings } from './helpers/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 
 const NAV = 'header.json';

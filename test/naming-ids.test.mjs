@@ -5,7 +5,7 @@ import { isTemplateId } from '../src/render/content/files.js';
 import { templateClass } from '../src/render/theme/colors.js';
 import { newItemOf } from '../src/render/content/schemas.js';
 import { checkContent } from '../src/render/check/validate.js';
-import { lay } from '../scripts/test-layout.mjs';
+import { lay } from './helpers/test-layout.mjs';
 
 test('ids: new ids get three-letter prefixes; the old prefixes are not ids', () => {
   for (const kind of ['sec', 'wdg', 'itm', 'pag']) {

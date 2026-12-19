@@ -15,7 +15,9 @@ unless the project trusts it: `@parcel/watcher`'s is left blocked.
 globals. A plain `bun test` shares them between files, so the DOM globals one test installs
 make Sass load its browser build in the next. `bunfig.toml` preloads
 `test/helpers/svelte-plugin.mjs`, which compiles the editor's `*.svelte.js` runes modules and
-reads `x.scss?raw` as text, as Vite does. One file: `bun test test/foo.test.mjs`.
+reads `x.scss?raw` as text, as Vite does. Shared test helpers live in `test/helpers/`
+(`test-layout.mjs`, `grid-helper.mjs`, `load-ui.mjs`, `temp-dir.mjs`, `dom.mjs`).
+One file: `bun test test/foo.test.mjs`.
 `bun run test:quiet` is the same run showing only failures and the totals (agents use it).
 `bun run test` leaves out `test/tools/` (tests of our own tools: mock, shot and editor:shot), the slow tests (`*.slow.test.mjs`) and the browser tests (`*.browser.test.mjs`, see below). `bun run test:tools` runs the tool tests, `bun run test:slow` every slow test, `bun run test:browser` every browser test. The pre-push hook runs the ones the push needs (see "Pre-push hook").
 

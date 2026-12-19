@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { paramPage } from '../scripts/test-layout.mjs';
+import { paramPage } from './helpers/test-layout.mjs';
 import { buildRoutes, sitemapXml } from '../src/render/content/routes.js';
 import { renderRoute } from '../src/render/render.js';
 import { contentFromFiles } from '../src/render/content/files.js';
