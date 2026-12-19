@@ -3,8 +3,8 @@
   import Popover from '../controls/Popover.svelte';
   import { undoToast } from '../state/toasts.svelte.js';
   import { ui, selectWidgets, selectSection, openPopup } from '../state/ui.svelte.js';
-  import { locate } from '../../reveal.js';
-  import { shownRowsBoth } from '../../shown-rows.js';
+  import { locate } from '../../overlay/reveal.js';
+  import { shownRowsBoth } from '../../overlay/shown-rows.js';
   import { widgetType } from '../../../widgets/index.js';
   import { docKindOf, syncedFile } from '../../../render/content/files.js';
   import { openMakeSynced } from '../dialogs/dialogs.svelte.js';
@@ -17,7 +17,7 @@
     removeWidgets,
     showWidgets,
     toggleSection,
-  } from '../../layout-ops.js';
+  } from '../../overlay/layout-ops.js';
 
   let { live, file, bridge, onsection, onadd, addOnly = false, cardName = '' } = $props();
 

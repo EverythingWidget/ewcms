@@ -1,8 +1,8 @@
 import { widgetFormSchema, sourceItemFormSchema } from './schema.js';
 import { schemaFile } from '../../render/content/files.js';
 import { schemaOf } from '../../render/content/schemas.js';
-import { WIDGET_TABS, GAP_TAB } from '../widget-layout.js';
-import { SECTION_TABS } from '../section-style.js';
+import { WIDGET_TABS, GAP_TAB } from '../lib/widget-layout.js';
+import { SECTION_TABS } from '../lib/section-style.js';
 import siteSettings from './site-settings.form.schema.json';
 import color from './color.form.schema.json';
 import typography from './typography.form.schema.json';

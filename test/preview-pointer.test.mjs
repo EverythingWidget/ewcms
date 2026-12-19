@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { createPointer } from '../src/editor/preview-pointer.js';
+import { createPointer } from '../src/editor/preview/preview-pointer.js';
 
 function setup(clicks = 'arrange') {
   const { window, document } = parseHTML(`<html><body>

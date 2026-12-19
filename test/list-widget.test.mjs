@@ -13,8 +13,8 @@ import { CORE_STRINGS } from '../src/render/content/strings.js';
 import { PRESETS, factsRuns, namesOf } from '../src/widgets/list/presets.js';
 import { nextItemIndex } from '../src/widgets/list/client.js';
 
-import { countGroups, THIS_LIST } from '../src/editor/property-groups.js';
-import { layoutOptions, layoutParts } from '../src/editor/widget-layout.js';
+import { countGroups, THIS_LIST } from '../src/editor/lib/property-groups.js';
+import { layoutOptions, layoutParts } from '../src/editor/lib/widget-layout.js';
 import { hideMissing } from '../src/render/layout/missing.js';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import { SITE_A, withImage } from './fixtures/index.mjs';

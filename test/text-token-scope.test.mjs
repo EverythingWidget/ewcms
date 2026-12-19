@@ -16,7 +16,7 @@ import { SITE_A } from './fixtures/index.mjs';
 globalThis.Element ??= class {};
 globalThis.document ??= {};
 globalThis.CSS ??= { escape: (s) => String(s) };
-const { createEdit } = await import('../src/editor/preview-edit.js');
+const { createEdit } = await import('../src/editor/preview/preview-edit.js');
 
 const AGENT_GUIDE = fileURLToPath(new URL('./fixtures/agent-guide', import.meta.url));
 

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxOf } from '../src/render/layout/geometry.js';
 import { createStore } from '../src/editor/store.js';
-import { addSection, placeWidget } from '../src/editor/layout-ops.js';
+import { addSection, placeWidget } from '../src/editor/overlay/layout-ops.js';
 
 const F = 'pages/pag-home.json';
 

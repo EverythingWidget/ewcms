@@ -1,4 +1,4 @@
-import { SLACK, dropTarget } from '../../drag-target.js';
+import { SLACK, dropTarget } from '../../overlay/drag-target.js';
 
 const EDGE = 32;
 const SPEED = 12;

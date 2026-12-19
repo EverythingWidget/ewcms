@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { barPlace, widgetBox } from '../src/editor/toolbar-place.svelte.js';
+import { barPlace, widgetBox } from '../src/editor/overlay/toolbar-place.svelte.js';
 import { previewDoc, box } from './helpers/toolbar-preview.mjs';
 
 globalThis.CSS ??= { escape: (s) => s };

@@ -2,8 +2,8 @@
   import { flushSync, tick } from 'svelte';
   import Button from './Button.svelte';
   import PopupConnector from './PopupConnector.svelte';
-  import { locate } from '../../reveal.js';
-  import { clampPos } from '../../widget-popup.js';
+  import { locate } from '../../overlay/reveal.js';
+  import { clampPos } from '../../lib/widget-popup.js';
 
   let {
     tone,

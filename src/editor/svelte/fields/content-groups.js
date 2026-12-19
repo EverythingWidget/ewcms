@@ -5,7 +5,7 @@ import { pointer } from '../../../render/helpers.js';
 import { labelOf } from '../../../render/content/schemas.js';
 import { widgetType } from '../../../widgets/index.js';
 import { propertyTypeOf } from '../../../render/layout/bindings.js';
-import { targetFile } from '../../layout-sync.js';
+import { targetFile } from '../../overlay/layout-sync.js';
 import { TEXT_TYPES } from '../../../render/content/property-types.js';
 
 export const SITE_SETTINGS = [

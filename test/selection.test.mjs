@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { offscreen, popupStays } from '../src/editor/multi-select.js';
+import { offscreen, popupStays } from '../src/editor/overlay/multi-select.js';
 import { loadUi } from '../scripts/load-ui.mjs';
 
 

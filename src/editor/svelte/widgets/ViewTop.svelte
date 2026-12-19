@@ -1,6 +1,6 @@
 <script>
   import Button from '../controls/Button.svelte';
-  import { locate } from '../../reveal.js';
+  import { locate } from '../../overlay/reveal.js';
 
   let { bridge, id, onback } = $props();
 </script>

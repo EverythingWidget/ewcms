@@ -2,8 +2,8 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { createStore } from '../../src/editor/store.js';
-import { createOverlayWiring } from '../../src/editor/overlay-wiring.js';
-import { MENU_ID } from '../../src/editor/header-menu.js';
+import { createOverlayWiring } from '../../src/editor/overlay/overlay-wiring.js';
+import { MENU_ID } from '../../src/editor/overlay/header-menu.js';
 import { ui, selectWidgets } from '../../src/editor/svelte/state/ui.svelte.js';
 import { fakeBridge } from '../helpers/editor-fakes.mjs';
 

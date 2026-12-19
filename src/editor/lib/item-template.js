@@ -3,7 +3,7 @@ import { widgetType } from '../../widgets/index.js';
 import { isPropertySegment } from '../../render/layout/segments.js';
 import { newId } from '../../render/layout/ids.js';
 import { STACK_ROWS_GAP } from '../../widgets/list/item-grid.js';
-import { lowestShown } from '../lowest-shown.js';
+import { lowestShown } from '../overlay/lowest-shown.js';
 
 export const STACK_TYPES = [
   ['text', 'Text'],

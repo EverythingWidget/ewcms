@@ -2,7 +2,7 @@
   import Field from '../fields/Field.svelte';
   import SectionIcon from './SectionIcon.svelte';
   import { ui } from '../state/ui.svelte.js';
-  import { setPhoneHeight, setSection, setSectionRows } from '../../layout-ops.js';
+  import { setPhoneHeight, setSection, setSectionRows } from '../../overlay/layout-ops.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import {
     anchorOf,

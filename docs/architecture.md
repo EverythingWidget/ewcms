@@ -100,8 +100,8 @@ src/client/           ← browser code
 src/editor/           ← the visual editor app (?edit), dev server only
   store.js, main.js   ← content copies, dirty state, undo/redo; the controller
   areas.js, keys.js   ← the areas list; every keyboard shortcut
-  overlay*.js         ← the preview's layout layer: select, drag, resize, links, rows
-  preview-*.js        ← talks to the site in the iframe; in-place text editing
+  overlay/            ← the preview's layout layer: select, drag, resize, links, rows
+  preview/            ← talks to the site in the iframe; in-place text editing
   data/               ← the data layer in the editor (load, save, status, publish)
   svelte/, lib/       ← the editor UI (Svelte 5); small helpers (lib/page-ready.js: the data-ready flag)
   server/             ← dev-only editor endpoints (/__editor/…) and the data layer on disk

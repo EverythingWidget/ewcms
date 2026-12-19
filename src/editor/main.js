@@ -11,12 +11,12 @@ import { createLive } from './svelte/state/live.svelte.js';
 import { connectMedia } from './svelte/state/media.svelte.js';
 import { connectEditorName } from './lib/editor-name.js';
 import { createStore } from './store.js';
-import * as source from './source.js';
+import * as source from './lib/source.js';
 import { dataLayer } from './data/index.js';
-import { createBridge } from './preview-runtime.js';
+import { createBridge } from './preview/preview-runtime.js';
 import { labelFor } from './svelte/fields/content-groups.js';
-import { createOverlay } from './overlay.js';
-import { createPointer } from './preview-pointer.js';
+import { createOverlay } from './overlay/overlay.js';
+import { createPointer } from './preview/preview-pointer.js';
 import { createKeys, watchMod } from './keys.js';
 import { restoreUi } from './svelte/state/persist.js';
 import editorConfig from 'virtual:editor-config';
@@ -25,8 +25,8 @@ import { keepUnsaved, restoreUnsaved } from './keep-unsaved.js';
 import { conflictToast } from './lib/conflict-toast.js';
 import { createSaveFlow } from './save-flow.js';
 import { createTargetNav } from './target-nav.js';
-import { createPreviewSync } from './preview-sync.js';
-import { createOverlayWiring } from './overlay-wiring.js';
+import { createPreviewSync } from './preview/preview-sync.js';
+import { createOverlayWiring } from './overlay/overlay-wiring.js';
 
 setContentDir(editorConfig.contentDir);
 

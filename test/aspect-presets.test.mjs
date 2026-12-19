@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ASPECTS, ASPECT_PRESETS, ratioOf } from '../src/render/layout/index.js';
 import { createStore } from '../src/editor/store.js';
-import { addSection, addWidget, setWidget } from '../src/editor/layout-ops.js';
+import { addSection, addWidget, setWidget } from '../src/editor/overlay/layout-ops.js';
 import { ratioShape } from '../src/editor/lib/ratio-shape.js';
 import { popoverTarget } from '../src/editor/svelte/controls/popover-side.js';
 import { cleanup, document, load, window } from './helpers/dom.mjs';

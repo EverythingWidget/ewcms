@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPopup, clampPos, EDGE, GAP, POP_W } from '../src/editor/widget-popup.js';
+import { createPopup, clampPos, EDGE, GAP, POP_W } from '../src/editor/lib/widget-popup.js';
 import { load, cleanup, document, window } from './helpers/dom.mjs';
 
 after(cleanup);

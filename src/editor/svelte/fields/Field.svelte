@@ -14,7 +14,7 @@
   import InfoHelp from '../controls/InfoHelp.svelte';
   import Select from '../controls/Select.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
-  import { countGroups } from '../../property-groups.js';
+  import { countGroups } from '../../lib/property-groups.js';
   import PlacementPicker from './PlacementPicker.svelte';
   import Slider from '../controls/Slider.svelte';
   import { fallback, openMedia, imageLine, thumbUrl, media } from '../state/media.svelte.js';

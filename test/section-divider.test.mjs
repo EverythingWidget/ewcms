@@ -4,7 +4,7 @@ import { renderSections } from '../src/render/layout/index.js';
 import { dividerPath, phoneRepeatsOf } from '../src/render/layout/divider.js';
 import { checkContent } from '../src/render/check/validate.js';
 import { createStore } from '../src/editor/store.js';
-import { setSectionDivider } from '../src/editor/layout-ops.js';
+import { setSectionDivider } from '../src/editor/overlay/layout-ops.js';
 import { cleanup, document, load } from './helpers/dom.mjs';
 
 const F = 'pages/pag-t001.json';
@@ -310,7 +310,7 @@ test('saving corners drops repeats', () => {
 });
 
 test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Repeats for Corners', async () => {
-  const { SECTION_TABS } = await import('../src/editor/section-style.js');
+  const { SECTION_TABS } = await import('../src/editor/lib/section-style.js');
   assert.deepEqual(
     SECTION_TABS.map(([, label]) => label),
     ['Layout', 'Style', 'Divider'],

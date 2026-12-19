@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseHTML } from 'linkedom';
-import { readBody, renderEditing, styleAfterReplace } from '../src/editor/rich.js';
+import { readBody, renderEditing, styleAfterReplace } from '../src/editor/preview/rich.js';
 import { typeOver } from '../src/render/text.js';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { titleOf } from '../src/editor/lib/pages.js';
@@ -109,7 +109,7 @@ test('#125: Text open on its Title line, Ctrl+A and typing "Hello" in the editor
   globalThis.Element ??= class {};
   globalThis.document ??= {};
   globalThis.CSS ??= { escape: (s) => String(s) };
-  const { createEdit } = await import('../src/editor/preview-edit.js');
+  const { createEdit } = await import('../src/editor/preview/preview-edit.js');
   const { document } = parseHTML(
     '<!doctype html><html><body><div data-widget="wdg-1"><div id="t" data-edit="page.json#/body" data-edit-inline data-edit-type="rich"></div></div></body></html>',
   );

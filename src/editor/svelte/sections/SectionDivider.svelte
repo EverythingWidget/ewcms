@@ -1,6 +1,6 @@
 <script>
   import Field from '../fields/Field.svelte';
-  import { setSectionDivider } from '../../layout-ops.js';
+  import { setSectionDivider } from '../../overlay/layout-ops.js';
   import { DIVIDER_DEFAULTS, DIVIDER_SHAPES, dividerOf } from '../../../render/layout/divider.js';
   import DividerShapePicker from './DividerShapePicker.svelte';
 

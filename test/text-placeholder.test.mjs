@@ -6,12 +6,12 @@ import { setEditable } from '../src/render/helpers.js';
 import { checkContent } from '../src/render/check/validate.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { PLACEHOLDER, isBlankBody, isStoredPlaceholder } from '../src/render/text.js';
-import { readBody, renderEditing } from '../src/editor/rich.js';
+import { readBody, renderEditing } from '../src/editor/preview/rich.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 globalThis.Element ??= class {};
 globalThis.document ??= {};
-const { createEdit } = await import('../src/editor/preview-edit.js');
+const { createEdit } = await import('../src/editor/preview/preview-edit.js');
 
 const content = loadContent(SITE_A);
 const ids = new Set();

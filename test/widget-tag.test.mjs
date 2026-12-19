@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tagParts, tagHtml, shownPlace } from '../src/editor/widget-tag.js';
+import { tagParts, tagHtml, shownPlace } from '../src/editor/overlay/widget-tag.js';
 
 const parts = (...a) => tagHtml(...a).replace(/^<i class="auto[^]*?<\/i>/, '');
 

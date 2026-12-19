@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { holdScroll } from '../src/editor/layout-sync.js';
+import { holdScroll } from '../src/editor/overlay/layout-sync.js';
 
 function page(y, height) {
   const win = {

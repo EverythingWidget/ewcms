@@ -7,8 +7,8 @@
   import Hint from '../controls/Hint.svelte';
   import { argsOf, closeDialog } from './dialogs.svelte.js';
   import { toast } from '../state/toasts.svelte.js';
-  import { syncedOp } from '../../source.js';
-  import { makeSynced, syncedDocOf } from '../../layout-ops.js';
+  import { syncedOp } from '../../lib/source.js';
+  import { makeSynced, syncedDocOf } from '../../overlay/layout-ops.js';
 
   let { live } = $props();
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { readBody, renderEditing } from '../src/editor/rich.js';
+import { readBody, renderEditing } from '../src/editor/preview/rich.js';
 import { htmlLines, linkRangeAt, ownLink, renderBody } from '../src/render/text.js';
 import { hrefOf, isDraftHref, isSafeHref } from '../src/render/hrefs.js';
 

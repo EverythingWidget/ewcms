@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
 import { renderRoute, getRoutes } from '../src/render/render.js';
 import { pageFile } from '../src/render/content/files.js';
-import { targetFile } from '../src/editor/layout-sync.js';
+import { targetFile } from '../src/editor/overlay/layout-sync.js';
 import { contentGroups } from '../src/editor/svelte/fields/content-groups.js';
 import { createStore } from '../src/editor/store.js';
 import { createLocalDataLayer } from '../src/editor/server/local-data-layer.mjs';

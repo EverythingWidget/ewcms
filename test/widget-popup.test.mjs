@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPopup, anchorPos, clampPos, POP_W } from '../src/editor/widget-popup.js';
+import { createPopup, anchorPos, clampPos, POP_W } from '../src/editor/lib/widget-popup.js';
 
 const mem = () => {
   const m = new Map();

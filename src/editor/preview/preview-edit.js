@@ -1,6 +1,6 @@
-import { splitEdit, words } from '../render/helpers.js';
-import { templateIdOf } from '../render/content/files.js';
-import { isShortcut } from './keys.js';
+import { splitEdit, words } from '../../render/helpers.js';
+import { templateIdOf } from '../../render/content/files.js';
+import { isShortcut } from '../keys.js';
 import {
   isCaret,
   oneLineSelection,
@@ -27,17 +27,17 @@ import {
   autoList,
   typedProperty,
   typeOver,
-} from '../render/text.js';
-import { isDraftHref, isSafeHref } from '../render/hrefs.js';
-import { contentFromFiles } from '../render/content/files.js';
-import { getRoutes } from '../render/content/routes.js';
-import { keysOf } from '../render/layout/bindings.js';
+} from '../../render/text.js';
+import { isDraftHref, isSafeHref } from '../../render/hrefs.js';
+import { contentFromFiles } from '../../render/content/files.js';
+import { getRoutes } from '../../render/content/routes.js';
+import { keysOf } from '../../render/layout/bindings.js';
 import {
   SAMPLE_ITEM,
   SAMPLE_SOURCE,
   sampleSource,
   templateOfPath,
-} from '../widgets/list/template-preview.js';
+} from '../../widgets/list/template-preview.js';
 
 const setsOf = (content) =>
   Object.fromEntries(

@@ -1,7 +1,7 @@
 <script>
   import Button from '../controls/Button.svelte';
   import { ui, selectWidgets, reveal, setAnchor, hotWidget } from '../state/ui.svelte.js';
-  import { range, selectedIds, toggle } from '../../multi-select.js';
+  import { range, selectedIds, toggle } from '../../overlay/multi-select.js';
   import Card from '../controls/Card.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { readingOrder } from '../../../render/layout/grid.js';
@@ -10,7 +10,7 @@
   import WidgetMotion from '../widgets/WidgetMotion.svelte';
   import MotionElements from '../animations/MotionElements.svelte';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
-  import { moveWidget } from '../../layout-ops.js';
+  import { moveWidget } from '../../overlay/layout-ops.js';
 
   let {
     live,

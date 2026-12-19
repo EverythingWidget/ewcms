@@ -14,7 +14,7 @@ import {
   contentSettings,
   allFields,
 } from '../src/editor/svelte/fields/content-groups.js';
-import { layoutOptions } from '../src/editor/widget-layout.js';
+import { layoutOptions } from '../src/editor/lib/widget-layout.js';
 import { MAX_GAP } from '../src/widgets/list/index.js';
 
 const field = (pointer, type = 'text') => ({ pointer, label: pointer, type });

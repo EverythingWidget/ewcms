@@ -1,24 +1,24 @@
-import { sizeOf } from '../render/layout/index.js';
-import { templateHit } from './lib/template-hit.js';
+import { sizeOf } from '../../render/layout/index.js';
+import { templateHit } from '../lib/template-hit.js';
 import {
   flowAreas,
   linkOfEl as linkAttr,
   boxOf,
   rectOf,
   tracksOf,
-} from '../render/layout/geometry.js';
-import { PHONE_MAX } from '../render/layout/grid.js';
+} from '../../render/layout/geometry.js';
+import { PHONE_MAX } from '../../render/layout/grid.js';
 import { selectedIds, toggle } from './multi-select.js';
 import { createOverlayDrag } from './overlay-drag.js';
 import { createOverlayLinks, DOT, SVG } from './overlay-links.js';
 import { createOverlayRows } from './overlay-rows.js';
 import { createOverlaySelect } from './overlay-select.js';
 import { reveal } from './reveal.js';
-import { T } from './ui-tokens.js';
-import { hotWidget, peekSection, selectLink, setAnchor } from './svelte/state/ui.svelte.js';
+import { T } from '../ui-tokens.js';
+import { hotWidget, peekSection, selectLink, setAnchor } from '../svelte/state/ui.svelte.js';
 import { shownPlace, tagHtml } from './widget-tag.js';
-import { editorWhere } from './lib/editor-name.js';
-import { HEADER } from '../render/content/files.js';
+import { editorWhere } from '../lib/editor-name.js';
+import { HEADER } from '../../render/content/files.js';
 import { HEADER_ITEM_IDS, headerIdOf, headerItemElOf, headerItemOf, headerItemWidget, headerOpen, layerOf } from './header-menu.js';
 
 const PHONE_W = PHONE_MAX;

@@ -14,10 +14,10 @@ import {
 } from '../src/render/shell/header-menu.js';
 import { HEADER } from '../src/render/content/files.js';
 import { createStore } from '../src/editor/store.js';
-import { MENU_ID, headerOpen, menuWidget, placeMenu } from '../src/editor/header-menu.js';
+import { MENU_ID, headerOpen, menuWidget, placeMenu } from '../src/editor/overlay/header-menu.js';
 import { applyHeaderMenu } from '../src/editor/theme-vars.js';
 import { headerKey, needsReload } from '../src/editor/lib/needs-reload.js';
-import { shownPlace, tagHtml } from '../src/editor/widget-tag.js';
+import { shownPlace, tagHtml } from '../src/editor/overlay/widget-tag.js';
 import { sizeOf } from '../src/render/layout/index.js';
 import { SITE_A } from './fixtures/index.mjs';
 
@@ -236,7 +236,7 @@ test('#226: cta.style picks the button style, primary by default', async () => {
 
 test('#226: each header item stores its own area; all four area keys are live', async () => {
   const { areaOf, areaStored, areaStyle } = await import('../src/render/shell/header-menu.js');
-  const { placeHeaderItem } = await import('../src/editor/header-menu.js');
+  const { placeHeaderItem } = await import('../src/editor/overlay/header-menu.js');
   const h = { logoArea: { col: 2 }, menu: { col: 30 }, ctaArea: { col: 80 }, socialArea: { col: 100 } };
   assert.deepEqual(['logoArea', 'menu', 'ctaArea', 'socialArea'].map((k) => areaOf(h, k)), [
     { col: 2 },

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dropTarget } from '../src/editor/drag-target.js';
+import { dropTarget } from '../src/editor/overlay/drag-target.js';
 
 const row = (top) => ({ top, bottom: top + 40 });
 const lists = [

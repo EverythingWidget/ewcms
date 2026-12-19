@@ -26,7 +26,7 @@ import {
   swapSections,
   swapWidget,
   syncLayout,
-} from '../src/editor/layout-sync.js';
+} from '../src/editor/overlay/layout-sync.js';
 import { createStore } from '../src/editor/store.js';
 import { hrefOf } from '../src/render/hrefs.js';
 import { SITE_A } from './fixtures/index.mjs';

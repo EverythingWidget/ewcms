@@ -6,11 +6,11 @@
   import { motionSections } from '../content/page-motion.js';
   import { ANIMATIONS, docKindOf, syncedFile } from '../../../render/content/files.js';
   import { ui, selectSection, selectSections, peekSection } from '../state/ui.svelte.js';
-  import { addSection, addSyncedSection, detachSynced } from '../../layout-ops.js';
+  import { addSection, addSyncedSection, detachSynced } from '../../overlay/layout-ops.js';
   import { openWidgets } from '../dialogs/dialogs.svelte.js';
   import { undoToast } from '../state/toasts.svelte.js';
   import { syncedUsesLabel } from '../../lib/page-entries.js';
-  import { locate } from '../../reveal.js';
+  import { locate } from '../../overlay/reveal.js';
 
   let { live, bridge, file, onopen, onsection, onadd, motion = false, onlibrary } = $props();
 

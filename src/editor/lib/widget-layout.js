@@ -1,6 +1,6 @@
-import { WIDGET_TYPES } from '../widgets/index.js';
-import { placementOf } from '../render/layout/place.js';
-import { baseOf } from '../render/layout/index.js';
+import { WIDGET_TYPES } from '../../widgets/index.js';
+import { placementOf } from '../../render/layout/place.js';
+import { baseOf } from '../../render/layout/index.js';
 
 export const WIDGET_TABS = [
   ['content', 'Content'],

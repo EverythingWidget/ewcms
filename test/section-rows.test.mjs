@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
-import { setSectionRows } from '../src/editor/layout-ops.js';
+import { setSectionRows } from '../src/editor/overlay/layout-ops.js';
 
 const P = 'pages/pag-home.json';
 const page = () => ({

@@ -1,4 +1,4 @@
-import { BACKGROUND_DEFAULTS, TILE_MAX, TILE_MIN, backgroundOf } from '../render/layout/background.js';
+import { BACKGROUND_DEFAULTS, TILE_MAX, TILE_MIN, backgroundOf } from '../../render/layout/background.js';
 
 export const SECTION_TABS = [
   ['layout', 'Layout'],

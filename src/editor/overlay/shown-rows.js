@@ -1,5 +1,5 @@
-import { PHONE_MQ } from '../render/layout/grid.js';
-import { flowSections } from '../client/modules/flow-sections.js';
+import { PHONE_MQ } from '../../render/layout/grid.js';
+import { flowSections } from '../../client/modules/flow-sections.js';
 
 const selectorOf = (id) => `[data-widget="${CSS.escape(id)}"], [data-tw="${CSS.escape(id)}"]`;
 

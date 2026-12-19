@@ -1,7 +1,7 @@
-import { makesLoop } from '../render/layout/index.js';
-import { boxOf } from '../render/layout/geometry.js';
-import { selectLink } from './svelte/state/ui.svelte.js';
-import { detachPlace } from './lib/detach-place.js';
+import { makesLoop } from '../../render/layout/index.js';
+import { boxOf } from '../../render/layout/geometry.js';
+import { selectLink } from '../svelte/state/ui.svelte.js';
+import { detachPlace } from '../lib/detach-place.js';
 
 export const DOT = 12;
 const REACH = 24;

@@ -10,7 +10,7 @@
   import { ui, setForm } from '../state/ui.svelte.js';
   import ViewTop from './ViewTop.svelte';
   import WidgetLayout from './WidgetLayout.svelte';
-  import { widgetTabOf } from '../../widget-layout.js';
+  import { widgetTabOf } from '../../lib/widget-layout.js';
   import { widgetFormSchema } from '../../forms/schema.js';
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
   import Hint from '../controls/Hint.svelte';

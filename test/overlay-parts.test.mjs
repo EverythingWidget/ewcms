@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { createOverlayRows } = await import('../src/editor/overlay-rows.js');
-const { createOverlayLinks, DOT } = await import('../src/editor/overlay-links.js');
-const { createOverlayDrag } = await import('../src/editor/overlay-drag.js');
-const { createOverlaySelect } = await import('../src/editor/overlay-select.js');
+const { createOverlayRows } = await import('../src/editor/overlay/overlay-rows.js');
+const { createOverlayLinks, DOT } = await import('../src/editor/overlay/overlay-links.js');
+const { createOverlayDrag } = await import('../src/editor/overlay/overlay-drag.js');
+const { createOverlaySelect } = await import('../src/editor/overlay/overlay-select.js');
 
 function classes() {
   const set = new Set();

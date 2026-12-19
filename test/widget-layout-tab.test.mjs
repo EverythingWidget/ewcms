@@ -7,7 +7,7 @@ import {
   layoutParts,
   sizePatch,
   widgetTabOf,
-} from '../src/editor/widget-layout.js';
+} from '../src/editor/lib/widget-layout.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 import { placementOf } from '../src/render/layout/place.js';
 import { hasFitWidth } from '../src/render/layout/type.js';

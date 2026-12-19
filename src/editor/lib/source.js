@@ -1,5 +1,5 @@
-import { media } from './svelte/state/media.svelte.js';
-import { json } from './data/http.js';
+import { media } from '../svelte/state/media.svelte.js';
+import { json } from '../data/http.js';
 
 export const session = crypto.randomUUID();
 

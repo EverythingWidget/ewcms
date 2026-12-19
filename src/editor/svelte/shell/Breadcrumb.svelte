@@ -23,8 +23,8 @@
   import { widgetType } from '../../../widgets/index.js';
   import { labelOf } from '../../../render/content/schemas.js';
   import { areaOf } from '../../areas.js';
-  import { SECTION_TABS, sectionTabOf } from '../../section-style.js';
-  import { WIDGET_TABS, widgetTabOf } from '../../widget-layout.js';
+  import { SECTION_TABS, sectionTabOf } from '../../lib/section-style.js';
+  import { WIDGET_TABS, widgetTabOf } from '../../lib/widget-layout.js';
 
   let { live, actions } = $props();
 

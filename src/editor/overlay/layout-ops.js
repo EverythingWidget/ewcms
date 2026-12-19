@@ -1,6 +1,6 @@
-import { DEFAULTS } from '../render/theme/defaults.js';
-import { tidyBackground } from '../render/layout/background.js';
-import { DIVIDER_DEFAULTS, DIVIDER_SHAPES } from '../render/layout/divider.js';
+import { DEFAULTS } from '../../render/theme/defaults.js';
+import { tidyBackground } from '../../render/layout/background.js';
+import { DIVIDER_DEFAULTS, DIVIDER_SHAPES } from '../../render/layout/divider.js';
 import {
   showOnOf,
   MAX_MIN_ROWS,
@@ -30,12 +30,12 @@ import {
   setPhone,
   settledAreas,
   storesRows,
-} from '../render/layout/index.js';
-import { resolveRows } from '../render/layout/flow.js';
+} from '../../render/layout/index.js';
+import { resolveRows } from '../../render/layout/flow.js';
 import { lowestShown } from './lowest-shown.js';
-import { idsOf, newId } from '../render/layout/ids.js';
-import { fitSource, pageSourceOf } from '../render/layout/source.js';
-import { WIDGET_TYPES } from '../widgets/index.js';
+import { idsOf, newId } from '../../render/layout/ids.js';
+import { fitSource, pageSourceOf } from '../../render/layout/source.js';
+import { WIDGET_TYPES } from '../../widgets/index.js';
 import {
   contentFromFiles,
   isTemplate,
@@ -43,7 +43,7 @@ import {
   paramsOf,
   syncedFile,
   templateIdOf,
-} from '../render/content/files.js';
+} from '../../render/content/files.js';
 
 const listOf = (store, file) => {
   const list = store.get(file, '/sections');

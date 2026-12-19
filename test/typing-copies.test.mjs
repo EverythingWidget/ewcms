@@ -10,7 +10,7 @@ mock.module('../src/render/content/routes.js', () => ({
   getRoutes: (...a) => (routesBuilt++, realRoutes.getRoutes(...a)),
 }));
 const { createLive } = await import('../src/editor/svelte/state/live.svelte.js');
-const { createPreviewSync } = await import('../src/editor/preview-sync.js');
+const { createPreviewSync } = await import('../src/editor/preview/preview-sync.js');
 const { createTargetNav } = await import('../src/editor/target-nav.js');
 const { createSaveFlow } = await import('../src/editor/save-flow.js');
 const fakes = await import('./helpers/editor-fakes.mjs');

@@ -506,10 +506,10 @@ test('re-render decisions live in renderOnChange only: no editor file renders a 
   assert.ok(editor.length > 100, `only ${editor.length} editor files scanned`);
   for (const f of editor) {
     const src = noComments(read(f));
-    if (f !== 'src/editor/layout-sync.js')
+    if (f !== 'src/editor/overlay/layout-sync.js')
       assert.doesNotMatch(src, /\bkindOf\b|\brenderKeyOf\b/, f);
   }
-  const sync = noComments(read('src/editor/layout-sync.js'));
+  const sync = noComments(read('src/editor/overlay/layout-sync.js'));
   assert.match(sync, /renderKeyOf\(widget\)/);
   assert.doesNotMatch(sync, /widget\.(label|title|src|caption|body|fields|images)\b/);
   for (const f of editor)
@@ -547,7 +547,7 @@ const NOT_IN = [
     name: 'auto-follow is written only by the editor place / move, never when a page loads',
     files: under('src', /\.(m?js|svelte)$/).filter(
       (f) =>
-        !['src/render/layout/auto-follow.js', 'src/render/layout/index.js', 'src/editor/layout-ops.js'].includes(f),
+        !['src/render/layout/auto-follow.js', 'src/render/layout/index.js', 'src/editor/overlay/layout-ops.js'].includes(f),
     ),
     forbid: /autoFollowLink|autoFollowUnder|applyAutoFollow|from ['"].*auto-follow/,
     min: 100,
@@ -579,7 +579,7 @@ const NOT_IN = [
       'src/editor/svelte/dialogs/WidgetsDialog.svelte',
       'src/render/content/routes.js',
       'src/render/theme/defaults.js',
-      'src/editor/layout-ops.js',
+      'src/editor/overlay/layout-ops.js',
       'src/editor/svelte/templates/TemplatePanel.svelte',
       'src/editor/svelte/widgets/WidgetLayout.svelte',
     ],
@@ -618,18 +618,18 @@ const ONLY_IN = [
   {
     name: 'the handles, size tag, drag and grid lines exist once, in the overlay (the menu has no copy)',
     checks: [
-      [/class="handle"|data-h=|\.handle\b/, ['src/editor/overlay.js']],
-      [/tagHtml\(/, ['src/editor/overlay.js', 'src/editor/widget-tag.js']],
+      [/class="handle"|data-h=|\.handle\b/, ['src/editor/overlay/overlay.js']],
+      [/tagHtml\(/, ['src/editor/overlay/overlay.js', 'src/editor/overlay/widget-tag.js']],
       [
         /import \{[^}]*\b(nearest|linesOf)\b[^}]*\} from '[^']*geometry/,
-        ['src/editor/overlay-drag.js', 'src/editor/overlay-rows.js', 'src/editor/overlay-select.js'],
+        ['src/editor/overlay/overlay-drag.js', 'src/editor/overlay/overlay-rows.js', 'src/editor/overlay/overlay-select.js'],
       ],
       [
         /data-header-menu|data-header-grid/,
-        ['src/editor/header-menu.js', 'src/editor/overlay.js', 'src/editor/theme-vars.js'],
+        ['src/editor/overlay/header-menu.js', 'src/editor/overlay/overlay.js', 'src/editor/theme-vars.js'],
       ],
-      [/['"`]--re['"`:]/, ['src/editor/overlay-drag.js']],
-      [/HEADER, ['"`]\/menu['"`]/, ['src/editor/header-menu.js']],
+      [/['"`]--re['"`:]/, ['src/editor/overlay/overlay-drag.js']],
+      [/HEADER, ['"`]\/menu['"`]/, ['src/editor/overlay/header-menu.js']],
     ],
     dir: 'src/editor',
   },

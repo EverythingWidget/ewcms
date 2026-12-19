@@ -4,7 +4,7 @@
   import SectionStyle from './SectionStyle.svelte';
   import SectionDivider from './SectionDivider.svelte';
   import { ui, setForm } from '../state/ui.svelte.js';
-  import { SECTION_TABS, sectionTabOf } from '../../section-style.js';
+  import { SECTION_TABS, sectionTabOf } from '../../lib/section-style.js';
 
   let { live, bridge, file, id, popup, onclose } = $props();
 

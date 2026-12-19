@@ -166,7 +166,7 @@ import {
   duplicateSection,
   makeSynced,
   syncedDocOf,
-} from '../src/editor/layout-ops.js';
+} from '../src/editor/overlay/layout-ops.js';
 import { syncedOp } from '../src/editor/server/editor-server.mjs';
 import { editorRender } from './helpers/editor-render.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';

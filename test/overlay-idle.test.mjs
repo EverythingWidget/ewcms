@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 const { parseHTML } = await import('linkedom');
 globalThis.window ??= globalThis; // the bridge's hook for the site (window.__siteEditor)
 globalThis.CSS ??= { escape: (s) => String(s) }; // linkedom has no CSS.escape; widgetEl's selectors call it
-const { createOverlay } = await import('../src/editor/overlay.js');
-const { createBridge } = await import('../src/editor/preview-runtime.js');
+const { createOverlay } = await import('../src/editor/overlay/overlay.js');
+const { createBridge } = await import('../src/editor/preview/preview-runtime.js');
 
 const STAND_IN_FRAME_MS = 16;
 const tick = () => new Promise((r) => queueMicrotask(r)); // mutation records delivered (in a microtask, by linkedom)

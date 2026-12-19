@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
-import { placeAt } from '../src/editor/layout-ops.js';
+import { placeAt } from '../src/editor/overlay/layout-ops.js';
 import { COLS, MCOLS, settledAreas } from '../src/render/layout/index.js';
 import { checkContent } from '../src/render/check/validate.js';
 

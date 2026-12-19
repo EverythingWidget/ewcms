@@ -1,11 +1,11 @@
-// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/overlay.js
+// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/overlay/overlay.js
 /* global document */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { browserFile, sharedBrowser } from './helpers/browser-server.mjs';
 
-const style = readFileSync(new URL('../src/editor/overlay.js', import.meta.url), 'utf8').match(
+const style = readFileSync(new URL('../src/editor/overlay/overlay.js', import.meta.url), 'utf8').match(
   /const STYLE = `([\s\S]*?)`;\n/,
 )[1];
 const dots = '<i class="dot" data-dot="top"></i><i class="dot" data-dot="bottom"></i>';
