@@ -146,7 +146,7 @@ double click there opens that field. Only a Text widget's body is edited in plac
 (`widget.ed('body', 'rich', { inline: true })`). `widget.top` is true in the page's first
 section (load its images at once: `img(ctx, src, { priority: widget.top })`). A bad definition
 or a built-in's type stops the build and dev server. Example and tests: `test/fixtures/site-b`,
-`test/site-widgets.test.mjs`. After editing a widget's `index.js`, restart `bun run dev`.
+`test/cli/site-widgets.test.mjs`. After editing a widget's `index.js`, restart `bun run dev`.
 
 ## Widget sources
 

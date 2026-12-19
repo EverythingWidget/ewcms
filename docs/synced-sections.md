@@ -14,7 +14,7 @@ page, Detach it there.
 
 One resolver, `resolveSynced` in `src/render/content/files.js` (`contentFromFiles`), turns each
 reference into the synced section under the reference's id; nothing else reads a synced file
-into a page (`test/synced-sections.test.mjs` guards it). A reference to a synced section that
+into a page (`test/render/synced-sections.test.mjs` guards it). A reference to a synced section that
 is gone renders nothing, with a warning.
 
 `ewcms check` reports a reference to a missing synced section, the same synced section twice on

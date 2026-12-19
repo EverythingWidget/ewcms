@@ -200,7 +200,7 @@ with its name) and `fallbackNote` ("Using the site’s image (Site settings › 
 ## Buttons
 
 `Button.svelte` is every action button. A raw `<button>` is allowed only inside a control
-(allowlist with reasons in `test/single-source.test.mjs`: tabs, segments, grips, tiles, the
+(allowlist with reasons in `test/editor/single-source.test.mjs`: tabs, segments, grips, tiles, the
 caret, crumbs…, 26 files).
 
 | Look (`variant`) | Look | Where (files) |
@@ -233,7 +233,7 @@ caret, crumbs…, 26 files).
 - **Delete confirm (#63, settled):** over the row or in the dialog header, the question, then
   **Cancel** (default) and the danger **Delete** (with trash icon), in that order everywhere
   (`PagesList` both row confirms, `SourcesDialog`, `MediaDialog`). It opens with the keyboard focus
-  on **Cancel**. Guard: `test/editor-controls-63.test.mjs`.
+  on **Cancel**. Guard: `test/editor/editor-controls-63.test.mjs`.
 - **Delete policy (#63):** by default a delete shows an **Undo toast** (sections and widgets
   already did; ListField items, redirects, backdrop images and menu links now do too). A confirm
   is only for a delete that can't be undone or affects other pages or URLs: pages (with the
@@ -242,7 +242,7 @@ caret, crumbs…, 26 files).
 - **✓ Settled (#63): back arrow.** A **panel head** back arrow is `BackHead`'s: a default
   icon-only Button, its label only as `aria-label` / `title` (`BackHead`, `ViewTop`, `AnimEditor`,
   `AnimLibrary`). A **dialog head** (`ExplorerHead`) and a **popover** (`ColorElement`) keep the
-  ghost arrow. Guard: `test/editor-controls-63.test.mjs`.
+  ghost arrow. Guard: `test/editor/editor-controls-63.test.mjs`.
 - **⚑ Variants: the gear.** Default in the `.back-head` (PageHead); ghost on Pages rows and in the
   section toolbar (twice: group and single).
 - **✓ Settled (#63): close wording.** A labelled closing button says **Close** (Page settings,
@@ -282,7 +282,7 @@ caret, crumbs…, 26 files).
 Five letter-spacing values are in use: 0.02em, 0.04em, 0.06em, 0.08em and 0.1em (`--ls-*`).
 Tabs, segments and buttons keep their own uppercase with `--ls-06` (0.06em). Not headings, left as
 they are: the Placement picker's control (`--ls-04`), the hex input's uppercase, and small
-non-uppercase letter-spacing (`--ls-04`, `--ls-02`). Guard: `test/editor-controls-63.test.mjs`.
+non-uppercase letter-spacing (`--ls-04`, `--ls-02`). Guard: `test/editor/editor-controls-63.test.mjs`.
 
 Before #63 there were 11+ combinations:
 
@@ -319,7 +319,7 @@ Before #63 there were 11+ combinations:
   dropdown row the solid `--c-dropdown-on`.
 
 - **⚑ Variants: row components.** Five components draw a row (`PageRow`, `ListItemRow`,
-  `WidgetRow`, `ListField`, `ImageList`). `test/single-source.test.mjs` says WidgetRow is "out of
+  `WidgetRow`, `ListField`, `ImageList`). `test/editor/single-source.test.mjs` says WidgetRow is "out of
   scope", and building-blocks.md says ListField "can use the same chrome later".
 - **⚑ Variants: row radius.** `lg` (page and list rows) vs `md` (widget rows).
 - **⚑ Variants: colour well** (building-blocks, "In progress: two systems still"). `ColorSlot`
@@ -452,7 +452,7 @@ default width 190). `Dropdown.svelte` is a Popover without a tip. `InfoHelp` ope
 
 ## Motion
 
-- Every transition uses a `--dur-*` token (guard `test/single-source.test.mjs`). Opening and closing
+- Every transition uses a `--dur-*` token (guard `test/editor/single-source.test.mjs`). Opening and closing
   uses GSAP `grow` with `--dur-base` (Collapsible, ErrorRow, cards).
 - Pane changes slide (`lib/slide.js`, `--dur-base`, with a `--dur-fast` crossfade at the end).
   Lists with details (Sources) slide the detail in below 640px (`ExplorerSplit`).

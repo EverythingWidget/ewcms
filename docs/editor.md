@@ -122,7 +122,7 @@ just the touched sections **in the editor itself**, with the same `renderSection
 server's pages use (`src/editor/preview/preview-render.js`, `src/render/preview-sections.js`), and the
 preview swaps them in: no request to the dev server, no reload. The editor renders from its
 own copy of the content, the media manifest and `images.json`, so the HTML is the server's
-(`test/preview-parity.test.mjs`). An item template or a source edited: the sections whose
+(`test/editor/preview-parity.test.mjs`). An item template or a source edited: the sections whose
 Lists use it are rendered again (`src/widgets/list/template-uses.js`).
 
 A **new local image** shows at once: the upload answers as soon as the file is in `media/`, and

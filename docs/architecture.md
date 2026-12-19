@@ -115,6 +115,9 @@ scripts/              ← this repo's own tooling, not the engine
 test/                 ← the tests (bun test); helpers/: svelte-plugin.mjs (Bun preload),
                         temp-dir.mjs (tempDir), test-layout.mjs, grid-helper.mjs,
                         load-ui.mjs, dom.mjs; fixtures/: site-a, site-b
+  render/, widgets/, client/, cli/, editor/ ← fast tests by asserted behaviour
+  browser/, slow/     ← *.browser.test.mjs and *.slow.test.mjs
+  tools/              ← tests of scripts/ and sandbox/
 sandbox/              ← editor UI mock builder at /sandbox/ (MOCKUP-PROTOCOL.md)
 index.html            ← the page shell (a site may keep its own), with <!--ssr-head--> / <!--ssr-body-->
 ```

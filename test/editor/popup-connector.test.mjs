@@ -1,0 +1,174 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  LEVEL_EPS,
+  STUB,
+  RING,
+  HANDLE_MIN,
+  HANDLE_MAX,
+  SAME_SIDE_EXTRA,
+  mid,
+  inside,
+  connect,
+  handleLength,
+  isStraight,
+  rectsOverlap,
+  pathFromPair,
+  connectorPath,
+} from '../../src/editor/svelte/controls/popup-connector.js';
+
+
+function box(left, top, w, h) {
+  return { left, top, right: left + w, bottom: top + h, width: w, height: h };
+}
+
+test('mid is the middle of a left or right edge, never top or bottom', () => {
+  const r = box(100, 40, 200, 50);
+  assert.deepEqual(mid(r, 'left'), { x: 100, y: 65 });
+  assert.deepEqual(mid(r, 'right'), { x: 300, y: 65 });
+});
+
+test('inside is true only when the point is within the box (1px inset on x)', () => {
+  const r = box(10, 10, 100, 40);
+  assert.equal(inside({ x: 50, y: 20 }, r), true);
+  assert.equal(inside({ x: 11, y: 20 }, r), false, 'left edge + 1 is not inside');
+  assert.equal(inside({ x: 109, y: 20 }, r), false, 'right edge - 1 is not inside');
+  assert.equal(inside({ x: 50, y: 10 }, r), false, 'top edge is not inside');
+  assert.equal(inside({ x: 50, y: 50 }, r), false, 'bottom edge is not inside');
+});
+
+test('a widget-like pair: facing sides (row left, header right); dy = 0 is a plain horizontal line', () => {
+  const row = box(512, 200, 280, 48);
+  const head = box(120, 200, 380, 48);
+  const pop = box(120, 200, 380, 400);
+  const bounds = box(0, 0, 1000, 800);
+  const pair = connect(row, head, pop, bounds);
+  assert.equal(pair.rs, 'left');
+  assert.equal(pair.hs, 'right');
+  const path = pathFromPair(pair);
+  assert.equal(path.straight, true);
+  assert.equal(path.p1, 512 - STUB);
+  assert.equal(path.e.x, 500 + RING);
+  assert.equal(path.p2, 500 + RING + STUB);
+  assert.equal(path.d, 'M512 224 H502');
+  assert.doesNotMatch(path.d, /C/, 'shared height: a plain horizontal line, no curve');
+});
+
+test('a tall vertical offset uses a cubic with horizontal tangents (an S, not a straight line)', () => {
+  const row = box(512, 200, 280, 56);
+  const head = box(120, 400, 380, 48);
+  const pop = box(120, 400, 380, 400);
+  const path = connectorPath(row, head, pop, box(0, 0, 1000, 800));
+  assert.equal(path.rs, 'left');
+  assert.equal(path.hs, 'right');
+  assert.equal(path.straight, false);
+  const k = handleLength(path.p1, path.p2, false);
+  assert.equal(k, HANDLE_MIN);
+  assert.equal(path.d, `M512 228 H510 C${510 - k} 228 ${504 + k} 424 504 424 H502`);
+  assert.match(path.d, /C/);
+});
+
+test('overlapping horizontally prefers a same-side pair (a C), unless it would bulge off the window', () => {
+  const row = box(500, 200, 280, 48);
+  const head = box(520, 400, 380, 48);
+  const pop = box(520, 400, 380, 400);
+  const roomy = connect(row, head, pop, box(0, 0, 1200, 800));
+  assert.equal(roomy.rs, 'left');
+  assert.equal(roomy.hs, 'left');
+  const tight = connect(row, head, pop, box(490, 0, 30, 800));
+  assert.notEqual(
+    tight.rs + '-' + tight.hs,
+    'left-left',
+    'a left bulge off a tight window is dropped',
+  );
+});
+
+test("a row under the pop-up attaches on the row's left, never the right", () => {
+  const row = box(8, 600, 384, 48);
+  const head = box(10, 400, 380, 48);
+  const pop = box(10, 400, 380, 420);
+  const bounds = box(0, 0, 400, 844);
+  const pair = connect(row, head, pop, bounds);
+  assert.ok(pair, 'a pair is still chosen');
+  assert.equal(pair.rs, 'left');
+  const path = pathFromPair(pair);
+  assert.equal(path.rs, 'left');
+  assert.equal(path.a.x, row.left);
+});
+
+test('an end hidden under the other box is not chosen when a visible pair exists', () => {
+  const row = box(200, 120, 200, 400);
+  const head = box(50, 110, 180, 40);
+  const pop = box(50, 100, 180, 80);
+  const pair = connect(row, head, pop, box(0, 0, 1000, 800));
+  assert.equal(inside(mid(head, 'right'), row), true);
+  assert.equal(inside(mid(row, 'left'), pop), false);
+  assert.ok(pair.score < 1e4, 'a visible pair wins over a hidden end');
+  assert.equal(pair.rs, 'left');
+  assert.notEqual(pair.hs, 'right');
+});
+
+test('handle length is clamp(|dx|/2, 32, 140), plus 48 for same-side before the clamp', () => {
+  assert.equal(handleLength(0, 20, false), HANDLE_MIN);
+  assert.equal(handleLength(0, 200, false), 100);
+  assert.equal(handleLength(0, 400, false), HANDLE_MAX);
+  assert.equal(handleLength(0, 20, true), 10 + SAME_SIDE_EXTRA);
+});
+
+test('straight only when dy is 0 (within 0.5px); a small non-zero dy is still a curve', () => {
+  assert.equal(LEVEL_EPS, 0.5);
+  assert.equal(isStraight(0, 0, 400, 0), true, 'exact same height');
+  assert.equal(isStraight(0, 100, 20, 100), true);
+  assert.equal(isStraight(0, 0, 400, 0.49), true, 'sub-pixel, still level');
+  assert.equal(isStraight(0, 0, 400, -0.49), true);
+  assert.equal(isStraight(0, 0, 400, 0.5), false);
+  assert.equal(isStraight(0, 0, 400, 1), false, '1px of dy is already a curve');
+  assert.equal(isStraight(0, 0, 20, 8), false, 'a short span with dy is still a curve');
+  assert.equal(isStraight(0, 0, 0, 16), false);
+  const level = pathFromPair({
+    a: { x: 200, y: 100 },
+    b: { x: 80, y: 100 },
+    rs: 'left',
+    hs: 'right',
+  });
+  assert.equal(level.straight, true);
+  assert.doesNotMatch(level.d, /C/);
+  assert.equal(level.d, 'M200 100 H82');
+  const slight = pathFromPair({
+    a: { x: 200, y: 100 },
+    b: { x: 80, y: 108 },
+    rs: 'left',
+    hs: 'right',
+  });
+  assert.equal(slight.straight, false, '8px of dy: a gentle curve, not a slanted segment');
+  assert.match(slight.d, /C/);
+  const curved = pathFromPair({
+    a: { x: 200, y: 100 },
+    b: { x: 80, y: 200 },
+    rs: 'left',
+    hs: 'right',
+  });
+  assert.equal(curved.straight, false);
+  assert.match(curved.d, /C/);
+});
+
+test('widget and section cards use the same geometry; only the attach box and colour differ', () => {
+  const src = box(512, 200, 280, 48);
+  const head = box(120, 216, 380, 48);
+  const pop = box(120, 216, 380, 400);
+  const bounds = box(0, 0, 1000, 800);
+  const a = connectorPath(src, head, pop, bounds);
+  const b = connectorPath({ ...src }, { ...head }, { ...pop }, bounds);
+  assert.deepEqual(a, b);
+  assert.equal(a.straight, false);
+  assert.match(a.d, /C/);
+});
+
+test('rectsOverlap is true only when the boxes share area', () => {
+  const a = box(0, 0, 100, 50);
+  assert.equal(rectsOverlap(a, box(90, 40, 20, 20)), true);
+  assert.equal(rectsOverlap(a, box(100, 0, 20, 20)), false, 'sharing an edge is not an overlap');
+  assert.equal(rectsOverlap(a, box(0, 60, 20, 20)), false);
+  assert.equal(rectsOverlap(a, null), false);
+});
+

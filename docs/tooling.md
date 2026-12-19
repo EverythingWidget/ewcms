@@ -17,7 +17,9 @@ make Sass load its browser build in the next. `bunfig.toml` preloads
 `test/helpers/svelte-plugin.mjs`, which compiles the editor's `*.svelte.js` runes modules and
 reads `x.scss?raw` as text, as Vite does. Shared test helpers live in `test/helpers/`
 (`test-layout.mjs`, `grid-helper.mjs`, `load-ui.mjs`, `temp-dir.mjs`, `dom.mjs`).
-One file: `bun test test/foo.test.mjs`.
+One file: `bun test test/render/foo.test.mjs`.
+Fast tests sit in `test/{render,widgets,client,cli,editor}/` by the behaviour they assert.
+`*.browser.test.mjs` files live in `test/browser/`; `*.slow.test.mjs` files live in `test/slow/`.
 `bun run test:quiet` is the same run showing only failures and the totals (agents use it).
 `bun run test` leaves out `test/tools/` (tests of our own tools: mock, shot and editor:shot), the slow tests (`*.slow.test.mjs`) and the browser tests (`*.browser.test.mjs`, see below). `bun run test:tools` runs the tool tests, `bun run test:slow` every slow test, `bun run test:browser` every browser test. The pre-push hook runs the ones the push needs (see "Pre-push hook").
 
@@ -35,7 +37,7 @@ One file: `bun test test/foo.test.mjs`.
 - **Temp folders:** a test that needs a folder makes it with `tempDir(prefix)` from
   `test/helpers/temp-dir.mjs`, never with `fs.mkdtempSync` itself. The folders a test file
   makes are removed when that file is done, also under `--parallel`
-  (`test/temp-cleanup.slow.test.mjs`).
+  (`test/slow/temp-cleanup.slow.test.mjs`).
 
 ## Linting
 
@@ -59,7 +61,7 @@ One file: `bun test test/foo.test.mjs`.
 **Pre-push hook:** `.githooks/pre-push` runs `bun run lint && bun run test` before every
 `git push`. `bun install` turns it on (`postinstall`: `scripts/hooks.mjs` sets
 `git config core.hooksPath .githooks`, only in a git checkout of ewcms itself).
-Don't run the full suite yourself: the pre-push hook runs it. While working, run only the related test files (`bun test test/foo.test.mjs`). If the push fails on a test, rerun only that file, fix it or confirm it's a flake, then push again.
+Don't run the full suite yourself: the pre-push hook runs it. While working, run only the related test files (`bun test test/render/foo.test.mjs`). If the push fails on a test, rerun only that file, fix it or confirm it's a flake, then push again.
 
 Pushing runs the fast tests, then only the slow, browser and tool tests the push needs. A test that starts a real program (git, a build, a server, bun) is a slow test, named `*.slow.test.mjs`; a browser test is `*.browser.test.mjs`. Both start with one line naming the app files or folders they check (a folder ends in `/`): `// covers: src/editor/server/publish.mjs, src/cli/`. `scripts/tests-for-push.mjs` reads the pushed changes and runs, one file at a time, every slow or browser test whose covers line matches a changed file, and every one that changed itself. `test/tools` runs when the push changes `scripts/`, `sandbox/` or `bin/`. A test with no covers line is a fast test and always runs. A test that starts checking a new file adds it to its covers line. `bun run test:slow` and `bun run test:browser` run every slow or browser test on demand. A behaviour gets a browser test only when no fast test (linkedom or pure functions) can check it, meaning it truly needs real layout, real focus or selection, or the real browser; this holds for a new case in an existing browser file too. A new browser test or case needs Eeliya's OK.
 
