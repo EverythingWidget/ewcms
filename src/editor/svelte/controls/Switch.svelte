@@ -29,11 +29,11 @@
     flex: none;
     appearance: none;
     margin: 0;
-    width: var(--size-control);
-    height: 20px;
+    width: 30px;
+    height: 16px;
     border-radius: var(--radius-pill);
     cursor: pointer;
-    background: radial-gradient(circle, var(--c-text-quiet) 6px, transparent 7px) 0 0 / 20px 20px
+    background: radial-gradient(circle, var(--c-text-quiet) 5px, transparent 6px) 0 0 / 16px 16px
       no-repeat var(--c-switch);
     box-shadow: inset 0 0 0 1px var(--c-switch-line);
     transition:
@@ -42,8 +42,8 @@
   }
 
   :global(.switch:checked) {
-    background-image: radial-gradient(circle, var(--c-bg) 6px, transparent 7px);
-    background-position: 12px 0;
+    background-image: radial-gradient(circle, var(--c-bg) 5px, transparent 6px);
+    background-position: 14px 0;
     background-color: var(--c-text);
     box-shadow: none;
   }
