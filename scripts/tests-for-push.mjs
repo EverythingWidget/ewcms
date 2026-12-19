@@ -75,13 +75,32 @@ export function testsFor(changed, tests, tools) {
   return run.sort();
 }
 
-/** Reads the test files of a checkout (test/*.test.mjs and test/tools/*.test.mjs). */
+const posix = (p) => p.split('\\').join('/');
+
+function walkTestFiles(root, dir) {
+  const abs = path.join(root, dir);
+  if (!existsSync(abs)) return [];
+  const out = [];
+  const walk = (rel) => {
+    for (const ent of readdirSync(path.join(root, rel), { withFileTypes: true })) {
+      const child = `${rel}/${ent.name}`;
+      if (ent.isDirectory()) walk(child);
+      else if (ent.isFile() && ent.name.endsWith('.test.mjs')) out.push(posix(child));
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+/** Reads the test files of a checkout (every test tree *.test.mjs; tools from test/tools, including nested). */
 export function readTests(root = repo) {
-  const list = (dir) =>
-    (existsSync(path.join(root, dir)) ? readdirSync(path.join(root, dir)) : []).filter((n) => n.endsWith('.test.mjs')).map((n) => `${dir}/${n}`);
   const tests = {};
-  for (const file of list('test')) tests[file] = readFileSync(path.join(root, file), 'utf8');
-  return { tests, tools: list('test/tools') };
+  const tools = [];
+  for (const file of walkTestFiles(root, 'test')) {
+    if (file.startsWith('test/tools/')) tools.push(file);
+    else tests[file] = readFileSync(path.join(root, file), 'utf8');
+  }
+  return { tests, tools };
 }
 
 if (import.meta.main) {
