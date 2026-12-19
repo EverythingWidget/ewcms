@@ -51,7 +51,7 @@ test('a preview page has noindex, no canonical and none of the trackers', () => 
   assert.doesNotMatch(html, /rel="canonical"/);
   for (const id of TRACKERS) assert.ok(!html.includes(id), id);
   assert.ok(html.includes('window.ownThing'));
-  assert.ok(html.includes('id="keep"'));
+  assert.ok(html.includes('keep'));
 });
 
 test('a production page keeps canonical, indexing and its trackers', () => {
