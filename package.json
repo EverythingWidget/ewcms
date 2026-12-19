@@ -45,6 +45,7 @@
     "editor:shot": "bun scripts/editor-shot.mjs",
     "shot:clean": "bun scripts/shot-clean.mjs",
     "update:font-catalog": "bun scripts/update-font-catalog.mjs",
+    "ticket:status": "bun scripts/ticket-status.mjs",
     "preversion": "bun run update:font-catalog",
     "prerelease": "bun run update:font-catalog"
   },
