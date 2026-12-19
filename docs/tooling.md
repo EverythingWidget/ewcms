@@ -95,7 +95,7 @@ exits non-zero and saves no PNG.
 
 ```bash
 bun run mock -- <name> [--bare] [--width N] [--out file.png] [--variant name] [--scrollbars] [--dpr N] [--keep-profile]
-bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h] [--keep-profile]
+bun run editor:shot -- <url?edit> [--serve [root]] [--out file.png] [--width N] [--height N] [--dpr 1] [--click "<selector>"]... [--js "<expr>"]... [--preview-click "<widget id | selector>"]... [--preview-dblclick "<widget id | selector>"]... [--crop x,y,w,h] [--keep-profile]
 bun run shot:clean
 ```
 
@@ -106,7 +106,9 @@ bun run shot:clean
   (widget id, section id or selector); in Edit mode a double-click on a widget opens its popup.
   Open the screen by its `at` URL (the "Screens and URLs" table in `docs/building-blocks.md`); never
   `--click` to reach a screen, and no probe scripts. `--crop x,y,w,h` (CSS px of the viewport)
-  keeps only that rectangle; a crop outside the viewport exits non-zero.
+  keeps only that rectangle; a crop outside the viewport exits non-zero. `--serve [root]` starts
+  `ewcms dev` for that root (default `test/fixtures/site-b`) on a free port, shoots paths such as
+  `/?edit` against it for every `--then` shot, and always stops it afterwards; full URLs are refused.
 - DPR 1 unless `--dpr`.
 
 **Chrome profile.** Every shot gives Chrome a profile folder of its own. A one-off shot removes
@@ -121,3 +123,4 @@ Editor UI mockups are made in the mock sandbox (`sandbox/`, served by `bun run m
 port 5199). Follow [sandbox/MOCKUP-PROTOCOL.md](../sandbox/MOCKUP-PROTOCOL.md): one sheet with
 all likely variants, fixed mock data, kit helpers from `sandbox/kit/`. Mocks
 (`sandbox/mocks/<name>.svelte`) are git-ignored; never commit them.
+
