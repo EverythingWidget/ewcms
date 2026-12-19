@@ -1,7 +1,7 @@
 import { gsap, reducedMotion } from './lib/env.js';
 import { transitions } from './anim/engine.js';
 import { normalizeCurtain, curtainPlan, curtainForMode, pageMode } from './anim/curtain.js';
-import { closeMenus } from './ui/menu.js';
+import { closeMenus } from './modules/menu.js';
 import { scrollToTop } from './scroll.js';
 import { finalUrl } from './lib/final-url.js';
 import { crossesLanguage } from './lib/language.js';

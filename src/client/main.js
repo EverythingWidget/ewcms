@@ -10,10 +10,10 @@ import {
 } from './anim/engine.js';
 import { flags } from './anim/flags.js';
 import { initRouter, navigate, replayCurtain, setPageCurtains } from './router.js';
-import { initMenu, updateActiveNav } from './ui/menu.js';
+import { initMenu, updateActiveNav } from './modules/menu.js';
 import { applyAccent } from './theme.js';
 import { applyPalette } from './palette.js';
-import { imageFade } from './modules/misc.js';
+import { imageFade } from './modules/image-fade.js';
 import { contactForms } from './modules/form.js';
 import { watchRows } from './modules/rows.js';
 import { anchors } from './modules/anchors.js';

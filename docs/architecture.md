@@ -96,7 +96,7 @@ src/widgets/          ← the widget registry (index.js) and one folder per buil
 src/client/           ← browser code
   main.js, router.js  ← boot; SPA navigation over the prerendered HTML
   anim/               ← the animation engine, its types, the curtain
-  modules/            ← rows (real rows, --cell), fit (text fit), navbar, anchors, form
+  modules/            ← rows (real rows, --cell), fit (text fit), navbar, anchors, form, menu, image fade
   styles/             ← SCSS: the core and the chrome; main.scss bundles them with the widgets' styles and the theme
 src/editor/           ← the visual editor app (?edit), dev server only
   store.js, main.js   ← content copies, dirty state, undo/redo; the controller
