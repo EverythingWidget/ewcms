@@ -644,7 +644,7 @@ test(
     fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
     const dev = spawn(
       'bun',
-      [path.join(root, 'bin/ewcms.mjs'), 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto'],
+      [path.join(root, 'bin/ewcms.mjs'), 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto', '--yes'],
       { cwd: tmp, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, NO_COLOR: '1' } }, // Vite colours the Local URL even when stdout is a pipe.
     );
     devServers.add(dev.pid);
@@ -710,7 +710,7 @@ test(
     assert.ok(holder, 'the test holds 5300');
     const dev = spawn(
       'bun',
-      ['bin/ewcms.mjs', 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto'],
+      ['bin/ewcms.mjs', 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto', '--yes'],
       {
         cwd: root,
         stdio: ['ignore', 'pipe', 'pipe'],
