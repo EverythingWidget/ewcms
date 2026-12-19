@@ -5,6 +5,10 @@
 @use 'backdrop';
 @use 'layout';
 @use 'text';
+@use '../../widgets/button/style' as button-widget;
+@use '../../widgets/divider/style' as divider-widget;
+@use '../../widgets/text/style' as text-widget;
+@use '../../widgets/social-icons/style' as social-icons-widget;
 @use '../../widgets/list/style' as list-widget;
 @use 'glass';
 @use 'chrome';

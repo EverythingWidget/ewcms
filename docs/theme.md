@@ -20,8 +20,10 @@ site's tokens miss any of the default site's before `// @optional`.
 The files reach `main.scss` through the `site-layer` alias (`.generated/theme-layers`: a stub
 per file, the site's or empty: Sass has no optional `@use`). The engine's styles read the
 tokens: the core (`src/client/styles`: the grid, breakpoints, text styles, base, backdrop,
-layout), the engine's UI (`_glass.scss`, `_chrome.scss`: header, phone menu, curtain, footer)
-and each built-in widget's look next to it (`src/widgets/<type>/style.scss`).
+layout), the engine's UI (`_glass.scss`, `_chrome.scss`: header, phone menu, curtain, footer;
+shared `.btn` for Button, Form and the header CTA) and each built-in widget's look next to it
+(`src/widgets/<type>/style.scss`; Map and Video use `src/widgets/embed/style.scss`).
+Section-divider chrome stays in `_layout.scss`.
 
 The editor has its own tokens and fonts (`src/editor/styles/_tokens.scss`, `_fonts.scss`,
 `src/editor/fonts`): it never reads the site's theme.
