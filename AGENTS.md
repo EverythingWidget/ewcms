@@ -1,5 +1,6 @@
 # ewcms: working notes
 
+- Builder routing and ticket style: [#199](https://github.com/EverythingWidget/ewcms/issues/199) is the canonical policy; read it before building or writing tickets.
 - Svelte 5 runes only: `$state`, `$derived`, `$effect`, `$props`; no `export let`, no `$:`. Runes files are `*.svelte.js`.
 - Comments in `src/` and `test/` stay at about 1% of non-blank lines or lower (`test/comment-cap.test.mjs`). No narrative comments, no JSDoc that restates types or names, no section banners, no `#N` ticket-history notes. Make the code self-documenting. Keep only rare non-obvious why notes (browser or CSS quirks, security or order invariants, external format constraints) and required directives (`eslint-disable`, `/* global */`, `// covers:`).
 - Bun runs everything (CLI, dev server, scripts, tests). Install with `bun install`.

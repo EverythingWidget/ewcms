@@ -1,5 +1,7 @@
 # Agent guide: build a site by editing the JSON
 
+> Builder routing and ticket style: [#199](https://github.com/EverythingWidget/ewcms/issues/199) is the canonical policy; read it before building or writing tickets.
+
 Agents build and change an ewcms site by writing its content JSON files directly.
 Eeliya fixes details in the editor afterwards. The JSON is the source of truth, and
 `ewcms check` refuses content that breaks the rules. When the dev server runs, the editor
