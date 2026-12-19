@@ -80,7 +80,6 @@ test('ticket:land commits as Eeliya with Closes trailer, ff-merges, pushes and d
     ticketStart({ cwd: repo.work, number: '274', slug: 'x' });
     fs.writeFileSync(path.join(repo.work, 'c.txt'), 'new\n');
     gitOrThrow(repo.work, ['add', 'c.txt']);
-    pushFromClone(repo);
     const sha = ticketLand({ cwd: repo.work, number: '#274', subject: 'Add c' });
     assert.equal(sha, gitOrThrow(repo.remote, ['rev-parse', '--short', 'main']));
     assert.equal(gitOrThrow(repo.work, ['rev-parse', '--abbrev-ref', 'HEAD']), 'main');

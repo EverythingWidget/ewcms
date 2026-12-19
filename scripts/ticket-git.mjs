@@ -6,8 +6,16 @@ export function parseIssueNumber(value, usage) {
   return Number(match[1]);
 }
 
+const repoScopedGitVariables = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY'];
+
+function envForCwd() {
+  const env = { ...process.env };
+  for (const name of repoScopedGitVariables) delete env[name];
+  return env;
+}
+
 export function git(cwd, args) {
-  const result = spawnSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const result = spawnSync('git', args, { cwd, env: envForCwd(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (result.error) throw result.error;
   return { ok: result.status === 0, stdout: (result.stdout ?? '').trim(), stderr: (result.stderr ?? '').trim() };
 }
