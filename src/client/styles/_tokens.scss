@@ -10,9 +10,10 @@ $z-preview: 30;
 $z-viewtoggle: 40;
 $z-mmenu: 45;
 $z-header: 50;
-$z-consent: 60;
 $z-curtain: 80;
 $z-skip: 200;
+$z-system: 100000;
+$z-consent: $z-system;
 
 :root {
   --cols: 120;

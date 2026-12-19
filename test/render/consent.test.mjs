@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
+import { fileURLToPath } from 'node:url';
 
 import {
   customCodeMeta,
@@ -404,3 +405,34 @@ test('a Dutch site uses Dutch banner labels and Cookie settings; cookieBannerTex
   assert.match(override, />Kies zelf\.</);
   assert.match(override, />Accepteren</);
 });
+
+
+function consentRule(css, selector, media) {
+  const scope = media ? css.slice(css.indexOf(media)) : css;
+  const start = scope.indexOf(selector + ' {');
+  return start < 0 ? '' : scope.slice(start, scope.indexOf('}', start));
+}
+
+const consentCss = (await import('sass')).compile(
+  fileURLToPath(new URL('../../src/client/styles/_consent.scss', import.meta.url)),
+).css;
+const MOBILE = '@media (width < 600px)';
+
+test('mobile pill column keeps the banner text at its natural height', () => {
+  const mobileText = consentRule(consentCss, '.consent--pill .consent__text', MOBILE);
+  assert.match(mobileText, /flex: 0 0 auto/);
+  assert.ok(consentCss.indexOf(MOBILE) > consentCss.indexOf('.consent__text {'));
+});
+
+test('consent banner sits above page chrome and third-party widgets without !important', () => {
+  const zIndex = Number(consentRule(consentCss, '.consent').match(/z-index: (\d+)/)[1]);
+  assert.ok(zIndex >= 100000);
+  assert.doesNotMatch(consentRule(consentCss, '.consent'), /!important/);
+});
+
+test('pill banner renders both Accept and Decline controls', () => {
+  const doc = page(consentMarkup({ cookieBanner: true, cookieBannerStyle: 'pill' }, { editable: false }));
+  assert.ok(doc.querySelector('.consent--pill .consent__accept'));
+  assert.ok(doc.querySelector('.consent--pill .consent__decline'));
+});
+
