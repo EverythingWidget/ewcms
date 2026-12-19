@@ -43,7 +43,10 @@
     "mock:push": "bun scripts/mock-push.mjs",
     "mock:copy": "bun scripts/mock-copy.mjs",
     "editor:shot": "bun scripts/editor-shot.mjs",
-    "shot:clean": "bun scripts/shot-clean.mjs"
+    "shot:clean": "bun scripts/shot-clean.mjs",
+    "update:font-catalog": "bun scripts/update-font-catalog.mjs",
+    "preversion": "bun run update:font-catalog",
+    "prerelease": "bun run update:font-catalog"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

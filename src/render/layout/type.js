@@ -1,6 +1,7 @@
 import { isObject } from '../is.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import { TEXT_STYLES } from './text-styles.js';
+import googleFontsCatalog from './google-fonts-catalog.json' with { type: 'json' };
 
 export { TEXT_STYLES };
 
@@ -214,6 +215,20 @@ function checkLook(k, key, v) {
 
 export const FAMILY_NAME = /^[\w][\w .'-]*$/;
 
+const GOOGLE_FONTS = new Map(googleFontsCatalog.map((family) => [family.toLowerCase(), family]));
+
+export function normalizeGoogleFont(name) {
+  return typeof name === 'string' ? GOOGLE_FONTS.get(name.trim().toLowerCase()) : undefined;
+}
+
+export function googleFontError(name) {
+  const canonical = normalizeGoogleFont(name);
+  if (!canonical)
+    return `"${String(name).trim()}" is not a Google Fonts family (check the spelling on fonts.google.com)`;
+  if (canonical !== name.trim()) return `"${name.trim()}" should be written "${canonical}"`;
+  return '';
+}
+
 function checkFamilies(list) {
   if (!Array.isArray(list))
     return ['typography.families must be a list of { family, weights }'];
@@ -228,6 +243,7 @@ function checkFamilies(list) {
       if (key !== 'family' && key !== 'weights') out.push(`${at}: unknown key "${key}"`);
     if (typeof item.family !== 'string' || !FAMILY_NAME.test(item.family.trim()))
       out.push(`${at}.family must be a Google Fonts family name`);
+    else if (googleFontError(item.family)) out.push(`${at}.family: ${googleFontError(item.family)}`);
     if (
       !Array.isArray(item.weights) ||
       !item.weights.length ||

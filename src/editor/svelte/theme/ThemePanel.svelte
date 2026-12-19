@@ -15,6 +15,7 @@
   import { ui } from '../state/ui.svelte.js';
   import { THEME } from '../../../render/content/files.js';
   import Hint from '../controls/Hint.svelte';
+  import { googleFontError, normalizeGoogleFont } from '../../../render/layout/type.js';
   import {
     TYPE_CASES,
     TYPE_FONT_OF,
@@ -82,6 +83,7 @@
       : [],
   );
   let newFamily = $state('');
+  let newFamilyError = $state('');
   let newWeights = $state('');
 
   function saveFamilies(next) {
@@ -115,9 +117,15 @@
       ),
     ].sort((a, b) => a - b);
   function addFamily() {
-    const family = newFamily.trim();
+    const typed = newFamily.trim();
     const weights = parseWeights(newWeights);
-    if (!family || !weights.length) return;
+    if (!typed || !weights.length) return;
+    const family = normalizeGoogleFont(typed);
+    if (!family) {
+      newFamilyError = googleFontError(typed);
+      return;
+    }
+    newFamilyError = '';
     const next = structuredClone($state.snapshot(families));
     const at = next.findIndex((f) => f.family === family);
     if (at >= 0)
@@ -408,7 +416,11 @@
                 label="Family"
                 placeholder="Montserrat"
                 value={newFamily}
-                onvalue={(value) => (newFamily = typeof value === 'string' ? value : '')}
+                error={newFamilyError}
+                onvalue={(value) => {
+                  newFamily = typeof value === 'string' ? value : '';
+                  newFamilyError = '';
+                }}
               />
               <Field
                 label="Weights"
