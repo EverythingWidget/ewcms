@@ -16,11 +16,8 @@ import { resolveForm } from '../../src/editor/forms/resolve.js';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const doc = readFileSync(path.join(root, 'docs/editor.md'), 'utf8');
-const section = doc.slice(
-  doc.indexOf('## Screens and URLs'),
-  doc.indexOf('## How text maps to JSON'),
-);
+const doc = readFileSync(path.join(root, 'docs/building-blocks.md'), 'utf8');
+const section = doc.slice(doc.indexOf('## Screens and URLs'));
 const rows = section
   .split('\n')
   .filter((l) => l.startsWith('| ') && !l.startsWith('| Screen'))

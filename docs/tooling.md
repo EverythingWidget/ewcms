@@ -104,7 +104,7 @@ bun run shot:clean
 - `bun run editor:shot` shoots the real editor; after each `--click` / `--js` step it waits for
   the ready flag again. `--preview-click` / `--preview-dblclick` click inside the preview iframe
   (widget id, section id or selector); in Edit mode a double-click on a widget opens its popup.
-  Open the screen by its `at` URL (the "Screens and URLs" table in `docs/editor.md`); never
+  Open the screen by its `at` URL (the "Screens and URLs" table in `docs/building-blocks.md`); never
   `--click` to reach a screen, and no probe scripts. `--crop x,y,w,h` (CSS px of the viewport)
   keeps only that rectangle; a crop outside the viewport exits non-zero.
 - DPR 1 unless `--dpr`.

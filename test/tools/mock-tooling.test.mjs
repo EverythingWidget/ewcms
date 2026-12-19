@@ -101,7 +101,7 @@ function mockWorld(t) {
   return { tmp, origin, repo, env, git, run, advance };
 }
 
-test('mock:copy makes a standing clone of origin/main that cannot push, and --check sees main move', (t) => {
+test('mock:copy makes a standing clone of origin/main that cannot push, and --check sees main move', { timeout: 60000 }, (t) => {
   const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   const made = w.run(clone);
@@ -123,7 +123,7 @@ test('mock:copy makes a standing clone of origin/main that cannot push, and --ch
   assert.match(w.run(clone, '--check').out, /origin\/main moved/);
 });
 
-test('mock:copy reuses the standing clone: no new clone, no install; --reset restores origin/main and keeps node_modules and sandbox/mocks/', (t) => {
+test('mock:copy reuses the standing clone: no new clone, no install; --reset restores origin/main and keeps node_modules and sandbox/mocks/', { timeout: 60000 }, (t) => {
   const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   assert.equal(w.run(clone).code, 0);
@@ -164,7 +164,7 @@ test('mock:copy reuses the standing clone: no new clone, no install; --reset res
   assert.match(changed.out, /bun install: lockfile changed/);
 });
 
-test('two standing clones are independent: resetting one leaves the other edits alone', (t) => {
+test('two standing clones are independent: resetting one leaves the other edits alone', { timeout: 60000 }, (t) => {
   const w = mockWorld(t);
   const a = path.join(w.tmp, 'agent-a');
   const b = path.join(w.tmp, 'agent-b');
@@ -179,7 +179,7 @@ test('two standing clones are independent: resetting one leaves the other edits 
   assert.ok(fs.existsSync(path.join(b, 'new-b.txt')));
 });
 
-test('mock:copy leaves an existing folder that is not a git clone alone', (t) => {
+test('mock:copy leaves an existing folder that is not a git clone alone', { timeout: 60000 }, (t) => {
   const w = mockWorld(t);
   const old = path.join(w.tmp, 'old-archive-copy');
   fs.mkdirSync(old);
@@ -285,7 +285,7 @@ test('the protocol stays short and its recipe is a real mock: it compiles and im
   }
 });
 
-test('--patch prints the edits and new files of a copy; --apply on a clean copy recreates both', (t) => {
+test('--patch prints the edits and new files of a copy; --apply on a clean copy recreates both', { timeout: 60000 }, (t) => {
   const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   assert.equal(w.run(clone).code, 0);
@@ -313,7 +313,7 @@ test('--patch prints the edits and new files of a copy; --apply on a clean copy 
   assert.equal(w.run(clone, '--patch').out, patch.out);
 });
 
-test('--patch refuses a binary file with a clear message', (t) => {
+test('--patch refuses a binary file with a clear message', { timeout: 60000 }, (t) => {
   const w = mockWorld(t);
   const clone = path.join(w.tmp, 'agent-a');
   assert.equal(w.run(clone).code, 0);

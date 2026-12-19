@@ -1,9 +1,28 @@
 # Editor building blocks
 
-Looks, spacing, wording and the places that still do one thing several ways: [editor-style-guide.md](editor-style-guide.md).
-
 For each UI job in the editor (`src/editor/svelte`) there is **one** component. Use it; do not write
 the markup again.
+
+## Visual rules
+
+Token values live in `src/editor/styles/_tokens.scss`. Hex, rgb()/hsl() and px font sizes
+appear only there (`local/no-raw-tokens`). Sizes and gaps are multiples of 4px
+(`local/grid-4px`). Text colours are solid (`local/no-alpha-text-color`). Rules that code
+and stylelint do not already hold:
+
+- **Nothing jumps.** A hint, marker or dot that appears must not push anything. Reserve its
+  room (hidden while off), or open it from height 0 (`ErrorRow`).
+- **Calm, dark, quiet chrome.** Parts are told apart by shade, not lines. Surfaces are solid,
+  never translucent or blurred.
+- **No storage paths in the chrome** (`content/…`, `media/…`). Use `editorName` /
+  `imageName`.
+- **Words.** Labels and headings are sentence case in the markup; CSS applies uppercase.
+  `›` between steps (`Site settings › SEO`). `…` for progress and "opens more".
+- **Icons.** Font Awesome 6, `fa-solid` only. An icon-only button needs `aria-label`.
+- **Delete confirm.** Cancel, then the danger Delete, focus on Cancel. An undoable delete
+  uses an undo toast; a confirm is only for a delete that cannot be undone or that affects
+  other pages or URLs.
+- **Unsaved.** The 6px amber dot after a label or title; its room is always kept.
 
 **The rules**
 
@@ -295,9 +314,53 @@ component for each way it is drawn:
   (`PopupConnector`).
 - **`dialog`**: a window that blocks the editor: the dialog stack and `Dialog` (see above).
 
-`inline`, `popup` and `dialog` are not URL params; `form` in the URL is the open form. Which form
-is which is in "Editor forms" in [editor.md](editor.md).
+`inline`, `popup` and `dialog` are not URL params; `form` in the URL is the open form. The
+Screens and URLs table below names each screen's URL.
 
 ## Glossary
 
 Theme: the site's whole look. Palette: its 5 colors. Roles: the 11 jobs a color does. Role colors: one mapping of the 11 roles to colors; the site and each section or header pick one. Embed frame: the one lazy iframe that Map, Video and Embed share. Synced section: one section shown on many pages (content/en/synced/), a locked Card on a page, edited in its own view; Add section uses WidgetsDialog (title, crumb, hint, `thumbs: false`).
+
+## Screens and URLs
+
+One row per screen or dialog: its name as the editor labels it, the URL that opens it (after the
+page path, e.g. `/about/?edit&at=page&form=pag-lyos/motion`), and its main component files. Open a screen by
+its URL; `--click` in `editor:shot` is only for things with no URL (a popup, a button). The rows
+were checked against the running editor on `test/fixtures/site-b`, except the item template and
+synced section editors: that fixture has no templates or synced sections.
+
+| Screen (UI label) | URL (after `/<page>/?edit`) | Main files |
+|---|---|---|
+| Areas list | (none) | `src/editor/areas.js`, `src/editor/svelte/shell/AreaList.svelte` |
+| Pages list | `&at=pages` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/content/PagesList.svelte`, `src/editor/svelte/content/PageRow.svelte` |
+| Page › Sections | `&at=page` | `src/editor/svelte/content/PageHead.svelte`, `src/editor/svelte/sections/SectionToolbar.svelte`, `src/editor/svelte/sections/SectionsList.svelte`, `src/editor/svelte/sections/SectionCard.svelte`, `src/editor/svelte/widgets/WidgetRow.svelte` |
+| Page › Page motion | `&at=page&form=pag-lyos/motion` | `src/editor/svelte/content/PageMotionPanel.svelte` |
+| Page › Style | `&at=page&form=pag-lyos/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
+| Header › Menu / Elements / Style | `&at=header&form=header/menu`, `&at=header&form=header/elements`, `&at=header&form=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
+| Footer | `&at=footer` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/sections/SectionsList.svelte` |
+| Theme (a main menu heading, not a screen: `theme` alone opens the Areas list) | none | `src/editor/svelte/theme/ThemePanel.svelte` |
+| Color | `&at=theme&form=color` | `src/editor/forms/color.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
+| Typography | `&at=theme&form=typography` | `src/editor/forms/typography.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte` |
+| Layout | `&at=theme&form=layout` | `src/editor/forms/layout.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte` |
+| Typography › Preview | path `/__type/?edit&at=theme&form=typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
+| Templates | `&at=templates` | `src/editor/svelte/templates/TemplatesPanel.svelte`, `src/editor/svelte/content/PagesList.svelte` |
+| Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/templates/TemplatePanel.svelte`, `src/editor/svelte/templates/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |
+| Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/content/ContentPanel.svelte`, `src/render/synced-preview.js` |
+| Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/svelte/animations/MotionSettings.svelte`, `src/editor/svelte/animations/EntranceCard.svelte` |
+| Animations › library animation | `&at=animations&form=animation/fade-up` (`animation/<name>`; old `&at=animations/<name>` links still open it) | `src/editor/forms/animation.form.schema.json`, `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
+| Site settings dialog | `&form=site-settings/general`, `&form=site-settings/<tab>` (tabs `general`, `seo`, `forms`, `redirects`, `images`, `cookies`, `custom-code`; it opens over the place, so `at` stays the place under it; old `&at=site-settings` links still open it) | `src/editor/forms/site-settings.form.schema.json`, `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
+| Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
+| Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |
+| Sources › item, › property | `&at=sources&form=source/<source>/items/<item>`, `&at=sources&form=source/<source>/items/<item>/<property>` (old `source/<source>/<item>` and `sources/…` links still open the item) | `src/editor/svelte/dialogs/SourcesDialog.svelte` |
+| Sources › Properties tab | `&at=sources&form=source/<source>/properties`; New source has no URL (transient, in Sources and in the source picker) | `src/editor/svelte/sources/SourceProperties.svelte`, `src/editor/svelte/sources/NewSourceForm.svelte` |
+| About dialog | `&form=about` (old `&dialog=about` links still open it) | `src/editor/svelte/dialogs/AboutDialog.svelte` |
+| Page settings | `&at=page&form=pag-lyos` (any page's id; old `&dialog=page-settings` links open the page in the path's) | `src/editor/svelte/dialogs/PageSettingsDialog.svelte` |
+| Your new site (first run) | opens by itself on a site with no name (`default-site`) | `src/editor/svelte/dialogs/FirstRunDialog.svelte` |
+| Publish to GitHub | `&form=publish` | `src/editor/svelte/dialogs/PublishDialog.svelte`, `src/editor/svelte/dialogs/PubFiles.svelte` |
+| Widget types (Add widget), Preview item | `&dialog=widgets`, `&dialog=preview` stay in the URL while open, but a link does not reopen them; open them by their action | `src/editor/svelte/dialogs/WidgetsDialog.svelte`, `src/editor/svelte/dialogs/PreviewDialog.svelte` |
+| Add page | `&form=add-page` | `src/editor/svelte/dialogs/AddPageDialog.svelte` |
+| Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/dialogs/MakeSyncedDialog.svelte`, `src/editor/svelte/dialogs/ItemDialog.svelte`, `src/editor/svelte/dialogs/SaveFailedDialog.svelte`, `src/editor/svelte/dialogs/UnsavedEditsDialog.svelte` |
+| Widget popup (Content / Layout) | no URL yet; `--preview-dblclick <widget id>` in Edit mode | `src/editor/svelte/widgets/WidgetPopup.svelte`, `src/editor/svelte/widgets/WidgetInspector.svelte`, `src/editor/svelte/widgets/WidgetLayout.svelte` |
+| Section popup (Layout / Style) | no URL yet | `src/editor/svelte/sections/SectionPopup.svelte`, `src/editor/svelte/sections/SectionSettings.svelte`, `src/editor/svelte/sections/SectionStyle.svelte` |
+| Phone preview | no URL yet (not in #89) | `src/editor/svelte/shell/App.svelte` |
+| History | disabled (Coming soon) | none |

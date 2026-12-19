@@ -5,8 +5,6 @@ Eeliya fixes details in the editor afterwards. The JSON is the source of truth, 
 `ewcms check` refuses content that breaks the rules. When the dev server runs, the editor
 picks up changes made on disk.
 
-This guide is short on purpose. Each section links to the reference doc for details.
-
 ## The one rule
 
 **Run `ewcms check --no-lint` after every change, and fix every problem before you stop.**
@@ -38,7 +36,7 @@ A second language is another folder, `content/en/` beside `content/nl/`, and `"l
 ["nl", "en"]` in `site.json` (`lang` is one of them). The same page file name in both folders
 is one page. URLs of the other language start with `/en/`. Texts (site name and SEO, menu
 labels, footer, page copy) live in that language's folder; the shared files hold the
-structure. [pages-and-urls.md](pages-and-urls.md#languages).
+structure.
 
 ## After the check: build and read the warnings
 
@@ -52,35 +50,36 @@ A site is its own folder. Only these parts are yours to edit:
 
 | Path                                             | What                                                                |
 | ------------------------------------------------ | ------------------------------------------------------------------- |
-| `content/site.json`                              | URL, default language, `languages`, `customCode` ([custom-code.md](custom-code.md)). No text |
-| `content/<lang>/site.json`                       | that language's name and SEO texts                                  |
+| `content/site.json`                              | URL, default language, `languages`, `customCode`, `forms`, `cookieBanner`, `mediaUrl`, `robots`, `social`. No text |
+| `content/<lang>/site.json`                       | that language's name, SEO texts, `cookieBannerText`                 |
 | `content/theme.json`                             | theme values: palette, colors, typography, layout; `roleColors`, `roleColorsName` ([COLORS.md](COLORS.md)) |
-| `content/header.json`                            | the menu's structure: item ids, links, `logo`, `cta` ([menu-and-footer.md](menu-and-footer.md)) |
+| `content/header.json`                            | the menu's structure: item ids, links, `logo`, `cta`                |
 | `content/<lang>/header.json`                     | that language's menu labels, by item id, and the CTA label          |
 | `content/<lang>/footer.json`                     | that language's footer: `{ "version": 1, "sections": [...] }`       |
 | `content/routes.json`                            | every URL and the page it shows, plus redirects                     |
+| `content/<lang>/routes.json`                     | a non-default language's own slugs: `{ "version": 1, "slugs": { "pag-…": "about-us" } }` |
 | `content/animations.json`, `content/images.json` | animations; the image library (the editor's Media window writes it) |
 | `content/en/pages/pag-<id>.json`                 | one page per file, named by its id                                  |
 | `content/en/sources/<name>.json`                 | a list of items (people, projects, ...)                             |
 | `content/en/sources/<name>.schema.json`          | what an item of that source has                                     |
-| `content/templates/tpl-<id>.json`                | item templates of the List ([list-widget.md](list-widget.md))       |
+| `content/en/synced/sy-<id>.json`                 | a synced section shown on many pages                                |
+| `content/en/strings.json`                        | UI text of the templates: `header.menu`, `header.close`             |
+| `content/templates/tpl-<id>.json`                | item templates of the List                                          |
 | `media/`                                         | source images                                                       |
 | `theme/`                                         | the site's SCSS and fonts                                           |
 
-Never edit `node_modules/ewcms`. The full table is in [content.md](content.md#content-files).
+Never edit `node_modules/ewcms`.
 
 ## The order to build in
 
 1. **Site**: `content/site.json` (name, url).
-2. **Theme**: `content/theme.json` ([theme.md](theme.md)).
+2. **Theme**: `content/theme.json`.
 3. **Pages and URLs**: one file per page in `content/en/pages/`, and one line per URL in
-   `content/routes.json` ([pages-and-urls.md](pages-and-urls.md)).
+   `content/routes.json`.
 4. **Header and footer**: `content/header.json` links pages by id; labels and the footer are
-   in the language folder ([menu-and-footer.md](menu-and-footer.md)).
-5. **Sections and widgets**: each page's `sections`, each section's `widgets`
-   ([layout.md](layout.md), [widgets.md](widgets.md)).
-6. **Lists**: a source, its schema, and a List widget that shows it
-   ([content.md](content.md#sources-and-schemas), [list-widget.md](list-widget.md)).
+   in the language folder.
+5. **Sections and widgets**: each page's `sections`, each section's `widgets`.
+6. **Lists**: a source, its schema, and a List widget that shows it.
 
 Run the check after each step.
 
@@ -97,22 +96,21 @@ Run the check after each step.
   `row` and `rows` stay at 999 or less, an `aspect` between 1:20 and 20:1, type sizes 4 to 500 px.
 - **No stored defaults.** Leave out a value that equals its default: a section's
   `enabled: true`, `width: "contained"`, `height: "auto"`; a widget's `size: "auto"` and
-  `config.enabled: true`. The check reports a stored default
-  ([content.md](content.md#content-shape)).
-- **Ids.** Sections are `sec-`, widgets `wdg-`, pages `pag-`, item templates `tpl-`, followed
-  by 4 to 12 lowercase letters or digits (`sec-hero`, `wdg-7qpa`). A page's `"id"` equals its
-  file name. Ids are unique on a page and never change once given. A source item's `id` is
-  lowercase words with dashes (`noor-vermeer`) and is its URL part.
+  `config.enabled: true`. The check reports a stored default.
+- **Ids.** Sections are `sec-`, widgets `wdg-`, pages `pag-`, item templates `tpl-`, synced
+  sections `sy-`, followed by 4 to 12 lowercase letters or digits (`sec-hero`, `wdg-7qpa`).
+  A page's `"id"` equals its file name. Ids are unique on a page and never change once given.
+  A source item's `id` is lowercase words with dashes (`noor-vermeer`) and is its URL part.
 - **Property, not field.** An item's property is written `{ "property": "name" }`, never
   `{ "field": ... }` or `{ "bind": ... }`.
 - **Links** are objects that say what they point at: `{ "page": "pag-peop" }`,
   `{ "item": { "source": "people", "id": "noor-vermeer" } }` or
-  `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`). Never a bare string
-  ([links.md](links.md)). A Button's link, a menu item and the CTA may add `"newTab": true`
+  `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`). Never a bare string.
+  A Button's link, a menu item and the CTA may add `"newTab": true`
   (always a new tab) or `false` (never); left out, only an external (`http(s)://`) link opens
   in one. The check refuses `newTab` on any other link.
 - **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0, the same count on
-  phones ([layout.md](layout.md#sections)). Use it, never a spacer widget (an empty or
+  phones. Use it, never a spacer widget (an empty or
   non-breaking-space Text); `ewcms check` warns about a spacer Text. The space above stays the site's `layout.sectionSpace`.
 - **Overlap.** `ewcms check` warns when two widgets overlap (an Auto widget counts as its first
   row; a follower with a negative gap over its leader is meant). On phones it compares only
@@ -133,7 +131,7 @@ Run the check after each step.
   first gets a `row` instead of a link. Always give the area too: with a phone `link` alone a
   widget keeps half its desktop width. `ewcms check` warns about a phone `link` without a phone area. A widget with its own phone layout is outside the
   stack, so the widgets around it need one too; otherwise check a phone screenshot for overlap
-  ([layout.md](layout.md#phones), and the footer example below).
+  (see the footer example below).
 - **Images** are paths inside `media/` (`studio/01.jpg`, not `media/studio/01.jpg`) or R2 keys.
   An image that isn't in `media/` is a problem. Put a new photo in `media/`; `ewcms images`
   (also run by `dev` and `build`) makes its sizes. Its alt text and credit are one entry in
@@ -217,12 +215,12 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name), `cta` (a button of its own in the header: `show`, one link `page`, `item` or
 `href`, and optional `style` `primary`, `secondary` or `tertiary`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
 on desktop; left out, none), `menu` (where
-the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menu`) ([menu-and-footer.md](menu-and-footer.md)).
+the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menu`).
 The header's look, `logoSize` (in `theme.json` `header`: `"small"` 22px, `"medium"` 30px, `"large"` 40px, or a pixel
 number like 48, for the logo image or the site name; left out, the theme's size, 22px unless its `tokens.scss` changes
 it), `rows`, `rowsPhone` (its height in grid rows) and `roleColorsName`, is saved in `content/theme.json` `header`.
 A site that still has one of those keys in `header.json` keeps its look (`theme.json` `header` wins per key), and
-`ewcms check` warns about it ([theme.md](theme.md#header-look-themejson-header)).
+`ewcms check` warns about it.
 
 The footer has sections and widgets like a page. Ids: `sec-` for a section, `wdg-` for a
 widget, then 4 to 12 lowercase letters or digits (`sec-foot`, `wdg-copy`); pages are `pag-`
@@ -557,8 +555,7 @@ A booking form with a date, a number, a radio and a consent line. A `select` (Dr
 consent text: write a placeholder, never made-up legal wording. A checked checkbox sends `yes`, a
 radio the chosen option. To send the visitor to a thank-you page after a good send, add
 `"config": {"thankYouPage": {"page": "pag-…"}}` (a page id; not `config.redirect`, which is
-refused). Without it the `success` message shows. An email-link form ignores it. Details:
-[contact-form.md](contact-form.md).
+refused). Without it the `success` message shows. An email-link form ignores it.
 
 `content/en/pages/pag-home.json`:
 
@@ -666,13 +663,13 @@ A List's `config`: `template` (a preset or `tpl-<id>`), `arrangement` (`"grid"` 
 `gap` (cells between items, 0 to 24), `showOnly`, `visible` / `visiblePhone` (a carousel's slides shown at once, whole numbers from 1, left out = 1), `enlarge` (`true`: Click to enlarge, a
 grid's photos open large with next / previous; its items must not link: `preset:image`, or a
 site template with `"clickable": false`)
-and the carousel keys ([list-widget.md](list-widget.md)). A List item can show `{number}`, written `{ "property": "number" }`: its
+and the carousel keys. A List item can show `{number}`, written `{ "property": "number" }`: its
 place in the List as shown (`01`, `02` …), unless the item has its own `number`.
 
 #### An item template
 
 A List's own item design, `content/templates/tpl-<id>.json`: one section whose widgets show
-the item's properties ([list-widget.md](list-widget.md#item-templates)).
+the item's properties.
 
 `content/templates/tpl-pers.json`:
 
@@ -704,8 +701,7 @@ the item's properties ([list-widget.md](list-widget.md#item-templates)).
 }
 ```
 
-A section's background image: `"background": { "image": "studio/01.jpg" }` on the section
-([layout.md](layout.md)).
+A section's background image: `"background": { "image": "studio/01.jpg" }` on the section.
 
 ### Images: alt text and credits
 
@@ -727,7 +723,7 @@ A section's background image: `"background": { "image": "studio/01.jpg" }` on th
 
 A page's `meta` can have `title`, `description`, `socialImage` (the image shown when the page
 is shared), `noindex: true` (keep it out of search engines) and `canonical` (a path or URL,
-when the page copies another) ([seo.md](seo.md)).
+when the page copies another).
 
 ### Moving a site from Squarespace
 
@@ -772,7 +768,7 @@ plus its `loader.js` script, from the Salonized dashboard) into `site.json`
 `customCode.bodyEnd` with `"needsConsent": false`. Then any Button whose `config.link` is
 `{ "href": "#sz-booking-toggle" }`, or a header `cta` with `"href": "#sz-booking-toggle"`,
 opens the booking panel (`#` links are allowed). Check it once on the live domain: on
-localhost the panel stayed blank in a test ([custom-code.md](custom-code.md)).
+localhost the panel stayed blank in a test.
 
 `content/site.json`:
 
@@ -824,8 +820,7 @@ the CTA only with `header.json` `"socialIcons": true`. A page or footer section 
 of them as icons with a Social icons widget (`"type": "social-icons"`), which stores no links
 of its own.
 
-**Tracking and other scripts.** Custom code in `content/site.json`, on every page
-([custom-code.md](custom-code.md)):
+**Tracking and other scripts.** Custom code in `content/site.json`, on every page:
 
 `content/site.json`:
 
@@ -952,7 +947,7 @@ The manual way, to use the brand's font (Montserrat, Poppins, Lora and the like)
    `"fonts"`, and the main file to `"preloads"` (`"as": "font"`, `"type": "font/woff2"`,
    `"crossorigin": true`). Without the `fonts` entry the family is kept but not used.
 4. `content/theme.json` `typography.fonts`: `{ "display": "Montserrat", "body": "Montserrat" }`
-   (also `"nav"`). A single text style can take its own `typography.<style>.font`. A text style can also take `weight` (300 to 700, step 100), `letterSpacing` (em) and `case` (`none`, `uppercase`, `lowercase`, `capitalize`); `typography.body` takes `size`, `line`, `weight` and `letterSpacing`. `typography.buttons` sets the button text (`font`, `size`, `weight`, `letterSpacing`, `case`); `layout.radius` the site corners, and `layout.buttons` the button shape (`radius`, `paddingX`, `paddingY`, `surface` `glass` or `flat`). `typography.nav` sets the nav text (`size`, `weight`, `letterSpacing`, `case`); `layout.nav` the navigation shape (`radius`, `activeRadius`, `activeStyle` `fill` or `underline`); `layout.list` the list defaults (`radius`, `padding`, `imageRatio`) ([theme.md](theme.md)).
+   (also `"nav"`). A single text style can take its own `typography.<style>.font`. A text style can also take `weight` (300 to 700, step 100), `letterSpacing` (em) and `case` (`none`, `uppercase`, `lowercase`, `capitalize`); `typography.body` takes `size`, `line`, `weight` and `letterSpacing`. `typography.buttons` sets the button text (`font`, `size`, `weight`, `letterSpacing`, `case`); `layout.radius` the site corners, and `layout.buttons` the button shape (`radius`, `paddingX`, `paddingY`, `surface` `glass` or `flat`). `typography.nav` sets the nav text (`size`, `weight`, `letterSpacing`, `case`); `layout.nav` the navigation shape (`radius`, `activeRadius`, `activeStyle` `fill` or `underline`); `layout.list` the list defaults (`radius`, `padding`, `imageRatio`).
 
 `content/theme.json`:
 
@@ -965,10 +960,9 @@ The manual way, to use the brand's font (Montserrat, Poppins, Lora and the like)
 
 `ewcms check` only warns when the name is not in `theme/meta.json` `fonts`
 (`"typography.fonts.display" "X" is not a font this theme provides`) and still passes, so
-read the warnings ([theme.md](theme.md)).
+read the warnings.
 
-**An announcement bar** (a strip shown on every page) is a synced section
-([synced-sections.md](synced-sections.md)) placed first on each page.
+**An announcement bar** (a strip shown on every page) is a synced section placed first on each page.
 
 **A widget script on one page** (Salonized reviews and the like). Custom code runs on every
 page, and an Embed rejects scripts. A section's `name` is the section's HTML `id`
@@ -1007,6 +1001,92 @@ The script finds its section by the id made from the section's `name`, so renami
 section breaks it without an error: renaming "Reviews" to "Reviews & ratings" builds
 `id="reviews-ratings"`, the script finds no `#reviews`, and `ewcms check` still passes. Keep
 the name, or change the id in the script to match.
+
+
+## Pages, URLs and redirects
+
+Every URL is one line in `content/routes.json`: a path that starts and ends with `/`, and the
+page id it shows. A `[param]` route is `{ "page": "pag-…", "source": "people" }`; the page
+names its `"main"` widget. Paths use a-z, 0-9, dashes, or a `[param]`. A page's slug is that
+path without the outer slashes. `"ownPage": false` on a page whose slug other slugs start with
+sends that URL to its first child page.
+
+A non-default language's own slugs live in `content/<lang>/routes.json` as
+`{ "version": 1, "slugs": { "pag-over": "about-us" } }`. That file has no `routes` or
+`redirects`. A hand-written internal `href` in a non-default language includes its prefix
+(`/en/about/`). Only the default language has a `/404/` route.
+
+Redirects are `content/routes.json` `"redirects"`:
+`[{ "from": "/old/", "to": "/about/", "status": 302 }]`. `status` 301 is the default and is
+left out. `from` is a path or a `[param]` pattern; `to` is a site path or an `https://` URL.
+The build writes `dist/_redirects`. `ewcms check --links` still requires internal links to
+point at pages, not at redirects.
+
+## Sources and schemas
+
+A source is `content/<lang>/sources/<name>.json` with `"items"`. Its schema,
+`<name>.schema.json`, names `label`, `title` (the property that names an item) and
+`properties`. A property `type` is `text`, `multiline`, `number`, `image`, `images`, `link`,
+`choice` (`options`), `boolean` or `date`. `width: "half"`, `required`, `help` and `list` are
+optional. Keys the schema does not name are refused. Without a schema file the check infers
+types from the items. An item with `"placeholder": true` is shown with a Placeholder tag; its
+pages get `noindex`.
+
+## Synced sections
+
+A synced section is `content/<lang>/synced/sy-<id>.json`: `{ "version": 1, "kind": "synced",
+"name": "…", "sections": [ { …one section… } ] }`. A page holds only a reference:
+`{ "id": "sec-…", "synced": "sy-…" }`, plus `"enabled": false` to hide it on that page.
+The footer cannot hold one. The same synced section twice on one page is a check error.
+
+## Widget motion
+
+A widget picks an animation from `content/animations.json` with
+`"motion": { "animation": "fade-up" }`. Other `motion` keys are timing overrides (`duration`,
+`ease`, `delay`, `stagger`, `trigger`, `start`, `end`, `scrub`). An unknown animation id is a
+check error. Each animation in the library carries every value it uses.
+
+## Contact form on Cloudflare Pages
+
+A form needs a field named `email` of type `email`. Where it sends is `site.json` `forms`
+(`target`: `function` default, `endpoint`, or `email`). The Cloudflare Pages Function
+`functions/api/contact.js` emails through Resend. Set these in the Pages project
+(**Settings › Variables and Secrets**), Production and Preview if wanted:
+
+- `RESEND_API_KEY` (Secret)
+- `CONTACT_TO` (the address that receives messages; comma-separated for several)
+- `CONTACT_FROM` (for example `Website <contact@example.com>`, on the verified Resend domain)
+
+Optional: `TURNSTILE_SECRET_KEY`. The public Turnstile site key goes in Site settings › Forms.
+Without the required keys the function answers 500 and logs which ones are missing. In
+`ewcms dev` the same function only logs the message.
+
+Setup, once: verify the domain in Resend, create a Sending-access API key, set the three
+variables, redeploy. Pages finds `functions/` by itself; the build output stays `dist`.
+
+## Images on Cloudflare R2
+
+Local images live in `media/`. With R2 configured, the editor's Media window uploads there.
+Keys live in `.env.local` (git-ignored; template `.env.example`): `R2_ACCOUNT_ID`,
+`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Only the dev server reads them.
+Then set Site settings › Images `mediaUrl` to the bucket's public custom domain. Leave the
+r2.dev URL off. No CORS rule is needed.
+
+## Cookie banner
+
+`content/site.json` `"cookieBanner": true` turns the banner on (off by default). Look keys,
+omit for the default: `cookieBannerStyle` `bar` or `pill`; `cookieBannerPlace` `bottom` or
+`top`; `cookieBannerSide` `right` or `left` (pill only). The language's
+`cookieBannerText` is in `content/<lang>/site.json`. With the banner on, Custom code that
+needs consent waits for Accept; Google tags use Consent Mode. Map, Video and Embed are not
+gated by it.
+
+## Custom code
+
+`content/site.json` `customCode` slots are `headEnd` and `bodyEnd`, each
+`{ "html": "…", "needsConsent": true or false }`. `needsConsent` is required. Omit empty
+slots, and omit the object when nothing is set. A leftover `head` key or a plain string is a
+check error. Custom code is not per page.
 
 ## Common problems and their fixes
 

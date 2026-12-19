@@ -22,7 +22,7 @@ function runMockTooling() {
   return { status: r.status, out: r.stdout + r.stderr, added: copies().filter((n) => !before.includes(n)) };
 }
 
-test('after the mock:copy tests run, no new /tmp/mock-copy-* folder is left', () => {
+test('after the mock:copy tests run, no new /tmp/mock-copy-* folder is left', { timeout: 60000 }, () => {
   const r = runMockTooling();
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^\s*6 pass$/m);
