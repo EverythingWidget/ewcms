@@ -1,9 +1,10 @@
 <script>
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { widgetMotionFormSchema } from '../../forms/panels.js';
   import MotionField from '../animations/MotionField.svelte';
   import Popover from '../controls/Popover.svelte';
-  import Select from '../controls/Select.svelte';
   import { ui } from '../state/ui.svelte.js';
   import {
     GENERIC_TYPES,
@@ -37,10 +38,14 @@
       .map(([name, p]) => ({ value: name, label: name, hint: p.type })),
   ]);
 
-  function setAnimation(animation) {
-    if (!animation) live.store.remove(file, ptr, { keep: 4, source: 'motion-structure' });
-    else live.store.set(file, ptr, { ...motion, animation }, { source: 'motion-structure' });
-  }
+  const motionSchema = $derived(
+    widgetMotionFormSchema(
+      file,
+      ptr,
+      motion?.animation ?? '',
+      options.map((o) => [o.value, o.label]),
+    ),
+  );
 
   let propsAt = $state();
   let propsOpen = $state(false);
@@ -116,36 +121,27 @@
 </script>
 
 <div class="widget-motion">
-  <Field class="mf" label="Animation">
-    {#snippet actions()}
-      {#if known}
-        <Button
-          variant="ghost"
-          icon="pen-to-square"
-          aria-label="Edit {m.animationName} in Animations"
-          onclick={() => onlibrary(m.animationName)}
-        />
-      {/if}
-    {/snippet}
-    <div class="widget-motion__anim-row">
-      <Select
-        aria-label="Animation"
-        value={motion?.animation ?? ''}
-        {options}
-        onchange={setAnimation}
+  <div class="widget-motion__anim-row">
+    <Form schema={motionSchema} {live} transient />
+    {#if known}
+      <Button
+        variant="ghost"
+        icon="pen-to-square"
+        aria-label="Edit {m.animationName} in Animations"
+        onclick={() => onlibrary(m.animationName)}
       />
-      <span class="widget-motion__anim-props" bind:this={propsAt}>
-        <Button
-          variant="ghost"
-          icon="circle-info"
-          aria-label="Start and end properties"
-          disabled={!known}
-          aria-expanded={propsOpen}
-          onclick={() => (propsOpen = !propsOpen)}
-        />
-      </span>
-    </div>
-  </Field>
+    {/if}
+    <span class="widget-motion__anim-props" bind:this={propsAt}>
+      <Button
+        variant="ghost"
+        icon="circle-info"
+        aria-label="Start and end properties"
+        disabled={!known}
+        aria-expanded={propsOpen}
+        onclick={() => (propsOpen = !propsOpen)}
+      />
+    </span>
+  </div>
   <Popover
     open={propsOpen && known}
     anchor={propsAt}

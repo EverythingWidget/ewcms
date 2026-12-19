@@ -1,0 +1,8 @@
+{
+  "id": "page-style",
+  "title": "Style",
+  "surface": "inline",
+  "fields": [
+    { "slot": "palette" }
+  ]
+}

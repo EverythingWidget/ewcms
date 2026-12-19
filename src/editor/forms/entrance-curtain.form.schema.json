@@ -1,0 +1,25 @@
+{
+  "id": "entrance-curtain",
+  "title": "Curtain",
+  "save": "animations.json",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/total",
+      "label": "Total duration (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtain",
+      "write": "curtain"
+    },
+    {
+      "pointer": "/ease",
+      "label": "Ease",
+      "type": "ease",
+      "help": "curtain",
+      "write": "curtain"
+    }
+  ]
+}

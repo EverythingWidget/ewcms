@@ -7,7 +7,8 @@ import { createStore } from '../../src/editor/store.js';
 import { addSection, addWidget, setWidget } from '../../src/editor/overlay/layout-ops.js';
 import { ratioShape } from '../../src/editor/lib/ratio-shape.js';
 import { popoverTarget } from '../../src/editor/svelte/controls/popover-side.js';
-import { cleanup, document, load, window } from '../helpers/dom.mjs';
+import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
+import { contentGroups } from '../../src/editor/svelte/fields/content-groups.js';
 
 const VALUES = ['1:1', '4:5', '5:4', '3:4', '4:3', '2:3', '3:2', '9:16', '16:9', '21:9'];
 
@@ -56,9 +57,13 @@ test('popoverTarget: the icon under a tip, the whole trigger when asked or witho
 
 let mount;
 let flushSync;
-let WidgetLayout;
+let WidgetInspector;
+let createLive;
+let ui;
 before(async () => {
-  ({ Component: WidgetLayout, mount, flushSync } = await load('widgets/WidgetLayout.svelte'));
+  ({ Component: WidgetInspector, mount, flushSync } = await load('widgets/WidgetInspector.svelte'));
+  ({ createLive } = await loadModule('state/live.svelte.js'));
+  ({ ui } = await loadModule('state/ui.svelte.js'));
   // (linkedom has no layout: the Popover's placement reads a window size and boxes)
   Object.assign(globalThis, {
     innerWidth: 1024,
@@ -67,8 +72,10 @@ before(async () => {
     removeEventListener: () => {},
     ResizeObserver: class {
       observe() {}
+      unobserve() {}
       disconnect() {}
     },
+    CSS: { escape: (s) => s },
   });
   window.Element.prototype.getBoundingClientRect = () => ({
     left: 0,
@@ -91,10 +98,27 @@ function setup() {
   const target = document.createElement('div');
   document.body.append(target);
   const widget = () => store.current[F].sections[0].widgets[0];
-  const live = { store, get: (f, p) => store.get(f, p), changed: () => false };
-  const props = { live, bridge: { doc: null }, file: F, at: 0, j: 0, id: widget().id };
-  const app = mount(WidgetLayout, { target, props: { ...props, widget: widget() } });
-  return { target, store, widget, props, app };
+  const live = createLive(store);
+  const id = widget().id;
+  ui.form = id + '/layout';
+  ui.widget = id;
+  const g = contentGroups(store, { editFields: () => [] }, { kind: 'page', file: F }).find(
+    (x) => x.id === id,
+  );
+  const app = mount(WidgetInspector, {
+    target,
+    props: {
+      bare: true,
+      g,
+      live,
+      bridge: { doc: null, focusEdit() {} },
+      sourceIds: [],
+      onsource: () => {},
+      onback: () => {},
+    },
+  });
+  flushSync();
+  return { target, store, widget, app };
 }
 
 test('the Aspect popup offers every preset; picking 4:3 stores it and sizes the widget 4:3', () => {
@@ -104,7 +128,7 @@ test('the Aspect popup offers every preset; picking 4:3 stores it and sizes the 
   );
   aspectBtn.click();
   flushSync();
-  const group = document.querySelector('.widget-layout__ratios');
+  const group = document.querySelector('.aspect-field__ratios');
   const shown = [...group.querySelectorAll('button')].map((b) => b.textContent.trim());
   assert.deepEqual(shown, VALUES);
   assert.ok(group.querySelector('svg rect'), 'each button draws its shape');

@@ -1,6 +1,8 @@
 <script>
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { curtainFormSchema } from '../../forms/panels.js';
   import EntranceCurtainTimeline from './EntranceCurtainTimeline.svelte';
   import EasePicker from './EasePicker.svelte';
   import { ui } from '../state/ui.svelte.js';
@@ -34,46 +36,37 @@
   const rowEl = () =>
     document.querySelector(`[data-popup-source="${STEPS_ID}"]`)?.querySelector('.list-item-row') ??
     null;
+  const curtainSchema = $derived(
+    curtainFormSchema(ANIMATIONS, CURTAIN, { total: value('/total'), ease: shared }),
+  );
 </script>
 
 <h3 class="grp__title">Curtain <InfoHelp label="About Curtain" help="curtain" /></h3>
 <div class="entrance-curtain__fields">
-  <Field label="Total duration (s)" unsaved={changed('/total')}>
-    {#snippet actions()}
-      <Button
-        variant="ghost"
-        icon="rotate-right"
-        aria-label="Replay"
-        title="Replay: play the curtain over this page with these values (no navigation)"
-        onclick={() => bridge.api?.replayCurtain?.(undefined, edit.get(edit.base) ?? true)}
-      />
-    {/snippet}
-    <Field
-      bare
-      type="number"
-      label="Total duration (s)"
-      min={0}
-      max={TOTAL_MAX}
-      step={0.05}
-      value={value('/total')}
-      help="curtain"
-      helpButton={false}
-      onvalue={(v) => edit.setField('total', v)}
+  <div class="entrance-curtain__total">
+    <Form
+      schema={curtainSchema}
+      {live}
+      transient
+      context={{ edit, gsap }}
+      slots={{ timeline: curtainTimeline }}
     />
-  </Field>
+    <Button
+      variant="ghost"
+      icon="rotate-right"
+      aria-label="Replay"
+      title="Replay: play the curtain over this page with these values (no navigation)"
+      onclick={() => bridge.api?.replayCurtain?.(undefined, edit.get(edit.base) ?? true)}
+    />
+  </div>
 
+</div>
+
+{#snippet curtainTimeline()}
   <EntranceCurtainTimeline {plan} {edit} />
+{/snippet}
 
-  <Field label="Ease" bare class={individual && 'is-individual'} help="curtain" helpButton={false}>
-    <EasePicker
-      {gsap}
-      value={shared}
-      compact
-      empty={individual ? 'Individual' : null}
-      onpick={edit.setSharedEase}
-    />
-  </Field>
-
+<div class="entrance-curtain__fields">
   <div class="entrance-curtain__steps" data-popup-source={STEPS_ID}>
     <ListItemRow
       icon="sliders"

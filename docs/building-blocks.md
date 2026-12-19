@@ -47,7 +47,7 @@ and stylelint do not already hold:
 
 ## One system: use it
 
-- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.field` / `.field__label`. `type` is `text` (default), `multiline`, `number`, `slider`, `date`, `select`, `seg`, `boolean`, `image`, `spot`, `none`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />` A `type="image"` Field can show what it falls back to while empty: `fallbackImage` (a media path, drawn dimmed in the thumb with its name) and `fallbackNote` (the line under it, e.g. “Using the site’s image”).
+- **A label + control (+ hint, tip)**: `Field.svelte`. **Every** labelled control; nothing else makes `.field` / `.field__label`. `type` is `text` (default), `multiline`, `number`, `slider`, `date`, `select`, `seg`, `boolean`, `image`, `spot`, `none`, `placement`, `role-colors`, `list`, `slug`, `aspect`, `grid-position`, `divider-shape`, `ease`, `code`. Form schemas in `src/editor/forms/` are the source of truth for JSON-editing panels; `Field` renders the registered types, and `GroupFields` renders `aspect`, `grid-position`, `role-colors`, `slug` and `list`. `view` is `edit` (the default), `read` (the control hidden, the value as text at the end of the label row), `inherit` (the control dimmed and inert; the label and actions stay bright) or `dim` (dimmed, still editable). A number takes `unit` (inside the control, before − / +) and its limits; a text field takes `suggestions`. `<Field edit="{HEADER}#/cta/label" label="Label" value={cta.label} unsaved={live.changed(HEADER, '/cta/label')} onvalue={setCtaLabel} />` A `type="image"` Field can show what it falls back to while empty: `fallbackImage` (a media path, drawn dimmed in the thumb with its name) and `fallbackNote` (the line under it, e.g. “Using the site’s image”).
   ```svelte
   <script>import Field from './fields/Field.svelte';</script>
   <Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />
@@ -112,6 +112,11 @@ and stylelint do not already hold:
   <Popover open={open} anchor={btn} label="Aspect ratio" onclose={() => (open = false)}>
     <p>The panel's content.</p>
   </Popover>
+  ```
+- **A section divider shape**: `DividerShapePicker.svelte`. The eight shapes as radio tiles. `Field` of `type="divider-shape"` renders it. `<DividerShapePicker labelledby="divider-shape" value={shape} onpick={setShape} />`
+  ```svelte
+  <script>import DividerShapePicker from './sections/DividerShapePicker.svelte';</script>
+  <DividerShapePicker labelledby="divider-shape" value={shape} onpick={setShape} />
   ```
 - **A tab bar**: `Tabs.svelte`. A row that switches a panel or a view (not a value: that is a SegmentedControl). `<Tabs tabs={TABS} value={tab} onpick={pickTab} label="Page" id={tabsId} panel="{tabsId}-panel" />`. `orientation="vertical"` stacks them (Up/Down arrows as well as Left/Right, Home/End).
   ```svelte

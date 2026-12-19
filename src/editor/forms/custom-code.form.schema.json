@@ -1,0 +1,20 @@
+{
+  "id": "custom-code",
+  "title": "Custom code",
+  "save": "site.json",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/html",
+      "label": "Code",
+      "type": "code",
+      "write": "custom-code"
+    },
+    {
+      "pointer": "/needsConsent",
+      "label": "Needs consent",
+      "type": "boolean",
+      "write": "custom-code"
+    }
+  ]
+}

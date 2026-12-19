@@ -1,0 +1,158 @@
+{
+  "id": "header",
+  "title": "Header",
+  "save": "theme.json#/header",
+  "surface": "inline",
+  "tabs": [
+    {
+      "id": "menu",
+      "label": "Menu",
+      "fields": []
+    },
+    {
+      "id": "elements",
+      "label": "Elements",
+      "fields": [
+        { "slot": "titleHead" },
+        {
+          "file": "site.json",
+          "pointer": "/name",
+          "label": "Site name",
+          "type": "text"
+        },
+        { "slot": "logoHead" },
+        {
+          "file": "header.json",
+          "pointer": "/logo",
+          "label": "Logo",
+          "type": "image",
+          "omitEmpty": true
+        },
+        { "slot": "ctaHead" },
+        {
+          "file": "header.json",
+          "pointer": "/cta/show",
+          "label": "Show the CTA button",
+          "type": "boolean"
+        },
+        {
+          "file": "header.json",
+          "pointer": "/cta/label",
+          "label": "Label",
+          "type": "text",
+          "omitEmpty": true
+        },
+        {
+          "file": "header.json",
+          "pointer": "/cta/link",
+          "label": "Link",
+          "type": "link",
+          "write": "cta-link"
+        },
+        {
+          "file": "header.json",
+          "pointer": "/cta/style",
+          "label": "Style",
+          "type": "seg",
+          "unset": "primary",
+          "options": [
+            ["primary", "Primary"],
+            ["secondary", "Secondary"],
+            ["tertiary", "Tertiary"]
+          ]
+        },
+        { "slot": "socialHead" },
+        {
+          "file": "header.json",
+          "pointer": "/socialIcons",
+          "label": "Show social icons",
+          "type": "boolean",
+          "unset": false
+        },
+        { "slot": "socialList" },
+        { "slot": "phoneHead" },
+        {
+          "file": "header.json",
+          "pointer": "/phoneToggle/mode",
+          "label": "Phone menu button",
+          "type": "seg",
+          "write": "phone-toggle",
+          "options": [
+            ["icon", "Icon"],
+            ["text", "Text"]
+          ]
+        },
+        {
+          "file": "header.json",
+          "pointer": "/phoneToggle/icon",
+          "label": "Icon",
+          "type": "seg",
+          "write": "phone-toggle",
+          "options": [
+            ["hamburger", "Hamburger"],
+            ["lines", "Two lines"],
+            ["plus", "Plus"],
+            ["chevron", "Arrow"]
+          ]
+        },
+        { "slot": "phoneLabels" }
+      ]
+    },
+    {
+      "id": "style",
+      "label": "Style",
+      "fields": [
+        {
+          "pointer": "/roleColorsName",
+          "label": "Role colors",
+          "type": "role-colors",
+          "follow": "site"
+        },
+        {
+          "pointer": "/rows",
+          "label": "Rows",
+          "type": "number",
+          "min": 1,
+          "write": "header-rows"
+        },
+        {
+          "pointer": "/border",
+          "label": "Border",
+          "type": "seg",
+          "write": "header-look",
+          "unset": "none",
+          "options": [
+            ["none", "None"],
+            ["thin", "Thin"],
+            ["medium", "Medium"],
+            ["thick", "Thick"]
+          ]
+        },
+        {
+          "pointer": "/borderColor",
+          "label": "Border color",
+          "type": "seg",
+          "write": "header-look",
+          "unset": "line",
+          "options": [
+            ["line", "Line"],
+            ["text", "Text"],
+            ["accent", "Accent"]
+          ]
+        },
+        {
+          "pointer": "/shadow",
+          "label": "Shadow",
+          "type": "seg",
+          "write": "header-look",
+          "unset": "none",
+          "options": [
+            ["none", "None"],
+            ["soft", "Soft"],
+            ["medium", "Medium"]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "widget-source",
+  "title": "Source",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/source",
+      "label": "Source",
+      "type": "seg",
+      "write": "widget-source-mode"
+    },
+    {
+      "pointer": "/main",
+      "label": "Main widget",
+      "type": "boolean",
+      "write": "widget-main"
+    }
+  ]
+}

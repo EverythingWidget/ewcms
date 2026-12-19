@@ -1,6 +1,8 @@
 <script>
   import WidgetSource from './WidgetSource.svelte';
   import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { listLeadFormSchema } from '../../forms/panels.js';
   import { sourceFile } from '../../../render/content/files.js';
   import TemplateActions from '../templates/TemplateActions.svelte';
   import { PRESETS, templatePickerGroups } from '../../../widgets/list/presets.js';
@@ -60,6 +62,7 @@
       source: 'panel',
       structure: true,
     });
+  const leadSchema = $derived(listLeadFormSchema(g.file, base, templateId, templateOptions));
   let note = $state('');
 
 </script>
@@ -73,25 +76,7 @@
 
 <div class="list-lead">
   <div class="list-lead__template" data-template-picker>
-    <Field
-      edit={`${g.file}#${templatePtr}`}
-      label="Template"
-      type="select"
-      value={templateId}
-      options={templateOptions}
-      unsaved={live.changed(g.file, templatePtr)}
-      onvalue={(v) => {
-        note = '';
-        setTemplate(v);
-      }}
-    >
-      {#snippet tip()}A <b>List</b> shows one copy of its template per item: the items of a list in
-        Sources (Source: A source, From URL); none: “Nothing here yet.”
-        <b>Template</b>: how each item looks. A preset fills each element from the source’s property of
-        the same name: <b>image</b>, <b>body</b>, and the source’s title property for <b>title</b>.
-        A part the source has no property for is left out. To show other properties,
-        <b>Duplicate</b> it and pick them in the template.{/snippet}
-    </Field>
+    <Form schema={leadSchema} {live} transient context={{ onTemplate: () => (note = '') }} />
     <TemplateActions
       {live}
       file={g.file}

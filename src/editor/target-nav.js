@@ -13,7 +13,7 @@ import {
   deselect,
   setForm,
 } from './svelte/state/ui.svelte.js';
-import { widgetTabOf } from './lib/widget-layout.js';
+import { widgetTabOf } from './forms/widget-tabs.js';
 import { popOrigin, pushOrigin } from './lib/template-origin.js';
 import { toast } from './svelte/state/toasts.svelte.js';
 import * as source from './lib/source.js';

@@ -1,20 +1,9 @@
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import { placementOf } from '../../render/layout/place.js';
 import { baseOf } from '../../render/layout/index.js';
+import { WIDGET_TABS, GAP_TAB, widgetTabOf } from '../forms/widget-tabs.js';
 
-export const WIDGET_TABS = [
-  ['content', 'Content'],
-  ['layout', 'Layout'],
-];
-
-export const GAP_TAB = ['gap', 'Technical Gap'];
-
-export function widgetTabOf(form) {
-  const [id, tab] = String(form || '').split('/');
-  return id.startsWith('wdg-') && [...WIDGET_TABS, GAP_TAB].some(([t]) => t === tab)
-    ? tab
-    : 'content';
-}
+export { WIDGET_TABS, GAP_TAB, widgetTabOf };
 
 export function layoutOptions(type) {
   const def = typeof type === 'string' ? WIDGET_TYPES[type] : type;

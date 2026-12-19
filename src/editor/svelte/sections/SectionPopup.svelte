@@ -1,10 +1,12 @@
 <script>
   import Form from '../fields/Form.svelte';
   import SectionSettings from './SectionSettings.svelte';
-  import SectionStyle from './SectionStyle.svelte';
-  import SectionDivider from './SectionDivider.svelte';
+  import DividerShapePicker from './DividerShapePicker.svelte';
   import { ui, setForm } from '../state/ui.svelte.js';
-  import { SECTION_TABS, sectionTabOf } from '../../lib/section-style.js';
+  import { sectionTabOf } from '../../lib/section-style.js';
+  import { sectionFormSchema } from '../../forms/panels.js';
+  import { dividerOf } from '../../../render/layout/divider.js';
+  import { writeFormField } from '../../forms/write.js';
 
   let { live, bridge, file, id, popup, onclose } = $props();
 
@@ -20,14 +22,8 @@
 
   const tab = $derived(sectionTabOf(ui.form));
   const pickTab = (v) => setForm(id + '/' + v);
-  const schema = $derived({
-    id,
-    title,
-    save: file,
-    surface: 'popup',
-    element: id,
-    tabs: SECTION_TABS.map(([t, label]) => ({ id: t, label, fields: [] })),
-  });
+  const schema = $derived(sectionFormSchema(live, { file, at, id, title }));
+  const divider = $derived(dividerOf(sections[at]));
 
   const card = () => document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
 </script>
@@ -46,19 +42,36 @@
     {onclose}
     {card}
     tabsClass="section-popup__tabs"
-    customTabs={['layout', 'style', 'divider']}
+    context={{ at, file }}
+    slots={divider ? { dividerShape } : {}}
   >
     {#snippet children(open)}
-      {#if open === 'style'}
-        <SectionStyle {live} {file} {at} {sections} />
-      {:else if open === 'divider'}
-        <SectionDivider {live} {file} {at} {sections} />
-      {:else}
+      {#if open === 'layout'}
         <SectionSettings {live} {bridge} {file} {at} {sections} />
       {/if}
     {/snippet}
   </Form>
 {/if}
+
+{#snippet dividerShape()}
+  <DividerShapePicker
+    labelledby="divider-shape"
+    value={divider.shape}
+    onpick={(shape) =>
+      writeFormField(
+        live,
+        {
+          file,
+          ptr: `/sections/${at}/divider/shape`,
+          pointer: '/divider/shape',
+          type: 'divider-shape',
+          write: 'divider',
+        },
+        shape,
+        { at, file },
+      )}
+  />
+{/snippet}
 
 <style lang="scss">
   :global(.settings-popup--section .settings-popup__body) {

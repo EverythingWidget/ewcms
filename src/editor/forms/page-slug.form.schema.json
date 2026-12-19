@@ -1,0 +1,13 @@
+{
+  "id": "page-slug",
+  "title": "Slug",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/ownPage",
+      "label": "Has its own page",
+      "type": "boolean",
+      "write": "page-own"
+    }
+  ]
+}

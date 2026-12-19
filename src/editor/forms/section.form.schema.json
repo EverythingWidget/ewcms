@@ -1,0 +1,96 @@
+{
+  "id": "section",
+  "title": "Section",
+  "surface": "popup",
+  "tabs": [
+    {
+      "id": "layout",
+      "label": "Layout",
+      "fields": [
+        {
+          "pointer": "/name",
+          "label": "Name",
+          "type": "text",
+          "write": "section",
+          "omitEmpty": true
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "label": "Style",
+      "fields": [
+        {
+          "pointer": "/roleColorsName",
+          "label": "Role colors",
+          "type": "role-colors",
+          "follow": "site",
+          "hint": "Text, buttons and the background color of this section"
+        },
+        {
+          "pointer": "/background/image",
+          "label": "Background image",
+          "type": "image",
+          "write": "background"
+        },
+        {
+          "pointer": "/background/size",
+          "label": "Size",
+          "type": "seg",
+          "write": "background",
+          "options": [
+            ["cover", "Cover"],
+            ["contain", "Contain"],
+            ["repeat", "Repeat"]
+          ]
+        },
+        {
+          "pointer": "/background/tile",
+          "label": "Tile",
+          "type": "slider",
+          "write": "background"
+        },
+        {
+          "pointer": "/background/shade",
+          "label": "Shade",
+          "type": "slider",
+          "write": "background"
+        },
+        {
+          "pointer": "/background/place",
+          "label": "Place",
+          "type": "spot",
+          "write": "background"
+        }
+      ]
+    },
+    {
+      "id": "divider",
+      "label": "Divider",
+      "fields": [
+        {
+          "pointer": "/divider/shape",
+          "label": "Divider",
+          "labelId": "divider-shape",
+          "type": "boolean",
+          "write": "divider",
+          "nest": "dividerShape"
+        },
+        {
+          "pointer": "/divider/height",
+          "label": "Height (rows)",
+          "type": "number",
+          "write": "divider",
+          "min": 1
+        },
+        {
+          "pointer": "/divider/repeats",
+          "label": "Repeats",
+          "type": "number",
+          "write": "divider",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

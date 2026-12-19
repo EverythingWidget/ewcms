@@ -16,6 +16,9 @@
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { countGroups } from '../../lib/property-groups.js';
   import PlacementPicker from './PlacementPicker.svelte';
+  import DividerShapePicker from '../sections/DividerShapePicker.svelte';
+  import EasePicker from '../animations/EasePicker.svelte';
+  import CodeEditor from '../controls/CodeEditor.svelte';
   import Slider from '../controls/Slider.svelte';
   import { fallback, openMedia, imageLine, thumbUrl, media } from '../state/media.svelte.js';
   import { editorName, imageKeys, imageName } from '../../lib/editor-name.js';
@@ -78,6 +81,8 @@
     readValue,
     debounce = 0,
     open = false,
+    gsap = null,
+    axes = 'both',
   } = $props();
 
   const uid = $props.id();
@@ -116,7 +121,20 @@
   }
   let invalid = $state(false);
   const image = $derived(type === 'image');
-  const custom = $derived(!!children || type === 'none');
+  const custom = $derived(
+    !!children ||
+      type === 'none' ||
+      [
+        'placement',
+        'role-colors',
+        'slug',
+        'aspect',
+        'grid-position',
+        'divider-shape',
+        'ease',
+        'code',
+      ].includes(type),
+  );
   const tag = $derived(
     custom
       ? wrap
@@ -410,17 +428,33 @@
       {label}
       options={options.map(([v, text, look]) =>
         look?.icon
-          ? { value: v, icon: look.icon, label: text, title: text }
+          ? { value: v, icon: look.icon, label: text, title: look.title || text, off: look.off, disabled: look.disabled }
           : look?.swatch
-            ? { value: v, text, swatch: look.swatch }
-            : { value: v, text },
+            ? { value: v, text, swatch: look.swatch, off: look.off, disabled: look.disabled }
+            : { value: v, text, off: look?.off, disabled: look?.disabled, title: look?.title },
       )}
       value={own || unset}
       {onfocus}
       onchange={put}
     />
-  {:else if type === 'spot'}
-    <PlacementPicker {options} value={own} {unset} {label} id={uid} {onfocus} onchange={put} />
+  {:else if type === 'spot' || type === 'placement'}
+    <PlacementPicker
+      {options}
+      value={own}
+      {unset}
+      {label}
+      id={uid}
+      {axes}
+      {disabled}
+      {onfocus}
+      onchange={put}
+    />
+  {:else if type === 'divider-shape'}
+    <DividerShapePicker labelledby={labelId} value={own} onpick={put} />
+  {:else if type === 'ease'}
+    <EasePicker {gsap} value={own} compact onpick={put} />
+  {:else if type === 'code'}
+    <CodeEditor value={own} {label} onvalue={put} />
   {:else if type === 'slider'}
     <Slider value={own} {min} {max} {step} {unit} {label} id={uid} {disabled} {onfocus} onvalue={put} />
   {:else if type === 'select'}

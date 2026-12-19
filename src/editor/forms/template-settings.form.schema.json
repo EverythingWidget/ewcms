@@ -9,6 +9,12 @@
       "label": "Name",
       "type": "text",
       "help": "Its name in a List’s Template picker"
+    },
+    {
+      "pointer": "/clickable",
+      "label": "Whole item clickable",
+      "type": "boolean",
+      "structure": false
     }
   ]
 }

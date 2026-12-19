@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, mountInspector } from '../helpers/toolbar-mount.mjs';
-import { widgetFormSchema, formFields } from '../../src/editor/forms/schema.js';
+import { widgetFormSchema } from '../../src/editor/forms/schema.js';
 import { WIDGET_TYPES } from '../../src/widgets/index.js';
 import { contentSettings } from '../../src/editor/svelte/fields/content-groups.js';
 
@@ -24,7 +24,8 @@ test('a widget schema keeps what the field loop needs: property type, list item 
   for (const [type, def] of Object.entries(WIDGET_TYPES)) {
     const widget = { id: 'wdg-cccc', type };
     for (const s of def.settings || []) if (s.list) widget[s.key] = [{}];
-    const all = formFields(widgetFormSchema(widget, ['sections', 0, 'widgets', 0], 'pages/pag-home.json'))
+    const schema = widgetFormSchema(widget, ['sections', 0, 'widgets', 0], 'pages/pag-home.json');
+    const all = (schema.tabs.find((t) => t.id === 'content')?.fields || [])
       .flatMap((f) => (f.list ? [f, ...f.items.flat()] : [f]));
     for (const f of all) {
       if (f.list) {

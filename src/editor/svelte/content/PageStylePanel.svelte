@@ -1,5 +1,7 @@
 <script>
   import ColorSlot from '../fields/ColorSlot.svelte';
+  import Form from '../fields/Form.svelte';
+  import { pageStyleFormSchema } from '../../forms/panels.js';
   import { PALETTE_SIZE, PALETTE_SLOT_NAMES } from '../../../render/theme/colors.js';
   import { THEME } from '../../../render/content/files.js';
   import { pagePaletteEdit, pagePaletteShown, paletteShown } from '../../lib/role-colors.js';
@@ -28,6 +30,10 @@
     This page’s 5 colors. They follow the site palette until you set them. A reset arrow marks a
     slot with its own color.
   </Hint>
+  <Form schema={pageStyleFormSchema(file)} {live} transient slots={{ palette: paletteSlots }} />
+</div>
+
+{#snippet paletteSlots()}
   <div class="fields">
     {#each SLOTS as slot, i (slot)}
       <ColorSlot
@@ -47,7 +53,7 @@
       />
     {/each}
   </div>
-</div>
+{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
