@@ -21,7 +21,7 @@ export const button = {
     missing: true,
   },
   placement: { axes: 'both', box: true, place: 'left top' },
-  renderOnChange: [],
+  renderOnChange: ['config.icon'],
   settings: [{ key: 'label', label: 'Label', blank: 'keep', inTemplate: { properties: true } }],
   config: [
     {

@@ -121,7 +121,7 @@ test('every built-in field is listed in renderOnChange, written in place (inPlac
 test('every built-in and template-only type declares renderOnChange (an empty list is valid)', () => {
   for (const w of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS])
     assert.ok(Array.isArray(w.renderOnChange), w.type);
-  assert.deepEqual(widgetType('button').renderOnChange, []);
+  assert.deepEqual(widgetType('button').renderOnChange, ['config.icon']);
 });
 
 test('a widget definition with a bad renderOnChange is refused', () => {
