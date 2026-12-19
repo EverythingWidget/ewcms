@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { header } from '../src/render/shell/header.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
@@ -99,7 +99,7 @@ test('phone toggle: opening the menu gives the close state and the name "Close",
 
 test('Header panel: the "Phone menu" collapsible switches between the icon picker and the two label fields', async () => {
   const { createStore } = await import('../src/editor/store.js');
-  const { HEADER: H, STRINGS: S } = await import('../src/render/files.js');
+  const { HEADER: H, STRINGS: S } = await import('../src/render/content/files.js');
   const { cleanup, document, load, loadModule, window } = await import('./helpers/dom.mjs');
   Object.assign(globalThis, {
     innerWidth: 1024,

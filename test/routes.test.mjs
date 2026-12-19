@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paramPage } from '../scripts/test-layout.mjs';
-import { buildRoutes, pathOfId, sitemapXml } from '../src/render/routes.js';
-import { contentFromFiles, isContentFile, pageFile, pageIdOf } from '../src/render/files.js';
-import { checkContent } from '../src/render/validate.js';
+import { buildRoutes, pathOfId, sitemapXml } from '../src/render/content/routes.js';
+import { contentFromFiles, isContentFile, pageFile, pageIdOf } from '../src/render/content/files.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { routed } from './helpers/routed.mjs';
 import { itemHref, slugify } from '../src/render/helpers.js';
 

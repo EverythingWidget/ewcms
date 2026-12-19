@@ -6,13 +6,13 @@ import {
   selectText,
   hoverElement,
 } from './svelte/state/ui.svelte.js';
-import { headerLookOf } from '../render/header-look.js';
+import { headerLookOf } from '../render/theme/header-look.js';
 import { restorePlace } from './svelte/state/persist.js';
 import { toast } from './svelte/state/toasts.svelte.js';
 import { media, onSized } from './svelte/state/media.svelte.js';
 import { frameOr } from './lib/settle.js';
 import { editorHref } from './lib/editor-url.js';
-import { curtainOverrides } from '../render/routes.js';
+import { curtainOverrides } from '../render/content/routes.js';
 import { BACKDROP } from '../render/backdrop.js';
 import {
   ANIMATIONS,
@@ -24,7 +24,7 @@ import {
   sourceIdOf,
   syncedIdOf,
   templateIdOf,
-} from '../render/files.js';
+} from '../render/content/files.js';
 import {
   applyHeaderMenu,
   applyHeaderRoleColors,

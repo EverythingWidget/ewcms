@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { omitDefaults, storedDefaults } from '../src/render/defaults.js';
-import { checkContent, routeChecks } from '../src/render/validate.js';
+import { omitDefaults, storedDefaults } from '../src/render/theme/defaults.js';
+import { checkContent, routeChecks } from '../src/render/check/validate.js';
 
 const F = 'pages/pag-xpage.json';
 

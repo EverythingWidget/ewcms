@@ -6,7 +6,7 @@ import { createStore } from '../src/editor/store.js';
 import { linkWidget, placePhone, placeWidget, setSectionRows } from '../src/editor/layout-ops.js';
 import { addAt } from '../src/editor/lib/item-template.js';
 import { flowAreas } from '../src/render/layout/geometry.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 
 const T = 'templates/tpl-ab12.json';
 const tpl = (section = {}) =>

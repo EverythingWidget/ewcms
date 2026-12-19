@@ -4,7 +4,7 @@
  * back (flat) for assertions. And a git environment for tests that run git (testEnv,
  * useTestEnv; see git-env.mjs for why).
  */
-import { isRootFile } from '../src/render/files.js';
+import { isRootFile } from '../src/render/content/files.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { storesRows } from '../src/render/layout/grid.js';

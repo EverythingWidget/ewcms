@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
 import { setEditable } from '../src/render/helpers.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { PLACEHOLDER, isBlankBody, isStoredPlaceholder } from '../src/render/text.js';
 import { readBody, renderEditing } from '../src/editor/rich.js';

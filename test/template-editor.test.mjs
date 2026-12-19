@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
 import { renderRoute } from '../src/render/render.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { cloneTemplate } from '../src/widgets/list/presets.js';
 import {
   templateOfPath,

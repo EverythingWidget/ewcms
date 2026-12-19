@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { header } from '../src/render/shell/header.js';
-import { checkContent } from '../src/render/validate.js';
-import { LOGO_SIZES } from '../src/render/logo-size.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { LOGO_SIZES } from '../src/render/shell/logo-size.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 const base = loadContent(SITE_A);

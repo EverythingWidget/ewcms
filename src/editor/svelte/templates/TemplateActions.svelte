@@ -2,9 +2,9 @@
   import Button from '../controls/Button.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { cloneTemplate } from '../../../widgets/list/presets.js';
-  import { THEME } from '../../../render/files.js';
-  import { templateRoleCopies } from '../../../render/colors.js';
-  import { t } from '../../../render/strings.js';
+  import { THEME } from '../../../render/content/files.js';
+  import { templateRoleCopies } from '../../../render/theme/colors.js';
+  import { t } from '../../../render/content/strings.js';
   import { templatesOp } from '../../source.js';
   import { dataLayer } from '../../data/index.js';
   import { toast } from '../state/toasts.svelte.js';

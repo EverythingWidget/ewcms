@@ -15,8 +15,8 @@ import {
   LANG_HEADER,
   LANG_SITE,
   LANG_ROUTES,
-} from '../../render/files.js';
-import { itemTitle, labelOf, schemaOf } from '../../render/schemas.js';
+} from '../../render/content/files.js';
+import { itemTitle, labelOf, schemaOf } from '../../render/content/schemas.js';
 import { parse } from './pointer.js';
 import { widgetType } from '../../widgets/index.js';
 import { titleOf } from './pages.js';

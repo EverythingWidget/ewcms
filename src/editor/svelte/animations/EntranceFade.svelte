@@ -1,7 +1,7 @@
 <script>
   import EasePicker from './EasePicker.svelte';
   import Field from '../fields/Field.svelte';
-  import { ANIMATIONS } from '../../../render/files.js';
+  import { ANIMATIONS } from '../../../render/content/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
 
   let { live, gsap } = $props();

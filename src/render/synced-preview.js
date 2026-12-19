@@ -1,4 +1,4 @@
-import { isSyncedId, syncedFile } from './files.js';
+import { isSyncedId, syncedFile } from './content/files.js';
 
 export const SYNCED_PREVIEW = '/__synced/';
 export const syncedPreviewPath = (id) => `${SYNCED_PREVIEW}${id}/`;

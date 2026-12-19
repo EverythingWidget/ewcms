@@ -9,7 +9,7 @@
   import Button from '../controls/Button.svelte';
   import ColorPickerPopover from './ColorPickerPopover.svelte';
   import { ui } from '../state/ui.svelte.js';
-  import { THEME } from '../../../render/files.js';
+  import { THEME } from '../../../render/content/files.js';
   import {
     DEFAULT_ROLE_COLORS,
     PALETTE_SIZE,
@@ -19,7 +19,7 @@
     TEMPLATE_ROLES,
     ROLE_COLORS,
     roleColorsClass,
-  } from '../../../render/colors.js';
+  } from '../../../render/theme/colors.js';
   import { templatePickerGroups, PRESETS } from '../../../widgets/list/presets.js';
   import { atLimit, stepNumber } from '../../lib/number-step.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';

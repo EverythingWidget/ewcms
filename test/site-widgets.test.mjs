@@ -17,7 +17,7 @@ import {
   isCustomWidget,
 } from '../src/widgets/index.js';
 import { renderRoute, getRoutes } from '../src/render/render.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { newWidget } from '../src/render/layout/index.js';
 import { createStore } from '../src/editor/store.js';
 import { addWidget } from '../src/editor/layout-ops.js';

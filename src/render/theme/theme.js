@@ -1,10 +1,10 @@
-import { isObject, isThemeColor } from './is.js';
-import { unknownKeyProblems } from './check-helpers.js';
-import { TYPE_VARS, checkType, typeVarList } from './layout/type.js';
-import { LAYOUT_VARS, checkLayout, layoutVarList } from './layout/contain.js';
+import { isObject, isThemeColor } from '../is.js';
+import { unknownKeyProblems } from '../check/check-helpers.js';
+import { TYPE_VARS, checkType, typeVarList } from '../layout/type.js';
+import { LAYOUT_VARS, checkLayout, layoutVarList } from '../layout/contain.js';
 import { PALETTE_VARS, checkColors, paletteVarList, roleColorsProblems } from './colors.js';
-import { logoSizeProblems } from './logo-size.js';
-import { checkHeaderRows } from './header-rows.js';
+import { logoSizeProblems } from '../shell/logo-size.js';
+import { checkHeaderRows } from '../shell/header-rows.js';
 import { HEADER_LOOK_KEYS, checkHeaderSurface } from './header-look.js';
 
 export { isThemeColor };

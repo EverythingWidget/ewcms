@@ -1,4 +1,4 @@
-import { FOOTER, HEADER, pidOfFile, templateIdOf } from '../../render/files.js';
+import { FOOTER, HEADER, pidOfFile, templateIdOf } from '../../render/content/files.js';
 import { widgetType } from '../../widgets/index.js';
 
 export const MAX_ORIGINS = 2;

@@ -13,11 +13,11 @@ import {
   schemaIdOf,
   sourceIdOf,
   templateIdOf,
-} from '../../render/files.js';
-import { getRoutes } from '../../render/routes.js';
+} from '../../render/content/files.js';
+import { getRoutes } from '../../render/content/routes.js';
 import { isObject } from '../../render/is.js';
-import { HEADER_ROW_KEYS } from '../../render/header-rows.js';
-import { HEADER_AREA_KEYS } from '../../render/header-menu.js';
+import { HEADER_ROW_KEYS } from '../../render/shell/header-rows.js';
+import { HEADER_AREA_KEYS } from '../../render/shell/header-menu.js';
 
 export const HEADER_LIVE_KEYS = [
   ...HEADER_ROW_KEYS,

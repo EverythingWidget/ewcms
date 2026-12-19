@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { header } from '../src/render/shell/header.js';
-import { checkContent } from '../src/render/validate.js';
-import { HEADER, THEME } from '../src/render/files.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { HEADER, THEME } from '../src/render/content/files.js';
 import {
   HEADER_BORDERS,
   HEADER_BORDER_COLORS,
   HEADER_SHADOWS,
   headerLookOf,
-} from '../src/render/header-look.js';
+} from '../src/render/theme/header-look.js';
 import { applyHeaderSurface } from '../src/editor/theme-vars.js';
 import { headerKey } from '../src/editor/lib/needs-reload.js';
 

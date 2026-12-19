@@ -10,7 +10,7 @@ import { BUILTIN_WIDGETS, widgetType } from '../src/widgets/index.js';
 import { createStore } from '../src/editor/store.js';
 import { contentGroups } from '../src/editor/svelte/fields/content-groups.js';
 import { addSection, addWidget } from '../src/editor/layout-ops.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { renderSections } from '../src/render/layout/index.js';
 
 

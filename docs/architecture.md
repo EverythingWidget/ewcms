@@ -82,14 +82,15 @@ src/functions/
   contact.js          ← the contact form's Cloudflare Pages Function (Resend)
   contact-dev.mjs     ← the dev server's POST /api/contact (logs instead of sending)
 src/render/           ← isomorphic templates (no server APIs, run at build time and in a browser)
-  routes.js           ← the pages, from content/en/pages/
   render.js           ← renderRoute(route, content) → { head, body }
-  files.js            ← the content files by kind, VERSION, contentFromFiles
-  validate.js         ← checkContent: what the build and Save refuse
-  schemas.js, property-types.js ← sources' schemas and the property/setting types
-  seo.js, redirects.js, hrefs.js ← head tags, _redirects, links
+  helpers.js, is.js, warn.js, hrefs.js, seo.js, consent.js, custom-code.js,
+  backdrop.js, text.js, social-icons.js, preview-sections.js, synced-preview.js
+                      ← shared primitives and the render entry
+  check/              ← validate, file checks, unknown keys, JSON errors
+  content/            ← files, routes, schemas, properties, query, strings, redirects
+  theme/              ← theme.json → CSS, colors, contrast, defaults, header look
   layout/             ← sections and widgets on the square grid, links, bindings, type
-  shell/              ← the page shell: layout, header/menu, footer
+  shell/              ← the page shell: layout, header/menu/rows, logo size, footer
 src/widgets/          ← the widget registry (index.js) and one folder per built-in type
 src/client/           ← browser code
   main.js, router.js  ← boot; SPA navigation over the prerendered HTML

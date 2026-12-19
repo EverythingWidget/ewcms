@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { checkLayout, layoutVars } from '../src/render/layout/contain.js';
 import * as layout from '../src/render/layout/index.js';
 import { parseHTML } from 'linkedom';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 
 const { clampSpaceRows, renderSections, sectionVars, siteSectionSpaceOf, siteSectionSpacePhoneOf } =
   layout;

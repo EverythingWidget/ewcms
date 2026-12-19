@@ -1,4 +1,4 @@
-import { isTemplate, paramsOf, parentId, pathOfId } from '../render/files.js';
+import { isTemplate, paramsOf, parentId, pathOfId } from '../render/content/files.js';
 import { widgetsOf } from '../render/layout/ids.js';
 import { pageSourceOf, sourceOf } from '../render/layout/source.js';
 

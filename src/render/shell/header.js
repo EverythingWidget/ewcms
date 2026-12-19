@@ -16,14 +16,14 @@ import {
   warnOnce,
   warnProblem,
 } from '../helpers.js';
-import { itemTitle, schemaOf } from '../schemas.js';
-import { HEADER, LANG_HEADER, STRINGS, contentPath } from '../files.js';
-import { t } from '../strings.js';
+import { itemTitle, schemaOf } from '../content/schemas.js';
+import { HEADER, LANG_HEADER, STRINGS, contentPath } from '../content/files.js';
+import { t } from '../content/strings.js';
 import { isObject } from '../is.js';
-import { withRoleColors } from '../colors.js';
-import { HEADER_AREAS, areaOf, areaStyle, ctaStyleOf } from '../header-menu.js';
-import { logoSizeStyle } from '../logo-size.js';
-import { headerSurfaceAttrs } from '../header-look.js';
+import { withRoleColors } from '../theme/colors.js';
+import { HEADER_AREAS, areaOf, areaStyle, ctaStyleOf } from './header-menu.js';
+import { logoSizeStyle } from './logo-size.js';
+import { headerSurfaceAttrs } from '../theme/header-look.js';
 import { networkOf, socialIcon } from '../social-icons.js';
 
 const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);

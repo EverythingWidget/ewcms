@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkColors, roleColorsCss, contrastWarnings, rolesOf, ROLES } from '../src/render/colors.js';
+import { checkColors, roleColorsCss, contrastWarnings, rolesOf, ROLES } from '../src/render/theme/colors.js';
 
 const rule = (css, selector) => css.split('\n').find((l) => l.startsWith(`${selector} {`)) || '';
 const PALETTE = ['#000000', '#111111', '#777777', '#cccccc', '#ffffff'];

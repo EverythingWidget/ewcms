@@ -13,7 +13,7 @@ page. `checkContent` checks the shape: `from` starts with `/`, no two from the s
 a path or URL, status 301 or 302. `ewcms check --links` stays strict: links in the site must
 point at pages, not at redirects.
 
-The editor keeps them up to date by itself (`src/render/redirects.js`):
+The editor keeps them up to date by itself (`src/render/content/redirects.js`):
 
 - **Change a page's slug** (page settings › Slug): its old path redirects to the new one
   (routes.json changes, no page file moves); a pattern page's item pages with one pattern per

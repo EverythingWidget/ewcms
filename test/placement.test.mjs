@@ -98,7 +98,7 @@ test('align and checks', () => {
 test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as before', async () => {
   const { button } = await import('../src/widgets/button/index.js');
   const { layoutOptions } = await import('../src/editor/widget-layout.js');
-  const { checkContent } = await import('../src/render/validate.js');
+  const { checkContent } = await import('../src/render/check/validate.js');
   const opt = button.config.find((c) => c.key === 'textOverflow');
   assert.deepEqual(
     { label: opt.label, type: opt.type, tab: opt.tab, default: opt.default, options: opt.options },

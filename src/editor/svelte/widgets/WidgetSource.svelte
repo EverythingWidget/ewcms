@@ -7,7 +7,7 @@
   import { openItemDialog } from '../dialogs/dialogs.svelte.js';
   import { schemaFor, itemName } from '../sources/source-items.js';
   import { plural } from '../../lib/format.js';
-  import { isTemplate, pageIdOf, paramsOf, sourceFile } from '../../../render/files.js';
+  import { isTemplate, pageIdOf, paramsOf, sourceFile } from '../../../render/content/files.js';
   import {
     mainProblem,
     pageSourceOf,
@@ -16,8 +16,8 @@
     widgetFromOf,
   } from '../../../render/layout/source.js';
   import { isPropertySegment, isSegments, segmentText } from '../../../render/layout/segments.js';
-  import { defaultProperty, hasProperty, ruleOf, ID } from '../../../render/query.js';
-  import { MATCH_TYPES } from '../../../render/property-types.js';
+  import { defaultProperty, hasProperty, ruleOf, ID } from '../../../render/content/query.js';
+  import { MATCH_TYPES } from '../../../render/content/property-types.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import Switch from '../controls/Switch.svelte';
   import Hint from '../controls/Hint.svelte';

@@ -1,6 +1,6 @@
 import { get, set, remove } from './lib/pointer.js';
 import { clone, equal, diff, merge } from './lib/diff.js';
-import { omitDefaults } from '../render/defaults.js';
+import { omitDefaults } from '../render/theme/defaults.js';
 
 export function createStore() {
   const base = {};

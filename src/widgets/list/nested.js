@@ -1,5 +1,5 @@
 import { isObject } from '../../render/is.js';
-import { isTemplateId } from '../../render/files.js';
+import { isTemplateId } from '../../render/content/files.js';
 import { detailsOf } from './details.js';
 import { itemWidgets } from './item-grid.js';
 

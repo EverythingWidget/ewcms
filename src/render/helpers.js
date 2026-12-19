@@ -1,6 +1,6 @@
 import { PHONE_MQ } from './layout/grid.js';
 import { isExternal, isThemeColor } from './is.js';
-import { IMAGES, contentPath } from './files.js';
+import { IMAGES, contentPath } from './content/files.js';
 
 export const esc = (value = '') =>
   String(value ?? '').replace(

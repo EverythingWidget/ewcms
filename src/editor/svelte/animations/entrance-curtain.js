@@ -1,4 +1,4 @@
-import { ANIMATIONS } from '../../../render/files.js';
+import { ANIMATIONS } from '../../../render/content/files.js';
 import { normalizeCurtain, curtainPlan } from '../../../client/anim/curtain.js';
 
 export const CURTAIN = '/transitions/page/curtain';

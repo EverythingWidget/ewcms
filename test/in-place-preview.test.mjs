@@ -16,7 +16,7 @@ import {
   schemaFile,
   sourceFile,
   templateFile,
-} from '../src/render/files.js';
+} from '../src/render/content/files.js';
 import { needsReload, routesFile, routesKey } from '../src/editor/lib/needs-reload.js';
 import { sectionsUsing, usesOf } from '../src/widgets/list/template-uses.js';
 import { PREVIEW_PAGE, templatePreviewPath } from '../src/widgets/list/template-preview.js';

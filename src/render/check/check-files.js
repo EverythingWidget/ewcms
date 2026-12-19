@@ -1,5 +1,5 @@
-import { PAGE_MODES } from '../client/anim/curtain.js';
-import { isObject } from './is.js';
+import { PAGE_MODES } from '../../client/anim/curtain.js';
+import { isObject } from '../is.js';
 import { checkProblems, unknownKeyProblems, warnings } from './check-helpers.js';
 import {
   ROUTES,
@@ -16,18 +16,18 @@ import {
   sourceIdOf,
   syncedIdOf,
   contentPath,
-} from './files.js';
-import { checkHeaderRows, HEADER_ROW_KEYS } from './header-rows.js';
-import { CTA_STYLES, HEADER_AREA_KEYS, checkArea, checkMenu } from './header-menu.js';
-import { logoSizeProblems } from './logo-size.js';
-import { oldHeaderLookKeys } from './header-look.js';
-import { roleColorsProblems } from './colors.js';
-import { BANNER_LOOK } from './consent.js';
-import { SITE_SLOTS, unbalancedProblems } from './custom-code.js';
-import { UNSAFE_HREF, isSafeHref, linkProblem } from './hrefs.js';
-import { defaultsProblems } from './layout/motion.js';
-import { idWant, isId } from './layout/ids.js';
-import { keyOfPath, routeOf, tableOf } from './route-table.js';
+} from '../content/files.js';
+import { checkHeaderRows, HEADER_ROW_KEYS } from '../shell/header-rows.js';
+import { CTA_STYLES, HEADER_AREA_KEYS, checkArea, checkMenu } from '../shell/header-menu.js';
+import { logoSizeProblems } from '../shell/logo-size.js';
+import { oldHeaderLookKeys } from '../theme/header-look.js';
+import { roleColorsProblems } from '../theme/colors.js';
+import { BANNER_LOOK } from '../consent.js';
+import { SITE_SLOTS, unbalancedProblems } from '../custom-code.js';
+import { UNSAFE_HREF, isSafeHref, linkProblem } from '../hrefs.js';
+import { defaultsProblems } from '../layout/motion.js';
+import { idWant, isId } from '../layout/ids.js';
+import { keyOfPath, routeOf, tableOf } from '../content/route-table.js';
 
 const typeOf = (v) =>
   v === null

@@ -12,7 +12,7 @@
   import AreaHead from '../shell/AreaHead.svelte';
   import ColorElement from '../fields/ColorElement.svelte';
   import { ui } from '../state/ui.svelte.js';
-  import { THEME } from '../../../render/files.js';
+  import { THEME } from '../../../render/content/files.js';
   import { COLS } from '../../../render/layout/grid.js';
   import { MAX_MIN_ROWS } from '../../../render/layout/index.js';
   import Hint from '../controls/Hint.svelte';

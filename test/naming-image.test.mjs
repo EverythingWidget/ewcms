@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WIDGET_TYPES, widgetType } from '../src/widgets/index.js';
-import { IMAGES, PRESET_FROM } from '../src/render/files.js';
-import { SETTING_TYPES, SOURCE_PROPERTY_TYPES } from '../src/render/property-types.js';
-import { checkContent } from '../src/render/validate.js';
+import { IMAGES, PRESET_FROM } from '../src/render/content/files.js';
+import { SETTING_TYPES, SOURCE_PROPERTY_TYPES } from '../src/render/content/property-types.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { lay } from '../scripts/test-layout.mjs';
 
 

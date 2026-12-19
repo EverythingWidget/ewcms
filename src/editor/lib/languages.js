@@ -1,4 +1,4 @@
-import { CONTENT_DIR, contentRoot } from '../../render/files.js';
+import { CONTENT_DIR, contentRoot } from '../../render/content/files.js';
 
 export const LANGUAGES = [
   ['en', 'English'],

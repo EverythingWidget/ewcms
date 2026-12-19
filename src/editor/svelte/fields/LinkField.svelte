@@ -8,7 +8,7 @@
   import { ui } from '../state/ui.svelte.js';
   import { itemName } from '../sources/source-items.js';
   import { editorName } from '../../lib/editor-name.js';
-  import { sourceFile } from '../../../render/files.js';
+  import { sourceFile } from '../../../render/content/files.js';
   import { isSafeHref, linkKind, UNSAFE_HREF } from '../../../render/hrefs.js';
   import {
     isBlank,

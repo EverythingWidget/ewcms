@@ -6,7 +6,7 @@
   import { readFormSchema } from '../../forms/schema.js';
   import pageSettings from '../../forms/page-settings.form.schema.json';
   import templateSettings from '../../forms/template-settings.form.schema.json';
-  import { pageIdOf, templateIdOf } from '../../../render/files.js';
+  import { pageIdOf, templateIdOf } from '../../../render/content/files.js';
   import { FIXED } from '../../lib/pages.js';
   import { widgetType } from '../../../widgets/index.js';
   import { itemSection } from '../../../widgets/list/item-grid.js';

@@ -8,7 +8,7 @@
   `src/render/render.js` (through Vite's SSR loader, so template edits reload instantly).
   Unknown URLs get the 404 page.
 - **build**: Vite bundles the client from `index.html` (hashed JS/CSS). Then, in `closeBundle`,
-  every route from `src/render/routes.js` is rendered into that shell and written to
+  every route from `src/render/content/routes.js` is rendered into that shell and written to
   `dist/<route>/index.html`, plus `dist/404.html`, `sitemap.xml`, `robots.txt` and `_redirects`.
 
 Every page is real, crawlable HTML with its own `<title>`, description, canonical and Open

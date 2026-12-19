@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget, duplicateWidgets } from '../src/editor/layout-ops.js';
 import { COLS, baseOf, settledAreas } from '../src/render/layout/index.js';
-import { checkContent } from '../src/render/validate.js';
-import { templateFile } from '../src/render/files.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { templateFile } from '../src/render/content/files.js';
 import { cleanup, loadModule } from './helpers/dom.mjs';
 
 const F = 'pages/pag-home.json';

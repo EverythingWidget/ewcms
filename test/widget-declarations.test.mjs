@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 const { BUILTIN_WIDGETS, TEMPLATE_WIDGETS, templateFields, widgetType } =
   await import('../src/widgets/index.js');
-const { pageTitle } = await import('../src/render/routes.js');
-const { storedDefaults, omitDefaults } = await import('../src/render/defaults.js');
-const { checkContent } = await import('../src/render/validate.js');
+const { pageTitle } = await import('../src/render/content/routes.js');
+const { storedDefaults, omitDefaults } = await import('../src/render/theme/defaults.js');
+const { checkContent } = await import('../src/render/check/validate.js');
 
 const NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type);
 test('the places that checked a widget name ask its declaration instead', () => {

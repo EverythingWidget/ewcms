@@ -144,7 +144,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { cleanup, document as dom, load, loadModule } from './helpers/dom.mjs';
 import { createStore } from '../src/editor/store.js';
-import { THEME } from '../src/render/files.js';
+import { THEME } from '../src/render/content/files.js';
 
 test('Theme › Typography: Label has the same controls as Title, weight segmented, case a dropdown, no visible Font label', async () => {
   const virtualConfig = fileURLToPath(new URL('../node_modules/virtual:editor-config', import.meta.url));
@@ -340,7 +340,7 @@ test('layout.list sets the site list defaults; a list template’s own item styl
   const { parseHTML } = await import('linkedom');
   const { warnings } = await import('../scripts/test-layout.mjs');
   const { loadContent } = await import('../src/cli/content.mjs');
-  const { buildRoutes } = await import('../src/render/routes.js');
+  const { buildRoutes } = await import('../src/render/content/routes.js');
   const { newWidget, newSection, renderSections } = await import('../src/render/layout/index.js');
   const { template } = await import('../scripts/grid-helper.mjs');
   const { SITE_A, withImage } = await import('./fixtures/index.mjs');
@@ -467,12 +467,12 @@ test('Theme › Typography shows Navigation text and Theme › Layout Navigation
 });
 
 import { parseHTML } from 'linkedom';
-import { contentFromFiles, HEADER, THEME as THEME_FILE } from '../src/render/files.js';
+import { contentFromFiles, HEADER, THEME as THEME_FILE } from '../src/render/content/files.js';
 import { header as renderHeader } from '../src/render/shell/header.js';
-import { headerRowsCss } from '../src/render/header-rows.js';
-import { buildRoutes } from '../src/render/routes.js';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
-import { rewriteHeaderLook } from '../src/render/header-look.js';
+import { headerRowsCss } from '../src/render/shell/header-rows.js';
+import { buildRoutes } from '../src/render/content/routes.js';
+import { checkContent, contentWarnings } from '../src/render/check/validate.js';
+import { rewriteHeaderLook } from '../src/render/theme/header-look.js';
 import { loadContent } from '../src/cli/content.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 

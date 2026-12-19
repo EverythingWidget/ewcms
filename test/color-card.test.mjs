@@ -16,7 +16,7 @@ import {
   swatchOf,
   TEXT_STYLE_ROWS,
 } from '../src/editor/lib/role-colors.js';
-import { DEFAULT_PALETTE, ROLES, TEXT_STYLE_PARENT, roleColorsCss } from '../src/render/colors.js';
+import { DEFAULT_PALETTE, ROLES, TEXT_STYLE_PARENT, roleColorsCss } from '../src/render/theme/colors.js';
 
 const THEME = 'theme.json';
 const storeWith = (theme) => {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { loadContent, readContentDir } from '../src/cli/content.mjs';
 import { cloneTemplate } from '../src/widgets/list/presets.js';
-import { templateFile } from '../src/render/files.js';
+import { templateFile } from '../src/render/content/files.js';
 import { SITE_B } from './helpers/toolbar-mount.mjs';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { BUTTON_MODES, ROLES, SMART, TEXT_STYLE_NAMES, textStyleVar } from '../src/render/colors.js';
+import { BUTTON_MODES, ROLES, SMART, TEXT_STYLE_NAMES, textStyleVar } from '../src/render/theme/colors.js';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

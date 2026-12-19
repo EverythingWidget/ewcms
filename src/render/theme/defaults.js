@@ -1,10 +1,10 @@
-import { THEME, docKindOf, templateIdOf } from './files.js';
-import { COLS } from './layout/grid.js';
-import { tidyBackdrop } from './backdrop.js';
-import { tidyBackground } from './layout/background.js';
-import { isObject } from './is.js';
-import { eachWidget } from './layout/ids.js';
-import { widgetType } from '../widgets/index.js';
+import { THEME, docKindOf, templateIdOf } from '../content/files.js';
+import { COLS } from '../layout/grid.js';
+import { tidyBackdrop } from '../backdrop.js';
+import { tidyBackground } from '../layout/background.js';
+import { isObject } from '../is.js';
+import { eachWidget } from '../layout/ids.js';
+import { widgetType } from '../../widgets/index.js';
 
 export const DEFAULTS = {
   section: { enabled: true, width: 'contained', height: 'auto' },

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getRoutes } from '../src/render/routes.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { getRoutes } from '../src/render/content/routes.js';
+import { contentFromFiles } from '../src/render/content/files.js';
 import { pageEntries, pageMenu, templateEntries } from '../src/editor/lib/page-entries.js';
 
 const page = (id, title) => ({ version: 1, kind: 'page', id, meta: { title }, sections: [] });

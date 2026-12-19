@@ -1,4 +1,4 @@
-import { isObject } from './is.js';
+import { isObject } from '../is.js';
 
 export const CORE_STRINGS = Object.freeze({
   page: { skip: 'Skip to content' },

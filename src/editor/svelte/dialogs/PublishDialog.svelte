@@ -1,7 +1,7 @@
 <script>
   import Input from '../controls/Input.svelte';
   import Dialog from './Dialog.svelte';
-  import { contentPath } from '../../../render/files.js';
+  import { contentPath } from '../../../render/content/files.js';
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import { tick } from 'svelte';

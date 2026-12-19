@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderRoute } from '../src/render/render.js';
-import { buildRoutes } from '../src/render/routes.js';
-import { contentFromFiles } from '../src/render/files.js';
-import { checkContent } from '../src/render/validate.js';
+import { buildRoutes } from '../src/render/content/routes.js';
+import { contentFromFiles } from '../src/render/content/files.js';
+import { checkContent } from '../src/render/check/validate.js';
 import {
   SITE_SLOTS,
   SLOT_LABELS,

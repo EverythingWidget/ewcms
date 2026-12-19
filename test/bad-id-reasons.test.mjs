@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { linkProblem } from '../src/render/hrefs.js';
 import { lay } from '../scripts/test-layout.mjs';
 

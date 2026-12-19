@@ -7,7 +7,7 @@ import { longestWord, hero, HERO_STYLES } from '../src/widgets/hero/index.js';
 import { propertyTypeOf } from '../src/render/layout/bindings.js';
 import { createStore } from '../src/editor/store.js';
 import { addSection, addWidget } from '../src/editor/layout-ops.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { editorRender } from './helpers/editor-render.mjs';
 
 const ctx = { site: { name: 'Site' }, media: {}, strings: {}, lang: 'en' };

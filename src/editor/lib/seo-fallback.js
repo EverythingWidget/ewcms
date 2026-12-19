@@ -1,7 +1,7 @@
 // What an empty SEO field in page settings falls back to, as the text the field shows
-// (src/render/routes.js and seo.js decide the real values; this names where they come from).
-import { pageIdOf, siteOf } from '../../render/files.js';
-import { pageTitle, titleCase } from '../../render/routes.js';
+// (src/render/content/routes.js and seo.js decide the real values; this names where they come from).
+import { pageIdOf, siteOf } from '../../render/content/files.js';
+import { pageTitle, titleCase } from '../../render/content/routes.js';
 
 export function seoFallbacks(files, file) {
   const site = siteOf(files) || {};

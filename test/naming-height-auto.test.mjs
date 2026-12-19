@@ -5,8 +5,8 @@ import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
 import { createStore } from '../src/editor/store.js';
 import { HEIGHTS, heightOf, phoneHeightOf, sectionClass } from '../src/render/layout/index.js';
 import { BG_SIZES } from '../src/render/layout/background.js';
-import { checkContent } from '../src/render/validate.js';
-import { omitDefaults } from '../src/render/defaults.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { omitDefaults } from '../src/render/theme/defaults.js';
 
 const F = 'pages/pag-home.json';
 const page = (s) => ({

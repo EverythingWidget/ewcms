@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process';
 import { repoEnv } from './git-env.mjs';
 import { loadSiteConfig, repoUrl } from '../../cli/site-config.mjs';
 import { countEdits } from '../lib/edit-count.js';
-import { isContentFile } from '../../render/files.js';
+import { isContentFile } from '../../render/content/files.js';
 import { contentFilePath } from '../../cli/content.mjs';
 
 const contentRel = (root) => loadSiteConfig(root).contentRel;

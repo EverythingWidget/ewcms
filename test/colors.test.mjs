@@ -17,9 +17,9 @@ import {
   paletteVarList,
   rolesOf,
   textStyleVar,
-} from '../src/render/colors.js';
-import { checkContent } from '../src/render/validate.js';
-import { themeVarList } from '../src/render/theme.js';
+} from '../src/render/theme/colors.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { themeVarList } from '../src/render/theme/theme.js';
 import { head } from '../src/render/shell/layout.js';
 import { renderRoute } from '../src/render/render.js';
 

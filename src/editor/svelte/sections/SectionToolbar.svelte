@@ -6,7 +6,7 @@
   import { locate } from '../../reveal.js';
   import { shownRowsBoth } from '../../shown-rows.js';
   import { widgetType } from '../../../widgets/index.js';
-  import { docKindOf, syncedFile } from '../../../render/files.js';
+  import { docKindOf, syncedFile } from '../../../render/content/files.js';
   import { openMakeSynced } from '../dialogs/dialogs.svelte.js';
   import {
     duplicateSection,

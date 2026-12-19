@@ -1,6 +1,6 @@
 import { tick, untrack } from 'svelte';
 import { ui } from '../state/ui.svelte.js';
-import { pageFileOf, sourceIdOf, templateFile, templateIdOf } from '../../../render/files.js';
+import { pageFileOf, sourceIdOf, templateFile, templateIdOf } from '../../../render/content/files.js';
 
 export const DIALOGS = [
   'publish',

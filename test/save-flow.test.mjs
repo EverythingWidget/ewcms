@@ -5,7 +5,7 @@ import { createSaveFlow } from '../src/editor/save-flow.js';
 import { editComing, ui } from '../src/editor/svelte/state/ui.svelte.js';
 import { closeDialog, isOpen, argsOf } from '../src/editor/svelte/dialogs/dialogs.svelte.js';
 import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
-import { SITE } from '../src/render/files.js';
+import { SITE } from '../src/render/content/files.js';
 import { draftKey, readDraft } from '../src/editor/draft-copy.js';
 import { paramPage } from '../scripts/test-layout.mjs';
 import { routed } from './helpers/routed.mjs';

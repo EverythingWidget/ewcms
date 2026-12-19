@@ -10,11 +10,11 @@ import {
   isRootFile,
   langFileName,
   templateIdOf,
-} from '../render/files.js';
-import { assertContent, parseContent } from '../render/validate.js';
-import { setContentDir } from '../render/files.js';
-import { pathsOf } from '../render/redirects.js';
-import { getRoutes } from '../render/routes.js';
+} from '../render/content/files.js';
+import { assertContent, parseContent } from '../render/check/validate.js';
+import { setContentDir } from '../render/content/files.js';
+import { pathsOf } from '../render/content/redirects.js';
+import { getRoutes } from '../render/content/routes.js';
 import { contentDirOf, loadSiteConfig, prefixOf } from './site-config.mjs';
 import { listDir } from './list-dir.mjs';
 

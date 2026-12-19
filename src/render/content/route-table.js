@@ -1,4 +1,4 @@
-import { isObject } from './is.js';
+import { isObject } from '../is.js';
 
 export const ROUTES = 'routes.json';
 

@@ -1,4 +1,4 @@
-import { templateClass } from '../../render/colors.js';
+import { templateClass } from '../../render/theme/colors.js';
 import {
   esc,
   ed,
@@ -12,9 +12,9 @@ import {
   creditText,
   img,
 } from '../../render/helpers.js';
-import { contentPath, templateFile } from '../../render/files.js';
+import { contentPath, templateFile } from '../../render/content/files.js';
 import { isObject } from '../../render/is.js';
-import { t } from '../../render/strings.js';
+import { t } from '../../render/content/strings.js';
 import { keysOf, resolveWidget } from '../../render/layout/bindings.js';
 import { hideMissing, missingState } from '../../render/layout/missing.js';
 import { isSegments, segmentEmpty } from '../../render/layout/segments.js';
@@ -29,7 +29,7 @@ import {
   presetOf,
   templateOf,
 } from './presets.js';
-import { isTemplateId } from '../../render/files.js';
+import { isTemplateId } from '../../render/content/files.js';
 import { hrefOf } from '../../render/hrefs.js';
 import { hasLinkProperty } from './item-link.js';
 import { showOnlyItems, showOnlyOf, showOnlyProblem } from './show-only.js';

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { DEFAULT_TIMING, defaultsProblems } from '../src/render/layout/motion.js';
 
 const anims = JSON.parse(

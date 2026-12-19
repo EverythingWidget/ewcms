@@ -1,5 +1,5 @@
 import { esc } from '../helpers.js';
-import { contentPath, pageFile } from '../files.js';
+import { contentPath, pageFile } from '../content/files.js';
 import { isObject } from '../is.js';
 import { eachWidget } from './ids.js';
 

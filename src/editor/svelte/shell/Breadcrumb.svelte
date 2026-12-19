@@ -16,12 +16,12 @@
     pageFileOf,
     syncedFile,
     templateFile,
-  } from '../../../render/files.js';
+  } from '../../../render/content/files.js';
   import { titleOf } from '../../lib/pages.js';
   import { listedLanguages } from '../../lib/languages.js';
-  import { tableOf } from '../../../render/route-table.js';
+  import { tableOf } from '../../../render/content/route-table.js';
   import { widgetType } from '../../../widgets/index.js';
-  import { labelOf } from '../../../render/schemas.js';
+  import { labelOf } from '../../../render/content/schemas.js';
   import { areaOf } from '../../areas.js';
   import { SECTION_TABS, sectionTabOf } from '../../section-style.js';
   import { WIDGET_TABS, widgetTabOf } from '../../widget-layout.js';

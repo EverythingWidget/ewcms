@@ -1,4 +1,4 @@
-import { CORE_STRINGS } from '../../render/strings.js';
+import { CORE_STRINGS } from '../../render/content/strings.js';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WHOLE_NUMBER = /^-?\d+$/;
 const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';

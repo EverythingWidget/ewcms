@@ -237,7 +237,7 @@ test('check: what stays a warning does not fail it (an item without an optional 
 });
 
 test('check: the editor keeps a half-finished page: only the check refuses an unknown widget type or an empty button', async () => {
-  const { checkContent } = await import('../src/render/validate.js');
+  const { checkContent } = await import('../src/render/check/validate.js');
   const page = JSON.parse(fs.readFileSync(path.join(GUIDE, HOME), 'utf8'));
   page.sections[0].widgets[1].type = 'Button';
   delete page.sections[0].widgets[0].layout;

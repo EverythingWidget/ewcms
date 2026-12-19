@@ -12,21 +12,21 @@
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';
-  import { HEADER, LANG_HEADER, LANG_SITE, SITE, STRINGS, THEME } from '../../../render/files.js';
+  import { HEADER, LANG_HEADER, LANG_SITE, SITE, STRINGS, THEME } from '../../../render/content/files.js';
   import { newId } from '../../../render/layout/ids.js';
   import { menuIds } from '../../lib/pages.js';
   import { editorName } from '../../lib/editor-name.js';
-  import { MAX_HEADER_ROWS, headerRows } from '../../../render/header-rows.js';
+  import { MAX_HEADER_ROWS, headerRows } from '../../../render/shell/header-rows.js';
   import {
     headerBorderColorOf,
     headerBorderOf,
     headerShadowOf,
-  } from '../../../render/header-look.js';
+  } from '../../../render/theme/header-look.js';
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Switch from '../controls/Switch.svelte';
   import Hint from '../controls/Hint.svelte';
   import RoleColorsPicker from '../fields/RoleColorsPicker.svelte';
-  import { siteRoleColorsOf } from '../../../render/colors.js';
+  import { siteRoleColorsOf } from '../../../render/theme/colors.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { phoneToggleOf } from '../../../render/shell/header.js';
 

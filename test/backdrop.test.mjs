@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { backdropOf, checkBackdrop, renderBackdrop } from '../src/render/backdrop.js';
-import { checkContent } from '../src/render/validate.js';
-import { omitDefaults, storedDefaults } from '../src/render/defaults.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { omitDefaults, storedDefaults } from '../src/render/theme/defaults.js';
 
 const FILE = 'pages/pag-home.json';
 const page = (backdrop) => ({ version: 1, kind: 'page', id: 'pag-t001', sections: [], backdrop });

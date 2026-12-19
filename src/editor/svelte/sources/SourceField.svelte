@@ -3,7 +3,7 @@
   import Field from '../fields/Field.svelte';
   import { schemaFor } from './source-items.js';
   import { editorName, itemCount } from '../../lib/editor-name.js';
-  import { sourceFile } from '../../../render/files.js';
+  import { sourceFile } from '../../../render/content/files.js';
   import { fallback, thumbUrl } from '../state/media.svelte.js';
   import { openItemDialog } from '../dialogs/dialogs.svelte.js';
 

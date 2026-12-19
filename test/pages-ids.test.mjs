@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
-import { isRootFile } from '../src/render/files.js';
+import { isRootFile } from '../src/render/content/files.js';
 import { readContentDir, loadContent } from '../src/cli/content.mjs';
-import { getRoutes } from '../src/render/routes.js';
+import { getRoutes } from '../src/render/content/routes.js';
 import { pageEntries } from '../src/editor/lib/page-entries.js';
 import { pageRows } from '../src/editor/lib/pages.js';
 import { routed } from './helpers/routed.mjs';
@@ -80,7 +80,7 @@ test("renaming a slug keeps the page: same id and file, the menu's link, and it 
   assert.equal(entry.path, '/studio/about/');
 });
 
-const { contentFromFiles: contentOf } = await import('../src/render/files.js');
+const { contentFromFiles: contentOf } = await import('../src/render/content/files.js');
 
 test('order: a page goes before another by id', () => {
   const root = site();

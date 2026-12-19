@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { idClashes } from '../src/render/validate.js';
+import { idClashes } from '../src/render/check/validate.js';
 
 const page = (id, sections) => ({ version: 1, kind: 'page', id, sections });
 const section = (id, widgets = []) => ({

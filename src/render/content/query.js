@@ -1,4 +1,4 @@
-import { slugify } from './helpers.js';
+import { slugify } from '../helpers.js';
 
 export const ID = 'id';
 

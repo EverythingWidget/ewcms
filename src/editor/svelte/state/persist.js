@@ -1,7 +1,7 @@
 import { tick } from 'svelte';
 import { editorHref } from '../../lib/editor-url.js';
 import { ui, FORM_TAB_KEY, previewClicks, pickElement, selectText } from './ui.svelte.js';
-import { pageFileOf, SITE } from '../../../render/files.js';
+import { pageFileOf, SITE } from '../../../render/content/files.js';
 import { resolveFormFallback } from '../../forms/resolve.js';
 import { toast } from './toasts.svelte.js';
 import {

@@ -10,7 +10,7 @@ import {
   slotStored,
   splitGoogle,
 } from '../src/render/custom-code.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import {
   CONSENT_KEY,
   CONSENT_CODE_ID,

@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { button } from '../src/widgets/button/index.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { cleanup, document, load } from './helpers/dom.mjs';

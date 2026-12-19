@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { ENGINE, enginePath, posixPath, ENGINE_VERSION } from './engine.mjs';
 import { loadSiteConfig, CONFIG_FILE, DEFAULT_SITE_THEME, THEME_META } from './site-config.mjs';
 import { typeFontWarnings } from '../render/layout/type.js';
-import { contrastWarnings, usedRoleColors } from '../render/colors.js';
+import { contrastWarnings, usedRoleColors } from '../render/theme/colors.js';
 import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
@@ -133,7 +133,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   const { registerWidgets } = await import(pathToFileURL(enginePath('src/widgets/index.js')).href);
   await registerSiteWidgets(root, { register: registerWidgets });
   const { setContentDir, ROOT_FILES, langFileKey } = await import(
-    pathToFileURL(enginePath('src/render/files.js')).href
+    pathToFileURL(enginePath('src/render/content/files.js')).href
   );
   const {
     parseContent,
@@ -147,7 +147,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     labelIdProblems,
     listedFolderProblems,
     languageFolderWarnings,
-  } = await import(pathToFileURL(enginePath('src/render/validate.js')).href);
+  } = await import(pathToFileURL(enginePath('src/render/check/validate.js')).href);
   setContentDir(site.contentRel);
   try {
     assertNoSettingsFolder(root);
@@ -247,7 +247,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   }
   if (problems.length) return problems;
   const render = await import(pathToFileURL(enginePath('src/render/render.js')).href);
-  const { checkSources } = await import(pathToFileURL(enginePath('src/render/schemas.js')).href);
+  const { checkSources } = await import(pathToFileURL(enginePath('src/render/content/schemas.js')).href);
   let content;
   try {
     content = loadContent(root);
@@ -509,7 +509,7 @@ export async function check(root, opts = {}) {
 export async function publishMedia(root) {
   const { loadEnv } = await import('vite');
   const { r2Config, uploadImage, NOT_CONFIGURED } = await import('./r2.mjs');
-  const { IMAGES } = await import(pathToFileURL(enginePath('src/render/files.js')).href);
+  const { IMAGES } = await import(pathToFileURL(enginePath('src/render/content/files.js')).href);
   const env = loadEnv('production', root, 'R2_');
   if (r2Config(env).missing) throw new Error(NOT_CONFIGURED);
   const site = loadSiteConfig(root);

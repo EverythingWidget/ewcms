@@ -1,10 +1,10 @@
-import { schemeOf, themeVars } from '../render/theme.js';
-import { roleColorsStyle, pagePaletteAttr, roleColorsClass } from '../render/colors.js';
-import { headerRowsCss } from '../render/header-rows.js';
-import { logoSizeStyle } from '../render/logo-size.js';
-import { HEADER_AREAS, areaOf, areaStyle } from '../render/header-menu.js';
+import { schemeOf, themeVars } from '../render/theme/theme.js';
+import { roleColorsStyle, pagePaletteAttr, roleColorsClass } from '../render/theme/colors.js';
+import { headerRowsCss } from '../render/shell/header-rows.js';
+import { logoSizeStyle } from '../render/shell/logo-size.js';
+import { HEADER_AREAS, areaOf, areaStyle } from '../render/shell/header-menu.js';
 import { applyPalette } from '../client/palette.js';
-import { headerBorderColorOf, headerBorderOf, headerShadowOf } from '../render/header-look.js';
+import { headerBorderColorOf, headerBorderOf, headerShadowOf } from '../render/theme/header-look.js';
 
 const ROOT_BLOCK = /\s*:root:root\s*\{[^}]*\}/g;
 

@@ -1,6 +1,6 @@
-import { COLS } from './layout/grid.js';
+import { COLS } from '../layout/grid.js';
 import { MAX_HEADER_ROWS } from './header-rows.js';
-import { isObject } from './is.js';
+import { isObject } from '../is.js';
 
 export const MENU_KEY = 'menu';
 export const MENU_AREA_KEYS = ['col', 'span', 'row', 'rows'];

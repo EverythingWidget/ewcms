@@ -1,12 +1,12 @@
 import { parse } from '../../lib/pointer.js';
-import { sourceIdOf, sourceIds } from '../../../render/files.js';
+import { sourceIdOf, sourceIds } from '../../../render/content/files.js';
 import { editorName, editorWhere } from '../../lib/editor-name.js';
 import { pointer } from '../../../render/helpers.js';
-import { labelOf } from '../../../render/schemas.js';
+import { labelOf } from '../../../render/content/schemas.js';
 import { widgetType } from '../../../widgets/index.js';
 import { propertyTypeOf } from '../../../render/layout/bindings.js';
 import { targetFile } from '../../layout-sync.js';
-import { TEXT_TYPES } from '../../../render/property-types.js';
+import { TEXT_TYPES } from '../../../render/content/property-types.js';
 
 export const SITE_SETTINGS = [
   ['name', 'Site name', 'text'],

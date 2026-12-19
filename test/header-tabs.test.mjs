@@ -9,7 +9,7 @@ test('areas: Header names the menu, logo and button', async () => {
 
 test('Header › Style has the role colors picker; picking writes theme.json header, not header.json', async () => {
   const { createStore } = await import('../src/editor/store.js');
-  const { HEADER: H, THEME: T } = await import('../src/render/files.js');
+  const { HEADER: H, THEME: T } = await import('../src/render/content/files.js');
   const { cleanup, document, load, loadModule, window } = await import('./helpers/dom.mjs');
   Object.assign(globalThis, {
     innerWidth: 1024,

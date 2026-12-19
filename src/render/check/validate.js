@@ -1,4 +1,4 @@
-import { storedDefaults } from './defaults.js';
+import { storedDefaults } from '../theme/defaults.js';
 import {
   ANIMATIONS,
   HEADER,
@@ -22,11 +22,11 @@ import {
   isSyncedRef,
   syncedFile,
   FOOTER,
-} from './files.js';
-import { CORE_STRINGS } from './strings.js';
-import { checkTheme } from './theme.js';
-import { checkSchema } from './schemas.js';
-import { WIDGET_TYPES } from '../widgets/index.js';
+} from '../content/files.js';
+import { CORE_STRINGS } from '../content/strings.js';
+import { checkTheme } from '../theme/theme.js';
+import { checkSchema } from '../content/schemas.js';
+import { WIDGET_TYPES } from '../../widgets/index.js';
 import {
   COLS,
   HEIGHTS,
@@ -37,20 +37,20 @@ import {
   phoneOf,
   sectionAnchor,
   spaceRows,
-} from './layout/index.js';
-import { linkProblems } from './layout/links.js';
-import { overlaps } from './layout/overlap.js';
-import { isId, idWant } from './layout/ids.js';
-import { linkProblem } from './hrefs.js';
-import { checkMotion } from './layout/motion.js';
-import { checkBackdrop } from './backdrop.js';
-import { backgroundOf, backgroundProblems } from './layout/background.js';
-import { dividerProblems } from './layout/divider.js';
-import { propertyTypeOf } from './layout/bindings.js';
-import { isPropertySegment, isSegments, isWhole, NAME } from './layout/segments.js';
-import { FORMAT_TYPES, storedAs } from './property-types.js';
-import { isObject, unsafeImageValue } from './is.js';
-import { checkPagePalette, roleColorsProblems } from './colors.js';
+} from '../layout/index.js';
+import { linkProblems } from '../layout/links.js';
+import { overlaps } from '../layout/overlap.js';
+import { isId, idWant } from '../layout/ids.js';
+import { linkProblem } from '../hrefs.js';
+import { checkMotion } from '../layout/motion.js';
+import { checkBackdrop } from '../backdrop.js';
+import { backgroundOf, backgroundProblems } from '../layout/background.js';
+import { dividerProblems } from '../layout/divider.js';
+import { propertyTypeOf } from '../layout/bindings.js';
+import { isPropertySegment, isSegments, isWhole, NAME } from '../layout/segments.js';
+import { FORMAT_TYPES, storedAs } from '../content/property-types.js';
+import { isObject, unsafeImageValue } from '../is.js';
+import { checkPagePalette, roleColorsProblems } from '../theme/colors.js';
 import { jsonError } from './json-error.js';
 import {
   typeOf,
@@ -69,7 +69,7 @@ import {
   checkAnimations,
   checkImages,
 } from './check-files.js';
-import { checkItemTemplate } from '../widgets/list/template-check.js';
+import { checkItemTemplate } from '../../widgets/list/template-check.js';
 import {
   gridProblems,
   needsProblem,

@@ -5,7 +5,7 @@ import path from 'node:path';
 import * as siteConfig from '../src/cli/site-config.mjs';
 import { check } from '../src/cli/cli.mjs';
 import { loadContent } from '../src/cli/content.mjs';
-import { CONTENT_DIR, setContentDir } from '../src/render/files.js';
+import { CONTENT_DIR, setContentDir } from '../src/render/content/files.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 

@@ -1,4 +1,4 @@
-import { isRootFile } from '../src/render/files.js';
+import { isRootFile } from '../src/render/content/files.js';
 import { flat, lay, warnings } from '../scripts/test-layout.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,10 +8,10 @@ import { loadContent } from '../src/cli/content.mjs';
 import { editorRender } from './helpers/editor-render.mjs';
 import { save } from '../src/editor/server/local-data-layer.mjs';
 import * as render from '../src/render/render.js';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { editable, setEditable } from '../src/render/helpers.js';
 import { previewSections } from '../src/render/preview-sections.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 import {
   phoneRowsOf,

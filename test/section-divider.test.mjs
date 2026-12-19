@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderSections } from '../src/render/layout/index.js';
 import { dividerPath, phoneRepeatsOf } from '../src/render/layout/divider.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { createStore } from '../src/editor/store.js';
 import { setSectionDivider } from '../src/editor/layout-ops.js';
 import { cleanup, document, load } from './helpers/dom.mjs';

@@ -8,7 +8,7 @@
   import { ui, openCustomCode, closeCustomCode } from '../state/ui.svelte.js';
   import { SITE_SLOTS, SLOT_LABELS, customCodeMeta, slotRecord, slotStored } from '../../../render/custom-code.js';
   import { bannerOffWarning } from '../../../render/consent.js';
-  import { SITE } from '../../../render/files.js';
+  import { SITE } from '../../../render/content/files.js';
 
   let { live, hint } = $props();
 

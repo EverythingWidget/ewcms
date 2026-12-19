@@ -5,7 +5,7 @@
   import EasePicker from './EasePicker.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
-  import { ANIMATIONS } from '../../../render/files.js';
+  import { ANIMATIONS } from '../../../render/content/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import ListItemRow from '../controls/ListItemRow.svelte';
   import SettingsPopup from '../controls/SettingsPopup.svelte';

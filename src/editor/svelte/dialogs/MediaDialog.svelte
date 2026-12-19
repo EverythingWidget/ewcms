@@ -38,8 +38,8 @@
     pidOfFile,
     slugOfPage,
     sourceIdOf,
-  } from '../../../render/files.js';
-  import { pathOfId } from '../../../render/routes.js';
+  } from '../../../render/content/files.js';
+  import { pathOfId } from '../../../render/content/routes.js';
   import Hint from '../controls/Hint.svelte';
   import { itemsFromImages } from '../sources/source-items.js';
 

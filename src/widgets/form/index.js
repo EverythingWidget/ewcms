@@ -1,6 +1,6 @@
 import { html, esc, warnProblem } from '../../render/helpers.js';
-import { t } from '../../render/strings.js';
-import { unknownKeyProblems } from '../../render/unknown-keys.js';
+import { t } from '../../render/content/strings.js';
+import { unknownKeyProblems } from '../../render/check/unknown-keys.js';
 import { hrefOf, linkKind, linkProblem } from '../../render/hrefs.js';
 
 export const FIELD_TYPES = [

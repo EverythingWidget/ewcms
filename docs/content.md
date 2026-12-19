@@ -24,12 +24,12 @@ Content is split by kind, so a file name never means two things:
 ## Content shape
 
 Every content file is a JSON object whose first key is `"version": 1` (`VERSION` in
-`src/render/files.js`; the build and Save refuse anything else). A file whose data is a list or
+`src/render/content/files.js`; the build and Save refuse anything else). A file whose data is a list or
 a map keeps it under one key next to it: a source's `"items"`, routes.json's `"routes"` and `"redirects"`,
 images.json's `"images"`.
 
 **No defaults, no comments.** A value equal to its default is left out
-(`src/render/defaults.js`): a section's `enabled: true`, `width: "contained"`, `height: "auto"`;
+(`src/render/theme/defaults.js`): a section's `enabled: true`, `width: "contained"`, `height: "auto"`;
 a widget's `size: "auto"` and `config.enabled: true`. Validation reports a stored default, and
 the editor's save strips them. Keys starting with `_` (comments) are refused anywhere in
 content. The animation library is the exception: each animation carries every value it uses.
@@ -61,7 +61,7 @@ A source is `content/en/sources/<id>.json`:
 
 A source can have a schema next to it, `<id>.schema.json`: what an item has, in a small format
 of its own (not JSON Schema), shaped like the widget registry's settings
-(`src/render/schemas.js`):
+(`src/render/content/schemas.js`):
 
 ```json
 {
@@ -79,7 +79,7 @@ of its own (not JSON Schema), shaped like the widget registry's settings
 - `type`: `text`, `multiline`, `number`, `image` (a `media/` path or R2 key), `images`, `link`
   (a link object: `{ "href": "/path/" }`, `{ "page" }` or `{ "item" }`; `""` for none),
   `choice` (`options: ["a", "b"]`), `boolean`, `date` (`YYYY-MM-DD`). The same names as a
-  widget's setting types (`src/render/property-types.js`).
+  widget's setting types (`src/render/content/property-types.js`).
 - `width: "half"`: two half properties share a row in the editor. `required`, `help` (a hint
   under the field), `list` (shown under the name in Sources' item list).
 - Keys a schema file doesn't name are refused by `ewcms check` ("did you mean `role`?"). A source without a schema file has its schema inferred from its items, so nothing is refused.

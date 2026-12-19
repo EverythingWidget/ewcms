@@ -568,7 +568,7 @@ const NOT_IN = [
   },
   {
     name: 'one fill name: no --item-fill anywhere',
-    files: ['src/widgets/list/style.scss', 'src/widgets/list/item-style.js', 'src/render/colors.js'],
+    files: ['src/widgets/list/style.scss', 'src/widgets/list/item-style.js', 'src/render/theme/colors.js'],
     forbid: /--item-fill/,
     min: 3,
   },
@@ -577,8 +577,8 @@ const NOT_IN = [
     files: [
       'src/editor/svelte/widgets/WidgetInspector.svelte',
       'src/editor/svelte/dialogs/WidgetsDialog.svelte',
-      'src/render/routes.js',
-      'src/render/defaults.js',
+      'src/render/content/routes.js',
+      'src/render/theme/defaults.js',
       'src/editor/layout-ops.js',
       'src/editor/svelte/templates/TemplatePanel.svelte',
       'src/editor/svelte/widgets/WidgetLayout.svelte',

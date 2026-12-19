@@ -2,9 +2,9 @@
   import Form from '../fields/Form.svelte';
   import WidgetSource from './WidgetSource.svelte';
   import ListLead from './ListLead.svelte';
-  import { isTemplate, pageIdOf, sourceFile, templateIdOf } from '../../../render/files.js';
+  import { isTemplate, pageIdOf, sourceFile, templateIdOf } from '../../../render/content/files.js';
   import { resolve } from '../../../render/layout/bindings.js';
-  import { PROPERTY_FITS } from '../../../render/property-types.js';
+  import { PROPERTY_FITS } from '../../../render/content/property-types.js';
   import { hasItems, widgetItems, widgetFromOf } from '../../../render/layout/source.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
   import { ui, setForm } from '../state/ui.svelte.js';

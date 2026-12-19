@@ -101,7 +101,7 @@ An older site may still have these keys in `content/header.json`. While `theme.j
 lacks a key, the old key in `header.json` is still read, so the look does not change.
 `ewcms check` warns about each old look key left in `header.json`. To move them, copy each value
 into `theme.json` `header` and remove it from `header.json`
-(`rewriteHeaderLook(theme, header)` in `src/render/header-look.js` does this and never drops a
+(`rewriteHeaderLook(theme, header)` in `src/render/theme/header-look.js` does this and never drops a
 value: a key whose value differs between the two files stays in `header.json`).
 
 ## Look notes

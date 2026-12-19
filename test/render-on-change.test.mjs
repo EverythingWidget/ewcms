@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { editorRender } from './helpers/editor-render.mjs';
 import { readContentFiles } from '../src/editor/server/local-data-layer.mjs';
-import { contentFromFiles, HEADER, LANG_HEADER, LANG_SITE, SITE } from '../src/render/files.js';
-import { getRoutes } from '../src/render/routes.js';
+import { contentFromFiles, HEADER, LANG_HEADER, LANG_SITE, SITE } from '../src/render/content/files.js';
+import { getRoutes } from '../src/render/content/routes.js';
 import { hrefOf } from '../src/render/hrefs.js';
 import {
   ALWAYS_RENDER_ON_CHANGE,
@@ -17,10 +17,10 @@ import {
   widgetProblems,
   widgetType,
 } from '../src/widgets/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { renderSections } from '../src/render/layout/index.js';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { warnings, lay } from '../scripts/test-layout.mjs';
 import { sectionRenderKey } from '../src/render/layout/background.js';
 import { markRendered, patchTexts, syncLayout } from '../src/editor/layout-sync.js';

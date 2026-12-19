@@ -12,13 +12,13 @@ import {
   sourceFile,
 } from './files.js';
 export { parentId, pathOfId };
-import { coverOf, editRef, esc } from './helpers.js';
+import { coverOf, editRef, esc } from '../helpers.js';
 import { itemTitle, schemaOf } from './schemas.js';
-import { fillTitle, siteBase } from './seo.js';
-import { curtainMode } from '../client/anim/curtain.js';
-import { onWidgetsOf } from './layout/ids.js';
-import { widgetType } from '../widgets/index.js';
-import { mainOf, mainProblem, pageSourceOf, refsOf, sourceOf } from './layout/source.js';
+import { fillTitle, siteBase } from '../seo.js';
+import { curtainMode } from '../../client/anim/curtain.js';
+import { onWidgetsOf } from '../layout/ids.js';
+import { widgetType } from '../../widgets/index.js';
+import { mainOf, mainProblem, pageSourceOf, refsOf, sourceOf } from '../layout/source.js';
 import { hasProperty, query, ruleOf, valueOf, ID } from './query.js';
 
 function curtainOf(explicit, title) {

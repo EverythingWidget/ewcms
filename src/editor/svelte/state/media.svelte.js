@@ -1,5 +1,5 @@
 import { mediaUrl } from '../../../render/helpers.js';
-import { SITE } from '../../../render/files.js';
+import { SITE } from '../../../render/content/files.js';
 import { ui } from './ui.svelte.js';
 import { openDialog } from '../dialogs/dialogs.svelte.js';
 

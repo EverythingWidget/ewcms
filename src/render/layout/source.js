@@ -1,8 +1,8 @@
-import { isTemplate, pageIdOf, paramsOf } from '../files.js';
-import { routeByKey } from '../route-table.js';
+import { isTemplate, pageIdOf, paramsOf } from '../content/files.js';
+import { routeByKey } from '../content/route-table.js';
 import { isObject } from '../is.js';
-import { schemaOf } from '../schemas.js';
-import { defaultWhere, query, unmatched } from '../query.js';
+import { schemaOf } from '../content/schemas.js';
+import { defaultWhere, query, unmatched } from '../content/query.js';
 import { widgetsOf, eachWidget, isOff } from './ids.js';
 
 export const MODES = ['item', 'all', 'url'];

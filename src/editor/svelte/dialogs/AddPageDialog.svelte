@@ -12,8 +12,8 @@
     cleanSlug,
     isTemplate,
     sourceIds,
-  } from '../../../render/files.js';
-  import { pathOfId } from '../../../render/routes.js';
+  } from '../../../render/content/files.js';
+  import { pathOfId } from '../../../render/content/routes.js';
   import { slugify } from '../../../render/helpers.js';
   import { linkPage, menuIds, pageSlugProblem } from '../../lib/pages.js';
   import { newId } from '../../../render/layout/ids.js';

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../scripts/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { setEditable } from '../src/render/helpers.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { bindingProblems } from '../src/render/layout/bindings.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
-import { checkContent } from '../src/render/validate.js';
-import { CORE_STRINGS } from '../src/render/strings.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { CORE_STRINGS } from '../src/render/content/strings.js';
 import { PRESETS, factsRuns, namesOf } from '../src/widgets/list/presets.js';
 import { nextItemIndex } from '../src/widgets/list/client.js';
 

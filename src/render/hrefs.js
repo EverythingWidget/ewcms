@@ -1,5 +1,5 @@
 import { idWant, isId } from './layout/ids.js';
-import { isSlug } from './files.js';
+import { isSlug } from './content/files.js';
 import { NEW_TAB, extAttrs, itemHref, warnOnce, warnProblem } from './helpers.js';
 import { isObject } from './is.js';
 

@@ -12,7 +12,7 @@ goes: `{ "id": "sec-…", "synced": "sy-…" }`, plus `"enabled": false` to hide
 only. Its place and Hide / Show are the only things a page sets; to change the rest on one
 page, Detach it there.
 
-One resolver, `resolveSynced` in `src/render/files.js` (`contentFromFiles`), turns each
+One resolver, `resolveSynced` in `src/render/content/files.js` (`contentFromFiles`), turns each
 reference into the synced section under the reference's id; nothing else reads a synced file
 into a page (`test/synced-sections.test.mjs` guards it). A reference to a synced section that
 is gone renders nothing, with a warning.

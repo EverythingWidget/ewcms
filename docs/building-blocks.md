@@ -198,7 +198,7 @@ the markup again.
   <script>import PageRow from './content/PageRow.svelte';</script>
   <PageRow el="div" compact lead="grip" title="About" path="/about/" ondblopen={openIt} />
   ```
-- **A page's slug (and a [param] page's source)**: `SlugField.svelte`. The Slug input, typed whole (`people/anna`, `people/[person]`), with its note or error under it; a slug with a `[param]` adds the Source picker next to it. `children` go at the end of the input row (page settings' Change button). Add page and page settings (`PageSlug.svelte`) use it; the check is `slugProblem` in `render/files.js`, never a second one (`test/page-slug.test.mjs`).
+- **A page's slug (and a [param] page's source)**: `SlugField.svelte`. The Slug input, typed whole (`people/anna`, `people/[person]`), with its note or error under it; a slug with a `[param]` adds the Source picker next to it. `children` go at the end of the input row (page settings' Change button). Add page and page settings (`PageSlug.svelte`) use it; the check is `slugProblem` in `render/content/files.js`, never a second one (`test/page-slug.test.mjs`).
   ```svelte
   <script>import SlugField from './fields/SlugField.svelte';</script>
   <SlugField {files} value={slug} onvalue={setSlug} {source} onsource={setSource} {error} />

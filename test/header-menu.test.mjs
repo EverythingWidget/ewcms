@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { header, phoneMenu } from '../src/render/shell/header.js';
 import { setEditable } from '../src/render/helpers.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import {
   MENU_DEFAULT,
   checkMenu,
   menuOf,
   menuStored,
   menuStyle,
-} from '../src/render/header-menu.js';
-import { HEADER } from '../src/render/files.js';
+} from '../src/render/shell/header-menu.js';
+import { HEADER } from '../src/render/content/files.js';
 import { createStore } from '../src/editor/store.js';
 import { MENU_ID, headerOpen, menuWidget, placeMenu } from '../src/editor/header-menu.js';
 import { applyHeaderMenu } from '../src/editor/theme-vars.js';
@@ -235,7 +235,7 @@ test('#226: cta.style picks the button style, primary by default', async () => {
 });
 
 test('#226: each header item stores its own area; all four area keys are live', async () => {
-  const { areaOf, areaStored, areaStyle } = await import('../src/render/header-menu.js');
+  const { areaOf, areaStored, areaStyle } = await import('../src/render/shell/header-menu.js');
   const { placeHeaderItem } = await import('../src/editor/header-menu.js');
   const h = { logoArea: { col: 2 }, menu: { col: 30 }, ctaArea: { col: 80 }, socialArea: { col: 100 } };
   assert.deepEqual(['logoArea', 'menu', 'ctaArea', 'socialArea'].map((k) => areaOf(h, k)), [
@@ -280,7 +280,7 @@ test('#226: header.json accepts the new optional areas and cta.style, refuses ba
 
 test('#226: the Social icons switch and the CTA Style control write header.json', async () => {
   const { cleanup, document, load, loadModule, window } = await import('./helpers/dom.mjs');
-  const { SITE } = await import('../src/render/files.js');
+  const { SITE } = await import('../src/render/content/files.js');
   Object.assign(globalThis, {
     innerWidth: 1024,
     innerHeight: 768,

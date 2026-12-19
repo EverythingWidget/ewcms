@@ -3,7 +3,7 @@
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { tick, untrack } from 'svelte';
   import Button from '../controls/Button.svelte';
-  import { LANG_SITE, SITE } from '../../../render/files.js';
+  import { LANG_SITE, SITE } from '../../../render/content/files.js';
   import AreaList from './AreaList.svelte';
   import { AREAS, EDIT_PANEL, TEMPLATES_PANEL, areaOf, opensIn, partOf } from '../../areas.js';
   import PublishDialog from '../dialogs/PublishDialog.svelte';

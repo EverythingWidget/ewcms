@@ -10,9 +10,9 @@ import {
   slugOfPage,
   slugProblem,
   slugValue,
-} from '../../render/files.js';
-import { tableOf } from '../../render/route-table.js';
-import { getRoutes, navOrder, pageTitle, pathOfId, titleCase } from '../../render/routes.js';
+} from '../../render/content/files.js';
+import { tableOf } from '../../render/content/route-table.js';
+import { getRoutes, navOrder, pageTitle, pathOfId, titleCase } from '../../render/content/routes.js';
 
 export const FIXED = ['home', '404'];
 const nameOf = (id) => id.slice(id.lastIndexOf('/') + 1);

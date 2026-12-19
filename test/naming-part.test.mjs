@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FOOTER, contentFromFiles, docKindOf } from '../src/render/files.js';
-import { checkContent } from '../src/render/validate.js';
+import { FOOTER, contentFromFiles, docKindOf } from '../src/render/content/files.js';
+import { checkContent } from '../src/render/check/validate.js';
 import {
   segmentText,
   isSegments,

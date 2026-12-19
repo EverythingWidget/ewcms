@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { roleColorsProblems, withRoleColors } from '../src/render/colors.js';
-import { checkContent } from '../src/render/validate.js';
+import { roleColorsProblems, withRoleColors } from '../src/render/theme/colors.js';
+import { checkContent } from '../src/render/check/validate.js';
 import {
   FOLLOW,
   followEdit,

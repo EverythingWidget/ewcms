@@ -4,7 +4,7 @@
   import Dialog from './Dialog.svelte';
   import ListItemRow from '../controls/ListItemRow.svelte';
   import { plural } from '../../lib/format.js';
-  import { isParam, paramsOf } from '../../../render/files.js';
+  import { isParam, paramsOf } from '../../../render/content/files.js';
   import { mainProblem } from '../../../render/layout/source.js';
   import { ui } from '../state/ui.svelte.js';
   import { argsOf, closeDialog } from './dialogs.svelte.js';

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paramPage } from '../scripts/test-layout.mjs';
-import { buildRoutes, pageTitle } from '../src/render/routes.js';
+import { buildRoutes, pageTitle } from '../src/render/content/routes.js';
 import { mainProblem } from '../src/render/layout/source.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { contentFromFiles } from '../src/render/content/files.js';
 import { routed } from './helpers/routed.mjs';
 import { isOff } from '../src/render/layout/ids.js';
 

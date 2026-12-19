@@ -1,4 +1,4 @@
-import { contentFromFiles } from '../../render/files.js';
+import { contentFromFiles } from '../../render/content/files.js';
 
 export const previewContent = (files, { manifest = {}, images = {} } = {}) => ({
   ...contentFromFiles(files),

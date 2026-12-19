@@ -1,7 +1,7 @@
 import { flat, lay } from '../scripts/test-layout.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import {
   HEIGHTS,
   MCOLS,

@@ -1,6 +1,6 @@
 import { widgetType } from '../widgets/index.js';
-import { t } from '../render/strings.js';
-import { LANG_SITE } from '../render/files.js';
+import { t } from '../render/content/strings.js';
+import { LANG_SITE } from '../render/content/files.js';
 import { syncRoots } from './layout-sync.js';
 
 export function applySiteName(doc, store, ctx, write) {

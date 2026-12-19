@@ -1,16 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { renderSections, sectionClass } from '../src/render/layout/index.js';
 import { header, phoneMenu } from '../src/render/shell/header.js';
 import { footer } from '../src/render/shell/footer.js';
-import { checkContent } from '../src/render/validate.js';
-import { ROLE_COLORS, ROLE_COLORS_NAMES } from '../src/render/colors.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { ROLE_COLORS, ROLE_COLORS_NAMES } from '../src/render/theme/colors.js';
 import { warnings } from '../scripts/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 import { createStore } from '../src/editor/store.js';
-import { HEADER, THEME } from '../src/render/files.js';
+import { HEADER, THEME } from '../src/render/content/files.js';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 
 const base = loadContent(SITE_A);
