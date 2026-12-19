@@ -52,9 +52,11 @@ function repo() {
 function withTests() {
   const r = repo();
   r.commit('test/publish.slow.test.mjs', '// covers: src/server/publish.mjs, src/server/save.mjs\n');
+  r.commit('test/nested/deep.slow.test.mjs', '// covers: src/nested/\n');
   r.commit('test/editor.browser.test.mjs', '// covers: src/editor/\n');
   r.commit('test/areas.test.mjs', "import 'x';\n");
   r.commit('test/tools/mock.test.mjs', 'x\n');
+  r.commit('test/tools/nested/shot.test.mjs', 'x\n');
   const base = r.commit('README.md');
   return { ...r, base };
 }
@@ -75,6 +77,12 @@ test('a push that changes a covered file runs the tests that cover it, and only 
   assert.deepEqual(runs(base), ['test/editor.browser.test.mjs', 'test/publish.slow.test.mjs']);
 });
 
+test('a nested slow test is found', () => {
+  const { commit, runs, base } = withTests();
+  commit('src/nested/page.js');
+  assert.deepEqual(runs(base), ['test/nested/deep.slow.test.mjs']);
+});
+
 test('a push that changes a test file runs that test, even when nothing it covers changed', () => {
   const { commit, runs, base } = withTests();
   commit('test/editor.browser.test.mjs', '// covers: src/editor/\n// edited\n');
@@ -93,10 +101,10 @@ test('scripts/, sandbox/ and bin/ run the tool tests; a push of only older commi
   const { commit, runs, base } = withTests();
   commit('sandbox/kit/ready.js');
   const second = commit('src/a.js');
-  assert.deepEqual(runs(base), ['test/tools/mock.test.mjs']);
+  assert.deepEqual(runs(base), ['test/tools/mock.test.mjs', 'test/tools/nested/shot.test.mjs']);
   assert.deepEqual(runs(second), []);
   const third = commit('bin/other.mjs');
-  assert.deepEqual(runs(second), ['test/tools/mock.test.mjs']);
+  assert.deepEqual(runs(second), ['test/tools/mock.test.mjs', 'test/tools/nested/shot.test.mjs']);
   assert.deepEqual(runs(third), []);
 });
 
@@ -111,7 +119,13 @@ test('a new branch is compared with origin/main, a deleted branch pushes nothing
   assert.equal(r.stdout, '');
 });
 
-const ALL = ['test/editor.browser.test.mjs', 'test/publish.slow.test.mjs', 'test/tools/mock.test.mjs'];
+const ALL = [
+  'test/editor.browser.test.mjs',
+  'test/nested/deep.slow.test.mjs',
+  'test/publish.slow.test.mjs',
+  'test/tools/mock.test.mjs',
+  'test/tools/nested/shot.test.mjs',
+];
 
 test('a remote sha that is not in the local repo runs every slow, browser and tool test, not none', () => {
   const { commit, runs } = withTests();
